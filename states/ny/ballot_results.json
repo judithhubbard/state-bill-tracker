@@ -1,0 +1,8 @@
+{
+ "2021:S515": {"election": "2021-11-02", "result": "rejected", "yes": 45.62, "source": "https://ballotpedia.org/New_York_Redistricting_Amendment_(2021)", "note": "Proposal 1 (2021)"},
+ "2021:S514": {"election": "2021-11-02", "result": "approved", "yes": 64.06, "source": "https://ballotpedia.org/New_York_Proposal_5,_NYC_Civil_Court_Jurisdiction_Amendment_(2021)", "note": "Proposal 5 (2021)"},
+ "2023:A1771": {"election": "2023-11-07", "result": "approved", "yes": 64.34, "source": "https://ballotpedia.org/New_York_Limitations_on_Local_Indebtedness_Amendment_(2023)", "note": "Proposal 1 (2023): 1,504,083 yes, 833,758 no"},
+ "2023:S4597": {"election": "2023-11-07", "result": "approved", "yes": 68.0, "source": "https://ballotpedia.org/New_York_Proposal_2,_Exclude_Indebtedness_for_Sewage_Facilities_Amendment_(2023)", "note": "Proposal 2 (2023): 1,582,382 yes, 744,696 no"},
+ "2023:A1283": {"election": "2024-11-05", "result": "approved", "yes": 62.47, "source": "https://ballotpedia.org/New_York_Equal_Protection_Amendment_(2024)", "note": "Proposal 1 (2024), the Equal Protection of Law Amendment"},
+ "2025:A7454": {"election": "2025-11-04", "result": "approved", "yes": 52.08, "source": "https://ballotpedia.org/New_York_Mount_Van_Hoevenberg_Olympic_Sports_Complex_Amendment_(2025)", "note": "Proposal 1 (2025)"}
+}
