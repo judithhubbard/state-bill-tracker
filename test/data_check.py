@@ -58,9 +58,18 @@ def wording(state, loaded):
         for r2 in recs2:
             for ps, pp in r2.get("prev") or []:
                 later[(ps, pp)].append([s2, " / ".join(r2["nums"]), r2["stage"]])
+    # Voter results entered by hand (states/<st>/ballot_results.json): wording_check.js compares the election year the
+    # page would predict without them (billfacts.js's ballotLine()) with the result's (2026-11-28: NY A1283 of 2023,
+    # passed again in January 2023, was put on the November 2024 ballot by the Legislature, not 2023's).
+    try:
+        results = json.load(open(os.path.join(HERE, "states", state, "ballot_results.json")))
+    except (OSError, ValueError):
+        results = {}
     for s, recs in loaded.items():
         bills = []
         for r in recs:
+            res = next((v for n in r["nums"] for k, v in results.items()
+                        if k in (f"{s}:{n}", f"{s}:{re.sub(r'[A-Z]$', '', n)}")), None)
             kd = [r.get("first")] + list(r.get("keyDates") or [])
             # (As tracker.html's decode() reads them: intro, floor, passS, passA, died, deliv, signed, vetoed.)
             k = lambda i: [x for x in (kd[i] or "").split(";") if x] if i < len(kd) and kd[i] else []
@@ -79,7 +88,8 @@ def wording(state, loaded):
                               "earlier": [[ps, pp, stage_of[(ps, pp)]] for ps, pp in r.get("prev") or [] if (ps, pp) in stage_of],
                               "later": sorted({tuple(e) for n in dict.fromkeys(list(r["nums"]) + list(r.get("base") or []))
                                                               for e in map(tuple, later.get((s, n), []))})}
-                             if r["stage"] == 3 and "const" in (r.get("topics") or []) else {})})
+                             if r["stage"] == 3 and "const" in (r.get("topics") or []) else {}),
+                          **({"resultDay": res.get("election", "")} if res else {})})
         run = subprocess.run(["node", os.path.join(HERE, "test", "wording_check.js")], capture_output=True, text=True,
                              input=json.dumps({"profile": profile, "session": s, "current": s == max(loaded), "bills": bills}))
         if run.returncode:

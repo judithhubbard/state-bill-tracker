@@ -7,7 +7,7 @@ import gzip, glob, json, os, re
 from collections import defaultdict
 from datetime import date
 
-from stages import rank
+from stages import rank, FEDERAL_CONSTITUTION
 from . import profile as P
 
 
@@ -294,6 +294,10 @@ def load_session(session):
             b["_stage"] = bill_stage(b)
         live.sort(key=lambda b: (-rank(b["_stage"]), b["chamber"] != "SENATE", b["printNo"]))
         lead = live[0]
+        # A concurrent resolution ratifying a proposed U.S. amendment isn't one of the state constitution's (it never goes to
+        # the voters): as a resolution, it's left out (stages.FEDERAL_CONSTITUTION, 2026-11-28).
+        if FEDERAL_CONSTITUTION.search(lead["title"] or "") and any(b["lawSection"] in P.TOPICS["const"][2] for b in live):
+            continue
 
         ms = {m["type"] for b in live for m in b["milestones"]}
         stage = max((b["_stage"] for b in live), key=rank)

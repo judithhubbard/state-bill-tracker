@@ -177,4 +177,21 @@ if (S.amendments && !S.amendmentOnce) {
     if (silent.length) looks.push(`${s}: ${silent.length} first passages of constitutional amendments still "${shown(silent[0])}" after ${nx.label}, with no record of them there (passed again under a number not linked, or died?), e.g. ${silent.slice(0, 4).map((b) => b.n[0]).join(", ")}`);
   }
 }
+// O. Voter results entered by hand (states/<st>/ballot_results.json; the page shows the result's own date): the year the
+// page would predict without one (billfacts.js's ballotLine(): the state's ballotYear()/ballotEvenYears, or the default
+// "passed by July: that November") against the result's. LOOK: where the rule mispredicts, amendments with no result
+// entered yet may show the wrong year too (NY A1283 of 2023: passed again in January 2023, put on the November 2024
+// ballot by the Legislature).
+if (S.amendments) {
+  const BF = BillFacts.make(S, { WR: { floorVotesOver: () => true, lastYear: (x) => x }, facts: () => ({ session: s, current: false }), today: () => "9999-12-31", fmtDate: (d) => d });
+  const off = [];
+  for (const b of bills.filter((x) => x.resultDay && x.stage === 3)) {
+    const d = { ...b.dates, passS: (b.dates.passSAll || []).slice(-1)[0], passA: (b.dates.passAAll || []).slice(-1)[0] };
+    let line = "";
+    try { line = BF.ballotLine({ ...b, dates: d, ballotResult: undefined }); } catch (e) { continue; }
+    const y = (line.match(/\b(\d{4})\b/) || [])[1];
+    if (y && y !== b.resultDay.slice(0, 4)) off.push(`${b.n[0]} (rule ${y}, voted ${b.resultDay.slice(0, 4)})`);
+  }
+  if (off.length) looks.push(`${s}: ${off.length} amendments whose election year the rule predicts wrongly (the entered result's date is what's shown): ${off.slice(0, 6).join(", ")}`);
+}
 console.log(JSON.stringify({ fails, looks }));

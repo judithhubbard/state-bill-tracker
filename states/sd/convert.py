@@ -21,6 +21,7 @@ from states.sd import profile as P
 from states.sd.contacts import seats
 from states.undated import settle
 from states import floorcal
+from stages import FEDERAL_CONSTITUTION
 
 HOUSE = {"S": "Senate", "H": "House"}
 CURRENT = P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)
@@ -97,7 +98,10 @@ def decode(a):
 
 
 def is_amendment(d):
-    return d.get("BillType") in ("HJR", "SJR") and bool(re.search(r"amend(?:ment|ing)? .*constitution|constitutional amendment", text(d.get("Title")), re.I))
+    # (Not a resolution applying to Congress for an Article V convention: stages.FEDERAL_CONSTITUTION, 2026-11-28.)
+    t = text(d.get("Title"))
+    return d.get("BillType") in ("HJR", "SJR") and bool(re.search(r"amend(?:ment|ing)? .*constitution|constitutional amendment", t, re.I)) \
+        and not FEDERAL_CONSTITUTION.search(t)
 
 
 KIND_WORDS = {"HB": "House Bill", "SB": "Senate Bill", "HJR": "House Joint Resolution", "SJR": "Senate Joint Resolution"}
