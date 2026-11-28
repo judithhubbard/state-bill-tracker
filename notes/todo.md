@@ -54,15 +54,12 @@ in CLAUDE.md's launch checklist.
   chapter (cheap there).
 - **Twin bills in other states** (Virginia done 2026-11-26): TX companion field, MD "cross-filed with", FL "Substituted
   for" / "companion bill(s) passed", AL "companion"; states with no field could use Virginia's text rule.
-- **Constitutional amendments, explained and filtered** (owner: to-do, 2026-11-27). With "Only: constitutional
-  amendments" picked, the sidebar still offers Became law / Vetoed / On the governor's desk (all 0, never apply: amendments
-  skip the governor) and "Passed both houses" with an amendments sub-row. Give amendments their own steps there, per state
-  (STATE.amendments, amendmentOnce/amendmentNext, ballotYear): passed one house, passed the first round (waiting for the
-  next Legislature), passed the second round / going to the voters, approved or rejected by voters (ballot-results
-  memory: certified results entered by hand), died. Explain the process in How (each state's how.html has little or
-  nothing) with a simple picture like renderHowPic(): two Legislatures, then the voters (NY, NV, MA ...), or one passage
-  then the voters (most states), or the governor's role where there is one (VA's bills setting up the ballot). Also the
-  bill panel's step picture for amendments: "Voters" after one round or two.
+- **Voter results for constitutional amendments** (built 2026-11-28: states/<st>/ballot_results.json, shown as "Approved by
+  voters (November 2025, 52% yes)"; empty, since elections.ny.gov blocks automated reading). Needs certified results with
+  an official source: NY A7454 of 2025 (Proposal 1, Mount Van Hoevenberg), S514/S515 of 2021, A1283/A1771/S4597 of 2023;
+  VA HJ45 of 2024, HJ1/HJ2/HJ4/SJ2/SJ3 of 2026; CA SCA2/SCA10 of 2021, ACA1/5/8/10/13 and SCA1 of 2023, ACA8 of 2025;
+  NE LR19C of 2025 (Nov 2026). Also: Delaware's explainer says "the Legislature" (no bodyName "General Assembly"); CT and
+  HI's alternative two-session routes drawn as one passage.
 - **Bills about one place, outside New York** (2026-11-28, found while scanning for landmarks). Only New York ties bills
   to counties (states/ny/convert.py's place_counties()); every other converter writes "places": [], so "Hide bills about
   other places" hides only titles narrow_kind() flags (namings, one person or group, GA/NC local bills), and never a
