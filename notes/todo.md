@@ -4,6 +4,12 @@ One list of open work. Dated chores for January 2027 are in the january-2027-che
 in CLAUDE.md's launch checklist.
 
 ## Open now (updated 2026-11-26; newest first; move items to "done" in the commit that does them)
+- **Ready for January 2027 sessions** (owner: to-do, 2026-11-28; do in December). (1) Download more often while
+  legislatures meet (launch checklist item 1: hourly on weekdays), within Cloudflare Pages' 500 deploys a month (publish
+  only on change, or pay); (2) the January checks (january-2027-checks memory): new governors and leaders (LEADERS /
+  LEADERS_NEXT, GOVERNORS), each state's 2027 session dates and calendars (data/session_calendar.json and profiles),
+  LegiScan's monthly query budget with every session live, Missouri's batch rewrites; (3) New York's Senate leader;
+  (4) watch the first week's downloads and the freshness checks closely.
 - **Ways to pay for the site, possibly including ads** (owner: to-do, 2026-11-28). Weigh against the site being
   nonpartisan (site-nonpartisan memory: neutral donation service, not ActBlue) and its plain, uncluttered design: ads
   (which networks allow choosing categories, e.g. no political ads; privacy and page-speed costs; Cloudflare/GoatCounter
