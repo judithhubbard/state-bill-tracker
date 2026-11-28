@@ -4,6 +4,12 @@ One list of open work. Dated chores for January 2027 are in the january-2027-che
 in CLAUDE.md's launch checklist.
 
 ## Open now (updated 2026-11-26; newest first; move items to "done" in the commit that does them)
+- **Ways to pay for the site, possibly including ads** (owner: to-do, 2026-11-28). Weigh against the site being
+  nonpartisan (site-nonpartisan memory: neutral donation service, not ActBlue) and its plain, uncluttered design: ads
+  (which networks allow choosing categories, e.g. no political ads; privacy and page-speed costs; Cloudflare/GoatCounter
+  setup), sponsorships from neutral foundations, paid features for groups (shared lists with notes, feeds, alerts:
+  the accounts discussion), an API or data licensing, grants (civic-tech funders), the existing Stripe contributions
+  (site_meta.SUPPORT). Estimate traffic first (GoatCounter) to see what ads could bring.
 - **Virginia HB 329 of 2026 (a paired law) has no signing date** ("Signed into law · Chapter 1111 ·"): its own record
   lacks keyDates[5]; find why (both copies' histories) and add a data_check for laws without a signing date in VA.
 - **Interrupted 2026-11-28 (computer shut), not yet committed; redo if their worktrees in .claude/worktrees/ hold nothing:**
