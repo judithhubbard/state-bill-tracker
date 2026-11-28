@@ -6,6 +6,16 @@ STAGE_LABEL = ["In committee", "On the floor", "Passed one house", "Passed both 
                "Delivered to governor", "Became law", "Vetoed"]
 
 
+# A state resolution about the U.S. Constitution, not the state's own: ratifying a proposed federal amendment (New
+# York's "Relates to ratifying the proposed amendment to the Constitution of the United States"), or applying to Congress
+# for an Article V convention (South Dakota's HJR 5002 of 2025, shown "Went to the voters" until 2026-11-28). It never
+# goes to the state's voters, so it isn't a "const" amendment; as a resolution it's left out (bills only). Congress's own
+# joint resolutions proposing amendments (/us/) are its constitutional amendments and keep the tag.
+FEDERAL_CONSTITUTION = re.compile(r"(?:ratif\w* (?:the )?(?:proposed )?amendments? to the (?:constitution of the united states|united states constitution|u\.\s?s\. constitution))"
+                                  r"|article v of the (?:constitution of the united states|united states constitution|u\.\s?s\. constitution)"
+                                  r"|apply\w* to (?:the )?(?:united states )?congress\b.*\bconvention|convention of (?:the )?states", re.I)
+
+
 def rank(stage):
     # Vetoed sits after delivered but before signed when choosing the furthest version.
     return {0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 6: 5, 5: 6}[stage]
