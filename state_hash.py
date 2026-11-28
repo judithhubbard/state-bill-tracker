@@ -49,6 +49,10 @@ def _all(state):
         yield os.path.join(HERE, f), False
     for f in PAGE_CODE:
         yield os.path.join(HERE, f), True
+    # (The rules the build also runs while working out the data: each bill's latest real step, for the list's "Latest
+    # step" sort, build_data.py's real_steps(), 2026-11-28. A change to them redoes that, from its own cache.)
+    for f in ("realsteps.js", "billfacts.js", "watchrules.js"):
+        yield os.path.join(HERE, "lists_pages", f), False
     # The tab and home-screen icons, which build_data.py copies into each state's folder.
     for p in sorted(glob.glob(os.path.join(HERE, "static", "*"))):
         yield p, True
