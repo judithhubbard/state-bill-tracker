@@ -1203,7 +1203,7 @@ details.pfold > .pfb { padding: 0 0 10px; }
 .pg.stale .pg-h { color: var(--ink-2); }
 .pnote { font-size: 12.5px; color: var(--ink-2); margin: 0 0 8px; line-height: 1.35; }
 .pnote .ftag { display: inline-block; padding: 1px 7px; border-radius: 9px; background: var(--chip); color: var(--ink-2); font-weight: 600; font-size: 12px; cursor: help; }
-.pg.stale .pg-h span:not(.tip) { display: block; font-weight: 400; font-size: 11.5px; }
+.pg.stale .pg-h span:not(.tip):not(.pga) { display: block; font-weight: 400; font-size: 11.5px; }
 .pg.stale .srow:not([aria-pressed="true"]) { color: var(--ink-2); }
 .pg.stale .srow .sl { font-size: 12.5px; }
 .pg.stale .srow .ss { display: none; }
@@ -2123,7 +2123,8 @@ function matches(b, skip) {
   if (skip !== "voted" && state.voted && !votedTest(state.voted)(b)) return false;
   if (skip !== "changed" && state.changed && !CHANGED[state.changed].test(b)) return false;
   if (skip !== "agenda" && state.agenda && !(state.agenda === "meets" ? nextMeets(b) : state.agenda === "floor" ? nextFloor(b) : nextAgenda(b))) return false;
-  if (skip !== "amend" && state.amend && !(isAmendment(b) || toVoters(b))) return false;
+  if (skip !== "amend" && state.amend === "no" && (isAmendment(b) || toVoters(b))) return false;
+  if (skip !== "amend" && state.amend && state.amend !== "no" && !(isAmendment(b) || toVoters(b))) return false;
   if (skip !== "issue" && state.issue && !b.nums.some((n) => ISSUE_BILLS?.get(state.issue)?.has(baseNum(n)))) return false;
   if (state.q && !queryMatches(parsedQuery(state.q), hayOf(b))) return false;
   return true;
@@ -2162,6 +2163,9 @@ const FLOOR_LIKELY_TIP = "A guess from the bill's history, not a posted calendar
 const floorGuessOnly = () => BILLS.some((b) => b.agenda.some((a) => a.kind === "floor")) && BILLS.every((b) => b.agenda.every((a) => a.kind !== "floor" || floorLikely(a)));
 const AGENDA_TIP = "Bills listed for a committee meeting that hasn't happened yet. Committees post agendas about a week ahead; this is the time to write the chair and committee members." + (UNI ? "" : " Includes bills that passed one house and are on the other house's committee agenda.");
 function renderPipeline() {
+  // (No ⓘ on the sidebar's rows, 2026-11-28, the owner: distracting and off-center. Each row's explanation stays as its
+  // hover title and its description for screen readers: ROW_DESC, and title= on the rows.)
+  const TIPR = () => "";
   const counts = Array(7).fill(0), oneHouse = { [HOUSE.S]: 0, [HOUSE[LOW]]: 0 };
   const today = isoToday();
   // Constitutional amendments (and bills sent to the voters) that passed both houses never go to the governor, on a
@@ -2182,7 +2186,7 @@ function renderPipeline() {
     3: !amend ? STATE.passedBothNote(DATA.current)
       : amend === counts[3] ? (voters < amend || STATE.amendmentDone ? "Constitutional amendments" : voted === voters ? "Went to the voters" : "Going to the voters")
       : (([c = "", ...r]) => `${num(counts[3] - amend)} bill${counts[3] - amend === 1 ? "" : "s"}${c ? ` ${c.toLowerCase()}${r.join("")}` : ""}`)(STATE.passedBothNote(DATA.current)),
-    4: DATA.current ? (nextDue ? `Next decision due ${fmtDate(nextDue)}` : counts[4] ? "Deadlines have passed" : "Nothing waiting") : "No decision in the records",
+    4: DATA.current ? (nextDue ? `Next decision due ${fmtDate(nextDue)}` : counts[4] ? "Past the deadline, no decision recorded yet" : "Nothing waiting") : "No decision in the records",
   };
   // Constitutional amendments that passed both houses (and bills sent to the voters): a line of their own under
   // "Passed both houses", since they never go to the governor.
@@ -2208,8 +2212,16 @@ function renderPipeline() {
        <span class="sl">Committee meets soon${TIPR(MEETS_TIP)}</span><span class="sn">${num(meetsN)}</span></button>` : "");
   const died = billsDied();
   const rowTip = (k) => ((!DATA.current || (died && k <= 2)) && PAST_STAGE_TIPS[k]) || STAGE_TIPS[k];
-  const row = (k) => UNI && k === 2 ? "" : `<button class="srow" type="button" data-k="${k}" aria-pressed="${stageSet().includes(k)}"${ROW_DESC(rowTip(k))}>
+  const row = (k) => UNI && k === 2 ? "" : `<button class="srow" type="button" data-k="${k}" aria-pressed="${stageSet().includes(k) && state.amend !== "no"}"${ROW_DESC(rowTip(k))} title="${esc(rowTip(k) || "")}">
        <span class="sl">${pipeName(k)}${TIPR(rowTip(k))}</span><span class="sn">${num(counts[k])}</span>${subs[k] ? `<span class="ss">${subs[k]}</span>` : ""}</button>`;
+  // After the floor votes, "Still in play" as rows that add up (2026-11-28, the owner: "Passed both houses 394" over
+  // "Constitutional amendments 3" read as counting the governor's bills twice): the bills not yet sent to the governor,
+  // the governor's desk, and the amendments, which go to the voters instead.
+  const waitN = counts[3] - amend;
+  const waitRow = `<button class="srow" type="button" data-waiting aria-pressed="${state.amend === "no" && stageSet().includes(3)}"${ROW_DESC(rowTip(3))} title="${esc(rowTip(3) || "")}">
+       <span class="sl">Not yet sent to ${esc(EXEC.the)}</span><span class="sn">${num(waitN)}</span></button>`;
+  const amendRow2 = `<button class="srow" type="button" data-amend aria-pressed="${state.amend === "1"}"${ROW_DESC(amendTip)} title="${esc(amendTip)}">
+       <span class="sl">${anyAmend ? "Constitutional amendments" : "Sent to the voters"}</span><span class="sn">${num(amendN)}</span><span class="ss">${anyAmend ? "Go to the voters, not " + esc(EXEC.the) : ""}</span></button>`;
   // A group's heading selects all of its stages at once.
   const head = (label, ks, extra = "", tip = "") => {
     const key = ks.join(",");
@@ -2231,7 +2243,7 @@ function renderPipeline() {
     return;
   }
   $("pipeline").innerHTML = note + (floorVotesOver() ? `
-    ${inPlay ? `<div class="pg live">${head("Still in play", [3, 4])}${row(3)}${amendRow}${row(4)}</div>` : wentToVoters ? `<div class="pg">${head("Sent to the voters", [3])}${row(3)}</div>` : ""}
+    ${inPlay ? `<div class="pg live">${head("Still in play", [3, 4])}${amend ? waitRow + row(4) + amendRow2 : row(3) + row(4)}</div>` : wentToVoters ? `<div class="pg">${head("Sent to the voters", [3])}${row(3)}</div>` : ""}
     <div class="pg decided">${head("Decided", [5, 6])}${[5, 6].map(row).join("")}</div>
     <div class="pg stale">${head("Out of time", [0, 1, 2], `<span>${esc(outLine())}</span>`, outTip())}${[0, 1, 2].map(row).join("")}</div>` : `
     ${!DATA.current ? `
@@ -5363,7 +5375,7 @@ function activeFilters() {
   if (state.changed) out.push(["changed", null, "New activity", CHANGED[state.changed].label()]);
   if (state.agenda) out.push(["agenda", null, ...(state.agenda === "meets" ? ["Only", "bills whose committee meets soon"] : state.agenda === "floor" ? (floorGuessOnly() ? ["Only", "bills with a likely floor vote soon"] : ["On", "an upcoming floor calendar"]) : ["On", "an upcoming committee agenda"])]);
   if (state.issue) out.push(["issue", null, "Issue", issueName(state.issue)]);
-  if (state.amend) out.push(["amend", null, "Only", BILLS.some((b) => isAmendment(b)) ? "constitutional amendments" : "bills sent to the voters"]);
+  if (state.amend) out.push(["amend", null, state.amend === "no" ? "Not" : "Only", BILLS.some((b) => isAmendment(b)) ? "constitutional amendments" : "bills sent to the voters"]);
   return out;
 }
 
@@ -6714,7 +6726,9 @@ function wire() {
     if (e.target.closest("[data-agenda]")) { const v = e.target.closest("[data-agenda]").dataset.agenda || "soon"; setAgenda(state.agenda === v ? "" : v); return; }
     // The row sits under "Passed both houses" and counts only those: it picks that stage too (the topic filter, "const",
     // is every amendment, wherever it is).
-    if (e.target.closest("[data-amend]")) { const on = !state.amend; state.amend = on ? "1" : ""; if (on && state.stage == null) state.stage = 3; else if (!on && state.stage === 3) state.stage = null; state.shown = PAGE; syncControls(); render(); return; }
+    // ("Not yet sent to the governor", after the floor votes: stage 3 without the amendments, data-waiting.)
+    if (e.target.closest("[data-waiting]")) { const on = !(state.amend === "no" && state.stage === 3); state.amend = on ? "no" : ""; state.stage = on ? 3 : null; state.shown = PAGE; syncControls(); render(); return; }
+    if (e.target.closest("[data-amend]")) { const on = state.amend !== "1"; state.amend = on ? "1" : ""; if (on && state.stage == null) state.stage = 3; else if (!on && state.stage === 3) state.stage = null; state.shown = PAGE; syncControls(); render(); return; }
     const btn = e.target.closest(".srow"); if (!btn) return;
     const k = +btn.dataset.k; state.stage = state.stage === k ? null : k; state.shown = PAGE; render();
   });
