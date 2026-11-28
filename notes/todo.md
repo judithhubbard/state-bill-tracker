@@ -12,11 +12,6 @@ in CLAUDE.md's launch checklist.
   (site_meta.SUPPORT). Estimate traffic first (GoatCounter) to see what ads could bring.
 - **Virginia HB 329 of 2026 (a paired law) has no signing date** ("Signed into law · Chapter 1111 ·"): its own record
   lacks keyDates[5]; find why (both copies' histories) and add a data_check for laws without a signing date in VA.
-- **Interrupted 2026-11-28 (computer shut), not yet committed; redo if their worktrees in .claude/worktrees/ hold nothing:**
-  the Watchlist tab (title line and Share on one line; an opened card's status words matching its row, with "Next:");
-  the sidebar's "Where it is now" as one flat list (quiet group headings, fewer ⓘ, the amendments row not wrapping);
-  [sort: done 2026-11-28, "Latest step"]; (Indiana's floor votes by member: built 2026-11-28 from Open States' bulk files, states/in/os_votes.py; waiting
-  for the owner to put the 2023-2026 session file names in states/in/bulk.json.)
 - **New York Senate after Andrea Stewart-Cousins's death (2026-11-27)**: LEADERS "S" is None and VACANT has "S:35".
   When Senate Democrats choose a leader (expected January 2027), set LEADERS "S" (or LEADERS_NEXT with the start day).
   When the Senate's own list drops her or a successor is seated (special election, or the 2027 session's member), remove
@@ -71,15 +66,10 @@ in CLAUDE.md's launch checklist.
   own county. Medium job per state.
 - **Arizona 2023-24 chapter numbers**: Open States' records have none (data_check's CHAPTER_GAPS marks it a known gap).
   apps.azleg.gov (permission covers bill status) has them: read 2023-24's laws' chapters from it.
-- **Coverage audit gaps** (scratchpad report 2026-11-26, summarized): Indiana floor votes without names (its data service
-  may have them); chapters not read in TX, UT, SD, KS, MO; Trends hidden in 21 states (re-pick after light history);
+- **Coverage audit gaps** (scratchpad report 2026-11-26, summarized): chapters not read in TX, UT, SD, KS, MO; Trends hidden in 21 states (re-pick after light history);
   older sessions' roll calls without names (MT, KS 2023; NY 2019-21; VA 2023-24; OH, TN, NV); contacts gaps (DE emails,
   AR/MS/ND/HI phones); NJ past vetoes' dates; "passed by voice vote" wording where no roll call exists (MA, ME, NH, VT,
   WI, Congress).
-- **Clutter audit leftovers** (2026-11-26): the sidebar's "Where it is now" (three nested boxes, nine ⓘ); the default sort
-  shows paperwork first (sort by the latest real step); a legislator page's "Kelles: sponsor" tag on every row; the
-  Compare table's 51 ⓘ and per-row Chart buttons; the watchlist header's three layers; on a phone an open bill is indented
-  under the number column; Statistics' stray "33% of laws..." line; How's label and picture heading repeat.
 - **Arizona "What it does"** from bill text: skipped (www.azleg.gov's 120-second delay: about 57 hours for 1,700 texts).
   Michigan's leads often only name the laws amended (about 45%).
 - **Michigan, Minnesota "Amends ..." leads**, an Alaska lead that is only a retroactivity clause (HB 62): boilerplate rules.
