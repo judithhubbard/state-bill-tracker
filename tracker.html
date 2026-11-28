@@ -2218,10 +2218,20 @@ function renderPipeline() {
   // "Constitutional amendments 3" read as counting the governor's bills twice): the bills not yet sent to the governor,
   // the governor's desk, and the amendments, which go to the voters instead.
   const waitN = counts[3] - amend;
+  // What comes next for them: a first passage must pass again first (2026-11-28, the owner: "go to the voters" read wrong
+  // with the election over): "Must pass again in 2027–28, then the voters"; second passages "Go to the voters next".
+  const amendNext = () => {
+    if (!anyAmend) return "";
+    const live = BILLS.filter((b) => b.stage === 3 && isAmendment(b) && !votersDone(b) && !lapsedAmend(b) && matches(b, "amend"));
+    const first = live.filter((b) => !secondPassage(b)).length, nx = !STATE.amendmentOnce && STATE.amendmentNext ? STATE.amendmentNext(DATA.session) : null;
+    if (first && first === live.length && nx) return `Must pass again in ${nx.label}, then the voters decide`;
+    if (!first) return `The voters decide next, not ${EXEC.the}`;
+    return `Go to the voters, not ${EXEC.the}`;
+  };
   const waitRow = `<button class="srow" type="button" data-waiting aria-pressed="${state.amend === "no" && stageSet().includes(3)}"${ROW_DESC(rowTip(3))} title="${esc(rowTip(3) || "")}">
        <span class="sl">Not yet sent to ${esc(EXEC.the)}</span><span class="sn">${num(waitN)}</span></button>`;
   const amendRow2 = `<button class="srow" type="button" data-amend aria-pressed="${state.amend === "1"}"${ROW_DESC(amendTip)} title="${esc(amendTip)}">
-       <span class="sl">${anyAmend ? "Constitutional amendments" : "Sent to the voters"}</span><span class="sn">${num(amendN)}</span><span class="ss">${anyAmend ? "Go to the voters, not " + esc(EXEC.the) : ""}</span></button>`;
+       <span class="sl">${anyAmend ? "Constitutional amendments" : "Sent to the voters"}</span><span class="sn">${num(amendN)}</span><span class="ss">${esc(amendNext())}</span></button>`;
   // A group's heading selects all of its stages at once.
   const head = (label, ks, extra = "", tip = "") => {
     const key = ks.join(",");
