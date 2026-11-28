@@ -54,12 +54,12 @@ in CLAUDE.md's launch checklist.
   chapter (cheap there).
 - **Twin bills in other states** (Virginia done 2026-11-26): TX companion field, MD "cross-filed with", FL "Substituted
   for" / "companion bill(s) passed", AL "companion"; states with no field could use Virginia's text rule.
-- **Voter results for constitutional amendments** (built 2026-11-28: states/<st>/ballot_results.json, shown as "Approved by
-  voters (November 2025, 52% yes)"; empty, since elections.ny.gov blocks automated reading). Needs certified results with
-  an official source: NY A7454 of 2025 (Proposal 1, Mount Van Hoevenberg), S514/S515 of 2021, A1283/A1771/S4597 of 2023;
-  VA HJ45 of 2024, HJ1/HJ2/HJ4/SJ2/SJ3 of 2026; CA SCA2/SCA10 of 2021, ACA1/5/8/10/13 and SCA1 of 2023, ACA8 of 2025;
-  NE LR19C of 2025 (Nov 2026). Also: Delaware's explainer says "the Legislature" (no bodyName "General Assembly"); CT and
-  HI's alternative two-session routes drawn as one passage.
+- **Voter results for constitutional amendments** (14 entered 2026-11-28 from Ballotpedia, named as the source: NY, VA, CA,
+  SD; states/<st>/ballot_results.json). Still to enter once certified (December): VA HJ1, HJ2, SJ2, SJ3 of 2026; NE LR19C;
+  SD HJR5001, HJR5003, SJR503, SJR505; CA SCA1; CO SB135. Not decided by voters: VA HJ4 (voided by the court), CA SCA2 of
+  2021 (withdrawn), CA ACA13 of 2023 (removed? confirm). Fix: the predicted election year (NY A1283 of 2023 says November
+  2023, voted November 2024) and SD HJR5002 of 2025 (a request to Congress for a convention, shown as going to the
+  voters). Delaware's explainer says "the Legislature"; CT and HI's alternative routes drawn as one passage.
 - **Bills about one place, outside New York** (2026-11-28, found while scanning for landmarks). Only New York ties bills
   to counties (states/ny/convert.py's place_counties()); every other converter writes "places": [], so "Hide bills about
   other places" hides only titles narrow_kind() flags (namings, one person or group, GA/NC local bills), and never a
