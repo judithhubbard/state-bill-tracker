@@ -170,7 +170,7 @@ VOTE_CODE = {"no": "N", "not voting": "A", "present": "B", "excused": "E"}
 
 
 def os_votes(session):
-    """{"HB1001.402_S": {"yes", "no", "names"}} for the session, or {} before its bulk file is read."""
+    """{"HB1079|H|2025-02-20|76|11": {"yes", "no", "names"}} for the session (bill, house, day, tally: os_votes.py), or {}."""
     try:
         return json.load(open(os.path.join(folder(session), "os_votes.json"))).get("votes") or {}
     except (OSError, ValueError):
@@ -202,6 +202,14 @@ def seat_finder(session):
     def seat(h, n):
         # "Jackson, C" in the House, "Ford J.D." in the Senate: the last name, then initials.
         n = (n or "").strip()
+        # The presiding officer votes by title ("Mr. Speaker"): the profile's leader of that house.
+        # (By session: the leaders chosen for the next Legislature, LEADERS_NEXT, preside from its first session; before
+        # that the ones the profile names in PRESIDING_BEFORE, since build_data.py may already have put the next in LEADERS.)
+        if re.fullmatch(r"(?:Mr\.|Madam) (?:Speaker|President Pro Tempore)", n, re.I):
+            nxt = getattr(P, "LEADERS_NEXT", {}).get(h)
+            who = nxt[0] if nxt and session > int(nxt[3][:4]) else getattr(P, "PRESIDING_BEFORE", {}).get(h)
+            if who:
+                n = who.split()[-1]
         last, _, ini = n.partition(",") if "," in n or (h, n.lower()) in by else n.partition(" ")
         fits = by.get((h, last.strip().lower()), [])
         ini = ini.strip().rstrip(".").upper()
@@ -342,8 +350,7 @@ def load_session(session):
         for d, h, t, a, tl in steps:
             if tl and h in HOUSE and (t.startswith("PASSED") or t in ("FAILED", "CONCURRED", "VETO OVERRIDDEN") or t.startswith("CCR ")):
                 # Members' names when Open States' copy of the same roll call has the same tally.
-                rc = re.search(r"Roll Call (\d+)", a)
-                ov = osv.get(f"{name}.{int(rc.group(1))}_{h}") if rc else None
+                ov = osv.get(f"{name}|{h}|{(d or '')[:10]}|{tl[0]}|{tl[1]}")
                 names_ = [[seat_of(h, n), VOTE_CODE[g]] for g, ns in (ov or {}).get("names", {}).items() if g in VOTE_CODE for n in ns] \
                     if ov and (ov.get("yes"), ov.get("no")) == tuple(tl) else []
                 votes.append([h, "F", None, d, tl[0], tl[1], names_])

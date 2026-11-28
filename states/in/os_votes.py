@@ -27,23 +27,24 @@ SOURCE = re.compile(r"/rollcalls/([A-Z]+\d+)\.(\d+)_([HS])\.pdf", re.I)
 
 
 def votes_of(bills):
+    """{"HB1079|H|2025-02-20|76|11": {"yes", "no", "names"}}. The bulk files carry no source links (only the API's records
+    do), so a vote is joined by bill, house, day and tally (2026-11-28: joining by the roll-call PDF found none). Two votes
+    alike in all of these are left out (None): which is which can't be told."""
     out = {}
     for b in bills:
+        bill = re.sub(r"\s+", "", b.get("identifier") or "").upper()
         for v in b.get("votes") or []:
-            key = None
-            for s in v.get("sources") or []:
-                m = SOURCE.search(s.get("url") or "")
-                if m:
-                    key = f"{m.group(1).upper()}.{int(m.group(2))}_{m.group(3).upper()}"
-                    break
-            if not key:
+            h = {"lower": "H", "upper": "S"}.get(v.get("organization__classification") or "")
+            day = (v.get("start_date") or "")[:10]
+            counts = {(c.get("option") or "").lower(): int(c.get("value") or 0) for c in v.get("counts") or []}
+            if not (bill and h and day):
                 continue
+            key = f"{bill}|{h}|{day}|{counts.get('yes', 0)}|{counts.get('no', 0)}"
             names = {}
             for x in v.get("votes") or []:
                 names.setdefault((x.get("option") or "").lower(), []).append(x.get("voter_name") or "")
-            counts = {(c.get("option") or "").lower(): int(c.get("value") or 0) for c in v.get("counts") or []}
-            out[key] = {"yes": counts.get("yes", 0), "no": counts.get("no", 0), "names": names}
-    return out
+            out[key] = None if key in out else {"yes": counts.get("yes", 0), "no": counts.get("no", 0), "names": names}
+    return {k: v for k, v in out.items() if v}
 
 
 def main():
@@ -53,7 +54,7 @@ def main():
         return
     for year, name in sorted(files.items()):
         path = os.path.join(ROOT, "data", "in", year, "os_votes.json")
-        if (B.load(path, {}) or {}).get("bulk") == name:
+        if (B.load(path, {}) or {}).get("bulk") == name and (B.load(path, {}) or {}).get("join") == "day":
             continue
         try:
             z = zipfile.ZipFile(io.BytesIO(B.fetch(name)))
@@ -63,7 +64,7 @@ def main():
             continue
         got = votes_of(bills)
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        B.save({"bulk": name, "done": date.today().isoformat(), "votes": got}, path)
+        B.save({"bulk": name, "join": "day", "done": date.today().isoformat(), "votes": got}, path)
         print(f"Indiana {year}: {len(got)} roll calls with members' votes from {name}", flush=True)
 
 

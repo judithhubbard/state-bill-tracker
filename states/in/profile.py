@@ -48,6 +48,8 @@ LEADERS = {"S": ("Rodric Bray", "President Pro Tempore of the Senate", "them"),
            "H": ("Todd Huston", "Speaker of the House", "them")}
 # Leaders already chosen for the next legislature, each in place from the day they take the post (governors.py's
 # apply_leaders()); pronouns only where their own official biography gives them, else "them". Checked 2026-11-19.
+# Who presided over each house through the 2025-26 sessions (roll calls name them "Mr. Speaker"; convert.py's seat_finder()).
+PRESIDING_BEFORE = {"H": "Todd Huston", "S": "Rodric Bray"}
 LEADERS_NEXT = {
     "S": ("Chris Garten", "President Pro Tempore of the Senate", "him", "2026-11-17"),
     "H": ("Ben Smaltz", "Speaker of the House", "them", "2026-11-17"),
