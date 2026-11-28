@@ -4,10 +4,12 @@ One list of open work. Dated chores for January 2027 are in the january-2027-che
 in CLAUDE.md's launch checklist.
 
 ## Open now (updated 2026-11-26; newest first; move items to "done" in the commit that does them)
+- **Virginia HB 329 of 2026 (a paired law) has no signing date** ("Signed into law · Chapter 1111 ·"): its own record
+  lacks keyDates[5]; find why (both copies' histories) and add a data_check for laws without a signing date in VA.
 - **Interrupted 2026-11-28 (computer shut), not yet committed; redo if their worktrees in .claude/worktrees/ hold nothing:**
   the Watchlist tab (title line and Share on one line; an opened card's status words matching its row, with "Next:");
   the sidebar's "Where it is now" as one flat list (quiet group headings, fewer ⓘ, the amendments row not wrapping);
-  the default sort by the latest real step (BillFacts.newsDay, not paperwork); (Indiana's floor votes by member: built 2026-11-28 from Open States' bulk files, states/in/os_votes.py; waiting
+  [sort: done 2026-11-28, "Latest step"]; (Indiana's floor votes by member: built 2026-11-28 from Open States' bulk files, states/in/os_votes.py; waiting
   for the owner to put the 2023-2026 session file names in states/in/bulk.json.)
 - **New York Senate after Andrea Stewart-Cousins's death (2026-11-27)**: LEADERS "S" is None and VACANT has "S:35".
   When Senate Democrats choose a leader (expected January 2027), set LEADERS "S" (or LEADERS_NEXT with the start day).
