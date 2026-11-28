@@ -210,8 +210,31 @@ const BillFacts = (() => {
       const top = all.filter(([d, t]) => d === day && !routine.test(t)).sort((x, y) => weightOf(x[1]) - weightOf(y[1]))[0];
       return top ? newsWhat(top[1], top[0], b) : "";
     }
+    // A bill's latest real step, [day, the action] (2026-11-28, the clutter audit: the list's "Latest step" sort put
+    // "Amended by the sponsor" ahead of laws just signed): the latest action that isn't paperwork: not the state's routine
+    // lines (as for "New"), not a change of sponsors, not an amendment's paperwork or a new print. Of a day's actions, the
+    // most important (WEIGHT). When every action is paperwork, the latest one not about sponsors or printing, as before.
+    // The build sorts by its day (the list part's "news"); the row's grey line names it.
+    function realStep(b, routine = S.routine || ROUTINE) {
+      const all = acts(b);
+      let day = "", top = null;
+      for (const [d, t] of all) {
+        if (!d || d < day || routine.test(t) || AUTHORS.test(t) || paper(t)) continue;
+        let w = "";
+        try { w = plainAction(t, d, all, true); } catch (e) {}
+        if (paper(w) || AUTHORS.test(w)) continue;
+        if (d > day || !top || weightOf(t) < weightOf(top)) { day = d; top = t; }
+      }
+      if (top) return [day, top, all];
+      const days = [...new Set(all.map(([d]) => d))].sort().reverse();
+      for (const d of days) {
+        const t = all.filter(([x]) => x === d).map(([, x]) => x).find((x) => !/^PRINT NUMBER/.test(x) && !AUTHORS.test(x));
+        if (t) return [d, t, all];
+      }
+      return [b.last || "", null, all];
+    }
     return { factsOf, isAmendment, toVoters, secondPassage, lapsedOf, ballotLine, votersDone, continuedTo, endedOf, billsDied, gateBack, commPlain,
-      plainAction, newsWhat, latestNews };
+      plainAction, newsWhat, latestNews, realStep };
   }
   // Which news matters most, so a "New: ..." names the step that matters.
   const WEIGHT = [/^SIGNED|^ENACTED CHAP/, /^VETOED/, /^DELIVERED TO GOVERNOR/, /^(RE)?PASSED/, /^SUBSTITUTED/, /ENACTING CLAUSE STRICKEN/, /^DIED/,
@@ -258,6 +281,12 @@ const BillFacts = (() => {
   // "New since you last looked": an action after the day last seen that isn't paperwork (a new print number, the "sent
   // to the other house" that comes with a pass; the state's own list, S.routine, else New York's).
   const ROUTINE = /^(PRINT NUMBER|INTRODUCED|DELIVERED TO (SENATE|ASSEMBLY)|RETURNED TO (SENATE|ASSEMBLY)|\d+(ST|ND) REPORT CAL|\d+RD READING CAL)/;
+  // Changes of sponsors (tracker.html's AUTHORSHIP), and amendments' paperwork and new prints, in the legislature's words
+  // or in plain ones: not a step in a bill's progress (realStep()).
+  const AUTHORS = /^(?:co-?)?authored by|^(?:co-?)?sponsored by|(?:co-?author|co-?sponsor|sponsor)s?\b.{0,40}\b(?:added|removed|withdrawn)|added as (?:a )?(?:co-?)?(?:author|sponsor)|^remove(?:d)? as (?:co-?|principal )?author|principal (?:house|senate) author/i;
+  const PAPER = /^(?:amend(?:ed)?\b(?! (?:and )?(?:passed|adopted by|enacted|signed))|amend \(t\)|new version printed|print(?:ed)? number|(?:house|senate|floor|committee)? ?amendments? (?:no\.? ?)?[\w-]*\s*(?:filed|offered|printed|introduced|tabled|withdrawn|placed on|adopted)\b|fiscal (?:note|impact|statement)|sponsor(?:'s)? (?:statement|substitute|memo)\b)/i;
+  // (A line that also reports, passes or decides is a step: "Amended, do pass as amended".)
+  const paper = (t) => PAPER.test(t || "") && !/\b(?:pass(?:ed)?|do pass|report(?:ed|s)?|recommend(?:ed|s)?|approved|signed|enacted|vetoed)\b/i.test(t);
   const newsDay = (actions, routine = ROUTINE) => (actions || []).reduce((m, [d, t]) => (d > m && !routine.test(t) ? d : m), "");
   const isNew = (seen, day) => !!day && day > (seen || "");
   // A state's profile run in its own scope, with the page helpers it uses (its STATE reads DATA.session for the session).

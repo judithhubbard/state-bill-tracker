@@ -1877,6 +1877,33 @@ def bill_labels(session, bills, profile_js, facts):
     return out
 
 
+def real_steps(session, recs, current):
+    """Each record's latest real step's day (not paperwork: billfacts.js's realStep(), run in Node by
+    lists_pages/realsteps.js with the state's profile), for the list's "Latest step" sort (2026-11-28). Kept like
+    bill_labels(): keyed by all it reads, so an unchanged state isn't run through Node again."""
+    import subprocess
+    js = [os.path.join(HERE, "lists_pages", f) for f in ("realsteps.js", "billfacts.js", "watchrules.js")]
+    prof_js = state_profile_js(P)
+    bills = [{"stage": r["stage"], "last": r["last"] or "", "nums": [v["p"] for v in r["vers"]],
+              "dates": {}, "vers": [{"p": v["p"], "actions": [[a[0], a[1]] for a in v["actions"]]} for v in r["vers"]]} for r in recs]
+    facts = {"c": session >= current, "u": session > current}
+    key = hashlib.sha256(json.dumps([prof_js, session, facts, bills], ensure_ascii=False).encode("utf-8")).hexdigest()[:20]
+    version = file_hash(*js)
+    saved = cached_json(f"steps_{session}", version)
+    if saved.get("key") == key and len(saved.get("out") or []) == len(bills):
+        return saved["out"]
+    out = []
+    for start in range(0, len(bills), 2000):
+        run = subprocess.run(["node", js[0]], capture_output=True, text=True,
+                             input=json.dumps({"profile": prof_js, "session": session, "facts": facts, "bills": bills[start:start + 2000]}, ensure_ascii=False))
+        if run.returncode:
+            print(f"  lists_pages/realsteps.js failed: {run.stderr.strip()[-300:]}; sorting by the last action")
+            return [r["last"] or "" for r in recs]
+        out += json.loads(run.stdout)
+    save_cached_json(f"steps_{session}", version, {"key": key, "out": out})
+    return out
+
+
 def status_inputs(session, recs, agenda_of=None, later_of=None):
     """What write_status() reads from a session's records: {"rows": [[record index, number, its row's first seven
     columns, the day it went to the governor, its committee meetings ([[when, committee]], all of them: write_status()
@@ -2153,9 +2180,10 @@ def split_payload(data, current=True, hooks=None):
     if current:
         parts["stats"]["meetingDays"] = meeting_days(cols, T)
     keep = {j for j, t in enumerate(cols[4]) if "const" in (t or [])}
-    # The list's first page as the page orders it (sortBills()'s "recent": latest action, then furthest along; the
-    # sort keeps the records' order among equals, as Python's does).
-    first = set(sorted(range(n), key=lambda j: (cols[11][j], cols[6][j]), reverse=True)[:FIRST_ROWS])
+    # The list's first page as the page orders it (sortBills()'s "recent": the latest real step, column 30 when it isn't
+    # the last action's day, then furthest along; the sort keeps the records' order among equals, as Python's does).
+    news = cols[30] if len(cols) > 30 else [0] * n
+    first = set(sorted(range(n), key=lambda j: (news[j] or cols[11][j], cols[6][j]), reverse=True)[:FIRST_ROWS])
     shown = keep | first
     out = list(cols)
     out[0] = [v if j in shown else "" for j, v in enumerate(cols[0])]
@@ -2681,6 +2709,7 @@ def compute(prev=None):
         was = prev.get(session) or {}
         sims = was["sims"] if was.get("simIn") == sim_in else similar_bills(recs)
         pof = part_of(recs, session)
+        steps = real_steps(session, recs, current)
         for i, r in enumerate(recs):
             flags = (r["local"] and 1) | (r["senDeleg"] and 2) | (r["budget"] and 4) | (r["asmDeleg"] and 8) | (r["passedS"] and 16) | (r["passedA"] and 32) | (["", "person", "org", "naming"].index(r["narrow"]) << 6 if r["narrow"] != "place" else 512) | (256 if r.get("shell") else 0) | (1024 if r.get("ballot") else 0) | (2048 if r.get("lapsed") else 0) | (4096 if r.get("passedAgain") else 0)
             vers = [[v["p"], S(v["sponsor"]), v["cosp"], S(v["statusDesc"]), S(v["committee"]),
@@ -2700,7 +2729,9 @@ def compute(prev=None):
                          [d.replace("-", "") for d in [r["first"] or ""] + r["keyDates"]],
                          bill_parties(r, party_of), enc_votes(r["votes"]),
                          [[S(a[0]), *a[1:]] for a in agenda_of(r)],
-                         [(P.COUNTIES + ["?"]).index(c) for c in r["places"]], r["mainTopic"], sims[i], r["memo"], veto_note(i, r), pof.get(i, 0)])
+                         [(P.COUNTIES + ["?"]).index(c) for c in r["places"]], r["mainTopic"], sims[i], r["memo"], veto_note(i, r), pof.get(i, 0),
+                         # The latest real step's day, when it isn't the last action's (the "Latest step" sort).
+                         (steps[i] or "").replace("-", "") if (steps[i] or "") != (r["last"] or "") else 0])
 
         data = {
             "session": session,

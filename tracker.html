@@ -1501,7 +1501,7 @@ html.embed #notice { display: none !important; }
         <span id="starAllBox"></span>
         <label class="sortby" for="sort">Sort
           <select id="sort">
-            <option value="recent">Latest action</option>
+            <option value="recent">Latest step</option>
             <option value="stage">Furthest along</option>
             <option value="sessions">Introduced most often</option>
             <option value="num">Bill number</option>
@@ -2130,7 +2130,8 @@ function matches(b, skip) {
 }
 
 function sortBills(arr) {
-  const recent = (a, b) => (b.last || "").localeCompare(a.last || "");
+  // (By the latest real step: "Amended by the sponsor" no longer puts a bill ahead of laws just signed. 2026-11-28.)
+  const recent = (a, b) => (b.news || b.last || "").localeCompare(a.news || a.last || "");
   const by = {
     recent: (a, b) => recent(a, b) || b.stage - a.stage,
     stage: (a, b) => rankOf(b.stage) - rankOf(a.stage) || recent(a, b),
@@ -2303,7 +2304,9 @@ const partlyVetoed = (b) => b.stage === 5 && b.vers.some((v) => v.actions.some((
 // never a bill's "latest action".
 const AUTHORSHIP = /^(?:co-?)?authored by|^(?:co-?)?sponsored by|(?:co-?author|co-?sponsor|sponsor)s?\b.{0,40}\b(?:added|removed|withdrawn)|added as (?:a )?(?:co-?)?(?:author|sponsor)|^remove(?:d)? as (?:co-?|principal )?author|principal (?:house|senate) author/i;
 // The latest real step and its day: paperwork (a new print number) and authorship lines are skipped.
+// The step a bill's row names, the one the "Latest step" sort goes by (billfacts.js's realStep(): not paperwork).
 function latestStep(b) {
+  try { const x = BF.realStep(b); if (x[1]) return x; } catch (e) {}
   const all = b.vers.flatMap((v) => v.actions);
   const days = [...new Set(all.map(([d]) => d))].sort().reverse();
   for (const d of days) {
@@ -7833,7 +7836,7 @@ function decode(raw) {
   // (On the public site, the bills whose titles and histories came in the list part; the rest come next.)
   const rowsIn = raw.rowsIn ? new Set(raw.rowsIn) : null;
   raw.bills = rows.map((r, i) => {
-    let [title, summary, laws, comms, topics, flags, stage, passedIn, chapter, veto, comm, last, cosp, act, lawCode, program, law, vers, intro, hist, kd, parties, votes, agenda, places, mainTopic, similar, memo, vetoNote, partOf] = r;
+    let [title, summary, laws, comms, topics, flags, stage, passedIn, chapter, veto, comm, last, cosp, act, lawCode, program, law, vers, intro, hist, kd, parties, votes, agenda, places, mainTopic, similar, memo, vetoNote, partOf, news] = r;
     summary = decodeSummary(summary, title);
     const dates = Object.fromEntries(KEY_DATES.map((k, i) => [k, kd[i] ? day(kd[i].split(";").pop()) : null]));
     // Every date each house passed it (a bill sent back in year two may pass twice).
@@ -7860,6 +7863,9 @@ function decode(raw) {
       due: raw.current && stage === 4 ? STATE.govDeadline(dates.deliv, raw.session) : null,
       laws: laws.map(str), comms: comms.map(str), law: str(law), program: str(program), comm: str(comm),
       passedIn: passedIn || null, last: day(last),
+      // The latest real step's day (build_data.py's real_steps(): billfacts.js's realStep(), not paperwork), for the
+      // "Latest step" sort; the last action's day when it's the same.
+      news: news ? day(news) : day(last),
       sen: !!(flags & 2), asm: !!(flags & 8), budget: !!(flags & 4), passedS: !!(flags & 16), passedA: !!(flags & 32), narrow: flags & 512 ? "place" : ["", "person", "org", "naming"][(flags >> 6) & 3], shell: !!(flags & 256), ballot: !!(flags & 1024),
       // A constitutional amendment's first passage that the next Legislature let die, or passed again, as the state's own
       // record of its second round says (build_data.py's flags; Nevada's converter reads it: states/nv/convert.py).
