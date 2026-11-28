@@ -149,7 +149,8 @@ def ours(site, st, session):
     for other, lead in (d.get("alias") or {}).items():
         if norm(lead) in last:
             last.setdefault(norm(other), last[norm(lead)])
-    return len(rows), max(days, default=None), last
+    # (Every number counts: Virginia's identical House and Senate bills are one record since 2026-11-26.)
+    return len(rows) + len(d.get("alias") or {}), max(days, default=None), last
 
 
 def norm(num):
@@ -267,7 +268,8 @@ def main():
                     continue
                 if step > their_day:
                     top, their_day = b, step
-                rec = last.get(num)
+                # (Rhode Island's own numbers are "S2260", Open States' "SB 2260": try the one-letter form too.)
+                rec = last.get(num) or last.get(re.sub(r"^([HS])B(?=\d)", r"\1", num))
                 mine, mine_stage = rec if rec else (None, 0)
                 if rec is None:
                     gap = (date.fromisoformat(step) - date.fromisoformat(newest)).days if newest else 0
