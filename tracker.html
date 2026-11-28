@@ -882,6 +882,7 @@ details.actrec[open] > summary { margin-bottom: 8px; }
 .wlhead h2 { margin: 0; }
 .wlhead .muted { font-size: 13.5px; }
 .wlhead [data-wl="share"] { margin-left: auto; align-self: center; }
+@media (max-width: 600px) { .wlhead .wl-long { display: none; } }  /* (a phone: "Share", on the title's line) */
 .sharebox { display: grid; gap: 8px; margin-top: 10px; border-top: 1px solid var(--rule); padding-top: 8px; }
 .wcard .sum { margin: 0; color: var(--ink-2); font-size: 13.5px; max-width: 85ch; }
 .wcard .do { border-left: 3px solid var(--gold); padding: 4px 0 4px 12px; display: grid; gap: 3px; }
@@ -943,7 +944,7 @@ a.phone:hover { text-decoration-color: currentColor; }
 .watchview .muted { color: var(--ink-2); font-size: 13px; margin: 0; }
 .watchtoggle { display: flex; gap: 8px; align-items: center; font: 600 14px var(--body); cursor: pointer; padding: 6px 8px; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); }
 .watchtoggle .wcount { color: var(--ink-2); font-weight: 400; }
-.wl { display: grid; gap: 6px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); }
+.wl { display: grid; gap: 6px; padding: 2px 0 4px; }  /* (no box: the head is one line, 2026-11-28) */
 .wl h2 { margin: 0; font: 700 20px var(--display); font-stretch: 85%; }
 .wl p { margin: 0; font-size: 14px; }
 .wl .muted { color: var(--ink-2); font-size: 13px; }
@@ -3701,7 +3702,9 @@ function nextHead(b, now) {
   const meet = m && now.v?.committee && commKey(m.committee.replace(/^(?:Senate|House|Assembly)\s+/i, "").replace(/ Committee$/i, "")) === commKey(commPlain(now.v.committee)) ? m : null;
   return `Next: ${now.v?.committee ? `${UNI ? "the " : `${HOUSE[now.h]} `}${esc(name)}` : name}${meet ? ` · ${fmtMeet(meet.when)}` : ""}`;
 }
-function nextSteps(b) {
+// bare: the steps and the "Next:" block only, without "Your side" and the people to write to (a watchlist card draws
+// its own: 2026-11-28, the clutter audit found cards without the panel's "Next:" line).
+function nextSteps(b, bare = false) {
   // No side chosen yet: the support asks, each "If you support it: ..." (book.html()'s ifSupport).
   const side = panelStance(b);
   const plan = planFor(b, side || "support");
@@ -3748,12 +3751,14 @@ function nextSteps(b) {
     const tl = taList(b, side || "support");
     // (Its contents became law inside a larger bill: that, and a link to it, is the outcome.)
     const head = partHead(b) || (outcome ? `<p class="t">${esc(outcome)}</p>` : "");
+    if (bare) return `<div class="next nx done">${roadPic(b, b.stage <= 2)}${head || what ? `<div class="nxb">${head}${what}</div>` : ""}</div>`;
     return `<div class="next nx done">${roadPic(b, b.stage <= 2)}<div class="nxb">${head}${what}${tl ? "" : contacts}</div>${tl ? sideLine(b, side) + tl : ""}</div>`;
   }
   // Inside the gold rule: the step (bold), its context in grey. Then "Your side" once, and one row per person to write to,
   // each with "Draft ›" (taList(): 2026-11-25, the owner's layout B); where nobody can be written to, the asks as lines.
   what = what.replace(/<p class="when">/g, '<p class="when m">').replace(/<p>/g, '<p class="m">');
   const tl = taList(b, side || "support"), wrote = taWrote(b);
+  if (bare) return `<div class="next nx">${roadPic(b)}<div class="nxb">${head ? `<p class="t">${head}</p>` : ""}${what}</div></div>`;  // (the row above gives the odds)
   return `<div class="next nx">${roadPic(b)}<div class="nxb">${head ? `<p class="t">${head}</p>` : ""}${what}${odds}${tl ? "" : lines.join("")}${wrote ? `<p class="ta-wrote">${esc(wrote)}</p>` : ""}</div>${tl ? sideLine(b, side) : ""}${tl}${tl ? "" : contacts}</div>`;
 }
 // A bill whose contents became law inside a larger bill (b.partOf): "Became law as part of HF1830 · Chapter 62 · May 24,
@@ -6062,7 +6067,7 @@ function renderWatchView() {
     const kept = mine ? "shared" : "";
     card.innerHTML = `<div class="wlhead"><h2 class="wlline">${yours}${allLink}${mine ? "" : TIP("Saved in this browser. Share the list to see it on another device.")}</h2>
       <span class="muted">${[logged ? `${num(logged)} action${logged === 1 ? "" : "s"} logged` : "", kept].filter(Boolean).join(" · ")}${back}</span>
-      ${canShare ? `<button class="act-btn${W_SHARE_OPEN || mine ? "" : " primary"}" type="button" data-wl="share" aria-expanded="${W_SHARE_OPEN}">${W_SHARE_OPEN ? "Hide sharing" : mine ? "Sharing" : shareWords()}</button>` : ""}</div>
+      ${canShare ? `<button class="act-btn" type="button" data-wl="share" aria-expanded="${W_SHARE_OPEN}">${W_SHARE_OPEN ? "Hide sharing" : mine ? "Sharing" : shareWords().replace(/^Share /, 'Share<span class="wl-long"> ') + "</span>"}</button>` : ""}</div>
       ${list.length ? "" : `<p>Star ☆ a bill to add it here.</p>`}${carryBox()}
       ${canShare ? `<div class="sharebox"${W_SHARE_OPEN ? "" : " hidden"}>${shareBox(here.length)}</div>` : ""}
       ${followedHere()}${otherSessionsLine()}`;
@@ -6194,11 +6199,12 @@ function watchCard(x, bodyOnly) {
       // Whom to write to as in the bill's own panel (taList(): one row per person, "Draft ›"; 2026-11-25, the owner's
       // layout B), the sponsors of a decided or out-of-time bill too ("reintroduce it next session"); no headings.
       const tl = taList(b, x.stance || "support"), wrote = taWrote(b);
-      const whyNow = tl && !x.key ? (x.plan?.reason ? `<p class="why">${esc(x.plan.reason)}</p>` : "") : why;
+      // (The "Next:" block above says the step, its odds and why it waits: the card's own reason line would repeat it.)
+      const whyNow = "";
       const can = `${top}${wrote ? `<p class="ta-wrote">${esc(wrote)}</p>` : ""}${odds}${whyNow}${tl || action}${note}${log || (tl ? `<div class="billfoot">${repsLine()}</div>` : "")}`;
       // The bill's steps first, as in its own panel (roadPic(): 2026-11-24, the owner missed it on watchlist cards).
       return `<article class="wcard open${ONE_CARD() ? "" : " inplace"}" data-idx="${b.idx}"><div class="wbody">
-        ${roadPic(b, !DATA.current && b.stage <= 2)}
+        ${nextSteps(b, true)}
         ${can.trim() ? `<div class="wcan">${can}</div>` : ""}
         <details class="bill morebill inplace" data-idx="${b.idx}" open><summary>More about this bill</summary><div class="detail"></div></details>
       </div></article>`;
