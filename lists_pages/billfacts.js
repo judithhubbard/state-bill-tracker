@@ -59,7 +59,19 @@ const BillFacts = (() => {
       return vs.length && !vs.some((e) => e[2] >= 3) ? words() : "";
     }
     // After its second passage it goes on the ballot in November: that year's if it passed by July, else the next year's.
+    // A result entered from an official source (states/<st>/ballot_results.json, build_data.py's ballot_results():
+    // b.ballotResult = [result, yes %, election day]): "Approved by voters (November 2025, 52%)".
+    function resultWords(b) {
+      const r = b.ballotResult;
+      if (!r) return "";
+      const d = r[2] ? new Date(`${r[2]}T12:00:00Z`) : null;
+      const when = d ? d.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" }) : "";
+      const pct = typeof r[1] === "number" ? `${Math.round(r[1])}% yes` : "";
+      const more = [when, pct].filter(Boolean).join(", ");
+      return `${r[0] === "approved" ? "Approved" : "Rejected"} by voters${more ? ` (${more})` : ""}`;
+    }
     function ballotLine(b) {
+      if (b.ballotResult) return `${resultWords(b)}.`;
       if (S.ballotLine) return S.ballotLine(b);
       const d = [b.dates?.passS, b.dates?.passA].filter(Boolean).sort().pop() || "";
       let y = S.ballotYear ? S.ballotYear(d) : +d.slice(0, 4) + (d.slice(5, 7) > "07" ? 1 : 0);
@@ -69,6 +81,7 @@ const BillFacts = (() => {
     // An amendment (or a measure referred to the voters) whose election has passed: "Went to the voters (November 2025)".
     function votersDone(b) {
       if (b.stage !== 3 || S.amendmentDone || !((isAmendment(b) && secondPassage(b)) || toVoters(b))) return "";
+      if (b.ballotResult) return resultWords(b);
       const line = ballotLine(b);
       if (!/^It went to the voters/.test(line)) return "";
       const m = line.match(new RegExp(`(${BALLOT_MONTHS}) (\\d{4})`));
@@ -233,7 +246,7 @@ const BillFacts = (() => {
       }
       return [b.last || "", null, all];
     }
-    return { factsOf, isAmendment, toVoters, secondPassage, lapsedOf, ballotLine, votersDone, continuedTo, endedOf, billsDied, gateBack, commPlain,
+    return { factsOf, isAmendment, toVoters, secondPassage, lapsedOf, ballotLine, votersDone, resultWords, continuedTo, endedOf, billsDied, gateBack, commPlain,
       plainAction, newsWhat, latestNews, realStep };
   }
   // Which news matters most, so a "New: ..." names the step that matters.

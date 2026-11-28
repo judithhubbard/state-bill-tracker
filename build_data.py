@@ -1525,6 +1525,33 @@ def _sim_words(text):
 
 # A bill whose contents became law inside a larger bill (states/part_of.py): the profile's PART_OF adds what the record
 # doesn't say.
+def ballot_results(session):
+    """Certified results of measures the Legislature sent to the voters, entered by hand from an official source
+    (states/<st>/ballot_results.json, the owner's plan: {"<session>:<number>": {"election": "2025-11-04", "result":
+    "approved" | "rejected", "yes": 52.1, "source": "<the election board's page>"}}). {number: [result, yes %, election
+    day]} for the session."""
+    path = os.path.join(os.path.dirname(P.__file__), "ballot_results.json")
+    try:
+        raw = json.load(open(path))
+    except (OSError, ValueError):
+        return {}
+    out = {}
+    for k, v in raw.items():
+        s_, _, num = k.partition(":")
+        if s_ == str(session) and isinstance(v, dict) and v.get("result") in ("approved", "rejected") and v.get("source"):
+            out[re.sub(r"[A-Z]$", "", num.replace(" ", "").upper())] = [v["result"], v.get("yes"), v.get("election", "")]
+    return out
+
+
+def ballot_of(r, votes_):
+    """The record's entry in ballot_results(), by any of its numbers."""
+    for v in r["vers"]:
+        k = re.sub(r"[A-Z]$", "", v["p"])
+        if k in votes_:
+            return votes_[k]
+    return None
+
+
 def part_of(recs, session):
     from states import part_of as PO
     own = getattr(P, "part_of_number", None)
@@ -1826,7 +1853,7 @@ KEY_DATES = ["intro", "floor", "passS", "passA", "died", "deliv", "signed", "vet
 
 def label_inputs(session, recs, hist_s):
     """Each record as the page sees it, for bill_labels()."""
-    bills, pof = [], part_of(recs, session)
+    bills, pof, votes_ = [], part_of(recs, session), ballot_results(session)
     for i, r in enumerate(recs):
         kd = [r["first"] or ""] + list(r["keyDates"] or [])
         dates = {k: ((kd[j] if j < len(kd) else "") or "").split(";")[-1] or None for j, k in enumerate(KEY_DATES)}
@@ -1838,7 +1865,8 @@ def label_inputs(session, recs, hist_s):
                                 "actions": [[a[0], a[1]] for a in v["actions"]]} for v in r["vers"]],
                       "dates": dates, "earlier": sorted((e for e in hist_s[i].values() if e[0] < session), key=lambda e: (e[0], str(e[1]))),
                       "later": sorted((e for e in hist_s[i].values() if e[0] > session), key=lambda e: (e[0], str(e[1]))),
-                      **({"partOf": pof[i][0]} if i in pof else {})})
+                      **({"partOf": pof[i][0]} if i in pof else {}),
+                      **({"ballotResult": ballot_of(r, votes_)} if ballot_of(r, votes_) else {})})
     return bills
 
 
@@ -2782,6 +2810,9 @@ def compute(prev=None):
             # Districts with names (Massachusetts): {"S": {"3": "1st Middlesex"}, "H": {...}}, keyed by the seat number.
             **({"districtNames": json.load(open(P.DISTRICT_NAMES_PATH))} if session == current and os.path.exists(getattr(P, "DISTRICT_NAMES_PATH", "")) else {}),
         }
+        # Certified results of amendments and measures sent to the voters (ballot_results()), on any session's page.
+        if ballot_results(session):
+            data["ballots"] = ballot_results(session)
         if session < current:
             # Current legislators, so a past session opened for one of them can show their profile card.
             data["peopleNow"] = people_now()

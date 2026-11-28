@@ -1743,7 +1743,7 @@ STAGE_TEXT.prefiled = STATE.stageText.prefiled || Object.fromEntries(Object.entr
 const KEY_DATES = ["intro", "floor", "passS", "passA", "died", "deliv", "signed", "vetoed"];
 const PAGE = 100;
 const FILTER_KEYS = ["stage", "topics", "law", "comm", "progress", "house", "hist", "intro", "sort", "who", "whoCos", "party", "nearby", "voted", "changed", "agenda", "amend", "issue"];
-const blank = () => ({ agenda: "", amend: "", issue: "", stage: null, topics: new Set(), q: "", law: "", comm: "", progress: "", house: "", hist: "", intro: "", sort: "recent", who: "", whoCos: false, party: "", nearby: false, voted: "", changed: "", shown: PAGE });
+const blank = () => ({ agenda: "", amend: "", astep: "", issue: "", stage: null, topics: new Set(), q: "", law: "", comm: "", progress: "", house: "", hist: "", intro: "", sort: "recent", who: "", whoCos: false, party: "", nearby: false, voted: "", changed: "", shown: PAGE });
 
 // "Places": leave out bills only about other counties, or keep only bills about yours.
 // A bill's places are the counties it's only about ([] for bills not about specific places).
@@ -2131,6 +2131,7 @@ function matches(b, skip) {
   if (skip !== "agenda" && state.agenda && !(state.agenda === "meets" ? nextMeets(b) : state.agenda === "floor" ? nextFloor(b) : nextAgenda(b))) return false;
   if (skip !== "amend" && state.amend === "no" && (isAmendment(b) || toVoters(b))) return false;
   if (skip !== "amend" && state.amend && state.amend !== "no" && !(isAmendment(b) || toVoters(b))) return false;
+  if (skip !== "astep" && skip !== "stage" && state.astep && !state.astep.split(",").includes(amendStep(b))) return false;
   if (skip !== "issue" && state.issue && !b.nums.some((n) => ISSUE_BILLS?.get(state.issue)?.has(baseNum(n)))) return false;
   if (state.q && !queryMatches(parsedQuery(state.q), hayOf(b))) return false;
   return true;
@@ -2168,6 +2169,50 @@ const FLOOR_LIKELY_TIP = "A guess from the bill's history, not a posted calendar
 // Every floor day this session is a likely one (Virginia): the pipeline's lines say so.
 const floorGuessOnly = () => BILLS.some((b) => b.agenda.some((a) => a.kind === "floor")) && BILLS.every((b) => b.agenda.every((a) => a.kind !== "floor" || floorLikely(a)));
 const AGENDA_TIP = "Bills listed for a committee meeting that hasn't happened yet. Committees post agendas about a week ahead; this is the time to write the chair and committee members." + (UNI ? "" : " Includes bills that passed one house and are on the other house's committee agenda.");
+// Where a constitutional amendment (or a measure sent to the voters) is, in its own steps (2026-11-28, the owner: with
+// "Only constitutional amendments" the sidebar offered Became law, Vetoed and the governor's desk, which never apply).
+// Each amendment is in exactly one step, so the counts add up.
+const AMEND_STEPS = {
+  comm: ["In committee"], house: ["Passed one house"],
+  first: ["Passed the first round", () => { const nx = STATE.amendmentNext?.(DATA.session); return nx ? `Must pass again in ${nx.label}` : "Must pass the next Legislature"; }],
+  voters: ["Going to the voters"],
+  done: [STATE.amendmentDone || "Done"],
+  approved: ["Approved by voters"], rejected: ["Rejected by voters"], went: ["Went to the voters", () => "No result entered yet"],
+  died: ["Died"], over: ["Out of time", () => outLine()],
+};
+function amendStep(b) {
+  if (!(isAmendment(b) || toVoters(b))) return "";
+  if (b.stage >= 3 && b.ballotResult) return b.ballotResult[0];
+  if (b.stage >= 3 && votersDone(b)) return "went";
+  if (b.stage >= 3 && lapsedAmend(b)) return "died";
+  if (b.stage >= 3) {
+    const second = !STATE.amendmentNext || STATE.amendmentOnce || secondPassage(b);
+    if (STATE.amendmentDone && second) return "done";
+    return second || toVoters(b) ? "voters" : "first";
+  }
+  if (!DATA.current || (b.stage <= 2 && !stillAlive(b))) return "died";
+  // (After the session's floor votes, as the bills' "Out of time": they die with the session unless lawmakers return.)
+  if (DATA.current && !DATA.upcoming && floorVotesOver()) return "over";
+  return b.stage === 2 ? "house" : "comm";
+}
+function renderAmendSteps(note) {
+  const n = {};
+  for (const b of BILLS) if (matches(b, "astep")) { const k = amendStep(b); if (k) n[k] = (n[k] || 0) + 1; }
+  const on = new Set((state.astep || "").split(",").filter(Boolean));
+  // "Going to the voters" says when: the year of the next even-year election, or the profile's own line.
+  const goes = BILLS.find((b) => matches(b, "astep") && amendStep(b) === "voters");
+  const votersSub = goes ? (ballotLine(goes) || "").replace(/^Next: /, "").replace(/\.$/, "") : "";
+  const row = (k, sub) => (n[k] || on.has(k) ? `<button class="srow" type="button" data-astep="${k}" aria-pressed="${on.has(k)}">
+       <span class="sl">${esc(AMEND_STEPS[k][0])}</span><span class="sn">${num(n[k] || 0)}</span>${sub ? `<span class="ss">${esc(sub)}</span>` : ""}</button>` : "");
+  // (The bill stages' boxes: in the Legislature, still to come, decided, ended.)
+  const group = (label, cls, rows) => (rows ? `<div class="pg ${cls}"><div class="pg-h">${label}</div>${rows}</div>` : "");
+  $("pipeline").innerHTML = note
+    + group("In " + esc(BODY), "leg", row("comm") + row("house"))
+    + group("Passed", "live", row("first", AMEND_STEPS.first[1]()) + row("voters", votersSub) + row("done"))
+    + group("The voters", "live", row("approved") + row("rejected") + row("went", AMEND_STEPS.went[1]()))
+    + group("Ended", "stale", row("over", AMEND_STEPS.over[1]()) + row("died"))
+    + `<p class="pnote">${esc(STATE.amendmentDone ? `Constitutional amendments don't go to ${EXEC.the}.` : `Constitutional amendments don't go to ${EXEC.the}: the voters decide.`)}</p>`;
+}
 function renderPipeline() {
   // (No ⓘ on the sidebar's rows, 2026-11-28, the owner: distracting and off-center. Each row's explanation stays as its
   // hover title and its description for screen readers: ROW_DESC, and title= on the rows.)
@@ -2196,7 +2241,7 @@ function renderPipeline() {
   };
   // Constitutional amendments that passed both houses (and bills sent to the voters): a line of their own under
   // "Passed both houses", since they never go to the governor.
-  const amendN = BILLS.filter((b) => b.stage === 3 && (isAmendment(b) || toVoters(b)) && matches(b, "amend") && (state.stage == null || stageSet().includes(3))).length;
+  const amendN = BILLS.filter((b) => b.stage === 3 && (isAmendment(b) || toVoters(b)) && !votersDone(b) && !lapsedAmend(b) && matches(b, "amend") && (state.stage == null || stageSet().includes(3))).length;
   const anyAmend = BILLS.some((b) => b.stage === 3 && isAmendment(b));
   const amendTip = anyAmend ? `Changes to the state constitution. They don't go to ${EXEC.the}: ${STATE.amendmentOnce ? "the voters decide" : "after passing again as the rules require, the voters decide"}.` : `Questions the ${BODY} sent to the voters instead of ${EXEC.the}.`;
   const amendRow = amendN && counts[3] > amendN || state.amend ? `<button class="srow sub" type="button" data-amend aria-pressed="${!!state.amend}"${ROW_DESC(amendTip)}>
@@ -2236,7 +2281,7 @@ function renderPipeline() {
   };
   const waitRow = `<button class="srow" type="button" data-waiting aria-pressed="${state.amend === "no" && stageSet().includes(3)}"${ROW_DESC(rowTip(3))} title="${esc(rowTip(3) || "")}">
        <span class="sl">Not yet sent to ${esc(EXEC.the)}</span><span class="sn">${num(waitN)}</span></button>`;
-  const amendRow2 = `<button class="srow" type="button" data-amend aria-pressed="${state.amend === "1"}"${ROW_DESC(amendTip)} title="${esc(amendTip)}">
+  const amendRow2 = `<button class="srow" type="button" data-amend="live" aria-pressed="${state.amend === "1"}"${ROW_DESC(amendTip)} title="${esc(amendTip)}">
        <span class="sl">${anyAmend ? "Constitutional amendments" : "Sent to the voters"}</span><span class="sn">${num(amendN)}</span><span class="ss">${esc(amendNext())}</span></button>`;
   // A group's heading selects all of its stages at once.
   const head = (label, ks, extra = "", tip = "") => {
@@ -2251,8 +2296,10 @@ function renderPipeline() {
   const wentToVoters = !inPlay && BILLS.some((b) => votersDone(b));
   // The counts follow the other filters (a county, a topic ...): say so, so they don't seem to disagree with totals
   // elsewhere on the page (the notice counts every bill).
-  const by = activeFilters().filter(([k]) => k !== "stage" && k !== "one" && !(PRESET?.who && k === "who"));
+  const by = activeFilters().filter(([k]) => k !== "stage" && k !== "one" && !(PRESET?.who && k === "who") && !(state.amend === "1" && (k === "amend" || k === "astep")));
   const note = !by.length ? "" : `<p class="pnote"><span class="ftag" title="${by.length === 1 && by[0][0] === "nearby" ? `Counting only ${esc(by[0][3])}.` : "Counting only the bills your filters show."}">Filtered</span></p>`;
+  // Only amendments: their own steps (renderAmendSteps()).
+  if (state.amend === "1" && BILLS.some((b) => isAmendment(b))) return renderAmendSteps(note);
   // Prefiled bills, before the session opens: only the stages some bills are at.
   if (DATA.upcoming) {
     $("pipeline").innerHTML = note + `<div class="pg leg">${head(`In ${BODY}`, [0, 1, 2, 3])}${[0, 1, 2, 3, 4, 5, 6].filter((k) => !k || counts[k]).map(row).join("")}</div>`;
@@ -5395,6 +5442,7 @@ function activeFilters() {
   if (state.changed) out.push(["changed", null, "New activity", CHANGED[state.changed].label()]);
   if (state.agenda) out.push(["agenda", null, ...(state.agenda === "meets" ? ["Only", "bills whose committee meets soon"] : state.agenda === "floor" ? (floorGuessOnly() ? ["Only", "bills with a likely floor vote soon"] : ["On", "an upcoming floor calendar"]) : ["On", "an upcoming committee agenda"])]);
   if (state.issue) out.push(["issue", null, "Issue", issueName(state.issue)]);
+  if (state.astep) out.push(["astep", null, "Now", state.astep.split(",").map((k) => AMEND_STEPS[k]?.[0] || k).join(", ")]);
   if (state.amend) out.push(["amend", null, state.amend === "no" ? "Not" : "Only", BILLS.some((b) => isAmendment(b)) ? "constitutional amendments" : "bills sent to the voters"]);
   return out;
 }
@@ -5420,6 +5468,7 @@ function clearFilter(k, v) {
   if (k === "topics") state.topics.delete(v);
   else state[k] = blank()[k];
   if (k === "who") state.whoCos = false;
+  if (k === "amend") state.astep = "";
   state.shown = PAGE; syncControls(); render();
 }
 
@@ -6748,7 +6797,13 @@ function wire() {
     // is every amendment, wherever it is).
     // ("Not yet sent to the governor", after the floor votes: stage 3 without the amendments, data-waiting.)
     if (e.target.closest("[data-waiting]")) { const on = !(state.amend === "no" && state.stage === 3); state.amend = on ? "no" : ""; state.stage = on ? 3 : null; state.shown = PAGE; syncControls(); render(); return; }
-    if (e.target.closest("[data-amend]")) { const on = state.amend !== "1"; state.amend = on ? "1" : ""; if (on && state.stage == null) state.stage = 3; else if (!on && state.stage === 3) state.stage = null; state.shown = PAGE; syncControls(); render(); return; }
+    // (An amendment step's row, in the sidebar's amendment view: data-astep.)
+    const as = e.target.closest("[data-astep]");
+    if (as) { const k = as.dataset.astep; state.astep = state.astep === k ? "" : k; state.stage = null; state.shown = PAGE; syncControls(); render(); return; }
+    // ("Still in play"'s amendments row: the live ones, first passages and those going to the voters, as steps.)
+    if (e.target.closest("[data-amend]")) { const on = state.amend !== "1"; state.amend = on ? "1" : "";
+      if (e.target.closest("[data-amend]").dataset.amend === "live") { state.astep = on ? "first,voters" : ""; state.stage = null; state.shown = PAGE; syncControls(); render(); return; }
+      if (!on) state.astep = ""; if (on && state.stage == null) state.stage = 3; else if (!on && state.stage === 3) state.stage = null; state.shown = PAGE; syncControls(); render(); return; }
     const btn = e.target.closest(".srow"); if (!btn) return;
     const k = +btn.dataset.k; state.stage = state.stage === k ? null : k; state.shown = PAGE; render();
   });
@@ -6952,6 +7007,8 @@ function wire() {
     const nm = e.target.closest("[data-nmore]");
     if (nm) { const rest = $("notice").querySelector(".nrest"), open = rest.hidden; rest.hidden = !open; nm.textContent = open ? "Less" : "More"; nm.setAttribute("aria-expanded", open); return; }
     if (e.target.closest("[data-impact]")) { showView("how"); showHowSec("impact"); $("view-how").scrollIntoView({ block: "start" }); return; }
+    // How's "Changing the constitution": its link to the list, amendments only (the sidebar then shows their steps).
+    if (e.target.closest("[data-amend-list]")) { Object.assign(state, { amend: "1", astep: "", stage: null, shown: PAGE }); showView("bills"); syncControls(); render(); $("view-bills")?.scrollIntoView({ block: "start" }); return; }
     const hs = e.target.closest("[data-how]");
     if (hs) { if ($("view-how").hidden) showView("how"); showHowSec(hs.dataset.how); if (!hs.closest("#howTabs")) $("view-how").scrollIntoView({ block: "start" }); return; }
     const ol = e.target.closest("[data-openlegs]");
@@ -7274,6 +7331,7 @@ const PUBLIC_SITE = STATE.publicSite;
 // "How a bill becomes law": one section at a time, like Statistics.
 function showHowSec(id) {
   if (!$("view-how").hidden) countOnce(`how/${id}`);
+  if (id === "howAmend") renderAmendPic();
   for (const s of document.querySelectorAll(".howsec")) s.hidden = s.id !== id;
   for (const b of document.querySelectorAll("#howTabs button")) b.setAttribute("aria-pressed", b.dataset.how === id);
 }
@@ -7284,9 +7342,79 @@ function showHowSec(id) {
 // does: "law" lines under "Signs it", a "dies" line on its own branch), STATE.override and STATE.trackVote (Nebraska).
 // The "N in 10 stop here" pills are the Statistics tab's odds (all finished sessions); it's drawn without them until the
 // stats part is in. Wide boxes draw the lanes as rows; under 600px they turn into columns, top to bottom.
+// How's "Changing the constitution" (2026-11-28, the owner: the process wasn't explained anywhere): a tab after "The
+// steps" in every state whose profile has amendments, drawn from the profile: one passage then the voters
+// (STATE.amendmentOnce), two Legislatures with an election between (STATE.amendmentNext), no popular vote
+// (STATE.amendmentDone: Delaware's "now part of the constitution"; Congress's "Sent to the states"), and the vote each
+// passage needs (STATE.amendmentVote).
+function amendTab() {
+  if (!STATE.amendments || $("howAmend") || !$("howTabs") || !$("howSteps")) return;
+  $("howTabs").querySelector('[data-how="howSteps"]')?.insertAdjacentHTML("afterend", `<button type="button" data-how="howAmend" aria-pressed="false">Changing the constitution</button>`);
+  $("howSteps").insertAdjacentHTML("afterend", `<div class="howsec" id="howAmend" hidden></div>`);
+}
+function renderAmendPic() {
+  const box = $("howAmend");
+  if (!box || box.dataset.drawn) return;
+  box.dataset.drawn = "1";
+  const two = !!STATE.amendmentNext && !STATE.amendmentOnce;
+  const us = STATE.code === "us", noVoters = !!STATE.amendmentDone && !us;
+  const body = BODY, The = body.replace(/^the /, "The ");
+  const vote = STATE.amendmentVote || "";
+  const when = STATE.ballotEvenYears ? "at the next even-year November election" : "at the next general election";
+  // The steps, left to right (top to bottom on a phone): [icon, label lines, note lines].
+  // (Where the caption already gives the vote, Delaware's, it isn't repeated under the first step.)
+  const steps = [["join", [`${The}`, "passes it"], vote && !noVoters ? [vote] : []]];
+  if (two) steps.push(["join", ["The next", body.replace(/^the /, ""), "passes it again"], []]);
+  if (us) steps.push(["vote", ["Three-fourths", "of the states", "ratify it"], []]);
+  else if (!noVoters) steps.push(["vote", ["The voters", "decide"], [when]]);
+  steps.push(["law", ["Part of the", "constitution"], []]);
+  const arrowsNote = two ? { at: 0, text: "an election between" } : null;
+  const wrap = (s, max) => { const out = []; for (const w of s.split(" ")) { if (out.length && (out[out.length - 1] + " " + w).length <= max) out[out.length - 1] += " " + w; else out.push(w); } return out; };
+  const T = (x, y, lines, cls, anchor = "middle") => [].concat(lines).map((t, i) => `<text class="${cls}" x="${x}" y="${y + i * 15}" text-anchor="${anchor}">${esc(t)}</text>`).join("");
+  const node = (x, y, r, kind, icon) => `<g class="node ${kind}"><circle cx="${x}" cy="${y}" r="${r}"/><use href="#ha-${icon}" x="${x - r * 0.6}" y="${y - r * 0.6}" width="${r * 1.2}" height="${r * 1.2}"/></g>`;
+  const arrow = (id, x1, y1, x2, y2, r1, r2) => { const d = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / d, uy = (y2 - y1) / d;
+    return `<path class="ar" d="M${x1 + ux * r1} ${y1 + uy * r1} L${x2 - ux * (r2 + 3)} ${y2 - uy * (r2 + 3)}" marker-end="url(#${id})"/>`; };
+  const chip = (x, y, s, w) => `<g class="tag"><rect x="${x - w / 2}" y="${y}" width="${w}" height="20" rx="10"/><text x="${x}" y="${y + 14}" text-anchor="middle">${esc(s)}</text></g>`;
+  const defs = (id) => `<defs><marker id="${id}" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>`;
+  const kind = (i) => (i === steps.length - 1 ? "l" : steps[i][0] === "vote" ? "g" : "m");
+  // Wide: one row.
+  const W = 860, gap = W / steps.length, cy = 60, wideOut = [];
+  steps.forEach((st, i) => {
+    const x = gap * (i + 0.5);
+    if (i) wideOut.push(arrow("ha-ah-w", gap * (i - 0.5), cy, x, cy, 26, 26));
+    if (arrowsNote && i === 1) wideOut.push(chip(gap * (i), cy - 32, arrowsNote.text, 138));
+    wideOut.push(node(x, cy, 26, kind(i), st[0]), T(x, cy + 46, st[1], i === steps.length - 1 ? "lb law" : "lb"));
+    if (st[2].length) wideOut.push(T(x, cy + 50 + st[1].length * 15, st[2].flatMap((s) => wrap(s, 30)), "sm"));
+  });
+  const wideH = 60 + 46 + 15 * Math.max(...steps.map((st) => st[1].length + st[2].flatMap((s) => wrap(s, 30)).length)) + 20;
+  // Tall (phone): one column.
+  const tallOut = [], cx = 40, step = 130;
+  steps.forEach((st, i) => {
+    const y = 40 + i * step, L = wrap(st[1].join(" "), 26);
+    if (i) tallOut.push(arrow("ha-ah-t", cx, y - step, cx, y, 24, 24));
+    if (arrowsNote && i === 1) tallOut.push(chip(cx + 86, y - step / 2 - 10, arrowsNote.text, 138));
+    tallOut.push(node(cx, y, 24, kind(i), st[0]), T(cx + 38, y - 4, L, i === steps.length - 1 ? "lb law" : "lb", "start"));
+    if (st[2].length) tallOut.push(T(cx + 38, y + 12 + (L.length - 1) * 15, st[2].flatMap((s) => wrap(s, 36)), "sm", "start"));
+  });
+  const tallH = 40 + (steps.length - 1) * step + 60;
+  const cap = us ? `An amendment to the U.S. Constitution passes both houses of Congress by two-thirds, then goes to the states. ${EXEC.The} doesn't sign or veto it.`
+    : noVoters ? `${STATE.name}'s constitution changes without a popular vote: ${vote}. ${EXEC.The} doesn't sign or veto it.`
+    : `A change to ${STATE.name}'s constitution is a resolution, not a bill: ${two ? `${body} passes it twice, with an election between, ` : `${body} passes it once, `}then the voters decide. ${EXEC.The} doesn't sign or veto it.`;
+  const label = `${cap} ${steps.map((st) => st[1].join(" ")).join(", then ")}.`;
+  box.innerHTML = `<h2>Changing the constitution</h2><div class="howpic"><p class="cap">${esc(cap)}</p>
+    <svg width="0" height="0" class="hpdefs" aria-hidden="true">
+      <symbol id="ha-join" viewBox="0 0 24 24"><path d="M5 4h8v10H5z"/><path d="M11 10h8v10h-8z"/><path d="M13.3 15.2l1.4 1.4 2.4-2.7"/></symbol>
+      <symbol id="ha-vote" viewBox="0 0 24 24"><path d="M4 12h16v8H4z"/><path d="M8.5 12h7"/><path d="M8.5 3h7v9h-7z"/><path d="M10.2 7.4l1.3 1.3 2.3-2.6"/></symbol>
+      <symbol id="ha-law" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 13.5l2.3 2.3 4.2-4.6"/></symbol>
+    </svg>
+    <svg class="wide" viewBox="0 0 ${W} ${wideH}" role="img" aria-label="${esc(label)}">${defs("ha-ah-w")}${wideOut.join("")}</svg>
+    <svg class="tall" viewBox="0 0 340 ${tallH}" role="img" aria-label="${esc(label)}">${defs("ha-ah-t")}${tallOut.join("")}</svg></div>
+    <p class="muted">See them in the list: <button type="button" class="linkish" data-amend-list>Constitutional amendments this session ›</button></p>`;
+}
 let HOWPIC_TOP = 0;  // the highest y a label of the picture needs (renderHowPic())
 function renderHowPic() {
   HOWPIC_TOP = 0;
+  amendTab();
   if (later("how", "pic", renderHowPic, null)) return;
   const sec = $("howSteps");
   if (!sec) return;
@@ -7927,6 +8055,8 @@ function decode(raw) {
       full: !raw.split,
     };
     setHist(b, hist, raw.session);
+    // A result the voters gave it, entered from an official source (build_data.py's ballot_results(): DATA.ballots).
+    if (raw.ballots) { const k = b.nums.map((n) => n.replace(/[A-Z]$/, "")).find((n) => raw.ballots[n]); if (k) b.ballotResult = raw.ballots[k]; }
     // (On the public site the list part has other sessions only for constitutional amendments; the rest come with the
     // stats part, their numbers with each bill's shard.)
     b.histIn = !raw.split || topics.includes("const");

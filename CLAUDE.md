@@ -1179,6 +1179,16 @@ ARCHITECTURE.md (repo root) is the map of the whole site: the pipeline from down
   governor's record).
 - Publish the new session's Claude copy (a new artifact) and add its URL to `artifact_urls.json`.
 
+- **Amendments' own steps, explainer and results (2026-11-28, the owner):** with "Only constitutional amendments" the
+  sidebar shows amendment steps, not bill stages (tracker.html's amendStep()/renderAmendSteps(), the filter state.astep):
+  In committee, Passed one house, Passed the first round (two-Legislature states: "Must pass again in 2027–28"), Going to the
+  voters, Done (Delaware, no popular vote), Approved / Rejected by voters, Went to the voters (no result entered), Out of
+  time, Died; each amendment is in one step, so the counts add up. How has a "Changing the constitution" tab
+  (amendTab()/renderAmendPic(), from the profile's amendmentOnce/amendmentNext/amendmentDone/amendmentVote/ballotEvenYears).
+  Voters' results are entered by hand, only from an official source read (an election board or secretary of state):
+  states/<st>/ballot_results.json, {"<session>:<number>": {"election": "2025-11-04", "result": "approved" | "rejected",
+  "yes": 52.1, "source": "<url>"}} (build_data.py's ballot_results(); entries without a source are ignored). The status
+  then reads "Approved by voters (November 2025, 52% yes)" (billfacts.js's resultWords()).
 - **Constitutional amendments (2026-10-31):** shown in every state where the data has them, tagged "const": as bills (PA, MD),
   concurrent resolutions (NY), or joint resolutions the converters now include (OH, WA, IL, GA, MI, WI; CA, OR, AZ, TX, CT,
   NJ, MA, VA in progress). Each state's profile.js says how they pass (`amendments`, `amendmentOnce`, `amendmentVote`,
