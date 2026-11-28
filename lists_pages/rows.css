@@ -41,6 +41,12 @@
 .wrows .wr-gsub[hidden] { display: none; }
 .wrows .wr-tip { appearance: none; display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; padding: 0; margin: 0 0 0 4px; border-radius: 50%; border: 1px solid var(--ink-2); background: none; color: var(--ink-2); font: italic 700 10px/1 Georgia, serif; vertical-align: 1px; cursor: help; text-transform: none; letter-spacing: 0; }
 .wrows .wr-tip[aria-expanded="true"] { background: var(--ink-2); color: var(--sheet); }
+/* A group heading whose words open its note (watchrows.js, 2026-11-28): a dotted underline, no ⓘ. */
+.wrows .wr-term { appearance: none; background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit;
+  text-transform: inherit; text-align: left; cursor: help; text-decoration-line: underline; text-decoration-style: dotted; text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+.wrows .wr-term:hover, .wrows .wr-term[aria-expanded="true"] { text-decoration-color: currentColor; }
+.wrows .wr-term:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; border-radius: 2px; }
 .wrows .wr-list { list-style: none; margin: 0 0 12px; padding: 0; background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; }
 .wrows .wr-state { background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; margin: 0 0 12px; }
 .wrows .wr-state .wr-list { border: 0; margin: 0; }

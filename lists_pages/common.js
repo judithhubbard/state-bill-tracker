@@ -25,6 +25,9 @@ const infoTip = (text) => `<span class="info" tabindex="0" role="note" aria-labe
 // The same with links in it (html is markup; the ⓘ stays open while a link in it has focus). "wide": the explanation spans
 // its positioned parent, not centred on the ⓘ, so it can't run off a phone's screen.
 const infoTipHtml = (html, cls = "") => `<span class="info${cls ? ` ${cls}` : ""}" tabindex="0" role="note" aria-label="${esc(html.replace(/<[^>]+>/g, "").replace(/&rsquo;/g, "’").replace(/&ldquo;/g, "“").replace(/&rdquo;/g, "”"))}"><span aria-hidden="true">i</span><span class="info-t">${html}</span></span>`;
+// Words that explain themselves (2026-11-28, the owner: no ⓘ): html is the words (escaped), text the explanation;
+// textHtml, when given, is the explanation as markup (with links: it stays open while a link in it has focus).
+const infoTerm = (html, text, cls = "", textHtml = "") => `<span class="iterm${cls ? ` ${cls}` : ""}" tabindex="0" aria-description="${esc(text)}">${html}<span class="info-t" aria-hidden="${textHtml ? "false" : "true"}">${textHtml || esc(text)}</span></span>`;
 const COUNTED = new Set();
 function countOnce(name) { if (!COUNTED.has(name)) { COUNTED.add(name); countUse(name); } }
 

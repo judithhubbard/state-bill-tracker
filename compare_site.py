@@ -52,6 +52,7 @@ table.cmp tbody.all td { font-weight: 700; background: var(--paper); }
 table.cmp tbody.fed td { border-top: 2px solid var(--rule); }
 table.cmp td.dash { color: var(--ink-2); }
 table.cmp th .itip { margin-left: 3px; }
+table.cmp th .iterm .itip-t { font-weight: 400; }
 .tablewrap { margin: 0 0 8px; position: relative; }
 table.cmp td.st small.ph { display: none; }
 /* On a phone: the share columns that matter most, the session under the state's name. */
@@ -110,6 +111,8 @@ const num = (n) => n.toLocaleString("en-US");
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const pctOf = (a, b) => (b ? Math.round((100 * a) / b) : 0);
 const itip = (text, cls = "") => `<span class="itip${cls ? ` ${cls}` : ""}" tabindex="0" role="note" aria-label="${esc(text)}"><span aria-hidden="true">i</span><span class="itip-t" aria-hidden="true">${esc(text)}</span></span>`;
+// Words (html) that explain themselves, as issues_site.py's iterm() (2026-11-28, the owner: no ⓘ).
+const iterm = (html, text, cls = "r") => `<span class="iterm${cls ? ` ${cls}` : ""}" tabindex="0" aria-description="${esc(text)}">${html}<span class="itip-t" aria-hidden="true">${esc(text)}</span></span>`;
 const pctText = (a, b) => (b && a && a / b < 0.005 ? "<1%" : `${pctOf(a, b)}%`);
 // The sessions a choice covers: the latest finished one, every one from 2023 on, or those that began in one year.
 const PERIOD = document.getElementById("period"), A = document.getElementById("chartA"), B = document.getElementById("chartB");
@@ -143,7 +146,7 @@ let SORT = ["name", 1];
 const KEYS = { name: (r) => r.d.name, intro: (r) => r.intro, comm: (r) => r.comm / r.intro, house: (r) => r.house / r.intro, law: (r) => r.law / r.intro,
   vetoes: (r) => r.vetoes, years: (r) => r.d.years * 10 + r.list.length };
 function cell(cls, a, b, tip) {
-  return `<td class="n ${cls}">${pctText(a, b)}${tip ? itip(tip) : ""}<small>${num(a)}</small><span class="bar" aria-hidden="true"><i style="width:${Math.min(100, (100 * a) / (b || 1)).toFixed(1)}%"></i></span></td>`;
+  return `<td class="n ${cls}">${tip ? iterm(pctText(a, b), tip) : pctText(a, b)}<small>${num(a)}</small><span class="bar" aria-hidden="true"><i style="width:${Math.min(100, (100 * a) / (b || 1)).toFixed(1)}%"></i></span></td>`;
 }
 // The session's kind, in an ⓘ beside it. A two-year legislature whose session is named by one year (Montana, Texas)
 // meets every other year.
@@ -157,10 +160,10 @@ function tr(r, all) {
   const { d, list } = r, picked = [A.value, B.value].includes(d.state);
   const ph = `<small class="ph">${esc(all ? r.sessText : yearsText(d, list))}</small>`;
   const name = all ? `<td class="st">${esc(d.name)}${ph}</td>`
-    : `<td class="st"><button type="button" class="pickc" data-st="${d.state}" aria-pressed="${picked}" title="${esc(`Show ${d.name}'s chart`)}">${esc(d.name)}</button>${d.note ? itip(d.note) : ""}${ph}${d.state === "us" ? "<small>Not counted with the states</small>" : ""}</td>`;
+    : `<td class="st"><button type="button" class="pickc" data-st="${d.state}" aria-pressed="${picked}" title="${esc(`Show ${d.name}'s chart`)}">${esc(d.name)}</button>${ph}${d.state === "us" ? "<small>Not counted with the states</small>" : ""}</td>`;
   // (The session's kind is the cell's hover text; one ⓘ in the column's heading says what the column is.)
   return `<tr>${name}<td class="sess"${all ? "" : ` title="${esc(lengthText(d, list))}"`}>${esc(all ? r.sessText : yearsText(d, list))}</td>`
-    + `<td class="n">${num(r.intro)}</td>${cell("", r.comm, r.intro)}${cell("house", r.house, r.intro)}${cell("law", r.law, r.intro, r.paired ? pairedText(d, r.paired) : "")}`
+    + `<td class="n">${num(r.intro)}</td>${cell("", r.comm, r.intro)}${cell("house", r.house, r.intro)}${cell("law", r.law, r.intro, [r.paired ? pairedText(d, r.paired) : "", all ? "" : d.note || ""].filter(Boolean).join(" "))}`
     + `<td class="n">${num(r.vetoes)}${r.over ? `<small>${num(r.over)} overridden</small>` : ""}</td></tr>`;
 }
 function allRow(rows) {
@@ -232,7 +235,7 @@ A.addEventListener("change", () => { drawCharts(); remember(); });
 B.addEventListener("change", () => { drawCharts(); remember(); });
 document.querySelector("table.cmp thead").addEventListener("click", (ev) => {
   const th = ev.target.closest("th[data-k]");
-  if (!th || ev.target.closest(".itip")) return;
+  if (!th || ev.target.closest(".itip")) return;  // (a heading's dotted words sort like the rest of its button)
   SORT = SORT[0] === th.dataset.k ? [th.dataset.k, -SORT[1]] : [th.dataset.k, th.dataset.k === "name" ? 1 : -1];
   draw();
 });
@@ -255,7 +258,10 @@ draw();
 def page(states):
     lede = "Bills introduced in each legislature, and how far they got."
     data = json.dumps(states, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    th = lambda k, label, cls="n", tip="": f'<th scope="col" class="{cls}" data-k="{k}"><button type="button">{label}</button>{tip}</th>'
+    # (A heading's explanation is its own words, dotted, inside the sort button: 2026-11-28, the owner: no ⓘ.)
+    th = lambda k, label, cls="n", tip="", r="": (f'<th scope="col" class="{cls}" data-k="{k}"><button type="button"'
+                                                  f'{f" aria-description={chr(34)}{issues_site.e(tip)}{chr(34)}" if tip else ""}>'
+                                                  f'{issues_site.iterm(label, tip, r, focus=False) if tip else label}</button></th>')
     meta = site_meta.tags("How the states compare · State Bill Tracker", lede, site_meta.root() + "compare/") + site_meta.analytics()
     return issues_site.HEAD.format(title="How the states compare", desc=e(lede), css=issues_site.css() + TOKENS + CSS, meta=meta) + f"""
 <p class="crumbs"><a href="../">State Bill Tracker</a></p>
@@ -263,7 +269,7 @@ def page(states):
 <p class="big" id="lede"></p>
 <div class="tools"><select id="period" aria-label="Sessions"></select></div>
 <div class="tablewrap"><table class="cmp">
-<thead><tr>{th("name", "State", "")}{th("years", "Session", "sess", issues_site.itip("The sessions counted for each state. Most legislatures hold two-year sessions; some hold a new one each year, and a few meet only every other year. Point at a session to see which.", "l"))}{th("intro", "Bills", "n", issues_site.itip("States count bills differently: New York counts a Senate bill and its identical Assembly bill as one, while most states count each, and some, like Minnesota, put their budget in a few large bills.", "r"))}{th("comm", "Died in committee")}{th("house", "Passed a house", "n house")}{th("law", "Became law")}{th("vetoes", "Vetoed")}</tr></thead>
+<thead><tr>{th("name", "State", "")}{th("years", "Session", "sess", "The sessions counted for each state. Most legislatures hold two-year sessions; some hold a new one each year, and a few meet only every other year. Point at a session to see which.")}{th("intro", "Bills", "n", "States count bills differently: New York counts a Senate bill and its identical Assembly bill as one, while most states count each, and some, like Minnesota, put their budget in a few large bills.", "r")}{th("comm", "Died in committee")}{th("house", "Passed a house", "n house")}{th("law", "Became law")}{th("vetoes", "Vetoed")}</tr></thead>
 <tbody id="rows"></tbody><tbody class="all" id="allrow"></tbody><tbody class="fed" id="fedrow"></tbody>
 </table></div>
 <p class="note">Finished sessions only, without local bills, placeholder bills and constitutional amendments.</p>

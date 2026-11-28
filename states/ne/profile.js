@@ -62,7 +62,7 @@ const STATE = {
   // (convert.py writes "Named Sen. X's priority bill", "Named a priority bill of the Judiciary Committee", "Named a Speaker
   // priority bill" or "Named a Speaker major proposal" into the history.)
   priorityBy: (b) => [...new Set(b.vers[0].actions.map(([, t]) => (/^Named a Speaker/.test(t) ? "the Speaker" : /^Named a priority bill of /.test(t) ? "a committee" : /^Named .*'s priority bill$/.test(t) ? "a senator" : "")).filter(Boolean))],
-  rowTags: (b) => { const by = STATE.priorityBy(b); return by.length ? `<span class="tag narrow">Priority bill${TIPI(`Named a priority bill by ${andList(by)}. Each senator may name one priority bill a session, each committee two and the Speaker up to 25; priority bills are the ones the Legislature debates first.`)}</span>` : ""; },
+  rowTags: (b) => { const by = STATE.priorityBy(b); return by.length ? `<span class="tag narrow">${TERM("Priority bill", `Named a priority bill by ${andList(by)}. Each senator may name one priority bill a session, each committee two and the Speaker up to 25; priority bills are the ones the Legislature debates first.`)}</span>` : ""; },
   // A bills: each appropriation that pays for a bill is its own "A bill" (LB 304A pays for LB 304), passed and signed with
   // it. convert.py marks them `shell`, so they're left out of the statistics and tagged.
   shellTag: "A bill",

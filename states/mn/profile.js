@@ -13,7 +13,7 @@ const STATE = {
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "twins",
-  unsigned: [{ law: "Not signed in 3 days: becomes law", tip: "Sundays excepted." }, { dies: "Not signed 14 days after the session: pocket veto", tip: "A bill passed in the session's last 3 days, as many are, dies if not signed within 14 days after the session ends, with no veto to override." }],
+  unsigned: [{ law: "Not signed in 3 days: becomes law", tip: "Sundays excepted." }, { dies: "Passed in the session's last 3 days, not signed 14 days after it: dies (pocket veto)", term: "pocket veto", tip: "A bill passed in the session's last 3 days, as many are, dies if not signed within 14 days after the session ends, with no veto to override." }],
   override: "Two-thirds can override",
   titles: { S: "Sen.", H: "Rep." },
   memberWords: { S: "state senator", H: "state representative" },

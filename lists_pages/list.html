@@ -104,12 +104,13 @@ function madeHere(l) {
 }
 // For a visitor whose browser didn't make the list: how its maker can change it from here.
 function makerTip(l) {
-  const lead = "Made this list? Lists can be changed only from the browser that made them.";
+  // ("Made this list?" explains itself: a dotted underline, 2026-11-28, the owner: no ⓘ.)
+  const makerTerm = (rest) => ` <small class="maker">${infoTerm("Made this list?", "Lists can be changed only from the browser that made them. " + rest.replace(/<[^>]+>/g, "").replace(/&rsquo;/g, "’").replace(/&ldquo;/g, "“").replace(/&rdquo;/g, "”"), "wide", "Lists can be changed only from the browser that made them. " + rest)}</small>`;
   if (l.state !== "all") {
     const w = `/${esc(l.state)}/watchlist/`;
-    return infoTipHtml(`${lead} On that browser, open the <a href="${w}">${esc(stName(l.state))} watchlist</a> and copy the list&rsquo;s key from &ldquo;Use this list on another device&rdquo;. Then paste it into the watchlist here, under &ldquo;Shared this list from another device?&rdquo;`, "wide");
+    return makerTerm(`On that browser, open the <a href="${w}">${esc(stName(l.state))} watchlist</a> and copy the list&rsquo;s key from &ldquo;Use this list on another device&rdquo;. Then paste it into the watchlist here, under &ldquo;Shared this list from another device?&rdquo;`);
   }
-  return infoTipHtml(`${lead} On that browser, open <a href="/your-bills/">Your bills</a> and copy the list&rsquo;s key from &ldquo;Use this list on another device&rdquo;. Then paste it into Your bills here, under &ldquo;Using another device? Paste your list&rsquo;s key&rdquo;.`, "wide");
+  return makerTerm(`On that browser, open <a href="/your-bills/">Your bills</a> and copy the list&rsquo;s key from &ldquo;Use this list on another device&rdquo;. Then paste it into Your bills here, under &ldquo;Using another device? Paste your list&rsquo;s key&rdquo;.`);
 }
 // The summary line: the group, how many bills, when it changed, and the list's links: Edit · Share ▾ for its maker,
 // Follow (Unfollow) · Add all to my watchlist for anyone else.

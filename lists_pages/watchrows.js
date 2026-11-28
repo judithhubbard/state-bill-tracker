@@ -149,9 +149,9 @@ const WatchRows = (() => {
     if (!sub) sub = NOTES[g] || "";
     // (The heading gives the date: the note doesn't say it again.)
     if (oneDay && (g === "session" || g === "year")) sub = sub.replace(/^The (?:[A-Z][\w.]*(?: [A-Z][\w.]*)* )?session (?:is scheduled to )?ends? [A-Z][a-z]+ \d+(?:, \d{4})?\. /, "");
-    // The note is behind an ⓘ on the heading (data-wtip opens it: draw()'s listener).
-    const tip = sub ? ` <button type="button" class="wr-tip" data-wtip aria-expanded="false" aria-label="About these bills" title="${h(sub)}">i</button>` : "";
-    return `<h2 class="wr-ghd">${h(name)} <span class="wr-n">· ${xs.length} bill${xs.length === 1 ? "" : "s"}</span>${tip}</h2>${sub ? `<p class="wr-gsub" hidden>${h(sub)}</p>` : ""}${opt.groupExtra?.(g, xs) || ""}`;
+    // The note opens from the heading's own words, dotted (data-wtip: draw()'s listener; 2026-11-28, the owner: no ⓘ).
+    const head = sub ? `<button type="button" class="wr-term" data-wtip aria-expanded="false" title="${h(sub)}">${h(name)}</button>` : h(name);
+    return `<h2 class="wr-ghd">${head} <span class="wr-n">· ${xs.length} bill${xs.length === 1 ? "" : "s"}</span></h2>${sub ? `<p class="wr-gsub" hidden>${h(sub)}</p>` : ""}${opt.groupExtra?.(g, xs) || ""}`;
   }
   // The group's single deadline, when its bills share one (the heading gives it).
   const groupDay = (g, xs) => { const ds = new Set(xs.map((x) => x.date || "")); return ds.size === 1 && (g === "session" || g === "year") ? [...ds][0] : ""; };

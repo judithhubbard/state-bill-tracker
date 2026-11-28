@@ -276,6 +276,17 @@ ul.bills .stg { white-space: normal; text-align: left; }
   .mk .lawk .lw-n { display: none; } .mk .lawk .lw-d { display: inline; }
   .mk .lawk .lawn { min-width: 0; width: 7px; height: 7px; padding: 0; font-size: 0; }
 }
+/* Explained words (2026-11-28, the owner: no ⓘ; the words themselves): a dotted underline; hover, focus or a tap
+   shows the explanation below (iterm(), as common.js's infoTerm()). */
+.iterm { position: relative; text-decoration-line: underline; text-decoration-style: dotted; text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); cursor: help; }
+.iterm:hover, .iterm:focus { text-decoration-color: currentColor; }
+.iterm:focus-visible { outline: 3px solid var(--hover); outline-offset: 2px; border-radius: 2px; }
+.iterm .itip-t { display: none; position: absolute; z-index: 40; left: 0; top: calc(100% + 6px); width: max-content; max-width: min(260px, 70vw);
+  padding: 8px 10px; border-radius: 6px; background: var(--ink); color: var(--paper); font: 400 13px/1.4 var(--body); font-style: normal;
+  text-align: left; letter-spacing: normal; text-transform: none; text-decoration: none; white-space: normal; }
+.iterm.r .itip-t { left: auto; right: 0; }
+.iterm:hover .itip-t, .iterm:focus .itip-t, button:focus-visible > .iterm .itip-t { display: block; }
 /* An ⓘ with its explanation (as common.js's infoTip()). */
 .itip { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; margin-left: 4px;
   border: 1.5px solid currentColor; border-radius: 50%; color: var(--ink-2); font: 700 10px/1 var(--body); font-style: italic; cursor: help;
@@ -635,6 +646,14 @@ STAR_TIP = "The legislature publishes only bill titles, so some of its bills on 
 def itip(text, cls="", mark="i"):
     """An ⓘ (or another mark, the asterisk) that shows its text on hover or focus."""
     return (f'<span class="itip{" " + cls if cls else ""}" tabindex="0" role="note" aria-label="{e(text)}"><span aria-hidden="true">{mark}</span>'
+            f'<span class="itip-t" aria-hidden="true">{e(text)}</span></span>')
+
+
+def iterm(words, text, cls="", focus=True):
+    """Words (html) that explain themselves: a dotted underline, the text below on hover or focus (2026-11-28, the owner: no
+    ⓘ). focus=False inside a button (the button carries the text as its description)."""
+    tab = ' tabindex="0"' if focus else ""
+    return (f'<span class="iterm{" " + cls if cls else ""}"{tab} aria-description="{e(text)}">{words}'
             f'<span class="itip-t" aria-hidden="true">{e(text)}</span></span>')
 
 
@@ -1119,7 +1138,7 @@ def main(site):
                         meta=site_meta.tags("Issues across the states · State Bill Tracker", lede, site_meta.root() + "issues/") + site_meta.analytics()) + f"""
 <p class="crumbs"><a href="../">State Bill Tracker</a></p>
 <h1>Issues across the states</h1>
-<p class="lede">{e(lede)}{itip("Found by words in titles and summaries. Congress is counted separately, on each issue's page.", "r")}</p>
+<p class="lede">{e(lede).replace("bills on the same subjects", iterm("bills on the same subjects", "Found by words in titles and summaries. Congress is counted separately, on each issue's page."), 1)}</p>
 {cards}
 <footer><a href="/about/">About</a> &middot; <a href="{site_meta.SUPPORT}">Support this site</a></footer>
 </main>

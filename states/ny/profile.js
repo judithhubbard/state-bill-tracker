@@ -13,7 +13,9 @@ const STATE = {
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "twins",
-  unsigned: [{ law: "Not signed in 10 days: becomes law", tip: "Sundays excepted, while the Legislature is in session." }, { dies: "Not signed 30 days after the session: pocket veto", tip: "For bills delivered after the Legislature's final adjournment, at the end of the year, the governor has 30 days. One left unsigned dies, with no veto to override." }],
+  unsigned: [{ law: "Not signed in 10 days: becomes law (rare)", tip: "Sundays excepted. The 10 days start when the bill reaches the governor, which in New York is when the governor's office asks for it. From 2017 to 2026 no bill became law this way." }, { dies: "Arrives after the Legislature formally adjourns, not signed in 30 days: dies (pocket veto, rare)", term: "formally adjourns", tip: "Going home in June is a recess, not an adjournment: the Legislature formally adjourns only at the end of its term. A bill it sends after that gets 30 days, and one left unsigned dies, with no veto to override. One to five bills a session end this way." }],
+  // The governor's step in How's picture: what happens in practice (2026-11-28, the owner).
+  govNote: "The governor's office requests each bill when it's ready to act, any day through December. The governor then signs or vetoes it.",
   override: "Two-thirds can override",
   // How a session is written: 2025–26.
   sessionLabel: (s) => `${s}–${String(s + 1).slice(2)}`,

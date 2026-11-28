@@ -16,3 +16,6 @@
 .sankey .sk-l { font: 12px var(--body); fill: var(--ink-2); }
 .sankey .sk-b { font-weight: 600; fill: var(--ink); }
 .sankey .sk-p { font: 700 11.5px var(--body); fill: var(--ink); }
+
+/* An exit's name that explains itself (sankey.js's named()): a dotted underline. */
+.sankey tspan.term { text-decoration: underline dotted; cursor: help; }

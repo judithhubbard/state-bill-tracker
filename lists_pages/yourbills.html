@@ -488,8 +488,8 @@ let THANKS = "";
 function drawShare(keepMsg) {
   const mine = myList(), el = $("share"), msg = keepMsg ? $("saved")?.textContent || "" : "";
   if (!mine) {
-    el.innerHTML = `<p class="row"><button type="button" class="btn primary" data-act="share"${ITEMS.some((x) => x.on) ? "" : " disabled"}>Share this list</button>`
-      + `${infoTip("The link always shows your current list.")} <span class="muted" id="saved"></span></p>`;
+    el.innerHTML = `<p class="row"><button type="button" class="btn primary" data-act="share"${ITEMS.some((x) => x.on) ? "" : " disabled"} title="The link always shows your current list." aria-description="The link always shows your current list.">Share this list</button>`
+      + ` <span class="muted" id="saved"></span></p>`;
     if (msg) say(msg, true);
     return;
   }

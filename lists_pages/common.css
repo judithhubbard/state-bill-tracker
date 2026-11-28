@@ -173,6 +173,19 @@ main { position: relative; }
 #frames > .sframe.over { visibility: visible; }
 #frames > .sframe.over.stale { visibility: hidden; }
 
+/* Explained words (2026-11-28, the owner: no ⓘ; the words themselves): a dotted underline; hover, focus or a tap shows
+   the explanation below them. common.js's infoTerm(). */
+.iterm { position: relative; text-decoration-line: underline; text-decoration-style: dotted; text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); cursor: help; }
+.iterm:hover, .iterm:focus { text-decoration-color: currentColor; }
+.iterm:focus-visible { outline: 3px solid var(--hover); outline-offset: 2px; border-radius: 2px; }
+.iterm .info-t { display: none; position: absolute; z-index: 40; left: 0; top: calc(100% + 6px); width: max-content; max-width: min(280px, 80vw);
+  padding: 8px 10px; border-radius: 6px; background: var(--ink); color: var(--paper); font: 400 13px/1.4 var(--body); font-style: normal;
+  text-align: left; text-decoration: none; letter-spacing: normal; text-transform: none; white-space: normal; }
+.iterm:hover .info-t, .iterm:focus .info-t, .iterm:focus-within .info-t { display: block; }
+.iterm.r .info-t { left: auto; right: 0; }
+.iterm.wide { position: static; }
+.iterm.wide .info-t { left: 0; right: 0; width: auto; max-width: 420px; }
 /* An ⓘ with its explanation (common.js's infoTip()). */
 .info { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; margin-left: 6px;
   border: 1.5px solid currentColor; border-radius: 50%; color: var(--ink-2); font: 700 11px/1 var(--body); font-style: italic; cursor: help; vertical-align: middle; }

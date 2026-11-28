@@ -407,7 +407,7 @@ table.oc th { vertical-align: bottom; }
 .power { margin: 6px 0 0; color: var(--ink-2); font-size: 13px; line-height: 1.6; }
 .power:empty { display: none; }
 .power .bp-ch { white-space: nowrap; }
-.power .bp-why, .power .bp-tip { display: none; }
+.power .bp-why { display: none; }
 .bp-pty { display: inline-block; min-width: 1.3em; padding: 0 4px; border-radius: 4px; text-align: center; font-weight: 700;
   font-size: 11px; line-height: 1.6; text-decoration: none; vertical-align: 1px; }
 .bp-D { background: var(--pty-d); color: var(--pty-d-ink); } .bp-R { background: var(--pty-r); color: var(--pty-r-ink); }
@@ -1022,6 +1022,13 @@ table.commcounts td { font-variant-numeric: tabular-nums; font-weight: 600; }
 .srow[aria-pressed="true"] .tip { border-color: var(--sheet); color: var(--sheet); }
 #tipbox { position: fixed; z-index: 100; max-width: 260px; padding: 8px 10px; border-radius: 6px; background: var(--ink); color: var(--paper); font: 400 12.5px/1.4 var(--body); box-shadow: 0 4px 14px rgba(0,0,0,.18); pointer-events: none; }
 .tip:hover, .tip:focus-visible, .tip.open { background: var(--navy); border-color: var(--navy); color: var(--sheet); }
+/* Explained words (2026-11-28, the owner: no ⓘ; the words themselves): a dotted underline in the text's own color, darker
+   on hover or focus; hover, focus or a tap shows the same box the ⓘ did (showTip()). TERM() writes them. */
+.term { text-decoration-line: underline; text-decoration-style: dotted; text-decoration-thickness: 1.5px; text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); cursor: help; }
+.term:hover, .term.open, .term:focus-visible { text-decoration-color: currentColor; }
+.term:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; border-radius: 2px; }
+svg tspan.term { text-decoration: underline dotted; }
 .side label.hidebox { align-items: flex-start; margin-top: 6px; font-size: 13px; color: var(--ink); }
 .side label.hidebox input { margin-top: 3px; }
 .side label.hidebox.nohome { display: none; }
@@ -1375,7 +1382,6 @@ html.embed #notice { display: none !important; }
   .hdrrow > :is(.power, .where) { font-size: 12.5px; line-height: 1.5; }
   /* (One line on a 390px phone: "veto-proof" gives way to an ⓘ with what the balance means; build_data.py writes it.) */
   .power .bp-vp { display: none; }
-  .power .bp-tip { display: inline-flex; }
   .hdrrow > .where:not([hidden]) { display: block; margin-top: 2px; }
   .mast .sessions { flex: 0 0 auto; }
   .mast .sessions .sessmenu { font-size: 13px; padding: 4px 6px; }
@@ -1424,7 +1430,7 @@ html.embed #notice { display: none !important; }
       <summary class="side-toggle">Filters <span id="filterCount"></span></summary>
       <div class="side-body">
         <div class="field you">
-          <label class="inline hidebox"><input type="checkbox" id="nearby"> <span>Hide bills about other places <span class="hc" id="nearbyN"></span> <button type="button" class="tip" aria-label="What this means" data-tip="Hides bills only about other counties, bills for one named person or group (such as a pension or a tax exemption), and road and bridge namings. Statewide bills and bills about your county stay.">i</button></span></label>
+          <label class="inline hidebox"><input type="checkbox" id="nearby"> <span>Hide bills about <span class="term" role="button" tabindex="0" data-tip="Hides bills only about other counties, bills for one named person or group (such as a pension or a tax exemption), and road and bridge namings. Statewide bills and bills about your county stay." aria-description="Hides bills only about other counties, bills for one named person or group (such as a pension or a tax exemption), and road and bridge namings. Statewide bills and bills about your county stay.">other places</span> <span class="hc" id="nearbyN"></span></span></label>
         </div>
         <div class="group">
           <div class="group-h">Where it is now</div>
@@ -1449,19 +1455,19 @@ html.embed #notice { display: none !important; }
             <label class="inline" for="whoCos"><input type="checkbox" id="whoCos"> Include bills they co-sponsored</label>
           </div>
           <div class="field" id="votedField" hidden>
-            <label for="voted"><span id="votedLabel">How your legislators voted</span> <button type="button" class="tip" aria-label="What this means" data-tip="Each legislator&#x27;s last floor vote on the bill in their own house. “Didn&#x27;t vote” means excused or absent; the records don&#x27;t say why.">i</button></label>
+            <label for="voted"><span id="votedLabel" class="term" role="button" tabindex="0" data-tip="Each legislator&#x27;s last floor vote on the bill in their own house. “Didn&#x27;t vote” means excused or absent; the records don&#x27;t say why." aria-description="Each legislator&#x27;s last floor vote on the bill in their own house. “Didn&#x27;t vote” means excused or absent; the records don&#x27;t say why.">How your legislators voted</span></label>
             <select id="voted"><option value="">Any vote</option></select>
           </div>
           <div class="field" id="changedField">
-            <label for="changed">New activity <button type="button" class="tip" aria-label="What this means" data-tip="Bills with any new action in that period. “Since your last visit” uses the last time this browser opened the site.">i</button></label>
+            <label for="changed"><span class="term" role="button" tabindex="0" data-tip="Bills with any new action in that period. “Since your last visit” uses the last time this browser opened the site." aria-description="Bills with any new action in that period. “Since your last visit” uses the last time this browser opened the site.">New activity</span></label>
             <select id="changed"><option value="">Any time</option></select>
           </div>
           <div class="field" id="partyField">
-            <label for="party">Party of sponsors and co-sponsors <button type="button" class="tip" aria-label="What this means" data-tip="Counts the sponsors and co-sponsors of both versions of the bill. “Both parties” means at least one from each party.">i</button></label>
+            <label for="party"><span class="term" role="button" tabindex="0" data-tip="Counts the sponsors and co-sponsors of both versions of the bill. “Both parties” means at least one from each party." aria-description="Counts the sponsors and co-sponsors of both versions of the bill. “Both parties” means at least one from each party.">Party of sponsors and co-sponsors</span></label>
             <select id="party"><option value="">Any</option></select>
           </div>
           <div class="field">
-            <label for="progress">Got as far as <button type="button" class="tip" aria-label="What this means" data-tip="The furthest a bill got this session, even if it was later sent back to committee. “Where it is now” shows only its current stage.">i</button></label>
+            <label for="progress"><span class="term" role="button" tabindex="0" data-tip="The furthest a bill got this session, even if it was later sent back to committee. “Where it is now” shows only its current stage." aria-description="The furthest a bill got this session, even if it was later sent back to committee. “Where it is now” shows only its current stage.">Got as far as</span></label>
             <select id="progress"><option value="">Any</option></select>
           </div>
           <div class="field">
@@ -1478,7 +1484,7 @@ html.embed #notice { display: none !important; }
             <select id="house"><option value="">Either house</option></select>
           </div>
           <div class="field">
-            <label for="hist">History in other sessions <button type="button" class="tip" aria-label="What this means" data-tip="What happened to this bill&#x27;s earlier versions in past sessions. A bill reintroduced in a new session gets a new number.">i</button></label>
+            <label for="hist"><span class="term" role="button" tabindex="0" data-tip="What happened to this bill&#x27;s earlier versions in past sessions. A bill reintroduced in a new session gets a new number." aria-description="What happened to this bill&#x27;s earlier versions in past sessions. A bill reintroduced in a new session gets a new number.">History in other sessions</span></label>
             <select id="hist"><option value="">Any history</option></select>
           </div>
           <div class="field">
@@ -1533,7 +1539,7 @@ html.embed #notice { display: none !important; }
     <div class="field stattopic">
       <label for="statTopic">Topic</label>
       <select id="statTopic"><option value="all">All bills</option></select>
-      <label class="inline statgen"><input type="checkbox" id="statGeneral"> Leave out local bills <button type="button" class="tip" aria-label="What this means" data-tip="Bills about one town, county, person or group, and road and building namings. They pass far more often than other bills, so leaving them out gives truer odds for most bills.">i</button></label>
+      <label class="inline statgen"><input type="checkbox" id="statGeneral"> Leave out <span class="term" role="button" tabindex="0" data-tip="Bills about one town, county, person or group, and road and building namings. They pass far more often than other bills, so leaving them out gives truer odds for most bills." aria-description="Bills about one town, county, person or group, and road and building namings. They pass far more often than other bills, so leaving them out gives truer odds for most bills.">local bills</span></label>
     </div>
     <div class="act-sec statsec" id="statOdds"></div>
     <div class="act-sec statsec" id="statComm" hidden></div>
@@ -2415,18 +2421,18 @@ function showTip(btn) {
 }
 function hideTip() { const box = document.getElementById("tipbox"); if (box) box.hidden = true; }
 document.addEventListener("click", (e) => {
-  const t = e.target.closest?.(".tip");
-  for (const o of document.querySelectorAll(".tip.open")) if (o !== t) o.classList.remove("open");
+  const t = e.target.closest?.(".tip, .term");
+  for (const o of document.querySelectorAll(".tip.open, .term.open")) if (o !== t) o.classList.remove("open");
   if (!t) { hideTip(); return; }
   e.preventDefault(); e.stopPropagation();
   t.classList.toggle("open");
   t.classList.contains("open") ? showTip(t) : hideTip();
 }, true);
-document.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches?.("span.tip, [data-lineage]")) { e.preventDefault(); e.stopPropagation(); e.target.click(); } }, true);
-document.addEventListener("mouseover", (e) => { const t = e.target.closest?.(".tip"); if (t) showTip(t); });
-document.addEventListener("mouseout", (e) => { const t = e.target.closest?.(".tip"); if (t && !t.classList.contains("open")) hideTip(); });
-document.addEventListener("focusin", (e) => { if (e.target.matches?.(".tip")) showTip(e.target); });
-document.addEventListener("focusout", (e) => { if (e.target.matches?.(".tip")) { e.target.classList.remove("open"); hideTip(); } });
+document.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches?.("span.tip, .term, [data-lineage]")) { e.preventDefault(); e.stopPropagation(); e.target.click(); } }, true);
+document.addEventListener("mouseover", (e) => { const t = e.target.closest?.(".tip, .term"); if (t) showTip(t); });
+document.addEventListener("mouseout", (e) => { const t = e.target.closest?.(".tip, .term"); if (t && !t.classList.contains("open")) hideTip(); });
+document.addEventListener("focusin", (e) => { if (e.target.matches?.(".tip, .term")) showTip(e.target); });
+document.addEventListener("focusout", (e) => { if (e.target.matches?.(".tip, .term")) { e.target.classList.remove("open"); hideTip(); } });
 addEventListener("scroll", hideTip, true);
 const TIP = (text) => `<button type="button" class="tip" aria-label="What this means" data-tip="${esc(text)}">i</button>`;
 // Inside a button or a summary a nested button isn't allowed, so this one is a focusable span.
@@ -2438,11 +2444,14 @@ const TIPI = (text) => (text ? `<span class="tip" role="button" tabindex="0" ari
 // button carries the same words as its description (ROW_DESC) for keyboards and screen readers, so no control is nested.
 const TIPR = (text) => (text ? `<span class="tip" aria-hidden="true" data-tip="${esc(text)}">i</span>` : "");
 const ROW_DESC = (text) => (text ? ` aria-description="${esc(text)}"` : "");
+// Explained words in place of an ⓘ (2026-11-28, the owner): html is the words (already escaped), text the explanation,
+// shown on hover, focus or a tap; screen readers hear it as the words' description. Without text, just the words.
+const TERM = (html, text) => (text ? `<span class="term" role="button" tabindex="0" data-tip="${esc(text)}" aria-description="${esc(text)}">${html}</span>` : html);
 const STAGE_TIPS = STATE.stageTips;
 const HELD_TIP = STATE.heldTip || "Put on a committee's agenda, then set aside without a vote: “held for consideration” in the Assembly, “tabled” in the Senate. Committees rarely vote bills down; they hold them instead.";
 const PAST_STAGE_TIPS = STATE.pastStageTips;
 const OUT_OF_TIME = STATE.outOfTime;
-const DECIDES = `<span class="decides">Decides</span>${TIP('The person whose decision moves the bill to its next step.')}`;
+const DECIDES = `<span class="decides">${TERM("Decides", "The person whose decision moves the bill to its next step.")}</span>`;
 // A button that copies a short email asking this person (house "G" is the governor) to do something about bill b.
 // "Copy email" for someone with an email address; "Copy message" for a contact form (the governor, and
 // legislators who publish no email).
@@ -4294,7 +4303,7 @@ function renderTrends() {
       ${x.note ? `<p class="muted">${esc(x.note)}</p>` : ""}</div>`;
   }).join("");
   box.innerHTML = `<h2>What's changing</h2>
-    <p>${T.subjects.some((x) => x.per[x.per.length - 1] < x.per[0]) ? "Subjects that rose or fell" : "Subjects on the rise"} since ${first}${TIP(`The lines: out of every 1,000 bills introduced each session, how many name the subject in their title${T.titlesOnly ? "" : " or summary"}. ${lastS} is still under way. The subjects were found by scanning for the phrases whose share changed most, then checked by hand.`)}</p>
+    <p>${TERM(`${T.subjects.some((x) => x.per[x.per.length - 1] < x.per[0]) ? "Subjects that rose or fell" : "Subjects on the rise"} since ${first}`, `The lines: out of every 1,000 bills introduced each session, how many name the subject in their title${T.titlesOnly ? "" : " or summary"}. ${lastS} is still under way. The subjects were found by scanning for the phrases whose share changed most, then checked by hand.`)}</p>
     <div class="tcards">${cards}</div>
     ${words ? `<h3 class="sub">How the wording changed</h3>
     <p class="muted">The same things in new words. Dotted line: the old wording; solid: the new.</p>
@@ -4593,8 +4602,9 @@ function monthChart(I, t) {
 
 // How bills move: a Sankey diagram (lists_pages/sankey.js, shared with /compare/).
 function sankey(odds, fate, cfate) {
+  // (Here the page's own hover box explains the exits' names: their <title>, the browser's, would show it twice.)
   return drawSankey(odds, fate, cfate, { uni: UNI, passedBoth: PASSED_BOTH, exits: STATE.oddsExits, heldLabel: STATE.heldLabel,
-    linked: linkedSessions, exec: EXEC.the, num, esc });
+    linked: linkedSessions, exec: EXEC.the, num, esc }).replace(/(<tspan class="term" data-tip="[^"]*">)<title>[^<]*<\/title>/g, "$1");
 }
 
 // The Statistics switch: the same figures for general bills only (leaving out bills about one place,
@@ -4681,7 +4691,7 @@ function renderStats() {
     <p class="muted"><button type="button" class="linkish" data-how="howComm">Chairs and this session's bills ›</button></p>
     <div class="commctl"><label class="commsort">Sort by <select data-commsort>${Object.entries(COMM_SORTS).map(([k, l]) => `<option value="${k}"${k === commSort ? " selected" : ""}>${l}</option>`).join("")}</select></label></div>
     <div class="houses">${houseList(LOW, UNI ? "Committees" : `${HOUSE[LOW]} committees`)}${houseList("S", "Senate committees")}</div>
-    <p class="note">${inState(topicName)} referred to each committee, ${pastSpan()}.${TIP("“now”: this session so far.")}${shellsOut()}</p>
+    <p class="note">${inState(topicName)} referred to each committee, ${pastSpan()}. “Now” is this session so far.${shellsOut()}</p>
     ${rows.length > 16 ? `<button class="act-btn" type="button" data-commall>${commAll ? "Show fewer" : `Show all ${rows.length} committees`}</button>` : ""}`;
 
   // Timing
@@ -4703,7 +4713,7 @@ function renderStats() {
   const yearsSpan = (a, b) => (b + SY() - 1 > a ? `${a}–${String(b + SY() - 1).slice(2)}` : `${a}`);
   const FP = I.fullPast || I.pastSessions;
   const lawSpan = yearsSpan(FP[1], FP[FP.length - 1]);
-  const COMM_FATE = [["none", "Never acted on"], ["amended", "Revised by the sponsor, never voted on"], ["held", `${STATE.heldLabel || "Held without a vote"}${TIP(HELD_TIP)}`], ["defeated", "Voted down"], ["passed", "Passed one committee, died in the next"]]
+  const COMM_FATE = [["none", "Never acted on"], ["amended", "Revised by the sponsor, never voted on"], ["held", TERM(STATE.heldLabel || "Held without a vote", HELD_TIP)], ["defeated", "Voted down"], ["passed", "Passed one committee, died in the next"]]
     .filter(([k]) => (I.commFate?.[t]?.[k] || [0])[0] > 0);  // only what this state's records show
   const FATE = [["committee", STATE.fateLabels?.committee || "Died in committee"], ["floor", STATE.fateLabels?.floor || "Died awaiting a floor vote"], ["oneHouse", "Passed one house only"], ["vetoed", "Vetoed"]].filter(([k]) => !UNI || k !== "oneHouse");
   const pers = I.persistent?.[t] || [];
@@ -4759,7 +4769,7 @@ function renderStats() {
       return vrow(l, `${num(n)} bills`, [[(pctOf(law, n) / mixMax) * 100, "l"]],
         `${pctOf(both, n)}% passed · <b class="big">${pctOf(law, n)}%</b> law${now ? `<small>This session so far: ${pctOf(now[1], now[0])}% passed · ${pctOf(now[2], now[0])}% law</small>` : ""}`,
         null); }).join("")}</div>
-    <p class="note">${inState(topicName)}, ${PARTY.some(([x]) => (pPast[x] || [0])[0] > 0) ? pastSpan(true) : `${span(DATA.session)} session`}.${TIP(`“Both parties”: at least one sponsor or co-sponsor from each party. ${STATE.partySource}.`)}${shellsOut()}</p>`}`;
+    <p class="note">${inState(topicName)}, ${PARTY.some(([x]) => (pPast[x] || [0])[0] > 0) ? pastSpan(true) : `${span(DATA.session)} session`}. ${TERM("“Both parties”", `At least one sponsor or co-sponsor from each party. ${STATE.partySource}.`)} means at least one from each.${shellsOut()}</p>`}`;
 
   renderOutcomes();
   if (statSec === "statNet" && !$("view-stats").hidden) renderNet();
@@ -4791,7 +4801,7 @@ function renderOutcomes() {
   $("ocOpen").textContent = open && waiting ? `${span(LATEST)}: ${num(waiting)} bill${waiting === 1 ? "" : "s"} still with ${EXEC.the}. ` : "";
   $("ocShells").textContent = shellsOut() + (LIGHTS.size ? ` * No page on this site for these sessions: counted from each bill's outcome in ${BODY}'s records.` : "");
   const row = ({ session, c, share, label, cls, light }) => `<tr class="${[session === DATA.session ? "here" : "", light ? "light" : "", cls || ""].join(" ").trim()}">
-      <td>${label || span(session)}${light ? "*" : ""}${session === LATEST ? " (so far)" : ""}</td><td>${num(c[0])}</td><td>${num(c[1])}</td><td>${num(c[2])}${c[5] ? TIPI(pairedTip(c, t)) : ""}</td><td>${num(c[3])}</td>
+      <td>${label || span(session)}${light ? "*" : ""}${session === LATEST ? " (so far)" : ""}</td><td>${num(c[0])}</td><td>${num(c[1])}</td><td>${c[5] ? TERM(num(c[2]), pairedTip(c, t)) : num(c[2])}</td><td>${num(c[3])}</td>
       <td class="bar"><div class="sharebar"><i style="width:${(share / max) * 70}%"></i><b>${pct(c[2], c[0])}</b></div></td>
       <td>${pct(c[3], c[2] + c[3])}</td></tr>`;
   // By two-year cycle (STAT_CYCLE): each cycle's totals, then its two sessions by name.
@@ -4807,7 +4817,7 @@ function renderOutcomes() {
       return total + own.map((r) => row({ ...r, label: `${r.session} ${esc(STATE.sessionKind ? STATE.sessionKind(r.session) : "")} session`, cls: "sub" })).join("");
     }).join("");
   }
-  $("ocTable").innerHTML = `<thead><tr><th>Session</th><th>Bills introduced</th><th>${PASSED_BOTH}</th><th>Became law</th><th>Vetoed</th><th>Share that became law${TIP("Share of all bills introduced.")}</th><th>Share vetoed${TIP(`Share of the bills ${EXEC.the} acted on (laws and vetoes) that were vetoed. A law can come without ${EXEC.the}'s signature or over a veto.`)}</th></tr></thead>
+  $("ocTable").innerHTML = `<thead><tr><th>Session</th><th>Bills introduced</th><th>${PASSED_BOTH}</th><th>Became law</th><th>Vetoed</th><th>${TERM("Share that became law", "Share of all bills introduced.")}</th><th>${TERM("Share vetoed", `Share of the bills ${EXEC.the} acted on (laws and vetoes) that were vetoed. A law can come without ${EXEC.the}'s signature or over a veto.`)}</th></tr></thead>
     <tbody>${body}</tbody>`;
 }
 
@@ -4933,7 +4943,7 @@ function reportLine(v, people) {
   }
   const what = `${HOUSE[v.house]} ${esc(v.committee || "")}${/ommittee$/.test(v.committee || "") ? "" : " Committee"} report`;
   const list = [...groups].map(([w, ns]) => `<b>${esc(w)}</b>: ${ns.map(esc).join(", ")}`).join("; ");
-  return `${what}${TIPI(REPORT_TIP)} <span class="tally">· ${list}${mine.length ? `<br><span class="theirs">${mine.join(" · ")}</span>` : ""}</span>`;
+  return `${TERM(what, REPORT_TIP)} <span class="tally">· ${list}${mine.length ? `<br><span class="theirs">${mine.join(" · ")}</span>` : ""}</span>`;
 }
 // The History's line for the day a bill reached the floor (dates.floor). A committee's approval, unless that day's lines say
 // it was taken out of committee instead and none says a committee approved it (New York's Senate: "COMMITTEE DISCHARGED
@@ -5135,7 +5145,7 @@ function sponsorsBlock(b) {
     // House Health and Welfare Committee, with Sen. Tammy Nichols"); the floor sponsors.
     const via = v.via ? `, through the ${esc(v.via)}` : "";
     const also = v.also?.length ? `, ${/Committee$/.test(v.sponsor || "") ? "for" : "with"} ${andList(v.also.map((x) => `${TITLE[x.house] || ""} ${x.house === v.p[0] ? nm(x.name) : esc(x.name)}`))}` : "";
-    const floor = v.floor?.length ? `<br>Floor sponsor${v.floor.length > 1 ? "s" : ""}${TIPI("Who presents the bill in that house's floor debate and answers questions about it.")}: ${andList(v.floor.map((x) => `${x.house === v.p[0] ? nm(x.name) : esc(x.name)} (${esc(HOUSE[x.house] || x.house)})`))}` : "";
+    const floor = v.floor?.length ? `<br>${TERM(`Floor sponsor${v.floor.length > 1 ? "s" : ""}`, "Who presents the bill in that house's floor debate and answers questions about it.")}: ${andList(v.floor.map((x) => `${x.house === v.p[0] ? nm(x.name) : esc(x.name)} (${esc(HOUSE[x.house] || x.house)})`))}` : "";
     return `<p><b>${esc(v.p)}</b> ${leads.length ? `${leads.length > 1 ? "Sponsors" : "Sponsor"}: ${andList(leads.map(nm))}${via}${also}` : "No sponsor listed"}${coText}${floor}</p>`;
   });
   return `<div class="sponsors"><h4>Who sponsors it</h4>${rows.join("")}</div>`;
@@ -5322,13 +5332,13 @@ function partyTag(b, counts = true) {
   return `<span class="ptyline" title="Sponsors and co-sponsors, both versions"><span class="pty ${k}">${k === "B" ? "Both" : k}</span>${counts ? ` Sponsors: ${label}` : ""}</span>`;
 }
 const NARROW_TAG = { person: "For one person", org: "For one group", naming: "Road or place naming", place: STATE.placeTag || "For one city or county" };
-const chapTag = (b) => amendedBills(b) ? `<span class="tag chap">Chapter amendment${TIPI(CHAPTER_AMENDMENT)}</span>`
-  : b.memo && changesAgreed(b) ? `<span class="tag chap">${changesMade(b) ? "Changed by a later bill" : "Changes to come"}${TIPI(CHANGES_AGREED)}</span>` : "";
+const chapTag = (b) => amendedBills(b) ? `<span class="tag chap">${TERM("Chapter amendment", CHAPTER_AMENDMENT)}</span>`
+  : b.memo && changesAgreed(b) ? `<span class="tag chap">${TERM(changesMade(b) ? "Changed by a later bill" : "Changes to come", CHANGES_AGREED)}</span>` : "";
 // What used to crowd each row (party, topics, the law it changes, earlier sessions ...), shown when the bill is opened.
 function panelTags(b, inCard = false) {
   const noes = DATA.current ? votePeople().filter((L) => floorVote(b, L) === "No") : [];
   const facts = [b.law && `Changes ${esc(b.law)}`, b.budget && "Budget bill", b.program && esc(b.program)].filter(Boolean);
-  const tags = (b.shell ? `<span class="tag narrow">${STATE.shellTag || "Shell bill"}${TIPI(SHELL_TIP)}</span>` : "") + (STATE.rowTags?.(b) || "")
+  const tags = (b.shell ? `<span class="tag narrow">${TERM(STATE.shellTag || "Shell bill", SHELL_TIP)}</span>` : "") + (STATE.rowTags?.(b) || "")
     + (NARROW_TAG[b.narrow] ? `<span class="tag narrow">${NARROW_TAG[b.narrow]}</span>` : "") + chapTag(b)
     + noes.map((L) => `<span class="tag vno">${esc(shortName(L.name))} voted no</span>`).join("")
     + b.topics.map((t) => `<span class="tag">${esc(TOPICS[t])}</span>`).join("") + historyTags(b);
@@ -5345,7 +5355,7 @@ function billRow(b) {
       const one = meet?.kind === "floor" ? `<span class="tag agenda${floorSure(meet) ? "" : " meets"}"${floorSure(meet) ? "" : ` title="${esc(floorLikely(meet) ? FLOOR_LIKELY_TIP : FLOOR_LISTED_TIP)}"`}>${esc(floorWords(meet))}</span>`
         : meet?.kind === "meets" ?`<span class="tag agenda meets" title="${esc(MEETS_TIP)}">${esc(meet.committee)} meets ${fmtMeet(meet.when)}</span>`
         : meet ? `<span class="tag agenda">${meetHead(meet)}: ${esc(meet.committee)}, ${fmtMeet(meet.when)}</span>`
-        : b.shell ? `<span class="tag narrow">${STATE.shellTag || "Shell bill"}${TIPI(SHELL_TIP)}</span>`
+        : b.shell ? `<span class="tag narrow">${TERM(STATE.shellTag || "Shell bill", SHELL_TIP)}</span>`
         : STATE.rowTags?.(b) || (NARROW_TAG[b.narrow] ? `<span class="tag narrow">${NARROW_TAG[b.narrow]}</span>` : "") || chapTag(b);
       return `<div class="billrow"><details class="bill" data-idx="${b.idx}">
         <summary>
@@ -5827,7 +5837,7 @@ const codeLine = () => `<p class="muted">Sharing for an organization? <a href="m
 // The share options under "My watchlist": Share, or, once shared, the link and what goes with it.
 function shareBox(n) {
   const mine = myPublished();
-  if (!mine) return `<p class="row"><button type="button" class="act-btn primary" data-pub="share"${n ? "" : " disabled"}>${esc(shareWords())}</button>${TIP("The link always shows your current list.")} <span class="muted" id="pubMsg"></span></p>
+  if (!mine) return `<p class="row"><button type="button" class="act-btn primary" data-pub="share"${n ? "" : " disabled"} title="The link always shows your current list." aria-description="The link always shows your current list.">${esc(shareWords())}</button> <span class="muted" id="pubMsg"></span></p>
     <details><summary>Shared this list from another device?</summary><div class="row"><input type="text" id="pubKey" autocomplete="off" placeholder="Paste the list's key" aria-label="The list's key"><button type="button" class="act-btn" data-pub="connect">Connect</button></div></details>`;
   const url = listUrl(mine.slug), group = !!mine.group;
   return `${group ? `<p class="muted">${esc(mine.group)}&rsquo;s list</p>` : ""}
@@ -6090,7 +6100,7 @@ function renderWatchView() {
     W_SHARE_OPEN ??= !!mine;
     const yours = STATE.code === "us" ? "Your bills in Congress" : `Your ${esc(stateName())} bills`;
     const kept = mine ? "shared" : "";
-    card.innerHTML = `<div class="wlhead"><h2 class="wlline">${yours}${allLink}${mine ? "" : TIP("Saved in this browser. Share the list to see it on another device.")}</h2>
+    card.innerHTML = `<div class="wlhead"><h2 class="wlline">${mine ? yours : TERM(yours, "Saved in this browser. Share the list to see it on another device.")}${allLink}</h2>
       <span class="muted">${[logged ? `${num(logged)} action${logged === 1 ? "" : "s"} logged` : "", kept].filter(Boolean).join(" · ")}${back}</span>
       ${canShare ? `<button class="act-btn" type="button" data-wl="share" aria-expanded="${W_SHARE_OPEN}">${W_SHARE_OPEN ? "Hide sharing" : mine ? "Sharing" : shareWords().replace(/^Share /, 'Share<span class="wl-long"> ') + "</span>"}</button>` : ""}</div>
       ${list.length ? "" : `<p>Star ☆ a bill to add it here.</p>`}${carryBox()}
@@ -7290,7 +7300,10 @@ function renderHowPic() {
   };
   const stop1 = stopText("intro", "floor"), stop2 = stopText("house", "both");
   const H = Object.values(STATE.houses), relay = STATE.tracks === "relay";
-  const items = (STATE.unsigned || []).map((u) => ({ dies: !!u.dies, text: u.dies || u.law, tip: u.tip || "" }));
+  // (u.term: the words that carry the explanation, "formally adjourns"; else the label's last line.)
+  // (The term's words stay on one line: non-breaking spaces, so wrapWords() can't split "formally adjourns".)
+  const items = (STATE.unsigned || []).map((u) => { const t = (u.term || "").replace(/ /g, " ");
+    return { dies: !!u.dies, text: (u.dies || u.law).replace(u.term || "\u0000", t), tip: u.tip || "", term: t }; });
   const lawLines = items.filter((u) => !u.dies), dies = items.find((u) => u.dies);
   const over = typeof STATE.override === "string" ? { t: STATE.override } : STATE.override || { t: "Two-thirds can override" };
 
@@ -7310,14 +7323,19 @@ function renderHowPic() {
     `<g class="node ${kind}"><circle cx="${x}" cy="${y}" r="${r}"/><use href="#hp-${icon}" x="${x - r * 0.6}" y="${y - r * 0.6}" width="${r * 1.2}" height="${r * 1.2}"/></g>`;
   // Lines of text; a tip's small "i" follows the last one (mouse and tap: the picture's label has the same words for
   // screen readers).
-  const text = (x, y, lines, cls, anchor = "middle", tip = "") => [].concat(lines).map((s, i, all) =>
-    `<text class="${cls}" x="${x}" y="${y + i * 15}" text-anchor="${anchor}">${esc(s)}${tip && i === all.length - 1 ? ` <tspan class="tip" aria-hidden="true" data-tip="${esc(tip)}">ⓘ</tspan>` : ""}</text>`).join("");
+  // The explanation goes on `term` (a phrase in one line) or the last line: a dotted underline (2026-11-28, the owner).
+  const text = (x, y, lines, cls, anchor = "middle", tip = "", term = "") => {
+    const L = [].concat(lines), at = term ? L.findIndex((s) => s.includes(term)) : -1, on = at >= 0 ? at : L.length - 1;
+    const wrap = (s) => { const k = at >= 0 ? s.indexOf(term) : 0, w = at >= 0 ? term : s;
+      return `${esc(s.slice(0, k))}<tspan class="term" data-tip="${esc(tip)}">${esc(w)}</tspan>${esc(s.slice(k + w.length))}`; };
+    return L.map((s, i) => `<text class="${cls}" x="${x}" y="${y + i * 15}" text-anchor="${anchor}">${tip && i === on ? wrap(s) : esc(s)}</text>`).join("");
+  };
   const chip = (x, y, s, cls, w) => { w = w || s.length * 6.6 + 16;
     return `<g class="${cls}"><rect x="${x - w / 2}" y="${y}" width="${w}" height="20" rx="10"/><text x="${x}" y="${y + 14}" text-anchor="middle">${esc(s)}</text></g>`; };
   // Centered lines with a box of the card's color behind them (they sit on an arrow), and a tip after them.
-  const note = (x, y, lines, tip, cls = "sm") => {
-    const w = Math.max(...lines.map(wide)) + (tip ? 24 : 8);
-    return `<rect class="bg" x="${x - w / 2}" y="${y - 12}" width="${w}" height="${lines.length * 15 + 4}"/>${text(x, y, lines, cls, "middle", tip)}`;
+  const note = (x, y, lines, tip, cls = "sm", term = "") => {
+    const w = Math.max(...lines.map(wide)) + 8;
+    return `<rect class="bg" x="${x - w / 2}" y="${y - 12}" width="${w}" height="${lines.length * 15 + 4}"/>${text(x, y, lines, cls, "middle", tip, term)}`;
   };
   const arrow = (id, x1, y1, x2, y2, r1, r2, cls = "") => {
     const d = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / d, uy = (y2 - y1) / d;
@@ -7336,14 +7354,15 @@ function renderHowPic() {
     if (dies) out.push(arrow(id, g.gx, g.gy, g.dx, g.dy, R, 16));
     out.push(chip(g.sx, g.sy, "Signs it", "tag sign", 70));
     let y = g.sy + 32;
-    for (const u of lawLines) { const L = wrapWords(u.text, g.wrapLaw); out.push(note(g.sx, y, L, u.tip)); y += L.length * 15 + 6; }
+    for (const u of lawLines) { const L = wrapWords(u.text, g.wrapLaw); out.push(note(g.sx, y, L, u.tip, "sm", u.term)); y += L.length * 15 + 6; }
     out.push(node(g.gx, g.gy, R, "g", "gov"), node(g.lx, g.ly, R + 2, "l", "law"), node(g.vx, g.vy, 18, "v", "no"));
-    out.push(text(g.glx, g.gly, EXEC.The, "lb", g.ganchor || "middle"));
+    // (What the governor does first, where the state says: New York's office requests each bill. STATE.govNote.)
+    out.push(text(g.glx, g.gly, EXEC.The, "lb", g.ganchor || "middle", STATE.govNote || ""));
     out.push(text(g.llx, g.lly, "Becomes law", "lb law"));
     out.push(text(g.vx, g.vy + 36, "Vetoes it", "vl"), text(g.vx, g.vy + 52, O, "sm", "middle", over.tip));
     if (dies) {
       const D = wrapWords(dies.text, g.wrapDies), dy = g.dly === "above" ? g.dy - 22 - (D.length - 1) * 15 : g.dy + 36;
-      out.push(node(g.dx, g.dy, 16, "x", "no"), text(g.dx, dy, D, "sm", "middle", dies.tip));
+      out.push(node(g.dx, g.dy, 16, "x", "no"), text(g.dx, dy, D, "sm", "middle", dies.tip, dies.term));
     }
     return out.join("");
   };

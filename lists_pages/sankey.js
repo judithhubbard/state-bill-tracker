@@ -32,8 +32,9 @@ function drawSankey(odds, fate, cfate, o) {
   // Each exit sits just under the step it leaves to, so the exits step down instead of sharing one line.
   let exitTop = 0, bottom = 0;
   const label = (x, y, lines) => lines.filter(Boolean).map((l, i) => `<text class="sk-l${i ? "" : " sk-b"}" x="${x}" y="${y + i * 15}">${l}</text>`).join("");
-  // An exit's name with how many came back next session behind an ⓘ (its hover title), not a line of its own.
-  const named = (name, key) => { const b = back(key); return b ? `${name} <tspan class="sk-i">ⓘ</tspan><title>${b}</title>` : name; };
+  // An exit's name with how many came back next session: the name explains itself (a dotted underline; tracker.html's
+  // hover box reads data-tip, the compare page the <title>), not a line of its own (2026-11-28, the owner: no ⓘ).
+  const named = (name, key) => { const b = back(key); return b ? `<tspan class="term" data-tip="${b}"><title>${b}</title>${name}</tspan>` : name; };
   let g = "", labels = "";
   // The two shares at a split: the upper one centred on its band, the lower one just under it. On a thin band the lower
   // one is pushed down so the two never overlap (Congress's "Passed one house": 33% and 67% were drawn on top of each other).
