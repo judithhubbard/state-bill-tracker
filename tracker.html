@@ -7284,7 +7284,9 @@ function showHowSec(id) {
 // does: "law" lines under "Signs it", a "dies" line on its own branch), STATE.override and STATE.trackVote (Nebraska).
 // The "N in 10 stop here" pills are the Statistics tab's odds (all finished sessions); it's drawn without them until the
 // stats part is in. Wide boxes draw the lanes as rows; under 600px they turn into columns, top to bottom.
+let HOWPIC_TOP = 0;  // the highest y a label of the picture needs (renderHowPic())
 function renderHowPic() {
+  HOWPIC_TOP = 0;
   if (later("how", "pic", renderHowPic, null)) return;
   const sec = $("howSteps");
   if (!sec) return;
@@ -7362,6 +7364,8 @@ function renderHowPic() {
     out.push(text(g.vx, g.vy + 36, "Vetoes it", "vl"), text(g.vx, g.vy + 52, O, "sm", "middle", over.tip));
     if (dies) {
       const D = wrapWords(dies.text, g.wrapDies), dy = g.dly === "above" ? g.dy - 22 - (D.length - 1) * 15 : g.dy + 36;
+      // (A long label above the node: the picture grows upward to hold its first line, 2026-11-28.)
+      if (g.dly === "above") HOWPIC_TOP = Math.min(HOWPIC_TOP, dy - 16);
       out.push(node(g.dx, g.dy, 16, "x", "no"), text(g.dx, dy, D, "sm", "middle", dies.tip, dies.term));
     }
     return out.join("");
@@ -7412,7 +7416,7 @@ function renderHowPic() {
       out.push(node(jx, cy, 24, "m", "join"), text(jx, cy + 44, ["Both houses pass", "the same text"], "lb"));
     }
     out.push(govPart(id, g));
-    const top = UNI && !dies ? 82 : 0, bottom = 360;
+    const top = Math.min(UNI && !dies ? 82 : 0, HOWPIC_TOP), bottom = 360;
     return `<svg class="wide" viewBox="0 ${top} ${W} ${bottom - top}" role="img" aria-label="${esc(label())}">${defs(id)}${out.join("")}</svg>`;
   };
 
