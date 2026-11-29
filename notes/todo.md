@@ -16,6 +16,9 @@ in CLAUDE.md's launch checklist.
   LEADERS_NEXT, GOVERNORS), each state's 2027 session dates and calendars (data/session_calendar.json and profiles),
   LegiScan's monthly query budget with every session live, Missouri's batch rewrites; (3) New York's Senate leader;
   (4) watch the first week's downloads and the freshness checks closely.
+  (5) West Virginia: www.wvlegislature.gov has closed every connection (TLS handshake dropped; browsers too, from
+  outside the state) since about 2026-11-23. If still down in mid-December, the owner emails the Legislature's Office of
+  Reference and Information (report it; ask whether out-of-state access is blocked on purpose). Don't work around it.
 - **Ways to pay for the site, possibly including ads** (owner: to-do, 2026-11-28). Weigh against the site being
   nonpartisan (site-nonpartisan memory: neutral donation service, not ActBlue) and its plain, uncluttered design: ads
   (which networks allow choosing categories, e.g. no political ads; privacy and page-speed costs; Cloudflare/GoatCounter
