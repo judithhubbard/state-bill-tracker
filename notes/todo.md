@@ -80,8 +80,11 @@ in CLAUDE.md's launch checklist.
   text (needs omnibus laws' full texts; Minnesota's statute pages list each section's session-law chapter, cheap there),
   committee reports or conference reports listing bills folded in, and summaries saying "incorporates HB ..."; (3) for a
   watched bill, say when it was folded into another and follow the new bill (watchlist news, "now part of SB 5").
-- **Twin bills in other states** (Virginia done 2026-11-26): TX companion field, MD "cross-filed with", FL "Substituted
-  for" / "companion bill(s) passed", AL "companion"; states with no field could use Virginia's text rule.
+- **Twin bills in other states** (Virginia 2026-11-26; TX, MD, FL, AL done 2026-11-29: states/twins.py, each state's
+  NOTES.md). Left: other states with a companion field or wording (look for one), or Virginia's text rule where none;
+  FL's and AL's light history unpaired (their sessions before 2023 count bills a fifth / a tenth higher); FL companions
+  that both died aren't named in histories (the bill pages' Related Bills table would, if all pages were read);
+  vetoes of pairs both vetoed count once (VA 2024: 154 + 47, MD 2025: 21 + 8): decide whether Statistics says so too.
 - **Voter results for constitutional amendments** (14 entered 2026-11-28 from Ballotpedia, named as the source: NY, VA, CA,
   SD; states/<st>/ballot_results.json). Still to enter once certified (December): VA HJ1, HJ2, SJ2, SJ3 of 2026; NE LR19C;
   SD HJR5001, HJR5003, SJR503, SJR505; CA SCA1; CO SB135. Not decided by voters: VA HJ4 (voided by the court), CA SCA2 of

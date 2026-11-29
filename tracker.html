@@ -4718,12 +4718,14 @@ function renderStats() {
   $("statFunnel").innerHTML = "";
   // (Laws that passed twice, once from each house, each pair one record: Virginia's. Over the sessions the chart pools.)
   const paired = (I.pastSessions || []).reduce((a, s) => a + ((((DATA.outcomes || {})[s] || {})[t] || [])[5] || 0), 0);
+  // (Every pair, its seventh count: Florida's companions never both become law, so only this says they count once.)
+  const pairs = (I.pastSessions || []).reduce((a, s) => a + ((((DATA.outcomes || {})[s] || {})[t] || [])[6] || 0), 0);
   // ("N% of laws had been introduced in an earlier session first" stood alone under the chart; Repeat tries' "Sessions
   // it took laws to pass" says it: dropped 2026-11-28, the clutter audit.)
   $("statOdds").innerHTML = `<h2>Odds of becoming law${ofTopic}</h2>
     ${nI ? `<p class="takeaway">${per100 >= 1 ? `About ${per100} in 100 bills introduced became law.` : "Fewer than 1 in 100 bills introduced became law."}</p>` : ""}
     ${sankey(odds, I.fate?.[t], I.commFate?.[t])}
-    <p class="note">${inState(topicName)}, ${pastSpan()}.${CYCLE() && STATE.cycleNote ? ` ${STATE.cycleNote}` : ""}${STATE.heldNote && (I.commFate?.[t]?.held || [0])[0] > 0 ? ` “${STATE.heldLabel}”: ${STATE.heldNote}` : ""}${shellsOut()}${paired ? ` Identical House and Senate bills count once here: ${num(paired)} laws passed twice, once from each house, and ${stateName()}'s own totals count both.` : ""}</p>
+    <p class="note">${inState(topicName)}, ${pastSpan()}.${CYCLE() && STATE.cycleNote ? ` ${STATE.cycleNote}` : ""}${STATE.heldNote && (I.commFate?.[t]?.held || [0])[0] > 0 ? ` “${STATE.heldLabel}”: ${STATE.heldNote}` : ""}${shellsOut()}${paired ? ` Identical House and Senate bills count once here: ${num(paired)} laws passed twice, once from each house, and ${stateName()}'s own totals count both.` : pairs ? ` A bill and its companion in the other house count once here (${num(pairs)} pairs).` : ""}</p>
     <h3 class="sub">Once a bill gets this far</h3>
     <div class="vlist">${ODDS_POINTS.map(([k, l]) => { const [n, law] = odds[k] || [0, 0];
       return vrow(l, `${num(n)} bills`, [[pctOf(law, n), "l"]], `<b class="big">${pctOf(law, n)}%</b> became law`); }).join("")}</div>`;
@@ -5059,7 +5061,9 @@ function floorLine(b) {
 function passLines(b, days, h) {
   // (One house, Nebraska's and DC's: HOUSE.S is undefined; the line said "Passed the Senate" before, as it still does.)
   const hn = HOUSE[h] || (h === "S" ? "Senate" : HOUSE[LOW] || "");
-  const word = new RegExp(`^(?:RE)?PASSED ${hn.toUpperCase()}\\b`);
+  // (The shared wording names the lower house "HOUSE" or "ASSEMBLY" whatever the page calls it: Maryland's "House of
+  // Delegates" is "PASSED HOUSE", so its paired bills' House passages went unnamed, 2026-11-29.)
+  const word = h === "S" || !HOUSE[LOW] ? new RegExp(`^(?:RE)?PASSED ${hn.toUpperCase()}\\b`) : /^(?:RE)?PASSED (?!SENATE\b)[A-Z]/;
   const by = (d) => (b.vers || []).filter((v) => (v.actions || []).some(([x, t]) => x === d && word.test(t))).map((v) => v.p);
   const who = days.map(by);
   const named = (b.vers || []).length > 1 && new Set(who.flat()).size > 1;

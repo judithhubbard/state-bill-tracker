@@ -23,6 +23,7 @@ from zoneinfo import ZoneInfo
 
 from . import profile as P
 from states.undated import settle
+from states.twins import choose, merged as _merged
 
 CURRENT = P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)
 HOUSE = {"H": "House", "S": "Senate"}
@@ -498,10 +499,10 @@ def load_session(session):
 # the Statistics tab and /compare/ say how many (build_data.py's outcomes(), "pairedLaws"). Each bill keeps its own
 # history, votes and sponsors (the record's versions); the one that got further leads, else the House bill. The light
 # history (2017-22: titles, summaries, outcomes) is paired by the same rule (light_twins(), called by load_light()).
+# Choosing and merging are shared with the other states that pair bills (states/twins.py, 2026-11-29: TX, MD, FL, AL).
 TWIN_WORDS = 0.8
 IDENTICAL = re.compile(r"\b(?:is|are) identical to ((?:(?:,|and|\s)*(?:HB|SB|HJ|SJ) ?\d+)+)")
 INCORPORATED = re.compile(r"\bwas incorporated into\b")
-_RANK = {5: 6, 4: 5, 3: 4, 6: 3, 2: 2, 1: 1, 0: 0}
 
 
 def _twords(t):
@@ -538,69 +539,8 @@ def pair_up(cands):
             continue
         if _alike(cands[hs[0]][1], cands[ss[0]][1]) >= TWIN_WORDS:
             pairs.append((hs[0], ss[0]))
-    key = lambda p: (_RANK.get(cands[p][2], 0), cands[p][3])
-    out, used = [], set()
-    for x, y in sorted({tuple(sorted(c)) for c in pairs}):
-        if x in used or y in used:
-            continue
-        if cands[x][2] >= 3 and cands[y][2] >= 3 and cands[x][2] != cands[y][2]:
-            continue
-        lead = y if key(y) > key(x) else x
-        out.append((lead, x if lead == y else y))
-        used |= {x, y}
-    return out
-
-
-def merge_twins(a, b):
-    """One record of two: a leads (its title, stage, committee and status); b's history, votes and sponsors are kept."""
-    def joined(i, mode):
-        ds = sorted({d for r in (a, b) for d in (r["keyDates"][i] or "").split(";") if d})
-        if not ds:
-            return ""
-        return ds[0] if mode == "first" else ";".join(ds)
-    seen, votes = set(), []
-    for v in sorted((a.get("votes") or []) + (b.get("votes") or []), key=lambda v: v[3]):
-        k = json.dumps(v[:6])
-        if k not in seen:
-            seen.add(k)
-            votes.append(v)
-    fates = ("passed", "defeated", "held", "none")
-    fate = lambda r: r.get("commFate") if r.get("commFate") in fates else "none"
-    return {**a,
-            "nums": a["nums"] + b["nums"], **({"base": a["base"] + b["base"]} if "base" in a else {}),
-            **({"prev": set(a["prev"]) | set(b.get("prev") or ())} if "prev" in a else {}),
-            "comms": sorted(set(a.get("comms") or []) | set(b.get("comms") or [])),
-            "topics": a["topics"] + [t for t in b["topics"] if t not in a["topics"]],
-            "commFate": min(fate(a), fate(b), key=fates.index),
-            "local": bool(a.get("local") or b.get("local")), "budget": bool(a.get("budget") or b.get("budget")),
-            "passedS": bool(a["passedS"] or b["passedS"]), "passedA": bool(a["passedA"] or b["passedA"]),
-            "chapter": a["chapter"] or (b["chapter"] if a["stage"] == 5 else None),
-            # Both copies became law: Virginia gave each its own chapter ("Chapters 715 and 716" on the page).
-            **({"chapter2": b["chapter"]} if a["stage"] == 5 and b["stage"] == 5 and a["chapter"] and b["chapter"] and b["chapter"] != a["chapter"] else {}),
-            "first": min(filter(None, [a["first"], b["first"]]), default=a["first"]),
-            "last": max(filter(None, [a["last"], b["last"]]), default=a["last"]),
-            "cosp": max(a.get("cosp") or 0, b.get("cosp") or 0),
-            "keyDates": [joined(0, "first"), joined(1, "all"), joined(2, "all"), "",
-                         a["keyDates"][4] or b["keyDates"][4], a["keyDates"][5] or b["keyDates"][5], a["keyDates"][6]],
-            "votes": votes, "firstComms": (a.get("firstComms") or []) + (b.get("firstComms") or []),
-            "vers": a["vers"] + b["vers"],
-            # Laws counted once here that are two chapters in Virginia's totals.
-            "twinLaws": (a.get("twinLaws") or 0) + (b.get("twinLaws") or 0) + (a["stage"] == 5 and b["stage"] == 5)}
-
-
-def _merged(recs, pairs):
-    gone = {o for _, o in pairs}
-    at = {r["nums"][0]: r for r in recs}
-    merged = {lead: merge_twins(at[lead], at[o]) for lead, o in pairs}
-    out, new = [], {}
-    for r in recs:
-        if r["nums"][0] in gone:
-            continue
-        r = merged.get(r["nums"][0], r)
-        for n in r["nums"]:
-            new[n] = len(out)
-        out.append(r)
-    return out, new
+    # (states/twins.py's choose(): one pair per bill, never two outcomes from the governor, the further bill leading.)
+    return choose(sorted({tuple(sorted(c)) for c in pairs}), {p: (c[2], c[3]) for p, c in cands.items()})
 
 
 def twins(session, bills, recs, index):

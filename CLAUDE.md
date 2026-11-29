@@ -696,6 +696,15 @@ notes before changing its code. Shared notes on the LegiScan states are in state
   keeps its own stage: Statistics' odds count it as a bill that stopped (the law counts once). data_check LOOKs at counts.
   Text containment (a dead bill's text inside a law's) isn't done: summaries are cut at ~4,000 characters and omnibus texts
   aren't downloaded; MN's statute pages' history ("2023 c 62 art 4 s 124") would be the way.
+- **Identical House and Senate bills as one record (Virginia 2026-11-26; Texas, Maryland, Florida, Alabama 2026-11-29):**
+  `states/twins.py` (choose(), merge_twins(), merged(), same_title_pairs()) joins a pair the state's own record names: TX's
+  companions field ("Identical", both ways, one partner each), MD's CrossfileBillNumber, FL's substitution lines and
+  "companion bill(s) passed, see", AL's companionInstrumentNbr; never two that reached the governor with different
+  results, nor two laws whose words differ (alike() < 0.4). The further bill leads; both numbers answer. "twinLaws" (a law
+  that is two chapters), "twinVetoes", outcomes()' seventh count (pairs; the odds note says so where no pair both became
+  law). Light history: MD and TX paired by title, FL and AL left unpaired (titles don't fit). data_check's check_twins()
+  LOOKs at each converter's counts (`TW.STATS`) and FAILs on a pair from one house or a number in two records. Each
+  state's NOTES.md has its counts.
 - **Bill links with their own previews (2026-11-24, approved by the owner):** "Copy link to share this bill" (`billLink()`)
   copies /<st>/bill/<NUM> (another session: /<st>/bill/<session>/<NUM>). Link previews ignore what follows "#", so a Pages
   Function (advanced mode: tools/bill_worker.py writes lists_pages/bill_worker.js to _site/_worker.js; `_routes.json` sends

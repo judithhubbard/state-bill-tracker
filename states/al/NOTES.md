@@ -73,3 +73,12 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   "Closed" after it. Tested by running it as of 2026-03-03 (past meetings come back the same way): 106 meetings, 344
   bills, every key a 2026 record. Not yet seen live in a session. A failed request keeps the last file.
 - (2026-11-22) Emails: one member record's email is "SL Jones@ballhealth.com" (a space): contacts.py leaves out an email that isn't an address (data_check's "emails that aren't addresses" FAIL).
+- **Companion bills are one record (2026-11-29, as Virginia's; states/twins.py).** ALISON's bill list names a bill's
+  companion in the other house (`companionInstrumentNbr`: SB 27 and HB 101 of 2024), always both ways: 50, 75 and 89
+  pairs in 2024-26 (the history's "SB199 Substituted for HB327 a Companion Bill" lines are all among them). `twins()` in
+  convert.py makes each pair one record (the further bill leads; never two that reached the governor with different
+  results); bills 844 / 968 / 1,046 -> 794 / 893 / 957. Laws: 301 + 1 passed twice (HB 433 and SB 316 of 2024, Acts 421
+  and 411) = 302; 305; 360 + 6 = 366 (the site's counts before). The field marks only some companions: same-titled House
+  and Senate bills it doesn't pair (the budgets, HB 134 and SB 67 of 2024; about 60-85 a year) stay two records, and the
+  light history (2015-22) is unpaired (titles can't stand in), so its sessions count bills about a tenth higher (2022: 873).
+  `STATE.endedNote()` reads only the lead's own lines (a paired companion's "Indefinitely postponed" isn't the record's).

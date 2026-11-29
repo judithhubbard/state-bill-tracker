@@ -137,6 +137,7 @@ def check(state):
         return
     check_places(state, P, loaded)
     wording(state, loaded)
+    check_twins(state, loaded)
     # A converter's own checks of its sources (Arizona: apps.azleg.gov's codes, and its stages beside Open States').
     for level, msg in (getattr(C, "source_checks", None) or (lambda _: []))(loaded):
         say(state, level, msg)
@@ -1050,16 +1051,47 @@ def check_balance(state):
 
 
 def chapters_line(recs):
-    """Where identical House and Senate bills are one record (Virginia's, 2026-11-26): a law here that is two chapters in
-    the state's own totals ("twinLaws"). The laws plus those second chapters are the session's chapters, which Virginia
-    numbers from 1: they should match the highest chapter number."""
+    """Where identical House and Senate bills are one record (states/twins.py: Virginia's, 2026-11-26; Texas, Maryland,
+    Florida and Alabama, 2026-11-29): a law here that is two laws in the state's own totals ("twinLaws"), and a veto that is
+    two ("twinVetoes"). The laws plus those second chapters are the session's chapters, which Virginia, Maryland and Texas
+    number from 1: they should match the highest chapter number."""
     twin = sum(r.get("twinLaws") or 0 for r in recs)
-    if not twin:
+    vetoes = sum(r.get("twinVetoes") or 0 for r in recs)
+    if not twin and not vetoes:
         return ""
     laws = sum(1 for r in recs if r["stage"] == 5)
+    num = lambda c: int(c) if isinstance(c, int) or (isinstance(c, str) and c.isdigit()) else 0
     top = max([int(m.group(1)) for r in recs for v in r["vers"] for a in v.get("actions") or []
-               if (m := re.search(r"CHAP\.?\s*0*(\d+)", str(a[1])))] + [r.get("chapter") or 0 for r in recs])
-    return f"; {laws} laws + {twin} passed twice (identical House and Senate bills, one record) = {laws + twin} chapters; highest chapter number {top}"
+               if (m := re.search(r"CHAP\.?\s*0*(\d+)", str(a[1])))] + [num(r.get(k)) for r in recs for k in ("chapter", "chapter2")])
+    out = f"; {laws} laws + {twin} passed twice (identical House and Senate bills, one record) = {laws + twin} chapters; highest chapter number {top}"
+    if vetoes:
+        vetoed = sum(1 for r in recs if r["stage"] == 6)
+        out += f"; vetoes {vetoed} + {vetoes} vetoed twice = {vetoed + vetoes}"
+    return out
+
+
+def check_twins(state, loaded):
+    """Identical House and Senate bills made one record (states/twins.py): what the converter paired (LOOK, with the links
+    that didn't pair: a companion the other bill doesn't name back, a bill named as companion of several, a pair left apart
+    because both passed both houses and their outcomes or words differ), and what can't be right (FAIL): a record joining
+    two bills of one house, or a number in two records."""
+    from states import twins as TW
+    for s, recs in loaded.items():
+        paired = [r for r in recs if "twinLaws" in r]
+        st = TW.STATS.get((state, s))
+        if not paired and not st:
+            continue
+        both = sum(r.get("twinLaws") or 0 for r in paired)
+        say(state, "LOOK", f"{s}: {len(paired)} pairs of identical House and Senate bills as one record ({both} both became "
+                           f"law, {sum(r.get('twinVetoes') or 0 for r in paired)} both vetoed)"
+                           + (f"; converter: {st}" if st else ""))
+        same = [r["nums"] for r in paired if len({n[0] for n in r["nums"]}) < len(r["nums"])]
+        if same:
+            say(state, "FAIL", f"{s}: {len(same)} paired records joining bills of one house, e.g. {same[:4]}")
+        count = collections.Counter(n for r in recs for n in r["nums"])
+        twice = sorted(n for n, c in count.items() if c > 1)
+        if twice:
+            say(state, "FAIL", f"{s}: {len(twice)} bill numbers in two records, e.g. {twice[:6]}")
 
 
 def check_light(state):

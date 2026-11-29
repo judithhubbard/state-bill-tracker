@@ -83,3 +83,16 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   and 3; Orlando Weekly said 5, unresolved; 15 laws have no chapter line in Open States), 2021 267 and 5 (WFSU: five of
   275 passed), 2022 264 and 11 (Ballotpedia: 11). The Senate's VetoedBillsByGovernor.pdf gives only each governor's
   total (DeSantis 65, 2019-2026).
+- **Companions are one record (2026-11-29, as Virginia's; states/twins.py).** `twins()` in convert.py pairs a House and
+  a Senate bill of the same kind when the histories say one took the other's place ("Substituted for CS/SB 1346" on one,
+  "Substituted CS/HB 1195" on the other: 189, 135, 115 pairs in 2024-26), or when a bill ended "Laid on Table, companion
+  bill(s) passed, see CS/SB 158" / "Died in Rules, companion bill(s) passed, see ..." naming one bill that no other bill
+  names and that names no other (72, 91, 67; the bill that passed doesn't name it back, so these are one-way). Not "refer
+  to combined HB 403" (folded into a committee's bill), nor a bill named by several (66, 33, 49 left apart). Pairs: 261,
+  225, 182; bills 1,747 / 1,809 / 1,755 -> 1,486 / 1,584 / 1,573. Only one bill of a pair ever becomes law, so laws and
+  vetoes don't change (299 and 14, 251 and 11, 228 and 8). The record leads with the bill that got further, so the tabled
+  companion's "Replaced by" line is in its second version's history; `STATE.endedNote()` reads only the lead's own lines.
+  Companions that both died aren't named in any history line (the bill pages' "Related Bills" table names them, but only
+  591 of 1,809 pages are downloaded), so they stay two records; titles can't stand in ("Vessels", "Data Centers" are
+  shared by bills that aren't companions: about 70% of the House and Senate pairs alone with their title aren't paired by the histories),
+  and the light history (2018-22) stays unpaired: its sessions count bills about a fifth higher than 2024-26's (2022: 1,788).

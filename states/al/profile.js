@@ -102,7 +102,8 @@ const STATE = {
   // A bill voted down or indefinitely postponed on the floor (often because its companion bill passed instead) is dead
   // for the session.
   endedNote(b) {
-    const acts = b.vers.flatMap((v) => v.actions), texts = acts.map(([, t]) => t);
+    // (The record's own bill only: a companion paired with it, states/twins.py, was postponed because this one passed.)
+    const acts = b.vers[0]?.actions || [], texts = acts.map(([, t]) => t);
     const i = texts.findLastIndex((t) => /^Failed to pass the (House|Senate)|^Indefinitely postponed in the (House|Senate)/.test(t));
     if (i < 0 || texts.slice(i + 1).some((t) => /^PASSED |^The (House|Senate) voted to reconsider/.test(t))) return null;
     const h = texts[i].match(/the (House|Senate)/)[1], ip = /^Indefinitely/.test(texts[i]);

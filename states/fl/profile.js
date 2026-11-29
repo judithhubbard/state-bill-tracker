@@ -100,7 +100,8 @@ const STATE = {
   // Bills that ended before the session did: replaced by the other house's companion (Florida files most bills in both
   // houses, and the one that passes takes the other's place), or voted down on the floor.
   endedNote(b) {
-    const acts = b.vers.flatMap((v) => v.actions), texts = acts.map(([, t]) => t);
+    // (The record's own bill only: a companion paired with it, states/twins.py, was replaced by this one.)
+    const acts = b.vers[0]?.actions || [], texts = acts.map(([, t]) => t);
     const rep = texts.findLastIndex((t) => /^Replaced by its companion, |^Laid on the table: .* passed instead/.test(t));
     if (rep >= 0 && b.stage <= 2) {
       const into = (texts[rep].match(/companion, ([A-Z]+) (\d+)/) || texts[rep].match(/([A-Z]+) (\d+) passed instead/));

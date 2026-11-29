@@ -45,6 +45,7 @@ from zoneinfo import ZoneInfo
 
 from states.al import profile as P
 from states.undated import settle
+from states import twins as TW
 
 HOUSE = {"S": "Senate", "H": "House"}
 OTHER = {"S": "H", "H": "S"}
@@ -423,6 +424,37 @@ def is_local(b, tx):
     return county or (notice and "Statewide" not in subj) or (comm and "Statewide" not in subj)
 
 
+
+# ---- Companion bills as one record (2026-11-29, as Virginia's: states/twins.py). ALISON's bill list names a bill's
+# companion in the other house (companionInstrumentNbr: SB 27 and HB 101 of 2024), always both ways in 2024-26 (50, 75
+# and 89 pairs; most bills have none). When one passes, the other house usually takes it up in its companion's place ("SB
+# 199 Substituted for HB 327 a Companion Bill"); a few pairs both became law, each with its own Act number ("twinLaws").
+# A pair is two bills of different houses that name each other; never two that reached the governor with different
+# results.
+def twins(session, bills, lines, recs, index):
+    """The records and index with each pair of companion bills as one record, under both numbers."""
+    comp = {b["instrumentNbr"]: (b.get("companionInstrumentNbr") or "").strip() for b in bills}
+    st = {"pairs": 0, "oneway": 0, "several": 0, "apart": 0}
+    cands = set()
+    for p, q in comp.items():
+        if not q or p not in index:
+            continue
+        if q not in index or q[0] == p[0] or comp.get(q) != p:
+            st["oneway"] += 1
+        else:
+            cands.add(tuple(sorted((p, q))))
+    # (A substitution line the field doesn't have: counted, not paired. None in 2024-26.)
+    for l in lines:
+        m = re.search(r"\b([HS]B)(\d+) Substituted for ([HS]B)(\d+) a Companion", l.get("matter") or "")
+        if m and tuple(sorted((m.group(1) + m.group(2), m.group(3) + m.group(4)))) not in cands:
+            st["oneway"] += 1
+    info = {p: (recs[index[p]]["stage"], len(recs[index[p]]["vers"][0]["actions"])) for p in index}
+    pairs = TW.choose(sorted(cands), info, TW.words_of(recs, index))
+    st["pairs"], st["apart"] = len(pairs), len(cands) - len(pairs)
+    TW.STATS[("al", session)] = st
+    return TW.merged(recs, pairs) if pairs else (recs, index)
+
+
 def load_session(session):
     """Read one year's bills and return (records, bill number -> record index, fetched time, delegation)."""
     bills = (load(session, "bills.json", {}) or {}).get("bills") or []
@@ -464,6 +496,7 @@ def load_session(session):
         json.dump(whats, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
     except OSError:
         pass
+    recs, index = twins(session, bills, lines, recs, index)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
 

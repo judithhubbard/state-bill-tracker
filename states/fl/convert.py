@@ -55,6 +55,7 @@ from zoneinfo import ZoneInfo
 
 from states.fl import profile as P
 from states.undated import settle
+from states import twins as TW
 
 HOUSE = {"S": "Senate", "H": "House"}
 OTHER = {"S": "H", "H": "S"}
@@ -1036,6 +1037,76 @@ def what_it_does(session, b, desc):
     return None
 
 
+
+# ---- Companions as one record (2026-11-29, as Virginia's: states/twins.py). Florida files most bills in both houses;
+# when one passes, the other house takes it up in place of its own. The histories say so on both bills: the one taken up
+# "Substituted for CS/SB 1346", its companion "Substituted CS/HB 1195" (replaced by it), and a companion left behind
+# ends "Laid on Table, companion bill(s) passed, see CS/SB 158 (Ch. 2024-110)" or "Died in Rules, companion bill(s) passed,
+# see ..." (one-way: the bill that passed doesn't name it). A pair is one House and one Senate bill of the same kind (HB
+# and SB, HJR and SJR): the two substitution lines naming each other first, then a "companion bill(s) passed, see" line
+# naming a bill that no other bill names and that names no other. Not "Laid on Table, refer to combined HB 403" (bills
+# folded into a committee's bill: states/part_of.py's kind), nor a companion of the same house. Only one bill of a pair
+# ever becomes law, so the laws counted don't change; the bills introduced fall by the pairs.
+SEE_COMPANION = re.compile(r"companion bill\(s\) passed,? see ([^(]*)", re.I)
+
+
+def companion_links(b):
+    """{"took": [bill whose place it took], "gave": [bill that took its place], "see": [companion that passed]}."""
+    out = {"took": [], "gave": [], "see": []}
+    for _, _, t in b["actions"]:
+        m = re.match(r"Substituted for (.+)$", t)
+        if m and bill_ref(m.group(1)):
+            out["took"].append(bill_ref(m.group(1)))
+            continue
+        m = re.match(r"Substituted (.+)$", t)
+        if m and bill_ref(m.group(1)):
+            out["gave"].append(bill_ref(m.group(1)))
+            continue
+        m = SEE_COMPANION.search(t)
+        if m:
+            refs = re.findall(r"(?:^|[/\s,])((?:HB|SB|HJR|SJR|H|S)\s*\d+)", m.group(1))
+            if len(refs) == 1:
+                out["see"].append(bill_ref(refs[0]))
+    return out
+
+
+def twins(session, recs, index, links):
+    """The records and index with each pair of companions as one record, under both numbers."""
+    kind = lambda n: re.sub(r"\d+", "", n)[1:]
+    fit = lambda p, q: q in index and q[0] != p[0] and kind(q) == kind(p)
+    st = {"pairs": 0, "oneway": 0, "several": 0, "apart": 0}
+    mutual, seen = set(), set()
+    for p, l in links.items():
+        for q in l["took"]:
+            if fit(p, q) and p in links.get(q, {}).get("gave", []):
+                mutual.add((min(p, q), max(p, q)))
+            else:
+                st["oneway"] += 1
+        for q in l["gave"]:
+            if not (fit(p, q) and p in links.get(q, {}).get("took", [])):
+                st["oneway"] += 1
+    named = defaultdict(set)
+    for p, l in links.items():
+        for q in l["see"]:
+            if fit(p, q):
+                named[q].add(p)
+    one = set()
+    for q, ps in named.items():
+        names = {x for k in ("took", "gave", "see") for x in links.get(q, {}).get(k, [])}
+        if len(ps) > 1 or names - ps:
+            st["several"] += 1
+            continue
+        p = next(iter(ps))
+        if (min(p, q), max(p, q)) not in mutual:
+            one.add((min(p, q), max(p, q)))
+    info = {p: (recs[index[p]]["stage"], len(recs[index[p]]["vers"][0]["actions"])) for p in index}
+    pairs = TW.choose(sorted(mutual) + sorted(one), info, TW.words_of(recs, index))
+    st["pairs"], st["apart"] = len(pairs), len(mutual) + len(one) - len(pairs)
+    st["substituted"], st["companionLine"] = len(mutual), len(one)
+    TW.STATS[("fl", session)] = st
+    return TW.merged(recs, pairs) if pairs else (recs, index)
+
+
 # ---- A session ----
 
 def load_session(session):
@@ -1044,7 +1115,7 @@ def load_session(session):
     if k in _CACHE:
         return _CACHE[k]
     parties = _PARTIES.setdefault(session, {})
-    recs, index, whats = [], {}, {}
+    recs, index, whats, links = [], {}, {}, {}
     for key in keys(session):
         b = bill(session, key)
         if not b:
@@ -1054,6 +1125,7 @@ def load_session(session):
             continue
         index[key] = len(recs)
         recs.append(rec)
+        links[key] = companion_links(b)
         if what:
             whats[key] = what
     try:
@@ -1064,6 +1136,7 @@ def load_session(session):
     paths = [os.path.join(folder(session), n) for n in ("state.json", "list.json", "openstates.json")]
     times = [os.path.getmtime(x) for x in paths if os.path.exists(x)]
     fetched = datetime.fromtimestamp(max(times), ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M") if times else ""
+    recs, index = twins(session, recs, index, links)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     _CACHE[k] = (recs, index, fetched, {"SENATE": [], "ASSEMBLY": []})
     return _CACHE[k]

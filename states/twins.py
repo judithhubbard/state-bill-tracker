@@ -1,0 +1,143 @@
+"""Identical House and Senate bills as one record (Virginia's first, 2026-11-26; Texas, Maryland, Florida and Alabama
+2026-11-29). Members file the same bill in both houses; the owner's choice is to count each pair once and say so, as New
+Jersey's identical bills and New York's same-as bills already are. Each state finds its pairs from its own record (a
+companion field, a substitution line, a summary saying so: the converter's twin code), and this module makes them one
+record:
+
+- choose(): which candidate pairs to keep, one bill in at most one pair, never two bills that both reached the governor
+  with different results (a signed bill and a vetoed one aren't the same bill twice), and which leads (the one that got
+  further, else the one with the longer history, else the first of the two: the House bill).
+- merge_twins(): one record of two. The lead's title, stage, committee and status; both bills' histories, votes and
+  sponsors (the record's versions), both numbers (links, stars and search answer to either).
+- merged(): the session's records and index with each pair as one record.
+
+A pair that both became law is one law here and two in the state's own totals (each its own chapter or act):
+"twinLaws" counts the second, "chapter2" is its number ("Chapters 715 and 716"), and build_data.py's outcomes() and
+write_compare() carry the counts to the Statistics tab and /compare/. A pair both vetoed is one veto here: "twinVetoes"
+(only test/data_check.py's totals line reads it).
+
+STATS[(state, session)] keeps what each converter found (pairs, links the other bill doesn't name back, bills named as
+companion of several, pairs left apart because their outcomes differ): test/data_check.py prints it.
+"""
+import json, re
+
+# How far a bill got, for choosing the lead: a law, then waiting on the governor, passed both houses, vetoed, passed one.
+RANK = {5: 6, 4: 5, 3: 4, 6: 3, 2: 2, 1: 1, 0: 0}
+STATS = {}
+
+
+def _words(t):
+    return set(re.findall(r"[a-z]{4,}", (t or "").lower()))
+
+
+def alike(a, b):
+    """How alike two bills' words are, 0-1: the better of their titles' and their summaries' shared words."""
+    j = lambda x, y: len(_words(x) & _words(y)) / max(1, len(_words(x) | _words(y)))
+    return max(j(a[0], b[0]), j(a[1], b[1]))
+
+
+UNLIKE = 0.4
+
+
+def choose(cands, info, words=None):
+    """[(lead, other)] from candidate pairs in order of preference (each a tuple of two numbers) and info: number ->
+    (stage, number of history lines). A bill already in a pair isn't paired again. words: number -> (title, summary),
+    when two bills that both passed both houses must also read alike (alike() at least UNLIKE): Maryland's cross-filed
+    SB 596 and HB 750 of 2025 both became law, one a Hagerstown property tax exemption, the other a Washington County tax
+    credit, amended apart; one record would hide one law's title."""
+    out, used = [], set()
+    for x, y in cands:
+        if x in used or y in used or x == y or x not in info or y not in info:
+            continue
+        sx, sy = info[x][0], info[y][0]
+        if sx >= 3 and sy >= 3 and sx != sy:
+            continue
+        if words is not None and sx >= 3 and sy >= 3 and alike(words.get(x, ("", "")), words.get(y, ("", ""))) < UNLIKE:
+            continue
+        key = lambda p: (RANK.get(info[p][0], 0), info[p][1])
+        lead = y if key(y) > key(x) else x
+        out.append((lead, x if lead == y else y))
+        used |= {x, y}
+    return out
+
+
+def merge_twins(a, b):
+    """One record of two: a leads (its title, stage, committee and status); b's history, votes and sponsors are kept."""
+    def joined(i, mode):
+        ds = sorted({d for r in (a, b) for d in (r["keyDates"][i] or "").split(";") if d})
+        if not ds:
+            return ""
+        return ds[0] if mode == "first" else ";".join(ds)
+    seen, votes = set(), []
+    for v in sorted((a.get("votes") or []) + (b.get("votes") or []), key=lambda v: v[3] or ""):
+        k = json.dumps(v[:6])
+        if k not in seen:
+            seen.add(k)
+            votes.append(v)
+    fates = ("passed", "defeated", "held", "none")
+    fate = lambda r: r.get("commFate") if r.get("commFate") in fates else "none"
+    return {**a,
+            "nums": a["nums"] + b["nums"], **({"base": a["base"] + b["base"]} if "base" in a else {}),
+            **({"prev": set(a["prev"]) | set(b.get("prev") or ())} if "prev" in a else {}),
+            "comms": sorted(set(a.get("comms") or []) | set(b.get("comms") or [])),
+            # (Not "const" from the other bill: a constitutional amendment is the lead's kind, never a topic it borrows.
+            # Maryland's SB 2100 of 2026 is flagged an amendment; its cross-file HB 2100, the law, isn't.)
+            "topics": a["topics"] + [t for t in b["topics"] if t not in a["topics"] and t != "const"],
+            "commFate": min(fate(a), fate(b), key=fates.index),
+            "local": bool(a.get("local") or b.get("local")), "budget": bool(a.get("budget") or b.get("budget")),
+            "passedS": bool(a["passedS"] or b["passedS"]), "passedA": bool(a["passedA"] or b["passedA"]),
+            "chapter": a["chapter"] or (b["chapter"] if a["stage"] == 5 else None),
+            # Both copies became law: each has its own chapter ("Chapters 715 and 716" on the page).
+            **({"chapter2": b["chapter"]} if a["stage"] == 5 and b["stage"] == 5 and a["chapter"] and b["chapter"] and b["chapter"] != a["chapter"] else {}),
+            "first": min(filter(None, [a["first"], b["first"]]), default=a["first"]),
+            "last": max(filter(None, [a["last"], b["last"]]), default=a["last"]),
+            "cosp": max(a.get("cosp") or 0, b.get("cosp") or 0),
+            "keyDates": [joined(0, "first"), joined(1, "all"), joined(2, "all"), "",
+                         a["keyDates"][4] or b["keyDates"][4], a["keyDates"][5] or b["keyDates"][5], a["keyDates"][6]],
+            "votes": votes, "firstComms": (a.get("firstComms") or []) + (b.get("firstComms") or []),
+            "vers": a["vers"] + b["vers"],
+            # Laws counted once here that are two laws in the state's own totals.
+            "twinLaws": (a.get("twinLaws") or 0) + (b.get("twinLaws") or 0) + (a["stage"] == 5 and b["stage"] == 5),
+            **({"twinVetoes": 1} if a["stage"] == 6 and b["stage"] == 6 else {})}
+
+
+def merged(recs, pairs):
+    """(records, number -> index) with each (lead, other) pair as one record, under both numbers."""
+    gone = {o for _, o in pairs}
+    at = {r["nums"][0]: r for r in recs}
+    joined = {lead: merge_twins(at[lead], at[o]) for lead, o in pairs}
+    out, new = [], {}
+    for r in recs:
+        if r["nums"][0] in gone:
+            continue
+        r = joined.get(r["nums"][0], r)
+        for n in r["nums"]:
+            new[n] = len(out)
+        out.append(r)
+    return out, new
+
+
+def same_title_pairs(recs):
+    """For a light history with no companion field (Open States' records, states/LIGHT.md): [(lead, other)] where one
+    House and one Senate bill of the same kind are the only two with their title (spacing, case and punctuation aside).
+    Measured on Maryland's 2024-26 records against its cross-file field: 96-97% of these pairs are cross-filed, and they
+    find about nine in ten of the cross-filed pairs. (Not Florida's or Alabama's: their short titles are shared by bills
+    their records never call companions, "Vessels", "Data Centers".)"""
+    norm = lambda t: re.sub(r"[^a-z0-9]", "", (t or "").lower())
+    kind = lambda n: re.sub(r"\d+", "", n)[1:]
+    by = {}
+    for r in recs:
+        if len(r["nums"]) == 1 and norm(r.get("title")):
+            by.setdefault((kind(r["nums"][0]), norm(r["title"])), []).append(r["nums"][0])
+    cands = []
+    for ps in by.values():
+        hs, ss = [p for p in ps if p[0] == "H"], [p for p in ps if p[0] == "S"]
+        if len(hs) == 1 and len(ss) == 1:
+            cands.append((hs[0], ss[0]))
+    info = {r["nums"][0]: (r["stage"], len((r.get("vers") or [{}])[0].get("actions") or [])) for r in recs}
+    return choose(sorted(cands), info)
+
+
+def words_of(recs, index):
+    """number -> (title, summary) for choose()."""
+    return {p: (recs[i]["title"] or "", recs[i].get("summary") or recs[i].get("simText") or "") for p, i in index.items()}

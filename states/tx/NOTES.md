@@ -10,7 +10,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   Senate passed, E015 sent to the governor, E020/E025/E030 signed/filed without signature/signed with line-item vetoes,
   E035 vetoed; H/S 0xx-1xx referrals, 25x/28x reports, H245/S275 "left pending"); a reported House bill is shown in the
   Calendars Committee until it's placed on a calendar. H825/S825 "Transmitted to the Governor" is NOT a sending (it's on
-  bills still in committee). One record per bill; companions show as similar bills. Committee votes are totals from the histories (House committees' members from the HRO floor reports, below);
+  bills still in committee). Identical companions are one record (below); other companions show as similar bills. Committee votes are totals from the histories (House committees' members from the HRO floor reports, below);
   floor votes by member come from the journals (`states/tx/journals.py`): the House Journal's record votes by the "RV#"
   numbers in the histories, and the Senate Journal by each bill's heading (it has no record numbers), including the
   Local and Uncontested Calendar's list format and a date's second journal ("...SJ04-12-F1.HTM"); "(Same as previous
@@ -81,3 +81,15 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   (lrl.texas.gov/legis/billSearch/BillDetails.cfm: "Session Law Chapter: Acts 2025, 89th R.S., ch. 1065"; its robots.txt
   allows these pages for all agents but named AI crawlers) once, into <code>/chapters.json. 2025: 1,187 laws (matches the
   1,047 signed + 140 without signature), about five runs to fill.
+- **Identical companions are one record (2026-11-29, as Virginia's; states/twins.py).** Each history's `companions` field
+  lists the Texas Legislative Council's relationships as filed ("SB 1413 by Nichols, Identical | SJR 22 by Kolkhorst,
+  Duplicate"; also "Very Similar", "Similar"). `twins()` in convert.py pairs a House and a Senate bill of the same kind (HB
+  and SB, HJR and SJR) that name each other "Identical" and no other bill of the other house so (a bill identical to
+  several stays apart: 163, 205, 208 links in 2021-25; links not named back: 58, 0, 79). Never two that reached the
+  governor with different results (2023: 2), nor two laws whose captions share under 40% of their words (2025: 1). Pairs:
+  1,073 (2021), 1,370 (2023), 1,360 (2025); bills 7,145 / 8,342 / 9,009 -> 6,072 / 6,972 / 7,649. The one that passes
+  usually takes the other's place, so laws don't change: 2025's 1,185 + 2 pairs that both became law ("twinLaws") = 1,187
+  (1,047 signed + 140 without signature); 2023 1,167 + 3 = 1,170; 2021 1,053. Vetoes unchanged (76, 26). The light
+  history (2019, Open States, no companions field) is paired by caption (`light_twins()`: one House and one Senate bill
+  alone with their caption; on 2021-25 82-85% of these are identical companions, most others "Similar" ones such as HB 1
+  and SB 1, the budget, and they find about 80% of the identical pairs): 7,547 bills -> 6,419, 1,367 laws + 6 = 1,373.

@@ -25,6 +25,7 @@ from zoneinfo import ZoneInfo
 
 from . import profile as P
 from states.undated import settle
+from states import twins as TW
 from states import letters as L
 
 CURRENT = P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)
@@ -559,8 +560,63 @@ def load_session(session):
         }
         index[p] = len(recs)
         recs.append(rec)
+    recs, index = twins(session, data, recs, index)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
+
+
+
+# ---- Identical House and Senate bills as one record (2026-11-29, as Virginia's: states/twins.py). Each bill's history
+# lists its companions ("SB 1413 by Nichols, Identical | HJR 50 by Bell, Cecil, Identical | SJR 22 by Kolkhorst,
+# Duplicate"), the Texas Legislative Council's relationship as filed: "Identical", "Very Similar", "Similar", and
+# "Duplicate" (a second bill in the same house). A pair is one House and one Senate bill of the same kind (HB and SB, HJR
+# and SJR) that each name the other as "Identical" and no other bill of the other house as identical (a bill identical to
+# several is left alone: about 150 a session). The one that passes usually takes the other's place (the House takes up
+# the Senate's bill and lays its own on the table), so most pairs are one law and a bill that stopped; a few pairs both
+# became law, each with its own chapter ("twinLaws").
+COMPANION = re.compile(r"^\s*([HS]B|[HS]JR)\s*(\d+)\s+by\s+.*,\s*([A-Za-z ]+?)\s*$")
+
+
+def companions(b):
+    """[(number, relationship)] from a bill's companions field."""
+    out = []
+    for part in (b.get("companions") or "").split("|"):
+        m = COMPANION.match(part)
+        if m:
+            out.append((m.group(1) + m.group(2), m.group(3)))
+    return out
+
+
+def twins(session, data, recs, index):
+    """The records and index with each pair of identical companions as one record, under both numbers."""
+    kind = lambda n: re.sub(r"\d+", "", n)[1:]
+    ident = {p: {q for q, rel in companions(b) if rel == "Identical" and q[0] != p[0] and kind(q) == kind(p)}
+             for p, b in data.items() if p in index}
+    st = {"pairs": 0, "oneway": 0, "several": 0, "apart": 0}
+    cands = set()
+    for p, qs in ident.items():
+        for q in qs:
+            if p not in ident.get(q, ()):
+                st["oneway"] += 1  # (a companion the other bill doesn't name back, or one not in the session's files)
+            elif len(qs) > 1 or len(ident[q]) > 1:
+                st["several"] += 1
+            else:
+                cands.add(tuple(sorted((p, q))))
+    st["several"] //= 2
+    info = {p: (recs[index[p]]["stage"], len(recs[index[p]]["vers"][0]["actions"])) for p in ident}
+    pairs = TW.choose(sorted(cands), info, TW.words_of(recs, index))
+    st["pairs"], st["apart"] = len(pairs), len(cands) - len(pairs)
+    TW.STATS[("tx", session)] = st
+    return TW.merged(recs, pairs) if pairs else (recs, index)
+
+
+def light_twins(session, recs):
+    """The light history's records (build_data.py's load_light(): 2019 from Open States, with no companions field), paired
+    by caption (states/twins.py's same_title_pairs(): one House and one Senate bill alone with their caption). Against
+    2021-25's companions field, 82-85% of these pairs are identical companions (most others are "Similar" ones: HB 1 and
+    SB 1, the budget) and they find about 80% of the identical pairs, so 2019 counts about as 2021-25 do."""
+    pairs = TW.same_title_pairs(recs)
+    return TW.merged(recs, pairs)[0] if pairs else recs
 
 
 def agendas(session):

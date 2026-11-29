@@ -25,6 +25,7 @@ from zoneinfo import ZoneInfo
 from states import letters as L
 from states.md import profile as P
 from states.undated import settle
+from states import twins as TW
 
 HOUSE = {"S": "Senate", "H": "House"}
 CURRENT = P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)
@@ -604,8 +605,48 @@ def load_session(session):
         index[p] = len(recs)
         recs.append(rec)
     json.dump(texts, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
+    recs, index = twins(session, recs, index)
     settle(recs, [], (path,))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
+
+
+
+# ---- Cross-filed bills as one record (2026-11-29, as Virginia's: states/twins.py). Maryland's members file the same bill
+# in both houses ("cross-filed"); the bill list names each one's partner (CrossfileBillNumber: HB 150 and SB 252 of
+# 2025). Both often pass, each signed with its own chapter (Chapters 319 and 318), so Maryland's chapter count is about
+# half again the laws counted here ("twinLaws"). A pair is two bills of different houses that name each other (every link
+# but one in 2024-26 does); never two that reached the governor with different results (one signed, one vetoed: one a
+# session), nor two laws whose titles and synopses share under 40% of their words (SB 596 and HB 750 of 2025, amended
+# apart: states/twins.py's choose()). Two vetoed together are one veto here ("twinVetoes": 8 of 2025's 29).
+def twins(session, recs, index):
+    """The records and index with each pair of cross-filed bills as one record, under both numbers."""
+    cross = {}
+    for b in load(session):
+        q = (b.get("CrossfileBillNumber") or "").strip()
+        if re.fullmatch(r"[HS]B\d+", q):
+            cross[number(b["BillNumber"])] = number(q)
+    st = {"pairs": 0, "oneway": 0, "several": 0, "apart": 0}
+    cands = set()
+    for p, q in cross.items():
+        if q[0] == p[0] or p not in index or q not in index:
+            st["oneway"] += 1
+        elif cross.get(q) != p:
+            st["oneway"] += 1  # (SB 1038 of 2025 names HB 275, which names none)
+        else:
+            cands.add(tuple(sorted((p, q))))
+    info = {p: (recs[index[p]]["stage"], len(recs[index[p]]["vers"][0]["actions"])) for p in index}
+    pairs = TW.choose(sorted(cands), info, TW.words_of(recs, index))
+    st["pairs"], st["apart"] = len(pairs), len(cands) - len(pairs)
+    TW.STATS[("md", session)] = st
+    return TW.merged(recs, pairs) if pairs else (recs, index)
+
+
+def light_twins(session, recs):
+    """The light history's records (build_data.py's load_light(), 2017-22 from Open States, with no cross-file field):
+    paired by title (states/twins.py's same_title_pairs(): one House and one Senate bill alone with their title), so its
+    sessions count as 2024-26's do."""
+    pairs = TW.same_title_pairs(recs)
+    return TW.merged(recs, pairs)[0] if pairs else recs
 
 
 def agendas(session):

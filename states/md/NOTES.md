@@ -110,3 +110,16 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   "Carr", "Young": `vote_seat()` (shared with the floor votes) folds accents and ties a surname to the one member of the
   house whose full name ends with it. Tested 2026-11-22 on 17 records of 2023-26 (every one read, every column added up;
   every name tied to a seat except two former delegates, Jacobs and Otto). Before: no committee votes.
+- **Cross-filed bills are one record (2026-11-29, as Virginia's; states/twins.py).** The bill list's CrossfileBillNumber
+  names each bill's partner in the other house (HB 150 and SB 252 of 2025, Chapters 319 and 318); every link names its
+  partner back but one (SB 1038 of 2025 names HB 275, which names none). `twins()` in convert.py pairs bills that name
+  each other, except two that reached the governor with different results (one a session: one signed, one vetoed) and two
+  laws whose titles and synopses share under 40% of their words (SB 596 and HB 750 of 2025, a Hagerstown exemption and a
+  Washington County credit, amended apart; one in 2024 too). The record leads with the bill that got further (else the
+  House bill) and answers to both numbers; each keeps its history, votes and sponsors. Pairs: 888 (2024), 808 (2025), 779
+  (2026); bills 2,714 / 2,605 / 2,660 -> 1,826 / 1,797 / 1,881. Most pairs both pass: laws here 715 / 576 / 616, plus 333 /
+  271 / 265 passed twice ("twinLaws", said in the Statistics tab's and /compare/'s "Became law" ⓘ) = 1,048 / 847 / 881,
+  the chapters as before (highest chapter numbers 1,049 / 847 / 882). Vetoes: 2025's 29 are 21 here plus 8 pairs vetoed
+  together ("twinVetoes", only in data_check's totals line). The light history (2017-22, Open States, no cross-file field)
+  is paired by title (`light_twins()`: one House and one Senate bill alone with their title; on 2024-26 that finds 96-97%
+  cross-filed pairs and about nine in ten of them): 2022's 2,504 bills -> 1,907, 592 laws + 182 passed twice = 774.
