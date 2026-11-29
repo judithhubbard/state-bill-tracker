@@ -27,6 +27,9 @@ in CLAUDE.md's launch checklist.
   GitHub). The dashboard shows "Workers build mins 0 / 3k" and no deploy counter, so the limit most likely covers only
   Cloudflare-run builds (unconfirmed). If a December upload is refused: Pro (5,000), or set deploys_per_month in
   .github/schedule.json. Switch on the January schedule there ("busy": on) once this is settled.
+  (7) Bill pages' CPU time (2026-11-29): the free Workers plan allows 10 ms a request; the dashboard showed 17,240 ms
+  for 3,500 requests (~5 ms average). Check the slowest (big states' bills) and trim if near 10 ms. The owner stays on
+  the free plan; the $5 Workers Paid plan (10 million requests a month, no 10 ms limit) when cf_usage.py first warns.
   (5) West Virginia: www.wvlegislature.gov has closed every connection (TLS handshake dropped; browsers too, from
   outside the state) since about 2026-11-23. If still down in mid-December, the owner emails the Legislature's Office of
   Reference and Information (report it; ask whether out-of-state access is blocked on purpose). Don't work around it.
