@@ -196,6 +196,10 @@ class Rules:
         """"bill", "amendment" (a constitutional amendment), or None to leave it out."""
         return "bill" if b.get("bill_type") == "B" else None
 
+    def prepare(self, b, kind):
+        """A hook run on each included bill before its history is read: a state can add lines its own official source
+        settles and LegiScan's record lacks (Maine's bill pages: `page_lines()` in states/me/convert.py)."""
+
     def decode(self, action, chamber, b, kind):
         """One history line -> [(house, kind, text, extra)]; house "" where the line names none. extra may carry
         "tally": (yes, no) when the line's tally isn't written "Ayes N, Nays N" (tally_of), and "date" when the line's
@@ -490,6 +494,7 @@ def load_session(R, session):
     for b in bills(S.folder):
         k = R.include(b)
         if k:
+            R.prepare(b, k)
             n = R.number(b)
             by_num[n], kinds[n] = b, k
     parties = {}

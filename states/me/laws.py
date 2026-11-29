@@ -12,7 +12,9 @@ RESLV a resolve; each series numbered from 1 through a Legislature).
 robots.txt (checked 2026-11-19) bars only the search pages and LawMakerWeb, with no crawl delay; pages are read one at a
 time, at least 1.5 seconds apart, and only for laws (bills enacted by both houses with chaptered text, as convert.py
 reads them) whose page hasn't given both facts yet; a page missing one is read again at most once a day. After the first
-copy that's a handful a day. A run stops after --minutes (default 8, so the LegiScan job stays in the quick lane), and
+copy that's a handful a day. Then, once each, the pages of
+bills whose outcome LegiScan's record could be missing (`others_lacking()`: a finished Legislature's bills that reached the
+floor and aren't laws or vetoes here, and records with no history), which convert.py's page_lines() reads. A run stops after --minutes (default 8, so the LegiScan job stays in the quick lane), and
 on any refusal (403, 429, 503), three failed requests (502s, timeouts) or ten slow answers in a row (over 10 s; after a slow answer it
 waits as long again) it stops and keeps what it has: the next run goes on from there. (The first copy, read locally on
 2026-11-19, went at two seconds a page for 40 minutes, then the site slowed to half a minute a page and it was stopped.)
@@ -149,6 +151,38 @@ def laws_lacking(cache, today):
     return out
 
 
+def others_lacking(cache, today):
+    """(session, LD number) for the bills whose page could show an outcome LegiScan's record lacks (convert.py's
+    page_lines(): LegiScan's 2015-22 histories missed laws' enactments, vetoes and whole records; 2026-11-29): in a
+    finished Legislature, each bill that reached the floor and isn't a law or a veto here, read once (a finished
+    Legislature's pages don't change); in any Legislature, a record with no history, read again weekly until its page
+    names a final disposition. About 350 pages a Legislature, once."""
+    from states.me import convert as C
+    out = []
+    week = (date.fromisoformat(today).toordinal() - 7)
+    for session in sorted(C.sessions(), reverse=True):
+        if session + 1 < W.first_year():
+            continue
+        folder = C.RULES.session_folders()[session]
+        for b in L.bills(folder):
+            if C.RULES.include(b) != "bill":
+                continue
+            ld = L.number(b["bill_number"])[2:]
+            x = cache.get(str(session), {}).get(ld)
+            hist = b.get("history") or []
+            if not hist:
+                if x and (x.get("final") or date.fromisoformat(x["checked"]).toordinal() > week):
+                    continue
+                out.append((session, ld))
+                continue
+            if x or not (b.get("session") or {}).get("sine_die"):
+                continue
+            kinds = {k for line in C.decode_bill(b, "bill", {}) for _, k, _, _ in line}
+            if "pass" in kinds and not kinds & {"chapter", "veto"}:
+                out.append((session, ld))
+    return out
+
+
 def get(url):
     req = urllib.request.Request(url, headers={"User-Agent": AGENT, "Accept": "text/html"})
     with urllib.request.urlopen(req, timeout=60) as r:
@@ -163,7 +197,10 @@ def main():
     today = date.today().isoformat()
     cache = read()
     todo = laws_lacking(cache, today)
-    print(f"me laws: {len(todo)} pages to read", file=sys.stderr)
+    others = others_lacking(cache, today)
+    print(f"me laws: {len(todo)} law pages to read, then {len(others)} others", file=sys.stderr)
+    todo += others
+    others = set(others)
     n = got = 0
     last, wait, slow, errors = 0.0, GAP, 0, 0
     for session, ld in todo:
@@ -194,7 +231,7 @@ def main():
         x = parse(page)
         x["checked"] = today
         cache.setdefault(str(session), {})[ld] = x
-        got += done(x)
+        got += done(x) and (session, ld) not in others
         if n % 25 == 0:
             save(cache)
         if slow >= 10:
@@ -220,7 +257,7 @@ def main():
                 errors += 1
     save(cache)
     left = len(todo) - n
-    print(f"me laws: read {n} pages ({got} with the signing and chapter); {left} left for later runs", file=sys.stderr)
+    print(f"me laws: read {n} pages ({got} laws with the signing and chapter); {left} left for later runs", file=sys.stderr)
 
 
 if __name__ == "__main__":

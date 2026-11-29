@@ -112,6 +112,32 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   real: the 127th and 128th had a Republican Senate and a Democratic House (bills died between houses); passedBoth counts
   engrossment by both houses, so it includes the bills that died on the Special Appropriations Table (about 150-200 a
   Legislature).
+- **2023-26 checked against the Laws of Maine (2026-11-29).** The "Legislative Statistics" pages of the session-law
+  volumes (legislature.maine.gov/doc/10330, 11071 for the 131st; 11985, 12627 for the 132nd, from the Revisor's "PDF
+  Editions of Published Session Laws") and the bill pages. 131st (2023-24): 684 Public Laws, 24 P&S, 184 Resolves (892),
+  12 vetoes sustained (4 + 8), none overridden, 4 constitutional resolutions, 2,291 LDs; here 892 laws, every chapter of
+  each series on one record, none missing or doubled, 12 vetoes plus the 35 pocket vetoes (the statistics don't count
+  those), 4 amendments, 2,291 records. 132nd (2025-26): 775 PL (17 + 482 + 276), 20 P&S, 176 Resolves (971), 8 vetoes
+  sustained (5 + 3), 2,245 LDs; here the same, every chapter once, and the 40 Public Laws and 13 Resolves the governor held
+  in June 2025 that "became law without the Governor's signature on January 11, 2026" (the volume's footnote) are 53
+  laws unsigned that day. So LegiScan's current records don't miss laws, vetoes or overrides as its 2015-22 ones did.
+  What they do miss: LD 1223 of 2025-26 has no history at all (its page: reported out divided, "Died On Adjournment, Apr
+  29, 2026"; LegiScan also has its old title and the wrong house), and a few dozen finished bills' histories stop before
+  their last line ("Reported Out: ONTP", "ORDERED SENT FORTHWITH." where the page says "Died Between Houses"; their stage
+  is right). The guard, so a miss like 2015's is caught on the next run: `laws.py`'s `others_lacking()` also reads, once,
+  the page of every bill of a finished Legislature that reached the floor and isn't a law or veto here (617 for 2023-26),
+  and of any record with no history (weekly until its page names a final disposition), into laws.json; `page_lines()`
+  in convert.py (through legiscan_convert's `Rules.prepare()` hook) adds what the page settles and the record lacks: the
+  missing enactments of a law, a veto or a held bill, a sustained veto's return, a law's overrides, an empty record's final
+  disposition, each line saying it's from the bill's page. The 618 pages read locally 2026-11-29 changed one record: LD 1223
+  now shows "Died On Adjournment"; every other page agrees with the record's stage (2023-24's stage-2 bills: "Died Upon
+  Conclusion of the 131st" 203 (carried over to a special session that never met), "Died On Adjournment" 48, "Died
+  Between Houses" 42, ONTP reports and failed enactments 9, 14 carried-over bills with no disposition (the Law Library:
+  "Carried Over 05/10/24"); 2025-26's: 228, 66 and 6). A trap found doing it: a page's "Governor's Action" can be stale.
+  LD 1955 of 2025-26 says "Held by Governor, Jul 8, 2025" because it was held in 2025. It was then back before the
+  Legislature, and in 2026 it died on the Special Appropriations Table ("Died On Adjournment"). So a hold makes a pocket veto
+  only with "Died Upon Conclusion" (in `page_lines()` and the `died` rule in `decode_bill()`). On GitHub the 618 pages fill
+  laws.json over two or three runs inside laws.py's 8 minutes.
 - **Committee reports' signers (2026-11-22):** Maine's joint committees report unanimously (the report names no one, and
   the committees' rosters aren't in the data: left out) or in a divided report, whose signers the bill page's "Divided
   Reports" box lists (display_ps.asp?LD=307&snum=132, #sec9: "A - Ought To Pass As Amended", "Senator Mark Lawrence of
