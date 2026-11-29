@@ -50,13 +50,100 @@ def load(path, default=None):
 
 
 def fetch(name):
-    """The zip's bytes: the owner's local copy if there is one, else Open States' public link."""
+    """The zip's bytes: the owner's local copy if there is one, else Open States' public link (csv/latest/ for a CSV
+    file's name, "PA_2017-2018_csv_<id>.zip", json/latest/ for the others)."""
     local = os.path.join(LOCAL, name)
     if os.path.exists(local):
         return open(local, "rb").read()
-    req = urllib.request.Request(URL + urllib.parse.quote(name), headers={"User-Agent": AGENT})
+    base = CSV_URL if "_csv_" in name else URL
+    req = urllib.request.Request(base + urllib.parse.quote(name), headers={"User-Agent": AGENT})
     with urllib.request.urlopen(req, timeout=600) as r:
         return r.read()
+
+
+CSV_URL = "https://data.openstates.org/csv/latest/"
+
+
+def bills_of(z):
+    """The bills of an Open States bulk zip: its <name>_bills.json, or, for a CSV export (Pennsylvania's 2017-18 and
+    2019-20 exist only as CSV), the same bills built from its tables (csv_bills())."""
+    names = z.namelist()
+    js = next((n for n in names if n.endswith("_bills.json")), None)
+    if js:
+        return json.loads(z.read(js))
+    return csv_bills(z)
+
+
+def csv_bills(z):
+    """Bills in the JSON files' shape from a CSV export's tables: <x>_bills.csv (id, identifier, title, classification,
+    subject, session_identifier, organization_classification), <x>_bill_actions.csv (bill_id, organization_id,
+    description, date, classification, order), <x>_bill_sponsorships.csv (bill_id, name, primary, classification), and
+    <x>_bill_abstracts.csv where there is one. List columns are written as Python lists ("['bill', 'passage']"). An
+    action's organization is named from <x>_organizations.csv; the 2017-18 export has none, so each organization a bill's
+    first action is in is named for the chamber most such bills come from ("upper", "lower": _house() reads either)."""
+    import ast, csv
+    from collections import Counter, defaultdict
+
+    names = z.namelist()
+
+    def table(suffix):
+        n = next((x for x in names if x.endswith(suffix)), None)
+        if not n:
+            return []
+        with z.open(n) as f:
+            return list(csv.DictReader(io.TextIOWrapper(f, encoding="utf-8", newline="")))
+
+    def lst(s):
+        s = (s or "").strip()
+        if not s:
+            return []
+        try:
+            v = ast.literal_eval(s)
+        except (ValueError, SyntaxError):
+            return [s]
+        return list(v) if isinstance(v, (list, tuple)) else [v]
+
+    rows = table("_bills.csv")
+    bills, by_id = [], {}
+    for r in rows:
+        b = {"id": r["id"], "identifier": r.get("identifier") or "", "title": r.get("title") or "",
+             "classification": lst(r.get("classification")), "subject": lst(r.get("subject")),
+             "chamber": r.get("organization_classification") or "", "legislative_session": r.get("session_identifier"),
+             "jurisdiction_name": r.get("jurisdiction"), "abstracts": [], "other_titles": [], "related_bills": [],
+             "sponsors": [], "actions": []}
+        bills.append(b)
+        by_id[b["id"]] = b
+    orgs = {o["id"]: o.get("name") or o.get("classification") or "" for o in table("_organizations.csv")}
+    acts = table("_bill_actions.csv")
+    if not orgs:
+        firsts = defaultdict(Counter)
+        seen = {}
+        for a in acts:
+            key = (int(a.get("order") or 0), (a.get("date") or ""))
+            if a["bill_id"] in by_id and (a["bill_id"] not in seen or key < seen[a["bill_id"]][0]):
+                seen[a["bill_id"]] = (key, a.get("organization_id") or "")
+        for bid, (_, org) in seen.items():
+            firsts[org][by_id[bid]["chamber"]] += 1
+        orgs = {org: c.most_common(1)[0][0] for org, c in firsts.items() if org}
+    for a in acts:
+        b = by_id.get(a.get("bill_id"))
+        if b is None:
+            continue
+        b["actions"].append({"organization__name": orgs.get(a.get("organization_id") or "", ""),
+                             "description": a.get("description") or "", "date": a.get("date") or "",
+                             "classification": lst(a.get("classification")), "order": int(a.get("order") or 0)})
+    for s in table("_bill_sponsorships.csv"):
+        b = by_id.get(s.get("bill_id"))
+        if b is not None:
+            b["sponsors"].append({"name": s.get("name") or "", "primary": (s.get("primary") or "") == "True",
+                                  "classification": s.get("classification") or ""})
+    for x in table("_bill_abstracts.csv"):
+        b = by_id.get(x.get("bill_id"))
+        if b is not None and x.get("abstract"):
+            b["abstracts"].append({"abstract": x["abstract"], "note": x.get("note") or ""})
+    for b in bills:
+        b["actions"].sort(key=lambda a: a["order"])
+    return bills
 
 
 def api_shape(b):

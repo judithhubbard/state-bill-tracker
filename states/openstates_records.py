@@ -34,8 +34,8 @@ def fetch(st, session, data):
         print(f"{st} {session}: no Open States bulk file named in states/{st}/light_bulk.json", flush=True)
         return False
     try:
-        z = zipfile.ZipFile(io.BytesIO(B.fetch(name)))
-        bills = json.loads(z.read(next(n for n in z.namelist() if n.endswith("_bills.json"))))
+        # (A "_csv_" file's tables are built into the same bills: Pennsylvania's 2017-18 and 2019-20, Open States' only.)
+        bills = B.bills_of(zipfile.ZipFile(io.BytesIO(B.fetch(name))))
     except Exception as e:
         print(f"{st} {session}: {name} unreadable ({type(e).__name__}: {e})", flush=True)
         return False
@@ -66,6 +66,11 @@ def _kept(b):
     if "constitutional amendment" in kinds:
         return "const"
     if "bill" in kinds:
+        # (Pennsylvania's joint resolutions are numbered as bills, HB 963, and Open States classifies them "bill": "A
+        # Joint Resolution proposing an amendment to the Constitution ..." read as a bill that died between the houses.)
+        t = b.get("title") or ""
+        if re.match(r"\s*A Joint Resolution\b", t, re.I) and CONST.search(t) and re.search(r"\bpropos\w*", t, re.I):
+            return "const"
         return "bill"
     if kinds & {"joint resolution", "resolution", "concurrent resolution"} and CONST.search(b.get("title") or "") and \
             re.search(r"\b(?:propos|amend)\w*", b.get("title") or "", re.I):
@@ -74,7 +79,8 @@ def _kept(b):
 
 
 NOT_PASSAGE = re.compile(r"committee of the whole|\bC\.?O\.?W\.?\b|^\s*(?:DPA?|DP/SE|do pass)\b|reconsider|motion to", re.I)
-GOV_SIGNED = re.compile(r"\b(?:approved by (?:the )?governor|governor signed|signed by (?:the )?governor)\b", re.I)
+# (Pennsylvania's SB 661 of 2019: "Approved by the Acting Governor", unclassified.)
+GOV_SIGNED = re.compile(r"\b(?:approved by (?:the )?(?:acting )?governor|governor signed|signed by (?:the )?governor)\b", re.I)
 # (Maryland's laws that took effect without the governor's signature: "Enacted under Article II, Section 17(c) of the
 # Maryland Constitution", 217 in 2019-20.)
 GOV_NOSIGN = re.compile(r"\bbecame law\b|without (?:the )?governor'?s? signature|w/o governor|"
@@ -198,6 +204,12 @@ def records(st, session, data, P):
         overridden = bool(veto) and (all(override[h] for h in ("S", P.LOWER)) if not uni else bool(override[P.LOWER] or override["S"]))
         both = bool(passed["S"]) and bool(passed[P.LOWER])
         one = bool(passed["S"]) or bool(passed[P.LOWER])
+        if kind == "const" and both and any(re.search(r"\bconcurrence\b", s[4], re.I) for s in steps) and \
+                not any(re.search(r"(?<!non-)(?<!non)\bconcurred in\b", s[4], re.I) for s in steps):
+            # (A resolution the second house amended and the first never agreed to: Pennsylvania's HB 153 of 2017-18,
+            # "Re-reported on concurrence" and nothing after. An amendment has no governor's step to tell, as bills do.)
+            both = False
+            passed = {**passed, other: []}
         if kind == "const":
             stage = 3 if both else 2 if one else 1 if reported else 0
         elif signed or became or line_item or overridden:
