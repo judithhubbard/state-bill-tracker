@@ -54,11 +54,9 @@ in CLAUDE.md's launch checklist.
   export (Performance: queries and pages), measure in a month; links from groups and the press; statebilltracker.com 301.
 - **Issue pages back to 2015: left over** (built 2026-11-29: states/LIGHT.md "Issue pages", CLAUDE.md "Earlier
   years"). After the first publish: check each early year's state count on GitHub (local data lacked 2023 for the
-  one-year states, so locally only 18-34 states had early years); a state whose light history ends 2022 and whose pages
-  begin 2024 (CO, and IN, UT, VA if their 2023 is missing) shows no early years at all (load_light()'s no-gap rule; a
-  2023 light file, or letting the run skip 2023, would fix it). Owner to decide: whether "All years" should include the
-  earlier years (now the button years only); Rhode Island's links (its profile links LegiScan, so older bills show no
-  link). Minimum wage's rule picks up bills that only mention it (prisoners' pay, noncompetes for low-wage workers: 26 of
+  one-year states, so locally only 18-34 states had early years). Statistics still skips light sessions past a gap (CO's
+  2017-22, whose pages begin 2024; the issue pages show them). Owner to decide: Rhode Island's links (its profile links
+  LegiScan, so older bills show no link). Minimum wage's rule picks up bills that only mention it (prisoners' pay, noncompetes for low-wage workers: 26 of
   30 right in the earlier years), as in later years.
 - **Watching a search or an issue** (owner: on hold, 2026-11-26; wants more thought on how it fits the watchlist).
   Draft design: a watched search/issue is a feed of candidates, not a second watchlist. "Follow this issue" on issue

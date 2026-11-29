@@ -600,7 +600,9 @@ notes before changing its code. Shared notes on the LegiScan states are in state
   isn't the bill's page for that session), no star. The year buttons stay the years nearly all states have in full (90%);
   2015 up to them are an "Earlier" menu before the buttons (issue pages and the front page), each shown with however many
   states have it (the map marks the rest "no data"; the front page's panel says "2015: data from N of 51 states, M of them only
-  titles and short summaries"); "All years" stays the button years. Their rows are in issues/<id>/bills-early.json and
+  titles and short summaries"); the old "All years" button is now "Since 2023" (the first button year; "Since '23" on a
+  phone) and counts the button years only. The issue pages take every light session, past a gap too (`load_light(skip=...)`:
+  Colorado's light history ends with 2022 and its pages begin with 2024); Statistics keeps the unbroken run. Their rows are in issues/<id>/bills-early.json and
   their counts in issues/summary-early.json, fetched only when an earlier year is chosen. The front page's controls (2026-11-15, the owner's
   choices): year buttons first (for party control, this year is now and next year the reported 2026 election results,
   replacing the old Now / From January switch; last year has no party view), then the Show menu. Party control colors

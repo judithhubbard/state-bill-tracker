@@ -148,8 +148,11 @@ def light_plausible(path):
     return True
 
 
-def load_light():
-    """{session: (records, number -> index, fetched, {})} for each light session before the first full one, back without a gap."""
+def load_light(skip=None):
+    """{session: (records, number -> index, fetched, {})} for each light session before the first full one, back without a gap.
+    With skip (the sessions that run gave), the others before the first full one, past a gap: the issue pages' earlier
+    years read each year on its own, so a gap doesn't matter there (Colorado's light history ends with 2022 and its pages
+    begin with 2024), while the statistics would pool the sessions as if they followed each other. Those aren't in LIGHT."""
     out = {}
     first = min(SESSIONS) if SESSIONS else None
     have = {int(m.group(1)): p for p in glob.glob(os.path.join(P.DATA, "light_*.json.gz"))
@@ -160,6 +163,8 @@ def load_light():
     while s in have and light_plausible(have[s]):
         run.append(s)
         s -= YEARS
+    if skip is not None:
+        run = [x for x in have if first and x < first and x not in skip and light_plausible(have[x])]
     for s in sorted(run):
         path = have[s]
         d = json.load(gzip.open(path, "rt", encoding="utf-8"))
@@ -179,7 +184,8 @@ def load_light():
         if hasattr(C, "light_twins"):
             recs = C.light_twins(s, recs)
         out[s] = (recs, {n: i for i, r in enumerate(recs) for n in r["nums"]}, d.get("fetched", ""), {})
-        LIGHT.add(s)
+        if skip is None:
+            LIGHT.add(s)
         LIGHT_LACKS[s] = sorted(d.get("lacks") or [])
         LIGHT_PARTIES[s] = {(h, n): p for h, n, p in d.get("parties") or [] if p in ("D", "R")}
     return out
@@ -2742,11 +2748,13 @@ def compute(prev=None):
     # The issue pages' older years (2026-11-29): each light session's bills, matched on their titles and summaries (the
     # file's, cut at 600 characters; no "What it does"), their sponsors' parties from the file's header, else from the
     # sessions shown (other_party); their status words and links are worked out in write_light_issues().
-    light_issues = {s: {"issues": issue_inputs(s, light[s][0], {}, {**other_party, **LIGHT_PARTIES.get(s, {})}),
-                        "labels": light_label_inputs(light[s][0]),
-                        "nums": [r["nums"][0] for r in light[s][0]],
-                        "titles": "summary" in LIGHT_LACKS.get(s, []) or sum(1 for r in light[s][0] if r["summary"]) < len(light[s][0]) / 2}
-                    for s in light} if GITHUB else {}
+    # (Every light session, past a gap too: load_light(skip=...).)
+    ilight = {**load_light(skip=set(light)), **light} if GITHUB else {}
+    light_issues = {s: {"issues": issue_inputs(s, ilight[s][0], {}, {**other_party, **LIGHT_PARTIES.get(s, {})}),
+                        "labels": light_label_inputs(ilight[s][0]),
+                        "nums": [r["nums"][0] for r in ilight[s][0]],
+                        "titles": "summary" in LIGHT_LACKS.get(s, []) or sum(1 for r in ilight[s][0] if r["summary"]) < len(ilight[s][0]) / 2}
+                    for s in ilight}
 
     current = CURRENT
     # Statistics, outcomes and histories leave out an upcoming session's prefiled bills.

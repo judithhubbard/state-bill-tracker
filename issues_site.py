@@ -174,13 +174,16 @@ ul.bills .stg { white-space: normal; text-align: left; }
 .when a[aria-current="page"] { background: var(--navy); color: var(--sheet); font-weight: 600; }
 .when a:hover { color: var(--ink); }
 .when a:focus-visible { outline: 3px solid var(--hover); outline-offset: -3px; }
-/* On a phone the year row stays one line, as on the front page: tighter links, "All years" as "All". */
+/* On a phone the year row stays one line, as on the front page: tighter links. */
 @media (max-width: 479.98px) { .when a { padding: 6px 9px; } .when .yw { display: none; } }
 /* Earlier years (the light history: titles and summaries only) are one menu at the row's start. */
 .when select { font: inherit; border: 0; border-right: 1px solid var(--rule); background: var(--sheet); color: var(--ink-2); padding: 6px 6px 6px 10px; cursor: pointer; max-width: 9em; }
 .when select.on { background: var(--navy); color: var(--sheet); font-weight: 600; }
 .when select:focus-visible { outline: 3px solid var(--hover); outline-offset: -3px; }
-@media (max-width: 479.98px) { .when:has(select) a { padding: 6px 6px; } .when select { padding: 6px 2px 6px 6px; } }
+/* "Since 2023" (the button years, each bill once) is "Since '23" on a phone. */
+.when .y2 { display: none; }
+@media (max-width: 479.98px) { .when:has(select) { font-size: 13px; } .when:has(select) a { padding: 6px 5px; } .when select { padding: 6px 0 6px 5px; }
+  .when .y4 { display: none; } .when .y2 { display: inline; } }
 /* An older year's bill with no page on this site or its legislature's: its number as plain text. */
 ul.bills a:not([href]) { color: var(--ink); text-decoration: none; }
 .panel li a:not([href]):hover { background: none; }
@@ -306,7 +309,9 @@ ul.bills a:not([href]) { color: var(--ink); text-decoration: none; }
   text-align: left; letter-spacing: normal; text-transform: none; }
 .itip.r .itip-t { left: auto; right: -8px; }
 .itip:hover .itip-t, .itip:focus .itip-t { display: block; }
-.itip.star { width: auto; height: auto; border: 0; border-radius: 0; font: inherit; font-style: normal; color: inherit; margin-left: 0; vertical-align: baseline; }
+/* The asterisk on a titles-only state ("ast", not "star": the watchlist button's class, whose position moved it over the
+   count). */
+.itip.ast { width: auto; height: auto; border: 0; border-radius: 0; font: inherit; font-style: normal; color: inherit; margin-left: 0; vertical-align: baseline; }
 .legend .sq.nodata { background: repeating-linear-gradient(135deg, transparent 0 4px, var(--rule) 4px 5.5px); box-shadow: inset 0 0 0 1px var(--rule); }
 .legend .sq.off { background: transparent; border: 1px dashed var(--rule); }
 /* "Map | Chart", as on the front page: the chart lies over the hidden map (same size, scrolls inside), one row per
@@ -738,9 +743,9 @@ def issue_page(issue, states, year, years, default, upcoming, congress=None, ear
         intro_n, laws_n, moving = intro_n + n, laws_n + laws, moving + n_moving
         # (A state whose older year here is its light history's titles alone, without summaries: the same mark.)
         thin = year != "all" and any(f.get("light") and f.get("titles") and covers(f, year) for f in states[st]["files"])
-        flag = "&nbsp;" + itip(LIGHT_TIP if thin else STAR_TIP, "star", "*") if st in TITLES_ONLY or thin else ""
+        flag = itip(LIGHT_TIP if thin else STAR_TIP, "ast", "*") if st in TITLES_ONLY or thin else ""
         label, total = info.get(st, ("", 0))
-        rows.append((n, f'<tr data-st="{st}"><th scope="row"><a href="#{st}">{e(names[st])}</a>{flag}</th><td class="n">{n}</td>'
+        rows.append((n, f'<tr data-st="{st}"><th scope="row"><a href="#{st}">{e(names[st])}</a>{"&nbsp;" + flag if flag else ""}</th><td class="n">{n}</td>'
                         f'<td class="n">{laws}</td><td class="n">{n_moving}</td><td class="n">{f"{total:,}" if total else ""}</td>'
                         f'<td class="sess">{e(label)}</td></tr>'))
         blocks.append(f'<section class="st" data-name="{e(names[st].lower())}"><h3 id="{st}">{e(names[st])} '
@@ -772,7 +777,7 @@ def issue_page(issue, states, year, years, default, upcoming, congress=None, ear
                   + "".join(f'<option value="{y}.html"{" selected" if y == year else ""}>{y}</option>' for y in reversed(early))
                   + "</select>") if early else ""
     year_links = early_menu + "".join(f'<a href="{page_name(y, default)}"{cur if y == year else ""}{pre if y > default else ""}>{y}</a>'
-                         for y in years) + f'<a href="all.html"{cur if year == "all" else ""} title="{years[0]}–{years[-1]}, each bill once" aria-label="All years">All<span class="yw"> years</span></a>'
+                         for y in years) + f'<a href="all.html"{cur if year == "all" else ""} title="{years[0]}–{years[-1]}, each bill once" aria-label="Since {years[0]}">Since <span class="y4">{years[0]}</span><span class="y2">&rsquo;{str(years[0])[2:]}</span></a>'
     fopts = "".join(f'<option value="f:{e(re.sub(r"[^a-z]+", "-", k.lower()))}">{e(k)}</option>' for k in issue.get("filters", {}))
     up = "../../"
     lede_counts = (f'In {ytext}: <b id="nBills">{intro_n:,}</b> <span id="wBills">bill{"" if intro_n == 1 else "s"}</span>{" prefiled" if upcoming else ""} in <b id="nStates">{in_states}</b> <span id="wStates">state{"" if in_states == 1 else "s"}</span>'

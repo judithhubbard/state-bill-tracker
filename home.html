@@ -109,7 +109,7 @@ h2 { font: 700 15px/1.2 var(--display); letter-spacing: .06em; text-transform: u
 .when button { font: inherit; border: 0; background: var(--sheet); color: var(--ink-2); padding: 6px 12px; cursor: pointer; }
 .when button[aria-pressed="true"] { background: var(--navy); color: var(--sheet); font-weight: 600; }
 .when button:focus-visible { outline: 3px solid var(--hover); outline-offset: -3px; }
-/* On a phone the year row stays one line: tighter buttons, and "All years" as "All" (its name stays "All years"). */
+/* On a phone the year row stays one line: tighter buttons. */
 @media (max-width: 479.98px) {
   .when button { padding: 6px 9px; }
   .when .yw { display: none; }
@@ -119,9 +119,13 @@ h2 { font: 700 15px/1.2 var(--display); letter-spacing: .06em; text-transform: u
 .when select.on { background: var(--navy); color: var(--sheet); font-weight: 600; }
 .when select:focus-visible { outline: 3px solid var(--hover); outline-offset: -3px; }
 /* (With the menu, the row still fits a phone: tighter still.) */
+.when .y2 { display: none; }
 @media (max-width: 479.98px) {
-  .when:has(select) button { padding: 6px 6px; }
-  .when select { padding: 6px 2px 6px 6px; }
+  .when:has(select) { font-size: 13px; }
+  .when:has(select) button { padding: 6px 5px; }
+  .when select { padding: 6px 0 6px 5px; }
+  .when .y4 { display: none; }
+  .when .y2 { display: inline; }
 }
 .panel li a:not([href]):hover { background: none; }
 .panel .pnote { color: var(--ink-2); font-size: 13px; }
@@ -1332,8 +1336,9 @@ function render() {
   const earlyMenu = issue && EARLY.length ? `<select id="early" aria-label="Earlier years"${isEarly(year) ? ' class="on"' : ""}>${isEarly(year) ? "" : '<option value="" selected>Earlier</option>'}`
     + [...EARLY].reverse().map((y) => `<option value="${y}"${y === year ? " selected" : ""}>${y}</option>`).join("") + "</select>" : "";
   yearsEl.innerHTML = earlyMenu + YEARS.map((y) => `<button type="button" data-year="${y}" aria-pressed="${y === year}"${usable(y) ? "" : ` disabled title="${esc(lacks)}"`}>${y}</button>`).join("")
-    // "All years": an issue's bills over every year its pages cover, each bill once (not for party control).
-    + (issues.years && issues.years.length > 1 ? `<button type="button" data-year="all" aria-pressed="${year === "all"}"${usable("all") ? ` title="${issues.years[0]}–${issues.years[issues.years.length - 1]}, each bill once"` : ` disabled title="Party control is shown one year at a time"`} aria-label="All years">All<span class="yw"> years</span></button>` : "");
+    // "Since 2023" (the first button year; "All years" until 2026-11-29, misleading once earlier years were in a menu):
+    // an issue's bills over the button years, each bill once (not for party control).
+    + (issues.years && issues.years.length > 1 ? `<button type="button" data-year="all" aria-pressed="${year === "all"}"${usable("all") ? ` title="${issues.years[0]}–${issues.years[issues.years.length - 1]}, each bill once"` : ` disabled title="Party control is shown one year at a time"`}>Since <span class="y4">${issues.years[0]}</span><span class="y2">&rsquo;${String(issues.years[0]).slice(2)}</span></button>` : "");
   show.textContent = CUSTOM ? CUSTOM.label : label(issue);
   const cur = CUSTOM ? CUSTOM.kind : issue ? issue.id : "";
   for (const b of document.querySelectorAll("#showMenu button, #showSide button")) b.setAttribute("aria-current", String(b.dataset.id === cur));
