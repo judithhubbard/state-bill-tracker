@@ -536,6 +536,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python3 check_site.py
 
+      # How often Cloudflare ran the bill pages' Function and the Workers in the last 24 hours (tools/cf_usage.py): the free
+      # plan allows about 100,000 a day; warns above 30,000, fails above 70,000. Needs "Account Analytics: Read" on the token;
+      # without it, a note in the summary.
+      - name: Check Cloudflare's daily runs
+        if: ${{ always() && (github.event.schedule == '50 10 * * *' || inputs.checks) }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: python3 tools/cf_usage.py
+
       # Each state's governor's deadline (profile.js's govDeadline()) against its constitution's rule (test/deadlines.js).
       - name: Check the governor's deadlines
         if: ${{ always() && (github.event.schedule == '50 10 * * *' || inputs.checks) }}
