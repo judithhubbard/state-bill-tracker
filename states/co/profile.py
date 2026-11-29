@@ -116,5 +116,8 @@ def governor_on(day):
 # clearly in 2024-26. Matched on title and summary.
 TRENDS = [
     ("spike", "Income tax credits", r"income tax credit", True),
+    # (Added 2026-11-29 with the 2015-on history: notes/trends.md.)
+    ("spike", "Marijuana", r"cannabis|marijuana", True),
+    ("spike", "COVID-19", r"covid|coronavirus|pandemic", True),
 ]
 WORDING = []

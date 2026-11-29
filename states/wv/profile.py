@@ -143,5 +143,7 @@ def governor_on(day):
 TRENDS = [
     ("rise", "Data centers", r"data cent(?:er|re)s?\b|microgrid", True),
     ("rise", "Immigration", r"immigra|illegal aliens?|unlawfully present|undocumented (?:immigrant|alien|person|individual|worker|resident)|noncitizen", True),
+    # (Added 2026-11-29 with the 2015-on history: notes/trends.md.)
+    ("rise", "Utility rates", r"utility rate|electric(?:ity)? rate|rate increase|utility bill|electric bill", True),
 ]
 WORDING = []

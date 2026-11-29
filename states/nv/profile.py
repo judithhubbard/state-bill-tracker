@@ -140,5 +140,7 @@ def governor_on(day):
 TRENDS = [
     ("rise", "Artificial intelligence", r"(?i:artificial intelligence|automated decision|algorithmic|deepfake|deep fake|synthetic media|\bgenerative|chatbot)|\bAI\b", False),
     ("rise", "Prior authorization", r"prior authorization|preauthorization", True),
+    # (Added 2026-11-29 with the 2015-on history: notes/trends.md.)
+    ("rise", "Housing", r"\bhousing\b", True),
 ]
 WORDING = []

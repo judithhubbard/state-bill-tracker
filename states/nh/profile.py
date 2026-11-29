@@ -148,5 +148,8 @@ def governor_on(day):
 # automatic phrase scan and checked against samples of the bills matched (notes/trends.md). Matched on title and summary.
 TRENDS = [
     ("rise", "Housing and zoning", r"housing|zoning|dwelling unit|residential (?:unit|development)|multi-?family", True),
+    # (Added 2026-11-29 with the 2015-on history: notes/trends.md.)
+    ("rise", "Immigration", r"immigra|illegal aliens?|unauthorized aliens?|unlawful aliens?|aliens? unlawfully|unlawfully present|undocumented (?:immigrant|alien|person|individual|worker|resident)|noncitizen|\baliens\b", True),
+    ("spike", "Vaccines", r"vaccin|immuniz", True),
 ]
 WORDING = []

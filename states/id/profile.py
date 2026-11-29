@@ -109,5 +109,8 @@ def governor_on(day):
 TRENDS = [
     ("rise", "Repealing outdated laws", r"code cleanup|obsolete|outdated|superfluous", True),
     ("spike", "School building funding", r"school facilit|school modernization", True),
+    # (Added 2026-11-29 with the 2015-on history: notes/trends.md.)
+    ("rise", "Immigration", r"immigra|illegal aliens?|unauthorized aliens?|unlawful aliens?|aliens? unlawfully|unlawfully present|undocumented (?:immigrant|alien|person|individual|worker|resident)|noncitizen|\baliens\b", True),
+    ("spike", "Vaccines", r"vaccin|immuniz", True),
 ]
 WORDING = []

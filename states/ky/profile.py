@@ -169,5 +169,8 @@ def governor_on(day):
 # automatic phrase scan and checked against samples of the bills matched (notes/trends.md). Matched on title and summary.
 TRENDS = [
     ("rise", "Housing and zoning", r"housing|zoning|accessory dwelling", True),
+    # (Added 2026-11-29 with the 2015-on history: notes/trends.md.)
+    ("rise", "Medicaid", r"medicaid", True),
+    ("spike", "Redistricting", r"redistrict|reapportion", True),
 ]
 WORDING = []

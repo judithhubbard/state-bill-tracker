@@ -167,7 +167,10 @@ def governor_on(day):
 # automatic phrase scan and checked against samples of the bills matched (notes/trends.md). Only two sessions are shown,
 # so only the two clearest shifts. Matched on title and summary.
 TRENDS = [
-    ("rise", "Natural gas pipeline and imports", r"gasline|gas pipeline|natural gas (?:project|pipeline)|liquefied natural gas|\bLNG\b|\bAGDC\b", True),
+    ("spike", "Natural gas pipeline and imports", r"gasline|gas pipeline|natural gas (?:project|pipeline)|liquefied natural gas|\bLNG\b|\bAGDC\b", True),
     ("rise", "School funding", r"base student allocation|school funding|education funding|\bBSA\b", True),
+    # (Added 2026-11-29 with the 2015-on history: notes/trends.md.)
+    ("rise", "Agriculture", r"agricultur", True),
+    ("spike", "COVID-19", r"covid|coronavirus|pandemic", True),
 ]
 WORDING = []
