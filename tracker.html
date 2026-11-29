@@ -5648,7 +5648,8 @@ function newsBox(rows) {
 // (Starring keeps the side already picked in the bill panel, 2026-11-25, the owner: "I already selected support".)
 function toggleWatch(b) {
   if (!isWatched(b)) { countUse(`starred/${STATE.code}/${baseNum(b.nums[0])}`); step("starred"); }
-  else if (watchStance(b)) { const all = panelStances(); all[billKey(b)] = watchStance(b); try { localStorage.setItem(STANCE_STORE, JSON.stringify(all)); } catch (e) {} }  // (and unstarring keeps it)
+  else countUse(`unstarred/${STATE.code}/${baseNum(b.nums[0])}`);  // (for a "Most watched" list later, 2026-11-29)
+  if (isWatched(b) && watchStance(b)) { const all = panelStances(); all[billKey(b)] = watchStance(b); try { localStorage.setItem(STANCE_STORE, JSON.stringify(all)); } catch (e) {} }  // (and unstarring keeps it)
   setWatch(b, isWatched(b) ? null : { seen: b.last || "", stance: panelStances()[billKey(b)] || null });
 }
 function markSeen(b) { const e = watchEntry(b); if (e && e.seen !== (b.last || "")) { setWatch(b, { ...e, seen: b.last || "" }); updateWatchTab(); } }

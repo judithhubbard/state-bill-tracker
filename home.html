@@ -1453,7 +1453,9 @@ function starClick(e) {
   // (A side already picked on the state's page, abt:<st>:stance, comes with the star.)
   let side = null; try { side = JSON.parse(localStorage.getItem(`abt:${st}:stance`) || "{}")[k] || null; } catch (e) {}
   // (Search results carry no last-action day: a star there is seen as of today, so it isn't "New" for older news.)
-  if (k in w) delete w[k]; else { w[k] = { seen: last || new Date().toLocaleDateString("en-CA"), stance: side }; countUse(`home/starred/${b.closest(".found") ? "search" : b.closest("#mine") ? "your bills" : "panel"}`); }
+  // (Which bill, as the state's page counts it, for a "Most watched" list later; un-starring too. 2026-11-29.)
+  if (k in w) { delete w[k]; countUse(`unstarred/${st}/${baseNum(num)}`); }
+  else { w[k] = { seen: last || new Date().toLocaleDateString("en-CA"), stance: side }; countUse(`home/starred/${b.closest(".found") ? "search" : b.closest("#mine") ? "your bills" : "panel"}`); countUse(`starred/${st}/${baseNum(num)}`); }
   writeWatch(st, w);
   b.outerHTML = starBtn(st, +session, num, last, b.getAttribute("aria-label").replace(/^(Star|Remove) /, "").replace(/(: follow it in Your bills| from your bills)$/, ""));
   drawMine();
