@@ -25,7 +25,10 @@ REACHES_BEYOND = re.compile(r"\b(statewide|state-wide|each county|every county|a
                             r"outside(?! of the)|except|other than|excluding|including|such as|similar to)\b"
                             # (a court case's name: "Mendez v. Westminster School District of Orange County", a lesson
                             # for every school)
-                            r"|\sv\.\s", re.I)
+                            r"|\sv\.\s"
+                            # (a state official's home there: "the secretary of state to maintain a residence in Travis
+                            # County", TX 2025, 2026-11-29)
+                            r"|\b(?:maintain|keep|have)s? an? (?:official )?residence in\b", re.I)
 # A named place in a "like the City of X" aside, or one the bill only compares with: not what the bill is about.
 ASIDE = re.compile(r"\b(?:including|such as|like|e\.g\.|for example)\b", re.I)
 
