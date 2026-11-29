@@ -128,5 +128,8 @@ def governor_on(day):
 # so only the clearest shift. Matched on title and summary.
 TRENDS = [
     ("rise", "Medical cannabis", r"medical cannabis|medicinal cannabis", True),
+    # (Added 2026-11-29 with the 2015-on history: notes/trends.md.)
+    ("rise", "Medicaid", r"medicaid", True),
+    ("rise", "Child care", r"child ?care", True),
 ]
 WORDING = []

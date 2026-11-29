@@ -114,5 +114,8 @@ def governor_on(day):
 TRENDS = [
     ("rise", "School tax homestead exemptions", r"(?:school district|educational purposes)[^.]{0,80}homestead|homestead[^.]{0,80}(?:school district|educational purposes)", True),
     ("rise", "Data centers", r"data cent(?:er|re)s?\b", True),
+    # (Added 2026-11-29 with the 2015-on history: notes/trends.md.)
+    ("rise", "Immigration", r"immigra|illegal aliens?|unauthorized aliens?|unlawful aliens?|aliens? unlawfully|unlawfully present|undocumented (?:immigrant|alien|person|individual|worker|resident)|noncitizen|\baliens\b", True),
+    ("rise", "Artificial intelligence", r"(?i:artificial intelligence|automated decision|algorithmic|deepfake|deep fake|synthetic media|\bgenerative|chatbot)|\bAI\b", False),
 ]
 WORDING = []

@@ -53,6 +53,8 @@ Wording pairs: none found.
 
 Looked at and left out: "contributions" (11 to 33) mixes campaign, retirement, PFD and school contributions; paid leave (1 to 6) and AI (5 to 2) are too few to read as a trend.
 
+
+**Re-picked 2026-11-29 with the light history (bills by session, first to last; from the local copy, so states whose 2023 is only on the site show a gap there):** titles only. Natural gas pipeline and imports is now a peak (12, 2, 2, 0, 1, 11: AKLNG in 2015-16, back in 2025-26), not a steady rise. Added **Agriculture** (rise; 0, 3, 1, 0, 5, 14: the 2025 executive order creating a Department of Agriculture, the agricultural loan fund, farmland leases and assessments) and **COVID-19** (peak; 0, 0, 9, 17, 0, 0). Looked at and left out: "education" (11 to 43: too general, and the light titles are written differently), housing (0 to 6-7) and child care (1 to 5-6), under the bar.
 ## Alabama (al)
 
 Sessions shown: 2024 (844 bills), 2025 (968), 2026 (1,046). (2023 isn't in the local copy.) 2024's summaries carry a stock paragraph on local funds that later years dropped; the drafting phrases that fell with it were left out.
@@ -74,6 +76,8 @@ Sessions shown: 2023 (1,472 bills), 2024 fiscal (179), 2025 (1,695), 2026 fiscal
 
 Left empty. The even-year fiscal sessions are almost all appropriation bills, so every policy subject drops to zero in them and the trend line zig-zags; the card's "N bills this session" would read 0 for the 2026 fiscal session. Regular against regular (2023 with 2025), no candidate subject reaches the bar: artificial intelligence is closest (0 to 8, z +2.6: deepfakes, AI in health care, AI policies for public entities), then fluoride (0 to 6), domestic violence (1 to 8) and foreign entities (4 to 10, z +1.3); the phrase scan's movers are drafting words ("regarding" 78 to 47, "prohibit" 37 to 80, "fiscal year"). Fiscal against fiscal (2024 with 2026, 180 bills each, nearly all appropriations) moves nothing. Worth adding if trends() ever compares sessions of one kind (as the statistics do with `session_kind()`), and again once 2027's regular session is in.
 
+
+**Re-picked 2026-11-29 with the light history (bills by session, first to last; from the local copy, so states whose 2023 is only on the site show a gap there):** unchanged: still empty. The light years (2019-22) have the same pattern of regular sessions and nearly all-appropriation fiscal sessions, so every subject still zig-zags to zero each even year. Regular sessions only: COVID-19 (0, 29, 0, 0 in 2019, 2021, 2023, 2025), Medicaid (20, 23, 27, 47) and AI (0, 0, 0, 8) would qualify if the card compared sessions of one kind; that's a change to trends(), not a pick.
 ## Arizona (az)
 
 Sessions shown: 2024 (1,708 bills), 2025 (1,779), 2026 (1,206). (2023 isn't in the local copy.) Open States' records: short titles ("Data centers; tax relief; repeal"), summaries for about 3% of bills, so the scan reads titles.
@@ -125,6 +129,8 @@ Wording pairs: none.
 
 Looked at and left out: the same shortfall shows in the drafting: "making an appropriation" fell from 173 bills to 72 and 48, and "reducing an appropriation" rose (14, 29, 35). A real change, but not a subject, so not a card. No candidate subject (AI, child care, elections, wildfire ...) moved by more than chance between 2024 and 2026.
 
+
+**Re-picked 2026-11-29 with the light history (bills by session, first to last; from the local copy, so states whose 2023 is only on the site show a gap there):** title + summary (the light years are Open States' records: short titles and abstracts; the shown years' summaries are the Legislature's, so subjects were checked on titles alone too). Added **Marijuana** (peak; 22, 32, 16, 10, 11, 10, 4, 5, 6: the 2017-18 rush of retail-market bills after legalization, then steady; titles alone 20, 26 ... 3-5) and **COVID-19** (peak; 0, 0, 0, 16, 30, 17, 4, 1, 2). Income tax credits kept (8 ... 25, 7, 3). Looked at and left out: mental health and insurance (their falls come from the change in summary source, not on titles alone), firearms (2-4 to 9-12, z +1.3 to +1.8: under the bar).
 ## Connecticut (ct)
 
 Sessions shown: 2022 (1,003 bills), 2023 (3,224), 2024 (990), 2025 (3,895), 2026 (1,110). Odd years are long sessions, even years short ones, so each subject was also compared within its kind (2023 with 2025; 2022, 2024, 2026). Titles only (no summaries in the records).
@@ -153,6 +159,8 @@ Wording pairs: none.
 
 Looked at and left out: cryptocurrency (0 to 5) and child care (3 to 10) are too few; "health" and "insurance" fell (38 to 19, 35 to 17) without one subject behind it.
 
+
+**Re-picked 2026-11-29 with the light history (bills by session, first to last; from the local copy, so states whose 2023 is only on the site show a gap there):** title + summary. Utilities kept (9, 9, 1, 2, 3, 21: high in 2015-18 too, so a dip and a return; still the clearest recent rise). Added **Child care** (rise; 1, 2, 0, 4, 3, 10: licensing, subsidies and assistance eligibility in 2025-26; just under the bar, kept as a steady rise) and **COVID-19** (peak; 0, 0, 9, 3, 0, 0: the 2020 unemployment, foreclosure and price-gouging bills).
 ## Florida (fl)
 
 Sessions shown: 2024 (1,747 bills), 2025 (1,809), 2026 (1,755). (2023 isn't in the local copy.) Few subjects moved much in three years.
@@ -166,6 +174,8 @@ Wording pairs: none.
 
 Looked at and left out: domestic violence (8, 9, 18) doubled only in 2026; social media (13, 3, 4) peaked in 2024 only; condominiums (18, 20, 14) and property insurance hold steady.
 
+
+**Re-picked 2026-11-29 with the light history (bills by session, first to last; from the local copy, so states whose 2023 is only on the site show a gap there):** titles only. The light years' records (Open States) hold about 1.6 times as many bills a session as the shown years' (some 300 local bills a year, House project-funding bills HB 9001+, and more House bills), so every share is lower before 2024 than after: only shifts far larger than that, or seen within the shown years, were kept. Added **Artificial intelligence** (rise; 0, 1, 1, 0, 1, 4, 2, 11: 2026's AI in therapy, education and state agencies) and **Property insurance** (rise; 12, 8, 3, 1, 3, 17, 14, 19: the property-insurance crisis, Citizens Property Insurance, claims and roofing). Immigration (4 ... 11, 13) and Hurricanes and flooding (40, 103 ... 3) kept. Left out: Medicaid (1 to 22) and "insurance" in general rise mostly with the change in records. The light files' extra bills are a reader's matter (states/fl/light.py), noted for it.
 ## Georgia (ga)
 
 Sessions shown: 2023-24 (2,156 bills), 2025-26 (2,288). Titles only (no summaries in the records). Two sessions only: the two clearest shifts.
@@ -179,6 +189,8 @@ Wording pairs: none.
 
 Looked at and left out: immigration (10 to 21: doubled, but under the bar for a two-session state); elections (107 to 79 titles: broad, and 2023-24 followed the 2021 election law); homestead exemptions in general (96 to 124) changed less than the school ones.
 
+
+**Re-picked 2026-11-29 with the light history (bills by session, first to last; from the local copy, so states whose 2023 is only on the site show a gap there):** titles only. Added **Immigration** (rise; 2, 4, 5, 6, 11, 21: sanctuary policies, cooperation with federal enforcement, remedies against civil immigration officers) and **Artificial intelligence** (rise; 0, 0, 0, 1, 5, 14). The two subjects kept from 2026-11-22 hold over 2015-2025.
 ## Hawaii (hi)
 
 Sessions shown: 2023-24 (5,810 bills), 2025-26 (5,631). Two sessions only, so only the five clearest shifts.
@@ -222,6 +234,8 @@ Wording pairs: none.
 
 Looked at and left out: library materials harmful to minors (9, 4, 5: a 2024 peak, then flat); elections (36, 19, 21: 2024's long list of election bills, z -2.5); "FY", "trailer", "original" are budget drafting phrases.
 
+
+**Re-picked 2026-11-29 with the light history (bills by session, first to last; from the local copy, so states whose 2023 is only on the site show a gap there):** title + summary. Added **Immigration** (rise; 0, 0, 2, 0, 0, 0, 0, 0, 2, 7, 11: illegal entry, employment of unauthorized aliens, immigration data in schools and hospitals) and **Vaccines** (peak; 2, 1, 3, 3, 1, 1, 22, 10, 4, 2, 0: 2021's vaccine mandate and exemption bills). Left out: redistricting (12 in 2015, then low: a single year), COVID-19 (10, 10 in 2021-22: fewer, and the same bills as vaccines).
 ## Illinois (il)
 
 Sessions shown: 2021-22 (10,175 bills), 2023-24 (9,962), 2025-26 (10,082). The records carry only the short titles ("CRIM CD-Deepfake-Minor-Sexual"), no summaries, so patterns include the titles' abbreviations (VAX).
@@ -253,6 +267,8 @@ Looked at and left out: data centers (0, 2, 5) too few; "minors" (10, 3, 0) mixe
 
 **Not yet re-picked (2026-11-24):** its light history was still downloading; redo with 2015 on once it's in.
 
+
+**Re-picked 2026-11-29 with the light history (bills by session, first to last; from the local copy, so states whose 2023 is only on the site show a gap there):** title + summary; long (odd) and short (even) sessions alternate, so each subject was checked within its kind too. Added **Child care** (rise; 2, 1, 3, 4, 4, 1, 3, 11, 7, 8, 8: funding, assistance, tax credits) and **Immigration** (rise; 0, 3, 3, 1, 0, 0, 1, 1, 1, 11, 5: 2025's state immigration offense and enforcement bills; the long sessions 2021 and 2025: 1 to 11). Utilities kept.
 ## Kansas (ks)
 
 Sessions shown: 2023-24 (1,427 bills), 2025-26 (1,367). Two sessions only, so only the three clearest shifts.
@@ -279,6 +295,8 @@ Wording pairs: none found.
 
 Looked at and left out: "making an appropriation therefor" (60, 78, 17, 26: falls in both kinds, z -5 to -6) is how titles are written, not a subject; vehicles (23, 29, 22, 17) is mixed (taxes, plates, dealers); the Supplemental Nutrition Assistance Program (0, 0, 0, 6 bills, after 2025's federal changes), data centers (1, 0, 0, 5), AI (0, 0, 2, 3) and crypto (0, 1, 2, 4) are too few; elections (17, 36, 18, 22) follows the session kind.
 
+
+**Re-picked 2026-11-29 with the light history (bills by session, first to last; from the local copy, so states whose 2023 is only on the site show a gap there):** title + summary (the summary is "AN ACT relating to ..."). Added **Medicaid** (rise; 3, 4, 0, 3, 8, 6, 15, 14, 14, 16, 17: coverage mandates, managed care oversight, a 2026 constitutional amendment on expansion; a general subject, kept because the shift since 2021 is large and steady) and **Redistricting** (peak; 4, 3, 1, 2, 2, 1, 1, 8, 2, 0, 0: 2022's maps after the census). Housing and zoning kept. Left out: gaming (12 in 2015, then 2-8: 2015's casino amendment and gambling-device bills, a single year).
 ## Louisiana (la)
 
 Sessions shown: 2024 (1,484 bills, regular), 2025 (930, fiscal), 2026 (1,776, regular); 2023 isn't in the local data. Each subject also holds between the two regular sessions, 2024 and 2026. Titles are short and the summaries are subject tags ("Energy/pipelines"), so few subjects pass.
@@ -336,6 +354,8 @@ Wording pairs: none found.
 
 Looked at and left out: hunting (29 to 16, z about -2.3) and MaineCare (47 to 24: drafting of titles varies) are not clear enough; "Veterans Memorial Bridge" renamings (0 to 14) are naming bills; minimum wage (10 to 0) and behavioral health services (10 to 0) are one-session clusters.
 
+
+**Re-picked 2026-11-29 with the light history (bills by session, first to last; from the local copy, so states whose 2023 is only on the site show a gap there):** title + summary. The light history has 2015 and 2017 so far (2019 and 2021 come after the LegiScan pause), so the site shows 2023-26 until they're in. Added **Housing** (rise; 6, 10, 62, 66: affordability, density and zoning, rental assistance) and **PFAS** (peak; 0, 0, 17, 13: drinking-water limits, farmland contamination, testing). Left out: minimum wage (13, 11, 10, 0) until 2019-21 fill the gap.
 ## Michigan (mi)
 
 Sessions shown: 2023-24 (3,526 bills), 2025-26 (3,706). Two sessions, titles only, but big shifts: the falls are mostly 2023-24's packages carrying out the 2022 ballot proposals (abortion rights, voting, financial disclosure).
@@ -388,6 +408,8 @@ Looked at and left out: firearms (108, 51, 61) fell after 2024's many identical 
 
 **Not yet re-picked (2026-11-24):** its light history was still downloading; redo with 2015 on once it's in.
 
+
+**Re-picked 2026-11-29 with the light history (bills by session, first to last; from the local copy, so states whose 2023 is only on the site show a gap there):** titles only. Added **Property tax** (rise; 12, 12, 16, 10, 12, 25, 28, 33, 59, 63, 74: assessment increases, senior freezes, levy limits, constitutional amendments) and **Immigration** (rise; 3, 5, 1, 3, 4, 2, 1, 3, 12, 14, 19). AI and COVID-19 and vaccines kept. Left out: "law enforcement officer" (24 to 12: drafting) and firearms (13 to 61-114: 2024's 114 is mostly re-filed carry and Second Amendment bills; not a clean subject).
 ## Mississippi (ms)
 
 Sessions shown: 2024 (3,390 bills), 2025 (3,329), 2026 (3,631). Most of the scan's biggest movers are appropriation and local-bill wording ("FY2027", "defraying costs", town names), left out.
@@ -445,6 +467,8 @@ Looked at and left out: school calendar flexibility (27 to 39, z about +1.3); el
 
 Reviewed and dropped: vaping and nicotine (0 to 8, z +2.5) is under the bar.
 
+
+**Re-picked 2026-11-29 with the light history (bills by session, first to last; from the local copy, so states whose 2023 is only on the site show a gap there):** titles only. Added **Child care** (rise; 6, 0, 2, 10, 17, 25: subsidies, copays, capacity and capital) and **Housing** (rise; 4, 8, 21, 24, 20, 32: workforce and affordable housing, zoning, a housing department). Down-zoning and Medicaid kept. Left out: mental health (2 to 16-19), which overlaps Medicaid.
 ## North Dakota (nd)
 
 **Redone 2026-11-24 with the light history** (states/LIGHT.md): sessions 2015, 2017, 2019, 2021 (light: 865, 783, 925, 883
@@ -479,6 +503,8 @@ Looked at and left out: immigration (0 to 7) and batteries (0 to 6) are too few;
 
 Reviewed and dropped: "spending requests" (bills stating intent to appropriate, 125 to 44) is a kind of bill, not a subject.
 
+
+**Re-picked 2026-11-29 with the light history (bills by session, first to last; from the local copy, so states whose 2023 is only on the site show a gap there):** titles only. Added **Medicaid** (rise; 3, 9, 12, 18, 25: coverage of particular services, managed-care rules, waivers) and **Child care** (rise; 4, 9, 12, 15, 23: the subsidy program, tax credit, licensing). Medical cannabis kept.
 ## New Hampshire (nh)
 
 Sessions shown: 2023 (904 bills), 2024 (1,300), 2025 (1,034), 2026 (1,351). The records carry titles only (summaries on 1%), and the titles have grown longer and more specific (84 characters a bill in 2023, 101 in 2026: "Relative to ..." gave way to "enabling", "requiring", "defining", "modifying"), which lifts every subject's share by about a fifth; the phrase scan's movers are that wording, not subjects. A second-year session also lists the first year's retained bills again (224 of 2026's 1,351), as in each year's own list. Scanned again on 2026-11-22 for subjects only, from the full data (the same four sessions).
@@ -491,6 +517,8 @@ Wording pairs: none found.
 
 Looked at and left out: immigration enforcement (3, 6, 9, 10) and proof of citizenship for voters are too few; artificial intelligence (0, 8, 1, 7) has no steady direction; education freedom accounts (17, 18, 11, 22) are flat; elections (42, 61, 76, 66) peaks in 2025; chartered public schools (10, 6, 6, 6) fell only after 2023; PFAS (6, 10, 1, 4) and the opioid bills (6, 5, 1, 2) are too few; energy and utilities (8.8, 7.7, 16.4, 14.8 per 1,000, z about +2) is under the bar.
 
+
+**Re-picked 2026-11-29 with the light history (bills by session, first to last; from the local copy, so states whose 2023 is only on the site show a gap there):** title + summary. Added **Immigration** (rise; 0, 0, 1, 0, 1, 1, 3, 5, 3, 10, 11, 11: cooperation with federal enforcement, E-Verify, aliens' driver's licenses) and **Vaccines** (peak; 2, 4, 6, 4, 2, 3, 8, 37, 8, 7, 8, 12: 2022's exemption and mandate bills). Housing and zoning kept.
 ## New Jersey (nj)
 
 Sessions shown: 2018-19 (7,106 bills), 2020-21 (7,240), 2022-23 (6,721), 2024-25 (7,451), 2026-27 (7,328). Matched on the synopsis (NJ has no separate summary; synopsis length steady at about 122 characters a bill). The five earlier subjects were kept (AI's pattern now also catches "Artificial Intelligence" capitalized and deepfakes); six added.
@@ -527,6 +555,8 @@ Looked at and left out: cannabis (12, 8, 3: falling, but z about 2.4 on so few b
 
 **Not yet re-picked (2026-11-24):** its light history was still downloading; redo with 2015 on once it's in.
 
+
+**Re-picked 2026-11-29 with the light history (bills by session, first to last; from the local copy, so states whose 2023 is only on the site show a gap there):** titles only. 2015-17 fail the light check and 2019-20 haven't downloaded (a rerun is going), so the site shows 2021-26. Added **Firearms** (rise; 5, 5, 7, 20, 22, 12 for 2018, 2021, 2022, 2024-26: permitless carry, waiting periods, age limits, background checks). Interstate licensing compacts kept. **Still two subjects, so Trends stays hidden**: AI (0 to 5), wildfire (0 to 5) and child care (0 to 6) are under the bar's 8 bills; redo once 2019-20 are in.
 ## Nevada (nv)
 
 Sessions shown: 2023 (1,049 bills), 2025 (1,119). Two sessions only, so only the two clearest shifts, both from almost nothing.
@@ -540,6 +570,8 @@ Wording pairs: none found.
 
 Looked at and left out: the 2023 budget's computer hardware and software replacement appropriations (37 to 8: one-time spending, not a subject); "revises provisions governing" (233 to 91: a change in how titles are written).
 
+
+**Re-picked 2026-11-29 with the light history (bills by session, first to last; from the local copy, so states whose 2023 is only on the site show a gap there):** title + summary. Added **Housing** (rise; 5, 7, 12, 14, 23, 34: affordable housing, housing authorities, homelessness and eviction programs). AI and prior authorization kept. Left out: Medicaid (8 to 34: general), gaming (23 in 2015, then 10: a single year).
 ## Ohio (oh)
 
 Sessions shown: 134th GA 2021-22 (1,134 bills), 135th 2023-24 (1,064), 136th 2025-26 (1,532). The records carry only a short title (about 56 characters, no summary), so only the clearest shifts.
@@ -609,6 +641,8 @@ Wording pairs: none (the change is in the records' form).
 
 Looked at and left out: abortion (10 to 44, but 2025-26's formal titles add death penalty bills naming "murder of unborn child"); child care (7 to 18 on formal titles), immigration (6 to 14), skill games and sports wagering (1 to 8): too small once the format change is allowed for.
 
+
+**Re-picked 2026-11-29 with the light history (bills by session, first to last; from the local copy, so states whose 2023 is only on the site show a gap there):** titles only. The light history has 2021-22 only (Open States has nothing older); its records carry the formal title ("An Act amending ..."), like 2023-24 but unlike 2025-26's short titles. Added **COVID-19** (peak; 142, 19, 6), a shift far larger than the change in records. AI and data centers kept. Left out: the falls from 2021-22 (commemorations, elections, firearms) that come with the longer formal titles.
 ## Rhode Island (ri)
 
 Sessions shown here: 2024 (1,418 bills), 2025 (1,489), 2026 (1,714). LegiScan titles and descriptions, steady in form (about 230 characters a bill). No candidate subject moved by |z| 2.5 or more; one subject did in the phrase scan.
@@ -636,6 +670,8 @@ Wording pairs: "health care" (13.8 to 1.3 per 1,000) to "healthcare" (3.6 to 18.
 
 Looked at and left out: proof of citizenship (2 to 14: voter rolls, benefits, remittances; few bills); immigration and other candidates (|z| under 2.5).
 
+
+**Re-picked 2026-11-29 with the light history (bills by session, first to last; from the local copy, so states whose 2023 is only on the site show a gap there):** titles only. The 2017 light session's records carry longer titles, so most subjects fall from 2017 (police, firearms, insurance): left out. Added **Vaccines** (peak; 0, 2, 17, 6, 7: 2021's COVID vaccine and first-responder mandate bills). AI and data centers kept.
 ## South Dakota (sd)
 
 Sessions shown: 2024 (489 bills), 2025 (499), 2026 (578). A small legislature, so only the two clearest shifts.
@@ -734,6 +770,8 @@ Wording pairs: none. The scan's biggest movers are drafting phrases: summaries m
 
 Looked at and left out: mental health (17, 9, 7, 7) fell after 2023's recodification of the human services code, which named it in many summaries; firearms (21, 13, 13, 13) fell once and stayed; abortion (6, 2, 0, 1) and data centers (0, 0, 0, 3) are too few; elections (a 2025 bump only).
 
+
+**Re-picked 2026-11-29 with the light history (bills by session, first to last; from the local copy, so states whose 2023 is only on the site show a gap there):** titles only. Added **Water** (rise; 10, 14, 12, 24, 7, 23, 24, 23, 26 by year 2017-2026: conservation, water rights, drinking water, the Great Salt Lake, drought). AI and homelessness kept. Left out: mental health (17 in 2021, 3 by 2026: Utah renamed it "behavioral health" in its laws, so the fall is partly wording).
 ## Virginia (va)
 
 Sessions shown: 2023 (2,094 bills), 2024 (2,296), 2025 (2,381), 2026 (2,376). Virginia's records have short titles only (about 77 characters, the same in every year, 2023's legacy files included), so these match the title. Sessions alternate long (even years) and short (odd), so each rise was checked within each kind (2023 against 2025, 2024 against 2026): all rise in both.
@@ -812,6 +850,8 @@ Wording pairs: none. (The department names changed because the department was sp
 
 Looked at and left out: artificial intelligence is flat (6, 6, 7); gender identity (15, 13, 7) and COVID-19 (7, 4, 2) fell too little; "rural" (2, 4, 29) is mostly 2026's federal Rural Health Transformation Program appropriations (7 bills) and unrelated programs.
 
+
+**Re-picked 2026-11-29 with the light history (bills by session, first to last; from the local copy, so states whose 2023 is only on the site show a gap there):** title + summary. No light history yet (its run is going, from Open States' files; the Legislature's site is down), and the local copy lacks 2023, so this is 2024-26. Added **Utility rates** (rise; 6, 9, 24: rate-increase caps and moratoriums, PSC powers, community solar credits). Data centers and immigration kept; redo with 2018-22 once they're in.
 ## Wyoming (wy)
 
 Sessions shown (full data, 2026-11-22): 2023 (485 bills, general session), 2024 (358, budget session), 2025 (546, general), 2026 (325, budget). Skipped: no subjects.
@@ -825,3 +865,6 @@ Wording pairs: none found.
 ## District of Columbia (dc)
 
 **Re-picked 2026-11-24 with the light history (2015 on; bills by session, first to last):** title + summary (the Secretary's abstracts). Nothing clears the bar over 2015-2025: the Council's 470-630 bills a session are mostly ceremonial designations ("... Way Designation Act", rising 9 to 27, which the owner rules out), tax exemptions for particular properties, and the same steady subjects (housing 16-26, property tax 6-17 a session). Left empty, as before.
+
+
+**Re-picked 2026-11-29 with the light history (bills by session, first to last; from the local copy, so states whose 2023 is only on the site show a gap there):** unchanged (re-picked 2026-11-24; still empty).

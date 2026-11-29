@@ -132,5 +132,8 @@ def governor_on(day):
 TRENDS = [
     ("rise", "Artificial intelligence", r"(?i:artificial intelligence|automated decision|algorithmic|deepfake|deep fake|synthetic media|chatbot)|\bAI\b", False),
     ("rise", "Paid family and medical leave", r"paid family|family and medical leave|earned paid leave|paid leave", True),
+    # (Added 2026-11-29 with the 2015-on history: notes/trends.md.)
+    ("rise", "Housing", r"\bhousing\b", True),
+    ("spike", "PFAS", r"\bPFAS\b|perfluoro|polyfluoro", True),
 ]
 WORDING = []

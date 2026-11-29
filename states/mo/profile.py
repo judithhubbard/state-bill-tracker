@@ -178,5 +178,8 @@ def governor_on(day):
 TRENDS = [
     ("rise", "Artificial intelligence", r"(?i:artificial intelligence|automated decision|algorithmic|deepfake|deep fake|synthetic media|chatbot)|\bAI\b", False),
     ("spike", "COVID-19 and vaccines", r"covid|coronavirus|pandemic|vaccin|immuniz", True),
+    # (Added 2026-11-29 with the 2015-on history: notes/trends.md.)
+    ("rise", "Property tax", r"property tax", True),
+    ("rise", "Immigration", r"immigra|illegal aliens?|unauthorized aliens?|unlawful aliens?|aliens? unlawfully|unlawfully present|undocumented (?:immigrant|alien|person|individual|worker|resident)|noncitizen|\baliens\b", True),
 ]
 WORDING = []

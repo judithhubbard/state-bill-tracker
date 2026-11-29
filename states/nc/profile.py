@@ -108,5 +108,8 @@ def governor_on(day):
 TRENDS = [
     ("rise", "Down-zoning", r"down-?zoning", True),
     ("rise", "Medicaid", r"medicaid", True),
+    # (Added 2026-11-29 with the 2015-on history: notes/trends.md.)
+    ("rise", "Child care", r"child ?care", True),
+    ("rise", "Housing", r"\bhousing\b", True),
 ]
 WORDING = []

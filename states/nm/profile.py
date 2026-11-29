@@ -116,5 +116,7 @@ def governor_on(day):
 # only a short title, and 2024 and 2026 are 30-day sessions, so only the one clear shift. Matched on the title.
 TRENDS = [
     ("rise", "Interstate licensing compacts", r"^(?!.*(?:Education Compact|River|Water)).*\bcompact\b", True),
+    # (Added 2026-11-29 with the 2015-on history: notes/trends.md.)
+    ("rise", "Firearms", r"firearm|\bguns?\b|handgun|assault weapon", True),
 ]
 WORDING = []
