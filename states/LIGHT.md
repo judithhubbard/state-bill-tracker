@@ -286,3 +286,22 @@ Special and extraordinary sessions are left out. Each state's light history star
   their own files doesn't exist (one getDataset a session, about 40 sessions).
 - **Kentucky 2020-2022, New Mexico 2019-2020, Wisconsin 2019 and 2021:** their own readers ran out of time; runs started
   2026-11-28 (they resume across runs).
+- **New Mexico 2015-2017 (2026-11-29):** the files written 2026-11-24 show no bill that passed only one house and no first
+  committees (2015: 1,391 bills, 0 passed one house, 190 passed both, 158 laws, 32 vetoes; 2016: 749/0/102/92/9; 2017:
+  1,143/0/264/135/127): every bill not decided by the governor read as "Introduced", every one dated the opening day, so
+  the converter read none of their steps but the governor's lines (which carry no calendar day on any page). These years'
+  pages evidently give the other steps no calendar day, or only in the coded ActionText; convert.py now reads a page line
+  with a legislative day and an empty calendar day (left undated, in its place), and a page with no legislative-day lines
+  from its ActionText (`coded_actions()`: "[5] HHHC/HJC-HHHC [8] DP-HJC ... PASSED/H (64-0)" written out as the lines the
+  pages use since 2018). Forced on 2024-26, the ActionText alone gives every bill the same stage, passage flags, first
+  committee and its fate as the pages (2,606 bills; 2 differ only in a "c · committee" referral the spelled-out reader
+  adds); 2024-26's records are unchanged. Not yet run on 2015-2017: www.nmlegis.gov was unreachable on 2026-11-29 (its
+  name's CNAME points to a Check Point address that doesn't resolve; nmlegis.gov answers CloudFront 403), from GitHub's
+  runners too. Also: the runner has no committees.json, so 2015-2022's committees were written as codes ("HAFC") and
+  their committee topics lost (2018's unmappedCommittees); convert.py's OLD_COMMITTEES now names every committee the
+  abbreviations key lists, and profile.py maps the older ones (Business and Employment, Public Affairs, Corporations and
+  Transportation ...). To do once the site is back: delete data/nm/light_2015-2018, 2021, 2022 in git (the workflow skips
+  sessions already there), run `gh workflow run light-history.yml -f state=nm -f sessions="2015 2016 2017 2018 2021 2022"`,
+  and compare with the press's 2017 count (Gov. Martinez vetoed 141 of 277 bills passed, Courthouse News; 140,
+  nmpolitics.net; 56 pocket vetoes, Albuquerque Journal; ten vetoes later voided by the courts): the 2017 file's 127 vetoes
+  and 264 passed both are short of those.

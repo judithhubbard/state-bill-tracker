@@ -64,7 +64,34 @@ UNREAD = Counter()
 ALIAS = {"HRC": "HXRC", "SCC": "SXCC"}
 # Committees no longer on the committee pages (none seen in 2024-26; from the abbreviations key, for older years).
 OLD_COMMITTEES = {"HXRC": "House Rules & Order Of Business", "SXCC": "Senate Committees' Committee",
-                  "SRC": "Senate Rules", "HCAL": "House Calendar", "SCAL": "Senate Calendar"}
+                  "SRC": "Senate Rules", "HCAL": "House Calendar", "SCAL": "Senate Calendar",
+                  # Every committee the abbreviations key (data/nm/abbreviations.html) names, today's in their committee
+                  # pages' words: the light history's runs (states/nm/light.py) have no committees.json, and 2015-2022
+                  # used committees since renamed or merged. committees.json, where there is one, has the last word.
+                  "HAAWC": "House Agriculture, Acequias And Water Resources", "HAFC": "House Appropriations & Finance",
+                  "HCEDC": "House Commerce & Economic Development Committee", "HCPAC": "House Consumer & Public Affairs",
+                  "HEC": "House Education", "HENRC": "House Energy, Environment & Natural Resources",
+                  "HGEIC": "House Government, Elections & Indian Affairs", "HHHC": "House Health & Human Services",
+                  "HJC": "House Judiciary", "HLVMC": "House Labor, Veterans' And Military Affairs Committee",
+                  "HRDLC": "House Rural Development, Land Grants And Cultural Affairs",
+                  "HTPWC": "House Transportation, Public Works & Capital Improvements", "HTRC": "House Taxation & Revenue",
+                  "SCONC": "Senate Conservation", "SEC": "Senate Education", "SFC": "Senate Finance",
+                  "SHPAC": "Senate Health & Public Affairs", "SIRC": "Senate Indian, Rural & Cultural Affairs",
+                  "SJC": "Senate Judiciary", "STBTC": "Senate Tax, Business & Transportation",
+                  "HAGC": "House Agriculture & Water Resources Committee", "HAWC": "House Agriculture, Water & Wildlife",
+                  "HBEC": "House Business & Employment", "HBIC": "House Business & Industry Committee",
+                  "HEENC": "House Energy, Environment & Natural Resources", "HGUAC": "House Government & Urban Affairs",
+                  "HHC": "House Health", "HHGAC": "House Health & Government Affairs Committee",
+                  "HHGIC": "House Health, Government & Indian Affairs Committee",
+                  "HLC": "House Labor & Human Resources Committee", "HLEDC": "House Labor & Economic Development",
+                  "HLELC": "House Local Government, Elections, Land Grants & Cultural Affairs",
+                  "HLLC": "House Local Government, Land Grants & Cultural Affairs", "HRPAC": "House Regulatory & Public Affairs",
+                  "HSCAC": "House Safety & Civil Affairs", "HSEIC": "House State Government, Elections & Indian Affairs Committee",
+                  "HSIVC": "House State Government, Indian & Veterans' Affairs", "HTC": "House Transportation Committee",
+                  "HVEC": "House Voters & Elections Committee", "HWMC": "House Ways & Means",
+                  "SCORC": "Senate Corporations & Transportation", "SGC": "Senate Select Gaming Committee",
+                  "SIAC": "Senate Indian & Cultural Affairs", "SPAC": "Senate Public Affairs",
+                  "SWMC": "Senate Ways & Means Committee"}
 GATES = {"HXRC", "SXCC"}
 
 
@@ -350,15 +377,159 @@ def parse(session, key):
             sponsors.append((code, text(name)))
     actions = []
     for sp in re.findall(r'dataListActions_lblAction_\d+" class="list-group-item">(.*?)</span>', s, re.S):
-        m = re.match(r"\s*Legislative Day: (\d+)<br/>Calendar Day: (\S+)</br><strong>(.*)</strong>", sp, re.S)
+        m = re.match(r"\s*Legislative Day: (\d*)\s*<br/>\s*Calendar Day: ([^<\s]*)\s*</br>\s*<strong>(.*)</strong>", sp, re.S)
         if m:
             actions.append((m.group(1), m.group(2), text(m.group(3))))
         else:
             actions.append(("", "", text(sp)))
     at = text((re.search(r'lblActionText">(.*?)</span>', s, re.S) or [None, ""])[1])
+    coded = coded_actions(at) if at and not any(lday or d for lday, d, _ in actions) else []
+    if any(lday for lday, _, _ in coded):
+        # (2015-2017: the page spells out only the governor's lines; the rest is in the coded ActionText. A bill whose
+        # code has no legislative day, "HPREF- API.", keeps its page's own lines.)
+        actions = coded + [a for a in actions if not re.match(r"Sent to [HS]PREF|Action Postponed Indefinitely", a[2])]
     loc = text((re.search(r'linkLocation"[^>]*><b>(.*?)</b>', s, re.S) or [None, ""])[1])
     return {"key": key, "title": title, "sponsors": sponsors, "actions": actions, "action_text": at, "location": loc,
             "final": bool(re.search(r"/final/", s))}
+
+
+CODE = r"[HS][A-Z&]{1,6}"
+CODED = re.compile(r"""\[(?P<day>\d+)\]
+ | (?P<pref>[HS]PREF)\b
+ | not\ prntd-(?P<np>[A-Z]+)
+ | (?P<wprnt>w/drn-prntd-ref)
+ | (?P<wcal>w/drn\ (?P<wch>[hs])/cal\w*)
+ | (?P<wd>w/drn)(?:-(?P<wto>""" + CODE + r"""))?
+ | (?P<refwd>""" + CODE + r""")\ ref\ w/drn
+ | (?P<ref>re-ref|ref)\b[-\s]*(?P<rlist>""" + CODE + r"(?:/" + CODE + r""")*)(?:-(?P<rcur>""" + CODE + r"""))?
+ | germane(?:-(?P<gnext>""" + CODE + r"""))?
+ | (?P<list>""" + CODE + r"(?:/" + CODE + r""")*)-(?P<cur>""" + CODE + r""")(?P<germ>-germane)?
+ | (?P<dnpcs>DNP-CS/(?P<csrec>DP|w/o\ rec)(?P<csa>/a)?)(?:-(?P<n1>""" + CODE + r"""))?
+ | (?P<dp>DP|w/o\ rec)(?P<dpa>/a)?(?:-(?P<n2>""" + CODE + r"""))?
+ | (?P<dnpnt>DNP\ nt\ adptd)
+ | (?P<dnp>DNP)\b
+ | (?P<tbld>TBLD\ INDEF)
+ | PASSED/(?P<ph>[HS])\s*\((?P<y>\d+)-(?P<n>\d+)\)
+ | FAILED/(?P<fh>[HS])
+ | (?P<fla>fl/a+)\b | (?P<fls>FL/)
+ | (?P<cch>[hs])/cncrd
+ | (?P<pch>[hs])/partially\ concurred
+ | (?P<rrh>[hs])/receded\ on\ remaining\ amendments
+ | (?P<fch>[hs])/fld\ cncr
+ | (?P<rch>[hs])/recede\b
+ | (?P<frh>[hs])/fld\ recede
+ | (?P<rph>[hs])/rpt\ adptd
+ | (?P<cc>\bCC\b)
+ | (?P<rcn>m/rcnsr\ adptd)
+ | (?P<rcld>rcld\ frm/h)
+ | (?P<api>API\.)""", re.X)
+
+
+def coded_actions(at):
+    """The coded ActionText ("[5] HHHC/HJC-HHHC [8] DP-HJC [11] DP/a [12] fl/a- PASSED/H (64-0) ...") as the spelled-out
+    lines the bill pages carry since 2018 (legislative day, no calendar day, line), for a page with no legislative-day
+    lines (2015-2017's light history read none of their steps but the governor's, 2026-11-29); `parse()` uses it. The
+    governor's codes are left out (the page's own lines say them). Checked against the pages' own lines of 2024-26."""
+    out, day, cur, chain = [], "", None, []
+    H = {"H": "House", "S": "Senate"}
+    FULL = {"H": "House of Representatives", "S": "Senate"}
+
+    def line(t):
+        out.append((day, "", t))
+
+    def report(text, nxt):
+        nonlocal cur, chain
+        if cur:
+            line(f"{cur}: Reported by committee {text}")
+        if cur in chain:
+            chain = chain[chain.index(cur) + 1:]
+        if nxt:
+            cur = nxt
+            if nxt in chain:
+                chain = chain[chain.index(nxt):]
+        else:
+            cur = chain[0] if chain else None
+
+    gov = re.search(r"\b(?:SGND|VETO|POCKET VETO|LAW WITHOUT)", at)
+    for m in CODED.finditer(at[:gov.start()] if gov else at):
+        if m.group("day"):
+            day = m.group("day")
+        elif m.group("pref"):
+            out.append(("", "", f"Sent to {m.group('pref')}"))
+        elif m.group("np"):
+            line("Not Printed")
+            cur, chain = code_of(m.group("np")), [code_of(m.group("np"))]
+        elif m.group("wprnt"):
+            line("Withdrawn from committee or daily calendar, ordered printed and referred to")
+        elif m.group("wcal"):
+            line(f"w/drn {m.group('wch')}/calendar")
+        elif m.group("wd"):
+            line("Withdrawn from committee or daily calendar for subsequent action")
+            cur = m.group("wto")
+            chain = [cur] if cur else []
+        elif m.group("refwd"):
+            line(f"{m.group('refwd')} ref w/drn")
+            if m.group("refwd") in chain:
+                was = cur == m.group("refwd")
+                chain.remove(m.group("refwd"))
+                if was:
+                    cur = chain[0] if chain else None
+        elif m.group("ref"):
+            lst = m.group("rlist").split("/")
+            line(f"Referred to: {m.group('rlist')}")
+            cur, chain = m.group("rcur") or lst[0], lst
+        elif m.group(0).startswith("germane"):
+            report("to fall within the purview of a 30 day session", m.group("gnext"))
+        elif m.group("list"):
+            lst = m.group("list").split("/")
+            line(f"Sent to {m.group('cur')} - Referrals: {m.group('list')}")
+            cur, chain = m.group("cur"), lst
+            if m.group("germ"):
+                report("to fall within the purview of a 30 day session", None)
+        elif m.group("dnpcs"):
+            rec = "with a Do Pass recommendation" if m.group("csrec") == "DP" else "without recommendation"
+            report(f"with Do Not Pass but {rec} on Committee Substitution", m.group("n1"))
+        elif m.group("dp"):
+            text = "with Do Pass recommendation" if m.group("dp") == "DP" else "without a recommendation"
+            report(text + (" with amendment(s)" if m.group("dpa") else ""), m.group("n2"))
+        elif m.group("dnp"):
+            if cur:
+                line(f"{cur}: Do Not Pass, Bill Has Died")
+        elif m.group("tbld"):
+            line("Tabled Indefinitely, Bill Has Died")
+        elif m.group("ph"):
+            line(f"Passed in the {FULL[m.group('ph')]} - Y:{m.group('y')} N:{m.group('n')}")
+            cur, chain = None, []
+        elif m.group("fh"):
+            line(f"Failed to Pass in the {H[m.group('fh')]}, Bill Has Died")
+        elif m.group("fla"):
+            line(m.group("fla"))
+        elif m.group("fls"):
+            line("Floor substitute adopted")
+        elif m.group("cch"):
+            h = m.group("cch").upper()
+            line(f"{H[h]} has concurred with {H[OTHER[h]]} Amendments")
+        elif m.group("pch"):
+            line(f"{m.group('pch')}/partially concurred")
+        elif m.group("rrh"):
+            line(f"{m.group('rrh')}/receded on remaining amendments")
+        elif m.group("fch"):
+            line(f"{H[m.group('fch').upper()]} has failed to concur")
+        elif m.group("rch"):
+            line(f"{H[m.group('rch').upper()]} has receded its amendments")
+        elif m.group("frh"):
+            line(f"{H[m.group('frh').upper()]} failed to recede from its amendments")
+        elif m.group("rph"):
+            line(f"{H[m.group('rph').upper()]} Report Adopted")
+        elif m.group("cc"):
+            line("Sent to committee - Referrals: CC")
+        elif m.group("rcn"):
+            line("Motion to reconsider adopted")
+        elif m.group("rcld"):
+            line("Bill recalled from the House for further consideration by the Senate")
+        elif m.group("api"):
+            out.append(("", "", "Action Postponed Indefinitely"))
+    return out
 
 
 def is_const(key, title, action_text):
@@ -723,11 +894,16 @@ def dated(session, b):
             iso = gov_due(session)
         elif re.match(r"Action Postponed Indefinitely", t):
             iso = adjourns(session)
+        elif lday:
+            # (A line with its legislative day and no calendar day, as the coded ActionText's of 2015-2017: its day isn't
+            # known. Left undated rather than put on another line's day; it keeps its place after the line before.)
+            out.append((i, last or opens(session), "", lday, t))
+            continue
         iso = iso or last or opens(session)
-        out.append((i, iso, lday, t))
+        out.append((i, iso, iso, lday, t))
         last = iso
     out.sort(key=lambda x: (x[1], x[0]))
-    return [(d, l, t) for _, d, l, t in out]
+    return [(d, l, t) for _, _, d, l, t in out]
 
 
 def record(session, b, parties):

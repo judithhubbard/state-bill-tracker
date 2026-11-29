@@ -82,6 +82,16 @@ COMMITTEE_TOPICS = {
     "Labor, Veterans' and Military Affairs": "labor", "Transportation, Public Works and Capital Improvements": "transp",
     "Taxation and Revenue": "tax", "Conservation": "env", "Health and Public Affairs": "health",
     "Tax, Business and Transportation": "tax",
+    # Committees of earlier years (the light history, 2015-2022; names from the abbreviations key), by what they heard.
+    "Agriculture and Water Resources": "ag", "Agriculture, Water and Wildlife": "ag", "Business and Employment": "biz",
+    "Business and Industry": "biz", "Government and Urban Affairs": "gov", "Health": "health",
+    "Health and Government Affairs": "health", "Health, Government and Indian Affairs": "health",
+    "Labor and Human Resources": "labor", "Labor and Economic Development": "labor",
+    "Local Government, Elections, Land Grants and Cultural Affairs": "gov",
+    "Local Government, Land Grants and Cultural Affairs": "local", "Regulatory and Public Affairs": "biz",
+    "Safety and Civil Affairs": "safety", "State Government, Elections and Indian Affairs": "gov",
+    "State Government, Indian and Veterans' Affairs": "gov", "Transportation": "transp", "Voters and Elections": "gov",
+    "Ways and Means": "tax", "Corporations and Transportation": "biz", "Public Affairs": "health",
 }
 TOPIC_WORDS = {k: re.compile(v[3], re.I) for k, v in TOPICS.items() if v[3]}
 
