@@ -270,7 +270,9 @@ Special and extraordinary sessions are left out. Each state's light history star
 
 - **Maine** (states/me/light.py): the 127th-130th Legislatures from LegiScan datasets, read by Maine's own converter
   (no laws.json for these: a law's date is its final enactment, no chapter). 2015 and 2017 written locally (2015: 1,703
-  bills, 576 laws, 75 vetoes; 2017: 1,924 / 547 / 116); 2019 and 2021 wait for LegiScan's dataset access (below).
+  bills, 576 laws, 75 vetoes; 2017: 1,924 / 547 / 116); 2019 and 2021 wait for LegiScan's dataset access (below). All four written by 2026-11-29, then corrected from each bill's page on legislature.maine.gov
+  (states/me/light_fix.py; states/me/NOTES.md has the counts against the Laws of Maine's statistics). A hook may define
+  `correct(session, recs)`: states/light.py calls it before writing.
 - **LegiScan suspended this key's dataset downloads** until 2026-11-29 04:05 UTC (plus a 24-hour grace period) after Maine
   2015's unchanged dataset was downloaded a second time (the file was deleted and written again). legiscan_light.py now
   keeps each downloaded zip ($LIGHT_KEEP/legiscan/, else ~/.cache/statebilltracker/legiscan/) with a taken.json of
