@@ -42,8 +42,25 @@ def fetch(st, session, data, years=None):
                                                                "prior")}}
         print(f"{st.upper()} {ds['session_name']} (session {ds['session_id']}, {ds['year_start']}-{ds['year_end']})",
               flush=True)
+        # Each dataset is downloaded once, ever: LegiScan suspends dataset access when an unchanged dataset (same
+        # session_id and dataset_hash) is downloaded again (it did, 2026-11-28, after Maine 2015 was written twice). The
+        # zip is kept ($LIGHT_KEEP, which the workflow caches, else ~/.cache) and read again from there; a dataset taken
+        # before whose zip is gone is refused rather than downloaded again.
+        store = os.path.join(os.environ.get("LIGHT_KEEP") or os.path.expanduser("~/.cache/statebilltracker"), "legiscan")
+        zpath = os.path.join(store, f"{ds['session_id']}_{ds['dataset_hash']}.zip")
+        taken_path = os.path.join(store, "taken.json")
+        taken = L.read_json(taken_path, {}) or {}
+        raw = open(zpath, "rb").read() if os.path.exists(zpath) else None
+        if raw is None and taken.get(str(ds["session_id"])) == ds["dataset_hash"]:
+            print(f"  dataset {ds['session_id']} was downloaded before and its zip is gone: not asked for again "
+                  "(LegiScan forbids downloading an unchanged dataset twice)", flush=True)
+            ok = False
+            continue
         try:
-            got = L.take_dataset(folder, meta, ds)
+            got = L.take_dataset(folder, meta, ds, raw=raw, keep=zpath)
+            if raw is None and got is True:
+                taken[str(ds["session_id"])] = ds["dataset_hash"]
+                L.write_json(taken_path, taken, indent=1)
         except L.Stop as e:
             print(f"  {e}", flush=True)
             return False

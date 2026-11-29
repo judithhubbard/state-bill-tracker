@@ -245,20 +245,28 @@ def safe_name(name):
     return re.sub(r"[^A-Za-z0-9_.-]", "_", str(name))
 
 
-def take_dataset(folder, meta, ds):
-    """Download and unpack a session's dataset. A bill read on its own since the dataset was made keeps that copy."""
+def take_dataset(folder, meta, ds, raw=None, keep=None):
+    """Download and unpack a session's dataset. A bill read on its own since the dataset was made keeps that copy.
+    raw: the dataset's zip already in hand (no query); keep: a path to save a downloaded zip to (states/legiscan_light.py:
+    LegiScan suspends dataset access when an unchanged dataset is downloaded again, 2026-11-28)."""
     # A session still taking prefiled bills can be listed before its dataset can be read ("Invalid access key", Tennessee's
     # 115th on 2026-11-22): skip it, so the master list and single bills carry the session and the other states go on.
-    try:
-        answer = query("getDataset", id=ds["session_id"], access_key=ds["access_key"])
-    except Stop as e:
-        if "access key" not in str(e).lower():
-            raise
-        print(scrub(f"  dataset not readable yet ({e}); using the master list"), flush=True)
-        return "unreadable"
-    if answer is None:
-        return False
-    raw = base64.b64decode(answer["dataset"]["zip"])
+    if raw is None:
+        try:
+            answer = query("getDataset", id=ds["session_id"], access_key=ds["access_key"])
+        except Stop as e:
+            if "access key" not in str(e).lower():
+                raise
+            print(scrub(f"  dataset not readable yet ({e}); using the master list"), flush=True)
+            return "unreadable"
+        if answer is None:
+            return False
+        raw = base64.b64decode(answer["dataset"]["zip"])
+        if keep:
+            os.makedirs(os.path.dirname(keep), exist_ok=True)
+            with open(keep + ".tmp", "wb") as f:
+                f.write(raw)
+            os.replace(keep + ".tmp", keep)
     made = datetime.strptime(ds.get("dataset_date") or "1970-01-01", "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp()
     counts = {"bill": 0, "vote": 0, "people": 0, "kept": 0}
     with zipfile.ZipFile(io.BytesIO(raw)) as z:

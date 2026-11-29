@@ -146,6 +146,10 @@ def run(state, wanted=None):
                 # (A hook whose source isn't the converter's: Open States' bulk files, states/openstates_records.py.)
                 recs, parties = H.records(session, scratch, P)
             else:
+                # (Each session has its own scratch folder: the converter, and the shared readers that keep what they've
+                # read, start fresh, or the second session finds only the first's folders: Maine's KeyError 2017, 2026-11-28.)
+                for m in [k for k in sys.modules if k in (f"states.{state}.convert", "states.legiscan_convert")]:
+                    del sys.modules[m]
                 C = importlib.import_module(f"states.{state}.convert")
                 recs = C.load_session(session)[0]
                 parties = C.parties(session, recs) if hasattr(C, "parties") else {}
