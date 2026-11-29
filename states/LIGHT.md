@@ -284,5 +284,12 @@ Special and extraordinary sessions are left out. Each state's light history star
   WV; 2015 in HI; Maine's and Iowa's other gaps. Open States lists those sessions but has no bulk file for them. LegiScan
   has datasets back to 2010 for every state, but a generic LegiScan-to-light reader for states whose converter reads
   their own files doesn't exist (one getDataset a session, about 40 sessions).
+- **Pennsylvania (2026-11-29):** 2017-18 and 2019-20 exist at Open States only as CSV exports; a "_csv_" name in
+  light_bulk.json is downloaded from data.openstates.org/csv/latest/ and its tables (bills, bill_actions,
+  bill_sponsorships, organizations, abstracts where present) built into the JSON files' bills (openstates_bulk.py's
+  `bills_of()`, `csv_bills()`), so records() reads either. All three sessions written; laws, vetoes and joint resolutions
+  match palegis.us's lists exactly (states/pa/NOTES.md). records() now also reads bill-numbered joint resolutions proposing
+  amendments as "const", "Approved by the Acting Governor" as a signature, and an amendment the first house never
+  concurred in as not passed both; other states' files written before this aren't rewritten.
 - **Kentucky 2020-2022, New Mexico 2019-2020, Wisconsin 2019 and 2021:** their own readers ran out of time; runs started
   2026-11-28 (they resume across runs).

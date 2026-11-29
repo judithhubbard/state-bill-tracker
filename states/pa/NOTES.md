@@ -55,3 +55,16 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   Senate's motions are blank) are kept: votes on amendments, tabling and other motions read "Approved by" or "Voted down in"
   the committee (HB 181 of 2023: "Voted down ... 9-12" was an amendment, the day the committee reported the bill 11-10;
   about 500 a session).
+- **Light history (2026-11-29):** 2017-18, 2019-20 and 2021-22 from Open States' bulk files (states/pa/light.py,
+  states/openstates_records.py; names in light_bulk.json). Open States has 2017-18 and 2019-20 only as CSV exports
+  (csv/latest/PA_..._csv_<id>.zip): states/openstates_bulk.py's `csv_bills()` builds the JSON files' bills from their
+  tables (bills, bill_actions, bill_sponsorships; no subjects or abstracts in them; 2017-18 has no organizations table, so
+  each action's house is the chamber of the bills it opens). Checked bill by bill against palegis.us's
+  /statutes/legislation-enacted lists (General and Appropriation Acts, Bills Vetoed, Joint Resolutions passed): 2017-18
+  276 laws (82 + 15 Acts of 2017, 164 + 15 of 2018), 8 vetoes, 2 joint resolutions passed; 2019-20 290 laws (118 + 15,
+  140 + 17), 21 vetoes (the list's other two of 2020 are resolutions, H.C.R.R.R. 1 and HR 836), 6 joint resolutions;
+  2021-22 293 laws, 15 vetoes, 3 joint resolutions: all exact. Fixed on the way (the shared reader): joint resolutions
+  numbered as bills ("A Joint Resolution proposing an amendment ...", classified "bill") are amendments ("const"; 2021's
+  file rewritten: its 3 that passed both houses read as dying between them); "Approved by the Acting Governor" (SB 661 of
+  2019) is a signature; an amendment the second house changed and the first never concurred in hasn't passed both (HB 153
+  of 2017-18). The CSV sessions' actions carry no Act numbers (no chapters); none of the three has summaries.
