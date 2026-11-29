@@ -19,6 +19,11 @@ on:
         description: "Sessions to read, space-separated (default: the hook's SESSIONS)"
         type: string
         required: false
+      redo:
+        description: "Read again sessions already written (the old file stays in git until the new one is committed; 2026-11-29)"
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: write           # to commit data/<st>/light_*.json.gz
@@ -58,6 +63,7 @@ jobs:
         env:
           ST: ${{ inputs.state }}
           WANT: ${{ inputs.sessions }}
+          REDO: ${{ inputs.redo }}
           # Only the sources that need a key: Indiana's API, and LegiScan (tn, ok, ri, vt, dc). Hooks never print them.
           INDIANA_API_KEY: ${{ secrets.INDIANA_API_KEY }}
           LEGISCAN_API_KEY: ${{ secrets.LEGISCAN_API_KEY }}
@@ -72,7 +78,11 @@ jobs:
           SESSIONS="${WANT:-$(python3 -c "import importlib,sys; sys.path.insert(0,'.'); print(' '.join(map(str, importlib.import_module('states.$ST.light').SESSIONS)))")}"
           echo "Sessions: $SESSIONS"
           for s in $SESSIONS; do
-            python3 states/light.py "$ST" "$s" || { echo "$ST $s: failed"; continue; }
+            # (redo: set the written file aside in this checkout only; a failed read puts it back, so git keeps the old one.)
+            F="data/$ST/light_$s.json.gz"
+            if [ "$REDO" = true ] && [ -f "$F" ]; then mv "$F" "$F.old"; fi
+            python3 states/light.py "$ST" "$s" || { echo "$ST $s: failed"; [ -f "$F.old" ] && mv "$F.old" "$F"; continue; }
+            if [ -f "$F.old" ]; then if [ -f "$F" ]; then rm "$F.old"; else mv "$F.old" "$F"; fi; fi
             if [ -f "data/$ST/light_$s.json.gz" ]; then
               git add "data/$ST/light_$s.json.gz"
               if ! git diff --cached --quiet; then
