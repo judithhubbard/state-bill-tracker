@@ -4,6 +4,11 @@ One list of open work. Dated chores for January 2027 are in the january-2027-che
 in CLAUDE.md's launch checklist.
 
 ## Open now (updated 2026-11-26; newest first; move items to "done" in the commit that does them)
+- **New Mexico's older history rerun** (2026-11-29): the converter now reads 2015-17's steps from the coded ActionText
+  and names older committees (commit 466e0a1), but www.nmlegis.gov was unreachable, so the files aren't rewritten. Once it
+  answers: delete data/nm/light_2015-2018, 2021, 2022 in git, `gh workflow run light-history.yml -f state=nm -f sessions="2015
+  2016 2017 2018 2021 2022"`, look at a 2015 page, and compare 2017's vetoes with the press's 140-141 (if short, read "VETO."
+  and "POCKET VETO." from the ActionText). Also: no NM light file has summaries (fiscal impact reports not read).
 - **Trends** (2026-11-29): New Mexico (redo after its 2019-20 history), Arkansas (fiscal sessions zero every subject:
   compare regular sessions only in trends()), DC. (Florida's older history fixed 2026-11-29: states/fl/NOTES.md.)
 - **Older history (2015-2022)** (2026-11-28): CO, FL, PA, IA, WV runs started with the owner's file names; check they
