@@ -4,11 +4,14 @@ Usage: python3 tools/sitemap.py OUT_DIR [BASE_URL]
 
 Lists every page a search engine should find: the front page, About, Compare states, the issue pages, each state's
 session pages, its legislators' pages and its governor's page. Left out: pages that are one visitor's own (watchlists,
-Your bills, shared lists, the list editor, the New York welcome page) and any page marked noindex. Bills have no pages
-of their own (they're #S1234 on the session page), so they aren't listed. A sitemap holds at most 50,000 addresses;
-past that it is split into sitemap-1.xml, sitemap-2.xml ... with sitemap.xml as their index. No <lastmod>: unchanged
-states are copied from the last build, so file times don't say when a page changed.
+Your bills, shared lists, the list editor, the New York welcome page) and any page marked noindex. And every bill's own
+page (2026-11-28: /<st>/bill/<number>, written by the bill-page Function, lists_pages/bill_worker.js), one sitemap per
+state and session (sitemap-bills-<st>-<session>.xml) from the state's status files: a session the state's main page
+shows at /<st>/bill/<number>, the others at /<st>/bill/<session>/<number>, each bill once (its record's first number).
+sitemap.xml is the index of them all and of the pages' sitemap-1.xml (sitemap-2.xml ... past 50,000 addresses). No
+<lastmod>: unchanged states are copied from the last build, so file times don't say when a page changed.
 """
+import json
 import os
 import re
 import sys
@@ -52,15 +55,34 @@ def write(path, urls):
         fh.write("</urlset>\n")
 
 
+def bill_maps():
+    """[(file name, [addresses])] for every state's sessions' bills."""
+    out = []
+    for st in sorted(os.listdir(OUT)):
+        try:
+            index = json.load(open(os.path.join(OUT, st, "data", "status.json")))
+        except (OSError, ValueError):
+            continue
+        for session, one in sorted(index.items()):
+            try:
+                bills = json.load(open(os.path.join(OUT, st, "data", f"status_{session}.json")))["bills"]
+            except (OSError, ValueError, KeyError):
+                continue
+            where = f"{BASE}{st}/bill/" + ("" if one.get("p") == "./" else f"{session}/")
+            urls = [where + n for n in sorted(bills) if re.fullmatch(r"[A-Za-z]{1,7}\d{1,6}", n)]
+            for k in range(0, len(urls), MAX):
+                out.append((f"sitemap-bills-{st}-{session}{'' if k == 0 else f'-{k // MAX + 1}'}.xml", urls[k:k + MAX]))
+    return out
+
+
 urls = list(pages())
-if len(urls) <= MAX:
-    write(os.path.join(OUT, "sitemap.xml"), urls)
-else:
-    parts = [urls[i:i + MAX] for i in range(0, len(urls), MAX)]
-    with open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8") as fh:
-        fh.write('<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
-        for i, part in enumerate(parts, 1):
-            write(os.path.join(OUT, f"sitemap-{i}.xml"), part)
-            fh.write(f"<sitemap><loc>{BASE}sitemap-{i}.xml</loc></sitemap>\n")
-        fh.write("</sitemapindex>\n")
-print(f"sitemap: {len(urls)} pages")
+maps = [(f"sitemap-{i}.xml", urls[k:k + MAX]) for i, k in enumerate(range(0, len(urls), MAX), 1)] + bill_maps()
+for name, part in maps:
+    write(os.path.join(OUT, name), part)
+with open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8") as fh:
+    fh.write('<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
+    for name, _ in maps:
+        fh.write(f"<sitemap><loc>{BASE}{name}</loc></sitemap>\n")
+    fh.write("</sitemapindex>\n")
+print(f"sitemap: {len(urls)} pages, {sum(len(p) for n, p in maps if n.startswith('sitemap-bills-'))} bills in "
+      f"{sum(1 for n, _ in maps if n.startswith('sitemap-bills-'))} files")

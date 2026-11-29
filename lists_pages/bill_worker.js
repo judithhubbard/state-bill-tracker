@@ -1,45 +1,50 @@
-// Bill links with their own link previews (2026-11-24, the owner): /<st>/bill/<number> (this session's bill, as the
-// state's main page has it) and /<st>/bill/<session>/<number> (another session's). Link previews (Bluesky, Facebook,
-// iMessage, Slack) never see what follows a "#", so /ny/#S7421 showed New York's general card; this answers each bill
-// with a small page whose preview tags name the bill (number and title, its status in the state page's words, the
-// state's card /cards/<st>.png), and sends people on to the bill on its own (/ny/#S7421&share: tracker.html's soloOn()).
+// Each bill's own page (2026-11-24, link previews; 2026-11-28, a real page search engines can index, the owner's choice):
+// /<st>/bill/<number> (the bill in the state's main page's session, else the newest other session that has it) and
+// /<st>/bill/<session>/<number>. The page shows the bill's number and title, where it is (the state page's own words),
+// "What it does", its sponsors and main steps, and "Open in the tracker" (/ny/#S7421&share: tracker.html's soloOn(), where
+// a visitor follows it and writes to whoever decides). Until 2026-11-28 it redirected there at once, so search engines
+// indexed nothing (they ignore what follows "#").
 //
 // It's the site's Cloudflare Pages Function in advanced mode: build_site.sh puts this file at the top of the built site as
 // _worker.js, with __ROOT__ (the site's address) and __NAMES__ (each folder's name) filled in, and _routes.json sends it
-// only /*/bill/* (every other address is served from the files as before, and costs no Function request). Where a bill
-// is comes from the site's own files, as the list pages read them (lists_pages/status.js's statusOf()): /status.json names
-// each session's status pieces, and the bill is in piece FNV-1a(number) % pieces (build_data.py's shard_of()).
+// only /*/bill/* (every other address is served from the files as before, and costs no Function request). It reads the
+// site's own files (env.ASSETS, no Function request): the state's data/status.json (its sessions, each with its status
+// pieces' hashes "h" and its bill-page pieces' "s"), the bill's status piece (build_data.py's write_status_shards():
+// piece FNV-1a(number) % pieces, as lists_pages/status.js's statusOf()) and its bill-page piece (seo_record(): title,
+// "What it does", sponsors, steps). Each page is kept in Cloudflare's cache under the state's status.json version, so a
+// new publish makes new pages and a page is never older than the site.
 const ROOT = __ROOT__;
 const NAMES = __NAMES__;
 const NUM = /^\/([a-z]{2})\/bill\/(?:(\d{4})\/)?([A-Za-z]{1,7}\d{1,6}[A-Za-z]?)\/?$/;
-// (Fresh enough for a preview: the status pieces change at most with each publish, every few hours.)
-const CACHE = "public, max-age=900, s-maxage=3600";
+// (Browsers: a few minutes. Cloudflare's cache: a day, under a key that changes with each publish.)
+const CACHE = "public, max-age=300";
+const KEEP = "public, max-age=300, s-maxage=86400";
 
 const baseNum = (n) => n.replace(/[A-Z]$/, "");
 // A long sentence cut at a word, with "…".
 const cut = (s, n) => { s = String(s || "").replace(/\s+([.,;:)])/g, "$1").replace(/\s+/g, " ").trim(); if (s.length <= n) return s; s = s.replace(/ ?\([^()]{16,}\)/g, "").replace(/\s+([.,;:])/g, "$1"); if (s.length <= n) return s; const c = s.slice(0, n); const i = c.lastIndexOf(" "); return (i > n * 0.6 ? c.slice(0, i) : c).replace(/[,;:.\s]+$/, "") + "…"; };
-function hash(num) {
+function fnv(s) {
   let h = 0x811c9dc5;
-  for (const c of new TextEncoder().encode(baseNum(num))) h = Math.imul(h ^ c, 0x01000193) >>> 0;
+  for (const c of new TextEncoder().encode(s)) h = Math.imul(h ^ c, 0x01000193) >>> 0;
   return h;
 }
+const hash = (num) => fnv(baseNum(num));
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const fmtDay = (d) => {
   const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(d || "");
   return m ? `${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][+m[2] - 1]} ${+m[3]}, ${m[1]}` : "";
 };
+// "S7421" -> "S 7421" (as the site's other lists write numbers).
+const spaced = (n) => String(n || "").replace(/^([A-Z]+)(\d)/, "$1 $2");
 
 async function json(env, origin, path) {
   const r = await env.ASSETS.fetch(new Request(origin + path));
   return r.ok ? r.json() : null;
 }
 
-// {session, page, row, num} for a bill, or null: the session asked for, else the state's main page's session, then the
-// others, newest first.
-async function find(env, origin, st, session, num) {
-  const index = await json(env, origin, "/status.json");
-  const ix = index && index[st];
-  if (!ix) return null;
+// {session, one (the session's status.json entry), row, num} for a bill, or null: the session asked for, else the state's
+// main page's session, then the others, newest first.
+async function find(env, origin, st, ix, session, num) {
   const order = session ? [session] : [
     ...Object.keys(ix).filter((s) => ix[s].p === "./"),
     ...Object.keys(ix).filter((s) => ix[s].p !== "./").sort().reverse()];
@@ -50,15 +55,53 @@ async function find(env, origin, st, session, num) {
     const piece = (k) => json(env, origin, `/${st}/data/v/${s}.${one.h.slice(8 * k, 8 * k + 8)}.t${k}.json`);
     let p = await piece(hash(num) % n);
     if (!p) continue;
-    let lead = p.bills[num] ? num : p.alias && p.alias[num];
+    const lead = p.bills[num] ? num : p.alias && p.alias[num];
     if (!lead) continue;
     if (!p.bills[lead]) p = await piece(hash(lead) % n);
-    if (p && p.bills[lead]) return { session: s, page: one.p, row: p.bills[lead], num: lead };
+    if (p && p.bills[lead]) return { session: s, one, row: p.bills[lead], num: lead };
   }
   return null;
 }
 
-function page({ title, desc, image, url, to, name }) {
+// The bill page's record (build_data.py's seo_record()): [full title or "", "What it does", prime sponsors, co-sponsors'
+// count, [[day, step]]], or null.
+async function details(env, origin, st, bill) {
+  const s = bill.one.s;
+  if (!s) return null;
+  const m = s.length / 8, k = hash(bill.num) % m;
+  const p = await json(env, origin, `/${st}/data/v/${bill.session}.${s.slice(8 * k, 8 * k + 8)}.p${k}.json`);
+  return (p && p[bill.num]) || null;
+}
+
+const STYLE = `:root { --ink: #132a2e; --ink2: #46575c; --bg: #f5f7f8; --sheet: #fff; --rule: #dbe3e5; --navy: #00777e; --on: #fff; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) { :root { --ink: #e4eded; --ink2: #a2b3b5; --bg: #0f1515; --sheet: #172020; --rule: #2a3637; --navy: #4cc3be; --on: #0f1515; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.wrap { max-width: 760px; margin: 0 auto; padding: 22px max(18px, env(safe-area-inset-left, 0px)) 48px; }
+a { color: var(--navy); }
+nav { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14.5px; font-weight: 600; }
+nav a { text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+.where { margin: 26px 0 4px; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink2); }
+h1 { margin: 0 0 10px; font-size: 27px; line-height: 1.25; }
+h1 .num { display: block; font: 700 15px/1.4 ui-monospace, "SF Mono", Menlo, monospace; color: var(--ink2); margin-bottom: 4px; }
+.status { margin: 0 0 18px; color: var(--ink2); }
+.status b { color: var(--ink); }
+.btn { display: inline-block; padding: 10px 18px; border-radius: 8px; background: var(--navy); color: var(--on); font-weight: 700; text-decoration: none; }
+.btn:hover { filter: brightness(1.08); }
+.btnline { margin: 0 0 8px; }
+.btnwhy { margin: 0 0 26px; font-size: 14.5px; color: var(--ink2); }
+section { border-top: 1px solid var(--rule); padding: 14px 0 4px; }
+h2 { margin: 0 0 8px; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink2); }
+section p { margin: 0 0 10px; }
+ol { list-style: none; padding: 0; margin: 0 0 10px; }
+ol li { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); gap: 12px; padding: 3px 0; }
+ol time { color: var(--ink2); font-variant-numeric: tabular-nums; }
+.issue { background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: 10px 14px; margin: 0 0 18px; }
+footer { margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--rule); font-size: 14px; color: var(--ink2); }
+@media (max-width: 480px) { h1 { font-size: 23px; } ol li { grid-template-columns: 7.2em minmax(0, 1fr); } }`;
+
+function head({ title, desc, url, image, name, robots = "" }) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -66,6 +109,7 @@ function page({ title, desc, image, url, to, name }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
+${robots}<link rel="canonical" href="${esc(url)}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="State Bill Tracker">
 <meta property="og:title" content="${esc(title)}">
@@ -79,14 +123,49 @@ ${image ? `<meta property="og:image" content="${esc(image)}">
 ` : ""}<meta name="twitter:card" content="${image ? "summary_large_image" : "summary"}">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(desc)}">
-<link rel="canonical" href="${esc(url)}">
-<script>location.replace(${JSON.stringify(to)});</script>
-<noscript><meta http-equiv="refresh" content="0; url=${esc(to)}"></noscript>
-<style>body { font: 16px/1.5 system-ui, sans-serif; color: #132a2e; background: #f5f7f8; margin: 40px auto; max-width: 640px; padding: 0 20px; }
-a { color: #00777e; }</style>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<style>${STYLE}</style>
 </head>
 <body>
-<p><a href="${esc(to)}">${esc(title)}</a></p>
+<div class="wrap">
+<nav aria-label="Site"><a href="/">&larr; State Bill Tracker</a><a href="/your-bills/">Your bills</a><a href="/about/">About</a></nav>`;
+}
+
+function billPage({ st, name, bill, det, issueLine, canon, to, title: ogTitle, desc }) {
+  const [full, short, , last, news, , , , , , , label, , other] = bill.row;
+  const title = (det && det[0]) || short;
+  const what = det && det[1] ? det[1].split("\n").map((p) => `<p>${esc(p)}</p>`).join("") : "";
+  const spons = det && det[2] && det[2].length ? det[2] : [];
+  const cos = (det && det[3]) || 0;
+  const steps = (det && det[4]) || [];
+  const nums = [full, other].filter(Boolean).map(spaced).join(" / ");
+  const where = label || news || "";
+  const sponsLine = spons.length
+    ? `${esc(spons.join(", "))}${cos > 0 ? `, with ${cos.toLocaleString("en-US")} co-sponsor${cos === 1 ? "" : "s"}` : ""}.` : "";
+  const past = bill.one.p !== "./";
+  return `${head({ title: ogTitle, desc, url: canon, image: "", name })}
+<p class="where"><a href="/${st}/" style="color: inherit; text-decoration: none">${esc(name)}</a>${past ? ` · ${esc(String(bill.session))} session` : ""}</p>
+<h1><span class="num">${esc(nums)}</span>${esc(title)}</h1>
+<p class="status">${where ? `<b>${esc(where)}</b>` : ""}${last ? `${where ? " · " : ""}last action ${esc(fmtDay(last))}` : ""}</p>
+${issueLine}<p class="btnline"><a class="btn" href="${esc(to)}">Open in the tracker &rsaquo;</a></p>
+<p class="btnwhy">Follow it, see who decides next, and write to them.</p>
+${what ? `<section><h2>What it does</h2>${what}</section>` : ""}
+${sponsLine ? `<section><h2>Sponsors</h2><p>${sponsLine}</p></section>` : ""}
+${steps.length ? `<section><h2>Steps so far</h2><ol>${steps.map(([d, t]) => `<li><time datetime="${esc(d)}">${esc(fmtDay(d))}</time><span>${esc(t)}</span></li>`).join("")}</ol></section>` : ""}
+<footer><a href="/${st}/">All ${esc(name)} bills</a> · From the legislature's own records, as State Bill Tracker publishes them.</footer>
+</div>
+</body>
+</html>
+`;
+}
+
+function missingPage({ st, name, raw, image }) {
+  return `${head({ title: `${name} bills · State Bill Tracker`, desc: `No ${raw} on file for ${name}: see every bill there.`,
+                   url: `${ROOT}${st}/`, image, name, robots: `<meta name="robots" content="noindex">\n` })}
+<h1 style="margin-top: 26px">No ${esc(raw)} on file for ${esc(name)}</h1>
+<p>It may be from a session this site doesn't cover, or not yet in the records.</p>
+<p class="btnline"><a class="btn" href="/${st}/">See every ${esc(name)} bill &rsaquo;</a></p>
+</div>
 </body>
 </html>
 `;
@@ -97,45 +176,49 @@ export default {
     const url = new URL(request.url);
     const m = NUM.exec(url.pathname);
     if (!m || !NAMES[m[1]]) return env.ASSETS.fetch(request);
-    // (?issue=vouchers: a bill on an issue through one of its sections, shared from that issue: its preview names the section,
-    // from the issue's parts.json, and it opens with the issue's box; 2026-11-25, the owner.)
+    // (?issue=vouchers: a bill on an issue through one of its sections, shared from that issue: its page and preview name
+    // the section, from the issue's parts.json, and the tracker opens with the issue's box; 2026-11-25, the owner.)
     const issue = /^[a-z0-9-]{1,40}$/.test(url.searchParams.get("issue") || "") ? url.searchParams.get("issue") : "";
-    const cache = caches.default, key = new Request(url.origin + url.pathname + (issue ? `?issue=${issue}` : ""));
-    const hit = await cache.match(key);
-    if (hit) return hit;
     const [, st, session, raw] = m;
     const name = NAMES[st], num = baseNum(raw.toUpperCase());
-    const image = `${ROOT}cards/${st}.png`;
-    const bill = await find(env, url.origin, st, session, num).catch(() => null);
+    // The state's sessions, and the version of its data: a cached page is kept only for the same version.
+    const idxRes = await env.ASSETS.fetch(new Request(`${url.origin}/${st}/data/status.json`));
+    const idxText = idxRes.ok ? await idxRes.text() : "";
+    const ix = idxText ? JSON.parse(idxText) : null;
+    const cache = caches.default;
+    const key = new Request(`${url.origin}${url.pathname}?v=${fnv(idxText).toString(36)}${issue ? `&issue=${issue}` : ""}`);
+    const hit = await cache.match(key);
+    if (hit) return hit;
+    const bill = ix ? await find(env, url.origin, st, ix, session, num).catch(() => null) : null;
     let html;
     if (bill) {
-      // A status row: [full number, title, stage, last action's day, latest news, ..., status words (11)] (build_data.py's
-      // write_status()).
-      const [full, title, , last, news, , , , , , , label] = bill.row;
+      const det = await details(env, url.origin, st, bill).catch(() => null);
+      const [full, short, , last, news, , , , , , , label] = bill.row;
+      const title = (det && det[0]) || short;
       const where = label || news || "";
-      const desc = [where, last && `last action ${fmtDay(last)}`].filter(Boolean).join(" · ")
-        + `. See where it is, who decides next, and what to ask them.`;
-      let t = `${full}: ${title} · ${name}`, d = desc;
-      let canon = `${ROOT}${st}/bill/${session ? `${session}/` : ""}${bill.num}`;
-      let to = `/${st}/${bill.page === "./" ? "" : bill.page}#${bill.num}&share`;
+      let t = `${full}: ${cut(title, 110)} · ${name}`;
+      let d = [where, last && `last action ${fmtDay(last)}`].filter(Boolean).join(" · ") + ". See where it is, who decides next, and what to ask them.";
+      // The bill's own address: its session in it unless it's the state's main page's.
+      let canon = `${ROOT}${st}/bill/${bill.one.p === "./" ? "" : `${bill.session}/`}${bill.num}`;
+      let to = `/${st}/${bill.one.p === "./" ? "" : bill.one.p}#${bill.num}&share`;
+      let issueLine = "";
       const part = issue ? await json(env, url.origin, `/issues/${issue}/parts.json`).catch(() => null) : null;
       const sec = part && part.bills && part.bills[`${st}:${bill.session}:${bill.num}`];
       if (sec) {
-        const short = String(part.short || part.name || issue);
-        t = `${full} · ${short[0].toUpperCase()}${short.slice(1)} section: ${cut(sec, 140)}`;
-        d = `${where || "On the issue"}. One part of a larger bill: ${title}.`;
+        const shortName = String(part.short || part.name || issue);
+        t = `${full} · ${shortName[0].toUpperCase()}${shortName.slice(1)} section: ${cut(sec, 140)}`;
+        d = `${where || "On the issue"}. One part of a larger bill: ${cut(title, 160)}.`;
         canon += `?issue=${issue}`;
         to += `&issue=${issue}`;
+        issueLine = `<p class="issue"><b>On ${esc(shortName)}:</b> ${esc(sec)}</p>\n`;
       }
-      // (No image for a bill: the title and status are the preview, a compact card, not the state's big banner; 2026-11-24,
-      // the owner. The state's card stays for an unknown number, which goes to the state's page.)
-      html = page({ title: t, desc: d, image: "", url: canon, to, name });
+      html = billPage({ st, name, bill, det, issueLine, canon, to, title: t, desc: d });
     } else {
-      html = page({ title: `${name} bills · State Bill Tracker`, desc: `No ${raw.toUpperCase()} on file for ${name}: see every bill there.`,
-                    image, url: `${ROOT}${st}/`, to: `/${st}/`, name });
+      html = missingPage({ st, name, raw: raw.toUpperCase(), image: `${ROOT}cards/${st}.png` });
     }
-    const res = new Response(html, { status: bill ? 200 : 404, headers: { "content-type": "text/html; charset=utf-8", "cache-control": CACHE } });
+    const res = new Response(html, { status: bill ? 200 : 404, headers: { "content-type": "text/html; charset=utf-8", "cache-control": bill ? KEEP : CACHE } });
     if (bill) await cache.put(key, res.clone()).catch(() => {});
+    if (bill) res.headers.set("cache-control", CACHE);
     return res;
   },
 };
