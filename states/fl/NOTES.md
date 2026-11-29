@@ -96,3 +96,11 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   591 of 1,809 pages are downloaded), so they stay two records; titles can't stand in ("Vessels", "Data Centers" are
   shared by bills that aren't companions: about 70% of the House and Senate pairs alone with their title aren't paired by the histories),
   and the light history (2018-22) stays unpaired: its sessions count bills about a fifth higher than 2024-26's (2022: 1,788).
+- **Light history's companions (code ready 2026-11-29, files not yet rewritten).** Open States' bulk actions carry the
+  same substitution and "companion bill(s) passed, see" lines as flsenate.gov's histories, so states/fl/light.py's
+  `records()` now reads them before dropping or cutting them and pairs with convert.py's own `companion_links()` and
+  `twins()`. Checked on the bulk files on hand: 2024's gives exactly the converter's 261 pairs (none more, none fewer);
+  2025's 223 of the converter's 225, none it lacks (HJR 1215/SJR 318 and HJR 5019/SJR 1908 missed); 2023's 295 pairs
+  (1,690 bills -> 1,395); laws 341 and 299 and vetoes 7 and 14 unchanged. The 2018-22 files were written before this and
+  their bulk files aren't on this computer (data.openstates.org): rewrite them with `gh workflow run light-history.yml -f
+  state=fl -f redo=true` and compare the counts (bills should fall about a sixth, laws and vetoes not at all).

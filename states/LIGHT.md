@@ -11,8 +11,9 @@ with the same exclusions (local "place" bills, shells, issues.EXCLUDE). Sponsors
 else from the full sessions where a name has one party. Status words are billfacts.js's from the stage and key dates
 (no actions: "Died in committee", "Became law"). Each bill links to the legislature's own page from the profile's
 `STATE.billUrl(number, session)` (lists_pages/billurls.js), or to nothing where that gives no page for an old session
-(Arizona, Delaware, Georgia, Michigan, Montana, Nevada, South Dakota and Missouri's Senate: a search page; Rhode Island:
-LegiScan, not the legislature). issues_site.py counts these years with the rest, from 2015 as one range ("All years",
+(Arizona, Delaware, Georgia, Michigan, Montana, Nevada, South Dakota and Missouri's Senate: a search page). A
+profile whose `billUrl` is an aggregator's can name the legislature's own document as `STATE.oldBillUrl()`: Rhode Island's
+bill text as introduced on webserver.rilegislature.gov (2026-11-29). issues_site.py counts these years with the rest, from 2015 as one range ("All years",
 the default, or one year from the year menu), their bills striped in the chart. Unlike
 Statistics, the issue pages take light sessions past a gap (`load_light(skip=...)`): each year there stands alone, while
 Statistics and Trends would pool far-apart sessions as if they followed each other.

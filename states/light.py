@@ -20,7 +20,9 @@ FORMAT = 1
 # out). Each version keeps its number, sponsor, district and counts, not its history.
 KEEP = ("nums", "title", "summary", "stage", "passedS", "passedA", "passedIn", "first", "last", "keyDates", "firstComms",
         "commFate", "comms", "topics", "mainTopic", "narrow", "shell", "budget", "ballot", "chapter", "local", "places", "cosp",
-        "what")
+        "what",
+        # (Companions a hook or converter made one record, states/twins.py: the second law and its number, a pair vetoed.)
+        "twinLaws", "chapter2", "twinVetoes")
 VERS_KEEP = ("p", "sponsor", "district", "primes", "cosp", "statusDesc")
 SUMMARY_MAX = 600
 

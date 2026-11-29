@@ -35,6 +35,15 @@ const STATE = {
 
   // Each bill's page on LegiScan (v.link). The General Assembly's bill status site has no page per bill to link to.
   billUrl: (p, session = DATA.session) => `https://legiscan.com/RI/bill/${p}/${session}`,
+  // An older bill (the issue pages' earlier years, lists_pages/billurls.js): the General Assembly's own text as
+  // introduced, webserver.rilegislature.gov/BillText/BillText15/HouseText15/H5008.pdf (Senate numbers four digits,
+  // SenateText15/S0022.pdf; checked 2026-11-29 on those two and 2022's H7001, no robots.txt there).
+  oldBillUrl(p, session = DATA.session) {
+    const m = /^([HS])(\d+)$/.exec(p || "");
+    if (!m) return "";
+    const yy = String(session).slice(-2);
+    return `https://webserver.rilegislature.gov/BillText/BillText${yy}/${m[1] === "H" ? "House" : "Senate"}Text${yy}/${m[1]}${m[2].padStart(4, "0")}.pdf`;
+  },
   textLinks(b) {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
     return b.vers.map((v) => link(v.link || `https://legiscan.com/RI/bill/${v.p}/${DATA.session}`, `${esc(v.p)}: status, text and votes on LegiScan`)).join("<br>") +

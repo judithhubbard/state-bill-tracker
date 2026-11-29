@@ -18,7 +18,14 @@ const session = +input.session, current = +input.current;
 const S = BillFacts.runProfile(input.profile, session, { c: false, u: false });
 const C = BillFacts.runProfile(input.profile, current, { c: true, u: false });
 if (!S || !C) { console.error("billurls.js: the profile didn't run"); process.exit(1); }
-const url = (X, p, s) => { try { return typeof X.billUrl === "function" ? String(X.billUrl(p, s) || "") : ""; } catch (e) { return ""; } };
+// (A profile whose billUrl is an aggregator's may name the legislature's own document for an older bill as oldBillUrl:
+// Rhode Island's bill text as introduced, 2026-11-29.)
+const url = (X, p, s) => {
+  try {
+    const f = typeof X.oldBillUrl === "function" ? X.oldBillUrl : X.billUrl;
+    return typeof f === "function" ? String(f(p, s) || "") : "";
+  } catch (e) { return ""; }
+};
 // Another bill's number: the last run of digits plus one ("HB0109" -> "HB0110").
 const other = (p) => p.replace(/(\d+)(?!.*\d)/, (d) => String(+d + 1).padStart(d.length, "0"));
 const out = (input.nums || []).map((p) => {

@@ -81,4 +81,9 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   and 411) = 302; 305; 360 + 6 = 366 (the site's counts before). The field marks only some companions: same-titled House
   and Senate bills it doesn't pair (the budgets, HB 134 and SB 67 of 2024; about 60-85 a year) stay two records, and the
   light history (2015-22) is unpaired (titles can't stand in), so its sessions count bills about a tenth higher (2022: 873).
+  The light files (written 2026-11-24, before `twins()`) keep no companion field, and their source isn't on this computer.
+  states/al/light.py runs the converter's own `load_session()`, which now pairs by `companionInstrumentNbr`, and
+  states/light.py keeps "twinLaws"/"chapter2"/"twinVetoes" (2026-11-29), so `gh workflow run light-history.yml -f
+  state=al -f redo=true` pairs them if ALISON's lists for 2015-22 fill the field (not checked: the field may be empty in
+  older sessions, which leaves them unpaired, never wrongly paired). Compare laws per year before and after.
   `STATE.endedNote()` reads only the lead's own lines (a paired companion's "Indefinitely postponed" isn't the record's).

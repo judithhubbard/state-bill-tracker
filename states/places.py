@@ -11,6 +11,13 @@ since a visitor's place is a county (or a town, tied to its counties the same wa
 Bills that reach beyond the places they name stay statewide (no places): "statewide", "each county", "other than ...",
 "except ...", "including ..." (a list of examples), "certain counties", and any bill naming more than MAX_PLACES places.
 A wrong hide is worse than a missed one, so when in doubt a bill has no places.
+
+A local bill (narrow "place") whose title names its place without saying it's a place gets loose_places() (2026-11-29,
+only in LOOSE_STATES, each read): Minnesota's "Woodbury" and "Vergas authorized to ...", Tennessee's private acts from
+the summary's "relative to the Town of Viola.", Rhode Island's "Authorizes Cranston to ...", Georgia's new cities
+("Mableton, City of; ..."), and a name opening or ending the title when the place is in the sponsor's district's counties
+(district_counties()). Read on 2023-26 bills: MN 275 newly placed, TN 112, LA 21, GA 6, RI 3, AL 1; samples of 30 (all
+where fewer) right.
 """
 import functools, json, os, re
 
@@ -291,14 +298,160 @@ def town_counties(st, towns):
     return out
 
 
+@functools.lru_cache(maxsize=None)
+def district_counties(st):
+    """{("H" | "S", district): {county labels}} from the state's data/<st>/district_towns.json (each town and the districts
+    covering it: [name, county, senate [[d, %]], house [[d, %]]]), the towns tied to counties as town_counties() ties
+    them. Districts with no town listed (rural ones in some states) are missing: a bill of theirs isn't checked, so
+    isn't tied."""
+    path = os.path.join(HERE, "..", "data", st, "district_towns.json")
+    try:
+        with open(path) as f:
+            towns = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    tied = town_counties(st, [t[:2] for t in towns if isinstance(t, list) and t])
+    out = {}
+    for t in towns:
+        if not isinstance(t, list) or len(t) < 3:
+            continue
+        cs = tied.get(f"{t[0]}|{t[1] if len(t) > 1 else ''}") or []
+        for h, i in (("S", 2), ("H", 3)):
+            for x in (t[i] if len(t) > i and isinstance(t[i], list) else []):
+                if isinstance(x, list) and x and x[0]:
+                    out.setdefault((h, int(x[0])), set()).update(cs)
+    return out
+
+
+def _sponsor_counties(st, r):
+    """The counties of the sponsor's district (the first version's), or None when that isn't known."""
+    v = (r.get("vers") or [{}])[0]
+    d, num = v.get("district"), (v.get("p") or (r.get("nums") or [""])[0] or "")
+    if not d or not isinstance(d, int) or not num:
+        return None
+    return district_counties(st).get(("S" if num[:1] == "S" else "H", d)) or None
+
+
+# A local bill's title that names its place on its own, after the patterns above found none (2026-11-29):
+# - the title is the place's name alone ("Woodbury", "Taconite and Pengilly": Minnesota's House titles), or the name then
+#   "authorized" or a local tax ("Vergas authorized to impose local sales and use tax", "St. Paul local sales tax
+#   extended"), or "Authorizes Cranston to ..." (Rhode Island);
+# - Tennessee's private acts, "Subject to local approval, ...": the record's summary is the act's formal title, which ends
+#   "relative to the charter of Ashland City." / "relative to Madison County.";
+# - a name opening the title before other words ("Duluth International Airport ...", "New Orleans Sewerage and Water
+#   Board"), or ending it ("... District in New Orleans"), only when the place is in the sponsor's district's counties
+#   (district_counties()): "Walker West Music Academy funding" (St. Paul's) isn't about Walker, Cass County.
+# A name the Census table has as more than one place (two Rush Townships) isn't taken here.
+# The states whose newly placed bills were read (2026-11-29: 30 a state, or all where fewer, all right); another state is
+# added once its own sample has been read.
+LOOSE_STATES = {"mn", "tn", "la", "al", "ga", "ri"}
+STRONG_AFTER = re.compile(r"^\s*(?:authorized|authorization|local (?:sales|option|lodging|food)|lodging tax|sales tax)\b", re.I)
+NOT_AFTER = re.compile(r"^\s*(?:,|&|and\b|or\b|/|-\s*[A-Z])|^\s*(?:State )?(?:University|College|Community and Technical College|"
+                       r"Technical College|Community College)\b"
+                       # (an area or region named for its city: "Baton Rouge Area Chamber of Commerce")
+                       r"|^\s*(?i:area|regional|region)\b")
+# Place names that are also words a title opens with ("Delta Agriculture Research and Sustainability District",
+# Louisiana's village of Delta): taken only as a whole title or before a strong word.
+WORDISH = {"Delta", "Central", "Gulf", "Coastal", "Union", "Liberty", "Commerce", "Independence", "Enterprise", "Unity",
+           "Harmony", "Friendship", "Industry", "Energy", "Progress", "Victory", "Welcome", "Hope", "Plain", "Plains",
+           "Prairie", "Mountain", "Valley", "Bay", "Lake", "River", "Springs", "Island", "North", "South", "East", "West",
+           "Northeast", "Northwest", "Southeast", "Southwest", "Midway", "Grant", "Justice", "Security", "Opportunity",
+           "Promise", "Success", "Freedom", "Pleasant", "Fairview", "Center", "Lincoln", "Washington", "Jackson",
+           "Jefferson", "Franklin", "Madison", "Marion", "Monroe", "Clay", "Hamilton", "Lee", "Grant", "Wayne"}
+
+
+def _one_place(st, name):
+    """The counties of a name that is one place in the state (a city, town or county), else None."""
+    _, cb, places = table(st)
+    key = _key(st, name)
+    ks = [cs for k, cs in places.get(key, []) if k != "CDP"]
+    county = _county(st, name)
+    if len(ks) == 1 and not county:
+        return sorted(set(ks[0])) or None
+    if not ks and county:
+        return [county]
+    return None
+
+
+@functools.lru_cache(maxsize=None)
+def _loose_patterns(st):
+    cs, cb, places = table(st)
+    names = {n for n, ks in places.items() if any(k != "CDP" for k, _ in ks)} | set(cb)
+    N = _alt(names, fold=False)
+    end = r"(?![\w'-])"
+    # (A city incorporated since the 2020 census is a Census-designated place in the table: "Mableton, City of", 2022.)
+    cdp = {n for n, ks in places.items() if all(k == "CDP" for k, _ in ks)}
+    D = _alt(cdp, fold=False)
+    return {
+        # (and "Hampton City of; ...", Georgia's form with its comma left out)
+        "new_city": re.compile(rf"^(?:({D}|{N}),? (?:City|Town) of\b|(?:City|Town) of ({D}){end})"),
+        "lead": re.compile(rf"^(?:The )?({N})(?: ({COUNTY_WORDS}))?{end}(.*)$", re.S),
+        "pair": re.compile(rf"^\s*(?:and|&)\s+({N})\s*\.?\s*$"),
+        "authorizes": re.compile(rf"^Authorizes (?:the (?:City|Town) of )?({N}) to\b"),
+        "tail": re.compile(rf"\b(?:in|of) (?:the (?:City|Town) of )?({N})\s*\.?\s*$"),
+        "relative": re.compile(r"\brelative to ((?:(?!\brelative to\b).){3,120}?)\.?\s*$", re.I | re.S),
+    }
+
+
+def loose_places(st, r):
+    """A local bill's counties where its title names its place without saying it's a place (above), or []."""
+    title = (r.get("title") or "").strip()
+    if not title or REACHES_BEYOND.search(title):
+        return []
+    L = _loose_patterns(st)
+    m = L["relative"].search(r.get("summary") or "")
+    if m and re.match(r"^Subject to local approval\b", title) and not REACHES_BEYOND.search(m.group(1)):
+        got = places_of(st, m.group(1))
+        if got:
+            return got
+    m = L["authorizes"].match(title)
+    if m:
+        return _one_place(st, m.group(1)) or []
+    m = L["new_city"].match(title)
+    if m:
+        name = m.group(1) or m.group(2)
+        got = _one_place(st, name)
+        if got:
+            return got
+        ks = table(st)[2].get(name) or []
+        return sorted(ks[0][1]) if len(ks) == 1 and ks[0][0] == "CDP" and len(ks[0][1]) <= MAX_COUNTIES else []
+    m = L["lead"].match(title)
+    if m:
+        name = m.group(1) + (f" {m.group(2)}" if m.group(2) else "")
+        got, rest = _one_place(st, name), m.group(3)
+        if got:
+            if not rest.strip(" .") or STRONG_AFTER.match(rest):
+                return got
+            p = L["pair"].match(rest)
+            if p:
+                other = _one_place(st, p.group(1))
+                return sorted(set(got) | set(other)) if other and len(set(got) | set(other)) <= MAX_COUNTIES else []
+            # (Not "Minneapolis and St. Paul; ...", a list read as its first name, nor a state college or university
+            # named for its city: "St. Cloud State University campus improvement".)
+            if NOT_AFTER.match(rest) or (m.group(1) in WORDISH and not m.group(2)):
+                return []
+            mine = _sponsor_counties(st, r)
+            if mine and set(got) & mine:
+                return got
+            return []
+    m = L["tail"].search(title)
+    if m:
+        got, mine = _one_place(st, m.group(1)), _sponsor_counties(st, r)
+        if got and mine and set(got) & mine and m.group(1) not in WORDISH:
+            return got
+    return []
+
+
 def fill(st, recs):
-    """Fill each record's "places" from its title where the converter left none. Returns how many were filled."""
+    """Fill each record's "places" from its title where the converter left none, and for a local bill (narrow "place")
+    whose title the patterns don't place, from loose_places(). Returns how many were filled."""
     if st in ("ny", "us", "dc") or not table(st)[0]:
         return 0
     n = 0
     for r in recs:
         if not r.get("places"):
-            got = places_of(st, r.get("title") or "", r.get("narrow") == "place")
+            local = r.get("narrow") == "place"
+            got = places_of(st, r.get("title") or "", local) or (loose_places(st, r) if local and st in LOOSE_STATES else [])
             if got:
                 r["places"] = got
                 n += 1

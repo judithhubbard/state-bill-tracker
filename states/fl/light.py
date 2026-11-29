@@ -22,7 +22,13 @@ What the shared reader can't know about Florida's records of these years (2026-1
 - The Senate (and in these years the House) refers a bill to all its committees in one line, "Referred to Civil Justice
   Subcommittee; Justice Appropriations Subcommittee; Judiciary Committee": one referral each, named as the converter
   names them (comm_name()), so the first committee and the topics come from each committee's name.
-- The law's chapter is its own "Chapter No. 2020-12" line (a string, as the converter's), not a companion's "(Ch. ...)"."""
+- The law's chapter is its own "Chapter No. 2020-12" line (a string, as the converter's), not a companion's "(Ch. ...)".
+- Companions as one record (2026-11-29, as the newer sessions': states/twins.py). Open States' actions carry the lines
+  flsenate.gov's histories do ("Substituted for CS/SB 1346", "Substituted CS/HB 1195", "Laid on Table, companion bill(s)
+  passed, see CS/SB 158 (Ch. 2024-110)"), so the pairs come from those lines, read before they're dropped or cut above,
+  by the converter's own companion_links() and twins(). Checked on 2023's and 2024's bulk files against the converter's
+  pairs from flsenate.gov (states/fl/NOTES.md). Never by title: most of these years' same-title House and Senate bills
+  aren't companions ("Vessels", "Data Centers")."""
 import json, os, re
 
 from states import openstates_records as O
@@ -48,16 +54,20 @@ def project_bill(num):
 
 
 def records(session, data, P):
-    from states.fl.convert import LOCAL_TITLE, comm_name
+    from states.fl.convert import LOCAL_TITLE, comm_name, companion_links, twins
     path = os.path.join(data, "openstates_bills.json")
     with open(path, encoding="utf-8") as f:
         d = json.load(f)
-    kept, chapters, local = [], {}, set()
+    kept, chapters, local, links, n_acts = [], {}, set(), {}, {}
     for b in d.get("bills") or []:
         num = b.get("identifier") or ""
         acts = b.get("actions") or []
         if project_bill(num) or re.match(r"[HS]PB\b", num) or any(LEFT_OUT.match(a.get("description") or "") for a in acts):
             continue
+        key = re.sub(r"\s+", "", num)
+        # (The companion lines, read before they're dropped or cut: the pairs, at the end.)
+        links[key] = companion_links({"actions": [(None, None, (a.get("description") or "").strip()) for a in acts]})
+        n_acts[key] = len(acts)
         b["actions"] = [dict(a, description=COMPANION.split(a.get("description") or "", 1)[0]) for a in acts
                         if not NOT_THIS_BILL.search(a.get("description") or "")]
         split = []
@@ -73,7 +83,6 @@ def records(session, data, P):
         for a in b["actions"]:
             if PASSAGE.match(a.get("description") or "") and "passage" not in (a.get("classification") or []):
                 a["classification"] = list(a.get("classification") or []) + ["passage"]
-        key = re.sub(r"\s+", "", num)
         ch = [m.group(1) for a in b["actions"] if (m := OWN_CHAPTER.match(a.get("description") or ""))]
         if ch:
             chapters[key] = ch[-1]
@@ -93,4 +102,13 @@ def records(session, data, P):
         if r.get("narrow") == "place":
             r["local"] = True
         r["chapter"] = chapters.get(key) if r["stage"] == 5 else None
+    # Companions as one record, by the converter's rule (twins(): the lead the one that got further, then the one with
+    # more actions). A pair that both became law keeps its second law in "twinLaws" (states/light.py's KEEP).
+    index = {r["nums"][0]: i for i, r in enumerate(recs)}
+    for r in recs:
+        r["vers"][0]["actions"] = [None] * n_acts.get(r["nums"][0], 0)
+    recs = twins(session, recs, index, {k: v for k, v in links.items() if k in index})[0]
+    for r in recs:
+        for v in r["vers"]:
+            v.pop("actions", None)
     return recs, parties

@@ -714,6 +714,11 @@ notes before changing its code. Shared notes on the LegiScan states are in state
   take their page's "Counties" line instead (states/nc/convert.py's bill_places()). Places make a bill narrow
   (narrow_bill()), so they leave the odds and /compare/ counts as New York's do. Precision read 2026-11-29: 30 tagged
   titles each in CA, PA, NJ, VA, MI, GA, NC 30/30, TX 29/30. data_check LOOKs at each session's share with samples.
+  Local bills whose title names a place bare (`loose_places()`, 2026-11-29, only `LOOSE_STATES`: MN, TN, LA, AL, GA, RI):
+  a title that is the name alone or the name then "authorized"/a local tax, TN's private acts from the summary's "relative
+  to the Town of X.", "Authorizes Cranston to", new cities "Mableton, City of", and a name opening or ending the title
+  only when the place is in the sponsor's district's counties (`district_counties()`, from data/<st>/district_towns.json).
+  MN +275, TN +112, LA +21, GA +6, RI +3, AL +1; samples read all right. Add a state only after reading its sample.
 - **Bills that passed inside a larger bill (2026-11-26, the owner):** `states/part_of.py` marks a bill that didn't reach
   the governor whose contents became law in a same-session law: its own record says so (NE "Provisions/portions of LB80
   amended into LB814", VA "Incorporated by Courts of Justice (HB1912-...)", CT "INCORPORATED IN" + the bill's column, WV's
@@ -733,7 +738,9 @@ notes before changing its code. Shared notes on the LegiScan states are in state
   "companion bill(s) passed, see", AL's companionInstrumentNbr; never two that reached the governor with different
   results, nor two laws whose words differ (alike() < 0.4). The further bill leads; both numbers answer. "twinLaws" (a law
   that is two chapters), "twinVetoes", outcomes()' seventh count (pairs; the odds note says so where no pair both became
-  law). Light history: MD and TX paired by title, FL and AL left unpaired (titles don't fit). data_check's check_twins()
+  law). Light history: MD and TX paired by title; FL by its Open States actions' substitution lines (states/fl/light.py,
+  2026-11-29, checked against 2024-25's converter pairs) and AL by the converter's own field, both once their files are
+  rewritten (light-history.yml with redo; states/light.py's KEEP now keeps "twinLaws", "chapter2", "twinVetoes"). data_check's check_twins()
   LOOKs at each converter's counts (`TW.STATS`) and FAILs on a pair from one house or a number in two records. Each
   state's NOTES.md has its counts.
 - **Bill links with their own previews (2026-11-24, approved by the owner):** "Copy link to share this bill" (`billLink()`)

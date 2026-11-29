@@ -62,3 +62,8 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   house, 2003 on), bill text at webserver.rilegislature.gov/BillText<yy>/ (no robots.txt; one PDF a bill and version), and
   the House and Senate Journals on www (/journals/). LegiScan already has member-by-member roll calls and texts, so these
   would replace only what works; replacing LegiScan needs status.rilegislature.gov.
+- **Older bills' links (2026-11-29):** the issue pages' earlier years (2015-22) link each bill to its text as introduced on
+  webserver.rilegislature.gov, `STATE.oldBillUrl()` (lists_pages/billurls.js prefers it to `billUrl`, LegiScan's, which it
+  leaves out): BillText/BillText15/HouseText15/H5008.pdf, SenateText15/S0022.pdf (Senate numbers four digits). Checked on
+  those two (2015, the right bills) and 2022's H 7001 (filed 2022-01-06); the server has no robots.txt. The status
+  site has no page per bill, so the text is the General Assembly's own page for an old bill.

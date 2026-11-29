@@ -89,8 +89,8 @@ in CLAUDE.md's launch checklist.
 - **Issue pages back to 2015: left over** (built 2026-11-29: states/LIGHT.md "Issue pages", CLAUDE.md "Earlier
   years"). After the first publish: check each early year's state count on GitHub (local data lacked 2023 for the
   one-year states, so locally only 18-34 states had early years). Statistics still skips light sessions past a gap (CO's
-  2017-22, whose pages begin 2024; the issue pages show them). Owner to decide: Rhode Island's links (its profile links
-  LegiScan, so older bills show no link). Minimum wage's rule picks up bills that only mention it (prisoners' pay, noncompetes for low-wage workers: 26 of
+  2017-22, whose pages begin 2024; the issue pages show them). Rhode Island's older bills now link to their text as
+  introduced on webserver.rilegislature.gov (2026-11-29, `STATE.oldBillUrl()`; states/ri/NOTES.md). Minimum wage's rule picks up bills that only mention it (prisoners' pay, noncompetes for low-wage workers: 26 of
   30 right in the earlier years), as in later years.
 - **Watching a search or an issue** (owner: on hold, 2026-11-26; wants more thought on how it fits the watchlist).
   Draft design: a watched search/issue is a feed of candidates, not a second watchlist. "Follow this issue" on issue
@@ -115,7 +115,10 @@ in CLAUDE.md's launch checklist.
   watched bill, say when it was folded into another and follow the new bill (watchlist news, "now part of SB 5").
 - **Twin bills in other states** (Virginia 2026-11-26; TX, MD, FL, AL done 2026-11-29: states/twins.py, each state's
   NOTES.md). Left: other states with a companion field or wording (look for one), or Virginia's text rule where none;
-  FL's and AL's light history unpaired (their sessions before 2023 count bills a fifth / a tenth higher); FL companions
+  FL's and AL's light history: code ready 2026-11-29 (FL from Open States' substitution lines, checked against 2024-25;
+  AL from the converter's field), files still unpaired until rewritten: `gh workflow run light-history.yml -f state=fl
+  -f redo=true`, then al; compare bills (FL about a sixth fewer) and laws (unchanged), and whether AL's old lists fill
+  companionInstrumentNbr at all; FL companions
   that both died aren't named in histories (the bill pages' Related Bills table would, if all pages were read);
   vetoes of pairs both vetoed count once (VA 2024: 154 + 47, MD 2025: 21 + 8): Statistics' Sessions table says so in the
   Vetoed cell's tip since 2026-11-29 ("201 vetoes, counting each pair once: 154", outcomes()' eighth count); /compare/
@@ -128,10 +131,12 @@ in CLAUDE.md's launch checklist.
   voters). Delaware's explainer says "the Legislature"; CT and HI's alternative routes drawn as one passage.
 - **Bills about one place: what's left** (done 2026-11-29: states/places.py ties bills to counties from their titles in
   every state but New York, Congress and DC, about 10,600 bills in all; North Carolina's local bills from their pages'
-  "Counties" line; farAway() keeps local bills whose place isn't known). Left: local bills whose title names no place
-  (TN "Subject to local approval, ...", 135; MN 557, mostly city names alone without ";"; LA 119; AL 59; GA 54 (cities
-  incorporated after 2020: Mulberry, Mableton)), places by bare name in statewide-looking titles (RI "Authorizes
-  Cranston to ..."), Oklahoma County bills (left out on purpose: its titles name state acts "Oklahoma County ... Act"),
+  "Counties" line; farAway() keeps local bills whose place isn't known). 2026-11-29: `loose_places()` placed MN 275, TN
+  112, LA 21, GA 6 (Mableton), RI 3 (Cranston), AL 1 more (states/places.py; samples all right). Left: local bills with no
+  place still (MN 282: lists "Minneapolis and St. Paul", "... Area ..." names, names opening a title with no sponsor
+  district; TN 23; LA 97, mostly "Provides for the ... District"; AL 54, mostly "Class 2 municipalities" (a population
+  class: could map to the city); GA 48 (Mulberry isn't in the Census table; authorities and judicial circuits); RI 41
+  (fire and school districts)); other states' local bills (add to LOOSE_STATES after reading a sample), Oklahoma County bills (left out on purpose: its titles name state acts "Oklahoma County ... Act"),
   abbreviations ("King & Queen County", "St. Mary's" for the Census's "St. Marys"). Summaries aren't read (they mention
   places in passing). Other states' own county fields, as North Carolina's, would beat titles: not looked for yet.
 - **Arizona 2023-24 chapter numbers**: Open States' records have none (data_check's CHAPTER_GAPS marks it a known gap).
