@@ -674,8 +674,14 @@ notes before changing its code. Shared notes on the LegiScan states are in state
   single-bill view (`soloOn()`: the site's home link, the state's name, the bill, "See all <state> bills"). Plain
   /<st>/#<NUM> still opens the bill in the tracker. Cached an hour; one Function request per preview or click.
   **Since 2026-11-28 (the owner's choice, notes/seo-plan.md) it's a real page, not a redirect**, so search engines index
-  every bill: number(s), title, status words, "What it does", sponsors, the main steps, and "Open in the tracker ›"
-  (/<st>/#<NUM>&share). Its details come from build_data.py's seo_record() (status_inputs(); "What it does" from the
+  every bill: number(s), title, status words, "What it does", sponsors, the main steps. **It is the state's own tracker
+  page** (the bill's session's page, read from the site's files by the Function and rewritten with HTMLRewriter: no extra
+  click, the owner, 2026-11-28): the bill's title, description, canonical and preview tags (no image), schema.org
+  Legislation JSON-LD, html.solo, a `<base href="/<st>/">` (the page's files are relative) and a tiny script setting
+  `#<NUM>&share` before the tracker reads the address, so it opens the bill on its own and soloAddress() puts
+  /<st>/bill/<NUM> back in the address bar; the bill's words go in #frameLoad (shown until the page is ready), so a crawler
+  reads them without JavaScript. soloOn() guards on .solofoot, not the class the Function sets. If the state's page can't
+  be read, billPage(): a small page of its own with "Open in the tracker ›". Its details come from build_data.py's seo_record() (status_inputs(); "What it does" from the
   record's summary, else bill_texts()'s statement), written beside the status pieces as data/v/<session>.<hash>.p<k>.json
   (about 30 KB gzipped each, SEO_GZ; the state's own data/status.json lists their hashes as "s", left out of /status.json).
   Per request the Function reads the state's data/status.json, the bill's status piece (twice when the number is an alias)

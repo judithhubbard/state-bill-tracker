@@ -2067,8 +2067,10 @@ function soloAddress(b) {
     history.replaceState(history.state, "", u.pathname + u.search);
   } catch (e) {}
 }
+// (The bill's own address, /ny/bill/S7421, is served with html.solo already set, so the page doesn't change shape when the
+// script starts: lists_pages/bill_worker.js. So the guard is the "See all" line, not the class.)
 function soloOn() {
-  if (document.documentElement.classList.contains("solo")) return;
+  if (document.querySelector(".solofoot")) return;
   document.documentElement.classList.add("solo");
   const all = document.createElement("p");
   all.className = "solofoot";
