@@ -147,6 +147,13 @@ if __name__ == "__main__":
                 hro.main(year, minutes=8)
             except Exception as e:  # never holds the run back
                 print(f"floor reports {year}: failed ({type(e).__name__}: {e})")
+    from states.tx import chapters  # laws' session-law chapters, from the Legislative Reference Library (each read once)
+    for year in range(CURRENT, FIRST - 1, -2):
+        if os.path.isdir(os.path.join(P.DATA, P.code_of(year), "billhistory")):
+            try:
+                chapters.main(year, minutes=4)
+            except Exception as e:  # never holds the run back
+                print(f"chapters {year}: failed ({type(e).__name__}: {e})")
     from states.tx import vetoes  # the governor's scanned veto proclamations no journal prints (OCR)
     try:
         vetoes.main(minutes=8)

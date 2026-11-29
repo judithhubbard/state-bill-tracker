@@ -121,3 +121,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   "Modifies provisions relating to gender transition procedures"); 907 of 2,494 (2024), 979 of 2,592 (2025) and 1,146 of
   3,055 (2026) were only the title again and are left out; no issue or trend match changed. Ones that add something
   ("Missouri national guard" for 'Establishes the "Defend the Guard Act"', "Withdrawn") stay.
+- **No chapter numbers (2026-11-28):** Missouri's session laws are cited by year and bill ("L. 2025 H.B. 495"), not by
+  chapter, so laws show none; data_check's chapters comparison has nothing to compare.

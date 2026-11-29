@@ -671,6 +671,20 @@ def check(state):
         if len(laws) >= 20:
             laws_ch[s] = (sum(1 for r in laws if r.get("chapter")) / len(laws), len(laws))
     against_others("laws with a chapter or act number", laws_ch, known=CHAPTER_GAPS.get(state, ()))
+    # Laws with no day for the governor's action where the state's other sessions have one for (nearly) every law: VA's
+    # HB 329 of 2026 (the governor's recommendations adopted, then only "Acts of Assembly Chapter text") showed
+    # "Signed into law · Chapter 1111 ·" with no date (2026-11-28). The per-session LOOK above lists them; this fails a
+    # recent session when more than 1% of its laws have none while the state's best session dates 99% or more.
+    dated = {}
+    for s, recs in loaded.items():
+        laws = [r for r in recs if r["stage"] == 5]
+        if len(laws) >= 20:
+            dated[s] = (sum(1 for r in laws if r["keyDates"][5]) / len(laws), len(laws))
+    if dated and max(x for x, _ in dated.values()) >= 0.99:
+        for s, (x, n) in sorted(dated.items()):
+            if x < 1:
+                say(state, "FAIL" if x < 0.99 and s >= date.today().year - 2 else "LOOK",
+                    f"{s}: laws with the governor's action's day {100 * x:.1f}% of {n} (other sessions date nearly all)")
     # Split floor votes (ayes and noes both) that name members, house by house: unanimous votes are left out, since a
     # state may list only the members who didn't vote yes (DC: 2025-26's votes were more often unanimous with everyone
     # present, so fewer named anyone at all, 27% against 54%, with every member accounted for).

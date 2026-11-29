@@ -357,6 +357,39 @@ def line_day(x, read):
     return sd or occ
 
 
+_CHAPTERS = {}
+
+
+def chapters():
+    """{(year, "HB2261"): 2}: the Session Laws of Kansas chapters, from the Secretary of State's pages fetch.py keeps."""
+    if not _CHAPTERS:
+        for name in ("session-laws.html", "session-laws-archive.html"):
+            try:
+                t = open(os.path.join(P.DATA, name), encoding="utf-8", errors="replace").read()
+            except OSError:
+                continue
+            # Each row names its bill four times: the chapter page's file name (Chapter-51-HB-2520.html), its title,
+            # the link's words ("Chapter 51: House Bill 2524") and the enrolled bill's PDF (hb2524_enrolled.pdf); each
+            # has typos somewhere (2026's chapter 51, 2025's 65, 2023's 8), so the bill most of them name wins (the
+            # PDF on a tie). "Senate Substitute for House Bill 2099" is HB 2099; resolutions aren't laws.
+            for row in re.findall(r'(?s)<tr>(.*?)</tr>', t):
+                m = re.search(r'href="sessionlaws/(\d{4})/Chapter-0*(\d+)-([A-Z]+)-(\d+)\.html"', row)
+                if not m:
+                    continue
+                y, ch = int(m.group(1)), int(m.group(2))
+                said = [f"{m.group(3)}{int(m.group(4))}"]
+                said += [f"{h[0]}B{int(n)}" for h, n in re.findall(r"(House|Senate|Hous|Senat) Bill (\d+)", row)[:2]]
+                pdf = re.search(r"/(hb|sb)(\d+)_enrolled\.pdf", row)
+                if pdf:
+                    said.append(f"{pdf.group(1).upper()}{int(pdf.group(2))}")
+                said = [x for x in said if re.fullmatch(r"[HS]B\d+", x)]
+                if said:
+                    best = max(set(said), key=lambda x: (said.count(x), x == said[-1] and bool(pdf)))
+                    _CHAPTERS.setdefault((y, best), ch)
+        _CHAPTERS.setdefault(None, None)
+    return _CHAPTERS
+
+
 def load_session(session):
     """Read one biennium's bills: (records, bill number -> record index, fetched time, delegation)."""
     raw = load(session, "bill_status", {}) or {}
@@ -752,7 +785,9 @@ def record(session, b, read, parties):
         "senDeleg": False, "asmDeleg": False, "budget": budget,
         "passedS": "S" in passed_h, "passedA": "H" in passed_h, "program": None,
         "stage": stage, "passedIn": (HOUSE[origin] if origin in passed_h else HOUSE[other]) if stage == 2 else None,
-        "chapter": None, "veto": None, "memo": "", "vetoMemo": None,
+        # (A biennium's law is in its year's Session Laws: the first year's, else the second's.)
+        "chapter": (chapters().get((session, p)) or chapters().get((session + 1, p))) if stage == 5 else None,
+        "veto": None, "memo": "", "vetoMemo": None,
         "simText": f"{title} {summary} {keywords}",
         "comm": comm_now if stage == 0 else None,
         "first": min(action_dates, default=f"{session}-01-01"),

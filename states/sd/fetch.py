@@ -132,7 +132,19 @@ def fingerprint(entry, logs):
     return hashlib.sha1(json.dumps([entry, logs], sort_keys=True).encode()).hexdigest()
 
 
+def session_laws(year, sid):
+    """The session laws' list (SessionLaws/<sid>: each law's chapter and bill number), into sessionlaws.json: while the
+    session is live or until first read (2026-11-28: laws had no chapter)."""
+    path = os.path.join(DATA, str(year), "sessionlaws.json")
+    if year < YEAR and os.path.exists(path):
+        return
+    laws = get(f"SessionLaws/{sid}")
+    if laws:
+        save(path, laws)
+
+
 def session(year, sid):
+    session_laws(year, sid)
     folder = os.path.join(DATA, str(year))
     live = year >= YEAR
     paths = {n: os.path.join(folder, n + ".json") for n in ("bills", "status", "seen", "members", "committees", "logs")}

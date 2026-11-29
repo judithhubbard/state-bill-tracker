@@ -106,3 +106,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   often all session, and is left out (counting it, 1-2% of late-March bills had a vote that day). Concurrent resolutions
   only when they're records (the amendments). Shown as "listed": of the 2026 calendars from March 2 to April 10 (44 calendars,
   205 bills, all records), 83% (House) and 87% (Senate) had a floor action that day or the next.
+- **Chapters (2026-11-28):** the Secretary of State's session-laws page (sos.ks.gov/publications/session-laws.html, this
+  year) and its archive (session-laws-archive.html, 2023 on) list every chapter; fetch.py keeps both in data/ks/ (daily,
+  weekly). Each row names its bill four ways with typos in each (2026's chapter 51's file name says HB 2520, its words HB
+  2524), so convert.py's chapters() takes the bill most of them name. 2023-24 and 2025-26: every law has one, no chapter
+  given to two bills.

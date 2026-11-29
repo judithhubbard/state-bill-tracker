@@ -155,6 +155,16 @@ def what_it_does(b):
     return "\n".join([general] + bullets[:8]) if general else ""
 
 
+def chapters(session):
+    """{"HB0001": 1}: each law's Laws of Utah chapter, from the passed-bills page fetch.py keeps (passedbills.html)."""
+    try:
+        t = open(os.path.join(folder(session), "passedbills.html"), encoding="utf-8", errors="replace").read()
+    except OSError:
+        return {}
+    row = r'static/([A-Z]+\d{4})\.html">[^<]*</A></TD>(?:\s*<TD>[^<]*</TD>){6}\s*<TD>0*(\d+)</TD>'
+    return {n: int(c) for n, c in re.findall(row, t)}
+
+
 def load_session(session):
     """Read one year's bills and return (records, bill number -> record index, fetched time, delegation)."""
     path = os.path.join(P.DATA, f"contacts_{session}.json")
@@ -164,6 +174,7 @@ def load_session(session):
     contacts = json.load(open(path)) if path else {}
     people = contacts.get("people", {})
     by_id = {p["id"]: (sid, p) for sid, p in people.items()}
+    chaps = chapters(session)
     # Committee vote pages give "Peterson, K." (no district): (house, last name, first initial) -> seat.
     initials = {}
     for sid, p in people.items():
@@ -367,7 +378,7 @@ def load_session(session):
             "senDeleg": False, "asmDeleg": False, "budget": bool(re.search(r"\bbudget\b|appropriations? act", title, re.I)),
             "passedS": "S" in passed, "passedA": "H" in passed, "program": None,
             "stage": stage, "passedIn": (HOUSE[origin] if origin in passed else HOUSE[other]) if stage == 2 else None,
-            "chapter": None, "veto": None, "memo": "",
+            "chapter": chaps.get(num_padded) if stage == 5 else None, "veto": None, "memo": "",
             "vetoMemo": veto_memo(session, p, stage, dates(lambda h, t: t == "VETOED")
                                   or dates(lambda h, t: t in ("SIGNED", NOSIGN, "Signed with item vetoes"))),
             "simText": f"{title} {' '.join(subjects)}",

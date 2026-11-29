@@ -76,3 +76,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   school year.", rules "as soon as practicable") are boilerplate. fetch.py reads them before texts.py, at most 8 minutes a
   run, four at a time (about 120 a minute), laws first, then bills that passed a house; sections in
   data/tx/<code>/leads.json (read once). 89R: about 5,900 bills, about six runs.
+- **Chapters (2026-11-28):** the bill histories name none; `states/tx/chapters.py` (run by fetch.py, 4 minutes a run, the
+  current session first) reads each law's (E020/E025/E030) page at the Legislative Reference Library
+  (lrl.texas.gov/legis/billSearch/BillDetails.cfm: "Session Law Chapter: Acts 2025, 89th R.S., ch. 1065"; its robots.txt
+  allows these pages for all agents but named AI crawlers) once, into <code>/chapters.json. 2025: 1,187 laws (matches the
+  1,047 signed + 140 without signature), about five runs to fill.

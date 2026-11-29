@@ -170,6 +170,12 @@ def session_bills(year):
         d = api(route)
         if d is not None:
             save(d, os.path.join(folder, f"{name}.json"))
+    # Laws' "Laws of Utah" chapters: the passed-bills page lists them (one page a session; the API's passedlist leaves
+    # its "chapter" empty: 2026-11-28). Kept as passedbills.html; read by convert.py's chapters().
+    body = fetch(f"{SITE}/asp/passedbills/passedbills.asp?session={sid}", f"{year} passed bills", 10, tries=3)
+    if body and b"passedbills" in body:
+        with open(os.path.join(folder, "passedbills.html"), "wb") as f:
+            f.write(body)
     print(f"{sid}: {got} of {len(todo)} read ({len(listing)} listed)", flush=True)
     # A bill whose new version failed keeps its last copy; only bills never read make the copy incomplete.
     missing = [b["number"] for b in listing if b.get("number") and not os.path.exists(os.path.join(folder, "bills", f"{b['number']}.json"))]
