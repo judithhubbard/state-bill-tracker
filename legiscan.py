@@ -249,6 +249,11 @@ def take_dataset(folder, meta, ds):
     """Download and unpack a session's dataset. A bill read on its own since the dataset was made keeps that copy."""
     # A session still taking prefiled bills can be listed before its dataset can be read ("Invalid access key", Tennessee's
     # 115th on 2026-11-22): skip it, so the master list and single bills carry the session and the other states go on.
+    # (LegiScan suspended this key's dataset downloads until 2026-11-29 04:05 UTC, after a duplicate download while
+    # writing Maine's older years; no getDataset until well after it lifts, so no request lands during it.)
+    if datetime.now(timezone.utc) < datetime(2026, 11, 29, 12, 0, tzinfo=timezone.utc):
+        print(f"  {ds.get('session_id')}: getDataset paused until 2026-11-29 12:00 UTC (LegiScan suspension); kept the last copy")
+        return "unreadable"  # (the saved hash stays, so it's taken after the pause; the master list still runs)
     try:
         answer = query("getDataset", id=ds["session_id"], access_key=ds["access_key"])
     except Stop as e:
