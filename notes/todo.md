@@ -23,6 +23,10 @@ in CLAUDE.md's launch checklist.
   LEADERS_NEXT, GOVERNORS), each state's 2027 session dates and calendars (data/session_calendar.json and profiles),
   LegiScan's monthly query budget with every session live, Missouri's batch rewrites; (3) New York's Senate leader;
   (4) watch the first week's downloads and the freshness checks closely.
+  (6) Cloudflare's 500 a month (2026-11-29): the site uploads about 23 times a day (~700 a month; Direct Upload from
+  GitHub). The dashboard shows "Workers build mins 0 / 3k" and no deploy counter, so the limit most likely covers only
+  Cloudflare-run builds (unconfirmed). If a December upload is refused: Pro (5,000), or set deploys_per_month in
+  .github/schedule.json. Switch on the January schedule there ("busy": on) once this is settled.
   (5) West Virginia: www.wvlegislature.gov has closed every connection (TLS handshake dropped; browsers too, from
   outside the state) since about 2026-11-23. If still down in mid-December, the owner emails the Legislature's Office of
   Reference and Information (report it; ask whether out-of-state access is blocked on purpose). Don't work around it.
