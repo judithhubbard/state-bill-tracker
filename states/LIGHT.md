@@ -1,8 +1,18 @@
 # Light history
 
-Older sessions kept as each bill's outcome, not as pages: for Statistics, Trends and the state comparison (the owner's
-decision, 2026-11-24: back to 2015, light rather than full). Nothing here makes a page, a search entry or an issue match
-yet; build_data.py's reading of these files comes in a later stage.
+Older sessions kept as each bill's outcome, not as pages: for Statistics, Trends, the state comparison and the issue
+pages' earlier years (the owner's decision, 2026-11-24: back to 2015, light rather than full). Nothing here makes a page
+or a search entry.
+
+**Issue pages (2026-11-29):** build_data.py's `write_light_issues()` writes each light session's data/issues_<session>.json
+(marked `"light"`, and `"titles"` when the file has titles only), matched by issues.py on the title and the file's summary
+(cut at 600 characters; no "What it does", so an issue's `body`/`lead` rules and `part_issues()` have nothing to read),
+with the same exclusions (local "place" bills, shells, issues.EXCLUDE). Sponsors' parties come from the file's `parties`,
+else from the full sessions where a name has one party. Status words are billfacts.js's from the stage and key dates
+(no actions: "Died in committee", "Became law"). Each bill links to the legislature's own page from the profile's
+`STATE.billUrl(number, session)` (lists_pages/billurls.js), or to nothing where that gives no page for an old session
+(Arizona, Delaware, Georgia, Michigan, Montana, Nevada, South Dakota and Missouri's Senate: a search page; Rhode Island:
+LegiScan, not the legislature). issues_site.py shows these years in an "Earlier" menu before the year buttons.
 
 ## Files
 

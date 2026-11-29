@@ -594,7 +594,14 @@ notes before changing its code. Shared notes on the LegiScan states are in state
   state lists them; a bill counts in the year it was introduced, its session's first year at the earliest, and if it
   became law in that year too), each square showing the number that became law (the owner's choice: a number, not a
   dot; "became law", not "signed", since many aren't signed); `#issue=ai&year=2027` in the address picks one. Each
-  state's build writes data/issues_<session>.json for every session it shows. The front page's controls (2026-11-15, the owner's
+  state's build writes data/issues_<session>.json for every session it shows. **Earlier years (2026-11-29):** also one for
+  each light session (`write_light_issues()`; states/LIGHT.md): matched on titles and the file's 600-character summaries,
+  each bill linking to the legislature's own page (`STATE.billUrl(num, session)`, lists_pages/billurls.js; none where that
+  isn't the bill's page for that session), no star. The year buttons stay the years nearly all states have in full (90%);
+  2015 up to them are an "Earlier" menu before the buttons (issue pages and the front page), each shown with however many
+  states have it (the map marks the rest "no data"; the front page's panel says "2015: data from N of 51 states, M of them only
+  titles and short summaries"); "All years" stays the button years. Their rows are in issues/<id>/bills-early.json and
+  their counts in issues/summary-early.json, fetched only when an earlier year is chosen. The front page's controls (2026-11-15, the owner's
   choices): year buttons first (for party control, this year is now and next year the reported 2026 election results,
   replacing the old Now / From January switch; last year has no party view), then the Show menu. Party control colors
   each state: red or blue when one party holds the governor and both houses (darker with a supermajority in both),

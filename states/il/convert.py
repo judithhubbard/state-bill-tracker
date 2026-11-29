@@ -154,6 +154,15 @@ def is_shell(b):
     return bool(syn) and len(syn) < 250 and bool(re.search(r"technical change", syn) or re.match(r"Appropriates \$[12] ", syn))
 
 
+def light_record(r):
+    """A light history record (states/il/light.py): its files say no bill is a shell (4,520 of 2015's 10,186 summaries are
+    "Makes a technical change ..."), so is_shell()'s rule is read again from the summary kept (2026-11-29: placeholders
+    showed on the issue pages' earlier years, and counted in their statistics)."""
+    if not r.get("shell") and is_shell({"synopsis": r.get("summary") or ""}):
+        return {**r, "shell": True}
+    return r
+
+
 def bills(session):
     out = {}
     for f in glob.glob(os.path.join(folder(session), "*.xml")):

@@ -116,7 +116,8 @@ def save_cached_json(name, version, results):
 SESSIONS = importlib.import_module("states.window").shown(P.DATA, C.sessions())
 # Light history (states/LIGHT.md; the owner's decision, 2026-11-24): sessions older than the state's first full one, kept
 # as each bill's outcome in data/<state>/light_<session>.json.gz. They count in the Statistics tab, Trends, the sessions
-# table and /compare/, but make no page, search entry, issue match or status file (they're never in SESSIONS). LIGHT: those
+# table, /compare/ and the issue pages' earlier years (write_light_issues(): an issues file each, its bills linking to the
+# legislature's own pages), but make no page, search entry or status file (they're never in SESSIONS). LIGHT: those
 # sessions (and, by cycle, their cycles); LIGHT_PARTIES: each one's sponsors' parties, from the file's header.
 LIGHT, LIGHT_PARTIES, LIGHT_LACKS = set(), {}, {}
 LIGHT_FIELDS = {"summary": "", "stage": 0, "passedS": False, "passedA": False, "passedIn": "", "first": "", "last": "",
@@ -1793,7 +1794,7 @@ def issue_inputs(session, recs, texts, party_of=None):
     return {"total": total, "active": active, "rows": rows}
 
 
-def write_issues(session, inputs, page, current, labels=None):
+def write_issues(session, inputs, page, current, labels=None, light=None):
     """A session's bills on each national issue (issues.py), into data/issues_<session>.json for issues_site.py, which
     builds the issue pages from every state's files, by calendar year: {"state", "name", "session", "years" (P.YEARS),
     "upcoming", "label", "page", "total" (bills counted, for scale), "active" ({year: bills introduced or acted on}), "bills": [[issue ids, {issue: [filters]}, number,
@@ -1802,7 +1803,10 @@ def write_issues(session, inputs, page, current, labels=None):
     matched} for titles under eight words, the record's other numbers, the sponsors' party (sponsor_class(): "D", "R", "B"
     or ""), the status words (bill_labels()), the issues it's on through one section of a larger bill (issues.part_issues():
     the lists say "One part of a larger bill")], ...]}. Local bills for one
-    place and placeholder bills are left out, as in the statistics."""
+    place and placeholder bills are left out, as in the statistics. labels may be a function of the matched records'
+    indices, giving {index: label}. With light (a light session's, write_light_issues()): a function of the same giving
+    {"urls": {index: the legislature's own page for the bill, or ""}, "titles": whether the file has titles only}; each
+    bill's link is then its 15th field, and the file says "light" (no page on this site) and "titles"."""
     import issues
     # Matching is most of a state's build time, and a bill's matches depend only on its text and issues.py's rules: each
     # bill's are kept (cached_json(), keyed by its title, summary and "What it does"), so only new or changed texts
@@ -1826,7 +1830,7 @@ def write_issues(session, inputs, page, current, labels=None):
                        {i: (psec[i][:1].upper() + psec[i][1:]) if i in psec else issues.excerpt(i, head, body) for i in found}, parts]
         seen[k] = memo[k]
         return memo[k]
-    bills = []
+    bills, idx = [], []
     for i, head, body, num, title, stage, last, const, intro, law, short, others, party, *more in inputs["rows"]:
         found, filters, excerpts, parts = match(head, body, more[0] if more else [])
         # A bill the rules miss, put on an issue by hand with its reason (issues.OVERRIDES; empty since 2026-11-25).
@@ -1849,12 +1853,22 @@ def write_issues(session, inputs, page, current, labels=None):
                        if x and (short or k in parts or not issues.matches(issues.BY_ID[k], title))},
                       # The record's other numbers (New York's identical Assembly and Senate bills are one record).
                       others, party,
-                      labels[i][0] if labels else "",
+                      "",  # (the status words: below)
                       # The issues it's on through one of its sections ("One part of a larger bill").
                       parts])
+        idx.append(i)
+    # (Status words, and a light session's links, are worked out for the matched bills alone when they're functions.)
+    if callable(labels):
+        labels = labels(idx)
+    extra_ = light(idx) if light else None
+    for b, i in zip(bills, idx):
+        b[12] = labels[i][0] if labels else ""
+        if extra_:
+            b.append(extra_["urls"].get(i) or "")
     out = {"state": STATE, "name": P.STATE_NAME, "session": session, "years": getattr(P, "YEARS", 2),
            "upcoming": session > current,
-           "label": P.session_label(session), "page": page, "total": inputs["total"], "active": inputs["active"], "bills": bills}
+           "label": P.session_label(session), "page": page, "total": inputs["total"], "active": inputs["active"], "bills": bills,
+           **({"light": True, "titles": extra_["titles"]} if extra_ else {})}
     with open(os.path.join(GITHUB, "data", f"issues_{session}.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, separators=(",", ":"), ensure_ascii=False)
     # Only this build's bills are kept, so the cache doesn't grow.
@@ -1863,6 +1877,61 @@ def write_issues(session, inputs, page, current, labels=None):
 
 # The page's names for a record's key dates (tracker.html's KEY_DATES; keyDates has all but the first, intro).
 KEY_DATES = ["intro", "floor", "passS", "passA", "died", "deliv", "signed", "vetoed"]
+
+
+def light_label_inputs(recs):
+    """A light session's records as label_inputs() gives them to bill_labels(), from what the file keeps: no actions,
+    committees or links to other sessions."""
+    out = []
+    for r in recs:
+        kd = [r["first"] or ""] + list(r["keyDates"] or [])
+        dates = {k: ((kd[j] if j < len(kd) else "") or "").split(";")[-1] or None for j, k in enumerate(KEY_DATES)}
+        out.append({"stage": r["stage"], "comm": "", "passedIn": r["passedIn"] or "", "topics": r["topics"] or [],
+                    "ballot": bool(r.get("ballot")), "budget": bool(r.get("budget")), "title": r["title"], "summary": r["summary"] or "",
+                    "lapsed": False, "passedAgain": False, "nums": [v["p"] for v in r["vers"]] or list(r["nums"]),
+                    "chapter": r["chapter"] or 0, "veto": r.get("veto") or 0, "last": r["last"] or "",
+                    "vers": [{"p": v["p"], "committee": "", "statusDesc": v.get("statusDesc") or "", "sponsor": v.get("sponsor") or "",
+                              "actions": []} for v in r["vers"]],
+                    "dates": dates, "earlier": [], "later": []})
+    return out
+
+
+def light_urls(session, nums, current, profile_js):
+    """Each bill's page on the legislature's own site, from the profile's STATE.billUrl(number, session), or "" where the
+    profile has none for an older session (lists_pages/billurls.js: an address that's the same for another bill, or for
+    this bill in the current session, or an aggregator's). Numbers written another way in older files ("HB19-1204",
+    "H.B.109") are asked for as today's ("HB1204", "HB109")."""
+    import subprocess
+    if not nums:
+        return []
+    asked = [re.sub(r"^([A-Z]+)\d{2}-(?=\d)", r"\1", n.replace(".", "")) for n in nums]
+    run = subprocess.run(["node", os.path.join(HERE, "lists_pages", "billurls.js")], capture_output=True, text=True,
+                         input=json.dumps({"profile": profile_js, "session": session, "current": current, "nums": asked}))
+    if run.returncode:
+        print(f"  lists_pages/billurls.js failed: {run.stderr.strip()[-300:]}")
+        return [""] * len(nums)
+    return json.loads(run.stdout)
+
+
+def write_light_issues(light, current):
+    """Each light session's issues file (write_issues()), data/issues_<session>.json marked "light": its bills have no page
+    on this site, so each links to the legislature's own (light_urls()) or to nothing."""
+    if not light:
+        return
+    prof_js = state_profile_js(P)
+    facts = {"c": False, "u": False, "e": {}, "v": "", "m": "", "t": []}
+    linked = []
+    for s, L in sorted(light.items()):
+        def labels(idx, L=L, s=s):
+            return dict(zip(idx, bill_labels(s, [L["labels"][i] for i in idx], prof_js, facts) if idx else []))
+
+        def extra(idx, L=L, s=s):
+            urls = light_urls(s, [L["nums"][i] for i in idx], current, prof_js)
+            linked.append(sum(1 for u in urls if u))
+            return {"urls": dict(zip(idx, urls)), "titles": L["titles"]}
+        write_issues(s, L["issues"], "", current, labels, extra)
+    print(f"   light history: issues files for {len(light)} older sessions ({', '.join(map(str, sorted(light)))}); "
+          f"{sum(linked)} bills linked to the legislature's pages")
 
 
 def label_inputs(session, recs, hist_s):
@@ -2670,6 +2739,14 @@ def compute(prev=None):
                             flags |= c & 3
                         e[2] = 3 if rank(st) < rank(3) and flags == 3 else st
     link_light(loaded, hist, light)
+    # The issue pages' older years (2026-11-29): each light session's bills, matched on their titles and summaries (the
+    # file's, cut at 600 characters; no "What it does"), their sponsors' parties from the file's header, else from the
+    # sessions shown (other_party); their status words and links are worked out in write_light_issues().
+    light_issues = {s: {"issues": issue_inputs(s, light[s][0], {}, {**other_party, **LIGHT_PARTIES.get(s, {})}),
+                        "labels": light_label_inputs(light[s][0]),
+                        "nums": [r["nums"][0] for r in light[s][0]],
+                        "titles": "summary" in LIGHT_LACKS.get(s, []) or sum(1 for r in light[s][0] if r["summary"]) < len(light[s][0]) / 2}
+                    for s in light} if GITHUB else {}
 
     current = CURRENT
     # Statistics, outcomes and histories leave out an upcoming session's prefiled bills.
@@ -2986,7 +3063,7 @@ def compute(prev=None):
             core["payload"] = json.dumps(data, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
             core["tpayload"] = json.dumps(texts, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/") if texts else ""
         cores[session] = core
-    return {"cores": cores, "compare": compare_out}
+    return {"cores": cores, "compare": compare_out, "light": light_issues}
 
 
 # The data's "fetched" in the list part until finish() writes it in (the last download's time, which changes every run).
@@ -3081,6 +3158,8 @@ def main():
         save_compare(bundle["compare"])
     for session in ONLY:
         finish(session, bundle["cores"][session], current, urls)
+    if GITHUB:
+        write_light_issues(bundle.get("light") or {}, current)
 
 
 def finish(session, core, current, urls):

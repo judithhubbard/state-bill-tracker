@@ -176,6 +176,14 @@ ul.bills .stg { white-space: normal; text-align: left; }
 .when a:focus-visible { outline: 3px solid var(--hover); outline-offset: -3px; }
 /* On a phone the year row stays one line, as on the front page: tighter links, "All years" as "All". */
 @media (max-width: 479.98px) { .when a { padding: 6px 9px; } .when .yw { display: none; } }
+/* Earlier years (the light history: titles and summaries only) are one menu at the row's start. */
+.when select { font: inherit; border: 0; border-right: 1px solid var(--rule); background: var(--sheet); color: var(--ink-2); padding: 6px 6px 6px 10px; cursor: pointer; max-width: 9em; }
+.when select.on { background: var(--navy); color: var(--sheet); font-weight: 600; }
+.when select:focus-visible { outline: 3px solid var(--hover); outline-offset: -3px; }
+@media (max-width: 479.98px) { .when:has(select) a { padding: 6px 6px; } .when select { padding: 6px 2px 6px 6px; } }
+/* An older year's bill with no page on this site or its legislature's: its number as plain text. */
+ul.bills a:not([href]) { color: var(--ink); text-decoration: none; }
+.panel li a:not([href]):hover { background: none; }
 /* The map and, beside it (below it on a phone), the counts, the legend and the notes. */
 .mapwrap { display: grid; gap: 12px 24px; margin: 0 0 16px; }
 .mapcol { min-width: 0; }
@@ -458,11 +466,32 @@ def shown(num, others=(), st=""):
     return " / ".join(out)
 
 
-def link(f, num, issue=None):
+def link(f, b, issue=None):
     """A bill on its state's page; a bill on the issue through one of its sections ("One part of a larger bill") carries
-    the issue (#HR1&issue=vouchers), so its card opens with what the section does (tracker.html's issueBox())."""
+    the issue (#HR1&issue=vouchers), so its card opens with what the section does (tracker.html's issueBox()). An older
+    year's bill (a light session's: no page on this site) links to the legislature's own page, or to nothing ("")."""
+    if f.get("light"):
+        return b[14] if len(b) > 14 else ""
     page = f["page"] if f["page"] != "./" else ""
-    return f"../../{f['state']}/{page}#{re.sub(r'[A-Z]$', '', num)}" + (f"&issue={issue}" if issue else "")
+    return f"../../{f['state']}/{page}#{re.sub(r'[A-Z]$', '', b[2])}" + (f"&issue={issue}" if issue else "")
+
+
+def num_link(href, text):
+    """A bill's number: a link to its page, the legislature's in a new tab, or plain text when there's none."""
+    if not href:
+        return f'<a class="num">{e(text)}</a>'
+    away = ' target="_blank" rel="noopener"' if href.startswith("http") else ""
+    return f'<a class="num" href="{e(href)}"{away}>{e(text)}</a>'
+
+
+# The issue pages' first year (2026-11-29, the owner: back to 2015, from each state's light history).
+EARLIEST = 2015
+
+
+def site_link(href):
+    """A bill's link from the site's top (the front page's panel): the issue page's "../../ny/#S1234" as "ny/#S1234"; a
+    legislature's own address as it is."""
+    return href[len("../../"):] if href.startswith("../../") else href
 
 
 def is_part(iid, b):
@@ -666,7 +695,8 @@ def bill_items(iid, st, mine):
         why = (b[9].get(iid) if len(b) > 9 else "") or ""
         # On the issue through one of its sections (build_data.py's write_issues(), issues.part_issues()).
         part = '<span class="part">One part of a larger bill</span>' if iid in (b[13] if len(b) > 13 else []) else ""
-        items.append(f'<li data-stage="{b[4]}" data-f="{e(fl)}" data-p="{party(b) or "-"}" data-n="{int(new)}" data-l="{int(passed)}" data-k="{f["session"]}|{e(b[2])}|{e(b[5] or "")}"><a href="{e(link(f, b[2], iid if is_part(iid, b) else None))}">{e(shown(b[2], b[10] if len(b) > 10 else (), st))}</a>'
+        k = "" if f.get("light") else f' data-k="{f["session"]}|{e(b[2])}|{e(b[5] or "")}"'
+        items.append(f'<li data-stage="{b[4]}" data-f="{e(fl)}" data-p="{party(b) or "-"}" data-n="{int(new)}" data-l="{int(passed)}"{k}>{num_link(link(f, b, iid if is_part(iid, b) else None), shown(b[2], b[10] if len(b) > 10 else (), st))}'
                      f'<span class="tags">{party_tag(party(b))}{pips(b[4], st, stage_text(b) + (f" in {b[8][:4]}" if b[4] == 5 and not passed and b[8] else ""))}<span class="stg s{b[4]}">{e(stage_text(b) + (f" in {b[8][:4]}" if b[4] == 5 and not passed and b[8] else ""))}</span>'
                      + (f'<span class="stw">{day(b[5])}</span>' if b[5] else "") + '</span>'
                      f'<span class="t">{e(b[3])}</span>' + part
@@ -676,6 +706,7 @@ def bill_items(iid, st, mine):
 
 
 STAR_TIP = "The legislature publishes only bill titles, so some of its bills on this issue may be missed."
+LIGHT_TIP = "Only bill titles are on this site for this year, so some of its bills on this issue may be missed."
 
 
 def itip(text, cls="", mark="i"):
@@ -692,7 +723,7 @@ def iterm(words, text, cls="", focus=True):
             f'<span class="itip-t" aria-hidden="true">{e(text)}</span></span>')
 
 
-def issue_page(issue, states, year, years, default, upcoming, congress=None):
+def issue_page(issue, states, year, years, default, upcoming, congress=None, early=()):
     iid = issue["id"]
     names = {st: d["name"] for st, d in states.items()}
     # year "all": every year the pages cover, each bill once ("All years", all.html).
@@ -705,7 +736,9 @@ def issue_page(issue, states, year, years, default, upcoming, congress=None):
         n, laws, mine = by[st]
         n_moving = sum(1 for f, b, new, _ in mine if new and 1 <= b[4] <= 4)
         intro_n, laws_n, moving = intro_n + n, laws_n + laws, moving + n_moving
-        flag = "&nbsp;" + itip(STAR_TIP, "star", "*") if st in TITLES_ONLY else ""
+        # (A state whose older year here is its light history's titles alone, without summaries: the same mark.)
+        thin = year != "all" and any(f.get("light") and f.get("titles") and covers(f, year) for f in states[st]["files"])
+        flag = "&nbsp;" + itip(LIGHT_TIP if thin else STAR_TIP, "star", "*") if st in TITLES_ONLY or thin else ""
         label, total = info.get(st, ("", 0))
         rows.append((n, f'<tr data-st="{st}"><th scope="row"><a href="#{st}">{e(names[st])}</a>{flag}</th><td class="n">{n}</td>'
                         f'<td class="n">{laws}</td><td class="n">{n_moving}</td><td class="n">{f"{total:,}" if total else ""}</td>'
@@ -732,7 +765,13 @@ def issue_page(issue, states, year, years, default, upcoming, congress=None):
     nosession = sorted(names[st] for st in quiet if st not in nodata)
     unbuilt = any(code.lower() not in names for code in GRID)
     cur, pre = ' aria-current="page"', ' title="Prefiled so far"'
-    year_links = "".join(f'<a href="{page_name(y, default)}"{cur if y == year else ""}{pre if y > default else ""}>{y}</a>'
+    # The earlier years (titles and summaries only for most states): one menu before the buttons.
+    on_early = ' class="on"' if year in early else ""
+    early_menu = (f'<select id="early" aria-label="Earlier years"{on_early}>'
+                  + ("" if year in early else '<option value="" selected>Earlier</option>')
+                  + "".join(f'<option value="{y}.html"{" selected" if y == year else ""}>{y}</option>' for y in reversed(early))
+                  + "</select>") if early else ""
+    year_links = early_menu + "".join(f'<a href="{page_name(y, default)}"{cur if y == year else ""}{pre if y > default else ""}>{y}</a>'
                          for y in years) + f'<a href="all.html"{cur if year == "all" else ""} title="{years[0]}–{years[-1]}, each bill once" aria-label="All years">All<span class="yw"> years</span></a>'
     fopts = "".join(f'<option value="f:{e(re.sub(r"[^a-z]+", "-", k.lower()))}">{e(k)}</option>' for k in issue.get("filters", {}))
     up = "../../"
@@ -764,7 +803,14 @@ def issue_page(issue, states, year, years, default, upcoming, congress=None):
     if not upcoming and nosession:
         notes.append(f"No session in {ytext}: {e(', '.join(nosession))}.")
     if gaps:
-        notes.append(f"No data on this site for {ytext} (the legislature met; this site&rsquo;s data for it begins later): {e(', '.join(gaps))}.")
+        notes.append(f"No data on this site for {ytext}" + ("" if year in early else " (the legislature met; this site&rsquo;s data for it begins later)") + f": {e(', '.join(gaps))}.")
+    # Older years: what the light history has, and where its bills link (2026-11-29).
+    light_st = [] if year == "all" else sorted(st for st, d in states.items() if any(f.get("light") and covers(f, year) for f in d["files"]))
+    if light_st:
+        n_data = sum(1 for d in states.values() if any(covers(f, year) for f in d["files"]))
+        notes.append(f"For {ytext}, {'most' if len(light_st) * 2 > n_data else len(light_st)} of the {n_data} states with data here "
+                     "have only bill titles and short summaries, so more of their bills on this issue are missed. Their bill "
+                     "numbers link to the legislature&rsquo;s own site, where it has a page for them.")
     note_html = "".join(f'<p class="note">{x}</p>' for x in notes)
     # Link previews and the canonical link (site_meta.py): the default year's page is the issue's folder.
     facts = facts_line(iid, by, names, ytext, upcoming, us_n, us_l)
@@ -947,8 +993,9 @@ function showState(st) {{
   pst.innerHTML = `<h3>${{esc(name)}}</h3><p>${{n ? `${{n}} bill${{n === 1 ? "" : "s"}}${{UPCOMING ? " prefiled" : ""}} in ${{YEAR}}` : `No bills in ${{YEAR}}`}}${{only}}${{l ? `, ${{l}} became law` : ""}}.${{links}}</p>`
     + pbig(SPLIT[st])
     + (items.length ? `<ul>${{items.map((li) => {{
-      const a = li.querySelector("a"), why = li.querySelector(".why"), t = li.querySelector(".t").textContent, part = li.querySelector(".part");
-      return `<li><a href="${{esc(a.getAttribute("href"))}}" title="${{esc(t)}}"><b>${{esc(a.textContent)}}</b>${{li.querySelector(".tags").outerHTML}}`
+      const a = li.querySelector("a.num"), why = li.querySelector(".why"), t = li.querySelector(".t").textContent, part = li.querySelector(".part");
+      const href = a.getAttribute("href"), to = href ? ` href="${{esc(href)}}"${{a.target ? ' target="_blank" rel="noopener"' : ""}}` : "";
+      return `<li><a${{to}} title="${{esc(t)}}"><b>${{esc(a.textContent)}}</b>${{li.querySelector(".tags").outerHTML}}`
         + `<span class="tt">${{esc(why ? t.replace(/[.\\s]+$/, "") : t)}}${{part ? `<span class="part"><i>${{esc(part.textContent)}}</i>${{why ? `: ${{esc(why.textContent)}}` : ""}}</span>`
           : why ? `<span class="why">: ${{esc(why.textContent)}}</span>` : ""}}</span></a>`
         + `${{li.dataset.k ? starBtn(st, li.dataset.k, a.textContent) : ""}}</li>`;
@@ -1055,6 +1102,7 @@ pst.addEventListener("click", (e) => {{
   b.outerHTML = starBtn(b.dataset.st, b.dataset.k, label);
   pst.querySelector(`button.star[data-k="${{CSS.escape(b.dataset.k)}}"]`)?.focus();
 }});
+document.getElementById("early")?.addEventListener("change", (e) => {{ if (e.target.value) location.href = e.target.value + location.search; }});
 document.getElementById("filter").addEventListener("change", (e) => {{ countOnce(`issue/filter/${{e.target.value || "all"}}`); apply(); }});
 document.getElementById("party").addEventListener("change", (e) => {{ countOnce(`issue/party filter/${{e.target.value || "all"}}`); apply(); }});
 document.getElementById("find").addEventListener("input", (e) => {{ countOnce("issue/table search"); apply(); }});
@@ -1098,22 +1146,32 @@ def main(site):
         return
     default = date.today().year
     upcoming_years = {f["session"] for d in states.values() for f in d["files"] if f.get("upcoming")}
-    # Every year from the first that nearly all states have data for (90%: most states' pages begin with 2023, New
-    # York's with 2017), through this year, and next year once any state lists prefiled bills.
+    # Every year from the first that nearly all states have full data for (90%: most states' pages begin with 2023, New
+    # York's with 2017), through this year, and next year once any state lists prefiled bills: the year buttons.
+    full = lambda y: sum(1 for d in states.values() if any(covers(f, y) and not f.get("light") for f in d["files"]))
     have = lambda y: sum(1 for d in states.values() if any(covers(f, y) for f in d["files"]))
     first = default - 1
-    while have(first - 1) >= 0.9 * len(states):
+    while full(first - 1) >= 0.9 * len(states):
         first -= 1
     years = list(range(first, default + 1)) + ([default + 1] if default + 1 in upcoming_years else [])
+    # The earlier years, back to EARLIEST (2026-11-29): mostly the light history's titles and summaries, from however
+    # many states have them (fewer the further back: the map marks the rest "no data", and each year's page and the front
+    # page say how many). A year shows with any state's data; "All years" stays the years above, so its counts compare
+    # like with like.
+    early = [y for y in range(EARLIEST, first) if have(y)]
+    # ({year: [states with data, those of them with only the light history]}: the front page's panel says so.)
+    thin = lambda y: sum(1 for d in states.values() if any(covers(f, y) for f in d["files"])
+                         and not any(covers(f, y) and not f.get("light") for f in d["files"]))
+    cover = {str(y): [have(y), thin(y)] for y in early + years if y <= default}
     os.makedirs(os.path.join(site, "issues"), exist_ok=True)
-    summary, opened = [], {}
+    summary, opened, early_y = [], {}, {}
     # The legislatures that met each year but whose data for it isn't on the site (the front page's map marks them "no
     # data", apart from "no session").
-    nodata = {str(y): sorted(no_data(states, y)) for y in years if y <= default}
+    nodata = {str(y): sorted(no_data(states, y)) for y in early + years if y <= default}
     for issue in issues.ISSUES:
         os.makedirs(os.path.join(site, "issues", issue["id"]), exist_ok=True)
         per_year, panel, parts = {}, {}, {}
-        for y in years:
+        for y in early + years:
             # The front page map's panel (home.html): each state's bills that year, one line each, laws first.
             by, _, _ = year_view(issue["id"], states, y)
             # Congress: its own entries, apart from the states' totals ("N bills in M states" leaves it out).
@@ -1126,10 +1184,11 @@ def main(site):
                     if is_part(issue["id"], b):
                         parts[f"{f['state']}:{f['session']}:{re.sub(r'[A-Z]$', '', b[2])}"] = (b[9].get(issue["id"]) if len(b) > 9 else "") or ""
             panel[str(y)] = {st: [[shown(b[2], b[10] if len(b) > 10 else (), st), b[3], (b[9].get(issue["id"]) if len(b) > 9 else "") or "", b[4],
-                                   link(f, b[2], issue["id"] if is_part(issue["id"], b) else None)[len("../../"):], b[6],
+                                   site_link(link(f, b, issue["id"] if is_part(issue["id"], b) else None)), b[6],
                                    # For the star (home.html): the bill's number, its session and its last action's
-                                   # date, which make its watchlist entry, as on the state's own page.
-                                   b[2], f["session"], b[5],
+                                   # date, which make its watchlist entry, as on the state's own page (none for an
+                                   # older year's bill: no page, so no watchlist for it).
+                                   "" if f.get("light") else b[2], f["session"], b[5],
                                    # The sponsors' party, and whether it counts in the year's bills and laws (the map
                                    # follows the panel's "Sponsor's party" menu).
                                    party(b), int(new), int(passed),
@@ -1140,7 +1199,7 @@ def main(site):
                                   for f, b, new, passed in sorted(sorted(rows, key=lambda x: x[1][5], reverse=True),
                                                                   key=lambda x: (x[1][4] != 5, -x[1][4]))]
                              for st, (n, laws, rows) in {**by, **us_by}.items()}
-            page, info, open_ = issue_page(issue, states, y, years, default, y > default, congress)
+            page, info, open_ = issue_page(issue, states, y, years, default, y > default, congress, early)
             name = "index.html" if y == default else f"{y}.html"
             open(os.path.join(site, "issues", issue["id"], name), "w", encoding="utf-8").write(page)
             if us_by:
@@ -1148,19 +1207,26 @@ def main(site):
             per_year[str(y)] = info
             opened[str(y)] = sorted(open_ | us_open)
         # "All years": every year above, each bill once (the front page merges bills.json's years for its panel).
-        page, info, open_ = issue_page(issue, states, "all", years, default, False, congress)
+        page, info, open_ = issue_page(issue, states, "all", years, default, False, congress, early)
         open(os.path.join(site, "issues", issue["id"], "all.html"), "w", encoding="utf-8").write(page)
         us_by = year_view(issue["id"], congress, years[0], years[-1])[0] if congress else {}
         if us_by:
             info["by"]["us"] = by_entry(us_by["us"])
         per_year["all"] = info
         opened["all"] = sorted(open_ | set(us_by))
-        json.dump(panel, open(os.path.join(site, "issues", issue["id"], "bills.json"), "w"), ensure_ascii=False,
-                  separators=(",", ":"))
+        # (The earlier years in a file of their own, bills-early.json, so the front page loads them only when one is
+        # chosen.)
+        json.dump({y: v for y, v in panel.items() if int(y) >= first}, open(os.path.join(site, "issues", issue["id"], "bills.json"), "w"),
+                  ensure_ascii=False, separators=(",", ":"))
+        json.dump({y: v for y, v in panel.items() if int(y) < first}, open(os.path.join(site, "issues", issue["id"], "bills-early.json"), "w"),
+                  ensure_ascii=False, separators=(",", ":"))
         json.dump({"short": SHORT.get(issue["id"], issue["name"]), "name": issue["name"], "bills": parts},
                   open(os.path.join(site, "issues", issue["id"], "parts.json"), "w"), ensure_ascii=False, separators=(",", ":"))
+        # (The earlier years' counts go in summary-early.json, which the front page fetches when one is chosen: summary.json
+        # is in the front page itself.)
         summary.append({"id": issue["id"], "name": issue["name"], "group": issue.get("group", ""),
-                        "short": SHORT.get(issue["id"], issue["name"]), "y": per_year})
+                        "short": SHORT.get(issue["id"], issue["name"]), "y": {k: v for k, v in per_year.items() if k == "all" or int(k) >= first}})
+        early_y[issue["id"]] = {k: v for k, v in per_year.items() if k != "all" and int(k) < first}
     # The issues by group (issues.GROUPS), as in the front page's menu.
     def card(s):
         y = s["y"][str(default)]
@@ -1193,9 +1259,12 @@ def main(site):
 </html>
 """
     open(os.path.join(site, "issues", "index.html"), "w", encoding="utf-8").write(index)
-    json.dump({"years": years, "default": default, "open": opened, "nodata": nodata, "groups": issues.GROUPS, "issues": summary},
+    json.dump({"years": years, "early": early, "cover": cover, "states": len(states), "default": default, "open": opened,
+               "nodata": nodata, "groups": issues.GROUPS, "issues": summary},
               open(os.path.join(site, "issues", "summary.json"), "w"), ensure_ascii=False)
-    print("issues:", ", ".join(f"{s['name']} {s['y'][str(default)]['bills']}" for s in summary), "; years", years)
+    json.dump(early_y, open(os.path.join(site, "issues", "summary-early.json"), "w"), ensure_ascii=False, separators=(",", ":"))
+    print("issues:", ", ".join(f"{s['name']} {s['y'][str(default)]['bills']}" for s in summary), "; years", years,
+          "; earlier", ", ".join(f"{y} ({cover[str(y)][0]} states, {cover[str(y)][1]} light)" for y in early))
 
 
 if __name__ == "__main__":

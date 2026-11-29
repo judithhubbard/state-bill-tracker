@@ -114,6 +114,17 @@ h2 { font: 700 15px/1.2 var(--display); letter-spacing: .06em; text-transform: u
   .when button { padding: 6px 9px; }
   .when .yw { display: none; }
 }
+/* An issue's earlier years (titles and summaries only, from fewer states): one menu at the row's start. */
+.when select { font: inherit; border: 0; border-right: 1px solid var(--rule); background: var(--sheet); color: var(--ink-2); padding: 6px 6px 6px 10px; cursor: pointer; max-width: 9em; }
+.when select.on { background: var(--navy); color: var(--sheet); font-weight: 600; }
+.when select:focus-visible { outline: 3px solid var(--hover); outline-offset: -3px; }
+/* (With the menu, the row still fits a phone: tighter still.) */
+@media (max-width: 479.98px) {
+  .when:has(select) button { padding: 6px 6px; }
+  .when select { padding: 6px 2px 6px 6px; }
+}
+.panel li a:not([href]):hover { background: none; }
+.panel .pnote { color: var(--ink-2); font-size: 13px; }
 .tiles a.c-R1, .legend .c-R1 { background: var(--ctl-r1); color: var(--ctl-r1-ink); box-shadow: none; }
 .tiles a.c-R2, .legend .c-R2 { background: var(--ctl-r2); color: var(--ctl-r2-ink); box-shadow: none; }
 .tiles a.c-D1, .legend .c-D1 { background: var(--ctl-d1); color: var(--ctl-d1-ink); box-shadow: none; }
@@ -725,6 +736,16 @@ const step = (n) => (n >= 15 ? 3 : n >= 5 ? 2 : n >= 1 ? 1 : 0);
 // bills and laws), since summary.json keeps the totals only.
 let PARTY = "";
 const LOADED = {};
+// An issue's earlier years (issues_site.py's "early": the light history, titles and summaries only, from fewer states):
+// in a menu before the year buttons; their bills are in the issue's bills-early.json, fetched when one is chosen.
+const EARLY = issues.early || [];
+const isEarly = (y) => EARLY.includes(y);
+const lkey = () => issue.id + (isEarly(year) ? "|e" : "");
+// "2015: data from 31 of 51 states, 29 of them only bill titles and short summaries, so more bills are missed."
+function earlyNote() {
+  const [have, thin] = (issues.cover || {})[year] || [0, 0];
+  return `<p class="pnote">${year}: data from ${have} of ${issues.states || 51} states${thin ? `, ${thin === have ? "all" : thin} of them only bill titles and short summaries, so more bills are missed` : ""}.</p>`;
+}
 const PARTY_WORDS = { D: "with Democratic sponsors", R: "with Republican sponsors", B: "with sponsors from both parties", "-": "with no party sponsor" };
 const partyOk = (row) => (row[9] || "-") === PARTY;
 const PARTY_TAG = { D: ["D", "Sponsored by Democrats"], R: ["R", "Sponsored by Republicans"], B: ["Both", "Sponsored by both parties"] };
@@ -780,7 +801,7 @@ function yView() {
   const base = issue.y[year] || { by: {}, bills: 0, states: 0, laws: 0 };
   if (!PARTY) return base;
   const out = { by: {}, bills: 0, states: 0, laws: 0 };
-  for (const [st, rows] of Object.entries(yearRows(LOADED[issue.id] || {}))) {
+  for (const [st, rows] of Object.entries(yearRows(LOADED[lkey()] || {}))) {
     let n = 0, l = 0;
     for (const r of rows) if (partyOk(r)) { n += r[10] ? 1 : 0; l += r[11] ? 1 : 0; }
     if (!n && !l) continue;
@@ -791,9 +812,9 @@ function yView() {
   return out;
 }
 function drawIssue() {
-  if (PARTY && !LOADED[issue.id]) {
-    const id = issue.id;
-    panelData().then((all) => { LOADED[id] = all; if (issue && issue.id === id) drawIssue(); });
+  if (PARTY && !LOADED[lkey()]) {
+    const id = issue.id, k = lkey();
+    panelData().then((all) => { LOADED[k] = all; if (issue && issue.id === id) drawIssue(); });
     return;
   }
   const y = yView(), open = new Set((issues.open || {})[year] || []);
@@ -898,8 +919,12 @@ function markPin() {
 const PANEL = {};
 const canHover = matchMedia("(hover: hover)").matches;
 let pinned = null;
+const PANEL_EARLY = {};
 function panelData() {
-  return PANEL[issue.id] ||= fetch(`issues/${issue.id}/bills.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  const id = issue.id, get = (f) => fetch(`issues/${id}/${f}`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  const main = (PANEL[id] ||= get("bills.json"));
+  if (!isEarly(year)) return main;
+  return Promise.all([main, (PANEL_EARLY[id] ||= get("bills-early.json"))]).then(([a, b]) => ({ ...a, ...b }));
 }
 function showPanel(st) {
   const panel = document.getElementById("panel"), body = document.getElementById("pbody");
@@ -918,6 +943,7 @@ function showPanel(st) {
       + `<p>${infoTerm(`${y.bills.toLocaleString()} bill${y.bills === 1 ? "" : "s"}${pw}${upcoming ? " prefiled" : ""}`, upcoming ? `Bills prefiled for ${YT()} so far.` : `Bills introduced or acted on in ${YT()}.`)} in ${y.states} state${y.states === 1 ? "" : "s"}`
       + (upcoming ? ". Most legislatures start taking bills in January." : `; ${y.laws.toLocaleString()} became law.`) + "</p>"
       + pbig(allSplit())
+      + (isEarly(year) ? earlyNote() : "")
       + `<p><a href="issues/${issue.id}/${page}">See all states' bills</a></p>`;
     ppFocus(body);
     return;
@@ -949,7 +975,8 @@ function showPanel(st) {
       // (Its own line, first, so the three lines' clamp never hides it: "One part of a larger bill: Establishes ...".)
       const tt = part ? `${esc(title)}<span class="part"><i>One part of a larger bill</i>${why ? `: ${esc(why)}` : ""}</span>`
         : `${esc(title)}${why ? `<span class="why">: ${esc(why)}</span>` : ""}`;
-      return `<li><a href="${esc(link)}" title="${esc(full)}"><b>${esc(num)}</b><span class="tt">${tt}</span><span class="tags">${partyTag(pc)}${BillFacts.pips(stage, BillFacts.oneHouse(st), "mini", stg, st)}<span class="stg s${stage}" title="${esc(stg)}">${esc(stg)}</span></span></a>${raw ? starBtn(st, session, raw, last, num) + listBtn(st, session, raw, `${nameOf(st)} ${num}`) : ""}</li>`;
+      const to = link ? ` href="${esc(link)}"${/^https?:/.test(link) ? ' target="_blank" rel="noopener"' : ""}` : "";
+      return `<li><a${to} title="${esc(full)}"><b>${esc(num)}</b><span class="tt">${tt}</span><span class="tags">${partyTag(pc)}${BillFacts.pips(stage, BillFacts.oneHouse(st), "mini", stg, st)}<span class="stg s${stage}" title="${esc(stg)}">${esc(stg)}</span></span></a>${raw ? starBtn(st, session, raw, last, num) + listBtn(st, session, raw, `${nameOf(st)} ${num}`) : ""}</li>`;
     }).join("")}</ul>` : "");
     ppFocus(body);
   });
@@ -1283,9 +1310,17 @@ let view = "now";
 const yearsEl = document.getElementById("years"), show = document.getElementById("show"), menu = document.getElementById("showMenu");
 // The picker shows short names ("Drug costs"); the panel and issue pages keep the full ones.
 const label = (i) => (i ? i.short.charAt(0).toUpperCase() + i.short.slice(1) : "Party control");
-const usable = (y) => (y === "all" ? !!issue && !!issue.y.all : issue ? (issues.years || []).includes(y) : y === NOW || (y === NOW + 1 && AFTER_OK) || (y < NOW && PAST_YEARS.includes(y)));
+const usable = (y) => (y === "all" ? !!issue && !!issue.y.all : issue ? (issues.years || []).includes(y) || isEarly(y) : y === NOW || (y === NOW + 1 && AFTER_OK) || (y < NOW && PAST_YEARS.includes(y)));
+// The earlier years' counts (issues/summary-early.json: the front page carries only the later years'), fetched the first
+// time one is chosen, then drawn.
+let EARLY_IN = false, EARLY_GET = null;
+function loadEarly() {
+  return (EARLY_GET ||= fetch("issues/summary-early.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}))
+    .then((d) => { for (const i of issues.issues) Object.assign(i.y, d[i.id] || {}); EARLY_IN = true; }));
+}
 function render() {
   if (!usable(year)) year = NOW;
+  if (issue && isEarly(year) && !EARLY_IN) loadEarly().then(() => { if (issue && isEarly(year)) render(); });
   yearsEl.hidden = !!CUSTOM || (YEARS.length < 2 && !issues.issues.length);
   view = issue ? "now" : year === NOW + 1 ? "after" : year < NOW ? "past" : "now";
   // Party control has earlier years (party_history.py), this year (today's member lists) and next (the election's
@@ -1293,7 +1328,10 @@ function render() {
   // with a year the view lacks greyed out.
   const lacks = issue ? `${label(issue)} is shown for ${(issues.years || []).join(", ")}`
     : `Party control is shown for ${YEARS.filter(usable).join(", ")}`;
-  yearsEl.innerHTML = YEARS.map((y) => `<button type="button" data-year="${y}" aria-pressed="${y === year}"${usable(y) ? "" : ` disabled title="${esc(lacks)}"`}>${y}</button>`).join("")
+  // (An issue's earlier years: a menu first, "Earlier" until one is chosen.)
+  const earlyMenu = issue && EARLY.length ? `<select id="early" aria-label="Earlier years"${isEarly(year) ? ' class="on"' : ""}>${isEarly(year) ? "" : '<option value="" selected>Earlier</option>'}`
+    + [...EARLY].reverse().map((y) => `<option value="${y}"${y === year ? " selected" : ""}>${y}</option>`).join("") + "</select>" : "";
+  yearsEl.innerHTML = earlyMenu + YEARS.map((y) => `<button type="button" data-year="${y}" aria-pressed="${y === year}"${usable(y) ? "" : ` disabled title="${esc(lacks)}"`}>${y}</button>`).join("")
     // "All years": an issue's bills over every year its pages cover, each bill once (not for party control).
     + (issues.years && issues.years.length > 1 ? `<button type="button" data-year="all" aria-pressed="${year === "all"}"${usable("all") ? ` title="${issues.years[0]}–${issues.years[issues.years.length - 1]}, each bill once"` : ` disabled title="Party control is shown one year at a time"`} aria-label="All years">All<span class="yw"> years</span></button>` : "");
   show.textContent = CUSTOM ? CUSTOM.label : label(issue);
@@ -1371,6 +1409,14 @@ menu.addEventListener("click", (e) => {
 });
 document.addEventListener("click", (e) => { if (!menu.hidden && !e.target.closest(".pick")) openMenu(false); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) { openMenu(false); show.focus(); } });
+yearsEl.addEventListener("change", (e) => {
+  if (e.target.id !== "early" || !e.target.value) return;
+  year = +e.target.value;
+  CUSTOM = null;
+  render();
+  remember();
+  document.getElementById("early")?.focus();
+});
 yearsEl.addEventListener("click", (e) => {
   const b = e.target.closest("button[data-year]");
   if (!b || b.disabled) return;
@@ -1468,10 +1514,10 @@ let mineDrawn = "";
 // With an issue shown, only the starred bills on that issue in the year (or years) shown count, once its bills.json has
 // loaded.
 function issueStars() {
-  const all = LOADED[issue.id];
+  const all = LOADED[lkey()];
   if (!all) {
-    const id = issue.id;
-    panelData().then((d) => { LOADED[id] = d; if (issue && issue.id === id) markStars(); });
+    const id = issue.id, k = lkey();
+    panelData().then((d) => { LOADED[k] = d; if (issue && issue.id === id) markStars(); });
     return {};
   }
   const out = {};
