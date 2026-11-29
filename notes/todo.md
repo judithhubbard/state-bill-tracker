@@ -4,11 +4,8 @@ One list of open work. Dated chores for January 2027 are in the january-2027-che
 in CLAUDE.md's launch checklist.
 
 ## Open now (updated 2026-11-26; newest first; move items to "done" in the commit that does them)
-- **Florida's older history counts local and project-funding bills** (2026-11-29, found re-picking Trends): its light
-  files hold about 1.6 times the bills per session of the newer years (about 300 local bills a year, House HB 9001+
-  funding requests), which dilutes the older shares in Statistics and Trends. Fix in states/fl/light.py. Also Trends:
-  New Mexico (redo after its 2019-20 history), Arkansas (fiscal sessions zero every subject: compare regular sessions
-  only in trends()), DC.
+- **Trends** (2026-11-29): New Mexico (redo after its 2019-20 history), Arkansas (fiscal sessions zero every subject:
+  compare regular sessions only in trends()), DC. (Florida's older history fixed 2026-11-29: states/fl/NOTES.md.)
 - **Older history (2015-2022)** (2026-11-28): CO, FL, PA, IA, WV runs started with the owner's file names; check they
   wrote and pass light_plausible(). Maine 2019 and 2021 after the LegiScan pause (noon UTC 2026-11-29):
   gh workflow run light-history.yml -f state=me -f sessions="2019 2021". WI, KY, NM reruns started; WI may need another.

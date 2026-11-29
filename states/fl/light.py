@@ -1,16 +1,96 @@
 """Light history for FL (states/light.py, states/LIGHT.md): 2018-2022 regular sessions, from Open States' bulk session
 files (states/openstates_records.py; public domain), one download a session, named by the owner in
 states/fl/light_bulk.json ({"2018": "FL_2018_json_<id>.zip", ...}). flsenate.gov is a page a bill; Open States has no
-files for 2015-2017."""
+files for 2015-2017.
+
+What the shared reader can't know about Florida's records of these years (2026-11-29):
+- Appropriations project bills. In 2018-2022 the House filed each member's funding request as a bill, HB 2001-4999 and
+  HB 9001 on (1,300-1,650 a year, each referred first to an appropriations subcommittee; none ever passed a house). From
+  2023 they're "Appropriations Project Requests", not bills, so they're left out here, as the newer sessions have none.
+  When the governor struck a project's line from the budget, Open States put "Vetoed by Governor; See HB 5001 (line item
+  1234A)" on the project's own bill, which the shared reader took for a veto (490 "vetoes" in 2020): those lines, and a
+  tabled companion's "Substituted CS/CS/HB 771 (Vetoed by Governor)", are about another bill and are dropped. A line's
+  ", companion bill(s) passed, see CS/CS/HB 1149 Vetoed by Governor" is about the companion too and is cut off (HB 837 and
+  HB 7063 of 2018 died and showed as vetoed); what comes before it is the bill's own ("Vetoed by Governor, companion
+  bill(s) passed, see ..." is HB 7067 of 2019's own veto; "Chapter No. 2019-15, companion ...").
+- Floor passages Open States left unclassified ("Passed; YEAS 113 NAYS 3", most of 2018's) are passages.
+- Local bills (the House numbers them with general bills in these years; Open States' "local bills" subject is on general
+  bills too): a title ending in a county or city (states/fl/convert.py's LOCAL_TITLE, the converter's own fallback) is
+  narrow "place", as the converter marks them; claim bills ("Relief of ...") "person".
+- Senate proposed bills (SPB, a committee's draft, filed again as an SB) and bills "Withdrawn prior to introduction" or
+  "Filed in error" are left out, as the converter does.
+- The Senate (and in these years the House) refers a bill to all its committees in one line, "Referred to Civil Justice
+  Subcommittee; Justice Appropriations Subcommittee; Judiciary Committee": one referral each, named as the converter
+  names them (comm_name()), so the first committee and the topics come from each committee's name.
+- The law's chapter is its own "Chapter No. 2020-12" line (a string, as the converter's), not a companion's "(Ch. ...)"."""
+import json, os, re
+
 from states import openstates_records as O
 
 SOURCE = O.SOURCE
 SESSIONS = [2018, 2019, 2020, 2021, 2022]
+
+NOT_THIS_BILL = re.compile(r"^\s*Vetoed by Governor\s*;\s*See\b|^\s*Substituted\b", re.I)
+COMPANION = re.compile(r"\s*[,;-]\s*companion bill\(s\)", re.I)
+LEFT_OUT = re.compile(r"\s*(?:Withdrawn prior to introduction|Filed in error)", re.I)
+PASSAGE = re.compile(r"^\s*(?:CS\s+)?passed(?: as amended)?(?: by Conference Committee Report)?\s*;\s*YEAS\b", re.I)
+REFERRAL = re.compile(r"^\s*Referred to (.+?)\s*$", re.I)
+OWN_CHAPTER = re.compile(r"^\s*Chapter No\.\s*(\d{4}-\d+)", re.I)
 
 
 def fetch(session, data):
     return O.fetch("fl", session, data)
 
 
+def project_bill(num):
+    m = re.fullmatch(r"HB\s*(\d+)", num or "")
+    return bool(m) and (2001 <= int(m.group(1)) <= 4999 or int(m.group(1)) >= 9001)
+
+
 def records(session, data, P):
-    return O.records("fl", session, data, P)
+    from states.fl.convert import LOCAL_TITLE, comm_name
+    path = os.path.join(data, "openstates_bills.json")
+    with open(path, encoding="utf-8") as f:
+        d = json.load(f)
+    kept, chapters, local = [], {}, set()
+    for b in d.get("bills") or []:
+        num = b.get("identifier") or ""
+        acts = b.get("actions") or []
+        if project_bill(num) or re.match(r"[HS]PB\b", num) or any(LEFT_OUT.match(a.get("description") or "") for a in acts):
+            continue
+        b["actions"] = [dict(a, description=COMPANION.split(a.get("description") or "", 1)[0]) for a in acts
+                        if not NOT_THIS_BILL.search(a.get("description") or "")]
+        split = []
+        for a in b["actions"]:
+            m = REFERRAL.match(a.get("description") or "")
+            if m:
+                for c in m.group(1).split(";"):
+                    if comm_name(c):
+                        split.append(dict(a, description=f"Referred to {comm_name(c)}", related_entities=[]))
+            else:
+                split.append(a)
+        b["actions"] = split
+        for a in b["actions"]:
+            if PASSAGE.match(a.get("description") or "") and "passage" not in (a.get("classification") or []):
+                a["classification"] = list(a.get("classification") or []) + ["passage"]
+        key = re.sub(r"\s+", "", num)
+        ch = [m.group(1) for a in b["actions"] if (m := OWN_CHAPTER.match(a.get("description") or ""))]
+        if ch:
+            chapters[key] = ch[-1]
+        if LOCAL_TITLE.search(b.get("title") or ""):
+            local.add(key)
+        kept.append(b)
+    print(f"fl {session}: {len(d.get('bills') or []) - len(kept)} records left out (project bills, proposed bills, "
+          f"withdrawn), {len(local)} local bills", flush=True)
+    d["bills"] = kept
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(d, f, ensure_ascii=False)
+    recs, parties = O.records("fl", session, data, P)
+    for r in recs:
+        key = r["nums"][0]
+        if key in local and r.get("narrow") != "person":
+            r["narrow"] = "place"
+        if r.get("narrow") == "place":
+            r["local"] = True
+        r["chapter"] = chapters.get(key) if r["stage"] == 5 else None
+    return recs, parties
