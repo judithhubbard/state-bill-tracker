@@ -13,8 +13,8 @@ in CLAUDE.md's launch checklist.
   compare regular sessions only in trends()), DC. (Florida's older history fixed 2026-11-29: states/fl/NOTES.md.)
 - **Older history (2015-2022)** (2026-11-28; checked 2026-11-29): written and checked against official or press totals:
   CO 2017-22, FL 2018-22 (fixed: budget-project bills read as vetoes), PA 2017-21 (2017-20 from Open States' CSV files),
-  IA 2017-21, WV 2018-22, WI 2015/2017, KY 2015-22. Maine 2015-21 written; its counts are being checked (LePage-era vetoes
-  look low; one-house passages drop from ~135 to ~33 after 2019). New Mexico: item above.
+  IA 2017-21, WV 2018-22, WI 2015/2017, KY 2015-22. Maine 2015-21 fixed against the Laws of Maine statistics (states/me/light_fix.py).
+  Left for Maine: whether 2023-26's LegiScan records miss enactment lines too (laws held unsigned, overrides). New Mexico: item above.
   No source for 2015-16 in CO KS MA MI MN NE SC PA MD UT AZ, 2015-17 FL TX AR, 2015 HI (LegiScan has them: a new reader).
 - **Ready for January 2027 sessions** (owner: to-do, 2026-11-28; do in December). (1) Download more often while
   legislatures meet (launch checklist item 1: hourly on weekdays), within Cloudflare Pages' 500 deploys a month (publish
