@@ -1932,13 +1932,13 @@ def real_steps(session, recs, current):
     return out
 
 
-def status_inputs(session, recs, agenda_of=None, later_of=None):
+def status_inputs(session, recs, agenda_of=None, later_of=None, texts=None):
     """What write_status() reads from a session's records: {"rows": [[record index, number, its row's first seven
     columns, the day it went to the governor, its committee meetings ([[when, committee]], all of them: write_status()
     keeps those still to come), "b"/"v" flags, its later version, its second number]], "alias"}. Kept with the data
     (data_bundle())."""
     base = lambda n: re.sub(r"[A-Z]$", "", n)
-    rows, alias, taken = [], {}, {}
+    rows, alias, taken, seo = [], {}, {}, {}
     for i, r in enumerate(recs):
         lead = base(r["nums"][0])
         # (Nebraska's "LB525A", the appropriation for LB 525, has the same key: the bill numbered exactly so keeps it.)
@@ -1956,7 +1956,49 @@ def status_inputs(session, recs, agenda_of=None, later_of=None):
                      r["nums"][1] if len(r["nums"]) > 1 else ""])
         for n in r["nums"][1:]:
             alias[base(n)] = lead
-    return {"rows": rows, "alias": alias}
+        seo[lead] = seo_record(r, (texts or {}).get(lead))
+    return {"rows": rows, "alias": alias, "seo": seo}
+
+
+def seo_record(r, text=None):
+    """What a bill's own page (/<st>/bill/<number>: lists_pages/bill_worker.js, 2026-11-28) shows besides its status row:
+    [its title when the row's is cut (over 140 characters), "What it does" (its first paragraphs, up to about 900
+    characters, cut at a sentence), its prime sponsors, its co-sponsors' count, the main steps [[day, words]]]. Written in
+    pieces beside the status pieces (write_status_shards()'s .p<k>.json), read only by the Function. text: the bill's
+    bill_texts() entry, whose statement is "What it does" where the record has no summary (Virginia, New Jersey ...)."""
+    lower = getattr(P, "LOWER_NAME", "Assembly")
+    one = lower in ("Legislature", "Council")
+    summ = re.sub(r"<[^>]+>", " ", r.get("summary") or (text[0] if text and isinstance(text[0], str) else "")).lstrip("\x01")
+    paras = [re.sub(r"[ \t]+", " ", x).strip() for x in summ.split("\n") if x.strip()]
+    used, out = 0, []
+    for x in paras:
+        if used + len(x) > 900:
+            if not out:  # one long paragraph: cut at the last sentence end before 900, else at a word
+                c = x[:900]
+                i = max(c.rfind(". "), c.rfind("; "))
+                out.append(c[: i + 1] if i > 300 else c[: c.rfind(" ")] + "\u2026")
+            break
+        out.append(x)
+        used += len(x)
+    spons = []
+    for v in r["vers"]:
+        if v.get("sponsor") and v["sponsor"] not in spons and v["sponsor"] not in ("\u2014", "?"):
+            spons.append(v["sponsor"])
+    k = r["keyDates"]
+    first = lambda d: (d or "").split(";")[0]
+    steps = [[r.get("first") or "", "Introduced"]]
+    for i, h in ((1, lower if one else "Senate"), (2, lower)):
+        if first(k[i]) and not (one and i == 2 and first(k[1])):
+            steps.append([first(k[i]), f"Passed the {h}"])
+    if first(k[4]):
+        steps.append([first(k[4]), f"Sent to the {GOV_SLUG}"])
+    if first(k[6]):
+        steps.append([first(k[6]), f"Vetoed by the {GOV_SLUG}"])
+    if r["stage"] == 5 and first(k[5]):
+        ch = r.get("chapter")
+        steps.append([first(k[5]), "Became law" + (f" (chapter {ch})" if ch else "")])
+    steps = sorted([x for x in steps if x[0]], key=lambda x: x[0])
+    return [r["title"] if len(r["title"]) > 140 else "", "\n".join(out), spons[:4], r.get("cosp") or 0, steps]
 
 
 def write_status(session, inputs, page, live, facts=None, labels=None):
@@ -1990,7 +2032,7 @@ def write_status(session, inputs, page, live, facts=None, labels=None):
     with open(os.path.join(GITHUB, "data", f"status_{session}.json"), "w", encoding="utf-8") as f:
         json.dump({"session": session, "page": page, "live": live, "bills": bills, "alias": alias, **({"facts": facts} if facts else {})},
                   f, separators=(",", ":"), ensure_ascii=False)
-    write_status_shards(session, bills, alias, page, live, facts)
+    write_status_shards(session, bills, alias, page, live, facts, inputs.get("seo"))
 
 
 # The status file in pieces, for the pages that show a few bills from it (/list/, /your-bills/, the list editor, the
@@ -2004,7 +2046,10 @@ def write_status(session, inputs, page, live, facts=None, labels=None):
 STATUS_GZ = {"current": 12_000, "past": 40_000}
 
 
-def write_status_shards(session, bills, alias, page, live, facts=None):
+SEO_GZ = 30_000  # each bill-page piece, gzipped (the Function reads one per bill page)
+
+
+def write_status_shards(session, bills, alias, page, live, facts=None, seo=None):
     import hashlib
     target = STATUS_GZ["current" if live else "past"]
     def make(n):
@@ -2031,7 +2076,22 @@ def write_status_shards(session, bills, alias, page, live, facts=None):
         index = json.load(open(path))
     except (OSError, ValueError):
         index = {}
-    index[str(session)] = {"p": page, "l": live, "h": "".join(hashes), **({"f": facts} if facts else {})}
+    # The bill pages' pieces (seo_record()): data/v/<session>.<hash>.p<k>.json, {number: record}, a bill in piece
+    # shard_of(number, m), their hashes as "s" (m = len(s) / 8).
+    seo_h = ""
+    if seo:
+        m = max(1, -(-len(gzip.compress(json.dumps(seo, ensure_ascii=False).encode(), 6)) // SEO_GZ))
+        parts = [{} for _ in range(m)]
+        for k, rec in seo.items():
+            parts[shard_of(k, m)][k] = rec
+        for k, part in enumerate(parts):
+            t = json.dumps(part, separators=(",", ":"), ensure_ascii=False)
+            h = hashlib.sha256(t.encode("utf-8")).hexdigest()[:8]
+            seo_h += h
+            with open(os.path.join(GITHUB, "data", "v", f"{session}.{h}.p{k}.json"), "w", encoding="utf-8") as f:
+                f.write(t)
+    index[str(session)] = {"p": page, "l": live, "h": "".join(hashes), **({"s": seo_h} if seo_h else {}),
+                           **({"f": facts} if facts else {})}
     with open(path, "w", encoding="utf-8") as f:
         json.dump(dict(sorted(index.items())), f, separators=(",", ":"), ensure_ascii=False)
 
@@ -2898,7 +2958,7 @@ def compute(prev=None):
                     return None
                 e = max(newer, key=lambda e: e[0])
                 return [e[0], re.sub(r"[A-Z]$", "", e[1].split(" / ")[0])]
-            core["status"] = status_inputs(session, recs, agenda_of, later_of)
+            core["status"] = status_inputs(session, recs, agenda_of, later_of, texts)
         else:
             # (The name each legislator goes by in the bill data, as on the public site: api_names(), the one copy.)
             if data.get("legislators"):
@@ -3216,6 +3276,13 @@ def finish(session, core, current, urls):
                              f"{session}.html")
         html = github_page(template.replace(marker, data_tag("")), preload("") + meta)
         if session == current:
+            # (On a legislator's or the governor's page the person's name is the page's h1, tracker.html's renderPerson():
+            # the site's name in the header is a div styled the same, 2026-11-28.)
+            person_template = person_template.replace('<h1><a id="homeLink"', '<div class="h1"><a id="homeLink"', 1)
+            i = person_template.find('<div class="h1"><a id="homeLink"')
+            j = person_template.find("</h1>", i)
+            if i >= 0 and j >= 0:
+                person_template = person_template[:j] + "</div>" + person_template[j + 5:]
             for leg in core["legislators"]:
                 page = frame_tabs(person_template, "person").replace(marker, data_tag("../", ' data-base="../"'))
                 preset = json.dumps({"who": leg["id"]}).replace('"', "&quot;")

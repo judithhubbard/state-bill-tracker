@@ -176,8 +176,8 @@ a { color: var(--navy); }
 
 header { display: grid; gap: 4px; }
 .eyebrow { font: 600 12px/1 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
-h1 { font: 800 clamp(30px, 5vw, 44px)/1.05 var(--display); font-stretch: 80%; margin: 0; letter-spacing: -.01em; text-wrap: balance; }
-h1 a { color: inherit; text-decoration: none; }
+h1, .mast .h1 { font: 800 clamp(30px, 5vw, 44px)/1.05 var(--display); font-stretch: 80%; margin: 0; letter-spacing: -.01em; text-wrap: balance; }
+:is(h1, .mast .h1) a { color: inherit; text-decoration: none; }
 .sub { color: var(--ink-2); margin: 4px 0 0; max-width: 70ch; }
 .sub b { color: var(--ink); font-weight: 600; }
 
@@ -495,7 +495,7 @@ main { display: grid; gap: 16px; min-width: 0; }
 .person .photo span { font: 700 30px var(--display); color: var(--ink-2); }
 .person .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .person .who-body { display: grid; gap: 3px; min-width: 0; grid-column: -2; }
-.person h2 { margin: 0 0 2px; font: 700 22px var(--display); font-stretch: 85%; }
+.person :is(h1, h2) { margin: 0 0 2px; font: 700 22px var(--display); font-stretch: 85%; letter-spacing: normal; }
 .person p { margin: 0; font-size: 13.5px; color: var(--ink-2); max-width: 90ch; }
 .person p b { color: var(--ink); font-weight: 600; }
 .person .phone { font-family: var(--body); font-variant-numeric: tabular-nums; font-size: 13px; color: var(--ink); }
@@ -1378,7 +1378,7 @@ html.embed #notice { display: none !important; }
 }
 @media (max-width: 640px) {
   .mast .eyebrow { display: none; }
-  h1 { font-size: 27px; }
+  h1, .mast .h1 { font-size: 27px; }
   .hdrrow > :is(.power, .where) { font-size: 12.5px; line-height: 1.5; }
   /* (One line on a 390px phone: "veto-proof" gives way to an ⓘ with what the balance means; build_data.py writes it.) */
   .power .bp-vp { display: none; }
@@ -2801,7 +2801,7 @@ function renderGovCard() {
   $("person").innerHTML = `
     <div class="photo"${g.photoBy ? ` title="${esc(g.photoBy)}"` : ""}><span>${esc(initials)}</span>${g.photo ? `<img src="${esc(g.photo)}" alt="" onerror="this.remove()">` : ""}</div>
     <div class="who-body">
-      <h2>${esc(name)}</h2>
+      <${PRESET ? "h1" : "h2"}>${esc(name)}</${PRESET ? "h1" : "h2"}>
       <p>${[PARTY_WORD[g.party] || "", since].filter(Boolean).map(esc).join(" · ")}</p>
       <p class="reach">${GOV_REACH}</p>
       ${govNext() ? `<p>${govNext()}</p>` : ""}
@@ -8207,7 +8207,7 @@ function renderPerson(L, past) {
   $("person").innerHTML = `
     <div class="photo"${L.photoBy ? ` title="${esc(L.photoBy)}"` : ""}><span>${esc(L.name.split(" ").filter((w) => /^[A-Z]/.test(w) && !/^(Jr|Sr|II|III)\.?$/.test(w)).map((w) => w[0]).filter((c, i, a) => i === 0 || i === a.length - 1).join(""))}</span>${L.image ? `<img src="${esc(L.image)}" alt="" onerror="this.remove()">` : ""}</div>
     <div class="who-body">
-      <h2>${esc(L.label)}</h2>
+      <${PRESET ? "h1" : "h2"}>${esc(L.label)}</${PRESET ? "h1" : "h2"}>
       <p>${[L.party, STATE.seatText ? STATE.seatText(L.house, L.district, DNAME(L.house, L.district)) : DNAME(L.house, L.district) ? `${house}, ${DNAME(L.house, L.district)} district` : `${house} District ${DNUM(L.house, L.district)}`, since].filter(Boolean).map(esc).join(" · ")}</p>
       ${!past && chairs.length ? `<p><b>Chairs:</b> ${chairs.map(esc).join(", ")}</p>` : ""}
       ${!past && member.length ? `<p><b>Committees:</b> ${member.map(esc).join(", ")}</p>` : ""}

@@ -673,6 +673,18 @@ notes before changing its code. Shared notes on the LegiScan states are in state
   state's card /cards/<st>.png, made once by tools/state_cards.sh) and sends people on to /<st>/#<NUM>&share, the clean
   single-bill view (`soloOn()`: the site's home link, the state's name, the bill, "See all <state> bills"). Plain
   /<st>/#<NUM> still opens the bill in the tracker. Cached an hour; one Function request per preview or click.
+  **Since 2026-11-28 (the owner's choice, notes/seo-plan.md) it's a real page, not a redirect**, so search engines index
+  every bill: number(s), title, status words, "What it does", sponsors, the main steps, and "Open in the tracker ›"
+  (/<st>/#<NUM>&share). Its details come from build_data.py's seo_record() (status_inputs(); "What it does" from the
+  record's summary, else bill_texts()'s statement), written beside the status pieces as data/v/<session>.<hash>.p<k>.json
+  (about 30 KB gzipped each, SEO_GZ; the state's own data/status.json lists their hashes as "s", left out of /status.json).
+  Per request the Function reads the state's data/status.json, the bill's status piece (twice when the number is an alias)
+  and its .p piece, all from the site's own files; each page is cached by Cloudflare under the state's status.json version,
+  so it's never older than the latest publish. A twin's other number (VA's SB322) shows its record with the canonical
+  address of the first (HB965); an unknown number is a noindex 404 linking to the state. Every bill is in the sitemap:
+  tools/sitemap.py writes sitemap-bills-<st>-<session>.xml (the state's main page's session at /<st>/bill/<NUM>, others
+  at /<st>/bill/<session>/<NUM>), with sitemap.xml their index. Legislator and governor pages' h1 is the person's name
+  (the site's name in their header is a div.h1).
 - **Hosting (set up 2026-10-29):** statebilltracker.org will be served by Cloudflare Pages (project
   `statebilltracker`), not GitHub Pages. `./build_site.sh [DIR]` builds the whole site: `home.html` (the
   list of states) at the top, the icons, and each state's public site in its folder (`--github DIR/<state>`).
