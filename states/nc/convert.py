@@ -16,6 +16,7 @@ from zoneinfo import ZoneInfo
 from states.nc import profile as P
 from states.undated import settle
 from states import letters as L
+from states import places as PL
 
 HOUSE = {"S": "Senate", "H": "House"}
 CURRENT = P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)
@@ -121,6 +122,16 @@ def veto_message(session, p, stage, day):
     return {"year": int(day[:4]), "signer": gov, "text": text_, "ocr": True, "url": got["url"]}
 
 
+def bill_places(b, local):
+    """A local bill's counties, from its page's own "Counties" line ("MITCHELL, ROWAN"). A public bill's line names the
+    counties any of its sections mention (the NC Farm Act of 2025: New Hanover, Pender, Robeson), so it isn't read:
+    build_data.py reads public bills' titles (states/places.py: "Funds for Town of Jonesville")."""
+    cs = (b.get("counties") or "").strip()
+    if not local or not cs or re.match(r"(?i)no counties|statewide", cs):
+        return []
+    return sorted({PL.county_label("nc", c.strip()) for c in cs.split(",")} - {None})
+
+
 def load_session(session):
     """Read one session's bills and return (records, bill number -> record index, fetched time, delegation)."""
     path = os.path.join(P.DATA, f"contacts_{session}.json")
@@ -152,7 +163,9 @@ def load_session(session):
         origin = p[0]
         other = "S" if origin == "H" else "H"
         amendment = is_amendment(b)
-        local = "Local" in (b.get("attributes") or "")
+        # (A local bill's attributes are "Local", "Local; Uncodified" ...; not "Public; Contains Local Appropriations",
+        # which once marked about 700 public bills a session, the budget among them, as local: 2026-11-29.)
+        local = "Local" in [a.strip() for a in (b.get("attributes") or "").split(";")]
         steps = [(h.get("date") or "",) + decode(h, amendment) + (text(h.get("action")),) for h in b.get("history") or []]
         passed = set()
         for d, h, t, a in steps:
@@ -249,7 +262,7 @@ def load_session(session):
         rec = {
             "nums": [p], "base": [p], "prev": earlier(session, b),
             "title": title, "summary": "", "act": "", "lawCode": "", "law": None, "laws": [],
-            "comms": comm_list, "topics": topics, "places": [], "narrow": "place" if local else P.narrow_kind(title),
+            "comms": comm_list, "topics": topics, "places": bill_places(b, local), "narrow": "place" if local else P.narrow_kind(title),
             "commFate": fate, "mainTopic": topics[0] if topics else "", "local": local,
             "senDeleg": False, "asmDeleg": False, "budget": bool(re.search(r"\bappropriations? act\b|\bbudget\b", title, re.I)),
             "passedS": "S" in passed, "passedA": "H" in passed, "program": None,

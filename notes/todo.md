@@ -86,13 +86,14 @@ in CLAUDE.md's launch checklist.
   2021 (withdrawn), CA ACA13 of 2023 (removed? confirm). Fix: the predicted election year (NY A1283 of 2023 says November
   2023, voted November 2024) and SD HJR5002 of 2025 (a request to Congress for a convention, shown as going to the
   voters). Delaware's explainer says "the Legislature"; CT and HI's alternative routes drawn as one passage.
-- **Bills about one place, outside New York** (2026-11-28, found while scanning for landmarks). Only New York ties bills
-  to counties (states/ny/convert.py's place_counties()); every other converter writes "places": [], so "Hide bills about
-  other places" hides only titles narrow_kind() flags (namings, one person or group, GA/NC local bills), and never a
-  city's charter bill or a road designation. Size: CA 2025 88 titles naming a place, TX 207, PA 48, MI 22, NJ 52, VA 29.
-  Per state: match titles against its towns and counties (data/<st>/district_towns.json), fill "places", set COUNTIES.
-  Also check tracker.html's farAway(): a GA/NC local bill with no places is hidden even when it's about the visitor's
-  own county. Medium job per state.
+- **Bills about one place: what's left** (done 2026-11-29: states/places.py ties bills to counties from their titles in
+  every state but New York, Congress and DC, about 10,600 bills in all; North Carolina's local bills from their pages'
+  "Counties" line; farAway() keeps local bills whose place isn't known). Left: local bills whose title names no place
+  (TN "Subject to local approval, ...", 135; MN 557, mostly city names alone without ";"; LA 119; AL 59; GA 54 (cities
+  incorporated after 2020: Mulberry, Mableton)), places by bare name in statewide-looking titles (RI "Authorizes
+  Cranston to ..."), Oklahoma County bills (left out on purpose: its titles name state acts "Oklahoma County ... Act"),
+  abbreviations ("King & Queen County", "St. Mary's" for the Census's "St. Marys"). Summaries aren't read (they mention
+  places in passing). Other states' own county fields, as North Carolina's, would beat titles: not looked for yet.
 - **Arizona 2023-24 chapter numbers**: Open States' records have none (data_check's CHAPTER_GAPS marks it a known gap).
   apps.azleg.gov (permission covers bill status) has them: read 2023-24's laws' chapters from it.
 - **Coverage audit gaps** (scratchpad report 2026-11-26, summarized): 

@@ -77,7 +77,9 @@ download.yml (GitHub, every 2 h)       publish.yml (after each quick-lane downlo
 
 ### Building one state: `build_data.py --state <st> --github DIR`
 
-`main()` loads every shown session, links bills across sessions, and for each session:
+`main()` loads every shown session, fills each bill's places from its title where the converter gave none
+(`states/places.py`'s `fill()`: the counties a bill is only about, for "Hide bills about other places"; every state but
+New York, Congress and DC), links bills across sessions, and for each session:
 
 1. Works out statistics (`insights()`), profiles, networks, similar bills (`similar_bills()`), trends, contacts
    (`contacts_for()`, from `data/<st>/contacts_<session>.json`), party balance (`balance.py`), towns
@@ -323,6 +325,11 @@ opened (`later()`, `STALE`, `showView()`).
 - **Analytics:** GoatCounter (`statebilltracker`), only once `LAUNCHED=1`.
 
 ## 5. Troubleshooting: if X looks wrong, look at Y first
+
+- **"Hide bills about other places" hides a bill it shouldn't (or the box doesn't show).** The bill's places:
+  `states.places.places_of(st, title, local)` (New York: `states/ny/convert.py`'s `place_counties()`); the box needs the
+  visitor's county or a town tied to its counties (`DATA.townCounties`, `places.town_counties()`), tracker.html's
+  `homes()` and `farAway()`.
 
 - **A bill's stage or status is wrong.** The stage comes from `states/<st>/convert.py` (or `legiscan_convert.py`'s
   `work_out()` and the state's `decode()`). Load the session (`C.load_session(year)[0]`) and look at the record's `vers`

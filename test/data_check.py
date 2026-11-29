@@ -102,6 +102,31 @@ def wording(state, loaded):
             say(state, "LOOK", f"wording: {m}")
 
 
+def check_places(state, P, loaded):
+    """The places bills are only about ("Hide bills about other places"), filled as build_data.py fills them
+    (states/places.py, from titles, where the converter gave none). FAIL: a place that isn't one of the state's counties;
+    a session where most bills are about one place (North Carolina's "Contains Local Appropriations" once marked the
+    budget local). LOOK: the share with places, samples to read, and local bills whose place isn't known (they stay)."""
+    PL = importlib.import_module("states.places")
+    counties = set(P.COUNTIES if state == "ny" else PL.table(state)[0]) | {"?"}
+    rnd = __import__("random").Random(len(loaded))
+    for s, recs in loaded.items():
+        PL.fill(state, recs)
+        tagged = [r for r in recs if r.get("places")]
+        bad = [(r["nums"][0], p) for r in tagged for p in r["places"] if p not in counties]
+        if bad:
+            say(state, "FAIL", f"{s}: {len(bad)} places that aren't the state's counties, e.g. {bad[:4]}")
+        local = sum(1 for r in recs if r.get("narrow") == "place" or r.get("places"))
+        if len(recs) >= 200 and local > 0.5 * len(recs):
+            say(state, "FAIL", f"{s}: {local} of {len(recs)} bills about one place (a local flag read too widely?)")
+        unknown = sum(1 for r in recs if r.get("narrow") == "place" and not [p for p in r.get("places") or [] if p != "?"])
+        if tagged or unknown:
+            ex = "; ".join(f"{r['nums'][0]} {(r.get('title') or '')[:60]!r} -> {', '.join(r['places'][:3])}" for r in rnd.sample(tagged, min(3, len(tagged))))
+            say(state, "LOOK", f"places: {s}: {len(tagged)} of {len(recs)} bills ({100 * len(tagged) / max(1, len(recs)):.1f}%) "
+                f"about one or a few counties{f', {unknown} local bills with no county known (not hidden)' if unknown else ''}"
+                f"{f'; e.g. {ex}' if ex else ''}")
+
+
 def check(state):
     P = importlib.import_module(f"states.{state}.profile")
     C = importlib.import_module(f"states.{state}.convert")
@@ -110,6 +135,7 @@ def check(state):
     if not loaded:  # (no session's data at all: the District's folder before its first LegiScan download crashed here)
         say(state, "FAIL", "no session's data to check (download missing?)")
         return
+    check_places(state, P, loaded)
     wording(state, loaded)
     # A converter's own checks of its sources (Arizona: apps.azleg.gov's codes, and its stages beside Open States').
     for level, msg in (getattr(C, "source_checks", None) or (lambda _: []))(loaded):

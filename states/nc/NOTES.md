@@ -8,7 +8,10 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   about 6 hours. `states/nc/convert.py` reads the history ("Ref to the Com on X, if favorable, Y": X first; "Passed 3rd
   Reading" is the passage; "Ordered Enrolled"/"Ratified" passed both houses; "Ch. SL 2025-13" a law, `STATE.lawWord`
   "Session Law"). Every Senate bill starts in the Senate Rules Committee (`STATE.gates`); both houses' Rules committees are
-  called "Rules". Local bills become law when ratified, without the governor (narrow kind "place"); constitutional
+  called "Rules". Local bills become law when ratified, without the governor (narrow kind "place": an attribute "Local",
+  not "Public; Contains Local Appropriations", which marked about 700 public bills a session local until 2026-11-29; their
+  places are the page's "Counties" line, `bill_places()`; public bills' places come from their titles, states/places.py,
+  since that line also names counties a public bill's sections mention, e.g. the NC Farm Act of 2025); constitutional
   amendments are bills too ("Constitutional Amendment ..."), three-fifths, then the voters. Roll-call pages print "None"
   for an empty vote group. Emails from Open States (the pages hide them behind Cloudflare's script); members who resigned
   stay on the member list with a note. "What it does" is the Legislative Analysis Division's bill summary (neutral staff summaries,

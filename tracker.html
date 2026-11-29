@@ -1751,14 +1751,39 @@ const blank = () => ({ agenda: "", amend: "", astep: "", issue: "", stage: null,
 // saved on albanybilltracker.org comes along with the move (/welcome/ny/).
 let HOME = "";
 try { HOME = localStorage.getItem(STORE + "county") || HOME; } catch (e) {}
-// The two "hide" checkboxes. A bill's places are the counties it's only about ([] if it isn't about specific places).
-// "Only bills that could affect your county": statewide bills plus bills about your county; hides bills only
-// about other counties, bills for one person or group, and road namings.
-const farAway = (b) => (b.places.length > 0 || !!b.narrow) && !b.places.includes(HOME);
+// The counties the visitor's place is in ([] until one is chosen): the county picked (New York's list) or found from an
+// address (HOME), else the town picked in "Find your legislators", which the build ties to its counties
+// (DATA.townCounties, beside DATA.towns: Atlanta is in Fulton and DeKalb counties). Worked out once per choice: setReps(),
+// setCounty() and a view link's county set HOMES back to null.
+let HOMES = null;
+function homes() {
+  if (HOMES) return HOMES;
+  if (HOME) return (HOMES = [HOME]);
+  if (!DATA) return [];
+  const key = DATA.towns && DATA.townCounties ? chosenReps()?.town : "";
+  const i = key ? DATA.towns.findIndex((t) => townKey(t) === key) : -1;
+  return (HOMES = i < 0 ? [] : (DATA.townCounties[i] || []).map((k) => DATA.counties[k]).filter(Boolean));
+}
+// "Hide bills about other places": statewide bills plus bills about your county stay; it hides bills only about other
+// counties, bills for one person or group, and road namings. A local bill whose place isn't known (a Georgia or North
+// Carolina local bill whose title names no place the build knows, a New York place marked "?") stays: it may be yours.
+const farAway = (b) => {
+  const at = b.places.filter((p) => p !== "?");
+  if (!at.length) return !!b.narrow && b.narrow !== "place";
+  const h = homes();
+  return !at.some((p) => h.includes(p));
+};
 // What the places bills are tied to are called: counties (most states), or the state's own word where bills are tied to
-// towns (STATE.placeWord: Vermont's towns and cities).
+// towns (STATE.placeWord: Vermont's towns and cities). Counties outside New York are named as the Census names them
+// ("Orleans Parish", "Richmond city", "Carson City").
 const PLACE_WORD = STATE.placeWord || "county";
-const placeName = (h) => (PLACE_WORD === "county" ? `${h} County` : h);
+const placeName = (h) => (PLACE_WORD === "county" && !/ (County|Parish|Borough|Municipality|Area|[Cc]ity)$/.test(h) ? `${h} County` : h);
+// The visitor's place, for "Only: bills that could affect ...": the county, or the town picked.
+function homeName() {
+  if (HOME) return placeName(HOME);
+  const key = DATA.towns ? chosenReps()?.town : "", t = key && DATA.towns.find((x) => townKey(x) === key);
+  return t ? townName(t) : homes().map(placeName).join(" and ") || `your ${PLACE_WORD}`;
+}
 
 // The day of this browser's previous visit, for "new activity since your last visit".
 let LAST_VISIT = "";
@@ -1930,7 +1955,7 @@ function viewParams() {
     if (v == null || v === "" || v === false || v === b[k]) continue;
     p.set(k, v === true ? "1" : String(v));
   }
-  if (state.nearby) p.set("county", HOME);
+  if (state.nearby && (HOME || homes().length === 1)) p.set("county", HOME || homes()[0]);
   return p.toString().replace(/%2C/g, ",");
 }
 function viewLink() {
@@ -1955,7 +1980,7 @@ function applyViewLink() {
     try { mine = localStorage.getItem(STORE + "county"); } catch (e) {}
     // Offer the viewer's own county only if they've chosen one.
     LINK_COUNTY = mine && mine !== county ? { from: county, mine } : null;
-    HOME = county;
+    HOME = county; HOMES = null;
   }
   return true;
 }
@@ -2127,7 +2152,7 @@ function matches(b, skip) {
   if (skip !== "intro" && state.intro && b.intro !== +state.intro) return false;
   if (skip !== "party" && state.party && b.parties !== state.party) return false;
   // (With no county chosen it does nothing: every bill about particular places would be "far away".)
-  if (skip !== "nearby" && state.nearby && HOME && farAway(b)) return false;
+  if (skip !== "nearby" && state.nearby && homes().length && farAway(b)) return false;
   if (skip !== "voted" && state.voted && !votedTest(state.voted)(b)) return false;
   if (skip !== "changed" && state.changed && !CHANGED[state.changed].test(b)) return false;
   if (skip !== "agenda" && state.agenda && !(state.agenda === "meets" ? nextMeets(b) : state.agenda === "floor" ? nextFloor(b) : nextAgenda(b))) return false;
@@ -2595,7 +2620,7 @@ function countyReps(county) {
   return d && d.S.length && d.A.length ? { S: d.S[0][0], [LOW]: d.A[0][0] } : null;
 }
 function setCounty(county) {
-  HOME = county;
+  HOME = county; HOMES = null;
   countUse(`county/${county}`);
   try { localStorage.setItem(STORE + "county", HOME); } catch (e) {}
   // Keep a chosen legislator who represents part of the new county; otherwise use its largest district.
@@ -2871,6 +2896,7 @@ function renderGov() {
 }
 function setReps(s, a, more = {}) {
   try { localStorage.setItem(REPS_STORE, JSON.stringify({ S: +s || 0, [LOW]: +a || 0, ...more })); } catch (e) {}
+  HOMES = null;
   renderMyReps(); renderOpenNow(); render();
 }
 // States that find legislators by town (New Jersey): a town gives the district, whose senator and
@@ -2897,6 +2923,8 @@ const townOptions = (town, list = DATA.towns) => `<option value="">Choose your $
 function setTown(key) {
   const t = DATA.towns.find((x) => townKey(x) === key);
   if (!t) return;
+  // (A county kept from an address looked up earlier gives way to the town's: homes().)
+  if (DATA.townCounties && HOME) { HOME = ""; try { localStorage.removeItem(STORE + "county"); } catch (e) {} }
   // Separate districts: set each house's when the place is in only one; a split place asks which.
   if (townsSplitByHouse()) setReps(t[2].length === 1 ? t[2][0][0] : 0, t[3].length === 1 || STATE.townInAllDistricts ? t[3][0][0] : 0, { town: townKey(t) });
   else setReps(t[2][0][0], t[2][0][0], { town: townKey(t) });
@@ -3007,11 +3035,12 @@ function lookUpReps(address) {
     if (one && !STATE.lookupDistricts) ad = sd;
     // (An address in another state has that state's districts.)
     if (!STATE.lookupDistricts && g.States?.[0]?.STUSAB && g.States[0].STUSAB !== (STATE.code || "ny").toUpperCase()) sd = ad = null;
-    const county = (g.Counties?.[0]?.BASENAME || "").replace(/ County$/, "");
+    // (New York's counties are listed as "Tompkins", other states' as the Census names them, "Alameda County".)
+    const cty = g.Counties?.[0] || {}, county = [cty.NAME, (cty.BASENAME || "").replace(/ County$/, "")].find((x) => x && (DATA.counties || []).includes(x)) || "";
     countUse(sd && ad ? "lookup/found" : "lookup/not-found");
     if (!sd || !ad) return done(`That address wasn't found in ${STATE.lookupWhere || STATE.name || "New York"}. Try adding the town and ZIP code, or choose from the lists below.`);
     done("");
-    if (county && (DATA.counties || []).includes(county)) { HOME = county; try { localStorage.setItem(STORE + "county", HOME); } catch (e) {} }
+    if (county) { HOME = county; HOMES = null; try { localStorage.setItem(STORE + "county", HOME); } catch (e) {} }
     setReps(sd, ad, { ...(region ? { region } : {}), ...floterials(sd, ad, layer(/County Subdivisions/)) });
   };
   s.src = `https://geocoding.geo.census.gov/geocoder/geographies/onelineaddress?address=${encodeURIComponent(address)}&benchmark=Public_AR_Current&vintage=Current_Current&layers=all&format=jsonp&callback=${cb}`;
@@ -5440,7 +5469,7 @@ function activeFilters() {
   if (state.hist) out.push(["hist", null, "History", opt("hist", state.hist)]);
   if (state.intro) out.push(["intro", null, "Introduced", state.intro]);
   if (state.voted) out.push(["voted", null, "Vote", opt("voted", state.voted)]);
-  if (state.nearby && HOME) out.push(["nearby", null, "Only", `bills that could affect ${HOME ? placeName(HOME) : `your ${PLACE_WORD}`}`]);
+  if (state.nearby && homes().length) out.push(["nearby", null, "Only", `bills that could affect ${homeName()}`]);
   if (state.changed) out.push(["changed", null, "New activity", CHANGED[state.changed].label()]);
   if (state.agenda) out.push(["agenda", null, ...(state.agenda === "meets" ? ["Only", "bills whose committee meets soon"] : state.agenda === "floor" ? (floorGuessOnly() ? ["Only", "bills with a likely floor vote soon"] : ["On", "an upcoming floor calendar"]) : ["On", "an upcoming committee agenda"])]);
   if (state.issue) out.push(["issue", null, "Issue", issueName(state.issue)]);
@@ -6461,8 +6490,8 @@ function fillSelects() {
   $("whereSum").innerHTML = reps.length || vac.length ? `Your legislators: ${andList(reps.map((L) => { const n = esc(`${L.title || ""} ${L.name}`.trim()); return ROOT && L.slug && DATA.current ? `<a href="${esc(ROOT + L.slug)}/">${n}</a>` : n; }).concat(vac))}`.replace(/^Your legislators/, `Your ${REPS_WORD}`) : `Find your ${REPS_WORD}`;
   for (const id of ["who", "law", "voted", "changed", ...MORE_KEYS]) $(id)?.classList.toggle("on", !!state[id]);
   // How many more bills each "hide" box takes out, given the other filters.
-  // (States that find legislators by town have no county box.)
-  $("nearby").closest(".hidebox").classList.toggle("nohome", !HOME || !!(DATA.towns && !STATE.townRegions));
+  // (Shown once the visitor's place is known: a county, or a town the build tied to its counties.)
+  $("nearby").closest(".hidebox").classList.toggle("nohome", !homes().length);
   $("nearbyN").textContent = `(${num(BILLS.filter((b) => matches(b, "nearby") && farAway(b)).length)})`;
   const more = MORE_KEYS.filter((k) => state[k]).length;
   $("moreCount").textContent = more ? `${more} active` : "";
@@ -7849,7 +7878,7 @@ const MERGE = {
     Object.assign(DATA, rest);
     if (hist) BILLS.forEach((b, i) => { if (!b.histIn) setHist(b, hist[i]); });
   },
-  towns(p) { Object.assign(DATA, p); },
+  towns(p) { Object.assign(DATA, p); HOMES = null; },
 };
 // A part, fetched once and merged into the bills once the list is in.
 function need(k, priority = k === "rows" ? "low" : "high") {

@@ -540,6 +540,10 @@ notes before changing its code. Shared notes on the LegiScan states are in state
     S517 and S360 of 2021 and S2414 of 2017, VA's SJ 231 of 2023, IA's flat tax of 2024 were passed again, unlinked). The
     wording check FAILs on a two-round state without `amendmentNext` or a first passage whose linked version didn't pass
     shown alive, and LOOKs at first passages still alive after the next Legislature with no record of it there.
+  - (2026-11-29) A flag read by a word inside another value: NC's converter took a bill as local when its attributes
+    contained "Local", so "Public; Contains Local Appropriations" (about 700 bills a session, the budget among them)
+    were local bills: narrow, out of the statistics, and hidden by "Hide bills about other places". Split the list and
+    compare whole items; the check FAILs on a session (200 bills or more) where most bills are about one place.
   - (2026-11-29) An aggregator's old histories with lines missing: LegiScan's Maine datasets of 2015-22 lack Senate
     enactments (40 laws of 2015-16 showed as passed one house), overrides, whole records (LD 198 of 2015, a law, "in
     committee"), and count pocket vetoes as laws (four of March 2020). Compare a light file's laws with the session laws'
@@ -658,6 +662,18 @@ notes before changing its code. Shared notes on the LegiScan states are in state
   it, and quoted sections of restated law misled), OK (LegiScan getBillText would cost about 11,000 queries).
   States cache sections (not leads) in data/<st>/<session>/leads.json, so a rule change needs no download. data_check
   fails (over 1%) on leads that are boilerplate, over 1,200 characters, or the title's words again.
+- **Bills about one place, every state (2026-11-29):** `states/places.py` (`fill()`, called once in build_data.py's
+  compute() and in data_check) ties a bill to the counties its title names as places ("X County", "County of X", "City
+  of X", "Atlanta, City of", "X Township", "X Independent School District"; a local bill's leading "Clearbrook;"), each
+  city or township through states/place_counties.json (Census 2020 place-by-county and county-subdivision files,
+  tools/place_counties.py, run once). Never a bare name; none for bills that reach beyond ("statewide", "including",
+  "other than", "certain counties"), name more than 3 places (bare place names counted too), or a court case; a county
+  named like the state only as "County of X". Labels are the Census's ("Alameda County", "Richmond city"): P.COUNTIES
+  for states without their own; the page ties the visitor's town to its counties (DATA.townCounties, beside DATA.towns;
+  tracker.html's homes()), so "Hide bills about other places" shows once a town is picked. North Carolina's local bills
+  take their page's "Counties" line instead (states/nc/convert.py's bill_places()). Places make a bill narrow
+  (narrow_bill()), so they leave the odds and /compare/ counts as New York's do. Precision read 2026-11-29: 30 tagged
+  titles each in CA, PA, NJ, VA, MI, GA, NC 30/30, TX 29/30. data_check LOOKs at each session's share with samples.
 - **Bills that passed inside a larger bill (2026-11-26, the owner):** `states/part_of.py` marks a bill that didn't reach
   the governor whose contents became law in a same-session law: its own record says so (NE "Provisions/portions of LB80
   amended into LB814", VA "Incorporated by Courts of Justice (HB1912-...)", CT "INCORPORATED IN" + the bill's column, WV's

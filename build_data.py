@@ -55,6 +55,13 @@ def gov_photo(name):
     return {"photo": p["src"], "photoBy": "Photo: " + ", ".join(x for x in (by, lic, "via Wikimedia Commons") if x)}
 # The code that reads the state's own data and turns it into bill records (C.load_session).
 C = importlib.import_module(f"states.{STATE}.convert")
+# The places a bill is only about, from its title, where the converter gives none (every state but New York, whose
+# converter ties bills to its counties itself): states/places.py, with the state's counties from the Census Bureau as
+# the places "Hide bills about other places" can name (P.COUNTIES; the visitor's town in "Find your legislators" is
+# tied to its counties too: DATA.townCounties).
+from states import places as PLACES
+if STATE not in ("ny", "us", "dc") and PLACES.table(STATE)[0]:  # (New Jersey's own list, bare names, is for its towns.py)
+    P.COUNTIES = PLACES.table(STATE)[0]
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEMPLATE = os.path.join(HERE, "tracker.html")
@@ -238,6 +245,13 @@ ONLY = [int(a) for a in ARGS] or SESSIONS
 
 _CALENDAR = os.path.join(P.DATA, "session_calendar.json")
 SESSION_END = json.load(open(_CALENDAR))["end"] if os.path.exists(_CALENDAR) else {}
+
+
+def town_counties():
+    """For each town in the state's towns list, its counties as indexes into P.COUNTIES ([] when not known)."""
+    towns = json.load(open(P.TOWNS_PATH))
+    got, idx = PLACES.town_counties(STATE, towns), {c: i for i, c in enumerate(P.COUNTIES)}
+    return [[idx[c] for c in got.get(f"{t[0]}|{t[1] if len(t) > 1 else ''}", []) if c in idx] for t in towns]
 
 
 def narrow_bill(r):
@@ -2257,7 +2271,7 @@ def split_payload(data, current=True, hooks=None):
     lst = {k: v for k, v in data.items() if k not in STATS_TOP + NET_TOP and k not in ("cols", "strings")}
     parts = {"stats": {k: data[k] for k in STATS_TOP if k in data}, "net": {k: data[k] for k in NET_TOP if k in data}}
     if data.get("towns") and len(json.dumps(data["towns"], separators=(",", ":"))) > BIG_TOWNS:
-        parts["towns"] = {"towns": lst.pop("towns")}
+        parts["towns"] = {"towns": lst.pop("towns"), **({"townCounties": lst.pop("townCounties")} if "townCounties" in lst else {})}
         lst["townsLater"] = True
     lst["split"] = True
     if not cols:
@@ -2599,6 +2613,8 @@ def compute(prev=None):
         for r in recs:
             if not (r.get("title") or "").strip():
                 r["title"] = "(No title in the Legislature's records yet)"  # OH SB 342 of 2023: introduced, never titled
+        if P.COUNTIES and STATE != "ny":
+            PLACES.fill(STATE, recs)
     # For the issue pages' "Sponsor's party": a name's party from the other sessions shown, where they all agree, for a
     # session whose own records lack it (California's and Virginia's past sessions have no member lists with parties).
     seen_party = defaultdict(set)
@@ -2867,6 +2883,10 @@ def compute(prev=None):
             "districtCounties": json.load(open(P.DISTRICTS_PATH)) if session == current and os.path.exists(P.DISTRICTS_PATH) else {},
             # States that find legislators by town: [[town, county, [[district, share of its people], ...]], ...].
             **({"towns": json.load(open(P.TOWNS_PATH))} if session == current and os.path.exists(getattr(P, "TOWNS_PATH", "")) else {}),
+            # Each of those towns' counties, as indexes into "counties", in the same order (Atlanta: Fulton and DeKalb), for
+            # "Hide bills about other places" (states/places.py's town_counties()).
+            **({"townCounties": town_counties()} if session == current and STATE != "ny" and P.COUNTIES
+               and os.path.exists(getattr(P, "TOWNS_PATH", "")) else {}),
             # Districts with names (Massachusetts): {"S": {"3": "1st Middlesex"}, "H": {...}}, keyed by the seat number.
             **({"districtNames": json.load(open(P.DISTRICT_NAMES_PATH))} if session == current and os.path.exists(getattr(P, "DISTRICT_NAMES_PATH", "")) else {}),
         }
