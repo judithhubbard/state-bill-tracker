@@ -71,3 +71,15 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   Member/<id>.jpg, as its roster page shows them; the Senate's from its list of senators (/Senators/, one request a week:
   /PublishedContent/Senators/2026-2028/Photos/S27_5342.jpg, the thumbnail's name without "_Thumbnail"). So the 2027
   members have photos before Open States lists them. flsenate.gov's Crawl-delay (10) is kept.
+- **Older history, 2018-2022 (fixed 2026-11-29):** data/fl/light_<year>.json.gz from Open States' bulk files
+  (states/fl/light.py, whose docstring has the details). The first copies counted 6 to 490 vetoes a year and up to 3,587
+  bills: the House's appropriations project bills (HB 2001-4999 and HB 9001 on, 1,100-1,800 a year, none passed; from 2023
+  they're project requests, not bills) carried "Vetoed by Governor; See HB 5001 (line item ...)" when the governor struck
+  the project from the budget, and tabled companions' lines named the companion's veto. Project bills, SPBs and withdrawn
+  bills are now left out, those lines dropped, unclassified "Passed; YEAS ..." lines read as passages (2018), the
+  Senate's one-line referrals split by committee, local bills (title ending in a county or city) narrow "place", and the
+  chapter is the bill's own "Chapter No." line. Laws and vetoes: 2018 193 and 2 (the press: 195 passed, 193 signed, 2
+  vetoed), 2019 189 and 5 (189 became law; five vetoes reported), 2020 177 and 3 (Orlando Sentinel, September 2020: 177
+  and 3; Orlando Weekly said 5, unresolved; 15 laws have no chapter line in Open States), 2021 267 and 5 (WFSU: five of
+  275 passed), 2022 264 and 11 (Ballotpedia: 11). The Senate's VetoedBillsByGovernor.pdf gives only each governor's
+  total (DeSantis 65, 2019-2026).
