@@ -12,7 +12,7 @@ Recall of B and C is |A and B| / |A|, |A and C| / |A|. Each state's share of lig
 its title again) weighs B and C into an estimate for its light years.
 
     python3 test/issues/get.py               # once (about 10 minutes; skips files already saved)
-    python3 test/issues/light_recall.py [CACHE_DIR ...] > report.md
+    python3 test/issues/light_recall.py [CACHE_DIR ...] [--write] [--assume=ca,ga] > report.md
 writes a Markdown report on stdout and the per-bill misses to .issues-cache/light_recall.json.
 (Congress's records' "sections" and Alaska's "aka" titles aren't in the published data, so A is a little lower there than
 on the site.)"""
@@ -22,7 +22,14 @@ sys.path.insert(0, ROOT)
 import issues  # noqa: E402
 
 FIRST_FULL = 2023
-DIRS = sys.argv[1:] or [os.path.join(ROOT, ".issues-cache")]
+ARGS = sys.argv[1:]
+# --write: also write issues_recall.json (each issue's estimated recall for the light years, which issues_site.py words
+# the issue pages' notes from). --assume=ca,ga: count those states' light records as all having "What it does" (a
+# projection, for a hook whose rerun is still to come; never with --write).
+WRITE = "--write" in ARGS
+ASSUME = next((a.split("=", 1)[1].split(",") for a in ARGS if a.startswith("--assume=")), [])
+DIRS = [a for a in ARGS if not a.startswith("--")] or [os.path.join(ROOT, ".issues-cache")]
+OUT = os.path.join(ROOT, "issues_recall.json")
 
 
 def light_share():
@@ -35,7 +42,8 @@ def light_share():
                 continue
             for r in json.load(gzip.open(p, "rt", encoding="utf-8")).get("bills") or []:
                 n += 1
-                s = (r.get("summary") or "").strip()
+                # (A summary, or "What it does" where the record has none: states/light.py's add_what(), 2026-11-29.)
+                s = (r.get("summary") or r.get("what") or "").strip()
                 withs += bool(s) and s.rstrip(". ").lower() != (r.get("title") or "").strip().rstrip(". ").lower()
         if n:
             out[os.path.basename(st_dir)] = (n, withs / n)
@@ -99,6 +107,10 @@ def found(st, s, num, head, body=""):
 
 def main():
     share = light_share()
+    assert not (WRITE and ASSUME), "--assume is a projection: not written"
+    for st in ASSUME:
+        if st in share:
+            share[st] = (share[st][0], 1.0)
     A, B, C = (collections.defaultdict(lambda: collections.defaultdict(set)) for _ in range(3))
     titles = {}
     total = collections.Counter()
@@ -189,6 +201,23 @@ def main():
                     misses.setdefault(f"{st}:{s}:{num}", {}).setdefault(lab, []).append(i)
     with open(os.path.join(DIRS[0], "light_recall.json"), "w") as f:
         json.dump(misses, f)
+    if WRITE:
+        # For the issue pages (issues_site.py): each issue's estimated recall in the light years ("est"), and its
+        # title-only recall (C) in the states whose light files have titles only ("titles"), as fractions; refreshed by
+        # hand when the light files or issues.py change.
+        tonly = [st for st in lit if share[st][1] < 0.5]
+        frac = lambda a, b: round(a / b, 3) if b else None
+        out = {"measured": __import__("datetime").date.today().isoformat(),
+               "how": "test/issues/light_recall.py --write: of the issue matches in the full records since 2023, the share light records keep",
+               "titlesOnly": tonly,
+               "all": {"est": frac(sum(est(i, lit) for i in ids), nAl),
+                       "titles": frac(sum(both(C, i, tonly) for i in ids), sum(tot(A, i, tonly) for i in ids))},
+               "issues": {i: {"est": frac(est(i, lit), tot(A, i, lit)), "titles": frac(both(C, i, tonly), tot(A, i, tonly)),
+                              "n": tot(A, i, lit)} for i in ids}}
+        with open(OUT, "w") as f:
+            json.dump(out, f, indent=1)
+            f.write("\n")
+        print(f"wrote {OUT}", file=sys.stderr)
 
 
 if __name__ == "__main__":

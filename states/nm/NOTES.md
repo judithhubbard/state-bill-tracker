@@ -82,3 +82,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   governor's lines, is read from its coded ActionText (`coded_actions()` in convert.py: the same records as the pages'
   own lines for every 2024-26 bill); committees of earlier years are named from the abbreviations key (`OLD_COMMITTEES`),
   with topics in profile.py's COMMITTEE_TOPICS. 2015-2017 (and 2018-2022, for committee topics) wait to be written again.
+- **Older years' "What it does" (2026-11-29):** the fiscal impact reports the light runs read (the converter's
+  texts_<session>.json) are now kept as the light records' `what`; they come with the pending rerun (states/LIGHT.md).

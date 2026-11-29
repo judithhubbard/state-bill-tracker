@@ -123,3 +123,6 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   together ("twinVetoes", only in data_check's totals line). The light history (2017-22, Open States, no cross-file field)
   is paired by title (`light_twins()`: one House and one Senate bill alone with their title; on 2024-26 that finds 96-97%
   cross-filed pairs and about nine in ten of them): 2022's 2,504 bills -> 1,907, 592 laws + 182 passed twice = 774.
+- **Older years' "What it does" (2026-11-29):** each light session's bills (2017-2022, from Open States) carry the DLS
+  synopsis from that session's legislation.json (it exists for 2017RS-2022RS: one request a session; no robots.txt), as
+  `what` (states/md/light.py's what(), `python3 states/light.py --what md`): 99-100% of bills.

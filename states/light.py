@@ -8,6 +8,7 @@ is skipped (finished sessions don't change); the scratch folder is deleted.
 Usage:
   python3 states/light.py ST [SESSION ...]     download and write the state's light sessions (default: the hook's SESSIONS)
   python3 states/light.py --counts [ST ...]    each light file's counts, to compare with the official totals
+  python3 states/light.py --what ST [SESSION ...]   add "What it does" to files already written (the hook's what())
 """
 import re, gzip, importlib, json, os, shutil, sys, tempfile
 from datetime import datetime, timezone
@@ -18,9 +19,44 @@ FORMAT = 1
 # The converter record's fields a light record keeps (actions, votes, texts, similar-bill text and page-only fields left
 # out). Each version keeps its number, sponsor, district and counts, not its history.
 KEEP = ("nums", "title", "summary", "stage", "passedS", "passedA", "passedIn", "first", "last", "keyDates", "firstComms",
-        "commFate", "comms", "topics", "mainTopic", "narrow", "shell", "budget", "ballot", "chapter", "local", "places", "cosp")
+        "commFate", "comms", "topics", "mainTopic", "narrow", "shell", "budget", "ballot", "chapter", "local", "places", "cosp",
+        "what")
 VERS_KEEP = ("p", "sponsor", "district", "primes", "cosp", "statusDesc")
 SUMMARY_MAX = 600
+
+
+def clean(text):
+    """A "What it does" text as plain words: tags and line breaks gone."""
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", str(text or ""))).strip()
+
+
+def add_what(recs, whats):
+    """"What it does" (`what`, cut at 600 characters like the summary) for the records with no summary of their own,
+    from {bill number: text} (2026-11-29): California's digests, Connecticut's statements of purpose, New Mexico's fiscal
+    impact reports, Georgia's and Ohio's long titles, Maryland's synopses. Kept apart from `summary` because the full
+    sessions of these states keep that text in "What it does" too, not in the summary: Trends, which compares summaries
+    from session to session, still reads titles alone; the issue pages match it as a summary (build_data.py). Returns
+    how many records got one."""
+    n = 0
+    for r in recs:
+        if r.get("summary") or r.get("what"):
+            continue
+        t = next((clean(whats[x]) for x in r.get("nums") or [] if whats.get(x) and clean(whats[x])), "")
+        if t and t.rstrip(". ").lower() != (r.get("title") or "").strip().rstrip(". ").lower():
+            r["what"] = t[:SUMMARY_MAX]
+            n += 1
+    return n
+
+
+def texts_file(data, session):
+    """{bill number: "What it does"} from the scratch folder's texts_<session>.json (the shape build_data.py's
+    bill_texts() reads), which the hook's download or the converter wrote; {} when there's none."""
+    try:
+        raw = json.load(open(os.path.join(data, f"texts_{session}.json")))
+    except (OSError, ValueError):
+        return {}
+    return {k: (v.get("statement") or (v.get("committee") or ["", "", ""])[2] or v.get("fiscal") or "")
+            for k, v in raw.items() if isinstance(v, dict)}
 
 
 def path_of(data, session):
@@ -51,8 +87,9 @@ def light_record(r, session=None):
         if out.get("keyDates"):
             out["keyDates"] = [";".join(x for x in (fix_day(p, session) for p in str(kd or "").split(";")) if x)
                                for kd in out["keyDates"]]
-    if out.get("summary"):
-        out["summary"] = out["summary"][:SUMMARY_MAX]
+    for k in ("summary", "what"):
+        if out.get(k):
+            out[k] = out[k][:SUMMARY_MAX]
     out["firstComms"] = [list(x) for x in (out.get("firstComms") or [])]
     out["vers"] = [{k: v.get(k) for k in VERS_KEEP if k in v} for v in r.get("vers") or []]
     return out
@@ -62,6 +99,7 @@ def coverage(recs):
     """Which fields the source filled in for some bill (the header's "has"), so a reader knows what's missing."""
     has = {
         "summary": any(r.get("summary") for r in recs),
+        "what": any(r.get("what") for r in recs),
         "keyDates": any(any(r.get("keyDates") or []) for r in recs),
         "firstComms": any(r.get("firstComms") for r in recs),
         "sponsor": any(v.get("sponsor") for r in recs for v in r.get("vers") or []),
@@ -153,6 +191,12 @@ def run(state, wanted=None):
                 C = importlib.import_module(f"states.{state}.convert")
                 recs = C.load_session(session)[0]
                 parties = C.parties(session, recs) if hasattr(C, "parties") else {}
+            # "What it does" for records with no summary: the hook's own (H.what(): Maryland's synopses), else the
+            # texts_<session>.json the download or the converter wrote (H.texts() first, where the state writes it apart:
+            # Ohio's long titles).
+            if hasattr(H, "texts"):
+                H.texts(session, scratch)
+            add_what(recs, H.what(session, scratch) if hasattr(H, "what") else texts_file(scratch, session))
             if hasattr(H, "correct"):
                 # (Outcomes the source got wrong, settled by an official source the hook keeps: Maine's bill pages,
                 # states/me/light_fix.py.)
@@ -169,6 +213,36 @@ def run(state, wanted=None):
     return wrote
 
 
+def add_whats(state, wanted=None):
+    """--what: "What it does" added to light files already written, from the hook's what(session, scratch) (one file a
+    session: Maryland's legislation.json), without downloading or converting the session again; outcomes unchanged."""
+    H = importlib.import_module(f"states.{state}.light")
+    P = importlib.import_module(f"states.{state}.profile")
+    if not hasattr(H, "what"):
+        sys.exit(f"{state}: its hook has no what()")
+    for session in wanted or sessions_on_disk(P.DATA):
+        body = read(P.DATA, session)
+        if not body:
+            print(f"{state} {session}: no light file", flush=True)
+            continue
+        scratch = tempfile.mkdtemp(prefix=f"light-what-{state}-{session}-")
+        try:
+            whats = H.what(session, scratch)
+        finally:
+            shutil.rmtree(scratch, ignore_errors=True)
+        if not whats:
+            print(f"{state} {session}: nothing to add", flush=True)
+            continue
+        n = add_what(body["bills"], whats)
+        body["has"], body["lacks"] = coverage(body["bills"])
+        body["whatAdded"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        tmp = path_of(P.DATA, session) + ".tmp"
+        with gzip.open(tmp, "wt", encoding="utf-8") as f:
+            json.dump(body, f, ensure_ascii=False, separators=(",", ":"), default=list)
+        os.replace(tmp, path_of(P.DATA, session))
+        print(f"{state} {session}: {n} of {len(body['bills'])} bills now have \"What it does\"", flush=True)
+
+
 def show_counts(states):
     for state in states:
         P = importlib.import_module(f"states.{state}.profile")
@@ -182,6 +256,8 @@ if __name__ == "__main__":
     args = sys.argv[1:]
     if args and args[0] == "--counts":
         show_counts(args[1:] or ["mt", "wy", "nd", "or"])
+    elif args and args[0] == "--what":
+        add_whats(args[1], [int(a) for a in args[2:]] or None)
     elif args:
         run(args[0], [int(a) for a in args[1:]] or None)
     else:

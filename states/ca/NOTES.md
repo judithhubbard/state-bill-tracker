@@ -32,3 +32,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   in the History. The converter now gives each such vote its result (vote[7]: "F", "P", "RP"/"RF") from
   BILL_SUMMARY_VOTE's vote_result and the motion's text: about 35-60 failed committee votes and 60-75 reconsiderations a
   session, and 10-40 floor votes that failed with more ayes than noes.
+- **Older years' "What it does" (2026-11-29):** the light history's runs read each bill's latest Legislative Counsel's Digest
+  (texts.update) and then dropped it; states/light.py now keeps its first 600 characters as the records' `what`
+  (states/LIGHT.md). 2015, 2017 and 2019 wait to be written again on GitHub (delete data/ca/light_2015/2017/2019 in git,
+  then `gh workflow run light-history.yml -f state=ca`).

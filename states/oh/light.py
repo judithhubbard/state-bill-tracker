@@ -3,7 +3,8 @@
 legislation list (one call), each House and Senate bill's (and amendment resolution's) versions and actions (two calls
 a bill, three at a time: about 2,800 calls an Assembly, 20-40 minutes), its legislators and committees. The 131st's
 answers have the same shape as the 136th's (checked 2026-11-24: HB 64's list entry and actions). The LSC's analyses
-("What it does") and the members' pages are left out: the light records keep the long titles."""
+and the members' pages are left out; "What it does" is each bill's long title from its purpose on (texts(), as
+states/oh/texts.py writes it for the full sessions), kept as the light records' `what` (2026-11-29)."""
 import os, sys
 
 SOURCE = "search-prod.lis.state.oh.us/api/v2 (Ohio Legislative Service Commission)"
@@ -33,3 +34,10 @@ def fetch(session, data):
     if not ok:
         print(f"oh {session}: not downloaded completely", flush=True)
     return ok
+
+
+def texts(session, data):
+    """texts_<session>.json from the versions just downloaded (no requests): the long titles' purpose clauses, which
+    states/light.py keeps as each record's "What it does"."""
+    from states.oh import texts as T
+    T.write(session)

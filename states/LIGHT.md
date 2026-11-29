@@ -5,7 +5,7 @@ pages' earlier years (the owner's decision, 2026-11-24: back to 2015, light rath
 or a search entry.
 
 **Issue pages (2026-11-29):** build_data.py's `write_light_issues()` writes each light session's data/issues_<session>.json
-(marked `"light"`, and `"titles"` when the file has titles only), matched by issues.py on the title and the file's summary
+(marked `"light"`, and `"titles"` when the file has titles only), matched by issues.py on the title and the file's summary (or its `what`)
 (cut at 600 characters; no "What it does", so an issue's `body`/`lead` rules and `part_issues()` have nothing to read),
 with the same exclusions (local "place" bills, shells, issues.EXCLUDE). Sponsors' parties come from the file's `parties`,
 else from the full sessions where a name has one party. Status words are billfacts.js's from the stage and key dates
@@ -40,6 +40,7 @@ names and meanings as the current sessions' records, so the build can treat them
 |---|---|
 | nums, title | the bill's numbers as the converter writes them; its title |
 | summary | the converter's summary, cut at 600 characters (Trends reads the first 600) |
+| what | "What it does", cut at 600 characters, only where the record has no summary (2026-11-29, below) |
 | stage, passedS, passedA, passedIn | stages.py's stage, decided by the converter exactly as for current sessions |
 | first, last, keyDates | introduced, last action; [floor, passS, passA, reset, delivered, signed, vetoed] (`;` between repeats) |
 | firstComms, commFate, comms | first committee per house and whether the bill left it; the committees it went to |
@@ -278,6 +279,49 @@ MD: "Maryland 2017 Regular Session" ... "Maryland 2022 Regular Session" (each it
 VA: "Virginia 2017 Regular Session" ... "Virginia 2021 Regular Session" (each its year).
 AR: "Arkansas 2019 Regular Session" (2019), "Arkansas 2020 Fiscal Session" (2020), "Arkansas 2021 Regular Session" (2021), "Arkansas 2022 Fiscal Session" (2022).
 Special and extraordinary sessions are left out. Each state's light history starts at the earliest year it has without a gap.
+
+## What it does in the older years (2026-11-29)
+
+Measured with test/issues/light_recall.py (on the 2023-26 full records: what a light record would keep of the issue
+matches the site makes), the light years found about 3 in 4 of an issue's bills (76%), and the title-only states' about
+2 in 3. Several states' light runs already read their "What it does" and dropped it, because the converters keep it in
+texts_<session>.json, not in the record's summary. Now states/light.py keeps it as each record's `what` (cut at 600
+characters, only where there's no summary; `add_what()`): from the hook's `what(session, scratch)` when it has one, else
+from the scratch folder's texts_<session>.json (after `H.texts(session, scratch)`, where a state writes that file apart).
+It's kept apart from `summary` on purpose: those states' full sessions have it in "What it does" too, so Trends (which
+compares summaries across sessions) still matches titles alone; the issue pages match `what` as a summary (build_data.py's
+`iwhat`), as the measurement did. `python3 states/light.py --what ST [SESSION ...]` adds it to files already written,
+through the hook's `what()`, without reading the session again (outcomes unchanged; the header gains "whatAdded").
+
+| state | source of `what` | done | estimated recall of the light years (before -> after) |
+|---|---|---|---|
+| Connecticut 2015-21 | statements of purpose (bill_info's stmt_purp; `what()` reads that one file) | locally, `--what ct`: 97-99% of bills | 79% -> 99% |
+| Maryland 2017-22 | DLS synopses, legislation.json (one request a session; there for 2017RS-2022RS) | locally, `--what md`: 99-100% | 75% -> 99% |
+| California 2015-19 | Legislative Counsel's Digests (texts.update, already read by the run) | needs a GitHub rerun | 48% -> about 76% |
+| Georgia 2015-21 | the long title's "so as to" clauses (the converter's texts file) | needs a GitHub rerun | 78% -> about 99% |
+| Ohio 2015-19 | the long titles' purpose (states/oh/light.py's texts(): texts.py's write(), no requests) | needs a GitHub rerun (2015 never written) | 73% -> about 99% |
+| New Mexico 2015-22 | fiscal impact reports (already read by the run) | with its pending rerun (site down) | 55% -> about 88% |
+
+Overall: 76% before, 80% with CT and MD, about 82% once the four reruns are in. Not done: Montana's full titles (one PDF a
+bill at a 10-second delay, about 5 hours a session); Georgia's, Montana's and Ohio's light records held only short titles.
+The reruns (the workflow skips sessions already in git, so delete them first, in one commit, then run):
+- `git rm data/ca/light_2015.json.gz data/ca/light_2017.json.gz data/ca/light_2019.json.gz`, then
+  `gh workflow run light-history.yml -f state=ca -f sessions="2015 2017 2019"` (10-20 minutes a session)
+- `git rm data/ga/light_2015.json.gz data/ga/light_2017.json.gz data/ga/light_2019.json.gz data/ga/light_2021.json.gz`, then
+  `gh workflow run light-history.yml -f state=ga -f sessions="2015 2017 2019 2021"` (30-45 minutes a session)
+- `git rm data/oh/light_2017.json.gz data/oh/light_2019.json.gz`, then
+  `gh workflow run light-history.yml -f state=oh -f sessions="2015 2017 2019"` (20-40 minutes a session)
+- New Mexico: its rerun below (notes/todo.md).
+Compare each rewritten session's counts with the old file's (`python3 states/light.py --counts ST`), then
+`python3 test/issues/light_recall.py <.issues-cache> --write` and commit issues_recall.json.
+
+**The issue pages' notes** (issues_site.py, home.html's panel) say how many bills those years miss, from
+issues_recall.json (written by `light_recall.py --write`; refreshed by hand): each issue's estimated recall ("est": each
+state's B or C recall weighed by its light records' share with a summary or `what`) and its title-only recall in the
+states whose light files have titles only ("titles"), worded by `miss_words()`: 1/(share missed) rounded, "about half",
+"about 1 in 3" ... "a few" (from 1 in 10). "For 2015–2022 we have only each bill's title and a short summary, so some bills
+on this issue are missing: about 1 in 4." The chart's key, the All years note (on the issue page and the front page's
+panel) and an early year's note use "est"; a title-only state's asterisk uses "titles".
 
 ## Filling the gaps (2026-11-28)
 

@@ -42,3 +42,36 @@ def fetch(session, data):
         return False
     F.texts()
     return True
+
+
+def what(session, data):
+    """{bill number: statement of purpose} from the session's bill_info flat file alone (one file): for
+    `python3 states/light.py --what ct`, which adds "What it does" to the files written before 2026-11-29 without reading
+    the session again. (A new run gets the same text through texts() above.)"""
+    import csv, io
+    saved = sys.argv
+    sys.argv = [saved[0]]
+    try:
+        from states.ct import fetch as F
+    finally:
+        sys.argv = saved
+    raw = None
+    for attempt in range(5):
+        if attempt:
+            time.sleep(60)
+        raw = F.curl(f"{F.FTP}/archive/{session}bill_info.csv")
+        if raw and len(raw) > 100:
+            break
+    if not raw or len(raw) <= 100:
+        return {}
+    try:
+        body = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        body = raw.decode("cp1252", "replace")
+    out = {}
+    for r in csv.DictReader(io.StringIO(body)):
+        r = {(k or "").strip(): (v or "").strip() for k, v in r.items()}
+        num, purp = r.get("bill_num", ""), r.get("stmt_purp", "")
+        if num[:2] in ("HB", "SB") and num[2:].isdigit() and purp:
+            out[num[:2] + str(int(num[2:]))] = purp
+    return out

@@ -26,7 +26,16 @@ in CLAUDE.md's launch checklist.
   and names older committees (commit 466e0a1), but www.nmlegis.gov was unreachable, so the files aren't rewritten. Once it
   answers: delete data/nm/light_2015-2018, 2021, 2022 in git, `gh workflow run light-history.yml -f state=nm -f sessions="2015
   2016 2017 2018 2021 2022"`, look at a 2015 page, and compare 2017's vetoes with the press's 140-141 (if short, read "VETO."
-  and "POCKET VETO." from the ActionText). Also: no NM light file has summaries (fiscal impact reports not read).
+  and "POCKET VETO." from the ActionText). The rerun now keeps each bill's fiscal impact report as its "What it does" (2026-11-29: they were read and dropped).
+- **Older years' "What it does" reruns** (2026-11-29; states/LIGHT.md "What it does in the older years"): CT 2015-21
+  and MD 2017-22 done locally. Still to run on GitHub (delete the files in git first: the workflow skips sessions already
+  there): California 2015, 2017, 2019; Georgia 2015, 2017, 2019, 2021; Ohio 2017, 2019 (and 2015, never written); New
+  Mexico with its rerun (item above, which now keeps the fiscal impact reports). Then `python3 test/issues/light_recall.py
+  <cache> --write` and commit issues_recall.json, so the issue pages' "about 1 in N missing" lines follow.
+- **Older years' summaries, one request a bill** (later; 2026-11-29 measurement, states/LIGHT.md): WI (LRB analyses), NC
+  (LAD summaries, 2 s delay), WV (drafters' notes), MI (fiscal analyses, listed per session), TX, MN, WA (bill reports),
+  UT (General Description in the text); also Montana's full titles (one PDF a bill, 10 s delay: about 5 hours a session).
+  Each could bring its older years from title-only recall (44-79%) to 83-95%.
 - **Trends** (2026-11-29): New Mexico (redo after its 2019-20 history), Arkansas (fiscal sessions zero every subject:
   compare regular sessions only in trends()), DC. (Florida's older history fixed 2026-11-29: states/fl/NOTES.md.)
 - **Older history (2015-2022)** (2026-11-28; checked 2026-11-29): written and checked against official or press totals:

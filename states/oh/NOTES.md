@@ -70,3 +70,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   calendars from May 20 to Nov 18 (162 bills on 12 calendars, all records), 32% of the House calendar's bills and 58% of
   the Senate's had a floor vote that day or the next (House bills wait on the calendar for weeks; SB 175 sat on the
   Senate's of Sept. 30 with no vote).
+- **Older years' "What it does" (2026-11-29):** states/oh/light.py's texts() writes texts_<session>.json from the long
+  titles just downloaded (texts.py's write(), no requests), kept in the light files as `what`. The light records held only
+  short titles: 2017 and 2019 wait to be written again on GitHub (delete data/oh/light_2017/2019 in git), and 2015 too
+  (`gh workflow run light-history.yml -f state=oh`).

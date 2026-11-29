@@ -744,24 +744,34 @@ const LOADED = {};
 // years most states have only from the older records ("thin": titles and short summaries, from fewer states) say so in
 // the panel, and those records' bills are striped in the chart.
 const THIN = issues.thin || [];
-// "2015: data from 31 of 51 states, 29 of them only bill titles and short summaries, so more bills are missed."
+// About how many of the issue's bills the older records miss ("about 1 in 4", "about half", "a few": summary.json's "miss",
+// measured by test/issues/light_recall.py): "so some bills on this issue are missing: about 1 in 4".
+function missLine() {
+  const w = (issue && issue.miss) || "some";
+  return w === "a few" || w === "some" ? `so ${w} bills on this issue are missing` : `so some bills on this issue are missing: ${w}`;
+}
+// "2015: data from 31 of 51 states, 29 of them with only each bill's title and a short summary, so some bills on this
+// issue are missing: about 1 in 4."
 function thinNote() {
   const [have, thin] = (issues.cover || {})[year] || [0, 0];
-  return `<p class="pnote">${year}: data from ${have} of ${issues.states || 51} states${thin ? `, ${thin === have ? "all" : thin} of them only bill titles and short summaries, so more bills are missed` : ""}.</p>`;
+  return `<p class="pnote">${year}: data from ${have} of ${issues.states || 51} states${thin ? `, ${thin === have ? "all" : thin} of them with only each bill&rsquo;s title and a short summary, ${missLine()}` : ""}.</p>`;
 }
 // All years: which states have fewer of them, as words that explain themselves (issues_site.py's fewer_text()).
 function fewerNote() {
   const sp = issues.spans || {}, n = Object.keys(sp).length;
-  if (!n) return "";
+  // (And the older years' records: "For 2015–2022 we have only each bill's title and a short summary, so ...".)
+  const old = THIN.length ? `For ${THIN.length > 1 ? `${THIN[0]}–${THIN[THIN.length - 1]}` : THIN[0]} we have only each bill&rsquo;s title and a short summary, ${missLine()}.` : "";
+  if (!n) return old ? `<p class="pnote">${old}</p>` : "";
   const by = {};
   for (const [st, s] of Object.entries(sp)) (by[s] ||= []).push(nameOf(st));
   const tip = Object.entries(by).sort((a, b) => a[0].slice(0, 4).localeCompare(b[0].slice(0, 4)) || a[0].localeCompare(b[0])).map(([s, ns]) => `${s}: ${ns.sort().join(", ")}.`).join(" ");
-  return `<p class="pnote">${infoTerm(`${n} state${n === 1 ? " has" : "s have"} fewer years`, tip)} of data here.</p>`;
+  return `<p class="pnote">${infoTerm(`${n} state${n === 1 ? " has" : "s have"} fewer years`, tip)} of data here.${old ? ` ${old}` : ""}</p>`;
 }
-// The chart's key for its stripes: "2015–2022: fewer states, and only bill titles and short summaries, so more bills are missed".
+// The chart's key for its stripes: "2015–2022: fewer states, and only titles and short summaries, so about 1 in 4 bills
+// are missing" (issues_site.py's thin_words()).
 function thinWords() {
-  const t = year === "all" ? THIN : [year];
-  return `${t.length ? `${t.length > 1 ? `${t[0]}–${t[t.length - 1]}` : t[0]}: ` : ""}fewer states, and only bill titles and short summaries, so more bills are missed`;
+  const t = year === "all" ? THIN : [year], w = (issue && issue.miss) || "some";
+  return `${t.length ? `${t.length > 1 ? `${t[0]}–${t[t.length - 1]}` : t[0]}: ` : ""}fewer states, and only titles and short summaries, so ${w}${w.includes("half") ? " the" : ""} bills are missing`;
 }
 const PARTY_WORDS = { D: "with Democratic sponsors", R: "with Republican sponsors", B: "with sponsors from both parties", "-": "with no party sponsor" };
 const partyOk = (row) => (row[9] || "-") === PARTY;

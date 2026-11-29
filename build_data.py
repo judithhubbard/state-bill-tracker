@@ -2754,10 +2754,13 @@ def compute(prev=None):
     # sessions shown (other_party); their status words and links are worked out in write_light_issues().
     # (Every light session, past a gap too: load_light(skip=...).)
     ilight = {**load_light(skip=set(light)), **light} if GITHUB else {}
-    light_issues = {s: {"issues": issue_inputs(s, ilight[s][0], {}, {**other_party, **LIGHT_PARTIES.get(s, {})}),
+    # (A light record's "What it does", cut at 600 characters, where it has no summary (California's digests, Maryland's
+    # synopses ...: states/light.py's add_what()) is matched as its summary; Trends still reads the summaries alone.)
+    iwhat = {s: [{**r, "summary": r["summary"] or r.get("what") or ""} for r in ilight[s][0]] for s in ilight}
+    light_issues = {s: {"issues": issue_inputs(s, iwhat[s], {}, {**other_party, **LIGHT_PARTIES.get(s, {})}),
                         "labels": light_label_inputs(ilight[s][0]),
                         "nums": [r["nums"][0] for r in ilight[s][0]],
-                        "titles": "summary" in LIGHT_LACKS.get(s, []) or sum(1 for r in ilight[s][0] if r["summary"]) < len(ilight[s][0]) / 2}
+                        "titles": sum(1 for r in iwhat[s] if r["summary"]) < len(iwhat[s]) / 2}
                     for s in ilight}
 
     current = CURRENT

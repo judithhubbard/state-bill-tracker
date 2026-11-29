@@ -77,3 +77,6 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   2026-11-22: every veto of 2022-25 (2, 5, 2, 3) has its message, plus the line-item vetoes of HB 7066 and HB 7067 of 2025
   and SB 298 of 2026 (shown on the law). Notifications per year: 17, 13, 13, 19, 13. OLR's yearly "Veto Package" has only
   excerpts. The FTP files have no line-item veto step, so a line-item veto shows only as the governor's letter.
+- **Older years' "What it does" (2026-11-29):** the statements of purpose (bill_info's stmt_purp) are kept in the light
+  files as `what` (states/LIGHT.md): 2015-2021 patched locally with `python3 states/light.py --what ct` (one bill_info file a
+  session; outcomes unchanged): 97-99% of bills.

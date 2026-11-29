@@ -20,6 +20,33 @@ import html, json, os, re, sys
 import issues
 import site_fonts, site_meta
 
+# How many of an issue's bills the older records (the light history, 2015-2022: titles and short summaries) keep, as
+# measured on the full records since 2023 (test/issues/light_recall.py --write, refreshed by hand): {"all": {...},
+# "issues": {id: {"est": share kept, "titles": share kept by titles alone}}}. The notes about those years say it.
+try:
+    RECALL = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "issues_recall.json")))
+except (OSError, ValueError):
+    RECALL = {}
+
+
+def miss_words(iid, kind="est"):
+    """How many of the issue's bills the older records miss, in words: "about half", "about 1 in 4", "a few"."""
+    kept = ((RECALL.get("issues") or {}).get(iid) or {}).get(kind) or (RECALL.get("all") or {}).get(kind)
+    if not kept:
+        return "some"
+    miss = 1 - kept
+    if miss > 0.6:
+        return "more than half"
+    n = round(1 / miss) if miss > 0 else 99
+    return "about half" if n <= 2 else "a few" if n >= 10 else f"about 1 in {n}"
+
+
+def missing(iid, kind="est"):
+    """"so some bills on this issue are missing: about 1 in 4" (or "so a few bills on this issue are missing")."""
+    w = miss_words(iid, kind)
+    return f"so {w} bills on this issue are missing" if w in ("a few", "some") else f"so some bills on this issue are missing: {w}"
+
+
 # States whose legislatures publish titles only (no summaries or "What it does"): matched on fewer words.
 TITLES_ONLY = {"ak", "ar", "ma", "me", "ms", "mt", "nd", "ne", "nh", "ok", "vt"}
 DESC = {
@@ -730,10 +757,12 @@ def fewer_text(spans, names):
     return " ".join(f"{s}: {', '.join(sorted(ns))}." for s, ns in sorted(by.items(), key=lambda x: (x[0][:4], x[0])))
 
 
-def thin_words(thin):
-    """The chart's key for its striped parts, naming the years most states have only from the older records."""
+def thin_words(thin, iid=None):
+    """The chart's key for its striped parts, naming the years most states have only from the older records, and about
+    how many of the issue's bills those records miss."""
     when = (f"{thin[0]}–{thin[-1]}" if len(thin) > 1 else str(thin[0])) + ": " if thin else ""
-    return f"{when}fewer states, and only bill titles and short summaries, so more bills are missed"
+    w = miss_words(iid)
+    return f"{when}fewer states, and only titles and short summaries, so {w}{' the' if 'half' in w else ''} bills are missing"
 
 
 def bill_items(iid, st, mine):
@@ -757,7 +786,13 @@ def bill_items(iid, st, mine):
 
 
 STAR_TIP = "The legislature publishes only bill titles, so some of its bills on this issue may be missed."
-LIGHT_TIP = "Only bill titles are on this site for this year, so some of its bills on this issue may be missed."
+LIGHT_TIP = "Only bill titles are on this site for this year, {} of its bills on this issue may be missing."
+
+
+def light_tip(iid):
+    """The asterisk's text on a state whose year here is its older records' titles alone."""
+    w = miss_words(iid, "titles")
+    return LIGHT_TIP.format("so some" if w == "some" else f"so {w}")
 
 
 def itip(text, cls="", mark="i"):
@@ -793,7 +828,7 @@ def issue_page(issue, states, year, years, default, upcoming, congress=None, thi
         intro_n, laws_n, moving = intro_n + n, laws_n + laws, moving + n_moving
         # (A state whose older year here is its light history's titles alone, without summaries: the same mark.)
         titles_only = year != "all" and any(f.get("light") and f.get("titles") and covers(f, year) for f in states[st]["files"])
-        flag = itip(LIGHT_TIP if titles_only else STAR_TIP, "ast", "*") if st in TITLES_ONLY or titles_only else ""
+        flag = itip(light_tip(iid) if titles_only else STAR_TIP, "ast", "*") if st in TITLES_ONLY or titles_only else ""
         label, total = info.get(st, ("", 0))
         if year == "all":
             label = spans.get(st) or f"{years[0]}–{years[-1]}"
@@ -841,7 +876,7 @@ def issue_page(issue, states, year, years, default, upcoming, congress=None, thi
         ckeys.append('<span class="key"><span class="lawn">3</span>Laws</span>')
     # Striped: bills from the older records (fewer states, titles and short summaries only), when any are shown.
     if any(f.get("light") for st in by for f, *_ in by[st][2]):
-        ckeys.append(f'<span class="key"><i class="xk"></i>{e(thin_words(thin if year == "all" else [year]))}</span>')
+        ckeys.append(f'<span class="key"><i class="xk"></i>{e(thin_words(thin if year == "all" else [year], iid))}</span>')
     if upcoming and quiet:
         keys.append('<span class="key"><i class="sq wait"></i>No bills filed yet</span>')
     if not upcoming and nosession:
@@ -865,12 +900,15 @@ def issue_page(issue, states, year, years, default, upcoming, congress=None, thi
     light_st = [] if year == "all" else sorted(st for st, d in states.items() if any(f.get("light") and covers(f, year) for f in d["files"]))
     if light_st:
         n_data = sum(1 for d in states.values() if any(covers(f, year) for f in d["files"]))
-        notes.append(f"For {ytext}, {'most' if len(light_st) * 2 > n_data else len(light_st)} of the {n_data} states with data here "
-                     "have only bill titles and short summaries, so more of their bills on this issue are missed. Their bill "
-                     "numbers link to the legislature&rsquo;s own site, where it has a page for them.")
-    # All years: which states have fewer of them (words that explain themselves: the states and their years).
-    if year == "all" and spans:
-        notes.append(iterm(f"{len(spans)} state{' has' if len(spans) == 1 else 's have'} fewer years", fewer_text(spans, names)) + " of data here.")
+        notes.append(f"For {ytext} we have only each bill&rsquo;s title and a short summary in "
+                     f"{'most' if len(light_st) * 2 > n_data else len(light_st)} of the {n_data} states with data here, "
+                     f"{missing(iid)}. Their bill numbers link to the legislature&rsquo;s own site, where it has a page for them.")
+    # All years: which states have fewer of them (words that explain themselves: the states and their years), and about
+    # how many of the issue's bills the older years' records miss (RECALL).
+    if year == "all" and (spans or thin):
+        notes.append(" ".join(
+            ([iterm(f"{len(spans)} state{' has' if len(spans) == 1 else 's have'} fewer years", fewer_text(spans, names)) + " of data here."] if spans else [])
+            + ([f"For {thin[0]}{'–' + str(thin[-1]) if len(thin) > 1 else ''} we have only each bill&rsquo;s title and a short summary, {missing(iid)}."] if thin else [])))
     note_html = "".join(f'<p class="note">{x}</p>' for x in notes)
     # Link previews and the canonical link (site_meta.py): the default year's page is the issue's folder.
     facts = facts_line(iid, by, names, ytext, upcoming, us_n, us_l)
@@ -1315,7 +1353,7 @@ def main(site):
         # are in summary-early.json, which it fetches when one of them is chosen: about 35 KB gzipped, which the front
         # page would otherwise carry for every visitor.)
         summary.append({"id": iid, "name": issue["name"], "group": issue.get("group", ""),
-                        "short": SHORT.get(iid, issue["name"]), "y": {k: v for k, v in per_year.items() if k == "all" or int(k) not in thin_years}})
+                        "short": SHORT.get(iid, issue["name"]), "miss": miss_words(iid), "y": {k: v for k, v in per_year.items() if k == "all" or int(k) not in thin_years}})
         thin_y[iid] = {k: v for k, v in per_year.items() if k != "all" and int(k) in thin_years}
     # The issues by group (issues.GROUPS), as in the front page's menu.
     def card(s):
