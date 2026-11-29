@@ -78,3 +78,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   2026 records. Untested: the live Session Calendar's own list during a session (its committee lists say "No Committee
   Schedule Found" now; the archive is the fallback). The HTML committee calendar (/Entity/House/Committee_Calendar) is
   empty between sessions and wasn't used. A failed request keeps the last file; without pdftotext it's skipped.
+- **Light history, 2015-2017 (2026-11-29):** see states/LIGHT.md. A page whose steps have no calendar day, or none but the
+  governor's lines, is read from its coded ActionText (`coded_actions()` in convert.py: the same records as the pages'
+  own lines for every 2024-26 bill); committees of earlier years are named from the abbreviations key (`OLD_COMMITTEES`),
+  with topics in profile.py's COMMITTEE_TOPICS. 2015-2017 (and 2018-2022, for committee topics) wait to be written again.
