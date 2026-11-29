@@ -4,12 +4,10 @@ One list of open work. Dated chores for January 2027 are in the january-2027-che
 in CLAUDE.md's launch checklist.
 
 ## Open now (updated 2026-11-26; newest first; move items to "done" in the commit that does them)
-- **Older history (2015-2022): file names from the owner** (2026-11-28; states/LIGHT.md). Open States session files for:
-  Colorado 2017A-2022A (6), Florida 2018-2022 regular (5), Pennsylvania 2017-18, 2019-20, 2021-22 (3), Iowa 2021-22 (1);
-  optional West Virginia 2018-2022 (5, its site down). Then run light-history.yml for co, fl, pa, ia. Maine 2019 and
-  2021: after the LegiScan suspension (lifted 2026-11-29 04:05 UTC; legiscan.py pauses getDataset until 12:00 UTC):
-  gh workflow run light-history.yml -f state=me -f sessions="2019 2021". Reruns started 2026-11-28 for WI, KY, NM.
-  No source for 2015-16 in CO KS MA MI MN NE SC PA MD UT AZ, 2015-17 FL TX AR WV, 2015 HI (LegiScan has them; a new reader).
+- **Older history (2015-2022)** (2026-11-28): CO, FL, PA, IA, WV runs started with the owner's file names; check they
+  wrote and pass light_plausible(). Maine 2019 and 2021 after the LegiScan pause (noon UTC 2026-11-29):
+  gh workflow run light-history.yml -f state=me -f sessions="2019 2021". WI, KY, NM reruns started; WI may need another.
+  No source for 2015-16 in CO KS MA MI MN NE SC PA MD UT AZ, 2015-17 FL TX AR, 2015 HI (LegiScan has them: a new reader).
 - **Ready for January 2027 sessions** (owner: to-do, 2026-11-28; do in December). (1) Download more often while
   legislatures meet (launch checklist item 1: hourly on weekdays), within Cloudflare Pages' 500 deploys a month (publish
   only on change, or pay); (2) the January checks (january-2027-checks memory): new governors and leaders (LEADERS /
@@ -25,8 +23,6 @@ in CLAUDE.md's launch checklist.
   setup), sponsorships from neutral foundations, paid features for groups (shared lists with notes, feeds, alerts:
   the accounts discussion), an API or data licensing, grants (civic-tech funders), the existing Stripe contributions
   (site_meta.SUPPORT). Estimate traffic first (GoatCounter) to see what ads could bring.
-- **Virginia HB 329 of 2026 (a paired law) has no signing date** ("Signed into law · Chapter 1111 ·"): its own record
-  lacks keyDates[5]; find why (both copies' histories) and add a data_check for laws without a signing date in VA.
 - **New York Senate after Andrea Stewart-Cousins's death (2026-11-27)**: LEADERS "S" is None and VACANT has "S:35".
   When Senate Democrats choose a leader (expected January 2027), set LEADERS "S" (or LEADERS_NEXT with the start day).
   When the Senate's own list drops her or a successor is seated (special election, or the 2027 session's member), remove
@@ -37,14 +33,9 @@ in CLAUDE.md's launch checklist.
   to confirm); write the Legistar reader once so other Legistar cities (Chicago, Seattle, Philadelphia ...) cost little.
   Show local laws only (no resolutions, land use, ceremonial items), council district maps for "Find your council
   member" (NYC Open Data), party features muted where councils are nonpartisan. Read each site's robots.txt and terms first.
-- **A strategy for search engines (SEO)** (owner: to-do, 2026-11-27). Start from Search Console (indexed pages, queries,
-  the "not indexed" reasons) and GoatCounter's referrers. Questions: which pages should rank (each bill's own page
-  /<st>/bill/<num> is now a real address with a title and description, but bills open in the list by "#"; legislator
-  and governor pages; issue pages; state pages), what people search ("<state> bill <number>", "<issue> bill <state>",
-  "my state senator"), sitemaps per state and for bill pages (tens of thousands of URLs: Cloudflare Pages' file limit
-  doesn't apply to the Function's pages), titles and descriptions per page, structured data (Legislation schema),
-  canonical addresses (www, .com, the old Albany pages), speed (Core Web Vitals in Cloudflare), and links from
-  advocacy groups and press. Measure before and after.
+- **SEO** (plan in notes/seo-plan.md; done 2026-11-28: bill addresses serve the tracker with the bill's text, bill
+  sitemaps, Legislation markup, issue-page openings, legislator h1s, preview titles). Left: the owner's Search Console
+  export (Performance: queries and pages), measure in a month; links from groups and the press; statebilltracker.com 301.
 - **Issue pages back to 2015** (owner: to-do, 2026-11-26). The light history (data/<st>/light_<year>.json.gz, 2015+)
   feeds only Statistics. Needs: issue rows for light sessions (issues.py rules work on their titles and summaries: the
   popular-vote issue finds CT 2018, DE 2019, OR 2019), links to the legislature's own page (no bill pages for those
@@ -78,7 +69,7 @@ in CLAUDE.md's launch checklist.
   own county. Medium job per state.
 - **Arizona 2023-24 chapter numbers**: Open States' records have none (data_check's CHAPTER_GAPS marks it a known gap).
   apps.azleg.gov (permission covers bill status) has them: read 2023-24's laws' chapters from it.
-- **Coverage audit gaps** (scratchpad report 2026-11-26, summarized): chapters not read in TX, UT, SD, KS, MO; Trends hidden in 21 states (re-pick after light history);
+- **Coverage audit gaps** (scratchpad report 2026-11-26, summarized): Trends hidden in 21 states (re-pick after light history);
   older sessions' roll calls without names (MT, KS 2023; NY 2019-21; VA 2023-24; OH, TN, NV); contacts gaps (DE emails,
   AR/MS/ND/HI phones); NJ past vetoes' dates; "passed by voice vote" wording where no roll call exists (MA, ME, NH, VT,
   WI, Congress).
