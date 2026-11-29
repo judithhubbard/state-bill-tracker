@@ -470,7 +470,10 @@ def load_session(session):
                 dates(lambda h, t, x: t == "PASSED HOUSE", "all"),
                 "",
                 dates(lambda h, t, x: t == "DELIVERED TO GOVERNOR"),
-                dates(lambda h, t, x: t.startswith(("SIGNED", "ENACTED"))),
+                # (A law whose history has no approval or "Enacted" line, the governor's recommendations adopted and
+                # then only "Acts of Assembly Chapter text (CHAP1111)": HB 329 of 2026, 2026-11-28: the chapter's day.)
+                dates(lambda h, t, x: t.startswith(("SIGNED", "ENACTED")))
+                or (dates(lambda h, t, x: x.startswith("Acts of Assembly Chapter text"), "first") if stage == 5 else ""),
                 dates(lambda h, t, x: t == "VETOED"),
             ],
             "votes": votes, "firstComms": first_comms, "vers": [vers],

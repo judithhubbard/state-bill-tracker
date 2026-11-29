@@ -409,6 +409,9 @@ def load_session(session):
     def named(h, n):
         return full.get((h, n), n if "," not in n else " ".join(reversed([x.strip() for x in n.split(",", 1)])))
 
+    # Laws' session-law chapters, from the Legislative Reference Library's bill pages (states/tx/chapters.py, 2026-11-28).
+    from states.tx import chapters as CH
+    chaps = CH.load(session)
     recs, index = [], {}
     for p, b in sorted(data.items(), key=lambda kv: (re.match(r"\D+", kv[0]).group(), int(re.search(r"\d+", kv[0]).group()))):
         origin, other = p[0], ("S" if p[0] == "H" else "H")
@@ -534,7 +537,7 @@ def load_session(session):
             "commFate": fate, "mainTopic": main_topic, "local": "local" in topics,
             "senDeleg": False, "asmDeleg": False, "budget": bool(re.search(r"general appropriations", b["caption"], re.I)),
             "passedS": "S" in passed, "passedA": "H" in passed, "program": None,
-            "stage": stage, "passedIn": passed_in, "chapter": None,
+            "stage": stage, "passedIn": passed_in, "chapter": chaps.get(p) if stage == 5 else None,
             "veto": None, "memo": "",
             "vetoMemo": veto_message(session, p, stage, dates(lambda h, t, n: t == "VETOED")[:10]),
             "comm": committee if stage == 0 and place == "committee" else None,

@@ -143,6 +143,17 @@ def veto_message(session, p, b):
     return None
 
 
+def chapters(session):
+    """{"HB1001": 12}: each law's session-law chapter (fetch.py's sessionlaws.json, the API's SessionLaws list)."""
+    try:
+        laws = json.load(open(os.path.join(folder(session), "sessionlaws.json")))
+    except (OSError, ValueError):
+        return {}
+    # (Its BillNumber is sometimes just "97": the key is the type and number, "SB97".)
+    return {f'{x["BillType"]}{int(x["BillNumberOnly"])}': int(x["Chapter"]) for x in laws
+            if x.get("BillType") and x.get("BillNumberOnly") and x.get("Chapter")}
+
+
 def load_session(session):
     """Read one year's bills and return (records, bill number -> record index, fetched time, delegation)."""
     path = os.path.join(P.DATA, f"contacts_{session}.json")
@@ -150,6 +161,7 @@ def load_session(session):
         paths = sorted(glob.glob(os.path.join(P.DATA, "contacts_*.json")))
         path = paths[-1] if paths else ""
     contacts = json.load(open(path)) if path else {}
+    chaps = chapters(session)
     people = contacts.get("people", {})
     members = json.load(open(os.path.join(folder(session), "members.json")))
     seat_of = seats(members)
@@ -326,7 +338,8 @@ def load_session(session):
             "senDeleg": False, "asmDeleg": False, "budget": bool(re.search(r"general appropriations act", raw_title, re.I)),
             "passedS": "S" in passed, "passedA": "H" in passed, "program": None,
             "stage": stage, "passedIn": (HOUSE[origin] if origin in passed else HOUSE[other]) if stage == 2 else None,
-            "chapter": None, "veto": None, "memo": "", "vetoMemo": veto_message(session, p, b) if stage == 6 else None,
+            "chapter": chaps.get(p) if stage == 5 else None, "veto": None, "memo": "",
+            "vetoMemo": veto_message(session, p, b) if stage == 6 else None,
             "simText": f"{title} {' '.join(keywords)}",
             "comm": comm if stage == 0 and place == "committee" else None,
             "first": min(action_dates, default=f"{session}-01-01"),

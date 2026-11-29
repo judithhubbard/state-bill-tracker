@@ -774,8 +774,29 @@ def floor_calendars(biennium, since=None, folder=None):
     save({k: v for k, v in out.items() if newest[(v["house"], v["when"][:10])] == k}, path)
 
 
+# Laws' chapters in the Session Laws of Kansas: the Secretary of State lists every chapter of this year's on one page
+# and earlier years' on an archive page, each linking "sessionlaws/2025/Chapter-02-HB-2261.html" (2026-11-28: the
+# Legislature's API names no chapter). The current page daily, the archive weekly.
+SOS = "https://www.sos.ks.gov/publications/"
+
+
+def session_laws():
+    for name, every in (("session-laws.html", 86400), ("session-laws-archive.html", 7 * 86400)):
+        path = os.path.join(DATA, name)
+        if os.path.exists(path) and time.time() - os.path.getmtime(path) < every:
+            continue
+        page = request(SOS + name, name, "text")
+        if page and "sessionlaws/" in page:
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(page)
+
+
 def main():
     os.makedirs(DATA, exist_ok=True)
+    try:
+        session_laws()
+    except Exception as e:  # never holds the run back
+        print(f"session laws: not read ({type(e).__name__}: {e})", flush=True)
     # Before the first copy, a run cut off without its summary leaves this, so a partial copy isn't published.
     if not ONLY and not any(name.isdigit() for name in os.listdir(DATA)):
         with open(MARKER, "w") as f:

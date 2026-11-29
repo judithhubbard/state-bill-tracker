@@ -76,3 +76,6 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   Dakota's); one that failed decided nothing and isn't shown, nor are recalls (306, 307) and taking from the table (77). A
   "Do Pass" that failed with more yeas than nays (short of a majority of the members) and "Reconsidered" carry their result
   (vote[7]).
+- **Chapters (2026-11-28):** the API's SessionLaws/<sessionId> lists each session law's chapter and bill (its BillNumber is
+  sometimes just "97": keyed by BillType + BillNumberOnly). fetch.py keeps it as <year>/sessionlaws.json (live sessions
+  each run, finished ones once). 2024-26: every law has one.

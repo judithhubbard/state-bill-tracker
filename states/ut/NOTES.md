@@ -55,3 +55,6 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   allowed. New floor votes (2027 on) will have tallies only where the API gives them, and no names, unless the owner finds an
   allowed source (the Legislature's API, or asking le.utah.gov). The data check's "under a fifth of bills that passed a house
   have a floor vote" may FAIL for 2027.
+- **Chapters (2026-11-28):** the API's passedlist has a "chapter" field, always empty; le.utah.gov's passed-bills page
+  (/asp/passedbills/passedbills.asp?session=2025GS, allowed by robots.txt, one page a session) lists each law's "Laws of
+  Utah Chapter". fetch.py keeps it as <year>/passedbills.html; convert.py's chapters(). 2024-26: every law has one.
