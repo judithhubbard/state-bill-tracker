@@ -661,6 +661,21 @@ def check(state):
         # Not to Pass" reports, more noes than ayes means the bill survived.)
         if lost:
             say(state, "LOOK", f"{s}: {len(lost)} bills shown as passing a house where every floor vote had more noes than ayes, e.g. {lost[:4]}")
+        # A passage read from a line naming the other house: MI's Senate journal notes "PASSED BY HOUSE WITH IMMEDIATE
+        # EFFECT" when a House bill arrives, and it was read as the Senate's passage (2026-11-29: 192 House bills of 2023-24
+        # and 472 of 2025-26 showed "Passed the Senate"). Bills at stage 2 shown as last passed by a house ("passedIn")
+        # where they have no floor vote, while the other house has one that carried. (Only a LOOK under a fifth: Maine's
+        # Senate passes most bills without a roll call, and 11 of its 93 of 2023, HLD 1412, had a House roll call that
+        # carried but fell short of two-thirds.)
+        for h, o in (("S", low), (low, "S")):
+            one = [r for r in recs if r["stage"] == 2 and r.get("passedIn") and (r["passedIn"] == "Senate") == (h == "S")]
+            wrong = [r["nums"][0] for r in one if not any(v[0] == h and v[1] == "F" for v in r["votes"])
+                     and any(v[0] == o and v[1] == "F" and carried(v) for v in r["votes"])]
+            if len(wrong) >= 10 and len(wrong) > 0.2 * len(one):
+                say(state, "FAIL", f"{s}: {len(wrong)} of {len(one)} bills shown as passed by the {h} have a floor vote only in the "
+                                   f"other house (a line naming the other house's passage read as this one's?), e.g. {wrong[:4]}")
+            elif wrong and len(wrong) > 0.02 * len(one):
+                say(state, "LOOK", f"{s}: {len(wrong)} of {len(one)} bills shown as passed by the {h} have a floor vote only in the other house, e.g. {wrong[:4]}")
         # The same on the passage's own day: MT's current system marks some failed third readings "BILL_CONCURRED" (HB 93 of
         # 2025: 24-26; ties too) after a second reading that passed, so not every vote in the house lost. A "PASSED HOUSE"
         # line whose floor votes that day in that house all had no more ayes than noes.

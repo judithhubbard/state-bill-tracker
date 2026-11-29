@@ -1385,7 +1385,9 @@ details.morefilters #moreCount { margin-left: 6px; color: var(--gold); text-tran
 .mast-top { align-items: center; flex-wrap: nowrap; }
 .mast-top > div { min-width: 0; }
 .hdrrow > .power { display: inline; margin: 0 14px 0 0; }
-.hdrrow > .where { display: inline; margin: 0; white-space: nowrap; }
+/* (One piece that moves to its own line rather than breaking, and wraps inside when longer than the line: Congress's "Your
+   representative and senators: Sen. ..., Sen. ... and Rep. ..." made a 375px phone 554px wide when it was nowrap.) */
+.hdrrow > .where { display: inline-block; max-width: 100%; vertical-align: baseline; margin: 0; }
 .hdrrow > .where[open] { display: block; white-space: normal; margin-top: 6px; }
 .hdrrow > .where[hidden] { display: none; }
 .hdrrow:has(> .power:empty):has(> .where[hidden]) { display: none; }

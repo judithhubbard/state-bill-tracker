@@ -402,6 +402,12 @@ async function statePage(code, quick, counts, today, keyboard) {
     // Phone width: no sideways scroll with each bill open.
     // Changing isMobile makes Chrome load the page again: wait for its data before clicking (Congress's 14 MB file took
     // longer than the half second this once waited, and the tabs ran without data: "Cannot read properties of null").
+    // With legislators chosen, as a visitor who looked them up: the header's "Your legislators: ..." line made Congress's
+    // page 554px wide (2026-11-29), unseen here while none were chosen. (The page loads again below, reading them.)
+    await page.evaluate(() => {
+      const s = LEGS.find((L) => L.house === "S"), a = LEGS.find((L) => L.house === LOW);
+      try { if (s && a) localStorage.setItem(STORE + "reps", JSON.stringify({ S: s.district, [LOW]: a.district })); } catch (e) {}
+    });
     await page.setViewport({ width: 375, height: 800, isMobile: true, hasTouch: true });
     await sleep(500);
     await page.waitForFunction(() => document.readyState === "complete" && document.documentElement.classList.contains("ready"), { timeout: 45000 });

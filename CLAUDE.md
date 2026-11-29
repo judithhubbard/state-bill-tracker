@@ -540,6 +540,13 @@ notes before changing its code. Shared notes on the LegiScan states are in state
     S517 and S360 of 2021 and S2414 of 2017, VA's SJ 231 of 2023, IA's flat tax of 2024 were passed again, unlinked). The
     wording check FAILs on a two-round state without `amendmentNext` or a first passage whose linked version didn't pass
     shown alive, and LOOKs at first passages still alive after the next Legislature with no record of it there.
+  - (2026-11-29) A line in one house's journal noting the other's passage, read as this house's: MI's Senate journal
+    writes "PASSED BY HOUSE WITH IMMEDIATE EFFECT" when a House bill arrives, and convert.py's `startswith("PASSED")`
+    counted it as the Senate's passage (192 House bills of 2023-24 and 472 of 2025-26, HB 4001 of 2025, showed "Passed the
+    Senate"; its "conference report adopted by Senate", in the House journal, was the House's too). Count only the
+    converter's own passage words (`PASSAGES`) and take the house a line names. The check FAILs when over a fifth of the
+    bills shown as last passed by a house have no floor vote there and one that carried in the other house (LOOK below:
+    Maine's Senate passes most bills without a roll call).
   - (2026-11-29) A flag read by a word inside another value: NC's converter took a bill as local when its attributes
     contained "Local", so "Public; Contains Local Appropriations" (about 700 bills a session, the budget among them)
     were local bills: narrow, out of the statistics, and hidden by "Hide bills about other places". Split the list and

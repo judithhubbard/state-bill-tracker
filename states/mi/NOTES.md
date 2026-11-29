@@ -7,7 +7,12 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   policy allows one request a second), only files the folder listing shows as new or changed (date and size, kept in
   listing.json). Some files start with a byte-order mark. `states/mi/convert.py`: each history line's journal names the
   chamber; House lines are lower case, Senate capitals; "passed; given immediate effect Roll Call #4 Yeas 63 Nays 41" is a
-  passage (tallies only: members' votes are in the journals), "PASSED BY HOUSE ..." in the Senate's journal isn't;
+  passage (tallies only: members' votes are in the journals), "PASSED BY HOUSE ..." in the Senate's journal isn't
+  (until 2026-11-29 it was read as the Senate's passage, since it starts with "PASSED": 192 House bills of 2023-24 and 472
+  of 2025-26 showed "Passed the Senate"; only `PASSAGES`, the converter's own words, count now; every such notice has the
+  House's own passage line: 400 in 2023-24, 612 in 2025-26). Laws checked then: Public Acts 1-321 of 2023 (HB 4292, signed
+  at year's end, is PA 321), 1-275 of 2024 (the Legislative Service Bureau's 2024 MCL table ends at Act 275) and 1-74 of
+  2025 (the press's count), with no number missing or repeated; no official count of bills passed by each house was found;
   "ordered enrolled" means passed both houses; laws are "Public Act 2" (`STATE.lawWord`). Titles are the digest titles
   without the subject; topics from the subject categories (`CATEGORY_TOPICS`). "What it does" is the House and Senate Fiscal Agencies' bill analyses (`states/mi/texts.py`;
   `analyses()` in fetch.py reads the documents/<session>/billanalysis/house/pdf/ and senate/htm/ listings after the

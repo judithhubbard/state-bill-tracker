@@ -14,14 +14,11 @@ in CLAUDE.md's launch checklist.
   that reach stage 3 only on enrollment (OR, NC, CO, CT, UT, MD, IL, AR, WI, WY, VA, MO, MS, NH, NV, AK, MN, IA, SD, IN):
   "both passed, not stage 3", the later passage's house, but not twin records (MD, TX, TN, RI, VA, MN, FL, MA: each
   version separately); TX has no amended_by (its codes 701/706/711). data_check's LOOK line counts each state's unmarked
-  ones. **Michigan bug found by the survey:** about 475 House bills of 2025-26 that passed only the House show "Passed the
-  Senate" (states/mi/convert.py decode() returns "PASSED BY HOUSE WITH IMMEDIATE EFFECT", logged in the Senate journal
-  when the bill arrives, with the Senate's house code, and the `t.startswith("PASSED")` loop adds "S"; e.g. HB 4001).
+  ones. (The Michigan bug the survey found, House bills shown as "Passed the Senate", was fixed 2026-11-29: CLAUDE.md's
+  data traps.)
 - **"Every version's summary" link for states** (2026-11-29): `STATE.summaryLink(b)` puts a quiet link under "What it
   does"; only Congress has one. California's leginfo has an analysis tab and Texas's analyses are cached by address
   (data/tx/<session>/analyses.json): wire them once the addresses are checked.
-- **Phone width with legislators chosen** (2026-11-29): Congress's page at 375px with a town chosen is 541px wide
-  (scrollWidth) on every bill; without one it's 375. Probably the header's "Your legislators: ..." line. Not looked into.
 - **New Mexico's older history rerun** (2026-11-29): the converter now reads 2015-17's steps from the coded ActionText
   and names older committees (commit 466e0a1), but www.nmlegis.gov was unreachable, so the files aren't rewritten. Once it
   answers: delete data/nm/light_2015-2018, 2021, 2022 in git, `gh workflow run light-history.yml -f state=nm -f sessions="2015

@@ -40,6 +40,10 @@ from states.mi import profile as P
 from states.undated import settle
 
 HOUSE = {"S": "Senate", "H": "House"}
+# A house's own passage: only these two count. A line in one house's journal noting the other's passage ("PASSED BY
+# HOUSE WITH IMMEDIATE EFFECT" in the Senate's, when the bill arrives) starts with "PASSED" too, and was read as the
+# Senate's passage (192 House bills of 2023-24 and 472 of 2025-26 showed "Passed the Senate"; HB 4001 of 2025).
+PASSAGES = ("PASSED HOUSE", "PASSED SENATE")
 CURRENT = P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)
 _PARTIES = {}
 # The bills' subject categories -> topics (by the category's first words).
@@ -146,7 +150,10 @@ def decode(item):
     if re.search(r"concurred in", low) and "roll call" in low:
         return h, "CONCURRED"
     if re.search(r"conference report adopted|adopted conference report", low):
-        return h, "CONFERENCE ADOPTED"
+        # The house that adopted it, when the line names it: "conference report adopted by Senate" is in the House's
+        # journal, "HOUSE ADOPTED CONFERENCE REPORT" in the Senate's.
+        m = re.match(r"(house|senate) adopted", low) or re.search(r"adopted by (house|senate)", low)
+        return ({"house": "H", "senate": "S"}[m.group(1)] if m else h), "CONFERENCE ADOPTED"
     if re.search(r"ordered enrolled", low):
         return h, "ENROLLED"
     # A house asking for a passed bill back (SB 6 of 2023: "House requests return", "ENROLLMENT VACATED"): its passage
@@ -340,7 +347,7 @@ def load_session(session):
         steps = [((h.findtext("historydate") or "")[:10],) + decode(h) + (text(h.findtext("historyaction")),) for h in items]
         passed, asked = set(), None
         for i, (d, h, t, a) in enumerate(steps):
-            if t.startswith("PASSED"):
+            if t in PASSAGES:
                 passed.add(h)
             elif t == "RECONSIDERED":
                 passed.discard(h)
@@ -354,7 +361,7 @@ def load_session(session):
         if amend:
             # Never the governor's: passed both houses once the second house adopted the same text (or the first
             # concurred in its changes), "ordered enrolled" or "filed with the Secretary of State".
-            last = max((i for i, s in enumerate(steps) if s[2].startswith("PASSED") and s[1] != origin), default=None)
+            last = max((i for i, s in enumerate(steps) if s[2] in PASSAGES and s[1] != origin), default=None)
             agreed = last is not None and (not re.search(r"substitute|amend", steps[last][3], re.I)
                                            or any(s[2] == "CONCURRED" and s[1] == origin for s in steps[last + 1:]))
             filed = any(re.search(r"secretary of state", s[3], re.I) for s in steps)
@@ -380,7 +387,7 @@ def load_session(session):
                 where_h, place, committee = (h if h in HOUSE else where_h), "committee", t[len("REFERRED TO "):]
             elif t in ("REPORTED", "PLACED ON FLOOR"):
                 where_h, place, committee = (h if h in HOUSE else where_h), "floor", None
-            elif t.startswith("PASSED"):
+            elif t in PASSAGES:
                 place, committee = "desk", None
                 where_h = "S" if h == "H" else "H"
         if stage is None:
@@ -396,7 +403,7 @@ def load_session(session):
         topics = list(dict.fromkeys((["const"] if amend else []) + [v for c in cats for k, v in CATEGORY_TOPICS.items() if c.startswith(k)]))
         topics = list(dict.fromkeys(topics + [k for k in P.TOPIC_WORDS if P.TOPIC_WORDS[k].search(title)]))
         first = next((i for i, s in enumerate(steps) if s[2].startswith("REFERRED TO")), None)
-        left = first is not None and any(t in ("REPORTED",) or t.startswith("PASSED") for _, _, t, _ in steps[first + 1:])
+        left = first is not None and any(t in ("REPORTED",) or t in PASSAGES for _, _, t, _ in steps[first + 1:])
         fate = "passed" if left else "none"
         sps = sorted(kids(r, "Sponsor", "sponsors"), key=lambda s: int(s.findtext("sequence") or 0))
         names = [person(text(s.findtext("name")), text(s.findtext("sponsorid"))) for s in sps]
@@ -411,7 +418,7 @@ def load_session(session):
                     4: "On the governor's desk", 5: "Signed into law", 6: "Vetoed"}[stage]
         else:
             desc = steps[-1][3] if steps else "Introduced"
-        lp = max(((s[0], s[1]) for s in steps if s[2].startswith("PASSED") and s[1] in passed), default=None)
+        lp = max(((s[0], s[1]) for s in steps if s[2] in PASSAGES and s[1] in passed), default=None)
 
         def dates(test, mode="last"):
             ds = sorted({s[0] for s in steps if test(s[1], s[2]) and s[0]})
@@ -420,7 +427,7 @@ def load_session(session):
         # Floor votes: each passage, concurrence, defeat or conference report's roll call, by name from the journals
         # (rolls_of(), after every bill is read: the members who served come from the session's sponsors).
         votes = [(d, h, a) for d, h, t, a in steps
-                 if h in HOUSE and (t.startswith("PASSED") or t in ("CONCURRED", "FAILED", "CONFERENCE ADOPTED"))
+                 if h in HOUSE and (t in PASSAGES or t in ("CONCURRED", "FAILED", "CONFERENCE ADOPTED"))
                  and (tally(a) or ROLL_NO.search(a))]
         action_dates = [s[0] for s in steps if s[0]]
         rec = {
