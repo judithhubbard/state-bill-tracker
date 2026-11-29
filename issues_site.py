@@ -114,6 +114,7 @@ h1 { font: 800 clamp(30px, 7vw, 42px)/1.08 var(--display); font-stretch: 85%; ma
 h2 { font: 700 15px/1.2 var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); margin: 32px 0 12px; }
 h3 { font: 700 19px/1.2 var(--display); margin: 24px 0 8px; color: var(--navy); }
 p.lede { color: var(--ink-2); margin: 0 0 20px; font-size: 17px; max-width: 760px; }
+p.lede .facts { display: block; margin-top: 6px; font-size: 15px; }
 .note { color: var(--ink-2); font-size: 14px; }
 .note abbr { text-decoration: none; cursor: help; }
 /* The issues index: equal cards, each with its name and a two-line count (bills and states; laws in green). */
@@ -555,6 +556,40 @@ def year_view(iid, states, year, hi=None):
     return by, open_, info
 
 
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+
+
+def facts_line(iid, by, names, ytext, upcoming, us_n=0, us_l=0):
+    """The issue page's sentence of counts, written into the page for readers and search engines (2026-11-28, the
+    owner: SEO item 5): "In 2026, 31 states considered 412 bills on data centers; 27 became law in 14 states (most
+    recent: Virginia HB 2084, October 2026). Congress: 9 bills, none became law." Plain text."""
+    # (After "bills on": the short names, a few reworded to read as a phrase.)
+    short = {"popularvote": "the National Popular Vote compact", "assault": "sexual assault and domestic violence",
+             "heat": "heat protections for workers", "esg": "state investing and boycott rules"}.get(iid) or SHORT.get(iid, "this")
+    n_bills = sum(v[0] for v in by.values())
+    n_states = sum(1 for v in by.values() if v[0])
+    nw = lambda n, w: f"{n:,} {w}{'' if n == 1 else 's'}"
+    if upcoming:
+        out = (f"So far, {nw(n_states, 'state')} {'has' if n_states == 1 else 'have'} prefiled {nw(n_bills, 'bill')} on {short} for {ytext}."
+               if n_bills else f"No bills on {short} have been prefiled for {ytext} yet.")
+    elif not n_bills:
+        out = f"In {ytext}, no state considered a bill on {short}."
+    else:
+        out = f"In {ytext}, {nw(n_states, 'state')} considered {nw(n_bills, 'bill')} on {short}"
+        laws = [(b[8] or "", st, b) for st, (_, _, rows) in by.items() for f, b, new, passed in rows if passed and b[4] == 5]
+        law_states = len({st for _, st, _ in laws})
+        if laws:
+            day_, st, b = max(laws, key=lambda x: x[0])
+            when = f", {MONTHS[int(day_[5:7]) - 1]} {day_[:4]}" if re.match(r"\d{4}-\d{2}", day_) else ""
+            out += (f"; {len(laws):,} became law in {nw(law_states, 'state')}"
+                    f" (most recent: {names[st]} {shown(b[2], (), st)}{when}).")
+        else:
+            out += "; none became law."
+    if us_n:
+        out += f" Congress: {nw(us_n, 'bill')}" + ("" if upcoming else f", {us_l if us_l else 'none'} became law") + "."
+    return out
+
+
 def badge(laws):
     return f'<span class="lawn" aria-hidden="true">{laws}</span>' if laws else ""
 
@@ -732,12 +767,16 @@ def issue_page(issue, states, year, years, default, upcoming, congress=None):
         notes.append(f"No data on this site for {ytext} (the legislature met; this site&rsquo;s data for it begins later): {e(', '.join(gaps))}.")
     note_html = "".join(f'<p class="note">{x}</p>' for x in notes)
     # Link previews and the canonical link (site_meta.py): the default year's page is the issue's folder.
-    meta = site_meta.tags(f"{issue['name']}: bills in every state, {ytext} · State Bill Tracker", DESC.get(iid, ""),
+    facts = facts_line(iid, by, names, ytext, upcoming, us_n, us_l)
+    page_desc = f"{DESC.get(iid, '')} {facts}".strip()
+    # (The default year's page is the issue's address: its title names no year.)
+    page_title = f"{issue['name']}: bills in every state{'' if year == default else ', ' + ytext}"
+    meta = site_meta.tags(f"{page_title} · State Bill Tracker", page_desc,
                           site_meta.root() + f"issues/{iid}/" + ("" if year == default else f"{year}.html")) + site_meta.analytics()
-    body = HEAD.format(title=f"{issue['name']}: bills in every state, {ytext}", desc=e(DESC.get(iid, "")), meta=meta, css=css()) + f"""
+    body = HEAD.format(title=e(f"{page_title} · State Bill Tracker"), desc=e(page_desc), meta=meta, css=css()) + f"""
 <p class="crumbs"><a href="{up}">State Bill Tracker</a> / <a href="../">Issues</a></p>
 <h1>{e(issue['name'])}</h1>
-<p class="lede">{e(DESC.get(iid, ""))}</p>
+<p class="lede">{e(DESC.get(iid, ""))} <span class="facts">{e(facts)}</span></p>
 <div class="views"><nav class="when" aria-label="Year">{year_links}</nav>
 <div class="when" id="vsw" role="group" aria-label="Show as"><button type="button" data-v="map" aria-pressed="true">Map</button><button type="button" data-v="chart" aria-pressed="false">Chart</button></div></div>
 <div class="mapwrap">
@@ -1134,11 +1173,19 @@ def main(site):
     cards += "".join(card(s) for s in abc if s["group"] not in issues.GROUPS) and \
         f'<h2>Other</h2><ul class="cards">{"".join(card(s) for s in abc if s["group"] not in issues.GROUPS)}</ul>'
     lede = f"In {default}: bills on the same subjects in all 50 legislatures, and which became law."
-    index = HEAD.format(title="Issues across the states", desc=lede, css=css(),
-                        meta=site_meta.tags("Issues across the states · State Bill Tracker", lede, site_meta.root() + "issues/") + site_meta.analytics()) + f"""
+    # (A sentence of counts for readers and search engines, 2026-11-28: the busiest issues by bills and by laws.)
+    top_b = sorted(summary, key=lambda s: -s["y"][str(default)]["bills"])[:3]
+    top_l = sorted(summary, key=lambda s: -s["y"][str(default)]["laws"])[:3]
+    idx_facts = (f"{len(summary)} issues, from data centers to school meals. The most bills in {default}: "
+                 + ", ".join(f"{s['name'].lower() if s['name'][1:2].islower() else s['name']} ({s['y'][str(default)]['bills']:,})" for s in top_b)
+                 + "; the most new laws: "
+                 + ", ".join(f"{s['name'].lower() if s['name'][1:2].islower() else s['name']} ({s['y'][str(default)]['laws']:,})" for s in top_l) + ".")
+    index = HEAD.format(title=f"Issues across the states: bills on {len(summary)} subjects in every state · State Bill Tracker",
+                        desc=e(f"{lede} {idx_facts}"), css=css(),
+                        meta=site_meta.tags("Issues across the states · State Bill Tracker", f"{lede} {idx_facts}", site_meta.root() + "issues/") + site_meta.analytics()) + f"""
 <p class="crumbs"><a href="../">State Bill Tracker</a></p>
 <h1>Issues across the states</h1>
-<p class="lede">{e(lede).replace("bills on the same subjects", iterm("bills on the same subjects", "Found by words in titles and summaries. Congress is counted separately, on each issue's page."), 1)}</p>
+<p class="lede">{e(lede).replace("bills on the same subjects", iterm("bills on the same subjects", "Found by words in titles and summaries. Congress is counted separately, on each issue's page."), 1)} <span class="facts">{e(idx_facts)}</span></p>
 {cards}
 <footer><a href="/about/">About</a> &middot; <a href="{site_meta.SUPPORT}">Support this site</a></footer>
 </main>
