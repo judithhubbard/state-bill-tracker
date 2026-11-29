@@ -4,6 +4,12 @@ One list of open work. Dated chores for January 2027 are in the january-2027-che
 in CLAUDE.md's launch checklist.
 
 ## Open now (updated 2026-11-26; newest first; move items to "done" in the commit that does them)
+- **Older history (2015-2022): file names from the owner** (2026-11-28; states/LIGHT.md). Open States session files for:
+  Colorado 2017A-2022A (6), Florida 2018-2022 regular (5), Pennsylvania 2017-18, 2019-20, 2021-22 (3), Iowa 2021-22 (1);
+  optional West Virginia 2018-2022 (5, its site down). Then run light-history.yml for co, fl, pa, ia. Maine 2019 and
+  2021: after the LegiScan suspension (lifted 2026-11-29 04:05 UTC; legiscan.py pauses getDataset until 12:00 UTC):
+  gh workflow run light-history.yml -f state=me -f sessions="2019 2021". Reruns started 2026-11-28 for WI, KY, NM.
+  No source for 2015-16 in CO KS MA MI MN NE SC PA MD UT AZ, 2015-17 FL TX AR WV, 2015 HI (LegiScan has them; a new reader).
 - **Ready for January 2027 sessions** (owner: to-do, 2026-11-28; do in December). (1) Download more often while
   legislatures meet (launch checklist item 1: hourly on weekdays), within Cloudflare Pages' 500 deploys a month (publish
   only on change, or pay); (2) the January checks (january-2027-checks memory): new governors and leaders (LEADERS /
