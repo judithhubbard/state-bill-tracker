@@ -597,13 +597,25 @@ notes before changing its code. Shared notes on the LegiScan states are in state
   state's build writes data/issues_<session>.json for every session it shows. **Earlier years (2026-11-29):** also one for
   each light session (`write_light_issues()`; states/LIGHT.md): matched on titles and the file's 600-character summaries,
   each bill linking to the legislature's own page (`STATE.billUrl(num, session)`, lists_pages/billurls.js; none where that
-  isn't the bill's page for that session), no star. The year buttons stay the years nearly all states have in full (90%);
-  2015 up to them are an "Earlier" menu before the buttons (issue pages and the front page), each shown with however many
-  states have it (the map marks the rest "no data"; the front page's panel says "2015: data from N of 51 states, M of them only
-  titles and short summaries"); the old "All years" button is now "Since 2023" (the first button year; "Since '23" on a
-  phone) and counts the button years only. The issue pages take every light session, past a gap too (`load_light(skip=...)`:
-  Colorado's light history ends with 2022 and its pages begin with 2024); Statistics keeps the unbroken run. Their rows are in issues/<id>/bills-early.json and
-  their counts in issues/summary-early.json, fetched only when an earlier year is chosen. The front page's controls (2026-11-15, the owner's
+  isn't the bill's page for that session), no star. **One range (2026-11-29, the owner, replacing that day's "Earlier"
+  menu and "Since 2023" button):** every year from 2015 (issues_site.py's `EARLIEST`) through next year's prefiled bills is
+  one list, `years`; the default is "All years" (each bill once, counted together on the map, the counts line "In
+  2015–2027, ...", the panel and the table), the issue's main page (index.html; <year>.html for each year, this year's too;
+  all.html is a noindex redirect to it), and one year menu picks it or a year, newest first ("All years ▾", the same on the
+  issue pages and the front page, one line at 375px; the front page's party control keeps its year buttons). An issue
+  picked from party control opens on All years; `#issue=ai` is All years, `#issue=ai&year=2017` one year. The years most
+  states have only from the older records (`thin`: before the first year 90% of states have in full, 2015–2022) are said
+  so quietly: in the chart their bills' part of each bar is striped (each party's part, `barParts()`; the key "2015–2022:
+  fewer states, and only bill titles and short summaries, so more bills are missed"); a single such year keeps the map's
+  "no data" hatching and its line "2015: data from N of 51 states, M of them only titles and short summaries"; All years
+  says "N states have fewer years of data here" with the states and their years as the words' tip (`year_spans()`; each
+  tile's tip and the table's Years column too). The issue pages take every light session, past a gap too
+  (`load_light(skip=...)`: Colorado's light history ends with 2022 and its pages begin with 2024); Statistics keeps the
+  unbroken run. Data: summary.json (in the front page) holds All years (its counts also carry the older records' share by
+  party, for the stripes) and the recent years; the thin years one at a time are in issues/summary-early.json (about 35 KB
+  gzipped), fetched when one is chosen. Each issue's bills.json is {state: [rows]}, each bill once with the years it counts
+  in and its law's year (`panel_row()`), fetched when the panel needs it (a state pointed at, the party menu, or starred
+  bills in this browser). The issues index's cards keep this year's counts and open this year's page. The front page's controls (2026-11-15, the owner's
   choices): year buttons first (for party control, this year is now and next year the reported 2026 election results,
   replacing the old Now / From January switch; last year has no party view), then the Show menu. Party control colors
   each state: red or blue when one party holds the governor and both houses (darker with a supermajority in both),

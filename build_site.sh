@@ -165,7 +165,7 @@ except (OSError, ValueError):
     summ = []
 if summ:
     page = page.replace('<script type="application/json" id="issues">[]</script>',
-                        '<script type="application/json" id="issues">' + json.dumps(summ, ensure_ascii=False).replace("</", "<\\/") + "</script>", 1)
+                        '<script type="application/json" id="issues">' + json.dumps(summ, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>", 1)
 # Each state's latest finished session (compare_site.py's summary), for the map's "Bills that became law".
 try:
     cmp = json.load(open(os.path.join(out, "compare", "summary.json")))

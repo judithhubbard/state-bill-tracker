@@ -122,7 +122,8 @@ async function main() {
     const bj = await page.evaluate((id) => fetch(`/issues/${id}/bills.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null), id);
     if (!bj) continue;
     const seen = new Set();
-    for (const [, byState] of Object.entries(bj)) for (const [st, rows] of Object.entries(byState || {})) {
+    // (bills.json is {state: [rows]}, each bill once with the years it counts in: issues_site.py's panel_row().)
+    for (const [st, rows] of Object.entries(bj)) {
       if (!states.includes(st) || !Array.isArray(rows)) continue;
       for (const r of rows) {
         const raw = r[6], session = +r[7];
@@ -238,11 +239,11 @@ async function main() {
     }, { st: p.st, num: p.num }, 8000);
     if (label) R.get(p).views.ipanel = label;
   }
-  // The issue pages (every year's page: all.html).
+  // The issue pages (every year: the issue's main page).
   const issuePages = {};
   for (const p of picks.filter((x) => x.issue)) {
     if (!issuePages[p.issue]) {
-      await go(`issues/${p.issue}/all.html`);
+      await go(`issues/${p.issue}/`);
       issuePages[p.issue] = await page.evaluate(() => [...document.querySelectorAll("li[data-k]")].map((li) => ({ k: li.dataset.k, label: li.querySelector(".stg")?.textContent || null })));
     }
     const r = issuePages[p.issue].find((x) => x.k.startsWith(`${p.session}|${p.full}|`));
