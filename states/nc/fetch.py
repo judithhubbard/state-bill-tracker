@@ -976,8 +976,17 @@ def main():
         summaries(list(range(FIRST, CURRENT + 1, 2)))
         return
     marker = os.path.join(DATA, "incomplete")
-    WHOLE[0] = not os.path.exists(marker)
-    if not os.path.exists(marker):  # until this run finishes, the copy may be partial
+    # Whole unless a first copy is still building: a marker that says only "running" is a run cut off (a timeout) after
+    # the copy was whole, not a first copy (2026-11-29: one cut-off run left it, and from then on 12 roll calls the site
+    # never fills in kept every run "incomplete", so the site stopped carrying NC's updates).
+    try:
+        left = open(marker).read().split()
+    except OSError:
+        left = None
+    # (Roll calls still to read are what a whole copy fills in run by run, so they don't make it a first copy either.)
+    WHOLE[0] = left is None or (all(x == "running" or x.endswith(":votes") for x in left)
+                                and os.path.isdir(os.path.join(DATA, str(CURRENT))))
+    if left is None:  # until this run finishes, the copy may be partial
         with open(marker, "w") as f:
             f.write("running\n")
     for y in range(FIRST, CURRENT + 1, 2):

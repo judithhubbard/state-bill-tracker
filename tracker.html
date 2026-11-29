@@ -5446,7 +5446,10 @@ function billRow(b) {
           <div class="status bstat">${track(b)}${statusText(b)}</div>
         </summary>
         <div class="detail"></div>
-      </details><div class="rowstar${second ? " two" : ""}">${watchButton(b)}</div></div>`.replace(/ role="button" tabindex="0" aria-label="What this means"/g, ' aria-hidden="true"');
+      </details><div class="rowstar${second ? " two" : ""}">${watchButton(b)}</div></div>`.replace(/ role="button" tabindex="0" aria-label="What this means"/g, ' aria-hidden="true"')
+        // (A term's tip inside the row's summary isn't a control of its own: the summary is (axe's nested-interactive,
+        // OK's "Shell bill" tag, 2026-11-29); it still shows on pointing.)
+        .replace(/<span class="term" role="button" tabindex="0" /g, '<span class="term" ');
 }
 
 
