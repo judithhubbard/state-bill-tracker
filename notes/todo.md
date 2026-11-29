@@ -65,9 +65,13 @@ in CLAUDE.md's launch checklist.
   same follows drive phone notifications (the app/alerts plan). Open questions: free text vs issues (lead with issues:
   checked rules); scope (the state picked when followed); is "Not for me" worth it; an option "also tell me when one
   becomes law". Mock before building.
-- **Bills passed inside bigger bills by text** (states/part_of.py does record wording only): find a dead bill's text in a
-  same-session law's text. Needs full texts of omnibus laws; Minnesota's statute pages list each section's session-law
-  chapter (cheap there).
+- **Omnibus bills, and tracking bills that end up in them** (owner: to-do, 2026-11-29). Today states/part_of.py marks a
+  dead bill "Passed as part of <law>" only when a record says so (NE, VA, CT, WV, MI, DC wording; MN's popular-vote compact
+  by hand). To do: (1) how omnibus bills themselves show (a budget or omnibus law naming dozens of subjects: its panel,
+  issue matches by section, Statistics); (2) find more absorbed bills: a dead bill's text inside a same-session law's
+  text (needs omnibus laws' full texts; Minnesota's statute pages list each section's session-law chapter, cheap there),
+  committee reports or conference reports listing bills folded in, and summaries saying "incorporates HB ..."; (3) for a
+  watched bill, say when it was folded into another and follow the new bill (watchlist news, "now part of SB 5").
 - **Twin bills in other states** (Virginia done 2026-11-26): TX companion field, MD "cross-filed with", FL "Substituted
   for" / "companion bill(s) passed", AL "companion"; states with no field could use Virginia's text rule.
 - **Voter results for constitutional amendments** (14 entered 2026-11-28 from Ballotpedia, named as the source: NY, VA, CA,
