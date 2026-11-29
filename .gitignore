@@ -95,6 +95,7 @@ data/ok/*
 !data/ok/district_towns.json
 data/me/*
 !data/me/district_towns.json
+!data/me/light_pages.json.gz
 data/ri/*
 !data/ri/district_towns.json
 data/vt/*

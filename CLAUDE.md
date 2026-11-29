@@ -540,6 +540,11 @@ notes before changing its code. Shared notes on the LegiScan states are in state
     S517 and S360 of 2021 and S2414 of 2017, VA's SJ 231 of 2023, IA's flat tax of 2024 were passed again, unlinked). The
     wording check FAILs on a two-round state without `amendmentNext` or a first passage whose linked version didn't pass
     shown alive, and LOOKs at first passages still alive after the next Legislature with no record of it there.
+  - (2026-11-29) An aggregator's old histories with lines missing: LegiScan's Maine datasets of 2015-22 lack Senate
+    enactments (40 laws of 2015-16 showed as passed one house), overrides, whole records (LD 198 of 2015, a law, "in
+    committee"), and count pocket vetoes as laws (four of March 2020). Compare a light file's laws with the session laws'
+    own statistics, per series, and settle each bill from its official page (states/me/light_fix.py; the light LOOK line
+    gives the counts to compare).
 - **Hawaii (built 2026-11-15, from Open States)**: see states/hi/NOTES.md.
 - **Iowa (built 2026-11-15; official pages, else Open States)**: see states/ia/NOTES.md.
 - **Congress (/us/, built 2026-11-16; on the front page's list, not its map)**: see states/us/NOTES.md.

@@ -153,6 +153,10 @@ def run(state, wanted=None):
                 C = importlib.import_module(f"states.{state}.convert")
                 recs = C.load_session(session)[0]
                 parties = C.parties(session, recs) if hasattr(C, "parties") else {}
+            if hasattr(H, "correct"):
+                # (Outcomes the source got wrong, settled by an official source the hook keeps: Maine's bill pages,
+                # states/me/light_fix.py.)
+                H.correct(session, recs)
             body = write(state, session, recs, parties, H.SOURCE, real, P)
             print(f"{state} {session}: {body['counts']}; lacks {body['lacks'] or 'nothing'}; no topic {body['noTopic']}"
                   + (f"; committees with no topic mapping: {body['unmappedCommittees']}" if body["unmappedCommittees"] else ""), flush=True)

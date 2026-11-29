@@ -91,6 +91,27 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   joined without a space ("2022-" "2023"), and it stops at "FISCAL NOTE REQUIRED" or a floor amendment's "SPONSORED BY:"
   block. Bills are drafted by the Office of the Revisor of Statutes, committee amendments with the Office of Policy and
   Legal Analysis (both nonpartisan); the label says only "the drafters'".
+- **Light history, 2015-2022 (checked 2026-11-29 against the Laws of Maine's "Legislative Statistics" and each bill's
+  page).** The four light files (states/me/light.py: the 127th-130th Legislatures from LegiScan datasets, read by convert.py)
+  had outcomes wrong where LegiScan's old histories miss lines: 40 laws of 2015-16 with no Senate enactment (most the bills
+  Governor LePage held in July 2015, which became law without his signature: LD 78, P.L. 2015 c. 310, "Unsigned 07/04/15"),
+  shown as passed by one house; records with no history at all (LD 198 of 2015, LD 213, LD 279, LD 1647 and 1665 of 2017-18,
+  LD 1841 of 2019, LD 2037 of 2022); overrides missing (LD 365, LD 1675 of 2016); LePage's returns of July 16, 2015 read as
+  vetoes (LD 260, LD 1185; 2015 ME 107 held those bills already law); and pocket vetoes shown as laws (LD 1613 of 2016; LD 136,
+  232, 774, 1860 of 2020, enacted before the March 2020 adjournment). `states/me/light_fix.py` reads the bill page
+  (display_ps.asp, laws.py's parse() and pacing) for every bill past committee or with no committee or history (4,278 pages,
+  read locally 2026-11-29), keeps the facts in data/me/light_pages.json.gz (committed), and corrects the light records:
+  a Public Law, P&S Law or Resolve chapter is a law (with its chapter and the governor's action's day), "Veto Sustained" and
+  "Pocket Veto" are vetoes. states/light.py applies it again when a session is reconverted (`correct()` in light.py).
+  Laws (and Public Laws) against the Laws of Maine's statistics, all sessions of each Legislature: 2015-16 621 (513) of
+  621 (513); 2017-18 552 (477) of 554 (478); 2019-20 833 (677) of 834 (678); 2021-22 972 (761) of 972 (761). The three
+  missing (LD 461 and 1643 of 2017, LD 1791 of 2019) have no LegiScan record. Vetoes on the pages (sustained + overridden):
+  2015-16 237 (72 sustained; the statistics: 237, 72) plus LD 1613's pocket veto; 2017-18 222 (116 sustained; the
+  statistics say 222 with 98 sustained and 124 overridden, but every one of the 116 pages says "Veto Sustained" and none is
+  in the session laws); 2019-20 11 plus the 4 pocket vetoes; 2021-22 27. passedOne falling from ~135 to ~33 after 2018 is
+  real: the 127th and 128th had a Republican Senate and a Democratic House (bills died between houses); passedBoth counts
+  engrossment by both houses, so it includes the bills that died on the Special Appropriations Table (about 150-200 a
+  Legislature).
 - **Committee reports' signers (2026-11-22):** Maine's joint committees report unanimously (the report names no one, and
   the committees' rosters aren't in the data: left out) or in a divided report, whose signers the bill page's "Divided
   Reports" box lists (display_ps.asp?LD=307&snum=132, #sec9: "A - Ought To Pass As Amended", "Senator Mark Lawrence of
