@@ -742,7 +742,13 @@ notes before changing its code. Shared notes on the LegiScan states are in state
   only /*/bill/* to it) answers with og: tags (the bill's number and title, its status from /status.json's pieces, the
   state's card /cards/<st>.png, made once by tools/state_cards.sh) and sends people on to /<st>/#<NUM>&share, the clean
   single-bill view (`soloOn()`: the site's home link, the state's name, the bill, "See all <state> bills"). Plain
-  /<st>/#<NUM> still opens the bill in the tracker. Cached an hour; one Function request per preview or click.
+  /<st>/#<NUM> still opens the bill in the tracker. Cached an hour; one Function request per preview or click. **With the sharer's
+  side (2026-11-29, the owner):** once a visitor has picked a side, "Copy link to share" has "· with “I oppose”" beside it
+  (`copyLinks()`), copying /<st>/bill/<NUM>?side=oppose (`billLink(b, side)`; without ROOT #<NUM>&share&side=oppose). The
+  Function ignores ?side (its cache key, canonical and og: text stay neutral; its early script keeps the query); the panel
+  then says "The person who shared this opposes it." (`linkSideLine()`), and its "Your side" starts there as a suggestion
+  (`linkSide()`: outlined, "from the link; pick one to keep it"), drafting with it but saving nothing until the visitor
+  picks; their own saved side wins.
   **Since 2026-11-28 (the owner's choice, notes/seo-plan.md) it's a real page, not a redirect**, so search engines index
   every bill: number(s), title, status words, "What it does", sponsors, the main steps. **It is the state's own tracker
   page** (the bill's session's page, read from the site's files by the Function and rewritten with HTMLRewriter: no extra

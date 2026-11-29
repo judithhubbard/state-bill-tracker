@@ -108,6 +108,13 @@ html.embed body { padding: 0; background: var(--sheet); }
    click; "Your side" once; the bill's extras in one quiet row (.billfoot); the open bill's header pinned (.pinhead). */
 .ta2-side { display: flex; align-items: center; gap: 10px; margin: 14px 0 6px; font-size: 14px; color: var(--ink-2); }
 .ta2-side .seg button { text-transform: none; }
+/* A link shared with a side (linkSideLine()): the sharer's, one plain line; "Your side" starts there, pressed in outline
+   (.sug) until the visitor picks one. */
+.sharedside { margin: 0 0 8px; font-size: 14px; color: var(--ink-2); }
+.ta2-side { flex-wrap: wrap; }
+.ta2-side .seg.sug button[aria-pressed="true"] { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.ta2-side .sugnote { font-size: 12.5px; color: var(--ink-2); }
+.copylinks .sep { margin: 0 6px; color: var(--ink-2); }
 .ta.ta2 { max-width: 78ch; }
 .ta2-who { list-style: none; margin: 4px 0 0; padding: 0; display: grid; }
 .ta2-row { border-top: 1px solid var(--rule); padding: 12px 0; }
@@ -1093,8 +1100,8 @@ ul.impact { margin: 0; padding-left: 20px; display: grid; gap: 8px; max-width: 7
 .road { display: grid; grid-template-columns: auto 116px 14px 80px 26px 94px; grid-template-rows: 28px 28px; row-gap: 8px;
   align-items: center; justify-content: start; margin: 2px 0 4px; max-width: 100%; }
 .road.one { grid-template-columns: auto 116px 14px 80px 14px 94px; grid-template-rows: 28px; }
-/* Passed both houses in different versions: "One version" between the join and the governor. */
-.road.agree { grid-template-columns: auto 116px 14px 80px 26px 104px 14px 94px; }
+/* Passed both houses in different versions: "Final version" between the join and the governor. */
+.road.agree { grid-template-columns: auto 116px 14px 80px 26px 112px 14px 94px; }
 .road .rl.mid { align-self: center; }
 .road .rh { font: 700 11px/1 var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); padding-right: 14px; white-space: nowrap; }
 .road .rp { height: 28px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 14px;
@@ -1137,8 +1144,9 @@ ul.impact { margin: 0; padding-left: 20px; display: grid; gap: 8px; max-width: 7
   .road .rh small { font-size: 9.5px; }
   .road { grid-template-columns: auto 82px 6px 54px 14px 70px; grid-template-rows: 26px 26px; }
   .road.one { grid-template-columns: auto 82px 6px 54px 6px 70px; grid-template-rows: 26px; }
-  .road.agree { grid-template-columns: auto 72px 4px 50px 10px 78px 4px 60px; }
-  .road.agree .rp { font-size: 11px; }
+  /* ("Final version" since 2026-11-29: narrower lanes, so the road fits a 375px phone with the panel's indent.) */
+  .road.agree { grid-template-columns: auto 68px 3px 46px 6px 80px 3px 54px; }
+  .road.agree .rp { font-size: 10.5px; }
   .road .rp { height: 26px; font-size: 11.5px; }
   .road .rh { font-size: 9.5px; letter-spacing: .05em; padding-right: 6px; }
   .road .rj { width: 14px; height: 60px; }
@@ -2043,19 +2051,48 @@ function pastWhoTest(b) {
   const want = lastName(PAST_WHO.name), initial = PAST_WHO.name.trim()[0]?.toLowerCase();
   return b.vers.some((v) => v.p[0] === PAST_WHO.house && v.sponsor && lastName(v.sponsor) === want && v.sponsor.trim()[0]?.toLowerCase() === initial);
 }
-function billLink(b) {
+function billLink(b, side = null) {
   const num_ = baseNum(b.nums[0]);
   const here = DATA.sessions.find((s) => s.session === DATA.session);
-  if (here && /^https:\/\/claude\.ai/.test(here.url || "")) return `${here.url}#${num_}`;
+  // (side: the sharer's, "support" or "oppose", when they copy the link with it: ?side=oppose on the bill's own address,
+  // which the bill-link Function leaves out of its cache key, canonical and preview; &side=oppose after a #. 2026-11-29.)
+  const sd = side === "support" || side === "oppose" ? side : "";
+  if (here && /^https:\/\/claude\.ai/.test(here.url || "")) return `${here.url}#${num_}${sd ? `&side=${sd}` : ""}`;
   // On the public site, the bill's own address (/ny/bill/S7421; another session's /ny/bill/2023/S7421), whose link previews
   // name the bill (lists_pages/bill_worker.js, 2026-11-24, the owner); it sends people on to #S7421&share. Elsewhere (a
   // local copy with no ROOT), the page's own address with #S7421&share.
   // (Opened from an issue, a bill that's on it through one of its sections keeps the issue: /us/bill/HR1?issue=vouchers
   // previews the section, and opens with its box: issueBox().)
   const iss = issueOf(b);
-  if (ROOT) return `${ROOT}bill/${DATA.session === LATEST ? "" : `${DATA.session}/`}${num_}${iss ? `?issue=${iss.id}` : ""}`;
+  if (ROOT) {
+    const q = [iss ? `issue=${iss.id}` : "", sd ? `side=${sd}` : ""].filter(Boolean).join("&");
+    return `${ROOT}bill/${DATA.session === LATEST ? "" : `${DATA.session}/`}${num_}${q ? `?${q}` : ""}`;
+  }
   const root = new URL(BASE || "./", location.href).href.replace(/[^/]*$/, "");
-  return `${root}${DATA.session === LATEST ? "" : `${DATA.session}.html`}#${num_}&share${iss ? `&issue=${iss.id}` : ""}`;
+  return `${root}${DATA.session === LATEST ? "" : `${DATA.session}.html`}#${num_}&share${iss ? `&issue=${iss.id}` : ""}${sd ? `&side=${sd}` : ""}`;
+}
+// A bill link shared with the sharer's side (billLink(b, side): /us/bill/HR2347?side=oppose, #HR2347&share&side=oppose;
+// 2026-11-29, the owner): the panel says so in one line ("The person who shared this opposes it."), and its "Your side"
+// starts on that side as a suggestion, for the drafts, not saved until the visitor picks one (their own side, if they have
+// one, stays). Never the site's position.
+let LINK_SIDE = null; // {num, side}
+function readLinkSide(num_) {
+  let s = "";
+  try { s = new URLSearchParams(location.search).get("side") || ""; } catch (e) {}
+  const m = location.hash.match(/&side=(support|oppose)$/i);
+  s = (m ? m[1] : s).toLowerCase();
+  LINK_SIDE = s === "support" || s === "oppose" ? { num: num_.toUpperCase(), side: s } : null;
+}
+const linkSide = (b) => (LINK_SIDE && b && b.nums.some((n) => baseNum(n) === LINK_SIDE.num) ? LINK_SIDE.side : null);
+const linkSideLine = (b) => (linkSide(b) && b.stage < 5 ? `<p class="sharedside">The person who shared this ${linkSide(b) === "oppose" ? "opposes" : "supports"} it.</p>` : "");
+// The footer's link control: "Copy link to share", and, once the visitor has picked a side, "with “I oppose”" beside it.
+// card: a watchlist card's (data-cardlink, counted), else a panel's (data-copylink). Drawn again when the side changes
+// (refreshCopyLinks()).
+function copyLinks(b, card = false) {
+  const side = b.stage < 5 ? panelStance(b) : null;
+  const attr = (link) => (card ? `data-cardlink="${b.idx}" data-link="${esc(link)}"` : `data-copylink="${esc(link)}"`);
+  const one = (link, words, extra = "") => `<button class="linkish" type="button" ${attr(link)}${extra}>${words}</button>`;
+  return `<span class="copylinks" data-cl="${b.idx}"${card ? ' data-card="1"' : ""}>${one(billLink(b), "Copy link to share")}${side ? `<span class="sep" aria-hidden="true">·</span>${one(billLink(b, side), `with “I ${side}”`, ` title="${esc(`The link says you ${side} it`)}" aria-label="${esc(`Copy link saying you ${side} it`)}"`)}` : ""}</span>`;
 }
 // A bill opened from an issue it's on through one of its sections ("One part of a larger bill": #HR1&issue=vouchers, from
 // the issue pages and the front page's map panel; 2026-11-25, the owner): its card opens with what that section does, from
@@ -2101,10 +2138,11 @@ function readIssue(id, b) {
 }
 // A shared bill link ("Copy link to share this bill": #S7421&share, 2026-11-24, the owner) opens the bill on its own: a slim
 // title line, the bill and its panel, and "See all New York bills" (html.solo); a plain #S7421 opens it in the tracker.
-const SOLO_RE = /^#([A-Z]{1,3}\d{1,5})&share(?:&issue=[a-z0-9-]+)?$/i;
+const SOLO_RE = /^#([A-Z]{1,3}\d{1,5})&share(?:&issue=[a-z0-9-]+)?(?:&side=(?:support|oppose))?$/i;
 function openFromHash() {
-  const m = location.hash.match(/^#([A-Z]{1,3}\d{1,5})(?:&share)?(?:&issue=([a-z0-9-]+))?$/i);
+  const m = location.hash.match(/^#([A-Z]{1,3}\d{1,5})(?:&share)?(?:&issue=([a-z0-9-]+))?(?:&side=(?:support|oppose))?$/i);
   if (!m) return false;
+  readLinkSide(m[1]);
   const solo = SOLO_RE.test(location.hash);
   if (solo) soloOn();
   const ok = openNum(m[1]);
@@ -3589,6 +3627,7 @@ function setPanelStance(b, st) {
   const all = panelStances();
   if (st) all[billKey(b)] = st; else delete all[billKey(b)];
   try { localStorage.setItem(STANCE_STORE, JSON.stringify(all)); } catch (e) {}
+  refreshCopyLinks(b);
 }
 
 // The ask for your own legislators when the bill is on a floor calendar: the day is in the ask itself, so the card that
@@ -3649,7 +3688,7 @@ function roadOf(b, dead = false) {
     // (Twins: the other house's own version, still in its committee, is decided there at the same time.)
     if (!STATE.oneNumber) for (const l of lanes) if (!hs.includes(l.h) && !l.date && inComm(l.v)) l.comm = "now";
   } else if (b.stage === 2 && b.differ && lanes.length === 2) {
-    // Both houses passed it, in different versions: both lanes are done, and "One version" is now (agree).
+    // Both houses passed it, in different versions: both lanes are done, and "Final version" is now (agree).
     lanes.forEach((l) => { l.comm = l.floor = "done"; });
     now = { step: "agree", h: b.differ === "S" ? LOW : "S", conf: !!b.conf };
   } else if (b.stage === 2) {
@@ -3702,7 +3741,7 @@ function roadPic(b, dead = false) {
     if (R.agree) {
       // (Once the houses agreed, R.now is the governor's step: the vote was the first house's on the new text.)
       const h = R.now?.step === "agree" ? R.now.h : rw ? (rw.h === "S" ? LOW : "S") : "S", changer = h === "S" ? LOW : "S";
-      let label = "One version", tip = R.now?.conf ? "The houses passed different versions; a conference committee is to write one that both pass"
+      let label = "Final version", tip = R.now?.conf ? "The houses passed different versions; a conference committee is to write one that both pass"
         : `The ${HOUSE[changer]} changed it ${fmtDate(changer === "S" ? D.passS : D.passA)}; the ${HOUSE[h]} has to agree to the changes`;
       // Its text replaced by the second house: the first house's vote on the new text ("House vote on new text"), or,
       // once that house changed it again, the second house's vote on those changes.
@@ -3719,7 +3758,7 @@ function roadPic(b, dead = false) {
     out.push(`<span class="rl${R.lanes[0].floor === "done" ? " on" : ""}" style="grid-area:1/5"></span>`, pill(R.gov === "veto" ? "veto" : R.gov, govLabel, govTip, "1/6"));
   }
   const said = R.lanes.map((l) => `${HOUSE[l.h]}: ${l.floor === "done" ? "passed" : l.comm === "now" ? "in committee now" : l.floor === "now" ? "waiting for a floor vote" : l.comm === "stop" || l.floor === "stop" ? "stopped here" : "not yet"}`).join("; ");
-  const agreeSaid = !R.agree ? "" : rw ? `; ${R.agree === "done" ? "the houses agreed on the new text" : "a vote on the new text: next"}` : "; one version: next";
+  const agreeSaid = !R.agree ? "" : rw ? `; ${R.agree === "done" ? "the houses agreed on the new text" : "a vote on the new text: next"}` : "; final version: next";
   return `<div class="road${rows === 1 ? " one" : ""}${R.agree ? " agree" : ""}${rw ? " rw" : ""}${b.stage === 5 ? " law" : ""}" role="img" aria-label="${esc(`${rw ? `${HOUSE[rw.h === "S" ? LOW : "S"]}: passed an earlier text; ${HOUSE[rw.h]}: passed its new text` : said}${agreeSaid}; ${R.final}: ${R.gov === "done" ? "done" : R.gov === "veto" ? "vetoed" : R.gov === "now" ? "next" : "not yet"}.`)}">${out.join("")}</div>${rewriteNote(b)}`;
 }
 // The share of past sessions' bills that got through the step the bill is on (build_data.py's insights.steps, and the
@@ -4074,8 +4113,9 @@ function nextHead(b, now) {
 // bare: the steps and the "Next:" block only, without "Your side" and the people to write to (a watchlist card draws
 // its own: 2026-11-28, the clutter audit found cards without the panel's "Next:" line).
 function nextSteps(b, bare = false) {
-  // No side chosen yet: the support asks, each "If you support it: ..." (book.html()'s ifSupport).
-  const side = panelStance(b);
+  // No side chosen yet: the support asks, each "If you support it: ..." (book.html()'s ifSupport). A link shared with a
+  // side (linkSide()) suggests it until the visitor picks their own.
+  const ownSide = panelStance(b), side = ownSide || (b.stage < 5 ? linkSide(b) : null), sug = !ownSide && !!side;
   const plan = planFor(b, side || "support");
   // (A past session, or no contacts: the road alone, and where its contents became law.)
   if (!plan) {
@@ -4129,14 +4169,14 @@ function nextSteps(b, bare = false) {
     // (Its contents became law inside a larger bill: that, and a link to it, is the outcome.)
     const head = partHead(b) || (outcome ? `<p class="t">${esc(outcome)}</p>` : "");
     if (bare) return `<div class="next nx done">${roadPic(b, b.stage <= 2)}${head || what ? `<div class="nxb">${head}${what}</div>` : ""}</div>`;
-    return `<div class="next nx done">${roadPic(b, b.stage <= 2)}<div class="nxb">${head}${what}${tl ? "" : contacts}</div>${tl ? sideLine(b, side) + tl : ""}</div>`;
+    return `<div class="next nx done">${roadPic(b, b.stage <= 2)}<div class="nxb">${head}${what}${tl ? "" : contacts}</div>${tl ? sideLine(b, side, sug) + tl : ""}</div>`;
   }
   // Inside the gold rule: the step (bold), its context in grey. Then "Your side" once, and one row per person to write to,
   // each with "Draft ›" (taList(): 2026-11-25, the owner's layout B); where nobody can be written to, the asks as lines.
   what = what.replace(/<p class="when">/g, '<p class="when m">').replace(/<p>/g, '<p class="m">');
   const tl = taList(b, side), wrote = taWrote(b);
   if (bare) return `<div class="next nx">${roadPic(b)}<div class="nxb">${head ? `<p class="t">${head}</p>` : ""}${what}</div></div>`;  // (the row above gives the odds)
-  return `<div class="next nx">${roadPic(b)}<div class="nxb">${head ? `<p class="t">${head}</p>` : ""}${what}${odds}${tl ? "" : lines.join("")}${wrote ? `<p class="ta-wrote">${esc(wrote)}</p>` : ""}</div>${tl ? sideLine(b, side) : ""}${tl}${tl ? "" : contacts}</div>`;
+  return `<div class="next nx">${roadPic(b)}<div class="nxb">${head ? `<p class="t">${head}</p>` : ""}${what}${odds}${tl ? "" : lines.join("")}${wrote ? `<p class="ta-wrote">${esc(wrote)}</p>` : ""}</div>${tl ? sideLine(b, side, sug) : ""}${tl}${tl ? "" : contacts}</div>`;
 }
 // A bill whose contents became law inside a larger bill (b.partOf): "Became law as part of HF1830 · Chapter 62 · May 24,
 // 2023", the law's title under it.
@@ -4145,7 +4185,8 @@ function partHead(b) {
   return inside ? `<p class="t">Became law as part of ${billBtn(inside)}${inside.chapter ? ` · ${lawNo(inside.chapter)}` : ""}${inside.dates.signed ? ` · ${fmtDate(inside.dates.signed)}` : ""}</p><p class="when m">${esc(inside.title)}</p>` : "";
 }
 // "Your side", once, above the people to write to.
-const sideLine = (b, side) => `<p class="ta2-side">Your side <span class="seg">${["support", "oppose"].map((s) => `<button type="button" data-panelstance="${s}" data-idx="${b.idx}" aria-pressed="${side === s}">${s[0].toUpperCase() + s.slice(1)}</button>`).join("")}</span></p>`;
+// (sug: the side a shared link suggests, pressed but not saved: "from the link" says so until the visitor picks one.)
+const sideLine = (b, side, sug = false) => `<p class="ta2-side">Your side <span class="seg${sug ? " sug" : ""}">${["support", "oppose"].map((s) => `<button type="button" data-panelstance="${s}" data-idx="${b.idx}" aria-pressed="${side === s}">${s[0].toUpperCase() + s.slice(1)}</button>`).join("")}</span>${sug ? ` <small class="sugnote">from the link; pick one to keep it</small>` : ""}</p>`;
 
 // Bills still open for comment, listed right here (filters on the Bills tab don't apply).
 let openShown = 25;
@@ -5129,6 +5170,11 @@ function pairedTip(c, t) {
     ? `${stateName()}'s ${num(c[2] + c[5])} ${word} include ${num(c[5])} laws passed twice, once from each house; each pair counts once here.`
     : `${num(c[5])} of these laws passed twice, once from each house. ${stateName()}'s own count of ${word} counts both; each pair counts once here.`;
 }
+// Vetoes counted once that are two of the state's own: a pair of identical House and Senate bills both vetoed (states/
+// twins.py's "twinVetoes", the outcomes row's eighth count). As the laws: the state's own count first (2026-11-29, the owner).
+function pairedVetoTip(c) {
+  return `${num(c[3] + c[7])} vetoes, counting each pair once: ${num(c[3])}. Identical House and Senate bills count once here; ${stateName()}'s own count counts both.`;
+}
 function renderOutcomes() {
   const t = $("statTopic").value || "all";
   const pct = (n, d) => (d ? `${((n / d) * 100).toFixed(1)}%` : "–");
@@ -5146,7 +5192,7 @@ function renderOutcomes() {
   $("ocOpen").textContent = open && waiting ? `${span(LATEST)}: ${num(waiting)} bill${waiting === 1 ? "" : "s"} still with ${EXEC.the}. ` : "";
   $("ocShells").textContent = shellsOut() + (LIGHTS.size ? ` * No page on this site for these sessions: counted from each bill's outcome in ${BODY}'s records.` : "");
   const row = ({ session, c, share, label, cls, light }) => `<tr class="${[session === DATA.session ? "here" : "", light ? "light" : "", cls || ""].join(" ").trim()}">
-      <td>${label || span(session)}${light ? "*" : ""}${session === LATEST ? " (so far)" : ""}</td><td>${num(c[0])}</td><td>${num(c[1])}</td><td>${c[5] ? TERM(num(c[2]), pairedTip(c, t)) : num(c[2])}</td><td>${num(c[3])}</td>
+      <td>${label || span(session)}${light ? "*" : ""}${session === LATEST ? " (so far)" : ""}</td><td>${num(c[0])}</td><td>${num(c[1])}</td><td>${c[5] ? TERM(num(c[2]), pairedTip(c, t)) : num(c[2])}</td><td>${c[7] ? TERM(num(c[3]), pairedVetoTip(c)) : num(c[3])}</td>
       <td class="bar"><div class="sharebar"><i style="width:${(share / max) * 70}%"></i><b>${pct(c[2], c[0])}</b></div></td>
       <td>${pct(c[3], c[2] + c[3])}</td></tr>`;
   // By two-year cycle (STAT_CYCLE): each cycle's totals, then its two sessions by name.
@@ -5155,7 +5201,7 @@ function renderOutcomes() {
     const cycles = [...new Set(rows.map((r) => r.session - ((r.session + 1) % 2)))];
     body = cycles.map((cy) => {
       const own = rows.filter((r) => r.session - ((r.session + 1) % 2) === cy).sort((a, b) => a.session - b.session);
-      const c = [0, 1, 2, 3, 4, 5].map((i) => own.reduce((a, r) => a + (r.c[i] || 0), 0));
+      const c = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => own.reduce((a, r) => a + (r.c[i] || 0), 0));
       const open = own.some((r) => r.session === LATEST);
       const name = STATE.cycleName ? ` <small>${esc(STATE.cycleName(cy))}</small>` : "";
       const total = row({ session: null, c, share: c[0] ? c[2] / c[0] : 0, label: `<b>${cycleSpan(cy)}</b>${name}${open ? " (so far)" : ""}`, cls: "cyc" });
@@ -6343,7 +6389,7 @@ function logBlock(x, reps = "") {
   who.push("Someone else");
   return `<div class="log">
     ${entries.length ? `<ul class="logged">${entries.map((e) => `<li><time>${fmtDate(e.d)}</time> <b>${esc(e.how)}</b> · ${esc(e.who)}${e.note ? ` · <span class="note">${esc(e.note)}</span>` : ""} <button class="x" type="button" data-unlog="${e.id}" title="Delete this entry">×</button></li>`).join("")}</ul>` : ""}
-    <div class="billfoot"><button class="linkish" type="button" data-logopen="${b.idx}">+ Log an action</button><button class="linkish" type="button" data-cardlink="${b.idx}">Copy link to share</button>${reps}</div>
+    <div class="billfoot"><button class="linkish" type="button" data-logopen="${b.idx}">+ Log an action</button>${copyLinks(b, true)}${reps}</div>
     <form class="logform" data-logform="${b.idx}" hidden>
       <label>Date <input type="date" name="d" value="${isoToday()}" required></label>
       <label>Who <select name="who">${who.map((w) => `<option>${esc(w)}</option>`).join("")}</select></label>
@@ -6740,7 +6786,10 @@ function draftFor(person, xs) {
   return `${greet}\n\n${body}\n\nThank you,\n[Your name]\n[Your address]`;
 }
 
-function refreshWatchButtons(b) { keepFocus(() => redrawWatchButtons(b)); }
+function refreshWatchButtons(b) { keepFocus(() => redrawWatchButtons(b)); refreshCopyLinks(b); }
+function refreshCopyLinks(b) {
+  for (const el of document.querySelectorAll(`.copylinks[data-cl="${b.idx}"]`)) el.outerHTML = copyLinks(b, !!el.dataset.card);
+}
 function redrawWatchButtons(b) {
   if (SHARED && !$("view-watch").hidden) { renderWatchView(); return; }
   for (const el of document.querySelectorAll(`.nums [data-watch="${b.idx}"]`)) {
@@ -6933,7 +6982,7 @@ function fillDetail(el) {
   const hist = historyBlock(b), spons = sponsorsBlock(b), sim = similarBlock(b);
   // (On the public site, a link to the bill on its own page, /ny/bill/S9276: 2026-11-27, the owner.)
   const own = !inCard && ROOT && !EMBED ? `<a class="ownpage" href="${esc(billLink(b))}">Open on its own page ↗</a>` : "";
-  const html = `${own}${inCard ? "" : issueBox(b)}${inCard ? "" : nextSteps(b)}
+  const html = `${own}${inCard ? "" : issueBox(b)}${inCard ? "" : linkSideLine(b)}${inCard ? "" : nextSteps(b)}
     ${STATE.resetNote?.(b) ? `<p class="reset">${esc(STATE.resetNote(b))}</p>` : ""}
     ${whatBox(what)}
     ${pfold("History", histHint(hist), hist + `<div class="allacts"><h5 class="aa-h">Every action</h5><div class="versions">${b.vers.map((v) => verBlock(v, b).replace('<details class="acts">', '<details class="acts" open>')).join("")}</div></div>`)}
@@ -6943,7 +6992,7 @@ function fillDetail(el) {
     ${folded ? "" : twinLine(b)}
     ${pfold("This bill in other sessions", [...new Set(b.hist.map((e) => e[0]))].sort().map(span).join(", "), lineage(b))}
     ${pfold("Similar bills", simHint(b), sim)}
-    ${inCard ? "" : `<div class="billfoot"><button class="linkish" type="button" data-copylink="${esc(billLink(b))}">Copy link to share</button>${myReps().length || !taGroups(b, panelStance(b)).some((g) => g.kind === "where") ? repsLine() : ""}</div>`}
+    ${inCard ? "" : `<div class="billfoot">${copyLinks(b)}${myReps().length || !taGroups(b, panelStance(b)).some((g) => g.kind === "where") ? repsLine() : ""}</div>`}
     ${officialMore(b)}`;
   // (Who decides can depend on every bill's history: meetings().)
   if (MISSING.size) return waitIn(d, Promise.all([...MISSING].map((k) => need(k))), again);
@@ -7239,6 +7288,7 @@ function wire() {
   for (const id of ["list", "openNow", "wlList", "govRec"]) $(id).addEventListener("click", async (e) => {
     const btn = e.target.closest("[data-copylink]"); if (!btn) return;
     const link = btn.dataset.copylink, was = btn.textContent;
+    if (/[?&]side=/.test(link)) countUse("bill-link-copied/side");
     try { await navigator.clipboard.writeText(link); btn.textContent = "Copied"; setTimeout(() => { btn.textContent = was; }, 1500); } catch (err) { prompt("Copy this link:", link); }
   });
   // In-page links to one bill are buttons, not #S1234 anchors: some viewers (Claude's artifact
@@ -7517,7 +7567,7 @@ function wire() {
     const del = e.target.closest("[data-unlog]");
     if (del) { removeLog(+del.dataset.unlog); renderWatchView(); return; }
     const link = e.target.closest("[data-cardlink]");
-    if (link) { countUse("bill-link-copied"); copyText(link, billLink(BILLS[+link.dataset.cardlink])); return; }
+    if (link) { countUse(/[?&]side=/.test(link.dataset.link || "") ? "bill-link-copied/side" : "bill-link-copied"); copyText(link, link.dataset.link || billLink(BILLS[+link.dataset.cardlink])); return; }
     const btn = e.target.closest("[data-email]"); if (!btn) return;
     const x = $("wlActions")._items.find((i) => i.b.idx === +btn.dataset.email);
     const p = x && ([x.key, ...(x.more || [])][+(btn.dataset.who || 0)] || x.key);
@@ -8794,7 +8844,7 @@ wire();
 // downloading at once, while the list part is still on its way.
 function prefetchFromAddress() {
   const h = location.hash, nums = [];
-  const one = h.match(/^#([A-Z]{1,3}\d{1,5})(?:&share)?(?:&issue=[a-z0-9-]+)?$/i);
+  const one = h.match(/^#([A-Z]{1,3}\d{1,5})(?:&share)?(?:&issue=[a-z0-9-]+)?(?:&side=(?:support|oppose))?$/i);
   if (one) nums.push(one[1].toUpperCase());
   const w = h.match(/^#(?:w|embed)=(\d{4})\.([A-Z0-9.-]+)$/);
   if (w && w[1] === SPLIT.session) nums.push(...w[2].split(".").filter(Boolean).map((n) => n.replace(/^-/, "")));

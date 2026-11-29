@@ -238,6 +238,7 @@ function billPage({ st, name, bill, det, issueLine, canon, to, title: ogTitle, d
 <h1><span class="num">${esc(nums)}</span>${esc(title)}</h1>
 <p class="status">${where ? `<b>${esc(where)}</b>` : ""}${last ? `${where ? " · " : ""}last action ${esc(fmtDay(last))}` : ""}</p>
 ${issueLine}<p class="btnline"><a class="btn" href="${esc(to)}">Open in the tracker &rsaquo;</a></p>
+<script>try{var s=new URLSearchParams(location.search).get("side");if(/^(support|oppose)$/.test(s||""))document.querySelector(".btnline a").href+="&side="+s}catch(e){}</script>
 <p class="btnwhy">Follow it, see who decides next, and write to them.</p>
 ${what ? `<section><h2>What it does</h2>${what}</section>` : ""}
 ${sponsLine ? `<section><h2>Sponsors</h2><p>${sponsLine}</p></section>` : ""}
@@ -266,6 +267,9 @@ export default {
     const url = new URL(request.url);
     const m = NUM.exec(url.pathname);
     if (!m || !NAMES[m[1]]) return env.ASSETS.fetch(request);
+    // (?side=oppose, a link shared with the sharer's side (tracker.html's billLink(b, side)): left out of the cache key, the
+    // canonical address and the preview, which stay neutral; the tracker reads it from the address, which the early
+    // script keeps, 2026-11-29.)
     // (?issue=vouchers: a bill on an issue through one of its sections, shared from that issue: its page and preview name
     // the section, from the issue's parts.json, and the tracker opens with the issue's box; 2026-11-25, the owner.)
     const issue = /^[a-z0-9-]{1,40}$/.test(url.searchParams.get("issue") || "") ? url.searchParams.get("issue") : "";

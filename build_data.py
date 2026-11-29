@@ -1695,8 +1695,8 @@ def trends(loaded, titles_only=False):
 def outcomes(recs):
     """Counts per topic: [bills, passed both houses or further, signed, vetoed, passed one house only, laws that are two
     of the state's own law numbers (Virginia's identical House and Senate bills, each pair one record: "twinLaws"), pairs
-    made one record (states/twins.py)]."""
-    out = defaultdict(lambda: [0, 0, 0, 0, 0, 0, 0])
+    made one record (states/twins.py), pairs both vetoed (one veto here, two in the state's own count: "twinVetoes")]."""
+    out = defaultdict(lambda: [0, 0, 0, 0, 0, 0, 0, 0])
     for r in recs:
         if r.get("shell"):  # Illinois's shell bills, as in insights()
             continue
@@ -1709,6 +1709,7 @@ def outcomes(recs):
             c[4] += r["stage"] == 2
             c[5] += r.get("twinLaws") or 0
             c[6] += "twinLaws" in r
+            c[7] += r.get("twinVetoes") or 0
     return dict(out)
 
 

@@ -4,10 +4,14 @@ One list of open work. Dated chores for January 2027 are in the january-2027-che
 in CLAUDE.md's launch checklist.
 
 ## Open now (updated 2026-11-26; newest first; move items to "done" in the commit that does them)
+- **Bill links with the sharer's side** (2026-11-29): "· with “I oppose”" beside "Copy link to share" (?side=oppose; the
+  panel says "The person who shared this opposes it." and suggests that side). Left: the Function's fallback page (billPage)
+  passes the side on by a small script; the watchlist's shared lists (/list/) already carry sides ("-"). Watch the
+  "bill-link-copied/side" event count before doing more.
 - **Passed both houses in different versions, other states** (2026-11-29): the record field `differ` (the house whose
   changes the other must agree to; `conf` once a conference committee is asked for) is set for Congress, New Jersey
   (status 2RAC/2RSC) and California (both passed, not enrolled). The page then says "Passed both houses, in different
-  versions", draws "One version" in the road and asks the first house. Cheap next (the converter already has the house
+  versions", draws "Final version" (named "One version" until 2026-11-29) in the road and asks the first house. Cheap next (the converter already has the house
   that changed it last): SC, KS, LA, WV, AL, FL, HI, KY, NM (`amended_by`), PA, GA, MA (`agreed()`), AZ, ID, MT, ND, DE,
   and states/legiscan_convert.py (a version passed by both houses, amended, not concurred; Maine needs "in
   NON-CONCURRENCE", since its engrossed bills that died on the Appropriations Table passed both alike). Needs more: states
@@ -113,7 +117,9 @@ in CLAUDE.md's launch checklist.
   NOTES.md). Left: other states with a companion field or wording (look for one), or Virginia's text rule where none;
   FL's and AL's light history unpaired (their sessions before 2023 count bills a fifth / a tenth higher); FL companions
   that both died aren't named in histories (the bill pages' Related Bills table would, if all pages were read);
-  vetoes of pairs both vetoed count once (VA 2024: 154 + 47, MD 2025: 21 + 8): decide whether Statistics says so too.
+  vetoes of pairs both vetoed count once (VA 2024: 154 + 47, MD 2025: 21 + 8): Statistics' Sessions table says so in the
+  Vetoed cell's tip since 2026-11-29 ("201 vetoes, counting each pair once: 154", outcomes()' eighth count); /compare/
+  doesn't count vetoes.
 - **Voter results for constitutional amendments** (14 entered 2026-11-28 from Ballotpedia, named as the source: NY, VA, CA,
   SD; states/<st>/ballot_results.json). Still to enter once certified (December): VA HJ1, HJ2, SJ2, SJ3 of 2026; NE LR19C;
   SD HJR5001, HJR5003, SJR503, SJR505; CA SCA1; CO SB135. Not decided by voters: VA HJ4 (voided by the court), CA SCA2 of

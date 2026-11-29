@@ -39,7 +39,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   "On passage Passed", with the House's substitute); a later "House amendment to Senate bill" or "motion to concur in the
   House amendment" (`AMEND_MSG`) says so, and it's still with the Senate (`passedIn` is then the house that changed it,
   as West Virginia's). Since 2026-11-29 such a bill also carries `differ` (that house's letter) and `conf` (a conference
-  committee asked for since): the page says "Passed both houses, in different versions", draws a "One version" step in
+  committee asked for since): the page says "Passed both houses, in different versions", draws a "Final version" step in
   the road, and asks the first house's leader and members about a vote on the other's changes, not the second house about
   a passage it already took (H.R. 2347 of the 119th: the House passed a tax bill in April 2026; the Senate passed it 62-33
   on November 19 with its permitting-reform text; it showed as "Passed one house (Senate)" with senators asked for a floor
@@ -79,7 +79,11 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   distPhrase`/`seatText` word them. Titles: congress.gov's display title, or, when that's an official title ("An act to
   provide for reconciliation ..."), the bill's own short title ("One Big Beautiful Bill Act"), never one for a portion;
   the summary is the official title, unless the CRS summary shown is of a later version than that title (`version_rank()`,
-  2026-11-29: H.R. 2347's title was still the House's tax title after the Senate replaced its text): then only the title.
+  2026-11-29: H.R. 2347's title was still the House's tax title after the Senate replaced its text): then only the title;
+  and only when the title itself changed between versions (`title_changed()`: two versions' short titles with none in
+  common, a year aside, or official titles that differ) or the second house replaced the text (`rewrite`). Before that
+  narrowing (the same day) a later summary alone dropped the title: 1,204 bills of the 117th, 781 of the 118th, 314 of the
+  119th; now 92, 40 and 17 (local data of 2026-11-16 plus H.R. 2347's current record).
   "What it does" is the latest Congressional Research Service summary in the file,
   labelled by version ("From the Congressional Research Service's summary of the law as enacted."), cut near 4,000
   characters with a note. Topics: the CRS policy area (`POLICY_TOPICS`) and words in the titles and subject terms (an

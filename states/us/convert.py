@@ -418,6 +418,25 @@ def titles_kind(b):
     return next((t.findtext("titleType") or "" for t in b.findall("titles/item") if (t.findtext("titleType") or "").startswith("Official Title")), "")
 
 
+def title_changed(b):
+    """Whether the bill's title changed between versions: two versions' own short titles (not those for portions) with
+    none in common, or official titles that differ (H.R. 2347 of the 119th: "Survivor Justice Tax Prevention Act" as
+    passed by the House, "Bipartisan American Affordability and Jobs Act of 2026" from the Senate's amendment). A year
+    added or dropped ("Midnight Rules Relief Act of 2023", "... Act") isn't a change; nor is a version adding a title."""
+    norm = lambda t: re.sub(r"\s+of (?:19|20)\d\d$", "", re.sub(r"[^a-z0-9]+", " ", t.lower()).strip())
+    official, short = set(), {}
+    for t in b.findall("titles/item"):
+        kind, words = t.findtext("titleType") or "", norm(text(t.findtext("title")))
+        if not words:
+            continue
+        if kind.startswith("Official Title"):
+            official.add(words)
+        elif kind.startswith("Short Title") and "portion" not in kind.lower():
+            short.setdefault(re.sub(r"^Short Titles?(?:\(s\))? ", "", kind), set()).add(words)
+    vs = list(short.values())
+    return len(official) > 1 or any(not (a & c) for i, a in enumerate(vs) for c in vs[i + 1:])
+
+
 def titles(b):
     """(title, summary line): congress.gov's display title, or, when that's an official title ("To amend ..."), the bill's
     own short title ("One Big Beautiful Bill Act" for H.R. 1 of the 119th, whose display title is "An act to provide for
@@ -1042,9 +1061,11 @@ def record(congress, p, b):
     # An official title older than the CRS summary shown in "What it does" is dropped (2026-11-29, the owner): HR 2347 of the
     # 119th kept the House's "To amend the Internal Revenue Code of 1986 to exclude from gross income any damages ..." while
     # the Senate replaced its text with permitting reform, which the summary as passed by the Senate describes. The summary
-    # says what the bill does now; a title of an earlier version can say something else.
+    # says what the bill does now; a title of an earlier version can say something else. Only when the title itself changed
+    # between versions, or the second house replaced the text (`rewrite`): a later summary alone isn't a reason (it dropped
+    # accurate titles from about 1,100 bills, the owner, 2026-11-29).
     _, crs = crs_paragraphs(b)
-    stale = bool(what[0]) and crs is not None and official and \
+    stale = bool(what[0]) and crs is not None and official and (rewrite or title_changed(b)) and \
         version_rank(crs.findtext("actionDesc") or "", origin) > version_rank(titles_kind(b), origin)
     url = text(b.findtext("legislationUrl"))
     rec = {
