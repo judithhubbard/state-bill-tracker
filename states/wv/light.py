@@ -7,15 +7,34 @@ for the window's past years; a name no longer sitting has none). The roll-call P
 does", one request per text version) are left out: the history lines carry each floor vote's tally, and the light
 records keep the short titles. Not tried from the owner's computer (the server didn't answer it on 2026-11-24, while
 GitHub's runners read it daily): the first run is the check that 2015's pages have today's shape."""
-import os, sys
+import importlib, os, sys
 from states import window as W
+from states import openstates_records as O
 
 SOURCE = "www.wvlegislature.gov/Bill_Status (West Virginia Legislature: lists and bill histories)"
 # One regular session a year, 2015 up to the window's first year.
 SESSIONS = list(range(2015, W.first_year()))
 
 
+# (Open States' bulk files where the owner named one, states/wv/light_bulk.json, 2018-2022: wvlegislature.gov stopped
+# answering on 2026-11-23. Without a file, the Legislature's own pages, as before.)
+def bulk(session):
+    return str(session) in O.names("wv")
+
+
+def records(session, data, P):
+    if bulk(session):
+        return O.records("wv", session, data, P)
+    for m in [k for k in sys.modules if k == "states.wv.convert"]:
+        del sys.modules[m]
+    C = importlib.import_module("states.wv.convert")
+    recs = C.load_session(session)[0]
+    return recs, (C.parties(session, recs) if hasattr(C, "parties") else {})
+
+
 def fetch(session, data):
+    if bulk(session):
+        return O.fetch("wv", session, data)
     saved = sys.argv
     sys.argv = [saved[0], str(session)]  # (fetch.py reads ONLY, a single year, from the command line when loaded)
     try:
