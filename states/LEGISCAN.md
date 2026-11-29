@@ -8,7 +8,8 @@ Moved from CLAUDE.md (2026-11-19). Each state's own notes: states/tn, ok, me, ri
   (Maine's robots.txt, read again 2026-11-19, bars only its search pages and LawMakerWeb: its laws' signing dates and
   chapters, which LegiScan lacks, come from their bill pages, states/me/laws.py; see states/me/NOTES.md.)
   The budget (reworked 2026-11-13, before the January sessions): every run reads each running session's getMasterList
-  (status and last action for every bill, kept as the bill's "ml" in meta.json; `bills()` in legiscan_convert.py adds
+  (at most every 110 minutes since 2026-11-29, so hourly runs in busy hours read it every other run: 13 a day at most;
+  status and last action for every bill, kept as the bill's "ml" in meta.json; `bills()` in legiscan_convert.py adds
   that last action to an older saved copy's history, so stages stay current; checked by cutting every bill's history
   mid-way: all stages matched); getBill only within a daily allowance (`allowance()`: the month's remainder less a
   300 margin, a Sunday reserve and the master lists still to come, over the days left), status changes and major

@@ -8,15 +8,17 @@ name: Download state data
 #   gh workflow run download.yml -f states=wi        (or states=wi,mi; empty or "all" for every state)
 #
 # Two lanes, each a chain of runs every 2 hours (each run starts the next one two hours after it began, the "next" job
-# below, since GitHub's scheduler skips runs when it's busy):
+# below, since GitHub's scheduler skips runs when it's busy; how long between runs is in .github/schedule.json, whose
+# "busy" switch runs the quick lane hourly on weekdays while legislatures meet: tools/schedule.py):
 # - "quick": the states whose last download took 30 minutes or less. A run takes about half an hour, and when it
 #   finishes publish.yml builds and publishes the site, so a quick state's news is on the site within about 30 minutes.
 # - "slow": states still building a first copy, or whose downloads are long (a crawl delay). They don't publish on their
 #   own: what they save is in the next quick lane's publish, at most 2 hours later. That keeps publishing to about 12 a
 #   day, inside Cloudflare's free 500 a month.
 # The lane is decided at the start of each run from how long each state's last download took (the plan job), so a state
-# moves to the quick lane by itself once its first copy is done. The schedule is a backup for a broken chain: it runs
-# every state (lane "all") and restarts both chains; "next" never starts a lane's run when one is already waiting or
+# moves to the quick lane by itself once its first copy is done. The schedule is a backup for a broken chain: it
+# downloads nothing (since 2026-11-29: it used to run every state, a third download and publish on top of the chains')
+# and only starts a lane whose chain has stopped; "next" never starts a lane's run when one is already waiting or
 # running.
 run-name: Download state data (${{ inputs.lane || 'all' }} lane${{ inputs.states && inputs.states != 'all' && format(', {0}', inputs.states) || '' }})
 on:
@@ -51,6 +53,7 @@ jobs:
         env:
           WANT: ${{ inputs.states }}
           LANE: ${{ inputs.lane || 'all' }}
+          EVENT: ${{ github.event_name }}
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
@@ -93,6 +96,11 @@ jobs:
               pick = [s for s in pick if slow(s) == (lane == "slow")]
               import sys
               print("lane " + lane + ": " + ", ".join(f"{s['name']} ({took.get(s['name'], 0):.0f} min)" for s in pick), file=sys.stderr)
+          # The backup schedule downloads nothing: its "next" job only restarts a chain that stopped.
+          if os.environ.get("EVENT") == "schedule":
+              import sys
+              print("the backup schedule: no downloads; the next job restarts a lane whose chain stopped", file=sys.stderr)
+              pick = []
           include = [{"name": s["name"], "key": s["key"], "path": "\n".join(s["paths"]), "minutes": s["minutes"], "run": s["run"]}
                      for s in pick]
           print("matrix=" + json.dumps({"include": include}))
@@ -276,19 +284,33 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 150
     permissions:
+      contents: read
       actions: write
     steps:
-      - name: Start each lane's next run two hours after this one began
+      # main's copy, so a change to .github/schedule.json (the busy switch) applies from the next run, not two runs on.
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          sparse-checkout: |
+            .github/schedule.json
+            tools/schedule.py
+          sparse-checkout-cone-mode: false
+      - name: Start each lane's next run when its schedule says
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           RUN: ${{ github.run_id }}
           LANE: ${{ inputs.lane || 'all' }}
+          EVENT: ${{ github.event_name }}
         run: |
           began=$(gh run view "$RUN" -R "$REPO" --json createdAt -q .createdAt)
-          wait=$(( $(date -d "$began" +%s) + 7200 - $(date +%s) ))
+          # A lane's run starts its own next run: two hours after it began, or one hour in the quick lane's busy hours
+          # (tools/schedule.py). An "all" run by hand restarts both chains two hours after it began (its own wait: "all");
+          # the backup schedule, at once, and only a chain that stopped.
+          # (If the script fails, two hours, as before it existed.)
+          if [ "$EVENT" = "schedule" ]; then wait=0
+          else wait=$(python3 tools/schedule.py next "$LANE" "$began") || wait=$(( $(date -d "$began" +%s) + 7200 - $(date +%s) )); fi
           if [ "$wait" -gt 0 ]; then echo "waiting $((wait / 60)) minutes"; sleep "$wait"; fi
-          # A scheduled or "all" run restarts both chains; a lane's run restarts its own.
           if [ "$LANE" = "all" ]; then lanes="quick slow"; else lanes="$LANE"; fi
           for l in $lanes; do
             others=$(gh run list -R "$REPO" --workflow download.yml --limit 30 --json databaseId,status,displayTitle \

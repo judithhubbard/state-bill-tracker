@@ -728,6 +728,14 @@ notes before changing its code. Shared notes on the LegiScan states are in state
 - **Launch checklist for statebilltracker.org** (do these together when the owner says to launch):
   1. `.github/workflows/publish.yml` and `download.yml`: run more often while legislatures meet (e.g. hourly on weekdays),
      minding Cloudflare Pages' monthly deployment limit (500 on the free plan; skip deploys when nothing changed, or pay).
+     **Prepared 2026-11-29, switched off:** `.github/schedule.json` (read from main by tools/schedule.py at each run):
+     `busy.on: true` runs the quick lane every hour 7:00-21:00 Eastern on weekdays, 2027-01-04 to 2027-06-30 (19 runs a
+     weekday, 12 a weekend day: about 512 a month instead of 372; the slow lane stays at 2 hours); `deploys_per_month`
+     (null: no limit) makes publish.yml hold back uploads after a download that run ahead of an even monthly pace (hand
+     runs always upload; held-back pages go out with the next upload, `deploy_log/pending`). publish.yml counts every
+     upload in its deploy log (the run summary shows the month's count). The backup cron no longer downloads; it only
+     restarts a stopped chain. LegiScan's master lists are read at most every 110 minutes (13 a day), so hourly runs
+     don't change its budget.
   2. Build with the real address: drop `SITE_URL` from the workflow (states use `PUBLIC_URL`), and set
      `LAUNCHED=1` so `build_site.sh` stops telling search engines to stay away.
   3. Point statebilltracker.org (and .com, forwarding with 302) at the Pages project: add it as a custom domain

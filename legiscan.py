@@ -12,14 +12,15 @@ LegiScan's rules (breaking them gets the key suspended), kept as hard limits:
 - getDatasetList at most once a day per state (its answer is kept with the date in data/legiscan/datasetlist_<st>.json).
 - getDataset (each session's weekly zip, made Sundays) only when the list's dataset_hash differs from the saved one.
 - Between Sundays, for a session still running: getMasterList (not ...Raw, which lacks the status; one query either
-  way) at most once an hour, so every run: each bill's change_hash, status, status date and last action go into
+  way) at most every 110 minutes, so every two-hourly run (hourly runs in busy hours, .github/schedule.json, read it
+  every other run, and the month's count stays as planned): each bill's change_hash, status, status date and last action go into
   meta.json (the bill's "ml"), and the converters bring an older saved copy up to date from it
   (legiscan_convert.bills() adds the last action to its history), so stages never wait for the full record.
 - getBill (the full record: history, votes, sponsors) only for bills whose change_hash differs from the saved copy,
   never one bill twice within 3 hours, within a daily allowance (`allowance()`): what's left of the month at the day's
   first run (UTC), less MARGIN (300), a reserve for the Sundays left (each wanted session's dataset and each state's
   people) and the fixed queries of the days left (5 dataset lists, and each running session's master list at
-  RUNS_PER_DAY = 12 runs), divided by the days left, today included; what a day leaves goes to the days after. The
+  RUNS_PER_DAY = 13 reads), divided by the days left, today included; what a day leaves goes to the days after. The
   queue (all running sessions together): first bills whose status changed or whose last action is a passage, floor
   vote, concurrence, the governor, a law or a veto (these may spend the whole day's allowance at any run); then bills
   never saved (new), then minor changes, most recent first, paced through the day (the share of the day so far). What
@@ -68,11 +69,11 @@ AGENT = "statebilltracker.org (a nonprofit bill tracker; contact via github.com/
 STATES = ("tn", "ok", "me", "ri", "vt", "dc")
 MONTHLY_STOP = 9000      # LegiScan's free tier allows 10,000 a month
 PAUSE = 0.6              # seconds between requests
-MASTERLIST_EVERY = 3600  # once an hour per session
+MASTERLIST_EVERY = 110 * 60  # at most every 110 minutes per session: every 2-hour run, every other hourly one
 MASTERLIST_BEFORE = 86400  # once a day for a session not yet open (prefiled bills)
 BILL_EVERY = 3 * 3600    # one bill at most every three hours
 PEOPLE_EVERY = 7 * 86400 # once a week
-RUNS_PER_DAY = 12        # download.yml runs every two hours
+RUNS_PER_DAY = 13        # master-list reads a day at most (24 hours / 110 minutes), whether runs are 1 or 2 hours apart
 MARGIN = 300             # kept back from the daily allowances (retries, a late Sunday), so the stop isn't reached
 TODAY = date.today()     # (a dry run can pretend another day: --today=YYYY-MM-DD)
 YEAR = TODAY.year
@@ -387,11 +388,11 @@ MAJOR = re.compile(r"pass|third reading|3rd reading|ayes|yeas|nays|concur|confer
 
 
 def take_masterlist(meta, session_id, every=MASTERLIST_EVERY):
-    """One getMasterList (at most hourly; `every` seconds apart): each bill's change_hash, status, status date and last action, kept in
+    """One getMasterList (at most every 110 minutes; `every` seconds apart): each bill's change_hash, status, status date and last action, kept in
     meta.json as the bill's "ml" (the converters bring an older saved copy up to date from it: legiscan_convert.bills()).
-    Returns False when it wasn't read (within the hour, or a failure)."""
+    Returns False when it wasn't read (read too recently, or a failure)."""
     if time.time() - meta.get("masterlist_time", 0) < every:
-        print("  master list read within the hour; skipped" if every <= 3600 else "  master list read today; skipped")
+        print("  master list read within 110 minutes; skipped" if every <= MASTERLIST_EVERY else "  master list read today; skipped")
         return False
     answer = query("getMasterList", id=session_id)
     if answer is None:

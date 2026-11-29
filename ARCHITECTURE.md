@@ -40,8 +40,11 @@ download.yml (GitHub, every 2 h)       publish.yml (after each quick-lane downlo
     build_data.py's `legislators()` reads it (`photos.image_of()`), and test/data_check.py LOOKs when under 80% have one.
 - **Lanes.** The `plan` job reads the run history and splits states: **quick** (last three downloads all 30 minutes or
   less) and **slow** (first copies, crawl delays). Each lane's run starts the next two hours after it began (the `next`
-  job); the cron (`5 */2 * * *`) is a backup that runs everything. Only the quick lane starts `publish.yml` (the
-  `publish` job); slow-lane data goes out with the next quick publish.
+  job; `.github/schedule.json`'s `busy` switch makes the quick lane hourly in weekday hours while legislatures meet:
+  tools/schedule.py, read from main); the cron (`5 */2 * * *`) is a backup that downloads nothing and only restarts a
+  chain that stopped. Only the quick lane starts `publish.yml` (the `publish` job); slow-lane data goes out with the next
+  quick publish. publish.yml uploads only when a state was rebuilt, pages are pending, or by hand, and keeps a deploy
+  log (cache `deploy-log-`) of each upload against `deploys_per_month` in schedule.json (null: no limit).
 - After a successful download the job writes `data/<st>/last_checked` (the page's "updated" time) and saves the
   folder to its cache only when something changed (or the mark is over 12 hours old).
 - **Markers that keep a state off the site:** `data/<st>/incomplete` (first copy not finished: the state isn't built,

@@ -18,7 +18,8 @@ in CLAUDE.md's launch checklist.
   No source for 2015-16 in CO KS MA MI MN NE SC PA MD UT AZ, 2015-17 FL TX AR, 2015 HI (LegiScan has them: a new reader).
 - **Ready for January 2027 sessions** (owner: to-do, 2026-11-28; do in December). (1) Download more often while
   legislatures meet (launch checklist item 1: hourly on weekdays), within Cloudflare Pages' 500 deploys a month (publish
-  only on change, or pay); (2) the January checks (january-2027-checks memory): new governors and leaders (LEADERS /
+  only on change, or pay; prepared 2026-11-29, off: set `busy.on` in .github/schedule.json, and `deploys_per_month` if
+  Cloudflare counts direct uploads: CLAUDE.md's launch checklist item 1); (2) the January checks (january-2027-checks memory): new governors and leaders (LEADERS /
   LEADERS_NEXT, GOVERNORS), each state's 2027 session dates and calendars (data/session_calendar.json and profiles),
   LegiScan's monthly query budget with every session live, Missouri's batch rewrites; (3) New York's Senate leader;
   (4) watch the first week's downloads and the freshness checks closely.
