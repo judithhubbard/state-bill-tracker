@@ -169,13 +169,16 @@ def dynamic_check(st):
     page = {os.path.realpath(p) for p in state_hash.page_files(st)}
     profile_js = os.path.realpath(os.path.join(REPO, "states", st, "profile.js"))
     bad = []
+    # (data/<st>/last_checked, the last successful download's time, is read on purpose and kept out of the key: the
+    # pages carry FETCHED_MARK, which build_data.py's finish() replaces with it, so a new time rewrites no data.)
+    stamp = os.path.realpath(os.path.join(REPO, "data", st, "last_checked"))
     for p in sorted(reads["load"] | reads["compute"]):
-        if p in data or p == profile_js or p in NOT_INPUTS:
+        if p in data or p == profile_js or p in NOT_INPUTS or p == stamp:
             continue
         where = "is only in page_files(): a change to it rewrites the pages but reuses the old data" if p in page else \
             "isn't in state_hash.py's lists"
         bad.append(f"{st}: the build works its data out from {os.path.relpath(p, REPO)}, which {where}")
-    for p in sorted(reads["pages"] - data - page - NOT_INPUTS):
+    for p in sorted(reads["pages"] - data - page - NOT_INPUTS - {stamp}):
         bad.append(f"{st}: the build writes its pages from {os.path.relpath(p, REPO)}, which isn't in state_hash.py's lists")
     n = len(reads["load"] | reads["compute"] | reads["pages"])
     if not bad:
