@@ -242,6 +242,20 @@ def check(state):
         if bad:
             say(state, "FAIL", f"{s}: {len(bad)} bills marked as passed in different versions that aren't at stage 2 with both "
                                f"houses' passage, e.g. {bad[:4]}")
+        # Bills whose text the second house replaced (2026-11-29, Congress's "vehicle" bills, HR 2347 of the 119th: a tax bill
+        # the Senate passed as its permitting-reform package): "rewrite" is [the house, the day, the earlier version]. Only
+        # on a bill both houses passed: stage 2 marked "differ", or later.
+        rw = [r for r in recs if r.get("rewrite")]
+        bad = [r["nums"][0] for r in rw if not ((r["stage"] == 2 and r.get("differ")) or r["stage"] >= 3)
+               or not (r["passedS"] and r["passedA"]) or len(r["rewrite"]) != 3 or not r["rewrite"][1]]
+        if bad:
+            say(state, "FAIL", f"{s}: {len(bad)} bills marked as rewritten by the second house that aren't passed by both "
+                               f"houses (stage 2 in different versions, or later), e.g. {bad[:4]}")
+        if rw:
+            say(state, "LOOK", f"{s}: {len(rw)} bills whose text the second house replaced ("
+                               + ", ".join(f"{r['nums'][0]} by the {'Senate' if r['rewrite'][0] == 'S' else 'House'} {r['rewrite'][1]}"
+                                           for r in rw[:8]) + ("..." if len(rw) > 8 else "") + "); "
+                               + f"{sum(1 for r in rw if not r['rewrite'][2])} with no words for the earlier version")
         unmarked = [r["nums"][0] for r in recs if r["stage"] == 2 and "const" not in r["topics"] and not r.get("differ")
                     and r["passedS"] and r["passedA"] and not (len(r["keyDates"]) > 3 and r["keyDates"][3])]
         if differ or unmarked:

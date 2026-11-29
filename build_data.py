@@ -1896,7 +1896,7 @@ def light_label_inputs(recs):
         dates = {k: ((kd[j] if j < len(kd) else "") or "").split(";")[-1] or None for j, k in enumerate(KEY_DATES)}
         out.append({"stage": r["stage"], "comm": "", "passedIn": r["passedIn"] or "", "topics": r["topics"] or [],
                     "ballot": bool(r.get("ballot")), "budget": bool(r.get("budget")), "title": r["title"], "summary": r["summary"] or "",
-                    "lapsed": False, "passedAgain": False, "differ": r.get("differ") or "", "conf": bool(r.get("conf")),
+                    "lapsed": False, "passedAgain": False, "differ": r.get("differ") or "", "conf": bool(r.get("conf")), "rewrite": {"h": r["rewrite"][0], "day": r["rewrite"][1], "was": r["rewrite"][2]} if r.get("rewrite") else None,
                     "nums": [v["p"] for v in r["vers"]] or list(r["nums"]),
                     "chapter": r["chapter"] or 0, "veto": r.get("veto") or 0, "last": r["last"] or "",
                     "vers": [{"p": v["p"], "committee": "", "statusDesc": v.get("statusDesc") or "", "sponsor": v.get("sponsor") or "",
@@ -1952,7 +1952,7 @@ def label_inputs(session, recs, hist_s):
         bills.append({"stage": r["stage"], "comm": r["comm"] or "", "passedIn": r["passedIn"] or "", "topics": r["topics"] or [],
                       "ballot": bool(r.get("ballot")), "budget": bool(r.get("budget")), "title": r["title"], "summary": r["summary"] or "",
                       "lapsed": bool(r.get("lapsed")), "passedAgain": bool(r.get("passedAgain")),
-                      "differ": r.get("differ") or "", "conf": bool(r.get("conf")),
+                      "differ": r.get("differ") or "", "conf": bool(r.get("conf")), "rewrite": {"h": r["rewrite"][0], "day": r["rewrite"][1], "was": r["rewrite"][2]} if r.get("rewrite") else None,
                       "nums": [v["p"] for v in r["vers"]], "chapter": r["chapter"] or 0, "veto": r["veto"] or 0, "last": r["last"] or "",
                       "vers": [{"p": v["p"], "committee": v["committee"] or "", "statusDesc": v["statusDesc"] or "", "sponsor": v["sponsor"] or "",
                                 "actions": [[a[0], a[1]] for a in v["actions"]]} for v in r["vers"]],
@@ -2927,7 +2927,10 @@ def compute(prev=None):
                          [[S(a[0]), *a[1:]] for a in agenda_of(r)],
                          [(P.COUNTIES + ["?"]).index(c) for c in r["places"]], r["mainTopic"], sims[i], r["memo"], veto_note(i, r), pof.get(i, 0),
                          # The latest real step's day, when it isn't the last action's (the "Latest step" sort).
-                         (steps[i] or "").replace("-", "") if (steps[i] or "") != (r["last"] or "") else 0])
+                         (steps[i] or "").replace("-", "") if (steps[i] or "") != (r["last"] or "") else 0,
+                         # Its text replaced by the second house (Congress's "vehicle" bills: states/us/convert.py's
+                         # rewrite_of()): [that house, the day, the earlier version in a few words].
+                         [r["rewrite"][0], r["rewrite"][1].replace("-", ""), r["rewrite"][2]] if r.get("rewrite") else 0])
 
         data = {
             "session": session,

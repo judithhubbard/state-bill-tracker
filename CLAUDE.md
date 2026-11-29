@@ -552,6 +552,11 @@ notes before changing its code. Shared notes on the LegiScan states are in state
 - **Hawaii (built 2026-11-15, from Open States)**: see states/hi/NOTES.md.
 - **Iowa (built 2026-11-15; official pages, else Open States)**: see states/ia/NOTES.md.
 - **Congress (/us/, built 2026-11-16; on the front page's list, not its map)**: see states/us/NOTES.md.
+  Vehicle bills (2026-11-29, the owner): a record's `rewrite` ([house, day, the earlier version in words]; build_data.py's
+  row column 31, tracker.html's `b.rewrite`) marks a bill whose text the second house replaced (H.R. 2347 of the 119th):
+  status "Rewritten by the Senate · House votes next" (billfacts.js), the road's "earlier text"/"new text" lanes and "House
+  vote on new text" step (`roadPic()`, `rewriteNote()`), asks on "the Senate's new text" (`agreeWhat()`), and "The Senate
+  replaced its text" as the top news (`newsWeight()`). data_check FAILs on one not passed by both houses.
 - **National issues (built 2026-11-15):** the same subjects across states, sixty-six of them: data centers, PFAS, AI, children
   online, phones in schools, housing supply, minimum wage, right to repair, sports betting, prescription drug costs (the
   first ten, chosen in notes/issues-draft.md with the owner's answers), and abortion, firearms, school vouchers and

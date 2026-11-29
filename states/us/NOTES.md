@@ -44,7 +44,25 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   a passage it already took (H.R. 2347 of the 119th: the House passed a tax bill in April 2026; the Senate passed it 62-33
   on November 19 with its permitting-reform text; it showed as "Passed one house (Senate)" with senators asked for a floor
   vote). Its companion S. 5395 is the CRS's "Identical bill" to H.R. 2347 as introduced (the tax text), so they stay one
-  record, as the record says. Trap: "disagree to the Senate amendment" contains
+  record, as the record says. **Vehicle bills (2026-11-29, the owner):** a bill whose text the second house replaced
+  carries `rewrite`, [that house, the day it passed it, the earlier version in a few words] (`rewrite_of()`, `earlier_words()`):
+  the second house passed it with changes after the first had passed it, its version has its own short or official title
+  ("Short Title(s) from Engrossed Amendment Senate bill text", "as Passed Senate", "as Amended by Senate"; not the "for
+  portions" kinds) sharing under 40% of its words (and initials: "FAA" meets "Federal Aviation Administration", so H.R. 3935
+  of the 118th, the same FAA bill renamed, isn't one) with every title of the first house's own versions (not the
+  "Short Titles as Passed House" kind without "(s)", which can be the final bill's), and, when the CRS has summarized the
+  second house's version, under 45% of that summary's words are in the first house's summary. With no short title before,
+  the summaries must say so (H.R. 1192 of the 117th, PRRADA, is the same bill named). The earlier version's words: its short
+  title and its CRS summary's first sentence ("the Survivor Justice Tax Prevention Act, which excludes from gross income
+  certain damages ..."), else its official title. Kept once the houses agree (stages 3-6). On 2026-11-29: 8 in the 117th
+  (H.R. 3684, 4346 CHIPS, 4373, 4521, 6833, S. 1605, 3373 PACT Act, 610), 2 in the 118th (H.R. 2872, 815), 6 in the 119th
+  (H.R. 2347, 5334, 6500, S. 1071 NDAA, 1318, 1383 SAVE America). Missed on purpose: substitutes on the same subject under the
+  same title (H.R. 8404, the Respect for Marriage Act; H.R. 1, the One Big Beautiful Bill Act) and records with no title
+  for the second house's version (H.R. 5376, the Inflation Reduction Act). The page: "Rewritten by the Senate · House votes
+  next", the House's steps dashed as "earlier text", "House vote on new text" as the join step, a line under the road ("The
+  Senate replaced most of this bill's text on Nov 19, 2026. The House had passed it in April as ..."), the House asked to
+  vote on "the Senate's new text", and "The Senate replaced its text" as the top news for anyone watching it. Trap:
+  "disagree to the Senate amendment" contains
   "agree to the Senate amendment" (H.R. 4521 of the 117th showed as passed both houses until the match needed a word
   boundary). "Senate incorporated this measure in H.R. 2670 as an amendment" (S. 2226 of the 118th, the NDAA) is shown as
   "Passed as part of HR2670" (`endedNote()`), and the host gets a line; nothing else in the data says a bill went into

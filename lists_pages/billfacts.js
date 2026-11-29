@@ -118,7 +118,7 @@ const BillFacts = (() => {
     // The facts words() reads (each step can fail on a profile hook that needs the page: then it's left out).
     function factsOf(b) {
       const f = F(), x = { stage: b.stage, comm: b.comm || "", current: !!f.current, up: !!f.upcoming, passedIn: b.passedIn || "",
-        differ: b.differ || "", conf: !!b.conf, exec: S.executive?.the || "the governor" };
+        differ: b.differ || "", conf: !!b.conf, rewrite: b.rewrite ? b.rewrite.h : "", exec: S.executive?.the || "the governor" };
       const tryIt = (fn, d) => { try { return fn(); } catch (e) { return d; } };
       x.alive = x.current && !tryIt(billsDied, false);
       x.carried = b.stage <= 2 ? tryIt(() => continuedTo(b), null) || "" : "";
@@ -147,6 +147,10 @@ const BillFacts = (() => {
     // the views that show a bill without its page: newsWhat().)
     const HOUSE_WORDS = Object.values(S.houses || {}).map((h) => h.toLowerCase()).join("|");
     const EXEC_THE = (S.executive && S.executive.the) || "the governor";
+    // The second house's passage that replaced the bill's text (b.rewrite: {h, day}, Congress's "vehicle" bills): news
+    // above any other step but a decision, worded "The Senate replaced its text".
+    const rewriteStep = (b, d, t) => !!(b && b.rewrite && d === b.rewrite.day && /^PASSED\b/.test(t || ""));
+    const newsWeight = (b, [d, t]) => (rewriteStep(b, d, t) ? -1 : weightOf(t));
     function plainAction(t, d, acts, short) {
       const own = d && S.actionWords?.(t, d, acts || [], short);
       if (own) return own;
@@ -212,7 +216,8 @@ const BillFacts = (() => {
     // The main thing that happened to a bill, for "New: ..." ("Signed into law"). (The passage that made it pass both
     // houses says so, as the bill's status does, not "Passed Senate".)
     const PB = S.passedBothText || "Passed both houses";
-    const newsWhat = (t, d, b) => (b && b.stage >= 3 && /^(?:RE)?PASSED\b/.test(t) && d === [b.dates.passS, b.dates.passA].sort().pop() ? PB
+    const newsWhat = (t, d, b) => (rewriteStep(b, d, t) ? `The ${(S.houses || {})[b.rewrite.h] || b.rewrite.h} replaced its text`
+      : b && b.stage >= 3 && /^(?:RE)?PASSED\b/.test(t) && d === [b.dates.passS, b.dates.passA].sort().pop() ? PB
       : plainAction(t, d, b ? acts(b) : [], true).replace(/; back to .*$/, "").replace(/ \((?:calendar|chapter|memo) \d+\)$/, ""));
     // A bill's latest news in those words: of the actions on its latest day with news (newsDay()), the most important
     // (WEIGHT), as the state's Watchlist tab names a bill's news; "" when there's none. (What the views without the
@@ -220,7 +225,7 @@ const BillFacts = (() => {
     function latestNews(b, routine = S.routine || ROUTINE) {
       const all = acts(b), day = newsDay(all, routine);
       if (!day) return "";
-      const top = all.filter(([d, t]) => d === day && !routine.test(t)).sort((x, y) => weightOf(x[1]) - weightOf(y[1]))[0];
+      const top = all.filter(([d, t]) => d === day && !routine.test(t)).sort((x, y) => newsWeight(b, x) - newsWeight(b, y))[0];
       return top ? newsWhat(top[1], top[0], b) : "";
     }
     // A bill's latest real step, [day, the action] (2026-11-28, the clutter audit: the list's "Latest step" sort put
@@ -247,7 +252,7 @@ const BillFacts = (() => {
       return [b.last || "", null, all];
     }
     return { factsOf, isAmendment, toVoters, secondPassage, lapsedOf, ballotLine, votersDone, resultWords, continuedTo, endedOf, billsDied, gateBack, commPlain,
-      plainAction, newsWhat, latestNews, realStep };
+      plainAction, newsWhat, latestNews, realStep, rewriteStep, newsWeight };
   }
   // Which news matters most, so a "New: ..." names the step that matters.
   const WEIGHT = [/^SIGNED|^ENACTED CHAP/, /^VETOED/, /^DELIVERED TO GOVERNOR/, /^(RE)?PASSED/, /^SUBSTITUTED/, /ENACTING CLAUSE STRICKEN/, /^DIED/,
@@ -271,6 +276,12 @@ const BillFacts = (() => {
     if (k === 1) return long(1);
     // Both houses passed it, in different versions (b.differ, 2026-11-29): one has to agree to the other's, or a
     // conference committee writes one both pass.
+    // The second house replaced its text (f.rewrite, Congress's "vehicle" bills, 2026-11-29): "Rewritten by the Senate ·
+    // House votes next".
+    if (k === 2 && f.differ && f.rewrite && (f.alive || f.carried)) {
+      const hs = S.houses || {}, other = Object.keys(hs).find((h) => h !== f.differ) || "";
+      return `Rewritten by the ${hs[f.rewrite] || f.rewrite} · ${f.conf ? "in conference" : `${hs[other] || "the other house"} votes next`}`;
+    }
     if (k === 2 && f.differ) return f.alive || f.carried ? "Passed both houses, in different versions" : "Passed both houses, never in the same version";
     if (k === 2) return f.passedIn ? `Passed one house${f.alive || f.carried ? "" : " only"} (${f.passedIn})` : long(2);
     if (k === 3) {

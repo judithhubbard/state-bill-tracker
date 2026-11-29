@@ -505,6 +505,106 @@ def subjects(b):
     return [text(x.findtext("name")) for x in b.findall("subjects/legislativeSubjects/item")]
 
 
+# A bill whose text the second house replaced (2026-11-29, the owner: H.R. 2347 of the 119th, a small tax bill the House
+# passed in April 2026, which the Senate passed in November as its permitting-reform package under a new title): a
+# "vehicle". The record shows it in the titles: the second house's version has its own short title (or official title),
+# about something else than every title the bill had before; and in the CRS summaries, when the second house's is in: most
+# of its words aren't in the earlier one's. A substitute that rewrites the bill on the same subject (the Senate's Respect
+# for Marriage Act, H.R. 8404 of the 117th) keeps its title and isn't one.
+_TITLE_STOP = set("""act acts the and for of to in on a an by with from other purposes certain united states amend amends
+amendment amendments bill law code title section year fiscal provide provides require requires make makes making
+reauthorization reauthorize improvement improvements improve""".split())
+
+
+def _content(t):
+    words = {w for w in re.findall(r"[a-z][a-z’']+", (t or "").lower().replace("’", "'")) if len(w) > 2 and w not in _TITLE_STOP}
+    # (And the initials of runs of capitalized words, so "FAA Reauthorization Act" meets "the Federal Aviation
+    # Administration": H.R. 3935 of the 118th, the same subject under a new name.)
+    for run in re.findall(r"(?:[A-Z][a-z]+ ){1,4}[A-Z][a-z]+", t or ""):
+        words.add("".join(w[0] for w in run.split()).lower())
+    return words
+
+
+def _overlap(a, b):
+    a, b = _content(a), _content(b)
+    return len(a & b) / min(len(a), len(b)) if a and b else 0.0
+
+
+def _summary_words(s):
+    raw = re.sub(r"<[^>]+>", " ", s.findtext("cdata/text") or s.findtext("text") or "")
+    return _content(raw)
+
+
+def rewrite_of(b, origin):
+    """(True or False, the earlier version's description, why) for a bill the other house passed with changes."""
+    other = HOUSE[OTHER[origin]]
+    new_t, old_t, old_short = [], [], []
+    for t in b.findall("titles/item"):
+        kind, title = t.findtext("titleType") or "", text(t.findtext("title"))
+        if not title or "portions" in kind or re.search(r"Enacted|ENR|Display|Popular|Conference", kind):
+            continue
+        if re.search(rf"Engrossed Amendment {other}|as Passed {other}|as Amended by {other}", kind):
+            new_t.append(title)
+        # (The first house's own versions only: not a title it gave the bill later, agreeing with a further amendment, nor
+        # the "Short Titles as Passed House" kind, without "(s)", which can be the final bill's: H.R. 2872 of the 118th.)
+        elif not re.search(rf"{other}|Amended by|Engrossed Amendment|Agreed to|Other|Short Titles", kind):
+            old_t.append(title)
+            if kind.startswith("Short"):
+                old_short.append(title)
+    if not new_t or not old_t:
+        return False, "", "no titles"
+    t_over = max(_overlap(n, o) for n in new_t for o in old_t)
+    # The CRS summaries of the first house's version and the second's (when the CRS has written it).
+    sums = sorted(b.findall("summaries/summary"), key=lambda s: s.findtext("actionDate") or "")
+    later = [s for s in sums if re.search(rf"^Passed {other}", s.findtext("actionDesc") or "")]
+    earlier = [s for s in sums if not re.search(other, s.findtext("actionDesc") or "") and
+               re.search(r"^(?:Introduced|Reported|Passed)", s.findtext("actionDesc") or "")]
+    s_share = None
+    if later and earlier:
+        nw, ow = _summary_words(later[-1]), _summary_words(earlier[-1])
+        s_share = len(nw & ow) / len(nw) if nw else None
+    why = f"titles {t_over:.2f}, summary {'-' if s_share is None else f'{s_share:.2f}'}"
+    yes = t_over < 0.4 and (s_share is None or s_share < 0.45)
+    # With no short title before (only "To amend ..."), a new short title is often a name for the same bill (PRRADA, H.R.
+    # 1192 of the 117th): then the summaries must say so.
+    if yes and not old_short and s_share is None:
+        yes = False
+    desc = ""
+    if yes:
+        desc = earlier_words(b, earlier[-1] if earlier else None, old_short)
+    return yes, desc, why
+
+
+def earlier_words(b, summ, old_short):
+    """The earlier version in a few plain words: its short title and what its CRS summary's first sentence says it does
+    ("the Survivor Justice Tax Prevention Act, which excludes from gross income certain damages ..."), else its title."""
+    name = old_short[0] if old_short else ""
+    does = ""
+    if summ is not None:
+        raw = html.unescape(re.sub(r"<[^>]+>", " ", summ.findtext("cdata/text") or summ.findtext("text") or ""))
+        raw = re.sub(r"\s+", " ", raw.replace("\xa0", " ")).strip()
+        if name and raw.startswith(name):
+            raw = raw[len(name):].strip()
+        m = re.search(r"\bThis (?:bill|joint resolution) (.+?)(?<![ (][A-Z])(?:\.\s|\.$)", raw)
+        if m:
+            does = m.group(1)
+            # Cut a long sentence at a clause: "excludes from gross income certain damages received by an individual due to
+            # any sexual act or sexual contact and establishes ..." -> before " and establishes".
+            if len(does) > 120:
+                cut = re.search(r"^(.{40,120}?)(?:,| and (?=[a-z]+s\b)| including\b| if\b| unless\b)", does)
+                does = cut.group(1) if cut else does[:117].rsplit(" ", 1)[0] + "…"
+    if name and does:
+        return f"the {name}, which {does}" if not re.match(r"the\b", name, re.I) else f"{name}, which {does}"
+    if does:
+        return f"a bill that {does}"
+    if name:
+        return f"the {name}" if not re.match(r"the\b", name, re.I) else name
+    off = next((text(t.findtext("title")) for t in b.findall("titles/item") if (t.findtext("titleType") or "").startswith("Official Title as Introduced")), "")
+    off = re.sub(r"^(?:A bill|An act|An Act)?\s*to\s+", "", off, flags=re.I).rstrip(".")
+    off = re.sub(r",? and for other purposes$", "", off)
+    return f"a bill to {off[:117].rsplit(' ', 1)[0] + '…' if len(off) > 120 else off}" if off else ""
+
+
 def committee_name(n):
     """"Veterans' Affairs Committee", "House Committee on Veterans' Affairs" -> "Veterans' Affairs"; the House's own
     "House Administration Committee" keeps its "House"."""
@@ -604,6 +704,7 @@ def record(congress, p, b):
     presented = signed = vetoed = law = pocket = no_sign = False
     law_no, law_kind = "", ""
     both = amended_by = None
+    second_change = None  # (the second house, the day) when it passed the bill with changes
     agree = set()       # houses that agreed to the same text after the second house changed it
     conf = set()        # houses that adopted the conference report
     overrides, sustained = set(), False
@@ -705,6 +806,7 @@ def record(congress, p, b):
                 if changed:
                     amended_by = ph
                     where_h, place = origin, "desk"
+                    second_change = second_change or (ph, d)
                 else:
                     both = True
                     amended_by = None
@@ -852,6 +954,13 @@ def record(congress, p, b):
     differ = amended_by if stage == 2 and amended_by and len(passed) == 2 else None
     last_pass = max([s[0] for s in steps if s[3] in ("pass", "amendback")] or [""])
     in_conf = bool(differ) and any(s[3] == "conf" and s[0] >= last_pass for s in steps)
+    # Its text replaced by the second house (a "vehicle", rewrite_of()): [that house, the day, the earlier version in a few
+    # words]. Kept once the first house agrees (stage 3 and on); never on a bill that passed one house only.
+    rewrite = None
+    if second_change and not amendment and (differ or stage >= 3):
+        yes, was, _ = rewrite_of(b, origin)
+        if yes:
+            rewrite = [second_change[0], second_change[1], was]
 
     narrow = P.narrow_kind(f"{official} {title}", text(b.findtext("policyArea/name")))
     policy = text(b.findtext("policyArea/name"))
@@ -971,7 +1080,7 @@ def record(congress, p, b):
         "vers": [{"p": p, "sponsor": sponsor, "district": district, "cosponsors": cos, "primes": 1, "cosp": len(cos),
                   "statusDesc": desc, "committee": comm_now, "link": url,
                   "actions": [[s[0], s[2]] for s in steps]}],
-        "differ": differ, "conf": in_conf,
+        "differ": differ, "conf": in_conf, "rewrite": rewrite,
         "_sponsor": sp_id, "_official": official, "_into": into, "_ident": identical(congress, b),
     }
     if law_kind == "Private" and not narrow:
