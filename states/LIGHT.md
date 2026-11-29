@@ -265,3 +265,24 @@ MD: "Maryland 2017 Regular Session" ... "Maryland 2022 Regular Session" (each it
 VA: "Virginia 2017 Regular Session" ... "Virginia 2021 Regular Session" (each its year).
 AR: "Arkansas 2019 Regular Session" (2019), "Arkansas 2020 Fiscal Session" (2020), "Arkansas 2021 Regular Session" (2021), "Arkansas 2022 Fiscal Session" (2022).
 Special and extraordinary sessions are left out. Each state's light history starts at the earliest year it has without a gap.
+
+## Filling the gaps (2026-11-28)
+
+- **Maine** (states/me/light.py): the 127th-130th Legislatures from LegiScan datasets, read by Maine's own converter
+  (no laws.json for these: a law's date is its final enactment, no chapter). 2015 and 2017 written locally (2015: 1,703
+  bills, 576 laws, 75 vetoes; 2017: 1,924 / 547 / 116); 2019 and 2021 wait for LegiScan's dataset access (below).
+- **LegiScan suspended this key's dataset downloads** until 2026-11-29 04:05 UTC (plus a 24-hour grace period) after Maine
+  2015's unchanged dataset was downloaded a second time (the file was deleted and written again). legiscan_light.py now
+  keeps each downloaded zip ($LIGHT_KEEP/legiscan/, else ~/.cache/statebilltracker/legiscan/) with a taken.json of
+  session_id -> dataset_hash, reads a kept zip instead of asking again, and refuses to ask again for a dataset it took
+  whose zip is gone. Never delete a LegiScan light file to rewrite it: keep the zip, or wait for a new dataset_hash.
+- **states/light.py** now reloads the converter (and states/legiscan_convert.py) for each session, so several sessions in
+  one run each find their own scratch folder (Maine's 2015 then 2017 failed with KeyError 2017).
+- **Colorado, Florida, Pennsylvania** (states/co, fl, pa/light.py): Open States' bulk files, once the owner names them in
+  light_bulk.json. Open States has files only from CO 2017A, FL 2018, PA 2017-18 (none earlier).
+- **No source found yet:** 2015-16 in CO, KS, MA, MI, MN, NE, SC, PA, MD, UT, AZ; 2015-17 in FL, TX (84th, 85th), AR,
+  WV; 2015 in HI; Maine's and Iowa's other gaps. Open States lists those sessions but has no bulk file for them. LegiScan
+  has datasets back to 2010 for every state, but a generic LegiScan-to-light reader for states whose converter reads
+  their own files doesn't exist (one getDataset a session, about 40 sessions).
+- **Kentucky 2020-2022, New Mexico 2019-2020, Wisconsin 2019 and 2021:** their own readers ran out of time; runs started
+  2026-11-28 (they resume across runs).

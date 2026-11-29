@@ -86,6 +86,9 @@ COMMITTEE_TOPICS = {
     "Labor": "labor", "Labor and Housing": "labor",
     "Taxation": "tax", "Transportation": "transp",
     "Veterans and Legal Affairs": "gov",
+    # (Older Legislatures' names, for the light history: the 127th-129th.)
+    "Insurance and Financial Services": "biz", "Labor, Commerce, Research and Economic Development": "labor",
+    "Marijuana Legalization Implementation": "biz",
 }
 
 COUNTIES = []
