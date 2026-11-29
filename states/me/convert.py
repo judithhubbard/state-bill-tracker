@@ -72,6 +72,8 @@ VETO_RETURN = re.compile(r"having been returned by the Governor,? together with 
 HELD_FIX = {(2023, n): {"gov": "Held by Governor", "date": "2024-05-22", "final": "Died Upon Conclusion of the 131st",
                         "final_date": "2024-12-04"} for n in ("LD25", "LD2205", "LD2210")}
 OVERRIDE = re.compile(r"vote of the (?:House|Senate) that the (?:Bill|Resolve) become (?:a )?law", re.I)
+LAW_SERIES = ("Public Law", "Private and Special Law", "Resolve")
+PAGE_NOTE = " (from the bill's page on legislature.maine.gov; LegiScan's history lacks this line)"
 ROLL = re.compile(r"ROLL CALL (?:NO\.|Number)\s*(\d+)V?\b", re.I)
 
 
@@ -135,7 +137,8 @@ def decode_bill(b, kind, facts=None):
     lines = [((a.get("date") or "")[:10], a.get("chamber") if a.get("chamber") in HOUSE else "", L.text(a.get("action"))) for a in hist]
     # A law: LegiScan holds its chaptered text, or (for bills enacted on a session's last day, whose chaptered texts
     # LegiScan's 2023-24 copy lacks) LegiScan's status is "Passed".
-    chaptered = any((t.get("type") or "") == "Chaptered" for t in b.get("texts") or []) or int(b.get("status") or 0) == 4
+    chaptered = any((t.get("type") or "") == "Chaptered" for t in b.get("texts") or []) or int(b.get("status") or 0) == 4 or \
+        page_law(facts_of(b, facts))
     out = [[] for _ in lines]
     comm_house, last_report = origin, None
     enacted = {"S": False, "H": False}
@@ -277,7 +280,7 @@ def decode_bill(b, kind, facts=None):
         overridden = any(x[1] == "override" for line in out for x in line)
         # Held by the governor until the Legislature ended, and never a law, though LegiScan's status says "Passed" (LD
         # 1152 of 2023-24, enacted on veto day: "Held by Governor, May 22, 2024"; "Died Upon Conclusion of the 131st").
-        died = bool(re.match(r"Died", f.get("final") or "") or
+        died = bool((re.match(r"Died Upon Conclusion", f.get("final") or "") and (gov.startswith("Held") or fix)) or
                     (gov.startswith("Held") and not num and (b.get("session") or {}).get("sine_die"))) and \
             not any((t.get("type") or "") == "Chaptered" for t in b.get("texts") or [])
         # A page read that names no governor's action and no chapter, for a bill LegiScan calls "Passed" without a chaptered
@@ -315,6 +318,64 @@ def decode_bill(b, kind, facts=None):
     return out
 
 
+def page_law(f):
+    """The page names a chapter in a series of laws (not "CONRES", a constitutional resolution, or "IB", an initiated
+    bill sent to the voters)."""
+    return bool(f and f.get("series") in LAW_SERIES and f.get("chapter"))
+
+
+def page_lines(b, kind, facts=None):
+    """History lines the bill's page on legislature.maine.gov settles (data/me/laws.json, read by laws.py) and LegiScan's
+    record lacks, each marked "page" and worded as Maine's own lines are, so decode_bill() reads them as it reads the rest.
+
+    Why (2026-11-29): LegiScan's 2015-22 Maine histories miss lines (states/me/light_fix.py): laws with no Senate enactment,
+    overrides, whole records. 2023-26's agree with the Laws of Maine's statistics (every Public Law, Private and Special
+    Law and Resolve chapter on one record, the vetoes), but one record of 2025-26 has no history (LD 1223, "Died On
+    Adjournment"), so the same gaps could come back. What a page adds:
+    - a law (a chapter in a series of laws), a veto, or a bill the governor held until the Legislature ended, that LegiScan doesn't show enacted by
+      both houses: the missing enactments, on the page's enactment day ("Enacted, Jul 12, 2015");
+    - a veto the history lacks: the return ("Veto Sustained"), and for a law with a veto, each house's override;
+    - a record with no history at all: the page's final disposition ("Died On Adjournment, Apr 29, 2026")."""
+    if kind != "bill":
+        return []
+    hist = b.get("history") or []
+    if any(a.get("page") for a in hist):
+        return []
+    f = facts_of(b, facts)
+    if not f.get("checked"):
+        return []
+    final, gov = f.get("final") or "", f.get("gov") or ""
+    law = page_law(f)
+    paper = "Resolve" if f.get("series") == "Resolve" or re.match(r"Resolve", L.text(b.get("title"))) else "Bill"
+    # (A hold alone isn't one: LD 1955 of 2025-26's page keeps "Held by Governor, Jul 8, 2025" from the first session,
+    # though the bill was recalled and died on the Special Appropriations Table in 2026: "Died On Adjournment".)
+    enacted_page = law or re.match(r"(?:Emergency )?(?:Enacted|Finally Passed)|Veto", final) or \
+        (gov.startswith("Held") and re.match(r"Died Upon Conclusion", final))
+    steps = [x for line in decode_bill(b, kind, facts) for x in line]
+    kinds = {k for _, k, _, _ in steps}
+    origin = b.get("body") if b.get("body") in HOUSE else "H"
+    out = []
+    enact_day = f.get("enacted") or (f.get("final_date") if law else "") or f.get("date") or f.get("final_date") or ""
+    if enacted_page and "enrolled" not in kinds and enact_day:
+        word = "FINALLY PASSED" if paper == "Resolve" or re.search(r"Finally", final) else "PASSED TO BE ENACTED"
+        have = {h for h, k, t, _ in steps if k == "pass" and re.search(r"ENACTED|FINALLY", t)}
+        for h in [h for h in ("H", "S") if h not in have] or ["H", "S"]:
+            out.append({"date": enact_day, "chamber": h, "action": word + PAGE_NOTE, "page": "enact"})
+    returned = f"This {paper}, having been returned by the Governor, together with objections"
+    if "veto" not in kinds:
+        if law and gov.startswith("Veto"):
+            for h in (origin, "S" if origin == "H" else "H"):
+                out.append({"date": f.get("final_date") or f.get("date") or enact_day, "chamber": h, "page": "veto",
+                            "action": f"{returned}, the vote of the {HOUSE[h]} that the {paper} become a law notwithstanding "
+                                      f"the objections of the Governor{PAGE_NOTE}"})
+        elif not law and re.match(r"Veto Sustained", final):
+            out.append({"date": f.get("final_date") or f.get("date") or enact_day, "chamber": origin, "page": "veto",
+                        "action": f"{returned}, the veto was sustained{PAGE_NOTE}"})
+    if not hist and not out and final and f.get("final_date"):
+        out.append({"date": f["final_date"], "chamber": "", "action": final + PAGE_NOTE, "page": "note"})
+    return out
+
+
 class Maine(L.Rules):
     data_dir = P.DATA
     timezone = P.TIMEZONE
@@ -344,6 +405,13 @@ class Maine(L.Rules):
             refs = [r for r in b.get("referrals") or [] if (r.get("date") or "") <= day]
             c = comm(refs[-1]["name"]) if refs else None
         return f"Joint {c}" if c else None
+
+    def prepare(self, b, kind):
+        """The lines LegiScan's record lacks that the bill's page settles (`page_lines()`)."""
+        extra = page_lines(b, kind)
+        if extra:
+            b["history"] = list(b.get("history") or []) + extra
+            self._lines.pop(b.get("bill_id"), None)
 
     def number(self, b):
         """"LD1328" from a House paper -> "HLD1328"."""
