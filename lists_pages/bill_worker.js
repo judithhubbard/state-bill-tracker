@@ -1,9 +1,12 @@
 // Each bill's own page (2026-11-24, link previews; 2026-11-28, a real page search engines can index, the owner's choice):
 // /<st>/bill/<number> (the bill in the state's main page's session, else the newest other session that has it) and
 // /<st>/bill/<session>/<number>. The page shows the bill's number and title, where it is (the state page's own words),
-// "What it does", its sponsors and main steps, and "Open in the tracker" (/ny/#S7421&share: tracker.html's soloOn(), where
-// a visitor follows it and writes to whoever decides). Until 2026-11-28 it redirected there at once, so search engines
-// indexed nothing (they ignore what follows "#").
+// "What it does", its sponsors and main steps. It is the state's own tracker page (the bill's session's), served at the
+// bill's address with the bill open on its own (tracker.html's soloOn(): the same view as /ny/#S7421&share), and with the
+// bill's words written into the page for search engines, in the frame the tracker shows while it loads (#frameLoad): no
+// extra click (2026-11-28, the owner: a separate page with "Open in the tracker" was one click too many). Until 2026-11-28
+// it redirected to /ny/#S7421&share at once, so search engines indexed nothing (they ignore what follows "#"). If the
+// state's page can't be read, a small page of its own with the same words and "Open in the tracker" (billPage()).
 //
 // It's the site's Cloudflare Pages Function in advanced mode: build_site.sh puts this file at the top of the built site as
 // _worker.js, with __ROOT__ (the site's address) and __NAMES__ (each folder's name) filled in, and _routes.json sends it
@@ -131,6 +134,93 @@ ${image ? `<meta property="og:image" content="${esc(image)}">
 <nav aria-label="Site"><a href="/">&larr; State Bill Tracker</a><a href="/your-bills/">Your bills</a><a href="/about/">About</a></nav>`;
 }
 
+// The bill's words: the block with where it is and its title, and the sections. Shared by the tracker page's frame.
+function billParts({ st, name, bill, det }) {
+  const [full, short, , last, news, , , , , , , label, , other] = bill.row;
+  const title = (det && det[0]) || short;
+  const what = det && det[1] ? det[1].split("\n").map((p) => `<p>${esc(p)}</p>`).join("") : "";
+  const spons = det && det[2] && det[2].length ? det[2] : [];
+  const cos = (det && det[3]) || 0;
+  const steps = (det && det[4]) || [];
+  const nums = [full, other].filter(Boolean).map(spaced).join(" / ");
+  const where = label || news || "";
+  const sponsLine = spons.length
+    ? `${esc(spons.join(", "))}${cos > 0 ? `, with ${cos.toLocaleString("en-US")} co-sponsor${cos === 1 ? "" : "s"}` : ""}.` : "";
+  const past = bill.one.p !== "./";
+  const top = `<p class="where"><a href="/${st}/" style="color: inherit; text-decoration: none">${esc(name)}</a>${past ? ` · ${esc(String(bill.session))} session` : ""}</p>
+<h1><span class="num">${esc(nums)}</span>${esc(title)}</h1>
+<p class="status">${where ? `<b>${esc(where)}</b>` : ""}${last ? `${where ? " · " : ""}last action ${esc(fmtDay(last))}` : ""}</p>`;
+  const rest = `${what ? `<section><h2>What it does</h2>${what}</section>` : ""}
+${sponsLine ? `<section><h2>Sponsors</h2><p>${sponsLine}</p></section>` : ""}
+${steps.length ? `<section><h2>Steps so far</h2><ol>${steps.map(([d, t]) => `<li><time datetime="${esc(d)}">${esc(fmtDay(d))}</time><span>${esc(t)}</span></li>`).join("")}</ol></section>` : ""}`;
+  return { top, rest, title, nums, what: det && det[1] ? String(det[1]).split("\n")[0] : "", steps };
+}
+
+// The bill's words in the tracker page's loading frame (tracker.html's #frameLoad, shown until the page is ready; then the
+// tracker's own view of the bill takes its place), in the page's own colors.
+const FRAME_STYLE = `.frameload .ssr { color: var(--ink); max-width: 760px; font-size: 16px; line-height: 1.55; }
+.ssr .where { margin: 0 0 4px; font-size: 12.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.ssr h1 { margin: 0 0 8px; font-size: 24px; line-height: 1.25; }
+.ssr h1 .num { display: block; font: 700 14px/1.4 ui-monospace, "SF Mono", Menlo, monospace; color: var(--ink-2); margin-bottom: 4px; }
+.ssr .status { margin: 0 0 14px; color: var(--ink-2); }
+.ssr .status b { color: var(--ink); }
+.ssr section { border-top: 1px solid var(--rule); padding: 10px 0 2px; }
+.ssr h2 { margin: 0 0 6px; font-size: 12.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.ssr section p { margin: 0 0 8px; }
+.ssr ol { list-style: none; padding: 0; margin: 0 0 8px; }
+.ssr ol li { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); gap: 12px; padding: 2px 0; }
+.ssr ol time { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.ssr .issue { border: 1px solid var(--rule); border-radius: 8px; padding: 8px 12px; margin: 0 0 14px; }
+.ssr .loadnote { margin: 0 0 16px; font-size: 14px; color: var(--ink-2); }
+@media (max-width: 480px) { .ssr h1 { font-size: 21px; } .ssr ol li { grid-template-columns: 7.2em minmax(0, 1fr); } }`;
+
+// The state's tracker page for the bill: its session's page (the index, or 2023.html), from the site's own files, with the
+// bill's title, description, canonical address and preview tags in its head, schema.org's Legislation, the page opened on
+// the bill on its own (html.solo, and "#S7421&share" set before the tracker's script reads the address; the tracker then
+// shows /ny/bill/S7421 again: soloAddress()), a <base> so its files load from /ny/, and the bill's words in its loading
+// frame. Null when the page can't be read.
+async function trackerPage(env, origin, { st, name, bill, det, issue, issueLine, canon, title: ogTitle, desc }) {
+  const p = bill.one.p === "./" ? "" : bill.one.p.replace(/\.html$/, "");
+  let res = await env.ASSETS.fetch(new Request(`${origin}/${st}/${p}`));
+  const loc = res.headers.get("location");
+  if (res.status >= 300 && res.status < 400 && loc) res = await env.ASSETS.fetch(new Request(new URL(loc, `${origin}/${st}/`).href));
+  if (!res.ok || !/text\/html/.test(res.headers.get("content-type") || "")) return null;
+  const parts = billParts({ st, name, bill, det });
+  const first = parts.steps.length ? parts.steps[0][0] : "";
+  const ld = { "@context": "https://schema.org", "@type": "Legislation", name: parts.title, legislationIdentifier: parts.nums,
+    legislationJurisdiction: name, url: canon, ...(parts.what ? { abstract: cut(parts.what, 500) } : {}),
+    ...(first ? { legislationDate: first } : {}), ...(bill.row[3] ? { dateModified: bill.row[3] } : {}) };
+  const want = `#${bill.num}&share${issue ? `&issue=${issue}` : ""}`;
+  const early = `<base href="/${st}/"><script>if(!location.hash)try{history.replaceState(null,"",location.pathname+location.search+${JSON.stringify(want)})}catch(e){}</script>`;
+  const frame = `<article class="ssr">${parts.top}\n${issueLine}<p class="loadnote">Opening it in the tracker&hellip;</p>${parts.rest}</article>`;
+  let canonSeen = false;
+  const set = (attr, v) => ({ element(e) { e.setAttribute(attr, v); } });
+  const gone = { element(e) { e.remove(); } };
+  return new HTMLRewriter()
+    .on("html", { element(e) { e.setAttribute("class", `${e.getAttribute("class") || ""} solo`.trim()); } })
+    .on("head", { element(e) {
+      e.prepend(early, { html: true });
+      e.onEndTag((end) => {
+        end.before(`${canonSeen ? "" : `<link rel="canonical" href="${esc(canon)}">`}<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script><style>${FRAME_STYLE}</style>`, { html: true });
+      });
+    } })
+    .on("title", { element(e) { e.setInnerContent(ogTitle); } })
+    .on('meta[name="description"]', set("content", desc))
+    .on('link[rel="canonical"]', { element(e) { canonSeen = true; e.setAttribute("href", canon); } })
+    .on('meta[property="og:title"]', set("content", ogTitle))
+    .on('meta[property="og:description"]', set("content", desc))
+    .on('meta[property="og:url"]', set("content", canon))
+    .on('meta[name="twitter:title"]', set("content", ogTitle))
+    .on('meta[name="twitter:description"]', set("content", desc))
+    // (Bill previews have no picture, a compact card: 2026-11-24, the owner.)
+    .on('meta[name="twitter:card"]', set("content", "summary"))
+    .on('meta[property^="og:image"]', gone)
+    .on('meta[name="twitter:image"]', gone)
+    .on("#frameLoad", { element(e) { e.setInnerContent(frame, { html: true }); } })
+    .transform(res);
+}
+
+// The fallback: a small page of the bill's own, when the state's page can't be read.
 function billPage({ st, name, bill, det, issueLine, canon, to, title: ogTitle, desc }) {
   const [full, short, , last, news, , , , , , , label, , other] = bill.row;
   const title = (det && det[0]) || short;
@@ -212,7 +302,9 @@ export default {
         to += `&issue=${issue}`;
         issueLine = `<p class="issue"><b>On ${esc(shortName)}:</b> ${esc(sec)}</p>\n`;
       }
-      html = billPage({ st, name, bill, det, issueLine, canon, to, title: t, desc: d });
+      const page = await trackerPage(env, url.origin, { st, name, bill, det, issue: sec ? issue : "", issueLine, canon, title: t, desc: d }).catch(() => null);
+      // (Read whole, so the page can be kept under the publish's key.)
+      html = page ? await page.text() : billPage({ st, name, bill, det, issueLine, canon, to, title: t, desc: d });
     } else {
       html = missingPage({ st, name, raw: raw.toUpperCase(), image: `${ROOT}cards/${st}.png` });
     }
