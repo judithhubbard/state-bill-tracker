@@ -38,6 +38,13 @@ const STATE = {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
     return b.vers.map((v) => link(STATE.billUrl(v.p), `${esc(v.p)} on Texas Legislature Online: text, analyses and history`)).join("<br>");
   },
+  // Under "What it does", when it's from a bill analysis: the bill's Text tab on TLO (each version's text, bill analyses,
+  // fiscal notes). Pattern from search results, 2026-11-29 (robots.txt bars /BillLookup/ to programs; people follow it).
+  summaryLink(b) {
+    const v = b.vers[0], label = billTextOf(b)?.[baseNum(b.nums[0])]?.[5] || "";
+    return v && /bill analysis/.test(label) ? { url: STATE.billUrl(v.p).replace("/History.aspx", "/Text.aspx"),
+      text: "Bill analyses and fiscal notes, on capitol.texas.gov" } : null;
+  },
 
   // The regular session meets for 140 days from the second Tuesday of January in odd years.
   opens(session) {

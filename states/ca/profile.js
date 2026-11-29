@@ -42,6 +42,13 @@ const STATE = {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
     return b.vers.map((v) => link(STATE.billUrl(v.p), `${esc(v.p)} on the Legislature's site: text, analyses and votes`)).join("<br>");
   },
+  // Under "What it does": the bill's "Bill Analysis" tab, every committee and floor analysis (a bill heard in committee has
+  // them; one never heard has none). Checked 2026-11-29 from search results (leginfo's own pages sit behind a challenge).
+  summaryLink(b) {
+    const v = b.vers[0];
+    return v && (b.stage >= 2 || (b.votes || []).length) ? { url: STATE.billUrl(v.p).replace("billNavClient", "billAnalysisClient"),
+      text: "Committee analyses, on leginfo.legislature.ca.gov" } : null;
+  },
 
   // The deadlines (Joint Rule 61) fall on Fridays. Checked against the floor votes of 2021-26: each house has to
   // pass its own bills by the first Friday in June in the first year and the first Friday on or after May 24 in the

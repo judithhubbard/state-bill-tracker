@@ -17,8 +17,13 @@ in CLAUDE.md's launch checklist.
   ones. (The Michigan bug the survey found, House bills shown as "Passed the Senate", was fixed 2026-11-29: CLAUDE.md's
   data traps.)
 - **"Every version's summary" link for states** (2026-11-29): `STATE.summaryLink(b)` puts a quiet link under "What it
-  does"; only Congress has one. California's leginfo has an analysis tab and Texas's analyses are cached by address
-  (data/tx/<session>/analyses.json): wire them once the addresses are checked.
+  does". Done: Congress; California (billAnalysisClient.xhtml, bills heard in committee); Texas (BillLookup/Text.aspx, when
+  "What it does" is from a bill analysis); North Carolina (/Legislation/Bills/Summaries/<session>/<H4>, when it's the staff's
+  summary). Left out because the footer's bill page already holds the analyses or summaries on the same page: AK, CO, DC,
+  DE, FL, HI, IN, KY, LA, MD, MI, MO, MT, NE, NV, OR, PA, UT, VA, WA, WI, WY (NM's fiscal impact report is in the footer).
+  Worth a look, if each has its own page listing every version's analysis: Michigan's House and Senate Fiscal Agency
+  analyses (only per-version PDFs are known to the code, states/mi/texts.py), Ohio's LSC analyses and fiscal notes,
+  New Jersey's statements and fiscal estimates.
 - **New Mexico's older history rerun** (2026-11-29): the converter now reads 2015-17's steps from the coded ActionText
   and names older committees (commit 466e0a1), but www.nmlegis.gov was unreachable, so the files aren't rewritten. Once it
   answers: delete data/nm/light_2015-2018, 2021, 2022 in git, `gh workflow run light-history.yml -f state=nm -f sessions="2015

@@ -42,6 +42,13 @@ const STATE = {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
     return b.vers.map((v) => link(STATE.billUrl(v.p), `${esc(v.p)}: history, text, votes and summary`)).join("<br>");
   },
+  // Under "What it does", when it's the staff's summary: the bill's Summaries page, every summary the Legislative Analysis
+  // Division wrote (each version, committee substitutes, the session law); states/nc/fetch.py reads the same page.
+  summaryLink(b) {
+    const v = b.vers[0], label = billTextOf(b)?.[baseNum(b.nums[0])]?.[5] || "";
+    return v && /^From the .*Division.s summar/.test(label) ? { url: `https://www.ncleg.gov/Legislation/Bills/Summaries/${DATA.session}/${v.p}`,
+      text: "Every version's summary, on ncleg.gov" } : null;
+  },
 
   // A two-year session: the long session convenes in January of the odd year, the short session in the spring of the
   // even year; the General Assembly can reconvene through the end of the second year.
