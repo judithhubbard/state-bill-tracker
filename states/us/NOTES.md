@@ -38,7 +38,13 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   conference report. Trap: the House's passage line doesn't always say it amended a Senate bill (S. 1383 of the 119th:
   "On passage Passed", with the House's substitute); a later "House amendment to Senate bill" or "motion to concur in the
   House amendment" (`AMEND_MSG`) says so, and it's still with the Senate (`passedIn` is then the house that changed it,
-  as West Virginia's). Trap: "disagree to the Senate amendment" contains
+  as West Virginia's). Since 2026-11-29 such a bill also carries `differ` (that house's letter) and `conf` (a conference
+  committee asked for since): the page says "Passed both houses, in different versions", draws a "One version" step in
+  the road, and asks the first house's leader and members about a vote on the other's changes, not the second house about
+  a passage it already took (H.R. 2347 of the 119th: the House passed a tax bill in April 2026; the Senate passed it 62-33
+  on November 19 with its permitting-reform text; it showed as "Passed one house (Senate)" with senators asked for a floor
+  vote). Its companion S. 5395 is the CRS's "Identical bill" to H.R. 2347 as introduced (the tax text), so they stay one
+  record, as the record says. Trap: "disagree to the Senate amendment" contains
   "agree to the Senate amendment" (H.R. 4521 of the 117th showed as passed both houses until the match needed a word
   boundary). "Senate incorporated this measure in H.R. 2670 as an amendment" (S. 2226 of the 118th, the NDAA) is shown as
   "Passed as part of HR2670" (`endedNote()`), and the host gets a line; nothing else in the data says a bill went into
@@ -54,7 +60,9 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   party count (balance.py). data/us/district_names.json names them ("California's 12th", "Alaska at large"); `STATE.
   distPhrase`/`seatText` word them. Titles: congress.gov's display title, or, when that's an official title ("An act to
   provide for reconciliation ..."), the bill's own short title ("One Big Beautiful Bill Act"), never one for a portion;
-  the summary is the official title. "What it does" is the latest Congressional Research Service summary in the file,
+  the summary is the official title, unless the CRS summary shown is of a later version than that title (`version_rank()`,
+  2026-11-29: H.R. 2347's title was still the House's tax title after the Senate replaced its text): then only the title.
+  "What it does" is the latest Congressional Research Service summary in the file,
   labelled by version ("From the Congressional Research Service's summary of the law as enacted."), cut near 4,000
   characters with a note. Topics: the CRS policy area (`POLICY_TOPICS`) and words in the titles and subject terms (an
   omnibus bill's dozens of terms count only three to a topic); Congress has two topics the states don't, "defense" and

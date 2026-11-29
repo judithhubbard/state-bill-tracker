@@ -233,6 +233,24 @@ def check(state):
         if undone:
             say(state, "FAIL" if len(undone) > 0.005 * len(recs) else "LOOK",
                 f"{s}: {len(undone)} bills passed by one house that then died in that house (a passage undone?), e.g. {undone[:4]}")
+        # Passed both houses in different versions (2026-11-29, Congress's HR 2347 of 2025: the House passed it, the Senate
+        # passed it with its own text, and it showed as passed by the Senate alone, with senators asked for a floor vote they'd
+        # taken). A converter that can tell sets "differ" (the house whose changes the other must agree to) on a stage-2
+        # record; one that passed both houses with no "differ" and no reset (keyDates[3]) may be that case unmarked.
+        differ = [r for r in recs if r.get("differ")]
+        bad = [r["nums"][0] for r in differ if r["stage"] != 2 or not (r["passedS"] and r["passedA"])]
+        if bad:
+            say(state, "FAIL", f"{s}: {len(bad)} bills marked as passed in different versions that aren't at stage 2 with both "
+                               f"houses' passage, e.g. {bad[:4]}")
+        unmarked = [r["nums"][0] for r in recs if r["stage"] == 2 and "const" not in r["topics"] and not r.get("differ")
+                    and r["passedS"] and r["passedA"] and not (len(r["keyDates"]) > 3 and r["keyDates"][3])]
+        if differ or unmarked:
+            conf = sum(1 for r in differ if r.get("conf"))
+            eg = [r["nums"][0] for r in differ[:4]]
+            say(state, "LOOK", f"{s}: {len(differ)} bills passed both houses in different versions"
+                               + (f" ({conf} in conference), e.g. {eg}" if differ else "")
+                               + f"; {len(unmarked)} at stage 2 with both houses' passage and no mark"
+                               + (f", e.g. {unmarked[:4]}" if unmarked else ""))
         # A record whose kind disagrees with its title: SC's bill search lists S 729 of 2025-26 ("A CONCURRENT RESOLUTION TO
         # REQUEST ...") as a General Bill. Resolutions are left out (other than constitutional amendments): decide by the title.
         resol = [r["nums"][0] for r in recs if "const" not in r["topics"] and

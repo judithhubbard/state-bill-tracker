@@ -118,7 +118,7 @@ const BillFacts = (() => {
     // The facts words() reads (each step can fail on a profile hook that needs the page: then it's left out).
     function factsOf(b) {
       const f = F(), x = { stage: b.stage, comm: b.comm || "", current: !!f.current, up: !!f.upcoming, passedIn: b.passedIn || "",
-        exec: S.executive?.the || "the governor" };
+        differ: b.differ || "", conf: !!b.conf, exec: S.executive?.the || "the governor" };
       const tryIt = (fn, d) => { try { return fn(); } catch (e) { return d; } };
       x.alive = x.current && !tryIt(billsDied, false);
       x.carried = b.stage <= 2 ? tryIt(() => continuedTo(b), null) || "" : "";
@@ -269,6 +269,9 @@ const BillFacts = (() => {
       return `${f.alive ? "In" : "Died in"} ${f.comm ? commThe(f.comm) : "committee"}`;
     }
     if (k === 1) return long(1);
+    // Both houses passed it, in different versions (b.differ, 2026-11-29): one has to agree to the other's, or a
+    // conference committee writes one both pass.
+    if (k === 2 && f.differ) return f.alive || f.carried ? "Passed both houses, in different versions" : "Passed both houses, never in the same version";
     if (k === 2) return f.passedIn ? `Passed one house${f.alive || f.carried ? "" : " only"} (${f.passedIn})` : long(2);
     if (k === 3) {
       if (f.voted) return f.voted;

@@ -91,6 +91,11 @@ const STATE = {
     const c = (ses - 1789) / 2 + 1;
     return `https://www.congress.gov/bill/${c}th-congress/${kind}/${String(p).replace(/^[A-Z]+/, "")}`;
   },
+  // Under "What it does": the bill's page on congress.gov, which opens on the CRS's summaries (each version's, in a menu).
+  summaryLink(b) {
+    const v = b.vers[0];
+    return v ? { url: v.link || STATE.billUrl(v.p, DATA.session), text: "Every version's summary, on congress.gov" } : null;
+  },
   textLinks(b) {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
     return b.vers.map((v) => {

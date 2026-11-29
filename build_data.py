@@ -1896,7 +1896,8 @@ def light_label_inputs(recs):
         dates = {k: ((kd[j] if j < len(kd) else "") or "").split(";")[-1] or None for j, k in enumerate(KEY_DATES)}
         out.append({"stage": r["stage"], "comm": "", "passedIn": r["passedIn"] or "", "topics": r["topics"] or [],
                     "ballot": bool(r.get("ballot")), "budget": bool(r.get("budget")), "title": r["title"], "summary": r["summary"] or "",
-                    "lapsed": False, "passedAgain": False, "nums": [v["p"] for v in r["vers"]] or list(r["nums"]),
+                    "lapsed": False, "passedAgain": False, "differ": r.get("differ") or "", "conf": bool(r.get("conf")),
+                    "nums": [v["p"] for v in r["vers"]] or list(r["nums"]),
                     "chapter": r["chapter"] or 0, "veto": r.get("veto") or 0, "last": r["last"] or "",
                     "vers": [{"p": v["p"], "committee": "", "statusDesc": v.get("statusDesc") or "", "sponsor": v.get("sponsor") or "",
                               "actions": []} for v in r["vers"]],
@@ -1951,6 +1952,7 @@ def label_inputs(session, recs, hist_s):
         bills.append({"stage": r["stage"], "comm": r["comm"] or "", "passedIn": r["passedIn"] or "", "topics": r["topics"] or [],
                       "ballot": bool(r.get("ballot")), "budget": bool(r.get("budget")), "title": r["title"], "summary": r["summary"] or "",
                       "lapsed": bool(r.get("lapsed")), "passedAgain": bool(r.get("passedAgain")),
+                      "differ": r.get("differ") or "", "conf": bool(r.get("conf")),
                       "nums": [v["p"] for v in r["vers"]], "chapter": r["chapter"] or 0, "veto": r["veto"] or 0, "last": r["last"] or "",
                       "vers": [{"p": v["p"], "committee": v["committee"] or "", "statusDesc": v["statusDesc"] or "", "sponsor": v["sponsor"] or "",
                                 "actions": [[a[0], a[1]] for a in v["actions"]]} for v in r["vers"]],
@@ -2902,7 +2904,7 @@ def compute(prev=None):
         pof = part_of(recs, session)
         steps = real_steps(session, recs, current)
         for i, r in enumerate(recs):
-            flags = (r["local"] and 1) | (r["senDeleg"] and 2) | (r["budget"] and 4) | (r["asmDeleg"] and 8) | (r["passedS"] and 16) | (r["passedA"] and 32) | (["", "person", "org", "naming"].index(r["narrow"]) << 6 if r["narrow"] != "place" else 512) | (256 if r.get("shell") else 0) | (1024 if r.get("ballot") else 0) | (2048 if r.get("lapsed") else 0) | (4096 if r.get("passedAgain") else 0)
+            flags = (r["local"] and 1) | (r["senDeleg"] and 2) | (r["budget"] and 4) | (r["asmDeleg"] and 8) | (r["passedS"] and 16) | (r["passedA"] and 32) | (["", "person", "org", "naming"].index(r["narrow"]) << 6 if r["narrow"] != "place" else 512) | (256 if r.get("shell") else 0) | (1024 if r.get("ballot") else 0) | (2048 if r.get("lapsed") else 0) | (4096 if r.get("passedAgain") else 0) | (8192 if r.get("differ") else 0) | (16384 if r.get("conf") else 0)
             vers = [[v["p"], S(v["sponsor"]), v["cosp"], S(v["statusDesc"]), S(v["committee"]),
                      [[a[0].replace("-", ""), S(a[1])] for a in v["actions"]],
                      [S(n) for n in v["cosponsors"]] if session >= current else [], v.get("district") or 0,

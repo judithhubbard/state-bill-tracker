@@ -344,10 +344,17 @@ def load_session(session):
         passed = {h for _, h, t, _, _ in steps if t.startswith("PASSED")}
         if stage >= 3:
             passed = {"S", "A"}  # it passed both houses, even where the history leaves out a vote (AB876 of 2023)
-        passed_in = None
+        passed_in = differ = None
+        conf = False
         if stage == 2:
             last = max(((d, h) for d, h, t, _, _ in steps if t.startswith("PASSED")), default=None)
             passed_in = HOUSE[last[1]] if last else HOUSE[origin]
+            # Passed both houses in different versions (2026-11-29, the shared "differ"): both passed it and it isn't
+            # enrolled, so the second house's amendments wait on the first house's concurrence ("Concurrence in Senate
+            # amendments pending"), or a conference committee. "differ" is the house that passed it last.
+            if last and not amendment and {"S", "A"} <= passed:
+                differ = last[1]
+                conf = any(re.search(r"conference committee", x, re.I) for d, _, _, x, _ in steps if d and d >= last[0])
 
         # Where it is now: the last line's house and place.
         where = steps[-1] if steps else ("", origin, "", "", "Desk")
@@ -453,7 +460,7 @@ def load_session(session):
             "commFate": fate, "mainTopic": main_topic, "local": "local" in topics,
             "senDeleg": False, "asmDeleg": False, "budget": bool(re.match(r"Budget Act of", title)),
             "passedS": "S" in passed, "passedA": "A" in passed, "program": None,
-            "stage": stage, "passedIn": passed_in,
+            "stage": stage, "passedIn": passed_in, "differ": differ, "conf": conf,
             "chapter": int(chap) if chap and str(chap).isdigit() and stage == 5 else None,
             "veto": None, "memo": "",
             "vetoMemo": {"year": int(vetoes[p][0][:4]), "signer": P.governor_on(vetoes[p][0]), "text": vetoes[p][1]} if p in vetoes else None,

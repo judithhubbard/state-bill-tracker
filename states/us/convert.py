@@ -397,6 +397,27 @@ SHORT_ORDER = ["Short Titles as Enacted", "Short Title(s) as Passed Senate", "Sh
                "Short Title(s) as Reported to House", "Short Title(s) as Introduced", "Short Titles as Introduced"]
 
 
+# How far along a version is, for comparing an official title's version with the CRS summary's: introduced 0, reported 1,
+# passed its own house 2, passed or amended by the other 3, agreed by both or enacted 4.
+def version_rank(words, origin):
+    if re.search(r"Enacted|Enrolled|Agreed to by House and Senate|agreed to (?:Senate|House) amendment|Public Law|Private Law|"
+                 r"^Conference report|Passed Senate amended", words, re.I):
+        return 4
+    if re.search(r"Amended by", words):
+        return 3
+    m = re.search(r"Engrossed in (House|Senate)|^Passed (House|Senate)|as Passed (House|Senate)", words)
+    if m:
+        return 2 if (m.group(1) or m.group(2) or m.group(3))[0] == origin else 3
+    if re.search(r"Reported", words):
+        return 1
+    return 0
+
+
+def titles_kind(b):
+    """The kind of the latest official title titles() picks ("Official Title as Introduced", ...)."""
+    return next((t.findtext("titleType") or "" for t in b.findall("titles/item") if (t.findtext("titleType") or "").startswith("Official Title")), "")
+
+
 def titles(b):
     """(title, summary line): congress.gov's display title, or, when that's an official title ("To amend ..."), the bill's
     own short title ("One Big Beautiful Bill Act" for H.R. 1 of the 119th, whose display title is "An act to provide for
@@ -825,6 +846,12 @@ def record(congress, p, b):
         passed_h = {"S", "H"}
     if stage is None:
         stage = 1 if (place == "floor" and where_h == origin) or origin in failed else 0
+    # Passed both houses in different versions (2026-11-29, HR 2347 of the 119th: the House passed it in April, the Senate
+    # with its own text in November): the house whose changes the other must still agree to, and whether a conference
+    # committee has been asked for since. Still stage 2 (the shared stages, the odds), with this beside it.
+    differ = amended_by if stage == 2 and amended_by and len(passed) == 2 else None
+    last_pass = max([s[0] for s in steps if s[3] in ("pass", "amendback")] or [""])
+    in_conf = bool(differ) and any(s[3] == "conf" and s[0] >= last_pass for s in steps)
 
     narrow = P.narrow_kind(f"{official} {title}", text(b.findtext("policyArea/name")))
     policy = text(b.findtext("policyArea/name"))
@@ -903,10 +930,17 @@ def record(congress, p, b):
 
     action_dates = [s[0] for s in steps if s[0]]
     what = crs_summary(b)
+    # An official title older than the CRS summary shown in "What it does" is dropped (2026-11-29, the owner): HR 2347 of the
+    # 119th kept the House's "To amend the Internal Revenue Code of 1986 to exclude from gross income any damages ..." while
+    # the Senate replaced its text with permitting reform, which the summary as passed by the Senate describes. The summary
+    # says what the bill does now; a title of an earlier version can say something else.
+    _, crs = crs_paragraphs(b)
+    stale = bool(what[0]) and crs is not None and official and \
+        version_rank(crs.findtext("actionDesc") or "", origin) > version_rank(titles_kind(b), origin)
     url = text(b.findtext("legislationUrl"))
     rec = {
         "nums": [p], "base": [p], "prev": set(),
-        "title": title or official or p, "summary": official if official and official != title else (title or official),
+        "title": title or official or p, "summary": official if official and official != title and not stale else (title or official),
         "act": "", "lawCode": "", "law": None, "laws": [],
         "comms": sorted({f"{h} · {c}" for h, c in refs}), "topics": topics, "places": [], "narrow": narrow,
         "commFate": "passed" if reported or discharged or passed else "none", "mainTopic": topics[0] if topics else "",
@@ -937,6 +971,7 @@ def record(congress, p, b):
         "vers": [{"p": p, "sponsor": sponsor, "district": district, "cosponsors": cos, "primes": 1, "cosp": len(cos),
                   "statusDesc": desc, "committee": comm_now, "link": url,
                   "actions": [[s[0], s[2]] for s in steps]}],
+        "differ": differ, "conf": in_conf,
         "_sponsor": sp_id, "_official": official, "_into": into, "_ident": identical(congress, b),
     }
     if law_kind == "Private" and not narrow:

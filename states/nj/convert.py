@@ -465,6 +465,12 @@ def load_session(session):
         if stage == 2:
             last_pass = max((d, w) for _, w, d in steps if w in ("PA", "PS"))
             passed_in = HOUSE[last_pass[1][1]]
+        # Passed both houses in different versions (2026-11-29, the shared "differ"): a version back on the first house's
+        # floor to agree to the other house's changes (status 2RAC / 2RSC); "differ" is the house that changed it.
+        agree_st = next((main[p]["CurrentStatus"] for p in live if re.fullmatch(r"2R[AS]C", main[p]["CurrentStatus"] or "")), None)
+        differ = ("A" if agree_st[2] == "S" else "S") if stage == 2 and agree_st else None
+        if differ:
+            passed_in = HOUSE[differ]
 
         def dates(test, mode="last"):
             ds = sorted({d for h, w, d in steps if test(h, w) and d})
@@ -539,6 +545,7 @@ def load_session(session):
             "program": None,
             "stage": stage,
             "passedIn": passed_in,
+            "differ": differ,
             "chapter": chapter if stage == 5 else None,
             "veto": None,
             "memo": "",
