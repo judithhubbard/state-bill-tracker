@@ -114,8 +114,8 @@ h2 { font: 700 15px/1.2 var(--display); letter-spacing: .06em; text-transform: u
   .when button { padding: 6px 9px; }
   .when .yw { display: none; }
 }
-/* An issue's year: one menu, "All years" (2015 on, the default) or a single year, newest first (as on the issue pages;
-   party control keeps its buttons). */
+/* The year: one menu, newest first (as on the issue pages): an issue's "All years" (2015 on, the default) or a single
+   year; party control's years (this year the default). */
 .when.yr { position: relative; }
 .when.yr select { font: inherit; font-weight: 600; border: 0; background: var(--sheet); color: var(--ink); padding: 6px 30px 6px 12px; cursor: pointer;
   -webkit-appearance: none; appearance: none; }
@@ -1337,13 +1337,13 @@ function customPanel(st) {
     + (rows.length ? `<ul>${rows.slice(0, 200).map((x, i, xs) => `${x.slabel && x.slabel !== xs[i - 1]?.slabel ? `<li class="fsess">${esc(x.slabel)}</li>` : ""}<li><a href="${esc(x.href)}" title="${esc(x.title)}"${x.seen ? ` data-seen="${esc(x.seen)}"` : ""}><b>${esc(x.num)}</b>`
       + `<span class="tt">${esc(x.title)}</span><span class="tags">${x.fresh ? '<span class="new">New</span>' : ""}${BillFacts.pips(x.stage, BillFacts.oneHouse(st), "mini", x.stg, st)}<span class="stg s${x.stage}" title="${esc(x.stg)}">${esc(x.stg)}</span></span></a>${x.star}</li>`).join("")}</ul>` : "");
 }
-// The controls: year buttons, then "Show" (party control or a national issue). For party control, this year is now and
-// next year is after the November 2026 election (reported results, until the new sessions begin); last year has no party
-// view. For an issue, the years the issue pages have (last year, this year, next year's prefiled bills). Remembered in the
-// address (#issue=ai&year=2027) so a view can be shared.
+// The controls: the year menu, then "Show" (party control or a national issue). For party control, this year is now,
+// next year is after the November 2026 election (reported results, until the new sessions begin) and earlier years are
+// party_history.py's. For an issue, the years the issue pages have. Remembered in the address (#issue=ai&year=2027) so a
+// view can be shared.
 const NOW = issues.default || new Date().getFullYear();
 const AFTER_OK = Object.keys(after).length > 0 && new Date() < new Date("2027-01-15");
-// (Party control's years, as buttons; an issue's are a menu: render().)
+// (Party control's years; an issue's are issues.years: render().)
 const YEARS = [...new Set([...PAST_YEARS, NOW, ...(AFTER_OK ? [NOW + 1] : [])])].sort();
 year = NOW;
 let view = "now";
@@ -1364,14 +1364,14 @@ function render() {
   if (issue && !CUSTOM && THIN.includes(year) && !THIN_IN) { loadThin().then(() => render()); return; }
   yearsEl.hidden = !!CUSTOM || (issue ? false : YEARS.length < 2);
   view = issue ? "now" : year === NOW + 1 ? "after" : year < NOW ? "past" : "now";
-  // Party control has earlier years (party_history.py), this year (today's member lists) and next (the election's
-  // results), as buttons. An issue has every year its pages cover, from 2015, as one menu (2026-11-29, the owner: one
-  // range, no split between older and newer years): "All years" first, then each year, newest first.
-  yearsEl.classList.toggle("yr", !!issue);
+  // One year menu for both views (2026-11-29, the owner: one range, newest first). An issue has every year its pages
+  // cover, from 2015, with "All years" first; party control has its earlier years (party_history.py), this year (today's
+  // member lists, the default) and next (the election's results).
+  yearsEl.classList.add("yr");
   yearsEl.innerHTML = issue
     ? `<select id="yearSel" aria-label="Year"><option value="all"${year === "all" ? " selected" : ""}>All years</option>`
       + [...(issues.years || [])].reverse().map((y) => `<option value="${y}"${y === year ? " selected" : ""}>${y}${y > issues.default ? " (prefiled)" : ""}</option>`).join("") + "</select>"
-    : YEARS.map((y) => `<button type="button" data-year="${y}" aria-pressed="${y === year}"${usable(y) ? "" : ` disabled title="${esc(`Party control is shown for ${YEARS.filter(usable).join(", ")}`)}"`}>${y}</button>`).join("");
+    : `<select id="yearSel" aria-label="Year">` + YEARS.filter(usable).reverse().map((y) => `<option value="${y}"${y === year ? " selected" : ""}>${y}</option>`).join("") + "</select>";
   show.textContent = CUSTOM ? CUSTOM.label : label(issue);
   const cur = CUSTOM ? CUSTOM.kind : issue ? issue.id : "";
   for (const b of document.querySelectorAll("#showMenu button, #showSide button")) b.setAttribute("aria-current", String(b.dataset.id === cur));
@@ -1461,15 +1461,6 @@ yearsEl.addEventListener("change", (e) => {
   render();
   remember();
   document.getElementById("yearSel")?.focus();  // render() rebuilt the menu
-});
-yearsEl.addEventListener("click", (e) => {
-  const b = e.target.closest("button[data-year]");
-  if (!b || b.disabled) return;
-  year = b.dataset.year === "all" ? "all" : +b.dataset.year;
-  CUSTOM = null;
-  render();
-  remember();
-  yearsEl.querySelector(`[data-year="${b.dataset.year}"]`)?.focus();  // render() rebuilt the buttons
 });
 document.addEventListener("click", (e) => {
   const a = e.target.closest("a[href]");

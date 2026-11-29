@@ -602,7 +602,8 @@ notes before changing its code. Shared notes on the LegiScan states are in state
   one list, `years`; the default is "All years" (each bill once, counted together on the map, the counts line "In
   2015–2027, ...", the panel and the table), the issue's main page (index.html; <year>.html for each year, this year's too;
   all.html is a noindex redirect to it), and one year menu picks it or a year, newest first ("All years ▾", the same on the
-  issue pages and the front page, one line at 375px; the front page's party control keeps its year buttons). An issue
+  issue pages and the front page, one line at 375px; since 2026-11-29 party control uses the same menu, its years newest
+  first, this year the default). An issue
   picked from party control opens on All years; `#issue=ai` is All years, `#issue=ai&year=2017` one year. The years most
   states have only from the older records (`thin`: before the first year 90% of states have in full, 2015–2022) are said
   so quietly: in the chart their bills' part of each bar is striped (each party's part, `barParts()`; the key "2015–2022:
@@ -616,8 +617,11 @@ notes before changing its code. Shared notes on the LegiScan states are in state
   gzipped), fetched when one is chosen. Each issue's bills.json is {state: [rows]}, each bill once with the years it counts
   in and its law's year (`panel_row()`), fetched when the panel needs it (a state pointed at, the party menu, or starred
   bills in this browser). The issues index's cards keep this year's counts and open this year's page. The front page's controls (2026-11-15, the owner's
-  choices): year buttons first (for party control, this year is now and next year the reported 2026 election results,
-  replacing the old Now / From January switch; last year has no party view), then the Show menu. Party control colors
+  choices): the year menu first (for party control, this year is now, next year the reported 2026 election results, and
+  earlier years states/party_history.json's: 2023-2025 from NCSL's tables, under review, since NCSL's robots.txt bars
+  ClaudeBot), then the Show menu. A chamber where no party holds more than half the seats is the largest party's when the
+  member list's presiding officer (contacts' "leaders") is one of its members (balance.py; Maine's House, 75-73-3 under
+  Speaker Fecteau, 2026-11-29); a tie stays split. Party control colors
   each state: red or blue when one party holds the governor and both houses (darker with a supermajority in both),
   purple when split, grey for Nebraska; states not on the site are outlined. With an issue shown, a panel beside the
   map (below it on a phone) lists the bills of the state pointed at, or clicked to keep it open

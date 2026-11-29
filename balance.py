@@ -88,9 +88,20 @@ def current(state):
         filled = sum(parties.values())
         top, n = max(parties.items(), key=lambda x: x[1]) if parties else (None, 0)
         need = seats // 2 + 1 if frac is None else math.ceil(frac * seats)
+        # A plurality isn't a majority, unless the largest party runs the chamber: no party has more than half the seats,
+        # it has more than any other, and the presiding officer the member list names (contacts' "leaders": the Speaker,
+        # or a Senate President who is a member) is one of its members. Maine's House in 2025-26: 75 Democrats, 73
+        # Republicans, 3 independents, Speaker Ryan Fecteau (D). A tie stays split.
+        led = False
+        if n <= seats / 2 and parties and not facts.get("nonpartisan"):
+            runner = sorted(parties.values(), reverse=True)[1] if len(parties) > 1 else 0
+            head = ((json.load(open(path)).get("leaders") or {}).get(chamber) or {}).get("name")
+            speaker = next((p for sid, p in people.items() if sid[0] == chamber and head and p.get("name") == head), None)
+            led = n > runner and bool(speaker) and party_letter(speaker.get("party")) == top
         out["chambers"][chamber] = {
             "seats": seats, "parties": dict(sorted(parties.items(), key=lambda x: -x[1])), "vacant": seats - filled,
-            "majority": top if n > seats / 2 else None,  # a plurality isn't a majority
+            "majority": top if n > seats / 2 or led else None,
+            **({"led": True} if led else {}),
             "overrideSeats": need, "override": facts["override"], "canOverride": bool(top) and n >= need,
             # A chamber run by a bipartisan coalition (Alaska's): no party controls it, whatever the seat counts say.
             **({"majority": "C", "canOverride": False} if chamber in facts.get("coalition", []) else {}),
