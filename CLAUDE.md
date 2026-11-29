@@ -618,8 +618,11 @@ notes before changing its code. Shared notes on the LegiScan states are in state
   in and its law's year (`panel_row()`), fetched when the panel needs it (a state pointed at, the party menu, or starred
   bills in this browser). The issues index's cards keep this year's counts and open this year's page. The front page's controls (2026-11-15, the owner's
   choices): the year menu first (for party control, this year is now, next year the reported 2026 election results, and
-  earlier years states/party_history.json's: 2023-2025 from NCSL's tables, under review, since NCSL's robots.txt bars
-  ClaudeBot), then the Show menu. A chamber where no party holds more than half the seats is the largest party's when the
+  earlier years states/party_history.json's, 2015-2025: NCSL's yearly partisan composition tables, one near each year's
+  March 1, cross-checked with Ballotpedia's trifecta table (1,615 of 1,617 agree); coalitions shown by who ran the chamber;
+  corrections and rules in party_history.py). **The owner's decision, 2026-11-29:** NCSL's robots.txt bars ClaudeBot, and
+  these tables were read anyway (a few public PDFs, once, slowly); she judged that fine (public data; the block is about
+  traffic) and the data is kept. Don't take this as leave for other blocked sites: ask her each time. Then the Show menu. A chamber where no party holds more than half the seats is the largest party's when the
   member list's presiding officer (contacts' "leaders") is one of its members (balance.py; Maine's House, 75-73-3 under
   Speaker Fecteau, 2026-11-29); a tie stays split. Party control colors
   each state: red or blue when one party holds the governor and both houses (darker with a supermajority in both),

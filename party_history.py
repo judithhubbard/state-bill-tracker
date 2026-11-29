@@ -1,25 +1,33 @@
-"""Party control in past years, for the front page map's "Party control" view of 2023, 2024 and 2025 (today's comes from
+"""Party control in past years, for the front page map's "Party control" view of 2015 through 2025 (today's comes from
 each state's member list, balance.py; next year's from the 2026 election, front_page.next_data()). Writes
-states/party_history.json: {"2023": {"_asOf": "2023-05-22", st: {dots, title}, ...}, ...}, in front_page.map_data()'s
+states/party_history.json: {"2023": {"_asOf": "2023-05-22", "_source": URL, st: {dots, title}, ...}, ...}, in front_page.map_data()'s
 shape, which build_site.sh puts on the front page for the states built in that run. Past years don't change, so this
 rarely needs a re-run.
 
-Each year is one day mid-session (`NCSL`'s dates: March 1, 2024; May 22, 2023 and April 30, 2025, the nearest to March 1
-that NCSL published). Sources:
+Each year is one day early in the year's session (`NCSL`'s dates: the table NCSL published nearest to March 1, from
+January 10, 2018 to May 22, 2023). Sources:
 - State legislatures: the National Conference of State Legislatures' "State & Legislative Partisan Composition" tables
   for those days (each chamber's Democrats, Republicans, others and vacancies; PDFs read with pdftotext).
 - Congress: the congress-legislators data (public domain; data/us/members/legislators-{current,historical}.json,
   downloaded by states/us/fetch.py): each member's terms with dates and party; independents count with the party they
   caucus with.
-- Governors and the President: each profile's GOVERNORS (who held office that day) and the party below for those who
-  have since left (states/legislatures.json has today's); checked against NCSL's governor column.
+- Governors and the President: for 2023 on, each profile's GOVERNORS (who held office that day) and the party below for
+  those who have since left (states/legislatures.json has today's), checked against NCSL's governor column; before 2023,
+  NCSL's governor column (the profiles' GOVERNORS don't reach back that far); the President from the profile.
+- A second source, for checking (`--ballotpedia`): Ballotpedia's "State government trifectas" page (the owner allowed
+  Ballotpedia as a source, 2026-11-28), whose tables give each state's governor and each chamber's controlling party for
+  every year since 1992. It prints where the two disagree; the rules for those cases are COALITION and CONTROL below.
+
+Rules: a chamber's majority is more than half the members seated that day; a tie is split, even where the lieutenant
+governor breaks ties (Connecticut's Senate in 2017-18, 18-18 under a power-sharing agreement; Ballotpedia counts it
+Democratic); a chamber a coalition ran is marked by who ran it (COALITION, CONTROL), not by the seat counts.
 The Open States people archive (https://github.com/openstates/people, public domain) was the first choice for the
 legislatures, but its roles have too many slips for seat counts (members who moved from the House to the Senate shown
 in the Senate for their House years, placeholder end dates, missing members: Montana's Senate came to 58 of 50 seats,
 Maine's 34 of 35 with the wrong split, New Hampshire's 26 of 24). With a path to a copy of it, this compares each chamber
 on the same day and prints where the two differ (`--check`).
 
-Usage: python3 party_history.py [--check PATH_TO_OPENSTATES_PEOPLE]
+Usage: python3 party_history.py [--check PATH_TO_OPENSTATES_PEOPLE] [--ballotpedia]
 """
 import glob, importlib, json, math, os, re, subprocess, sys, tempfile
 from datetime import date, timedelta
@@ -32,6 +40,14 @@ from front_page import ADJ, WORD
 HERE = os.path.dirname(os.path.abspath(__file__))
 # NCSL's partisan composition tables: the day each counts, and where it is.
 NCSL = {
+    2015: ("2015-01-25", "https://documents.ncsl.org/wwwncsl/Elections/Legis_Control_2015.pdf"),
+    2016: ("2016-01-29", "https://documents.ncsl.org/wwwncsl/Elections/Legis_Control_2016.pdf"),
+    2017: ("2017-03-01", "https://documents.ncsl.org/wwwncsl/Elections/Legis_Control_2017_March_1_9%20am.pdf"),
+    2018: ("2018-01-10", "https://documents.ncsl.org/wwwncsl/Elections/Legis_Control_011018_26973.pdf"),
+    2019: ("2019-02-01", "https://documents.ncsl.org/wwwncsl/Elections/Legis_Control_2019_February%201st.pdf"),
+    2020: ("2020-04-01", "https://documents.ncsl.org/wwwncsl/Elections/Legis_Control_2020_April%201.pdf"),
+    2021: ("2021-02-01", "https://documents.ncsl.org/wwwncsl/Elections/Legis_Control_2-2021.pdf"),
+    2022: ("2022-02-02", "https://documents.ncsl.org/wwwncsl/About-State-Legislatures/Legis_Control_February_2022.pdf"),
     2023: ("2023-05-22", "https://documents.ncsl.org/wwwncsl/About-State-Legislatures/2023%20May%20State%20&%20Legislative%20Partisan%20Composi_Adam%20Kuckuk.pdf"),
     2024: ("2024-03-01", "https://documents.ncsl.org/wwwncsl/About-State-Legislatures/Legis-Control-2024-3-1-24.pdf"),
     2025: ("2025-04-30", "https://documents.ncsl.org/wwwncsl/Elections/Legis_Control_2025_4.30.25.pdf"),
@@ -43,7 +59,7 @@ YEARS = sorted(NCSL)
 PAST_PARTY = {
     "de": {"Carney": "D"}, "in": {"Holcomb": "R"}, "la": {"Edwards": "D"}, "mo": {"Parson": "R"}, "nc": {"Cooper": "D"},
     "nd": {"Burgum": "R"}, "nh": {"Sununu": "R"}, "nj": {"Murphy": "D"}, "sd": {"Noem": "R"}, "va": {"Youngkin": "R"},
-    "wa": {"Inslee": "D"}, "wv": {"Justice": "R"}, "us": {"Biden": "D", "Trump": "R"},
+    "wa": {"Inslee": "D"}, "wv": {"Justice": "R"}, "us": {"Obama": "D", "Biden": "D", "Trump": "R"},
     # Governors whose terms end in December 2026 or January 2027 (governors.py switches on the successor's first day).
     "ak": {"Dunleavy": "R"}, "al": {"Ivey": "R"}, "ca": {"Newsom": "D"}, "co": {"Polis": "D"}, "fl": {"DeSantis": "R"}, "ga": {"Kemp": "R"},
     "ia": {"Reynolds": "R"}, "ks": {"Kelly": "D"}, "me": {"Mills": "D"}, "mi": {"Whitmer": "D"}, "mn": {"Walz": "D"}, "nm": {"Lujan Grisham": "D"},
@@ -51,16 +67,44 @@ PAST_PARTY = {
     "tx": {"Abbott": "R"}, "wi": {"Evers": "D"}, "wy": {"Gordon": "R"},
 }
 
-# Chambers a coalition ran (legislatures.json's `coalition` is today's): both of Alaska's houses since 2023 (in 2023-24
-# a bipartisan Senate majority of 9 Democrats and 8 Republicans, and a Republican-led House majority with rural
-# Democrats and independents; from memory, unchecked); Minnesota's House, tied 67-67 in 2025 under a power-sharing
-# agreement.
-COALITION = {2023: {"ak": ["S", "H"]}, 2024: {"ak": ["S", "H"]}, 2025: {"ak": ["S", "H"], "mn": ["H"]}}
+# Chambers a coalition ran (legislatures.json's `coalition` is today's): Alaska's House from 2017 (a majority of
+# Democrats, independents and a few Republicans: NCSL's 2017-18 note, "controlled by coalition w/Ds functional
+# control"; Ballotpedia: Democratic in 2017-18, shared from 2019; in 2019 organized on February 14, after the table's
+# day) and its Senate too from 2023 (in 2023-24 a bipartisan Senate majority of 9 Democrats and 8 Republicans, and a
+# Republican-led House majority with rural Democrats and independents); Minnesota's House, tied 67-67 in 2025 under a
+# power-sharing agreement.
+COALITION = {2017: {"ak": ["H"]}, 2018: {"ak": ["H"]}, 2019: {"ak": ["H"]}, 2020: {"ak": ["H"]}, 2021: {"ak": ["H"]},
+             2022: {"ak": ["H"]}, 2023: {"ak": ["S", "H"]}, 2024: {"ak": ["S", "H"]}, 2025: {"ak": ["S", "H"], "mn": ["H"]}}
 
-# Chambers whose seat counts don't show who ran them: Michigan's House in March 2024, 54-54 with two seats vacant after
-# two Democrats resigned in November 2023 (both won city offices), which the Democrats kept running (the Speaker,
-# committees) until special elections in April 2024 filled the seats.
-CONTROL = {2024: {"mi": {"H": "D"}}}
+# Chambers whose seat counts don't show who ran them: in 2017 New York's Senate (32 Democrats, 31 Republicans, but the
+# Republicans ran it with the Independent Democratic Conference and Simcha Felder) and Washington's (25-24 counting Tim
+# Sheldon a Democrat, run by the Republicans' Majority Coalition Caucus until a special election in November 2017), both
+# in NCSL's 2017 note ("controlled by coalition w/Rs functional control") and Ballotpedia's tables; Michigan's House in
+# March 2024, 54-54 with two seats vacant after two Democrats resigned in November 2023 (both won city offices), which
+# the Democrats kept running (the Speaker, committees) until special elections in April 2024 filled the seats.
+# And chambers where no party had more than half the members seated, run by the largest: in January 2018 Maine's House
+# (74 Democrats, 70 Republicans, 7 others; Speaker Sara Gideon, D) and Nevada's Senate (10 Democrats, 9 Republicans,
+# Patricia Farley, an independent who caucused with the Democrats, and a vacancy; Majority Leader Aaron Ford, D), both
+# Democratic in Ballotpedia's tables.
+CONTROL = {2017: {"ny": {"S": "R"}, "wa": {"S": "R"}}, 2018: {"me": {"H": "D"}, "nv": {"S": "D"}}, 2024: {"mi": {"H": "D"}}}
+
+# Rows of NCSL's tables that need a correction, each with its reason. NCSL's January 2015 table still marks seats "u"
+# (undecided: "several seats too close to call") from the 2014 election, which a "u" left alone counts as not seated:
+# Washington's House had 5, and sat 51 Democrats and 47 Republicans (Ballotpedia's "Washington House of Representatives
+# elections, 2014": 50-47 after the election, the seat of Roger Freeman (D), who died before it, filled by Carol Gregory
+# (D) on January 8, 2015); Maryland's Senate 1, and sat 33 Democrats and 14 Republicans (Ballotpedia's "Maryland State
+# Senate elections, 2014"). Missouri's House's 1 was a vacancy (117-45, Ballotpedia's "Missouri House of Representatives
+# elections, 2014": one seat vacant).
+FIX = {2015: {"wa": {"H": {"D": 51, "R": 47}}, "md": {"S": {"D": 33, "R": 14}}}}
+# Governors NCSL's tables leave out or have wrong: Nebraska's, missing from the 2021 and 2022 rows (Pete Ricketts,
+# Republican, 2015-2023); Louisiana's in January 2016, still "Rep" though John Bel Edwards (D) took office January 11,
+# 2016 (NCSL's 2017 table and Ballotpedia's: Democratic).
+GOV_FIX = {2016: {"la": "D"}, 2021: {"ne": "R"}, 2022: {"ne": "R"}}
+
+# Ballotpedia's "State government trifectas" (for --ballotpedia): one table per state, rows Governor, Senate and the lower
+# house, a column per year ("92" ... "26": D, R, S for split or shared, I, "-" for Nebraska's Senate).
+BALLOTPEDIA = "https://ballotpedia.org/State_government_trifectas"
+AGENT = "Mozilla/5.0 (compatible; statebilltracker.org data check)"
 
 # The House's non-voting delegates and Resident Commissioner (not counted, as balance.py leaves them out today).
 TERRITORIES = {"DC", "PR", "GU", "VI", "AS", "MP"}
@@ -227,43 +271,55 @@ def governor_party(state, facts, day):
 
 
 def ncsl(year, facts_all):
-    """{state: ({chamber: Counter of party letters}, governor's party)} from NCSL's table for a year. Its "other" columns
+    """{state: ({chamber: Counter of party letters}, governor's party)} from NCSL's table for a year, and {state:
+    {chamber: seats}} that year (partisan chambers only). Its "other" columns
     hold others ("1") and vacancies ("2v", "2, 4v"); a vacancy isn't counted."""
     path = os.path.join(tempfile.gettempdir(), f"ncsl_partisan_{year}.pdf")
     if not os.path.exists(path):
         subprocess.run(["curl", "-sSfL", "-o", path, NCSL[year][1]], check=True)
     text = subprocess.run(["pdftotext", "-layout", path, "-"], capture_output=True, text=True, check=True).stdout
-    names = {importlib.import_module(f"states.{st}.profile").STATE_NAME: st for st in facts_all if st != "us"}
-    out = {}
+    # (The District of Columbia isn't in past years: its Council has no majority to speak of in a state's terms, and
+    # NCSL lists it only some years.)
+    names = {importlib.import_module(f"states.{st}.profile").STATE_NAME: st for st in facts_all if st not in ("us", "dc")}
+    out, seats_of = {}, {}
     for line in text.splitlines():
-        name = next((n for n in names if line.startswith(n + " ")), None)
+        name = next((n for n in names if re.match(re.escape(n) + r"\*? ", line)), None)
         if not name:
             continue
         st = names[name]
         facts = facts_all[st]
         lower = next(c for c in facts["seats"] if c != "S")
         gov = re.search(r"\b(Rep|Dem|Ind)\s+(?:Rep|Dem|Divided|N/A)\s*$", line)
-        party = {"Rep": "R", "Dem": "D", "Ind": "I"}[gov.group(1)]
+        if not gov and not GOV_FIX.get(year, {}).get(st):
+            raise ValueError(f"NCSL {year}: no governor's party for {name}: {line}")
+        party = GOV_FIX.get(year, {}).get(st) or {"Rep": "R", "Dem": "D", "Ind": "I"}[gov.group(1)]
         if facts.get("nonpartisan"):
             out[st] = ({lower: Counter({"N": facts["seats"][lower]})}, party)
             continue
-        S, H = facts["seats"]["S"], facts["seats"][lower]
-        m = re.search(rf"\s{S}\s+(\d+)\s+(\d+)\s+(.*?)\s+{H}\s+(\d+)\s+(\d+)\s*(.*?)\s+(?:Rep|Dem|Divided)\s", line)
+        # Each chamber's seats that year, from the row's own totals (Wyoming's Legislature grew from 90 to 93 seats in
+        # 2023: legislatures.json has today's).
+        total, S = (int(x) for x in line[len(name):].lstrip("*").split()[:2])
+        H = total - S
+        seats_of[st] = {"S": S, lower: H}
+        m = re.search(rf"\s{S}\s+(\d+)\s+(\d+)\s+(.*?)\s+{H}\s+(\d+)\s+(\d+)\s*(.*?)\s+(?:Rep|Dem|Divided|Split)\*?\s", line)
         if not m:
             raise ValueError(f"NCSL {year}: can't read {name}: {line}")
 
-        def chamber(d, r, other, seats):
+        def chamber(d, r, other, seats, c):
+            fix = FIX.get(year, {}).get(st, {}).get(c)
+            if fix:
+                return Counter(fix)
             others = sum(int(x) for x in re.findall(r"\b(\d+)(?!v)\b", other))
             count = Counter({"D": int(d), "R": int(r), "I": others})
-            vacant = sum(int(x) for x in re.findall(r"(\d+)v", other))
+            vacant = sum(int(x) for x in re.findall(r"(\d+)[vu]", other))  # (vacancies; 2015's "u", undecided: FIX)
             if sum(count.values()) + vacant != seats:
                 raise ValueError(f"NCSL {year}: {name} doesn't add up: {line}")
             return +count
-        out[st] = ({"S": chamber(m.group(1), m.group(2), m.group(3), S), lower: chamber(m.group(4), m.group(5), m.group(6), H)}, party)
+        out[st] = ({"S": chamber(m.group(1), m.group(2), m.group(3), S, "S"), lower: chamber(m.group(4), m.group(5), m.group(6), H, lower)}, party)
     missing = set(names.values()) - set(out)
     if missing:
         raise ValueError(f"NCSL {year}: no row for {sorted(missing)}")
-    return out
+    return out, seats_of
 
 
 def dots_of(state, facts, counts, gov, year, lower_name):
@@ -290,14 +346,60 @@ def dots_of(state, facts, counts, gov, year, lower_name):
         sm = not coalition and bool(top) and majority == top and n >= need and facts["override"] != "majority"
         dots.append([majority or "S", sm])
         tally = "–".join(str(v) for _, v in parties[:2]) if majority != "C" else ""
+        if ruled and ruled != top:
+            # Run by a party with fewer seats (New York's Senate in 2017): say whose seats the tally counts.
+            plural = {"D": "Democrats", "R": "Republicans", "I": "others"}
+            tally = f"coalition ({', '.join(f'{v} {plural.get(p, p)}' for p, v in parties[:2])})"
         words.append(f"{name}: {WORD.get(majority, 'split') if majority else 'split'}{' ' + tally if tally else ''}"
                      + (" (supermajority)" if sm else "") + (f" ({seats - filled} seats vacant)" if ruled and seats > filled else ""))
     dots.append([gov, False])
     exe = facts.get("executive", "Governor")
-    words.append(f"{exe}: {ADJ.get(gov, gov)}")
+    words.append(f"{exe}: {ADJ.get(gov, 'independent' if gov == 'I' else gov)}")  # (Alaska's Bill Walker, 2014-18)
     if exe != "Governor":
         words.insert(0, words.pop())  # Congress's names the President first, as front_page.map_data()
     return {"dots": dots, "title": "; ".join(words)}
+
+
+def ballotpedia():
+    """{state: {"G"|"S"|"H": {year: letter}}} from Ballotpedia's trifectas page (downloaded once to the temp folder,
+    with a plain client name; its robots.txt allows the page, at a crawl delay of 2 seconds)."""
+    import html as H
+    path = os.path.join(tempfile.gettempdir(), "ballotpedia_trifectas.html")
+    if not os.path.exists(path):
+        subprocess.run(["curl", "-sSfL", "-A", AGENT, "-o", path, BALLOTPEDIA], check=True)
+    text = open(path, encoding="utf-8").read()
+    names = {importlib.import_module(f"states.{st}.profile").STATE_NAME: st for st in table() if st not in ("us", "dc")}
+    cells = lambda row: [re.sub(r"\[\d+\]", "", H.unescape(re.sub(r"<[^>]+>", "", c))).strip() for c in re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", row, re.S)]
+    out = {}
+    for m in re.finditer(r"<table.*?</table>", text, re.S):
+        rows = [cells(r) for r in re.findall(r"<tr.*?</tr>", m.group(0), re.S)]
+        if not rows or rows[0][:2] != ["Year", "92"]:
+            continue
+        heads = re.findall(r'<span class="mw-headline" id="([^"]+)"', text[:m.start()])
+        st = names.get(heads[-1].replace("_", " ")) if heads else None
+        if st:
+            out[st] = {("G" if r[0] == "Governor" else "S" if r[0] == "Senate" else "H"): dict(zip(rows[0][1:], r[1:])) for r in rows[1:]}
+    return out
+
+
+def compare(out, facts_all):
+    """Print where Ballotpedia's governor or chamber control differs from what's written here, and count agreements."""
+    bp, same, diff = ballotpedia(), 0, 0
+    for y, states in out.items():
+        for st, d in states.items():
+            if st.startswith("_") or st not in bp or facts_all[st].get("nonpartisan"):
+                continue
+            lower = next(c for c in facts_all[st]["seats"] if c != "S")
+            for i, (c, key) in enumerate((("S", "S"), (lower, "H"), ("G", "G"))):
+                mine, theirs = d["dots"][i][0], bp[st][key].get(y[2:], "?")
+                if mine == theirs or mine == "C" and theirs in ("S", "D", "R"):
+                    same += 1
+                    if mine == "C":
+                        print(f"{y} {st} {c}: coalition here, {theirs} in Ballotpedia's table")
+                else:
+                    diff += 1
+                    print(f"{y} {st} {c}: {mine} here, {theirs} in Ballotpedia's table ({d['title']})")
+    print(f"Ballotpedia: {same} agree, {diff} differ")
 
 
 def main():
@@ -307,10 +409,14 @@ def main():
     out, checks = {}, []
     for year in YEARS:
         day = NCSL[year][0]
-        out[str(year)] = {"_asOf": day}
-        table_ = ncsl(year, facts_all)
+        out[str(year)] = {"_asOf": day, "_source": NCSL[year][1]}
+        table_, seats_of = ncsl(year, facts_all)
         for state, facts in sorted(facts_all.items()):
+            if state == "dc":
+                continue
             P = importlib.import_module(f"states.{state}.profile")
+            if state in seats_of:
+                facts = {**facts, "seats": seats_of[state]}
             if state == "us":
                 counts = congress_counts(day)[0]
             else:
@@ -321,7 +427,8 @@ def main():
                         a, b = +archive.get(c, Counter()), +counts.get(c, Counter())
                         if a != b:
                             checks.append((sum(((a - b) + (b - a)).values()), year, state, c, dict(a), dict(b)))
-            gov = governor_party(state, facts, day)
+            # (Before 2023 the profiles' GOVERNORS don't reach back: NCSL's column, the President from the profile.)
+            gov = governor_party(state, facts, day) if year >= 2023 or state == "us" else ncsl_gov
             if state != "us" and gov != ncsl_gov:
                 print(f"{year} {state}: governor {gov} here, {ncsl_gov} in NCSL's table")
             out[str(year)][state] = dots_of(state, facts, counts, gov, year, getattr(P, "LOWER_NAME", "Assembly"))
@@ -329,6 +436,8 @@ def main():
         print(f"{year} {state} {c}: Open States {a}, NCSL {b}")
     if root:
         print(f"{len(checks)} chambers differ between the Open States archive and NCSL")
+    if "--ballotpedia" in args:
+        compare(out, facts_all)
     path = os.path.join(HERE, "states", "party_history.json")
     with open(path, "w") as f:
         f.write("{\n" + ",\n".join(f' "{y}": {{\n' + ",\n".join(f'  "{s}": {json.dumps(d, ensure_ascii=False)}' for s, d in v.items()) + "\n }"
