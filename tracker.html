@@ -2208,7 +2208,7 @@ function parseQuery(q) {
 const queryMatches = ({ groups, not }, hay) => !not.some((t) => hay.includes(t)) && (!groups.length || groups.some((g) => g.every((t) => hay.includes(t))));
 // What the search box looks in, made once per bill (again once the details part brings the summaries).
 // "partial veto" finds the laws the governor vetoed part of.
-const hayOf = (b) => (b._hay ??= [b.title, b.summary, b.law, ...b.sponsors, ...b.nums, ...b.nums.map((n) => n.replace(/[A-Z]$/, "")), partlyVetoed(b) ? "partial veto part vetoed" : ""].join(" ").toLowerCase());
+const hayOf = (b) => (b._hay ??= [b.title, b.summary, b.law, ...b.sponsors, ...b.nums, ...b.nums.map((n) => n.replace(/(\d)[A-Z]$/, "$1")), partlyVetoed(b) ? "partial veto part vetoed" : ""].join(" ").toLowerCase());
 let PARSED_Q = ["", null];
 const parsedQuery = (q) => (PARSED_Q[0] === q && PARSED_Q[1] ? PARSED_Q[1] : (PARSED_Q = [q, parseQuery(q)])[1]);
 function matches(b, skip) {
@@ -6348,7 +6348,7 @@ function embedOf(code) {
   const num = m[3] ? baseNum(m[3]) : null, stance = m[2] ? "oppose" : "support";
   return { session: +m[1], code, num, stance, shared: new Map(num ? [[num, stance]] : []) };
 }
-const baseNum = (n) => n.replace(/[A-Z]$/, "");
+const baseNum = (n) => n.replace(/(\d)[A-Z]$/, "$1");
 const billKey = (b) => `${DATA.session}:${baseNum(b.nums[0])}`;
 const keysOf = (b) => b.nums.map((n) => `${DATA.session}:${baseNum(n)}`);
 // Before settings were per state, every state on the shared address saved under the plain names: take this
@@ -8963,7 +8963,7 @@ function decode(raw) {
     };
     setHist(b, hist, raw.session);
     // A result the voters gave it, entered from an official source (build_data.py's ballot_results(): DATA.ballots).
-    if (raw.ballots) { const k = b.nums.map((n) => n.replace(/[A-Z]$/, "")).find((n) => raw.ballots[n]); if (k) b.ballotResult = raw.ballots[k]; }
+    if (raw.ballots) { const k = b.nums.map((n) => n.replace(/(\d)[A-Z]$/, "$1")).find((n) => raw.ballots[n]); if (k) b.ballotResult = raw.ballots[k]; }
     // (On the public site the list part has other sessions only for constitutional amendments; the rest come with the
     // stats part, their numbers with each bill's shard.)
     b.histIn = !raw.split || topics.includes("const");

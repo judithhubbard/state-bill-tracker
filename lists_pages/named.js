@@ -23,7 +23,7 @@ window.NamedLists = (() => {
   }
   const sig = (p) => JSON.stringify([p.title, p.bills, p.intro, p.notes]);
   // A bill's code: state, session, number without its version letter.
-  const code = (st, session, num) => `${st}:${session}:${String(num).replace(/[A-Z]$/, "")}`;
+  const code = (st, session, num) => `${st}:${session}:${String(num).replace(/(\d)[A-Z]$/, "$1")}`;
   const bare = (c) => c.replace(/^-/, "");
   // The lists this browser can change, newest first.
   const lists = () => Object.values(read()).filter((l) => l && l.slug && l.editKey && Array.isArray(l.bills))

@@ -108,7 +108,7 @@ async function main() {
       const ok = await waitFor(page, () => document.documentElement.classList.contains("ready") && typeof BILLS !== "undefined" && BILLS.length > 0);
       if (!ok) { log(st, s, "page didn't load"); continue; }
       const got = await pickOn(page);
-      for (const g of got) picks.push({ ...g, st, session: s, url, num: g.full.replace(/[A-Z]$/, ""), why: `${g.why}${s === cur ? "" : s === up ? " (upcoming)" : " (past session)"}` });
+      for (const g of got) picks.push({ ...g, st, session: s, url, num: g.full.replace(/(\d)[A-Z]$/, "$1"), why: `${g.why}${s === cur ? "" : s === up ? " (upcoming)" : " (past session)"}` });
       log(st, s, got.length, "bills");
     }
   }
@@ -128,14 +128,14 @@ async function main() {
       for (const r of rows) {
         const raw = r[6], session = +r[7];
         if (!raw) continue;
-        const k = `${st}|${session}|${raw.replace(/[A-Z]$/, "")}`;
+        const k = `${st}|${session}|${raw.replace(/(\d)[A-Z]$/, "$1")}`;
         if (!issueOf[k]) issueOf[k] = id;
         const sk = `${st}|${r[3]}|${r[5]}`;
         if (seen.has(sk) || picks.some((p) => `${p.st}|${p.session}|${p.num}` === k) || picks.filter((p) => p.why.startsWith("on an issue") && p.st === st).length >= 8) continue;
         seen.add(sk);
         const ix = index[st]?.[session];
         if (!ix) continue;
-        picks.push({ why: `on an issue (${id}), stage ${r[3]}`, st, session, url: `${st}/${ix.p && ix.p !== "./" ? ix.p : ""}`, full: raw, num: raw.replace(/[A-Z]$/, ""), last: r[8] || "", stage: r[3] });
+        picks.push({ why: `on an issue (${id}), stage ${r[3]}`, st, session, url: `${st}/${ix.p && ix.p !== "./" ? ix.p : ""}`, full: raw, num: raw.replace(/(\d)[A-Z]$/, "$1"), last: r[8] || "", stage: r[3] });
       }
     }
   }

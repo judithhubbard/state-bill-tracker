@@ -23,7 +23,7 @@ const STATE = {
   govReach: `<a href="https://www.governor.ny.gov/content/governor-contact-form" target="_blank" rel="noopener" data-contact="online|governor">Send a message online</a> · <a class="phone" href="tel:+15184748390" data-contact="call|governor">(518) 474-8390</a>`,
 
   billUrl(p, session = DATA.session) {
-    return `https://www.nysenate.gov/legislation/bills/${session}/${p.replace(/[A-Z]$/, "")}`;
+    return `https://www.nysenate.gov/legislation/bills/${session}/${p.replace(/(\d)[A-Z]$/, "$1")}`;
   },
   // The Senate's bill page has the text and, for Senate bills, the sponsor's memo; Assembly memos are on the Assembly's site.
   asmUrl(p, session = DATA.session) {

@@ -221,7 +221,7 @@ def write_texts(out, memos):
         by_bill = {}
         for k, m in json.load(open(ASM_MEMOS)).items():
             if m:
-                by_bill.setdefault(re.sub(r"[A-Z]$", "", k), []).append((k, m))
+                by_bill.setdefault(re.sub(r"(?<=\d)[A-Z]$", "", k), []).append((k, m))
         for b in out:
             if b["chamber"] == "ASSEMBLY":
                 n = b["printNo"] + (b["activeVersion"] or "")

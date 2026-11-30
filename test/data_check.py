@@ -69,7 +69,7 @@ def wording(state, loaded):
         bills = []
         for r in recs:
             res = next((v for n in r["nums"] for k, v in results.items()
-                        if k in (f"{s}:{n}", f"{s}:{re.sub(r'[A-Z]$', '', n)}")), None)
+                        if k in (f"{s}:{n}", f"{s}:{re.sub(r'(?<=\d)[A-Z]$', '', n)}")), None)
             kd = [r.get("first")] + list(r.get("keyDates") or [])
             # (As tracker.html's decode() reads them: intro, floor, passS, passA, died, deliv, signed, vetoed.)
             k = lambda i: [x for x in (kd[i] or "").split(";") if x] if i < len(kd) and kd[i] else []
@@ -1053,7 +1053,7 @@ def check(state):
         except Exception as e:  # (a reader that fails here fails the build too)
             ag = {}
             say(state, "FAIL", f"{s}: agendas() failed: {e!r}")
-        nums = {re.sub(r"[A-Z]$", "", v["p"]) for r in loaded[s] for v in r["vers"]}
+        nums = {re.sub(r"(?<=\d)[A-Z]$", "", v["p"]) for r in loaded[s] for v in r["vers"]}
         stray = sorted(k for k in ag if k not in nums)
         if stray:
             say(state, "FAIL" if len(stray) > max(2, len(ag) // 50) else "LOOK",
@@ -1085,7 +1085,7 @@ def check(state):
         flo = {k: [e for e in es if len(e) > 2 and e[2] == "floor"] for k, es in ag.items()}
         flo = {k: es for k, es in flo.items() if es}
         if flo:
-            rec_of = {re.sub(r"[A-Z]$", "", v["p"]): r for r in loaded[s] for v in r["vers"]}
+            rec_of = {re.sub(r"(?<=\d)[A-Z]$", "", v["p"]): r for r in loaded[s] for v in r["vers"]}
             early = sorted(k for k in flo if k in rec_of and rec_of[k]["stage"] == 0)
             days = {(e[0], e[1][:10]) for es in flo.values() for e in es}
             listed = sum(1 for es in flo.values() if all(len(e) > 3 and e[3] == "listed" for e in es))

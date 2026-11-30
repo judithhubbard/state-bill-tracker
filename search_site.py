@@ -47,13 +47,13 @@ def session_rows(out, st, d):
         label = iss.get("label") or label
         for x in iss["bills"]:
             for n in [x[2], *(x[10] if len(x) > 10 else [])]:
-                on.setdefault(re.sub(r"[A-Z]$", "", n), set()).update(x[0])
+                on.setdefault(re.sub(r"(?<=\d)[A-Z]$", "", n), set()).update(x[0])
     except (OSError, ValueError, KeyError):
         pass
     rows, tags, words, play = [], {}, {}, []
     for key, b in d["bills"].items():
         # (Sorted, so the file is the same from build to build: a set's order changes with each run.)
-        for i in sorted(on.get(key, set()) | on.get(re.sub(r"[A-Z]$", "", b[0]), set())):
+        for i in sorted(on.get(key, set()) | on.get(re.sub(r"(?<=\d)[A-Z]$", "", b[0]), set())):
             tags.setdefault(i, []).append(len(rows))
         row = [b[0], short(b[1]), b[2], words.setdefault(b[11] if len(b) > 11 else "", len(words))]
         if key in others:

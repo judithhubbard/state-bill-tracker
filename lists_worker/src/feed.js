@@ -29,7 +29,7 @@ const NAMES = {
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-const baseNum = (n) => n.replace(/[A-Z]$/, "");
+const baseNum = (n) => n.replace(/(\d)[A-Z]$/, "$1");
 function fnv(num) {
   let h = 0x811c9dc5;
   for (const c of new TextEncoder().encode(baseNum(num))) h = Math.imul(h ^ c, 0x01000193) >>> 0;

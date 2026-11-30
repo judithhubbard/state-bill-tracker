@@ -7,7 +7,7 @@
 // latest news in plain words (as the state's page says it after "New:"), committee, kind, the day sent to the governor, meetings, flags, later version, status words, latest day with
 // news, its second number (New York's same-as bill)]}, alias: {other number: number}}, read in pieces (statusOf()).
 const WKEY = (st) => `abt:${st}:watch`;
-const baseNum = (n) => n.replace(/[A-Z]$/, "");
+const baseNum = (n) => n.replace(/(\d)[A-Z]$/, "$1");
 const spaced = (n) => n.replace(/^([A-Z]+)(\d)/, "$1 $2");
 // A bill number as shown ("HB 1005"; Maine's "HLD307" is "LD 307"): billfacts.js's, put before this file.
 const numText = BillFacts.numText;

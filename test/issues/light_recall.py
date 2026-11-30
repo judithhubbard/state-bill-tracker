@@ -73,9 +73,9 @@ def bills(path):
         if flags & 512 or flags & 256:  # local bills for one place, placeholder bills: left out, as the site does
             continue
         num = vers[0][0] if vers else "?"
-        t = d["texts"].get(re.sub(r"[A-Z]$", "", num)) or []
+        t = d["texts"].get(re.sub(r"(?<=\d)[A-Z]$", "", num)) or []
         body = " ".join(x for j, x in enumerate(t[:5]) if j in (0, 3, 4) and isinstance(x, str)) if isinstance(t, list) else ""
-        yield st, int(s), re.sub(r"[A-Z]$", "", num), title, summ, body
+        yield st, int(s), re.sub(r"(?<=\d)[A-Z]$", "", num), title, summ, body
 
 
 def one(item):

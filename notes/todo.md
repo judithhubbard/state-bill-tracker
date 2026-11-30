@@ -287,8 +287,6 @@ in CLAUDE.md's launch checklist.
   North Carolina (bills a committee heard), Michigan (bills an agency analyzed).
 - **Arizona:** House bill summaries and Senate fact sheets on azleg.gov/legtext (allowed, 120-second delay; file names from
   Open States' "documents"): about a week of runs. Waiting for the owner's go-ahead.
-- **Michigan joint resolutions** (HJRA, SJRB ...) get no summary: the page and build_data.py key texts by `baseNum()`,
-  which strips a final capital letter. Fix the key for letter-numbered resolutions.
 - South Dakota has no summaries; Rhode Island shows the General Assembly's one-line description (the Legislative Council's
   explanation would cost LegiScan queries: left out).
 - **Missouri** House bills' summaries, **Kansas** 2023-24 supplemental notes, **Louisiana** digests: their downloads

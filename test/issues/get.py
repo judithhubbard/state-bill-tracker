@@ -13,7 +13,7 @@ def get(url):
             if e.code == 404: return None
         except Exception: pass
     return None
-def base_num(p): return re.sub(r"[A-Z]$", "", p)
+def base_num(p): return re.sub(r"(?<=\d)[A-Z]$", "", p)
 def part(p):
     k = base_num(p); return f"{k[0]}{int(re.sub(r'[^0-9]', '', k) or 0) // 500}"
 def page_data(url):

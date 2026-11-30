@@ -16,7 +16,8 @@ enacted). The one used is the latest version (`RANK`), then the latest date ("Co
 7-31-26"), either agency's. Kept: what the bill would do, the House's "SUMMARY:" (without its "Background" part) and the
 Senate's "CONTENT"; left out: background, rationale, arguments for and against, positions, fiscal impact, the statute
 citations ("MCL 408.414"), footnotes, tables and the analysts' names. Budget bills' analyses (tables) give nothing.
-Joint resolutions are left out: the page keys texts by number without a final letter, so "HJRA" and "HJRB" would share one.
+Joint resolutions ("HJRA") are included since 2026-11-30 (they were left out while the page keyed texts by the number with
+any final letter dropped, so "HJRA" and "HJRB" shared one; now only a letter after a digit is dropped).
 Usage: python3 states/mi/texts.py [session ...]   (default: every downloaded session; 2025 for 2025-2026)
 """
 import glob, html, json, os, re, sys
@@ -347,14 +348,13 @@ def write(session):
             continue
         key = (d["rank"], d["date"] or listing_day(seen.get(name, {}).get("stamp")), listing_day(seen.get(name, {}).get("stamp")))
         for b in d["bills"]:
-            if "JR" in b:
-                continue  # see above
             if b not in best or key > best[b][0]:
                 best[b] = (key, d)
     out = {}
     for b, (_, d) in sorted(best.items(), key=lambda kv: (kv[0][0], int(re.sub(r"\D", "", kv[0]) or 0))):
-        others = len([x for x in d["bills"] if "JR" not in x]) - 1
-        subject = "the bill" if others < 1 else "this bill and " + (f"{others} others" if others > 1 else "one other")
+        others = len(d["bills"]) - 1
+        one = "joint resolution" if "JR" in b else "bill"
+        subject = f"the {one}" if others < 1 else f"this {one} and " + (f"{others} others" if others > 1 else "one other")
         label = f"From the {d['agency']}'s analysis of {subject}" + (f" {d['words']}" if d["words"] else "") + "."
         out[b] = {"statement": "\n".join(for_bill(d["paras"], b) if others > 0 else cut(d["paras"])), "label": label}
     analysed = len(out)

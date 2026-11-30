@@ -23,7 +23,7 @@ const NUM = /^\/([a-z]{2})\/bill\/(?:(\d{4})\/)?([A-Za-z]{1,7}\d{1,6}[A-Za-z]?)\
 const CACHE = "public, max-age=300";
 const KEEP = "public, max-age=300, s-maxage=86400";
 
-const baseNum = (n) => n.replace(/[A-Z]$/, "");
+const baseNum = (n) => n.replace(/(\d)[A-Z]$/, "$1");
 // A long sentence cut at a word, with "…".
 const cut = (s, n) => { s = String(s || "").replace(/\s+([.,;:)])/g, "$1").replace(/\s+/g, " ").trim(); if (s.length <= n) return s; s = s.replace(/ ?\([^()]{16,}\)/g, "").replace(/\s+([.,;:])/g, "$1"); if (s.length <= n) return s; const c = s.slice(0, n); const i = c.lastIndexOf(" "); return (i > n * 0.6 ? c.slice(0, i) : c).replace(/[,;:.\s]+$/, "") + "…"; };
 function fnv(s) {

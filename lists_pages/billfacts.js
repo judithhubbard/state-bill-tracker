@@ -28,7 +28,7 @@ const BillFacts = (() => {
   // FNV-1a, 32 bits, of the number without its amendment letter ("S1234A" and "S1234" land together).
   function hash(num) {
     let h = 0x811c9dc5;
-    for (const c of String(num).replace(/[A-Z]$/, "")) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0;
+    for (const c of String(num).replace(/(\d)[A-Z]$/, "$1")) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0;
     return h;
   }
   function make(S, opt) {

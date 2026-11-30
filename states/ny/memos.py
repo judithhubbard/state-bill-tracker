@@ -119,7 +119,7 @@ def main():
         if BUDGET and time.time() - START > BUDGET:
             print("stopping at the time limit; the rest next run", flush=True)
             break
-        text = memo(re.sub(r"[A-Z]$", "", n))
+        text = memo(re.sub(r"(?<=\d)[A-Z]$", "", n))
         if text is None:
             failed += 1
             continue

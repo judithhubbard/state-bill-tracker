@@ -1589,14 +1589,14 @@ def ballot_results(session):
     for k, v in raw.items():
         s_, _, num = k.partition(":")
         if s_ == str(session) and isinstance(v, dict) and v.get("result") in ("approved", "rejected") and v.get("source"):
-            out[re.sub(r"[A-Z]$", "", num.replace(" ", "").upper())] = [v["result"], v.get("yes"), v.get("election", "")]
+            out[re.sub(r"(?<=\d)[A-Z]$", "", num.replace(" ", "").upper())] = [v["result"], v.get("yes"), v.get("election", "")]
     return out
 
 
 def ballot_of(r, votes_):
     """The record's entry in ballot_results(), by any of its numbers."""
     for v in r["vers"]:
-        k = re.sub(r"[A-Z]$", "", v["p"])
+        k = re.sub(r"(?<=\d)[A-Z]$", "", v["p"])
         if k in votes_:
             return votes_[k]
     return None
@@ -1849,7 +1849,7 @@ def bill_parts(session, r, text):
     if not secs:
         return None
     head = f"{r['title']}. {r['summary'] or ''}"
-    drop = issues.EXCLUDE.get(f"{STATE}:{session}:{re.sub(r'[A-Z]$', '', r['nums'][0])}", {})
+    drop = issues.EXCLUDE.get(f"{STATE}:{session}:{re.sub(r'(?<=\d)[A-Z]$', '', r['nums'][0])}", {})
     from issues_site import SHORT  # (each issue's short name: "school vouchers")
     main = [[i, issues.BY_ID[i]["name"], SHORT.get(i, issues.BY_ID[i]["name"]), issues.short_line(sec_line(issues.part_section(i, secs)))]
             for i in issues.part_issues(head, body, secs) if i not in drop]
@@ -1871,7 +1871,7 @@ def bill_texts(session, recs):
             # (A large bill with sections and no text of its own: its main parts are "What it does".)
             parts = bill_parts(session, r, None) if r.get("sections") else None
             if parts:
-                out[re.sub(r"[A-Z]$", "", r["nums"][0])] = ["", "", "", "", "", "", parts]
+                out[re.sub(r"(?<=\d)[A-Z]$", "", r["nums"][0])] = ["", "", "", "", "", "", parts]
             continue
         stmt = next((t["statement"] for t in ts if t.get("statement")), "")
         comm = max((t["committee"] for t in ts if t.get("committee")), key=lambda c: c[1], default=["", "", ""])
@@ -1880,7 +1880,7 @@ def bill_texts(session, recs):
         t = [stmt, comm[0], comm[1], comm[2], fisc] + ([label] if label else [])
         # A large bill (sections): its main parts and every section, the text's 7th entry (tracker.html's whatItDoesHtml()).
         parts = bill_parts(session, r, t)
-        out[re.sub(r"[A-Z]$", "", r["nums"][0])] = (t + [""] * (6 - len(t)) + [parts]) if parts else t
+        out[re.sub(r"(?<=\d)[A-Z]$", "", r["nums"][0])] = (t + [""] * (6 - len(t)) + [parts]) if parts else t
     return out
 
 
@@ -1901,7 +1901,7 @@ def issue_inputs(session, recs, texts, party_of=None, long=False):
         for y in {max(session, int((r["first"] or str(session))[:4])), int((r["last"] or "0")[:4] or 0)}:
             if y:
                 active[str(y)] = active.get(str(y), 0) + 1
-        key = re.sub(r"[A-Z]$", "", r["nums"][0])
+        key = re.sub(r"(?<=\d)[A-Z]$", "", r["nums"][0])
         t = texts.get(key) or []
         # ("aka": a title the record was also known by, matched too: Alaska's official short title, 2026-11-26.)
         head = f"{r['title']}. {r['summary'] or ''}" + (f" {r['aka']}." if r.get("aka") else "")
@@ -1958,14 +1958,14 @@ def write_issues(session, inputs, page, current, labels=None, light=None):
     for i, head, body, num, title, stage, last, const, intro, law, short, others, party, *more in inputs["rows"]:
         found, filters, excerpts, parts = match(head, body, more[0] if more else [], len(more) > 1 and more[1])
         # A bill the rules miss, put on an issue by hand with its reason (issues.OVERRIDES; empty since 2026-11-25).
-        ov = issues.OVERRIDES.get(f"{STATE}:{session}:{re.sub(r'[A-Z]$', '', num)}", {})
+        ov = issues.OVERRIDES.get(f"{STATE}:{session}:{re.sub(r'(?<=\d)[A-Z]$', '', num)}", {})
         extra = [k for k in ov if k not in found]
         if extra:
             found, parts = found + extra, parts + extra
             # (Its reason is the line under "One part of a larger bill": "Laws 2023, ch. 62, art. 4, secs. 123-125 enact ...".)
             excerpts = {**excerpts, **{k: ov[k] for k in extra if ov[k]}}
         # And one the rules put on an issue wrongly, taken off with its reason (issues.EXCLUDE).
-        drop = issues.EXCLUDE.get(f"{STATE}:{session}:{re.sub(r'[A-Z]$', '', num)}", {})
+        drop = issues.EXCLUDE.get(f"{STATE}:{session}:{re.sub(r'(?<=\d)[A-Z]$', '', num)}", {})
         if drop:
             found, parts = [k for k in found if k not in drop], [k for k in parts if k not in drop]
         if not found:
@@ -2169,7 +2169,7 @@ def status_inputs(session, recs, agenda_of=None, later_of=None, texts=None, into
     columns, the day it went to the governor, its committee meetings ([[when, committee]], all of them: write_status()
     keeps those still to come), "b"/"v" flags, its later version, its second number, the omnibus bill it's now part of
     (into_of: follow_targets())]], "alias"}. Kept with the data (data_bundle())."""
-    base = lambda n: re.sub(r"[A-Z]$", "", n)
+    base = lambda n: re.sub(r"(?<=\d)[A-Z]$", "", n)
     into_of = into_of or {}
     rows, alias, taken, seo = [], {}, {}, {}
     for i, r in enumerate(recs):
@@ -2371,7 +2371,7 @@ def shard_of(num, n):
     """Which of n shards holds a bill: FNV-1a of its first number without the version letter (tracker.html's
     shardOf() is the same)."""
     h = 0x811C9DC5
-    for c in re.sub(r"[A-Z]$", "", num).encode():
+    for c in re.sub(r"(?<=\d)[A-Z]$", "", num).encode():
         h = ((h ^ c) * 0x01000193) & 0xFFFFFFFF
     return h % n
 
@@ -2551,7 +2551,7 @@ def split_payload(data, current=True, hooks=None):
     first_with = {}
     for j in range(n):
         for v in cols[17][j]:
-            first_with.setdefault(re.sub(r"[A-Z]$", "", v[0]), j)
+            first_with.setdefault(re.sub(r"(?<=\d)[A-Z]$", "", v[0]), j)
 
     def changes(j):
         m = re.search(r"as proposed in (?:legislative bills? (?:numbers? )?)?S\.?\s?(\d+)[-A-Z]*\s*(?:&|and)\s*A\.?\s?(\d+)",
@@ -2908,7 +2908,7 @@ def compute(prev=None):
     long_what = bool(getattr(light_hook(), "WHAT_LONG", False))
     if long_what:
         iwhat = {s: ilight[s][0] for s in ilight}
-        itexts = {s: {re.sub(r"[A-Z]$", "", r["nums"][0]): [r["what"]] for r in ilight[s][0] if r.get("what") and not r["summary"]}
+        itexts = {s: {re.sub(r"(?<=\d)[A-Z]$", "", r["nums"][0]): [r["what"]] for r in ilight[s][0] if r.get("what") and not r["summary"]}
                   for s in ilight}
     else:
         iwhat = {s: [{**r, "summary": r["summary"] or r.get("what") or ""} for r in ilight[s][0]] for s in ilight}
@@ -3015,7 +3015,7 @@ def compute(prev=None):
                 # ([committee, when], or with a third item, the meeting's kind: Congress's "markup" or "hearing"; "floor"
                 # for a floor calendar's day, with the house as committee ("Senate floor") and a fourth item "listed" when
                 # the calendar lists bills that can come up that day rather than a vote set for it.)
-                for c, w, *kind in agendas.get(re.sub(r"[A-Z]$", "", v["p"]), []):
+                for c, w, *kind in agendas.get(re.sub(r"(?<=\d)[A-Z]$", "", v["p"]), []):
                     entry = [c.replace(" And ", " and "), w] + [k for k in kind if k]
                     # A floor day in a house that passed the bill that day or in the week before it: the calendar was
                     # printed before the vote, or lists the bill for the whole week (Congress's House schedule). (The
@@ -3249,7 +3249,7 @@ def compute(prev=None):
                 if not newer:
                     return None
                 e = max(newer, key=lambda e: e[0])
-                return [e[0], re.sub(r"[A-Z]$", "", e[1].split(" / ")[0])]
+                return [e[0], re.sub(r"(?<=\d)[A-Z]$", "", e[1].split(" / ")[0])]
             core["status"] = status_inputs(session, recs, agenda_of, later_of, texts, follow_targets(session, recs) if session >= current else None)
         else:
             # (The name each legislator goes by in the bill data, as on the public site: api_names(), the one copy.)

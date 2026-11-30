@@ -261,10 +261,14 @@ def analyses(start):
         seen = json.load(open(seen_path))
     except (OSError, ValueError):
         seen = {}
-    # Bill numbers this session has (HB and SB; joint resolutions' texts aren't used, see texts.py).
+    # Bill numbers this session has (HB and SB), and its joint resolutions' letters (since 2026-11-30: the page tells
+    # "HJRA" from "HJRB" now, texts.py): an analysis's code is the number, or a resolution's letter written "SJRF" or
+    # "000F" (the document itself says which resolution).
     have = {re.sub(r"^\d{4}-([HS])B-(\d+)\.xml$", r"\1\2", os.path.basename(f))
             for f in glob.glob(os.path.join(DATA, session, "*", "*-[HS]B-*.xml"))}
     numbers = {int(k[1:]) for k in have}
+    letters = {re.sub(r"^\d{4}-[HS]JR-([A-Z]+)\.xml$", r"\1", os.path.basename(f))
+               for f in glob.glob(os.path.join(DATA, session, "*", "*-[HS]JR-*.xml"))}
     todo, listed = [], 0
     for house, ext in ANALYSIS_FOLDERS:
         if ext == "pdf" and not PDFTOTEXT:
@@ -277,8 +281,9 @@ def analyses(start):
                              + ext + r")\"", listing):
             listed += 1
             stamp, path, name, code = f"{m.group(1)} {m.group(2)}", m.group(3), m.group(4), m.group(7)
-            if not code.isdigit() or int(code) not in numbers:
-                continue  # joint resolutions (lettered), and resolutions numbered like no bill here
+            jr = re.fullmatch(r"(?:[HS]JR|0+)([A-Z]{1,2})", code)
+            if not (code.isdigit() and int(code) in numbers) and not (jr and jr.group(1) in letters):
+                continue  # resolutions numbered like no bill here, and letters no joint resolution has
             if int(m.group(2)) > 20_000_000:
                 continue  # budget analyses saved with their charts as pictures (27 and 48 MB): tables, no summary
             if os.path.exists(os.path.join(folder, name + ".txt")) and same((seen.get(name) or {}).get("stamp"), stamp):

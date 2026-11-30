@@ -508,7 +508,7 @@ def link(f, b, issue=None):
     if f.get("light"):
         return b[14] if len(b) > 14 else ""
     page = f["page"] if f["page"] != "./" else ""
-    return f"../../{f['state']}/{page}#{re.sub(r'[A-Z]$', '', b[2])}" + (f"&issue={issue}" if issue else "")
+    return f"../../{f['state']}/{page}#{re.sub(r'(?<=\d)[A-Z]$', '', b[2])}" + (f"&issue={issue}" if issue else "")
 
 
 def num_link(href, text):
@@ -1086,7 +1086,7 @@ function readWatch(st) {{
   try {{ const o = JSON.parse(localStorage.getItem(WKEY(st)) || "{{}}"); return o && typeof o === "object" && !Array.isArray(o) ? o : {{}}; }} catch (e) {{ return {{}}; }}
 }}
 function writeWatch(st, o) {{ try {{ localStorage.setItem(WKEY(st), JSON.stringify(o)); }} catch (e) {{}} }}
-const baseNum = (n) => n.replace(/[A-Z]$/, "");
+const baseNum = (n) => n.replace(/(\\d)[A-Z]$/, "$1");
 function starBtn(st, k, label) {{
   const [session, num] = k.split("|"), on = `${{session}}:${{baseNum(num)}}` in readWatch(st);
   return `<button type="button" class="star" data-st="${{st}}" data-k="${{esc(k)}}" aria-pressed="${{on}}" aria-label="${{esc(`${{on ? "Remove" : "Star"}} ${{label}}${{on ? " from your bills" : ": follow it in Your bills"}}`)}}" title="${{on ? "Remove from your bills" : "Star: follow it in Your bills"}}">${{on ? "★" : "☆"}}</button>`;
@@ -1318,7 +1318,7 @@ def main(site):
             for st, (_, _, rows) in {**by, **us_by}.items():
                 for f, b, _, _ in rows:
                     if is_part(iid, b):
-                        parts[f"{f['state']}:{f['session']}:{re.sub(r'[A-Z]$', '', b[2])}"] = (b[9].get(iid) if len(b) > 9 else "") or ""
+                        parts[f"{f['state']}:{f['session']}:{re.sub(r'(?<=\d)[A-Z]$', '', b[2])}"] = (b[9].get(iid) if len(b) > 9 else "") or ""
             page, info, open_ = issue_page(issue, states, y, years, default, y > default, congress, thin_years, spans)
             open(os.path.join(site, "issues", iid, f"{y}.html"), "w", encoding="utf-8").write(page)
             if us_by:

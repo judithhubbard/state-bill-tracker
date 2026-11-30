@@ -28,7 +28,7 @@ def bills():
             if summ and summ[0] == "\x01": summ = title + summ[1:]
             if flags & 512 or flags & 256: continue
             num = vers[0][0] if vers else "?"
-            t = d["texts"].get(re.sub(r"[A-Z]$", "", num)) or ""
+            t = d["texts"].get(re.sub(r"(?<=\d)[A-Z]$", "", num)) or ""
             if isinstance(t, list): t = " ".join(x for x in t if isinstance(x, str))
             elif isinstance(t, dict): t = " ".join(str(v) for v in t.values() if isinstance(v, str))
             yield st, int(s), bool(d.get("current")), num, title, (f"{title}. {summ}", t), c[6][i]
