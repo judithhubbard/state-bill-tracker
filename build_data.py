@@ -134,6 +134,19 @@ def light_plausible(path):
         bills = json.load(gzip.open(path, "rt", encoding="utf-8")).get("bills") or []
     except (OSError, ValueError):
         return False
+    # A session with a sliver of the state's usual bills is a partial source file, not a short session (Virginia 2022 from
+    # the legacy LIS: 49 bills, its BILLS.CSV 363 rows of about 2,800, 2026-11-30). Short and fiscal sessions run 10% or
+    # more of the usual count (Oregon's 237 of 2,434, Arkansas's 188 of 970), so the line is 5% of the median.
+    others = []
+    for q in glob.glob(os.path.join(os.path.dirname(path), "light_*.json.gz")):
+        if q != path:
+            try:
+                others.append(len(json.load(gzip.open(q, "rt", encoding="utf-8")).get("bills") or []))
+            except (OSError, ValueError):
+                pass
+    if len(others) >= 2 and len(bills) < 0.05 * sorted(others)[len(others) // 2]:
+        print(f"   light {os.path.basename(path)}: {len(bills)} bills against the usual {sorted(others)[len(others) // 2]}: left out (a partial file)")
+        return False
     laws = sum(1 for r in bills if r.get("stage") == 5)
     one = sum(1 for r in bills if (r.get("stage") or 0) < 3 and (r.get("passedS") or r.get("passedA")))
     if STATE not in ("ne", "dc") and len(bills) > 300 and laws > 50 and not one:

@@ -104,7 +104,8 @@ in CLAUDE.md's launch checklist.
   - Held back as unreliable (build_data.py's light_plausible(): many bills past both houses with no outcome): MI 2019-20,
     VA 2018 and 2019 (the records stop before the governor's actions). Needs the outcomes from another source.
   - Never made: WI 2019 and 2021 (run 46527149912 queued 2026-11-30). TX 2017-18, AR 2017, FL 2017: no file named.
-  - Wrong but shown: VA 2022 has 49 bills. WV 2017: its site refuses GitHub's servers (emailed 2026-11-30).
+  - VA 2022: the legacy LIS's BILLS.CSV holds 363 rows of about 2,800 (49 bills); held back since 2026-11-30 by
+    light_plausible()'s partial-file rule; to come from LegiScan with 2015-16. WV 2017: its site refuses GitHub's servers (emailed 2026-11-30).
 - **Older history (2015-2022)** (2026-11-28; checked 2026-11-29): written and checked against official or press totals:
   CO 2017-22, FL 2018-22 (fixed: budget-project bills read as vetoes), PA 2017-21 (2017-20 from Open States' CSV files),
   IA 2017-21, WV 2018-22, WI 2015/2017, KY 2015-22. Maine 2015-21 fixed against the Laws of Maine statistics (states/me/light_fix.py).
