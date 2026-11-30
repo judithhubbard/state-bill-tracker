@@ -3543,12 +3543,71 @@ function aheadLine(b, inComm) {
 function budgetMatch(b) {
   const M = DATA.moneyFacts?.inBudget;
   const e = M && b.nums.map((n) => M[n]).find(Boolean);
-  if (!e) return null;
+  if (!e || (e[3] && e[3] > isoToday())) return null;
   const [num, part, line, signed] = e;
   const html = `<p class="t" data-inbudget>A similar measure is in the enacted budget (Part ${esc(part)} of ${esc(num)}${signed ? `, signed ${fmtDate(signed)}` : ""}): ${esc(line.replace(/;.*$/, ""))}.</p>`;
   // "Compare the two", folded: the Part's line and this bill's "What it does", and the budget bill on the Senate's site.
   const compare = (b) => `<details class="memo budcmp"><summary>Compare the two</summary><p class="m"><b>The budget (Part ${esc(part)} of ${esc(num)})</b><br>${esc(line.charAt(0).toUpperCase() + line.slice(1))}.</p><p class="m"><b>This bill</b><br>${esc(String(b.summary || b.title).slice(0, 600))}${String(b.summary || "").length > 600 ? "…" : ""}</p><p class="m"><a href="${esc(STATE.billUrl(num))}" target="_blank" rel="noopener" data-out="bill-text">${esc(num)} on the Senate's site ↗</a></p></details>`;
   return { num, part, html, compare };
+}
+// New York: a standalone bill whose idea is in an earlier print of the year's budget bills (DATA.moneyFacts.earlier,
+// states/ny/money.py's earlier(): the same rules as in_budget(), 96-100% right when read): the governor's budget (as
+// introduced, or the 30-day amendments) or a house's one-house budget. Only prints out by today count.
+// Before the budget passes: {html, when, compare, rows} (the measure line in place of the step, like budgetMatch(); rows
+// for moneyRows()). After: {html} when it was dropped ("It was in the governor's budget but not the final one."), else null.
+function budgetDraft(b, opp) {
+  const E = DATA.moneyFacts?.earlier, t = isoToday(), cur = t.slice(0, 4);
+  if (!E?.bills) return null;
+  const all = [...new Map(b.nums.flatMap((n) => E.bills[n] || []).filter((e) => e[4] <= t).map((e) => [`${e[0]}:${e[1]}`, e])).values()];
+  if (!all.length) return null;
+  const y = all.map((e) => e[1]).sort().pop(), es = all.filter((e) => e[1] === y), f = DATA.moneyFacts.budget?.[y] || {};
+  const has = (k) => es.find((e) => e[0] === k), yr = y === cur ? "" : `${y} `;
+  // "the governor's budget", "the Senate's budget", "both houses' budgets", "the governor's and the Senate's budgets".
+  const where = (ks) => {
+    const names = ks.map((k) => (k === "gov" ? "the governor's" : `the ${HOUSE[k]}'s`));
+    if (ks.length === 1) return `${names[0]} ${yr}budget`;
+    if (ks.length === 2 && !ks.includes("gov")) return `both houses' ${yr}budgets`;
+    if (ks.length === 3) return `the governor's and both houses' ${yr}budgets`;
+    return `${names.join(" and ")} ${yr}budgets`;
+  };
+  const in_ = ["gov", ...BOTH].filter(has);
+  if (f.passed && t >= f.passed) {
+    if (!b.nums.some((n) => (E.dropped?.[n] || []).includes(y))) return null;
+    return { html: `<p class="when">It was in ${where(in_)} but not the final one.</p>` };
+  }
+  const houses = BOTH.filter(has), out = BOTH.filter((h) => !has(h)), cite = houses.length ? houses.map(has) : [has("gov")];
+  const parts = cite.map((e) => `Part ${esc(e[3])} of ${esc(e[2])}`).join(" and ");
+  const Where = where(in_).replace(/^./, (c) => c.toUpperCase());
+  const html = `<p class="t" data-inbudget>${houses.length || (f.house && t >= f.house)
+    ? `${Where} ${in_.length > 1 ? "include" : "includes"} a similar measure (${parts}, ${fmtDate(cite[0][4])})${!houses.length ? ", but neither house's does" : ""}.`
+    : `A similar measure is in the governor's budget (${parts}, ${fmtDate(cite[0][4])}).`}</p>`;
+  const Ls = DATA.contacts?.leaders || {}, lt = (h) => (Ls[h] ? `the ${leaderTitle(Ls[h])}` : `the ${HOUSE[h]}'s leader`);
+  const due = `${y}-${STATE.budgetSeason?.due || "04-01"}`, dueText = t <= due ? `, due ${fmtDate(due)}` : ` (it was due ${fmtDate(due)})`;
+  const rows = [];
+  let when;
+  if (!(f.house && t >= f.house)) {
+    // The governor's budget is out; each house writes its own next.
+    when = `The governor proposed it. The Legislature and the governor decide the final budget${dueText}.`;
+    rows.push({ who: "reps", ask: ["keep it in your house's budget", "take it out of your house's budget"], role: "Represent you. Each house writes its own budget in March." });
+    rows.push({ who: "leaders", ask: ["keep it in your house's budget", "take it out of your house's budget"], role: "Decide what goes in each house's budget." });
+  } else {
+    // The one-house budgets are out: the house that left it out, and the governor and the leaders, who settle the final one.
+    const miss = out.length && houses.length ? `It isn't in the ${HOUSE[out[0]]}'s. ` : "";
+    when = `${miss}${EXEC.The}, ${lt(LOW)} and ${lt("S")} now settle the final budget${dueText}.`;
+    const lead = out.length ? out : BOTH;
+    rows.push({ who: "leaders", houses: lead, ask: [out.length ? "agree to it in the final budget" : "keep it in the final budget", "leave it out of the final budget"],
+      role: out.length && houses.length ? `Settle the final budget; the ${HOUSE[out[0]]}'s budget left it out.` : `Settle the final budget with ${EXEC.the}.` });
+    rows.push({ who: "gov", ask: [has("gov") ? "keep it in the final budget" : "agree to it in the final budget", "leave it out of the final budget"], role: "Settles the final budget with the leaders." });
+    const ow = out.length > 1 ? "your house's" : `the ${HOUSE[out[0]]}'s`;
+    if (out.length) rows.push({ who: "reps", houses: out, ask: [`press ${ow} leaders to agree to it in the final budget`, `press ${ow} leaders to leave it out of the final budget`], role: "Represent you." });
+    // (Whoever left it out first: the governor, when only the houses have it.)
+    if (!opp) rows.sort((a, b) => (/^agree/.test(b.ask[0]) && b.who !== "reps") - (/^agree/.test(a.ask[0]) && a.who !== "reps"));
+  }
+  // (2026-11-30, the owner: "similar" isn't "the same"; the sponsors know what the budget's version leaves out.)
+  rows.push({ who: "sponsors", ask: ["tell me how the budget's version compares with the bill", ""], role: "Sponsored it, and can say how the two compare.", plain: "Ask how the budget's version compares with the bill." });
+  const e = cite[0], line = E.parts?.[`${e[2]}:${e[3]}`] || "", label = e[0] === "gov" ? "The governor's budget" : `The ${HOUSE[e[0]]}'s budget`;
+  const compare = (b) => `<details class="memo budcmp"><summary>Compare the two</summary><p class="m"><b>${label} (Part ${esc(e[3])} of ${esc(e[2])})</b><br>${esc(line.charAt(0).toUpperCase() + line.slice(1))}.</p><p class="m"><b>This bill</b><br>${esc(String(b.summary || b.title).slice(0, 600))}${String(b.summary || "").length > 600 ? "…" : ""}</p><p class="m"><a href="${esc(STATE.billUrl(e[2], +y % 2 ? +y : +y - 1))}" target="_blank" rel="noopener" data-out="bill-text">${esc(e[2])} on the Senate's site ↗</a></p></details>`;
+  return { html, when: `<p class="when">${when}</p>`, compare, rows: opp ? rows.filter((r) => r.ask[1]) : rows };
 }
 // The money step's rows in "who to write to" (taGroups()), from moneyStep()'s specs; and the people they cover.
 function moneyRows(b, money, opp, P, mine) {
@@ -3559,15 +3618,15 @@ function moneyRows(b, money, opp, P, mine) {
     let g = null;
     if (r.who === "gov") g = { k: "gov", gov: true, label: EXEC.office, people: [] };
     else if (r.who === "leaders") {
-      const ps = BOTH.filter((h) => Ls[h]).map((h) => P(Ls[h].name, h));
+      const ps = BOTH.filter((h) => Ls[h] && (!r.houses || r.houses.includes(h))).map((h) => P(Ls[h].name, h));
       if (ps.length) g = { k: "m:leaders", label: `${ps.length > 1 ? "The leaders" : `The ${leaderTitle(Ls[ps[0].house])}`}, ${titledList(ps)}`, people: ps };
     } else if (r.who === "reps") {
-      const ps = mine.filter((x) => !r.house || x.house === r.house).map((x) => P(x.name, x.house));
+      const ps = mine.filter((x) => (!r.house || x.house === r.house) && (!r.houses || r.houses.includes(x.house))).map((x) => P(x.name, x.house));
       if (ps.length) g = { k: "m:reps", label: `${ps.length > 1 ? "Your legislators" : `Your ${MEMBER[ps[0].house]}`}, ${titledList(ps)}`, people: ps };
     } else if (r.who === "sponsors") {
       // Each house's prime sponsor (house-labeled by their titles when there are two).
       const ps = [...new Map(b.vers.filter((v) => v.sponsor).map((v) => [v.p[0], P(v.sponsor, v.p[0])])).values()];
-      if (ps.length) g = { k: "m:sponsors", label: `${ps.length > 1 ? "The sponsors" : "The sponsor"}, ${titledList(ps)}`, people: ps, subject: `${b.nums[0]} and the budget`, plainAsk: "Ask whether the budget covered everything in the bill, and what's left." };
+      if (ps.length) g = { k: "m:sponsors", label: `${ps.length > 1 ? "The sponsors" : "The sponsor"}, ${titledList(ps)}`, people: ps, subject: `${b.nums[0]} and the budget`, plainAsk: r.plain || "Ask whether the budget covered everything in the bill, and what's left." };
     } else if (r.who === "chair") {
       const c = chairOf(r.house);
       if (c) g = { k: "m:chair", label: `The chair, ${titledList([P(c, r.house)])}`, people: [P(c, r.house)] };
@@ -3882,6 +3941,14 @@ function planFor(b, stance = "support") {
     money = opp ? { season: "inBudget", rows: [{ who: "reps", ask: ["", `introduce a bill to change Part ${inBudget.part} of ${inBudget.num}`], role: "Represent you, and can introduce a bill to change it." }] }
       : { season: "inBudgetSupport", rows: [{ who: "sponsors", ask: ["tell me whether the budget covered everything in the bill, and what's left", ""], role: "Sponsored it, and knows what the budget left out." }] };
   }
+  // Its idea in the governor's or a house's budget, still being settled (New York, budgetDraft()): that, instead of the
+  // step, and asks about the budget; or, once the budget passed without it, a line saying so.
+  const draft = live && b.stage <= 2 && !b.partOf && !inBudget ? budgetDraft(b, opp) : null;
+  if (draft?.rows) {
+    what = draft.html + draft.when + draft.compare(b);
+    notes.length = 0;
+    money = { season: "draft", rows: draft.rows };
+  } else if (draft) what += draft.html;
   // A step taken while the Legislature wasn't meeting isn't progress (interimNote()); and what the break means for it.
   const gap = interimNote(b);
   if (gap?.row && !stalled && !stopped) what += `<p>${esc(gap.row)}</p>`;
