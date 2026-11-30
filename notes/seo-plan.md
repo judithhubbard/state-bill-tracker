@@ -6,7 +6,9 @@ For the owner to decide on; no code changed yet. Measured on the live site on 20
 
 **What the owner has set up (from her messages):** Google Search Console, statebilltracker.org verified as a Domain
 property (2026-11-23); a Googlebot 403 on /us/ (2026-11-27): the live test passed, she requested indexing and validated
-the fix (a one-off); sitemap.xml submitted 2026-11-29 (first status "Couldn't fetch": check it reads Success). Links she
+the fix (a one-off); sitemap.xml submitted 2026-11-29 (first status "Couldn't fetch": check it reads Success). albanybilltracker.org's forwarding pages carry a canonical link to
+their statebilltracker.org/ny/ page (since 2026-11-18, forward/page.html in the AlbanyBillTracker repo; checked live
+2026-11-30), so Google is told where each page moved. Links she
 has added: her Substack About page links to the site (2026-11-29).
 
 **Traffic is small and none of it comes from search yet.** GoatCounter, Oct 29 – Nov 28: about 200 page views.
