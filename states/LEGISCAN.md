@@ -7,6 +7,8 @@ Moved from CLAUDE.md (2026-11-19). Each state's own notes: states/tn, ok, me, ri
   counted on GitHub) into data/<st>/legiscan/<session_id>/. Converters read only those files, never the API.
   (Maine's robots.txt, read again 2026-11-19, bars only its search pages and LawMakerWeb: its laws' signing dates and
   chapters, which LegiScan lacks, come from their bill pages, states/me/laws.py; see states/me/NOTES.md.)
+  The budget is monthly (30,000 queries; unused queries don't carry over), so a quiet month's spare queries (about 29,000 in
+  November and December 2026) can go to one-time work such as the older years, paced inside that month (the owner, 2026-11-29).
   The budget (reworked 2026-11-13, before the January sessions): every run reads each running session's getMasterList
   (at most every 110 minutes since 2026-11-29, so hourly runs in busy hours read it every other run: 13 a day at most;
   status and last action for every bill, kept as the bill's "ml" in meta.json; `bills()` in legiscan_convert.py adds
