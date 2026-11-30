@@ -47,7 +47,9 @@ def lines_of(page):
     page = re.sub(r"(?s)<style.*?</style>|<script.*?</script>", "", page)
     text = html.unescape(re.sub(r"<(?:/p|br|/li|/div|/h\d|/tr)\s*/?>", "\n", page, flags=re.I))
     text = re.sub(r"<[^>]+>", " ", text)
-    return [re.sub(r"\s+", " ", l).strip() for l in text.split("\n") if l.strip()]
+    # (Reports before 2021 put a space before each heading's colon, "Summary of Bill :", "Appropriation :": without it,
+    # the summary ran on through the fiscal note and the testimony, 2026-11-29.)
+    return [re.sub(r"\s+:(?=\s|$)", ":", re.sub(r"\s+", " ", l).strip()) for l in text.split("\n") if l.strip()]
 
 
 def summary(page):
@@ -246,29 +248,9 @@ def label(name):
     return f"From the {house} bill {'analysis' if parts[1].endswith('A') else 'report'}."
 
 
-def main(session):
-    folder = os.path.join(P.DATA, str(session))
-    os.makedirs(folder, exist_ok=True)
-    path = os.path.join(folder, "reports.json")
-    try:
-        cache = json.load(open(path))
-    except (OSError, ValueError):
-        cache = {}
-    pick = reports(session)
-    todo = sorted({(n, dt, u) for _, dt, n, u in pick.values() if cache.get(n, {}).get("date") != dt or not cache[n].get("text")})
-
-    def one(item):
-        name, date, url = item
-        page = get(urllib.parse.quote(url, safe=":/"))
-        return name, date, (summary(page) if page else None)
-
-    with ThreadPoolExecutor(3) as pool:
-        for k, (name, date, text) in enumerate(pool.map(one, todo)):
-            if text is not None:
-                cache[name] = {"date": date, "text": text}
-            if k % 200 == 199:
-                json.dump(cache, open(path, "w"), ensure_ascii=False)
-    json.dump(cache, open(path, "w"), ensure_ascii=False)
+def statements(cache, pick):
+    """Bill key -> {"statement", "label"} from the reports read (cache: name -> {"date", "text"}) for the reports
+    picked (reports()), the export's lost characters put back. (Also states/wa/light.py's, for the older years.)"""
     # A few reports lost characters in the Legislature's export, written "?": a "fi", "ff" or "fl" ligature ("speci?c")
     # or a non-breaking space ("establish?rate"). Each is put back when the result is words the other reports use.
     words = {w for v in cache.values() for w in re.findall(r"[a-z]+", (v.get("text") or "").lower())}
@@ -295,6 +277,33 @@ def main(session):
         text = re.sub(r"(?m)^([A-Z][^.\n]{0,60}\.)\n(?=[A-Z])", r"\1 ", text)
         if text:
             out[key] = {"statement": text, "label": label(name)}
+    return out
+
+
+def main(session):
+    folder = os.path.join(P.DATA, str(session))
+    os.makedirs(folder, exist_ok=True)
+    path = os.path.join(folder, "reports.json")
+    try:
+        cache = json.load(open(path))
+    except (OSError, ValueError):
+        cache = {}
+    pick = reports(session)
+    todo = sorted({(n, dt, u) for _, dt, n, u in pick.values() if cache.get(n, {}).get("date") != dt or not cache[n].get("text")})
+
+    def one(item):
+        name, date, url = item
+        page = get(urllib.parse.quote(url, safe=":/"))
+        return name, date, (summary(page) if page else None)
+
+    with ThreadPoolExecutor(3) as pool:
+        for k, (name, date, text) in enumerate(pool.map(one, todo)):
+            if text is not None:
+                cache[name] = {"date": date, "text": text}
+            if k % 200 == 199:
+                json.dump(cache, open(path, "w"), ensure_ascii=False)
+    json.dump(cache, open(path, "w"), ensure_ascii=False)
+    out = statements(cache, pick)
     reported = len(out)
     # Bills with no report (none until a committee hears the bill): a lead quoted from the bill's text (billtext.py).
     from states.wa import billtext

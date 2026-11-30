@@ -59,3 +59,9 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   (/asp/passedbills/passedbills.asp?session=2025GS, allowed by robots.txt, one page a session) lists each law's "Laws of
   Utah Chapter". fetch.py keeps it as <year>/passedbills.html; convert.py's chapters(). 2024-26: every law has one.
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** after both passages a house has the other's changes on its concurrence calendar ("House/ placed on Concurrence Calendar" after "Senate/ to House with amendments") with no "CONCURRED"; a conference report adopted by one house alone (SB 213 of 2026: that house's); or, when the session ended first, the second house substituted or amended it before passing it ("House/ substituted", "House/ floor amendment", SB 186 of 2025). `conf` from refusals to concur or recede, conference committees, reports. 4 in 2025, 2 in 2026 (1 in conference). Checked: HB 98 of 2026, SB 213 of 2026, SB 186 of 2025.
+
+- **Older years' "What it does" (2026-11-30):** the developer API also serves the 2017-2022 General Sessions (older layout:
+  "generalprovisions", "hilightedprovisions"; 2015 and 2016 answer "Invalid request"). states/ut/light.py's `what()` reads
+  each bill (one request, a second apart) through convert.py's `what_it_does()`; `--what ut` adds it to the light files.
+  Sample (350 bills of 2019): 318 texts; issue matches 34 -> 67; 21 of 24 new matches right. The light-history workflow
+  passes UTAH_API_TOKEN.

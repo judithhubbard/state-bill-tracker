@@ -49,8 +49,9 @@ in CLAUDE.md's launch checklist.
   issues_recall.json recomputed after them (light_recall.py --write, 2026-11-29); again after New Mexico's.
 - **Older years' summaries, one request a bill** (later; 2026-11-29 measurement, states/LIGHT.md): WI (LRB analyses) and
   MI (fiscal analyses) written 2026-11-29, to run on GitHub (`what=true`, states/LIGHT.md); WV (drafters' notes) waits for
-  wvlegislature.gov to answer; NC (LAD summaries, 2 s delay), TX, MN, WA (bill reports),
-  UT (General Description in the text); also Montana's full titles (one PDF a bill, 10 s delay: about 5 hours a session).
+  wvlegislature.gov to answer; NC (LAD summaries), TX (analyses), MN (House Research), WA (bill reports) and UT
+  (General Description, developer API) written 2026-11-30, to run on GitHub (states/LIGHT.md: NC `redo=true`, the
+  others `what=true`; WA's precision is poor, 15 of 24: decide whether to run it); also Montana's full titles (one PDF a bill, 10 s delay: about 5 hours a session).
   Each could bring its older years from title-only recall (44-79%) to 83-95%.
   Rhode Island (2026-11-29): written, the Legislative Council's explanations from webserver.rilegislature.gov; run
   `gh workflow run light-history.yml -f state=ri -f what=true` (about 4 hours; run again if it stops). Oklahoma: its

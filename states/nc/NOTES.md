@@ -57,3 +57,12 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   underlined whole sentences count). Sections in data/nc/<session>/leads.json; texts.py adds the leads to
   texts_<session>.json for bills with no summary.
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** the second house adopted its committee substitute or an amendment ("Com Substitute Adopted", "Amend Adopted A1") between the first house's passage and its own, or the first house got the message "Special/Regular Message Received For Concurrence in S Com Sub" (or "... in H Amend"), and hasn't "Concurred In" since nor both houses adopted a conference report; `conf` from "Conf Com Appointed", conferees, reports. 18 in 2023-24 (5 in conference), 34 in 2025-26 (14). Left unmarked: S 378 and S 405 of 2025, passed by the House unchanged and refused by the Senate under Res. 2025-11. Checked on ncleg.gov: H 34 of 2025 ("Regular Message Received For Concurrence in S Com Sub"); from the record H 5 and H 38 of 2023.
+
+- **Older years' "What it does" (2026-11-30):** states/nc/light.py's `texts()` reads the Legislative Analysis Division's
+  summaries for the light sessions (2015-2021) as fetch.py's `summaries()` does for the full ones (each heard public bill's
+  list, /Legislation/Bills/Summaries/2015/H97, and the chosen PDF; 2015's are there), into the scratch folder's
+  texts_<session>.json, kept as each light record's `what`. There's no session-wide list, so it needs the bill pages: the
+  sessions are rewritten (`light-history.yml -f state=nc -f redo=true`), which also fixes the files written 2026-11-25
+  with the old local-bill rule (2019: 839 of 2,033 bills "local", most of them public bills "Containing Local
+  Appropriations", left out of the issue pages). Sample (110 heard public bills of 2019): 104 had a summary, 232 requests.
+  Precision of the new issue matches: 5 of 8 in that sample; 17 of 22 on 2023-26's summaries (the same documents).

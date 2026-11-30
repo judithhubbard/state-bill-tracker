@@ -93,3 +93,12 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   history (2019, Open States, no companions field) is paired by caption (`light_twins()`: one House and one Senate bill
   alone with their caption; on 2021-25 82-85% of these are identical companions, most others "Similar" ones such as HB 1
   and SB 1, the budget, and they find about 80% of the identical pairs): 7,547 bills -> 6,419, 1,367 laws + 6 = 1,373.
+
+- **Older years' "What it does" (2026-11-30):** states/tx/light.py's `what()` reads 2019's bill analyses (the light
+  session) from the FTP's own folder listings (analysis/html/<kind>/<group>/: 3,389 bills, 6,349 files), the latest
+  analysis of each, and texts.py's `statement()`; `--what tx 2019` adds them to the light file. Sample (400 bills): 390
+  statements; issue matches 35 -> 53. Of the new matches 15 of 18 were right (after issues.py's cannabis rule stopped
+  reading "THC", the Texas Historical Commission in these analyses, as the drug; wrong: a tips bill as minimum wage, two
+  passing mentions of human trafficking).
+  On 2026-11-30 (morning) ftp.legis.state.tx.us refused connections (port 21) after the sample was read the night before;
+  `what()` returns None (nothing written) when any listing fails, so run it once the FTP answers again.

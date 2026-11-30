@@ -75,6 +75,8 @@ jobs:
           # Only the sources that need a key: Indiana's API, and LegiScan (tn, ok, ri, vt, dc). Hooks never print them.
           INDIANA_API_KEY: ${{ secrets.INDIANA_API_KEY }}
           LEGISCAN_API_KEY: ${{ secrets.LEGISCAN_API_KEY }}
+          # (Utah's developer API: "What it does" for its older sessions, states/ut/light.py's what().)
+          UTAH_API_TOKEN: ${{ secrets.UTAH_API_TOKEN }}
         run: |
           set -u
           export LIGHT_KEEP="$HOME/light-keep"

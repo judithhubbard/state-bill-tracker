@@ -87,3 +87,11 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 - **The end-of-year return in the History (2026-11-23):** "By resolution, returned to Senate Rules Committee for third
   reading" (keyDates[3]) reads "Returned to the Senate Rules Committee when the 2025 session ended (has to pass again)"
   (profile.js's `resetLine()`), not the shared "Sent back to committee for the new year".
+
+- **Older years' "What it does" (2026-11-30):** states/wa/light.py's `what()` reads 2017-18's and 2019-20's bill reports
+  through texts.py (the web services' list, the report pages, `summary()`, `statements()`). Reports before 2021 put a
+  space before each heading's colon ("Summary of Bill :", "Appropriation :"), so `summary()` ran on through the fiscal
+  note and the testimony; `lines_of()` now closes it up (2021-22's reports read before keep their old text until read
+  again). Sample (450 reports of 2019-20): issue matches 80 -> 128, but only 15 of 24 new matches right: the reports are
+  long and name other things in passing ("Liquor and Cannabis Board" in liquor bills, homeless persons in lists, tenants
+  of data centers). The weakest of the five states.

@@ -310,6 +310,19 @@ what it read in the LIGHT_KEEP cache and commits each session as it's done.
 | West Virginia | drafters' notes | not done: www.wvlegislature.gov still drops connections (2026-11-29) | 70% (90% with them) |
 | Rhode Island 2015-22 | the Legislative Council's explanation at the end of each bill's text, webserver.rilegislature.gov (states/ri/light.py's `what()`: one PDF a record, 1 s apart, no LegiScan; about 1,500 a session, 25-30 min) | needs a GitHub run: `light-history.yml -f state=ri -f what=true` (about 4 hours, all eight) | sample (400 records of 2019, 250 of 2021): 96% get one; issue matches +16% (97 -> 113), 13 of 16 new right |
 | Oklahoma 2015-21 | each bill's long title from its text, through LegiScan (getBill + getBillText; oklegislature.gov bars all robots): legiscan.py's `read_old_texts()`, December 2026 only, laws first (states/ok/light_texts.py) | designed, not run: fills in during December's download runs, then `--what ok` locally | laws and vetoes, perhaps a little more, in December's ~7,500 queries (of ~30,900 for all) |
+| North Carolina 2015-21 | Legislative Analysis Division summaries, each heard public bill's list + PDF at the 2 s delay (states/nc/light.py's `texts()`, fetch.py's `summaries()`); no session-wide list, so no `--what` | code only: needs a rewrite, `-f redo=true` (also fixes the old local-bill flag: 2019 had 839 of 2,033 bills "local") | 2023-26: 67% -> 83%; sample 2019 (110 bills): 104 summarized; new matches 5 of 8 right (17 of 22 on 2023-26) |
+| Texas 2019 | bill analyses from the FTP's folder listings (states/tx/light.py's `what()`) | code only: `what=true` | 2023-26: 91% -> 98%; sample (400 bills): matches 35 -> 53, 15 of 18 new right |
+| Minnesota 2017-21 | House Research summaries: two lists a Legislature, then each PDF (states/mn/light.py's `what()`) | code only: `what=true` | 2023-26: 74% -> 90%; sample 2019 (832 bills, 240 summarized): 23 -> 46, 16 of 23 right |
+| Washington 2017-19 | bill reports through texts.py (states/wa/light.py's `what()`; texts.py's `lines_of()` fixed for pre-2021 headings) | code only: `what=true` | 2023-26: 62% -> 83%; sample 2019 (450 reports): 80 -> 128, only 15 of 24 right (long reports, passing mentions) |
+| Utah 2017-22 | General Description and Highlighted Provisions from the developer API (states/ut/light.py's `what()`, UTAH_API_TOKEN) | code only: `what=true` | 2023-26: 44% -> 94%; sample 2019 (350 bills): 34 -> 67, 21 of 24 right |
+
+The last five (2026-11-30) keep each document as it's read (states/light_cache.py, in LIGHT_KEEP), return None (nothing
+written) while over 2% are unread or after 25 failures in a row, and resume on the next run. Estimated with GitHub's
+slower pace (Michigan's analyses took about 14 s each there): NC a run per one or two sessions (bill pages about 70
+minutes a session, as its first runs, plus about 2,000-2,600 summary requests); TX 1-3 hours; MN up to 7 hours a
+Legislature; WA 1-4 hours a biennium; UT 15 minutes to 3 hours a session. Run each again until every session is committed.
+"2023-26" is the full sessions' recall with the staff text cut at 600 (test/issues/light_recall.py's B, staff texts only,
+not the leads quoted from bill texts); the samples are of the older session itself.
 
 Overall: 76% before, 80% with CT and MD, about 82% once the four reruns are in. Not done: Montana's full titles (one PDF a
 bill at a 10-second delay, about 5 hours a session); Georgia's, Montana's and Ohio's light records held only short titles.
