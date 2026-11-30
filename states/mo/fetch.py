@@ -377,12 +377,23 @@ def house_lists(year, state):
 def house_files(year, state, wanted, kind, label):
     """Reads each file in wanted ({key: (url, stamp)}) never read or whose stamp changed, missing ones first."""
     stamps = state.setdefault(kind, {})
+    read_at = state.setdefault(kind + "_read", {})  # when each file was last read (time.time())
     base = folder(year, "house", kind)
     missing = [k for k in wanted if not os.path.exists(os.path.join(base, k + ".xml"))]
     changed = [k for k in wanted if k not in missing and stamps.get(k) != wanted[k][1]]
+    # A batch rewrite: since 2026-11-30 the House's list gives every bill a new LastTimeRun at each export (all 2,037 of
+    # 2026 between 14:01 and 14:31), so the stamp no longer says what changed, and reading the changed ones in list order
+    # re-read the same first 146 bills every run. When nine in ten have a new stamp, read the ones read longest ago
+    # first and leave those read in the last 20 hours: each bill is then read about once a day.
+    batch = len(wanted) - len(missing) >= 50 and len(changed) >= 0.9 * (len(wanted) - len(missing))
+    if batch:
+        now = time.time()
+        fresh = [k for k in changed if now - read_at.get(k, 0) < 20 * 3600]
+        changed = sorted((k for k in changed if k not in fresh), key=lambda k: read_at.get(k, 0))
     todo = missing + changed
-    if todo:
-        log(f"{year} House {label}: {len(wanted)} listed; {len(missing)} never read, {len(changed)} changed")
+    if todo or batch:
+        log(f"{year} House {label}: {len(wanted)} listed; {len(missing)} never read, {len(changed)} changed"
+            + (f" (every stamp new: a batch rewrite; oldest read first, {len(fresh)} read in the last 20 hours wait)" if batch else ""))
     got = 0
     for k in todo:
         if out_of_time():
@@ -392,6 +403,7 @@ def house_files(year, state, wanted, kind, label):
             continue  # the last copy stays, and it's asked again next run
         save_text(page, os.path.join(base, k + ".xml"))
         stamps[k] = wanted[k][1]
+        read_at[k] = time.time()
         got += 1
         STATS[f"house {kind}"] += 1
         if got % 10 == 0:

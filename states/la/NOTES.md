@@ -85,3 +85,6 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   Protection Act") stay, above the digest: putting them after it would need a page change (the summary line always comes
   first). The keyword still gives topics.
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** "Received from the Senate with amendments" with no concurrence or conference report adopted by both since (`amended_by`; the house that sent it back last); `conf` from "refused to concur ... conference", conferees and reports. 5 in 2024 (3 in conference), 4 in 2025 (4), 4 in 2026 (4); checked HB 833, SB 47, SB 274 of 2024.
+- **Documents that never read (2026-11-30):** 27 of 2026's documents (likely scanned PDFs with no text) were asked for on
+  every run and never read; fetch.py's `documents()` now leaves a document alone after three failed reads (its count in
+  state.json's "failed"; delete it to retry). Digests, floor votes and committee votes were otherwise complete.

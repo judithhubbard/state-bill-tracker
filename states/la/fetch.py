@@ -520,6 +520,12 @@ def documents(year):
             elif PDFTOTEXT and not os.path.exists(os.path.join(folder, "docs", f"{d['doc']}.txt")):
                 todo.append(d)
     todo.sort(key=lambda d: failed.get(str(d.get("doc") or d.get("moi")), 0))  # ones that failed before go last
+    # A document that failed three times (a scanned PDF with no text, a vote page with no motions) is left alone: on
+    # 2026-11-30, 27 of 2026's were asked for every run and none ever read. (Delete its count in state.json to retry.)
+    gave_up = sum(1 for d in todo if failed.get(str(d.get("doc") or d.get("moi")), 0) >= 3)
+    todo = [d for d in todo if failed.get(str(d.get("doc") or d.get("moi")), 0) < 3]
+    if gave_up:
+        print(f"{year}: {gave_up} documents that failed three times left alone", flush=True)
     if not todo:
         return
     print(f"{year}: {len(todo)} documents to read", flush=True)

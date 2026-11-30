@@ -289,7 +289,9 @@ in CLAUDE.md's launch checklist.
 - South Dakota has no summaries; Rhode Island shows the General Assembly's one-line description (the Legislative Council's
   explanation would cost LegiScan queries: left out).
 - **Missouri** House bills' summaries, **Kansas** 2023-24 supplemental notes, **Louisiana** digests: their downloads
-  read these as extras, a little each run (checked 2026-11-14); they fill in over days. Check coverage in a week.
+  read these as extras, a little each run. Checked 2026-11-30: Kansas's 2023-24 notes complete (598); Louisiana's complete
+  but 27 unreadable documents (no longer retried); Missouri's House files were being re-read every run by a batch rewrite
+  (fixed: states/mo/NOTES.md). Watch Missouri's run times in January.
 - No summary exists in the sources: Alaska (decided 2026-11-08: the sponsor statement is an advocate's case),
   Arkansas, Massachusetts, Mississippi, Montana, Oklahoma, Maine, Vermont (LegiScan has bill texts, not summaries).
 

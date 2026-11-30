@@ -137,3 +137,9 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 - **Senators' page links (2026-11-30):** /Senators/Member/<district> answers 404 since the Senate's site changed, so every
   senator's link was broken; contacts.py now links /Senators/Member?id=<the Senate's member id>, the address the Senate's
   own list uses (fetch.py's `senators()` already reads it).
+- **A batch rewrite of the House's files (2026-11-30):** since that morning the House's BillList gives every bill a new
+  LastTimeRun at each export (all 2,037 of 2026 between 14:01 and 14:31 UTC), so every run found all of them "changed"
+  and, reading in list order within its time, re-read the same first 146 every run. fetch.py's `house_files()` now treats
+  nine in ten new stamps as a batch rewrite: it reads the bills read longest ago first and leaves those read in the last
+  20 hours (`<kind>_read` times in the House state file), so each bill is read about once a day. A real change waits up to
+  a day while the House rewrites everything; once its stamps mean something again, changed bills are read as before.
