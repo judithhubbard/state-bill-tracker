@@ -4,6 +4,14 @@ One list of open work. Dated chores for January 2027 are in the january-2027-che
 in CLAUDE.md's launch checklist.
 
 ## Open now (updated 2026-11-29; newest first; move items to "done" in the commit that does them)
+- **The money step, watch it live** (2026-11-30; states/ny/NOTES.md, states/ca/NOTES.md): New York's budget seasons first
+  show on bills in Finance and Ways and Means in January 2027 (prep: "include it in the executive budget", due Feb 1,
+  2027). Check on the live page in January that money.py finds the 2027 budget bills' days (exec, 30-day amendments,
+  one-house "B" prints, passage) and that `STATE.budgetSeason.testimony`'s addresses are still the hearings' (the
+  announcement comes in January). California's suspense lines first show in April 2027: check that the hearing's day
+  comes from the committee's hearing list. Not done, on purpose: predicting which NY bills will go to a money committee
+  (the memo's fiscal note: 55% precise, 30% recall) and budget asks for NY policy bills on budget subjects (needs the
+  budget Parts' text: recommendation 3). Next: recommendation 3, "in the budget" hints.
 - **Omnibus asks, the rest** (2026-11-30; CLAUDE.md "Acting on omnibus bills"): watch Minnesota's and Nebraska's first
   weeks in 2027 (the fact lines, the window, this session's omnibus named once it's introduced); group a bill now part of a
   moving omnibus with its target in the Watchlist and /your-bills/ (both say "Out of time" today, from endedOf()); Congress

@@ -767,6 +767,21 @@ notes before changing its code. Shared notes on the LegiScan states are in state
   The panel's tag "Omnibus bill" (with a tip; `OMNIBUS_TIP`) in place of "Budget bill"; its parts (Congress's sections,
   "Its main parts", "Every section") are bill_parts()'s, as before. data_check LOOKs at each session's count and a few
   titles.
+- **The money step in the bill panel (2026-11-30, the owner approved notes/budget-and-bills.md's recommendations 1 and 2):**
+  a state with states/<st>/money.py gets `DATA.moneyFacts` on its current page (build_data.py). New York
+  (states/ny/money.py: the budget's days from the budget bills; `STATE.budgetSeason`): a bill in Finance or Ways and
+  Means gets the step that fits the day (tracker.html's `budgetStep()`, from `holdUp()`): the governor's office from
+  October ("include it in the executive budget"), the budget hearings' testimony, the 30-day amendments and your
+  legislators until March (the hearings' testimony last, as a row for groups), your legislators and the leaders until the
+  one-house budgets, the governor and the leaders until it passes, a line about the veto risk in each of those
+  ("Bills that cost money usually wait for the budget. One can pass on its own, but the governor often vetoes it if its
+  cost isn't in the budget (57 of 140 vetoes in 2025 gave that reason)"); once it passes, one line ("If this bill's idea
+  isn't in it, it can still pass on its own before the session ends in June, but the governor often vetoes ...") and
+  only the chairs, the leader and your legislators (the veto counts: money.py's `vetoCost`). California (states/ca/money.py): a bill on a suspense file gets its hearing's day, the
+  committee's held share and the chair and your legislator (`suspenseStep()`); a policy-committee bill whose version is
+  marked fiscal gets one line about Appropriations ahead (`aheadLine()`). The rows are `moneyRows()` in `taGroups()`;
+  before passage they replace the money committee's own rows. Predicting NY money referrals and budget asks for policy
+  bills were measured and left out (states/ny/NOTES.md, the first NOTES.md for New York; states/ca/NOTES.md).
 - **Acting on omnibus bills (2026-11-30, the owner):** where bills become law inside a committee's omnibus bill, the panel
   says so and asks for it, for both sides. Measured from laws only (build_data.py's `omnibus_comms()`, in the stats part as
   `insights.omnibus`): a committee counts when 5 or more bills waiting in it became law inside a law that went through it in
