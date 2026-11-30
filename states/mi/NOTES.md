@@ -91,7 +91,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   (its MCL number from the anchor "sec_import_start_408_414") and only its new whole sentences count, not lone list items or
   definitions. The enacting sections are left out. `analyses()` in fetch.py runs it for the current session, at most 8
   minutes a run at one request a second (about 400 a run), laws first; sections in data/mi/<session>/leads.json. Michigan
-  amends in small phrases, so about 45% of leads only name the laws amended ("Amends MCL 408.414 and 408.414b.").
+  amends in small phrases, so about 45% of leads only named the laws amended ("Amends MCL 408.414 and 408.414b."): since
+  2026-11-30 those are left out (84 of 189 in the local 2025-26 cache; no "What it does" is better than a statute list).
 - **Older years' "What it does" (2026-11-29):** states/mi/light.py's `what()` reads each light session's fiscal agency
   analyses (2017-18, 2019-20, 2021-22; the light records come from Open States): the two folder listings, then for each
   bill number they name that the light file has, its newest document (a second or third only when the newest is a

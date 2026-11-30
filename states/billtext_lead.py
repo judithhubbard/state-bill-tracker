@@ -7,7 +7,9 @@ A state's reader turns a bill's text into sections (`Section` dicts, below); `le
   2. the opening sentence of each section that makes new law (WA's "NEW SECTION."), skipping definitions, severability,
      effective and expiration dates, short titles, codification and other boilerplate, at most four;
   3. when the bill only amends existing law, the whole sentences it adds (underlined in WA's text), else the sections
-     it amends ("Amends RCW 19.27.031 and 43.21C.035.").
+     it amends ("Amends RCW 19.27.031 and 43.21C.035."), only beside something else: a lead that would only name the
+     laws amended says nothing and is left out (2026-11-30: about 45% of Michigan's, Minnesota's "Amends Minn. Stat.
+     § 268B.185.").
 `statement()` writes them as "What it does" text (the intent as a paragraph, the rest as "• " lines, as other states'
 summaries write lists) with its source sentence. Only whitespace and section numbers are changed; a sentence too long
 to show is cut at a clause and ends with "…". `problems()` is what test/data_check.py checks: boilerplate, too long,
@@ -54,7 +56,15 @@ BOILER = re.compile(
     r"If any (?:provision|part|section|portion|clause|phrase) of this|The provisions of this act are severable|This act is severable|"
     r"(?:Captions|Part headings|Section headings|Subheadings|Headings) used in this|Nothing in this (?:act|section|chapter) (?:shall be|may be|is to be)? ?"
     r"construed|This act (?:shall|must|is to) be (?:liberally )?construed|This act applies (?:prospectively|retroactively)|"
-    r"This act is remedial|This act is retroactive|This act applies (?:to|for) taxes levied|If any part of this act is found to be in conflict with federal|"
+    r"This act is remedial|This act is retroactive|"
+    # AK's retroactivity clause, alone the lead of HB 62 of 2023 (2026-11-30): "If this Act takes effect after June 30,
+    # 2023, this Act is retroactive to June 30, 2023."
+    r"If (?:this act|(?:secs?\.|sections?) [^,]{1,40}) takes effect after [^,]{1,40}, [^.]{0,80}\bretroactive|"
+    r"(?:This act|(?:Secs?\.|Sections?) [^,.]{1,40}) (?:is|are) retroactive|"
+    # rules to carry the act out (AK: "The Department of Public Safety may adopt regulations necessary to implement the
+    # changes made by this Act.")
+    r"[^.]{0,160}\b(?:shall|may) adopt (?:any )?regulations (?:as )?(?:necessary|needed) to implement (?:the changes made by )?this (?:act|section)\b|"
+    r"This act applies (?:to|for) taxes levied|If any part of this act is found to be in conflict with federal|"
     # effective dates, expiration, emergency clauses
     r"This (?:act|section|chapter|subsection|amendatory act)(?:, except[^,]*,)? (?:takes|shall take|will take|is to take) effect|"
     r"(?:Sections?|Subsections?) [\d\w ,.()-]+ (?:of this act )?(?:takes?|shall take) effect|"
@@ -349,10 +359,9 @@ def statement(found, version="as introduced", shown=""):
     elif found["added"]:
         lines += [f"• {b}" for b in found["added"]]
         what.append("the changes it makes to existing law")
-    if not found["bullets"] and found["amends"]:
+    if not found["bullets"] and found["amends"] and lines:
+        # (beside the intent or the added sentences only: alone, a list of statute numbers says nothing)
         lines.append(f"Amends {join_cites(found['amends'])}.")
-        if not found["added"]:
-            what.append("the laws it amends")
     # Keep the whole under MAX_TOTAL: drop list items from the end.
     while len("\n".join(lines)) > MAX_TOTAL and sum(l.startswith("• ") for l in lines) > 1:
         k = max(i for i, l in enumerate(lines) if l.startswith("• "))
@@ -386,8 +395,8 @@ def problems(text, title):
     if len(text) > MAX_TOTAL:
         out.append("too long")
     lines = [l[2:] if l.startswith("• ") else l for l in text.split("\n") if l.strip()]
-    if lines and all(BOILER.match(unnumber(l)) for l in lines):
-        out.append("boilerplate")
+    if lines and all(BOILER.match(unnumber(l)) or l.startswith("Amends ") for l in lines):
+        out.append("boilerplate")  # (or only the laws it amends: "Amends MCL 408.414 and 408.414b.")
     body = [l for l in lines if not l.startswith("Amends ")]
     if body and words(" ".join(body)) <= words(title):
         out.append("repeats the title")

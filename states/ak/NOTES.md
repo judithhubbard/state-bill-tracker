@@ -67,7 +67,9 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   on latest first). The page is a line-numbered <pre> with CR line ends: "* Section 1." / "* Sec. 2." begin sections, "is
   amended by adding a new section/subsection to read:" is new law (its "Sec. 14.33.300. Catchline." is dropped), new wording
   in an amended section is bold-underlined and deleted wording [IN CAPITALS IN BRACKETS]. `states/billtext_lead.py` quotes
-  the opening sentence of each new section (or the sentences an amendment adds, else "Amends AS 14.17.500."); sections kept
+  the opening sentence of each new section (or the sentences an amendment adds; a lead that would only be "Amends AS 14.17.500." is left out since 2026-11-30,
+  as are the retroactivity clause, "If this Act takes effect after June 30, 2023, this Act is retroactive to June 30,
+  2023." (HB 62 of 2023's whole lead), and "may adopt regulations necessary to implement the changes made by this Act"); sections kept
   in data/ak/<first year>/leads.json, leads written to texts_<first year>.json. Hand check of 25 bills of 2025-26: 16
   informative, 3 partly (a Medicaid state-plan clause rather than the change), 6 only "Amends AS ...".
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** the second house sent it back with its changes (code 083) and the first hasn't concurred (026) nor both adopted a conference report; `conf` from 027-032, 058, 074 after it. 3 in 2023-24 (1 in conference), 4 in 2025-26 (2: HB 381, the House rejecting the report 19-19). Checked: HB 214 and HB 381 of 2025, HB 120 of 2023.

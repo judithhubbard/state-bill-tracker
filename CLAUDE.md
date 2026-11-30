@@ -692,7 +692,8 @@ notes before changing its code. Shared notes on the LegiScan states are in state
 - **"What it does" from a bill's own text (2026-11-22):** for bills with no official summary, `states/billtext_lead.py`
   quotes the bill as written, no AI: its statement of intent ("It is the intent of the legislature to ..."), the opening
   sentence of each section that makes new law (skipping definitions, effective dates, severability, short titles,
-  appropriation boilerplate), or the whole sentences an amendment adds (underlined), else "Amends RCW 59.12.040."; only
+  appropriation boilerplate), or the whole sentences an amendment adds (underlined) (since 2026-11-30 a lead that would only name the laws
+  amended, "Amends RCW 59.12.040.", is left out, and data_check counts one as boilerplate); only
   whitespace and section numbers change, a long sentence is cut at a clause with "…". Paragraph plus "• " lines (as other
   states' lists), label "From the bill's text as introduced: its statement of intent and the opening of its new sections."
   (worded for what's there). Shared readers: `paragraphs()` (HTML with underline/strike), `split()` at "SECTION 1." marks.

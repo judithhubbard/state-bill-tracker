@@ -178,8 +178,7 @@ in CLAUDE.md's launch checklist.
   AR/MS/ND/HI phones); NJ past vetoes' dates; "passed by voice vote" wording where no roll call exists (MA, ME, NH, VT,
   WI, Congress).
 - **Arizona "What it does"** from bill text: skipped (www.azleg.gov's 120-second delay: about 57 hours for 1,700 texts).
-  Michigan's leads often only name the laws amended (about 45%).
-- **Michigan, Minnesota "Amends ..." leads**, an Alaska lead that is only a retroactivity clause (HB 62): boilerplate rules.
+  Michigan's leads that only named the laws amended (about 45%) are left out since 2026-11-30.
 
 ## "What it does" (summaries)
 - **New York:** done 2026-11-14 for Senate bills and Assembly bills with a Senate twin (the purpose and summary of
