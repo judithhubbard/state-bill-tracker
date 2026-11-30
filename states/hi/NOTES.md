@@ -93,5 +93,6 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 
 ## Data access request (2026-11-24)
 The owner asked for direct access to capitol.hawaii.gov's bill records through the Senate IT help desk (she was given a
-login to its GLPI ticket system; the request is a ticket there). No answer as of 2026-11-24; replies arrive in the ticket.
+login to its GLPI ticket system; the request is ticket 10584:
+https://senatehelp.capitol.hawaii.gov/front/ticket.form.php?id=10584, log in at https://senatehelp.capitol.hawaii.gov/). No answer as of 2026-11-24; replies arrive in the ticket.
 Record any answer in notes/data-requests.md.
