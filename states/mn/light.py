@@ -12,22 +12,35 @@ session), so they're left out.
 import os, re, sys
 from collections import defaultdict
 from states import openstates_records as O
+from states import legiscan_records as LR
 
 SOURCE = O.SOURCE
-SESSIONS = [2017, 2019, 2021]
+# LegiScan's datasets (states/legiscan_records.py, CC BY 4.0) for the years no Open States file has (2026-11-30).
+LEGISCAN = {2015}
+SESSIONS = [2015, 2017, 2019, 2021]
+
+
+def source(session):
+    return LR.SOURCE if session in LEGISCAN else SOURCE
 
 
 def fetch(session, data):
+    if session in LEGISCAN:
+        return LR.fetch("mn", session, data)
     return O.fetch("mn", session, data)
 
 
 def records(session, data, P):
+    if session in LEGISCAN:
+        return LR.records("mn", session, data, P)
     return O.records("mn", session, data, P)
 
 
 def what(session, scratch, only=None):
     """{bill ("HF10"): House Research's newest summary of it} for the Legislature that began in `session` (`only`: a
     set of bills, for a sample)."""
+    if session in LEGISCAN:
+        return {}  # (LegiScan's description is the record's own "What it does")
     saved = sys.argv
     sys.argv = [saved[0]]  # (fetch.py reads a state filter from the command line when loaded)
     try:

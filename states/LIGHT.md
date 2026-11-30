@@ -374,9 +374,8 @@ panel) and an early year's note use "est"; a title-only state's asterisk uses "t
 - **Colorado, Florida, Pennsylvania** (states/co, fl, pa/light.py): Open States' bulk files, once the owner names them in
   light_bulk.json. Open States has files only from CO 2017A, FL 2018, PA 2017-18 (none earlier).
 - **No source found yet:** 2015-16 in CO, KS, MA, MI, MN, NE, SC, PA, MD, UT, AZ; 2015-17 in FL, TX (84th, 85th), AR,
-  WV; 2015 in HI; Maine's and Iowa's other gaps. Open States lists those sessions but has no bulk file for them. LegiScan
-  has datasets back to 2010 for every state, but a generic LegiScan-to-light reader for states whose converter reads
-  their own files doesn't exist (one getDataset a session, about 40 sessions).
+  WV; 2015 in HI; Maine's and Iowa's other gaps. Open States lists those sessions but has no bulk file for them.
+  (Filled from LegiScan's datasets on 2026-11-30: below.)
 - **Pennsylvania (2026-11-29):** 2017-18 and 2019-20 exist at Open States only as CSV exports; a "_csv_" name in
   light_bulk.json is downloaded from data.openstates.org/csv/latest/ and its tables (bills, bill_actions,
   bill_sponsorships, organizations, abstracts where present) built into the JSON files' bills (openstates_bulk.py's
@@ -417,3 +416,56 @@ the site also makes): NJ 518 added at 83% -> 306 at 95%; WA 305 at 79% -> 225 at
 opening) was too strict (NJ 221 at 100%, keeping 27%). States whose `what` is a short official summary (CT, MD, GA, OH,
 CA, UT, AL, NH ...) are unchanged: matched as their summary (on CT and MD the long rule would have cut recall from 99% to
 85-87%).
+
+## 2015-16 from LegiScan (2026-11-30, the owner's decision)
+
+The years no other source had (Open States' bulk files start in 2017 for most states) come from LegiScan's datasets (CC BY
+4.0) through a generic reader, `states/legiscan_records.py`: `fetch()` is states/legiscan_light.py's (one getDataset a
+LegiScan session, each zip kept and never asked for twice), `records()` turns the dataset's bills into light records with
+no state converter, as openstates_records.py does for Open States' files. Stages from LegiScan's progress events and
+status, checked against the history: a law is status 4 or an event 4, 7 or 8; a veto needs a bill that passed a house
+(LegiScan gives Florida's HB 455 of 2016, tabled, its companion SB 668's veto); a bill "enrolled" with no outcome is
+settled by the history's governor's lines, else stage 4 when a line sends it to the governor, else (where the session's
+histories have such lines) it died between the houses: Hawaii's "enrolled" includes the second house's amended passage
+before a failed conference (209 bills of 2015-16). Nebraska: passed on its "Passed on Final Reading" line (LegiScan's
+"enrolled" comes at Enrollment and Review), vetoes "Returned by Governor without approval", overrides "Passed
+notwithstanding objections of Governor" (LB 268 of 2015). Hawaii's second-year dataset repeats every carried-over bill with
+its whole history: the later copy is kept. Bills (Florida's claim bills too) and constitutional amendments only; the
+description is the summary in Virginia and Hawaii (the Legislature's own, as their other light files'), else `what` where
+it says more than the title; sponsors' parties from LegiScan's people; chapters from history lines ("Chapter 52 of the
+Acts of 2015", "Chapter No. 2015-12", Arkansas's "is now Act 4", Hawaii's "Act 165,", Michigan's "Assigned PA 123'15").
+Numbers as each state's other light files write them (`number()`: Colorado "HB15-1001", Utah "H.B.76", Virginia "HJ12",
+Florida "HB793"). Florida's hook leaves out 2017's appropriations project bills and pairs companions by its converter's
+companion_links()/twins(). A hook with several sources names each session's with `source(session)`; a hook whose
+`records()` returns None leaves that session to the converter (Arizona, Hawaii, Iowa, West Virginia's other years).
+
+Written locally from the datasets (53 queries: 19 getDatasetList, 34 getDataset, counted with legiscan.py's own counter
+in the worktree's data/legiscan/usage.json; the zips are in ~/.cache/statebilltracker/legiscan with taken.json). Against
+the official counts (laws / whole-bill vetoes):
+
+| state | session | bills | laws / vetoes | official |
+|---|---|---|---|---|
+| Arizona | 2015, 2016 | 1,164, 1,247 | 324 / 20, 374 / 14 | 324 / 20, 374 / 14 (azleg.gov summaries) |
+| Arkansas | 2015, 2016F, 2017, 2018F | 2,104, 278, 2,104, 263 | 1,289 / 1, 276 / 0, 1,127 / 3, 260 / 0 | Acts 1,289, 276, 1,127, 260; vetoes 1, 0, 3-4, 0 |
+| Colorado | 2015, 2016 | 682, 685 | 362 / 3 (+2 sent, no outcome), 385 / 2 | 364 / 3, 385 / 2 (Digest of Bills) |
+| Florida | 2015, 2016, 2017 | 1,355, 1,381, 1,469 | 220 / 7, 269 / 3, 230 / 11 | the same (citator stats) |
+| Hawaii | 2015-16 | 5,290 | 506 / 16 | Acts 243 + 263; 8 + 8 vetoes (SB 2077 then overridden in a special session) |
+| Iowa | 2015-16 | 2,012 | 246 / 1 (+34 sent 2016-05-04, no outcome in LegiScan) | 280 bill chapters (142 + 140, less two SJRs) / 1 |
+| Kansas | 2015-16 | 1,276 | 215 / 4 | 219 (two over a veto) / 4 |
+| Massachusetts | 2015-16 | 7,302 | 613 / 2 (+21 laid before the governor, no outcome) | 641 Acts and Resolves |
+| Maryland | 2015, 2016 | 2,236, 2,823 | 495 / 197, 735 / 99 | 495 / 197, 740 / 102 (vetoes mostly duplicative crossfiles, as 2017-22's) |
+| Michigan | 2015-16 | 3,369 | 827 / 9 (+4 no outcome) | 832 Public Acts / 9 |
+| Minnesota | 2015-16 | 7,671 | 179 / 4 (+HF 848, a pocket veto, no outcome) | 184 / 5 |
+| Nebraska | 2015-16 | 1,214 | 461 / 7 | 7 vetoes stood, 5 overridden (Journal); no law total found |
+| Pennsylvania | 2015-16 | 3,759 | 302 / 17 | no total found (Act 175 by Nov 21, 2016) |
+| South Carolina | 2015-16 | 1,811 | 269 / 3 | 306 Acts, joint resolutions included; 12 vetoes, 10 overridden |
+| Texas | 2015, 2017 | 6,488, 6,806 | 1,282 / 41, 1,161 / 50 | 1,282 / 41, 1,161 / 50 (LRL, HRO) |
+| Utah | 2015, 2016 | 766, 751 | 472 / 5, 423 / 3 | the same (le.utah.gov) |
+| Virginia | 2015, 2016, 2022 | 2,194, 2,213, 2,163 | 774 / 26, 776 / 35, 807 / 33 | the same (LIS statistics; joint resolutions apart) |
+| Washington | 2015-16 | 3,716 | 639 / 5 | 644 chapters with the special sessions; 5 vetoes stood (27 overridden) |
+| West Virginia | 2015, 2016, 2017 | 1,629, 1,913, 1,820 | 244 / 18, 255 / 21, 246 / 16 | 243-244 / 18, 254-255 / 21, 246 / 16 |
+
+Left as they are: bills LegiScan shows sent to the governor with no outcome (Iowa's 34, Massachusetts's 21, a few
+elsewhere) stay "no decision recorded" (stage 4), not laws by default. Topics come from LegiScan's committee names, which
+some states' tables don't name (Minnesota 2015-16: 31% with no topic). "What it does" from the states' own sources
+(Maryland's synopses, Utah's API, ...) isn't read for these years (the hooks' what() returns nothing for them).

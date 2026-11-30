@@ -22,7 +22,21 @@ def bulk(session):
     return str(session) in O.names("wv")
 
 
+# 2015-2017 from LegiScan's datasets (states/legiscan_records.py, CC BY 4.0; 2026-11-30): Open States has no file for them
+# and www.wvlegislature.gov refuses GitHub's runners. LegiScan's description is the bill's purpose statement, kept as
+# "What it does".
+LEGISCAN = {2015, 2016, 2017}
+
+
+def source(session):
+    from states import legiscan_records as LR
+    return LR.SOURCE if session in LEGISCAN else O.SOURCE if bulk(session) else SOURCE
+
+
 def records(session, data, P):
+    if session in LEGISCAN:
+        from states import legiscan_records as LR
+        return LR.records("wv", session, data, P)
     if bulk(session):
         return O.records("wv", session, data, P)
     for m in [k for k in sys.modules if k == "states.wv.convert"]:
@@ -33,6 +47,9 @@ def records(session, data, P):
 
 
 def fetch(session, data):
+    if session in LEGISCAN:
+        from states import legiscan_records as LR
+        return LR.fetch("wv", session, data)
     if bulk(session):
         return O.fetch("wv", session, data)
     saved = sys.argv

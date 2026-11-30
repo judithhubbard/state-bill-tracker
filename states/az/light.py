@@ -6,11 +6,26 @@ converter's Open States path). The owner names each file in states/az/light_bulk
 (2026-11-24) covers the current sessions' bills, not a back catalogue. Sponsors before 2023 aren't in states/az/
 people.json's roles, so the light records name them without parties; no chapter numbers (Open States has none)."""
 from states import openstates_light as O
+from states import legiscan_records as LR
 from states import window as W
 
 SOURCE = "Open States bulk session files (open.pluralpolicy.com/data/session-json/, public domain)"
 SESSIONS = list(range(2015, W.first_year()))
+# 2015 and 2016 from LegiScan's datasets (states/legiscan_records.py, CC BY 4.0; 2026-11-30): Open States has no bulk file
+# for them. Their records name sponsors with parties and the session laws' chapters.
+LEGISCAN = {2015, 2016}
+
+
+def source(session):
+    return LR.SOURCE if session in LEGISCAN else SOURCE
 
 
 def fetch(session, data):
+    if session in LEGISCAN:
+        return LR.fetch("az", session, data)
     return O.fetch_years("az", [session], data)
+
+
+def records(session, data, P):
+    """LegiScan's years; None for the others (the converter's Open States path)."""
+    return LR.records("az", session, data, P) if session in LEGISCAN else None

@@ -11,16 +11,27 @@ le.utah.gov's own pages (Crawl-delay 10).
     python3 states/light.py --what ut 2017 2018 2019 2020 2021 2022"""
 import re, sys
 from states import openstates_records as O
+from states import legiscan_records as LR
 
 SOURCE = O.SOURCE
-SESSIONS = [2017, 2018, 2019, 2020, 2021, 2022]
+# LegiScan's datasets (states/legiscan_records.py, CC BY 4.0) for the years no Open States file has (2026-11-30).
+LEGISCAN = {2015, 2016}
+SESSIONS = [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022]
+
+
+def source(session):
+    return LR.SOURCE if session in LEGISCAN else SOURCE
 
 
 def fetch(session, data):
+    if session in LEGISCAN:
+        return LR.fetch("ut", session, data)
     return O.fetch("ut", session, data)
 
 
 def records(session, data, P):
+    if session in LEGISCAN:
+        return LR.records("ut", session, data, P)
     return O.records("ut", session, data, P)
 
 
@@ -33,6 +44,8 @@ def light_num(num):
 def what(session, scratch, only=None):
     """{bill ("H.B.109"): its General Description and Highlighted Provisions} for the year's General Session (`only`: a
     set of the API's numbers, for a sample)."""
+    if session in LEGISCAN:
+        return {}  # (LegiScan's description is the record's own "What it does")
     from states.ut import fetch as F, convert as C
     if not F.token():
         print("ut: no UTAH_API_TOKEN; nothing read", flush=True)

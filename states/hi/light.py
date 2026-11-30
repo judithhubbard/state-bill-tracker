@@ -5,11 +5,26 @@ own 2023-26 bulk imports are. The owner names each year's file in states/hi/ligh
 ... "HI_2022_json_<id>.zip"; 2023's was named "HI_2023 Regular Session_json_<id>.zip"). capitol.hawaii.gov turns
 automated readers away (a request to the Legislature is open, 2026-11-24), so nothing is read there."""
 from states import openstates_light as O
+from states import legiscan_records as LR
 from states import window as W
 
 SOURCE = "Open States bulk session files (open.pluralpolicy.com/data/session-json/, public domain)"
 SESSIONS = list(range(2015, W.first_session(), 2))
+# 2015-16 from LegiScan's datasets, both years (states/legiscan_records.py, CC BY 4.0; 2026-11-30): Open States has no bulk
+# file for 2015. LegiScan's description is the Legislature's own, kept as the summary as Open States' abstracts are.
+LEGISCAN = {2015}
+
+
+def source(session):
+    return LR.SOURCE if session in LEGISCAN else SOURCE
 
 
 def fetch(session, data):
+    if session in LEGISCAN:
+        return LR.fetch("hi", session, data)
     return O.fetch_years("hi", [session, session + 1], data)
+
+
+def records(session, data, P):
+    """LegiScan's years; None for the others (the converter's Open States path)."""
+    return LR.records("hi", session, data, P) if session in LEGISCAN else None

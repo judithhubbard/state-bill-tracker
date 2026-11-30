@@ -9,21 +9,34 @@ a synopsis on nearly every bill; the site has no robots.txt), joined by bill num
 when it writes a session, and `python3 states/light.py --what md` for the files already written."""
 import json, re
 from states import openstates_records as O
+from states import legiscan_records as LR
 
 SOURCE = O.SOURCE
-SESSIONS = [2017, 2018, 2019, 2020, 2021, 2022]
+# LegiScan's datasets (states/legiscan_records.py, CC BY 4.0) for the years no Open States file has (2026-11-30).
+LEGISCAN = {2015, 2016}
+SESSIONS = [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022]
+
+
+def source(session):
+    return LR.SOURCE if session in LEGISCAN else SOURCE
 
 
 def fetch(session, data):
+    if session in LEGISCAN:
+        return LR.fetch("md", session, data)
     return O.fetch("md", session, data)
 
 
 def records(session, data, P):
+    if session in LEGISCAN:
+        return LR.records("md", session, data, P)
     return O.records("md", session, data, P)
 
 
 def what(session, data):
     """{bill number ("HB1"): the DLS synopsis} from the session's legislation.json; {} if it can't be read."""
+    if session in LEGISCAN:
+        return {}  # (LegiScan's description is the record's own "What it does")
     from states.md import fetch as F
     body = F.get(f"{F.SITE}/{session}RS/misc/billsmasterlist/legislation.json")
     if not body:

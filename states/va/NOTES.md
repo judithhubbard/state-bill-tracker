@@ -101,3 +101,10 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   their bills (937 and 1,204), so same-title pairs with no summary stay two records there (about 90 a year); 2018 and 2019
   are held off the site anyway (records that stop short of the governor).
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** from the bill's own history, never its twin's: the second house passed it "with substitute"/"with amendments" (or engrossed its own substitute or amendments first) and the first hasn't agreed; each later line in turn: "Senate substitute agreed to by House" ends it, "... rejected by House" or "Senate insisted on substitute" keeps it (HB 107 of 2024: amendments #1 and #2 agreed to, #3 rejected), a house that receded ends it; `conf` from conference lines. 13 in 2023 (12 in conference), 14 in 2024 (13), 7 in 2025 (6), 17 in 2026 (17). Unmarked: twins each passing its own house (HB 2046 and SB 1214 of 2025, HB 28 and SB 52 of 2026). Checked: HB 107 of 2024, HB 161 and HB 231 of 2026.
+- **Light history 2015, 2016 and 2022 from LegiScan (2026-11-30):** states/va/light.py reads them with
+  states/legiscan_records.py (states/LIGHT.md, "2015-16 from LegiScan"). 2022 was the legacy LIS's 2022 CSVs, but its
+  BILLS.CSV holds only 363 rows of about 2,800 bills (49 bills in the file; build_data.py's light_plausible() held it back);
+  it's now LegiScan's dataset: 2,163 bills and joint resolutions kept, 807 laws (chapters 1-807 less the joint
+  resolutions) and 33 vetoes, as the LIS's 2022 statistics (26 by the reconvened session, 7 on May 27). 2015: 774 laws, 26
+  vetoes; 2016: 776 and 35 (the LIS's statistics, joint resolutions apart). The summaries are LegiScan's copy of the
+  LIS's. 2018 and 2019 (Open States) are still held back.

@@ -9,24 +9,37 @@ here; allow 1-4 hours on GitHub. Each report is kept as it's read (states/light_
     python3 states/light.py --what wa 2017 2019"""
 import sys, urllib.parse
 from states import openstates_records as O
+from states import legiscan_records as LR
 
 SOURCE = O.SOURCE
-SESSIONS = [2017, 2019]
+# LegiScan's datasets (states/legiscan_records.py, CC BY 4.0) for the years no Open States file has (2026-11-30).
+LEGISCAN = {2015}
+SESSIONS = [2015, 2017, 2019]
+
+
+def source(session):
+    return LR.SOURCE if session in LEGISCAN else SOURCE
 # `what` is the opening of a long document (the bill report), so the issue pages match it as the full
 # sessions match "What it does" (twice, or the issue's own "body"), not once as a summary (build_data.py, 2026-11-30).
 WHAT_LONG = True
 
 
 def fetch(session, data):
+    if session in LEGISCAN:
+        return LR.fetch("wa", session, data)
     return O.fetch("wa", session, data)
 
 
 def records(session, data, P):
+    if session in LEGISCAN:
+        return LR.records("wa", session, data, P)
     return O.records("wa", session, data, P)
 
 
 def what(session, scratch, only=None):
     """{bill ("HB1003"): its report's summary} for the biennium (`only`: a set of bills, for a sample)."""
+    if session in LEGISCAN:
+        return {}  # (LegiScan's description is the record's own "What it does")
     saved = sys.argv
     sys.argv = [saved[0]]  # (fetch.py, which texts.py imports, reads its first year from the command line when loaded)
     try:
