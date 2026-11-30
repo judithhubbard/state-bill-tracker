@@ -16,6 +16,9 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   (`STATE.amendments`, topic "const"). Earlier sessions linked by the memo's "(Former HB 1934)", else the same official
   title and prime sponsor. Legislators (`contacts.py`): the member and committee feeds (phones, offices; majority chairs);
   emails from Open States (owner's decision 2026-10-31: the Senate's pages hide them behind an anti-collection script).
+  A member Open States has no email for gets their own site as the contact form (Open States' links: senatorpittman.com,
+  repwallen.com, repverobish.com on 2026-11-30). palegis.us's member pages answered 403 to a plain request. Rep. Tom
+  Jones (98) has no phone in the member feed.
   The 2,572 municipalities by district (`towns.py`); townships that share a name carry their county. Full-time
   Legislature (`floorVotesEnd: false`); the session ends November 30 of the even year; governor 10 days (calendar days: Art. IV, sec. 15
   excepts no Sundays), or 30 days after the session ends for a bill still waiting then.

@@ -21,6 +21,11 @@ AGENT = "statebilltracker.org (a nonprofit bill tracker; contact via github.com/
 PARTY = {"D": "Democratic", "R": "Republican", "U": "Unaffiliated"}
 
 
+def undegree(name):
+    """"Frances Jackson, PhD" -> "Frances Jackson"."""
+    return re.sub(r",?\s+(?:MD|M\.D\.|PhD|Ph\.D\.|DDS|DVM|Esq\.?|RN)$", "", name or "")
+
+
 def phone(p):
     d = re.sub(r"\D", "", p or "")
     return f"({d[:3]}) {d[3:6]}-{d[6:10]}" if len(d) == 10 else ""
@@ -46,7 +51,8 @@ def build(session):
         h = m["chamber"]
         sid = f"{h}:{int(m['district'])}"
         o = os_by.get((h, int(m["district"])))
-        if o and name_key(o["name"]).split()[-1:] != name_key(m["name"]).split()[-1:]:
+        # (A degree after the name, "Grant L. Campbell, MD", isn't the last name: three representatives had no email.)
+        if o and name_key(undegree(o["name"])).split()[-1:] != name_key(undegree(m["name"])).split()[-1:]:
             o = None
         bio = m.get("bio") or {}
         ph = phone(m.get("phone") or bio.get("mainPhone"))

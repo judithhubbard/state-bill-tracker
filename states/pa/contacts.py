@@ -77,11 +77,14 @@ def build(session):
             offices = [("Harrisburg", phone(f("CapitolAddress_Phone")))] + [
                 (re.sub(r",.*", "", f(f"District_{i}_CityStateZip")), phone(f(f"District_{i}_Phone"))) for i in (1, 2, 3)]
             offices = [o_ for o_ in offices if o_[1]]
-            links = [u for u in ((o or {}).get("links") or "").split(";") if u and "palegis" not in u]
+            # The member's own site (their caucus's: senatorpittman.com, repwallen.com), whose contact page is a form:
+            # used when Open States has no email (3 of 253 on 2026-11-30).
+            links = [u for u in ((o or {}).get("links") or "").split(";") if u and not re.search(r"palegis|legis\.state\.pa\.us", u)]
             parties.append(f("Party"))
             people[f"{h}:{d}"] = {
                 "name": name, "key": name_key(name), "id": int(mid.group(1)) if mid else None,
-                "party": PARTY.get(f("Party"), f("Party")), "email": (o or {}).get("email") or None, "form": None,
+                "party": PARTY.get(f("Party"), f("Party")), "email": (o or {}).get("email") or None,
+                "form": None if (o or {}).get("email") else (links[0] if links else None),
                 "phone": offices[0][1] if offices else None, "phones": [list(x) for x in dict.fromkeys(offices)],
                 "url": it.findtext("link"), "image": f("ImageSrc") or None,
                 "office": f"{f('CapitolAddress_Street1')}, Harrisburg".strip(", "), "position": None,
