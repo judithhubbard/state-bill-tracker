@@ -139,3 +139,14 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   phone. The House's roster (h_roster.pdf, a scan of July 2026) gives the six emails and three work phones; they're in
   contacts.py's `ROSTER_FILL` (read by eye, used only while the member file is empty). The other 19 list only a room there
   ("400 F"), no phone: 151 of 170 members have a phone. Check the table against a new roster after an election.
+- **Identical bills as one record (2026-11-30, the owner: state by state, 49 of 50 read right):** `twins()` in convert.py
+  (states/twins.py's same_words(), then choose() and merged()) pairs one House and one Senate measure of the year, of one
+  kind, whose long titles ("AN ACT TO AMEND SECTION 45-6-17, MISSISSIPPI CODE OF 1972, TO ...": every section and what it
+  does to it; spacing, case and punctuation aside) are the same word for word, the only two, introduced within 60 days of
+  each other. Mississippi's records name no companions (no field; no history line says "identical" or "companion"). On
+  GitHub's copy of 2026-11-30: 2023 48 pairs, 2024 84, 2025 55, 2026 68 (none introduced over 60 days apart, none left apart
+  by choose()); bills 2,999 -> 2,951, 3,390 -> 3,306, 3,329 -> 3,274, 3,631 -> 3,563; laws and vetoes unchanged (no pair
+  both became law or both vetoed). A random sample of 50 of 2024-26 read 2026-11-30 (scratchpad samp.py, seed 11): 50 the
+  same proposal (HB 1056 / SB 2418 of 2024, follow-up drug tests for officers; local bills, HB 4114 / SB 3389 of 2026,
+  Hattiesburg's tourism tax; bond bills, HB 912 / SB 3041 of 2026; HB 1668 / SB 2945 of 2025, the 211 helpline's
+  appropriation), and 15 of 2023 (seed 7): 15 (HB 1035 / SB 2657's introduced texts, the same salary schedule, checked).
