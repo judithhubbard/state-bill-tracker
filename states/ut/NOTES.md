@@ -65,3 +65,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   each bill (one request, a second apart) through convert.py's `what_it_does()`; `--what ut` adds it to the light files.
   Sample (350 bills of 2019): 318 texts; issue matches 34 -> 67; 21 of 24 new matches right. The light-history workflow
   passes UTAH_API_TOKEN.
+- **Contacts (2026-11-30):** email for every member and phones (work, cell, home) from the API; 6 representatives list no
+  phone there (Barlow, Fiefia, MacPherson, Roberts, Schultz, Ward) and their House pages show none either. Page links:
+  le.utah.gov/legislator/<id> answers 404 since le.utah.gov's change in November 2026 (every member's link was broken);
+  the roster's leglookup.asp now sends members to house.utleg.gov/rep/<id>/ and senate.utah.gov/sen/<id>/, which
+  contacts.py's `page_url()` uses.
