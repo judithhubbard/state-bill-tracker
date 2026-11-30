@@ -1,7 +1,8 @@
 """New York's budget calendar, read from the budget bills themselves (2026-11-30, the owner: notes/budget-and-bills.md).
 
-money_facts(recs) -> {"budget": {year: {"exec", "amend", "house", "passed"}}, "after": {year: [after, all]}}, put in the
-current session's page as DATA.moneyFacts (build_data.py); tracker.html's budgetStep() picks the ask that fits the day.
+money_facts(recs) -> {"budget": {year: {"exec", "amend", "house", "passed"}}, "after": {year: [after, all]}, "vetoCost",
+"bills" (by_bill(): each bill's matches with the budget's Parts)}, put in the current session's page as DATA.moneyFacts
+(build_data.py; "bills" goes in the shards); tracker.html's budgetStep() picks the ask that fits the day.
 
 - exec: the day the governor's budget bills were introduced (the executive budget: 2025-01-22, 2026-01-21).
 - amend: the 30-day amendments, the first day three or more of those bills were amended (2025-02-21, 2026-02-20).
@@ -80,7 +81,28 @@ def money_facts(recs, session=None):
                 elif LEFT.match(t) or t.startswith("PASSED"):
                     comm = None
     return {"budget": budget, "after": {y: v for y, v in after.items() if v[1] >= 100}, "vetoCost": veto_cost(session),
-            "inBudget": (ib := in_budget(recs)), "earlier": earlier(recs, session, budget, ib)}
+            "bills": by_bill(recs, (ib := in_budget(recs)), earlier(recs, session, budget, ib))}
+
+
+def by_bill(recs, enacted, early):
+    """{record index (as a string): {"e": [budget bill, Part, the Part's line, signed] (in_budget()), "d": [[stage, year,
+    print, Part, day, the Part's words], ...] (earlier()), "x": [years it was dropped from the final budget]}}. Only an
+    opened bill reads these, so the public pages carry them in each bill's shard (build_data.py's split_payload()), not
+    in the list part: about 75 KB a session."""
+    out = {}
+    for i, r in enumerate(recs):
+        e = next((enacted[n] for n in r["nums"] if n in enacted), None)
+        d, seen = [], set()
+        for n in r["nums"]:
+            for x in early["bills"].get(n, []):
+                if (x[0], x[1]) not in seen:
+                    seen.add((x[0], x[1]))
+                    d.append(x + [early["parts"].get(f"{x[2]}:{x[3]}", "")])
+        x = sorted({y for n in r["nums"] for y in early["dropped"].get(n, [])})
+        m = {k: v for k, v in (("e", e), ("d", d), ("x", x)) if v}
+        if m:
+            out[str(i)] = m
+    return out
 
 
 # ---- Standalone bills whose idea is in an enacted budget bill (2026-11-30, notes/budget-and-bills.md's recommendation 3).

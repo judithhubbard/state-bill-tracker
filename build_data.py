@@ -2454,6 +2454,11 @@ def split_payload(data, current=True, hooks=None):
         parts["towns"] = {"towns": lst.pop("towns"), **({"townCounties": lst.pop("townCounties")} if "townCounties" in lst else {})}
         lst["townsLater"] = True
     lst["split"] = True
+    # Each bill's matches with the budget's Parts (states/ny/money.py's by_bill()): only an opened bill reads them, so they
+    # go in its shard (the entry's 12th field), not the list part.
+    money = (data.get("moneyFacts") or {}).get("bills") or {}
+    if "moneyFacts" in lst:
+        lst["moneyFacts"] = {k: v for k, v in lst["moneyFacts"].items() if k != "bills"}
     if not cols:
         lst.update(cols=[], strings=T, rowsIn=[])
         parts["rows"] = {"title": [], "acts": [], "strings": []}
@@ -2522,13 +2527,13 @@ def split_payload(data, current=True, hooks=None):
     c, cs = _own_strings(T, lambda f: [cos(j, f) for j in range(n)])
     parts["cos"] = {"cos": c, "strings": cs}
     # The shards. Each bill: [index, number, title, history, summary, other sessions, votes, similar bills, veto
-    # message, co-sponsors, ROW_COLS]; then the similar bills they name that are in neither the shard nor the list part:
+    # message, co-sponsors, ROW_COLS, and its budget matches where it has any]; then the similar bills they name that are in neither the shard nor the list part:
     # [index, number, title], with its history and ROW_COLS where the panel's word for how far it got can depend on the
     # history (tracker.html's endedOf(): a state's endedNote for bills that haven't passed both houses, its heldAction for
     # bills in committee).
     num = lambda j: cols[17][j][0][0]
     entry = lambda j, f: [j, num(j), cols[0][j], acts(j, f), cols[1][j], cols[19][j], _map_votes(cols[22][j], f),
-                          cols[26][j], _map_veto(cols[28][j], f), cos(j, f), more(j, f)]
+                          cols[26][j], _map_veto(cols[28][j], f), cos(j, f), more(j, f)] + ([money[str(j)]] if str(j) in money else [])
     if not current:
         # A past session's page, rarely visited, has no shards: its parts and every bill's details (without the titles,
         # histories and ROW_COLS, which the rows part has) are one file, "more", and "bundle" names the parts in it.

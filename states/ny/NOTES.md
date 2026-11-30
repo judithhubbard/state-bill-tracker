@@ -65,8 +65,8 @@ The site never says a bill IS in the budget: a matched bill says "A similar meas
 
 ## "A similar measure is in the enacted budget" (2026-11-30, recommendation 3, the enacted budget first)
 
-states/ny/money.py's `in_budget()` puts `DATA.moneyFacts.inBudget` ({bill number: [budget bill, Part, the Part's line,
-signed]}) in the current page. A standalone bill matches a Part of an enacted Article VII bill of its session when one of
+states/ny/money.py's `in_budget()` gives each matched bill [budget bill, Part, the Part's line,
+signed] (in its shard: below). A standalone bill matches a Part of an enacted Article VII bill of its session when one of
 its act clause's subjects ("in relation to ...") is word for word one of the Part's (stop words aside, three words or
 more; boilerplate like "making conforming changes" left out), 40% or more of its title's or summary's opening words are in
 the Part's line in the budget bill's summary, the Part names no more than 5 subjects, the bill was introduced before the
@@ -97,7 +97,13 @@ change Part BB of S3006C". A bill not matched keeps the budget calendar's lines.
 
 ## The governor's budget and the one-house budgets (2026-11-30, the owner)
 
-`DATA.moneyFacts.earlier` (states/ny/money.py's `earlier()`): the same matching as `in_budget()`, on each Article VII
+Where they're kept: `by_bill()` puts each bill's matches ({e: the enacted Part, d: the earlier prints' [stage, year,
+print, Part, day, the Part's words], x: years dropped}) in the bill's shard (build_data.py's split_payload(); tracker.html's
+`moneyOf(b)`, from `DATA.moneyFacts.bills` on a Claude copy), since only an opened bill reads them. Measured on the 2025-26
+page: the list part went from 304 to 287 KB gzipped (it had carried 87 KB of matches before compression, 17 KB after), and
+the 102 shards grew by 22 KB in all (242 bills carry matches; the largest shard 49 KB).
+
+states/ny/money.py's `earlier()`: the same matching as `in_budget()`, on each Article VII
 budget bill's earlier prints. **Downloads:** states/ny/budget_prints.py asks the Senate's API for each Article VII bill
 (Senate and Assembly numbers, `/api/3/bills/<session>/<print>?view=no_fulltext`, about 50 KB) when it has a print the
 saved copy lacks, 2 seconds apart, and keeps each print's day and act clause in data/ny/budget_prints_<session>.json.gz

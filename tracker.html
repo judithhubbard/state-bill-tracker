@@ -3536,13 +3536,15 @@ function aheadLine(b, inComm) {
   const E = F.suspense[h]?.[h === origin ? "own" : "other"], past = E && Object.keys(E.days).sort().pop();
   return past ? `<p class="when">If it passes, it goes to Appropriations next, which decides most bills that cost money in one hearing in ${monthPart(E.days[past])}.</p>` : "";
 }
-// New York: a standalone bill whose idea is in an enacted budget bill's Part (DATA.moneyFacts.inBudget, states/ny/money.py's
+// New York: a standalone bill whose idea is in an enacted budget bill's Part (moneyOf(b).e, states/ny/money.py's
 // in_budget(): its act clause's subject word for word one of the Part's; about 98% right when read, 2023-26). Returns
 // {num, part, html} ("A similar measure is in the enacted budget (Part HH of S3006C, signed May 9, 2025): establishes
 // ..."), or null.
+// A bill's matches with the budget's Parts (states/ny/money.py's by_bill(): {e, d, x}): from its shard on the public site
+// (mergeShard()), from DATA.moneyFacts.bills on a Claude copy.
+const moneyOf = (b) => (b.money !== undefined ? b.money : DATA.moneyFacts?.bills?.[b.idx]) || null;
 function budgetMatch(b) {
-  const M = DATA.moneyFacts?.inBudget;
-  const e = M && b.nums.map((n) => M[n]).find(Boolean);
+  const e = moneyOf(b)?.e;
   if (!e || (e[3] && e[3] > isoToday())) return null;
   const [num, part, line, signed] = e;
   const html = `<p class="t" data-inbudget>A similar measure is in the enacted budget (Part ${esc(part)} of ${esc(num)}${signed ? `, signed ${fmtDate(signed)}` : ""}): ${esc(line.replace(/;.*$/, ""))}.</p>`;
@@ -3550,15 +3552,15 @@ function budgetMatch(b) {
   const compare = (b) => `<details class="memo budcmp"><summary>Compare the two</summary><p class="m"><b>The budget (Part ${esc(part)} of ${esc(num)})</b><br>${esc(line.charAt(0).toUpperCase() + line.slice(1))}.</p><p class="m"><b>This bill</b><br>${esc(String(b.summary || b.title).slice(0, 600))}${String(b.summary || "").length > 600 ? "…" : ""}</p><p class="m"><a href="${esc(STATE.billUrl(num))}" target="_blank" rel="noopener" data-out="bill-text">${esc(num)} on the Senate's site ↗</a></p></details>`;
   return { num, part, html, compare };
 }
-// New York: a standalone bill whose idea is in an earlier print of the year's budget bills (DATA.moneyFacts.earlier,
+// New York: a standalone bill whose idea is in an earlier print of the year's budget bills (moneyOf(b).d and .x,
 // states/ny/money.py's earlier(): the same rules as in_budget(), 96-100% right when read): the governor's budget (as
 // introduced, or the 30-day amendments) or a house's one-house budget. Only prints out by today count.
 // Before the budget passes: {html, when, compare, rows} (the measure line in place of the step, like budgetMatch(); rows
 // for moneyRows()). After: {html} when it was dropped ("It was in the governor's budget but not the final one."), else null.
 function budgetDraft(b, opp) {
-  const E = DATA.moneyFacts?.earlier, t = isoToday(), cur = t.slice(0, 4);
-  if (!E?.bills) return null;
-  const all = [...new Map(b.nums.flatMap((n) => E.bills[n] || []).filter((e) => e[4] <= t).map((e) => [`${e[0]}:${e[1]}`, e])).values()];
+  const E = moneyOf(b), t = isoToday(), cur = t.slice(0, 4);
+  if (!E?.d) return null;
+  const all = E.d.filter((e) => e[4] <= t);
   if (!all.length) return null;
   const y = all.map((e) => e[1]).sort().pop(), es = all.filter((e) => e[1] === y), f = DATA.moneyFacts.budget?.[y] || {};
   const has = (k) => es.find((e) => e[0] === k), yr = y === cur ? "" : `${y} `;
@@ -3572,7 +3574,7 @@ function budgetDraft(b, opp) {
   };
   const in_ = ["gov", ...BOTH].filter(has);
   if (f.passed && t >= f.passed) {
-    if (!b.nums.some((n) => (E.dropped?.[n] || []).includes(y))) return null;
+    if (!(E.x || []).includes(y)) return null;
     return { html: `<p class="when">It was in ${where(in_)} but not the final one.</p>` };
   }
   const houses = BOTH.filter(has), out = BOTH.filter((h) => !has(h)), cite = houses.length ? houses.map(has) : [has("gov")];
@@ -3605,7 +3607,7 @@ function budgetDraft(b, opp) {
   }
   // (2026-11-30, the owner: "similar" isn't "the same"; the sponsors know what the budget's version leaves out.)
   rows.push({ who: "sponsors", ask: ["tell me how the budget's version compares with the bill", ""], role: "Sponsored it, and can say how the two compare.", plain: "Ask how the budget's version compares with the bill." });
-  const e = cite[0], line = E.parts?.[`${e[2]}:${e[3]}`] || "", label = e[0] === "gov" ? "The governor's budget" : `The ${HOUSE[e[0]]}'s budget`;
+  const e = cite[0], line = e[5] || "", label = e[0] === "gov" ? "The governor's budget" : `The ${HOUSE[e[0]]}'s budget`;
   const compare = (b) => `<details class="memo budcmp"><summary>Compare the two</summary><p class="m"><b>${label} (Part ${esc(e[3])} of ${esc(e[2])})</b><br>${esc(line.charAt(0).toUpperCase() + line.slice(1))}.</p><p class="m"><b>This bill</b><br>${esc(String(b.summary || b.title).slice(0, 600))}${String(b.summary || "").length > 600 ? "…" : ""}</p><p class="m"><a href="${esc(STATE.billUrl(e[2], +y % 2 ? +y : +y - 1))}" target="_blank" rel="noopener" data-out="bill-text">${esc(e[2])} on the Senate's site ↗</a></p></details>`;
   return { html, when: `<p class="when">${when}</p>`, compare, rows: opp ? rows.filter((r) => r.ask[1]) : rows };
 }
@@ -8768,7 +8770,7 @@ function mergeShard(p, only) {
   const T = p.strings;
   // (Bills are found by index, or by number when the shard comes from a newer build than the list.)
   const find = (j, num) => (BILLS[j]?.nums[0] === num ? BILLS[j] : BILLS.find((x) => x.nums[0] === num));
-  for (const [j, num, title, acts, summary, hist, votes, similar, veto, cos, more] of p.b) {
+  for (const [j, num, title, acts, summary, hist, votes, similar, veto, cos, more, money] of p.b) {
     if (only && !only.has(baseNum(num))) continue;
     const b = find(j, num);
     if (!b || (only && b.full)) continue;
@@ -8780,6 +8782,7 @@ function mergeShard(p, only) {
     b.similar = b.idx === j ? decodeSimilar(similar) : [];
     b.vetoNote = decodeVeto(veto, T);
     setCos(b, cos, T);
+    b.money = money || null;  // (its budget matches: moneyOf())
     b._hay = null; b.full = true;
   }
   // The similar bills they name: titles, and histories where the panel's word for how far one got reads it (endedOf()).
