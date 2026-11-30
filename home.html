@@ -472,8 +472,10 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
 .mine .tt { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mine .where { grid-column: 1 / -1; color: var(--ink-2); font-size: 13px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 7px; }
 .mine .stg { white-space: normal; }
-/* "Open as a page" (/your-bills/) at the bottom of the "Your bills" list. */
-.mine .mpage { margin: 0 0 10px; padding: 0 2px; font-size: 13.5px; text-align: right; }
+/* "Open as a page" (/your-bills/) at the top of the "Your bills" list, staying there while the list scrolls (at the
+   bottom, a long list hid it: the owner, 2026-11-30). */
+.mine .mpage { position: sticky; top: -10px; z-index: 2; margin: -10px -10px 10px; padding: 8px 14px; font-size: 13.5px; text-align: right;
+  background: var(--paper); border-bottom: 1px solid var(--rule); border-radius: 10px 10px 0 0; }
 .mine .mpage a { color: var(--navy); font-weight: 600; }
 .new { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: var(--law-mark); color: #132a2e;
   font: 700 11px/1.6 var(--body); }
@@ -1644,8 +1646,8 @@ async function drawMine() {
   if (!shown.length) { sec.hidden = true; mineDrawn = ""; return; }
   const n = shown.reduce((t, x) => t + x[3], 0), fresh = shown.reduce((t, x) => t + x[4], 0);
   document.getElementById("mineCount").innerHTML = `· ${n} bill${n === 1 ? "" : "s"}${fresh ? ` <b>${fresh} new</b>` : ""}`;
-  const html = shown.sort((a, b) => a[0].localeCompare(b[0])).map((x) => x[2]).join("")
-    + '<p class="mpage"><a href="your-bills/">Open as a page</a></p>';  // /your-bills/ (lists_pages/yourbills.html)
+  const html = '<p class="mpage"><a href="your-bills/">Open as a page ›</a></p>'  // /your-bills/ (lists_pages/yourbills.html)
+    + shown.sort((a, b) => a[0].localeCompare(b[0])).map((x) => x[2]).join("");
   if (html !== mineDrawn) { document.getElementById("mineList").innerHTML = html; mineDrawn = html; }
   sec.hidden = false;
 }
