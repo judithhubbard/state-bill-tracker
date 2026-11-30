@@ -146,7 +146,8 @@ in CLAUDE.md's launch checklist.
   Show local laws only (no resolutions, land use, ceremonial items), council district maps for "Find your council
   member" (NYC Open Data), party features muted where councils are nonpartisan. Read each site's robots.txt and terms first.
 - **Follow up on data requests around 2026-12-08** (notes/data-requests.md): Utah, Tennessee, Oklahoma, Hawaii (ticket 10584),
-  Maine, Vermont (sent 2026-11-24, over the Thanksgiving weekend) and Rhode Island (2026-11-30). Remind the owner if none
+  Maine (sent 2026-11-24, over the Thanksgiving weekend) and Rhode Island (2026-11-30). (Vermont answered: key received
+  2026-11-30, in use.) Remind the owner if none
   has answered; Utah's matters most before January.
 - **SEO** (plan in notes/seo-plan.md; done 2026-11-28: bill addresses serve the tracker with the bill's text, bill
   sitemaps, Legislation markup, issue-page openings, legislator h1s, preview titles). Left: the owner's Search Console
