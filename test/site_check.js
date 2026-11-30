@@ -292,7 +292,10 @@ async function statePage(code, quick, counts, today, keyboard) {
     if (await noData("")) { report("Script errors", where, errors); return; }
 
     // 1. Freshness and the count of bills.
-    const info = await page.evaluate(() => ({ fetched: DATA.fetched, session: DATA.session, current: DATA.current, bills: BILLS.length,
+    // (Bill numbers, not records: joining a House and a Senate bill into one record, states/twins.py, keeps both numbers,
+    // and counting records read each new pairing as lost bills: TX, WA, FL, HI, MD on 2026-11-30.)
+    const info = await page.evaluate(() => ({ fetched: DATA.fetched, session: DATA.session, current: DATA.current,
+      bills: BILLS.reduce((n, b) => n + (b.nums?.length || 1), 0),
       label: document.getElementById("sessionLabel")?.textContent || "" }));
     const tz = TZ[code];
     const when = tz && zoned(info.fetched, tz);
