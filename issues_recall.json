@@ -5,8 +5,6 @@
   "al",
   "ar",
   "az",
-  "ca",
-  "ga",
   "ia",
   "ks",
   "mi",
@@ -18,7 +16,6 @@
   "nh",
   "nj",
   "nm",
-  "oh",
   "ok",
   "pa",
   "ri",
@@ -29,228 +26,228 @@
   "wv"
  ],
  "all": {
-  "est": 0.8,
-  "titles": 0.765
+  "est": 0.816,
+  "titles": 0.793
  },
  "issues": {
   "datacenters": {
-   "est": 0.87,
-   "titles": 0.866,
+   "est": 0.875,
+   "titles": 0.863,
    "n": 711
   },
   "pfas": {
-   "est": 0.892,
-   "titles": 0.824,
+   "est": 0.903,
+   "titles": 0.855,
    "n": 621
   },
   "ai": {
-   "est": 0.846,
-   "titles": 0.809,
+   "est": 0.859,
+   "titles": 0.818,
    "n": 1847
   },
   "kidsonline": {
-   "est": 0.669,
-   "titles": 0.648,
+   "est": 0.703,
+   "titles": 0.698,
    "n": 549
   },
   "phones": {
-   "est": 0.767,
-   "titles": 0.692,
+   "est": 0.781,
+   "titles": 0.719,
    "n": 217
   },
   "housing": {
-   "est": 0.688,
-   "titles": 0.57,
+   "est": 0.737,
+   "titles": 0.662,
    "n": 673
   },
   "minwage": {
-   "est": 0.763,
-   "titles": 0.703,
+   "est": 0.775,
+   "titles": 0.748,
    "n": 604
   },
   "repair": {
-   "est": 0.908,
-   "titles": 0.852,
+   "est": 0.916,
+   "titles": 0.858,
    "n": 240
   },
   "betting": {
-   "est": 0.809,
-   "titles": 0.786,
+   "est": 0.812,
+   "titles": 0.77,
    "n": 589
   },
   "drugcosts": {
-   "est": 0.756,
-   "titles": 0.704,
+   "est": 0.771,
+   "titles": 0.722,
    "n": 1213
   },
   "abortion": {
-   "est": 0.803,
-   "titles": 0.784,
+   "est": 0.811,
+   "titles": 0.806,
    "n": 1704
   },
   "firearms": {
-   "est": 0.885,
-   "titles": 0.876,
+   "est": 0.895,
+   "titles": 0.895,
    "n": 6372
   },
   "vouchers": {
-   "est": 0.77,
-   "titles": 0.779,
+   "est": 0.788,
+   "titles": 0.799,
    "n": 750
   },
   "voting": {
-   "est": 0.817,
-   "titles": 0.78,
+   "est": 0.828,
+   "titles": 0.798,
    "n": 6539
   },
   "immigration": {
-   "est": 0.762,
-   "titles": 0.729,
+   "est": 0.779,
+   "titles": 0.769,
    "n": 2729
   },
   "tenants": {
-   "est": 0.79,
-   "titles": 0.753,
+   "est": 0.812,
+   "titles": 0.798,
    "n": 3475
   },
   "proptax": {
-   "est": 0.85,
-   "titles": 0.84,
+   "est": 0.858,
+   "titles": 0.848,
    "n": 2757
   },
   "transgender": {
-   "est": 0.686,
-   "titles": 0.665,
+   "est": 0.709,
+   "titles": 0.702,
    "n": 1515
   },
   "dei": {
-   "est": 0.684,
-   "titles": 0.646,
+   "est": 0.697,
+   "titles": 0.69,
    "n": 461
   },
   "cannabis": {
-   "est": 0.899,
-   "titles": 0.881,
+   "est": 0.904,
+   "titles": 0.884,
    "n": 2972
   },
   "privacy": {
-   "est": 0.697,
-   "titles": 0.576,
+   "est": 0.725,
+   "titles": 0.599,
    "n": 613
   },
   "campaignfinance": {
-   "est": 0.797,
-   "titles": 0.722,
+   "est": 0.809,
+   "titles": 0.731,
    "n": 1596
   },
   "redistricting": {
    "est": 0.841,
-   "titles": 0.865,
+   "titles": 0.866,
    "n": 324
   },
   "paidleave": {
-   "est": 0.873,
-   "titles": 0.808,
+   "est": 0.876,
+   "titles": 0.811,
    "n": 763
   },
   "childcare": {
-   "est": 0.817,
-   "titles": 0.803,
+   "est": 0.826,
+   "titles": 0.817,
    "n": 2817
   },
   "ivf": {
-   "est": 0.842,
-   "titles": 0.857,
+   "est": 0.851,
+   "titles": 0.877,
    "n": 465
   },
   "fluoride": {
-   "est": 0.914,
-   "titles": 0.871,
+   "est": 0.926,
+   "titles": 0.893,
    "n": 75
   },
   "nuclear": {
-   "est": 0.836,
-   "titles": 0.821,
+   "est": 0.842,
+   "titles": 0.825,
    "n": 538
   },
   "wildfire": {
-   "est": 0.75,
-   "titles": 0.659,
+   "est": 0.791,
+   "titles": 0.685,
    "n": 909
   },
   "noncompete": {
-   "est": 0.86,
-   "titles": 0.852,
+   "est": 0.865,
+   "titles": 0.854,
    "n": 206
   },
   "strentals": {
-   "est": 0.863,
-   "titles": 0.854,
+   "est": 0.879,
+   "titles": 0.871,
    "n": 305
   },
   "water": {
-   "est": 0.705,
-   "titles": 0.702,
+   "est": 0.735,
+   "titles": 0.756,
    "n": 1232
   },
   "psychedelics": {
-   "est": 0.859,
-   "titles": 0.832,
+   "est": 0.88,
+   "titles": 0.872,
    "n": 188
   },
   "cryptoatm": {
    "est": 0.795,
-   "titles": 0.784,
+   "titles": 0.78,
    "n": 100
   },
   "medicaidwork": {
-   "est": 0.553,
-   "titles": 0.5,
+   "est": 0.568,
+   "titles": 0.556,
    "n": 67
   },
   "dst": {
    "est": 0.942,
-   "titles": 0.98,
+   "titles": 0.978,
    "n": 175
   },
   "books": {
-   "est": 0.628,
-   "titles": 0.56,
+   "est": 0.659,
+   "titles": 0.584,
    "n": 162
   },
   "medicaldebt": {
    "est": 0.818,
-   "titles": 0.742,
+   "titles": 0.756,
    "n": 248
   },
   "police": {
-   "est": 0.674,
-   "titles": 0.581,
+   "est": 0.698,
+   "titles": 0.624,
    "n": 670
   },
   "deathpenalty": {
-   "est": 0.739,
-   "titles": 0.758,
+   "est": 0.755,
+   "titles": 0.8,
    "n": 363
   },
   "vaccines": {
-   "est": 0.831,
-   "titles": 0.843,
+   "est": 0.835,
+   "titles": 0.858,
    "n": 1670
   },
   "unions": {
-   "est": 0.676,
-   "titles": 0.498,
+   "est": 0.722,
+   "titles": 0.579,
    "n": 1607
   },
   "initiatives": {
-   "est": 0.737,
-   "titles": 0.643,
+   "est": 0.789,
+   "titles": 0.701,
    "n": 401
   },
   "rcv": {
-   "est": 0.907,
-   "titles": 0.869,
+   "est": 0.911,
+   "titles": 0.87,
    "n": 240
   },
   "popularvote": {
@@ -259,108 +256,108 @@
    "n": 78
   },
   "utilityrates": {
-   "est": 0.6,
-   "titles": 0.47,
+   "est": 0.643,
+   "titles": 0.515,
    "n": 1318
   },
   "climate": {
-   "est": 0.717,
-   "titles": 0.569,
+   "est": 0.746,
+   "titles": 0.629,
    "n": 2228
   },
   "esg": {
-   "est": 0.771,
-   "titles": 0.809,
+   "est": 0.784,
+   "titles": 0.83,
    "n": 281
   },
   "religion": {
-   "est": 0.832,
-   "titles": 0.837,
+   "est": 0.846,
+   "titles": 0.848,
    "n": 300
   },
   "childlabor": {
-   "est": 0.775,
-   "titles": 0.724,
+   "est": 0.797,
+   "titles": 0.746,
    "n": 316
   },
   "protest": {
-   "est": 0.7,
-   "titles": 0.715,
+   "est": 0.718,
+   "titles": 0.75,
    "n": 252
   },
   "kratom": {
    "est": 0.934,
-   "titles": 0.912,
+   "titles": 0.906,
    "n": 246
   },
   "coverage": {
-   "est": 0.714,
-   "titles": 0.646,
+   "est": 0.726,
+   "titles": 0.671,
    "n": 1164
   },
   "assault": {
-   "est": 0.852,
-   "titles": 0.835,
+   "est": 0.866,
+   "titles": 0.847,
    "n": 4680
   },
   "homeless": {
-   "est": 0.845,
-   "titles": 0.756,
+   "est": 0.874,
+   "titles": 0.769,
    "n": 979
   },
   "incometax": {
-   "est": 0.758,
-   "titles": 0.779,
+   "est": 0.777,
+   "titles": 0.796,
    "n": 211
   },
   "homeinsurance": {
-   "est": 0.761,
-   "titles": 0.75,
+   "est": 0.778,
+   "titles": 0.758,
    "n": 710
   },
   "bail": {
-   "est": 0.874,
-   "titles": 0.883,
+   "est": 0.879,
+   "titles": 0.89,
    "n": 841
   },
   "overdose": {
-   "est": 0.762,
-   "titles": 0.712,
+   "est": 0.781,
+   "titles": 0.737,
    "n": 2030
   },
   "contraception": {
-   "est": 0.751,
-   "titles": 0.727,
+   "est": 0.758,
+   "titles": 0.765,
    "n": 530
   },
   "mentalhealth": {
-   "est": 0.716,
-   "titles": 0.669,
+   "est": 0.737,
+   "titles": 0.698,
    "n": 1305
   },
   "foodadditives": {
-   "est": 0.69,
-   "titles": 0.647,
+   "est": 0.72,
+   "titles": 0.709,
    "n": 133
   },
   "schoolmeals": {
-   "est": 0.858,
-   "titles": 0.805,
+   "est": 0.869,
+   "titles": 0.864,
    "n": 577
   },
   "plastics": {
-   "est": 0.904,
-   "titles": 0.852,
+   "est": 0.917,
+   "titles": 0.86,
    "n": 484
   },
   "heat": {
-   "est": 0.783,
-   "titles": 0.708,
+   "est": 0.814,
+   "titles": 0.789,
    "n": 65
   },
   "samesex": {
    "est": 0.725,
-   "titles": 0.717,
+   "titles": 0.69,
    "n": 100
   }
  }

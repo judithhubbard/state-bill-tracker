@@ -3,7 +3,7 @@
 One list of open work. Dated chores for January 2027 are in the january-2027-checks memory; the launch steps are
 in CLAUDE.md's launch checklist.
 
-## Open now (updated 2026-11-26; newest first; move items to "done" in the commit that does them)
+## Open now (updated 2026-11-29; newest first; move items to "done" in the commit that does them)
 - **Bill links with the sharer's side** (2026-11-29): "· with “I oppose”" beside "Copy link to share" (?side=oppose; the
   panel says "The person who shared this opposes it." and suggests that side). Left: the Function's fallback page (billPage)
   passes the side on by a small script; the watchlist's shared lists (/list/) already carry sides ("-"). Watch the
@@ -42,11 +42,9 @@ in CLAUDE.md's launch checklist.
   answers: delete data/nm/light_2015-2018, 2021, 2022 in git, `gh workflow run light-history.yml -f state=nm -f sessions="2015
   2016 2017 2018 2021 2022"`, look at a 2015 page, and compare 2017's vetoes with the press's 140-141 (if short, read "VETO."
   and "POCKET VETO." from the ActionText). The rerun now keeps each bill's fiscal impact report as its "What it does" (2026-11-29: they were read and dropped).
-- **Older years' "What it does" reruns** (2026-11-29; states/LIGHT.md "What it does in the older years"): CT 2015-21
-  and MD 2017-22 done locally. Still to run on GitHub (delete the files in git first: the workflow skips sessions already
-  there): California 2015, 2017, 2019; Georgia 2015, 2017, 2019, 2021; Ohio 2017, 2019 (and 2015, never written); New
-  Mexico with its rerun (item above, which now keeps the fiscal impact reports). Then `python3 test/issues/light_recall.py
-  <cache> --write` and commit issues_recall.json, so the issue pages' "about 1 in N missing" lines follow.
+- **Older years' "What it does" reruns** (2026-11-29; states/LIGHT.md "What it does in the older years"): done for CT
+  2015-21, MD 2017-22, CA 2015-19, GA 2015-21, OH 2015-19 (and FL/AL twins). Left: New Mexico with its rerun (item above).
+  issues_recall.json recomputed after them (light_recall.py --write, 2026-11-29); again after New Mexico's.
 - **Ohio 2015's four bills without versions** (2026-11-29): HB 3, HB 8, HB 18, SB 1 of the 131st (the API fails on their
   versions every time; states/oh/NOTES.md). SB 1 became law and shows as passed both houses. Settle each from an official
   source and add a documented correction.
