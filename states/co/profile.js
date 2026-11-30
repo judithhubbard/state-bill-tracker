@@ -31,15 +31,16 @@ const STATE = {
     return b.vers.map((v) => link(STATE.billUrl(v.p), `${esc(v.p)}: status, text, votes, fiscal notes and summary`)).join("<br>");
   },
 
-  // The regular session opens the second Wednesday of January and lasts at most 120 days (Colorado Constitution, Art. V,
-  // sec. 7). `dated` holds a year whose last day differs: 2027 convenes January 11, not the 13th (HJR26-1031), so its
-  // 120th day is May 10.
-  dated: { 2027: "2027-05-10" },
+  // The regular session opens no later than the second Wednesday of January and lasts at most 120 days (Colorado
+  // Constitution, Art. V, sec. 7). `opened` holds a year that opens earlier (2027: January 11, HJR26-1031, so its 120th
+  // day is May 10); `dated` a year whose last day differs.
+  opened: { 2027: "2027-01-11" },
+  dated: {},
   nth(year, month, weekday, nth) {
     const t = new Date(year, month - 1, 1); t.setDate(1 + ((weekday - t.getDay() + 7) % 7) + 7 * (nth - 1));
     return `${year}-${String(month).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
   },
-  opens: (year) => STATE.nth(year, 1, 3, 2),
+  opens: (year) => STATE.opened[year] || STATE.nth(year, 1, 3, 2),
   plusDays(iso, n) {
     const [y, m, d] = iso.split("-").map(Number), t = new Date(y, m - 1, d + n);
     return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;

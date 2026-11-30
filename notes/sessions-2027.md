@@ -88,3 +88,9 @@ cga.ct.gov, leg.wa.gov, legmt.gov, capitol.texas.gov, ilga.gov, ksrevisor.gov.
   drives governors' deadlines, "passed both houses" deadlines, the notice and How's calendar.
 - Crossover dates published for 2027 that no profile uses (no `originDeadline`): MD Mar 22, ND Feb 26, SD Feb 23, UT
   Mar 2, WY Feb 10, MS Feb 11, CO Mar 17, IA funnels Mar 5/Apr 2, OK Mar 25.
+
+**Decided 2026-11-30 (after this review):** Colorado: `opened` (2027: January 11) added to states/co/profile.js, so the
+notice, the calendar and the 120 days all count from it (the `dated` 2027 entry is no longer needed). Oregon: left as is:
+the profile's opening day is the organizational day (the second Monday, when members are sworn in; floor sessions begin
+the Tuesday after Martin Luther King Jr. Day), and its end, opens + 165, gave 2025's actual last day exactly (January 13 +
+165 = June 27, 2025). South Dakota's veto day, Nevada's days 103 and 110 and Alabama's estimate are still open.

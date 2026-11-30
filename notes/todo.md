@@ -117,8 +117,8 @@ in CLAUDE.md's launch checklist.
   meeting schedule (Jan 6); Wisconsin's session-schedule joint resolution (Jan 8); Washington's cutoff calendar and
   Vermont's crossover (Jan 15); Kansas deadlines, Minnesota committee deadlines, Oregon chamber deadlines, Texas rule
   deadlines, West Virginia's calendar, Indiana's rules (Jan 20); Arizona's Senate timeline (Jan 20); North Carolina's
-  and Arkansas's adjournment resolutions (Feb 15). Rules left for the owner (Oregon's opening day, Colorado's, South
-  Dakota's veto day, Nevada's days 103/110): notes/sessions-2027.md.
+  and Arkansas's adjournment resolutions (Feb 15). Rules still to settle (South Dakota's veto day, Nevada's days
+  103/110; Colorado's opening day fixed and Oregon's kept, 2026-11-30): notes/sessions-2027.md.
   (8) Leaders and governors still to enter on their days (checked again 2026-11-30; notes/january-2027-leaders.md has each):
   US Senate Democrats' leader (Dec 1), VT Speaker (Dec 5), KS Speaker (Dec 7), NE Speaker (Jan 6), TX Speaker (Jan 12), IL
   Speaker and NC Senate leader (Jan 13), Iowa's governor's day if the oath is Jan 15. Governors' contact pages by hand on
@@ -268,7 +268,6 @@ in CLAUDE.md's launch checklist.
 - **Contacts, left over** (2026-11-30, after the contacts pass: 9 states fixed). The owner's to decide: arkansashouse.org
   answers scripts with a Cloudflare challenge (it may have 32 representatives' missing phones); which members a page lists
   between the November election and January (DE, FL, SC, HI show outgoing members whose pages were cleared; DE's NOTES).
-  Ours: North Carolina's displayed names still end ", MD" / ", PhD" (data_check's degree check matches only "M.D."/"Ph.D.").
 - **Coverage audit gaps** (scratchpad report 2026-11-26, summarized): 
   older sessions' roll calls without names (MT, KS 2023; NY 2019-21; VA 2023-24; OH, TN, NV); contacts gaps (DE emails,
   AR/MS/ND/HI phones); NJ past vetoes' dates; "passed by voice vote" wording where no roll call exists: done 2026-11-30
