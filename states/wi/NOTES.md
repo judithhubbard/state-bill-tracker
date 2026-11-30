@@ -84,3 +84,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   5 seconds (SSL "unexpected EOF"), still 30 minutes later; GitHub's daily download succeeded that evening. If the
   workflow sees the same, stop and ask the owner (it may be a block).
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** the first house's "Received from Assembly amended and concurred in as amended, Assembly Amendment 1 adopted" (or the second house's own "Read a third time and concurred in as amended" when that line is missing, SB 134 of 2023-24) with no concurrence in those amendments since; `conf` from a committee of conference (none). 2 in 2023-24, 2 in 2025-26. And "Assembly Substitute Amendment 1 nonconcurred in" no longer reads as concurred (SB 179 of 2025-26). Checked: SB 134 and SB 402 of 2023, SB 179 of 2025.
+- **Contacts (2026-11-30):** email, Madison phone and website from the member lists. A member with no website (Kirsch,
+  Rivera-Wagner, Taylor in 2025-26) links to their page on docs.legis.wisconsin.gov (/<year>/legislators/<house>/<id>).

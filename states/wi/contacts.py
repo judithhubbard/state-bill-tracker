@@ -33,7 +33,11 @@ def build(session):
         people[sid] = {
             "name": name, "key": name_key(name), "id": m.get("id"), "party": PARTY.get(m.get("party"), m.get("party") or ""),
             "email": (m.get("email") or [None])[0], "form": None, "phone": phones[0] if phones else None,
-            "phones": [["Madison", p] for p in phones[:2]], "url": m.get("website") or None, "image": None,
+            "phones": [["Madison", p] for p in phones[:2]], "image": None,
+            # The member's own website, else their page on the Legislature's site (Kirsch, Rivera-Wagner and Taylor list
+            # no website: 2026-11-30).
+            "url": m.get("website") or (f"https://docs.legis.wisconsin.gov/{session}/legislators/{m.get('house')}/{m['id']}"
+                                        if m.get("id") and m.get("house") in ("assembly", "senate") else None),
             "office": ", ".join((m.get("office") or [])[:2]), "position": ", ".join(m.get("titles") or []) or None,
             "places": m.get("town") or "", "dataName": name,
         }
