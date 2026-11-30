@@ -47,9 +47,6 @@ in CLAUDE.md's launch checklist.
 - **Older years' "What it does" reruns** (2026-11-29; states/LIGHT.md "What it does in the older years"): done for CT
   2015-21, MD 2017-22, CA 2015-19, GA 2015-21, OH 2015-19 (and FL/AL twins). Left: New Mexico with its rerun (item above).
   issues_recall.json recomputed after them (light_recall.py --write, 2026-11-29); again after New Mexico's.
-- **Ohio 2015's four bills without versions** (2026-11-29): HB 3, HB 8, HB 18, SB 1 of the 131st (the API fails on their
-  versions every time; states/oh/NOTES.md). SB 1 became law and shows as passed both houses. Settle each from an official
-  source and add a documented correction.
 - **Older years' summaries, one request a bill** (later; 2026-11-29 measurement, states/LIGHT.md): WI (LRB analyses) and
   MI (fiscal analyses) written 2026-11-29, to run on GitHub (`what=true`, states/LIGHT.md); WV (drafters' notes) waits for
   wvlegislature.gov to answer; NC (LAD summaries, 2 s delay), TX, MN, WA (bill reports),
@@ -62,8 +59,9 @@ in CLAUDE.md's launch checklist.
   at the month's end copy data/ok/light_texts.json over (copy-data.yml, state=legiscan), `python3 states/light.py --what
   ok`, commit. Also: Rhode Island's full sessions could show the same explanations as "What it does" (now LegiScan's
   one-line description; line 180's "would cost LegiScan queries" no longer holds).
-- **Trends** (2026-11-29): New Mexico (redo after its 2019-20 history), Arkansas (fiscal sessions zero every subject:
-  compare regular sessions only in trends()), DC. (Florida's older history fixed 2026-11-29: states/fl/NOTES.md.)
+- **Trends** (2026-11-29): New Mexico (redo after its 2019-20 history). (Florida's older history fixed 2026-11-29:
+  states/fl/NOTES.md; Arkansas done 2026-11-29 with `TRENDS_KIND`, regular sessions only; DC checked again, still empty:
+  notes/trends.md.)
 - **Older history (2015-2022)** (2026-11-28; checked 2026-11-29): written and checked against official or press totals:
   CO 2017-22, FL 2018-22 (fixed: budget-project bills read as vetoes), PA 2017-21 (2017-20 from Open States' CSV files),
   IA 2017-21, WV 2018-22, WI 2015/2017, KY 2015-22. Maine 2015-21 fixed against the Laws of Maine statistics (states/me/light_fix.py).
