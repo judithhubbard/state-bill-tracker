@@ -69,3 +69,9 @@ Moved from CLAUDE.md (2026-11-19). Each state's own notes: states/tn, ok, me, ri
   converter's `timezone = P.TIMEZONE`; the District's passes it), as every other state's stamp and build_data.py's
   `last_checked()`. It was UTC, so the pages' "updated" time ran four to six hours ahead (the site check: "DC: 'updated'
   time 2026-11-23 12:48 is in the future"; it was 7:48 a.m. Eastern).
+- **Old bill texts, December 2026 only (2026-11-29, the owner: December's queries are spare and don't carry over):**
+  `read_old_texts()` in legiscan.py, after the bills and supplements, reads Oklahoma's light-history long titles
+  (states/ok/light_texts.py, states/ok/NOTES.md): getMasterList once per old session, then getBill + getBillText a bill,
+  laws first, within the day's paced allowance and counted in it, only while the month is `OLD_TEXT_MONTH` ("2026-12")
+  and under `OLD_TEXT_TOTAL` (20,000) in all (usage.json's "oldTexts"). January's budget is untouched. Rhode Island's
+  older years need none: their explanations come from webserver.rilegislature.gov (states/ri/NOTES.md).
