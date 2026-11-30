@@ -1,5 +1,5 @@
 """Identical House and Senate bills as one record (Virginia's first, 2026-11-26; Texas, Maryland, Florida and Alabama
-2026-11-29). Members file the same bill in both houses; the owner's choice is to count each pair once and say so, as New
+2026-11-29; Iowa, Washington and Missouri 2026-11-30, through pair_up()). Members file the same bill in both houses; the owner's choice is to count each pair once and say so, as New
 Jersey's identical bills and New York's same-as bills already are. Each state finds its pairs from its own record (a
 companion field, a substitution line, a summary saying so: the converter's twin code), and this module makes them one
 record:
@@ -92,7 +92,9 @@ def merge_twins(a, b):
             "first": min(filter(None, [a["first"], b["first"]]), default=a["first"]),
             "last": max(filter(None, [a["last"], b["last"]]), default=a["last"]),
             "cosp": max(a.get("cosp") or 0, b.get("cosp") or 0),
-            "keyDates": [joined(0, "first"), joined(1, "all"), joined(2, "all"), "",
+            # (The fourth, a passage undone between a two-year session's years, is the lead's own: Washington's
+            # end-of-year return to the Rules Committee. Empty in the other states that pair.)
+            "keyDates": [joined(0, "first"), joined(1, "all"), joined(2, "all"), a["keyDates"][3],
                          a["keyDates"][4] or b["keyDates"][4], a["keyDates"][5] or b["keyDates"][5], a["keyDates"][6]],
             "votes": votes, "firstComms": (a.get("firstComms") or []) + (b.get("firstComms") or []),
             "vers": a["vers"] + b["vers"],
@@ -141,3 +143,49 @@ def same_title_pairs(recs):
 def words_of(recs, index):
     """number -> (title, summary) for choose()."""
     return {p: (recs[i]["title"] or "", recs[i].get("summary") or recs[i].get("simText") or "") for p, i in index.items()}
+
+
+UNLIKE_LOOK = 0.2
+
+
+def pair_up(state, session, links, recs, index, mutual=True):
+    """The records and index with each pair the state's record names as one record (Iowa, Washington and Missouri,
+    2026-11-30). links: number -> numbers it names as its companion in the other house (any of a record's numbers; each
+    is taken to its record's first number). A pair is a House and a Senate record that each name the other (or, with
+    mutual=False, one names the other: Missouri's Senate summaries) and no other record of the other house, nor named by
+    another; then choose()'s rules. STATS gets the counts, and "unlike": chosen pairs whose titles and summaries share
+    almost no words (alike() under UNLIKE_LOOK), a sign the link or a record is wrong (Washington's House bills holding an
+    initiative of the same number, found this way)."""
+    first = lambda n: recs[index[n]]["nums"][0] if n in index else None
+    named = {}
+    for p, qs in links.items():
+        a = first(p)
+        if a is None:
+            continue
+        for q in qs:
+            b = first(q)
+            if b is not None and b != a and b[0] != a[0]:
+                named.setdefault(a, set()).add(b)
+    st = {"pairs": 0, "oneway": 0, "several": 0, "apart": 0}
+    back = {}
+    for p, qs in named.items():
+        for q in qs:
+            back.setdefault(q, set()).add(p)
+    cands = set()
+    for p, qs in named.items():
+        for q in qs:
+            if mutual and p not in named.get(q, ()):
+                st["oneway"] += 1
+            elif len(qs) > 1 or len(back.get(q, ())) > 1 or len(named.get(q, ())) > 1 or len(back.get(p, set()) - {q}) > 0:
+                st["several"] += 1
+            else:
+                cands.add(tuple(sorted((p, q))))
+    info = {r["nums"][0]: (r["stage"], sum(len(v.get("actions") or []) for v in r["vers"][:1])) for r in recs}
+    words = words_of(recs, index)
+    pairs = choose(sorted(cands), info, words)
+    st["pairs"], st["apart"] = len(pairs), len(cands) - len(pairs)
+    unlike = [f"{a}/{b}" for a, b in pairs if alike(words[a], words[b]) < UNLIKE_LOOK]
+    if unlike:
+        st["unlike"] = f"{len(unlike)}, e.g. {', '.join(unlike[:4])}"
+    STATS[(state, session)] = st
+    return merged(recs, pairs) if pairs else (recs, index)

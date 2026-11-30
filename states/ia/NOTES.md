@@ -21,8 +21,9 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   filed the first is the first sponsor for linking). Study bills never introduced aren't shown (drafts, not bills; about
   1,000 a General Assembly); a study bill's history joins its bill's record when read (2023-24 from Open States; 2025-26's
   only from pages, so most 2025-26 committee bills start "On the House calendar" with the committee as sponsor and its
-  approval inferred). Companions stay separate records: "Substituted for HF 163." / "SF 583 substituted." then "Withdrawn."
-  (`STATE.endedNote()`: "Replaced by SF 583"; also "Withdrawn" and floor defeats). The history: "Introduced, referred to X"
+  approval inferred). Companions are one record since 2026-11-30 (below): "Substituted for HF 163." / "SF 583 substituted."
+  then "Withdrawn." (`STATE.endedNote()`: "Replaced by SF 583", read from the record's own first version only, so never
+  on a pair; also "Withdrawn" and floor defeats). The history: "Introduced, referred to X"
   (a member's bill), "Introduced, placed on [Appropriations | Ways and Means] calendar" (a committee's bill: on the floor),
   "Subcommittee: A, B and C" / "Subcommittee Meeting: 02/19/2025 8:30AM Room 217" (`agendas()` lists upcoming ones) /
   "Subcommittee recommends passage"; "Committee report, recommending [amendment and] passage" + "Committee vote: Yeas, 20.
@@ -117,3 +118,14 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   vetoes). Some PDFs carry an old OCR layer: run-together words ("ofveterans", "2782,an Act") are read again by OCR
   (`garbled()`), "1 hereby" is fixed. Only three were read by hand (HF 383, SF 388, HF 2782); the rest fill in on the runs.
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** what sent it back after the last passage names whose changes it carries ("Back in the House with the Senate's changes (H-8334)", "The Senate's amendment H-1287 came back for the House to agree to", a house agreeing "with further changes"), with no plain agreement or passage again since; `conf` from a conference committee or its report. 9 in 2023-24, 10 in 2025-26 (none in conference). Checked: HF 940 and HF 530 of 2025 (House refused to concur), HF 1037 of 2025.
+- **Companions are one record (2026-11-30, as Virginia's; states/twins.py's `pair_up()`).** A House and a Senate File with
+  the same text ("(C) SF 583" on the bill's page). `twins()` in convert.py reads the lines record() writes from the
+  substitution ("Took the place of its companion, HF 163", "Replaced by its companion, SF 583") and from "attached to
+  companion SF 583" ("On the Senate calendar with its companion, ..."): a pair is two records of different houses naming
+  each other and no other. Every link is named both ways: 211 pairs of 2023-24, 220 of 2025-26 (most a law and the
+  companion it replaced; none both became law or both vetoed). Bills 2,055 -> 1,844 and 2,542 -> 2,322; laws (352, 370)
+  and vetoes (2, 7) unchanged; the share that became law 17.1% -> 19.1% and 14.6% -> 15.9%. Titles can differ after
+  amendment (HF 622 "Permitting public schools to designate ... restrooms" and SF 482 "Prohibiting persons from entering
+  ... restrooms" of 2023, the converter's "unlike" count: 2 and 4); the legislature's substitution decides. The light
+  history (2017-22, Open States) keeps no lines but each bill's status, "Replaced by SF 583" on the replaced one:
+  `light_twins()` pairs it with the bill named when nothing else names either (143, 171, 179 pairs; laws unchanged).

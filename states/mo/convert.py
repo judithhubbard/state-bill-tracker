@@ -44,6 +44,7 @@ from zoneinfo import ZoneInfo
 
 from states.mo import profile as P
 from states.undated import settle
+from states import twins as TW
 from states.lead_first import repeats
 from states import floorcal
 
@@ -1471,8 +1472,37 @@ def load_session(session):
     paths = [os.path.join(folder(session), "state", n) for n in ("house.json", "senate.json")] + [os.path.join(P.DATA, "last_checked")]
     times = [os.path.getmtime(x) for x in paths if os.path.exists(x)]
     fetched = datetime.fromtimestamp(max(times), ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M") if times else ""
+    recs, index = twins(session, recs, index)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
+
+
+# ---- Identical House and Senate bills as one record (2026-11-30, as Virginia's: states/twins.py). The Senate's bill
+# summary ends with what the act matches: "This act is identical to HB 1075 (2025)." (also earlier years' bills, and
+# "similar", "substantially similar", "These provisions are identical to ..." for parts: none of those pair). A Senate
+# bill whose current summary says the whole act is identical to one House bill of the same year, named by no other
+# Senate bill, is one record with it (72 of 2024, 82 of 2025, 101 of 2026: one-way, the House's summaries don't say;
+# most both died: Missouri passes few bills). The House bill's summary often words it differently ("Modifies provisions
+# relating to cosmetology" and "Includes 'Class EA - esthetics and manicuring' ..."): the Senate's statement decides.
+IDENTICAL = re.compile(r"\b(?:This|The) act is identical to (HB|HJR) (\d+) \((\d{4})\)(?=[.,;]|\s*$)")
+
+
+def twins(session, recs, index):
+    """The records and index with each Senate bill and the House bill its summary calls identical as one record."""
+    links = {}
+    for r in recs:
+        p = r["nums"][0]
+        if not p.startswith("S"):
+            continue
+        try:
+            page = open(os.path.join(folder(session), "senate", "bills", f"{p}.html"), encoding="utf-8").read()
+        except OSError:
+            continue
+        m = re.search(r"CURRENT BILL SUMMARY.*?text-content--preformatted[^>]*>(.*?)</div>", page, re.S)
+        found = {k + n for k, n, y in IDENTICAL.findall(H_.unescape(m.group(1))) if y == str(session)} if m else set()
+        if found:
+            links[p] = found
+    return TW.pair_up("mo", session, links, recs, index, mutual=False)
 
 
 # ---- Earlier years ----

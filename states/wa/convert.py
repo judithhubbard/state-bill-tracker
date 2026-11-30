@@ -18,6 +18,7 @@ from zoneinfo import ZoneInfo
 
 from states.wa import profile as P
 from states.undated import settle
+from states import twins as TW
 from states import floorcal
 
 HOUSE = {"S": "Senate", "H": "House"}
@@ -278,11 +279,42 @@ _EARLIER = {}
 _SKIP = {"the", "and", "act", "relating", "concerning", "that", "with", "for", "under", "section", "this", "providing"}
 
 
+# ---- Companions as one record (2026-11-30, as Virginia's: states/twins.py). Members file the same bill in both houses;
+# each version's "Companions" names the other house's ({"BillId": "SB 5303", "Status": "Ssubst for"}: where the companion
+# stands, here that the Senate bill took this one's place), always both ways: 203 pairs of 2021-22, 501 of 2023-24, 578
+# of 2025-26 (most bills name none). The one that passes usually replaces the other on the second house's floor, so most
+# pairs are a law and a bill that stopped in committee.
+def companions(d):
+    """The numbers a bill's versions name as its companion in the same biennium ("SB 5303" -> "SB5303")."""
+    out = set()
+    for v in d.get("versions") or []:
+        c = v.get("Companions") or {}
+        c = c.get("Companion") if isinstance(c, dict) else None
+        for x in (c if isinstance(c, list) else [c] if c else []):
+            m = re.match(r"\s*[A-Z0-9]*?([HS][BJ]R?)\s*(\d+)\s*$", x.get("BillId") or "")
+            if m and x.get("Biennium", "") in ("", v.get("Biennium", "")):
+                out.add(m.group(1) + m.group(2))
+    return out
+
+
+def read_bill(f):
+    """A bill's file without an initiative of the same number. The web service answers a number with every measure that
+    has it, so bills/HB2081.json of 2023-24 holds Initiative 2081 ("HI 2081", "SI 2081": parental rights, passed by the
+    Legislature in March 2024, Chapter 4) beside HB 2081 (home equity sharing, which died in Rules): the record showed the
+    initiative's title and law as the House bill's (HB 2081, 2109, 2111, 2113, 2117, 2124 of 2023-24; found 2026-11-30
+    by pairing HB 2081 with its companion SB 5968, whose words it didn't share). Initiatives aren't bills: left out."""
+    d = json.load(open(f))
+    bill = lambda x: not re.match(r"[HS]I\b", x.get("BillId") or "")
+    for k in ("versions", "history", "rollCalls"):
+        d[k] = [x for x in d.get(k) or [] if bill(x)]
+    return d
+
+
 def _session(session):
     if session not in _EARLIER:
         out = {}
         for f in glob.glob(os.path.join(folder(session), "bills", "*.json")):
-            d = json.load(open(f))
+            d = read_bill(f)
             top = (d.get("versions") or [{}])[-1]
             short = text(top.get("ShortDescription")).upper()
             if not short:
@@ -361,11 +393,12 @@ def load_session(session):
         seat = seat_of.get(next(iter(ids)))
         return f"{seat}|{shown}" if seat and seat[0] == h else f"{h}|{shown}"
 
-    recs, index = [], {}
+    recs, index, links = [], {}, {}
     for f in sorted(files, key=lambda f: (os.path.basename(f)[:2], int(re.sub(r"\D", "", os.path.basename(f)) or 0))):
         p = os.path.basename(f)[:-5]
-        d = json.load(open(f))
+        d = read_bill(f)
         vers = d.get("versions") or []
+        links[p] = companions(d)
         if not vers:
             continue
         top = vers[-1]
@@ -490,6 +523,7 @@ def load_session(session):
         }
         index[p] = len(recs)
         recs.append(rec)
+    recs, index = TW.pair_up("wa", session, links, recs, index)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
 

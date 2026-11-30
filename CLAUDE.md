@@ -556,6 +556,12 @@ notes before changing its code. Shared notes on the LegiScan states are in state
     committee"), and count pocket vetoes as laws (four of March 2020). Compare a light file's laws with the session laws'
     own statistics, per series, and settle each bill from its official page (states/me/light_fix.py; the light LOOK line
     gives the counts to compare).
+  - (2026-11-30) A file holding two measures with one number: Washington's web service answers a number with every
+    measure that has it, so bills/HB2081.json of 2023-24 held Initiative 2081 ("HI 2081", "SI 2081", parental rights,
+    Chapter 4 of 2024) beside HB 2081 (home equity sharing, dead in Rules): the record showed the initiative's title and
+    law (six files: HB 2081, 2109, 2111, 2113, 2117, 2124). `read_bill()` in states/wa/convert.py drops initiatives. Found by
+    pairing companions: check_twins' converter line LOOKs at paired bills whose titles and summaries share almost no words
+    ("unlike").
 - **Hawaii (built 2026-11-15, from Open States)**: see states/hi/NOTES.md.
 - **Iowa (built 2026-11-15; official pages, else Open States)**: see states/ia/NOTES.md.
 - **Congress (/us/, built 2026-11-16; on the front page's list, not its map)**: see states/us/NOTES.md.
@@ -761,16 +767,26 @@ notes before changing its code. Shared notes on the LegiScan states are in state
   The panel's tag "Omnibus bill" (with a tip; `OMNIBUS_TIP`) in place of "Budget bill"; its parts (Congress's sections,
   "Its main parts", "Every section") are bill_parts()'s, as before. data_check LOOKs at each session's count and a few
   titles.
-- **Identical House and Senate bills as one record (Virginia 2026-11-26; Texas, Maryland, Florida, Alabama 2026-11-29):**
-  `states/twins.py` (choose(), merge_twins(), merged(), same_title_pairs()) joins a pair the state's own record names: TX's
+- **Identical House and Senate bills as one record (Virginia 2026-11-26; Texas, Maryland, Florida, Alabama 2026-11-29;
+  Iowa, Washington, Missouri 2026-11-30):**
+  `states/twins.py` (choose(), merge_twins(), merged(), same_title_pairs(), pair_up()) joins a pair the state's own record names: TX's
   companions field ("Identical", both ways, one partner each), MD's CrossfileBillNumber, FL's substitution lines and
-  "companion bill(s) passed, see", AL's companionInstrumentNbr; never two that reached the governor with different
+  "companion bill(s) passed, see", AL's companionInstrumentNbr, IA's substitution and "attached to companion" lines (both
+  ways; its light history's "Replaced by SF 583"), WA's Companions field (both ways), MO's Senate summaries ("This act is
+  identical to HB 1075 (2025)", one way); `pair_up()` (links in, pairs out: one partner each, STATS with "unlike", pairs
+  sharing almost no words, to read). Already one record by their own code: NJ, NY, MN, TN, RI. Surveyed 2026-11-30 and
+  left: WV's "SIMILAR TO" field (about 300 mutual pairs a year, but "similar": an omnibus rules bill and one rule, different
+  bills on one subject; the owner's call), KS's supplemental notes ("[Note: A companion bill, HB 2249, ...]", about 25 in
+  2025), HI (Open States' related bills empty), the others no field or wording; never two that reached the governor with different
   results, nor two laws whose words differ (alike() < 0.4). The further bill leads; both numbers answer. "twinLaws" (a law
   that is two chapters), "twinVetoes", outcomes()' seventh count (pairs; the odds note says so where no pair both became
   law). Light history: MD and TX paired by title; FL by its Open States actions' substitution lines (states/fl/light.py,
-  2026-11-29, checked against 2024-25's converter pairs) and AL by the converter's own field, both once their files are
-  rewritten (light-history.yml with redo; states/light.py's KEEP now keeps "twinLaws", "chapter2", "twinVetoes"). data_check's check_twins()
-  LOOKs at each converter's counts (`TW.STATS`) and FAILs on a pair from one house or a number in two records. Each
+  2026-11-29, checked against 2024-25's converter pairs) and AL by the converter's own field (both files rewritten
+  2026-11-29/30: FL 2018-22 126-211 pairs a year, AL 2015-22 106-189; states/light.py's KEEP keeps "twinLaws", "chapter2",
+  "twinVetoes"); IA by its light files' "Replaced by" status at build time (`light_twins()`); WA's and MO's light history
+  aren't paired (WA's titles alike find its field's pairs at 78-88% precision; MO's light files keep a 36-character description, not the Senate's summary; its light-history script would have to read
+  the "identical to" line from the Senate pages it already reads). data_check's check_twins()
+  LOOKs at each converter's counts (`TW.STATS`) and FAILs on a pair all of one house or a number in two records. Each
   state's NOTES.md has its counts.
 - **Bill links with their own previews (2026-11-24, approved by the owner):** "Copy link to share this bill" (`billLink()`)
   copies /<st>/bill/<NUM> (another session: /<st>/bill/<session>/<NUM>). Link previews ignore what follows "#", so a Pages
