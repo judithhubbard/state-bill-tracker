@@ -201,7 +201,8 @@ def load_session(session):
         if stage is None:
             stage = 1 if place == "floor" else 0
         # Passed both houses in different versions (2026-11-29, the shared "differ"): the second house passed its committee
-        # substitute or amendments ("Com Substitute Adopted", "Amend Adopted A2" after the first house passed it; the first
+        # substitute or amendments ("Com Substitute Adopted", "Amend Adopted A2" after the first house passed it, or "Reptd Fav
+        # Com Substitute" when the substitute went straight to the calendar, S 378 of 2025 under Rule 36(b); the first
         # house's "Special Message Received For Concurrence in S Com Sub"), and the first hasn't concurred ("Concurred In S
         # Com Sub" is followed by "Ordered Enrolled", stage 3) nor both houses adopted a conference report: "differ" is the
         # house whose version it is; "conf", "Conf Com Appointed", a report, since.
@@ -210,7 +211,7 @@ def load_session(session):
             pi = [i for i, s_ in enumerate(steps) if s_[2].startswith("PASSED")]
             first, last = pi[0], pi[-1]
             second = steps[last][1]
-            if second != steps[first][1] and any(s_[1] == second and re.match(r"(?:Com Substitute|(?:Com )?Amend) Adopted", s_[3])
+            if second != steps[first][1] and any(s_[1] == second and re.match(r"(?:Com Substitute|(?:Com )?Amend) Adopted|Reptd Fav Com Substitute", s_[3])
                                                  for s_ in steps[first + 1:last]):
                 differ = second
             reports = set()

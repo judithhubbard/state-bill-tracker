@@ -17,11 +17,11 @@ in CLAUDE.md's launch checklist.
   passage or its message back, the first house's concurrence or refusal, conferences), the twin states MD, VA and MN per
   bill (MD's own ThirdReadingActionOppositeHouse, VA's own history before twins are joined, MN's lead number's
   `work_out()`). What their LOOK lines still list: pairs each passing its own house (MD 7, VA 2, correctly unmarked), and
-  six single bills: NC's S 378 and S 405 of 2025 (passed unchanged, refused by the Senate), IL's HB 3005 of 2025
-  ("House Concurs", then a motion to reconsider), CT's HB 5125 of 2026, MD's SB 623 of 2026 ("Concurred", not passed), and
-  AR's HB 1934 of 2025: shown as passed by the Senate though "Upon Sounding of the Ballot HB1934 failed" (and "Returned to
-  the House as Failed to Pass"): Arkansas's converter should read a sounding of the ballot that fails as undoing the
-  passage (not yet done). Still to do:
+  IL's HB 3005 of 2025 ("House Concurs", then the sponsor's motion to reconsider, pending: left unmarked on purpose,
+  states/il/NOTES.md). Done 2026-11-30: AR's HB 1934 of 2025 (a failed sounding of the ballot undoes the Senate's passage;
+  data_check now fails on that trap), NC's S 378 and S 405 of 2025 (the House's committee substitute, "Reptd Fav Com
+  Substitute": marked as the House's version), CT's HB 5125 of 2026 ("SENATE RECONSIDERED", "MATTER PASS RETAINED": passed
+  the House only), MD's SB 623 of 2026 ("Concurred" but never passed again: the House's version). Still to do:
   - Twin records in Texas (FL, MA, TN, RI, MD, VA and MN are done, per bill or per version): a record that joins a House
     bill and its Senate cross-file shows both passages when each house passed its own number; decide per version (as
     legiscan_convert.py's `vpass`/`vamended`/`vconcur`), never from the joined record. Alabama's HB 602 of 2025 and Rhode

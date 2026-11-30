@@ -544,13 +544,14 @@ def load_session(session):
             stage = 1 if on_floor else 0
         # Passed both houses in different versions (2026-11-29, the shared "differ"), from this bill's own fields (never
         # its cross-file's: the joined record keeps the lead's): the opposite house's third reading "Passed with
-        # Amendments" and the General Assembly hasn't passed it (PassedByMGA; InteractionBetweenChambers not "Concurred"):
+        # Amendments" and the General Assembly hasn't passed it (PassedByMGA; a "Concurred" without it is the first house
+        # agreeing to the amendments but never passing the bill again: SB 623 of 2026, "Special Order until later today"):
         # "differ" is the opposite house; "conf", InteractionBetweenChambers or the status naming a conference committee
         # ("Conference Committee Appointed").
         differ, in_conf = None, False
         if stage == 2 and not amendment and passed >= {"S", "H"} and \
                 text(b.get("ThirdReadingActionOppositeHouse")).startswith("Passed with Amendments") and \
-                text(b.get("InteractionBetweenChambers")) != "Concurred":
+                (text(b.get("InteractionBetweenChambers")) != "Concurred" or not b.get("PassedByMGA")):
             differ = other
             in_conf = "Conference" in text(b.get("InteractionBetweenChambers")) or "Conference" in status
         committee = comm if not on_floor and comm else None
