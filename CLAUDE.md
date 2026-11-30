@@ -792,6 +792,13 @@ notes before changing its code. Shared notes on the LegiScan states are in state
   Congress, New York), with the last two sessions' counts of 5 or more. data_check LOOKs at laws that took in 5 or more. Limits:
   a bill waiting in a money committee gets no omnibus ask; the Watchlist (and /your-bills/) still groups a bill now part of
   a moving omnibus under "Out of time".
+  **A record waiting in a committee in each house (2026-11-30, the owner: "Why is the House committee next but not the
+  Senate? Weird to have two 'the chair's"):** `bothComms()` (from the versions, so states numbering a bill once, VA, MD, TX
+  twins, count too): "Next: a committee in each house", a line per house with the committee's name and its own odds
+  (stepOdds(), the omnibus wording where it qualifies), both lanes of the road in committee, and taGroups()' rows per house
+  ("House chair, Rep. Kelly Moller", "House committee members who don't sponsor it", "Senate chair, ..."), each chair with
+  chairAsk(); a committee meeting counts only for its own house (VA's House and Senate Privileges and Elections). One house
+  in committee: as before.
 - **Identical House and Senate bills as one record (Virginia 2026-11-26; Texas, Maryland, Florida, Alabama 2026-11-29):**
   `states/twins.py` (choose(), merge_twins(), merged(), same_title_pairs()) joins a pair the state's own record names: TX's
   companions field ("Identical", both ways, one partner each), MD's CrossfileBillNumber, FL's substitution lines and

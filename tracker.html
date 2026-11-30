@@ -3797,7 +3797,10 @@ function roadOf(b, dead = false) {
   const lane = (h) => lanes.find((l) => l.h === h);
   if (b.stage === 0) {
     // Twins (each house's own version): every house where a version waits in committee; else the bill's own house.
-    const ws = lanes.filter((l) => !l.date && inComm(STATE.oneNumber ? (l.h === origin ? l.v : null) : l.v));
+    // (A joined record of two bills waiting in a committee in each house, where the state numbers a bill once: both lanes.)
+    const twoV = bothComms(b, {});
+    const ws = twoV.length > 1 ? lanes.filter((l) => twoV.some((t) => t.h === l.h)).map((l) => Object.assign(l, { v: twoV.find((t) => t.h === l.h).v }))
+      : lanes.filter((l) => !l.date && inComm(STATE.oneNumber ? (l.h === origin ? l.v : null) : l.v));
     // (A prefiled bill no committee has yet, TX HB 266 of 2027: no step is "now" until it's referred; 2026-11-26.)
     (ws.length ? ws : DATA.upcoming ? [] : [lane(origin) || lanes[0]]).forEach((l) => { l.comm = "now"; now = now || { h: l.h, step: "comm", v: l.v }; });
   } else if (b.stage === 1) {
@@ -4037,9 +4040,16 @@ function taGroups(b, stance) {
   const R = plan.via ? { now: null } : roadOf(b, false), now = R.now, out = [], mine = myReps(), yes = opp ? "vote no" : "vote yes";
   const sponsorsIn = (h) => new Set(b.vers.filter((v) => v.p[0] === h).flatMap((v) => [v.sponsor, ...v.cosponsors]).map(lastName));
   if (plan.gov) out.push({ k: "gov", gov: true, label: EXEC.office, desc: `${EXEC.The} decides. Ask ${EXEC.the} to ${plan.gov}.`, role: `${EXEC.The} decides whether it becomes law.`, people: [], ask: plan.gov, kind: "ask" });
-  if (now?.step === "comm" && now.v && !plan.gov) {
-    const h = now.h, cname = now.v.committee, c = (DATA.contacts?.committees || {})[`${h}:${commKey(cname)}`];
-    const meet = nextAgenda(b), here = !!(meet && commKey(meet.committee.replace(/^(?:Senate|House|Assembly)\s+/i, "")) === commKey(cname));
+  // In committee in each house at once (a record joining both houses' bills, 2026-11-30, the owner: "Why is the House
+  // committee next but not the Senate? Weird to have two 'the chair's"): each house's committee rows, labeled with the house.
+  const commSteps = now?.step === "comm" && now.v && !plan.gov ? bothComms(b, R).map((l) => ({ h: l.h, v: l.v })) : [];
+  const twoComms = commSteps.length > 1;
+  for (const [ci, st] of commSteps.entries()) {
+    const at = out.length, hp = twoComms ? `${HOUSE[st.h]} ` : "";
+    const h = st.h, cname = st.v.committee, c = (DATA.contacts?.committees || {})[`${h}:${commKey(cname)}`];
+    // (The meeting is this house's: Virginia's House and Senate both have a Privileges and Elections Committee.)
+    const meet = nextAgenda(b), mh = meet && /^(Senate|House|Assembly)\s/i.exec(meet.committee);
+    const here = !!(meet && commKey(meet.committee.replace(/^(?:Senate|House|Assembly)\s+/i, "")) === commKey(cname) && (!mh || !twoComms || mh[1].toLowerCase() === String(HOUSE[h]).toLowerCase()));
     const cw = `the ${UNI ? "" : `${HOUSE[h]} `}${commWord(c?.name || cname)}`;
     if (c && (c.members || []).length) {
       const spons = sponsorsIn(h), chairLast = lastName(c.chair || "");
@@ -4048,21 +4058,23 @@ function taGroups(b, stance) {
       const others = c.members.filter((m) => lastName(m) !== chairLast && !mineLast.has(lastName(m)));
       const rest = others.filter((m) => !spons.has(lastName(m))).map((m) => P(m, h)), backers = others.filter((m) => spons.has(lastName(m))).map((m) => P(m, h));
       const chair = c.chair && !mineLast.has(chairLast) ? P(c.chair, h) : null, chairBacks = !!chair && spons.has(chairLast);
-      const ask = chairAsk(now.v, opp);
+      const ask = chairAsk(st.v, opp);
+      const cl = `${hp ? `${hp}chair` : "The chair"}, ${chair ? titledList([chair]) : ""}`, ck = `chair${ci ? `:${h}` : ""}`;
       // (A chair who sponsors it and hasn't scheduled it yet: a supporter asks for the agenda, as the next-step block does.)
       const chairG = !chair ? null : chairBacks && !here && !opp
-        ? { k: "chair", label: `The chair, ${titledList([chair])}`, desc: `A sponsor, who decides when it comes up. Ask the chair to ${ask}.`, role: "A sponsor, who decides when it comes up.", people: [chair], kind: "ask", ask }
+        ? { k: ck, label: cl, desc: `A sponsor, who decides when it comes up. Ask the chair to ${ask}.`, role: "A sponsor, who decides when it comes up.", people: [chair], kind: "ask", ask }
         : chairBacks
-        ? { k: "chair", label: `The chair, ${titledList([chair])}`, desc: `A sponsor. Tell the chair you ${opp ? "oppose" : "support"} it.`, role: "A sponsor, who decides when it comes up.", people: [chair], kind: "tell" }
-        : here ? { k: "chair", label: `The chair, ${titledList([chair])}`, desc: `Ask the chair to ${yes}.`, role: "Votes on it at the meeting.", people: [chair], kind: "vote" }
-        : { k: "chair", label: `The chair, ${titledList([chair])}`, desc: `The chair decides when it comes up. Ask the chair to ${ask}.`, role: "Decides whether it comes up for a vote.", people: [chair], kind: "ask", ask };
+        ? { k: ck, label: cl, desc: `A sponsor. Tell the chair you ${opp ? "oppose" : "support"} it.`, role: "A sponsor, who decides when it comes up.", people: [chair], kind: "tell" }
+        : here ? { k: ck, label: cl, desc: `Ask the chair to ${yes}.`, role: "Votes on it at the meeting.", people: [chair], kind: "vote" }
+        : { k: ck, label: cl, desc: `The chair decides when it comes up. Ask the chair to ${ask}.`, role: "Decides whether it comes up for a vote.", people: [chair], kind: "ask", ask };
       // (Not on the agenda yet and the chair doesn't sponsor it: whether it comes up at all is the chair's call, so first.)
       if (chairG && chairG.kind === "ask") out.push(chairG);
-      if (myOn.length) out.push({ k: "mine", label: `Your ${MEMBER[h]}${myOn.length > 1 ? "s" : ""}, ${titledList(myOn)}`, desc: `On this committee. As a constituent, ask for a ${opp ? "no" : "yes"} vote${here ? "" : " when it comes up"}.`, role: `On this committee: votes on it${here ? " at the meeting" : " if it comes up"}.`, people: myOn, kind: "vote" });
-      if (rest.length) out.push({ k: "members", label: `${myOn.length ? "The other members" : "Members"} who don't sponsor it`, desc: `${titledList(rest)}. Ask them to ${yes}${here ? "" : " when it comes up"}.`, role: `${titledList(rest)}. They vote on it${here ? " at the meeting" : " if it comes up"}.`, people: rest, extra: backers, kind: "vote" });
-      else if (backers.length) out.push({ k: "members", label: "The committee's members", desc: `${titledList(backers)}, all sponsors. Tell them what you think.`, role: `${titledList(backers)}, all sponsors.`, people: backers, kind: "tell" });
+      if (myOn.length) out.push({ k: ci ? "mine2" : "mine", label: `Your ${MEMBER[h]}${myOn.length > 1 ? "s" : ""}, ${titledList(myOn)}`, desc: `On this committee. As a constituent, ask for a ${opp ? "no" : "yes"} vote${here ? "" : " when it comes up"}.`, role: `On this committee: votes on it${here ? " at the meeting" : " if it comes up"}.`, people: myOn, kind: "vote" });
+      const mk = `members${ci ? `:${h}` : ""}`;
+      if (rest.length) out.push({ k: mk, label: hp ? `${hp}committee ${myOn.length ? "members, the others," : "members"} who don't sponsor it` : `${myOn.length ? "The other members" : "Members"} who don't sponsor it`, desc: `${titledList(rest)}. Ask them to ${yes}${here ? "" : " when it comes up"}.`, role: `${titledList(rest)}. They vote on it${here ? " at the meeting" : " if it comes up"}.`, people: rest, extra: backers, kind: "vote" });
+      else if (backers.length) out.push({ k: mk, label: hp ? `${hp}committee members` : "The committee's members", desc: `${titledList(backers)}, all sponsors. Tell them what you think.`, role: `${titledList(backers)}, all sponsors.`, people: backers, kind: "tell" });
       if (chairG && chairG.kind !== "ask") out.push(chairG);
-      for (const g of out) { g.meet = here ? meet : null; g.cw = cw; }
+      for (const g of out.slice(at)) { g.meet = here ? meet : null; g.cw = cw; }
     }
   }
   if (now?.step === "floor" && !plan.gov) {
@@ -4228,6 +4240,15 @@ function taSendUrl(how, to, subject, body) {
   if (how === "yahoo") return `https://compose.mail.yahoo.com/?to=${q(to.join(","))}&subject=${q(subject)}&body=${q(body)}`;
   return `mailto:${to.map(q).join(",")}?subject=${q(subject)}&body=${q(body)}`;
 }
+// The houses whose committee has the bill now, from the road (roadOf()): two for a record joining both houses' bills that
+// waits in committee in each (Minnesota's HF103/SF1120, a Virginia or Texas pair), else the step's own house.
+// (From the versions themselves: a state that numbers a bill once, STATE.oneNumber, draws one lane, but a joined record of
+// two bills, Virginia's, Maryland's or Texas's twins, can wait in a committee in each house.)
+function bothComms(b, R) {
+  const by = new Map();
+  if (b.stage === 0) for (const v of b.vers) if (v.committee && /committee/i.test(v.statusDesc || "") && !by.has(v.p[0])) by.set(v.p[0], v);
+  return by.size > 1 ? [...by].map(([h, v]) => ({ h, v })) : R.now?.step === "comm" && R.now.v ? [{ h: R.now.h, v: R.now.v }] : [];
+}
 // The block's first line: "Next: Senate Transportation Committee · Mon, Nov 30", "Next: a vote of the full Senate",
 // "Next: the governor decides · by Jan 13".
 function nextHead(b, now) {
@@ -4241,6 +4262,8 @@ function nextHead(b, now) {
     const fl = nextFloor(b), sure = fl && floorSure(fl) && floorCode(fl) === now.h;
     return `Next: a vote of the full ${HOUSE[now.h]}${sure ? ` · ${fmtMeet(fl.when)}` : ""}`;
   }
+  // (In committee in both houses: neither is "next" before the other.)
+  if (bothComms(b, roadOf(b, false)).length > 1) return "Next: a committee in each house";
   // (The meeting's date only when it's this committee's: "Senate Transportation" for the Transportation Committee.)
   const m = nextAgenda(b), name = now.v?.committee ? commWord(commPlain(now.v.committee)) : "a committee vote";
   const meet = m && now.v?.committee && commKey(m.committee.replace(/^(?:Senate|House|Assembly)\s+/i, "").replace(/ Committee$/i, "")) === commKey(commPlain(now.v.committee)) ? m : null;
@@ -4281,7 +4304,11 @@ function nextSteps(b, bare = false) {
   // How likely the step is, or, when there's a reason it waits (the budget, a leader), that reason instead.
   // (A chair who sponsors it and hasn't scheduled it: the ask's "(a sponsor)" says that; the line keeps the odds.)
   const why = plan.notes.filter((n) => !/^The chair, .+ is a sponsor but hasn't brought it up/.test(n));
-  const odds = plan.actionable && !plan.via ? (why.length ? why.map((n) => `<p class="m">${esc(n)}</p>`).join("") : stepOdds(b, R.now) && `<p class="m">${stepOdds(b, R.now)}</p>`) : "";
+  // (In committee in both houses: each committee's name and its own odds, a line per house.)
+  const two = plan.actionable && !plan.via && !why.length ? bothComms(b, R) : [];
+  const odds = plan.actionable && !plan.via ? (why.length ? why.map((n) => `<p class="m">${esc(n)}</p>`).join("")
+    : two.length > 1 ? two.map((l) => { const o = stepOdds(b, { step: "comm", h: l.h, v: l.v }); return `<p class="m"><b>${esc(HOUSE[l.h])} ${esc(commWord(commPlain(l.v.committee)))}${o ? ":" : ""}</b>${o ? ` ${o}` : ""}</p>`; }).join("")
+    : stepOdds(b, R.now) && `<p class="m">${stepOdds(b, R.now)}</p>`) : "";
   const who = plan.book.html((plan.gov ? govItem(plan.gov, b) : "") + (plan.govAlso ? govItem(plan.govAlso, b, false) : ""));
   // The sponsors' contact details are on their cards below: the reintroduce line doesn't repeat them.
   if (!plan.actionable) what += reintroAsk(b, panelStance(b), !!who);
