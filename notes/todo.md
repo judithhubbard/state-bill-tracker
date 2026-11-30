@@ -108,6 +108,17 @@ in CLAUDE.md's launch checklist.
   LEADERS_NEXT, GOVERNORS), each state's 2027 session dates and calendars (data/session_calendar.json and profiles),
   LegiScan's monthly query budget with every session live, Missouri's batch rewrites; (3) New York's Senate leader;
   (4) watch the first week's downloads and the freshness checks closely.
+  (5) 2027 session dates (checked 2026-11-30: notes/sessions-2027.md; CO, ME, NE, ND, WY entered in `dated`). Still to
+  enter or confirm, with the day to look: New York's scheduled last day into data/session_calendar.json (Assembly
+  calendar, by Dec 15 and again Jan 6); US Congress, a law moving Jan 3 (Dec 15); Kentucky's posted 2027 calendar
+  (blocked here: read by hand, now); Montana's leadership-adopted draft (legmt.gov unreachable here: read by hand, now);
+  Hawaii's session calendar (Dec 15, then Jan 20); Nebraska's official calendar (Jan 6); Virginia's adjournment and
+  crossover, cal2027_2.pdf (Jan 14); Georgia's adjournment resolution, sine die and Crossover Day (Jan 12); DC's 2027
+  meeting schedule (Jan 6); Wisconsin's session-schedule joint resolution (Jan 8); Washington's cutoff calendar and
+  Vermont's crossover (Jan 15); Kansas deadlines, Minnesota committee deadlines, Oregon chamber deadlines, Texas rule
+  deadlines, West Virginia's calendar, Indiana's rules (Jan 20); Arizona's Senate timeline (Jan 20); North Carolina's
+  and Arkansas's adjournment resolutions (Feb 15). Rules left for the owner (Oregon's opening day, Colorado's, South
+  Dakota's veto day, Nevada's days 103/110): notes/sessions-2027.md.
   (6) Cloudflare's 500 a month (2026-11-29): the site uploads about 23 times a day (~700 a month; Direct Upload from
   GitHub). The dashboard shows "Workers build mins 0 / 3k" and no deploy counter, so the limit most likely covers only
   Cloudflare-run builds (unconfirmed). If a December upload is refused: Pro (5,000), or set deploys_per_month in
