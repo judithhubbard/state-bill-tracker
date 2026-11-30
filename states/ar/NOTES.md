@@ -31,7 +31,9 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   to three per election); the records show them enrolled and "Approved by the Governor", a formality, so they stop at
   stage 3. Topics from committees (`COMMITTEE_TOPICS`) and title words. Committee agendas from CommitteeAgendas.txt
   (`agendas()`). Legislators (`states/ar/contacts.py`, from the members, committees and chairs files, no web pages; run
-  for each year): phones and emails from the members file (31 have no phone there); standing committees of each house and
+  for each year): phones and emails from the members file (32 representatives have no phone there, nor on their arkleg.state.ar.us
+  pages, checked 2026-11-30; the House's own site, arkansashouse.org, answers scripts with Cloudflare's 403 challenge, so
+  it isn't read: the owner's call); standing committees of each house and
   the joint committees bills go to (Joint Budget, Public Retirement, Energy, Military and Veterans Affairs), each listed
   for both houses with that house's members. Leaders from the members file's 2025 lines (`LEADERS`, `POSITIONS`); the
   96th General Assembly chooses new ones in January 2027. Governor 5 days (Sundays excepted) in session, 20 after
