@@ -30,25 +30,33 @@ def records(session, data, P):
 
 
 def names(url):
-    """The file and folder names of an FTP folder (curl --list-only), or None."""
+    """The file and folder names of an FTP folder (curl --list-only): [] when there's no such folder, None when the
+    server didn't answer."""
     for attempt in range(4):
         r = subprocess.run(["curl", "-sS", "--max-time", "300", "--list-only", url + "/"], capture_output=True)
         if r.returncode == 0:
             return [x.strip() for x in r.stdout.decode("utf-8", "replace").splitlines() if x.strip()]
         if r.returncode in (9, 19, 78):  # no such folder
-            return None
+            return []
         time.sleep(5 * (attempt + 1))
     return None
 
 
 def analyses(session):
-    """Bill ("HB10") -> the addresses of its analyses, latest first."""
+    """Bill ("HB10") -> the addresses of its analyses, latest first; {} when a listing couldn't be read (a partial list
+    would pass for a whole one)."""
     from states.tx import profile as P
     base = f"{FTP}/{P.code_of(session)}/analysis/html"
     out = {}
     for kind in KINDS:
-        for group in names(f"{base}/{kind}") or []:
-            for f in names(f"{base}/{kind}/{group}") or []:
+        groups = names(f"{base}/{kind}")
+        if groups is None:
+            return {}
+        for group in groups:
+            files = names(f"{base}/{kind}/{group}")
+            if files is None:
+                return {}
+            for f in files:
                 m = re.match(r"([HS])(B|JR)0*(\d+)([A-Z])\.htm$", f, re.I)
                 if not m:
                     continue

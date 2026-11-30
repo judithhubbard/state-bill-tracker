@@ -100,3 +100,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   statements; issue matches 35 -> 53. Of the new matches 15 of 18 were right (after issues.py's cannabis rule stopped
   reading "THC", the Texas Historical Commission in these analyses, as the drug; wrong: a tips bill as minimum wage, two
   passing mentions of human trafficking).
+  On 2026-11-30 (morning) ftp.legis.state.tx.us refused connections (port 21) after the sample was read the night before;
+  `what()` returns None (nothing written) when any listing fails, so run it once the FTP answers again.
