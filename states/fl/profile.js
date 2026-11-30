@@ -30,7 +30,14 @@ const STATE = {
   amendmentOnce: true,
   amendmentVote: "three-fifths of each house's members (24 senators, 72 representatives)",
   ballotEvenYears: true,
-  govReach: `<a href="https://www.flgov.com/eog/leadership/people/ron-desantis/contact" target="_blank" rel="noopener" data-contact="online|governor">Contact the governor</a> · Tallahassee <a class="phone" href="tel:+18507179337" data-contact="call|governor">(850) 717-9337</a>`,
+  // The contact form's address names Governor DeSantis; from January 5, 2027, when Byron Donalds takes office, the link
+  // goes to the office's home page until his own contact page is known (notes/january-2027-leaders.md). weighin.html
+  // still names the old address: change it by hand then.
+  get govReach() {
+    const d = new Date(), today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const url = today >= "2027-01-05" ? "https://www.flgov.com/" : "https://www.flgov.com/eog/leadership/people/ron-desantis/contact";
+    return `<a href="${url}" target="_blank" rel="noopener" data-contact="online|governor">Contact the governor</a> · Tallahassee <a class="phone" href="tel:+18507179337" data-contact="call|governor">(850) 717-9337</a>`;
+  },
 
   // The Florida Senate's bill pages cover both houses' bills (a House bill's page is /Session/Bill/2025/1195 too).
   billUrl(p, session = DATA.session) {

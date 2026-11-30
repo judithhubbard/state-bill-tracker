@@ -1,6 +1,7 @@
 # Leaders and governors changing, December 2026 to February 2027
 
-Checked 2026-11-22. Where the site stands: each state's leaders are `LEADERS` in states/<st>/profile.py; the next ones
+Checked 2026-11-22; pending rows checked again 2026-11-30 (below: nothing new decided except Alabama's Senate caucus
+renominating Gudger, the same person). Where the site stands: each state's leaders are `LEADERS` in states/<st>/profile.py; the next ones
 are `LEADERS_NEXT` (`{house: (name, title, pronoun, "YYYY-MM-DD")}`), which `governors.apply_leaders()` puts in place
 from their day at build time. Governors are `GOVERNORS` in profile.py (the governor-elect listed with the day they take
 office) and `governor` / `governorNext` in states/legislatures.json (the page's governor-elect line reads
@@ -50,14 +51,14 @@ constitution (commit 1e2c3c9; notes/governor-contacts-2026-11-17.md).
 | Where | Role | Now on the site | What's known | Check on |
 |---|---|---|---|---|
 | US | Senate Majority Leader | John Thune | Democrats hold 55 seats in the 120th. The caucus votes Dec 1, Schumer against Van Hollen ([Wikipedia](https://en.wikipedia.org/wiki/2026_Senate_Democratic_Caucus_leadership_election); [CNN](https://www.cnn.com/2026/11/12/politics/chris-van-hollen-chuck-schumer-senate-democratic-leader)) | Dec 1: add `"S": (winner, "Senate Majority Leader", ..., "2027-01-03")` |
-| NC | Senate President Pro Tempore | Phil Berger | Berger lost his March primary, so he leaves the Senate when the new terms begin on January 1. Republicans haven't picked a successor (Hise, Johnson, Lee, Jackson, Burgin running). The Senate elects one on Jan 13 ([Carolina Journal](https://www.carolinajournal.com/burgin-enters-race-for-nc-senate-leader/)). Reported results show the Senate at 25 R, 24 D, 1 uncalled | When the caucus votes. From Jan 1 to Jan 13 the site still names Berger |
-| IL | Speaker | Emanuel "Chris" Welch | Welch isn't seeking another term (Nov 5). No successor chosen; the vote is Jan 13 ([WTTW](https://news.wttw.com/2026/11/05/welch-step-aside-illinois-house-speaker-after-26-illinois-democrats-called-new-top)) | Before Jan 13 |
-| TX | Speaker | Dustin Burrows | Democrats won the House. Senfronia Thompson is the only declared candidate ([Texas Scorecard](https://texasscorecard.com/state/senfronia-thompson-launches-speaker-bid-as-democrats-seize-texas-house/)). The House votes on Jan 12 | Before Jan 12 |
-| KS | Speaker | Daniel Hawkins | Hawkins was elected insurance commissioner. House Republicans elect leaders Dec 7 ([Lawrence Times](https://lawrencekstimes.com/2026/11/17/kns-gop-majority-less-power/)). The session opens Jan 11 | Dec 7 |
+| NC | Senate President Pro Tempore | Phil Berger | Berger lost his March primary, so he leaves the Senate when the new terms begin on January 1. Republicans haven't picked a successor (Hise, Johnson, Lee, Jackson, Burgin running; still no caucus vote reported on 2026-11-30, [WRAL](https://www.wral.com/news/nccapitol/republican-senator-jim-burgin-seeks-senate-leader-post-bipartisan-north-carolina-house-election-november-2026/)). The Senate elects one on Jan 13 ([Carolina Journal](https://www.carolinajournal.com/burgin-enters-race-for-nc-senate-leader/)). Reported results show the Senate at 25 R, 24 D, 1 uncalled | When the caucus votes. From Jan 1 to Jan 13 the site still names Berger |
+| IL | Speaker | Emanuel "Chris" Welch | Welch isn't seeking another term (Nov 5). No successor chosen or declared as of 2026-11-30; the Black Caucus says it backs only one of its own members ([Fox 32](https://www.fox32chicago.com/news/illinois-democrats-weigh-replacements-after-house-speaker-steps-aside)); the vote is Jan 13 ([WTTW](https://news.wttw.com/2026/11/05/welch-step-aside-illinois-house-speaker-after-26-illinois-democrats-called-new-top)) | When House Democrats pick a nominee, else Jan 13: add the winner from 2027-01-13 |
+| TX | Speaker | Dustin Burrows | Democrats won the House. Senfronia Thompson says she has 90 pledges (76 needed); Eddie Morales Jr. is also running ([Texas Scorecard](https://texasscorecard.com/state/senfronia-thompson-launches-speaker-bid-as-democrats-seize-texas-house/); [CBS Austin](https://cbsaustin.com/news/local/texas-democrats-vie-for-house-speaker-as-thompson-morales-launch-bids); [TPR](https://www.tpr.org/government-politics/2026-11-07/senfronia-thompson-says-she-has-the-votes-to-become-the-first-woman-and-first-black-texas-house-speaker)). No caucus vote; the House elects on Jan 12 | Jan 12: add the winner from 2027-01-12 (pledges aren't a vote) |
+| KS | Speaker | Daniel Hawkins | Hawkins was elected insurance commissioner. House Republicans elect leaders Dec 7 ([Lawrence Times](https://lawrencekstimes.com/2026/11/17/kns-gop-majority-less-power/)); no candidates reported by 2026-11-30. The session opens Jan 11 | Dec 7: add the caucus's nominee from 2027-01-11 |
 | VT | Speaker | Jill Krowinski | Krowinski didn't run again. Lori Houghton has the votes lined up ([Vermont Public](https://www.vermontpublic.org/local-news/2026-08-24/votes-lined-up-next-house-speaker)). The caucus votes Dec 5 ([VTDigger](https://vtdigger.org/2026/11/16/vermont-senate-democrats-nominate-andrew-perchlik-to-be-chambers-next-leader/)) | Dec 5: add Houghton from 2027-01-06 |
-| NE | Speaker | John Arch | Arch is term-limited. The senators elect a new Speaker on Jan 6 | Jan 6 |
-| ID | Speaker, President Pro Tem | Moyle, Anthon | Caucuses meet in December; no change expected | December |
-| AL | President Pro Tem | Garlan Gudger | House Republicans renominated Ledbetter (Nov 5, [Alabama Reflector](https://www.alreporter.com/2026/11/05/alabama-house-gop-reelects-legislative-leadership)). No Senate caucus vote reported. The organizational session is Jan 12 | Jan 12 |
+| NE | Speaker | John Arch | Arch is term-limited. Teresa Ibach and Kathleen Kauth have said they're running; more may enter ([WOWT](https://www.wowt.com/2026/11/16/ibach-kauth-detail-runs-2027-28-speaker-nebraska-legislature/)). The senators elect a Speaker on Jan 6 (no caucuses: the Legislature is nonpartisan) | Jan 6: add the winner from 2027-01-06 |
+| ID | Speaker, President Pro Tem | Moyle, Anthon | Caucuses meet at the organizational session in early December; nothing reported by 2026-11-30; no change expected | Early December: add a `LEADERS_NEXT` entry only if someone else is chosen |
+| AL | President Pro Tem | Garlan Gudger | Senate Republicans renominated Gudger on Nov 6 ([Alabama Reflector](https://www.alreporter.com/2026/11/06/gudger-nominated-for-full-term-as-pro-tem-by-senate-republican-caucus)); House Republicans renominated Ledbetter (Nov 5, [Alabama Reflector](https://www.alreporter.com/2026/11/05/alabama-house-gop-reelects-legislative-leadership)). Both are the people the site names, so nothing to enter. The organizational session is Jan 12 | Jan 12: correct only if the floor vote goes otherwise |
 
 ## By state
 
@@ -65,11 +66,11 @@ Roles are the ones the site tracks (`LEADERS`). "Same" means the same person con
 
 | State | Role | Outgoing | Incoming | Effective | Source | Status |
 |---|---|---|---|---|---|---|
-| AK | Governor | Mike Dunleavy | Jonathan Kreiss-Tomkins (D) | 2026-12-07 | [FairVote](https://fairvote.org/results-in-alaskas-2026-ranked-choice-voting-elections/): 51% of first choices, no RCV round | confirmed |
+| AK | Governor | Mike Dunleavy | Jonathan Kreiss-Tomkins (D) | 2026-12-07 | [FairVote](https://fairvote.org/results-in-alaskas-2026-ranked-choice-voting-elections/): 51% of first choices, no RCV round; opponents conceded; the Division of Elections' calendar gives the swearing-in as Dec 7, 2026 ([elections.alaska.gov](https://www.elections.alaska.gov/?p=19939)) | confirmed |
 | AK | President of the Senate | Gary Stevens | Cathy Giessel (coalition) | 2027-01-19 | NCSL; [Alaska Beacon via Yahoo](https://www.yahoo.com/news/politics/articles/bipartisan-coalitions-alaska-senate-house-230200622.html) | nominee (three Republicans said they'd leave the coalition) |
 | AK | Speaker | Bryce Edgmon | Calvin Schrage (coalition) | 2027-01-19 | NCSL; [ADN](https://www.adn.com/politics/2026/11/18/coalition-aligned-candidates-flip-4-alaska-house-seats-shrinking-gop-minority/) | nominee |
 | AL | Governor | Kay Ivey | Tommy Tuberville (R) | 2027-01-18 | election results | confirmed |
-| AL | Pro Tem / Speaker | Gudger / Ledbetter | same | 2027-01-12 | Alabama Reflector | nominee (Ledbetter) / pending (Gudger) |
+| AL | Pro Tem / Speaker | Gudger / Ledbetter | same | 2027-01-12 | Alabama Reflector (Nov 5 and Nov 6) | nominee (both renominated by caucus) |
 | AR | President Pro Tem | Bart Hester | Joshua Bryant | 2027-01-11 | NCSL; State Capital Lobbyist (elected Nov 5) | confirmed by caucus |
 | AR | Speaker | Brian S. Evans | same | | State Capital Lobbyist | confirmed |
 | AZ | President of the Senate | Warren Petersen | Priya Sundareshan (D) | 2027-01-11 | NCSL | nominee |
@@ -90,7 +91,7 @@ Roles are the ones the site tracks (`LEADERS`). "Same" means the same person con
 | GA | Speaker | Jon Burns | Carolyn Hugley (D) | 2027-01-11 | NCSL | nominee |
 | HI | Governor | Josh Green | same (re-elected; second term from 2026-12-07) | | election results | confirmed |
 | HI | President / Speaker | Kouchi / Nakamura | same | | State Capital Lobbyist | current |
-| IA | Governor | Kim Reynolds | Rob Sand (D) | 2027-01-12 | [WGEM](https://www.wgem.com/2026/11/04/democrat-rob-sand-wins-iowa-governor/); one outlet says Jan 19 | confirmed; check the date |
+| IA | Governor | Kim Reynolds | Rob Sand (D) | 2027-01-12 | [WGEM](https://www.wgem.com/2026/11/04/democrat-rob-sand-wins-iowa-governor/). The term begins the Tuesday after the second Monday in January (Iowa Constitution, Art. IV, sec. 15): Jan 12. Inaugural events are Jan 15-17 ([KCCI](https://www.kcci.com/article/lanon-baccam-rob-sand-inauguration-team/74416675)); the oath's day isn't announced | confirmed; see Later checks |
 | IA | Majority Leader / Speaker | Klimesh / Grassley | same | | [Bleeding Heartland](https://www.bleedingheartland.com/2026/11/07/iowa-house-senate-republicans-stick-with-current-leaders/) | confirmed by caucus |
 | ID | Pro Tem / Speaker | Anthon / Moyle | same expected | | State Capital Lobbyist | pending (December caucus) |
 | IL | Senate President | Don Harmon | same | 2027-01-13 | State Capital Lobbyist | expected |
@@ -183,13 +184,28 @@ Roles are the ones the site tracks (`LEADERS`). "Same" means the same person con
 
 ## Later checks
 
+- Congress, 2027-01-03: once the House elects its Speaker and the Senate Democrats' leader takes the post, add
+  `120: {"S": ..., "H": ...}` to `OFFICERS` in states/us/profile.py (a record only; `LEADERS_NEXT` already switches the
+  page), and update the comment above `LEADERS` there.
 - Dec 1: the US Senate Democrats' vote. Dec 5: Vermont House Democrats. Dec 7: Kansas House Republicans. December:
   Idaho caucuses. January: NC Senate Republicans, Illinois House Democrats, Texas House, Nebraska (Jan 6).
 - Each nominee's date assumes the chamber elects them on its first day. If a floor vote goes another way (Jeffries on
   Jan 3, the AK coalitions on Jan 19, NH on Dec 2), correct `LEADERS_NEXT` that day.
-- Governors' contact links that name the outgoing governor still need changing on inauguration day: FL's
-  `.../ron-desantis/contact` and ME's `.../governor/mills/contact` (profile.js `govReach` and weighin.html). The new
-  administrations' addresses aren't known yet.
-- Iowa's inauguration date: Jan 12 as reported by most outlets; one says Jan 19.
+- Governors' contact links that name the outgoing governor (checked 2026-11-30):
+  - FL: states/fl/profile.js's `govReach` is now a getter that switches by itself on 2027-01-05 from
+    `.../people/ron-desantis/contact` to https://www.flgov.com/ (the office's own site). By hand on 2027-01-05:
+    states/fl/weighin.html's "Online:" line (the same old address); and once Governor Donalds' contact page exists,
+    put it in both. (flgov.com's robots.txt now bars ClaudeBot: look in a browser, or ask the owner.)
+  - ME: `.../governor/mills/contact` in states/me/profile.js `govReach` and states/me/weighin.html. maine.gov now
+    answers 403 to automated requests, so no replacement address could be checked; nothing switches by itself. By hand
+    on 2027-01-06: Governor Pingree's contact page (in 2019 the site moved from /governor/lepage/ to /governor/mills/).
+  - AK: the link (gov.alaska.gov/contact/email-the-governor/) has no name in it, but its page was titled "Email the
+    Dunleavy Administration": check it after 2026-12-07.
+  - Every other changing state: no name in the link, phone or mail line (MI's and SC's mail lines already say "Office of
+    the Governor"). Governors' sites often move with a new governor: check each changing state's link in its first week.
+- Iowa's inauguration date (checked 2026-11-30): the constitution starts the term Jan 12, which the site uses; the
+  announced inaugural events are Jan 15-17, and Iowa's past new governors took the oath at the ceremony (Branstad on
+  Friday, January 14, 2011). If the oath is announced for Jan 15, change `("Sand", "2027-01-12")` in states/ia/profile.py,
+  `governorNext` and the note's `next` day in states/legislatures.json to 2027-01-15.
 - Certification: most governors-elect certify by mid-December. IA, ME, TN and TX certify when their Legislature canvasses
   in January.
