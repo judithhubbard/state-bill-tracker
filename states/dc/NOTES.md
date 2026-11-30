@@ -86,7 +86,7 @@ Started 2026-11-22. Shared conventions, the data traps list and the site's code 
   LegislationDetails, Members, Committees, LegislationVoteDetails ...), but (1) every endpoint answers 401 "Valid Access
   Token required": a developer key comes from a sign-up form that emails it (the owner's email can't be sent from here),
   and (2) LIMS's robots.txt is `User-agent: * / Disallow: /` (checked 2026-11-22), like Washington's web services, which
-  the owner chose to use anyway, and Arizona's, which she chose not to. So the bills come from **LegiScan** (legiscan.py,
+  the owner chose to use anyway, and Arizona's (asked 2026-11-24 and allowed). So the bills come from **LegiScan** (legiscan.py,
   the shared LegiScan job; states/LEGISCAN.md), which copies LIMS's records (same history wording, roll calls member by
   member, the Secretary's abstracts as `description`). The first copy was 3 queries (2 datasets) plus a one-time catch-up
   (below). To move to LIMS later: the owner registers for a key (~/.dc_lims_key, secret DC_LIMS_KEY) and decides on the

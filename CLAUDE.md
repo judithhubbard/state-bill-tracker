@@ -814,7 +814,7 @@ notes before changing its code. Shared notes on the LegiScan states are in state
   state-lists.lists-worker.workers.dev (its CORS already allows statebilltracker.org); a route on the zone is optional.
   albanybilltracker.org is also at Porkbun: on launch day its nameservers were changed by mistake and put back within
   minutes; check which domain a registrar page is for before changing it. Checklist items done: 2, 3, 4, 6 (site check);
-  still to do: 1 (run more often in January), 7 (Stripe's website field), 8 (uptime alerts).
+  still to do: 1 (run more often in January), 8 (uptime alerts); 7 done 2026-11-22 (the owner changed Stripe's website field).
 - **Launch checklist for statebilltracker.org** (do these together when the owner says to launch):
   1. `.github/workflows/publish.yml` and `download.yml`: run more often while legislatures meet (e.g. hourly on weekdays),
      minding Cloudflare Pages' monthly deployment limit (500 on the free plan; skip deploys when nothing changed, or pay).
@@ -836,6 +836,9 @@ notes before changing its code. Shared notes on the LegiScan states are in state
      Cloudflare Web Analytics: turned on 2026-11-23 in the Pages project's Metrics tab (Cloudflare adds its beacon to
      each page at deploy; real visitors' load times, Core Web Vitals). GoatCounter's API (read statistics only, this site
      only) is in ~/.goatcounter_token: /api/v0/stats/hits, sizes, browsers, toprefs.
+     Contributions (the owner's settings, 2026-11-18: $25 preset, $5 minimum, $1,000 maximum, Klarna off; she reports
+     contributions in her regular county ethics disclosures; a monthly-giving link is for spring 2027 at the earliest).
+     The site's email is statebilltracker@gmail.com (the owner's, set up 2026-11-18: About page, requests to legislatures).
      Contributions: site_meta.SUPPORT (a Stripe Payment Link; the About page, the footers, and the state pages' "Glad this
      helped" note, `supportNote()` in tracker.html: after an email is copied or an action logged, once per 90 days per
      browser; events support/shown, give, share, close).

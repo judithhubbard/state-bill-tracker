@@ -102,7 +102,10 @@ in CLAUDE.md's launch checklist.
   (5) West Virginia: www.wvlegislature.gov has closed every connection (TLS handshake dropped; browsers too, from
   outside the state) since about 2026-11-23. If still down in mid-December, the owner emails the Legislature's Office of
   Reference and Information (report it; ask whether out-of-state access is blocked on purpose). Don't work around it.
-- **Ways to pay for the site, possibly including ads** (owner: to-do, 2026-11-28). Weigh against the site being
+- **Ways to pay for the site, possibly including ads** (owner: to-do, 2026-11-28; her views so far, 2026-11-24/25: accounts are
+  worth considering; legislator accounts are fine ("news organizations get paid for politician ads all the time"); price by
+  watchlist size, e.g. $15 up to 40 bills, $25 up to 150, with a free trial; how to handle followers was open; monthly
+  giving link: revisit spring 2027). Weigh against the site being
   nonpartisan (site-nonpartisan memory: neutral donation service, not ActBlue) and its plain, uncluttered design: ads
   (which networks allow choosing categories, e.g. no political ads; privacy and page-speed costs; Cloudflare/GoatCounter
   setup), sponsorships from neutral foundations, paid features for groups (shared lists with notes, feeds, alerts:
@@ -118,6 +121,8 @@ in CLAUDE.md's launch checklist.
   to confirm); write the Legistar reader once so other Legistar cities (Chicago, Seattle, Philadelphia ...) cost little.
   Show local laws only (no resolutions, land use, ceremonial items), council district maps for "Find your council
   member" (NYC Open Data), party features muted where councils are nonpartisan. Read each site's robots.txt and terms first.
+- **Albany forwarding pages' canonical marker** (offered 2026-11-29, not chosen: ask the owner whether albanybilltracker.org's
+  forwarding pages should tell search engines the statebilltracker.org page is the real one).
 - **SEO** (plan in notes/seo-plan.md; done 2026-11-28: bill addresses serve the tracker with the bill's text, bill
   sitemaps, Legislation markup, issue-page openings, legislator h1s, preview titles). Left: the owner's Search Console
   export (Performance: queries and pages), measure in a month; links from groups and the press; statebilltracker.com 301.

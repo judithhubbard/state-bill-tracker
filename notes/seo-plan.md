@@ -4,6 +4,11 @@ For the owner to decide on; no code changed yet. Measured on the live site on 20
 
 ## Where things stand
 
+**What the owner has set up (from her messages):** Google Search Console, statebilltracker.org verified as a Domain
+property (2026-11-23); a Googlebot 403 on /us/ (2026-11-27): the live test passed, she requested indexing and validated
+the fix (a one-off); sitemap.xml submitted 2026-11-29 (first status "Couldn't fetch": check it reads Success). Links she
+has added: her Substack About page links to the site (2026-11-29).
+
 **Traffic is small and none of it comes from search yet.** GoatCounter, Oct 29 – Nov 28: about 200 page views.
 Most come with no referrer (typed or bookmarked) or from our own pages, then albanybilltracker.org (the old New York
 site's forwarding pages), Facebook, Bluesky and LinkedIn. No visits came from Google or Bing. The site launched Nov 21,

@@ -89,3 +89,9 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   a guaranteed-compensation threshold, no longer matches the minimum wage issue); the "Homeowners and condo insurance"
   trend lost three 2025-26 bills (HB 285, HB 1201, HB 1341) that matched only across the title and summary's join.
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** the second house's "Passed Third Reading as amended in SD 2" with no "House agrees to Senate amendment"; a disagreement sends it to conference, so almost all are `conf` ("disagrees with ... amendment", conferees, CD drafts) and died there. 327 in 2023-24 (all in conference), 321 in 2025-26 (all); SB 1311 and SB 2487 of 2023-24 (agreed, then no final reading or a failed one) left unmarked; checked HB 27 of 2023.
+
+
+## Data access request (2026-11-24)
+The owner asked for direct access to capitol.hawaii.gov's bill records through the Senate IT help desk (she was given a
+login to its GLPI ticket system; the request is a ticket there). No answer as of 2026-11-24; replies arrive in the ticket.
+Record any answer in notes/data-requests.md.
