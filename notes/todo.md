@@ -62,8 +62,10 @@ in CLAUDE.md's launch checklist.
   analyses (only per-version PDFs are known to the code, states/mi/texts.py), Ohio's LSC analyses and fiscal notes,
   New Jersey's statements and fiscal estimates.
 - **New Mexico's older history rerun** (2026-11-29): the converter now reads 2015-17's steps from the coded ActionText
-  and names older committees (commit 466e0a1), but www.nmlegis.gov was unreachable, so the files aren't rewritten. Once it
-  answers: delete data/nm/light_2015-2018, 2021, 2022 in git, `gh workflow run light-history.yml -f state=nm -f sessions="2015
+  and names older committees (commit 466e0a1), but www.nmlegis.gov was unreachable, so the files aren't rewritten.
+  **Started 2026-11-30** (the site answers again): run 46499186621, redo of 2015-18, 2021, 2022, queued after 2019-20's
+  (46499168166); about an hour a session, so it will likely stop at the 320-minute limit and need one more run with the
+  sessions not yet committed (redo=true, those sessions only). Then: delete data/nm/light_2015-2018, 2021, 2022 in git, `gh workflow run light-history.yml -f state=nm -f sessions="2015
   2016 2017 2018 2021 2022"`, look at a 2015 page, and compare 2017's vetoes with the press's 140-141 (if short, read "VETO."
   and "POCKET VETO." from the ActionText). The rerun now keeps each bill's fiscal impact report as its "What it does" (2026-11-29: they were read and dropped).
 - **Older years' "What it does" reruns** (2026-11-29; states/LIGHT.md "What it does in the older years"): done for CT
@@ -90,7 +92,7 @@ in CLAUDE.md's launch checklist.
   at the month's end copy data/ok/light_texts.json over (copy-data.yml, state=legiscan), `python3 states/light.py --what
   ok`, commit. Also: Rhode Island's full sessions could show the same explanations as "What it does" (now LegiScan's
   one-line description; line 180's "would cost LegiScan queries" no longer holds).
-- **Trends** (2026-11-29): New Mexico (redo after its 2019-20 history). (Florida's older history fixed 2026-11-29:
+- **Trends** (2026-11-29): New Mexico (redo after its 2019-20 history: run 46499168166 started 2026-11-30 19:48 UTC; then re-pick with notes/trends.md's method, adding a subject only past the bar). (Florida's older history fixed 2026-11-29:
   states/fl/NOTES.md; Arkansas done 2026-11-29 with `TRENDS_KIND`, regular sessions only; DC checked again, still empty:
   notes/trends.md.)
 - **Older history (2015-2022)** (2026-11-28; checked 2026-11-29): written and checked against official or press totals:
