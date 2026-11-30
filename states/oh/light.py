@@ -41,3 +41,61 @@ def texts(session, data):
     states/light.py keeps as each record's "What it does"."""
     from states.oh import texts as T
     T.write(session)
+
+
+# The 131st's bills whose versions list the API fails on every time (fetch.py keeps them as `versionsMissing`, from the
+# list's entry and actions alone, so none could show as a law). Each one's last version, read on its own from the same
+# API (2026-11-29: /legislation/<bill>/05_EN/ answers while /legislation/<bill>/ gives 500), has the dates the converter
+# reads: governor_signed_date, to_governor_date, effective_date. HB 18's has no signing date; as convert.py does for any
+# enrolled, unvetoed bill of a finished General Assembly, its effective date dates the law. HB 8 is right as it is: the
+# list's entry and its version are "As Passed by the House" (03_PH, with no dates), and its actions end in the Senate.
+API_131 = "https://search-prod.lis.state.oh.us/api/v2/general_assembly_131/legislation"
+FIX = {
+    2015: {
+        "SB1": {"sent": "2015-03-25", "signed": "2015-04-02", "effective": "2015-07-03", "source": f"{API_131}/sb1/05_EN/"},
+        "HB3": {"sent": "2015-06-15", "signed": "2015-06-25", "effective": "2015-09-24", "source": f"{API_131}/hb3/05_EN/"},
+        "HB18": {"sent": "2016-12-15", "signed": None, "effective": "2017-03-21", "source": f"{API_131}/hb18/05_EN/"},
+    },
+}
+
+
+def correct(session, recs):
+    """FIX's laws (states/light.py calls this before writing a session; `--apply SESSION` corrects a file already
+    written). Returns the numbers changed."""
+    changed = []
+    for r in recs:
+        f = FIX.get(session, {}).get(r["nums"][0])
+        if not f or r.get("stage") == 5:
+            continue
+        day = f["signed"] or f["effective"]
+        kd = (list(r.get("keyDates") or []) + [""] * 7)[:7]
+        kd[4], kd[5] = f["sent"], day
+        r.update(stage=5, passedS=True, passedA=True, passedIn=None, keyDates=kd, last=max(r.get("last") or "", day))
+        for v in r.get("vers") or []:
+            v["statusDesc"] = "Signed into law"
+        changed.append(r["nums"][0])
+    if changed:
+        print(f"oh {session}: {', '.join(changed)} made laws from their enrolled versions (FIX)", flush=True)
+    return changed
+
+
+if __name__ == "__main__":
+    # python3 states/oh/light.py --apply 2015: FIX applied to data/oh/light_2015.json.gz as written (no requests).
+    import gzip, json
+    sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")))
+    from states import light as L
+    from states.oh import profile as P
+    if sys.argv[1:2] != ["--apply"]:
+        sys.exit("usage: python3 states/oh/light.py --apply SESSION ...")
+    for s in [int(a) for a in sys.argv[2:]]:
+        body = L.read(P.DATA, s)
+        if not body:
+            print(f"oh {s}: no light file")
+            continue
+        if correct(s, body["bills"]):
+            body["counts"] = L.counts(body["bills"])
+            tmp = L.path_of(P.DATA, s) + ".tmp"
+            with gzip.open(tmp, "wt", encoding="utf-8") as fh:
+                json.dump(body, fh, ensure_ascii=False, separators=(",", ":"), default=list)
+            os.replace(tmp, L.path_of(P.DATA, s))
+            print(f"oh {s}: {body['counts']}")

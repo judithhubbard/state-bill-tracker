@@ -81,3 +81,26 @@ load. states/oh/fetch.py (LIGHT) keeps them with the list's entry, `versionsMiss
 version's dates, so none of the four can show as a law: SB 1 (agricultural fertilizer, Lake Erie) is known to have
 become law in 2015 and shows as passed both houses. Settle each from an official source (the session laws, the Secretary
 of State's acts) before adding a correction; don't infer.
+
+**Settled 2026-11-29** from the same API: the versions list (/legislation/<bill>/) still answers 500, but each version
+read on its own (/legislation/<bill>/05_EN/, the folder in the list entry's `apn`) answers, with the dates the converter
+reads. states/oh/light.py's `FIX` (with each source address) and `correct()` make three of them laws; states/light.py
+calls correct() when the session is written again, and `python3 states/oh/light.py --apply 2015` corrected the file
+already written (laws 144 to 147).
+
+| Bill | Enrolled version (05_EN) | Light record now |
+|---|---|---|
+| SB 1 (agricultural fertilizer, Lake Erie) | to governor 2015-03-25, signed 2015-04-02, effective 2015-07-03 | law, 2015-04-02 |
+| HB 3 (filing fees, OhioMeansJobs website) | to governor 2015-06-15, signed 2015-06-25, effective 2015-09-24 | law, 2015-06-25 |
+| HB 18 (flag display and zoning) | to governor 2016-12-15, no signing date, effective 2017-03-21 | law, dated 2017-03-21 (its effective date, as convert.py dates any enrolled, unvetoed bill of a finished Assembly with no signing date) |
+| HB 8 (oil and gas) | none: the list entry and its last version are "As Passed by the House" (03_PH, no dates); its actions end with Senate committee | unchanged: passed the House |
+
+Other sources looked at: codes.ohio.gov's robots.txt is "Disallow: /" (its section histories name each act and its effective
+date); www.ohiosos.gov answers 403 to robots.txt; legislature.ohio.gov didn't answer; the 131st's House and Senate journals
+(the API's /journals/, read for April 2015 and December 2016) record the presiding officers' signatures and vetoes, not
+approvals. The enrolled PDFs (/05_EN/pdf/) have the signature and filing blanks empty. HB 18's signing day isn't in any
+of these.
+
+A lesson for other states' light runs: when a list call fails every time, the single record's own address may still answer.
+fetch.py could read the list entry's version on its own when the versions list fails (not done: the 131st is the only
+Assembly that needed it).
