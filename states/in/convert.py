@@ -18,6 +18,7 @@ the chair doesn't hear dies there. Votes are tallies only (the roll calls' membe
 import glob, importlib, json, os, re
 from datetime import datetime
 from zoneinfo import ZoneInfo
+from states import twins as TW
 from states.undated import settle
 
 P = importlib.import_module("states.in.profile")  # "in" is a Python keyword, so no import statement
@@ -225,7 +226,7 @@ def load_session(session):
     osv, seat_of = os_votes(session), seat_finder(session)
     files = glob.glob(os.path.join(folder(session), "bills", "*.json"))
     fetched = datetime.fromtimestamp(max(os.path.getmtime(f) for f in files), ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M")
-    texts, recs, index = {}, [], {}
+    texts, recs, index, raw = {}, [], {}, {}
     for f in sorted(files, key=lambda f: (os.path.basename(f)[0], os.path.basename(f)[1], int(re.sub(r"\D", "", os.path.basename(f)) or 0))):
         b = json.load(open(f))
         name = (b.get("billName") or os.path.basename(f)[:-5]).upper()
@@ -401,9 +402,37 @@ def load_session(session):
         }
         index[p] = len(recs)
         recs.append(rec)
+        raw[p] = b
+    recs, index = twins(session, recs, index, raw)
     json.dump(texts, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
+
+
+# ---- Identical bills as one record (2026-11-30, the owner: as Kansas's and South Carolina's, states/twins.py's
+# same_words()). Members sometimes file the same bill in both houses (HB 1124 and SB 94 of 2024, hair discrimination;
+# about 10 to 20 a year). A pair is one House and one Senate bill of the year, of one kind, whose introduced versions'
+# digests (the Legislative Services Agency's: "Prohibits race discrimination based on traits historically associated with
+# race ...") are the same word for word and the only two that are, introduced within 60 days of each other. Vehicle bills
+# are left out ("Vehicle bill." in either version's description). Indiana rewrites bills in conference committee, so each
+# bill's latest digest must still hold at least 0.4 of its first digest's words (SB 78 of 2026, the phone policy, 0.46;
+# a gutted bill would share almost none).
+def _digest_words(t):
+    return set(re.findall(r"[a-z]{4,}", (t or "").lower()))
+
+
+def twins(session, recs, index, raw):
+    first, latest = {}, {}
+    for p, b in raw.items():
+        vs = sorted(b.get("versions") or [], key=lambda v: v.get("printVersion") or 0)
+        vehicle = is_shell(b) or any(re.match(r"vehicle bill\b", text(v.get("shortDescription")), re.I) for v in vs)
+        first[p] = None if vehicle or not vs else text(vs[0].get("digest"))
+        latest[p] = text((b.get("latestVersion") or {}).get("digest"))
+
+    def kept(p):
+        w = _digest_words(first[p])
+        return not w or len(w & _digest_words(latest[p])) >= 0.4 * len(w)
+    return TW.same_words("in", session, recs, index, first, check=lambda h, s: kept(h) and kept(s))
 
 
 _TITLES = {}
