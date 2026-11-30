@@ -1,5 +1,6 @@
 """Identical House and Senate bills as one record (Virginia's first, 2026-11-26; Texas, Maryland, Florida and Alabama
-2026-11-29; Iowa, Washington and Missouri 2026-11-30, through pair_up()). Members file the same bill in both houses; the owner's choice is to count each pair once and say so, as New
+2026-11-29; Iowa, Washington and Missouri 2026-11-30, through pair_up(); Hawaii, Kansas and South Carolina 2026-11-30 by
+their words, Kansas's and South Carolina's through same_words()). Members file the same bill in both houses; the owner's choice is to count each pair once and say so, as New
 Jersey's identical bills and New York's same-as bills already are. Each state finds its pairs from its own record (a
 companion field, a substitution line, a summary saying so: the converter's twin code), and this module makes them one
 record:
@@ -187,5 +188,52 @@ def pair_up(state, session, links, recs, index, mutual=True):
     unlike = [f"{a}/{b}" for a, b in pairs if alike(words[a], words[b]) < UNLIKE_LOOK]
     if unlike:
         st["unlike"] = f"{len(unlike)}, e.g. {', '.join(unlike[:4])}"
+    STATS[(state, session)] = st
+    return merged(recs, pairs) if pairs else (recs, index)
+
+
+SAME_DAYS = 60
+
+
+def kind_of(r):
+    """A record's kind for pairing: a constitutional amendment only with one, and the number's letters after the house's
+    ("B" for HB/SB, "CR" for Kansas's HCR/SCR, "" for South Carolina's H/S)."""
+    return ("const" in (r.get("topics") or ()), re.sub(r"\d+", "", r["nums"][0])[1:])
+
+
+def same_words(state, session, recs, index, texts, days=SAME_DAYS, check=None):
+    """The records and index with each pair of identical bills as one record (Kansas and South Carolina, 2026-11-30;
+    Hawaii's twins() is the same rule with a second branch and its own year test). texts: number -> the bill's own words
+    (its official title), or None to leave it out. A pair is one House and one Senate record of one kind whose words are
+    the same (spacing, case and punctuation aside) and the only two of the session that are, introduced ("first") within
+    `days` of each other (the other house filing the same bill months later, South Carolina's H 4802 of December 2025 for
+    S 233, is the same idea again, not a pair); check(h, s), when given, may refuse a pair; then choose()'s rules (never
+    two that reached the governor with different results, nor two laws whose words differ). STATS gets the counts."""
+    from datetime import date
+    norm = lambda t: re.sub(r"[^a-z0-9]", "", (t or "").lower())
+    by = {}
+    for r in recs:
+        p = r["nums"][0]
+        if len(r["nums"]) == 1 and norm(texts.get(p)):
+            by.setdefault((kind_of(r), norm(texts[p])), []).append(r)
+    st = {"pairs": 0, "apart": 0, "other time": 0, "refused": 0}
+    cands = []
+    for rs in by.values():
+        hs, ss = [r for r in rs if r["nums"][0][0] == "H"], [r for r in rs if r["nums"][0][0] == "S"]
+        if len(hs) != 1 or len(ss) != 1:
+            continue
+        h, s = hs[0], ss[0]
+        if abs((date.fromisoformat(h["first"][:10]) - date.fromisoformat(s["first"][:10])).days) > days:
+            st["other time"] += 1
+            continue
+        if check and not check(h["nums"][0], s["nums"][0]):
+            st["refused"] += 1
+            continue
+        cands.append((h["nums"][0], s["nums"][0]))
+    # (The one that got further leads: by stage, then houses passed and a conference, then the longer history.)
+    info = {r["nums"][0]: (r["stage"], (bool(r["passedS"]) + bool(r["passedA"]), bool(r.get("conf")), bool(r.get("differ")),
+                                        len(r["vers"][0]["actions"]))) for r in recs}
+    pairs = choose(sorted(cands), info, words_of(recs, index))
+    st["pairs"], st["apart"] = len(pairs), len(cands) - len(pairs)
     STATS[(state, session)] = st
     return merged(recs, pairs) if pairs else (recs, index)
