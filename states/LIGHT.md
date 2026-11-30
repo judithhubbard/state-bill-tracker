@@ -302,6 +302,9 @@ through the hook's `what()`, without reading the session again (outcomes unchang
 | Georgia 2015-21 | the long title's "so as to" clauses (the converter's texts file) | needs a GitHub rerun | 78% -> about 99% |
 | Ohio 2015-19 | the long titles' purpose (states/oh/light.py's texts(): texts.py's write(), no requests) | needs a GitHub rerun (2015 never written) | 73% -> about 99% |
 | New Mexico 2015-22 | fiscal impact reports (already read by the run) | with its pending rerun (site down) | 55% -> about 88% |
+| Wisconsin 2015-21 | LRB analyses, one request a bill (states/wi/light.py's what(); 2017's pages parse as today's) | code only: needs GitHub runs (`what=true` for 2015, 2017) | 67% -> about 91% |
+| Michigan 2017-21 | fiscal agency analyses: two listings, then each bill's newest document (states/mi/light.py's what()) | code only: needs GitHub runs (`what=true`) | 75% -> about 90% |
+| West Virginia | drafters' notes | not done: www.wvlegislature.gov still drops connections (2026-11-29) | 70% (90% with them) |
 
 Overall: 76% before, 80% with CT and MD, about 82% once the four reruns are in. Not done: Montana's full titles (one PDF a
 bill at a 10-second delay, about 5 hours a session); Georgia's, Montana's and Ohio's light records held only short titles.
@@ -313,6 +316,13 @@ The reruns (the workflow skips sessions already in git, so delete them first, in
 - `git rm data/oh/light_2017.json.gz data/oh/light_2019.json.gz`, then
   `gh workflow run light-history.yml -f state=oh -f sessions="2015 2017 2019"` (20-40 minutes a session)
 - New Mexico: its rerun below (notes/todo.md).
+- Wisconsin and Michigan (2026-11-29): the workflow's `what` input runs `states/light.py --what` on sessions already
+  written (outcomes unchanged; a hook that returns None, not finished, keeps its downloads in LIGHT_KEEP for the next
+  run, and states/light.py's full runs write nothing for that session until it's done):
+  `gh workflow run light-history.yml -f state=wi -f sessions="2015 2017" -f what=true` (about 1,850-2,000 requests a
+  session; 4-4.5 hours at GitHub's November pace, so about a run a session: run again until both are committed), and
+  `gh workflow run light-history.yml -f state=mi -f sessions="2017 2019 2021" -f what=true` (1,700-2,000 a session,
+  50-60 minutes each; one run). Wisconsin 2019 and 2021, not yet written, get theirs in their plain runs.
 Compare each rewritten session's counts with the old file's (`python3 states/light.py --counts ST`), then
 `python3 test/issues/light_recall.py <.issues-cache> --write` and commit issues_recall.json.
 

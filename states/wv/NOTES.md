@@ -110,3 +110,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 
 - **Floor calendars and likely votes together (2026-11-22):** `agendas()` adds the posted calendars first (`floor_days()`); the likely vote from a second reading (`likely_votes()`) is added only for a house's day no posted calendar covers.
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** the last change one house made after the other passed it (the second house's passage with an amendment adopted there, even when the history has no "requests House to concur" line, as SB 740 of 2024; "Senate requests House to concur"; "concurred with amendment"; amendments adopted before a house "passed it again", HB 5537 of 2026) with no concurrence since (stage 3 waits for "Completed legislative action"); `conf` from "refused to recede ... conference", conferees, reports. 24 in 2024 (8 in conference), 10 in 2025 (1), 23 in 2026 (2); checked HB 4010, HB 5537 of 2026, SB 219 of 2024.
+- **Older years' "What it does" (2026-11-29): not done.** The drafters' notes would come from www.wvlegislature.gov's bill
+  texts (one request a text version); the site still dropped every connection from the owner's computer on 2026-11-29
+  (TLS "unexpected EOF" after 5 seconds; http "empty reply"), so nothing was written or measured there. Measured on
+  2023-26 (test/issues/light_recall.py): titles only 70%, with the drafter's note 90%. 2018-2022's light records come from
+  Open States (light_bulk.json), whose files have no notes; 2015-2017 aren't written.
