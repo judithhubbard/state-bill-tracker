@@ -68,3 +68,4 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   file rewritten: its 3 that passed both houses read as dying between them); "Approved by the Acting Governor" (SB 661 of
   2019) is a signature; an amendment the second house changed and the first never concurred in hasn't passed both (HB 153
   of 2017-18). The CSV sessions' actions carry no Act numbers (no chapters); none of the three has summaries.
+- **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** `owed()` (agreed()'s reading: the second house amended it, "Amended on third consideration", and the first hasn't "CONCURRED"; after "CONCURRED AS AMENDED" the other house owes it): `differ` is the house whose change waits. No conference lines seen. 7 in 2023-24, 10 in 2025-26; checked HB 27 (the House concurred as amended), HB 479, SB 186 of 2023.

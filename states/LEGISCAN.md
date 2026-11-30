@@ -33,7 +33,11 @@ Moved from CLAUDE.md (2026-11-19). Each state's own notes: states/tn, ok, me, ri
   `group()` (companion bills as one record), `title()`/`summary()`/`what()`, `topics()`, `narrow()`, `seat()`,
   `earlier_key()`, `gates` (committees that schedule floor votes). Stages come from the steps, each house's location kept
   apart; "passed both houses" needs one version passed by both (unamended by the second, or agreed to), a conference
-  report adopted by both, or enrollment; a reconsidered passage doesn't count. Floor roll calls are tied to a passage or
+  report adopted by both, or enrollment; a reconsidered passage doesn't count. A stage-2 record with one version both
+  houses passed, the later passage amended and no concurrence since, carries the shared `differ` (that house, or the
+  house whose concurrence "with proposal of amendment" came after it, Vermont) and `conf` (a line naming a conference
+  or conferees since) (2026-11-29, `work_out()`); `Rules.differs(after)` can ask for more (Maine: "in NON-CONCURRENCE"
+  on engrossment). Floor roll calls are tied to a passage or
   concurrence step of the same day and house with a tally within 5 votes (the history's tally is the journal's; the roll
   call's own totals are kept), committee roll calls to a committee step that day: LegiScan attaches some roll calls to the
   wrong bill (TN SB 5 of 2025 carries another bill's House votes). LegiScan's `status` is only checked against

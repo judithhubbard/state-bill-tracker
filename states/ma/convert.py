@@ -423,6 +423,17 @@ def load_session(session):
             desc = "Reported adversely by the committee and placed on file"
         last_pass = max(((s[0], s[1]) for s in own if s[2].startswith("PASSED")), default=None)
         passed_in = HOUSE.get(last_pass[1]) if stage == 2 and last_pass else None
+        # Passed both houses in different versions (2026-11-29, the shared "differ"): agreed() said no, so the second
+        # branch's amendment (or a concurrence "with a further amendment") waits on the other's concurrence, or on a
+        # conference report both accept: "differ" is the branch that changed it last (before any conference); "conf",
+        # a "Committee of conference" since.
+        differ, in_conf = None, False
+        if stage == 2 and not amendment and len(passed) == 2:
+            cf = next((i for i, s in enumerate(own) if re.match(r"(?:House |Senate )?Committee o[nf] conference\b(?!.*\b(?:report|membership)\b)", s[3], re.I)), len(own))
+            changes = [s for s in own[:cf] if s[2].startswith("PASSED") or re.search(r"concurred\b.*\bwith an?(?: still)? further\s+amendment", s[3], re.I)]
+            if changes and changes[-1][1] in ("S", "H"):
+                differ, in_conf = changes[-1][1], cf < len(own)
+                passed_in = HOUSE[differ]
 
         def dates(test, mode="last"):
             ds = sorted({s[0] for s in own if test(s[1], s[2], s[3]) and s[0]})
@@ -474,7 +485,7 @@ def load_session(session):
             "commFate": fate, "mainTopic": topics[0] if topics else "", "local": "local" in topics,
             "senDeleg": False, "asmDeleg": False, "budget": bool(re.search(r"\bappropriations?\b|\bbudget\b", title, re.I)),
             "passedS": "S" in passed, "passedA": "H" in passed, "program": None,
-            "stage": stage, "passedIn": passed_in, "chapter": int(chap) if chap and stage == 5 else None,
+            "stage": stage, "passedIn": passed_in, "differ": differ, "conf": in_conf, "chapter": int(chap) if chap and stage == 5 else None,
             "veto": None, "memo": "", "vetoMemo": None,
             "simText": title,
             "comm": committee if stage == 0 and place == "committee" else None,

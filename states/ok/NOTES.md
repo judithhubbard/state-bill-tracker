@@ -75,3 +75,4 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   (legiscan_convert.py's `bills()`) leaves out lines dated after today; until then the bill has no history and settle()
   dates it by its file. And 2027's LegiScan people came with phones for 7 of 146 members: contacts.py keeps the last
   contacts file's id, phone and office for a member in the same seat (as Tennessee's): 143 of 146.
+- **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** states/legiscan_convert.py's `work_out()` (states/LEGISCAN.md). 146 in 2023-24 (115 in conference: "HAs rejected, conference requested", GCCA), 65 in 2025-26 (32); checked HB 1016, HB 1028 of 2023, HB 1381 of 2025 (SAs adopted, then the fourth reading failed).

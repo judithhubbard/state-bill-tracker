@@ -86,3 +86,4 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   agendas currently available"); if they don't link the PDFs the committee pages are read instead. A failed request
   keeps the last file; without pdftotext it's skipped.
 - **The next session (2026-11-22):** Idaho lists no bills before the session (/sessioninfo/2027/legislation/ answered 404 on 2026-11-22); 2027 is read from January 1 (the window's new year) and appears once its list has a bill, from about January 12, 2027. The current year's missing bill pages never hold Idaho back (`never_downloaded()`: one a run missed is read the next run).
+- **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** "Returned from the Senate Amended" (`second_amended`) with no concurrence and repassage (H 263 of 2025 concurred but wasn't passed again: counted). 1 in 2024, 2 in 2025, 2 in 2026 (no conference committees); checked H 263, S 1076 of 2025, S 1247 of 2026.

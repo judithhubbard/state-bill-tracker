@@ -327,6 +327,17 @@ def load_session(session):
             desc = steps[-1][3] if steps else "Introduced"
         lp = max(((s[0], s[1]) for s in steps if s[2].startswith("PASSED") and s[1] in passed), default=None)
         passed_in = HOUSE.get(lp[1]) if stage == 2 and lp else None
+        # Passed both houses in different versions (2026-11-29, the shared "differ"): the second house amended it before
+        # passing it ("Amended on third consideration", "Second consideration, with amendments") and the first hasn't
+        # "CONCURRED" (or a "CONCURRED AS AMENDED" waits on the other): "differ" is the house whose changes are owed an
+        # answer; "conf", a conference committee since (rare in Pennsylvania).
+        differ, in_conf = None, False
+        if stage == 2 and "const" not in topics and len(passed) == 2:
+            o = owed(steps, last_pass)
+            if o:
+                differ = "S" if o == "H" else "H"
+                passed_in = HOUSE[differ]
+                in_conf = any(re.search(r"conference", s[3], re.I) for s in steps[min(last_pass.values()):])
 
         def dates(test, mode="last"):
             ds = sorted({s[0] for s in steps if test(s[1], s[2]) and s[0]})
@@ -373,7 +384,7 @@ def load_session(session):
             "commFate": fate, "mainTopic": topics[0] if topics else "", "local": "local" in topics,
             "senDeleg": False, "asmDeleg": False, "budget": bool(re.search(r"\bGeneral Appropriation\b|\bappropriations?\b", official, re.I)),
             "passedS": "S" in passed, "passedA": "H" in passed, "program": None,
-            "stage": stage, "passedIn": passed_in, "chapter": int(act) if act and stage == 5 else None,
+            "stage": stage, "passedIn": passed_in, "differ": differ, "conf": in_conf, "chapter": int(act) if act and stage == 5 else None,
             "veto": None, "memo": "", "vetoMemo": None,
             "simText": f"{title} {official}",
             "comm": committee if stage == 0 and place == "committee" else None,
@@ -405,11 +416,16 @@ def load_session(session):
 
 def agreed(steps, last_pass):
     """Both houses passed it: the same text, unless the second house amended it and the first hasn't concurred."""
+    return owed(steps, last_pass) is None
+
+
+def owed(steps, last_pass):
+    """The house whose agreement to the other's changes is still owed (None: both passed the same text)."""
     first, second = sorted(last_pass, key=lambda h: last_pass[h])
     start = next((i for i, s in enumerate(steps) if s[1] == second), 0)
     amended = any(re.search(r"amend", s[3], re.I) and s[1] == second for s in steps[start:last_pass[second] + 1])
     if not amended:
-        return True
+        return None
     # Whose agreement is owed: the first house's, then, after each concurrence "as amended", the other house's.
     owed = first
     for s in steps[last_pass[second]:]:
@@ -417,7 +433,7 @@ def agreed(steps, last_pass):
             owed = None
         elif s[2] == "CONCURRED AS AMENDED" and s[1] in (first, second):
             owed = second if s[1] == first else first
-    return owed is None
+    return owed
 
 
 def agendas(session):

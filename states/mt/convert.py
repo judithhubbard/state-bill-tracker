@@ -661,7 +661,7 @@ def record(session, k, b):
             if ok and rd == "3rd":
                 concur_ok = True
                 last_vote[h] = "concur"
-            out.append((d, h, f"The {H} {'agreed' if ok else 'refused'} to the {HOUSE[other if h == origin else origin]}'s amendments"
+            out.append((d, h, f"The {H} {'agreed' if ok else 'refused to agree'} to the {HOUSE[other if h == origin else origin]}'s amendments"
                         + (" on second reading" if rd == "2nd" else "") + tally_text(tl), "concur"))
             continue
         if st == "confcomm":
@@ -796,6 +796,12 @@ def record(session, k, b):
         passed = {"S", "H"}
     if stage is None:
         stage = 1 if (place == "floor" or origin in failed) and not tabled else 0
+    # Passed both houses in different versions (2026-11-29, the shared "differ"): "Returned to House with Amendments" and
+    # no third-reading concurrence (or conference report adopted by both) since: "differ" is the second house; "conf", a
+    # (free) conference committee appointed or reporting since it came back.
+    differ = other if stage == 2 and not amendment and origin in passed and other in passed and second_amended else None
+    back = max([x[0] for x in out if x[3] == "returned" and "amendments" in x[2]] or [""])
+    in_conf = bool(differ) and any(x[3] in ("confcomm", "conf") and x[0] >= back for x in out)
     if stage == 5:
         how = ("Became law over the governor's veto" if overridden else "Signed by the governor, with line-item vetoes" if item
                else "Signed by the governor" if signed else "Became law without the governor's signature")
@@ -857,7 +863,8 @@ def record(session, k, b):
         "senDeleg": False, "asmDeleg": False,
         "budget": bool(re.search(r"\b(?:general appropriations act|appropriat\w+|budget|pay plan|long-range)\b", title, re.I) and "APP" in subj),
         "passedS": "S" in passed, "passedA": "H" in passed, "program": None,
-        "stage": stage, "passedIn": (HOUSE[origin] if origin in passed else HOUSE[other]) if stage == 2 else None,
+        "stage": stage, "passedIn": (HOUSE[differ] if differ else HOUSE[origin] if origin in passed else HOUSE[other]) if stage == 2 else None,
+        "differ": differ, "conf": in_conf,
         "chapter": chapter if stage == 5 else None,
         "veto": None, "memo": "",
         # (A law that was vetoed and overridden keeps its letter too; the page shows only a standing veto's and line items'.)

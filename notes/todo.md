@@ -4,18 +4,27 @@ One list of open work. Dated chores for January 2027 are in the january-2027-che
 in CLAUDE.md's launch checklist.
 
 ## Open now (updated 2026-11-26; newest first; move items to "done" in the commit that does them)
-- **Passed both houses in different versions, other states** (2026-11-29): the record field `differ` (the house whose
-  changes the other must agree to; `conf` once a conference committee is asked for) is set for Congress, New Jersey
-  (status 2RAC/2RSC) and California (both passed, not enrolled). The page then says "Passed both houses, in different
-  versions", draws "One version" in the road and asks the first house. Cheap next (the converter already has the house
-  that changed it last): SC, KS, LA, WV, AL, FL, HI, KY, NM (`amended_by`), PA, GA, MA (`agreed()`), AZ, ID, MT, ND, DE,
-  and states/legiscan_convert.py (a version passed by both houses, amended, not concurred; Maine needs "in
-  NON-CONCURRENCE", since its engrossed bills that died on the Appropriations Table passed both alike). Needs more: states
-  that reach stage 3 only on enrollment (OR, NC, CO, CT, UT, MD, IL, AR, WI, WY, VA, MO, MS, NH, NV, AK, MN, IA, SD, IN):
-  "both passed, not stage 3", the later passage's house, but not twin records (MD, TX, TN, RI, VA, MN, FL, MA: each
-  version separately); TX has no amended_by (its codes 701/706/711). data_check's LOOK line counts each state's unmarked
-  ones. (The Michigan bug the survey found, House bills shown as "Passed the Senate", was fixed 2026-11-29: CLAUDE.md's
-  data traps.)
+- **Passed both houses in different versions, the harder states** (2026-11-29): `differ` (the house whose changes the
+  other must agree to) and `conf` (a conference committee asked for since) are set for Congress, New Jersey, California
+  and, since 2026-11-29, SC, KS, LA, WV, AL, FL, HI, KY, NM, PA, GA, MA, AZ, ID, MT, ND, DE and the LegiScan states (TN,
+  OK, RI, VT, ME: states/legiscan_convert.py's `work_out()`, Maine's `differs()`); each state's NOTES.md has its wordings
+  and counts. Still to do, each from its own history wording:
+  - States that reach stage 3 only on enrollment (OR, NC, CO, CT, UT, MD, IL, AR, WI, WY, VA, MO, MS, NH, NV, AK, MN, IA,
+    SD, IN): a record with both passages and no enrollment can be either still apart or passed alike and not yet enrolled
+    (or died on a table, as Maine's), so "both passed, not stage 3" isn't enough. Each needs the second house's passage
+    "as amended" / "with amendments" / a substitute (or an amendment adopted there after it received the bill, as West
+    Virginia's), the first house's concurrence or refusal, and a conference's appointment and reports, read in order as
+    WV's converter now does (the last change, then whether the other house agreed). Start with the ones whose LOOK line
+    ("N at stage 2 with both houses' passage and no mark") is largest.
+  - Twin records (MD, TX, VA, MN; FL, MA, TN and RI are done, per bill or per version): a record that joins a House bill and
+    its Senate cross-file shows both passages when each house passed its own number; decide per version (as
+    legiscan_convert.py's `vpass`/`vamended`/`vconcur`), never from the joined record. Alabama's HB 602 of 2025 and Rhode
+    Island's H 7053 of 2024 are such pairs, correctly left unmarked.
+  - Texas has no `amended_by`: read its action codes (701 "House concurs in Senate amendments", 706 / 711, the
+    conference's codes) and "passed ... (as amended)" lines.
+  - Arizona's 2023-24 (Open States) has no conference lines and a rough house attribution (HB 2006 of 2024's three
+    "PASSED SENATE" lines): its 25 marks follow the existing stage logic; recheck once 2025's official record is the model.
+  data_check's LOOK line counts each state's unmarked ones.
 - **"Every version's summary" link for states** (2026-11-29): `STATE.summaryLink(b)` puts a quiet link under "What it
   does"; only Congress has one. California's leginfo has an analysis tab and Texas's analyses are cached by address
   (data/tx/<session>/analyses.json): wire them once the addresses are checked.

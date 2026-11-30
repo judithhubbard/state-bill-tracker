@@ -878,6 +878,26 @@ def record(session, b, parties):
         passed = {"S", "H"}
     if stage is None:
         stage = 1 if place == "floor" else 0
+    # Passed both houses in different versions (2026-11-29, the shared "differ"): the second house passed it "as amended"
+    # (or the first "Concurred in ... as amended", changing the changes) and the other hasn't agreed ("Refused to concur,
+    # requested House to recede", "Died in messages between the houses"): "differ" is the house that changed it last;
+    # "conf", a conference committee since ("acceded to the request for a conference", "Bill placed in Conference").
+    differ = in_conf = None
+    if stage == 2 and not const and passed >= {"S", "H"}:
+        change, agreed, ccr_by = None, False, set()
+        for i, s in enumerate(steps):
+            if s[3] == "pass" and s[1] == other and other in amended_by:
+                change, agreed, ccr_by = (i, other), False, set()
+            elif s[3] == "concur" and change and s[1] != change[1]:
+                if "further changes" in s[2]:
+                    change = (i, s[1])
+                else:
+                    agreed = True
+            elif s[3] == "ccr":
+                ccr_by.add(s[1])
+        if change and not agreed and ccr_by != {"S", "H"}:
+            differ = change[1]
+            in_conf = any(s[3] == "ccr" or re.search(r"conference", s[2], re.I) for s in steps[change[0]:])
 
     title = b["short"] or b["label"]
     desc = description(b)
@@ -940,7 +960,8 @@ def record(session, b, parties):
         "local": narrow(b) == "place" or "local" in topics, "senDeleg": False, "asmDeleg": False,
         "budget": is_budget(p, title) and not const,
         "passedS": "S" in passed, "passedA": "H" in passed, "program": None,
-        "stage": stage, "passedIn": (HOUSE[origin] if origin in passed else HOUSE[other]) if stage == 2 else None,
+        "stage": stage, "passedIn": (HOUSE[differ] if differ else HOUSE[origin] if origin in passed else HOUSE[other]) if stage == 2 else None,
+        "differ": differ, "conf": bool(in_conf),
         "chapter": chapter if stage == 5 else None,
         "veto": None, "memo": "", "vetoMemo": None,
         "simText": f"{title} {desc}",

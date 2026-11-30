@@ -108,3 +108,4 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   2026-11-22 the list had 3 such letters for 2023-24's 3 standing vetoes (H 4413, S 112, S 1166) and 3 for 2025-26's
   (H 3969, H 5164, H 5182), plus overridden bills' letters (read, not shown). Quality (H 3969, S 112, H 5182 checked against
   the scans): clean typed letters; about one slip a letter, mostly in legal citations ("Article Til" for III).
+- **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** the second house's "Read third time and returned to House with amendments" (or "House amendment amended") with no "Concurred in ... amendment and enrolled" or conference report adopted by both since (`amended_by`); `conf` from "conference committee appointed", "Free conference powers" and one house's report. 12 in 2023-24 (5 in conference), 13 in 2025-26 (5); checked H 3728, H 4187, S 124 of 2023.

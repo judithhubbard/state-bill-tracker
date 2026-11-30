@@ -56,3 +56,4 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   house, then the rest, newest session first. About 2,500 PDFs for 2023-26 (404 act summaries, 18 veto summaries, 2,488
   bills as introduced, less the laws' statements once their summary is in): about two weeks of runs for the first copy.
   Locally only a dozen documents were read (2026-11-22): 8 bills had text, from 0.
+- **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** states/legiscan_convert.py's `work_out()` (states/LEGISCAN.md); "House concurred in Senate proposal of amendment with proposal of amendment" makes the House the one that changed it (H 81 of 2023-24; "House message:" lines are filed under the other house). 5 in 2023-24, 3 in 2025-26 (2 in conference: H 740's report adopted by the Senate only).

@@ -110,3 +110,4 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   - A roll call can run across a page break, with the page's header ("House Agriculture Committee / SB 2250 / 03/13/25 /
     Page 2") inside the list; and the result line's wording varies ("Motion passed 5-0-0.", "10-4-0 Motion Carries", "VOTE:
     YES - 6 NO - 0 Absent - 0 Motion PASSED"): the names decide, not the wording.
+- **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** the second house's passage "as amended" (`second_amended`) with no concurrence and repassage, nor a report both adopted; `conf` from "Conference committee appointed". Several concurred and then failed the repassage (HB 1364 of 2023, HB 1231 of 2025: "never in the same version"). 14 in 2023 (13 in conference), 13 in 2025 (9); checked HB 1086, HB 1364 of 2023.

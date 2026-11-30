@@ -62,3 +62,4 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   house, 2003 on), bill text at webserver.rilegislature.gov/BillText<yy>/ (no robots.txt; one PDF a bill and version), and
   the House and Senate Journals on www (/journals/). LegiScan already has member-by-member roll calls and texts, so these
   would replace only what works; replacing LegiScan needs status.rilegislature.gov.
+- **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** states/legiscan_convert.py's `work_out()` (states/LEGISCAN.md). 1 in 2024 (H 7099: "Changed by the Senate (Sub A): back to the House to agree", both passages the same day), 0 in 2025 and 2026; the unmarked H 7053, H 5500, H 7873 are companions each passed by its own house.

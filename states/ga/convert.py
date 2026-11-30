@@ -322,6 +322,14 @@ def load_session(session):
             votes.append([h, "F", None, d, int(v.get("Yeas") or 0), int(v.get("Nays") or 0), names_])
         vday = dates(lambda h, t: t == "VETOED")
         vtext = veto_messages(int(vday[:4])).get(p) if stage == 6 and vday else None
+        # Passed both houses in different versions (2026-11-29, the shared "differ"): the last passage was "By Substitute"
+        # or "As Amended" (or a house agreed to the other's changes "As Amended") and the other hasn't agreed, receded, or
+        # adopted a conference report with it: "differ" is the house that changed it last; "conf", a conference since.
+        differ, in_conf = None, False
+        if stage == 2 and not amend and len(passed) == 2:
+            differ, in_conf = differ_of(steps)
+            differ = differ if differ in ("S", "H") else None
+            in_conf = bool(differ) and in_conf
         action_dates = [s[0] for s in steps if s[0]]
         rec = {
             "nums": [p], "base": [p], "prev": earlier(session, b),
@@ -330,7 +338,7 @@ def load_session(session):
             "commFate": fate, "mainTopic": topics[0] if topics else "", "local": local,
             "senDeleg": False, "asmDeleg": False, "budget": bool(re.search(r"\bGeneral Appropriations\b|\bSupplemental appropriations\b", title, re.I)),
             "passedS": "S" in passed, "passedA": "H" in passed, "program": None,
-            "stage": stage, "passedIn": HOUSE.get(lp[1]) if stage == 2 and lp else None,
+            "stage": stage, "passedIn": HOUSE.get(differ or lp[1]) if stage == 2 and lp else None, "differ": differ, "conf": in_conf,
             "chapter": int(act.group(0)) if act and stage == 5 else None,
             "veto": None, "memo": "", "vetoMemo": {"year": int(vday[:4]), "signer": P.governor_on(vday), "text": vtext} if vtext else None,
             "simText": f"{title} {what}",
@@ -371,25 +379,37 @@ def agreed(steps):
     first hasn't agreed. Agreeing "As Amended" changes it again (the other house must agree in turn), disagreeing leads to
     a conference, and a conference report needs both houses (HB 196 of 2023-24 died in conference after "House Agreed
     Senate Amend or Sub As Amended")."""
+    return differ_of(steps)[0] is None
+
+
+def differ_of(steps):
+    """(The house whose changes the other must still agree to, or None; whether a conference committee was asked for
+    since the last passage): the shared "differ" and "conf" (2026-11-29). "?" when it's pending and no line says whose."""
     last = max(i for i, s in enumerate(steps) if s[2].startswith("PASSED"))
     pending = bool(re.search(r"Substitute|Amended", steps[last][3], re.I))
-    conference = set()
+    changer = steps[last][1] if pending else None
+    conference, conf = set(), False
     for d, h, t, a in steps[last + 1:]:
         if re.search(r"Agreed (?:House|Senate) Amend or Sub", a):
             pending = bool(re.search(r"As Amended", a))
+            changer = h if pending else None
         elif re.search(r"Disagreed|Insisted|Conference Committee Appointed", a):
             pending = True
+            if not changer and re.search(r"Disagreed", a):
+                changer = {"S": "H", "H": "S"}.get(h)
+            conf = conf or "Conference" in a
         elif re.search(r"Conference (?:Committee )?Report Lost", a):
             # A report one house rejects is dead: a later report needs both houses again (SB 13 of 2023-24: the House
             # adopted the first in 2023, the Senate rejected it, then adopted another that the House never took up).
-            pending, conference = True, set()
+            pending, conference, conf = True, set(), True
         elif re.search(r"Recede", a):
             pending = False  # it withdrew its own changes, so it agrees to the other house's version (HR 1022 of 2023-24)
         elif re.search(r"Conference (?:Committee )?Report Adopted", a):
             conference.add(h)
+            conf = True
             if conference >= {"H", "S"}:
                 pending = False
-    return not pending
+    return ((changer or "?") if pending else None), conf
 
 
 def comm_key(name):

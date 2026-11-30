@@ -763,6 +763,42 @@ def record(session, b, parties):
         amender = asks[-1][1]
         passed_in = HOUSE[amender]
         dsc = f"In the {HOUSE[OTHER[amender]]}, to agree to the {HOUSE[amender]}'s changes"
+    # Passed both houses in different versions (2026-11-29, the shared "differ"): the last change one house made after the
+    # other passed it (the second house's passage with an amendment adopted there, "asked the House to agree to its
+    # changes", "changed the other house's amendments and passed it again") that the other hasn't agreed to; "conf", a
+    # conference committee asked for since ("refused to drop its changes, and asked for a conference committee", conferees,
+    # a report adopted or rejected by one house). (Stage 3 waits for "Completed legislative action".)
+    differ, in_conf = None, False
+    if stage == 2 and not const and len(passed) == 2:
+        ordered = [s_ for _, s_ in sorted(enumerate(steps), key=lambda e: (e[1][0] or "9999", e[0]))]
+        first_pass = next((i for i, s_ in enumerate(ordered) if s_[3] == "pass" and s_[1] == origin), None)
+        amend_rx = re.compile(r"amend\w*\b.*\badopted\b|with amendments", re.I)
+        change, agreed, ccr_by, mark = None, False, set(), first_pass  # change: (index, house)
+        for i, s_ in enumerate(ordered):
+            if first_pass is None or i <= first_pass:
+                continue
+            amended_here = any(x[1] == s_[1] and amend_rx.search(x[2]) for x in ordered[mark + 1:i])
+            if s_[3] == "pass" and s_[1] == other and (s_[1] in amended_by or amended_here):
+                change, agreed, ccr_by = (i, other), False, set()
+            elif s_[3] == "askconcur":
+                change, agreed = (i, s_[1]), False
+            elif s_[3] == "final":
+                if "conference" in s_[2]:
+                    ccr_by.add(s_[1])
+                elif "changed the other house's amendments" in s_[2] or (amended_here and "governor" not in s_[2]):
+                    # (HB 5537 of 2026: amendments adopted in the House, then "passed it again": a change of its own)
+                    change, agreed = (i, s_[1]), False
+                elif change and s_[1] != change[1]:
+                    agreed = True
+            elif s_[3] == "concur" and change and s_[1] != change[1]:
+                agreed = True
+            else:
+                continue
+            mark = i
+        if change and not agreed and ccr_by != {"S", "H"}:
+            i, amender = change
+            differ, passed_in = amender, HOUSE[amender]
+            in_conf = any(x[3] in ("norecede", "conf", "ccr") or (x[3] == "final" and "conference" in x[2]) for x in ordered[i + 1:])
     comm_now = comm if place in ("committee", "between") and stage in (0, 2) else None
 
     def dates(test, mode="last"):
@@ -780,7 +816,7 @@ def record(session, b, parties):
         "local": "local" in topics, "senDeleg": False, "asmDeleg": False,
         "budget": bool(re.search(r"\b(?:budget|appropriat\w*|expiring funds)", title, re.I)) and not const,
         "passedS": "S" in passed, "passedA": "H" in passed, "program": None,
-        "stage": stage, "passedIn": passed_in,
+        "stage": stage, "passedIn": passed_in, "differ": differ, "conf": in_conf,
         "chapter": chapter if stage == 5 else None,
         "veto": None, "memo": "", "vetoMemo": None,
         "simText": f"{title} {official} {' '.join(b['code'][:8])}",

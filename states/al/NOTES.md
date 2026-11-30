@@ -82,3 +82,4 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   and Senate bills it doesn't pair (the budgets, HB 134 and SB 67 of 2024; about 60-85 a year) stay two records, and the
   light history (2015-22) is unpaired (titles can't stand in), so its sessions count bills about a tenth higher (2022: 873).
   `STATE.endedNote()` reads only the lead's own lines (a paired companion's "Indefinitely postponed" isn't the record's).
+- **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** the second house's passage "(as amended)" with no "Concur In and Adopt" or conference report adopted by both (`amended_by`); `conf` from "Non Concur and Appoint Conference Committee", "Accede", reports. 3 in 2024 (1 in conference), 1 in 2025 (1); HB 602 of 2025 is two companions each passed by its own house, left unmarked; checked HB 85, HB 152 of 2024, SB 5 of 2025.

@@ -622,6 +622,12 @@ def record(session, b, parties):
         passed = {"S", "H"}
     if stage is None:
         stage = 1 if place == "floor" else 0
+    # Passed both houses in different versions (2026-11-29, the shared "differ"): the second house passed it with a
+    # committee substitute or floor amendments ("3rd reading, passed 35-0 with Committee Substitute (1)") and the first
+    # hasn't concurred and passed it again: "differ" is the second house; "conf", a (free) conference committee
+    # appointed or reporting since its passage.
+    differ = other if stage == 2 and not const and passed >= {"S", "H"} and other in amended_by else None
+    in_conf = bool(differ) and any(s[3] in ("conf", "ccr") and s[0] >= last_pass.get(other, "") for s in steps)
 
     official = re.sub(r"\s+", " ", b["title"]).strip()
     title = title_of(official, const)
@@ -680,7 +686,8 @@ def record(session, b, parties):
         "local": "local" in topics, "senDeleg": False, "asmDeleg": False,
         "budget": bool(re.search(r"\bappropriations?\b", official, re.I)) and not const,
         "passedS": "S" in passed, "passedA": "H" in passed, "program": None,
-        "stage": stage, "passedIn": (HOUSE[origin] if origin in passed else HOUSE[other]) if stage == 2 else None,
+        "stage": stage, "passedIn": (HOUSE[differ] if differ else HOUSE[origin] if origin in passed else HOUSE[other]) if stage == 2 else None,
+        "differ": differ, "conf": in_conf,
         "chapter": chapter if stage == 5 else None,
         "veto": None, "memo": "",
         "vetoMemo": veto_message(session, p, stage, dates(lambda s: s[3] in ("vetoed", "itemveto"), "first")[:10]),

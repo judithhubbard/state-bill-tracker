@@ -846,6 +846,11 @@ def record(session, key, p, pg, listed, enacted, vetoed_listed, find):
         passed = {"S", "H"}
     if stage is None:
         stage = 1 if (place == "floor" or origin in failed) else 0
+    # Passed both houses in different versions (2026-11-29, the shared "differ"): the second house amended it ("Returned
+    # from the Senate Amended") and the first hasn't concurred and passed it again: "differ" is the second house; "conf",
+    # a conference committee (rare in Idaho) named since.
+    differ = other if stage == 2 and not amendment and passed >= {"S", "H"} and second_amended else None
+    in_conf = bool(differ) and any(re.search(r"conference", s[2], re.I) for s in steps)
     if enacted and str(enacted.get("chapter") or "").isdigit():
         chapter = int(enacted["chapter"]) if stage == 5 else chapter
     ch_no = chapter if stage == 5 else None
@@ -924,7 +929,8 @@ def record(session, key, p, pg, listed, enacted, vetoed_listed, find):
         "senDeleg": False, "asmDeleg": False,
         "budget": bool(re.match(r"APPROPRIATIONS", subj)) and not amendment,
         "passedS": "S" in passed, "passedA": "H" in passed, "program": None,
-        "stage": stage, "passedIn": (HOUSE[origin] if origin in passed else HOUSE[other]) if stage == 2 else None,
+        "stage": stage, "passedIn": (HOUSE[differ] if differ else HOUSE[origin] if origin in passed else HOUSE[other]) if stage == 2 else None,
+        "differ": differ, "conf": in_conf,
         "chapter": ch_no,
         "veto": None, "memo": "", "vetoMemo": None,
         "simText": f"{title} {desc}",

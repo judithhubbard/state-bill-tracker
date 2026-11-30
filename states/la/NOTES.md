@@ -84,3 +84,4 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   trend match changed. Keywords that add a subject ("Property/expropriation" for "Enacts the Louisiana Landowners
   Protection Act") stay, above the digest: putting them after it would need a page change (the summary line always comes
   first). The keyword still gives topics.
+- **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** "Received from the Senate with amendments" with no concurrence or conference report adopted by both since (`amended_by`; the house that sent it back last); `conf` from "refused to concur ... conference", conferees and reports. 5 in 2024 (3 in conference), 4 in 2025 (4), 4 in 2026 (4); checked HB 833, SB 47, SB 274 of 2024.
