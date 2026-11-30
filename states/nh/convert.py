@@ -165,6 +165,14 @@ def tally(a):
 
 
 
+def passed(a, h):
+    """"PASSED HOUSE", or "PASSED HOUSE BY VOICE VOTE" when the line says so ("MA VV": the motion adopted on a voice vote)
+    and has no roll call or division, so the page can say "Passed the House · by voice vote" (tracker.html's voicePass(),
+    which reads the words "voice vote"; most New Hampshire passages have no recorded vote)."""
+    vv = re.search(r"\bVV\b", a) and not re.search(r"\b(?:RC|DV)\b", a)
+    return f"PASSED {HOUSE[h].upper()}" + (" BY VOICE VOTE" if vv else "")
+
+
 def decode(a, h):
     """One history line -> (shared wording, kind of step), or (the line as written, "") for lines the rules don't use.
     Kinds: intro (introduced and referred), refer (a later referral), report, pass, kill, retain, table, untable, reconsider, concur, ccr, enroll, sign, nosign, veto,
@@ -199,9 +207,9 @@ def decode(a, h):
         # motion pending (and the bill can be tabled on it: HB 246 of 2026).
         if h == "S" and not re.search(r"OT3rdg|Third Time", a, re.I):
             return a, ""
-        return f"PASSED {HOUSE[h].upper()}", "pass"
+        return passed(a, h), "pass"
     if re.match(r"OT3rdg;", a):
-        return f"PASSED {HOUSE[h].upper()}", "pass"
+        return passed(a, h), "pass"
     if re.match(r"Pending Motion", a):
         return a, ""
     if re.match(r"(?:Inexpedient to Legislate|Indefinitely Postpone|Refer(?:red)? (?:for|to) Interim Study)", a) and \

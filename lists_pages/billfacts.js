@@ -214,6 +214,7 @@ const BillFacts = (() => {
         [/^substituted by ([A-Z]+\d\w*)$/, (m, n) => `Replaced by the other house's version, ${n}`],
         [/^substituted for ([A-Z]+\d\w*)$/, (m, n) => `Took the place of this house's own version, ${n}`],
         [/^passed (Senate|Assembly|House)$/, (m, h) => `Passed the ${h}`],
+        [/^passed (Senate|Assembly|House) by voice vote$/, (m, h) => `Passed the ${h} by voice vote`],
         [/^repassed (Senate|Assembly|House)$/, (m, h) => `Passed the ${h} again`],
         [/^delivered to (Senate|Assembly|House)$/, (m, h) => `Sent to the ${h}`],
         [/^returned to (Senate|Assembly|House)$/, (m, h) => `Sent back to the ${h} after passing`],
