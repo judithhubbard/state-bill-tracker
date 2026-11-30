@@ -28,6 +28,9 @@ def _all(state):
     if state == "ny":
         for p in sorted(glob.glob(os.path.join(data, "*.json")) + glob.glob(os.path.join(data, "*.json.gz"))):
             yield p, False
+        # (The budget bills' earlier prints, states/ny/money.py's earlier(); the rest of data/ny is read by the downloads.)
+        for p in sorted(glob.glob(os.path.join(data, "ny", "budget_prints_*.json.gz"))):
+            yield p, False
     else:
         for d, dirs, names in os.walk(os.path.join(data, state)):
             dirs.sort()

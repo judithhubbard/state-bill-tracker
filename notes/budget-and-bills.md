@@ -215,6 +215,10 @@ stand-alone bills, so a Part's "in relation to ..." words often match a stand-al
   law amended (each Part names the law and often the section; the site keeps `lawSection`/`laws` for stand-alone bills)
   would sharpen it.
 
+**Done (2026-11-30):** the enacted budget's Parts (money.py's `in_budget()`), then the earlier prints, the governor's
+and each house's (`earlier()`, states/ny/budget_prints.py): about 97-100% right when read; states/ny/NOTES.md has the
+measurements and the panel's wording.
+
 **How it changes the ask** (for the site's wording):
 
 | Where the idea is | Supporter's ask | Opponent's ask | Whom |

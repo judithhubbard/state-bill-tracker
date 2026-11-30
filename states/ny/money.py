@@ -1,7 +1,8 @@
 """New York's budget calendar, read from the budget bills themselves (2026-11-30, the owner: notes/budget-and-bills.md).
 
-money_facts(recs) -> {"budget": {year: {"exec", "amend", "house", "passed"}}, "after": {year: [after, all]}}, put in the
-current session's page as DATA.moneyFacts (build_data.py); tracker.html's budgetStep() picks the ask that fits the day.
+money_facts(recs) -> {"budget": {year: {"exec", "amend", "house", "passed"}}, "after": {year: [after, all]}, "vetoCost",
+"bills" (by_bill(): each bill's matches with the budget's Parts)}, put in the current session's page as DATA.moneyFacts
+(build_data.py; "bills" goes in the shards); tracker.html's budgetStep() picks the ask that fits the day.
 
 - exec: the day the governor's budget bills were introduced (the executive budget: 2025-01-22, 2026-01-21).
 - amend: the 30-day amendments, the first day three or more of those bills were amended (2025-02-21, 2026-02-20).
@@ -17,7 +18,7 @@ costs are accounted for in the State Financial Plan", "must be addressed ... in 
 negotiations", "unbudgeted costs", "best addressed in the State Budget"). Read 2026-11-30: 2023 64 of 115, 2024 60 of 124,
 2025 57 of 140; every match read in 2025 gave that reason. (A cost alone, "$10 million annually", isn't counted.)
 """
-import re
+import gzip, json, os, re
 from collections import Counter, defaultdict
 
 from .convert import read_session, veto_text
@@ -80,7 +81,28 @@ def money_facts(recs, session=None):
                 elif LEFT.match(t) or t.startswith("PASSED"):
                     comm = None
     return {"budget": budget, "after": {y: v for y, v in after.items() if v[1] >= 100}, "vetoCost": veto_cost(session),
-            "inBudget": in_budget(recs)}
+            "bills": by_bill(recs, (ib := in_budget(recs)), earlier(recs, session, budget, ib))}
+
+
+def by_bill(recs, enacted, early):
+    """{record index (as a string): {"e": [budget bill, Part, the Part's line, signed] (in_budget()), "d": [[stage, year,
+    print, Part, day, the Part's words], ...] (earlier()), "x": [years it was dropped from the final budget]}}. Only an
+    opened bill reads these, so the public pages carry them in each bill's shard (build_data.py's split_payload()), not
+    in the list part: about 75 KB a session."""
+    out = {}
+    for i, r in enumerate(recs):
+        e = next((enacted[n] for n in r["nums"] if n in enacted), None)
+        d, seen = [], set()
+        for n in r["nums"]:
+            for x in early["bills"].get(n, []):
+                if (x[0], x[1]) not in seen:
+                    seen.add((x[0], x[1]))
+                    d.append(x + [early["parts"].get(f"{x[2]}:{x[3]}", "")])
+        x = sorted({y for n in r["nums"] for y in early["dropped"].get(n, [])})
+        m = {k: v for k, v in (("e", e), ("d", d), ("x", x)) if v}
+        if m:
+            out[str(i)] = m
+    return out
 
 
 # ---- Standalone bills whose idea is in an enacted budget bill (2026-11-30, notes/budget-and-bills.md's recommendation 3).
@@ -118,9 +140,9 @@ def _cover(text, line):
     return len(a & _stems(line)) / max(1, len(a))
 
 
-def in_budget(recs):
-    """{bill number: [budget bill, Part, the Part's line, the day the budget bill was signed]} (this session's bills)."""
-    out, stand = {}, defaultdict(list)
+def _standalone(recs):
+    """{frozenset of a subject's words: [record index]} for the standalone bills that can match (not budget bills, not laws)."""
+    stand = defaultdict(list)
     for i, r in enumerate(recs):
         if r.get("budget") or r["stage"] > 2:
             continue
@@ -128,31 +150,146 @@ def in_budget(recs):
             w = frozenset(_words(subj))
             if len(w) >= 3:
                 stand[w].append(i)
+    return stand
+
+
+def _match(recs, stand, subs, line, passed):
+    """The standalone bills (record indexes) matching one Part: its subjects and its line (above)."""
+    out = []
+    if len(subs) > 5 or not line:
+        return out
+    for subj in subs:
+        for i in stand.get(frozenset(_words(subj)), ()):
+            r = recs[i]
+            if i in out or (r.get("first") or "9999") > passed:
+                continue
+            if max(_cover(r["title"], line), _cover((r["summary"] or "")[:250], line)) < 0.4:
+                continue
+            # (The opposite: S203 of 2025 repeals the mobility tax whose rates Part VV raises.)
+            if re.match(r"(?i)repeals\b", r["title"]) and not re.search(r"(?i)\brepeal", line):
+                continue
+            out.append(i)
+    return out
+
+
+def _act_parts(act):
+    """[(Part, its subjects, its words in the act clause)] of a budget print's act clause."""
+    # (The clause is wrapped at 80 characters: "(Part\nK)" too.)
+    out, start, act = [], 0, re.sub(r"\s+", " ", act or "")
+    for m in re.finditer(r"\(Part ([A-Z]+)\)", act):
+        seg = act[start:m.start()]
+        start = m.end()
+        text = re.sub(r"^\s*(?:AN ACT\s+)?(?:;\s*)?(?:and\s+)?", "", seg).strip(" ;")
+        out.append((m.group(1), _subjects(seg), text))
+    return out
+
+
+def in_budget(recs):
+    """{bill number: [budget bill, Part, the Part's line, the day the budget bill was signed]} (this session's bills)."""
+    out, stand = {}, _standalone(recs)
     for bb in recs:
         if not bb.get("budget") or bb["stage"] != 5 or "(Part " not in (bb.get("act") or ""):
             continue
         signed = bb["keyDates"][5].split(";")[0]
         passed = max([d for k in (1, 2) for d in bb["keyDates"][k].split(";") if d] or [signed])
         lines = dict(zip(re.findall(r"\(Part ([A-Z]+)\)", bb["summary"]), re.split(r"\(Part [A-Z]+\);?", bb["summary"])))
-        start = 0
-        for m in re.finditer(r"\(Part ([A-Z]+)\)", bb["act"]):
-            subs, start = _subjects(bb["act"][start:m.start()]), m.end()
-            line = re.sub(r"^.*?state fiscal year; ", "", (lines.get(m.group(1)) or "").strip(" ;"))
-            if len(subs) > 5 or not line:
-                continue
-            for subj in subs:
-                for i in stand.get(frozenset(_words(subj)), ()):
-                    r = recs[i]
-                    if (r.get("first") or "9999") > passed:
-                        continue
-                    if max(_cover(r["title"], line), _cover((r["summary"] or "")[:250], line)) < 0.4:
-                        continue
-                    # (The opposite: S203 of 2025 repeals the mobility tax whose rates Part VV raises.)
-                    if re.match(r"(?i)repeals\b", r["title"]) and not re.search(r"(?i)\brepeal", line):
-                        continue
-                    for n in r["nums"]:
-                        out.setdefault(n, [bb["nums"][0], m.group(1), line[:300], signed])
+        for part, subs, _ in _act_parts(bb["act"]):
+            line = re.sub(r"^.*?state fiscal year; ", "", (lines.get(part) or "").strip(" ;"))
+            for i in _match(recs, stand, subs, line, passed):
+                for n in recs[i]["nums"]:
+                    out.setdefault(n, [bb["nums"][0], part, line[:300], signed])
     return out
+
+
+# ---- The earlier prints (2026-11-30, the owner): the governor's budget (the bills as introduced and the 30-day
+# amendments) and each house's one-house budget, from data/ny/budget_prints_<session>.json.gz (states/ny/budget_prints.py).
+# A print has no summary of its own, so a Part's line is its words in the print's act clause ("to amend the labor law, in
+# relation to ..."); otherwise the rules are in_budget()'s. Measured in states/ny/NOTES.md.
+
+
+def budget_prints(session):
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "ny", f"budget_prints_{session}.json.gz")
+    return json.load(gzip.open(path, "rt"))["bills"] if os.path.exists(path) else {}
+
+
+def print_stages(prints, budget):
+    """[(stage, year, print number, its day, act clause)] of the earlier prints: "gov" before the one-house budgets' day
+    (money_facts()'s "house"; all of them until it's known), else the house's own ("S", "A"). A bill's last print is left
+    out once its year's budget has passed (the final text: in_budget()'s)."""
+    out = []
+    for num, b in prints.items():
+        vers = sorted(b["prints"].items(), key=lambda x: (x[1][0] or "", x[0]))
+        for k, (v, (day, act)) in enumerate(vers):
+            act = re.sub(r"\s+", " ", act or "")
+            f = budget.get((day or "")[:4])
+            if not f or "(Part " not in act or (k == len(vers) - 1 and f.get("passed")):
+                continue
+            stage = "gov" if not f.get("house") or day < f["house"] else num[0]
+            # (The governor's prints are the same in both houses: the Senate's stands for them.)
+            if stage == "gov" and num[0] != "S":
+                continue
+            out.append((stage, day[:4], num + v, day, act))
+    return out
+
+
+def final_subjects(prints, year):
+    """Every subject (as a set of words) in the act clauses of a year's last prints (the enacted budget's text)."""
+    out = set()
+    for b in prints.values():
+        vers = sorted(b["prints"].values(), key=lambda x: x[0] or "")
+        if vers and (vers[-1][0] or "").startswith(year):
+            out |= {frozenset(_words(x)) for x in _subjects(re.sub(r"\s+", " ", vers[-1][1]))}
+    return out
+
+
+def final_lines(recs, year, _cache={}):
+    """The Parts' lines in the summaries of a year's budget bills as they passed (their active prints)."""
+    key = (id(recs), year)
+    if key not in _cache:
+        out = []
+        for bb in recs:
+            if bb.get("budget") and "(Part " in (bb.get("act") or "") and (bb.get("first") or "").startswith(year):
+                summ = re.sub(r"^.*?state fiscal year; ", "", bb["summary"] or "")
+                out += [x.strip(" ;") for x in re.split(r"\(Part [A-Z]+\);?", summ) if x.strip(" ;")]
+        _cache[key] = out
+    return _cache[key]
+
+
+def earlier(recs, session, budget, enacted):
+    """{"bills": {bill number: [[stage, year, budget print, Part, day], ...]}, "parts": {"<print>:<Part>": the Part's words in
+    the act clause}, "dropped": {bill number: [year, ...]}}: the earlier prints whose Part the bill matches, each stage's first
+    print per year (the governor's: the bills as introduced, else the 30-day amendments). "dropped": the year's budget passed
+    and none of the bill's subjects is in its final text, word for word (so not only in_budget()'s miss)."""
+    prints = budget_prints(session)
+    stand, out, parts, hit = _standalone(recs), defaultdict(list), {}, defaultdict(set)
+    for stage, year, num, day, act in sorted(print_stages(prints, budget), key=lambda x: x[3]):
+        passed = budget.get(year, {}).get("passed") or "9999"
+        for part, subs, line in _act_parts(act):
+            for i in _match(recs, stand, subs, line, passed):
+                hit[i].add(year)
+                for n in recs[i]["nums"]:
+                    if not any(e[0] == stage and e[1] == year for e in out[n]):
+                        out[n].append([stage, year, num, part, day])
+                        parts[f"{num}:{part}"] = line[:300]
+    dropped = defaultdict(list)
+    for i, years in hit.items():
+        r = recs[i]
+        mine = {frozenset(_words(x)) for x in _subjects(r.get("act"))}
+        for y in sorted(years):
+            if not budget.get(y, {}).get("passed") or any((enacted.get(n) or [""] * 4)[3][:4] == y for n in r["nums"]):
+                continue
+            # (Not when a final subject holds most of a subject's words: "the housing access voucher pilot program" in
+            # 2025's final budget for S72's "the housing access voucher program". Nor when 40% of its title's words are
+            # in a final Part's line, the matching rule's share: the governor's "certain crimes of interference with
+            # health care services or religious worship" of 2026 became Part QQ of A10008C's "the crime of criminal
+            # interference with access to a place of religious worship"; 2025's weigh-in-motion enforcement, a
+            # demonstration program.)
+            fin = final_subjects(prints, y)
+            if not any(len(w & f) >= 0.6 * len(w) for w in mine if len(w) >= 3 for f in fin) \
+                    and max([_cover(r["title"], line) for line in final_lines(recs, y)] or [0]) < 0.4:
+                for n in r["nums"]:
+                    dropped[n].append(y)
+    return {"bills": dict(out), "parts": parts, "dropped": dict(dropped)}
 
 
 def veto_cost(session):

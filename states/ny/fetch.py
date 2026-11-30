@@ -11,6 +11,8 @@ In order (each step's failure is noted and the next still runs):
    texts_<session>.json), downloaded again only when the Senate's API lists an update. Also the next session's prefiled
    bills (November and December of even years: its page is <year>.html, "upcoming"), and the session just ended through
    February 15 of odd years (the governor's late actions), or whenever its file is missing.
+   Then states/ny/budget_prints.py: each budget bill's earlier prints (data/ny/budget_prints_<session>.json.gz), when a
+   budget bill has a new print (about 20 requests a year).
 3. fetch_assembly_votes.py: Assembly floor votes for bills that passed since last checked (data/assembly_votes_<session>.json).
 4. fetch_agendas.py: Senate and Assembly committee agendas (data/agendas_<session>.json).
 5. fetch_contacts.py: committees, chairs, members and links (data/contacts_<session>.json), once a day.
@@ -84,6 +86,11 @@ def main():
     have_prev = any(os.path.exists(os.path.join(DATA, f"bills_{PREV}.json{x}")) for x in ("", ".gz"))
     if not have_prev or (NOW.year % 2 and (NOW.month, NOW.day) <= (2, 15)):
         step(f"Bills {PREV} (the session just ended)", ["fetch_bills.py", str(PREV), "--if-changed"], 10)
+
+    # 2b. Every print of the year's budget bills (the governor's, the 30-day amendments, each house's own): one request per
+    # budget bill, only when it has a print the saved copy lacks (states/ny/budget_prints.py).
+    if os.path.exists(os.path.join(DATA, f"bills_{CURRENT}.json")):
+        step(f"Budget prints {CURRENT}", ["states/ny/budget_prints.py", str(CURRENT)], 5)
 
     # 3. Assembly floor votes (nyassembly.gov), for bills that passed the Assembly since last checked.
     if os.path.exists(os.path.join(DATA, f"bills_{CURRENT}.json")):

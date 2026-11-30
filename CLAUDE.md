@@ -781,7 +781,18 @@ notes before changing its code. Shared notes on the LegiScan states are in state
   is word for word an enacted budget Part's (money.py's `in_budget()`, about 95%+ right when read; 82 bills in 2023-26) says
   "A similar measure is in the enacted budget (Part BB of S3006C, ...)" instead, with "That's now law. If this bill does more than the
   budget did, the rest still needs to pass.", a folded "Compare the two", and the sponsors asked what's left first for
-  supporters; "introduce a bill to change it" for opponents (`budgetMatch()`; states/ny/NOTES.md). California (states/ca/money.py): a bill on a suspense file gets its hearing's day, the
+  supporters; "introduce a bill to change it" for opponents (`budgetMatch()`; states/ny/NOTES.md). **The earlier prints (2026-11-30, the
+  owner):** states/ny/budget_prints.py keeps each Article VII bill's prints (the governor's, the 30-day amendments, each
+  house's one-house print; day and act clause) in data/ny/budget_prints_<session>.json.gz (in git and the cache; one API
+  request per budget bill with a new print, run by states/ny/fetch.py), and money.py's `earlier()` matches them by the same
+  rules (about 97-100% right when read, 2023-26). Each bill's matches, enacted and earlier, are money.py's `by_bill()`
+  ({e, d, x}), in the bill's shard (its 12th field; `moneyOf(b)`), not the list part, which keeps only the season facts
+  (2026-11-30: the list part 304 to 287 KB gzipped, the shards +22 KB in all). tracker.html's
+  `budgetDraft()`: "A similar measure is in the governor's budget (Part K of S9005, Jan 21, 2026)." (your legislators and
+  the leaders: keep it in or take it out of your house's budget), "The Senate's budget includes a similar measure ..."
+  (the other house's leader, the governor, your legislator there: agree to it in the final budget), each with "Compare the
+  two" and the sponsors; after the budget passes, "It was in the Senate's budget but not the final one." where the final
+  text has nothing like it. California (states/ca/money.py): a bill on a suspense file gets its hearing's day, the
   committee's held share and the chair and your legislator (`suspenseStep()`); a policy-committee bill whose version is
   marked fiscal gets one line about Appropriations ahead (`aheadLine()`). The rows are `moneyRows()` in `taGroups()`;
   before passage they replace the money committee's own rows. Predicting NY money referrals and budget asks for policy

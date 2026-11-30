@@ -47,7 +47,7 @@ premiums: 8 more in 2025) isn't counted. The line shows the last full year.
 
 When both versions wait in money committees (S117/A1481), "Next:" names both ("Senate Finance and Assembly Ways and
 Means"). Before passage the money committees' own rows (the chair's agenda, members' votes) are left out: the budget decides.
-The site never says a bill IS in the budget (recommendation 3, later).
+The site never says a bill IS in the budget: a matched bill says "A similar measure is in ..." (below).
 
 **Not done, measured (2026-11-30):**
 
@@ -65,8 +65,8 @@ The site never says a bill IS in the budget (recommendation 3, later).
 
 ## "A similar measure is in the enacted budget" (2026-11-30, recommendation 3, the enacted budget first)
 
-states/ny/money.py's `in_budget()` puts `DATA.moneyFacts.inBudget` ({bill number: [budget bill, Part, the Part's line,
-signed]}) in the current page. A standalone bill matches a Part of an enacted Article VII bill of its session when one of
+states/ny/money.py's `in_budget()` gives each matched bill [budget bill, Part, the Part's line,
+signed] (in its shard: below). A standalone bill matches a Part of an enacted Article VII bill of its session when one of
 its act clause's subjects ("in relation to ...") is word for word one of the Part's (stop words aside, three words or
 more; boilerplate like "making conforming changes" left out), 40% or more of its title's or summary's opening words are in
 the Part's line in the budget bill's summary, the Part names no more than 5 subjects, the bill was introduced before the
@@ -95,6 +95,75 @@ over this bill's "What it does", and the budget bill on the Senate's site), and 
 needs to pass (a sponsor who chairs the committee isn't asked twice). Oppose: "Changing it now would take a new bill." and one row, your legislators: "introduce a bill to
 change Part BB of S3006C". A bill not matched keeps the budget calendar's lines.
 
-**Not done:** the governor's proposal and the one-house budgets ("A similar measure is in the governor's budget"). The site
-keeps only each budget bill's active print; the earlier prints' act clauses (the "", A and B versions) need one more API
-request per budget bill (about 20 a year, fetch_bills.py), and their precision would need the same reading.
+## The governor's budget and the one-house budgets (2026-11-30, the owner)
+
+Where they're kept: `by_bill()` puts each bill's matches ({e: the enacted Part, d: the earlier prints' [stage, year,
+print, Part, day, the Part's words], x: years dropped}) in the bill's shard (build_data.py's split_payload(); tracker.html's
+`moneyOf(b)`, from `DATA.moneyFacts.bills` on a Claude copy), since only an opened bill reads them. Measured on the 2025-26
+page: the list part went from 304 to 287 KB gzipped (it had carried 87 KB of matches before compression, 17 KB after), and
+the 102 shards grew by 22 KB in all (242 bills carry matches; the largest shard 49 KB).
+
+states/ny/money.py's `earlier()`: the same matching as `in_budget()`, on each Article VII
+budget bill's earlier prints. **Downloads:** states/ny/budget_prints.py asks the Senate's API for each Article VII bill
+(Senate and Assembly numbers, `/api/3/bills/<session>/<print>?view=no_fulltext`, about 50 KB) when it has a print the
+saved copy lacks, 2 seconds apart, and keeps each print's day and act clause in data/ny/budget_prints_<session>.json.gz
+(in git and the New York job's cache; states/ny/fetch.py runs it after the bills). 2023-26 took 40 requests (20 per
+session) on 2026-11-30; then a few a year, as each print appears.
+
+- **Which print is which,** by its day against money_facts()'s days: before the one-house day (or before it's known) the
+  governor's (the bills as introduced; the 30-day amendments), the Senate's print as their copy; from it, the house's own
+  ("B" prints, S3006B and A3006B; in 2024 A8809A/S8309A). The last print is the final one once the budget passed. The
+  30-day amendments never dropped a matched Part in 2023-26.
+- **A print has no summary,** so a Part's line is its own words in the act clause ("to amend the labor law, in relation
+  to ..."). Checked on the enacted prints, where both exist: the act line finds 39 of in_budget()'s 42 pairs of 2023-24
+  and 39 of 40 of 2025-26, and adds 4 and 1 (S6224 and S4831B, which the summary line had rightly dropped: 2 wrong).
+- The clause is wrapped at 80 characters ("(Part\nK)"): whitespace is collapsed before splitting it into Parts.
+
+**Precision, read 2026-11-30** (each pair: the print, the Part and the bill):
+
+| Stage | 2025 (every match read) | 2026 (read) | 2023-24 (sample) |
+|---|---|---|---|
+| Governor's budget | 13 of 13 | 11 of 11 | 16 of 16 |
+| Assembly's budget | 23 of 23 | 19 of 19 | 26 of 26 |
+| Senate's budget | 129: none wrong, 6 partial (a loan-forgiveness program changed in another way, S6945; Part V's wage theft bundle) | 36 of 36 (every third) | 58: 1 wrong, 1 doubtful |
+
+Every multi-subject Part's match was read too (30 in 2023-26): 4 weak, on a short generic subject in a bundle ("the
+Opioid stewardship fund" and "reimbursement for telehealth services" in Part B of S8307B, an extender; "work zone safety";
+"the ignition interlock program"). So about 97% for the Senate's and 100% for the others; all three are shown. The Senate's
+one-house budgets carry many more members' bills (67 Parts in S3006B against 37 final): 129 matches in 2025, the
+Assembly's 23.
+
+**Counts** (bills with a match, by year): 2023: 86; 2024: 118; 2025: 142;
+2026: 123. Of these, in the enacted budget too (in_budget()): 12, 20, 17, 9.
+
+**"It was in ... but not the final one"** (`dropped`): only when the year's budget passed, in_budget() didn't match it,
+no subject of the final prints' act clauses holds 60% of a subject's words (S72's "the housing access voucher program"
+was enacted as "... pilot program", Part HH of S3006C), and no final Part's line in the budget bills' summaries has 40% of
+its title's words (the governor's crimes of interference with religious worship, Part K of S9005, became Part QQ of
+A10008C in other words; 2025's weigh-in-motion enforcement became a demonstration program). Bills said dropped: 2023: 30,
+2024: 50, 2025: 67, 2026: 56; the rest (44, 48, 58, 58) say nothing. The 30 closest calls of 2025 and 15 of 2026 were
+read against the final summaries: 1 partial (S113, the standards of need for public assistance: the final raised them
+for aged, blind and disabled people only).
+
+**On the panel** (tracker.html's `budgetDraft()`, after `budgetMatch()`; a live bill at stage 0-2, only prints out by
+today). Before the budget passes it replaces the step's line, like the enacted match:
+
+- Governor's budget out, before the one-house budgets: "A similar measure is in the governor's budget (Part K of S9005,
+  Jan 21, 2026)." and "The governor proposed it. The Legislature and the governor decide the final budget, due Apr 1,
+  2026." Rows: your legislators and the leaders, "keep it in your house's budget" (oppose: "take it out of ...").
+- From the one-house budgets: "The Senate's budget includes a similar measure (Part R of S9006B, Mar 9, 2026)." (or
+  "Both houses' budgets include ...", "The governor's and the Senate's budgets include ...", "The governor's budget
+  includes ..., but neither house's does") and "It isn't in the Assembly's. The governor, the Speaker and the Majority
+  Leader now settle the final budget, due ...". Rows: the leader of the house that left it out, "agree to it in the
+  final budget"; the governor's office, "keep it in" (or "agree to it in") the final budget; your legislator in that
+  house, "urge your house to agree to it in the final budget". Oppose: "leave it out of the final budget".
+- Both: a folded "Compare the two" (the Part's words in the act clause over this bill's "What it does", and the print on
+  the Senate's site), and, for supporters, the sponsors last ("Ask how the budget's version compares with the bill.").
+  The bill's own committee rows follow (it can still pass on its own); a money committee's are left out, as before.
+- After the budget passed: one line added to the step, "It was in the Senate's budget but not the final one." ("the
+  Senate's 2025 budget" for last year's), with the usual rows.
+- budgetMatch() now waits for the budget bill's signing day (so a date set back shows the earlier stage).
+
+**Limits:** matching needs the act clause's subject word for word, so recall is about half (as in_budget()'s); a Part's
+line is the act clause's legal wording, not a plain summary; the hearings' testimony row isn't added for these bills.
+
