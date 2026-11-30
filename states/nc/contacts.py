@@ -57,7 +57,9 @@ def build(session):
         bio = m.get("bio") or {}
         ph = phone(m.get("phone") or bio.get("mainPhone"))
         people[sid] = {
-            "name": m["name"], "key": name_key(m["name"]), "id": m["id"], "party": PARTY.get(m.get("party"), m.get("party") or ""),
+            # (A degree isn't part of the name: "Grant L. Campbell, MD" made the key "grant md", so his page was /nc/md/
+            # and votes matched by last name missed him. dataName keeps the name as the bill data writes it.)
+            "name": undegree(m["name"]), "key": name_key(undegree(m["name"])), "id": m["id"], "party": PARTY.get(m.get("party"), m.get("party") or ""),
             "email": (o or {}).get("email") or None, "form": None, "phone": ph or None, "phones": [["Raleigh", ph]] if ph else [],
             "url": f"https://www.ncleg.gov/Members/Biography/{h}/{m['id']}", "image": None, "office": m.get("office") or "",
             "position": None, "places": ", ".join(m.get("counties") or []), "dataName": m["name"],

@@ -662,15 +662,15 @@ def contacts_for(session, recs, delegation_names):
     return {"fetched": raw.get("fetched"), "committees": committees, "people": people, "reps": reps, "leaders": leaders}
 
 
-def choose_page(legs):
-    """A small page for a shared last name: pick which legislator you meant."""
+def choose_page(legs, heading=None):
+    """A small page for a shared last name: pick which legislator you meant ("Which Ramos?", or the heading given)."""
     last = legs[0]["name"].split()[-1]
     items = "\n".join(
         f'<li><a href="../{l["slug"]}/">{l["title"]} {html_escape(l["name"])}</a> '
         f'<span>{P.seat_name(l["house"], l["district"]) if hasattr(P, "seat_name") else ("Senate" if l["house"] == "S" else getattr(P, "LOWER_NAME", "Assembly")) + " District " + str(l["district"])}</span></li>' for l in legs)
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-{ROBOTS_META.strip()}<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231d3b78'/><path d='M32 10 52 23H12z' fill='%23fff'/><rect x='14' y='25' width='36' height='4' fill='%23fff'/><rect x='17' y='31' width='6' height='16' fill='%23fff'/><rect x='29' y='31' width='6' height='16' fill='%23fff'/><rect x='41' y='31' width='6' height='16' fill='%23fff'/><rect x='11' y='49' width='42' height='5' fill='%23e3b04b'/></svg>"><title>Which {html_escape(last)}? · {P.SITE_NAME}</title>
+{ROBOTS_META.strip()}<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231d3b78'/><path d='M32 10 52 23H12z' fill='%23fff'/><rect x='14' y='25' width='36' height='4' fill='%23fff'/><rect x='17' y='31' width='6' height='16' fill='%23fff'/><rect x='29' y='31' width='6' height='16' fill='%23fff'/><rect x='41' y='31' width='6' height='16' fill='%23fff'/><rect x='11' y='49' width='42' height='5' fill='%23e3b04b'/></svg>"><title>{html_escape(heading or f"Which {last}?")} · {P.SITE_NAME}</title>
 <style>
 :root {{ --bg: #f5f7f8; --fg: #132a2e; --muted: #46575c; --link: #00777e; color-scheme: light; }}
 @media (prefers-color-scheme: dark) {{ :root {{ --bg: #0f1515; --fg: #e4eded; --muted: #a2b3b5; --link: #4cc3be; color-scheme: dark; }} }}
@@ -679,12 +679,27 @@ main {{ max-width: 560px; margin: 0 auto; }} h1 {{ font-size: 26px; margin: 0 0 
 ul {{ list-style: none; padding: 0; margin: 0 0 24px; display: grid; gap: 12px; }} a {{ color: var(--link); font-weight: 600; }}
 li span {{ color: var(--muted); font-size: 14px; margin-left: 8px; }}
 </style></head><body><main>
-<h1>Which {html_escape(last)}?</h1>
+<h1>{html_escape(heading or f"Which {last}?")}</h1>
 <ul>
 {items}
 </ul>
 <p><a href="../">All bills</a></p>
 </main></body></html>
+"""
+
+
+def moved_page(slug):
+    """A small page at a legislator's old address that sends the visitor on to the new one (and tells search engines the
+    new one is the page to keep)."""
+    import site_meta
+    to = f"../{slug}/"
+    url = site_meta.state_root(P.PUBLIC_URL, P.SITE_URL) + f"{slug}/"
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<link rel="canonical" href="{html_escape(url)}"><meta http-equiv="refresh" content="0; url={html_escape(to)}">
+<title>Moved · {P.SITE_NAME}</title>
+<script>location.replace({json.dumps(to)} + location.search + location.hash)</script></head>
+<body><p>This page has moved: <a href="{html_escape(to)}">{html_escape(to)}</a></p></body></html>
 """
 
 
@@ -3603,6 +3618,18 @@ def finish(session, core, current, urls):
                     os.makedirs(os.path.join(GITHUB, last), exist_ok=True)
                     with open(os.path.join(GITHUB, last, "index.html"), "w") as f:
                         f.write(choose_page(legs))
+            # Legislator addresses that changed (a profile's MOVED_PAGES: old slug -> new slug, or a list of slugs when the
+            # old address named several people): the old address forwards, or offers the choice, so links keep working.
+            by_slug = {leg["slug"]: leg for leg in core["legislators"]}
+            for old_slug, new in (getattr(P, "MOVED_PAGES", None) or {}).items():
+                if old_slug in by_slug or os.path.exists(os.path.join(GITHUB, old_slug)):
+                    continue  # (the address is someone's page again)
+                legs = [by_slug[x] for x in ([new] if isinstance(new, str) else new) if x in by_slug]
+                if not legs:
+                    continue
+                os.makedirs(os.path.join(GITHUB, old_slug), exist_ok=True)
+                with open(os.path.join(GITHUB, old_slug, "index.html"), "w") as f:
+                    f.write(moved_page(legs[0]["slug"]) if len(legs) == 1 else choose_page(legs, "Which legislator?"))
             print(f"   {len(core['legislators'])} legislator pages")
     else:
         out = os.path.join(SITE, f"{session}.html")

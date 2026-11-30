@@ -991,7 +991,7 @@ def check(state):
     # Legislators: degrees in names, odd spacing, duplicate phones, missing parties or phones.
     for path in sorted(glob.glob(os.path.join(P.DATA, "contacts_*.json")))[-1:]:
         people = json.load(open(path))["people"]
-        deg = [p["name"] for p in people.values() if re.search(r"^(Dr|Rev|Hon)\.\s|\b(M\.D\.|Ph\.D\.|Ed\.D\.|Esq\.?)$", p["name"])]
+        deg = [p["name"] for p in people.values() if re.search(r"^(Dr|Rev|Hon)\.\s|\b(M\.D\.|Ph\.D\.|Ed\.D\.|Esq\.?)$|,\s*(MD|PhD|EdD|DDS|DVM|RN)$", p["name"])]
         spaces = [p["name"] for p in people.values() if re.search(r"\s{2,}|\blll\b", p["name"])]
         dup = [p["name"] for p in people.values() if len(p.get("phones") or []) != len({tuple(x) for x in p.get("phones") or []})]
         noparty = [p["name"] for p in people.values() if not p.get("party")]

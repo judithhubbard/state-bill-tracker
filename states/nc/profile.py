@@ -113,3 +113,8 @@ TRENDS = [
     ("rise", "Housing", r"\bhousing\b", True),
 ]
 WORDING = []
+
+# Legislator pages whose address changed (build_data.py writes a forwarding page at the old one): until 2026-11-30 a degree
+# after the name ("Grant L. Campbell, MD") was read as the last name, so these were the pages' addresses, and /md/ chose
+# between the two "MD"s.
+MOVED_PAGES = {"grant-md": "campbell", "timothy-md": "reeder", "phd": "frances-jackson", "md": ["campbell", "reeder"]}
