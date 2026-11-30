@@ -905,11 +905,14 @@ def _hits(issue, text, enough):
     return len(found)
 
 
-def issues_of(head, body="", secs=None):
+def issues_of(head, body="", secs=None, long=False):
     """The ids of the issues a bill matches: in its title and summary (head), or twice in its "What it does" (body), or
-    (a large bill) in one of its sections that creates or changes the program (part_issues())."""
-    found = [i["id"] for i in ISSUES if matches(i, head, body)]
-    return found + [x for x in part_issues(head, body, secs) if x not in found]
+    (a large bill) in one of its sections that creates or changes the program (part_issues()). long: the body is the
+    opening of a long document, however short it is here (a light record's `what` cut at 600 characters from New Jersey's
+    sponsor statements or Washington's bill reports, 2026-11-30): its opening counts like a summary, the rest needs the
+    mentions a long "What it does" needs."""
+    found = [i["id"] for i in ISSUES if matches(i, head, body, long)]
+    return found + [x for x in part_issues(head, body, secs, long) if x not in found]
 
 
 # ---- Large bills: one section about the issue (2026-11-25, the owner) ----
@@ -990,14 +993,14 @@ def opening(text, size=400):
     return text[:40 + m.start() + 1] if m else text[:size]
 
 
-def part_issues(head, body="", secs=None):
+def part_issues(head, body="", secs=None, long=False):
     """The issues a large bill matches only through one of its sections (see above)."""
     secs = secs or sections(body)
     if not secs:
         return []
     out = []
     for i in ISSUES:
-        if i.get("sections") is False or matches(i, head, body):
+        if i.get("sections") is False or matches(i, head, body, long):
             continue
         if any(_hit(i, s) and CHANGE.search(s) and not FUNDS_ONLY.search(s) for s in secs):
             out.append(i["id"])
@@ -1026,7 +1029,7 @@ def part_section(issue_id, secs):
     return next((s for s in secs if _hit(i, s) and CHANGE.search(s) and not FUNDS_ONLY.search(s)), "")
 
 
-def matches(issue, head, body=""):
+def matches(issue, head, body="", long=False):
     """Whether a bill is about the issue: a match in the title or summary, or enough in "What it does"."""
     if _hit(issue, head):
         return True
@@ -1034,9 +1037,12 @@ def matches(issue, head, body=""):
     # since it says what the bill does (Oregon's "Personal income taxation": "Modifies personal income tax brackets.
     # Decreases rates ..."); passing mentions in budget and omnibus bills come later in the text. Not for school meals
     # ("lead": False): school funding and early childhood bills name meals in their first sentence.
-    if body and "body" in issue and issue.get("lead", True) and _hit(issue, lead(body)):
+    # (A long document's opening, `long`, counts so for every issue: a sponsor's statement opens with what the bill does,
+    # "This bill provides ...", and its passing mentions come later; measured on New Jersey's and Washington's 2023-26
+    # bills, 2026-11-30: states/LIGHT.md.)
+    if body and ("body" in issue or long) and issue.get("lead", True) and _hit(issue, lead(body)):
         return True
-    need = body_need(issue, body)
+    need = body_need(issue, body, long)
     return bool(body and need and _hits(issue, body, need) >= need)
 
 
@@ -1049,14 +1055,14 @@ def lead(text, size=250):
     return text[:end + 1] if 0 <= end <= size + 150 else text[:size]
 
 
-def body_need(issue, body):
+def body_need(issue, body, long=False):
     """Mentions a "What it does" needs: one when it's short, else two, or the issue's own "body" (more for subjects that
     omnibus and budget bills name in passing again and again: homelessness, school meals). "body": 0 means "What it
     does" never counts alone (income tax cuts: tax bills describe the rates they leave alone). "short" is what a short
     "What it does" needs (two for school meals, whose one-line summaries name the lunch program in passing)."""
     if issue.get("body") == 0:
         return 0
-    if len(body) < SHORT:
+    if len(body) < SHORT and not long:
         return issue.get("short", 1)
     return issue.get("body", 2)
 

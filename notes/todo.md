@@ -51,7 +51,7 @@ in CLAUDE.md's launch checklist.
   MI (fiscal analyses) written 2026-11-29, to run on GitHub (`what=true`, states/LIGHT.md); WV (drafters' notes) waits for
   wvlegislature.gov to answer; NC (LAD summaries), TX (analyses), MN (House Research), WA (bill reports) and UT
   (General Description, developer API) written 2026-11-30, to run on GitHub (states/LIGHT.md: NC `redo=true`, the
-  others `what=true`; WA's precision is poor, 15 of 24: decide whether to run it); also Montana's full titles (one PDF a bill, 10 s delay: about 5 hours a session).
+  others `what=true`; WA's precision was poor, 15 of 24; since 2026-11-30 its `what` is matched as a long "What it does" (WHAT_LONG): worth running now, as NJ's); also Montana's full titles (one PDF a bill, 10 s delay: about 5 hours a session).
   Each could bring its older years from title-only recall (44-79%) to 83-95%.
   AL, NJ, NH (2026-11-29): written, to run on GitHub: `light-history.yml -f state=al -f redo=true` (minutes),
   `-f state=nj -f what=true` (2-3 hours a session), `-f state=nh -f what=true` (about one year a run, ~8 runs). Skipped,

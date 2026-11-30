@@ -17,6 +17,9 @@ import importlib, os, sys
 
 SOURCE = "pub.njleg.gov/leg-databases DB<year>_TEXT.zip (New Jersey Legislature)"
 SESSIONS = [2014, 2016]
+# `what` is the opening of a long document (the sponsor's statement), so the issue pages match it as the full
+# sessions match "What it does" (twice, or the issue's own "body"), not once as a summary (build_data.py, 2026-11-30).
+WHAT_LONG = True
 
 
 def fetch(session, data):
