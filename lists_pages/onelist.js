@@ -50,7 +50,7 @@ const OneList = (() => {
     const s = await statusOf(b.st, b.session, x.num);
     const lead = s ? (s.bills[x.num] ? x.num : s.alias?.[x.num]) : null, r = lead && s.bills[lead];
     if (!r) return { ...x, found: false, gone: !s, group: "done", full: x.num, title: "", href: `/${b.st}/` };
-    const { full, title, stage, last, action, comm, kind, deliv, meets, flags, later, label, news, other } = rowOf(r);
+    const { full, title, stage, last, action, comm, kind, deliv, meets, flags, later, label, news, other, into } = rowOf(r);
     const page = `/${b.st}/${s.page && s.page !== "./" ? s.page : ""}`, up = !!(ix?.f?.u ?? +b.session > THIS_YEAR);
     // (The status words and the day of the latest news, as the state's page has them: the build wrote them.)
     Object.assign(x, { found: true, full, other, title: cut(title), stage, last, action, page, href: `${page}#${full}`, label, news });
@@ -59,22 +59,38 @@ const OneList = (() => {
       x.later = [later[0], later[1], sessionText(R, later[0]), `/${b.st}/${lp && lp !== "./" ? lp : ""}`];
     }
     x.upcoming = up;
-    if (stage >= 5 || !R) return { ...x, group: stage >= 5 ? "done" : "later" };
+    // (Its contents became law inside a larger bill, "l": decided.)
+    if (stage >= 5 || flags.includes("l") || !R) return { ...x, group: stage >= 5 || flags.includes("l") ? "done" : "later" };
     const { S, WR } = R;
     x.rules = R;
-    // The group and deadline, by the same rules (watchrows.js's place()) as the state's own Watchlist tab: a stand-in for
-    // the state's bill, from the status row, with what only its history tells (worked out by the build, as the state's
-    // page works it out: billfacts.js): it ended before the session did ("e"), a veto that can still be overridden ("r"),
-    // the voters have decided it ("d"), an amendment ("a") on its second passage ("2").
+    // Now part of an omnibus bill (the row's "into", where the state's page asks about that bill: S.omnibusAsks): grouped
+    // and sorted as that bill, from its own status row, as the state's Watchlist tab does (tracker.html's followOf()).
+    if (into && stage <= 2 && S.omnibusAsks && R.F.current) {
+      const ts = await statusOf(b.st, b.session, baseNum(into)), tl = ts && (ts.bills[baseNum(into)] ? baseNum(into) : ts.alias?.[baseNum(into)]);
+      const t = tl && ts.bills[tl] && rowOf(ts.bills[tl]);
+      if (t) {
+        x.via = { num: t.full, label: t.label, stage: t.stage, last: t.last };
+        if (t.stage >= 5 || t.flags.includes("l")) return { ...x, group: "done" };
+        return { ...x, ...placeRow(t, b.session, R) };
+      }
+    }
+    return { ...x, ...placeRow({ full, stage, comm, kind, deliv, meets, flags }, b.session, R) };
+  }
+  // A bill's group and deadline from its status row (rowOf()'s parts), by the same rules (watchrows.js's place()) as the
+  // state's own Watchlist tab: a stand-in for the state's bill, with what only its history tells (worked out by the build,
+  // as the state's page works it out: billfacts.js): it ended before the session did ("e"), a veto that can still be
+  // overridden ("r"), the voters have decided it ("d"), an amendment ("a") on its second passage ("2").
+  function placeRow({ full, stage, comm, kind, deliv, meets, flags }, session, R) {
+    const { S, WR } = R, x = {};
     const has = (c) => flags.includes(c);
     x.lapsed = has("x");
     const bill = { stage, due: null, agenda: meets.map(([when, committee, kind, note]) => ({ when, committee, kind: kind || "", note: note || "" })), topics: kind === "const" ? ["const"] : [],
       vers: [{ p: full, actions: [], statusDesc: "", committee: comm || "" }], nums: [full], budget: has("b"), ballot: has("v") };
     try {
-      if (stage === 4 && R.F.current) bill.due = S.govDeadline(deliv || null, +b.session);
+      if (stage === 4 && R.F.current) bill.due = S.govDeadline(deliv || null, +session);
       const act = R.F.current && !R.F.upcoming && WR.canAct(bill, WR.live(WR.standing(bill), has("e")), has("r"), has("d"));
       const next = () => BillFacts.nextStep(S, { stage, amend: has("a"), second: has("2"), ballot: has("v") && !has("a") });
-      Object.assign(x, WatchRows.place(bill, { S, WR, current: R.F.current, upcoming: R.F.upcoming, act, exec: S.executive?.title || "Governor", session: +b.session, next }));
+      Object.assign(x, WatchRows.place(bill, { S, WR, current: R.F.current, upcoming: R.F.upcoming, act, exec: S.executive?.title || "Governor", session: +session, next }));
     } catch (e) { x.group = "later"; }
     return x;
   }
@@ -84,7 +100,7 @@ const OneList = (() => {
     return out;
   }
   // ---- Kept in this browser, to show the rows at once next time ----
-  const FIELDS = ["key", "st", "session", "num", "found", "gone", "full", "title", "stage", "label", "last", "action", "group", "date", "due", "out", "later", "sessionLabel", "old", "upcoming", "href", "page", "yearGroup", "news", "other", "lapsed"];
+  const FIELDS = ["key", "st", "session", "num", "found", "gone", "full", "title", "stage", "label", "last", "action", "group", "date", "due", "out", "later", "sessionLabel", "old", "upcoming", "href", "page", "yearGroup", "news", "other", "lapsed", "via"];
   function keep(list) {
     try {
       const o = JSON.parse(localStorage.getItem(CACHE) || "{}");

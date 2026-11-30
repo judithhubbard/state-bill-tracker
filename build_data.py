@@ -2126,12 +2126,36 @@ def real_steps(session, recs, current):
     return out
 
 
-def status_inputs(session, recs, agenda_of=None, later_of=None, texts=None):
+def follow_targets(session, recs):
+    """{record index: the first number of the omnibus bill its contents are now in}: a bill in committee or on the floor
+    whose own record (or, while the session runs, the omnibus bill's summary) says its contents went into a bill that isn't
+    a law, where that bill took in 3 or more or is an omnibus bill (states/omnibus.py) and didn't itself go into another.
+    tracker.html's followOf(), the same rule: the state's page asks about that bill (STATE.omnibusAsks), and the Watchlist and
+    /your-bills/ group the bill as that one (2026-11-30). The bills that became law inside it are counted as foldedInto()
+    counts them."""
+    from states import omnibus as OM
+    pof, pin = part_of(recs, session)
+    took = Counter(v[0] for i, v in pof.items() if recs[i]["stage"] <= 3)
+    took.update(v[0] for i, v in pin.items() if recs[i]["stage"] <= 2)
+    idx = {n: j for j, r in enumerate(recs) for n in r["nums"]}
+    omni, out = OM.find(recs, STATE), {}
+    for i, (n, _) in pin.items():
+        j = idx.get(n)
+        if recs[i]["stage"] > 2 or j is None or j == i:
+            continue
+        folded = (j in pof and recs[j]["stage"] <= 3) or (j in pin and recs[j]["stage"] <= 2)
+        if not folded and (j in omni or sum(took[x] for x in recs[j]["nums"]) >= 3):
+            out[i] = recs[j]["nums"][0]
+    return out
+
+
+def status_inputs(session, recs, agenda_of=None, later_of=None, texts=None, into_of=None):
     """What write_status() reads from a session's records: {"rows": [[record index, number, its row's first seven
     columns, the day it went to the governor, its committee meetings ([[when, committee]], all of them: write_status()
-    keeps those still to come), "b"/"v" flags, its later version, its second number]], "alias"}. Kept with the data
-    (data_bundle())."""
+    keeps those still to come), "b"/"v" flags, its later version, its second number, the omnibus bill it's now part of
+    (into_of: follow_targets())]], "alias"}. Kept with the data (data_bundle())."""
     base = lambda n: re.sub(r"[A-Z]$", "", n)
+    into_of = into_of or {}
     rows, alias, taken, seo = [], {}, {}, {}
     for i, r in enumerate(recs):
         lead = base(r["nums"][0])
@@ -2147,7 +2171,7 @@ def status_inputs(session, recs, agenda_of=None, later_of=None, texts=None):
         later = later_of(i) if later_of else None
         rows.append([i, lead, [r["nums"][0], r["title"][:140], r["stage"], r["last"] or "", (acts[-1][1] if acts else "")[:120],
                                r["comm"] or "", "const" if "const" in (r["topics"] or []) else ""], deliv, meets, flags, later,
-                     r["nums"][1] if len(r["nums"]) > 1 else ""])
+                     r["nums"][1] if len(r["nums"]) > 1 else "", into_of.get(i, "")])
         for n in r["nums"][1:]:
             alias[base(n)] = lead
         seo[lead] = seo_record(r, (texts or {}).get(lead))
@@ -2205,7 +2229,8 @@ def write_status(session, inputs, page, live, facts=None, labels=None):
     "2" its second passage, "d" decided by the voters, "r" a veto that can still be overridden), its version in the newest
     later session ([session, number]), the status words (bill_labels(): as its state's page words them), the latest day
     with news (an action that isn't paperwork; left empty when it's the last action's day, "-" when there's none), its
-    second number as the state's Bills list shows it under the first (New York's same-as bill: "S7547A")]}, "alias": {the record's other
+    second number as the state's Bills list shows it under the first (New York's same-as bill: "S7547A"), the omnibus bill
+    its contents are now in (follow_targets(): /your-bills/ groups it as that bill, from that bill's own row)]}, "alias": {the record's other
     numbers: its first}}; the columns after the seventh are left off from the last one that's empty. The watchlist keys
     bills as "<session>:<number without the letter>". facts: the session's facts the rules read (write_status_shards())."""
     from datetime import date, timedelta
@@ -2216,7 +2241,7 @@ def write_status(session, inputs, page, live, facts=None, labels=None):
         lab = labels[i] if labels else ["", "", ""]
         flags += lab[1]
         news = "" if lab[2] == row[3] else lab[2] or "-"  # ("-": nothing but paperwork)
-        extra = [deliv, meets, flags, later or "", lab[0], news, (other or [""])[0]]
+        extra = [deliv, meets, flags, later or "", lab[0], news, (other or [""])[0], other[1] if len(other) > 1 else ""]
         while extra and not extra[-1]:
             extra.pop()
         # (The latest news in the state page's own words, bill_labels()'s: what "New:" says on the pages without it.)
@@ -3205,7 +3230,7 @@ def compute(prev=None):
                     return None
                 e = max(newer, key=lambda e: e[0])
                 return [e[0], re.sub(r"[A-Z]$", "", e[1].split(" / ")[0])]
-            core["status"] = status_inputs(session, recs, agenda_of, later_of, texts)
+            core["status"] = status_inputs(session, recs, agenda_of, later_of, texts, follow_targets(session, recs) if session >= current else None)
         else:
             # (The name each legislator goes by in the bill data, as on the public site: api_names(), the one copy.)
             if data.get("legislators"):

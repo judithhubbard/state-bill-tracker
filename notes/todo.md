@@ -14,8 +14,8 @@ in CLAUDE.md's launch checklist.
   budget Parts' text: recommendation 3). The enacted budget's Parts are matched (states/ny/NOTES.md); next: the governor's
   and the one-house budgets, which need each budget bill's earlier prints downloaded (about 20 requests a year).
 - **Omnibus asks, the rest** (2026-11-30; CLAUDE.md "Acting on omnibus bills"): watch Minnesota's and Nebraska's first
-  weeks in 2027 (the fact lines, the window, this session's omnibus named once it's introduced); group a bill now part of a
-  moving omnibus with its target in the Watchlist and /your-bills/ (both say "Out of time" today, from endedOf()); Congress
+  weeks in 2027 (the fact lines, the window, this session's omnibus named once it's introduced; and that a starred bill now
+  part of one follows it in the Watchlist and /your-bills/, done 2026-11-30: followOf(), follow_targets()); Congress
   and New York have How's tab but no asks: their records don't say which bills went into the NDAA or the budget (CRS's
   "Related bill" lists are too loose); read each other state's LOOK line "laws that took in 5 or more bills" before
   turning on `omnibusAsks` (WV's are agency-rule bundles).
