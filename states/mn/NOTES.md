@@ -114,3 +114,6 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   session runs, a summary of an omnibus bill as a house passed it marks the bills it names "Now part of" (2025's, read as if
   running: 63 bills into SF1740, HF2442, HF2300, SF3545 ...), and their panels ask its conferees (from "House conferees:
   ..." lines) to keep or drop them. Ways and Means and Senate Finance are left out (most omnibus laws go through them).
+- **Contacts (2026-11-30):** every member's phone and page from the member lists; five representatives have no email
+  there (Dippel, Finke, Keeler, Lee, Rarick) and their House pages offer only the House's email form, so contacts.py
+  gives them that form (`HOUSE_FORM`, /members/emailform/<id>).

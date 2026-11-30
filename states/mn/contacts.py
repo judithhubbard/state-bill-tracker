@@ -25,6 +25,9 @@ from states.mn import profile as P
 PARTY = {"DFL": "Democratic-Farmer-Labor", "R": "Republican"}
 HOUSE_PAGE = "https://www.house.mn.gov/members/Profile/{}"
 SENATE_PAGE = "https://www.mnsenate.gov/members/member_bio.html?mem_id={}"
+# A House member's email form, linked from the profile page; used for the few the member list gives no email (Finke,
+# Keeler, Lee, Rarick, Dippel in 2025-26: their pages have only the form).
+HOUSE_FORM = "https://www.house.mn.gov/members/emailform/{}"
 
 
 def phone(p):
@@ -43,7 +46,8 @@ def person(m, house, latest):
     return {
         "name": name, "key": name_key(name), "id": m.get("id") if house == "H" else m.get("mem_id"),
         "party": PARTY.get((m.get("party") or "").upper(), m.get("party") or ""),
-        "email": (m.get("email") or "").strip() or None, "form": None,
+        "email": (m.get("email") or "").strip() or None,
+        "form": HOUSE_FORM.format(m["id"]) if house == "H" and not (m.get("email") or "").strip() and m.get("id") else None,
         "phone": ph, "phones": [["St. Paul office", ph]] if ph else [],
         "url": (HOUSE_PAGE if house == "H" else SENATE_PAGE).format(m.get("id") if house == "H" else m.get("mem_id")),
         "image": None, "office": office or None,
