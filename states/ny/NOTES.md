@@ -1,0 +1,53 @@
+# New York: data notes
+
+Most of New York's notes are still in CLAUDE.md (the site began as the Albany Bill Tracker). This file starts with what
+came after.
+
+## The budget calendar in the bill panel (2026-11-30)
+
+The owner approved notes/budget-and-bills.md's recommendation 1. A bill in Senate Finance or Assembly Ways and Means
+(`STATE.moneyCommittees`) in a live session gets the budget step that fits the day, instead of the single "include it in
+the budget" ask (tracker.html's `budgetStep()`, called from `holdUp()`; its rows are `moneyRows()` in `taGroups()`).
+
+**The days come from the budget bills** (states/ny/money.py, `DATA.moneyFacts.budget`, current session only):
+
+| Year | Governor's budget | 30-day amendments | One-house budgets | Passed |
+|---|---|---|---|---|
+| 2023 | Feb 1 | Mar 6 | Mar 14 | May 2 |
+| 2024 | Jan 17 | Feb 20 | Mar 11 | Apr 19 |
+| 2025 | Jan 22 | Feb 21 | Mar 10 | May 8 |
+| 2026 | Jan 21 | Feb 20 | Mar 9 | May 27 |
+
+- "Governor's budget": the day the flagged budget bills were introduced. "30-day amendments" and "one-house budgets": the
+  first and second days three or more of them were amended. "Passed": the day by which most of them had passed both
+  houses (the deficiency bill that passes in March, S9002 of 2026, doesn't count).
+- These match notes/budget-and-bills.md's table.
+- Before the governor's budget is out, its due date is `STATE.budgetSeason.execDue(y)`: the second Tuesday after the
+  Legislature convenes, or February 1 after a governor's election (2027). The bills come out about a day later.
+
+**The seasons and their rows** (support; oppose asks the reverse):
+
+| Season | When | Rows |
+|---|---|---|
+| prep | Oct 1 to the governor's budget (a live session only, so October-December of the first year, and January) | Governor's office: "include it in the executive budget" |
+| hearings | Governor's budget to March 1 | Budget hearings (the Finance and Ways and Means chairs, at the hearings' testimony addresses): "include it in the budget"; Governor's office (until the 30-day amendments): "add it in the 30-day amendments"; your legislators: "put it in your house's budget" |
+| onehouse | March 1 to the one-house budgets | Your legislators and the leaders: "put it in your house's budget" |
+| final | One-house budgets to passage | Governor's office and the leaders: "include it in the final budget" |
+| after | Passage to the end of the session (not in the summer recess) | The committee's usual rows, the leader ("let it move out of committee"), and the line "In 2025, 4 in 5 bills that left Finance and Ways and Means did so after the budget passed." (2025: 299 of 371; 2026, when the budget passed May 27: 158 of 365) |
+
+Before passage the money committees' own rows (the chair's agenda, members' votes) are left out: the budget decides.
+The site never says a bill IS in the budget (recommendation 3, later).
+
+**Not done, measured (2026-11-30):**
+
+- *Predicting which bills will go to a money committee.* Words in the title, summary or act clause ("appropriates",
+  "making an appropriation"): of 2023-24 bills that left their first committee, 67 had them and 22 went on to Finance
+  or Ways and Means (33%, below the 39% of all such bills). The Senate sponsor's memo's FISCAL IMPLICATIONS (a sample of
+  300 such Senate bills of 2023-24, read from the API): memos stating a cost went to a money committee 55% of the time
+  (34 of 62), memos saying "None"/"Minimal" 35% (72 of 204), no section 26% (9 of 34); a stated cost catches 30% of the
+  bills that went. Too weak to show; and the memo's fiscal section isn't kept (fetch_bills.py keeps only the purpose
+  and summary).
+- *Budget-season asks for bills in policy committees whose subject a budget carried* (Good Cause eviction, phones in
+  schools): the budget bills' Parts name a law and a subject ("to amend the education law, in relation to ..."), not
+  sections, and the full texts aren't downloaded, so "the bill amends a section a recent Part amended" can't be decided
+  from the site's data. Left out until recommendation 3 (the Parts' text) is done.

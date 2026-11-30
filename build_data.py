@@ -3032,6 +3032,10 @@ def compute(prev=None):
             data["peopleNow"] = people_now()
         if session == current:
             data["contacts"] = contacts_for(session, recs, names)
+            # The money step's facts, where a state has them (states/<st>/money.py, 2026-11-30): New York's budget
+            # calendar, California's suspense file (tracker.html's budgetStep(), suspenseStep(), aheadLine()).
+            if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "states", STATE, "money.py")):
+                data["moneyFacts"] = importlib.import_module(f"states.{STATE}.money").money_facts(recs, session)
             data["legislators"] = legislators(session)
             # Seats the profile marks vacant (VACANT): "Find your legislators" says "Senate District 35: vacant".
             if getattr(P, "VACANT", None):

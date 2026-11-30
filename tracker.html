@@ -3405,6 +3405,10 @@ function holdUp(b, v, oppose) {
   const toRules = !gate && v.actions.find(([, t]) => /^(REPORTED REFERRED|COMMITTED|REFERRED) TO RULES$/.test(t));
   if (toRules && lead) return { leader: true, chairBacks: true,
     note: `It got as far as the Rules Committee in ${toRules[0].slice(0, 4)} but didn't get a vote there. ${runsRules}` };
+  // The money committee's own step where the data shows it (2026-11-30): New York's budget calendar, California's suspense
+  // file (moneyStep(): its own rows, planFor()'s `money`).
+  const step = commKey(STATE.moneyCommittees?.[house]) === commKey(cname) && moneyStep(b, v, oppose);
+  if (step) return step;
   if (oppose) return null;
   // Waiting in committee is normal at first. (Worked out only when it matters.)
   const skipped = () => meetingsSkipped(v) >= SKIPPED_ENOUGH;
@@ -3425,6 +3429,130 @@ function holdUp(b, v, oppose) {
     note: `The chair, ${chairName}, and most of the committee's members sponsor this bill, but it hasn't had a vote. That might mean the decision is being made higher up${lead ? `, by the ${leadTitle}` : ""}.` };
   if (chairBacks) return { chairBacks, note: skipChair.trim() };
   return null;
+}
+
+// ---- The money step (2026-11-30, the owner's approval of notes/budget-and-bills.md's recommendations 1 and 2). ----
+// "about 1 in 4": a share in words.
+function aboutIn(k, n) {
+  const r = k / n, fr = [[1, 10], [1, 5], [1, 4], [3, 10], [1, 3], [2, 5], [1, 2], [3, 5], [2, 3], [7, 10], [3, 4], [4, 5], [9, 10]];
+  const [a, d] = fr.reduce((x, y) => (Math.abs(y[0] / y[1] - r) < Math.abs(x[0] / x[1] - r) ? y : x));
+  return `${Math.abs(a / d - r) < 0.02 ? "" : "about "}${a} in ${d}`;
+}
+// "mid-May" for a day.
+const monthPart = (d) => `${+d.slice(8, 10) <= 10 ? "early " : +d.slice(8, 10) <= 20 ? "mid-" : "late "}${new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, 1).toLocaleDateString("en-US", { month: "long" })}`;
+const addDays = (d, n) => { const x = new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10) + n); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`; };
+// A bill in a money committee: the step that fits the day, or null (holdUp() then goes on as before).
+// Returns {note, money: {rows}} (rows: [{who: "gov" | "leaders" | "reps" | "testimony" | "chair", ask: [support,
+// oppose], role, house}], drawn by moneyRows()), or {leader, note} once the budget has passed.
+function moneyStep(b, v, opp) {
+  return STATE.budgetSeason ? budgetStep(b, opp) : DATA.moneyFacts?.suspense ? suspenseStep(b, v, opp) : null;
+}
+// New York (STATE.budgetSeason; the facts from the budget bills, states/ny/money.py). The seasons, from
+// notes/budget-and-bills.md's table: "prep" (October to the governor's budget: the governor's office writes it),
+// "hearings" (the governor's budget is out: the joint hearings' written testimony through February, the governor's
+// 30-day amendments, your legislators), "onehouse" (March, until each house's budget is out: your legislators and the
+// leaders), "final" (until the budget passes: the governor and the leaders), "after" (the chair and the leader release it).
+function budgetStep(b, opp) {
+  const S = STATE.budgetSeason, F = DATA.moneyFacts?.budget || {}, t = isoToday(), y = +t.slice(0, 4);
+  const s = WR.standing(b);
+  if (s.adjourned) return null;
+  const prep = t.slice(5) >= S.prepFrom, f = F[y] || {};
+  const season = prep ? "prep"
+    : !f.exec || t < f.exec ? (t.slice(5) < "03-01" ? "prep" : null)
+    : f.passed && t >= f.passed ? (s.recess ? null : "after")
+    : f.house && t >= f.house ? "final"
+    : t.slice(5) >= "03-01" ? "onehouse" : "hearings";
+  if (!season) return null;
+  const Ls = DATA.contacts?.leaders || {}, lt = (h) => (Ls[h] ? `the ${leaderTitle(Ls[h])}` : `the ${HOUSE[h]}'s leader`);
+  const due = `${y}-${S.due}`;
+  if (season === "after") {
+    if (opp) return null;
+    const share = Object.entries(DATA.moneyFacts?.after || {}).filter(([yy]) => +yy < y).pop();
+    const comms = andList(BOTH.map((h) => commPlain(STATE.moneyCommittees[h])));
+    return { leader: true, note: `The budget passed ${fmtDate(f.passed)}.${share ? ` In ${share[0]}, ${aboutIn(...share[1])} bills that left ${comms} did so after the budget passed.` : ""}` };
+  }
+  const rows = [];
+  let note;
+  if (season === "prep") {
+    const when = S.execDue(prep ? y + 1 : y);
+    note = `Bills that cost money often wait for the budget. The governor's office is writing it now; it's due ${fmtDate(when)}.`;
+    rows.push({ who: "gov", ask: ["include it in the executive budget", "keep it out of the executive budget"], role: "Writes the budget the Legislature starts from." });
+  } else if (season === "hearings") {
+    const amendBy = f.amend || addDays(f.exec, 30), gov = t < amendBy;
+    note = `The governor's budget came out ${fmtDate(f.exec)}. The Legislature's budget hearings take written testimony through February.${gov ? ` The governor can amend the budget until about ${fmtDate(amendBy)}.` : ""}`;
+    rows.push({ who: "testimony", ask: ["include it in the budget", "keep it out of the budget"], role: "Chair the budget hearings, which take written testimony." });
+    if (gov) rows.push({ who: "gov", ask: ["add it to the budget in the 30-day amendments", "keep it out of the 30-day amendments"], role: `Can amend the budget until about ${fmtDate(amendBy)}.` });
+    rows.push({ who: "reps", ask: ["put it in your house's budget", "keep it out of your house's budget"], role: "Represent you. Each house writes its own budget in March." });
+  } else if (season === "onehouse") {
+    note = "The Senate and the Assembly each put out their own budget in early March.";
+    rows.push({ who: "reps", ask: ["put it in your house's budget", "keep it out of your house's budget"], role: "Represent you. Each house is writing its own budget." });
+    rows.push({ who: "leaders", ask: ["put it in your house's budget", "keep it out of your house's budget"], role: "Decide what goes in each house's budget." });
+  } else {
+    note = `The Senate and Assembly budgets came out ${fmtDate(f.house)}. ${EXEC.The}, ${lt(LOW)} and ${lt("S")} now settle the final budget${t <= due ? `, due ${fmtDate(due)}` : ` (it was due ${fmtDate(due)})`}.`;
+    rows.push({ who: "gov", ask: ["include it in the final budget", "keep it out of the final budget"], role: "Settles the final budget with the leaders." });
+    rows.push({ who: "leaders", ask: ["include it in the final budget", "keep it out of the final budget"], role: `Settle the final budget with ${EXEC.the}.` });
+  }
+  return { note, money: { season, rows } };
+}
+// California: a bill on an Appropriations Committee's suspense file (its history's "Placed on APPR. suspense file", no
+// decision since). The hearing's day (its agenda, else the past years' from DATA.moneyFacts.suspense, states/ca/money.py),
+// how many the committee held, and the chair and your legislator to ask.
+function suspenseStep(b, v, opp) {
+  const acts = v.actions || [];
+  const i = acts.map(([, t]) => /suspense file/i.test(t)).lastIndexOf(true);
+  if (i < 0 || acts.slice(i + 1).some(([, t]) => /under submission|^REPORTED|^PASSED|^From committee/i.test(t))) return null;
+  const origin = b.vers[0].p[0], h = b.stage === 2 ? (origin === "S" ? LOW : "S") : origin;
+  const E = DATA.moneyFacts.suspense[h]?.[h === origin ? "own" : "other"];
+  if (!E) return null;
+  const meet = nextAgenda(b), here = meet && new RegExp(`^${HOUSE[h]} Appropriations`, "i").test(meet.committee) ? meet.when.slice(0, 10) : "";
+  const past = Object.keys(E.days).sort().pop();
+  // (The hearing's day is in the "Next:" line when it's on the agenda.)
+  const when = here || !past ? "" : ` It's usually in ${monthPart(E.days[past])} (${fmtDate(E.days[past])} in ${past}).`;
+  const note = `It's on the suspense file, decided in one vote-only hearing with no testimony.${when}${E.placed >= 100 ? ` In the last two sessions the committee held ${aboutIn(E.held, E.placed)} of the bills on it.` : ""}`;
+  return { note, money: { season: "suspense", rows: [
+    { who: "chair", house: h, ask: ["release it from the suspense file", "hold it on the suspense file"], role: "Decides with the leaders which bills on the suspense file are held." },
+    { who: "reps", house: h, ask: ["urge the Appropriations Committee to release it", "urge the Appropriations Committee to hold it"], role: "Represents you, and can press the committee." },
+  ] } };
+}
+// California: a bill still before a policy committee whose latest version goes to a fiscal committee
+// (DATA.moneyFacts.fiscal: BILL_VERSION_TBL's fiscal_committee): one grey line about the money step ahead.
+function aheadLine(b, inComm) {
+  const F = DATA.moneyFacts;
+  if (!F?.fiscal || !F.suspense || !b.nums.some((n) => F.fiscal.includes(n))) return "";
+  const v = inComm.find((x) => commKey(x.committee) !== commKey(STATE.moneyCommittees?.[x.p[0]]));
+  if (!v || inComm.some((x) => x !== v && commKey(x.committee) === commKey(STATE.moneyCommittees?.[x.p[0]]))) return "";
+  const origin = b.vers[0].p[0], h = b.stage === 2 ? (origin === "S" ? LOW : "S") : origin;
+  const E = F.suspense[h]?.[h === origin ? "own" : "other"], past = E && Object.keys(E.days).sort().pop();
+  return past ? `<p class="when">If it passes, it goes to Appropriations next, which decides most bills that cost money in one hearing in ${monthPart(E.days[past])}.</p>` : "";
+}
+// The money step's rows in "who to write to" (taGroups()), from moneyStep()'s specs; and the people they cover.
+function moneyRows(b, money, opp, P, mine) {
+  const out = [], Ls = DATA.contacts?.leaders || {}, C = DATA.contacts?.committees || {};
+  const chairOf = (h) => C[`${h}:${commKey(STATE.moneyCommittees?.[h])}`]?.chair;
+  for (const r of money.rows) {
+    const ask = r.ask[opp ? 1 : 0];
+    let g = null;
+    if (r.who === "gov") g = { k: "gov", gov: true, label: EXEC.office, people: [] };
+    else if (r.who === "leaders") {
+      const ps = BOTH.filter((h) => Ls[h]).map((h) => P(Ls[h].name, h));
+      if (ps.length) g = { k: "m:leaders", label: `${ps.length > 1 ? "The leaders" : `The ${leaderTitle(Ls[ps[0].house])}`}, ${titledList(ps)}`, people: ps };
+    } else if (r.who === "reps") {
+      const ps = mine.filter((x) => !r.house || x.house === r.house).map((x) => P(x.name, x.house));
+      if (ps.length) g = { k: "m:reps", label: `${ps.length > 1 ? "Your legislators" : `Your ${MEMBER[ps[0].house]}`}, ${titledList(ps)}`, people: ps };
+    } else if (r.who === "chair") {
+      const c = chairOf(r.house);
+      if (c) g = { k: "m:chair", label: `The chair, ${titledList([P(c, r.house)])}`, people: [P(c, r.house)] };
+    } else if (r.who === "testimony") {
+      // (Written testimony goes to the hearings' own addresses: STATE.budgetSeason.testimony.)
+      const T = STATE.budgetSeason?.testimony || {};
+      const ps = BOTH.filter((h) => chairOf(h)).map((h) => { const p = P(chairOf(h), h); return T[h] ? { ...p, info: { ...p.info, email: T[h], form: "" } } : p; });
+      if (ps.length) g = { k: "m:testimony", label: `Budget hearings, ${titledList(ps)}`, people: ps, subject: `Budget hearing testimony: ${b.nums[0]}`, intro: "Please accept this as written testimony for the joint budget hearings." };
+    }
+    // (One person: "Decides", "Represents".)
+    const role = g && g.people.length === 1 ? r.role.replace(/^(Represent|Decide|Settle|Chair)\b/, "$1s") : r.role;
+    if (g) out.push({ ...g, desc: `Ask ${g.gov ? EXEC.the : r.who === "chair" ? "the chair" : "them"} to ${ask.replace(/\byour house's\b/, "their house's")}.`, role, ask, kind: "ask" });
+  }
+  return out;
 }
 
 // What to ask a committee's chair (support, oppose): a state can word it for committees that schedule floor votes
@@ -3486,7 +3614,7 @@ function planFor(b, stance = "support") {
   const twinLaw = b.stage <= 2 ? lawTwin(b) || foldTarget(b) : null;  // (or its contents went into another bill)
   const again = (v) => { if (!twinLaw && sittingMember(v.sponsor, v.p[0])) book.sponsor(v, A("reintroduce it next session", "")); };
   const inComm = b.vers.filter((v) => v.committee && /committee/i.test(v.statusDesc || ""));
-  let what = "", gov = null, due = null, govAlso = null;
+  let what = "", gov = null, due = null, govAlso = null, money = null;
   const L = (x) => (live ? x : "");
   // A bill stuck in a committee: signs the decision is above the committee add the leader (first,
   // when the chair already sponsors it) and sometimes the governor, with the reason.
@@ -3497,6 +3625,7 @@ function planFor(b, stance = "support") {
     const h = live && holdUp(b, v, opp);
     if (!h) return;
     if (!notes.includes(h.note)) notes.push(h.note);
+    if (h.money) money = money || h.money;  // (its rows: taGroups()'s moneyRows())
     if (h.leader) book.leader(v.p[0], L(h.ask || "let it move out of committee"), live && h.chairBacks);
     // When the decision looks higher up than a chair who backs it, the leader is the one to ask first.
     if (h.leader && h.chairBacks) leaderFirst = true;
@@ -3600,6 +3729,8 @@ function planFor(b, stance = "support") {
     what = `<p class="when">Vetoed. The sponsors can ${again}.${govFrom(b)}</p>`;
     b.vers.forEach((v) => book.sponsor(v, A(again, "")));
   }
+  // The money step ahead, for a bill still before a policy committee (California's fiscal bills: aheadLine()).
+  if (live && b.stage <= 2 && !money) what += aheadLine(b, inComm);
   // A step taken while the Legislature wasn't meeting isn't progress (interimNote()); and what the break means for it.
   const gap = interimNote(b);
   if (gap?.row && !stalled && !stopped) what += `<p>${esc(gap.row)}</p>`;
@@ -3621,7 +3752,7 @@ function planFor(b, stance = "support") {
       ? `The session ended December 31, ${y2}. ${where} It would have to be reintroduced.`
       : `Floor votes for this session ended ${fmtDate(lv)}. ${where} ${STATE.diesAfterFloor ? DIES(y2, b) : `It can move only if lawmakers return for a special session; otherwise it dies December 31, ${y2}.`}`;
   } else if (notes.length) reason = notes.join(" ");  // shown when there's no one to ask (the decider sponsors it)
-  return { what, gov, govAlso, notes, due, book, actionable, opp, reason, leaderFirst };
+  return { what, gov, govAlso, notes, due, book, actionable, opp, reason, leaderFirst, money };
 }
 
 // Support or oppose, for the asks: from the watchlist if the bill is starred, else as last
@@ -3919,7 +4050,12 @@ function taGroups(b, stance) {
   const R = roadOf(b, false), now = R.now, out = [], mine = myReps(), yes = opp ? "vote no" : "vote yes";
   const sponsorsIn = (h) => new Set(b.vers.filter((v) => v.p[0] === h).flatMap((v) => [v.sponsor, ...v.cosponsors]).map(lastName));
   if (plan.gov) out.push({ k: "gov", gov: true, label: EXEC.office, desc: `${EXEC.The} decides. Ask ${EXEC.the} to ${plan.gov}.`, role: `${EXEC.The} decides whether it becomes law.`, people: [], ask: plan.gov, kind: "ask" });
-  if (now?.step === "comm" && now.v && !plan.gov) {
+  // The money step's own rows first (New York's budget calendar, California's suspense file: moneyRows()); they take the
+  // money committee's place.
+  const mon = plan.money && plan.actionable ? moneyRows(b, plan.money, opp, P, mine) : [];
+  out.push(...mon);
+  const moneyNow = mon.length && now?.v && commKey(now.v.committee) === commKey(STATE.moneyCommittees?.[now.h]);
+  if (now?.step === "comm" && now.v && !plan.gov && !moneyNow) {
     const h = now.h, cname = now.v.committee, c = (DATA.contacts?.committees || {})[`${h}:${commKey(cname)}`];
     const meet = nextAgenda(b), here = !!(meet && commKey(meet.committee.replace(/^(?:Senate|House|Assembly)\s+/i, "")) === commKey(cname));
     const cw = `the ${UNI ? "" : `${HOUSE[h]} `}${commWord(c?.name || cname)}`;
@@ -3963,6 +4099,8 @@ function taGroups(b, stance) {
   // Anyone else the site already names for this step (a leader; the chair where the committee's members aren't known),
   // each a choice of their own.
   const have = new Set(out.flatMap((g) => g.people.map((p) => `${p.house}:${lastName(p.name)}`)));
+  // (Before the budget passes, the money committees' chairs aren't asked to schedule it: the budget decides.)
+  if (mon.length) for (const h of BOTH) { const c = DATA.contacts?.committees?.[`${h}:${commKey(STATE.moneyCommittees?.[h])}`]?.chair; if (c) have.add(`${h}:${lastName(c)}`); }
   for (const p of plan.book.entries().filter((e) => e.asks.length)) {
     if (have.has(`${p.house}:${lastName(p.name)}`)) continue;
     const r = p.roles[0] || "", ask = p.asks.join("; ").replace(/ \(you sponsor it\)/g, "").replace(/your committee's agenda/g, "the committee agenda");
@@ -4021,7 +4159,7 @@ function taDraft(b, g, stance, all) {
   if (g.kind === "vote" && g.what) { subject = `Please vote ${opp ? "no" : "yes"} on ${g.what} of ${n}`; line = `I'm writing to ask you to vote ${opp ? "no" : "yes"} on ${g.what} of ${what}.`; }
   else if (g.kind === "vote") { subject = `Please vote ${opp ? "no" : "yes"} on ${n}${md}`; line = `I'm writing to ask you to vote ${opp ? "no" : "yes"} on ${what}${when || (g.cw ? `, when it comes before ${g.cw}` : ", when it comes to a vote")}.`; }
   else if (g.kind === "tell") { subject = `${n}: I ${opp ? "oppose" : "support"} it`; line = `I'm writing ${opp ? "in opposition to" : "in support of"} ${what}${g.meet ? `, which is on the committee's agenda for ${long(g.meet.when)}` : ""}.`; }
-  else { subject = `${n}: please ${g.ask}`; line = `I'm writing ${opp ? "in opposition to" : "in support of"} ${what}. Please ${g.ask}.`; }
+  else { subject = g.subject || `${n}: please ${g.ask}`; line = `${g.intro ? `${g.intro} ` : ""}I'm writing ${opp ? "in opposition to" : "in support of"} ${what}. Please ${g.ask}.`; }
   // How they voted on it so far, said plainly (2026-11-29, the owner): "You voted for it when the House passed it in April."
   const said = ps.length && !g.gov ? votesSentence(b, ps) : "";
   if (said) line += ` ${said}`;

@@ -761,6 +761,18 @@ notes before changing its code. Shared notes on the LegiScan states are in state
   The panel's tag "Omnibus bill" (with a tip; `OMNIBUS_TIP`) in place of "Budget bill"; its parts (Congress's sections,
   "Its main parts", "Every section") are bill_parts()'s, as before. data_check LOOKs at each session's count and a few
   titles.
+- **The money step in the bill panel (2026-11-30, the owner approved notes/budget-and-bills.md's recommendations 1 and 2):**
+  a state with states/<st>/money.py gets `DATA.moneyFacts` on its current page (build_data.py). New York
+  (states/ny/money.py: the budget's days from the budget bills; `STATE.budgetSeason`): a bill in Finance or Ways and
+  Means gets the step that fits the day (tracker.html's `budgetStep()`, from `holdUp()`): the governor's office from
+  October ("include it in the executive budget"), the budget hearings' testimony, the 30-day amendments and your
+  legislators until March, your legislators and the leaders until the one-house budgets, the governor and the leaders
+  until it passes, then the chair and the leader with "In 2025, 4 in 5 bills that left Finance and Ways and Means did so
+  after the budget passed." California (states/ca/money.py): a bill on a suspense file gets its hearing's day, the
+  committee's held share and the chair and your legislator (`suspenseStep()`); a policy-committee bill whose version is
+  marked fiscal gets one line about Appropriations ahead (`aheadLine()`). The rows are `moneyRows()` in `taGroups()`;
+  before passage they replace the money committee's own rows. Predicting NY money referrals and budget asks for policy
+  bills were measured and left out (states/ny/NOTES.md, the first NOTES.md for New York; states/ca/NOTES.md).
 - **Identical House and Senate bills as one record (Virginia 2026-11-26; Texas, Maryland, Florida, Alabama 2026-11-29):**
   `states/twins.py` (choose(), merge_twins(), merged(), same_title_pairs()) joins a pair the state's own record names: TX's
   companions field ("Identical", both ways, one partner each), MD's CrossfileBillNumber, FL's substitution lines and

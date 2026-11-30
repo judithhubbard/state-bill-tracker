@@ -204,6 +204,32 @@ const STATE = {
   },
   // The committees bills that cost money go to after their subject committee.
   moneyCommittees: { S: "Finance", A: "Ways And Means" },
+  // The budget's calendar, for bills in those committees (tracker.html's budgetStep(), 2026-11-30, the owner;
+  // notes/budget-and-bills.md). Each step's day comes from the budget bills (DATA.moneyFacts.budget, states/ny/money.py);
+  // these are what the data can't show:
+  //   prepFrom: from October 1 the governor's office is writing next year's budget (the Division of the Budget's fall
+  //     work: agencies' requests are due in September).
+  //   execDue(y): the day the governor's budget is due: the second Tuesday after the Legislature convenes (the first
+  //     Wednesday after the first Monday of January), or February 1 in the year after a governor's election (Art. VII
+  //     §1; the Division of the Budget's Citizen's Guide). The bills come out about then (2024-01-17, 2025-01-22,
+  //     2026-01-21; 2023-02-01).
+  //   testimony: where written testimony for the joint budget hearings goes (the 2026 hearings' announcement:
+  //     nysenate.gov/newsroom/press-releases/2026/liz-krueger/legislature-announces-2026-joint-legislative-budget).
+  //     Hearings run from late January through February.
+  //   due: the fiscal year starts April 1, so the budget is due then (it has been late every year since 2023).
+  budgetSeason: {
+    prepFrom: "10-01",
+    execDue(y) {
+      if (y % 4 === 3) return `${y}-02-01`;
+      const d = new Date(y, 0, 1);
+      while (d.getDay() !== 1) d.setDate(d.getDate() + 1);   // the first Monday
+      d.setDate(d.getDate() + 2);                            // the Wednesday after: the Legislature convenes
+      d.setDate(d.getDate() + ((2 - d.getDay() + 7) % 7 || 7) + 7);  // the second Tuesday after
+      return `${y}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    },
+    testimony: { S: "financechair@nysenate.gov", A: "wamchair@nyassembly.gov" },
+    due: "04-01",
+  },
   secondCommittee: "Bills that cost money go to Senate Finance or Assembly Ways and Means. Bills that create crimes or change penalties go to Codes. Near the end of the session, many bills go through Rules, which the leaders run.",
   // The two-year calendar: the Legislature's and the governor's bars ([class, from, to, text]), the
   // events marked on it ([date, "up"/"down", row, when, text]; rows are LEG = 112, GOV = 150) and a note.

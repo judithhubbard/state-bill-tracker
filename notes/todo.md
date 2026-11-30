@@ -4,6 +4,14 @@ One list of open work. Dated chores for January 2027 are in the january-2027-che
 in CLAUDE.md's launch checklist.
 
 ## Open now (updated 2026-11-29; newest first; move items to "done" in the commit that does them)
+- **The money step, watch it live** (2026-11-30; states/ny/NOTES.md, states/ca/NOTES.md): New York's budget seasons first
+  show on bills in Finance and Ways and Means in January 2027 (prep: "include it in the executive budget", due Feb 1,
+  2027). Check on the live page in January that money.py finds the 2027 budget bills' days (exec, 30-day amendments,
+  one-house "B" prints, passage) and that `STATE.budgetSeason.testimony`'s addresses are still the hearings' (the
+  announcement comes in January). California's suspense lines first show in April 2027: check that the hearing's day
+  comes from the committee's hearing list. Not done, on purpose: predicting which NY bills will go to a money committee
+  (the memo's fiscal note: 55% precise, 30% recall) and budget asks for NY policy bills on budget subjects (needs the
+  budget Parts' text: recommendation 3). Next: recommendation 3, "in the budget" hints.
 - **D.C. from LIMS, watch the first weeks** (2026-11-30): D.C. no longer spends LegiScan queries (states/dc/NOTES.md,
   "Switched"). Check in December that fetch_lims.py's runs read changed bills (the LegiScan job's log: "period 26 ...
   N details read"), and on January 2-5, 2027 that the 27th Council appears (CouncilPeriods) and its first copy is whole

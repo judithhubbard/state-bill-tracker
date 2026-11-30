@@ -36,3 +36,24 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   (texts.update) and then dropped it; states/light.py now keeps its first 600 characters as the records' `what`
   (states/LIGHT.md). 2015, 2017 and 2019 wait to be written again on GitHub (delete data/ca/light_2015/2017/2019 in git,
   then `gh workflow run light-history.yml -f state=ca`).
+- **The suspense file in the bill panel (2026-11-30, notes/budget-and-bills.md's recommendation 2, approved by the owner):**
+  states/ca/money.py puts `moneyFacts` in the current session's page (build_data.py, any state with a states/<st>/money.py).
+  - `suspense`: each Appropriations Committee's suspense hearing by year (the day it held the most bills "under
+    submission"; Assembly bills in the Assembly and Senate bills in the Senate in May, the other house's bills in August:
+    2021-05-20/08-26, 2022-05-19/08-11, 2023-05-18/09-01, 2024-05-16/08-15, 2025-05-23/08-29, 2026-05-14/08-13), and of the
+    bills placed on each suspense file in the last two sessions, how many it held (2023-26: Assembly 827 of 2,760 of its
+    own, 273 of 1,109 Senate bills; Senate 399 of 1,562 of its own, 557 of 1,950 Assembly bills: 25-30%).
+  - A bill whose latest suspense line ("Referred to / Placed on APPR. suspense file") has no decision after it, in that
+    house's Appropriations Committee: tracker.html's `suspenseStep()` says "It's on the suspense file, decided in one
+    vote-only hearing with no testimony. In the last two sessions the committee held 3 in 10 of the bills on it." The
+    hearing's day is in the "Next:" line when the committee's hearing list (COMMITTEE_HEARING_TBL) has it, else "It's
+    usually in mid-May (May 14 in 2026)". Rows: the chair ("release it from the suspense file" / "hold it on the
+    suspense file") and your legislator in that house ("urge the Appropriations Committee to release it" / "... hold it");
+    the committee's members aren't asked to vote (the chair and the leaders decide the file). After the hearing the
+    history's own lines apply.
+  - `fiscal`: bills still before a policy committee (stage 0-2, never in Appropriations) whose latest version is marked
+    for a fiscal committee (BILL_VERSION_TBL's fiscal_committee). `aheadLine()` adds one grey line: "If it passes, it goes
+    to Appropriations next, which decides most bills that cost money in one hearing in mid-May." Measured: of bills whose
+    latest version is marked and that left a committee, 84% went to Appropriations (3,079 of 3,671 in 2023-24; 2,818 of
+    3,390 in 2025-26); unmarked, 22-28%. About three quarters of those that went were put on the suspense file, so the
+    line says "Appropriations", not "the suspense file". (Example: AB1745 of 2026, in Transportation.)
