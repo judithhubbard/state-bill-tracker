@@ -113,7 +113,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   (`STATE.lookupDistricts`). The 119th's districts are those elected in 2024: several states drew new maps for 2026, so run
   towns.py again with the 120th Congress's files when the Census Bureau publishes them. Contacts: no member publishes an
   email; senators' contact forms are in the data, representatives' aren't, so their website (whose contact page is the
-  form) is the `form`. An appointed senator's term ends on the special election's day (Husted, Moody: 2026-11-03); they
+  form) is the `form`, as it is for a senator the data has no form for yet (14 of 100 on 2026-11-30, mostly newer senators). An appointed senator's term ends on the special election's day (Husted, Moody: 2026-11-03); they
   keep the seat until a successor's term starts. Committees: the current Congress's only (the data has no past
   committees); chairs from the "Chairman"/"Chair" title. Leaders: Speaker Mike Johnson; the Senate's Majority Leader, John
   Thune, stands for the Senate (the Vice President presides); the 120th Congress chooses its own on January 3, 2027
