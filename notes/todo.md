@@ -127,7 +127,8 @@ in CLAUDE.md's launch checklist.
   outside the state) since about 2026-11-23. **2026-11-30:** it answers from the owner's computer (200) but GitHub's
   runners still fail every request ("failed three times": lists, roster, committees; the last copies are kept), so it
   refuses cloud servers, as Georgia's does (which goes through the state-ga-relay Worker). A relay would be a way around
-  the block: the owner decides, after asking the Legislature. If still down in mid-December, the owner emails the Legislature's Office of
+  the block: the owner decides, after asking the Legislature. **The owner emailed webmaster@wvlegislature.gov (cc the
+  Director of Reference & Information) on 2026-11-30** (notes/data-requests.md); follow up with the others around 2026-12-08. If still down in mid-December, the owner emails the Legislature's Office of
   Reference and Information (report it; ask whether out-of-state access is blocked on purpose). Don't work around it.
 - **Ways to pay for the site, possibly including ads** (owner: to-do, 2026-11-28; her views so far, 2026-11-24/25: accounts are
   worth considering; legislator accounts are fine ("news organizations get paid for politician ads all the time"); price by
@@ -149,7 +150,7 @@ in CLAUDE.md's launch checklist.
   Show local laws only (no resolutions, land use, ceremonial items), council district maps for "Find your council
   member" (NYC Open Data), party features muted where councils are nonpartisan. Read each site's robots.txt and terms first.
 - **Follow up on data requests around 2026-12-08** (notes/data-requests.md): Utah, Tennessee, Oklahoma, Hawaii (ticket 10584),
-  Maine (sent 2026-11-24, over the Thanksgiving weekend) and Rhode Island (2026-11-30). (Vermont answered: key received
+  Maine (sent 2026-11-24, over the Thanksgiving weekend), Rhode Island (2026-11-30) and West Virginia (2026-11-30). (Vermont answered: key received
   2026-11-30, in use.) Remind the owner if none
   has answered; Utah's matters most before January.
 - **SEO** (plan in notes/seo-plan.md; done 2026-11-28: bill addresses serve the tracker with the bill's text, bill
