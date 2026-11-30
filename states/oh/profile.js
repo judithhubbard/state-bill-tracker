@@ -42,6 +42,14 @@ const STATE = {
     const ga = (DATA.session - 1753) / 2;
     return b.vers.map((v) => `${link(STATE.billUrl(v.p), `${esc(v.p)}: status and history`)} · ${link(`https://search-prod.lis.state.oh.us/api/v2/general_assembly_${ga}/legislation/${v.p.toLowerCase()}/00_IN/html/`, "text as introduced")}`).join("<br>");
   },
+  // Under "What it does", when it's from the Legislative Service Commission's analysis: the bill's Documents tab (each
+  // version's analysis and fiscal note; the address from search results, 2026-11-30: legislature.ohio.gov answers
+  // programs with 403, people follow it).
+  summaryLink(b) {
+    const v = b.vers[0], label = billTextOf(b)?.[baseNum(b.nums[0])]?.[5] || "";
+    return v && /Legislative Service Commission/.test(label) ? { url: `${STATE.billUrl(v.p)}/documents`,
+      text: "Every version's analysis and fiscal note, on legislature.ohio.gov" } : null;
+  },
 
   // A General Assembly convenes the first Monday of January of an odd year and sits until December 31 of the next.
   opens(session) {

@@ -58,9 +58,9 @@ in CLAUDE.md's launch checklist.
   "What it does" is from a bill analysis); North Carolina (/Legislation/Bills/Summaries/<session>/<H4>, when it's the staff's
   summary). Left out because the footer's bill page already holds the analyses or summaries on the same page: AK, CO, DC,
   DE, FL, HI, IN, KY, LA, MD, MI, MO, MT, NE, NV, OR, PA, UT, VA, WA, WI, WY (NM's fiscal impact report is in the footer).
-  Worth a look, if each has its own page listing every version's analysis: Michigan's House and Senate Fiscal Agency
-  analyses (only per-version PDFs are known to the code, states/mi/texts.py), Ohio's LSC analyses and fiscal notes,
-  New Jersey's statements and fiscal estimates.
+  Done 2026-11-30: Ohio (the bill's /documents tab, when "What it does" is the LSC's analysis). Michigan and New Jersey
+  need none: their footer links already go to the bill page with every analysis ("status, text, analyses and votes") or
+  statement and fiscal estimate ("text and statements").
 - **New Mexico's older history rerun** (2026-11-29): the converter now reads 2015-17's steps from the coded ActionText
   and names older committees (commit 466e0a1), but www.nmlegis.gov was unreachable, so the files aren't rewritten.
   **Started 2026-11-30** (the site answers again): run 46499186621, redo of 2015-18, 2021, 2022, queued after 2019-20's
