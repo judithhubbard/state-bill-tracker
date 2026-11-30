@@ -61,3 +61,4 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   ("Concerning county commissioner redistricting.") is no longer the summary line when it only repeats the short title's words in order
   (`repeats()`): 37, 50 and 47 bills; long titles that say more ("Concerning ..., and, in connection therewith, ...") stay.
   A rebuild picks both up, no download.
+- **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** after both passages the first house took up the other's changes ("House Considered Senate Amendments - Result was to Laid Over Daily" / "to Not Concur - Request Conference Committee" / "to Adhere"), with no "Concur", "Repass" or "Recede" since; `conf` from conference lines. 1 in 2024, 1 in 2025, 2 in 2026 (1 in conference: HB 1206). Checked: HB 1057 of 2024, SB 124 of 2025, SB 87 of 2026.

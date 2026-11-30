@@ -240,6 +240,23 @@ def load_session(session):
                 where_h = other if h == origin else origin
         if stage is None:
             stage = 1 if place == "floor" else 0
+        # Passed both houses in different versions (2026-11-29, the shared "differ"): both passed it and they haven't
+        # agreed (above), and either the first house took up the second's amendments ("Failed to concur, no committee
+        # appointed", "Failed to concur, appoint Conference Committee") or the second amended it before passing it ("Motion
+        # to amend" there, then its passage): "differ" is the second house; "conf", a conference committee appointed or
+        # reported since.
+        differ, in_conf = None, False
+        if stage == 2 and not amendment and passed >= {"S", "H"}:
+            pi = [i for i, s_ in enumerate(steps) if s_[2].startswith("PASSED")]
+            first, last = pi[0], pi[-1]
+            second = steps[last][1]
+            later = steps[last + 1:]
+            if second != steps[first][1] and (
+                    any(re.search(r"concur|conference", s_[2], re.I) for s_ in later) or
+                    any(s_[1] == second and s_[2] == "Motion to amend" for s_ in steps[first + 1:last])):
+                differ = second
+                in_conf = any(re.search(r"conference committee|CONFERENCE REPORT", s_[2], re.I)
+                              and not re.search(r"no committee appointed", s_[2]) for s_ in later)
         proper = lambda c: re.sub(r"\b(And|Of|The|On|For|To|In)\b", lambda m: m.group(1).lower(), c.title())
         comm = proper(comm) if comm else None
         refs = [(s[1] if s[1] in HOUSE else origin, proper(s[2][len("REFERRED TO "):])) for s in steps if s[2].startswith("REFERRED TO")]
@@ -337,7 +354,8 @@ def load_session(session):
             "commFate": fate, "mainTopic": topics[0] if topics else "", "local": "local" in topics,
             "senDeleg": False, "asmDeleg": False, "budget": bool(re.search(r"general appropriations act", raw_title, re.I)),
             "passedS": "S" in passed, "passedA": "H" in passed, "program": None,
-            "stage": stage, "passedIn": (HOUSE[origin] if origin in passed else HOUSE[other]) if stage == 2 else None,
+            "stage": stage, "passedIn": (HOUSE[differ] if differ else HOUSE[origin] if origin in passed else HOUSE[other]) if stage == 2 else None,
+            "differ": differ, "conf": in_conf,
             "chapter": chaps.get(p) if stage == 5 else None, "veto": None, "memo": "",
             "vetoMemo": veto_message(session, p, b) if stage == 6 else None,
             "simText": f"{title} {' '.join(keywords)}",

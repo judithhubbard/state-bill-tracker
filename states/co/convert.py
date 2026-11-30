@@ -191,6 +191,25 @@ def load_session(session):
                 where_h = other if house == origin else origin
         if stage is None:
             stage = 1 if place == "floor" else 0
+        # Passed both houses in different versions (2026-11-29, the shared "differ"): after both passages the first house
+        # took up the other's changes ("House Considered Senate Amendments - Result was to Laid Over Daily", "... to Not
+        # Concur - Request Conference Committee", "... to Adhere") and hasn't concurred ("Result was to Concur - Repass",
+        # then the presiding officers sign it: stage 3); a house that receded drops its changes. "differ" is the house whose
+        # amendments they are; "conf", a conference committee requested or reported since.
+        differ, in_conf = None, False
+        if stage == 2 and passed >= {"S", "H"}:
+            last = max(i for i, s_ in enumerate(steps) if s_[2].startswith("PASSED"))
+            for _, house, _, a_ in steps[last + 1:]:
+                m = re.match(r"(?:House|Senate) Considered (House|Senate) (Amendments|Adherence) - Result was to (\w+)", a_)
+                if m:
+                    if m.group(3) in ("Concur", "Pass", "Repass", "Recede"):
+                        differ = None  # agreed, or a house dropped its changes ("Senate Considered House Adherence - ... Recede")
+                    else:
+                        differ = differ or m.group(1)[0]
+                    in_conf = in_conf or "Conference" in a_
+                elif differ and re.search(r"Conference Committee", a_):
+                    in_conf = True
+            in_conf = in_conf and bool(differ)
         proper = lambda c: re.sub(r"\b(And|Of|The|On|For|To|In)\b", lambda m: m.group(1).lower(), c.title()).replace(" & ", " & ")
         names_by_upper = {c["name"].upper(): c["name"] for h_ in ("house", "senate") for c in (b.get("committees") or {}).get(h_) or []}
         nice = lambda c: names_by_upper.get(c, proper(c)) if c else None
@@ -295,7 +314,8 @@ def load_session(session):
             "commFate": fate, "mainTopic": topics[0] if topics else "", "local": "local" in topics,
             "senDeleg": False, "asmDeleg": False, "budget": bool(re.search(r"general appropriation act|long bill", f"{title} {long_title}", re.I)),
             "passedS": "S" in passed, "passedA": "H" in passed, "program": None,
-            "stage": stage, "ballot": ballot, "passedIn": (HOUSE[origin] if origin in passed else HOUSE[other]) if stage == 2 else None,
+            "stage": stage, "ballot": ballot, "passedIn": (HOUSE[differ] if differ else HOUSE[origin] if origin in passed else HOUSE[other]) if stage == 2 else None,
+            "differ": differ, "conf": in_conf,
             "chapter": chapter if stage == 5 else None, "veto": None, "memo": "", "vetoMemo": None,
             "simText": f"{title} {long_title} {' '.join(subjects)}",
             "comm": comm if stage == 0 and place == "committee" else None,

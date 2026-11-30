@@ -542,6 +542,17 @@ def load_session(session):
         on_floor = rep.startswith("Favorable") or bool(day(f"SecondReadingDate{side}"))
         if stage is None:
             stage = 1 if on_floor else 0
+        # Passed both houses in different versions (2026-11-29, the shared "differ"), from this bill's own fields (never
+        # its cross-file's: the joined record keeps the lead's): the opposite house's third reading "Passed with
+        # Amendments" and the General Assembly hasn't passed it (PassedByMGA; InteractionBetweenChambers not "Concurred"):
+        # "differ" is the opposite house; "conf", InteractionBetweenChambers or the status naming a conference committee
+        # ("Conference Committee Appointed").
+        differ, in_conf = None, False
+        if stage == 2 and not amendment and passed >= {"S", "H"} and \
+                text(b.get("ThirdReadingActionOppositeHouse")).startswith("Passed with Amendments") and \
+                text(b.get("InteractionBetweenChambers")) != "Concurred":
+            differ = other
+            in_conf = "Conference" in text(b.get("InteractionBetweenChambers")) or "Conference" in status
         committee = comm if not on_floor and comm else None
         refs = [(s[1], s[2][len("REFERRED TO "):].title().replace(" And ", " and ").replace(" Of ", " of ").replace(" The ", " the ")) for s in steps if s[2].startswith("REFERRED TO")]
         refs = [(h, next((x for x in (b.get("CommitteePrimaryOrigin"), b.get("CommitteeSecondaryOrigin"), b.get("CommitteePrimaryOpposite"),
@@ -585,7 +596,8 @@ def load_session(session):
             "commFate": fate, "mainTopic": topics[0] if topics else "", "local": "local" in topics or any("Local" in s for s in subjects),
             "senDeleg": False, "asmDeleg": False, "budget": any("Budget" in s for s in subjects),
             "passedS": "S" in passed, "passedA": "H" in passed, "program": "Administration" in text(b.get("SponsorPrimary")) or None,
-            "stage": stage, "passedIn": HOUSE[origin] if stage == 2 else None, "chapter": int(chapter.group(1)) if chapter else None,
+            "stage": stage, "passedIn": (HOUSE[differ] if differ else HOUSE[origin]) if stage == 2 else None,
+            "differ": differ, "conf": in_conf, "chapter": int(chapter.group(1)) if chapter else None,
             "veto": None, "memo": "", "vetoMemo": veto_message(session, p) if stage == 6 else None,
             "simText": f"{title} {text(b.get('Synopsis'))}",
             "comm": committee if stage == 0 else None,

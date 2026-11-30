@@ -303,6 +303,22 @@ def load_session(session):
         committee = proper.get(committee, committee.title() if committee else None)
         last_pass = max(((dd, h) for dd, h, t, _ in steps if t.startswith("PASSED")), default=None)
         passed_in = HOUSE[last_pass[1]] if stage == 2 and last_pass else None
+        # Passed both houses in different versions (2026-11-29, the shared "differ"): the house that passed it last, after
+        # the other, adopted an amendment schedule of its own ("HOUSE ADOPTED HOUSE AMEND. SCH. A" and "HOUSE PASSED, HOUSE
+        # AMEND. SCH. A" on a Senate bill, SB 432 of 2024; "SEN. ADOPTED HO. AMEND. SCH. A" is agreeing to the other's), so
+        # the first must pass it again in concurrence (then comes the Public Act number, stage 3; "DISAGREEING ACTION, TABLED
+        # FOR CAL., SEN." when it hasn't): "differ" is that house; "conf", a conference committee named since (rare here).
+        differ, in_conf = None, False
+        if stage == 2 and not amendment and passed >= {"S", "H"}:
+            ps = [(i, h, a) for i, (_, h, t, a) in enumerate(steps) if t.startswith("PASSED")]
+            last_i, last_h, last_a = ps[-1]
+            own = r"(?:HOUSE|HO\.)" if last_h == "H" else r"(?:SEN\.|SENATE)"
+            before = [i for i, h, _ in ps if h != last_h]
+            if before and any(re.match(rf"{own} (?:ADOPTED|PASSED,)\s+{own} AMEND", a.upper()) or
+                              re.search(rf"AS AMENDED BY {own}", a.upper()) for _, _, _, a in steps[before[-1] + 1:last_i + 1]):
+                differ = last_h
+                passed_in = HOUSE[differ]
+                in_conf = any(re.search(r"CONFERENCE", a.upper()) for _, _, _, a in steps[last_i + 1:])
         refs = [(h if h in HOUSE else origin, proper.get(t[len("REFERRED TO "):], t[len("REFERRED TO "):].title()))
                 for _, h, t, _ in steps if t.startswith("REFERRED TO")]
         comm_names = {c for _, c in refs}
@@ -379,7 +395,7 @@ def load_session(session):
             "commFate": fate, "mainTopic": topics[0] if topics else "", "local": "local" in topics,
             "senDeleg": False, "asmDeleg": False, "budget": bool(re.search(r"\bbudget\b|appropriations", title, re.I)),
             "passedS": "S" in passed, "passedA": "H" in passed, "program": None,
-            "stage": stage, "passedIn": passed_in,
+            "stage": stage, "passedIn": passed_in, "differ": differ, "conf": in_conf,
             "chapter": int(chapter) if chapter and stage == 5 else None,
             "veto": None, "memo": "", "vetoMemo": veto_memo(session, p, stage, dates(lambda h, t, a: t == "VETOED")
                                                             or dates(lambda h, t, a: t == "SIGNED")),

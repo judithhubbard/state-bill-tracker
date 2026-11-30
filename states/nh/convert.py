@@ -461,6 +461,16 @@ def load_session(session):
         if stage is not None and stage >= 3:
             passed = {"S", "H"}
         dead_here = killed is not None and stage is None  # killed in its own house
+        # Passed both houses in different versions (2026-11-29, the shared "differ"): both passed, the second with an
+        # amendment ("Ought to Pass with Amendment ...: MA", a floor amendment "AA"), and the first hasn't concurred nor both
+        # adopted a conference report (either would be stage 3): "differ" is the second house; "conf", a committee of
+        # conference asked for, acceded to or reported since its passage ("Non-Concurs with Senate Amendment and Requests
+        # CofC", "Accedes to House Request for Committee of Conference", conferees, "Conference Committee Report ...").
+        differ, in_conf = None, False
+        if stage == 2 and not amendment and passed >= {"H", "S"} and not plain_second and other in last_pass:
+            differ = other
+            in_conf = any(re.search(r"CofC|Committee of Conference|Conferee|Conference Committee", s_[3], re.I)
+                          for s_ in steps[last_pass[other] + 1:])
         if stage is None:
             stage = 1 if place == "floor" and not dead_here else 0
         proper = lambda c: re.sub(r"(?<=\s)(And|Of|The|On|For|To|In)\b", lambda m: m.group(1).lower(), c.title())
@@ -531,7 +541,8 @@ def load_session(session):
             "senDeleg": False, "asmDeleg": False, "budget": bool(re.search(r"\bstate budget\b|\boperating budget\b|making appropriations for the expenses", raw, re.I)),
             "shell": False,
             "passedS": "S" in passed, "passedA": "H" in passed, "program": None,
-            "stage": stage, "passedIn": (HOUSE[origin] if origin in passed else HOUSE[other]) if stage == 2 else None,
+            "stage": stage, "passedIn": (HOUSE[differ] if differ else HOUSE[origin] if origin in passed else HOUSE[other]) if stage == 2 else None,
+            "differ": differ, "conf": in_conf,
             "chapter": chapter if stage == 5 else None,
             "veto": None, "memo": "", "vetoMemo": None,
             "simText": f"{title} {summary}",

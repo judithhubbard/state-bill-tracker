@@ -1298,6 +1298,18 @@ def record(session, b, src):
         passed = {"S", "H"}
     if stage is None:
         stage = 1 if w.place == "floor" else 0
+    # Passed both houses in different versions (2026-11-29, the shared "differ"): the second house adopted its own
+    # substitute or amendments ("HCS, as amended, adopted", "SS adopted", "HA 1 ... adopted": `w.changed`) and passed it,
+    # and it isn't truly agreed to and finally passed (the first house concurring and passing it again, or both adopting a
+    # conference report: stage 3); a house that receded is no longer the one changing it. "differ" is that house; "conf",
+    # a conference asked for, granted or appointed since its passage ("S refuses to concur", "H refuses to recede",
+    # conferees, a report).
+    differ, in_conf = None, False
+    if stage == 2 and not const and passed >= {"S", "H"} and len(w.changed) == 1:
+        differ = next(iter(w.changed))
+        lastp = max(i for i, s_ in enumerate(steps) if s_[1] == differ and s_[3] == "pass")
+        in_conf = any(s_[3] in ("noconcur", "conf", "ccr") and "recede" not in s_[2] or "conferees" in s_[2]
+                      for s_ in steps[lastp + 1:])
 
     title = title_of(b["title"] or sentence_case(b.get("short")), const)
     topics = ["const"] if const else []
@@ -1382,7 +1394,8 @@ def record(session, b, src):
         "local": "local" in topics, "senDeleg": False, "asmDeleg": False,
         "budget": bool(re.search(r"\bappropriat", f"{b['title']} {b.get('short')}", re.I)) and not const,
         "passedS": "S" in passed, "passedA": "H" in passed, "program": None,
-        "stage": stage, "passedIn": (HOUSE[origin] if origin in passed else HOUSE[other]) if stage == 2 else None,
+        "stage": stage, "passedIn": (HOUSE[differ] if differ else HOUSE[origin] if origin in passed else HOUSE[other]) if stage == 2 else None,
+        "differ": differ, "conf": in_conf,
         "chapter": None,
         "veto": None, "memo": "", "vetoMemo": None,
         "simText": f"{title} {b['title']} {(b.get('summary') or '')[:600]}",

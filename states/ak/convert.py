@@ -573,6 +573,16 @@ def load_session(session):
                 comm = "RLS"  # every committee reported: the Rules Committee decides when it reaches the floor
         if stage is None:
             stage = 1 if place == "floor" else 0
+        # Passed both houses in different versions (2026-11-29, the shared "differ"): the second house sent it back with
+        # its changes (code 083, "TRANSMITTED TO (H) AS AMENDED" / "Sent back to the House with the Senate's changes") and
+        # the first hasn't concurred (026) nor both adopted a conference report (stage 3): "differ" is the house that sent it
+        # back; "conf", a refusal to concur or recede, a conference committee, or a report since (027-032, 058, 074).
+        differ, in_conf = None, False
+        if stage == 2 and not amendment and passed >= {"S", "H"}:
+            back = [i for i, s_ in enumerate(steps) if s_[3] == "083" and s_[1] in HOUSE]
+            if back:
+                differ = steps[back[-1]][1]
+                in_conf = any(s_[3] in ("027", "028", "029", "031", "032", "058", "074") for s_ in steps[back[-1] + 1:])
         comm = cname(comm) if comm else None
         refs = [(h, cname(c)) for h in ("H", "S") for c in plan[h]]
         if first_ref is None and plan[origin]:
@@ -652,7 +662,8 @@ def load_session(session):
             "senDeleg": False, "asmDeleg": False,
             "budget": bool(re.match(r"An Act making (?:and amending )?(?:supplemental |special )?appropriations", long_title, re.I)),
             "passedS": "S" in passed, "passedA": "H" in passed, "program": None,
-            "stage": stage, "passedIn": (HOUSE[origin] if origin in passed else HOUSE[other]) if stage == 2 else None,
+            "stage": stage, "passedIn": (HOUSE[differ] if differ else HOUSE[origin] if origin in passed else HOUSE[other]) if stage == 2 else None,
+            "differ": differ, "conf": in_conf,
             "chapter": chapter[0] if chapter and stage == 5 else None,
             "veto": None, "memo": "", "vetoMemo": None,
             "simText": f"{title} {long_title} {short_title}",

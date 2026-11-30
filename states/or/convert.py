@@ -337,6 +337,27 @@ def load_session(session):
         committee = proper.get(committee, committee.title() if committee else None)
         last_pass = max(((s[0], s[1]) for s in steps if s[2].startswith("PASSED")), default=None)
         passed_in = HOUSE[last_pass[1]] if stage == 2 and last_pass else None
+        # Passed both houses in different versions (2026-11-29, the shared "differ"): the second house amended it after the
+        # first passed it (its committee's "Do pass with amendments to the A-Eng. bill. (Printed B-Eng.)", HB 4023 of 2024)
+        # and passed it, and the first hasn't "concurred in Senate amendments and repassed bill" (then the presiding
+        # officers sign it: stage 3): "differ" is the second house; "conf", "refused to concur", conferees or a conference
+        # committee's report since ("House refused to concur in Senate amendments.", HB 2870 of 2023).
+        differ, in_conf = None, False
+        if stage == 2 and not amend and passed >= {"S", "H"}:
+            mark, change = None, None
+            for i, s_ in enumerate(steps):
+                if not s_[2].startswith("PASSED"):
+                    continue
+                if re.search(r"concurred in (?:House|Senate) amendments", s_[3], re.I):
+                    change = None
+                elif mark is not None and s_[1] != steps[mark][1] and any(
+                        x[1] == s_[1] and re.search(r"with amendments|amendments? .*\badopted\b", x[3], re.I) for x in steps[mark + 1:i]):
+                    change = (i, s_[1])
+                mark = i
+            if change:
+                differ = change[1]
+                passed_in = HOUSE[differ]
+                in_conf = any(re.search(r"refused to concur|conferees|Conference Committee", x[3], re.I) for x in steps[change[0] + 1:])
         comm_list = sorted({f"{h} · {n}" for h, n, _ in refs})
         codes = {c for _, _, c in refs}
         title = (amendment_title(m.get("RelatingTo")) if amend else titled(m.get("RelatingTo"))) or text(m.get("CatchLine"))
@@ -418,7 +439,7 @@ def load_session(session):
             "commFate": fate, "mainTopic": topics[0] if topics else "", "local": "local" in topics,
             "senDeleg": False, "asmDeleg": False, "budget": bool(re.search(r"\bbudget\b|appropriations", title, re.I)),
             "passedS": "S" in passed, "passedA": "H" in passed, "program": None,
-            "stage": stage, "passedIn": passed_in,
+            "stage": stage, "passedIn": passed_in, "differ": differ, "conf": in_conf,
             "chapter": int(re.sub(r"\D", "", str(chapter)) or 0) if chapter and stage == 5 else None,
             "veto": None, "memo": "",
             "vetoMemo": veto_message(session, p, stage, dates(lambda h, t, a: t in ("VETOED", "SIGNED") or re.match(r"Governor", a)),

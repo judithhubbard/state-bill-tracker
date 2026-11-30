@@ -58,3 +58,4 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   (no meetings). Not yet seen: a cancelled meeting in the window, and next session's first December meetings.
 - This year's session (or next year's) is shown from its first bill (`sessions()` in convert.py, 2026-11-22; older ones
   need more than 100); the API lists 2027 with its legislators and committees but no bills yet (2026-11-22).
+- **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** the second house sent it back amended ("Returned to the House with amendments") with no concurrence or one conference report adopted by both; `conf` from "dissented from ... amendments", conferees, "CCR ... filed"/reports. 3 in 2024 (3 in conference), 9 in 2025 (5), 4 in 2026 (4). Checked: HB 1304 and SB 30 of 2024, HB 1025 of 2026.

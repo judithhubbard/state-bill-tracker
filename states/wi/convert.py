@@ -73,7 +73,8 @@ def decode(h):
         return house, "PLACED ON FLOOR"
     if re.match(r"read a third time and (?:passed|concurred in|adopted)|(?:concurred in as amended|adopted|passed), ayes", low):
         return house, f"PASSED {HOUSE.get(house, 'ASSEMBLY').upper()}"
-    if re.match(r"(?:assembly|senate) (?:substitute )?amendment .*concurred in", low):
+    # (Not "Assembly Substitute Amendment 1 nonconcurred in", a refusal: SB 179 of 2025-26 read as concurred.)
+    if re.match(r"(?:assembly|senate) (?:substitute )?amendment .*(?<!non)concurred in", low):
         return house, "CONCURRED"
     if re.match(r"report correctly enrolled", low):
         return house, "ENROLLED"
@@ -378,6 +379,26 @@ def load_session(session):
                 where_h = "S" if h == "A" else "A"
         if stage is None:
             stage = 1 if place == "floor" else 0
+        # Passed both houses in different versions (2026-11-29, the shared "differ"): the second house concurred in it as
+        # amended (the first house's "Received from Assembly amended and concurred in as amended, Assembly Amendment 1
+        # adopted") and the first hasn't concurred in those amendments ("Assembly Amendment 1 concurred in", then
+        # enrollment: stage 3; "nonconcurred in" when it refused): "differ" is that house; "conf", a committee of
+        # conference since (rare in Wisconsin).
+        differ, in_conf = None, False
+        if stage == 2 and not amend and passed >= {"S", "A"}:
+            # (Or its own passage line says so when the first house's message line is missing: "Read a third time and
+            # concurred in as amended", SB 134 of 2023-24.)
+            second = [s_ for s_ in steps if s_[2].startswith("PASSED") and s_[1] != origin]
+            if second and re.search(r"concurred in as amended", second[-1][3], re.I):
+                differ = second[-1][1]
+            for d_, h_, t_, a_, _ in steps:
+                m = re.match(r"Received from (Assembly|Senate) amended and concurred in as amended", a_)
+                if m:
+                    differ, in_conf = m.group(1)[0], False
+                elif differ and t_ == "CONCURRED" and h_ != differ:
+                    differ = None
+                elif differ and re.search(r"committee of conference|conference committee", a_, re.I):
+                    in_conf = True
         proper = lambda c: re.sub(r"\b(And|Of|The|On|For|To|In)\b", lambda m: m.group(1).lower(), c.title()).replace("Ai", "AI")
         comm = proper(comm) if comm else None
         refs = [(s[1] if s[1] in HOUSE else origin, proper(s[2][len("REFERRED TO "):])) for s in steps if s[2].startswith("REFERRED TO")]
@@ -444,7 +465,8 @@ def load_session(session):
             "commFate": fate, "mainTopic": topics[0] if topics else "", "local": "local" in topics,
             "senDeleg": False, "asmDeleg": False, "budget": bool(re.search(r"state finances and appropriations", title, re.I)),
             "passedS": "S" in passed, "passedA": "A" in passed, "program": None,
-            "stage": stage, "passedIn": HOUSE[origin] if stage == 2 and origin in passed else HOUSE[other] if stage == 2 else None,
+            "stage": stage, "passedIn": HOUSE[differ] if differ else HOUSE[origin] if stage == 2 and origin in passed else HOUSE[other] if stage == 2 else None,
+            "differ": differ, "conf": in_conf,
             "chapter": int(act) if act and stage == 5 else None,
             "veto": None, "memo": "", "vetoMemo": vmemo,
             "simText": f"{title} {' '.join(analysis[:2])}",

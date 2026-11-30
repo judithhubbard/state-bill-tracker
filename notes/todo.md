@@ -12,16 +12,18 @@ in CLAUDE.md's launch checklist.
   other must agree to) and `conf` (a conference committee asked for since) are set for Congress, New Jersey, California
   and, since 2026-11-29, SC, KS, LA, WV, AL, FL, HI, KY, NM, PA, GA, MA, AZ, ID, MT, ND, DE and the LegiScan states (TN,
   OK, RI, VT, ME: states/legiscan_convert.py's `work_out()`, Maine's `differs()`); each state's NOTES.md has its wordings
-  and counts. Still to do, each from its own history wording:
-  - States that reach stage 3 only on enrollment (OR, NC, CO, CT, UT, MD, IL, AR, WI, WY, VA, MO, MS, NH, NV, AK, MN, IA,
-    SD, IN): a record with both passages and no enrollment can be either still apart or passed alike and not yet enrolled
-    (or died on a table, as Maine's), so "both passed, not stage 3" isn't enough. Each needs the second house's passage
-    "as amended" / "with amendments" / a substitute (or an amendment adopted there after it received the bill, as West
-    Virginia's), the first house's concurrence or refusal, and a conference's appointment and reports, read in order as
-    WV's converter now does (the last change, then whether the other house agreed). Start with the ones whose LOOK line
-    ("N at stage 2 with both houses' passage and no mark") is largest.
-  - Twin records (MD, TX, VA, MN; FL, MA, TN and RI are done, per bill or per version): a record that joins a House bill and
-    its Senate cross-file shows both passages when each house passed its own number; decide per version (as
+  and counts. Also done (2026-11-29, later): the states that reach stage 3 only on enrollment, OR, NC, CO, CT, UT, MD, IL,
+  AR, WI, WY, VA, MO, MS, NH, NV, AK, MN, IA, SD, IN, each from its own history wording (the second house's amended
+  passage or its message back, the first house's concurrence or refusal, conferences), the twin states MD, VA and MN per
+  bill (MD's own ThirdReadingActionOppositeHouse, VA's own history before twins are joined, MN's lead number's
+  `work_out()`). What their LOOK lines still list: pairs each passing its own house (MD 7, VA 2, correctly unmarked), and
+  six single bills: NC's S 378 and S 405 of 2025 (passed unchanged, refused by the Senate), IL's HB 3005 of 2025
+  ("House Concurs", then a motion to reconsider), CT's HB 5125 of 2026, MD's SB 623 of 2026 ("Concurred", not passed), and
+  AR's HB 1934 of 2025: shown as passed by the Senate though "Upon Sounding of the Ballot HB1934 failed" (and "Returned to
+  the House as Failed to Pass"): Arkansas's converter should read a sounding of the ballot that fails as undoing the
+  passage (not yet done). Still to do:
+  - Twin records in Texas (FL, MA, TN, RI, MD, VA and MN are done, per bill or per version): a record that joins a House
+    bill and its Senate cross-file shows both passages when each house passed its own number; decide per version (as
     legiscan_convert.py's `vpass`/`vamended`/`vconcur`), never from the joined record. Alabama's HB 602 of 2025 and Rhode
     Island's H 7053 of 2024 are such pairs, correctly left unmarked.
   - Texas has no `amended_by`: read its action codes (701 "House concurs in Senate amendments", 706 / 711, the
