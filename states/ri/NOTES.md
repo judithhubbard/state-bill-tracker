@@ -83,3 +83,9 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   `gh workflow run light-history.yml -f state=ri -f what=true` (all eight sessions, about 4 hours; a run stopped by
   the time limit keeps the explanations read in its LIGHT_KEEP cache and commits each session as it's done: run it again).
   The full sessions (2023-26) could take the same explanations instead of LegiScan's one-line description (todo).
+
+
+## Data access request (2026-11-30)
+The owner emailed publicinfo@rilegislature.gov (for Nicholas Budano, Legislative Data Systems; rilegislature.gov has no
+contact page) asking to read status.rilegislature.gov's bill status and committee agendas (barred by robots.txt). No answer
+yet; record any answer's terms here and in notes/data-requests.md before changing the download.

@@ -10,7 +10,7 @@ mentions sending one, add it here the same day. (Filled in 2026-11-30 from the s
 | Illinois | the General Assembly's Webmaster | roll calls; a faster rate | 2026-11-24 | 2026-11-24: use ftp.ilga.gov only, once a day, no faster rate (states/il/NOTES.md) |
 | Tennessee | Vinay Dattu, Director, Office of Legislative Information Systems | bill status pages and the weekly committee schedule (wapp.capitol.tn.gov) | yes (day not in the transcripts; likely 2026-11-24) | none recorded |
 | Utah | le.utah.gov (OLRGC) | floor roll calls (svotes.jsp) or an API/bulk file | 2026-11-24 (with Illinois and Arizona) | none recorded |
-| Rhode Island | Nicholas Budano, Legislative Data Systems (no email: call (401) 222-3580, or publicinfo@rilegislature.gov) | status.rilegislature.gov bill status and agendas | not yet (draft ready) | |
+| Rhode Island | publicinfo@rilegislature.gov (Legislative Press and Public Information Bureau), for Nicholas Budano, Legislative Data Systems | status.rilegislature.gov bill status and agendas | 2026-11-30 | none yet |
 | Oklahoma | Julia Ngo, IT Director, Legislative Service Bureau | bill status, summaries, agendas | 2026-11-24 | none recorded. (Older texts 2015-2022 weren't in it: a follow-up could add them.) |
 | D.C. | LIMS developer key sign-up | an API key | 2026-11-24 (first key); again 2026-11-30 | no email needed: a key issued for the public API is permission (the owner, 2026-11-24). The 2026-11-30 key replaced the first in ~/.dc_lims_key and DC_LIMS_KEY; both tested 200. states/dc/fetch_lims.py built 2026-11-24, not yet switched on |
 | Hawaii | the Public Access Room / Legislature's IT staff | capitol.hawaii.gov bill records | 2026-11-24 | none recorded |
