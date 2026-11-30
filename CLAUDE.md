@@ -989,7 +989,11 @@ notes before changing its code. Shared notes on the LegiScan states are in state
 
 - **The workflow** (`.github/workflows/update.yml`) runs only when started by hand: no schedule, no
   push trigger. It has no GitHub Pages site.
-- **The Workers are renamed:** `state-lists` and `state-cron` (with no timer, aimed at this repo). Never deploy them
+- **The Workers are renamed:** `state-lists` and `state-cron` (with no timer, aimed at this repo). **Uploaded automatically since 2026-11-30:**
+  `.github/workflows/workers.yml` uploads `state-lists` and `state-ga-relay` when their folders change on main (or by hand:
+  `gh workflow run workers.yml -f worker=lists`); the GitHub token has Workers Scripts: Edit. Until then they were
+  uploaded by hand, and state-lists ran its 2026-11-18 version, so the shared lists' feeds (2026-11-25) answered 404.
+  `state-cron` stays manual (switched off). Never deploy them
   under the names `albany-lists` or `albany-cron`. A third, `state-ga-relay` (ga_relay_worker/, 2026-11-22; no KV, secret
   `RELAY_KEY`), fetches only public www.legis.ga.gov/api/document/ files for Georgia's download, because GitHub's runners
   can't reach that server (Cloudflare can; states/ga/NOTES.md). `state-lists` (https://state-lists.lists-worker.workers.dev, deployed
