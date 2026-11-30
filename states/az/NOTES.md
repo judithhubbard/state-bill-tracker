@@ -63,9 +63,37 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   Summary of Legislation."). A budget bill's mirror ("HB 4155/SB 1848") isn't given the summary: it didn't pass. Before:
   no "What it does" at all. After (2026-11-22, with a local copy whose 2026 first copy wasn't finished): 2024 333 of 1,708
   bills (19.5%: all 257 laws and every veto), 2025 440 of 1,779 (24.7%: all 265 laws, 174 vetoes); 2023 and 2026 the same
-  once their bills are in (373 and 440 entries in the House books). Bills that never passed still have none (Open States'
-  "documents" links to the House summaries and Senate fact sheets are the next step). The eight books were read once on
+  once their bills are in (373 and 440 entries in the House books). Bills that never passed: the staffs' bill summaries
+  and fact sheets (next paragraph, since 2026-11-30). The eight books were read once on
   2026-11-22 from the owner's computer.
+- **Bill summaries and fact sheets (2026-11-30, the owner's decision): "What it does" for bills that didn't pass.** Each
+  research staff writes a short document whenever a committee or the floor takes a bill up: the House Majority Research
+  Staff's bill summary (www.azleg.gov/legtext/57leg/2R/summary/H.HB2375_031826_HOUSEENGROSSED.DOCX.htm: Overview, History,
+  Provisions; a strike-everything amendment's own "Summary of Strike-Everything Amendment") and Senate Research's fact
+  sheet (.../summary/S.1829JUDE_ASPASSEDCOW.DOCX.htm, for House bills S.2001HHS...: Purpose, Background, Provisions,
+  amendments, votes). Word's HTML, windows-1252; file names with spaces and "&" ("H.HB2121_012826_CAUCUS & COW.DOCX.htm").
+  robots.txt allows /legtext/ at its 120-second delay, but the folder listing answers 403 and /DocumentsForBill.asp is
+  disallowed, so the names come from Open States' "documents" ("HOUSE SUMMARY: 02/21/2024 House Engrossed", "SENATE FACT
+  SHEET: 02/05/2024 GOV As Passed COW"): 2023 and 2024 from the bulk files (`BULK` in states/az/summaries.py, read once;
+  830 of 1,656 and 955 of 1,772 bills have one: bills no committee heard have none), 2025 on from the API (include=documents,
+  20 bills a request: about 93 and 110 requests for 2025 and 2026; at most 50 a day, `DAILY_MAX`, counted in
+  data/az/openstates_docs_quota.json, after fetch.py's own requests; then the current year's session once a day with
+  updated_since). Index: data/az/<year>/summary_docs.json. apps.azleg.gov isn't used (documents are outside the
+  webmaster's terms). `summaries_step()`, last in azleg.py's run (after the agendas, which stay first), reads at the crawl
+  delay until 24 minutes after the run began (`SUMMARY_UNTIL`, AZ_SUMMARY_MINUTES; so the job stays under the quick lane's 30
+  minutes: about 11 a run with nothing else to read), per bill without a Summary of Legislation entry (and not a resolution
+  other than an amendment) the latest document (`pick()`: the note's date, then the later version: sent to the governor or
+  decided, engrossed or passed by the other house, Committee of the Whole, as passed by committee, a committee's), the
+  newest year first, then the bills that went furthest, then the newest; saved as its paragraphs' text in
+  data/az/azleg/summaries/<year>/<HB2001>.json; read again only when the picked link changes (a later version); a 404 goes
+  in azleg/summaries_missing.json and the next document is picked; a 403 or 429 stops the step. `what()` keeps the Overview
+  or Purpose, then each Provision as a "• " line (sub-items joined to theirs, "(Sec. 1)" references, subheadings, "Makes
+  technical changes", "Defines terms" and the general effective date left out); the history/background, fiscal lines,
+  amendments and votes aren't shown. Label: "From the Senate Research Staff's fact sheet, March 4, 2026." (the note's
+  date); a House strike-everything summary says "... summary of the amendment that replaced the bill's text". The yearly
+  book still comes first where a bill has one. Backlog on 2026-11-30: 463 documents for 2023, 594 for 2024, about 500 and
+  600 for 2025 and 2026 once listed: about 2,150, some 16 days of runs at 12 runs a day. Parsed by hand 2026-11-30: 16
+  documents of all four years, House and Senate, committee to transmitted.
 - **Veto letters (2026-11-22, OCR, the owner's decision):** the governor's own copies (linked from azgovernor.gov's
   "Legislative Action Update" releases) are on mcusercontent.com, whose robots.txt is "Disallow: /" for every program,
   and azgovernor.gov's news index answers 403: not used. The Legislature keeps the same letters on www.azleg.gov, which

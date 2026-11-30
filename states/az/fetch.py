@@ -18,6 +18,9 @@ Usage: python3 states/az/fetch.py
 """
 import json, os, sys, time, urllib.error, urllib.parse, urllib.request
 from datetime import date, datetime, timedelta, timezone
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+from states import openstates_bulk
+from states.az import summaries as S
 
 API = "https://v3.openstates.org"
 PEOPLE = "https://data.openstates.org/people/current/az.csv"
@@ -134,12 +137,24 @@ def main():
     if not key():
         raise SystemExit("No Open States API key (~/.openstates_api_key or OPENSTATES_API_KEY)")
     os.makedirs(DATA, exist_ok=True)
+    listed = {}
     try:
-        for year, sid in sorted(sessions().items(), reverse=True):  # the current session first
+        listed = sessions()
+        for year, sid in sorted(listed.items(), reverse=True):  # the current session first
             session(year, sid)
     except QuotaUsed as e:
         print(f"Open States' daily limit is used up ({e}); the next run continues")
         INCOMPLETE.append("daily limit")
+    # The bill summaries' file names (states/az/summaries.py): the bulk files' years once, then the API's, after the bills
+    # and within their own daily share. Never holds Arizona back.
+    try:
+        S.bulk_index(openstates_bulk.fetch)
+        if "daily limit" not in INCOMPLETE:
+            S.api_index(get, listed)
+    except (QuotaUsed, S.Stop) as e:
+        print(f"az summaries: stopped for today ({str(e)[:120]}); the next run continues", flush=True)
+    except Exception as e:
+        print(f"az summaries: file names not listed ({type(e).__name__}: {e})", flush=True)
     try:
         body = urllib.request.urlopen(urllib.request.Request(PEOPLE, headers={"User-Agent": AGENT}), timeout=60).read()
         open(os.path.join(DATA, "openstates_people.csv"), "wb").write(body)
