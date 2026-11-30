@@ -46,6 +46,7 @@ from collections import Counter, defaultdict
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+from states import twins as TW
 from states.ky import profile as P
 from states.undated import settle
 from states import letters as L
@@ -758,7 +759,7 @@ def load_session(session):
     lst = listing(session)
     parties = _PARTIES.setdefault(session, {})
     stamp = lst.get("stamp") or ""
-    recs, index, whats = [], {}, {}
+    recs, index, whats, texts = [], {}, {}, {}
     keys = [k for k in lst.get("bills") or [] if re.fullmatch(r"(HB|SB)\d+", k)]
     for k in sorted(keys, key=lambda k: (k[0] != "H", int(re.sub(r"\D", "", k)))):
         b = parse(session, k)
@@ -769,6 +770,8 @@ def load_session(session):
         recs.append(rec)
         if what:
             whats[k] = what
+        texts[k] = None if PLACEHOLDER.match(b["original"]) else f"{b['original']} | {b['title']}"
+    recs, index = TW.same_words("ky", session, recs, index, texts)
     try:
         json.dump(whats, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
     except OSError:
@@ -780,6 +783,19 @@ def load_session(session):
     fetched = datetime.fromtimestamp(max(times), ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M") if times else stamp
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
+
+
+# ---- Identical bills as one record (2026-11-30, the owner: as Kansas's and South Carolina's, states/twins.py's
+# same_words()). Members file the same bill in both houses (HB 189 and SB 40 of 2024, school meals at low-income schools).
+# A pair is one House and one Senate bill of the year whose Legislative Research Commission summaries of the original
+# version ("Create a new section of KRS Chapter 158 to ...") and official titles ("AN ACT relating to ...") are both the
+# same word for word, the only two that are, introduced within 60 days of each other. The title must agree too because
+# Kentucky makes vehicles: a committee substitute can put other contents and a new title in a bill (SB 197 of 2026, filed
+# as HB 708's tiered county incentives, became the budget; SB 299 of 2024, filed as gender-neutral wording, became the
+# Horse Racing Commission's law). Placeholders are left out: committee chairs file pairs of bills that only "include
+# gender-neutral language" or "make a technical correction" in one section, to be rewritten later (about 100 a year).
+_NOTHING = r"(?:(?:include|add|insert|make) )?(?:gender[- ]?neutral-? ?(?:language|references)|(?:a )?technical (?:corrections?|changes?))"
+PLACEHOLDER = re.compile(rf"^Amend KRS [^;]*?to {_NOTHING}(?:(?:,? and |; ){_NOTHING})*\.?$", re.I)
 
 
 # ---- Earlier years ----

@@ -121,3 +121,16 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   member's Yes) look like real votes to it, and one of the two sheets came out wrong. Left out until the totals can be
   read (a handwriting-capable reader) or the LRC publishes the tallies as text.
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** the second house's passage "with Committee Substitute" or floor amendments with no concurrence and repassage (`amended_by`); `conf` from "(Free) Conference Committee appointed", reports. 8 in 2024 (none in conference), 5 in 2025 (0), 8 in 2026 (2); checked HB 19 of 2024, SB 9 and HB 425 of 2026.
+- **Identical bills as one record (2026-11-30, the owner: state by state, 49 of 50 read right):** `TW.same_words()` in
+  load_session() pairs one House and one Senate bill of the year whose LRC summaries of the original version ("Create a new
+  section of KRS Chapter 158 to ...") and official titles ("AN ACT relating to ...") are both the same word for word, the
+  only two, introduced within 60 days of each other. The record names no companions. Measured 2026-11-30 on the summaries
+  alone first (a sample of 50 of 2024-26): two kinds of wrong pairs. Placeholders: committee chairs file pairs that only
+  "include gender-neutral language" or "make a technical correction" in one section (17 of the 50; about 100 bills a year),
+  left out by `PLACEHOLDER`. Vehicles: a committee substitute puts other contents and a new title in a bill (SB 197 of 2026,
+  filed as HB 708's tiered county incentives, became the budget; SB 299 of 2024, filed as gender-neutral wording, became the
+  Horse Racing Commission's law), so the titles must agree too. With both rules: 2023 20 pairs, 2024 25, 2025 24, 2026 33;
+  bills 865 -> 845, 1,206 -> 1,181, 1,056 -> 1,032, 1,263 -> 1,230; laws and vetoes unchanged. Read: a fresh sample of 50
+  of 2024-26 (all but a few the rule keeps; seed 12) 49 right, the miss a placeholder the first pattern didn't know ("make a
+  technical correction and insert gender-neutral language", HB 677 / SB 147 of 2025), and all 21 of 2023, 20 right and one
+  placeholder ("gender neutral- language", HB 439 / SB 222); `PLACEHOLDER` now takes both.
