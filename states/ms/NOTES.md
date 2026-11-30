@@ -135,3 +135,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   more informative, and 2 misleading (SC 504 and SB 3328 quote sections of existing law the bill restates in full, as if
   new). The long title, already the summary, says what these leads say; the reader stays out of fetch.py.
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** a stage-2 bill both houses passed whose history has "Returned For Concurrence" (on the amending house's line) and no concurrence, enrollment or conference report adopted by both since; `conf` from "Decline to Concur/Invite Conf", conferees, a report filed, adopted, failed or recommitted. 71 in 2024 (67 in conference), 143 in 2025 (136), 51 in 2026 (37): every stage-2 bill both houses passed. Checked against the history files: HB 331 of 2024 (Senate "Passed As Amended", House declined, died in conference), HB 1770 of 2025, HB 417 of 2026 (returned, died on the House calendar).
+- **Contacts filled from the House roster (2026-11-30):** six representatives' member files have no email and 22 no
+  phone. The House's roster (h_roster.pdf, a scan of July 2026) gives the six emails and three work phones; they're in
+  contacts.py's `ROSTER_FILL` (read by eye, used only while the member file is empty). The other 19 list only a room there
+  ("400 F"), no phone: 151 of 170 members have a phone. Check the table against a new roster after an election.
