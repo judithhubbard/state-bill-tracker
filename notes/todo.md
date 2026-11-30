@@ -108,6 +108,12 @@ in CLAUDE.md's launch checklist.
   LEADERS_NEXT, GOVERNORS), each state's 2027 session dates and calendars (data/session_calendar.json and profiles),
   LegiScan's monthly query budget with every session live, Missouri's batch rewrites; (3) New York's Senate leader;
   (4) watch the first week's downloads and the freshness checks closely.
+  (8) Leaders and governors still to enter on their days (checked again 2026-11-30; notes/january-2027-leaders.md has each):
+  US Senate Democrats' leader (Dec 1), VT Speaker (Dec 5), KS Speaker (Dec 7), NE Speaker (Jan 6), TX Speaker (Jan 12), IL
+  Speaker and NC Senate leader (Jan 13), Iowa's governor's day if the oath is Jan 15. Governors' contact pages by hand on
+  the day (sites bar scripts): Florida's weighin.html "Online:" line and profile.js once Donalds's contact page exists
+  (Jan 5; profile.js switches to flgov.com by itself); Maine's govReach and weighin.html for Pingree (Jan 6; maine.gov
+  answers 403); Alaska's page titled "Email the Dunleavy Administration" after Dec 7.
   (6) Cloudflare's 500 a month (2026-11-29): the site uploads about 23 times a day (~700 a month; Direct Upload from
   GitHub). The dashboard shows "Workers build mins 0 / 3k" and no deploy counter, so the limit most likely covers only
   Cloudflare-run builds (unconfirmed). If a December upload is refused: Pro (5,000), or set deploys_per_month in
