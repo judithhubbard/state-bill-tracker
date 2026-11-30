@@ -22,7 +22,7 @@ fails = []
 CONTACT_GAPS = {"nh": ("phone",), "fl": ("phone",)}
 # Sessions whose source has no law numbers at all (LOOK, not FAIL, in the chapters comparison), each with its reason in
 # the state's NOTES.md: Arizona 2023-24 comes from Open States, whose records carry no chapter (2025 on: apps.azleg.gov).
-CHAPTER_GAPS = {"az": (2023, 2024)}
+CHAPTER_GAPS = {}  # (Arizona's 2023-24 until 2026-11-30: now from apps.azleg.gov's bill lists, fetch_azleg.py's chapter_lists())
 # Each legislature's seats (states/legislatures.json), to check votes against the size of their house.
 LEGISLATURES = json.load(open(os.path.join(HERE, "states", "legislatures.json")))["states"]
 # The topics every state uses, with the same names, so states can be compared ("Shared conventions" in CLAUDE.md).
@@ -244,6 +244,25 @@ def check(state):
         if undone:
             say(state, "FAIL" if len(undone) > 0.005 * len(recs) else "LOOK",
                 f"{s}: {len(undone)} bills passed by one house that then died in that house (a passage undone?), e.g. {undone[:4]}")
+        # A passage a later vote in that house undid: AR's HB 1934 of 2025, "Read the third time and passed.", then "Upon
+        # Sounding of the Ballot HB1934 failed." and "Returned to the House as Failed to Pass" (2026-11-30): shown as passed
+        # by the Senate too. A bill shown as passed by both houses (not yet sent) whose history, after its last passage line,
+        # says it failed to pass (not one marked as passed in different versions: ND's conference bills whose repassage
+        # failed, HB 1086 of 2023, are that). Maine's "FAILED PASSAGE TO BE ENACTED" after both engrossed (LD 299 of 2025) is a LOOK.
+        failed_after = []
+        for r in recs:
+            acts = r["vers"][0]["actions"] if r["vers"] else []
+            if r["stage"] != 2 or not (r["passedS"] and r["passedA"]) or r.get("differ") or not acts:
+                continue
+            last_pass = max((i for i, a in enumerate(acts) if re.search(r"\bpass(?:ed|age)\b", a[1], re.I)
+                             and not re.search(r"\bfail", a[1], re.I)), default=-1)
+            if any(re.search(r"\bfailed (?:to pass|of passage)\b|\bupon (?:sounding|verification) of the (?:ballot|roll)\b.*\bfailed\b|^FAILED\.?$",
+                             a[1], re.I) for a in acts[last_pass + 1:]):
+                failed_after.append(r["nums"][0])
+        if failed_after:
+            say(state, "FAIL" if len(failed_after) > 0.002 * len(recs) else "LOOK",
+                f"{s}: {len(failed_after)} bills shown as passed by both houses whose history then says a vote failed to pass "
+                f"(a passage undone?), e.g. {failed_after[:4]}")
         # Passed both houses in different versions (2026-11-29, Congress's HR 2347 of 2025: the House passed it, the Senate
         # passed it with its own text, and it showed as passed by the Senate alone, with senators asked for a floor vote they'd
         # taken). A converter that can tell sets "differ" (the house whose changes the other must agree to) on a stage-2

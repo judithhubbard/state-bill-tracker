@@ -316,7 +316,9 @@ def load_session(session):
         for _, h, t, _, _ in steps:
             if t.startswith("PASSED"):
                 passed.add(h)
-            elif t == "PASSAGE EXPUNGED":
+            elif t in ("PASSAGE EXPUNGED", "FAILED"):
+                # A later failed vote in the same house undoes its passage: "Read the third time and passed." then
+                # "Upon Sounding of the Ballot HB1934 failed." (the roll call checked by voice, 2025's HB 1934).
                 passed.discard(h)
             elif t == "DELIVERED TO GOVERNOR":
                 sent = True

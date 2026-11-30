@@ -17,7 +17,9 @@ only in LOOSE_STATES, each read): Minnesota's "Woodbury" and "Vergas authorized 
 the summary's "relative to the Town of Viola.", Rhode Island's "Authorizes Cranston to ...", Georgia's new cities
 ("Mableton, City of; ..."), and a name opening or ending the title when the place is in the sponsor's district's counties
 (district_counties()). Read on 2023-26 bills: MN 275 newly placed, TN 112, LA 21, GA 6, RI 3, AL 1; samples of 30 (all
-where fewer) right.
+where fewer) right. 2026-11-30: Alabama's synopsis opening "Relating to Chilton County;" and a class of municipality whose
+title names its city ("Class 1 municipalities, (Birmingham)"; AL_RELATING, AL_CLASS): 20 more, all read right; and a title
+opening with two places ("Minneapolis and St. Paul; ...", MN HF 3199 of 2025): 1.
 """
 import functools, json, os, re
 
@@ -390,7 +392,18 @@ def _loose_patterns(st):
         "authorizes": re.compile(rf"^Authorizes (?:the (?:City|Town) of )?({N}) to\b"),
         "tail": re.compile(rf"\b(?:in|of) (?:the (?:City|Town) of )?({N})\s*\.?\s*$"),
         "relative": re.compile(r"\brelative to ((?:(?!\brelative to\b).){3,120}?)\.?\s*$", re.I | re.S),
+        # (a list of two opening the title: "Minneapolis and St. Paul; transportation management organizations ...")
+        "pair_lead": re.compile(rf"^\s*(?:and|&)\s+({N})\s*;"),
     }
+
+
+# Alabama's local bills (2026-11-30): the synopsis opens with the place it's about, "Relating to Chilton County; to
+# authorize the sheriff ..." (the title only "Sheriff, to authorize use of credit card or debit card"), and a class of
+# municipality the title names with its city in parentheses, "Class 1 municipalities, (Birmingham), vacant property ...",
+# "Class 3 municipality organized under Act 618 ... (Montgomery)". A class the title doesn't name a city for ("Class 2
+# municipalities; ...") stays unplaced: the classes are population brackets, and which city is in one isn't the record's.
+AL_RELATING = re.compile(r"^(?:SYNOPSIS:.{0,60}?\bAN ACT\s+)?Relating to ((?:the )?[A-Z][\w.' -]{1,40}? County)\s*[;,]", re.S)
+AL_CLASS = re.compile(r"^Class \d+ municipalit(?:y|ies)\b[^;]{0,120}?\(([A-Z][\w.' -]{2,30})\)")
 
 
 def loose_places(st, r):
@@ -399,6 +412,18 @@ def loose_places(st, r):
     if not title or REACHES_BEYOND.search(title):
         return []
     L = _loose_patterns(st)
+    if st == "al":
+        m = AL_RELATING.match((r.get("summary") or "").strip())
+        if m and not REACHES_BEYOND.search(m.group(1)):
+            got = places_of(st, m.group(1))
+            if got:
+                return got
+        m = AL_CLASS.match(title)
+        if m:
+            # (the city, also where a county has its name: "(Montgomery)")
+            ks = [cs for k, cs in table(st)[2].get(_key(st, m.group(1)), []) if k != "CDP"]
+            if len(ks) == 1 and ks[0]:
+                return sorted(set(ks[0]))
     m = L["relative"].search(r.get("summary") or "")
     if m and re.match(r"^Subject to local approval\b", title) and not REACHES_BEYOND.search(m.group(1)):
         got = places_of(st, m.group(1))
@@ -422,7 +447,7 @@ def loose_places(st, r):
         if got:
             if not rest.strip(" .") or STRONG_AFTER.match(rest):
                 return got
-            p = L["pair"].match(rest)
+            p = L["pair"].match(rest) or L["pair_lead"].match(rest)
             if p:
                 other = _one_place(st, p.group(1))
                 return sorted(set(got) | set(other)) if other and len(set(got) | set(other)) <= MAX_COUNTIES else []

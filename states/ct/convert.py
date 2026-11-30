@@ -258,7 +258,14 @@ def load_session(session):
                 house = "S" if h == "H" else "H"  # it goes to the other house next
             steps.append((day, h, t, line))
         texts = [t for _, _, t, _ in steps]
-        passed = {h for _, h, t, _ in steps if t.startswith("PASSED")}
+        # A passage the house then reconsidered (HB 5125 of 2026: "SEN. ADOPTED HO. AMEND. SCH. A", "SENATE PASSED", then
+        # "SENATE RECONSIDERED" and "MATTER PASS RETAINED", never passed again) is undone until it passes again.
+        passed = set()
+        for _, h, t, a in steps:
+            if t.startswith("PASSED"):
+                passed.add(h)
+            elif re.match(r"(SENATE|HOUSE) RECONSIDERED\b", a.upper()):
+                passed.discard(a.upper()[0])
         amendment = is_amendment(raw_num, b.get("bill_title", ""))
         if amendment:
             # Never to the governor. Both houses adopted it, in the same text: the second house's last adoption wasn't
@@ -301,7 +308,7 @@ def load_session(session):
             stage = 1 if place == "floor" else 0
         proper = {v.upper(): v for v in comms.values()}
         committee = proper.get(committee, committee.title() if committee else None)
-        last_pass = max(((dd, h) for dd, h, t, _ in steps if t.startswith("PASSED")), default=None)
+        last_pass = max(((dd, h) for dd, h, t, _ in steps if t.startswith("PASSED") and h in passed), default=None)
         passed_in = HOUSE[last_pass[1]] if stage == 2 and last_pass else None
         # Passed both houses in different versions (2026-11-29, the shared "differ"): the house that passed it last, after
         # the other, adopted an amendment schedule of its own ("HOUSE ADOPTED HOUSE AMEND. SCH. A" and "HOUSE PASSED, HOUSE

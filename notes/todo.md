@@ -21,11 +21,11 @@ in CLAUDE.md's launch checklist.
   passage or its message back, the first house's concurrence or refusal, conferences), the twin states MD, VA and MN per
   bill (MD's own ThirdReadingActionOppositeHouse, VA's own history before twins are joined, MN's lead number's
   `work_out()`). What their LOOK lines still list: pairs each passing its own house (MD 7, VA 2, correctly unmarked), and
-  six single bills: NC's S 378 and S 405 of 2025 (passed unchanged, refused by the Senate), IL's HB 3005 of 2025
-  ("House Concurs", then a motion to reconsider), CT's HB 5125 of 2026, MD's SB 623 of 2026 ("Concurred", not passed), and
-  AR's HB 1934 of 2025: shown as passed by the Senate though "Upon Sounding of the Ballot HB1934 failed" (and "Returned to
-  the House as Failed to Pass"): Arkansas's converter should read a sounding of the ballot that fails as undoing the
-  passage (not yet done). Still to do:
+  IL's HB 3005 of 2025 ("House Concurs", then the sponsor's motion to reconsider, pending: left unmarked on purpose,
+  states/il/NOTES.md). Done 2026-11-30: AR's HB 1934 of 2025 (a failed sounding of the ballot undoes the Senate's passage;
+  data_check now fails on that trap), NC's S 378 and S 405 of 2025 (the House's committee substitute, "Reptd Fav Com
+  Substitute": marked as the House's version), CT's HB 5125 of 2026 ("SENATE RECONSIDERED", "MATTER PASS RETAINED": passed
+  the House only), MD's SB 623 of 2026 ("Concurred" but never passed again: the House's version). Still to do:
   - Twin records in Texas (FL, MA, TN, RI, MD, VA and MN are done, per bill or per version): a record that joins a House
     bill and its Senate cross-file shows both passages when each house passed its own number; decide per version (as
     legiscan_convert.py's `vpass`/`vamended`/`vconcur`), never from the joined record. Alabama's HB 602 of 2025 and Rhode
@@ -55,7 +55,7 @@ in CLAUDE.md's launch checklist.
   MI (fiscal analyses) written 2026-11-29, to run on GitHub (`what=true`, states/LIGHT.md); WV (drafters' notes) waits for
   wvlegislature.gov to answer; NC (LAD summaries), TX (analyses), MN (House Research), WA (bill reports) and UT
   (General Description, developer API) written 2026-11-30, to run on GitHub (states/LIGHT.md: NC `redo=true`, the
-  others `what=true`; WA's precision is poor, 15 of 24: decide whether to run it); also Montana's full titles (one PDF a bill, 10 s delay: about 5 hours a session).
+  others `what=true`; WA's precision was poor, 15 of 24; since 2026-11-30 its `what` is matched as a long "What it does" (WHAT_LONG): worth running now, as NJ's); also Montana's full titles (one PDF a bill, 10 s delay: about 5 hours a session).
   Each could bring its older years from title-only recall (44-79%) to 83-95%.
   AL, NJ, NH (2026-11-29): written, to run on GitHub: `light-history.yml -f state=al -f redo=true` (minutes),
   `-f state=nj -f what=true` (2-3 hours a session), `-f state=nh -f what=true` (about one year a run, ~8 runs). Skipped,
@@ -179,21 +179,23 @@ in CLAUDE.md's launch checklist.
   every state but New York, Congress and DC, about 10,600 bills in all; North Carolina's local bills from their pages'
   "Counties" line; farAway() keeps local bills whose place isn't known). 2026-11-29: `loose_places()` placed MN 275, TN
   112, LA 21, GA 6 (Mableton), RI 3 (Cranston), AL 1 more (states/places.py; samples all right). Left: local bills with no
-  place still (MN 282: lists "Minneapolis and St. Paul", "... Area ..." names, names opening a title with no sponsor
-  district; TN 23; LA 97, mostly "Provides for the ... District"; AL 54, mostly "Class 2 municipalities" (a population
-  class: could map to the city); GA 48 (Mulberry isn't in the Census table; authorities and judicial circuits); RI 41
+  place still (MN 281: "... Area ..." names ("Minneapolis and St. Paul; ..." placed 2026-11-30), names opening a title with no sponsor
+  district; TN 23; LA 97, mostly "Provides for the ... District"; AL 37 (2026-11-30: 20 placed from the synopsis's
+  "Relating to X County;" and "Class 1 municipalities, (Birmingham)"; left: "Class 2 municipalities" with no city named,
+  a population class the record doesn't tie to a city, and titles with "including"/"outside"); GA 48 (Mulberry isn't in the Census table; authorities and judicial circuits); RI 41
   (fire and school districts)); other states' local bills (add to LOOSE_STATES after reading a sample), Oklahoma County bills (left out on purpose: its titles name state acts "Oklahoma County ... Act"),
   abbreviations ("King & Queen County", "St. Mary's" for the Census's "St. Marys"). Summaries aren't read (they mention
   places in passing). Other states' own county fields, as North Carolina's, would beat titles: not looked for yet.
-- **Arizona 2023-24 chapter numbers**: Open States' records have none (data_check's CHAPTER_GAPS marks it a known gap).
-  apps.azleg.gov (permission covers bill status) has them: read 2023-24's laws' chapters from it.
 - **Coverage audit gaps** (scratchpad report 2026-11-26, summarized): 
   older sessions' roll calls without names (MT, KS 2023; NY 2019-21; VA 2023-24; OH, TN, NV); contacts gaps (DE emails,
-  AR/MS/ND/HI phones); NJ past vetoes' dates; "passed by voice vote" wording where no roll call exists (MA, ME, NH, VT,
-  WI, Congress).
+  AR/MS/ND/HI phones); NJ past vetoes' dates; "passed by voice vote" wording where no roll call exists: done 2026-11-30
+  where a passage line says so (tracker.html's voicePass(): Congress's "by Unanimous Consent", "Agreed to by voice vote";
+  "Passed the Senate · by unanimous consent"), with STATE.voicePass for a state's own reading. Left: NH (its "MA VV" passage
+  lines become the shared "PASSED HOUSE" in the converter, so the page never sees them: keep the voice vote as a field),
+  WI (its converter drops "Ayes N, Noes N" from the passage line the same way), ME, MA, VT (their records never say "voice
+  vote": a "without a roll call" reading needs each house's lines told apart first).
 - **Arizona "What it does"** from bill text: skipped (www.azleg.gov's 120-second delay: about 57 hours for 1,700 texts).
-  Michigan's leads often only name the laws amended (about 45%).
-- **Michigan, Minnesota "Amends ..." leads**, an Alaska lead that is only a retroactivity clause (HB 62): boilerplate rules.
+  Michigan's leads that only named the laws amended (about 45%) are left out since 2026-11-30.
 
 ## "What it does" (summaries)
 - **New York:** done 2026-11-14 for Senate bills and Assembly bills with a Senate twin (the purpose and summary of

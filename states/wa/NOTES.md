@@ -79,7 +79,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   sections in data/wa/<session>/leads.json (once per document date; about 3 MB a biennium); `states/billtext_lead.py`
   quotes its statement of intent and the opening sentence of each "NEW SECTION" (skipping definitions, effective dates,
   severability, tax-preference paperwork ...), or for a bill that only amends RCW sections the whole sentences it adds
-  (underlined), else "Amends RCW 59.12.040." texts.py adds them to texts_<session>.json for bills with no report, with the
+  (underlined); a lead that would only be "Amends RCW 59.12.040." is left out (2026-11-30). texts.py adds them to texts_<session>.json for bills with no report, with the
   label "From the bill's text as introduced: its statement of intent and the opening of its new sections." (worded for
   what's there); a report, when one comes, replaces it. fetch.py reads five minutes a run (a page a second), the bills
   acted on latest first, then the next biennium's prefiled bills. Earlier bienniums have no reports read, so no leads

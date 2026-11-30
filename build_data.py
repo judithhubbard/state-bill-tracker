@@ -148,6 +148,14 @@ def light_plausible(path):
     return True
 
 
+def light_hook():
+    """The state's light-history hook (states/<st>/light.py), or None."""
+    try:
+        return importlib.import_module(f"states.{STATE}.light")
+    except ImportError:
+        return None
+
+
 def load_light(skip=None):
     """{session: (records, number -> index, fetched, {})} for each light session before the first full one, back without a gap.
     With skip (the sessions that run gave), the others before the first full one, past a gap: the issue pages' earlier
@@ -1780,11 +1788,13 @@ def bill_texts(session, recs):
     return out
 
 
-def issue_inputs(session, recs, texts, party_of=None):
+def issue_inputs(session, recs, texts, party_of=None, long=False):
     """What write_issues() reads from a session's records: {"total", "active", "rows": [[record index, head (title and
     summary), body ("What it does"), number, title, stage, last action's date, "const" or "", year introduced, date it
     became law or "", whether the title is under eight words, the other numbers, the sponsors' party]]}. Worked out with
-    the data (and kept with it, data_bundle()); the matching itself is redone when issues.py changes."""
+    the data (and kept with it, data_bundle()); the matching itself is redone when issues.py changes. long: each body is
+    the opening of a long document (a light record's `what` from a hook with WHAT_LONG: issues.issues_of(long=True)),
+    the rows' 15th field."""
     rows, total, active = [], 0, {}
     for i, r in enumerate(recs):
         if r.get("narrow") == "place" or r.get("shell"):
@@ -1808,7 +1818,7 @@ def issue_inputs(session, recs, texts, party_of=None):
                      "const" if "const" in (r["topics"] or []) else "", intro, law, len(r["title"].split()) < 8,
                      r["nums"][1:], sponsor_class(r, party_of or {}),
                      # A large bill's own sections (Congress's full CRS summary: issues.part_issues()), else [].
-                     r.get("sections") or []])
+                     r.get("sections") or []] + ([True] if long else []))
     return {"total": total, "active": active, "rows": rows}
 
 
@@ -1833,11 +1843,11 @@ def write_issues(session, inputs, page, current, labels=None, light=None):
     memo = cached_json(f"issues_{session}", version)
     seen = {}
 
-    def match(head, body, secs):
-        k = hashlib.sha1(f"{head}\0{body}\0{json.dumps(secs)}".encode("utf-8")).hexdigest()[:20]
+    def match(head, body, secs, long=False):
+        k = hashlib.sha1(f"{head}\0{body}\0{json.dumps(secs)}{chr(0) + 'long' if long else ''}".encode("utf-8")).hexdigest()[:20]
         if k not in memo:
-            found = issues.issues_of(head, body, secs)
-            parts = issues.part_issues(head, body, secs)
+            found = issues.issues_of(head, body, secs, long)
+            parts = issues.part_issues(head, body, secs, long)
             both = f"{head} {body}"
             # (A larger bill's line under its title is the section that put it on the issue, as the summary says it:
             # "Establishes a nonrefundable tax credit of up to $1,700 for cash contributions ...".)
@@ -1850,7 +1860,7 @@ def write_issues(session, inputs, page, current, labels=None, light=None):
         return memo[k]
     bills, idx = [], []
     for i, head, body, num, title, stage, last, const, intro, law, short, others, party, *more in inputs["rows"]:
-        found, filters, excerpts, parts = match(head, body, more[0] if more else [])
+        found, filters, excerpts, parts = match(head, body, more[0] if more else [], len(more) > 1 and more[1])
         # A bill the rules miss, put on an issue by hand with its reason (issues.OVERRIDES; empty since 2026-11-25).
         ov = issues.OVERRIDES.get(f"{STATE}:{session}:{re.sub(r'[A-Z]$', '', num)}", {})
         extra = [k for k in ov if k not in found]
@@ -2766,11 +2776,21 @@ def compute(prev=None):
     ilight = {**load_light(skip=set(light)), **light} if GITHUB else {}
     # (A light record's "What it does", cut at 600 characters, where it has no summary (California's digests, Maryland's
     # synopses ...: states/light.py's add_what()) is matched as its summary; Trends still reads the summaries alone.)
-    iwhat = {s: [{**r, "summary": r["summary"] or r.get("what") or ""} for r in ilight[s][0]] for s in ilight}
-    light_issues = {s: {"issues": issue_inputs(s, iwhat[s], {}, {**other_party, **LIGHT_PARTIES.get(s, {})}),
+    # A hook whose `what` is the opening of a long document (WHAT_LONG: New Jersey's sponsor statements, Washington's bill
+    # reports; 2026-11-30) has it matched as the full sessions match "What it does": twice, or the issue's own "body"
+    # (issues.py), not once as a summary, which put bills on issues they only mention in passing.
+    long_what = bool(getattr(light_hook(), "WHAT_LONG", False))
+    if long_what:
+        iwhat = {s: ilight[s][0] for s in ilight}
+        itexts = {s: {re.sub(r"[A-Z]$", "", r["nums"][0]): [r["what"]] for r in ilight[s][0] if r.get("what") and not r["summary"]}
+                  for s in ilight}
+    else:
+        iwhat = {s: [{**r, "summary": r["summary"] or r.get("what") or ""} for r in ilight[s][0]] for s in ilight}
+        itexts = {s: {} for s in ilight}
+    light_issues = {s: {"issues": issue_inputs(s, iwhat[s], itexts[s], {**other_party, **LIGHT_PARTIES.get(s, {})}, long=long_what),
                         "labels": light_label_inputs(ilight[s][0]),
                         "nums": [r["nums"][0] for r in ilight[s][0]],
-                        "titles": sum(1 for r in iwhat[s] if r["summary"]) < len(iwhat[s]) / 2}
+                        "titles": sum(1 for r in iwhat[s] if r["summary"] or r.get("what")) < len(iwhat[s]) / 2}
                     for s in ilight}
 
     current = CURRENT

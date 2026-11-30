@@ -24,7 +24,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   the voters (`amendmentOnce`, `ballotLine()`); they get Act numbers and go to the Secretary of State (a few local ones
   are also "Delivered to Governor" and "Enacted"), so they stop at stage 3. Local bills (a county as the subject, "(N &
   P)" in the byline or a local notice, or a local or county legislation committee; not "Statewide" amendments) are narrow
-  kind "place": 151, 182 and 187 a year. Roll calls name every member (Y, N, A abstain, P pass: both shown as
+  kind "place": 151, 182 and 187 a year (their counties: states/places.py, which since 2026-11-30 also reads the synopsis's
+  opening "Relating to Chilton County;" and "Class 1 municipalities, (Birmingham)" titles: 20 more placed, 37 left). Roll calls name every member (Y, N, A abstain, P pass: both shown as
   "Abstained"); only the bill's passage, concurrence and conference-report votes are the bill's (BIRs and amendment votes
   are history lines: "Amendment adopted (Orr's motion), 32-0"). Seats "S:12", "H:45" by full name from the member records
   (past members keep their records); Matt Woods moved from House District 13 to Senate District 5 (`P.MOVED`). 2026's House

@@ -22,6 +22,9 @@ The first copy of 2025-26 is about 10,600 requests (about 30 hours at the 10-sec
 reads the list and the few bills it shows changed. A session's copy is whole (data/az/azleg_api/<year>/complete) once
 every bill on its list has been read; convert.py uses this source for that session only then.
 
+For the sessions before FIRST (Open States'), only the bill list, once a month, for the laws' chapter numbers
+(chapter_lists(): azleg_api/<year>/chapters.json; `--chapters` does only that).
+
 Into data/az/azleg_api/: sessions.json, <year>/list.json (the list's fields, positions dropped), <year>/bills/<HB2001>.json
 ({"detail", "sponsors", "votes": {actionId: [...]}, "sig", "read"}), <year>/state.json, <year>/complete.
 Usage: python3 states/az/fetch_azleg.py [--minutes N]   (default: 5 minutes before FETCH_MINUTES, else no limit)
@@ -116,8 +119,8 @@ def sig(entry):
     return hashlib.sha1(json.dumps(scalars(entry), sort_keys=True).encode()).hexdigest()[:16]
 
 
-def sessions():
-    """Year -> SessionId for the regular sessions from FIRST ("2026 - Fifty-seventh Legislature - Second Regular
+def sessions(first=FIRST):
+    """Year -> SessionId for the regular sessions from `first` ("2026 - Fifty-seventh Legislature - Second Regular
     Session"); asked for once a month."""
     path = os.path.join(ROOT, "sessions.json")
     got = load(path, {})
@@ -129,7 +132,7 @@ def sessions():
     out = {}
     for r in got.get("rows", []):
         m = re.match(r"(\d{4}) - .* Regular Session", r["name"])
-        if m and int(m.group(1)) >= FIRST:
+        if m and int(m.group(1)) >= first:
             out[int(m.group(1))] = r["id"]
     return out
 
@@ -183,7 +186,33 @@ def read_bill(year, sid, e):
     return {"detail": detail, "sponsors": sponsors, "votes": votes, "sig": sig(e), "read": now()}
 
 
+def chapter_lists():
+    """The laws' chapter numbers for the sessions before FIRST, which stay Open States' (Open States has no chapters,
+    2026-11-30): each one's bill list, once a month (the list only: no bill is read), kept as azleg_api/<year>/chapters.json,
+    {"read": ..., "chapters": {"HB2001": 118}}. Two requests a month."""
+    from states import window as W
+    for year, sid in sorted(sessions(W.first_year()).items()):
+        if year >= FIRST:
+            continue
+        path = os.path.join(ROOT, str(year), "chapters.json")
+        saved = load(path, {})
+        # (2023's list answered 500 three times on 2026-11-30: a failure is tried again a day later, not every run.)
+        if age(saved.get("read")) < 30 * 86400 or age(saved.get("tried")) < 86400:
+            continue
+        got = call(f"Bill/?sessionId={sid}")
+        if isinstance(got, dict) and got.get("ListItems"):
+            ch = {x["Number"]: int(x["ChapterNumber"]) for x in got["ListItems"]
+                  if KEEP.match(x.get("Number") or "") and str(x.get("ChapterNumber") or "").strip().isdigit()}
+            save(path, {"read": now(), "chapters": ch})
+            print(f"{year}: {len(ch)} chapter numbers from the bill list", flush=True)
+        else:
+            save(path, {**saved, "tried": now()})
+
+
 def main():
+    chapter_lists()
+    if "--chapters" in _args:
+        return
     years = sessions()
     # (For tests: --year 2025 reads one session; --bills HB2001,SB1002 only those bills.)
     if "--year" in _args:

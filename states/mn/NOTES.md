@@ -81,7 +81,9 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   wording `<ins>`, so only its new whole sentences count); headings, subdivision numbers, effective dates and the
   screen-reader words are left out. One number per companion pair. fetch.py runs it after the summaries, for the current
   Legislature's regular session, at most 8 minutes a run through `request()` (robots.txt, a second apart); convert.py
-  uses a lead only for a record with no summary. Sections in data/mn/<first year>/leads.json.
+  uses a lead only for a record with no summary. Sections in data/mn/<first year>/leads.json. A lead that would only
+  name the statute amended ("Amends Minn. Stat. § 268B.185.", SF 5200; 28 of 197 in the local 2025 cache) is left out
+  since 2026-11-30.
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** from the lead number's own steps (`work_out()`, never its companion's: a pair each passing its own house isn't one): the second house passed it amended (or amended to match its own under Rule 45), "Returned from the Senate with amendments", or a conference asked for, and no repassage of both (`need` still set); `conf` when it went to conference. 7 in 2023-24 (4 in conference; SF 4225, not repassed by the deadline), 10 in 2025-26 (8; HF 2431 and SF 1832, passed instead in the special session). Checked: SF 4225 of 2023, HF 2431 and SF 1832 of 2025.
 
 - **Older years' "What it does" (2026-11-30):** states/mn/light.py's `what()` reads House Research's summaries of the
