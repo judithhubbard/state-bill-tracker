@@ -204,6 +204,9 @@ const STATE = {
   },
   // The committees bills that cost money go to after their subject committee.
   moneyCommittees: { S: "Finance", A: "Ways And Means" },
+  // How's "Omnibus bills" (tracker.html's omnibusTab(), 2026-11-30).
+  omnibusHow: `<p>Much of what New York enacts each year rides in the state budget: about ten bills the governor proposes in January, some of them (the “Article VII” bills) changing laws, not just spending. Policy that might not pass on its own, from bail law to tax credits, is often added there.</p>
+    <p><b>Who decides what goes in:</b> the governor, the Senate Majority Leader and the Assembly Speaker, who negotiate until the budget passes: it's due April 1 and is often weeks late. The Legislature can't add to the governor's spending bills except as separate items, which the governor can veto one by one.</p>`,
   secondCommittee: "Bills that cost money go to Senate Finance or Assembly Ways and Means. Bills that create crimes or change penalties go to Codes. Near the end of the session, many bills go through Rules, which the leaders run.",
   // The two-year calendar: the Legislature's and the governor's bars ([class, from, to, text]), the
   // events marked on it ([date, "up"/"down", row, when, text]; rows are LEG = 112, GOV = 150) and a note.

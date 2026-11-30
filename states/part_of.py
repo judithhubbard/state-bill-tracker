@@ -169,12 +169,13 @@ def find(recs, fixed=None, number=None, texts=None, found=None):
     return out
 
 
-def into(recs, fixed=None, number=None, texts=None, found=None):
+def into(recs, fixed=None, number=None, texts=None, found=None, cited=False):
     """{record index: [the first number of the bill it went into, the day its history says so (YYYYMMDD)]}: a bill whose
     own history says its contents went into another bill of the session that hasn't become law (or not yet): Virginia's
     "Incorporated by Courts of Justice (HB1912-Reaser)" while HB 1912 is still moving, Connecticut's January "INCORPORATED
     IN" a committee's bill. Only from the record's own lines (not a profile's PART_OF, a law's list or a summary: those are
-    about laws)."""
+    about laws). cited: while the session runs, also a summary of the bill it went into naming it (Minnesota's House
+    Research summary of an omnibus bill as a house passed it, kind "cited", 2026-11-30), with no day."""
     found = targets(recs, fixed, number, texts) if found is None else found
     return {i: [recs[j]["nums"][0], day.replace("-", "")] for i, (j, day, src) in found.items()
-            if src == "line" and recs[j]["stage"] != 5 and recs[i]["stage"] <= 2}
+            if (src == "line" or (cited and src == "cited")) and recs[j]["stage"] != 5 and recs[i]["stage"] <= 2}

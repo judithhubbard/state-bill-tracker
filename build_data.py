@@ -824,7 +824,9 @@ def insights(loaded, hist, current):
         d = r["keyDates"][1 if h == "S" else 2]
         return min(d.split(";")) if d else ""
     two_houses = any(r["keyDates"][1] for s in past for r in loaded[s][0])
-    st_comm, st_house, st_floor = defaultdict(lambda: [0, 0, 0, 0]), defaultdict(lambda: [0, 0, 0, 0]), defaultdict(lambda: [0, 0])
+    # ([4], [5]: of those that didn't get out, how many became law inside a larger bill that went through the same committee,
+    # fresh and after: an omnibus bill's, OMNI_REC, 2026-11-30; they didn't stop there.)
+    st_comm, st_house, st_floor = defaultdict(lambda: [0, 0, 0, 0, 0, 0]), defaultdict(lambda: [0, 0, 0, 0, 0, 0]), defaultdict(lambda: [0, 0])
     for s in past:
         for r in loaded[s][0]:
             out_of = {}
@@ -832,16 +834,20 @@ def insights(loaded, hist, current):
                 other = ("S" if h != "S" else LOW) if two_houses else ""
                 o, mine = (pass_day(r, other) if other else ""), pass_day(r, h)
                 after = bool(o) and (not mine or o < mine)
+                folded = not left and f"{h} · {name}" in OMNI_REC.get(id(r), ())
                 for c in (st_comm[f"{h} · {name}"], st_house[h]):
                     c[2 if after else 0] += 1
                     c[3 if after else 1] += bool(left)
+                    c[5 if after else 4] += folded
                 out_of[h] = out_of.get(h, False) or bool(left)
             for h in (("S", LOW) if two_houses else (LOW,)):
                 if out_of.get(h) or pass_day(r, h) or (not two_houses and r["keyDates"][0]):
                     st_floor[h][0] += 1
                     st_floor[h][1] += bool(pass_day(r, h))
-    steps = {"comm": {k: v for k, v in st_comm.items() if k in current_comms and max(v[0], v[2]) >= 20},
-             "house": dict(st_house), "floor": dict(st_floor)}
+    # (The omnibus counts only where there are any: the stats part stays as it was elsewhere.)
+    trim = lambda v: v if v[4] or v[5] else v[:4]
+    steps = {"comm": {k: trim(v) for k, v in st_comm.items() if k in current_comms and max(v[0], v[2]) >= 20},
+             "house": {k: trim(v) for k, v in st_house.items()}, "floor": dict(st_floor)}
 
     # What usually happens next: of bills that reached each point, how many became law.
     odds = {t: defaultdict(lambda: [0, 0]) for t in topics}
@@ -1583,11 +1589,83 @@ def ballot_of(r, votes_):
 
 def part_of(recs, session):
     """({record index: [the law it went into, its chapter, the law's day, the day the bill's history says so]}, {record
-    index: [the bill not (yet) a law it went into, that day]}): states/part_of.py's find() and into()."""
+    index: [the bill not (yet) a law it went into, that day]}): states/part_of.py's find() and into(). While the session
+    is running (its newest action in the last three weeks), a summary naming the bill it took a part from counts for
+    into() too (Minnesota's House Research summaries of an omnibus bill as a house passed it: "[H.F. 764]"); after the
+    session, only a law's do (a summary of a bill that then died isn't where the part ended up)."""
     from states import part_of as PO
     own = getattr(P, "part_of_number", None)
     found = PO.targets(recs, PO.fixed_for(P, session), own and (lambda t: own(t, session)), PO.statements(P.DATA, session))
-    return PO.find(recs, found=found), PO.into(recs, found=found)
+    newest = max((r["last"] or "" for r in recs), default="")
+    from datetime import date, timedelta
+    running = session >= CURRENT and newest >= (date.fromisoformat(today_here()) - timedelta(days=21)).isoformat()
+    return PO.find(recs, found=found), PO.into(recs, found=found, cited=running)
+
+
+# A committee whose omnibus bill takes in other bills (2026-11-30, the owner): from finished laws, never a guess. A
+# committee counts in a session when at least this many bills waiting in it became law inside an omnibus law that went
+# through it in the same house.
+OMNIBUS_MIN = 5
+# {id(a record): the committees ("H · Finance") of the law it became law inside}, filled by compute() for insights().
+OMNI_REC = {}
+
+
+def omnibus_comms(done, inside_of=None):
+    """{"comms": {"H · Public Safety Finance and Policy": [[session, bills that became law inside those laws, how many of
+    them were waiting in this committee, [[a law, the bills inside it, that house's first passage of it (YYYY-MM-DD), 1
+    when it's an omnibus bill (states/omnibus.py), the day a committee first approved it], ...]], ...]}, "share": {the same
+    committee: [[session, bills sent to it, approved by it, became law inside one of those laws instead], ...]}, "sessions":
+    [[session, bills that became law inside a larger bill, [[law, bills], ...]], ...]}: for the panel's ask to include a
+    bill in its committee's omnibus bill and How's "Omnibus bills". A law's own path in a house names the committees it
+    went through; a committee most omnibus laws go through (a money or rules committee: Minnesota's Ways and Means,
+    Finance) isn't anyone's own omnibus committee and is left out."""
+    comms, sessions, share = defaultdict(list), [], defaultdict(list)
+    for s in sorted(done):
+        recs = done[s][0]
+        inside = inside_of[s] if inside_of and s in inside_of else part_of(recs, s)[0]
+        if not inside:
+            continue
+        idx = {r["nums"][0]: j for j, r in enumerate(recs)}
+        laws = Counter(v[0] for v in inside.values())
+        sessions.append([s, len(inside), laws.most_common(6)])
+        # (Each bill's version in each house: the committee it was waiting in.)
+        pair = defaultdict(set)
+        for i, v in inside.items():
+            for ver in recs[i]["vers"]:
+                if ver.get("committee"):
+                    pair[(f'{ver["p"][0]} · {ver["committee"]}', v[0])].add(i)
+        paths = Counter(c for n in laws for c in set(recs[idx[n]]["comms"]))
+        from states import omnibus as OM
+        omni = {recs[j]["nums"][0] for j in OM.find(recs, STATE)}
+        # (A committee most of these laws went through, from which few of their bills came, is a money or rules committee;
+        # one they all came from is the omnibus committee itself: West Virginia's Senate Judiciary.)
+        waiting = Counter(c for (c, law), bills in pair.items() if c in recs[idx[law]]["comms"] for _ in bills)
+        taken = Counter({c: sum(laws[n] for n in laws if c in recs[idx[n]]["comms"]) for c in paths})
+        generic = {c for c in paths if paths[c] >= 3 and 2 * paths[c] > len(laws) and 2 * waiting[c] < taken[c]}
+        got = defaultdict(list)
+        for (c, law), bills in pair.items():
+            if len(bills) >= OMNIBUS_MIN and c in recs[idx[law]]["comms"] and c not in generic:
+                got[c].append((law, len(bills)))
+        for c, ls in got.items():
+            k = 1 if c.split(" · ")[0] == "S" else 2
+            ls.sort(key=lambda x: -laws[x[0]])
+            comms[c].append([s, sum(laws[law] for law, _ in ls), sum(n for _, n in ls),
+                             [[law, laws[law], min((d for d in recs[idx[law]]["keyDates"][k].split(";") if d), default=""),
+                               int(law in omni), min((d for d in recs[idx[law]]["keyDates"][0].split(";") if d), default="")]
+                              for law, _ in ls]])
+        # Of the bills sent to each such committee (firstComms, as insights()' step odds): how many it approved, and how
+        # many more became law inside a larger bill that went through it ("share": the panel's line, 2026-11-30).
+        for c in got:
+            sent = left_ = folded = 0
+            for i, r in enumerate(recs):
+                for h_, name, left in r["firstComms"]:
+                    if f"{h_} · {name}" != c:
+                        continue
+                    sent += 1
+                    left_ += bool(left)
+                    folded += bool(not left and i in inside and c in recs[idx[inside[i][0]]]["comms"])
+            share[c].append([s, sent, left_, folded])
+    return {"comms": dict(comms), "sessions": sessions, "share": dict(share)} if sessions else {}
 
 
 def similar_bills(recs, k=8, floor=0.35):
@@ -2806,7 +2884,16 @@ def compute(prev=None):
     # bills a year, against nearly every bill since 2024, so titles plus summaries would make every subject look like it rose.)
     titles_only = any("summary" in LIGHT_LACKS[s] or sum(1 for r in light[s][0] if r["summary"]) < len(light[s][0]) / 2
                       for s in light)
-    summary = {s: outcomes(sdone[s][0], part_of(sdone[s][0], s)[0] if s in done else ()) for s in sdone}
+    # (Each session's bills that became law inside another, worked out once: outcomes() and omnibus_comms() read them.)
+    inside_of = {s: part_of(done[s][0], s)[0] for s in done}
+    # Each bill that became law inside a larger bill: the committees that law went through (insights()' step counts).
+    for s in done:
+        recs_ = done[s][0]
+        idx_ = {r["nums"][0]: j for j, r in enumerate(recs_)}
+        for i, v in inside_of[s].items():
+            if v[0] in idx_:
+                OMNI_REC[id(recs_[i])] = set(recs_[idx_[v[0]]]["comms"])
+    summary = {s: outcomes(sdone[s][0], inside_of[s] if s in done else ()) for s in sdone}
     if CYCLE:
         LIGHT.update({cyc(s) for s in light if all(cyc(x) != cyc(s) for x in done)})
         cdone, chist = to_cycles(sdone, shist)
@@ -2816,6 +2903,8 @@ def compute(prev=None):
         insight = insights(sdone, shist, current)
     insight["trends"] = trends(sdone, titles_only)
     insight["topicRing"] = topic_ring(done)
+    # Committees whose omnibus bill takes in other bills, and each session's count (omnibus_comms()).
+    insight["omnibus"] = omnibus_comms(done, inside_of)
     # Where sessions alternate in kind (Arkansas's regular and fiscal sessions, Oregon's long and short ones), a page
     # for a session of another kind than the current one compares it with past sessions of its own kind: the newest
     # finished session of each kind gets its own statistics.

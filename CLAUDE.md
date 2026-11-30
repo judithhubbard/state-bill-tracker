@@ -767,6 +767,44 @@ notes before changing its code. Shared notes on the LegiScan states are in state
   The panel's tag "Omnibus bill" (with a tip; `OMNIBUS_TIP`) in place of "Budget bill"; its parts (Congress's sections,
   "Its main parts", "Every section") are bill_parts()'s, as before. data_check LOOKs at each session's count and a few
   titles.
+- **Acting on omnibus bills (2026-11-30, the owner):** where bills become law inside a committee's omnibus bill, the panel
+  says so and asks for it, for both sides. Measured from laws only (build_data.py's `omnibus_comms()`, in the stats part as
+  `insights.omnibus`): a committee counts when 5 or more bills waiting in it became law inside a law that went through it in
+  that house (`OMNIBUS_MIN`); a committee most such laws went through but few of their bills came from (MN's Ways and Means,
+  Finance) is left out. Per state, 2023-26 (part_of's laws): MN 2023-24 105 bills (S.F. 2909 61, S.F. 4097 22), 2025-26 21
+  (H.F. 2432 15), 5 committees; NE 2023-24 423, 2025-26 284 (LB814 37, LB727 28), 9 committees; WV 76 and 31, all agency-rule
+  bundles (SB369 46: not asked); VA, DC, NM, CT a few each (committee merges); Congress 1 (S. 2226 into the NDAA), New York
+  0: their records don't say, so no asks there. Asks only where a profile opts in after reading the sample
+  (`STATE.omnibusAsks`: MN, NE). tracker.html: `omniComm(v)` (until the latest month-day a past one passed that house, and
+  not once this session's has) gives the step's odds line in place of "22% of bills make it out of this committee", which
+  counted bills that became law inside the omnibus as stuck (the owner, 2026-11-30): "Of bills sent here in 2023–24, 22% were
+  approved on their own and another 6% became law inside the committee's omnibus bill. The chair chooses what goes in, in
+  April and May." (`insights.omnibus.share`: of the last finished session's bills sent there, by firstComms as the step odds,
+  approved, and not approved but law inside a larger bill that went through it; months from the days a committee first
+  approved those laws; `STATE.omnibusWho`, NE "The committee"; only with 20 bills sent and 3 taken in, else the old line:
+  MN's Senate committees, whose bills these records file under the House number). Numbers (2023-24): MN House Public Safety
+  22% + 6%, House Commerce 32% + 4%; NE Revenue 30% + 23%, Appropriations 7% + 37%, Banking 38% + 23%, Judiciary 32% + 5%,
+  HHS 45% + 9%. insights.steps' committee and house counts carry [4], [5]: bills that didn't get out but became law inside
+  a law that went through that committee (fresh, after); How's picture caption says the "stop here" pills include them
+  ("105 in 2023–24"), and Statistics' odds note already counts them. `chairAsk()` (the chair's row: "put it on the
+  committee agenda, or include it in the committee's omnibus bill" / "keep it off the committee agenda and out of the
+  committee's omnibus bill"). A bill now part of an omnibus bill still moving (b.into; Minnesota's summaries of an omnibus as
+  a house passed it count while the session runs: part_of.py's `into(cited=True)`, build_data.py's `part_of()`): `viaOf()`,
+  `viaPlan()`: its own road stops, "Now part of SF1740" with that bill's row (star it there), "Next for SF1740: ...", and
+  whoever decides that bill's step is asked to "keep HF2023's provisions in SF1740" or "take ... out of" it (your legislators
+  on its floor: "back an amendment taking ..."); in conference, each house's conferees as one row (`confereesOf()`, from
+  "House conferees: ..." lines); at the governor, with `STATE.itemVeto` (MN, NE) and an appropriation, "veto the item in
+  HF2442 that pays for HF1013". How's "Omnibus bills" tab (`omnibusTab()`, `renderOmnibusHow()`, `STATE.omnibusHow`: MN, NE,
+  Congress, New York), with the last two sessions' counts of 5 or more. data_check LOOKs at laws that took in 5 or more. Limits:
+  a bill waiting in a money committee gets no omnibus ask; the Watchlist (and /your-bills/) still groups a bill now part of
+  a moving omnibus under "Out of time".
+  **A record waiting in a committee in each house (2026-11-30, the owner: "Why is the House committee next but not the
+  Senate? Weird to have two 'the chair's"):** `bothComms()` (from the versions, so states numbering a bill once, VA, MD, TX
+  twins, count too): "Next: a committee in each house", a line per house with the committee's name and its own odds
+  (stepOdds(), the omnibus wording where it qualifies), both lanes of the road in committee, and taGroups()' rows per house
+  ("House chair, Rep. Kelly Moller", "House committee members who don't sponsor it", "Senate chair, ..."), each chair with
+  chairAsk(); a committee meeting counts only for its own house (VA's House and Senate Privileges and Elections). One house
+  in committee: as before.
 - **Identical House and Senate bills as one record (Virginia 2026-11-26; Texas, Maryland, Florida, Alabama 2026-11-29;
   Iowa, Washington, Missouri, Hawaii 2026-11-30):**
   `states/twins.py` (choose(), merge_twins(), merged(), same_title_pairs(), pair_up()) joins a pair the state's own record names: TX's
