@@ -276,8 +276,8 @@ in CLAUDE.md's launch checklist.
   Left, and not doable from the record: WI (its passage lines give a tally, "Ayes 53, Noes 45", or nothing; none says
   "voice vote", and a missing tally doesn't prove one), ME, MA, VT (their records never say "voice vote": a "without a
   roll call" reading needs each house's lines told apart first).
-- **Arizona "What it does"** from bill text: skipped (www.azleg.gov's 120-second delay: about 57 hours for 1,700 texts).
-  Michigan's leads that only named the laws amended (about 45%) are left out since 2026-11-30.
+- **Arizona "What it does"** from bill text: skipped (www.azleg.gov's 120-second delay: about 57 hours for 1,700 texts);
+  the staffs' bill summaries and fact sheets fill it instead since 2026-11-30 ("What it does" below). Michigan's leads that only named the laws amended (about 45%) are left out since 2026-11-30.
 
 ## "What it does" (summaries)
 - **New York:** done 2026-11-14 for Senate bills and Assembly bills with a Senate twin (the purpose and summary of
@@ -285,8 +285,11 @@ in CLAUDE.md's launch checklist.
   states/ny/memos.py (download.yml, started 2026-11-14; about 11,000 pages, three runs for the first copy).
 - **Added 2026-11-14, filling in over the next runs:** New Hampshire, North Dakota (bills passed only), Nebraska, Idaho,
   North Carolina (bills a committee heard), Michigan (bills an agency analyzed).
-- **Arizona:** House bill summaries and Senate fact sheets on azleg.gov/legtext (allowed, 120-second delay; file names from
-  Open States' "documents"): about a week of runs. Waiting for the owner's go-ahead.
+- **Arizona:** House bill summaries and Senate fact sheets on azleg.gov/legtext: approved and built 2026-11-30
+  (states/az/summaries.py, states/az/NOTES.md). The backlog (about 2,150 documents, about 11 a run) fills in over about 16
+  days of GitHub runs; check in mid-December that it's done (the az job's "bill summaries: N read now, M left" line) and
+  read a few against the documents. After January 2027, when Open States is dropped for Arizona, the API listing of file
+  names (fetch.py's call to summaries.api_index) must keep running for the new session.
 - South Dakota has no summaries; Rhode Island shows the General Assembly's one-line description (the Legislative Council's
   explanation would cost LegiScan queries: left out).
 - **Missouri** House bills' summaries, **Kansas** 2023-24 supplemental notes, **Louisiana** digests: their downloads

@@ -8,14 +8,14 @@ Open States classifies each action: "reading-1" (read and sent to committee), "c
 "amendment-passage" (a committee's DP, DPA or DPA/SE, naming the committee), "passage" (a house passing it; the first
 house passes it again, "final read", after agreeing to the other's amendments), "failure", "executive-receipt"
 ("Transmit to Governor"), "executive-signature", "executive-veto". Votes are member by member with Open States person
-ids, which the contacts file also uses. There are no summaries.
+ids, which the contacts file also uses. "What it does" comes from the research staffs (books.py, summaries.py).
 """
 import glob, json, os, re, unicodedata
 from collections import defaultdict
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from states.az import azleg_source as A, books, profile as P
+from states.az import azleg_source as A, books, profile as P, summaries
 from states.undated import settle
 from states import letters as L
 
@@ -347,6 +347,8 @@ def load_session(session):
     # "What it does": the research staffs' yearly Summary of Legislation (states/az/books.py), on every measure that
     # passed the Legislature.
     book = books.summaries(os.path.join(P.DATA, "azleg", "books"), session)
+    # Else the latest House bill summary or Senate fact sheet (states/az/summaries.py), for bills that didn't pass.
+    staff = summaries.texts(session)
     texts = {}
     for b in sorted(bills_, key=lambda b: (b["identifier"][0], int(re.sub(r"\D", "", b["identifier"]) or 0))):
         p = b["identifier"].replace(" ", "")
@@ -532,6 +534,8 @@ def load_session(session):
         recs.append(rec)
         if p in book:
             texts[p] = {"statement": book[p][0], "label": f"From the {LABEL[book[p][1]]}'s Summary of Legislation."}
+        elif p in staff:
+            texts[p] = staff[p]
     json.dump(texts, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}

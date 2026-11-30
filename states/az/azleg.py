@@ -18,11 +18,14 @@ whose robots.txt bars every program), for each bill Open States shows vetoed, re
 <HB2091>.json by OCR (states/letters.py's scanned(): the letters are scans). At most VETO_LIMIT seconds a run (about ten
 letters at the crawl delay), the newest year first; a letter not there (404) is asked for again after a month.
 Then each year's Summary of Legislation, House and Senate (`books()`; states/az/books.py reads them), two PDFs a year, once.
+Last, the House's bill summaries and the Senate's fact sheets of bills the books don't cover (`summaries_step()`,
+states/az/summaries.py), one a request, until SUMMARY_UNTIL seconds after the run began.
 Usage: python3 states/az/azleg.py
 """
-import glob, html, json, os, re, shutil, subprocess, sys, time, urllib.error, urllib.request
+import glob, html, json, os, re, shutil, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from states import letters as L
+from states.az import books as B, summaries as SUM
 from datetime import date, timedelta
 
 SITE = "https://www.azleg.gov"
@@ -32,6 +35,10 @@ DELAY = 120  # robots.txt: Crawl-delay: 120
 WEEK = 7 * 86400
 RUN_LIMIT = 75 * 60  # GitHub gives this step 90 minutes
 VETO_LIMIT = 22 * 60  # veto letters, a run
+# Bill summaries stop this long after the run began, so Arizona's job stays under download.yml's 30 minutes for its quick
+# lane (about 11 summaries a run when nothing else is read; fewer in session, when the agendas come first).
+SUMMARY_UNTIL = int(os.environ.get("AZ_SUMMARY_MINUTES") or 24) * 60
+_status = [0]  # the last HTTP error's code (get_bytes)
 START = time.time()
 _last = [0.0]
 # Ceremonial resolutions, plain from their short titles; their texts aren't read.
@@ -275,11 +282,13 @@ def get_bytes(path):
     if wait > 0:
         time.sleep(wait)
     _last[0] = time.time()
+    _status[0] = 0
     try:
         with urllib.request.urlopen(urllib.request.Request(SITE + path, headers={"User-Agent": AGENT}), timeout=120) as r:
             return r.read()
     except urllib.error.HTTPError as e:
         print(f"{path}: {e}", flush=True)
+        _status[0] = e.code
         return MISSING_LETTER if e.code == 404 else None
     except Exception as e:
         print(f"{path}: {e}", flush=True)
@@ -376,6 +385,51 @@ def books():
     os.replace(missing_path + ".tmp", missing_path)
 
 
+def summaries_step():
+    """The bill summaries and fact sheets (states/az/summaries.py) of bills without a Summary of Legislation entry, in
+    summaries.todo()'s order, each saved as its paragraphs' text. A 404 is noted (the next document is picked next run);
+    a 403 or 429 stops the step (azleg.gov refusing: the log says so). Never holds Arizona back."""
+    root = os.path.dirname(DATA)
+    try:
+        official = json.load(open(os.path.join(DATA, "resolutions.json")))
+    except (OSError, ValueError):
+        official = {}
+    skip = {}
+    for f in glob.glob(os.path.join(root, "[0-9]" * 4)):
+        year = int(os.path.basename(f))
+        kinds = official.get(str(year)) or {}
+        # Bills the yearly books cover, and resolutions that aren't constitutional amendments (not shown) or not read yet.
+        skip[year] = set(B.summaries(os.path.join(DATA, "books"), year)) | {
+            os.path.basename(p)[:-5] for p in glob.glob(os.path.join(f, "bills", "[HS]CR*.json"))
+            if (kinds.get(os.path.basename(p)[:-5]) or {}).get("kind") != "amendment"}
+    todo = SUM.todo(skip)
+    try:
+        missing = json.load(open(SUM.MISSING))
+    except (OSError, ValueError):
+        missing = {}
+    got = 0
+    for year, num, note, url in todo:
+        if time.time() - START + DELAY > min(SUMMARY_UNTIL, RUN_LIMIT):
+            break
+        if num[1:3] == "CR" and ((official.get(str(year)) or {}).get(num) or {}).get("kind") != "amendment":
+            continue  # (only constitutional amendments are shown)
+        body = get_bytes(urllib.parse.quote(urllib.parse.urlsplit(url).path))
+        if body is MISSING_LETTER:
+            missing[url] = time.strftime("%Y-%m-%d", time.gmtime())
+            continue
+        if body is None:
+            if _status[0] in (403, 429):
+                print(f"azleg.gov: bill summaries: refused ({_status[0]}); stopped for this run", flush=True)
+                break
+            continue
+        SUM._save({"url": url, "note": note, "lines": SUM.lines_of(body), "read": int(time.time())}, SUM.saved_path(year, num))
+        got += 1
+    with open(SUM.MISSING + ".tmp", "w") as f:
+        json.dump(missing, f, indent=0, sort_keys=True)
+    os.replace(SUM.MISSING + ".tmp", SUM.MISSING)
+    print(f"azleg.gov: bill summaries: {got} read now, {len(todo) - got} left", flush=True)
+
+
 def main():
     os.makedirs(DATA, exist_ok=True)
     try:  # the agendas first: they change daily in session, and the weekly committee pages could use up the run
@@ -398,6 +452,10 @@ def main():
         veto_letters()
     except Exception as e:  # never breaks the run
         print(f"azleg.gov: veto letters failed ({type(e).__name__})", flush=True)
+    try:
+        summaries_step()
+    except Exception as e:  # never breaks the run
+        print(f"azleg.gov: bill summaries failed ({type(e).__name__}: {e})", flush=True)
 
 
 if __name__ == "__main__":
