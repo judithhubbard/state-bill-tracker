@@ -293,6 +293,9 @@ It's kept apart from `summary` on purpose: those states' full sessions have it i
 compares summaries across sessions) still matches titles alone; the issue pages match `what` as a summary (build_data.py's
 `iwhat`), as the measurement did. `python3 states/light.py --what ST [SESSION ...]` adds it to files already written,
 through the hook's `what()`, without reading the session again (outcomes unchanged; the header gains "whatAdded").
+A `what()` that downloads a lot (Rhode Island's, one PDF a bill) runs on GitHub: `gh workflow run light-history.yml -f
+state=ri -f what=true` runs `--what` session by session, skips files that already have "whatAdded" (unless redo), keeps
+what it read in the LIGHT_KEEP cache and commits each session as it's done.
 
 | state | source of `what` | done | estimated recall of the light years (before -> after) |
 |---|---|---|---|
@@ -302,6 +305,11 @@ through the hook's `what()`, without reading the session again (outcomes unchang
 | Georgia 2015-21 | the long title's "so as to" clauses (the converter's texts file) | needs a GitHub rerun | 78% -> about 99% |
 | Ohio 2015-19 | the long titles' purpose (states/oh/light.py's texts(): texts.py's write(), no requests) | needs a GitHub rerun (2015 never written) | 73% -> about 99% |
 | New Mexico 2015-22 | fiscal impact reports (already read by the run) | with its pending rerun (site down) | 55% -> about 88% |
+| Wisconsin 2015-21 | LRB analyses, one request a bill (states/wi/light.py's what(); 2017's pages parse as today's) | code only: needs GitHub runs (`what=true` for 2015, 2017) | 67% -> about 91% |
+| Michigan 2017-21 | fiscal agency analyses: two listings, then each bill's newest document (states/mi/light.py's what()) | code only: needs GitHub runs (`what=true`) | 75% -> about 90% |
+| West Virginia | drafters' notes | not done: www.wvlegislature.gov still drops connections (2026-11-29) | 70% (90% with them) |
+| Rhode Island 2015-22 | the Legislative Council's explanation at the end of each bill's text, webserver.rilegislature.gov (states/ri/light.py's `what()`: one PDF a record, 1 s apart, no LegiScan; about 1,500 a session, 25-30 min) | needs a GitHub run: `light-history.yml -f state=ri -f what=true` (about 4 hours, all eight) | sample (400 records of 2019, 250 of 2021): 96% get one; issue matches +16% (97 -> 113), 13 of 16 new right |
+| Oklahoma 2015-21 | each bill's long title from its text, through LegiScan (getBill + getBillText; oklegislature.gov bars all robots): legiscan.py's `read_old_texts()`, December 2026 only, laws first (states/ok/light_texts.py) | designed, not run: fills in during December's download runs, then `--what ok` locally | laws and vetoes, perhaps a little more, in December's ~7,500 queries (of ~30,900 for all) |
 
 Overall: 76% before, 80% with CT and MD, about 82% once the four reruns are in. Not done: Montana's full titles (one PDF a
 bill at a 10-second delay, about 5 hours a session); Georgia's, Montana's and Ohio's light records held only short titles.
@@ -313,6 +321,13 @@ The reruns (the workflow skips sessions already in git, so delete them first, in
 - `git rm data/oh/light_2017.json.gz data/oh/light_2019.json.gz`, then
   `gh workflow run light-history.yml -f state=oh -f sessions="2015 2017 2019"` (20-40 minutes a session)
 - New Mexico: its rerun below (notes/todo.md).
+- Wisconsin and Michigan (2026-11-29): the workflow's `what` input runs `states/light.py --what` on sessions already
+  written (outcomes unchanged; a hook that returns None, not finished, keeps its downloads in LIGHT_KEEP for the next
+  run, and states/light.py's full runs write nothing for that session until it's done):
+  `gh workflow run light-history.yml -f state=wi -f sessions="2015 2017" -f what=true` (about 1,850-2,000 requests a
+  session; 4-4.5 hours at GitHub's November pace, so about a run a session: run again until both are committed), and
+  `gh workflow run light-history.yml -f state=mi -f sessions="2017 2019 2021" -f what=true` (1,700-2,000 a session,
+  50-60 minutes each; one run). Wisconsin 2019 and 2021, not yet written, get theirs in their plain runs.
 Compare each rewritten session's counts with the old file's (`python3 states/light.py --counts ST`), then
 `python3 test/issues/light_recall.py <.issues-cache> --write` and commit issues_recall.json.
 

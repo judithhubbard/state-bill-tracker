@@ -76,3 +76,18 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   dates it by its file. And 2027's LegiScan people came with phones for 7 of 146 members: contacts.py keeps the last
   contacts file's id, phone and office for a member in the same seat (as Tennessee's): 143 of 146.
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** states/legiscan_convert.py's `work_out()` (states/LEGISCAN.md). 146 in 2023-24 (115 in conference: "HAs rejected, conference requested", GCCA), 65 in 2025-26 (32); checked HB 1016, HB 1028 of 2023, HB 1381 of 2025 (SAs adopted, then the fourth reading failed).
+- **Older years' "What it does" (2026-11-29; designed, not run):** the light history (2015-2022, LegiScan datasets) has
+  only the short catch titles. The Legislature's own copies can't be read: www.oklegislature.gov and its file server
+  (webserver1.lsb.state.ok.us, the same robots.txt) answer "User-agent: * / Disallow: /" and name ClaudeBot (read
+  2026-11-29); okhouse.gov (no robots.txt) only links to oklegislature.gov for bills, and oksenate.gov answers with a
+  script challenge. So, the owner's fallback: each bill's long title ("An Act relating to ...; creating ...; requiring
+  ...") from its text through LegiScan, in December 2026 only (`read_old_texts()` in legiscan.py, states/ok/light_texts.py;
+  states/LEGISCAN.md). The datasets' zips weren't kept, so each bill is getBill (its texts) + getBillText (the enrolled
+  text for a law, else the introduced one), after one getMasterList per LegiScan session (8). Shell and narrow bills left
+  out: 15,463 records, about 30,900 queries in all (laws and vetoes 6,566; passed a house 5,258; reported 2,376; the rest
+  16,726). Within legiscan.py's paced allowance (about 260 a day in December, at its 9,000-a-month stop) that's about
+  7,500: every law and veto and some bills that passed a house. Kept in data/ok/light_texts.json (the download job's
+  cache); then `gh workflow run copy-data.yml -f state=legiscan`, copy data/ok/light_texts.json here, and
+  `python3 states/light.py --what ok` (no queries), and commit the four light files. The title reader (`long_title()`:
+  citations and stock items out) was written without a real text to try (none can be read here without a query): read
+  `python3 states/ok/light_texts.py`'s samples after the first December day and fix it before going on.

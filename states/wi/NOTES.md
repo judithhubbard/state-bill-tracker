@@ -71,3 +71,15 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   or lost. A few issue matches move with the new opening (issues.py reads the first 250 characters like the summary):
   2023-24 +4/-2 "assault"; 2025-26 +8/-2 "assault", -4 "homeless" (e.g. AB 596, AB 597).
   Done in convert.py when texts_<session>.json is written: a rebuild picks it up, no download.
+- **Older years' "What it does" (2026-11-29):** states/wi/light.py's `what()` reads each light session's LRB analyses
+  (/<year>/related/proposals/ab1, the page fetch.py reads; one request a bill, a second apart, saved one by one in the
+  run's LIGHT_KEEP folder, so a session resumes across runs; None, nothing written, while over 1% fail) and words them as
+  convert.py does (`lead_first()`), kept as the light records' `what` (600 characters). fetch() still skips them (the
+  histories first). 2017's pages have today's shape (13 of 13 sampled parsed, all with an analysis). Measured on 2023-26
+  (test/issues/light_recall.py): issue recall with titles only 67%, with the analysis 91%. About 1,850-2,000 requests a
+  session: about 45 minutes at this computer's pace, 4-4.5 hours at the 8 seconds a page GitHub's runners saw in
+  November. 2015 and 2017 (written): `gh workflow run light-history.yml -f state=wi -f sessions="2015 2017" -f what=true`
+  (one run a session, resuming). 2019 and 2021 (not yet written): the plain run reads histories, then analyses.
+  On 2026-11-29 the site answered this computer's first dozen requests in 0.4 s, then dropped every TLS connection after
+  5 seconds (SSL "unexpected EOF"), still 30 minutes later; GitHub's daily download succeeded that evening. If the
+  workflow sees the same, stop and ask the owner (it may be a block).

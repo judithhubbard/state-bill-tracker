@@ -68,3 +68,18 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   those two (2015, the right bills) and 2022's H 7001 (filed 2022-01-06); the server has no robots.txt. The status
   site has no page per bill, so the text is the General Assembly's own page for an old bill.
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** states/legiscan_convert.py's `work_out()` (states/LEGISCAN.md). 1 in 2024 (H 7099: "Changed by the Senate (Sub A): back to the House to agree", both passages the same day), 0 in 2025 and 2026; the unmarked H 7053, H 5500, H 7873 are companions each passed by its own house.
+- **Older years' "What it does" (2026-11-29, the owner's approval for every title-only state):** the light history (2015-22,
+  LegiScan datasets, titles only, many cut off with "…") gains each bill's Legislative Council explanation as its `what`,
+  from the bill's text as introduced on webserver.rilegislature.gov (no robots.txt; the same PDFs `STATE.oldBillUrl()`
+  links): the "EXPLANATION BY THE LEGISLATIVE COUNCIL OF AN ACT ... ***" paragraph, line numbers out, its stock "This act
+  would take effect upon passage." dropped (states/ri/light.py's `what()`, `explanation()`). One request a record (the
+  companion's number only when the first has no explanation), a second apart, no LegiScan queries; about 1,500 a session,
+  25-30 minutes. Local acts and solemnization bills have none (12 of 400 sampled in 2019). Measured on 400 random 2019
+  records and 250 of 2021 (states/LIGHT.md): 95-97% got one (median 225 characters; 5% over the 600 kept); issue
+  matches rose from 97 to 113 (2019 54 -> 65, 2021 43 -> 48), none lost; 13 of the 16 new were right (wrong: H 6105 of
+  2019, prisoners paid the federal minimum wage, as Minimum wage; H 5068 of 2021, school electronics' energy use, as
+  Phones in schools; H 5775 of 2021, parking lots that exempt multifamily residences, as Housing supply). Many light
+  titles are LegiScan's descriptions cut at about 200 characters with "…"; the explanation has the whole sentence. Run on GitHub:
+  `gh workflow run light-history.yml -f state=ri -f what=true` (all eight sessions, about 4 hours; a run stopped by
+  the time limit keeps the explanations read in its LIGHT_KEEP cache and commits each session as it's done: run it again).
+  The full sessions (2023-26) could take the same explanations instead of LegiScan's one-line description (todo).

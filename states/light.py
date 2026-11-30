@@ -198,7 +198,13 @@ def run(state, wanted=None):
             # Ohio's long titles).
             if hasattr(H, "texts"):
                 H.texts(session, scratch)
-            add_what(recs, H.what(session, scratch) if hasattr(H, "what") else texts_file(scratch, session))
+            whats = H.what(session, scratch) if hasattr(H, "what") else texts_file(scratch, session)
+            if whats is None:
+                # (A hook whose own downloads aren't finished: Wisconsin's analyses, one request a bill. Nothing written;
+                # with LIGHT_KEEP the next run reads only what's missing.)
+                print(f"{state} {session}: \"What it does\" not all downloaded; nothing written", flush=True)
+                continue
+            add_what(recs, whats)
             if hasattr(H, "correct"):
                 # (Outcomes the source got wrong, settled by an official source the hook keeps: Maine's bill pages,
                 # states/me/light_fix.py.)
@@ -227,11 +233,21 @@ def add_whats(state, wanted=None):
         if not body:
             print(f"{state} {session}: no light file", flush=True)
             continue
-        scratch = tempfile.mkdtemp(prefix=f"light-what-{state}-{session}-")
+        # (With LIGHT_KEEP, as in the workflow, a hook that reads one page a bill keeps what it read for the next run when
+        # it returns None: not finished.)
+        keep = os.environ.get("LIGHT_KEEP")
+        scratch = os.path.join(keep, f"{state}-{session}-what") if keep else tempfile.mkdtemp(prefix=f"light-what-{state}-{session}-")
+        os.makedirs(scratch, exist_ok=True)
+        whats = None
         try:
             whats = H.what(session, scratch)
         finally:
-            shutil.rmtree(scratch, ignore_errors=True)
+            if whats is not None or not keep:
+                shutil.rmtree(scratch, ignore_errors=True)
+        if whats is None:
+            print(f"{state} {session}: not all downloaded; nothing added"
+                  + (" (what was downloaded is kept for the next run)" if keep else ""), flush=True)
+            continue
         if not whats:
             print(f"{state} {session}: nothing to add", flush=True)
             continue

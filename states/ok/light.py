@@ -12,3 +12,10 @@ SESSIONS = LL.sessions_from(2015, W.first_year(), 2)
 
 def fetch(session, data):
     return LL.fetch("ok", session, data, years=[session, session + 1])
+
+
+def what(session, data=None):
+    """{bill number: its long title} from data/ok/light_texts.json, which legiscan.py's read_old_texts() fills in
+    December 2026 (states/ok/light_texts.py); no queries here. `python3 states/light.py --what ok` adds them."""
+    from states.ok import light_texts as T
+    return T.what(session)

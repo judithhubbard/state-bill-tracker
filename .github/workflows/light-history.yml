@@ -5,6 +5,8 @@ name: Light history
 # (a session already in git is skipped; finished sessions don't change). Run by hand:
 #   gh workflow run light-history.yml -f state=mt
 #   gh workflow run light-history.yml -f state=wy -f sessions="2015 2016"
+#   gh workflow run light-history.yml -f state=wi -f sessions="2015 2017" -f what=true   (only "What it does")
+#   gh workflow run light-history.yml -f state=ri -f what=true     (only "What it does", added to written files)
 # The state needs a hook, states/<st>/light.py (its SESSIONS and how to download one). The downloads happen here, never
 # on the owner's computer; each hook keeps its source's pace (Montana: ten seconds between requests). A run stopped by
 # the time limit keeps the sessions it committed: run it again for the rest (states/LIGHT.md lists each state's pace).
@@ -21,6 +23,11 @@ on:
         required: false
       redo:
         description: "Read again sessions already written (the old file stays in git until the new one is committed; 2026-11-29)"
+        type: boolean
+        required: false
+        default: false
+      what:
+        description: "Only add \"What it does\" to sessions already written (states/light.py --what, the hook's what(); sessions with it already skipped unless redo; 2026-11-29)"
         type: boolean
         required: false
         default: false
@@ -64,6 +71,7 @@ jobs:
           ST: ${{ inputs.state }}
           WANT: ${{ inputs.sessions }}
           REDO: ${{ inputs.redo }}
+          WHAT: ${{ inputs.what }}
           # Only the sources that need a key: Indiana's API, and LegiScan (tn, ok, ri, vt, dc). Hooks never print them.
           INDIANA_API_KEY: ${{ secrets.INDIANA_API_KEY }}
           LEGISCAN_API_KEY: ${{ secrets.LEGISCAN_API_KEY }}
@@ -77,6 +85,24 @@ jobs:
           if [ ! -f "states/$ST/light.py" ]; then echo "No states/$ST/light.py"; exit 1; fi
           SESSIONS="${WANT:-$(python3 -c "import importlib,sys; sys.path.insert(0,'.'); print(' '.join(map(str, importlib.import_module('states.$ST.light').SESSIONS)))")}"
           echo "Sessions: $SESSIONS"
+          if [ "$WHAT" = true ]; then
+            # (--what: the written files gain "What it does" from the hook's what() (Rhode Island's Legislative Council
+            # explanations); a session whose file has it ("whatAdded") is skipped unless redo; each committed when done.)
+            for s in $SESSIONS; do
+              F="data/$ST/light_$s.json.gz"
+              [ -f "$F" ] || { echo "$ST $s: no light file"; continue; }
+              if [ "$REDO" != true ] && python3 -c "import gzip,json,sys; sys.exit(0 if 'whatAdded' in json.load(gzip.open(sys.argv[1])) else 1)" "$F"; then
+                echo "$ST $s: already has What it does"; continue
+              fi
+              python3 states/light.py --what "$ST" "$s" || { echo "$ST $s: failed"; git checkout -- "$F"; continue; }
+              git add "$F"
+              if ! git diff --cached --quiet; then
+                git commit -q -m "Light history: $ST $s, What it does"
+                for i in 1 2 3; do git pull -q --rebase --autostash && git push -q && break; sleep 5; done
+              fi
+            done
+            exit 0
+          fi
           for s in $SESSIONS; do
             # (redo: set the written file aside in this checkout only; a failed read puts it back, so git keeps the old one.)
             F="data/$ST/light_$s.json.gz"

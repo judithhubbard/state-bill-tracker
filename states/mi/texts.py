@@ -40,7 +40,18 @@ ABBREV = re.compile(r"(\b(Rev|Stat|Sec|Secs|No|Nos|U\.S|St|Mr|Mrs|Ms|Dr|Sen|Rep|
 
 def htm_text(raw):
     """A Senate analysis (Word's HTML) -> one line per paragraph."""
-    s = raw.decode("utf-8-sig", "replace") if isinstance(raw, bytes) else raw
+    s = raw
+    if isinstance(raw, bytes):
+        # (Older ones are Windows text: 2017-18's say charset=windows-1252, and read as UTF-8 their dashes, bullets and
+        # padding came out as U+FFFD.)
+        try:
+            s = raw.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            m = re.search(rb"charset=[\"']?([\w-]+)", raw[:3000])
+            try:
+                s = raw.decode(m.group(1).decode() if m else "cp1252", "replace")
+            except LookupError:
+                s = raw.decode("cp1252", "replace")
     s = re.sub(r"(?is)<(style|script|head|xml)\b.*?</\1>|<!--.*?-->", "", s)
     s = re.sub(r"(?is)<sup\b.*?</sup>|<a [^>]*href=\"?#_ftn\w*\"?[^>]*>.*?</a>", "", s)  # footnote markers
     s = re.sub(r"\s+", " ", s)
@@ -146,7 +157,11 @@ def house_parts(text):
                     if not re.match(r"(Phone:|http|Analysis available)", c))
     if start is None:
         return head, [], set()
-    body = []
+    # (2017-18's PDFs write bullets as Symbol's private-use glyph, U+F0B7, then spaces: read as tables and dropped.)
+    lines = [re.sub(r"^(\s*)[\uf0b7\uf0a7\uf076\uf0d8]\s*", r"\1• ", ln) for ln in lines]
+    # (2017-18's "BRIEF SUMMARY: House Bill 5487 would add ..." begins on the heading's own line.)
+    first = re.sub(r"^\s*(BRIEF )?SUMMARY:\s*", "", lines[start]).strip()
+    body = [first] if first else []
     notes = {ln for ln in lines if re.fullmatch(r"\d{1,2}", ln.rstrip())}  # footnote numbers (each page's foot, or the end)
     in_note = False
     for ln in lines[start + 1:]:
