@@ -92,3 +92,16 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   definitions. The enacting sections are left out. `analyses()` in fetch.py runs it for the current session, at most 8
   minutes a run at one request a second (about 400 a run), laws first; sections in data/mi/<session>/leads.json. Michigan
   amends in small phrases, so about 45% of leads only name the laws amended ("Amends MCL 408.414 and 408.414b.").
+- **Older years' "What it does" (2026-11-29):** states/mi/light.py's `what()` reads each light session's fiscal agency
+  analyses (2017-18, 2019-20, 2021-22; the light records come from Open States): the two folder listings, then for each
+  bill number they name that the light file has, its newest document (a second or third only when the newest is a
+  resolution's or has no summary), into texts_<session>.json by texts.py's own write(); kept as `what` (600 characters).
+  2017-18 lists 3,397 House and 2,595 Senate documents for 1,006 and 1,025 numbers. Sample (120 random 2017-18 bills):
+  40 had an analysis (all read, one document each, 1.7 s a document; their packages gave 69 bills), so about a third of the
+  light records get one, mostly bills that moved. Measured on 2023-26 (test/issues/light_recall.py; only 43% of those
+  bills have an analysis, yet the issue matches titles miss are nearly all among them): titles only 75%, with the
+  analyses alone 93%. About 1,700-2,000 requests a session, 50-60 minutes. Two 2017-18 formats texts.py now reads (both
+  checked on the sample's 69 statements, none starting mid-sentence): the Senate's HTML in windows-1252 (read as UTF-8
+  its dashes and bullets were U+FFFD), and the House's bullets as Symbol's U+F0B7 (read as table rows and dropped, with
+  the "do the following:" line before them) and "BRIEF SUMMARY: House Bill 5487 would ..." on the heading's own line.
+  `gh workflow run light-history.yml -f state=mi -f sessions="2017 2019 2021" -f what=true` (pdftotext is installed there).

@@ -7,6 +7,8 @@ Moved from CLAUDE.md (2026-11-19). Each state's own notes: states/tn, ok, me, ri
   counted on GitHub) into data/<st>/legiscan/<session_id>/. Converters read only those files, never the API.
   (Maine's robots.txt, read again 2026-11-19, bars only its search pages and LawMakerWeb: its laws' signing dates and
   chapters, which LegiScan lacks, come from their bill pages, states/me/laws.py; see states/me/NOTES.md.)
+  The budget is monthly (the free tier's 10,000 queries, MONTHLY_STOP 9,000; unused queries don't carry over), so a quiet
+  month's spare queries (about 8,000 in December 2026) can go to one-time work such as the older years, paced inside that month (the owner, 2026-11-29).
   The budget (reworked 2026-11-13, before the January sessions): every run reads each running session's getMasterList
   (at most every 110 minutes since 2026-11-29, so hourly runs in busy hours read it every other run: 13 a day at most;
   status and last action for every bill, kept as the bill's "ml" in meta.json; `bills()` in legiscan_convert.py adds
@@ -69,3 +71,9 @@ Moved from CLAUDE.md (2026-11-19). Each state's own notes: states/tn, ok, me, ri
   converter's `timezone = P.TIMEZONE`; the District's passes it), as every other state's stamp and build_data.py's
   `last_checked()`. It was UTC, so the pages' "updated" time ran four to six hours ahead (the site check: "DC: 'updated'
   time 2026-11-23 12:48 is in the future"; it was 7:48 a.m. Eastern).
+- **Old bill texts, December 2026 only (2026-11-29, the owner: December's queries are spare and don't carry over):**
+  `read_old_texts()` in legiscan.py, after the bills and supplements, reads Oklahoma's light-history long titles
+  (states/ok/light_texts.py, states/ok/NOTES.md): getMasterList once per old session, then getBill + getBillText a bill,
+  laws first, within the day's paced allowance and counted in it, only while the month is `OLD_TEXT_MONTH` ("2026-12")
+  and under `OLD_TEXT_TOTAL` (20,000) in all (usage.json's "oldTexts"). January's budget is untouched. Rhode Island's
+  older years need none: their explanations come from webserver.rilegislature.gov (states/ri/NOTES.md).
