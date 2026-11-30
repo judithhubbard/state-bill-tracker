@@ -147,6 +147,12 @@ in CLAUDE.md's launch checklist.
   page and the front page named "Most watched" (not "popular": people star bills they oppose), shown only for bills with
   5 or more and only when a few pass; watch for one group starring its own bill repeatedly. (Removing a bill from the
   Watchlist tab or Your bills isn't counted as an unstar yet.)
+- **Explaining how bills really pass, with omnibus bills** (owner: to-do, 2026-11-30). Think about visualizations and
+  explanations of how bills become law when many pass inside omnibus or budget bills: How laws are made's picture and
+  Statistics' odds ("pass" rates) currently count a bill folded into a law as one that stopped. Ideas to weigh: a third
+  ending in the odds chart ("became law inside a larger bill"), per-committee rates of "made it into the omnibus", the
+  budget calendar as a picture (New York's January-April steps), and the share of a state's new law that arrived inside
+  omnibus bills. Mock before building; the data is part_of/folded (states/part_of.py, states/mn/folded.py) and omnibus.py.
 - **Omnibus bills, and tracking bills that end up in them** (owner: to-do, 2026-11-29). Today states/part_of.py marks a
   dead bill "Passed as part of <law>" only when a record says so (NE, VA, CT, WV, MI, DC wording; MN's popular-vote compact
   by hand). To do: (1) how omnibus bills themselves show (a budget or omnibus law naming dozens of subjects: its panel,
