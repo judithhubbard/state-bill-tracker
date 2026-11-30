@@ -88,8 +88,11 @@ budget passed and isn't a law itself, and a bill that "Repeals" what the Part do
 
 **On the panel** (tracker.html's `budgetMatch()`, in planFor()), for a live bill at stage 0-2: the step's line is replaced
 by "A similar measure is in the enacted budget (Part BB of S3006C, signed May 9, 2025): decreases the length of ...".
-Support (or no side): "If it does what this bill would, the push for this bill is over: a budget's Part is law." and no
-one to write to. Oppose: "Changing it now would take a new bill." and one row, your legislators: "introduce a bill to
+Support (or no side), the owner's wording (2026-11-30): "That's now law. If this bill does more than the budget did, the
+rest still needs to pass.", then a folded "Compare the two" (the Part's line, labeled "The budget (Part BB of S3006C)",
+over this bill's "What it does", and the budget bill on the Senate's site), and the rows: the bill's prime sponsors first
+("Ask whether the budget covered everything in the bill, and what's left."), then the usual rows in case the rest still
+needs to pass (a sponsor who chairs the committee isn't asked twice). Oppose: "Changing it now would take a new bill." and one row, your legislators: "introduce a bill to
 change Part BB of S3006C". A bill not matched keeps the budget calendar's lines.
 
 **Not done:** the governor's proposal and the one-house budgets ("A similar measure is in the governor's budget"). The site
