@@ -167,16 +167,21 @@ in CLAUDE.md's launch checklist.
   every state but New York, Congress and DC, about 10,600 bills in all; North Carolina's local bills from their pages'
   "Counties" line; farAway() keeps local bills whose place isn't known). 2026-11-29: `loose_places()` placed MN 275, TN
   112, LA 21, GA 6 (Mableton), RI 3 (Cranston), AL 1 more (states/places.py; samples all right). Left: local bills with no
-  place still (MN 282: lists "Minneapolis and St. Paul", "... Area ..." names, names opening a title with no sponsor
-  district; TN 23; LA 97, mostly "Provides for the ... District"; AL 54, mostly "Class 2 municipalities" (a population
-  class: could map to the city); GA 48 (Mulberry isn't in the Census table; authorities and judicial circuits); RI 41
+  place still (MN 281: "... Area ..." names ("Minneapolis and St. Paul; ..." placed 2026-11-30), names opening a title with no sponsor
+  district; TN 23; LA 97, mostly "Provides for the ... District"; AL 37 (2026-11-30: 20 placed from the synopsis's
+  "Relating to X County;" and "Class 1 municipalities, (Birmingham)"; left: "Class 2 municipalities" with no city named,
+  a population class the record doesn't tie to a city, and titles with "including"/"outside"); GA 48 (Mulberry isn't in the Census table; authorities and judicial circuits); RI 41
   (fire and school districts)); other states' local bills (add to LOOSE_STATES after reading a sample), Oklahoma County bills (left out on purpose: its titles name state acts "Oklahoma County ... Act"),
   abbreviations ("King & Queen County", "St. Mary's" for the Census's "St. Marys"). Summaries aren't read (they mention
   places in passing). Other states' own county fields, as North Carolina's, would beat titles: not looked for yet.
 - **Coverage audit gaps** (scratchpad report 2026-11-26, summarized): 
   older sessions' roll calls without names (MT, KS 2023; NY 2019-21; VA 2023-24; OH, TN, NV); contacts gaps (DE emails,
-  AR/MS/ND/HI phones); NJ past vetoes' dates; "passed by voice vote" wording where no roll call exists (MA, ME, NH, VT,
-  WI, Congress).
+  AR/MS/ND/HI phones); NJ past vetoes' dates; "passed by voice vote" wording where no roll call exists: done 2026-11-30
+  where a passage line says so (tracker.html's voicePass(): Congress's "by Unanimous Consent", "Agreed to by voice vote";
+  "Passed the Senate · by unanimous consent"), with STATE.voicePass for a state's own reading. Left: NH (its "MA VV" passage
+  lines become the shared "PASSED HOUSE" in the converter, so the page never sees them: keep the voice vote as a field),
+  WI (its converter drops "Ayes N, Noes N" from the passage line the same way), ME, MA, VT (their records never say "voice
+  vote": a "without a roll call" reading needs each house's lines told apart first).
 - **Arizona "What it does"** from bill text: skipped (www.azleg.gov's 120-second delay: about 57 hours for 1,700 texts).
   Michigan's leads that only named the laws amended (about 45%) are left out since 2026-11-30.
 

@@ -5397,6 +5397,23 @@ function passLines(b, days, h) {
     ? `${andList(who[i].map((n) => (window.WatchRows ? WatchRows.numText(STATE.code, n) : n)))} passed the ${hn}`
     : i ? `Passed the ${hn} again` : `Passed the ${hn}`, h]);
 }
+// How a house passed a bill without a roll call, when the record says so: a line of that day that's the passage and
+// says "voice vote" or "unanimous consent" (Congress: "Passed Senate without amendment by Unanimous Consent.", "On motion
+// to suspend the rules and pass the bill Agreed to by voice vote."), not one naming only the other house; else the
+// state's own reading (STATE.voicePass(b, house, day, lines)). "" when it doesn't say.
+function voicePass(b, h, d) {
+  const lines = (b.vers || []).flatMap((v) => (v.actions || []).filter(([x]) => x === d).map(([, t]) => t || ""));
+  if (!lines.length) return "";
+  const mine = HOUSE[h] || "", theirs = HOUSE[h === "S" ? LOW : "S"] || "";
+  const names = (t, w) => !!w && new RegExp(`\\b${w}\\b`, "i").test(t);
+  for (const t of lines) {
+    if (!/\bpass(?:ed|age)?\b/i.test(t) || /\b(?:fail\w*|reject\w*|lost|not agreed)\b/i.test(t)) continue;
+    if (names(t, theirs) && !names(t, mine)) continue;
+    if (/\bunanimous consent\b/i.test(t)) return "by unanimous consent";
+    if (/\bvoice vote\b/i.test(t)) return "by voice vote";
+  }
+  return STATE.voicePass?.(b, h, d, lines) || "";
+}
 // "History": the bill's main steps and its recorded votes in one dated list. A floor vote that passed goes on the line of
 // the passage it records ("Passed the Senate · 26–11"); other votes (committees, votes that failed) keep a line of their
 // own, worded as in the old Votes list. Your legislators' votes are under the vote. While the bill waits on the governor,
@@ -5447,6 +5464,13 @@ function historyBlock(b) {
       : `${voteCarried(v) ? "Approved by" : "Voted down in"} the ${what} <span class="tally">· ${tally}</span>`;
     items.push({ d: v.date || "", html, seq, rank: v.kind !== "F" ? 1 : after(v.date || "") ? 5 : 2 });
   });
+  // A passage with no roll call says how it passed when the record does (2026-11-30): "Passed the Senate · by unanimous
+  // consent", "· by voice vote" (Congress's own lines), or the state's own reading (STATE.voicePass: Maine's "without a
+  // roll call" on a day whose lines name none).
+  for (const x of items) if ((x.house === "S" || x.house === LOW) && !x.voted) {
+    const words = voicePass(b, x.house, x.d);
+    if (words) x.html += ` <span class="tally">· ${esc(words)}</span>`;
+  }
   items.sort((x, y) => x.d.localeCompare(y.d) || x.rank - y.rank || x.seq - y.seq);
   if (DATA.current && b.stage === 4 && b.due) items.push({ d: b.due, html: esc(STATE.dueLabel(b.due)), est: true });
   return `<div class="keydates votes history"><h4>History</h4><ol>${items.map((x) =>
