@@ -329,7 +329,7 @@ ISSUES = [
                [r"\baffirmative action\b", r"!\b(?:affirmative action by|minority business\w*)\b"],
                [r"\bpreferential treatment\b", r"\b(?:race|sex|color|ethnicity|national origin)\b"]]},
     {"id": "cannabis", "group": "Public safety and courts", "name": "Cannabis", "words": ["marijuana", "weed", "thc", "delta-8", "hemp"],
-     "rules": [[r"\bcannabis\b"], [r"\bmarijuana\b"], [r"\bmarihuana\b"], [r"(?-i)\bTHC\b"], [r"\btetrahydrocannabinol"], [r"\bdelta[- ]?[89]\b"],
+     "rules": [[r"\bcannabis\b"], [r"\bmarijuana\b"], [r"\bmarihuana\b"], [r"(?-i)\bTHC\b", r"!\bHistorical Commission\b"], [r"\btetrahydrocannabinol"], [r"\bdelta[- ]?[89]\b"],
                [r"\bhemp[- ]derived\b"], [r"\bcannabinoids?\b"], [r"(?-i)\bCBD\b"], [r"\bcannabidiol\b"],
                [r"\bhemp\b", r"\b(?:intoxicat\w*|consumable|ingestible|edibles?|beverages?|smokable|inhal\w*)\b"],
                [r"\bhemp products?\b", r"!\b(?:industrial hemp|fiber|grain)\b"], [r"\bdispensar(?:y|ies)\b", r"\b(?:retail|adult[- ]use|on-site consumption)\b"]],
