@@ -96,6 +96,15 @@ in CLAUDE.md's launch checklist.
   committee" (fixed ab5f672); rerun 46523637495 queued 2026-11-30 22:06 UTC, after the 2015-22 redo; then re-pick with notes/trends.md's method, adding a subject only past the bar). (Florida's older history fixed 2026-11-29:
   states/fl/NOTES.md; Arkansas done 2026-11-29 with `TRENDS_KIND`, regular sessions only; DC checked again, still empty:
   notes/trends.md.)
+- **Older years missing on the live site (checked 2026-11-30 from issues/summary.json):** states with data, of 51:
+  2015-16 30, 2017 46, 2018 48, 2019 47, 2020 48, 2021-22 50, 2023 on 51. Why, and what fixes each:
+  - 2015-16 for 21 states (AZ AR CO FL HI IA KS MA MD MI MN NE NM NY PA SC TX UT VA WA WV): no Open States file for those
+    years (the entry below); LegiScan's datasets have them: a new reader, with December's spare LegiScan queries. NM and NY
+    have their own sources (NM's reruns are under way).
+  - Held back as unreliable (build_data.py's light_plausible(): many bills past both houses with no outcome): MI 2019-20,
+    VA 2018 and 2019 (the records stop before the governor's actions). Needs the outcomes from another source.
+  - Never made: WI 2019 and 2021 (run 46527149912 queued 2026-11-30). TX 2017-18, AR 2017, FL 2017: no file named.
+  - Wrong but shown: VA 2022 has 49 bills. WV 2017: its site refuses GitHub's servers (emailed 2026-11-30).
 - **Older history (2015-2022)** (2026-11-28; checked 2026-11-29): written and checked against official or press totals:
   CO 2017-22, FL 2018-22 (fixed: budget-project bills read as vetoes), PA 2017-21 (2017-20 from Open States' CSV files),
   IA 2017-21, WV 2018-22, WI 2015/2017, KY 2015-22. Maine 2015-21 fixed against the Laws of Maine statistics (states/me/light_fix.py).
