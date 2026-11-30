@@ -15,7 +15,7 @@ mentions sending one, add it here the same day. (Filled in 2026-11-30 from the s
 | D.C. | LIMS developer key sign-up | an API key | 2026-11-24 (first key); again 2026-11-30 | no email needed: a key issued for the public API is permission (the owner, 2026-11-24). The 2026-11-30 key replaced the first in ~/.dc_lims_key and DC_LIMS_KEY; both tested 200. D.C. built from LIMS since 2026-11-25; LegiScan downloads for D.C. stopped 2026-11-30 |
 | Hawaii | the Senate IT help desk (GLPI ticket system; the owner was given a login 2026-11-24) | capitol.hawaii.gov bill records | 2026-11-24, filed as a ticket | none as of 2026-11-24 ("no answer yet"); check ticket 10584 at https://senatehelp.capitol.hawaii.gov/front/ticket.form.php?id=10584 |
 | Maine | Casey Milligan, Legislative Information Office | LawMakerWeb bill status | 2026-11-24 | none recorded |
-| Vermont | IT@leg.state.vt.us | an API key | 2026-11-24 | none recorded |
+| Vermont | IT@leg.state.vt.us | an API key | 2026-11-24 | 2026-11-30: the owner has the key (legislature.vermont.gov/api/v1/, "Authorization: Bearer <key>"; ~/.vt_api_key, secret VT_API_KEY). Terms, if any came with it: states/vt/NOTES.md |
 | Indiana | apitoken.request@iga.in.gov | an API token | 2026-11-01 | key received (api-keys-status memory) |
 | Virginia | lis@dlas.virginia.gov (LIS API) | an API key | not sent: the API's terms say personal, non-commercial use; the owner chose likely floor votes instead (2026-11-22) | |
 | North Carolina | | | not sent: the owner chose not to write (2026-11-01) | |

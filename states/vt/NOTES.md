@@ -57,3 +57,13 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   bills as introduced, less the laws' statements once their summary is in): about two weeks of runs for the first copy.
   Locally only a dozen documents were read (2026-11-22): 8 bills had text, from 0.
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** states/legiscan_convert.py's `work_out()` (states/LEGISCAN.md); "House concurred in Senate proposal of amendment with proposal of amendment" makes the House the one that changed it (H 81 of 2023-24; "House message:" lines are filed under the other house). 5 in 2023-24, 3 in 2025-26 (2 in conference: H 740's report adopted by the Senate only).
+- **The Legislature's API (key received 2026-11-30; not used yet):** https://legislature.vermont.gov/api/v1/, header
+  "Authorization: Bearer <key>" (~/.vt_api_key; GitHub secret VT_API_KEY once a download uses it). Spec:
+  /swagger/api/v1/swagger.json (docs /docs/api/v1/index.html); no rate limit or terms stated beyond keeping the key secret.
+  Two endpoints: `bill/list?Biennium=2026` (every bill of the biennium in one response, 924 KB for 2025-26's 1,288 H, S
+  and PR: number, title, introduced, ActNo, Passed "House"/"Senate"/"Both", Vetoed, the last action with its date) and
+  `bill/id?Biennium=2026&billId=H.141` (one bill, about 0.3 s: StatusHistory, the same lines LegiScan copies, with names
+  and committees in [brackets] and governor's lines dated by their own day; RollCallVotes as tallies only, no names;
+  Sponsors with lead/co; Documents, every PDF the bill has, with "enacted" and "summary" (the Act Summary) for laws and
+  the Vetoed Bill Summary). Bienniums 2010-2026 (and 2010.1, 2018.1, 2021.1 special sessions). It has no committee
+  hearings, members or member-by-member roll calls (LegiScan's roll calls have them).
