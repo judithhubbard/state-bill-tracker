@@ -30,12 +30,12 @@ the budget" ask (tracker.html's `budgetStep()`, called from `holdUp()`; its rows
 | Season | When | Rows |
 |---|---|---|
 | prep | Oct 1 to the governor's budget (a live session only, so October-December of the first year, and January) | Governor's office: "include it in the executive budget" |
-| hearings | Governor's budget to March 1 | Budget hearings (the Finance and Ways and Means chairs, at the hearings' testimony addresses): "include it in the budget"; Governor's office (until the 30-day amendments): "add it in the 30-day amendments"; your legislators: "put it in your house's budget" |
+| hearings | Governor's budget to March 1 | Grey line: "The governor's budget came out Jan 21, 2026. Each house puts out its own budget in early March." Rows (the owner, 2026-11-30): your legislators: "put it in your house's budget"; Governor's office (until the 30-day amendments): "add it in the 30-day amendments"; last, "Groups: send written testimony to the budget hearings" (the Finance and Ways and Means chairs, at the hearings' testimony addresses; the hearing for the bill's subject and its date aren't in the data): "include it in the budget" |
 | onehouse | March 1 to the one-house budgets | Your legislators and the leaders: "put it in your house's budget" |
 | final | One-house budgets to passage | Governor's office and the leaders: "include it in the final budget" |
-| after | Passage to the end of the session (not in the summer recess) | The committee's usual rows, the leader ("let it move out of committee"), and the line "In 2025, 4 in 5 bills that left Finance and Ways and Means did so after the budget passed." (2025: 299 of 371; 2026, when the budget passed May 27: 158 of 365) |
+| after | Passage to the end of the session (not in the summer recess) | One grey line instead of two: "The budget passed May 27, 2026. If this bill's idea isn't in it, it can still pass on its own before the session ends in June, but the governor often vetoes bills whose cost isn't in the budget (57 of 140 vetoes in 2025)." Rows: each money committee's chair, the leader ("let it move out of committee"), your legislators; the committees' other members aren't asked (the owner, 2026-11-30). The share that left after the budget (2025: 299 of 371, 4 in 5; 2026, when it passed May 27: 158 of 365) is no longer shown. |
 
-**In every season, a second line (2026-11-30, the owner: a bill that costs money can pass on its own, after the budget or
+**In every season but "after", a second line (2026-11-30, the owner: a bill that costs money can pass on its own, after the budget or
 before its money is found, but the governor often vetoes it for that):** "Bills that cost money usually wait for the
 budget. One can pass on its own, but the governor often vetoes it if its cost isn't in the budget (57 of 140 vetoes in
 2025 gave that reason)." The counts are states/ny/money.py's `vetoCost`: veto messages (the reasons after "NOT

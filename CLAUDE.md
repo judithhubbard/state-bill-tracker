@@ -772,11 +772,12 @@ notes before changing its code. Shared notes on the LegiScan states are in state
   (states/ny/money.py: the budget's days from the budget bills; `STATE.budgetSeason`): a bill in Finance or Ways and
   Means gets the step that fits the day (tracker.html's `budgetStep()`, from `holdUp()`): the governor's office from
   October ("include it in the executive budget"), the budget hearings' testimony, the 30-day amendments and your
-  legislators until March, your legislators and the leaders until the one-house budgets, the governor and the leaders
-  until it passes, then the chair and the leader with "In 2025, 4 in 5 bills that left Finance and Ways and Means did so
-  after the budget passed."; in every season a second line, "Bills that cost money usually wait for the budget. One can
-  pass on its own, but the governor often vetoes it if its cost isn't in the budget (57 of 140 vetoes in 2025 gave that
-  reason)" (money.py's `vetoCost`, from the veto messages). California (states/ca/money.py): a bill on a suspense file gets its hearing's day, the
+  legislators until March (the hearings' testimony last, as a row for groups), your legislators and the leaders until the
+  one-house budgets, the governor and the leaders until it passes, a line about the veto risk in each of those
+  ("Bills that cost money usually wait for the budget. One can pass on its own, but the governor often vetoes it if its
+  cost isn't in the budget (57 of 140 vetoes in 2025 gave that reason)"); once it passes, one line ("If this bill's idea
+  isn't in it, it can still pass on its own before the session ends in June, but the governor often vetoes ...") and
+  only the chairs, the leader and your legislators (the veto counts: money.py's `vetoCost`). California (states/ca/money.py): a bill on a suspense file gets its hearing's day, the
   committee's held share and the chair and your legislator (`suspenseStep()`); a policy-committee bill whose version is
   marked fiscal gets one line about Appropriations ahead (`aheadLine()`). The rows are `moneyRows()` in `taGroups()`;
   before passage they replace the money committee's own rows. Predicting NY money referrals and budget asks for policy
