@@ -108,7 +108,7 @@ notes before changing its code. Shared notes on the LegiScan states are in state
 - **Tennessee (built 2026-11-08 from LegiScan)**: see states/tn/NOTES.md.
 - **Oklahoma (built 2026-11-08 from LegiScan)**: see states/ok/NOTES.md.
 - **Rhode Island (built 2026-11-08 from LegiScan)**: see states/ri/NOTES.md.
-- **Vermont (built 2026-11-08 from LegiScan)**: see states/vt/NOTES.md.
+- **Vermont (built 2026-11-08 from LegiScan; histories, sponsors, Acts and documents from the Legislature's own API since 2026-11-30, the owner's key, VT_API_KEY; roll calls and hearings still LegiScan's)**: see states/vt/NOTES.md.
 - **Maine (built 2026-11-08 from LegiScan)**: see states/me/NOTES.md.
 - **Fewer yearly chores (2026-10-29):** Virginia's computed session dates and crossover: see states/va/NOTES.md.
   `check_site.py` runs last in publish.yml (daily) and fails the run (GitHub

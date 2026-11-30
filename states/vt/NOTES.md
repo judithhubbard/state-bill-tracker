@@ -57,7 +57,7 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   bills as introduced, less the laws' statements once their summary is in): about two weeks of runs for the first copy.
   Locally only a dozen documents were read (2026-11-22): 8 bills had text, from 0.
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** states/legiscan_convert.py's `work_out()` (states/LEGISCAN.md); "House concurred in Senate proposal of amendment with proposal of amendment" makes the House the one that changed it (H 81 of 2023-24; "House message:" lines are filed under the other house). 5 in 2023-24, 3 in 2025-26 (2 in conference: H 740's report adopted by the Senate only).
-- **The Legislature's API (key received 2026-11-30; not used yet):** https://legislature.vermont.gov/api/v1/, header
+- **The Legislature's API (key received 2026-11-30; used since the same day):** https://legislature.vermont.gov/api/v1/, header
   "Authorization: Bearer <key>" (~/.vt_api_key; GitHub secret VT_API_KEY once a download uses it). Spec:
   /swagger/api/v1/swagger.json (docs /docs/api/v1/index.html); no rate limit or terms stated beyond keeping the key secret.
   Two endpoints: `bill/list?Biennium=2026` (every bill of the biennium in one response, 924 KB for 2025-26's 1,288 H, S
@@ -67,3 +67,20 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   Sponsors with lead/co; Documents, every PDF the bill has, with "enacted" and "summary" (the Act Summary) for laws and
   the Vetoed Bill Summary). Bienniums 2010-2026 (and 2010.1, 2018.1, 2021.1 special sessions). It has no committee
   hearings, members or member-by-member roll calls (LegiScan's roll calls have them).
+  **How it's used:** states/vt/fetch_api.py (first in the LegiScan job, at most 10 minutes a run, one request a second)
+  reads each biennium's list every run (a finished one daily) and then only the bills whose list entry changed, plus
+  laws and vetoed bills without their summary weekly for a year; into data/vt/api/<biennium>/ (list.json, last_checked,
+  bills/H.141.json, each with the list entry it was read for, so a cut-off run resumes). convert.py's `bills()` gives each
+  LegiScan record the API's history (brackets dropped: the same words as LegiScan's copy) unless LegiScan's has a later
+  day, the Act number from the API's "enacted" document or ActNo (`act_of()`), and adds bills only the API has yet
+  (sponsors matched to LegiScan's people by name and house). texts.py asks only for the PDFs the API lists (`documents()`),
+  so a summary not yet written costs no request. Still from LegiScan: roll calls with names, hearings (`calendar`), people.
+  **Compared 2026-11-30** (every bill, with and without the API): the same records, laws (213 and 191) and vetoes; it
+  corrects H.890 of 2023-24, whose LegiScan history is another bill's (a commerce bill whose veto was sustained): the API's
+  is the health insurance claims bill introduced, passed and delivered on June 17, 2024 in the veto session and signed June
+  28 (Act 185), so the "history stops before the governor's final action" patch in classify() no longer applies to it;
+  S.89's House passage of May 9, 2023 (LegiScan's "Read Third time" in capitals wasn't read); and two House roll calls of
+  2025-26 (S.218, S.64) whose result line LegiScan put before its question. The API's order within a day differs from
+  LegiScan's here and there (H.955: the roll call before "Third Reading ordered"), which classify() now allows for.
+  LegiScan's getBill for Vermont could now be lowered in legiscan.py's priorities (only bills with a new roll call or
+  hearing), not done yet.

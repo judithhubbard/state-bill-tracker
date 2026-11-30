@@ -3,8 +3,9 @@
 kept in data/vt/texts_raw.json for states/vt/convert.py (`what()`).
 
 - Every bill as introduced opens with Legislative Counsel's "Statement of purpose of bill as introduced: This bill
-  proposes to ..." (above the title, page 1 of "H-0091 As Introduced.pdf"; committee bills too). LegiScan's record of
-  each bill links that PDF (its "Introduced" text's state_link), so no status page is read.
+  proposes to ..." (above the title, page 1 of "H-0091 As Introduced.pdf"; committee bills too). The Legislature's API
+  lists each bill's documents (states/vt/fetch_api.py; else LegiScan's record links the PDF, its "Introduced" text's
+  state_link), so no status page is read, and a summary the API doesn't list yet isn't asked for.
 - Each Act has Legislative Counsel's "Act Summary" ("ACT044 Act Summary.pdf", beside "ACT044 As Enacted.pdf", the
   Chaptered text LegiScan links), describing the act as passed; a vetoed bill whose veto stands has a "Vetoed Bill
   Summary" ("H-0091 Vetoed Bill Summary.pdf", in the bill's folder). These are preferred where they exist. Summaries are
@@ -44,6 +45,20 @@ def docs_for(b):
     that stand), the bill as introduced."""
     from states.vt import convert as C
     out = []
+    docs = C.documents(b)
+    if docs is not None:
+        # The API lists every document the bill has, so a summary not yet written isn't asked for (404s at one request
+        # every 30 seconds were most of a run's time).
+        steps = [x for line in C.classify(b) for x in line]
+        overridden = {x[0] for x in steps if x[1] == "override"} >= {"S", "H"}
+        veto = next((u for u in docs.values() if "%20Vetoed%20Bill%20Summary.pdf" in u), None)
+        if docs.get("summary"):
+            out.append(("act", docs["summary"]))
+        elif veto and any(x[1] == "veto" for x in steps) and not overridden:
+            out.append(("veto", veto))
+        if docs.get("Introduced"):
+            out.append(("intro", docs["Introduced"]))
+        return out
     texts = b.get("texts") or []
     enacted = next((t.get("state_link") for t in texts if t.get("type") == "Chaptered"
                     and re.search(r"/ACTS/ACTM?\d+/ACTM?\d+%20As%20Enacted\.pdf$", t.get("state_link") or "")), None)
@@ -168,7 +183,7 @@ def queue(cache, today):
     for session, folder in sorted(C.RULES.session_folders().items(), reverse=True):
         if session + 1 < W.first_year():
             continue
-        for b in L.bills(folder):
+        for b in C.bills(session, folder):
             if C.RULES.include(b) != "bill":
                 continue
             last = max([(a.get("date") or "") for a in b.get("history") or []] or [""])

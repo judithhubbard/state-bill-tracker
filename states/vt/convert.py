@@ -1,6 +1,8 @@
-"""Vermont's bills from LegiScan's files (downloaded by legiscan.py into data/vt/legiscan/<session_id>/; the
-Legislature's own site, legislature.vermont.gov, asks automated readers not to), in the shape build_data.py reads. The
-shared reading is states/legiscan_convert.py; this file says what's particular to Vermont.
+"""Vermont's bills, in the shape build_data.py reads: each bill's history, sponsors, Act number and documents from the
+Legislature's own API (states/vt/fetch_api.py, data/vt/api/<biennium>/, since 2026-11-30, with the key its IT office
+gave the owner), and from LegiScan's files (legiscan.py, data/vt/legiscan/<session_id>/) the member-by-member roll calls,
+committee hearings and people, and the history wherever the API's copy is missing or older (`bills()`). The shared
+reading is states/legiscan_convert.py; this file says what's particular to Vermont.
 
 - What's shown: House and Senate bills (H.1, S.1) of each biennium's regular session. Resolutions (joint, concurrent,
   simple) are left out. Constitutional amendments are "Proposals" (Prop. 1 ...), which LegiScan doesn't carry, so none
@@ -36,7 +38,7 @@ shared reading is states/legiscan_convert.py; this file says what's particular t
 - No summaries in LegiScan: its description is the official title ("An act relating to ..."). "What it does" is the
   Office of Legislative Counsel's act summary, vetoed bill summary or statement of purpose of the bill as introduced,
   read from the Legislature's PDFs by states/vt/texts.py (data/vt/texts_raw.json)."""
-import json, os, re, sys
+import glob, json, os, re, sys, urllib.parse
 from datetime import date
 HERE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 if HERE not in sys.path:
@@ -131,7 +133,15 @@ def decode(a, h, b, kind):
 
 
 def act_of(b):
-    """("44", False) for "ACT044 As Enacted.pdf", ("M-3", True) for a municipal act's "ACTM003", or None."""
+    """("44", False) for "ACT044 As Enacted.pdf", ("M-3", True) for a municipal act's "ACTM003", or None: from the API's
+    documents (its "enacted" text) or Act number, else LegiScan's Chaptered text."""
+    api = b.get("_api") or {}
+    m = re.search(r"/ACTS/ACT(M?)0*(\d+)/", str((api.get("Documents") or {}).get("enacted") or ""))
+    if m:
+        return (f"M-{m.group(2)}" if m.group(1) else m.group(2)), bool(m.group(1))
+    m = re.match(r"(M)?-?0*(\d+)$", str(api.get("ActNo") or "").strip())
+    if m:
+        return (f"M-{m.group(2)}" if m.group(1) else m.group(2)), bool(m.group(1))
     for t in b.get("texts") or []:
         m = re.search(r"/ACTS/ACT(M?)0*(\d+)/", t.get("state_link") or "")
         if t.get("type") == "Chaptered" and m:
@@ -172,16 +182,27 @@ def classify(b):
         # A result line: "Roll Call Results ..." comes before the line saying what passed (the House); "Which was agreed
         # to on a Roll Call ..." and the Senate's "Roll Call, requested by Senator X, Passed -- ..." after the question.
         before = bool(re.match(r"Roll Call Results|Division results", a))
-        order = range(i + 1, min(len(lines), i + 3)) if before else range(i - 1, max(-1, i - 4), -1)
-        for j in order:
-            if lines[j][1] != h or ASIDE.search(lines[j][0]):
-                continue
-            s = vote_step(j)
-            if s and not s[3].get("tally"):
-                s[3]["tally"] = t
-            if s and s[3]["tally"] == t:
-                VOTE_LINES.add(vote_key(a))
-            break
+        ahead, back = range(i + 1, min(len(lines), i + 3)), range(i - 1, max(-1, i - 4), -1)
+        # The Legislature's API doesn't always keep the journal's order within a day: H.955 of 2025-26 has "Which was
+        # agreed to on a Roll Call ..." before "Third Reading ordered" (LegiScan's copy after it), right after an
+        # amendment's roll call. When the line before is another roll call's result (so this one decided nothing
+        # earlier), the next line is tried. (Not after a motion: "... moved to amend" then "Which was disagreed to on a
+        # Roll Call" is that amendment's vote, and the next line's question isn't its; nor the Senate's "Recommendation of
+        # amendment ... agreed to on roll call", S.285 of 2023-24: only the House's bare "Which was agreed to" lines.)
+        for order in ((ahead,) if before else (back, ahead)):
+            s, seen = None, None
+            for j in order:
+                if lines[j][1] != h or ASIDE.search(lines[j][0]):
+                    continue
+                seen = lines[j][0]
+                s = vote_step(j)
+                if s and not s[3].get("tally"):
+                    s[3]["tally"] = t
+                if s and s[3]["tally"] == t:
+                    VOTE_LINES.add(vote_key(a))
+                break
+            if s or order is ahead or not (seen and tally_in(seen)) or not re.match(r"Which was agreed to on a Roll Call", a):
+                break
     for i, (a, h) in enumerate(lines):
         s = vote_step(i)
         if s and s[3].get("tally") and re.search(r"roll call|overrid", a, re.I):
@@ -226,6 +247,112 @@ def short_title(b):
     return t[:1].upper() + t[1:]
 
 
+# ---- The Legislature's API (states/vt/fetch_api.py) ----
+
+API_DIR = os.path.join(P.DATA, "api")
+SITE = "https://legislature.vermont.gov"
+CHAMBER = {"House": "H", "Senate": "S"}
+
+
+def mdy(s):
+    try:
+        m, d, y = (int(x) for x in (s or "").split("/"))
+        return f"{y:04d}-{m:02d}-{d:02d}"
+    except ValueError:
+        return ""
+
+
+def api_number(num):
+    """"H.141" -> "H0141" (LegiScan's bill_number), or None."""
+    m = re.match(r"([HS])\.(\d+)$", num or "")
+    return f"{m.group(1)}{int(m.group(2)):04d}" if m else None
+
+
+def api_records(session):
+    """{"H0141": the API's saved record of the bill} for the biennium that starts in session ("2026" is 2025-26)."""
+    out = {}
+    for f in glob.glob(os.path.join(API_DIR, str(session + 1), "bills", "*.json")):
+        x = L.read_json(f) or {}
+        rec = x.get("bill")
+        n = api_number((rec or {}).get("BillNumber"))
+        if n:
+            out[n] = rec
+    return out
+
+
+def api_history(rec):
+    """The API's StatusHistory as LegiScan's history lines. The API marks names, committees and dates with brackets
+    ("Rep. [Scheu of Middlebury] spoke for the Committee on [Appropriations]"); LegiScan's copy has the same words
+    without them."""
+    out = []
+    for x in rec.get("StatusHistory") or []:
+        a = re.sub(r"\s+", " ", (x.get("FullStatus") or "").replace("[", "").replace("]", "")).strip()
+        a = re.sub(r"\s+([,.;:])", r"\1", a)
+        day = mdy(x.get("StatusDate"))
+        if a and day:
+            out.append({"date": day, "action": a, "chamber": CHAMBER.get(x.get("Chamber"), ""), "chamber_id": 0,
+                        "importance": 0, "api": True})
+    return out
+
+
+def api_sponsors(rec, people):
+    """The API's sponsors as LegiScan's sponsor entries, matched to LegiScan's people (ids, parties, districts) by name
+    and house."""
+    by = {}
+    for p in people.values():
+        by[(L.person_house(p), L.text(p.get("last_name")).lower(), L.text(p.get("first_name")).lower())] = p
+        by.setdefault((L.person_house(p), L.text(p.get("last_name")).lower(), ""), p)
+    out = []
+    for i, s in enumerate(rec.get("Sponsors") or []):
+        last, first = L.text(s.get("LastName")), L.text(s.get("FirstName"))
+        if not last:
+            continue
+        h = s.get("ChamberCode") or ""
+        p = by.get((h, last.lower(), first.lower())) or by.get((h, last.lower(), ""))
+        lead = "lead" in (s.get("SponsorType") or "").lower()
+        e = dict(p) if p else {"people_id": 0, "name": f"{first} {last}".strip(), "party": "", "district": "",
+                                "role": "Rep" if h == "H" else "Sen"}
+        e.update({"sponsor_type_id": 1 if lead else 2, "sponsor_order": i + 1})
+        out.append(e)
+    return out
+
+
+def bills(session, folder):
+    """The biennium's bills: LegiScan's records with the API's history, sponsors (where LegiScan has none) and documents
+    put in (`_api`), and the bills only the API has yet as records of their own. LegiScan's history is kept where it
+    has a later day than the API's copy (a run that couldn't reach the API)."""
+    recs = api_records(session)
+    people = L.people(folder) if folder else {}
+    out = []
+    for b in L.bills(folder) if folder else []:
+        rec = recs.pop(b.get("bill_number"), None)
+        if rec:
+            hist = api_history(rec)
+            latest = lambda h: max(((a.get("date") or "")[:10] for a in h), default="")
+            if hist and latest(hist) >= latest(b.get("history") or []):
+                b["history"] = hist
+            b["_api"] = rec
+        out.append(b)
+    today = date.today().isoformat()
+    for n, rec in sorted(recs.items()):
+        link = f"{SITE}/bill/status/{session + 1}/{rec['BillNumber']}"
+        out.append({"bill_id": f"api:{session}:{n}", "change_hash": None, "bill_number": n, "bill_type": "B",
+                    "body": n[0], "current_body": n[0], "title": L.text(rec.get("Title")),
+                    "description": L.text(rec.get("Title")), "status": 0, "state_link": link, "url": link,
+                    "history": [a for a in api_history(rec) if a["date"] <= today],
+                    "sponsors": api_sponsors(rec, people), "texts": [], "votes": [], "calendar": [], "_api": rec})
+    return out
+
+
+def documents(b):
+    """{"Introduced": url, "summary": url, ...}: the bill's documents as the API lists them, as full addresses written
+    as LegiScan writes them (spaces as %20), or None when the API has no record of the bill."""
+    api = b.get("_api")
+    if not api:
+        return None
+    return {k: SITE + urllib.parse.quote(v) for k, v in (api.get("Documents") or {}).items() if isinstance(v, str) and v}
+
+
 class Vermont(L.Rules):
     data_dir = P.DATA
     timezone = P.TIMEZONE
@@ -236,6 +363,9 @@ class Vermont(L.Rules):
     def include(self, b):
         n = b.get("bill_number") or ""
         return "bill" if re.match(r"[HS]0*\d+$", n) and b.get("bill_type") == "B" else None
+
+    def bills(self, session, folder):
+        return bills(session, folder)
 
     def decode(self, action, chamber, b, kind):
         return decode(action, chamber, b, kind)

@@ -289,6 +289,11 @@ class Rules:
         from it). Default: LegiScan's number, "HB0005" -> "HB5". Maine's LDs carry no house: "LD1328" -> "HLD1328"."""
         return number(b["bill_number"])
 
+    def bills(self, session, folder):
+        """The session's bill records. Default: LegiScan's (`bills()`). Vermont's take their histories from the
+        Legislature's own API where it has them, and add the bills LegiScan's copy doesn't have yet."""
+        return bills(folder)
+
     def session_folders(self):
         """{session: folder} this state's sessions are read from. Default: each regular session's folder by its first
         year (`folders()`). Oklahoma's LegiScan sessions are one year each, but the even year's folder holds the whole
@@ -516,7 +521,7 @@ def load_session(R, session):
     S = Session(R, session)
     by_num = {}
     kinds = {}
-    for b in bills(S.folder):
+    for b in R.bills(session, S.folder):
         k = R.include(b)
         if k:
             R.prepare(b, k)

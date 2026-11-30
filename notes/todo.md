@@ -243,6 +243,10 @@ in CLAUDE.md's launch checklist.
   (fire and school districts)); other states' local bills (add to LOOSE_STATES after reading a sample), Oklahoma County bills (left out on purpose: its titles name state acts "Oklahoma County ... Act"),
   abbreviations ("King & Queen County", "St. Mary's" for the Census's "St. Marys"). Summaries aren't read (they mention
   places in passing). Other states' own county fields, as North Carolina's, would beat titles: not looked for yet.
+- **Contacts, left over** (2026-11-30, after the contacts pass: 9 states fixed). The owner's to decide: arkansashouse.org
+  answers scripts with a Cloudflare challenge (it may have 32 representatives' missing phones); which members a page lists
+  between the November election and January (DE, FL, SC, HI show outgoing members whose pages were cleared; DE's NOTES).
+  Ours: North Carolina's displayed names still end ", MD" / ", PhD" (data_check's degree check matches only "M.D."/"Ph.D.").
 - **Coverage audit gaps** (scratchpad report 2026-11-26, summarized): 
   older sessions' roll calls without names (MT, KS 2023; NY 2019-21; VA 2023-24; OH, TN, NV); contacts gaps (DE emails,
   AR/MS/ND/HI phones); NJ past vetoes' dates; "passed by voice vote" wording where no roll call exists: done 2026-11-30
