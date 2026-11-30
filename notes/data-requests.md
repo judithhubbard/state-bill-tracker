@@ -12,7 +12,7 @@ mentions sending one, add it here the same day. (Filled in 2026-11-30 from the s
 | Utah | le.utah.gov (OLRGC) | floor roll calls (svotes.jsp) or an API/bulk file | 2026-11-24 (with Illinois and Arizona) | none recorded |
 | Rhode Island | Nicholas Budano, Legislative Data Systems (no email: call (401) 222-3580, or publicinfo@rilegislature.gov) | status.rilegislature.gov bill status and agendas | not yet (draft ready) | |
 | Oklahoma | Julia Ngo, IT Director, Legislative Service Bureau | bill status, summaries, agendas | 2026-11-24 | none recorded. (Older texts 2015-2022 weren't in it: a follow-up could add them.) |
-| D.C. | LIMS (after the owner registers for a key) | LIMS API use despite robots.txt | not yet (draft ready) | |
+| D.C. | LIMS developer key sign-up | an API key | 2026-11-30 (key issued the same day) | no email needed: a key issued for the public API is permission to use it (the owner, 2026-11-30); key to go in ~/.dc_lims_key and the secret DC_LIMS_KEY |
 | Hawaii | the Public Access Room / Legislature's IT staff | capitol.hawaii.gov bill records | 2026-11-24 | none recorded |
 | Maine | Casey Milligan, Legislative Information Office | LawMakerWeb bill status | 2026-11-24 | none recorded |
 | Vermont | IT@leg.state.vt.us | an API key | 2026-11-24 | none recorded |
