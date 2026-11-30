@@ -153,6 +153,18 @@ in CLAUDE.md's launch checklist.
   page and the front page named "Most watched" (not "popular": people star bills they oppose), shown only for bills with
   5 or more and only when a few pass; watch for one group starring its own bill repeatedly. (Removing a bill from the
   Watchlist tab or Your bills isn't counted as an unstar yet.)
+- **The budget and bills, beyond New York and California** (owner: to-do, 2026-11-30; research in notes/budget-and-bills.md,
+  its per-state table and ranked recommendations; rows marked "(K)" are from general knowledge and must be checked against
+  each state's own sources first). In order: (1) Virginia: link members' budget amendments (filed by mid-January, public
+  and dated) to their bills and show the deadline; (2) "waiting on money" lines where bills with costs go to a money
+  committee and are decided in the session's last weeks (Oregon's Ways and Means referrals, Nebraska's "A" bills, Utah,
+  Hawaii, Washington's fiscal committees, Texas fiscal notes...): who decides and when; (3) predicting which bills will go
+  to a money committee from each state's own fiscal flags or fiscal notes, as California's fiscal_committee (measure each
+  before using; New York's memo fiscal notes weren't good enough); (4) each state's budget calendar where its budget
+  carries policy (WI, OH, NC, MA, CT, IL, PA, NH, MD and others: governor's proposal, each house's version, conference,
+  passage), with asks by season as New York's; (5) "in the budget" matching for those states and California's trailer
+  bills and Congress's appropriations, only after New York's matcher reaches its precision bar; (6) late budgets: each
+  state's due date and how late it usually runs, so asks follow the real passage day.
 - **Explaining how bills really pass, with omnibus bills** (owner: to-do, 2026-11-30). Think about visualizations and
   explanations of how bills become law when many pass inside omnibus or budget bills: How laws are made's picture and
   Statistics' odds ("pass" rates) currently count a bill folded into a law as one that stopped. Ideas to weigh: a third
