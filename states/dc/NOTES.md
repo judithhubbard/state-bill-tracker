@@ -7,7 +7,7 @@ Started 2026-11-22. Shared conventions, the data traps list and the site's code 
   use the API despite robots.txt's blanket "Disallow: /": the Council issues keys so programs can use it. Gently: one
   request every few seconds, identified as statebilltracker.org, only changed records; LegiScan stays as the fallback until
   the LIMS build matches or beats it.
-- **LIMS as the source (built 2026-11-24, not yet switched on GitHub):** `states/dc/fetch_lims.py` reads the API
+- **LIMS as the source (built 2026-11-24; the only download since 2026-11-30):** `states/dc/fetch_lims.py` reads the API
   (https://lims.dccouncil.gov/api/v2/PublicData/, spec /api-docs/v2.0/swagger.json) into data/dc/lims/<period>/, one request
   every 3 seconds with the User-Agent naming statebilltracker.org:
   - `POST BulkData/1/<period>` (category 1, "Bill"): every bill of the period (permanent, emergency, temporary,
@@ -23,7 +23,7 @@ Started 2026-11-22. Shared conventions, the data traps list and the site's code 
     2025-02-04 and votes again from his return; "Robert C. White, Jr." ended 2026-11-03).
   - `CouncilPeriods` each run: the periods in the window (states/window.py), 27 once LIMS lists it (January 2, 2027).
   `states/dc/lims_source.py` turns them into LegiScan's shape (people keyed by `name_key()`, names written "First Last" from
-  the member list, as LegiScan wrote them), so convert.py serves both: LIMS once every period in data/dc/lims/ has its whole first copy (`whole` in its meta.json), unless
+  the member list, as LegiScan wrote them), so convert.py serves both: LIMS for each period in data/dc/lims/ whose whole first copy is in (`whole` in its meta.json; one not yet whole is left out), unless
   `DC_SOURCE=legiscan` (`DC_SOURCE=lims` insists). LIMS names no parties: members' pages (contacts_<session>.json), and
   `FORMER_PARTIES` in convert.py for members who have left (LegiScan's, read 2026-11-24). contacts.py no longer needs
   LegiScan's files (it uses their ids and a party for a page with none, Jamal Holtz's, while they're there).
@@ -49,14 +49,39 @@ Started 2026-11-22. Shared conventions, the data traps list and the site's code 
   and has older tallies (B26-0109's first reading: LIMS has Brooke Pinto absent; B26-0016's readings were changed after
   LegiScan copied them). Emergency and temporary acts are told apart by LIMS's own kind (`kind_of()`), not the title. A
   voters' initiative (B25-1075) names "Voters" as its introducer: left out, as LegiScan did.
-  **To switch GitHub to LIMS** (not done; the owner decides): in .github/states.json's "LegiScan states" entry, run
-  `python3 states/dc/fetch_lims.py --minutes 20` after `legiscan.py tn ok me ri vt dc` (the job's 60 minutes are shared;
-  the first copy takes about 50 minutes, so it finishes over three runs, newest activity first, and the build keeps reading
-  LegiScan's copy until every period's first copy is whole); add `DC_LIMS_KEY: ${{ secrets.DC_LIMS_KEY }}` to download.yml's
-  fetch step env (beside LEGISCAN_API_KEY). data/dc is already in that job's cache paths and publish.yml's restore step, so
-  nothing else changes. Once LIMS has run a few weeks, drop `dc` from legiscan.py's command (it saves LegiScan queries) and
-  set DC_SOURCE=legiscan only to fall back.
-- **Source (decided by necessity, for the owner to confirm).** The Council's own system, LIMS (lims.dccouncil.gov), has a
+  **Switched (2026-11-30, the owner's approval of 2026-11-24 and 2026-11-30).** GitHub's job has run fetch_lims.py after
+  legiscan.py since 2026-11-24 (commit ed74aab; DC_LIMS_KEY in download.yml's fetch step); both periods' first copies were
+  whole on 2026-11-25 (467 and 478 permanent bills, every one's details), and the site has been built from LIMS since (the
+  live B26-0060 shows "in committee", LIMS's reading; LegiScan's would be "before the Council"). On 2026-11-30 `dc` left
+  legiscan.py's command in .github/states.json, so the District spends no LegiScan queries; its last LegiScan copy
+  (data/dc/legiscan, as of 2026-11-30) stays in the job's cache as the fallback:
+  `DC_SOURCE=legiscan` builds from it (it goes stale; to bring it back, put `dc` back in legiscan.py's command). A period
+  not yet whole (the 27th Council's first runs in January) is left out until it is, instead of sending every period back to
+  LegiScan (`lims_source.ready()`). check_site.py's contacts check runs when either source's folder is there.
+  The comparison before the switch (both copies of 2026-11-30, `python3 test/data_check.py dc` with each DC_SOURCE, and
+  a per-bill diff of the records):
+  - Bills: the same 467 (2023-24) and 478 (2025-26) permanent bills by number. Laws the same (173 and 129), vetoes 0 and 0,
+    sent to the Mayor 9 (2025-26) in both. No FAIL in either; LIMS's LOOK lines are better: "passed but not sent" 1 -> 0
+    (B25-0997's stray 13-0 final reading, a companion act's vote), 6 bills on 4 upcoming hearings (LegiScan: none),
+    19 bills of 2023-24 passed as part of another law (LegiScan 8: LIMS's notes name B25-0112 -> B25-0345 and 10 more into
+    B25-0345), and 107 of 2025-26's floor lines read "Approved by committee and sent to the floor" (LegiScan 0, its
+    copies having no committee report lines).
+  - Stages: 13 bills differ, all the mark-up rule above (2023-24: B25-0026, 0140, 0475, 0744, 0782, 0783, 0997; 2025-26:
+    B26-0060, 0121, 0406, 0412, 0462, 0466: in committee in LIMS, before the Council in LegiScan).
+  - Floor votes: 344 vs 346 (2023-24) and 302 vs 304 (2025-26); 22 and 23 bills' votes differ, every one LIMS's reading:
+    LegiScan's extra votes are B25-0056's 13-0 "final reading" (a motion's), B25-0997's, B26-0247's duplicate final reading
+    on its first reading's day and B26-0325's "first reading" at a Committee of the Whole that didn't consider it; its
+    labels call first readings "final" (B26-0589, 0698, 0708, 0770, B25-0106, 0126, 0581, 0636) and the reverse (B25-0204,
+    B26-0261: LIMS's history says final); its tallies are older (Brooke Pinto, Ward 2, absent from fifteen June 2025 and
+    February 2026 readings that LegiScan shows unanimous, and the reverse on December 3, 2024; B25-0419 "12-1" is 12-0 with Robert White absent in LIMS).
+  - Histories: LIMS has the filing and the publication of each hearing notice on their own days (LegiScan: both
+    "Published", 782 and 778 lines), each hearing once (LegiScan repeated 74 in 2023-24), every committee of a referral
+    (39 and 50 bills), "Re-Referral published." (131), 174 committee report lines in 2025-26 and 2023-24's law lines
+    (L25-0260 for B25-0010). LegiScan alone has "Notice of Mark-up filed in the Office of Secretary" (119 lines of 2023-24;
+    LIMS's list has no such line, paperwork the page hides) and a few report lines LIMS's details date differently.
+  - "What it does": 401 vs 352 (2023-24), 462 vs 462 (2025-26); where both have one, LIMS's is the current abstract (no
+    "BILL SUMMARY-" label, B26-0669; the Secretary's later notes, B25-0026's merger into B25-0194).
+- **Source until 2026-11-30 (decided by necessity, for the owner to confirm).** The Council's own system, LIMS (lims.dccouncil.gov), has a
   documented public API (Swagger at /api/help/index.html, spec /api-docs/v2.0/swagger.json: PublicData/BulkData,
   LegislationDetails, Members, Committees, LegislationVoteDetails ...), but (1) every endpoint answers 401 "Valid Access
   Token required": a developer key comes from a sign-up form that emails it (the owner's email can't be sent from here),
@@ -142,6 +167,7 @@ Started 2026-11-22. Shared conventions, the data traps list and the site's code 
   /dc/mayor/ (legislatures.json `executive`).
 - **January 2027 checks:** Council Period 27 begins January 2 (members elected in November 2026: Chairman, two at-large
   seats, Wards 1, 3, 5, 6); Ward 4's seat is vacant once Lewis George becomes Mayor (a special election follows); check the
-  Chairman (`LEADERS`), and that LegiScan lists the 27th Council (`folders()`), and the at-large seat letters.
+  Chairman (`LEADERS`), that LIMS lists the 27th Council (CouncilPeriods; fetch_lims.py then reads it, and the build shows it once its first copy
+  is whole: `lims_source.available()`), and the at-large seat letters.
 - **Front page:** a tile below Maryland ([5, 8], the usual tile-map spot), named "District of Columbia"; party control
   colors it like a state (Council and Mayor both Democratic: blue, with a supermajority ring, 11 of 13).

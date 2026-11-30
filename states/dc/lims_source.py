@@ -28,7 +28,7 @@ _CACHE = {}
 
 def available():
     """{first year: folder} for the periods whose first copy is whole (a bill list, and every permanent bill's details:
-    fetch_lims.py's meta "whole"; until then the build keeps reading LegiScan's copy)."""
+    fetch_lims.py's meta "whole"; a period not yet whole is left out until it is)."""
     out = {}
     if os.path.isdir(ROOT):
         for name in os.listdir(ROOT):
@@ -39,9 +39,10 @@ def available():
 
 
 def ready():
-    """True when every period downloaded has its whole first copy (so the pages never mix LIMS and LegiScan)."""
-    started = [n for n in (os.listdir(ROOT) if os.path.isdir(ROOT) else []) if n.isdigit() and os.path.exists(os.path.join(ROOT, n, "bulk.json"))]
-    return bool(started) and len(available()) == len(started)
+    """True when some period has its whole first copy. Since 2026-11-30 LIMS is the District's only download (LegiScan's
+    last copy, data/dc/legiscan, stays as a fallback: DC_SOURCE=legiscan), so a period whose first copy isn't whole yet (a
+    new Council Period's first runs) is left out until it is, instead of sending every period back to LegiScan's copy."""
+    return bool(available())
 
 
 def _load(path, default=None):
