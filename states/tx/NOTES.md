@@ -102,3 +102,9 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   passing mentions of human trafficking).
   On 2026-11-30 (morning) ftp.legis.state.tx.us refused connections (port 21) after the sample was read the night before;
   `what()` returns None (nothing written) when any listing fails, so run it once the FTP answers again.
+- **Passed both houses in different versions (2026-11-30, the shared `differ`/`conf`):** a bill at stage 2 whose own history
+  has the first house's code 806 ("Senate passage as amended reported" on a House bill, "House passage as amended reported"
+  on a Senate bill): `differ` is the second house; `conf` when a conference step (715-728: requested, granted, conferees
+  appointed) follows. Decided per bill before twins are joined, so a pair each passing its own house stays unmarked (HB 1852
+  / SB 1451 of 2021). 2021 29 (23 in conference), 2023 20 (14), 2025 8 (4). E.g. HB 4233 of 2025: the Senate passed it
+  amended May 29, a House point of order sent it back May 30, and the session ended.

@@ -428,6 +428,17 @@ def load_session(session):
         passed_in = None
         if stage == 2:
             passed_in = HOUSE[other] if other in passed else HOUSE[origin]
+        # Passed both houses in different versions (the shared "differ", 2026-11-30): the second house passed it amended
+        # (the first house's own line, "Senate passage as amended reported", code 806) and it hasn't passed both (the first
+        # house hasn't agreed, or a conference report isn't adopted by both): "differ" is the second house, whose changes
+        # the first must agree to; "conf" whether a conference has been asked for since (codes 715-728). Per bill, before
+        # twins are joined (states/twins.py), so a pair each passing its own house isn't marked.
+        differ, conf = None, False
+        seq = [(d, h, nn) for d, h, nn, _, _ in acts]
+        amended_at = next((i for i, (_, h, nn) in enumerate(seq) if (h, nn) == (origin, 806)), None)
+        if stage == 2 and amended_at is not None and not is_jr(p):
+            differ = other
+            conf = any(nn in (715, 716, 717, 718, 720, 721, 722, 725, 728) for _, h, nn in seq[amended_at:] if h in HOUSE)
         now_house, place, committee = where(p, acts)
         refs = [(h, t[len("REFERRED TO "):]) for _, h, t, _, _ in steps if t.startswith("REFERRED TO")]
         comm_names = {c.title() for _, c in refs}
@@ -538,7 +549,8 @@ def load_session(session):
             "commFate": fate, "mainTopic": main_topic, "local": "local" in topics,
             "senDeleg": False, "asmDeleg": False, "budget": bool(re.search(r"general appropriations", b["caption"], re.I)),
             "passedS": "S" in passed, "passedA": "H" in passed, "program": None,
-            "stage": stage, "passedIn": passed_in, "chapter": chaps.get(p) if stage == 5 else None,
+            "stage": stage, "passedIn": passed_in, "differ": differ, "conf": conf,
+            "chapter": chaps.get(p) if stage == 5 else None,
             "veto": None, "memo": "",
             "vetoMemo": veto_message(session, p, stage, dates(lambda h, t, n: t == "VETOED")[:10]),
             "comm": committee if stage == 0 and place == "committee" else None,

@@ -48,8 +48,8 @@ in CLAUDE.md's launch checklist.
     bill and its Senate cross-file shows both passages when each house passed its own number; decide per version (as
     legiscan_convert.py's `vpass`/`vamended`/`vconcur`), never from the joined record. Alabama's HB 602 of 2025 and Rhode
     Island's H 7053 of 2024 are such pairs, correctly left unmarked.
-  - Texas has no `amended_by`: read its action codes (701 "House concurs in Senate amendments", 706 / 711, the
-    conference's codes) and "passed ... (as amended)" lines.
+  - Texas: done 2026-11-30 from its codes (the first house's 806 "Senate/House passage as amended reported"; conference
+    codes 715-728): 2021 29 (23 in conference), 2023 20 (14), 2025 8 (4); per bill before twins are joined.
   - Arizona's 2023-24 (Open States) has no conference lines and a rough house attribution (HB 2006 of 2024's three
     "PASSED SENATE" lines): its 25 marks follow the existing stage logic; recheck once 2025's official record is the model.
   data_check's LOOK line counts each state's unmarked ones.
