@@ -50,6 +50,7 @@ from zoneinfo import ZoneInfo
 from states.ks import profile as P
 from states.undated import settle
 from states import floorcal
+from states import twins as TW
 
 HOUSE = {"S": "Senate", "H": "House"}
 CH = {"house": "H", "senate": "S"}
@@ -416,6 +417,7 @@ def load_session(session):
                     heard[b["BILLNO"]] = f"{where.group(1)} {rec['comm']}"
         if what:
             texts[b["BILLNO"]] = {"statement": what[0], "label": what[1]}
+    recs, index = twins(session, recs, index, bills)
     json.dump(texts, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     _NUMS[session] = {n for r in recs for n in r["nums"]}
@@ -990,6 +992,48 @@ def earlier(session, p, b):
     elif len(old) == 1 and len(_keys(session).get(k, [])) <= 1:
         out.add((y, old[0][0]))
     return out
+
+
+# ---- Identical bills as one record (2026-11-30, the owner: as Hawaii's, states/twins.py's same_words()). Members and
+# agencies file the same bill in both houses (the Insurance Department's, the Judicial Council's). A pair is one House and
+# one Senate bill of the biennium whose official titles (LONGTITLE, with the statutes amended and repealed) are the same
+# word for word and the only two that are, introduced within 60 days of each other. Kansas's titles follow the bill: a
+# substitute ("Senate Substitute for Substitute for HB 2060") or a conference committee report can put another bill's
+# contents and title in a vehicle (HB 2060 of 2025 carries SB 285's; HB 2335 of 2025, an insurance bill, became SB 18's
+# license plate; SB 237's report carried HB 2349's scrap metal bill). Such a bill pairs only when the earliest
+# supplemental notes of the two (written before any conference, the nearest to the bills as introduced) share 0.8 of
+# their keywords (HB 2715 / SB 398 of 2023); with no note it stays apart.
+CCR = re.compile(r"Conference Committee Report was adopted|Concurred with amendments in conference|Conference committee report now available", re.I)
+
+
+def _not_own(b):
+    """The bill's title may be another bill's: it was substituted, or a conference committee report was made on it."""
+    return (any("Sub" in (v.get("VERSION") or "") for v in b.get("versions") or [])
+            or bool(SUB_PREFIX.match(text(b.get("SHORTTITLE"))))
+            or any(CCR.search(x.get("status") or "") for x in b.get("HISTORY") or []))
+
+
+def _first_note(session):
+    """bill -> the keywords of its earliest supplemental note, as a set."""
+    out = {}
+    for n in (load(session, "supp_notes", {}) or {}).get("supp_notes") or []:
+        k = n.get("bill_no")
+        if k and (k not in out or (n.get("version") or "") < out[k][0]):
+            out[k] = (n.get("version") or "", {w.strip().lower() for w in (n.get("keywords") or "").split(";") if w.strip()})
+    return {k: v[1] for k, v in out.items()}
+
+
+def twins(session, recs, index, bills):
+    raw = {b["BILLNO"]: b for b in bills}
+    texts = {p: html.unescape(text(b.get("LONGTITLE"))) for p, b in raw.items()}
+    notes = _first_note(session)
+
+    def check(h, s):
+        if not (_not_own(raw[h]) or _not_own(raw[s])):
+            return True
+        a, b = notes.get(h), notes.get(s)
+        return bool(a and b and len(a & b) / len(a | b) >= 0.8)
+    return TW.same_words("ks", session, recs, index, texts, check=check)
 
 
 def agendas(session):

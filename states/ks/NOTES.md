@@ -112,3 +112,20 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   2524), so convert.py's chapters() takes the bill most of them name. 2023-24 and 2025-26: every law has one, no chapter
   given to two bills.
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** "Passed as amended" or "Passed as substitute" by the second house with no "Concurred with amendments" or conference report adopted by both (`amended_by`); `conf` from "Nonconcurred with amendments; Conference Committee requested", "Motion to accede adopted" and reports. 19 in 2023-24 (17 in conference), 38 in 2025-26 (35); checked HB 2070, HB 2263 of 2023, HB 2312 of 2025.
+- **Identical bills as one record (2026-11-30, the owner: state by state, 49 of 50 read right):** `twins()` in convert.py
+  (states/twins.py's same_words(), then choose() and merged()) pairs one House and one Senate bill of the biennium (HB with
+  SB, HCR with SCR) whose official titles (LONGTITLE, with the statutes amended and repealed; spacing, case and punctuation
+  aside) are the same word for word, the only two, introduced within 60 days of each other. A title follows the bill, and
+  Kansas makes vehicles: a substitute ("Senate Substitute for Substitute for HB 2060") or a conference committee report can
+  carry another bill's contents and title (HB 2060 of 2025 carries SB 285; HB 2335 of 2025, an insurance bill, became SB 18's
+  license plate; SB 237's report carried HB 2349's scrap metal bill; SB 318 of 2023 HB 2385's). So a bill with a "Sub"
+  version, the substitute prefix, or a conference report (made or adopted) pairs only when both bills' earliest supplemental
+  notes share 0.8 of their keywords (HB 2714 / SB 423 of 2023, HB 2057 / SB 105 of 2025); without a note it stays apart.
+  2023-24: 99 pairs (8 introduced more than 60 days apart, 9 refused as possible vehicles, 1 left apart by choose()); 2025-26:
+  71 (8, 8, 0); bills 1,427 -> 1,328 and 1,367 -> 1,296; laws (209, 286) and vetoes (23, 19) unchanged: no pair both became
+  law or both vetoed; the odds of becoming law 14.7% -> 15.8% and 21.3% -> 22.4%. A fresh sample of 50 read 2026-11-30 (25 a
+  biennium: the 2 note-rescued pairs, the widest gaps, the least alike short titles, then random; scratchpad sample.py, seed
+  11): 50 the same proposal (agency bills filed by both committees, HB 2048 / SB 27 of 2025, whose note says "A companion
+  bill, SB 27"; members' bills, HB 2690 / SB 444 of 2026; the supplemental appropriations HB 2082 / SB 68; amendments
+  HCR 5004 / SCR 1608). The notes' own "[Note: A companion bill, ...]" lines (24 in the notes on disk) name 6 of these pairs;
+  the others they name have titles amended apart and stay two records.

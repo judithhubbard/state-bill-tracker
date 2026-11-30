@@ -29,6 +29,7 @@ from zoneinfo import ZoneInfo
 from states.sc import profile as P
 from states.undated import settle
 from states import letters as L
+from states import twins as TW
 
 HOUSE = {"S": "Senate", "H": "House"}
 CH = {"House": "H", "Senate": "S"}
@@ -524,6 +525,7 @@ def load_session(session):
             texts[k] = {"statement": staff[k][2], "label": "From the House Research Staff's Legislative Update."}
         elif what:
             texts[k] = {"statement": what, "label": "From the bill's official title."}
+    recs, index = twins(session, recs, index, bills)
     json.dump(texts, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
@@ -1014,6 +1016,17 @@ def earlier(session, p, b):
     elif len(old) == 1 and len(_keys(session).get(k, [])) == 1 and len(k.split()) >= 3:
         out.add((y, old[0][0]))
     return out
+
+
+# ---- Identical bills as one record (2026-11-30, the owner: as Hawaii's, states/twins.py's same_words()). Members file the
+# same bill in both houses, often the same week (a House and a Senate member's, an agency's). A pair is one House and one
+# Senate bill of the General Assembly whose official titles ("A BILL TO AMEND THE SOUTH CAROLINA CODE OF LAWS ...", with
+# every section it adds or amends) are the same word for word and the only two that are, introduced (or prefiled) within
+# 60 days of each other: the other house filing the bill again months later (H 4802 of December 2025, for S 233 of January
+# 2025) is left apart. The Legislature's own "Similar" links name the other bill for most pairs, but they also link bills
+# that only share a subject, so they aren't the test.
+def twins(session, recs, index, bills):
+    return TW.same_words("sc", session, recs, index, {k: text(b.get("title")) for k, b in bills.items()})
 
 
 def agendas(session):

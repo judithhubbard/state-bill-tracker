@@ -825,8 +825,8 @@ notes before changing its code. Shared notes on the LegiScan states are in state
   chairAsk(); a committee meeting counts only for its own house (VA's House and Senate Privileges and Elections). One house
   in committee: as before.
 - **Identical House and Senate bills as one record (Virginia 2026-11-26; Texas, Maryland, Florida, Alabama 2026-11-29;
-  Iowa, Washington, Missouri, Hawaii 2026-11-30):**
-  `states/twins.py` (choose(), merge_twins(), merged(), same_title_pairs(), pair_up()) joins a pair the state's own record names: TX's
+  Iowa, Washington, Missouri, Hawaii, Kansas, South Carolina 2026-11-30):**
+  `states/twins.py` (choose(), merge_twins(), merged(), same_title_pairs(), pair_up(), same_words()) joins a pair the state's own record names: TX's
   companions field ("Identical", both ways, one partner each), MD's CrossfileBillNumber, FL's substitution lines and
   "companion bill(s) passed, see", AL's companionInstrumentNbr, IA's substitution and "attached to companion" lines (both
   ways; its light history's "Replaced by SF 583"), WA's Companions field (both ways), MO's Senate summaries ("This act is
@@ -841,8 +841,13 @@ notes before changing its code. Shared notes on the LegiScan states are in state
   2023-24, 700 of 2025-26; a sample of 50 read: 50 the same proposal. The same rule measured (not wired) on summaries:
   KS 48/50, SC 48/50 (the misses all in the first-sentence branch: SB 30 / HB 2384 of 2023 add a personal exemption, H 3249
   / S 213 differ in Senate terms), OR far below (identical placeholder "study" bills, "Requires the Oregon State Bar to
-  study attorneys", and SB 5513 / HB 5014 of 2025, two appropriations, both laws); none passes the 49-of-50 bar as is
-  (the same-words branch alone: KS 49/50, SC 50/50 with re-filings months apart; notes/todo.md); never two that reached the governor with different
+  study attorneys", and SB 5513 / HB 5014 of 2025, two appropriations, both laws). **Kansas and South Carolina by the
+  same-words rule alone (2026-11-30, the owner: state by state, 49 of 50):** `same_words()` (texts in, pairs out): one
+  House and one Senate bill of one kind whose official titles are the same word for word, the only two, introduced within
+  60 days of each other (SC's re-filings months later, H 4802 of December 2025 for S 233, left apart). Kansas's titles
+  follow the bill, so a bill substituted or given a conference committee report (a vehicle: HB 2060 of 2025 carrying SB
+  285, HB 2335 carrying SB 18) pairs only when both earliest supplemental notes share 0.8 of their keywords. KS 99 and 71
+  pairs, SC 49 and 39; fresh samples of 50 each read: 50 and 50 the same proposal; never two that reached the governor with different
   results, nor two laws whose words differ (alike() < 0.4). The further bill leads; both numbers answer. "twinLaws" (a law
   that is two chapters), "twinVetoes", outcomes()' seventh count (pairs; the odds note says so where no pair both became
   law). Light history: MD and TX paired by title; FL by its Open States actions' substitution lines (states/fl/light.py,

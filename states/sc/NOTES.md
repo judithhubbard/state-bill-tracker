@@ -109,3 +109,17 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   (H 3969, H 5164, H 5182), plus overridden bills' letters (read, not shown). Quality (H 3969, S 112, H 5182 checked against
   the scans): clean typed letters; about one slip a letter, mostly in legal citations ("Article Til" for III).
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** the second house's "Read third time and returned to House with amendments" (or "House amendment amended") with no "Concurred in ... amendment and enrolled" or conference report adopted by both since (`amended_by`); `conf` from "conference committee appointed", "Free conference powers" and one house's report. 12 in 2023-24 (5 in conference), 13 in 2025-26 (5); checked H 3728, H 4187, S 124 of 2023.
+- **Identical bills as one record (2026-11-30, the owner: state by state, 49 of 50 read right):** `twins()` in convert.py
+  (states/twins.py's same_words(), then choose() and merged()) pairs one House and one Senate bill of the General Assembly
+  whose official titles ("A BILL TO AMEND THE SOUTH CAROLINA CODE OF LAWS ...", every section added or amended; spacing,
+  case and punctuation aside) are the same word for word, the only two, introduced or prefiled within 60 days of each other.
+  The other house filing the bill again months later (H 4802 of December 2025 for S 233 of January 2025; 5 of an earlier
+  sample of 50 were such) is left apart: 24 in 2023-24, 21 in 2025-26. The Legislature's "Similar" links name the other bill
+  in most pairs (about 9 in 10) but also link bills that only share a subject, so they aren't the test. 2023-24: 49 pairs;
+  2025-26: 39 (1 left apart by choose(): both reached the governor with different results); bills 2,253 -> 2,204 and 2,286 ->
+  2,247; laws (249, 274) and vetoes (3, 3) unchanged; the odds of becoming law 9.9% -> 10.1% and 11.2% -> 11.4%. A fresh
+  sample of 50 read 2026-11-30 (25 a General Assembly: the widest gaps, the least alike subject lines, then random;
+  scratchpad sample.py, seed 11): 50 the same proposal (H 3864 / S 263 of 2023, voir dire, 57 days apart with a prefile;
+  H 4178 / S 683 the same day; S 1062 / H 5638 of 2026, both approving Regulation Document 5443; H 3501 / S 48, the ERA
+  ratification). Known effect: a pair where each passed its own house is one record at stage 2 with both houses' passage
+  (H 5144 / S 1160 of 2024; data_check's "both houses' passage and no mark" LOOK lists it).
