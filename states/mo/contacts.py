@@ -23,7 +23,9 @@ from states.mo import convert as C
 from states.mo import profile as P
 
 HOUSE_URL = "https://house.mo.gov/MemberDetails.aspx?district={:03d}"
-SENATE_URL = "https://www.senate.mo.gov/Senators/Member/{}"
+# A senator's page, by the Senate's own member id (fetch.py's senators(): "Senators/Member?id=6376"). The district-number
+# address (/Senators/Member/<district>) answers 404 since the Senate's site changed (every senator's link, 2026-11-30).
+SENATE_URL = "https://www.senate.mo.gov/Senators/Member?id={}"
 
 
 def phone(p):
@@ -68,7 +70,7 @@ def build(session):
             "name": x["name"] if x else name, "key": name_key(x["name"] if x else name), "id": d,
             "party": party_of(x.get("party")) if x else "", "email": None,
             "form": x.get("contact_form") if x else None, "phone": ph, "phones": [["Capitol", ph]] if ph else [],
-            "url": SENATE_URL.format(d) if x else None, "image": None, "office": (x.get("address") if x else None),
+            "url": SENATE_URL.format(x["id"]) if x and x.get("id") else None, "image": None, "office": (x.get("address") if x else None),
             "position": post_of(x.get("party")) if x and latest else None, "places": "",
             "dataName": C.last_name(x["name"] if x else name)}
 
