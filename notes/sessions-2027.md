@@ -93,4 +93,4 @@ cga.ct.gov, leg.wa.gov, legmt.gov, capitol.texas.gov, ilga.gov, ksrevisor.gov.
 notice, the calendar and the 120 days all count from it (the `dated` 2027 entry is no longer needed). Oregon: left as is:
 the profile's opening day is the organizational day (the second Monday, when members are sworn in; floor sessions begin
 the Tuesday after Martin Luther King Jr. Day), and its end, opens + 165, gave 2025's actual last day exactly (January 13 +
-165 = June 27, 2025). Nevada: days 103 and 110 entered (NELIS's 2025 calendar: May 16 and May 23, counting February 3 as day 1). South Dakota's veto day and Alabama's estimate are still open.
+165 = June 27, 2025). Nevada: days 103 and 110 entered (NELIS's 2025 calendar: May 16 and May 23, counting February 3 as day 1). South Dakota: `vetoDays` (2027: March 31, read in the adopted calendar "2027 B"; March 29 is Easter Monday). Alabama's estimate is still open.

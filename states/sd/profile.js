@@ -42,8 +42,11 @@ const STATE = {
 
   // The session opens the second Tuesday of January and lasts 40 legislative days in odd years, 35 in even years; the
   // last regular day is in mid-March, and the Legislature returns for one day near the end of March to consider vetoes
-  // (South Dakota Constitution, Art. III, sec. 7). `dated` holds a year whose last regular day differs.
+  // (South Dakota Constitution, Art. III, sec. 7). `dated` holds a year whose last regular day differs, `vetoDays` a year
+  // whose veto day isn't 18 days after it (2027: Wednesday, March 31, the adopted calendar "2027 B"; the rule's March 29
+  // is Easter Monday).
   dated: { 2026: "2026-03-12" },
+  vetoDays: { 2027: "2027-03-31" },
   nth(year, month, weekday, nth) {
     const t = new Date(year, month - 1, 1); t.setDate(1 + ((weekday - t.getDay() + 7) % 7) + 7 * (nth - 1));
     return `${year}-${String(month).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
@@ -54,7 +57,7 @@ const STATE = {
     return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
   },
   sessionEnds: (year) => STATE.dated[year] || STATE.plusDays(STATE.opens(year), 58),
-  vetoDay: (year) => STATE.plusDays(STATE.sessionEnds(year), 18),
+  vetoDay: (year) => STATE.vetoDays[year] || STATE.plusDays(STATE.sessionEnds(year), 18),
   // The governor has 5 days, not counting Saturdays, Sundays or holidays, during the session; a bill presented within 5
   // days of the session's last regular day (when it recesses until veto day) gets 15 days after it (Art. IV, sec. 4, as
   // amended in 2002). Holidays in the session's months: Martin Luther King Jr. Day and the third Monday in February (SDCL 1-5-1).

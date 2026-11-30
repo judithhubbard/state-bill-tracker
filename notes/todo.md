@@ -117,7 +117,7 @@ in CLAUDE.md's launch checklist.
   meeting schedule (Jan 6); Wisconsin's session-schedule joint resolution (Jan 8); Washington's cutoff calendar and
   Vermont's crossover (Jan 15); Kansas deadlines, Minnesota committee deadlines, Oregon chamber deadlines, Texas rule
   deadlines, West Virginia's calendar, Indiana's rules (Jan 20); Arizona's Senate timeline (Jan 20); North Carolina's
-  and Arkansas's adjournment resolutions (Feb 15). Rules still to settle (South Dakota's veto day; Nevada's days 103/110 fixed; Colorado's opening day fixed and Oregon's kept, 2026-11-30): notes/sessions-2027.md.
+  and Arkansas's adjournment resolutions (Feb 15). Rules settled 2026-11-30 (South Dakota's 2027 veto day; Nevada's days 103/110; Colorado's opening day fixed and Oregon's kept, 2026-11-30): notes/sessions-2027.md.
   (8) Leaders and governors still to enter on their days (checked again 2026-11-30; notes/january-2027-leaders.md has each):
   US Senate Democrats' leader (Dec 1), VT Speaker (Dec 5), KS Speaker (Dec 7), NE Speaker (Jan 6), TX Speaker (Jan 12), IL
   Speaker and NC Senate leader (Jan 13), Iowa's governor's day if the oath is Jan 15. Governors' contact pages by hand on
