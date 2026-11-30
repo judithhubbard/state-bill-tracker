@@ -92,7 +92,8 @@ in CLAUDE.md's launch checklist.
   at the month's end copy data/ok/light_texts.json over (copy-data.yml, state=legiscan), `python3 states/light.py --what
   ok`, commit. Also: Rhode Island's full sessions could show the same explanations as "What it does" (now LegiScan's
   one-line description; line 180's "would cost LegiScan queries" no longer holds).
-- **Trends** (2026-11-29): New Mexico (redo after its 2019-20 history: run 46499168166 started 2026-11-30 19:48 UTC; then re-pick with notes/trends.md's method, adding a subject only past the bar). (Florida's older history fixed 2026-11-29:
+- **Trends** (2026-11-29): New Mexico (redo after its 2019-20 history: run 46499168166 downloaded both years but the converter crashed on a bare "Sent to
+  committee" (fixed ab5f672); rerun 46523637495 queued 2026-11-30 22:06 UTC, after the 2015-22 redo; then re-pick with notes/trends.md's method, adding a subject only past the bar). (Florida's older history fixed 2026-11-29:
   states/fl/NOTES.md; Arkansas done 2026-11-29 with `TRENDS_KIND`, regular sessions only; DC checked again, still empty:
   notes/trends.md.)
 - **Older history (2015-2022)** (2026-11-28; checked 2026-11-29): written and checked against official or press totals:
