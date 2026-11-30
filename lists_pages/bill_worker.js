@@ -37,6 +37,9 @@ const fmtDay = (d) => {
   const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(d || "");
   return m ? `${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][+m[2] - 1]} ${+m[3]}, ${m[1]}` : "";
 };
+// 1234 -> "1,234", as toLocaleString("en-US") writes it, without loading the locale data: that cost about 10 ms of CPU
+// on an isolate's first request, the free plan's whole allowance (measured 2026-11-29 in workerd).
+const commas = (n) => Number.isInteger(n) ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",") : n.toLocaleString("en-US");
 // "S7421" -> "S 7421" (as the site's other lists write numbers).
 const spaced = (n) => String(n || "").replace(/^([A-Z]+)(\d)/, "$1 $2");
 
@@ -145,7 +148,7 @@ function billParts({ st, name, bill, det }) {
   const nums = [full, other].filter(Boolean).map(spaced).join(" / ");
   const where = label || news || "";
   const sponsLine = spons.length
-    ? `${esc(spons.join(", "))}${cos > 0 ? `, with ${cos.toLocaleString("en-US")} co-sponsor${cos === 1 ? "" : "s"}` : ""}.` : "";
+    ? `${esc(spons.join(", "))}${cos > 0 ? `, with ${commas(cos)} co-sponsor${cos === 1 ? "" : "s"}` : ""}.` : "";
   const past = bill.one.p !== "./";
   const top = `<p class="where"><a href="/${st}/" style="color: inherit; text-decoration: none">${esc(name)}</a>${past ? ` · ${esc(String(bill.session))} session` : ""}</p>
 <h1><span class="num">${esc(nums)}</span>${esc(title)}</h1>
@@ -231,7 +234,7 @@ function billPage({ st, name, bill, det, issueLine, canon, to, title: ogTitle, d
   const nums = [full, other].filter(Boolean).map(spaced).join(" / ");
   const where = label || news || "";
   const sponsLine = spons.length
-    ? `${esc(spons.join(", "))}${cos > 0 ? `, with ${cos.toLocaleString("en-US")} co-sponsor${cos === 1 ? "" : "s"}` : ""}.` : "";
+    ? `${esc(spons.join(", "))}${cos > 0 ? `, with ${commas(cos)} co-sponsor${cos === 1 ? "" : "s"}` : ""}.` : "";
   const past = bill.one.p !== "./";
   return `${head({ title: ogTitle, desc, url: canon, image: "", name })}
 <p class="where"><a href="/${st}/" style="color: inherit; text-decoration: none">${esc(name)}</a>${past ? ` · ${esc(String(bill.session))} session` : ""}</p>

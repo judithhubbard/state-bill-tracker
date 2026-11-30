@@ -74,8 +74,16 @@ in CLAUDE.md's launch checklist.
   Cloudflare-run builds (unconfirmed). If a December upload is refused: Pro (5,000), or set deploys_per_month in
   .github/schedule.json. Switch on the January schedule there ("busy": on) once this is settled.
   (7) Bill pages' CPU time (2026-11-29): the free Workers plan allows 10 ms a request; the dashboard showed 17,240 ms
-  for 3,500 requests (~5 ms average). Check the slowest (big states' bills) and trim if near 10 ms. The owner stays on
-  the free plan; the $5 Workers Paid plan (10 million requests a month, no 10 ms limit) when cf_usage.py first warns.
+  for 3,500 requests (~5 ms average). The owner stays on the free plan; the $5 Workers Paid plan (10 million requests a
+  month, no 10 ms limit) when cf_usage.py first warns. **Measured 2026-11-29** (live files of NY, CA, TX, US, NJ, 1,200
+  bills, current and a past session; arm64 workerd from wrangler pages dev, the handler timed on files held in memory, so
+  no I/O counted; and under node with html-rewriter-wasm): a warm cache miss is 1.2-2.4 ms median, 4 ms at the 99th
+  percentile (past sessions most: their status pieces are ~250 KB raw, 0.6 ms to parse; status.json, the .p piece and the
+  JSON-LD are under 0.3 ms; the rewrite of the ~45 KB page about 0.6 ms). A new isolate's first request was 14-21 ms for
+  any bill with co-sponsors: `toLocaleString("en-US")` loaded the locale data (about 10 ms). Replaced by `commas()` (the
+  same text; 1,200 pages compared identical): first requests now 2-6 ms, a few 8-10 (past sessions, likely GC). A cache
+  hit is well under 1 ms. Safe on the free plan; if the dashboard's average stays near 5 ms after this deploy, look at
+  how often isolates start cold (most crawler requests), not the code.
   (5) West Virginia: www.wvlegislature.gov has closed every connection (TLS handshake dropped; browsers too, from
   outside the state) since about 2026-11-23. If still down in mid-December, the owner emails the Legislature's Office of
   Reference and Information (report it; ask whether out-of-state access is blocked on purpose). Don't work around it.
