@@ -121,6 +121,9 @@ in CLAUDE.md's launch checklist.
   to confirm); write the Legistar reader once so other Legistar cities (Chicago, Seattle, Philadelphia ...) cost little.
   Show local laws only (no resolutions, land use, ceremonial items), council district maps for "Find your council
   member" (NYC Open Data), party features muted where councils are nonpartisan. Read each site's robots.txt and terms first.
+- **Follow up on data requests around 2026-12-08** (notes/data-requests.md): Utah, Tennessee, Oklahoma, Hawaii (ticket 10584),
+  Maine, Vermont (sent 2026-11-24, over the Thanksgiving weekend) and Rhode Island (2026-11-30). Remind the owner if none
+  has answered; Utah's matters most before January.
 - **Albany forwarding pages' canonical marker** (offered 2026-11-29, not chosen: ask the owner whether albanybilltracker.org's
   forwarding pages should tell search engines the statebilltracker.org page is the real one).
 - **SEO** (plan in notes/seo-plan.md; done 2026-11-28: bill addresses serve the tracker with the bill's text, bill
