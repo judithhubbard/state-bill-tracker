@@ -159,12 +159,15 @@ in CLAUDE.md's launch checklist.
   the Watchlist tab and /your-bills/, and its panel and card show that bill as a row to open in place and star. Left: bills
   marked only by a law's list, a summary or PART_OF have no day, so no news (status words only); a summary saying a bill
   went into one that isn't a law isn't read (only history lines).
-- **Twin bills in other states** (Virginia 2026-11-26; TX, MD, FL, AL done 2026-11-29: states/twins.py, each state's
-  NOTES.md). Left: other states with a companion field or wording (look for one), or Virginia's text rule where none;
-  FL's and AL's light history: code ready 2026-11-29 (FL from Open States' substitution lines, checked against 2024-25;
-  AL from the converter's field), files still unpaired until rewritten: `gh workflow run light-history.yml -f state=fl
-  -f redo=true`, then al; compare bills (FL about a sixth fewer) and laws (unchanged), and whether AL's old lists fill
-  companionInstrumentNbr at all; FL companions
+- **Twin bills in other states** (Virginia 2026-11-26; TX, MD, FL, AL done 2026-11-29; IA, WA, MO 2026-11-30:
+  states/twins.py, each state's NOTES.md; FL's and AL's light files rewritten and paired 2026-11-29/30). Surveyed every
+  state 2026-11-30 (CLAUDE.md's twins paragraph): no other field or wording worth pairing on but West Virginia's "SIMILAR
+  TO" (about 300 mutual pairs a year; "similar", not identical: decide whether to pair with a words floor) and Kansas's
+  supplemental notes (about 25 a year). Left: Virginia's text rule (one House and one Senate bill alone with their title,
+  summaries 0.8 alike) where there's no field: measured on the converters' records 2026-11-30, pairs a session HI 578-611,
+  PA 127 (2025), KS 85-114, OR 101-111, SC 90-98, MS 44-60, KY 44-57, IN 17-27, WV 21-28; samples read right (HI HB 1056 /
+  SB 1375, SC H 4123 / S 919, KS HB 2792 / SB 324); precision not yet measured against a field (IA's, WA's and MO's summaries
+  come in at build time, so measure there). Hawaii first. FL companions
   that both died aren't named in histories (the bill pages' Related Bills table would, if all pages were read);
   vetoes of pairs both vetoed count once (VA 2024: 154 + 47, MD 2025: 21 + 8): Statistics' Sessions table says so in the
   Vetoed cell's tip since 2026-11-29 ("201 vetoes, counting each pair once: 154", outcomes()' eighth count); /compare/

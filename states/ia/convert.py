@@ -25,8 +25,9 @@ the new bill's title says "(Formerly HF 130.)"), and a bill can be renumbered ag
 their histories in order; the member who filed the first one is its sponsor. Study bills never renumbered are committee
 drafts that never became bills and aren't shown; a study bill's history is part of its bill's record when it's been read
 (Open States has 2023-24's; 2025-26's come only from the pages). Companions (a House and a Senate bill with the same
-text, "(C) SF 583") stay separate records: when one passes, the other house takes it up in place of its own ("Substituted
-for HF 163."; the other "SF 583 substituted.", then "Withdrawn."), shown as replaced (`STATE.endedNote()`).
+text, "(C) SF 583"): when one passes, the other house takes it up in place of its own ("Substituted for HF 163."; the
+other "SF 583 substituted.", then "Withdrawn."). The two are one record since 2026-11-30 (`twins()`, below); a replaced
+bill not paired still shows as replaced (`STATE.endedNote()`).
 
 The history:
 - "Introduced, referred to Transportation." (a member's bill: to a committee, then a subcommittee of three: "Subcommittee:
@@ -68,6 +69,7 @@ from zoneinfo import ZoneInfo
 from states.ia import profile as P
 from states.ia import vetoes as V
 from states.undated import settle
+from states import twins as TW
 
 HOUSE = {"S": "Senate", "H": "House"}
 OTHER = {"S": "H", "H": "S"}
@@ -1159,12 +1161,50 @@ def load_session(session, prefer="page"):
     for r in recs:
         for x in ("_official", "_sponsor", "_lead"):
             r.pop(x, None) if prefer == "page" else None
+    recs, index = twins(session, recs, index)
     paths = [os.path.join(folder(session), n) for n in ("state.json", "list.json", "openstates.json")]
     times = [os.path.getmtime(x) for x in paths if os.path.exists(x)]
     fetched = datetime.fromtimestamp(max(times), ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M") if times else ""
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     _CACHE[k] = (recs, index, fetched, {"SENATE": [], "ASSEMBLY": []})
     return _CACHE[k]
+
+
+# ---- Companions as one record (2026-11-30, as Virginia's: states/twins.py). A House and a Senate File with the same text
+# ("(C) SF 583" on the bill's page): when one passes its house, the other house takes it up in its companion's place, and
+# both histories say so ("Substituted for HF 163." on the one that moves on, "SF 583 substituted." on the other; "attached
+# to companion SF 583" when it arrives). Read here from the lines record() writes ("Took the place of its companion, HF
+# 163", "Replaced by its companion, SF 583", "On the Senate calendar with its companion, SF 583"): a pair is two records
+# of different houses naming each other and no other (211 of 2023-24, 220 of 2025-26, every link named both ways). Most
+# are a law and a bill that stopped; the law leads (states/twins.py's choose()).
+COMPANION_LINE = re.compile(r"^(?:Took the place of|Replaced by|On the (?:House|Senate) calendar with) its companion, ([A-Z]+) (\d+)$")
+
+
+def twins(session, recs, index):
+    """The records and index with each pair of companions as one record, under both numbers."""
+    links = {}
+    for r in recs:
+        for v in r["vers"]:
+            for a in v.get("actions") or []:
+                m = COMPANION_LINE.match(a[1])
+                if m:
+                    links.setdefault(r["nums"][0], set()).add(m.group(1) + m.group(2))
+    return TW.pair_up("ia", session, links, recs, index)
+
+
+def light_twins(session, recs):
+    """An earlier General Assembly's light history (Open States, states/ia/light.py) as the newer ones: its records keep
+    each bill's status, "Replaced by SF 583" on a bill its companion took the place of (142-181 a General Assembly); the
+    named bill and the replaced one are a pair when nothing else names either (one-way: the light files keep no
+    history lines)."""
+    index = {n: i for i, r in enumerate(recs) for n in r["nums"]}
+    links = {}
+    for r in recs:
+        for v in r["vers"][:1]:
+            m = re.match(r"Replaced by ([A-Z]+) (\d+)$", v.get("statusDesc") or "")
+            if m:
+                links.setdefault(r["nums"][0], set()).add(m.group(1) + m.group(2))
+    return TW.pair_up("ia", f"light {session}", links, recs, index, mutual=False)[0]
 
 
 # ---- Earlier General Assemblies ----

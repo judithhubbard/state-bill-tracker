@@ -124,3 +124,13 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 - **No chapter numbers (2026-11-28):** Missouri's session laws are cited by year and bill ("L. 2025 H.B. 495"), not by
   chapter, so laws show none; data_check's chapters comparison has nothing to compare.
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** the second house adopted its own substitute or amendments and passed it (`w.changed`: "HCS, as amended, adopted", "SS adopted", "HA 1 ... adopted"; a house that "recedes" drops out) and it isn't truly agreed to and finally passed; `conf` from "refuses to concur/recede", "requests"/"grants" a conference, conferees, a report, after its passage. 8 in 2024 (none in conference), 10 in 2025 (5), 9 in 2026 (3): every such bill. Checked: SB 898 and SB 736 of 2024 (HCS adopted on the last days), SB 50 of 2025 (conferees).
+- **Identical House and Senate bills as one record (2026-11-30, as Virginia's; states/twins.py's `pair_up()`).** The
+  Senate's current bill summary ends with what the act matches: "This act is identical to HB 1075 (2025)." (also bills of
+  earlier years, "similar to", "substantially similar to", and "These provisions are identical to ..." for parts: none of
+  those pair; `summary_text()` drops these lines from "What it does"). `twins()` in convert.py pairs a Senate bill whose
+  summary calls the whole act identical to one House bill of the same year, named by no other Senate bill: 55 pairs in
+  2024, 52 in 2025, 77 in 2026 (one way: the House's summaries don't say). Nearly all both died: bills 2,494 -> 2,439,
+  2,592 -> 2,540, 3,055 -> 2,978; laws (44, 64, 96) unchanged. The House's summaries often word it differently ("Modifies
+  provisions relating to unlawful discriminatory employment practices" and "Civil remedies for unlawful discriminatory
+  practices", HB 1145 / SB 717 of 2025: 8-10 a year share few words); the Senate's statement decides. The light history
+  (2015-22) isn't paired: its files keep a 36-character description, not the summary.
