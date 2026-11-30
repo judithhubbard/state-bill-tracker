@@ -1,0 +1,90 @@
+# 2027 session dates (checked 2026-11-30)
+
+Every profile's 2027 opening day, scheduled last day and the other deadlines it uses (`opens`, `sessionEnds`/`adjourns`,
+`dated`, `originDeadline`/`crossover`, veto days), compared with the legislature's own 2027 calendar where one is
+published, else with the constitution or statute. "Profile" is what the profile gives for 2027 now (after this check).
+Status: **rule** = the profile's rule gives the official 2027 dates, nothing changed; **entered** = a 2027 date added to
+`dated` (each marked "replace it with the actual last day"); **differs** = the rule is off and was left for the owner
+(below); **not published** = the legislature hasn't set the date yet (when expected).
+
+Blocked to automated reading (not worked around; the owner decides): akleg.gov (robots bars ClaudeBot), capitol.tn.gov
+(robots `Disallow: /`), oklegislature.gov (robots), legislature.ky.gov (blocked: its 2027 calendar, posted 2026-09-10, is
+unread), congress.gov and senate.gov, nysenate.gov (challenge), oksenate.gov (challenge), codes.ohio.gov (robots),
+code.dccouncil.gov (robots bars ClaudeBot), house.mo.gov (403). Unreachable from here (connection refused, not a block):
+cga.ct.gov, leg.wa.gov, legmt.gov, capitol.texas.gov, ilga.gov, ksrevisor.gov.
+
+| St | Opens 2027 | Scheduled end 2027 | Other 2027 dates | Profile | Source | Status |
+|---|---|---|---|---|---|---|
+| AL | Mar 2 (first Tue of March, first year of the term) | limit: 30 meeting days in 105 calendar days (to Jun 14) | none set in advance | Mar 2; Jun 8 (opens + 98) | alison.legislature.state.al.us/legislature-sublanding-page; Const. 48.01 | rule (end is an estimate; not published: Alabama never sets one) |
+| AK | Jan 19 (3rd Tue, AS 24.05.090) | limit: 121 days, May 19 | none | Jan 19; May 19 | Const. art. II sec. 8 (akleg.gov blocked) | rule |
+| AZ | Jan 11 | none fixed (House Rule 2 target: week of day 100, Apr 24) | Senate session timeline not out (2027SessionTimeline.pdf 404) | Jan 11; Jun 30 fallback | azleg.gov/const/4/3.p2.htm | rule; sine die not published (set by the Legislature) |
+| AR | Jan 11 (published) | 60-day limit (Mar 11) extended by resolution; sine die not set | Jan 25, Feb 10, Mar 1 filing deadlines | Jan 11; May 3 (estimate) | arkleg.state.ar.us FTPDocument /assembly/2027/Documents/Session_Important_Dates_2027.pdf | rule; sine die not published (concurrent resolution, spring) |
+| CA | Dec 7, 2026; reconvenes Jan 4 | Sep 10, last day to pass bills | Jun 4 house of origin; Feb 12 introduction; Oct 10 governor | origin Jun 4; last day Sep 10 | assembly.ca.gov/media/2780 (2027 tentative calendar, 11-25-26) | rule |
+| CO | **Jan 11** (HJR26-1031) | **May 10** (day 120) | Mar 17 house of origin; Apr 26 second house; Apr 20 last introduction | Jan 13 (rule); May 10 (entered) | leg.colorado.gov/bills/hjr26-1031; content.leg.colorado.gov/.../deadline-schedule2027-accessible.pdf | entered (end); opening day differs (below) |
+| CT | Jan 6 | Jun 9 (constitution) | committee deadlines not seen (site unreachable) | Jan 6; Jun 9 | cga.ct.gov/asp/Content/Adjourn.asp | rule |
+| DE | Jan 12 | Jun 30 | session days, recess Mar 30-Apr 8 | Jan 12; Jun 30 (2028 for the session) | legis.delaware.gov/.../2027_Legislative_Calendar.pdf | rule |
+| DC | Jan 2 (Council Period 27) | Dec 31, 2028 (period ends) | 2027 meeting schedule not out | Jan 2; 2028-12-31 | D.C. Code 1-204.01; dccouncil.gov | rule; schedule expected early January |
+| FL | Mar 2 | Apr 30 (day 60) | Apr 20 last committee meetings | Mar 2; Apr 30 | flsenate.gov/Session/Calendar/2027/Session Dates 2026-11-18 ....PDF | rule |
+| GA | Jan 11 | 40 legislative days; sine die and Crossover Day set by adjournment resolution | none yet | Jan 11; Apr 3 fallback | Const. art. III sec. IV para. I | not published (resolution on or near Jan 11) |
+| HI | Jan 20 | 60 session days; sine die set in the session calendar | none yet | Jan 20; estimate | lrb.hawaii.gov/constitution; lrb.hawaii.gov/par | not published (December or early January) |
+| ID | Jan 11 (published) | no limit | introduction cutoffs by session day | Jan 11; estimate (opens + 85) | legislature.idaho.gov/sessioninfo/2026/interim/ | rule (no end is ever set) |
+| IL | Jan 13 | no limit (May 31 in practice) | spring calendars not out | Jan 13; whole General Assembly | Const. art. IV sec. 5 | rule; calendars expected Dec/Jan |
+| IN | Jan 11 (House reconvenes, iga.in.gov via search index) | by Apr 29 (IC 2-2.1-1-2) | third-reading deadlines in the 2027 rules (January) | Jan 11; Apr 29 | iga.in.gov; IC 2-2.1-1-2 | rule |
+| IA | Jan 11 | none fixed; Apr 30 day 110 (per diem ends) | Mar 5 first funnel, Apr 2 second funnel | Jan 11; Apr 30 | legis.iowa.gov/docs/publications/SESTT/current.pdf | rule |
+| KS | Jan 11 (published) | no limit in odd years | turnaround etc. set by joint rules in January | Jan 11; estimate (first adjournment Apr 2, veto session Apr 22-24) | kslegislature.gov/static/docs/session_work_info....pdf | rule; deadlines not published |
+| KY | Jan 5 (Part II Feb 2) | by Mar 30 (Const. 42) | in the posted 2027 calendar (blocked) | Jan 5; Mar 30 | apps.legislature.ky.gov constitution sec. 36, 42 | rule (limit); last day in the blocked calendar: read by hand |
+| LA | Apr 12 (fiscal session) | Jun 10, 6 p.m. | Apr 21 introduction; Jun 7 final passage; veto session Jul 20 | Apr 12; Jun 10; veto Jul 20 | house.louisiana.gov/Agendas_2027/2027 RS Info Bulletin.pdf | rule |
+| ME | Dec 2, 2026 (133rd) | **Jun 16** (statutory adjournment) | cloture in the 133rd's joint rules | Jun 16 (entered; fallback was Jun 18) | legislature.maine.gov | entered |
+| MD | Jan 13 | Apr 12 (day 90) | Mar 22 crossover; Feb 12 House introduction; Jun 1 governor | Jan 13; Apr 12 | mgaleg.maryland.gov/Pubs/Other/2027rs-Session-dates.pdf | rule |
+| MA | Jan 6 (195th) | none (all year; formal sessions of 2027 end Nov 17 under the 194th's rules) | joint rules not adopted | Jan 6; Jan 2029 | malegislature.gov/ClerksOffice/House/Deadlines | rule |
+| MI | Jan 13 | none (concurrent resolution) | schedule not out | Jan 13; Dec 31, 2028 | Const. art. IV sec. 13 | rule |
+| MN | Jan 12 | May 17 (Monday after 3rd Saturday) | committee deadlines set after convening | Jan 12; May 17 | revisor.mn.gov 3.011; Const. art. IV sec. 12 | rule; deadlines not published |
+| MS | Jan 5 | Apr 4 (day 90) | Feb 11 own-house floor deadline; Mar 10 other house | Jan 5; Apr 4 | billstatus.ls.state.ms.us/htms/timetable2027.pdf | rule |
+| MO | Jan 6 | May 14 last bill day; May 30 adjournment | veto session Sep 15 | Jan 6; May 14; Sep 15 | revisor.mo.gov Const. art. III sec. 20, 25, 32 | rule |
+| MT | Jan 4 | 90 legislative days (draft calendar unreadable here) | day 45 transmittal | Jan 4; Apr 30 (estimate) | static.legmt.gov/Sessions/70th/2027-Draft-Session-Calendar.pdf (unreachable) | not read: leadership-adopted draft (11/16/26) exists, read by hand |
+| NE | Jan 6 | **Jun 4** (day 90, tentative) | introduction ends day 10 (Jan 20) | Jun 4 (entered; fallback was Jun 5) | nebraskalegislature.gov/FloorDocs/UniwebDocs/pdf/session/2027tentative_calendar.pdf | entered (Speaker publishes the official calendar Jan 6) |
+| NV | Feb 1 | May 31 (day 120) | day 68 Apr 9, day 79 Apr 20 (house of origin), day 103 May 14, day 110 May 21 (83rd's JSR 14.3) | Feb 1; May 31; origin Apr 20 | leg.state.nv.us NELIS 84th2027; archive.leg.state.nv.us/Session/83rd2025/Docs/83_JSR.pdf | rule (second-house days differ in How's calendar, below) |
+| NH | Jan 6 | none (joint rules: by Jun 30) | Jan 15 last day to introduce House bills | Jan 6; Jun 30 | gc.nh.gov House Record 2026 No. 18 | rule; 2027 schedule not published |
+| NJ | Jan 12 (second year) | session ends Jan 11, 2028 | none | 2028-01-11 | njleg.state.nj.us/constitution | rule |
+| NM | Jan 19 | Mar 20 (60 days) | | Jan 19; Mar 20 | nmlegis.gov/Publications/SocialCalendar.htm | rule |
+| NY | Jan 6 | not published | budget due Feb 1 | data/session_calendar.json (empty) | nyassembly.gov/leg/calendar/ (2027 not posted) | not published (December/January): add "2027" to data/session_calendar.json |
+| NC | Jan 13 (organize); business Jan 27 | none (adjournment resolution) | crossover by resolution | Jan 13; Dec 31, 2028 | ncleg.gov G.S. 120-11.1 | rule |
+| ND | Jan 5 | **Apr 30** (day 80, planned) | Feb 26 crossover; Apr 7 second-house committees | Apr 30 (entered; rule gave May 1) | ndlegis.gov/.../27.9116.01000.pdf ("2027 Legislative Deadlines") | entered |
+| OH | Jan 4 | none (all year) | | Jan 4; Dec 31, 2028 | R.C. 101.01 | rule |
+| OK | Feb 1 (Jan 5 organizational day) | by May 28 | Mar 25 / May 6 third-reading deadlines | Feb 1; May 28 | okhouse.gov/leg_deadlines | rule |
+| OR | **Jan 19** (Tuesday after MLK Day, ORS 171.010) | limit day 160: Jun 27 | chamber deadlines not set | Jan 11; Jun 25 | oregonlegislature.gov ORS 171; Const. art. IV sec. 10 | differs (below) |
+| PA | Jan 5 | Nov 30, 2028 | session days not out | Jan 5; 2028-11-30 | Const. art. II sec. 4 | rule |
+| RI | Jan 5 | none (June in practice) | | Jan 5; Jun 20 fallback | rilegislature.gov Const. art. VI sec. 3 | rule; no end is published |
+| SC | Jan 12 | May 13 (2nd Thursday in May) | | Jan 12; May 13 | scstatehouse.gov Code 2-1-180 | rule |
+| SD | Jan 12 | Mar 11 (LD 37); veto day Mar 31 (LD 38) | Feb 23 crossover; Feb 3 individual bills | Jan 12; Mar 11; veto day Mar 29 | mylrc.sdlegislature.gov/api/Documents/306608.pdf (calendar "2027 B", adopted 2026-03-11) | rule for the end; veto day differs (below) |
+| TN | Jan 12 | none (late April in practice) | | Jan 12; Apr 25 fallback | Const. art. II sec. 8 (official sites blocked) | rule; nothing readable |
+| TX | Jan 12 | May 31 (day 140) | House 2nd-reading deadline day 122 (May 13) by the 90th's rules | Jan 12; May 31; May 13 | tlc.texas.gov/docs/legref/Dates-of-Interest.pdf | rule; rule deadlines published early 2027 |
+| UT | Jan 19 | Mar 5 (day 45) | Mar 2 house of origin; Mar 25 governor | Jan 19; Mar 5 | le.utah.gov/sessionSchedule/sessdates.jsp | rule |
+| VT | Jan 6 | none | crossover not dated yet | Jan 6; May 15 fallback | legislature.vermont.gov/home/noteworthy/legislative-schedule | rule; crossover expected January |
+| VA | Jan 13 | 30-day limit (46 by custom); adjournment and crossover set Jan 13 | prefiling ends Jan 13 | Jan 13; Feb 27; crossover Feb 9; reconvened Apr 7 | dls.virginia.gov/pubs/calendar/cal2027_1.pdf | not published (cal2027_2.pdf about Jan 13-14) |
+| WA | Jan 11 | Apr 25 (105 days) | cutoffs adopted in January | Jan 11; Apr 25 | Const. art. II sec. 12 (leg.wa.gov unreachable) | rule; cutoffs not published |
+| WV | Jan 13 | Mar 13 (day 60) | day 50 crossover Mar 3 | Jan 13; Mar 13; Mar 3 | wvlegislature.gov calendar (2027 not out) | rule; calendar expected at session start |
+| WI | Jan 4 (2025 SJR 1) | floor periods set by joint resolution | | Jan 4; Apr 15, 2028 fallback | docs.legis.wisconsin.gov/2025/related/enrolled/sjr1 | rule; schedule expected January |
+| WY | Jan 12 | **Mar 10** (day 38, tentative) | Feb 10 house of origin third reading | Mar 10 (entered; rule gave Mar 4) | wyoleg.gov/docs/SessionSchedule.pdf | entered |
+| US | Jan 3 (Amendment XX) unless a law sets another day | Jan 3, 2029 | calendars not out | Jan 3 | archives.gov amendments 11-27 | rule; watch for a law moving Jan 3 (a Sunday) |
+
+## Rules that look wrong for 2027 (not changed; the owner decides)
+
+- **Oregon** (`opens`, states/or/profile.js): the odd-year session is set as the second Monday of January (Jan 11, 2027),
+  but ORS 171.010(1) convenes it "on the Tuesday after the holiday for Martin Luther King, Jr.'s Birthday" (Jan 19, 2027;
+  the second Monday is the organizational day). The end, opens + 165, gives Jun 25; the 160-day limit is Jun 27.
+- **Colorado** (`opens`): second Wednesday (Jan 13), but HJR26-1031 convenes 2027 on Monday, Jan 11. The profile has no
+  per-year opening day; the end is entered (May 10).
+- **South Dakota** (`vetoDay`): end + 18 gives Mar 29; the adopted calendar's veto day is Wednesday, Mar 31. No per-year
+  setting exists for it.
+- **Nevada** (comment, How's calendar): the second-house deadlines are days 102 and 109 in the profile and NOTES.md; the
+  83rd session's Joint Standing Rule 14.3(3), (4) say the 103rd and 110th days (days 68 and 79 match). The 84th re-adopts
+  its rules in February.
+- **Alabama** (`sessionEnds` fallback): opens + 98 is an estimate; the legal limit is 105 calendar days.
+- **Maine** (`adjourns` fallback): odd years fall back to June 18 (2025's third Wednesday), even years to April 15; the
+  statute's third Wednesday of June is June 16 in 2027 (entered).
+- **Most states' watchlist "By the end of the session" group** reads data/<st>/session_calendar.json, which only New York
+  has; elsewhere it uses past sessions' last floor votes ("usually ends between ..."), not `dated`. Profiles' `dated`
+  drives governors' deadlines, "passed both houses" deadlines, the notice and How's calendar.
+- Crossover dates published for 2027 that no profile uses (no `originDeadline`): MD Mar 22, ND Feb 26, SD Feb 23, UT
+  Mar 2, WY Feb 10, MS Feb 11, CO Mar 17, IA funnels Mar 5/Apr 2, OK Mar 25.

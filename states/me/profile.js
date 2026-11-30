@@ -48,7 +48,8 @@ const STATE = {
   // session runs into June of the odd year (the law sets the third Wednesday; it's often extended), its second from the
   // Wednesday after the first Tuesday of January to April of the even year. `dated` holds each session's actual last day,
   // `vetoDay` the day the Legislature came back for vetoes and held bills (add each year's).
-  dated: { 2023: "2023-07-26", 2024: "2024-04-18", 2025: "2025-06-25", 2026: "2026-04-14" },
+  // (2027: the statutory adjournment the Legislature's site gives, June 16; replace it with the actual last day.)
+  dated: { 2023: "2023-07-26", 2024: "2024-04-18", 2025: "2025-06-25", 2026: "2026-04-14", 2027: "2027-06-16" },
   vetoDays: { 2024: "2024-05-10", 2026: "2026-04-29" },
   convenes(year) {  // the first Wednesday of December of an even year
     const t = new Date(year, 11, 1); t.setDate(1 + ((3 - t.getDay() + 7) % 7));

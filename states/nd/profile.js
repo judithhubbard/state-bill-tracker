@@ -49,7 +49,8 @@ const STATE = {
   // for at most 80 legislative days (to late April or early May). `dated` holds each session's last floor day (add each
   // new one). The Legislative Management or the governor can call special sessions in between.
   opened: { 2019: "2019-01-03" },
-  dated: { 2023: "2023-04-29", 2025: "2025-05-02" },
+  // (2027: day 80 in the Legislative Council's "2027 Legislative Deadlines", April 30; replace it with the actual last day.)
+  dated: { 2023: "2023-04-29", 2025: "2025-05-02", 2027: "2027-04-30" },
   opens(year) {
     if (STATE.opened[year]) return STATE.opened[year];
     const t = new Date(year, 0, 1); t.setDate(1 + ((1 - t.getDay() + 7) % 7) + 1);

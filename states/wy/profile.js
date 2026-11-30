@@ -48,7 +48,9 @@ const STATE = {
   // A general session in odd years opens the second Tuesday of January and lasts at most 40 legislative days (early
   // March); a budget session in even years opens the second Monday of February and lasts at most 20 (early March)
   // (Wyoming Constitution, Art. 3, sec. 6, and W.S. 28-1-101). `dated` holds a year whose last day differs.
-  dated: { 2024: "2024-03-08", 2025: "2025-03-06", 2026: "2026-03-06" },
+  // (2027: day 38 of the Legislature's tentative session schedule, "Potential Veto Overrides/Adjourn by Midnight", March
+  // 10; replace it with the actual last day.)
+  dated: { 2024: "2024-03-08", 2025: "2025-03-06", 2026: "2026-03-06", 2027: "2027-03-10" },
   nth(year, month, weekday, nth) {
     const t = new Date(year, month - 1, 1); t.setDate(1 + ((weekday - t.getDay() + 7) % 7) + 7 * (nth - 1));
     return `${year}-${String(month).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;

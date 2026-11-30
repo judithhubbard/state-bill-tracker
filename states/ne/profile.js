@@ -72,7 +72,8 @@ const STATE = {
   // Each session opens the first Wednesday after the first Monday of January: 90 legislative days in odd years (to early
   // June), 60 in even years (to mid-April). `dated` holds each session's last day (add each new one); a year not listed
   // is estimated.
-  dated: { 2023: "2023-06-01", 2024: "2024-04-18", 2025: "2025-06-02", 2026: "2026-04-17" },
+  // (2027: day 90 of the Legislature's tentative calendar, June 4; replace it with the actual last day.)
+  dated: { 2023: "2023-06-01", 2024: "2024-04-18", 2025: "2025-06-02", 2026: "2026-04-17", 2027: "2027-06-04" },
   opens(year) {
     const t = new Date(year, 0, 1); t.setDate(1 + ((1 - t.getDay() + 7) % 7) + 2);
     return `${year}-01-${String(t.getDate()).padStart(2, "0")}`;
