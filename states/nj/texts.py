@@ -81,7 +81,8 @@ def backfill(sessions, minutes):
         main(s, until)
 
 
-def main(session, until=None):
+def main(session, until=None, kinds=("I", "S", "FE")):
+    """kinds: the documents read (states/nj/light.py reads only "I", the sponsor's statement as introduced)."""
     z = zipfile.ZipFile(os.path.join(P.DATA, f"DB{session}_TEXT.zip"))
     docs_path = os.path.join(P.DATA, f"docs_{session}.json")
     docs = json.load(open(docs_path)) if os.path.exists(docs_path) else {}  # address -> the part we keep
@@ -94,7 +95,7 @@ def main(session, until=None):
     amendments = {r["BillType"] + r["BillNumber"] for r in _rows(z, "MAINBILL.TXT") if is_amendment(r, subj.get(r["BillType"] + r["BillNumber"], set()))}
     for r in _rows(z, "BILLWP.TXT"):
         bill, kind, url = r["BillType"].strip() + r["BillNumber"].strip(), r["DocType"].strip(), doc_url(r["Document"])
-        if not (r["BillType"].strip() in ("A", "S") or bill in amendments) or not url or kind not in ("I", "S", "FE"):
+        if not (r["BillType"].strip() in ("A", "S") or bill in amendments) or not url or kind not in kinds:
             continue
         wanted.setdefault(bill, []).append((kind, url, day(r["ModDate"])))
     # Identical bills in the two houses carry the same sponsor's statement: read the text of one of them.

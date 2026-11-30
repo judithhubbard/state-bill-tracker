@@ -1,8 +1,16 @@
 """Alabama's light history (states/light.py, states/LIGHT.md): the regular sessions before the shared window, from ALISON's
 GraphQL endpoint (no robots.txt; fetch.py's pace, a second apart) with fetch.py's own read_bills() and read_history():
 the session's bills (one request) and its whole history (a few pages), so about a minute a session. Left out: the
-Budget Isolation Resolutions' and passages' roll calls (the converter reads stages from the history lines), texts and
-introduced versions. The older years' wording goes through convert.py's old_wording() (written for 2023's)."""
+Budget Isolation Resolutions' and passages' roll calls (the converter reads stages from the history lines) and the
+introduced PDFs. The older years' wording goes through convert.py's old_wording() (written for 2023's).
+
+"What it does" (2026-11-29): each bill's newest text, twenty to a request (fetch.py's read_texts(), about 50-60 requests
+a session; texts_raw.json.gz is about 15 MB), which the converter reads as for the window's years: the summary is the
+act's "Relating to ..." title, "What it does" the act's summary for a law (2022 on) or the Legislative Services Agency's
+synopsis where the newest text is the introduced one (most bills that died). A bill that passed a house has only its
+engrossed or enrolled text, with no synopsis (its introduced PDF isn't read): its title stands. These years' texts glue
+each line number to the line ("8SYNOPSIS: ..."): fetch.py's glued() takes them off. what() gives the same for files
+already written (`python3 states/light.py --what al`), without the summary."""
 import os, sys
 from states import window as W
 
@@ -28,5 +36,28 @@ def fetch(session, data):
         print(f"al {session}: no bills", flush=True)
         return False
     F.read_history(s, folder, state)
+    texts = F.read_texts(s, folder, bills)
     F.save(state, os.path.join(folder, "state.json"))
+    if not texts:
+        print(f"al {session}: some texts not read (written without their \"What it does\")", flush=True)
     return bool(state.get("bills") and state.get("history"))
+
+
+def what(session, data):
+    """{bill: "What it does"}: the act's summary, else the synopsis, else the act's long title. (states/light.py calls it
+    after fetch() too, when the texts are already in the folder: no second download.)"""
+    folder = os.path.join(data, str(session))
+    if not os.path.exists(os.path.join(folder, "texts.json")) and not fetch(session, data):
+        return {}
+    from states.al import fetch as F
+    from states.al import convert as C
+    bills = F.load(os.path.join(folder, "bills.json")) or {}
+    texts = F.load(os.path.join(folder, "texts.json")) or {}
+    out = {}
+    for b in bills.get("bills") or []:
+        p, tx = b["instrumentNbr"], texts.get(b["instrumentNbr"]) or {}
+        t = (b.get("actSummary") or "").strip() or (C.synopsis_text(tx["synopsis"]) if tx.get("synopsis") else "") \
+            or tx.get("title") or ""
+        if t:
+            out[p] = t
+    return out
