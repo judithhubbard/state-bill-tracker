@@ -76,3 +76,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   CommitteeMembers.txt gives each PersonID (its third column: "H43|51|377257|902|..."; member pages show the same file, or
   nophoto.jpg). Members on no committee have none this way. photos.py checks them 11 seconds apart (600 seconds a run, so
   the first copy takes a few runs) and monthly after that.
+- **Light history's "What it does" (2026-11-29):** states/nh/light.py's what() reads the OLS analysis of each 2015-2022
+  bill (fetch.py's fetch_text(), id = LSR number + year, one page a bill at the 11-second delay; checked on HB 394 and
+  SB 50 of 2015). About 900-1,100 bills a session year: 3 hours locally, allow 4-5 hours from GitHub, so about one year a
+  run; it stops after 290 minutes and resumes. Run `gh workflow run light-history.yml -f state=nh -f what=true` again
+  until every year's file has "whatAdded" (about 8 runs).

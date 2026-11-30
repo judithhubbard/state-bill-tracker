@@ -53,6 +53,10 @@ in CLAUDE.md's launch checklist.
   wvlegislature.gov to answer; NC (LAD summaries, 2 s delay), TX, MN, WA (bill reports),
   UT (General Description in the text); also Montana's full titles (one PDF a bill, 10 s delay: about 5 hours a session).
   Each could bring its older years from title-only recall (44-79%) to 83-95%.
+  AL, NJ, NH (2026-11-29): written, to run on GitHub: `light-history.yml -f state=al -f redo=true` (minutes),
+  `-f state=nj -f what=true` (2-3 hours a session), `-f state=nh -f what=true` (about one year a run, ~8 runs). Skipped,
+  with reasons in states/LIGHT.md: KS (old archive gone), MO (small gain, 20 s delay), PA (light titles already long),
+  NE (no gain), AR, IA, MT (titles already find what the site finds; MT's full titles not worth 5 hours a session).
   Rhode Island (2026-11-29): written, the Legislative Council's explanations from webserver.rilegislature.gov; run
   `gh workflow run light-history.yml -f state=ri -f what=true` (about 4 hours; run again if it stops). Oklahoma: its
   site bars robots, so LegiScan in December 2026 only (legiscan.py's `read_old_texts()`, laws first, about 7,500 of the

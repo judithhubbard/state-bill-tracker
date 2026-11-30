@@ -88,3 +88,12 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   older sessions, which leaves them unpaired, never wrongly paired). Compare laws per year before and after.
   `STATE.endedNote()` reads only the lead's own lines (a paired companion's "Indefinitely postponed" isn't the record's).
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** the second house's passage "(as amended)" with no "Concur In and Adopt" or conference report adopted by both (`amended_by`); `conf` from "Non Concur and Appoint Conference Committee", "Accede", reports. 3 in 2024 (1 in conference), 1 in 2025 (1); HB 602 of 2025 is two companions each passed by its own house, left unmarked; checked HB 85, HB 152 of 2024, SB 5 of 2025.
+- **Light history's "What it does" (2026-11-29):** states/al/light.py now also reads each bill's newest text (fetch.py's
+  read_texts(), 20 a request: about 60 requests and 3 minutes a session), so the converter gives the light records the
+  summary the site's sessions have (the act's "Relating to ..." title) and, for records without one, the act's summary or
+  the synopsis as `what`. 2015-22's texts glue each line number to its line ("8SYNOPSIS: ...", or at the line's end in
+  some): `glued()` in fetch.py takes them off (texts with tabs, 2023 on, are untouched: 2024-26's texts.json unchanged).
+  Tried locally on 2015 (file not committed): 975 of 1,021 records got a summary; the texts also mark 7 bills as
+  constitutional amendments (HB 51, HB 184, SB 25, SB 35, SB 70, SB 172, SB 421), which were laws before: 329 -> 322 laws,
+  as the conventions say (amendments stop at stage 3). Issue matches in 2015 87 -> 99. Needs the redo above:
+  `gh workflow run light-history.yml -f state=al -f redo=true` (all eight sessions, about 5 minutes each).
