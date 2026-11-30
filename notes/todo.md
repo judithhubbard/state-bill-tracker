@@ -154,7 +154,13 @@ in CLAUDE.md's launch checklist.
   text (needs omnibus laws' full texts; Minnesota's statute pages list each section's session-law chapter, cheap there),
   committee reports or conference reports listing bills folded in, and summaries saying "incorporates HB ..."; (3) done
   2026-11-29: a bill whose history says it went into another (law or not) reads "Now part of HB148", is news that day on
-  the Watchlist tab and /your-bills/, and its panel and card show that bill as a row to open in place and star. Left: bills
+  the Watchlist tab and /your-bills/, and its panel and card show that bill as a row to open in place and star. (1) done
+  2026-11-30: states/omnibus.py marks budget and omnibus bills (tag "Omnibus bill"), a law's panel lists the bills that
+  went into it, Statistics' odds note counts them. (2) partly done 2026-11-30: Minnesota's omnibus summaries' "[H.F. 764]"
+  (states/mn/folded.py), WV's "amendment to include the provisions of S.B.300 adopted", Congress's "incorporated this
+  measure in". Left: text containment; omnibus rules for states with none yet (DE, HI, IA, ID and others: read their
+  budget titles); Minnesota's special-session summaries cite nothing; a summary of a version other than the law's own
+  year is skipped (SF 2511 of 2026, the liquor omnibus, from a 2025 summary). Left: bills
   marked only by a law's list, a summary or PART_OF have no day, so no news (status words only); a summary saying a bill
   went into one that isn't a law isn't read (only history lines).
 - **Twin bills in other states** (Virginia 2026-11-26; TX, MD, FL, AL done 2026-11-29: states/twins.py, each state's

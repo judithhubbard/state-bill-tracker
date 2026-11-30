@@ -738,8 +738,29 @@ notes before changing its code. Shared notes on the LegiScan states are in state
   as a decision), so the state's Watchlist tab and /your-bills/ (status rows' words and news, bill_labels()) say the same.
   `partHead()` (panel and watchlist card, a law's too) shows the bill it went into as a Bills-list row that opens in place,
   with its star (`.foldrow`). VA 2024: 44 such bills, 2026: 26 (HB688 -> HB148); CT 2023: 4; NE 2025: 3.
-  Text containment (a dead bill's text inside a law's) isn't done: summaries are cut at ~4,000 characters and omnibus texts
-  aren't downloaded; MN's statute pages' history ("2023 c 62 art 4 s 124") would be the way.
+  **More sources (2026-11-30, the owner):** a law's summary naming where each part came from: Minnesota's House Research
+  and Senate summaries of omnibus bills ("... statute of limitations for arson ... [H.F. 764]", "(SF 2393)"; states/mn/
+  folded.py, the profile's `part_of_cited()`, read through `PO.fixed_for()` beside PART_OF, kind "cited"): only a
+  summary dated in the law's own year, of the law itself or a companion about the same thing (S.F. 200 of 2023 was a
+  judiciary bill, its companion H.F. 447 became a revisor's bill), the cited bill's own description sharing a word with
+  the words around the citation (a staff slip, "[H.F. 1803]" for 1083), and never chained through (a summary names where
+  one part came from, not the whole bill). 2023-24: 104 bills (S.F. 2909, the 2023 public safety omnibus, 61; S.F. 4097
+  22), 2025-26: 21; read against the enacted text of chapters 52 (2023), 114 (2024) and 35 (2025): 19 of 20 sampled found.
+  A law's own history naming an amendment that put another bill's provisions in it (WV "Floor amendment to include the
+  provisions of S.B.300 adopted": `INCLUDES`), and Congress's "Senate incorporated this measure in H.R. 2670" (`LINE`).
+  Searched every state's summaries and history lines for "incorporates HB", "contains the provisions of", "as amended to
+  include": nothing else reliable (NY, KS, US, WV summaries use "incorporate" about other things). The law's panel lists
+  them, "Bills that became law inside it" (or "Bills now part of it": `foldedBlock()`, ten rows, the rest folded), and
+  Statistics' odds note counts them (outcomes()' ninth count: "N bills that stopped became law inside a larger bill").
+  data_check LOOKs at counts by source. Text containment (a dead bill's text inside a law's) isn't done.
+- **Budget and omnibus bills (2026-11-30, the owner):** `states/omnibus.py` marks a record `omnibus` (rows' flags & 32768,
+  tracker.html's `b.omnibus`) from its title only, precision first: the state's budget and implementing bills, "omnibus"
+  naming the bill itself, Minnesota's "... finance and policy bill", Congress's appropriations packages, NDAA and bills
+  with 60 or more CRS sections; per-state wording in `STATE`, California's "Budget Act of 2023." placeholders and
+  Illinois's "-TECH" shells left out. A converter's `budget` flag alone isn't enough (most set it on any appropriation).
+  The panel's tag "Omnibus bill" (with a tip; `OMNIBUS_TIP`) in place of "Budget bill"; its parts (Congress's sections,
+  "Its main parts", "Every section") are bill_parts()'s, as before. data_check LOOKs at each session's count and a few
+  titles.
 - **Identical House and Senate bills as one record (Virginia 2026-11-26; Texas, Maryland, Florida, Alabama 2026-11-29):**
   `states/twins.py` (choose(), merge_twins(), merged(), same_title_pairs()) joins a pair the state's own record names: TX's
   companions field ("Identical", both ways, one partner each), MD's CrossfileBillNumber, FL's substitution lines and

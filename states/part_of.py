@@ -18,7 +18,8 @@ of HB148" (its status, and its news on that day), with the bill it went into to 
 import re
 
 LINE = re.compile(
-    r"\b(?:incorporated (?:in|into)|(?:language|provisions|contents|substance|text|parts?)(?: of (?:this|the) (?:bill|measure))?"
+    # (Congress: "Senate incorporated this measure in H.R. 2670 as an amendment.")
+    r"\b(?:incorporated (?:(?:this|the) (?:measure|bill|text of this measure) )?(?:in|into)|(?:language|provisions|contents|substance|text|parts?)(?: of (?:this|the) (?:bill|measure))?"
     r"(?: (?:was|were|is|are))? (?:included|incorporated|inserted|placed|amended) (?:in|into)|amended into|rolled into|folded into|for final disposition(?: of [a-z ]+?)?,? see|"
     # (Virginia's committees: "Incorporated by Courts of Justice (HB1912-Reaser)".)
     r"incorporated by [A-Za-z &,.'-]{3,60}? \()"
@@ -32,6 +33,10 @@ SUMMARY = re.compile(
     r"(?:have been|has been|were|was|are) (?:included|incorporated) in(?:to)? (?:enacted )?(?:\d{4} )?((?:[HS]B|[HS]F|Bill) ?[\d-]+)\b", re.I)
 # A law's own summary naming the bills it took in (Nebraska's omnibus bills: "also adds LB55, LB57, ... and LB627 to LB261").
 ADDS = re.compile(r"\badds ((?:LB ?\d+[A-Z]?,? (?:and )?){2,})to (LB ?\d+[A-Z]?)\b")
+# A law's own history naming a bill whose provisions an adopted amendment put in it (West Virginia: HB 2026 of 2025, the
+# budget, "Floor amendment to include the provisions of S.B.300 adopted (voice vote)"; HB 2347, "Com. amendment including
+# provisions of SB761 adopted").
+INCLUDES = re.compile(r"\bamendment (?:to include|including) (?:the )?provisions of ((?:[HS]\.?\s?[BF]\.?|LB)\s?\d+)\b[^.;]*\badopted", re.I)
 # Lines about something other than the bill: Alaska's fiscal notes ("FN1: (MVA) INCORPORATED INTO SB 154"), amendments.
 NOT = re.compile(r"^\s*FN\s?\d|fiscal note|\bamendment\b[^.]{0,40}(?:incorporated|included)|^\s*(?:floor |committee )?amendment", re.I)
 # Distinctive words, for checking a record line's law is about the same thing: Connecticut writes "INCORPORATED IN" when a
@@ -58,6 +63,17 @@ def statements(folder, session):
     return {n: v.get("statement") or "" for n, v in raw.items() if isinstance(v, dict)}
 
 
+def fixed_for(P, session):
+    """What a state's profile adds for the session, {number: [the law's number, the source, (its kind)]}: PART_OF, each with
+    its source, and what the profile's part_of_cited(session) reads from the state's own documents (Minnesota's summaries of
+    omnibus laws naming the bills each part came from: states/mn/folded.py), kind "cited"."""
+    fixed = dict((getattr(P, "PART_OF", {}) or {}).get(session) or {})
+    more = getattr(P, "part_of_cited", None)
+    for k, v in ((more(session) or {}) if more else {}).items():
+        fixed.setdefault(k, v)
+    return fixed
+
+
 def targets(recs, fixed=None, number=None, texts=None):
     """{record index: (the index of the bill it went into, the day its own history says so (YYYY-MM-DD) or "", the source:
     "fixed", "adds", "summary" or "line")}, whatever became of that bill. fixed: the profile's PART_OF for the session;
@@ -80,11 +96,16 @@ def targets(recs, fixed=None, number=None, texts=None):
                 if by.get(key(m.group(2))) == j:
                     for n in re.findall(r"LB ?\d+[A-Z]?", m.group(1)):
                         taken.setdefault(key(n), j)
+        for v in r["vers"]:
+            for a in v["actions"]:
+                for m in INCLUDES.finditer(a[1] or ""):
+                    taken.setdefault(key(m.group(1)), j)
     out = {}
     for i, r in enumerate(recs):
         if r["stage"] >= 4 or "const" in (r["topics"] or []):
             continue
-        target, day, src = next((by.get(key(fixed[key(n)][0])) for n in r["nums"] if key(n) in fixed), None), "", "fixed"
+        hit = next((fixed[key(n)] for n in r["nums"] if key(n) in fixed), None)
+        target, day, src = (by.get(key(hit[0])) if hit else None), "", (hit[2] if hit and len(hit) > 2 else "fixed")
         if target is None:
             target, src = next((taken[key(n)] for n in r["nums"] if key(n) in taken and taken[key(n)] != i), None), "adds"
         if target is None:
@@ -121,7 +142,9 @@ def targets(recs, fixed=None, number=None, texts=None):
     for i in list(out):
         j, day, src = out[i]
         seen = {i}
-        while j in out and j not in seen and recs[j]["stage"] != 5:
+        # (Not through a bill a summary names as the source of one part: Minnesota's H.F. 1082 of 2025 gave H.F. 2432 its
+        # victims' services money, not its correctional industries article.)
+        while j in out and j not in seen and recs[j]["stage"] != 5 and out[j][2] != "cited":
             seen.add(j)
             j = out[j][0]
         if j != i:

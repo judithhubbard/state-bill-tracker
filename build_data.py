@@ -1586,7 +1586,7 @@ def part_of(recs, session):
     index: [the bill not (yet) a law it went into, that day]}): states/part_of.py's find() and into()."""
     from states import part_of as PO
     own = getattr(P, "part_of_number", None)
-    found = PO.targets(recs, (getattr(P, "PART_OF", {}) or {}).get(session), own and (lambda t: own(t, session)), PO.statements(P.DATA, session))
+    found = PO.targets(recs, PO.fixed_for(P, session), own and (lambda t: own(t, session)), PO.statements(P.DATA, session))
     return PO.find(recs, found=found), PO.into(recs, found=found)
 
 
@@ -1709,12 +1709,14 @@ def trends(loaded, titles_only=False):
     return out
 
 
-def outcomes(recs):
+def outcomes(recs, inside=()):
     """Counts per topic: [bills, passed both houses or further, signed, vetoed, passed one house only, laws that are two
     of the state's own law numbers (Virginia's identical House and Senate bills, each pair one record: "twinLaws"), pairs
-    made one record (states/twins.py), pairs both vetoed (one veto here, two in the state's own count: "twinVetoes")]."""
-    out = defaultdict(lambda: [0, 0, 0, 0, 0, 0, 0, 0])
-    for r in recs:
+    made one record (states/twins.py), pairs both vetoed (one veto here, two in the state's own count: "twinVetoes"),
+    bills whose contents became law inside a larger bill (inside: their record indices, part_of()'s; counted where they
+    stopped, the Statistics tab's note says so)]."""
+    out = defaultdict(lambda: [0, 0, 0, 0, 0, 0, 0, 0, 0])
+    for i, r in enumerate(recs):
         if r.get("shell"):  # Illinois's shell bills, as in insights()
             continue
         for t in ["all"] + r["topics"]:
@@ -1727,6 +1729,7 @@ def outcomes(recs):
             c[5] += r.get("twinLaws") or 0
             c[6] += "twinLaws" in r
             c[7] += r.get("twinVetoes") or 0
+            c[8] += i in inside
     return dict(out)
 
 
@@ -2803,7 +2806,7 @@ def compute(prev=None):
     # bills a year, against nearly every bill since 2024, so titles plus summaries would make every subject look like it rose.)
     titles_only = any("summary" in LIGHT_LACKS[s] or sum(1 for r in light[s][0] if r["summary"]) < len(light[s][0]) / 2
                       for s in light)
-    summary = {s: outcomes(sdone[s][0]) for s in sdone}
+    summary = {s: outcomes(sdone[s][0], part_of(sdone[s][0], s)[0] if s in done else ()) for s in sdone}
     if CYCLE:
         LIGHT.update({cyc(s) for s in light if all(cyc(x) != cyc(s) for x in done)})
         cdone, chist = to_cycles(sdone, shist)
@@ -2935,9 +2938,12 @@ def compute(prev=None):
         was = prev.get(session) or {}
         sims = was["sims"] if was.get("simIn") == sim_in else similar_bills(recs)
         pof, pin = part_of(recs, session)
+        # Budget and omnibus bills (states/omnibus.py): flags & 32768.
+        from states import omnibus as OM
+        omni = OM.find(recs, STATE)
         steps = real_steps(session, recs, current)
         for i, r in enumerate(recs):
-            flags = (r["local"] and 1) | (r["senDeleg"] and 2) | (r["budget"] and 4) | (r["asmDeleg"] and 8) | (r["passedS"] and 16) | (r["passedA"] and 32) | (["", "person", "org", "naming"].index(r["narrow"]) << 6 if r["narrow"] != "place" else 512) | (256 if r.get("shell") else 0) | (1024 if r.get("ballot") else 0) | (2048 if r.get("lapsed") else 0) | (4096 if r.get("passedAgain") else 0) | (8192 if r.get("differ") else 0) | (16384 if r.get("conf") else 0)
+            flags = (r["local"] and 1) | (r["senDeleg"] and 2) | (r["budget"] and 4) | (r["asmDeleg"] and 8) | (r["passedS"] and 16) | (r["passedA"] and 32) | (["", "person", "org", "naming"].index(r["narrow"]) << 6 if r["narrow"] != "place" else 512) | (256 if r.get("shell") else 0) | (1024 if r.get("ballot") else 0) | (2048 if r.get("lapsed") else 0) | (4096 if r.get("passedAgain") else 0) | (8192 if r.get("differ") else 0) | (16384 if r.get("conf") else 0) | (32768 if i in omni else 0)
             vers = [[v["p"], S(v["sponsor"]), v["cosp"], S(v["statusDesc"]), S(v["committee"]),
                      [[a[0].replace("-", ""), S(a[1])] for a in v["actions"]],
                      [S(n) for n in v["cosponsors"]] if session >= current else [], v.get("district") or 0,
