@@ -3536,6 +3536,18 @@ function aheadLine(b, inComm) {
   const E = F.suspense[h]?.[h === origin ? "own" : "other"], past = E && Object.keys(E.days).sort().pop();
   return past ? `<p class="when">If it passes, it goes to Appropriations next, which decides most bills that cost money in one hearing in ${monthPart(E.days[past])}.</p>` : "";
 }
+// New York: a standalone bill whose idea is in an enacted budget bill's Part (DATA.moneyFacts.inBudget, states/ny/money.py's
+// in_budget(): its act clause's subject word for word one of the Part's; about 98% right when read, 2023-26). Returns
+// {num, part, html} ("A similar measure is in the enacted budget (Part HH of S3006C, signed May 9, 2025): establishes
+// ..."), or null.
+function budgetMatch(b) {
+  const M = DATA.moneyFacts?.inBudget;
+  const e = M && b.nums.map((n) => M[n]).find(Boolean);
+  if (!e) return null;
+  const [num, part, line, signed] = e;
+  const html = `<p class="t" data-inbudget>A similar measure is in the enacted budget (Part ${esc(part)} of ${esc(num)}${signed ? `, signed ${fmtDate(signed)}` : ""}): ${esc(line.replace(/;.*$/, ""))}.</p>`;
+  return { num, part, html };
+}
 // The money step's rows in "who to write to" (taGroups()), from moneyStep()'s specs; and the people they cover.
 function moneyRows(b, money, opp, P, mine) {
   const out = [], Ls = DATA.contacts?.leaders || {}, C = DATA.contacts?.committees || {};
@@ -3855,6 +3867,13 @@ function planFor(b, stance = "support") {
   }
   // The money step ahead, for a bill still before a policy committee (California's fiscal bills: aheadLine()).
   if (live && b.stage <= 2 && !money) what += aheadLine(b, inComm);
+  // Its idea in an enacted budget (New York, budgetMatch()): that, instead of the step; a supporter has nothing left to ask.
+  const inBudget = live && b.stage <= 2 && !b.partOf ? budgetMatch(b) : null;
+  if (inBudget) {
+    what = inBudget.html + `<p class="when">${opp ? "Changing it now would take a new bill." : "If it does what this bill would, the push for this bill is over: a budget's Part is law."}</p>`;
+    notes.length = 0;
+    money = opp ? { season: "inBudget", rows: [{ who: "reps", ask: ["", `introduce a bill to change Part ${inBudget.part} of ${inBudget.num}`], role: "Represent you, and can introduce a bill to change it." }] } : null;
+  }
   // A step taken while the Legislature wasn't meeting isn't progress (interimNote()); and what the break means for it.
   const gap = interimNote(b);
   if (gap?.row && !stalled && !stopped) what += `<p>${esc(gap.row)}</p>`;
@@ -3876,7 +3895,7 @@ function planFor(b, stance = "support") {
       ? `The session ended December 31, ${y2}. ${where} It would have to be reintroduced.`
       : `Floor votes for this session ended ${fmtDate(lv)}. ${where} ${STATE.diesAfterFloor ? DIES(y2, b) : `It can move only if lawmakers return for a special session; otherwise it dies December 31, ${y2}.`}`;
   } else if (notes.length) reason = notes.join(" ");  // shown when there's no one to ask (the decider sponsors it)
-  return { what, gov, govAlso, notes, due, book, actionable, opp, reason, leaderFirst, money };
+  return { what, gov, govAlso, notes, due, book, actionable, opp, reason, leaderFirst, money, quiet: !!inBudget && !opp };
 }
 
 // Support or oppose, for the asks: from the watchlist if the bill is starred, else as last
@@ -4174,6 +4193,8 @@ function taGroups(b, stance) {
   // (A decided bill too, when someone is asked something: a vetoed or dead bill's sponsors, "reintroduce it next session";
   // 2026-11-25, the owner: their cards were laid out open, unlike an open bill's rows.)
   if (!plan || (!plan.actionable && !plan.book.entries().some((e) => e.asks.length))) return [];
+  // (Its idea already law in the budget, and the visitor isn't against it: nobody to ask.)
+  if (plan.quiet) return [];
   const people = DATA.contacts?.people || {};
   const infoOf = (name, house) => people[name] || Object.entries(people).find(([n]) => lastName(n) === lastName(name) && (LEGS.find((L) => L.name === n)?.house || house) === house)?.[1] || {};
   const P = (name, house) => ({ name, house, info: infoOf(name, house) });
@@ -4188,7 +4209,7 @@ function taGroups(b, stance) {
   const isMoney = (st) => mon.length > 0 && commKey(st.v.committee) === commKey(STATE.moneyCommittees?.[st.h]);
   // In committee in each house at once (a record joining both houses' bills, 2026-11-30, the owner: "Why is the House
   // committee next but not the Senate? Weird to have two 'the chair's"): each house's committee rows, labeled with the house.
-  const allComms = now?.step === "comm" && now.v && !plan.gov ? bothComms(b, R).map((l) => ({ h: l.h, v: l.v })) : [];
+  const allComms = now?.step === "comm" && now.v && !plan.gov && plan.money?.season !== "inBudget" ? bothComms(b, R).map((l) => ({ h: l.h, v: l.v })) : [];
   const commSteps = allComms.filter((st) => !isMoney(st)), twoComms = allComms.length > 1;
   for (const [ci, st] of commSteps.entries()) {
     const at = out.length, hp = twoComms ? `${HOUSE[st.h]} ` : "";
@@ -4252,7 +4273,8 @@ function taGroups(b, stance) {
   const have = new Set(out.flatMap((g) => g.people.map((p) => `${p.house}:${lastName(p.name)}`)));
   // (Before the budget passes, the money committees' chairs aren't asked to schedule it: the budget decides.)
   if (mon.length) for (const h of BOTH) { const c = DATA.contacts?.committees?.[`${h}:${commKey(STATE.moneyCommittees?.[h])}`]?.chair; if (c) have.add(`${h}:${lastName(c)}`); }
-  for (const p of plan.book.entries().filter((e) => e.asks.length)) {
+  // (Its idea already law in the budget: only the new bill to change it is asked for.)
+  for (const p of plan.money?.season === "inBudget" ? [] : plan.book.entries().filter((e) => e.asks.length)) {
     if (have.has(`${p.house}:${lastName(p.name)}`)) continue;
     const r = p.roles[0] || "", ask = p.asks.join("; ").replace(/ \(you sponsor it\)/g, "").replace(/your committee's agenda/g, "the committee agenda");
     const L = DATA.contacts?.leaders?.[p.house];
@@ -4436,7 +4458,7 @@ function nextSteps(b, bare = false) {
   }
   plan.book.ifSupport = !side;
   // (Its contents in an omnibus bill still moving, plan.via: its own road stopped; where it went, then that bill's step.)
-  const R = roadOf(b, !plan.actionable || !!plan.via), head = plan.actionable && !plan.via ? nextHead(b, R.now) : "";
+  const R = roadOf(b, !plan.actionable || !!plan.via), head = plan.actionable && !plan.via && !plan.what.includes(' data-inbudget') ? nextHead(b, R.now) : "";
   const viaHead = plan.via ? partHead(b) : "";
   let what = plan.what;
   // The step and its date are the block's first line; the plan's own "Next: ..." would say it again.
@@ -4459,7 +4481,7 @@ function nextSteps(b, bare = false) {
   const why = plan.notes.filter((n) => !/^The chair, .+ is a sponsor but hasn't brought it up/.test(n));
   // (In committee in both houses: each committee's name and its own odds, a line per house.)
   const two = plan.actionable && !plan.via && !why.length ? bothComms(b, R) : [];
-  const odds = plan.actionable && !plan.via ? (why.length ? why.map((n) => `<p class="m">${esc(n)}</p>`).join("")
+  const odds = plan.actionable && !plan.via && !plan.what.includes(" data-inbudget") ? (why.length ? why.map((n) => `<p class="m">${esc(n)}</p>`).join("")
     : two.length > 1 ? two.map((l) => { const o = stepOdds(b, { step: "comm", h: l.h, v: l.v }); return `<p class="m"><b>${esc(HOUSE[l.h])} ${esc(commWord(commPlain(l.v.committee)))}${o ? ":" : ""}</b>${o ? ` ${o}` : ""}</p>`; }).join("")
     : stepOdds(b, R.now) && `<p class="m">${stepOdds(b, R.now)}</p>`) : "";
   const who = plan.book.html((plan.gov ? govItem(plan.gov, b) : "") + (plan.govAlso ? govItem(plan.govAlso, b, false) : ""));
@@ -4470,10 +4492,10 @@ function nextSteps(b, bare = false) {
   box.innerHTML = who;
   const items = [...box.children], keys = items.filter((li) => li.classList.contains("key")), rest = items.filter((li) => !keys.includes(li));
   const list = (lis) => `<ul>${lis.map((li) => li.outerHTML).join("")}</ul>`;
-  const lines = plan.actionable ? deciderLines(b, plan) : [];
+  const lines = plan.actionable && !plan.quiet ? deciderLines(b, plan) : [];
   const shownKeys = lines.length ? [] : keys;
   const others = rest.length ? (shownKeys.length || lines.length ? `<details class="others"><summary>Others to contact (${rest.length})</summary>${list(rest)}</details>` : list(rest)) : "";
-  const contacts = (shownKeys.length ? `<div class="mainask">${list(shownKeys)}</div>` : "") + others;
+  const contacts = plan.quiet ? "" : (shownKeys.length ? `<div class="mainask">${list(shownKeys)}</div>` : "") + others;
   // A decided bill (a law, a veto, a bill that died): grey, its outcome and date first.
   if (!plan.actionable) {
     const D = b.dates;
@@ -4496,7 +4518,7 @@ function nextSteps(b, bare = false) {
   what = what.replace(/<p class="when">/g, '<p class="when m">').replace(/<p>/g, '<p class="m">');
   const tl = taList(b, side), wrote = taWrote(b);
   if (bare) return `<div class="next nx">${roadPic(b, !!plan.via)}<div class="nxb">${viaHead}${head ? `<p class="t">${head}</p>` : ""}${what}</div></div>`;  // (the row above gives the odds)
-  return `<div class="next nx">${roadPic(b, !!plan.via)}<div class="nxb">${viaHead}${head ? `<p class="t">${head}</p>` : ""}${what}${odds}${tl ? "" : lines.join("")}${wrote ? `<p class="ta-wrote">${esc(wrote)}</p>` : ""}</div>${tl ? sideLine(b, side, sug) : ""}${tl}${tl ? "" : contacts}</div>`;
+  return `<div class="next nx">${roadPic(b, !!plan.via)}<div class="nxb">${viaHead}${head ? `<p class="t">${head}</p>` : ""}${what}${odds}${tl ? "" : lines.join("")}${wrote ? `<p class="ta-wrote">${esc(wrote)}</p>` : ""}</div>${tl || plan.quiet ? sideLine(b, side, sug) : ""}${tl}${tl ? "" : contacts}</div>`;
 }
 // A bill whose contents became law inside a larger bill (b.partOf): "Became law as part of HF1830 · Chapter 62 · May 24,
 // 2023", the law's title under it.

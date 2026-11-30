@@ -62,3 +62,36 @@ The site never says a bill IS in the budget (recommendation 3, later).
   schools): the budget bills' Parts name a law and a subject ("to amend the education law, in relation to ..."), not
   sections, and the full texts aren't downloaded, so "the bill amends a section a recent Part amended" can't be decided
   from the site's data. Left out until recommendation 3 (the Parts' text) is done.
+
+## "A similar measure is in the enacted budget" (2026-11-30, recommendation 3, the enacted budget first)
+
+states/ny/money.py's `in_budget()` puts `DATA.moneyFacts.inBudget` ({bill number: [budget bill, Part, the Part's line,
+signed]}) in the current page. A standalone bill matches a Part of an enacted Article VII bill of its session when one of
+its act clause's subjects ("in relation to ...") is word for word one of the Part's (stop words aside, three words or
+more; boilerplate like "making conforming changes" left out), 40% or more of its title's or summary's opening words are in
+the Part's line in the budget bill's summary, the Part names no more than 5 subjects, the bill was introduced before the
+budget passed and isn't a law itself, and a bill that "Repeals" what the Part doesn't repeal is left out.
+
+**Measured, 2023-26** (each budget bill's final print only, from the bills the site already has; no extra requests):
+82 bills (2023-24: 42 bills, 36 Parts; 2025-26: 40 bills, 37 Parts).
+
+- Precision: every match was read. No clear error after the rules above; 5 are uncertain (three bills on FDNY service
+  retirement matched to a broad Part ZZ of A10008C, two on county-wide shared services panels to Part U of A8805C), so
+  94-100%. Before the title check, 3 of 146 exact-subject pairs were wrong (A5517 and S6224, electronic communications
+  records, to Part U of S4007C, health information; S4831, a different cannabis tax change); before the boilerplate rule,
+  five 2025 bills matched Part D on "making conforming changes"; S203 of 2025 repeals the mobility tax Part VV raises.
+- Looser rules didn't hold: subjects 80-99% alike (instead of word for word) added 31 pairs, about 70% right (police vs
+  corrections pensions, opposite directions, Part A of the school-aid bill matching pre-K bills).
+- Recall: of the nine matches notes/budget-and-bills.md found by hand for S3006C of 2025, it finds four (S4476/A3654,
+  A7281, S7123, S1354); it misses "pilot program" for "program" (S72), a differently worded act clause (A3904), an act
+  clause without "in relation to" (A7575), and child care maintenance of effort. So about half.
+
+**On the panel** (tracker.html's `budgetMatch()`, in planFor()), for a live bill at stage 0-2: the step's line is replaced
+by "A similar measure is in the enacted budget (Part BB of S3006C, signed May 9, 2025): decreases the length of ...".
+Support (or no side): "If it does what this bill would, the push for this bill is over: a budget's Part is law." and no
+one to write to. Oppose: "Changing it now would take a new bill." and one row, your legislators: "introduce a bill to
+change Part BB of S3006C". A bill not matched keeps the budget calendar's lines.
+
+**Not done:** the governor's proposal and the one-house budgets ("A similar measure is in the governor's budget"). The site
+keeps only each budget bill's active print; the earlier prints' act clauses (the "", A and B versions) need one more API
+request per budget bill (about 20 a year, fetch_bills.py), and their precision would need the same reading.
