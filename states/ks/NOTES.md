@@ -130,3 +130,16 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   bill, SB 27"; members' bills, HB 2690 / SB 444 of 2026; the supplemental appropriations HB 2082 / SB 68; amendments
   HCR 5004 / SCR 1608). The notes' own "[Note: A companion bill, ...]" lines (24 in the notes on disk) name 6 of these pairs;
   the others they name have titles amended apart and stay two records.
+  **The notes' companion lines (2026-11-30, the owner: each read):** `companions()` in convert.py, after same_words(), also
+  joins a pair a supplemental note names ("[Note: A companion bill, SB 120, ...]", either bill's note) when the smaller of
+  the two records' words (title and summary) is at least 0.8 in the other's, then choose()'s rules. The test matters: most
+  named pairs are an agency's bills filed in both houses one of which later became a vehicle for something else (SB 22 of
+  2025, filed as HB 2042's hazardous waste fees, became a title insurance bill; SB 21, SB 23, SB 24, SB 82, SB 126 the same),
+  sharing under 0.3 of their words. On GitHub's copy of 2026-11-30 (with 2023-24's notes, 44 naming a companion, and
+  2025-26's, 24): 7 more pairs, all read right: HB 2103 / SB 23 (KPERS alternative investments), HB 2485 / SB 386 (school
+  enrollment), HB 2533 / SB 356 (insurance examinations; SB 356 grew by amendment), SB 462 / HB 2679 (commercial driver's
+  license test waiver) of 2023-24; HB 2160 / SB 120 (municipal whistleblower act), HB 2223 / SB 291 (optometry, 31 days apart
+  and a conference report with no note on SB 291), SB 42 / HB 2047 (online insurance verification) of 2025-26. Three named
+  pairs are left apart by choose(), one signed and one vetoed (HB 2094 / SB 26, HB 2285 / SB 119, HB 2304 / SB 116 of 2023).
+  With them: 2023-24 107 pairs (103 by title on this copy, which has 2023's notes for the vehicle test), bills 1,324 -> 1,320;
+  2025-26 73 (70), 1,297 -> 1,294; laws and vetoes unchanged. data_check's twins line shows "named by notes".
