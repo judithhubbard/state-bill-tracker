@@ -566,7 +566,8 @@ def biennium_extras(biennium):
         for apn in todo:
             if out_of_time():
                 break
-            v = request(f"{API}/votes/{urllib.parse.quote(apn)}/", f"{year} vote {apn}")
+            # (An earlier biennium's roll call answers 404 without the biennium named: all 1,110 of 2023-24's, 2026-11-30.)
+            v = request(f"{API}/votes/{urllib.parse.quote(apn)}/?{urllib.parse.urlencode({'biennium': biennium})}", f"{year} vote {apn}")
             if not isinstance(v, dict) or "members" not in v:
                 continue  # the last copy stays, and it's asked again next run
             save(v, os.path.join(folder, "votes", vote_file(apn) + ".json"))

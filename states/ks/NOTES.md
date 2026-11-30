@@ -40,7 +40,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   and second (several bills' final actions share a minute; trap: a roll call's own bill_no can be wrong or missing: two 2026 Senate line-item override votes on HB 2513
   say HB 2315, a bill never out of committee; HB 2551's House vote of March 14, 2024 has none), dated by that line's journal
   day (after-midnight votes belong to the day before). Members' votes by kpid from votes/<file>.json where downloaded (2025-26:
-  317 of 1,342 on 2026-11-13; 2023-24 none yet), else tallies alone (shown as everyone voting yes, as in IL and MO). 2 of
+  317 of 1,342 on 2026-11-13, all by 2026-11-30; 2023-24's detail requests answered 404 until fetch.py named the
+  biennium, `?biennium=b2023_24`, 2026-11-30: its 1,110 come over the next runs), else tallies alone (shown as everyone voting yes, as in IL and MO). 2 of
   1,518 passages have no roll call in the list (SB 157 and SB 315 of 2025-26). Seats "S:12", "H:71" (separate maps, 40 and 125):
   the biennium's "Active" members, plus a member who left and voted whose seat stayed empty (Dan Goddard, H:7). Sponsors are
   "Senator Titus" / "Representative Carpenter" or committees (most bills): a surname two members share is resolved by the
