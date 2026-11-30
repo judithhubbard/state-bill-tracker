@@ -11,7 +11,8 @@ in CLAUDE.md's launch checklist.
   announcement comes in January). California's suspense lines first show in April 2027: check that the hearing's day
   comes from the committee's hearing list. Not done, on purpose: predicting which NY bills will go to a money committee
   (the memo's fiscal note: 55% precise, 30% recall) and budget asks for NY policy bills on budget subjects (needs the
-  budget Parts' text: recommendation 3). Next: recommendation 3, "in the budget" hints.
+  budget Parts' text: recommendation 3). The enacted budget's Parts are matched (states/ny/NOTES.md); next: the governor's
+  and the one-house budgets, which need each budget bill's earlier prints downloaded (about 20 requests a year).
 - **Omnibus asks, the rest** (2026-11-30; CLAUDE.md "Acting on omnibus bills"): watch Minnesota's and Nebraska's first
   weeks in 2027 (the fact lines, the window, this session's omnibus named once it's introduced); group a bill now part of a
   moving omnibus with its target in the Watchlist and /your-bills/ (both say "Out of time" today, from endedOf()); Congress

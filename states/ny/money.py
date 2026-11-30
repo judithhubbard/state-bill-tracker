@@ -79,7 +79,80 @@ def money_facts(recs, session=None):
                     comm = None
                 elif LEFT.match(t) or t.startswith("PASSED"):
                     comm = None
-    return {"budget": budget, "after": {y: v for y, v in after.items() if v[1] >= 100}, "vetoCost": veto_cost(session)}
+    return {"budget": budget, "after": {y: v for y, v in after.items() if v[1] >= 100}, "vetoCost": veto_cost(session),
+            "inBudget": in_budget(recs)}
+
+
+# ---- Standalone bills whose idea is in an enacted budget bill (2026-11-30, notes/budget-and-bills.md's recommendation 3).
+# Each enacted Article VII bill's act clause names its Parts' subjects ("to amend the public housing law, in relation to
+# establishing the housing access voucher pilot program (Part HH)"), drafted by the same office as the standalone bills. A
+# standalone bill matches a Part when:
+#   - one of its act clause's subjects ("in relation to ...") is word for word one of the Part's (stop words aside, three
+#     words or more);
+#   - at least 40% of the words of its title, or of its summary's opening, are in the Part's line in the budget bill's
+#     summary (this drops "electronic communications" bills matched on a shared clause to Part U's health information);
+#   - the Part names no more than 5 subjects (Part A of the education bill, with 20, matches bills on any school-aid topic);
+#   - it was introduced before the budget passed, and isn't a law itself (stage 0-2).
+# Measured on 2023-26 in states/ny/NOTES.md.
+STOP = set("a an the of to in for and or on by with its their from as at relation relating certain provisions thereof "
+           "such which be is are other".split())
+VAGUE = {"relat", "provi", "estab", "requi", "certa"}
+
+
+def _words(t):
+    return [w for w in re.findall(r"[a-z0-9]+", (t or "").lower()) if w not in STOP and len(w) > 1]
+
+
+def _stems(t):
+    return {w[:5] for w in _words(t)} - VAGUE
+
+
+def _subjects(act):
+    # (Not boilerplate: "making conforming changes" matched bills on motor vehicle registration to Part D's scholarships.)
+    return [s for s in (m.group(1).strip() for m in re.finditer(r"in relation to ([^;()]+)", act or "", re.I))
+            if not re.search(r"\b(?:conforming|technical) (?:changes|corrections|amendments)\b|\beffectiveness\b", s, re.I)]
+
+
+def _cover(text, line):
+    a = _stems(text)
+    return len(a & _stems(line)) / max(1, len(a))
+
+
+def in_budget(recs):
+    """{bill number: [budget bill, Part, the Part's line, the day the budget bill was signed]} (this session's bills)."""
+    out, stand = {}, defaultdict(list)
+    for i, r in enumerate(recs):
+        if r.get("budget") or r["stage"] > 2:
+            continue
+        for subj in _subjects(r.get("act")):
+            w = frozenset(_words(subj))
+            if len(w) >= 3:
+                stand[w].append(i)
+    for bb in recs:
+        if not bb.get("budget") or bb["stage"] != 5 or "(Part " not in (bb.get("act") or ""):
+            continue
+        signed = bb["keyDates"][5].split(";")[0]
+        passed = max([d for k in (1, 2) for d in bb["keyDates"][k].split(";") if d] or [signed])
+        lines = dict(zip(re.findall(r"\(Part ([A-Z]+)\)", bb["summary"]), re.split(r"\(Part [A-Z]+\);?", bb["summary"])))
+        start = 0
+        for m in re.finditer(r"\(Part ([A-Z]+)\)", bb["act"]):
+            subs, start = _subjects(bb["act"][start:m.start()]), m.end()
+            line = re.sub(r"^.*?state fiscal year; ", "", (lines.get(m.group(1)) or "").strip(" ;"))
+            if len(subs) > 5 or not line:
+                continue
+            for subj in subs:
+                for i in stand.get(frozenset(_words(subj)), ()):
+                    r = recs[i]
+                    if (r.get("first") or "9999") > passed:
+                        continue
+                    if max(_cover(r["title"], line), _cover((r["summary"] or "")[:250], line)) < 0.4:
+                        continue
+                    # (The opposite: S203 of 2025 repeals the mobility tax whose rates Part VV raises.)
+                    if re.match(r"(?i)repeals\b", r["title"]) and not re.search(r"(?i)\brepeal", line):
+                        continue
+                    for n in r["nums"]:
+                        out.setdefault(n, [bb["nums"][0], m.group(1), line[:300], signed])
+    return out
 
 
 def veto_cost(session):

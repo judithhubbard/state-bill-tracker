@@ -777,7 +777,11 @@ notes before changing its code. Shared notes on the LegiScan states are in state
   ("Bills that cost money usually wait for the budget. One can pass on its own, but the governor often vetoes it if its
   cost isn't in the budget (57 of 140 vetoes in 2025 gave that reason)"); once it passes, one line ("If this bill's idea
   isn't in it, it can still pass on its own before the session ends in June, but the governor often vetoes ...") and
-  only the chairs, the leader and your legislators (the veto counts: money.py's `vetoCost`). California (states/ca/money.py): a bill on a suspense file gets its hearing's day, the
+  only the chairs, the leader and your legislators (the veto counts: money.py's `vetoCost`). A standalone bill whose act clause's subject
+  is word for word an enacted budget Part's (money.py's `in_budget()`, about 95%+ right when read; 82 bills in 2023-26) says
+  "A similar measure is in the enacted budget (Part BB of S3006C, ...)" instead, with "That's now law. If this bill does more than the
+  budget did, the rest still needs to pass.", a folded "Compare the two", and the sponsors asked what's left first for
+  supporters; "introduce a bill to change it" for opponents (`budgetMatch()`; states/ny/NOTES.md). California (states/ca/money.py): a bill on a suspense file gets its hearing's day, the
   committee's held share and the chair and your legislator (`suspenseStep()`); a policy-committee bill whose version is
   marked fiscal gets one line about Appropriations ahead (`aheadLine()`). The rows are `moneyRows()` in `taGroups()`;
   before passage they replace the money committee's own rows. Predicting NY money referrals and budget asks for policy
