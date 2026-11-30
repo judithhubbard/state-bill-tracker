@@ -60,7 +60,8 @@ SHORT_TERM = re.compile(r"\b(Emergency|Temporary)(?: (?:Amendment|Approval|Decla
 MONTHS = {m: i for i, m in enumerate("jan feb mar apr may jun jul aug sep oct nov dec".split(), 1)}
 
 
-# LIMS once every period downloaded is whole (states/dc/fetch_lims.py), unless DC_SOURCE=legiscan; DC_SOURCE=lims insists.
+# LIMS once a period's first copy is whole (states/dc/fetch_lims.py; periods not yet whole are left out), unless
+# DC_SOURCE=legiscan (LegiScan's last copy, not downloaded since 2026-11-30); DC_SOURCE=lims insists.
 LIMS = os.environ.get("DC_SOURCE") == "lims" or (os.environ.get("DC_SOURCE") != "legiscan" and S.ready())
 
 
