@@ -134,3 +134,6 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   provisions relating to unlawful discriminatory employment practices" and "Civil remedies for unlawful discriminatory
   practices", HB 1145 / SB 717 of 2025: 8-10 a year share few words); the Senate's statement decides. The light history
   (2015-22) isn't paired: its files keep a 36-character description, not the summary.
+- **Senators' page links (2026-11-30):** /Senators/Member/<district> answers 404 since the Senate's site changed, so every
+  senator's link was broken; contacts.py now links /Senators/Member?id=<the Senate's member id>, the address the Senate's
+  own list uses (fetch.py's `senators()` already reads it).

@@ -20,6 +20,18 @@ from fetch_contacts import committee_key, name_key
 from states.ms import convert as C
 from states.ms import profile as P
 
+# What the House's own roster (billstatus.ls.state.ms.us/members/h_roster.pdf, a scan, Last-Modified 2026-07-20; read by
+# eye 2026-11-30) gives for members whose member file leaves the field empty: six emails and three work phones ("Phone
+# (W)"). Used only while the member file is empty. The other 19 representatives with no phone in their file have none in
+# the roster either (most list only a room, "400 F").
+ROSTER_FILL = {
+    "aguirre": {"email": "saguirre@house.ms.gov"}, "barnett": {"email": "sbarnett@house.ms.gov"},
+    "bell_(65th)": {"email": "cbell@house.ms.gov"}, "gibbs_(36th)": {"email": "kgibbs@house.ms.gov"},
+    "horne": {"email": "shorne@house.ms.gov"}, "scott": {"email": "oscott@house.ms.gov"},
+    "calvert": {"phones": [["Business", "(601) 485-2447"]]}, "hawkins": {"phones": [["Business", "(662) 563-2223"]]},
+    "yates": {"phones": [["Business", "(601) 487-6997"]]},
+}
+
 # Committees that aren't standing committees bills go to.
 NOT_STANDING = re.compile(r"committee of the whole|joint|legislative budget|PEER|subcommittee", re.I)
 
@@ -38,6 +50,11 @@ def build(year):
             "image": None, "office": f"Room {m['room']}, New Capitol, Jackson" if m["room"] else "New Capitol, Jackson",
             "position": None, "places": ", ".join(m["counties"]), "dataName": sl,
         }
+        fill = ROSTER_FILL.get(sl) if h == "H" else None
+        if fill and not p["email"] and fill.get("email"):
+            p["email"] = fill["email"]
+        if fill and not p["phones"] and fill.get("phones"):
+            p["phones"], p["phone"] = fill["phones"], fill["phones"][0][1]
         if sid in people:  # two files claiming one seat (see C.DISTRICT_FIX): keep the first, and say so
             print(f"{sid} is claimed by {people[sid]['name']} and {p['name']}; kept {people[sid]['name']}", file=sys.stderr)
             continue

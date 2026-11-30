@@ -13,7 +13,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   places are the page's "Counties" line, `bill_places()`; public bills' places come from their titles, states/places.py,
   since that line also names counties a public bill's sections mention, e.g. the NC Farm Act of 2025); constitutional
   amendments are bills too ("Constitutional Amendment ..."), three-fifths, then the voters. Roll-call pages print "None"
-  for an empty vote group. Emails from Open States (the pages hide them behind Cloudflare's script); members who resigned
+  for an empty vote group. Emails from Open States (the pages hide them behind Cloudflare's script), matched by seat and last name, a degree
+  after the name left out ("Grant L. Campbell, MD": three representatives had none until 2026-11-30); members who resigned
   stay on the member list with a note. "What it does" is the Legislative Analysis Division's bill summary (neutral staff summaries,
   PDFs): fetch.py's `summaries()` runs last, in the time left, and never marks the state incomplete; it reads each heard
   bill's list (/Legislation/Bills/Summaries/<year>/<H4>; unheard bills have none) and each chosen PDF once

@@ -44,7 +44,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   page reads like a finished one (`STATE.between()`, a getter for `stageText.live`). Shared hooks added for North Dakota:
   `STATE.oddsExits` (the Statistics chart's first two exits, without the committee breakdown), `STATE.fateLabels`, and
   `STATE.endedNote(b)` (a bill voted down or withdrawn mid-session: its status and "what's next" say so). Contacts: members
-  file (party, district), biography pages (phones Cell/Home/Work, each once; email), standing and joint committees with
+  file (party, district), biography pages (phones Cell/Home/Work, each once; email; 22 of 141 members list no phone there, checked 2026-11-30,
+  and ndlegis.gov names no message line for members), standing and joint committees with
   chairs, current leadership positions (expired "Effective ... - ..." ones dropped). The governor's phone and contact page
   are from governor.nd.gov's contact page (checked by program 2026-11-08, not by the owner). The 70th assembly (December
   2026) chooses new leaders: update `LEADERS`. Totals, matching the Session Laws' bill index bill for bill: 2023 599 laws

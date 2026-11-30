@@ -27,6 +27,12 @@ def comm_name(full):
     return re.sub(r"^(?:House|Senate) | Committee$", "", full or "").strip()
 
 
+def page_url(m):
+    """The member's own page. le.utah.gov/legislator/<id> answers 404 since le.utah.gov changed in November 2026; its
+    roster's leglookup.asp now sends each member to the House's or the Senate's site, by the same id (checked 2026-11-30)."""
+    return f"https://house.utleg.gov/rep/{m['id']}/" if m["house"] == "H" else f"https://senate.utah.gov/sen/{m['id']}/"
+
+
 def build(year):
     folder = os.path.join(P.DATA, str(year))
     people = {}
@@ -40,7 +46,7 @@ def build(year):
             "name": m["formatName"], "key": name_key(m["formatName"]), "id": m["id"],
             "party": PARTY.get(m.get("party"), m.get("party") or ""), "email": m.get("email") or None, "form": None,
             "phone": phones[0][1] if phones else None, "phones": phones,
-            "url": f"https://le.utah.gov/legislator/{m['id']}", "image": m.get("image") or None, "office": m.get("address") or "",
+            "url": page_url(m), "image": m.get("image") or None, "office": m.get("address") or "",
             "position": m.get("leadership") or None, "places": m.get("counties") or "",
             "dataName": m.get("fullName") or m["formatName"],
         }

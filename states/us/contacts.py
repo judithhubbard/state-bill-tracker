@@ -7,7 +7,8 @@ From the public-domain congress-legislators data that states/us/fetch.py downloa
   them at its end (or now, for the current one); the House's seats are "H:612" (California's 12th: 100 times the
   state's FIPS code plus the district), the Senate's "S:6a"/"S:6b" (convert.members()). Members of Congress publish no
   email addresses: each has a contact form (`form`), which the page offers instead. The data gives senators' forms;
-  for representatives it gives only the website, whose contact page is the form, so `form` is the website.
+  for representatives it gives only the website, whose contact page is the form, so `form` is the website. So does a
+  senator whose form the data doesn't have yet (14 of 100 on 2026-11-30, mostly senators since 2025).
 - The six delegates and the Resident Commissioner (DC, Puerto Rico, Guam, the Virgin Islands, American Samoa, the
   Northern Mariana Islands) are House members who can't vote on a bill's passage: they're listed (marked "nonvoting")
   and balance.py leaves them out of the House's party count.
@@ -82,7 +83,7 @@ def build(session):
                 pos = role
         people[sid] = {
             "name": m["name"], "key": name_key(m["name"]), "id": bid, "party": m["party"],
-            "email": None, "form": t.get("contact_form") or (t.get("url") if sid[0] == "H" else None) or None,
+            "email": None, "form": t.get("contact_form") or t.get("url") or None,
             "phone": phones[0][1] if phones else None, "phones": phones,
             "url": t.get("url") or None, "image": None,
             "office": (t.get("address") or "").replace(" WASHINGTON DC ", ", Washington, DC ") or None,

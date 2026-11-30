@@ -996,12 +996,17 @@ def check(state):
         dup = [p["name"] for p in people.values() if len(p.get("phones") or []) != len({tuple(x) for x in p.get("phones") or []})]
         noparty = [p["name"] for p in people.values() if not p.get("party")]
         nophone = [p["name"] for p in people.values() if not p.get("phone")]
+        nomail = [p["name"] for p in people.values() if not (p.get("email") or p.get("form"))]
+        nopage = [p["name"] for p in people.values() if not p.get("url")]
         for label, xs in (("names with a degree or title", deg), ("names with odd spacing or \"lll\"", spaces),
                           ("legislators with a phone number twice", dup)):
             if xs:
                 say(state, "FAIL", f"{os.path.basename(path)}: {label}: {xs[:4]}")
-        if noparty or nophone:
-            say(state, "LOOK", f"{os.path.basename(path)}: no party {noparty[:3]}, no phone {nophone[:3]}")
+        if noparty or nophone or nomail or nopage:
+            # Every sitting member should have each one wherever an official source has it (2026-11-30): name the gaps,
+            # however few, so a new member's missing email or a dead page link gets a look.
+            say(state, "LOOK", f"{os.path.basename(path)}: no party {len(noparty)} {noparty[:3]}, no phone {len(nophone)} "
+                               f"{nophone[:3]}, no email or form {len(nomail)} {nomail[:3]}, no page {len(nopage)} {nopage[:3]}")
         # Photos on the legislators' pages: the contacts' own, else photos.py's (data/<state>/photos.json).
         import photos
         nophoto = [p["name"] for sid, p in people.items() if not photos.image_of(P.DATA, sid, p)]

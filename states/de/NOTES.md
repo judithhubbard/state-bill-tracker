@@ -56,3 +56,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   all matching 2025-26 records. The upcoming grid itself was empty on 2026-11-22, so its date format is assumed to be
   the past grid's (the run prints how many meeting times it didn't understand). A failed request keeps the last files.
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** an amendment the second house adopted before its passage, with no repassage by the first (`changed`); Delaware has no conference committees. 1 in 2023-24 (HB 191), 1 in 2025-26 (HB 75: the Senate's SA 3, then stricken in the House).
+- **Contacts after the 2026 election (checked 2026-11-30):** the 2025-26 page's seats go to the 153rd's members, and 13
+  of them are now "Former" on legis.delaware.gov (their pages dropped phone and email), while the 154th's members
+  (data/de/2027/members.json) already hold the seats: 12 of the 62 had no phone or email on their pages when last read
+  (2026-11-24), and the pages are filling in (Fletcher-Dominguez's now shows (302) 744-4114). Which members the current
+  page should list between the election and January is the owner's call.

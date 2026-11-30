@@ -167,3 +167,8 @@ today). Before the budget passes it replaces the step's line, like the enacted m
 **Limits:** matching needs the act clause's subject word for word, so recall is about half (as in_budget()'s); a Part's
 line is the act clause's legal wording, not a plain summary; the hearings' testimony row isn't added for these bills.
 
+
+**Contacts (2026-11-30):** legislators from Open States' current file (fetch_contacts.py's `people()`); a member Open
+States has no page link or email for gets the Assembly member list's (matched by district and last name: Brook-Krasny,
+Cashman, Valdez had no link). Still missing: a phone for John McDonald and Gabriella Romero (Open States has none; their
+nyassembly.gov pages, which aren't read for contacts, list their offices).
