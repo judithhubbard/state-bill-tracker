@@ -15,7 +15,9 @@ Moved from CLAUDE.md (2026-11-19). Each state's own notes: states/tn, ok, me, ri
   that last action to an older saved copy's history, so stages stay current; checked by cutting every bill's history
   mid-way: all stages matched); getBill only within a daily allowance (`allowance()`: the month's remainder less a
   300 margin, a Sunday reserve and the master lists still to come, over the days left), status changes and major
-  actions first, then new bills, then minor changes paced through the day; Sunday's dataset fills in the rest. In
+  actions first, then new bills, then minor changes paced through the day; Sunday's dataset fills in the rest (Vermont's bills, from the Legislature's
+  own API since 2026-11-30, wait with the minor changes unless the API shows a roll call LegiScan's copy lacks:
+  `own_copy()`, states/vt/NOTES.md). In
   session: ~2,000 a month of master lists, the rest for full records, ending near 8,700 at most. Supplements
   (2026-11-22): getSupplement only for Oklahoma's staff summaries of its laws and vetoed bills (`read_supplements()`,
   `SUPPLEMENTS`, states/ok/summaries.py: each document once, kept for good), after the bills, only when no status change,
