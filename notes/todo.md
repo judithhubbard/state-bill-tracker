@@ -124,7 +124,10 @@ in CLAUDE.md's launch checklist.
   hit is well under 1 ms. Safe on the free plan; if the dashboard's average stays near 5 ms after this deploy, look at
   how often isolates start cold (most crawler requests), not the code.
   (5) West Virginia: www.wvlegislature.gov has closed every connection (TLS handshake dropped; browsers too, from
-  outside the state) since about 2026-11-23. If still down in mid-December, the owner emails the Legislature's Office of
+  outside the state) since about 2026-11-23. **2026-11-30:** it answers from the owner's computer (200) but GitHub's
+  runners still fail every request ("failed three times": lists, roster, committees; the last copies are kept), so it
+  refuses cloud servers, as Georgia's does (which goes through the state-ga-relay Worker). A relay would be a way around
+  the block: the owner decides, after asking the Legislature. If still down in mid-December, the owner emails the Legislature's Office of
   Reference and Information (report it; ask whether out-of-state access is blocked on purpose). Don't work around it.
 - **Ways to pay for the site, possibly including ads** (owner: to-do, 2026-11-28; her views so far, 2026-11-24/25: accounts are
   worth considering; legislator accounts are fine ("news organizations get paid for politician ads all the time"); price by
