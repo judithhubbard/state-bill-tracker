@@ -1215,6 +1215,12 @@ def record(session, b, parties):
         passed = {"S", "H"}
     if stage is None:
         stage = 1 if place == "floor" and not killed else 0
+    # Passed both houses in different versions (2026-11-29, the shared "differ"): the second house amended it on the floor
+    # or in committee and passed it, and the first hasn't concurred ("House has concurred with Senate Amendments") nor the
+    # second receded: "differ" is the second house; "conf", a conference committee since ("failed to recede", a report).
+    differ = other if stage == 2 and not const and passed >= {"S", "H"} and other in amended_by else None
+    in_conf = bool(differ) and any((s[3] in ("ccr", "norecede") or re.search(r"conference", s[2], re.I))
+                                   and s[0] >= last_pass.get(other, "") for s in steps)
 
     title = title_case(b["title"], const)
     topics = ["const"] if const else []
@@ -1289,7 +1295,8 @@ def record(session, b, parties):
         "local": "local" in topics, "senDeleg": False, "asmDeleg": False,
         "budget": bool(re.search(r"\bAPPROPRIATION", official)) and not const,
         "passedS": "S" in passed, "passedA": "H" in passed, "program": None,
-        "stage": stage, "passedIn": (HOUSE[origin] if origin in passed else HOUSE[other]) if stage == 2 else None,
+        "stage": stage, "passedIn": (HOUSE[differ] if differ else HOUSE[origin] if origin in passed else HOUSE[other]) if stage == 2 else None,
+        "differ": differ, "conf": in_conf,
         "chapter": chapter if stage == 5 else None,
         "veto": None, "memo": "", "vetoMemo": vmemo,
         "simText": f"{title} {syn[:600]}",

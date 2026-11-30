@@ -98,3 +98,4 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   when the section says "General Laws" (not special acts or town charters). Label "From the bill's text: ...". Hand check
   of 20 of 2025-26 (before the last fixes): 14 informative, 6 weak (two only "Amends", a heading, definitions, a charter
   instruction).
+- **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** agreed() said no: the second branch's amended passage, or the last concurrence "with a further amendment", before any "Committee of conference" names the branch; `conf` when a committee of conference was named. 5 in 2023-24, 24 in 2025-26 (12 in conference); checked H 1999, H 4049 of 2023, H 4361 of 2025.

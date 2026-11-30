@@ -209,6 +209,9 @@ class Rules:
 
     # Step kinds besides pass, fail, concur, ccr and override that a floor roll call can be tied to (Vermont: "second").
     vote_kinds = ()
+    # Whether the steps since the later passage of an amended version show the houses still apart (the shared "differ",
+    # work_out()); None: the amended passage is enough.
+    differs = None
 
     def decode_line(self, i, action, chamber, b, kind):
         """decode() with the line's index in b["history"], for states whose lines need their neighbors (Vermont's House
@@ -311,7 +314,7 @@ def rank(stage):
     return {None: -1, 0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 6: 5, 5: 6}[stage]
 
 
-def work_out(steps, origin, kind):
+def work_out(steps, origin, kind, differs=None):
     """The stage and where it is from one record's steps (all versions, in date order). Returns a dict."""
     passed = {}   # house -> date of its standing passage (any version)
     # Per version: its standing passages, whether the later one amended it, whether the first house then agreed. Both
@@ -385,8 +388,30 @@ def work_out(steps, origin, kind):
     where, comm = place[now]
     if stage is None:
         stage = 1 if where == "floor" else 0
+    # Passed both houses in different versions (2026-11-29, the shared "differ"): one version both houses passed, the
+    # later passage amended it, and no concurrence (or conference report adopted by both) since: "differ" is the house
+    # that passed it later; "conf", a conference committee named since that passage. A state can ask for more
+    # (`differs`: Maine's "in NON-CONCURRENCE").
+    differ, conf = None, False
+    if stage == 2 and kind != "amendment" and len(passed) == 2:
+        for v, p in vpass.items():
+            if len(p) == 2 and vamended.get(v) and not vconcur.get(v):
+                # (The later passage in the file's order: both can fall on one day, Rhode Island's H 7099 of 2024.)
+                h2 = next((s["house"] for s in reversed(steps) if s["kind"] == "pass" and s["ver"] == v and s["house"] in p), max(p, key=lambda h: p[h]))
+                after = [s for s in steps if s["date"] >= p[h2]]
+                if differs is None or differs(after):
+                    # (A concurrence "with proposal of amendment" or "with further amendment" is the other house's change:
+                    # Vermont's H 81 of 2023-24.)
+                    # (Vermont's "House message: ..." lines are filed in the other house: the message names who acted.)
+                    actor = lambda s: ({"House": "H", "Senate": "S"}[m.group(1)] if (m := re.match(r"(House|Senate) [Mm]essage:", s.get("written") or ""))
+                                       else s["house"])
+                    further = [actor(s) for s in after if actor(s) in HOUSE and s["kind"] != "concur" and re.search(
+                        r"\bconcurred?\b.*\bwith (?:a |further )?(?:proposals? of |further )?amendment", s.get("written") or s["text"], re.I)
+                        and not re.search(r"\bnot concurred|refused", s.get("written") or s["text"], re.I)]
+                    differ = further[-1] if further else h2
+                    conf = any(re.search(r"\bconference\b|\bconferees?\b", f"{s['text']} {s.get('written') or ''}", re.I) for s in after)
     return {"stage": stage, "passed": set(passed) | ({"S", "H"} if stage >= 3 else set()), "now": now, "place": where,
-            "comm": comm, "overridden": overridden and vetoed,
+            "comm": comm, "overridden": overridden and vetoed, "differ": differ, "conf": conf,
             "chapter": next((c for c in chapters if not c.get("companion")), chapters[0] if chapters else None)}
 
 
@@ -528,7 +553,7 @@ def load_session(R, session):
         lead_n = order[0]
         lead = by_num[lead_n]
         origin = lead_n[0]
-        w = work_out(steps, origin, kind)
+        w = work_out(steps, origin, kind, R.differs)
         stage, passed = w["stage"], w["passed"]
         other = "S" if origin == "H" else "H"
         # LegiScan's own status (1 introduced, 2 engrossed, 3 enrolled, 4 passed, 5 vetoed, 6 failed) for the check.
@@ -605,7 +630,8 @@ def load_session(R, session):
             "shell": False,
             "passedS": "S" in passed, "passedA": R.lower in passed, "program": None,
             "stage": stage,
-            "passedIn": HOUSE[max(passed, key=lambda h: dates(lambda s: s["kind"] == "pass" and s["house"] == h) or "")] if stage == 2 and passed else None,
+            "passedIn": HOUSE[w["differ"] or max(passed, key=lambda h: dates(lambda s: s["kind"] == "pass" and s["house"] == h) or "")] if stage == 2 and passed else None,
+            "differ": w["differ"], "conf": w["conf"],
             "chapter": int(ch["num"]) if ch and stage == 5 and str(ch.get("num", "")).isdigit() else None,
             "veto": None, "memo": "", "vetoMemo": None,
             "simText": f"{title} {summary} {what[0][:600] if what else ''}",

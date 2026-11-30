@@ -94,3 +94,4 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   our 15 at stage 6 the same bills. News counts: 2017 56 and 2019 36 (AP, Montana Free Press) match ours; 2015's "29"
   (Helena Independent Record, AP) was a count at adjournment, before the post-session vetoes; 2021's "14" (NBC Montana,
   2023) is short of the Legislature's own record. No converter change was needed.
+- **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** "Returned to House with Amendments" (`second_amended`) with no third-reading concurrence or report adopted by both; `conf` from "(Free) Conference Committee Appointed" and reports. 12 in 2023 (10 in conference), 5 in 2025 (3); checked HB 174, SB 2 of 2025, SB 89 of 2023. (The refusal line now reads "refused to agree to the Senate's amendments".)

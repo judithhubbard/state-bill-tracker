@@ -55,3 +55,4 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   same fields as the upcoming grid): Senate Agriculture and House Judiciary in May and June 2026, 6 meetings, 16 bills,
   all matching 2025-26 records. The upcoming grid itself was empty on 2026-11-22, so its date format is assumed to be
   the past grid's (the run prints how many meeting times it didn't understand). A failed request keeps the last files.
+- **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** an amendment the second house adopted before its passage, with no repassage by the first (`changed`); Delaware has no conference committees. 1 in 2023-24 (HB 191), 1 in 2025-26 (HB 75: the Senate's SA 3, then stricken in the House).

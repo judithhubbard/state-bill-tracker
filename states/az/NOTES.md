@@ -127,3 +127,4 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   azleg.py (it needs data/az/azleg/resolutions.json) with enough minutes (it stops 5 minutes before FETCH_MINUTES; e.g.
   100), `|| true` so a failure never holds Arizona back. data/az is already the job's cache. Each session switches by
   itself when its copy is whole; Open States keeps running until then and for 2023-24. No secret is needed.
+- **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** the second house's committee amended it ("DPA") and the first hasn't passed it again since, or its final vote on the changes failed (HB 2022 of 2024). No conference lines in the records read. 25 in 2024 (Open States: its house attribution is rough, e.g. HB 2006's three "PASSED SENATE" lines), 21 in 2025; checked HB 2022, HB 2006 of 2024, SB 1048 of 2025.

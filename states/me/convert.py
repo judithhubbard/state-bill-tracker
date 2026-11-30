@@ -383,6 +383,18 @@ class Maine(L.Rules):
     gates = set()
     vote_kinds = ("rollcall",)
 
+    @staticmethod
+    def differs(after):
+        """Passed both houses in different versions (the shared "differ", 2026-11-29): LegiScan marks most passages "as
+        amended", and about 240 engrossed bills a session that died on the Appropriations Table passed both houses alike. So
+        the houses differ only when the last word on the other house's action is "in NON-CONCURRENCE" on engrossment ("The
+        Senate INSISTED To PASSAGE TO BE ENGROSSED AS AMENDED BY ... In NON-CONCURRENCE", a plain "In NON-CONCURRENCE"),
+        not on enactment or final passage, and not a house that killed it (failing, indefinitely postponing)."""
+        rel = [s.get("written") or s["text"] for s in after]
+        rel = [t for t in rel if re.search(r"NON-CONCURRENCE|\bin concurrence\b|\bRECEDE", t, re.I) and not re.search(r"\bREFERRED\b", t)]
+        return bool(rel) and "NON-CONCURRENCE" in rel[-1].upper() and not re.search(
+            r"ENACT|FINAL PASSAGE|FAIL|INDEFINITELY POSTPONED", rel[-1], re.I)
+
     def __init__(self):
         super().__init__()
         self._lines = {}

@@ -120,3 +120,4 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   those same sheets; the two misses (a "No" circle drawn mostly over the Yes-No gap, a stray tick by an absent
   member's Yes) look like real votes to it, and one of the two sheets came out wrong. Left out until the totals can be
   read (a handwriting-capable reader) or the LRC publishes the tallies as text.
+- **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** the second house's passage "with Committee Substitute" or floor amendments with no concurrence and repassage (`amended_by`); `conf` from "(Free) Conference Committee appointed", reports. 8 in 2024 (none in conference), 5 in 2025 (0), 8 in 2026 (2); checked HB 19 of 2024, SB 9 and HB 425 of 2026.

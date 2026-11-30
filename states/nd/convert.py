@@ -525,6 +525,11 @@ def record(session, b, p, amendment, chapters, rolls, by_bill, seat, members):
     if stage is None:
         # A bill withdrawn (from its committee, or taken back from it to be withdrawn) never reached a vote.
         stage = 0 if withdrawn else 1 if (place == "floor" or failed & {origin}) else 0
+    # Passed both houses in different versions (2026-11-29, the shared "differ"): the second house passed it "as amended"
+    # and the first hasn't concurred and passed it again (nor both a conference report): "differ" is the second house;
+    # "conf", a conference committee appointed since ("Refused to concur, conference committee appointed").
+    differ = other if stage == 2 and not amendment and origin in passed and other in passed and second_amended else None
+    in_conf = bool(differ) and any(s[3] == "confcomm" for s in steps)
     ch_no = chapter.get("chapter") if stage == 5 and chapter.get("veto") != "Measure Vetoed" else None
     if stage == 5 and overridden and not any(s[3] == "lawnote" for s in steps):
         steps.append((max(s[0] for s in steps), "G", "Became law over the governor's veto" + (f" (chapter {ch_no})" if ch_no else ""), "lawnote"))
@@ -577,7 +582,8 @@ def record(session, b, p, amendment, chapters, rolls, by_bill, seat, members):
         "senDeleg": False, "asmDeleg": False,
         "budget": bool(re.match(r"to provide (?:an )?appropriations? for defraying the expenses", body(b.get("title")), re.I)),
         "passedS": "S" in passed, "passedA": "H" in passed, "program": None,
-        "stage": stage, "passedIn": (HOUSE[origin] if origin in passed else HOUSE[other]) if stage == 2 else None,
+        "stage": stage, "passedIn": (HOUSE[differ] if differ else HOUSE[origin] if origin in passed else HOUSE[other]) if stage == 2 else None,
+        "differ": differ, "conf": in_conf,
         "chapter": int(ch_no) if ch_no and str(ch_no).isdigit() else None,
         "veto": None, "memo": "", "vetoMemo": None,
         "simText": f"{title} {sim_text(b)}",

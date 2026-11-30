@@ -409,7 +409,12 @@ def load_session(session):
                 where_h = other if h == origin else origin
         if stage is None:
             stage = 1 if place == "floor" else 0
-        proper = lambda c: re.sub(r"\b(And|Of|The|On|For|To|In)\b", lambda m: m.group(1).lower(), c.title())
+        # Passed both houses in different versions (2026-11-29, the shared "differ"): the second house's committee amended
+        # it ("DPA") and the first hasn't passed it again since (or its final vote on the changes failed, HB 2022 of
+        # 2024): "differ" is the second house; "conf", a conference committee named since its passage.
+        differ = other if stage == 2 and not amendment and len(passed) == 2 and amended_by_other else None
+        in_conf = bool(differ) and any(re.search(r"conference|conferees|\bCC\b", f"{t} {a}", re.I) for _, _, t, a in steps[last.get(other, 0):])
+        proper =lambda c: re.sub(r"\b(And|Of|The|On|For|To|In)\b", lambda m: m.group(1).lower(), c.title())
         comm = proper(comm) if comm else None
         refs = [(h, c) for h, c in reports.items() if h in HOUSE]
         refs.sort(key=lambda r: r[0] != origin)
@@ -481,7 +486,8 @@ def load_session(session):
             "commFate": fate, "mainTopic": topics[0] if topics else "", "local": "local" in topics,
             "senDeleg": False, "asmDeleg": False, "budget": bool(re.search(r"general appropriations|\bbudget\b", title, re.I)),
             "passedS": "S" in passed, "passedA": "H" in passed, "program": None,
-            "stage": stage, "passedIn": (HOUSE[origin] if origin in passed else HOUSE[other]) if stage == 2 else None,
+            "stage": stage, "passedIn": (HOUSE[differ] if differ else HOUSE[origin] if origin in passed else HOUSE[other]) if stage == 2 else None,
+            "differ": differ, "conf": in_conf,
             "chapter": int(chapter) if chapter and stage == 5 else None,
             "veto": None, "memo": "",
             "vetoMemo": veto_message(session, p, stage, dates(lambda h, t: t == "VETOED")[:10]),

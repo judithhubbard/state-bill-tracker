@@ -111,3 +111,4 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   weekly). Each row names its bill four ways with typos in each (2026's chapter 51's file name says HB 2520, its words HB
   2524), so convert.py's chapters() takes the bill most of them name. 2023-24 and 2025-26: every law has one, no chapter
   given to two bills.
+- **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** "Passed as amended" or "Passed as substitute" by the second house with no "Concurred with amendments" or conference report adopted by both (`amended_by`); `conf` from "Nonconcurred with amendments; Conference Committee requested", "Motion to accede adopted" and reports. 19 in 2023-24 (17 in conference), 38 in 2025-26 (35); checked HB 2070, HB 2263 of 2023, HB 2312 of 2025.

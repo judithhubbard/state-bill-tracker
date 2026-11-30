@@ -700,10 +700,12 @@ def record(session, row, p, sub_rows, seat):
     def after(h, i):
         return passed.get(h, -1) > i
     both = origin in passed and other in passed
+    changed = False
     if both:
         o_i, x_i = passed[origin], passed[other]
         if x_i > o_i and amended_after.get(other, -1) > o_i:
             both = False  # the second house changed it; the first hasn't passed the changed bill
+            changed = True
     both = both or law or vetoed
     if amendment:
         stage = 3 if both or status in ("Approved", "Passed") and len(passed) == 2 else 2 if passed else None
@@ -722,6 +724,10 @@ def record(session, row, p, sub_rows, seat):
         passed_h = {"S", "H"}
     if stage is None:
         stage = 1 if (place == "floor" or origin in failed) and not stricken else 0
+    # Passed both houses in different versions (2026-11-29, the shared "differ"): the second house adopted an amendment
+    # and passed it, and the first hasn't passed the amended bill again (Delaware's concurrence): "differ" is the second
+    # house. (Delaware's houses don't use conference committees: "conf" stays false.)
+    differ = other if stage == 2 and not amendment and changed and passed_h >= {"S", "H"} else None
     if stage == 5 and overridden and not any(s[3] == "lawnote" for s in steps):
         steps.append((end(), "G", "Became law over the governor's veto", "lawnote"))
     chapter = int(chm.group(2)) if chm and stage == 5 else None
@@ -781,7 +787,8 @@ def record(session, row, p, sub_rows, seat):
         "commFate": fate, "mainTopic": topics[0] if topics else "", "local": "local" in topics,
         "senDeleg": False, "asmDeleg": False, "budget": budget,
         "passedS": "S" in passed_h, "passedA": "H" in passed_h, "program": None,
-        "stage": stage, "passedIn": (HOUSE[origin] if origin in passed_h else HOUSE[other]) if stage == 2 else None,
+        "stage": stage, "passedIn": (HOUSE[differ] if differ else HOUSE[origin] if origin in passed_h else HOUSE[other]) if stage == 2 else None,
+        "differ": differ, "conf": False,
         "chapter": chapter, "veto": None, "memo": "", "vetoMemo": None,
         # (Not a constitutional amendment's synopsis: its stock sentences about the first and second "leg" match each other.)
         "simText": f"{title} {sim_text(cur_row)} {'' if amendment else what[:600]}",

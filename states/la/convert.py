@@ -831,10 +831,18 @@ def record(session, b, parties):
         dsc = {2: f"Passed the {HOUSE[origin] if origin in passed else HOUSE[other]}", 3: "Passed both houses",
                4: "On the governor's desk", 5: "Became law", 6: "Vetoed"}[stage]
     passed_in = (HOUSE[origin] if origin in passed else HOUSE[other]) if stage == 2 else None
-    if stage == 2 and len(passed) == 2 and pending:
-        amender = next(iter(amended_by))
-        passed_in = HOUSE[amender]
+    # Passed both houses in different versions (2026-11-29, the shared "differ"): "Received from the House with
+    # amendments" and no concurrence (or a conference report adopted by both) since: "differ" is the house that changed it
+    # (the last to send it back so), "conf" a conference committee asked for since ("refused to concur ... conference",
+    # conferees appointed, a report adopted or rejected).
+    differ, in_conf = None, False
+    if stage == 2 and not const and len(passed) == 2 and amended_by:
+        back = [s_ for s_ in steps if s_[3] == "askconcur"]
+        amender = OTHER[back[-1][1]] if back else next(iter(amended_by))
+        passed_in, differ = HOUSE[amender], amender
         dsc = f"In the {HOUSE[OTHER[amender]]}, to agree to the {HOUSE[amender]}'s changes"
+        since = back[-1][0] if back else ""
+        in_conf = any(s_[0] >= since and (s_[3] in ("conf", "ccr") or (s_[3] == "noconcur" and "conference" in s_[2])) for s_ in steps)
     comm_now = comm if place == "committee" and stage in (0, 2) else None
 
     def dates(test, mode="last"):
@@ -860,7 +868,7 @@ def record(session, b, parties):
         "local": "local" in topics, "senDeleg": False, "asmDeleg": False,
         "budget": bool(re.match(r"APPROPRIATIONS|CAPITAL OUTLAY", kw)) and not const,
         "passedS": "S" in passed, "passedA": "H" in passed, "program": None,
-        "stage": stage, "passedIn": passed_in,
+        "stage": stage, "passedIn": passed_in, "differ": differ, "conf": in_conf,
         "chapter": chapter if stage == 5 else None,
         "veto": None, "memo": "", "vetoMemo": vmemo,
         "simText": f"{keyword_text(kw)} {short}",

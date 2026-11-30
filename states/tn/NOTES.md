@@ -64,3 +64,4 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   contacts.py now keeps, for a member in the same seat as in the last contacts file (same name), that file's LegiScan id,
   phone and office until LegiScan lists them: 131 of 131. A member first elected in November 2026 has none until LegiScan
   or Open States lists them.
+- **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** states/legiscan_convert.py's `work_out()` (states/LEGISCAN.md). 3 in 2023-24 (1 in conference), 7 in 2025-26 (3); checked SB 836 of 2025 (the House's HA0631), HB 2676 of 2023 ("H. nonconcurred in S. am. no. 1").

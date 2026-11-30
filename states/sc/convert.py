@@ -832,6 +832,12 @@ def record(session, p, b, seat, act_row):
         passed_h = {"S", "H"}
     if stage is None:
         stage = 1 if place == "floor" or origin in failed else 0
+    # Passed both houses in different versions (2026-11-29, the shared "differ"): the second house returned it with
+    # amendments (or one house amended the other's amendments) and the other hasn't agreed: "differ" is the house that
+    # changed it last; "conf", a conference committee asked for (or a report one house adopted) since its last passage.
+    differ = amended_by if stage == 2 and not amendment and passed_h >= {"S", "H"} and amended_by else None
+    last_pass = max([s[0] for s in steps if s[3] in ("pass", "amend")] or [""])
+    in_conf = bool(differ) and any(s[3] in ("conf", "ccr", "ccrfail") and s[0] >= last_pass for s in steps)
 
     act_no = text(b.get("act")) if stage == 5 and b.get("act") else (text(act_row[1]["act"]) if stage == 5 and act_row else "")
     chapter = int(act_no) if act_no.isdigit() else None
@@ -881,7 +887,8 @@ def record(session, p, b, seat, act_row):
         "commFate": fate, "mainTopic": topics[0] if topics else "", "local": "local" in topics,
         "senDeleg": False, "asmDeleg": False, "budget": budget,
         "passedS": "S" in passed_h, "passedA": "H" in passed_h, "program": None,
-        "stage": stage, "passedIn": (HOUSE[origin] if origin in passed_h else HOUSE[other]) if stage == 2 else None,
+        "stage": stage, "passedIn": (HOUSE[differ] if differ else HOUSE[origin] if origin in passed_h else HOUSE[other]) if stage == 2 else None,
+        "differ": differ, "conf": in_conf,
         "chapter": chapter, "veto": None, "memo": "", "vetoMemo": None,
         "simText": f"{title} {sim_text(caps)}",
         "comm": comm_now if stage == 0 else None,

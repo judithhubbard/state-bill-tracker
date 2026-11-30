@@ -730,6 +730,12 @@ def record(session, b, read, parties):
         passed_h = {"S", "H"}
     if stage is None:
         stage = 1 if place == "floor" or origin in failed else 0
+    # Passed both houses in different versions (2026-11-29, the shared "differ"): the second house passed it with amendments
+    # or a substitute and the first hasn't concurred: "differ" is that house; "conf", a conference committee asked for
+    # ("Nonconcurred with amendments; Conference Committee requested", acceded to, a report adopted by one house) since.
+    differ = amended_by if stage == 2 and not amendment and passed_h >= {"S", "H"} and amended_by else None
+    last_pass = max([s[0] for s in steps if s[3] == "pass"] or [""])
+    in_conf = bool(differ) and any(s[3] in ("nonconcur", "conf", "ccr", "ccrfail") and s[0] >= last_pass for s in steps)
 
     comm_now = comm if place == "committee" and stage in (0, 2) else None
     title = short_title(b)
@@ -784,7 +790,8 @@ def record(session, b, read, parties):
         "commFate": fate, "mainTopic": topics[0] if topics else "", "local": "local" in topics,
         "senDeleg": False, "asmDeleg": False, "budget": budget,
         "passedS": "S" in passed_h, "passedA": "H" in passed_h, "program": None,
-        "stage": stage, "passedIn": (HOUSE[origin] if origin in passed_h else HOUSE[other]) if stage == 2 else None,
+        "stage": stage, "passedIn": (HOUSE[differ] if differ else HOUSE[origin] if origin in passed_h else HOUSE[other]) if stage == 2 else None,
+        "differ": differ, "conf": in_conf,
         # (A biennium's law is in its year's Session Laws: the first year's, else the second's.)
         "chapter": (chapters().get((session, p)) or chapters().get((session + 1, p))) if stage == 5 else None,
         "veto": None, "memo": "", "vetoMemo": None,

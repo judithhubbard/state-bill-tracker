@@ -67,3 +67,4 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   leaves out): BillText/BillText15/HouseText15/H5008.pdf, SenateText15/S0022.pdf (Senate numbers four digits). Checked on
   those two (2015, the right bills) and 2022's H 7001 (filed 2022-01-06); the server has no robots.txt. The status
   site has no page per bill, so the text is the General Assembly's own page for an old bill.
+- **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** states/legiscan_convert.py's `work_out()` (states/LEGISCAN.md). 1 in 2024 (H 7099: "Changed by the Senate (Sub A): back to the House to agree", both passages the same day), 0 in 2025 and 2026; the unmarked H 7053, H 5500, H 7873 are companions each passed by its own house.

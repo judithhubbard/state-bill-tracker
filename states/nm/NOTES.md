@@ -84,3 +84,4 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   with topics in profile.py's COMMITTEE_TOPICS. 2015-2017 (and 2018-2022, for committee topics) wait to be written again.
 - **Older years' "What it does" (2026-11-29):** the fiscal impact reports the light runs read (the converter's
   texts_<session>.json) are now kept as the light records' `what`; they come with the pending rerun (states/LIGHT.md).
+- **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** the second house's floor or committee amendments with no "has concurred with ... Amendments" or recession (`amended_by`); `conf` from "failed to recede", conference reports. 1 in 2024, 2 in 2025, 1 in 2026 (none in conference); checked HB 149, HB 346 of 2025, SB 100 of 2026.
