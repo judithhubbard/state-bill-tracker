@@ -4,6 +4,12 @@ One list of open work. Dated chores for January 2027 are in the january-2027-che
 in CLAUDE.md's launch checklist.
 
 ## Open now (updated 2026-11-29; newest first; move items to "done" in the commit that does them)
+- **Omnibus asks, the rest** (2026-11-30; CLAUDE.md "Acting on omnibus bills"): watch Minnesota's and Nebraska's first
+  weeks in 2027 (the fact lines, the window, this session's omnibus named once it's introduced); group a bill now part of a
+  moving omnibus with its target in the Watchlist and /your-bills/ (both say "Out of time" today, from endedOf()); Congress
+  and New York have How's tab but no asks: their records don't say which bills went into the NDAA or the budget (CRS's
+  "Related bill" lists are too loose); read each other state's LOOK line "laws that took in 5 or more bills" before
+  turning on `omnibusAsks` (WV's are agency-rule bundles).
 - **D.C. from LIMS, watch the first weeks** (2026-11-30): D.C. no longer spends LegiScan queries (states/dc/NOTES.md,
   "Switched"). Check in December that fetch_lims.py's runs read changed bills (the LegiScan job's log: "period 26 ...
   N details read"), and on January 2-5, 2027 that the 27th Council appears (CouncilPeriods) and its first copy is whole

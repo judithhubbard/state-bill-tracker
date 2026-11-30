@@ -106,3 +106,11 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   of Laws 2023 ch. 52, Laws 2024 ch. 114 and Laws 2025 ch. 35 (three pages read once, 2026-11-30): 19 of 20 sampled
   provisions there; earlier, H.F. 1376's reward fund and H.F. 750's license suspension weren't found (a conference can
   drop a provision the House's engrossment had).
+
+- **Omnibus asks (2026-11-30):** `omnibusAsks` and `itemVeto` in profile.js. build_data.py's `omnibus_comms()` finds five
+  committees whose omnibus laws took in 5 or more of their bills: House Public Safety Finance and Policy (2023-24: S.F. 2909
+  and H.F. 5216, 68 bills; 2025-26: H.F. 2432, 15), Senate Judiciary and Public Safety, House Commerce Finance and Policy and
+  Senate Commerce and Consumer Protection (S.F. 4097, 22), House Judiciary Finance and Civil Law (S.F. 3492, 8). While a
+  session runs, a summary of an omnibus bill as a house passed it marks the bills it names "Now part of" (2025's, read as if
+  running: 63 bills into SF1740, HF2442, HF2300, SF3545 ...), and their panels ask its conferees (from "House conferees:
+  ..." lines) to keep or drop them. Ways and Means and Senate Finance are left out (most omnibus laws go through them).

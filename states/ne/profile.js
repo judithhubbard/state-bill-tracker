@@ -224,5 +224,13 @@ const STATE = {
   commPairs: {},
   commNotes: {},
   moneyCommittees: { L: "Appropriations" },
+  // Bills a committee amends into another (its priority bill, a package): the ask to its chair, and the asks for a bill now
+  // part of one (tracker.html's omniComm(), viaPlan(); 2026-11-30, from build_data.py's omnibus_comms(): 9 committees,
+  // LB727 of 2023 took in 28 revenue bills). The governor can veto items in an appropriation bill (Neb. Const. art. IV, sec. 15).
+  omnibusAsks: true,
+  itemVeto: true,
+  // How's "Omnibus bills" (tracker.html's omnibusTab()).
+  omnibusHow: `<p>Nebraska's committees often combine bills: after the hearings, a committee amends several bills it has heard into one that is already moving, often one of its two priority bills, so many bills become law without a vote of their own. The budget bills, from the Appropriations Committee, take in the most.</p>
+    <p><b>Who decides what goes in:</b> the committee, when it votes to send the bill to the floor; then the senators, who can add or strike parts by amendment in the first two rounds of floor debate. The governor signs or vetoes the whole bill, but can veto items that spend money one by one.</p>`,
   secondCommittee: "Bills that spend money get a separate appropriation bill, an “A bill” (LB 304A for LB 304), which the Appropriations Committee's budget work and the floor take up with it.",
 };

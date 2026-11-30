@@ -254,5 +254,8 @@ const STATE = {
     "Finance": "Senate Finance handles taxes, trade, Medicare, Medicaid and Social Security; in the House, Ways and Means has most of these and Energy and Commerce has health.",
   },
   moneyCommittees: { S: "Appropriations", H: "Appropriations" },
+  // How's "Omnibus bills" (tracker.html's omnibusTab(), 2026-11-30).
+  omnibusHow: `<p>Congress passes much of its work in a few very large bills: the yearly defense bill (the National Defense Authorization Act) and the spending bills, often joined into one “omnibus” or a stopgap “continuing resolution.” Many smaller bills become law as sections of them, added by the committees that write them or in the final talks between the House and the Senate.</p>
+    <p><b>Who decides what goes in:</b> the Armed Services and Appropriations Committees, from spring into summer; then the leaders of both houses and both parties, in the final deal, often in December. The President signs or vetoes the whole bill.</p>`,
   secondCommittee: "Bills that touch several subjects are often sent to several House committees at once.",
 };

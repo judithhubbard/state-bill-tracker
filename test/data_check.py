@@ -194,6 +194,12 @@ def check(state):
         # naming the bills it took in (Minnesota's House Research and Senate summaries: "[H.F. 2017]", 2026-11-30).)
         if found:
             say(state, "LOOK", f"{s}: bills that went into another, by source: {dict(collections.Counter(v[2] for v in found.values()))}")
+        # (The laws that took in five or more: where a committee's omnibus bill gathers bills, build_data.py's
+        # omnibus_comms() and the panel's ask to include a bill in it, 2026-11-30.)
+        big = collections.Counter(v[0] for v in inside.values())
+        big = [f"{n} {k}" for n, k in big.most_common(5) if k >= 5]
+        if big:
+            say(state, "LOOK", f"{s}: laws that took in 5 or more bills: {', '.join(big)}")
         # Budget and omnibus bills (states/omnibus.py, 2026-11-30): how many, and a few to read over.
         from states import omnibus as OM
         om = sorted(OM.find(recs, state))

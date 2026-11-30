@@ -1583,11 +1583,67 @@ def ballot_of(r, votes_):
 
 def part_of(recs, session):
     """({record index: [the law it went into, its chapter, the law's day, the day the bill's history says so]}, {record
-    index: [the bill not (yet) a law it went into, that day]}): states/part_of.py's find() and into()."""
+    index: [the bill not (yet) a law it went into, that day]}): states/part_of.py's find() and into(). While the session
+    is running (its newest action in the last three weeks), a summary naming the bill it took a part from counts for
+    into() too (Minnesota's House Research summaries of an omnibus bill as a house passed it: "[H.F. 764]"); after the
+    session, only a law's do (a summary of a bill that then died isn't where the part ended up)."""
     from states import part_of as PO
     own = getattr(P, "part_of_number", None)
     found = PO.targets(recs, PO.fixed_for(P, session), own and (lambda t: own(t, session)), PO.statements(P.DATA, session))
-    return PO.find(recs, found=found), PO.into(recs, found=found)
+    newest = max((r["last"] or "" for r in recs), default="")
+    from datetime import date, timedelta
+    running = session >= CURRENT and newest >= (date.fromisoformat(today_here()) - timedelta(days=21)).isoformat()
+    return PO.find(recs, found=found), PO.into(recs, found=found, cited=running)
+
+
+# A committee whose omnibus bill takes in other bills (2026-11-30, the owner): from finished laws, never a guess. A
+# committee counts in a session when at least this many bills waiting in it became law inside an omnibus law that went
+# through it in the same house.
+OMNIBUS_MIN = 5
+
+
+def omnibus_comms(done, inside_of=None):
+    """{"comms": {"H · Public Safety Finance and Policy": [[session, bills that became law inside those laws, how many of
+    them were waiting in this committee, [[a law, the bills inside it, that house's first passage of it (YYYY-MM-DD), 1
+    when it's an omnibus bill (states/omnibus.py)], ...]], ...]}, "sessions":
+    [[session, bills that became law inside a larger bill, [[law, bills], ...]], ...]}: for the panel's ask to include a
+    bill in its committee's omnibus bill and How's "Omnibus bills". A law's own path in a house names the committees it
+    went through; a committee most omnibus laws go through (a money or rules committee: Minnesota's Ways and Means,
+    Finance) isn't anyone's own omnibus committee and is left out."""
+    comms, sessions = defaultdict(list), []
+    for s in sorted(done):
+        recs = done[s][0]
+        inside = inside_of[s] if inside_of and s in inside_of else part_of(recs, s)[0]
+        if not inside:
+            continue
+        idx = {r["nums"][0]: j for j, r in enumerate(recs)}
+        laws = Counter(v[0] for v in inside.values())
+        sessions.append([s, len(inside), laws.most_common(6)])
+        # (Each bill's version in each house: the committee it was waiting in.)
+        pair = defaultdict(set)
+        for i, v in inside.items():
+            for ver in recs[i]["vers"]:
+                if ver.get("committee"):
+                    pair[(f'{ver["p"][0]} · {ver["committee"]}', v[0])].add(i)
+        paths = Counter(c for n in laws for c in set(recs[idx[n]]["comms"]))
+        from states import omnibus as OM
+        omni = {recs[j]["nums"][0] for j in OM.find(recs, STATE)}
+        # (A committee most of these laws went through, from which few of their bills came, is a money or rules committee;
+        # one they all came from is the omnibus committee itself: West Virginia's Senate Judiciary.)
+        waiting = Counter(c for (c, law), bills in pair.items() if c in recs[idx[law]]["comms"] for _ in bills)
+        taken = Counter({c: sum(laws[n] for n in laws if c in recs[idx[n]]["comms"]) for c in paths})
+        generic = {c for c in paths if paths[c] >= 3 and 2 * paths[c] > len(laws) and 2 * waiting[c] < taken[c]}
+        got = defaultdict(list)
+        for (c, law), bills in pair.items():
+            if len(bills) >= OMNIBUS_MIN and c in recs[idx[law]]["comms"] and c not in generic:
+                got[c].append((law, len(bills)))
+        for c, ls in got.items():
+            k = 1 if c.split(" · ")[0] == "S" else 2
+            ls.sort(key=lambda x: -laws[x[0]])
+            comms[c].append([s, sum(laws[law] for law, _ in ls), sum(n for _, n in ls),
+                             [[law, laws[law], min((d for d in recs[idx[law]]["keyDates"][k].split(";") if d), default=""),
+                               int(law in omni)] for law, _ in ls]])
+    return {"comms": dict(comms), "sessions": sessions} if sessions else {}
 
 
 def similar_bills(recs, k=8, floor=0.35):
@@ -2806,7 +2862,9 @@ def compute(prev=None):
     # bills a year, against nearly every bill since 2024, so titles plus summaries would make every subject look like it rose.)
     titles_only = any("summary" in LIGHT_LACKS[s] or sum(1 for r in light[s][0] if r["summary"]) < len(light[s][0]) / 2
                       for s in light)
-    summary = {s: outcomes(sdone[s][0], part_of(sdone[s][0], s)[0] if s in done else ()) for s in sdone}
+    # (Each session's bills that became law inside another, worked out once: outcomes() and omnibus_comms() read them.)
+    inside_of = {s: part_of(done[s][0], s)[0] for s in done}
+    summary = {s: outcomes(sdone[s][0], inside_of[s] if s in done else ()) for s in sdone}
     if CYCLE:
         LIGHT.update({cyc(s) for s in light if all(cyc(x) != cyc(s) for x in done)})
         cdone, chist = to_cycles(sdone, shist)
@@ -2816,6 +2874,8 @@ def compute(prev=None):
         insight = insights(sdone, shist, current)
     insight["trends"] = trends(sdone, titles_only)
     insight["topicRing"] = topic_ring(done)
+    # Committees whose omnibus bill takes in other bills, and each session's count (omnibus_comms()).
+    insight["omnibus"] = omnibus_comms(done, inside_of)
     # Where sessions alternate in kind (Arkansas's regular and fiscal sessions, Oregon's long and short ones), a page
     # for a session of another kind than the current one compares it with past sessions of its own kind: the newest
     # finished session of each kind gets its own statistics.
