@@ -621,8 +621,11 @@ def contacts_for(session, recs, delegation_names):
                 "meets": c.get("meets"),
                 "url": c.get("url"),
                 "ours": ours_on(c.get("members", []), house),
-                # For telling when a bill's sponsors make up most of the committee it's stuck in.
-                "members": c.get("members", []),
+                # For telling when a bill's sponsors make up most of the committee it's stuck in, and whom to ask. Only
+                # members still serving: a member who died or resigned (the profile's VACANT) stays on the legislature's
+                # own committee list until it's updated (Senate Majority Leader Stewart-Cousins on New York's Rules
+                # Committee after November 27, 2026, among "Members who don't sponsor it").
+                "members": [m for m in c.get("members", []) if serving(m, house)],
             }
     for r in recs:
         for v in r["vers"]:
