@@ -51,6 +51,9 @@ data/mt/<year>/ (from FIRST_YEAR on; the next session once it has numbered bills
   (the history's standingCommitteeId), code ("APH"), name ("(H) Appropriations"), meeting days, room and members with
   their position (CH chair, VC vice chair, ME member) and dates. Archive (archive/v1/committees/findBySession/<id>):
   codes and names, free conference committees included.
+- journals/H057.txt, S057.txt (archive sessions only, 2023): the text of each legislative day's House and Senate Journal
+  (archive.legmt.gov/bills/2023/HJrnl/HJ0057.pdf), for members' floor votes, which the archive lacks; read once, at
+  most JOURNAL_MINUTES a run at the same 10-second pace (states/mt/journals.py).
 - state.json: what's been read (each bill's vote and committee-vote ids when last read; paging progress; the
   co-sponsor sweep). A finished session (not live, everything read) is marked "finished" and not asked again.
 A session is live while the system marks it active, until it adjourns, and for LIVE_DAYS after (vetoes, override
@@ -73,6 +76,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from states import window as W
 from states import letters as L
 from states.mt import texts as T
+from states.mt import journals as J
 
 API = "https://api.legmt.gov"
 DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "mt"))
@@ -84,6 +88,7 @@ DELAY = 10  # api.legmt.gov's robots.txt: Crawl-delay: 10
 PAGE = 100
 LIVE_DAYS = 120
 COSPONSOR_DAYS = 7
+JOURNAL_MINUTES = 10  # a run's time for the archive sessions' House and Senate Journals (members' votes): about 55 journals
 TITLE_MINUTES = 15  # a run's time for bill texts (titles), every session together: about 90 texts at the crawl delay
 TYPES = {"HB": 1, "SB": 4, "HJ": 3, "SJ": 6}  # the current system's bill type ids; HR and SR left out
 MARKER = os.path.join(DATA, "incomplete")
@@ -394,8 +399,9 @@ def cosponsors(s, folder, state):
     print(f"{s['year']} co-sponsors: {sum(map(len, out.values()))} on {len(out)} bills", flush=True)
 
 
-def get_pdf(url):
-    """A document's bytes from docs.legmt.gov (the same 10-second crawl delay as the API), or None."""
+def get_pdf(url, missing=False):
+    """A document's bytes from docs.legmt.gov (the same 10-second crawl delay as the API; archive.legmt.gov's journals
+    too), or None; b"" for a 404 when `missing` (None otherwise)."""
     for attempt in range(2):
         if out_of_time():
             return None
@@ -415,7 +421,7 @@ def get_pdf(url):
             if e.code in (401, 403, 429):
                 raise Refused(f"{url}: HTTP {e.code}")
             if e.code == 404:
-                return None
+                return b"" if missing else None
         except Exception as e:
             LAST[0] = time.time()
             FAILS[type(e).__name__] += 1
@@ -576,6 +582,22 @@ def session_details(s):
         print(f"{s['year']}: finished", flush=True)
 
 
+def journals(s, minutes):
+    """An archive session's House and Senate Journals (states/mt/journals.py: members' floor votes, which the archive
+    lacks), for at most `minutes`; about 180 PDFs once. Never holds Montana back."""
+    folder = os.path.join(DATA, str(s["year"]))
+    if not s.get("archive") or not os.path.isdir(os.path.join(folder, "bills")) or not J.todo(folder):
+        return
+    try:
+        left = (BUDGET - (time.time() - START)) / 60 if BUDGET else minutes
+        if left > 0:
+            J.fetch(s["year"], folder, get_pdf, lambda body: L.pdf_text(body), min(minutes, left))
+    except Refused as e:
+        print(f"{s['year']}: journals: stopped, the server refused a request ({e})", flush=True)
+    except Exception as e:
+        print(f"{s['year']}: journals: failed ({type(e).__name__}: {e})", flush=True)
+
+
 def main():
     os.makedirs(DATA, exist_ok=True)
     # Before the first copy, a run cut off without its summary leaves this, so a partial copy isn't published.
@@ -599,6 +621,8 @@ def main():
         until = time.time() + TITLE_MINUTES * 60  # one allowance for every session, the newest first
         for s in sessions_seen:
             titles(s, max(0, (until - time.time()) / 60))
+        for s in sessions_seen:
+            journals(s, JOURNAL_MINUTES)
     except Refused as e:
         print(f"Stopped: the server refused a request ({e})", flush=True)
         refused = True

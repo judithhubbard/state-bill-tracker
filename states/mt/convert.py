@@ -13,7 +13,8 @@ Two formats, read into one list of steps (`steps_current()`, `steps_archive()`),
   committees report only bills they approve, so a report's result is ignored. Co-sponsors from cosponsors.json.
 - 2023 (the archive): plain-English actions, newest first ("(S) 3rd Reading Concurred", "(H) Committee Executive
   Action--Bill Passed as Amended", "(H) Veto Overridden by Legislature"), each with a date, the committee and, for votes,
-  the tallies (yesVotes, noVotes) but not the members' votes; sponsors by law-entity id.
+  the tallies (yesVotes, noVotes) but not the members' votes, which come from the House and Senate Journals' roll calls
+  (states/mt/journals.py, `journal_votes()`); sponsors by law-entity id.
 
 How a bill moves: introduced and referred to a standing committee, which hears it and votes ("executive action"): do pass
 (be concurred in, in the second house), or the bill is tabled, where most bills die. A majority of the house can take a bill
@@ -38,6 +39,7 @@ from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 from states.mt import profile as P
+from states.mt import journals as J
 from states.undated import settle
 from states import letters as L
 
@@ -427,6 +429,42 @@ def committee_votes(session, k):
     return out
 
 
+def journal_votes(session, k):
+    """An archive session's members' floor votes on bill k from the House and Senate Journals (states/mt/journals.py):
+    {(house, day, yeas, nays): [[[seat, "N"/"A"], ...], ...]}, each list in the journal's order; a fresh copy each call
+    (record() takes them out as it ties them to the archive's votes)."""
+    key = (session, "journals")
+    if key not in _CACHE:
+        ms = members(session)
+        idx = J.index(folder(session), ms) if archive(session) else {}
+        roll = J.districts(folder(session))
+
+        def seat(h, x):
+            # The member's seat; for a member the list gives no district (Paul Green, Mallerie Stromswold) or no house
+            # (Gayle Lammers), the house they voted in and the district from the list or the first day's roll.
+            if isinstance(x, str):
+                return x
+            m = ms[x]
+            if m["seat"] and m["seat"][0] == h:
+                return seat_of(session, x)
+            d = m["district"] if not m["house"] else None
+            d = d or J.district_of(roll, h, m["name"])
+            return f"{h}:{d}" if d else f"{h}?{m['name'].split()[-1]}"
+        _CACHE[key] = {b: {kk: [(rd, [[seat(kk[0], x), c] for x, c in listed]) for rd, listed in v] for kk, v in d.items()}
+                       for b, d in idx.items()}
+    return {kk: list(v) for kk, v in _CACHE[key].get(k, {}).items()}
+
+
+def take(jv, key, rd):
+    """The first journal roll call under key whose reading fits rd ("2nd", "3rd"; a roll call in a section naming
+    neither fits any), taken out of jv; None if there is none."""
+    for i, (r, listed) in enumerate(jv.get(key) or []):
+        if r is None or rd is None or r == rd:
+            del jv[key][i]
+            return listed
+    return None
+
+
 # ---------------------------------------------------------------- one bill
 
 def tally_text(t):
@@ -487,6 +525,8 @@ def record(session, k, b):
     fv = {} if archive(session) else floor_votes(session, k)
     cv = [] if archive(session) else committee_votes(session, k)
     cv_by_status = {c["status"]: c["vote"] for c in cv if c["status"]}
+    jv = journal_votes(session, k) if archive(session) else {}
+    unnamed = []  # floor votes with no roll call in the journal that day
     out = []  # (date, house or "G", wording, kind)
     votes = []
     passed, failed = set(), set()
@@ -516,7 +556,12 @@ def record(session, k, b):
                 return v[4] <= v[5], None
             return (ok and v[4] > v[5]), (v[4], v[5])
         if tl and s["h"]:
-            votes.append([s["h"], "F", None, s["d"], tl[0], tl[1], []])
+            # (2023: members' votes from the journal's roll call on this question, that day, with the same yeas and nays.)
+            rd = "3rd" if s["step"] == "concur3" else s.get("reading")
+            listed = take(jv, (s["h"], s["d"], tl[0], tl[1]), rd)
+            votes.append([s["h"], "F", None, s["d"], tl[0], tl[1], listed or []])
+            if listed is None and jv:
+                unnamed.append((votes[-1], rd))
         return ok, tl
 
     for s in steps:
@@ -761,6 +806,16 @@ def record(session, k, b):
             continue
         out.append((d, h or "G", s["name"], "other"))
     out.sort(key=lambda x: x[0])  # by day; the order within a day stays
+    # A vote the archive dates a few days from the journal's roll call with the same yeas and nays, which no other vote
+    # took (SB 155 of 2023: third reading "January 20" in the archive, January 24 in the Senate Journal): the nearest.
+    for v, rd in unnamed:
+        near = sorted((abs((date.fromisoformat(kk[1]) - date.fromisoformat(v[3])).days), kk) for kk, x in jv.items()
+                      if x and kk[0] == v[0] and kk[2:] == (v[4], v[5]))
+        for gap, kk in near:
+            listed = take(jv, kk, rd) if gap <= 7 else None
+            if listed is not None:
+                v[6] = listed
+                break
 
     chapter = chapter_of(b)
     both = (origin in passed and other in passed and not second_amended) or concur_ok or \

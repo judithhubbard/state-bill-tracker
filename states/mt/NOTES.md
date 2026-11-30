@@ -95,3 +95,41 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   (Helena Independent Record, AP) was a count at adjournment, before the post-session vetoes; 2021's "14" (NBC Montana,
   2023) is short of the Legislature's own record. No converter change was needed.
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** "Returned to House with Amendments" (`second_amended`) with no third-reading concurrence or report adopted by both; `conf` from "(Free) Conference Committee Appointed" and reports. 12 in 2023 (10 in conference), 5 in 2025 (3); checked HB 174, SB 2 of 2025, SB 89 of 2023. (The refusal line now reads "refused to agree to the Senate's amendments".)
+- **2023's members' votes from the House and Senate Journals (2026-11-30):** the archive gives 2023's floor votes as
+  tallies only. `states/mt/journals.py` reads the Legislature's journals, a PDF a legislative day for each house with a
+  text layer (archive.legmt.gov/bills/2023/HJrnl/HJ0057.pdf, .../SJrnl/SJ0057.pdf; no robots.txt there, it answers with
+  an HTML page; Montana's pace kept anyway: one request at a time, 10 seconds apart). fetch.py's `journals()` saves each
+  one's text (pdftotext -layout) once into 2023/journals/H057.txt, at most JOURNAL_MINUTES (10) a run, for archive
+  sessions only; days with no journal (88-90 in 2023) are noted in journals/asked.json. 2023: 87 legislative days, 174
+  journals, 180 requests (about 33 minutes; the first GitHub copy takes about four runs).
+  Each roll call reads "Yeas: ... Total N / Nays: ... / Voted absentee: Fern, Aye; Nicol, No. / Excused: ... / Absent or
+  not voting: ..."; names are last names, with an initial for namesakes ("Smith F", "Regier A"), "Mr. Speaker" and "Mr.
+  President" (the archive member list's positions). Members who voted absentee are in the yeas or nays and among the
+  excused; a member's "A" is the excused not in either group, plus the absent. Only the bill's own question is kept
+  (second reading's "do pass" / "be concurred in", "Thereupon, the Senate reverted to the original motion", third
+  reading, concurrence in amendments, conference reports, the governor's amendments), as 2025's: amendments, "do not
+  pass", "be not concurred in", indefinite postponement, cloture and procedural motions aren't members' votes here. Names
+  are kept only when each group numbers its "Total N" (or, when only the excused or absent are off, every seat is named
+  once: HB 224, January 30, "Excused: None. Total 2"). convert.py's `journal_votes()` ties each to the archive's floor
+  vote with the same house, day, bill, yeas and nays, and the reading (the journal's SECOND / THIRD READING section;
+  SB 436 of 2023's 2nd reading is 28-22 in the archive, 27-23 in the journal, and its 3rd reading 28-22 must not take the
+  2nd's place); a vote the archive dates up to a week from an unused roll call with the same tally takes the nearest
+  (SB 155: third reading "January 20" in the archive, January 24 in the journal). Members' districts the archive's list
+  lacks come from the journals (`districts()`: the first day's roll by district; "vacant due to the resignation of Doug
+  Flament" for HD 29, who resigned January 10, 2023); Gayle Lammers, with no house in the list, is matched among the
+  members without one.
+  Quirks met: page headers and lone page numbers inside a list, names split across lines and pages ("Seekins-" / page
+  break / "Crowe", "Smith" / "F"), a stray "Nays: None. Total 0" after the real nays (HB 52, January 12), "Nays: None."
+  without its total, "Excused: Stewart Peregoy" without its period, "Voted absentee None." without its colon, an
+  absentee line that disagrees with the groups (HB 96: Smith F "No" but among the 97 yeas; HB 334 "Stewart Perego": the
+  groups, which number their totals and the archive's tally, are kept), a group longer than its total (HB 61, January
+  10: 94 yeas named, "Total 93", the archive 93-3: dropped), "HB 286 – Representative Gunderson moved for cloture" (an en
+  dash).
+  Result (2026-11-30): of 4,636 floor votes in 2023, about 97% are tied to a journal roll call; split votes naming
+  members 3,375 of 3,467 (97%; 0% before), every named vote's ayes plus names adding to the house (100 or 50; 99 in the
+  House while a seat was vacant), every name tied to a seat. Left as tallies (about 100): the Senate Journal of April 12
+  (day 72) records no second-reading roll calls though the archive lists about 40 that day; about 30 where the archive's
+  tally differs from the journal's by a vote or two (HB 213: 66-33 vs. 67-33; SB 56: 45-5 vs. 46-4); about 20 where the
+  archive's step is a "be not concurred in" or "do not pass" motion; a few whose groups don't add up. Checked by hand
+  against the journal text: HB 2's second reading (March 22, absentees Nicol aye, Fern no), HB 403's third reading,
+  SB 30's failed third reading in the House, HB 301's reverted motion and HB 127 in the Senate (all March 22).
