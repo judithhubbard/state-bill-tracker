@@ -35,7 +35,18 @@ the budget" ask (tracker.html's `budgetStep()`, called from `holdUp()`; its rows
 | final | One-house budgets to passage | Governor's office and the leaders: "include it in the final budget" |
 | after | Passage to the end of the session (not in the summer recess) | The committee's usual rows, the leader ("let it move out of committee"), and the line "In 2025, 4 in 5 bills that left Finance and Ways and Means did so after the budget passed." (2025: 299 of 371; 2026, when the budget passed May 27: 158 of 365) |
 
-Before passage the money committees' own rows (the chair's agenda, members' votes) are left out: the budget decides.
+**In every season, a second line (2026-11-30, the owner: a bill that costs money can pass on its own, after the budget or
+before its money is found, but the governor often vetoes it for that):** "Bills that cost money usually wait for the
+budget. One can pass on its own, but the governor often vetoes it if its cost isn't in the budget (57 of 140 vetoes in
+2025 gave that reason)." The counts are states/ny/money.py's `vetoCost`: veto messages (the reasons after "NOT
+APPROVED") naming the financial plan, the budget process or negotiations, unbudgeted costs, or a cost not accounted for
+in or best addressed in the budget; 2023: 64 of 115, 2024: 60 of 124, 2025: 57 of 140. Every 2025 match was read and
+gave that reason (most: "None of these costs are accounted for in the State Financial Plan"; "must be addressed ... in
+the context of the annual budget negotiations"). A cost named alone ("$10 million annually", workers' compensation
+premiums: 8 more in 2025) isn't counted. The line shows the last full year.
+
+When both versions wait in money committees (S117/A1481), "Next:" names both ("Senate Finance and Assembly Ways and
+Means"). Before passage the money committees' own rows (the chair's agenda, members' votes) are left out: the budget decides.
 The site never says a bill IS in the budget (recommendation 3, later).
 
 **Not done, measured (2026-11-30):**

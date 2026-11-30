@@ -95,3 +95,18 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   again). Sample (450 reports of 2019-20): issue matches 80 -> 128, but only 15 of 24 new matches right: the reports are
   long and name other things in passing ("Liquor and Cannabis Board" in liquor bills, homeless persons in lists, tenants
   of data centers). The weakest of the five states.
+- **Companions are one record (2026-11-30, as Virginia's; states/twins.py's `pair_up()`).** Each version's `Companions`
+  names the other house's bill ({"BillId": "SB 5303", "Status": "Ssubst for"}: where the companion stands), always both
+  ways and one each: 203 links of 2021-22, 501 of 2023-24, 578 of 2025-26 (most bills name none). The one that passes
+  usually replaces the other on the second house's floor ("Ssubst for"), so most pairs are a law and a bill that stopped
+  in committee. Bills 2,153 -> 1,951, 2,851 -> 2,350, 3,138 -> 2,560; laws 630 + 1 pair that both became law (HB 1196
+  and SB 5325 of 2021, audio-only telemedicine, chapters 157 and 100: "twinLaws"), 846, 690; vetoes unchanged; left apart
+  because the governor decided differently: HB 1648 (vetoed) and SB 5519 (law) of 2022. The share that became law rises
+  (2023-24: 29.7% -> 36.0%). The end-of-year return to Rules (keyDates[3]) is the lead's own. The light history (2017-20,
+  Open States) isn't paired: its long titles alike find the field's pairs at only 78-88% precision.
+- **Initiatives in a bill's file (2026-11-30):** the web service answers a number with every measure that has it, so
+  bills/HB2081.json of 2023-24 also held Initiative 2081 ("HI 2081", "SI 2081": parental rights, passed by the Legislature,
+  Chapter 4 of 2024), and the record showed the initiative's title, history and law as HB 2081's (home equity sharing,
+  which died in Rules). Six files: HB 2081, 2109, 2111, 2113, 2117, 2124 of 2023-24. `read_bill()` drops the initiatives'
+  versions, history lines and roll calls: 2023-24's laws 848 -> 846 (I-2081 and I-2113 were counted as HB laws).
+  Found when HB 2081 paired with its companion SB 5968 and shared no words with it.

@@ -54,6 +54,7 @@ from zoneinfo import ZoneInfo
 from states.hi import profile as P
 from states.undated import settle
 from states.lead_first import repeats
+from states import twins as TW
 
 HOUSE = {"S": "Senate", "H": "House"}
 OTHER = {"S": "H", "H": "S"}
@@ -823,6 +824,7 @@ def load_session(session):
         recs.append(rec)
     for r in recs:
         r["prev"] = earlier(session, r)
+    recs, index = twins(session, recs, index)
     for r in recs:
         for x in ("_desc", "_official", "_sponsor"):
             r.pop(x, None)
@@ -832,6 +834,66 @@ def load_session(session):
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     _CACHE[k] = (recs, index, fetched, {"SENATE": [], "ASSEMBLY": []})
     return _CACHE[k]
+
+
+# ---- Companion bills as one record (2026-11-30, the owner: as Virginia's text rule, states/twins.py). Hawaii's members
+# file the same bill in both houses (the governor's, the Judiciary's and OHA's packages, caucus packages, a member and
+# a senator with one draft); the Legislature's pages name them "Companion", but Open States' related bills are empty and
+# those pages aren't read (NOTES.md). A pair is one House and one Senate bill introduced in the same year whose
+# descriptions (the Legislature's own, of each bill's current draft) are
+#   - the same word for word (spacing, case and punctuation aside), the only two of the Legislature that are, or
+#   - the same in their first sentence (the record's title), the only two that are, and TWIN_WORDS alike in all
+# (a later draft adds a sentence or a defective date, "Effective 7/1/3000"), never a short-form bill; then choose()'s
+# rules (never two that reached the governor with different results, nor two laws whose words differ). A House bill and
+# a Senate bill of the other year with one description are the same idea filed again, not a package: left apart. A
+# sample of 50 pairs read 2026-11-30 (both Legislatures, the lowest scores included): 50 the same proposal.
+TWIN_WORDS = 0.8
+SHORT_FORM = re.compile(r"\bshort form\b", re.I)
+
+
+def _norm_desc(t):
+    return re.sub(r"[^a-z0-9]", "", (t or "").lower())
+
+
+def _desc_alike(a, b):
+    wa, wb = (set(re.findall(r"[a-z]{3,}", (t or "").lower())) for t in (a, b))
+    return len(wa & wb) / len(wa | wb) if wa and wb else 0
+
+
+def twins(session, recs, index):
+    """The records and index with each pair of companion bills as one record, under both numbers (states/twins.py)."""
+    by_desc, by_title = defaultdict(list), defaultdict(list)
+    for r in recs:
+        if r["_desc"] and not SHORT_FORM.search(r["_desc"]):
+            by_desc[_norm_desc(r["_desc"])].append(r)
+            by_title[_norm_desc(r["title"])].append(r)
+    cands, st = {}, {"same words": 0, "same first sentence": 0, "other year": 0}
+    for groups, kind in ((by_desc, "same words"), (by_title, "same first sentence")):
+        for ks in groups.values():
+            hs, ss = [r for r in ks if r["nums"][0][0] == "H"], [r for r in ks if r["nums"][0][0] == "S"]
+            if len(hs) != 1 or len(ss) != 1:
+                continue
+            h, s = hs[0], ss[0]
+            pair = (h["nums"][0], s["nums"][0])
+            if pair in cands:
+                continue
+            j = _desc_alike(h["_desc"], s["_desc"])
+            if kind != "same words" and j < TWIN_WORDS:
+                continue
+            if h["first"][:4] != s["first"][:4]:
+                st["other year"] += 1
+                continue
+            st[kind] += 1
+            cands[pair] = (kind == "same words", j)
+    order = sorted(cands, key=lambda p: (not cands[p][0], -cands[p][1], p))
+    # (The one that got further leads: by stage, then houses passed and a conference, then the longer history; so the
+    # record keeps its "Passed both houses in different versions" mark.)
+    info = {r["nums"][0]: (r["stage"], (bool(r["passedS"]) + bool(r["passedA"]), bool(r.get("conf")), bool(r.get("differ")),
+                                        len(r["vers"][0]["actions"]))) for r in recs}
+    pairs = TW.choose(order, info, TW.words_of(recs, index))
+    st["pairs"], st["apart"] = len(pairs), len(cands) - len(pairs)
+    TW.STATS[("hi", session)] = st
+    return TW.merged(recs, pairs) if pairs else (recs, index)
 
 
 # ---- Earlier Legislatures ----
@@ -926,25 +988,30 @@ def checks(session):
         if r["stage"] == 5:
             y = r["chapter"].split(" of ")[1]
             by_year[y]["laws"] += 1
+            if r.get("chapter2"):
+                by_year[r["chapter2"].split(" of ")[1]]["laws"] += 1
             if any(t.startswith("Became law without") for _, t in acts):
                 by_year[y]["without signature"] += 1
             if any(t.startswith("Became law over") for _, t in acts):
                 by_year[y]["over a veto"] += 1
         if r["stage"] == 6:
-            by_year[r["keyDates"][6][:4]]["vetoes"] += 1
+            by_year[r["keyDates"][6][:4]]["vetoes"] += 1 + (r.get("twinVetoes") or 0)
         if r.get("itemVeto"):
             items.append(r["nums"][0])
         if "const" in r["topics"] and r["stage"] == 3:
             amend.append(r["nums"][0])
     numbers = defaultdict(list)
     for r in recs:
-        if r.get("chapter"):
-            numbers[r["chapter"].split(" of ")[1]].append(int(r["chapter"].split(" of ")[0]))
+        # (A pair of companions that both became law is one record with two Acts: "chapter2".)
+        for c in (r.get("chapter"), r.get("chapter2")):
+            if c:
+                numbers[c.split(" of ")[1]].append(int(c.split(" of ")[0]))
     gaps = {y: sorted(set(range(1, max(n) + 1)) - set(n)) for y, n in numbers.items()}
     stuck = [r["nums"][0] for r in recs if r["stage"] in (3, 4) and "const" not in r["topics"]]
     return {"by year": dict(by_year), "line-item vetoes": items, "amendments to the voters": amend,
             "Act numbers missing": gaps, "passed both or sent, no outcome": stuck,
-            "stages": dict(Counter(r["stage"] for r in recs)), "bills": len(recs)}
+            "stages": dict(Counter(r["stage"] for r in recs)), "bills": len(recs),
+            "companions as one record": TW.STATS.get(("hi", session))}
 
 
 if __name__ == "__main__":

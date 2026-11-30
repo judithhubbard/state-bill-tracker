@@ -73,3 +73,10 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   (not records), motions to return to Select File, resolutions other than constitutional amendments. Tested on ten 2026
   days (March 23 to April 9: 114 bills, all records but LR 298CA, which isn't a record): 73% had a floor vote (advanced or
   passed) that day or the next. The agenda is normally posted the evening before (not measured: no Last-Modified).
+
+- **Omnibus asks (2026-11-30):** `omnibusAsks`, `itemVeto` and `omnibusHow` in profile.js. build_data.py's
+  `omnibus_comms()` finds nine committees whose bills became law inside a larger bill from them (5 or more in a session):
+  Appropriations (LB814 of 2023, 37; LB261 of 2025, 10), Revenue (LB727, 28), Health and Human Services (LB227, 25),
+  Banking, Commerce and Insurance (LB92, 17), Judiciary, Education, Transportation and Telecommunications, Natural Resources,
+  Government, Military and Veterans Affairs. The panel asks the chair to "put it on the committee agenda, or include it in a
+  larger bill from the committee" until the latest day such a bill passed (June 1).

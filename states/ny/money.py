@@ -10,9 +10,21 @@ current session's page as DATA.moneyFacts (build_data.py); tracker.html's budget
 - passed: the day by which most of those bills had passed both houses (2025-05-08, 2026-05-27). (A deficiency bill
   that passes in March, S9002 of 2026, doesn't count: it's one of many.)
 - after: of the bills that left Finance or Ways and Means that year, how many did so on or after that day, and all.
+
+"vetoCost": {year: [n, all]}: of the governor's vetoes that year (by the veto's day, this session's and the one before's
+bills), how many messages give as a reason that the bill's cost isn't in the budget or the financial plan ("None of these
+costs are accounted for in the State Financial Plan", "must be addressed ... in the context of the annual budget
+negotiations", "unbudgeted costs", "best addressed in the State Budget"). Read 2026-11-30: 2023 64 of 115, 2024 60 of 124,
+2025 57 of 140; every match read in 2025 gave that reason. (A cost alone, "$10 million annually", isn't counted.)
 """
 import re
 from collections import Counter, defaultdict
+
+from .convert import read_session, veto_text
+
+# A veto message saying the bill's cost isn't in the budget (above).
+NOT_BUDGETED = re.compile(r"financial plan|budget process|budget negotiations|outside (?:of )?the budget|unbudgeted"
+                          r"|not (?:been )?(?:accounted|included|provided|budgeted)[^.]{0,80}budget|in the (?:enacted |state )?budget", re.I)
 
 MONEY = ("FINANCE", "WAYS AND MEANS")
 SENT = re.compile(r"^(?:REPORTED (?:AND )?|COMMITTEE DISCHARGED AND )?(?:REFERRED|COMMITTED|RECOMMITTED|AMEND(?: \(T\))? AND RECOMMIT) TO (.+?)(?: \d+[A-Z]?)?$")
@@ -67,4 +79,22 @@ def money_facts(recs, session=None):
                     comm = None
                 elif LEFT.match(t) or t.startswith("PASSED"):
                     comm = None
-    return {"budget": budget, "after": {y: v for y, v in after.items() if v[1] >= 100}}
+    return {"budget": budget, "after": {y: v for y, v in after.items() if v[1] >= 100}, "vetoCost": veto_cost(session)}
+
+
+def veto_cost(session):
+    """{year: [vetoes giving the budget as a reason, all vetoes with a message]}, years with 20 or more."""
+    out = defaultdict(lambda: [0, 0])
+    for s in (session - 2, session) if session else ():
+        try:
+            bills = read_session(s)["bills"]
+        except (OSError, ValueError):
+            continue
+        for b in (bills.values() if isinstance(bills, dict) else bills):
+            text = veto_text((b.get("vetoMemo") or {}).get("text"))
+            acts = b["actions"]["items"] if isinstance(b["actions"], dict) else b["actions"]
+            day = next((a["date"] for a in acts if re.match(r"VETOED|POCKET VETO", a["text"])), "")
+            if text and day:
+                out[day[:4]][1] += 1
+                out[day[:4]][0] += bool(NOT_BUDGETED.search(text))
+    return {y: v for y, v in sorted(out.items()) if v[1] >= 20}

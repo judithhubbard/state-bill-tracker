@@ -89,7 +89,25 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   a guaranteed-compensation threshold, no longer matches the minimum wage issue); the "Homeowners and condo insurance"
   trend lost three 2025-26 bills (HB 285, HB 1201, HB 1341) that matched only across the title and summary's join.
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** the second house's "Passed Third Reading as amended in SD 2" with no "House agrees to Senate amendment"; a disagreement sends it to conference, so almost all are `conf` ("disagrees with ... amendment", conferees, CD drafts) and died there. 327 in 2023-24 (all in conference), 321 in 2025-26 (all); SB 1311 and SB 2487 of 2023-24 (agreed, then no final reading or a failed one) left unmarked; checked HB 27 of 2023.
-
+- **Companion bills as one record (2026-11-30, the owner: by text, under a strict test).** Hawaii's members file the same
+  bill in both houses (the governor's, the Judiciary's and OHA's packages, caucus packages, a representative and a senator
+  with one draft); capitol.hawaii.gov names them "Companion", but Open States' related bills are empty and those pages
+  aren't read. `twins()` in convert.py (states/twins.py's choose() and merged()) pairs one HB and one SB introduced in the
+  same calendar year whose descriptions (each bill's current draft) are the same word for word (spacing, case and
+  punctuation aside) and the only two of the Legislature that are, or share their first sentence (the record's title), the
+  only two, with 0.8 of their words in common (the second branch is mostly a later draft adding a sentence, a defective
+  date "Effective 7/1/3000" or a position; only 7 of its 489 pairs are both as introduced). Never a short-form bill; a pair
+  of different years (17 in 2023-24, 22 in 2025-26: the same idea filed again in the other house, HB 1610 of 2024 and SB 991
+  of 2023) is left apart. 2023-24: 674 pairs (464 same words, 210 first sentence); 2025-26: 700 (421, 279); bills 5,810 ->
+  5,136 and 5,631 -> 4,931; laws (516, 579) and vetoes (18, 9) unchanged: no pair both became law or both reached the
+  governor; 92 and 110 pairs include a law (HB 145 / SB 861 of 2025, SB 228 / HB 127 of 2023, SB 1534 / HB 1110 of 2023), so
+  the odds of becoming law rise from 8.9% to 10.0% (2023-24). The bill that got further leads (stage, houses passed,
+  conference, then the longer history). A sample of 50 pairs read 2026-11-30 (25 a Legislature: the 5 lowest-scoring of
+  each, then by score band; scratchpad hi_sample.py, seed 7): all 50 the same proposal (HB 1056 / SB 1375 of 2025, HB 145 /
+  SB 192 of 2023, HB 1788 / SB 2465 of 2026, constitutional amendments). Known effect: a pair where each bill passed its own
+  house and died in the other (HB 1121 / SB 884 of 2023, HB 1644 / SB 2032, HB 2490 / SB 3169 of 2026) is one record with
+  both houses' passage flags at stage 2 ("Passed the Senate at some point" counts it; data_check's "both houses' passage
+  and no mark" LOOK lists them). `python3 -m states.hi.convert` prints the counts ("companions as one record").
 
 ## Data access request (2026-11-24)
 The owner asked for direct access to capitol.hawaii.gov's bill records through the Senate IT help desk (she was given a

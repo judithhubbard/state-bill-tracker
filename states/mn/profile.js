@@ -226,5 +226,14 @@ const STATE = {
     "Jobs and Economic Development": "The Senate also has a Labor Committee; in the House, labor bills go to the Workforce, Labor, and Economic Development Committee.",
   },
   moneyCommittees: { S: "Finance", H: "Ways and Means" },
+  // The governor can veto items in an appropriation bill (Minn. Const. art. IV, sec. 23): an omnibus bill's part that
+  // spends money can be vetoed alone (tracker.html's viaPlan()).
+  itemVeto: true,
+  // Bills that became law inside a committee's omnibus bill (build_data.py's omnibus_comms(): 5 committees; S.F. 2909 of 2023
+  // took in 61): the ask to the chair, and the asks for a bill now part of one (tracker.html's omniComm(), viaPlan()).
+  omnibusAsks: true,
+  // How's "Omnibus bills" (tracker.html's omnibusTab(), 2026-11-30).
+  omnibusHow: `<p>Much of what becomes law each year passes in a few large bills, one for each budget area: public safety, education, health and human services, and so on. The committee for each area writes its own omnibus bill and puts in the text of smaller bills it has heard, many of which never get a vote of their own. Committees often lay a bill over “for possible inclusion” in their omnibus bill.</p>
+    <p><b>Who decides what goes in:</b> the committee's chair, in the weeks before the committee deadlines, usually March to May; then, in May, a conference committee of members from both houses writes the final version. The governor signs or vetoes the whole bill, but can veto items that spend money one by one.</p>`,
   secondCommittee: "Bills that spend money go on to a finance committee and then the Senate Finance or House Ways and Means Committee; tax bills go to each house's Taxes Committee. Many end up folded into an omnibus bill.",
 };

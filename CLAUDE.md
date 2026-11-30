@@ -556,6 +556,12 @@ notes before changing its code. Shared notes on the LegiScan states are in state
     committee"), and count pocket vetoes as laws (four of March 2020). Compare a light file's laws with the session laws'
     own statistics, per series, and settle each bill from its official page (states/me/light_fix.py; the light LOOK line
     gives the counts to compare).
+  - (2026-11-30) A file holding two measures with one number: Washington's web service answers a number with every
+    measure that has it, so bills/HB2081.json of 2023-24 held Initiative 2081 ("HI 2081", "SI 2081", parental rights,
+    Chapter 4 of 2024) beside HB 2081 (home equity sharing, dead in Rules): the record showed the initiative's title and
+    law (six files: HB 2081, 2109, 2111, 2113, 2117, 2124). `read_bill()` in states/wa/convert.py drops initiatives. Found by
+    pairing companions: check_twins' converter line LOOKs at paired bills whose titles and summaries share almost no words
+    ("unlike").
 - **Hawaii (built 2026-11-15, from Open States)**: see states/hi/NOTES.md.
 - **Iowa (built 2026-11-15; official pages, else Open States)**: see states/ia/NOTES.md.
 - **Congress (/us/, built 2026-11-16; on the front page's list, not its map)**: see states/us/NOTES.md.
@@ -768,21 +774,79 @@ notes before changing its code. Shared notes on the LegiScan states are in state
   October ("include it in the executive budget"), the budget hearings' testimony, the 30-day amendments and your
   legislators until March, your legislators and the leaders until the one-house budgets, the governor and the leaders
   until it passes, then the chair and the leader with "In 2025, 4 in 5 bills that left Finance and Ways and Means did so
-  after the budget passed." California (states/ca/money.py): a bill on a suspense file gets its hearing's day, the
+  after the budget passed."; in every season a second line, "Bills that cost money usually wait for the budget. One can
+  pass on its own, but the governor often vetoes it if its cost isn't in the budget (57 of 140 vetoes in 2025 gave that
+  reason)" (money.py's `vetoCost`, from the veto messages). California (states/ca/money.py): a bill on a suspense file gets its hearing's day, the
   committee's held share and the chair and your legislator (`suspenseStep()`); a policy-committee bill whose version is
   marked fiscal gets one line about Appropriations ahead (`aheadLine()`). The rows are `moneyRows()` in `taGroups()`;
   before passage they replace the money committee's own rows. Predicting NY money referrals and budget asks for policy
   bills were measured and left out (states/ny/NOTES.md, the first NOTES.md for New York; states/ca/NOTES.md).
-- **Identical House and Senate bills as one record (Virginia 2026-11-26; Texas, Maryland, Florida, Alabama 2026-11-29):**
-  `states/twins.py` (choose(), merge_twins(), merged(), same_title_pairs()) joins a pair the state's own record names: TX's
+- **Acting on omnibus bills (2026-11-30, the owner):** where bills become law inside a committee's omnibus bill, the panel
+  says so and asks for it, for both sides. Measured from laws only (build_data.py's `omnibus_comms()`, in the stats part as
+  `insights.omnibus`): a committee counts when 5 or more bills waiting in it became law inside a law that went through it in
+  that house (`OMNIBUS_MIN`); a committee most such laws went through but few of their bills came from (MN's Ways and Means,
+  Finance) is left out. Per state, 2023-26 (part_of's laws): MN 2023-24 105 bills (S.F. 2909 61, S.F. 4097 22), 2025-26 21
+  (H.F. 2432 15), 5 committees; NE 2023-24 423, 2025-26 284 (LB814 37, LB727 28), 9 committees; WV 76 and 31, all agency-rule
+  bundles (SB369 46: not asked); VA, DC, NM, CT a few each (committee merges); Congress 1 (S. 2226 into the NDAA), New York
+  0: their records don't say, so no asks there. Asks only where a profile opts in after reading the sample
+  (`STATE.omnibusAsks`: MN, NE). tracker.html: `omniComm(v)` (until the latest month-day a past one passed that house, and
+  not once this session's has) gives the step's odds line in place of "22% of bills make it out of this committee", which
+  counted bills that became law inside the omnibus as stuck (the owner, 2026-11-30): "Of bills sent here in 2023–24, 22% were
+  approved on their own and another 6% became law inside the committee's omnibus bill. The chair chooses what goes in, in
+  April and May." (`insights.omnibus.share`: of the last finished session's bills sent there, by firstComms as the step odds,
+  approved, and not approved but law inside a larger bill that went through it; months from the days a committee first
+  approved those laws; `STATE.omnibusWho`, NE "The committee"; only with 20 bills sent and 3 taken in, else the old line:
+  MN's Senate committees, whose bills these records file under the House number). Numbers (2023-24): MN House Public Safety
+  22% + 6%, House Commerce 32% + 4%; NE Revenue 30% + 23%, Appropriations 7% + 37%, Banking 38% + 23%, Judiciary 32% + 5%,
+  HHS 45% + 9%. insights.steps' committee and house counts carry [4], [5]: bills that didn't get out but became law inside
+  a law that went through that committee (fresh, after); How's picture caption says the "stop here" pills include them
+  ("105 in 2023–24"), and Statistics' odds note already counts them. `chairAsk()` (the chair's row: "put it on the
+  committee agenda, or include it in the committee's omnibus bill" / "keep it off the committee agenda and out of the
+  committee's omnibus bill"). A bill now part of an omnibus bill still moving (b.into; Minnesota's summaries of an omnibus as
+  a house passed it count while the session runs: part_of.py's `into(cited=True)`, build_data.py's `part_of()`): `viaOf()`,
+  `viaPlan()`: its own road stops, "Now part of SF1740" with that bill's row (star it there), "Next for SF1740: ...", and
+  whoever decides that bill's step is asked to "keep HF2023's provisions in SF1740" or "take ... out of" it (your legislators
+  on its floor: "back an amendment taking ..."); in conference, each house's conferees as one row (`confereesOf()`, from
+  "House conferees: ..." lines); at the governor, with `STATE.itemVeto` (MN, NE) and an appropriation, "veto the item in
+  HF2442 that pays for HF1013". How's "Omnibus bills" tab (`omnibusTab()`, `renderOmnibusHow()`, `STATE.omnibusHow`: MN, NE,
+  Congress, New York), with the last two sessions' counts of 5 or more. data_check LOOKs at laws that took in 5 or more. Limits:
+  a bill waiting in a money committee gets no omnibus ask; the Watchlist (and /your-bills/) still groups a bill now part of
+  a moving omnibus under "Out of time".
+  **A record waiting in a committee in each house (2026-11-30, the owner: "Why is the House committee next but not the
+  Senate? Weird to have two 'the chair's"):** `bothComms()` (from the versions, so states numbering a bill once, VA, MD, TX
+  twins, count too): "Next: a committee in each house", a line per house with the committee's name and its own odds
+  (stepOdds(), the omnibus wording where it qualifies), both lanes of the road in committee, and taGroups()' rows per house
+  ("House chair, Rep. Kelly Moller", "House committee members who don't sponsor it", "Senate chair, ..."), each chair with
+  chairAsk(); a committee meeting counts only for its own house (VA's House and Senate Privileges and Elections). One house
+  in committee: as before.
+- **Identical House and Senate bills as one record (Virginia 2026-11-26; Texas, Maryland, Florida, Alabama 2026-11-29;
+  Iowa, Washington, Missouri, Hawaii 2026-11-30):**
+  `states/twins.py` (choose(), merge_twins(), merged(), same_title_pairs(), pair_up()) joins a pair the state's own record names: TX's
   companions field ("Identical", both ways, one partner each), MD's CrossfileBillNumber, FL's substitution lines and
-  "companion bill(s) passed, see", AL's companionInstrumentNbr; never two that reached the governor with different
+  "companion bill(s) passed, see", AL's companionInstrumentNbr, IA's substitution and "attached to companion" lines (both
+  ways; its light history's "Replaced by SF 583"), WA's Companions field (both ways), MO's Senate summaries ("This act is
+  identical to HB 1075 (2025)", one way); `pair_up()` (links in, pairs out: one partner each, STATS with "unlike", pairs
+  sharing almost no words, to read). Already one record by their own code: NJ, NY, MN, TN, RI. Surveyed 2026-11-30 and
+  left: WV's "SIMILAR TO" field (about 300 mutual pairs a year, but "similar": an omnibus rules bill and one rule, different
+  bills on one subject; the owner's call), KS's supplemental notes ("[Note: A companion bill, HB 2249, ...]", about 25 in
+  2025), the others no field or wording. **Hawaii by text (2026-11-30, the owner: a strict test)**, having no field (Open
+  States' related bills are empty): `twins()` in states/hi/convert.py pairs one House and one Senate bill introduced in the
+  same year whose descriptions (the Legislature's, of each current draft) are the same word for word, the only two, or
+  share the same first sentence, the only two, and 0.8 of their words (a later draft adds a sentence); 674 pairs of
+  2023-24, 700 of 2025-26; a sample of 50 read: 50 the same proposal. The same rule measured (not wired) on summaries:
+  KS 48/50, SC 48/50 (the misses all in the first-sentence branch: SB 30 / HB 2384 of 2023 add a personal exemption, H 3249
+  / S 213 differ in Senate terms), OR far below (identical placeholder "study" bills, "Requires the Oregon State Bar to
+  study attorneys", and SB 5513 / HB 5014 of 2025, two appropriations, both laws); none passes the 49-of-50 bar as is
+  (the same-words branch alone: KS 49/50, SC 50/50 with re-filings months apart; notes/todo.md); never two that reached the governor with different
   results, nor two laws whose words differ (alike() < 0.4). The further bill leads; both numbers answer. "twinLaws" (a law
   that is two chapters), "twinVetoes", outcomes()' seventh count (pairs; the odds note says so where no pair both became
   law). Light history: MD and TX paired by title; FL by its Open States actions' substitution lines (states/fl/light.py,
-  2026-11-29, checked against 2024-25's converter pairs) and AL by the converter's own field, both once their files are
-  rewritten (light-history.yml with redo; states/light.py's KEEP now keeps "twinLaws", "chapter2", "twinVetoes"). data_check's check_twins()
-  LOOKs at each converter's counts (`TW.STATS`) and FAILs on a pair from one house or a number in two records. Each
+  2026-11-29, checked against 2024-25's converter pairs) and AL by the converter's own field (both files rewritten
+  2026-11-29/30: FL 2018-22 126-211 pairs a year, AL 2015-22 106-189; states/light.py's KEEP keeps "twinLaws", "chapter2",
+  "twinVetoes"); IA by its light files' "Replaced by" status at build time (`light_twins()`); WA's and MO's light history
+  aren't paired (WA's titles alike find its field's pairs at 78-88% precision; MO's light files keep a 36-character description, not the Senate's summary; its light-history script would have to read
+  the "identical to" line from the Senate pages it already reads). data_check's check_twins()
+  LOOKs at each converter's counts (`TW.STATS`) and FAILs on a pair all of one house or a number in two records. Each
   state's NOTES.md has its counts.
 - **Bill links with their own previews (2026-11-24, approved by the owner):** "Copy link to share this bill" (`billLink()`)
   copies /<st>/bill/<NUM> (another session: /<st>/bill/<session>/<NUM>). Link previews ignore what follows "#", so a Pages

@@ -12,6 +12,12 @@ in CLAUDE.md's launch checklist.
   comes from the committee's hearing list. Not done, on purpose: predicting which NY bills will go to a money committee
   (the memo's fiscal note: 55% precise, 30% recall) and budget asks for NY policy bills on budget subjects (needs the
   budget Parts' text: recommendation 3). Next: recommendation 3, "in the budget" hints.
+- **Omnibus asks, the rest** (2026-11-30; CLAUDE.md "Acting on omnibus bills"): watch Minnesota's and Nebraska's first
+  weeks in 2027 (the fact lines, the window, this session's omnibus named once it's introduced); group a bill now part of a
+  moving omnibus with its target in the Watchlist and /your-bills/ (both say "Out of time" today, from endedOf()); Congress
+  and New York have How's tab but no asks: their records don't say which bills went into the NDAA or the budget (CRS's
+  "Related bill" lists are too loose); read each other state's LOOK line "laws that took in 5 or more bills" before
+  turning on `omnibusAsks` (WV's are agency-rule bundles).
 - **D.C. from LIMS, watch the first weeks** (2026-11-30): D.C. no longer spends LegiScan queries (states/dc/NOTES.md,
   "Switched"). Check in December that fetch_lims.py's runs read changed bills (the LegiScan job's log: "period 26 ...
   N details read"), and on January 2-5, 2027 that the 27th Council appears (CouncilPeriods) and its first copy is whole
@@ -155,6 +161,12 @@ in CLAUDE.md's launch checklist.
   page and the front page named "Most watched" (not "popular": people star bills they oppose), shown only for bills with
   5 or more and only when a few pass; watch for one group starring its own bill repeatedly. (Removing a bill from the
   Watchlist tab or Your bills isn't counted as an unstar yet.)
+- **Explaining how bills really pass, with omnibus bills** (owner: to-do, 2026-11-30). Think about visualizations and
+  explanations of how bills become law when many pass inside omnibus or budget bills: How laws are made's picture and
+  Statistics' odds ("pass" rates) currently count a bill folded into a law as one that stopped. Ideas to weigh: a third
+  ending in the odds chart ("became law inside a larger bill"), per-committee rates of "made it into the omnibus", the
+  budget calendar as a picture (New York's January-April steps), and the share of a state's new law that arrived inside
+  omnibus bills. Mock before building; the data is part_of/folded (states/part_of.py, states/mn/folded.py) and omnibus.py.
 - **Omnibus bills, and tracking bills that end up in them** (owner: to-do, 2026-11-29). Today states/part_of.py marks a
   dead bill "Passed as part of <law>" only when a record says so (NE, VA, CT, WV, MI, DC wording; MN's popular-vote compact
   by hand). To do: (1) how omnibus bills themselves show (a budget or omnibus law naming dozens of subjects: its panel,
@@ -171,12 +183,19 @@ in CLAUDE.md's launch checklist.
   year is skipped (SF 2511 of 2026, the liquor omnibus, from a 2025 summary). Left: bills
   marked only by a law's list, a summary or PART_OF have no day, so no news (status words only); a summary saying a bill
   went into one that isn't a law isn't read (only history lines).
-- **Twin bills in other states** (Virginia 2026-11-26; TX, MD, FL, AL done 2026-11-29: states/twins.py, each state's
-  NOTES.md). Left: other states with a companion field or wording (look for one), or Virginia's text rule where none;
-  FL's and AL's light history: code ready 2026-11-29 (FL from Open States' substitution lines, checked against 2024-25;
-  AL from the converter's field), files still unpaired until rewritten: `gh workflow run light-history.yml -f state=fl
-  -f redo=true`, then al; compare bills (FL about a sixth fewer) and laws (unchanged), and whether AL's old lists fill
-  companionInstrumentNbr at all; FL companions
+- **Twin bills in other states** (Virginia 2026-11-26; TX, MD, FL, AL done 2026-11-29; IA, WA, MO 2026-11-30:
+  states/twins.py, each state's NOTES.md; FL's and AL's light files rewritten and paired 2026-11-29/30). Surveyed every
+  state 2026-11-30 (CLAUDE.md's twins paragraph): no other field or wording worth pairing on but West Virginia's "SIMILAR
+  TO" (about 300 mutual pairs a year; "similar", not identical: decide whether to pair with a words floor) and Kansas's
+  supplemental notes (about 25 a year). Hawaii done 2026-11-30 by text (one HB and one SB of the same year whose
+  descriptions are the same word for word, or the same first sentence with 0.8 of the words, the only two either way: 674
+  and 700 pairs; 50 of 50 read right; states/hi/NOTES.md). The same rule on summaries, 50 pairs read each (2026-11-30):
+  KS 48/50 and SC 48/50, both misses in the first-sentence branch (KS SB 30 / HB 2384 of 2023 add a personal exemption,
+  SB 85 / HB 2360 of 2025 another agency; SC H 3396 / S 109 of 2025, H 3249 / S 213 of 2023 differ in substance); with the
+  same-words branch alone, fresh samples: KS 49/50 (HB 2060 of 2025 is a gutted vehicle whose substitute matches SB 285),
+  SC 50/50 (but 5 of the 50 are the other house's re-filing 7-11 months later, H 4802 of December 2025 for S 233: add an
+  introduced-within-60-days test); OR fails (identical placeholder study bills, "Requires the Oregon State Bar to study
+  attorneys", and SB 5513 / HB 5014 of 2025, two appropriations both law). Still to measure: PA, MS, KY, IN, WV. FL companions
   that both died aren't named in histories (the bill pages' Related Bills table would, if all pages were read);
   vetoes of pairs both vetoed count once (VA 2024: 154 + 47, MD 2025: 21 + 8): Statistics' Sessions table says so in the
   Vetoed cell's tip since 2026-11-29 ("201 vetoes, counting each pair once: 154", outcomes()' eighth count); /compare/
