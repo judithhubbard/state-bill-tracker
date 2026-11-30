@@ -73,6 +73,22 @@ def azleg(session):
     return A.available(session) and (A.complete(session) or SOURCE == "azleg")
 
 
+def chapters(session):
+    """Bill number -> chapter, from apps.azleg.gov's bill list, for a session built from Open States (whose records have
+    no chapters, 2026-11-30): fetch_azleg.py's chapters.json for the sessions before its FIRST, else the session's own
+    list.json (a copy still filling in)."""
+    folder_ = os.path.join(P.DATA, "azleg_api", str(session))
+    try:
+        return {k: int(v) for k, v in json.load(open(os.path.join(folder_, "chapters.json")))["chapters"].items()}
+    except (OSError, ValueError, KeyError):
+        pass
+    try:
+        return {x["Number"]: int(x["ChapterNumber"]) for x in json.load(open(os.path.join(folder_, "list.json")))
+                if str(x.get("ChapterNumber") or "").strip().isdigit()}
+    except (OSError, ValueError, KeyError):
+        return {}
+
+
 def records(session):
     """The session's bills, Open States-shaped, from whichever source it uses."""
     if azleg(session):
@@ -327,6 +343,7 @@ def load_session(session):
     fetched = datetime.fromtimestamp(stamp, ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M")
     recs, index = [], {}
     official = resolution_titles(session)
+    listed = {} if azleg(session) else chapters(session)
     # "What it does": the research staffs' yearly Summary of Legislation (states/az/books.py), on every measure that
     # passed the Legislature.
     book = books.summaries(os.path.join(P.DATA, "azleg", "books"), session)
@@ -476,7 +493,8 @@ def load_session(session):
             names_ = [[voter(h, x, day), "N" if x.get("option") == "no" else "A"] for x in v.get("votes") or [] if x.get("option") != "yes"]
             votes.append([h, "F", None, (v.get("start_date") or "")[:10], counts.get("yes", 0), counts.get("no", 0), names_])
         votes.sort(key=lambda v: v[3])
-        chapter = next((re.search(r"Chapter (\d+)", s[3]).group(1) for s in steps if re.search(r"Chapter \d+", s[3])), None)
+        chapter = next((re.search(r"Chapter (\d+)", s[3]).group(1) for s in steps if re.search(r"Chapter \d+", s[3])), None) \
+            or listed.get(p)
         action_dates = [s[0] for s in steps if s[0]]
         src = next((s.get("url") for s in b.get("sources") or [] if "azleg.gov" in (s.get("url") or "")), None)
         rec = {

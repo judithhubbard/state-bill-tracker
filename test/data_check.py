@@ -22,7 +22,7 @@ fails = []
 CONTACT_GAPS = {"nh": ("phone",), "fl": ("phone",)}
 # Sessions whose source has no law numbers at all (LOOK, not FAIL, in the chapters comparison), each with its reason in
 # the state's NOTES.md: Arizona 2023-24 comes from Open States, whose records carry no chapter (2025 on: apps.azleg.gov).
-CHAPTER_GAPS = {"az": (2023, 2024)}
+CHAPTER_GAPS = {}  # (Arizona's 2023-24 until 2026-11-30: now from apps.azleg.gov's bill lists, fetch_azleg.py's chapter_lists())
 # Each legislature's seats (states/legislatures.json), to check votes against the size of their house.
 LEGISLATURES = json.load(open(os.path.join(HERE, "states", "legislatures.json")))["states"]
 # The topics every state uses, with the same names, so states can be compared ("Shared conventions" in CLAUDE.md).

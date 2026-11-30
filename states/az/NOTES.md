@@ -27,7 +27,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   ends their terms March 25 and April 22; their last votes are February 26 and April 16), so their 2026 votes are names. `states/az/azleg.py` reads www.azleg.gov at its 120-second crawl delay (member rosters for phones and
   rooms; the committee pages list meetings only, so there are no chairs yet; resolutions' official titles to tell
   constitutional amendments from referred measures). `states/az/convert.py` uses Open States' action classifications;
-  some committee reports don't name their committee. Open States has no chapter numbers, and about 10 bills a year stop
+  some committee reports don't name their committee. Open States has no chapter numbers (read from apps.azleg.gov's bill lists since 2026-11-30, below), and about 10 bills a year stop
   after passing both houses (gaps in its records). 30 districts with a senator and two representatives each (New Jersey's
   scheme, "H:12a"/"H:12b"). Earlier years linked by short title.
 - **Committee agendas (2026-11-22):** official, not Open States: `agendas()` in states/az/azleg.py, first in its run,
@@ -127,4 +127,12 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   azleg.py (it needs data/az/azleg/resolutions.json) with enough minutes (it stops 5 minutes before FETCH_MINUTES; e.g.
   100), `|| true` so a failure never holds Arizona back. data/az is already the job's cache. Each session switches by
   itself when its copy is whole; Open States keeps running until then and for 2023-24. No secret is needed.
+- **Chapter numbers for the Open States sessions (2026-11-30):** Open States' records have none. apps.azleg.gov's bill
+  list (/api/Bill/?sessionId=<id>, the session's list the webmaster's terms cover) carries each law's ChapterNumber, so
+  `chapter_lists()` in fetch_azleg.py reads the list of each session before FIRST (2023 and 2024), once a month (a failure
+  a day later), and keeps only the numbers in data/az/azleg_api/<year>/chapters.json; no bill is read. convert.py's
+  `chapters()` gives a law its chapter from there (or from a 2025-26 list.json while that copy is still filling) when its
+  record names none. 2024: 257 chapters, all 257 laws, none on a bill that isn't a law, no number twice (read locally
+  2026-11-30: 6 requests). 2023's list answered HTTP 500 three times that day (2023 isn't shown yet); the GitHub run tries
+  again daily. data_check's CHAPTER_GAPS no longer excuses Arizona.
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** the second house's committee amended it ("DPA") and the first hasn't passed it again since, or its final vote on the changes failed (HB 2022 of 2024). No conference lines in the records read. 25 in 2024 (Open States: its house attribution is rough, e.g. HB 2006's three "PASSED SENATE" lines), 21 in 2025; checked HB 2022, HB 2006 of 2024, SB 1048 of 2025.
