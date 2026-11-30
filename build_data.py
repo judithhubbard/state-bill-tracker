@@ -1658,8 +1658,12 @@ def topic_ring(loaded):
 
 def trends(loaded, titles_only=False):
     """Per subject: bills per 1,000 in each session, the first bill on it, who sponsors most now, laws. titles_only: a
-    light session lacks summaries (Montana's archive), so every session is matched on titles alone, like for like."""
-    sessions = sorted(loaded)
+    light session lacks summaries (Montana's archive), so every session is matched on titles alone, like for like.
+    Where sessions alternate in kind and one kind holds few policy bills (Arkansas's even-year fiscal sessions, nearly all
+    appropriations, which put every subject at zero each other year), the profile's TRENDS_KIND names the kind compared
+    (P.session_kind()): only those sessions are counted, and "kind" says so on the page."""
+    kind = getattr(P, "TRENDS_KIND", None)
+    sessions = sorted(s for s in loaded if not kind or P.session_kind(s) == kind)
     def scan(pattern, nocase):
         rx = re.compile(pattern, re.I if nocase else 0)
         per, counts, first, now, laws, total = [], [], None, Counter(), 0, 0
@@ -1683,7 +1687,9 @@ def trends(loaded, titles_only=False):
         lead = [[h, name, c] for (h, name), c in now.most_common(3)]
         return {"per": per, "n": counts, "bills": total, "laws": laws, "lead": lead,
                 "first": [first[1], first[2], first[0][0], first[0][2]] if first else None}
-    out = {"sessions": sessions, "subjects": [], "wording": [], **({"titlesOnly": True} if titles_only else {})}
+    out = {"sessions": sessions, "subjects": [], "wording": [], **({"titlesOnly": True} if titles_only else {}),
+           # (lastDone: the last session counted isn't the newest, Arkansas's 2025 in its 2026 fiscal session.)
+           **({"kind": kind, **({"lastDone": True} if sessions and sessions[-1] < max(loaded) else {})} if kind else {})}
     for kind, label, pattern, nocase in P.TRENDS:
         out["subjects"].append({"kind": kind, "label": label, **scan(pattern, nocase)})
     for old, new, *note in P.WORDING:

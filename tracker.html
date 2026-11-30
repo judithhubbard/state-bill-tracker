@@ -4662,11 +4662,13 @@ function renderTrends() {
   const box = $("statTrend");
   if (!T) { box.innerHTML = ""; return; }
   const S = T.sessions, first = span(S[0]), lastS = span(S[S.length - 1]);
+  // (T.kind: only one kind of session is counted, Arkansas's regular ones; T.lastDone: the last one counted has ended.)
+  const trendLive = DATA.current && !T.lastDone;
   const who = ([h, name]) => `${TITLE[h]} ${legLink(h, name)}`;
   const cards = T.subjects.map((x) => {
     const p = x.per, hi = Math.max(...p), at = p.indexOf(hi);
     // In bills (x.n, each session's count); the sparkline is per 1,000, so sessions of different sizes compare.
-    const n = x.n, here = DATA.current ? "this session" : `in ${lastS}`;
+    const n = x.n, here = trendLive ? "this session" : `in ${lastS}`;
     const story = n ? (x.kind === "spike"
       ? `Peaked at <b>${num(n[at])}</b> bills in ${span(S[at])}; <b>${num(n[n.length - 1])}</b> ${here}.`
       : `<b>${num(n[n.length - 1])}</b> bills ${here}; ${num(n[0])} in ${first}.`)
@@ -4687,7 +4689,7 @@ function renderTrends() {
       ${x.note ? `<p class="muted">${esc(x.note)}</p>` : ""}</div>`;
   }).join("");
   box.innerHTML = `<h2>What's changing</h2>
-    <p>${TERM(`${T.subjects.some((x) => x.per[x.per.length - 1] < x.per[0]) ? "Subjects that rose or fell" : "Subjects on the rise"} since ${first}`, `The lines: out of every 1,000 bills introduced each session, how many name the subject in their title${T.titlesOnly ? "" : " or summary"}. ${lastS} is still under way. The subjects were found by scanning for the phrases whose share changed most, then checked by hand.`)}</p>
+    <p>${TERM(`${T.subjects.some((x) => x.per[x.per.length - 1] < x.per[0]) ? "Subjects that rose or fell" : "Subjects on the rise"} since ${first}`, `The lines: out of every 1,000 bills introduced each session, how many name the subject in their title${T.titlesOnly ? "" : " or summary"}.${T.kind ? ` Only ${esc(T.kind)} sessions are counted.` : ""}${T.lastDone ? "" : ` ${lastS} is still under way.`} The subjects were found by scanning for the phrases whose share changed most, then checked by hand.`)}</p>
     <div class="tcards">${cards}</div>
     ${words ? `<h3 class="sub">How the wording changed</h3>
     <p class="muted">The same things in new words. Dotted line: the old wording; solid: the new.</p>

@@ -47,15 +47,13 @@ in CLAUDE.md's launch checklist.
   there): California 2015, 2017, 2019; Georgia 2015, 2017, 2019, 2021; Ohio 2017, 2019 (and 2015, never written); New
   Mexico with its rerun (item above, which now keeps the fiscal impact reports). Then `python3 test/issues/light_recall.py
   <cache> --write` and commit issues_recall.json, so the issue pages' "about 1 in N missing" lines follow.
-- **Ohio 2015's four bills without versions** (2026-11-29): HB 3, HB 8, HB 18, SB 1 of the 131st (the API fails on their
-  versions every time; states/oh/NOTES.md). SB 1 became law and shows as passed both houses. Settle each from an official
-  source and add a documented correction.
 - **Older years' summaries, one request a bill** (later; 2026-11-29 measurement, states/LIGHT.md): WI (LRB analyses), NC
   (LAD summaries, 2 s delay), WV (drafters' notes), MI (fiscal analyses, listed per session), TX, MN, WA (bill reports),
   UT (General Description in the text); also Montana's full titles (one PDF a bill, 10 s delay: about 5 hours a session).
   Each could bring its older years from title-only recall (44-79%) to 83-95%.
-- **Trends** (2026-11-29): New Mexico (redo after its 2019-20 history), Arkansas (fiscal sessions zero every subject:
-  compare regular sessions only in trends()), DC. (Florida's older history fixed 2026-11-29: states/fl/NOTES.md.)
+- **Trends** (2026-11-29): New Mexico (redo after its 2019-20 history). (Florida's older history fixed 2026-11-29:
+  states/fl/NOTES.md; Arkansas done 2026-11-29 with `TRENDS_KIND`, regular sessions only; DC checked again, still empty:
+  notes/trends.md.)
 - **Older history (2015-2022)** (2026-11-28; checked 2026-11-29): written and checked against official or press totals:
   CO 2017-22, FL 2018-22 (fixed: budget-project bills read as vetoes), PA 2017-21 (2017-20 from Open States' CSV files),
   IA 2017-21, WV 2018-22, WI 2015/2017, KY 2015-22. Maine 2015-21 fixed against the Laws of Maine statistics (states/me/light_fix.py).

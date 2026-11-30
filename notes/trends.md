@@ -26,8 +26,15 @@ How:
   Center and Oklahoma's State Data Center (the census office); "wage" matches "wagering"; "grocery" matches wine sold in
   grocery stores; "shelter" matches animal shelters. `\bAI\b` is matched case-sensitively, with the rest in `(?i:...)`.
 - **Names** are plain and neutral ("Gender identity", "Immigration", "Diversity, equity and inclusion").
-- **Left empty** (no Trends button): Arkansas and Wyoming, for the reasons in their sections. States with two sessions
-  shown, or short titles only, get fewer subjects.
+- **Left empty** (no Trends button): the District of Columbia, for the reasons in its section (Arkansas until 2026-11-29,
+  Wyoming until 2026-11-24). States with two sessions shown, or short titles only, get fewer subjects.
+- **One kind of session (2026-11-29):** a profile's `TRENDS_KIND` (Arkansas's "regular") makes trends() count only the
+  sessions of that kind (`session_kind()`), with the light history's; the page's tip says "Only regular sessions are
+  counted", and while the state's current session is of the other kind the cards say "in 2025", not "this session".
+  For a state whose other kind holds almost no policy bills. Kentucky and Wyoming alternate too but stay on every session:
+  both kinds carry policy bills there, and their subjects rise in each kind (Wyoming's property tax, light years and the
+  local copy, general sessions 15, 15, 14, 33, 46 per 1,000 in 2015-2025, budget sessions 11, 15, 33, 50, 59, 62 in
+  2016-2026; Kentucky's Medicaid 4, 0, 10, 17, 15 in its 30-day sessions and 4, 4, 7, 12, 12, 14 in its 60-day ones).
 - **Second pass (2026-11-22): Arkansas, Kentucky, New Hampshire, Utah, Wyoming**, first left empty, were scanned again from
   the full data the site uses (each state's download cache, through copy-data.yml: 2023-26 for all five), comparing sessions
   of one kind (Arkansas regular with regular and fiscal with fiscal; Kentucky's 60-day even years and 30-day odd years;
@@ -70,7 +77,23 @@ Wording pairs: none found.
 
 Looked at and left out: Medicaid (1, 15, 13: 2024's single match looks low for the state and may reflect how 2024's records were written); hemp and THC (0, 6, 4) and vaccines (2, 11, 3) are too few.
 
-## Arkansas (ar): skipped
+## Arkansas (ar)
+
+**Picked 2026-11-29, regular sessions only (`TRENDS_KIND = "regular"`):** 2019 (1,712 bills), 2021 (1,770), 2023 (1,472),
+2025 (1,695); titles only (2019 and 2021 from the light history, whose titles are in capitals and often open "AN ACT FOR",
+so drafting phrases were left out). Every match read in 2025 and samples of the others.
+
+| Subject | Kind | Bills by session | Per 1,000 | Why |
+|---|---|---|---|---|
+| Medicaid | rise | 20, 23, 27, 47 | 11.7, 13.0, 18.3, 27.7 | z +3.4, steady. Coverage mandates (glucose monitors, blood pressure monitors for pregnant women, a year of postpartum coverage), reimbursement rates (dental, mental health), the Provider-led Organized Care Act. A general subject, kept because the rise is large, steady and all on topic (as Kentucky's). Fiscal sessions: 1-2 a session, appropriations. |
+| COVID-19 | spike | 0, 29, 0, 0 | 0.0, 16.4, 0.0, 0.0 | 2021's liability shields, vaccine mandates and vaccination-status bills, the codified executive orders. All on topic. |
+| Artificial intelligence | rise | 0, 0, 0, 8 | 0.0, 0.0, 0.0, 4.7 | z +2.8, just under the bar, kept as a steady rise from nothing: deepfakes (sexual images, elections), AI in health care and insurance, public entities' AI policies, ownership of AI-generated content. All 8 on topic. |
+
+Looked at and left out: library (1, 4, 7, 10, z +2.7) and foreign entities (0, 0, 2, 7) under the bar; "constitutional
+amendment" (11, 15, 33, 43) is a kind of bill; "Department of Commerce", "Division of Elementary and Secondary Education"
+(1 to 14-15) are the 2019 reorganization's new names; "to require", "to prohibit", "to create" are drafting.
+
+### Before 2026-11-29: skipped
 
 Sessions shown: 2023 (1,472 bills), 2024 fiscal (179), 2025 (1,695), 2026 fiscal (180). No summaries in the records (titles only, about 130 characters a bill). Rechecked 2026-11-22 on the full data (the same four sessions as the local copy).
 
@@ -868,3 +891,11 @@ Wording pairs: none found.
 
 
 **Re-picked 2026-11-29 with the light history (bills by session, first to last; from the local copy, so states whose 2023 is only on the site show a gap there):** unchanged (re-picked 2026-11-24; still empty).
+**Checked again 2026-11-29 (the to-do's "Trends" item), the same scan over 2015-2025 (474, 634, 531, 467, 467, 478 bills),
+title + summary:** still empty. Nothing reaches |z| 3 but drafting and naming: "Way Designation Act" (9 to 27) and
+"Exemption Amendment Act" (2 to 14: property tax exemptions for named properties) are kinds of bills; "Establishment Act"
+(15, 31, 19, 10, 4, 2) and "Revised Budget Request Adjustment Act" (9, 2, 0 ...) fell as the Council stopped using them.
+"Equity" (4, 9, 12, 19, 5, 5) peaked in 2021, but it's a word in act names ("Limited Equity Cooperative", "Clean Teams Pay
+Equity", "Voter Ownership, Integrity, Choice, and Equity"), not one subject. Housing (16, 30, 28, 19, 21, 30; 34 to 63 per
+1,000, z +2.1) zigzags; police (5, 6, 4, 9, 2, 1) and AI (0, 0, 0, 0, 1, 1) are too few. The Council's sessions are all of
+one kind, so `TRENDS_KIND` doesn't apply.

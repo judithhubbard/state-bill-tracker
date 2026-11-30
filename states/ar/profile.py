@@ -134,5 +134,12 @@ def governor_on(day):
     return who
 
 
-TRENDS = []
+# Trends count regular sessions only (2026-11-29): the even-year fiscal sessions are nearly all appropriation bills, which
+# put every subject at zero each other year (build_data.py's trends(); notes/trends.md).
+TRENDS_KIND = "regular"
+TRENDS = [
+    ("rise", "Medicaid", r"medicaid|arhome", True),
+    ("spike", "COVID-19", r"covid|coronavirus|pandemic", True),
+    ("rise", "Artificial intelligence", r"(?i:artificial intelligence|deepfake|\bgenerative|chatbot|synthetic media|algorithmic)|\bAI\b", False),
+]
 WORDING = []
