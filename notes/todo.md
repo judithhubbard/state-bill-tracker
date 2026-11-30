@@ -120,8 +120,11 @@ in CLAUDE.md's launch checklist.
   by hand). To do: (1) how omnibus bills themselves show (a budget or omnibus law naming dozens of subjects: its panel,
   issue matches by section, Statistics); (2) find more absorbed bills: a dead bill's text inside a same-session law's
   text (needs omnibus laws' full texts; Minnesota's statute pages list each section's session-law chapter, cheap there),
-  committee reports or conference reports listing bills folded in, and summaries saying "incorporates HB ..."; (3) for a
-  watched bill, say when it was folded into another and follow the new bill (watchlist news, "now part of SB 5").
+  committee reports or conference reports listing bills folded in, and summaries saying "incorporates HB ..."; (3) done
+  2026-11-29: a bill whose history says it went into another (law or not) reads "Now part of HB148", is news that day on
+  the Watchlist tab and /your-bills/, and its panel and card show that bill as a row to open in place and star. Left: bills
+  marked only by a law's list, a summary or PART_OF have no day, so no news (status words only); a summary saying a bill
+  went into one that isn't a law isn't read (only history lines).
 - **Twin bills in other states** (Virginia 2026-11-26; TX, MD, FL, AL done 2026-11-29: states/twins.py, each state's
   NOTES.md). Left: other states with a companion field or wording (look for one), or Virginia's text rule where none;
   FL's and AL's light history: code ready 2026-11-29 (FL from Open States' substitution lines, checked against 2024-25;

@@ -818,9 +818,10 @@ table.st col.c-m { width: 80px; }
 .wcards.idle .wcard { border-left-color: var(--refer); }
 /* A shaded strip across the top of each card: bill number, star, position and status. */
 .wcard .wtop { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; margin: 0 -16px; padding: 9px 16px; background: var(--chip); border-bottom: 1px solid var(--rule); }
-.wcard .nums { display: flex; gap: 10px; align-items: center; font: 700 13px var(--mono); }
-.wcard .nums .watchbtn, .wcard .nums .stance, .wcard .nums .sides { margin: 0; padding-top: 0; }
-.wcard .nums .nlbtn { margin: 0 0 0 -6px; }
+.wcard .nums:where(:not(.foldrow .nums)) { display: flex; gap: 10px; align-items: center; font: 700 13px var(--mono); }
+.wcard .nums:where(:not(.foldrow .nums)) .watchbtn, .wcard .nums:where(:not(.foldrow .nums)) .stance, .wcard .nums:where(:not(.foldrow .nums)) .sides { margin: 0; padding-top: 0; }
+.wcard .nums:where(:not(.foldrow .nums)) .nlbtn { margin: 0 0 0 -6px; }
+/* (Not the bill row inside a card, the bill its contents went into: partHead(), laid out as on the Bills list.) */
 .wcard .wstatus { min-width: 0; }
 .wcard .whead h3 { margin: 4px 0 0; font: 700 17px/1.3 var(--body); }
 .wcard .wspons { margin: 2px 0 0; font-size: 13.5px; color: var(--ink-2); }
@@ -2493,6 +2494,8 @@ function latestStep(b) {
 // A step in a few plain words for a bill's row: a long line from the legislature ("Committee on Commerce, Science, and
 // Transportation. Reported by Senator Cruz with an amendment ...") keeps its first sentence, cut short; the full text
 // is under "Every action".
+// (A bill's own row: the line saying its contents went into another bill reads "Now part of HB148", as its news.)
+const rowStep = (b, t, d, all) => (BF.foldLine(b, d, t) ? BF.newsWhat(t, d, b) : shortStep(t, d, all));
 function shortStep(t, d, all) {
   let s = plainAction(t, d, all, true).replace(/; back to .*$/, "").replace(/ \((?:calendar|chapter|memo) \d+\)$/, "");
   if (s.length > 70) { const first = s.split(/(?<=[a-z0-9)])\. (?=[A-Z])/)[0]; if (first.length >= 12) s = first.replace(/\.$/, ""); }
@@ -2506,7 +2509,7 @@ function statusParts(b) {
   const D = b.dates, live = DATA.current;
   // Say what the latest action was ("Amended by the sponsor"), not just when.
   const [lastDay, latest, all] = latestStep(b);
-  const what = latest ? shortStep(latest, lastDay, all) : "Last action";
+  const what = latest ? rowStep(b, latest, lastDay, all) : "Last action";
   const f = BF.factsOf(b), t = BillFacts.words(STATE, f);
   let small = `${what} · ${fmtDate(lastDay)}`;
   const passedOn = () => fmtDate([D.passS, D.passA].sort().pop());
@@ -2544,6 +2547,8 @@ function statusParts(b) {
   // in the bill's panel: not on every row.)
   // Its contents became law inside a larger bill: that law, its chapter and day.
   if (f.partOf && b.partOf) small = `${b.partOf[0]} became law${b.partOf[1] ? ` · ${LAW_WORD} ${b.partOf[1]}` : ""}${b.partOf[2] ? ` · ${fmtDate(dayOf(b.partOf[2]))}` : ""}`;
+  // (Its contents went into a bill that isn't a law: where that bill is now, "HB148: Passed the House".)
+  else if (b.into && BF.foldOf(b)) { const to = foldTarget(b); if (to) small = `${to.nums[0]}: ${statusLabel(to)}`; }
   const over = (b.stage <= 2 && !stillAlive(b)) || lapsedAmend(b) ? " over" : "";
   return [t, small, over];
 }
@@ -3475,7 +3480,7 @@ function planFor(b, stance = "support") {
     : b.stage === 1 ? `It never passed the ${HOUSE[b.vers[0].p[0]] || "full house"}.` : "It never got out of committee.") : "";
   const book = contactBook(b, live || b.stage >= 3, opp);
   // The same proposal (a "nearly the same" bill) became law: nothing to reintroduce.
-  const twinLaw = b.stage <= 2 ? lawTwin(b) : null;
+  const twinLaw = b.stage <= 2 ? lawTwin(b) || foldTarget(b) : null;  // (or its contents went into another bill)
   const again = (v) => { if (!twinLaw && sittingMember(v.sponsor, v.p[0])) book.sponsor(v, A("reintroduce it next session", "")); };
   const inComm = b.vers.filter((v) => v.committee && /committee/i.test(v.statusDesc || ""));
   let what = "", gov = null, due = null, govAlso = null;
@@ -4166,6 +4171,8 @@ function nextSteps(b, bare = false) {
     // Then the people to write to as rows with "Draft ›" (the sponsors, to reintroduce it), as on an open bill; a law with
     // nobody to ask shows its decision line only.
     const tl = taList(b, side);
+    // (Its contents went into a bill that isn't a law: the head says so, and the bill's own row follows.)
+    if (BF.foldOf(b) && !BF.foldOf(b).law && partHead(b)) what = "";
     // (Its contents became law inside a larger bill: that, and a link to it, is the outcome.)
     const head = partHead(b) || (outcome ? `<p class="t">${esc(outcome)}</p>` : "");
     if (bare) return `<div class="next nx done">${roadPic(b, b.stage <= 2)}${head || what ? `<div class="nxb">${head}${what}</div>` : ""}</div>`;
@@ -4180,9 +4187,15 @@ function nextSteps(b, bare = false) {
 }
 // A bill whose contents became law inside a larger bill (b.partOf): "Became law as part of HF1830 · Chapter 62 · May 24,
 // 2023", the law's title under it.
+// Its contents went into a bill that isn't a law (b.into): "Now part of HB148 · Feb 11, 2026". Either way the bill it went
+// into follows as a row of its own, which opens in place and has its star (one click to follow it from there: 2026-11-29).
 function partHead(b) {
-  const inside = b.stage <= 3 ? partLaw(b) : null;
-  return inside ? `<p class="t">Became law as part of ${billBtn(inside)}${inside.chapter ? ` · ${lawNo(inside.chapter)}` : ""}${inside.dates.signed ? ` · ${fmtDate(inside.dates.signed)}` : ""}</p><p class="when m">${esc(inside.title)}</p>` : "";
+  const to = b.stage <= 3 ? foldTarget(b) : null;
+  if (!to) return "";
+  const f = BF.foldOf(b);
+  const head = f.law ? `Became law as part of ${esc(to.nums[0])}${to.chapter ? ` · ${lawNo(to.chapter)}` : ""}${to.dates.signed ? ` · ${fmtDate(to.dates.signed)}` : ""}`
+    : `Now part of ${esc(to.nums[0])}${f.day ? ` · ${fmtDate(f.day)}` : ""}`;
+  return `<p class="t">${head}</p><div class="list foldrow">${billRow(to)}</div>`;
 }
 // "Your side", once, above the people to write to.
 // (sug: the side a shared link suggests, pressed but not saved: "from the link" says so until the visitor picks one.)
@@ -5644,6 +5657,8 @@ const billBtn = (o) => `<button type="button" class="linkish" data-bill="${esc(b
 // A near-identical bill that became law: the same proposal passed under another number.
 // (Or the larger bill its contents became law in: b.partOf.)
 const partLaw = (b) => (b.partOf ? BILLS.find((o) => o.stage === 5 && o.nums.includes(b.partOf[0])) || null : null);
+// (Or the bill, law or not, its history says its contents went into: BF.foldOf(), "Now part of HB148".)
+const foldTarget = (b) => { const f = BF.foldOf(b); return f ? (f.law ? partLaw(b) : BILLS.find((o) => o !== b && o.nums.includes(f.num)) || null) : null; };
 const lawTwin = (b) => partLaw(b) || b.similar.filter((x) => x.s >= 70).map(({ j }) => BILLS[j]).find((o) => o.stage === 5 && o !== b) || null;
 // Near-duplicate bills, named so both versions can be followed, with which one is likelier to move (only while both can
 // still move: once one is a law, or dead, there's nothing to compare).
@@ -5651,8 +5666,7 @@ function twinLine(b) {
   const twins = b.similar.filter((x) => x.s >= 70).map(({ j }) => BILLS[j]);
   if (!twins.length) return "";
   const inside = b.stage <= 3 && partLaw(b);
-  if (inside) return `<p class="wtwin">Its contents became law as part of ${billBtn(inside)}${inside.chapter ? ` (${lawNo(inside.chapter)})` : ""}.</p>`;
-  const law = b.stage <= 2 && lawTwin(b);
+  if (inside) return `<p class="wtwin">Its contents became law as part of ${billBtn(inside)}${inside.chapter ? ` (${lawNo(inside.chapter)})` : ""}.</p>`;  const law = b.stage <= 2 && lawTwin(b);
   if (law) return `<p class="wtwin">The same proposal became law as ${billBtn(law)}.</p>`;
   const notes = !stillAlive(b) ? [] : twins.filter(stillAlive).map((o) => {
     const l = likelierOf(b, o);
@@ -5991,7 +6005,7 @@ function watchRow(b, x) {
   const n = baseNum(b.nums[0]);
   return { key: `${STATE.code}:${DATA.session}:${n}`, st: STATE.code, session: DATA.session, num: n, full: b.nums[0], other: b.nums[1] || "", found: true, b, w: x,
     title: b.title, stage: b.stage, last: b.last || "", stance: watchStance(b) || "", rules: WROW_RULES, lapsed: !!lapsedAmend(b),
-    label: statusLabel(b), action: (() => { const [d, t, all] = latestStep(b); return t ? shortStep(t, d, all) : ""; })(),
+    label: statusLabel(b), action: (() => { const [d, t, all] = latestStep(b); return t ? rowStep(b, t, d, all) : ""; })(),
     ...WatchRows.place(b, { S: STATE, WR, current: !!DATA.current, upcoming: !!DATA.upcoming, act: !!DATA.current && !DATA.upcoming && canActNow(b), exec: EXEC.title,
       session: DATA.session, next: (x) => BillFacts.nextStep(STATE, BF.factsOf(x)) }) };
 }
@@ -6433,7 +6447,7 @@ const sittingMember = (name, house) => !LEGS.length || !DATA.current || LEGS.som
 const titleOf = (p) => (p.gov ? EXEC.office : /\b(?:Committee|Board)\b/.test(p.name) ? p.name : `${TITLE[p.house]} ${p.name}`);
 // A bill that's out of time this session can come back next session only if its sponsors reintroduce it.
 function reintroAsk(b, stance, brief = false) {
-  if (stance === "oppose" || !floorVotesOver() || b.stage >= 3 || continuedTo(b) || lawTwin(b)) return "";
+  if (stance === "oppose" || !floorVotesOver() || b.stage >= 3 || continuedTo(b) || lawTwin(b) || foldTarget(b)) return "";
   const people = DATA.contacts?.people || {};
   const infoFor = (name) => people[name] || Object.entries(people).find(([n]) => lastName(n) === lastName(name))?.[1] || {};
   const sitting = sittingMember;
@@ -6559,7 +6573,7 @@ function renderWatchView() {
     WatchRows.draw($("wlRows"), rows, { tab: "w", oneState: true, stName: stateName,
       isNew: (r) => isWatched(r.b) && hasNews(r.b),
       newText: (r) => { const [d, t] = newActions(r.b)[0]; return `${newsWhat(t, d, r.b)} · ${fmtDate(d)}`; },
-      oddsOf: (r) => (r.b.stage >= 5 ? "" : stepOdds(r.b, roadOf(r.b, false).now)), wroteOf: (r) => taWrote(r.b),
+      oddsOf: (r) => (r.b.stage >= 5 || BF.foldOf(r.b) ? "" :stepOdds(r.b, roadOf(r.b, false).now)), wroteOf: (r) => taWrote(r.b),
       buttons: (r) => watchButton(r.b, false),
       card: (r) => (W_OPEN.has(billKey(r.b)) && r.w ? watchCard(r.w, true) : null),
       onRow: (id, r) => rowMap.set(id, r),
@@ -8405,7 +8419,7 @@ function decode(raw) {
   // (On the public site, the bills whose titles and histories came in the list part; the rest come next.)
   const rowsIn = raw.rowsIn ? new Set(raw.rowsIn) : null;
   raw.bills = rows.map((r, i) => {
-    let [title, summary, laws, comms, topics, flags, stage, passedIn, chapter, veto, comm, last, cosp, act, lawCode, program, law, vers, intro, hist, kd, parties, votes, agenda, places, mainTopic, similar, memo, vetoNote, partOf, news, rewrite] = r;
+    let [title, summary, laws, comms, topics, flags, stage, passedIn, chapter, veto, comm, last, cosp, act, lawCode, program, law, vers, intro, hist, kd, parties, votes, agenda, places, mainTopic, similar, memo, vetoNote, partOf, news, rewrite, into] = r;
     summary = decodeSummary(summary, title);
     const dates = Object.fromEntries(KEY_DATES.map((k, i) => [k, kd[i] ? day(kd[i].split(";").pop()) : null]));
     // Every date each house passed it (a bill sent back in year two may pass twice).
@@ -8449,6 +8463,8 @@ function decode(raw) {
       vetoNote: decodeVeto(vetoNote),
       // Its contents became law inside a larger bill: [that law's number, its chapter, the day] (build_data.py's part_of()).
       partOf: Array.isArray(partOf) ? partOf : null,
+      // Its contents went into a bill that isn't a law (or not yet): [that bill's number, the day] (part_of.py's into()).
+      into: Array.isArray(into) ? into : null,
       nums: v.map((x) => x.p), sponsors: v.map((x) => x.sponsor).filter(Boolean), vers: v,
       rowIn: !rowsIn || rowsIn.has(i),
       // (On the public site, a bill's panel waits for its shard: needBills().)
@@ -8502,7 +8518,7 @@ const outTip = () => (billsDied() || !STATE.sessionEnds ? OUT_OF_TIME
 const stageLong = (k) => (k <= 2 && DATA.current && !DATA.upcoming && billsDied() ? STAGE_TEXT.final : TEXT).long[k];
 // A bill that can no longer move this session: decided, died with the session, ended early (a floor defeat, a study order).
 function stillAlive(b) {
-  if (b.stage >= 5 || !DATA.current || b.partOf) return false;
+  if (b.stage >= 5 || !DATA.current || b.partOf || BF.foldOf(b)) return false;
   if (b.stage <= 2 && (billsDied() || endedOf(b))) return false;
   return true;
 }

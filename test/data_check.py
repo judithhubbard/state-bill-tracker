@@ -188,7 +188,18 @@ def check(state):
         # ("Incorporated into SB 2508") or the profile's PART_OF. Listed to read over: each should name a law that carries it.
         from states import part_of as PO
         own = getattr(P, "part_of_number", None)
-        inside = PO.find(recs, (getattr(P, "PART_OF", {}) or {}).get(s), own and (lambda t, s=s: own(t, s)), PO.statements(P.DATA, s))
+        found = PO.targets(recs, (getattr(P, "PART_OF", {}) or {}).get(s), own and (lambda t, s=s: own(t, s)), PO.statements(P.DATA, s))
+        inside, into = PO.find(recs, found=found), PO.into(recs, found=found)
+        # (And bills whose history says they went into a bill that isn't a law: "Now part of HB148", 2026-11-29.)
+        if into:
+            say(state, "LOOK", f"{s}: {len(into)} bills now part of another bill that isn't a law, e.g. "
+                               f"{[recs[i]['nums'][0] + ' -> ' + v[0] + ' ' + v[1] for i, v in list(into.items())[:4]]}")
+            # (Each names a bill of the session and a day of the bill's own history.)
+            nums = {n for r in recs for n in r["nums"]}
+            bad = [recs[i]["nums"][0] for i, v in into.items() if v[0] not in nums or (v[1] and v[1] not in
+                   {a[0].replace("-", "") for x in recs[i]["vers"] for a in x["actions"]})]
+            if bad:
+                say(state, "FAIL", f"{s}: {len(bad)} bills now part of a bill not in the session or on a day with no history line, e.g. {bad[:4]}")
         if inside:
             laws = collections.Counter(v[0] for v in inside.values())
             say(state, "LOOK", f"{s}: {len(inside)} bills passed as part of another bill that became law, into {len(laws)} laws "
