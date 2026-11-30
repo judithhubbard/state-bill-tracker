@@ -68,7 +68,7 @@ const STATE = {
   sessionEnds: (session) => STATE.adjourns(session),
   floorVotesEnd: false,
   // Joint Standing Rule 14.3: a bill has to pass its first committee by day 68 and its own house by day 79, then the
-  // other house's committee by day 102 and the other house by day 109. Bills that spend money or affect revenue are
+  // other house's committee by day 103 and the other house by day 110. Bills that spend money or affect revenue are
   // exempt, and a waiver can lift a deadline.
   originDeadline: (b) => b.topics.includes("const") || b.vers.some((v) => v.actions.some(([, x]) => /^Exempt from the session's deadlines|^Granted a waiver/.test(x))) ? null : STATE.day(DATA.session, 79),
   originWord: "the deadline to pass its own house",
@@ -154,7 +154,7 @@ const STATE = {
   // The two-year calendar: one regular session, in the first year.
   calendarDays: 20,
   calendar(Y, end1, end2, MD) {
-    const LEG = 112, o1 = STATE.opens(Y), a1 = STATE.adjourns(Y), c1 = STATE.day(Y, 68), h1 = STATE.day(Y, 79), c2 = STATE.day(Y, 102), h2 = STATE.day(Y, 109);
+    const LEG = 112, o1 = STATE.opens(Y), a1 = STATE.adjourns(Y), c1 = STATE.day(Y, 68), h1 = STATE.day(Y, 79), c2 = STATE.day(Y, 103), h2 = STATE.day(Y, 110);
     return {
       leg: [["", o1, a1, "120-day session"], ["light", a1, `${Y + 1}-12-31`, "Interim (no regular session)"]],
       gov: [["light", o1, STATE.plusSundays(a1, 10), "Acts on bills"]],
@@ -162,8 +162,8 @@ const STATE = {
         [o1, "up", LEG, MD(o1), "The session opens. Most bills were prefiled; members' bills must be filed in the first weeks."],
         [c1, "down", LEG, MD(c1), "Deadline: a bill has to pass a committee in its own house (day 68)."],
         [h1, "up", LEG, MD(h1), "Deadline: a bill has to pass its own house (day 79)."],
-        [c2, "down", LEG, MD(c2), "Deadline: a committee in the other house (day 102)."],
-        [h2, "up", LEG, MD(h2), "Deadline: the other house (day 109)."],
+        [c2, "down", LEG, MD(c2), "Deadline: a committee in the other house (day 103)."],
+        [h2, "up", LEG, MD(h2), "Deadline: the other house (day 110)."],
         [a1, "down", LEG, MD(a1), "The session adjourns (day 120). Bills that didn't pass both houses die."],
         [`${Y}-07-01`, "up", LEG, "July 1", "The two-year budget starts."],
         [`${Y}-10-01`, "down", LEG, "October 1", "Most new laws take effect."],

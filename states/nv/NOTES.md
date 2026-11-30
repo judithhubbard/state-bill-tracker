@@ -17,7 +17,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   Senate."; a veto message goes to the house of origin). "From committee: Do pass" / "Amend, and do pass as amended" /
   "Without recommendation" are committee reports (no tallies; committees don't vote bills down: a bill not reported by the
   deadline dies, "(Pursuant to Joint Standing Rule No. 14.3.1, no further action allowed.)", the 14.3.1-.4 deadlines on
-  days 68, 79, 102 and 109: `originDeadline()` is day 79, and `STATE.endedNote()` words the deadline deaths and floor
+  days 68, 79, 103 and 110 (102 and 109 until 2026-11-30: the 2025 calendar's May 16 and May 23, counting February 3 as day 1): `originDeadline()` is day 79, and `STATE.endedNote()` words the deadline deaths and floor
   defeats); "From committee: Concur in ... and further amend" is a conference committee's report, not a standing
   committee's. "Read third time. Passed[, as amended]. (Yeas: 24, Nays: 18.)" is the passage, "Lost." a defeat, "Action
   (of passage) reconsidered." undoes the house's last vote. "To enrollment." is passed both houses (after "Senate
