@@ -12,7 +12,7 @@ from states import legiscan_records as LR
 
 SOURCE = "Open States bulk session files (open.pluralpolicy.com/data/session-json/, public domain)"
 SESSIONS = [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022]
-LEGISCAN = {2015, 2016, 2022}
+LEGISCAN = {2015, 2016, 2018, 2019, 2022}
 OFFICIAL = set()
 
 

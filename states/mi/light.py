@@ -14,7 +14,7 @@ from states import legiscan_records as LR
 
 SOURCE = O.SOURCE
 # LegiScan's datasets (states/legiscan_records.py, CC BY 4.0) for the years no Open States file has (2026-11-30).
-LEGISCAN = {2015}
+LEGISCAN = {2015, 2019}
 SESSIONS = [2015, 2017, 2019, 2021]
 
 
