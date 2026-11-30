@@ -74,3 +74,10 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   titles just downloaded (texts.py's write(), no requests), kept in the light files as `what`. The light records held only
   short titles: 2017 and 2019 wait to be written again on GitHub (delete data/oh/light_2017/2019 in git), and 2015 too
   (`gh workflow run light-history.yml -f state=oh`).
+
+## Older history: four 131st bills with no versions (2026-11-29)
+The LSC API answers 500 every time for the versions of HB 3, HB 8, HB 18 and SB 1 of the 131st (2015-16); their actions
+load. states/oh/fetch.py (LIGHT) keeps them with the list's entry, `versionsMissing`. Laws come from the enrolled
+version's dates, so none of the four can show as a law: SB 1 (agricultural fertilizer, Lake Erie) is known to have
+become law in 2015 and shows as passed both houses. Settle each from an official source (the session laws, the Secretary
+of State's acts) before adding a correction; don't infer.

@@ -47,6 +47,9 @@ in CLAUDE.md's launch checklist.
   there): California 2015, 2017, 2019; Georgia 2015, 2017, 2019, 2021; Ohio 2017, 2019 (and 2015, never written); New
   Mexico with its rerun (item above, which now keeps the fiscal impact reports). Then `python3 test/issues/light_recall.py
   <cache> --write` and commit issues_recall.json, so the issue pages' "about 1 in N missing" lines follow.
+- **Ohio 2015's four bills without versions** (2026-11-29): HB 3, HB 8, HB 18, SB 1 of the 131st (the API fails on their
+  versions every time; states/oh/NOTES.md). SB 1 became law and shows as passed both houses. Settle each from an official
+  source and add a documented correction.
 - **Older years' summaries, one request a bill** (later; 2026-11-29 measurement, states/LIGHT.md): WI (LRB analyses), NC
   (LAD summaries, 2 s delay), WV (drafters' notes), MI (fiscal analyses, listed per session), TX, MN, WA (bill reports),
   UT (General Description in the text); also Montana's full titles (one PDF a bill, 10 s delay: about 5 hours a session).
