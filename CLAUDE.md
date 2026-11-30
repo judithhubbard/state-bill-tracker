@@ -726,6 +726,11 @@ notes before changing its code. Shared notes on the LegiScan states are in state
   to the Town of X.", "Authorizes Cranston to", new cities "Mableton, City of", and a name opening or ending the title
   only when the place is in the sponsor's district's counties (`district_counties()`, from data/<st>/district_towns.json).
   MN +275, TN +112, LA +21, GA +6, RI +3, AL +1; samples read all right. Add a state only after reading its sample.
+  (2026-11-30) A local body named for its city anywhere in the title (`BODY`: "the Shreveport Downtown Development District",
+  "the New Orleans Sewerage and Water Board", "the North Tiverton fire district"; two joined, "Shreveport-Bossier"), a city
+  inside the county of its name (Lafayette), `COUNTY_ALIASES` (Louisiana's "DeSoto"); Rhode Island's summary field (its
+  official title: "Authorizing the City of Pawtucket to ...") and possessives ("Tiverton's ... Act"). LA +25, RI +17, MN +6;
+  every change read. Louisiana's retirement bills with a cut-short keyword ("STATE EMPLOYEE RET") aren't local.
 - **Bills that passed inside a larger bill (2026-11-26, the owner):** `states/part_of.py` marks a bill that didn't reach
   the governor whose contents became law in a same-session law: its own record says so (NE "Provisions/portions of LB80
   amended into LB814", VA "Incorporated by Courts of Justice (HB1912-...)", CT "INCORPORATED IN" + the bill's column, WV's

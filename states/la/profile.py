@@ -142,7 +142,8 @@ def narrow_kind(title, keyword="", local=False):
         return "naming"
     if re.match(r"APPROPRIATIONS/JUDGMENT", keyword or ""):
         return "person"
-    if local and not re.search(r"RETIRE|PEN/RELIEF", keyword or ""):
+    # (Retirement keywords are often cut short: "STATE EMPLOYEE RET", "DISTRICT ATTORNEYS RET".)
+    if local and not re.search(r"RETIRE|\bRET\b|PEN/RELIEF", keyword or ""):
         return "place"
     return ""
 

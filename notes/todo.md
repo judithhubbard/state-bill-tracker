@@ -258,10 +258,10 @@ in CLAUDE.md's launch checklist.
   "Counties" line; farAway() keeps local bills whose place isn't known). 2026-11-29: `loose_places()` placed MN 275, TN
   112, LA 21, GA 6 (Mableton), RI 3 (Cranston), AL 1 more (states/places.py; samples all right). Left: local bills with no
   place still (MN 281: "... Area ..." names ("Minneapolis and St. Paul; ..." placed 2026-11-30), names opening a title with no sponsor
-  district; TN 23; LA 97, mostly "Provides for the ... District"; AL 37 (2026-11-30: 20 placed from the synopsis's
+  district; TN 23; LA 97, mostly "Provides for the ... District" (2026-11-30: 32 left for 2025-26, regions such as "Acadiana", "Capital Area", "Northeast Louisiana", and statewide bills; bodies named for a city placed, "DeSoto" spelled as the Census does, 7 retirement bills no longer counted as local); AL 37 (2026-11-30: 20 placed from the synopsis's
   "Relating to X County;" and "Class 1 municipalities, (Birmingham)"; left: "Class 2 municipalities" with no city named,
   a population class the record doesn't tie to a city, and titles with "including"/"outside"); GA 48 (Mulberry isn't in the Census table; authorities and judicial circuits); RI 41
-  (fire and school districts)); other states' local bills (add to LOOSE_STATES after reading a sample), Oklahoma County bills (left out on purpose: its titles name state acts "Oklahoma County ... Act"),
+  (fire and school districts; 2026-11-30: 9 left for 2025-26, Chariho, Kingston, the casino contracts)); other states' local bills (add to LOOSE_STATES after reading a sample), Oklahoma County bills (left out on purpose: its titles name state acts "Oklahoma County ... Act"),
   abbreviations ("King & Queen County", "St. Mary's" for the Census's "St. Marys"). Summaries aren't read (they mention
   places in passing). Other states' own county fields, as North Carolina's, would beat titles: not looked for yet.
 - **Contacts, left over** (2026-11-30, after the contacts pass: 9 states fixed). The owner's to decide: arkansashouse.org

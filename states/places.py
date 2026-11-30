@@ -61,6 +61,10 @@ def state_name(st):
         return ""
 
 
+# Counties a state's own titles spell differently from the Census ("DeSoto Parish" in Louisiana's, "De Soto Parish" there).
+COUNTY_ALIASES = {"la": {"DeSoto": "De Soto Parish"}}
+
+
 @functools.lru_cache(maxsize=None)
 def table(st):
     """(counties, county_by_base, places): the state's counties as the Census names them ("Alameda County"); each
@@ -83,6 +87,9 @@ def table(st):
     for name, kinds, idx in d["p"]:
         for k in kinds.split("/"):
             places.setdefault(name, []).append((k, [cs[i] for i in idx]))
+    for base, label in COUNTY_ALIASES.get(st, {}).items():
+        if label in cs:
+            county_by_base.setdefault(base, label)
     return cs, county_by_base, places
 
 
@@ -347,6 +354,14 @@ def _sponsor_counties(st, r):
 # The states whose newly placed bills were read (2026-11-29: 30 a state, or all where fewer, all right); another state is
 # added once its own sample has been read.
 LOOSE_STATES = {"mn", "tn", "la", "al", "ga", "ri"}
+# The kinds of local body a title names after its city (loose_places()'s "body"; 2026-11-30, Louisiana's).
+BODY = (r"(?i:Downtown|Sewerage|Port Commission|Port\b|Housing Authority|Planning Commission|Exhibition Hall|City Park|"
+        r"Convention|Hospitality|Metropolitan|Economic Development|Development (?:District|Authority)|Fire Protection District|"
+        r"Police Jury|Crime Prevention|Levee District|Recreation|Airport|Harbor|Transit|"
+        # (Rhode Island's: "the Warwick City Charter", "the North Tiverton fire district", "the Burrillville Land Trust")
+        r"(?:City|Town) Charter|Fire District|Water District|(?:Regional )?School District|Public Schools|Land Trust)\b")
+# A direction before a district's town: "the North Tiverton fire district", "the Western Coventry Fire District".
+DIRECTION = r"(?:(?:North|South|East|West|Western|Eastern|Northern|Southern) )?"
 STRONG_AFTER = re.compile(r"^\s*(?:authorized|authorization|local (?:sales|option|lodging|food)|lodging tax|sales tax)\b", re.I)
 NOT_AFTER = re.compile(r"^\s*(?:,|&|and\b|or\b|/|-\s*[A-Z])|^\s*(?:State )?(?:University|College|Community and Technical College|"
                        r"Technical College|Community College)\b"
@@ -372,6 +387,9 @@ def _one_place(st, name):
         return sorted(set(ks[0])) or None
     if not ks and county:
         return [county]
+    # (A city inside the county of its name is one place either way: Louisiana's Lafayette, in Lafayette Parish.)
+    if len(ks) == 1 and county and set(ks[0]) == {county}:
+        return [county]
     return None
 
 
@@ -394,6 +412,14 @@ def _loose_patterns(st):
         "relative": re.compile(r"\brelative to ((?:(?!\brelative to\b).){3,120}?)\.?\s*$", re.I | re.S),
         # (a list of two opening the title: "Minneapolis and St. Paul; transportation management organizations ...")
         "pair_lead": re.compile(rf"^\s*(?:and|&)\s+({N})\s*;"),
+        # A local body named for its city, inside the title: "... of the Shreveport Downtown Development District",
+        # "Employees of the New Orleans Sewerage and Water Board", "Ernest N. Morial-New Orleans Exhibition Hall".
+        "body": re.compile(rf"(?:\b[Tt]he |-){DIRECTION}({N}) (?:(?:North|South|East|West) )?{BODY}"),
+        # (two places joined: "the Shreveport-Bossier Convention and Tourist Bureau", "the Foster-Glocester regional
+        # school district", "The Exeter -- West Greenwich School District")
+        "body_pair": re.compile(rf"\b({N})(?:-| -- | and )({N}) (?:(?:North|South|East|West) )?{BODY}"),
+        # (Rhode Island's titles: "Tiverton's New Construction Projects Act")
+        "possessive": re.compile(rf"\b({N})'s\b"),
     }
 
 
@@ -409,9 +435,24 @@ AL_CLASS = re.compile(r"^Class \d+ municipalit(?:y|ies)\b[^;]{0,120}?\(([A-Z][\w
 def loose_places(st, r):
     """A local bill's counties where its title names its place without saying it's a place (above), or []."""
     title = (r.get("title") or "").strip()
+    L = _loose_patterns(st)
+    if st == "ri":
+        # (Rhode Island's bond and charter acts name their one place first in the official title, the summary field:
+        # "Authorizing the City of Pawtucket to Provide for ... Public Recreational Facilities, Including ...", whose
+        # "including" lists projects, not places.)
+        m = re.match(r"Authorizing the (?:City|Town) of ([A-Z][\w.' -]{2,30}?) to\b", (r.get("summary") or "").strip(), re.I)
+        if m:
+            got = _one_place(st, m.group(1).title() if m.group(1).isupper() else m.group(1))
+            if got:
+                return got
+        # ("Towns and Cities -- Tiverton's New Construction Projects Act", whose description lists "including" deadlines)
+        m = L["possessive"].search(r.get("summary") or "")
+        if m and m.group(1) not in WORDISH and not REACHES_BEYOND.search(r.get("summary") or ""):
+            got = _one_place(st, m.group(1))
+            if got:
+                return got
     if not title or REACHES_BEYOND.search(title):
         return []
-    L = _loose_patterns(st)
     if st == "al":
         m = AL_RELATING.match((r.get("summary") or "").strip())
         if m and not REACHES_BEYOND.search(m.group(1)):
@@ -459,6 +500,28 @@ def loose_places(st, r):
             if mine and set(got) & mine:
                 return got
             return []
+    m = L["body_pair"].search(title) or (L["body_pair"].search(r.get("summary") or "") if st == "ri" else None)
+    if m:
+        a, b = _one_place(st, m.group(1)), _one_place(st, m.group(2))
+        if a and b and len(set(a) | set(b)) <= MAX_COUNTIES:
+            return sorted(set(a) | set(b))
+    if st == "ri":
+        # (Rhode Island's summary field is the bill's official title: "Authorizing the City of Warwick to Issue ...")
+        got = places_of(st, (r.get("summary") or "").strip())
+        if got:
+            return got
+    m = L["body"].search(title) or (L["body"].search(r.get("summary") or "") if st == "ri" else None)
+    if not m and st == "ri":
+        m = L["possessive"].search(title)
+    if m and m.group(1) not in WORDISH:
+        # (A body named for its city is about that city, whoever sponsors it; a city incorporated since 2020 is a
+        # Census-designated place in the table: Louisiana's St. George, 2024.)
+        got = _one_place(st, m.group(1))
+        if not got:
+            ks = table(st)[2].get(m.group(1)) or []
+            got = sorted(ks[0][1]) if len(ks) == 1 and ks[0][0] == "CDP" and len(ks[0][1]) <= MAX_COUNTIES else None
+        if got:
+            return got
     m = L["tail"].search(title)
     if m:
         got, mine = _one_place(st, m.group(1)), _sponsor_counties(st, r)
