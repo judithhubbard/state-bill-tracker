@@ -79,3 +79,4 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 - **Chapters (2026-11-28):** the API's SessionLaws/<sessionId> lists each session law's chapter and bill (its BillNumber is
   sometimes just "97": keyed by BillType + BillNumberOnly). fetch.py keeps it as <year>/sessionlaws.json (live sessions
   each run, finished ones once). 2024-26: every law has one.
+- **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** both passed, they haven't agreed, and either the first house took up the second's amendments ("Failed to concur, no committee appointed", "Failed to concur, appoint Conference Committee") or the second had a "Motion to amend" before its passage; `conf` from conference appointments and reports. 5 in 2024 (2 in conference), 2 in 2025 (1), 2 in 2026 (1: HB 1209, the report adopted by one house only). Checked: HB 1323 and HB 1209 of 2026, HB 1140 of 2024.

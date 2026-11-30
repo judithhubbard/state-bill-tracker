@@ -638,6 +638,7 @@ def work_out(steps, origin):
     chapter = None
     last_pass = {}
     changed = False  # the second house amended it since it got there
+    changer = None  # the house whose amendments the other must agree to (the shared "differ", 2026-11-29)
     for i, s in enumerate(steps):
         k, h = s["k"], s["h"]
         if h == other and origin in passed and (k == "amend" or s.get("amended")) and k != "pass":
@@ -663,6 +664,7 @@ def work_out(steps, origin):
                 amended = s.get("amended") or changed
                 both = not amended
                 need = "concur" if amended else None
+                changer = other if amended else None
             if h == other:
                 changed = False
             if h == origin and other not in passed:
@@ -682,9 +684,11 @@ def work_out(steps, origin):
                 both, need = True, None
         elif k == "returned_amended":
             both, need = False, "concur"
+            changer = changer or other
             now, place = origin, "desk"
         elif k == "conf":
             both, need, ccr = False, "conf", set()
+            changer = changer or other
         elif k == "sent":
             sent = True
         elif k == "signed":
@@ -703,8 +707,13 @@ def work_out(steps, origin):
         passed = {"H": 1, "S": 1}
     stage = 5 if law and not veto else 6 if veto else 4 if sent else 3 if both else 2 if passed else \
         1 if (place == "floor" or origin in failed) else 0
+    # Passed both houses in different versions (2026-11-29): both passed this number, not alike, and the second house's
+    # amendments wait for the first's agreement ("Returned from the Senate with amendments") or a conference committee
+    # ("The House refused to agree to the Senate's amendments and asked for a conference committee").
+    differ = changer if stage == 2 and need and len(passed) == 2 else None
     return {"stage": stage, "passed": set(passed), "now": now, "place": place, "comm": comm, "law": law, "veto": veto,
-            "sent": sent, "replaced": replaced, "withdrawn": withdrawn, "chapter": chapter, "failed": failed}
+            "sent": sent, "replaced": replaced, "withdrawn": withdrawn, "chapter": chapter, "failed": failed,
+            "differ": differ, "conf": bool(differ) and need == "conf"}
 
 
 def merge_passes(steps):
@@ -1186,7 +1195,9 @@ def load_session(session):
             "senDeleg": False, "asmDeleg": False, "budget": budget, "shell": False,
             "passedS": "S" in passed, "passedA": "H" in passed, "program": None,
             "stage": stage,
-            "passedIn": (HOUSE[next(iter(passed))] if len(passed) == 1 else HOUSE[origin]) if stage == 2 else None,
+            "passedIn": (HOUSE[w["differ"]] if w["differ"] and not amendment else HOUSE[next(iter(passed))] if len(passed) == 1 else HOUSE[origin]) if stage == 2 else None,
+            # (The lead number's own record only, never its companion's: a pair each passing its own house isn't one.)
+            "differ": None if amendment else w["differ"], "conf": bool(w["conf"]) and not amendment,
             "chapter": chapter, "veto": None, "memo": "", "vetoMemo": None,
             "simText": " ".join([title] + descs + ([cands[0][1][:600]] if cands else [])),
             "comm": w["comm"] if stage == 0 and w["place"] == "committee" else None,

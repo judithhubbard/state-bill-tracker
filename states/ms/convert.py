@@ -785,6 +785,17 @@ def load_session(session):
             where_h = next((h for _, h, _, k, _ in reversed(steps) if k == "died" and h), where_h)
         if stage is None:
             stage = 1 if place == "floor" else 0
+        # Passed both houses in different versions (2026-11-29, the shared "differ"): the second house amended it ("Returned
+        # For Concurrence", on that house's line) and the first hasn't concurred, nor both houses adopted a conference report
+        # (either would be stage 3): "differ" is the house that returned it; "conf", "Decline to Concur/Invite Conf",
+        # conferees or a report since.
+        differ, in_conf = None, False
+        if stage == 2 and not amendment and passed >= {"S", "H"}:
+            back = [i for i, s_ in enumerate(steps) if s_[3] == "back" and s_[1] in HOUSE]
+            if back:
+                differ = steps[back[-1]][1]
+                in_conf = any(s_[3] in ("conf", "conferees", "conffiled", "confadopted", "confreject", "reconf")
+                              for s_ in steps[back[-1] + 1:])
         refs = [(h, extra[0]) for _, h, _, k, extra in steps if k == "ref"] + \
                [(h, extra) for _, h, _, k, extra in steps if k in ("dr", "ref2")]
         comm_list = sorted({f"{h} · {c}" for h, c in refs})
@@ -844,7 +855,8 @@ def load_session(session):
             "commFate": fate, "mainTopic": topics[0] if topics else "", "local": "local" in topics,
             "senDeleg": False, "asmDeleg": False, "budget": x["deadline"] == "Appropriation",
             "passedS": "S" in passed, "passedA": "H" in passed, "program": None,
-            "stage": stage, "passedIn": (HOUSE[origin] if origin in passed else HOUSE[other]) if stage == 2 else None,
+            "stage": stage, "passedIn": (HOUSE[differ] if differ else HOUSE[origin] if origin in passed else HOUSE[other]) if stage == 2 else None,
+            "differ": differ, "conf": in_conf,
             "chapter": int(chapter) if chapter.isdigit() and stage == 5 else None,
             "veto": None, "memo": "", "vetoMemo": vmemo,
             "simText": f"{x['short']} {x['long'].lower()}",

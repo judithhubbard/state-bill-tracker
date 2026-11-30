@@ -296,6 +296,34 @@ def load_session(session):
                 where_h = other if h == origin else origin
         if stage is None:
             stage = 1 if place == "floor" else 0
+        # Passed both houses in different versions (2026-11-29, the shared "differ"): after both passages a house has the
+        # other's changes on its concurrence calendar ("House/ placed on Concurrence Calendar", after "Senate/ to House with
+        # amendments") and hasn't concurred ("CONCURRED", then the presiding officers sign it: stage 3), or one house alone
+        # adopted a conference committee's report (SB 213 of 2026): "differ" is the house whose changes or report it is;
+        # "conf", a refusal to concur or recede, a conference committee or its report since.
+        differ, in_conf = None, False
+        if stage == 2 and not amendment and passed >= {"S", "H"}:
+            last = max(i for i, s_ in enumerate(steps) if s_[2].startswith("PASSED") or s_[2] == "CONFERENCE PASSED")
+            first = min(i for i, s_ in enumerate(steps) if s_[2].startswith("PASSED"))
+            ccr = set()
+            # (A session that ended first: the second house substituted or amended it before passing it, SB 186 of 2025.)
+            second = steps[last][1]
+            if second != steps[first][1] and any(
+                    s_[1] == second and re.match(r"(?:House|Senate)/ (?:substituted|floor amendment$|comm rpt/ (?:amended|substituted))", s_[3])
+                    for s_ in steps[first + 1:last]):
+                differ = second
+            for s_ in steps[first + 1:]:
+                if re.search(r"placed on Concurrence Calendar", s_[3]) and s_[1] in HOUSE:
+                    differ = "S" if s_[1] == "H" else "H"
+                elif s_[2] == "CONCURRED":
+                    differ, in_conf = None, False
+                elif s_[2] == "CONFERENCE PASSED":
+                    ccr.add(s_[1])
+                    differ, in_conf = (s_[1], True) if s_[1] in HOUSE else (differ, in_conf)
+                elif differ and re.search(r"Conference Comm|refuse(?:d)? to (?:concur|recede)", s_[3]):
+                    in_conf = True
+            if ccr >= {"S", "H"}:
+                differ, in_conf = None, False
         proper = lambda c: re.sub(r"\b(And|Of|The|On|For|To|In)\b", lambda m: m.group(1).lower(), c.title())
         comm = proper(comm) if comm else None
         refs = [(s[1] if s[1] in HOUSE else origin, proper(s[2][len("REFERRED TO "):])) for s in steps if s[2].startswith("REFERRED TO")]
@@ -377,7 +405,8 @@ def load_session(session):
             "commFate": fate, "mainTopic": topics[0] if topics else "", "local": "local" in topics,
             "senDeleg": False, "asmDeleg": False, "budget": bool(re.search(r"\bbudget\b|appropriations? act", title, re.I)),
             "passedS": "S" in passed, "passedA": "H" in passed, "program": None,
-            "stage": stage, "passedIn": (HOUSE[origin] if origin in passed else HOUSE[other]) if stage == 2 else None,
+            "stage": stage, "passedIn": (HOUSE[differ] if differ else HOUSE[origin] if origin in passed else HOUSE[other]) if stage == 2 else None,
+            "differ": differ, "conf": in_conf,
             "chapter": chaps.get(num_padded) if stage == 5 else None, "veto": None, "memo": "",
             "vetoMemo": veto_memo(session, p, stage, dates(lambda h, t: t == "VETOED")
                                   or dates(lambda h, t: t in ("SIGNED", NOSIGN, "Signed with item vetoes"))),

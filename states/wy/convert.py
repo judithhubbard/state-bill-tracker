@@ -290,6 +290,16 @@ def load_session(session):
                 where_h = other if h == origin else origin
         if stage is None:
             stage = 1 if place == "floor" else 0
+        # Passed both houses in different versions (2026-11-29, the shared "differ"): the first house received it back for
+        # concurrence ("S Received for Concurrence") and hasn't concurred ("S Concur:Passed", stage 3): "differ" is the other
+        # house, whose amendments they are; "conf", a joint conference committee since ("S Concur:Failed", "S Appointed
+        # JCC01 Members", a JCC report).
+        differ, in_conf = None, False
+        if stage == 2 and not amendment and passed >= {"S", "H"}:
+            back = [i for i, s_ in enumerate(steps) if re.match(r"([HS]) Received for Concurrence", s_[3])]
+            if back:
+                differ = "H" if steps[back[-1]][3].startswith("S") else "S"
+                in_conf = any(re.search(r"\bJCC", s_[3]) for s_ in steps[back[-1] + 1:])
         proper = lambda c: re.sub(r"\b(And|Of|The|On|For|To|In)\b", lambda m: m.group(1).lower(), c.title())
         comm = proper(comm) if comm else None
         refs = [(s[1] if s[1] in HOUSE else origin, proper(s[2][len("REFERRED TO "):])) for s in steps if s[2].startswith("REFERRED TO")]
@@ -406,7 +416,8 @@ def load_session(session):
             "commFate": fate, "mainTopic": topics[0] if topics else "", "local": "local" in topics,
             "senDeleg": False, "asmDeleg": False, "budget": bool(re.search(r"general government appropriations|\bbudget\b", long_title, re.I)),
             "passedS": "S" in passed, "passedA": "H" in passed, "program": None,
-            "stage": stage, "passedIn": (HOUSE[origin] if origin in passed else HOUSE[other]) if stage == 2 else None,
+            "stage": stage, "passedIn": (HOUSE[differ] if differ else HOUSE[origin] if origin in passed else HOUSE[other]) if stage == 2 else None,
+            "differ": differ, "conf": in_conf,
             "chapter": int(chapter.group(chapter.lastindex or 0)) if chapter and stage == 5 else None,
             "veto": None, "memo": "",
             "vetoMemo": veto_message(session, p, stage, dates(lambda h, t: t in ("VETOED", "SIGNED"))[:10]),

@@ -938,6 +938,23 @@ def record(session, chain, secs, parties):
         passed = {"S", "H"}
     if stage is None:
         stage = 1 if place == "floor" else 0
+    # Passed both houses in different versions (2026-11-29, the shared "differ"): what sent it back after the last
+    # passage names whose changes it carries ("Back in the House with the Senate's changes (H-8334)", "The Senate's
+    # amendment H-1287 came back for the House to agree to", a house agreeing "with further changes"); a plain agreement
+    # or a passage again ends it. "conf", a conference committee appointed or reported since.
+    differ, in_conf = None, False
+    if stage == 2 and not const and passed >= {"S", "H"} and passes:
+        for x in steps[passes[-1] + 1:]:
+            m = re.search(r"with the (House|Senate)'s changes|The (House|Senate)'s amendment \S+ came back", x[2])
+            if x[3] in ("back", "other") and m:
+                differ = (m.group(1) or m.group(2))[0]
+            elif x[3] == "concur":
+                differ = x[1] if "further changes" in x[2] else None
+            elif x[3] == "final":
+                differ = None
+            elif differ and (x[3] == "ccr" or re.search(r"conference committee", x[2], re.I)):
+                in_conf = True
+        in_conf = in_conf and bool(differ)
 
     official = clean_title(lead_sec["title"])
     title = short_title(official)
@@ -1043,8 +1060,9 @@ def record(session, chain, secs, parties):
         "mainTopic": topics[0] if topics else "", "local": "local" in topics, "senDeleg": False, "asmDeleg": False,
         "budget": is_budget(official) and not const,
         "passedS": "S" in passed, "passedA": "H" in passed, "program": None,
-        "stage": stage, "passedIn": (HOUSE[max((x for x in steps if x[3] in ("pass", "final")), key=lambda x: x[0])[1]]
+        "stage": stage, "passedIn": (HOUSE[differ] if differ else HOUSE[max((x for x in steps if x[3] in ("pass", "final")), key=lambda x: x[0])[1]]
                                      if passes else HOUSE[origin]) if stage == 2 else None,
+        "differ": differ, "conf": in_conf,
         "chapter": chap,
         "veto": None, "memo": "", "vetoMemo": None, "itemVeto": items,
         "simText": official,

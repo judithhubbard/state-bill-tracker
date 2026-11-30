@@ -65,3 +65,4 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   appropriation calendars); amendments on second reading, bills just filed or withdrawn and resolutions are left out.
   Each is "listed" ("On the House calendar Wed, Apr 22"). Tested with FLOOR_TODAY: 2025, 1,176 bills; 2026 (fiscal), 175;
   all matched to records.
+- **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** the second house passed it with amendments ("Returned to the House as passed as amended # 1 .", "Returned from Senate as passed, as amended # 1") and the first hasn't concurred ("Senate amendment # 1 read and concurred in."); `conf` from a conference committee (none). 3 in 2025 (HB 1290, HB 1614, HB 1695, each died in House committee). HB 1934 of 2025 is left: shown as passed by the Senate, but "Upon Sounding of the Ballot HB1934 failed" undid the vote (a passage misread, not a difference).

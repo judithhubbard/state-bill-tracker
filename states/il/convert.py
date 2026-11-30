@@ -365,6 +365,32 @@ def load_session(session):
         if stage >= 3:
             passed = {"S", "H"}
         passed_in = HOUSE[max(((d, h) for d, h, t, _ in steps if t.startswith("PASSED")))[1]] if stage == 2 and passed else None
+        # Passed both houses in different versions (2026-11-29, the shared "differ"): after the last passage the bill is on
+        # the first house's concurrence calendar ("Placed on Calendar Order of Concurrence Senate Amendment(s) 1", the
+        # Senate's "Secretary's Desk - Concurrence House Amendment(s) 2") and no house has concurred since ("House Concurs"
+        # is followed by "Passed Both Houses", stage 3): "differ" is the house the amendments are from; "conf", a conference
+        # committee asked for or reported since ("Refuses to Recede", "Requests Conference Committee", "Conference
+        # Committee Report").
+        # A bill the session ended on before it reached that calendar counts too when the second house adopted an amendment
+        # of its own after the first passed it ("House Floor Amendment No. 1 Adopted", SB 2364 of 2021-22).
+        differ, in_conf = None, False
+        if stage == 2 and not amendment and passed >= {"S", "H"}:
+            last = max(i for i, s_ in enumerate(steps) if s_[2].startswith("PASSED"))
+            first = min(i for i, s_ in enumerate(steps) if s_[2].startswith("PASSED"))
+            if steps[last][1] != steps[first][1] and any(
+                    re.match(rf"{HOUSE[steps[last][1]]} (?:Committee|Floor) Amendment No\. \d+ Adopted", a_)
+                    for _, _, _, a_ in steps[first + 1:last]):
+                differ = steps[last][1]
+            for d_, h_, t_, a_ in steps[last + 1:]:
+                m = re.search(r"Concurrence (House|Senate) Amendment", a_)
+                if m:
+                    differ = m.group(1)[0]
+                elif re.search(r"(?:House|Senate) Concurs\b", a_):
+                    differ, in_conf = None, False
+                elif differ and re.search(r"Conference Committee|Refuses to Recede", a_):
+                    in_conf = True
+            if differ:
+                passed_in = HOUSE[differ]
         now_house, place, committee = where(steps)
         now_house = now_house or origin
         refs = [(h, re.sub(r" Committee$", "", re.sub(r"^(?:Assigned|Re-assigned) to ", "", a))) for _, h, t, a in steps
@@ -441,7 +467,7 @@ def load_session(session):
             "commFate": fate, "mainTopic": main_topic, "local": "local" in topics,
             "senDeleg": False, "asmDeleg": False, "budget": bool(re.search(r"\bBUDGET\b|APPROPRIATION", b["short"], re.I)), "shell": is_shell(b),
             "passedS": "S" in passed, "passedA": "H" in passed, "program": None,
-            "stage": stage, "passedIn": passed_in,
+            "stage": stage, "passedIn": passed_in, "differ": differ, "conf": in_conf,
             "chapter": int(pa) if pa and stage == 5 else None,
             "veto": None, "memo": "", "vetoMemo": veto_message(session, p, steps),
             "simText": synopsis,

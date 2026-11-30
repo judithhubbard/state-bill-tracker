@@ -381,6 +381,35 @@ def load_session(session):
         if stage == 2:
             last = max(((d, h) for d, h, t, _ in acts if t.startswith("PASSED")), default=None)
             passed_in = HOUSE[last[1]] if last else HOUSE["S" if b["Passed_senate"] == "Y" else "H"]
+        # Passed both houses in different versions (2026-11-29, the shared "differ"), from this bill's own history (never
+        # its twin's: the joined record keeps the lead's): the second house passed it "with substitute" / "with amendments"
+        # (or engrossed its own substitute or amendments before passing it), and the first hasn't agreed ("Senate substitute
+        # agreed to by House": BILLS.CSV's Passed, stage 3); a refusal ("Senate substitute rejected by House") or an
+        # insistence ("Senate insisted on substitute") keeps it apart, a house that receded ends it. "differ" is the house
+        # whose substitute or amendments they are; "conf", a conference committee requested, appointed or reported since.
+        differ, in_conf = None, False
+        if stage == 2 and not is_amendment(b) and passed >= {"S", "H"}:
+            pi = [i for i, a in enumerate(acts) if a[2].startswith("PASSED")]
+            first = pi[0]
+            for i, (d_, h_, t_, x_) in enumerate(acts[first + 1:], first + 1):
+                m = re.match(r"(House|Senate) (?:substitute|amendments?)\b.*?\b(agreed to|rejected) by (?:House|Senate)", x_, re.I)
+                m2 = re.match(r"(House|Senate) insisted on", x_, re.I)
+                if t_.startswith("PASSED") and h_ != acts[first][1] and (
+                        re.search(r"with (?:substitute|amendment)", x_, re.I) or
+                        any(re.match(rf"Engrossed by {HOUSE[h_]}", y[3]) or
+                            re.match(rf"(?:committee |floor )?(?:substitute|amendments?) .*agreed to", y[3], re.I) and y[1] == h_
+                            for y in acts[first + 1:i])):
+                    differ, in_conf = h_, False
+                elif m:  # (each line in turn: "Senate amendments #1 and #2 agreed to by House", then "#3 rejected", HB 107 of 2024)
+                    differ = None if m.group(2).lower() == "agreed to" else m.group(1)[0].upper()
+                elif m2:
+                    differ = m2.group(1)[0].upper()
+                elif differ and re.match(r"(?:House|Senate) receded", x_, re.I):
+                    differ = None
+                elif differ and re.search(r"conference|conferees", x_, re.I):
+                    in_conf = True
+            if differ:
+                passed_in = HOUSE[differ]
 
         # Where it is now: the committee it was last sent to in the house it's in.
         now_house = ("S" if p.startswith("H") else "H") if passed and stage == 2 else p[0]
@@ -456,7 +485,7 @@ def load_session(session):
             "commFate": fate, "mainTopic": main_topic, "local": "local" in topics,
             "senDeleg": False, "asmDeleg": False, "budget": bool(re.match(r"Budget Bill", title)),
             "passedS": "S" in passed, "passedA": "H" in passed, "program": None,
-            "stage": stage, "passedIn": passed_in,
+            "stage": stage, "passedIn": passed_in, "differ": differ, "conf": in_conf,
             "chapter": int(chap.group(1)) if chap and stage == 5 and not amendment else None,
             "veto": None, "memo": "", "vetoMemo": None,
             "comm": committee if stage == 0 else None,

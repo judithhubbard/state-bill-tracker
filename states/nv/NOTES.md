@@ -107,3 +107,4 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   "THE MOTIONS CARRIED" for several bills; names with suffixes ("Max E. Carter II" in the head, "CARTER" in the result;
   `_fold()` drops them); a motion rescinded or rewritten before its result (left out). data_check LOOKs at committee votes
   that count more members than the committee usually has (a members list read wrongly).
+- **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** the second house amended it after the first passed it ("Amended in the Senate (amendment 627)", then its passage) with no concurrence ("... concurred in. To enrollment.") or conference report adopted by both; `conf` from a refusal to recede, "A conference committee was requested", a report. 4 in 2023 (1 in conference), 14 in 2025 (1). Checked: AB 198 of 2023, AB 487 and AB 386 of 2025.

@@ -200,6 +200,34 @@ def load_session(session):
                 where_h = other if h == origin else origin
         if stage is None:
             stage = 1 if place == "floor" else 0
+        # Passed both houses in different versions (2026-11-29, the shared "differ"): the second house passed its committee
+        # substitute or amendments ("Com Substitute Adopted", "Amend Adopted A2" after the first house passed it; the first
+        # house's "Special Message Received For Concurrence in S Com Sub"), and the first hasn't concurred ("Concurred In S
+        # Com Sub" is followed by "Ordered Enrolled", stage 3) nor both houses adopted a conference report: "differ" is the
+        # house whose version it is; "conf", "Conf Com Appointed", a report, since.
+        differ, in_conf = None, False
+        if stage == 2 and not amendment and passed >= {"S", "H"}:
+            pi = [i for i, s_ in enumerate(steps) if s_[2].startswith("PASSED")]
+            first, last = pi[0], pi[-1]
+            second = steps[last][1]
+            if second != steps[first][1] and any(s_[1] == second and re.match(r"(?:Com Substitute|(?:Com )?Amend) Adopted", s_[3])
+                                                 for s_ in steps[first + 1:last]):
+                differ = second
+            reports = set()
+            for d_, h_, t_, a_ in steps[last + 1:]:
+                m = re.search(r"For Concurrence in ([HS]) (?:Com Sub|Amend)", a_)
+                if m:
+                    differ = m.group(1)
+                elif re.match(r"Concurred In", a_, re.I) and not re.search(r"Reconsidered", a_):
+                    differ, in_conf = None, False
+                elif re.match(r"Conf (?:Report|Rpt|Rept)\b.*\b(?:Adopted|Passed)", a_):
+                    reports.add(h_)
+                    in_conf = True
+                elif re.match(r"Conf Com|Conferees", a_):
+                    in_conf = True
+            if reports >= {"S", "H"}:
+                differ, in_conf = None, False
+            in_conf = in_conf and bool(differ)
         proper = lambda c: short(re.sub(r"\b(And|Of|The|On|For|To|In)\b", lambda m: m.group(1).lower(), c.title()))
         comm = proper(comm) if comm else None
         refs = [(s[1] if s[1] in HOUSE else origin, proper(s[2][len("REFERRED TO "):])) for s in steps if s[2].startswith("REFERRED TO")]
@@ -266,7 +294,8 @@ def load_session(session):
             "commFate": fate, "mainTopic": topics[0] if topics else "", "local": local,
             "senDeleg": False, "asmDeleg": False, "budget": bool(re.search(r"\bappropriations? act\b|\bbudget\b", title, re.I)),
             "passedS": "S" in passed, "passedA": "H" in passed, "program": None,
-            "stage": stage, "passedIn": (HOUSE[origin] if origin in passed else HOUSE[other]) if stage == 2 else None,
+            "stage": stage, "passedIn": (HOUSE[differ] if differ else HOUSE[origin] if origin in passed else HOUSE[other]) if stage == 2 else None,
+            "differ": differ, "conf": in_conf,
             "chapter": int(law.group(1).split("-")[1]) if law and stage == 5 else None,
             "veto": None, "memo": "", "vetoMemo": None,
             "simText": words,

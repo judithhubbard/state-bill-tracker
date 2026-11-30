@@ -724,6 +724,25 @@ def record(session, p, row, lst):
         # profile.js's STATE.vetoReturns() reads this line.
         steps.append((veto_when, "G", f"Vetoed after the session ended: the veto goes back to the Legislature's {session + 2} session", "return"))
     passed_h = set(passed)
+    # Passed both houses in different versions (2026-11-29, the shared "differ"): the second house amended it after the
+    # first passed it ("Amended in the Senate (amendment 627)", then its passage) and the first hasn't concurred ("Senate
+    # Amendment No. 627 concurred in. To enrollment.", stage 3), nor both houses adopted a conference report: "differ" is
+    # the second house; "conf", "not concurred in" followed by a refusal to recede, a conference committee requested or
+    # reported ("A conference committee was requested").
+    differ, in_conf = None, False
+    if stage == 2 and not amendment and passed_h >= {"A", "S"}:
+        order = [s for s in steps if s[3] in ("pass", "amend", "concur", "noconcur", "confreq", "conf", "ccr")]
+        first = next((i for i, s in enumerate(order) if s[3] == "pass" and s[1] == origin), None)
+        if first is not None:
+            change = None
+            for s in order[first + 1:]:
+                if s[3] == "amend" and s[1] == other:
+                    change = other
+                elif s[3] == "concur" and change and s[1] != change:
+                    change, in_conf = None, False
+                elif s[3] in ("noconcur", "confreq", "conf", "ccr") and change and s[3] != "noconcur":
+                    in_conf = True
+            differ = change
     where_h = cur
     comm_now = comm if place == "committee" and stage in (0, 2) else None
     title = titled(summary_line) or sim_text(long_title)[:150]
@@ -779,7 +798,8 @@ def record(session, p, row, lst):
         "commFate": fate, "mainTopic": topics[0] if topics else "", "local": "local" in topics,
         "senDeleg": False, "asmDeleg": False, "budget": budget,
         "passedS": "S" in passed_h, "passedA": "A" in passed_h, "program": None,
-        "stage": stage, "passedIn": (HOUSE[origin] if origin in passed_h else HOUSE[other]) if stage == 2 else None,
+        "stage": stage, "passedIn": (HOUSE[differ] if differ else HOUSE[origin] if origin in passed_h else HOUSE[other]) if stage == 2 else None,
+        "differ": differ, "conf": in_conf,
         "chapter": chapter, "veto": None, "memo": "", "vetoMemo": None,
         "simText": f"{title} {sim_text(long_title)} {'' if amendment else what[:600]}",
         "comm": comm_now if stage == 0 else None,

@@ -295,6 +295,17 @@ def load_session(session):
                 where_h = other if h == origin else origin
         if stage is None:
             stage = 1 if place == "floor" else 0
+        # Passed both houses in different versions (2026-11-29, the shared "differ"): the second house amended and passed
+        # it ("Returned to the House with amendments") and the first hasn't concurred nor both adopted one conference report
+        # (stage 3): "differ" is the house that sent it back; "conf", a dissent, conferees or a report since ("House
+        # dissented from Senate amendments", "House conferees appointed: ...", "CCR 1 filed in the Senate").
+        differ, in_conf = None, False
+        if stage == 2 and not amendment and passed >= {"S", "H"}:
+            back = [i for i, s_ in enumerate(steps) if re.match(r"Returned to the (?:House|Senate) with amendments", s_[3])]
+            if back:
+                differ = "S" if re.match(r"Returned to the House", steps[back[-1]][3]) else "H"
+                in_conf = any(re.search(r"dissented|conferees appointed|Conference Committee Report|^CCR\b", s_[3])
+                              for s_ in steps[back[-1] + 1:])
         proper = lambda c: re.sub(r"(?<=\s)(And|Of|The|On|For|To|In)\b", lambda m: m.group(1).lower(), c.title())
         comm = proper(comm) if comm else None
         refs = [(s[1] if s[1] in HOUSE else origin, proper(s[2][len("REFERRED TO "):])) for s in steps if s[2].startswith("REFERRED TO")]
@@ -363,7 +374,8 @@ def load_session(session):
             "senDeleg": False, "asmDeleg": False, "budget": bool(re.search(r"\bbudget\b", title, re.I)),
             "shell": is_shell(b) and stage < 3,
             "passedS": "S" in passed, "passedA": "H" in passed, "program": None,
-            "stage": stage, "passedIn": (HOUSE[origin] if origin in passed else HOUSE[other]) if stage == 2 else None,
+            "stage": stage, "passedIn": (HOUSE[differ] if differ else HOUSE[origin] if origin in passed else HOUSE[other]) if stage == 2 else None,
+            "differ": differ, "conf": in_conf,
             "chapter": int(law_no) if law_no and stage == 5 else None,
             "veto": None, "memo": "", "vetoMemo": None,
             "simText": f"{title} {what[:800]}".replace("\n", " "),

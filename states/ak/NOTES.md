@@ -70,3 +70,4 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   the opening sentence of each new section (or the sentences an amendment adds, else "Amends AS 14.17.500."); sections kept
   in data/ak/<first year>/leads.json, leads written to texts_<first year>.json. Hand check of 25 bills of 2025-26: 16
   informative, 3 partly (a Medicaid state-plan clause rather than the change), 6 only "Amends AS ...".
+- **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** the second house sent it back with its changes (code 083) and the first hasn't concurred (026) nor both adopted a conference report; `conf` from 027-032, 058, 074 after it. 3 in 2023-24 (1 in conference), 4 in 2025-26 (2: HB 381, the House rejecting the report 19-19). Checked: HB 214 and HB 381 of 2025, HB 120 of 2023.
