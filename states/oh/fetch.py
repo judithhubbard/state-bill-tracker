@@ -157,7 +157,13 @@ def session(session):
             and not waiting(old["versions"], old.get("actions") or [])
         versions = old["versions"] if fresh else get(f"{base}/legislation/{b.lower()}/")
         if versions is False:
-            return b, False
+            if not (LIGHT and actions is not False):
+                return b, False
+            # Light history: a few of the 131st's bills fail on their versions every time (999 of 1,003 read, three
+            # passes, 2026-11-29); kept like an empty answer (title and sponsors from the list's entry), marked.
+            print(f"{session}: {b}: versions failed; kept with the list's entry", flush=True)
+            save(f, {"versions": [], "actions": actions or [], "versionsMissing": True})
+            return b, True
         if actions is False:
             # The server fails on a few bills' actions every time (HB 178 of the 134th): keep the last copy, else the
             # versions alone, marked, so one broken record doesn't hold up the whole download.
