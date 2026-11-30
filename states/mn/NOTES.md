@@ -89,3 +89,18 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   91st) through convert.py's `hrd_text()`; the Senate's summary API lists almost nothing before 2023. Sample of 2019-20 (832
   bills asked, 240 with a summary): issue matches 23 -> 46; 16 of 23 new matches right (wrong: passing mentions in
   omnibus and COVID bills, a liquor bill's "political action committee", a hospital moratorium as health insurance).
+
+- **Bills that went into an omnibus law (2026-11-30):** House Research's and the Senate's summaries of an omnibus bill name
+  each provision's source bill ("[H.F. 764]", "[SF2882, Cwodzinski]", "(SF 2393)", "(HF3882, sec. 1)"). states/mn/folded.py
+  reads the downloaded summaries' whole text (the record's "What it does" is cut at 4,000 characters) and the profile's
+  `part_of_cited()` gives them to states/part_of.py: a cited bill that didn't reach the governor is "Passed as part of
+  S.F. 2909" when the summarized bill became law. Guards (each from a case): the summary's date must be in the law's own
+  year (H.F. 2433's May 2025 summary vs. its 2026 chapter 117; SF 2511's 2025 liquor summary vs. its 2026 chapter 48);
+  a companion's summary counts only when the two descriptions share a word (S.F. 200 of 2023, "Judiciary Policy Provisions",
+  vs. its companion H.F. 447, chapter 73, "Legislative enactments"); the cited bill's description must share a word with
+  the summary's words around the citation (S.F. 2909's "[H.F. 1803]" after an expungement provision, a slip for 1083); no
+  chains (H.F. 1082 of 2025 gave H.F. 2432 only its victims' money). 2023-24: 104 bills into 7 laws (S.F. 2909 61, S.F.
+  4097 22, S.F. 3492 8, H.F. 5216 7); 2025-26: 21 (H.F. 2432 15, S.F. 1959 6). Checked against the Revisor's enacted text
+  of Laws 2023 ch. 52, Laws 2024 ch. 114 and Laws 2025 ch. 35 (three pages read once, 2026-11-30): 19 of 20 sampled
+  provisions there; earlier, H.F. 1376's reward fund and H.F. 750's license suspension weren't found (a conference can
+  drop a provision the House's engrossment had).

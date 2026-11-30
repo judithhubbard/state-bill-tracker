@@ -168,3 +168,10 @@ PART_OF = {
         "SF538": ["HF1830", "Laws 2023, ch. 62, art. 4, sec. 124 (Minn. Stat. 208.051)"],
     },
 }
+
+
+def part_of_cited(session):
+    """Bills an omnibus bill's House Research or Senate summary names as where a provision came from ("[H.F. 764]"):
+    states/mn/folded.py, read by states/part_of.py's fixed_for() beside PART_OF (2026-11-30)."""
+    from states.mn import folded
+    return folded.part_of_cited(os.path.join(DATA, str(session)))

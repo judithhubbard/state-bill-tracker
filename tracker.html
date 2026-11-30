@@ -821,6 +821,8 @@ table.st col.c-m { width: 80px; }
 .wcard .nums:where(:not(.foldrow .nums)) { display: flex; gap: 10px; align-items: center; font: 700 13px var(--mono); }
 .wcard .nums:where(:not(.foldrow .nums)) .watchbtn, .wcard .nums:where(:not(.foldrow .nums)) .stance, .wcard .nums:where(:not(.foldrow .nums)) .sides { margin: 0; padding-top: 0; }
 .wcard .nums:where(:not(.foldrow .nums)) .nlbtn { margin: 0 0 0 -6px; }
+/* The bills that went into an omnibus law (foldedBlock()): each row's "HF2432 became law · Chapter 35" line is the panel's own. */
+.list.folded > .billrow > details > summary .stw { display: none; }
 /* (Not the bill row inside a card, the bill its contents went into: partHead(), laid out as on the Bills list.) */
 .wcard .wstatus { min-width: 0; }
 .wcard .whead h3 { margin: 4px 0 0; font: 700 17px/1.3 var(--body); }
@@ -2594,6 +2596,7 @@ const TIP = (text) => `<button type="button" class="tip" aria-label="What this m
 // Illinois's shell bills: left out of the statistics, tagged in the list.
 const SHELL_TIP = STATE.shellTip || "A placeholder that only makes a technical change. Leaders file these so they can later rewrite one into a real bill, often late in the session. Most are never used.";
 const shellsOut = () => (DATA.insights?.shells ? " " + (STATE.shellNote || "Shell bills (placeholders that only make a technical change) are left out unless they were rewritten into real bills.") : "");
+const OMNIBUS_TIP = "One bill carrying many separate measures, such as the budget. Parts of it often began as bills of their own.";
 const TIPI = (text) => (text ? `<span class="tip" role="button" tabindex="0" aria-label="What this means" data-tip="${esc(text)}">i</span>` : "");
 // Inside a button that's itself a control (the "Where it is now" rows): the ⓘ works with a mouse or a tap, and the
 // button carries the same words as its description (ROW_DESC) for keyboards and screen readers, so no control is nested.
@@ -4197,6 +4200,19 @@ function partHead(b) {
     : `Now part of ${esc(to.nums[0])}${f.day ? ` · ${fmtDate(f.day)}` : ""}`;
   return `<p class="t">${head}</p><div class="list foldrow">${billRow(to)}</div>`;
 }
+// The bills whose own records say their contents went into this one (b.partOf, b.into: states/part_of.py), each a
+// Bills-list row that opens in place, with its star (2026-11-30, the owner: an omnibus bill names what it took in).
+const foldedInto = (b) => BILLS.filter((o) => { if (o === b) return false; const f = BF.foldOf(o); return !!f && b.nums.includes(f.num); });
+function foldedBlock(b) {
+  const got = foldedInto(b);
+  if (!got.length) return "";
+  if (got.some((o) => !o.rowIn)) MISSING.add("rows");
+  const rows = got.sort((x, y) => x.sortKey - y.sortKey);
+  // (Minnesota's public safety omnibus of 2023 took in 61: the first ten, then the rest folded.)
+  const list = (xs) => `<div class="list foldrow folded">${xs.map(billRow).join("")}</div>`;
+  return { hint: `${rows.length}: ${rows.slice(0, 3).map((o) => o.nums[0]).join(", ")}${rows.length > 3 ? ", …" : ""}`,
+    html: list(rows.slice(0, 10)) + (rows.length > 10 ? `<details class="memo"><summary>${num(rows.length - 10)} more</summary>${list(rows.slice(10))}</details>` : "") };
+}
 // "Your side", once, above the people to write to.
 // (sug: the side a shared link suggests, pressed but not saved: "from the link" says so until the visitor picks one.)
 const sideLine = (b, side, sug = false) => `<p class="ta2-side">Your side <span class="seg${sug ? " sug" : ""}">${["support", "oppose"].map((s) => `<button type="button" data-panelstance="${s}" data-idx="${b.idx}" aria-pressed="${side === s}">${s[0].toUpperCase() + s.slice(1)}</button>`).join("")}</span>${sug ? ` <small class="sugnote">from the link; pick one to keep it</small>` : ""}</p>`;
@@ -5041,12 +5057,14 @@ function renderStats() {
   const paired = (I.pastSessions || []).reduce((a, s) => a + ((((DATA.outcomes || {})[s] || {})[t] || [])[5] || 0), 0);
   // (Every pair, its seventh count: Florida's companions never both become law, so only this says they count once.)
   const pairs = (I.pastSessions || []).reduce((a, s) => a + ((((DATA.outcomes || {})[s] || {})[t] || [])[6] || 0), 0);
+  // (Bills whose contents became law inside a larger bill, the outcomes row's ninth count: each counts where it stopped.)
+  const inside = (I.pastSessions || []).reduce((a, s) => a + ((((DATA.outcomes || {})[s] || {})[t] || [])[8] || 0), 0);
   // ("N% of laws had been introduced in an earlier session first" stood alone under the chart; Repeat tries' "Sessions
   // it took laws to pass" says it: dropped 2026-11-28, the clutter audit.)
   $("statOdds").innerHTML = `<h2>Odds of becoming law${ofTopic}</h2>
     ${nI ? `<p class="takeaway">${per100 >= 1 ? `About ${per100} in 100 bills introduced became law.` : "Fewer than 1 in 100 bills introduced became law."}</p>` : ""}
     ${sankey(odds, I.fate?.[t], I.commFate?.[t])}
-    <p class="note">${inState(topicName)}, ${pastSpan()}.${CYCLE() && STATE.cycleNote ? ` ${STATE.cycleNote}` : ""}${STATE.heldNote && (I.commFate?.[t]?.held || [0])[0] > 0 ? ` “${STATE.heldLabel}”: ${STATE.heldNote}` : ""}${shellsOut()}${paired ? ` Identical House and Senate bills count once here: ${num(paired)} laws passed twice, once from each house, and ${stateName()}'s own totals count both.` : pairs ? ` A bill and its companion in the other house count once here (${num(pairs)} pairs).` : ""}</p>
+    <p class="note">${inState(topicName)}, ${pastSpan()}.${CYCLE() && STATE.cycleNote ? ` ${STATE.cycleNote}` : ""}${STATE.heldNote && (I.commFate?.[t]?.held || [0])[0] > 0 ? ` “${STATE.heldLabel}”: ${STATE.heldNote}` : ""}${shellsOut()}${paired ? ` Identical House and Senate bills count once here: ${num(paired)} laws passed twice, once from each house, and ${stateName()}'s own totals count both.` : pairs ? ` A bill and its companion in the other house count once here (${num(pairs)} pairs).` : ""}${inside ? ` ${num(inside)} bill${inside === 1 ? "" : "s"} that stopped became law inside a larger bill, such as the budget; ${inside === 1 ? "it counts" : "they count"} where ${inside === 1 ? "it" : "they"} stopped.` : ""}</p>
     <h3 class="sub">Once a bill gets this far</h3>
     <div class="vlist">${ODDS_POINTS.map(([k, l]) => { const [n, law] = odds[k] || [0, 0];
       return vrow(l, `${num(n)} bills`, [[pctOf(law, n), "l"]], `<b class="big">${pctOf(law, n)}%</b> became law`); }).join("")}</div>`;
@@ -5772,7 +5790,7 @@ const chapTag = (b) => amendedBills(b) ? `<span class="tag chap">${TERM("Chapter
 // What used to crowd each row (party, topics, the law it changes, earlier sessions ...), shown when the bill is opened.
 function panelTags(b, inCard = false) {
   const noes = DATA.current ? votePeople().filter((L) => floorVote(b, L) === "No") : [];
-  const facts = [b.law && `Changes ${esc(b.law)}`, b.budget && "Budget bill", b.program && esc(b.program)].filter(Boolean);
+  const facts = [b.law && `Changes ${esc(b.law)}`, b.omnibus ? TERM("Omnibus bill", OMNIBUS_TIP) : b.budget && "Budget bill", b.program && esc(b.program)].filter(Boolean);
   const tags = (b.shell ? `<span class="tag narrow">${TERM(STATE.shellTag || "Shell bill", SHELL_TIP)}</span>` : "") + (STATE.rowTags?.(b) || "")
     + (NARROW_TAG[b.narrow] ? `<span class="tag narrow">${NARROW_TAG[b.narrow]}</span>` : "") + chapTag(b)
     + noes.map((L) => `<span class="tag vno">${esc(shortName(L.name))} voted no</span>`).join("")
@@ -6995,12 +7013,13 @@ function fillDetail(el) {
   const what = sum ? `<div class="whatdoes"><h4>What it does</h4>${mainParts(b) ? `${whatItDoes(b, false)}${sum}` : `${sum}${whatItDoes(b, false)}`}</div>` : whatItDoes(b, inCard);
   // In a bill's own panel (2026-11-23, the owner's design), the road and the next step come first and the rest is folded,
   // each fold's line saying a little of what's in it; a watchlist card folds the same way (2026-11-24, the owner).
-  const hist = historyBlock(b), spons = sponsorsBlock(b), sim = similarBlock(b);
+  const hist = historyBlock(b), spons = sponsorsBlock(b), sim = similarBlock(b), fin = foldedBlock(b);
   // (On the public site, a link to the bill on its own page, /ny/bill/S9276: 2026-11-27, the owner.)
   const own = !inCard && ROOT && !EMBED ? `<a class="ownpage" href="${esc(billLink(b))}">Open on its own page ↗</a>` : "";
   const html = `${own}${inCard ? "" : issueBox(b)}${inCard ? "" : linkSideLine(b)}${inCard ? "" : nextSteps(b)}
     ${STATE.resetNote?.(b) ? `<p class="reset">${esc(STATE.resetNote(b))}</p>` : ""}
     ${whatBox(what)}
+    ${fin ? pfold(b.stage === 5 ? "Bills that became law inside it" : "Bills now part of it", fin.hint, fin.html) : ""}
     ${pfold("History", histHint(hist), hist + `<div class="allacts"><h5 class="aa-h">Every action</h5><div class="versions">${b.vers.map((v) => verBlock(v, b).replace('<details class="acts">', '<details class="acts" open>')).join("")}</div></div>`)}
     ${pfold("Who sponsors it", sponsHint(b), spons + panelTags(b, folded))}
     ${chapterAmendment(b)}
@@ -8452,6 +8471,8 @@ function decode(raw) {
       // "Latest step" sort; the last action's day when it's the same.
       news: news ? day(news) : day(last),
       sen: !!(flags & 2), asm: !!(flags & 8), budget: !!(flags & 4), passedS: !!(flags & 16), passedA: !!(flags & 32), narrow: flags & 512 ? "place" : ["", "person", "org", "naming"][(flags >> 6) & 3], shell: !!(flags & 256), ballot: !!(flags & 1024),
+      // A budget or omnibus bill: one bill carrying many separate measures (states/omnibus.py).
+      omnibus: !!(flags & 32768),
       // A constitutional amendment's first passage that the next Legislature let die, or passed again, as the state's own
       // record of its second round says (build_data.py's flags; Nevada's converter reads it: states/nv/convert.py).
       lapsed: !!(flags & 2048), passedAgain: !!(flags & 4096),
