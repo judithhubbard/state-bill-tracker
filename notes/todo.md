@@ -57,7 +57,11 @@ in CLAUDE.md's launch checklist.
 - **Older years' "What it does" reruns** (2026-11-29; states/LIGHT.md "What it does in the older years"): done for CT
   2015-21, MD 2017-22, CA 2015-19, GA 2015-21, OH 2015-19 (and FL/AL twins). Left: New Mexico with its rerun (item above).
   issues_recall.json recomputed after them (light_recall.py --write, 2026-11-29); again after New Mexico's.
-- **Older years' summaries, one request a bill** (later; 2026-11-29 measurement, states/LIGHT.md): WI (LRB analyses) and
+- **Older years' summaries, one request a bill** (status 2026-11-30 14:20 UTC: committed on GitHub for AL 2015-22, UT
+  2017-22, MN 2017-21, NJ 2014/2016, WA 2017/2019, RI 2015-21; running: RI 2022, NC (redo, 2015 done), WI 2015 (3 s pace),
+  NH (about 8 runs); MI 2017's rerun finished without saving: check why; TX waits for its FTP; WV and NM for their sites;
+  OK in December via LegiScan. When the runs are in: `light_recall.py --write`, commit issues_recall.json)
+  (2026-11-29 measurement, states/LIGHT.md): WI (LRB analyses) and
   MI (fiscal analyses) written 2026-11-29, to run on GitHub (`what=true`, states/LIGHT.md); WV (drafters' notes) waits for
   wvlegislature.gov to answer; NC (LAD summaries), TX (analyses), MN (House Research), WA (bill reports) and UT
   (General Description, developer API) written 2026-11-30, to run on GitHub (states/LIGHT.md: NC `redo=true`, the
