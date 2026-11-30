@@ -815,8 +815,14 @@ notes before changing its code. Shared notes on the LegiScan states are in state
   "House conferees: ..." lines); at the governor, with `STATE.itemVeto` (MN, NE) and an appropriation, "veto the item in
   HF2442 that pays for HF1013". How's "Omnibus bills" tab (`omnibusTab()`, `renderOmnibusHow()`, `STATE.omnibusHow`: MN, NE,
   Congress, New York), with the last two sessions' counts of 5 or more. data_check LOOKs at laws that took in 5 or more. Limits:
-  a bill waiting in a money committee gets no omnibus ask; the Watchlist (and /your-bills/) still groups a bill now part of
-  a moving omnibus under "Out of time".
+  a bill waiting in a money committee gets no omnibus ask.
+  **In the Watchlist and /your-bills/ (2026-11-30, the owner):** a bill now part of an omnibus bill (tracker.html's
+  `followOf()`, which viaOf() uses; build_data.py's `follow_targets()`, the same rule, writes that bill's number as the
+  status row's last column, `into`) is grouped and sorted as that bill (watchrows.js's `place()` on it, `sortIn()` by its
+  stage and day; onelist.js reads that bill's own status row), so it follows it: "In the legislature" or "Due soon" while
+  it moves, "Out of time" if it stops, "Decided or ended" once it's a law (the bill then has partOf: a bill whose contents
+  became law inside a larger bill is decided in every state, place()'s `law`, the status flag "l"). Its row says "Now part of
+  SF1740", then "SF1740: Passed the House · <that bill's day>" (`via`: {num, label, stage, last}).
   **A record waiting in a committee in each house (2026-11-30, the owner: "Why is the House committee next but not the
   Senate? Weird to have two 'the chair's"):** `bothComms()` (from the versions, so states numbering a bill once, VA, MD, TX
   twins, count too): "Next: a committee in each house", a line per house with the committee's name and its own odds

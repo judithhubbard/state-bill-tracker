@@ -5,7 +5,10 @@
 // group, the soonest deadline first, then the bill furthest along, then the most recent action. Every class name starts
 // with "wr-" (lists_pages/rows.css), since the state's page has its own .num, .where and .todo.
 // WatchRows.place(b, ctx): a bill's group and deadline (b: stage, due, agenda and what the state's originDeadline() reads;
-//   ctx: {S (the state's profile), WR (watchrules.js's rules), current, upcoming, act (WR.canAct()), exec}).
+//   ctx: {S (the state's profile), WR (watchrules.js's rules), current, upcoming, act (WR.canAct()), exec, law (its contents
+//   became law inside a larger bill: decided)}). A bill now part of an omnibus bill still moving is placed as that bill
+//   (tracker.html's followOf(); onelist.js reads that bill's own status row), and its row carries via: {num, label, stage,
+//   last} of that bill: the row says "Now part of SF1740", then "SF1740: Passed the House" and its day, and sorts by it.
 // WatchRows.draw(box, items, opt): the rows (items: {key, st, session, num, full, title, stage, label, last, action, group,
 //   date, due, out, later, sessionLabel, old, found, gone, stance, rules, yearGroup, other (the second number, New York's
 //   same-as bill, shown under the first as on the state's Bills list)}; label: the status words, from
@@ -26,7 +29,7 @@ const WatchRows = (() => {
   // A bill's group and deadline: {group, date (its deadline, for sorting), due (the deadline in words), out (it can't move
   // this session), yearGroup (the state's name for the year-end group)}.
   function place(b, c) {
-    if (b.stage >= 5 || !c.current) return { group: "done" };
+    if (b.stage >= 5 || !c.current || c.law) return { group: "done" };
     if (c.upcoming) {
       let opens = "";
       try { opens = c.S.opens && c.session ? c.S.opens(c.session) : ""; } catch (e) {}
@@ -57,10 +60,12 @@ const WatchRows = (() => {
   const rank = (g) => { const i = ORDER.indexOf(g); return i < 0 ? 3 : i; };
   const groupOf = (x) => (ORDER.includes(x.group) ? x.group : "later");
   // Within a group: the soonest deadline, then furthest along, then the most recent action (decided bills: the most recent).
+  // (A bill now part of a moving omnibus bill sorts as that bill: x.via.)
   function sortIn(a, b, name = (s) => s) {
+    const stg = (x) => (x.via ? x.via.stage : x.stage), lst = (x) => (x.via ? x.via.last : x.last);
     const tail = () => name(a.st).localeCompare(name(b.st)) || String(a.full || a.num).localeCompare(String(b.full || b.num), "en", { numeric: true });
-    if (a.group === "done" && b.group === "done") return String(b.last || "").localeCompare(String(a.last || "")) || tail();
-    return (a.date || "9999").localeCompare(b.date || "9999") || (b.stage ?? -1) - (a.stage ?? -1) || String(b.last || "").localeCompare(String(a.last || "")) || tail();
+    if (a.group === "done" && b.group === "done") return String(lst(b) || "").localeCompare(String(lst(a) || "")) || tail();
+    return (a.date || "9999").localeCompare(b.date || "9999") || (stg(b) ?? -1) - (stg(a) ?? -1) || String(lst(b) || "").localeCompare(String(lst(a) || "")) || tail();
   }
   // The groups' order for these bills: Due soon, then the dated groups by their soonest date (with several states, New
   // York's December 31 can come before New Jersey's session end two years off), then Later, Can't move, Decided.
@@ -105,15 +110,18 @@ const WatchRows = (() => {
     // (A deadline the group's heading already gives isn't repeated on each row: opt.groupDay.)
     const due = x.due && !(opt.groupDay && x.date === opt.groupDay && (x.group === "session" || x.group === "year")) ? x.due : "";
     // (The last action's day is left out when it's the deadline's own day: "Oct 22, 2026 · Floor vote Oct 22" read twice.)
-    const sameDay = due && x.last && x.date && String(x.last).slice(0, 10) === String(x.date).slice(0, 10);
+    // (A bill now part of a moving omnibus bill: that bill's status and its latest day, "SF1740: Passed the House · Apr
+    // 20, 2026", as the state's Bills list says it under "Now part of SF1740".)
+    const lastDay = x.via ? x.via.last : x.last;
+    const sameDay = due && lastDay && x.date && String(lastDay).slice(0, 10) === String(x.date).slice(0, 10);
     // (With a deadline beside it, the last action's day says what it is: "Last action Oct 22, 2026 · Floor vote Oct 29".)
     // The latest action in the state's words, then its day, as the state's Bills list shows it ("Referred to the Health
     // Committee · Oct 22, 2026"); a "New:" line already says it when the action is new.
     // (Not when it says what the status label beside it says: "Passed both houses · Passed both houses · Jun 4, 2026".)
     const plain = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
     const told = plain(x.action) && plain(x.label).includes(plain(x.action));
-    const act = x.action && !told && !fresh ? `${h(x.action)} · ` : "";
-    const when = [x.found && x.last && !sameDay ? `<span>${act}${fullDay(x.last).replace(/ /g, "\u00a0")}</span>` : "",
+    const act = x.via ? `${h(x.via.num)}: ${h(x.via.label)} · ` : x.action && !told && !fresh ? `${h(x.action)} · ` : "";
+    const when = [x.found && lastDay && !sameDay ? `<span>${act}${fullDay(lastDay).replace(/ /g, "\u00a0")}</span>` : "",
       due ? `<span class="wr-dl">${h(due).replace(/\b([A-Z][a-z]{2}) (\d)/g, "$1 $2")}</span>` : x.out && opt.byState ? '<span class="wr-dl">Out of time this session</span>' : ""].filter(Boolean).join("");
     const where = `<span class="wr-where bstat">${x.found ? BillFacts.pips(x.stage, uni, over.trim(), x.label, x.st) + `<span class="stg s${x.stage}${over}">${h(x.label)}</span>` : ""}`
       + `${when ? `<span class="stw">${when}</span>` : ""}${stance}${x.found ? "" : '<span class="wr-todo">Open</span>'}</span>`;

@@ -45,12 +45,13 @@ async function statusOf(st, session, num) {
 }
 // A status row's parts by name. label: the status words, as the bill's state page words them (BillFacts.words(), run by
 // the build); news: the latest day with news (an action that isn't paperwork; the row leaves it out when it's the last
-// action's day, and writes "-" when there's none); flags: see build_data.py's write_status().
+// action's day, and writes "-" when there's none); flags: see build_data.py's write_status(); into: the omnibus bill its
+// contents are now in, whose own row places it on /your-bills/ (onelist.js).
 function rowOf(r) {
   // (action: the latest news in the state page's own words, billfacts.js's latestNews(), run by the build.)
-  const [full, title, stage, last, action, comm, kind, deliv, meets, flags, later, label, news, other] = r;
+  const [full, title, stage, last, action, comm, kind, deliv, meets, flags, later, label, news, other, into] = r;
   return { full, title, stage, last, action, comm, kind, deliv, meets: meets || [], flags: flags || "", later: Array.isArray(later) ? later : null,
-    label: label || "", news: news === "-" ? "" : news || last || "", other: other || "" };
+    label: label || "", news: news === "-" ? "" : news || last || "", other: other || "", into: into || "" };
 }
 const fmtDay = (d) => (d ? new Date(`${d}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "");
 // Finding a bill by number or words, in search/<st>.json (search_site.py): the front page's "Find a bill" and the list

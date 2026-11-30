@@ -7,7 +7,8 @@
 // stdout [[words, flags, newsDay, news], ...] in the same order (news: that day's news in plain words, as the state's
 // Watchlist tab says it after "New:", BillFacts.make().latestNews()). flags: "e" ended before the session did, "a" a constitutional
 // amendment that doesn't go to the governor, "2" its second (or only) passage, "d" the voters have decided it, "r" a
-// veto the Legislature can still override, "x" a first passage the next Legislature let die (billfacts.js's lapsedOf()).
+// veto the Legislature can still override, "x" a first passage the next Legislature let die (billfacts.js's lapsedOf()),
+// "l" its contents became law inside a larger bill (the Watchlist's "Decided or ended").
 "use strict";
 const fs = require("fs");
 const path = require("path");
@@ -41,7 +42,7 @@ const out = input.bills.map((b) => {
   let over = false;
   try { over = WR.floorVotesOver(); } catch (e) {}
   const play = (x.current || x.up) && b.stage <= 4 && !x.stops && !x.lapsed && !x.voted && (b.stage >= 3 || x.up || (x.alive && !over));
-  const flags = (x.stops ? "e" : "") + (x.amend ? "a" : "") + (x.second ? "2" : "") + (x.voted ? "d" : "") + (veto ? "r" : "") + (x.lapsed ? "x" : "") + (play ? "p" : "");
+  const flags = (x.stops ? "e" : "") + (x.amend ? "a" : "") + (x.second ? "2" : "") + (x.voted ? "d" : "") + (veto ? "r" : "") + (x.lapsed ? "x" : "") + (play ? "p" : "") + (x.partOf ? "l" : "");
   let news = "";
   try { news = BF.latestNews(b, routine); } catch (e) {}
   return [BillFacts.words(S, x), flags, BillFacts.newsDay((b.vers || []).flatMap((v) => v.actions || []), routine), news];

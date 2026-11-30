@@ -3646,12 +3646,19 @@ function chairAsk(v, opp) {
 // (Only a bill that took in several, or an omnibus bill: Virginia's committees fold a bill into its near-twin, where the ask
 // is simply the other bill's.)
 function viaOf(b, stance) {
+  const to = followOf(b);
+  if (!to || to.stage > 4) return null;
+  const plan = planFor(to, stance);
+  return plan?.actionable ? { to, plan } : null;
+}
+// The omnibus bill a bill's contents are now in, where the asks are about that bill (viaOf()), whatever has happened to it
+// since: the Watchlist (and /your-bills/, from the status row's last column: build_data.py's status_inputs()) groups and
+// sorts the bill as that one, so it follows it to a law or a dead end (2026-11-30, the owner). That bill, or null.
+function followOf(b) {
   const f = b.stage <= 2 && BF.foldOf(b);
   if (!STATE.omnibusAsks || !f || f.law || !DATA.current) return null;
   const to = foldTarget(b);
-  if (!to || to === b || to.stage > 4 || BF.foldOf(to) || !(to.omnibus || foldedInto(to).length >= 3)) return null;
-  const plan = planFor(to, stance);
-  return plan?.actionable ? { to, plan } : null;
+  return to && to !== b && !BF.foldOf(to) && (to.omnibus || foldedInto(to).length >= 3) ? to : null;
 }
 // A bill's conference committee as its history names it ("House conferees: Novotny; Moller; Scott; Liebling", Minnesota's):
 // [{house, names}], the latest per house.
@@ -6386,13 +6393,16 @@ const canActNow = (b) => WR.canAct(b, WR.live(WR.standing(b), b.stage <= 2 && en
 // A watched bill as a row of the Watchlist tab: lists_pages/watchrows.js's, the same rows, groups and order /your-bills/
 // shows (its group and deadline by the same rules: WatchRows.place()). x: the bill's watchItems() entry, when there is one.
 const WROW_RULES = { get WR() { return WR; } };
+// (A bill now part of a moving omnibus bill is grouped and sorted as that bill, and its row says where that bill is:
+// followOf(), via. One whose contents became law inside a larger bill is decided: law.)
 function watchRow(b, x) {
-  const n = baseNum(b.nums[0]);
+  const n = baseNum(b.nums[0]), to = followOf(b), pb = to || b;
   return { key: `${STATE.code}:${DATA.session}:${n}`, st: STATE.code, session: DATA.session, num: n, full: b.nums[0], other: b.nums[1] || "", found: true, b, w: x,
     title: b.title, stage: b.stage, last: b.last || "", stance: watchStance(b) || "", rules: WROW_RULES, lapsed: !!lapsedAmend(b),
     label: statusLabel(b), action: (() => { const [d, t, all] = latestStep(b); return t ? rowStep(b, t, d, all) : ""; })(),
-    ...WatchRows.place(b, { S: STATE, WR, current: !!DATA.current, upcoming: !!DATA.upcoming, act: !!DATA.current && !DATA.upcoming && canActNow(b), exec: EXEC.title,
-      session: DATA.session, next: (x) => BillFacts.nextStep(STATE, BF.factsOf(x)) }) };
+    ...(to ? { via: { num: to.nums[0], label: statusLabel(to), stage: to.stage, last: to.last || "" } } : {}),
+    ...WatchRows.place(pb, { S: STATE, WR, current: !!DATA.current, upcoming: !!DATA.upcoming, act: !!DATA.current && !DATA.upcoming && canActNow(pb), exec: EXEC.title,
+      session: DATA.session, law: !!BF.foldOf(b)?.law, next: (x) => BillFacts.nextStep(STATE, BF.factsOf(x)) }) };
 }
 // "Needs action" is grouped by the deadline each bill faces, soonest first.
 const monthDay = WatchRules.monthDay;
