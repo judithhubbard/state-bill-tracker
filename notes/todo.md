@@ -268,8 +268,8 @@ in CLAUDE.md's launch checklist.
   between the November election and January (DE, FL, SC, HI show outgoing members whose pages were cleared; DE's NOTES).
 - **Coverage audit gaps** (scratchpad report 2026-11-26, summarized): 
   older sessions' roll calls without names (checked 2026-11-30: NY, VA, OH, TN, NV name every split vote, only
-  unanimous ones go unnamed; KS 2023-24 fixed, the detail request now names the biennium; MT 2023 being read from the
-  House and Senate Journals); contacts gaps (worked through 2026-11-30: see "Contacts, left over"); NJ past vetoes' dates; "passed by voice vote" wording where no roll call exists: done 2026-11-30
+  unanimous ones go unnamed; KS 2023-24 fixed, the detail request now names the biennium; MT 2023 from the House and Senate
+  Journals since 2026-11-30, 97% of split floor votes named once GitHub's runs have the journals, states/mt/NOTES.md); contacts gaps (worked through 2026-11-30: see "Contacts, left over"); NJ past vetoes' dates; "passed by voice vote" wording where no roll call exists: done 2026-11-30
   where a passage line says so (tracker.html's voicePass(): Congress's "by Unanimous Consent", "Agreed to by voice vote";
   "Passed the Senate · by unanimous consent"), with STATE.voicePass for a state's own reading. Done 2026-11-30: NH (its "MA VV" passages read "PASSED HOUSE BY VOICE VOTE", 699-833 a session).
   Left, and not doable from the record: WI (its passage lines give a tally, "Ayes 53, Noes 45", or nothing; none says
