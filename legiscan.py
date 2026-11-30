@@ -413,6 +413,24 @@ def take_masterlist(meta, session_id, every=MASTERLIST_EVERY):
     return True
 
 
+def own_copy(folder, meta, number):
+    """Vermont's bills come from the Legislature's own API since 2026-11-30 (states/vt/fetch_api.py: history, sponsors,
+    Act numbers, documents), read every run for changed bills, so LegiScan's full record adds only its roll calls (the
+    API gives totals, LegiScan each member's vote) and hearings (its calendar). The API's saved copy of the bill
+    (data/vt/api/<biennium>/bills/H.141.json), {} for a resolution (not shown on the site), or None for other states, or
+    when the API hasn't got the bill yet."""
+    parts = os.path.normpath(folder).split(os.sep)
+    if "vt" not in parts:
+        return None
+    m = re.match(r"([HS])0*(\d+)$", number or "")
+    if not m:
+        return {}  # (a resolution: the site leaves them out, so nothing in its record goes first)
+    year = str(((meta.get("session") or {}).get("year_end")) or "")
+    if not year:
+        return None
+    return (read_json(os.path.join(DATA, "vt", "api", year, "bills", f"{m.group(1)}.{m.group(2)}.json")) or {}).get("bill")
+
+
 def queue(folder, meta, session_id):
     """The session's bills whose full record is older than the master list, as (tier, -last action day, ...): 0 a status
     change or a major action, 1 a bill never saved, 2 a minor change (waits for leftover allowance or Sunday's dataset)."""
@@ -427,6 +445,15 @@ def queue(folder, meta, session_id):
             saved = (read_json(os.path.join(folder, "bill", safe_name(e.get("number")) + ".json")) or {}).get("bill") or {}
             moved = ml.get("status") not in (None, saved.get("status"))
             tier, why = (0, "status" if moved else "major") if moved or MAJOR.search(ml.get("last_action") or "") else (2, "minor")
+        own = own_copy(folder, meta, e.get("number")) if tier < 2 else None
+        if own is not None:
+            # (Vermont: the API already has the step; LegiScan's record is read first only for a roll call it doesn't
+            # have yet, else with the minor changes, for its hearings: own_copy().)
+            saved = saved if e.get("change_hash") else {}
+            if len(own.get("RollCallVotes") or []) > len(saved.get("votes") or []):
+                why = "roll call"
+            else:
+                tier, why = 2, "minor"
         day = (ml.get("last_action_date") or "")[:10]
         out.append((tier, -int(day.replace("-", "") or 0), session_id, int(bid), why, folder, meta))
     return out

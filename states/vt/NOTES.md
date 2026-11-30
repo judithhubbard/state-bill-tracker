@@ -82,5 +82,7 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   S.89's House passage of May 9, 2023 (LegiScan's "Read Third time" in capitals wasn't read); and two House roll calls of
   2025-26 (S.218, S.64) whose result line LegiScan put before its question. The API's order within a day differs from
   LegiScan's here and there (H.955: the roll call before "Third Reading ordered"), which classify() now allows for.
-  LegiScan's getBill for Vermont could now be lowered in legiscan.py's priorities (only bills with a new roll call or
-  hearing), not done yet.
+  LegiScan's getBill for Vermont (2026-11-30): legiscan.py's `own_copy()` puts a Vermont bill the API already has, and
+  every resolution, in the last tier (read from the day's leftover allowance, for its hearings, else with Sunday's
+  dataset), unless the API lists more roll calls than LegiScan's saved copy has: those still go first, for members'
+  votes. Simulated on 2025-26 (every bill changed, all with major actions): 1 read first instead of 1,717.
