@@ -102,8 +102,8 @@ in CLAUDE.md's launch checklist.
     LegiScan's datasets for all but NM and NY (states/legiscan_records.py; states/LIGHT.md, "2015-16 from LegiScan", has
     each against the official counts), with TX 2017, AR 2017-18, FL 2017, WV 2017 and VA 2022. 53 queries, counted on the
     owner's computer (reconcile with GitHub's count). NM and NY have their own sources (NM's reruns are under way).
-  - Held back as unreliable (build_data.py's light_plausible(): many bills past both houses with no outcome): MI 2019-20,
-    VA 2018 and 2019 (the records stop before the governor's actions). Needs the outcomes from another source.
+  - Held back as unreliable until 2026-11-30 (light_plausible(): bills past both houses with no outcome), now read again
+    from LegiScan (5 more queries, same count): MI 2019-20 580 laws / 33 vetoes, VA 2018 854 / 20, VA 2019 849 / 34.
   - Never made: WI 2019 and 2021 (run 46527149912 queued 2026-11-30). (TX 2017-18, AR 2017, FL 2017: from LegiScan, 2026-11-30.)
   - VA 2022: the legacy LIS's BILLS.CSV held 363 rows of about 2,800 (49 bills); rewritten from LegiScan 2026-11-30 (2,163
     bills, 807 laws, 33 vetoes, as the LIS's statistics). WV 2017: from LegiScan too (its site refuses GitHub's servers).
