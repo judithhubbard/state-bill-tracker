@@ -5,7 +5,8 @@
 Research and General Counsel writes into each bill, as the full sessions show them (convert.py's what_it_does()), from
 the Legislature's developer API (glen.le.utah.gov, the UTAH_API_TOKEN key fetch.py uses): it serves the 2017-2022 General
 Sessions' bill lists and bills in the older layout ("generalprovisions", "hilightedprovisions"; 2015 and 2016 answer
-"Invalid request"). One request a bill, a second apart (fetch.py's pace): about 700-800 a session, 13-15 minutes. Never
+"Invalid request"). One request a bill, a second apart (fetch.py's pace): about 700-800 a session, 15-30 minutes
+(allow up to 3 hours on GitHub; each kept as it's read, states/light_cache.py, so a run that stops resumes). Never
 le.utah.gov's own pages (Crawl-delay 10).
     python3 states/light.py --what ut 2017 2018 2019 2020 2021 2022"""
 import re, sys
@@ -35,29 +36,26 @@ def what(session, scratch, only=None):
     from states.ut import fetch as F, convert as C
     if not F.token():
         print("ut: no UTAH_API_TOKEN; nothing read", flush=True)
-        return {}
+        return None
     sid = f"{session}GS"
     listing = F.api(f"bills/{sid}/billlist")
     if isinstance(listing, dict):
         listing = listing.get("bills")
     if not isinstance(listing, list):
         print(f"ut {session}: no bill list", flush=True)
-        return {}
+        return None
     # Bills and joint resolutions (the light records' kinds), not other resolutions.
     nums = [b["number"] for b in listing if re.fullmatch(r"(HB|SB|HJR|SJR)\d+", b.get("number") or "")]
     if only is not None:
         nums = [n for n in nums if n in only]
-    print(f"ut {session}: {len(nums)} bills listed", flush=True)
-    out = {}
-    for k, num in enumerate(nums):
+
+    def one(num):
         try:
             b = F.api(f"bills/{sid}/{num}")
-        except F.Refused as e:
-            print(f"ut {session}: stopped ({e})", flush=True)
-            break
-        text = C.what_it_does(b) if isinstance(b, dict) else ""
-        if text:
-            out[light_num(num)] = text
-        if k % 200 == 199:
-            print(f"ut {session}: {k + 1} of {len(nums)} read", flush=True)
-    return out
+        except F.Refused:
+            return None
+        return C.what_it_does(b) if isinstance(b, dict) else None
+
+    from states import light_cache
+    got = light_cache.read(scratch, f"ut-{session}-bills", {n: n for n in nums}, one, label=f"ut {session} bills")
+    return None if got is None else {light_num(n): t for n, t in got.items() if t}

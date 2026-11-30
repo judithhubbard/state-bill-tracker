@@ -56,3 +56,12 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   laws first; section captions ("SECTION 1. Establishment. –") left out, "reads as rewritten:" read as an amendment (its
   underlined whole sentences count). Sections in data/nc/<session>/leads.json; texts.py adds the leads to
   texts_<session>.json for bills with no summary.
+
+- **Older years' "What it does" (2026-11-30):** states/nc/light.py's `texts()` reads the Legislative Analysis Division's
+  summaries for the light sessions (2015-2021) as fetch.py's `summaries()` does for the full ones (each heard public bill's
+  list, /Legislation/Bills/Summaries/2015/H97, and the chosen PDF; 2015's are there), into the scratch folder's
+  texts_<session>.json, kept as each light record's `what`. There's no session-wide list, so it needs the bill pages: the
+  sessions are rewritten (`light-history.yml -f state=nc -f redo=true`), which also fixes the files written 2026-11-25
+  with the old local-bill rule (2019: 839 of 2,033 bills "local", most of them public bills "Containing Local
+  Appropriations", left out of the issue pages). Sample (110 heard public bills of 2019): 104 had a summary, 232 requests.
+  Precision of the new issue matches: 5 of 8 in that sample; 17 of 22 on 2023-26's summaries (the same documents).

@@ -4,10 +4,10 @@
 "What it does" (2026-11-29, `what()`): the House or Senate staff's bill reports, as the full sessions read them
 (states/wa/texts.py: the web services' list of a biennium's reports, six requests, then the Final Bill Report, else the
 latest report, else the latest analysis of each bill, from lawfilesext.leg.wa.gov, which has no robots.txt; its summary,
-not the background). About 2,000-2,500 reports a biennium, three at a time as texts.py: about 15-25 minutes.
+not the background). About 2,800 reports a biennium (2,785 for 2019-20), three at a time as texts.py: 450 took about 4 minutes
+here; allow 1-4 hours on GitHub. Each report is kept as it's read (states/light_cache.py), so a run that stops resumes.
     python3 states/light.py --what wa 2017 2019"""
 import sys, urllib.parse
-from concurrent.futures import ThreadPoolExecutor
 from states import openstates_records as O
 
 SOURCE = O.SOURCE
@@ -33,18 +33,19 @@ def what(session, scratch, only=None):
     pick = T.reports(session)
     if only is not None:
         pick = {k: v for k, v in pick.items() if k in only}
-    print(f"wa {session}: {len(pick)} bills with a report", flush=True)
+    if not pick:
+        print(f"wa {session}: the web services' list of reports couldn't be read", flush=True)
+        return None
 
     def one(item):
         name, date, url = item
         page = T.get(urllib.parse.quote(url, safe=":/"))
-        return name, date, (T.summary(page) if page else None)
+        return None if page is None else T.summary(page)
 
-    cache = {}
-    with ThreadPoolExecutor(3) as pool:
-        for k, (name, date, text) in enumerate(pool.map(one, sorted({(n, dt, u) for _, dt, n, u in pick.values()}))):
-            if text:
-                cache[name] = {"date": date, "text": text}
-            if k % 500 == 499:
-                print(f"wa {session}: {k + 1} of {len(pick)} read", flush=True)
+    from states import light_cache
+    items = {n: (n, dt, u) for _, dt, n, u in pick.values()}
+    got = light_cache.read(scratch, f"wa-{session}-reports", items, one, threads=3, label=f"wa {session} bill reports")
+    if got is None:
+        return None
+    cache = {n: {"date": items[n][1], "text": t} for n, t in got.items() if t}
     return {k: v["statement"] for k, v in T.statements(cache, pick).items()}

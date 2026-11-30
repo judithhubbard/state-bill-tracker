@@ -58,3 +58,9 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 - **Chapters (2026-11-28):** the API's passedlist has a "chapter" field, always empty; le.utah.gov's passed-bills page
   (/asp/passedbills/passedbills.asp?session=2025GS, allowed by robots.txt, one page a session) lists each law's "Laws of
   Utah Chapter". fetch.py keeps it as <year>/passedbills.html; convert.py's chapters(). 2024-26: every law has one.
+
+- **Older years' "What it does" (2026-11-30):** the developer API also serves the 2017-2022 General Sessions (older layout:
+  "generalprovisions", "hilightedprovisions"; 2015 and 2016 answer "Invalid request"). states/ut/light.py's `what()` reads
+  each bill (one request, a second apart) through convert.py's `what_it_does()`; `--what ut` adds it to the light files.
+  Sample (350 bills of 2019): 318 texts; issue matches 34 -> 67; 21 of 24 new matches right. The light-history workflow
+  passes UTAH_API_TOKEN.

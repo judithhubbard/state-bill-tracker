@@ -82,3 +82,9 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   screen-reader words are left out. One number per companion pair. fetch.py runs it after the summaries, for the current
   Legislature's regular session, at most 8 minutes a run through `request()` (robots.txt, a second apart); convert.py
   uses a lead only for a record with no summary. Sections in data/mn/<first year>/leads.json.
+
+- **Older years' "What it does" (2026-11-30):** states/mn/light.py's `what()` reads House Research's summaries of the
+  90th-92nd Legislatures (billsum.aspx?ls=91&filter=AllHF and AllSF, then each PDF; 1,674 House files listed for the
+  91st) through convert.py's `hrd_text()`; the Senate's summary API lists almost nothing before 2023. Sample of 2019-20 (832
+  bills asked, 240 with a summary): issue matches 23 -> 46; 16 of 23 new matches right (wrong: passing mentions in
+  omnibus and COVID bills, a liquor bill's "political action committee", a hospital moratorium as health insurance).

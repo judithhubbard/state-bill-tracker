@@ -6,10 +6,10 @@ the full sessions (the House Research Organization's "Background and Purpose", t
 Intent"), found from the FTP's own folder listings (analysis/html/<kind>/<group>/, about 80 listings) instead of each
 bill's history file: the latest analysis of each bill that has one (about 3,500 in 2019; HB00010H.htm the House
 committee's, E engrossed, S the Senate committee's, F enrolled), an earlier one when the latest says nothing. Six at a
-time, as texts.py: about 15 minutes a session.
+time, as texts.py: the listings and 400 bills took 8.5 minutes here, so about an hour a session; allow 1-3 hours on
+GitHub. Each analysis is kept as it's read (states/light_cache.py), so a run that stops resumes.
     python3 states/light.py --what tx 2019"""
-import os, re, subprocess, time
-from concurrent.futures import ThreadPoolExecutor
+import re, subprocess, time
 from states import openstates_records as O
 
 SOURCE = O.SOURCE
@@ -59,27 +59,26 @@ def analyses(session):
 
 
 def what(session, scratch, only=None):
-    """{bill: the latest analysis's statement} for the session (`only`: a set of bills, for a sample)."""
+    """{bill: the latest analysis's statement} for the session (`only`: a set of bills, for a sample); None until all
+    but a few are read (each kept in the scratch folder, so the next run goes on: states/light_cache.py)."""
     from states.tx import texts as T
+    from states import light_cache
     urls = analyses(session)
+    if not urls:
+        print(f"tx {session}: the FTP's analysis folders couldn't be listed", flush=True)
+        return None
     if only is not None:
         urls = {k: v for k, v in urls.items() if k in only}
-    print(f"tx {session}: {len(urls)} bills with an analysis", flush=True)
-    out = {}
 
-    def one(item):
-        key, us = item
+    def one(us):
         for u in us[:2]:  # the latest, else the one before when the latest says nothing
             page = T.get(u)
-            text = T.statement(page) if page else ""
+            if page is None:
+                return None
+            text = T.statement(page)
             if text:
-                return key, text
-        return key, ""
+                return text
+        return ""
 
-    with ThreadPoolExecutor(6) as pool:
-        for k, (key, text) in enumerate(pool.map(one, sorted(urls.items()))):
-            if text:
-                out[key] = text
-            if k % 500 == 499:
-                print(f"tx {session}: {k + 1} of {len(urls)} read", flush=True)
-    return out
+    got = light_cache.read(scratch, f"tx-{session}-analyses", urls, one, threads=6, label=f"tx {session} analyses")
+    return None if got is None else {k: v for k, v in got.items() if v}
