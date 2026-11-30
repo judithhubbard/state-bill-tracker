@@ -279,6 +279,14 @@ def main():
         out["assemblyCommittees"] = old.get("assemblyCommittees", {})
         out["assemblyMembers"] = old.get("assemblyMembers", {})
         keep("Assembly committees")
+    # Open States has no link (or email) for a few members (Brook-Krasny, Cashman, Valdez on 2026-11-30): the Assembly's own
+    # member list gives both, matched by district and last name.
+    by_seat = {f"A:{m['district']}": (k, m) for k, m in out["assemblyMembers"].items() if m.get("district")}
+    for seat, p in out["people"].items():
+        k, m = by_seat.get(seat, (None, None))
+        if m and k.split()[-1:] == (p.get("key") or "").split()[-1:]:
+            p["url"] = p.get("url") or m.get("url")
+            p["email"] = p.get("email") or m.get("email")
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w") as f:
         json.dump(out, f, indent=1, sort_keys=True)
