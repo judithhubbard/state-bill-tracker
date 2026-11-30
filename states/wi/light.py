@@ -5,7 +5,7 @@ constitutional amendments), each bill's history page, then the members (with par
 2026-11-29) each bill's Legislative Reference Bureau analysis, cut at 600 characters as the light records' `what`. The roll calls member by member, the committee records and the veto messages are left out: the
 history lines carry each floor vote's tally ("Ayes 53, Noes 45") and the acts. The 2015 session's pages have today's
 shape (checked 2026-11-24: the Assembly's bill list, 1,026 bills, and AB 21's history)."""
-import gzip, json, os, sys
+import gzip, json, os, sys, time
 from states import window as W
 
 SOURCE = "docs.legis.wisconsin.gov (Wisconsin Legislature: bill histories, LRB analyses, members)"
@@ -69,14 +69,19 @@ def analyses(session, nums, folder):
         path = os.path.join(folder, f"{num}.json")
         got = F.load(path)
         if got is None:
+            # One request every 3 seconds (the owner, 2026-11-30: the site stopped answering the owner's computer after a
+            # dozen requests a second apart), and stop at the first page that can't be read after get()'s retries, so a
+            # site that has started refusing us isn't pressed further; the next run picks up from here.
+            time.sleep(2)
             page = F.get(f"/{session}/related/proposals/{num.lower()}")
             if isinstance(page, str):
                 got = F.analysis(page)
             elif page is F.MISSING:
                 got = []
             else:
-                failed += 1
-                continue
+                failed += len(nums) - i
+                print(f"wi {session} analyses: {num} couldn't be read; stopping here ({i} of {len(nums)} done)", flush=True)
+                break
             F.save(path, got)
         out[num] = got
         if i and i % 250 == 0:
