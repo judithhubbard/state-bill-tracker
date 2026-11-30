@@ -77,3 +77,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   nophoto.jpg). Members on no committee have none this way. photos.py checks them 11 seconds apart (600 seconds a run, so
   the first copy takes a few runs) and monthly after that.
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** both passed and the second didn't pass it unchanged (`plain_second` false: "Ought to Pass with Amendment ...: MA", a floor amendment "AA" in the second house), with no concurrence or conference report adopted by both (stage 3 otherwise); `conf` from "Non-Concurs ... and Requests CofC", "Accedes to ... Request for Committee of Conference", conferees, "Conference Committee Report ..." after its passage ("Nonconcur" alone isn't). 15 in 2023 (12 in conference), 40 in 2024 (22), 31 in 2025 (11), 48 in 2026 (25): every such bill. Checked: HB 316 of 2025 (Senate floor amendment, House non-concurs), SB 72 of 2025 (House FLAM adopted, Senate nonconcurs), SB 210 of 2025 (CofC, report not filed).
+- **Light history's "What it does" (2026-11-29):** states/nh/light.py's what() reads the OLS analysis of each 2015-2022
+  bill (fetch.py's fetch_text(), id = LSR number + year, one page a bill at the 11-second delay; checked on HB 394 and
+  SB 50 of 2015). About 900-1,100 bills a session year: 3 hours locally, allow 4-5 hours from GitHub, so about one year a
+  run; it stops after 290 minutes and resumes. Run `gh workflow run light-history.yml -f state=nh -f what=true` again
+  until every year's file has "whatAdded" (about 8 runs).

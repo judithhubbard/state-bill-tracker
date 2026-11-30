@@ -250,6 +250,40 @@ def unnumber(t):
     return "".join(" " if i in drop else w for i, w in enumerate(words))
 
 
+def glued(t):
+    """A 2015-2022 text (the light history's years) with its line numbers taken off. Those texts are one line a line,
+    each line's number glued to its first word ("8SYNOPSIS:  This bill would ...", "20Relating to ...") or, in some, to
+    its last ("... scientific evidence,1"); unnumber() reads only numbers that are words of their own. A number glued
+    to another digit ("2164963-1", a drafting number on line 2) is left. A text that isn't in that shape (2023 on:
+    tab-separated, numbers apart) comes back as it was."""
+    if "\t" in t:
+        return t
+    lines = [x.rstrip() for x in t.split("\n")]
+    head = sum(bool(re.match(r"\d{1,2}[^\d\s]", x)) for x in lines)
+    tail = sum(bool(re.search(r"[^\d\s]\d{1,2}$", x)) for x in lines)
+    if len(lines) < 20 or max(head, tail) < 0.4 * len(lines):
+        return t
+    # (One side a text: a line's own last word may be a number, "Section 34-27-8", where the numbers lead.) Lines count
+    # 1, 2, 3 ... from each page's top, so the next number is taken off even when it's glued to a digit ("2240-9-21" on
+    # line 22 is "40-9-21"); else any number glued to a letter or a sign, which sets the count.
+    lead = head >= tail
+    out, prev = [], 0
+    for x in lines:
+        if re.match(r"\s*Page \d+$", x):
+            out.append(x)
+            prev = 0
+            continue
+        n = str(prev + 1)
+        if x.startswith(n) if lead else x.endswith(n) and not x[:-len(n)].endswith(tuple("0123456789")):
+            x, prev = (x[len(n):] if lead else x[:-len(n)]), prev + 1
+        else:
+            m = re.match(r"(\d{1,2})(?=[^\d\s]|\s*$)", x) if lead else re.search(r"(?<=[^\d\s])(\d{1,2})$", x)
+            if m:
+                x, prev = (x[m.end():] if lead else x[:m.start()]), int(m.group(1))
+        out.append(x)
+    return "\n".join(out)
+
+
 def tidy(t):
     """A piece of a bill's text (page and line numbers already gone) without its running heads ("HB2 INTRODUCED",
     "HB92 Enrolled", "PFD: 08-Jul-24", "First Read: 04-Feb-25") and the drafting stamp ("QVP8554-1 05/09/2024 GP (L)
@@ -270,7 +304,7 @@ def text_parts(versions):
     """The parts of a bill's texts the site uses (see the docstring), from {version: text}: the byline, referral and
     title from the latest version read, the synopsis from the latest one that has one (enrolled texts have none)."""
     order = sorted(versions, key=lambda v: VERSIONS.index(v) if v in VERSIONS else -1)
-    versions = {v: unnumber(t) for v, t in versions.items()}
+    versions = {v: unnumber(glued(t)) for v, t in versions.items()}
     full = versions[order[-1]] if order else ""
     head = full[:1500]
     byline = re.search(r"\bBy (?:Representatives?|Senators?)\b.*?(?=\s+\d*\s*RFD:|\s+\d*\s*First Read:|\s+\d*\s*PFD:|\n)",

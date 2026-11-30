@@ -40,3 +40,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   (robots.txt allows all), about 0.27 seconds each: about 45,000 documents for 2018-24 (2024: 12,000), some 15 runs. The
   build reads texts_<session>.json for every session (bill_texts(), outside the finished-session cache), and a new file
   changes the state's build fingerprint.
+- **Light history's "What it does" (2026-11-29):** states/nj/light.py's what() reads the sponsor's statement of each
+  2014-15 and 2016-17 bill as introduced (texts.py's main() with kinds=("I",): 8,059 and 8,775 "I" documents, identical
+  bills read once), into the light files' `what`. Sample (2014, the first 470 bills): issue matches 68 -> 86. Run:
+  `gh workflow run light-history.yml -f state=nj -f what=true` (about 45-70 minutes a session locally; allow 2-3 hours a
+  session from GitHub; resumes across runs).
