@@ -50,8 +50,9 @@ in CLAUDE.md's launch checklist.
 - **Ohio 2015's four bills without versions** (2026-11-29): HB 3, HB 8, HB 18, SB 1 of the 131st (the API fails on their
   versions every time; states/oh/NOTES.md). SB 1 became law and shows as passed both houses. Settle each from an official
   source and add a documented correction.
-- **Older years' summaries, one request a bill** (later; 2026-11-29 measurement, states/LIGHT.md): WI (LRB analyses), NC
-  (LAD summaries, 2 s delay), WV (drafters' notes), MI (fiscal analyses, listed per session), TX, MN, WA (bill reports),
+- **Older years' summaries, one request a bill** (later; 2026-11-29 measurement, states/LIGHT.md): WI (LRB analyses) and
+  MI (fiscal analyses) written 2026-11-29, to run on GitHub (`what=true`, states/LIGHT.md); WV (drafters' notes) waits for
+  wvlegislature.gov to answer; NC (LAD summaries, 2 s delay), TX, MN, WA (bill reports),
   UT (General Description in the text); also Montana's full titles (one PDF a bill, 10 s delay: about 5 hours a session).
   Each could bring its older years from title-only recall (44-79%) to 83-95%.
 - **Trends** (2026-11-29): New Mexico (redo after its 2019-20 history), Arkansas (fiscal sessions zero every subject:
