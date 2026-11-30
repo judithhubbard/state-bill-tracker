@@ -173,11 +173,15 @@ in CLAUDE.md's launch checklist.
   states/twins.py, each state's NOTES.md; FL's and AL's light files rewritten and paired 2026-11-29/30). Surveyed every
   state 2026-11-30 (CLAUDE.md's twins paragraph): no other field or wording worth pairing on but West Virginia's "SIMILAR
   TO" (about 300 mutual pairs a year; "similar", not identical: decide whether to pair with a words floor) and Kansas's
-  supplemental notes (about 25 a year). Left: Virginia's text rule (one House and one Senate bill alone with their title,
-  summaries 0.8 alike) where there's no field: measured on the converters' records 2026-11-30, pairs a session HI 578-611,
-  PA 127 (2025), KS 85-114, OR 101-111, SC 90-98, MS 44-60, KY 44-57, IN 17-27, WV 21-28; samples read right (HI HB 1056 /
-  SB 1375, SC H 4123 / S 919, KS HB 2792 / SB 324); precision not yet measured against a field (IA's, WA's and MO's summaries
-  come in at build time, so measure there). Hawaii first. FL companions
+  supplemental notes (about 25 a year). Hawaii done 2026-11-30 by text (one HB and one SB of the same year whose
+  descriptions are the same word for word, or the same first sentence with 0.8 of the words, the only two either way: 674
+  and 700 pairs; 50 of 50 read right; states/hi/NOTES.md). The same rule on summaries, 50 pairs read each (2026-11-30):
+  KS 48/50 and SC 48/50, both misses in the first-sentence branch (KS SB 30 / HB 2384 of 2023 add a personal exemption,
+  SB 85 / HB 2360 of 2025 another agency; SC H 3396 / S 109 of 2025, H 3249 / S 213 of 2023 differ in substance); with the
+  same-words branch alone, fresh samples: KS 49/50 (HB 2060 of 2025 is a gutted vehicle whose substitute matches SB 285),
+  SC 50/50 (but 5 of the 50 are the other house's re-filing 7-11 months later, H 4802 of December 2025 for S 233: add an
+  introduced-within-60-days test); OR fails (identical placeholder study bills, "Requires the Oregon State Bar to study
+  attorneys", and SB 5513 / HB 5014 of 2025, two appropriations both law). Still to measure: PA, MS, KY, IN, WV. FL companions
   that both died aren't named in histories (the bill pages' Related Bills table would, if all pages were read);
   vetoes of pairs both vetoed count once (VA 2024: 154 + 47, MD 2025: 21 + 8): Statistics' Sessions table says so in the
   Vetoed cell's tip since 2026-11-29 ("201 vetoes, counting each pair once: 154", outcomes()' eighth count); /compare/
