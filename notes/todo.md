@@ -236,11 +236,13 @@ in CLAUDE.md's launch checklist.
   year is skipped (SF 2511 of 2026, the liquor omnibus, from a 2025 summary). Left: bills
   marked only by a law's list, a summary or PART_OF have no day, so no news (status words only); a summary saying a bill
   went into one that isn't a law isn't read (only history lines).
-- **Twin bills in other states** (Virginia 2026-11-26; TX, MD, FL, AL done 2026-11-29; IA, WA, MO, HI, KS, SC 2026-11-30:
-  states/twins.py, each state's NOTES.md; FL's and AL's light files rewritten and paired 2026-11-29/30). Surveyed every
-  state 2026-11-30 (CLAUDE.md's twins paragraph): no other field or wording worth pairing on but West Virginia's "SIMILAR
-  TO" (about 300 mutual pairs a year; "similar", not identical: decide whether to pair with a words floor) and Kansas's
-  supplemental notes (about 25 a year). Hawaii done 2026-11-30 by text (one HB and one SB of the same year whose
+- **Twin bills in other states** (Virginia 2026-11-26; TX, MD, FL, AL done 2026-11-29; IA, WA, MO, HI, KS, SC, MS, KY,
+  IN, WV 2026-11-30: states/twins.py, each state's NOTES.md; FL's and AL's light files rewritten and paired 2026-11-29/30).
+  **MS, KY, IN, WV done 2026-11-30** with same_words() and each state's guard (MS long titles; KY original-version summary
+  plus title, placeholders out; IN introduced digests, vehicles out; WV "SIMILAR TO" both ways plus the same introduced
+  title, no retitled bundle); KS's notes' companion lines added (7 pairs); PA measured and left (7 of 21 same-title pairs
+  differ in their texts). Left: PA could be retried on its 2025-26 memo titles or on bill texts; the light histories of
+  MS, KY, IN, WV aren't paired. Surveyed every state 2026-11-30 (CLAUDE.md's twins paragraph). Hawaii done 2026-11-30 by text (one HB and one SB of the same year whose
   descriptions are the same word for word, or the same first sentence with 0.8 of the words, the only two either way: 674
   and 700 pairs; 50 of 50 read right; states/hi/NOTES.md). The same rule on summaries, 50 pairs read each (2026-11-30):
   KS 48/50 and SC 48/50, both misses in the first-sentence branch (KS SB 30 / HB 2384 of 2023 add a personal exemption,
@@ -250,9 +252,8 @@ in CLAUDE.md's launch checklist.
   introduced-within-60-days test). **KS and SC done 2026-11-30** with the same-words rule alone (`same_words()`): one
   House and one Senate bill, official titles identical, the only two, introduced within 60 days; KS's substituted or
   conference-report bills only when their earliest supplemental notes agree (HB 2060 / SB 285 left apart). KS 99 + 71
-  pairs, SC 49 + 39; fresh samples 50/50 each (states/ks/NOTES.md, states/sc/NOTES.md). KS's notes' "companion bill" lines
-  name about 10 more pairs whose titles were amended apart: they could be added by that line. OR fails (identical placeholder study bills, "Requires the Oregon State Bar to study
-  attorneys", and SB 5513 / HB 5014 of 2025, two appropriations both law). Still to measure: PA, MS, KY, IN, WV. FL companions
+  pairs, SC 49 + 39; fresh samples 50/50 each (states/ks/NOTES.md, states/sc/NOTES.md). OR fails (identical placeholder study bills, "Requires the Oregon State Bar to study
+  attorneys", and SB 5513 / HB 5014 of 2025, two appropriations both law). FL companions
   that both died aren't named in histories (the bill pages' Related Bills table would, if all pages were read);
   vetoes of pairs both vetoed count once (VA 2024: 154 + 47, MD 2025: 21 + 8): Statistics' Sessions table says so in the
   Vetoed cell's tip since 2026-11-29 ("201 vetoes, counting each pair once: 154", outcomes()' eighth count); /compare/

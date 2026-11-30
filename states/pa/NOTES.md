@@ -72,3 +72,16 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   2019) is a signature; an amendment the second house changed and the first never concurred in hasn't passed both (HB 153
   of 2017-18). The CSV sessions' actions carry no Act numbers (no chapters); none of the three has summaries.
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** `owed()` (agreed()'s reading: the second house amended it, "Amended on third consideration", and the first hasn't "CONCURRED"; after "CONCURRED AS AMENDED" the other house owes it): `differ` is the house whose change waits. No conference lines seen. 7 in 2023-24, 10 in 2025-26; checked HB 27 (the House concurred as amended), HB 479, SB 186 of 2023.
+- **Identical House and Senate bills: measured, not paired (2026-11-30, the owner's bar: 49 of 50 read right).** The
+  record names no companions (no field; no history line says "identical" or "companion"; one co-sponsorship memo title of
+  2025-26 says "(Companion to HB677)"). The same-words rule on the official titles (`shortTitle`, "An Act amending Title 75
+  ... further providing for ..."): one House and one Senate bill, word for word, the only two, introduced within 60 days:
+  155 pairs in 2023-24, 191 in 2025-26 (171 and 175 more with the same title introduced further apart). But Pennsylvania's
+  titles name the act and the sections amended, not what the bill does, so bills that amend the same section differently
+  share them. Read 2026-11-30 against the introduced texts (palegis.us, one at a time): of 21 pairs of 2023-24 (a random
+  sample, seed 11), 14 have the same text and 7 don't: different proposals (HB 180 / SB 180, universal free "breakfast and
+  lunch" vs "two free meals" by household form; HB 551 / SB 286, 180 days vs 60, three vs one, 65 vs 80; HB 2534 / SB 917,
+  corrections officers vs every law enforcement agency) and one house's bill adding provisions (HB 1769 / SB 1137, HB 102 /
+  SB 153, HB 2113 / SB 1102, HB 2160 / SB 1119). Far below the bar, so Pennsylvania stays unpaired. A pairing would need the
+  bills' texts (not downloaded) or, for 2025-26 only, the co-sponsorship memos' titles (2023-24's file has none); neither
+  measured.

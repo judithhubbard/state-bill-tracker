@@ -49,6 +49,7 @@ from collections import Counter, defaultdict
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
+from states import twins as TW
 from states.wv import profile as P
 from states.undated import settle
 
@@ -144,7 +145,8 @@ def parse(session, key):
     rows.sort(key=lambda r: (r[0], r[3]))
     b = {"key": key, "title": text(field(head, "SUMMARY")), "sponsors": sponsors, "docs": docs, "rolls": rolls,
          "subjects": subjects, "code": code, "actions": [(d, h, t) for d, h, t, _ in rows],
-         "last": text(field(head, "LAST ACTION"))}
+         "last": text(field(head, "LAST ACTION")),
+         "similar": re.findall(r">((?:HB|SB|HJR|SJR)\d+)<", field(head, "SIMILAR TO"))}
     _CACHE[k] = b
     return b
 
@@ -893,7 +895,7 @@ def load_session(session):
         return _CACHE[k]
     lst = listing(session)
     parties = _PARTIES.setdefault(session, {})
-    recs, index, whats = [], {}, {}
+    recs, index, whats, pages = [], {}, {}, {}
     keys = [k_ for k_ in lst.get("bills") or [] if re.fullmatch(r"(HB|SB|HJR|SJR)\d+", k_)]
     for k_ in sorted(keys, key=lambda k_: ("JR" in k_, k_[0] != "H", int(re.sub(r"\D", "", k_)))):
         b = parse(session, k_)
@@ -910,6 +912,8 @@ def load_session(session):
         recs.append(rec)
         if what:
             whats[k_] = what
+        pages[k_] = b
+    recs, index = twins(session, recs, index, pages)
     try:
         json.dump(whats, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
     except OSError:
@@ -920,6 +924,47 @@ def load_session(session):
     settle(recs, folder(session), (os.path.join(folder(session), "lists", "all_bills.html"),))  # bills with no history yet: never dated in the future (states/undated.py)
     _CACHE[k] = (recs, index, fetched, {"SENATE": [], "ASSEMBLY": []})
     return _CACHE[k]
+
+
+# ---- Identical bills as one record (2026-11-30, the owner: as Kansas's and South Carolina's, states/twins.py's
+# same_words(), with the Legislature's own link). Agencies' rule bills, the supplementary appropriations and members' bills
+# are filed in both houses (HB 4115 and SB 71 of 2024, the Department of Agriculture's molluscan shellfish rule). A pair is
+# one House and one Senate bill of the year whose pages name each other under "SIMILAR TO" and whose introduced versions'
+# official titles ("A BILL to amend and reenact §19-1-4 of the Code of West Virginia, 1931, as amended, relating to ...",
+# with the sections and, for appropriations, the funds and amounts) are the same word for word and the only two that are,
+# introduced within 60 days of each other. "SIMILAR TO" alone isn't the test: it also links an omnibus rules bill to one of
+# its rules, and different bills on one subject. A committee substitute can make a rule bill the vehicle for its agency's
+# whole bundle of rules, under a new title (SB 31 of 2024, filed as the overdose data rule, became the Department of Human
+# Services' rules): a pair whose later version is titled differently from its introduced one is left apart unless both
+# bills' latest titles agree.
+def _titles_of(session, b):
+    """(the introduced version's official title, the latest version's) from the text versions read."""
+    docs = texts_of(session, b["key"])
+    order = [d for d in b["docs"] if d in docs] + [d for d in docs if d not in b["docs"]]
+    first = next((docs[d].get("title") or "" for d in order if re.search(r"introduc", docs[d].get("version") or "", re.I)), "")
+    latest = next((docs[d]["title"] for d in order if docs[d].get("title")), "")
+    return first, latest
+
+
+def twins(session, recs, index, pages):
+    titles = {k: _titles_of(session, b) for k, b in pages.items()}
+    norm = lambda t: re.sub(r"[^a-z0-9]", "", (t or "").lower())
+
+    def check(h, s):
+        if s not in pages[h].get("similar", ()) or h not in pages[s].get("similar", ()):
+            return False
+        (fh, lh), (fs, ls) = titles[h], titles[s]
+        return (norm(lh) == norm(fh) and norm(ls) == norm(fs)) or norm(lh) == norm(ls)
+    lines = {r["nums"][0]: r["statusLine"] for r in recs if r.get("statusLine")}
+    recs, index = TW.same_words("wv", session, recs, index, {k: t[0] for k, t in titles.items()}, check=check)
+    # (The other bill's "Incorporated into Com. Sub. for SB 325" (states/part_of.py) when the lead has none: the rule the
+    # two bills carry became law inside the agency's bundle whichever of them the committee folded in.)
+    for r in recs:
+        if len(r["nums"]) > 1 and not r.get("statusLine"):
+            got = next((lines[n] for n in r["nums"][1:] if n in lines), None)
+            if got:
+                r["statusLine"] = got
+    return recs, index
 
 
 # ---- Earlier years ----

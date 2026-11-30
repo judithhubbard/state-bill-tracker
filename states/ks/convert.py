@@ -1033,7 +1033,47 @@ def twins(session, recs, index, bills):
             return True
         a, b = notes.get(h), notes.get(s)
         return bool(a and b and len(a & b) / len(a | b) >= 0.8)
-    return TW.same_words("ks", session, recs, index, texts, check=check)
+    recs, index = TW.same_words("ks", session, recs, index, texts, check=check)
+    return companions(session, recs, index)
+
+
+# The supplemental notes' own "[Note: A companion bill, SB 120, ...]" lines (2026-11-30, the owner: each read). They name
+# pairs whose titles were amended apart (HB 2160 / SB 120 of 2025, the municipal whistleblower act: the House added an
+# appeal process), but also an agency's companion bills one of which later became a vehicle for something else (SB 22
+# of 2025, filed as HB 2042's hazardous waste fees, became a title insurance bill). So a named pair joins only when the
+# smaller of the two records' words (title and summary) is at least 0.8 in the other's (the vehicles share under 0.3),
+# then choose()'s rules (HB 2094 / SB 26 of 2023: one signed, one vetoed, left apart).
+COMPANION_LINE = re.compile(r"[Cc]ompanion bills?,? ([HS])B (\d+)")
+
+
+def companions(session, recs, index):
+    import glob as G
+    named = set()
+    for f in G.glob(os.path.join(P.DATA, str(session), "notes", "*.json")):
+        p = os.path.basename(f)[:-5]
+        try:
+            t = json.load(open(f)).get("text") or ""
+        except (OSError, ValueError):
+            continue
+        for m in COMPANION_LINE.finditer(t):
+            q = f"{m.group(1)}B{m.group(2)}"
+            if q[0] != p[0] and p in index and q in index and index[p] != index[q]:
+                named.add(tuple(sorted((recs[index[p]]["nums"][0], recs[index[q]]["nums"][0]))))
+    words = lambda r: set(re.findall(r"[a-z]{4,}", f"{r['title']} {r.get('summary') or ''}".lower()))
+    cands = []
+    for a, b in sorted(named):
+        ra, rb = recs[index[a]], recs[index[b]]
+        if len(ra["nums"]) > 1 or len(rb["nums"]) > 1:
+            continue
+        wa, wb = words(ra), words(rb)
+        if wa and wb and len(wa & wb) >= 0.8 * min(len(wa), len(wb)):
+            cands.append((a, b))
+    info = {r["nums"][0]: (r["stage"], (bool(r["passedS"]) + bool(r["passedA"]), bool(r.get("conf")), bool(r.get("differ")),
+                                        len(r["vers"][0]["actions"]))) for r in recs}
+    pairs = TW.choose(cands, info, TW.words_of(recs, index))
+    st = TW.STATS.setdefault(("ks", session), {})
+    st["named by notes"], st["named, apart"] = len(pairs), len(cands) - len(pairs)
+    return TW.merged(recs, pairs) if pairs else (recs, index)
 
 
 def agendas(session):

@@ -41,6 +41,7 @@ from zoneinfo import ZoneInfo
 
 from fetch_contacts import name_key
 from states import letters as L
+from states import twins as TW
 from states.ms import profile as P
 from states.undated import settle
 
@@ -661,7 +662,7 @@ def load_session(session):
     parties = _PARTIES.setdefault(session, {})
     paths = [os.path.join(folder(session), "allmsrs.xml")]
     fetched = datetime.fromtimestamp(max(os.path.getmtime(f) for f in paths if os.path.exists(f)), ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M")
-    recs, index = [], {}
+    recs, index, longs = [], {}, {}
     for key in listed(session):
         hs, kind, num = key[0], key[1], int(key[2:])
         x = history(session, key)
@@ -673,6 +674,7 @@ def load_session(session):
             continue
         origin, other = hs, OTHER[hs]
         p = f"{hs}{kind}{num}"
+        longs[p] = x["long"]
         steps = []  # (date, house, shown text, kind, extra)
         votes = []
         for d, h, a, vote in dated(session, x["actions"]):
@@ -885,8 +887,18 @@ def load_session(session):
         index[p] = len(recs)
         recs.append(rec)
     _IN_COMM.setdefault(session, {})
+    recs, index = twins(session, recs, index, longs)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
+
+
+# ---- Identical bills as one record (2026-11-30, the owner: as Kansas's and South Carolina's, states/twins.py's
+# same_words()). Members file the same bill in both houses, often the same week (HB 1056 and SB 2418 of 2024, a law
+# enforcement officer's right to a follow-up drug test). A pair is one House and one Senate measure of the year, of one
+# kind, whose long titles ("AN ACT TO AMEND SECTION 45-6-17, MISSISSIPPI CODE OF 1972, TO ...", naming every section and
+# what it does) are the same word for word and the only two that are, introduced within 60 days of each other.
+def twins(session, recs, index, longs):
+    return TW.same_words("ms", session, recs, index, longs)
 
 
 def bill_link(key, session):

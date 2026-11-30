@@ -59,3 +59,13 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 - This year's session (or next year's) is shown from its first bill (`sessions()` in convert.py, 2026-11-22; older ones
   need more than 100); the API lists 2027 with its legislators and committees but no bills yet (2026-11-22).
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** the second house sent it back amended ("Returned to the House with amendments") with no concurrence or one conference report adopted by both; `conf` from "dissented from ... amendments", conferees, "CCR ... filed"/reports. 3 in 2024 (3 in conference), 9 in 2025 (5), 4 in 2026 (4). Checked: HB 1304 and SB 30 of 2024, HB 1025 of 2026.
+- **Identical bills as one record (2026-11-30, the owner: state by state, 49 of 50 read right):** `twins()` in convert.py
+  (states/twins.py's same_words(), then choose() and merged()) pairs one House and one Senate bill of the year, of one kind,
+  whose introduced versions' digests (the Legislative Services Agency's, `versions[0].digest`) are the same word for word,
+  the only two, introduced within 60 days of each other. The API names no companions. Vehicle bills ("Vehicle bill." as a
+  description) are left out, and each bill's latest digest must keep at least 0.4 of its first digest's words, against a
+  conference committee rewriting one (SB 78 of 2026, the school phone policy, keeps 0.46; SB 520 of 2025 0.68). On GitHub's
+  copy of 2026-11-30: 2023 25 pairs, 2024 10, 2025 18, 2026 6 (none refused, none apart); bills 1,165 -> 1,140, 745 -> 735,
+  1,239 -> 1,221, 748 -> 742; laws and vetoes unchanged. Fewer than 50 exist, so all 59 were read 2026-11-30: 59 the same
+  proposal (HB 1124 / SB 94 of 2024, hair discrimination; HB 1167 / SB 312 of 2025, drug-testing items, the House's law;
+  HB 1145 / SB 63 of 2026, the thirteenth check, the law adding a survivor option).

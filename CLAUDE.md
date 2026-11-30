@@ -847,16 +847,16 @@ notes before changing its code. Shared notes on the LegiScan states are in state
   chairAsk(); a committee meeting counts only for its own house (VA's House and Senate Privileges and Elections). One house
   in committee: as before.
 - **Identical House and Senate bills as one record (Virginia 2026-11-26; Texas, Maryland, Florida, Alabama 2026-11-29;
-  Iowa, Washington, Missouri, Hawaii, Kansas, South Carolina 2026-11-30):**
+  Iowa, Washington, Missouri, Hawaii, Kansas, South Carolina, Mississippi, Kentucky, Indiana, West Virginia 2026-11-30):**
   `states/twins.py` (choose(), merge_twins(), merged(), same_title_pairs(), pair_up(), same_words()) joins a pair the state's own record names: TX's
   companions field ("Identical", both ways, one partner each), MD's CrossfileBillNumber, FL's substitution lines and
   "companion bill(s) passed, see", AL's companionInstrumentNbr, IA's substitution and "attached to companion" lines (both
   ways; its light history's "Replaced by SF 583"), WA's Companions field (both ways), MO's Senate summaries ("This act is
   identical to HB 1075 (2025)", one way); `pair_up()` (links in, pairs out: one partner each, STATS with "unlike", pairs
-  sharing almost no words, to read). Already one record by their own code: NJ, NY, MN, TN, RI. Surveyed 2026-11-30 and
-  left: WV's "SIMILAR TO" field (about 300 mutual pairs a year, but "similar": an omnibus rules bill and one rule, different
-  bills on one subject; the owner's call), KS's supplemental notes ("[Note: A companion bill, HB 2249, ...]", about 25 in
-  2025), the others no field or wording. **Hawaii by text (2026-11-30, the owner: a strict test)**, having no field (Open
+  sharing almost no words, to read). Already one record by their own code: NJ, NY, MN, TN, RI. Surveyed 2026-11-30: WV's
+  "SIMILAR TO" field (about 270-390 mutual links a year, but "similar": an omnibus rules bill and one rule, different bills
+  on one subject) is used only with the same words (below), KS's supplemental notes ("[Note: A companion bill, HB 2249,
+  ...]") only where the two records still read alike (below), the others no field or wording. **Hawaii by text (2026-11-30, the owner: a strict test)**, having no field (Open
   States' related bills are empty): `twins()` in states/hi/convert.py pairs one House and one Senate bill introduced in the
   same year whose descriptions (the Legislature's, of each current draft) are the same word for word, the only two, or
   share the same first sentence, the only two, and 0.8 of their words (a later draft adds a sentence); 674 pairs of
@@ -870,7 +870,19 @@ notes before changing its code. Shared notes on the LegiScan states are in state
   follow the bill, so a bill substituted or given a conference committee report (a vehicle: HB 2060 of 2025 carrying SB
   285, HB 2335 carrying SB 18) pairs only when both earliest supplemental notes share 0.8 of their keywords. KS 99 and 71
   pairs, SC 49 and 39; fresh samples of 50 each read: 50 and 50 the same proposal; never two that reached the governor with different
-  results, nor two laws whose words differ (alike() < 0.4). The further bill leads; both numbers answer. "twinLaws" (a law
+  results, nor two laws whose words differ (alike() < 0.4). Kansas also joins a pair its notes' companion lines name when the
+  smaller record's words are 0.8 in the other's (most named pairs are agency bills one of which became a vehicle: SB 22 of
+  2025): 4 and 3 more, all read right (KS now 107 and 73 on GitHub's copy). **The same rule in four more states
+  (2026-11-30, each with its own words and guard; counts 2023/2024/2025/2026; each state's NOTES.md):** MS on its long titles
+  ("AN ACT TO AMEND SECTION ... TO ..."): 48/84/55/68, read 50/50 + 15/15 of 2023; KY on the LRC summary of the original
+  version plus the official title, placeholders left out (pairs of "include gender-neutral language" / "make a technical
+  correction" bills, about 100 a year) and the title needed against committee-substitute vehicles (SB 197 of 2026 became
+  the budget): 20/25/24/33, read 49/50 (a placeholder, now caught) + 21 of 2023; IN on the introduced digests, vehicle bills
+  left out and each latest digest keeping 0.4 of its first: 25/10/18/6, all 59 read right; WV on "SIMILAR TO" both ways plus
+  the same introduced official title, and no later retitling (a rule bill made its agency's bundle, SB 31 of 2024):
+  174/211/174/210, read 49/50 before the retitle test (that miss), then 50/50 + 15/15 of 2023. PA measured and left
+  unpaired: its titles name the sections amended, not what a bill does, and 7 of 21 same-title pairs read against their
+  introduced texts differ (HB 180 / SB 180 of 2023, two different free-meals bills; states/pa/NOTES.md). The further bill leads; both numbers answer. "twinLaws" (a law
   that is two chapters), "twinVetoes", outcomes()' seventh count (pairs; the odds note says so where no pair both became
   law). Light history: MD and TX paired by title; FL by its Open States actions' substitution lines (states/fl/light.py,
   2026-11-29, checked against 2024-25's converter pairs) and AL by the converter's own field (both files rewritten

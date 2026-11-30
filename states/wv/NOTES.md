@@ -115,3 +115,19 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   (TLS "unexpected EOF" after 5 seconds; http "empty reply"), so nothing was written or measured there. Measured on
   2023-26 (test/issues/light_recall.py): titles only 70%, with the drafter's note 90%. 2018-2022's light records come from
   Open States (light_bulk.json), whose files have no notes; 2015-2017 aren't written.
+- **Identical bills as one record (2026-11-30, the owner: state by state, 49 of 50 read right):** `twins()` in convert.py
+  (states/twins.py's same_words() with a check) pairs one House and one Senate bill of the year whose pages name each other
+  under "SIMILAR TO" and whose introduced versions' official titles (texts/<bill>.json; "A BILL to amend and reenact
+  §19-1-4 ... relating to ...", with the sections, and for appropriations the funds and amounts) are the same word for word,
+  the only two, introduced within 60 days of each other. "SIMILAR TO" alone isn't the test (about 270-390 mutual links a
+  year; it also links an omnibus rules bill to one rule, and different bills on one subject). A committee substitute can
+  make a rule bill its agency's bundle under a new title (SB 31 of 2024, filed as the overdose data rule, became the
+  Department of Human Services' rules), so a pair is left apart when either bill's latest version is titled differently
+  from its introduced one, unless both latest titles agree. The lead takes the other's list status ("Incorporated into Com.
+  Sub. for SB 325") when it has none, for states/part_of.py. On GitHub's copy of 2026-11-30: 2023 174 pairs, 2024 211, 2025
+  174, 2026 210 (refused, not mutually linked or retitled: 80, 56, 48, 51); bills 2,355 -> 2,181, 2,615 -> 2,404, 2,515 ->
+  2,341, 2,841 -> 2,631; laws and vetoes unchanged; part_of's counts unchanged. Read 2026-11-30: a sample of 50 of 2024-26
+  before the retitle test, 49 right (the miss SB 31 / HB 4056 above; HB 5304 / SB 868 of 2026, whose titles say only "the
+  appropriations for the fiscal year ending June 30, 2026", checked in the texts: both Section 8's claims, the same
+  amounts); with it, a fresh 50 of 2024-26 (seed 12): 50 (agencies' rules, HB 4115 / SB 71 of 2024; supplementary
+  appropriations, HB 5293 / SB 831 of 2026; members' bills, HB 5406 / SB 861, DUI lab certification), and 15 of 2023: 15.
