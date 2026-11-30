@@ -935,6 +935,11 @@ def record(session, b, parties):
         nonlocal comm, place, where, first_ref
         c = code_of(code)
         h = c[0]
+        if h not in HOUSE:
+            # (a referral naming no committee code the converter knows: in committee in its house, unnamed)
+            comm, place = None, "committee"
+            steps.append((d, where, "Sent to a committee", "other"))
+            return
         where, comm, place = h, c, "committee"
         name = comm_name(c)
         if c not in GATES:
@@ -979,6 +984,12 @@ def record(session, b, parties):
                 continue
             if code == "CC":
                 steps.append((d, where, "A conference committee was appointed", "conf"))
+                continue
+            if code.lower() == "committee" and not m.group(2):
+                # 2019-20's bare "Sent to committee" names none: in committee in its house, which one unknown. (Read as a
+                # committee code it made the house "c": KeyError, so neither year's light file was ever written.)
+                place, comm = "committee", None
+                steps.append((d, where, "Sent to a committee", "other"))
                 continue
             chain = [code_of(x) for x in lst]
             refer(d, code, lst)
