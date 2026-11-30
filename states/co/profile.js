@@ -32,8 +32,9 @@ const STATE = {
   },
 
   // The regular session opens the second Wednesday of January and lasts at most 120 days (Colorado Constitution, Art. V,
-  // sec. 7). `dated` holds a year whose last day differs.
-  dated: {},
+  // sec. 7). `dated` holds a year whose last day differs: 2027 convenes January 11, not the 13th (HJR26-1031), so its
+  // 120th day is May 10.
+  dated: { 2027: "2027-05-10" },
   nth(year, month, weekday, nth) {
     const t = new Date(year, month - 1, 1); t.setDate(1 + ((weekday - t.getDay() + 7) % 7) + 7 * (nth - 1));
     return `${year}-${String(month).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
