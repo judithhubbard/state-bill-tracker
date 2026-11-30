@@ -3443,6 +3443,7 @@ const agendaAsk = (committee) => (STATE.chairAsks?.[committee] || ["put it on th
 // omniComm(v): {h, line (the fact, for the "Next:" block), ask, askNo, now (this session's omnibus from it, if there is
 // one)} for a version waiting in such a committee, or null.
 const OMNI_BY = () => (OMNI_BY.m ||= DATA.insights ? new Map(Object.entries(DATA.insights?.omnibus?.comms || {}).map(([k, v]) => { const [h, ...c] = k.split(" · "); return [`${h}:${commKey(c.join(" · "))}`, v]; })) : null) || new Map();
+const OMNI_SHARE = () => (OMNI_SHARE.m ||= DATA.insights ? new Map(Object.entries(DATA.insights?.omnibus?.share || {}).map(([k, v]) => { const [h, ...c] = k.split(" · "); return [`${h}:${commKey(c.join(" · "))}`, v]; })) : null) || new Map();
 const monthOf = (d) => new Date(`${d}T12:00`).toLocaleDateString("en-US", { month: "long" });
 function omniComm(v) {
   if (!STATE.omnibusAsks || !v?.committee || !DATA.current || DATA.upcoming) return null;
@@ -3461,14 +3462,20 @@ function omniComm(v) {
   const passed = (o) => ((h === "S" ? o.dates.passS : o.dates.passA) || "").startsWith(y);
   if (mine.some(passed)) return null;
   const now = mine.find((o) => (o.dates.intro || "").startsWith(y)) || null;
-  // The fact: the newest session's, in one sentence with when the house passed it.
-  // (Of the last two sessions, the one where it took in the most.)
-  const e = past.slice(-2).reduce((a, x) => (x[1] > a[1] ? x : a)), laws = e[3], omni = laws.every((l) => l[3]);
-  const names = andList(laws.map((l) => l[0])), months = [...new Set(laws.map((l) => l[2]).filter(Boolean).sort().map(monthOf))];
-  const when = months.length ? `, which passed the ${HOUSE[h]} in ${andList(months)}` : "";
-  const line = omni ? `In ${span(e[0])}, ${num(e[1])} bills became law inside this committee's omnibus bill${laws.length > 1 ? "s" : ""}, ${names}${when}.`
-    : laws.length > 1 ? `In ${span(e[0])}, ${num(e[1])} bills became law inside larger bills from this committee, ${num(laws[0][1])} of them in ${laws[0][0]}.`
-    : `In ${span(e[0])}, ${num(e[1])} bills became law inside a larger bill from this committee, ${laws[0][0]}${when}.`;
+  // The step's odds with the omnibus route (2026-11-30, the owner: "22% make it out" counted bills that became law inside
+  // the committee's omnibus bill as stuck): of the bills sent here in the last finished session (insights.omnibus.share,
+  // build_data.py's omnibus_comms()), the share it approved and the share that became law inside a larger bill that went
+  // through it instead, and when the committee put those bills together (the days it first approved them, as months).
+  // Too few bills, or none taken in (a house whose bills these records file under the other's number): stepOdds()'s line.
+  const laws = past.flatMap((e) => e[3]), omni = laws.every((l) => l[3]);
+  const sh = (OMNI_SHARE().get(key) || []).filter((x) => x[0] < DATA.session).pop();
+  let line = "";
+  if (sh && sh[1] >= 20 && sh[3] >= 3) {
+    const pc = (n) => Math.round((100 * n) / sh[1]);
+    const months = [...new Set(laws.map((l) => l[4]).filter(Boolean).map((d) => d.slice(5, 7)).sort())].map((m) => monthOf(`2001-${m}-15`));
+    line = `Of bills sent here in ${span(sh[0])}, ${pc(sh[2])}% were approved on their own and another ${pc(sh[3])}% became law inside ${omni ? "the committee's omnibus bill" : "a larger bill from the committee"}.`
+      + (months.length ? ` ${STATE.omnibusWho || "The chair"} chooses what goes in, in ${andList(months)}.` : "");
+  }
   const it = now ? now.nums[0] : omni ? "the committee's omnibus bill" : "";
   return { h, line, now, ask: `include it in ${it || "a larger bill from the committee"}`, askNo: `out of ${it || "the committee's other bills"}` };
 }
@@ -3618,9 +3625,6 @@ function planFor(b, stance = "support") {
     what = `<p class="when">${ended ? ended.when : stopped || `Next: ${nextText}`}</p>${stalled ? `<p>${stalled}</p>` : ""}`;
     inComm.forEach((v) => book.chair(v.p[0], v.committee, L(chairAsk(v, opp)), live));
     inComm.forEach(stuck);
-    // Where the committee's omnibus bill takes in bills like this one: the fact, under the step.
-    const om = live && inComm.map(omniComm).find(Boolean);
-    if (om) what += `<p class="when">${esc(om.line)}</p>`;
     if (!live && !continuedTo(b)) b.vers.forEach(again);
     book.reps(BOTH, L(A("", "oppose it")));
   } else if (b.stage === 1) {
@@ -3671,8 +3675,6 @@ function planFor(b, stance = "support") {
     } else if (onFloor) { if (!floorSure(fl)) floorLeader(other); }
     else if (twin && twin.committee) {
       book.chair(other, twin.committee, L(chairAsk(twin, opp)), live); stuck(twin);
-      const om = live && omniComm(twin);
-      if (om) what += `<p class="when">${esc(om.line)}</p>`;
     }
     else floorLeader(other);
     if (!(onFloor && flC === first)) book.reps([other], L(A(...floorAsk(onFloor && fl, onFloor))), !!onFloor);
@@ -3896,6 +3898,9 @@ function stepOdds(b, now) {
     const f = S.floor?.[h];
     return f && f[0] >= 40 ? `${pc(f[1], f[0])}% of bills that reach the ${UNI ? "floor" : `${HOUSE[h]} floor`} pass it.` : "";
   }
+  // (Where the committee's omnibus bill takes in bills: approved on their own, and inside it: omniComm().)
+  const om = omniComm(now.v);
+  if (om?.line) return om.line;
   const after = !!other && !!(other === "S" ? b.dates.passS : b.dates.passA);
   const c = S.comm?.[`${h} · ${now.v?.committee || ""}`], all = S.house?.[h];
   const pick = (x, min) => (x && x[after ? 2 : 0] >= min ? [x[after ? 3 : 1], x[after ? 2 : 0]] : null);
@@ -8208,7 +8213,11 @@ function renderHowPic() {
   const cap = STATE.howCap ? STATE.howCap : UNI ? `${STATE.name}'s ${H[0]} has one house, so a bill takes one track.`
     : relay ? "A bill starts in either house. If that house passes it, it goes to the other house and starts again in a committee."
     : "Many bills are filed in both houses at once, word for word. The two copies move side by side until both houses pass the same text.";
-  box.innerHTML = `<h2>How a bill becomes law in ${esc(STATE.inName || STATE.name)}</h2><p class="cap">${cap}</p>
+  // (Where committees' omnibus bills take in bills, the "stop here" counts include bills that became law inside one instead:
+  // said once, with the newest count; the Statistics odds note says the same.)
+  const os = STATE.omnibusAsks && partReady("stats") && (DATA.insights?.omnibus?.sessions || []).filter((x) => x[1] >= 5 && (DATA.insights.pastSessions || []).includes(x[0])).pop();
+  const capOmni = os ? ` The “stop here” counts include bills that became law inside a larger bill instead: ${num(os[1])} in ${esc(span(os[0]))}.` : "";
+  box.innerHTML = `<h2>How a bill becomes law in ${esc(STATE.inName || STATE.name)}</h2><p class="cap">${cap}${capOmni}</p>
     <svg width="0" height="0" class="hpdefs" aria-hidden="true">
       <symbol id="hp-file" viewBox="0 0 24 24"><circle cx="8" cy="7" r="3"/><path d="M2.5 20c0-3.2 2.4-5.5 5.5-5.5s5.5 2.3 5.5 5.5"/><path d="M15 5h6v11h-6z"/><path d="M17 8.5h2M17 11.5h2"/></symbol>
       <symbol id="hp-comm" viewBox="0 0 24 24"><circle cx="5.5" cy="8" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="18.5" cy="8" r="2"/><path d="M3 13h18v3H3z"/><path d="M6 16v4M18 16v4"/></symbol>

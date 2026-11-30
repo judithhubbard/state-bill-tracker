@@ -769,9 +769,18 @@ notes before changing its code. Shared notes on the LegiScan states are in state
   (H.F. 2432 15), 5 committees; NE 2023-24 423, 2025-26 284 (LB814 37, LB727 28), 9 committees; WV 76 and 31, all agency-rule
   bundles (SB369 46: not asked); VA, DC, NM, CT a few each (committee merges); Congress 1 (S. 2226 into the NDAA), New York
   0: their records don't say, so no asks there. Asks only where a profile opts in after reading the sample
-  (`STATE.omnibusAsks`: MN, NE). tracker.html: `omniComm(v)` (the fact under the "Next:" step, "In 2023–24, 68 bills became
-  law inside this committee's omnibus bills, SF2909 and HF5216, which passed the House in April and May."; until the latest
-  month-day a past one passed that house, and not once this session's has) and `chairAsk()` (the chair's row: "put it on the
+  (`STATE.omnibusAsks`: MN, NE). tracker.html: `omniComm(v)` (until the latest month-day a past one passed that house, and
+  not once this session's has) gives the step's odds line in place of "22% of bills make it out of this committee", which
+  counted bills that became law inside the omnibus as stuck (the owner, 2026-11-30): "Of bills sent here in 2023–24, 22% were
+  approved on their own and another 6% became law inside the committee's omnibus bill. The chair chooses what goes in, in
+  April and May." (`insights.omnibus.share`: of the last finished session's bills sent there, by firstComms as the step odds,
+  approved, and not approved but law inside a larger bill that went through it; months from the days a committee first
+  approved those laws; `STATE.omnibusWho`, NE "The committee"; only with 20 bills sent and 3 taken in, else the old line:
+  MN's Senate committees, whose bills these records file under the House number). Numbers (2023-24): MN House Public Safety
+  22% + 6%, House Commerce 32% + 4%; NE Revenue 30% + 23%, Appropriations 7% + 37%, Banking 38% + 23%, Judiciary 32% + 5%,
+  HHS 45% + 9%. insights.steps' committee and house counts carry [4], [5]: bills that didn't get out but became law inside
+  a law that went through that committee (fresh, after); How's picture caption says the "stop here" pills include them
+  ("105 in 2023–24"), and Statistics' odds note already counts them. `chairAsk()` (the chair's row: "put it on the
   committee agenda, or include it in the committee's omnibus bill" / "keep it off the committee agenda and out of the
   committee's omnibus bill"). A bill now part of an omnibus bill still moving (b.into; Minnesota's summaries of an omnibus as
   a house passed it count while the session runs: part_of.py's `into(cited=True)`, build_data.py's `part_of()`): `viaOf()`,

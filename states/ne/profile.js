@@ -228,6 +228,8 @@ const STATE = {
   // part of one (tracker.html's omniComm(), viaPlan(); 2026-11-30, from build_data.py's omnibus_comms(): 9 committees,
   // LB727 of 2023 took in 28 revenue bills). The governor can veto items in an appropriation bill (Neb. Const. art. IV, sec. 15).
   omnibusAsks: true,
+  // (Who chooses what goes into a committee's larger bill: its members vote on the amendment; tracker.html's omniComm().)
+  omnibusWho: "The committee",
   itemVeto: true,
   // How's "Omnibus bills" (tracker.html's omnibusTab()).
   omnibusHow: `<p>Nebraska's committees often combine bills: after the hearings, a committee amends several bills it has heard into one that is already moving, often one of its two priority bills, so many bills become law without a vote of their own. The budget bills, from the Appropriations Committee, take in the most.</p>
