@@ -28,7 +28,81 @@ def source(session):
 def records(session, data, P):
     """LegiScan's years; None for the others (the converter reads the Open States files)."""
     from states import legiscan_records as LR
-    return LR.records("ia", session, data, P) if session in LEGISCAN else None
+    if session not in LEGISCAN:
+        return None
+    out = LR.records("ia", session, data, P)
+    settle(session, out[0] if isinstance(out, tuple) else out, data)
+    return out
+
+
+# ---- What LegiScan leaves at the governor's desk (2026-11-30, the owner: not "no decision recorded" when the state's own
+# record says): the 86th's last 34 bills sent to Governor Branstad (April 29 to May 13, 2016) have no outcome in LegiScan.
+# Iowa's own "Disposition of Bills" lists (two pages, the same as states/ia/fetch.py's read_lists()) give each bill's last
+# action ("Signed by Governor. ..."). Read only on GitHub (legis.iowa.gov's bot check; never from the owner's computer).
+SITE = "https://www.legis.iowa.gov"
+AGENT = "statebilltracker.org (a nonprofit bill tracker; contact via github.com/judithhubbard)"
+
+
+def dispositions(session, data):
+    """{bill: (last action, day)} from the General Assembly's two Disposition of Bills pages, saved once into
+    <session>/disposition.json; {} when they can't be read (or off GitHub)."""
+    import html, time, urllib.request
+    path = os.path.join(data, str(session), "disposition.json")
+    try:
+        return {k: tuple(v) for k, v in json.load(open(path)).items()}
+    except (OSError, ValueError):
+        pass
+    if not os.environ.get("GITHUB_ACTIONS"):
+        print(f"ia {session}: Disposition of Bills not read (only on GitHub's runs: legis.iowa.gov's bot check)", flush=True)
+        return {}
+    ga = 86 + (session - 2015) // 2
+    out = {}
+    for house in ("H", "S"):
+        try:
+            req = urllib.request.Request(f"{SITE}/legislation/billTracking/billDisposition?ga={ga}&chamberID={house}",
+                                         headers={"User-Agent": AGENT})
+            page = urllib.request.urlopen(req, timeout=120).read().decode("utf-8", "replace")
+        except Exception as e:
+            print(f"ia {session}: Disposition of Bills ({house}) unreadable: {e}", flush=True)
+            return {}
+        a = page.find('<table class="standard divideVert sortable"')
+        table = page[a:page.find("</table>", max(a, 0)) + 8] if a >= 0 else ""
+        for m in re.finditer(r"<tr>\s*<td><a[^>]*>([^<]+)</a></td>\s*<td[^>]*>(.*?)</td>\s*<td>([^<]*)</td>", table, re.S):
+            last = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", m.group(2)))).strip()
+            d = re.match(r"(\d\d)/(\d\d)/(\d{4})", m.group(3).strip())
+            out[re.sub(r"\s+", "", m.group(1)).upper()] = (last, f"{d.group(3)}-{d.group(1)}-{d.group(2)}" if d else "")
+        time.sleep(6)
+    if out:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        json.dump(out, open(path, "w"))
+    print(f"ia {session}: Disposition of Bills: {len(out)} bills listed", flush=True)
+    return out
+
+
+def settle(session, recs, data):
+    """Bills at the governor's desk (stage 4) take the outcome the Disposition of Bills states: signed or law without a
+    signature (5, its day as the law's), vetoed (6). Others stay as they are."""
+    disp = dispositions(session, data)
+    n = 0
+    for r in recs or []:
+        if r.get("stage") != 4:
+            continue
+        last, day = next((disp[k] for k in r.get("nums") or [] if k in disp), ("", ""))
+        kd = (list(r.get("keyDates") or []) + [""] * 7)[:7]
+        if re.search(r"\bSigned by Governor|\bwithout (?:the )?Governor.s signature|Became law", last, re.I):
+            r["stage"], kd[5] = 5, day or kd[5]
+            m = re.search(r"\bChapter (\d+)", last)
+            if m:
+                r["chapter"] = int(m.group(1))
+        elif re.search(r"\bVetoed\b", last, re.I) and not re.search(r"item veto", last, re.I):
+            r["stage"], kd[6] = 6, day or kd[6]
+        else:
+            continue
+        r["keyDates"] = kd
+        n += 1
+    if disp:
+        left = sum(1 for r in recs or [] if r.get("stage") == 4)
+        print(f"ia {session}: {n} outcomes from the Disposition of Bills; {left} still with none", flush=True)
 
 
 def fetch(session, data):
