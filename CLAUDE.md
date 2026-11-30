@@ -727,9 +727,16 @@ notes before changing its code. Shared notes on the LegiScan states are in state
   was incorporated into SB 180"; NE laws' "adds LB55, ... to LB261"), or the profile's `PART_OF` with its source (MN HF 642,
   the National Popular Vote compact, in HF 1830, ch. 62). A bare "incorporated into" needs a shared distinctive word (CT's
   January drafting lines into bills that became something else); fiscal notes (AK "FN1: ... INCORPORATED INTO") don't count.
-  The rows' last column ([law, chapter, day]); status words "Passed as part of HF1830" (billfacts.js), its panel "Became law
+  The rows' column 29 ([law, chapter, day, the day its own line says so]); status words "Passed as part of HF1830" (billfacts.js), its panel "Became law
   as part of HF1830 · Chapter 62 · date" (`partHead()`), out of time (`stillAlive()`), no "reintroduce it" (`lawTwin()`). It
   keeps its own stage: Statistics' odds count it as a bill that stopped (the law counts once). data_check LOOKs at counts.
+  **Into a bill that isn't a law (2026-11-29, the owner's to-do):** a history line naming a bill of the session that hasn't
+  become law (VA's committees in January, CT's drafting, NE's "amended into" a bill that stalled; `PO.into()`, only from
+  lines, chains followed to the last bill) is the rows' column 32 ([number, day]) and billfacts.js's `foldOf()`/`endedOf()`:
+  status "Now part of HB148", out of time, and on that day the news "Now part of HB148" (`newsWhat()`, `foldLine()`, weighed
+  as a decision), so the state's Watchlist tab and /your-bills/ (status rows' words and news, bill_labels()) say the same.
+  `partHead()` (panel and watchlist card, a law's too) shows the bill it went into as a Bills-list row that opens in place,
+  with its star (`.foldrow`). VA 2024: 44 such bills, 2026: 26 (HB688 -> HB148); CT 2023: 4; NE 2025: 3.
   Text containment (a dead bill's text inside a law's) isn't done: summaries are cut at ~4,000 characters and omnibus texts
   aren't downloaded; MN's statute pages' history ("2023 c 62 art 4 s 124") would be the way.
 - **Identical House and Senate bills as one record (Virginia 2026-11-26; Texas, Maryland, Florida, Alabama 2026-11-29):**

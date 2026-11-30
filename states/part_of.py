@@ -10,6 +10,10 @@ build_data.py's rows carry it (the last column: [the law's number, its chapter, 
 status words say "Passed as part of HF1830" (lists_pages/billfacts.js) and the bill's panel links the law. The bill
 keeps its own stage, so Statistics' odds count it as it went: a separate bill that stopped (counting it as a law would
 count the omnibus's one law twice).
+
+A bill whose own history says it went into a bill that hasn't become law (or not yet: Virginia's "Incorporated by Courts
+of Justice (HB148-Williams)" in January) is marked too (into(); rows' column 32: [that bill's number, the day]): "Now part
+of HB148" (its status, and its news on that day), with the bill it went into to open in place and star (2026-11-29).
 """
 import re
 
@@ -54,10 +58,11 @@ def statements(folder, session):
     return {n: v.get("statement") or "" for n, v in raw.items() if isinstance(v, dict)}
 
 
-def find(recs, fixed=None, number=None, texts=None):
-    """{record index: [the law's first number, its chapter, the day it became law (YYYYMMDD)]}. fixed: the profile's
-    PART_OF for the session; number: the profile's part_of_number(text), a number as the session's records write it, or
-    None when it's another session's (the District's "Bill 25-131")."""
+def targets(recs, fixed=None, number=None, texts=None):
+    """{record index: (the index of the bill it went into, the day its own history says so (YYYY-MM-DD) or "", the source:
+    "fixed", "adds", "summary" or "line")}, whatever became of that bill. fixed: the profile's PART_OF for the session;
+    number: the profile's part_of_number(text), a number as the session's records write it, or None when it's another
+    session's (the District's "Bill 25-131")."""
     number = number or (lambda t: t)
     by = {}
     for j, r in enumerate(recs):
@@ -79,10 +84,11 @@ def find(recs, fixed=None, number=None, texts=None):
     for i, r in enumerate(recs):
         if r["stage"] >= 4 or "const" in (r["topics"] or []):
             continue
-        target = next((by.get(key(fixed[key(n)][0])) for n in r["nums"] if key(n) in fixed), None)
+        target, day, src = next((by.get(key(fixed[key(n)][0])) for n in r["nums"] if key(n) in fixed), None), "", "fixed"
         if target is None:
-            target = next((taken[key(n)] for n in r["nums"] if key(n) in taken and taken[key(n)] != i), None)
+            target, src = next((taken[key(n)] for n in r["nums"] if key(n) in taken and taken[key(n)] != i), None), "adds"
         if target is None:
+            src = "summary"
             m = next(filter(None, (SUMMARY.search(t or "") for t in [r.get("summary")] + [(texts or {}).get(n) for n in r["nums"]])), None)
             n = m and number(m.group(1))
             if n:
@@ -102,11 +108,50 @@ def find(recs, fixed=None, number=None, texts=None):
                         strong = re.search(r"provisions|language|contents|substance|amended into|final disposition", a[1], re.I)
                         about = j is not None and (bool(strong) or bool(words(r["title"]) & words(" ".join(
                             [recs[j]["title"], recs[j].get("summary") or ""] + [(texts or {}).get(x) or "" for x in recs[j]["nums"]]))))
-                        if j is not None and j != i and about:
-                            target = j
-        if target is None or recs[target]["stage"] != 5:
-            continue
-        t = recs[target]
-        signed = (t["keyDates"][5] if len(t["keyDates"]) > 5 else "") or ""
-        out[i] = [t["nums"][0], t["chapter"] or 0, (signed.split(";")[-1] or t["last"] or "").replace("-", "")]
+                        # (The last line that names a law, else the last line; the same bill again keeps the first
+                        # line's day: West Virginia's status wording, read last, has none.)
+                        if j == target and day:
+                            continue
+                        if j is not None and j != i and about and (target is None or recs[j]["stage"] == 5 or recs[target]["stage"] != 5):
+                            target, day, src = j, a[0] or "", "line"
+        if target is not None:
+            out[i] = (target, day, src)
+    # A bill that went into one that went into another (Virginia's committees fold bills into a bill they then fold into a
+    # third): the last one, where the contents are now.
+    for i in list(out):
+        j, day, src = out[i]
+        seen = {i}
+        while j in out and j not in seen and recs[j]["stage"] != 5:
+            seen.add(j)
+            j = out[j][0]
+        if j != i:
+            out[i] = (j, day, src)
+        else:
+            del out[i]
     return out
+
+
+def find(recs, fixed=None, number=None, texts=None, found=None):
+    """{record index: [the law's first number, its chapter, the day it became law (YYYYMMDD), and the day the bill's own
+    history says it went in, when it says so]}: only bills that went into a law (stage 5). found: targets()'
+    answer, when it's at hand."""
+    out = {}
+    for i, (j, day, src) in (targets(recs, fixed, number, texts) if found is None else found).items():
+        t = recs[j]
+        if t["stage"] != 5:
+            continue
+        signed = (t["keyDates"][5] if len(t["keyDates"]) > 5 else "") or ""
+        law = (signed.split(";")[-1] or t["last"] or "").replace("-", "")
+        out[i] = [t["nums"][0], t["chapter"] or 0, law] + ([day.replace("-", "")] if day else [])
+    return out
+
+
+def into(recs, fixed=None, number=None, texts=None, found=None):
+    """{record index: [the first number of the bill it went into, the day its history says so (YYYYMMDD)]}: a bill whose
+    own history says its contents went into another bill of the session that hasn't become law (or not yet): Virginia's
+    "Incorporated by Courts of Justice (HB1912-Reaser)" while HB 1912 is still moving, Connecticut's January "INCORPORATED
+    IN" a committee's bill. Only from the record's own lines (not a profile's PART_OF, a law's list or a summary: those are
+    about laws)."""
+    found = targets(recs, fixed, number, texts) if found is None else found
+    return {i: [recs[j]["nums"][0], day.replace("-", "")] for i, (j, day, src) in found.items()
+            if src == "line" and recs[j]["stage"] != 5 and recs[i]["stage"] <= 2}

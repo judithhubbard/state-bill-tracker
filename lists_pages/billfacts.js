@@ -20,7 +20,11 @@ const BillFacts = (() => {
   const commPlain = (n) => (n || "").replace(/ And /g, " and ").replace(/ Committee$/, "");
   // "the Health Committee"; a name that starts with "Committee" as it is ("the Committee of the Whole").
   const commThe = (n) => (/^Committee\b/.test(n || "") ? `the ${n}` : `the ${commPlain(n)} Committee`);
-  const BALLOT_MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December";
+  const ymd = (d) => (/^\d{8}$/.test(d || "") ? `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}` : d || "");
+  // A history line saying a bill's contents went into another (states/part_of.py's LINE, loosely: it's matched only on
+  // the day part_of.py found).
+  const FOLD_LINE = /incorporat|includ|insert|placed in|amended into|rolled into|folded into|final disposition/i;
+  const BALLOT_MONTHS ="January|February|March|April|May|June|July|August|September|October|November|December";
   // FNV-1a, 32 bits, of the number without its amendment letter ("S1234A" and "S1234" land together).
   function hash(num) {
     let h = 0x811c9dc5;
@@ -91,9 +95,23 @@ const BillFacts = (() => {
     const continuedTo = (b) => S.continuedTo?.(b) || null;
     // How a bill ended before the session did: the state's own reading (S.endedNote: North Dakota's floor defeats,
     // Mississippi's deadlines), or a committee step that ends it (S.heldAction: Massachusetts's study orders).
+    // The bill its contents went into, where its history says so (states/part_of.py, the rows' columns 29 and 32): b.partOf,
+    // a law, [number, chapter, the law's day, the day]; b.into, a bill not (yet) a law, [number, the day]. {num, day
+    // (YYYY-MM-DD, or "" when only a law's list or a summary says so), law}, or null.
+    function foldOf(b) {
+      if (!b || b.stage > 3) return null;
+      if (Array.isArray(b.partOf)) return { num: b.partOf[0], day: ymd(b.partOf[3]), law: true };
+      if (Array.isArray(b.into) && b.stage <= 2) return { num: b.into[0], day: ymd(b.into[1]), law: false };
+      return null;
+    }
+    // The history line that says so, on that day: news, worded "Now part of HB148" (newsWhat()).
+    const foldLine = (b, d, t) => { const f = foldOf(b); return !!f && !!f.day && d === f.day && FOLD_LINE.test(t || ""); };
     function endedOf(b) {
       const own = b.stage <= 2 && S.endedNote?.(b);
       if (own) return own;
+      // (Its contents went into a bill that's still moving, or that stopped: "Now part of HB148".)
+      const fo = foldOf(b);
+      if (fo && !fo.law) return { status: `Now part of ${fo.num}`, when: `Its contents went into ${fo.num}${fo.day ? `, ${fmtDate(fo.day)}` : ""}.`, tail: "" };
       if (b.stage !== 0 || !S.heldAction) return null;
       const held = (x) => (S.heldAction instanceof RegExp ? S.heldAction.test(x) : x === S.heldAction);
       const hit = acts(b).filter(([, x]) => held(x)).pop();
@@ -150,7 +168,8 @@ const BillFacts = (() => {
     // The second house's passage that replaced the bill's text (b.rewrite: {h, day}, Congress's "vehicle" bills): news
     // above any other step but a decision, worded "The Senate replaced its text".
     const rewriteStep = (b, d, t) => !!(b && b.rewrite && d === b.rewrite.day && /^PASSED\b/.test(t || ""));
-    const newsWeight = (b, [d, t]) => (rewriteStep(b, d, t) ? -1 : weightOf(t));
+    // (The line saying its contents went into another bill is news as big as a decision: foldLine().)
+    const newsWeight = (b, [d, t]) => (rewriteStep(b, d, t) ? -1 : foldLine(b, d, t) ? 0 : weightOf(t));
     function plainAction(t, d, acts, short) {
       const own = d && S.actionWords?.(t, d, acts || [], short);
       if (own) return own;
@@ -217,6 +236,7 @@ const BillFacts = (() => {
     // houses says so, as the bill's status does, not "Passed Senate".)
     const PB = S.passedBothText || "Passed both houses";
     const newsWhat = (t, d, b) => (rewriteStep(b, d, t) ? `The ${(S.houses || {})[b.rewrite.h] || b.rewrite.h} replaced its text`
+      : foldLine(b, d, t) ? `Now part of ${foldOf(b).num}`
       : b && b.stage >= 3 && /^(?:RE)?PASSED\b/.test(t) && d === [b.dates.passS, b.dates.passA].sort().pop() ? PB
       : plainAction(t, d, b ? acts(b) : [], true).replace(/; back to .*$/, "").replace(/ \((?:calendar|chapter|memo) \d+\)$/, ""));
     // A bill's latest news in those words: of the actions on its latest day with news (newsDay()), the most important
@@ -252,7 +272,7 @@ const BillFacts = (() => {
       return [b.last || "", null, all];
     }
     return { factsOf, isAmendment, toVoters, secondPassage, lapsedOf, ballotLine, votersDone, resultWords, continuedTo, endedOf, billsDied, gateBack, commPlain,
-      plainAction, newsWhat, latestNews, realStep, rewriteStep, newsWeight };
+      plainAction, newsWhat, latestNews, realStep, rewriteStep, newsWeight, foldOf, foldLine };
   }
   // Which news matters most, so a "New: ..." names the step that matters.
   const WEIGHT = [/^SIGNED|^ENACTED CHAP/, /^VETOED/, /^DELIVERED TO GOVERNOR/, /^(RE)?PASSED/, /^SUBSTITUTED/, /ENACTING CLAUSE STRICKEN/, /^DIED/,
