@@ -32,9 +32,19 @@ What the shared reader can't know about Florida's records of these years (2026-1
 import json, os, re
 
 from states import openstates_records as O
+from states import legiscan_records as LR
 
 SOURCE = O.SOURCE
-SESSIONS = [2018, 2019, 2020, 2021, 2022]
+# 2015-2017 from LegiScan's datasets (states/legiscan_records.py, CC BY 4.0; 2026-11-30): Open States has no file for them.
+# Their histories are flsenate.gov's lines, so the same rules apply: project bills (2017's HB 2001-4999, every one with
+# "Vetoed by Governor; See SB 2500 (line item ...)" or dead in an appropriations subcommittee) left out, local and claim
+# bills narrow, companions one record by the converter's own companion_links() and twins().
+LEGISCAN = {2015, 2016, 2017}
+SESSIONS = [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022]
+
+
+def source(session):
+    return LR.SOURCE if session in LEGISCAN else SOURCE
 
 NOT_THIS_BILL = re.compile(r"^\s*Vetoed by Governor\s*;\s*See\b|^\s*Substituted\b", re.I)
 COMPANION = re.compile(r"\s*[,;-]\s*companion bill\(s\)", re.I)
@@ -45,7 +55,42 @@ OWN_CHAPTER = re.compile(r"^\s*Chapter No\.\s*(\d{4}-\d+)", re.I)
 
 
 def fetch(session, data):
+    if session in LEGISCAN:
+        return LR.fetch("fl", session, data)
     return O.fetch("fl", session, data)
+
+
+def legiscan_records(session, data, P):
+    from states.fl.convert import LOCAL_TITLE, companion_links, twins
+    lines = lambda b: [(h.get("action") or "").strip() for h in b.get("history") or []]
+
+    def keep(b):
+        num = LR.number("fl", b, session)
+        # (Project bills from 2017 only: in 2015 and 2016 the House numbered claim bills 3001 on and local bills 4001 on.)
+        return not (session >= 2017 and project_bill(num)) and not re.match(r"[HS]PB\b", num) and not any(LEFT_OUT.match(t) for t in lines(b))
+
+    def narrow(title, b):
+        return P.narrow_kind(title, "CLAIM" if b.get("bill_type") == "CL" else "") or \
+            ("place" if LOCAL_TITLE.search(title or "") else "")
+
+    links, n_acts = {}, {}
+    for b in LR._bills(data):
+        if keep(b):
+            num = LR.number("fl", b, session)
+            links[num] = companion_links({"actions": [(None, None, t) for t in lines(b)]})
+            n_acts[num] = len(lines(b))
+    recs, parties = LR.records("fl", session, data, P, keep=keep, narrow=narrow)
+    for r in recs:
+        if r.get("narrow") == "place":
+            r["local"] = True
+    index = {r["nums"][0]: i for i, r in enumerate(recs)}
+    for r in recs:
+        r["vers"][0]["actions"] = [None] * n_acts.get(r["nums"][0], 0)
+    recs = twins(session, recs, index, {k: v for k, v in links.items() if k in index})[0]
+    for r in recs:
+        for v in r["vers"]:
+            v.pop("actions", None)
+    return recs, parties
 
 
 def project_bill(num):
@@ -54,6 +99,8 @@ def project_bill(num):
 
 
 def records(session, data, P):
+    if session in LEGISCAN:
+        return legiscan_records(session, data, P)
     from states.fl.convert import LOCAL_TITLE, comm_name, companion_links, twins
     path = os.path.join(data, "openstates_bills.json")
     with open(path, encoding="utf-8") as f:

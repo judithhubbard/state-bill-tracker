@@ -10,18 +10,29 @@ with no analysis (most of those that never left committee) keep their titles."""
 import gzip, json, os, re
 from datetime import datetime
 from states import openstates_records as O
+from states import legiscan_records as LR
 
 SOURCE = O.SOURCE
-SESSIONS = [2017, 2019, 2021]
+# LegiScan's datasets (states/legiscan_records.py, CC BY 4.0) for the years no Open States file has (2026-11-30).
+LEGISCAN = {2015}
+SESSIONS = [2015, 2017, 2019, 2021]
+
+
+def source(session):
+    return LR.SOURCE if session in LEGISCAN else SOURCE
 TRIES = 3          # documents read at most per bill number, newest first
 MAY_FAIL = 0.01    # documents that fail every time a session may go without
 
 
 def fetch(session, data):
+    if session in LEGISCAN:
+        return LR.fetch("mi", session, data)
     return O.fetch("mi", session, data)
 
 
 def records(session, data, P):
+    if session in LEGISCAN:
+        return LR.records("mi", session, data, P)
     return O.records("mi", session, data, P)
 
 
@@ -39,6 +50,8 @@ def what(session, data):
     """{bill: "What it does"} from the fiscal agencies' analyses, read into data/<2017-2018>/analyses/ (kept across runs
     with LIGHT_KEEP) and written into data/texts_<session>.json by texts.py's own write(); None when a listing or more
     than 1% of the documents couldn't be read."""
+    if session in LEGISCAN:
+        return {}  # (LegiScan's description is the record's own "What it does")
     from states.mi import fetch as F, texts as T, billtext as BT
     name_of = f"{session}-{session + 1}"
     folder = os.path.join(data, name_of, "analyses")

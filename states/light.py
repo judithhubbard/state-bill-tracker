@@ -182,9 +182,11 @@ def run(state, wanted=None):
                       + (" (what was downloaded is kept for the next run)" if keep else ""), flush=True)
                 continue
             P.DATA = scratch
-            if hasattr(H, "records"):
-                # (A hook whose source isn't the converter's: Open States' bulk files, states/openstates_records.py.)
-                recs, parties = H.records(session, scratch, P)
+            # (A hook whose source isn't the converter's: Open States' bulk files, states/openstates_records.py; LegiScan's
+            # datasets, states/legiscan_records.py. None: this session is the converter's after all, as Arizona's 2017-22.)
+            got = H.records(session, scratch, P) if hasattr(H, "records") else None
+            if got is not None:
+                recs, parties = got
             else:
                 # (Each session has its own scratch folder: the converter, and the shared readers that keep what they've
                 # read, start fresh, or the second session finds only the first's folders: Maine's KeyError 2017, 2026-11-28.)
@@ -209,7 +211,8 @@ def run(state, wanted=None):
                 # (Outcomes the source got wrong, settled by an official source the hook keeps: Maine's bill pages,
                 # states/me/light_fix.py.)
                 H.correct(session, recs)
-            body = write(state, session, recs, parties, H.SOURCE, real, P)
+            # (A hook with more than one source names each session's: LegiScan's 2015-16, Open States' later years.)
+            body = write(state, session, recs, parties, H.source(session) if hasattr(H, "source") else H.SOURCE, real, P)
             print(f"{state} {session}: {body['counts']}; lacks {body['lacks'] or 'nothing'}; no topic {body['noTopic']}"
                   + (f"; committees with no topic mapping: {body['unmappedCommittees']}" if body["unmappedCommittees"] else ""), flush=True)
             wrote.append(session)

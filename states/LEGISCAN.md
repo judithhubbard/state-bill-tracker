@@ -79,3 +79,7 @@ Moved from CLAUDE.md (2026-11-19). Each state's own notes: states/tn, ok, me, ri
   laws first, within the day's paced allowance and counted in it, only while the month is `OLD_TEXT_MONTH` ("2026-12")
   and under `OLD_TEXT_TOTAL` (20,000) in all (usage.json's "oldTexts"). January's budget is untouched. Rhode Island's
   older years need none: their explanations come from webserver.rilegislature.gov (states/ri/NOTES.md).
+- **Light history for other states (2026-11-30):** `states/legiscan_records.py` reads finished sessions' datasets for the
+  states whose own sources lack 2015-16 (and TX 2017, AR 2017-18, FL 2017, WV 2017, VA 2022): one getDataset a session
+  through states/legiscan_light.py (kept zips, taken.json), no master lists or single bills; 53 queries in all, run once
+  on the owner's computer (states/LIGHT.md, "2015-16 from LegiScan").

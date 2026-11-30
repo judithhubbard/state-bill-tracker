@@ -15,9 +15,26 @@ SOURCE = "Open States bulk JSON (data.openstates.org/json/latest/, public domain
 HERE = os.path.dirname(os.path.abspath(__file__))
 # Two-year General Assemblies, named by their first year.
 SESSIONS = [y for y in range(2015, W.first_session()) if y % 2]
+# The 86th (2015-16) from LegiScan's dataset (states/legiscan_records.py, CC BY 4.0; 2026-11-30): Open States has no bulk
+# file for it.
+LEGISCAN = {2015}
+
+
+def source(session):
+    from states import legiscan_records as LR
+    return LR.SOURCE if session in LEGISCAN else SOURCE
+
+
+def records(session, data, P):
+    """LegiScan's years; None for the others (the converter reads the Open States files)."""
+    from states import legiscan_records as LR
+    return LR.records("ia", session, data, P) if session in LEGISCAN else None
 
 
 def fetch(session, data):
+    if session in LEGISCAN:
+        from states import legiscan_records as LR
+        return LR.fetch("ia", session, data)
     from states import openstates_bulk as OB
     try:
         names = json.load(open(os.path.join(HERE, "light_bulk.json"), encoding="utf-8"))

@@ -11,9 +11,16 @@ GitHub. Each analysis is kept as it's read (states/light_cache.py), so a run tha
     python3 states/light.py --what tx 2019"""
 import re, subprocess, time
 from states import openstates_records as O
+from states import legiscan_records as LR
 
 SOURCE = O.SOURCE
-SESSIONS = [2019]
+# LegiScan's datasets (states/legiscan_records.py, CC BY 4.0) for the years no Open States file has (2026-11-30).
+LEGISCAN = {2015, 2017}
+SESSIONS = [2015, 2017, 2019]
+
+
+def source(session):
+    return LR.SOURCE if session in LEGISCAN else SOURCE
 FTP = "ftp://ftp.legis.state.tx.us/bills"
 KINDS = ["house_bills", "senate_bills", "house_joint_resolutions", "senate_joint_resolutions"]
 # A bill's analyses in the order they're written: its own house's committee, engrossed, the other house's committee,
@@ -22,10 +29,14 @@ ORDER = {"H": "HESF", "S": "SEHF"}
 
 
 def fetch(session, data):
+    if session in LEGISCAN:
+        return LR.fetch("tx", session, data)
     return O.fetch("tx", session, data)
 
 
 def records(session, data, P):
+    if session in LEGISCAN:
+        return LR.records("tx", session, data, P)
     return O.records("tx", session, data, P)
 
 
@@ -69,6 +80,8 @@ def analyses(session):
 def what(session, scratch, only=None):
     """{bill: the latest analysis's statement} for the session (`only`: a set of bills, for a sample); None until all
     but a few are read (each kept in the scratch folder, so the next run goes on: states/light_cache.py)."""
+    if session in LEGISCAN:
+        return {}  # (LegiScan's description is the record's own "What it does")
     from states.tx import texts as T
     from states import light_cache
     urls = analyses(session)

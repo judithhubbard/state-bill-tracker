@@ -98,20 +98,24 @@ in CLAUDE.md's launch checklist.
   notes/trends.md.)
 - **Older years missing on the live site (checked 2026-11-30 from issues/summary.json):** states with data, of 51:
   2015-16 30, 2017 46, 2018 48, 2019 47, 2020 48, 2021-22 50, 2023 on 51. Why, and what fixes each:
-  - 2015-16 for 21 states (AZ AR CO FL HI IA KS MA MD MI MN NE NM NY PA SC TX UT VA WA WV): no Open States file for those
-    years (the entry below); LegiScan's datasets have them: a new reader, with December's spare LegiScan queries. NM and NY
-    have their own sources (NM's reruns are under way).
+  - 2015-16 for 21 states (AZ AR CO FL HI IA KS MA MD MI MN NE NM NY PA SC TX UT VA WA WV): written 2026-11-30 from
+    LegiScan's datasets for all but NM and NY (states/legiscan_records.py; states/LIGHT.md, "2015-16 from LegiScan", has
+    each against the official counts), with TX 2017, AR 2017-18, FL 2017, WV 2017 and VA 2022. 53 queries, counted on the
+    owner's computer (reconcile with GitHub's count). NM and NY have their own sources (NM's reruns are under way).
   - Held back as unreliable (build_data.py's light_plausible(): many bills past both houses with no outcome): MI 2019-20,
     VA 2018 and 2019 (the records stop before the governor's actions). Needs the outcomes from another source.
-  - Never made: WI 2019 and 2021 (run 46527149912 queued 2026-11-30). TX 2017-18, AR 2017, FL 2017: no file named.
-  - VA 2022: the legacy LIS's BILLS.CSV holds 363 rows of about 2,800 (49 bills); held back since 2026-11-30 by
-    light_plausible()'s partial-file rule; to come from LegiScan with 2015-16. WV 2017: its site refuses GitHub's servers (emailed 2026-11-30).
+  - Never made: WI 2019 and 2021 (run 46527149912 queued 2026-11-30). (TX 2017-18, AR 2017, FL 2017: from LegiScan, 2026-11-30.)
+  - VA 2022: the legacy LIS's BILLS.CSV held 363 rows of about 2,800 (49 bills); rewritten from LegiScan 2026-11-30 (2,163
+    bills, 807 laws, 33 vetoes, as the LIS's statistics). WV 2017: from LegiScan too (its site refuses GitHub's servers).
+  - Left from the LegiScan years: bills sent to the governor with no outcome in LegiScan (IA 2015-16: 34, MA 2015-16: 21)
+    show "no decision recorded"; the states' own "What it does" sources (MD synopses, UT API, MN, TX, WA, MI) not read for them.
 - **Older history (2015-2022)** (2026-11-28; checked 2026-11-29): written and checked against official or press totals:
   CO 2017-22, FL 2018-22 (fixed: budget-project bills read as vetoes), PA 2017-21 (2017-20 from Open States' CSV files),
   IA 2017-21, WV 2018-22, WI 2015/2017, KY 2015-22. Maine 2015-21 fixed against the Laws of Maine statistics (states/me/light_fix.py).
   Maine 2023-26 checked 2026-11-29: laws (every chapter), vetoes and LDs match the Laws of Maine; a page guard now catches
   misses (states/me/NOTES.md). New Mexico: item above.
-  No source for 2015-16 in CO KS MA MI MN NE SC PA MD UT AZ, 2015-17 FL TX AR, 2015 HI (LegiScan has them: a new reader).
+  2015-16 in CO KS MA MI MN NE SC PA MD UT AZ, 2015-17 FL TX AR WV, 2015 HI IA and VA 2022: from LegiScan's datasets
+  (2026-11-30, states/legiscan_records.py), checked against official counts (states/LIGHT.md).
 - **Ready for January 2027 sessions** (owner: to-do, 2026-11-28; do in December). (1) Download more often while
   legislatures meet (launch checklist item 1: hourly on weekdays), within Cloudflare Pages' 500 deploys a month (publish
   only on change, or pay; prepared 2026-11-29, off: set `busy.on` in .github/schedule.json, and `deploys_per_month` if
