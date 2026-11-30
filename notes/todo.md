@@ -53,6 +53,13 @@ in CLAUDE.md's launch checklist.
   wvlegislature.gov to answer; NC (LAD summaries, 2 s delay), TX, MN, WA (bill reports),
   UT (General Description in the text); also Montana's full titles (one PDF a bill, 10 s delay: about 5 hours a session).
   Each could bring its older years from title-only recall (44-79%) to 83-95%.
+  Rhode Island (2026-11-29): written, the Legislative Council's explanations from webserver.rilegislature.gov; run
+  `gh workflow run light-history.yml -f state=ri -f what=true` (about 4 hours; run again if it stops). Oklahoma: its
+  site bars robots, so LegiScan in December 2026 only (legiscan.py's `read_old_texts()`, laws first, about 7,500 of the
+  ~30,900 queries all bills need); check `python3 states/ok/light_texts.py`'s sample titles after December 1's runs, and
+  at the month's end copy data/ok/light_texts.json over (copy-data.yml, state=legiscan), `python3 states/light.py --what
+  ok`, commit. Also: Rhode Island's full sessions could show the same explanations as "What it does" (now LegiScan's
+  one-line description; line 180's "would cost LegiScan queries" no longer holds).
 - **Trends** (2026-11-29): New Mexico (redo after its 2019-20 history), Arkansas (fiscal sessions zero every subject:
   compare regular sessions only in trends()), DC. (Florida's older history fixed 2026-11-29: states/fl/NOTES.md.)
 - **Older history (2015-2022)** (2026-11-28; checked 2026-11-29): written and checked against official or press totals:

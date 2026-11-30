@@ -293,6 +293,9 @@ It's kept apart from `summary` on purpose: those states' full sessions have it i
 compares summaries across sessions) still matches titles alone; the issue pages match `what` as a summary (build_data.py's
 `iwhat`), as the measurement did. `python3 states/light.py --what ST [SESSION ...]` adds it to files already written,
 through the hook's `what()`, without reading the session again (outcomes unchanged; the header gains "whatAdded").
+A `what()` that downloads a lot (Rhode Island's, one PDF a bill) runs on GitHub: `gh workflow run light-history.yml -f
+state=ri -f what=true` runs `--what` session by session, skips files that already have "whatAdded" (unless redo), keeps
+what it read in the LIGHT_KEEP cache and commits each session as it's done.
 
 | state | source of `what` | done | estimated recall of the light years (before -> after) |
 |---|---|---|---|
@@ -305,6 +308,8 @@ through the hook's `what()`, without reading the session again (outcomes unchang
 | Wisconsin 2015-21 | LRB analyses, one request a bill (states/wi/light.py's what(); 2017's pages parse as today's) | code only: needs GitHub runs (`what=true` for 2015, 2017) | 67% -> about 91% |
 | Michigan 2017-21 | fiscal agency analyses: two listings, then each bill's newest document (states/mi/light.py's what()) | code only: needs GitHub runs (`what=true`) | 75% -> about 90% |
 | West Virginia | drafters' notes | not done: www.wvlegislature.gov still drops connections (2026-11-29) | 70% (90% with them) |
+| Rhode Island 2015-22 | the Legislative Council's explanation at the end of each bill's text, webserver.rilegislature.gov (states/ri/light.py's `what()`: one PDF a record, 1 s apart, no LegiScan; about 1,500 a session, 25-30 min) | needs a GitHub run: `light-history.yml -f state=ri -f what=true` (about 4 hours, all eight) | sample (400 records of 2019, 250 of 2021): 96% get one; issue matches +16% (97 -> 113), 13 of 16 new right |
+| Oklahoma 2015-21 | each bill's long title from its text, through LegiScan (getBill + getBillText; oklegislature.gov bars all robots): legiscan.py's `read_old_texts()`, December 2026 only, laws first (states/ok/light_texts.py) | designed, not run: fills in during December's download runs, then `--what ok` locally | laws and vetoes, perhaps a little more, in December's ~7,500 queries (of ~30,900 for all) |
 
 Overall: 76% before, 80% with CT and MD, about 82% once the four reruns are in. Not done: Montana's full titles (one PDF a
 bill at a 10-second delay, about 5 hours a session); Georgia's, Montana's and Ohio's light records held only short titles.

@@ -27,10 +27,14 @@ LegiScan's rules (breaking them gets the key suspended), kept as hard limits:
   isn't read comes with Sunday's dataset. getRollCall only for roll calls not saved yet (they never change), counted
   in the allowance; getSessionPeople at most once a week, when a bill names someone not saved. usage.json's "day"
   holds the day's starting count and its getBill/getRollCall reads.
-- No bill texts (getBillText) and never legiscan.com's pages. getSupplement only for Oklahoma's staff summaries of its
-  laws and vetoed bills (`read_supplements()`, states/ok/summaries.py): each document once, after the bills, at most
+- No bill texts (getBillText; but for the old texts below) and never legiscan.com's pages. getSupplement only for
+  Oklahoma's staff summaries of its laws and vetoed bills (`read_supplements()`, states/ok/summaries.py): each document once, after the bills, at most
   SUPPLEMENT_DAY (60) a day and a third of the day's allowance, counted in it, and only when no status change, major
   action or new bill is still waiting.
+- Old bill texts (the owner's decision, 2026-11-29): getBill and getBillText only for Oklahoma's light history (2015-2022,
+  `read_old_texts()`, states/ok/light_texts.py: each bill's long title), and only in OLD_TEXT_MONTH (December 2026,
+  whose queries the month doesn't otherwise need): after the bills and the supplements, within the day's paced
+  allowance and counted in it, never past OLD_TEXT_TOTAL queries in all (usage.json's "oldTexts"); none in January.
 
 In session (five running sessions): about 65 fixed queries a day (5 lists + 12 x 5 master lists), ~2,000 a month, about
 20 each Sunday for datasets and people, and the rest (about 220 a day) for full records when bills change: the month
@@ -503,6 +507,83 @@ SUPPLEMENTS = {"ok": "states.ok.summaries"}
 SUPPLEMENT_DAY = 60      # at most this many getSupplement queries a day (and a third of the day's allowance)
 
 
+OLD_TEXTS = {"ok": "states.ok.light_texts"}
+OLD_TEXT_MONTH = "2026-12"   # the only month old texts are read (UTC): January's budget is untouched
+OLD_TEXT_TOTAL = 20000       # queries for old texts in all, at most
+
+
+def read_old_texts(states, dry=False):
+    """Oklahoma's light history's long titles (states/ok/light_texts.py): getMasterList for each old session's bill ids,
+    then getBill (the bill's texts) and getBillText (the one text wanted), most important bills first, only in
+    OLD_TEXT_MONTH, after read_bills() and read_supplements() and only when no status change, major action or new bill
+    waits, with what's left of the day's paced allowance (counted in it), and at most OLD_TEXT_TOTAL in all."""
+    import importlib, shutil
+    mods = [(st, importlib.import_module(OLD_TEXTS[st])) for st in states if st in OLD_TEXTS]
+    if not mods:
+        return
+    now = TODAY.strftime("%Y-%m") if PRETEND else month()
+    if now != OLD_TEXT_MONTH:
+        return
+    each, spent, _ = allowance()
+    hour = 12 if PRETEND else datetime.now(timezone.utc).hour
+    paced = -(-each * min(24, hour + 2) // 24)
+    total = (read_json(USAGE, {}) or {}).get("oldTexts", 0)
+    for st, mod in mods:
+        cache = mod.read()
+        todo = mod.wanted(cache)
+        left = ", ".join(f"{k} {v:,}" for k, v in mod.plan(cache).items()) or "none"
+        print(f"{st.upper()} old texts: {left} queries left; {total:,} of {OLD_TEXT_TOTAL:,} used so far; "
+              f"allowance used today {spent} of {paced} by this hour", flush=True)
+        if URGENT[0]:
+            print(f"  {URGENT[0]} bills wait for their full record: old texts come after them", flush=True)
+            return
+        if not dry and not shutil.which("pdftotext"):
+            print("  no pdftotext: old texts wait for a later run", flush=True)
+            continue
+        stages = None
+        got = 0
+        try:
+            while todo:
+                if spent >= paced or total >= OLD_TEXT_TOTAL or out_of_time():
+                    break
+                op, ident, key, _ = todo.pop(0)
+                got += 1
+                spent += 1
+                total += 1
+                if dry:
+                    continue
+                try:
+                    answer = query(op, id=ident)
+                except Stop as e:
+                    # (One record LegiScan won't give is set aside, as a supplement is; the month's limit or a refused
+                    # key stops the run.)
+                    if "this month" in str(e) or "refused" in str(e):
+                        raise
+                    print(f"  {op} {key or ident}: {e}; set aside", flush=True)
+                    answer = {}
+                count_read()
+                usage = read_json(USAGE, {}) or {}
+                usage["oldTexts"] = total
+                write_json(USAGE, usage, indent=1, sort_keys=True)
+                if answer is None:
+                    continue
+                if op == "getBill" and stages is None:
+                    stages = {f"{s}:{r['nums'][0]}": r.get("stage") or 0 for s, r in mod.records() if r.get("nums")}
+                mod.take(cache, op, ident, key, answer, stages)
+                if op == "getMasterList" and not todo:
+                    todo = mod.wanted(cache)
+                elif op == "getBill":
+                    x = (cache.get("bills") or {}).get(key) or {}
+                    if x.get("doc") and "text" not in x:
+                        todo.insert(0, ("getBillText", x["doc"], key, None))
+                if got % 40 == 0:
+                    mod.save(cache)
+        finally:
+            if not dry and got:
+                mod.save(cache)
+        print(f"  {got} {'would be read' if dry else 'read'}; {total:,} of {OLD_TEXT_TOTAL:,} used in all", flush=True)
+
+
 def read_supplements(states, dry=False):
     """getSupplement for the states' wanted documents, one query each, after the bills: only when read_bills() left no
     status change, major action or new bill waiting, within the day's paced allowance (they count in it, as getBill
@@ -683,6 +764,7 @@ def main():
               " (today's master lists may show more)")
         read_bills(todo, dry=True)
         read_supplements(states, dry=True)
+        read_old_texts(states, dry=True)
         return
     KEY = load_key()
     mark_day()
@@ -736,6 +818,15 @@ def main():
             print(stopped, flush=True)
         except Exception as e:
             print(scrub(f"supplements: {e.__class__.__name__} {e}"), flush=True)
+    # Then, in December 2026 only, Oklahoma's old texts (its light history's long titles), with what's still left.
+    if not stopped:
+        try:
+            read_old_texts(states)
+        except Stop as e:
+            stopped = str(e)
+            print(stopped, flush=True)
+        except Exception as e:
+            print(scrub(f"old texts: {e.__class__.__name__} {e}"), flush=True)
     for st in states:
         marker = os.path.join(DATA, st, "incomplete")
         if undone.get(st):
