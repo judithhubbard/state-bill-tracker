@@ -107,8 +107,15 @@ in CLAUDE.md's launch checklist.
   - Never made: WI 2019 and 2021 (run 46527149912 queued 2026-11-30). (TX 2017-18, AR 2017, FL 2017: from LegiScan, 2026-11-30.)
   - VA 2022: the legacy LIS's BILLS.CSV held 363 rows of about 2,800 (49 bills); rewritten from LegiScan 2026-11-30 (2,163
     bills, 807 laws, 33 vetoes, as the LIS's statistics). WV 2017: from LegiScan too (its site refuses GitHub's servers).
-  - Left from the LegiScan years: bills sent to the governor with no outcome in LegiScan (IA 2015-16: 34, MA 2015-16: 21)
-    show "no decision recorded"; the states' own "What it does" sources (MD synopses, UT API, MN, TX, WA, MI) not read for them.
+  - Done 2026-11-30: the 55 bills LegiScan left at the governor's desk (IA 2015-16: 34 from Iowa's Disposition of Bills, on
+    GitHub; MA 2015-16: 21 from the session laws and bill histories, states/ma/light_outcomes_2015.json). IA now 280 laws /
+    1 veto, as the official count.
+  - Gap: topics for the LegiScan-read years. LegiScan's committee names don't match the states' tables (COMMITTEE_TOPICS),
+    so many bills get no topic: MA 2015-16 862 of 7,302, MI 2019-20 251, IA 2015-16 280, MN 2015-16 31%. Topics feed
+    Statistics and the topic filters for those years. Fix: legiscan_records.py matches only whole committee names; MI's
+    table holds key words ("Health", "Tax") its converter finds inside names. Match the same way, or add the old names.
+  - Gap: "What it does" for the LegiScan-read years: the states' own sources (MD synopses, UT API, MN, TX, WA, MI) aren't
+    read for them, so those bills show only titles. Each state's what() hook could be run for those years.
 - **Older history (2015-2022)** (2026-11-28; checked 2026-11-29): written and checked against official or press totals:
   CO 2017-22, FL 2018-22 (fixed: budget-project bills read as vetoes), PA 2017-21 (2017-20 from Open States' CSV files),
   IA 2017-21, WV 2018-22, WI 2015/2017, KY 2015-22. Maine 2015-21 fixed against the Laws of Maine statistics (states/me/light_fix.py).
