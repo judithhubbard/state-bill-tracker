@@ -75,3 +75,10 @@ def what(session, data):
         if num[:2] in ("HB", "SB") and num[2:].isdigit() and purp:
             out[num[:2] + str(int(num[2:]))] = purp
     return out
+
+
+# SB 105 and SB 206 of 2018, which the flat files leave at the governor's desk: the governor's own Bill Notifications say
+# signed (Special Act 18-1) and left unsigned (Public Act 18-43, law without signature); read by hand into
+# states/ct/light_outcomes_2018.json (states/light_settle.py's kept()).
+from states import light_settle as _LS
+settle = _LS.kept("ct")

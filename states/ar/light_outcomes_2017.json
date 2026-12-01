@@ -1,0 +1,22 @@
+{
+ "bills": {
+  "HB1581": {
+   "day": "2017-03-21",
+   "stage": 6,
+   "why": "the bill page: having been vetoed"
+  },
+  "HB2065": {
+   "passedA": false,
+   "passedS": true,
+   "stage": 2,
+   "why": "Died in the House at Sine Die"
+  },
+  "SB429": {
+   "passedA": true,
+   "passedS": false,
+   "stage": 2,
+   "why": "Sine Die adjournment"
+  }
+ },
+ "source": "arkleg.state.ar.us: each bill's page, the session's Acts list and the governor's veto book"
+}

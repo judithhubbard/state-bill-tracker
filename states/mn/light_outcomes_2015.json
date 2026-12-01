@@ -1,0 +1,40 @@
+{
+ "bills": {
+  "HF848": {
+   "day": "",
+   "stage": 6,
+   "why": "Governor's action Pocket Veto"
+  },
+  "SF1646": {
+   "chapter": 83,
+   "day": "2016-03-31",
+   "stage": 5,
+   "why": "Governor approval 03/31/16"
+  },
+  "SF2381": {
+   "chapter": 161,
+   "day": "2016-05-22",
+   "stage": 5,
+   "why": "Governor approval 05/22/16"
+  },
+  "SF2414": {
+   "chapter": 163,
+   "day": "2016-05-22",
+   "stage": 5,
+   "why": "Governor approval 05/22/16"
+  },
+  "SF2985": {
+   "chapter": 162,
+   "day": "2016-05-22",
+   "stage": 5,
+   "why": "Governor approval 05/22/16"
+  },
+  "SF3481": {
+   "chapter": 160,
+   "day": "2016-05-22",
+   "stage": 5,
+   "why": "Governor approval 05/22/16"
+  }
+ },
+ "source": "the Revisor of Statutes' bill status records (api.revisor.mn.gov/bills/v1/)"
+}

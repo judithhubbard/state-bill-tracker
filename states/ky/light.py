@@ -26,3 +26,10 @@ def fetch(session, data):
     F.session(session)
     state = F.load(os.path.join(data, str(session), "state.json"), {}) or {}
     return bool(state.get("complete"))
+
+
+# HB 306 of 2016 (the Judicial Branch budget): its record ends "line items vetoed" with no chapter, which convert.py needs to
+# make a law of a partly vetoed bill; the 2016 Acts give chapter 134, read by hand into states/ky/light_outcomes_2016.json
+# (states/light_settle.py's kept()).
+from states import light_settle as _LS
+settle = _LS.kept("ky")

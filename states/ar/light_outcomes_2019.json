@@ -1,0 +1,17 @@
+{
+ "bills": {
+  "SB17": {
+   "chapter": 61,
+   "day": "2019-02-06",
+   "stage": 5,
+   "why": "Act 61"
+  },
+  "SB179": {
+   "chapter": 1092,
+   "day": "2019-04-29",
+   "stage": 5,
+   "why": "Act 1092"
+  }
+ },
+ "source": "arkleg.state.ar.us: each bill's page, the session's Acts list and the governor's veto book"
+}

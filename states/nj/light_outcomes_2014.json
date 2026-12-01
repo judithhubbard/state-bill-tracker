@@ -1,0 +1,20 @@
+{
+ "bills": {
+  "A3981": {
+   "day": "2016-01-17",
+   "stage": 6,
+   "why": "CV PBH NO ACTION (status CVNA): pocket vetoed"
+  },
+  "A3984": {
+   "day": "2016-01-17",
+   "stage": 6,
+   "why": "CV PBH NO ACTION (status CVNA): pocket vetoed"
+  },
+  "A3985": {
+   "day": "2016-01-17",
+   "stage": 6,
+   "why": "CV PBH NO ACTION (status CVNA): pocket vetoed"
+  }
+ },
+ "source": "the Legislature's DB2014_TEXT.zip (pub.njleg.gov/leg-databases/2014data/): BILLHIST.TXT's last line for each, 1/17/2016 'CV PBH NO ACTION' by the governor (re-passed after a conditional veto, not acted on before the session ended: a pocket veto), MAINBILL.TXT's status 'CVNA' and no chapter; read 2026-11-30"
+}

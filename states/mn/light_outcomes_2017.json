@@ -1,0 +1,23 @@
+{
+ "bills": {
+  "HF5": {
+   "chapter": 13,
+   "day": "",
+   "stage": 5,
+   "why": "Session Law chapter"
+  },
+  "SF1399": {
+   "chapter": 67,
+   "day": "",
+   "stage": 5,
+   "why": "Session Law chapter"
+  },
+  "SF2685": {
+   "chapter": 163,
+   "day": "",
+   "stage": 5,
+   "why": "Session Law chapter"
+  }
+ },
+ "source": "the Revisor of Statutes' bill status records (api.revisor.mn.gov/bills/v1/)"
+}

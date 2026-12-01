@@ -87,3 +87,49 @@ def what(session, scratch, only=None):
         if body:
             best[bill].append((when, C.ligatures(body, vocab)))
     return {b: max(v)[1] for b, v in best.items()}
+
+
+# ---- Bills the sources leave at the governor's desk (2026-11-30, states/light_settle.py): 9 in 2015-18. Each one's
+# status record from the Revisor's API (api.revisor.mn.gov/bills/v1/89/2016/0/SF/2381/, the record the full sessions read;
+# robots.txt allows it; a request a second): "Governor's action Approval" with its day, the law's chapter (LAW_NUMBER),
+# "Governor's action Veto" (also "Pocket veto").
+def _revisor(xml):
+    import html
+    acts = []
+    for m in re.finditer(r"<ACTION>(.*?)</ACTION>", xml, re.S):
+        f = lambda tag: html.unescape(" ".join((re.search(fr"<{tag}>(.*?)</{tag}>", m.group(1), re.S) or [None, ""])[1].split()))
+        acts.append((f("ACTION_TEXT"), f("ACTION_DESCRIPTION"), f("ACTION_DATE")))
+    law = re.search(r"<LAW_NUMBER>\s*(\d+)\s*<", xml)
+    out = None
+    for text, desc, when in acts:
+        d = re.search(r"(\d\d?)/(\d\d?)/(\d{2,4})", f"{desc} {when}")
+        day = f"{(2000 + int(d.group(3))) if len(d.group(3)) == 2 else d.group(3)}-{int(d.group(1)):02d}-{int(d.group(2)):02d}" if d else ""
+        if re.search(r"Governor'?s action Approval|Governor approval|without (?:the )?governor'?s signature", text, re.I):
+            out = {"stage": 5, "day": day, "why": f"{text} {desc}".strip()}
+        elif re.search(r"\bveto\b", text, re.I) and not re.search(r"line.item|overrid", text, re.I):
+            out = {"stage": 6, "day": day, "why": f"{text} {desc}".strip()}
+    if law and (out is None or out["stage"] == 5):
+        out = {**(out or {"stage": 5, "day": "", "why": "Session Law chapter"}), "chapter": int(law.group(1))}
+    return out
+
+
+def settle(session, recs, data):
+    from states import light_settle as LS
+    wait = LS.waiting(recs)
+    if not wait:
+        return
+    known = LS.load("mn", session)
+    known["source"] = "the Revisor of Statutes' bill status records (api.revisor.mn.gov/bills/v1/)"
+    leg = 89 + (session - 2015) // 2
+    for r in wait:
+        b = r["nums"][0]
+        m = re.match(r"([HS]F)(\d+)$", b)
+        if b in known["bills"] or not m:
+            continue
+        for y in (session, session + 1):
+            xml = LS.get(f"https://api.revisor.mn.gov/bills/v1/{leg}/{y}/0/{m.group(1)}/{m.group(2)}/")
+            if xml and "<ACTION>" in xml:
+                known["bills"][b] = _revisor(xml) or {"stage": 4, "why": "Revisor: no governor's action"}
+                break
+    LS.save("mn", session, known)
+    LS.report("mn", session, recs, LS.apply("mn", session, recs, known))

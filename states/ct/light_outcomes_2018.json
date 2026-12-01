@@ -1,0 +1,16 @@
+{
+ "bills": {
+  "SB105": {
+   "day": "2018-05-14",
+   "stage": 5,
+   "why": "signed May 14, 2018: Special Act 18-1"
+  },
+  "SB206": {
+   "chapter": 43,
+   "day": "2018-06-01",
+   "stage": 5,
+   "why": "left unsigned (Release No. 11, June 1, 2018): Public Act 18-43, law without the governor's signature"
+  }
+ },
+ "source": "the governor's 2018 Bill Notifications on portal.ct.gov: Release No. 4 (signed May 14: SA 18-1, SB 105; portal.ct.gov/-/media/1f9f737b60424f448a9d71a88bb4f681.pdf) and Release No. 11 (June 1: 'will leave unsigned ... SB 206', PA 18-43; portal.ct.gov/-/media/e7aebde600ba4cd888cd106f0f296baa.pdf); read 2026-11-30"
+}

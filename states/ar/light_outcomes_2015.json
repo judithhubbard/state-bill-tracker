@@ -1,0 +1,11 @@
+{
+ "bills": {
+  "HB1228": {
+   "passedA": false,
+   "passedS": true,
+   "stage": 2,
+   "why": "Died in House at Sine Die adjournment."
+  }
+ },
+ "source": "arkleg.state.ar.us: each bill's page, the session's Acts list and the governor's veto book"
+}
