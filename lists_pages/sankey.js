@@ -50,19 +50,19 @@ function drawSankey(odds, fate, cfate, o) {
   // hover box reads data-tip, the compare page the <title>), not a line of its own (2026-11-28, the owner: no ⓘ).
   const named = (name, key) => { const b = back(key); return b ? `<tspan class="term" data-tip="${b}"><title>${b}</title>${name}</tspan>` : name; };
   let g = "", labels = "";
-  // The stream: at column m (the steps' columns, then the last one), part j (from step j, joined at column j + 1) sits on
-  // top of the parts that joined after it, so its bottom edge is the main flow's top less g2 and their widths.
+  // The stream: part j (from step j) sits on top of the parts from later steps, at the height it has in the ending, from
+  // where it joins (column j + 1) straight across (2026-12-01, the owner: "go straight across rather than bend up"); a
+  // later part joins into the room left under it.
   const cx = [...xs.slice(0, L3 + 1), lawX];
-  const sBottom = (j, m) => T - g2 - th.slice(j + 1, Math.min(m, L3 + 1)).reduce((a, v) => a + v, 0);
+  const sBottom = (j) => T - g2 - th.slice(j + 1).reduce((a, v) => a + v, 0);
   // (One group with the opacity, so the parts' shared edges show no seams.)
   if (inAll) g += `<g class="sk-in">`;
   IN.forEach((v, j) => {
     if (!v) return;
     // Up from the top of the step where they stopped, onto the main flow at the next step ...
-    g += band(xs[j] + nodeW, T, T + th[j], cx[j + 1], sBottom(j, j + 1) - th[j], sBottom(j, j + 1), "");
-    // ... then along with it, moving up as later parts join beneath, into the ending.
-    for (let m = j + 1; m < cx.length - 1; m++)
-      g += band(cx[m], sBottom(j, m) - th[j], sBottom(j, m), cx[m + 1], sBottom(j, m + 1) - th[j], sBottom(j, m + 1), "");
+    g += band(xs[j] + nodeW, T, T + th[j], cx[j + 1], sBottom(j) - th[j], sBottom(j), "");
+    // ... then straight on with it into the ending.
+    if (j + 1 < cx.length - 1) g += `<rect x="${cx[j + 1]}" y="${sBottom(j) - th[j]}" width="${lawX - cx[j + 1]}" height="${th[j]}"/>`;
   });
   if (inAll) g += `</g>`;
   // The two shares at a split: the upper one centred on its band, the lower one just under it. On a thin band the lower
