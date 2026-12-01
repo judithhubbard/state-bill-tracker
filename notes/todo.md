@@ -288,8 +288,9 @@ in CLAUDE.md's launch checklist.
   (fire and school districts; 2026-11-30: 9 left for 2025-26, Chariho, Kingston, the casino contracts)); other states' local bills (add to LOOSE_STATES after reading a sample), Oklahoma County bills (left out on purpose: its titles name state acts "Oklahoma County ... Act"),
   abbreviations ("King & Queen County", "St. Mary's" for the Census's "St. Marys"). Summaries aren't read (they mention
   places in passing). Other states' own county fields, as North Carolina's, would beat titles: not looked for yet.
-- **Contacts, left over** (2026-11-30, after the contacts pass: 9 states fixed). The owner's to decide: arkansashouse.org
-  answers scripts with a Cloudflare challenge (it may have 32 representatives' missing phones); which members a page lists
+- **Contacts, left over** (2026-11-30, after the contacts pass: 9 states fixed). Arkansas's 32 representatives with no phone: the House's
+  office lines since 2026-12-01 (arkansashouse.org refuses every script; their own numbers would need the owner's browser
+  with Claude in Chrome connected, or the House's staff). The owner's to decide: which members a page lists
   between the November election and January (DE, FL, SC, HI show outgoing members whose pages were cleared; DE's NOTES).
 - **Coverage audit gaps** (scratchpad report 2026-11-26, summarized): 
   older sessions' roll calls without names (checked 2026-11-30: NY, VA, OH, TN, NV name every split vote, only

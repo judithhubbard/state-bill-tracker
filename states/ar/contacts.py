@@ -44,10 +44,20 @@ def build(year):
         h = "S" if r[6] == "Senator" else "H"
         sid, name = f"{h}:{int(r[8])}", C.text(f"{r[1]} {r[2]}")
         ph = phone(r[7])
+        phones = [["Phone", ph]] if ph else []
+        if not ph and h == "H":
+            # (32 representatives have no phone in the members file nor on their arkleg pages. The owner allowed reading
+            # arkansashouse.org for them (2026-12-01), but it refuses every script, a browser included (Cloudflare's block).
+            # Its contact page, as search engines show it, names the House's own lines: (501) 682-6211 in session,
+            # (501) 682-7771 out of session. The one for the time of year comes first: sessions run January into May.)
+            lines = [["House office (in session)", "(501) 682-6211"], ["House office (out of session)", "(501) 682-7771"]]
+            if not 1 <= datetime.now(ZoneInfo(P.TIMEZONE)).month <= 5:
+                lines.reverse()
+            phones, ph = lines, lines[0][1]
         people[sid] = {
             "name": name, "key": name_key(name), "id": r[18], "party": {"R": "Republican", "D": "Democratic"}.get(r[17], r[17]),
             "email": r[11] if "@" in r[11] else None, "form": None,
-            "phone": ph, "phones": [["Phone", ph]] if ph else [],
+            "phone": ph, "phones": phones,
             "url": f"https://arkleg.state.ar.us/Legislators/Detail?member={urllib.parse.quote_plus(r[18])}"
                    f"&ddBienniumSession={b}%2F{P.session_id(b)}",
             "image": None, "office": "State Capitol, Little Rock", "position": P.POSITIONS.get((h, name)) if now else None,
