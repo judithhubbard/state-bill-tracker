@@ -12,24 +12,24 @@ function drawSankey(odds, fate, cfate, o) {
   // (No bill counted in it, as when the only past session has no next one to follow it to: no breakdown, and no room kept.)
   if (cfate && !Object.values(cfate).some((v) => (v || [0])[0] > 0)) cfate = null;
   const { uni: UNI, passedBoth: PASSED_BOTH, exits, heldLabel, linked, exec, num, esc } = o;
-  // How bills that became law inside a larger bill are drawn (2026-12-01, two mocks for the owner): "a" (default), one grey
-  // lane with a dashed edge, turning pale green only into its one ending; "b", a pale-green exit beside each step's own exit.
-  const BRANCH = o.inStyle === "b";
   const n = (k) => (odds[k] || [0, 0])[0];
   const N = UNI ? [n("intro"), n("floor"), n("both")] : [n("intro"), n("floor"), n("house"), n("both")], law = (odds.intro || [0, 0])[1], vetoed = n("vetoed");
   const L3 = N.length - 1;  // the "passed" step
   if (!N[0] || !N[2]) return "";
   const W = 960, top = 30, H0 = 170, k = H0 / N[0], nodeW = 10, gap = 34;
   // Bills that stopped at a step but whose contents became law inside a larger bill (build_data.py's "in:<step>"): a third
-  // ending. They leave each step at its top, as a lane running level along the top of the chart into "Became law inside a
-  // larger bill", in the last column above "Became law"; the steps below move down by as much, so nothing crosses.
+  // ending, drawn as an omnibus bill is made (2026-12-01, the owner's design): from the top of the step where they stopped,
+  // a pale-green stream curves up onto the main flow at the next step and rides on top of it, as one stream, into its own
+  // ending, "Became law inside a larger bill", just above "Became law". The steps' bars and counts are the bills themselves:
+  // the stream runs above them (2px apart), and the steps move down by its width (S), so nothing crosses.
   const IN = UNI ? [n("in:intro"), n("in:floor") + n("in:house"), n("in:both")] : [n("in:intro"), n("in:floor"), n("in:house"), n("in:both")];
   const inAll = IN.reduce((a, v) => a + v, 0);
-  const y = IN.map((_, i) => top + (BRANCH ? 0 : IN.slice(0, i).reduce((a, v) => a + v, 0) * k));  // each step's top
-  // The lanes' drawn bottom (a thin lane is drawn 1.5px, so this can pass top + inAll * k): the ending node ends exactly
-  // there, so lane and node meet edge to edge (2026-12-01, the owner: the lane ran a few pixels below the node).
-  const laneEnd = IN.reduce((m, v, i) => (v ? Math.max(m, y[i] + Math.max(v * k, 1.5)) : m), top);
-  const lawY = inAll && !BRANCH ? Math.max(y[L3] + IN[L3] * k, laneEnd + 8, top + 36) : top;  // "Became law"'s top
+  const th = IN.map((v) => (v ? Math.max(v * k, 1.5) : 0));  // each part's width in the stream (a small one 1.5px)
+  const S = th.reduce((a, v) => a + v, 0), g2 = 2;
+  const T = top + (inAll ? S + g2 : 0);
+  const y = IN.map(() => T);  // each step's top
+  // "Became law" under the ending, a little apart (two endings, not one bar), with room for the ending's two label lines.
+  const lawY = inAll ? Math.max(T + 4, top + 34) : top;
   // When there were vetoes, the veto is a step of its own: two narrower columns after "Passed both houses".
   const over = n("overridden"), allVetoes = vetoed + over, signed = law - over;
   const xs = [0, 1, 2, 3, 4].map((i) => 6 + i * 196);
@@ -49,9 +49,22 @@ function drawSankey(odds, fate, cfate, o) {
   // An exit's name with how many came back next session: the name explains itself (a dotted underline; tracker.html's
   // hover box reads data-tip, the compare page the <title>), not a line of its own (2026-11-28, the owner: no ⓘ).
   const named = (name, key) => { const b = back(key); return b ? `<tspan class="term" data-tip="${b}"><title>${b}</title>${name}</tspan>` : name; };
-  const gid = `skg${(drawSankey.n = (drawSankey.n || 0) + 1)}`;
-  let g = `<defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="${lawX - 70}" x2="${lawX}" y1="0" y2="0">`
-    + `<stop offset="0" class="sk-ing0"/><stop offset="1" class="sk-ing1"/></linearGradient></defs>`, labels = "";
+  let g = "", labels = "";
+  // The stream: at column m (the steps' columns, then the last one), part j (from step j, joined at column j + 1) sits on
+  // top of the parts that joined after it, so its bottom edge is the main flow's top less g2 and their widths.
+  const cx = [...xs.slice(0, L3 + 1), lawX];
+  const sBottom = (j, m) => T - g2 - th.slice(j + 1, Math.min(m, L3 + 1)).reduce((a, v) => a + v, 0);
+  // (One group with the opacity, so the parts' shared edges show no seams.)
+  if (inAll) g += `<g class="sk-in">`;
+  IN.forEach((v, j) => {
+    if (!v) return;
+    // Up from the top of the step where they stopped, onto the main flow at the next step ...
+    g += band(xs[j] + nodeW, T, T + th[j], cx[j + 1], sBottom(j, j + 1) - th[j], sBottom(j, j + 1), "");
+    // ... then along with it, moving up as later parts join beneath, into the ending.
+    for (let m = j + 1; m < cx.length - 1; m++)
+      g += band(cx[m], sBottom(j, m) - th[j], sBottom(j, m), cx[m + 1], sBottom(j, m + 1) - th[j], sBottom(j, m + 1), "");
+  });
+  if (inAll) g += `</g>`;
   // The two shares at a split: the upper one centred on its band, the lower one just under it. On a thin band the lower
   // one is pushed down so the two never overlap (Congress's "Passed one house": 33% and 67% were drawn on top of each other).
   const split = (x, hUp, upper, lower, t0 = top) => { const y1 = t0 + Math.max(hUp / 2 + 4, 12), y2 = Math.max(t0 + hUp + 16, y1 + 15);
@@ -59,16 +72,9 @@ function drawSankey(odds, fate, cfate, o) {
   for (let i = 0; i <= L3; i++) {
     g += `<rect class="sk-node" x="${xs[i]}" y="${y[i]}" width="${nodeW}" height="${h(N[i])}"/>`;
     labels += `<text class="sk-l" x="${xs[i]}" y="${top - 10}"><tspan class="sk-b">${STEPS[i]}</tspan> ${num(N[i])}</text>`;
-    // Its bills that became law inside a larger bill: a lane from its top to the last column.
-    const a = BRANCH ? 0 : IN[i] * k;
-    if (IN[i] && !BRANCH) {
-      // Grey, as the bills that stopped: each did stop here. Only its last stretch turns green, into the ending (the
-      // gradient sk-ing), and a dashed edge sets it apart from the bills still moving.
-      const x0 = xs[i] + nodeW, ha = Math.max(a, 1.5);
-      g += `<rect fill="url(#${gid})" x="${x0}" y="${y[i]}" width="${lawX - x0}" height="${ha}"/>`
-        + `<path class="sk-ind" d="M${x0},${y[i]} H${lawX}${ha >= 4 ? ` M${x0},${y[i] + ha} H${lawX}` : ""}"/>`;
-    }
-    // Its share, as on the other bands, where the lane is thick enough to hold it (so a split's shares add up).
+    // Its bills that became law inside a larger bill leave from its top (the stream above).
+    const a = IN[i] * k;
+    // Their share, as on the other bands, where the stream is thick enough to hold it (so a split's shares add up).
     if (a >= 13) labels += `<text class="sk-p" x="${xs[i] + nodeW + 6}" y="${y[i] + a / 2 + 4}">${pct(IN[i], N[i])}</text>`;
     if (i === L3) break;
     const t0 = y[i] + a;
@@ -76,17 +82,6 @@ function drawSankey(odds, fate, cfate, o) {
     // On each band: the share of the bills at this step that went this way.
     const out = N[i] - N[i + 1] - IN[i], ex = xs[i + 1];
     labels += split(xs[i] + nodeW + 6, h(N[i + 1]), pct(N[i + 1], N[i]), pct(out, N[i]), t0);
-    if (BRANCH && IN[i]) {
-      // Beside the exit: the bills that stopped here whose contents became law inside a larger bill.
-      const legend = i === 0 && cfate && !exits ? 50 + 5 * 17 : 40;
-      const iy = Math.max(top + h(N[i + 1]) + gap + h(out) + 10, top + h(N[i + 1]) + gap + legend);
-      const s0 = t0 + h(N[i + 1]) + h(out);
-      g += band(xs[i] + nodeW, s0, s0 + h(IN[i]), ex, iy, iy + h(IN[i]), "sk-inb") + `<rect class="sk-inn" x="${ex}" y="${iy}" width="${nodeW}" height="${h(IN[i])}"/>`;
-      const tip = "The bill itself stopped here, but what it proposed was added to another bill that became law, such as the budget.";
-      labels += label(ex + nodeW + 8, iy + 11, [`<tspan class="term" data-tip="${tip}"><title>${tip}</title>Became law inside a larger bill</tspan>`, `${num(IN[i])} · ${pct(IN[i])} of bills`]);
-      labels += `<text class="sk-p" x="${xs[i] + nodeW + 6}" y="${Math.max(t0 + h(N[i + 1]) + 31, t0 + Math.max(h(N[i + 1]) / 2 + 4, 12) + 30)}">${pct(IN[i], N[i])}</text>`;
-      bottom = Math.max(bottom, iy + Math.max(h(IN[i]), 30) + 10);
-    }
     exitTop = y[i + 1] + h(N[i + 1]) + gap;
     bottom = Math.max(bottom, exitTop + Math.max(h(out), i === 0 && cfate ? 137 : 50));
     g += band(xs[i] + nodeW, t0 + h(N[i + 1]), y[i] + h(N[i]), ex, exitTop, exitTop + h(out), "sk-out");
@@ -141,9 +136,9 @@ function drawSankey(odds, fate, cfate, o) {
     bottom = Math.max(bottom, sy + 45, vy + h(allVetoes) + 50);
   }
   // The third ending: above "Became law", in the same green, lighter. Its name explains itself (the tip).
-  if (inAll && !BRANCH) {
+  if (inAll) {
     const xe = lawX, tip = "The bill itself stopped, but what it proposed was added to another bill that became law, such as the budget.";
-    g += `<rect class="sk-inn" x="${xe}" y="${top}" width="${nodeW}" height="${laneEnd - top}"/>`;
+    g += `<rect class="sk-inn" x="${xe}" y="${top}" width="${nodeW}" height="${S}"/>`;
     labels += label(xe + nodeW + 8, top + 11, [`<tspan class="term" data-tip="${tip}"><title>${tip}</title>Became law inside a larger bill</tspan>`, `${num(inAll)} · ${pct(inAll)} of bills`]);
   }
   const height = Math.max(bottom, y[L3] + h(N[L3]) + 20, top + H0) + 12;
