@@ -4468,10 +4468,13 @@ function taList(b, stance) {
     else if (on) {
       const d = taDraft(b, g, stance, st.all);
       const phone = d.ps.map((p) => p.info.phone).find(Boolean);
+      // (The label of that number when it's a line many members share: Arkansas's "House main line, in session" for members
+      // with no number of their own, Kentucky's "LRC message line", a caucus office; so the draft doesn't pass it off as theirs.)
+      const phoneWhose = d.ps.map((p) => (p.info.phones || []).find(([, n]) => n === phone)?.[0]).find((t) => t && /main line|message line|caucus office/i.test(t))?.replace(/^.*\((.*)\)$/, "$1") || "";
       const to = g.gov && GOV_REACH ? GOV_REACH
         : [d.to.length ? d.to.map((e) => `<a href="mailto:${esc(e)}" data-contact="email|ta">${esc(e)}</a>`).join(", ") : "",
            d.form.map((p) => `<a href="${esc(p.info.form || p.info.url)}" target="_blank" rel="noopener">${esc(shortName(p.name))}'s web form</a>`).join(", "),
-           phone ? `or call <a class="phone" href="tel:${esc(phone.replace(/[^\d+]/g, ""))}" data-contact="call|ta">${esc(phone)}</a>` : ""].filter(Boolean).join(" · ");
+           phone ? `or call <a class="phone" href="tel:${esc(phone.replace(/[^\d+]/g, ""))}" data-contact="call|ta">${esc(phone)}</a>${phoneWhose ? ` (${esc(phoneWhose)})` : ""}` : ""].filter(Boolean).join(" · ");
       const n = g.extra?.length || 0;
       const more = n ? `<button type="button" class="linkish ta-all" data-ta-all="${b.idx}">${st.all ? `Leave out the ${n} sponsor${n > 1 ? "s" : ""}` : `Also write to the ${n} sponsor${n > 1 ? "s" : ""} on the committee`}</button>` : "";
       draft = `<div class="ta2-draft">

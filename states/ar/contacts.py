@@ -50,7 +50,7 @@ def build(year):
             # arkansashouse.org for them (2026-12-01), but it refuses every script, a browser included (Cloudflare's block).
             # Its contact page, as search engines show it, names the House's own lines: (501) 682-6211 in session,
             # (501) 682-7771 out of session. The one for the time of year comes first: sessions run January into May.)
-            lines = [["House office (in session)", "(501) 682-6211"], ["House office (out of session)", "(501) 682-7771"]]
+            lines = [["House main line, in session", "(501) 682-6211"], ["House main line, out of session", "(501) 682-7771"]]
             if not 1 <= datetime.now(ZoneInfo(P.TIMEZONE)).month <= 5:
                 lines.reverse()
             phones, ph = lines, lines[0][1]
