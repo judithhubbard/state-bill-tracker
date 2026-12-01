@@ -612,6 +612,7 @@ def main():
         print(f"Stopped: the server refused a request ({e})", flush=True)
         refused = True
     gaps = [g for ga in gas if begun(ga) for g in missing(ga)]
+    gaps = W.not_yet(gaps, DATA, first_year=first_year)  # (a new Assembly with nothing listed yet doesn't: states/window.py)
     if not os.path.exists(os.path.join(DATA, "people.json")):
         gaps.append("people")
     print(f"run: {STATS['requests']} requests, {round((time.time() - START) / 60)} min"

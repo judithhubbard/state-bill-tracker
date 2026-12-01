@@ -23,7 +23,11 @@ Moved from CLAUDE.md (2026-11-19). Each state's own notes: states/tn, ok, me, ri
   `SUPPLEMENTS`, states/ok/summaries.py: each document once, kept for good), after the bills, only when no status change,
   major action or new bill waits, within the paced allowance and counted in it, at most `SUPPLEMENT_DAY` (60) a day and a
   third of the allowance: about 1,900 documents for 2023-26, so about a month; new laws' summaries after each session. A session that
-  hasn't opened (`OPENS`, `begun()`) never marks a state incomplete. The next Legislature's session (2026-11-22) is
+  hasn't opened (`OPENS`, `begun()`) never marks a state incomplete, nor (2026-12-01) one that has opened while an earlier
+  session's dataset is saved (`holds_back()`, states/window.py's `opening()`): its dataset may not be readable for weeks,
+  and the earlier session stays the main page until the new one has bills. OPENS was checked on 2026-12-01 against each
+  constitution or statute (sources in its comments; Maine's second-session rule corrected to "the first Wednesday after
+  the first Tuesday of January"; 2027: TN Jan 12, OK Feb 1, ME Dec 2, 2026, RI Jan 5, VT Jan 6, DC Jan 2). The next Legislature's session (2026-11-22) is
   read as soon as LegiScan lists it (`wanted()`: starting no later than next year), its master list once a day until it
   opens (`MASTERLIST_BEFORE`), and `folders()` shows a session starting this year or later with any bills (older ones
   need 100); Oklahoma's even-year folder replaces the odd year's only once it has as many bills. `python3 legiscan.py --dry-run [--today=DATE]

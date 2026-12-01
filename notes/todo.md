@@ -138,7 +138,16 @@ in CLAUDE.md's launch checklist.
   and Arkansas's adjournment resolutions (Feb 15). Rules settled 2026-11-30 (South Dakota's 2027 veto day; Nevada's days 103/110; Colorado's opening day fixed and Oregon's kept, 2026-11-30): notes/sessions-2027.md.
   (8) Leaders and governors still to enter on their days (checked again 2026-11-30; notes/january-2027-leaders.md has each):
   US Senate Democrats' leader (voted Dec 1, Schumer against Van Hollen; no result reported by evening: check Dec 2), VT Speaker (Dec 5), KS Speaker (Dec 7), NE Speaker (Jan 6), TX Speaker (Jan 12), IL
-  Speaker and NC Senate leader (Jan 13), Iowa's governor's day if the oath is Jan 15. Governors' contact pages by hand on
+  Speaker and NC Senate leader (Jan 13), Iowa's governor's day if the oath is Jan 15.
+  (9) Opening day holds no state back (done 2026-12-01): a new session that has opened but lists no bills yet, or whose
+  list its source doesn't serve yet, no longer marks a state incomplete while the last session's copy is saved
+  (states/window.py's `opening()`/`not_yet()`, through `settle()` and in AK, AR, DE, GA, IA, MI, NC, ND, NE, OH, PA, SC,
+  WI and Congress's fetch.py; legiscan.py's `holds_back()`), and build_data.py leaves a current or upcoming session with
+  no bills out, so the last session stays the main page until the new one has bills. Before, 25 states could freeze
+  for days to weeks after opening day (AK, AR, CO, DE, FL, GA, IA, ID, IN, KY, LA, MI, MO, MS, NC, ND, NE, NM, OH, PA, SC, SD,
+  WI, WV, WY, Congress; LegiScan's TN, ME, RI, VT when a dataset failed). legiscan.py's OPENS checked against each
+  constitution or statute (Maine's second session corrected; 2027: TN Jan 12, OK Feb 1, ME Dec 2, 2026, RI Jan 5, VT
+  Jan 6). Still worth a look in the first week: each state's run log for "a new session not listed in full yet". Governors' contact pages by hand on
   the day (sites bar scripts): Florida's weighin.html "Online:" line and profile.js once Donalds's contact page exists
   (Jan 5; profile.js switches to flgov.com by itself); Maine's govReach and weighin.html for Pingree (Jan 6; maine.gov
   answers 403); Alaska's page titled "Email the Dunleavy Administration" after Dec 7.

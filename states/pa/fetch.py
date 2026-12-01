@@ -350,6 +350,7 @@ def main():
     marker = os.path.join(DATA, "incomplete")
     # A session not yet begun (no bill history file yet) is read when it's there but never holds Pennsylvania back.
     undone = {s for s in INCOMPLETE if begun(s)}
+    undone = set(W.not_yet(undone, DATA))  # (nor a new one, while the last one is saved: states/window.py)
     if undone:
         open(marker, "w").write(" ".join(map(str, sorted(undone))) + "\n")
     elif os.path.exists(marker):

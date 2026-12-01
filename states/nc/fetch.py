@@ -910,6 +910,7 @@ def finish():
     marker = os.path.join(DATA, "incomplete")
     # A session not yet begun (no bills or members listed yet) is read when it's there but never holds the state back.
     undone = {g for g in INCOMPLETE if not g[:4].isdigit() or begun(int(g[:4]))}
+    undone = set(W.not_yet(undone, DATA))  # (nor one that has opened with nothing listed yet: states/window.py)
     if undone:
         with open(marker, "w") as f:
             f.write(" ".join(sorted(undone)) + "\n")

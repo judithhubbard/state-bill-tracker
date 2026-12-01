@@ -685,6 +685,7 @@ def finish():
     # posted, and bills come in from mid-January); its bill pages never read do.
     undone = {g for g in INCOMPLETE if not g[:4].isdigit() or begun(int(g[:4])) and not (
         int(g[:4]) == CURRENT and date.today() < date(CURRENT, 4, 1) and not g.endswith(":bills"))}
+    undone = set(W.not_yet(undone, DATA))  # (nor a new one, while the last one is saved: states/window.py)
     if undone:
         with open(marker, "w") as f:
             f.write(" ".join(sorted(undone)) + "\n")

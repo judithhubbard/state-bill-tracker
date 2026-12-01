@@ -622,6 +622,7 @@ def main():
     if ONLY:
         return
     missing = {m for m in MISSING if not m[:4].isdigit() or begun(int(m[:4]))}
+    missing = set(W.not_yet(missing, DATA))  # (a new session with nothing listed yet doesn't: states/window.py)
     if missing:
         with open(MARKER, "w") as f:
             f.write(" ".join(sorted(missing)) + "\n")

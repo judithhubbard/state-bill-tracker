@@ -27,6 +27,7 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from states.oh import profile as P
+from states import window as W
 
 API = "https://search-prod.lis.state.oh.us/api/v2"
 PEOPLE = "https://data.openstates.org/people/current/oh.csv"
@@ -382,6 +383,7 @@ def main():
     marker = os.path.join(P.DATA, "incomplete")
     # A General Assembly not yet begun (no bills listed yet) is read when it's there but never holds Ohio back.
     undone = {s for s in INCOMPLETE if begun(s)}
+    undone = set(W.not_yet(undone, P.DATA))  # (nor a new one, while the last one is saved: states/window.py)
     if undone:
         open(marker, "w").write(" ".join(map(str, sorted(undone))) + "\n")
         print(f"not complete yet: {sorted(undone)}")

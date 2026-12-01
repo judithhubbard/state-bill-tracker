@@ -962,7 +962,9 @@ def main():
           + (f"; never downloaded: {' '.join(missing)}" if missing else "; nothing missing"), flush=True)
     if ONLY:
         return
-    # Left while data that was never downloaded is missing, so a partial first copy isn't published.
+    # Left while data that was never downloaded is missing, so a partial first copy isn't published (not for a new
+    # session with nothing listed yet: states/window.py).
+    missing = W.not_yet(missing, DATA)
     if missing:
         with open(MARKER, "w") as f:
             f.write(" ".join(missing) + "\n")

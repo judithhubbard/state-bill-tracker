@@ -49,7 +49,7 @@ bill/<bill_number>.json, vote/<roll_call_id>.json, people/<people_id>.json (each
 each bill's number, change_hash, when it was last read and the master list's "ml"). data/<st>/incomplete says "running"
 during a run, then lists the sessions that have opened (OPENS: each state's opening day) and whose dataset was never
 downloaded; a session not yet open (prefiled bills in January) is downloaded when listed but never holds the state off
-the site, nor do bills waiting for their full record or a failed refresh (the last copy stays). FETCH_MINUTES (set by
+the site, nor does a new one while an earlier session's dataset is saved (`holds_back()`), nor do bills waiting for their full record or a failed refresh (the last copy stays). FETCH_MINUTES (set by
 the workflow) stops the run five minutes before it.
 
 --dry-run prints what a run would request today from the saved files (dataset lists, datasets, master lists, the
@@ -91,25 +91,56 @@ def nth(year, month, weekday, n=1):
 
 
 # When each state's regular session opens, by the LegiScan session's first year. A session that hasn't begun is
-# downloaded when LegiScan has it (prefiled bills), but never marks the state incomplete.
+# downloaded when LegiScan has it (prefiled bills), but never marks the state incomplete. Checked 2026-12-01 against
+# each one's constitution or statute (2027: TN Jan 12, OK Feb 1, ME Dec 2, 2026, RI Jan 5, VT Jan 6, DC Jan 2):
 OPENS = {
-    "tn": lambda y: nth(y, 1, 1, 2),                     # second Tuesday of January
-    "ok": lambda y: nth(y, 2, 0, 1),                     # first Monday of February (odd years' organizational day in
-                                                         # January doesn't take up bills)
-    "me": lambda y: nth(y - 1, 12, 2, 1) if y % 2 else nth(y, 1, 2, 1),  # a new Legislature (odd first year): the first
-                                                         # Wednesday of December after the election; else early January
-    "ri": lambda y: nth(y, 1, 1, 1),                     # first Tuesday of January
-    "vt": lambda y: nth(y, 1, 0, 1) + timedelta(days=2),  # the Wednesday after the first Monday of January
-    "dc": lambda y: date(y, 1, 2),                       # a Council Period begins January 2 of the odd year (Home Rule
-                                                         # Act; the Council meets all year: states/dc/NOTES.md)
+    # Tennessee Constitution, Art. II, sec. 8: "The General Assembly shall meet in organizational session on the second
+    # Tuesday in January next succeeding the election of the members of the House of Representatives" (the Secretary of
+    # State's civics guide, sos.tn.gov/civics/guides/legislative-branch, likewise; capitol.tn.gov's robots.txt bars us).
+    "tn": lambda y: nth(y, 1, 1, 2),
+    # Oklahoma Constitution, Art. V, sec. 26: regular session "at twelve o'clock noon on the first Monday in February of
+    # each year"; the odd years' first Tuesday after the first Monday in January is for organizing only (the text as
+    # law.justia.com/constitution/oklahoma/V-26.html gives it: oklegislature.gov's robots.txt bars us and oksenate.gov's
+    # firewall refuses automated requests; states/ok/profile.js cites the same section).
+    "ok": lambda y: nth(y, 2, 0, 1),
+    # Maine Constitution, Art. IV, Part Third, sec. 1 (Codification of 2024, lldc.mainelegislature.org/Open/Const/
+    # Versions/MeConst_2024_Amd.pdf): "The Legislature shall convene on the first Wednesday of December following the
+    # general election in what shall be designated the first regular session ...; and shall further convene on the first
+    # Wednesday after the first Tuesday of January in the subsequent even-numbered year" (the second regular session; it
+    # was "the first Wednesday of January" here until 2026-12-01, a week early when January 1 is a Wednesday, as in 2042).
+    # LegiScan's Maine sessions are two-year (year_start odd), so the first rule is the one used.
+    "me": lambda y: nth(y - 1, 12, 2, 1) if y % 2 else nth(y, 1, 1, 1) + timedelta(days=1),
+    # Rhode Island Constitution, Art. VI, sec. 3 (rilegislature.gov/riconstitution/Constitution/C06.aspx): "There shall
+    # be a session of the general assembly at Providence commencing on the first Tuesday of January in each year."
+    "ri": lambda y: nth(y, 1, 1, 1),
+    # 2 V.S.A. sec. 6 (legislature.vermont.gov/statutes/section/02/001/00006): the House is called to order "at 10
+    # o'clock in the forenoon of the first Wednesday next after the first Monday of January" (the biennium's first year;
+    # the second year's day is set by joint resolution, usually early January).
+    "vt": lambda y: nth(y, 1, 0, 1) + timedelta(days=2),
+    # A Council Period begins January 2 of the odd year: members elected in November take office at noon on January 2
+    # (D.C. Code sec. 1-204.01, the Home Rule Act; dccouncil.gov's "Jumping January" on Council Period 26's start). The
+    # Council meets all year: states/dc/NOTES.md. (Its bills come from LIMS since 2026-11-30; kept for the fallback.)
+    "dc": lambda y: date(y, 1, 2),
 }
 
 
 def holds_back(st, ds):
     """A session never downloaded keeps the state off the site only once it has begun, and only if it ends this year or
     last year: one the window added back (Rhode Island's 2023) fills in without holding anything back (a dataset is one
-    zip, so it's there whole or not at all)."""
-    return begun(st, ds) and W.recent(int(ds["year_end"]), TODAY)
+    zip, so it's there whole or not at all). Nor does a new session while an earlier one's dataset is saved
+    (states/window.py's `opening()`, 2026-12-01): its dataset may not be readable for weeks after opening day (Tennessee's
+    115th "Invalid access key" while taking prefiled bills), and the converter shows it once it has bills."""
+    return begun(st, ds) and W.recent(int(ds["year_end"]), TODAY) and not W.opening(int(ds["year_start"]), saved_before(st, ds), TODAY)
+
+
+def saved_before(st, ds):
+    """Whether a regular session that began before this one has its dataset saved."""
+    for f in os.listdir(os.path.join(DATA, st, "legiscan")) if os.path.isdir(os.path.join(DATA, st, "legiscan")) else []:
+        meta = read_json(os.path.join(DATA, st, "legiscan", f, "meta.json")) or {}
+        s = meta.get("session") or {}
+        if meta.get("dataset_hash") and not int(s.get("special") or 0) and int(s.get("year_start") or 9999) < int(ds["year_start"]):
+            return True
+    return False
 
 
 def begun(st, ds):
@@ -714,7 +745,8 @@ def prepare_state(st, sessions, dry=False):
         read_once = not holds
         if dry:
             why = "" if holds else (f"; opens {OPENS[st](int(ds['year_start']))}" if not begun(st, ds) else
-                                    "; an older session the window added back") + ", so it can't mark the state incomplete"
+                                    "; an older session the window added back" if not W.recent(int(ds["year_end"]), TODAY) else
+                                    "; a new session, the last one's saved") + ", so it can't mark the state incomplete"
             note = ("getDataset x1 if listed (never read" + why + ")") if not meta.get("dataset_hash") else \
                 "getDataset x1 (saved list's hash is newer)" if meta.get("dataset_hash") != ds["dataset_hash"] else \
                 "dataset unchanged in the saved list (getDataset only if today's list has a new hash: Sundays)"

@@ -390,6 +390,8 @@ def main():
     # Only data never downloaded keeps Alaska off the site; sponsor statements still to read hold it only while the
     # first copy is being built (a failed refresh keeps the last copy).
     gaps = [g for legislature in LEGISLATURES if begun(legislature) for g in never_read(legislature)]
+    # (A new Legislature with no bills listed yet doesn't, while the last one's copy is saved: states/window.py.)
+    gaps = W.not_yet(gaps, DATA, first_year=first_year)
     if not whole:
         gaps += [p for p in problems if p.endswith(":statements") or p in ("refused", "time")]
     if problems:

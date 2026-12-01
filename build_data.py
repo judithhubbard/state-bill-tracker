@@ -321,6 +321,26 @@ if "--github" in ARGS:
 ONLY = [int(a) for a in ARGS] or SESSIONS
 
 
+def drop_sessions(gone):
+    """Leave out sessions found empty (compute()'s `empty_new()`): the current session is then the newest left that has
+    started, so the main page stays the earlier session's until the new one lists bills."""
+    global CURRENT
+    for s in gone:
+        for lst in (SESSIONS, ONLY):
+            if s in lst:
+                lst.remove(s)
+    CURRENT = _current() if SESSIONS else None
+
+
+def empty_new(loaded):
+    """A current or upcoming session with no bills yet (opening day, before the first bills are numbered; a folder a
+    download made before the list had anything), while an earlier session has some: left out of the build, so the site
+    keeps the earlier session as its main page instead of an empty one (2026-12-01; states/window.py's `opening()` keeps
+    the download from holding the state back meanwhile)."""
+    have = [s for s in SESSIONS if loaded[s][0]]
+    return [s for s in SESSIONS if CURRENT is not None and s >= CURRENT and not loaded[s][0] and any(h < s for h in have)]
+
+
 _CALENDAR = os.path.join(P.DATA, "session_calendar.json")
 SESSION_END = json.load(open(_CALENDAR))["end"] if os.path.exists(_CALENDAR) else {}
 
@@ -2906,6 +2926,12 @@ def compute(prev=None):
                 r["title"] = "(No title in the Legislature's records yet)"  # OH SB 342 of 2023: introduced, never titled
         if P.COUNTIES and STATE != "ny":
             PLACES.fill(STATE, recs)
+    dropped = empty_new(loaded)
+    if dropped:
+        print(f"   no bills yet in {', '.join(map(str, dropped))}: left out; {max(s for s in SESSIONS if s not in dropped)} stays the main page")
+        drop_sessions(dropped)
+        for s in dropped:
+            del loaded[s]
     # For the issue pages' "Sponsor's party": a name's party from the other sessions shown, where they all agree, for a
     # session whose own records lack it (California's and Virginia's past sessions have no member lists with parties).
     seen_party = defaultdict(set)
@@ -3324,7 +3350,7 @@ def compute(prev=None):
             core["payload"] = json.dumps(data, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
             core["tpayload"] = json.dumps(texts, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/") if texts else ""
         cores[session] = core
-    return {"cores": cores, "compare": compare_out, "light": light_issues}
+    return {"cores": cores, "compare": compare_out, "light": light_issues, "dropped": dropped}
 
 
 # The data's "fetched" in the list part until finish() writes it in (the last download's time, which changes every run).
@@ -3401,19 +3427,21 @@ def save_data_bundle(key, bundle):
 
 
 def main():
-    current = CURRENT
-    urls = json.load(open(URLS_FILE)) if os.path.exists(URLS_FILE) else {}
-    if GITHUB:
-        urls = {str(s): ("./" if s == current else f"{s}.html") for s in SESSIONS}
     use_cache = bool(GITHUB and CACHE_DIR)
     key = bundle_key() if use_cache else None
     bundle, prev = data_bundle(key) if use_cache else (None, {})
     if bundle:
         print("data unchanged: pages only (the data from the last build)")
+        drop_sessions(bundle.get("dropped") or [])
     else:
         bundle = compute(prev)
         if use_cache:
             save_data_bundle(key, bundle)
+    # (After compute(): a new session with no bills yet is left out, and the current session is worked out again.)
+    current = CURRENT
+    urls = json.load(open(URLS_FILE)) if os.path.exists(URLS_FILE) else {}
+    if GITHUB:
+        urls = {str(s): ("./" if s == current else f"{s}.html") for s in SESSIONS}
     if GITHUB:
         os.makedirs(os.path.join(GITHUB, "data"), exist_ok=True)
         save_compare(bundle["compare"])
