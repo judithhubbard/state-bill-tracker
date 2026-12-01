@@ -83,7 +83,10 @@ for (const st of fs.readdirSync(site).sort()) {
     }
   }
   // first: the page's first PAGE bills all have their rows in the list part.
-  const bills = cols[0].map((_, j) => ({ j, last: dayOf(cols[11][j] || ""), stage: cols[6][j] }));
+  // (news: the latest real step's day, column 30 when it isn't the last action's, as hydrate() reads it: the "Latest
+  // step" sort's key since 2026-11-28.)
+  const news = cols[30] || [];
+  const bills = cols[0].map((_, j) => ({ j, last: dayOf(cols[11][j] || ""), news: dayOf(news[j] || cols[11][j] || ""), stage: cols[6][j] }));
   const rowsIn = new Set(list.rowsIn || []);
   const missing = sortBills(bills).slice(0, PAGE).filter((b) => !rowsIn.has(b.j));
   if (missing.length) fail(st, `${missing.length} of the list's first ${PAGE} bills have no title in the list part (first: ${cols[17][missing[0].j][0][0]})`);
