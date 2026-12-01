@@ -2,8 +2,10 @@
 """South Carolina's legislators and committees, written as data/sc/contacts_<session>.json in the shape build_data.py
 reads.
 
-From what states/sc/fetch.py downloads, no other web pages:
-- data/sc/<session>/members_H.json, members_S.json: every member of the General Assembly (code, district, party). Each
+From what states/sc/fetch.py downloads (and, only for a member with no party from any of it, the State Election
+Commission's candidate records: states/sc/elections.py):
+- data/sc/<session>/members_H.json, members_S.json: every member of the General Assembly (code, district, party; a
+  sitting General Assembly's list also has each member's Columbia office and phone, used when the page has none). Each
   seat goes to the member who held it last (convert.seats(), by the last roll call each was named on); members who left
   mid-term aren't listed.
 - data/sc/members/<code>.json: each member's page: Columbia (State House complex) office and phone, home or business
@@ -22,6 +24,7 @@ from zoneinfo import ZoneInfo
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from fetch_contacts import committee_key, name_key
 from states.sc import convert as C
+from states.sc import elections as E
 from states.sc import profile as P
 
 PARTY = {"D": "Democratic", "R": "Republican", "I": "Independent", "Democrat": "Democratic", "Republican": "Republican"}
@@ -29,13 +32,16 @@ LEAD = re.compile(r"^(Speaker|Speaker Pro Tempore|President|President Pro Tempor
 SKIP = re.compile(r"^Ethics\b", re.I)
 
 
-# Party by member code as the site's own pages gave it on 2026-11-13 (states/sc/parties.json): scstatehouse.gov stopped
-# showing party on its member list and member pages between 2026-11-13 and 11-30, which left 18 members with none.
+# Party by member code as the site's own pages gave it on 2026-11-13 (states/sc/parties.json): once the 127th General
+# Assembly was elected (2026-11-03), the 126th's member list and the pages of members not returning stopped showing party
+# and offices (a sitting member's or member-elect's page and the current list still show both), which left 18 members
+# with none. convert.party_of() reads the same file; this is the last resort before the Election Commission's records.
 try:
     KNOWN_PARTY = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "parties.json")))["parties"]
 except (OSError, ValueError, KeyError):
     KNOWN_PARTY = {}
-# And their phones, Columbia offices and contact forms as of then (states/sc/offices.json), for pages that lost them.
+# And their phones, Columbia offices and contact forms as of then (states/sc/offices.json), for pages that lost them and
+# list lines that have none.
 try:
     KNOWN_OFFICE = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "offices.json")))["offices"]
 except (OSError, ValueError, KeyError):
@@ -62,6 +68,7 @@ def build(session):
     now = session == max(C.sessions())
     seats = C.seats(session)
     people, by_code = {}, {}
+    rows = {(h, r.get("code")): r for h in "HS" for r in C.load(session, f"members_{h}", []) or []}
     for (h, code), m in C.members(session).items():
         sid = seats.get((h, code))
         if not sid or "?" in sid:
@@ -78,6 +85,10 @@ def build(session):
                     phones.append([label or {"Home Phone": "Home", "Business Phone": "Business", "Cell Phone": "Cell"}.get(kind, kind), ph])
                     if label:
                         label = "Columbia office"
+        row = rows.get((h, code)) or {}  # the members list's own line: a sitting General Assembly's has phone and office
+        listed = phone(row.get("phone"))
+        if listed and listed not in seen and not any(x[0] == "Columbia office" for x in phones):
+            phones.insert(0, ["Columbia office", listed])
         kept = KNOWN_OFFICE.get(code) or {}
         if not phones and kept.get("phones"):
             phones = [list(x) for x in kept["phones"]]
@@ -88,10 +99,18 @@ def build(session):
             "email": None, "form": pg.get("contact") or kept.get("form"),
             "phone": phones[0][1] if phones else None, "phones": phones,
             "url": f"https://www.scstatehouse.gov/member.php?code={code}", "image": None,
-            "office": address(pg.get("columbia")) or kept.get("office"), "position": pos if now and LEAD.match(pos) else None,
+            "office": address(pg.get("columbia")) or (C.text(row.get("address")) if re.search(r"\bColumbia\b", row.get("address") or "", re.I) else None)
+                      or kept.get("office"), "position": pos if now and LEAD.match(pos) else None,
             "places": C.text(pg.get("district_counties")), "dataName": m["name"],
         }
         by_code[code] = m["name"]
+    # Anyone still without a party (a member seated after 2026-11-13 whose page and list give none): the Election
+    # Commission's record of the seat, asked for elections not yet read (states/sc/elections.py; at most weekly).
+    wants = {sid: (sid[0], sid[2:], p["name"], f"{session + 1}-12-31") for sid, p in people.items() if not p["party"]}
+    if wants:
+        got = E.lookup(list(wants.values()), session - 4)
+        for sid, w in wants.items():
+            people[sid]["party"] = got.get(w)
     comms = {"S": {}, "H": {}}
     if now:
         for h in "SH":

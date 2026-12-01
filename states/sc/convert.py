@@ -30,6 +30,7 @@ from states.sc import profile as P
 from states.undated import settle
 from states import letters as L
 from states import twins as TW
+from states.sc import elections as E
 
 HOUSE = {"S": "Senate", "H": "House"}
 CH = {"House": "H", "Senate": "S"}
@@ -136,14 +137,30 @@ DISTRICT_FIX = {(2023, "H", "0529545391"): "22", (2023, "H", "0943181705"): "70"
 
 def party_of(code):
     """A past General Assembly's member list has no parties: the member's party in another session's list, else their
-    page's ("Democrat" -> "D")."""
+    page's ("Democrat" -> "D"; only a sitting member's or member-elect's page shows one), else states/sc/parties.json's.
+    members() then asks the Election Commission's records (states/sc/elections.py)."""
     for s in sessions():
         for h in "HS":
             for m in load(s, f"members_{h}", []) or []:
                 if m["code"] == code and m.get("party"):
                     return m["party"]
     pg = member_page(code) or {}
-    return {"Democrat": "D", "Republican": "R", "Independent": "I"}.get(text(pg.get("party")), "")
+    got = {"Democrat": "D", "Republican": "R", "Independent": "I"}.get(text(pg.get("party")), "")
+    if not got:  # the site's pages as read on 2026-11-13, before former members' pages stopped showing party
+        if "parties" not in _CACHE:
+            try:
+                _CACHE["parties"] = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "parties.json"),
+                                                   encoding="utf-8"))["parties"]
+            except (OSError, ValueError, KeyError):
+                _CACHE["parties"] = {}
+        got = {"Democratic": "D", "Republican": "R", "Independent": "I"}.get(_CACHE["parties"].get(code), "")
+    return got
+
+
+def _elections():
+    if "elections" not in _CACHE:
+        _CACHE["elections"] = E.saved()
+    return _CACHE["elections"]
 
 
 def members(session):
@@ -157,6 +174,9 @@ def members(session):
             first, nick, last, _ = parts(m.get("name"))
             dist = DISTRICT_FIX.get((session, h, m["code"])) or text(m.get("district"))
             party = m.get("party") or party_of(m["code"])
+            if not party:  # a former member: the State Election Commission's record of the seat (states/sc/elections.py)
+                won = E.party(h, dist, m.get("name"), f"{session + 1}-12-31", data=_elections())
+                party = {"Democratic": "D", "Republican": "R"}.get(won, "I" if won else "")
             out[(h, m["code"])] = {"code": m["code"], "house": h, "district": dist, "full": text(m.get("name")),
                                    "name": display(m.get("name")), "party": party, "last": last,
                                    "first": first.split()[0] if first else "", "nick": nick}
