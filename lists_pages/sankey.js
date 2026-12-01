@@ -17,18 +17,20 @@ function drawSankey(odds, fate, cfate, o) {
   const L3 = N.length - 1;  // the "passed" step
   if (!N[0] || !N[2]) return "";
   const W = 960, top = 30, H0 = 170, k = H0 / N[0], nodeW = 10, gap = 34;
-  // Of the bills that stopped at each step, how many became law inside a larger bill (build_data.py's "in:<step>"; with
-  // one house, a floor vote and a passage are one step): a pale-green slice at the top of that exit's block, and a line
-  // under its label (2026-12-01, the owner's design). The flows and counts are the stopping points' own.
-  const IN = UNI ? [n("in:intro"), n("in:floor") + n("in:house")] : [n("in:intro"), n("in:floor"), n("in:house")];
-  // (On the page's own color first, so the slice is the one pale green over a block in parts too.)
-  const slice = (i, ex, y0, hh, out) => { const v = IN[i] || 0, hs = hh * Math.min(1, v / (out || 1));
-    return v && out ? `<rect class="sk-insb" x="${ex}" y="${y0}" width="${nodeW}" height="${hs}"/><rect class="sk-ins" x="${ex}" y="${y0}" width="${nodeW}" height="${hs}"/>` : ""; };
-  const inLine = (i) => IN[i] ? `<tspan class="sk-inl">${num(IN[i])} of them became law inside a larger bill</tspan>` : "";
+  // Bills that stopped but whose contents became law inside a larger bill (build_data.py's "in:<step>"; with one house, a
+  // floor vote and a passage are one step): a third ending at the bottom right, "Became law in an omnibus bill" (2026-12-01,
+  // the owner's design). At each stopping point they split off the bottom of the exit and drop to one pale-green ribbon
+  // along the bottom of the chart; the exit keeps only the bills that ended there.
+  const IN = UNI ? [n("in:intro"), n("in:floor") + n("in:house"), n("in:both")] : [n("in:intro"), n("in:floor"), n("in:house"), n("in:both")];
+  const inAll = IN.reduce((a, v) => a + v, 0);
+  const tIn = (v) => (v ? Math.max(v * k, 1.5) : 0);
+  const drops = [];  // each part: {x: where it drops, ya: its top there, t: its width}
+  let others = 0;    // the lowest point of everything but the committee exit's block (the ribbon runs below it)
   // When there were vetoes, the veto is a step of its own: two narrower columns after "Passed both houses".
   const over = n("overridden"), allVetoes = vetoed + over, signed = law - over;
   const xs = [0, 1, 2, 3, 4].map((i) => 6 + i * 196);
   if (allVetoes) xs.splice(L3 + 1, 1, xs[L3] + 150, xs[L3] + 300);
+  const lawX = xs[L3 + (allVetoes ? 2 : 1)];  // the last column: "Became law" (and the omnibus ending under it)
   const h = (v) => Math.max(1.5, v * k);
   const band = (x0, a0, b0, x1, a1, b1, cls) => { const m = (x0 + x1) / 2;
     return `<path class="${cls}" d="M${x0},${a0} C${m},${a0} ${m},${a1} ${x1},${a1} L${x1},${b1} C${m},${b1} ${m},${b0} ${x0},${b0} Z"/>`; };
@@ -55,10 +57,15 @@ function drawSankey(odds, fate, cfate, o) {
     g += band(xs[i] + nodeW, top, top + h(N[i + 1]), xs[i + 1], top, top + h(N[i + 1]), "sk-go");
     // On each band: the share of the bills at this step that went this way.
     labels += split(xs[i] + nodeW + 6, h(N[i + 1]), pct(N[i + 1], N[i]), pct(N[i] - N[i + 1], N[i]));
-    const out = N[i] - N[i + 1], ex = xs[i + 1];
+    const all = N[i] - N[i + 1], ex = xs[i + 1], ti = tIn(IN[i]), out = all - IN[i];
     exitTop = top + h(N[i + 1]) + gap;
-    bottom = Math.max(bottom, exitTop + Math.max(h(out), i === 0 && cfate ? 137 + (IN[0] ? 15 : 0) : 50));
-    g += band(xs[i] + nodeW, top + h(N[i + 1]), top + h(N[i]), ex, exitTop, exitTop + h(out), "sk-out");
+    const lowest = exitTop + Math.max(h(out), i === 0 && cfate ? 137 : 50);
+    bottom = Math.max(bottom, lowest);
+    if (i || !ti) others = Math.max(others, lowest);  // (the committee block too when the ribbon doesn't start there)
+    if (ti) {
+      g += band(xs[i] + nodeW, top + h(N[i + 1]), top + h(N[i + 1]) + h(out) + ti, ex, exitTop, exitTop + h(out) + ti, "sk-out");
+      drops.push({ x: ex, ya: exitTop + h(out), t: ti, n: IN[i] });
+    } else g += band(xs[i] + nodeW, top + h(N[i + 1]), top + h(N[i]), ex, exitTop, exitTop + h(out), "sk-out");
     const [name, key] = EXITS[i];
     if (i === 0 && cfate && !exits) {
       // Died in committee, in four parts.
@@ -66,15 +73,14 @@ function drawSankey(odds, fate, cfate, o) {
         .filter(([pk]) => (cfate[pk] || [0])[0] > 0);
       const tot = PARTS.reduce((a, [pk]) => a + ((cfate[pk] || [0])[0]), 0) || 1;
       let y = exitTop;
-      PARTS.forEach(([pk, , cls]) => { const hh = h(out) * ((cfate[pk] || [0])[0] / tot); g += `<rect class="${cls}" x="${ex}" y="${y}" width="${nodeW}" height="${hh}"/>`; y += hh; });
-      g += slice(i, ex, exitTop, h(out), out);
-      labels += label(ex + nodeW + 8, exitTop + 11, [named(name, key), `${num(out)} · ${pct(out)} of bills`, inLine(i)]);
-      const kd = IN[i] ? 15 : 0;
+      // (The parts' shares still include the bills that became law in an omnibus bill.)
+      PARTS.forEach(([pk, , cls]) => { const hh = h(out) * ((cfate[pk] || [0])[0] / tot); g +=`<rect class="${cls}" x="${ex}" y="${y}" width="${nodeW}" height="${hh}"/>`; y += hh; });
+      labels += label(ex + nodeW + 8, exitTop + 11, [named(name, key), `${num(out)} · ${pct(out)} of bills`]);
       labels += PARTS.map(([pk, pl, cls], j) => { const [cn, , claw] = cfate[pk] || [0, 0, 0];
-        return `<rect class="${cls}" x="${ex + nodeW + 8}" y="${exitTop + 50 + kd + j * 17}" width="9" height="9"/><text class="sk-l" x="${ex + nodeW + 22}" y="${exitTop + 58 + kd + j * 17}">${pl} ${cn && cn / tot < 0.005 ? `(${num(cn)} bills)` : pct(cn, tot)}</text>`; }).join("");
+        return `<rect class="${cls}" x="${ex + nodeW + 8}" y="${exitTop + 50 + j * 17}" width="9" height="9"/><text class="sk-l" x="${ex + nodeW + 22}" y="${exitTop + 58 + j * 17}">${pl} ${cn && cn / tot < 0.005 ? `(${num(cn)} bills)` : pct(cn, tot)}</text>`; }).join("");
     } else {
-      g += `<rect class="sk-exit" x="${ex}" y="${exitTop}" width="${nodeW}" height="${h(out)}"/>` + slice(i, ex, exitTop, h(out), out);
-      labels += label(ex + nodeW + 8, exitTop + 11, [named(name, key), `${num(out)} · ${pct(out)} of bills`, inLine(i)]);
+      g += `<rect class="sk-exit" x="${ex}" y="${exitTop}" width="${nodeW}" height="${h(out)}"/>`;
+      labels += label(ex + nodeW + 8, exitTop + 11, [named(name, key), `${num(out)} · ${pct(out)} of bills`]);
     }
   }
   // Passed both houses: signed, or vetoed. A veto is a step of its own (the governor said no); from it, the legislature
@@ -108,9 +114,32 @@ function drawSankey(odds, fate, cfate, o) {
     g += `<rect class="sk-veton" x="${x5}" y="${sy}" width="${nodeW}" height="${h(vetoed)}"/>`;
     labels += label(x5 + nodeW + 8, sy + 8, [named("Veto stood", "vetoed"), `${num(vetoed)} · ${pct(vetoed)} of bills`]);
     bottom = Math.max(bottom, sy + 45, vy + h(allVetoes) + 50);
+    others = Math.max(others, sy + 30, vy + h(allVetoes) + 10);
+  }
+  others = Math.max(others, top + h(N[L3]) + 10, top + h(law) + 40);
+  // (Bills that passed but became law in an omnibus bill instead of going on their own, IN[L3], have no exit to drop from:
+  // a line of their own down from the passed step ran past the vetoed and floor labels, so they're left out of the chart.)
+  const inDrawn = drops.reduce((a, d) => a + d.n, 0);
+  if (inDrawn) {
+    // The ribbon: the first part (the committee's) lowest, at its block's bottom when everything else is above it; each
+    // later part on top, so every part drops into its place without crossing another.
+    const above = drops.slice(1).reduce((a, d) => a + d.t, 0);
+    const base = Math.max(drops[0].ya, others + 8 + above);
+    let y0 = base + drops[0].t, rib = "";
+    drops.forEach((d) => {
+      const p = y0 - d.t;  // this part's top in the ribbon
+      rib += `<rect x="${d.x}" y="${p}" width="${lawX + nodeW - d.x}" height="${d.t}"/>`;
+      if (p > d.ya + 0.01) rib += `<rect x="${d.x}" y="${d.ya}" width="${d.t}" height="${p + d.t - d.ya}"/>`;
+      y0 = p;
+    });
+    // (One group with one opacity: where a drop meets the ribbon they make one shape, with no seam or darker overlap.)
+    g += `<g class="sk-in">${rib}</g>`;
+    const tip = "A large bill that gathers many smaller bills' contents into one, often the budget. These bills stopped on their own, but what they proposed passed inside it.";
+    labels += label(lawX + nodeW + 8, y0 + 11, [`Became law in an <tspan class="term" data-tip="${tip}"><title>${tip}</title>omnibus</tspan> bill`, `${num(inDrawn)} · ${pct(inDrawn)} of bills`]);
+    bottom = Math.max(bottom, base + drops[0].t + 12, y0 + 40);
   }
   const height = Math.max(bottom, top + H0) + 12;
   // The chart's numbers for a screen reader: each step's count and share, then laws and vetoes.
-  const said = `How bills move from introduction to law: ${STEPS.map((t, i) => `${t.toLowerCase()} ${num(N[i])}${i ? ` (${pct(N[i])})` : ""}`).join(", ")}; became law ${num(law)} (${pct(law)})${allVetoes ? `; vetoed ${num(allVetoes)}${over ? `, ${num(over)} of them overridden` : ""}` : ""}.`;
+  const said = `How bills move from introduction to law: ${STEPS.map((t, i) => `${t.toLowerCase()} ${num(N[i])}${i ? ` (${pct(N[i])})` : ""}`).join(", ")}; became law ${num(law)} (${pct(law)})${inDrawn ? `; became law in an omnibus bill ${num(inDrawn)} (${pct(inDrawn)})` : ""}${allVetoes ? `; vetoed ${num(allVetoes)}${over ? `, ${num(over)} of them overridden` : ""}` : ""}.`;
   return `<div class="sankey"><svg viewBox="0 0 ${W + 150} ${height}" role="img" aria-label="${esc(said.replace(/&lt;/g, "<"))}">${g}${labels}</svg></div>`;
 }
