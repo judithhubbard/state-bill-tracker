@@ -175,7 +175,7 @@ jobs:
       # its cache, saved with whatever copy was there then: a restored cache would put back a file git has since corrected
       # (DC's light_2015 with "2016/11/29", 2026-11-24). Git's copies win.
       - name: Use git's light history files
-        run: git checkout -- $(git ls-files 'data/*/light_*.json.gz') 2>/dev/null || true
+        run: git checkout -- $(git ls-files 'data/*/light_*.json.gz' 'data/light_*.json.gz') 2>/dev/null || true
       # When the copy was last checked (data/<state>/last_checked, set below after a successful download): the pages
       # say "updated" from it, since between sessions no bill file may change for weeks.
       - name: Mark the time

@@ -172,3 +172,30 @@ line is the act clause's legal wording, not a plain summary; the hearings' testi
 States has no page link or email for gets the Assembly member list's (matched by district and last name: Brook-Krasny,
 Cashman, Valdez had no link). Still missing: a phone for John McDonald and Gabriella Romero (Open States has none; their
 nyassembly.gov pages, which aren't read for contacts, list their offices).
+
+## 2015-16 as light history (2026-12-01)
+
+New York's full sessions start with 2017 (data/bills_2017.json.gz); 2015-16 is a light history file, data/light_2015.json.gz
+(in data/ itself, like New York's other files: P.DATA), so Statistics, Trends, /compare/ and the issue pages have it like
+every other state's 2015-16. `states/ny/light.py` reads the Senate's OpenLegislation API's bulk list,
+/api/3/bills/2015?full=true, 100 records a request a second apart (267 requests, about 9 minutes; 26,612 records with
+the resolutions, about 2 GB with the full texts the list can't leave out), slims each page with fetch_bills.slim() and
+hands the file to convert.py's load_session(), so stages, chapters, vetoes, committees, topics and the "same as" pairing
+are the full sessions' rules. `python3 states/light.py ny 2015` (LIGHT_KEEP keeps the pages for a resumed run).
+
+- 12,458 records (6,831 led by a Senate bill, 5,627 by an Assembly bill; same-as pairs one record, resolutions out, 100
+  constitutional amendments tagged "const"); 1,823 passed one house, 1,338 both.
+- Laws: 1,108, every one with a chapter: chapters 1-589 of 2015 and 1-519 of 2016, none missing or repeated. NYPIRG's
+  2016 Legislative Review counts 589 chaptered in 2015; the Legislative Gazette (NYPIRG's full-year count) 519 in 2016.
+- Vetoes: 225 records. The API has 226 vetoed bills: 129 in 2015 (veto numbers 185-313: 1-184 are the April 2015
+  budget's line-item vetoes), 96 in 2016 (211-306) and the NYRA bill's pocket veto on 2017-02-01 (S7918A, veto 307;
+  Politico counted 97 for 2016 with it; the Gazette 99, NYPIRG 133 for 2015, neither saying how). The 226th, S1555 (mute
+  swans, vetoed 2015-11-20), is in one record with its 2016 reintroduction, S6630/A9289 (chapter 457 of 2016), because the
+  API's "same as" links join them (convert.py's union, as in the full sessions). A law with a veto date reads as a veto
+  overridden (the odds chart and /compare/ showed one in 2015-16, when none was), so light.py's `records()` leaves out a
+  law's veto date when no version both signed and vetoed it (the file written 2026-12-01 was corrected the same way
+  without a second download). Nothing is left at the governor's desk.
+- "What it does": every record has the API's summary, as the full sessions' records do; the Senate sponsors' memos (7,885)
+  are read but add nothing (`what` is only for records with no summary). The Assembly's memos aren't read.
+- Sponsors' parties: 218 sponsors from data/seat_parties.json (the seat held in 2015-16), as build_data.py's `_parties()`
+  does for past sessions. 270 records have no topic before the build's `light_topics()`.
