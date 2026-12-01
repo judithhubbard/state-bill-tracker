@@ -43,6 +43,12 @@ def source_checks(loaded):
     49-bill sample of 2025, so the list is read, not counted).""" 
     global SOURCE
     out = []
+    # Passed both houses in different versions, read from the actions, against the Legislature's final disposition
+    # (settle_differ(), 2026-12-01): both should say the same.
+    for s, bad in sorted(DISAGREE.items()):
+        if bad:
+            out.append(("LOOK", f"{s}: {len(bad)} bills whose stage or different-versions mark disagrees with apps.azleg.gov's "
+                               f"final disposition: " + ", ".join(f"{n} {h} '{d}'" for n, h, d in bad[:6])))
     if A.UNKNOWN:
         out.append(("LOOK", "apps.azleg.gov action codes read only as their code: "
                     + ", ".join(f"{k} ({n})" for k, n in A.UNKNOWN.most_common(8))))
@@ -87,6 +93,76 @@ def chapters(session):
                 if str(x.get("ChapterNumber") or "").strip().isdigit()}
     except (OSError, ValueError, KeyError):
         return {}
+
+
+def dispositions(session):
+    """Bill number -> the Legislature's final disposition ("Held awaiting Concurrence or Conference", "Held in House"), from
+    apps.azleg.gov's bill list, for a session built from Open States (fetch_azleg.py's chapters.json, 2026-12-01)."""
+    try:
+        return json.load(open(os.path.join(P.DATA, "azleg_api", str(session), "chapters.json"))).get("disposition") or {}
+    except (OSError, ValueError):
+        return {}
+
+
+def disposition_kind(d, origin):
+    """What a final disposition says about a bill both houses' records show passed: "differ" (the first house's agreement
+    to the second's changes waits, or its final vote on them failed: "Held awaiting Concurrence or Conference", "Held
+    awaiting House action on Senate amendments", "Failed in Senate on Final Reading"), "conf" (the same after a conference
+    committee: "Held awaiting House Final Passage per Conference Report on Reconsideration"), "second" (the second house's
+    passage doesn't stand: "Held in House" for a Senate bill, "Failed in House on Third Reading on Reconsideration", "Held
+    awaiting Third Reading on Reconsideration", "Substituted House Bill on Third Reading"), or None."""
+    o, t = HOUSE[origin], HOUSE["S" if origin == "H" else "H"]
+    d = text(d)
+    if re.search(r"Conference Committee|Conference Report", d, re.I):
+        return "conf"
+    if re.search(rf"Concurrence or Conference|action on {t} amendments|awaiting {o} Final (?:Passage|Reading)|"
+                 rf"Failed in {o} on Final (?:Passage|Reading)", d, re.I):
+        return "differ"
+    if re.search(rf"^Held in {t}\b|^Failed in {t} on Third Reading|^Held awaiting (?:Committee of Whole|Third Reading)|"
+                 rf"^Held in Committee of Whole|^Substituted", d, re.I):
+        return "second"
+    return None
+
+
+# (session -> [(bill, ours, the disposition)]) apps.azleg.gov's records whose differ/stage disagree with the Legislature's
+# own final disposition: source_checks() lists them.
+DISAGREE = defaultdict(list)
+
+
+def settle_differ(rec, disp, origin, session, official):
+    """Passed both houses in different versions, against the Legislature's final disposition (2026-12-01). An Open States
+    session (2023-24: no concurrence, reconsideration or conference lines, and passages filed under the wrong house, HB 2006
+    of 2024's three "PASSED SENATE" lines) takes the disposition's word; an apps.azleg.gov session, read from its own
+    actions, is only compared (DISAGREE)."""
+    if rec["stage"] not in (2, 3) or not (rec["passedS"] and rec["passedA"]):
+        return
+    kind = disposition_kind(disp or "", origin)
+    other = "S" if origin == "H" else "H"
+    amendment = "const" in rec["topics"]
+    if kind in ("differ", "conf") and not amendment:
+        want = (2, other, kind == "conf")
+    elif kind == "second":
+        want = (2, None, False)
+    else:
+        if official and rec["differ"]:
+            DISAGREE[session].append((rec["nums"][0], (rec["stage"], rec["differ"], bool(rec["conf"])), disp))
+        return
+    have = (rec["stage"], rec["differ"], bool(rec["conf"]))
+    if have == want and kind != "second":  # ("second": both passages shown, one too many)
+        return
+    if official:
+        DISAGREE[session].append((rec["nums"][0], have, disp))
+        return
+    rec["stage"], rec["differ"], rec["conf"] = want
+    if kind == "second":
+        # Only the first house's passage stands: the bill is back before the second house.
+        rec["passedS" if other == "S" else "passedA"] = False
+        rec["keyDates"][1 if other == "S" else 2] = ""
+        rec["passedIn"] = HOUSE[origin]
+        rec["vers"][0]["statusDesc"] = f"Passed the {HOUSE[origin]}"
+    else:
+        rec["passedIn"] = HOUSE[other]
+        rec["vers"][0]["statusDesc"] = f"Passed the {HOUSE[origin]}"
 
 
 def records(session):
@@ -344,6 +420,8 @@ def load_session(session):
     recs, index = [], {}
     official = resolution_titles(session)
     listed = {} if azleg(session) else chapters(session)
+    finals = {} if azleg(session) else dispositions(session)
+    DISAGREE.pop(session, None)
     # "What it does": the research staffs' yearly Summary of Legislation (states/az/books.py), on every measure that
     # passed the Legislature.
     book = books.summaries(os.path.join(P.DATA, "azleg", "books"), session)
@@ -394,21 +472,42 @@ def load_session(session):
                 last[h] = i
             if t.startswith("PASSED") or t == "FAILED":
                 result[h] = t
+            # (apps.azleg.gov's records, 2026-12-01) A third reading reconsidered, or a passed bill the house took back from
+            # the other (azleg_source.py), no longer stands until it passes again (HB 2192 of 2026, SB 1175 of 2026: "Held
+            # in Senate", "Held in House"); a final vote reconsidered has to be taken again (SB 1170 of 2026).
+            if h in HOUSE and re.match(r"(?:House|Senate) reconsidered the third reading$|Returned to the (?:House|Senate) at its request$", t):
+                passed.discard(h)
+                last.pop(h, None)
+                result.pop(h, None)
+            elif h in HOUSE and re.match(r"(?:House|Senate) reconsidered the final vote$", t):
+                result[h] = "RECONSIDERED"
         # Each house's last floor vote has to be a passage: a first house that fails the final vote on the other's
         # amendments (HB 2022 of 2024, 29-28 short of the 31 it needs) hasn't agreed, whatever it passed before.
         agreed = len(passed) == 2 and all(result.get(h, "").startswith("PASSED") for h in HOUSE)
         texts_ = [s[2] for s in steps]
-        amended_by_other = any(s[1] == other and re.match(r"DPA", s[3]) for s in steps)
+        official_rec = bool(b.get("_azleg"))
+        # The second house changed it: Open States' "DPA" lines (a committee's or the Committee of the Whole's); in
+        # apps.azleg.gov's records the Committee of the Whole's (or an additional one's) "DPA", which adopts the amendments.
+        # (2025-26: every bill whose first house then had to concur had one; a committee's DPA never without it.)
+        amended_by_other = any(s[1] == other and (s[2] == "Committee of the Whole: do pass amended" if official_rec else re.match(r"DPA", s[3]))
+                               for s in steps)
+        # A conference committee (apps.azleg.gov's records; Open States' have none), named once the second house passed it
+        # amended and the first refused to concur: passed both houses only when each house has passed it since, adopting
+        # the report (the trap in CLAUDE.md: HB 2129 of 2025, conferees April 15, final votes May 7).
+        conf_at = next((i for i, s in enumerate(steps) if s[1] in HOUSE and s[2].endswith(" conferees appointed")), None)
+        conf_done = conf_at is not None and all(any(steps[j][1] == h and steps[j][2].startswith("PASSED") for j in range(conf_at, len(steps)))
+                                                for h in HOUSE)
+        both_versions = (conf_done if conf_at is not None else not amended_by_other or (origin in last and other in last and last[origin] > last[other]))
         if amendment:
             # Never goes to the governor: passing both houses (and going to the Secretary of State) is as far as it gets.
-            stage = 3 if agreed and (not amended_by_other or last[origin] > last[other]) else 2 if passed else None
+            stage = 3 if agreed and both_versions else 2 if passed else None
         elif "VETOED" in texts_:
             stage = 6
         elif "SIGNED" in texts_:
             stage = 5
         elif "DELIVERED TO GOVERNOR" in texts_:
             stage = 4
-        elif agreed and (not amended_by_other or last[origin] > last[other]):
+        elif agreed and both_versions:
             stage = 3
         elif passed:
             stage = 2
@@ -426,13 +525,17 @@ def load_session(session):
             elif t.startswith("PASSED"):
                 place, comm = "desk", None
                 where_h = other if h == origin else origin
+            elif h in HOUSE and re.match(r"(?:House|Senate) reconsidered the third reading$|Returned to the (?:House|Senate) at its request$", t):
+                where_h, place, comm = h, "floor", None
         if stage is None:
             stage = 1 if place == "floor" else 0
-        # Passed both houses in different versions (2026-11-29, the shared "differ"): the second house's committee amended
-        # it ("DPA") and the first hasn't passed it again since (or its final vote on the changes failed, HB 2022 of
-        # 2024): "differ" is the second house; "conf", a conference committee named since its passage.
+        # Passed both houses in different versions (2026-11-29, the shared "differ"): the second house amended it and the
+        # first hasn't passed it again since (or its final vote on the changes failed, HB 2022 of 2024, or was reconsidered,
+        # SB 1170 of 2026): "differ" is the second house; "conf", a conference committee named since whose report both
+        # houses haven't yet adopted. (apps.azleg.gov's records, 2026-12-01; Open States' sessions are then settled from the
+        # Legislature's final dispositions: settle_differ().)
         differ = other if stage == 2 and not amendment and len(passed) == 2 and amended_by_other else None
-        in_conf = bool(differ) and any(re.search(r"conference|conferees|\bCC\b", f"{t} {a}", re.I) for _, _, t, a in steps[last.get(other, 0):])
+        in_conf = bool(differ) and conf_at is not None and not conf_done
         proper =lambda c: re.sub(r"\b(And|Of|The|On|For|To|In)\b", lambda m: m.group(1).lower(), c.title())
         comm = proper(comm) if comm else None
         refs = [(h, c) for h, c in reports.items() if h in HOUSE]
@@ -530,6 +633,7 @@ def load_session(session):
                       "statusDesc": desc, "committee": comm if place == "committee" and stage in (0, 2) else None,
                       "actions": [[s[0], s[2]] for s in steps], "link": src or b.get("openstates_url")}],
         }
+        settle_differ(rec, b.get("_disposition") if official_rec else finals.get(p), origin, session, official_rec)
         index[p] = len(recs)
         recs.append(rec)
         if p in book:

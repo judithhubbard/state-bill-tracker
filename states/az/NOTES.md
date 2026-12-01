@@ -163,7 +163,45 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   record names none. 2024: 257 chapters, all 257 laws, none on a bill that isn't a law, no number twice (read locally
   2026-11-30: 6 requests). 2023's list answered HTTP 500 three times that day (2023 isn't shown yet); the GitHub run tries
   again daily. data_check's CHAPTER_GAPS no longer excuses Arizona.
-- **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** the second house's committee amended it ("DPA") and the first hasn't passed it again since, or its final vote on the changes failed (HB 2022 of 2024). No conference lines in the records read. 25 in 2024 (Open States: its house attribution is rough, e.g. HB 2006's three "PASSED SENATE" lines), 21 in 2025; checked HB 2022, HB 2006 of 2024, SB 1048 of 2025.
+- **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`; redone 2026-12-01 from the
+  Legislature's own record):** apps.azleg.gov's floor actions (azleg_source.py) are the model. The second house amends a
+  bill in its Committee of the Whole ("COW" or "ADDCOW", an additional one, code "DPA"; in 2025-26 every bill whose first
+  house then had to concur had one, and a committee's DPA never came without it) and passes it on third reading
+  ("THIRD"); the first house votes to concur ("CONCUR", no roll call) and then on final passage ("FINAL", the roll call),
+  or refuses, and each house names conferees ("CONF", code "None": AssignedDate, and the report's ReportDate), after which
+  each house's "FINAL" adopts the report and passes the bill (HB 2129 of 2025: conferees April 15, report April 17, final
+  votes May 7). Steps that undo a passage: a motion to reconsider the third reading ("RECON_3RD", passed: HB 2192 of 2026,
+  "Held in Senate") or the final vote ("RECON_FNL": SB 1170 of 2026, "Held awaiting Senate Final Reading on
+  Reconsideration"), and a house asking for a passed bill back ("MOTIONRETURN", the other house granting it with a
+  "MISC" motion) unless it sends the bill again later (SB 1530 of 2025 and SB 1175 of 2026 "Held in House"; HB 2448 of
+  2025 sent again). History lines: "Senate conferees appointed", "Conference committee reported", "House reconsidered the
+  third reading", "Returned to the House at its request" / "The Senate asked the House to return the bill", "Committee of
+  the Whole: do pass amended" for ADDCOW too. `differ` is the second house when it passed the bill amended and the first
+  hasn't passed it since (or its final vote failed, or was reconsidered); `conf` when conferees were named and both
+  houses haven't passed it since; a conference bill is "passed both houses" only once each house has (the CLAUDE.md
+  trap). Each bill's FinalDisposition (on its record and the session's list) says the same in words ("Held awaiting
+  Concurrence or Conference", "Held awaiting House action on Senate amendments", "Failed in Senate on Final Reading",
+  "Held in House"): convert.py's `settle_differ()` compares the two for 2025-26 (data_check's LOOK lists any bill they
+  disagree on: none on 2026-12-01). Counts (2026-12-01, GitHub's copy): 2025 20 marked (0 in conference; before: 19,
+  missing SB 1156 and SB 1157, amended in an "ADDCOW", and wrongly SB 1530), 2026 19 (before 21: HB 2192, HB 2415, SB 1016
+  undone, SB 1170 added). Stages corrected by the same steps: SB 1175 of 2026 (stage 3 to 2: the House took it back),
+  and bills whose passage a return or reconsideration undid, then substituted (SB 1734 of 2025; HB 2112, HB 2444, HB 4027,
+  SB 1278, SB 1333, SB 1368 of 2026: stage 2 to 1). All 7 conference bills of 2025-26 reached the governor (4 signed, 3
+  vetoed), so none is marked; two of them lack one house's final vote in the record (HB 2581 and SB 1274 of 2025, signed).
+  2023-24 (Open States) has no concurrence, reconsideration or conference lines, and its "PASSED" lines without a tally are
+  motions filed under either house (HB 2006 of 2024's three "PASSED SENATE": the Senate asked for the bill back,
+  reconsidered, and never voted again). So `settle_differ()` takes the session's final dispositions, read from
+  apps.azleg.gov's bill list with the chapters (fetch_azleg.py's chapter_lists(), monthly, two requests), for each bill
+  both houses' records show passed: "awaiting concurrence" kinds mark it the second house's version, "per Conference
+  Report" in conference, and "Held in <second house>", "Failed in <second house> on Third Reading", "Held awaiting Third
+  Reading", "Substituted" leave only the first house's passage. 2023: 9 marked before, 6 after (1 in conference: SB 1518,
+  the Senate adopted the report, the House failed it and reconsidered); 2024: 25 before, 17 after. Wrong before: HB 2591,
+  SB 1309, SB 1503 of 2023 and HB 2006, SB 1050, SB 1052, SB 1180, SB 1243, SB 1447, SB 1459, SB 1665 of 2024 (passed one
+  house: the second's passage was reconsidered or taken back); and 11 bills shown as passed both houses, never sent
+  (SB 1047, SB 1139, SB 1145, SB 1334 of 2023; HB 2030, HB 2273, HB 2509, SB 1026, SB 1047, SB 1290, SB 1731 of 2024),
+  now passed one. Checked against apps.azleg.gov's own records of seven bills (2026-12-01, seven requests at the terms'
+  pace, kept only in a scratch file): SB 1047, HB 2006, SB 1050, HB 2030, HB 2023 of 2024, SB 1518, HB 2591 of 2023: all as
+  settled. The amendments (HCR, SCR) are never marked, as before; SCR 1023 of 2024 "Failed in Senate on Final Reading".
 
 - **Older years left at the governor's desk, settled (2026-11-30):** 2018-22's 4 laws from apps.azleg.gov (four requests, by hand). states/az/light.py's settle(), kept in states/az/light_outcomes_<session>.json (states/light_settle.py; states/LIGHT.md).
 - **Older years' topics (2026-12-01):** a third of the light records had none (Open States' and LegiScan's files name no
