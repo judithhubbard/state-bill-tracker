@@ -1,5 +1,250 @@
 {
  "bills": {
+  "HB1002": {
+   "day": "2019-06-04",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-04 E070 Effective on 1/1/20"
+  },
+  "HB1019": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB1025": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E085 See remarks for effective date"
+  },
+  "HB1026": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB1039": {
+   "day": "2019-05-28",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-28 E060 Effective on 9/1/19"
+  },
+  "HB1048": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB105": {
+   "day": "2019-05-24",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-24 E060 Effective on 9/1/19"
+  },
+  "HB1052": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB1053": {
+   "day": "2019-06-15",
+   "passedA": true,
+   "passedS": true,
+   "stage": 6,
+   "why": "2019-06-15 E035 Vetoed by the Governor"
+  },
+  "HB1065": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB1074": {
+   "day": "2019-05-28",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-28 E060 Effective on 9/1/19"
+  },
+  "HB1079": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB1090": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB111": {
+   "day": "2019-05-31",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-31 E040 Effective immediately"
+  },
+  "HB1112": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB1120": {
+   "day": "2019-06-15",
+   "passedA": true,
+   "passedS": true,
+   "stage": 6,
+   "why": "2019-06-15 E035 Vetoed by the Governor"
+  },
+  "HB1130": {
+   "day": "2019-06-07",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-07 E060 Effective on 9/1/19"
+  },
+  "HB1135": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB114": {
+   "day": "2019-05-16",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-16 E040 Effective immediately"
+  },
+  "HB1140": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB1143": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB1177": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB1181": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB121": {
+   "day": "2019-05-28",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-28 E060 Effective on 9/1/19"
+  },
+  "HB1215": {
+   "day": "2019-06-15",
+   "passedA": true,
+   "passedS": true,
+   "stage": 6,
+   "why": "2019-06-15 E035 Vetoed by the Governor"
+  },
+  "HB1218": {
+   "day": "2019-05-24",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-24 E040 Effective immediately"
+  },
+  "HB123": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB1241": {
+   "day": "2019-05-16",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-16 E060 Effective on 9/1/19"
+  },
+  "HB1249": {
+   "day": "2019-05-28",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-28 E060 Effective on 9/1/19"
+  },
+  "HB125": {
+   "day": "2019-05-21",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-21 E060 Effective on 9/1/19"
+  },
+  "HB1251": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB1256": {
+   "day": "2019-05-28",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-28 E060 Effective on 9/1/19"
+  },
+  "HB1262": {
+   "day": "2019-06-05",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-05 E040 Effective immediately"
+  },
+  "HB1263": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB1264": {
+   "day": "2019-05-07",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-07 E040 Effective immediately"
+  },
   "HB1304": {
    "day": "",
    "passedA": false,
@@ -7,12 +252,348 @@
    "stage": 0,
    "why": "2019-03-23 H826 Recommendations filed with the Speaker"
   },
+  "HB1306": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB1307": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB1311": {
+   "day": "2019-05-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-14 E060 Effective on 9/1/19"
+  },
+  "HB1325": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB1342": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB1351": {
+   "day": "2019-06-02",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-02 E060 Effective on 9/1/19"
+  },
+  "HB137": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB1374": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB1385": {
+   "day": "2019-05-24",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-24 E060 Effective on 9/1/19"
+  },
+  "HB1387": {
+   "day": "2019-06-06",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-06 E060 Effective on 9/1/19"
+  },
+  "HB1397": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB1399": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB1401": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB1415": {
+   "day": "2019-05-24",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-24 E060 Effective on 9/1/19"
+  },
   "HB1434": {
    "day": "",
    "passedA": false,
    "passedS": false,
    "stage": 0,
    "why": "2019-03-26 H245 Left pending in committee"
+  },
+  "HB1435": {
+   "day": "2019-06-02",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-02 E060 Effective on 9/1/19"
+  },
+  "HB1442": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB1443": {
+   "day": "2019-05-27",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-27 E060 Effective on 9/1/19"
+  },
+  "HB145": {
+   "day": "2019-05-21",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-21 E060 Effective on 9/1/19"
+  },
+  "HB1455": {
+   "day": "2019-06-07",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-07 E060 Effective on 9/1/19"
+  },
+  "HB1476": {
+   "day": "2019-05-22",
+   "passedA": true,
+   "passedS": true,
+   "stage": 6,
+   "why": "2019-05-22 E035 Vetoed by the Governor"
+  },
+  "HB1483": {
+   "day": "2019-05-27",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-27 E040 Effective immediately"
+  },
+  "HB1488": {
+   "day": "2019-05-27",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-27 E060 Effective on 9/1/19"
+  },
+  "HB1494": {
+   "day": "2019-05-24",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-24 E060 Effective on 9/1/19"
+  },
+  "HB1501": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB1505": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB1508": {
+   "day": "2019-05-24",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-24 E060 Effective on 9/1/19"
+  },
+  "HB1516": {
+   "day": "2019-06-04",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-04 E040 Effective immediately"
+  },
+  "HB1523": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB1524": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB1528": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB1542": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB1545": {
+   "day": "2019-06-15",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-15 E085 See remarks for effective date"
+  },
+  "HB1548": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB156": {
+   "day": "2019-05-25",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-25 E060 Effective on 9/1/19"
+  },
+  "HB1576": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB1592": {
+   "day": "2019-05-25",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-25 E060 Effective on 9/1/19"
+  },
+  "HB1595": {
+   "day": "2019-05-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-14 E040 Effective immediately"
+  },
+  "HB1597": {
+   "day": "2019-05-28",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-28 E040 Effective immediately"
+  },
+  "HB1605": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB162": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB1627": {
+   "day": "2019-05-23",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-23 E040 Effective immediately"
+  },
+  "HB1631": {
+   "day": "2019-06-02",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-02 E040 Effective immediately"
+  },
+  "HB1633": {
+   "day": "2019-06-02",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-02 E040 Effective immediately"
+  },
+  "HB1634": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB165": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB1661": {
+   "day": "2019-06-15",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-15 E060 Effective on 9/1/19"
+  },
+  "HB1665": {
+   "day": "2019-05-23",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-23 E040 Effective immediately"
+  },
+  "HB1667": {
+   "day": "2019-05-29",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-29 E060 Effective on 9/1/19"
   },
   "HB1672": {
    "day": "",
@@ -28,12 +609,264 @@
    "stage": 1,
    "why": "2019-05-07 H621 Laid on the table subject to call"
   },
+  "HB1674": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
   "HB1677": {
    "day": "",
    "passedA": false,
    "passedS": false,
    "stage": 1,
    "why": "2019-05-07 H621 Laid on the table subject to call"
+  },
+  "HB1678": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB1689": {
+   "day": "2019-05-23",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-23 E060 Effective on 9/1/19"
+  },
+  "HB1693": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB170": {
+   "day": "2019-06-15",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-15 E060 Effective on 9/1/19"
+  },
+  "HB1709": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB1717": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E085 See remarks for effective date"
+  },
+  "HB1735": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB1742": {
+   "day": "2019-06-15",
+   "passedA": true,
+   "passedS": true,
+   "stage": 6,
+   "why": "2019-06-15 E035 Vetoed by the Governor"
+  },
+  "HB1743": {
+   "day": "2019-06-15",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-15 E060 Effective on 9/1/19"
+  },
+  "HB1757": {
+   "day": "2019-05-29",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-29 E060 Effective on 9/1/19"
+  },
+  "HB1771": {
+   "day": "2019-06-15",
+   "passedA": true,
+   "passedS": true,
+   "stage": 6,
+   "why": "2019-06-15 E035 Vetoed by the Governor"
+  },
+  "HB1780": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB1785": {
+   "day": "2019-05-23",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-23 E060 Effective on 9/1/19"
+  },
+  "HB1789": {
+   "day": "2019-06-02",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-02 E040 Effective immediately"
+  },
+  "HB1791": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB18": {
+   "day": "2019-06-02",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-02 E200 Effective on . . . . . . . . . . . . . . ."
+  },
+  "HB1802": {
+   "day": "2019-05-17",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-17 E040 Effective immediately"
+  },
+  "HB1810": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB1815": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E070 Effective on 1/1/20"
+  },
+  "HB1824": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB1833": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB1838": {
+   "day": "2019-05-23",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-23 E060 Effective on 9/1/19"
+  },
+  "HB1854": {
+   "day": "2019-05-23",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-23 E060 Effective on 9/1/19"
+  },
+  "HB1856": {
+   "day": "2019-05-31",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-31 E060 Effective on 9/1/19"
+  },
+  "HB1869": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB1884": {
+   "day": "2019-06-02",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-02 E060 Effective on 9/1/19"
+  },
+  "HB1885": {
+   "day": "2019-06-07",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-07 E070 Effective on 1/1/20"
+  },
+  "HB1888": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB1899": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB1900": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB1901": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB191": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB1935": {
+   "day": "2019-05-23",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-23 E040 Effective immediately"
+  },
+  "HB1940": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB1944": {
+   "day": "2019-05-23",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-23 E060 Effective on 9/1/19"
   },
   "HB1948": {
    "day": "",
@@ -42,12 +875,313 @@
    "stage": 1,
    "why": "2019-05-10 H621 Laid on the table subject to call"
   },
+  "HB1953": {
+   "day": "2019-05-17",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-17 E040 Effective immediately"
+  },
   "HB1958": {
    "day": "",
    "passedA": false,
    "passedS": false,
    "stage": 0,
    "why": "2019-03-23 H826 Recommendations filed with the Speaker"
+  },
+  "HB1960": {
+   "day": "2019-05-25",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-25 E040 Effective immediately"
+  },
+  "HB1962": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB1973": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB1992": {
+   "day": "2019-06-15",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-15 E060 Effective on 9/1/19"
+  },
+  "HB1995": {
+   "day": "2019-05-17",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-17 E060 Effective on 9/1/19"
+  },
+  "HB1996": {
+   "day": "2019-05-24",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-24 E060 Effective on 9/1/19"
+  },
+  "HB2038": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB2039": {
+   "day": "2019-05-24",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-24 E060 Effective on 9/1/19"
+  },
+  "HB2041": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB2048": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB2053": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB2059": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB2060": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB2065": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB207": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB2075": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB2077": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB2079": {
+   "day": "2019-05-24",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-24 E060 Effective on 9/1/19"
+  },
+  "HB2092": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB2102": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB2103": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB2112": {
+   "day": "2019-06-15",
+   "passedA": true,
+   "passedS": true,
+   "stage": 6,
+   "why": "2019-06-15 E035 Vetoed by the Governor"
+  },
+  "HB2127": {
+   "day": "2019-05-24",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-24 E060 Effective on 9/1/19"
+  },
+  "HB2137": {
+   "day": "2019-05-23",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-23 E060 Effective on 9/1/19"
+  },
+  "HB2140": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB2159": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB2174": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB2179": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB2188": {
+   "day": "2019-06-07",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-07 E060 Effective on 9/1/19"
+  },
+  "HB2195": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB2196": {
+   "day": "2019-05-25",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-25 E060 Effective on 9/1/19"
+  },
+  "HB2199": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB2202": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB2203": {
+   "day": "2019-05-31",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-31 E040 Effective immediately"
+  },
+  "HB2205": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB2210": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB2214": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB2223": {
+   "day": "2019-05-17",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-17 E040 Effective immediately"
+  },
+  "HB2235": {
+   "day": "2019-05-24",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-24 E040 Effective immediately"
+  },
+  "HB2243": {
+   "day": "2019-05-24",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-24 E040 Effective immediately"
+  },
+  "HB2245": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB2246": {
+   "day": "2019-05-31",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-31 E060 Effective on 9/1/19"
   },
   "HB2252": {
    "day": "",
@@ -56,12 +1190,663 @@
    "stage": 0,
    "why": "2019-04-09 H245 Left pending in committee"
   },
+  "HB2255": {
+   "day": "2019-05-21",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-21 E060 Effective on 9/1/19"
+  },
+  "HB2256": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB2261": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB2263": {
+   "day": "2019-05-17",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-17 E085 See remarks for effective date"
+  },
+  "HB2271": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB2272": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB2287": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB2299": {
+   "day": "2019-06-02",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-02 E060 Effective on 9/1/19"
+  },
+  "HB2310": {
+   "day": "2019-05-21",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-21 E060 Effective on 9/1/19"
+  },
+  "HB2315": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB2318": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB2320": {
+   "day": "2019-05-29",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-29 E060 Effective on 9/1/19"
+  },
+  "HB2325": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB2326": {
+   "day": "2019-05-24",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-24 E060 Effective on 9/1/19"
+  },
+  "HB2329": {
+   "day": "2019-05-31",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-31 E085 See remarks for effective date"
+  },
+  "HB2331": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB2358": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E200 Effective on . . . . . . . . . . . . . . ."
+  },
+  "HB2362": {
+   "day": "2019-06-15",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-15 E060 Effective on 9/1/19"
+  },
+  "HB2363": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB2364": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB2380": {
+   "day": "2019-05-29",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-29 E040 Effective immediately"
+  },
+  "HB2384": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB2402": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB2410": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB2422": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB2424": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB2425": {
+   "day": "2019-05-24",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-24 E060 Effective on 9/1/19"
+  },
+  "HB2430": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB2439": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB2441": {
+   "day": "2019-06-05",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-05 E070 Effective on 1/1/20"
+  },
+  "HB2446": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB2454": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB2461": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB2475": {
+   "day": "2019-06-15",
+   "passedA": true,
+   "passedS": true,
+   "stage": 6,
+   "why": "2019-06-15 E035 Vetoed by the Governor"
+  },
+  "HB2477": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB2486": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB2502": {
+   "day": "2019-05-29",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-29 E060 Effective on 9/1/19"
+  },
+  "HB2504": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB2514": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB2524": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB2526": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB2566": {
+   "day": "2019-06-02",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-02 E040 Effective immediately"
+  },
+  "HB2570": {
+   "day": "2019-05-24",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-24 E060 Effective on 9/1/19"
+  },
+  "HB2571": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB2586": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB2587": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB2590": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB2594": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB2597": {
+   "day": "2019-05-24",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-24 E060 Effective on 9/1/19"
+  },
+  "HB26": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB2604": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E070 Effective on 1/1/20"
+  },
+  "HB2613": {
+   "day": "2019-06-04",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-04 E060 Effective on 9/1/19"
+  },
+  "HB2623": {
+   "day": "2019-05-25",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-25 E060 Effective on 9/1/19"
+  },
+  "HB2625": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB2628": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB2629": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB2633": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB2640": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB2650": {
+   "day": "2019-05-29",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-29 E040 Effective immediately"
+  },
+  "HB2660": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB2668": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB2684": {
+   "day": "2019-05-31",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-31 E060 Effective on 9/1/19"
+  },
+  "HB2697": {
+   "day": "2019-05-31",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-31 E060 Effective on 9/1/19"
+  },
+  "HB2699": {
+   "day": "2019-06-02",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-02 E060 Effective on 9/1/19"
+  },
   "HB2712": {
    "day": "",
    "passedA": false,
    "passedS": false,
    "stage": 1,
    "why": "2019-05-10 H621 Laid on the table subject to call"
+  },
+  "HB2718": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB2726": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E070 Effective on 1/1/20"
+  },
+  "HB2734": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB2755": {
+   "day": "2019-06-05",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-05 E060 Effective on 9/1/19"
+  },
+  "HB277": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB2771": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB278": {
+   "day": "2019-05-16",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-16 E060 Effective on 9/1/19"
+  },
+  "HB2780": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB2782": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB2783": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB2784": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB2790": {
+   "day": "2019-05-31",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-31 E060 Effective on 9/1/19"
+  },
+  "HB2812": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB2816": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB2828": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB2830": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB2840": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB2845": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB2846": {
+   "day": "2019-06-02",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-02 E040 Effective immediately"
+  },
+  "HB2847": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB2856": {
+   "day": "2019-06-15",
+   "passedA": true,
+   "passedS": true,
+   "stage": 6,
+   "why": "2019-06-15 E035 Vetoed by the Governor"
+  },
+  "HB2859": {
+   "day": "2019-06-05",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-05 E085 See remarks for effective date"
+  },
+  "HB2867": {
+   "day": "2019-05-29",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-29 E040 Effective immediately"
+  },
+  "HB2894": {
+   "day": "2019-06-02",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-02 E060 Effective on 9/1/19"
+  },
+  "HB2899": {
+   "day": "2019-06-02",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-02 E040 Effective immediately"
+  },
+  "HB29": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB2900": {
+   "day": "2019-05-24",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-24 E040 Effective immediately"
+  },
+  "HB2910": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB292": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
   },
   "HB2924": {
    "day": "",
@@ -77,12 +1862,670 @@
    "stage": 0,
    "why": "2019-04-04 H826 Recommendations filed with the Speaker"
   },
+  "HB294": {
+   "day": "2019-06-07",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-07 E060 Effective on 9/1/19"
+  },
+  "HB295": {
+   "day": "2019-06-02",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-02 E060 Effective on 9/1/19"
+  },
+  "HB2952": {
+   "day": "2019-05-29",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-29 E060 Effective on 9/1/19"
+  },
+  "HB2955": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB2978": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB2979": {
+   "day": "2019-05-31",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-31 E040 Effective immediately"
+  },
+  "HB2984": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB3": {
+   "day": "2019-06-12",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-12 E085 See remarks for effective date"
+  },
+  "HB3001": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB3006": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E200 Effective on . . . . . . . . . . . . . . ."
+  },
+  "HB302": {
+   "day": "2019-05-16",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-16 E060 Effective on 9/1/19"
+  },
+  "HB3029": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB303": {
+   "day": "2019-05-23",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-23 E040 Effective immediately"
+  },
+  "HB3040": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB3041": {
+   "day": "2019-06-07",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-07 E060 Effective on 9/1/19"
+  },
+  "HB3044": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB3045": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB305": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB306": {
+   "day": "2019-05-24",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-24 E060 Effective on 9/1/19"
+  },
+  "HB3070": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB3081": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB3084": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB3091": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB3094": {
+   "day": "2019-05-24",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-24 E040 Effective immediately"
+  },
+  "HB3095": {
+   "day": "2019-05-24",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-24 E040 Effective immediately"
+  },
+  "HB3100": {
+   "day": "2019-06-07",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-07 E040 Effective immediately"
+  },
+  "HB3106": {
+   "day": "2019-05-29",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-29 E060 Effective on 9/1/19"
+  },
+  "HB3122": {
+   "day": "2019-05-24",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-24 E040 Effective immediately"
+  },
+  "HB3124": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB3143": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB3145": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB3147": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB3148": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB3165": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB3193": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB3203": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB3209": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB3211": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB3217": {
+   "day": "2019-05-24",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-24 E040 Effective immediately"
+  },
+  "HB3226": {
+   "day": "2019-05-17",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-17 E060 Effective on 9/1/19"
+  },
+  "HB3227": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB3252": {
+   "day": "2019-06-15",
+   "passedA": true,
+   "passedS": true,
+   "stage": 6,
+   "why": "2019-06-15 E035 Vetoed by the Governor"
+  },
+  "HB3284": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
   "HB33": {
    "day": "",
    "passedA": false,
    "passedS": false,
    "stage": 0,
    "why": "2019-03-23 H826 Recommendations filed with the Speaker"
+  },
+  "HB3300": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB3304": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB3312": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB3314": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB3329": {
+   "day": "2019-05-29",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-29 E060 Effective on 9/1/19"
+  },
+  "HB3345": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB3356": {
+   "day": "2019-06-02",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-02 E040 Effective immediately"
+  },
+  "HB3361": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB3365": {
+   "day": "2019-06-02",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-02 E040 Effective immediately"
+  },
+  "HB3366": {
+   "day": "2019-06-15",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-15 E060 Effective on 9/1/19"
+  },
+  "HB337": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB3374": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB3384": {
+   "day": "2019-06-07",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-07 E040 Effective immediately"
+  },
+  "HB339": {
+   "day": "2019-05-24",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-24 E060 Effective on 9/1/19"
+  },
+  "HB3405": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB3420": {
+   "day": "2019-06-15",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-15 E060 Effective on 9/1/19"
+  },
+  "HB3422": {
+   "day": "2019-05-24",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-24 E040 Effective immediately"
+  },
+  "HB3435": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB3436": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB3441": {
+   "day": "2019-05-31",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-31 E060 Effective on 9/1/19"
+  },
+  "HB3442": {
+   "day": "2019-05-29",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-29 E040 Effective immediately"
+  },
+  "HB3460": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB347": {
+   "day": "2019-05-24",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-24 E040 Effective immediately"
+  },
+  "HB3475": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB3490": {
+   "day": "2019-06-15",
+   "passedA": true,
+   "passedS": true,
+   "stage": 6,
+   "why": "2019-06-15 E035 Vetoed by the Governor"
+  },
+  "HB3503": {
+   "day": "2019-06-15",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-15 E040 Effective immediately"
+  },
+  "HB3529": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB3540": {
+   "day": "2019-06-05",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-05 E060 Effective on 9/1/19"
+  },
+  "HB3542": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB3552": {
+   "day": "2019-06-02",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-02 E060 Effective on 9/1/19"
+  },
+  "HB3598": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB3603": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB3616": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB3630": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB3635": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB3650": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB3655": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB3656": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB3663": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB3668": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB3671": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB37": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB3703": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB3706": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB3716": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB374": {
+   "day": "2019-05-24",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-24 E060 Effective on 9/1/19"
+  },
+  "HB3745": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E085 See remarks for effective date"
+  },
+  "HB3753": {
+   "day": "2019-06-02",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-02 E040 Effective immediately"
+  },
+  "HB3760": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB3771": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB3780": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
   },
   "HB3781": {
    "day": "",
@@ -91,12 +2534,250 @@
    "stage": 0,
    "why": "2019-03-26 H826 Recommendations filed with the Speaker"
   },
+  "HB380": {
+   "day": "2019-05-24",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-24 E060 Effective on 9/1/19"
+  },
+  "HB3800": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB3803": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB3855": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB3863": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB387": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB3875": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB391": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB3910": {
+   "day": "2019-06-15",
+   "passedA": true,
+   "passedS": true,
+   "stage": 6,
+   "why": "2019-06-15 E035 Vetoed by the Governor"
+  },
+  "HB392": {
+   "day": "2019-05-24",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-24 E060 Effective on 9/1/19"
+  },
+  "HB3934": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB3965": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB3980": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
   "HB4011": {
    "day": "",
    "passedA": false,
    "passedS": false,
    "stage": 0,
    "why": "2019-04-15 H826 Recommendations filed with the Speaker"
+  },
+  "HB4032": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB405": {
+   "day": "2019-05-24",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-24 E060 Effective on 9/1/19"
+  },
+  "HB406": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB4071": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB4120": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB4129": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB4130": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB4150": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB4157": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB4170": {
+   "day": "2019-06-07",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-07 E060 Effective on 9/1/19"
+  },
+  "HB4172": {
+   "day": "2019-06-07",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-07 E200 Effective on . . . . . . . . . . . . . . ."
+  },
+  "HB4173": {
+   "day": "2019-06-07",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-07 E200 Effective on . . . . . . . . . . . . . . ."
+  },
+  "HB4174": {
+   "day": "2019-05-29",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-29 E200 Effective on . . . . . . . . . . . . . . ."
+  },
+  "HB4179": {
+   "day": "2019-06-07",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-07 E040 Effective immediately"
+  },
+  "HB4181": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB4182": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB4195": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB4205": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB4211": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB4236": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB4258": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
   },
   "HB4264": {
    "day": "",
@@ -105,12 +2786,173 @@
    "stage": 0,
    "why": "2019-04-16 H826 Recommendations filed with the Speaker"
   },
+  "HB4289": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB4298": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB4342": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB4347": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB4350": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB4390": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E085 See remarks for effective date"
+  },
+  "HB440": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
   "HB4424": {
    "day": "",
    "passedA": false,
    "passedS": false,
    "stage": 0,
    "why": "2019-04-15 H826 Recommendations filed with the Speaker"
+  },
+  "HB4428": {
+   "day": "2019-06-15",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-15 E060 Effective on 9/1/19"
+  },
+  "HB4429": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB446": {
+   "day": "2019-05-25",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-25 E060 Effective on 9/1/19"
+  },
+  "HB4465": {
+   "day": "2019-05-31",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-31 E060 Effective on 9/1/19"
+  },
+  "HB4468": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB448": {
+   "day": "2019-06-15",
+   "passedA": true,
+   "passedS": true,
+   "stage": 6,
+   "why": "2019-06-15 E035 Vetoed by the Governor"
+  },
+  "HB4531": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB4533": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB4541": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB4542": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB4548": {
+   "day": "2019-06-02",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-02 E040 Effective immediately"
+  },
+  "HB4611": {
+   "day": "2019-06-05",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-05 E085 See remarks for effective date"
+  },
+  "HB4614": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB4628": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB4629": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB463": {
+   "day": "2019-06-15",
+   "passedA": true,
+   "passedS": true,
+   "stage": 6,
+   "why": "2019-06-15 E035 Vetoed by the Governor"
   },
   "HB4630": {
    "day": "",
@@ -133,12 +2975,82 @@
    "stage": 0,
    "why": "2019-04-16 H826 Recommendations filed with the Speaker"
   },
+  "HB4636": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB4637": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB4639": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB4640": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB4643": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB4644": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB4645": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB4646": {
+   "day": "2019-06-07",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-07 E040 Effective immediately"
+  },
   "HB4647": {
    "day": "",
    "passedA": false,
    "passedS": false,
    "stage": 0,
    "why": "2019-04-15 H826 Recommendations filed with the Speaker"
+  },
+  "HB4650": {
+   "day": "2019-05-24",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-24 E040 Effective immediately"
+  },
+  "HB4651": {
+   "day": "2019-05-24",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-24 E040 Effective immediately"
   },
   "HB4652": {
    "day": "",
@@ -147,12 +3059,61 @@
    "stage": 2,
    "why": "2019-05-06 S800 Received from the House"
   },
+  "HB4659": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB4660": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB4661": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB4662": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB4663": {
+   "day": "2019-06-07",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-07 E060 Effective on 9/1/19"
+  },
+  "HB4666": {
+   "day": "2019-06-07",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-07 E060 Effective on 9/1/19"
+  },
   "HB4667": {
    "day": "",
    "passedA": true,
    "passedS": false,
    "stage": 2,
    "why": "2019-05-22 S400 Placed on intent calendar"
+  },
+  "HB4668": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
   },
   "HB4670": {
    "day": "",
@@ -161,12 +3122,54 @@
    "stage": 2,
    "why": "2019-05-06 S800 Received from the House"
   },
+  "HB4674": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB4675": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB4676": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB4679": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB4680": {
+   "day": "2019-06-07",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-07 E040 Effective immediately"
+  },
   "HB4681": {
    "day": "",
    "passedA": true,
    "passedS": false,
    "stage": 2,
    "why": "2019-05-06 S800 Received from the House"
+  },
+  "HB4683": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
   },
   "HB4685": {
    "day": "",
@@ -175,12 +3178,68 @@
    "stage": 1,
    "why": "2019-05-07 H621 Laid on the table subject to call"
   },
+  "HB4690": {
+   "day": "2019-06-02",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-02 E040 Effective immediately"
+  },
+  "HB4691": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB4692": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB4697": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB4698": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
   "HB4701": {
    "day": "",
    "passedA": true,
    "passedS": false,
    "stage": 2,
    "why": "2019-05-06 S800 Received from the House"
+  },
+  "HB4702": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB4703": {
+   "day": "2019-06-15",
+   "passedA": true,
+   "passedS": true,
+   "stage": 6,
+   "why": "2019-06-15 E035 Vetoed by the Governor"
+  },
+  "HB4704": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
   },
   "HB4707": {
    "day": "",
@@ -196,12 +3255,33 @@
    "stage": 0,
    "why": "2019-05-05 H410 Comm. report sent to Local & Consent Calendar"
   },
+  "HB4709": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB4710": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
   "HB4711": {
    "day": "",
    "passedA": true,
    "passedS": false,
    "stage": 2,
    "why": "2019-05-08 H826 Recommendations filed with the Speaker"
+  },
+  "HB4712": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
   },
   "HB4713": {
    "day": "",
@@ -210,6 +3290,20 @@
    "stage": 1,
    "why": "2019-05-10 H621 Laid on the table subject to call"
   },
+  "HB4714": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB4720": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
   "HB4722": {
    "day": "",
    "passedA": true,
@@ -217,12 +3311,40 @@
    "stage": 2,
    "why": "2019-05-08 H826 Recommendations filed with the Speaker"
   },
+  "HB4725": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB4728": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB4730": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E070 Effective on 1/1/20"
+  },
   "HB4732": {
    "day": "",
    "passedA": false,
    "passedS": false,
    "stage": 0,
    "why": "2019-05-16 H826 Recommendations filed with the Speaker"
+  },
+  "HB4734": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
   },
   "HB4737": {
    "day": "",
@@ -238,6 +3360,13 @@
    "stage": 0,
    "why": "2019-05-23 H826 Recommendations filed with the Speaker"
   },
+  "HB4744": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
   "HB4746": {
    "day": "",
    "passedA": false,
@@ -252,12 +3381,26 @@
    "stage": 2,
    "why": "2019-05-26 H806 Senate passage as amended reported"
   },
+  "HB4749": {
+   "day": "2019-06-15",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-15 E085 See remarks for effective date"
+  },
   "HB4750": {
    "day": "",
    "passedA": false,
    "passedS": false,
    "stage": 0,
    "why": "2019-05-27 H826 Recommendations filed with the Speaker"
+  },
+  "HB4754": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
   },
   "HB4759": {
    "day": "",
@@ -280,6 +3423,13 @@
    "stage": 0,
    "why": "2019-05-23 H826 Recommendations filed with the Speaker"
   },
+  "HB4762": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
   "HB4763": {
    "day": "",
    "passedA": false,
@@ -294,12 +3444,523 @@
    "stage": 0,
    "why": "2019-05-24 H826 Recommendations filed with the Speaker"
   },
+  "HB4765": {
+   "day": "2019-06-07",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-07 E040 Effective immediately"
+  },
+  "HB492": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E085 See remarks for effective date"
+  },
+  "HB496": {
+   "day": "2019-06-15",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-15 E040 Effective immediately"
+  },
+  "HB5": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB51": {
+   "day": "2019-06-15",
+   "passedA": true,
+   "passedS": true,
+   "stage": 6,
+   "why": "2019-06-15 E035 Vetoed by the Governor"
+  },
+  "HB510": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB515": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB519": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB531": {
+   "day": "2019-06-02",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-02 E060 Effective on 9/1/19"
+  },
+  "HB539": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB541": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB547": {
+   "day": "2019-05-16",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-16 E060 Effective on 9/1/19"
+  },
+  "HB548": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB555": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB587": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB6": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB61": {
+   "day": "2019-05-07",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-07 E060 Effective on 9/1/19"
+  },
+  "HB616": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB621": {
+   "day": "2019-05-25",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-25 E060 Effective on 9/1/19"
+  },
+  "HB643": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB65": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB674": {
+   "day": "2019-05-28",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-28 E060 Effective on 9/1/19"
+  },
+  "HB684": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB685": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB687": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB69": {
+   "day": "2019-06-15",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-15 E070 Effective on 1/1/20"
+  },
+  "HB693": {
+   "day": "2019-05-25",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-25 E060 Effective on 9/1/19"
+  },
+  "HB695": {
+   "day": "2019-05-24",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-24 E060 Effective on 9/1/19"
+  },
+  "HB696": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB70": {
+   "day": "2019-06-15",
+   "passedA": true,
+   "passedS": true,
+   "stage": 6,
+   "why": "2019-06-15 E035 Vetoed by the Governor"
+  },
+  "HB706": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB71": {
+   "day": "2019-05-24",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-24 E040 Effective immediately"
+  },
+  "HB714": {
+   "day": "2019-06-02",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-02 E040 Effective immediately"
+  },
+  "HB72": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB720": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB766": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB770": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB799": {
+   "day": "2019-05-24",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-24 E060 Effective on 9/1/19"
+  },
+  "HB8": {
+   "day": "2019-06-04",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-04 E060 Effective on 9/1/19"
+  },
+  "HB80": {
+   "day": "2019-06-02",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-02 E060 Effective on 9/1/19"
+  },
+  "HB803": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB807": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "HB811": {
+   "day": "2019-05-24",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-24 E040 Effective immediately"
+  },
+  "HB819": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB823": {
+   "day": "2019-06-02",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-02 E060 Effective on 9/1/19"
+  },
+  "HB833": {
+   "day": "2019-05-25",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-25 E060 Effective on 9/1/19"
+  },
+  "HB853": {
+   "day": "2019-05-24",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-24 E040 Effective immediately"
+  },
+  "HB864": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB866": {
+   "day": "2019-06-02",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-02 E040 Effective immediately"
+  },
+  "HB869": {
+   "day": "2019-05-28",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-28 E060 Effective on 9/1/19"
+  },
+  "HB872": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB88": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB883": {
+   "day": "2019-05-28",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-28 E060 Effective on 9/1/19"
+  },
+  "HB884": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB888": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB892": {
+   "day": "2019-05-21",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-21 E060 Effective on 9/1/19"
+  },
+  "HB902": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "HB906": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB914": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E085 See remarks for effective date"
+  },
+  "HB917": {
+   "day": "2019-05-24",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-24 E060 Effective on 9/1/19"
+  },
+  "HB918": {
+   "day": "2019-06-02",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-02 E070 Effective on 1/1/20"
+  },
   "HB925": {
    "day": "",
    "passedA": false,
    "passedS": false,
    "stage": 1,
    "why": "2019-04-26 H621 Laid on the table subject to call"
+  },
+  "HB929": {
+   "day": "2019-06-15",
+   "passedA": true,
+   "passedS": true,
+   "stage": 6,
+   "why": "2019-06-15 E035 Vetoed by the Governor"
+  },
+  "HB93": {
+   "day": "2019-06-15",
+   "passedA": true,
+   "passedS": true,
+   "stage": 6,
+   "why": "2019-06-15 E035 Vetoed by the Governor"
+  },
+  "HB933": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB961": {
+   "day": "2019-06-02",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-02 E040 Effective immediately"
+  },
+  "HB963": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "HB965": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "HB979": {
+   "day": "2019-05-25",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-25 E060 Effective on 9/1/19"
+  },
+  "HB986": {
+   "day": "2019-05-24",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-24 E040 Effective immediately"
+  },
+  "HB994": {
+   "day": "2019-06-15",
+   "passedA": true,
+   "passedS": true,
+   "stage": 6,
+   "why": "2019-06-15 E035 Vetoed by the Governor"
+  },
+  "SB1012": {
+   "day": "2019-05-20",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-20 E060 Effective on 9/1/19"
+  },
+  "SB1024": {
+   "day": "2019-06-04",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-04 E060 Effective on 9/1/19"
+  },
+  "SB1038": {
+   "day": "2019-05-31",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-31 E060 Effective on 9/1/19"
   },
   "SB1043": {
    "day": "",
@@ -308,12 +3969,215 @@
    "stage": 0,
    "why": "2019-04-02 S826 Recommendations filed with the Senate"
   },
+  "SB1055": {
+   "day": "2019-05-22",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-22 E060 Effective on 9/1/19"
+  },
+  "SB1056": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "SB1063": {
+   "day": "2019-05-31",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-31 E060 Effective on 9/1/19"
+  },
+  "SB1066": {
+   "day": "2019-05-20",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-20 E040 Effective immediately"
+  },
+  "SB1082": {
+   "day": "2019-06-04",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-04 E200 Effective on . . . . . . . . . . . . . . ."
+  },
+  "SB1091": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "SB1096": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "SB11": {
+   "day": "2019-06-06",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-06 E040 Effective immediately"
+  },
+  "SB1113": {
+   "day": "2019-05-31",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-31 E040 Effective immediately"
+  },
+  "SB1125": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
   "SB1126": {
    "day": "",
    "passedA": false,
    "passedS": false,
    "stage": 0,
    "why": "2019-04-02 S826 Recommendations filed with the Senate"
+  },
+  "SB1138": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "SB1151": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "SB1152": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "SB1180": {
+   "day": "2019-06-07",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-07 E060 Effective on 9/1/19"
+  },
+  "SB12": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "SB1210": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "SB1213": {
+   "day": "2019-05-20",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-20 E040 Effective immediately"
+  },
+  "SB1219": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "SB1230": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "SB1232": {
+   "day": "2019-06-04",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-04 E060 Effective on 9/1/19"
+  },
+  "SB124": {
+   "day": "2019-05-27",
+   "passedA": true,
+   "passedS": true,
+   "stage": 6,
+   "why": "2019-05-27 E035 Vetoed by the Governor"
+  },
+  "SB1258": {
+   "day": "2019-05-22",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-22 E060 Effective on 9/1/19"
+  },
+  "SB1264": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "SB1268": {
+   "day": "2019-06-04",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-04 E060 Effective on 9/1/19"
+  },
+  "SB1303": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "SB1306": {
+   "day": "2019-05-28",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-28 E040 Effective immediately"
+  },
+  "SB1319": {
+   "day": "2019-06-15",
+   "passedA": true,
+   "passedS": true,
+   "stage": 6,
+   "why": "2019-06-15 E035 Vetoed by the Governor"
+  },
+  "SB1324": {
+   "day": "2019-06-04",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-04 E040 Effective immediately"
+  },
+  "SB1336": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E085 See remarks for effective date"
   },
   "SB1371": {
    "day": "",
@@ -322,12 +4186,54 @@
    "stage": 0,
    "why": "2019-04-09 S275 Left pending in committee"
   },
+  "SB1378": {
+   "day": "2019-05-20",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-20 E040 Effective immediately"
+  },
   "SB1392": {
    "day": "",
    "passedA": false,
    "passedS": false,
    "stage": 0,
    "why": "2019-04-24 S275 Left pending in committee"
+  },
+  "SB1397": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E200 Effective on . . . . . . . . . . . . . . ."
+  },
+  "SB1413": {
+   "day": "2019-05-28",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-28 E060 Effective on 9/1/19"
+  },
+  "SB1414": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "SB1420": {
+   "day": "2019-05-28",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-28 E060 Effective on 9/1/19"
+  },
+  "SB1422": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
   },
   "SB1424": {
    "day": "",
@@ -343,12 +4249,383 @@
    "stage": 0,
    "why": "2019-03-14 S070 Referred to Transportation"
   },
+  "SB1441": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "SB1443": {
+   "day": "2019-05-20",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-20 E060 Effective on 9/1/19"
+  },
+  "SB1450": {
+   "day": "2019-06-04",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-04 E060 Effective on 9/1/19"
+  },
+  "SB1474": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "SB1476": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "SB1519": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "SB1525": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "SB1531": {
+   "day": "2019-06-02",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-02 E060 Effective on 9/1/19"
+  },
+  "SB1545": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "SB1564": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "SB1593": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "SB1621": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "SB1636": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "SB1640": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "SB1679": {
+   "day": "2019-06-04",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-04 E060 Effective on 9/1/19"
+  },
+  "SB1680": {
+   "day": "2019-06-04",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-04 E040 Effective immediately"
+  },
+  "SB1682": {
+   "day": "2019-06-04",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-04 E040 Effective immediately"
+  },
+  "SB1700": {
+   "day": "2019-06-02",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-02 E060 Effective on 9/1/19"
+  },
+  "SB1720": {
+   "day": "2019-05-28",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-28 E060 Effective on 9/1/19"
+  },
+  "SB1742": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "SB1751": {
+   "day": "2019-05-31",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-31 E040 Effective immediately"
+  },
+  "SB1754": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "SB1778": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "SB1794": {
+   "day": "2019-05-22",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-22 E060 Effective on 9/1/19"
+  },
+  "SB1801": {
+   "day": "2019-06-07",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-07 E060 Effective on 9/1/19"
+  },
+  "SB1802": {
+   "day": "2019-05-28",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-28 E060 Effective on 9/1/19"
+  },
+  "SB1804": {
+   "day": "2019-06-05",
+   "passedA": true,
+   "passedS": true,
+   "stage": 6,
+   "why": "2019-06-05 E035 Vetoed by the Governor"
+  },
+  "SB1819": {
+   "day": "2019-05-22",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-22 E040 Effective immediately"
+  },
+  "SB1820": {
+   "day": "2019-05-27",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-27 E060 Effective on 9/1/19"
+  },
+  "SB1821": {
+   "day": "2019-05-28",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-28 E060 Effective on 9/1/19"
+  },
+  "SB1822": {
+   "day": "2019-06-04",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-04 E060 Effective on 9/1/19"
+  },
+  "SB1823": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "SB1824": {
+   "day": "2019-06-04",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-04 E040 Effective immediately"
+  },
+  "SB1828": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "SB1834": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "SB1852": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "SB1859": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "SB1876": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
   "SB1889": {
    "day": "",
    "passedA": false,
    "passedS": false,
    "stage": 0,
    "why": "2019-04-17 S826 Recommendations filed with the Senate"
+  },
+  "SB1915": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "SB194": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E085 See remarks for effective date"
+  },
+  "SB1943": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "SB1947": {
+   "day": "2019-06-04",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-04 E060 Effective on 9/1/19"
+  },
+  "SB195": {
+   "day": "2019-06-04",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-04 E070 Effective on 1/1/20"
+  },
+  "SB1959": {
+   "day": "2019-05-21",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-21 E040 Effective immediately"
+  },
+  "SB1978": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "SB198": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E200 Effective on . . . . . . . . . . . . . . ."
+  },
+  "SB1995": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "SB2": {
+   "day": "2019-06-12",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-12 E085 See remarks for effective date"
+  },
+  "SB20": {
+   "day": "2019-06-04",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-04 E060 Effective on 9/1/19"
+  },
+  "SB201": {
+   "day": "2019-06-04",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-04 E060 Effective on 9/1/19"
+  },
+  "SB2011": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "SB2015": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "SB2024": {
+   "day": "2019-05-20",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-20 E040 Effective immediately"
   },
   "SB2041": {
    "day": "",
@@ -357,12 +4634,229 @@
    "stage": 0,
    "why": "2019-05-03 S826 Recommendations filed with the Senate"
   },
+  "SB207": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
   "SB2071": {
    "day": "",
    "passedA": false,
    "passedS": false,
    "stage": 0,
    "why": "2019-04-18 S826 Recommendations filed with the Senate"
+  },
+  "SB2075": {
+   "day": "2019-06-04",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-04 E040 Effective immediately"
+  },
+  "SB2083": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "SB21": {
+   "day": "2019-06-07",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-07 E060 Effective on 9/1/19"
+  },
+  "SB2100": {
+   "day": "2019-05-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-14 E040 Effective immediately"
+  },
+  "SB2119": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E085 See remarks for effective date"
+  },
+  "SB212": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E085 See remarks for effective date"
+  },
+  "SB2128": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "SB2143": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "SB2151": {
+   "day": "2019-06-04",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-04 E060 Effective on 9/1/19"
+  },
+  "SB2156": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "SB22": {
+   "day": "2019-06-07",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-07 E060 Effective on 9/1/19"
+  },
+  "SB2208": {
+   "day": "2019-06-04",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-04 E040 Effective immediately"
+  },
+  "SB2212": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "SB2215": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "SB2223": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "SB2224": {
+   "day": "2019-06-04",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-04 E060 Effective on 9/1/19"
+  },
+  "SB2245": {
+   "day": "2019-05-22",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-22 E040 Effective immediately"
+  },
+  "SB2248": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "SB228": {
+   "day": "2019-05-31",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-31 E040 Effective immediately"
+  },
+  "SB2293": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "SB2315": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "SB232": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "SB2330": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E200 Effective on . . . . . . . . . . . . . . ."
+  },
+  "SB234": {
+   "day": "2019-05-07",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-07 E060 Effective on 9/1/19"
+  },
+  "SB235": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "SB2390": {
+   "day": "2019-05-20",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-20 E060 Effective on 9/1/19"
+  },
+  "SB24": {
+   "day": "2019-06-07",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-07 E060 Effective on 9/1/19"
+  },
+  "SB241": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "SB2410": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "SB2432": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
   },
   "SB2442": {
    "day": "",
@@ -371,6 +4865,13 @@
    "stage": 0,
    "why": "2019-04-17 S826 Recommendations filed with the Senate"
   },
+  "SB2445": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
   "SB2446": {
    "day": "",
    "passedA": false,
@@ -378,12 +4879,33 @@
    "stage": 1,
    "why": "2019-05-09 S401 Not again placed on intent calendar"
   },
+  "SB2448": {
+   "day": "2019-06-04",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-04 E040 Effective immediately"
+  },
+  "SB2449": {
+   "day": "2019-05-28",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-28 E040 Effective immediately"
+  },
   "SB2450": {
    "day": "",
    "passedA": false,
    "passedS": false,
    "stage": 0,
    "why": "2019-04-17 S826 Recommendations filed with the Senate"
+  },
+  "SB2452": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E045 Effective on adoption of const. amendment"
   },
   "SB2453": {
    "day": "",
@@ -398,6 +4920,13 @@
    "passedS": false,
    "stage": 0,
    "why": "2019-05-03 S826 Recommendations filed with the Senate"
+  },
+  "SB2456": {
+   "day": "2019-06-15",
+   "passedA": true,
+   "passedS": true,
+   "stage": 6,
+   "why": "2019-06-15 E035 Vetoed by the Governor"
   },
   "SB2457": {
    "day": "",
@@ -546,6 +5075,13 @@
    "stage": 0,
    "why": "2019-03-28 S825 Transmitted to the Governor"
   },
+  "SB2481": {
+   "day": "2019-05-28",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-28 E040 Effective immediately"
+  },
   "SB2482": {
    "day": "",
    "passedA": false,
@@ -637,12 +5173,26 @@
    "stage": 0,
    "why": "2019-04-01 S080 Referred to Intergovernmental Relations"
   },
+  "SB25": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
   "SB2500": {
    "day": "",
    "passedA": false,
    "passedS": false,
    "stage": 1,
    "why": "2019-04-23 S855 Committee report printed and distributed"
+  },
+  "SB2502": {
+   "day": "2019-06-04",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-04 E040 Effective immediately"
   },
   "SB2505": {
    "day": "",
@@ -714,6 +5264,13 @@
    "stage": 1,
    "why": "2019-05-10 S826 Recommendations filed with the Senate"
   },
+  "SB2517": {
+   "day": "2019-05-28",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-28 E040 Effective immediately"
+  },
   "SB2518": {
    "day": "",
    "passedA": false,
@@ -735,6 +5292,13 @@
    "stage": 1,
    "why": "2019-05-10 S826 Recommendations filed with the Senate"
   },
+  "SB2521": {
+   "day": "2019-05-20",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-20 E040 Effective immediately"
+  },
   "SB2522": {
    "day": "",
    "passedA": false,
@@ -749,6 +5313,20 @@
    "stage": 1,
    "why": "2019-05-10 S826 Recommendations filed with the Senate"
   },
+  "SB2524": {
+   "day": "2019-05-20",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-20 E040 Effective immediately"
+  },
+  "SB2527": {
+   "day": "2019-05-28",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-28 E040 Effective immediately"
+  },
   "SB2528": {
    "day": "",
    "passedA": false,
@@ -762,6 +5340,13 @@
    "passedS": false,
    "stage": 0,
    "why": "2019-05-10 S826 Recommendations filed with the Senate"
+  },
+  "SB2531": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E070 Effective on 1/1/20"
   },
   "SB2532": {
    "day": "",
@@ -875,6 +5460,20 @@
    "stage": 0,
    "why": "2019-05-23 S826 Recommendations filed with the Senate"
   },
+  "SB2551": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "SB2552": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E085 See remarks for effective date"
+  },
   "SB2554": {
    "day": "",
    "passedA": false,
@@ -889,6 +5488,279 @@
    "stage": 0,
    "why": "2019-05-25 S826 Recommendations filed with the Senate"
   },
+  "SB2558": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "SB282": {
+   "day": "2019-06-04",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-04 E060 Effective on 9/1/19"
+  },
+  "SB284": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "SB285": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "SB289": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "SB31": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "SB317": {
+   "day": "2019-05-31",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-31 E060 Effective on 9/1/19"
+  },
+  "SB319": {
+   "day": "2019-05-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-14 E040 Effective immediately"
+  },
+  "SB339": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "SB340": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "SB341": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "SB346": {
+   "day": "2019-06-15",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-15 E070 Effective on 1/1/20"
+  },
+  "SB355": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "SB357": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "SB362": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "SB37": {
+   "day": "2019-06-07",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-07 E040 Effective immediately"
+  },
+  "SB372": {
+   "day": "2019-06-07",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-07 E040 Effective immediately"
+  },
+  "SB38": {
+   "day": "2019-06-15",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-15 E060 Effective on 9/1/19"
+  },
+  "SB384": {
+   "day": "2019-06-07",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-07 E060 Effective on 9/1/19"
+  },
+  "SB390": {
+   "day": "2019-06-15",
+   "passedA": true,
+   "passedS": true,
+   "stage": 6,
+   "why": "2019-06-15 E035 Vetoed by the Governor"
+  },
+  "SB401": {
+   "day": "2019-06-04",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-04 E040 Effective immediately"
+  },
+  "SB405": {
+   "day": "2019-06-07",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-07 E060 Effective on 9/1/19"
+  },
+  "SB416": {
+   "day": "2019-05-20",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-20 E040 Effective immediately"
+  },
+  "SB435": {
+   "day": "2019-05-31",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-31 E040 Effective immediately"
+  },
+  "SB437": {
+   "day": "2019-06-07",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-07 E060 Effective on 9/1/19"
+  },
+  "SB440": {
+   "day": "2019-05-22",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-22 E060 Effective on 9/1/19"
+  },
+  "SB442": {
+   "day": "2019-05-31",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-31 E060 Effective on 9/1/19"
+  },
+  "SB443": {
+   "day": "2019-06-04",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-04 E040 Effective immediately"
+  },
+  "SB450": {
+   "day": "2019-04-25",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-04-25 E060 Effective on 9/1/19"
+  },
+  "SB475": {
+   "day": "2019-06-07",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-07 E040 Effective immediately"
+  },
+  "SB476": {
+   "day": "2019-06-04",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-04 E060 Effective on 9/1/19"
+  },
+  "SB479": {
+   "day": "2019-06-07",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-07 E040 Effective immediately"
+  },
+  "SB483": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "SB494": {
+   "day": "2019-06-05",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-05 E060 Effective on 9/1/19"
+  },
+  "SB497": {
+   "day": "2019-05-20",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-20 E060 Effective on 9/1/19"
+  },
+  "SB500": {
+   "day": "2019-06-06",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-06 E085 See remarks for effective date"
+  },
+  "SB504": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "SB520": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "SB522": {
+   "day": "2019-06-04",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-04 E040 Effective immediately"
+  },
   "SB528": {
    "day": "",
    "passedA": false,
@@ -896,12 +5768,313 @@
    "stage": 0,
    "why": "2019-03-22 S826 Recommendations filed with the Senate"
   },
+  "SB530": {
+   "day": "2019-06-07",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-07 E060 Effective on 9/1/19"
+  },
+  "SB533": {
+   "day": "2019-05-07",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-07 E060 Effective on 9/1/19"
+  },
+  "SB536": {
+   "day": "2019-05-27",
+   "passedA": true,
+   "passedS": true,
+   "stage": 6,
+   "why": "2019-05-27 E035 Vetoed by the Governor"
+  },
+  "SB537": {
+   "day": "2019-05-01",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-01 E040 Effective immediately"
+  },
+  "SB54": {
+   "day": "2019-06-07",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-07 E040 Effective immediately"
+  },
+  "SB548": {
+   "day": "2019-06-07",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-07 E060 Effective on 9/1/19"
+  },
+  "SB557": {
+   "day": "2019-06-02",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-02 E040 Effective immediately"
+  },
+  "SB560": {
+   "day": "2019-06-15",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-15 E060 Effective on 9/1/19"
+  },
+  "SB562": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "SB568": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "SB569": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
   "SB578": {
    "day": "",
    "passedA": false,
    "passedS": false,
    "stage": 0,
    "why": "2019-04-18 S826 Recommendations filed with the Senate"
+  },
+  "SB579": {
+   "day": "2019-05-31",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-31 E070 Effective on 1/1/20"
+  },
+  "SB58": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "SB586": {
+   "day": "2019-05-22",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-22 E060 Effective on 9/1/19"
+  },
+  "SB590": {
+   "day": "2019-05-20",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-20 E060 Effective on 9/1/19"
+  },
+  "SB592": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "SB604": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "SB606": {
+   "day": "2019-05-07",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-07 E060 Effective on 9/1/19"
+  },
+  "SB608": {
+   "day": "2019-06-07",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-07 E060 Effective on 9/1/19"
+  },
+  "SB616": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E085 See remarks for effective date"
+  },
+  "SB619": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "SB625": {
+   "day": "2019-05-07",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-07 E060 Effective on 9/1/19"
+  },
+  "SB627": {
+   "day": "2019-05-07",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-07 E060 Effective on 9/1/19"
+  },
+  "SB632": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "SB633": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "SB667": {
+   "day": "2019-06-15",
+   "passedA": true,
+   "passedS": true,
+   "stage": 6,
+   "why": "2019-06-15 E035 Vetoed by the Governor"
+  },
+  "SB668": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "SB669": {
+   "day": "2019-05-20",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-20 E040 Effective immediately"
+  },
+  "SB688": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "SB698": {
+   "day": "2019-06-02",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-02 E060 Effective on 9/1/19"
+  },
+  "SB7": {
+   "day": "2019-06-13",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-13 E085 See remarks for effective date"
+  },
+  "SB700": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "SB706": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "SB709": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E200 Effective on . . . . . . . . . . . . . . ."
+  },
+  "SB71": {
+   "day": "2019-06-04",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-04 E060 Effective on 9/1/19"
+  },
+  "SB711": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "SB712": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "SB72": {
+   "day": "2019-05-20",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-20 E060 Effective on 9/1/19"
+  },
+  "SB726": {
+   "day": "2019-04-25",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-04-25 E060 Effective on 9/1/19"
+  },
+  "SB733": {
+   "day": "2019-06-04",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-04 E040 Effective immediately"
+  },
+  "SB748": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "SB750": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "SB755": {
+   "day": "2019-05-22",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-22 E040 Effective immediately"
   },
   "SB768": {
    "day": "",
@@ -923,6 +6096,181 @@
    "passedS": false,
    "stage": 0,
    "why": "2019-03-22 S826 Recommendations filed with the Senate"
+  },
+  "SB772": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "SB781": {
+   "day": "2019-06-02",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-02 E060 Effective on 9/1/19"
+  },
+  "SB799": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E085 See remarks for effective date"
+  },
+  "SB8": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "SB812": {
+   "day": "2019-05-07",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-07 E040 Effective immediately"
+  },
+  "SB815": {
+   "day": "2019-06-15",
+   "passedA": true,
+   "passedS": true,
+   "stage": 6,
+   "why": "2019-06-15 E035 Vetoed by the Governor"
+  },
+  "SB819": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "SB822": {
+   "day": "2019-05-31",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-31 E040 Effective immediately"
+  },
+  "SB869": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E040 Effective immediately"
+  },
+  "SB871": {
+   "day": "2019-05-22",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-22 E040 Effective immediately"
+  },
+  "SB891": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E085 See remarks for effective date"
+  },
+  "SB902": {
+   "day": "2019-06-14",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-14 E060 Effective on 9/1/19"
+  },
+  "SB911": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "SB916": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "SB925": {
+   "day": "2019-05-20",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-20 E060 Effective on 9/1/19"
+  },
+  "SB942": {
+   "day": "2019-06-04",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-04 E060 Effective on 9/1/19"
+  },
+  "SB948": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "SB962": {
+   "day": "2019-06-15",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-15 E060 Effective on 9/1/19"
+  },
+  "SB969": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E040 Effective immediately"
+  },
+  "SB976": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "SB979": {
+   "day": "2019-05-25",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-05-25 E040 Effective immediately"
+  },
+  "SB982": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "SB986": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "SB988": {
+   "day": "2019-06-10",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-06-10 E060 Effective on 9/1/19"
+  },
+  "SB999": {
+   "day": "2019-04-25",
+   "passedA": true,
+   "passedS": true,
+   "stage": 5,
+   "why": "2019-04-25 E060 Effective on 9/1/19"
   }
  },
  "source": "the Texas Legislature's bill histories (ftp.legis.state.tx.us/bills/<session>/billhistory/)"

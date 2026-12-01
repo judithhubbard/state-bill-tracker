@@ -130,7 +130,7 @@ in CLAUDE.md's launch checklist.
     MI 2015-22 the Public Acts Tables' 832, 954, 580, 445; MN's regular sessions already matched the Revisor (special
     sessions added, but 2020's seven left out: their numbers repeat 2019's). Still running then: MA 2021-22's veto sweep
     (`python3 states/light.py --settle ma 2021` resumes it) and TX 2019's check of each law and veto against its FTP
-    history (`--settle tx 2019`; the FTP gives about four files a minute).
+    history: 764 of 1,429 read, all agreeing; `--settle tx 2019` reads the other 665 (the FTP gives a few files a minute).
   - Bills with no topic: mostly fixed 2026-11-30 at build time (build_data.py's light_topics(): the state's table matched
     inside committee names, then shared COMMITTEE_WORDS, then title words): TX 1,532 -> 171, MN 4,084 -> 1,319, MI 967 ->
     332, IA 536 -> 249, CO 2,496 -> 1,160, IL 11,599 -> 4,762, MA 16,904 -> 8,972, AR 2,051 -> 1,342. Gap left: Arizona
