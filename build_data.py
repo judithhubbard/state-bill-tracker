@@ -829,6 +829,26 @@ def reached(r):
     }
 
 
+# Bills whose contents became law inside a larger bill ({id(record)}, part_of()'s, filled by compute()): the odds chart's
+# third ending (2026-12-01).
+INSIDE_REC = set()
+
+
+def odds_points(r, got):
+    """The odds chart's points a bill reached ({point: True}), as insights() and write_compare() count them. A bill whose
+    contents became law inside a larger bill also counts under "in:<the last step it reached>" (intro, floor, house, both),
+    [bills, 0]: the chart's "Became law inside a larger bill", flowing from where it stopped (sankey.js). Only bills that
+    stopped short of the governor (part_of() marks no others)."""
+    points = {"intro": True, "floor": got["floor"], "passS": got["passS"], "passA": got["passA"], "both": got["both"],
+              "house": got["passS"] or got["passA"], "vetoed": r["stage"] == 6,
+              # Vetoed, then the veto overridden: a law, but the governor said no.
+              "overridden": r["stage"] == 5 and bool(r["keyDates"][6])}
+    if id(r) in INSIDE_REC and not got["law"]:
+        last = "both" if got["both"] else "house" if points["house"] else "floor" if got["floor"] else "intro"
+        points["in:" + last] = True
+    return points
+
+
 def without_shells(loaded, hist):
     """Illinois's shell bills (placeholders never rewritten into real bills) left out of the statistics, with each
     session's history renumbered to match."""
@@ -968,10 +988,7 @@ def insights(loaded, hist, current):
     for s in past:
         for r in loaded[s][0]:
             got = reached(r)
-            points = {"intro": True, "floor": got["floor"], "passS": got["passS"], "passA": got["passA"], "both": got["both"],
-                      "house": got["passS"] or got["passA"], "vetoed": r["stage"] == 6,
-                      # Vetoed, then the veto overridden: a law, but the governor said no.
-                      "overridden": r["stage"] == 5 and bool(r["keyDates"][6])}
+            points = odds_points(r, got)
             for t in topics:
                 if has(r, t):
                     for p, ok in points.items():
@@ -1321,9 +1338,7 @@ def write_compare(done, hist, current, insight):
                 left["narrow"] += 1
                 continue
             got = reached(r)
-            points = {"intro": True, "floor": got["floor"], "passS": got["passS"], "passA": got["passA"], "both": got["both"],
-                      "house": got["passS"] or got["passA"], "vetoed": r["stage"] == 6,
-                      "overridden": r["stage"] == 5 and bool(r["keyDates"][6])}
+            points = odds_points(r, got)
             for p, ok in points.items():
                 if ok:
                     check[(s, p)][0] += 1
@@ -3041,6 +3056,7 @@ def compute(prev=None):
         recs_ = done[s][0]
         idx_ = {r["nums"][0]: j for j, r in enumerate(recs_)}
         for i, v in inside_of[s].items():
+            INSIDE_REC.add(id(recs_[i]))
             if v[0] in idx_:
                 OMNI_REC[id(recs_[i])] = set(recs_[idx_[v[0]]]["comms"])
     summary = {s: outcomes(sdone[s][0], inside_of[s] if s in done else ()) for s in sdone}

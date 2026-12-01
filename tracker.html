@@ -5490,12 +5490,19 @@ function renderStats() {
   const pairs = (I.pastSessions || []).reduce((a, s) => a + ((((DATA.outcomes || {})[s] || {})[t] || [])[6] || 0), 0);
   // (Bills whose contents became law inside a larger bill, the outcomes row's ninth count: each counts where it stopped.)
   const inside = (I.pastSessions || []).reduce((a, s) => a + ((((DATA.outcomes || {})[s] || {})[t] || [])[8] || 0), 0);
+  // (The chart shows them as their own ending, "Became law inside a larger bill" (sankey.js, 2026-12-01): its count, and
+  // the sessions whose records say so, when the chart pools others too (the light history's older sessions don't).)
+  const inChart = Object.entries(odds).reduce((a, [k, v]) => a + (k.startsWith("in:") ? v[0] : 0), 0);
+  const inPer100 = nI ? Math.round((inChart / nI) * 100) : 0;
+  const inSessions = (I.pastSessions || []).filter((s) => ((((DATA.outcomes || {})[s] || {})[t] || [])[8] || 0) > 0);
+  const inOnly = inChart && inSessions.length < (I.pastSessions || []).length
+    ? ` “Became law inside a larger bill” counts ${inSessions.map((s) => span(s)).join(" and ")} only; earlier records don't say.` : "";
   // ("N% of laws had been introduced in an earlier session first" stood alone under the chart; Repeat tries' "Sessions
   // it took laws to pass" says it: dropped 2026-11-28, the clutter audit.)
   $("statOdds").innerHTML = `<h2>Odds of becoming law${ofTopic}</h2>
-    ${nI ? `<p class="takeaway">${per100 >= 1 ? `About ${per100} in 100 bills introduced became law.` : "Fewer than 1 in 100 bills introduced became law."}</p>` : ""}
+    ${nI ? `<p class="takeaway">${per100 >= 1 ? `About ${per100} in 100 bills introduced became law${inPer100 >= 1 ? `, and another ${inPer100} became law inside a larger bill` : ""}.` : "Fewer than 1 in 100 bills introduced became law."}</p>` : ""}
     ${sankey(odds, I.fate?.[t], I.commFate?.[t])}
-    <p class="note">${inState(topicName)}, ${pastSpan()}.${CYCLE() && STATE.cycleNote ? ` ${STATE.cycleNote}` : ""}${STATE.heldNote && (I.commFate?.[t]?.held || [0])[0] > 0 ? ` “${STATE.heldLabel}”: ${STATE.heldNote}` : ""}${shellsOut()}${paired ? ` Identical House and Senate bills count once here: ${num(paired)} laws passed twice, once from each house, and ${stateName()}'s own totals count both.` : pairs ? ` A bill and its companion in the other house count once here (${num(pairs)} pairs).` : ""}${inside ? ` ${num(inside)} bill${inside === 1 ? "" : "s"} that stopped became law inside a larger bill, such as the budget; ${inside === 1 ? "it counts" : "they count"} where ${inside === 1 ? "it" : "they"} stopped.` : ""}</p>
+    <p class="note">${inState(topicName)}, ${pastSpan()}.${CYCLE() && STATE.cycleNote ? ` ${STATE.cycleNote}` : ""}${STATE.heldNote && (I.commFate?.[t]?.held || [0])[0] > 0 ? ` “${STATE.heldLabel}”: ${STATE.heldNote}` : ""}${shellsOut()}${paired ? ` Identical House and Senate bills count once here: ${num(paired)} laws passed twice, once from each house, and ${stateName()}'s own totals count both.` : pairs ? ` A bill and its companion in the other house count once here (${num(pairs)} pairs).` : ""}${inChart ? inOnly : inside ? ` ${num(inside)} bill${inside === 1 ? "" : "s"} that stopped became law inside a larger bill, such as the budget; ${inside === 1 ? "it counts" : "they count"} where ${inside === 1 ? "it" : "they"} stopped.` : ""}</p>
     <h3 class="sub">Once a bill gets this far</h3>
     <div class="vlist">${ODDS_POINTS.map(([k, l]) => { const [n, law] = odds[k] || [0, 0];
       return vrow(l, `${num(n)} bills`, [[pctOf(law, n), "l"]], `<b class="big">${pctOf(law, n)}%</b> became law`); }).join("")}</div>`;

@@ -17,5 +17,9 @@
 .sankey .sk-b { font-weight: 600; fill: var(--ink); }
 .sankey .sk-p { font: 700 11.5px var(--body); fill: var(--ink); }
 
+/* Bills that stopped but became law inside a larger bill (sankey.js's third ending): the law's green, lighter. */
+.sankey .sk-in { fill: var(--law-bar); opacity: .3; }
+.sankey .sk-inn { fill: var(--law-bar); opacity: .6; }
+
 /* An exit's name that explains itself (sankey.js's named()): a dotted underline. */
 .sankey tspan.term { text-decoration: underline dotted; cursor: help; }
