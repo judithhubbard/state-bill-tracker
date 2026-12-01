@@ -261,8 +261,20 @@ in CLAUDE.md's launch checklist.
   **MS, KY, IN, WV done 2026-11-30** with same_words() and each state's guard (MS long titles; KY original-version summary
   plus title, placeholders out; IN introduced digests, vehicles out; WV "SIMILAR TO" both ways plus the same introduced
   title, no retitled bundle); KS's notes' companion lines added (7 pairs); PA measured and left (7 of 21 same-title pairs
-  differ in their texts). Left: PA could be retried on its 2025-26 memo titles or on bill texts; the light histories of
-  MS, KY, IN, WV aren't paired. Surveyed every state 2026-11-30 (CLAUDE.md's twins paragraph). Hawaii done 2026-11-30 by text (one HB and one SB of the same year whose
+  differ in their texts). **2026-12-01:** Mississippi's light history (2015-22) paired from the files' whole long titles
+  (`states/light.py --twins ms`: 585 pairs, 40 of 40 read right); KY and IN's light files lack the summary/digest the rule
+  needs (titles alone agree 30-40%): **open: run light-history.yml with redo for ky and in** (their converters now pair;
+  too slow from the owner's computer); WV's light files can't be paired (no "SIMILAR TO", no introduced titles; states/
+  LIGHT.md). Dropped, with reasons: Pennsylvania (same-title pairs 156 and 102 within 60 days in 2023-24 and 2025-26, but
+  7 of 21 read differ in their texts: about two in three right, under the bar); Oregon (identical placeholder study bills,
+  and 2 of 5 same-title pairs read 2026-12-01 differ: HB 3907 / SB 952, special election vs appointment); Florida's
+  companions that both died (only the bill pages' Related Bills table names them, one page a bill: not worth the reads
+  for bills that died). **Next, by numbers (2026-12-01 count of same-title House/Senate pairs, the only two, introduced
+  within 60 days, 2023-24 / 2025-26, still undecided in the newer):** Wisconsin 1,092 / 1,136 (805 undecided; nearly
+  every bill has a companion; 5 of 5 read real), Illinois 689 / 973 (718; 566 / 850 also have the same filed synopsis),
+  Massachusetts about 617 / 773 (same-day filings; 5 of 6 read real), Michigan 253 / 184, North Carolina 155 / 132,
+  Alaska 93 / 104 (the governor's bills in both houses), Vermont 85 / 89, Ohio 38 / 75, Arizona 61 / 70; fewer than 60
+  elsewhere. Surveyed every state 2026-11-30 (CLAUDE.md's twins paragraph). Hawaii done 2026-11-30 by text (one HB and one SB of the same year whose
   descriptions are the same word for word, or the same first sentence with 0.8 of the words, the only two either way: 674
   and 700 pairs; 50 of 50 read right; states/hi/NOTES.md). The same rule on summaries, 50 pairs read each (2026-11-30):
   KS 48/50 and SC 48/50, both misses in the first-sentence branch (KS SB 30 / HB 2384 of 2023 add a personal exemption,
@@ -272,10 +284,7 @@ in CLAUDE.md's launch checklist.
   introduced-within-60-days test). **KS and SC done 2026-11-30** with the same-words rule alone (`same_words()`): one
   House and one Senate bill, official titles identical, the only two, introduced within 60 days; KS's substituted or
   conference-report bills only when their earliest supplemental notes agree (HB 2060 / SB 285 left apart). KS 99 + 71
-  pairs, SC 49 + 39; fresh samples 50/50 each (states/ks/NOTES.md, states/sc/NOTES.md). OR fails (identical placeholder study bills, "Requires the Oregon State Bar to study
-  attorneys", and SB 5513 / HB 5014 of 2025, two appropriations both law). FL companions
-  that both died aren't named in histories (the bill pages' Related Bills table would, if all pages were read);
-  vetoes of pairs both vetoed count once (VA 2024: 154 + 47, MD 2025: 21 + 8): Statistics' Sessions table says so in the
+  pairs, SC 49 + 39; fresh samples 50/50 each (states/ks/NOTES.md, states/sc/NOTES.md). Vetoes of pairs both vetoed count once (VA 2024: 154 + 47, MD 2025: 21 + 8): Statistics' Sessions table says so in the
   Vetoed cell's tip since 2026-11-29 ("201 vetoes, counting each pair once: 154", outcomes()' eighth count); /compare/
   doesn't count vetoes.
 - **Voter results for constitutional amendments** (14 entered 2026-11-28 from Ballotpedia, named as the source: NY, VA, CA,
