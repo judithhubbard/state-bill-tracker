@@ -101,3 +101,20 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** agreed() said no: the second branch's amended passage, or the last concurrence "with a further amendment", before any "Committee of conference" names the branch; `conf` when a committee of conference was named. 5 in 2023-24, 24 in 2025-26 (12 in conference); checked H 1999, H 4049 of 2023, H 4361 of 2025.
 
 - **Older years left at the governor's desk, settled (2026-11-30):** 2017-21's 108 bills from the API's session laws and bill histories (as 2015's); the governor's returned amendments in more wordings. states/ma/light.py's settle(), kept in states/ma/light_outcomes_<session>.json (states/light_settle.py; states/LIGHT.md).
+
+- **Older years' laws against the session laws, and every veto (2026-12-01):** Open States' files undercounted laws (2019-20:
+  260 in the file, 541 chapters in the session laws) because its histories stop short (H140 of 2019, the conversion
+  therapy ban, chapter 15, ended at the House's passage) and its files lack late bills (2017-18's ends at H4969, S2674).
+  They also held every docket filing (HD/SD numbers: 7,693 of 2019-20's 15,625 records, mostly the bills again) and the
+  orders, reports and study orders numbered as bills: states/ma/light.py's `kept()` keeps what convert.py keeps (H/S bills
+  and resolves, and the constitutional proposals). `join_laws()` puts each chapter of the API's session laws
+  (/api/SessionLaws/<year>, by OriginBill: in the 193rd's full copy all 461 OriginBills are the enacted bill, never a draft
+  that led elsewhere) on its record; a bill the file lacks is found through its own history's "New draft of", "Recommended
+  new draft (...) for", "Substituted for" or "Reported on a part of" lines back to a draft the file has (that record takes
+  the law's number first and its title), else gets a record of its own from the session laws' title and sponsor.
+  `vetoes()` reads, three at a time, the history of every bill and resolve in the court's document list that isn't a
+  chapter (about 5,000-7,000 a court, once; kept in light_outcomes_<session>.json: "swept", "governor"): a last governor's
+  line "returned ... with veto", "Vetoed by the Governor" or "Pocket vetoed" is a veto (new records for vetoed bills the
+  file lacks: S2995 of 2019-20, the climate roadmap, pocket vetoed January 14, 2021), "returned with recommendation of
+  amendment" never taken up again is stage 3. 2015-16 (LegiScan, whole histories) only joins the laws. Counts: see
+  states/LIGHT.md ("Laws against the official counts").

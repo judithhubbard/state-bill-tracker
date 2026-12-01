@@ -11,6 +11,7 @@ import gzip, json, os, re
 from datetime import datetime
 from states import openstates_records as O
 from states import legiscan_records as LR
+from stages import STAGE_LABEL
 
 SOURCE = O.SOURCE
 # LegiScan's datasets (states/legiscan_records.py, CC BY 4.0) for the years no Open States file has (2026-11-30).
@@ -175,31 +176,194 @@ def _outcome(lines, xml):
     return out
 
 
-def settle(session, recs, data):
+SITE = "https://www.legislature.mi.gov"
+
+
+def _status(session, b, name=None):
+    """A bill's status file (text), or None: by its name in the folder listing, else by both years' names."""
     from states import light_settle as LS
-    wait = LS.waiting(recs)
-    if not wait:
-        return
-    known = LS.load("mi", session)
-    known["source"] = "the Michigan Legislature's bill status files (www.legislature.mi.gov/documents/<session>/status/)"
+    m = re.match(r"([HS])B(\d+)$", b)
+    if not m:
+        return None
+    house = "house" if m.group(1) == "H" else "senate"
     years = f"{session}-{session + 1}"
-    for r in wait:
+    names = [name] if name else [f"{y}-{m.group(1)}B-{int(m.group(2)):04d}.xml" for y in (session, session + 1)]
+    for n in names:
+        xml = LS.get(f"{SITE}/documents/{years}/status/{house}/xml/{n}")
+        if xml:
+            return xml
+    return None
+
+
+def _about(xml):
+    """[title, sponsor, first day] from a status file, for a record of its own."""
+    from html import unescape
+    t = " ".join(unescape(" ".join(re.findall(r"<(?:digesttitle|amends)>(.*?)</(?:digesttitle|amends)>", xml, re.S))).split())
+    s = re.search(r"<sponsor>.*?<name>(.*?)</name>", xml, re.S)
+    days = sorted(d for d, _ in _status_lines(xml) if d)
+    return [t, " ".join(unescape(s.group(1)).split()) if s else "", days[0] if days else ""]
+
+
+# ---- Every Public Act on its bill (2026-12-01, the owner: "if something isn't easy but it is important we need to keep
+# trying"). Open States' 2017-18 file had 617 laws; the Legislative Service Bureau's Public Acts Tables (documents/
+# <session>/publicacttable/pdf/<year>-PAT.pdf: "Through Act 267 of 2017", "Through Act 690 of 2018") list 957, three of
+# them initiated laws with no bill (2018 PA 171, 337, 338). Its histories stop short (187 laws of 2017-18 showed as passed
+# one house, 87 as in committee) and 30 laws' bills aren't in the file at all. Each table row gives the act's number, the
+# bill (an HB column and an SB column, told apart by the header's positions), the day the governor approved it ("No": a
+# law over the veto, 2018 PA 1 and 2, SB 95 and SB 94, filed 1/18) and the day it was filed. Kept in
+# states/mi/light_outcomes_<session>.json ("acts": {bill: [year, act, day]}), so a rewrite asks nothing again.
+def _pat_rows(text, y):
+    """{bill: [year, act, day]} from a Public Acts Table's text (pdftotext -layout). Three layouts: 2015-18 "1  0016  Yes
+    3/30  3/31  6/29/17" (the approval's month and day, "No" for a law over the veto); 2019-21 "0001  0030  Yes  3/2/2021
+    3/2/2021 ..."; 2022's letters spaced apart ("Ye s   2 /1 /2 0 2 2"). The bill's house is its column, told apart by the
+    header's HB and SB; the day is the approval's, else the filing's."""
+    acts, split = {}, 18
+    for line in text.splitlines():
+        if re.search(r"\bHB\s+SB\b", line):
+            split = (line.index("HB") + line.index("SB")) // 2 + 1
+            continue
+        m = (re.match(r"^\s{0,8}(\d{1,4})\s+(\d{4})\s+(.*)$", line)
+             or re.match(r"^\s{0,8}(\d(?: ?\d){3})\s+((?:\d ?){3}\d)\s{2,}(.*)$", line))  # ("0 0 11 4 3 4 8")
+        if not m:
+            continue
+        rest = re.sub(r"(?<=[\d/]) (?=[\d/])", "", m.group(3)) if re.search(r"\d /\d", m.group(3)) else m.group(3)
+        rest = re.sub(r"^Y\s?e\s?s\b|^N\s?o\b", "", rest.strip()).strip()
+        d = re.match(r"(?:No\s+)?(\d\d?)/(\d\d?)\b", rest)
+        if not d:
+            continue
+        b = ("HB" if m.start(2) < split else "SB") + str(int(m.group(2).replace(" ", "")))
+        acts[b] = [y, int(m.group(1).replace(" ", "")), f"{y}-{int(d.group(1)):02d}-{int(d.group(2)):02d}"]
+    return acts
+
+
+def _public_acts(session, known):
+    from states import light_settle as LS
+    from states.mi import fetch as F
+    if known.get("acts"):
+        return known["acts"]
+    acts = {}
+    years = f"{session}-{session + 1}"
+    for y in (session, session + 1):
+        pdf = LS.get(f"{SITE}/documents/{years}/publicacttable/pdf/{y}-PAT.pdf", binary=True)
+        text = F.pdf_text(pdf) if pdf else None
+        if not text:
+            print(f"mi {session}: the Public Acts Table of {y} couldn't be read", flush=True)
+            return None
+        through = re.search(r"(?:Through Act|Compiled through PA) (\d+) of " + str(y), text)
+        acts.update(_pat_rows(text, y))
+        n = sum(1 for v in acts.values() if v[0] == y)
+        print(f"mi {session}: {n} Public Acts of {y} on bills" + (f" (through Act {through.group(1)})" if through else ""),
+              flush=True)
+    known["acts"] = acts
+    return acts
+
+
+# ---- Every veto (2026-12-01). The same short histories hide vetoes. Michigan publishes no list of them in its document
+# server, so each bill's status file is read once, and only where the folder listing's size says the bill got far: every
+# Public Act's file in 2017-18 is 4,579 bytes or more (most over 9,000), in 2021-22 10,141 or more; a bill that died in
+# committee 2-3,000. Files of at least four fifths of the session's smallest Public Act's are read: 2017-18 about 700 of
+# 2,980, 2021-22 about 450 of 3,802. (About one bill in twelve of 2017-18 has no status file at all: SB 16 of 2017, Public
+# Act 1, answers 404.) Kept in the outcomes file ("bills": the vetoes, "swept": the files read, "titles": what a vetoed
+# bill the source lacks needs for a record of its own).
+SWEEP_BYTES = 5000  # (the smallest law's file, when the table names none)
+
+
+def _sweep(session, known, acts, save):
+    from states import light_settle as LS
+    swept = set(known.get("swept") or [])
+    years = f"{session}-{session + 1}"
+    files = []
+    for house in ("house", "senate"):
+        listing = LS.get(f"{SITE}/documents/{years}/status/{house}/xml/")
+        if listing is None:
+            print(f"mi {session}: the {house} status listing couldn't be read; vetoes as the source left them", flush=True)
+            return False
+        files += [(m.group(4) + str(int(m.group(5))), m.group(2), int(m.group(1)))
+                  for m in re.finditer(r"(\d+) <A HREF=\"[^\"]*/((\d{4})-([HS]B)-(\d+)\.xml)\"", listing)]
+    # (The line is four fifths of the smallest Public Act's file: the files grew, 2021-22's laws' are 10,141 bytes or more.)
+    least = min((n for b, _, n in files if b in acts), default=SWEEP_BYTES / 0.8)
+    todo = [(b, name) for b, name, n in files
+            if n >= 0.8 * least and b not in acts and b not in swept and b not in known["bills"]]
+    print(f"mi {session}: reading {len(todo)} status files for vetoes", flush=True)
+    for i, (b, name) in enumerate(todo):
+        xml = _status(session, b, name)
+        if xml is None:
+            continue
+        o = _outcome(_status_lines(xml), xml)
+        if o and o.get("stage") == 6:
+            known["bills"][b] = o
+            known.setdefault("titles", {})[b] = _about(xml)
+        swept.add(b)
+        if i % 100 == 99:
+            known["swept"] = sorted(swept)
+            save()
+            print(f"mi {session}: {i + 1} of {len(todo)}", flush=True)
+    known["swept"] = sorted(swept)
+    return True
+
+
+def settle(session, recs, data):
+    import importlib
+    from states import light_settle as LS
+    P = importlib.import_module("states.mi.profile")
+    known = LS.load("mi", session)
+    known["source"] = ("the Michigan Legislature's bill status files (www.legislature.mi.gov/documents/<session>/status/) "
+                       "and the Legislative Service Bureau's Public Acts Tables (documents/<session>/publicacttable/)")
+    save = lambda: LS.save("mi", session, known)
+    for r in LS.waiting(recs):
         b = r["nums"][0]
         if b in known["bills"]:
             continue
-        m = re.match(r"([HS])B(\d+)$", b)
-        if not m:
-            continue
-        house = "house" if m.group(1) == "H" else "senate"
-        xml = None
-        for y in (session, session + 1):
-            xml = LS.get(f"https://www.legislature.mi.gov/documents/{years}/status/{house}/xml/"
-                         f"{y}-{m.group(1)}B-{int(m.group(2)):04d}.xml")
-            if xml:
-                break
+        xml = _status(session, b)
         if not xml:
             print(f"mi {session}: {b}: no status file", flush=True)
             continue
         known["bills"][b] = _outcome(_status_lines(xml), xml) or {"stage": 4, "why": "status file: no governor's decision"}
-    LS.save("mi", session, known)
-    LS.report("mi", session, recs, LS.apply("mi", session, recs, known))
+    acts = _public_acts(session, known)
+    if acts:
+        for b, (y, pa, day) in acts.items():
+            known["bills"][b] = {"stage": 5, "day": day, "chapter": pa, "why": f"Public Act {pa} of {y} (Public Acts Table)"}
+        if session not in LEGISCAN:
+            _sweep(session, known, acts, save)
+        # A law the source shows that the table doesn't name isn't one (LegiScan's HB 4001 of 2015, "chapter 433": its
+        # status file has it referred to committee and nothing more): its status file decides.
+        for r in recs:
+            b = r["nums"][0]
+            if r.get("stage") != 5 or any(k in acts for k in r.get("nums") or []) or "const" in (r.get("topics") or []):
+                continue
+            if b not in known["bills"] or known["bills"][b].get("stage") == 5:
+                xml = _status(session, b)
+                o = _outcome(_status_lines(xml), xml) if xml else None
+                known["bills"][b] = o or {"stage": 3, "why": "not in the Public Acts Table; no governor's decision"}
+            o = known["bills"][b]
+            print(f"mi {session}: {b} isn't in the Public Acts Table: {o.get('why')}", flush=True)
+            if o.get("stage") == 0:
+                kd = (list(r.get("keyDates") or []) + [""] * 7)[:7]
+                r.update({"stage": 0, "passedS": False, "passedA": False, "passedIn": None, "chapter": None,
+                          "keyDates": kd[:4] + ["", "", ""]})
+                for v in r.get("vers") or []:
+                    v["statusDesc"] = STAGE_LABEL[0]
+    save()
+    n = LS.apply("mi", session, recs, known, every=True)
+    have = {k for r in recs for k in r.get("nums") or []}
+    added = 0
+    for r in recs:
+        o = known["bills"].get(r["nums"][0]) if r.get("stage") == 5 else None
+        if o and o.get("stage") == 5 and o.get("chapter"):
+            r["chapter"] = int(o["chapter"])
+    titles = known.setdefault("titles", {})
+    for b, o in sorted(known["bills"].items()):
+        if b in have or o.get("stage") not in (5, 6):
+            continue
+        if b not in titles:
+            xml = _status(session, b)
+            titles[b] = _about(xml) if xml else ["", "", ""]
+        t, sponsor, first = titles[b]
+        if not t:
+            print(f"mi {session}: {b} ({o.get('why')}) isn't in the file and has no status file; left out", flush=True)
+            continue
+        recs.append(LS.record(P, b, t, o["stage"], o.get("day") or "", sponsor, o.get("chapter"), first))
+        added += 1
+    save()
+    print(f"mi {session}: {added} records added for laws and vetoes the source lacks", flush=True)
+    LS.report("mi", session, recs, n)

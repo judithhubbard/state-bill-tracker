@@ -114,14 +114,14 @@ def _revisor(xml):
 
 
 def settle(session, recs, data):
+    import importlib
     from states import light_settle as LS
-    wait = LS.waiting(recs)
-    if not wait:
-        return
+    P = importlib.import_module("states.mn.profile")
     known = LS.load("mn", session)
-    known["source"] = "the Revisor of Statutes' bill status records (api.revisor.mn.gov/bills/v1/)"
+    known["source"] = ("the Revisor of Statutes' bill status records (api.revisor.mn.gov/bills/v1/) and session laws "
+                       "(www.revisor.mn.gov/laws/<year>/<special session>/)")
     leg = 89 + (session - 2015) // 2
-    for r in wait:
+    for r in LS.waiting(recs):
         b = r["nums"][0]
         m = re.match(r"([HS]F)(\d+)$", b)
         if b in known["bills"] or not m:
@@ -131,5 +131,98 @@ def settle(session, recs, data):
             if xml and "<ACTION>" in xml:
                 known["bills"][b] = _revisor(xml) or {"stage": 4, "why": "Revisor: no governor's action"}
                 break
+    n = LS.apply("mn", session, recs, known)
+    chapters(session, recs, known)
+    added = specials(session, recs, known, P, leg)
     LS.save("mn", session, known)
-    LS.report("mn", session, recs, LS.apply("mn", session, recs, known))
+    print(f"mn {session}: {added} special-session laws and vetoes added", flush=True)
+    LS.report("mn", session, recs, n)
+
+
+# ---- Special sessions (2026-12-01). The light files are the regular sessions (Open States' and LegiScan's), and they
+# match the Revisor's session laws exactly: 2017-18's 214 chapters are 182 laws and 32 bills vetoed in full (Minnesota
+# numbers a vetoed bill's chapter too: the table's Veto column, "FULL" or "LINE"; HF 234 of 2017, chapter 8, vetoed March
+# 20, 2017), 2015-16 184 and 5, 2019-20 118 and 0, 2021-22 99 and 0. The special sessions' chapters come from the session
+# laws' list for each (www.revisor.mn.gov/laws/2017/1/: chapter, bill, presentment day, veto) and each bill's status record
+# (its description, author and the governor's action), numbered as the full sessions number them ("HFS1": the house's
+# letter, S for a year's first special session; states/mn/convert.py's special_num()), titled with the session ("Labor
+# standards (2017 1st Special Session)"), with no chapter (it is that special session's). Only the first year's special
+# sessions: a second year's would take the same numbers and the page's links would name the first year (2020's seven
+# special sessions, 20 laws, are left out of 2019-20's file).
+ORD = {1: "1st", 2: "2nd", 3: "3rd"}
+
+
+def _laws_page(page):
+    import html
+    rows = []
+    for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", page or "", re.S):
+        cells = [html.unescape(re.sub(r"<[^>]+>", "", c)).strip() for c in re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S)]
+        m = re.search(r"Chapter\s*(\d+)", cells[0] if cells else "")
+        b = re.match(r"([HS]F)0*(\d+)$", cells[1] if len(cells) > 1 else "")
+        if m and b:
+            rows.append({"chapter": int(m.group(1)), "bill": b.group(1) + b.group(2), "veto": cells[3] if len(cells) > 3 else ""})
+    return rows
+
+
+def chapters(session, recs, known):
+    """The regular sessions' chapters on their laws (Open States' 2017-18 file had 3 of 182), from the session laws' lists
+    (www.revisor.mn.gov/laws/2017/0/), kept in the outcomes file ("chapters": {bill: chapter}); a bill vetoed in full
+    keeps none."""
+    from states import light_settle as LS
+    ch = known.get("chapters")
+    if ch is None:
+        ch = {}
+        for y in (session, session + 1):
+            page = LS.get(f"https://www.revisor.mn.gov/laws/{y}/0/")
+            if not page:
+                print(f"mn {session}: the session laws of {y} couldn't be read", flush=True)
+                return
+            for row in _laws_page(page):
+                if row["veto"] != "FULL":
+                    ch[row["bill"]] = row["chapter"]
+        known["chapters"] = ch
+    for r in recs:
+        if r.get("stage") == 5 and not r.get("chapter"):
+            c = next((ch[k] for k in r.get("nums") or [] if k in ch), None)
+            if c:
+                r["chapter"] = c
+
+
+def specials(session, recs, known, P, leg):
+    from states import light_settle as LS
+    sp = known.setdefault("specials", {})
+    have = {k for r in recs for k in r.get("nums") or []}
+    added = 0
+    for k in range(1, 8):
+        key = f"{session}-{k}"
+        if key not in sp:
+            page = LS.get(f"https://www.revisor.mn.gov/laws/{session}/{k}/")
+            if page is None:
+                print(f"mn {session}: the {ORD.get(k, f'{k}th')} special session's laws couldn't be read", flush=True)
+                return added
+            rows = _laws_page(page)
+            for row in rows:
+                b = re.match(r"([HS]F)(\d+)$", row["bill"])
+                xml = LS.get(f"https://api.revisor.mn.gov/bills/v1/{leg}/{session}/{k}/{b.group(1)}/{b.group(2)}/")
+                o = _revisor(xml or "") or {}
+                desc = re.search(r"<DESCRIPTION>(.*?)</DESCRIPTION>", xml or "", re.S)
+                author = re.search(r"<MEMBER_NAME>(.*?)</MEMBER_NAME>", xml or "", re.S)
+                days = sorted(re.findall(r"<ACTION_DATE>(\d{4}-\d\d-\d\d)", xml or ""))
+                row.update({"stage": 6 if row["veto"] == "FULL" else 5, "day": o.get("day") or "",
+                            "title": " ".join((desc.group(1) if desc else "").split()),
+                            "sponsor": " ".join((author.group(1) if author else "").split()), "first": days[0] if days else ""})
+            sp[key] = rows
+        if not sp[key]:
+            break  # (no such special session: an empty list or a 404)
+        label = f"{session} {ORD.get(k, f'{k}th')} Special Session"
+        for row in sp[key]:
+            num = f"{row['bill'][:2]}{chr(ord('S') + k - 1)}{row['bill'][2:]}"
+            if num in have:
+                continue
+            r = LS.record(P, num, f"{row['title'] or row['bill']} ({label})", row["stage"], row["day"], row["sponsor"],
+                          None, row["first"])
+            r["vers"][0]["p"] = num
+            recs.append(r)
+            have.add(num)
+            added += 1
+    return added

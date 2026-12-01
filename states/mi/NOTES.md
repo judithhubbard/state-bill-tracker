@@ -108,3 +108,16 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   `gh workflow run light-history.yml -f state=mi -f sessions="2017 2019 2021" -f what=true` (pdftotext is installed there).
 
 - **Older years left at the governor's desk, settled (2026-11-30):** 2015-21's 38 bills from each bill's status file (Public Act numbers, pocket vetoes; HB 5977 of 2017-18 never left committee). states/mi/light.py's settle(), kept in states/mi/light_outcomes_<session>.json (states/light_settle.py; states/LIGHT.md).
+
+- **Older years' laws against the Public Acts Tables (2026-12-01):** the Legislative Service Bureau's tables
+  (documents/<session>/publicacttable/pdf/<year>-PAT.pdf; three layouts: 2015-18, 2019-21, and 2022's with its letters
+  spaced apart, `_pat_rows()`) list every Public Act with its bill and the governor's approval day. Open States' 2017-18
+  file had 617 laws; the tables list 957 acts, 954 on bills (2018 PA 171, 337 and 338 are initiated laws). Its histories
+  stop short: 187 of the laws showed as passed one house, 87 in committee, 30 weren't in the file. states/mi/light.py's
+  settle() marks every act's bill a law with its number and day (new records for the 30, from their status files), and a
+  law the table doesn't name is settled from its status file (LegiScan's HB 4001 of 2015, "chapter 433", died in
+  committee). Vetoes from the status files of bills that got far (the folder listing's size 4,000 bytes or more; every
+  Public Act's is 4,579 or more), read once, one a second: 2017-18 698 files. About one bill in twelve has no status file
+  (SB 16 of 2017, PA 1, answers 404), so a veto among those would be missed. Now: 2015-16 832 / 9 (the tables: 269 + 563),
+  2017-18 954 / 64, 2019-20 580 / 56 (178 + 402; chapters filled), 2021-22 445 / 75 (167 + 278 acts on bills; 2021 PA 77 an initiated law; chapters filled). Kept in
+  light_outcomes_<session>.json ("acts", "swept", "titles").
