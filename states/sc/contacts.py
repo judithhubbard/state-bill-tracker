@@ -29,6 +29,13 @@ LEAD = re.compile(r"^(Speaker|Speaker Pro Tempore|President|President Pro Tempor
 SKIP = re.compile(r"^Ethics\b", re.I)
 
 
+# Party by member code as the site's own pages gave it on 2026-11-13 (states/sc/parties.json): scstatehouse.gov stopped
+# showing party on its member list and member pages between 2026-11-13 and 11-30, which left 18 members with none.
+try:
+    KNOWN_PARTY = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "parties.json")))["parties"]
+except (OSError, ValueError, KeyError):
+    KNOWN_PARTY = {}
+
 def phone(x):
     d = re.sub(r"\D", "", x or "")
     if len(d) == 11 and d[0] == "1":
@@ -68,7 +75,8 @@ def build(session):
                         label = "Columbia office"
         pos = C.text(pg.get("position"))
         people[sid] = {
-            "name": m["name"], "key": name_key(m["name"]), "id": code, "party": PARTY.get(m["party"], PARTY.get(pg.get("party"), m["party"])),
+            "name": m["name"], "key": name_key(m["name"]), "id": code,
+            "party": PARTY.get(m["party"], PARTY.get(pg.get("party"), m["party"])) or KNOWN_PARTY.get(code),
             "email": None, "form": pg.get("contact"),
             "phone": phones[0][1] if phones else None, "phones": phones,
             "url": f"https://www.scstatehouse.gov/member.php?code={code}", "image": None,

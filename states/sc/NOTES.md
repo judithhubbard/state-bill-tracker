@@ -123,3 +123,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   H 4178 / S 683 the same day; S 1062 / H 5638 of 2026, both approving Regulation Document 5443; H 3501 / S 48, the ERA
   ratification). Known effect: a pair where each passed its own house is one record at stage 2 with both houses' passage
   (H 5144 / S 1160 of 2024; data_check's "both houses' passage and no mark" LOOK lists it).
+- **The site dropped party labels (between 2026-11-13 and 11-30):** scstatehouse.gov's member list no longer shows "(R)"/"(D)"
+  and member pages say only "Home County: LAURENS" (no "Republican - Laurens"), and re-read pages lose Columbia addresses and
+  phones too. 18 members had no party on 2026-11-30 (data_check's "members with no party" failed the daily run). Party now
+  falls back to states/sc/parties.json (by member code, from the pages as read on 2026-11-13: 175 members). Members seated
+  after the change need another official source (the State Election Commission's results by district): notes/todo.md.
