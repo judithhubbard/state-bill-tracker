@@ -79,6 +79,9 @@ const STATE = {
   passedBothNote: (live, b) => !live ? "Never sent to the governor"
     : !b ? ""
     : b.vers.some((v) => v.actions.some(([, t]) => t === "CONDITIONALLY VETOED")) ? "Sent back with the governor's changes" : "Not yet sent to the governor",
+  // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has
+  // 45 days, and less for bills passed near the end of the two-year session (Const. Art. V, sec. I, para. 14).
+  waitingLine: (live) => live ? `Once sent, the governor has 45 days; the session ends ${fmtDate(STATE.sessionEnds(DATA.session))}` : "",
   passedBothGroup: ["By the end of the session", () => "These go to the governor once they pass both houses. Any still waiting die when the two-year session ends in January."],
 
   // The governor's deadline in a bill's key dates (from govDeadline()).

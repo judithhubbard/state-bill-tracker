@@ -69,6 +69,10 @@ const STATE = {
   // (as New York's do), so the year's end stands in.
   passedBothBy: (session) => `${session + 1}-12-31`,
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
+  // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the Legislature
+  // transmits bills when it chooses; the governor then has 15 days, or 20 if it has adjourned, Sundays excepted (Const.
+  // Art. II, sec. 17).
+  waitingLine: (live) => live ? "Once sent, the governor has 15 days (20 after adjournment), not counting Sundays" : "",
   passedBothGroup: ["Waiting to go to the governor", () => "Bills that pass both houses are sent to the governor when the Legislature transmits them, often weeks or months later. The governor's time starts then."],
   passedBothNext: () => ({
     what: "it goes to the governor when the Legislature transmits it (often weeks later). The governor then has 15 days, or 20 if the Legislature has adjourned (Sundays excepted), to sign it or veto it, and can veto or reduce items in an appropriation bill. A bill the governor doesn't act on becomes law.",

@@ -70,6 +70,9 @@ const STATE = {
 
   passedBothBy: (session) => STATE.govDeadline(STATE.sessionEnds(session)),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
+  // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has
+  // 7 days after presentment, in session or after (Const. Art. 5, sec. 14(a)(2)).
+  waitingLine: (live) => live ? "Once sent, the governor has 7 days to sign or veto" : "",
   passedBothGroup: ["Before the governor's deadline", () => "Bills that pass both houses are signed by the Speaker, the President Pro Tempore and the Lieutenant Governor, then go to the governor."],
   passedBothNext: () => ({
     what: "the Speaker, the Senate President Pro Tempore and the Lieutenant Governor sign it, and it goes to the governor, who has 7 days to sign it or veto it. A bill the governor doesn't act on becomes law.",

@@ -85,6 +85,15 @@ const STATE = {
 
   passedBothBy: (session) => STATE.govDeadline(STATE.sessionEnds(session)),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
+  // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 10 days, or
+  // 10 after the adjournment, Sundays excepted (Const. sec. 88). The date only once the year's last day is recorded in
+  // `dated`.
+  waitingLine(live) {
+    if (!live) return "";
+    const t = isoToday(), y = DATA.session, end = STATE.sessionEnds(y), due = STATE.govDeadline(end);
+    if (STATE.dated[y] && t > end) return t <= due ? `Once sent, the governor has until ${fmtDate(due)} to act` : "";
+    return "Once sent, the governor has 10 days, or 10 after adjournment, not counting Sundays";
+  },
   passedBothGroup: ["Before the governor's deadline", () => "Bills that pass both houses are enrolled, signed by the Speaker and the President of the Senate, and delivered to the governor, usually the same day or the next."],
   passedBothNext: () => ({
     what: "it's enrolled and delivered to the governor, who has 10 days (Sundays excepted) to sign or veto it; a bill the governor doesn't act on becomes law. The governor can veto items in an appropriation bill. A veto is overridden by a majority of each house's members (20 senators, 51 representatives); the General Assembly keeps its last two days, after a break, for overrides.",

@@ -104,6 +104,9 @@ const STATE = {
 
   passedBothBy: (session) => STATE.plusDays(STATE.adjourns(session + 1), 5),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
+  // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 5 days,
+  // Sundays excepted (Const. Art. IV, sec. 15).
+  waitingLine: (live) => live ? "Once sent, the governor has 5 days, not counting Sundays" : "",
   passedBothGroup: ["Before the governor's deadline", () => "Bills that pass on Final Reading are signed by the Speaker and the presiding officer and presented to the governor, usually the same day or a few days later."],
   passedBothNext: () => ({
     what: "the Speaker and the presiding officer sign it and it goes to the governor, who has 5 days (Sundays excepted) to sign or veto it; a bill the governor doesn't act on becomes law. The governor can veto items in an appropriation bill. Overriding a veto takes three-fifths of the senators, 30 of 49.",

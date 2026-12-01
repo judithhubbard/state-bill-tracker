@@ -93,6 +93,9 @@ const STATE = {
 
   passedBothBy: (session) => STATE.plusDays(STATE.sineDie(session + 1), 120),
   passedBothNote: (live) => live ? "Waiting to be ratified" : "Never ratified",
+  // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): once ratified,
+  // the governor has 5 days, Sundays excepted (Const. Art. IV, sec. 21).
+  waitingLine: (live) => live ? "Once ratified and sent, the governor has 5 days, not counting Sundays" : "",
   passedBothGroup: ["Waiting to be ratified", () => "A bill that passed both houses is ratified (signed by the President of the Senate and the Speaker), usually within days, and then goes to the governor, who has 5 days (Sundays excepted)."],
   passedBothNext: () => ({
     what: "it's ratified (signed by the President of the Senate and the Speaker) and goes to the governor, who has 5 days (Sundays excepted) to sign it or veto it. A bill the governor doesn't return becomes law; after the General Assembly adjourns, the governor has until the second day it meets again. The governor can veto items in an appropriation bill. Overriding a veto takes two-thirds of the members present in each house.",

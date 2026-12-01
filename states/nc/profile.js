@@ -78,6 +78,10 @@ const STATE = {
 
   passedBothBy: (session) => STATE.sessionEnds(session),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
+  // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 10 days,
+  // or 30 after an adjournment sine die or of more than 30 days (Const. Art. II, sec. 22(7)). Local bills don't go to the
+  // governor.
+  waitingLine: (live) => live ? "Once sent, the governor has 10 days (30 if the General Assembly has adjourned)" : "",
   passedBothGroup: ["By the end of the session", () => "Bills that pass both houses are ratified by the presiding officers; public bills then go to the governor, while local bills become law at once."],
   passedBothNext: () => ({
     what: "the presiding officers ratify it, and a public bill goes to the governor, who can sign it or veto it. A bill the governor doesn't act on becomes law. A local bill becomes law when ratified.",

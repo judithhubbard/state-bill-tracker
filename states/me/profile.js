@@ -91,6 +91,9 @@ const STATE = {
 
   passedBothBy: (session) => STATE.govLastDay(session),
   passedBothNote: (live) => live ? "Waiting for the governor" : "No governor's action recorded",
+  // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 10 days,
+  // Sundays excepted (Const. Art. IV, Pt. 3, sec. 2). Nothing after the governor's last day on the second session's bills.
+  waitingLine: (live) => live && isoToday() <= STATE.passedBothBy(DATA.session) ? "Once sent, the governor has 10 days, not counting Sundays" : "",
   passedBothGroup: ["Before the governor's deadline", () => "Bills enacted by both houses go to the governor, who has 10 days (Sundays excepted) to act."],
   passedBothNext: () => ({
     what: "it goes to the governor, who has 10 days (Sundays excepted) to sign it or veto it. A bill the governor doesn't act on becomes law; one enacted as the Legislature adjourns can be held until it meets again.",

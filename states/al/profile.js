@@ -82,6 +82,15 @@ const STATE = {
 
   passedBothBy: (session) => STATE.govDeadline(STATE.sessionEnds(session)),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
+  // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 6 days,
+  // Sundays excepted; a bill delivered in the session's last 5 days or after it must be signed within 10 days after
+  // adjournment, or it dies (Const. sec. 125). The date only once the year's last day is recorded in `dated`.
+  waitingLine(live) {
+    if (!live) return "";
+    const t = isoToday(), y = DATA.session, end = STATE.sessionEnds(y), due = STATE.govDeadline(end);
+    if (STATE.dated[y] && t > end) return t <= due ? `The governor must sign these by ${fmtDate(due)}, or they die` : "";
+    return "Once sent, the governor has 6 days; at the session's end, 10 days to sign, or they die";
+  },
   passedBothGroup: ["Before the governor's deadline", () => "Bills that pass both houses are enrolled, signed by the presiding officers and delivered to the governor, usually within a few days."],
   passedBothNext: () => ({
     what: "it's enrolled and delivered to the governor, who has 6 days (Sundays excepted) to sign it, veto it or send it back with an amendment; after the session ends, 10 days to sign it, or it dies (a pocket veto). The governor can veto items in an appropriation bill. A veto is overridden by a majority of each house's members.",

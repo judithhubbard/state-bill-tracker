@@ -98,10 +98,19 @@ in CLAUDE.md's launch checklist.
   notes/trends.md.)
 - **The governor's deadline in the sidebar, other states** (2026-11-30, the owner: "this should give some dates about
   deadline for the governor"). New York's "Not yet sent to the governor" row now says "The governor must request and decide
-  on these by Dec 31, 2026" (STATE.waitingLine). Every other state still shows only its note ("Not yet sent to the
-  governor"): give each a checked line (when bills must reach the governor, and how long the governor has: e.g. CA's
-  September 30 / October deadlines, NJ's 45 days, states whose bills die at the session's end), from its constitution and
-  NOTES.md; passedBothBy() is only the session's end in most profiles, which isn't the governor's deadline.
+  on these by Dec 31, 2026" (STATE.waitingLine). **Done 2026-11-30 for every state, DC and Congress:** each profile.js's
+  `waitingLine(live)`, from the constitution's rule as test/deadlines.js cites it: during the session how long the governor
+  has once a bill is sent ("Once sent, the governor has 10 days (not counting Sundays), or 20 after adjournment"; IL "Sent
+  within 30 days of passing; the governor then has 60 days"; DE "Sent when the General Assembly chooses ..."); after the
+  adjournment, where the governor's time runs from it, the date from the profile's govDeadline() ("Once sent, the governor
+  has until Jun 20, 2027 to act"; "The governor must sign these by ..., or they die" in pocket-veto states: AL, DE, IA, MN,
+  NM, OK; MD "These must be sent by May 3, 2026; the governor then has 30 days"; VA's reconvened session; HI's intent-to-veto
+  day; CA's Sept. 30 / mid-October), then nothing once it has passed. The date shows only when the adjournment is fixed by
+  law (CA, CO, MD, MN, MO, NM, NV, PA, TX, UT, VA, WA, DE's election day) or recorded in the profile's `dated` (AL, AR, AZ,
+  GA, HI, IA, KY, OK, SD, WV, WY: add each year's day, as before, or the line keeps the rule without a date). Rule only, no
+  date: states whose time runs from delivery (AK, CT, FL, ID, IL, IN, KS, LA, MI, MS, MT, ND, NE, NH, OH, RI, SC, TN, VT,
+  WI, DC, Congress), and Oregon (it can adjourn before its limit and the profile doesn't record the day). Maine shows
+  nothing after the governor's last day on the second session's bills. MA and NJ name the session's end.
 - **South Carolina's member pages lost party, phones and addresses (found 2026-11-30):** the site dropped them between
   2026-11-13 and 11-30. Party now comes from states/sc/parties.json (saved from the 2026-11-13 pages) when the site gives
   none, so no member is missing one. Left: (1) members seated after the change (special elections; January 2027's) need

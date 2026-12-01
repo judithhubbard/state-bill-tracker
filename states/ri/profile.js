@@ -77,6 +77,9 @@ const STATE = {
 
   passedBothBy: (session) => STATE.govDeadline(STATE.plusDays(STATE.adjourns(session), 14)),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
+  // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 6 days,
+  // Sundays excepted (Const. Art. IX, sec. 14); the General Assembly recesses rather than adjourns.
+  waitingLine: (live) => live ? "Once sent, the governor has 6 days, not counting Sundays" : "",
   passedBothGroup: ["Before the governor's deadline", () => "Bills that pass both houses are transmitted to the governor, usually within a week or two."],
   passedBothNext: () => ({
     what: "it's transmitted to the governor, who has 6 days (Sundays excepted) to sign it or veto it. A bill the governor doesn't act on becomes law without a signature.",

@@ -90,6 +90,16 @@ const STATE = {
   passedBothNote: (live, b) => !live ? "Never sent to the governor"
     : !b ? ""
     : STATE.amended(b) ? "Sent back with the governor's amendments" : "Not yet sent to the governor",
+  // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 7 days, or
+  // 30 days after the adjournment (Const. Art. V, sec. 6(b)-(c)); then the reconvened session takes up the governor's
+  // amendments and vetoes.
+  waitingLine(live) {
+    if (!live) return "";
+    const t = isoToday(), s = DATA.session, end = STATE.sessionEnds(s), due = STATE.govDeadline(end, s), back = STATE.reconvenes(s);
+    if (t <= end) return "Once sent, the governor has 7 days, or 30 days after adjournment";
+    if (t <= due) return `The governor has until ${fmtDate(due)} to act; the Legislature returns ${fmtDate(back)}`;
+    return t <= back ? `The Legislature returns ${fmtDate(back)} to vote on the governor's amendments and vetoes` : "";
+  },
   passedBothGroup: ["Before the reconvened session", () => `The Legislature meets on ${monthDay(STATE.reconvenes(DATA.session))} to vote on the governor's amendments and vetoes.`],
   passedBothNext(b) {
     if (!STATE.amended(b)) return {

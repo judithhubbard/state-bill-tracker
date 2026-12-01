@@ -71,6 +71,16 @@ const STATE = {
   // The last day the governor can act on a bill passed at the end: presented within 20 days, then 30 (Art. II §17(c), Art. III §30).
   govLastDay: (session) => STATE.plusDays(STATE.sessionEnds(session), 50),
   passedBothNote: (live) => live ? "On the way to the governor" : "No action recorded",
+  // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 6 days,
+  // Sundays excepted, during the session (Const. Art. II, sec. 17(b)); bills passed at its end are presented within 20
+  // days after it (Art. III, sec. 30) and the governor has 30 days from presentment (Art. II, sec. 17(c)). The session's
+  // 90 days are fixed (Art. III, sec. 14).
+  waitingLine(live) {
+    if (!live) return "";
+    const t = isoToday(), end = STATE.sessionEnds(DATA.session), by = STATE.plusDays(end, 20);
+    if (t > end) return t <= by ? `These must be sent by ${fmtDate(by)}; the governor then has 30 days` : "";
+    return "Once sent, the governor has 6 days, or 30 for bills sent at the session's end";
+  },
   passedBothGroup: ["Before the governor's deadline", () => "Bills that pass both houses go to the governor, who signs most of them at bill signings in April and May."],
   passedBothNext: () => ({
     what: "it goes to the governor, who can sign it or veto it (and veto items in the budget). A bill the governor doesn't veto becomes law. Vetoes of bills passed at the end of a session are taken up at the next session.",

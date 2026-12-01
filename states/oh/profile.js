@@ -72,6 +72,9 @@ const STATE = {
 
   passedBothBy: (session) => STATE.sessionEnds(session),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
+  // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 10 days,
+  // Sundays excepted (Const. Art. II, sec. 16).
+  waitingLine: (live) => live ? "Once sent, the governor has 10 days, not counting Sundays" : "",
   passedBothGroup: ["Before the General Assembly ends", () => "Bills that pass both houses are signed by the presiding officers, then sent to the governor."],
   passedBothNext: () => ({
     what: "the Speaker and the Senate President sign it, and it goes to the governor, who has 10 days to sign or veto it (or veto items in a spending bill). A bill the governor doesn't act on becomes law.",

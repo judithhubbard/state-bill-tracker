@@ -129,6 +129,9 @@ const STATE = {
 
   passedBothBy: (session) => `${session + 2}-01-03`,
   passedBothNote: (live) => live ? "Waiting to be presented to the President" : "Never presented to the President",
+  // Under "Not yet sent to the President" in the sidebar (tracker.html's renderPipeline()): the President
+  // has 10 days, Sundays excepted (Const. Art. I, sec. 7).
+  waitingLine: (live) => live ? "Once sent, the President has 10 days, not counting Sundays" : "",
   passedBothGroup: ["Waiting to be presented", () => "A bill that passed both houses is enrolled, signed by the Speaker and the President of the Senate, and presented to the President, usually within days or weeks; the President then has 10 days, Sundays excepted."],
   passedBothNext: () => ({
     what: "it's enrolled and presented to the President, who has 10 days (Sundays excepted) to sign it or veto it. A bill the President doesn't return becomes law without a signature, unless Congress has adjourned and can't receive a veto, which makes it a pocket veto. Overriding a veto takes two-thirds of each house.",

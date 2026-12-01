@@ -116,6 +116,9 @@ const STATE = {
   passedBothText: "Passed the Council",
   passedBothBy: (session) => `${session + 1}-12-31`,
   passedBothNote: (live) => live ? "Not yet sent to the Mayor" : "Never sent to the Mayor",
+  // Under "Not yet sent to the Mayor" in the sidebar (tracker.html's renderPipeline()): the Mayor has 10
+  // days, not counting Saturdays, Sundays and holidays (D.C. Code sec. 1-204.04(e)).
+  waitingLine: (live) => live ? "Once sent, the Mayor has 10 working days to sign or veto" : "",
   passedBothGroup: ["Before the Mayor's deadline", () => "After its final reading an act goes to the Mayor, usually within a few weeks; the Mayor then has 10 working days to sign or veto it."],
   passedBothNext: () => ({
     what: "it goes to the Mayor, who has 10 days (not counting Saturdays, Sundays and holidays) to sign or veto it; an act the Mayor doesn't return is enacted without the signature. Overriding a veto takes two-thirds of the Councilmembers present and voting. Then the act goes to Congress, and becomes law after 30 days of Congress's session (60 for criminal law) unless Congress blocks it.",

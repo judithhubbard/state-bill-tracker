@@ -80,6 +80,15 @@ const STATE = {
 
   passedBothBy: (session) => STATE.plusDays(STATE.adjourns(session), 45),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
+  // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 15 days,
+  // or 45 days from May 30, the constitutional adjournment (July 14), for bills that arrive at the session's end (Const.
+  // Art. III, secs. 20 and 31).
+  waitingLine(live) {
+    if (!live) return "";
+    const t = isoToday(), y = DATA.session, end = STATE.sessionEnds(y), due = `${y}-07-14`;
+    if (t > end) return t <= due ? `Once sent, the governor has until ${fmtDate(due)} to act` : "";
+    return `Once sent, the governor has 15 days, or until ${fmtDate(due)} at the session's end`;
+  },
   passedBothGroup: ["Before the governor's deadline", () => "Bills that are truly agreed to and finally passed are signed by the Speaker and the President Pro Tem and delivered to the governor, usually within a few weeks."],
   passedBothNext: () => ({
     what: "it's signed by the Speaker and the President Pro Tem and delivered to the governor, who has 15 days to sign or veto it (45 days from May 30 for bills delivered at the end of the session); a bill the governor doesn't act on becomes law. The governor can veto items in an appropriation bill. A veto is overridden by two-thirds of each house's members (23 senators, 109 representatives), usually at the veto session in September.",
