@@ -29,6 +29,29 @@
 .grp { font-weight: 600; color: var(--ink); }
 .bystate { display: flex; justify-content: flex-end; margin: -8px 0 8px; font-size: 14px; color: var(--ink-2); }
 .bystate label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+/* The Following tab (MOCK): one row per issue followed, opening in place to its new bills (the same rows as Starred). */
+.fi-list { list-style: none; margin: 0; padding: 0; background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; }
+.fi { border-bottom: 1px solid var(--rule); }
+.fi:last-child { border-bottom: 0; }
+.fi-head { display: flex; align-items: baseline; gap: 4px 14px; width: 100%; padding: 14px 14px 14px 12px; margin: 0; background: none; border: 0; text-align: left; font: inherit; color: var(--ink); cursor: pointer; }
+.fi-head:hover .fi-name { color: var(--hover); }
+.fi-head::before { content: "▸"; color: var(--navy); font-size: 15px; width: 12px; flex: 0 0 auto; }
+.fi-head[aria-expanded="true"]::before { content: "▾"; }
+.fi-tw { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.fi-name { font: 700 18px/1.25 var(--display); color: var(--navy); }
+.fi-where { color: var(--ink-2); font-size: 14.5px; }
+.fi-n { flex: 0 0 auto; font-size: 14.5px; color: var(--ink-2); white-space: nowrap; }
+.fi-n .new { margin: 0; font-size: 12px; padding: 1px 8px; }
+.fi-body { padding: 0 14px 14px 36px; }
+.fi-body .wrows h2.wr-ghd, .fi-body .wrows .wr-gsub, .fi-body .wrows .wr-multi { display: none; }
+.fi-body .wrows .wr-list { margin-bottom: 0; }
+.fi-h { font: 600 14px/1.3 var(--body); color: var(--ink-2); margin: 16px 0 6px; }
+.fi-h:first-child { margin-top: 2px; }
+.fi-foot { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 12px 0 0; font-size: 14.5px; }
+.fi-foot .linkish { color: var(--ink-2); }
+body.on-following .bystate { display: none; }
+.fi-more { margin: 14px 0 0; font-size: 14.5px; }
+@media (max-width: 640px) { .fi-body { padding: 0 8px 12px; } .fi-head { padding: 12px 10px; } }
 </style>
 </head>
 <body>
@@ -67,6 +90,7 @@
 /*watchrules.js*/
 /*onelist.js*/
 /*named.js*/
+/*issuefollow.js*/
 </script>
 <script>
 const DEFAULT_TITLE = "Bills I'm following";
@@ -102,7 +126,7 @@ function dropOwnFollows() {
 }
 function tabOrder() {
   const named = Object.values(readNamed()).sort((a, b) => (b.updated || "").localeCompare(a.updated || "")).map((l) => `list:${l.slug}`);
-  return ["starred", ...named, ...Object.keys(readFollows()).filter((s) => !editKeyFor(s)).map((s) => `follow:${s}`)];
+  return ["starred", ...(Object.keys(IssueFollow.read()).length ? ["following"] : []), ...named, ...Object.keys(readFollows()).filter((s) => !editKeyFor(s)).map((s) => `follow:${s}`)];
 }
 // A list tab's panel: its summary line, its introduction, its bills (each state's card, drawn by the state's page:
 // embed.js) and, for a list made here, the key for another device.
@@ -114,13 +138,14 @@ function syncTabs() {
   for (const id of ids) {
     const t = TABS.get(id) || { fresh: 0 };
     if (id === "starred") t.label = "Starred";
+    else if (id === "following") t.label = "Following";
     else if (id.startsWith("list:")) { const l = named[slugOf(id)]; t.label = l.title || "Untitled list"; t.count = (l.bills || []).length; }
     else { const w = f[slugOf(id)] || {}; t.label = w.title || "A shared list"; t.maker ??= w.group || ""; if (t.count == null && w.known) t.count = w.known.length; }
     TABS.set(id, t);
     if (!panelOf(id)) {
       const p = document.createElement("section");
       p.setAttribute("role", "tabpanel"); p.id = `p-${domId(id)}`; p.dataset.tab = id; p.setAttribute("aria-labelledby", `t-${domId(id)}`);
-      p.innerHTML = LIST_PANEL;
+      p.innerHTML = id === "following" ? FOLLOWING_PANEL : LIST_PANEL;
       $("panels").append(p);
     }
   }
@@ -139,11 +164,11 @@ function syncTabs() {
 // The tabs in the strip: all of them, or (more than five lists) Starred, the four lists opened most recently and the one in
 // view, in the tabs' order.
 function stripIds() {
-  const ids = [...TABS.keys()], lists = ids.filter((id) => id !== "starred");
+  const ids = [...TABS.keys()], lists = ids.filter((id) => id !== "starred" && id !== "following");
   if (lists.length <= MANY) return ids;
   const rec = readRecent(), recent = [...lists].sort((a, b) => (rec[b] || 0) - (rec[a] || 0) || lists.indexOf(a) - lists.indexOf(b)).slice(0, SHOW_TABS);
   if (CUR !== "starred" && !recent.includes(CUR)) recent[SHOW_TABS - 1] = CUR;
-  return ids.filter((id) => id === "starred" || recent.includes(id));
+  return ids.filter((id) => id === "starred" || id === "following" || recent.includes(id));
 }
 const makerText = (t) => `Followed list${t.maker ? ` from ${t.maker}` : ""}`;
 function tabHtml(id) {
@@ -164,6 +189,7 @@ function drawStrip() {
   if (!hidden) closeMenu();
   else if (!$("lmenu").hidden) drawMenu();
   for (const p of $("panels").children) p.hidden = p.dataset.tab !== CUR;
+  document.body.classList.toggle("on-following", CUR === "following");
   if (had && ids.includes(had)) $(`t-${domId(had)}`)?.focus();
   edges();
 }
@@ -182,7 +208,7 @@ function select(id, how = {}) {
     localStorage.setItem(TAB_KEY, id);
     if (id !== "starred") localStorage.setItem(RECENT, JSON.stringify({ ...readRecent(), [id]: Date.now() }));
   } catch (e) {}
-  if (how.user) history.replaceState(null, "", id === "starred" ? "#starred" : `#tab=${encodeURIComponent(slugOf(id))}`);
+  if (how.user) history.replaceState(null, "", id === "starred" || id === "following" ? `#${id}` : `#tab=${encodeURIComponent(slugOf(id))}`);
   drawStrip();
   const tab = $(`t-${domId(id)}`);
   if (how.focus) tab?.focus();
@@ -203,6 +229,8 @@ function markSeen(id) {
   const t = TABS.get(id);
   // (Starred bills are new until they're opened, here or anywhere: their watch entries say so, not this tab.)
   if (id === "starred") { if (t && t.rows) t.fresh = ITEMS.filter(freshStar).length; return drawStrip(); }
+  // (An issue's new bills are seen when its row is opened: drawFollowing().)
+  if (id === "following") return drawStrip();
   if (!t || !t.rows || document.visibilityState === "hidden") return drawStrip();
   const s = readSeen();
   s[id] = Object.fromEntries(t.rows.map((r) => [r.key, r.last || today()]));
@@ -228,7 +256,7 @@ $("tablist").addEventListener("keydown", (e) => {
 });
 // ---- "More lists": every list, in two groups, each with its new count; a search box when there are more than ten ----
 function drawMenu() {
-  const q = ($("lmenuQ")?.value || "").trim().toLowerCase(), all = [...TABS.keys()].filter((id) => id !== "starred");
+  const q = ($("lmenuQ")?.value || "").trim().toLowerCase(), all = [...TABS.keys()].filter((id) => id !== "starred" && id !== "following");
   const hit = (id) => !q || TABS.get(id).label.toLowerCase().includes(q) || (TABS.get(id).maker || "").toLowerCase().includes(q);
   const item = (id) => { const t = TABS.get(id); return `<button type="button" role="option" tabindex="-1" data-pick="${esc(id)}" aria-selected="${id === CUR}">`
     + `<span class="ln">${id.startsWith("follow:") ? '<span class="fmark" aria-hidden="true">↗</span> ' : ""}${esc(t.label)}${id.startsWith("follow:") && t.maker ? ` <span class="muted">(${esc(t.maker)})</span>` : ""}</span>`
@@ -278,6 +306,7 @@ document.addEventListener("click", (e) => { if (!e.target.closest("#moreWrap")) 
 function tabFromHash() {
   const h = decodeURIComponent(location.hash.replace(/^#/, ""));
   if (h === "starred") return "starred";
+  if (h === "following") return TABS.has("following") ? "following" : "starred";
   const m = /^tab=(.+)$/.exec(h);
   if (!m) return "";
   const slug = m[1].trim();
@@ -677,6 +706,62 @@ async function drawFollow(slug) {
 }
 function drawFollows() { return Promise.all(Object.keys(readFollows()).filter((s) => !editKeyFor(s)).map(drawFollow)); }
 
+// ---- Issues followed (MOCK, 2026-12-01: "Follow this issue" on each issue page; lists_pages/issuefollow.js) ----
+// One row per issue: its name, where it's followed, and how many bills are new on it since it was last opened here. Opening
+// it shows those bills as the same rows as Starred (onelist.js), each with its star, then any of its bills that became law
+// since; opening it is looking: they're known from then on (they stay in view until the page is reloaded).
+const FOLLOWING_PANEL = '<ul class="fi-list" id="fiList"></ul><p class="fi-more"><a href="/issues/">Follow another issue</a></p>';
+const FI = {};   // issue id -> {news, open}
+const placeName = (st) => (!st ? "Every state" : st === "us" ? "Congress" : stName(st));
+function fiHead(id, f) {
+  // (Unseen: a badge; once opened, the same words, quiet, while they stay in view.)
+  const n = FI[id]?.news;
+  const words = !n ? "" : [n.fresh.length ? `${n.fresh.length} new` : "", n.laws.length ? `${n.laws.length} became law` : ""].filter(Boolean).join(" · ");
+  const count = !n ? "" : !words ? "Nothing new" : FI[id].seen ? words : `<span class="new">${words}</span>`;
+  return `<span class="fi-tw"><span class="fi-name">${esc(f.name)}</span><span class="fi-where">${esc(placeName(f.st))}</span></span><span class="fi-n">${count}</span>`;
+}
+async function drawFollowing() {
+  const p = panelOf("following");
+  if (!p) return;
+  const fs = IssueFollow.read(), ids = Object.keys(fs);
+  await Promise.all(ids.map(async (id) => { if (!FI[id]) FI[id] = { news: await IssueFollow.news(id) }; }));
+  const k = (id) => (FI[id].news ? FI[id].news.fresh.length + FI[id].news.laws.length : 0);
+  ids.sort((a, b) => (k(b) > 0) - (k(a) > 0) || fs[a].name.localeCompare(fs[b].name));
+  $("fiList").innerHTML = ids.map((id) => `<li class="fi" data-fi="${esc(id)}"><button type="button" class="fi-head" aria-expanded="false" aria-controls="fib-${esc(id)}">${fiHead(id, fs[id])}</button>`
+    + `<div class="fi-body" id="fib-${esc(id)}" hidden></div></li>`).join("");
+  const t = TABS.get("following");
+  if (t) { t.fresh = ids.reduce((n, id) => n + k(id), 0); drawStrip(); }
+}
+async function openIssue(id, li) {
+  const f = IssueFollow.read()[id], n = FI[id]?.news, body = li.querySelector(".fi-body");
+  if (!f || !n) return;
+  const asRow = (b) => ({ st: b.st, session: b.session, num: b.num });
+  const one = !!f.st;
+  const since = new Date(`${f.seen}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  body.innerHTML = (n.fresh.length ? `<h3 class="fi-h">New since ${since}</h3><div class="fi-new"></div>` : `<p class="muted">Nothing new since ${since}.</p>`)
+    + (n.laws.length ? `<h3 class="fi-h">Became law since ${since}</h3><div class="fi-laws"></div>` : "")
+    + `<p class="fi-foot"><a href="/issues/${esc(id)}/${f.st ? `#${esc(f.st)}` : ""}">All ${n.all} bills this year</a><button type="button" class="linkish" data-unfi="${esc(id)}">Unfollow</button></p>`;
+  // (One list, newest first: every row is new, so no groups.)
+  const flat = (xs) => xs.map((x) => ({ ...x, group: "later", date: "" })).sort((a, b) => String(b.last).localeCompare(String(a.last)));
+  const opt = (tab) => ({ tab, oneState: one, isNew: () => false });
+  if (n.fresh.length) OneList.draw(body.querySelector(".fi-new"), flat(await OneList.items(n.fresh.map(asRow))), opt(`i${id}`));
+  if (n.laws.length) OneList.draw(body.querySelector(".fi-laws"), flat(await OneList.items(n.laws.map(asRow))), opt(`il${id}`));
+  if (!FI[id].seen) { FI[id].seen = true; await IssueFollow.see(id); li.querySelector(".fi-head").innerHTML = fiHead(id, f); }
+  const t = TABS.get("following");
+  if (t) { t.fresh = Math.max(0, (t.fresh || 0) - n.fresh.length - n.laws.length); drawStrip(); }
+}
+document.addEventListener("click", async (e) => {
+  const h = e.target.closest(".fi-head");
+  if (h) {
+    const li = h.closest(".fi"), on = h.getAttribute("aria-expanded") !== "true", body = li.querySelector(".fi-body");
+    h.setAttribute("aria-expanded", String(on)); body.hidden = !on;
+    if (on && !body.childElementCount) await openIssue(li.dataset.fi, li);
+    return;
+  }
+  const u = e.target.closest("[data-unfi]");
+  if (u) { IssueFollow.unfollow(u.dataset.unfi); delete FI[u.dataset.unfi]; syncTabs(); if (TABS.has("following")) drawFollowing(); else select("starred", { user: true }); }
+});
+
 // ---- The lists' links and buttons ----
 $("panels").addEventListener("click", (e) => {
   const k = e.target.closest("button[data-copykey]");
@@ -780,6 +865,7 @@ draw();
 drawLists();
 refreshLists();
 drawFollows();
+drawFollowing();
 countOnce("your-bills/opened");
 </script>
 </body>

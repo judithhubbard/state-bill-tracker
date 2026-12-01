@@ -919,7 +919,7 @@ def issue_page(issue, states, year, years, default, upcoming, congress=None, thi
                           site_meta.root() + f"issues/{iid}/" + ("" if year == "all" else f"{year}.html")) + site_meta.analytics()
     body = HEAD.format(title=e(f"{page_title} · State Bill Tracker"), desc=e(page_desc), meta=meta, css=css()) + f"""
 <p class="crumbs"><a href="{up}">State Bill Tracker</a> / <a href="../">Issues</a></p>
-<h1>{e(issue['name'])}</h1>
+<div class="titlerow"><h1>{e(issue['name'])}</h1><div id="ifollow" data-issue="{iid}" data-name="{e(issue['name'])}"></div></div>
 <p class="lede">{e(DESC.get(iid, ""))} <span class="facts">{e(facts)}</span></p>
 <div class="views"><div class="when yr">{year_menu}</div>
 <div class="when" id="vsw" role="group" aria-label="Show as"><button type="button" data-v="map" aria-pressed="true">Map</button><button type="button" data-v="chart" aria-pressed="false">Chart</button></div></div>
@@ -1238,10 +1238,15 @@ document.getElementById("partyInfo").addEventListener("click", (ev) => {{
 apply();
 setChart();
 </script>
+<script>{FOLLOW_JS}</script>
 </body>
 </html>
 """
     return body, {"bills": intro_n, "states": in_states, "laws": laws_n, "by": {st: by_entry(v, year == "all") for st, v in by.items()}}, open_
+
+
+# Following an issue (MOCK, 2026-12-01): lists_pages/issuefollow.js, put inside each issue page.
+FOLLOW_JS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lists_pages", "issuefollow.js")).read().replace("</", "<\\/")
 
 
 def by_entry(v, light=False):
