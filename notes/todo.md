@@ -282,20 +282,12 @@ in CLAUDE.md's launch checklist.
   losses and counts each state's gaps; work through its table (local copy of 2026-12-01, older than GitHub's: no phone
   at all in HI 76 and OH 130 (both filled on GitHub since 2026-11-22?), MS 20, ND 22, DE 6, UT 6; IL 177 with no email,
   page or office and WY 93 with no page (look at GitHub's copy first); no email or form in NV 14, US 14, MS 6, DE 5, MN 5).
-- **Coverage audit gaps** (scratchpad report 2026-11-26, summarized): 
-  older sessions' roll calls without names (checked 2026-11-30: NY, VA, OH, TN, NV name every split vote, only
-  unanimous ones go unnamed; KS 2023-24 fixed, the detail request now names the biennium; MT 2023 from the House and Senate
-  Journals since 2026-11-30, 97% of split floor votes named once GitHub's runs have the journals, states/mt/NOTES.md); contacts gaps (worked through 2026-11-30: see "Contacts, left over"); NJ past vetoes' dates: done 2026-12-01 (conditional vetoes that ended a bill now carry the CV's day; left: some NJ veto messages missing, 2020-21 most, states/nj/NOTES.md); "passed by voice vote" wording where no roll call exists: done 2026-11-30
-  where a passage line says so (tracker.html's voicePass(): Congress's "by Unanimous Consent", "Agreed to by voice vote";
-  "Passed the Senate · by unanimous consent"), with STATE.voicePass for a state's own reading. Done 2026-11-30: NH (its "MA VV" passages read "PASSED HOUSE BY VOICE VOTE", 699-833 a session).
-  Left, and not doable from the record: WI (its passage lines give a tally, "Ayes 53, Noes 45", or nothing; none says
-  "voice vote", and a missing tally doesn't prove one), ME, MA, VT (their records never say "voice vote": a "without a
-  roll call" reading needs each house's lines told apart first).
 - **Arizona "What it does"** from bill text: skipped (www.azleg.gov's 120-second delay: about 57 hours for 1,700 texts);
   the staffs' bill summaries and fact sheets fill it instead since 2026-11-30 ("What it does" below). Michigan's leads that only named the laws amended (about 45%) are left out since 2026-11-30.
 
 ## Done recently (moved out of "Open now"; details in the notes each names)
 
+- Coverage audit gaps (2026-11-26 report): done 2026-12-01; roll calls named (KS, MT from journals), contacts, NJ veto dates, voice-vote wording (Congress, NH). Not doable from the record: voice votes in WI, ME, MA, VT (their histories never say so). Off the list by the owner's decision.
 - South Carolina's members: party and office from the 127th's own list and pages, else the Election Commission's candidate records (2026-12-01; states/sc/NOTES.md). Left: 18 representatives-elect wait for the House to assign offices.
 - Older years' "What it does" reruns: done (2026-12-01; states/LIGHT.md); the per-bill runs still going are under "Older years' summaries, one request a bill".
 - Bills about one place: 299 more local bills of 2023-26 placed (2026-12-01); about 240 left unplaced on purpose (regions with no fixed counties in law, population classes with no city named, bodies whose name gives no place), shown to everyone, the safe side. Off the list by the owner's decision 2026-12-01; details in CLAUDE.md's places paragraph and the states' NOTES.md.
