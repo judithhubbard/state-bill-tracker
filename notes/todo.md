@@ -227,7 +227,9 @@ in CLAUDE.md's launch checklist.
 - **The budget and bills, beyond New York and California** (owner: to-do, 2026-11-30; research in notes/budget-and-bills.md,
   its per-state table and ranked recommendations; rows marked "(K)" are from general knowledge and must be checked against
   each state's own sources first). In order: (1) Virginia: link members' budget amendments (filed by mid-January, public
-  and dated) to their bills and show the deadline; (2) "waiting on money" lines where bills with costs go to a money
+  and dated) to their bills and show the deadline (done 2026-12-01, states/va/NOTES.md; in January 2027 check on the live
+  page that budget.py finds 2027's budget bills and member requests once public, about January 22, that report day is
+  read from the history, and that the first runs finish the texts within the job's 30 minutes); (2) "waiting on money" lines where bills with costs go to a money
   committee and are decided in the session's last weeks (Oregon's Ways and Means referrals, Nebraska's "A" bills, Utah,
   Hawaii, Washington's fiscal committees, Texas fiscal notes...): who decides and when; (3) predicting which bills will go
   to a money committee from each state's own fiscal flags or fiscal notes, as California's fiscal_committee (measure each

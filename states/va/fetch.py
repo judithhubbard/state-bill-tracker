@@ -2,7 +2,8 @@
 """Download Virginia's legislative data files (the Legislative Information System's CSVs) into
 data/va/<year>1/, from lis.blob.core.windows.net. Finished sessions are downloaded once; the current one,
 and next year's (bills are prefiled from November), every run. Then the legislators (states/va/contacts.py,
-once a day) and each locality's districts (states/va/towns.py).
+once a day) and each locality's districts (states/va/towns.py). Then, for the current and next sessions, the fiscal
+impact statements (states/va/fis.py) and the members' budget amendments (states/va/budget.py), for the money step.
 
 Usage: python3 states/va/fetch.py [first_session]   (default: the shared window's first year, states/window.py)
 
@@ -109,3 +110,16 @@ if __name__ == "__main__":
     from states.va import texts  # "What it does", from the Legislature's summaries
     for s in sorted(int(f[:4]) for f in os.listdir(P.DATA) if re.fullmatch(r"\d{4}1", f)):
         texts.main(s)
+    # The money step (states/va/money.py): the Department of Planning and Budget's fiscal impact statements (whether a bill
+    # needs a budget amendment) and the members' budget amendments, for this session and the next. A site down for the day
+    # keeps the last copy.
+    from states.va import budget, fis
+    for s in (CURRENT, CURRENT + 1):
+        try:
+            fis.main(s, minutes=3 if s == CURRENT else 1)
+        except Exception as e:
+            print(f"fiscal impact statements {s} not refreshed: {e}", file=sys.stderr)
+        try:
+            budget.main(s, minutes=5 if s == CURRENT else 1)
+        except Exception as e:
+            print(f"budget amendments {s} not refreshed: {e}", file=sys.stderr)

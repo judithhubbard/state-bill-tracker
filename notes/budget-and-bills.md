@@ -383,7 +383,7 @@ Rows marked (K) rely on general knowledge, not checked against a source for thes
 | IL | A | BIMP | G (Feb), F (late May) | No (K) | Marked (`il`) | Subject; late and fast |
 | PA | A | Code bills | G (Feb), F (often late) | No (K) | Generic (K) | Subject |
 | NJ | A | Budget language | G (Feb–Mar), F (June 30) | No (K) | Marked (`nj`); some sections | Weak |
-| VA | A | Language amendments | G (Dec), member amendments (Jan), H, S, conference, governor's amendments | **Amendments name the patron** | Budget bill (K); budget.lis not read | Good: member amendments are public and dated |
+| VA | A | Language amendments | G (Dec 17), member amendments (House deadline 5 p.m. first Friday of session; public ~a week later), both committees' budgets on one Sunday (day 26 of 46, day 40 of 60), conference (last Tuesday), governor's amendments (checked 2026-12-01: HAC's Budget Process page, the budget bills' histories) | **Amendments name the patron, and 30% name the bill by number** (2026: 606 of 1,991) | Budget bills HB 1400/SB 800 (2023), HB 30/SB 30 + HB 29/SB 29 (2024, 2026), HB 1600/SB 800 (2025), read from budget.lis; DPB fiscal impact statements say "Budget Amendment Necessary" | Built 2026-12-01 (states/va/money.py) |
 | MD | A | BRFA | G (Jan), H, S, conference | No (K) | Generic (K) | Subject |
 | NH | A | HB 2 | G (Feb, odd years), H, S, conference | No (K) | Generic (K) | Subject |
 | ME, RI, VT | A | Parts/Articles | G, committee, F | No (K) | Generic (K) | Subject |
@@ -446,7 +446,8 @@ Rows marked (K) rely on general knowledge, not checked against a source for thes
    - Test precision on 2023–2026 before showing.
 4. **Virginia budget amendments (medium value, medium effort).** Read the members' budget amendments
    (budget.lis.virginia.gov) and link them to the patron's bills on the same item. Show the mid-January filing
-   deadline ("ask your delegate to file a budget amendment by Jan 15").
+   deadline ("ask your delegate to file a budget amendment by Jan 15"). **Done 2026-12-01** (states/va/NOTES.md): tied by
+   the bill's number, not the item (precision first).
 5. **Money-committee wait lines for other states (medium value, easy where data shows the referral).** Oregon's
    subsequent referral to Ways and Means, Nebraska's "A bills", Utah's and Hawaii's money committees: "Waiting on
    budget decisions, usually made in the session's last weeks; ask the [money committee] chair and the leaders."
