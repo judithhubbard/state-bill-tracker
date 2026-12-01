@@ -574,6 +574,9 @@ notes before changing its code. Shared notes on the LegiScan states are in state
   status "Rewritten by the Senate · House votes next" (billfacts.js), the road's "earlier text"/"new text" lanes and "House
   vote on new text" step (`roadPic()`, `rewriteNote()`), asks on "the Senate's new text" (`agreeWhat()`), and "The Senate
   replaced its text" as the top news (`newsWeight()`). data_check FAILs on one not passed by both houses.
+  Its sponsors (2026-12-01, the owner): the party count and badge count only the new text's versions (build_data.py's
+  `current_vers()`, tracker.html's `nowVers()`); "Who sponsors it" labels each version "(the Senate's new text)" / "(the
+  House's original text)", new text first (H.R. 2347's co-sponsors Moore and Meeks backed the small tax bill, not the package).
 - **National issues (built 2026-11-15):** the same subjects across states, sixty-six of them: data centers, PFAS, AI, children
   online, phones in schools, housing supply, minimum wage, right to repair, sports betting, prescription drug costs (the
   first ten, chosen in notes/issues-draft.md with the owner's answers), and abortion, firearms, school vouchers and
