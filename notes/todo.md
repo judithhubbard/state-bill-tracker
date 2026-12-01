@@ -14,14 +14,10 @@ in CLAUDE.md's launch checklist.
      list (fetch_azleg.py's chapter_lists(), monthly); the agent ran it on the owner's computer only: check GitHub's copy
      has it (data/az/<year>), else run fetch_azleg once there.
   4. Merge, one at a time and each checked: Arizona "What it does" from bill text; Minnesota's first-screen titles.
-  5. New York 2015-16 older years (below).
+  5. Merge New York 2015-16's light history (data/light_2015.json.gz, written 2026-12-01; Done recently).
 - **Minnesota: the first screen shows two bills without titles** (found 2026-12-01 by test/ports_check.js: "2 of the
   list's first 100 bills have no title in the list part (first: HF2133)"): build_data.py's first rows and tracker.html's
   first sort disagree for Minnesota. An agent is on it; check other states too.
-- **New York 2015-16 older years: never made** (found 2026-12-01 from issues/summary.json's `nodata`: every other state
-  and year from 2015 has data, Wisconsin 2019-22 aside, rerunning). New York's own pages start with 2017; the Senate's
-  OpenLegislation API (already used, key in ~/.nysenate_api_key) has 2015-16: write light_2015 from it as states/LIGHT.md
-  describes, checked against the session laws' chapter count.
 - **The money step, watch it live** (2026-11-30; states/ny/NOTES.md, states/ca/NOTES.md): New York's budget seasons first
   show on bills in Finance and Ways and Means in January 2027 (prep: "include it in the executive budget", due Feb 1,
   2027). Check on the live page in January that money.py finds the 2027 budget bills' days (exec, 30-day amendments,
@@ -312,7 +308,11 @@ in CLAUDE.md's launch checklist.
 
 ## Done recently (moved out of "Open now"; details in the notes each names)
 
-- Older history (2015-2022): written and checked against official or press totals in every state (states/LIGHT.md has each); gaps left are New York 2015-16 and Wisconsin 2019-22 (Open now).
+- New York 2015-16 as light history (2026-12-01; states/ny/light.py, data/light_2015.json.gz): the Senate's API, 267
+  requests; 12,458 records, 1,108 laws (chapters 1-589 of 2015 and 1-519 of 2016, none missing: NYPIRG's and the
+  Legislative Gazette's counts) and 225 vetoes (the API's 226: 129 + 96 + the NYRA pocket veto of 2017-02-01; S1555 shares
+  a record with its signed 2016 version). states/ny/NOTES.md, states/LIGHT.md.
+- Older history (2015-2022): written and checked against official or press totals in every state (states/LIGHT.md has each); gap left is Wisconsin 2019-22 (Open now); New York 2015-16 written 2026-12-01 (above).
 - Coverage audit gaps (2026-11-26 report): done 2026-12-01; roll calls named (KS, MT from journals), contacts, NJ veto dates, voice-vote wording (Congress, NH). Not doable from the record: voice votes in WI, ME, MA, VT (their histories never say so). Off the list by the owner's decision.
 - South Carolina's members: party and office from the 127th's own list and pages, else the Election Commission's candidate records (2026-12-01; states/sc/NOTES.md). Left: 18 representatives-elect wait for the House to assign offices.
 - Older years' "What it does" reruns: done (2026-12-01; states/LIGHT.md); the per-bill runs still going are under "Older years' summaries, one request a bill".

@@ -571,3 +571,16 @@ What's left, and why:
   `--topics az` again.
 - Vermont 2015-21 (about 250 a session): nearly all of them have no committee in the files (LegiScan's referrals), and
   Vermont's dataset zips aren't kept here (the workflow's cache has them); titles only.
+
+## New York 2015-16 (2026-12-01)
+
+| state | session | source | bills | laws / vetoes | official |
+|---|---|---|---|---|---|
+| New York | 2015 (2015-16) | **official**: the Senate's OpenLegislation API, /api/3/bills/2015?full=true (states/ny/light.py: 267 requests of 100, a second apart, about 9 minutes; fetch_bills.slim(), then the site's own converter) | 12,458 (same-as pairs one record; 100 constitutional amendments) | 1,108 / 225 | chapters 1-589 of 2015 and 1-519 of 2016, none missing (NYPIRG 589; Legislative Gazette 519); vetoes 129 in 2015 (veto numbers 185-313 after the budget's 184 line items) + 96 in 2016 + one pocket veto 2017-02-01 = 226, one of them in a record with its signed 2016 reintroduction (S1555 with S6630/A9289) |
+
+New York's light file is data/light_2015.json.gz (New York's files are in data/ itself; download.yml's and publish.yml's
+"Use git's light history files" step names data/light_*.json.gz too). Every record has the API's summary; the Senate
+sponsors' memos are read but give no `what` (only records without a summary get one). Sponsors' parties from
+data/seat_parties.json, the seat each sponsor held. A local build of New York shows 2015-16 in the odds and /compare/ and
+writes issues_2015.json (1,496 bills on issues, each linking to the Senate's page for the 2015 bill). Details in
+states/ny/NOTES.md.
