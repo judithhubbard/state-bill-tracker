@@ -425,7 +425,16 @@ def parse_vote_list(page):
     return out
 
 
+# (2026-12-01) scstatehouse.gov's robots.txt now also says "Disallow:/query", "Disallow:/votehistory" and
+# "Disallow:/pdfvotehistory.php" (it barred only /images/, /jpeg/, /gif/, /dashboard/, /sys/ on 2026-11-22). Until the owner
+# decides, the roll-call lists and PDFs aren't read; every vote already saved is kept and still built.
+VOTES_PAUSED = True
+
+
 def read_vote_lists(session, folder, state):
+    if VOTES_PAUSED:
+        print(f"{session} roll calls: not read (robots.txt bars /votehistory since 2026-12-01; the saved ones are kept)", flush=True)
+        return
     st = state.setdefault("vote_lists", {}).setdefault(str(session), {})
     for chamber in ("H", "S"):
         if out_of_time():
@@ -494,6 +503,8 @@ def parse_rollcall(body):
 def read_rollcalls(found, state):
     """Each roll call on a kept bill, once, newest session first, newest first. A roll call never finished ("RESULT:
     Pending") has no groups. One saved with a group shorter than its count (cut off) is read again."""
+    if VOTES_PAUSED:
+        return
     tried = state.setdefault("rollcalls_failed", {})
     got = left = 0
     for session in found:

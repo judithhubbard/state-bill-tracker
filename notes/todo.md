@@ -74,7 +74,10 @@ in CLAUDE.md's launch checklist.
   (checked 2026-11-09 and 11-22 with only /images/, /jpeg/, /gif/, /dashboard/, /sys/) now also says "Disallow:/query",
   "Disallow:/votehistory" and "Disallow:/pdfvotehistory.php". fetch.py reads each session's roll-call list
   (/votehistory?op=votehistorysearch) and every roll call's PDF (/votehistory?KEY=...): all of South Carolina's floor votes
-  member by member. Not changed: the owner decides (keep what's read; stop reading, or ask the Legislative Services Agency).
+  member by member. Paused 2026-12-01 (fetch.py's VOTES_PAUSED): nothing read from /votehistory; every vote already
+  saved is kept and built. The owner decides: ask the Legislative Services Agency for permission (as Arizona's webmaster
+  gave), or leave it paused. Matters from January: the 2027 session's floor votes would show tallies from the journals'
+  lines only, without each member's vote.
 - **Older years: outcomes and topics, what's left** (scanned 2026-11-30):
   - Two Alabama bills still "on the governor's desk": SB 377 of 2018 and SB 323 of 2022 (HB 227 of 2016 and SB 392 of 2018
     settled 2026-12-01: died on the governor's executive amendment). Tried: ALISON's Act numbers and enrolled texts, the

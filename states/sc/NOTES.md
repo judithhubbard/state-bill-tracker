@@ -156,3 +156,6 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   doesn't.
 
 - **Bills about one place (2026-12-01, states/places.py):** a local bill whose title names no place takes the county whose legislative delegation it was sent to (the record's `placeField`): 17 of 2023-26, all read; not when the title names another county (Florence-Darlington Technical College, sent to Darlington's).
+- **Roll calls paused (2026-12-01):** robots.txt now also disallows /query, /votehistory and /pdfvotehistory.php (it barred only
+  /images/, /jpeg/, /gif/, /dashboard/, /sys/ on 2026-11-22). fetch.py's `VOTES_PAUSED` skips the roll-call lists and PDFs;
+  what's saved is kept and built. Waiting on the owner (notes/todo.md).
