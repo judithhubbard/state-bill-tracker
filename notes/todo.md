@@ -38,10 +38,6 @@ in CLAUDE.md's launch checklist.
   Done 2026-11-30: Ohio (the bill's /documents tab, when "What it does" is the LSC's analysis). Michigan and New Jersey
   need none: their footer links already go to the bill page with every analysis ("status, text, analyses and votes") or
   statement and fiscal estimate ("text and statements").
-- **Older years' "What it does" reruns** (2026-11-29; states/LIGHT.md "What it does in the older years"): done for CT
-  2015-21, MD 2017-22, CA 2015-19, GA 2015-21, OH 2015-19 (and FL/AL twins), New Mexico 2015-22 (its rerun, 2026-12-01:
-  63-93% of records). issues_recall.json recomputed after them (light_recall.py --write, 2026-11-29, and 2026-12-01).
-  Done.
 - **Older years' summaries, one request a bill** (status 2026-12-01 13:00 UTC, states/LIGHT.md "Status 2026-12-01":
   committed on GitHub for AL 2015-22, UT 2017-20, MN 2017-21, NJ 2014/2016, WA 2017/2019, RI 2015-22, NC 2015-21 (redo),
   WI 2015, MI 2017 (its 2026-11-30 11:05 run had 43 of 1,264 downloads fail, over the 1% allowed, so it kept them for
@@ -72,14 +68,6 @@ in CLAUDE.md's launch checklist.
   at the month's end copy data/ok/light_texts.json over (copy-data.yml, state=legiscan), `python3 states/light.py --what
   ok`, commit. Rhode Island's full sessions: done 2026-11-30 (states/ri/texts.py; about 20 runs to read 2023-26: check
   its "ri texts:" log lines in the LegiScan job).
-- **South Carolina's members after the site's redesign** (2026-11-30; done 2026-12-01, states/sc/NOTES.md): not a
-  redesign: the 126th became a past General Assembly once the 127th was elected, and the 127th's list and its members'
-  pages still show party, office and phone (fetch.py reads the list's phone now). Party for anyone still without one
-  comes from the State Election Commission's candidate records (states/sc/elections.py, vrems.scvotes.sc.gov; 23
-  elections saved in states/sc/elections.json; asked again at most weekly when a member has none): it filled the 29
-  former members of 2023-24. Left: the 18 representatives-elect not yet given an office have the House's P.O. Box and no
-  phone or message form until the House assigns offices (the list and pages are re-read weekly once the 127th has
-  prefiled bills and its own folder).
 - **South Carolina's robots.txt now bars /votehistory** (found 2026-12-01; ask the owner): scstatehouse.gov's robots.txt
   (checked 2026-11-09 and 11-22 with only /images/, /jpeg/, /gif/, /dashboard/, /sys/) now also says "Disallow:/query",
   "Disallow:/votehistory" and "Disallow:/pdfvotehistory.php". fetch.py reads each session's roll-call list
@@ -308,6 +296,8 @@ in CLAUDE.md's launch checklist.
 
 ## Done recently (moved out of "Open now"; details in the notes each names)
 
+- South Carolina's members: party and office from the 127th's own list and pages, else the Election Commission's candidate records (2026-12-01; states/sc/NOTES.md). Left: 18 representatives-elect wait for the House to assign offices.
+- Older years' "What it does" reruns: done (2026-12-01; states/LIGHT.md); the per-bill runs still going are under "Older years' summaries, one request a bill".
 - Bills about one place: 299 more local bills of 2023-26 placed (2026-12-01); about 240 left unplaced on purpose (regions with no fixed counties in law, population classes with no city named, bodies whose name gives no place), shown to everyone, the safe side. Off the list by the owner's decision 2026-12-01; details in CLAUDE.md's places paragraph and the states' NOTES.md.
 - Illinois's line under "Not yet sent to the governor" covers bills returned with the governor's changes too (2026-12-01).
 - Passed both houses in different versions (`differ`/`conf`): every state, Arizona last (2026-12-01, from apps.azleg.gov's actions and final dispositions; 21 wrong marks of 2023-24 fixed); Texas's twin records checked (each state's NOTES.md).
