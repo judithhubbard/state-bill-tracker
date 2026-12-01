@@ -15,7 +15,12 @@ in CLAUDE.md's launch checklist.
      has it (data/az/<year>), else run fetch_azleg once there.
   4. Merge, one at a time and each checked: Arizona "What it does" from bill text; Minnesota's first-screen titles.
   5. New York 2015-16 older years (below).
-- **Minnesota: the first screen shows two bills without titles** (found 2026-12-01 by test/ports_check.js: "2 of the
+- **The lists admin page at statebilltracker.org/manage** (launch checklist item 5, missed at launch; found 2026-12-01):
+  it still lives only at state-lists.lists-worker.workers.dev/manage (statebilltracker.org/manage answers 404). Add a route
+  on the statebilltracker.org zone sending /manage* and /admin/* (not /lists/*: the site's own /lists/edit/ is there) to
+  the state-lists Worker (lists_worker/wrangler.toml, deployed by workers.yml); the token may need "Zone: Workers Routes:
+  Edit". Waiting on the owner's go-ahead.
+- **Minnesota: the first screen shows two bills without titles** (fixed 2026-12-01: the test was wrong, not the site; test/ports_check.js now sorts by the latest step as the page and build do; MN, NE, VA pass. Found by test/ports_check.js: "2 of the
   list's first 100 bills have no title in the list part (first: HF2133)"): build_data.py's first rows and tracker.html's
   first sort disagree for Minnesota. An agent is on it; check other states too.
 - **New York 2015-16 older years: never made** (found 2026-12-01 from issues/summary.json's `nodata`: every other state
@@ -188,7 +193,9 @@ in CLAUDE.md's launch checklist.
   the block: the owner decides, after asking the Legislature. **The owner emailed webmaster@wvlegislature.gov (cc the
   Director of Reference & Information) on 2026-11-30** (notes/data-requests.md); follow up with the others around 2026-12-08. If still down in mid-December, the owner emails the Legislature's Office of
   Reference and Information (report it; ask whether out-of-state access is blocked on purpose). Don't work around it.
-- **Ways to pay for the site, possibly including ads** (owner: to-do, 2026-11-28; her views so far, 2026-11-24/25: accounts are
+- **Ways to pay for the site, possibly including ads** (owner: to-do, 2026-11-28; 2026-12-01: group invite codes (named
+  address, introduction, notes per bill, view counts) stay for now, but the direction is paid accounts for people who want
+  to add commentary; anyone can share a plain list without a code; her views so far, 2026-11-24/25: accounts are
   worth considering; legislator accounts are fine ("news organizations get paid for politician ads all the time"); price by
   watchlist size, e.g. $15 up to 40 bills, $25 up to 150, with a free trial; how to handle followers was open; monthly
   giving link: revisit spring 2027). Weigh against the site being
