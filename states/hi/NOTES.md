@@ -116,3 +116,7 @@ https://senatehelp.capitol.hawaii.gov/front/ticket.form.php?id=10584, log in at 
 Record any answer in notes/data-requests.md.
 
 - **Older years left at the governor's desk, settled (2026-11-30):** 2015-16: LegiScan's "(ConAm)" bills tagged as constitutional amendments (SB 143, SB 2554 were at the desk). states/hi/light.py's settle(), kept in states/hi/light_outcomes_<session>.json (states/light_settle.py; states/LIGHT.md).
+- **Permission (2026-12-01, Travis Morita, the Legislature's IT, answering the owner's ticket):** "You are welcome to use
+  data.capitol.hawaii.gov for automated access and web scraping; it is actually our dedicated mirror and preferred location
+  for that purpose." Also a public REST API in beta, data.capitol.hawaii.gov/api. "Please let us know if you run into any
+  issues or blocks." This replaces the 2026-11-13 decision not to read data.capitol.hawaii.gov.
