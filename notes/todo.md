@@ -259,27 +259,6 @@ in CLAUDE.md's launch checklist.
   hand, or Ballotpedia once it marks them certified). Look again around 2026-12-08, then 12-15. Not decided by voters: VA HJ4 (voided by the court), CA SCA2 of
   2021 (withdrawn), CA ACA13 of 2023 (removed? confirm). (Checked 2026-11-30: NY A1283 of 2023 shows its entered result, November 2024; SD HJR5002 of 2025, a
   convention request, is no longer shown.) Delaware's explainer says "the Legislature"; CT and HI's alternative routes drawn as one passage.
-- **Bills about one place: what's left** (done 2026-11-29: states/places.py ties bills to counties from their titles in
-  every state but New York, Congress and DC; North Carolina's local bills from their pages' "Counties" line; farAway()
-  keeps local bills whose place isn't known; 2026-11-29/30 loose_places() for MN, TN, LA, GA, RI, AL). 2026-12-01: 299 more
-  of 2023-26, every one read (MN 160: a bare name is the city, a same-named township aside; GA 35: judicial circuits from
-  O.C.G.A. 15-6-1, the official title's first clause, "Carrol", "St. Mary's", Mulberry, bodies opening a title; DE 25:
-  charter acts' long titles; SC 17: the county delegation a bill went to; TN 16: private acts' formal titles; AL 10: the
-  subject field; LA 9, ME 9, MS 7, RI 4, VT 4, FL 2, VA 1). Own county fields looked for in every converter: only Alabama's
-  subjects and South Carolina's delegations (now read) beside North Carolina's; Iowa's, Missouri's, Mississippi's and New
-  Mexico's "county" fields are members' home counties. Left (local bills still unplaced, 2023-26): MN 114 (colleges and
-  universities named for a city, kept out on purpose; "X Area" bodies; regional trails; "Ramsey;" (city or county); grants
-  with no place); LA 49 (regions with no fixed parishes in law, "Acadiana", "Northeast Louisiana Multimodal District" (its
-  parishes are whichever join), "Central Louisiana Regional Port"; bodies with no place in the name, "French Quarter
-  Management District", "Cajundome Commission"; titles with "statewide"; CATS placed from R.S. 48:1454); AL 25 (Class 1-8
-  municipalities with no city in the record: the classes are population brackets, and the subject is "Counties &
-  Municipalities"); GA 14 (regional authorities: "East Georgia Regional Airport", "Mid-State Energy", "Macon Water
-  Authority" (Macon County is another place), Chatham Area Transit (blocked by the "Area" rule)); RI 13 (fire and water
-  districts named for villages, Harrisville, Bonnet Shores, Kingston; the casino contracts; Chariho's H 8001, whose title
-  says "including"); ME 9, TN 7, SC 6 (Florence-Darlington Technical College, sent to one county's delegation; bills sent to none), MS 3, DE 2 (technical corrections), VT 1, FL 1
-  (four counties). Oklahoma County bills stay out on purpose (its titles name state acts "Oklahoma County ... Act").
-  Other states: none of the rest flag local bills (Texas's special districts aren't marked local; their titles name the
-  county when there is one). Summaries aren't read in general (they mention places in passing).
 - **Contacts, left over** (2026-11-30, after the contacts pass: 9 states fixed). Arkansas's 32 representatives with no phone: the House's
   office lines since 2026-12-01 (arkansashouse.org refuses every script; their own numbers would need the owner's browser
   with Claude in Chrome connected, or the House's staff). Which members a page lists between the November election
@@ -302,6 +281,7 @@ in CLAUDE.md's launch checklist.
 
 ## Done recently (moved out of "Open now"; details in the notes each names)
 
+- Bills about one place: 299 more local bills of 2023-26 placed (2026-12-01); about 240 left unplaced on purpose (regions with no fixed counties in law, population classes with no city named, bodies whose name gives no place), shown to everyone, the safe side. Off the list by the owner's decision 2026-12-01; details in CLAUDE.md's places paragraph and the states' NOTES.md.
 - Illinois's line under "Not yet sent to the governor" covers bills returned with the governor's changes too (2026-12-01).
 - Passed both houses in different versions (`differ`/`conf`): every state, Arizona last (2026-12-01, from apps.azleg.gov's actions and final dispositions; 21 wrong marks of 2023-24 fixed); Texas's twin records checked (each state's NOTES.md).
 - New Mexico's older history (2015-22) rewritten with the coded ActionText and committee names (2026-12-01); 2017's 15 bills left at the governor's desk settled from the ActionText (e304a0c).
