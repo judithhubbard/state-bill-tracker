@@ -531,7 +531,10 @@ committee name (as Michigan's converter does; legiscan_records.py matches whole 
 
 | state | session | no topic after the build, before -> after | what did it | sample read |
 |---|---|---|---|---|
-| Arizona | 2015, 2016 | 395 -> 217, 420 -> 240 | LegiScan's Arizona datasets list no referrals, but each history names the committees by code ("Assigned to House WM Committee"): states/az/light.py's `history_topics()` gives a bill with no topic its first committee's after Rules, for twelve codes whose bills read as one subject (`HISTORY_TOPICS`; Government, Government and Higher Education, Appropriations, Finance, Ways and Means, Commerce and Workforce Development, Water and Energy, Health and Human Services and the rest left out after reading them). Written into the two files with `python3 states/light.py --topics az` from the kept zips (`legiscan_light.unpack_saved()`: no query) | 28 of 30 (a pipeline-safety bill in Transportation, a property-rights bill in Judiciary) |
+| Arizona | 2015, 2016 | 395 -> 217, 420 -> 240 | LegiScan's Arizona datasets list no referrals, but each history names the committees by code ("Assigned to House WM Committee"): states/az/light.py's `history_topics()` gives a bill with no topic its first committee's after Rules, for the codes whose bills read as one subject (`HISTORY_TOPICS`, by Legislature; Government, Government and Higher Education, Appropriations, Finance, Ways and Means, Commerce and Workforce Development, Water and Energy, Health and Human Services and the rest left out after reading them). Written into the files with `python3 states/light.py --topics az` from the kept zips (`legiscan_light.unpack_saved()`: no query) | 28 of 30 (a pipeline-safety bill in Transportation, a property-rights bill in Judiciary) |
+| Arizona | 2017, 2018 (53rd) | 358 -> 237, 378 -> 251 | the same, from LegiScan's datasets for 2017-22, downloaded for this (7 queries: 1 getDatasetList, 6 getDataset; the owner's approval, 2026-12-01; zips kept with the others); the records stay Open States'. Codes: House Judiciary and Public Safety, Health, Education, Transportation (both houses), Banking and Insurance, Energy, Environment and Natural Resources. Senate Judiciary (election bills), Commerce (labor, vital records), Commerce and Public Safety, Natural Resources, Energy and Water (ag and env) read and left out | 28 of 30 (a drug-overdose review team, cash assistance) |
+| Arizona | 2019, 2020 (54th) | 400 -> 361, 511 -> 471 | Education, Transportation, House Elections; Judiciary (election bills), Health and Human Services, Commerce, Transportation and Public Safety, Natural Resources, Public Safety (76%), Technology, Regulatory Affairs read and left out | 29 of 30 (sex offender registration in Education) |
+| Arizona | 2021, 2022 (55th) | 535 -> 478, 508 -> 464 | Education, Transportation, House Criminal Justice Reform; Judiciary (12 of 16), Military Affairs and Public Safety (12 of 16), Government and Elections, Transportation and Technology read and left out | 27 of 30 (catalytic converter theft, regional councils, mobile home inspections in Transportation) |
 | Minnesota | 2015-16 | 670 -> 635 | the House's Mining and Outdoor Recreation Policy -> "ag" (profile, old name) | 27 of 30 (ski liability, a steel resolution, the Iron Range office) |
 | Pennsylvania | 2015-16 (and Open States' 2017-21) | 45 -> 31 (81 -> 71, 102 -> 91, 59 -> 44) | "liquor" in `COMMITTEE_WORDS` (the House's Liquor Control) -> "biz" | 30 of 30 |
 | Texas | 2015, 2017 | 62 -> 52, 65 -> 55 | "government transparency" (the House's Government Transparency & Operation) -> "gov" | 20 of 20 |
@@ -553,9 +556,9 @@ What's left, and why:
   2015-16: 461 left, nearly all these or no committee at all; Minnesota 2015-16: Capital Investment 266, Finance 256;
   Arkansas's Budget, Nebraska's and Oklahoma's Appropriations). No precise rule found: their titles already failed the
   state's title words.
-- Arizona 2017-22 (358-535 a session): Open States' files name no committees. LegiScan's datasets would (as 2015-16's
-  histories do), but none is kept here for those years: 7 queries (1 getDatasetList, 6 getDataset), plus each
-  Legislature's committee codes (the 53rd-55th renamed several) read again on a sample. Not spent (the brief: more than a
-  handful); the owner's call.
+- Arizona 2017-22 (237-478 a session after the above): mostly bills whose first committee takes any subject or more
+  than one (Government, Judiciary, Commerce, Health and Human Services, the natural resources committees), and
+  8-65 a session with no committee at all. A rewrite of one of those files (Open States' records) needs
+  `--topics az` again.
 - Vermont 2015-21 (about 250 a session): nearly all of them have no committee in the files (LegiScan's referrals), and
   Vermont's dataset zips aren't kept here (the workflow's cache has them); titles only.

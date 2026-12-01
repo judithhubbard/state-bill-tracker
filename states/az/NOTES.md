@@ -173,5 +173,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   Education, Health, Transportation (both), Elections, Banking and Financial Services, Insurance, Financial Institutions,
   Commerce, Energy, Environment and Natural Resources); 395 -> 217 and 420 -> 240 with none; 28 of 30 read right. Senate
   Government, House Government and Higher Education, the money committees and the rest take any subject and are left out.
-  2017-22 (358-535 a session) would need LegiScan's datasets for those years (7 queries) and the 53rd-55th Legislatures'
-  codes read again: not done (states/LIGHT.md, "Topics for bills the files leave without one").
+  2017-22 the same way from LegiScan's datasets for those years (downloaded 2026-12-01 for this alone, 7 queries, the
+  owner's approval; the records stay Open States'), with each Legislature's codes read again: 53rd 358 -> 237 and
+  378 -> 251 (28 of 30 right), 54th 400 -> 361 and 511 -> 471 (29 of 30), 55th 535 -> 478 and 508 -> 464 (27 of 30).
+  Judiciary took election bills after 2016 and is left out then (states/LIGHT.md, "Topics for bills the files leave
+  without one").

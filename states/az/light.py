@@ -37,23 +37,42 @@ def records(session, data, P):
     return recs, parties
 
 
-# Topics from committees for LegiScan's years (2026-12-01). LegiScan's Arizona datasets list no referrals, but each history
-# names the committees by the 52nd Legislature's codes ("Assigned to House WM Committee"). A bill whose title gave no topic
-# takes its first committee's (after Rules), only for the committees whose bills read as one subject: on a sample of 30
-# such bills, 28 right. Left out, their bills read: Senate Government (GOV) and House Government and Higher Education
-# (GHE), which take anything; Appropriations, Finance and Ways and Means (APPROP, FIN, WM: scholarships, bonds); Commerce
-# and Workforce Development (CWD: job training, pest control); Water and Energy (WE: university paper, wolves); County and
-# Municipal Affairs (CMA), Natural Resources (NR), Health and Human Services (HHS: adoption, public assistance), Children
-# and Family Affairs (CFA), Federalism (FSR, FMFR), Agriculture, Water and Lands (AWL), Rural Affairs (RAE, RED, SDBR).
+# Topics from committees (2026-12-01). Neither LegiScan's Arizona datasets (no referrals) nor Open States' files (2017-22)
+# name committees, but each LegiScan history names them by code ("Assigned to House WM Committee"). A bill whose title gave
+# no topic takes its first committee's (after Rules), only for the committees whose bills read as one subject, read on
+# samples for each Legislature (codes and committees change with each one: Judiciary took election bills in the 53rd-55th,
+# Commerce took labor and vital records). The datasets for 2017-22 were downloaded for this alone (7 queries, the owner's
+# approval, 2026-12-01); those years' records stay Open States'. Left out after reading: Government (GOV), Government and
+# Higher Education (GHE), Government and Elections (GE), the money committees (APPROP, FIN, WM), Health and Human Services
+# (HHS: health and child welfare alike), the natural resources committees (NR, NREW, NRE, AWL, LARA, LAG, WAG, WE: ag and
+# env alike), Judiciary and Commerce after 2016, Commerce and Public Safety (COMPS), Transportation and Public Safety (TPS),
+# Transportation and Technology (TAT), Military Affairs and Public Safety after 2016 (MAPS), Public Safety (PS), Technology
+# (TECH), Regulatory Affairs (RA), Federalism (FSR, FMFR, FPRPP, FR), and the rest.
 HISTORY_TOPICS = {
-    "JUD": "safety",                                   # Judiciary (each house): crimes, courts, civil procedure
-    "MAPS": "safety", "PSMT": "safety",                # Military Affairs and Public Safety; Public Safety, Military and Technology
-    "ED": "edu",                                       # Education (each house)
-    "HEALTH": "health",                                # House Health
-    "TRANS": "transp", "TI": "transp",                 # Senate Transportation; House Transportation and Infrastructure
-    "ELECT": "gov",                                    # House Elections
-    "BFS": "biz", "INS": "biz", "FI": "biz", "COM": "biz",  # Banking and Financial Services, Insurance, Financial Institutions, Commerce
-    "EENR": "env",                                     # House Energy, Environment and Natural Resources
+    2015: {  # 52nd Legislature (2015-16)
+        "JUD": "safety",                                   # Judiciary (each house): crimes, courts, civil procedure
+        "MAPS": "safety", "PSMT": "safety",                # Military Affairs and Public Safety; Public Safety, Military and Technology
+        "ED": "edu",                                       # Education (each house)
+        "HEALTH": "health",                                # House Health
+        "TRANS": "transp", "TI": "transp",                 # Senate Transportation; House Transportation and Infrastructure
+        "ELECT": "gov",                                    # House Elections
+        "BFS": "biz", "INS": "biz", "FI": "biz", "COM": "biz",  # Banking and Financial Services, Insurance, Financial Institutions, Commerce
+        "EENR": "env",                                     # House Energy, Environment and Natural Resources
+    },
+    2017: {  # 53rd (2017-18)
+        "JPS": "safety",                                   # House Judiciary and Public Safety
+        "HEALTH": "health", "ED": "edu",
+        "TRANSIT": "transp", "TI": "transp",               # Senate Transportation and Technology; House Transportation and Infrastructure
+        "BI": "biz",                                       # House Banking and Insurance
+        "EENR": "env",
+    },
+    2019: {  # 54th (2019-20)
+        "ED": "edu", "TRANS": "transp", "ELECT": "gov",
+    },
+    2021: {  # 55th (2021-22)
+        "ED": "edu", "TRANS": "transp",
+        "CJR": "safety",                                   # House Criminal Justice Reform
+    },
 }
 _ASSIGNED = re.compile(r"^(?:Assigned|Referred) to (?:House|Senate) ([A-Z]+) Committee\b")
 
@@ -61,6 +80,7 @@ _ASSIGNED = re.compile(r"^(?:Assigned|Referred) to (?:House|Senate) ([A-Z]+) Com
 def history_topics(session, recs, data):
     """Topics for records with none, from their bills' history lines in the dataset unpacked under `data` (above). The
     number given one."""
+    table = HISTORY_TOPICS.get(session - (session - 1) % 2, {})  # (the Legislature's first year)
     raw = {LR.number("az", b, session): b for b in LR._bills(data)}
     n = 0
     for r in recs:
@@ -69,8 +89,8 @@ def history_topics(session, recs, data):
         b = raw.get(r["nums"][0])
         codes = [m.group(1) for h in (b or {}).get("history") or [] if (m := _ASSIGNED.match(h.get("action") or ""))]
         first = next((c for c in codes if c != "RULES"), None)
-        if first in HISTORY_TOPICS:
-            r["topics"] = [HISTORY_TOPICS[first]]
+        if first in table:
+            r["topics"] = [table[first]]
             r["mainTopic"] = r["topics"][0]
             r["local"] = False
             n += 1
@@ -78,10 +98,9 @@ def history_topics(session, recs, data):
 
 
 def topics(session, recs, data):
-    """--topics (states/light.py): history_topics() on a light file already written, from the dataset's kept zip (no
-    query). None when the zip isn't there."""
-    if session not in LEGISCAN:
-        return 0
+    """--topics (states/light.py): history_topics() on a light file already written, from LegiScan's dataset's kept zip (no
+    query; 2017-22's records are Open States', so rewriting one of those needs --topics again). None when the zip isn't
+    there."""
     from states import legiscan_light as LL
     if not LL.unpack_saved("az", [session], data):
         return None

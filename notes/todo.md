@@ -105,11 +105,12 @@ in CLAUDE.md's launch checklist.
     the official totals are on lrl.texas.gov and gov.texas.gov, both barring ClaudeBot (not read; ask the owner if needed).
   - Minnesota's 2020 special sessions (20 laws) left out: their bill numbers repeat 2019's, so links would point to 2019.
   - Bills with no topic (worked on 2026-12-01; states/LIGHT.md, "Topics for bills the files leave without one"): Arizona
-    2015-16 now from LegiScan's history lines (395 -> 217, 420 -> 240); left: Arizona 2017-22 (358-535 a session: LegiScan's
-    datasets for those years would name the committees, 7 queries, not spent; the owner's call), Vermont 2015-21 (about 250
-    a session, no committees in the files), and bills that went only to committees taking any subject (Rules, Ways and
-    Means, Appropriations, Finance, Capital Investment, IL's "Assignments", MA's "Bills in the Third Reading"): no precise
-    rule found.
+    2015-22 now from LegiScan's history lines (2015-16 395 -> 217, 420 -> 240; 2017-22 from datasets downloaded for it, 7
+    queries: 358 -> 237, 378 -> 251, 400 -> 361, 511 -> 471, 535 -> 478, 508 -> 464); left: Arizona's bills whose first
+    committee takes any subject (Government, Judiciary after 2016, Commerce, Health and Human Services), Vermont 2015-21
+    (about 250 a session, no committees in the files), and bills that went only to committees taking any subject (Rules,
+    Ways and Means, Appropriations, Finance, Capital Investment, IL's "Assignments", MA's "Bills in the Third Reading"):
+    no precise rule found.
 - **Watch after today's changes (2026-11-30):** Vermont's API copy filling on GitHub (about six runs; fetch_api.py's log)
   and, in January, LegiScan reading Vermont bills only for new roll calls (legiscan.py's own_copy()); Michigan's joint
   resolutions' analyses arriving (states/mi/fetch.py now downloads "SJRF"/"000F" files); Kansas 2023-24 members' votes
