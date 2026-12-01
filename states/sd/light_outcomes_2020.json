@@ -1,0 +1,11 @@
+{
+ "bills": {
+  "SB20": {
+   "chapter": 107,
+   "day": "",
+   "stage": 5,
+   "why": "Vetoed for Style and Form, changes approved by both houses; Session Laws chapter 107"
+  }
+ },
+ "source": "sdlegislature.gov/api: SessionLaws/<session id> (each law's chapter) and Bills/BillStatus/<session id> (the style-and-form veto lines), read 2026-11-30"
+}

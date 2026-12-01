@@ -25,3 +25,10 @@ def records(session, data, P):
     if session in LEGISCAN:
         return LR.records("co", session, data, P)
     return O.records("co", session, data, P)
+
+
+# Bills LegiScan leaves at the governor's desk in 2015 (SB15-067, SB15-290): leg.colorado.gov has no 2015 pages; the
+# Legislative Council's Digest of Bills 2015 (State Publications Library) lists both as law without the governor's
+# signature, read by hand into states/co/light_outcomes_2015.json (states/light_settle.py's kept()).
+from states import light_settle as _LS
+settle = _LS.kept("co")

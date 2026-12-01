@@ -36,3 +36,11 @@ def fetch(session, data):
     folder = os.path.join(data, str(session))
     return all(os.path.exists(os.path.join(folder, n)) for n in ("bills.json", "status.json", "members.json")) \
         and not any(g.startswith(f"{session}:bills") or g.startswith(f"{session}:list") for g in F.INCOMPLETE)
+
+
+# Bills the record leaves at the governor's desk (2016 SB 64 and SB 65, 2017 SB 179, 2020 SB 20, 2021 HB 1217): style-and-form
+# vetoes ("Vetoed for Style and Form", then each house's "Approval of style and form veto") that convert.py doesn't read, and
+# SB 179 of 2017, whose lines are out of order. Settled from the same API's Session Laws (chapters) and action logs, by
+# hand, into states/sd/light_outcomes_<session>.json (states/light_settle.py's kept()).
+from states import light_settle as _LS
+settle = _LS.kept("sd")

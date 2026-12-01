@@ -86,6 +86,16 @@ def apply(st, session, recs, known=None, every=False):
     return n
 
 
+def kept(st):
+    """A hook's settle() for outcomes read once, by hand, from an official publication and written into the outcomes
+    file with its address (Colorado's 2015 Digest of Bills: two laws without the governor's signature); nothing is
+    downloaded."""
+    def settle(session, recs, data):
+        if waiting(recs) and load(st, session)["bills"]:
+            report(st, session, recs, apply(st, session, recs))
+    return settle
+
+
 AGENT = "statebilltracker.org (a nonprofit bill tracker; contact via github.com/judithhubbard)"
 
 

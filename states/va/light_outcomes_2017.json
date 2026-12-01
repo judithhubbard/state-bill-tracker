@@ -1,0 +1,383 @@
+{
+ "bills": {
+  "HB1411": {
+   "chapter": 774,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 774 (effective 7/1/17)"
+  },
+  "HB1433": {
+   "chapter": 147,
+   "day": "2017-02-23",
+   "stage": 5,
+   "why": "Enacted, Chapter 147 (effective 2/23/17)"
+  },
+  "HB1491": {
+   "chapter": 775,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 775 (effective 7/1/17)"
+  },
+  "HB1525": {
+   "chapter": 776,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 776 (effective 7/1/17)"
+  },
+  "HB1532": {
+   "chapter": 777,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 777 (effective - see bill)"
+  },
+  "HB1539": {
+   "chapter": 778,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 778 (effective 7/1/17)"
+  },
+  "HB1562": {
+   "chapter": 245,
+   "day": "2017-02-24",
+   "stage": 5,
+   "why": "Enacted, Chapter 245 (effective 7/1/17)"
+  },
+  "HB1663": {
+   "chapter": 779,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 779 (effective 7/1/17)"
+  },
+  "HB1671": {
+   "chapter": 780,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 780 (effective 7/1/17)"
+  },
+  "HB1691": {
+   "chapter": 781,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 781 (effective 7/1/17)"
+  },
+  "HB1721": {
+   "chapter": 782,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 782 (effective 7/1/17)"
+  },
+  "HB1760": {
+   "chapter": 246,
+   "day": "2017-02-24",
+   "stage": 5,
+   "why": "Enacted, Chapter 246 (effective 7/1/17)"
+  },
+  "HB1770": {
+   "chapter": 247,
+   "day": "2017-02-24",
+   "stage": 5,
+   "why": "Enacted, Chapter 247 (effective 7/1/17)"
+  },
+  "HB1829": {
+   "chapter": 783,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 783 (effective 9/1/17)"
+  },
+  "HB1846": {
+   "chapter": 784,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 784 (effective 7/1/17)"
+  },
+  "HB1851": {
+   "chapter": 785,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 785 (effective 7/1/17)"
+  },
+  "HB1855": {
+   "chapter": 786,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 786 (effective 7/1/17)"
+  },
+  "HB1884": {
+   "chapter": 248,
+   "day": "2017-02-24",
+   "stage": 5,
+   "why": "Enacted, Chapter 248 (effective 7/1/17)"
+  },
+  "HB1885": {
+   "chapter": 249,
+   "day": "2017-02-24",
+   "stage": 5,
+   "why": "Enacted, Chapter 249 (effective 7/1/17)"
+  },
+  "HB2014": {
+   "chapter": 787,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 787 (effective 7/1/17)"
+  },
+  "HB2016": {
+   "chapter": 788,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 788 (effective 7/1/17)"
+  },
+  "HB2017": {
+   "chapter": 789,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 789 (effective 7/1/17)"
+  },
+  "HB2026": {
+   "chapter": 790,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 790 (effective 1/1/18)"
+  },
+  "HB2101": {
+   "chapter": 791,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 791 (effective - see bill)"
+  },
+  "HB2105": {
+   "chapter": 792,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 792 (effective 7/1/17)"
+  },
+  "HB2149": {
+   "chapter": 793,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 793 (effective 7/1/17)"
+  },
+  "HB2163": {
+   "chapter": 794,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 794 (effective 7/1/17)"
+  },
+  "HB2201": {
+   "chapter": 795,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 795 (effective 7/1/17)"
+  },
+  "HB2245": {
+   "chapter": 796,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 796 (effective - see bill)"
+  },
+  "HB2289": {
+   "chapter": 797,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 797 (effective 7/1/17)"
+  },
+  "HB2297": {
+   "chapter": 798,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 798 (effective 7/1/17)"
+  },
+  "HB2324": {
+   "chapter": 799,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 799 (effective 7/1/17)"
+  },
+  "HB2336": {
+   "chapter": 800,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 800 (effective 7/1/17)"
+  },
+  "HB2367": {
+   "chapter": 801,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 801 (effective 7/1/17)"
+  },
+  "HB2386": {
+   "chapter": 802,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 802 (effective 7/1/17)"
+  },
+  "HB2390": {
+   "chapter": 803,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 803 (effective 7/1/17)"
+  },
+  "HB2471": {
+   "chapter": 804,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 804 (effective 4/5/17)"
+  },
+  "SB1008": {
+   "chapter": 809,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 809 (effective 7/1/17)"
+  },
+  "SB1073": {
+   "chapter": 810,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 810 (effective 7/1/17)"
+  },
+  "SB1116": {
+   "chapter": 811,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 811 (effective 7/1/17)"
+  },
+  "SB1144": {
+   "chapter": 250,
+   "day": "2017-02-24",
+   "stage": 5,
+   "why": "Enacted, Chapter 250 (effective 7/1/17)"
+  },
+  "SB1178": {
+   "chapter": 812,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 812 (effective 7/1/17)"
+  },
+  "SB1207": {
+   "chapter": 251,
+   "day": "2017-02-24",
+   "stage": 5,
+   "why": "Enacted, Chapter 251 (effective 7/1/17)"
+  },
+  "SB1232": {
+   "chapter": 252,
+   "day": "2017-02-24",
+   "stage": 5,
+   "why": "Enacted, Chapter 252 (effective 7/1/17)"
+  },
+  "SB1258": {
+   "chapter": 813,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 813 (effective 7/1/17)"
+  },
+  "SB1284": {
+   "chapter": 814,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 814 (effective 7/1/17)"
+  },
+  "SB1289": {
+   "chapter": 253,
+   "day": "2017-02-24",
+   "stage": 5,
+   "why": "Enacted, Chapter 253 (effective 7/1/17)"
+  },
+  "SB1364": {
+   "chapter": 815,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 815 (effective 1/1/18)"
+  },
+  "SB1371": {
+   "chapter": 816,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 816 (effective - see bill)"
+  },
+  "SB1398": {
+   "chapter": 817,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 817 (effective - see bill)"
+  },
+  "SB1415": {
+   "chapter": 818,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 818 (effective 7/1/17)"
+  },
+  "SB1416": {
+   "chapter": 819,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 819 (effective 7/1/17)"
+  },
+  "SB1418": {
+   "chapter": 820,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 820 (effective 7/1/17)"
+  },
+  "SB1463": {
+   "chapter": 254,
+   "day": "2017-02-24",
+   "stage": 5,
+   "why": "Enacted, Chapter 254 (effective 7/1/17)"
+  },
+  "SB1486": {
+   "chapter": 821,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 821 (effective 7/1/17)"
+  },
+  "SB1492": {
+   "chapter": 822,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 822 (effective 7/1/17)"
+  },
+  "SB1493": {
+   "chapter": 823,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 823 (effective 7/1/17)"
+  },
+  "SB1574": {
+   "chapter": 824,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 824 (effective 4/5/17)"
+  },
+  "SB1583": {
+   "chapter": 255,
+   "day": "2017-02-24",
+   "stage": 5,
+   "why": "Enacted, Chapter 255 (effective 7/1/17)"
+  },
+  "SB812": {
+   "chapter": 805,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 805 (effective 7/1/17)"
+  },
+  "SB854": {
+   "chapter": 806,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 806 (effective 7/1/17)"
+  },
+  "SB864": {
+   "chapter": 807,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 807 (effective 7/1/17)"
+  },
+  "SB962": {
+   "chapter": 808,
+   "day": "2017-04-05",
+   "stage": 5,
+   "why": "Enacted, Chapter 808 (effective 6/1/17)"
+  }
+ },
+ "source": "the legacy LIS's bill pages (legacylis.virginia.gov/cgi-bin/legp604.exe?<yy>1+sum+<bill>)"
+}

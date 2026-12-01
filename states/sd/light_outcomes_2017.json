@@ -1,0 +1,11 @@
+{
+ "bills": {
+  "SB179": {
+   "chapter": 118,
+   "day": "",
+   "stage": 5,
+   "why": "Session Laws chapter 118"
+  }
+ },
+ "source": "sdlegislature.gov/api: SessionLaws/<session id> (each law's chapter) and Bills/BillStatus/<session id> (the style-and-form veto lines), read 2026-11-30"
+}

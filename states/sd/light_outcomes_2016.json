@@ -1,0 +1,16 @@
+{
+ "bills": {
+  "SB64": {
+   "day": "2016-03-29",
+   "stage": 6,
+   "why": "Vetoed for Style and Form; the Senate approved the changes, the House didn't ('Delivered Style and Form Not Approved'); not in the Session Laws"
+  },
+  "SB65": {
+   "chapter": 49,
+   "day": "",
+   "stage": 5,
+   "why": "Vetoed for Style and Form, changes approved by both houses ('Delivered Style and Form'); Session Laws chapter 49"
+  }
+ },
+ "source": "sdlegislature.gov/api: SessionLaws/<session id> (each law's chapter) and Bills/BillStatus/<session id> (the style-and-form veto lines), read 2026-11-30"
+}
