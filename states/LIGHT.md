@@ -584,3 +584,54 @@ sponsors' memos are read but give no `what` (only records without a summary get 
 data/seat_parties.json, the seat each sponsor held. A local build of New York shows 2015-16 in the odds and /compare/ and
 writes issues_2015.json (1,496 bills on issues, each linking to the Senate's page for the 2015 bill). Details in
 states/ny/NOTES.md.
+
+## Bills that became law inside a larger bill (2026-12-01)
+
+The odds chart's "Became law inside a larger bill" counts the older years too. states/part_of.py reads history lines,
+which a light file doesn't keep, so `states/light.py`'s `mark_part_of()` runs part_of.py's own `find()` while the file is
+written (after `correct()` and `settle()`, so the stages are final) and keeps the answer on each record as `partOf`
+([the law's number, its chapter, the law's day YYYYMMDD, the day the bill's own history says so], as build_data.py's
+part_of() gives the full sessions). The readers keep each record's history as its version's `actions` until then
+(states/openstates_records.py, states/legiscan_records.py; converters' records have them already); `VERS_KEEP` leaves them
+out of the file. Only laws (find()), not into(): in a finished session a bill that went into one that never became law is a
+bill that stopped. build_data.py's compute() reads `partOf` for light sessions (`light_inside`): outcomes()' ninth count and
+the steps' committee counts (`OMNI_REC`), as part_of() does for full ones. data_check's check_light LOOKs at each file's
+count and FAILs on a `partOf` naming no law of the file or on a bill that reached the governor itself.
+
+**Files already written:** `python3 states/light.py --partof ST [SESSION ...]` (light-history.yml's `partof=true`) reads
+the source's history lines again (`histories()`): LegiScan's datasets from their kept zips (`legiscan_light.unpack_saved()`,
+no query), else the hook's fetch() (an Open States bulk file is one download a session; a converter's source as the
+first time), puts them on the file's own records by number, and writes only `partOf` (and "partOfAdded").
+
+part_of.py changed for these sources (the full sessions checked against HEAD's rules: NE, VA, CT, WV, MI, DC, MN, NM, KS
+2023-26 unchanged but for 4 Virginia bills): numbers are matched without the version letter only after every number as
+written (Open States lists Nebraska's LB1034A, the appropriation bill, before LB1034, which then took LB1034's bills),
+and without zeros padding the number (Michigan's "SEE Sb 0133"); Virginia's law side, "Incorporates HB230 (Freitas)"
+(`INCORPORATES`), counts where the bill's own lines don't say it, because LegiScan's Virginia datasets cut the bill's side
+to "Incorporated by Finance " and Open States' 2017 and 2021 files keep few of either (in 2023-26 it adds HB1868 and
+HB1883 of 2023, HB384 and SB190 of 2024: each one's law took in its subject); and Michigan's profile reads "S  848" as SB848
+(`part_of_number()`).
+
+| state | sessions | source and wording | bills marked (full sessions: 2023-24 / 2025-26) | read |
+|---|---|---|---|---|
+| Nebraska | 2015, 2017, 2019, 2021 | LegiScan 2015-16, Open States 2017-22: "Provisions/portions of LB197 amended into LB324 by AM662" | 163, 137, 216, 223 of 1,184-1,372 (423 of 1,553 / 284 of 1,366: the 2023 filibuster session packaged more) | 20 of 20 against nebraskalegislature.gov's bill pages |
+| Virginia | 2015-2022 | LegiScan 2015-16, 2018-19, 2022: the law's "Incorporates SB857"; Open States 2017, 2020-21: "Incorporated by Labor and Commerce (HB789-Bagby)" and "Incorporates" | 69, 58, 23, 65, 63, 236, 20, 33 (about 3% a year; 2017 and 2021 low: Open States' histories there are partial; 2020 8%) (13 / 58 / 37 / 58 in 2023-26) | 24 of 24 against the source's lines and both titles (legacylis.virginia.gov didn't answer the owner's computer) |
+| Michigan | 2015, 2017 | LegiScan 2015-16, Open States 2017-18: "For Final Disposition Of Budget, See Hb 5294" (department budgets into the omnibus) | 17, 16; 2019, 2021: 0 (their records have no such line) (0 / 0) | 31 of 31 (every one) |
+| Congress | 2015, 2017, 2019 | GovInfo BILLSTATUS: "incorporated this measure in" | 0 (1 in 2025-26) | |
+
+Not done, and why:
+- **Connecticut** (2015-21, the FTP archive's bill_history: "INCORPORATED IN"): ftp.cga.ct.gov didn't answer the owner's
+  computer on 2026-12-01. Run `gh workflow run light-history.yml -f state=ct -f partof=true` (five files a session). The
+  full sessions find 0-2 a year.
+- **District of Columbia** (2015-21, LegiScan's descriptions, "Provisions of this bill have been incorporated into Bill
+  ..."): its LegiScan zips are only in the workflow's light-keep cache, and LIMS's bulk data has no notes. Run
+  `-f state=dc -f partof=true` (one dataset-list query; the law library read again). Whether LegiScan's descriptions carry
+  the notes isn't checked. The full sessions find 5-8.
+- **West Virginia**: Open States' 2018-22 files have no such lines; LegiScan's 2015-17 have three, "Amended to include the
+  provisions of H. B. 2816", worded unlike part_of.py's (`INCLUDES` needs "amendment ... adopted"): left out. The full
+  sessions' come from the Legislature's own status list.
+- **Minnesota**: its are in House Research's summaries of the omnibus laws (states/mn/folded.py reads the full sessions'
+  data/mn/<year>/summaries/); the light files keep only 600 characters of "What it does". The older laws' summaries would
+  be one PDF a law (a few dozen omnibus laws a Legislature) read into the shape folded.py reads: not done. Open States'
+  and LegiScan's Minnesota histories have no such lines.
+- Kansas's and the other states' supplemental-note wording: not in the light sources (titles and short descriptions only).

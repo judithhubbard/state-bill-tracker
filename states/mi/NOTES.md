@@ -121,3 +121,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   (SB 16 of 2017, PA 1, answers 404), so a veto among those would be missed. Now: 2015-16 832 / 9 (the tables: 269 + 563),
   2017-18 954 / 64, 2019-20 580 / 56 (178 + 402; chapters filled), 2021-22 445 / 75 (167 + 278 acts on bills; 2021 PA 77 an initiated law; chapters filled). Kept in
   light_outcomes_<session>.json ("acts", "swept", "titles").
+- **Older years' bills that became law inside a larger bill (2026-12-01):** "FOR FINAL DISPOSITION OF BUDGET, SEE  HB 4323"
+  on department budget bills (LegiScan 2015-16: "See Sb 0133", "See  S 801"; Open States 2017-18), read by states/part_of.py
+  (states/light.py's mark_part_of(); the profile's `part_of_number()` reads "S  848" as SB848): 17 bills of 2015-16 into
+  SB 133, HB 5294 and SB 801; 16 of 2017-18 into HB 4323, SB 848 and HB 5579; none in 2019-22 or 2023-26 (no such lines).
+  All 33 read right.

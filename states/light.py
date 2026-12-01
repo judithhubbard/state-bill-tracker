@@ -11,8 +11,12 @@ Usage:
   python3 states/light.py --what ST [SESSION ...]   add "What it does" to files already written (the hook's what())
   python3 states/light.py --settle ST [SESSION ...]  settle bills left at the governor's desk (the hook's settle())
   python3 states/light.py --topics ST [SESSION ...]  topics for bills with none, from data already kept (the hook's topics())
+  python3 states/light.py --partof ST [SESSION ...]  bills that became law inside a larger bill (states/part_of.py), from
+                                                    the source's history lines read again (saved LegiScan zips, else one
+                                                    download a session)
 """
 import re, gzip, importlib, json, os, shutil, sys, tempfile
+from collections import Counter
 from datetime import datetime, timezone
 
 HERE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -24,7 +28,10 @@ KEEP = ("nums", "title", "summary", "stage", "passedS", "passedA", "passedIn", "
         "commFate", "comms", "topics", "mainTopic", "narrow", "shell", "budget", "ballot", "chapter", "local", "places", "cosp",
         "what",
         # (Companions a hook or converter made one record, states/twins.py: the second law and its number, a pair vetoed.)
-        "twinLaws", "chapter2", "twinVetoes")
+        "twinLaws", "chapter2", "twinVetoes",
+        # (A bill whose contents became law inside a larger bill, states/part_of.py: [the law's number, its chapter, the
+        # law's day YYYYMMDD, the day the bill's own history says so], as build_data.py's part_of() gives full sessions.)
+        "partOf")
 VERS_KEEP = ("p", "sponsor", "district", "primes", "cosp", "statusDesc")
 SUMMARY_MAX = 600
 
@@ -70,6 +77,26 @@ def texts_file(data, session):
         return {}
     return {k: (v.get("statement") or (v.get("committee") or ["", "", ""])[2] or v.get("fiscal") or "")
             for k, v in raw.items() if isinstance(v, dict)}
+
+
+def mark_part_of(recs, P, session, data=None):
+    """`partOf` on each record whose contents became law inside a larger law of the same session, by states/part_of.py's own
+    rules (2026-12-01, the owner: the odds chart's "Became law inside a larger bill" for the older years too): the history
+    lines each version carries while the file is written ("Provisions/portions of LB80 amended into LB814", "Incorporated by
+    Courts of Justice (HB1912-...)", "INCORPORATED IN"), the profile's PART_OF and part_of_number(), and the statements the
+    scratch folder's texts_<session>.json holds. Only find()'s (laws), not into()'s: a finished session's bill that went into
+    one that never became law is a bill that stopped. Run after the stages are final (correct(), settle()). Returns how many."""
+    from states import part_of as PO
+    own = getattr(P, "part_of_number", None)
+    full = [{"summary": "", "topics": [], "chapter": None, "last": "", "keyDates": [""] * 7, **r,
+             "vers": [{"actions": [], **v} for v in r.get("vers") or []]} for r in recs]
+    found = PO.find(full, PO.fixed_for(P, session), own and (lambda t: own(t, session)),
+                    PO.statements(data, session) if data else None)
+    for r in recs:
+        r.pop("partOf", None)
+    for i, v in found.items():
+        recs[i]["partOf"] = v
+    return len(found)
 
 
 def path_of(data, session):
@@ -226,6 +253,10 @@ def run(state, wanted=None):
                 # (Bills the source left at the governor's desk, settled from the state's own record and kept in
                 # states/<st>/light_outcomes_<session>.json: states/light_settle.py.)
                 H.settle(session, recs, scratch)
+            # (Bills that became law inside a larger bill, from the history lines still at hand: mark_part_of().)
+            n_part = mark_part_of(recs, P, session, scratch)
+            if n_part:
+                print(f"{state} {session}: {n_part} bills became law inside a larger bill", flush=True)
             # (A hook with more than one source names each session's: LegiScan's 2015-16, Open States' later years.)
             body = write(state, session, recs, parties, H.source(session) if hasattr(H, "source") else H.SOURCE, real, P)
             print(f"{state} {session}: {body['counts']}; lacks {body['lacks'] or 'nothing'}; no topic {body['noTopic']}"
@@ -310,6 +341,83 @@ def settle(state, wanted=None):
         print(f"{state} {session}: {body['counts']}", flush=True)
 
 
+def histories(state, session, scratch, H, P):
+    """{bill number: [[day, text], ...]} for a light session already written, from its source read again into `scratch`:
+    LegiScan's datasets from their saved zips (legiscan_light.unpack_saved(): no query at all), else the hook's own fetch()
+    (an Open States bulk file is one download a session; a converter's source as the first time). None when the source
+    isn't at hand."""
+    from states import legiscan_light as LL, legiscan_records as LR
+    if session in getattr(H, "LEGISCAN", ()):
+        years = [session, session + 1] if state in LR.BOTH_YEARS else [session]
+        if not LL.unpack_saved(state, years, scratch):
+            print(f"{state} {session}: LegiScan's dataset isn't saved here (~/.cache/statebilltracker or $LIGHT_KEEP)", flush=True)
+            return None
+        recs = LR.records(state, session, scratch, P)[0]
+    else:
+        if not H.fetch(session, scratch):
+            return None
+        real = P.DATA
+        P.DATA = scratch
+        try:
+            got = H.records(session, scratch, P) if hasattr(H, "records") else None
+            if got is not None:
+                recs = got[0]
+            else:
+                for m in [k for k in sys.modules if k in (f"states.{state}.convert", "states.legiscan_convert")]:
+                    del sys.modules[m]
+                recs = importlib.import_module(f"states.{state}.convert").load_session(session)[0]
+        finally:
+            P.DATA = real
+    out = {}
+    for r in recs:
+        acts = [list(a[:2]) for v in r.get("vers") or [] for a in v.get("actions") or []]
+        for n in r.get("nums") or []:
+            out.setdefault(n, acts)
+    return out
+
+
+def part_of(state, wanted=None):
+    """--partof: `partOf` (mark_part_of()) on light files already written, from the source's history lines read again
+    (histories()); stages and everything else unchanged."""
+    H = importlib.import_module(f"states.{state}.light")
+    P = importlib.import_module(f"states.{state}.profile")
+    for session in wanted or sessions_on_disk(P.DATA):
+        body = read(P.DATA, session)
+        if not body or not body.get("bills"):
+            print(f"{state} {session}: no light file", flush=True)
+            continue
+        scratch = tempfile.mkdtemp(prefix=f"light-partof-{state}-{session}-")
+        try:
+            hist = histories(state, session, scratch, H, P)
+            if hist is None:
+                print(f"{state} {session}: its source isn't at hand; nothing marked", flush=True)
+                continue
+            missing = sum(1 for r in body["bills"] if not any(n in hist for n in r["nums"]))
+            recs = [{**r, "vers": [{**(r.get("vers") or [{}])[0],
+                                    "actions": next((hist[n] for n in r["nums"] if n in hist), [])}]
+                     + (r.get("vers") or [])[1:]} for r in body["bills"]]
+            n = mark_part_of(recs, P, session, scratch)
+        finally:
+            shutil.rmtree(scratch, ignore_errors=True)
+        before = [r.get("partOf") for r in body["bills"]]
+        for r, x in zip(body["bills"], recs):
+            r.pop("partOf", None)
+            if x.get("partOf"):
+                r["partOf"] = x["partOf"]
+        laws = Counter(r["partOf"][0] for r in body["bills"] if r.get("partOf"))
+        print(f"{state} {session}: {n} of {len(body['bills'])} bills became law inside a larger bill, in {len(laws)} laws"
+              + (f" (most: {', '.join(f'{k} {v}' for k, v in laws.most_common(4))})" if laws else "")
+              + (f"; {missing} records not in the source read again" if missing else ""), flush=True)
+        if before == [r.get("partOf") for r in body["bills"]]:
+            print(f"{state} {session}: unchanged", flush=True)
+            continue
+        body["partOfAdded"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        tmp = path_of(P.DATA, session) + ".tmp"
+        with gzip.open(tmp, "wt", encoding="utf-8") as f:
+            json.dump(body, f, ensure_ascii=False, separators=(",", ":"), default=list)
+        os.replace(tmp, path_of(P.DATA, session))
+
+
 def add_topics(state, wanted=None):
     """--topics: topics for bills a light file already written gives none, from the hook's topics(session, recs, scratch)
     (Arizona's 2015-16: committee codes in LegiScan's histories, read from the kept dataset zips), without any download;
@@ -357,6 +465,8 @@ if __name__ == "__main__":
         show_counts(args[1:] or ["mt", "wy", "nd", "or"])
     elif args and args[0] == "--settle":
         settle(args[1], [int(a) for a in args[2:]] or None)
+    elif args and args[0] == "--partof":
+        part_of(args[1], [int(a) for a in args[2:]] or None)
     elif args and args[0] == "--topics":
         add_topics(args[1], [int(a) for a in args[2:]] or None)
     elif args and args[0] == "--what":

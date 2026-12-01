@@ -3036,14 +3036,16 @@ def compute(prev=None):
                       for s in light)
     # (Each session's bills that became law inside another, worked out once: outcomes() and omnibus_comms() read them.)
     inside_of = {s: part_of(done[s][0], s)[0] for s in done}
+    # (The light sessions' own, kept on each record when its file was written: states/light.py's mark_part_of(), from the
+    # source's history lines, which a light file doesn't keep; 2026-12-01.)
+    light_inside = {s: {i: r["partOf"] for i, r in enumerate(light[s][0]) if r.get("partOf")} for s in light}
     # Each bill that became law inside a larger bill: the committees that law went through (insights()' step counts).
-    for s in done:
-        recs_ = done[s][0]
-        idx_ = {r["nums"][0]: j for j, r in enumerate(recs_)}
-        for i, v in inside_of[s].items():
+    for s, recs_ in [(s, done[s][0]) for s in done] + [(s, light[s][0]) for s in light]:
+        idx_ = {n: j for j, r in enumerate(recs_) for n in reversed(r["nums"])}
+        for i, v in (inside_of[s] if s in done else light_inside[s]).items():
             if v[0] in idx_:
                 OMNI_REC[id(recs_[i])] = set(recs_[idx_[v[0]]]["comms"])
-    summary = {s: outcomes(sdone[s][0], inside_of[s] if s in done else ()) for s in sdone}
+    summary = {s: outcomes(sdone[s][0], inside_of[s] if s in done else light_inside.get(s, ())) for s in sdone}
     if CYCLE:
         LIGHT.update({cyc(s) for s in light if all(cyc(x) != cyc(s) for x in done)})
         cdone, chist = to_cycles(sdone, shist)

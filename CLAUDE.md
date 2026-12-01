@@ -776,6 +776,9 @@ notes before changing its code. Shared notes on the LegiScan states are in state
   them, "Bills that became law inside it" (or "Bills now part of it": `foldedBlock()`, ten rows, the rest folded), and
   Statistics' odds note counts them (outcomes()' ninth count: "N bills that stopped became law inside a larger bill").
   data_check LOOKs at counts by source. Text containment (a dead bill's text inside a law's) isn't done.
+  **Older years (2026-12-01):** light records carry `partOf` too (states/light.py's mark_part_of() runs find() on the
+  source's history lines while the file is written; `--partof` for files already written): NE 2015-21, VA 2015-22, MI
+  2015-17 so far; CT and DC wait for a workflow run (states/LIGHT.md).
 - **Budget and omnibus bills (2026-11-30, the owner):** `states/omnibus.py` marks a record `omnibus` (rows' flags & 32768,
   tracker.html's `b.omnibus`) from its title only, precision first: the state's budget and implementing bills, "omnibus"
   naming the bill itself, Minnesota's "... finance and policy bill", Congress's appropriations packages, NDAA and bills
