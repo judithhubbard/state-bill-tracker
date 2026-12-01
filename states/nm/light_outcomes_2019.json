@@ -1,0 +1,23 @@
+{
+ "bills": {
+  "HB2": {
+   "chapter": 271,
+   "day": "2019-04-05",
+   "stage": 5,
+   "why": "SGND (Apr. 5) Ch.271 (partial veto)"
+  },
+  "HB248": {
+   "chapter": 265,
+   "day": "2019-04-04",
+   "stage": 5,
+   "why": "SGND (Apr. 4) Ch.265"
+  },
+  "SB16": {
+   "chapter": 49,
+   "day": "2019-03-14",
+   "stage": 5,
+   "why": "SGND BY GOV (Mar. 14) Ch. 49"
+  }
+ },
+ "source": "nmlegis.gov bill pages' ActionText (Legislation?chamber=..&legType=B&legNo=..&year=19), read 2026-12-01"
+}

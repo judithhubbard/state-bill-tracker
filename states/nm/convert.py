@@ -397,7 +397,7 @@ def parse(session, key):
         # SIGNATURE (Mar. 18) Ch. 141." and three "VETO.", were left on the governor's desk, 2026-11-30. The line comes
         # from the ActionText then, worded as the pages write it, so the steps below read it the same way.)
         if not any(re.match(r"Signed by Governor|LAW WITHOUT SIGNATURE|Vetoed by Governor|Pocket Veto", a[2], re.I) for a in actions):
-            sg = re.search(r"SGND BY GOV\s*\(([^)]*)\)\s*Ch\.\s*(\d+)", at)
+            sg = re.search(r"SGND(?: BY GOV)?\s*\(([^)]*)\)\s*Ch\.\s*(\d+)", at)  # (2019 writes "SGND (Apr. 5) Ch.271")
             if re.search(r"LAW WITHOUT SIGNATURE", at):
                 actions.append(("", "", "LAW WITHOUT SIGNATURE."))
             elif sg:
