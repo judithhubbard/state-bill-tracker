@@ -705,8 +705,12 @@ notes before changing its code. Shared notes on the LegiScan states are in state
   states' lists), label "From the bill's text as introduced: its statement of intent and the opening of its new sections."
   (worded for what's there). Shared readers: `paragraphs()` (HTML with underline/strike), `split()` at "SECTION 1." marks.
   Wired in WA (bills with no bill report), AK and MA (no summaries), and (2026-11-26) TX, MI, MN and NC (bills
-  with no staff summary; each state's NOTES.md); Arizona left out (its text is only on www.azleg.gov at the 120-second
-  crawl delay, already spent on agendas, and its unsummarized bills are mostly ones that died); measured and left out: MS (long titles already say
+  with no staff summary; each state's NOTES.md); and (2026-12-01, slowly) Arizona, for bills with neither a Summary
+  of Legislation entry nor a staff bill summary or fact sheet (states/az/billtext.py: the introduced text,
+  /legtext/<56>leg/<1R>/bills/<HB2001>P.htm, at www.azleg.gov's 120-second crawl delay, after the agendas and the staff
+  summaries in azleg.py's 24-minute window; 2 a run for the newest session meanwhile; about 3,400 bills of 2023-27,
+  about mid-January 2027 at the December pace, later once the session's agendas and new summaries come first;
+  states/az/NOTES.md); measured and left out: MS (long titles already say
   it, and quoted sections of restated law misled), OK (LegiScan getBillText would cost about 11,000 queries).
   States cache sections (not leads) in data/<st>/<session>/leads.json, so a rule change needs no download. data_check
   fails (over 1%) on leads that are boilerplate, over 1,200 characters, or the title's words again.

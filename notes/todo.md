@@ -291,8 +291,12 @@ in CLAUDE.md's launch checklist.
   Left, and not doable from the record: WI (its passage lines give a tally, "Ayes 53, Noes 45", or nothing; none says
   "voice vote", and a missing tally doesn't prove one), ME, MA, VT (their records never say "voice vote": a "without a
   roll call" reading needs each house's lines told apart first).
-- **Arizona "What it does"** from bill text: skipped (www.azleg.gov's 120-second delay: about 57 hours for 1,700 texts);
-  the staffs' bill summaries and fact sheets fill it instead since 2026-11-30 ("What it does" below). Michigan's leads that only named the laws amended (about 45%) are left out since 2026-11-30.
+- **Arizona "What it does"** from bill text: wired 2026-12-01 (states/az/billtext.py; states/az/NOTES.md), for bills
+  neither the Summary of Legislation nor a staff bill summary or fact sheet covers (about 3,400 of 2023-27), read at
+  www.azleg.gov's 120-second delay after the staff summaries (2 a run for the newest session until those are done).
+  Estimated finish: the staff summaries' backlog (about 1,700) first, until about mid-December; then about 11 texts a
+  run, 12 runs a day: about 26 days, so about mid-January if nothing else came first. Once the session opens (January
+  11) the agendas and the session's new staff summaries come first, so the last of 2023-24 may wait into the spring. Check the "bill texts: ... left" log line. Michigan's leads that only named the laws amended (about 45%) are left out since 2026-11-30.
 
 ## Done recently (moved out of "Open now"; details in the notes each names)
 
