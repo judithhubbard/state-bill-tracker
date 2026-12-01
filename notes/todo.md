@@ -37,6 +37,10 @@ in CLAUDE.md's launch checklist.
   comes from web pages or a crawl delay, look for an official API, web service or bulk files (the legislature's
   "developers", "data", "xml" or "api" pages; its robots.txt's disallowed paths can name one), and ask the legislature
   when one is barred. Arizona: credentials offered 2026-12-01 (states/az/NOTES.md); reply sent by the owner.
+- **Hawaii from the Legislature's own data** (2026-12-01): the Legislature's IT allowed data.capitol.hawaii.gov ("our
+  dedicated mirror and preferred location" for automated access) and offered its beta REST API, data.capitol.hawaii.gov/api.
+  An agent is moving Hawaii from Open States to them, Arizona-style (Open States kept as the fallback until the official
+  copy is whole and checked). Report problems with the beta API to Travis Morita, as he asked.
 - **The money step, watch it live** (2026-11-30; states/ny/NOTES.md, states/ca/NOTES.md): New York's budget seasons first
   show on bills in Finance and Ways and Means in January 2027 (prep: "include it in the executive budget", due Feb 1,
   2027). Check on the live page in January that money.py finds the 2027 budget bills' days (exec, 30-day amendments,
@@ -215,14 +219,16 @@ in CLAUDE.md's launch checklist.
   to confirm); write the Legistar reader once so other Legistar cities (Chicago, Seattle, Philadelphia ...) cost little.
   Show local laws only (no resolutions, land use, ceremonial items), council district maps for "Find your council
   member" (NYC Open Data), party features muted where councils are nonpartisan. Read each site's robots.txt and terms first.
-- **Follow up on data requests around 2026-12-08** (notes/data-requests.md): Utah, Tennessee, Oklahoma, Hawaii (ticket 10584),
+- **Follow up on data requests around 2026-12-08** (notes/data-requests.md): Utah, Tennessee, Oklahoma,
   Maine (sent 2026-11-24, over the Thanksgiving weekend), Rhode Island (2026-11-30) and West Virginia (2026-11-30). (Vermont answered: key received
-  2026-11-30, in use.) Remind the owner if none
+  2026-11-30, in use. Hawaii answered 2026-12-01: data.capitol.hawaii.gov and its beta API allowed, switch under way.
+  Arizona answered 2026-12-01: web-service credentials offered, the owner said yes.) Remind the owner if none
   has answered; Utah's matters most before January.
 - **SEO** (plan in notes/seo-plan.md; done 2026-11-28: bill addresses serve the tracker with the bill's text, bill
   sitemaps, Legislation markup, issue-page openings, legislator h1s, preview titles). Left: the owner's Search Console
   export (Performance: queries and pages), measure in a month; links from groups and the press; statebilltracker.com 301.
-- **Watching a search or an issue** (owner: on hold 2026-11-26; decided 2026-12-01: issues only, not free-text searches;
+- **Watching a search or an issue** (built 2026-12-01, live with the next publish: "Follow this issue" on issue pages and
+  Your bills' Issues tab, and an RSS feed per issue and per issue and state (live). Owner on hold 2026-11-26; decided 2026-12-01: issues only, not free-text searches;
   an RSS feed per issue (and per issue and state) built now for January; the full follow design mocked first, then her
   look before building).
   Draft design: a watched search/issue is a feed of candidates, not a second watchlist. "Follow this issue" on issue
@@ -281,7 +287,9 @@ in CLAUDE.md's launch checklist.
   year is skipped (SF 2511 of 2026, the liquor omnibus, from a 2025 summary). Left: bills
   marked only by a law's list, a summary or PART_OF have no day, so no news (status words only); a summary saying a bill
   went into one that isn't a law isn't read (only history lines).
-- **Twin bills in other states** (Virginia 2026-11-26; TX, MD, FL, AL done 2026-11-29; IA, WA, MO, HI, KS, SC, MS, KY,
+- **Twin bills in other states** (next, measured 2026-12-01: Wisconsin, about 800 undecided same-title pairs this session,
+  then Illinois (850, title and synopsis identical) and Massachusetts (about 770), then MI, NC, AK; each read on 50 pairs
+  first; waiting on the owner's go-ahead. Virginia 2026-11-26; TX, MD, FL, AL done 2026-11-29; IA, WA, MO, HI, KS, SC, MS, KY,
   IN, WV 2026-11-30: states/twins.py, each state's NOTES.md; FL's and AL's light files rewritten and paired 2026-11-29/30).
   **MS, KY, IN, WV done 2026-11-30** with same_words() and each state's guard (MS long titles; KY original-version summary
   plus title, placeholders out; IN introduced digests, vehicles out; WV "SIMILAR TO" both ways plus the same introduced
@@ -329,8 +337,12 @@ in CLAUDE.md's launch checklist.
   losses and counts each state's gaps; work through its table (local copy of 2026-12-01, older than GitHub's: no phone
   at all in HI 76 and OH 130 (both filled on GitHub since 2026-11-22?), MS 20, ND 22, DE 6, UT 6; IL 177 with no email,
   page or office and WY 93 with no page (look at GitHub's copy first); no email or form in NV 14, US 14, MS 6, DE 5, MN 5).
-- **Arizona "What it does"** from bill text: skipped (www.azleg.gov's 120-second delay: about 57 hours for 1,700 texts);
-  the staffs' bill summaries and fact sheets fill it instead since 2026-11-30 ("What it does" below). Michigan's leads that only named the laws amended (about 45%) are left out since 2026-11-30.
+- **Arizona "What it does" from bill text** (2026-12-01, the owner: do it): an agent is wiring it at the 120-second crawl
+  delay, after agendas and staff summaries, current bills first. The webmaster has since offered the Legislature's web
+  service (www.azleg.gov/xml/legservice.asmx: agendas, documents, BillsUpdated; a username and password in each request's
+  SOAP header); the owner asked for credentials 2026-12-01. When they come: save them as a key file and GitHub secret,
+  and move agendas, summaries and texts to the service (states/az/NOTES.md). Michigan's leads that only named the laws
+  amended (about 45%) are left out since 2026-11-30.
 
 ## Done recently (moved out of "Open now"; details in the notes each names)
 
