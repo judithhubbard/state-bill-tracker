@@ -1,0 +1,14 @@
+/* "Follow this issue in [place]" beside an issue page's title (issuefollow.js; issues_site.py puts it in each page). Its
+   room is kept before the script draws it, so the page doesn't move. */
+.titlerow { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; }
+.titlerow h1 { margin-bottom: 10px; }
+#ifollow { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px 8px; min-height: 62px; align-content: flex-start; font-size: 15px; color: var(--ink-2); }
+#ifollow .fb { font: 600 15px/1 var(--body); color: var(--navy); background: var(--sheet); border: 1.5px solid var(--navy); border-radius: 999px; padding: 8px 16px; cursor: pointer; }
+#ifollow .fb:hover { background: var(--navy); color: var(--sheet); }
+#ifollow .fb[aria-pressed="true"] { background: var(--navy); color: var(--sheet); }
+#ifollow .fb[aria-pressed="true"]:hover { background: var(--sheet); color: var(--navy); }
+#ifollow .in { white-space: nowrap; }
+#ifollow select { font: 600 15px/1.2 var(--body); color: var(--ink); background: transparent; border: 0; border-bottom: 1.5px dotted var(--ink-2); padding: 2px; cursor: pointer; max-width: 12em; }
+#ifollow select option { color: initial; background: initial; }
+#ifollow .where { flex-basis: 100%; text-align: right; font-size: 13.5px; margin: 0; }
+@media (max-width: 640px) { .titlerow { display: block; } #ifollow { margin: 0 0 16px; justify-content: flex-start; } #ifollow .where { text-align: left; } }

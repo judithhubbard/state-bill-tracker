@@ -604,6 +604,17 @@ notes before changing its code. Shared notes on the LegiScan states are in state
   `first`; until a state's next build, its last action's day), one item per bill (guid state:session:number, link
   /<st>/bill/<session>/<NUM>, status words, sponsors' party). issues_site.py's `feeds()` and `feed_box()` (each issue
   page's folded "Get new bills by RSS", with a state menu and Copy, and a `<link rel="alternate">`).
+  **Following an issue (2026-12-01, the owner approved the mock):** "Follow this issue in [place ▾]" beside each issue
+  page's title (lists_pages/issuefollow.js and .css, put in by issues_site.py; the place defaults to the state picked on
+  the map, else abt:laststate, else "every state"; Congress is a place), and Your bills' **Issues** tab (/your-bills/#issues,
+  shown once an issue is followed): a row per issue ("3 new · 1 became law" as a badge until opened), opening in place to
+  the bills new on it as the Starred tab's rows (onelist.js, no groups, newest first, each with its star), then "Became law
+  since" (always; laws are few), "See all N bills" and Unfollow. "New" = newly on the issue: keys (st:session:num) not seen
+  when it was last opened, so bills amended into it or brought by a late download count. No "Not for me" (the list empties
+  itself), no sync between devices. Kept in localStorage `abt:issuefollows` ({id: {name, st, since, seen, known, laws}};
+  not abt:follows, the followed shared lists). Data: /issues/<id>/recent.json (issues_site.py's `write_recent()`: {st:
+  [[session, number, introduced, became law]]}, each state's current and next sessions; Firearms about 27 KB, 5 KB gzipped
+  with 20 states), never bills.json. Later the same follows drive phone notifications.
   Each one's scope, the checks, the owner's answers
   and open questions are in notes/issues-check.md. `issues.py` holds each issue's rules (patterns that must appear within
   400 characters of each other, exclusions, filters such as AI's "Chatbots"); a match in the title or summary counts, one

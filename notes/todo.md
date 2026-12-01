@@ -229,8 +229,10 @@ in CLAUDE.md's launch checklist.
   becomes law". Mock before building.
   **2026-12-01, the owner: issues only, not free-text searches.** Done that day: an RSS feed per issue and per issue and
   state (/issues/<id>/feed.xml, /issues/<id>/<st>.xml; each issue page's folded "Get new bills by RSS"; CLAUDE.md's
-  National issues). Still to do: mock the full follow design (a "Following" tab on Your bills, "N new bills") for the
-  owner's look before building it.
+  National issues). **Built 2026-12-01** after the owner approved the mock (with the tab named "Issues" and a small
+  recent.json instead of bills.json): "Follow this issue in [place]" on issue pages, Your bills' Issues tab (CLAUDE.md's
+  National issues). Not done: "Follow this search" (issues only, her decision); phone notifications from the same follows
+  (the app/alerts plan); followed shared lists could later move into the same tab.
 - **"Most watched" bills** (owner: to-do, 2026-11-29). Stars are counted anonymously in GoatCounter as starred/<st>/<num>
   (front page too, and unstarred/<st>/<num>, since 2026-11-29). When traffic supports it: a daily job reads the last 30
   days (GoatCounter API, ~/.goatcounter_token / a GitHub secret), stars minus unstars per bill, a list on each state's

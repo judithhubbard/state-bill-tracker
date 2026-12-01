@@ -666,6 +666,28 @@ def feeds(site, issue, states, congress):
     return counts
 
 
+
+def write_recent(site, issue, states, congress):
+    """/issues/<id>/recent.json, for "Follow this issue" (lists_pages/issuefollow.js; 2026-12-01, the owner): the bills on
+    the issue in each state's current and next sessions (as the feeds), {st: [[session, number, introduced, became law],
+    ...]} (days "" when the record has none). The page tells what's new by the keys (state, session, number) it hasn't
+    seen; the rows themselves come from the status pieces, as on the rest of Your bills. Much smaller than bills.json
+    (every year, titles and all)."""
+    iid, out = issue["id"], {}
+    for st, d in {**states, **congress}.items():
+        rows = []
+        for f in d["files"]:
+            if f.get("light") or not (f["page"] == "./" or f.get("upcoming")):
+                continue
+            first = f.get("first") or {}
+            for b in f["bills"]:
+                if iid in b[0]:
+                    law = (b[8] if len(b) > 8 else "") if b[4] == 5 else ""
+                    rows.append([f["session"], b[2], (first.get(b[2]) or "")[:10], (law or "")[:10] or (1 if b[4] == 5 else "")])
+        if rows:
+            out[st] = rows
+    json.dump(out, open(os.path.join(site, "issues", iid, "recent.json"), "w"), separators=(",", ":"))
+
 def feed_box(iid, names):
     """The issue page's "Get new bills by RSS" (folded, as the list editor's feed line: common.js's feedLine()): the
     address for every state, or one state's from the menu, with Copy."""
@@ -1080,7 +1102,7 @@ def issue_page(issue, states, year, years, default, upcoming, congress=None, thi
     # (The issue's feed, for browsers and feed readers that look for one in the page: feeds().)
     meta += (f'<link rel="alternate" type="application/rss+xml" title="{e(issue["name"])}: new bills in state legislatures" '
              f'href="{e(site_meta.root())}issues/{iid}/feed.xml">\n')
-    body = HEAD.format(title=e(f"{page_title} · State Bill Tracker"), desc=e(page_desc), meta=meta, css=css()) + f"""
+    body = HEAD.format(title=e(f"{page_title} · State Bill Tracker"), desc=e(page_desc), meta=meta, css=css() + FOLLOW_CSS) + f"""
 <p class="crumbs"><a href="{up}">State Bill Tracker</a> / <a href="../">Issues</a></p>
 <div class="titlerow"><h1>{e(issue['name'])}</h1><div id="ifollow" data-issue="{iid}" data-name="{e(issue['name'])}"></div></div>
 <p class="lede">{e(DESC.get(iid, ""))} <span class="facts">{e(facts)}</span></p>
@@ -1420,8 +1442,10 @@ setChart();
     return body, {"bills": intro_n, "states": in_states, "laws": laws_n, "by": {st: by_entry(v, year == "all") for st, v in by.items()}}, open_
 
 
-# Following an issue (MOCK, 2026-12-01): lists_pages/issuefollow.js, put inside each issue page.
+# Following an issue (2026-12-01, the owner): "Follow this issue in [place]" beside the title, lists_pages/issuefollow.js
+# and issuefollow.css, put inside each issue page; Your bills (/your-bills/#issues) reads recent.json (write_recent()).
 FOLLOW_JS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lists_pages", "issuefollow.js")).read().replace("</", "<\\/")
+FOLLOW_CSS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lists_pages", "issuefollow.css")).read()
 
 
 def by_entry(v, light=False):
@@ -1490,6 +1514,7 @@ def main(site):
         per_year, parts = {}, {}
         # The issue's feeds (feed.xml, and by-state.txt for the per-state ones) and the pages' box offering them.
         fed = feeds(site, issue, states, congress)
+        write_recent(site, issue, states, congress)
         feed_n += sum(1 for st, n in fed.items() if n and st != "us")
         fbox = feed_box(iid, {**{st: d["name"] for st, d in states.items()}, **{st: d["name"] for st, d in congress.items()}})
         for y in years:
