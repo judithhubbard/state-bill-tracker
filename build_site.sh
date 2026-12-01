@@ -238,7 +238,7 @@ for src, path, title, desc in (("yourbills.html", "your-bills", "Your bills · S
     page = site_fonts.swap_google(open(os.path.join("lists_pages", src)).read())
     meta = site_meta.tags(title, desc, site_meta.root() + path + "/", canonical=False) + site_meta.analytics()
     page = (page.replace("<!--meta-->\n", meta, 1).replace("/*common.css*/", css, 1).replace("/*common.js*/", js, 1).replace("/*named.js*/", named, 1)
-            .replace("/*embed.js*/", embed, 1).replace("/*watchrules.js*/", rules, 1).replace("/*onelist.js*/", one, 1).replace("LISTS_API_URL", api).replace("SUPPORT_URL", site_meta.SUPPORT).replace("SEARCH_STATES", searchable))
+            .replace("/*embed.js*/", embed, 1).replace("/*watchrules.js*/", rules, 1).replace("/*onelist.js*/", one, 1).replace("/*issuefollow.js*/", open("lists_pages/issuefollow.js").read(), 1).replace("LISTS_API_URL", api).replace("SUPPORT_URL", site_meta.SUPPORT).replace("SEARCH_STATES", searchable))
     os.makedirs(os.path.join(sys.argv[1], path), exist_ok=True)
     open(os.path.join(sys.argv[1], path, "index.html"), "w").write(page)
 PY
@@ -251,6 +251,9 @@ mkdir -p "$OUT/welcome/ny" && cp lists_pages/welcome-ny.html "$OUT/welcome/ny/in
 # Everything else is checked on each visit.
 printf '/:state/data/v/*\n  Cache-Control: public, max-age=31536000, immutable\n' > "$OUT/_headers"
 printf '/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n' >> "$OUT/_headers"
+# Each issue's feed (issues_site.py's feeds(), 2026-12-01): checked on each read, as RSS. (A state's feed for an issue,
+# /issues/<id>/<st>.xml, is the Function's, with its own headers.)
+printf '/issues/:id/feed.xml\n  Cache-Control: public, max-age=0, must-revalidate\n  Content-Type: application/rss+xml; charset=utf-8\n  Access-Control-Allow-Origin: *\n' >> "$OUT/_headers"
 if [ "${LAUNCHED:-0}" = 1 ]; then
   # (New York was kept out of search engines until it moved here from albanybilltracker.org, 2026-11-22.)
   # The sitemap (tools/sitemap.py): every page search engines should find, at the public address.

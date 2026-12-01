@@ -1222,6 +1222,9 @@ def check_light(state):
                                 f"{sum(1 for x in paired if x.get('stage') == 5)} laws + {twin} passed twice = "
                                 f"{sum(1 for x in paired if x.get('stage') == 5) + twin} chapters"
                                 f" (highest chapter number {max([int(m.group()) if (m := re.match(r'\d+', str(x.get('chapter') or 0))) else 0 for x in bills])})")
+        # (Pairs the file holds already: written by a converter that pairs, or by states/light.py --twins, 2026-12-01.)
+        if any("twinLaws" in x for x in bills):
+            check_twins(state, {f"light {s}": bills})
         # (What build_data.py's light_plausible() leaves off the site, said here so a held-back session is seen:
         # Open States' Virginia 2018 and Michigan 2019-20 stop short of the governor's actions, 2026-11-25.)
         laws = sum(1 for x in bills if x.get("stage") == 5)
@@ -1245,6 +1248,17 @@ def check_light(state):
         if chap:
             say(state, "FAIL" if len(chap) > 0.005 * len(bills) else "LOOK",
                 f"light {s}: {len(chap)} law numbers on bills that aren't laws, e.g. {chap[:4]}")
+        # Bills that became law inside a larger bill (states/light.py's mark_part_of(), 2026-12-01): how many, and each must
+        # name a law of the file and be a bill that didn't reach the governor itself.
+        part = [x for x in bills if x.get("partOf")]
+        if part:
+            lawnums = {n for x in bills if x.get("stage") == 5 for n in x["nums"]}
+            say(state, "LOOK", f"light {s}: {len(part)} bills became law inside a larger bill, in "
+                                f"{len({x['partOf'][0] for x in part})} laws")
+            badp = [x["nums"][0] for x in part if x["partOf"][0] not in lawnums or (x.get("stage") or 0) >= 4]
+            if badp:
+                say(state, "FAIL", f"light {s}: {len(badp)} bills marked as law inside a larger bill that isn't a law of "
+                                   f"the session, or that reached the governor themselves, e.g. {badp[:4]}")
         one_house = getattr(P, "UNICAMERAL", False) or state == "ne"
         both = [x["nums"][0] for x in bills if not one_house and x.get("stage") in (3, 4, 5, 6)
                 and "const" not in (x.get("topics") or []) and not (x.get("passedS") and x.get("passedA"))]

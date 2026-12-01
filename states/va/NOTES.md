@@ -110,3 +110,10 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   LIS's. 2018 and 2019 (Open States) are still held back.
 
 - **Older years left at the governor's desk, settled (2026-11-30):** 2017, 2021, 2022's 72 bills from the legacy LIS's bill pages (legacylis.virginia.gov/cgi-bin/legp604.exe?<yy>1+sum+<bill>). states/va/light.py's settle(), kept in states/va/light_outcomes_<session>.json (states/light_settle.py; states/LIGHT.md).
+- **Older years' bills that became law inside a larger bill (2026-12-01):** the light files carry `partOf` (states/light.py's
+  mark_part_of(), `--partof`; states/LIGHT.md). LegiScan's datasets (2015-16, 2018-19, 2022) cut the bill's line to
+  "Incorporated by Finance " (no bill named), so the law's side, "Incorporates SB857", counts where the bill's own line
+  doesn't say it (states/part_of.py's `INCORPORATES`; in 2023-26 it adds 4 bills to the full sessions' 160). 2015: 69,
+  2016: 58, 2017: 23, 2018: 65, 2019: 63, 2020: 236, 2021: 20, 2022: 33 (2024: 58, 2025: 37, 2026: 58); Open States' 2017
+  and 2021 files keep few of either line. 24 of 24 sampled read right against the lines and both titles
+  (legacylis.virginia.gov didn't answer on 2026-12-01).

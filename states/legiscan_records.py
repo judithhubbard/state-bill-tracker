@@ -272,6 +272,8 @@ def records(st, session, data, P, keep=None, narrow=None):
             "ballot": False, "chapter": chapter, "local": "local" in topics, "places": [],
             "cosp": max(0, len(sponsors) - len(primes)),
             "vers": [{"p": num, "sponsor": lead, "district": None, "primes": max(1, len(primes)),
-                      "cosp": max(0, len(sponsors) - len(primes)), "statusDesc": STAGE_LABEL[stage]}],
+                      "cosp": max(0, len(sponsors) - len(primes)), "statusDesc": STAGE_LABEL[stage],
+                      # (The history lines, for states/part_of.py: states/light.py's mark_part_of(); not kept in the file.)
+                      "actions": [[d, t] for d, t in texts]}],
         })
     return recs, parties

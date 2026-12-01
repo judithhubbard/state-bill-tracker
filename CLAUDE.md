@@ -596,6 +596,25 @@ notes before changing its code. Shared notes on the LegiScan states are in state
   penalties and overdoses, contraception, mental health and 988, food additives and dyes, school meals, plastics and
   packaging, heat protections for workers, same-sex marriage (the seventh batch, the same day), and the National Popular Vote compact (2026-11-26, the owner: joining, leaving or repealing it, and amendments adopting it; presidential electors in general stay in Voting's filter; Minnesota's 2023 omnibus, HF 1830, is in `OVERRIDES`). Groups (`GROUPS`) include
   "Drugs" (cannabis, psychedelics, kratom, overdoses). Each issue may have `words`, a few extra terms for the front page's search (not used for matching).
+  **Feeds (2026-12-01, the owner: issues only, not free-text searches; the full "follow" design waits on a mock):** RSS
+  per issue, /issues/<id>/feed.xml (a file: the newest 200 bills of the states' current and next sessions, Congress left
+  out) and /issues/<id>/<st>.xml (us.xml for Congress; made on request by the Function, lists_pages/bill_worker.js's
+  `stateFeed()`, from the issue's by-state.txt, since about 2,650 issue-state files would pass Cloudflare Pages' 20,000
+  files with the site at 17,269), newest first by the day each bill was introduced (build_data.py's issues files'
+  `first`; until a state's next build, its last action's day), one item per bill (guid state:session:number, link
+  /<st>/bill/<session>/<NUM>, status words, sponsors' party). issues_site.py's `feeds()` and `feed_box()` (each issue
+  page's folded "Get new bills by RSS", with a state menu and Copy, and a `<link rel="alternate">`).
+  **Following an issue (2026-12-01, the owner approved the mock):** "Follow this issue in [place ▾]" beside each issue
+  page's title (lists_pages/issuefollow.js and .css, put in by issues_site.py; the place defaults to the state picked on
+  the map, else abt:laststate, else "every state"; Congress is a place), and Your bills' **Issues** tab (/your-bills/#issues,
+  shown once an issue is followed): a row per issue ("3 new · 1 became law" as a badge until opened), opening in place to
+  the bills new on it as the Starred tab's rows (onelist.js, no groups, newest first, each with its star), then "Became law
+  since" (always; laws are few), "See all N bills" and Unfollow. "New" = newly on the issue: keys (st:session:num) not seen
+  when it was last opened, so bills amended into it or brought by a late download count. No "Not for me" (the list empties
+  itself), no sync between devices. Kept in localStorage `abt:issuefollows` ({id: {name, st, since, seen, known, laws}};
+  not abt:follows, the followed shared lists). Data: /issues/<id>/recent.json (issues_site.py's `write_recent()`: {st:
+  [[session, number, introduced, became law]]}, each state's current and next sessions; Firearms about 27 KB, 5 KB gzipped
+  with 20 states), never bills.json. Later the same follows drive phone notifications.
   Each one's scope, the checks, the owner's answers
   and open questions are in notes/issues-check.md. `issues.py` holds each issue's rules (patterns that must appear within
   400 characters of each other, exclusions, filters such as AI's "Chatbots"); a match in the title or summary counts, one
@@ -776,6 +795,9 @@ notes before changing its code. Shared notes on the LegiScan states are in state
   them, "Bills that became law inside it" (or "Bills now part of it": `foldedBlock()`, ten rows, the rest folded), and
   Statistics' odds note counts them (outcomes()' ninth count: "N bills that stopped became law inside a larger bill").
   data_check LOOKs at counts by source. Text containment (a dead bill's text inside a law's) isn't done.
+  **Older years (2026-12-01):** light records carry `partOf` too (states/light.py's mark_part_of() runs find() on the
+  source's history lines while the file is written; `--partof` for files already written): NE 2015-21, VA 2015-22, MI
+  2015-17 so far; CT and DC wait for a workflow run (states/LIGHT.md).
 - **Budget and omnibus bills (2026-11-30, the owner):** `states/omnibus.py` marks a record `omnibus` (rows' flags & 32768,
   tracker.html's `b.omnibus`) from its title only, precision first: the state's budget and implementing bills, "omnibus"
   naming the bill itself, Minnesota's "... finance and policy bill", Congress's appropriations packages, NDAA and bills
@@ -907,7 +929,7 @@ notes before changing its code. Shared notes on the LegiScan states are in state
 - **Bill links with their own previews (2026-11-24, approved by the owner):** "Copy link to share this bill" (`billLink()`)
   copies /<st>/bill/<NUM> (another session: /<st>/bill/<session>/<NUM>). Link previews ignore what follows "#", so a Pages
   Function (advanced mode: tools/bill_worker.py writes lists_pages/bill_worker.js to _site/_worker.js; `_routes.json` sends
-  only /*/bill/* to it) answers with og: tags (the bill's number and title, its status from /status.json's pieces, the
+  only /*/bill/* to it, and since 2026-12-01 /issues/*.xml but each issue's feed.xml: the per-state issue feeds) answers with og: tags (the bill's number and title, its status from /status.json's pieces, the
   state's card /cards/<st>.png, made once by tools/state_cards.sh) and sends people on to /<st>/#<NUM>&share, the clean
   single-bill view (`soloOn()`: the site's home link, the state's name, the bill, "See all <state> bills"). Plain
   /<st>/#<NUM> still opens the bill in the tracker. Cached an hour; one Function request per preview or click. **With the sharer's

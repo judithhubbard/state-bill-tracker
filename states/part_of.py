@@ -37,6 +37,10 @@ ADDS = re.compile(r"\badds ((?:LB ?\d+[A-Z]?,? (?:and )?){2,})to (LB ?\d+[A-Z]?)
 # budget, "Floor amendment to include the provisions of S.B.300 adopted (voice vote)"; HB 2347, "Com. amendment including
 # provisions of SB761 adopted").
 INCLUDES = re.compile(r"\bamendment (?:to include|including) (?:the )?provisions of ((?:[HS]\.?\s?[BF]\.?|LB)\s?\d+)\b[^.;]*\badopted", re.I)
+# The same in Virginia's words, the law's side of "Incorporated by Courts of Justice (HB1912-Reaser)": "Incorporates HB230
+# (Freitas)" (2026-12-01: LegiScan's Virginia datasets, 2015-22, cut the other side's line to "Incorporated by Finance ",
+# and Open States' 2017 and 2021 files keep few of them).
+INCORPORATES = re.compile(r"^\s*Incorporates ((?:HB|SB|HJ|SJ)\s?\d+)\b")
 # Lines about something other than the bill: Alaska's fiscal notes ("FN1: (MVA) INCORPORATED INTO SB 154"), amendments.
 NOT = re.compile(r"^\s*FN\s?\d|fiscal note|\bamendment\b[^.]{0,40}(?:incorporated|included)|^\s*(?:floor |committee )?amendment", re.I)
 # Distinctive words, for checking a record line's law is about the same thing: Connecticut writes "INCORPORATED IN" when a
@@ -47,7 +51,8 @@ STOP = {"which", "would", "their", "there", "these", "those", "other", "about", 
         "including", "under", "within", "makes", "changes", "various", "revisions", "minor", "technical", "program",
         "programs", "department", "general", "statutes", "section", "sections"}
 words = lambda t: {w for w in re.findall(r"[a-z]{5,}", (t or "").lower()) if w not in STOP}
-key = lambda n: re.sub(r"[^A-Z0-9]", "", (n or "").upper())
+# (Without zeros padding the number: Michigan's history lines write "SEE Sb 0133" for SB 133.)
+key = lambda n: re.sub(r"(?<=[A-Z])0+(?=\d)", "", re.sub(r"[^A-Z0-9]", "", (n or "").upper()))
 base = lambda n: re.sub(r"(?<=\d)[A-Z]$", "", key(n))
 
 
@@ -81,13 +86,17 @@ def targets(recs, fixed=None, number=None, texts=None):
     session's (the District's "Bill 25-131")."""
     number = number or (lambda t: t)
     by = {}
+    # (Each number as written first, then without a version letter: Nebraska's LB1034A, the appropriation for LB1034, must
+    # not take LB1034's place when its record comes first, as in Open States' files, 2026-12-01.)
     for j, r in enumerate(recs):
         for n in r["nums"]:
             by.setdefault(key(n), j)
+    for j, r in enumerate(recs):
+        for n in r["nums"]:
             by.setdefault(base(n), j)
     fixed = {key(k): v for k, v in (fixed or {}).items()}
     # (The laws that name the bills they took in.)
-    taken = {}
+    taken, incorp = {}, {}
     for j, r in enumerate(recs):
         if r["stage"] != 5:
             continue
@@ -100,6 +109,8 @@ def targets(recs, fixed=None, number=None, texts=None):
             for a in v["actions"]:
                 for m in INCLUDES.finditer(a[1] or ""):
                     taken.setdefault(key(m.group(1)), j)
+                for m in INCORPORATES.finditer(a[1] or ""):
+                    incorp.setdefault(key(m.group(1)), (j, a[0] or ""))
     out = {}
     for i, r in enumerate(recs):
         if r["stage"] >= 4 or "const" in (r["topics"] or []):
@@ -135,6 +146,10 @@ def targets(recs, fixed=None, number=None, texts=None):
                             continue
                         if j is not None and j != i and about and (target is None or recs[j]["stage"] == 5 or recs[target]["stage"] != 5):
                             target, day, src = j, a[0] or "", "line"
+        if target is None:
+            # (Only where the bill's own lines don't say it: the law's line, on the day the law's history gives.)
+            target, day = next((incorp[key(n)] for n in r["nums"] if key(n) in incorp and incorp[key(n)][0] != i), (None, ""))
+            src = "adds"
         if target is not None:
             out[i] = (target, day, src)
     # A bill that went into one that went into another (Virginia's committees fold bills into a bill they then fold into a

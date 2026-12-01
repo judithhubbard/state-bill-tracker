@@ -832,6 +832,9 @@ def reached(r):
 # Bills whose contents became law inside a larger bill ({id(record)}, part_of()'s, filled by compute()): the odds chart's
 # third ending (2026-12-01).
 INSIDE_REC = set()
+# The sessions (cycles, with STAT_CYCLE) whose records say which bills did: every full session, and a light one whose file
+# carries `partOf` (states/light.py's mark_part_of()); filled by compute(). insights()' insideBy counts only these.
+INSIDE_SESSIONS = set()
 
 
 def odds_points(r, got):
@@ -1000,7 +1003,7 @@ def insights(loaded, hist, current):
                         if ok:
                             odds[t][p][0] += 1
                             odds[t][p][1] += got["law"]
-                            if s not in LIGHT and not p.startswith("in:"):
+                            if s in INSIDE_SESSIONS and not p.startswith("in:"):
                                 c = inside_by[t][s][p]
                                 c[0] += 1
                                 c[1] += inside
@@ -2042,7 +2045,9 @@ def issue_inputs(session, recs, texts, party_of=None, long=False):
                      r["nums"][1:], sponsor_class(r, party_of or {}),
                      # A large bill's own sections (Congress's full CRS summary: issues.part_issues()), else [].
                      r.get("sections") or []] + ([True] if long else []))
-    return {"total": total, "active": active, "rows": rows}
+    # (Each bill's first day, its introduction or prefiling: the issue feeds' order and dates, issues_site.py's feeds().)
+    first = {row[0]: (recs[row[0]]["first"] or "")[:10] for row in rows}
+    return {"total": total, "active": active, "rows": rows, "first": first}
 
 
 def write_issues(session, inputs, page, current, labels=None, light=None):
@@ -2116,10 +2121,15 @@ def write_issues(session, inputs, page, current, labels=None, light=None):
         b[12] = labels[i][0] if labels else ""
         if extra_:
             b.append(extra_["urls"].get(i) or "")
+    # The day each bill was introduced (or prefiled), for the main page's and the next session's bills: the issue feeds
+    # (/issues/<id>/feed.xml, issues_site.py's feeds()) list the newest first. (A data bundle kept from before 2026-12-01
+    # has none: the feeds then use the last action's day.)
+    first = inputs.get("first") or {}
+    firsts = {b[2]: first[i] for b, i in zip(bills, idx) if first.get(i)} if not extra_ and (page == "./" or session > current) else {}
     out = {"state": STATE, "name": P.STATE_NAME, "session": session, "years": getattr(P, "YEARS", 2),
            "upcoming": session > current,
            "label": P.session_label(session), "page": page, "total": inputs["total"], "active": inputs["active"], "bills": bills,
-           **({"light": True, "titles": extra_["titles"]} if extra_ else {})}
+           **({"light": True, "titles": extra_["titles"]} if extra_ else {}), **({"first": firsts} if firsts else {})}
     with open(os.path.join(GITHUB, "data", f"issues_{session}.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, separators=(",", ":"), ensure_ascii=False)
     # Only this build's bills are kept, so the cache doesn't grow.
@@ -3064,15 +3074,19 @@ def compute(prev=None):
                       for s in light)
     # (Each session's bills that became law inside another, worked out once: outcomes() and omnibus_comms() read them.)
     inside_of = {s: part_of(done[s][0], s)[0] for s in done}
+    # (The light sessions' own, kept on each record when its file was written: states/light.py's mark_part_of(), from the
+    # source's history lines, which a light file doesn't keep; 2026-12-01.)
+    light_inside = {s: {i: r["partOf"] for i, r in enumerate(light[s][0]) if r.get("partOf")} for s in light}
     # Each bill that became law inside a larger bill: the committees that law went through (insights()' step counts).
-    for s in done:
-        recs_ = done[s][0]
-        idx_ = {r["nums"][0]: j for j, r in enumerate(recs_)}
-        for i, v in inside_of[s].items():
-            INSIDE_REC.add(id(recs_[i]))
+    for s, recs_ in [(s, done[s][0]) for s in done] + [(s, light[s][0]) for s in light]:
+        idx_ = {n: j for j, r in enumerate(recs_) for n in reversed(r["nums"])}
+        for i, v in (inside_of[s] if s in done else light_inside[s]).items():
+            INSIDE_REC.add(id(recs_[i]))  # (the odds chart's third ending, odds_points())
             if v[0] in idx_:
                 OMNI_REC[id(recs_[i])] = set(recs_[idx_[v[0]]]["comms"])
-    summary = {s: outcomes(sdone[s][0], inside_of[s] if s in done else ()) for s in sdone}
+    INSIDE_SESSIONS.update(cyc(s) for s in done)
+    INSIDE_SESSIONS.update(cyc(s) for s in light if light_inside[s])
+    summary = {s: outcomes(sdone[s][0], inside_of[s] if s in done else light_inside.get(s, ())) for s in sdone}
     if CYCLE:
         LIGHT.update({cyc(s) for s in light if all(cyc(x) != cyc(s) for x in done)})
         cdone, chist = to_cycles(sdone, shist)

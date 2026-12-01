@@ -23,6 +23,25 @@ in CLAUDE.md's launch checklist.
   the next publish.)
   5. From tomorrow, read the daily contacts audit (first baseline 2026-12-01: DE 16 without phone and 15 without email,
      ND 22, MS 19, HI 9, UT 6 without phone).
+- **Look for each state's official data service before crawling its website** (2026-12-01, after Arizona's
+  webmaster pointed us to www.azleg.gov/xml/legservice.asmx, which our survey never found): for each state whose data
+  comes from web pages or a crawl delay, look for an official API, web service or bulk files (the legislature's
+  "developers", "data", "xml" or "api" pages; its robots.txt's disallowed paths can name one), and ask the legislature
+  when one is barred. Arizona: credentials offered 2026-12-01 (states/az/NOTES.md); reply sent by the owner.
+- **Hawaii from the Legislature's own data** (2026-12-01): the Legislature's IT allowed data.capitol.hawaii.gov ("our
+  dedicated mirror and preferred location" for automated access) and offered its beta REST API, data.capitol.hawaii.gov/api.
+  An agent is moving Hawaii from Open States to them, Arizona-style (Open States kept as the fallback until the official
+  copy is whole and checked). Report problems with the beta API to Travis Morita, as he asked.
+- **Older years: "became law inside a larger bill"** (2026-12-01, the owner; mostly done the same day, states/LIGHT.md
+  "Bills that became law inside a larger bill"): the light files now carry `partOf` (states/light.py's mark_part_of() at
+  write time, `--partof` for files already written) for Nebraska 2015-21 (163/137/216/223 bills; 20 of 20 read against
+  its bill pages), Virginia 2015-22 (20-236 a year), Michigan 2015 and 2017 (17, 16); Congress 2015-19 has none. Left:
+  Connecticut and D.C., whose sources didn't answer the owner's computer or are only in the workflow's cache: after merging,
+  `gh workflow run light-history.yml -f state=ct -f partof=true`, then `-f state=dc -f partof=true`, and read what they mark
+  (the full sessions find 0-2 and 5-8 a year). Minnesota's need House Research's summaries of the older omnibus laws (one
+  PDF a law) read into folded.py's shape: not done. West Virginia's older sources have no such lines (3 in LegiScan's,
+  worded otherwise). The odds chart's headline can drop its "In 2023-24" qualifier for NE, VA and MI once the third
+  ending reads light sessions' `partOf` (build_data.py's outcomes() already counts it).
 - **The money step, watch it live** (2026-11-30; states/ny/NOTES.md, states/ca/NOTES.md): New York's budget seasons first
   show on bills in Finance and Ways and Means in January 2027 (prep: "include it in the executive budget", due Feb 1,
   2027). Check on the live page in January that money.py finds the 2027 budget bills' days (exec, 30-day amendments,
@@ -201,14 +220,18 @@ in CLAUDE.md's launch checklist.
   to confirm); write the Legistar reader once so other Legistar cities (Chicago, Seattle, Philadelphia ...) cost little.
   Show local laws only (no resolutions, land use, ceremonial items), council district maps for "Find your council
   member" (NYC Open Data), party features muted where councils are nonpartisan. Read each site's robots.txt and terms first.
-- **Follow up on data requests around 2026-12-08** (notes/data-requests.md): Utah, Tennessee, Oklahoma, Hawaii (ticket 10584),
+- **Follow up on data requests around 2026-12-08** (notes/data-requests.md): Utah, Tennessee, Oklahoma,
   Maine (sent 2026-11-24, over the Thanksgiving weekend), Rhode Island (2026-11-30) and West Virginia (2026-11-30). (Vermont answered: key received
-  2026-11-30, in use.) Remind the owner if none
+  2026-11-30, in use. Hawaii answered 2026-12-01: data.capitol.hawaii.gov and its beta API allowed, switch under way.
+  Arizona answered 2026-12-01: web-service credentials offered, the owner said yes.) Remind the owner if none
   has answered; Utah's matters most before January.
 - **SEO** (plan in notes/seo-plan.md; done 2026-11-28: bill addresses serve the tracker with the bill's text, bill
   sitemaps, Legislation markup, issue-page openings, legislator h1s, preview titles). Left: the owner's Search Console
   export (Performance: queries and pages), measure in a month; links from groups and the press; statebilltracker.com 301.
-- **Watching a search or an issue** (owner: on hold, 2026-11-26; wants more thought on how it fits the watchlist).
+- **Watching a search or an issue** (built 2026-12-01, live with the next publish: "Follow this issue" on issue pages and
+  Your bills' Issues tab, and an RSS feed per issue and per issue and state (live). Owner on hold 2026-11-26; decided 2026-12-01: issues only, not free-text searches;
+  an RSS feed per issue (and per issue and state) built now for January; the full follow design mocked first, then her
+  look before building).
   Draft design: a watched search/issue is a feed of candidates, not a second watchlist. "Follow this issue" on issue
   pages, "Follow this search" on the front page's results; a "Following" tab on Your bills with "N new bills" per
   followed item; opening one lists only bills new since last looked, each with the star (adds it to the watchlist, which
@@ -216,13 +239,22 @@ in CLAUDE.md's launch checklist.
   same follows drive phone notifications (the app/alerts plan). Open questions: free text vs issues (lead with issues:
   checked rules); scope (the state picked when followed); is "Not for me" worth it; an option "also tell me when one
   becomes law". Mock before building.
+  **2026-12-01, the owner: issues only, not free-text searches.** Done that day: an RSS feed per issue and per issue and
+  state (/issues/<id>/feed.xml, /issues/<id>/<st>.xml; each issue page's folded "Get new bills by RSS"; CLAUDE.md's
+  National issues). **Built 2026-12-01** after the owner approved the mock (with the tab named "Issues" and a small
+  recent.json instead of bills.json): "Follow this issue in [place]" on issue pages, Your bills' Issues tab (CLAUDE.md's
+  National issues). Not done: "Follow this search" (issues only, her decision); phone notifications from the same follows
+  (the app/alerts plan); followed shared lists could later move into the same tab.
 - **"Most watched" bills** (owner: to-do, 2026-11-29). Stars are counted anonymously in GoatCounter as starred/<st>/<num>
   (front page too, and unstarred/<st>/<num>, since 2026-11-29). When traffic supports it: a daily job reads the last 30
   days (GoatCounter API, ~/.goatcounter_token / a GitHub secret), stars minus unstars per bill, a list on each state's
   page and the front page named "Most watched" (not "popular": people star bills they oppose), shown only for bills with
   5 or more and only when a few pass; watch for one group starring its own bill repeatedly. (Every star and unstar is
   counted by bill since 2026-11-30: state pages, the front page and Your bills.)
-- **The budget and bills, beyond New York and California** (owner: to-do, 2026-11-30; research in notes/budget-and-bills.md,
+- **The budget and bills, beyond New York and California** (owner: to-do, 2026-11-30; order and dates decided 2026-12-01:
+  Virginia's member budget amendments now, before its session opens Jan 14 (agent started); then "waiting on money" lines
+  (OR, NE, HI, WA, UT, TX) for January-March; then budget calendars for Wisconsin and Ohio by early February, when
+  their governors propose; prediction, "in the budget" matching and late budgets on hold; research in notes/budget-and-bills.md,
   its per-state table and ranked recommendations; rows marked "(K)" are from general knowledge and must be checked against
   each state's own sources first). In order: (1) Virginia: link members' budget amendments (filed by mid-January, public
   and dated) to their bills and show the deadline; (2) "waiting on money" lines where bills with costs go to a money
@@ -256,13 +288,27 @@ in CLAUDE.md's launch checklist.
   year is skipped (SF 2511 of 2026, the liquor omnibus, from a 2025 summary). Left: bills
   marked only by a law's list, a summary or PART_OF have no day, so no news (status words only); a summary saying a bill
   went into one that isn't a law isn't read (only history lines).
-- **Twin bills in other states** (Virginia 2026-11-26; TX, MD, FL, AL done 2026-11-29; IA, WA, MO, HI, KS, SC, MS, KY,
+- **Twin bills in other states** (next, measured 2026-12-01: Wisconsin, about 800 undecided same-title pairs this session,
+  then Illinois (850, title and synopsis identical) and Massachusetts (about 770), then MI, NC, AK; each read on 50 pairs
+  first; waiting on the owner's go-ahead. Virginia 2026-11-26; TX, MD, FL, AL done 2026-11-29; IA, WA, MO, HI, KS, SC, MS, KY,
   IN, WV 2026-11-30: states/twins.py, each state's NOTES.md; FL's and AL's light files rewritten and paired 2026-11-29/30).
   **MS, KY, IN, WV done 2026-11-30** with same_words() and each state's guard (MS long titles; KY original-version summary
   plus title, placeholders out; IN introduced digests, vehicles out; WV "SIMILAR TO" both ways plus the same introduced
   title, no retitled bundle); KS's notes' companion lines added (7 pairs); PA measured and left (7 of 21 same-title pairs
-  differ in their texts). Left: PA could be retried on its 2025-26 memo titles or on bill texts; the light histories of
-  MS, KY, IN, WV aren't paired. Surveyed every state 2026-11-30 (CLAUDE.md's twins paragraph). Hawaii done 2026-11-30 by text (one HB and one SB of the same year whose
+  differ in their texts). **2026-12-01:** Mississippi's light history (2015-22) paired from the files' whole long titles
+  (`states/light.py --twins ms`: 585 pairs, 40 of 40 read right); KY and IN's light files lack the summary/digest the rule
+  needs (titles alone agree 30-40%): **open: run light-history.yml with redo for ky and in** (their converters now pair;
+  too slow from the owner's computer); WV's light files can't be paired (no "SIMILAR TO", no introduced titles; states/
+  LIGHT.md). Dropped, with reasons: Pennsylvania (same-title pairs 156 and 102 within 60 days in 2023-24 and 2025-26, but
+  7 of 21 read differ in their texts: about two in three right, under the bar); Oregon (identical placeholder study bills,
+  and 2 of 5 same-title pairs read 2026-12-01 differ: HB 3907 / SB 952, special election vs appointment); Florida's
+  companions that both died (only the bill pages' Related Bills table names them, one page a bill: not worth the reads
+  for bills that died). **Next, by numbers (2026-12-01 count of same-title House/Senate pairs, the only two, introduced
+  within 60 days, 2023-24 / 2025-26, still undecided in the newer):** Wisconsin 1,092 / 1,136 (805 undecided; nearly
+  every bill has a companion; 5 of 5 read real), Illinois 689 / 973 (718; 566 / 850 also have the same filed synopsis),
+  Massachusetts about 617 / 773 (same-day filings; 5 of 6 read real), Michigan 253 / 184, North Carolina 155 / 132,
+  Alaska 93 / 104 (the governor's bills in both houses), Vermont 85 / 89, Ohio 38 / 75, Arizona 61 / 70; fewer than 60
+  elsewhere. Surveyed every state 2026-11-30 (CLAUDE.md's twins paragraph). Hawaii done 2026-11-30 by text (one HB and one SB of the same year whose
   descriptions are the same word for word, or the same first sentence with 0.8 of the words, the only two either way: 674
   and 700 pairs; 50 of 50 read right; states/hi/NOTES.md). The same rule on summaries, 50 pairs read each (2026-11-30):
   KS 48/50 and SC 48/50, both misses in the first-sentence branch (KS SB 30 / HB 2384 of 2023 add a personal exemption,
@@ -272,10 +318,7 @@ in CLAUDE.md's launch checklist.
   introduced-within-60-days test). **KS and SC done 2026-11-30** with the same-words rule alone (`same_words()`): one
   House and one Senate bill, official titles identical, the only two, introduced within 60 days; KS's substituted or
   conference-report bills only when their earliest supplemental notes agree (HB 2060 / SB 285 left apart). KS 99 + 71
-  pairs, SC 49 + 39; fresh samples 50/50 each (states/ks/NOTES.md, states/sc/NOTES.md). OR fails (identical placeholder study bills, "Requires the Oregon State Bar to study
-  attorneys", and SB 5513 / HB 5014 of 2025, two appropriations both law). FL companions
-  that both died aren't named in histories (the bill pages' Related Bills table would, if all pages were read);
-  vetoes of pairs both vetoed count once (VA 2024: 154 + 47, MD 2025: 21 + 8): Statistics' Sessions table says so in the
+  pairs, SC 49 + 39; fresh samples 50/50 each (states/ks/NOTES.md, states/sc/NOTES.md). Vetoes of pairs both vetoed count once (VA 2024: 154 + 47, MD 2025: 21 + 8): Statistics' Sessions table says so in the
   Vetoed cell's tip since 2026-11-29 ("201 vetoes, counting each pair once: 154", outcomes()' eighth count); /compare/
   doesn't count vetoes.
 - **Voter results for constitutional amendments** (14 entered 2026-11-28 from Ballotpedia, named as the source: NY, VA, CA,
@@ -295,8 +338,12 @@ in CLAUDE.md's launch checklist.
   losses and counts each state's gaps; work through its table (local copy of 2026-12-01, older than GitHub's: no phone
   at all in HI 76 and OH 130 (both filled on GitHub since 2026-11-22?), MS 20, ND 22, DE 6, UT 6; IL 177 with no email,
   page or office and WY 93 with no page (look at GitHub's copy first); no email or form in NV 14, US 14, MS 6, DE 5, MN 5).
-- **Arizona "What it does"** from bill text: skipped (www.azleg.gov's 120-second delay: about 57 hours for 1,700 texts);
-  the staffs' bill summaries and fact sheets fill it instead since 2026-11-30 ("What it does" below). Michigan's leads that only named the laws amended (about 45%) are left out since 2026-11-30.
+- **Arizona "What it does" from bill text** (2026-12-01, the owner: do it): an agent is wiring it at the 120-second crawl
+  delay, after agendas and staff summaries, current bills first. The webmaster has since offered the Legislature's web
+  service (www.azleg.gov/xml/legservice.asmx: agendas, documents, BillsUpdated; a username and password in each request's
+  SOAP header); the owner asked for credentials 2026-12-01. When they come: save them as a key file and GitHub secret,
+  and move agendas, summaries and texts to the service (states/az/NOTES.md). Michigan's leads that only named the laws
+  amended (about 45%) are left out since 2026-11-30.
 
 ## Done recently (moved out of "Open now"; details in the notes each names)
 
