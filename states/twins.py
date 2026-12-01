@@ -232,7 +232,8 @@ def same_words(state, session, recs, index, texts, days=SAME_DAYS, check=None):
         cands.append((h["nums"][0], s["nums"][0]))
     # (The one that got further leads: by stage, then houses passed and a conference, then the longer history.)
     info = {r["nums"][0]: (r["stage"], (bool(r["passedS"]) + bool(r["passedA"]), bool(r.get("conf")), bool(r.get("differ")),
-                                        len(r["vers"][0]["actions"]))) for r in recs}
+                                        # (A light record keeps no history lines: states/light.py's --twins.)
+                                        len((r.get("vers") or [{}])[0].get("actions") or []))) for r in recs}
     pairs = choose(sorted(cands), info, words_of(recs, index))
     st["pairs"], st["apart"] = len(pairs), len(cands) - len(pairs)
     STATS[(state, session)] = st

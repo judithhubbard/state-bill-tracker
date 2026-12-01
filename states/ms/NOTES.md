@@ -150,5 +150,10 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   same proposal (HB 1056 / SB 2418 of 2024, follow-up drug tests for officers; local bills, HB 4114 / SB 3389 of 2026,
   Hattiesburg's tourism tax; bond bills, HB 912 / SB 3041 of 2026; HB 1668 / SB 2945 of 2025, the 211 helpline's
   appropriation), and 15 of 2023 (seed 7): 15 (HB 1035 / SB 2657's introduced texts, the same salary schedule, checked).
+  **The older years (2015-22, light history; 2026-12-01):** paired from the light files' long titles (their summary) where
+  whole, under 600 characters and ending in a period (`states/light.py --twins ms`, the hook's twins(); on 2024-26 that
+  finds 138 of the full rule's 207 pairs and no other): 2015 73, 2016 75, 2017 97, 2018 65, 2019 97, 2020 72, 2021 50,
+  2022 56; 40 of 40 read the same proposal (HB 666 / SB 2612 of 2019, the training school's minimum age; HB 1435 / SB 2916
+  of 2015, Tallahatchie County's recreation center). A redo through the converter would pair the rest (states/LIGHT.md).
 
 - **Bills about one place (2026-12-01, states/places.py):** Mississippi is in `LOOSE_STATES` ("Hattiesburg Convention Commission", "Greenwood Utilities Commission"), and the titles' typos "Chicksaw", "Lincolon", "Grenda" are aliases: 7 more of 2024-26, all read.
