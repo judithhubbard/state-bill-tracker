@@ -8,7 +8,7 @@ in CLAUDE.md's launch checklist.
   problems, site checks and Open States check passed; checked live: Illinois's line, Minnesota's summary link, the older
   years' law counts on /compare/ (MA 2019-20 521, MI 2017-18 923: narrow bills left out there by design)):
   1. After the next downloads, confirm: New Jersey's 37 veto messages (states/nj/veto_messages_extra.json, vetoes.py's
-     folder fix), Arkansas's 25 own phones (states/ar/house_phones.json; the contacts audit still showed 37 shared lines),
+     folder fix), Arkansas's 25 own phones (live 2026-12-01 15:23 UTC: checked in the page data),
      South Carolina's new members.
   2. After the next publish, confirm live: New York 2015-16 (issues pages' `nodata` no longer lists ny), New Mexico
      2019's three laws, New Mexico's Trends section.
@@ -16,6 +16,9 @@ in CLAUDE.md's launch checklist.
      list (fetch_azleg.py's chapter_lists(), monthly); the agent ran it on the owner's computer only: check GitHub's copy
      has it (data/az/<year>), else run fetch_azleg once there.
   4. Merge, checked on its own: Arizona "What it does" from bill text (agent still working).
+  (Done since: the opening-day fix (states/window.py), the January schedule (on from 2027-01-04, hourly to 23:00 ET),
+  rewritten bills' sponsors (H.R. 2347), "Not yours? Change where you live", the House's ground-rules line: live with
+  the next publish.)
   5. From tomorrow, read the daily contacts audit (first baseline 2026-12-01: DE 16 without phone and 15 without email,
      ND 22, MS 19, HI 9, UT 6 without phone).
 - **The money step, watch it live** (2026-11-30; states/ny/NOTES.md, states/ca/NOTES.md): New York's budget seasons first
