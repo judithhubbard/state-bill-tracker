@@ -4,7 +4,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 
 - **Hawaii (built 2026-11-15, from Open States):** the Legislature's site (capitol.hawaii.gov) turns automated readers
   away, and data.capitol.hawaii.gov is the same site without the block, so neither is ever read (the owner's decision
-  2026-11-13; links on the page point there for visitors). `states/openstates_bulk.py hi` puts Open States' bulk records
+  2026-11-13; links on the page point there for visitors; replaced 2026-12-01 by the Legislature's permission and
+  states/hi/capitol.py, below). `states/openstates_bulk.py hi` puts Open States' bulk records
   down as the first copy and `python3 states/hi/fetch.py` asks the API for changes (see its docstring; 110 requests a day,
   sharing the free tier with Arizona) into data/hi/<year>/bills/; `python3 states/hi/contacts.py` (in states.json's run
   after fetch.py) builds the contacts; `states/hi/towns.py` was run once. A page per two-year Legislature (`YEARS = 2`,
@@ -120,3 +121,50 @@ Record any answer in notes/data-requests.md.
   data.capitol.hawaii.gov for automated access and web scraping; it is actually our dedicated mirror and preferred location
   for that purpose." Also a public REST API in beta, data.capitol.hawaii.gov/api. "Please let us know if you run into any
   issues or blocks." This replaces the 2026-11-13 decision not to read data.capitol.hawaii.gov.
+- **The Legislature's own pages as the source (built 2026-12-01, the model Arizona's switch):** `states/hi/capitol.py` reads
+  data.capitol.hawaii.gov (one request at a time, 2 seconds apart, the User-Agent naming statebilltracker.org; a 403 or 429
+  stops the run): each year's bill lists (advreports/advreport.aspx?year=Y&report=deadline&active=false&measuretype=hb,
+  then sb: one row per bill with its current draft, report title, official title, description, latest status line,
+  introducers, current referral and companion; 4-7 MB each, read every hour while the year is live) and each bill's status
+  page (session/measure_indiv.aspx, a past year redirected to session/archives/measure_indiv_Archives.aspx) when its list
+  row changes or was never read, saved parsed in Open States' shape (Open States' Hawaii records are copies of these
+  pages) plus what Open States leaves out (`capitol`: companion, package, current referral, Act, committee reports, hearing
+  notices) in data/hi/capitol/<year>/bills/. A second year's list has every bill of the two-year Legislature (2024: 5,536,
+  Open States' 2024 folder exactly) and its pages the whole history ("Carried over" lines have chamber "D", Open States'
+  no-house lines), so only each Legislature's latest listed year is read. A year's copy is whole (`complete`) once every
+  listed bill has been read once; convert.py then reads that year from it (`official()`), else from Open States
+  (HI_SOURCE=openstates keeps Open States everywhere; HI_SOURCE=capitol uses a partial copy for testing). A listed bill
+  whose page isn't found gets a record from its list row (latest line only, `from_list_only`). Years from 2027 (the 34th
+  Legislature; HI_CAPITOL_FROM): 2023-24 and 2025-26 stay Open States' finished copies, which were checked against the
+  governor's announcements. States.json runs it after fetch.py, `|| true`, at most 15 minutes a run (HI_CAPITOL_MINUTES),
+  so Hawaii stays in the quick lane: a first year (about 3,200 pages, 2.1 seconds each) takes about two hours of runs,
+  a second year about 3.3 hours; then a run reads the two lists and the changed bills. It never marks Hawaii incomplete.
+  **Compared (2026-12-01):** the lists name exactly Open States' bills (2024: 5,536; 2025: 3,172). A sample of 229 bills
+  read from both (114 of 2024, the whole 2023-24 Legislature, and 115 of 2025, by Open States' stage: 80 laws, 15 vetoes,
+  3 passed both, 60 passed one, 1 on the floor, 70 in committee; `python3 -m states.hi.compare_sources 2024 2025`, 233
+  requests, 8 minutes): all 6,187 history lines the same (date, house, text, order), and the converter's records the same
+  in stage, passages, Act, veto, line-item veto, conference, committees, key dates and all 1,244 votes. The differences
+  favor the pages: descriptions write "Hawaii" where Open States' older copy has "Hawaiʻi" (28 bills: the site changed
+  since, not a reading loss; the rules that compare descriptions keep letters only, so it matches either way), and Open
+  States lost Word's non-breaking hyphen ("section 3781, HRS" for 378-1, HB 2552 of 2024; capitol.py reads U+001E as "-");
+  report-title subjects split at semicolons only ("Department of Business, Economic Development, and Tourism", which Open
+  States split at its commas); and introducers in the Legislature's order (SB 116 of 2024: Wakai first, Open States had
+  Inouye; HB 1427 of 2024: Ichiyama first).
+  **2026 is unreadable on the mirror today (2026-12-01):** the site says it "archived 2026 session data", but 2026's
+  status pages answer measurenotfound.aspx, its reports list 0 records and the archive's year menu ends at 2025 (its bill
+  texts, sessions/session2026/bills/, are there). To raise with the Legislature's IT if it lasts. It doesn't matter for
+  2025-26 (Open States' copy is whole), and 2027's pages will be under session/measure_indiv.aspx.
+  **The REST API (data.capitol.hawaii.gov/api, beta):** needs credentials: an access request (organization, contact name
+  and email, intended use, accepting its Terms of Service, api/v1/access-requests or the form at /apiaccessrequest),
+  then a client_id and client_secret by email and an OAuth token (an hour). Its Terms: credentials for the stated use only,
+  rate limits (120 requests a minute a client), no implying endorsement, beta (may change without notice; "do not rely on
+  the API for mission-critical applications until the beta period ends"), and the API's structure not to be redistributed.
+  It offers the same as the pages in JSON: /v1/sessions/{year}/measures (every measure with its latest status, paged),
+  /v1/sessions/{year}/measures/{type}/{number} (status history with chamber, committee reports, testimony, hearing notices,
+  versions, companions, Act), /v1/hearings/upcoming, by-date, by-measure, and the 106 "legacy reports" (the advreports).
+  No "updated since" filter. Not requested: asking is the owner's decision (her name and email, accepting the Terms). The
+  pages need none of it, so the build uses them; the API could replace them later with no change to convert.py.
+  **The official companions:** the lists' Companion column names 1,505 House-Senate pairs in 2023-24 (200 links only one
+  way); the text rule (`twins()`) pairs 674, of which 650 are official companions (24 aren't: HB 1110 / SB 1534 of 2023,
+  HB 344 / SB 1109 ...). Most official companions drifted apart as they were amended, so pairing on the field alone would
+  join bills that now differ; left as it is (the owner's strict test), the field kept in each record for later.

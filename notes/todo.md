@@ -23,6 +23,12 @@ in CLAUDE.md's launch checklist.
   the next publish.)
   5. From tomorrow, read the daily contacts audit (first baseline 2026-12-01: DE 16 without phone and 15 without email,
      ND 22, MS 19, HI 9, UT 6 without phone).
+- **Hawaii from the Legislature's own pages (2026-12-01; states/hi/NOTES.md):** states/hi/capitol.py reads
+  data.capitol.hawaii.gov from 2027 on (in states.json's run, 15 minutes a run). In late January 2027 check the Hawaii
+  job's log ("capitol: ..."), that data/hi/capitol/2027/complete appears, then compare the two sources on 2027
+  (python3 -m states.hi.compare_sources 2027) and run data_check hi. Tell Travis Morita (ticket 10584) if 2026's pages stay
+  unreadable (measurenotfound since the archive move). The owner decides whether to request REST API credentials
+  (needs her name, email and accepting its beta Terms); not needed for the pages.
 - **Older years: "became law inside a larger bill"** (2026-12-01, the owner): states/part_of.py marks these bills only in
   the sessions kept in full (2023 on), because it reads history lines and the older years' light files (2015-22) don't
   keep them. The sources do: Nebraska's "Provisions/portions of LB80 amended into LB814" is in the Open States bulk files
