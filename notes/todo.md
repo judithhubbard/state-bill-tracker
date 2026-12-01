@@ -23,6 +23,15 @@ in CLAUDE.md's launch checklist.
   the next publish.)
   5. From tomorrow, read the daily contacts audit (first baseline 2026-12-01: DE 16 without phone and 15 without email,
      ND 22, MS 19, HI 9, UT 6 without phone).
+- **Older years: "became law inside a larger bill"** (2026-12-01, the owner): states/part_of.py marks these bills only in
+  the sessions kept in full (2023 on), because it reads history lines and the older years' light files (2015-22) don't
+  keep them. The sources do: Nebraska's "Provisions/portions of LB80 amended into LB814" is in the Open States bulk files
+  (2017-22) and LegiScan's dataset (2015) the light files are made from; likewise Virginia's "Incorporated by", Connecticut's
+  "INCORPORATED IN", West Virginia's "Incorporated into", Michigan's "FOR FINAL DISPOSITION OF BUDGET, SEE", D.C.'s notes,
+  Congress's "incorporated this measure in" (check which older sources carry each). Run part_of's rules while the light
+  files are written (or settle them like light_settle.py) and keep `partOf` on the records; then the odds chart's third
+  ending counts every year and its headline needs no "In 2023-24" qualifier. Nebraska first (the largest: about 400 bills a
+  session), read a sample against Nebraska's bill pages.
 - **The money step, watch it live** (2026-11-30; states/ny/NOTES.md, states/ca/NOTES.md): New York's budget seasons first
   show on bills in Finance and Ways and Means in January 2027 (prep: "include it in the executive budget", due Feb 1,
   2027). Check on the live page in January that money.py finds the 2027 budget bills' days (exec, 30-day amendments,
