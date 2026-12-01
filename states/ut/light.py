@@ -44,8 +44,7 @@ def light_num(num):
 def what(session, scratch, only=None):
     """{bill ("H.B.109"): its General Description and Highlighted Provisions} for the year's General Session (`only`: a
     set of the API's numbers, for a sample)."""
-    if session in LEGISCAN:
-        return {}  # (LegiScan's description is the record's own "What it does")
+    # (LegiScan's 2015-16 too, 2026-12-01, where the API has the session: 2016GS, not 2015GS.)
     from states.ut import fetch as F, convert as C
     if not F.token():
         print("ut: no UTAH_API_TOKEN; nothing read", flush=True)
@@ -56,7 +55,7 @@ def what(session, scratch, only=None):
         listing = listing.get("bills")
     if not isinstance(listing, list):
         print(f"ut {session}: no bill list", flush=True)
-        return None
+        return {} if session in LEGISCAN else None
     # Bills and joint resolutions (the light records' kinds), not other resolutions.
     nums = [b["number"] for b in listing if re.fullmatch(r"(HB|SB|HJR|SJR)\d+", b.get("number") or "")]
     if only is not None:
@@ -71,4 +70,13 @@ def what(session, scratch, only=None):
 
     from states import light_cache
     got = light_cache.read(scratch, f"ut-{session}-bills", {n: n for n in nums}, one, label=f"ut {session} bills")
-    return None if got is None else {light_num(n): t for n, t in got.items() if t}
+    if got is None:
+        return None
+    # (Both ways of writing a number: Open States' 2017-20 files "H.B.109", its 2021-22 files "HB109", 2026-12-01;
+    # 2021 and 2022 had matched none.)
+    out = {}
+    for n, t in got.items():
+        if t:
+            out[light_num(n)] = t
+            out[re.sub(r"^([A-Z]+)0*", r"\1", n)] = t
+    return out

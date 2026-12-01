@@ -20,6 +20,7 @@ import collections, glob, gzip, json, os, re, sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 sys.path.insert(0, ROOT)
 import issues  # noqa: E402
+from states.light import restates  # noqa: E402
 
 FIRST_FULL = 2023
 ARGS = sys.argv[1:]
@@ -44,7 +45,8 @@ def light_share():
                 n += 1
                 # (A summary, or "What it does" where the record has none: states/light.py's add_what(), 2026-11-29.)
                 s = (r.get("summary") or r.get("what") or "").strip()
-                withs += bool(s) and s.rstrip(". ").lower() != (r.get("title") or "").strip().rstrip(". ").lower()
+                # (Not one that only restates the title: Michigan's LegiScan descriptions, states/light.py's restates().)
+                withs += bool(s) and not restates(s, r.get("title"))
         if n:
             out[os.path.basename(st_dir)] = (n, withs / n)
     return out

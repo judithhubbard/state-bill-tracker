@@ -39,8 +39,8 @@ def records(session, data, P):
 def what(session, scratch, only=None):
     """{bill ("HF10"): House Research's newest summary of it} for the Legislature that began in `session` (`only`: a
     set of bills, for a sample)."""
-    if session in LEGISCAN:
-        return {}  # (LegiScan's description is the record's own "What it does")
+    # (LegiScan's sessions too, 2026-12-01: their description is the title again, or close to it; states/light.py's
+    # add_what() replaces a `what` that only restates the title.)
     saved = sys.argv
     sys.argv = [saved[0]]  # (fetch.py reads a state filter from the command line when loaded)
     try:
