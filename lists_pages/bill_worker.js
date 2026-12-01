@@ -265,9 +265,29 @@ function missingPage({ st, name, raw, image }) {
 `;
 }
 
+// An issue's feed for one state (2026-12-01): /issues/<id>/<st>.xml, from the issue's by-state.txt (issues_site.py's
+// feeds(): a first line of JSON giving each part's bytes after it, then the channel's head with {{NAME}} and {{ST}} and
+// each state's items), so only that state's part is decoded. A state with no bills on the issue yet gets a feed with no
+// items (someone can follow it before its first bill); an unknown issue, a 404. (_routes.json sends /issues/*.xml here,
+// all but each issue's own feed.xml, a file.)
+const FEED = /^\/issues\/([a-z0-9-]{1,40})\/([a-z]{2})\.xml$/;
+async function stateFeed(env, url, id, st) {
+  const r = await env.ASSETS.fetch(new Request(`${url.origin}/issues/${id}/by-state.txt`));
+  const raw = r.ok ? new Uint8Array(await r.arrayBuffer()) : null;
+  const nl = raw ? raw.indexOf(10) : -1;
+  let index = null;
+  try { index = nl > 0 ? JSON.parse(new TextDecoder().decode(raw.subarray(0, nl))) : null; } catch (e) { index = null; }
+  if (!index || !index.head) return new Response("No such feed.\n", { status: 404, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": CACHE } });
+  const part = (k) => (index[k] ? new TextDecoder().decode(raw.subarray(nl + 1 + index[k][0], nl + 1 + index[k][1])) : "");
+  const body = part("head").replaceAll("{{NAME}}", NAMES[st]).replaceAll("{{ST}}", st) + part(st) + "</channel>\n</rss>\n";
+  return new Response(body, { headers: { "content-type": "application/rss+xml; charset=utf-8", "cache-control": "public, max-age=600", "access-control-allow-origin": "*" } });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const fm = FEED.exec(url.pathname);
+    if (fm) return NAMES[fm[2]] ? stateFeed(env, url, fm[1], fm[2]) : env.ASSETS.fetch(request);
     const m = NUM.exec(url.pathname);
     if (!m || !NAMES[m[1]]) return env.ASSETS.fetch(request);
     // (?side=oppose, a link shared with the sharer's side (tracker.html's billLink(b, side)): left out of the cache key, the
