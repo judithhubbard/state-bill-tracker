@@ -985,16 +985,28 @@ def insights(loaded, hist, current):
 
     # What usually happens next: of bills that reached each point, how many became law.
     odds = {t: defaultdict(lambda: [0, 0]) for t in topics}
+    # Per session whose records say which bills became law inside a larger bill (all but the light history's): of the bills
+    # that reached each point, how many did ({t: {session: {point: [bills, inside]}}}), so the headline and "Once a bill
+    # gets this far" can give that share over those sessions alone (2026-12-01, the owner: never mix years).
+    inside_by = {t: defaultdict(lambda: defaultdict(lambda: [0, 0])) for t in topics}
     for s in past:
         for r in loaded[s][0]:
             got = reached(r)
             points = odds_points(r, got)
+            inside = any(p.startswith("in:") for p in points)
             for t in topics:
                 if has(r, t):
                     for p, ok in points.items():
                         if ok:
                             odds[t][p][0] += 1
                             odds[t][p][1] += got["law"]
+                            if s not in LIGHT and not p.startswith("in:"):
+                                c = inside_by[t][s][p]
+                                c[0] += 1
+                                c[1] += inside
+    # (Only topics with such bills: the stats part stays as it was elsewhere.)
+    inside_by = {t: {s: dict(v) for s, v in d.items()} for t, d in inside_by.items()
+                 if any(c[1] for v in d.values() for c in v.values())}
 
     # Timing: how much floor action comes at the very end of each year's session.
     timing = []
@@ -1260,6 +1272,7 @@ def insights(loaded, hist, current):
         "pastKind": past_kind if past_kind and all(P.session_kind(s) == past_kind for s in past) else "",
         "committees": {"current": committee_table([current], minimum=False), "past": committee_table(past, minimum=False)},
         "odds": {t: dict(v) for t, v in odds.items()},
+        **({"insideBy": inside_by} if inside_by else {}),
         "steps": steps,
         "timing": timing,
         "lateSigning": [late_sign, len(signed)],
