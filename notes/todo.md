@@ -101,18 +101,21 @@ in CLAUDE.md's launch checklist.
     the official totals are on lrl.texas.gov and gov.texas.gov, both barring ClaudeBot (not read; ask the owner if needed).
   - New Mexico 2017: 130 vetoes against the press's 140-141; check the rest of "VETO." / "POCKET VETO." in the ActionText.
   - Minnesota's 2020 special sessions (20 laws) left out: their bill numbers repeat 2019's, so links would point to 2019.
-  - Bills with no topic: Arizona (3,505 of 11,008: its older records carry no committees; LegiScan's or its books' committee
-    lines could supply them), and bills that went only to Rules or Ways and Means (IL's "Assignments", MA's "Bills in the
-    Third Reading").
+  - Bills with no topic (worked on 2026-12-01; states/LIGHT.md, "Topics for bills the files leave without one"): Arizona
+    2015-16 now from LegiScan's history lines (395 -> 217, 420 -> 240); left: Arizona 2017-22 (358-535 a session: LegiScan's
+    datasets for those years would name the committees, 7 queries, not spent; the owner's call), Vermont 2015-21 (about 250
+    a session, no committees in the files), and bills that went only to committees taking any subject (Rules, Ways and
+    Means, Appropriations, Finance, Capital Investment, IL's "Assignments", MA's "Bills in the Third Reading"): no precise
+    rule found.
 - **Watch after today's changes (2026-11-30):** Vermont's API copy filling on GitHub (about six runs; fetch_api.py's log)
   and, in January, LegiScan reading Vermont bills only for new roll calls (legiscan.py's own_copy()); Michigan's joint
   resolutions' analyses arriving (states/mi/fetch.py now downloads "SJRF"/"000F" files); Kansas 2023-24 members' votes
   arriving (fetch.py's biennium fix); Arizona's summaries backlog (about mid-December).
 - **Older years missing on the live site, what's left** (checked 2026-11-30): Wisconsin 2019 and 2021 (the first run hit
   its time limit when Wisconsin's server stopped answering; restarted 2026-12-01, run 46637419519, resuming from its cache).
-  Topics for the LegiScan-read years: LegiScan's committee names don't match the states' tables (COMMITTEE_TOPICS), so
-  many bills get none (MA 2015-16 862 of 7,302, MI 2019-20 251, IA 2015-16 280, MN 2015-16 31%); legiscan_records.py
-  matches only whole names, where MI's converter finds key words inside them. And reconcile the 58 LegiScan queries
+  Topics for the LegiScan-read years: done as far as precise rules go (2026-12-01; those counts were the files'; the build's
+  `light_topics()` already matched inside names, leaving MA 2015-16 461, MI 2019-20 102, IA 2015-16 163, MN 2015-16 670 -> 635,
+  nearly all in committees that take any subject; states/LIGHT.md). And reconcile the 58 LegiScan queries
   counted on the owner's computer with GitHub's count.
 - **Older history (2015-2022)** (2026-11-28; checked 2026-11-29): written and checked against official or press totals:
   CO 2017-22, FL 2018-22 (fixed: budget-project bills read as vetoes), PA 2017-21 (2017-20 from Open States' CSV files),

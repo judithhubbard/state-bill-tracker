@@ -104,6 +104,11 @@ COMMITTEE_TOPICS = {
     "Transportation Finance and Policy": "transp", "Transportation": "transp",
     "Veterans and Military Affairs Division": "human", "Veterans and Military Affairs Finance and Policy": "human",
     "Legacy Finance": "env",
+    # Older names (the light history, 2015-22; states/LIGHT.md): the House's Mining and Outdoor Recreation Policy (2015-16:
+    # hunting, fishing, trails, mines; "ag" as the title words give such bills). Its Legacy Funding Finance (arts and
+    # history as well as trails and water) and Civil Law and Data Practices Policy (marriage, foreclosure, data) are left
+    # without one.
+    "Mining and Outdoor Recreation Policy": "ag",
 }
 
 COUNTIES = []

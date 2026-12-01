@@ -166,3 +166,12 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** the second house's committee amended it ("DPA") and the first hasn't passed it again since, or its final vote on the changes failed (HB 2022 of 2024). No conference lines in the records read. 25 in 2024 (Open States: its house attribution is rough, e.g. HB 2006's three "PASSED SENATE" lines), 21 in 2025; checked HB 2022, HB 2006 of 2024, SB 1048 of 2025.
 
 - **Older years left at the governor's desk, settled (2026-11-30):** 2018-22's 4 laws from apps.azleg.gov (four requests, by hand). states/az/light.py's settle(), kept in states/az/light_outcomes_<session>.json (states/light_settle.py; states/LIGHT.md).
+- **Older years' topics (2026-12-01):** a third of the light records had none (Open States' and LegiScan's files name no
+  committees). For 2015-16, LegiScan's histories name each committee by code ("Assigned to House WM Committee"):
+  states/az/light.py's `history_topics()` gives a bill with no topic its first committee's after Rules, for twelve codes
+  read on samples (`HISTORY_TOPICS`: Judiciary, Military Affairs and Public Safety, Public Safety, Military and Technology,
+  Education, Health, Transportation (both), Elections, Banking and Financial Services, Insurance, Financial Institutions,
+  Commerce, Energy, Environment and Natural Resources); 395 -> 217 and 420 -> 240 with none; 28 of 30 read right. Senate
+  Government, House Government and Higher Education, the money committees and the rest take any subject and are left out.
+  2017-22 (358-535 a session) would need LegiScan's datasets for those years (7 queries) and the 53rd-55th Legislatures'
+  codes read again: not done (states/LIGHT.md, "Topics for bills the files leave without one").

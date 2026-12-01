@@ -10,6 +10,7 @@ Usage:
   python3 states/light.py --counts [ST ...]    each light file's counts, to compare with the official totals
   python3 states/light.py --what ST [SESSION ...]   add "What it does" to files already written (the hook's what())
   python3 states/light.py --settle ST [SESSION ...]  settle bills left at the governor's desk (the hook's settle())
+  python3 states/light.py --topics ST [SESSION ...]  topics for bills with none, from data already kept (the hook's topics())
 """
 import re, gzip, importlib, json, os, shutil, sys, tempfile
 from datetime import datetime, timezone
@@ -300,6 +301,38 @@ def settle(state, wanted=None):
         print(f"{state} {session}: {body['counts']}", flush=True)
 
 
+def add_topics(state, wanted=None):
+    """--topics: topics for bills a light file already written gives none, from the hook's topics(session, recs, scratch)
+    (Arizona's 2015-16: committee codes in LegiScan's histories, read from the kept dataset zips), without any download;
+    outcomes unchanged."""
+    H = importlib.import_module(f"states.{state}.light")
+    P = importlib.import_module(f"states.{state}.profile")
+    if not hasattr(H, "topics"):
+        sys.exit(f"{state}: its hook has no topics()")
+    for session in wanted or sessions_on_disk(P.DATA):
+        body = read(P.DATA, session)
+        if not body or not body.get("bills"):
+            print(f"{state} {session}: no light file", flush=True)
+            continue
+        scratch = tempfile.mkdtemp(prefix=f"light-topics-{state}-{session}-")
+        try:
+            n = H.topics(session, body["bills"], scratch)
+        finally:
+            shutil.rmtree(scratch, ignore_errors=True)
+        if not n:
+            print(f"{state} {session}: " + ("its source isn't kept here" if n is None else "nothing to add"), flush=True)
+            continue
+        before = body["noTopic"]
+        body["noTopic"] = sum(1 for r in body["bills"] if not r.get("topics"))
+        body["has"], body["lacks"] = coverage(body["bills"])
+        body["topicsAdded"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        tmp = path_of(P.DATA, session) + ".tmp"
+        with gzip.open(tmp, "wt", encoding="utf-8") as f:
+            json.dump(body, f, ensure_ascii=False, separators=(",", ":"), default=list)
+        os.replace(tmp, path_of(P.DATA, session))
+        print(f"{state} {session}: {n} bills given a topic; no topic {before} -> {body['noTopic']}", flush=True)
+
+
 def show_counts(states):
     for state in states:
         P = importlib.import_module(f"states.{state}.profile")
@@ -315,6 +348,8 @@ if __name__ == "__main__":
         show_counts(args[1:] or ["mt", "wy", "nd", "or"])
     elif args and args[0] == "--settle":
         settle(args[1], [int(a) for a in args[2:]] or None)
+    elif args and args[0] == "--topics":
+        add_topics(args[1], [int(a) for a in args[2:]] or None)
     elif args and args[0] == "--what":
         add_whats(args[1], [int(a) for a in args[2:]] or None)
     elif args:

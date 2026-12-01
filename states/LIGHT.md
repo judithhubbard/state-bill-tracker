@@ -467,7 +467,8 @@ the official counts (laws / whole-bill vetoes):
 
 Bills LegiScan shows sent to the governor with no outcome (Iowa's 34, Massachusetts's 21, a few elsewhere) were settled
 from the states' own records on 2026-11-30 (below, "Bills left at the governor's desk, settled"), never as laws by default. Topics come from LegiScan's committee names, which
-some states' tables don't name (Minnesota 2015-16: 31% with no topic). "What it does" from the states' own sources
+some states' tables don't name (Minnesota 2015-16: 31% of the file with no topic; 8% once the build's `light_topics()`
+reads them: "Topics for bills the files leave without one", below). "What it does" from the states' own sources
 (Maryland's synopses, Utah's API, ...) isn't read for these years (the hooks' what() returns nothing for them).
 
 ## Bills left at the governor's desk, settled (2026-11-30)
@@ -513,3 +514,42 @@ against its own official list, and the fix where short (each state's NOTES.md ha
 | Michigan | 2021-22 | 445 / 75 | 445 on bills (167 + 278; 2021 PA 77 an initiative) | 445 / 75 | chapters filled; no new vetoes |
 | Minnesota | 2015-16, 2017-18, 2019-20, 2021-22 | 184 / 5, 182 / 32, 118 / 0, 99 / 0 | the Revisor's session-law lists (vetoed bills get chapters too): regular sessions exactly these | 190 / 5, 189 / 33, 131 / 0, 113 / 0 | first-year special sessions' chapters added as "HFS1" records (`specials()`); 2020's seven special sessions (20 laws) left out (their numbers repeat 2019's); 2017-18 chapters filled |
 | Texas | 2019 | 1,373 / 56 | passed both houses = the FTP's enrolled texts: our 1,429 laws and vetoes are exactly those (1,398 enrolled files; the other 31 are HB 1500-1599, a folder without them) | (in progress) | every law and veto checked against its FTP history (convert.py's codes); lrl.texas.gov not used (its robots.txt bars ClaudeBot) |
+
+## Topics for bills the files leave without one (2026-12-01)
+
+A file's `noTopic` (and data_check's "with no topic" LOOK line) counts the bills its writer gave no topic. The build then
+tries again (`light_topics()` in build_data.py, in `load_light()`): the state's own `COMMITTEE_TOPICS` matched inside each
+committee name (as Michigan's converter does; legiscan_records.py matches whole names only), then `COMMITTEE_WORDS`
+(subject words in committee names), then the state's title words. What's left after that, per LegiScan-read session
+(before -> after this round; precision first, each new rule read on a sample of the bills it newly gave a topic):
+
+| state | session | no topic after the build, before -> after | what did it | sample read |
+|---|---|---|---|---|
+| Arizona | 2015, 2016 | 395 -> 217, 420 -> 240 | LegiScan's Arizona datasets list no referrals, but each history names the committees by code ("Assigned to House WM Committee"): states/az/light.py's `history_topics()` gives a bill with no topic its first committee's after Rules, for twelve codes whose bills read as one subject (`HISTORY_TOPICS`; Government, Government and Higher Education, Appropriations, Finance, Ways and Means, Commerce and Workforce Development, Water and Energy, Health and Human Services and the rest left out after reading them). Written into the two files with `python3 states/light.py --topics az` from the kept zips (`legiscan_light.unpack_saved()`: no query) | 28 of 30 (a pipeline-safety bill in Transportation, a property-rights bill in Judiciary) |
+| Minnesota | 2015-16 | 670 -> 635 | the House's Mining and Outdoor Recreation Policy -> "ag" (profile, old name) | 27 of 30 (ski liability, a steel resolution, the Iron Range office) |
+| Pennsylvania | 2015-16 (and Open States' 2017-21) | 45 -> 31 (81 -> 71, 102 -> 91, 59 -> 44) | "liquor" in `COMMITTEE_WORDS` (the House's Liquor Control) -> "biz" | 30 of 30 |
+| Texas | 2015, 2017 | 62 -> 52, 65 -> 55 | "government transparency" (the House's Government Transparency & Operation) -> "gov" | 20 of 20 |
+| Arkansas | Open States' 2019, 2021 | 243 -> 165, 250 -> 140 | the profile's "State Agencies & Govt'l Affairs" (Open States' spelling) -> "gov" | 26 of 30 (lottery, emergency services, a public-safety grant, the athletic commission) |
+| Illinois | Open States' 2017 | 1,471 -> 1,467 | the same "government transparency" | 4 of 4 |
+
+Read and left out (under about 90% right): Iowa's Human Resources (renamed Health and Human Services in 2023) as
+"health": 15 of 30 (child welfare, guardianship, child support are "human"); its Economic Growth; Arkansas's "CITY,
+COUNTY & LOCAL AFFAIRS" as "local": 16 of 30 (alcohol, tobacco and firearms bills go there); reading "&" as "and" in
+every state's names (it brought those in, Georgia's and Vermont's Ways & Means, and Pennsylvania's Senate Law and Justice,
+whose liquor bills read as "safety": 17 of 22); Maryland's Judicial Proceedings and Michigan's Law and Justice (civil law,
+corporations, open meetings: about half "safety"); West Virginia's Government Organization (about 60% "gov");
+Minnesota's Legacy Funding Finance (arts and history as well as trails) and Civil Law and Data Practices Policy;
+Hawaii's Open States committee codes (JUD takes anything; EDB reads as business but is small).
+
+What's left, and why:
+- Committees that take bills on any subject: Rules, Ways and Means, Appropriations, Finance, Budget, Capital Investment,
+  Massachusetts's Steering, Policy and Scheduling and Bills in the Third Reading, Illinois's Assignments (Massachusetts
+  2015-16: 461 left, nearly all these or no committee at all; Minnesota 2015-16: Capital Investment 266, Finance 256;
+  Arkansas's Budget, Nebraska's and Oklahoma's Appropriations). No precise rule found: their titles already failed the
+  state's title words.
+- Arizona 2017-22 (358-535 a session): Open States' files name no committees. LegiScan's datasets would (as 2015-16's
+  histories do), but none is kept here for those years: 7 queries (1 getDatasetList, 6 getDataset), plus each
+  Legislature's committee codes (the 53rd-55th renamed several) read again on a sample. Not spent (the brief: more than a
+  handful); the owner's call.
+- Vermont 2015-21 (about 250 a session): nearly all of them have no committee in the files (LegiScan's referrals), and
+  Vermont's dataset zips aren't kept here (the workflow's cache has them); titles only.
