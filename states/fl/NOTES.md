@@ -105,3 +105,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   their bulk files aren't on this computer (data.openstates.org): rewrite them with `gh workflow run light-history.yml -f
   state=fl -f redo=true` and compare the counts (bills should fall about a sixth, laws and vetoes not at all).
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** the second house's "Passed as amended" (or the first's "Concurred in ... as amended", a further change) with no plain concurrence or report adopted by both, usually ending "Died in messages between the houses"; `conf` from any conference line ("acceded to the request for a conference", "Bill placed in Conference", the budget conference). Stage 3 is enrollment. 8 in 2024 (4 in conference), 12 in 2025 (2), 15 in 2026 (4); checked HB 1101 of 2025 (the House changed the Senate's changes), HB 351 and HB 5001 of 2026.
+
+- **Bills about one place (2026-12-01, states/places.py):** Florida is in `LOOSE_STATES` ("West Palm Beach Police Pension Fund"), "Miami Dade County" an alias: 2 more, read; the Port St. Joe Port Authority's bill naming four counties stays unplaced.

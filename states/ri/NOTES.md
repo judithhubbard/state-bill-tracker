@@ -95,3 +95,5 @@ yet; record any answer's terms here and in notes/data-requests.md before changin
   LegiScan job, at most 5 minutes a run (about 240 bills); 4,621 bills of 2023-26 to read at first, about 20 runs. Kept in
   data/ri/texts_raw.json; a bill with no explanation (local acts, solemnizations) is "" and not asked again. Label "From the
   Legislative Council's explanation of the bill as introduced."; LegiScan's one-line description where there's none.
+
+- **Bills about one place (2026-12-01, states/places.py):** "the Union Fire District of South Kingstown", "the Warwick schools district", the Chariho Regional School District (Charlestown, Richmond, Hopkinton: Washington County): 4 more, all read. Left 13: districts named for villages (Harrisville, Bonnet Shores, Kingston), the casino contracts.

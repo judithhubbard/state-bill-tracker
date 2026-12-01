@@ -128,3 +128,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   phones too. 18 members had no party on 2026-11-30 (data_check's "members with no party" failed the daily run). Party now
   falls back to states/sc/parties.json (by member code, from the pages as read on 2026-11-13: 175 members). Members seated
   after the change need another official source (the State Election Commission's results by district): notes/todo.md.
+
+- **Bills about one place (2026-12-01, states/places.py):** a local bill whose title names no place takes the county whose legislative delegation it was sent to (the record's `placeField`): 17 of 2023-26, all read; not when the title names another county (Florence-Darlington Technical College, sent to Darlington's).

@@ -100,3 +100,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   `gh workflow run light-history.yml -f state=al -f redo=true` (all eight sessions, about 5 minutes each).
 
 - **Older years left at the governor's desk, settled (2026-11-30):** 2020 HB 366 ("Died in the Basket"), 2021 SB 94 (the governor's statement: vetoed), 2022 HB 134 (Act 2022-222); HB 227 of 2016, SB 377 and SB 392 of 2018, SB 323 of 2022 still at the desk (no official record found). states/al/light.py's settle(), kept in states/al/light_outcomes_<session>.json (states/light_settle.py; states/LIGHT.md).
+
+- **Bills about one place (2026-12-01, states/places.py):** local bills whose title names no place take the county the Legislature's subject names ("Henry County"; the record's `placeField`, `field_places()`): 10 more of 2024-26, all read (HB 428 of 2024, SB 347 of 2025's Class 1 mayor's salary, subject "Jefferson County"). A city the title names wins when it reaches into another county (Birmingham: Jefferson and Shelby). Left: 25, mostly "Class 2 municipalities" with "Counties & Municipalities" as the subject.

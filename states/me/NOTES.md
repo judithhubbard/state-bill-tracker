@@ -173,3 +173,5 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   of 2023) has no referral: its report's committee is the one its co-chairs' other reports that session name, when they
   name only one (`add_reports()`). Found by the data check's "committee reports with no committee".
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** only when the last word on the other house's action is "in NON-CONCURRENCE" on engrossment (`Maine.differs()`): LegiScan marks most passages amended, and about 240 engrossed bills a session that died on the Appropriations Table passed both alike. 51 in 2023-24 (mostly the Senate's end-of-session amendments, S-747 to S-755, "PASSED TO BE ENGROSSED AS AMENDED BY ... Senate Amendment ... in NON-CONCURRENCE"), 0 in 2025-26; enactment in non-concurrence, failures and indefinite postponements aren't counted.
+
+- **Bills about one place (2026-12-01, states/places.py):** Maine is in `LOOSE_STATES`: "Webster Plantation", "the Kennebunk Sewer District", "the Vassalboro Sanitary District": 9 more of 2023-26, all read.

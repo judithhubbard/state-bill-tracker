@@ -278,16 +278,26 @@ in CLAUDE.md's launch checklist.
   2021 (withdrawn), CA ACA13 of 2023 (removed? confirm). (Checked 2026-11-30: NY A1283 of 2023 shows its entered result, November 2024; SD HJR5002 of 2025, a
   convention request, is no longer shown.) Delaware's explainer says "the Legislature"; CT and HI's alternative routes drawn as one passage.
 - **Bills about one place: what's left** (done 2026-11-29: states/places.py ties bills to counties from their titles in
-  every state but New York, Congress and DC, about 10,600 bills in all; North Carolina's local bills from their pages'
-  "Counties" line; farAway() keeps local bills whose place isn't known). 2026-11-29: `loose_places()` placed MN 275, TN
-  112, LA 21, GA 6 (Mableton), RI 3 (Cranston), AL 1 more (states/places.py; samples all right). Left: local bills with no
-  place still (MN 281: "... Area ..." names ("Minneapolis and St. Paul; ..." placed 2026-11-30), names opening a title with no sponsor
-  district; TN 23; LA 97, mostly "Provides for the ... District" (2026-11-30: 32 left for 2025-26, regions such as "Acadiana", "Capital Area", "Northeast Louisiana", and statewide bills; bodies named for a city placed, "DeSoto" spelled as the Census does, 7 retirement bills no longer counted as local); AL 37 (2026-11-30: 20 placed from the synopsis's
-  "Relating to X County;" and "Class 1 municipalities, (Birmingham)"; left: "Class 2 municipalities" with no city named,
-  a population class the record doesn't tie to a city, and titles with "including"/"outside"); GA 48 (Mulberry isn't in the Census table; authorities and judicial circuits); RI 41
-  (fire and school districts; 2026-11-30: 9 left for 2025-26, Chariho, Kingston, the casino contracts)); other states' local bills (add to LOOSE_STATES after reading a sample), Oklahoma County bills (left out on purpose: its titles name state acts "Oklahoma County ... Act"),
-  abbreviations ("King & Queen County", "St. Mary's" for the Census's "St. Marys"). Summaries aren't read (they mention
-  places in passing). Other states' own county fields, as North Carolina's, would beat titles: not looked for yet.
+  every state but New York, Congress and DC; North Carolina's local bills from their pages' "Counties" line; farAway()
+  keeps local bills whose place isn't known; 2026-11-29/30 loose_places() for MN, TN, LA, GA, RI, AL). 2026-12-01: 299 more
+  of 2023-26, every one read (MN 160: a bare name is the city, a same-named township aside; GA 35: judicial circuits from
+  O.C.G.A. 15-6-1, the official title's first clause, "Carrol", "St. Mary's", Mulberry, bodies opening a title; DE 25:
+  charter acts' long titles; SC 17: the county delegation a bill went to; TN 16: private acts' formal titles; AL 10: the
+  subject field; LA 9, ME 9, MS 7, RI 4, VT 4, FL 2, VA 1). Own county fields looked for in every converter: only Alabama's
+  subjects and South Carolina's delegations (now read) beside North Carolina's; Iowa's, Missouri's, Mississippi's and New
+  Mexico's "county" fields are members' home counties. Left (local bills still unplaced, 2023-26): MN 114 (colleges and
+  universities named for a city, kept out on purpose; "X Area" bodies; regional trails; "Ramsey;" (city or county); grants
+  with no place); LA 49 (regions with no fixed parishes in law, "Acadiana", "Northeast Louisiana Multimodal District" (its
+  parishes are whichever join), "Central Louisiana Regional Port"; bodies with no place in the name, "French Quarter
+  Management District", "Cajundome Commission"; titles with "statewide"; CATS placed from R.S. 48:1454); AL 25 (Class 1-8
+  municipalities with no city in the record: the classes are population brackets, and the subject is "Counties &
+  Municipalities"); GA 14 (regional authorities: "East Georgia Regional Airport", "Mid-State Energy", "Macon Water
+  Authority" (Macon County is another place), Chatham Area Transit (blocked by the "Area" rule)); RI 13 (fire and water
+  districts named for villages, Harrisville, Bonnet Shores, Kingston; the casino contracts; Chariho's H 8001, whose title
+  says "including"); ME 9, TN 7, SC 6 (Florence-Darlington Technical College, sent to one county's delegation; bills sent to none), MS 3, DE 2 (technical corrections), VT 1, FL 1
+  (four counties). Oklahoma County bills stay out on purpose (its titles name state acts "Oklahoma County ... Act").
+  Other states: none of the rest flag local bills (Texas's special districts aren't marked local; their titles name the
+  county when there is one). Summaries aren't read in general (they mention places in passing).
 - **Contacts, left over** (2026-11-30, after the contacts pass: 9 states fixed). The owner's to decide: arkansashouse.org
   answers scripts with a Cloudflare challenge (it may have 32 representatives' missing phones); which members a page lists
   between the November election and January (DE, FL, SC, HI show outgoing members whose pages were cleared; DE's NOTES).

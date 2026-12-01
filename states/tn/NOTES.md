@@ -71,3 +71,5 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
 The owner emailed Vinay Dattu (Director, Office of Legislative Information Systems) asking to read bill status pages and
 the weekly committee schedule (wapp.capitol.tn.gov, barred by robots.txt) directly; sent by 2026-11-30, no answer recorded
 yet. Record any answer's terms here and in notes/data-requests.md before changing the download.
+
+- **Bills about one place (2026-12-01, states/places.py):** a private act's formal title (the summary) is read before its short title: "... relative to the Henry County Hospital District.", "... in Tipton County.", "AN ACT to amend the private acts of Weakley County", "... the Bolivar Energy Authority.": 16 more of 2023-26, all read; 7 left.

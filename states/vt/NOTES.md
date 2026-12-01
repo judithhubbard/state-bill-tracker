@@ -86,3 +86,5 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   every resolution, in the last tier (read from the day's leftover allowance, for its hearings, else with Sunday's
   dataset), unless the API lists more roll calls than LegiScan's saved copy has: those still go first, for members'
   votes. Simulated on 2025-26 (every bill changed, all with major actions): 1 read first instead of 1,717.
+
+- **Bills about one place (2026-12-01, states/places.py):** Vermont is in `LOOSE_STATES` ("Colchester Fire District No. 3", Essex Junction a city since 2022, `NEW_PLACES`): 4 more of 2023, all read.

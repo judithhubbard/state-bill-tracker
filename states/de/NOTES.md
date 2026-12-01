@@ -61,3 +61,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   (data/de/2027/members.json) already hold the seats: 12 of the 62 had no phone or email on their pages when last read
   (2026-11-24), and the pages are filling in (Fletcher-Dominguez's now shows (302) 744-4114). Which members the current
   page should list between the election and January is the owner's call.
+
+- **Bills about one place (2026-12-01, states/places.py):** local charter acts, titled by subject only ("Elections"), take the town their long title names ("An act to amend the Charter of the Town of Selbyville relating to ..."; `DE_CHARTER`): 25 of 2023-26, all read. Delaware is in `LOOSE_STATES`.
