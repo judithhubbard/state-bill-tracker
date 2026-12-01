@@ -119,7 +119,7 @@ in CLAUDE.md's launch checklist.
   its time limit when Wisconsin's server stopped answering; restarted 2026-12-01, run 46637419519, resuming from its cache).
   Topics for the LegiScan-read years: done as far as precise rules go (2026-12-01; those counts were the files'; the build's
   `light_topics()` already matched inside names, leaving MA 2015-16 461, MI 2019-20 102, IA 2015-16 163, MN 2015-16 670 -> 635,
-  nearly all in committees that take any subject; states/LIGHT.md). And reconcile the 58 LegiScan queries
+  nearly all in committees that take any subject; states/LIGHT.md). And reconcile the 65 LegiScan queries (58 on 2026-11-30, 7 for Arizona 2017-22's topics on 2026-12-01)
   counted on the owner's computer with GitHub's count.
 - **Older history (2015-2022)** (2026-11-28; checked 2026-11-29): written and checked against official or press totals:
   CO 2017-22, FL 2018-22 (fixed: budget-project bills read as vetoes), PA 2017-21 (2017-20 from Open States' CSV files),
