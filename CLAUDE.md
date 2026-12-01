@@ -314,7 +314,10 @@ notes before changing its code. Shared notes on the LegiScan states are in state
     land. Keep a district the place holds most of; the check that every legislator's district is in some place's list caught it.
   - A failed refresh marking a state "incomplete" takes it off the site (Utah on 2026-11-08, its API answering 504;
     Georgia the same day, 2 of 2,288 bills failing). Only data never downloaded may mark a state incomplete; a failed
-    refresh keeps the last copy, and votes still to read fill in on later runs.
+    refresh keeps the last copy, and votes still to read fill in on later runs. (2026-12-01) Nor does a new session that
+    has opened with no bills listed yet while the last one's copy is saved (states/window.py's `opening()`/`not_yet()`,
+    in `settle()` and each fetch.py's marker; legiscan.py's `holds_back()`); build_data.py leaves a current or upcoming
+    session with no bills out (`empty_new()`), so the last session stays the main page until the new one has bills.
   - Law numbers on bills that aren't laws: ND's Session Laws give vetoed measures chapter numbers ("Measure Vetoed": HB 1273
     of 2023, chapter 586). Decide laws from the history; the check fails on a law number on a bill that isn't stage 5.
   - History lines that don't say which house acted (ID): the converter follows the bill from house to house, and a slip

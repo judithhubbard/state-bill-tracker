@@ -185,6 +185,8 @@ def main():
           + (f"; request failures {dict(FAILS)}" if FAILS else "; no request failures"), flush=True)
     # A session not yet begun (its folders not up, or only prefiled bills) never holds Michigan off the site.
     incomplete = [g for g in incomplete if begun(int(g[:4]))]
+    # Nor one that has opened with no files listed yet, while the last session's copy is saved (states/window.py).
+    incomplete = W.not_yet(incomplete, DATA)
     if incomplete:
         open(marker, "w").write(" ".join(incomplete) + "\n")
     elif os.path.exists(marker) and not only:

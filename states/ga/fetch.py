@@ -309,6 +309,7 @@ def main():
     marker = os.path.join(DATA, "incomplete")
     # A session not yet begun (listed early, members not named yet) is read when it's there but never holds Georgia back.
     undone = {g for g in INCOMPLETE if begun(int(g.split(":")[0]))}
+    undone = set(W.not_yet(undone, DATA))  # (nor one that has opened with nothing listed yet: states/window.py)
     if undone:
         open(marker, "w").write(" ".join(sorted(undone)) + "\n")
     elif os.path.exists(marker):

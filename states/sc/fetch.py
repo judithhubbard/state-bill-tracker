@@ -1065,7 +1065,9 @@ def main():
           + (f"; still missing: {' '.join(gaps)}" if gaps else "; nothing missing"), flush=True)
     if ONLY:
         return
-    # Left while data that was never downloaded is missing, so a partial first copy isn't published.
+    # Left while data that was never downloaded is missing, so a partial first copy isn't published (not for a new
+    # General Assembly with nothing listed yet: states/window.py).
+    gaps = W.not_yet(gaps, DATA, first_year=first_year)
     if gaps:
         with open(MARKER, "w") as f:
             f.write(" ".join(gaps) + "\n")

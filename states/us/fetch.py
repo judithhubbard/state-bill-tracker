@@ -46,6 +46,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", ".."))
 from states.us import convert as C  # noqa: E402
 from states.us import profile as P  # noqa: E402
+from states import window as W  # noqa: E402
 
 DATA = os.path.normpath(os.path.join(HERE, "..", "..", "data", "us"))
 AGENT = "statebilltracker.org (a nonprofit bill tracker; contact via github.com/judithhubbard)"
@@ -135,8 +136,11 @@ def bills(congress):
         print(f"{congress} {t}: downloading {name}")
         data, lm = get(url)
         if not data or not zipfile.is_zipfile(__import__("io").BytesIO(data)):
-            # A new Congress's zips appear some days after January 3: until then it isn't missing, just not there yet.
-            new = current and (NOW.date() - date(P.session_of_congress(congress), 1, 3)).days < 45
+            # A new Congress's zips appear some days after January 3: until then it isn't missing, just not there yet;
+            # nor while the last Congress's copy is saved (its first year: states/window.py's opening(), 2026-12-01).
+            first = P.session_of_congress(congress)
+            new = current and ((NOW.date() - date(first, 1, 3)).days < 45
+                               or W.opening(first, W.saved_before(DATA, first, P.session_of_congress), NOW.date()))
             if not os.path.exists(path) and not new:
                 missing.append(name)
             continue
