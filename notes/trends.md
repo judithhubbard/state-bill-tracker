@@ -580,6 +580,16 @@ Looked at and left out: cannabis (12, 8, 3: falling, but z about 2.4 on so few b
 
 
 **Re-picked 2026-11-29 with the light history (bills by session, first to last; from the local copy, so states whose 2023 is only on the site show a gap there):** titles only. 2015-17 fail the light check and 2019-20 haven't downloaded (a rerun is going), so the site shows 2021-26. Added **Firearms** (rise; 5, 5, 7, 20, 22, 12 for 2018, 2021, 2022, 2024-26: permitless carry, waiting periods, age limits, background checks). Interstate licensing compacts kept. **Still two subjects, so Trends stays hidden**: AI (0 to 5), wildfire (0 to 5) and child care (0 to 6) are under the bar's 8 bills; redo once 2019-20 are in.
+
+**Re-picked 2026-12-01, every year 2015-26 in (titles only; per 1,000 bills, 2015-22 then 2024-26):** three subjects added, so
+Trends shows. **Medical malpractice** (rise; 1, 0, 1, 0, 1, 0, 2, 0 then 4, 7, 8 bills: the Medical Malpractice Act's limits,
+punitive damages, rural hospitals' insurance; every match on topic; z 3.5). **Child welfare and foster care** (rise; 8, 4, 5,
+3, 15, 4, 5, 3 then 11, 28, 15; per 1,000 about 5 to 21-23: CYFD investigations, a CYFD commission, foster parents; the
+senior "Foster Grandparent" program excluded; z about 3.5 on the 60-day sessions). **Teachers** (spike, a fall; 26, 6, 15,
+16, 16, 14, 7, 5 then 4, 6, 4; 18.7 per 1,000 in 2015, about 5 since 2024: licensure, evaluations, pay; "teach" and
+"educator", so "Teaching License" counts; z -3.5 on the 60-day sessions). Looked at and left out: driver's licenses (REAL ID
+in 2015-16, but "license" is mostly plates and liquor), juvenile (one jump in 2026), DWI (11 to 0, under the bar), cannabis,
+behavioral health, housing, water and energy (no steady direction), AI (0 to 1).
 ## Nevada (nv)
 
 Sessions shown: 2023 (1,049 bills), 2025 (1,119). Two sessions only, so only the two clearest shifts, both from almost nothing.

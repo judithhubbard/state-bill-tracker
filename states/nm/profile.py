@@ -128,5 +128,9 @@ TRENDS = [
     ("rise", "Interstate licensing compacts", r"^(?!.*(?:Education Compact|River|Water)).*\bcompact\b", True),
     # (Added 2026-11-29 with the 2015-on history: notes/trends.md.)
     ("rise", "Firearms", r"firearm|\bguns?\b|handgun|assault weapon", True),
+    # (Added 2026-12-01 with 2015-22 complete: notes/trends.md.)
+    ("rise", "Medical malpractice", r"malpractice", True),
+    ("rise", "Child welfare and foster care", r"^(?!.*foster grandparent).*(?:\bCYFD\b|children, youth|child welfare|foster)", True),
+    ("spike", "Teachers", r"teach|educator", True),
 ]
 WORDING = []
