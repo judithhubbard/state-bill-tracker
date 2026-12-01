@@ -30,6 +30,13 @@ def session_label(session):
     return f"{session}–{str(session + 1)[2:]}"
 
 
+def part_of_number(text, session):
+    """A bill a history line names ("FOR FINAL DISPOSITION OF BUDGET, SEE  S  848", states/part_of.py) as the records write
+    it ("SB848"); Open States' 2017-18 lines and LegiScan's 2015-16 ("See  S 801") write a Senate bill as "S" (2026-12-01)."""
+    m = re.match(r"([HS])\.?\s*(?:B\.?)?\s*(\d+)$", (text or "").strip(), re.I)
+    return f"{m.group(1).upper()}B{int(m.group(2))}" if m else text
+
+
 
 CF_ANALYTICS_TOKEN = ""
 GOATCOUNTER_CODE = ""

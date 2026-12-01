@@ -282,7 +282,10 @@ def records(st, session, data, P):
             "ballot": False, "chapter": chapter, "local": "local" in topics, "places": [],
             "cosp": max(0, len(sponsors) - 1),
             "vers": [{"p": num, "sponsor": primes[0] if primes and primes[0] else "", "district": None,
-                      "primes": max(1, len(primes)), "cosp": max(0, len(sponsors) - 1), "statusDesc": STAGE_LABEL[stage]}],
+                      "primes": max(1, len(primes)), "cosp": max(0, len(sponsors) - 1), "statusDesc": STAGE_LABEL[stage],
+                      # (The history lines, [day, text], for states/part_of.py's reading (states/light.py's
+                      # mark_part_of()); a light file doesn't keep them: VERS_KEEP.)
+                      "actions": [[s[0], s[4]] for s in steps]}],
             "_house": house_of,
         })
     for r in recs:

@@ -82,3 +82,9 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   larger bill from the committee" until the latest day such a bill passed (June 1).
 
 - **Older years left at the governor's desk, settled (2026-11-30):** 2017-21 from the Clerk's final worksheets (r1dayfinal/r2dayfinal.pdf): every law and veto, matching the worksheets' totals. states/ne/light.py's settle(), kept in states/ne/light_outcomes_<session>.json (states/light_settle.py; states/LIGHT.md).
+- **Older years' bills that became law inside a larger bill (2026-12-01):** the light files carry `partOf` from the
+  sources' own lines, "Provisions/portions of LB197 amended into LB324 by AM662" (LegiScan 2015-16, Open States 2017-22),
+  by states/part_of.py's rules (states/light.py's mark_part_of(), `--partof`; states/LIGHT.md): 163 bills of 2015-16, 137 of
+  2017-18, 216 of 2019-20, 223 of 2021-22 (2023-24: 423, 2025-26: 284). A sample of 20 read against nebraskalegislature.gov's
+  bill pages: all 20 name that law. Open States lists A bills before their bills, so LB1034A (the appropriation) took
+  LB1034's bills until part_of.py matched numbers as written first.
