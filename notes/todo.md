@@ -288,7 +288,11 @@ in CLAUDE.md's launch checklist.
   doesn't count vetoes.
 - **Voter results for constitutional amendments** (14 entered 2026-11-28 from Ballotpedia, named as the source: NY, VA, CA,
   SD; states/<st>/ballot_results.json). Still to enter once certified (December): VA HJ1, HJ2, SJ2, SJ3 of 2026; NE LR19C;
-  SD HJR5001, HJR5003, SJR503, SJR505; CA SCA1; CO SB135. Not decided by voters: VA HJ4 (voided by the court), CA SCA2 of
+  SD HJR5001, HJR5003, SJR503, SJR505; CA SCA1; CO SB135. Checked 2026-11-30, none certified yet: SD's
+  results page (electionresults.sd.gov) still says "Unofficial" (Amendments I 44.2% yes, J 61.5%, K 60.9%, L 42.4%: enter
+  once certified); VA's Department of Elections lists November 3 under "Unofficial Results"; CA's Statement of Vote not
+  posted (due by mid-December); NE's results page answered 404 and CO's 403 to an automated read (check those two by
+  hand, or Ballotpedia once it marks them certified). Look again around 2026-12-08, then 12-15. Not decided by voters: VA HJ4 (voided by the court), CA SCA2 of
   2021 (withdrawn), CA ACA13 of 2023 (removed? confirm). (Checked 2026-11-30: NY A1283 of 2023 shows its entered result, November 2024; SD HJR5002 of 2025, a
   convention request, is no longer shown.) Delaware's explainer says "the Legislature"; CT and HI's alternative routes drawn as one passage.
 - **Bills about one place: what's left** (done 2026-11-29: states/places.py ties bills to counties from their titles in
