@@ -2014,7 +2014,9 @@ def issue_inputs(session, recs, texts, party_of=None, long=False):
                      r["nums"][1:], sponsor_class(r, party_of or {}),
                      # A large bill's own sections (Congress's full CRS summary: issues.part_issues()), else [].
                      r.get("sections") or []] + ([True] if long else []))
-    return {"total": total, "active": active, "rows": rows}
+    # (Each bill's first day, its introduction or prefiling: the issue feeds' order and dates, issues_site.py's feeds().)
+    first = {row[0]: (recs[row[0]]["first"] or "")[:10] for row in rows}
+    return {"total": total, "active": active, "rows": rows, "first": first}
 
 
 def write_issues(session, inputs, page, current, labels=None, light=None):
@@ -2088,10 +2090,15 @@ def write_issues(session, inputs, page, current, labels=None, light=None):
         b[12] = labels[i][0] if labels else ""
         if extra_:
             b.append(extra_["urls"].get(i) or "")
+    # The day each bill was introduced (or prefiled), for the main page's and the next session's bills: the issue feeds
+    # (/issues/<id>/feed.xml, issues_site.py's feeds()) list the newest first. (A data bundle kept from before 2026-12-01
+    # has none: the feeds then use the last action's day.)
+    first = inputs.get("first") or {}
+    firsts = {b[2]: first[i] for b, i in zip(bills, idx) if first.get(i)} if not extra_ and (page == "./" or session > current) else {}
     out = {"state": STATE, "name": P.STATE_NAME, "session": session, "years": getattr(P, "YEARS", 2),
            "upcoming": session > current,
            "label": P.session_label(session), "page": page, "total": inputs["total"], "active": inputs["active"], "bills": bills,
-           **({"light": True, "titles": extra_["titles"]} if extra_ else {})}
+           **({"light": True, "titles": extra_["titles"]} if extra_ else {}), **({"first": firsts} if firsts else {})}
     with open(os.path.join(GITHUB, "data", f"issues_{session}.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, separators=(",", ":"), ensure_ascii=False)
     # Only this build's bills are kept, so the cache doesn't grow.
