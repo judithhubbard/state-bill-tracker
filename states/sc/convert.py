@@ -886,6 +886,9 @@ def record(session, p, b, seat, act_row):
         "title": title, "summary": summary if re.search(r"\.[\"”]$", summary) else summary.rstrip(".") + ".",
         "act": "", "lawCode": "", "law": None, "laws": [],
         "comms": sorted({f"{h} · {c}" for h, c in refs}), "topics": topics, "places": [], "narrow": narrow,
+        # (A local bill sent to a county's legislative delegation is that county's: states/places.py reads it when the
+        # title names no place. 2026-12-01.)
+        "placeField": sorted({c[:-len(" Delegation")] for _, c in refs if c.endswith(" County Delegation")}) if narrow == "place" else [],
         "commFate": fate, "mainTopic": topics[0] if topics else "", "local": "local" in topics,
         "senDeleg": False, "asmDeleg": False, "budget": budget,
         "passedS": "S" in passed_h, "passedA": "H" in passed_h, "program": None,

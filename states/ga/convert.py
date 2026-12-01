@@ -335,6 +335,9 @@ def load_session(session):
             "nums": [p], "base": [p], "prev": earlier(session, b),
             "title": title, "summary": "", "act": "", "lawCode": "", "law": None, "laws": [],
             "comms": comm_list, "topics": topics, "places": [], "narrow": "place" if local else P.narrow_kind(title),  # local legislation: one city or county
+            # (A local bill's official title, "A BILL to be entitled an Act to ... of Carroll County ...": states/places.py
+            # reads its first clause when the short title names no place. 2026-12-01.)
+            **({"officialTitle": re.sub(r"\s+", " ", b.get("Summary") or "").strip()[:600]} if local else {}),
             "commFate": fate, "mainTopic": topics[0] if topics else "", "local": local,
             "senDeleg": False, "asmDeleg": False, "budget": bool(re.search(r"\bGeneral Appropriations\b|\bSupplemental appropriations\b", title, re.I)),
             "passedS": "S" in passed, "passedA": "H" in passed, "program": None,

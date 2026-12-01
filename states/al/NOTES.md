@@ -115,3 +115,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   year=2022&act=374, where ALISON's viewEnacted points) reset every connection from here (and from WebFetch): a person in a
   browser could look up act 2022-374 and search 2018's acts for Colbert County. ALISON's HB 134 of 2022 is Act 2022-222,
   but ALISON put that number on HR 134 (a resolution), the same kind of slip.
+
+- **Bills about one place (2026-12-01, states/places.py):** local bills whose title names no place take the county the Legislature's subject names ("Henry County"; the record's `placeField`, `field_places()`): 10 more of 2024-26, all read (HB 428 of 2024, SB 347 of 2025's Class 1 mayor's salary, subject "Jefferson County"). A city the title names wins when it reaches into another county (Birmingham: Jefferson and Shelby). Left: 25, mostly "Class 2 municipalities" with "Counties & Municipalities" as the subject.

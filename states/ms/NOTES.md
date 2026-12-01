@@ -150,3 +150,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   same proposal (HB 1056 / SB 2418 of 2024, follow-up drug tests for officers; local bills, HB 4114 / SB 3389 of 2026,
   Hattiesburg's tourism tax; bond bills, HB 912 / SB 3041 of 2026; HB 1668 / SB 2945 of 2025, the 211 helpline's
   appropriation), and 15 of 2023 (seed 7): 15 (HB 1035 / SB 2657's introduced texts, the same salary schedule, checked).
+
+- **Bills about one place (2026-12-01, states/places.py):** Mississippi is in `LOOSE_STATES` ("Hattiesburg Convention Commission", "Greenwood Utilities Commission"), and the titles' typos "Chicksaw", "Lincolon", "Grenda" are aliases: 7 more of 2024-26, all read.

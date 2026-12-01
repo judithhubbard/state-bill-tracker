@@ -88,3 +88,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 - **Documents that never read (2026-11-30):** 27 of 2026's documents (likely scanned PDFs with no text) were asked for on
   every run and never read; fetch.py's `documents()` now leaves a document alone after three failed reads (its count in
   state.json's "failed"; delete it to retry). Digests, floor votes and committee votes were otherwise complete.
+
+- **Bills about one place (2026-12-01, states/places.py):** 9 more local bills placed, all read: bodies "of"/"in" New Orleans, "Caddo- Bossier Port", the Capital Area Transit System (East Baton Rouge Parish, R.S. 48:1454), "New Roads Public Housing Authority". Left 49: regions with no parishes fixed in law (Acadiana; the Northeast Louisiana Multimodal District, whose parishes are those that join), bodies whose names carry no place, and titles saying "statewide".

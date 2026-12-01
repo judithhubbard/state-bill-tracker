@@ -732,6 +732,11 @@ notes before changing its code. Shared notes on the LegiScan states are in state
   inside the county of its name (Lafayette), `COUNTY_ALIASES` (Louisiana's "DeSoto"); Rhode Island's summary field (its
   official title: "Authorizing the City of Pawtucket to ...") and possessives ("Tiverton's ... Act"). LA +25, RI +17, MN +6;
   every change read. Louisiana's retirement bills with a cut-short keyword ("STATE EMPLOYEE RET") aren't local.
+  (2026-12-01) A record's own county field, `placeField` (Alabama's subject "Henry County", South Carolina's county
+  delegation; `field_places()`), Georgia's judicial circuits (O.C.G.A. § 15-6-1) and official titles (`officialTitle`),
+  Tennessee's private acts' formal titles, Minnesota's bare names as cities (a same-named township aside), aliases
+  ("Carrol", "St. Mary's", "Miami Dade", "King & Queen") and Mulberry and Essex Junction (`NEW_PLACES`); DE, ME, MS, VT and
+  FL added to `LOOSE_STATES`. 299 more bills of 2023-26 placed (MN 160, GA 35, DE 25, SC 17, TN 16), every one read.
 - **Bills that passed inside a larger bill (2026-11-26, the owner):** `states/part_of.py` marks a bill that didn't reach
   the governor whose contents became law in a same-session law: its own record says so (NE "Provisions/portions of LB80
   amended into LB814", VA "Incorporated by Courts of Justice (HB1912-...)", CT "INCORPORATED IN" + the bill's column, WV's

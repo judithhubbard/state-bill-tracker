@@ -888,6 +888,9 @@ def record(session, b, tx, hist, votes, find, parties, house_names):
         "title": title, "summary": summary, "act": "", "lawCode": "", "law": None, "laws": [],
         "comms": sorted({f"{h} · {c}" for h, c in refs}), "topics": topics, "places": [],
         "narrow": "place" if local else P.narrow_kind(title),
+        # (The Legislature's own subject names a local bill's county, "Henry County": states/places.py reads it when the
+        # title names no place. 2026-12-01.)
+        "placeField": [s for s in subjects if s.endswith(" County")] if local and "Statewide" not in (b.get("subject") or "") else [],
         "commFate": "passed" if dopass or passed else "none", "mainTopic": topics[0] if topics else "", "local": "local" in topics,
         "senDeleg": False, "asmDeleg": False,
         "budget": "Appropriations" in subjects and not const,
