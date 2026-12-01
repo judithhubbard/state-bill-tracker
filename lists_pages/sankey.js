@@ -20,13 +20,14 @@ function drawSankey(odds, fate, cfate, o) {
   // Bills that stopped at a step but whose contents became law inside a larger bill (build_data.py's "in:<step>"): a third
   // ending, drawn as an omnibus bill is made (2026-12-01, the owner's design): from the top of the step where they stopped,
   // a pale-green stream curves up onto the main flow at the next step and rides on top of it, as one stream, into its own
-  // ending, "Became law inside a larger bill", just above "Became law". The steps' bars and counts are the bills themselves:
-  // the stream runs above them (2px apart), and the steps move down by its width (S), so nothing crosses.
+  // ending, "Became law inside a larger bill", just above "Became law". It goes through each later step as a pale segment
+  // stacked on the step's bar (the larger bill passes those votes); the bars and counts are the bills themselves. The steps
+  // move down by its width (S).
   const IN = UNI ? [n("in:intro"), n("in:floor") + n("in:house"), n("in:both")] : [n("in:intro"), n("in:floor"), n("in:house"), n("in:both")];
   const inAll = IN.reduce((a, v) => a + v, 0);
   const th = IN.map((v) => (v ? Math.max(v * k, 1.5) : 0));  // each part's width in the stream (a small one 1.5px)
-  const S = th.reduce((a, v) => a + v, 0), g2 = 2;
-  const T = top + (inAll ? S + g2 : 0);
+  const S = th.reduce((a, v) => a + v, 0);
+  const T = top + (inAll ? S : 0);
   const y = IN.map(() => T);  // each step's top
   // "Became law" under the ending, a little apart (two endings, not one bar), with room for the ending's two label lines.
   const lawY = inAll ? Math.max(T + 4, top + 34) : top;
@@ -50,21 +51,26 @@ function drawSankey(odds, fate, cfate, o) {
   // hover box reads data-tip, the compare page the <title>), not a line of its own (2026-11-28, the owner: no ⓘ).
   const named = (name, key) => { const b = back(key); return b ? `<tspan class="term" data-tip="${b}"><title>${b}</title>${name}</tspan>` : name; };
   let g = "", labels = "";
-  // The stream: part j (from step j) sits on top of the parts from later steps, at the height it has in the ending, from
-  // where it joins (column j + 1) straight across (2026-12-01, the owner: "go straight across rather than bend up"); a
-  // later part joins into the room left under it.
+  // The stream: part j (from step j) sits on the parts from earlier steps, which sit on the main flow, at the height it has
+  // in the ending, from where it joins (column j + 1) straight across (2026-12-01, the owner: "go straight across rather
+  // than bend up"). A later part rises through the stream to its place on top: drawn in one group with one opacity, the
+  // parts make one shape, which only grows at each join.
   const cx = [...xs.slice(0, L3 + 1), lawX];
-  const sBottom = (j) => T - g2 - th.slice(j + 1).reduce((a, v) => a + v, 0);
-  // (One group with the opacity, so the parts' shared edges show no seams.)
+  const below = (j) => th.slice(0, j).reduce((a, v) => a + v, 0);  // the parts under part j
   if (inAll) g += `<g class="sk-in">`;
   IN.forEach((v, j) => {
     if (!v) return;
+    // (Each part but the top one reaches half a pixel into the part above, so no anti-aliased seam shows between them.)
+    const b = T - below(j), e = IN.slice(j + 1).some(Boolean) ? 0.5 : 0;
     // Up from the top of the step where they stopped, onto the main flow at the next step ...
-    g += band(xs[j] + nodeW, T, T + th[j], cx[j + 1], sBottom(j) - th[j], sBottom(j), "");
+    g += band(xs[j] + nodeW, T, T + th[j], cx[j + 1], b - th[j] - e, b, "");
     // ... then straight on with it into the ending.
-    if (j + 1 < cx.length - 1) g += `<rect x="${cx[j + 1]}" y="${sBottom(j) - th[j]}" width="${lawX - cx[j + 1]}" height="${th[j]}"/>`;
+    if (j + 1 < cx.length - 1) g += `<rect x="${cx[j + 1]}" y="${b - th[j] - e}" width="${lawX - cx[j + 1]}" height="${th[j] + e}"/>`;
   });
   if (inAll) g += `</g>`;
+  // Each step it passes through: a pale segment stacked on the step's bar, as wide as the parts that have joined by then.
+  for (let m = 1; m <= L3; m++) if (below(m) > 0)
+    g += `<rect class="sk-inn" x="${xs[m]}" y="${T - below(m)}" width="${nodeW}" height="${below(m)}"/>`;
   // The two shares at a split: the upper one centred on its band, the lower one just under it. On a thin band the lower
   // one is pushed down so the two never overlap (Congress's "Passed one house": 33% and 67% were drawn on top of each other).
   const split = (x, hUp, upper, lower, t0 = top) => { const y1 = t0 + Math.max(hUp / 2 + 4, 12), y2 = Math.max(t0 + hUp + 16, y1 + 15);
