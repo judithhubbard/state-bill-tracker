@@ -62,6 +62,9 @@ const STATE = {
 
   passedBothBy: (session) => STATE.sessionEnds(session),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
+  // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has
+  // 14 days from presentation (Const. Art. IV, sec. 33).
+  waitingLine: (live) => live ? "Once sent, the governor has 14 days to sign or veto" : "",
   passedBothGroup: ["By the end of the session", () => "Bills that pass both houses are enrolled, then presented to the governor."],
   passedBothNext: () => ({
     what: "it's enrolled and presented to the governor, who has 14 days to sign or veto it (or veto items in a spending bill). A bill the governor doesn't act on becomes law.",

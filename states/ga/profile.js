@@ -70,6 +70,19 @@ const STATE = {
 
   passedBothBy: (session) => STATE.govDeadline(STATE.sessionEnds(session)),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
+  // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 6 days, or
+  // 40 days after the sine die adjournment for bills that arrive in its last days or after it (Const. Art. III, sec. V,
+  // para. XIII(a)). The date only once that year's sine die day is recorded in `dated`.
+  waitingLine(live) {
+    if (!live) return "";
+    const t = isoToday(), y = +t.slice(0, 4), a = STATE.dated[y], s = DATA.session;
+    if (a && t > a && y >= s && y <= s + 1) {
+      const due = STATE.govDeadline(a);
+      if (t <= due) return `Once sent, the governor has until ${fmtDate(due)} to act`;
+      if (y === s + 1) return "";
+    }
+    return "Once sent, the governor has 6 days, or 40 days after adjournment";
+  },
   passedBothGroup: ["Before the governor's deadline", () => "Bills that pass both houses go to the governor, who acts on most within 40 days of the session's end."],
   passedBothNext: () => ({
     what: "it goes to the governor, who can sign it or veto it (or veto items in the budget). A bill the governor doesn't veto becomes law.",

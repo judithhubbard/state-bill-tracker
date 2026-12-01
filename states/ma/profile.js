@@ -70,6 +70,9 @@ const STATE = {
 
   passedBothBy: (session) => STATE.sessionEnds(session),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
+  // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 10 days
+  // (Amend. Art. XC); a bill still unsigned when the General Court's two years end dies.
+  waitingLine: (live) => live ? `Once sent, the governor has 10 days; any left when the session ends ${fmtDate(STATE.sessionEnds(DATA.session))} die` : "",
   passedBothGroup: ["Before the General Court ends", () => "Bills that pass both houses are enacted by each, then laid before the governor."],
   passedBothNext: () => ({
     what: "the House and then the Senate vote to enact it, and it goes to the governor, who can sign it, veto it, send it back with amendments, or veto items in a spending bill. A bill the governor doesn't act on within 10 days becomes law.",

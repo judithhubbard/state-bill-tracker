@@ -112,6 +112,19 @@ const STATE = {
 
   passedBothBy: (session) => STATE.days(session + 1).end,
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never presented to the governor",
+  // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 10 days,
+  // Saturdays, Sundays and holidays left out, or until the 45th such day after adjournment, with notice of intended
+  // vetoes by the 35th (Const. Art. III, sec. 16). The dates only once the year's are recorded in `dated`.
+  waitingLine(live) {
+    if (!live) return "";
+    const t = isoToday(), y = +t.slice(0, 4), d = STATE.dated[y], s = DATA.session;
+    if (d && t > d.end && y >= s && y <= s + 1) {
+      if (t <= d.intent) return `The governor has until ${fmtDate(d.veto)} to act, and must announce planned vetoes by ${fmtDate(d.intent)}`;
+      if (t <= d.veto) return `Once sent, the governor has until ${fmtDate(d.veto)} to act`;
+      if (y === s + 1) return "";
+    }
+    return "Once sent, the governor has 10 working days (45 after adjournment)";
+  },
   passedBothGroup: ["Not yet sent to the governor", () => "A bill that passed both houses gets its final copy and goes to the governor within a day or two."],
   passedBothNext: () => ({
     what: "its final copy is prepared and sent to the governor. For a bill sent in the session's last days or after it (most are), the governor has until the 45th working day after the session ends, and must name by the 35th day any bill to be vetoed (the intent-to-veto list); a bill not acted on becomes law without a signature. Overriding a veto takes two-thirds of each house's members (17 senators, 34 representatives), which the Legislature can do in a special session on the 45th day.",

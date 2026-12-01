@@ -69,6 +69,9 @@ const STATE = {
 
   passedBothBy: (session) => STATE.plusDays(STATE.adjourns(session), 60),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
+  // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has
+  // 10 days after delivery, in session or after (Const. Art. VI, sec. 10(3)).
+  waitingLine: (live) => live ? "Once sent, the governor has 10 days to sign or veto" : "",
   passedBothGroup: ["Waiting to go to the governor", () => "Bills that pass both houses are enrolled, signed by the Speaker and the Senate President, and delivered to the governor, sometimes weeks later."],
   passedBothNext: () => ({
     what: "it's enrolled, signed by the Speaker and the Senate President, and delivered to the governor, who has 10 days to sign it, veto it, or send it back with proposed amendments; the governor can veto items in an appropriation bill. A bill the governor doesn't act on becomes law.",

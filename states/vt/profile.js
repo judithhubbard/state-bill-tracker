@@ -69,6 +69,9 @@ const STATE = {
   // Bills that pass in the last weeks are delivered to the governor in batches over the following month or so.
   passedBothBy: (session) => STATE.govDeadline(STATE.plusDays(STATE.adjourns(session + 1), 45)),
   passedBothNote: (live) => live ? "Not yet delivered to the governor" : "Never delivered to the governor",
+  // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 5 days,
+  // Sundays excepted (Const. ch. II, sec. 11).
+  waitingLine: (live) => live ? "Once sent, the governor has 5 days, not counting Sundays" : "",
   passedBothGroup: ["Before the governor's deadline", () => "Bills that pass both houses go to the governor, often a few weeks later, in batches."],
   passedBothNext: () => ({
     what: "it's delivered to the governor, who has 5 days (Sundays excepted) to sign it or veto it. A bill the governor doesn't act on becomes law without a signature.",

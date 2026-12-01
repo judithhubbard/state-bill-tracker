@@ -95,6 +95,9 @@ const STATE = {
 
   passedBothBy: (session) => STATE.plusDays(STATE.days(session + 1).end, 30),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never presented to the governor",
+  // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has
+  // 10 days after presentation (Const. Art. 2, sec. 14(a)).
+  waitingLine: (live) => live ? "Once sent, the governor has 10 days to sign or veto" : "",
   passedBothGroup: ["Not yet sent to the governor", () => "A bill that passed both houses gets its final copy and goes to the governor, usually within days; the governor then has 10 days."],
   passedBothNext: () => ({
     what: "its final copy is prepared and presented to the governor, who has 10 days to sign it or veto it; a bill the governor doesn't return becomes law without the signature. The governor can veto items in an appropriation bill. Overriding a veto takes two-thirds of the members of each house: 27 senators and 84 representatives.",

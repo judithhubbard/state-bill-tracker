@@ -77,6 +77,9 @@ const STATE = {
   passedBothNote: (live, b) => !live ? "Never sent to the governor"
     : !b ? ""
     : STATE.amended(b) ? "Sent back with the governor's changes" : "Not yet sent to the governor",
+  // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): bills go to the
+  // governor within 30 days of passing both houses, and the governor has 60 days (Const. Art. IV, sec. 9(a), (b)).
+  waitingLine: (live) => live ? "Sent within 30 days of passing; the governor then has 60 days" : "",
   passedBothGroup: ["Before the General Assembly ends", () => "Bills go to the governor within 30 days of passing both houses. A bill sent back with the governor's changes needs both houses to accept them."],
   passedBothNext(b) {
     if (!STATE.amended(b)) return {

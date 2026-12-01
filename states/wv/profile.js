@@ -83,6 +83,15 @@ const STATE = {
 
   passedBothBy: (session) => STATE.plusWeekdays(STATE.sessionEnds(session), 15),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
+  // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 5 days,
+  // or 15 after the adjournment, Sundays excepted (Const. Art. VII, sec. 14). The date only once the year's last day is
+  // recorded in `dated`.
+  waitingLine(live) {
+    if (!live) return "";
+    const t = isoToday(), y = DATA.session, end = STATE.sessionEnds(y), due = STATE.govDeadline(end);
+    if (STATE.dated[y] && t > end) return t <= due ? `Once sent, the governor has until ${fmtDate(due)} to act` : "";
+    return "Once sent, the governor has 5 days, or 15 after adjournment, not counting Sundays";
+  },
   passedBothGroup: ["Before the governor's deadline", () => "Bills that pass both houses are enrolled and presented to the governor, often days or weeks after the vote, especially at the end of the session."],
   passedBothNext: () => ({
     what: "it's enrolled and presented to the governor, who has 5 days (Sundays excepted) to sign or veto it during the session, or 15 days after the session ends; a bill the governor doesn't act on becomes law. The governor can veto items in an appropriation bill. A veto during the session can be overridden by a majority of each house's members (18 senators, 51 delegates; two-thirds for the budget and supplementary appropriation bills), or met by amending the bill. A veto after the session ends stands.",

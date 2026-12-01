@@ -76,6 +76,15 @@ const STATE = {
 
   passedBothBy: (session) => STATE.sessionEnds(session),
   passedBothNote: (live) => (live ? "Not yet sent to the governor" : "Never sent to the governor"),
+  // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 10 days,
+  // Sundays excepted, or 20 days after the adjournment (Const. Art. IV, sec. 14); the regular session's 140 days are
+  // fixed (Art. III, sec. 24).
+  waitingLine(live) {
+    if (!live) return "";
+    const t = isoToday(), end = STATE.sessionEnds(DATA.session), due = STATE.govDeadline(end, DATA.session);
+    if (t > end) return t <= due ? `Once sent, the governor has until ${fmtDate(due)} to act` : "";
+    return "Once sent, the governor has 10 days (not counting Sundays), or 20 after adjournment";
+  },
   passedBothGroup: ["On the way to the governor", () => "These passed both houses and go to the governor once they're signed by the presiding officers."],
   passedBothNext: () => ({
     what: "it goes to the governor, who has 10 days (not counting Sundays) to sign or veto it, or 20 days after the session ends for bills passed in its last days. A bill the governor doesn't act on becomes law.",

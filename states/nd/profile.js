@@ -81,6 +81,9 @@ const STATE = {
 
   passedBothBy: (session) => STATE.govDeadline(STATE.adjourns(session)),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
+  // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 3
+  // legislative days, or 15 days, Saturdays and Sundays excepted, once the session has adjourned (Const. Art. V, sec. 9).
+  waitingLine: (live) => live ? "Once sent, the governor has 3 legislative days, or 15 weekdays after adjournment" : "",
   passedBothGroup: ["Waiting to go to the governor", () => "Bills that pass both houses are signed by the Speaker and the Senate's presiding officer and sent to the governor, usually within a few days."],
   passedBothNext: () => ({
     what: "the Speaker and the Senate's presiding officer sign it, and it goes to the governor, who has 3 legislative days, or 15 weekdays once the session has adjourned, to sign it or veto it. The governor can veto items in an appropriation bill. A bill the governor doesn't act on becomes law.",

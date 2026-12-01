@@ -81,6 +81,19 @@ const STATE = {
 
   passedBothBy: (session) => STATE.plusDays(STATE.sessionEnds(session), 30),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
+  // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 3 days,
+  // Sundays excepted; a bill sent in the session's last 3 days or after it must be signed within 30 days after
+  // adjournment, or it dies (Const. Art. III, sec. 16). The date only once the year's last day is recorded in `dated`.
+  waitingLine(live) {
+    if (!live) return "";
+    const t = isoToday(), y = +t.slice(0, 4), a = STATE.dated[y], s = DATA.session;
+    if (a && t > a && y >= s && y <= s + 1) {
+      const due = STATE.plusDays(a, 30);
+      if (t <= due) return `The governor must sign these by ${fmtDate(due)}, or they die`;
+      if (y === s + 1) return "";
+    }
+    return "Once sent, the governor has 3 days; at the session's end, 30 days to sign, or they die";
+  },
   passedBothGroup: ["Not yet sent to the governor", () => "A bill that passed both houses gets its final copy, signed by the Speaker and the Senate President and sent to the governor, usually within days."],
   passedBothNext: () => ({
     what: "its final copy is prepared and sent to the governor. For a bill sent in the session's last 3 days or after it (most are), the governor has 30 days after the session ends; a bill not signed by then doesn't become law. The governor can veto items in an appropriation bill. Overriding a veto takes two-thirds of each house's members (34 senators, 67 representatives).",

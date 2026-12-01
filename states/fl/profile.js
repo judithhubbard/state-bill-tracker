@@ -87,6 +87,9 @@ const STATE = {
 
   passedBothBy: (session) => STATE.plusDays(STATE.sessionEnds(session), 125),
   passedBothNote: (live) => live ? "Not yet presented to the governor" : "Never presented to the governor",
+  // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 7 days, or
+  // 15 days from presentation when the session has ended (Const. Art. III, sec. 8(a)). Most are sent after it ends.
+  waitingLine: (live) => live ? "Once sent, the governor has 7 days, or 15 if the session has ended" : "",
   passedBothGroup: ["Before the governor's deadline", () => "Bills that pass both houses are enrolled and signed by the Senate President and the Speaker, who present them to the governor in batches, often weeks or months after the session."],
   passedBothNext: () => ({
     what: "it's enrolled and presented to the governor, whenever the Senate President and the Speaker send it (often weeks after the session). The governor then has 7 days to sign or veto it, or 15 days after the session ends; a bill the governor doesn't act on becomes law. The governor can veto items in an appropriation bill. A veto goes to the next regular session, where two-thirds of each house can override it.",

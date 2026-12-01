@@ -100,6 +100,19 @@ const STATE = {
 
   passedBothBy: (session) => STATE.plusDays(STATE.adjourns(session + 1), 14),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
+  // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 3 days,
+  // Sundays excepted; a bill passed in the session's last 3 days must be signed within 14 days after adjournment, or it
+  // dies (Const. Art. IV, sec. 23). Adjournment: the Monday after the third Saturday in May (Minn. Stat. 3.05).
+  waitingLine(live) {
+    if (!live) return "";
+    const t = isoToday(), y = +t.slice(0, 4), s = DATA.session, a = STATE.adjourns(y);
+    if (t > a && y >= s && y <= s + 1) {
+      const due = STATE.plusDays(a, 14);
+      if (t <= due) return `The governor must sign these by ${fmtDate(due)}, or they die`;
+      if (y === s + 1) return "";
+    }
+    return "Once sent, the governor has 3 days; at the session's end, 14 days to sign, or they die";
+  },
   passedBothGroup: ["Before the governor's deadline", () => "Bills that pass both houses are signed by the Speaker and the President of the Senate and presented to the governor, usually within a few days."],
   passedBothNext: () => ({
     what: "the Speaker and the President of the Senate sign it and it goes to the governor, who has 3 days (Sundays excepted) to sign or veto it; a bill the governor doesn't act on becomes law. For bills passed in the session's last 3 days, the governor has 14 days after adjournment, and a bill not signed by then doesn't become law. The governor can veto items in an appropriation bill; overriding a veto takes two-thirds of each house.",

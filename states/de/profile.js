@@ -87,6 +87,15 @@ const STATE = {
 
   passedBothBy: (session) => STATE.plusDays(STATE.election(session + 1), 30),
   passedBothNote: (live) => live ? "Not yet acted on by the governor" : "No action by the governor recorded",
+  // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the General
+  // Assembly sends bills when it chooses; the governor then has 10 days, Sundays excepted. After its final adjournment
+  // (election day of the second year), a bill not signed within 30 days dies (Const. Art. III, sec. 18).
+  waitingLine(live) {
+    if (!live) return "";
+    const t = isoToday(), final = STATE.election(DATA.session + 1), due = STATE.passedBothBy(DATA.session);
+    if (t > final) return t <= due ? `The governor must sign these by ${fmtDate(due)}, or they die` : "";
+    return "Sent when the General Assembly chooses; the governor then has 10 days, not counting Sundays";
+  },
   passedBothGroup: ["Waiting for the governor", () => "The General Assembly sends bills to the governor when it chooses, often weeks or months after they pass; the governor then has 10 days (Sundays excepted). After the General Assembly's term ends, a bill not signed within 30 days doesn't become law."],
   passedBothNext: () => ({
     what: "it goes to the governor, who has 10 days (Sundays excepted) once it's presented to sign it or veto it; the Legislature's records don't show when a bill is presented, often weeks or months after it passes. A bill the governor doesn't act on becomes law, except after the General Assembly's term ends, when it has to be signed within 30 days. The governor can veto items in an appropriation bill.",

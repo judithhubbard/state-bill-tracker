@@ -68,6 +68,19 @@ const STATE = {
 
   passedBothBy: (session) => STATE.sessionEnds(session),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
+  // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 5 days,
+  // or 20 after the adjournment, Sundays excepted (Const. Art. III, sec. 12); each year's session length is fixed (Art.
+  // II, sec. 12).
+  waitingLine(live) {
+    if (!live) return "";
+    const t = isoToday(), y = +t.slice(0, 4), s = DATA.session, a = STATE.adjourns(y);
+    if (t > a && y >= s && y <= s + 1) {
+      const due = STATE.govDeadline(a);
+      if (t <= due) return `Once sent, the governor has until ${fmtDate(due)} to act`;
+      if (y === s + 1) return "";
+    }
+    return "Once sent, the governor has 5 days, or 20 after adjournment, not counting Sundays";
+  },
   passedBothGroup: ["Before the session ends", () => "Bills that pass both houses are signed by the Speaker and the Senate President, then delivered to the governor."],
   // A bill that passed its first house in the first year but not the second goes back to the first house at the end of
   // that session (dates.died: "By resolution, returned to Senate Rules Committee for third reading") and has to pass it

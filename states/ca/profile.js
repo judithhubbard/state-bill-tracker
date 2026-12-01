@@ -99,6 +99,18 @@ const STATE = {
 
   passedBothBy: (session) => STATE.sessionEnds(session),
   passedBothNote: (live) => (live ? "Not yet sent to the governor" : "Never sent to the governor"),
+  // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 12 days;
+  // bills passed at the end of the first year have until 30 days after the fall recess, and in the second year until
+  // September 30 (Const. Art. IV, sec. 10(b)).
+  waitingLine(live) {
+    if (!live) return "";
+    const t = isoToday(), y = +t.slice(0, 4), s = DATA.session;
+    if (y !== s && y !== s + 1) return "";
+    const last = STATE.lastDay(y), due = y === s ? STATE.plus(last, 30) : `${y}-09-30`;
+    if (t <= last) return `Once sent, the governor has 12 days, or until ${fmtDate(due)} for the year's last bills`;
+    if (t <= due) return `Once sent, the governor has until ${fmtDate(due)} to act`;
+    return y === s ? "Once sent, the governor has 12 days" : "";
+  },
   passedBothGroup: ["On the way to the governor", () => "These passed both houses and go to the governor once they're printed, usually within days."],
   passedBothNext: () => ({
     what: "it goes to the governor, who has 12 days to sign or veto it (until September 30 for bills passed at the end of the session).",
