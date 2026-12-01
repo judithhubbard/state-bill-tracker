@@ -224,7 +224,10 @@ in CLAUDE.md's launch checklist.
   page and the front page named "Most watched" (not "popular": people star bills they oppose), shown only for bills with
   5 or more and only when a few pass; watch for one group starring its own bill repeatedly. (Every star and unstar is
   counted by bill since 2026-11-30: state pages, the front page and Your bills.)
-- **The budget and bills, beyond New York and California** (owner: to-do, 2026-11-30; research in notes/budget-and-bills.md,
+- **The budget and bills, beyond New York and California** (owner: to-do, 2026-11-30; order and dates decided 2026-12-01:
+  Virginia's member budget amendments now, before its session opens Jan 14 (agent started); then "waiting on money" lines
+  (OR, NE, HI, WA, UT, TX) for January-March; then budget calendars for Wisconsin and Ohio by early February, when
+  their governors propose; prediction, "in the budget" matching and late budgets on hold; research in notes/budget-and-bills.md,
   its per-state table and ranked recommendations; rows marked "(K)" are from general knowledge and must be checked against
   each state's own sources first). In order: (1) Virginia: link members' budget amendments (filed by mid-January, public
   and dated) to their bills and show the deadline; (2) "waiting on money" lines where bills with costs go to a money
