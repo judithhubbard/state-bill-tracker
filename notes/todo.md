@@ -97,7 +97,7 @@ in CLAUDE.md's launch checklist.
     web had nothing). Next: the Acts of Alabama volumes or the Secretary of State's acts.
   - Running on the owner's computer (2026-12-01): Massachusetts 2021-22's veto sweep (`python3 states/light.py --settle ma
     2021` resumes it; should reach the session laws' 564 chapters) and Texas 2019's check of each law and veto against its
-    FTP history (`--settle tx 2019`). Then cross-check Texas's 2019 vetoes with the House and Senate journals (allowed);
+    FTP history: 764 of 1,429 read, all agreeing; `--settle tx 2019` reads the other 665 (the FTP drops connections). Then cross-check Texas's 2019 vetoes with the House and Senate journals (allowed);
     the official totals are on lrl.texas.gov and gov.texas.gov, both barring ClaudeBot (not read; ask the owner if needed).
   - New Mexico 2017: 130 vetoes against the press's 140-141; check the rest of "VETO." / "POCKET VETO." in the ActionText.
   - Minnesota's 2020 special sessions (20 laws) left out: their bill numbers repeat 2019's, so links would point to 2019.
