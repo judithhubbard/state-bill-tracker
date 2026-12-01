@@ -992,9 +992,8 @@ notes before changing its code. Shared notes on the LegiScan states are in state
      browser; events support/shown, give, share, close).
   5. Shared lists: the `state-lists` Worker is deployed with its own KV (2026-11-18); check each state's `listsApi`
      points at it (not albany-lists).
-     Once the domain is on Cloudflare, route statebilltracker.org/lists/*, /admin/* and /manage to the Worker (or give it
-     a custom domain), point every `listsApi` there, and tell the owner the admin page's new address,
-     statebilltracker.org/manage (until then https://state-lists.lists-worker.workers.dev/manage).
+     Done 2026-12-01: statebilltracker.org/manage and /admin/* are routed to the Worker (lists_worker/wrangler.toml; not
+     /lists/*, where the site's own /lists/edit/ is); every `listsApi` still uses the workers.dev address, which stays.
   6. Check every state's pages once more (test/crawl.js) and republish the private NJ Claude copy.
   8. Uptime alerts (the owner sets them up with Claude's help, not before launch): UptimeRobot (free) with
      statebilltracker@gmail.com, monitoring https://statebilltracker.org/ and the lists Worker's /health address.

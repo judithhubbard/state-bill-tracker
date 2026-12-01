@@ -15,11 +15,6 @@ in CLAUDE.md's launch checklist.
      has it (data/az/<year>), else run fetch_azleg once there.
   4. Merge, one at a time and each checked: Arizona "What it does" from bill text; Minnesota's first-screen titles.
   5. New York 2015-16 older years (below).
-- **The lists admin page at statebilltracker.org/manage** (launch checklist item 5, missed at launch; found 2026-12-01):
-  it still lives only at state-lists.lists-worker.workers.dev/manage (statebilltracker.org/manage answers 404). Add a route
-  on the statebilltracker.org zone sending /manage* and /admin/* (not /lists/*: the site's own /lists/edit/ is there) to
-  the state-lists Worker (lists_worker/wrangler.toml, deployed by workers.yml); the token may need "Zone: Workers Routes:
-  Edit". Waiting on the owner's go-ahead.
 - **Minnesota: the first screen shows two bills without titles** (fixed 2026-12-01: the test was wrong, not the site; test/ports_check.js now sorts by the latest step as the page and build do; MN, NE, VA pass. Found by test/ports_check.js: "2 of the
   list's first 100 bills have no title in the list part (first: HF2133)"): build_data.py's first rows and tracker.html's
   first sort disagree for Minnesota. An agent is on it; check other states too.
@@ -319,6 +314,7 @@ in CLAUDE.md's launch checklist.
 
 ## Done recently (moved out of "Open now"; details in the notes each names)
 
+- The lists admin page at statebilltracker.org/manage (launch checklist item 5): routes /manage and /admin/* on the zone to the state-lists Worker (lists_worker/wrangler.toml; the token got "Zone: Workers Routes: Edit" 2026-12-01); the workers.dev address stays for every state's listsApi.
 - Older history (2015-2022): written and checked against official or press totals in every state (states/LIGHT.md has each); gaps left are New York 2015-16 and Wisconsin 2019-22 (Open now).
 - Coverage audit gaps (2026-11-26 report): done 2026-12-01; roll calls named (KS, MT from journals), contacts, NJ veto dates, voice-vote wording (Congress, NH). Not doable from the record: voice votes in WI, ME, MA, VT (their histories never say so). Off the list by the owner's decision.
 - South Carolina's members: party and office from the 127th's own list and pages, else the Election Commission's candidate records (2026-12-01; states/sc/NOTES.md). Left: 18 representatives-elect wait for the House to assign offices.
