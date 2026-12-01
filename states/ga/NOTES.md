@@ -104,3 +104,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   2015-2021 wait to be written again on GitHub (delete data/ga/light_2015/2017/2019/2021 in git, then `gh workflow run
   light-history.yml -f state=ga`).
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** `differ_of()` (agreed()'s reading of the codes: a last passage "By Substitute" or "As Amended", or "Agreed ... Amend or Sub As Amended", with no plain agreement, recession, or report adopted by both); `conf` from "Conference Committee Appointed" and reports. 49 in 2023-24 (5 in conference), 51 in 2025-26 (0); checked HB 126, HB 273 ("CONCURRED" as amended by the House) of 2023, HB 182 of 2025.
+
+- **Older years left at the governor's desk, settled (2026-11-30):** 2019: SB 7, neither signed nor vetoed (the governor's 2019 veto statements; by hand). states/ga/light.py's settle(), kept in states/ga/light_outcomes_<session>.json (states/light_settle.py; states/LIGHT.md).

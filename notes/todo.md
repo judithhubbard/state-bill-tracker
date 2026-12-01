@@ -97,11 +97,15 @@ in CLAUDE.md's launch checklist.
   states/fl/NOTES.md; Arkansas done 2026-11-29 with `TRENDS_KIND`, regular sessions only; DC checked again, still empty:
   notes/trends.md.)
 - **Older years: outcomes and topics missing (scanned 2026-11-30, every light file):**
-  - Bills left "on the governor's desk" in finished sessions (a finished session should have none): TX 2019 132,
-    VA 2017 63, MA 2021-22 62, MA 2017-18 36, MI 2019-20 23, NE 2019-20 14, DC 2017 12, MA 2019-20 10, AR 2021 9, DC 2015 9,
-    MI 2017 8, VA 2021 8, NE 2021 7, NE 2017 6, MN 2015 6, and a few elsewhere. Settle each from the state's own record,
-    as Iowa's Disposition of Bills and Massachusetts's session laws did for 2015-16 (states/ia/light.py, states/ma/light.py):
-    session laws, chapter lists, veto lists, bill pages.
+  - Bills left "on the governor's desk" in finished sessions: done 2026-11-30, about 430 bills in 21 states settled from
+    each state's own record (states/light_settle.py, `states/light.py --settle`; states/LIGHT.md, "Bills left at the
+    governor's desk, settled"). Still at the desk, the official record silent: Alabama's HB 227 of 2016 (Executive
+    Amendment, concurred), SB 377 and SB 392 of 2018, SB 323 of 2022 (ALISON: "Enrolled" or "Executive Amendment", no Act
+    number or governor's line; searched the governor's newsroom and the web for an Act number or veto: none found). Next
+    try: the Acts of Alabama volumes (Legislative Services) or the Secretary of State's acts, if they're online.
+  - Laws undercounted in Open States' files, found on the way: Massachusetts 2019-20 has 260 laws (the session laws name
+    541 chapters; a committee's new draft is filed under the original number, so join through each bill's history, as
+    convert.py does); not yet checked: Michigan 2017-18 (617 laws), Minnesota 2017-18 (182), Texas 2019 (1,373 + 6 pairs).
   - Bills with no topic: a third or more in IL 2015-19 (about 40%), MA 2017-22 (40%), CO 2017-22 (about 50%), AR and AZ
     (about 33%), MN 2015-16 (31%); 15-30% in many others. Their committee names (often renamed since) aren't in the
     states' COMMITTEE_TOPICS tables, and title words catch only some. Topics feed Statistics and the topic filters there.

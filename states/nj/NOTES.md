@@ -45,3 +45,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   bills read once), into the light files' `what`. Sample (2014, the first 470 bills): issue matches 68 -> 86. Run:
   `gh workflow run light-history.yml -f state=nj -f what=true` (about 45-70 minutes a session locally; allow 2-3 hours a
   session from GitHub; resumes across runs).
+
+- **Older years left at the governor's desk, settled (2026-11-30):** 2014-15: A3981, A3984, A3985 pocket vetoed ("CV PBH NO ACTION" in DB2014, by hand). states/nj/light.py's settle(), kept in states/nj/light_outcomes_<session>.json (states/light_settle.py; states/LIGHT.md).

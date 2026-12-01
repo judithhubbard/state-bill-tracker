@@ -164,3 +164,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   2026-11-30: 6 requests). 2023's list answered HTTP 500 three times that day (2023 isn't shown yet); the GitHub run tries
   again daily. data_check's CHAPTER_GAPS no longer excuses Arizona.
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** the second house's committee amended it ("DPA") and the first hasn't passed it again since, or its final vote on the changes failed (HB 2022 of 2024). No conference lines in the records read. 25 in 2024 (Open States: its house attribution is rough, e.g. HB 2006's three "PASSED SENATE" lines), 21 in 2025; checked HB 2022, HB 2006 of 2024, SB 1048 of 2025.
+
+- **Older years left at the governor's desk, settled (2026-11-30):** 2018-22's 4 laws from apps.azleg.gov (four requests, by hand). states/az/light.py's settle(), kept in states/az/light_outcomes_<session>.json (states/light_settle.py; states/LIGHT.md).

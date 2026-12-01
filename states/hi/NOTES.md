@@ -114,3 +114,5 @@ The owner asked for direct access to capitol.hawaii.gov's bill records through t
 login to its GLPI ticket system; the request is ticket 10584:
 https://senatehelp.capitol.hawaii.gov/front/ticket.form.php?id=10584, log in at https://senatehelp.capitol.hawaii.gov/). No answer as of 2026-11-24; replies arrive in the ticket.
 Record any answer in notes/data-requests.md.
+
+- **Older years left at the governor's desk, settled (2026-11-30):** 2015-16: LegiScan's "(ConAm)" bills tagged as constitutional amendments (SB 143, SB 2554 were at the desk). states/hi/light.py's settle(), kept in states/hi/light_outcomes_<session>.json (states/light_settle.py; states/LIGHT.md).

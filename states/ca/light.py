@@ -27,3 +27,11 @@ def fetch(session, data):
         return False
     # (save() writes into the folder of the session its bill table names.)
     return F.save(url, parsedate_to_datetime(h[1]).isoformat()) == session
+
+
+# SB 492 and SB 1444 of 2015-16, which the converter leaves at the governor's desk: recalled ("Returned by the Governor at
+# the request of the Senate", then held at the desk or ordered to the inactive file), so the Senate's last passage didn't
+# stand and they died; from the complete bill histories, by hand, into states/ca/light_outcomes_2015.json
+# (states/light_settle.py's kept()).
+from states import light_settle as _LS
+settle = _LS.kept("ca")

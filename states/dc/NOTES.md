@@ -171,3 +171,5 @@ Started 2026-11-22. Shared conventions, the data traps list and the site's code 
   is whole: `lims_source.available()`), and the at-large seat letters.
 - **Front page:** a tile below Maryland ([5, 8], the usual tile-map spot), named "District of Columbia"; party control
   colors it like a state (Council and Mayor both Democratic: blue, with a supermajority ring, 11 of 13).
+
+- **Older years left at the governor's desk, settled (2026-11-30):** 2015, 2017, 2021's 25 bills from LIMS bulk data (one request a Council Period). states/dc/light.py's settle(), kept in states/dc/light_outcomes_<session>.json (states/light_settle.py; states/LIGHT.md).

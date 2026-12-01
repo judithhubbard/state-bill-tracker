@@ -1,0 +1,22 @@
+{
+ "bills": {
+  "HB130": {
+   "passedA": true,
+   "passedS": false,
+   "stage": 2,
+   "why": "Current Location: Conference Committee; '[41] PASSED/S (37-0) [46] h/fld cncr [51] s/fld recede- CC' (the houses never agreed)"
+  },
+  "HB379": {
+   "day": "",
+   "stage": 6,
+   "why": "Current Location: Vetoed; '[39] PASSED/S (39-0)- VETO.'; Vetoed by Governor (Governor's Message)"
+  },
+  "SB159": {
+   "passedA": false,
+   "passedS": true,
+   "stage": 2,
+   "why": "Current Location: Died; '[50] PASSED/H (36-32) API.' (the House's amended version never agreed to by the Senate)"
+  }
+ },
+ "source": "each bill's page on www.nmlegis.gov (Legislation?chamber=..&legType=B&legNo=..&year=..: Current Location and the ActionText); read 2026-11-30"
+}

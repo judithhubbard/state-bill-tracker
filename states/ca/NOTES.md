@@ -57,3 +57,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
     latest version is marked and that left a committee, 84% went to Appropriations (3,079 of 3,671 in 2023-24; 2,818 of
     3,390 in 2025-26); unmarked, 22-28%. About three quarters of those that went were put on the suspense file, so the
     line says "Appropriations", not "the suspense file". (Example: AB1745 of 2026, in Transportation.)
+
+- **Older years left at the governor's desk, settled (2026-11-30):** 2015-16: SB 492 and SB 1444, recalled from the governor and dropped (the complete bill histories; by hand). states/ca/light.py's settle(), kept in states/ca/light_outcomes_<session>.json (states/light_settle.py; states/LIGHT.md).

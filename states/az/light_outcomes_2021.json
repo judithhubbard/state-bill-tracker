@@ -1,0 +1,11 @@
+{
+ "bills": {
+  "HB2053": {
+   "chapter": 447,
+   "day": "2021-07-10",
+   "stage": 5,
+   "why": "GovernorAction Without Signature, chapter 447"
+  }
+ },
+ "source": "apps.azleg.gov (with the webmaster's permission, states/az/NOTES.md): GET /api/Bill/?billNumber=..&sessionId=..&verbose=true, its GovernorAction, GovernorActionDate and ChapterNumber; read 2026-11-30, four requests ten seconds apart"
+}

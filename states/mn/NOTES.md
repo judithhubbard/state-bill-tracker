@@ -117,3 +117,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 - **Contacts (2026-11-30):** every member's phone and page from the member lists; five representatives have no email
   there (Dippel, Finke, Keeler, Lee, Rarick) and their House pages offer only the House's email form, so contacts.py
   gives them that form (`HOUSE_FORM`, /members/emailform/<id>).
+
+- **Older years left at the governor's desk, settled (2026-11-30):** 2015 and 2017's 9 bills from the Revisor's bill status records. states/mn/light.py's settle(), kept in states/mn/light_outcomes_<session>.json (states/light_settle.py; states/LIGHT.md).

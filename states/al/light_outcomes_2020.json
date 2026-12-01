@@ -1,0 +1,10 @@
+{
+ "bills": {
+  "HB366": {
+   "day": "",
+   "stage": 6,
+   "why": "currentStatus 'Died in the Basket' (delivered May 8, 2020, the session's last day, and not signed: a pocket veto)"
+  }
+ },
+ "source": "ALISON (alison.legislature.state.al.us/graphql): the bill's currentStatus, read 2026-11-30"
+}

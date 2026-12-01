@@ -108,3 +108,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   appointed) follows. Decided per bill before twins are joined, so a pair each passing its own house stays unmarked (HB 1852
   / SB 1451 of 2021). 2021 29 (23 in conference), 2023 20 (14), 2025 8 (4). E.g. HB 4233 of 2025: the Senate passed it
   amended May 29, a House point of order sent it back May 30, and the session ended.
+
+- **Older years left at the governor's desk, settled (2026-11-30):** 2019's 132 bills from the FTP's bill histories (all local bills whose "Transmitted to the Governor" is the local-bill notice; none reached the governor). states/tx/light.py's settle(), kept in states/tx/light_outcomes_<session>.json (states/light_settle.py; states/LIGHT.md).
