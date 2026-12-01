@@ -30,32 +30,6 @@ in CLAUDE.md's launch checklist.
   panel says "The person who shared this opposes it." and suggests that side). Left: the Function's fallback page (billPage)
   passes the side on by a small script; the watchlist's shared lists (/list/) already carry sides ("-"). Watch the
   "bill-link-copied/side" event count before doing more.
-- **Passed both houses in different versions, the harder states** (2026-11-29): `differ` (the house whose changes the
-  other must agree to) and `conf` (a conference committee asked for since) are set for Congress, New Jersey, California
-  and, since 2026-11-29, SC, KS, LA, WV, AL, FL, HI, KY, NM, PA, GA, MA, AZ, ID, MT, ND, DE and the LegiScan states (TN,
-  OK, RI, VT, ME: states/legiscan_convert.py's `work_out()`, Maine's `differs()`); each state's NOTES.md has its wordings
-  and counts. Also done (2026-11-29, later): the states that reach stage 3 only on enrollment, OR, NC, CO, CT, UT, MD, IL,
-  AR, WI, WY, VA, MO, MS, NH, NV, AK, MN, IA, SD, IN, each from its own history wording (the second house's amended
-  passage or its message back, the first house's concurrence or refusal, conferences), the twin states MD, VA and MN per
-  bill (MD's own ThirdReadingActionOppositeHouse, VA's own history before twins are joined, MN's lead number's
-  `work_out()`). What their LOOK lines still list: pairs each passing its own house (MD 7, VA 2, correctly unmarked), and
-  IL's HB 3005 of 2025 ("House Concurs", then the sponsor's motion to reconsider, pending: left unmarked on purpose,
-  states/il/NOTES.md). Done 2026-11-30: AR's HB 1934 of 2025 (a failed sounding of the ballot undoes the Senate's passage;
-  data_check now fails on that trap), NC's S 378 and S 405 of 2025 (the House's committee substitute, "Reptd Fav Com
-  Substitute": marked as the House's version), CT's HB 5125 of 2026 ("SENATE RECONSIDERED", "MATTER PASS RETAINED": passed
-  the House only), MD's SB 623 of 2026 ("Concurred" but never passed again: the House's version). Still to do:
-  - Texas: done 2026-11-30 from its codes (the first house's 806 "Senate/House passage as amended reported"; conference
-    codes 715-728): 2021 29 (23 in conference), 2023 20 (14), 2025 8 (4). Its twin records are done too (checked
-    2026-12-01): differ/conf are set per bill before twins are joined, and the bill that got further (both houses, a
-    conference, a mark) leads the joined record, whose differ/conf are its own; a pair each passing its own house stays
-    unmarked (as Alabama's HB 602 of 2025 and Rhode Island's H 7053 of 2024).
-  - Arizona: done 2026-12-01 (states/az/NOTES.md). 2025-26 from apps.azleg.gov's own actions (the Committee of the Whole's
-    and an additional one's "DPA", concurrence and final votes, conferees and their report, reconsiderations, a house taking
-    a passed bill back), agreeing bill for bill with the Legislature's final dispositions: 2025 20 marked (19 before), 2026
-    19 (21), none in conference (all 7 conference bills reached the governor). 2023-24 (Open States, no such lines) settled
-    from the final dispositions in apps.azleg.gov's bill list: 2023 6 (1 in conference; 9 before), 2024 17 (25 before), and
-    11 bills shown as passed both houses now passed one; seven checked against the official records.
-  data_check's LOOK line counts each state's unmarked ones.
 - **"Every version's summary" link for states** (2026-11-29): `STATE.summaryLink(b)` puts a quiet link under "What it
   does". Done: Congress; California (billAnalysisClient.xhtml, bills heard in committee); Texas (BillLookup/Text.aspx, when
   "What it does" is from a bill analysis); North Carolina (/Legislation/Bills/Summaries/<session>/<H4>, when it's the staff's
@@ -330,6 +304,7 @@ in CLAUDE.md's launch checklist.
 
 ## Done recently (moved out of "Open now"; details in the notes each names)
 
+- Passed both houses in different versions (`differ`/`conf`): every state, Arizona last (2026-12-01, from apps.azleg.gov's actions and final dispositions; 21 wrong marks of 2023-24 fixed); Texas's twin records checked (each state's NOTES.md).
 - New Mexico's older history (2015-22) rewritten with the coded ActionText and committee names (2026-12-01); 2017's 15 bills left at the governor's desk settled from the ActionText (e304a0c).
 - Trends: New Mexico re-picked with 2015-26 (five subjects, Trends shows; 2026-12-01); Florida and Arkansas 2026-11-29; DC still empty (notes/trends.md).
 - The governor's deadline under "Not yet sent to the governor", every state, DC and Congress (`waitingLine(live)` in each profile.js, from the constitution; dates only when fixed by law or in `dated`; 2026-11-30, ab70141).
