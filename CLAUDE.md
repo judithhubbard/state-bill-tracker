@@ -881,7 +881,8 @@ notes before changing its code. Shared notes on the LegiScan states are in state
   chairAsk(); a committee meeting counts only for its own house (VA's House and Senate Privileges and Elections). One house
   in committee: as before.
 - **Identical House and Senate bills as one record (Virginia 2026-11-26; Texas, Maryland, Florida, Alabama 2026-11-29;
-  Iowa, Washington, Missouri, Hawaii, Kansas, South Carolina, Mississippi, Kentucky, Indiana, West Virginia 2026-11-30):**
+  Iowa, Washington, Missouri, Hawaii, Kansas, South Carolina, Mississippi, Kentucky, Indiana, West Virginia 2026-11-30;
+  Wisconsin 2026-12-01):**
   `states/twins.py` (choose(), merge_twins(), merged(), same_title_pairs(), pair_up(), same_words()) joins a pair the state's own record names: TX's
   companions field ("Identical", both ways, one partner each), MD's CrossfileBillNumber, FL's substitution lines and
   "companion bill(s) passed, see", AL's companionInstrumentNbr, IA's substitution and "attached to companion" lines (both
@@ -916,7 +917,12 @@ notes before changing its code. Shared notes on the LegiScan states are in state
   the same introduced official title, and no later retitling (a rule bill made its agency's bundle, SB 31 of 2024):
   174/211/174/210, read 49/50 before the retitle test (that miss), then 50/50 + 15/15 of 2023. PA measured and left
   unpaired: its titles name the sections amended, not what a bill does, and 7 of 21 same-title pairs read against their
-  introduced texts differ (HB 180 / SB 180 of 2023, two different free-meals bills; states/pa/NOTES.md). The further bill leads; both numbers answer. "twinLaws" (a law
+  introduced texts differ (HB 180 / SB 180 of 2023, two different free-meals bills; states/pa/NOTES.md). **Wisconsin
+  (2026-12-01):** same_words() on the relating clause (`lower="A"`: Assembly numbers), refused unless the pages name each
+  other under "See also" (the LRB's companion link, fetch.py's seeAlso) and the whole titles (statutes changed) and LRB
+  analyses as introduced are the same word for word; plus "See also" pairs of a clause three or four bills share:
+  1,092 pairs of 2023-24 and 1,152 of 2025-26 (20 named pairs whose drafts differ left apart: SB 1027 / AB 1049 of 2025,
+  60 days and 90), read 50/50; history lines now sorted by day (states/wi/NOTES.md). The further bill leads; both numbers answer. "twinLaws" (a law
   that is two chapters), "twinVetoes", outcomes()' seventh count (pairs; the odds note says so where no pair both became
   law). Light history: MD and TX paired by title; FL by its Open States actions' substitution lines (states/fl/light.py,
   2026-11-29, checked against 2024-25's converter pairs) and AL by the converter's own field (both files rewritten

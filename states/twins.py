@@ -201,14 +201,15 @@ def kind_of(r):
     return ("const" in (r.get("topics") or ()), re.sub(r"\d+", "", r["nums"][0])[1:])
 
 
-def same_words(state, session, recs, index, texts, days=SAME_DAYS, check=None):
+def same_words(state, session, recs, index, texts, days=SAME_DAYS, check=None, lower="H"):
     """The records and index with each pair of identical bills as one record (Kansas and South Carolina, 2026-11-30;
     Hawaii's twins() is the same rule with a second branch and its own year test). texts: number -> the bill's own words
     (its official title), or None to leave it out. A pair is one House and one Senate record of one kind whose words are
     the same (spacing, case and punctuation aside) and the only two of the session that are, introduced ("first") within
     `days` of each other (the other house filing the same bill months later, South Carolina's H 4802 of December 2025 for
     S 233, is the same idea again, not a pair); check(h, s), when given, may refuse a pair; then choose()'s rules (never
-    two that reached the governor with different results, nor two laws whose words differ). STATS gets the counts."""
+    two that reached the governor with different results, nor two laws whose words differ). lower: the letter the lower
+    house's numbers start with (Wisconsin's Assembly, "AB"). STATS gets the counts."""
     from datetime import date
     norm = lambda t: re.sub(r"[^a-z0-9]", "", (t or "").lower())
     by = {}
@@ -219,7 +220,7 @@ def same_words(state, session, recs, index, texts, days=SAME_DAYS, check=None):
     st = {"pairs": 0, "apart": 0, "other time": 0, "refused": 0}
     cands = []
     for rs in by.values():
-        hs, ss = [r for r in rs if r["nums"][0][0] == "H"], [r for r in rs if r["nums"][0][0] == "S"]
+        hs, ss = [r for r in rs if r["nums"][0][0] == lower], [r for r in rs if r["nums"][0][0] == "S"]
         if len(hs) != 1 or len(ss) != 1:
             continue
         h, s = hs[0], ss[0]

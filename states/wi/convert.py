@@ -328,6 +328,7 @@ def load_session(session):
         return name
 
     files = glob.glob(os.path.join(folder(session), "bills", "*.json"))
+    clauses = {}
     fetched = datetime.fromtimestamp(max(os.path.getmtime(f) for f in files), ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M")
     texts, recs, index = {}, [], {}
     for f in sorted(files, key=lambda f: (os.path.basename(f)[0], int(re.sub(r"\D", "", os.path.basename(f)) or 0))):
@@ -338,6 +339,14 @@ def load_session(session):
             continue
         origin = p[0]
         steps = [(h.get("date") or "",) + decode(h) + (text(h.get("action")), h) for h in b.get("history") or []]
+        # By day, the page's order kept within a day (2026-12-01): a few pages list a line a day or more after a later
+        # one ("Public hearing held" 5-2-2023 after a coauthor added 6-8-2023, AB 11 of 2023-24; Senate lines
+        # "Report without recommendation" 3-27-2025 before "Placed on calendar" 3-26, SB 46 of 2025-26).
+        day = ""
+        for i, s in enumerate(steps):
+            day = s[0] or day
+            steps[i] = (day, i) + s
+        steps = [s[2:] for s in sorted(steps)]
         # "Report approved by the Governor with partial veto": a law with parts vetoed (the page's partlyVetoed()).
         partial = any(re.search(r"partial veto", s[3], re.I) for s in steps)
         if partial:
@@ -490,9 +499,98 @@ def load_session(session):
         }
         index[p] = len(recs)
         recs.append(rec)
+        clauses[p] = {"relating": relating, "seeAlso": see_also(b), "title": text(b.get("title")), "analysis": " ".join(analysis)}
+    recs, index = twins(session, recs, index, clauses)
     json.dump(texts, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
+
+
+
+# ---- Identical bills as one record (2026-12-01, the owner: as Kansas's and South Carolina's, states/twins.py's
+# same_words()). Nearly every Wisconsin bill is filed in both houses: the Legislative Reference Bureau drafts the
+# companion beside it, and each bill's page names it under "See also" (fetch.py's seeAlso: "2025 Senate Bill 18"; one
+# link on 93-95% of bills, the companion only, never another bill on the subject: of four bills "relating to: payday
+# loans" in 2023-24, AB 261 names SB 259 and AB 883 names SB 832). A pair is one Assembly and one Senate bill of one kind
+# whose relating clauses (the official title's "Relating to: ...", "(FE)" aside) are the same word for word and the only
+# two that are, introduced within 60 days of each other (TW.same_words()), and
+# - whose pages name each other under "See also" (every such pair in 2023-26 does),
+# - whose whole official titles, with the statutes they change, are the same (AB 452 / SB 437 of 2023-24, two drafts of
+#   a child sexual abuse prevention bill, change different paragraphs of 118.019), and
+# - whose LRB analyses, as introduced, are the same word for word (quotes, spacing, the bill's own number and the fiscal
+#   estimate note aside; Legislative Council bills have none). Companion drafts can differ in a word that matters: SB
+#   1027 / AB 1049 of 2025-26, 60 days and 90; SB 268 / AB 273 of 2023-24, one also raising cigarette penalties; SB 522 /
+#   AB 519 of 2025-26, "permits" and "requires". About 1% of the named pairs differ so and stay apart.
+# Then the same for a clause three or four bills share, when the pages name each other and the rest holds (AB 261 /
+# SB 259 above), and choose()'s rules: never two that reached the governor with different results, nor two laws whose
+# words differ.
+def see_also(b):
+    """The bill's "See also" links -> {"SB18", ...} (this session's proposals)."""
+    out = set()
+    for x in b.get("seeAlso") or []:
+        m = re.search(r"/proposals/([a-z]+\d+)$", x.get("href") or "")
+        if m:
+            out.add(m.group(1).upper())
+    return out
+
+
+FISCAL_NOTE = re.compile(r"For further information see the (?:state(?: and local)?|local) fiscal estimate, which will be "
+                         r"printed as an appendix to this bill\.", re.I)
+
+
+def _flat(t, *own):
+    """Words only, for comparing two texts: the bill's own numbers ("AB153,2,59" in an analysis) and the fiscal estimate
+    note left out."""
+    t = FISCAL_NOTE.sub("", t or "").lower()
+    for p in own:
+        t = re.sub(rf"\b{p.lower()}\b", "#", t)
+    return re.sub(r"[^a-z0-9#]", "", t.replace("(fe)", ""))
+
+
+def twins(session, recs, index, raw):
+    from datetime import date
+    from states import twins as TW
+    words = TW.words_of(recs, index)  # (each bill's own, before any pair is joined)
+
+    def same(h, s):
+        a, b = raw[h], raw[s]
+        return (s in a["seeAlso"] and h in b["seeAlso"] and _flat(a["title"]) == _flat(b["title"])
+                and _flat(a["analysis"], h) == _flat(b["analysis"], s))
+    recs, index = TW.same_words("wi", session, recs, index, {p: x["relating"] for p, x in raw.items()},
+                                check=same, lower="A")
+    # (A clause more bills share: the pair the pages name, still introduced within 60 days.)
+    kind = lambda p: re.sub(r"\d+", "", p)[1:]
+    day = lambda p: date.fromisoformat(recs[index[p]]["first"][:10])
+    single = lambda p: len(recs[index[p]]["nums"]) == 1
+    shared = {}
+    for p, x in raw.items():
+        shared[_flat(x["relating"])] = shared.get(_flat(x["relating"]), 0) + 1
+    cands, refused = set(), 0
+    for p, x in raw.items():
+        for q in x["seeAlso"]:
+            if (p[0] == "A" and q[:1] == "S" and q in raw and p in raw[q]["seeAlso"] and shared.get(_flat(x["relating"]), 0) > 2
+                    and _flat(x["relating"]) == _flat(raw[q]["relating"]) and kind(p) == kind(q)
+                    and single(p) and single(q) and abs((day(p) - day(q)).days) <= TW.SAME_DAYS):
+                if same(p, q):
+                    cands.add((p, q))
+                else:
+                    refused += 1
+    info = {r["nums"][0]: (r["stage"], (bool(r["passedS"]) + bool(r["passedA"]), bool(r.get("conf")), bool(r.get("differ")),
+                                        len(r["vers"][0]["actions"]))) for r in recs}
+    pairs = TW.choose(sorted(cands), info, TW.words_of(recs, index))
+    st = TW.STATS.setdefault(("wi", session), {})
+    st["shared clause"], st["shared clause, refused"] = len(pairs), refused
+    if len(cands) > len(pairs):
+        st["shared clause, apart"] = len(cands) - len(pairs)
+    if pairs:
+        recs, index = TW.merged(recs, pairs)
+    # (Pairs whose titles and analyses share almost no words: a sign a link or a record is wrong.)
+    unlike = [f"{r['nums'][0]}/{r['nums'][1]}" for r in recs if len(r["nums"]) == 2
+              and TW.alike(words[r["nums"][0]], words[r["nums"][1]]) < TW.UNLIKE_LOOK]
+    if unlike:
+        st["unlike"] = f"{len(unlike)}, e.g. {', '.join(unlike[:4])}"
+    return recs, index
+
 
 
 def agendas(session):

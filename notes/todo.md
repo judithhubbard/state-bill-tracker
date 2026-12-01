@@ -288,9 +288,10 @@ in CLAUDE.md's launch checklist.
   year is skipped (SF 2511 of 2026, the liquor omnibus, from a 2025 summary). Left: bills
   marked only by a law's list, a summary or PART_OF have no day, so no news (status words only); a summary saying a bill
   went into one that isn't a law isn't read (only history lines).
-- **Twin bills in other states** (next, measured 2026-12-01: Wisconsin, about 800 undecided same-title pairs this session,
-  then Illinois (850, title and synopsis identical) and Massachusetts (about 770), then MI, NC, AK; each read on 50 pairs
-  first; waiting on the owner's go-ahead. Virginia 2026-11-26; TX, MD, FL, AL done 2026-11-29; IA, WA, MO, HI, KS, SC, MS, KY,
+- **Twin bills in other states** (next: Illinois (850, title and synopsis identical) and Massachusetts (about 770), then
+  MI, NC, AK; each read on 50 pairs first; waiting on the owner's go-ahead. **Wisconsin done 2026-12-01** (same_words()
+  on the relating clause, with "See also" both ways, the same whole title and the same LRB analysis: 1,092 and 1,152
+  pairs, 50/50 read; states/wi/NOTES.md). Virginia 2026-11-26; TX, MD, FL, AL done 2026-11-29; IA, WA, MO, HI, KS, SC, MS, KY,
   IN, WV 2026-11-30: states/twins.py, each state's NOTES.md; FL's and AL's light files rewritten and paired 2026-11-29/30).
   **MS, KY, IN, WV done 2026-11-30** with same_words() and each state's guard (MS long titles; KY original-version summary
   plus title, placeholders out; IN introduced digests, vehicles out; WV "SIMILAR TO" both ways plus the same introduced

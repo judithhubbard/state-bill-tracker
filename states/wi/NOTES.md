@@ -86,3 +86,27 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** the first house's "Received from Assembly amended and concurred in as amended, Assembly Amendment 1 adopted" (or the second house's own "Read a third time and concurred in as amended" when that line is missing, SB 134 of 2023-24) with no concurrence in those amendments since; `conf` from a committee of conference (none). 2 in 2023-24, 2 in 2025-26. And "Assembly Substitute Amendment 1 nonconcurred in" no longer reads as concurred (SB 179 of 2025-26). Checked: SB 134 and SB 402 of 2023, SB 179 of 2025.
 - **Contacts (2026-11-30):** email, Madison phone and website from the member lists. A member with no website (Kirsch,
   Rivera-Wagner, Taylor in 2025-26) links to their page on docs.legis.wisconsin.gov (/<year>/legislators/<house>/<id>).
+- **Identical Assembly and Senate bills as one record (2026-12-01, the owner):** nearly every Wisconsin bill is filed in
+  both houses, drafted together by the LRB, and each bill's page names its companion under "See also" (fetch.py's
+  `seeAlso`; one link on 93-95% of bills, the companion only: of four bills "relating to: payday loans" in 2023-24, AB 261
+  names SB 259 and AB 883 names SB 832). `twins()` in convert.py: states/twins.py's `same_words()` on the relating clause
+  ("(FE)" aside; `lower="A"`, as the Assembly's numbers start with A): one Assembly and one Senate bill of one kind, the
+  only two with that clause, introduced within 60 days, and (`check`) their pages name each other, their whole official
+  titles (the statutes they change) are the same, and their LRB analyses as introduced are the same word for word (quotes,
+  spacing, the bill's own number and the fiscal estimate note aside; Legislative Council and JCRAR bills have none, so the
+  titles decide). Then the "See also" pairs of a clause three or four bills share, by the same test. Then `choose()`'s rules.
+  Counts (local copy, 2026-12-01): 2023-24 1,092 pairs (1,084 + 8 of a shared clause; 12 introduced over 60 days apart;
+  8 named pairs refused; 1 left apart by choose()), 2025-26 1,152 (1,124 + 28; 9 apart in time; 12 refused); no pair both
+  became law or both vetoed (Wisconsin passes one of the two); none "unlike". Refused because the drafts differ: AB 452 /
+  SB 437 of 2023 (different paragraphs of 118.019, a different child sexual abuse prevention requirement), AB 567 / SB 685
+  (the Senate's adds juror notices), SB 268 / AB 273 (one also raises cigarette penalties), AB 176 / SB 211, SB 1027 /
+  AB 1049 of 2025 (60 days and 90), SB 522 / AB 519 ("permits" and "requires" a guardian ad litem), AB 457 / SB 455, and
+  others differing in a word or a quote mark. Measured before the analysis test: every same-clause pair within 60 days
+  named each other (1,073 and 1,121), and 22 of 2,263 had analyses that differed. Read: 50 random pairs (25 a session,
+  seed 777) against their analyses, titles and sponsors: 50 the same proposal (49 with identical analyses, AJR 112 /
+  SJR 109 of 2023 with none and the same title; sponsors of one party, or the same bipartisan group). A
+  pair each passing only its own house (AB 621 / SB 589 of 2023-24) stays at "Passed one house" with no "differ" mark
+  (data_check's "at stage 2 with both houses' passage and no mark" LOOK lists it).
+  Histories are now sorted by day, the page's order kept within a day: about 1% of pages list a line before an earlier
+  one ("Public hearing held" 5-2-2023 after a coauthor added 6-8-2023, AB 11 of 2023-24); with half as many records the
+  out-of-order check would have failed. No count changed.
