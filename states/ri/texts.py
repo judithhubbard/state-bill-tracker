@@ -17,8 +17,9 @@ from datetime import date, timedelta
 HERE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
-from states.ri import light as RL
 from states.ri import profile as P
+# (states/ri/light.py, the older years' reader, is imported only when downloading, in main(): convert.py imports this file
+# for read(), and light.py brings legiscan.py, which Rhode Island's build doesn't otherwise read: state_hash.py.)
 
 PATH = os.path.join(P.DATA, "texts_raw.json")
 RETRY_DAYS = 7
@@ -56,6 +57,8 @@ def queue(cache, today):
 
 
 def main(argv):
+    global RL
+    from states.ri import light as RL
     minutes = 5.0
     if "--minutes" in argv:
         minutes = float(argv[argv.index("--minutes") + 1])

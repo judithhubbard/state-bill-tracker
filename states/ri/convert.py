@@ -247,8 +247,9 @@ class RhodeIsland(L.Rules):
         # (2026-11-30), else LegiScan's one-line description.
         global _EXPLAINED
         if _EXPLAINED is None:
-            from states.ri import texts as RT
-            _EXPLAINED = RT.read()
+            # (Read here, not through states/ri/texts.py: that downloader's imports reach legiscan.py, which the build
+            # doesn't otherwise read, test/cache_key_check.py.)
+            _EXPLAINED = L.read_json(os.path.join(P.DATA, "texts_raw.json"), {}) or {}
         year = str((b.get("session") or {}).get("year_start") or "")
         num = L.number(b.get("bill_number") or "")
         text = (_EXPLAINED.get(year) or {}).get(num) or ""
