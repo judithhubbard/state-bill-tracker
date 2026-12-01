@@ -5452,7 +5452,7 @@ function monthChart(I, t) {
 function sankey(odds, fate, cfate) {
   // (Here the page's own hover box explains the exits' names: their <title>, the browser's, would show it twice.)
   return drawSankey(odds, fate, cfate, { uni: UNI, passedBoth: PASSED_BOTH, exits: STATE.oddsExits, heldLabel: STATE.heldLabel,
-    linked: linkedSessions, exec: EXEC.the, num, esc }).replace(/(<tspan class="term" data-tip="[^"]*">)<title>[^<]*<\/title>/g, "$1");
+    linked: linkedSessions, exec: EXEC.the, num, esc, inStyle: window.SANKEY_IN || "a" }).replace(/(<tspan class="term" data-tip="[^"]*">)<title>[^<]*<\/title>/g, "$1");
 }
 
 // The Statistics switch: the same figures for general bills only (leaving out bills about one place,
