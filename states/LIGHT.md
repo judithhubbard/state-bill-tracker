@@ -494,7 +494,22 @@ official record for each such bill and keeps what it found in `states/<st>/light
 | others, by hand | | 1-4 each | CO 2015 (Digest of Bills), KY 2016 (2016 Acts ch. 134), NJ 2014 ("CV PBH NO ACTION": pocket vetoes), MO 2015-19 (House exports), CT 2018 (governor's Bill Notifications), GA 2019 (governor's veto statements), CA 2015 (bill histories: recalled), OK 2019 (governor's list of overridden vetoes), NM 2015/2022 (bill pages), AZ 2018-22 (apps.azleg.gov), AL 2020-22 | |
 
 Left at the desk: Alabama's HB 227 of 2016, SB 377 and SB 392 of 2018, SB 323 of 2022 (ALISON has no Act number or
-governor's line; no other official record found). Found on the way, not fixed: Open States' Massachusetts files undercount
-laws (2019-20: 260 laws in the file; the session laws name 541 chapters from 468 of the file's bill numbers, but a new
-draft's law is filed under its first number, so the two can't simply be joined); Michigan 2017-18 (617), Minnesota 2017-18
-(182) and Texas 2019 (1,373 + 6 pairs) laws aren't checked against official totals here.
+governor's line; no other official record found). Found on the way then, fixed 2026-12-01 (below): Open States' Massachusetts and Michigan files undercounted laws.
+
+## Laws against the official counts (2026-12-01)
+
+The owner: "if something isn't easy but it is important we need to keep trying." Each state's light laws and vetoes
+against its own official list, and the fix where short (each state's NOTES.md has the details):
+
+| state | session | before (laws / vetoes) | official | after | source and fix |
+|---|---|---|---|---|---|
+| Massachusetts | 2015-16 | 627 / 8 | 641 chapters | 641 / 8 | API session laws by OriginBill (states/ma/light.py `join_laws()`); ch. 334 of 2016 (an initiative) has no bill |
+| Massachusetts | 2017-18 | 481 / 10 (8,190 records) | 629 chapters | 629 / 12 (7,261 records) | the same, plus every non-law bill's history read for vetoes (`vetoes()`); docket filings, orders and study orders dropped (`kept()`, as convert.py) |
+| Massachusetts | 2019-20 | 260 / 2 (15,625 records) | 541 chapters | 541 / 5 (7,530 records) | the same; S2995 (the climate roadmap, pocket vetoed 2021-01-14) and S2990 added as records |
+| Massachusetts | 2021-22 | 460 / 22 | 564 chapters | (in progress: 564 laws once settled; veto sweep running) | the same |
+| Michigan | 2015-16 | 831 / 9 | 832 Public Acts on bills | 832 / 9 | the Public Acts Tables (`_pat_rows()`); LegiScan's HB 4001, not a law, settled from its status file |
+| Michigan | 2017-18 | 617 / 8 | 957 acts, 954 on bills | 954 / 64 | the tables; vetoes from status files of bills that got far (`_sweep()`); 30 records added |
+| Michigan | 2019-20 | 580 / 56 | 580 (178 + 402) | 580 / 56 | chapters filled |
+| Michigan | 2021-22 | 445 / 75 | 445 on bills (167 + 278; 2021 PA 77 an initiative) | 445 / 75 | chapters filled; no new vetoes |
+| Minnesota | 2015-16, 2017-18, 2019-20, 2021-22 | 184 / 5, 182 / 32, 118 / 0, 99 / 0 | the Revisor's session-law lists (vetoed bills get chapters too): regular sessions exactly these | 190 / 5, 189 / 33, 131 / 0, 113 / 0 | first-year special sessions' chapters added as "HFS1" records (`specials()`); 2020's seven special sessions (20 laws) left out (their numbers repeat 2019's); 2017-18 chapters filled |
+| Texas | 2019 | 1,373 / 56 | passed both houses = the FTP's enrolled texts: our 1,429 laws and vetoes are exactly those (1,398 enrolled files; the other 31 are HB 1500-1599, a folder without them) | (in progress) | every law and veto checked against its FTP history (convert.py's codes); lrl.texas.gov not used (its robots.txt bars ClaudeBot) |

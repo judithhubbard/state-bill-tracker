@@ -127,28 +127,34 @@ def settle(session, recs, data):
     if session in LEGISCAN:
         return
     wait = LS.waiting(recs)
-    if not wait:
+    # (Every law and veto too, 2026-12-01: Open States' outcomes checked against the Legislature's own histories. The
+    # 1,429 bills it shows as laws or vetoes are exactly the bills with an enrolled text on the FTP (billtext/html/.../
+    # HB00001F.htm: 1,398, all of them among the 1,429; the other 31 are HB 1500-1599, a folder with no enrolled texts).)
+    decided = [r for r in recs if r.get("stage") in (5, 6) and "const" not in (r.get("topics") or [])]
+    if not wait and not decided:
         return
     known = LS.load("tx", session)
     known["source"] = "the Texas Legislature's bill histories (ftp.legis.state.tx.us/bills/<session>/billhistory/)"
-    todo = [b for r in wait for b in r.get("nums") or [] if b not in known["bills"]]
+    todo = [b for r in wait + decided for b in r.get("nums") or [] if b not in known["bills"]]
     if todo:
         import importlib, os
         from states.tx import profile as P
         folder = os.path.join(data, P.code_of(session), "billhistory")
         os.makedirs(folder, exist_ok=True)
-        for b in todo:
-            m = re.match(r"([HS](?:B|JR))(\d+)$", b)
-            if not m:
-                continue
+        # (Fifty files a connection: one curl a file took about 7 seconds each, most of it the FTP login.)
+        pairs = [(b, re.match(r"([HS](?:B|JR))(\d+)$", b)) for b in todo]
+        pairs = [(b, m) for b, m in pairs if m]
+        for i in range(0, len(pairs), 50):
+            args = []
+            for b, m in pairs[i:i + 50]:
+                if not os.path.exists(os.path.join(folder, f"{m.group(1)} {m.group(2)}.xml")):
+                    args += ["-o", os.path.join(folder, f"{m.group(1)} {m.group(2)}.xml"), history_url(session, b)]
             for attempt in range(4):
-                r = subprocess.run(["curl", "-sS", "--max-time", "120", "-o",
-                                    os.path.join(folder, f"{m.group(1)} {m.group(2)}.xml"), history_url(session, b)],
-                                   capture_output=True)
-                if r.returncode == 0:
+                if not args:
                     break
-                time.sleep(5 * (attempt + 1))
-            time.sleep(0.5)
+                subprocess.run(["curl", "-sS", "--max-time", "600"] + args, capture_output=True)
+                args = [x for j in range(0, len(args), 3) for x in args[j:j + 3] if not os.path.exists(args[j + 1])]
+                time.sleep(5 * (attempt + 1) if args else 0.5)
         C = importlib.import_module("states.tx.convert")
         real = P.DATA
         P.DATA = data
@@ -173,4 +179,8 @@ def settle(session, recs, data):
         got = [known["bills"][b] for b in r.get("nums") or [] if b in known["bills"]]
         if got:
             known["bills"][r["nums"][0]] = max(got, key=lambda o: (o["stage"] in (5, 6), o["stage"]))
-    LS.report("tx", session, recs, LS.apply("tx", session, recs, known))
+    odd = [(r["nums"][0], r["stage"], known["bills"][r["nums"][0]]["stage"]) for r in decided
+           if r["nums"][0] in known["bills"] and known["bills"][r["nums"][0]]["stage"] != r["stage"]]
+    if odd:
+        print(f"tx {session}: {len(odd)} laws and vetoes whose own history says otherwise: {odd[:20]}", flush=True)
+    LS.report("tx", session, recs, LS.apply("tx", session, recs, known, every=True))
