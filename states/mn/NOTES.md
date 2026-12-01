@@ -116,6 +116,17 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   provisions there; earlier, H.F. 1376's reward fund and H.F. 750's license suspension weren't found (a conference can
   drop a provision the House's engrossment had).
 
+- **Older years' bills that went into an omnibus law (2026-12-01):** the light files of 2015-22 carry `partOf` from House
+  Research's summaries of each session's omnibus laws, read by folded.py's own rules: states/mn/light.py's `cited()` (`python3
+  -m states.mn.light 2015 2017 2019 2021`; about 90 requests a run, 3 minutes), kept in light_outcomes_<session>.json's
+  "cited", which `part_of_cited()` reads when a session has no data folder. 2015-16: 28 bills (SF 878, public safety, 24;
+  SF 1238, liquor, 4); 2017-18: 39 (HF 470, public safety); 2019-20: 36 (the First Special Session's SF 8, public safety,
+  32; SF 10, state government, 4); 2021-22: 4 (HF 1952's veterans article). Most older summaries cite nothing (the 2021
+  special session's none). Companions from LegiScan's "Similar To" and Open States' related bills (`MATES`): the Revisor's
+  status records didn't answer the owner's computer (TLS, 2026-12-01). folded.py's `dated_old()` reads the summaries' dates
+  in their layout until 2018. Two staff slips left out (`NOT_CITED`: "[H.F. 1145]" for 1148 in 2017, "[H.F. 1339]" for 1399
+  in 2019, each matched only by "provided"/"provisions"). states/LIGHT.md has what's left.
+
 - **Omnibus asks (2026-11-30):** `omnibusAsks` and `itemVeto` in profile.js. build_data.py's `omnibus_comms()` finds five
   committees whose omnibus laws took in 5 or more of their bills: House Public Safety Finance and Policy (2023-24: S.F. 2909
   and H.F. 5216, 68 bills; 2025-26: H.F. 2432, 15), Senate Judiciary and Public Safety, House Commerce Finance and Policy and

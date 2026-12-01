@@ -56,6 +56,17 @@ def summaries(folder):
             continue
 
 
+def dated_old(raw):
+    """The date of a House Research summary in its layout until 2018 (2026-12-01, the older years' light files): a "FILE
+    NUMBER: H.F. 849" header (a joint House and Senate staff summary's too, "HOUSE & SENATE") whose "DATE:" label stands
+    apart from its value, which follows the analysts' names: the header's first date. A match whose group(1) is the year,
+    or None."""
+    # (2017's opens "File Number:", its labels and values in another order; the special sessions' "House Research &
+    # Senate Counsel Bill Summary".)
+    head = re.match(r"\s*(?:.{0,80}?Bill Summary\s+)?FILE NUMBER:(.{0,1200})", raw, re.S | re.I)
+    return head and re.search(r"\b[A-Z][a-z]+\.? \d{1,2}, (\d{4})\b", head.group(1).split("This publication")[0])
+
+
 def cites(raw):
     """[(a cited number, the provision's words before it, the words around it)] in a summary's text. (House Research puts
     the number after the provision; the Senate's after a heading, "Section 3 (S.F. 1306)", with the provision after it.)"""
@@ -100,7 +111,7 @@ def part_of_cited(folder):
             continue
         # (A summary of another year's version: H.F. 2433's of May 2025, the education bill that passed instead in the
         # special session, while H.F. 2433 became a different law in 2026. Only a summary of the law's own year counts.)
-        when = re.search(r"\bDate:?\s*\n+\s*[A-Z][a-z]+\.? \d{1,2}, (\d{4})", raw)
+        when = re.search(r"\bDate:?\s*\n+\s*[A-Z][a-z]+\.? \d{1,2}, (\d{4})", raw) or dated_old(raw)
         # (The law's year: its last dated action's, "Third reading Passed" 2026-05-16 for H.F. 2433's 2026 chapter 117; the
         # status record's SESSION_YEAR stays the bill's first, 2025. Its actions are a list, or one list per house.)
         acts = law.get("ACTIONS") or []

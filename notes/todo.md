@@ -38,8 +38,10 @@ in CLAUDE.md's launch checklist.
   its bill pages), Virginia 2015-22 (20-236 a year), Michigan 2015 and 2017 (17, 16); Congress 2015-19 has none. Left:
   Connecticut and D.C., whose sources didn't answer the owner's computer or are only in the workflow's cache: after merging,
   `gh workflow run light-history.yml -f state=ct -f partof=true`, then `-f state=dc -f partof=true`, and read what they mark
-  (the full sessions find 0-2 and 5-8 a year). Minnesota's need House Research's summaries of the older omnibus laws (one
-  PDF a law) read into folded.py's shape: not done. West Virginia's older sources have no such lines (3 in LegiScan's,
+  (the full sessions find 0-2 and 5-8 a year). Minnesota done 2026-12-01 (28/39/36/4 bills, from House
+  Research's summaries of the omnibus laws; states/mn/NOTES.md); left there: 2017's elections summary's bill list in a
+  sentence, regular-session omnibus bills passed instead in special sessions, and reading the enacted texts once the
+  Revisor answers (it didn't, from the owner's computer). West Virginia's older sources have no such lines (3 in LegiScan's,
   worded otherwise). The odds chart's headline can drop its "In 2023-24" qualifier for NE, VA and MI once the third
   ending reads light sessions' `partOf` (build_data.py's outcomes() already counts it).
 - **The money step, watch it live** (2026-11-30; states/ny/NOTES.md, states/ca/NOTES.md): New York's budget seasons first

@@ -101,6 +101,55 @@
   "SF659": 11,
   "SF958": 28
  },
+ "cited": {
+  "HF1442": [
+   "HF1952",
+   "House Research's summary of H.F. 1952 names it after: “…Article 8: Data Access This article contains three data related policy changes.”",
+   "cited"
+  ],
+  "HF478": [
+   "HF1952",
+   "House Research's summary of H.F. 1952 names it after: “…r of veterans affairs to coordinate activities that raise awareness of, and promote the prevention of, veteran suicides.”",
+   "cited"
+  ],
+  "HF484": [
+   "HF1952",
+   "House Research's summary of H.F. 1952 names it after: “…Publicity representatives. Authorizes the Department of Veterans Affairs to use funds to pay a publicity representative.”",
+   "cited"
+  ],
+  "HF592": [
+   "HF1952",
+   "House Research's summary of H.F. 1952 names it after: “…omeless Veterans Registry partners to respond quickly to a veteran experiencing homelessness or at risk of homelessness.”",
+   "cited"
+  ],
+  "HF752": [
+   "HF1952",
+   "House Research's summary of H.F. 1952 names it after: “…cting AG and provides that the deputy AG shall temporarily fill a vacancy if the governor does not appoint an acting AG.”",
+   "cited"
+  ]
+ },
+ "citedRead": [
+  "https://www.house.mn.gov/hrd/bs/92/2021-1/hf0002.pdf",
+  "https://www.house.mn.gov/hrd/bs/92/2021-1/hf0004.pdf",
+  "https://www.house.mn.gov/hrd/bs/92/2021-1/hf0006.pdf",
+  "https://www.house.mn.gov/hrd/bs/92/2021-1/hf0007.pdf",
+  "https://www.house.mn.gov/hrd/bs/92/2021-1/hf0008.pdf",
+  "https://www.house.mn.gov/hrd/bs/92/2021-1/hf0009.pdf",
+  "https://www.house.mn.gov/hrd/bs/92/2021-1/hf0010.pdf",
+  "https://www.house.mn.gov/hrd/bs/92/2021-1/hf0013.pdf",
+  "https://www.house.mn.gov/hrd/bs/92/2021-1/hf0033.pdf",
+  "https://www.house.mn.gov/hrd/bs/92/2021-1/hf0063.pdf",
+  "https://www.house.mn.gov/hrd/bs/92/2021-1/sf0002.pdf",
+  "https://www.house.mn.gov/hrd/bs/92/2021-1/sf0009.pdf",
+  "https://www.house.mn.gov/hrd/bs/92/2021-1/sf0020.pdf",
+  "https://www.house.mn.gov/hrd/bs/92/hf1524.pdf",
+  "https://www.house.mn.gov/hrd/bs/92/hf1952.pdf",
+  "https://www.house.mn.gov/hrd/bs/92/hf2128.pdf",
+  "https://www.house.mn.gov/hrd/bs/92/hf2767.pdf",
+  "https://www.house.mn.gov/hrd/bs/92/hf3438.pdf",
+  "https://www.house.mn.gov/hrd/bs/92/sf0958.pdf",
+  "https://www.house.mn.gov/hrd/bs/92/sf3008.pdf"
+ ],
  "source": "the Revisor of Statutes' bill status records (api.revisor.mn.gov/bills/v1/) and session laws (www.revisor.mn.gov/laws/<year>/<special session>/)",
  "specials": {
   "2021-1": [

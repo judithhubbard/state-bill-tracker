@@ -646,6 +646,30 @@ HB1883 of 2023, HB384 and SB190 of 2024: each one's law took in its subject); an
 | Virginia | 2015-2022 | LegiScan 2015-16, 2018-19, 2022: the law's "Incorporates SB857"; Open States 2017, 2020-21: "Incorporated by Labor and Commerce (HB789-Bagby)" and "Incorporates" | 69, 58, 23, 65, 63, 236, 20, 33 (about 3% a year; 2017 and 2021 low: Open States' histories there are partial; 2020 8%) (13 / 58 / 37 / 58 in 2023-26) | 24 of 24 against the source's lines and both titles (legacylis.virginia.gov didn't answer the owner's computer) |
 | Michigan | 2015, 2017 | LegiScan 2015-16, Open States 2017-18: "For Final Disposition Of Budget, See Hb 5294" (department budgets into the omnibus) | 17, 16; 2019, 2021: 0 (their records have no such line) (0 / 0) | 31 of 31 (every one) |
 | Congress | 2015, 2017, 2019 | GovInfo BILLSTATUS: "incorporated this measure in" | 0 (1 in 2025-26) | |
+| Minnesota | 2015, 2017, 2019, 2021 | House Research's summaries of the omnibus laws ("[H.F. 764]", "[HF 1509, Nash.]"), read by states/mn/folded.py's own rules (states/mn/light.py's `cited()`, kept in light_outcomes_<session>.json's "cited"; below) | 28, 39, 36, 4 (105 / 21) | the 22 sampled, against the summaries' own text: all right; a scan of every citation matched by one shared word found 2 staff slips, left out (`NOT_CITED`) |
+
+**Minnesota (2026-12-01)**: its histories never say it; House Research's (and, for 2022, the Senate's) summaries of each
+omnibus law name the bill each provision came from, as the full sessions read them (states/mn/folded.py).
+`python3 -m states.mn.light 2015 2017 2019 2021` (states/mn/light.py's `cited()`) lists each session's omnibus laws
+(states/omnibus.py's Minnesota rule on the file's titles: 20, 16, 13, 20, special sessions included), reads House Research's
+lists for the Legislature and its first special session (billsum.aspx?ls=91 and ls=91-2019-1; robots.txt bars only
+/Fiscal2/), the Senate's summary API (before 2023 it lists PDFs only for 2022 and a few special sessions), and the PDFs of
+the laws and their companions (20, 11, 11, 20; about 90 requests a run with the lists, a second apart, 3 minutes), lays
+them out as fetch.py does (the light record's title as the description, its law day as the action date) and runs
+folded.part_of_cited() unchanged. The answer is kept in states/mn/light_outcomes_<session>.json ("cited", "citedRead"),
+which the profile's part_of_cited() reads for a session with no data folder, so a rewrite (or `--partof mn`) asks nothing
+again. Companions came from the sources' own links, the Revisor's status records not answering the owner's computer
+(TLS "bad signature", 2026-12-01): LegiScan's "Similar To" (2015's kept dataset; getBill for 2017-19, 22 queries) and Open
+States' related bills (2021), for the omnibus laws only (`MATES`). folded.py now also reads the older summaries' dates
+(`dated_old()`: "FILE NUMBER:" headers until 2018, the date apart from its "DATE:" label); the full sessions' answers are
+unchanged. Most older summaries cite nothing: the bills come from the public safety omnibus laws (SF 878 of 2015, 24; HF
+470 of 2017, 39; the 2019 First Special Session's SF 8, 32), the 2015 liquor bill (SF 1238, 4), the 2019 special session's
+state government bill (SF 10, 4) and 2021's veterans article (HF 1952, 4). Left: 2017's elections summary lists its bills
+in a sentence ("It contains all, or portions of, the following bills:"), which folded.py doesn't read; a regular-session
+omnibus bill whose contents passed in a special session (2017, 2019, 2021: most budget areas) is neither the law nor its
+companion, so its summary's citations don't count; the 2015 and 2017 special sessions' Senate laws have no companion in
+LegiScan; 2015's public safety summary is the House's April engrossment (a conference can drop a provision); the enacted
+texts weren't read (the Revisor didn't answer).
 
 Not done, and why:
 - **Connecticut** (2015-21, the FTP archive's bill_history: "INCORPORATED IN"): ftp.cga.ct.gov didn't answer the owner's
@@ -658,8 +682,4 @@ Not done, and why:
 - **West Virginia**: Open States' 2018-22 files have no such lines; LegiScan's 2015-17 have three, "Amended to include the
   provisions of H. B. 2816", worded unlike part_of.py's (`INCLUDES` needs "amendment ... adopted"): left out. The full
   sessions' come from the Legislature's own status list.
-- **Minnesota**: its are in House Research's summaries of the omnibus laws (states/mn/folded.py reads the full sessions'
-  data/mn/<year>/summaries/); the light files keep only 600 characters of "What it does". The older laws' summaries would
-  be one PDF a law (a few dozen omnibus laws a Legislature) read into the shape folded.py reads: not done. Open States'
-  and LegiScan's Minnesota histories have no such lines.
 - Kansas's and the other states' supplemental-note wording: not in the light sources (titles and short descriptions only).
