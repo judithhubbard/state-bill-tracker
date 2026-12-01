@@ -96,6 +96,12 @@ in CLAUDE.md's launch checklist.
   committee" (fixed ab5f672); rerun 46523637495 queued 2026-11-30 22:06 UTC, after the 2015-22 redo; then re-pick with notes/trends.md's method, adding a subject only past the bar). (Florida's older history fixed 2026-11-29:
   states/fl/NOTES.md; Arkansas done 2026-11-29 with `TRENDS_KIND`, regular sessions only; DC checked again, still empty:
   notes/trends.md.)
+- **The governor's deadline in the sidebar, other states** (2026-11-30, the owner: "this should give some dates about
+  deadline for the governor"). New York's "Not yet sent to the governor" row now says "The governor must request and decide
+  on these by Dec 31, 2026" (STATE.waitingLine). Every other state still shows only its note ("Not yet sent to the
+  governor"): give each a checked line (when bills must reach the governor, and how long the governor has: e.g. CA's
+  September 30 / October deadlines, NJ's 45 days, states whose bills die at the session's end), from its constitution and
+  NOTES.md; passedBothBy() is only the session's end in most profiles, which isn't the governor's deadline.
 - **Older years: outcomes and topics missing (scanned 2026-11-30, every light file):**
   - Bills left "on the governor's desk" in finished sessions (a finished session should have none): TX 2019 132,
     VA 2017 63, MA 2021-22 62, MA 2017-18 36, MI 2019-20 23, NE 2019-20 14, DC 2017 12, MA 2019-20 10, AR 2021 9, DC 2015 9,
