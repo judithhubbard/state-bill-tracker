@@ -2337,10 +2337,14 @@ function renderPipeline() {
     else if (b.stage === 2 && b.passedIn) oneHouse[b.passedIn]++;
     if (b.stage === 4 && b.due && b.due >= today && (!nextDue || b.due < nextDue)) nextDue = b.due;
   }
+  // Under the bills not yet sent to the governor: the state's own deadline where its profile gives one (STATE.waitingLine:
+  // New York's "by Dec 31", 2026-11-30, the owner: "this should give some dates about deadline for the governor"), else
+  // its note ("Not yet requested by the governor").
+  const waitSub = () => (STATE.waitingLine && STATE.waitingLine(DATA.current)) || STATE.passedBothNote(DATA.current);
   const subs = {
     1: "Approved by committee",
     2: `${HOUSE.S} ${num(oneHouse[HOUSE.S] || 0)} · ${HOUSE[LOW]} ${num(oneHouse[HOUSE[LOW]] || 0)}${oneHouse.differ ? ` · both, in different versions ${num(oneHouse.differ)}` : ""}`,
-    3: !amend ? STATE.passedBothNote(DATA.current)
+    3: !amend ? waitSub()
       : amend === counts[3] ? (voters < amend || STATE.amendmentDone ? "Constitutional amendments" : voted === voters ? "Went to the voters" : "Going to the voters")
       : (([c = "", ...r]) => `${num(counts[3] - amend)} bill${counts[3] - amend === 1 ? "" : "s"}${c ? ` ${c.toLowerCase()}${r.join("")}` : ""}`)(STATE.passedBothNote(DATA.current)),
     4: DATA.current ? (nextDue ? `Next decision due ${fmtDate(nextDue)}` : counts[4] ? "Past the deadline, no decision recorded yet" : "Nothing waiting") : "No decision in the records",
@@ -2386,7 +2390,7 @@ function renderPipeline() {
     return `Go to the voters, not ${EXEC.the}`;
   };
   const waitRow = `<button class="srow" type="button" data-waiting aria-pressed="${state.amend === "no" && stageSet().includes(3)}"${ROW_DESC(rowTip(3))} title="${esc(rowTip(3) || "")}">
-       <span class="sl">Not yet sent to ${esc(EXEC.the)}</span><span class="sn">${num(waitN)}</span></button>`;
+       <span class="sl">Not yet sent to ${esc(EXEC.the)}</span><span class="sn">${num(waitN)}</span>${waitSub() ? `<span class="ss">${esc(waitSub())}</span>` : ""}</button>`;
   const amendRow2 = `<button class="srow" type="button" data-amend="live" aria-pressed="${state.amend === "1"}"${ROW_DESC(amendTip)} title="${esc(amendTip)}">
        <span class="sl">${anyAmend ? "Constitutional amendments" : "Sent to the voters"}</span><span class="sn">${num(amendN)}</span><span class="ss">${esc(amendNext())}</span></button>`;
   // A group's heading selects all of its stages at once.

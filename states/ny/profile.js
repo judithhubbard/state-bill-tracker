@@ -60,6 +60,9 @@ const STATE = {
   // passage whose linked version there didn't pass reads "Died: not passed again in ...").
   amendmentNext: (s) => ({ sessions: [s + 2], ends: `${s + 3}-12-31`, label: `${s + 2}–${String(s + 3).slice(2)}` }),
   passedBothNote: (live) => `${live ? "Not yet requested" : "Never requested"} by the governor`,
+  // The deadline under them while the session runs: the governor's office must request each and decide by December 31 of
+  // the second year, or it dies (Art. IV, sec. 7; the Legislature's practice); once delivered, 10 days (Sundays excepted).
+  waitingLine: (live) => live ? `The governor must request and decide on these by ${fmtDate(STATE.passedBothBy(DATA.session))}` : "",
   passedBothGroup: ["By December 31", () => "The governor's office has to request these and decide on them by the end of the year, or they die."],
 
   // The governor's deadline in a bill's key dates (from govDeadline()).
