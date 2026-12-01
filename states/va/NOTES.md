@@ -117,3 +117,61 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   2016: 58, 2017: 23, 2018: 65, 2019: 63, 2020: 236, 2021: 20, 2022: 33 (2024: 58, 2025: 37, 2026: 58); Open States' 2017
   and 2021 files keep few of either line. 24 of 24 sampled read right against the lines and both titles
   (legacylis.virginia.gov didn't answer on 2026-12-01).
+
+- **Budget amendments in the bill panel (2026-12-01, the owner: notes/budget-and-bills.md's recommendation 4).**
+  *Sources (read 2026-12-01).* budget.lis.virginia.gov (the LIS State Budget site, DLAS; no robots.txt: /robots.txt answers
+  its 404 page): each budget bill's amendment lists by stage, /amendments/<year>/<type>/<bill>/<version>/<stage>/ ("MR"
+  members' requests, "CA" committee approved, "FR"/"FA" floor, "CR" conference report, "GR" governor's), each row the
+  patron (grouped by last name), item, number ("124 #36h"), title and the two years' amounts; the texts through the
+  site's own report page (webservice.aspx/MakeMiniUrl, then /amendmentreport/<short>; about 12 amendments a request,
+  as the short address takes only about 195 characters). Its web service (/BudgetPortalWebService, linked from
+  /developers) lists the bills but answers empty amendment lists. The House Appropriations Committee's "Budget Process"
+  page (hac.virginia.gov/state-budget-overview/budget-process/): the governor's budget December 17 (2025; the 2027
+  session's is on HAC's and SFAC's calendars for December 17, 2026, a joint money committees meeting); member amendments
+  "usually 5pm on the first Friday of Session", set by the chairman (January 16, 2026), on paper to committee staff;
+  public on the budget site once processed; the full committee approves the subcommittees' actions on "budget report
+  out day ... Sunday afternoon prior to floor debate"; conference deadline midnight on the last Tuesday of session. The
+  Senate Finance and Appropriations Committee's site publishes no member deadline (its "2026 Committee Procedures for
+  Acting on Bills Referred": every bill it passes with a cost is reflected in its budget). Dates from the budget bills'
+  histories (HISTORY.CSV): members' amendments public Jan 18, 2023 / Jan 22, 2024 / Jan 17, 2025 (Senate Jan 15) /
+  Jan 22, 2026 (Senate Jan 21); both committees reported on Feb 5, 2023, Feb 18, 2024, Feb 2, 2025, Feb 22, 2026 (a
+  Sunday: the 26th day of a 46-day session, the 40th of a 60-day one; 2026's caboose bill HB 29 on Feb 6); conference
+  reports adopted Feb 25, 2023, Mar 9, 2024, Feb 22, 2025; 2026's HB 30 went to Special Session I (conference report
+  June 2026). Budget bills: 2023 HB 1400/SB 800, 2024 HB 30/SB 30 (+ HB 29/SB 29), 2025 HB 1600/SB 800, 2026 HB 30/SB 30
+  (+ HB 29/SB 29); 2027's aren't filed yet (states/va/budget.py finds them on the site's index, so nothing is named).
+  2027: session opens January 13 (second Wednesday), so the House deadline is expected Friday, January 15, and report
+  day Sunday, February 7 (money.py's season(); the real ones replace these once the history has them).
+  *The Department of Planning and Budget's fiscal impact statements* (FiscalImpactStatements.csv, refids "...F122"; PDFs
+  on lis.blob.core.windows.net) say "Budget Amendment Necessary: Yes/No" and "Items Impacted"; states/va/fis.py reads
+  each bill's newest one (pdftotext). 2026: 1,579 bills, Yes 440, No 1,027, the rest "None", "Indeterminate" and the
+  like. Only 107 had a statement by the January 16 deadline (331 by January 10 in 2025), so the "file one" ask reaches
+  only those.
+  *2026, measured:* 1,038 House and 953 Senate member requests on HB 30/SB 30 (32 and 30 on the caboose); 319 and 287 name
+  a bill of the session by number, nearly all in the title ("HB 180 - Work-Based Learning ...", "Gold Star Family
+  License Plates (SB 363)"), the rest in the text ("pursuant to House Bill 180"). Tied to 490 records (money.py's rules:
+  the title's bills when it names any, never with another year beside the number, a member's request only when the
+  member sponsors the bill or the two share two words). Of the 363 records whose newest DPB statement says an amendment
+  is needed, 175 had a member's request naming them; 85 bills with a request were named in a committee's budget
+  (another 69 named only there: committee amendments for bills, as "HB 885: Court Date Reminder Program"). Read by hand:
+  50 random ties, 49 the bill the amendment is for; the other (Del. Carr's "HB 323: Medicaid Payment for Designated
+  Staff Support", HB 323 being Sullivan's data-centers bill) is what the sponsor-or-shared-words rule now drops.
+  Amendments naming several bills (the Corrections Special Reserve Fund's deposit for a year's new penalties names 23)
+  say "for 23 bills together", not an amount. The final budget's (2026's conference report, 603 amendments, adopted in
+  June in Special Session I, after the bills were laws) name laws by chapter ("the fiscal impact of Chapter 426, which
+  directs ...", "Chapter 749, 2026 Acts of Assembly"): money.py's chapters() reads those (never "Chapter 6 of Title 4.1"
+  or another year's), only for an amendment naming no bill and only with two shared words; read all 48 such ties of
+  2026: right, after leaving out generic words ("effective date" tied two general-provisions amendments wrongly).
+  2026's final budget names 86 records (45 with a member's request).
+  *The panel* (tracker.html's budgetAmendStep(), amendAmount(); rows through moneyRows(), with "patron" rows; the bill's own
+  step stays): before the deadline, a bill DPB says needs one: "The Department of Planning and Budget says this bill needs a
+  budget amendment to pay for it. Legislators file budget amendments by mid-January (in the House, by 5 p.m. Jan 15)." and
+  the sponsors and your legislators asked to file one; from the day members' amendments are public: "A budget amendment
+  for this bill was filed: Item 282 #5h, $600,000, by Del. Bonita Anthony." with the money committee's chair, your
+  legislator and the amendment's sponsor asked (until the committee reports); then each committee's budget ("The House
+  Appropriations Committee's budget includes it (Item 28 #1h, $1.5 million a year)" or "... has no amendment naming it"),
+  the conference (both chairs, your legislators) and the final budget. Only what names the bill is said; a bill funded
+  without its number is missed.
+  *Downloads:* fetch.py runs fis.py (3 minutes) and budget.py (5 minutes) each run for the current and next sessions; a
+  list is read once a day while its session runs, never again after July 1; texts once (a member's request can't change
+  once public). The first January run of 2027 will need two or three runs to read all texts. Local runs: this computer's
+  DNS doesn't resolve *.virginia.gov; resolve through DNS over HTTPS (GitHub's runners resolve it).

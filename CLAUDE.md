@@ -836,6 +836,13 @@ notes before changing its code. Shared notes on the LegiScan states are in state
   marked fiscal gets one line about Appropriations ahead (`aheadLine()`). The rows are `moneyRows()` in `taGroups()`;
   before passage they replace the money committee's own rows. Predicting NY money referrals and budget asks for policy
   bills were measured and left out (states/ny/NOTES.md, the first NOTES.md for New York; states/ca/NOTES.md).
+  Virginia (2026-12-01, states/va/money.py, budget.py, fis.py): members' budget amendments from budget.lis.virginia.gov,
+  tied to a bill only when one names it by number (2026: 490 bills; 49 of 50 read right, the miss now ruled out), and the
+  Department of Planning and Budget's "Budget Amendment Necessary: Yes" (fiscal impact statements); tracker.html's
+  `budgetAmendStep()`: before the deadline (the House's 5 p.m. on the session's first Friday) the sponsors and your
+  legislators asked to file one, then "A budget amendment for this bill was filed: Item 282 #5h, $600,000, by Del. ...",
+  each money committee's budget and the final budget, with the chairs, your legislators and the amendment's patron
+  (`moneyRows()`' "patron"; season "amend" keeps the bill's own committee rows); states/va/NOTES.md.
 - **Acting on omnibus bills (2026-11-30, the owner):** where bills become law inside a committee's omnibus bill, the panel
   says so and asks for it, for both sides. Measured from laws only (build_data.py's `omnibus_comms()`, in the stats part as
   `insights.omnibus`): a committee counts when 5 or more bills waiting in it became law inside a law that went through it in

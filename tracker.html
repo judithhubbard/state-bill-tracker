@@ -3543,6 +3543,89 @@ function aheadLine(b, inComm) {
   const E = F.suspense[h]?.[h === origin ? "own" : "other"], past = E && Object.keys(E.days).sort().pop();
   return past ? `<p class="when">If it passes, it goes to Appropriations next, which decides most bills that cost money in one hearing in ${monthPart(E.days[past])}.</p>` : "";
 }
+// Virginia: members' budget amendments (2026-12-01, the owner; DATA.moneyFacts.amend and each bill's moneyOf(b).a and .c,
+// states/va/money.py). An amendment counts for a bill only when it names the bill by number. Before the filing deadline, a
+// bill the Department of Planning and Budget says needs one: ask the sponsors and your legislators to file one. Then what
+// was filed, whether each house's money committee put it in its budget, and the final budget. Returns {html, rows}, or null.
+// "Item 124 #36h, $1.2 million a year" ($50,000; $50 million less a year; language only, no money; one naming several bills:
+// "Item 390 #1h, for 23 bills together").
+function amendAmount(e, link) {
+  const n = (x) => { const m = /^\(?\$([\d,]+)\)?$/.exec(x || ""); return m ? +m[1].replace(/,/g, "") * (/^\(/.test(x) ? -1 : 1) : null; };
+  const w = (v) => { const a = Math.abs(v); return a >= 1e6 ? `$${+(a / 1e6).toFixed(a >= 1e8 ? 0 : 1)} million` : `$${a.toLocaleString("en-US")}`; };
+  const [a, b] = [n(e[5]), n(e[6])], less = (a || b) < 0 ? " less" : "";
+  const amt = e[8] > 1 ? `for ${e[8]} bills together` : !a && !b ? "language only, no money"
+    : a && b ? (a === b ? `${w(a)}${less} a year` : `${w(a)} and ${w(b)}${less} over two years`) : `${w(a || b)}${less}`;
+  return `${link(e)}, ${amt}`;
+}
+function budgetAmendStep(b, opp) {
+  const F = DATA.moneyFacts?.amend, M = moneyOf(b), t = isoToday();
+  if (!F || F.session !== DATA.session) return null;
+  const Bs = F.budgets || {}, budget = (e) => e[7].split("/")[2];
+  // (Each list from the day it came out: members' requests once public, a committee's once it reported, the final budget's
+  // once both houses passed it.)
+  const shown = (e) => { const B = Bs[budget(e)] || {}, d = e[0] === "MR" ? B.public : e[0] === "CR" ? B.done : B.reported; return !d || t >= d; };
+  const A = (M?.a || []).filter(shown);
+  const link = (e) => `<a href="https://budget.lis.virginia.gov/amendment/${esc(e[7])}/" target="_blank" rel="noopener" data-out="budget-amendment">Item ${esc(e[2])} #${esc(e[3])}</a>`;
+  const who = (e) => (e[4] ? `${TITLE[e[1]] || ""} ${/\s/.test(e[4]) ? plainName(e[4]) : e[4]}`.trim() : "");
+  const comm = (h) => `the ${HOUSE[h]} ${STATE.moneyCommittees?.[h] || "money"} Committee`;
+  const deadline = fmtDate(F.deadline).replace(/, \d{4}$/, "");
+  // Before the deadline: nothing filed is public yet.
+  if (t <= F.deadline) {
+    if (!M?.c || opp) return null;
+    const ask = `file a budget amendment for it by ${deadline}`;
+    return { html: `<p class="t" data-amend>The Department of Planning and Budget says this bill needs a budget amendment to pay for it.</p><p class="when">Legislators file budget amendments by mid-January (in the House, by 5 p.m. ${deadline}).</p>`,
+      rows: [{ who: "sponsors", ask: [ask, ""], role: "Sponsored it, and can file a budget amendment for it.", plain: `Ask them to ${ask}.` },
+        { who: "reps", ask: [ask, ""], role: "Represent you, and can file a budget amendment." }] };
+  }
+  if (!A.length) return null;
+  const lines = [], rows = [];
+  // What members filed (each house's budget bill's own list; public about a week after the deadline).
+  const filed = A.filter((e) => e[0] === "MR");
+  if (filed.length) {
+    const one = (e) => `${amendAmount(e, link)}${who(e) ? `, by ${who(e)}` : ""}`;
+    lines.push(`<p class="t" data-amend>${filed.length > 1 ? `Budget amendments for this bill were filed: ${filed.map((e) => `${one(e)}`).join("; ")}.` : `A budget amendment for this bill was filed: ${one(filed[0])}.`}</p>`);
+  }
+  // Each budget (even years have two: the caboose bill amending this budget, decided early in February, and the next
+  // two years'; each house has its own bill of each, F.budgets' "group"): whether each house's money committee put an
+  // amendment naming the bill in its budget; until that's out, whom to ask; then the conference report, the final budget.
+  const groupOf =(bb) => Bs[bb]?.group || "all", cap = (x) => x.replace(/^t/, "T");
+  const out = [];
+  for (const g of [...new Set(A.map((e) => groupOf(budget(e))))]) {
+    const mine = A.filter((e) => groupOf(budget(e)) === g), inG = Object.entries(Bs).filter(([bb]) => groupOf(bb) === g);
+    const fin = inG.find(([, B]) => B.lists?.CR && (!B.done || t >= B.done));
+    if (fin) {
+      const cr = mine.filter((e) => e[0] === "CR");
+      out.push(cr.length ? `The final budget includes it (${cr.map((e) => amendAmount(e, link)).join("; ")}).` : "The final budget has no amendment naming it.");
+      continue;
+    }
+    const inIt = [], due = [];
+    for (const [bb, B] of inG) {
+      const h = bb[0], ca = mine.filter((e) => e[0] === "CA" && budget(e) === bb);
+      if (B.lists?.CA && (!B.reported || t >= B.reported)) {
+        if (ca.length) inIt.push(h);
+        out.push(ca.length ? `${cap(comm(h))}'s budget includes it (${ca.map((e) => amendAmount(e, link)).join("; ")}).`
+          : `${cap(comm(h))}'s budget${B.reported ? ` (${fmtDate(B.reported).replace(/, \d{4}$/, "")})` : ""} has no amendment naming it.`);
+      } else if (mine.some((e) => e[0] === "MR" && budget(e) === bb)) due.push([h, B]);
+    }
+    for (const [h, B] of due) {
+      out.push(`${cap(comm(h))} decides what goes in its budget${B.reported && t >= B.reported ? "; its amendments come out within days" : `, by about ${fmtDate(B.report).replace(/, \d{4}$/, "")}`}.`);
+      const ids = filed.filter((e) => e[1] === h && groupOf(budget(e)) === g).map((e) => `Item ${e[2]} #${e[3]}`);
+      const it = ids.length === 1 ? ids[0] : "the amendments for it";
+      rows.push({ who: "chair", house: h, k: `m:chair:${h}`, ask: [`include ${it} in the committee's budget`, `leave ${it} out of the committee's budget`], role: `Chairs ${comm(h)}, which writes the ${HOUSE[h]}'s budget.` });
+      // (Your legislator there, unless the bill waits in that committee, whose members are asked for their votes already.)
+      if (!b.vers.some((v) => v.p[0] === h && v.committee && commKey(v.committee) === commKey(STATE.moneyCommittees?.[h]))) rows.push({ who: "reps", house: h, k: `m:reps:${h}`, ask: [`urge ${comm(h)} to include ${it}`, `urge ${comm(h)} to leave ${it} out`], role: "Represents you, and can press the committee." });
+      for (const e of filed.filter((x) => x[1] === h && groupOf(budget(x)) === g && /\s/.test(x[4] || ""))) rows.push({ who: "patron", house: h, name: e[4], k: `m:patron:${e[3]}`, ask: [`press ${comm(h)} to include Item ${e[2]} #${e[3]}`, ""], role: "Filed the budget amendment." });
+    }
+    // Both committees' budgets are out, and the two houses haven't settled the final one: the conference committee does.
+    if (!due.length && inIt.length && !inG.some(([, B]) => B.done && t >= B.done)) {
+      out.push("A conference committee of both houses settles the final budget before the session ends.");
+      for (const h of BOTH) rows.push({ who: "chair", house: h, k: `m:chair:${h}`, ask: [inIt.includes(h) ? "keep it in the final budget" : "agree to it in the final budget", "leave it out of the final budget"], role: `Leads the ${HOUSE[h]}'s budget conferees.` });
+      rows.push({ who: "reps", k: "m:reps", ask: ["urge the budget conferees to keep it in the final budget", "urge the budget conferees to leave it out of the final budget"], role: "Represent you." });
+    }
+  }
+  if (!lines.length && !out.length) return null;
+  return { html: lines.join("") + (out.length ? `<p class="when">${out.join(" ")}</p>` : ""), rows: rows.filter((r) => r.ask[opp ? 1 : 0]) };
+}
 // New York: a standalone bill whose idea is in an enacted budget bill's Part (moneyOf(b).e, states/ny/money.py's
 // in_budget(): its act clause's subject word for word one of the Part's; about 98% right when read, 2023-26). Returns
 // {num, part, html} ("A similar measure is in the enacted budget (Part HH of S3006C, signed May 9, 2025): establishes
@@ -3644,7 +3727,14 @@ function moneyRows(b, money, opp, P, mine) {
       const T = STATE.budgetSeason?.testimony || {};
       const ps = BOTH.filter((h) => chairOf(h)).map((h) => { const p = P(chairOf(h), h); return T[h] ? { ...p, info: { ...p.info, email: T[h], form: "" } } : p; });
       if (ps.length) g = { k: "m:testimony", label: "Groups: send written testimony to the budget hearings", lead: `${titledList(ps)} chair them through February.`, people: ps, subject: `Budget hearing testimony: ${b.nums[0]}`, intro: "Please accept this as written testimony for the joint budget hearings." };
+    } else if (r.who === "patron") {
+      // (Virginia: the member who filed the budget amendment, budgetAmendStep().)
+      const p = P(r.name, r.house);
+      g = { k: "m:patron", label: `The amendment's sponsor, ${titledList([p])}`, people: [p], subject: `${b.nums[0]} and the budget` };
     }
+    // (A house's own chair, legislators or patron: a key of their own, budgetAmendStep().)
+    if (g && r.k) g.k = r.k;
+    if (g && r.who === "chair" && r.k) g.label = g.label.replace(/^The chair/, `The ${HOUSE[r.house]} ${STATE.moneyCommittees?.[r.house] || ""} chair`.replace(/\s+chair$/, " chair"));
     // (One person: "Decides", "Represents".)
     const role = g && g.people.length === 1 ? r.role.replace(/^(Represent|Decide|Settle|Chair)\b/, "$1s") : r.role;
     if (g) out.push({ ...g, desc: g.plainAsk || `${g.lead ? `${g.lead} ` : ""}Ask ${g.gov ? EXEC.the : r.who === "chair" ? "the chair" : "them"} to ${ask.replace(/\byour house's\b/, "their house's")}.`, role, ask, kind: "ask" });
@@ -3965,6 +4055,13 @@ function planFor(b, stance = "support") {
     notes.length = 0;
     money = { season: "draft", rows: draft.rows };
   } else if (draft) what += draft.html;
+  // Virginia's budget amendments (budgetAmendStep()): what was filed for it and where it stands, beside the bill's own step; its
+  // rows come first in "who to write to".
+  const amend = live && !money && !inBudget && !draft && b.stage <= 4 && !b.partOf && DATA.moneyFacts?.amend ? budgetAmendStep(b, opp) : null;
+  if (amend) {
+    what += amend.html;
+    if (amend.rows.length) money = { season: "amend", rows: amend.rows };
+  }
   // A step taken while the Legislature wasn't meeting isn't progress (interimNote()); and what the break means for it.
   const gap = interimNote(b);
   if (gap?.row && !stalled && !stopped) what += `<p>${esc(gap.row)}</p>`;
@@ -4298,7 +4395,7 @@ function taGroups(b, stance) {
   out.push(...mon);
   // (Someone the money rows already ask, a sponsor who chairs the committee, isn't asked twice.)
   const inMon = (p) => mon.some((g) => g.people.some((q) => q.house === p.house && lastName(q.name) === lastName(p.name)));
-  const isMoney = (st) => mon.length > 0 && plan.money.season !== "inBudgetSupport" && commKey(st.v.committee) === commKey(STATE.moneyCommittees?.[st.h]);
+  const isMoney = (st) => mon.length > 0 && !["inBudgetSupport", "amend"].includes(plan.money.season) && commKey(st.v.committee) === commKey(STATE.moneyCommittees?.[st.h]);
   // In committee in each house at once (a record joining both houses' bills, 2026-11-30, the owner: "Why is the House
   // committee next but not the Senate? Weird to have two 'the chair's"): each house's committee rows, labeled with the house.
   const allComms = now?.step === "comm" && now.v && !plan.gov && plan.money?.season !== "inBudget" ? bothComms(b, R).map((l) => ({ h: l.h, v: l.v })) : [];
@@ -4364,7 +4461,7 @@ function taGroups(b, stance) {
   // each a choice of their own.
   const have = new Set(out.flatMap((g) => g.people.map((p) => `${p.house}:${lastName(p.name)}`)));
   // (Before the budget passes, the money committees' chairs aren't asked to schedule it: the budget decides.)
-  if (mon.length && plan.money.season !== "inBudgetSupport") for (const h of BOTH) { const c = DATA.contacts?.committees?.[`${h}:${commKey(STATE.moneyCommittees?.[h])}`]?.chair; if (c) have.add(`${h}:${lastName(c)}`); }
+  if (mon.length && !["inBudgetSupport", "amend"].includes(plan.money.season)) for (const h of BOTH) { const c = DATA.contacts?.committees?.[`${h}:${commKey(STATE.moneyCommittees?.[h])}`]?.chair; if (c) have.add(`${h}:${lastName(c)}`); }
   // (Its idea already law in the budget: only the new bill to change it is asked for.)
   for (const p of plan.money?.season === "inBudget" ? [] : plan.book.entries().filter((e) => e.asks.length)) {
     if (have.has(`${p.house}:${lastName(p.name)}`)) continue;
