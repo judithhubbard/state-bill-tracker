@@ -3,7 +3,7 @@
 One list of open work. Dated chores for January 2027 are in the january-2027-checks memory; the launch steps are
 in CLAUDE.md's launch checklist.
 
-## Open now (updated 2026-11-29; newest first; move items to "done" in the commit that does them)
+## Open now (updated 2026-12-01; newest first; finished items move to "Done recently" below)
 - **The money step, watch it live** (2026-11-30; states/ny/NOTES.md, states/ca/NOTES.md): New York's budget seasons first
   show on bills in Finance and Ways and Means in January 2027 (prep: "include it in the executive budget", due Feb 1,
   2027). Check on the live page in January that money.py finds the 2027 budget bills' days (exec, 30-day amendments,
@@ -61,13 +61,6 @@ in CLAUDE.md's launch checklist.
   Done 2026-11-30: Ohio (the bill's /documents tab, when "What it does" is the LSC's analysis). Michigan and New Jersey
   need none: their footer links already go to the bill page with every analysis ("status, text, analyses and votes") or
   statement and fiscal estimate ("text and statements").
-- **New Mexico's older history rerun** (2026-11-29): the converter now reads 2015-17's steps from the coded ActionText
-  and names older committees (commit 466e0a1), but www.nmlegis.gov was unreachable, so the files aren't rewritten.
-  **Started 2026-11-30** (the site answers again): run 46499186621, redo of 2015-18, 2021, 2022, queued after 2019-20's
-  (46499168166); about an hour a session, so it will likely stop at the 320-minute limit and need one more run with the
-  sessions not yet committed (redo=true, those sessions only). Then: delete data/nm/light_2015-2018, 2021, 2022 in git, `gh workflow run light-history.yml -f state=nm -f sessions="2015
-  2016 2017 2018 2021 2022"`, look at a 2015 page, and compare 2017's vetoes with the press's 140-141 (if short, read "VETO."
-  and "POCKET VETO." from the ActionText). The rerun now keeps each bill's fiscal impact report as its "What it does" (2026-11-29: they were read and dropped).
 - **Older years' "What it does" reruns** (2026-11-29; states/LIGHT.md "What it does in the older years"): done for CT
   2015-21, MD 2017-22, CA 2015-19, GA 2015-21, OH 2015-19 (and FL/AL twins). Left: New Mexico with its rerun (item above).
   issues_recall.json recomputed after them (light_recall.py --write, 2026-11-29); again after New Mexico's.
@@ -92,75 +85,35 @@ in CLAUDE.md's launch checklist.
   at the month's end copy data/ok/light_texts.json over (copy-data.yml, state=legiscan), `python3 states/light.py --what
   ok`, commit. Rhode Island's full sessions: done 2026-11-30 (states/ri/texts.py; about 20 runs to read 2023-26: check
   its "ri texts:" log lines in the LegiScan job).
-- **Trends** (2026-11-29): New Mexico done 2026-12-01 (five subjects; notes/trends.md). (Was: redo after its 2019-20 history: run 46499168166 downloaded both years but the converter crashed on a bare "Sent to
-  committee" (fixed ab5f672); rerun 46523637495 queued 2026-11-30 22:06 UTC, after the 2015-22 redo; then re-pick with notes/trends.md's method, adding a subject only past the bar). (Florida's older history fixed 2026-11-29:
-  states/fl/NOTES.md; Arkansas done 2026-11-29 with `TRENDS_KIND`, regular sessions only; DC checked again, still empty:
-  notes/trends.md.)
-- **The governor's deadline in the sidebar, other states** (2026-11-30, the owner: "this should give some dates about
-  deadline for the governor"). New York's "Not yet sent to the governor" row now says "The governor must request and decide
-  on these by Dec 31, 2026" (STATE.waitingLine). **Done 2026-11-30 for every state, DC and Congress:** each profile.js's
-  `waitingLine(live)`, from the constitution's rule as test/deadlines.js cites it: during the session how long the governor
-  has once a bill is sent ("Once sent, the governor has 10 days (not counting Sundays), or 20 after adjournment"; IL "Sent
-  within 30 days of passing; the governor then has 60 days"; DE "Sent when the General Assembly chooses ..."); after the
-  adjournment, where the governor's time runs from it, the date from the profile's govDeadline() ("Once sent, the governor
-  has until Jun 20, 2027 to act"; "The governor must sign these by ..., or they die" in pocket-veto states: AL, DE, IA, MN,
-  NM, OK; MD "These must be sent by May 3, 2026; the governor then has 30 days"; VA's reconvened session; HI's intent-to-veto
-  day; CA's Sept. 30 / mid-October), then nothing once it has passed. The date shows only when the adjournment is fixed by
-  law (CA, CO, MD, MN, MO, NM, NV, PA, TX, UT, VA, WA, DE's election day) or recorded in the profile's `dated` (AL, AR, AZ,
-  GA, HI, IA, KY, OK, SD, WV, WY: add each year's day, as before, or the line keeps the rule without a date). Rule only, no
-  date: states whose time runs from delivery (AK, CT, FL, ID, IL, IN, KS, LA, MI, MS, MT, ND, NE, NH, OH, RI, SC, TN, VT,
-  WI, DC, Congress), and Oregon (it can adjourn before its limit and the profile doesn't record the day). Maine shows
-  nothing after the governor's last day on the second session's bills. MA and NJ name the session's end.
-- **South Carolina's member pages lost party, phones and addresses (found 2026-11-30):** the site dropped them between
-  2026-11-13 and 11-30. Party now comes from states/sc/parties.json (saved from the 2026-11-13 pages) when the site gives
-  none, so no member is missing one. Left: (1) members seated after the change (special elections; January 2027's) need
-  party from another official source, the State Election Commission's results (scvotes.gov) by district; (2) phones and
-  Columbia offices: fixed 2026-11-30 (fetch.py keeps a re-read page's missing fields from the last copy; contacts.py
-  falls back to states/sc/offices.json, the 2026-11-13 pages): all 170 have a phone again; a new member's office still
-  needs a source if the redesigned pages never show it; (3) watch whether the list's markup changes further.
-- **Older years: outcomes and topics missing (scanned 2026-11-30, every light file):**
-  - Bills left "on the governor's desk" in finished sessions: done 2026-11-30, about 430 bills in 21 states settled from
-    each state's own record (states/light_settle.py, `states/light.py --settle`; states/LIGHT.md, "Bills left at the
-    governor's desk, settled"). Still at the desk, the official record silent: Alabama's HB 227 of 2016 (Executive
-    Amendment, concurred), SB 377 and SB 392 of 2018, SB 323 of 2022 (ALISON: "Enrolled" or "Executive Amendment", no Act
-    number or governor's line; searched the governor's newsroom and the web for an Act number or veto: none found). Next
-    try: the Acts of Alabama volumes (Legislative Services) or the Secretary of State's acts, if they're online.
-  - Laws undercounted in Open States' files: fixed 2026-12-01 against the official lists (states/LIGHT.md, "Laws against
-    the official counts"): MA 2015-20 now the session laws' 641, 629, 541 chapters (docket filings and orders dropped);
-    MI 2015-22 the Public Acts Tables' 832, 954, 580, 445; MN's regular sessions already matched the Revisor (special
-    sessions added, but 2020's seven left out: their numbers repeat 2019's). Still running then: MA 2021-22's veto sweep
-    (`python3 states/light.py --settle ma 2021` resumes it) and TX 2019's check of each law and veto against its FTP
-    history (`--settle tx 2019`; the FTP gives about four files a minute).
-  - Bills with no topic: mostly fixed 2026-11-30 at build time (build_data.py's light_topics(): the state's table matched
-    inside committee names, then shared COMMITTEE_WORDS, then title words): TX 1,532 -> 171, MN 4,084 -> 1,319, MI 967 ->
-    332, IA 536 -> 249, CO 2,496 -> 1,160, IL 11,599 -> 4,762, MA 16,904 -> 8,972, AR 2,051 -> 1,342. Gap left: Arizona
-    (3,505 of 11,008 unchanged): its older records carry no committees (Open States' files had none) and its short titles
-    rarely match its title words; its books' or LegiScan's committee lines could supply them. And bills that only went to
-    Rules or Ways and Means committees (IL's "Assignments", MA's "Bills in the Third Reading") stay topicless.
+- **Illinois's line under "Not yet sent to the governor"** (2026-11-30): "Sent within 30 days of passing; the governor then
+  has 60 days" doesn't fit bills sent back with an amendatory veto, which share the row; small.
+- **South Carolina's members after the site's redesign** (2026-11-30): party, phones and offices now fall back to the
+  2026-11-13 pages (states/sc/parties.json, offices.json); all 170 have both. Left: members seated after that (special
+  elections, January 2027) need party from another official source (the State Election Commission's results, scvotes.gov,
+  by district) and an office if the new pages never show one; watch whether the list's markup changes again.
+- **Older years: outcomes and topics, what's left** (scanned 2026-11-30):
+  - Four Alabama bills still "on the governor's desk", the official record silent: HB 227 of 2016, SB 377 and SB 392 of
+    2018, SB 323 of 2022 (ALISON shows "Enrolled" or "Executive Amendment", no Act number; the governor's newsroom and the
+    web had nothing). Next: the Acts of Alabama volumes or the Secretary of State's acts.
+  - Running on the owner's computer (2026-12-01): Massachusetts 2021-22's veto sweep (`python3 states/light.py --settle ma
+    2021` resumes it; should reach the session laws' 564 chapters) and Texas 2019's check of each law and veto against its
+    FTP history (`--settle tx 2019`). Then cross-check Texas's 2019 vetoes with the House and Senate journals (allowed);
+    the official totals are on lrl.texas.gov and gov.texas.gov, both barring ClaudeBot (not read; ask the owner if needed).
+  - New Mexico 2017: 130 vetoes against the press's 140-141; check the rest of "VETO." / "POCKET VETO." in the ActionText.
+  - Minnesota's 2020 special sessions (20 laws) left out: their bill numbers repeat 2019's, so links would point to 2019.
+  - Bills with no topic: Arizona (3,505 of 11,008: its older records carry no committees; LegiScan's or its books' committee
+    lines could supply them), and bills that went only to Rules or Ways and Means (IL's "Assignments", MA's "Bills in the
+    Third Reading").
 - **Watch after today's changes (2026-11-30):** Vermont's API copy filling on GitHub (about six runs; fetch_api.py's log)
   and, in January, LegiScan reading Vermont bills only for new roll calls (legiscan.py's own_copy()); Michigan's joint
   resolutions' analyses arriving (states/mi/fetch.py now downloads "SJRF"/"000F" files); Kansas 2023-24 members' votes
   arriving (fetch.py's biennium fix); Arizona's summaries backlog (about mid-December).
-- **Older years missing on the live site (checked 2026-11-30 from issues/summary.json):** states with data, of 51:
-  2015-16 30, 2017 46, 2018 48, 2019 47, 2020 48, 2021-22 50, 2023 on 51. Why, and what fixes each:
-  - 2015-16 for 21 states (AZ AR CO FL HI IA KS MA MD MI MN NE NM NY PA SC TX UT VA WA WV): written 2026-11-30 from
-    LegiScan's datasets for all but NM and NY (states/legiscan_records.py; states/LIGHT.md, "2015-16 from LegiScan", has
-    each against the official counts), with TX 2017, AR 2017-18, FL 2017, WV 2017 and VA 2022. 53 queries, counted on the
-    owner's computer (reconcile with GitHub's count). NM and NY have their own sources (NM's reruns are under way).
-  - Held back as unreliable until 2026-11-30 (light_plausible(): bills past both houses with no outcome), now read again
-    from LegiScan (5 more queries, same count): MI 2019-20 580 laws / 33 vetoes, VA 2018 854 / 20, VA 2019 849 / 34.
-  - Never made: WI 2019 and 2021 (run 46527149912 queued 2026-11-30). (TX 2017-18, AR 2017, FL 2017: from LegiScan, 2026-11-30.)
-  - VA 2022: the legacy LIS's BILLS.CSV held 363 rows of about 2,800 (49 bills); rewritten from LegiScan 2026-11-30 (2,163
-    bills, 807 laws, 33 vetoes, as the LIS's statistics). WV 2017: from LegiScan too (its site refuses GitHub's servers).
-  - Done 2026-11-30: the 55 bills LegiScan left at the governor's desk (IA 2015-16: 34 from Iowa's Disposition of Bills, on
-    GitHub; MA 2015-16: 21 from the session laws and bill histories, states/ma/light_outcomes_2015.json). IA now 280 laws /
-    1 veto, as the official count.
-  - Gap: topics for the LegiScan-read years. LegiScan's committee names don't match the states' tables (COMMITTEE_TOPICS),
-    so many bills get no topic: MA 2015-16 862 of 7,302, MI 2019-20 251, IA 2015-16 280, MN 2015-16 31%. Topics feed
-    Statistics and the topic filters for those years. Fix: legiscan_records.py matches only whole committee names; MI's
-    table holds key words ("Health", "Tax") its converter finds inside names. Match the same way, or add the old names.
-  - Gap: "What it does" for the LegiScan-read years: the states' own sources (MD synopses, UT API, MN, TX, WA, MI) aren't
-    read for them, so those bills show only titles. Each state's what() hook could be run for those years.
+- **Older years missing on the live site, what's left** (checked 2026-11-30): Wisconsin 2019 and 2021 (the first run hit
+  its time limit when Wisconsin's server stopped answering; restarted 2026-12-01, run 46637419519, resuming from its cache).
+  Topics for the LegiScan-read years: LegiScan's committee names don't match the states' tables (COMMITTEE_TOPICS), so
+  many bills get none (MA 2015-16 862 of 7,302, MI 2019-20 251, IA 2015-16 280, MN 2015-16 31%); legiscan_records.py
+  matches only whole names, where MI's converter finds key words inside them. And reconcile the 58 LegiScan queries
+  counted on the owner's computer with GitHub's count.
 - **Older history (2015-2022)** (2026-11-28; checked 2026-11-29): written and checked against official or press totals:
   CO 2017-22, FL 2018-22 (fixed: budget-project bills read as vetoes), PA 2017-21 (2017-20 from Open States' CSV files),
   IA 2017-21, WV 2018-22, WI 2015/2017, KY 2015-22. Maine 2015-21 fixed against the Laws of Maine statistics (states/me/light_fix.py).
@@ -349,6 +302,15 @@ in CLAUDE.md's launch checklist.
   roll call" reading needs each house's lines told apart first).
 - **Arizona "What it does"** from bill text: skipped (www.azleg.gov's 120-second delay: about 57 hours for 1,700 texts);
   the staffs' bill summaries and fact sheets fill it instead since 2026-11-30 ("What it does" below). Michigan's leads that only named the laws amended (about 45%) are left out since 2026-11-30.
+
+## Done recently (moved out of "Open now"; details in the notes each names)
+
+- New Mexico's older history (2015-22) rewritten with the coded ActionText and committee names (2026-12-01); 2017's 15 bills left at the governor's desk settled from the ActionText (e304a0c).
+- Trends: New Mexico re-picked with 2015-26 (five subjects, Trends shows; 2026-12-01); Florida and Arkansas 2026-11-29; DC still empty (notes/trends.md).
+- The governor's deadline under "Not yet sent to the governor", every state, DC and Congress (`waitingLine(live)` in each profile.js, from the constitution; dates only when fixed by law or in `dated`; 2026-11-30, ab70141).
+- South Carolina's lost parties, phones and offices restored (2026-11-30, 6dac01f; data check passes 2026-12-01).
+- Older years' outcomes: about 445 bills left at the governor's desk settled from each state's record (states/light_settle.py, 2026-11-30); laws undercounted in Open States' files fixed against official lists, MA 2015-20, MI 2015-22, MN (2026-12-01; states/LIGHT.md); topics from committees and titles at build time (light_topics()).
+- 2015-16 for 21 states, TX 2017-18, AR 2017-18, FL 2017, WV 2017, VA 2022 written from LegiScan's datasets (states/legiscan_records.py; 2026-11-30); MI 2019-20, VA 2018-19 read again; IA and MA 2015-16's stuck bills settled.
 
 ## "What it does" (summaries)
 - **New York:** done 2026-11-14 for Senate bills and Assembly bills with a Senate twin (the purpose and summary of
