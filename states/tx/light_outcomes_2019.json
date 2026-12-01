@@ -1,0 +1,929 @@
+{
+ "bills": {
+  "HB1304": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-03-23 H826 Recommendations filed with the Speaker"
+  },
+  "HB1434": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-03-26 H245 Left pending in committee"
+  },
+  "HB1672": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 1,
+   "why": "2019-05-07 H621 Laid on the table subject to call"
+  },
+  "HB1673": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 1,
+   "why": "2019-05-07 H621 Laid on the table subject to call"
+  },
+  "HB1677": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 1,
+   "why": "2019-05-07 H621 Laid on the table subject to call"
+  },
+  "HB1948": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 1,
+   "why": "2019-05-10 H621 Laid on the table subject to call"
+  },
+  "HB1958": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-03-23 H826 Recommendations filed with the Speaker"
+  },
+  "HB2252": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-04-09 H245 Left pending in committee"
+  },
+  "HB2712": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 1,
+   "why": "2019-05-10 H621 Laid on the table subject to call"
+  },
+  "HB2924": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-04-04 H826 Recommendations filed with the Speaker"
+  },
+  "HB2925": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-04-04 H826 Recommendations filed with the Speaker"
+  },
+  "HB33": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-03-23 H826 Recommendations filed with the Speaker"
+  },
+  "HB3781": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-03-26 H826 Recommendations filed with the Speaker"
+  },
+  "HB4011": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-04-15 H826 Recommendations filed with the Speaker"
+  },
+  "HB4264": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-04-16 H826 Recommendations filed with the Speaker"
+  },
+  "HB4424": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-04-15 H826 Recommendations filed with the Speaker"
+  },
+  "HB4630": {
+   "day": "",
+   "passedA": true,
+   "passedS": false,
+   "stage": 2,
+   "why": "2019-05-06 S800 Received from the House"
+  },
+  "HB4632": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-04-16 H826 Recommendations filed with the Speaker"
+  },
+  "HB4634": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-04-16 H826 Recommendations filed with the Speaker"
+  },
+  "HB4647": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-04-15 H826 Recommendations filed with the Speaker"
+  },
+  "HB4652": {
+   "day": "",
+   "passedA": true,
+   "passedS": false,
+   "stage": 2,
+   "why": "2019-05-06 S800 Received from the House"
+  },
+  "HB4667": {
+   "day": "",
+   "passedA": true,
+   "passedS": false,
+   "stage": 2,
+   "why": "2019-05-22 S400 Placed on intent calendar"
+  },
+  "HB4670": {
+   "day": "",
+   "passedA": true,
+   "passedS": false,
+   "stage": 2,
+   "why": "2019-05-06 S800 Received from the House"
+  },
+  "HB4681": {
+   "day": "",
+   "passedA": true,
+   "passedS": false,
+   "stage": 2,
+   "why": "2019-05-06 S800 Received from the House"
+  },
+  "HB4685": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 1,
+   "why": "2019-05-07 H621 Laid on the table subject to call"
+  },
+  "HB4701": {
+   "day": "",
+   "passedA": true,
+   "passedS": false,
+   "stage": 2,
+   "why": "2019-05-06 S800 Received from the House"
+  },
+  "HB4707": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-05-02 H826 Recommendations filed with the Speaker"
+  },
+  "HB4708": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-05-05 H410 Comm. report sent to Local & Consent Calendar"
+  },
+  "HB4711": {
+   "day": "",
+   "passedA": true,
+   "passedS": false,
+   "stage": 2,
+   "why": "2019-05-08 H826 Recommendations filed with the Speaker"
+  },
+  "HB4713": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 1,
+   "why": "2019-05-10 H621 Laid on the table subject to call"
+  },
+  "HB4722": {
+   "day": "",
+   "passedA": true,
+   "passedS": false,
+   "stage": 2,
+   "why": "2019-05-08 H826 Recommendations filed with the Speaker"
+  },
+  "HB4732": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-05-16 H826 Recommendations filed with the Speaker"
+  },
+  "HB4737": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-05-16 H826 Recommendations filed with the Speaker"
+  },
+  "HB4743": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-05-23 H826 Recommendations filed with the Speaker"
+  },
+  "HB4746": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-05-22 H826 Recommendations filed with the Speaker"
+  },
+  "HB4748": {
+   "day": "",
+   "passedA": true,
+   "passedS": true,
+   "stage": 2,
+   "why": "2019-05-26 H806 Senate passage as amended reported"
+  },
+  "HB4750": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-05-27 H826 Recommendations filed with the Speaker"
+  },
+  "HB4759": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-05-23 H826 Recommendations filed with the Speaker"
+  },
+  "HB4760": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-05-24 H826 Recommendations filed with the Speaker"
+  },
+  "HB4761": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-05-23 H826 Recommendations filed with the Speaker"
+  },
+  "HB4763": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-05-24 H826 Recommendations filed with the Speaker"
+  },
+  "HB4764": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-05-24 H826 Recommendations filed with the Speaker"
+  },
+  "HB925": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 1,
+   "why": "2019-04-26 H621 Laid on the table subject to call"
+  },
+  "SB1043": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-04-02 S826 Recommendations filed with the Senate"
+  },
+  "SB1126": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-04-02 S826 Recommendations filed with the Senate"
+  },
+  "SB1371": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-04-09 S275 Left pending in committee"
+  },
+  "SB1392": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-04-24 S275 Left pending in committee"
+  },
+  "SB1424": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-03-14 S070 Referred to Transportation"
+  },
+  "SB1425": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-03-14 S070 Referred to Transportation"
+  },
+  "SB1889": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-04-17 S826 Recommendations filed with the Senate"
+  },
+  "SB2041": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-05-03 S826 Recommendations filed with the Senate"
+  },
+  "SB2071": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-04-18 S826 Recommendations filed with the Senate"
+  },
+  "SB2442": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-04-17 S826 Recommendations filed with the Senate"
+  },
+  "SB2446": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 1,
+   "why": "2019-05-09 S401 Not again placed on intent calendar"
+  },
+  "SB2450": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-04-17 S826 Recommendations filed with the Senate"
+  },
+  "SB2453": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 1,
+   "why": "2019-04-23 S855 Committee report printed and distributed"
+  },
+  "SB2455": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-05-03 S826 Recommendations filed with the Senate"
+  },
+  "SB2457": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 1,
+   "why": "2019-05-03 S826 Recommendations filed with the Senate"
+  },
+  "SB2458": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 1,
+   "why": "2019-05-03 S826 Recommendations filed with the Senate"
+  },
+  "SB2459": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 1,
+   "why": "2019-05-03 S826 Recommendations filed with the Senate"
+  },
+  "SB2460": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 1,
+   "why": "2019-05-03 S826 Recommendations filed with the Senate"
+  },
+  "SB2461": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 1,
+   "why": "2019-05-03 S826 Recommendations filed with the Senate"
+  },
+  "SB2462": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 1,
+   "why": "2019-05-03 S826 Recommendations filed with the Senate"
+  },
+  "SB2463": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 1,
+   "why": "2019-05-03 S826 Recommendations filed with the Senate"
+  },
+  "SB2464": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 1,
+   "why": "2019-05-03 S826 Recommendations filed with the Senate"
+  },
+  "SB2465": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 1,
+   "why": "2019-05-03 S826 Recommendations filed with the Senate"
+  },
+  "SB2466": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 1,
+   "why": "2019-05-03 S826 Recommendations filed with the Senate"
+  },
+  "SB2467": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 1,
+   "why": "2019-05-03 S826 Recommendations filed with the Senate"
+  },
+  "SB2470": {
+   "day": "",
+   "passedA": false,
+   "passedS": true,
+   "stage": 2,
+   "why": "2019-05-16 H030 Referred to County Affairs"
+  },
+  "SB2471": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-03-27 S080 Referred to Intergovernmental Relations"
+  },
+  "SB2472": {
+   "day": "",
+   "passedA": false,
+   "passedS": true,
+   "stage": 2,
+   "why": "2019-05-16 H110 Referred to Natural Resources"
+  },
+  "SB2473": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-03-28 S825 Transmitted to the Governor"
+  },
+  "SB2474": {
+   "day": "",
+   "passedA": false,
+   "passedS": true,
+   "stage": 2,
+   "why": "2019-05-19 H400 Committee report sent to Calendars"
+  },
+  "SB2475": {
+   "day": "",
+   "passedA": false,
+   "passedS": true,
+   "stage": 2,
+   "why": "2019-05-19 H400 Committee report sent to Calendars"
+  },
+  "SB2476": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-03-28 S825 Transmitted to the Governor"
+  },
+  "SB2477": {
+   "day": "",
+   "passedA": false,
+   "passedS": true,
+   "stage": 2,
+   "why": "2019-05-19 H400 Committee report sent to Calendars"
+  },
+  "SB2478": {
+   "day": "",
+   "passedA": false,
+   "passedS": true,
+   "stage": 2,
+   "why": "2019-05-19 H400 Committee report sent to Calendars"
+  },
+  "SB2479": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-03-28 S825 Transmitted to the Governor"
+  },
+  "SB2482": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 1,
+   "why": "2019-04-23 S855 Committee report printed and distributed"
+  },
+  "SB2483": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 1,
+   "why": "2019-04-23 S855 Committee report printed and distributed"
+  },
+  "SB2484": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-04-01 S080 Referred to Intergovernmental Relations"
+  },
+  "SB2489": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-04-01 S080 Referred to Intergovernmental Relations"
+  },
+  "SB2490": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-04-01 S080 Referred to Intergovernmental Relations"
+  },
+  "SB2491": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-04-01 S080 Referred to Intergovernmental Relations"
+  },
+  "SB2492": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-04-01 S080 Referred to Intergovernmental Relations"
+  },
+  "SB2493": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-04-01 S080 Referred to Intergovernmental Relations"
+  },
+  "SB2494": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-04-01 S080 Referred to Intergovernmental Relations"
+  },
+  "SB2495": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-04-01 S080 Referred to Intergovernmental Relations"
+  },
+  "SB2496": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-04-01 S080 Referred to Intergovernmental Relations"
+  },
+  "SB2497": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-04-01 S080 Referred to Intergovernmental Relations"
+  },
+  "SB2498": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-04-01 S080 Referred to Intergovernmental Relations"
+  },
+  "SB2500": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 1,
+   "why": "2019-04-23 S855 Committee report printed and distributed"
+  },
+  "SB2505": {
+   "day": "",
+   "passedA": true,
+   "passedS": true,
+   "stage": 2,
+   "why": "2019-05-22 S806 House passage as amended reported"
+  },
+  "SB2507": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-04-15 S275 Left pending in committee"
+  },
+  "SB2508": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-04-03 S080 Referred to Intergovernmental Relations"
+  },
+  "SB2509": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-04-03 S080 Referred to Intergovernmental Relations"
+  },
+  "SB2510": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-04-03 S080 Referred to Intergovernmental Relations"
+  },
+  "SB2511": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-04-03 S080 Referred to Intergovernmental Relations"
+  },
+  "SB2512": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-04-03 S080 Referred to Intergovernmental Relations"
+  },
+  "SB2513": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-04-03 S080 Referred to Intergovernmental Relations"
+  },
+  "SB2514": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-04-03 S080 Referred to Intergovernmental Relations"
+  },
+  "SB2516": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 1,
+   "why": "2019-05-10 S826 Recommendations filed with the Senate"
+  },
+  "SB2518": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-05-10 S826 Recommendations filed with the Senate"
+  },
+  "SB2519": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-05-10 S826 Recommendations filed with the Senate"
+  },
+  "SB2520": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 1,
+   "why": "2019-05-10 S826 Recommendations filed with the Senate"
+  },
+  "SB2522": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 1,
+   "why": "2019-05-10 S826 Recommendations filed with the Senate"
+  },
+  "SB2523": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 1,
+   "why": "2019-05-10 S826 Recommendations filed with the Senate"
+  },
+  "SB2528": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-05-10 S826 Recommendations filed with the Senate"
+  },
+  "SB2529": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-05-10 S826 Recommendations filed with the Senate"
+  },
+  "SB2532": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-05-10 S826 Recommendations filed with the Senate"
+  },
+  "SB2533": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-05-10 S826 Recommendations filed with the Senate"
+  },
+  "SB2534": {
+   "day": "",
+   "passedA": false,
+   "passedS": true,
+   "stage": 2,
+   "why": "2019-05-10 S826 Recommendations filed with the Senate"
+  },
+  "SB2536": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-05-10 S826 Recommendations filed with the Senate"
+  },
+  "SB2537": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-05-10 S826 Recommendations filed with the Senate"
+  },
+  "SB2538": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 1,
+   "why": "2019-05-10 S826 Recommendations filed with the Senate"
+  },
+  "SB2539": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-05-10 S826 Recommendations filed with the Senate"
+  },
+  "SB2540": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-05-10 S826 Recommendations filed with the Senate"
+  },
+  "SB2541": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-05-10 S826 Recommendations filed with the Senate"
+  },
+  "SB2543": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-05-14 S826 Recommendations filed with the Senate"
+  },
+  "SB2545": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-05-23 S826 Recommendations filed with the Senate"
+  },
+  "SB2546": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-05-23 S826 Recommendations filed with the Senate"
+  },
+  "SB2547": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-05-23 S826 Recommendations filed with the Senate"
+  },
+  "SB2548": {
+   "day": "",
+   "passedA": false,
+   "passedS": true,
+   "stage": 2,
+   "why": "2019-05-23 S826 Recommendations filed with the Senate"
+  },
+  "SB2549": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-05-23 S826 Recommendations filed with the Senate"
+  },
+  "SB2550": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-05-23 S826 Recommendations filed with the Senate"
+  },
+  "SB2554": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-05-23 S826 Recommendations filed with the Senate"
+  },
+  "SB2556": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-05-25 S826 Recommendations filed with the Senate"
+  },
+  "SB528": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-03-22 S826 Recommendations filed with the Senate"
+  },
+  "SB578": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-04-18 S826 Recommendations filed with the Senate"
+  },
+  "SB768": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-03-22 S826 Recommendations filed with the Senate"
+  },
+  "SB769": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-03-22 S826 Recommendations filed with the Senate"
+  },
+  "SB770": {
+   "day": "",
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "2019-03-22 S826 Recommendations filed with the Senate"
+  }
+ },
+ "source": "the Texas Legislature's bill histories (ftp.legis.state.tx.us/bills/<session>/billhistory/)"
+}

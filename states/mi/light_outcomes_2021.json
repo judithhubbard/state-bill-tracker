@@ -1,0 +1,20 @@
+{
+ "bills": {
+  "SB39": {
+   "day": "2023-01-11",
+   "stage": 6,
+   "why": "POCKET VETO 01/11/2023"
+  },
+  "SB43": {
+   "day": "2023-01-11",
+   "stage": 6,
+   "why": "POCKET VETO 01/11/2023"
+  },
+  "SB642": {
+   "day": "2023-01-11",
+   "stage": 6,
+   "why": "POCKET VETO 01/11/2023"
+  }
+ },
+ "source": "the Michigan Legislature's bill status files (www.legislature.mi.gov/documents/<session>/status/)"
+}

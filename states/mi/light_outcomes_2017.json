@@ -1,0 +1,53 @@
+{
+ "bills": {
+  "HB5977": {
+   "passedA": false,
+   "passedS": false,
+   "stage": 0,
+   "why": "bill electronically reproduced 05/09/2018"
+  },
+  "SB425": {
+   "chapter": 350,
+   "day": "2018-11-15",
+   "stage": 5,
+   "why": "APPROVED BY GOVERNOR 11/15/2018 @ 10:15 AM"
+  },
+  "SB426": {
+   "chapter": 351,
+   "day": "2018-11-15",
+   "stage": 5,
+   "why": "APPROVED BY GOVERNOR 11/15/2018 @ 10:17 AM"
+  },
+  "SB427": {
+   "chapter": 352,
+   "day": "2018-11-15",
+   "stage": 5,
+   "why": "APPROVED BY GOVERNOR 11/15/2018 @ 10:19 AM"
+  },
+  "SB428": {
+   "chapter": 353,
+   "day": "2018-11-15",
+   "stage": 5,
+   "why": "APPROVED BY GOVERNOR 11/15/2018 @ 10:21 AM"
+  },
+  "SB429": {
+   "chapter": 354,
+   "day": "2018-11-15",
+   "stage": 5,
+   "why": "APPROVED BY GOVERNOR 11/15/2018 @ 10:23 AM"
+  },
+  "SB477": {
+   "chapter": 349,
+   "day": "2018-11-15",
+   "stage": 5,
+   "why": "APPROVED BY GOVERNOR 11/15/2018 @ 10:25 AM"
+  },
+  "SB901": {
+   "chapter": 355,
+   "day": "2018-11-15",
+   "stage": 5,
+   "why": "APPROVED BY GOVERNOR 11/15/2018 @ 10:27 AM"
+  }
+ },
+ "source": "the Michigan Legislature's bill status files (www.legislature.mi.gov/documents/<session>/status/)"
+}

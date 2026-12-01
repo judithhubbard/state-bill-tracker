@@ -1,0 +1,29 @@
+{
+ "bills": {
+  "SB1097": {
+   "chapter": 561,
+   "day": "2017-01-11",
+   "stage": 5,
+   "why": "APPROVED BY GOVERNOR 1/11/2017 @ 9:12 AM"
+  },
+  "SB1098": {
+   "chapter": 562,
+   "day": "2017-01-11",
+   "stage": 5,
+   "why": "APPROVED BY GOVERNOR 1/11/2017 @ 9:14 AM"
+  },
+  "SB1099": {
+   "chapter": 563,
+   "day": "2017-01-11",
+   "stage": 5,
+   "why": "APPROVED BY GOVERNOR 1/11/2017 @ 9:16 AM"
+  },
+  "SB1100": {
+   "chapter": 560,
+   "day": "2017-01-11",
+   "stage": 5,
+   "why": "APPROVED BY GOVERNOR 1/11/2017 @ 3:34 PM"
+  }
+ },
+ "source": "the Michigan Legislature's bill status files (www.legislature.mi.gov/documents/<session>/status/)"
+}

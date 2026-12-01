@@ -1,0 +1,65 @@
+{
+ "bills": {
+  "B15": {
+   "day": "2018-12-26",
+   "stage": 5,
+   "why": "Signed by the Mayor and Enacted with Act Number A22-0535"
+  },
+  "B234": {
+   "day": "2018-12-26",
+   "stage": 5,
+   "why": "Signed by the Mayor and Enacted with Act Number A22-0538"
+  },
+  "B385": {
+   "day": "2017-07-28",
+   "stage": 5,
+   "why": "Signed by the Mayor and Enacted with Act Number A22-0119, Expires on Oct 26, 2017"
+  },
+  "B590": {
+   "day": "2017-12-07",
+   "stage": 5,
+   "why": "Signed by the Mayor and Enacted with Act Number A22-0202, Expires on Mar 07, 2018"
+  },
+  "B598": {
+   "day": "2018-12-26",
+   "stage": 5,
+   "why": "Signed by the Mayor and Enacted with Act Number A22-0542"
+  },
+  "B712": {
+   "day": "2018-03-21",
+   "stage": 5,
+   "why": "Signed by the Mayor and Enacted with Act Number A22-0283, Expires on Jun 19, 2018"
+  },
+  "B841": {
+   "day": "2019-01-24",
+   "stage": 5,
+   "why": "Signed by the Mayor and Enacted with Act Number A22-0599"
+  },
+  "B887": {
+   "day": "2019-02-06",
+   "stage": 5,
+   "why": "Signed by the Mayor and Enacted with Act Number A22-0638"
+  },
+  "B937": {
+   "day": "2019-01-18",
+   "stage": 5,
+   "why": "Signed by the Mayor and Enacted with Act Number A22-0585"
+  },
+  "B963": {
+   "day": "2018-12-26",
+   "stage": 5,
+   "why": "Signed by the Mayor and Enacted with Act Number A22-0545"
+  },
+  "B97": {
+   "day": "2019-01-18",
+   "stage": 5,
+   "why": "Signed by the Mayor and Enacted with Act Number A22-0579"
+  },
+  "B979": {
+   "day": "2018-12-26",
+   "stage": 5,
+   "why": "Signed by the Mayor and Enacted with Act Number A22-0546"
+  }
+ },
+ "source": "the DC Council's LIMS (lims.dccouncil.gov, BulkData)"
+}

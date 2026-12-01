@@ -103,3 +103,74 @@ def what(session, scratch, only=None):
 
     got = light_cache.read(scratch, f"tx-{session}-analyses", urls, one, threads=6, label=f"tx {session} analyses")
     return None if got is None else {k: v for k, v in got.items() if v}
+
+
+# ---- Bills Open States leaves at the governor's desk (2026-11-30, states/light_settle.py): 132 of 2019. Most are local
+# bills whose "Transmitted to the Governor" line (S825, H8xx) is the notice the constitution requires for local bills,
+# sent before the bill is even referred (SB 2498: transmitted April 1, 2019, the day it went to committee, where it died),
+# which Open States reads as delivery. The Legislature's own history file for each (the FTP's billhistory/<kind>/<group>/
+# "SB 2498.xml", as the full sessions read: one request a bill) is read with convert.py's own reader, and its codes decide:
+# E015 sent, E020/E030 signed, E025 filed without signature, E035 vetoed.
+FOLDER = {"HB": "house_bills", "SB": "senate_bills", "HJR": "house_joint_resolutions", "SJR": "senate_joint_resolutions"}
+
+
+def history_url(session, bill):
+    from states.tx import profile as P
+    m = re.match(r"([HS](?:B|JR))(\d+)$", bill)
+    kind, n = m.group(1), int(m.group(2))
+    lo = n // 100 * 100
+    return f"{FTP}/{P.code_of(session)}/billhistory/{FOLDER[kind]}/{kind}{max(lo, 1):05d}_{kind}{lo + 99:05d}/{kind}%20{n}.xml"
+
+
+def settle(session, recs, data):
+    from states import light_settle as LS
+    if session in LEGISCAN:
+        return
+    wait = LS.waiting(recs)
+    if not wait:
+        return
+    known = LS.load("tx", session)
+    known["source"] = "the Texas Legislature's bill histories (ftp.legis.state.tx.us/bills/<session>/billhistory/)"
+    todo = [b for r in wait for b in r.get("nums") or [] if b not in known["bills"]]
+    if todo:
+        import importlib, os
+        from states.tx import profile as P
+        folder = os.path.join(data, P.code_of(session), "billhistory")
+        os.makedirs(folder, exist_ok=True)
+        for b in todo:
+            m = re.match(r"([HS](?:B|JR))(\d+)$", b)
+            if not m:
+                continue
+            for attempt in range(4):
+                r = subprocess.run(["curl", "-sS", "--max-time", "120", "-o",
+                                    os.path.join(folder, f"{m.group(1)} {m.group(2)}.xml"), history_url(session, b)],
+                                   capture_output=True)
+                if r.returncode == 0:
+                    break
+                time.sleep(5 * (attempt + 1))
+            time.sleep(0.5)
+        C = importlib.import_module("states.tx.convert")
+        real = P.DATA
+        P.DATA = data
+        try:
+            hist = C.bills(session)
+        finally:
+            P.DATA = real
+        for b, h in hist.items():
+            acts = h["actions"]
+            stage = C.stage_of(b, acts)
+            day = lambda *codes: next((d for d, hh, n, _, _ in reversed(acts) if (hh, n) in codes), "")
+            passed = {x: stage >= 3 or any(hh == x and C.decode(hh, n, desc).startswith("PASSED")
+                                           for _, hh, n, desc, _ in acts) for x in ("H", "S")}
+            last = acts[-1] if acts else ("", "", 0, "", "")
+            known["bills"][b] = {"stage": stage, "passedS": passed["S"], "passedA": passed["H"],
+                                 "day": day(("E", 20), ("E", 25), ("E", 30)) if stage == 5 else
+                                        day(("E", 35)) if stage == 6 else "",
+                                 "why": f"{last[0]} {last[1]}{last[2]:03d} {last[3]}".strip()}
+        LS.save("tx", session, known)
+    # (A record that is two companions takes the further one's outcome.)
+    for r in wait:
+        got = [known["bills"][b] for b in r.get("nums") or [] if b in known["bills"]]
+        if got:
+            known["bills"][r["nums"][0]] = max(got, key=lambda o: (o["stage"] in (5, 6), o["stage"]))
+    LS.report("tx", session, recs, LS.apply("tx", session, recs, known))

@@ -1,0 +1,120 @@
+{
+ "bills": {
+  "HB4098": {
+   "day": "2021-01-05",
+   "stage": 6,
+   "why": "pocket veto 01/05/2021"
+  },
+  "HB4186": {
+   "day": "2021-01-05",
+   "stage": 6,
+   "why": "pocket veto 01/05/2021"
+  },
+  "HB4187": {
+   "day": "2021-01-05",
+   "stage": 6,
+   "why": "pocket veto 01/05/2021"
+  },
+  "HB6190": {
+   "day": "2021-01-05",
+   "stage": 6,
+   "why": "pocket veto 01/05/2021"
+  },
+  "SB1097": {
+   "day": "2021-01-05",
+   "stage": 6,
+   "why": "POCKET VETO 01/05/2021"
+  },
+  "SB1138": {
+   "day": "2021-01-05",
+   "stage": 6,
+   "why": "POCKET VETO 01/05/2021"
+  },
+  "SB1139": {
+   "day": "2021-01-05",
+   "stage": 6,
+   "why": "POCKET VETO 01/05/2021"
+  },
+  "SB1140": {
+   "day": "2021-01-05",
+   "stage": 6,
+   "why": "POCKET VETO 01/05/2021"
+  },
+  "SB1149": {
+   "day": "2021-01-04",
+   "stage": 6,
+   "why": "POCKET VETO 01/04/2021"
+  },
+  "SB1150": {
+   "day": "2021-01-04",
+   "stage": 6,
+   "why": "POCKET VETO 01/04/2021"
+  },
+  "SB1153": {
+   "day": "2021-01-04",
+   "stage": 6,
+   "why": "POCKET VETO 01/04/2021"
+  },
+  "SB1254": {
+   "day": "2021-01-04",
+   "stage": 6,
+   "why": "POCKET VETO 01/04/2021"
+  },
+  "SB369": {
+   "day": "2021-01-04",
+   "stage": 6,
+   "why": "POCKET VETO 01/04/2021"
+  },
+  "SB420": {
+   "day": "2021-01-04",
+   "stage": 6,
+   "why": "POCKET VETO 01/04/2021"
+  },
+  "SB669": {
+   "day": "2021-01-05",
+   "stage": 6,
+   "why": "POCKET VETO 01/05/2021"
+  },
+  "SB671": {
+   "day": "2021-01-05",
+   "stage": 6,
+   "why": "POCKET VETO 01/05/2021"
+  },
+  "SB672": {
+   "day": "2021-01-05",
+   "stage": 6,
+   "why": "POCKET VETO 01/05/2021"
+  },
+  "SB673": {
+   "day": "2021-01-05",
+   "stage": 6,
+   "why": "POCKET VETO 01/05/2021"
+  },
+  "SB692": {
+   "day": "2021-01-04",
+   "stage": 6,
+   "why": "POCKET VETO 01/04/2021"
+  },
+  "SB77": {
+   "day": "2021-01-05",
+   "stage": 6,
+   "why": "POCKET VETO 01/05/2021"
+  },
+  "SB855": {
+   "day": "2021-01-04",
+   "stage": 6,
+   "why": "POCKET VETO 01/04/2021"
+  },
+  "SB934": {
+   "day": "2021-01-05",
+   "stage": 6,
+   "why": "POCKET VETO 01/05/2021"
+  },
+  "SB943": {
+   "day": "2021-01-04",
+   "stage": 6,
+   "why": "POCKET VETO 01/04/2021"
+  }
+ },
+ "source": "the Michigan Legislature's bill status files (www.legislature.mi.gov/documents/<session>/status/)"
+}
