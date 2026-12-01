@@ -120,6 +120,28 @@ def get(url, pause=1.0, tries=4, binary=False):
     return None
 
 
+def record(P, num, title, stage, day="", sponsor="", chapter=None, first=""):
+    """A light record for a law or veto the source's file lacks altogether (Open States' Massachusetts and Michigan files
+    stop short of a session's last bills, 2026-12-01): the official record's number, title, sponsor and outcome; topics
+    from the title's words (build_data.py's light_topics() adds more at build time), no committees or passage days."""
+    import re
+    topics = [k for k, rx in (getattr(P, "TOPIC_WORDS", None) or {}).items() if rx.search(title or "")]
+    kd = [""] * 7
+    if stage == 5:
+        kd[5] = day or ""
+    elif stage == 6:
+        kd[6] = day or ""
+    return {"nums": [num], "title": title or num, "summary": "", "stage": stage, "passedS": True, "passedA": True,
+            "passedIn": None, "first": first or day, "last": day or first, "keyDates": kd, "firstComms": [],
+            "commFate": "none", "comms": [], "topics": topics, "mainTopic": topics[0] if topics else "",
+            "narrow": P.narrow_kind(title or "") if hasattr(P, "narrow_kind") else None, "shell": False,
+            "budget": bool(re.search(r"\bappropriations?\b|\bbudget\b", title or "", re.I)), "ballot": False,
+            "chapter": int(chapter) if stage == 5 and str(chapter or "").isdigit() else None,
+            "local": "local" in topics, "places": [], "cosp": 0,
+            "vers": [{"p": num, "sponsor": sponsor or "", "district": None, "primes": 1, "cosp": 0,
+                      "statusDesc": STAGE_LABEL[stage]}]}
+
+
 def report(st, session, recs, n):
     left = waiting(recs)
     print(f"{st} {session}: {n} outcomes from the official record; {len(left)} still at the governor's desk"

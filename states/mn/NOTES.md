@@ -119,3 +119,14 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   gives them that form (`HOUSE_FORM`, /members/emailform/<id>).
 
 - **Older years left at the governor's desk, settled (2026-11-30):** 2015 and 2017's 9 bills from the Revisor's bill status records. states/mn/light.py's settle(), kept in states/mn/light_outcomes_<session>.json (states/light_settle.py; states/LIGHT.md).
+
+- **Older years' law counts against the session laws (2026-12-01):** the Revisor's session-law lists
+  (www.revisor.mn.gov/laws/<year>/<0 or special session>/: chapter, bill, presentment day, "Veto" FULL or LINE) number
+  vetoed bills too (HF 234 of 2017, chapter 8, vetoed March 20, 2017). The regular sessions' light records match them
+  exactly: 2015-16 184 laws / 5 vetoes, 2017-18 182 / 32 (214 chapters), 2019-20 118 / 0, 2021-22 99 / 0. The special
+  sessions weren't in the light files (Open States' and LegiScan's regular sessions); states/mn/light.py's `specials()`
+  adds each first-year special session's chapters as records numbered as the full sessions number them ("HFS1"), titled
+  "... (2017 1st Special Session)", from the list and each bill's status record: 2015 1Sp 6 laws, 2017 1Sp 7 laws + SF 3
+  vetoed, 2019 1Sp 13, 2021 1Sp 14. Now 190 / 5, 189 / 33, 131 / 0, 113 / 0. Left out: 2020's seven special sessions (20
+  laws), whose numbers repeat 2019's and whose links would name 2019. `chapters()` puts the regular sessions' chapters on
+  2017-18's laws (Open States' file had 3 of 182). Kept in light_outcomes_<session>.json ("chapters", "specials").
