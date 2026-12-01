@@ -4,13 +4,6 @@ name = "state-lists"
 main = "src/index.js"
 compatibility_date = "2025-09-01"
 
-# Published watchlists and the invite codes that may create them.
-[[kv_namespaces]]
-binding = "LISTS"
-id = "180ec60d09f84eafb686aa0f0845ed67"  # the STATE_LISTS namespace (not Albany's LISTS)
-
-# ADMIN_TOKEN is a secret (wrangler secret put ADMIN_TOKEN); it is never stored here.
-
 # The owner's admin page and its API on the site's own domain (2026-12-01; launch checklist item 5): only /manage and
 # /admin/*, never /lists/* (the site's own /lists/edit/ pages are there). The workers.dev address stays: every state's
 # listsApi points at it.
@@ -19,3 +12,10 @@ routes = [
   { pattern = "statebilltracker.org/manage", zone_name = "statebilltracker.org" },
   { pattern = "statebilltracker.org/admin/*", zone_name = "statebilltracker.org" },
 ]
+
+# Published watchlists and the invite codes that may create them.
+[[kv_namespaces]]
+binding = "LISTS"
+id = "180ec60d09f84eafb686aa0f0845ed67"  # the STATE_LISTS namespace (not Albany's LISTS)
+
+# ADMIN_TOKEN is a secret (wrangler secret put ADMIN_TOKEN); it is never stored here.
