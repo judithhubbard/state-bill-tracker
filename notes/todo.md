@@ -96,6 +96,19 @@ in CLAUDE.md's launch checklist.
   committee" (fixed ab5f672); rerun 46523637495 queued 2026-11-30 22:06 UTC, after the 2015-22 redo; then re-pick with notes/trends.md's method, adding a subject only past the bar). (Florida's older history fixed 2026-11-29:
   states/fl/NOTES.md; Arkansas done 2026-11-29 with `TRENDS_KIND`, regular sessions only; DC checked again, still empty:
   notes/trends.md.)
+- **Older years: outcomes and topics missing (scanned 2026-11-30, every light file):**
+  - Bills left "on the governor's desk" in finished sessions (a finished session should have none): TX 2019 132,
+    VA 2017 63, MA 2021-22 62, MA 2017-18 36, MI 2019-20 23, NE 2019-20 14, DC 2017 12, MA 2019-20 10, AR 2021 9, DC 2015 9,
+    MI 2017 8, VA 2021 8, NE 2021 7, NE 2017 6, MN 2015 6, and a few elsewhere. Settle each from the state's own record,
+    as Iowa's Disposition of Bills and Massachusetts's session laws did for 2015-16 (states/ia/light.py, states/ma/light.py):
+    session laws, chapter lists, veto lists, bill pages.
+  - Bills with no topic: a third or more in IL 2015-19 (about 40%), MA 2017-22 (40%), CO 2017-22 (about 50%), AR and AZ
+    (about 33%), MN 2015-16 (31%); 15-30% in many others. Their committee names (often renamed since) aren't in the
+    states' COMMITTEE_TOPICS tables, and title words catch only some. Topics feed Statistics and the topic filters there.
+- **Watch after today's changes (2026-11-30):** Vermont's API copy filling on GitHub (about six runs; fetch_api.py's log)
+  and, in January, LegiScan reading Vermont bills only for new roll calls (legiscan.py's own_copy()); Michigan's joint
+  resolutions' analyses arriving (states/mi/fetch.py now downloads "SJRF"/"000F" files); Kansas 2023-24 members' votes
+  arriving (fetch.py's biennium fix); Arizona's summaries backlog (about mid-December).
 - **Older years missing on the live site (checked 2026-11-30 from issues/summary.json):** states with data, of 51:
   2015-16 30, 2017 46, 2018 48, 2019 47, 2020 48, 2021-22 50, 2023 on 51. Why, and what fixes each:
   - 2015-16 for 21 states (AZ AR CO FL HI IA KS MA MD MI MN NE NM NY PA SC TX UT VA WA WV): written 2026-11-30 from
