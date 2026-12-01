@@ -208,7 +208,9 @@ in CLAUDE.md's launch checklist.
 - **SEO** (plan in notes/seo-plan.md; done 2026-11-28: bill addresses serve the tracker with the bill's text, bill
   sitemaps, Legislation markup, issue-page openings, legislator h1s, preview titles). Left: the owner's Search Console
   export (Performance: queries and pages), measure in a month; links from groups and the press; statebilltracker.com 301.
-- **Watching a search or an issue** (owner: on hold, 2026-11-26; wants more thought on how it fits the watchlist).
+- **Watching a search or an issue** (owner: on hold 2026-11-26; decided 2026-12-01: issues only, not free-text searches;
+  an RSS feed per issue (and per issue and state) built now for January; the full follow design mocked first, then her
+  look before building).
   Draft design: a watched search/issue is a feed of candidates, not a second watchlist. "Follow this issue" on issue
   pages, "Follow this search" on the front page's results; a "Following" tab on Your bills with "N new bills" per
   followed item; opening one lists only bills new since last looked, each with the star (adds it to the watchlist, which
