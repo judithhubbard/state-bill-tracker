@@ -3,7 +3,25 @@
 One list of open work. Dated chores for January 2027 are in the january-2027-checks memory; the launch steps are
 in CLAUDE.md's launch checklist.
 
-## Open now (updated 2026-12-01; newest first; finished items move to "Done recently" below)
+## Open now (updated 2026-12-01 after a verified review; newest first; finished items move to "Done recently" below)
+- **Next, from the 2026-12-01 review** (verified against the repo, the live site and the run logs):
+  1. Read the checked publish (run 46655579001, started 13:22 UTC; today's first data checks: GitHub skipped the 10:50
+     run) and fix its failures. Then confirm on the live site: the older years' law counts (MA 629 / 541, MI 954, MN 189),
+     New Mexico's Trends, New Jersey's veto dates and words, Illinois's line, Minnesota's summary link.
+  2. Confirm after the next downloads: New Jersey's 37 veto messages (states/nj/veto_messages_extra.json and vetoes.py's
+     folder fix), Arkansas's 25 phones (states/ar/house_phones.json), South Carolina's new members.
+  3. Arizona 2023-24's "passed in different versions" fix reads each bill's final disposition from apps.azleg.gov's bill
+     list (fetch_azleg.py's chapter_lists(), monthly); the agent ran it on the owner's computer only: check GitHub's copy
+     has it (data/az/<year>), else run fetch_azleg once there.
+  4. Merge, one at a time and each checked: Arizona "What it does" from bill text; Minnesota's first-screen titles.
+  5. New York 2015-16 older years (below).
+- **Minnesota: the first screen shows two bills without titles** (found 2026-12-01 by test/ports_check.js: "2 of the
+  list's first 100 bills have no title in the list part (first: HF2133)"): build_data.py's first rows and tracker.html's
+  first sort disagree for Minnesota. An agent is on it; check other states too.
+- **New York 2015-16 older years: never made** (found 2026-12-01 from issues/summary.json's `nodata`: every other state
+  and year from 2015 has data, Wisconsin 2019-22 aside, rerunning). New York's own pages start with 2017; the Senate's
+  OpenLegislation API (already used, key in ~/.nysenate_api_key) has 2015-16: write light_2015 from it as states/LIGHT.md
+  describes, checked against the session laws' chapter count.
 - **The money step, watch it live** (2026-11-30; states/ny/NOTES.md, states/ca/NOTES.md): New York's budget seasons first
   show on bills in Finance and Ways and Means in January 2027 (prep: "include it in the executive budget", due Feb 1,
   2027). Check on the live page in January that money.py finds the 2027 budget bills' days (exec, 30-day amendments,
@@ -103,8 +121,10 @@ in CLAUDE.md's launch checklist.
     stay at the desk (never a law by default).
   - Running on the owner's computer (2026-12-01): Massachusetts 2021-22's veto sweep (`python3 states/light.py --settle ma
     2021` resumes it; should reach the session laws' 564 chapters) and Texas 2019's check of each law and veto against its
-    FTP history: 764 of 1,429 read, all agreeing; `--settle tx 2019` reads the other 665 (the FTP drops connections). Then cross-check Texas's 2019 vetoes with the House and Senate journals (allowed);
+    FTP history: 764 of 1,429 read, all agreeing; `--settle tx 2019` reads the other 665 (the FTP drops connections; on 2026-12-01 it refused connections altogether: retry later). Then cross-check Texas's 2019 vetoes with the House and Senate journals (allowed);
     the official totals are on lrl.texas.gov and gov.texas.gov, both barring ClaudeBot (not read; ask the owner if needed).
+  - New Mexico 2019: three laws GitHub's rerun left at the desk (HB 2, HB 248, SB 16: "SGND (Apr. 5) Ch.271" without "BY
+    GOV") settled 2026-12-01 (states/nm/light_outcomes_2019.json; convert.py's pattern widened).
   - Minnesota's 2020 special sessions (20 laws) left out: their bill numbers repeat 2019's, so links would point to 2019.
   - Bills with no topic (worked on 2026-12-01; states/LIGHT.md, "Topics for bills the files leave without one"): Arizona
     2015-22 now from LegiScan's history lines (2015-16 395 -> 217, 420 -> 240; 2017-22 from datasets downloaded for it, 7
@@ -123,13 +143,6 @@ in CLAUDE.md's launch checklist.
   `light_topics()` already matched inside names, leaving MA 2015-16 461, MI 2019-20 102, IA 2015-16 163, MN 2015-16 670 -> 635,
   nearly all in committees that take any subject; states/LIGHT.md). And reconcile the 65 LegiScan queries (58 on 2026-11-30, 7 for Arizona 2017-22's topics on 2026-12-01)
   counted on the owner's computer with GitHub's count.
-- **Older history (2015-2022)** (2026-11-28; checked 2026-11-29): written and checked against official or press totals:
-  CO 2017-22, FL 2018-22 (fixed: budget-project bills read as vetoes), PA 2017-21 (2017-20 from Open States' CSV files),
-  IA 2017-21, WV 2018-22, WI 2015/2017, KY 2015-22. Maine 2015-21 fixed against the Laws of Maine statistics (states/me/light_fix.py).
-  Maine 2023-26 checked 2026-11-29: laws (every chapter), vetoes and LDs match the Laws of Maine; a page guard now catches
-  misses (states/me/NOTES.md). New Mexico: item above.
-  2015-16 in CO KS MA MI MN NE SC PA MD UT AZ, 2015-17 FL TX AR WV, 2015 HI IA and VA 2022: from LegiScan's datasets
-  (2026-11-30, states/legiscan_records.py), checked against official counts (states/LIGHT.md).
 - **Ready for January 2027 sessions** (owner: to-do, 2026-11-28; do in December). (1) Download more often while
   legislatures meet (launch checklist item 1: hourly on weekdays), within Cloudflare Pages' 500 deploys a month (publish
   only on change, or pay; prepared 2026-11-29, off: set `busy.on` in .github/schedule.json, and `deploys_per_month` if
@@ -299,6 +312,7 @@ in CLAUDE.md's launch checklist.
 
 ## Done recently (moved out of "Open now"; details in the notes each names)
 
+- Older history (2015-2022): written and checked against official or press totals in every state (states/LIGHT.md has each); gaps left are New York 2015-16 and Wisconsin 2019-22 (Open now).
 - Coverage audit gaps (2026-11-26 report): done 2026-12-01; roll calls named (KS, MT from journals), contacts, NJ veto dates, voice-vote wording (Congress, NH). Not doable from the record: voice votes in WI, ME, MA, VT (their histories never say so). Off the list by the owner's decision.
 - South Carolina's members: party and office from the 127th's own list and pages, else the Election Commission's candidate records (2026-12-01; states/sc/NOTES.md). Left: 18 representatives-elect wait for the House to assign offices.
 - Older years' "What it does" reruns: done (2026-12-01; states/LIGHT.md); the per-bill runs still going are under "Older years' summaries, one request a bill".
