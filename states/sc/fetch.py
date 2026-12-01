@@ -586,6 +586,12 @@ def read_member_lists(session, folder, state, newest):
         if not rows:
             print(f"{session} {chamber} members: none on the page", flush=True)
             continue
+        # (The list no longer shows "(R)"/"(D)" since 2026-11: keep each member's party from the last copy.)
+        before = {r.get("code"): r for r in (load(path, []) or [])}
+        for r in rows:
+            for k in ("party", "address"):
+                if not r.get(k) and (before.get(r["code"]) or {}).get(k):
+                    r[k] = before[r["code"]][k]
         save(rows, path)
         st[chamber] = TODAY.isoformat()
         print(f"{session} {chamber} members: {len(rows)}", flush=True)
@@ -656,6 +662,12 @@ def read_member_pages(found, state):
                 print(f"member {code}: not a member's page" + ("; kept the last copy" if os.path.exists(
                     os.path.join(MEMBERS, f"{code}.json")) else ""), flush=True)
             continue
+        # (A re-read page that no longer has a field keeps the last copy's: the site dropped party, district, offices and
+        # phones from its member pages between 2026-11-13 and 11-30, and each re-read erased them.)
+        old = load(os.path.join(MEMBERS, f"{code}.json")) or {}
+        for k in ("party", "county", "district", "district_counties", "columbia", "home", "contact"):
+            if not info.get(k) and old.get(k):
+                info[k] = old[k]
         save(info, os.path.join(MEMBERS, f"{code}.json"))
         seen[code] = {"read": TODAY.isoformat()}
         got += 1

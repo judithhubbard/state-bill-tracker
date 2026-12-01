@@ -106,9 +106,9 @@ in CLAUDE.md's launch checklist.
   2026-11-13 and 11-30. Party now comes from states/sc/parties.json (saved from the 2026-11-13 pages) when the site gives
   none, so no member is missing one. Left: (1) members seated after the change (special elections; January 2027's) need
   party from another official source, the State Election Commission's results (scvotes.gov) by district; (2) phones and
-  Columbia offices vanish as each page is re-read (153 of 170 had one on GitHub's 2026-11-30 copy): keep the last copy's
-  fields when a page no longer has them (CLAUDE.md's "a refreshed list keeps the last copy's fields"), or find where the
-  redesigned site lists them; (3) watch whether the list's markup changes further.
+  Columbia offices: fixed 2026-11-30 (fetch.py keeps a re-read page's missing fields from the last copy; contacts.py
+  falls back to states/sc/offices.json, the 2026-11-13 pages): all 170 have a phone again; a new member's office still
+  needs a source if the redesigned pages never show it; (3) watch whether the list's markup changes further.
 - **Older years: outcomes and topics missing (scanned 2026-11-30, every light file):**
   - Bills left "on the governor's desk" in finished sessions (a finished session should have none): TX 2019 132,
     VA 2017 63, MA 2021-22 62, MA 2017-18 36, MI 2019-20 23, NE 2019-20 14, DC 2017 12, MA 2019-20 10, AR 2021 9, DC 2015 9,

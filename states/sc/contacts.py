@@ -35,6 +35,11 @@ try:
     KNOWN_PARTY = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "parties.json")))["parties"]
 except (OSError, ValueError, KeyError):
     KNOWN_PARTY = {}
+# And their phones, Columbia offices and contact forms as of then (states/sc/offices.json), for pages that lost them.
+try:
+    KNOWN_OFFICE = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "offices.json")))["offices"]
+except (OSError, ValueError, KeyError):
+    KNOWN_OFFICE = {}
 
 def phone(x):
     d = re.sub(r"\D", "", x or "")
@@ -73,14 +78,17 @@ def build(session):
                     phones.append([label or {"Home Phone": "Home", "Business Phone": "Business", "Cell Phone": "Cell"}.get(kind, kind), ph])
                     if label:
                         label = "Columbia office"
+        kept = KNOWN_OFFICE.get(code) or {}
+        if not phones and kept.get("phones"):
+            phones = [list(x) for x in kept["phones"]]
         pos = C.text(pg.get("position"))
         people[sid] = {
             "name": m["name"], "key": name_key(m["name"]), "id": code,
             "party": PARTY.get(m["party"], PARTY.get(pg.get("party"), m["party"])) or KNOWN_PARTY.get(code),
-            "email": None, "form": pg.get("contact"),
+            "email": None, "form": pg.get("contact") or kept.get("form"),
             "phone": phones[0][1] if phones else None, "phones": phones,
             "url": f"https://www.scstatehouse.gov/member.php?code={code}", "image": None,
-            "office": address(pg.get("columbia")), "position": pos if now and LEAD.match(pos) else None,
+            "office": address(pg.get("columbia")) or kept.get("office"), "position": pos if now and LEAD.match(pos) else None,
             "places": C.text(pg.get("district_counties")), "dataName": m["name"],
         }
         by_code[code] = m["name"]
