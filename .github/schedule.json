@@ -7,7 +7,7 @@
   "until": "2027-06-30",
   "days": [0, 1, 2, 3, 4],
   "start": "07:00",
-  "end": "21:00",
+  "end": "23:00",
   "zone": "America/New_York",
   "every": 60,
   "lanes": ["quick"]

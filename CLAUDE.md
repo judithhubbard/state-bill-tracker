@@ -967,7 +967,7 @@ notes before changing its code. Shared notes on the LegiScan states are in state
   1. `.github/workflows/publish.yml` and `download.yml`: run more often while legislatures meet (e.g. hourly on weekdays),
      minding Cloudflare Pages' monthly deployment limit (500 on the free plan; skip deploys when nothing changed, or pay).
      **Prepared 2026-11-29, switched off:** `.github/schedule.json` (read from main by tools/schedule.py at each run):
-     `busy.on: true` runs the quick lane every hour 7:00-21:00 Eastern on weekdays, 2027-01-04 to 2027-06-30 (19 runs a
+     `busy.on: true` runs the quick lane every hour 7:00-23:00 Eastern (until 23:00 since 2026-12-01, so western states' afternoons, Hawaii's too, get hourly runs) on weekdays, 2027-01-04 to 2027-06-30 (19 runs a
      weekday, 12 a weekend day: about 512 a month instead of 372; the slow lane stays at 2 hours); `deploys_per_month`
      (null: no limit) makes publish.yml hold back uploads after a download that run ahead of an even monthly pace (hand
      runs always upload; held-back pages go out with the next upload, `deploy_log/pending`). publish.yml counts every
