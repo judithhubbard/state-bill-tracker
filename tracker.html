@@ -3730,7 +3730,7 @@ function moneyRows(b, money, opp, P, mine) {
     } else if (r.who === "patron") {
       // (Virginia: the member who filed the budget amendment, budgetAmendStep().)
       const p = P(r.name, r.house);
-      g = { k: "m:patron", label: `The amendment's patron, ${titledList([p])}`, people: [p], subject: `${b.nums[0]} and the budget` };
+      g = { k: "m:patron", label: `The amendment's sponsor, ${titledList([p])}`, people: [p], subject: `${b.nums[0]} and the budget` };
     }
     // (A house's own chair, legislators or patron: a key of their own, budgetAmendStep().)
     if (g && r.k) g.k = r.k;
