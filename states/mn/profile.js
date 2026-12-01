@@ -56,6 +56,21 @@ const STATE = {
     if (sp && ch && y) out.push(link(`https://www.revisor.mn.gov/laws/${y}/${sp}/Session+Law/Chapter/${ch[1]}/`, `Laws ${y}, ${["", "First", "Second", "Third"][sp] || `${sp}th`} Special Session chapter ${ch[1]}`));
     return out.join("<br>");
   },
+  // Under "What it does", the whole summary it quotes (the record keeps each section's heading and first sentence, 4,000
+  // characters at most): House Research's PDF (/hrd/bs/94/hf0010.pdf), or the Senate's, at the address the Revisor's page
+  // gives (the bill's year). Regular sessions only.
+  summaryLink(b) {
+    const label = billTextOf(b)?.[baseNum(b.nums[0])]?.[5] || "";
+    const m = /^From the (House Research|Senate Counsel).*? summary of ([HS])\.F\. (\d+)\b/.exec(label);
+    const v = m && b.vers.find((x) => x.p === `${m[2]}F${m[3]}`);
+    const y = v && /\/bills\/\d+\/(\d{4})\/0\//.exec(v.link || "");
+    if (!y) return null;
+    const ls = STATE.legislature(DATA.session);
+    return m[1] === "House Research"
+      ? { url: `https://www.house.mn.gov/hrd/bs/${ls}/${m[2].toLowerCase()}f${m[3].padStart(4, "0")}.pdf`, text: "The whole summary (PDF), on house.mn.gov" }
+      : { url: `https://www.mnsenate.gov/departments/scr/billsumm/summary_display.php?ls=${ls}&session=regular&body=Senate&billtype=${m[2]}F&billnumber=${m[3]}&ss_year=${y[1]}`,
+        text: "The whole summary, on mnsenate.gov" };
+  },
   // Special sessions' bills are numbered with a letter after the house's ("HFS2": H.F. 2 of the first special session,
   // convert.py's special_num()): which special session, or 0.
   specialOf: (p) => { const m = /^[HS]F([S-Z])\d/.exec(p); return m ? m[1].charCodeAt(0) - 82 : 0; },

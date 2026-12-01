@@ -86,6 +86,15 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   since 2026-11-30.
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** from the lead number's own steps (`work_out()`, never its companion's: a pair each passing its own house isn't one): the second house passed it amended (or amended to match its own under Rule 45), "Returned from the Senate with amendments", or a conference asked for, and no repassage of both (`need` still set); `conf` when it went to conference. 7 in 2023-24 (4 in conference; SF 4225, not repassed by the deadline), 10 in 2025-26 (8; HF 2431 and SF 1832, passed instead in the special session). Checked: SF 4225 of 2023, HF 2431 and SF 1832 of 2025.
 
+- **The whole summary, linked under "What it does" (2026-12-01, `summaryLink()` in profile.js):** the record keeps each
+  section's heading and first sentence, 4,000 characters at most, so a bill whose "What it does" is a summary links to
+  it whole: House Research's PDF (www.house.mn.gov/hrd/bs/94/hf0002.pdf, the file hrd.json lists), or the Senate's at
+  the address the Revisor's page gives (www.mnsenate.gov/departments/scr/billsumm/summary_display.php?ls=94&session=
+  regular&body=Senate&billtype=SF&billnumber=2&ss_year=2025, which opens the PDF; the year is the bill's, as the
+  Revisor's: the summary's own year, 2026 for SF 2197's second, answers 404). The number is the one the label names (a
+  companion's summary links to the companion's), only when that number is among the record's versions; regular
+  sessions only. Each office keeps one summary per bill (the Senate's 979 of 2025-26: one bill with two), so there is
+  no "every version" page; the Revisor's page links both, one click further.
 - **Older years' "What it does" (2026-11-30):** states/mn/light.py's `what()` reads House Research's summaries of the
   90th-92nd Legislatures (billsum.aspx?ls=91&filter=AllHF and AllSF, then each PDF; 1,674 House files listed for the
   91st) through convert.py's `hrd_text()`; the Senate's summary API lists almost nothing before 2023. Sample of 2019-20 (832

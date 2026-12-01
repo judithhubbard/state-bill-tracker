@@ -38,6 +38,18 @@ in CLAUDE.md's launch checklist.
   Done 2026-11-30: Ohio (the bill's /documents tab, when "What it does" is the LSC's analysis). Michigan and New Jersey
   need none: their footer links already go to the bill page with every analysis ("status, text, analyses and votes") or
   statement and fiscal estimate ("text and statements").
+  **Done 2026-12-01, the rest looked at:** Minnesota got a link, to the whole summary "What it does" quotes (the record
+  keeps 4,000 characters and each section's first sentence): House Research's PDF (house.mn.gov/hrd/bs/94/hf0002.pdf)
+  or the Senate's (mnsenate.gov summary_display.php, the address the Revisor's page uses); states/mn/NOTES.md. Left
+  out, the footer's page already holds them: AZ (the bill overview's Documents tab, no address of its own), CT (bill
+  analyses and fiscal notes on the status page), ID (Statement of Purpose), IL (the status file holds every amendment's
+  synopsis), IA (the bill history: versions, fiscal notes), KS (supplemental notes), ME (each amendment's summary), ND
+  (bill overview: versions, fiscal notes), NH (each version's analysis in its text), NY (each version's memo), OK
+  (BillInfo's "Bill Summaries/Fiscal Impact"; www.oklegislature.gov's robots.txt is "Disallow: /", read once), SD, TN
+  (summary, amendment summaries, fiscal notes on BillInfo), VT (act summary on the status page), WV (each version's
+  drafter's note), AL (the synopsis is in each text PDF the footer links). No page per bill: GA and SC (staff summaries
+  from daily or weekly reports covering many bills). Only one summary, no versions: AR (the act's), RI (the
+  description; its explanation is in the bill text). No summaries at all: MA, MS.
 - **Older years' summaries, one request a bill** (status 2026-12-01 13:00 UTC, states/LIGHT.md "Status 2026-12-01":
   committed on GitHub for AL 2015-22, UT 2017-20, MN 2017-21, NJ 2014/2016, WA 2017/2019, RI 2015-22, NC 2015-21 (redo),
   WI 2015, MI 2017 (its 2026-11-30 11:05 run had 43 of 1,264 downloads fail, over the 1% allowed, so it kept them for
