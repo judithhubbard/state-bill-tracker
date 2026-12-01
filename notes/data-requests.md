@@ -7,7 +7,7 @@ mentions sending one, add it here the same day. (Filled in 2026-11-30 from the s
 | State | To | Asked for | Sent | Answer |
 |---|---|---|---|---|
 | Arizona | webmaster@azleg.gov (contact form) | apps.azleg.gov bill data, 1 request / 10 s | 2026-11-24 | 2026-11-24: "This should be fine." (states/az/NOTES.md) |
-| Arizona (2nd) | webmaster@azleg.gov, a reply to the 2026-11-24 thread | www.azleg.gov agendas, staff summaries and bill texts at 1 request / 10 s instead of robots.txt's 120 s | drafted 2026-12-01, not yet sent | |
+| Arizona (2nd) | webmaster@azleg.gov, a reply to the 2026-11-24 thread | www.azleg.gov agendas, staff summaries and bill texts at 1 request / 10 s instead of robots.txt's 120 s | 2026-12-01 | none yet: follow up about Dec 8 with the others |
 | Illinois | the General Assembly's Webmaster | roll calls; a faster rate | 2026-11-24 | 2026-11-24: use ftp.ilga.gov only, once a day, no faster rate (states/il/NOTES.md) |
 | Tennessee | Vinay Dattu, Director, Office of Legislative Information Systems | bill status pages and the weekly committee schedule (wapp.capitol.tn.gov) | yes (day not in the transcripts; likely 2026-11-24) | none recorded |
 | Utah | le.utah.gov (OLRGC) | floor roll calls (svotes.jsp) or an API/bulk file | 2026-11-24 (with Illinois and Arizona) | none recorded |
