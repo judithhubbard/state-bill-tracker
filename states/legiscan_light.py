@@ -51,6 +51,15 @@ def fetch(st, session, data, years=None):
         taken_path = os.path.join(store, "taken.json")
         taken = L.read_json(taken_path, {}) or {}
         raw = open(zpath, "rb").read() if os.path.exists(zpath) else None
+        # (2026-12-01: dataset downloads were suspended again, "excessive downloads of unchanged datasets". Each machine kept
+        # its own taken.json, so a dataset GitHub had taken looked new here. Datasets are now downloaded only on GitHub
+        # (light-history.yml, whose cache keeps taken.json and the zips); elsewhere only a kept zip is read.
+        # LEGISCAN_LOCAL_DATASETS=1 overrides, for a dataset GitHub has never taken.)
+        if raw is None and not os.environ.get("GITHUB_ACTIONS") and os.environ.get("LEGISCAN_LOCAL_DATASETS") != "1":
+            print(f"  dataset {ds['session_id']} isn't kept here: downloaded only on GitHub (light-history.yml), "
+                  "so the same dataset is never taken twice by one key", flush=True)
+            ok = False
+            continue
         if raw is None and taken.get(str(ds["session_id"])) == ds["dataset_hash"]:
             print(f"  dataset {ds['session_id']} was downloaded before and its zip is gone: not asked for again "
                   "(LegiScan forbids downloading an unchanged dataset twice)", flush=True)
