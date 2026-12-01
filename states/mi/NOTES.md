@@ -119,5 +119,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   committee). Vetoes from the status files of bills that got far (the folder listing's size 4,000 bytes or more; every
   Public Act's is 4,579 or more), read once, one a second: 2017-18 698 files. About one bill in twelve has no status file
   (SB 16 of 2017, PA 1, answers 404), so a veto among those would be missed. Now: 2015-16 832 / 9 (the tables: 269 + 563),
-  2017-18 954 / 64, 2019-20 580 / 56 (178 + 402; chapters filled), 2021-22 see states/LIGHT.md. Kept in
+  2017-18 954 / 64, 2019-20 580 / 56 (178 + 402; chapters filled), 2021-22 445 / 75 (167 + 278 acts on bills; 2021 PA 77 an initiated law; chapters filled). Kept in
   light_outcomes_<session>.json ("acts", "swept", "titles").
