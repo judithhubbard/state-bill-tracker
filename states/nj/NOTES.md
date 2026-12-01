@@ -57,7 +57,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   action is that later line, their veto day the CV's. Counts against the press: Politico New Jersey's first eight months
   (Jan-Aug 2018), 3 absolute and 34 conditional vetoes; the records give 3 and 34. Veto actions by year (absolute /
   conditional, laws later included / pocket): 2018 5/38/0, 2019 6/28/0, 2020 21/22/33, 2021 12/41/0, 2022 5/22/16, 2023
-  3/23/0, 2024 2/18/12, 2025 3/24/0, 2026 4/27/14. Left: veto messages missing for some vetoes (vetoes_<session>.json):
+  3/23/0, 2024 2/18/12, 2025 3/24/0, 2026 4/27/14. Veto messages (2026-12-01): vetoes.py now takes each message's folder from the document list (BILLWP.TXT's Document: high
+  numbers sit in a catch-all folder, A9999/5218_V1), which found 19 of 37 missing. Left: veto messages missing for some vetoes (vetoes_<session>.json; before that fix):
   2018 8 conditional, 2020 10 conditional and 13 absolute (A2722, A3965, S2347 ...), 2022 1 absolute (A4035) and 3
   conditional, 2024 2 conditional.
 - **Codes shown raw until 2026-12-01:** "ER" (an emergency resolution letting a bill pass the day it reaches third reading:

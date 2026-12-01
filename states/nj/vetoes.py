@@ -17,6 +17,11 @@ BASE = "https://pub.njleg.gov/Bills"
 KINDS = {"A": "absolute", "C": "conditional", "L": "line-item"}
 
 
+# Where the document list puts each message (bill -> "A9999/5218_V1"): high numbers sit in a catch-all folder ("A9999"),
+# not the 500-block url() works out, so A5218 of 2020's message was never found (2026-12-01).
+PATHS = {}
+
+
 def candidates(session):
     """Bill -> kind ("absolute", "conditional", "line-item") for every bill with a veto message."""
     z = zipfile.ZipFile(os.path.join(P.DATA, f"DB{session}_TEXT.zip"))
@@ -24,6 +29,9 @@ def candidates(session):
     for r in _rows(z, "BILLWP.TXT"):
         if r["DocType"] == "V" and r["BillType"].strip() in ("A", "S"):
             out[r["BillType"].strip() + r["BillNumber"].strip()] = KINDS.get(r["Comment"].strip()[:1].upper(), "absolute")
+            m = re.search(r"\\([AS]\d+)\\(\d+_V\d+)\.\w+$", r["Document"])
+            if m:
+                PATHS[(session, r["BillType"].strip() + r["BillNumber"].strip())] = f"{m.group(1)}/{m.group(2)}"
     if "MAINBILL.TXT" in z.namelist():
         for r in _rows(z, "MAINBILL.TXT"):
             kind = {"AV": "absolute", "CV": "conditional", "LIV": "line-item"}.get(r["GovernorAction"].strip())
@@ -36,6 +44,8 @@ def candidates(session):
 
 
 def url(session, bill):
+    if (session, bill) in PATHS:
+        return f"{BASE}/{session}/{PATHS[(session, bill)]}.HTM"
     n = int(bill[1:])
     return f"{BASE}/{session}/{bill[0]}{-(-n // 500) * 500}/{n}_V1.HTM"
 
