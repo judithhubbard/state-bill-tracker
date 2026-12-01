@@ -22,7 +22,8 @@ ORG = {"H": "lower", "S": "upper", "G": "executive"}
 # Action codes read only as their bare code (none of the cases below knew them), by kind: the data check lists them, so
 # the first conference committee or veto override in this data is looked at, not quietly misread (convert.source_checks()).
 UNKNOWN = collections.Counter()
-FLOOR = {"COW", "THIRD", "FINAL", "CONCUR", "RECON", "OVERRIDE", "CONF", "CC", "REFUSE"}
+FLOOR = {"COW", "ADDCOW", "THIRD", "FINAL", "CONCUR", "RECON", "RECON_3RD", "RECON_FNL", "MOTIONRETURN", "OVERRIDE", "CONF", "CC",
+         "REFUSE"}
 PASS_CODE = re.compile(r"^(DP|DPA|C&P|PFC|PFCA|DPA/SE|DP/SE|DPA/SO|DPAA)\b", re.I)
 
 
@@ -112,7 +113,9 @@ def _actions(d):
             add(when, h, f"PASSED {HOUSE[h].upper()}", f"{c.get('CommitteeName')}: passed{tally}", _id=a.get("BillStatusActionID"))
         elif short in ("THIRD", "FINAL", "RECON", "OVERRIDE") and re.match(r"fail", code, re.I):
             add(when, h, "FAILED", f"{c.get('CommitteeName')}: failed{tally}")
-        elif short == "COW":
+        elif short in ("COW", "ADDCOW"):
+            # ("ADDCOW", an additional Committee of the Whole: a second round of floor amendments, HB 2010 of 2026's in the
+            # Senate, which then passed it amended.)
             words = {"DP": "do pass", "DPA": "do pass amended", "FAILED": "failed", "RETAINED": "retained on the calendar",
                      "RET ON CAL": "retained on the calendar"}
             # (The code as the description: a floor amendment in the second house ("DPA") means the first has to agree
@@ -127,6 +130,30 @@ def _actions(d):
             if word.startswith("concurrence:"):
                 UNKNOWN[f"CONCUR {code}"] += 1
             add(when, h, f"{HOUSE[h]} {word}")
+        elif short == "CONF":
+            # Conference committees (code "None"): each house's conferees named (AssignedDate), the committee's report
+            # (ReportDate, the same in both houses' rows); then each house's "Final Reading" adopts it and passes the bill.
+            add(a.get("AssignedDate"), h, f"{HOUSE[h]} conferees appointed", "Conference committee")
+            if a.get("ReportDate") and not any(x["_text"] == "Conference committee reported" and x["date"] == full(a["ReportDate"]) for x in out):
+                add(a["ReportDate"], origin, "Conference committee reported", "Conference committee report")
+        elif short in ("RECON_3RD", "RECON_FNL"):
+            # A motion to reconsider the third reading (or the final vote on the other house's changes or a conference
+            # report) that carries sets the vote aside until it's taken again: HB 2192 of 2026 passed the Senate, which
+            # then reconsidered and never voted again ("Held in Senate").
+            which = "third reading" if short == "RECON_3RD" else "final vote"
+            if re.match(r"pass", code, re.I):
+                add(when, h, f"{HOUSE[h]} reconsidered the {which}", f"{c.get('CommitteeName')}: passed")
+            elif code and code.lower() != "none":
+                add(when, h, f"{HOUSE[h]} motion to reconsider the {which}: {code.lower()}", code)
+        elif short == "MOTIONRETURN":
+            # A house asking for a bill it passed back from the other house. Granted and not sent again, the passage no longer
+            # stands (SB 1530 of 2025, SB 1175 of 2026: "Held in House"); sent again later, it does (HB 2448 of 2025).
+            if re.match(r"pass", code, re.I):
+                them = "S" if h == "H" else "H"
+                again = any(t.get("LegislativeBody") == them and (t.get("TransmitDate") or "") > (when or "")
+                            for t in d.get("BodyTransmittedTo") or [])
+                add(when, h, f"The {HOUSE[h]} asked the {HOUSE[them]} to return the bill" if again else
+                    f"Returned to the {HOUSE[h]} at its request", f"{c.get('CommitteeName')}: passed")
         elif code and code.lower() != "none":
             UNKNOWN[f"{short} {code}"] += 1
             add(when, h, f"{c.get('CommitteeName')}: {code}{tally}")
@@ -195,7 +222,7 @@ def bill(rec, year):
             "classification": ["bill"] if num[:2] in ("HB", "SB") else ["concurrent resolution"],
             "actions": _actions(d), "sponsorships": spons, "votes": _votes(rec),
             "sources": [{"url": f"https://apps.azleg.gov/BillStatus/BillOverview/{d['BillId']}?SessionId={d.get('SessionId')}"}],
-            "chapter": d.get("ChapterNumber"), "_azleg": True}
+            "chapter": d.get("ChapterNumber"), "_azleg": True, "_disposition": (d.get("FinalDisposition") or "").strip()}
 
 
 def bills(year):

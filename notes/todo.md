@@ -44,14 +44,17 @@ in CLAUDE.md's launch checklist.
   data_check now fails on that trap), NC's S 378 and S 405 of 2025 (the House's committee substitute, "Reptd Fav Com
   Substitute": marked as the House's version), CT's HB 5125 of 2026 ("SENATE RECONSIDERED", "MATTER PASS RETAINED": passed
   the House only), MD's SB 623 of 2026 ("Concurred" but never passed again: the House's version). Still to do:
-  - Twin records in Texas (FL, MA, TN, RI, MD, VA and MN are done, per bill or per version): a record that joins a House
-    bill and its Senate cross-file shows both passages when each house passed its own number; decide per version (as
-    legiscan_convert.py's `vpass`/`vamended`/`vconcur`), never from the joined record. Alabama's HB 602 of 2025 and Rhode
-    Island's H 7053 of 2024 are such pairs, correctly left unmarked.
   - Texas: done 2026-11-30 from its codes (the first house's 806 "Senate/House passage as amended reported"; conference
-    codes 715-728): 2021 29 (23 in conference), 2023 20 (14), 2025 8 (4); per bill before twins are joined.
-  - Arizona's 2023-24 (Open States) has no conference lines and a rough house attribution (HB 2006 of 2024's three
-    "PASSED SENATE" lines): its 25 marks follow the existing stage logic; recheck once 2025's official record is the model.
+    codes 715-728): 2021 29 (23 in conference), 2023 20 (14), 2025 8 (4). Its twin records are done too (checked
+    2026-12-01): differ/conf are set per bill before twins are joined, and the bill that got further (both houses, a
+    conference, a mark) leads the joined record, whose differ/conf are its own; a pair each passing its own house stays
+    unmarked (as Alabama's HB 602 of 2025 and Rhode Island's H 7053 of 2024).
+  - Arizona: done 2026-12-01 (states/az/NOTES.md). 2025-26 from apps.azleg.gov's own actions (the Committee of the Whole's
+    and an additional one's "DPA", concurrence and final votes, conferees and their report, reconsiderations, a house taking
+    a passed bill back), agreeing bill for bill with the Legislature's final dispositions: 2025 20 marked (19 before), 2026
+    19 (21), none in conference (all 7 conference bills reached the governor). 2023-24 (Open States, no such lines) settled
+    from the final dispositions in apps.azleg.gov's bill list: 2023 6 (1 in conference; 9 before), 2024 17 (25 before), and
+    11 bills shown as passed both houses now passed one; seven checked against the official records.
   data_check's LOOK line counts each state's unmarked ones.
 - **"Every version's summary" link for states** (2026-11-29): `STATE.summaryLink(b)` puts a quiet link under "What it
   does". Done: Congress; California (billAnalysisClient.xhtml, bills heard in committee); Texas (BillLookup/Text.aspx, when
