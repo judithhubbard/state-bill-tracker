@@ -200,6 +200,8 @@ def load_light(skip=None):
             # (A state may redo what its light files hold as shown on the page: Alaska's titles, 2026-11-26.)
             if hasattr(C, "light_record"):
                 r = C.light_record(r)
+            if not r["topics"]:
+                r["topics"] = light_topics(r)
             recs.append(r)
         # (A state that makes identical bills one record pairs its light history the same way: Virginia's.)
         if hasattr(C, "light_twins"):
@@ -210,6 +212,50 @@ def load_light(skip=None):
         LIGHT_LACKS[s] = sorted(d.get("lacks") or [])
         LIGHT_PARTIES[s] = {(h, n): p for h, n, p in d.get("parties") or [] if p in ("D", "R")}
     return out
+
+
+# Committee name words -> topic, for older sessions' bills with no topic (2026-11-30: a third or more of IL, MA, CO, AR, AZ
+# light bills had none, their committees renamed since or written differently, "The Judiciary"). Tried after the state's own
+# COMMITTEE_TOPICS (matched inside the name, as Michigan's converter does) and before its title words. Committees that
+# take every kind of bill (Rules, Ways and Means, Appropriations, Finance, Bills in the Third Reading) say nothing.
+COMMITTEE_WORDS = [
+    (r"judiciary|criminal|corrections|public safety|homeland|law enforcement|courts?\b", "safety"),
+    (r"mental health|substance|public health|health|medicaid|hospital", "health"),
+    (r"education|schools?\b|higher ed|universit|colleges?\b", "edu"),
+    (r"housing", "housing"),
+    (r"agricultur|farm|food|rural", "ag"),
+    (r"environment|natural resources|energy|conservation|wildlife|fish|water|climate", "env"),
+    (r"transportation|highways?|motor vehicles|aviation", "transp"),
+    (r"labor|workforce|employment|unemployment", "labor"),
+    (r"\btax|revenue|taxation", "tax"),
+    (r"municipal|local government|counties|cities|urban affairs|regional government", "local"),
+    (r"children|famil|human services|social services|seniors?\b|elder|aging|veterans|disabilit", "human"),
+    (r"election|ethics|government operations|state administration|oversight|state affairs|state government|"
+     r"administrative|redistricting|federal affairs", "gov"),
+    (r"commerce|business|consumer|insurance|banking|financial services|economic development|licens|utilities|"
+     r"telecommunications|technology|tourism|gaming|alcohol", "biz"),
+]
+
+
+def light_topics(r):
+    """Topics for an older-session bill its file gave none: from its committees (the state's own table matched inside
+    the name, then COMMITTEE_WORDS), else the state's title words (P.TOPIC_WORDS) over its title and summary."""
+    comms = [c for _, c, *_ in (r.get("firstComms") or [])] + [x.split(" · ", 1)[-1] for x in (r.get("comms") or [])]
+    table = getattr(P, "COMMITTEE_TOPICS", None) or {}
+    keys = sorted(table, key=len, reverse=True)
+    out = []
+    for c in comms:
+        low = (c or "").lower()
+        hit = next((table[k] for k in keys if k.lower() in low), None)
+        if not hit:
+            hit = next((t for rx, t in COMMITTEE_WORDS if re.search(rx, low)), None)
+        if hit and hit in (getattr(P, "TOPICS", None) or {}) and hit not in out:
+            out.append(hit)
+    if out:
+        return out[:2]
+    words = getattr(P, "TOPIC_WORDS", None) or {}
+    text = f"{r.get('title') or ''} {(r.get('summary') or '')[:300]}"
+    return [k for k, rx in words.items() if k != "const" and rx.search(text)][:2]
 
 
 def link_light(loaded, hist, light):

@@ -102,9 +102,12 @@ in CLAUDE.md's launch checklist.
     MI 2017 8, VA 2021 8, NE 2021 7, NE 2017 6, MN 2015 6, and a few elsewhere. Settle each from the state's own record,
     as Iowa's Disposition of Bills and Massachusetts's session laws did for 2015-16 (states/ia/light.py, states/ma/light.py):
     session laws, chapter lists, veto lists, bill pages.
-  - Bills with no topic: a third or more in IL 2015-19 (about 40%), MA 2017-22 (40%), CO 2017-22 (about 50%), AR and AZ
-    (about 33%), MN 2015-16 (31%); 15-30% in many others. Their committee names (often renamed since) aren't in the
-    states' COMMITTEE_TOPICS tables, and title words catch only some. Topics feed Statistics and the topic filters there.
+  - Bills with no topic: mostly fixed 2026-11-30 at build time (build_data.py's light_topics(): the state's table matched
+    inside committee names, then shared COMMITTEE_WORDS, then title words): TX 1,532 -> 171, MN 4,084 -> 1,319, MI 967 ->
+    332, IA 536 -> 249, CO 2,496 -> 1,160, IL 11,599 -> 4,762, MA 16,904 -> 8,972, AR 2,051 -> 1,342. Gap left: Arizona
+    (3,505 of 11,008 unchanged): its older records carry no committees (Open States' files had none) and its short titles
+    rarely match its title words; its books' or LegiScan's committee lines could supply them. And bills that only went to
+    Rules or Ways and Means committees (IL's "Assignments", MA's "Bills in the Third Reading") stay topicless.
 - **Watch after today's changes (2026-11-30):** Vermont's API copy filling on GitHub (about six runs; fetch_api.py's log)
   and, in January, LegiScan reading Vermont bills only for new roll calls (legiscan.py's own_copy()); Michigan's joint
   resolutions' analyses arriving (states/mi/fetch.py now downloads "SJRF"/"000F" files); Kansas 2023-24 members' votes
