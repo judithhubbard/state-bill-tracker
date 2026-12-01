@@ -17,10 +17,11 @@
 .sankey .sk-b { font-weight: 600; fill: var(--ink); }
 .sankey .sk-p { font: 700 11.5px var(--body); fill: var(--ink); }
 
-/* Bills that stopped but became law inside a larger bill (sankey.js's third ending): a stream riding on the main flow, the
-   law's green, pale. */
-.sankey .sk-in { fill: var(--law-bar); opacity: .3; }
-.sankey .sk-inn { fill: var(--law-bar); opacity: .6; }
+/* Of the bills that stopped there, those that became law inside a larger bill (sankey.js's slice): the pale law green, on
+   the page's color, and a line under the exit's label in the law's ink. */
+.sankey .sk-insb { fill: var(--paper); }
+.sankey .sk-ins { fill: var(--law-bar); opacity: .45; }
+.sankey .sk-inl { fill: var(--law-c, var(--law-bar)); font-weight: 400; }
 
 /* An exit's name that explains itself (sankey.js's named()): a dotted underline. */
 .sankey tspan.term { text-decoration: underline dotted; cursor: help; }
