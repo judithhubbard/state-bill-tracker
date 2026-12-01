@@ -3019,7 +3019,7 @@ function homeWhere() {
   wb.classList.remove("hosted");
   wb.open = false;
   renderMyReps();
-  for (const btn of document.querySelectorAll(`[data-findreps="${idx}"]`)) { btn.textContent = "Find yours ›"; btn.setAttribute("aria-expanded", "false"); }
+  for (const btn of document.querySelectorAll(`[data-findreps="${idx}"]`)) { btn.textContent = btn.dataset.closed || "Find yours ›"; btn.setAttribute("aria-expanded", "false"); }
 }
 // Before a redraw that could remove the row holding it.
 const rescueWhere = () => { if (WHERE_AT != null) homeWhere(); };
@@ -4490,7 +4490,11 @@ function taList(b, stance) {
         ${st.asked === g.k ? `<p class="ta-did"><b>Did you send it?</b> <button type="button" class="act-btn primary small" data-ta-yes="${b.idx}">Yes, note it</button> <button type="button" class="act-btn small" data-ta-no="${b.idx}">Not yet</button></p>` : ""}
       </div>`;
     }
-    return `<li class="ta2-row${on ? " sel" : ""}">${on ? `<span hidden data-ta-pick="${esc(g.k)}"></span>` : ""}<div class="ta2-head"><div class="ta2-w"><span class="w">${esc(g.label)}</span><span class="d">${esc(g.desc)}</span></div>${btn}</div>${draft}</li>`;
+    // Your own legislators' rows say where they came from can be changed (2026-12-01, the owner: someone who picked the
+    // wrong place should see how to fix it where they look at their legislators): "change" opens the same lookup in place.
+    const mine = /^(mine|yours)/.test(g.k);
+    const change = mine ? ` <button type="button" class="linkish" data-findreps="${b.idx}" data-closed="Not yours? Change where you live">Not yours? Change where you live</button>` : "";
+    return `<li class="ta2-row${on ? " sel" : ""}">${on ? `<span hidden data-ta-pick="${esc(g.k)}"></span>` : ""}<div class="ta2-head"><div class="ta2-w"><span class="w">${esc(g.label)}</span><span class="d">${esc(g.desc)}${change}</span></div>${btn}</div>${mine ? `<div class="ta2-whereslot" data-whereslot="${b.idx}"></div>` : ""}${draft}</li>`;
   };
   return `<div class="ta ta2" data-ta="${b.idx}" data-tastance="${stance === "oppose" ? "oppose" : stance ? "support" : ""}"><ul class="ta2-who">${groups.map(row).join("")}</ul></div>`;
 }
@@ -4568,7 +4572,7 @@ function nextSteps(b, bare = false) {
   if (plan.actionable && R.now?.step === "agree" && b.rewrite && !R.now.conf) {
     const h = R.now.h, other = h === "S" ? LOW : "S";
     if (meet && meet.kind !== "floor" && /\bRules\b/.test(meet.committee) && h === LOW && STATE.code === "us")
-      what += `<p class="when">The Rules Committee sets the terms for the vote; the full ${esc(HOUSE[h])} votes after that.</p>`;
+      what += `<p class="when">Before voting on the bill, the ${esc(HOUSE[h])} votes on the ground rules for debating it. Then it votes on the bill itself.</p>`;
     what += `<p class="when">If the ${esc(HOUSE[h])} agrees, it goes to ${esc(EXEC.the)}. If the ${esc(HOUSE[h])} changes it, it goes back to the ${esc(HOUSE[other])}.</p>`;
   }
   // How likely the step is, or, when there's a reason it waits (the budget, a leader), that reason instead.
