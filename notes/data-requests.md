@@ -17,6 +17,7 @@ mentions sending one, add it here the same day. (Filled in 2026-11-30 from the s
 | West Virginia | webmaster@wvlegislature.gov, cc Drew Ross (Director, Office of Reference & Information); possibly the web developers | whether cloud servers (GitHub's) are blocked from wvlegislature.gov on purpose (refused since about 2026-11-23; home connections answer), and a way through or another source | 2026-11-30 | none yet |
 | Maine | Casey Milligan, Legislative Information Office | LawMakerWeb bill status | 2026-11-24 | none recorded |
 | Vermont | IT@leg.state.vt.us | an API key | 2026-11-24 | 2026-11-30: the owner has the key (legislature.vermont.gov/api/v1/, "Authorization: Bearer <key>"; ~/.vt_api_key, secret VT_API_KEY). Terms, if any came with it: states/vt/NOTES.md |
+| South Carolina | the Legislative Services Agency's website form (scstatehouse.gov/contact.php, "send us a message") | permission to keep reading roll calls (/votehistory, newly disallowed in robots.txt), new ones only, a request every few seconds | drafted 2026-12-01, not yet sent | |
 | Indiana | apitoken.request@iga.in.gov | an API token | 2026-11-01 | key received (api-keys-status memory) |
 | Virginia | lis@dlas.virginia.gov (LIS API) | an API key | not sent: the API's terms say personal, non-commercial use; the owner chose likely floor votes instead (2026-11-22) | |
 | North Carolina | | | not sent: the owner chose not to write (2026-11-01) | |

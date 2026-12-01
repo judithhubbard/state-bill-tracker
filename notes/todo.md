@@ -78,6 +78,11 @@ in CLAUDE.md's launch checklist.
   saved is kept and built. The owner decides: ask the Legislative Services Agency for permission (as Arizona's webmaster
   gave), or leave it paused. Matters from January: the 2027 session's floor votes would show tallies from the journals'
   lines only, without each member's vote.
+  Asking (the owner, 2026-12-01): the LSA's website form, draft in notes/data-requests.md's row; follow up about Dec 15,
+  settle before January. **Workaround if no or no answer:** the House and Senate Journals (paths robots.txt doesn't bar)
+  print each roll call with names ("Those who voted in the affirmative are: ..."); read votes from them as Montana's and
+  Michigan's are (check first that every roll call lists every name). Don't drop this: from January, South Carolina's
+  votes would otherwise show totals only.
 - **Older years: outcomes and topics, what's left** (scanned 2026-11-30):
   - Two Alabama bills still "on the governor's desk": SB 377 of 2018 and SB 323 of 2022 (HB 227 of 2016 and SB 392 of 2018
     settled 2026-12-01: died on the governor's executive amendment). Tried: ALISON's Act numbers and enrolled texts, the
