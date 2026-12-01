@@ -87,3 +87,11 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** the second house's floor or committee amendments with no "has concurred with ... Amendments" or recession (`amended_by`); `conf` from "failed to recede", conference reports. 1 in 2024, 2 in 2025, 1 in 2026 (none in conference); checked HB 149, HB 346 of 2025, SB 100 of 2026.
 
 - **Older years left at the governor's desk, settled (2026-11-30):** 2015 HB 130, HB 379, SB 159 and 2022 SB 38, from each bill's page (by hand). states/nm/light.py's settle(), kept in states/nm/light_outcomes_<session>.json (states/light_settle.py; states/LIGHT.md).
+- **2017's vetoes against the count (2026-12-01):** the Legislature's own database (LegInfo17.zip in /Sessions/17%20Regular/
+  other/, an Access file; read with the access-parser package) agrees with data/nm/light_2017.json.gz bill for bill: 74
+  "VETO." and 56 "POCKET VETO." in Legislation.ActionText (130 bills), 147 laws, 3 of them with line-item vetoes ("(partial
+  veto)": HB 1, HB 2, SB 113); LegStats' bills sent to the governor (84 + 107 + 53 + 33) are 277 = 147 + 130; the
+  ExecMessages folder holds a message for each of the 74 vetoes and none for the pocket vetoes. No memorial or resolution
+  was vetoed. The press's 140-141 doesn't match any count of this session's bills (with the line-item vetoes, 133; with the
+  May special session's SB 2 veto and three line-item vetoes, 137); nothing changed. LegStats' chapter and veto columns are
+  mostly empty for 2017 (7 + 4 chapters): don't use them. HB 126's chapter is blank in the database and its page.

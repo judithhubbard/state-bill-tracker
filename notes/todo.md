@@ -92,14 +92,15 @@ in CLAUDE.md's launch checklist.
   elections, January 2027) need party from another official source (the State Election Commission's results, scvotes.gov,
   by district) and an office if the new pages never show one; watch whether the list's markup changes again.
 - **Older years: outcomes and topics, what's left** (scanned 2026-11-30):
-  - Four Alabama bills still "on the governor's desk", the official record silent: HB 227 of 2016, SB 377 and SB 392 of
-    2018, SB 323 of 2022 (ALISON shows "Enrolled" or "Executive Amendment", no Act number; the governor's newsroom and the
-    web had nothing). Next: the Acts of Alabama volumes or the Secretary of State's acts.
+  - Two Alabama bills still "on the governor's desk": SB 377 of 2018 and SB 323 of 2022 (HB 227 of 2016 and SB 392 of 2018
+    settled 2026-12-01: died on the governor's executive amendment). Tried: ALISON's Act numbers and enrolled texts, the
+    LSA's county local-law compilations, the Department of Revenue's memos (states/al/NOTES.md). The Secretary of State's
+    act records (arc-sos.state.al.us) reset every connection from here: the owner could look up Act 2022-374 there in a
+    browser (no bill in ALISON has it; SB 323 may be it) and 2018's acts for Colbert County.
   - Running on the owner's computer (2026-12-01): Massachusetts 2021-22's veto sweep (`python3 states/light.py --settle ma
     2021` resumes it; should reach the session laws' 564 chapters) and Texas 2019's check of each law and veto against its
     FTP history: 764 of 1,429 read, all agreeing; `--settle tx 2019` reads the other 665 (the FTP drops connections). Then cross-check Texas's 2019 vetoes with the House and Senate journals (allowed);
     the official totals are on lrl.texas.gov and gov.texas.gov, both barring ClaudeBot (not read; ask the owner if needed).
-  - New Mexico 2017: 130 vetoes against the press's 140-141; check the rest of "VETO." / "POCKET VETO." in the ActionText.
   - Minnesota's 2020 special sessions (20 laws) left out: their bill numbers repeat 2019's, so links would point to 2019.
   - Bills with no topic: Arizona (3,505 of 11,008: its older records carry no committees; LegiScan's or its books' committee
     lines could supply them), and bills that went only to Rules or Ways and Means (IL's "Assignments", MA's "Bills in the
