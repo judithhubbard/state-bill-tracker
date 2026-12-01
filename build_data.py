@@ -546,10 +546,23 @@ def _parties(session, recs):
     return out
 
 
+def current_vers(r):
+    """The versions whose sponsors stand behind the bill as it now reads: all of them, except for a bill whose text the
+    second house replaced (r["rewrite"]: Congress's H.R. 2347, whose House co-sponsors backed a small tax bill, not the
+    Senate's permitting package; the owner, 2026-12-01): then that house's versions only, when it has one."""
+    rw = r.get("rewrite")
+    if rw:
+        new = [v for v in r["vers"] if v["p"][:1] == rw[0]]
+        if new:
+            return new
+    return r["vers"]
+
+
 def bill_parties(r, party_of):
-    """How many sponsors and co-sponsors of each party are on either version: [D, R]."""
+    """How many sponsors and co-sponsors of each party are on either version (a rewritten bill: the new text's,
+    current_vers()): [D, R]."""
     found = {}
-    for v in r["vers"]:
+    for v in current_vers(r):
         for n in [v["sponsor"]] + v.get("cosponsors", []):
             p = party_of.get((v["p"][0], n))
             if p:
@@ -578,7 +591,7 @@ def sponsor_class(r, party_of):
     prime sponsor is a member with a known party (committee bills, bills by request, Nebraska's nonpartisan Legislature).
     Only Democrats and Republicans count: independents and third parties don't make a bill bipartisan."""
     primes, everyone = {}, {}
-    for v in r["vers"]:
+    for v in current_vers(r):
         house = v["p"][0]
         names = [v["sponsor"]] + v.get("cosponsors", [])
         k = max(1, v.get("primes") or 1)

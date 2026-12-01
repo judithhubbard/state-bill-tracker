@@ -6033,9 +6033,15 @@ function whatItDoes(b, head = true) {
 
 // Everyone on each version, up front: its sponsors (New Jersey bills can have several "prime" sponsors),
 // then its co-sponsors. The page's legislator and your own legislators are in bold.
+// A bill whose text the second house replaced (b.rewrite): the new text's versions stand behind it now (build_data.py's
+// current_vers(), which counts the parties the same way); each version's line says which text it is (2026-12-01).
+const nowVers = (b) => { const n = b.rewrite ? b.vers.filter((v) => v.p[0] === b.rewrite.h) : []; return n.length ? n : b.vers; };
 function sponsorsBlock(b) {
   const page = PRESET?.who && LEG_BY_ID[PRESET.who];
-  const rows = b.vers.map((v) => {
+  const which = (v) => !b.rewrite ? "" : v.p[0] === b.rewrite.h ? ` <span class="muted">(the ${esc(HOUSE[b.rewrite.h])}'s new text)</span>`
+    : ` <span class="muted">(the ${esc(HOUSE[v.p[0] === "S" ? "S" : LOW])}'s original text)</span>`;
+  const vers = b.rewrite ? [...nowVers(b), ...b.vers.filter((v) => !nowVers(b).includes(v))] : b.vers;
+  const rows = vers.map((v) => {
     const mine = new Set([...myReps().filter((r) => r.house === v.p[0]).map((r) => r.last), ...(page && page.house === v.p[0] ? [lastName(page.name)] : [])]);
     // Each name opens the legislator's page on this site (legLink(): plain text when there's no page).
     const nm = (n) => (mine.has(lastName(n)) ? `<b>${legLink(v.p[0], n)}</b>` : legLink(v.p[0], n));
@@ -6051,7 +6057,7 @@ function sponsorsBlock(b) {
     const via = v.via ? `, through the ${esc(v.via)}` : "";
     const also = v.also?.length ? `, ${/Committee$/.test(v.sponsor || "") ? "for" : "with"} ${andList(v.also.map((x) => `${TITLE[x.house] || ""} ${x.house === v.p[0] ? nm(x.name) : esc(x.name)}`))}` : "";
     const floor = v.floor?.length ? `<br>${TERM(`Floor sponsor${v.floor.length > 1 ? "s" : ""}`, "Who presents the bill in that house's floor debate and answers questions about it.")}: ${andList(v.floor.map((x) => `${x.house === v.p[0] ? nm(x.name) : esc(x.name)} (${esc(HOUSE[x.house] || x.house)})`))}` : "";
-    return `<p><b>${esc(v.p)}</b> ${leads.length ? `${leads.length > 1 ? "Sponsors" : "Sponsor"}: ${andList(leads.map(nm))}${via}${also}` : "No sponsor listed"}${coText}${floor}</p>`;
+    return `<p><b>${esc(v.p)}</b>${which(v)} ${leads.length ? `${leads.length > 1 ? "Sponsors" : "Sponsor"}: ${andList(leads.map(nm))}${via}${also}` : "No sponsor listed"}${coText}${floor}</p>`;
   });
   return `<div class="sponsors"><h4>Who sponsors it</h4>${rows.join("")}</div>`;
 }
@@ -6237,7 +6243,7 @@ function partyTag(b, counts = true) {
   if (!d && !r) return "";
   const k = d && r ? "B" : d ? "D" : "R";
   const label = [d && `${d} Democrat${d === 1 ? "" : "s"}`, r && `${r} Republican${r === 1 ? "" : "s"}`].filter(Boolean).join(", ");
-  return `<span class="ptyline" title="Sponsors and co-sponsors, both versions"><span class="pty ${k}">${k === "B" ? "Both" : k}</span>${counts ? ` Sponsors: ${label}` : ""}</span>`;
+  return `<span class="ptyline" title="${b.rewrite ? `Sponsors and co-sponsors of the ${esc(HOUSE[b.rewrite.h])}'s new text` : "Sponsors and co-sponsors, both versions"}"><span class="pty ${k}">${k === "B" ? "Both" : k}</span>${counts ? ` Sponsors: ${label}` : ""}</span>`;
 }
 const NARROW_TAG = { person: "For one person", org: "For one group", naming: "Road or place naming", place: STATE.placeTag || "For one city or county" };
 const chapTag = (b) => amendedBills(b) ? `<span class="tag chap">${TERM("Chapter amendment", CHAPTER_AMENDMENT)}</span>`
@@ -7433,9 +7439,10 @@ function histHint(html) {
 }
 // "Robert Wittke and 29 others · 30 Republicans".
 function sponsHint(b) {
-  const names = new Set(b.vers.flatMap((v) => [v.sponsor, ...v.cosponsors]).filter(Boolean).map(lastName));
-  const listed = Math.max(names.size, ...b.vers.map((v) => (v.cosp || 0) + (v.sponsor ? 1 : 0)));
-  const lead = b.vers[0]?.sponsor || "";
+  const vs = nowVers(b);
+  const names = new Set(vs.flatMap((v) => [v.sponsor, ...v.cosponsors]).filter(Boolean).map(lastName));
+  const listed = Math.max(names.size, ...vs.map((v) => (v.cosp || 0) + (v.sponsor ? 1 : 0)));
+  const lead = vs[0]?.sponsor || "";
   const party = NOPARTY ? "" : partyTag(b).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").replace(/^.*?Sponsors?:\s*/i, "").trim();
   return [lead ? `${lead}${listed > 1 ? ` and ${num(listed - 1)} other${listed === 2 ? "" : "s"}` : ""}` : "", party].filter(Boolean).join(" · ");
 }
