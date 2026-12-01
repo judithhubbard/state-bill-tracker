@@ -121,7 +121,7 @@ in CLAUDE.md's launch checklist.
   counted on the owner's computer with GitHub's count.
 - **Ready for January 2027 sessions** (owner: to-do, 2026-11-28; do in December). (1) Download more often while
   legislatures meet (launch checklist item 1: hourly on weekdays), within Cloudflare Pages' 500 deploys a month (publish
-  only on change, or pay; prepared 2026-11-29, off: set `busy.on` in .github/schedule.json, and `deploys_per_month` if
+  only on change, or pay; prepared 2026-11-29, switched on 2026-12-01 (from 2027-01-04): `busy.on` in .github/schedule.json, and `deploys_per_month` if
   Cloudflare counts direct uploads: CLAUDE.md's launch checklist item 1); (2) the January checks (january-2027-checks memory): new governors and leaders (LEADERS /
   LEADERS_NEXT, GOVERNORS), each state's 2027 session dates and calendars (data/session_calendar.json and profiles),
   LegiScan's monthly query budget with every session live, Missouri's batch rewrites; (3) New York's Senate leader;
@@ -145,7 +145,9 @@ in CLAUDE.md's launch checklist.
   (6) Cloudflare's 500 a month (2026-11-29): the site uploads about 23 times a day (~700 a month; Direct Upload from
   GitHub). The dashboard shows "Workers build mins 0 / 3k" and no deploy counter, so the limit most likely covers only
   Cloudflare-run builds (unconfirmed). If a December upload is refused: Pro (5,000), or set deploys_per_month in
-  .github/schedule.json. Switch on the January schedule there ("busy": on) once this is settled.
+  .github/schedule.json. Settled 2026-12-01: November had 527 publish runs, past 500, and every upload went through, so
+  the limit doesn't cover direct uploads. The January schedule is switched on (busy.on: true, 2026-12-01): it changes
+  nothing until 2027-01-04 (tools/schedule.py month: December 372 runs a lane as now, January's quick lane 512).
   (7) Bill pages' CPU time (2026-11-29): the free Workers plan allows 10 ms a request; the dashboard showed 17,240 ms
   for 3,500 requests (~5 ms average). The owner stays on the free plan; the $5 Workers Paid plan (10 million requests a
   month, no 10 ms limit) when cf_usage.py first warns. **Measured 2026-11-29** (live files of NY, CA, TX, US, NJ, 1,200

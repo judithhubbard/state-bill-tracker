@@ -2,7 +2,7 @@
  "_about": "How often download.yml's chains run, and how many deploys publish.yml may make a month (tools/schedule.py reads this; the workflows read it from main, so a change here takes effect at the next run, without restarting anything). every: minutes between a lane's runs. busy: while legislatures meet, the lanes it names run every busy.every minutes when the next run would start inside the window (days 0 = Monday ... 6 = Sunday, start-end in zone), between from and until (dates, both included); on: false switches it off. deploys_per_month: null for no limit; a number makes publish.yml hold back uploads after a download once the month's deploys run ahead of an even pace (hand runs always upload, and count); what's held back goes out with the next upload.",
  "every": 120,
  "busy": {
-  "on": false,
+  "on": true,
   "from": "2027-01-04",
   "until": "2027-06-30",
   "days": [0, 1, 2, 3, 4],
