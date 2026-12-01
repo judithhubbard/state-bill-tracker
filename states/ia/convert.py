@@ -330,8 +330,43 @@ def chains(session, prefer="page"):
             chain.append(nxt[chain[-1]])
             seen.add(chain[-1])
         out.append(chain)
+    out = merge_chains(out)
     _CACHE[ck] = (out, secs)
     return out, secs
+
+
+def merge_chains(chains_):
+    """Chains that share a number are one bill (2026-11-30: SSB 1094's history and SF 310's both say "renumbered as SF 2439":
+    two chains, [SSB1094, SF2439] and [SF310, SF2439], made two records holding SF 2439, data_check's "bill numbers in two
+    records"). Merged in order: each number by how far it stands from its chain's end (furthest first), a study bill before
+    a bill at the same distance."""
+    parent = list(range(len(chains_)))
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+    where = {}
+    for i, c in enumerate(chains_):
+        for k in c:
+            if k in where:
+                parent[find(i)] = find(where[k])
+            else:
+                where[k] = i
+    groups = defaultdict(list)
+    for i, c in enumerate(chains_):
+        groups[find(i)].append(c)
+    out = []
+    for gs in groups.values():
+        if len(gs) == 1:
+            out.append(gs[0])
+            continue
+        dist = {}
+        for c in gs:
+            for j, k in enumerate(c):
+                dist[k] = max(dist.get(k, 0), len(c) - 1 - j)
+        out.append(sorted(dist, key=lambda k: (-dist[k], not re.fullmatch(r"[HS]SB\d+", k), k)))
+    return out
 
 
 # ---- Members ----
