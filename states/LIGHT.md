@@ -584,3 +584,32 @@ sponsors' memos are read but give no `what` (only records without a summary get 
 data/seat_parties.json, the seat each sponsor held. A local build of New York shows 2015-16 in the odds and /compare/ and
 writes issues_2015.json (1,496 bills on issues, each linking to the Senate's page for the 2015 bill). Details in
 states/ny/NOTES.md.
+
+## Identical House and Senate bills in the older years (2026-12-01)
+
+The states whose newer sessions make identical House and Senate bills one record (states/twins.py) pair their light
+history too where it carries what their rule reads: Virginia, Iowa at build time (`light_twins()`), Maryland and Texas by
+title, Florida and Alabama when written (their converters' links). Mississippi, Kentucky, Indiana and West Virginia's
+light files were written (2026-11-24 to 11-30) before their converters paired bills, and keep only part of what the rule
+needs:
+
+- **Mississippi 2015-22: paired.** The rule reads the long titles, which the light records keep as their summary, cut at
+  600 characters. `python3 states/light.py --twins ST [SESSION ...]` (the hook's `twins()`, no download; the counts redone,
+  "twinsAdded" in the header) pairs the records whose summary is whole: under 600 characters and ending in a period (a few
+  of these years' long titles stop mid-sentence in the source). On 2024-26, against the converter's full rule, the whole
+  ones found 138 of its 207 pairs and nothing else; the cut text would have made 33 wrong pairs (long titles that differ
+  after the cut). Pairs: 2015 73, 2016 75, 2017 97, 2018 65, 2019 97, 2020 72, 2021 50, 2022 56 (585; one both law, HB 516
+  and SB 2816 of 2021, chapters 343 and 435). Two samples of 20 read: 40 of 40 the same proposal.
+- **Kentucky and Indiana 2015-22: not paired.** The light files keep KY's official title ("AN ACT relating to adoption.")
+  but not the LRC's summary of the original version, and IN's short title and the generic "A BILL FOR AN ACT to amend the
+  Indiana Code concerning ..." but not the digest. Tried on 2024-26 against the full rule: KY's title alone agrees on 64 of
+  157 pairs it makes (different bills on one subject: HB 164 and SB 210 of 2025, "Adoption"), IN's short title on 20 of 68.
+  Both hooks read the full record through the converter, which now pairs, so a redo (light-history.yml with `redo`) would
+  pair them by the full rule; tried locally on 2015, both servers answered too slowly from here (KY about 5 pages a
+  minute; IN 42 of the first 100 bills unreadable), so it's for GitHub's runners.
+- **West Virginia 2015-22: not paired.** The rule needs the pages' "SIMILAR TO" and the introduced versions' official
+  titles; 2018-22's light records (the Legislature's pages, through the converter) keep neither (the hook skips the text
+  versions, so even a redo couldn't), and 2015-17's are LegiScan's (its "Similar To" links exist, but not the official
+  titles). On 2024-26 the short titles alone find 26-43 "pairs" a year, of which 7-10 are the converter's.
+- `same_words()` reads a record's history length only for choosing the lead, so it takes light records (no lines) as they
+  are; test/data_check.py's check_light() runs check_twins() on light files that hold pairs.

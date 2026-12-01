@@ -383,6 +383,17 @@ ul.bills a:not([href]) { color: var(--ink); text-decoration: none; }
 .legend .ck i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
 details.table { margin: 0 0 8px; }
 details.table summary { cursor: pointer; color: var(--navy); font-weight: 600; font-size: 15px; margin: 0 0 8px; }
+/* The issue's feeds (feed_box()): quieter than "Show as a table", as the list editor's feed line. */
+details.feedline { margin: 0 0 8px; }
+details.feedline summary { cursor: pointer; color: var(--ink-2); font-weight: 600; font-size: 14px; margin: 0 0 8px; }
+details.feedline p { margin: 0 0 8px; font-size: 14px; color: var(--ink-2); max-width: 62ch; }
+details.feedline .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; max-width: 720px; }
+details.feedline select, details.feedline input { font: inherit; font-size: 14px; padding: 6px 10px; border: 1px solid var(--rule);
+  border-radius: 8px; background: var(--sheet); color: var(--ink); max-width: 100%; }
+details.feedline input { flex: 1 1 260px; min-width: 0; }
+details.feedline .btn { font: inherit; font-size: 14px; font-weight: 600; padding: 6px 14px; border: 1px solid var(--rule); border-radius: 8px;
+  background: var(--sheet); color: var(--navy); cursor: pointer; }
+details.feedline .btn:hover { border-color: var(--navy); }
 section.fed h3 small { font: 400 14px/1.3 var(--body); color: var(--ink-2); }
 footer { margin-top: 32px; color: var(--ink-2); font-size: 14px; }
 """
@@ -521,6 +532,155 @@ def num_link(href, text):
 
 # The issue pages' first year (2026-11-29, the owner: back to 2015, from each state's light history).
 EARLIEST = 2015
+
+
+# Each issue's feeds (RSS 2.0; 2026-12-01, the owner: in time for January's new bills; a full "follow this issue" design
+# waits for a mock): /issues/<id>/feed.xml, the newest bills on the issue in every state, and /issues/<id>/<st>.xml, one
+# state's (Congress: us.xml). Only the bills of each state's current session (its main page's) and of the next one
+# (prefiled bills), newest first by the day each was introduced (or prefiled): a day the record itself gives, the same
+# on every build, where a "first matched" day would need a memory kept between builds (lost with the build cache) and
+# would date every bill on day one. The cost: a bill that comes onto the issue later (amended) keeps its introduction's
+# day, so in a busy issue it can fall below the feed's cut. One item per bill, its guid the bill (state, session,
+# number), so a feed reader or newsletter tool shows each bill once; the status is where the bill was when the feed
+# first listed it. The national feed is a file; the per-state ones (about 2,650 issue-state pairs with bills on
+# 2026-12-01, and the site was already 17,269 files of Cloudflare Pages' 20,000 a deployment) are made on request by the
+# site's Function (lists_pages/bill_worker.js's stateFeed()) from one file per issue, /issues/<id>/by-state.txt: a first
+# line of JSON, {"head": [start, end], st: [start, end], ...} (byte offsets after that line), then the channel's head with
+# {{NAME}} and {{ST}} to fill in and each state's items, so the Function decodes only the one state's (the largest file,
+# Voting's, is about 1.7 MB; decoding it whole took about 2 ms of CPU of the free plan's 10).
+FEED_MAX = 200
+WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+MON3 = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
+def rfc822(d):
+    """"2027-01-08" -> "Fri, 08 Jan 2027 12:00:00 GMT" (noon UTC: the records give days, not times; as the lists' feeds)."""
+    from datetime import date
+    t = date(int(d[:4]), int(d[5:7]), int(d[8:10]))
+    return f"{WEEKDAYS[t.weekday()]}, {t.day:02d} {MON3[t.month - 1]} {t.year} 12:00:00 GMT"
+
+
+def x(s):
+    """Text for XML."""
+    return html.escape(str(s or ""), quote=False)
+
+
+def short_title(t, n=110):
+    """A headline's title: cut at a word near n characters, with "…" (the lists' feeds cut theirs the same way)."""
+    t = re.sub(r"\s+", " ", str(t or "")).strip()
+    if len(t) <= n:
+        return t
+    c = t[:n]
+    i = c.rfind(" ")
+    return (c[:i] if i > n * 0.6 else c).rstrip(",;: ") + "…"
+
+
+def feed_rows(iid, d):
+    """A state's bills on the issue in its current and next sessions: [(day, dated, f, b)], dated False when the day is the
+    last action's (an issues file written before the introduction days were kept)."""
+    out = []
+    for f in d["files"]:
+        if f.get("light") or not (f["page"] == "./" or f.get("upcoming")):
+            continue
+        first = f.get("first") or {}
+        for b in f["bills"]:
+            if iid not in b[0]:
+                continue
+            when = first.get(b[2]) or ""
+            dated = bool(re.match(r"\d{4}-\d\d-\d\d$", when))
+            if not dated:
+                when = (b[5] or "")[:10]
+            if re.match(r"\d{4}-\d\d-\d\d$", when):
+                out.append((when, dated, f, b))
+    return out
+
+
+def feed_item(iid, st, name, when, dated, f, b, with_state):
+    """One bill's <item>: its number and title (and its state's name in the national feed), a link to its own page
+    (/<st>/bill/<session>/<number>: with the session, so the link still names this bill after the state's main page moves
+    to the next session), its status in the state page's words, the day, the sponsors' party."""
+    num = re.sub(r"(?<=\d)[A-Z]$", "", b[2])
+    numbers = shown(b[2], b[10] if len(b) > 10 else (), st)
+    title = f"{numbers} · {short_title(b[3]).rstrip('.')}" + (f" ({name})" if with_state else "")
+    link = f"{site_meta.root()}{st}/bill/{f['session']}/{num}"
+    status = stage_text(b) or ("Prefiled" if f.get("upcoming") else "")
+    why = (b[9].get(iid) if len(b) > 9 else "") or ""
+    lines = [
+        f"{name}, {f['label']} session. {'Prefiled' if f.get('upcoming') else 'Introduced'} {day(when)}." if dated
+        else f"{name}, {f['label']} session. Last action {day(when)}.",
+        f"Where it is now: {status}." if status else "",
+        f"{PARTY_TAGS[party(b)][1]}." if party(b) in PARTY_TAGS else "",
+        b[3] if len(b[3]) > 110 else "",
+        ("One part of a larger bill: " if is_part(iid, b) else "") + why if why and why.lower() not in b[3].lower() else "",
+    ]
+    text = "".join(f"<p>{html.escape(t)}</p>" for t in lines if t)
+    return (f"<item>\n<title>{x(title)}</title>\n<link>{x(link)}</link>\n"
+            f'<guid isPermaLink="false">statebilltracker:{st}:{f["session"]}:{x(num)}</guid>\n'
+            f"<pubDate>{rfc822(when)}</pubDate>\n<category>{x(name)}</category>\n<description>{x(text)}</description>\n</item>")
+
+
+def feed_head(title, link, self_url, desc):
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n<channel>\n'
+            f"<title>{x(title)}</title>\n<link>{x(link)}</link>\n"
+            f'<atom:link href="{x(self_url)}" rel="self" type="application/rss+xml"/>\n'
+            f"<description>{x(desc)}</description>\n<language>en-us</language>\n<ttl>120</ttl>")
+
+
+def ordered(rows):
+    """[(day, state, dated, bill, file)], newest first; within a day by state, then number."""
+    nkey = lambda n: [int(p) if p.isdigit() else p for p in re.split(r"(\d+)", n)]
+    rows = sorted(rows, key=lambda r: (r[1], nkey(r[3][2])))
+    return sorted(rows, key=lambda r: r[0], reverse=True)
+
+
+def feeds(site, issue, states, congress):
+    """Writes the issue's feed.xml and by-state.txt (above); gives the states with bills in them, {st: count}."""
+    iid, root = issue["id"], site_meta.root()
+    page = f"{root}issues/{iid}/"
+    rows = ordered([(when, st, dated, b, f) for st, d in states.items() for when, dated, f, b in feed_rows(iid, d)])
+    name = issue["name"]
+    desc = (f"{DESC.get(iid, '')} The newest bills first, by the day each was introduced, in every state's current "
+            "session on State Bill Tracker. Congress has its own feed.").strip()
+    items = [feed_item(iid, st, states[st]["name"], when, dated, f, b, True) for when, st, dated, b, f in rows[:FEED_MAX]]
+    head = feed_head(f"{name}: new bills in state legislatures · State Bill Tracker", page, page + "feed.xml", desc)
+    body = head + (f"\n<lastBuildDate>{rfc822(rows[0][0])}</lastBuildDate>" if rows else "") + "\n" + "\n".join(items) + "\n</channel>\n</rss>\n"
+    open(os.path.join(site, "issues", iid, "feed.xml"), "w", encoding="utf-8").write(body)
+    # Each state's (and Congress's) items, for the Function.
+    every = {**states, **congress}
+    st_head = feed_head(f"{name}: new bills in {{{{NAME}}}} · State Bill Tracker", page + "#{{ST}}", page + "{{ST}}.xml",
+                        f"{DESC.get(iid, '')} Bills in {{{{NAME}}}}, the newest first, by the day each was introduced.".strip())
+    blocks, counts = {"head": st_head + "\n"}, {}
+    for st in sorted(every):
+        mine = ordered([(when, st, dated, b, f) for when, dated, f, b in feed_rows(iid, every[st])])
+        counts[st] = len(mine)
+        blocks[st] = "".join(x_ + "\n" for x_ in ([f"<lastBuildDate>{rfc822(mine[0][0])}</lastBuildDate>"] if mine else [])
+                             + [feed_item(iid, st, every[st]["name"], when, dated, f, b, False) for when, _, dated, b, f in mine[:FEED_MAX]])
+    index, at, body = {}, 0, []
+    for k, text in blocks.items():
+        raw = text.encode("utf-8")
+        index[k] = [at, at + len(raw)]
+        at += len(raw)
+        body.append(raw)
+    with open(os.path.join(site, "issues", iid, "by-state.txt"), "wb") as out:
+        out.write(json.dumps(index, separators=(",", ":")).encode() + b"\n" + b"".join(body))
+    return counts
+
+
+def feed_box(iid, names):
+    """The issue page's "Get new bills by RSS" (folded, as the list editor's feed line: common.js's feedLine()): the
+    address for every state, or one state's from the menu, with Copy."""
+    root = site_meta.root()
+    opts = "".join(f'<option value="{st}">{e(names[st])}</option>' for st in sorted(names, key=lambda s: names[s]) if st != "us")
+    if "us" in names:
+        opts += '<option value="us">Congress</option>'
+    url = f"{root}issues/{iid}/feed.xml"
+    return (f'<details class="feedline" id="feedBox"><summary>Get new bills by RSS</summary>'
+            f'<p>New bills on this issue as they&rsquo;re introduced. Paste the address into a feed reader such as Feedly or '
+            f'Inoreader; in Mailchimp, Substack or Buttondown, choose &ldquo;RSS to email&rdquo; and paste it; Slack&rsquo;s RSS '
+            f'app posts it to a channel.</p>'
+            f'<div class="row"><select id="feedSt" aria-label="Which bills"><option value="">All states</option>{opts}</select>'
+            f'<input type="text" id="feedUrl" readonly value="{e(url)}" data-base="{e(root)}issues/{iid}/" aria-label="The feed&rsquo;s address">'
+            f'<button type="button" class="btn" id="feedCopy">Copy</button></div></details>')
 
 
 def site_link(href):
@@ -809,7 +969,7 @@ def iterm(words, text, cls="", focus=True):
             f'<span class="itip-t" aria-hidden="true">{e(text)}</span></span>')
 
 
-def issue_page(issue, states, year, years, default, upcoming, congress=None, thin=(), spans=None):
+def issue_page(issue, states, year, years, default, upcoming, congress=None, thin=(), spans=None, feed=""):
     """One issue's page for a year, or for "all": every year the pages cover (2015 on), each bill once, the issue's main
     page (index.html). thin: the years most states have only from the older records (titles and short summaries);
     spans: {state: "2017–2022, 2024–2027"} for the states with fewer years than that."""
@@ -917,6 +1077,9 @@ def issue_page(issue, states, year, years, default, upcoming, congress=None, thi
     page_title = f"{issue['name']}: bills in every state{'' if year == 'all' else ', ' + ytext}"
     meta = site_meta.tags(f"{page_title} · State Bill Tracker", page_desc,
                           site_meta.root() + f"issues/{iid}/" + ("" if year == "all" else f"{year}.html")) + site_meta.analytics()
+    # (The issue's feed, for browsers and feed readers that look for one in the page: feeds().)
+    meta += (f'<link rel="alternate" type="application/rss+xml" title="{e(issue["name"])}: new bills in state legislatures" '
+             f'href="{e(site_meta.root())}issues/{iid}/feed.xml">\n')
     body = HEAD.format(title=e(f"{page_title} · State Bill Tracker"), desc=e(page_desc), meta=meta, css=css()) + f"""
 <p class="crumbs"><a href="{up}">State Bill Tracker</a> / <a href="../">Issues</a></p>
 <div class="titlerow"><h1>{e(issue['name'])}</h1><div id="ifollow" data-issue="{iid}" data-name="{e(issue['name'])}"></div></div>
@@ -944,6 +1107,7 @@ def issue_page(issue, states, year, years, default, upcoming, congress=None, thi
 <tbody>{"".join(r for _, r in rows)}</tbody></table></div>
 <p class="note">{"Each bill counts once, whichever years it was active in." if year == "all" else "A bill counts in each year from its introduction to its last action in its session (in a two-year legislature, most are filed in the first year and keep moving in the second); &ldquo;Became law&rdquo; counts the year it did, and the bill counts that year too."} &ldquo;Moving&rdquo;: out of committee, not yet law or vetoed. &ldquo;All bills&rdquo;: every bill in the state's {"sessions" if year == "all" else "session"}, for scale.</p>
 </details>
+{feed}
 <h2 id="bills">The bills</h2>
 <div class="tools">
 <label for="filter" class="vh">Show</label>
@@ -1222,6 +1386,17 @@ document.getElementById("filter").addEventListener("change", (e) => {{ countOnce
 document.getElementById("party").addEventListener("change", (e) => {{ countOnce(`issue/party filter/${{e.target.value || "all"}}`); apply(); }});
 document.getElementById("find").addEventListener("input", (e) => {{ countOnce("issue/table search"); apply(); }});
 document.querySelector("details.table")?.addEventListener("toggle", (e) => {{ if (e.target.open) countOnce("issue/table opened"); }});
+// The feed's address: every state's, or one state's (issues_site.py's feeds(); the site's Function makes those).
+const feedUrl = document.getElementById("feedUrl");
+document.getElementById("feedBox")?.addEventListener("toggle", (e) => {{ if (e.target.open) countOnce("issue/feed opened"); }});
+document.getElementById("feedSt")?.addEventListener("change", (e) => {{ feedUrl.value = feedUrl.dataset.base + (e.target.value ? `${{e.target.value}}.xml` : "feed.xml"); }});
+document.getElementById("feedCopy")?.addEventListener("click", (e) => {{
+  const b = e.currentTarget, done = () => {{ b.textContent = "Copied"; setTimeout(() => {{ b.textContent = "Copy"; }}, 1800); }};
+  countOnce(`issue/feed copied/${{document.getElementById("feedSt").value || "all"}}`);
+  feedUrl.select();
+  if (navigator.clipboard) navigator.clipboard.writeText(feedUrl.value).then(done, () => {{}});
+}});
+feedUrl?.addEventListener("focus", () => feedUrl.select());
 // Links into a state's pages: from the panel beside the map, or the table.
 document.addEventListener("click", (e) => {{
   const a = e.target.closest("a[href]");
@@ -1305,7 +1480,7 @@ def main(site):
     # The states with fewer years than that ("All years": the panel's note and each tile's tip).
     spans = year_spans(states, years, default)
     os.makedirs(os.path.join(site, "issues"), exist_ok=True)
-    summary, opened, thin_y = [], {}, {}
+    summary, opened, thin_y, feed_n = [], {}, {}, 0
     # The legislatures that met each year but whose data for it isn't on the site (the front page's map marks them "no
     # data", apart from "no session").
     nodata = {str(y): sorted(no_data(states, y)) for y in years if y <= default}
@@ -1313,6 +1488,10 @@ def main(site):
         iid = issue["id"]
         os.makedirs(os.path.join(site, "issues", iid), exist_ok=True)
         per_year, parts = {}, {}
+        # The issue's feeds (feed.xml, and by-state.txt for the per-state ones) and the pages' box offering them.
+        fed = feeds(site, issue, states, congress)
+        feed_n += sum(1 for st, n in fed.items() if n and st != "us")
+        fbox = feed_box(iid, {**{st: d["name"] for st, d in states.items()}, **{st: d["name"] for st, d in congress.items()}})
         for y in years:
             by, _, _ = year_view(iid, states, y)
             # Congress: its own entries, apart from the states' totals ("N bills in M states" leaves it out).
@@ -1324,14 +1503,14 @@ def main(site):
                 for f, b, _, _ in rows:
                     if is_part(iid, b):
                         parts[f"{f['state']}:{f['session']}:{re.sub(r'(?<=\d)[A-Z]$', '', b[2])}"] = (b[9].get(iid) if len(b) > 9 else "") or ""
-            page, info, open_ = issue_page(issue, states, y, years, default, y > default, congress, thin_years, spans)
+            page, info, open_ = issue_page(issue, states, y, years, default, y > default, congress, thin_years, spans, fbox)
             open(os.path.join(site, "issues", iid, f"{y}.html"), "w", encoding="utf-8").write(page)
             if us_by:
                 info["by"]["us"] = by_entry(us_by["us"])
             per_year[str(y)] = info
             opened[str(y)] = sorted(open_ | us_open)
         # "All years": every year above, each bill once: the issue's main page.
-        page, info, open_ = issue_page(issue, states, "all", years, default, False, congress, thin_years, spans)
+        page, info, open_ = issue_page(issue, states, "all", years, default, False, congress, thin_years, spans, fbox)
         open(os.path.join(site, "issues", iid, "index.html"), "w", encoding="utf-8").write(page)
         # (all.html was "All years" until 2026-11-29, when it became the main page: old links go there.)
         open(os.path.join(site, "issues", iid, "all.html"), "w", encoding="utf-8").write(
@@ -1399,7 +1578,7 @@ def main(site):
     json.dump(thin_y, open(os.path.join(site, "issues", "summary-early.json"), "w"), ensure_ascii=False, separators=(",", ":"))
     print("issues:", ", ".join(f"{s['name']} {s['y'][str(default)]['bills']}" for s in summary), "; years", years,
           "; fewer states and titles only:", ", ".join(f"{y} ({cover[str(y)][0]} states, {cover[str(y)][1]} light)" for y in thin_years),
-          f"; {len(spans)} states with fewer years")
+          f"; {len(spans)} states with fewer years; feeds: {len(summary)} national, {feed_n} issue-state pairs with bills (made on request)")
 
 
 if __name__ == "__main__":

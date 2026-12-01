@@ -27,3 +27,21 @@ def fetch(session, data):
     if missing:
         print(f"ms {session}: not downloaded: {' '.join(missing)}", flush=True)
     return not missing
+
+
+# Identical House and Senate bills as one record in files already written (`python3 states/light.py --twins ms`;
+# 2026-12-01): the converter's rule (convert.py's twins(), states/twins.py's same_words(): the long titles the same word
+# for word, the only two, introduced within 60 days) on the light records' summary, which is the long title (with the
+# converter's note on a three-fifths or two-thirds vote). The light files cut it at 600 characters, so only uncut ones
+# count: on 2024-26 the uncut rule found 138 of the converter's 207 pairs and no other, while the cut text made 33 more
+# pairs whose long titles differ after the cut (HB 1302 and SB 2379 of 2025, two mobile sports betting bills). A redo
+# through the converter (light-history.yml with redo) would pair the rest.
+def twins(session, recs):
+    from states import twins as TW
+    from states import light as L
+    # (And whole: a few of these years' long titles stop mid-sentence in the source, "An act to authorize the governing
+    # authorities of the town of", "... to facilitate a victim-centered, collaborative,": only one ending in a period.)
+    whole = lambda t: len(t) < L.SUMMARY_MAX and t.rstrip().endswith(".")
+    texts = {r["nums"][0]: r["summary"] if whole(r.get("summary") or "") else None for r in recs}
+    index = {n: i for i, r in enumerate(recs) for n in r["nums"]}
+    return TW.same_words("ms", f"light {session}", recs, index, texts)[0]
