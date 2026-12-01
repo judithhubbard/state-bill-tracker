@@ -1,0 +1,4597 @@
+{
+"_note": "states/sc/elections.py: the State Election Commission's candidate records (vrems.scvotes.sc.gov), the House and Senate candidates each general and special election shows as elected. Used by contacts.py and convert.py for members scstatehouse.gov gives no party.",
+"elections": {
+"20578": {
+"date": "2018-11-06",
+"name": "Statewide General Election",
+"read": "2026-12-01",
+"winners": {
+"H:1": [
+[
+"Bill Whitmire",
+"Republican"
+]
+],
+"H:10": [
+[
+"West Cox",
+"Republican"
+]
+],
+"H:100": [
+[
+"Sylleste H Davis",
+"Republican"
+]
+],
+"H:101": [
+[
+"Cezar McKnight",
+"Democratic"
+]
+],
+"H:102": [
+[
+"Joe Jefferson",
+"Democratic"
+]
+],
+"H:103": [
+[
+"Carl L Anderson",
+"Democratic"
+]
+],
+"H:104": [
+[
+"William Bailey",
+"Republican"
+]
+],
+"H:105": [
+[
+"Kevin Hardee",
+"Republican"
+]
+],
+"H:106": [
+[
+"Russell Fry",
+"Republican"
+]
+],
+"H:107": [
+[
+"Alan Clemmons",
+"Republican"
+]
+],
+"H:108": [
+[
+"Lee Hewitt",
+"Republican"
+]
+],
+"H:109": [
+[
+"David Mack III",
+"Democratic"
+],
+[
+"David Mack III",
+"Working Families"
+]
+],
+"H:11": [
+[
+"Craig A Gagnon",
+"Republican"
+]
+],
+"H:110": [
+[
+"William S Cogswell Jr",
+"Republican"
+]
+],
+"H:111": [
+[
+"Wendell G Gilliard",
+"Democratic"
+]
+],
+"H:112": [
+[
+"Mike Sottile",
+"Republican"
+]
+],
+"H:113": [
+[
+"Marvin R Pendarvis",
+"Democratic"
+]
+],
+"H:114": [
+[
+"Lin Bennett",
+"Republican"
+]
+],
+"H:115": [
+[
+"Peter McCoy",
+"Republican"
+]
+],
+"H:116": [
+[
+"Robert L Brown",
+"Democratic"
+],
+[
+"Robert L Brown",
+"Working Families"
+]
+],
+"H:117": [
+[
+"Krystle N Simmons",
+"Democratic"
+]
+],
+"H:118": [
+[
+"Bill Herbkersman",
+"Republican"
+]
+],
+"H:119": [
+[
+"Leon Stavrinakis",
+"Democratic"
+]
+],
+"H:12": [
+[
+"Anne Parks",
+"Democratic"
+]
+],
+"H:120": [
+[
+"Weston Newton",
+"Republican"
+]
+],
+"H:121": [
+[
+"Michael F Rivers Sr",
+"Democratic"
+]
+],
+"H:122": [
+[
+"Shedron Williams",
+"Democratic"
+]
+],
+"H:123": [
+[
+"Jeff Bradley",
+"Republican"
+]
+],
+"H:124": [
+[
+"Shannon Erickson",
+"Republican"
+]
+],
+"H:13": [
+[
+"John McCravy",
+"Republican"
+]
+],
+"H:14": [
+[
+"Mike Pitts",
+"Republican"
+]
+],
+"H:15": [
+[
+"JA Moore",
+"Democratic"
+],
+[
+"JA Moore",
+"Working Families"
+]
+],
+"H:16": [
+[
+"Mark N Willis",
+"Republican"
+]
+],
+"H:17": [
+[
+"Mike Burns",
+"Republican"
+]
+],
+"H:18": [
+[
+"Tommy Stringer",
+"Republican"
+]
+],
+"H:19": [
+[
+"Dwight Loftis",
+"Republican"
+]
+],
+"H:2": [
+[
+"Bill Sandifer",
+"Republican"
+]
+],
+"H:20": [
+[
+"Adam Morgan",
+"Republican"
+]
+],
+"H:21": [
+[
+"Bobby Cox",
+"Republican"
+]
+],
+"H:22": [
+[
+"Jason Elliott",
+"Republican"
+]
+],
+"H:23": [
+[
+"Chandra Dillard",
+"Democratic"
+]
+],
+"H:24": [
+[
+"Bruce Bannister",
+"Republican"
+]
+],
+"H:25": [
+[
+"Leola Robinson-Simpson",
+"Democratic"
+]
+],
+"H:26": [
+[
+"Raye Felder",
+"Republican"
+]
+],
+"H:27": [
+[
+"Garry R Smith",
+"Republican"
+]
+],
+"H:28": [
+[
+"Ashley Trantham",
+"Republican"
+]
+],
+"H:29": [
+[
+"Dennis Moss",
+"Republican"
+]
+],
+"H:3": [
+[
+"Gary Clary",
+"Republican"
+]
+],
+"H:30": [
+[
+"Steve Moss",
+"Republican"
+]
+],
+"H:31": [
+[
+"Rosalyn Henderson-Myers",
+"Democratic"
+]
+],
+"H:32": [
+[
+"Max Hyde",
+"Republican"
+]
+],
+"H:33": [
+[
+"Eddie Tallon",
+"Republican"
+]
+],
+"H:34": [
+[
+"Mike Forrester",
+"Republican"
+]
+],
+"H:35": [
+[
+"Bill Chumley",
+"Republican"
+]
+],
+"H:36": [
+[
+"Rita Allison",
+"Republican"
+]
+],
+"H:37": [
+[
+"Steven Long",
+"Republican"
+]
+],
+"H:38": [
+[
+"Josiah Magnuson",
+"Republican"
+]
+],
+"H:39": [
+[
+"Cal Forrest",
+"Republican"
+]
+],
+"H:4": [
+[
+"Davey Hiott",
+"Republican"
+]
+],
+"H:40": [
+[
+"Richard Rick Martin",
+"Republican"
+]
+],
+"H:41": [
+[
+"Annie E McDaniel",
+"Democratic"
+]
+],
+"H:42": [
+[
+"Doug Gilliam",
+"Republican"
+]
+],
+"H:43": [
+[
+"Randy Ligon",
+"Republican"
+]
+],
+"H:44": [
+[
+"Mandy Powers Norrell",
+"Democratic"
+]
+],
+"H:45": [
+[
+"Brandon Newton",
+"Republican"
+]
+],
+"H:46": [
+[
+"Gary Simrill",
+"Republican"
+]
+],
+"H:47": [
+[
+"Thomas E Tommy Pope",
+"Republican"
+]
+],
+"H:48": [
+[
+"Bruce M Bryant",
+"Republican"
+]
+],
+"H:49": [
+[
+"John R King",
+"Democratic"
+],
+[
+"John R King",
+"Working Families"
+]
+],
+"H:5": [
+[
+"Neal Collins",
+"Republican"
+]
+],
+"H:50": [
+[
+"Will Wheeler",
+"Democratic"
+]
+],
+"H:51": [
+[
+"David Weeks",
+"Democratic"
+]
+],
+"H:52": [
+[
+"Laurie Slade Funderburk",
+"Democratic"
+]
+],
+"H:53": [
+[
+"Richie Yow",
+"Republican"
+]
+],
+"H:54": [
+[
+"Patricia Pat Moore Henegan",
+"Democratic"
+]
+],
+"H:55": [
+[
+"Jackie E Hayes",
+"Democratic"
+]
+],
+"H:56": [
+[
+"Tim McGinnis",
+"Republican"
+]
+],
+"H:57": [
+[
+"Lucas Atkinson",
+"Democratic"
+]
+],
+"H:58": [
+[
+"Jeff Johnson",
+"Republican"
+]
+],
+"H:59": [
+[
+"Terry Alexander",
+"Democratic"
+]
+],
+"H:6": [
+[
+"Brian White",
+"Republican"
+]
+],
+"H:60": [
+[
+"Phillip Lowe",
+"Republican"
+]
+],
+"H:61": [
+[
+"Roger K Kirby",
+"Democratic"
+]
+],
+"H:62": [
+[
+"Robert Williams",
+"Democratic"
+]
+],
+"H:63": [
+[
+"Jay Jordan",
+"Republican"
+]
+],
+"H:64": [
+[
+"Robert L Ridgeway III",
+"Democratic"
+]
+],
+"H:65": [
+[
+"Jay Lucas",
+"Republican"
+]
+],
+"H:66": [
+[
+"Gilda Cobb-Hunter",
+"Democratic"
+]
+],
+"H:67": [
+[
+"Murrell Smith",
+"Republican"
+]
+],
+"H:68": [
+[
+"Heather Ammons Crawford",
+"Republican"
+]
+],
+"H:69": [
+[
+"Chris Wooten",
+"Republican"
+]
+],
+"H:7": [
+[
+"Jay West",
+"Republican"
+]
+],
+"H:70": [
+[
+"Wendy C Brawley",
+"Democratic"
+]
+],
+"H:71": [
+[
+"Nathan Ballentine",
+"Republican"
+]
+],
+"H:72": [
+[
+"Seth Rose",
+"Democratic"
+]
+],
+"H:73": [
+[
+"Chris Hart",
+"Democratic"
+]
+],
+"H:74": [
+[
+"J Todd Rutherford",
+"Democratic"
+]
+],
+"H:75": [
+[
+"Kirkman Finlay III",
+"Republican"
+]
+],
+"H:76": [
+[
+"Leon Howard",
+"Democratic"
+]
+],
+"H:77": [
+[
+"Kambrell Garvin",
+"Democratic"
+]
+],
+"H:78": [
+[
+"Beth Bernstein",
+"Democratic"
+]
+],
+"H:79": [
+[
+"Ivory Thigpen",
+"Democratic"
+]
+],
+"H:8": [
+[
+"Jonathon Hill",
+"Republican"
+]
+],
+"H:80": [
+[
+"Jimmy Bales",
+"Democratic"
+]
+],
+"H:81": [
+[
+"Bart Blackwell",
+"Republican"
+]
+],
+"H:82": [
+[
+"William Bill Clyburn",
+"Democratic"
+]
+],
+"H:83": [
+[
+"Bill Hixon",
+"Republican"
+]
+],
+"H:84": [
+[
+"Ronnie Young",
+"Republican"
+]
+],
+"H:85": [
+[
+"Chip Huggins",
+"Republican"
+]
+],
+"H:86": [
+[
+"Bill Taylor",
+"Republican"
+]
+],
+"H:87": [
+[
+"Paula Rawl Calhoon",
+"Republican"
+]
+],
+"H:88": [
+[
+"Mac Toole",
+"Republican"
+]
+],
+"H:89": [
+[
+"Micah Caskey",
+"Republican"
+]
+],
+"H:9": [
+[
+"Anne Thayer",
+"Republican"
+]
+],
+"H:90": [
+[
+"Justin Bamberg",
+"Democratic"
+]
+],
+"H:91": [
+[
+"Lonnie Hosey",
+"Democratic"
+]
+],
+"H:92": [
+[
+"Joe Daning",
+"Republican"
+]
+],
+"H:93": [
+[
+"Russell L Ott",
+"Democratic"
+]
+],
+"H:94": [
+[
+"Con Chellis",
+"Republican"
+]
+],
+"H:95": [
+[
+"Jerry Govan",
+"Democratic"
+]
+],
+"H:96": [
+[
+"Kit Spires",
+"Republican"
+]
+],
+"H:97": [
+[
+"Mandy W Kimmons",
+"Republican"
+]
+],
+"H:98": [
+[
+"Chris Murphy",
+"Republican"
+]
+],
+"H:99": [
+[
+"Nancy Mace",
+"Republican"
+]
+]
+}
+},
+"20747": {
+"date": "2019-03-26",
+"name": "Greenville State Senate Dist 6 Spec Elec",
+"read": "2026-12-01",
+"winners": {
+"S:6": [
+[
+"Tina Belge",
+"Democratic"
+],
+[
+"Dwight A Loftis",
+"Republican"
+]
+]
+}
+},
+"20774": {
+"date": "2019-04-23",
+"name": "State House District 14 Spec Elec",
+"read": "2026-12-01",
+"winners": {
+"H:14": [
+[
+"Stewart Jones",
+"Republican"
+]
+]
+}
+},
+"20993": {
+"date": "2019-08-20",
+"name": "State House District 19 Special Election",
+"read": "2026-12-01",
+"winners": {
+"H:19": [
+[
+"Carrie Counton",
+"Democratic"
+],
+[
+"Patrick Haddon",
+"Republican"
+]
+]
+}
+},
+"21018": {
+"date": "2019-10-01",
+"name": "State House District 84 Special Election",
+"read": "2026-12-01",
+"winners": {
+"H:84": [
+[
+"Melissa Oremus",
+"Republican"
+]
+]
+}
+},
+"21112": {
+"date": "2020-11-03",
+"name": "Statewide General Election",
+"read": "2026-12-01",
+"winners": {
+"H:1": [
+[
+"Bill Whitmire",
+"Republican"
+]
+],
+"H:10": [
+[
+"West Cox",
+"Republican"
+]
+],
+"H:100": [
+[
+"Sylleste Davis",
+"Republican"
+]
+],
+"H:101": [
+[
+"Cezar McKnight",
+"Democratic"
+]
+],
+"H:102": [
+[
+"Joe H Jefferson",
+"Democratic"
+]
+],
+"H:103": [
+[
+"Carl L Anderson",
+"Democratic"
+]
+],
+"H:104": [
+[
+"William Bailey",
+"Republican"
+]
+],
+"H:105": [
+[
+"Kevin Hardee",
+"Republican"
+]
+],
+"H:106": [
+[
+"Russell Fry",
+"Republican"
+]
+],
+"H:107": [
+[
+"Case Brittain",
+"Republican"
+]
+],
+"H:108": [
+[
+"Lee Hewitt",
+"Republican"
+]
+],
+"H:109": [
+[
+"Deon Tedder",
+"Democratic"
+]
+],
+"H:11": [
+[
+"Craig Gagnon",
+"Republican"
+]
+],
+"H:110": [
+[
+"William Cogswell",
+"Republican"
+]
+],
+"H:111": [
+[
+"Wendell G Gilliard",
+"Democratic"
+]
+],
+"H:112": [
+[
+"Joe Bustos",
+"Republican"
+]
+],
+"H:113": [
+[
+"Marvin R Pendarvis",
+"Democratic"
+]
+],
+"H:114": [
+[
+"Lin Bennett",
+"Republican"
+]
+],
+"H:115": [
+[
+"Spencer Wetmore",
+"Democratic"
+]
+],
+"H:116": [
+[
+"Chardale Murray",
+"Democratic"
+]
+],
+"H:117": [
+[
+"Krystle Matthews",
+"Democratic"
+]
+],
+"H:118": [
+[
+"Bill Herbkersman",
+"Republican"
+]
+],
+"H:119": [
+[
+"Leon Stavrinakis",
+"Democratic"
+]
+],
+"H:12": [
+[
+"Anne Parks",
+"Democratic"
+]
+],
+"H:120": [
+[
+"Weston Newton",
+"Republican"
+]
+],
+"H:121": [
+[
+"Michael F Rivers Sr",
+"Democratic"
+]
+],
+"H:122": [
+[
+"Shedron Hook Williams",
+"Democratic"
+]
+],
+"H:123": [
+[
+"Jeff Bradley",
+"Republican"
+]
+],
+"H:124": [
+[
+"Shannon Erickson",
+"Republican"
+]
+],
+"H:13": [
+[
+"John McCravy",
+"Republican"
+]
+],
+"H:14": [
+[
+"Stewart O Jones",
+"Republican"
+]
+],
+"H:15": [
+[
+"JA Moore",
+"Democratic"
+]
+],
+"H:16": [
+[
+"Mark N Willis",
+"Republican"
+]
+],
+"H:17": [
+[
+"Mike Burns",
+"Republican"
+]
+],
+"H:18": [
+[
+"Tommy Stringer",
+"Republican"
+]
+],
+"H:19": [
+[
+"Patrick B Haddon",
+"Republican"
+]
+],
+"H:2": [
+[
+"Bill Sandifer",
+"Republican"
+]
+],
+"H:20": [
+[
+"Adam Morgan",
+"Republican"
+]
+],
+"H:21": [
+[
+"Bobby Cox",
+"Republican"
+]
+],
+"H:22": [
+[
+"Jason Elliott",
+"Republican"
+]
+],
+"H:23": [
+[
+"Chandra Dillard",
+"Democratic"
+]
+],
+"H:24": [
+[
+"Bruce W Bannister",
+"Republican"
+]
+],
+"H:25": [
+[
+"Leola Simpson",
+"Democratic"
+]
+],
+"H:26": [
+[
+"Raye Felder",
+"Republican"
+]
+],
+"H:27": [
+[
+"Garry Smith",
+"Republican"
+]
+],
+"H:28": [
+[
+"Ashley Trantham",
+"Republican"
+]
+],
+"H:29": [
+[
+"Dennis Moss",
+"Republican"
+]
+],
+"H:3": [
+[
+"Jerry Carter",
+"Republican"
+]
+],
+"H:30": [
+[
+"Steve Moss",
+"Republican"
+]
+],
+"H:31": [
+[
+"Rosalyn Henderson-Myers",
+"Democratic"
+]
+],
+"H:32": [
+[
+"Max Hyde",
+"Republican"
+]
+],
+"H:33": [
+[
+"Travis Moore",
+"Republican"
+]
+],
+"H:34": [
+[
+"Roger A Nutt",
+"Republican"
+]
+],
+"H:35": [
+[
+"Bill Chumley",
+"Republican"
+]
+],
+"H:36": [
+[
+"Rita Allison",
+"Republican"
+]
+],
+"H:37": [
+[
+"Steven W Long",
+"Republican"
+]
+],
+"H:38": [
+[
+"Josiah Magnuson",
+"Republican"
+]
+],
+"H:39": [
+[
+"Cal Forrest",
+"Republican"
+]
+],
+"H:4": [
+[
+"David Davey Hiott",
+"Republican"
+]
+],
+"H:40": [
+[
+"Rick Martin",
+"Republican"
+]
+],
+"H:41": [
+[
+"Annie E McDaniel",
+"Democratic"
+]
+],
+"H:42": [
+[
+"Doug Gilliam",
+"Republican"
+]
+],
+"H:43": [
+[
+"Randy Ligon",
+"Republican"
+]
+],
+"H:44": [
+[
+"Sandy McGarry",
+"Republican"
+]
+],
+"H:45": [
+[
+"Brandon Newton",
+"Republican"
+]
+],
+"H:46": [
+[
+"Gary Simrill",
+"Republican"
+]
+],
+"H:47": [
+[
+"Tommy Pope",
+"Republican"
+]
+],
+"H:48": [
+[
+"Bruce M Bryant",
+"Republican"
+]
+],
+"H:49": [
+[
+"John R King",
+"Democratic"
+]
+],
+"H:5": [
+[
+"Neal Collins",
+"Republican"
+]
+],
+"H:50": [
+[
+"Will Wheeler",
+"Democratic"
+]
+],
+"H:51": [
+[
+"David Weeks",
+"Democratic"
+]
+],
+"H:52": [
+[
+"Vic Dabney",
+"Republican"
+]
+],
+"H:53": [
+[
+"Richard L Richie Yow",
+"Republican"
+]
+],
+"H:54": [
+[
+"Patricia Moore Pat Henegan",
+"Democratic"
+]
+],
+"H:55": [
+[
+"Jackie E Hayes",
+"Democratic"
+]
+],
+"H:56": [
+[
+"Tim McGinnis",
+"Republican"
+]
+],
+"H:57": [
+[
+"Lucas Atkinson",
+"Democratic"
+]
+],
+"H:58": [
+[
+"Jeff Johnson",
+"Republican"
+]
+],
+"H:59": [
+[
+"Terry Alexander",
+"Democratic"
+]
+],
+"H:6": [
+[
+"Brian White",
+"Republican"
+]
+],
+"H:60": [
+[
+"Phillip Lowe",
+"Republican"
+]
+],
+"H:61": [
+[
+"Roger Kirby",
+"Democratic"
+]
+],
+"H:62": [
+[
+"Robert Williams",
+"Democratic"
+]
+],
+"H:63": [
+[
+"Jay Jordan",
+"Republican"
+]
+],
+"H:64": [
+[
+"Kimberly O Johnson",
+"Democratic"
+]
+],
+"H:65": [
+[
+"Jay Lucas",
+"Republican"
+]
+],
+"H:66": [
+[
+"Gilda Cobb-Hunter",
+"Democratic"
+]
+],
+"H:67": [
+[
+"Murrell Smith",
+"Republican"
+]
+],
+"H:68": [
+[
+"Heather Ammons Crawford",
+"Republican"
+]
+],
+"H:69": [
+[
+"Chris Wooten",
+"Republican"
+]
+],
+"H:7": [
+[
+"Jay West",
+"Republican"
+]
+],
+"H:70": [
+[
+"Wendy C Brawley",
+"Democratic"
+]
+],
+"H:71": [
+[
+"Nathan Ballentine",
+"Republican"
+]
+],
+"H:72": [
+[
+"Seth Rose",
+"Democratic"
+]
+],
+"H:73": [
+[
+"Chris Hart",
+"Democratic"
+]
+],
+"H:74": [
+[
+"Todd Rutherford",
+"Democratic"
+]
+],
+"H:75": [
+[
+"Kirkman Finlay III",
+"Republican"
+]
+],
+"H:76": [
+[
+"Leon Howard",
+"Democratic"
+]
+],
+"H:77": [
+[
+"Kambrell Garvin",
+"Democratic"
+]
+],
+"H:78": [
+[
+"Beth Bernstein",
+"Democratic"
+]
+],
+"H:79": [
+[
+"Ivory T Thigpen",
+"Democratic"
+]
+],
+"H:8": [
+[
+"Jonathon Hill",
+"Republican"
+]
+],
+"H:80": [
+[
+"Jermaine Johnson",
+"Democratic"
+]
+],
+"H:81": [
+[
+"Bart T Blackwell",
+"Republican"
+]
+],
+"H:82": [
+[
+"William Bill Clyburn",
+"Democratic"
+]
+],
+"H:83": [
+[
+"Bill Hixon",
+"Republican"
+]
+],
+"H:84": [
+[
+"Melissa Oremus",
+"Republican"
+]
+],
+"H:85": [
+[
+"Chip Huggins",
+"Republican"
+]
+],
+"H:86": [
+[
+"Bill Taylor",
+"Republican"
+]
+],
+"H:87": [
+[
+"Paula Rawl Calhoon",
+"Republican"
+]
+],
+"H:88": [
+[
+"RJ May",
+"Republican"
+]
+],
+"H:89": [
+[
+"Micah Caskey",
+"Republican"
+]
+],
+"H:9": [
+[
+"Anne Thayer",
+"Republican"
+]
+],
+"H:90": [
+[
+"Justin Bamberg",
+"Democratic"
+]
+],
+"H:91": [
+[
+"Lonnie Hosey",
+"Democratic"
+]
+],
+"H:92": [
+[
+"Joe Daning",
+"Republican"
+]
+],
+"H:93": [
+[
+"Russell L Ott",
+"Democratic"
+]
+],
+"H:94": [
+[
+"Gil Gatch",
+"Republican"
+]
+],
+"H:95": [
+[
+"Jerry Govan",
+"Democratic"
+]
+],
+"H:96": [
+[
+"D Ryan McCabe",
+"Republican"
+]
+],
+"H:97": [
+[
+"Mandy W Kimmons",
+"Republican"
+]
+],
+"H:98": [
+[
+"Chris Murphy",
+"Republican"
+]
+],
+"H:99": [
+[
+"Mark Smith",
+"Republican"
+]
+],
+"S:1": [
+[
+"Thomas C Alexander",
+"Republican"
+]
+],
+"S:10": [
+[
+"Billy Garrett",
+"Republican"
+]
+],
+"S:11": [
+[
+"Josh Kimbrell",
+"Republican"
+]
+],
+"S:12": [
+[
+"Scott Talley",
+"Republican"
+]
+],
+"S:13": [
+[
+"Shane Martin",
+"Republican"
+]
+],
+"S:14": [
+[
+"Harvey Peeler",
+"Republican"
+]
+],
+"S:15": [
+[
+"Wes Climer",
+"Republican"
+]
+],
+"S:16": [
+[
+"Michael Johnson",
+"Republican"
+]
+],
+"S:17": [
+[
+"Mike Fanning",
+"Democratic"
+]
+],
+"S:18": [
+[
+"Ronnie Cromer",
+"Republican"
+]
+],
+"S:19": [
+[
+"John L Scott Jr",
+"Democratic"
+]
+],
+"S:2": [
+[
+"Rex Rice",
+"Republican"
+]
+],
+"S:20": [
+[
+"Dick Harpootlian",
+"Democratic"
+]
+],
+"S:21": [
+[
+"Darrell Jackson",
+"Democratic"
+]
+],
+"S:22": [
+[
+"Mia McLeod",
+"Democratic"
+]
+],
+"S:23": [
+[
+"Katrina Shealy",
+"Republican"
+]
+],
+"S:24": [
+[
+"Tom Young",
+"Republican"
+]
+],
+"S:25": [
+[
+"Shane Massey",
+"Republican"
+]
+],
+"S:26": [
+[
+"Nikki Setzler",
+"Democratic"
+]
+],
+"S:27": [
+[
+"Penry Gustafson",
+"Republican"
+]
+],
+"S:28": [
+[
+"Greg Hembree",
+"Republican"
+]
+],
+"S:29": [
+[
+"Gerald Malloy",
+"Democratic"
+]
+],
+"S:3": [
+[
+"Richard Cash",
+"Republican"
+]
+],
+"S:30": [
+[
+"Kent M Williams",
+"Democratic"
+]
+],
+"S:31": [
+[
+"Hugh Leatherman",
+"Republican"
+]
+],
+"S:32": [
+[
+"Ronnie A Sabb",
+"Democratic"
+]
+],
+"S:33": [
+[
+"Luke A Rankin",
+"Republican"
+]
+],
+"S:34": [
+[
+"Stephen Goldfinch",
+"Republican"
+]
+],
+"S:35": [
+[
+"Thomas McElveen",
+"Democratic"
+]
+],
+"S:36": [
+[
+"Kevin L Johnson",
+"Democratic"
+]
+],
+"S:37": [
+[
+"Larry Grooms",
+"Republican"
+]
+],
+"S:38": [
+[
+"Sean Bennett",
+"Republican"
+]
+],
+"S:39": [
+[
+"Vernon Stephens",
+"Democratic"
+]
+],
+"S:4": [
+[
+"Mike Gambrell",
+"Republican"
+]
+],
+"S:40": [
+[
+"Brad Hutto",
+"Democratic"
+]
+],
+"S:41": [
+[
+"Sandy Senn",
+"Republican"
+]
+],
+"S:42": [
+[
+"Marlon Kimpson",
+"Democratic"
+]
+],
+"S:43": [
+[
+"Chip Campsen",
+"Republican"
+]
+],
+"S:44": [
+[
+"Brian Adams",
+"Republican"
+]
+],
+"S:45": [
+[
+"Margie Bright Matthews",
+"Democratic"
+]
+],
+"S:46": [
+[
+"Tom Davis",
+"Republican"
+]
+],
+"S:5": [
+[
+"Tom Corbin",
+"Republican"
+]
+],
+"S:6": [
+[
+"Dwight A Loftis",
+"Republican"
+]
+],
+"S:7": [
+[
+"Karl B Allen",
+"Democratic"
+]
+],
+"S:8": [
+[
+"Ross Turner",
+"Republican"
+]
+],
+"S:9": [
+[
+"Danny Verdin",
+"Republican"
+]
+]
+}
+},
+"21186": {
+"date": "2020-08-11",
+"name": "State House District 115 Special Elect",
+"read": "2026-12-01",
+"winners": {
+"H:115": [
+[
+"Eugene Platt",
+"Green"
+],
+[
+"Josh Stokes",
+"Republican"
+],
+[
+"Spencer Wetmore",
+"Democratic"
+]
+]
+}
+},
+"21605": {
+"date": "2022-03-29",
+"name": "State Senate Dist 31 Special Election",
+"read": "2026-12-01",
+"winners": {
+"S:31": [
+[
+"Mike Reichenbach",
+"Republican"
+]
+]
+}
+},
+"21627": {
+"date": "2022-05-17",
+"name": "State House Dist 97 Special Election",
+"read": "2026-12-01",
+"winners": {
+"H:97": [
+[
+"ReZsaun Lewis",
+"Democratic"
+],
+[
+"Robby Robbins",
+"Republican"
+]
+]
+}
+},
+"21643": {
+"date": "2022-11-08",
+"name": "Statewide General Election",
+"read": "2026-12-01",
+"winners": {
+"H:1": [
+[
+"Bill Whitmire",
+"Republican"
+]
+],
+"H:10": [
+[
+"Thomas Beach",
+"Republican"
+]
+],
+"H:100": [
+[
+"Sylleste Davis",
+"Republican"
+]
+],
+"H:101": [
+[
+"Roger K Kirby",
+"Democratic"
+]
+],
+"H:102": [
+[
+"Joe H Jefferson",
+"Democratic"
+]
+],
+"H:103": [
+[
+"Carl Anderson",
+"Democratic"
+]
+],
+"H:104": [
+[
+"William Bailey",
+"Republican"
+]
+],
+"H:105": [
+[
+"Kevin Hardee",
+"Republican"
+]
+],
+"H:106": [
+[
+"Val Guest",
+"Republican"
+]
+],
+"H:107": [
+[
+"Case Brittain",
+"Republican"
+]
+],
+"H:108": [
+[
+"Lee Hewitt",
+"Republican"
+]
+],
+"H:109": [
+[
+"Deon Tedder",
+"Democratic"
+]
+],
+"H:11": [
+[
+"Craig Gagnon",
+"Republican"
+]
+],
+"H:110": [
+[
+"Tom Hartnett",
+"Republican"
+]
+],
+"H:111": [
+[
+"Wendell G Gilliard",
+"Democratic"
+]
+],
+"H:112": [
+[
+"Joe Bustos",
+"Republican"
+]
+],
+"H:113": [
+[
+"Marvin R Pendarvis",
+"Democratic"
+]
+],
+"H:114": [
+[
+"Gary Brewer",
+"Republican"
+]
+],
+"H:115": [
+[
+"Spencer Wetmore",
+"Democratic"
+]
+],
+"H:116": [
+[
+"Matt Leber",
+"Republican"
+]
+],
+"H:117": [
+[
+"Jordan Pace",
+"Republican"
+]
+],
+"H:118": [
+[
+"Bill Herbkersman",
+"Republican"
+]
+],
+"H:119": [
+[
+"Leon Stavrinakis",
+"Democratic"
+]
+],
+"H:12": [
+[
+"Daniel Gibson",
+"Republican"
+]
+],
+"H:120": [
+[
+"Weston Newton",
+"Republican"
+]
+],
+"H:121": [
+[
+"Michael F Rivers Sr",
+"Democratic"
+]
+],
+"H:122": [
+[
+"Bill Hager",
+"Republican"
+]
+],
+"H:123": [
+[
+"Jeff Bradley",
+"Republican"
+]
+],
+"H:124": [
+[
+"Shannon Erickson",
+"Republican"
+]
+],
+"H:13": [
+[
+"John McCravy",
+"Republican"
+]
+],
+"H:14": [
+[
+"Stewart O Jones",
+"Republican"
+]
+],
+"H:15": [
+[
+"JA Moore",
+"Democratic"
+]
+],
+"H:16": [
+[
+"Mark N Willis",
+"Republican"
+]
+],
+"H:17": [
+[
+"Mike Burns",
+"Republican"
+]
+],
+"H:18": [
+[
+"Alan Morgan",
+"Republican"
+]
+],
+"H:19": [
+[
+"Patrick Haddon",
+"Republican"
+]
+],
+"H:2": [
+[
+"Bill Sandifer",
+"Republican"
+]
+],
+"H:20": [
+[
+"Adam Morgan",
+"Republican"
+]
+],
+"H:21": [
+[
+"Bobby Cox",
+"Republican"
+]
+],
+"H:22": [
+[
+"Jason Elliott",
+"Republican"
+]
+],
+"H:23": [
+[
+"Chandra Dillard",
+"Democratic"
+]
+],
+"H:24": [
+[
+"Bruce Bannister",
+"Republican"
+]
+],
+"H:25": [
+[
+"Wendell Jones",
+"Democratic"
+]
+],
+"H:26": [
+[
+"Raye Felder",
+"Republican"
+]
+],
+"H:27": [
+[
+"David Vaughan",
+"Republican"
+]
+],
+"H:28": [
+[
+"Ashley Trantham",
+"Republican"
+]
+],
+"H:29": [
+[
+"Dennis Moss",
+"Republican"
+]
+],
+"H:3": [
+[
+"Jerry Carter",
+"Republican"
+]
+],
+"H:30": [
+[
+"Brian Lawson",
+"Republican"
+]
+],
+"H:31": [
+[
+"Rosalyn Henderson-Myers",
+"Democratic"
+]
+],
+"H:32": [
+[
+"Max Hyde",
+"Republican"
+]
+],
+"H:33": [
+[
+"Travis A Moore",
+"Republican"
+]
+],
+"H:34": [
+[
+"Roger A Nutt",
+"Republican"
+]
+],
+"H:35": [
+[
+"Bill Chumley",
+"Republican"
+]
+],
+"H:36": [
+[
+"Rob Harris",
+"Republican"
+]
+],
+"H:37": [
+[
+"Steven Long",
+"Republican"
+]
+],
+"H:38": [
+[
+"Josiah Magnuson",
+"Republican"
+]
+],
+"H:39": [
+[
+"Cal Forrest",
+"Republican"
+]
+],
+"H:4": [
+[
+"David Davey Hiott",
+"Republican"
+]
+],
+"H:40": [
+[
+"Joe White",
+"Republican"
+]
+],
+"H:41": [
+[
+"Annie E McDaniel",
+"Democratic"
+]
+],
+"H:42": [
+[
+"Doug Gilliam",
+"Republican"
+]
+],
+"H:43": [
+[
+"Randy Ligon",
+"Republican"
+]
+],
+"H:44": [
+[
+"Mike Neese",
+"Republican"
+]
+],
+"H:45": [
+[
+"Brandon Newton",
+"Republican"
+]
+],
+"H:46": [
+[
+"Heath Sessions",
+"Republican"
+]
+],
+"H:47": [
+[
+"Tommy Pope",
+"Republican"
+]
+],
+"H:48": [
+[
+"Brandon Guffey",
+"Republican"
+]
+],
+"H:49": [
+[
+"John R King",
+"Democratic"
+]
+],
+"H:5": [
+[
+"Neal Collins",
+"Republican"
+]
+],
+"H:50": [
+[
+"Will Wheeler",
+"Democratic"
+]
+],
+"H:51": [
+[
+"David Weeks",
+"Democratic"
+]
+],
+"H:52": [
+[
+"Ben Connell",
+"Republican"
+]
+],
+"H:53": [
+[
+"Richie Yow",
+"Republican"
+]
+],
+"H:54": [
+[
+"Patricia Pat Moore Henegan",
+"Democratic"
+]
+],
+"H:55": [
+[
+"Jackie E Hayes",
+"Democratic"
+]
+],
+"H:56": [
+[
+"Tim McGinnis",
+"Republican"
+]
+],
+"H:57": [
+[
+"Lucas Atkinson",
+"Democratic"
+]
+],
+"H:58": [
+[
+"Jeff Johnson",
+"Republican"
+]
+],
+"H:59": [
+[
+"Terry Alexander",
+"Democratic"
+]
+],
+"H:6": [
+[
+"April Cromer",
+"Republican"
+]
+],
+"H:60": [
+[
+"Phillip Lowe",
+"Republican"
+]
+],
+"H:61": [
+[
+"Carla Schuessler",
+"Republican"
+]
+],
+"H:62": [
+[
+"Robert Williams",
+"Democratic"
+]
+],
+"H:63": [
+[
+"Jay Jordan",
+"Republican"
+]
+],
+"H:64": [
+[
+"Fawn Pedalino",
+"Republican"
+]
+],
+"H:65": [
+[
+"Cody T Mitchell",
+"Republican"
+]
+],
+"H:66": [
+[
+"David L O'Neal",
+"Republican"
+]
+],
+"H:67": [
+[
+"Murrell Smith",
+"Republican"
+]
+],
+"H:68": [
+[
+"Heather Ammons Crawford",
+"Republican"
+]
+],
+"H:69": [
+[
+"Chris Wooten",
+"Republican"
+]
+],
+"H:7": [
+[
+"Jay West",
+"Republican"
+]
+],
+"H:70": [
+[
+"Jermaine Johnson",
+"Democratic"
+]
+],
+"H:71": [
+[
+"Nathan Ballentine",
+"Republican"
+]
+],
+"H:72": [
+[
+"Seth Rose",
+"Democratic"
+]
+],
+"H:73": [
+[
+"Chris Hart",
+"Democratic"
+]
+],
+"H:74": [
+[
+"Todd Rutherford",
+"Democratic"
+]
+],
+"H:75": [
+[
+"Heather Bauer",
+"Democratic"
+]
+],
+"H:76": [
+[
+"Leon Howard",
+"Democratic"
+]
+],
+"H:77": [
+[
+"Kambrell Garvin",
+"Democratic"
+]
+],
+"H:78": [
+[
+"Beth Bernstein",
+"Democratic"
+]
+],
+"H:79": [
+[
+"Ivory Thigpen",
+"Democratic"
+]
+],
+"H:8": [
+[
+"Don Chapman",
+"Republican"
+]
+],
+"H:80": [
+[
+"Kathy Landing",
+"Republican"
+]
+],
+"H:81": [
+[
+"Bart Blackwell",
+"Republican"
+]
+],
+"H:82": [
+[
+"William Bill Clyburn",
+"Democratic"
+]
+],
+"H:83": [
+[
+"Bill Hixon",
+"Republican"
+]
+],
+"H:84": [
+[
+"Melissa Oremus",
+"Republican"
+]
+],
+"H:85": [
+[
+"Jay Kilmartin",
+"Republican"
+]
+],
+"H:86": [
+[
+"Bill Taylor",
+"Republican"
+]
+],
+"H:87": [
+[
+"Paula Rawl Calhoon",
+"Republican"
+]
+],
+"H:88": [
+[
+"RJ May",
+"Republican"
+]
+],
+"H:89": [
+[
+"Micah Caskey",
+"Republican"
+]
+],
+"H:9": [
+[
+"Anne Thayer",
+"Republican"
+]
+],
+"H:90": [
+[
+"Justin Bamberg",
+"Democratic"
+]
+],
+"H:91": [
+[
+"Lonnie Hosey",
+"Democratic"
+]
+],
+"H:92": [
+[
+"Brandon Cox",
+"Republican"
+]
+],
+"H:93": [
+[
+"Russell L Ott",
+"Democratic"
+]
+],
+"H:94": [
+[
+"Gil Gatch",
+"Republican"
+]
+],
+"H:95": [
+[
+"Gilda Cobb-Hunter",
+"Democratic"
+]
+],
+"H:96": [
+[
+"D Ryan McCabe",
+"Republican"
+]
+],
+"H:97": [
+[
+"Robby Robbins",
+"Republican"
+]
+],
+"H:98": [
+[
+"Christopher J Murphy",
+"Republican"
+]
+],
+"H:99": [
+[
+"Marvin Mark Smith",
+"Republican"
+]
+]
+}
+},
+"21646": {
+"date": "2022-05-24",
+"name": "State House District 18 Special Election",
+"read": "2026-12-01",
+"winners": {
+"H:18": [
+[
+"Alan Morgan",
+"Republican"
+]
+]
+}
+},
+"22059": {
+"date": "2023-11-07",
+"name": "Senate District 42 Special Election",
+"read": "2026-12-01",
+"winners": {
+"S:42": [
+[
+"Deon Tedder",
+"Democratic"
+]
+]
+}
+},
+"22093": {
+"date": "2024-01-02",
+"name": "Senate District 19 Special Election",
+"read": "2026-12-01",
+"winners": {
+"S:19": [
+[
+"Tameika Isaac Devine",
+"Democratic"
+]
+]
+}
+},
+"22114": {
+"date": "2024-11-05",
+"name": "Statewide General Election",
+"read": "2026-12-01",
+"winners": {
+"H:1": [
+[
+"Bill Whitmire",
+"Republican"
+]
+],
+"H:10": [
+[
+"Thomas Beach",
+"Republican"
+]
+],
+"H:100": [
+[
+"Sylleste Davis",
+"Republican"
+]
+],
+"H:101": [
+[
+"Roger K Kirby",
+"Democratic"
+]
+],
+"H:102": [
+[
+"Harriet Holman",
+"Republican"
+]
+],
+"H:103": [
+[
+"Carl L Anderson",
+"Democratic"
+]
+],
+"H:104": [
+[
+"William Bailey",
+"Republican"
+]
+],
+"H:105": [
+[
+"Kevin Hardee",
+"Republican"
+]
+],
+"H:106": [
+[
+"Val Guest",
+"Republican"
+]
+],
+"H:107": [
+[
+"Case Brittain",
+"Republican"
+]
+],
+"H:108": [
+[
+"Lee Hewitt",
+"Republican"
+]
+],
+"H:109": [
+[
+"Tiffany Spann-Wilder",
+"Democratic"
+]
+],
+"H:11": [
+[
+"Craig Gagnon",
+"Republican"
+]
+],
+"H:110": [
+[
+"Tom Hartnett",
+"Republican"
+]
+],
+"H:111": [
+[
+"Wendell G Gilliard",
+"Democratic"
+]
+],
+"H:112": [
+[
+"Joe Bustos",
+"Republican"
+]
+],
+"H:113": [
+[
+"Marvin Rashad Pendarvis",
+"Democratic"
+]
+],
+"H:114": [
+[
+"Gary Brewer",
+"Republican"
+]
+],
+"H:115": [
+[
+"Spencer Wetmore",
+"Democratic"
+]
+],
+"H:116": [
+[
+"James Teeple",
+"Republican"
+]
+],
+"H:117": [
+[
+"Jordan Pace",
+"Republican"
+]
+],
+"H:118": [
+[
+"Bill Herbkersman",
+"Republican"
+]
+],
+"H:119": [
+[
+"Leon Stavrinakis",
+"Democratic"
+]
+],
+"H:12": [
+[
+"Daniel Gibson",
+"Republican"
+]
+],
+"H:120": [
+[
+"Weston Newton",
+"Republican"
+]
+],
+"H:121": [
+[
+"Michael F Rivers Sr",
+"Democratic"
+]
+],
+"H:122": [
+[
+"Bill Hager",
+"Republican"
+]
+],
+"H:123": [
+[
+"Jeff Bradley",
+"Republican"
+]
+],
+"H:124": [
+[
+"Shannon Erickson",
+"Republican"
+]
+],
+"H:13": [
+[
+"John McCravy",
+"Republican"
+]
+],
+"H:14": [
+[
+"Luke Rankin",
+"Republican"
+]
+],
+"H:15": [
+[
+"JA Moore",
+"Democratic"
+]
+],
+"H:16": [
+[
+"Mark N Willis",
+"Republican"
+]
+],
+"H:17": [
+[
+"Mike Burns",
+"Republican"
+]
+],
+"H:18": [
+[
+"Alan Morgan",
+"Republican"
+]
+],
+"H:19": [
+[
+"Patrick Haddon",
+"Republican"
+]
+],
+"H:2": [
+[
+"Adam Duncan",
+"Republican"
+]
+],
+"H:20": [
+[
+"Stephen Frank",
+"Republican"
+]
+],
+"H:21": [
+[
+"Bobby J Cox",
+"Republican"
+]
+],
+"H:22": [
+[
+"Paul Wickensimer",
+"Republican"
+]
+],
+"H:23": [
+[
+"Chandra Dillard",
+"Democratic"
+]
+],
+"H:24": [
+[
+"Bruce Bannister",
+"Republican"
+]
+],
+"H:25": [
+[
+"Wendell Jones",
+"Democratic"
+]
+],
+"H:26": [
+[
+"David Martin",
+"Republican"
+]
+],
+"H:27": [
+[
+"David Vaughan",
+"Republican"
+]
+],
+"H:28": [
+[
+"Chris Huff",
+"Republican"
+]
+],
+"H:29": [
+[
+"Dennis Moss",
+"Republican"
+]
+],
+"H:3": [
+[
+"Phillip Bowers",
+"Republican"
+]
+],
+"H:30": [
+[
+"Brian Lawson",
+"Republican"
+]
+],
+"H:31": [
+[
+"Rosalyn Henderson-Myers",
+"Democratic"
+]
+],
+"H:32": [
+[
+"Scott Montgomery",
+"Republican"
+]
+],
+"H:33": [
+[
+"Travis A Moore",
+"Republican"
+]
+],
+"H:34": [
+[
+"Sarita Edgerton",
+"Republican"
+]
+],
+"H:35": [
+[
+"Bill Chumley",
+"Republican"
+]
+],
+"H:36": [
+[
+"Rob Harris",
+"Republican"
+]
+],
+"H:37": [
+[
+"Steven Long",
+"Republican"
+]
+],
+"H:38": [
+[
+"Josiah Magnuson",
+"Republican"
+]
+],
+"H:39": [
+[
+"Cal Forrest",
+"Republican"
+]
+],
+"H:4": [
+[
+"Davey Hiott",
+"Republican"
+]
+],
+"H:40": [
+[
+"Joe White",
+"Republican"
+]
+],
+"H:41": [
+[
+"Annie E McDaniel",
+"Democratic"
+]
+],
+"H:42": [
+[
+"Doug Gilliam",
+"Republican"
+]
+],
+"H:43": [
+[
+"Randy Ligon",
+"Republican"
+]
+],
+"H:44": [
+[
+"Mike Neese",
+"Republican"
+]
+],
+"H:45": [
+[
+"Brandon Newton",
+"Republican"
+]
+],
+"H:46": [
+[
+"Heath Sessions",
+"Republican"
+]
+],
+"H:47": [
+[
+"Tommy Pope",
+"Republican"
+]
+],
+"H:48": [
+[
+"Brandon Guffey",
+"Republican"
+]
+],
+"H:49": [
+[
+"John R King",
+"Democratic"
+]
+],
+"H:5": [
+[
+"Neal Collins",
+"Republican"
+]
+],
+"H:50": [
+[
+"Will Wheeler",
+"Democratic"
+]
+],
+"H:51": [
+[
+"David Weeks",
+"Democratic"
+]
+],
+"H:52": [
+[
+"Jermaine Johnson",
+"Democratic"
+]
+],
+"H:53": [
+[
+"Richard Richie Yow",
+"Republican"
+]
+],
+"H:54": [
+[
+"Jason Scott Luck",
+"Democratic"
+]
+],
+"H:55": [
+[
+"Jackie E Hayes",
+"Democratic"
+]
+],
+"H:56": [
+[
+"Tim McGinnis",
+"Republican"
+]
+],
+"H:57": [
+[
+"Lucas Atkinson",
+"Democratic"
+]
+],
+"H:58": [
+[
+"Jeff Johnson",
+"Republican"
+]
+],
+"H:59": [
+[
+"Terry Alexander",
+"Democratic"
+]
+],
+"H:6": [
+[
+"April Cromer",
+"Republican"
+]
+],
+"H:60": [
+[
+"Phillip Lowe",
+"Republican"
+]
+],
+"H:61": [
+[
+"Carla Schuessler",
+"Republican"
+]
+],
+"H:62": [
+[
+"Robert Williams",
+"Democratic"
+]
+],
+"H:63": [
+[
+"Jay Jordan",
+"Republican"
+]
+],
+"H:64": [
+[
+"Fawn Pedalino",
+"Republican"
+]
+],
+"H:65": [
+[
+"Cody T Mitchell",
+"Republican"
+]
+],
+"H:66": [
+[
+"Jackie Terribile",
+"Republican"
+]
+],
+"H:67": [
+[
+"Murrell Smith",
+"Republican"
+]
+],
+"H:68": [
+[
+"Heather Ammons Crawford",
+"Republican"
+]
+],
+"H:69": [
+[
+"Chris Wooten",
+"Republican"
+]
+],
+"H:7": [
+[
+"Lee Gilreath",
+"Republican"
+]
+],
+"H:70": [
+[
+"Robert Reese",
+"Democratic"
+]
+],
+"H:71": [
+[
+"Nathan Ballentine",
+"Republican"
+]
+],
+"H:72": [
+[
+"Seth Rose",
+"Democratic"
+]
+],
+"H:73": [
+[
+"Chris Hart",
+"Democratic"
+]
+],
+"H:74": [
+[
+"Todd Rutherford",
+"Democratic"
+]
+],
+"H:75": [
+[
+"Heather Bauer",
+"Democratic"
+]
+],
+"H:76": [
+[
+"Leon Howard",
+"Democratic"
+]
+],
+"H:77": [
+[
+"Kambrell Garvin",
+"Democratic"
+]
+],
+"H:78": [
+[
+"Beth Bernstein",
+"Democratic"
+]
+],
+"H:79": [
+[
+"Hamilton Grant",
+"Democratic"
+]
+],
+"H:8": [
+[
+"Don Chapman",
+"Republican"
+]
+],
+"H:80": [
+[
+"Kathy Landing",
+"Republican"
+]
+],
+"H:81": [
+[
+"Charles Hartz",
+"Republican"
+]
+],
+"H:82": [
+[
+"William Bill Clyburn",
+"Democratic"
+]
+],
+"H:83": [
+[
+"Bill Hixon",
+"Republican"
+]
+],
+"H:84": [
+[
+"Melissa Oremus",
+"Republican"
+]
+],
+"H:85": [
+[
+"Jay Kilmartin",
+"Republican"
+]
+],
+"H:86": [
+[
+"Bill Taylor",
+"Republican"
+]
+],
+"H:87": [
+[
+"Paula Rawl Calhoon",
+"Republican"
+]
+],
+"H:88": [
+[
+"RJ May",
+"Republican"
+]
+],
+"H:89": [
+[
+"Micah Caskey",
+"Republican"
+]
+],
+"H:9": [
+[
+"Blake Sanders",
+"Republican"
+]
+],
+"H:90": [
+[
+"Justin Bamberg",
+"Democratic"
+]
+],
+"H:91": [
+[
+"Lonnie Hosey",
+"Democratic"
+]
+],
+"H:92": [
+[
+"Brandon Cox",
+"Republican"
+]
+],
+"H:93": [
+[
+"Jerry Govan",
+"Democratic"
+]
+],
+"H:94": [
+[
+"Gil Gatch",
+"Republican"
+]
+],
+"H:95": [
+[
+"Gilda Cobb-Hunter",
+"Democratic"
+]
+],
+"H:96": [
+[
+"D Ryan McCabe",
+"Republican"
+]
+],
+"H:97": [
+[
+"Robby Robbins",
+"Republican"
+]
+],
+"H:98": [
+[
+"Chris Murphy",
+"Republican"
+]
+],
+"H:99": [
+[
+"Mark Smith",
+"Republican"
+]
+],
+"S:1": [
+[
+"Thomas C Alexander",
+"Republican"
+]
+],
+"S:10": [
+[
+"Billy Garrett",
+"Republican"
+]
+],
+"S:11": [
+[
+"Josh Kimbrell",
+"Republican"
+]
+],
+"S:12": [
+[
+"Roger Allen Nutt",
+"Republican"
+]
+],
+"S:13": [
+[
+"Shane Martin",
+"Republican"
+]
+],
+"S:14": [
+[
+"Harvey Peeler",
+"Republican"
+]
+],
+"S:15": [
+[
+"Wes Climer",
+"Republican"
+]
+],
+"S:16": [
+[
+"Michael Johnson",
+"Republican"
+]
+],
+"S:17": [
+[
+"Everett Stubbs",
+"Republican"
+]
+],
+"S:18": [
+[
+"Ronnie Cromer",
+"Republican"
+]
+],
+"S:19": [
+[
+"Tameika Isaac Devine",
+"Democratic"
+]
+],
+"S:2": [
+[
+"Rex F Rice",
+"Republican"
+]
+],
+"S:20": [
+[
+"Ed Sutton",
+"Democratic"
+]
+],
+"S:21": [
+[
+"Darrell Jackson",
+"Democratic"
+]
+],
+"S:22": [
+[
+"Overture Walker",
+"Democratic"
+]
+],
+"S:23": [
+[
+"Carlisle Kennedy",
+"Republican"
+]
+],
+"S:24": [
+[
+"Tom Young",
+"Republican"
+]
+],
+"S:25": [
+[
+"Shane Massey",
+"Republican"
+]
+],
+"S:26": [
+[
+"Russell Ott",
+"Democratic"
+]
+],
+"S:27": [
+[
+"Allen Blackmon",
+"Republican"
+]
+],
+"S:28": [
+[
+"Greg Hembree",
+"Republican"
+]
+],
+"S:29": [
+[
+"JD Chaplin",
+"Republican"
+]
+],
+"S:3": [
+[
+"Richard Cash",
+"Republican"
+]
+],
+"S:30": [
+[
+"Kent M Williams",
+"Democratic"
+]
+],
+"S:31": [
+[
+"Mike Reichenbach",
+"Republican"
+]
+],
+"S:32": [
+[
+"Ronnie A Sabb",
+"Democratic"
+]
+],
+"S:33": [
+[
+"Luke A Rankin",
+"Republican"
+]
+],
+"S:34": [
+[
+"Stephen Goldfinch",
+"Republican"
+]
+],
+"S:35": [
+[
+"Jeffrey R Graham",
+"Democratic"
+]
+],
+"S:36": [
+[
+"Jeff Zell",
+"Republican"
+]
+],
+"S:37": [
+[
+"Larry Grooms",
+"Republican"
+]
+],
+"S:38": [
+[
+"Sean Bennett",
+"Republican"
+]
+],
+"S:39": [
+[
+"Tom Fernandez",
+"Republican"
+]
+],
+"S:4": [
+[
+"Mike Gambrell",
+"Republican"
+]
+],
+"S:40": [
+[
+"Brad Hutto",
+"Democratic"
+]
+],
+"S:41": [
+[
+"Matt Leber",
+"Republican"
+]
+],
+"S:42": [
+[
+"Deon Tedder",
+"Democratic"
+]
+],
+"S:43": [
+[
+"Chip Campsen",
+"Republican"
+]
+],
+"S:44": [
+[
+"Brian Adams",
+"Republican"
+]
+],
+"S:45": [
+[
+"Margie Bright Matthews",
+"Democratic"
+]
+],
+"S:46": [
+[
+"Tom Davis",
+"Republican"
+]
+],
+"S:5": [
+[
+"Tom Corbin",
+"Republican"
+]
+],
+"S:6": [
+[
+"Jason Elliott",
+"Republican"
+]
+],
+"S:7": [
+[
+"Karl B Allen",
+"Democratic"
+]
+],
+"S:8": [
+[
+"Ross Turner",
+"Republican"
+]
+],
+"S:9": [
+[
+"Danny Verdin",
+"Republican"
+]
+]
+}
+},
+"22136": {
+"date": "2024-04-02",
+"name": "State House District 109 Spec Election",
+"read": "2026-12-01",
+"winners": {
+"H:109": [
+[
+"Tiffany Spann-Wilder",
+"Democratic"
+]
+]
+}
+},
+"22299": {
+"date": "2025-03-25",
+"name": "SC House District 113 Special Election",
+"read": "2026-12-01",
+"winners": {
+"H:113": [
+[
+"Courtney Waters",
+"Democratic"
+]
+]
+}
+},
+"22546": {
+"date": "2025-06-03",
+"name": "State House District 50 Special Election",
+"read": "2026-12-01",
+"winners": {
+"H:50": [
+[
+"Keishan M Scott",
+"Democratic"
+]
+]
+}
+},
+"22596": {
+"date": "2026-11-03",
+"name": "Statewide General Election",
+"read": "2026-12-01",
+"winners": {
+"H:1": [
+[
+"Bill Whitmire",
+"Republican"
+]
+],
+"H:10": [
+[
+"Thomas Beach",
+"Republican"
+]
+],
+"H:100": [
+[
+"Sylleste Davis",
+"Republican"
+]
+],
+"H:101": [
+[
+"Roger K Kirby",
+"Democratic"
+]
+],
+"H:102": [
+[
+"Montez Aiken",
+"Democratic"
+]
+],
+"H:103": [
+[
+"Carl Anderson",
+"Democratic"
+]
+],
+"H:104": [
+[
+"William Bailey",
+"Republican"
+]
+],
+"H:105": [
+[
+"Kevin Hardee",
+"Republican"
+]
+],
+"H:106": [
+[
+"Val Guest",
+"Republican"
+]
+],
+"H:107": [
+[
+"Case Brittain",
+"Republican"
+]
+],
+"H:108": [
+[
+"Lee Hewitt",
+"Republican"
+]
+],
+"H:109": [
+[
+"Tiffany Spann-Wilder",
+"Democratic"
+]
+],
+"H:11": [
+[
+"Craig Gagnon",
+"Republican"
+]
+],
+"H:110": [
+[
+"Tom Hartnett",
+"Republican"
+]
+],
+"H:111": [
+[
+"Wendell G Gilliard",
+"Democratic"
+]
+],
+"H:112": [
+[
+"Joe Bustos",
+"Republican"
+]
+],
+"H:113": [
+[
+"Courtney Waters",
+"Democratic"
+]
+],
+"H:114": [
+[
+"Gary Brewer",
+"Republican"
+]
+],
+"H:115": [
+[
+"Nick Uricchio",
+"Democratic"
+]
+],
+"H:116": [
+[
+"Clay Middleton",
+"Democratic"
+]
+],
+"H:117": [
+[
+"Jordan Pace",
+"Republican"
+]
+],
+"H:118": [
+[
+"Bill Herbkersman",
+"Republican"
+]
+],
+"H:119": [
+[
+"Leon Stavrinakis",
+"Democratic"
+]
+],
+"H:12": [
+[
+"Jumelle Brooks",
+"Democratic"
+]
+],
+"H:120": [
+[
+"Weston Newton",
+"Republican"
+]
+],
+"H:121": [
+[
+"Shannon N DeLoach",
+"Democratic"
+]
+],
+"H:122": [
+[
+"Korey Williams",
+"Democratic"
+]
+],
+"H:123": [
+[
+"Jeff Bradley",
+"Republican"
+]
+],
+"H:124": [
+[
+"Shannon Erickson",
+"Republican"
+]
+],
+"H:13": [
+[
+"John McCravy",
+"Republican"
+]
+],
+"H:14": [
+[
+"Rick Shealy",
+"Republican"
+]
+],
+"H:15": [
+[
+"JA Moore",
+"Democratic"
+]
+],
+"H:16": [
+[
+"Mark N Willis",
+"Republican"
+]
+],
+"H:17": [
+[
+"Mike Burns",
+"Republican"
+]
+],
+"H:18": [
+[
+"Alan Morgan",
+"Republican"
+]
+],
+"H:19": [
+[
+"Patrick B Haddon",
+"Republican"
+]
+],
+"H:2": [
+[
+"Adam Duncan",
+"Republican"
+]
+],
+"H:20": [
+[
+"Stephen D Frank",
+"Republican"
+]
+],
+"H:21": [
+[
+"Dianne Mitchell",
+"Republican"
+]
+],
+"H:22": [
+[
+"Paul Wickensimer",
+"Republican"
+]
+],
+"H:23": [
+[
+"Chandra Dillard",
+"Democratic"
+]
+],
+"H:24": [
+[
+"Bruce Bannister",
+"Republican"
+]
+],
+"H:25": [
+[
+"Wendell Jones",
+"Democratic"
+]
+],
+"H:26": [
+[
+"David W Martin",
+"Republican"
+]
+],
+"H:27": [
+[
+"David Vaughan",
+"Republican"
+]
+],
+"H:28": [
+[
+"Chris Huff",
+"Republican"
+]
+],
+"H:29": [
+[
+"Dennis Moss",
+"Republican"
+]
+],
+"H:3": [
+[
+"Phillip Bowers",
+"Republican"
+]
+],
+"H:30": [
+[
+"Brian Lawson",
+"Republican"
+]
+],
+"H:31": [
+[
+"Rosalyn Henderson-Myers",
+"Democratic"
+]
+],
+"H:32": [
+[
+"Scott Montgomery",
+"Republican"
+]
+],
+"H:33": [
+[
+"Travis A Moore",
+"Republican"
+]
+],
+"H:34": [
+[
+"Sarita Edgerton",
+"Republican"
+]
+],
+"H:35": [
+[
+"Bill Chumley",
+"Republican"
+]
+],
+"H:36": [
+[
+"Rob Harris",
+"Republican"
+]
+],
+"H:37": [
+[
+"Steven Long",
+"Republican"
+]
+],
+"H:38": [
+[
+"Josiah Magnuson",
+"Republican"
+]
+],
+"H:39": [
+[
+"Cally R Cal Forrest",
+"Republican"
+]
+],
+"H:4": [
+[
+"Clay Counts",
+"Republican"
+]
+],
+"H:40": [
+[
+"Joe White",
+"Republican"
+]
+],
+"H:41": [
+[
+"Annie E McDaniel",
+"Democratic"
+]
+],
+"H:42": [
+[
+"Doug Gilliam",
+"Republican"
+]
+],
+"H:43": [
+[
+"Randy Ligon",
+"Republican"
+]
+],
+"H:44": [
+[
+"Mike Neese",
+"Republican"
+]
+],
+"H:45": [
+[
+"Brandon Newton",
+"Republican"
+]
+],
+"H:46": [
+[
+"Heath Sessions",
+"Republican"
+]
+],
+"H:47": [
+[
+"Tommy Pope",
+"Republican"
+]
+],
+"H:48": [
+[
+"Brandon Guffey",
+"Republican"
+]
+],
+"H:49": [
+[
+"John R King",
+"Democratic"
+]
+],
+"H:5": [
+[
+"Neal Collins",
+"Republican"
+]
+],
+"H:50": [
+[
+"Keishan M Scott",
+"Democratic"
+]
+],
+"H:51": [
+[
+"David Weeks",
+"Democratic"
+]
+],
+"H:52": [
+[
+"Malcolm Taylor",
+"Democratic"
+]
+],
+"H:53": [
+[
+"Richard Richie Yow",
+"Republican"
+]
+],
+"H:54": [
+[
+"Jason Luck",
+"Democratic"
+]
+],
+"H:55": [
+[
+"Jackie Hayes",
+"Democratic"
+]
+],
+"H:56": [
+[
+"Tim McGinnis",
+"Republican"
+]
+],
+"H:57": [
+[
+"Cynthia O Ford",
+"Democratic"
+]
+],
+"H:58": [
+[
+"Jeff Johnson",
+"Republican"
+]
+],
+"H:59": [
+[
+"Terry Alexander",
+"Democratic"
+]
+],
+"H:6": [
+[
+"April Cromer",
+"Republican"
+]
+],
+"H:60": [
+[
+"Phillip Lowe",
+"Republican"
+]
+],
+"H:61": [
+[
+"Carla Schuessler",
+"Republican"
+]
+],
+"H:62": [
+[
+"Robert Williams",
+"Democratic"
+]
+],
+"H:63": [
+[
+"Jay Jordan",
+"Republican"
+]
+],
+"H:64": [
+[
+"Michele Demery",
+"Democratic"
+]
+],
+"H:65": [
+[
+"Cody T Mitchell",
+"Republican"
+]
+],
+"H:66": [
+[
+"Heather Hart",
+"Democratic"
+]
+],
+"H:67": [
+[
+"Murrell Smith",
+"Republican"
+]
+],
+"H:68": [
+[
+"Heather Ammons Crawford",
+"Republican"
+]
+],
+"H:69": [
+[
+"Chris Wooten",
+"Republican"
+]
+],
+"H:7": [
+[
+"Lee Gilreath",
+"Republican"
+]
+],
+"H:70": [
+[
+"Robert Reese",
+"Democratic"
+]
+],
+"H:71": [
+[
+"Nathan Ballentine",
+"Republican"
+]
+],
+"H:72": [
+[
+"Seth Rose",
+"Democratic"
+]
+],
+"H:73": [
+[
+"Chris Hart",
+"Democratic"
+]
+],
+"H:74": [
+[
+"J Todd Rutherford",
+"Democratic"
+]
+],
+"H:75": [
+[
+"Heather Bauer",
+"Democratic"
+]
+],
+"H:76": [
+[
+"Leon Howard",
+"Democratic"
+]
+],
+"H:77": [
+[
+"Kambrell Houston Garvin",
+"Democratic"
+]
+],
+"H:78": [
+[
+"Beth Bernstein",
+"Democratic"
+]
+],
+"H:79": [
+[
+"Hamilton R Grant",
+"Democratic"
+]
+],
+"H:8": [
+[
+"Don Chapman",
+"Republican"
+]
+],
+"H:80": [
+[
+"Kathy Landing",
+"Republican"
+]
+],
+"H:81": [
+[
+"Charles Hartz",
+"Republican"
+]
+],
+"H:82": [
+[
+"William Bill Clyburn",
+"Democratic"
+]
+],
+"H:83": [
+[
+"Bill Hixon",
+"Republican"
+]
+],
+"H:84": [
+[
+"Melissa Oremus",
+"Republican"
+]
+],
+"H:85": [
+[
+"Jay Kilmartin",
+"Republican"
+]
+],
+"H:86": [
+[
+"Tommy Paradise",
+"Republican"
+]
+],
+"H:87": [
+[
+"Paula Rawl Calhoon",
+"Republican"
+]
+],
+"H:88": [
+[
+"John Lastinger",
+"Republican"
+]
+],
+"H:89": [
+[
+"Joe Madge",
+"Democratic"
+]
+],
+"H:9": [
+[
+"Blake Sanders",
+"Republican"
+]
+],
+"H:90": [
+[
+"Justin Bamberg",
+"Democratic"
+]
+],
+"H:91": [
+[
+"Lonnie Hosey",
+"Democratic"
+]
+],
+"H:92": [
+[
+"Byron Walters",
+"Democratic"
+]
+],
+"H:93": [
+[
+"Jerry Govan",
+"Democratic"
+]
+],
+"H:94": [
+[
+"Gil Gatch",
+"Republican"
+]
+],
+"H:95": [
+[
+"Gilda Cobb-Hunter",
+"Democratic"
+]
+],
+"H:96": [
+[
+"Hunter Hackett",
+"Republican"
+]
+],
+"H:97": [
+[
+"Robby Robbins",
+"Republican"
+]
+],
+"H:98": [
+[
+"Sonja Ogletree Satani",
+"Democratic"
+]
+],
+"H:99": [
+[
+"Jarrod Brooks",
+"Republican"
+]
+]
+}
+},
+"22608": {
+"date": "2025-12-23",
+"name": "State Senate Dist 12 Special Election",
+"read": "2026-12-01",
+"winners": {
+"S:12": [
+[
+"Lee Bright",
+"Republican"
+]
+]
+}
+},
+"22615": {
+"date": "2025-12-23",
+"name": "State House District 88 Special Election",
+"read": "2026-12-01",
+"winners": {
+"H:88": [
+[
+"John Lastinger",
+"Republican"
+]
+]
+}
+},
+"22616": {
+"date": "2025-12-23",
+"name": "State House District 21 Special Election",
+"read": "2026-12-01",
+"winners": {
+"H:21": [
+[
+"Dianne Mitchell",
+"Republican"
+]
+]
+}
+},
+"22623": {
+"date": "2026-01-06",
+"name": "State House District 98 Special Election",
+"read": "2026-12-01",
+"winners": {
+"H:98": [
+[
+"Greg Ford",
+"Republican"
+]
+]
+}
+},
+"22758": {
+"date": "2026-11-03",
+"name": "SC Senate District 15 Special Election",
+"read": "2026-12-01",
+"winners": {
+"S:15": [
+[
+"James Burns",
+"Republican"
+]
+]
+}
+}
+},
+"lists": {
+"General:2018": "2026-12-01",
+"General:2020": "2026-12-01",
+"General:2022": "2026-12-01",
+"General:2024": "2026-12-01",
+"General:2026": "2026-12-01",
+"Special:2019": "2026-12-01",
+"Special:2020": "2026-12-01",
+"Special:2022": "2026-12-01",
+"Special:2023": "2026-12-01",
+"Special:2024": "2026-12-01",
+"Special:2025": "2026-12-01",
+"Special:2026": "2026-12-01",
+"Special:2027": "2026-12-01"
+}
+}

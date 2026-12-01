@@ -64,10 +64,19 @@ in CLAUDE.md's launch checklist.
   its "ri texts:" log lines in the LegiScan job).
 - **Illinois's line under "Not yet sent to the governor"** (2026-11-30): "Sent within 30 days of passing; the governor then
   has 60 days" doesn't fit bills sent back with an amendatory veto, which share the row; small.
-- **South Carolina's members after the site's redesign** (2026-11-30): party, phones and offices now fall back to the
-  2026-11-13 pages (states/sc/parties.json, offices.json); all 170 have both. Left: members seated after that (special
-  elections, January 2027) need party from another official source (the State Election Commission's results, scvotes.gov,
-  by district) and an office if the new pages never show one; watch whether the list's markup changes again.
+- **South Carolina's members after the site's redesign** (2026-11-30; done 2026-12-01, states/sc/NOTES.md): not a
+  redesign: the 126th became a past General Assembly once the 127th was elected, and the 127th's list and its members'
+  pages still show party, office and phone (fetch.py reads the list's phone now). Party for anyone still without one
+  comes from the State Election Commission's candidate records (states/sc/elections.py, vrems.scvotes.sc.gov; 23
+  elections saved in states/sc/elections.json; asked again at most weekly when a member has none): it filled the 29
+  former members of 2023-24. Left: the 18 representatives-elect not yet given an office have the House's P.O. Box and no
+  phone or message form until the House assigns offices (the list and pages are re-read weekly once the 127th has
+  prefiled bills and its own folder).
+- **South Carolina's robots.txt now bars /votehistory** (found 2026-12-01; ask the owner): scstatehouse.gov's robots.txt
+  (checked 2026-11-09 and 11-22 with only /images/, /jpeg/, /gif/, /dashboard/, /sys/) now also says "Disallow:/query",
+  "Disallow:/votehistory" and "Disallow:/pdfvotehistory.php". fetch.py reads each session's roll-call list
+  (/votehistory?op=votehistorysearch) and every roll call's PDF (/votehistory?KEY=...): all of South Carolina's floor votes
+  member by member. Not changed: the owner decides (keep what's read; stop reading, or ask the Legislative Services Agency).
 - **Older years: outcomes and topics, what's left** (scanned 2026-11-30):
   - Two Alabama bills still "on the governor's desk": SB 377 of 2018 and SB 323 of 2022 (HB 227 of 2016 and SB 392 of 2018
     settled 2026-12-01: died on the governor's executive amendment). Tried: ALISON's Act numbers and enrolled texts, the

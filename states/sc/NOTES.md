@@ -128,5 +128,31 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   phones too. 18 members had no party on 2026-11-30 (data_check's "members with no party" failed the daily run). Party now
   falls back to states/sc/parties.json (by member code, from the pages as read on 2026-11-13: 175 members). Members seated
   after the change need another official source (the State Election Commission's results by district): notes/todo.md.
+  **What it was (looked at again 2026-12-01):** not a redesign. Once the 127th General Assembly was elected (2026-11-03),
+  the site's "Current" member list became the 127th's (session=127, 124 House members-elect and 46 senators), and it and
+  the pages of everyone in it still show party, the Columbia office and phone ("(D)", "314C Blatt Bldg., Columbia, SC
+  29201", "(803) 734-3004"; members-elect not yet given an office show the House's "P.O. Box 11867, Columbia, SC 29211" and
+  no phone or message form). The 126th's list (session=126) and the pages of its 22 representatives and 2 senators not in
+  the 127th (Lucas Atkinson, Wes Climer, Roger Nutt ...) are a past General Assembly's: names and districts only, "Home
+  County: MARION", "House District 57". So a new General Assembly's members come with party and office from the site
+  itself: fetch.py reads the list's party, office and phone (`read_member_lists()`, kept from the last copy once the list
+  stops showing them) and each member's page; contacts.py takes the page's Columbia office, else the list's, else
+  offices.json. Party: the list, another session's list, the page, then parties.json (`party_of()` in convert.py), then
+  the Election Commission's records (below). The 127th will be a session folder once it has prefiled bills (December).
+  **The State Election Commission's records (2026-12-01, states/sc/elections.py):** its Candidate Tracking
+  (vrems.scvotes.sc.gov/Candidate/, linked from each election's page on scvotes.gov; no robots.txt) lists every general
+  and special election's House and Senate candidates with party and status ("Elected"); read by the page's own JSON lists
+  of elections and a POST of its search form, a second apart. states/sc/elections.json (in git) holds every general
+  election from 2018 and special election from 2019 (23 elections, read 2026-12-01); later runs add to
+  data/sc/elections.json, asking at most weekly and only when a member still has no party. A member's party is the
+  winner's of the latest election for their seat whose last name is theirs (a seat alone never decides). Three traps:
+  older special elections never marked the winner "Elected" (House District 97 of 2022: both general-election candidates
+  "Active"; those seats keep their "Active" candidates and the name picks); a ballot party isn't a later switch (Lucas
+  Atkinson won House District 57 as a Democrat in 2024; the site's page called him a Republican on 2026-11-13: the site
+  comes first); and two other election sites can't be read: electionhistory.scvotes.gov's robots.txt bars ClaudeBot and
+  other AI agents, and the results site (www.enr-scvotes.org, Clarity) answers every request with an AWS WAF challenge.
+  It gave party to the 29 former members of the 125th that had none (Jerry Carter, Mia McLeod, Dick Harpootlian ...);
+  checked against the members whose party the site gave: 140 of 2023-24's and 169 of 2025-26's agree, Atkinson in each
+  doesn't.
 
 - **Bills about one place (2026-12-01, states/places.py):** a local bill whose title names no place takes the county whose legislative delegation it was sent to (the record's `placeField`): 17 of 2023-26, all read; not when the title names another county (Florence-Darlington Technical College, sent to Darlington's).

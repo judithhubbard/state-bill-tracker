@@ -47,7 +47,10 @@ data/sc/<first year>/:
 - acts_<year>.json: the year's Acts (/listofacts?Y=2026): [{"act" ("95"), "rat" ("98"), "bill" ("S336"),
   "description", "effective"}], to check laws against. Read daily while the year is live, once after.
 - members_H.json, members_S.json: the session's members list (/member?chamber=H&session=126): [{"code", "district",
-  "name" ("Representative Terry Alexander"), "party" ("D"), "address"}].
+  "name" ("Representative Terry Alexander"), "party" ("D"), "address" ("314C Blatt Bldg., Columbia, SC 29201"),
+  "phone"}]. Party, office and phone are shown only for a General Assembly that sits or has been elected (the 127th's
+  list, "Current", from November 2026); a past one's list has names and districts only, so each is kept from the last
+  copy.
 And into data/sc/:
 - members/<code>.json: each member's page (/member?code=0011363635): {"code", "chamber", "name", "position" ("Minority
   Leader"), "party" ("Democrat"), "county", "district", "district_counties", "columbia" {"address", "phones":
@@ -578,18 +581,20 @@ def read_member_lists(session, folder, state, newest):
             code = re.search(r"member\.php\?code=(\d+)", block)
             dist = re.search(r">District (\w+)<", block)
             name = re.search(r'class="membername"[^>]*>(.*?)</a>\s*(?:\((\w+)\))?', block, re.S)
-            addr = re.search(r'<div id="address">(.*?)</div>', block, re.S)
+            addr = re.search(r'<div id="address">([^<]*)', block)  # (the block ends inside this div)
+            tel = re.search(r'<div id="phone">([^<]*)', block)
             if code:
                 rows.append({"code": code10(code.group(1)), "district": dist.group(1) if dist else None,
                              "name": flat(name.group(1)) if name else "", "party": name.group(2) if name else None,
-                             "address": flat(addr.group(1)) if addr else ""})
+                             "address": flat(addr.group(1)) if addr else "", "phone": flat(tel.group(1)) if tel else ""})
         if not rows:
             print(f"{session} {chamber} members: none on the page", flush=True)
             continue
-        # (The list no longer shows "(R)"/"(D)" since 2026-11: keep each member's party from the last copy.)
+        # (A General Assembly's list shows "(R)"/"(D)", the Columbia office and phone only while it sits or is elected:
+        # the 126th's lost them once the 127th was elected, in November 2026. Keep each member's from the last copy.)
         before = {r.get("code"): r for r in (load(path, []) or [])}
         for r in rows:
-            for k in ("party", "address"):
+            for k in ("party", "address", "phone"):
                 if not r.get(k) and (before.get(r["code"]) or {}).get(k):
                     r[k] = before[r["code"]][k]
         save(rows, path)
@@ -662,8 +667,9 @@ def read_member_pages(found, state):
                 print(f"member {code}: not a member's page" + ("; kept the last copy" if os.path.exists(
                     os.path.join(MEMBERS, f"{code}.json")) else ""), flush=True)
             continue
-        # (A re-read page that no longer has a field keeps the last copy's: the site dropped party, district, offices and
-        # phones from its member pages between 2026-11-13 and 11-30, and each re-read erased them.)
+        # (A re-read page that no longer has a field keeps the last copy's: a member who isn't in the newest General
+        # Assembly, elected or sitting, has a former member's page, "Home County: MARION" and "House District 57", with
+        # no party, offices or phones; on 2026-11-30 each re-read had erased them.)
         old = load(os.path.join(MEMBERS, f"{code}.json")) or {}
         for k in ("party", "county", "district", "district_counties", "columbia", "home", "contact"):
             if not info.get(k) and old.get(k):
