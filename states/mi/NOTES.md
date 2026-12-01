@@ -106,3 +106,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   its dashes and bullets were U+FFFD), and the House's bullets as Symbol's U+F0B7 (read as table rows and dropped, with
   the "do the following:" line before them) and "BRIEF SUMMARY: House Bill 5487 would ..." on the heading's own line.
   `gh workflow run light-history.yml -f state=mi -f sessions="2017 2019 2021" -f what=true` (pdftotext is installed there).
+
+- **Older years left at the governor's desk, settled (2026-11-30):** 2015-21's 38 bills from each bill's status file (Public Act numbers, pocket vetoes; HB 5977 of 2017-18 never left committee). states/mi/light.py's settle(), kept in states/mi/light_outcomes_<session>.json (states/light_settle.py; states/LIGHT.md).

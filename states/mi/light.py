@@ -121,3 +121,85 @@ def what(session, data):
     except (OSError, ValueError):
         return {}
     return {k: v.get("statement") or "" for k, v in raw.items()}
+
+
+# ---- Bills the source leaves at the governor's desk (2026-11-30, states/light_settle.py): 38 in 2015-22 (LegiScan's
+# 2015-16 and 2019-20, Open States' 2017-18 and 2021-22). Each one's status file on the Legislature's document server
+# (documents/<session>/status/<house|senate>/xml/<year>-SB-0077.xml, the same files the full sessions read, in either
+# layout; no robots.txt, a request a second) has the governor's lines: "APPROVED BY GOVERNOR 1/11/2017 @ 9:12 AM",
+# "ASSIGNED PA 0561'16", "pocket veto 01/05/2021", "vetoed by governor 12/29/2020".
+def _status_lines(xml):
+    """[(day, action)] from a status file of either layout."""
+    out = []
+    for item in re.findall(r"<historyitems?>(.*?)</historyitems?>", xml, re.S):
+        act = re.search(r"<historyaction>(.*?)</historyaction>", item, re.S)
+        if not act:
+            continue
+        d = re.search(r"<historydate>(\d{4}-\d\d-\d\d)", item) or re.search(r"<date>(\d{4}-\d\d-\d\d)", item)
+        day = d.group(1) if d else ""
+        if not day:
+            m = re.search(r"<date>(\d\d?)/(\d\d?)/(\d{4})</date>", item)
+            day = f"{m.group(3)}-{int(m.group(1)):02d}-{int(m.group(2)):02d}" if m else ""
+        out.append((day, " ".join(act.group(1).split())))
+    return out
+
+
+def _day_in(text, day):
+    m = re.search(r"(\d\d?)/(\d\d?)/(\d{4})", text)
+    return f"{m.group(3)}-{int(m.group(1)):02d}-{int(m.group(2)):02d}" if m else day
+
+
+def _outcome(lines, xml):
+    """The governor's decision the status lines record, or None."""
+    out, chapter = None, None
+    for day, a in lines:
+        m = re.search(r"\bPA\s*0*(\d+)'\d\d", a, re.I)
+        if m:
+            chapter = int(m.group(1))
+        if re.search(r"\bapproved by (?:the )?governor\b", a, re.I):
+            out = {"stage": 5, "day": _day_in(a, day), "why": a}
+        elif re.search(r"\bpocket veto|\bvetoed by (?:the )?governor\b|\bgovernor vetoed\b", a, re.I):
+            out = {"stage": 6, "day": _day_in(a, day), "why": a}
+        elif re.search(r"\bveto overridden\b", a, re.I):
+            out = {"stage": 5, "day": _day_in(a, day), "why": a}
+    pa = re.search(r"<panumber>\s*0*(\d+)\s*</panumber>", xml)
+    chapter = chapter or (int(pa.group(1)) if pa else None)
+    if out is None and chapter:
+        out = {"stage": 5, "day": "", "why": f"Public Act {chapter}"}
+    if out and out["stage"] == 5 and chapter:
+        out["chapter"] = chapter
+    if out is None and not any(re.search(r"\b(?:presented to|passed|reported|enrolled)\b", a, re.I) for _, a in lines):
+        # (Open States' HB 5977 of 2017-18 carries a stray "presented to the Governor 6/20/2018" line; its own status
+        # file has it referred to committee and nothing more.)
+        out = {"stage": 0, "passedS": False, "passedA": False, "why": lines[-1][1] if lines else ""}
+    return out
+
+
+def settle(session, recs, data):
+    from states import light_settle as LS
+    wait = LS.waiting(recs)
+    if not wait:
+        return
+    known = LS.load("mi", session)
+    known["source"] = "the Michigan Legislature's bill status files (www.legislature.mi.gov/documents/<session>/status/)"
+    years = f"{session}-{session + 1}"
+    for r in wait:
+        b = r["nums"][0]
+        if b in known["bills"]:
+            continue
+        m = re.match(r"([HS])B(\d+)$", b)
+        if not m:
+            continue
+        house = "house" if m.group(1) == "H" else "senate"
+        xml = None
+        for y in (session, session + 1):
+            xml = LS.get(f"https://www.legislature.mi.gov/documents/{years}/status/{house}/xml/"
+                         f"{y}-{m.group(1)}B-{int(m.group(2)):04d}.xml")
+            if xml:
+                break
+        if not xml:
+            print(f"mi {session}: {b}: no status file", flush=True)
+            continue
+        known["bills"][b] = _outcome(_status_lines(xml), xml) or {"stage": 4, "why": "status file: no governor's decision"}
+    LS.save("mi", session, known)
+    LS.report("mi", session, recs, LS.apply("mi", session, recs, known))

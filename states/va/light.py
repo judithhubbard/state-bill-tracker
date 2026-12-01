@@ -55,3 +55,53 @@ def records(session, data, P):
     C = importlib.import_module("states.va.convert")
     recs = C.load_session(session)[0]
     return recs, (C.parties(session, recs) if hasattr(C, "parties") else {})
+
+
+# ---- Bills the sources leave at the governor's desk (2026-11-30, states/light_settle.py): 2017's 63 laws "Enacted,
+# Chapter N" (the governor's amendments accepted: Open States classifies no governor's action on that line), 2021's 8
+# whose Open States history stops at the deadline line (February 11), 2022's SB 591 (LegiScan). The legacy LIS still
+# answers each bill's page for these sessions (legacylis.virginia.gov/cgi-bin/legp604.exe?211+sum+HB1927; robots.txt
+# allows all; a request a second): "Approved by Governor-Chapter 7 (effective 7/1/21)", "Enacted, Chapter 246",
+# "Vetoed by Governor".
+def _lis_outcome(page):
+    import html, re
+    lines = []
+    for m in re.finditer(r"(\d\d)/(\d\d)/(\d\d)\s*(?:&nbsp;|\s)*([A-Za-z]+):\s*(.*?)(?=<br|</|\n)", page):
+        text = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", m.group(5))).split())
+        lines.append((f"20{m.group(3)}-{m.group(1)}-{m.group(2)}", m.group(4), text))
+    out = None
+    for day, who, a in lines:
+        ch = re.search(r"\bChapter (\d+)\b", a)
+        if re.search(r"^(?:Approved by Governor|Enacted, Chapter|Became law without)", a, re.I):
+            out = {"stage": 5, "day": day, "why": a, **({"chapter": int(ch.group(1))} if ch else {})}
+        elif re.search(r"^Vetoed by Governor\b", a, re.I) and not (out and out["stage"] == 5):
+            out = {"stage": 6, "day": day, "why": a}
+        elif re.search(r"veto (?:overridden|override)\b", a, re.I) and not re.search(r"fail|reject", a, re.I) and out and out["stage"] == 6:
+            out = {"stage": 5, "day": day, "why": a, **({"chapter": int(ch.group(1))} if ch else {})}
+    if out is None and any(re.search(r"^Governor's (?:recommendation|substitute)", a, re.I) for _, _, a in lines):
+        # (The governor returned it with amendments and it was never sent again: SB 591 of 2022, rereferred and "Left in
+        # Rehabilitation and Social Services". It died after both houses passed it.)
+        out = {"stage": 3, "passedS": True, "passedA": True, "why": lines[-1][2]}
+    return out, lines
+
+
+def settle(session, recs, data):
+    from states import light_settle as LS
+    wait = LS.waiting(recs)
+    if not wait:
+        return
+    known = LS.load("va", session)
+    known["source"] = "the legacy LIS's bill pages (legacylis.virginia.gov/cgi-bin/legp604.exe?<yy>1+sum+<bill>)"
+    code = f"{session % 100:02d}1"
+    for r in wait:
+        b = r["nums"][0]
+        if b in known["bills"]:
+            continue
+        page = LS.get(f"https://legacylis.virginia.gov/cgi-bin/legp604.exe?{code}+sum+{b}", pause=1)
+        if not page or "does not exist" in page:
+            print(f"va {session}: {b}: no LIS page", flush=True)
+            continue
+        out, lines = _lis_outcome(page)
+        known["bills"][b] = out or {"stage": 4, "why": "LIS: no governor's action; last line " + (lines[-1][2] if lines else "")}
+    LS.save("va", session, known)
+    LS.report("va", session, recs, LS.apply("va", session, recs, known))

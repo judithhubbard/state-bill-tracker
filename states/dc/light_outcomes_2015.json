@@ -1,0 +1,50 @@
+{
+ "bills": {
+  "B164": {
+   "day": "2015-06-17",
+   "stage": 5,
+   "why": "Signed by the Mayor and Enacted with Act Number A21-0076, Expires on Sep 15, 2015"
+  },
+  "B299": {
+   "day": "2015-11-07",
+   "stage": 5,
+   "why": "Signed by the Mayor and Enacted with Act Number A21-0196"
+  },
+  "B393": {
+   "day": "2015-10-16",
+   "stage": 5,
+   "why": "Signed by the Mayor and Enacted with Act Number A21-0162, Expires on Jan 13, 2016"
+  },
+  "B447": {
+   "day": "2017-01-20",
+   "stage": 5,
+   "why": "Enacted without Mayor's Signature with Act Number A21-0615"
+  },
+  "B535": {
+   "day": "2016-01-06",
+   "stage": 5,
+   "why": "Signed by the Mayor and Enacted with Act Number A21-0257, Expires on Apr 04, 2016"
+  },
+  "B586": {
+   "day": "2017-01-13",
+   "stage": 5,
+   "why": "Signed by the Mayor and Enacted with Act Number A21-0611"
+  },
+  "B667": {
+   "day": "2016-06-15",
+   "stage": 5,
+   "why": "Signed by the Mayor and Enacted with Act Number A21-0413"
+  },
+  "B713": {
+   "day": "2016-05-19",
+   "stage": 5,
+   "why": "Signed by the Mayor and Enacted with Act Number A21-0394, Expires on Aug 17, 2016"
+  },
+  "B80": {
+   "day": "2015-04-03",
+   "stage": 5,
+   "why": "Signed by the Mayor and Enacted with Act Number A21-0046, Expires on Jul 01, 2015"
+  }
+ },
+ "source": "the DC Council's LIMS (lims.dccouncil.gov, BulkData)"
+}

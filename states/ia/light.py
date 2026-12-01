@@ -30,9 +30,7 @@ def records(session, data, P):
     from states import legiscan_records as LR
     if session not in LEGISCAN:
         return None
-    out = LR.records("ia", session, data, P)
-    settle(session, out[0] if isinstance(out, tuple) else out, data)
-    return out
+    return LR.records("ia", session, data, P)  # (settle() runs after it: states/light.py)
 
 
 # ---- What LegiScan leaves at the governor's desk (2026-11-30, the owner: not "no decision recorded" when the state's own
@@ -82,6 +80,8 @@ def dispositions(session, data):
 def settle(session, recs, data):
     """Bills at the governor's desk (stage 4) take the outcome the Disposition of Bills states: signed or law without a
     signature (5, its day as the law's), vetoed (6). Others stay as they are."""
+    if not any(r.get("stage") == 4 for r in recs or []):
+        return
     disp = dispositions(session, data)
     n = 0
     for r in recs or []:

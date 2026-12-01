@@ -465,7 +465,36 @@ the official counts (laws / whole-bill vetoes):
 | Washington | 2015-16 | 3,716 | 639 / 5 | 644 chapters with the special sessions; 5 vetoes stood (27 overridden) |
 | West Virginia | 2015, 2016, 2017 | 1,629, 1,913, 1,820 | 244 / 18, 255 / 21, 246 / 16 | 243-244 / 18, 254-255 / 21, 246 / 16 |
 
-Left as they are: bills LegiScan shows sent to the governor with no outcome (Iowa's 34, Massachusetts's 21, a few
-elsewhere) stay "no decision recorded" (stage 4), not laws by default. Topics come from LegiScan's committee names, which
+Bills LegiScan shows sent to the governor with no outcome (Iowa's 34, Massachusetts's 21, a few elsewhere) were settled
+from the states' own records on 2026-11-30 (below, "Bills left at the governor's desk, settled"), never as laws by default. Topics come from LegiScan's committee names, which
 some states' tables don't name (Minnesota 2015-16: 31% with no topic). "What it does" from the states' own sources
 (Maryland's synopses, Utah's API, ...) isn't read for these years (the hooks' what() returns nothing for them).
+
+## Bills left at the governor's desk, settled (2026-11-30)
+
+The owner's rule: a finished session should have no bill "on the governor's desk" unless the state's own records don't
+say. `states/light_settle.py`: a hook's `settle(session, recs, data)` (run by states/light.py after `records()`, and on
+files already written by `python3 states/light.py --settle ST [SESSION ...]`, with no new download) reads the state's
+official record for each such bill and keeps what it found in `states/<st>/light_outcomes_<session>.json` ({"source",
+"bills": {num: {stage, day, chapter, why}}}), so rewrites ask nothing. Outcomes read once by hand go in the same file
+(`light_settle.kept(st)`). Never a law by the constitution's default. Counts (stage 4, amendments aside) before -> after:
+
+| state | sessions | before | source | after (laws / vetoes) |
+|---|---|---|---|---|
+| Texas | 2019 | 132 | the FTP's bill histories, convert.py's reader: all local bills whose "Transmitted to the Governor" is the local-bill notice sent before referral; none reached the governor | 1,373 / 56 |
+| Massachusetts | 2017, 2019, 2021 | 36, 10, 62 | the API's session laws and bill histories (as 2015) | 481 / 10, 260 / 2, 460 / 22 |
+| Virginia | 2017, 2021, 2022 | 63, 8, 1 | the legacy LIS's bill pages (legp604.exe?211+sum+HB1927 still answers): "Enacted, Chapter N", approvals | 831 / 49, 560 / 0, 807 / 33 |
+| Michigan | 2015-2021 | 4, 8, 23, 3 | each bill's status file (Public Act numbers; 2019-20's pocket vetoes) | 831 / 9, 617 / 8, 580 / 56, 445 / 75 |
+| Nebraska | 2017-2021 | 6, 14, 7 | the Clerk's final worksheets, every law and veto (13 laws Open States lacked in 2021-22) | 325 / 6, 389 / 12, 351 / 1: as the worksheets |
+| District of Columbia | 2015, 2017, 2021 | 9, 12, 4 | LIMS bulk data (enacted acts) | 196, 254, 174 laws |
+| Arkansas | 2015-2021 | 1, 3, 2, 9 | each bill's page, the Acts list, the veto book | 1,289 / 1, 1,127 / 4, 1,092 / 0, 1,117 / 1 |
+| Minnesota | 2015, 2017 | 6, 3 | the Revisor's status records | 184 / 5 (2015-16) |
+| South Dakota | 2016-2021 | 5 | the API's Session Laws and style-and-form veto lines (by hand) | |
+| Hawaii | 2015 | 2 | LegiScan's "(ConAm)" bills are constitutional amendments: 69 tagged "const" | |
+| others, by hand | | 1-4 each | CO 2015 (Digest of Bills), KY 2016 (2016 Acts ch. 134), NJ 2014 ("CV PBH NO ACTION": pocket vetoes), MO 2015-19 (House exports), CT 2018 (governor's Bill Notifications), GA 2019 (governor's veto statements), CA 2015 (bill histories: recalled), OK 2019 (governor's list of overridden vetoes), NM 2015/2022 (bill pages), AZ 2018-22 (apps.azleg.gov), AL 2020-22 | |
+
+Left at the desk: Alabama's HB 227 of 2016, SB 377 and SB 392 of 2018, SB 323 of 2022 (ALISON has no Act number or
+governor's line; no other official record found). Found on the way, not fixed: Open States' Massachusetts files undercount
+laws (2019-20: 260 laws in the file; the session laws name 541 chapters from 468 of the file's bill numbers, but a new
+draft's law is filed under its first number, so the two can't simply be joined); Michigan 2017-18 (617), Minnesota 2017-18
+(182) and Texas 2019 (1,373 + 6 pairs) laws aren't checked against official totals here.

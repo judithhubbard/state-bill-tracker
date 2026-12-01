@@ -22,9 +22,7 @@ def fetch(session, data):
 
 def records(session, data, P):
     if session in LEGISCAN:
-        out = LR.records("ma", session, data, P)
-        settle(session, out[0] if isinstance(out, tuple) else out, data)
-        return out
+        return LR.records("ma", session, data, P)  # (settle() runs after it: states/light.py)
     return O.records("ma", session, data, P)
 
 
@@ -36,6 +34,10 @@ def records(session, data, P):
 # day: 14 laws, 3 vetoes (S 1951, S 1963, S 2073), a pocket veto (H 4750), one returned with amendments and never acted on
 # again (H 3183). Saved into states/ma/light_outcomes_<session>.json, so later rewrites ask nothing.
 API = "https://malegislature.gov/api"
+# (The governor's amendments, returned for the General Court to take up: "returned with recommendation of amendment", "returned
+# to the House an amendment", "returned to Senate with amendment, see S3106" (2021-22). A bill the court never acted on again
+# died there.)
+AMEND = r"recommendation of amendment|Governor returned\b.*\bamendment"
 AGENT = "statebilltracker.org (a nonprofit bill tracker; contact via github.com/judithhubbard)"
 
 
@@ -103,11 +105,11 @@ def settle(session, recs, data):
                 if got is None:
                     continue
                 hist[b] = [[(x.get("Date") or "")[:10], " ".join((x.get("Action") or "").split())] for x in got]
-            last = next(((d, a) for d, a in reversed(hist[b]) if re.search(r"veto|recommendation of amendment", a, re.I)), None)
+            last = next(((d, a) for d, a in reversed(hist[b]) if re.search(r"veto|" + AMEND, a, re.I)), None)
             if not last:
                 continue
             d, a = last
-            if re.search(r"recommendation of amendment", a, re.I):
+            if re.search(AMEND, a, re.I):
                 r["stage"] = 3  # returned with amendments, never acted on again: it died there, not on the desk
             else:
                 r["stage"], kd[6] = 6, d or kd[6]

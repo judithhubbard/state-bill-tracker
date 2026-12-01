@@ -108,3 +108,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   resolutions) and 33 vetoes, as the LIS's 2022 statistics (26 by the reconvened session, 7 on May 27). 2015: 774 laws, 26
   vetoes; 2016: 776 and 35 (the LIS's statistics, joint resolutions apart). The summaries are LegiScan's copy of the
   LIS's. 2018 and 2019 (Open States) are still held back.
+
+- **Older years left at the governor's desk, settled (2026-11-30):** 2017, 2021, 2022's 72 bills from the legacy LIS's bill pages (legacylis.virginia.gov/cgi-bin/legp604.exe?<yy>1+sum+<bill>). states/va/light.py's settle(), kept in states/va/light_outcomes_<session>.json (states/light_settle.py; states/LIGHT.md).

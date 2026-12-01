@@ -9,6 +9,7 @@ Usage:
   python3 states/light.py ST [SESSION ...]     download and write the state's light sessions (default: the hook's SESSIONS)
   python3 states/light.py --counts [ST ...]    each light file's counts, to compare with the official totals
   python3 states/light.py --what ST [SESSION ...]   add "What it does" to files already written (the hook's what())
+  python3 states/light.py --settle ST [SESSION ...]  settle bills left at the governor's desk (the hook's settle())
 """
 import re, gzip, importlib, json, os, shutil, sys, tempfile
 from datetime import datetime, timezone
@@ -211,6 +212,10 @@ def run(state, wanted=None):
                 # (Outcomes the source got wrong, settled by an official source the hook keeps: Maine's bill pages,
                 # states/me/light_fix.py.)
                 H.correct(session, recs)
+            if hasattr(H, "settle"):
+                # (Bills the source left at the governor's desk, settled from the state's own record and kept in
+                # states/<st>/light_outcomes_<session>.json: states/light_settle.py.)
+                H.settle(session, recs, scratch)
             # (A hook with more than one source names each session's: LegiScan's 2015-16, Open States' later years.)
             body = write(state, session, recs, parties, H.source(session) if hasattr(H, "source") else H.SOURCE, real, P)
             print(f"{state} {session}: {body['counts']}; lacks {body['lacks'] or 'nothing'}; no topic {body['noTopic']}"
@@ -264,6 +269,37 @@ def add_whats(state, wanted=None):
         print(f"{state} {session}: {n} of {len(body['bills'])} bills now have \"What it does\"", flush=True)
 
 
+def settle(state, wanted=None):
+    """--settle: bills a light file already written leaves at the governor's desk take the outcome the state's own record
+    gives (the hook's settle(), states/light_settle.py), without downloading the session again; the counts are redone."""
+    H = importlib.import_module(f"states.{state}.light")
+    P = importlib.import_module(f"states.{state}.profile")
+    if not hasattr(H, "settle"):
+        sys.exit(f"{state}: its hook has no settle()")
+    for session in wanted or sessions_on_disk(P.DATA):
+        body = read(P.DATA, session)
+        if not body or not body.get("bills"):
+            print(f"{state} {session}: no light file", flush=True)
+            continue
+        before = json.dumps(body["bills"], sort_keys=True)
+        scratch = tempfile.mkdtemp(prefix=f"light-settle-{state}-{session}-")
+        try:
+            H.settle(session, body["bills"], scratch)
+        finally:
+            shutil.rmtree(scratch, ignore_errors=True)
+        if json.dumps(body["bills"], sort_keys=True) == before:
+            print(f"{state} {session}: unchanged", flush=True)
+            continue
+        body["counts"] = counts(body["bills"])
+        body["has"], body["lacks"] = coverage(body["bills"])
+        body["settled"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        tmp = path_of(P.DATA, session) + ".tmp"
+        with gzip.open(tmp, "wt", encoding="utf-8") as f:
+            json.dump(body, f, ensure_ascii=False, separators=(",", ":"), default=list)
+        os.replace(tmp, path_of(P.DATA, session))
+        print(f"{state} {session}: {body['counts']}", flush=True)
+
+
 def show_counts(states):
     for state in states:
         P = importlib.import_module(f"states.{state}.profile")
@@ -277,6 +313,8 @@ if __name__ == "__main__":
     args = sys.argv[1:]
     if args and args[0] == "--counts":
         show_counts(args[1:] or ["mt", "wy", "nd", "or"])
+    elif args and args[0] == "--settle":
+        settle(args[1], [int(a) for a in args[2:]] or None)
     elif args and args[0] == "--what":
         add_whats(args[1], [int(a) for a in args[2:]] or None)
     elif args:

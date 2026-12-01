@@ -47,3 +47,11 @@ def fetch(session, data):
     if missing:
         print(f"mo {session}: not downloaded: {' '.join(missing)}", flush=True)
     return not missing
+
+
+# Three laws convert.py reads as still on the governor's desk: 2015-17's abbreviated "Gov Took no Action, Sent to Sec of
+# State/Article 3 Sec 31(H)" (HB 137 of 2015, HB 1194 of 2017: law without signature) and "Approved by the
+# Lieutenant-Governor" (HB 612 of 2019, as acting governor): from the same House exports, by hand, into
+# states/mo/light_outcomes_<session>.json (states/light_settle.py's kept()).
+from states import light_settle as _LS
+settle = _LS.kept("mo")

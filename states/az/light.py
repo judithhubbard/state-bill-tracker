@@ -29,3 +29,10 @@ def fetch(session, data):
 def records(session, data, P):
     """LegiScan's years; None for the others (the converter's Open States path)."""
     return LR.records("az", session, data, P) if session in LEGISCAN else None
+
+
+# Four laws Open States leaves at the governor's desk (HB 2005 of 2018, HB 2053 of 2021, HB 2156 and HB 2862 of 2022): the
+# Legislature's own data service (apps.azleg.gov, with the webmaster's permission) gives each one's governor's action, day and
+# chapter; read once, by hand, into states/az/light_outcomes_<session>.json (states/light_settle.py's kept()).
+from states import light_settle as _LS
+settle = _LS.kept("az")

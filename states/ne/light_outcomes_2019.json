@@ -1,0 +1,1609 @@
+{
+ "bills": {
+  "LB1": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB1002": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB1003": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB1004": {
+   "stage": 6,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Returned by Governor Without Approval"
+  },
+  "LB1004A": {
+   "stage": 6,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Returned by Governor Without Approval"
+  },
+  "LB1008": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB1009": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB1014": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB1016": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB102": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB1021": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB1028": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB103": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB1042": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB1042A": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB1052": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB1053": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB1054": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB1055": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB1056": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB106": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB1060": {
+   "stage": 6,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Returned by Governor Without Approval"
+  },
+  "LB1061": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB1064": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB107": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB1080": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB1089": {
+   "stage": 6,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Returned by Governor Without Approval"
+  },
+  "LB11": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB1107": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB111": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB112": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB1124": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB112A": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB1130": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB1140": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB1144": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB1148": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB115": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB1152": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB1158": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB116": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB1160": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB1166": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB117": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB1183": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB1185": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB1185A": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB1186": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB1188": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB119": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB1198": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB12": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB121": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB122": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB123": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB124": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB125": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB126": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB127": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB130": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB130A": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB135": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB138": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB139": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB141": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB145": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB146": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB148": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB149": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB15": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB152": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB153": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB154": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB155": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB156": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB159": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB16": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB160": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB177": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB179": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB180": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB184": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB185": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB186": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB186A": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB190": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB192": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB192A": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB193": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB194": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB195": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB196": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB2": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB200": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB203": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB209": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB212": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB214": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB217": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB218": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB219": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB22": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB220": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB221": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB222": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB223": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB224": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB227": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB23": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB230": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB235": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB236": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB237": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB237A": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB238": {
+   "stage": 6,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Returned by Governor Without Approval"
+  },
+  "LB243": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB244": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB247": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB248": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB25": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB252": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB256": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB258": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB259": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB25A": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB26": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB260": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB264": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB266": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB268": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB269": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB270": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB281": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB284": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB287": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB29": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB293": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB294": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB295": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB296": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB297": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB298": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB299": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB3": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB30": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB300": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB300A": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB301": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB302": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB304": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB307": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB308": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB309": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB31": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB310": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB310A": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB312": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB315": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB316": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB318": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB319": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB31A": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB32": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB320": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB323": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB323A": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB33": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB333": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB334": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB334A": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB339": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB33A": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB34": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB340": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB344": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB348": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB352": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB354": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB354A": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB355": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB356": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB359": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB372": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB374": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB375": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB380": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB381": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB384": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB387": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB390": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB392": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB397": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB399": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB4": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB405": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB406": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB409": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB411": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB414": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB418": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB42": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB424": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB427": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB428": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB43": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB430": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB433": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB436": {
+   "stage": 6,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Returned by Governor Without Approval"
+  },
+  "LB442": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB443": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB445": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB447": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB447A": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB449": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB450": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB450A": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB454": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB460": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB460A": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB461": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB462": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB463": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB464": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB468": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB469": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB470": {
+   "stage": 6,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Returned by Governor Without Approval"
+  },
+  "LB470A": {
+   "stage": 6,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Returned by Governor Without Approval"
+  },
+  "LB472": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Passed Notwithstanding Objections of Governor"
+  },
+  "LB476": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB477": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB477A": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB478": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB48": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB481": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB481A": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB486": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB49": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB492": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Passed Notwithstanding Objections of Governor"
+  },
+  "LB496": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB4A": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB505": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB511": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB512": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB514": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB515": {
+   "stage": 6,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Returned by Governor Without Approval"
+  },
+  "LB518": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB519": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB52": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB524": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB525": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB532": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB532A": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB533": {
+   "stage": 6,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Returned by Governor Without Approval"
+  },
+  "LB534": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB536": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB538": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB538A": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB540": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB541": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB55": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB556": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB556A": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB559": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB56": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB560": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB561": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB564": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB57": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB570": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB570A": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB571": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB571A": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB575": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB582": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB583": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB585": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB59": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB590": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB592": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB593": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB595": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB6": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB60": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB600": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB600A": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB603": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB607": {
+   "stage": 6,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Returned by Governor Without Approval"
+  },
+  "LB607A": {
+   "stage": 6,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Returned by Governor Without Approval"
+  },
+  "LB609": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB61": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB610": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB610A": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB616": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB619": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB62": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB622": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB624": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB63": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB630": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB632": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB637": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB638": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB641": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB641A": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB643": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB65": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB657": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB657A": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB660": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB660A": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB663": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB67": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB675": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB68": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB680": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB681": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB686": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB690": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB693": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB698": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB699": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB7": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB70": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB705": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB71": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB713": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB719": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB719A": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB726": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB731": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB734": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB734A": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB74": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB740": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB741": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB75": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB751": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB755": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB755A": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB76": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB760": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB77": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB770": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB774": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB78": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB780": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB780A": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB781": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB783": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB79": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB797": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB8": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB80": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB803": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB803A": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB808": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB808A": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB81": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB814": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB82": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB832": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB835": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB840": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB848": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB848A": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB850": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB858": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB86": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB866": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB86A": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB87": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB870": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB880": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB881": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB889": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB899": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB909": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB910": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB911": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB911A": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB912": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB918": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB918A": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB923": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB924": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB927": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB93": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB931": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB944": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB944A": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB956": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB96": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r1dayfinal): Approved by Governor"
+  },
+  "LB962": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB963": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB963A": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB965": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB965A": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB966": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB992": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB996": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  },
+  "LB997": {
+   "stage": 5,
+   "why": "106th Legislature's final worksheet (r2dayfinal): Approved by Governor"
+  }
+ },
+ "source": "the Clerk of the Legislature's final worksheets (nebraskalegislature.gov/FloorDocs/<leg>/PDF/WorkSheet/)"
+}

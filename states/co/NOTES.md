@@ -62,3 +62,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   (`repeats()`): 37, 50 and 47 bills; long titles that say more ("Concerning ..., and, in connection therewith, ...") stay.
   A rebuild picks both up, no download.
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** after both passages the first house took up the other's changes ("House Considered Senate Amendments - Result was to Laid Over Daily" / "to Not Concur - Request Conference Committee" / "to Adhere"), with no "Concur", "Repass" or "Recede" since; `conf` from conference lines. 1 in 2024, 1 in 2025, 2 in 2026 (1 in conference: HB 1206). Checked: HB 1057 of 2024, SB 124 of 2025, SB 87 of 2026.
+
+- **Older years left at the governor's desk, settled (2026-11-30):** 2015: SB15-067 and SB15-290, law without signature (the Digest of Bills 2015, by hand). states/co/light.py's settle(), kept in states/co/light_outcomes_<session>.json (states/light_settle.py; states/LIGHT.md).

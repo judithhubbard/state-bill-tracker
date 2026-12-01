@@ -86,3 +86,10 @@ def deadline():
         os.makedirs(keep, exist_ok=True)
         json.dump(got, open(path, "w"))
     return got["until"]
+
+
+# The three bills of 2014-15 re-passed after a conditional veto and never acted on ("CV PBH NO ACTION", status CVNA:
+# pocket vetoes, January 2016), a step convert.py doesn't read: from the same database, by hand, into
+# states/nj/light_outcomes_2014.json (states/light_settle.py's kept()).
+from states import light_settle as _LS
+settle = _LS.kept("nj")

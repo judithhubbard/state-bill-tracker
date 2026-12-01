@@ -1,0 +1,59 @@
+{
+ "bills": {
+  "HB1390": {
+   "passedA": false,
+   "passedS": true,
+   "stage": 2,
+   "why": "Died in House at Sine Die Adjournment"
+  },
+  "SB122": {
+   "chapter": 547,
+   "day": "2021-04-05",
+   "stage": 5,
+   "why": "Act 547"
+  },
+  "SB250": {
+   "chapter": 554,
+   "day": "2021-04-05",
+   "stage": 5,
+   "why": "Act 554"
+  },
+  "SB256": {
+   "chapter": 550,
+   "day": "2021-04-05",
+   "stage": 5,
+   "why": "Act 550"
+  },
+  "SB257": {
+   "chapter": 549,
+   "day": "2021-04-05",
+   "stage": 5,
+   "why": "Act 549"
+  },
+  "SB389": {
+   "chapter": 552,
+   "day": "2021-04-05",
+   "stage": 5,
+   "why": "Act 552"
+  },
+  "SB58": {
+   "chapter": 7,
+   "day": "2021-01-28",
+   "stage": 5,
+   "why": "Act 7"
+  },
+  "SB730": {
+   "passedA": false,
+   "passedS": true,
+   "stage": 2,
+   "why": "Died in House ruled not germane to the Governor's call."
+  },
+  "SB743": {
+   "chapter": 1116,
+   "day": "2021-10-13",
+   "stage": 5,
+   "why": "Act 1116"
+  }
+ },
+ "source": "arkleg.state.ar.us: each bill's page, the session's Acts list and the governor's veto book"
+}

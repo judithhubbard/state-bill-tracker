@@ -110,11 +110,15 @@ in CLAUDE.md's launch checklist.
   falls back to states/sc/offices.json, the 2026-11-13 pages): all 170 have a phone again; a new member's office still
   needs a source if the redesigned pages never show it; (3) watch whether the list's markup changes further.
 - **Older years: outcomes and topics missing (scanned 2026-11-30, every light file):**
-  - Bills left "on the governor's desk" in finished sessions (a finished session should have none): TX 2019 132,
-    VA 2017 63, MA 2021-22 62, MA 2017-18 36, MI 2019-20 23, NE 2019-20 14, DC 2017 12, MA 2019-20 10, AR 2021 9, DC 2015 9,
-    MI 2017 8, VA 2021 8, NE 2021 7, NE 2017 6, MN 2015 6, and a few elsewhere. Settle each from the state's own record,
-    as Iowa's Disposition of Bills and Massachusetts's session laws did for 2015-16 (states/ia/light.py, states/ma/light.py):
-    session laws, chapter lists, veto lists, bill pages.
+  - Bills left "on the governor's desk" in finished sessions: done 2026-11-30, about 430 bills in 21 states settled from
+    each state's own record (states/light_settle.py, `states/light.py --settle`; states/LIGHT.md, "Bills left at the
+    governor's desk, settled"). Still at the desk, the official record silent: Alabama's HB 227 of 2016 (Executive
+    Amendment, concurred), SB 377 and SB 392 of 2018, SB 323 of 2022 (ALISON: "Enrolled" or "Executive Amendment", no Act
+    number or governor's line; searched the governor's newsroom and the web for an Act number or veto: none found). Next
+    try: the Acts of Alabama volumes (Legislative Services) or the Secretary of State's acts, if they're online.
+  - Laws undercounted in Open States' files, found on the way: Massachusetts 2019-20 has 260 laws (the session laws name
+    541 chapters; a committee's new draft is filed under the original number, so join through each bill's history, as
+    convert.py does); not yet checked: Michigan 2017-18 (617 laws), Minnesota 2017-18 (182), Texas 2019 (1,373 + 6 pairs).
   - Bills with no topic: mostly fixed 2026-11-30 at build time (build_data.py's light_topics(): the state's table matched
     inside committee names, then shared COMMITTEE_WORDS, then title words): TX 1,532 -> 171, MN 4,084 -> 1,319, MI 967 ->
     332, IA 536 -> 249, CO 2,496 -> 1,160, IL 11,599 -> 4,762, MA 16,904 -> 8,972, AR 2,051 -> 1,342. Gap left: Arizona

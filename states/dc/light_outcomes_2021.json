@@ -1,0 +1,25 @@
+{
+ "bills": {
+  "B1033": {
+   "day": "2023-01-17",
+   "stage": 5,
+   "why": "Signed by the Mayor and Enacted with Act Number A24-0765"
+  },
+  "B466": {
+   "day": "2023-01-17",
+   "stage": 5,
+   "why": "Signed by the Mayor and Enacted with Act Number A24-0759"
+  },
+  "B953": {
+   "day": "2023-01-17",
+   "stage": 5,
+   "why": "Signed by the Mayor and Enacted with Act Number A24-0761"
+  },
+  "B997": {
+   "day": "2023-01-17",
+   "stage": 5,
+   "why": "Signed by the Mayor and Enacted with Act Number A24-0763"
+  }
+ },
+ "source": "the DC Council's LIMS (lims.dccouncil.gov, BulkData)"
+}

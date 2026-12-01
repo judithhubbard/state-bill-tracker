@@ -1,0 +1,11 @@
+{
+ "bills": {
+  "HB306": {
+   "chapter": 134,
+   "day": "2016-04-08",
+   "stage": 5,
+   "why": "line items vetoed; the rest became law as Acts 2016, chapter 134"
+  }
+ },
+ "source": "apps.legislature.ky.gov: the bill's record (16rs/hb306.html: 'line items vetoed' 04/08/16) and the 2016 Acts (law/acts/16RS/documents/0134.pdf: Chapter 134 (HB 306), 'Vetoed in part ... Portions not vetoed became law'), read 2026-11-30"
+}

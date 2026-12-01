@@ -1,0 +1,53 @@
+{
+ "bills": {
+  "HB1743": {
+   "chapter": 3,
+   "day": "2021-03-01",
+   "stage": 5,
+   "why": "Approved by Governor-Chapter 3 (effective 7/1/21)"
+  },
+  "HB1768": {
+   "chapter": 4,
+   "day": "2021-03-01",
+   "stage": 5,
+   "why": "Approved by Governor-Chapter 4 (effective 7/1/21)"
+  },
+  "HB1825": {
+   "chapter": 5,
+   "day": "2021-03-01",
+   "stage": 5,
+   "why": "Approved by Governor-Chapter 5 (effective 7/1/21)"
+  },
+  "HB1859": {
+   "chapter": 6,
+   "day": "2021-03-01",
+   "stage": 5,
+   "why": "Approved by Governor-Chapter 6 (effective 7/1/21)"
+  },
+  "HB1927": {
+   "chapter": 7,
+   "day": "2021-03-01",
+   "stage": 5,
+   "why": "Approved by Governor-Chapter 7 (effective 7/1/21)"
+  },
+  "HB1949": {
+   "chapter": 8,
+   "day": "2021-03-01",
+   "stage": 5,
+   "why": "Approved by Governor-Chapter 8 (effective 7/1/21)"
+  },
+  "HB2333": {
+   "chapter": 1,
+   "day": "2021-02-15",
+   "stage": 5,
+   "why": "Approved by Governor-Chapter 1 (effective 2/15/21)"
+  },
+  "SB1445": {
+   "chapter": 2,
+   "day": "2021-02-15",
+   "stage": 5,
+   "why": "Approved by Governor-Chapter 2 (effective 2/15/21)"
+  }
+ },
+ "source": "the legacy LIS's bill pages (legacylis.virginia.gov/cgi-bin/legp604.exe?<yy>1+sum+<bill>)"
+}

@@ -85,3 +85,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 - **Older years' "What it does" (2026-11-29):** the fiscal impact reports the light runs read (the converter's
   texts_<session>.json) are now kept as the light records' `what`; they come with the pending rerun (states/LIGHT.md).
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** the second house's floor or committee amendments with no "has concurred with ... Amendments" or recession (`amended_by`); `conf` from "failed to recede", conference reports. 1 in 2024, 2 in 2025, 1 in 2026 (none in conference); checked HB 149, HB 346 of 2025, SB 100 of 2026.
+
+- **Older years left at the governor's desk, settled (2026-11-30):** 2015 HB 130, HB 379, SB 159 and 2022 SB 38, from each bill's page (by hand). states/nm/light.py's settle(), kept in states/nm/light_outcomes_<session>.json (states/light_settle.py; states/LIGHT.md).

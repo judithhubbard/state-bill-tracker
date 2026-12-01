@@ -91,3 +91,5 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   `python3 states/light.py --what ok` (no queries), and commit the four light files. The title reader (`long_title()`:
   citations and stock items out) was written without a real text to try (none can be read here without a query): read
   `python3 states/ok/light_texts.py`'s samples after the first December day and fix it before going on.
+
+- **Older years left at the governor's desk, settled (2026-11-30):** 2019-20: HB 4160, its line-item veto overridden (the governor's list; oklegislature.gov's robots.txt bars all agents, not read). states/ok/light.py's settle(), kept in states/ok/light_outcomes_<session>.json (states/light_settle.py; states/LIGHT.md).

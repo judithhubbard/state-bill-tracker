@@ -19,3 +19,10 @@ def what(session, data=None):
     December 2026 (states/ok/light_texts.py); no queries here. `python3 states/light.py --what ok` adds them."""
     from states.ok import light_texts as T
     return T.what(session)
+
+
+# HB 4160 of 2020, which LegiScan leaves at the governor's desk after a line-item veto: the governor's own list of overridden
+# vetoes names it (57th Legislature); by hand into states/ok/light_outcomes_2019.json (states/light_settle.py's kept()).
+# oklegislature.gov's robots.txt bars every agent ("Disallow: /"), so its pages aren't read.
+from states import light_settle as _LS
+settle = _LS.kept("ok")

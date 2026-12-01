@@ -80,3 +80,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   Banking, Commerce and Insurance (LB92, 17), Judiciary, Education, Transportation and Telecommunications, Natural Resources,
   Government, Military and Veterans Affairs. The panel asks the chair to "put it on the committee agenda, or include it in a
   larger bill from the committee" until the latest day such a bill passed (June 1).
+
+- **Older years left at the governor's desk, settled (2026-11-30):** 2017-21 from the Clerk's final worksheets (r1dayfinal/r2dayfinal.pdf): every law and veto, matching the worksheets' totals. states/ne/light.py's settle(), kept in states/ne/light_outcomes_<session>.json (states/light_settle.py; states/LIGHT.md).

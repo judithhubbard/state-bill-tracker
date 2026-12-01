@@ -143,3 +143,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   nine in ten new stamps as a batch rewrite: it reads the bills read longest ago first and leaves those read in the last
   20 hours (`<kind>_read` times in the House state file), so each bill is read about once a day. A real change waits up to
   a day while the House rewrites everything; once its stamps mean something again, changed bills are read as before.
+
+- **Older years left at the governor's desk, settled (2026-11-30):** 2015 HB 137, 2017 HB 1194 (law without signature), 2019 HB 612 (approved by the Lieutenant-Governor), from the House exports (by hand). states/mo/light.py's settle(), kept in states/mo/light_outcomes_<session>.json (states/light_settle.py; states/LIGHT.md).

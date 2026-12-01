@@ -1,0 +1,10 @@
+{
+ "bills": {
+  "HB4160": {
+   "day": "2020-05-20",
+   "stage": 5,
+   "why": "line-item vetoed May 20, 2020, the veto overridden (the governor's list of overridden vetoes, 57th Legislature)"
+  }
+ },
+ "source": "the governor's vetoes page (oklahoma.gov/governor/vetoes.html, 'The Fiscal Impact of Veto Overrides', 57th Legislature: 'HB4160 - none'): its line-item veto of May 20, 2020 (the day LegiScan's history gives) was overridden; read 2026-11-30. (oklegislature.gov's robots.txt bars all agents: not used.)"
+}

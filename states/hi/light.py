@@ -28,3 +28,29 @@ def fetch(session, data):
 def records(session, data, P):
     """LegiScan's years; None for the others (the converter's Open States path)."""
     return LR.records("hi", session, data, P) if session in LEGISCAN else None
+
+
+# Hawaii proposes constitutional amendments as bills (states/hi/convert.py's is_const()); LegiScan's 2015-16 titles are
+# the Legislature's short titles, which mark them "(ConAm)" or begin "Constitutional Amendment;". They go to the voters,
+# never to the governor (SB 143 and SB 2554, "Delivered to governor" in LegiScan, read as on the governor's desk until
+# 2026-11-30): tagged "const", stopping at stage 3, as every state's amendments are.
+CONAM = r"\(\$?,?\s*ConAm\)|^Constitutional Amendment;"
+
+
+def settle(session, recs, data):
+    import re
+    if session not in LEGISCAN:
+        return
+    n = 0
+    for r in recs or []:
+        if re.search(CONAM, r.get("title") or "") and "const" not in (r.get("topics") or []):
+            r["topics"] = ["const"] + [t for t in r.get("topics") or [] if t != "const"]
+            r["mainTopic"] = "const"
+            if (r.get("stage") or 0) > 3:
+                r["stage"] = 3
+                kd = (list(r.get("keyDates") or []) + [""] * 7)[:7]
+                kd[4] = kd[5] = kd[6] = ""
+                r["keyDates"] = kd
+                r["chapter"] = None
+            n += 1
+    print(f"hi {session}: {n} constitutional amendments tagged", flush=True)

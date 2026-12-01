@@ -1,0 +1,11 @@
+{
+ "bills": {
+  "SB38": {
+   "chapter": 30,
+   "day": "2022-03-01",
+   "stage": 5,
+   "why": "SGND BY GOV (Mar. 1) Ch. 30."
+  }
+ },
+ "source": "each bill's page on www.nmlegis.gov (Legislation?chamber=..&legType=B&legNo=..&year=..: Current Location and the ActionText); read 2026-11-30"
+}

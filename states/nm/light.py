@@ -42,3 +42,10 @@ def fetch(session, data):
     if missing:
         print(f"nm {session}: not downloaded: {' '.join(missing)}", flush=True)
     return not any(":list" in g or ":bills" in g for g in missing)
+
+
+# Bills the light files leave at the governor's desk (2015 HB 130, HB 379, SB 159 with no dated history; 2022 SB 38): each
+# one's own page (Current Location, ActionText), by hand, into states/nm/light_outcomes_<session>.json
+# (states/light_settle.py's kept()).
+from states import light_settle as _LS
+settle = _LS.kept("nm")

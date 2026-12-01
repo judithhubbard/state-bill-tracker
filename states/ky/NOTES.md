@@ -134,3 +134,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   of 2024-26 (all but a few the rule keeps; seed 12) 49 right, the miss a placeholder the first pattern didn't know ("make a
   technical correction and insert gender-neutral language", HB 677 / SB 147 of 2025), and all 21 of 2023, 20 right and one
   placeholder ("gender neutral- language", HB 439 / SB 222); `PLACEHOLDER` now takes both.
+
+- **Older years left at the governor's desk, settled (2026-11-30):** 2016: HB 306, line items vetoed, Acts chapter 134 (by hand). states/ky/light.py's settle(), kept in states/ky/light_outcomes_<session>.json (states/light_settle.py; states/LIGHT.md).

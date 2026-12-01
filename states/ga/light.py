@@ -36,3 +36,10 @@ def fetch(session, data):
     if missing:
         print(f"ga {session}: not downloaded: {' '.join(missing)}", flush=True)
     return not missing
+
+
+# SB 7 of 2019 (DeKalb County ethics board), which the record leaves at the governor's desk: the governor's 2019 veto
+# statements list it "Not signing or vetoing" (law without signature, May 13, 2019); by hand into
+# states/ga/light_outcomes_2019.json (states/light_settle.py's kept()).
+from states import light_settle as _LS
+settle = _LS.kept("ga")

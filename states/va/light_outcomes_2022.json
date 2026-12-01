@@ -1,0 +1,11 @@
+{
+ "bills": {
+  "SB591": {
+   "passedA": true,
+   "passedS": true,
+   "stage": 3,
+   "why": "Left in Rehabilitation and Social Services"
+  }
+ },
+ "source": "the legacy LIS's bill pages (legacylis.virginia.gov/cgi-bin/legp604.exe?<yy>1+sum+<bill>)"
+}
