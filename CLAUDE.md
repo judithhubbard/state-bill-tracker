@@ -566,7 +566,7 @@ notes before changing its code. Shared notes on the LegiScan states are in state
     law (six files: HB 2081, 2109, 2111, 2113, 2117, 2124). `read_bill()` in states/wa/convert.py drops initiatives. Found by
     pairing companions: check_twins' converter line LOOKs at paired bills whose titles and summaries share almost no words
     ("unlike").
-- **Hawaii (built 2026-11-15, from Open States)**: see states/hi/NOTES.md.
+- **Hawaii (built 2026-11-15, from Open States; from the Legislature's own pages on data.capitol.hawaii.gov, with its IT's permission of 2026-12-01, from 2027 (states/hi/capitol.py), each year once its copy is whole, Open States kept as the fallback and for 2023-26)**: see states/hi/NOTES.md.
 - **Iowa (built 2026-11-15; official pages, else Open States)**: see states/ia/NOTES.md.
 - **Congress (/us/, built 2026-11-16; on the front page's list, not its map)**: see states/us/NOTES.md.
   Vehicle bills (2026-11-29, the owner): a record's `rewrite` ([house, day, the earlier version in words]; build_data.py's

@@ -1,5 +1,6 @@
 """Hawaii's bills (downloaded by states/hi/fetch.py from Open States, and first from its bulk files by
-states/openstates_bulk.py; the Legislature's own site turns automated requests away) in the shape build_data.py reads.
+states/openstates_bulk.py; from 2027 by states/hi/capitol.py from the Legislature's own pages on data.capitol.hawaii.gov,
+with its permission of 2026-12-01, each year once that copy is whole: `official()`) in the shape build_data.py reads.
 
 A page is a two-year Legislature, named by its first year (2025 is the 33rd Legislature, 2025-26): bill numbers run
 through both years, and a bill not passed in the first year carries over to the second where it stands. Open States
@@ -51,7 +52,7 @@ from collections import Counter, defaultdict
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
-from states.hi import profile as P
+from states.hi import capitol as CAP, profile as P
 from states.undated import settle
 from states.lead_first import repeats
 from states import twins as TW
@@ -72,8 +73,21 @@ def load(path, default=None):
         return default
 
 
+# Each year's records come from the Legislature's own site (states/hi/capitol.py: data.capitol.hawaii.gov, the
+# Legislature's IT's permission of 2026-12-01) once that year's copy is whole, else from Open States' files (the same
+# pages' lines, copied). HI_SOURCE=openstates keeps Open States for every year; HI_SOURCE=capitol uses the Legislature's
+# copy wherever any of it is read (for testing a partial copy).
+SOURCE = os.environ.get("HI_SOURCE", "")
+
+
+def official(year):
+    if SOURCE == "openstates":
+        return False
+    return CAP.available(year) if SOURCE == "capitol" else CAP.complete(year)
+
+
 def folder(year):
-    return os.path.join(P.DATA, str(year), "bills")
+    return os.path.join(CAP.folder(year), "bills") if official(year) else os.path.join(P.DATA, str(year), "bills")
 
 
 def sessions():
@@ -81,12 +95,15 @@ def sessions():
     if "sessions" in _CACHE:
         return _CACHE["sessions"]
     out = set()
-    for f in glob.glob(os.path.join(P.DATA, "[0-9]" * 4)):
+    for f in glob.glob(os.path.join(P.DATA, "[0-9]" * 4)) + glob.glob(os.path.join(CAP.DATA, "[0-9]" * 4)):
         y = int(os.path.basename(f))
+        if f.startswith(CAP.DATA) and not official(y):
+            continue
         n = len(glob.glob(os.path.join(f, "bills", "*.json")))
         # A bulk import's partial first copy shows once it's big; a new Legislature's first year as soon as fetch.py's
-        # first pass over it is whole and has a bill (January: a few hundred bills a day).
-        if n > 500 or (n and (load(os.path.join(f, "state.json")) or {}).get("complete")):
+        # (or capitol.py's) first pass over it is whole and has a bill (January: a few hundred bills a day).
+        whole = (load(os.path.join(f, "state.json")) or {}).get("complete") or os.path.exists(os.path.join(f, "complete"))
+        if n > 500 or (n and whole):
             out.add(P.session_of(y))
     _CACHE["sessions"] = sorted(out)
     return _CACHE["sessions"]
@@ -829,6 +846,7 @@ def load_session(session):
         for x in ("_desc", "_official", "_sponsor"):
             r.pop(x, None)
     paths = [os.path.join(P.DATA, str(y), n) for y in (session, session + 1) for n in ("state.json", "openstates.json")]
+    paths += [os.path.join(CAP.folder(y), "read.json") for y in (session, session + 1) if official(y)]
     times = [os.path.getmtime(x) for x in paths if os.path.exists(x)]
     fetched = datetime.fromtimestamp(max(times), ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M") if times else ""
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)

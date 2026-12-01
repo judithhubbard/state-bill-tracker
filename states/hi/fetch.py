@@ -4,7 +4,8 @@
 www.capitol.hawaii.gov, turns automated requests away (a Cloudflare block, even for robots.txt; checked 2026-11-13), and
 data.capitol.hawaii.gov serves the same site under another name without the block, so the owner decided (2026-11-13) to
 use Open States' public-domain data, as for Arizona. Neither capitol.hawaii.gov host is read here. The bills' version
-links and sources point at them (for visitors to follow).
+links and sources point at them (for visitors to follow). (Since 2026-12-01 the Legislature allows automated reading of
+data.capitol.hawaii.gov: states/hi/capitol.py reads it from 2027 on, and this download stays as the fallback.)
 
 Hawaii's Legislature sits for two years (2025-26 is the 33rd), with a regular session each year from the third Wednesday
 of January to early May; bills not passed carry over from the first year to the second. Open States keeps a session per
