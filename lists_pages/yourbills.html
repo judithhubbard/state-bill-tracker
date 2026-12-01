@@ -402,8 +402,9 @@ document.addEventListener("click", (e) => {
   const [st, session, num] = b.dataset.star.split("|"), key = crossKey(st, +session, num);
   const x = ITEMS.find((i) => i.key === key), w = readWatch(st), k = `${session}:${num}`;
   const on = !(k in w);
-  if (!on) { delete w[k]; if (x) REMOVED.set(key, x); countUse("your-bills/unstarred"); }
-  else { w[k] = { ...(x?.entry || {}), seen: x?.entry?.seen || x?.last || today(), stance: x?.entry?.stance || "support" }; REMOVED.delete(key); countUse("your-bills/starred"); }
+  // (Also by bill, as the state pages and the front page count them, for a "Most watched" list later: 2026-11-30.)
+  if (!on) { delete w[k]; if (x) REMOVED.set(key, x); countUse("your-bills/unstarred"); countUse(`unstarred/${st}/${baseNum(num)}`); }
+  else { w[k] = { ...(x?.entry || {}), seen: x?.entry?.seen || x?.last || today(), stance: x?.entry?.stance || "support" }; REMOVED.delete(key); countUse("your-bills/starred"); countUse(`starred/${st}/${baseNum(num)}`); }
   writeWatch(st, w);
   if (x) x.on = on;
   // (Only the star changes; a bill starred that wasn't on the tab joins it.)

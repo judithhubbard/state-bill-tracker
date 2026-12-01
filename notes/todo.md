@@ -228,8 +228,8 @@ in CLAUDE.md's launch checklist.
   (front page too, and unstarred/<st>/<num>, since 2026-11-29). When traffic supports it: a daily job reads the last 30
   days (GoatCounter API, ~/.goatcounter_token / a GitHub secret), stars minus unstars per bill, a list on each state's
   page and the front page named "Most watched" (not "popular": people star bills they oppose), shown only for bills with
-  5 or more and only when a few pass; watch for one group starring its own bill repeatedly. (Removing a bill from the
-  Watchlist tab or Your bills isn't counted as an unstar yet.)
+  5 or more and only when a few pass; watch for one group starring its own bill repeatedly. (Every star and unstar is
+  counted by bill since 2026-11-30: state pages, the front page and Your bills.)
 - **The budget and bills, beyond New York and California** (owner: to-do, 2026-11-30; research in notes/budget-and-bills.md,
   its per-state table and ranked recommendations; rows marked "(K)" are from general knowledge and must be checked against
   each state's own sources first). In order: (1) Virginia: link members' budget amendments (filed by mid-January, public
