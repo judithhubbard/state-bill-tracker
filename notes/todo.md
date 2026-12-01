@@ -78,7 +78,7 @@ in CLAUDE.md's launch checklist.
   saved is kept and built. The owner decides: ask the Legislative Services Agency for permission (as Arizona's webmaster
   gave), or leave it paused. Matters from January: the 2027 session's floor votes would show tallies from the journals'
   lines only, without each member's vote.
-  Asking (the owner, 2026-12-01): the LSA's website form, draft in notes/data-requests.md's row; follow up about Dec 15,
+  Asked (the owner sent it 2026-12-01 through the LSA's website form; notes/data-requests.md); follow up about Dec 15,
   settle before January. **Workaround if no or no answer:** the House and Senate Journals (paths robots.txt doesn't bar)
   print each roll call with names ("Those who voted in the affirmative are: ..."); read votes from them as Montana's and
   Michigan's are (check first that every roll call lists every name). Don't drop this: from January, South Carolina's
