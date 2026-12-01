@@ -89,3 +89,9 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
 The owner emailed publicinfo@rilegislature.gov (for Nicholas Budano, Legislative Data Systems; rilegislature.gov has no
 contact page) asking to read status.rilegislature.gov's bill status and committee agendas (barred by robots.txt). No answer
 yet; record any answer's terms here and in notes/data-requests.md before changing the download.
+- **"What it does" from the Legislative Council (2026-11-30):** current sessions' bills now show the Council's explanation
+  at the end of each bill's text as introduced ("This act would ..."), read by states/ri/texts.py from
+  webserver.rilegislature.gov (no robots.txt; a request a second; the older years' reader, states/ri/light.py) in the
+  LegiScan job, at most 5 minutes a run (about 240 bills); 4,621 bills of 2023-26 to read at first, about 20 runs. Kept in
+  data/ri/texts_raw.json; a bill with no explanation (local acts, solemnizations) is "" and not asked again. Label "From the
+  Legislative Council's explanation of the bill as introduced."; LegiScan's one-line description where there's none.

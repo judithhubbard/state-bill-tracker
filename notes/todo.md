@@ -90,8 +90,8 @@ in CLAUDE.md's launch checklist.
   site bars robots, so LegiScan in December 2026 only (legiscan.py's `read_old_texts()`, laws first, about 7,500 of the
   ~30,900 queries all bills need); check `python3 states/ok/light_texts.py`'s sample titles after December 1's runs, and
   at the month's end copy data/ok/light_texts.json over (copy-data.yml, state=legiscan), `python3 states/light.py --what
-  ok`, commit. Also: Rhode Island's full sessions could show the same explanations as "What it does" (now LegiScan's
-  one-line description; line 180's "would cost LegiScan queries" no longer holds).
+  ok`, commit. Rhode Island's full sessions: done 2026-11-30 (states/ri/texts.py; about 20 runs to read 2023-26: check
+  its "ri texts:" log lines in the LegiScan job).
 - **Trends** (2026-11-29): New Mexico (redo after its 2019-20 history: run 46499168166 downloaded both years but the converter crashed on a bare "Sent to
   committee" (fixed ab5f672); rerun 46523637495 queued 2026-11-30 22:06 UTC, after the 2015-22 redo; then re-pick with notes/trends.md's method, adding a subject only past the bar). (Florida's older history fixed 2026-11-29:
   states/fl/NOTES.md; Arkansas done 2026-11-29 with `TRENDS_KIND`, regular sessions only; DC checked again, still empty:

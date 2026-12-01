@@ -173,6 +173,9 @@ def same_text(b):
     return re.sub(r"\W+", " ", L.text(b.get("description")).lower()).strip()
 
 
+_EXPLAINED = None
+
+
 class RhodeIsland(L.Rules):
     data_dir = P.DATA
     timezone = P.TIMEZONE
@@ -240,6 +243,17 @@ class RhodeIsland(L.Rules):
         return nice_heading(heading) if heading else ""
 
     def what(self, b):
+        # The Legislative Council's explanation of the bill as introduced, where states/ri/texts.py has read it
+        # (2026-11-30), else LegiScan's one-line description.
+        global _EXPLAINED
+        if _EXPLAINED is None:
+            from states.ri import texts as RT
+            _EXPLAINED = RT.read()
+        year = str((b.get("session") or {}).get("year_start") or "")
+        num = L.number(b.get("bill_number") or "")
+        text = (_EXPLAINED.get(year) or {}).get(num) or ""
+        if len(text.split()) >= 6:
+            return text, "From the Legislative Council's explanation of the bill as introduced."
         heading, plain = parts(b)
         if len(plain.split()) < 6:
             return None
