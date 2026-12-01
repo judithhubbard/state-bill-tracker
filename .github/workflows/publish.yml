@@ -24,6 +24,10 @@ on:
         description: "Started by a download run (download.yml): upload only if some state was rebuilt"
         type: boolean
         default: false
+      contacts_accept:
+        description: "With checks: states whose lost contact details to accept as the new baseline (\"sc ar\", or \"all\"; tools/contacts_audit.py)"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -637,3 +641,42 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: python3 tools/prune_caches.py openstates-check- "openstates-check-${{ github.run_id }}"
+
+      # Every state's contacts against the last audit's (tools/contacts_audit.py; no downloads): more than 3 members of a
+      # state losing a party, email or form, phone, page, photo or office, or many members gone from the same list, fails
+      # the run (a failing state is compared with its old list until fixed, accepted with `-f contacts_accept=sc`, or 7 days
+      # pass); fewer warn. The gaps table goes to the run's summary, who lacks what to the contacts-audit artifact. The
+      # snapshots (.contacts-audit/, about 1.5 MB) are kept in an Actions cache from day to day.
+      - name: Restore the contacts audit's snapshots
+        if: ${{ always() && (github.event.schedule == '50 10 * * *' || inputs.checks) }}
+        uses: actions/cache/restore@v4
+        with:
+          path: .contacts-audit
+          key: contacts-audit-${{ github.run_id }}
+          restore-keys: contacts-audit-
+      - name: Audit every state's contacts
+        id: contactsaudit
+        if: ${{ always() && (github.event.schedule == '50 10 * * *' || inputs.checks) }}
+        env:
+          CONTACTS_ACCEPT: ${{ inputs.contacts_accept }}
+        run: python3 tools/contacts_audit.py
+      - name: Keep the contacts audit's snapshots
+        if: ${{ always() && steps.contactsaudit.conclusion != 'skipped' && hashFiles('.contacts-audit/*.json') != '' }}
+        uses: actions/cache/save@v4
+        with:
+          path: .contacts-audit
+          key: contacts-audit-${{ github.run_id }}
+      - name: Keep the contacts audit's report
+        if: ${{ always() && steps.contactsaudit.conclusion != 'skipped' && hashFiles('.contacts-audit/report.md') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: contacts-audit-${{ github.run_id }}
+          path: .contacts-audit/report.md
+          retention-days: 30
+      - name: Drop older copies of the contacts audit's snapshots
+        if: ${{ always() && steps.contactsaudit.conclusion != 'skipped' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: python3 tools/prune_caches.py contacts-audit- "contacts-audit-${{ github.run_id }}"

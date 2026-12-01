@@ -198,3 +198,5 @@ data/dc/*
 
 # Light history (states/LIGHT.md): older sessions as each bill's outcome, downloaded once by light-history.yml and kept in git.
 !data/*/light_*.json.gz
+# The contacts audit's snapshots (tools/contacts_audit.py; kept in an Actions cache).
+.contacts-audit/
