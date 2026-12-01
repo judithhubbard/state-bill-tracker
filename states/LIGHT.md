@@ -491,10 +491,15 @@ official record for each such bill and keeps what it found in `states/<st>/light
 | Minnesota | 2015, 2017 | 6, 3 | the Revisor's status records | 184 / 5 (2015-16) |
 | South Dakota | 2016-2021 | 5 | the API's Session Laws and style-and-form veto lines (by hand) | |
 | Hawaii | 2015 | 2 | LegiScan's "(ConAm)" bills are constitutional amendments: 69 tagged "const" | |
-| others, by hand | | 1-4 each | CO 2015 (Digest of Bills), KY 2016 (2016 Acts ch. 134), NJ 2014 ("CV PBH NO ACTION": pocket vetoes), MO 2015-19 (House exports), CT 2018 (governor's Bill Notifications), GA 2019 (governor's veto statements), CA 2015 (bill histories: recalled), OK 2019 (governor's list of overridden vetoes), NM 2015/2022 (bill pages), AZ 2018-22 (apps.azleg.gov), AL 2020-22 | |
+| others, by hand | | 1-4 each | CO 2015 (Digest of Bills), KY 2016 (2016 Acts ch. 134), NJ 2014 ("CV PBH NO ACTION": pocket vetoes), MO 2015-19 (House exports), CT 2018 (governor's Bill Notifications), GA 2019 (governor's veto statements), CA 2015 (bill histories: recalled), OK 2019 (governor's list of overridden vetoes), NM 2015/2022 (bill pages), AZ 2018-22 (apps.azleg.gov), AL 2016-22 (ALISON, the governor's messages) | |
 
-Left at the desk: Alabama's HB 227 of 2016, SB 377 and SB 392 of 2018, SB 323 of 2022 (ALISON has no Act number or
-governor's line; no other official record found). Found on the way then, fixed 2026-12-01 (below): Open States' Massachusetts and Michigan files undercounted laws.
+Alabama (2026-12-01): HB 227 of 2016 and SB 392 of 2018 settled (states/al/light_outcomes_2016/2018.json): the governor
+returned each with an executive amendment, one house adopted it and the other never voted, so it died (as convert.py's
+"Died: the Legislature didn't act on the governor's amendment"); HB 227's appropriation passed as HB 123 (Act 2016-248),
+Baker Hill's Sunday sales as Act 2019-213. Left at the desk: SB 377 of 2018 and SB 323 of 2022, delivered on the last
+days with no Act number in ALISON. The Secretary of State's act records (arc-sos.state.al.us, which ALISON links each
+act to) refuse connections from here; Act 2022-374 is on no instrument in ALISON and falls among Senate bills delivered
+April 6-7, 2022, so SB 323 may be that act (states/al/NOTES.md). Found on the way then, fixed 2026-12-01 (below): Open States' Massachusetts and Michigan files undercounted laws.
 
 ## Laws against the official counts (2026-12-01)
 
@@ -512,4 +517,5 @@ against its own official list, and the fix where short (each state's NOTES.md ha
 | Michigan | 2019-20 | 580 / 56 | 580 (178 + 402) | 580 / 56 | chapters filled |
 | Michigan | 2021-22 | 445 / 75 | 445 on bills (167 + 278; 2021 PA 77 an initiative) | 445 / 75 | chapters filled; no new vetoes |
 | Minnesota | 2015-16, 2017-18, 2019-20, 2021-22 | 184 / 5, 182 / 32, 118 / 0, 99 / 0 | the Revisor's session-law lists (vetoed bills get chapters too): regular sessions exactly these | 190 / 5, 189 / 33, 131 / 0, 113 / 0 | first-year special sessions' chapters added as "HFS1" records (`specials()`); 2020's seven special sessions (20 laws) left out (their numbers repeat 2019's); 2017-18 chapters filled |
+| New Mexico | 2017 | 147 / 130 | the Legislature's database (LegInfo17.accdb, Legislation.ActionText): 74 "VETO." + 56 "POCKET VETO." = 130 bills; 147 laws (3 with line-item vetoes: HB 1, HB 2, SB 113); 277 sent to the governor (LegStats' HtoGov + StoGov); the ExecMessages folder has a message for each of the 74 vetoes | 147 / 130, unchanged | every bill's outcome agrees with the database; the press's 140-141 isn't a count of this session's vetoed bills (with line items and the May special session's 1 veto + 3 line-item it is 137) |
 | Texas | 2019 | 1,373 / 56 | passed both houses = the FTP's enrolled texts: our 1,429 laws and vetoes are exactly those (1,398 enrolled files; the other 31 are HB 1500-1599, a folder without them) | (in progress) | every law and veto checked against its FTP history (convert.py's codes); lrl.texas.gov not used (its robots.txt bars ClaudeBot) |

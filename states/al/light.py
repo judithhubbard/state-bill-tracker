@@ -66,7 +66,8 @@ def what(session, data):
 # Bills ALISON leaves at the governor's desk (no Act number, no governor's line), settled by hand from other official
 # records into states/al/light_outcomes_<session>.json (states/light_settle.py's kept()): HB 366 of 2020 (ALISON's own
 # status "Died in the Basket": a pocket veto), SB 94 of 2021 (the governor's statement: vetoed), HB 134 of 2022 (Act
-# 2022-222, the Retirement Systems of Alabama's copy). Four stay at the desk (HB 227 of 2016, SB 377 and SB 392 of 2018,
-# SB 323 of 2022): no official record found online (notes/todo.md).
+# 2022-222, the Retirement Systems of Alabama's copy), HB 227 of 2016 and SB 392 of 2018 (died on the governor's executive
+# amendment: one house never voted on it). Two stay at the desk (SB 377 of 2018, SB 323 of 2022): the Secretary of State's
+# act records couldn't be read from here (states/al/NOTES.md, notes/todo.md).
 from states import light_settle as _LS
 settle = _LS.kept("al")
