@@ -94,9 +94,26 @@ def main(session):
         if text:
             saved[bill] = {"kind": kind, "signer": signer, "text": text}
         time.sleep(0.3)
+    added = extra(session, saved)
     with open(path, "w") as f:
         json.dump(saved, f, indent=1, ensure_ascii=False)
-    print(f"vetoes_{session}.json: {len(saved)} messages ({len(todo)} looked up this time)")
+    print(f"vetoes_{session}.json: {len(saved)} messages ({len(todo)} looked up this time, {added} from {os.path.basename(EXTRA)})")
+
+
+# Messages the Legislature never posted (no "V" document), copied by hand from official copies: the governor's own
+# statements kept in the New Jersey State Library's repository, or the General Assembly's Minutes (2026-12-01).
+EXTRA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "veto_messages_extra.json")
+
+
+def extra(session, saved):
+    """Adds the session's hand-copied messages that pub.njleg.gov doesn't have; never replaces one it gave."""
+    more = json.load(open(EXTRA)).get(str(session), {}) if os.path.exists(EXTRA) else {}
+    added = 0
+    for bill, m in more.items():
+        if bill not in saved:
+            saved[bill] = m
+            added += 1
+    return added
 
 
 if __name__ == "__main__":
