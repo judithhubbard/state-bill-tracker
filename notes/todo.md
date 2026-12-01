@@ -39,12 +39,22 @@ in CLAUDE.md's launch checklist.
   need none: their footer links already go to the bill page with every analysis ("status, text, analyses and votes") or
   statement and fiscal estimate ("text and statements").
 - **Older years' "What it does" reruns** (2026-11-29; states/LIGHT.md "What it does in the older years"): done for CT
-  2015-21, MD 2017-22, CA 2015-19, GA 2015-21, OH 2015-19 (and FL/AL twins). Left: New Mexico with its rerun (item above).
-  issues_recall.json recomputed after them (light_recall.py --write, 2026-11-29); again after New Mexico's.
-- **Older years' summaries, one request a bill** (status 2026-11-30 14:20 UTC: committed on GitHub for AL 2015-22, UT
-  2017-22, MN 2017-21, NJ 2014/2016, WA 2017/2019, RI 2015-21; running: RI 2022, NC (redo, 2015 done), WI 2015 (3 s pace),
-  NH (about 8 runs); MI 2017's rerun finished without saving: check why; TX waits for its FTP; WV and NM for their sites;
-  OK in December via LegiScan. When the runs are in: `light_recall.py --write`, commit issues_recall.json)
+  2015-21, MD 2017-22, CA 2015-19, GA 2015-21, OH 2015-19 (and FL/AL twins), New Mexico 2015-22 (its rerun, 2026-12-01:
+  63-93% of records). issues_recall.json recomputed after them (light_recall.py --write, 2026-11-29, and 2026-12-01).
+  Done.
+- **Older years' summaries, one request a bill** (status 2026-12-01 13:00 UTC, states/LIGHT.md "Status 2026-12-01":
+  committed on GitHub for AL 2015-22, UT 2017-20, MN 2017-21, NJ 2014/2016, WA 2017/2019, RI 2015-22, NC 2015-21 (redo),
+  WI 2015, MI 2017 (its 2026-11-30 11:05 run had 43 of 1,264 downloads fail, over the 1% allowed, so it kept them for
+  the next run, which finished: not a bug). Running: NH (run 46647838225; then again, `-f state=nh -f what=true`, until
+  every year has "whatAdded": 6-7 runs), MI 2021 (46647851676), WI 2017 (46647865207, queued behind a WI run). Once
+  the 2026-12-01 code (Utah's number fix, LegiScan sessions read, `restates()`) is on main:
+  `-f state=ut -f sessions="2016 2021 2022" -f what=true -f redo=true` (2021-22 were marked done with 0 added),
+  `-f state=mi -f sessions="2015 2019" -f what=true` (after MI 2021's run; about one session a run),
+  `-f state=mn -f sessions=2015 -f what=true`, `-f state=wa -f sessions=2015 -f what=true`. Blocked: TX (ftp.legis.state.tx.us
+  refuses connections, 2026-12-01; also 2015, 2017 once it answers); WV (no hook: www.wvlegislature.gov answers the owner's
+  computer again but not GitHub; 2015-17 have LegiScan's descriptions); WI 2019 and 2021 (their plain runs time out on
+  docs.legis URLErrors from GitHub); OK in December via LegiScan (0 read so far in the local copy). After each lands:
+  `python3 test/issues/light_recall.py <.issues-cache> --write`, commit issues_recall.json)
   (2026-11-29 measurement, states/LIGHT.md): WI (LRB analyses) and
   MI (fiscal analyses) written 2026-11-29, to run on GitHub (`what=true`, states/LIGHT.md); WV (drafters' notes) waits for
   wvlegislature.gov to answer; NC (LAD summaries), TX (analyses), MN (House Research), WA (bill reports) and UT

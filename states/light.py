@@ -34,16 +34,25 @@ def clean(text):
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", str(text or ""))).strip()
 
 
+def restates(what, title):
+    """True when a record's `what` is only its title again, give or take a tail: LegiScan's description for Michigan
+    ("... Amends sec. 13 of 1976 PA 442 (MCL 15.243).", the title without its "TIE BAR WITH: HB 4011'19"), which a
+    staff text may replace (2026-12-01)."""
+    norm = lambda t: " ".join(clean(t).lower().split()).rstrip(". ")
+    w, t = norm(what), norm(title)
+    return bool(w) and bool(t) and (t.startswith(w) or w.startswith(t))
+
+
 def add_what(recs, whats):
     """"What it does" (`what`, cut at 600 characters like the summary) for the records with no summary of their own,
     from {bill number: text} (2026-11-29): California's digests, Connecticut's statements of purpose, New Mexico's fiscal
     impact reports, Georgia's and Ohio's long titles, Maryland's synopses. Kept apart from `summary` because the full
     sessions of these states keep that text in "What it does" too, not in the summary: Trends, which compares summaries
-    from session to session, still reads titles alone; the issue pages match it as a summary (build_data.py). Returns
-    how many records got one."""
+    from session to session, still reads titles alone; the issue pages match it as a summary (build_data.py). A `what`
+    that only restates the title (`restates()`) is replaced. Returns how many records got one."""
     n = 0
     for r in recs:
-        if r.get("summary") or r.get("what"):
+        if r.get("summary") or (r.get("what") and not restates(r["what"], r.get("title"))):
             continue
         t = next((clean(whats[x]) for x in r.get("nums") or [] if whats.get(x) and clean(whats[x])), "")
         if t and t.rstrip(". ").lower() != (r.get("title") or "").strip().rstrip(". ").lower():

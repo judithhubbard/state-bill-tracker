@@ -80,8 +80,8 @@ def analyses(session):
 def what(session, scratch, only=None):
     """{bill: the latest analysis's statement} for the session (`only`: a set of bills, for a sample); None until all
     but a few are read (each kept in the scratch folder, so the next run goes on: states/light_cache.py)."""
-    if session in LEGISCAN:
-        return {}  # (LegiScan's description is the record's own "What it does")
+    # (LegiScan's sessions too, 2026-12-01: their description is the title again, or close to it; states/light.py's
+    # add_what() replaces a `what` that only restates the title.)
     from states.tx import texts as T
     from states import light_cache
     urls = analyses(session)

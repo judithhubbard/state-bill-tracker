@@ -51,8 +51,8 @@ def what(session, data):
     """{bill: "What it does"} from the fiscal agencies' analyses, read into data/<2017-2018>/analyses/ (kept across runs
     with LIGHT_KEEP) and written into data/texts_<session>.json by texts.py's own write(); None when a listing or more
     than 1% of the documents couldn't be read."""
-    if session in LEGISCAN:
-        return {}  # (LegiScan's description is the record's own "What it does")
+    # (LegiScan's sessions too, 2026-12-01: their description is the title again, or close to it; states/light.py's
+    # add_what() replaces a `what` that only restates the title.)
     from states.mi import fetch as F, texts as T, billtext as BT
     name_of = f"{session}-{session + 1}"
     folder = os.path.join(data, name_of, "analyses")
