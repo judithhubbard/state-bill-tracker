@@ -216,3 +216,10 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   378 -> 251 (28 of 30 right), 54th 400 -> 361 and 511 -> 471 (29 of 30), 55th 535 -> 478 and 508 -> 464 (27 of 30).
   Judiciary took election bills after 2016 and is left out then (states/LIGHT.md, "Topics for bills the files leave
   without one").
+- **The Legislature's web service, www.azleg.gov/xml/legservice.asmx (found 2026-12-01, from the webmaster):** 70 operations:
+  agendas (AgendaBySessionIDFromDate ...), bill documents (DocumentsByBillNum, DocumentsFromDate: staff summaries, fact
+  sheets, texts), BillsUpdated, floor and committee votes, calendars, members, committees, Request to Speak. robots.txt
+  says "Disallow: /xml/" for all programs, so it wasn't used or found before; the webmaster offered credentials on
+  2026-12-01 (the owner's reply asks about pace, terms, and fetching the listed document files faster). One request was
+  made to list its operations after that offer. Nothing more until credentials and an answer arrive; then agendas,
+  summaries and bill texts move to it from the 120-second crawl (states/az/azleg.py, summaries_step()).

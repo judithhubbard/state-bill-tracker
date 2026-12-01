@@ -32,6 +32,11 @@ in CLAUDE.md's launch checklist.
   files are written (or settle them like light_settle.py) and keep `partOf` on the records; then the odds chart's third
   ending counts every year and its headline needs no "In 2023-24" qualifier. Nebraska first (the largest: about 400 bills a
   session), read a sample against Nebraska's bill pages.
+- **Look for each state's official data service before crawling its website** (2026-12-01, after Arizona's
+  webmaster pointed us to www.azleg.gov/xml/legservice.asmx, which our survey never found): for each state whose data
+  comes from web pages or a crawl delay, look for an official API, web service or bulk files (the legislature's
+  "developers", "data", "xml" or "api" pages; its robots.txt's disallowed paths can name one), and ask the legislature
+  when one is barred. Arizona: credentials offered 2026-12-01 (states/az/NOTES.md); reply sent by the owner.
 - **The money step, watch it live** (2026-11-30; states/ny/NOTES.md, states/ca/NOTES.md): New York's budget seasons first
   show on bills in Finance and Ways and Means in January 2027 (prep: "include it in the executive budget", due Feb 1,
   2027). Check on the live page in January that money.py finds the 2027 budget bills' days (exec, 30-day amendments,
