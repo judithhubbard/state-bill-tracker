@@ -177,6 +177,15 @@ PART_OF = {
 
 def part_of_cited(session):
     """Bills an omnibus bill's House Research or Senate summary names as where a provision came from ("[H.F. 764]"):
-    states/mn/folded.py, read by states/part_of.py's fixed_for() beside PART_OF (2026-11-30)."""
+    states/mn/folded.py, read by states/part_of.py's fixed_for() beside PART_OF (2026-11-30). An older (light) session's
+    answer is the one states/mn/light.py's cited() kept in its outcomes file (2026-12-01)."""
     from states.mn import folded
-    return folded.part_of_cited(os.path.join(DATA, str(session)))
+    folder = os.path.join(DATA, str(session))
+    if not os.path.isdir(folder):
+        import json
+        try:
+            with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), f"light_outcomes_{session}.json")) as f:
+                return json.load(f).get("cited") or {}
+        except (OSError, ValueError):
+            return {}
+    return folded.part_of_cited(folder)

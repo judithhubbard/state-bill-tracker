@@ -226,3 +226,186 @@ def specials(session, recs, known, P, leg):
             have.add(num)
             added += 1
     return added
+
+
+# ---- Bills that became law inside an omnibus law (2026-12-01, the owner: the older years as the full sessions,
+# states/mn/folded.py). Minnesota's histories never say it; House Research's and the Senate's summaries of each omnibus law
+# name the bill each provision came from ("[H.F. 764]", "(SF 2393)"). cited() reads the summaries of each session's omnibus
+# laws (states/omnibus.py's Minnesota rule on the file's titles) and of their companions, from the same lists the full
+# sessions read (House Research's billsum.aspx for the Legislature and its first special session, "92-2021-1"; the
+# Senate's summary API, which before 2023 lists PDFs only for 2022's regular session and a few special sessions), into a
+# scratch folder laid out as states/mn/fetch.py leaves a session's (hrd.json, summaries/, bills/<n>.json with the light
+# record's title as DESCRIPTION, its chapter (or 1 for a law or veto without one) as LAW_NUMBER, the law's day as its one
+# ACTION_DATE, and the companion below), and runs folded.part_of_cited() on it unchanged: its rules decide. A special
+# session's laws are read in a folder of their own, numbered as that session numbers them (HF 3), then named as the light
+# file does (HFS3). The answer is kept in the outcomes file ("cited"; "citedRead": the summaries read), which the profile's
+# part_of_cited() reads for a light session, so a rewrite asks nothing again; states/light.py's mark_part_of() then marks
+# the records (`partOf`).
+#     python3 -m states.mn.light 2015 2017 2019 2021      (--force reads the summaries again)
+#
+# Companions: the Revisor's status records (COMPANION_TYPE/NUMBER), which the full sessions use, didn't answer the owner's
+# computer on 2026-12-01 (TLS: "bad signature"), so they're the sources' own links, for the omnibus laws only: LegiScan's
+# "Similar To" (2015-16 from the kept dataset; 2017-18, 2019-20 and the 2019 First Special Session by getMasterList and
+# getBill, 22 queries, LegiScan's dataset downloads being suspended that day), Open States' related bills (2021-22).
+# LegiScan names none for the 2015 and 2017 special sessions' laws.
+MATES = {
+    2015: {"SF1191": "HF465", "SF1238": "HF1090", "SF1398": "HF1508", "SF1406": "HF1429", "SF1458": "HF1638",
+           "SF1647": "HF1733", "SF2381": "HF2688", "SF455": "HF840", "HF1535": "SF1356", "HF1554": "SF1459",
+           "HF2749": "SF2356", "SF5": "HF551", "SF878": "HF849", "SF888": "HF1864", "SF2760": "HF3401"},
+    2017: {"SF844": "HF771", "SF2620": "HF3053", "SF1456": "HF1620", "SF514": "HF729", "SF943": "HF2080"},
+    2019: {"SF13": "HF2715", "SFS7": "HFS4", "SFS8": "HFS3", "SFS12": "HFS14"},
+    2021: {"SF1712": "HF1758", "HF1952": "SF1831", "SF958": "HF1524", "HF2128": "SF2360", "HF3438": "SF3701",
+           "SF3540": "HF4017", "SF3008": "HF2767"},
+}
+# The special-session companions' descriptions (LegiScan's titles; the light files hold only the special sessions' laws).
+MATE_TITLES = {2019: {"HFS4": "Special session environment and natural resources finance bill.",
+                      "HFS3": "Special session public safety finance bill.",
+                      "HFS14": "Special session omnibus health and human services bill."}}
+
+
+# Staff slips folded.py's word test lets through, each read in the summary (2026-12-01): {session: {bill: why}}.
+NOT_CITED = {
+    2017: {"HF1145": "House Research's summary of H.F. 470 (2017) cites \"harassment restraining order reforms [H.F. 1145] "
+                     "[S.F. 1229]\": a slip for H.F. 1148, S.F. 1229's companion (cited too); H.F. 1145 is Chisago County's "
+                     "public safety center, matched only by \"provided\""},
+    2019: {"HF1339": "House Research's summary of H.F. 3 (2019 First Special Session) cites \"Classifies data maintained by "
+                     "the ombudsperson for corrections [H.F. 1339]\": a slip for H.F. 1399, the ombudsperson bill (cited next); "
+                     "H.F. 1339 is shade tree replacement, matched only by \"provisions\""},
+}
+
+
+def _special(n):
+    """("HF1", 1) for "HFS1" (the first special session's HF 1), (n, 0) for a regular session's number."""
+    m = re.match(r"([HS]F)([S-Z])(\d+)$", n or "")
+    return (m.group(1) + m.group(3), ord(m.group(2)) - ord("S") + 1) if m else (n, 0)
+
+
+def _law_day(r):
+    return (((r.get("keyDates") or []) + [""] * 7)[5] or "").split(";")[-1] or r.get("last") or ""
+
+
+def cited(session, scratch, force=False):
+    """folded.part_of_cited()'s answer for an older session ({cited bill: [the law's number, where it's said, "cited"]}),
+    kept in the outcomes file; read again only with `force`. None when a list or summary couldn't be read."""
+    import gzip, json
+    from states import light_settle as LS, omnibus as OM
+    from states.mn import folded as FD
+    known = LS.load("mn", session)
+    if "cited" in known and not force:
+        return known["cited"]
+    saved = sys.argv
+    sys.argv = [saved[0]]
+    try:
+        from states.mn import fetch as F
+    finally:
+        sys.argv = saved
+    if not F.PDFTOTEXT:
+        print("mn: pdftotext isn't installed; no summaries read", flush=True)
+        return None
+    with gzip.open(os.path.join(F.DATA, f"light_{session}.json.gz"), "rt", encoding="utf-8") as f:
+        recs = json.load(f)["bills"]
+    ls = 89 + (session - 2015) // 2
+    mates = dict(MATES.get(session) or {})
+    mates.update({v: k for k, v in list(mates.items())})
+    laws = [r for r in recs if r.get("stage") == 5 and OM.is_omnibus(r, "mn")]
+    by = {n: r for r in recs for n in r.get("nums") or []}
+    senate = []
+    for y in (session, session + 1):
+        try:
+            senate += json.loads(F.request(f"{F.SENATE}/api/billsummary/year/bill/{y}", f"Senate summaries {y}") or b"").get("summaries") or []
+        except (ValueError, AttributeError):
+            print(f"mn {session}: the Senate's summaries of {y} couldn't be listed", flush=True)
+            return None
+    found, read = {}, []
+    for part in (0, 1):
+        want = {}
+        for r in laws:
+            n, sp = _special(r["nums"][0])
+            if sp != part:
+                continue
+            want[n] = r
+            m = mates.get(r["nums"][0])
+            if m:
+                want[_special(m)[0]] = by.get(m) or {"nums": [m], "title": (MATE_TITLES.get(session) or {}).get(m, ""), "stage": 0}
+        if not want:
+            continue
+        folder = os.path.join(scratch, f"{session}-{part}")
+        for sub in ("bills", os.path.join("summaries", "house"), os.path.join("summaries", "senate")):
+            os.makedirs(os.path.join(folder, sub), exist_ok=True)
+
+        def status(r):
+            mate = _special(mates.get((r.get("nums") or [""])[0]) or "")[0]
+            day = _law_day(r)
+            return {"DESCRIPTION": r.get("title") or "", "SESSION_YEAR": session,
+                    "LAW_NUMBER": str(r.get("chapter") or (1 if r.get("stage") in (5, 6) else "")),
+                    "ACTIONS": [{"ACTION_DATE": day}] if day else [], "COMPANION_TYPE": mate[:2], "COMPANION_NUMBER": mate[2:]}
+        # (Every regular record, for the cited bills' descriptions; then this part's laws and their companions.)
+        for r in recs:
+            for n in r.get("nums") or []:
+                if not _special(n)[1]:
+                    F.save(status(r), os.path.join(folder, "bills", f"{n}.json"))
+        for n, r in want.items():
+            F.save(status(r), os.path.join(folder, "bills", f"{n}.json"))
+        tag = str(ls) if not part else f"{ls}-{session}-{part}"
+        hrd = {}
+        for which in ("AllHF", "AllSF"):
+            page = F.text_of(F.request(f"{F.HOUSE}/hrd/billsum.aspx?ls={tag}&filter={which}", f"{tag} House Research {which}"))
+            if page is None:
+                print(f"mn {session}: House Research's list {tag} {which} couldn't be read", flush=True)
+                return None
+            for href in re.findall(r'href="([^"]*/hrd/bs/[^"]+\.pdf)"', page, re.I):
+                name = os.path.splitext(href.rsplit("/", 1)[-1])[0].lower()
+                m = re.match(r"(hf|sf)0*(\d+)$", name)
+                if m and f"{m.group(1).upper()}{m.group(2)}" in want:
+                    hrd[name] = {"bill": f"{m.group(1).upper()}{m.group(2)}", "url": F.urllib.parse.urljoin(F.HOUSE, href)}
+        sen = {}
+        for e in senate:
+            b = (e.get("bill_type") or "").replace(".", "").upper() + str(e.get("bill_number") or "").lstrip("0")
+            if e.get("make_public") == "Y" and e.get("ls_year") == ls and (e.get("ss_number") or 0) == part \
+                    and e.get("upload_name") and b in want and (not part or e.get("ss_year") == session):
+                sen[str(e["id"])] = e
+        for name, e in sorted(hrd.items()):
+            text = F.pdf_text(F.request(e["url"], f"{session} House Research {name}"))
+            if text is None:
+                print(f"mn {session}: {e['url']} couldn't be read", flush=True)
+                return None
+            with open(os.path.join(folder, "summaries", "house", f"{name}.txt"), "w") as f:
+                f.write(text)
+            read.append(e["url"])
+        for sid, e in sorted(sen.items()):
+            b = (e.get("bill_type") or "").replace(".", "").upper() + str(e.get("bill_number") or "")
+            path = f"chapter/{e['ss_year']}/{e['ss_number']}" if e.get("is_act") == "Y" else f"bill/{e['ss_year']}/{e['ss_number']}/{b}"
+            url = f"{F.ASSETS}/summ/{path}/{F.urllib.parse.quote(e.get('upload_name') or '')}"
+            text = F.pdf_text(F.request(url, f"{session} Senate summary {sid}"))
+            if text is None:
+                print(f"mn {session}: {url} couldn't be read", flush=True)
+                return None
+            with open(os.path.join(folder, "summaries", "senate", f"{sid}.txt"), "w") as f:
+                f.write(text)
+            read.append(url)
+        F.save(hrd, os.path.join(folder, "hrd.json"))
+        F.save(sen, os.path.join(folder, "senate_summaries.json"))
+        lawset = {r["nums"][0] for r in want.values() if r.get("stage") == 5}
+        for c, v in FD.part_of_cited(folder).items():
+            # (A special session's law as the light file numbers it: the 2019 First Special Session's HF 3 is "HFS3".)
+            n = f"{v[0][:2]}{chr(ord('S') + part - 1)}{v[0][2:]}" if part else v[0]
+            # (A companion's summary names the companion, one record with the law in the full sessions: the law's number.)
+            if n not in lawset and mates.get(n) in lawset:
+                n = mates[n]
+            v = [n, v[1].replace(" names it", f" ({ORD.get(part)} Special Session) names it") if part else v[1], v[2]]
+            found.setdefault(c, v)  # (a regular session's law first)
+    for c in NOT_CITED.get(session) or {}:
+        found.pop(c, None)
+    known = LS.load("mn", session)
+    known["cited"] = found
+    known["citedRead"] = sorted(read)
+    LS.save("mn", session, known)
+    print(f"mn {session}: {len(laws)} omnibus laws, {len(read)} summaries read, {len(found)} bills cited", flush=True)
+    return found
+
+
+if __name__ == "__main__":
+    import tempfile
+    for s in [int(a) for a in sys.argv[1:] if a.isdigit()] or SESSIONS:
+        with tempfile.TemporaryDirectory(prefix=f"mn-cited-{s}-") as tmp:
+            cited(s, tmp, force="--force" in sys.argv)
