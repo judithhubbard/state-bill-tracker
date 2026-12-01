@@ -56,6 +56,12 @@ in CLAUDE.md's launch checklist.
   2026-11-28). Since 2026-12-01 legiscan_light.py downloads datasets only on GitHub. Check on Dec 3 that the LegiScan job's
   Sunday datasets resume, and that TN, OK, ME, RI, VT, DC stay current meanwhile (master lists and getBill still work).
   Also reconcile queries: 22 more made on the owner's computer 2026-12-01 (Minnesota's older years), so 87 in all here.
+- **Constitutional amendments not tracked in some states** (found 2026-12-01 by the coverage chart): Colorado (concurrent
+  resolutions, SCR/HCR: 2024's Amendments G, H, I), Connecticut (2024's early-voting question, passed 2023) and possibly
+  others keep no amendment records, so their voters' results and the "Changing the constitution" steps can't show. Check
+  each state's converter for the resolutions that carry amendments and add them as the others do (tagged "const").
+- **D.C.'s and Vermont's "About this data" text still says LegiScan** (found 2026-12-01): both switched to their own
+  legislatures' data on 2026-11-30 (D.C.'s LIMS, Vermont's API); update their how.html / about text.
 - **The money step, watch it live** (2026-11-30; states/ny/NOTES.md, states/ca/NOTES.md): New York's budget seasons first
   show on bills in Finance and Ways and Means in January 2027 (prep: "include it in the executive budget", due Feb 1,
   2027). Check on the live page in January that money.py finds the 2027 budget bills' days (exec, 30-day amendments,
