@@ -7,14 +7,16 @@ in CLAUDE.md's launch checklist.
 - **Next, from the 2026-12-01 review** (updated 16:30 UTC after the checked publish, run 46655579001: data checks 0
   problems, site checks and Open States check passed; checked live: Illinois's line, Minnesota's summary link, the older
   years' law counts on /compare/ (MA 2019-20 521, MI 2017-18 923: narrow bills left out there by design)):
-  1. After the next downloads, confirm: New Jersey's 37 veto messages (states/nj/veto_messages_extra.json, vetoes.py's
-     folder fix), Arkansas's 25 own phones (live 2026-12-01 15:23 UTC: checked in the page data),
+  1. After the next downloads, confirm: New Jersey's 37 veto messages (live 2026-12-01: the 12 recovered 2020-21 messages
+     found word for word in the live data), Arkansas's 25 own phones (live 2026-12-01 15:23 UTC: checked in the page data),
      South Carolina's new members.
   2. After the next publish, confirm live: New York 2015-16 (issues pages' `nodata` no longer lists ny), New Mexico
      2019's three laws, New Mexico's Trends section.
   3. Arizona 2023-24's "passed in different versions" fix reads each bill's final disposition from apps.azleg.gov's bill
      list (fetch_azleg.py's chapter_lists(), monthly); the agent ran it on the owner's computer only: check GitHub's copy
-     has it (data/az/<year>), else run fetch_azleg once there.
+     has it (data/az/<year>), else run fetch_azleg once there. (Checked 2026-12-01: GitHub's 12:55 UTC run got HTTP 500 for
+     the 2023 and 2024 lists, sessionId 127 and 128; it retries a day later by itself. Look in the Arizona job's log on
+     Dec 2 for "final dispositions from the bill list"; until then 2023-24 keep their old marks.)
   4. Merge, checked on its own: Arizona "What it does" from bill text (agent still working).
   (Done since: the opening-day fix (states/window.py), the January schedule (on from 2027-01-04, hourly to 23:00 ET),
   rewritten bills' sponsors (H.R. 2347), "Not yours? Change where you live", the House's ground-rules line: live with
