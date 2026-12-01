@@ -294,8 +294,12 @@ in CLAUDE.md's launch checklist.
   places in passing). Other states' own county fields, as North Carolina's, would beat titles: not looked for yet.
 - **Contacts, left over** (2026-11-30, after the contacts pass: 9 states fixed). Arkansas's 32 representatives with no phone: the House's
   office lines since 2026-12-01 (arkansashouse.org refuses every script; their own numbers would need the owner's browser
-  with Claude in Chrome connected, or the House's staff). The owner's to decide: which members a page lists
-  between the November election and January (DE, FL, SC, HI show outgoing members whose pages were cleared; DE's NOTES).
+  with Claude in Chrome connected, or the House's staff). Which members a page lists between the November election
+  and January: decided by the owner 2026-12-01, the members in office now; January's update switches them (no need to
+  show both). A daily contacts audit since 2026-12-01 (tools/contacts_audit.py, in publish.yml's checks) fails on
+  losses and counts each state's gaps; work through its table (local copy of 2026-12-01, older than GitHub's: no phone
+  at all in HI 76 and OH 130 (both filled on GitHub since 2026-11-22?), MS 20, ND 22, DE 6, UT 6; IL 177 with no email,
+  page or office and WY 93 with no page (look at GitHub's copy first); no email or form in NV 14, US 14, MS 6, DE 5, MN 5).
 - **Coverage audit gaps** (scratchpad report 2026-11-26, summarized): 
   older sessions' roll calls without names (checked 2026-11-30: NY, VA, OH, TN, NV name every split vote, only
   unanimous ones go unnamed; KS 2023-24 fixed, the detail request now names the biennium; MT 2023 from the House and Senate
