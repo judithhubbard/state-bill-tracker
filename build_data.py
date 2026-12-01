@@ -231,10 +231,14 @@ COMMITTEE_WORDS = [
     (r"municipal|local government|counties|cities|urban affairs|regional government", "local"),
     (r"children|famil|human services|social services|seniors?\b|elder|aging|veterans|disabilit", "human"),
     (r"election|ethics|government operations|state administration|oversight|state affairs|state government|"
-     r"administrative|redistricting|federal affairs", "gov"),
+     r"administrative|redistricting|federal affairs|government transparency", "gov"),
     (r"commerce|business|consumer|insurance|banking|financial services|economic development|licens|utilities|"
-     r"telecommunications|technology|tourism|gaming|alcohol", "biz"),
+     r"telecommunications|technology|tourism|gaming|alcohol|liquor", "biz"),
 ]
+# (Added 2026-12-01, each read on a sample of the bills it gave a topic: "liquor" (Pennsylvania's Liquor Control, 30 of
+# 30), "government transparency" (Texas's Government Transparency & Operation, 20 of 20). Read and left out: Maryland's
+# Judicial Proceedings and Michigan's Law and Justice (civil law, corporations, open meetings: about half "safety"),
+# West Virginia's Government Organization (boards, broadband, jobs: about 60% "gov").)
 
 
 def light_topics(r):

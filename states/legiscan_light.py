@@ -69,3 +69,33 @@ def fetch(st, session, data, years=None):
             continue
         L.write_json(os.path.join(folder, "meta.json"), meta, indent=1)
     return ok
+
+
+def unpack_saved(st, years, data):
+    """The datasets already downloaded for the state's regular sessions starting in `years`, unpacked from their kept zips
+    into data/legiscan/<session_id>/bill/ as fetch() leaves them, with no query at all (not even the dataset list): for
+    redoing what a light file holds from the same data (Arizona's topics from its histories' committee lines,
+    2026-12-01). The number of datasets found."""
+    import re, zipfile
+    store = os.path.join(os.environ.get("LIGHT_KEEP") or os.path.expanduser("~/.cache/statebilltracker"), "legiscan")
+    found = 0
+    for z in sorted(os.listdir(store) if os.path.isdir(store) else []):
+        m = re.match(r"(\d+)_[0-9a-f]+\.zip$", z)
+        if not m:
+            continue
+        with zipfile.ZipFile(os.path.join(store, z)) as zf:
+            names = zf.namelist()
+            # (The zip's folder names the session: "AZ/2015-2015_Fifty-second_Legislature_1st_Regular/bill/HB2001.json".)
+            top = next((n.split("/")[1] for n in names if n.count("/") >= 2), "")
+            y = re.match(r"(\d{4})-\d{4}_", top)
+            if not names or not names[0].startswith(st.upper() + "/") or not y or int(y.group(1)) not in set(years) \
+                    or re.search(r"special", top, re.I):
+                continue
+            out = os.path.join(data, "legiscan", m.group(1), "bill")
+            os.makedirs(out, exist_ok=True)
+            for n in names:
+                if "/bill/" in n and n.endswith(".json"):
+                    with open(os.path.join(out, os.path.basename(n)), "wb") as f:
+                        f.write(zf.read(n))
+            found += 1
+    return found

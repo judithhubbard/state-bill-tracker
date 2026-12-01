@@ -106,6 +106,10 @@ COMMITTEE_TOPICS = {
     "Military and Veterans Affairs": "human",
     "Public Retirement and Social Security Programs": "labor",
     "Energy": "env",
+    # As Open States' 2019-22 files write it (the light history, states/LIGHT.md; matched inside the name, so both houses'
+    # "STATE AGENCIES & GOVT'L AFFAIRS- HOUSE" and "...-SENATE"): 21 of 21 read were elections, agencies and procurement.
+    # Their "CITY, COUNTY & LOCAL AFFAIRS" is left out there: half its bills read were alcohol, tobacco and firearms.
+    "State Agencies & Govt'l Affairs": "gov",
 }
 TOPIC_WORDS = {k: re.compile(v[3], re.I) for k, v in TOPICS.items() if v[3]}
 
