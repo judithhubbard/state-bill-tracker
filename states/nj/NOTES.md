@@ -60,3 +60,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   3/23/0, 2024 2/18/12, 2025 3/24/0, 2026 4/27/14. Left: veto messages missing for some vetoes (vetoes_<session>.json):
   2018 8 conditional, 2020 10 conditional and 13 absolute (A2722, A3965, S2347 ...), 2022 1 absolute (A4035) and 3
   conditional, 2024 2 conditional.
+- **Codes shown raw until 2026-12-01:** "ER" (an emergency resolution letting a bill pass the day it reaches third reading:
+  "Emergency resolution adopted: voted on the same day"), "1RAG"/"1RSG" (first reading of a bill back with the governor's
+  changes: dropped like other first readings), "SUTC REVIEWED" (the Sales and Use Tax Review Commission), "PUBLIC HEARING"
+  (split in two). 271 lines in 2018-25; `decode()` reads them now.

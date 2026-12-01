@@ -117,8 +117,19 @@ def decode(code, comment, comms, passed):
         w, nxt = words[i], words[i + 1] if i + 1 < len(words) else ""
         if w == "INT":
             out.append("INTRODUCED")
-        elif re.fullmatch(r"1R[AS]|SWR|AWR", w):
-            pass  # first reading comes with introduction; "without reference" with the second reading
+        elif re.fullmatch(r"1R[AS]G?|SWR|AWR", w):
+            pass  # first reading comes with introduction (1RAG/1RSG: a bill back with the governor's changes, read again);
+            # "without reference" with the second reading
+        elif w == "ER":
+            # (2026-12-01: these four were shown as raw codes) An emergency resolution: three-quarters of the house lets
+            # the bill pass the day it reaches third reading (N.J. Const. Art. IV, Sec. IV, par. 6).
+            out.append("EMERGENCY RESOLUTION ADOPTED: VOTED ON THE SAME DAY")
+        elif w == "SUTC" and nxt == "REVIEWED":
+            out.append("REVIEWED BY THE SALES AND USE TAX REVIEW COMMISSION")
+            i += 1
+        elif w == "PUBLIC" and nxt == "HEARING":
+            out.append("PUBLIC HEARING HELD")
+            i += 1
         elif w in ("REF", "TRANS", "RCM") and nxt:
             out.append({"REF": "REFERRED TO ", "TRANS": "COMMITTED TO ", "RCM": "RECOMMITTED TO "}[w] + cname(nxt))
             i += 1
