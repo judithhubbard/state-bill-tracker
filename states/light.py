@@ -11,6 +11,7 @@ Usage:
   python3 states/light.py --what ST [SESSION ...]   add "What it does" to files already written (the hook's what())
   python3 states/light.py --settle ST [SESSION ...]  settle bills left at the governor's desk (the hook's settle())
   python3 states/light.py --topics ST [SESSION ...]  topics for bills with none, from data already kept (the hook's topics())
+  python3 states/light.py --twins ST [SESSION ...]   identical House and Senate bills as one record (the hook's twins())
 """
 import re, gzip, importlib, json, os, shutil, sys, tempfile
 from datetime import datetime, timezone
@@ -310,6 +311,44 @@ def settle(state, wanted=None):
         print(f"{state} {session}: {body['counts']}", flush=True)
 
 
+def pair_twins(state, wanted=None):
+    """--twins: identical House and Senate bills made one record (states/twins.py) in light files already written, by the
+    hook's twins(session, recs) on what the file keeps, without any download; the counts are redone (2026-12-01:
+    Mississippi's 2015-22, written before its converter paired bills). A redo of the session through the converter pairs
+    them by its own rule instead."""
+    H = importlib.import_module(f"states.{state}.light")
+    P = importlib.import_module(f"states.{state}.profile")
+    if not hasattr(H, "twins"):
+        sys.exit(f"{state}: its hook has no twins()")
+    for session in wanted or sessions_on_disk(P.DATA):
+        body = read(P.DATA, session)
+        if not body or not body.get("bills"):
+            print(f"{state} {session}: no light file", flush=True)
+            continue
+        if any(len(r.get("nums") or []) > 1 and "twinLaws" in r for r in body["bills"]):
+            print(f"{state} {session}: already paired", flush=True)
+            continue
+        # (The converter's record shape where merge_twins() reads it.)
+        recs = [dict(r, keyDates=(list(r.get("keyDates") or []) + [""] * 7)[:7], topics=r.get("topics") or [],
+                     vers=r.get("vers") or [], chapter=r.get("chapter"), first=r.get("first") or "", last=r.get("last") or "")
+                for r in body["bills"]]
+        paired = H.twins(session, recs)
+        n = len(recs) - len(paired)
+        if not n:
+            print(f"{state} {session}: no pairs", flush=True)
+            continue
+        body["bills"] = [light_record(r, session) for r in paired]
+        body["counts"] = counts(body["bills"])
+        body["has"], body["lacks"] = coverage(body["bills"])
+        body["twinsAdded"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        tmp = path_of(P.DATA, session) + ".tmp"
+        with gzip.open(tmp, "wt", encoding="utf-8") as f:
+            json.dump(body, f, ensure_ascii=False, separators=(",", ":"), default=list)
+        os.replace(tmp, path_of(P.DATA, session))
+        twin = sum(r.get("twinLaws") or 0 for r in body["bills"])
+        print(f"{state} {session}: {n} pairs as one record ({twin} both laws); {body['counts']}", flush=True)
+
+
 def add_topics(state, wanted=None):
     """--topics: topics for bills a light file already written gives none, from the hook's topics(session, recs, scratch)
     (Arizona's 2015-16: committee codes in LegiScan's histories, read from the kept dataset zips), without any download;
@@ -357,6 +396,8 @@ if __name__ == "__main__":
         show_counts(args[1:] or ["mt", "wy", "nd", "or"])
     elif args and args[0] == "--settle":
         settle(args[1], [int(a) for a in args[2:]] or None)
+    elif args and args[0] == "--twins":
+        pair_twins(args[1], [int(a) for a in args[2:]] or None)
     elif args and args[0] == "--topics":
         add_topics(args[1], [int(a) for a in args[2:]] or None)
     elif args and args[0] == "--what":

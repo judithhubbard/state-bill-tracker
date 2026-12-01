@@ -1222,6 +1222,9 @@ def check_light(state):
                                 f"{sum(1 for x in paired if x.get('stage') == 5)} laws + {twin} passed twice = "
                                 f"{sum(1 for x in paired if x.get('stage') == 5) + twin} chapters"
                                 f" (highest chapter number {max([int(m.group()) if (m := re.match(r'\d+', str(x.get('chapter') or 0))) else 0 for x in bills])})")
+        # (Pairs the file holds already: written by a converter that pairs, or by states/light.py --twins, 2026-12-01.)
+        if any("twinLaws" in x for x in bills):
+            check_twins(state, {f"light {s}": bills})
         # (What build_data.py's light_plausible() leaves off the site, said here so a held-back session is seen:
         # Open States' Virginia 2018 and Michigan 2019-20 stop short of the governor's actions, 2026-11-25.)
         laws = sum(1 for x in bills if x.get("stage") == 5)

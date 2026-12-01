@@ -69,3 +69,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   1,239 -> 1,221, 748 -> 742; laws and vetoes unchanged. Fewer than 50 exist, so all 59 were read 2026-11-30: 59 the same
   proposal (HB 1124 / SB 94 of 2024, hair discrimination; HB 1167 / SB 312 of 2025, drug-testing items, the House's law;
   HB 1145 / SB 63 of 2026, the thirteenth check, the law adding a survivor option).
+  **The older years (2015-22, light history; 2026-12-01): not paired.** The light files keep the short title and the generic
+  "A BILL FOR AN ACT to amend the Indiana Code concerning ...", not the digests; the short title alone agrees with the full
+  rule on 20 of the 68 pairs it makes in 2024-26. A redo of the light history on GitHub (light-history.yml with redo) pairs
+  them through the converter (tried locally on 2015: 42 of the first 100 bills unreadable; states/LIGHT.md).

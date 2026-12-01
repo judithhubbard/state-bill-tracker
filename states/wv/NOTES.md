@@ -131,3 +131,6 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   appropriations for the fiscal year ending June 30, 2026", checked in the texts: both Section 8's claims, the same
   amounts); with it, a fresh 50 of 2024-26 (seed 12): 50 (agencies' rules, HB 4115 / SB 71 of 2024; supplementary
   appropriations, HB 5293 / SB 831 of 2026; members' bills, HB 5406 / SB 861, DUI lab certification), and 15 of 2023: 15.
+  **The older years (2015-22, light history; 2026-12-01): not paired.** Their records keep neither "SIMILAR TO" nor the
+  introduced official titles (2018-22: the hook skips the text versions, so a redo wouldn't either; 2015-17: LegiScan's
+  records), and the short titles alone find mostly other pairs (7-10 of 26-43 a year are the converter's, 2024-26).
