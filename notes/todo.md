@@ -4,20 +4,20 @@ One list of open work. Dated chores for January 2027 are in the january-2027-che
 in CLAUDE.md's launch checklist.
 
 ## Open now (updated 2026-12-01 after a verified review; newest first; finished items move to "Done recently" below)
-- **Next, from the 2026-12-01 review** (verified against the repo, the live site and the run logs):
-  1. Read the checked publish (run 46655579001, started 13:22 UTC; today's first data checks: GitHub skipped the 10:50
-     run) and fix its failures. Then confirm on the live site: the older years' law counts (MA 629 / 541, MI 954, MN 189),
-     New Mexico's Trends, New Jersey's veto dates and words, Illinois's line, Minnesota's summary link.
-  2. Confirm after the next downloads: New Jersey's 37 veto messages (states/nj/veto_messages_extra.json and vetoes.py's
-     folder fix), Arkansas's 25 phones (states/ar/house_phones.json), South Carolina's new members.
+- **Next, from the 2026-12-01 review** (updated 16:30 UTC after the checked publish, run 46655579001: data checks 0
+  problems, site checks and Open States check passed; checked live: Illinois's line, Minnesota's summary link, the older
+  years' law counts on /compare/ (MA 2019-20 521, MI 2017-18 923: narrow bills left out there by design)):
+  1. After the next downloads, confirm: New Jersey's 37 veto messages (states/nj/veto_messages_extra.json, vetoes.py's
+     folder fix), Arkansas's 25 own phones (states/ar/house_phones.json; the contacts audit still showed 37 shared lines),
+     South Carolina's new members.
+  2. After the next publish, confirm live: New York 2015-16 (issues pages' `nodata` no longer lists ny), New Mexico
+     2019's three laws, New Mexico's Trends section.
   3. Arizona 2023-24's "passed in different versions" fix reads each bill's final disposition from apps.azleg.gov's bill
      list (fetch_azleg.py's chapter_lists(), monthly); the agent ran it on the owner's computer only: check GitHub's copy
      has it (data/az/<year>), else run fetch_azleg once there.
-  4. Merge, one at a time and each checked: Arizona "What it does" from bill text; Minnesota's first-screen titles.
-  5. New York 2015-16: merged 2026-12-01 (Done recently).
-- **Minnesota: the first screen shows two bills without titles** (fixed 2026-12-01: the test was wrong, not the site; test/ports_check.js now sorts by the latest step as the page and build do; MN, NE, VA pass. Found by test/ports_check.js: "2 of the
-  list's first 100 bills have no title in the list part (first: HF2133)"): build_data.py's first rows and tracker.html's
-  first sort disagree for Minnesota. An agent is on it; check other states too.
+  4. Merge, checked on its own: Arizona "What it does" from bill text (agent still working).
+  5. From tomorrow, read the daily contacts audit (first baseline 2026-12-01: DE 16 without phone and 15 without email,
+     ND 22, MS 19, HI 9, UT 6 without phone).
 - **The money step, watch it live** (2026-11-30; states/ny/NOTES.md, states/ca/NOTES.md): New York's budget seasons first
   show on bills in Finance and Ways and Means in January 2027 (prep: "include it in the executive budget", due Feb 1,
   2027). Check on the live page in January that money.py finds the 2027 budget bills' days (exec, 30-day amendments,
@@ -44,26 +44,6 @@ in CLAUDE.md's launch checklist.
   panel says "The person who shared this opposes it." and suggests that side). Left: the Function's fallback page (billPage)
   passes the side on by a small script; the watchlist's shared lists (/list/) already carry sides ("-"). Watch the
   "bill-link-copied/side" event count before doing more.
-- **"Every version's summary" link for states** (2026-11-29): `STATE.summaryLink(b)` puts a quiet link under "What it
-  does". Done: Congress; California (billAnalysisClient.xhtml, bills heard in committee); Texas (BillLookup/Text.aspx, when
-  "What it does" is from a bill analysis); North Carolina (/Legislation/Bills/Summaries/<session>/<H4>, when it's the staff's
-  summary). Left out because the footer's bill page already holds the analyses or summaries on the same page: AK, CO, DC,
-  DE, FL, HI, IN, KY, LA, MD, MI, MO, MT, NE, NV, OR, PA, UT, VA, WA, WI, WY (NM's fiscal impact report is in the footer).
-  Done 2026-11-30: Ohio (the bill's /documents tab, when "What it does" is the LSC's analysis). Michigan and New Jersey
-  need none: their footer links already go to the bill page with every analysis ("status, text, analyses and votes") or
-  statement and fiscal estimate ("text and statements").
-  **Done 2026-12-01, the rest looked at:** Minnesota got a link, to the whole summary "What it does" quotes (the record
-  keeps 4,000 characters and each section's first sentence): House Research's PDF (house.mn.gov/hrd/bs/94/hf0002.pdf)
-  or the Senate's (mnsenate.gov summary_display.php, the address the Revisor's page uses); states/mn/NOTES.md. Left
-  out, the footer's page already holds them: AZ (the bill overview's Documents tab, no address of its own), CT (bill
-  analyses and fiscal notes on the status page), ID (Statement of Purpose), IL (the status file holds every amendment's
-  synopsis), IA (the bill history: versions, fiscal notes), KS (supplemental notes), ME (each amendment's summary), ND
-  (bill overview: versions, fiscal notes), NH (each version's analysis in its text), NY (each version's memo), OK
-  (BillInfo's "Bill Summaries/Fiscal Impact"; www.oklegislature.gov's robots.txt is "Disallow: /", read once), SD, TN
-  (summary, amendment summaries, fiscal notes on BillInfo), VT (act summary on the status page), WV (each version's
-  drafter's note), AL (the synopsis is in each text PDF the footer links). No page per bill: GA and SC (staff summaries
-  from daily or weekly reports covering many bills). Only one summary, no versions: AR (the act's), RI (the
-  description; its explanation is in the bill text). No summaries at all: MA, MS.
 - **Older years' summaries, one request a bill** (status 2026-12-01 13:00 UTC, states/LIGHT.md "Status 2026-12-01":
   committed on GitHub for AL 2015-22, UT 2017-20, MN 2017-21, NJ 2014/2016, WA 2017/2019, RI 2015-22, NC 2015-21 (redo),
   WI 2015, MI 2017 (its 2026-11-30 11:05 run had 43 of 1,264 downloads fail, over the 1% allowed, so it kept them for
@@ -94,7 +74,7 @@ in CLAUDE.md's launch checklist.
   at the month's end copy data/ok/light_texts.json over (copy-data.yml, state=legiscan), `python3 states/light.py --what
   ok`, commit. Rhode Island's full sessions: done 2026-11-30 (states/ri/texts.py; about 20 runs to read 2023-26: check
   its "ri texts:" log lines in the LegiScan job).
-- **South Carolina's robots.txt now bars /votehistory** (found 2026-12-01; ask the owner): scstatehouse.gov's robots.txt
+- **South Carolina's robots.txt now bars /votehistory** (found 2026-12-01; the owner asked the LSA 2026-12-01, reads paused meanwhile): scstatehouse.gov's robots.txt
   (checked 2026-11-09 and 11-22 with only /images/, /jpeg/, /gif/, /dashboard/, /sys/) now also says "Disallow:/query",
   "Disallow:/votehistory" and "Disallow:/pdfvotehistory.php". fetch.py reads each session's roll-call list
   (/votehistory?op=votehistorysearch) and every roll call's PDF (/votehistory?KEY=...): all of South Carolina's floor votes
@@ -212,12 +192,6 @@ in CLAUDE.md's launch checklist.
 - **SEO** (plan in notes/seo-plan.md; done 2026-11-28: bill addresses serve the tracker with the bill's text, bill
   sitemaps, Legislation markup, issue-page openings, legislator h1s, preview titles). Left: the owner's Search Console
   export (Performance: queries and pages), measure in a month; links from groups and the press; statebilltracker.com 301.
-- **Issue pages back to 2015: left over** (built 2026-11-29: states/LIGHT.md "Issue pages", CLAUDE.md "Earlier
-  years"). After the first publish: check each early year's state count on GitHub (local data lacked 2023 for the
-  one-year states, so locally only 18-34 states had early years). Statistics still skips light sessions past a gap (CO's
-  2017-22, whose pages begin 2024; the issue pages show them). Rhode Island's older bills now link to their text as
-  introduced on webserver.rilegislature.gov (2026-11-29, `STATE.oldBillUrl()`; states/ri/NOTES.md). Minimum wage's rule picks up bills that only mention it (prisoners' pay, noncompetes for low-wage workers: 26 of
-  30 right in the earlier years), as in later years.
 - **Watching a search or an issue** (owner: on hold, 2026-11-26; wants more thought on how it fits the watchlist).
   Draft design: a watched search/issue is a feed of candidates, not a second watchlist. "Follow this issue" on issue
   pages, "Follow this search" on the front page's results; a "Following" tab on Your bills with "N new bills" per
@@ -310,6 +284,9 @@ in CLAUDE.md's launch checklist.
 
 ## Done recently (moved out of "Open now"; details in the notes each names)
 
+- Issue pages back to 2015: every state and year from 2015 has data on the live site (checked 2026-12-01, issues/summary.json's `nodata`), except Wisconsin 2019-22 (rerunning) and New York 2015-16 (merged 2026-12-01, live with the next publish). Colorado's older years join up on GitHub's data (its 2023 is there). Minimum wage's older matches: 26 of 30 right, as later years.
+- "Every version's summary" link: every state looked at (2026-12-01); Congress, California, Texas, North Carolina, Ohio and Minnesota have one; the rest left out, each with its reason (the footer's page already holds them, no page per bill, or one summary only): states' NOTES.md and the 2026-12-01 commit c5b9bb5.
+- "First screen without titles" (Minnesota, New York, Nebraska, Virginia): the test was wrong, not the site; test/ports_check.js now sorts by the latest step as the page and the build do (2026-12-01).
 - The lists admin page at statebilltracker.org/manage (launch checklist item 5): routes /manage and /admin/* on the zone to the state-lists Worker (lists_worker/wrangler.toml; the token got "Zone: Workers Routes: Edit" 2026-12-01); the workers.dev address stays for every state's listsApi.
 - New York 2015-16 as light history (2026-12-01; states/ny/light.py, data/light_2015.json.gz): the Senate's API, 267
   requests; 12,458 records, 1,108 laws (chapters 1-589 of 2015 and 1-519 of 2016, none missing: NYPIRG's and the
