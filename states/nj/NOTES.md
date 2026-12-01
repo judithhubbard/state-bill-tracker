@@ -58,9 +58,19 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   (Jan-Aug 2018), 3 absolute and 34 conditional vetoes; the records give 3 and 34. Veto actions by year (absolute /
   conditional, laws later included / pocket): 2018 5/38/0, 2019 6/28/0, 2020 21/22/33, 2021 12/41/0, 2022 5/22/16, 2023
   3/23/0, 2024 2/18/12, 2025 3/24/0, 2026 4/27/14. Veto messages (2026-12-01): vetoes.py now takes each message's folder from the document list (BILLWP.TXT's Document: high
-  numbers sit in a catch-all folder, A9999/5218_V1), which found 19 of 37 missing. Left: veto messages missing for some vetoes (vetoes_<session>.json; before that fix):
-  2018 8 conditional, 2020 10 conditional and 13 absolute (A2722, A3965, S2347 ...), 2022 1 absolute (A4035) and 3
-  conditional, 2024 2 conditional.
+  numbers sit in a catch-all folder, A9999/5218_V1), which found 19 of 37 missing. The other 18 have no "V" document,
+  so pub.njleg.gov has none: copied by hand into states/nj/veto_messages_extra.json (each with its source), which
+  vetoes.py adds to vetoes_<session>.json without replacing a message the Legislature's file gave. Source: the New
+  Jersey State Library's repository (dspace.njstatelib.org, no robots.txt, DSpace 7 REST API; date filter
+  `f.dateIssued=[2021-11-08 TO 2021-11-08],equals`): its copies of the governor's "Takes Action on Legislation" releases
+  carry the veto statements as PDFs (S415AV.pdf ...; 2021-11-08, 10929/109614, has 9 of them); else the General
+  Assembly's Minutes, which print each message returned to the Assembly (A4525 of 2020, Minutes 2020 pp. 1119-1122;
+  A4035 of 2022, Minutes 2023 pp. 257-258, a scan that prints no periods: put back by hand). S2019 of 2018 (the FY2019
+  budget's line-item veto) has no narrative: its message is the statement of items, page 3 of LIVS2019.pdf (the reasons,
+  one per item; pages 1-2, rotated scans, quote the struck language). The repository has the Senate Journal only to
+  2020 and the Minutes for 2020, 2021 and 2023; nj.gov's governor pages answer 404 to scripts. 2018 1 (line-item), 2020
+  12 absolute, 2022 1 absolute and 3 conditional, 2024 1 conditional: no absolute, conditional or line-item veto of 2018-25 is
+  left without its message (pocket vetoes have none).
 - **Codes shown raw until 2026-12-01:** "ER" (an emergency resolution letting a bill pass the day it reaches third reading:
   "Emergency resolution adopted: voted on the same day"), "1RAG"/"1RSG" (first reading of a bill back with the governor's
   changes: dropped like other first readings), "SUTC REVIEWED" (the Sales and Use Tax Review Commission), "PUBLIC HEARING"
