@@ -565,10 +565,14 @@ def load_session(session):
                 "",
                 dates(lambda h, w: w == "PBH"),
                 dates(lambda h, w: w == "APP"),
-                # A conditional veto isn't the end of a bill, so it shows only in the list of actions. A veto followed by
-                # the governor's approval belongs to another bill in the record (A4006 of 2020-21, vetoed, and A4975, its
-                # new version, signed): it isn't this law's, so the law doesn't read as passed over a veto.
-                "" if dates(lambda h, w: w == "APP") > dates(lambda h, w: w in ("AV", "PV")) else dates(lambda h, w: w in ("AV", "PV")),
+                # A conditional veto isn't the end of a bill while the Legislature can still accept the changes, so then it
+                # shows only in the list of actions; once the session is over and the bill died with it (stage 6), its day
+                # is the veto's (2026-12-01: 47 conditional vetoes of 2018-25 had no veto day; BILLHIST's CV line and
+                # MAINBILL's GovernorDateOfAction agree on every one). A veto followed by the governor's approval belongs
+                # to another bill in the record (A4006 of 2020-21, vetoed, and A4975, its new version, signed): it isn't
+                # this law's, so the law doesn't read as passed over a veto.
+                "" if dates(lambda h, w: w == "APP") > dates(lambda h, w: w in ("AV", "PV"))
+                else dates(lambda h, w: w in ("AV", "PV") or (stage == 6 and w == "CV")),
             ],
             "votes": all_votes,
             "firstComms": first_comms,

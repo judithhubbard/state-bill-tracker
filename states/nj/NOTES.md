@@ -47,3 +47,16 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   session from GitHub; resumes across runs).
 
 - **Older years left at the governor's desk, settled (2026-11-30):** 2014-15: A3981, A3984, A3985 pocket vetoed ("CV PBH NO ACTION" in DB2014, by hand). states/nj/light.py's settle(), kept in states/nj/light_outcomes_<session>.json (states/light_settle.py; states/LIGHT.md).
+- **Vetoes' days (2026-12-01):** every veto carries the governor's day (keyDates[6]). Absolute and pocket vetoes always
+  had it; a conditional veto that ended the bill (the Legislature never accepted the changes, stage 6 once the session is
+  over) had none: 19 of 2018-19, 13 of 2020-21, 8 of 2022-23, 7 of 2024-25. load_session() now takes the CV line's day for
+  those (a CV still open in a running session, or one followed by the governor's approval, keeps none). Checked: the
+  history's AV/PV/CV days and MAINBILL's GovernorDateOfAction agree on every veto (four absolute vetoes on a session's last
+  day, S4139 and S4289 of 2018, S914 and A5218 of 2020, have no GovernorAction field; their history dates them). Some
+  conditionally vetoed bills were re-passed by one house and died in the other (A557 of 2018, S2961 of 2024): their last
+  action is that later line, their veto day the CV's. Counts against the press: Politico New Jersey's first eight months
+  (Jan-Aug 2018), 3 absolute and 34 conditional vetoes; the records give 3 and 34. Veto actions by year (absolute /
+  conditional, laws later included / pocket): 2018 5/38/0, 2019 6/28/0, 2020 21/22/33, 2021 12/41/0, 2022 5/22/16, 2023
+  3/23/0, 2024 2/18/12, 2025 3/24/0, 2026 4/27/14. Left: veto messages missing for some vetoes (vetoes_<session>.json):
+  2018 8 conditional, 2020 10 conditional and 13 absolute (A2722, A3965, S2347 ...), 2022 1 absolute (A4035) and 3
+  conditional, 2024 2 conditional.
