@@ -35,7 +35,10 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   pages, checked 2026-11-30; the House's own site, arkansashouse.org, answers scripts with Cloudflare's 403 challenge, so
   it isn't read; on 2026-12-01 the owner allowed reading it for these phones, but it refuses every script, a headless browser
   and a fetcher included, so those 32 get the House's own lines from its contact page, (501) 682-6211 in session and
-  (501) 682-7771 out of session, labelled "House main line" (on the card, and in the draft's "or call"), the one for the time of year first); standing committees of each house and
+  (501) 682-7771 out of session, labelled "House main line" (on the card, and in the draft's "or call"), the one for the time of year first;
+  since 2026-12-01 25 of them have their own number from their arkansashouse.org page, read through a search engine
+  limited to that site (states/ar/house_phones.json, with its source; the owner's choice over her browser), the 6 whose
+  page lists none keep the House lines; refresh it in January for the new House); standing committees of each house and
   the joint committees bills go to (Joint Budget, Public Retirement, Energy, Military and Veterans Affairs), each listed
   for both houses with that house's members. Leaders from the members file's 2025 lines (`LEADERS`, `POSITIONS`); the
   96th General Assembly chooses new ones in January 2027. Governor 5 days (Sundays excepted) in session, 20 after

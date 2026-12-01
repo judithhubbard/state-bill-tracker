@@ -274,9 +274,9 @@ in CLAUDE.md's launch checklist.
   hand, or Ballotpedia once it marks them certified). Look again around 2026-12-08, then 12-15. Not decided by voters: VA HJ4 (voided by the court), CA SCA2 of
   2021 (withdrawn), CA ACA13 of 2023 (removed? confirm). (Checked 2026-11-30: NY A1283 of 2023 shows its entered result, November 2024; SD HJR5002 of 2025, a
   convention request, is no longer shown.) Delaware's explainer says "the Legislature"; CT and HI's alternative routes drawn as one passage.
-- **Contacts, left over** (2026-11-30, after the contacts pass: 9 states fixed). Arkansas's 32 representatives with no phone: the House's
-  office lines since 2026-12-01 (arkansashouse.org refuses every script; their own numbers would need the owner's browser
-  with Claude in Chrome connected, or the House's staff). Which members a page lists between the November election
+- **Contacts, left over** (2026-11-30, after the contacts pass: 9 states fixed). Arkansas's 31 representatives with no phone: 25 now have
+  their own from their House pages (via search, states/ar/house_phones.json, 2026-12-01), 6 whose pages list none keep the
+  House's lines; redo for the new House in January (search again, or the owner's browser with Claude in Chrome). Which members a page lists between the November election
   and January: decided by the owner 2026-12-01, the members in office now; January's update switches them (no need to
   show both). A daily contacts audit since 2026-12-01 (tools/contacts_audit.py, in publish.yml's checks) fails on
   losses and counts each state's gaps; work through its table (local copy of 2026-12-01, older than GitHub's: no phone

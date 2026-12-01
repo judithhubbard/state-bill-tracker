@@ -34,6 +34,12 @@ def phone(x):
     return f"({d[:3]}) {d[3:6]}-{d[6:10]}" if len(d) == 10 else None
 
 
+try:
+    HOUSE_PHONES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "house_phones.json")))["phones"]
+except (OSError, ValueError, KeyError):
+    HOUSE_PHONES = {}
+
+
 def build(year):
     b = C.biennium(year)
     now = year >= P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)  # leaders are named for the current year only
@@ -45,6 +51,13 @@ def build(year):
         sid, name = f"{h}:{int(r[8])}", C.text(f"{r[1]} {r[2]}")
         ph = phone(r[7])
         phones = [["Phone", ph]] if ph else []
+        if not ph and h == "H":
+            # (2026-12-01) The member's own number from their arkansashouse.org page, where it lists one
+            # (states/ar/house_phones.json: read through a search engine, the site refusing scripts), for the members the
+            # members file leaves without one; the House's lines below for the rest.
+            own = HOUSE_PHONES.get(str(int(r[8])))
+            if own:
+                ph, phones = own, [["Phone", own]]
         if not ph and h == "H":
             # (32 representatives have no phone in the members file nor on their arkleg pages. The owner allowed reading
             # arkansashouse.org for them (2026-12-01), but it refuses every script, a browser included (Cloudflare's block).
