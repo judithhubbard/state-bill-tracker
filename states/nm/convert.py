@@ -159,6 +159,11 @@ def month_day(s, year):
     """"Mar. 21" / "Feb.19" / "April 3" -> "2025-03-21"."""
     m = re.search(r"\b([A-Z][a-z]{2})[a-z]*\.?\s*(\d{1,2})\b", s or "")
     if not m or m.group(1).lower() not in MONTHS:
+        # (and "3/16/17", as 2017's ActionText writes some: HB 126's "LAW WITHOUT SIGNATURE (3/16/17)")
+        n = re.search(r"\b(\d{1,2})/(\d{1,2})/(\d{2}|\d{4})\b", s or "")
+        if n:
+            y = int(n.group(3)) + (2000 if len(n.group(3)) == 2 else 0)
+            return date(y, int(n.group(1)), int(n.group(2))).isoformat()
         return ""
     return date(year, MONTHS[m.group(1).lower()], int(m.group(2))).isoformat()
 
@@ -388,6 +393,19 @@ def parse(session, key):
         # (2015-2017: the page spells out only the governor's lines; the rest is in the coded ActionText. A bill whose
         # code has no legislative day, "HPREF- API.", keeps its page's own lines.)
         actions = coded + [a for a in actions if not re.match(r"Sent to [HS]PREF|Action Postponed Indefinitely", a[2])]
+        # (A page that spells out no governor's line, though the ActionText has one: 15 bills of 2017, twelve "LAW WITHOUT
+        # SIGNATURE (Mar. 18) Ch. 141." and three "VETO.", were left on the governor's desk, 2026-11-30. The line comes
+        # from the ActionText then, worded as the pages write it, so the steps below read it the same way.)
+        if not any(re.match(r"Signed by Governor|LAW WITHOUT SIGNATURE|Vetoed by Governor|Pocket Veto", a[2], re.I) for a in actions):
+            sg = re.search(r"SGND BY GOV\s*\(([^)]*)\)\s*Ch\.\s*(\d+)", at)
+            if re.search(r"LAW WITHOUT SIGNATURE", at):
+                actions.append(("", "", "LAW WITHOUT SIGNATURE."))
+            elif sg:
+                actions.append(("", "", f"Signed by Governor - Chapter {sg.group(2)} - {sg.group(1)}"))
+            elif re.search(r"POCKET VETO", at):
+                actions.append(("", "", "Pocket Veto"))
+            elif re.search(r"\bVETO\b", at):
+                actions.append(("", "", "Vetoed by Governor"))
     loc = text((re.search(r'linkLocation"[^>]*><b>(.*?)</b>', s, re.S) or [None, ""])[1])
     return {"key": key, "title": title, "sponsors": sponsors, "actions": actions, "action_text": at, "location": loc,
             "final": bool(re.search(r"/final/", s))}
