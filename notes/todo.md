@@ -62,8 +62,6 @@ in CLAUDE.md's launch checklist.
   at the month's end copy data/ok/light_texts.json over (copy-data.yml, state=legiscan), `python3 states/light.py --what
   ok`, commit. Rhode Island's full sessions: done 2026-11-30 (states/ri/texts.py; about 20 runs to read 2023-26: check
   its "ri texts:" log lines in the LegiScan job).
-- **Illinois's line under "Not yet sent to the governor"** (2026-11-30): "Sent within 30 days of passing; the governor then
-  has 60 days" doesn't fit bills sent back with an amendatory veto, which share the row; small.
 - **South Carolina's members after the site's redesign** (2026-11-30): party, phones and offices now fall back to the
   2026-11-13 pages (states/sc/parties.json, offices.json); all 170 have both. Left: members seated after that (special
   elections, January 2027) need party from another official source (the State Election Commission's results, scvotes.gov,
@@ -304,6 +302,7 @@ in CLAUDE.md's launch checklist.
 
 ## Done recently (moved out of "Open now"; details in the notes each names)
 
+- Illinois's line under "Not yet sent to the governor" covers bills returned with the governor's changes too (2026-12-01).
 - Passed both houses in different versions (`differ`/`conf`): every state, Arizona last (2026-12-01, from apps.azleg.gov's actions and final dispositions; 21 wrong marks of 2023-24 fixed); Texas's twin records checked (each state's NOTES.md).
 - New Mexico's older history (2015-22) rewritten with the coded ActionText and committee names (2026-12-01); 2017's 15 bills left at the governor's desk settled from the ActionText (e304a0c).
 - Trends: New Mexico re-picked with 2015-26 (five subjects, Trends shows; 2026-12-01); Florida and Arkansas 2026-11-29; DC still empty (notes/trends.md).
