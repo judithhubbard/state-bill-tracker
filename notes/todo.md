@@ -50,6 +50,12 @@ in CLAUDE.md's launch checklist.
   Revisor answers (it didn't, from the owner's computer). West Virginia's older sources have no such lines (3 in LegiScan's,
   worded otherwise). The odds chart's headline can drop its "In 2023-24" qualifier for NE, VA and MI once the third
   ending reads light sessions' `partOf` (build_data.py's outcomes() already counts it).
+- **LegiScan dataset downloads suspended** (found 2026-12-01): "excessive downloads of unchanged datasets", until
+  2026-12-02 21:28 UTC plus a 12-hour grace period; other LegiScan calls work. Likely cause: the owner's computer and
+  GitHub each kept their own record of datasets taken (taken.json), so datasets were taken twice with one key (as on
+  2026-11-28). Since 2026-12-01 legiscan_light.py downloads datasets only on GitHub. Check on Dec 3 that the LegiScan job's
+  Sunday datasets resume, and that TN, OK, ME, RI, VT, DC stay current meanwhile (master lists and getBill still work).
+  Also reconcile queries: 22 more made on the owner's computer 2026-12-01 (Minnesota's older years), so 87 in all here.
 - **The money step, watch it live** (2026-11-30; states/ny/NOTES.md, states/ca/NOTES.md): New York's budget seasons first
   show on bills in Finance and Ways and Means in January 2027 (prep: "include it in the executive budget", due Feb 1,
   2027). Check on the live page in January that money.py finds the 2027 budget bills' days (exec, 30-day amendments,
@@ -149,7 +155,7 @@ in CLAUDE.md's launch checklist.
   its time limit when Wisconsin's server stopped answering; restarted 2026-12-01, run 46637419519, resuming from its cache).
   Topics for the LegiScan-read years: done as far as precise rules go (2026-12-01; those counts were the files'; the build's
   `light_topics()` already matched inside names, leaving MA 2015-16 461, MI 2019-20 102, IA 2015-16 163, MN 2015-16 670 -> 635,
-  nearly all in committees that take any subject; states/LIGHT.md). And reconcile the 65 LegiScan queries (58 on 2026-11-30, 7 for Arizona 2017-22's topics on 2026-12-01)
+  nearly all in committees that take any subject; states/LIGHT.md). And reconcile the 87 LegiScan queries (58 on 2026-11-30, 7 for Arizona 2017-22's topics and 22 for Minnesota's older years on 2026-12-01)
   counted on the owner's computer with GitHub's count.
 - **Ready for January 2027 sessions** (owner: to-do, 2026-11-28; do in December). (1) Download more often while
   legislatures meet (launch checklist item 1: hourly on weekdays), within Cloudflare Pages' 500 deploys a month (publish
