@@ -95,8 +95,10 @@ in CLAUDE.md's launch checklist.
   - Two Alabama bills still "on the governor's desk": SB 377 of 2018 and SB 323 of 2022 (HB 227 of 2016 and SB 392 of 2018
     settled 2026-12-01: died on the governor's executive amendment). Tried: ALISON's Act numbers and enrolled texts, the
     LSA's county local-law compilations, the Department of Revenue's memos (states/al/NOTES.md). The Secretary of State's
-    act records (arc-sos.state.al.us) reset every connection from here: the owner could look up Act 2022-374 there in a
-    browser (no bill in ALISON has it; SB 323 may be it) and 2018's acts for Colbert County.
+    act records (arc-sos.state.al.us) didn't open on 2026-12-01 for the owner's browser either (down, not just blocked; no
+    Wayback copy); Justia's Code of Alabama (Title 45, ch. 17, Colbert County) answers 403. Try the SOS site again in a
+    week: Act 2022-374 (no bill in ALISON has it; SB 323 may be it) and 2018's acts for Colbert County. Until then both
+    stay at the desk (never a law by default).
   - Running on the owner's computer (2026-12-01): Massachusetts 2021-22's veto sweep (`python3 states/light.py --settle ma
     2021` resumes it; should reach the session laws' 564 chapters) and Texas 2019's check of each law and veto against its
     FTP history: 764 of 1,429 read, all agreeing; `--settle tx 2019` reads the other 665 (the FTP drops connections). Then cross-check Texas's 2019 vetoes with the House and Senate journals (allowed);
