@@ -24,7 +24,7 @@ in docs/hosting.md's launch checklist.
   3. Constitutional amendments tracked where the legislature refers them but our data has none (CO, CT, MA, MI, MT, RI, VT, AK). Done 2026-12-02 (CO, VT added; CT fixed; the others had them, none passed): see below.
   4. November's certified ballot results entered (Dec 8 and 15).
   **During sessions (January-May):**
-  5. Floor calendars ("comes up for a vote soon"), most populous states that publish them readably first (37 states lack them).
+  5. Floor calendars ("comes up for a vote soon"), most populous states that publish them readably first (37 states lack them; surveyed 2026-12-02: notes/floor-calendars-survey.md, 16 from data already downloaded).
   6. Committee votes by member where published (20 states lack them).
   7. "What it does" for Arkansas, Mississippi and Oklahoma.
   **Not deferred to summer (the owner, 2026-12-02: do these now, ranked by value; California's text matches being wired):**
