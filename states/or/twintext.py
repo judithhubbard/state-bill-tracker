@@ -98,11 +98,12 @@ def text_hash(pdf):
 
 def get_pdf(url):
     """A PDF's bytes, None for a file that isn't one (kept as unreadable), False when the request failed (tried again
-    on a later run). curl, a few tries: the server sometimes drops a TLS handshake."""
+    on a later run). curl, a few tries: the server sometimes drops a TLS handshake. (45 s a try, 2 retries: a stalled
+    server can overrun the run's budget by about 2.5 minutes at most.)"""
     time.sleep(GAP)
     try:
-        r = subprocess.run(["curl", "-sS", "-m", "120", "--retry", "3", "--retry-all-errors", "--retry-delay", "5",
-                            "-A", AGENT, "-o", "-", "-w", "\n%{http_code}", url], capture_output=True, timeout=600)
+        r = subprocess.run(["curl", "-sS", "-m", "45", "--retry", "2", "--retry-all-errors", "--retry-delay", "5",
+                            "-A", AGENT, "-o", "-", "-w", "\n%{http_code}", url], capture_output=True, timeout=160)
     except (OSError, subprocess.SubprocessError):
         return False
     body, _, code = r.stdout.rpartition(b"\n")
