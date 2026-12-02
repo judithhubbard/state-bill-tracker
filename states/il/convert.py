@@ -59,13 +59,23 @@ def text(x):
     return t
 
 
+# Titles and degrees aren't part of a name: the member files began writing "Dr. Paul Jacobs" (2026-12; the
+# sponsor lines too: "... Jason Plummer, Dr. Paul Jacobs and Steve McClure").
+TITLE = re.compile(r"(?<![\w.])(?:Dr|Rev|Hon)\.\s+|,?\s+(?:M\.D\.|Ph\.D\.|Ed\.D\.|J\.D\.|Esq\.)(?=$|[,-]| and )")
+
+
+def untitled(name):
+    """"Dr. Paul Jacobs" -> "Paul Jacobs"."""
+    return TITLE.sub("", name or "").strip()
+
+
 def members(session):
     """(house letter, full name) for that Assembly's members, from its member lists."""
     ga, out = P.assembly_of(session), []
     for h, name in (("H", "House"), ("S", "Senate")):
         path = os.path.join(P.DATA, str(ga), f"{ga}{name}Members.xml")
         if os.path.exists(path):
-            out += [(h, text(n)) for n in re.findall(r"<Name>([^<]+)</Name>", open(path, encoding="utf-8-sig").read())]
+            out += [(h, untitled(text(n))) for n in re.findall(r"<Name>([^<]+)</Name>", open(path, encoding="utf-8-sig").read())]
     return out
 
 
@@ -73,7 +83,7 @@ def split_sponsors(s, known):
     """"Rep. A-B-C, D, E-F and G" -> ([A, B, C], [D, E, F, G]): the chief sponsor and chief co-sponsors come first,
     joined by hyphens; later groups are separated by commas and can be hyphen-joined too. Names can have hyphens of
     their own, so groups are split against the member lists."""
-    s = re.sub(r"^\(?(?:Rep|Sen)\.\s*", "", text(s).strip("() "))
+    s = untitled(re.sub(r"^\(?(?:Rep|Sen)\.\s*", "", text(s).strip("() ")))
     if not s:
         return [], []
     # "Evans, Jr.-Nabeela Syed": a suffix stays with its name, whether a comma, "and", a hyphen or the end follows.
@@ -617,6 +627,6 @@ def seats(session):
             d = re.search(r"<District>(\d+)</District>", m)
             party = re.search(r"<Party>([^<]*)</Party>", m)
             if n and d:
-                seat_of[(h, text(n.group(1)))] = f"{h}:{int(d.group(1))}"
-                party_of[(h, text(n.group(1)))] = (party.group(1) if party else "")[:1]
+                seat_of[(h, untitled(text(n.group(1))))] = f"{h}:{int(d.group(1))}"
+                party_of[(h, untitled(text(n.group(1))))] = (party.group(1) if party else "")[:1]
     return seat_of, party_of
