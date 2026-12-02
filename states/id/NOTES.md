@@ -87,3 +87,10 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   keeps the last file; without pdftotext it's skipped.
 - **The next session (2026-11-22):** Idaho lists no bills before the session (/sessioninfo/2027/legislation/ answered 404 on 2026-11-22); 2027 is read from January 1 (the window's new year) and appears once its list has a bill, from about January 12, 2027. The current year's missing bill pages never hold Idaho back (`never_downloaded()`: one a run missed is read the next run).
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** "Returned from the Senate Amended" (`second_amended`) with no concurrence and repassage (H 263 of 2025 concurred but wasn't passed again: counted). 1 in 2024, 2 in 2025, 2 in 2026 (no conference committees); checked H 263, S 1076 of 2025, S 1247 of 2026.
+- **Veto letters (2026-12-02):** states/id/vetoes.py reads each year's Vetoes page (legislature.idaho.gov/sessioninfo/<Y>/vetoes/;
+  allowed) for its letters (/wp-content/uploads/sessioninfo/2026/legislation/H0674-VetoLtr.pdf, S1359E1-...), scans read
+  once by OCR (states/letters.py's scanned(); tesseract is installed by the download job) into data/id/vetoes/<Y>/<H674>.json.
+  Kept: the reasons, after the formula "within the time prescribed by law, the same having arrived in the Office of the
+  Governor ..." and before "Sincerely"; the letterhead's footer dropped, bullets kept as "• " lines. The current year's page
+  is read daily to June, then weekly; earlier years monthly. 2023 3 letters (H 133, H 314, S 1194), 2024 2 of 2, 2025 1 of 1
+  (H 482's line-item veto has no letter on the page), 2026 4 of 4.
