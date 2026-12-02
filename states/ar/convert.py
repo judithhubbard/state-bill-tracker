@@ -466,8 +466,28 @@ def load_session(session):
         }
         index[p] = len(recs)
         recs.append(rec)
+    veto_messages(session, recs)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
+
+
+def veto_messages(session, recs):
+    """The governor's letter (states/ar/vetoes.py, the governor's newsroom) on each vetoed bill (shown on a veto that
+    stands and on a law passed over it), and on a law with a line of an appropriation vetoed (kind "line-item"). A
+    letter belongs to the session of its year (the fiscal sessions are years of their own)."""
+    from states.ar import vetoes as V
+    msgs = V.messages()
+    for r in recs:
+        item = r["stage"] == 5 and any(re.search(r"line[- ]item vetoed", t, re.I) for v in r["vers"] for _, t in v["actions"])
+        m = msgs.get((session, r["nums"][0]))
+        if not m:
+            continue
+        day = r["keyDates"][6] or (r["keyDates"][5] if item else "")
+        if m["kind"] == "absolute" and r["keyDates"][6]:
+            r["vetoMemo"] = {"year": int(day[:4]), "signer": P.governor_on(day), "text": m["text"], "url": m["url"]}
+        elif m["kind"] == "line-item" and item and day:
+            r["vetoMemo"] = {"year": int(day[:4]), "signer": P.governor_on(day), "text": m["text"], "url": m["url"],
+                             "kind": "line-item"}
 
 
 # The shared wording shown in place of the line as written (the rest is kept as written; a vetoed bill's return to its

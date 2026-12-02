@@ -609,6 +609,11 @@ def main():
                 summaries.run(request, [y for b in bienniums for y in (b, b + 1) if y <= date.today().year])
             except Exception as e:  # noqa: BLE001
                 print(f"general summary: failed ({e.__class__.__name__})", flush=True)
+            try:  # the governor's veto letters (states/ar/vetoes.py), each read once; never holds the run back
+                from states.ar import vetoes
+                vetoes.fetch(minutes=3)
+            except Exception as e:  # noqa: BLE001
+                print(f"veto letters: failed ({e.__class__.__name__})", flush=True)
     except Refused as e:
         print(f"Stopped: the server refused a request ({e})", flush=True)
         if not whole:  # a refusal stops a first copy; once whole, the last copies stay
