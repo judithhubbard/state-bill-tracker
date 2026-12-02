@@ -52,6 +52,7 @@ from zoneinfo import ZoneInfo
 
 from states.nm import profile as P
 from states.undated import settle
+from states import letters as L
 
 HOUSE = {"S": "Senate", "H": "House"}
 OTHER = {"S": "H", "H": "S"}
@@ -871,6 +872,23 @@ def veto_message(session, p):
             t = read_text(os.path.join(d, f))
             dm = re.search(MONTH_RX, t)
             day = date(int(dm.group(3)), list(MONTHS).index(dm.group(1)[:3].lower()) + 1, int(dm.group(2))).isoformat() if dm else ""
+            if t.startswith("[OCR"):
+                # A scan read by OCR (fetch.py's ocr_message(): SB 17 and HB 65 of 2025): the letter's paragraphs
+                # from the salutation to the closing, letterhead, footers and the clerk's stamp left out.
+                gov = P.governor_on(day or f"{session}-03-01")
+                paras = []
+                for x in L.ocr_letter(t.split("\n", 1)[1] if "\n" in t else "", gov,
+                                      start=r"^(?:The Honorable|Honorable|President|Speaker|Dear|Mr\.|Madam)\b.{0,160}:\s*$"):
+                    if re.match(r"State Capitol\b.{0,20}Room", x):  # the page's footer
+                        continue
+                    if paras and not re.search(r"[.:;!?\"”’)]$", paras[-1]):  # a paragraph split by a blank line
+                        paras[-1] += " " + x
+                    else:
+                        paras.append(x)
+                s = L.cut(paras)
+                where = "house" if mm.group(1).upper().startswith("H") else "senate"
+                url = f"https://www.nmlegis.gov/Sessions/{session % 100:02d}%20Regular/ExecMessages/{where}/{f[:-4]}"
+                return (day, s, url) if len(s) >= 100 else None
             body = re.split(r"(?m)^\s*(?:Honorable|President|Speaker|Dear)[^\n]*:\s*$", t, maxsplit=1)
             body = body[1] if len(body) > 1 else t
             body = re.split(r"(?m)^\s*(?:Respectfully|Sincerely)", body)[0]
@@ -880,7 +898,7 @@ def veto_message(session, p):
                 if len(s) + len(x) > 3500 and s:
                     break
                 s += ("\n" if s else "") + x
-            return day, s
+            return day, s, None
     return None
 
 
@@ -1311,7 +1329,8 @@ def record(session, b, parties):
         msg = veto_message(session, p)
         if msg and msg[1]:
             vmemo = {"year": session, "signer": P.governor_on(msg[0] or f"{session}-03-01"), "text": msg[1],
-                     **({"kind": "line-item"} if items and stage == 5 else {})}
+                     **({"kind": "line-item"} if items and stage == 5 else {}),
+                     **({"ocr": True, "url": msg[2]} if msg[2] else {})}
     action_dates = [s[0] for s in steps if s[0]]
     what = {"statement": syn, "label": "From the Legislative Finance Committee's fiscal impact report."} if syn else None
     official = b["title"].strip()
