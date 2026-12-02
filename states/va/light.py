@@ -105,3 +105,10 @@ def settle(session, recs, data):
         known["bills"][b] = out or {"stage": 4, "why": "LIS: no governor's action; last line " + (lines[-1][2] if lines else "")}
     LS.save("va", session, known)
     LS.report("va", session, recs, LS.apply("va", session, recs, known))
+
+
+def what(session, scratch):
+    """"What it does" for the Open States years' bills with no abstract (2017: 937 of 1,951): LegiScan's description, the
+    LIS summary (states/legiscan_records.py's whats(); one getDataset, on GitHub; 2026-12-02). The LegiScan years have
+    it as their summary already and ask for nothing."""
+    return LR.whats("va", session, scratch, LEGISCAN)

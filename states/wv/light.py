@@ -71,3 +71,11 @@ def fetch(session, data):
     if missing:
         print(f"wv {session}: not downloaded: {' '.join(missing)}", flush=True)
     return not missing
+
+
+def what(session, scratch):
+    """"What it does" for 2018-2022: LegiScan's description, the drafters' purpose statement ("The purpose of this bill
+    is ...") that 2015-17's records carry (states/legiscan_records.py's whats(); one getDataset a year, on GitHub, since
+    www.wvlegislature.gov refuses GitHub's runners; 2026-12-02). 2015-17 already have it and ask for nothing."""
+    from states import legiscan_records as LR
+    return LR.whats("wv", session, scratch, LEGISCAN)

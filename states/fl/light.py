@@ -159,3 +159,10 @@ def records(session, data, P):
         for v in r["vers"]:
             v.pop("actions", None)
     return recs, parties
+
+
+def what(session, scratch):
+    """"What it does" for 2018-2022 (Open States' files have no abstracts): LegiScan's description, the Senate's one-line
+    summary that 2015-17's records and the full sessions show (states/legiscan_records.py's whats(); one getDataset a
+    year, on GitHub; 2026-12-02). 2015-17 already have it and ask for nothing."""
+    return LR.whats("fl", session, scratch, LEGISCAN)

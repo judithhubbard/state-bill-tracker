@@ -277,3 +277,31 @@ def records(st, session, data, P, keep=None, narrow=None):
                       "actions": [[d, t] for d, t in texts]}],
         })
     return recs, parties
+
+
+def whats(st, session, data, legiscan=()):
+    """"What it does" for a light session another source wrote (Open States' files, a legislature's own lists), from
+    LegiScan's descriptions (states/light.py's --what; 2026-12-02, notes/older-summaries-survey.md): {number: description}
+    where the description says more than the title (Florida's Senate one-liners, West Virginia's drafters' "The purpose
+    of this bill is ...", Virginia's LIS summaries), numbered as number() writes them. One getDataset a LegiScan session
+    (fetch(): GitHub only, each zip kept and never asked for twice). A session in `legiscan` (the hook's own LegiScan
+    years) already has its descriptions from the same dataset and is never asked for again: {} without a query (its zip
+    may be kept only on the computer that took it, so asking here would take the same dataset twice). None when a
+    dataset couldn't be read."""
+    if session in set(legiscan):
+        print(f"{st} {session}: written from LegiScan already; its descriptions are in the file", flush=True)
+        return {}
+    if not fetch(st, session, data):
+        return None
+    latest = {}
+    for b in _bills(data):
+        y = int((b.get("session") or {}).get("year_start") or 0)
+        if b["bill_number"] not in latest or y >= latest[b["bill_number"]][0]:
+            latest[b["bill_number"]] = (y, b)
+    out = {}
+    for _, b in latest.values():
+        desc = TIE_BAR.sub("", re.sub(r"\s+", " ", b.get("description") or "")).strip()
+        title = re.sub(r"\s+", " ", b.get("title") or "").strip()
+        if desc and not _same(desc, title) and not _same(desc.rstrip("."), title.rstrip(".")):
+            out[number(st, b, session)] = desc
+    return out

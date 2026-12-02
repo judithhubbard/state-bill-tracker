@@ -135,6 +135,12 @@ in docs/hosting.md's launch checklist.
   panel says "The person who shared this opposes it." and suggests that side). Left: the Function's fallback page (billPage)
   passes the side on by a small script; the watchlist's shared lists (/list/) already carry sides ("-"). Watch the
   "bill-link-copied/side" event count before doing more.
+- **Older years' summaries from LegiScan, after the suspension** (2026-12-02): FL 2018-22, WV 2018-22 and VA 2017 have
+  `what()` hooks (states/legiscan_records.py's `whats()`), run on 2026-12-02 and refused: dataset access is still
+  suspended until 2026-12-02 21:28 UTC plus 12 hours. After 2026-12-03 10:00 UTC (and once the LegiScan job's own datasets
+  are seen to work again), on the branch holding the hooks (or main once merged): `gh workflow run light-history.yml -f
+  state=fl -f what=true -f sessions="2018 2019 2020 2021 2022"`, the same for wv, and `-f state=va -f what=true -f
+  sessions=2017` (11 getDataset + 3 lists). Nothing was taken on 2026-12-02, so none of these datasets is in any taken.json.
 - **Older years' summaries, one request a bill** (status 2026-12-01 13:00 UTC, states/LIGHT.md "Status 2026-12-01":
   committed on GitHub for AL 2015-22, UT 2017-20, MN 2017-21, NJ 2014/2016, WA 2017/2019, RI 2015-22, NC 2015-21 (redo),
   WI 2015, MI 2017 (its 2026-11-30 11:05 run had 43 of 1,264 downloads fail, over the 1% allowed, so it kept them for

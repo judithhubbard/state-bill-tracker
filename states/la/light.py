@@ -28,3 +28,45 @@ def fetch(session, data):
     state = F.load(os.path.join(folder, "state.json"), {}) or {}
     absent = state.get("absent") or {}
     return bool(rows) and all(os.path.exists(os.path.join(folder, "bills", f"{k}.json")) or k in absent for k in rows)
+
+
+# "What it does" (2026-12-02, notes/older-summaries-survey.md): each bill's digest (the résumé digest of the act as
+# passed, else the newest digest), as the full sessions show it (convert.py's what_it_does()), beside the subject label
+# the records keep as their summary ("Criminal/procedure"). --what reads the session's bill pages again with fetch() above,
+# then only the digests their document menus link (fetch.py's documents() with the votes and veto messages left out: one
+# PDF a bill that has one, a second apart, as text by pdftotext), about 1,000-2,300 a session; outcomes stay as written.
+WHAT_BESIDE = True
+
+
+def what(session, scratch):
+    import importlib, re
+    if not fetch(session, scratch):
+        return None
+    from states.la import fetch as F  # (loaded by fetch() above, with its arguments set aside)
+    if not F.PDFTOTEXT:
+        print(f"la {session}: pdftotext isn't installed; no digests read", flush=True)
+        return None
+    real_wanted = F.wanted_docs
+
+    def digests_only(b):
+        return [d for d in real_wanted(b) if "doc" in d and re.match(r"(?:Resume Digest|Digest of)", d.get("label") or "")]
+    F.DATA, F.wanted_docs = scratch, digests_only
+    try:
+        F.documents(session)
+    finally:
+        F.wanted_docs = real_wanted
+    P = importlib.import_module("states.la.profile")
+    real = P.DATA
+    P.DATA = scratch
+    try:
+        C = importlib.import_module("states.la.convert")
+        out = {}
+        bills = os.path.join(scratch, str(session), "bills")
+        for name in sorted(os.listdir(bills)):
+            b = F.load(os.path.join(bills, name)) or {}
+            w = C.what_it_does(session, {"key": name[:-5], **b}) if b else None
+            if w:
+                out[name[:-5]] = w["statement"]
+    finally:
+        P.DATA = real
+    return out
