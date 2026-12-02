@@ -74,3 +74,12 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   2024 is a statement on the override). Copy each letter's text into the file by hand (text, day, url, source).
 - **SB 63 and SB 75 of 2025 (2026-12-02):** the governor's letters of 2025-08-28 (both vetoes overridden) copied by the owner
   from the Google Drive files (Drive's robots.txt bars programs) into states/de/vetoes_by_hand.json, reasons only.
+- **Floor agendas (2026-12-02; fetch.py's `floor_agendas()`, convert.py's `agendas()`).** The Agenda Report for a day
+  (legis.delaware.gov/Agenda/ReportDetail?date=20260512; no robots.txt) lists each house's agendas for that day ("House
+  Consent Agenda K - 5.12.26", "House Revised Consent Agenda O"), each a table of bills ("HB 334", "SB 246 w/ SA 2", "HS 1
+  for HB 390", read as its bill's record), then the committees' meeting notices (not read here). January to June, each run
+  reads today's and the next two weekdays' reports (each again after 3 hours while its day is to come), into
+  data/de/<first year>/floor.json. A bill on a consent agenda is a vote set for that day; on any other agenda "listed"
+  (none seen yet). Measured on three reports of 2026 (April 29, May 12, June 16; read 2026-12-02, 3 requests): 13 of 13
+  consent-agenda bills passed the House that day; April 29's had no agenda. How far ahead a report lists a day's agendas,
+  and how regular agendas look, are unverified: check in January 2027.

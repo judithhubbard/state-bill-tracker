@@ -926,13 +926,28 @@ def agendas(session):
     try:
         data = json.load(open(os.path.join(folder(session), "agendas.json"), encoding="utf-8"))
     except (OSError, ValueError):
-        return {}
+        data = {}
     today = date.today().isoformat()
     out = {}
     for bill, meets in data.items():
         keep = [m for m in meets if m[1][:10] >= today]
         if keep:
             out[bill] = sorted(keep, key=lambda m: m[1])
+    # Floor agendas (fetch.py's floor_agendas(), floor.json {day: {"agendas": [[name, [bills]]]}}): a bill on a house's
+    # consent agenda is a vote set for that day (13 of 13 on two of 2026), on any other agenda "listed" (not measured).
+    from states import floorcal
+    since = floorcal.since(P.TIMEZONE)
+    try:
+        cal = json.load(open(os.path.join(folder(session), "floor.json"), encoding="utf-8"))
+    except (OSError, ValueError):
+        cal = {}
+    for day, c in cal.items():
+        if day < since:
+            continue
+        for name, bills in c.get("agendas") or []:
+            house = "House" if name.startswith("House") else "Senate"
+            for b in bills:
+                floorcal.add(out, b, floorcal.entry(house, f"{day}T00:00:00", listed="Consent" not in name))
     return out
 
 
