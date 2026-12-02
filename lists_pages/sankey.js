@@ -159,7 +159,7 @@ function drawSankey(odds, fate, cfate, o) {
     });
     // (One group with one opacity, so where the parts meet there is no seam or darker overlap.)
     g += `<g class="sk-in">${rib}</g><rect class="sk-lawn" x="${lawX}" y="${y1}" width="${nodeW}" height="${tt}"/>`;
-    const tip = "A large bill that gathers many smaller bills' contents into one, often the budget. These bills stopped on their own, but what they proposed passed inside it.";
+    const tip = "A big bill that combines many smaller bills, often the budget.";
     labels += label(lawX + nodeW + 8, y1 + 11, [`Became law in an <tspan class="term" data-tip="${tip}"><title>${tip}</title>omnibus</tspan> bill`, `${num(inDrawn)} · ${pct(inDrawn)} of bills`]);
     bottom = Math.max(bottom, rb + 12, y1 + 40);
   }
