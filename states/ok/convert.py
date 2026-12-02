@@ -108,25 +108,59 @@ def after_mods(rest):
         rest = new
 
 
-_REASONS = {}
+_REASONS, _INDEX = {}, None
+# The letter's formal opening, kept off the reasons: "Pursuant to the authority vested in me by Section 11 of Article VI
+# of the Oklahoma Constitution, I have vetoed Enrolled House Bill 1796." (HB 1796 of 2023's index item).
+OPENING = re.compile(r"^Pursuant to the authority vested in me[^.]*?\bI (?:have )?vetoed (?:Enrolled )?(?:House|Senate) Bill \d+\.?\s*", re.I)
+
+
+def index_reasons():
+    """{year: {"HB3186": the governor's reasons}} from the governor's vetoes index (data/ok/vetoes_index.html): items
+    titled "59th legis. 2R House Bill:3186" (the 59th Legislature's second regular session: 2023 + 1 = 2024), "(overridden)"
+    after some. Special sessions' bills ("1S ... House Bill:1005x") and items with no text (line-item vetoes, and
+    2026's, which are only links) are left out."""
+    global _INDEX
+    if _INDEX is None:
+        _INDEX = {}
+        try:
+            page = open(os.path.join(P.DATA, "vetoes_index.html"), encoding="utf-8", errors="replace").read()
+        except OSError:
+            page = ""
+        for item in page.split('<div class="cmp-accordion__item"')[1:]:
+            t = re.search(r'cmp-accordion__title">([^<]*)<', item)
+            m = t and re.match(r"(\d+)(?:st|nd|rd|th) legis\. (\d)R (House|Senate) Bill:\s*0*(\d+)\b(?!x)", html.unescape(t.group(1)))
+            if not m:
+                continue
+            year = 1907 + 2 * (int(m.group(1)) - 1) + int(m.group(2)) - 1
+            paras = []
+            for block in re.findall(r'(?s)class="cmp-text">(.*?)</div>', item):
+                x = html.unescape(re.sub(r"<[^>]+>", "", re.sub(r"<br\s*/?>|</p>", "\n", block)))
+                paras += [re.sub(r"\s+", " ", p).strip() for p in x.split("\n") if p.strip()]
+            text_ = OPENING.sub("", "\n".join(p for p in paras if not re.search(r"Veto Message$", p)))
+            k = ("HB" if m.group(3) == "House" else "SB") + m.group(4)
+            if len(text_) > 40:
+                _INDEX.setdefault(year, {}).setdefault(k, text_)
+    return _INDEX
 
 
 def veto_reasons(year):
-    """{"HB3660": the governor's reasons} from the year's veto page, or {} (none saved)."""
+    """{"HB3660": the governor's reasons} from the year's veto page, else the vetoes index, or {} (none saved)."""
     if year not in _REASONS:
-        out = {}
+        out = dict(index_reasons().get(year, {}))
         try:
             page = open(os.path.join(P.DATA, f"vetoes_{year}.html"), encoding="utf-8", errors="replace").read()
         except OSError:
             page = ""
+        yearly = {}  # the yearly page wins over the index
         for block in re.findall(r'(?s)class="cmp-text">(.*?)</div>', page):
             x = re.sub(r"<[^>]+>", "", html.unescape(re.sub(r"<br\s*/?>|</p>", "\n", block)))
             for m in re.finditer(r"(House|Senate) (?:Bill|Joint Resolution) 0*(\d+) Veto Message\s*\n(.*?)"
                                  r"(?=(?:House|Senate) (?:Bill|Joint Resolution) \d+ Veto Message|\Z)", x, re.S):
                 k = ("HB" if m.group(1) == "House" else "SB") + m.group(2)
                 text_ = "\n".join(re.sub(r"\s+", " ", t).strip() for t in m.group(3).split("\n") if t.strip())
-                if text_ and k not in out:
-                    out[k] = text_
+                if text_ and k not in yearly:
+                    yearly[k] = text_
+        out.update(yearly)
         _REASONS[year] = out
     return _REASONS[year]
 

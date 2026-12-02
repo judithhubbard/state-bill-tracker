@@ -194,3 +194,25 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   ("Different conference report agreed to by each chamber (failed)": it died in conference, our stage 2); the reader now
   leaves a stage with both flags to the history. Once LIS updates HISTORY.CSV again its lines win (only actions after
   its newest line are added), so nothing needs undoing.
+- **Veto explanations (2026-12-02, the to-do's "Governor's veto reasons"):** `states/va/vetoes.py` (run by fetch.py after
+  the texts) writes data/va/vetoes_<session>.json ({bill: {text, source}}); convert.py's `veto_memos()` puts each on the
+  record with a veto (a merged twin takes the first of its numbers that has one), shown as "Why the governor vetoed it".
+  Sources: (1) the Division of Legislative Services' yearly "Governor's Amendments and Vetoes"
+  (dls.virginia.gov/pubs/vetoes/Vetoes<year>.pdf, listed on dls.virginia.gov/pubs_vetoes.html; no robots.txt): written
+  for the reconvened session, so only the vetoes made by April; its "Governor's Vetoes" part has an entry per bill ("HB 86.
+  <title>. The enrolled bill ... The Governor's veto explanation states:" and the letter in quotes; twins each their own;
+  page numbers fall mid-letter). Read weekly from February through June of its year, then once if missing. (2) The legacy
+  LIS's per-bill "Governor's veto explanation" (legacylis.virginia.gov/cgi-bin/legp604.exe?241+amd+HB46AG; robots.txt
+  allows all), once a vetoed bill (from HISTORY.CSV's "Vetoed by Governor") the publication lacks, 2 s apart: only 2023 and
+  2024 (2025's answers "Posting in progress"; 2026 isn't there). A May veto's page goes on after the letter with the
+  refused "GOVERNOR'S RECOMMENDATION" (HB 173 of 2024): cut there. Kept: the letter without its formal opening paragraph
+  ("Pursuant to Article V, Section 6, of the Constitution of Virginia, I veto House Bill 46, which relates to ...") and its
+  closing "Accordingly, I veto this bill." (the opening, without the formula, when it's the only paragraph); paragraphs
+  from the PDF's lines are guessed (a line ending a sentence short of the column). Records vetoed, with a message
+  (2026-12-02, local copy): 2023 6, 6 (3 from the publication, 3 records from the LIS); 2024 154, 123 (the publication's
+  152 bills plus 5 LIS pages read locally as a test; the other 44 vetoed bills of May 2024 are on the legacy LIS and
+  come with the first GitHub run, about 2 minutes); 2025 163, 133; 2026 22, 7. Still missing: the vetoes after the
+  reconvened session in 2025 (30 records, in May) and 2026 (15 records, May 19: HB 61, HB 111, HB 246, HB 449, ...): the
+  governor's site blocks automated readers, the legacy LIS doesn't post those sessions, and the new LIS's documents are
+  found only through its API, whose key is for personal use. Asking DLAS or the Clerks for the veto documents' list, or a
+  key whose terms fit, is the owner's call.

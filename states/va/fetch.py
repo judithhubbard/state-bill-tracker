@@ -110,6 +110,10 @@ if __name__ == "__main__":
     from states.va import texts  # "What it does", from the Legislature's summaries
     for s in sorted(int(f[:4]) for f in os.listdir(P.DATA) if re.fullmatch(r"\d{4}1", f)):
         texts.main(s)
+    # The governor's veto explanations (states/va/vetoes.py): the DLS publication weekly from February through June,
+    # the legacy LIS's page once a veto it lacks (2023-24). Never holds the run back.
+    from states.va import vetoes
+    vetoes.main(range(max(FIRST, W.first_year()), CURRENT + 1))
     # The money step (states/va/money.py): the Department of Planning and Budget's fiscal impact statements (whether a bill
     # needs a budget amendment) and the members' budget amendments, for this session and the next. A site down for the day
     # keeps the last copy.
