@@ -534,8 +534,61 @@ def twins(session, recs, index):
 
 
 def agendas(session):
-    """Bills on upcoming committee meetings, from LegiScan's calendar of each bill (legiscan_convert.agendas())."""
-    return L.agendas(RULES, session)
+    """Bills on upcoming committee meetings, from LegiScan's calendar of each bill (legiscan_convert.agendas()), and the
+    House's Action Calendar days the histories name (floor_read())."""
+    out = L.agendas(RULES, session)
+    from states import floorcal
+    since, cut = floorcal.since(P.TIMEZONE), floorcal.replay()
+    folder = RULES.session_folders().get(session)
+    for b in bills(session, folder) if folder else []:
+        if not RULES.include(b):
+            continue
+        lines = []
+        for x in b.get("history") or []:
+            a, day = L.text(x.get("action")), (x.get("date") or "")[:10]
+            got = floor_read(a, x.get("chamber") or "", day) if day else None
+            if got:
+                lines.append((day,) + got + (a,))
+        if any(r[2] for r in lines):
+            floorcal.named(out, RULES.number(b), lines, since, cut)
+    return out
+
+
+# Floor calendars (states/floorcal.py): the House's history lines "Action Calendar: Third Reading" (or "Favorable with
+# Amendment", "Senate Proposal of Amendment" ...) put the bill on that day's Action Calendar, and "Action Calendar: Action
+# postponed until March 12, 2026" (or "3/12/2026") names the day it comes back: that day is a set vote, the Action
+# Calendar's day "listed" (the House acts on most of its bills that day but postpones some, and whether the line reaches
+# the API before the day is unverified). Notice Calendar lines aren't used (the action comes on a later day the line
+# doesn't name). The Senate's lines name no day. Measured: states/vt/NOTES.md.
+POSTPONED = re.compile(r"Action Calendar: Action postponed until (.+?)\.?$", re.I)
+
+
+def named_day(text, day):
+    """"March 12, 2026", "3/12/2026", "Jan. 6, 2026" -> ISO, or ""."""
+    from datetime import datetime
+    t = re.sub(r"\.", "", text.strip())
+    for f in ("%B %d, %Y", "%b %d, %Y", "%m/%d/%Y", "%m/%d/%y"):
+        try:
+            return datetime.strptime(t, f).date().isoformat()
+        except ValueError:
+            pass
+    return ""
+
+
+def floor_read(a, chamber, day):
+    """(house, floor day or "" or (day, listed), off) for floorcal.named(), or None for a line of no house."""
+    house = HOUSE.get(chamber)
+    if not house:
+        return None
+    m = POSTPONED.match(a)
+    if m:
+        d = named_day(m.group(1), day)
+        return (house, (d, False), False) if d and d >= day else (house, "", False)
+    if house == "House" and a.startswith("Action Calendar:"):
+        return house, (day, True), False
+    if re.search(r"Calendar", a):
+        return house, "", False
+    return house, "", True
 
 
 def parties(session, recs):
