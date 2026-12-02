@@ -76,7 +76,8 @@ def likely_from_records(out, recs, second, between, put_off, houses, since, cut=
 def named(out, bill, lines, since, cut="", listed=False):
     """Floor days a bill's own history names ahead (Florida's "Placed on Special Order Calendar, 04/09/25", Tennessee's
     "Placed on Senate Regular Calendar for 4/23/2026"). lines: (the line's own day, the house's name, the floor day it names
-    or "", off(, the line's text)) in the history's order, off a line that takes the bill off that house's calendar (withdrawn, removed,
+    or "" (or (that day, listed) where a state's calendars differ: Tennessee's consent calendar is surer than its
+    regular one), off(, the line's text)) in the history's order, off a line that takes the bill off that house's calendar (withdrawn, removed,
     died, re-referred) or any other step in that house after it. The latest line naming a day in each house counts, unless
     a later line there is off; kept from `since` on. cut: leave out lines from that day on (FLOOR_TODAY)."""
     last = {}
@@ -84,12 +85,12 @@ def named(out, bill, lines, since, cut="", listed=False):
         if cut and day and day[:10] >= cut:
             continue
         if floor:
-            last[house] = floor
-        elif off and house in last and last[house] > (day or "")[:10]:
+            last[house] = floor if isinstance(floor, tuple) else (floor, listed)
+        elif off and house in last and last[house][0] > (day or "")[:10]:
             del last[house]
-    for house, floor in last.items():
+    for house, (floor, lst) in last.items():
         if floor >= since:
-            add(out, bill, entry(house, f"{floor}T00:00:00", listed=listed))
+            add(out, bill, entry(house, f"{floor}T00:00:00", listed=lst))
 
 
 def measure(cases, within=2):

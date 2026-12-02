@@ -756,6 +756,26 @@ def revision(desc):
     return (int(m.group(1)) if m.group(1) else 1) if m else 0
 
 
+def floor_lines(R, session, read):
+    """{bill: [(line's day, house, floor day or "" or (day, listed), off, text)]} for states/floorcal.py's named(), from
+    the saved histories: read(action, chamber) -> (house's name, floor, off) or None for a line of no house. Only bills
+    with a line naming a floor day."""
+    folder = R.session_folders().get(session)
+    out = {}
+    for b in bills(folder) if folder else []:
+        if not R.include(b):
+            continue
+        rows = []
+        for x in b.get("history") or []:
+            a, day = text(x.get("action")), (x.get("date") or "")[:10]
+            got = read(a, x.get("chamber") or "") if day else None
+            if got:
+                rows.append((day, got[0], got[1], got[2], a))
+        if any(r[2] for r in rows):
+            out[R.number(b)] = rows
+    return out
+
+
 def agendas(R, session, today=None):
     """Bills on upcoming committee meetings, from each bill's LegiScan `calendar` (its hearings: date, time, location and
     description, read with the bill by getBill; no queries of their own): bill -> [["Senate Judiciary",
