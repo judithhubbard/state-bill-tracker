@@ -472,4 +472,9 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   NJ, MA, VA in progress). Each state's profile.js says how they pass (`amendments`, `amendmentOnce`, `amendmentVote`,
   `amendmentFinal()`, `amendmentAgain()`) and when the voters decide (`ballotEvenYears`, `ballotYear()`, `ballotLine()`
   when the resolution names the election: OH, WI). They never reach the governor's stages, even where the state logs the
-  governor receiving them (GA numbers them as Acts).
+  governor receiving them (GA numbers them as Acts). **2026-12-02:** Colorado's concurrent resolutions (HCR/SCR, read
+  from the resolutions' list by states/co/fetch.py), Vermont's Proposals (from the Legislature's API; records "SPR3",
+  shown "PR 3", a two-Legislature state with `amendmentNext`), and Connecticut's second adoptions ("RESOLUTION APPROVING
+  ...", HJ 1 of 2023) are now kept; voters' results entered for Colorado 2024 (I, J, K) and Vermont 2026 (Props 3, 4).
+  Alaska, Massachusetts, Michigan, Montana and Rhode Island already kept theirs: none passed both houses (or Montana's 100
+  combined votes, or Massachusetts's joint session) in 2023-26, which the records show correctly.
