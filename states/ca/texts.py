@@ -53,10 +53,12 @@ def latest(session):
 
 
 def update(session, z):
-    """Read the digests of versions not read before, from the zip the tables were just saved from."""
+    """Read the digests of versions not read before, from the zip the tables were just saved from. Returns the files
+    read ({.lob name: bytes}), for states/ca/folded_text.py's update()."""
     cache = load(session)
     # Versions read before processing instructions were dropped (their text has markup in it) are read again.
     todo = {vid: v for vid, v in latest(session).items() if vid not in cache or "xhtml:" in cache[vid]["digest"]}
+    got = {}
     if todo:
         got = z.read([lob for _, lob, _ in todo.values()], gap=2 << 20)
         bad = 0
@@ -74,6 +76,7 @@ def update(session, z):
         json.dump(cache, open(cache_path(session), "w"), ensure_ascii=False)
         print(f"{session}: read {len(todo) - bad} bill texts" + (f" ({bad} didn't match, left for next time)" if bad else ""))
     write(session)
+    return got
 
 
 def write(session):

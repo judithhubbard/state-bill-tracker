@@ -267,7 +267,12 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   include": nothing else reliable (NY, KS, US, WV summaries use "incorporate" about other things). The law's panel lists
   them, "Bills that became law inside it" (or "Bills now part of it": `foldedBlock()`, ten rows, the rest folded), and
   Statistics' odds note counts them (outcomes()' ninth count: "N bills that stopped became law inside a larger bill").
-  data_check LOOKs at counts by source. Text containment (a dead bill's text inside a law's) isn't done.
+  data_check LOOKs at counts by source. **By the bills' texts (California, 2026-12-02, the owner):** states/ca/folded_text.py
+  compares each dead bill's own new language (existing law and earlier laws taken away) with every same-session law's
+  chaptered text; a bill with 75% of it in one law (MIN_SHARE) is that law's, kind "text", through the profile's
+  `part_of_cited()` (data/ca/folded_<session>.json, matched by states/ca/fetch.py only when a new law is chaptered); budget
+  mirrors (AB 104 -> SB 104, the other house's copy of a trailer bill) left out. 2023-24: 15 shown, 2025-26: 20 (AB 609 ->
+  AB 130, the CEQA infill exemption in the 2025 housing trailer); 34 of 37 read right (states/ca/NOTES.md). Not done elsewhere.
   **Older years (2026-12-01):** light records carry `partOf` too (states/light.py's mark_part_of() runs find() on the
   source's history lines while the file is written; `--partof` for files already written): NE 2015-21, VA 2015-22, MI
   2015-17 so far; CT and DC wait for a workflow run (states/LIGHT.md).
