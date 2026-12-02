@@ -214,7 +214,10 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   summaries in azleg.py's existing 24-minute window; about 3,400 bills of 2023-27, done about mid-January 2027 at
   December's pace, later once the session's agendas come first; to move to the Legislature's web service when its
   credentials arrive; states/az/NOTES.md); measured and left out: MS (long titles already say
-  it, and quoted sections of restated law misled), OK (LegiScan getBillText would cost about 11,000 queries).
+  it, and quoted sections of restated law misled). Oklahoma (2026-12-02) needs no quoting: its bills that aren't laws
+  or vetoes get the House or Senate staff's own bill summary, as its laws do (states/ok/summaries.py, through LegiScan's
+  getSupplement, one query a bill, after the laws' and vetoes'; about 2,400 a Legislature have one; no allowed
+  Oklahoma site has texts or summaries: states/ok/NOTES.md).
   States cache sections (not leads) in data/<st>/<session>/leads.json, so a rule change needs no download. data_check
   fails (over 1%) on leads that are boilerplate, over 1,200 characters, or the title's words again.
 - **Bills about one place, every state (2026-11-29):** `states/places.py` (`fill()`, called once in build_data.py's

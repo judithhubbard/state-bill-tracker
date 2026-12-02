@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-""""What it does" for Oklahoma's laws and vetoed bills, from the House and Senate staffs' bill summaries, read through
-LegiScan (approved by the owner 2026-11-22; laws first, vetoes too).
+""""What it does" for Oklahoma's bills, from the House and Senate staffs' bill summaries, read through LegiScan (approved
+by the owner 2026-11-22 for laws and vetoed bills; 2026-12-02, every other bill that has one, after them).
 
 The staffs write a summary of each version of a bill ("BILL SUMMARY ... Research Analysis" from House Research Staff,
 "Bill Summary ... Bill Analysis" from Senate staff). They're PDFs on oklegislature.gov under /cf_pdf/, which its
@@ -26,7 +26,11 @@ every bill's status change, major action and new bill is read; this file says wh
   conference committee substitute." is dropped so it leads with what the bill does.
 - Each document is read once and kept for good in data/ok/summaries.json ({supplement_id: {"bill", "folder", "read",
   "text": [paragraphs]}}): a version's summary doesn't change.
-- Order: newest Legislature first, laws before vetoes, latest governor's action first.
+- Order: laws and vetoed bills first (newest Legislature first, laws before vetoes, latest governor's action first), then
+  every other House and Senate bill with a staff summary (most bills a committee took up; about 2,400-2,500 a
+  Legislature, 2026-12-02), newest Legislature first, those that went furthest first, shells left out. A bill still
+  moving gets its new version's summary when LegiScan lists it (the best unread one is wanted; the one read before
+  shows meanwhile).
 
 Usage: python3 states/ok/summaries.py   (how many laws and vetoed bills have one, and documents still to read; no queries)
 """
@@ -111,16 +115,29 @@ def what(b, cache):
     return None
 
 
+def shell(b):
+    """A placeholder bill (convert.py's SHELL: "Schools; Education Reform Act of 2026; effective date.") that never passed
+    a house: its summary would say only that it names an act."""
+    from states.ok import convert as C
+    return bool(C.SHELL.match(L.text(b.get("title")))) and (b.get("status") or 0) <= 1
+
+
 def wanted(cache):
-    """[(order key, supplement_id, bill number, folder name)]: the next document to read for each law and vetoed bill
-    that has no summary yet, in order (newest Legislature, laws, latest action first)."""
+    """[(order key, supplement_id, bill number, folder name)]: the next document to read for each bill that has no
+    summary yet, in order: every law and vetoed bill first (newest Legislature, laws, latest action first), then the
+    other House and Senate bills (2026-12-02, the owner: "What it does" for every bill), newest Legislature first, those
+    that went furthest (LegiScan's status: passed both houses, one, introduced), then the latest acted on; shells left
+    out."""
     from states.ok import convert as C
     rows = []
     for session, folder in sorted(C.RULES.session_folders().items(), reverse=True):
         for b in L.bills(folder):
             day = acted(b)
             if not day:
-                continue
+                if not re.match(r"[HS]B\d", b.get("bill_number") or "") or shell(b):
+                    continue
+                last = max(((a.get("date") or "")[:10] for a in b.get("history") or []), default="")
+                key = (1, -session, -(b.get("status") or 0), "".join(chr(0x10ffff - ord(c)) for c in last))
             tried = 0
             for sid, _ in candidates(b):
                 x = cache.get(str(sid))
@@ -130,9 +147,10 @@ def wanted(cache):
                     tried += 1
                     continue
                 if tried < TRIES:
-                    law = any(LAW.match(L.text(a.get("action"))) for a in b.get("history") or [])
-                    rows.append(((-session, not law, "".join(chr(0x10ffff - ord(c)) for c in day)),
-                                 sid, b["bill_number"], os.path.basename(folder)))
+                    if day:
+                        law = any(LAW.match(L.text(a.get("action"))) for a in b.get("history") or [])
+                        key = (0, -session, not law, "".join(chr(0x10ffff - ord(c)) for c in day))
+                    rows.append((key, sid, b["bill_number"], os.path.basename(folder)))
                 break
     rows.sort()
     return rows
@@ -227,7 +245,7 @@ def plan(cache=None):
     """{session: documents still to read} (each law's and vetoed bill's next summary)."""
     from collections import Counter
     rows = wanted(read() if cache is None else cache)
-    return Counter(-r[0][0] for r in rows)
+    return Counter(-r[0][1] for r in rows)
 
 
 if __name__ == "__main__":
@@ -238,5 +256,11 @@ if __name__ == "__main__":
         bs = [b for b in L.bills(folder) if acted(b)]
         have[session] = (sum(1 for b in bs if what(b, cache)), len(bs))
     left = plan(cache)
+    for session, folder in sorted(C.RULES.session_folders().items(), reverse=True):
+        bs = [b for b in L.bills(folder) if re.match(r"[HS]B\d", b.get("bill_number") or "") and not acted(b)]
+        n = sum(1 for b in bs if what(b, cache))
+        listed = sum(1 for b in bs if candidates(b) and not shell(b))
+        print(f"{P.session_label(session)}: {n} of {len(bs)} other bills have a staff summary ({listed} have one listed)")
     for s, (n, total) in have.items():
-        print(f"{P.session_label(s)}: {n} of {total} laws and vetoed bills have a staff summary; {left.get(s, 0)} documents to read next")
+        print(f"{P.session_label(s)}: {n} of {total} laws and vetoed bills have a staff summary")
+    print("documents to read next, by session:", dict(left))

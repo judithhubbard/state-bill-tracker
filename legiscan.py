@@ -28,7 +28,7 @@ LegiScan's rules (breaking them gets the key suspended), kept as hard limits:
   in the allowance; getSessionPeople at most once a week, when a bill names someone not saved. usage.json's "day"
   holds the day's starting count and its getBill/getRollCall reads.
 - No bill texts (getBillText; but for the old texts below) and never legiscan.com's pages. getSupplement only for
-  Oklahoma's staff summaries of its laws and vetoed bills (`read_supplements()`, states/ok/summaries.py): each document once, after the bills, at most
+  Oklahoma's staff summaries (laws and vetoed bills first, then, since 2026-12-02, its other bills: `read_supplements()`, states/ok/summaries.py): each document once, after the bills, at most
   SUPPLEMENT_DAY (60) a day and a third of the day's allowance, counted in it, and only when no status change, major
   action or new bill is still waiting.
 - Old bill texts (the owner's decision, 2026-11-29): getBill and getBillText only for Oklahoma's light history (2015-2022,

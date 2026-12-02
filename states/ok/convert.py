@@ -32,7 +32,8 @@ reading is states/legiscan_convert.py; this file says what's particular to Oklah
 - Laws: no chapter numbers in LegiScan's data (Oklahoma numbers them "Chapter 1, O.S.L. 2025" in the session laws).
 - Constitutional amendments pass a majority of each house's members and go to the voters ("Filed with Secretary of
   State"), never the governor.
-- "What it does": for laws and vetoed bills only, the House or Senate staff's bill summary of the latest whole version,
+- "What it does": the House or Senate staff's bill summary of the latest whole version (laws and vetoed bills since
+  2026-11-22, every other bill with one since 2026-12-02),
   LegiScan's copy (read by legiscan.py's `read_supplements()`, kept by states/ok/summaries.py in data/ok/summaries.json).
   LegiScan's description for Oklahoma is the official title, and the Legislature's own copies are on oklegislature.gov,
   which asks automated readers not to read it.
@@ -366,10 +367,11 @@ class Oklahoma(L.Rules):
         return ""
 
     def what(self, b):
-        """The staff's bill summary, for laws and vetoed bills (states/ok/summaries.py)."""
+        """The staff's bill summary of the bill's latest whole version read so far (states/ok/summaries.py): laws and
+        vetoed bills since 2026-11-22, every other bill since 2026-12-02."""
         if self._summaries is None:
             self._summaries = S.read()
-        return S.what(b, self._summaries) if S.acted(b) else None
+        return S.what(b, self._summaries)
 
     def topics(self, b, comms, title):
         subject = L.text(b.get("title")).split(";")[0].strip().rstrip(".").lower()
