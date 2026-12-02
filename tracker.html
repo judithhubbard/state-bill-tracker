@@ -3422,11 +3422,11 @@ function holdUp(b, v, oppose) {
   // The leader runs Rules in New York and Virginia's House; Virginia's Senate Rules has its own chair.
   const rules = (DATA.contacts?.committees || {})[`${house}:rules`];
   const runsRules = lead && (!rules?.chair || lastName(rules.chair) === lastName(lead.name))
-    ? `The ${leadTitle} runs the Rules Committee, so it's up to ${lead.pronoun} whether this gets a vote.`
+    ? `The ${leadTitle} runs the Rules Committee, so it's up to the ${leadTitle} whether this gets a vote.`
     : rules?.chair ? `The Rules Committee's chair, ${TITLE[house]} ${rules.chair}, decides whether it gets a vote.` : "";
   // Illinois: every bill starts in a gatekeeper committee the leader controls, and goes back there when it misses a deadline.
   const gate = STATE.gates?.[house];
-  if (gate && cname === gate) return lead ? { leader: true, note: `The ${leadTitle} controls the ${gate} Committee, so it's up to ${lead.pronoun} whether this goes to a committee for a hearing.` } : null;
+  if (gate && cname === gate) return lead ? { leader: true, note: `The ${leadTitle} controls the ${gate} Committee, so it's up to the ${leadTitle} whether this goes to a committee for a hearing.` } : null;
   if (commKey(cname) === "rules") return lead ? { note: runsRules } : null;
   // Sent to Rules earlier in the session and back in committee now (as happens each January).
   const toRules = !gate && v.actions.find(([, t]) => /^(REPORTED REFERRED|COMMITTED|REFERRED) TO RULES$/.test(t));
@@ -4499,7 +4499,7 @@ function taGroups(b, stance) {
     const role2 = /decides which bills/.test(r) ? "Decides when it comes to a floor vote." : /^chair of/.test(r) ? "Decides whether it comes up in committee."
       : /^sponsor/i.test(r) ? (plan.via ? "Carries it through the Legislature." : "Sponsored it.") : /^on the conference committee/.test(r) ? "Decides with the other members what stays in the final version."
       : /^your /.test(r) ? (/\bvote\b/.test(ask) ? "Represents you, and votes on it." : "Represents you.") : "";
-    out.push({ k: `p:${p.house}:${lastName(p.name)}`, label: `${role ? `${role}, ` : ""}${titledList([P(p.name, p.house)])}`, desc: `Ask them to ${ask}.`, role: role2, people: [P(p.name, p.house)], kind: "ask", ask });
+    out.push({ k: `p:${p.house}:${lastName(p.name)}`, label: `${role ? `${role}, ` : ""}${titledList([P(p.name, p.house)])}`, desc: `Ask ${nameRef(p.name, p.house)} to ${ask}.`, role: role2, people: [P(p.name, p.house)], kind: "ask", ask });
     have.add(`${p.house}:${lastName(p.name)}`);
   }
   // Your legislators asked the same thing make one row and one message (2026-11-26, the owner).
@@ -4618,13 +4618,11 @@ function overrideOdds(b) {
     : rare ? `${STATE.code === "us" ? "Congress" : `${STATE.name || "this state"}'s legislature`} overrode ${r[1] ? `only ${r[1]}` : "none"} of ${r[0]} such vetoes${years ? ` in ${years}` : ""}` : "";
   return { possible: (cleared || near || unblocked) && !rare, fact, rate: r, why };
 }
-// How a row names the person in "ask ... to vote to override": the leader's pronoun from the profile (LEADERS), else their
-// title and name ("Rep. Hall"): the records don't give other members' pronouns.
-function personRef(r) {
-  const L = DATA.contacts?.leaders?.[r.house];
-  if (L && lastName(L.name) === r.last && /^(him|her)$/.test(L.pronoun || "")) return L.pronoun;
-  return titledList([{ name: r.name, house: r.house }]);
-}
+// How a row names one person it asks something of: title and last name ("Sen. McCann", "Rep. von Haefen"), never a
+// pronoun (2026-12-02, the owner: the records don't give members' pronouns, and a guess could misgender someone; leaders
+// too, so every row reads the same). A committee or other body: "the Senate Committee on ...".
+const nameRef = (name, house) => (isBody(name) ? bodyName(name) : `${TITLE[house] || ""} ${shortName(name)}`.trim());
+const personRef = (r) => nameRef(r.name, r.house);
 // Each of your legislators at the executive's step: in the executive's party (an independent with the party they caucus
 // with), "urge the governor to sign (veto) it"; otherwise (another party, an independent with no known caucus, everyone in
 // Nebraska's nonpartisan Legislature, everyone when the executive is an independent), where an override could happen, the
@@ -4666,8 +4664,7 @@ function passVoteGap(b, p) {
   const days = new Set((h === "S" && !UNI ? b.dates.passSAll : b.dates.passAAll) || []);
   if (!days.size) return "";
   const v = (b.votes || []).filter((x) => x.kind === "F" && x.house === h && days.has(x.date) && voteCarried(x)).pop();
-  const L = DATA.contacts?.leaders?.[h], who = L && lastName(L.name) === lastName(p.name) && /^(him|her)$/.test(L.pronoun || "") ? (L.pronoun === "him" ? "he" : "she") : "they";
-  if (v) return `${HN}'s roll call doesn't list how ${who} voted.`;
+  if (v) return `${HN}'s roll call doesn't list how ${nameRef(p.name, h)} voted.`;
   const voice = b.vers.some((x) => x.actions.some(([d, t]) => days.has(d) && /voice vote/i.test(t)));
   return voice ? `${HN} passed it by voice vote.` : `${HN}'s record of its passage gives no roll call.`;
 }
