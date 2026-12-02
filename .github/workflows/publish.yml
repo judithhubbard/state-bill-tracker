@@ -40,7 +40,9 @@ concurrency:
 jobs:
   site:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    # (150, not 90, since 2026-12-02: a change to shared matching code rebuilds every state's issue lists, current and
+    # older years, in one run; that took longer than 90 minutes. Ordinary runs take 25-50.)
+    timeout-minutes: 150
     # (actions: write, to delete older saved copies of the pages and New York's bills: tools/prune_caches.py.)
     permissions:
       contents: read
