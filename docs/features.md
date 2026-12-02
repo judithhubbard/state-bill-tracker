@@ -601,3 +601,6 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   **Idaho**: roll calls read from the committees' minutes PDFs (states/id/minutes.py, states/id/NOTES.md).
   **New Hampshire**: the Docket's committee report tallies, no names (states/nh/NOTES.md).
   **Vermont**: the calendars' "(Committee Vote: 5-3-1)" tallies, no names (states/vt/calendars.py).
+  **Congress, the Senate**: the roll call on reporting a bill printed in the committee's written report (S. Rept.),
+  member by member, from GovInfo (states/us/committee_reports.py; 118th and 119th: 224 roll calls, 222 named; most
+  reports say voice vote). The House's recorded-vote documents are PDFs: not read (states/us/NOTES.md).
