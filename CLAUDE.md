@@ -30,18 +30,13 @@ This file holds the standing rules. The detail is in these files; read the one a
 When a feature or decision is added, write its paragraph in the matching docs/ file (or the state's NOTES.md), not
 here; add a line here only for a new standing rule. Keep this file under about 25 KB.
 
-## The live New York site and Albany
+## albanybilltracker.org (the old New York site)
 
-- albanybilltracker.org (the AlbanyBillTracker repo) now serves only forwarding pages that carry each visitor's saved
-  settings (watchlist, stances, action log, county) to statebilltracker.org/ny/. That move was the one change allowed
-  there. Nothing here may change it otherwise. Fixes made in ny-bill-tracker are carried here by hand (compare `git log`
-  there since b312227; 5fe4339 is already in).
-- Never deploy Workers under the names `albany-lists` or `albany-cron`; never bind or write to the KV namespace
-  `LISTS` (the live NY site's). This repo's are `state-lists` (KV `STATE_LISTS`), `state-ga-relay` and `state-cron`
-  (manual, switched off). `artifact_urls.json` is empty: never publish to the NY Claude copies from here.
-- New York downloads everything itself (`states/ny/fetch.py`); publish.yml doesn't read the ny-bill-tracker repo.
-- Interim forwards are 302, never 301. albanybilltracker.org and statebilltracker.org are both at Porkbun: check which
-  domain a registrar page is for before changing it.
+- Since 2026-11-22 it only forwards visitors to statebilltracker.org/ny/, carrying their saved watchlist, stances, log
+  and county to /welcome/ny/ (lists_pages/welcome-ny.html), which must keep working. Its repo
+  (/Users/jk/Dropbox/Claude/AlbanyBillTracker) and its Cloudflare leftovers (the `albany-lists` and `albany-cron`
+  Workers, the KV namespace `LISTS`) are left alone until the owner removes them (notes/todo.md). Both domains are at
+  Porkbun: check which one a registrar page is for before changing it.
 
 ## Standing decisions
 

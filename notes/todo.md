@@ -509,6 +509,9 @@ in docs/hosting.md's launch checklist.
 - The stage name "Signed into law" (stage 5's label in counts and filters) covers laws without a signature too; the bill
   rows now say which (2026-11-14). Consider "Became law" as the stage name in states with many unsigned laws (OK, TX).
 - notes/from-albany-2026-11-12.md: items 1-3 done; the note itself not committed.
+- Albany leftovers in Cloudflare (2026-12-02): switch off `albany-cron`'s timer (Workers > albany-cron > Triggers; it
+  calls a workflow that ignores it). Later, once the owner is sure, delete the `albany-lists` Worker and its KV `LISTS`
+  (its lists were copied to state-lists 2026-11-22). Keep albanybilltracker.org's forwarding pages and /welcome/ny/.
 - The owner's open questions on the second ten issues (above, item 1).
 
 ## Watching

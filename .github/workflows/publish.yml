@@ -344,9 +344,8 @@ jobs:
           key: us-data-v1-latest
           restore-keys: us-data-v1-
 
-      # New York (statebilltracker.org/ny/; albanybilltracker.org runs from its own repo until New York moves here):
-      # downloaded by download.yml's "New York" job (states/ny/fetch.py) like every other state, nothing from
-      # albanybilltracker.org's repo. Its files are at the top of data/; past sessions' bills_<year>.json.gz, and the
+      # New York (statebilltracker.org/ny/; albanybilltracker.org only forwards here since 2026-11-22):
+      # downloaded by download.yml's "New York" job (states/ny/fetch.py) like every other state. Its files are at the top of data/; past sessions' bills_<year>.json.gz, and the
       # starting copies of contacts and Assembly votes, are in git. The path list must be states.json's, in order.
       - name: Restore New York
         id: ny
