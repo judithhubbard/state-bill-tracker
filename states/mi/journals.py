@@ -250,16 +250,42 @@ def committee(text):
                       "nays": name_list(nays_txt), "pass": name_list(p.group(1)) if p else [],
                       "refer": "Refer" in seg[r.start():r.start() + 12]})
     attend = []
-    for m in re.finditer(r"COMMITTEE ATTENDANCE REPORT (.{0,400}?)Meeting held on:? ([^,]+, [A-Z][a-z]+ \d{1,2}, \d{4})(.*?)(?=COMMITTEE ATTENDANCE REPORT|$)", flat):
-        head, body = m.group(1), m.group(3)[:3000]
+    # (Line by line: each list is one line, "Present: Reps. ..." or the label alone with the names on the next, and the
+    # next line can be any heading, "Second Reading of Bills", "Explanation of “No” Votes", "Announcements by the Clerk
+    # November 20, 2026 Received from the Auditor General ...", which a flattened text read as the last member's name:
+    # "Wilson Announcements by the Clerk ...", 2026-12-01's House journal.)
+    lined = re.sub(r"[ \t]+", " ", re.sub(r"[ \t]*\n\s*", "\n", text))
+    # (Older pages break the headings across lines: "COMMITTEE / ATTENDANCE REPORT", "Meeting / held on: ...".)
+    for m in re.finditer(r"COMMITTEE\s+ATTENDANCE\s+REPORT\s(.{0,400}?)Meeting\s+held\s+on:?\s+([^,\n]+,\s+[A-Z][a-z]+\s+\d{1,2},\s+\d{4})(.*?)(?=COMMITTEE\s+ATTENDANCE\s+REPORT|$)", lined, re.S):
+        head, body = m.group(1).replace("\n", " "), m.group(3)[:3000]
         c = re.search(r"(?:Conference )?Committee on (.+?)(?:,? was received| submitted)", head)
         if not c or "Conference Committee" in head:
             continue
         got = {}
+        lines = body.split("\n")
         for label in ("Present", "Absent", "Excused"):
-            x = re.search(label + r"\s*:\s*(.*?)(?=\s*(?:Present|Absent|Excused)\s*:|\s+(?:The|Senator \w+ moved|Rep\. \w+ moved|Scheduled|Notices|Messages|Introduction|Communications|By unanimous|Announcement|Reports?)\b|$)", body)
-            got[label] = name_list(x.group(1)) if x else []
-        attend.append({"committee": committee_name(c.group(1)), "day": when(m.group(2)), "present": got["Present"],
+            got[label] = []
+            for i, line in enumerate(lines):
+                # (The Senate's reports run on in one line: "... Building Present: Senators Geiss (C), ... and Victory
+                # Excused: Senators McBroom and Bumstead".)
+                x = re.search(r"(?:^|\s)" + label + r"\s*:\s*(.*)$", line)
+                if not x:
+                    continue
+                names, j = re.split(r"\s(?:Present|Absent|Excused)\s*:", " " + x.group(1))[0].strip(), i + 1
+                if names != x.group(1).strip():
+                    j = len(lines)  # another list follows on the line: this one ended there
+                if not names.strip() and j < len(lines):
+                    names, j = lines[j], j + 1
+                # A list carried onto the next lines ("Reps. Lightner, ..., Schuette, Tyrone / Carter, Breen and Scott"):
+                # a list of several ("Reps.", "Senators") ends with its "and" and last name; one ends with a comma or "and".
+                for _ in range(6):
+                    if j >= len(lines) or not (re.search(r"(?:,|\band|\b(?:St|Reps?|Sens?)\.|\b(?:Representatives?|Senators?|Van|Vander|De|La|Le|Mac|Mc))\s*$", names) or re.match(r"and\s", lines[j])
+                                               or re.match(r"\s*(?:Reps|Representatives|Senators|Sens)\b", names) and not re.search(r"\sand\s", names)):
+                        break
+                    names, j = names + " " + lines[j], j + 1
+                got[label] = name_list(names)
+                break
+        attend.append({"committee": committee_name(c.group(1)), "day": when(re.sub(r"\s+", " ", m.group(2))), "present": got["Present"],
                        "absent": got["Absent"], "excused": got["Excused"]})
     return votes, attend
 
