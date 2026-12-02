@@ -509,6 +509,9 @@ in docs/hosting.md's launch checklist.
 - The stage name "Signed into law" (stage 5's label in counts and filters) covers laws without a signature too; the bill
   rows now say which (2026-11-14). Consider "Became law" as the stage name in states with many unsigned laws (OK, TX).
 - notes/from-albany-2026-11-12.md: items 1-3 done; the note itself not committed.
+- Alabama: access request sent 2026-12-02 to websupport@al-legislature.gov (alaleg.gov/graphql answers 403). If no answer
+  by 2026-12-16, a follow-up (or the Clerk's / Secretary of the Senate's offices); prefiled 2027 bills arrive about January
+  and the session opens 2027-03-02. On an answer: states/al/NOTES.md says what to change.
 - Source delays, once sessions start (2026-12-02, after Congress's GovInfo delay): measure how long each state's source
   takes to show a day's actions, as done for Congress (states/us/NOTES.md "Recent actions"): Iowa (Open States first,
   official pages ~45 a run), the LegiScan states (TN, OK, ME, RI: LegiScan's own lag plus the getBill allowance),
