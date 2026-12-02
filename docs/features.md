@@ -100,7 +100,12 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   summary ("(Sec. N)" paragraphs, records' `sections`) or a long "What it does" marked off in sections, "Section N." or
   "(Sec. N)" (`sections()`: Kansas, Missouri, Delaware, some New Jersey; most states' summaries are short or unmarked);
   `"sections": False` keeps an issue out (voting: its patterns trip on short passages); the issue lists say "One part of a larger bill" (issues bills' last column); `OVERRIDES` (empty)
-  is for what the rule still misses, each with its reason. Minimum wage is only bills
+  is for what the rule still misses, each with its reason. Under a title that doesn't name the issue, the issue lists
+  (issue pages, the front page's panel) show the passage that put the bill on it (2026-12-02, the owner: `issues.where()`,
+  `excerpt()`: the sentence, clause, list item or line holding the match, about 240 characters, cut at words around the
+  match with "…"; a part of a larger bill, its section's opening), not the summary's opening (Louisiana's SB 425 of 2026,
+  on Immigration for its digest's "(5) Knowingly releases a person ... U.S. Immigration and Customs Enforcement").
+  Minimum wage is only bills
   that set or change one (the owner's decision). Each state's build writes data/issues_<session>.json
   (`write_issues()` in build_data.py; local and placeholder bills left out); `issues_site.py`, run by build_site.sh
   after the states, builds /issues/ and /issues/<id>/ (a table by state, every bill linked to its state's page, filters)

@@ -881,15 +881,21 @@ for _issue in ISSUES:
 BY_ID = {i["id"]: i for i in ISSUES}
 
 
-def _hit(issue, text):
-    """The first window of text where one of the issue's rules matches and no exclusion appears, or None."""
+def _find(issue, text):
+    """Where one of the issue's rules first matches in text with no exclusion in its window: the anchor's (start, end),
+    or None."""
     for need, avoid in issue["_rules"]:
         for m in need[0].finditer(text):
-            a, b = max(0, m.start() - WINDOW), m.end() + WINDOW
-            win = text[a:b]
+            win = text[max(0, m.start() - WINDOW):m.end() + WINDOW]
             if all(p.search(win) for p in need[1:]) and not any(p.search(win) for p in issue["_none"] + avoid):
-                return win
+                return m.span()
     return None
+
+
+def _hit(issue, text):
+    """The first window of text where one of the issue's rules matches and no exclusion appears, or None."""
+    sp = _find(issue, text)
+    return text[max(0, sp[0] - WINDOW):sp[1] + WINDOW] if sp else None
 
 
 def _hits(issue, text, enough):
@@ -1046,6 +1052,24 @@ def matches(issue, head, body="", long=False):
     return bool(body and need and _hits(issue, body, need) >= need)
 
 
+def where(issue, head, body="", long=False):
+    """Where matches() found the issue: (text, start, end) of the anchor that put the bill on it, in the title and
+    summary (head) or in "What it does" (body: its opening, or its first mention that counts), else None."""
+    sp = _find(issue, head)
+    if sp:
+        return head, sp[0], sp[1]
+    if body and ("body" in issue or long) and issue.get("lead", True):
+        sp = _find(issue, lead(body))
+        if sp:
+            return body, sp[0], sp[1]
+    need = body_need(issue, body, long)
+    if body and need and _hits(issue, body, need) >= need:
+        sp = _find(issue, body)
+        if sp:
+            return body, sp[0], sp[1]
+    return None
+
+
 def lead(text, size=250):
     """The opening of a text: its first 250 characters, carried on to the end of that sentence if it ends within 150
     more."""
@@ -1080,7 +1104,7 @@ def filters_of(issue_id, text):
 # ...", and "Sec. 2", "No. 320", "R.S. 18:104", "c. 44" the same way).
 _ABBR = re.compile(r"(?:\b(?:[A-Za-z]\.){2,}|\b(?:[Ss]ecs?|[Nn]os?|[Aa]rts?|[Cc]hs?|c|[Ss]tats?|[Ss]ubd|[Pp]ar|[Pp]ara|[Cc]l|Inc|Co|Corp|"
                    r"Jr|Sr|Mr|Mrs|Ms|Dr|St|Rev|Gen|Ann|Comp|[Vv]ol|vs|v|al|approx|Dept|Div|Regs?|Supp|pp|p|Minn|Fla|Tex|Ill|Mass|"
-                   r"Wash|Mich|Wis|Tenn|Ala|Miss|Ariz|Colo|Conn|Okla)|\b[A-Z])\.$")
+                   r"Wash|Mich|Wis|Tenn|Ala|Miss|Ariz|Colo|Conn|Okla|La)|\b[A-Z])\.$")
 
 
 def _stop_before(text, i):
@@ -1101,28 +1125,55 @@ def _stop_after(text, i):
 
 # What an excerpt shouldn't start with: a bullet, stray punctuation (New York's memos: ": This bill would ..."), a dash,
 # a list marker ("(2) ", "(iii) ", "4. ").
-_LEAD_JUNK = re.compile(r"^(?:[\s•:;,.\-–—]+|\((?:\d{1,3}|[a-z]|[ivx]{1,5})\)\s+|\d{1,3}[.)]\s+)+")
+_LEAD_JUNK = re.compile(r"^(?:[\s•·:;,.\-–—]+|\((?:\d{1,3}|[a-z]|[ivx]{1,5})\)\s+|\d{1,3}[.)]\s+)+")
 
 
-def excerpt(issue_id, head, body="", limit=220):
-    """The sentence (or clause between semicolons) where the issue matched, for showing why a bill with a bare title
-    ("Wages") is on the issue: from the summary if it matched there, else from "What it does". A leading statute
-    reference ("Amend KRS 337.275 to raise ...") is dropped. "" when nothing matched."""
-    issue = BY_ID[issue_id]
-    for text in (head, body):
-        if not text:
-            continue
-        for need, avoid in issue["_rules"]:
-            for m in need[0].finditer(text):
-                win = text[max(0, m.start() - WINDOW):m.end() + WINDOW]
-                if not all(p.search(win) for p in need[1:]) or any(p.search(win) for p in issue["_none"] + avoid):
-                    continue
-                a = max(_stop_before(text, m.start()), text.rfind("; ", 0, m.start()), text.rfind("• ", 0, m.start()))
-                b = min([x for x in (_stop_after(text, m.end()), text.find("; ", m.end()), text.find(" • ", m.end())) if x >= 0] or [len(text)])
-                s = re.sub(r"\s+", " ", text[a + 2 if a >= 0 else 0:b]).strip()
-                s = _LEAD_JUNK.sub("", s)
-                s = re.sub(r"^(?:[Aa]mends?|[Cc]reates?|[Rr]epeals?)(?: (?:a )?new sections? of)? [A-Z]{2,5} (?:Chapter )?[\d.,A-Z\s-]+?(?:and [\d.]+ )?to ", "", s)
-                if len(s) > limit:
-                    s = s[:limit].rsplit(" ", 1)[0] + " …"
-                return s[:1].upper() + s[1:]
-    return ""
+def _clause(text, i, j):
+    """The sentence (or clause between semicolons, or list item, or paragraph) holding text[i:j]: its (start, end), the
+    end before its closing period. Paragraphs in "What it does" are lines (Louisiana's digests: "...in office.\n(5)
+    Knowingly releases ..."), so a line break ends one too."""
+    starts = [x + 2 for x in (_stop_before(text, i), text.rfind("; ", 0, i), text.rfind("• ", 0, i)) if x >= 0]
+    starts += [x + 3 for x in (text.rfind(" · ", 0, i),) if x >= 0]  # (New Jersey's lists: "... include: · debt relief ...")
+    starts += [x + 1 for x in (text.rfind("\n", 0, i),) if x >= 0]
+    ends = [x for x in (_stop_after(text, j), text.find("; ", j), text.find(" • ", j), text.find(" · ", j), text.find("\n", j)) if x >= 0]
+    end = min(ends or [len(text)])
+    # (A line ending in a period: the period isn't part of the clause, as with ". ".)
+    if end < len(text) and text[end] == "\n" and end > 0 and text[end - 1] in ".;":
+        end -= 1
+    return max(starts or [0]), end
+
+
+def excerpt(issue_id, head, body="", limit=240, long=False):
+    """The passage that put the bill on the issue, for the issue lists' line under its title (2026-12-02, the owner:
+    Louisiana's SB 425 of 2026, "Provides for removal by suit of certain elected officials", is on Immigration for its
+    digest's "(5) Knowingly releases a person ... without providing advance notice to U.S. Immigration and Customs
+    Enforcement"): the whole sentence (or clause) where matches() found it (where()), from the title and summary or from
+    "What it does"; a long one cut at words around the match, with "…" where cut (about `limit` characters). A leading
+    list marker or statute reference ("Amend KRS 337.275 to raise ...") is dropped. "" when nothing matched."""
+    found = where(BY_ID[issue_id], head, body, long)
+    if not found:
+        return ""
+    text, i, j = found
+    a, b = _clause(text, i, j)
+    # (\x01 and \x02 mark the match while the clause is tidied, so a long one can be cut around it.)
+    s = text[a:i] + "\x01" + text[i:j] + "\x02" + text[j:b]
+    s = re.sub(r"\s+", " ", s).strip()
+    s = _LEAD_JUNK.sub("", s)
+    s = re.sub(r"^(?:[Aa]mends?|[Cc]reates?|[Rr]epeals?)(?: (?:a )?new sections? of)? [A-Z]{2,5} (?:Chapter )?[\d.,A-Z\s-]+?(?:and [\d.]+ )?to ", "", s)
+    p, q = s.find("\x01"), s.find("\x02") - 1
+    s = s.replace("\x01", "").replace("\x02", "")
+    pre = post = ""
+    if len(s) > limit:
+        # From the clause's start when the match is within its first `limit` characters, else the match about a third of
+        # the way in, so the words before it say what it's about.
+        start = 0 if q + 30 <= limit else max(0, min(p - (limit - (q - p)) // 3, len(s) - limit))
+        end = start + limit
+        if start > 0:
+            k = s.find(" ", start)
+            start, pre = (k + 1 if 0 <= k < p else start), "… "
+        if end < len(s):
+            k = s.rfind(" ", max(q, start), end)
+            end, post = (k if k > q else end), " …"
+        s = s[start:end].strip(" ,;:")
+    s = pre + s + post
+    return s[:1].upper() + s[1:]
