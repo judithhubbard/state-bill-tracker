@@ -44,6 +44,14 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   of 2026-12-02 (below, "2023's missing veto messages"). OCR quality: the typed proclamations read
   essentially word for word (HB 305, 413, 449 of 2025, HB 1193 of 2021 checked against the page images); only the
   blackletter heading ("Governor of the State of Cexaz") and signatures misread, and both are cut.
+  **A file named for the wrong bill (checked 2026-12-02):** the governor's HB_2248_Veto_Statement.pdf of 2021 vetoes
+  House Bill No. 2448 (printed twice; the objection, releasing people from jail against SB 4 of 2017, is HB 2448's bail
+  bond bill, whose history ends "E035 Vetoed by the Governor 6/18/2021"; HB 2248, 9-1-1 services, was left pending in
+  committee). The file name is the slip: vetoes.py files each proclamation by the number it prints, and convert.py's
+  veto_message() attaches one only to a bill at stage 6, so a name never decides. Checked on GitHub's copy the same day:
+  every veto of 2021 (20) and 2025 (26) has its message, no scan or journal message is on a bill that wasn't vetoed, and
+  this is the only file name that differs from its printed number (the 2025 scans are one PDF; SB_474 and SB_0813 of
+  2021 give no proclamation from the scan and take the journals').
 - **House committee votes by member (2026-11-22):** `states/tx/hro.py` (run by fetch.py, 8 minutes a session at most,
   never holds Texas back) reads the House Research Organization's Daily Floor Report,
   hro.house.texas.gov/pdf/fr<yyyy>/<yymmdd><A|B|C...>.PDF (no robots.txt on that host, 404, checked 2026-11-22; the owner

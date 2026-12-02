@@ -10,7 +10,8 @@ Register (sos.texas.gov) answers programs 403. (Those 21 were read once, by hand
 of 2026-12-02: states/tx/vetoes_88_lrl.json. Nothing here reads lrl.texas.gov.)
 
 Each PDF is read once, by OCR (states/letters.py), split into proclamations by the bill each one vetoes ("do hereby
-disapprove of and veto House Bill No. 305 as passed by the Eighty-Ninth Texas Legislature, Regular Session"), and kept as
+disapprove of and veto House Bill No. 305 as passed by the Eighty-Ninth Texas Legislature, Regular Session"), never by
+the file's name (HB_2248_Veto_Statement.pdf of 2021 vetoes HB 2448, the bill whose history shows the veto), and kept as
 data/tx/<89R>/vetoes/<HB305>.json ({url, ocr, raw, engine, read}); data/tx/veto_pdfs.json lists the PDFs read (and the
 bills found in each), so none is read twice. A few minutes a run at most; never holds Texas back.
 
