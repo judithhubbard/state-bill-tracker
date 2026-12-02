@@ -1330,6 +1330,23 @@ def agendas(session):
                 entry = [f"{HOUSE.get(h, 'House')} {r['comm'] or ''} subcommittee".replace("  ", " "), when]
                 if entry not in out.setdefault(r["nums"][0], []):
                     out[r["nums"][0]].append(entry)
+    # Floor calendars (states/floorcal.py; fetch.py's debate_calendars(), floor.json): a bill on the Senate's daily debate
+    # calendar is a vote set for that day (90% acted that day on three calendars of 2026); on the House's "listed" (29%
+    # that day, 62% within 2 days: the House calendar lists more than it takes up). A companion named on the calendar
+    # counts for the record that holds it. Measured: states/ia/NOTES.md.
+    from states import floorcal
+    since = floorcal.since(P.TIMEZONE)
+    try:
+        cals = json.load(open(os.path.join(P.DATA, str(session), "floor.json")))
+    except (OSError, ValueError):
+        cals = {}
+    lead = {n: r["nums"][0] for r in recs for n in r["nums"]}
+    for c in cals.values():
+        if (c.get("day") or "") < since or c.get("house") not in ("House", "Senate"):
+            continue
+        for b in c.get("bills") or []:
+            if b in lead:
+                floorcal.add(out, lead[b], floorcal.entry(c["house"], f"{c['day']}T00:00:00", listed=c["house"] == "House"))
     return out
 
 

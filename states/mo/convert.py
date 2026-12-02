@@ -1625,6 +1625,8 @@ def agendas(session):
             out[k] = keep
     for k, e in house_calendar(session):
         floorcal.add(out, k, e)
+    for k, day, _ in senate_calendar(session, floorcal.since(P.TIMEZONE)):
+        floorcal.add(out, k, floorcal.entry("Senate", f"{day}T00:00:00", listed=True))
     return out
 
 
@@ -1671,6 +1673,59 @@ def house_calendar(session):
             if keep and b:
                 n = re.match(r"\d+", b[3])[0]
                 out.append((f"{b[1]}{'JR' if b[2] == 'JR' else 'B'}{int(n)}", floorcal.entry("House", f"{day}T00:00:00", listed=True)))
+    return out
+
+
+# ---- Senate floor calendars, from the Senate Journals already downloaded ----
+SCAL_HEAD = re.compile(r"^\s*SENATE CALENDAR\s*\n(?:\s*_+\s*\n)?\s*[A-Z-]+ DAY\W+[A-Z]+DAY, ([A-Z]+) (\d{1,2}), (\d{4})", re.M)
+# Sections of the formal calendar that are a vote on passage of the Senate's own bills, or on the House's changes to them;
+# the same headings under the INFORMAL CALENDAR (bills laid over) aren't, until a section of its own begins again. House
+# bills on third reading wait for weeks (7% voted the day listed in 2026): left out.
+SCAL_KEEP = re.compile(r"THIRD READING OF SENATE BILLS|SENATE BILLS WITH HOUSE AMENDMENTS")
+SCAL_TOP = re.compile(r"FORMAL CALENDAR|INFORMAL CALENDAR|SENATE BILLS WITH HOUSE AMENDMENTS|BILLS IN CONFERENCE|RESOLUTIONS|"
+                      r"MISCELLANEOUS|ACTIONS PURSUANT")
+
+
+def senate_calendar(session, since=""):
+    """Each Senate Journal ends with the SENATE CALENDAR for the next day ("FORTY-THIRD DAY—WEDNESDAY, APRIL 1, 2026"), in
+    two columns ("SB 1658-Nurrenbern     SB 1686-McCreery", "SS for SCS for SB 878-...", "SBs 1066 & 1088-..."). Bills under
+    the formal calendar's THIRD READING OF SENATE BILLS and under SENATE BILLS WITH HOUSE AMENDMENTS can come up that day,
+    but often wait: "listed" (2026: 38% and 45% that day). House bills on third reading (7%), perfection, second reading
+    and the informal calendar aren't used. [(bill, day, section)], days from `since` on. Measured: states/mo/NOTES.md."""
+    d = os.path.join(folder(session), "journals", "senate")
+    out = []
+    for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+        try:
+            s = gzip.open(os.path.join(d, f), "rt", encoding="utf-8", errors="replace").read()
+        except OSError:
+            continue
+        s = s.replace("\f", "\n").replace("’", "'")
+        m = SCAL_HEAD.search(s)
+        if not m or m[1] not in MONTHS:
+            continue
+        day = f"{m[3]}-{MONTHS[m[1]]:02d}-{int(m[2]):02d}"
+        if day < since:
+            continue
+        keep, informal = None, False
+        for ln in s[m.end():].split("\n"):
+            t = ln.strip()
+            if not t or re.search(r"Journal of the Senate|intentionally left blank", t):
+                continue
+            if re.fullmatch(r"[A-Z][A-Z ,'&#()0-9-]+", t) and not CAL_BILL.search(t):  # a section's heading
+                if SCAL_TOP.match(t):
+                    informal = t.startswith("INFORMAL")
+                keep = None if informal or not SCAL_KEEP.match(t) else t
+                continue
+            if keep:
+                # Each column's entry: the bill named last before its sponsor ("SS for SCS for SB 878-Fitzwater"; a joint
+                # committee substitute for several bills, "SBs 1066 & 1088": the first).
+                for entry in re.split(r"\s{3,}", t):
+                    b = None
+                    for b in CAL_BILL.finditer(entry.split("-")[0]):
+                        pass
+                    if b:
+                        n = re.match(r"\d+", b[3])[0]
+                        out.append((f"{b[1]}{'JR' if b[2] == 'JR' else 'B'}{int(n)}", day, keep))
     return out
 
 

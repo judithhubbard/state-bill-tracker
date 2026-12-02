@@ -417,6 +417,16 @@ def agendas(session):
     since, cut = floorcal.since(P.TIMEZONE), floorcal.replay()
     for bill, lines in floor_lines(session).items():
         floorcal.named(out, bill, lines, since, cut)
+    # The Senate's own calendar (fetch.py's senate_calendar()): every bill in its order of business is a vote set for that
+    # day (the Senate's "Placed On Cal For" lines: 90% that day). Measured: states/nc/NOTES.md.
+    try:
+        cal = json.load(open(os.path.join(folder(session), "senate_calendar.json")))
+    except (OSError, ValueError):
+        cal = {}
+    for day, bills in cal.items():
+        if day >= since:
+            for b in bills:
+                floorcal.add(out, b, floorcal.entry("Senate", f"{day}T00:00:00"))
     return out
 
 

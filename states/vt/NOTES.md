@@ -134,3 +134,15 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
     differ and stay apart, many in small drafting differences only (H.416 / S.121 of 2025, kratom: "Department for
     Health" / "of Health", "web page" / "webpage", a doubled "that"): the rule is strict on purpose. So expect about half
     the same-title pairs, some 40 a biennium, as GitHub's runs read them. data_check vt with the 15: 0 problems.
+- **Floor calendars (2026-12-02; convert.py's `agendas()`, `floor_read()`).** No new download: the House's history
+  lines (the Legislature's API, and LegiScan's where it's older) "Action Calendar: Third Reading" (or "Favorable with
+  Amendment", "Senate Proposal of Amendment", "Unfinished Business" ...) put the bill on that day's Action Calendar, and
+  "Action Calendar: Action postponed until March 12, 2026" (or "3/12/2026") names the day it comes back. The latest per
+  house counts (states/floorcal.py's `named()`), unless a later House step comes before it. Measured against the House's
+  other steps (lines without "Calendar"): Action Calendar day, acted that day 93% (2023-24: 712 lines; 2025-26: 626),
+  within 2 days 97-99%; postponed-until days 100% (22) and 95% (130). Postponed days are set votes; Action Calendar days
+  "listed", since whether the line reaches the API before its day is unverified (the PDFs,
+  legislature.vermont.gov/Documents/<year>/Docs/CALENDAR/hc<yymmdd>.pdf, posted the evening before at crawl delay 30,
+  would give the lead time: not read). Notice Calendar lines aren't used (the action comes on a later day they don't
+  name; notice to action the next House day about 68%), nor the Senate's ("Entered on Notice Calendar", no day). Check in
+  January 2027 when "Action Calendar:" lines appear.

@@ -122,3 +122,18 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   `python3 states/ok/light_texts.py`'s samples after the first December day and fix it before going on.
 
 - **Older years left at the governor's desk, settled (2026-11-30):** 2019-20: HB 4160, its line-item veto overridden (the governor's list; oklegislature.gov's robots.txt bars all agents, not read). states/ok/light.py's settle(), kept in states/ok/light_outcomes_<session>.json (states/light_settle.py; states/LIGHT.md).
+- **Senate floor agenda (2026-12-02; states/ok/floor.py, run in the LegiScan job after vetoes.py; convert.py's
+  `agendas()`).** The Senate's floor agenda is on its plain-HTML site, accessible.oksenate.gov/floor-agenda (robots.txt:
+  Drupal's stock file, barring only /core/, /admin/, /search/, /user/ ... and no crawl delay; checked 2026-12-02).
+  www.oksenate.gov serves the same page behind a Sucuri script challenge, which isn't worked around. The page shows the
+  next (or current) session day's agenda with its revisions ("2nd Revised Senate Floor Agenda / Thursday, May 14th,
+  2026"), by section (GENERAL ORDER, CONFERENCE COMMITTEE REPORTS, ACCEPTANCE OF HOUSE AMENDMENTS, RESOLUTIONS ...), each
+  measure as "SB1572 By Rosino et al of the Senate and ...". February to May, at most every 2 hours, one request, into
+  data/ok/floor.json ({day: [[section, [bills]]]}; a reading replaces that day's, so a revision can drop a bill); bills
+  and joint resolutions only. Every measure on it is a vote set for that day, for the biennium whose years include the
+  day. Measured on the page as it stood on 2026-12-02 (May 14, 2026's agenda; one request), against LegiScan's Senate
+  history lines: 42 of 47 had a Senate step that day (89%); the other five have no record here (joint resolutions on
+  agency rules and one bill not in the saved data). The House's agenda (former.okhouse.gov/FloorAgenda/) isn't read: a
+  long list (10% taken up the day listed, from LegiScan's 2023 calendar). How far ahead the next day's agenda is posted
+  is unverified: check in February 2027. A courtesy note to the Senate that the accessible copy is read is still worth
+  sending (notes/data-requests.md).

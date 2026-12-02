@@ -119,3 +119,13 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 - **Older years left at the governor's desk, settled (2026-11-30):** 2019: SB 7, neither signed nor vetoed (the governor's 2019 veto statements; by hand). states/ga/light.py's settle(), kept in states/ga/light_outcomes_<session>.json (states/light_settle.py; states/LIGHT.md).
 
 - **Bills about one place (2026-12-01, states/places.py):** 35 more local bills of 2023-26 placed, all read: judicial circuits from O.C.G.A. § 15-6-1 (`GA_CIRCUITS`: Rockdale, Gwinnett, Cobb, Flint = Henry, Alcovy, Conasauga), the official title's first clause (the record's `officialTitle`, from the bill's Summary: "Bryan County school district ad valorem taxes"), "Carrol County" and "St. Mary's" aliases, the City of Mulberry (Gwinnett, Ga. L. 2024, p. 3518; not in the Census table), bodies opening a title ("Warner Robins Convention and Visitors Bureau Authority Act", "Dalton Independent School System"). Left 14: regional authorities, "Macon Water Authority" (Macon County is another place), Chatham Area Transit.
+- **Senate floor calendar (2026-12-02; daily.py's `senate_calendars()`, convert.py's `agendas()`).** The Senate's Rules
+  Calendar is a text PDF on the same document path the Daily Report uses (so through the relay on GitHub), named by year
+  and legislative day: /api/document/docs/default-source/senate-calendars/20252026/rules-calendar-2025-ld27.pdf, posted
+  the evening before. The two houses count legislative days together, so the Daily Report's "reconvene for its 27th
+  Legislative Day on ..." (st["next"]) gives both the file name and its day. Each run during the session (after the
+  reports) asks for the next day's calendar and today's, one request each, again every 3 hours while the day is to come;
+  every HB and SB on it is a vote set for that day (st["senate"] in daily.json). Measured only by the survey (2025's LD27,
+  March 4, 2025, from an Internet Archive copy: all 18 bills voted that day); www.legis.ga.gov doesn't resolve from the
+  owner's computer, so the file name's spelling for 2026-27 and the PDF's layout under pdftotext are unverified. Check in
+  January 2027 that "daily report: Senate rules-calendar-..." lines appear in the run log.

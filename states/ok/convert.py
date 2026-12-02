@@ -433,8 +433,26 @@ def load_session(session):
 
 
 def agendas(session):
-    """Bills on upcoming committee meetings, from LegiScan's calendar of each bill (legiscan_convert.agendas())."""
-    return L.agendas(RULES, session)
+    """Bills on upcoming committee meetings, from LegiScan's calendar of each bill (legiscan_convert.agendas()), and the
+    Senate's floor agenda (states/ok/floor.py, data/ok/floor.json: {day: [[section, [bills]]]}): every measure on it is a
+    vote set for that day (on May 14, 2026's, 42 of 47 had a Senate step that day; the rest weren't records). The House's
+    agenda (former.okhouse.gov/FloorAgenda/) isn't read: a long list (10% taken up the day listed). states/ok/NOTES.md."""
+    out = L.agendas(RULES, session)
+    from states import floorcal
+    since = floorcal.since(P.TIMEZONE)
+    try:
+        cal = json.load(open(os.path.join(P.DATA, "floor.json")))
+    except (OSError, ValueError):
+        cal = {}
+    keys = {RULES.number(b) for b in L.bills(RULES.session_folders().get(session))} if cal and RULES.session_folders().get(session) else set()
+    for day, sections in cal.items():
+        if day.startswith("_") or day < since or int(day[:4]) not in (session, session + 1):  # (the biennium's own days)
+            continue
+        for _, bills in sections:
+            for b in bills:
+                if b in keys:
+                    floorcal.add(out, b, floorcal.entry("Senate", f"{day}T00:00:00"))
+    return out
 
 
 def parties(session, recs):

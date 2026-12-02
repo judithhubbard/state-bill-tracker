@@ -131,3 +131,19 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   synopsis from that session's legislation.json (it exists for 2017RS-2022RS: one request a session; no robots.txt), as
   `what` (states/md/light.py's what(), `python3 states/light.py --what md`): 99-100% of bills.
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** from the bill's own fields, never its cross-file's (the joined record keeps the lead's): ThirdReadingActionOppositeHouse "Passed with Amendments", not PassedByMGA and InteractionBetweenChambers not "Concurred"; `conf` when InteractionBetweenChambers or the status names a conference committee. 15 records in 2024 (3 in conference), 11 in 2025 (5), 29 in 2026 (5). The LOOK line's unmarked ones are pairs each passing its own house (HB 346 and SB 404 of 2024) and, until 2026-11-30, SB 623 of 2026: InteractionBetweenChambers "Concurred" (the Senate agreed to the House's amendments) but PassedByMGA false, the status "Special Order until later today": the Senate never passed it again. A "Concurred" without PassedByMGA now leaves `differ` set (the House's version). Checked: HB 152 of 2024, HB 78 of 2025, HB 139 of 2026.
+- **Floor agendas (2026-12-02; fetch.py's `floor_agendas()`, convert.py's `floor_days()`).** Each house posts an agenda
+  for each floor session, /mgawebsite/FloorActions/Agenda/senate-56-?ys=2026RS ("Senate Agenda for Proceedings No. 56";
+  a continued session is "senate-17-A"): tables headed by their day (a committee report's "Second Reading Date", a third
+  reading calendar's "Third Reading Date", else the session's day), each bill linked as SB0038 (read as SB38), with the
+  committee's report per bill (unfavorable reports and bills "WITHDRAWN BY SPONSOR" are left out: no vote on the bill).
+  Carried calendars (third reading calendars from earlier days still on the agenda) count for the agenda's day, the
+  latest of its tables. Each run reads /FloorActions/Agenda/agendas (the current agendas' links; "Nothing Has Been
+  Scheduled" out of session) and, January to April, each house's index (/FloorActions/Index/senate?ys=2026RS: the
+  proceedings held) to try the next number (an agenda not posted answers 500; one try, no retries); an agenda is read
+  again after 2 hours while its day is to come, into data/md/floor_<year>.json. Committee reports, special orders and
+  third reading calendars are set votes; laid over calendars and the other house's amendments (concurrence) "listed";
+  messages and introductions aren't votes. Measured on six agendas of 2026 (Senate 40, 56, 62; House 30, 40, 60; read
+  2026-12-02, 8 requests with the two indexes), against the bills' second and third reading days (the bill list's are
+  legislative days, mapped to calendar days through the indexes): House 149 of 157 (95%) that day, Senate 184 of 200
+  (92%); within 2 days 96%. The posting time (likely the evening before) and how the agendas page links upcoming agendas
+  in session are unverified: check in January 2027.

@@ -453,7 +453,7 @@ def agendas(session):
     when, "meets"] (as Mississippi's House). Bills named that aren't records (other resolutions) are left out. The Senate
     publishes no schedule outside the gated API: none."""
     st = load(session, "daily.json", {})
-    if not st.get("reports"):
+    if not st.get("reports") and not st.get("senate"):
         return {}
     if session not in _IN_COMM:
         load_session(session)
@@ -491,6 +491,12 @@ def agendas(session):
             for b in rep.get("floor") or []:
                 if b in keys:
                     floorcal.add(out, b, floorcal.entry("House", f"{day}T00:00:00"))
+    # And the Senate's Rules Calendar for its day (daily.py's senate_calendars()), a vote set for that day.
+    for cal in (st.get("senate") or {}).values():
+        if (cal.get("date") or "") >= since:
+            for b in cal.get("bills") or []:
+                if b in keys:
+                    floorcal.add(out, b, floorcal.entry("Senate", f"{cal['date']}T00:00:00"))
     for es in out.values():
         es.sort(key=lambda e: e[1])
     return out

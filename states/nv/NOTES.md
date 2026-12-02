@@ -121,3 +121,17 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   month (about ten names a bill). SB 99's letter (June 2, 2025, to the Senate's Majority Leader) is on the 2025 page: the
   official source for `VETO_FIX`, whose line now cites it. The governor's counts, 75 and 87, are the site's (the veto
   survey's 73 and 84 were a miscount: the live status files have 75 and 87).
+- **Floor calendars (2026-12-02; fetch.py's `daily_files()`, convert.py's `agendas()`).** Each house's Daily History
+  (/Session/83rd2025/History/Assembly/Final/HistoryDaily_20250521.pdf, redirecting to archive.leg.state.nv.us; robots.txt
+  allows /Session/) ends with the next day's Daily File ("ASSEMBLY DAILY FILE / For Thursday, May 22, 2025"): RESOLUTION
+  FILE, SECOND READING, GENERAL FILE ("A.B. 559—Do pass, as amended (1st reprint) (WM)"), UNFINISHED BUSINESS (concur /
+  not concur), CHIEF CLERK'S DESK, then the summaries (not read). While the session runs (`in_session()`, February to
+  mid-June), each run looks for each house's newest Daily History of the last four days, the newest first, under two
+  spellings (".../Final/HistoryDaily_<ymd>.pdf" and ".../HistoryDaily_<ymd>.pdf": during a session the posted path is
+  unverified, since the "Final" copies were regenerated later), one try each, and reads each found one once, into
+  data/nv/<year>/floor.json. The Senate's General File is a vote set for that day; the Assembly's General File and both
+  houses' Second Reading, Resolution File and Unfinished Business are "listed"; the Chief Clerk's desk (bills held) is
+  left out. Measured on three Daily Files of 2025 (Assembly April 16 and May 22, Senate April 16; read 2026-12-02, 5
+  requests), against the bills' other steps: Assembly General File 99 of 162 (61%) that day, 91% within 2 days; Senate
+  General File 35 of 44 (80%), 84%; Second Reading 29 of 29; resolutions and concurrences few. Odd years only. Check in
+  February 2027 which path the Daily Histories are posted at and when.

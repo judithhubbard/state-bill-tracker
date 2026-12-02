@@ -318,6 +318,7 @@ def run(folder, year, today=None):
     try:
         reports(st, year, first, today, now)
         agenda_pdfs(st, today, now)
+        senate_calendars(st, year, today, now)
     except Unreachable as e:
         print(f"daily report: www.legis.ga.gov didn't answer ({e}); kept the last copy", flush=True)
     json.dump(st, open(path + ".tmp", "w"), ensure_ascii=False, indent=0)
@@ -378,6 +379,40 @@ def agenda_pdfs(st, today, now):
             st["agendas"][url] = {"bills": bills_in(pdftext(body)), "read": now.isoformat(timespec="seconds")}
         elif not old or old.get("failed"):
             st["agendas"][url] = {"bills": [], "read": now.isoformat(timespec="seconds"), "failed": True}
+
+
+SENATE_CALS = "https://www.legis.ga.gov/api/document/docs/default-source/senate-calendars/"
+SENATE_AGAIN = 3  # hours before an upcoming Senate Rules Calendar is read again (revised ones keep the name: unverified)
+
+
+def senate_calendars(st, year, today, now):
+    """The Senate's Rules Calendar for the next legislative day the Daily Report names (st["next"]: the two houses count
+    legislative days together) and for today's: <SENATE_CALS>20252026/rules-calendar-2025-ld27.pdf (a text PDF, posted
+    the evening before; the only spelling seen, on 2025's LD27). One request a calendar a run at most, again every
+    SENATE_AGAIN hours while its day is to come, into st["senate"]: {file: {"ld", "date", "bills": ["SB36", ...],
+    "read"}} (HB and SB only: resolutions aren't records). A calendar not posted yet answers nothing: tried next run."""
+    cals = st.setdefault("senate", {})
+    for k in [k for k, v in cals.items() if v.get("date", "") < today.isoformat()]:
+        del cals[k]
+    want = []
+    if st.get("next"):
+        want.append(tuple(st["next"]))
+    for rep in st["reports"].values():
+        if rep.get("date") == today.isoformat() and rep.get("ld"):
+            want.append((rep["ld"], rep["date"]))
+    folder = f"{year}{year + 1}" if year % 2 else f"{year - 1}{year}"
+    for ld, day in dict.fromkeys(want):
+        if day < today.isoformat():
+            continue
+        name = f"rules-calendar-{year}-ld{int(ld)}.pdf"
+        old = cals.get(name)
+        if old and now - datetime.fromisoformat(old["read"]) < timedelta(hours=SENATE_AGAIN):
+            continue
+        body = get(SENATE_CALS + folder + "/" + name)
+        if body:
+            bills = [b for b in bills_in(pdftext(body)) if b[1] == "B"]
+            cals[name] = {"ld": ld, "date": day, "bills": bills, "read": now.isoformat(timespec="seconds")}
+            print(f"daily report: Senate {name}: {len(bills)} bills", flush=True)
 
 
 def backfill(year, out):

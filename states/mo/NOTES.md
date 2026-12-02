@@ -188,3 +188,13 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   HB 2-13 and 17), which the site shows as laws with items vetoed. Messages: SB 189's is in that journal; the line-item
   letters are on governor.mo.gov (/media/pdf/hb-2008-veto-letter, hb-17-veto-letter-0, linked from that list), allowed, if
   line-item reasons are wanted on the budget laws.
+- **Senate floor calendar (2026-12-02; convert.py's `senate_calendar()`).** No new download: each Senate Journal already
+  saved (data/mo/<year>/journals/senate/DAYnn.txt.gz) ends with the SENATE CALENDAR for the next day ("FORTY-THIRD
+  DAY—WEDNESDAY, APRIL 1, 2026"), printed in two columns ("SB 1658-Nurrenbern     SB 1686-McCreery"; "SS for SCS for SB
+  878-Fitzwater"; "SBs 1066 & 1088-...": the first). Bills under the formal calendar's THIRD READING OF SENATE BILLS and
+  SENATE BILLS WITH HOUSE AMENDMENTS are "listed" for that day; the same headings under the INFORMAL CALENDAR (bills
+  laid over) aren't, nor perfection, second reading or HOUSE BILLS ON THIRD READING. Measured on 2026's 50 calendars,
+  against the records' Senate steps: third reading of Senate bills 61 of 159 (38%) that day, 57% that day or the next;
+  House amendments 18 of 40 (45%), 63%; House bills on third reading 7% (13% by the next day: they wait for weeks; left
+  out). The journal arrives about with the day's actions, so the lead time is short; the Senate's own cal.htm (the
+  calendar a session day ahead) stopped updating March 19, 2026: check in January 2027 whether it's kept current.

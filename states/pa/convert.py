@@ -446,12 +446,27 @@ def agendas(session):
     try:
         got = json.load(open(os.path.join(P.DATA, str(session), "agendas.json")))
     except (OSError, ValueError):
-        return {}
+        got = {}
     out = {}
     for bill, meets in got.items():
         keep = [m for m in meets if m[1][:10] >= today]
         if keep:
             out[bill] = keep
+    # Floor calendars (states/floorcal.py; fetch.py's calendars(), floor.json): every bill on the House's calendar or its
+    # uncontested calendar for a day is "listed" (bills on second and third consideration often wait there for days); the
+    # tabled bill calendar is left out (a tabled bill needs a motion to come off the table). Not measured: states/pa/NOTES.md.
+    from states import floorcal
+    since = floorcal.since(P.TIMEZONE)
+    try:
+        cals = json.load(open(os.path.join(P.DATA, str(session), "floor.json")))
+    except (OSError, ValueError):
+        cals = {}
+    for c in cals.values():
+        if (c.get("day") or "") < since or "TABLED" in (c.get("kind") or "") or c.get("house") not in ("House", "Senate"):
+            continue
+        for name, nums in c.get("sections") or []:
+            for b in nums:
+                floorcal.add(out, b, floorcal.entry(c["house"], f"{c['day']}T00:00:00", listed=True))
     return out
 
 

@@ -260,6 +260,100 @@ def ago(days):
     return (TODAY - timedelta(days=days)).isoformat()
 
 
+# ---- the Daily File (states/floorcal.py) ----
+# Each house's Daily History (/Session/83rd2025/History/Assembly/Final/HistoryDaily_20250521.pdf, redirecting to
+# archive.leg.state.nv.us; robots.txt allows /Session/) ends with the next day's Daily File: "ASSEMBLY DAILY FILE / For
+# Thursday, May 22, 2025", then RESOLUTION FILE, SECOND READING, GENERAL FILE ("A.B. 559—Do pass, as amended (1st reprint)
+# (WM)"), UNFINISHED BUSINESS (CONCUR / NOT CONCUR), CHIEF CLERK'S DESK, and the SUMMARIES OF MEASURES (not read).
+DAILY_PATHS = ("History/{house}/Final/HistoryDaily_{ymd}.pdf", "History/{house}/HistoryDaily_{ymd}.pdf")
+DAILY_SECTIONS = re.compile(r"^\s*(RESOLUTION FILE|SECOND READING|GENERAL FILE|UNFINISHED BUSINESS|CHIEF CLERK'S DESK|"
+                            r"SUMMARIES OF MEASURES)\s*$")
+
+
+def daily_file(text):
+    """(house, "YYYY-MM-DD", [[section, [bills]], ...]) of a Daily History's Daily File, or None. Bills open a line:
+    "A.B. 559—", "S.J.R. 1—" -> "AB559", "SJR1" (concurrent and simple resolutions left out)."""
+    m = re.search(r"^\s*(ASSEMBLY|SENATE) DAILY FILE\s*\n\s*For \w+, (\w+ \d{1,2}, \d{4})", text or "", re.M)
+    if not m:
+        return None
+    try:
+        day = datetime.strptime(m.group(2), "%B %d, %Y").date().isoformat()
+    except ValueError:
+        return None
+    sections, cur = [], None
+    for ln in text[m.end():].splitlines():
+        h = DAILY_SECTIONS.match(ln)
+        if h:
+            if h.group(1) == "SUMMARIES OF MEASURES":
+                break
+            cur = [h.group(1), []]
+            sections.append(cur)
+            continue
+        b = re.match(r"^\s*([AS])\.(B|J\.R)\.\s*(\d+)\s*—", ln)
+        if b and cur is not None:
+            k = f"{b.group(1)}{b.group(2).replace('.', '')}{int(b.group(3))}"
+            if k not in cur[1]:
+                cur[1].append(k)
+    return m.group(1).title(), day, [x for x in sections if x[1]]
+
+
+def daily_files(year, folder):
+    """The newest Daily History of each house from the last four days (the newest first; each path tried once a run,
+    two spellings), each found one read once, into <folder>/floor.json {path: {"house", "day", "sections"}}; files a week
+    past their day are dropped (kept until then so a file already read isn't read again)."""
+    path = os.path.join(folder, "floor.json")
+    have = {k: v for k, v in (load(path, {}) or {}).items() if (v.get("day") or "") >= ago(7)}
+    for house in ("Assembly", "Senate"):
+        for back in range(4):
+            ymd = (TODAY - timedelta(days=back)).strftime("%Y%m%d")
+            done = False
+            for pat in DAILY_PATHS:
+                rel = f"/Session/{session_name(year)}/" + pat.format(house=house, ymd=ymd)
+                if rel in have:
+                    done = True
+                    break
+                body = pdf_bytes(SITE + rel)
+                if not body:
+                    continue
+                got = daily_file(daily_text(body))
+                if got:
+                    have[rel] = {"house": got[0], "day": got[1], "sections": got[2]}
+                    STATS["daily files"] += 1
+                done = True
+                break
+            if done:
+                break
+    save(have, path)
+
+
+def pdf_bytes(url):
+    """A PDF's bytes (following the redirect to archive.leg.state.nv.us), or None: one try, at the run's pace."""
+    wait = LAST[0] + DELAY - time.time()
+    if wait > 0:
+        time.sleep(wait)
+    LAST[0] = time.time()
+    STATS["requests"] += 1
+    with tempfile.NamedTemporaryFile(dir=DATA, suffix=".part", delete=False) as tmp:
+        part = tmp.name
+    try:
+        r = subprocess.run(["curl", "-s", "-S", "-L", "-m", str(TIMEOUT), "-A", AGENT, "-o", part, "-w", "%{http_code}", url],
+                           capture_output=True, text=True, timeout=TIMEOUT + 30)
+        body = open(part, "rb").read()
+        return body if r.returncode == 0 and r.stdout.strip() == "200" and body[:5] == b"%PDF-" else None
+    except Exception:
+        return None
+    finally:
+        os.remove(part)
+
+
+def daily_text(body):
+    try:
+        r = subprocess.run(["pdftotext", "-layout", "-", "-"], input=body, capture_output=True, timeout=120)
+        return r.stdout.decode("utf-8", "replace")
+    except Exception:
+        return ""
+
+
 # ---- lists ----
 
 def parse_bill_list(page, sess):
@@ -931,6 +1025,10 @@ def main():
             if not out_of_time():
                 committees(year, folder, state)
             save(state, state_path)
+        # The next day's Daily File (the floor calendars), early: a few requests, in session only.
+        for year in found:
+            if in_session(year) and not out_of_time():
+                daily_files(year, os.path.join(DATA, str(year)))
         for year, (folder, state, listing) in {**found, **done_years}.items():
             # (Only when the session before is kept here: its first passages are what these records finish.)
             if not out_of_time() and os.path.isdir(os.path.join(DATA, str(year - 2))):

@@ -1219,7 +1219,26 @@ def agendas(session):
             entry = [c, f"{x['date']}T{t}"]
             if entry not in out.setdefault(p, []):
                 out[p].append(entry)
-    return out
+    # Floor calendars (states/floorcal.py; fetch.py's daily_files(), floor.json): the next day's Daily File. The Senate's
+    # General File (third reading and passage) is a vote set for that day (80% that day); the Assembly's is "listed" (61%
+    # that day, 91% within 2 days: a long file the Assembly works through over days), and so are both houses' Second
+    # Reading (amendments), Resolution File and Unfinished Business (concurrence). The Chief Clerk's desk (bills held)
+    # is left out. Measured: states/nv/NOTES.md.
+    from states import floorcal
+    since = floorcal.since(P.TIMEZONE)
+    try:
+        cals = json.load(open(os.path.join(P.DATA, str(session), "floor.json")))
+    except (OSError, ValueError):
+        cals = {}
+    for c in cals.values():
+        if (c.get("day") or "") < since or c.get("house") not in ("Assembly", "Senate"):
+            continue
+        for name, bills in c.get("sections") or []:
+            if name in ("GENERAL FILE", "SECOND READING", "RESOLUTION FILE", "UNFINISHED BUSINESS"):
+                sure = name == "GENERAL FILE" and c["house"] == "Senate"
+                for b in bills:
+                    floorcal.add(out, b, floorcal.entry(c["house"], f"{c['day']}T00:00:00", listed=not sure))
+    return {k: v for k, v in out.items() if v}
 
 
 def parties(session, recs):

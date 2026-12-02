@@ -623,6 +623,45 @@ EARLY_JOURNALS = 6  # journal requests each run before the histories' backfill
 
 # ----------------------------------------------------------------------------------------------- members, committees
 
+# ----------------------------------------------------------------------------------------------- floor calendars
+# Each house's Daily Debate Calendar (states/floorcal.py): the Senate's ("TENTATIVE SENATE DEBATE CALENDAR", from the
+# majority leader's office, posted the afternoon before) and the House's ("HOUSE DEBATE CALENDAR", posted the morning
+# before), each a short text PDF listed with its day on /legislation/eligibleDebate/senateDebateCalendar and
+# houseDebateCalendar ("Daily Debate Calendar 03-23-2026" -> /docs/publications/SDCAL/1603328.pdf). Each bill opens a line:
+# "SF 2138     A bill for an act ...".
+DEBATE = {"Senate": "/legislation/eligibleDebate/senateDebateCalendar", "House": "/legislation/eligibleDebate/houseDebateCalendar"}
+
+
+def debate_bills(text):
+    """A calendar's bills, in order: lines opening with "HF 2651", "SF 2138", "HJR 9" (companions named inside an entry,
+    "[SIMILAR/COMPANION To HF 2200 ...]", are indented and left out)."""
+    out = []
+    for a, b in re.findall(r"^(HF|SF|HJR|SJR)\s+(\d+)\b", text or "", re.M):
+        if f"{a}{b}" not in out:
+            out.append(f"{a}{b}")
+    return out
+
+
+def debate_calendars(folder):
+    """January to May: both houses' calendar lists (two requests), then each calendar dated today or later not read yet
+    (a new calendar is a new file), into <folder>/floor.json {file: {"house", "day", "bills"}}; days past are dropped."""
+    if not 1 <= TODAY.month <= 5:
+        return
+    path = os.path.join(folder, "floor.json")
+    have = {k: v for k, v in (load(path, {}) or {}).items() if v.get("day", "") >= TODAY.isoformat()}
+    for house, page in DEBATE.items():
+        index = request(SITE + page, f"{house} debate calendars", must="Daily Debate Calendar")
+        for link, mdy in re.findall(r'href="(/docs/publications/[SH]DCAL/\d+\.pdf)"[^>]*>\s*Daily Debate Calendar (\d\d-\d\d-\d{4})', index or ""):
+            day = f"{mdy[6:]}-{mdy[:2]}-{mdy[3:5]}"
+            if day < TODAY.isoformat() or link in have:
+                continue
+            body = request(SITE + link, f"{house} debate calendar {mdy}", must=b"%PDF-", binary=True)
+            if body:
+                have[link] = {"house": house, "day": day, "bills": debate_bills(pdf_text(body))}
+                STATS["debate calendars"] += 1
+    save(have, path)
+
+
 def member_page(page, pid):
     """One member's page: title, party, district, committees and the "Other Information" fields."""
     head = re.search(r'<h2 style="display: inline">(.*?)</h2>', page, re.S)
@@ -888,6 +927,9 @@ def main():
                 save(state, os.path.join(folder, "state.json"))
             elif not exists and not os.listdir(folder):
                 os.rmdir(folder)  # a General Assembly not listed yet leaves nothing behind
+        # The floor's daily debate calendars (a few requests, in session only), before the bills.
+        if ga_of(YEAR) in listed and not out_of_time():
+            debate_calendars(os.path.join(DATA, str(first_year(ga_of(YEAR)))))
         # The firewall stops a run after about 45 requests (see openstates.py), so what changed comes first: the
         # bills that moved, then members and committees, then the bills read only from Open States so far.
         for ga in listed:
