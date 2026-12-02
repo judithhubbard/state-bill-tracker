@@ -106,3 +106,16 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   Members of the Senate:", the page footer "State Capitol * Room 400 ..." dropped) and marks the record `ocr` with the
   PDF's `url`. Tested on both letters (read word for word but for the letterhead, which is cut): 2025 now 18 of 18
   messages for the vetoes that have one.
+- **Floor calendars (2026-12-02; fetch.py's `floor_calendars()` and `floor_calendar()`, called from `agendas()`;
+  convert.py's `agendas()`).** Each house's daily calendar is a text PDF, /Agendas/Floor/hFloor021226.pdf (sFloor... the
+  Senate's; "_Supplemental", "_Supplemental2", "_SupplementalConcurrence" added through the day), linked from the same
+  Session Calendar page (or the year's archive) `agendas()` already reads, posted the evening before; robots.txt bars only
+  *.axd. The file's date can differ from the day it's for (sFloor021126.pdf is headed Tuesday, February 10), so the day is
+  the heading's. Each calendar dated (by file name) from yesterday on is read once, into data/nm/<year>/floor.json. House:
+  its "Third Reading Calendar" table ("1   HB 111", "4   HJC Sub. for / HB 164", "HB 108/a"). Senate: "THIRD READING OF
+  LEGISLATION", each entry spelled out over several lines of its first column ("(2)  SENATE TAX BUSINESS AND /
+  TRANSPORTATION COMMITTEE / SUBSTITUTE FOR SENATE / ... / BILL 20": the last measure named), up to "BUSINESS ON
+  PRESIDENT'S TABLE"; memorials left out. The Senate's are votes set for that day; the House's "listed". Measured on four
+  calendars of 2026 (February 5 and 12, each house; read 2026-12-02, with the archive page 5 requests), against the
+  records' steps in that house: Senate 9 of 12 (75%) that day, 12 of 12 by the next; House 16 of 35 (46%) that day, 63%
+  by the next (its calendar carries bills for days).

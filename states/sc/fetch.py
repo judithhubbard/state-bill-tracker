@@ -893,6 +893,61 @@ VETO_LINK = re.compile(r'<a [^>]*href="([^"]+\.pdf)"[^>]*>(.*?)</a>', re.S | re.
 VETO_NAME = re.compile(r"^\s*(\d{4})\s*-\s*([HS])\.\s*(\d{1,4})\s+(.*)$")
 
 
+# The House's daily calendar (states/floorcal.py): one HTML page a session day, /sess126_2025-2026/hcal26/20260304
+# (robots.txt bars only /images/, /dashboard/, /sys/, /query, /votehistory ...), titled "House Calendar for 3/4/2026", with
+# sections ("SECOND READING STATEWIDE UNCONTESTED BILLS", "THIRD READING STATEWIDE UNCONTESTED BILLS", "INTERRUPTED
+# DEBATE", "SENATE AMENDMENTS ON", "SECOND READING STATEWIDE CONTESTED BILLS" ...) and each bill as "H. 5060 ( Word
+# version)-- Rep. ...: A BILL TO ...". A bill whose debate was adjourned to a later day says so on its line: left out.
+def house_calendar(page):
+    """(day, [[section, [bills]]]) or None."""
+    t = re.sub(r"(?is)<script.*?</script>|<style.*?</style>", "", page or "")
+    t = re.sub(r"(?i)<(br|/p|/div|/h\d|/li|/tr|/td|/center)[^>]*>", "\n", t)
+    t = html.unescape(re.sub(r"<[^>]+>", " ", t)).replace("\xa0", " ")
+    t = re.sub(r"[ \t]+", " ", t)
+    m = re.search(r"House Calendar for (\d{1,2})/(\d{1,2})/(\d{4})", t)
+    if not m:
+        return None
+    day = f"{m.group(3)}-{int(m.group(1)):02d}-{int(m.group(2)):02d}"
+    out, cur = [], None
+    for ln in t[m.end():].splitlines():
+        s_ = ln.strip()
+        if not s_:
+            continue
+        b = re.match(r"([HS])\.\s*(\d{1,4})\b", s_)
+        if b:
+            k = f"{b.group(1)}{int(b.group(2))}"
+            if cur is not None and "Debate adjourned until" not in s_[:200] and k not in cur[1]:
+                cur[1].append(k)
+        elif re.fullmatch(r"[A-Z][A-Z ,/&'()-]{6,}", s_):
+            cur = [s_, []]
+            out.append(cur)
+    return day, [x for x in out if x[1]]
+
+
+def house_calendars(session, folder):
+    """Today's and the next two weekdays' House calendars (a calendar not posted yet answers 404: tried next run), each
+    read again after 3 hours while its day is to come, into <folder>/house_calendar.json {day: {"read", "sections"}}."""
+    path = os.path.join(folder, "house_calendar.json")
+    have = {d: v for d, v in (load(path, {}) or {}).items() if d >= TODAY.isoformat()}
+    days, d = [], TODAY
+    while len(days) < 3:
+        if d.weekday() < 5:
+            days.append(d)
+        d += timedelta(days=1)
+    first = first_year(session)
+    for day in days:
+        old = have.get(day.isoformat())
+        if old and time.time() - old.get("read", 0) < 3 * 3600:
+            continue
+        page = request(f"/sess{session}_{first}-{first + 1}/hcal{day.year % 100:02d}/{day:%Y%m%d}", f"House calendar {day}",
+                       must="House Calendar for")
+        got = house_calendar(page) if page else None
+        if got and got[0] == day.isoformat():
+            have[got[0]] = {"read": int(time.time()), "sections": got[1]}
+    save(have, path)
+    print(f"House calendars: {len(have)} days", flush=True)
+
+
 def gov_get(url, binary=True):
     """A file from governor.sc.gov (another host than the Legislature's: its own pace, 2 s apart), or None."""
     for attempt in range(3):
@@ -1021,6 +1076,11 @@ def main():
         have = [s for s in found if begun(s) or os.path.exists(os.path.join(DATA, str(first_year(s)), "bills.json"))]
         if have and not ONLY and live(have[0]) and not out_of_time():
             agendas(have[0], os.path.join(DATA, str(first_year(have[0]))))
+        if have and not ONLY and in_session() and not out_of_time():
+            try:  # never holds the run
+                house_calendars(have[0], os.path.join(DATA, str(first_year(have[0]))))
+            except Exception as e:  # noqa: BLE001
+                print(f"House calendars: failed ({type(e).__name__}: {e})", flush=True)
         # House Research's summaries (states/sc/updates.py): the index once a day, each issue once.
         if not ONLY:
             from states.sc import updates

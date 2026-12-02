@@ -736,6 +736,79 @@ def hearing_blocks(t, house):
     return [tuple(c) for c in out if c[1] and c[2]]
 
 
+# Floor calendars (states/floorcal.py): each house's daily calendar, /Agendas/Floor/hFloor021226.pdf (sFloor... the
+# Senate's; "_Supplemental", "_Supplemental2", "_SupplementalConcurrence" added through the day), listed on the same
+# Session Calendar page (or its archive) as the committee agendas, posted the evening before. The file's date can differ
+# from the day it's for (sFloor021126.pdf is headed Tuesday, February 10): the day comes from the heading ("Legislative
+# Day 7   Thursday, February 12, 2026"). Its "Third Reading Calendar" (and a concurrence calendar) lists each measure in
+# an "Order / Legislation / Sponsor(s) / Title" table: "1   HB 111", "4   HJC Sub. for" then "HB 164", "HB 108/a".
+FLOOR_LINK = re.compile(r'href="(/Agendas/Floor/([hs])Floor(\d\d)(\d\d)(\d\d)(?:_\w+)?\.pdf)"', re.I)
+
+
+def floor_calendar(text):
+    """(house, day, [bills]) of a floor calendar's text, or None: bills and joint resolutions after its "Third Reading
+    Calendar" or concurrence heading."""
+    m = re.search(r"\b(House of Representatives|Senate)\b.*?\b\w+day, (\w+ \d{1,2}, \d{4})", text or "", re.S)
+    if not m:
+        return None
+    try:
+        day = datetime.strptime(m.group(2), "%B %d, %Y").date().isoformat()
+    except ValueError:
+        return None
+    house = "Senate" if re.search(r"^\s*SENATE CALENDAR\s*$", text, re.M) else "House"
+    start = re.search(r"Third Reading (?:Calendar|of Legislation)|Concurrence", text[m.end():], re.I)
+    if not start:
+        return house, day, []
+    rest = text[m.end() + start.start():]
+    bills = []
+    if house == "House":
+        for k, n in re.findall(r"\b(HB|SB|HJR|SJR)\s+(\d+)\b", rest):
+            if f"{k}{int(n)}" not in bills:
+                bills.append(f"{k}{int(n)}")
+        return house, day, bills
+    # The Senate's calendar spells the measure out in its first column, over several lines ("(2)  SENATE TAX BUSINESS AND
+    # / TRANSPORTATION COMMITTEE / SUBSTITUTE FOR SENATE / HEALTH AND ... / BILL 20"): each entry's first-column text,
+    # joined; the measure is the last "SENATE BILL 20" / "HOUSE JOINT RESOLUTION 6" in it. Business on the President's table
+    # and later parts aren't votes on passage.
+    rest = re.split(r"^\s*BUSINESS ON PRESIDENT", rest, 1, flags=re.M)[0]
+    entries, cur = [], None
+    for ln in rest.splitlines():
+        e = re.match(r"^\s*\((\d+)\)\s+(.*)$", ln)
+        if e:
+            cur = [re.split(r"\s{3,}", e.group(2).strip())[0]]
+            entries.append(cur)
+        elif cur is not None and ln.strip() and len(ln) - len(ln.lstrip()) <= 20:
+            cur.append(re.split(r"\s{3,}", ln.strip())[0])
+    kinds = {"BILL": "B", "JOINT RESOLUTION": "JR"}
+    for parts in entries:
+        found = re.findall(r"\b(SENATE|HOUSE)\s+(BILL|JOINT\s+RESOLUTION)\s+(\d+)", " ".join(parts))
+        if found:
+            h, k, n = found[-1]
+            key = f"{h[0]}{kinds[re.sub(r'\s+', ' ', k)]}{int(n)}"
+            if key not in bills:
+                bills.append(key)
+    return house, day, bills
+
+
+def floor_calendars(page, have):
+    """The floor calendars a Session Calendar page links that are dated (by file name) from yesterday on and not read yet
+    (a supplement is a file of its own), into `have` {path: [house, day, bills]}."""
+    for m in FLOOR_LINK.finditer(page or ""):
+        path = m.group(1)
+        try:
+            named = date(2000 + int(m.group(5)), int(m.group(3)), int(m.group(4)))
+        except ValueError:
+            continue
+        if named < TODAY - timedelta(days=1) or path in have:
+            continue
+        body = request(path, f"floor calendar {path.rsplit('/', 1)[-1]}", binary=True)
+        if body is None or body is GONE:
+            continue
+        got = floor_calendar(pdf_text(body) or "")
+        if got:
+            have[path] = list(got)
+
+
 def agendas():
     """Bills on committee hearing agendas from yesterday to three weeks ahead, into data/nm/<this year>/agendas.json:
     {"HB70": [["House Judiciary", "2026-02-04T13:30:00"]]}. The Session Calendar page (/Calendar/Session) links, during a
@@ -758,6 +831,16 @@ def agendas():
         if not links:
             page = request(f"/Calendar/Session_Archive?Year={TODAY.year}", "agendas: archive", "Committee")
             links = list(AGENDA_LINK.finditer(page)) if isinstance(page, str) else []
+        try:  # the floor calendars the same page links (never holds the agendas back)
+            os.makedirs(os.path.join(DATA, str(TODAY.year)), exist_ok=True)
+            fpath = os.path.join(DATA, str(TODAY.year), "floor.json")
+            have = {k: v for k, v in (load(fpath, {}) or {}).items() if v[1] >= (TODAY - timedelta(days=7)).isoformat()}
+            floor_calendars(page if isinstance(page, str) else "", have)
+            save(have, fpath)
+        except Refused:
+            raise
+        except Exception as e:  # noqa: BLE001
+            print(f"floor calendars: failed ({type(e).__name__}: {e})", flush=True)
         wanted = {}
         for m in links:
             try:

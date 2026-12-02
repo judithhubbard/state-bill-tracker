@@ -429,6 +429,69 @@ def floor():
     print(f"House floor schedule: {', '.join(f'{w} ({len(i)} items)' for w, i in sorted(weeks.items())) or 'none posted'}")
 
 
+# The Senate's unanimous-consent orders (states/floorcal.py): the Calendar of Business's "Cover and Special Orders" part
+# on govinfo (www.govinfo.gov/content/pkg/CCAL-119scal-2026-05-12/html/CCAL-119scal-2026-05-12-pt0.htm; robots.txt bars
+# only govinfo's search and app paths), printed early each session day, lists the standing UNANIMOUS CONSENT AGREEMENTS,
+# each under its measure ("S. 4344 (ORDER NO. 373)" / "1.--Ordered, That on Wednesday, May 13, 2026, ... the Senate vote
+# on passage of the bill ..."). An order naming a day ahead and a vote is a vote set for that day; most name no day, or a
+# day past, or are about cloture timing "to be determined by the Majority Leader".
+SENATE_CAL = "https://www.govinfo.gov/content/pkg/CCAL-{c}scal-{d}/html/CCAL-{c}scal-{d}-pt0.htm"
+MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+               "November", "December"]
+
+
+def senate_orders_in(page, today):
+    """{measure: day} from a Calendar of Business's cover: each agreement's measure ("S. 4344", "H.R. 4016", "S.J. RES.
+    163") and the latest day from `today` on that its order names along with a vote."""
+    import html as H
+    t = H.unescape(re.sub(r"<[^>]+>", " ", page or ""))
+    part = t.split("UNANIMOUS CONSENT AGREEMENTS", 1)[-1] if "UNANIMOUS CONSENT AGREEMENTS" in t else ""
+    out = {}
+    pieces = re.split(r"^\s*((?:S|H\.R|S\.J\. ?RES|H\.J\. ?RES)\. ?\d+)\s*\(ORDER NO\. \d+\)\s*$", part, flags=re.M | re.I)
+    for i in range(1, len(pieces) - 1, 2):
+        m = re.fullmatch(r"(S|H\.R|S\.J\. ?RES|H\.J\. ?RES)\. ?(\d+)", pieces[i].strip(), re.I)
+        body = re.sub(r"\s+", " ", pieces[i + 1])
+        body = re.split(r"\(\w{3,5}\.? \d{1,2}, \d{4}\.\)", body)[0]  # (the order's own date, after its text)
+        if not m or not re.search(r"\bvote\b", body, re.I):
+            continue
+        kind = {"S": "S", "H.R": "HR"}.get(m.group(1).upper(), "SJRES" if m.group(1).upper().startswith("S") else "HJRES")
+        for mon, dd, yy in re.findall(r"\b(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),? (" + "|".join(MONTH_NAMES)
+                                      + r") (\d{1,2}),? (\d{4})", body):
+            day = f"{yy}-{MONTH_NAMES.index(mon) + 1:02d}-{int(dd):02d}"
+            if day >= today:
+                out[f"{kind}{m.group(2)}"] = max(day, out.get(f"{kind}{m.group(2)}", ""))
+    return out
+
+
+def senate_orders():
+    """Today's Calendar of Business cover (or the last few days', newest first, until one answers; a day the Senate
+    doesn't sit has none), at most every 3 hours, into data/us/senate_floor.json {"orders": {measure: day}, "read"}."""
+    from datetime import timedelta
+    from zoneinfo import ZoneInfo
+    path = os.path.join(DATA, "senate_floor.json")
+    try:
+        have = json.load(open(path))
+    except (OSError, ValueError):
+        have = {}
+    if time.time() - have.get("read", 0) < 3 * 3600:
+        return
+    today = datetime.now(ZoneInfo("America/New_York")).date()
+    congress = max(C.CONGRESSES)
+    for back in range(4):
+        d = (today - timedelta(days=back)).isoformat()
+        body, _ = get(SENATE_CAL.format(c=congress, d=d))
+        time.sleep(1)
+        if body and b"UNANIMOUS CONSENT" in body:
+            have = {"orders": senate_orders_in(body.decode("utf-8", "replace"), today.isoformat()), "read": time.time(), "from": d}
+            break
+    else:
+        have["read"] = time.time()
+        have["orders"] = {k: v for k, v in (have.get("orders") or {}).items() if v >= today.isoformat()}
+    json.dump(have, open(path + ".tmp", "w"), indent=0)
+    os.replace(path + ".tmp", path)
+    print(f"Senate orders: {len(have.get('orders') or {})} votes set ({have.get('from', 'no calendar')})")
+
+
 def main():
     sys.stdout.reconfigure(line_buffering=True)
     start = time.time()
@@ -449,6 +512,10 @@ def main():
         floor()
     except Exception as e:  # noqa: BLE001
         print(f"House floor schedule: failed ({type(e).__name__}: {e})")
+    try:  # never holds the run back
+        senate_orders()
+    except Exception as e:  # noqa: BLE001
+        print(f"Senate orders: failed ({type(e).__name__}: {e})")
     votes(start + VOTE_MINUTES * 60 + (time.time() - start))
     marker = os.path.join(DATA, "incomplete")
     if missing:

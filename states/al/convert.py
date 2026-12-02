@@ -975,11 +975,23 @@ def agendas(session):
     try:
         data = json.load(open(os.path.join(folder(session), "agendas.json"), encoding="utf-8"))
     except (OSError, ValueError):
-        return {}
+        data = {}
     today = date.today().isoformat()
     out = {}
     for bill, meets in data.items():
         keep = [m for m in meets if m[1][:10] >= today]
         if keep:
             out[bill] = sorted(keep, key=lambda m: m[1])
+    # The House's proposed Special Order Calendar (fetch.py's special_order(), floor.json {day: [bills]}): a vote set for
+    # that day (April 9, 2026: 14 of 15 taken up that day). Measured: states/al/NOTES.md.
+    from states import floorcal
+    since = floorcal.since(P.TIMEZONE)
+    try:
+        cal = json.load(open(os.path.join(folder(session), "floor.json"), encoding="utf-8"))
+    except (OSError, ValueError):
+        cal = {}
+    for day, bills in cal.items():
+        if day >= since:
+            for b in bills:
+                floorcal.add(out, b, floorcal.entry("House", f"{day}T00:00:00"))
     return out

@@ -1058,13 +1058,29 @@ def agendas(session):
     try:
         data = json.load(open(os.path.join(folder(session), "agendas.json")))
     except (OSError, ValueError):
-        return {}
+        data = {}
     today = date.today().isoformat()
     out = {}
     for bill, meets in data.items():
         keep = [m for m in meets if m[1][:10] >= today]
         if keep:
             out[bill] = keep
+    # The House's daily calendar (fetch.py's house_calendars(), house_calendar.json): every bill in a reading section
+    # (second or third reading, interrupted debate, Senate amendments) is "listed" for that day (two calendars of 2026:
+    # about half taken up that day). Measured: states/sc/NOTES.md.
+    from states import floorcal
+    since = floorcal.since(P.TIMEZONE)
+    try:
+        cal = json.load(open(os.path.join(folder(session), "house_calendar.json")))
+    except (OSError, ValueError):
+        cal = {}
+    for day, c in cal.items():
+        if day < since:
+            continue
+        for name, bills in c.get("sections") or []:
+            if re.search(r"READING|DEBATE|AMENDMENTS|CONFERENCE|VETO", name):
+                for b in bills:
+                    floorcal.add(out, b, floorcal.entry("House", f"{day}T00:00:00", listed=True))
     return out
 
 

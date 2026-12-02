@@ -912,7 +912,24 @@ def agendas(session):
             entry = [cn, when[:19]]
             if entry not in out.setdefault(p, []):
                 out[p].append(entry)
-    return out
+    # Floor calendars (fetch.py's calendar_reports(), floor.json {file: [house, day, orders]}): bills under Consideration
+    # of Amendments (voted that day: 34 of 34 on three calendars of 2025), Second Reading (the passage vote: 55% that day,
+    # 97% by the next session day) and the Consent Calendar (voted the next session day), all "listed". Measured:
+    # states/nd/NOTES.md.
+    from states import floorcal
+    since = floorcal.since(P.TIMEZONE)
+    try:
+        cals = json.load(open(os.path.join(folder(session), "floor.json")))
+    except (OSError, ValueError):
+        cals = {}
+    for house, day, orders in cals.values():
+        if day < since or house not in ("House", "Senate"):
+            continue
+        for name, bills in orders:
+            if re.search(r"Consideration of Amendments|Second Reading|Consent Calendar", name):
+                for b in bills:
+                    floorcal.add(out, b, floorcal.entry(house, f"{day}T00:00:00", listed=True))
+    return {k: v for k, v in out.items() if v}
 
 
 def parties(session, recs):

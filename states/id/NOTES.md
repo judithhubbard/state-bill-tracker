@@ -116,3 +116,12 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   six committees (Judiciary both houses, House State Affairs and Education, Senate Education and Health and Welfare), 42
   votes, all named. Two 2026 votes whose motion the minutes word otherwise (HJR 7 of 2026 in House State Affairs) are
   missed. The other committees' files come with the next GitHub run. `python3 test/data_check.py id`: 0 FAIL.
+- **House third reading calendar (2026-12-02; fetch.py's `third_reading()`, convert.py's `agendas()`).** The House's
+  Third Reading Calendar is one fixed PDF rewritten each legislative day,
+  legislature.idaho.gov/wp-content/uploads/sessioninfo/agenda/hcal3PrinterFriendly.pdf (robots.txt bars only
+  /committee-calendar/action~* and /wp-admin/): "HOUSE THIRD READING CALENDAR / 81st LEGISLATIVE DAY   April 02, 2026",
+  then each measure opening a line ("S 1254   Redman(3)   by HEALTH AND WELFARE COMMITTEE -"). January to April, one
+  request a run, into data/id/<year>/floor.json {day: [bills]}; every bill on it is "listed" for its day (bills are often
+  held a day by unanimous consent: the survey's one archived day, March 19, 2025, had about 7 of 23 voted that day). The
+  copy still posted on 2026-12-02 (April 2, 2026, the session's last calendar) had 2 bills, both voted that day. The
+  Senate's calendar answered 404 at the analogous address (scal3PrinterFriendly.pdf): not read.

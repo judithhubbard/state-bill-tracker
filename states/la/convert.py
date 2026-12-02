@@ -1120,7 +1120,25 @@ def agendas(session):
     since, cut = floorcal.since(P.TIMEZONE), floorcal.replay()
     for k, lines in floor_lines(session).items():
         floorcal.named(out, k, lines, since, cut)
+    # The Senate's Order of the Day (fetch.py's senate_orders(), senate_orders.json): bills under "... 3rd Reading and
+    # Final Passage" can come up that day, "listed" (2026: 28% that day, 50% by the next: bills stay on it for days); a
+    # section "Subject to Call" (held by the author), concurrences (9%), second readings and committee reports are left
+    # out. Measured: states/la/NOTES.md.
+    try:
+        orders = json.load(open(os.path.join(P.DATA, str(session), "senate_orders.json"), encoding="utf-8"))
+    except (OSError, ValueError):
+        orders = {}
+    for day, o in orders.items():
+        if day < since:
+            continue
+        for name, bills in o.get("sections") or []:
+            if SENATE_FLOOR.search(name) and "Subject to Call" not in name:
+                for k in bills:
+                    floorcal.add(out, k, floorcal.entry("Senate", f"{day}T00:00:00", listed=True))
     return out
+
+
+SENATE_FLOOR = re.compile(r"3rd Reading and Final Passage", re.I)
 
 
 # House floor calendar (states/floorcal.py): the House writes the day a bill is set for debate, mostly the day before

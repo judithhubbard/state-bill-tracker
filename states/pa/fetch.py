@@ -237,7 +237,8 @@ def agendas(session):
     print(f"agendas: {len(out)} bills on {n} meetings")
 
 
-CAL_LISTS = ["/house/session/calendars", "/house/session/calendars?c=22", "/house/session/calendars?c=23"]
+CAL_LISTS = ["/house/session/calendars", "/house/session/calendars?c=22", "/house/session/calendars?c=23",
+             "/senate/session/calendars"]  # (the Senate's: its floor calendar, states/floorcal.py; 2026-12-02)
 CAL_AGAIN = 6 * 3600  # the calendar pages listed: looked at every 6 hours (a new calendar after each session day)
 
 
@@ -304,24 +305,27 @@ def calendars():
         if not page:
             print(f"calendars: {path} didn't answer; kept the last file")
             return
-        ids += [i for i in re.findall(r"calendars/view\?CalendarId=(\d+)&(?:amp;)?ext=HTML", page) if i not in ids]
+        body = path.split("/")[1]  # "house" or "senate"
+        ids += [(body, i) for i in re.findall(r"calendars/view\?CalendarId=(\d+)&(?:amp;)?ext=HTML", page) if (body, i) not in ids]
     read = st.setdefault("read", {})
     got = 0
     today = date.today().isoformat()
     floor = {}
-    for cid in ids:
+    for body, cid in ids:
         if cid in read and not (read[cid] >= today and not st.get("floor", {}).get(cid)):
             continue  # (a calendar read before its sections were kept is read again while its day is to come)
-        page = get(f"{SITE}/house/session/calendars/view?CalendarId={cid}&ext=HTML")
+        page = get(f"{SITE}/{body}/session/calendars/view?CalendarId={cid}&ext=HTML")
         if not page:
             continue
         day, year, found = calendar_entries(page)
         read[cid] = day
+        if not year and day and body == "senate":  # (the Senate's calendar doesn't name the session)
+            year = int(day[:4]) - (1 - int(day[:4]) % 2)
         if not year:
             continue
         kind, sections = calendar_floor(page)
         st.setdefault("floor", {})[cid] = day
-        floor.setdefault(year, {})[cid] = {"house": "House", "day": day, "kind": kind, "sections": sections}
+        floor.setdefault(year, {})[cid] = {"house": body.title(), "day": day, "kind": kind, "sections": sections}
         os.makedirs(os.path.join(DATA, str(year)), exist_ok=True)
         path = os.path.join(DATA, str(year), "calendar_descriptions.json")
         try:

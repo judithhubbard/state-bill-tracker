@@ -1352,6 +1352,12 @@ def agendas(session):
     since, cut = floorcal.since(P.TIMEZONE), floorcal.replay()
     for bill, lines in floor_lines(session).items():
         floorcal.named(out, bill, lines, since, cut)
+    # The Senate's Calendar and General Orders pages (fetch.py's senate_orders()): every bill on them "listed" for their
+    # day (not measured: no filled page has been read; states/mn/NOTES.md).
+    for o in (jload(os.path.join(folder(session), "senate_orders.json"), {}) or {}).values():
+        if (o.get("day") or "") >= since:
+            for b in o.get("bills") or []:
+                floorcal.add(out, b, floorcal.entry("Senate", f"{o['day']}T00:00:00", listed=True))
     return out
 
 

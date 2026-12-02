@@ -101,3 +101,16 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   Votes (P/F): 2023 House 340/217, Senate 197/13; 2024 576/415, 541/61; 2025 524/297, 524/92; 2026 664/532, 592/98. The
   House can overturn a report (HB 546 of 2024: Finance ITL 13-12, then passed), so data_check's "opposite of its report"
   check now excuses "Inexpedient to Legislate" as it does ND's "not pass". `python3 test/data_check.py nh`: 0 FAIL.
+- **House floor calendar (2026-12-02; states/nh/calendars.py, run by fetch.py after the veto messages; convert.py's
+  `floor_lines()`).** A House committee's report line is dated the committee's vote and names the House Calendar it's
+  printed in ("... 02/12/2025 (Vote 18-0; RC)  HC 14  P. 21"); the calendar's PDF names the floor session ("The House
+  will meet Thursday, March 6th at 10:00 a.m."). The Calendars & Journals page (gc.nh.gov/house/calendars_journals/
+  default.aspx; no form post needed for the newest year) lists the year's calendars by file name, whose style changes
+  from year to year ("No14 February 28 2025.pdf", "No13aFebruary 21 2025.pdf", "HC 1.pdf"); each run reads the page at
+  most every 6 hours and each calendar not read yet (at most 4 a run), at the 11-second crawl delay, into
+  data/nh/house_calendars.json {year: {number: {"file", "day"}}}. A report line's HC number, in the year the line was
+  entered, gives the day: a vote set for that day, unless a later House line takes it off (tabled, re-referred,
+  recommitted, special order, postponed). Measured: 2025's No14 (read 2026-12-02; one of 4 requests, with the list and a
+  year's form post to find it): all 112 bills it carried had a House step on March 6, 2025; the survey's grouping by
+  calendar number gave 92% (2025) and 85% (2026) on the calendar's main day (some sessions run two days). Calendars come
+  out about 6 days ahead.

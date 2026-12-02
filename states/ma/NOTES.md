@@ -148,3 +148,10 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   local rent stabilization; S2110 / H3358 Building Trades Recovery Week, the Senate's passed). The light history
   (2015-22) isn't paired: its files keep no bill texts. And earlier() no longer lists every bill file for each bill
   (`_ON_DISK`): a local load_session() took over 6 minutes a court on the synced folder, now 6-8 seconds.
+- **Floor calendars: measured, not used (2026-12-02).** malegislature.gov answered from the owner's computer on
+  2026-12-02 (it reset connections earlier that day). The House Calendar (/ClerksOffice/House/Calendar, also a PDF at
+  /Download/House/House%20Calendar) is a standing list: the copy still posted, "Wednesday, July 29, 2026", carries 324
+  bills under ORDERS OF THE DAY, many there since July 2025 ("3d. [07/07/25.]"); 1 had a step that day and 8 within two
+  days. Most floor action comes by suspending the rules the day a bill is reported (774 of 838 "placed in the Orders of
+  the Day for the next sitting" lines, the survey). Not worth showing as a calendar; nothing built. The Senate's calendar
+  and agenda weren't read.

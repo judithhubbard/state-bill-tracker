@@ -183,3 +183,14 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   weekly zips) until March 1, for the President's last actions. convert.py's `sessions()` shows a Congress from its first
   House or Senate bill file. contacts.py skips the new Congress's contacts until March 1 while congress-legislators lists
   too few of its members (none of its terms on 2026-11-22).
+- **Senate floor: unanimous-consent orders (2026-12-02; fetch.py's `senate_orders()`, convert.py's `house_floor()`).**
+  The Senate's Calendar of Business opens with "Cover and Special Orders" (govinfo:
+  www.govinfo.gov/content/pkg/CCAL-119scal-2026-05-12/html/CCAL-119scal-2026-05-12-pt0.htm, printed early each session
+  day; robots.txt bars only govinfo's search and app paths), whose UNANIMOUS CONSENT AGREEMENTS stand each under its
+  measure ("S. 4344 (ORDER NO. 373)" / "1.--Ordered, That on Wednesday, May 13, 2026, ... the Senate vote on passage
+  ..."). At most every 3 hours, fetch.py reads the newest cover of the last four days (one request most runs), into
+  data/us/senate_floor.json; an order naming a vote and a weekday-dated day from today on is a vote set for that day
+  (bills and joint resolutions only: nominations and Senate resolutions aren't records). Not measured: the one cover
+  read on 2026-12-02 (May 12, 2026) held four standing orders, none naming a day ahead ("at a time to be determined by
+  the Majority Leader"; quorum calls waived); most Senate bills pass by unanimous consent with no notice, so few bills
+  will get a day this way.

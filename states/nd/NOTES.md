@@ -120,3 +120,17 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   2025: 4 of 4, plus 6 item vetoes (HB 1003, HB 1019, SB 2001, SB 2004, SB 2014, SB 2018). The two vetoes of 2023 the
   Assembly overrode (HB 1416, HB 1463) aren't in the file (their chapters are laws); their letters are in the journals
   (not read).
+- **Floor calendars (2026-12-02; fetch.py's `calendar_reports()`, convert.py's `agendas()`).** The Legislative Council
+  posts each house's "Today's Calendar" for every legislative day as a text PDF, listed on
+  /assembly/69-2025/regular/calendar-reports/calendar-reports.html (hr-calendar-report-35.pdf, sr-...): "House Calendar
+  Day 35 / Today's Calendar / March 7, 2025", then the orders of business ("6th Order • Consideration of Amendments",
+  "14th Order • Second Reading of Other Chamber Bills", "10th Order • Consent Calendar", "12th Order • Consideration of
+  Other Chamber Messages", "42nd Order • Conference Committees"), each a table of bills (the report prints its orders
+  twice: read once). In an odd year's session (January to May), each run reads the list (one request) and the newest
+  reports not read yet, into data/nd/<year>/floor.json. Bills under Consideration of Amendments, the Second Reading
+  orders (the passage vote) and the Consent Calendar are "listed"; other chambers' messages and conference committees
+  aren't used. Measured on three reports of 2025 (House days 35 and 50, Senate day 35; read 2026-12-02, 4 requests with
+  the list), against the records' steps: amendments all acted on that day; second reading 55% that day, 97% within four
+  days (the next session day); consent calendar none that day, all by the next session day; messages and conference
+  committees none (the converter's wording names neither). When the first report is posted (likely the evening before)
+  is unverified: check in January 2027.

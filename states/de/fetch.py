@@ -512,6 +512,60 @@ def agendas():
           + (f"; {odd} meeting times not understood (\"{meets[0].get('MeetingDateTime')}\")" if odd else ""), flush=True)
 
 
+# Floor agendas (states/floorcal.py): the Agenda Report for a day (/Agenda/ReportDetail?date=20260512; no robots.txt)
+# lists each house's agendas for that day ("House Consent Agenda K - 5.12.26", "House Revised Consent Agenda O"), each a
+# table of bills ("HB 334", "SB 246 w/ SA 2", "HS 1 for HB 390"), then the committees' meeting notices (not read here).
+def floor_report(page):
+    """[[agenda name, [bills]]] of an Agenda Report page: each "... Agenda ..." heading of a house and the bills under it
+    (a substitute, "HS 1 for HB 390", is its bill's record), up to the meeting notices."""
+    t = re.sub(r"(?is)<script.*?</script>|<style.*?</style>", "", page or "")
+    t = re.sub(r"(?i)<(br|/p|/div|/h\d|/li|/tr|/td|/a)[^>]*>", "\n", t)
+    t = html.unescape(re.sub(r"<[^>]+>", " ", t))
+    t = t.split("Agenda Report for", 1)[-1] if "Agenda Report for" in t else ""
+    out, cur = [], None
+    for ln in t.splitlines():
+        s_ = re.sub(r"\s+", " ", ln).strip()
+        if not s_:
+            continue
+        if re.search(r"Meeting Notices", s_):
+            cur = None
+            continue
+        if re.match(r"(House|Senate)\b.*\bAgenda\b", s_):
+            cur = [s_, []]
+            out.append(cur)
+            continue
+        b = re.match(r"(?:[HS]S \d+ for )?([HS])(B|JR|CR) (\d+)\b", s_)
+        if b and cur is not None and b.group(2) in ("B", "JR"):
+            k = f"{b.group(1)}{b.group(2)}{int(b.group(3))}"
+            if k not in cur[1]:
+                cur[1].append(k)
+    return [x for x in out if x[1]]
+
+
+def floor_agendas(ga):
+    """In the session (January to June), today's and the next two weekdays' Agenda Reports, each read again after 3
+    hours while its day is to come, into data/de/<first year>/floor.json {day: {"read", "agendas"}}."""
+    if not 1 <= TODAY.month <= 6:
+        return
+    folder = os.path.join(DATA, str(first_year(ga)))
+    os.makedirs(folder, exist_ok=True)
+    path = os.path.join(folder, "floor.json")
+    have = {d: v for d, v in (load(path, {}) or {}).items() if d >= TODAY.isoformat()}
+    days, d = [], TODAY
+    while len(days) < 3:
+        if d.weekday() < 5:
+            days.append(d)
+        d += timedelta(days=1)
+    for day in days:
+        old = have.get(day.isoformat())
+        if old and time.time() - old.get("read", 0) < 3 * 3600:
+            continue
+        page = request(f"/Agenda/ReportDetail?date={day:%Y%m%d}", f"agenda report {day}", kind="html")
+        if page:
+            have[day.isoformat()] = {"read": int(time.time()), "agendas": floor_report(page)}
+    save(have, path)
+
+
 def assembly(ga):
     """An Assembly's bills that are new, changed or due, after every Assembly's lists and the members' pages; a finished
     Assembly is marked so once everything is read."""
@@ -606,6 +660,12 @@ def main():
                 raise
             except Exception as e:  # never let the agendas stop the bills
                 print(f"agendas: failed ({type(e).__name__}: {e}); the last copy is kept", flush=True)
+            try:
+                floor_agendas(current_ga())
+            except Refused:
+                raise
+            except Exception as e:  # never holds Delaware back
+                print(f"floor agendas: failed ({type(e).__name__}: {e}); the last copy is kept", flush=True)
         for ga in gas:
             assembly(ga)
     except Refused as e:

@@ -164,3 +164,13 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   Replayed with FLOOR_TODAY=2025-03-12: 22 bills (March 12 and 13). The Senate writes no such line (its Calendar and General
   Orders pages, www.mnsenate.gov/orders/, aren't read). Check in January 2027 how soon the journal's line reaches the
   revisor's data.
+- **Senate floor orders (2026-12-02; fetch.py's `senate_orders()`, convert.py's `agendas()`).** The Senate's Calendar
+  (www.mnsenate.gov/orders/calendar.html, the tenth order of business: bills for final passage) and General Orders
+  (/orders/go.html, the twelfth: bills the Committee of the Whole may take up) are static pages rewritten for each floor
+  session (no robots.txt). January to May, each is read at most every 2 hours (two requests), into
+  data/mn/<year>/senate_orders.json; every bill on a page that names a day from today on is "listed" for that day. Not
+  measured: on 2026-12-02 both said "(Currently, no bills.)" and no filled copy was read, so the parser is generic (a day
+  "Monday, March 17, 2025" anywhere on the page; bills as "S.F. No. 1234" / "H.F. 56"); a page naming no day gives
+  nothing. Check in January 2027 against a filled page. The Senate's schedule API (read for committee agendas) also lists
+  floor sessions with their bills, but in a field it marks "DO NOT USE webcast_description values ... restricted to
+  media department webcast-schedule usage": not read.
