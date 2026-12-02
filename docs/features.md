@@ -362,7 +362,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   in committee: as before.
 - **Identical House and Senate bills as one record (Virginia 2026-11-26; Texas, Maryland, Florida, Alabama 2026-11-29;
   Iowa, Washington, Missouri, Hawaii, Kansas, South Carolina, Mississippi, Kentucky, Indiana, West Virginia 2026-11-30;
-  Wisconsin, Illinois 2026-12-01):**
+  Wisconsin, Illinois 2026-12-01; Massachusetts 2026-12-02):**
   `states/twins.py` (choose(), merge_twins(), merged(), same_title_pairs(), pair_up(), same_words()) joins a pair the state's own record names: TX's
   companions field ("Identical", both ways, one partner each), MD's CrossfileBillNumber, FL's substitution lines and
   "companion bill(s) passed, see", AL's companionInstrumentNbr, IA's substitution and "attached to companion" lines (both
@@ -406,7 +406,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   short title (catchline), refused unless the LRB synopses as filed are the same word for word, neither is a placeholder
   (shell, "-TECH", "Contains only a short title provision", an appropriation with no amount) and neither was rewritten
   ("Replaces everything after the enacting clause") unless both now read the same (about half of those became other
-  bills); the files name no companion: 493/488/749 pairs (2021-22/2023-24/2025-26), read 50/50 (states/il/NOTES.md). The further bill leads; both numbers answer. "twinLaws" (a law
+  bills); the files name no companion: 493/488/749 pairs (2021-22/2023-24/2025-26), read 50/50 (states/il/NOTES.md). **Massachusetts (2026-12-02):** same_words() on the title (the only two documents of the court with it), refused unless the whole texts as filed are the same (a hash of each, billtext.py's leads.json; never on its shortened sections alone); committee redrafts that "Accompanied" a bill were already one record: 30 pairs of 2025-26 now, about 390 once the possible twins are read again for their hashes, 2023-24 once its texts are read; read 50/50 (states/ma/NOTES.md). The further bill leads; both numbers answer. "twinLaws" (a law
   that is two chapters), "twinVetoes", outcomes()' seventh count (pairs; the odds note says so where no pair both became
   law). Light history: MD and TX paired by title; FL by its Open States actions' substitution lines (states/fl/light.py,
   2026-11-29, checked against 2024-25's converter pairs) and AL by the converter's own field (both files rewritten
