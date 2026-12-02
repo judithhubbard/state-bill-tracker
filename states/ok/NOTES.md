@@ -75,6 +75,26 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   "Bill No.:" names another bill, isn't used); HB 2236 of 2023's conference summary says only "Pending". Two laws have
   only a floor amendment's summary (SB 1196 of 2024, HB 2513 of 2025) and get none. `python3 states/ok/summaries.py`
   prints the coverage.
+  **Every other bill (2026-12-02, the owner: "What it does" for bills with no summary, an official one where there is
+  one).** No allowed Oklahoma site has bill texts or summaries: oklegislature.gov and its file server bar all agents; the
+  House's new site (www.okhouse.gov, no robots.txt) has a page per measure (/measure/2300_hb1001) with only its title,
+  authors and amendments ("description": null in its page data); accessible.oksenate.gov (robots.txt allows its pages)
+  has no bill pages, only links to oklegislature.gov; www.oksenate.gov answers with a script challenge, not worked
+  around. So the staffs' own summaries through LegiScan, the same documents and route as the laws': `wanted()` now lists,
+  after every law and vetoed bill, each other House and Senate bill's best whole-version summary (the introduced
+  version's, a committee substitute's, the engrossed bill's), shells left out, newest Legislature first, then those that
+  went furthest (LegiScan's status), then the latest acted on; convert.py's `what()` shows one for any bill. A staff
+  summary beats quoting the text, and costs the same one query a bill that getBillText would. Coverage (LegiScan's
+  supplement lists, 2026-12-02): 2025-26, 2,487 of 4,687 bills that aren't laws or vetoes have one listed (shells,
+  about 1,300 a Legislature, and bills no committee took up have none); 2023-24, 2,364 of 4,302. With the laws and
+  vetoes, about 61% of 2025-26's House and Senate bills (3,491 of 5,691), against 18% from laws and vetoes alone. Cost:
+  about 4,850 getSupplement queries, at SUPPLEMENT_DAY (60) a day after the laws' and vetoes' (about 1,800 left on the
+  local copy): roughly three months, in March 2027 at the cap; in session supplements wait whenever bills wait for their
+  full record, so later. December's old-text reads (states/LEGISCAN.md) get what supplements leave of the day, as
+  before. A new version's summary is wanted when LegiScan lists it; the last one read shows meanwhile. Checked: 15 read
+  summaries of the kinds these bills have (introduced, committee substitute, engrossed: HB 4322 of 2026, "HB 4322, as
+  introduced, removes the requirement for funeral directors overseeing a funeral establishment to hold a license as an
+  embalmer."), all the bill's own staff summary and to the point; the reader is unchanged.
 - **Photos (2026-11-22):** the House's own from its roster page (www.okhouse.gov/representatives, no robots.txt): the
   page data lists every member's district and portrait; the 400x500 "small" size is used (about 35 KB). The Senate's site
   (oksenate.gov) answers its pages with a script challenge (Sucuri), so its roster isn't read; Open States' links to its

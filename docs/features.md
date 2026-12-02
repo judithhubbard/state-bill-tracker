@@ -213,8 +213,15 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   /legtext/<56>leg/<1R>/bills/<HB2001>P.htm, at www.azleg.gov's 120-second crawl delay, after the agendas and the staff
   summaries in azleg.py's existing 24-minute window; about 3,400 bills of 2023-27, done about mid-January 2027 at
   December's pace, later once the session's agendas come first; to move to the Legislature's web service when its
-  credentials arrive; states/az/NOTES.md); measured and left out: MS (long titles already say
-  it, and quoted sections of restated law misled), OK (LegiScan getBillText would cost about 11,000 queries).
+  credentials arrive; states/az/NOTES.md); and (2026-12-02) Arkansas, for bills the BLR's Summary of General Legislation
+  doesn't cover, appropriations left out (states/ar/billtext.py: each bill's current PDF from the BLR's file server,
+  re-read when it changes; its text layer has no underlining, so only sections that add law and uncodified ones are
+  quoted, never an amended section; about 59% of those bills get one; states/ar/NOTES.md); measured and left out: MS (long titles already say
+  it, and quoted sections of restated law misled; measured again 2026-12-02 quoting only new and added text: of 30 leads,
+  3 added a detail the long title leaves out, the rest repeated it, an amount or boilerplate: states/ms/NOTES.md). Oklahoma (2026-12-02) needs no quoting: its bills that aren't laws
+  or vetoes get the House or Senate staff's own bill summary, as its laws do (states/ok/summaries.py, through LegiScan's
+  getSupplement, one query a bill, after the laws' and vetoes'; about 2,400 a Legislature have one; no allowed
+  Oklahoma site has texts or summaries: states/ok/NOTES.md).
   States cache sections (not leads) in data/<st>/<session>/leads.json, so a rule change needs no download. data_check
   fails (over 1%) on leads that are boilerplate, over 1,200 characters, or the title's words again.
 - **Bills about one place, every state (2026-11-29):** `states/places.py` (`fill()`, called once in build_data.py's
