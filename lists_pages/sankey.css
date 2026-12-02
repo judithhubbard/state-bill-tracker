@@ -17,5 +17,10 @@
 .sankey .sk-b { font-weight: 600; fill: var(--ink); }
 .sankey .sk-p { font: 700 11.5px var(--body); fill: var(--ink); }
 
+/* Bills that became law in an omnibus bill (sankey.js's pale-green branches), a little brighter in dark mode so they read. */
+.sankey .sk-in { fill: var(--law-bar); opacity: .45; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sankey .sk-in { opacity: .75; } }
+:root[data-theme="dark"] .sankey .sk-in { opacity: .75; }
+
 /* An exit's name that explains itself (sankey.js's named()): a dotted underline. */
 .sankey tspan.term { text-decoration: underline dotted; cursor: help; }

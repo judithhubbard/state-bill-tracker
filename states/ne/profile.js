@@ -67,7 +67,7 @@ const STATE = {
   // it. convert.py marks them `shell`, so they're left out of the statistics and tagged.
   shellTag: "A bill",
   shellTip: "An “A bill” carries the money for the bill with the same number (LB 304A pays for LB 304). It moves with that bill, so it's left out of the statistics.",
-  shellNote: "A bills, which only carry the money for another bill, are left out.",
+  shellNote: "Left out: bills that only pay for another bill (Nebraska calls them “A bills”).",
 
   // Each session opens the first Wednesday after the first Monday of January: 90 legislative days in odd years (to early
   // June), 60 in even years (to mid-April). `dated` holds each session's last day (add each new one); a year not listed

@@ -578,6 +578,8 @@ main { display: grid; gap: 16px; min-width: 0; }
 .vtrack i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; }
 .vtrack i.a { background: var(--move); }
 .vtrack i.l { background: var(--law-bar); }
+/* Bills that became law inside a larger bill: the law's green, paler (Statistics' "Once a bill gets this far"). */
+.vtrack i.li { background: var(--law-bar); opacity: .4; }
 .vtrack .tick { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1.5px; border-radius: 1px; box-shadow: 0 0 0 1px var(--paper); }
 .vtrack .tick.a { background: var(--move); }
 .net svg { display: block; max-width: 900px; }
@@ -5559,7 +5561,7 @@ function statView() {
   const pick = (o) => o && Object.fromEntries(Object.keys(o).filter((k) => !k.includes("|")).map((k) => [k, o[`${k}|g`] ?? o[k]]));
   return { ...I, odds: pick(I.odds), persistence: pick(I.persistence), comeback: pick(I.comeback), stuck: pick(I.stuck), fate: pick(I.fate),
     cosponsors: pick(I.cosponsors), party: pick(I.party), months: pick(I.months), monthsNow: pick(I.monthsNow),
-    committees: { current: pick(I.committees.current), past: pick(I.committees.past) }, commFate: pick(I.commFate) };
+    committees: { current: pick(I.committees.current), past: pick(I.committees.past) }, commFate: pick(I.commFate), insideBy: pick(I.insideBy) };
 }
 function renderStats() {
   if (later("stats", "stats", renderStats, "statFunnel", () => ({ parts: ["stats", "net"] }))) return;
@@ -5587,15 +5589,40 @@ function renderStats() {
   const pairs = (I.pastSessions || []).reduce((a, s) => a + ((((DATA.outcomes || {})[s] || {})[t] || [])[6] || 0), 0);
   // (Bills whose contents became law inside a larger bill, the outcomes row's ninth count: each counts where it stopped.)
   const inside = (I.pastSessions || []).reduce((a, s) => a + ((((DATA.outcomes || {})[s] || {})[t] || [])[8] || 0), 0);
+  // (The chart shows them as their own ending, "Became law inside a larger bill" (sankey.js, 2026-12-01). The share in the
+  // headline and in "Once a bill gets this far" counts only the sessions whose records say which bills did (insideBy: all
+  // but the light history's), and names them when the chart pools others too: never mixing years (the owner).)
+  const inChart = Object.entries(odds).reduce((a, [k, v]) => a + (k.startsWith("in:") ? v[0] : 0), 0);
+  const ib = I.insideBy?.[t] || null, past_ = I.pastSessions || [];
+  const inS = ib ? past_.filter((s) => ib[s]) : [];
+  const inAllYears = inS.length === past_.length;
+  const inOf = (p) => inS.reduce((a, s) => { const c = (ib[s] || {})[p] || [0, 0]; return [a[0] + c[0], a[1] + c[1]]; }, [0, 0]);
+  const inYears = andList(inS.map((s) => (CYCLE() ? cycleSpan(s) : span(s))));
+  const [inN, inIn] = inOf("intro"), inPer100 = inChart && inN ? Math.round((inIn / inN) * 100) : 0;
+  const inHead = inPer100 < 1 ? "" : inAllYears ? `, and another ${inPer100} became law inside a larger bill.` : `. In ${inYears}, another ${inPer100} in 100 became law inside a larger bill.`;
+  const inOnly = inChart && inS.length && !inAllYears ? ` For bills that became law inside a larger bill, the records go back only to ${inS[0]}.` : "";
+  // The note's first sentence: "Nebraska, all bills from 2015 to 2024." (2026-12-01, the owner's wording.)
+  const yearsOf = (() => {
+    const p = past_, last = p[p.length - 1];
+    const run = p.length > 1 && p.every((s, i) => !i || s - p[i - 1] === SY());
+    if (!run || I.pastKind) return ` in ${pastSpan()}`;
+    return ` from ${p[0]} to ${CYCLE() || /\d–\d/.test(span(last)) ? last + SY() - 1 : last}`;
+  })();
+  const [tName, tKind] = topicName.split(" (");
+  const lead = `${stateName()}, ${/^[A-Z][a-z]/.test(tName) && !/^[A-Z][a-z]+ [A-Z]/.test(tName) ? tName.charAt(0).toLowerCase() + tName.slice(1) : tName}${yearsOf}${tKind ? ` (${tKind}` : ""}.`;
   // ("N% of laws had been introduced in an earlier session first" stood alone under the chart; Repeat tries' "Sessions
   // it took laws to pass" says it: dropped 2026-11-28, the clutter audit.)
   $("statOdds").innerHTML = `<h2>Odds of becoming law${ofTopic}</h2>
-    ${nI ? `<p class="takeaway">${per100 >= 1 ? `About ${per100} in 100 bills introduced became law.` : "Fewer than 1 in 100 bills introduced became law."}</p>` : ""}
+    ${nI ? `<p class="takeaway">${per100 >= 1 ? `About ${per100} in 100 bills introduced became law${inHead || "."}` : "Fewer than 1 in 100 bills introduced became law."}</p>` : ""}
     ${sankey(odds, I.fate?.[t], I.commFate?.[t])}
-    <p class="note">${inState(topicName)}, ${pastSpan()}.${CYCLE() && STATE.cycleNote ? ` ${STATE.cycleNote}` : ""}${STATE.heldNote && (I.commFate?.[t]?.held || [0])[0] > 0 ? ` “${STATE.heldLabel}”: ${STATE.heldNote}` : ""}${shellsOut()}${paired ? ` Identical House and Senate bills count once here: ${num(paired)} laws passed twice, once from each house, and ${stateName()}'s own totals count both.` : pairs ? ` A bill and its companion in the other house count once here (${num(pairs)} pairs).` : ""}${inside ? ` ${num(inside)} bill${inside === 1 ? "" : "s"} that stopped became law inside a larger bill, such as the budget; ${inside === 1 ? "it counts" : "they count"} where ${inside === 1 ? "it" : "they"} stopped.` : ""}</p>
+    <p class="note">${lead}${CYCLE() && STATE.cycleNote ? ` ${STATE.cycleNote}` : ""}${STATE.heldNote && (I.commFate?.[t]?.held || [0])[0] > 0 ? ` “${STATE.heldLabel}”: ${STATE.heldNote}` : ""}${shellsOut()}${paired ? ` Identical House and Senate bills count once here: ${num(paired)} laws passed twice, once from each house, and ${stateName()}'s own totals count both.` : pairs ? ` A bill and its companion in the other house count once here (${num(pairs)} pairs).` : ""}${inChart ? inOnly : inside ? ` ${num(inside)} bill${inside === 1 ? "" : "s"} that stopped became law inside a larger bill, such as the budget; ${inside === 1 ? "it counts" : "they count"} where ${inside === 1 ? "it" : "they"} stopped.` : ""}</p>
     <h3 class="sub">Once a bill gets this far</h3>
-    <div class="vlist">${ODDS_POINTS.map(([k, l]) => { const [n, law] = odds[k] || [0, 0];
-      return vrow(l, `${num(n)} bills`, [[pctOf(law, n), "l"]], `<b class="big">${pctOf(law, n)}%</b> became law`); }).join("")}</div>`;
+    <div class="vlist">${ODDS_POINTS.map(([k, l]) => { const [n, law] = odds[k] || [0, 0], [ni, ii] = inChart ? inOf(k) : [0, 0];
+      // (Bills that became law inside a larger bill: a paler stretch of the bar after the laws when every session counts
+      // them; otherwise only a line naming the sessions that do, so the bar keeps one set of years.)
+      const pi = pctOf(ii, ni), more = ii && pi >= 1;
+      return vrow(l, `${num(n)} bills`, more && inAllYears ? [[pctOf(law, n) + pi, "li"], [pctOf(law, n), "l"]] : [[pctOf(law, n), "l"]],
+        `<b class="big">${pctOf(law, n)}%</b> became law${more ? `<small>${inAllYears ? "Another" : `In ${inYears}, another`} ${pi}% inside a larger bill</small>` : ""}`); }).join("")}</div>`;
 
   // Where bills die: Assembly and Senate committees in separate lists.
   const nPast = (I.pastSessions || []).length || 1;
