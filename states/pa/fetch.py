@@ -268,6 +268,23 @@ def calendar_entries(page):
     return day, year, out
 
 
+def calendar_floor(page):
+    """A floor calendar's sections: (its heading, "HOUSE CALENDAR" or "TABLED BILL CALENDAR" ..., [[section, [bills]]]):
+    each <td class="hdr"> heading's first line ("SECOND CONSIDERATION", "THIRD CONSIDERATION AND FINAL PASSAGE",
+    "RESOLUTIONS") and the bills linked under it (body=H&type=B&bn=1135 -> "HB1135"; resolutions, type=R, left out)."""
+    head = re.search(r"(?is)font: 40pt[^>]*>\s*([^<]+?)\s*<", page)
+    sections = []
+    for part in re.split(r'(?i)<td class="hdr">', page)[1:]:
+        name = re.sub(r"\s+", " ", html.unescape(re.split(r"(?i)<br\s*/?>|</td>", part, 1)[0])).strip()
+        bills = []
+        for h, n in re.findall(r"body=([HS])&(?:amp;)?type=B&(?:amp;)?bn=(\d+)", part):
+            if f"{h}B{int(n)}" not in bills:
+                bills.append(f"{h}B{int(n)}")
+        if bills:
+            sections.append([name, bills])
+    return (head[1].strip().upper() if head else ""), sections
+
+
 def calendars():
     """The staff's description of each bill on the House's floor calendars (the Calendar, the Tabled Bill Calendar and the
     Uncontested Calendar: only the current ones are linked, so this works going forward), into
@@ -290,9 +307,11 @@ def calendars():
         ids += [i for i in re.findall(r"calendars/view\?CalendarId=(\d+)&(?:amp;)?ext=HTML", page) if i not in ids]
     read = st.setdefault("read", {})
     got = 0
+    today = date.today().isoformat()
+    floor = {}
     for cid in ids:
-        if cid in read:
-            continue
+        if cid in read and not (read[cid] >= today and not st.get("floor", {}).get(cid)):
+            continue  # (a calendar read before its sections were kept is read again while its day is to come)
         page = get(f"{SITE}/house/session/calendars/view?CalendarId={cid}&ext=HTML")
         if not page:
             continue
@@ -300,6 +319,9 @@ def calendars():
         read[cid] = day
         if not year:
             continue
+        kind, sections = calendar_floor(page)
+        st.setdefault("floor", {})[cid] = day
+        floor.setdefault(year, {})[cid] = {"house": "House", "day": day, "kind": kind, "sections": sections}
         os.makedirs(os.path.join(DATA, str(year)), exist_ok=True)
         path = os.path.join(DATA, str(year), "calendar_descriptions.json")
         try:
@@ -311,6 +333,15 @@ def calendars():
                 have[bill] = [day, text]
         save(path, have)
         got += len(found)
+    for year, cals in floor.items():  # the floor calendars (states/floorcal.py), kept while their day is to come
+        path = os.path.join(DATA, str(year), "floor.json")
+        try:
+            have = json.load(open(path))
+        except (OSError, ValueError):
+            have = {}
+        have.update(cals)
+        save(path, {k: v for k, v in have.items() if (v.get("day") or "") >= today})
+    st["floor"] = {k: v for k, v in st.get("floor", {}).items() if v >= today}
     st["listed"] = time.time()
     save(state_path, st)
     print(f"calendars: {len(ids)} listed, {got} descriptions read now")

@@ -89,3 +89,14 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   scholarships vetoed), the governor's message linked from his press release of August 3, 2023 (pa.gov, robots.txt
   allows it; a scan, read by OCR and checked by hand), kept in states/pa/vetoes_by_hand.json (states/letters.py's
   by_hand()), shown on the law as a line-item message. No whole veto in 2023-26.
+- **House floor calendars (2026-12-02; fetch.py's `calendar_floor()` in `calendars()`, convert.py's `agendas()`).** The
+  calendars `calendars()` already reads (above) are also kept by section, into data/pa/<year>/floor.json ({calendar id:
+  {"house", "day", "kind": "HOUSE CALENDAR", "sections": [["SECOND CONSIDERATION", ["HB1135", ...]], ...]}}, dropped once
+  their day has passed): each `<td class="hdr">` heading's first line and the bills linked under it (resolutions left out).
+  No new requests: a calendar read before this (calendars_read.json) is read once more while its day is to come. Every
+  bill on the House Calendar or the Uncontested Calendar is "listed" for its day; the Tabled Bill Calendar is left out (a
+  tabled bill needs a motion to come off the table). Not measured: there's no archive of past calendars, and palegis.us
+  refused most connections from the owner's computer on 2026-12-02 (only the current calendar, November 19, 2026, was read:
+  second consideration only, 6 bills). The survey's Senate figure (6 of 19 on third consideration passed that day, December
+  8, 2025) suggests bills often wait. Check in January 2027: the third consideration sections' wording and how many of a
+  day's bills are taken up.
