@@ -5546,11 +5546,15 @@ function monthChart(I, t) {
 }
 
 // How bills move: a Sankey diagram (lists_pages/sankey.js, shared with /compare/).
+// On a phone (under 600px) it's drawn to fit the width, its endings listed under it (sankey.js's narrow), and drawn again
+// when the width crosses that line (a phone turned sideways).
+const NARROW = window.matchMedia ? window.matchMedia("(max-width: 599px)") : null;
 function sankey(odds, fate, cfate) {
   // (Here the page's own hover box explains the exits' names: their <title>, the browser's, would show it twice.)
   return drawSankey(odds, fate, cfate, { uni: UNI, passedBoth: PASSED_BOTH, exits: STATE.oddsExits, heldLabel: STATE.heldLabel,
-    linked: linkedSessions, exec: EXEC.the, num, esc }).replace(/(<tspan class="term" data-tip="[^"]*">)<title>[^<]*<\/title>/g, "$1");
+    linked: linkedSessions, exec: EXEC.the, num, esc, narrow: !!NARROW?.matches }).replace(/(<tspan class="term" data-tip="[^"]*">)<title>[^<]*<\/title>/g, "$1");
 }
+NARROW?.addEventListener?.("change", () => { if ($("statOdds")?.innerHTML) renderStats(); });
 
 // The Statistics switch: the same figures for general bills only (leaving out bills about one place,
 // person or group, and namings). The build stores those under "topic|g".
@@ -5600,7 +5604,10 @@ function renderStats() {
   const inYears = andList(inS.map((s) => (CYCLE() ? cycleSpan(s) : span(s))));
   const [inN, inIn] = inOf("intro"), inPer100 = inChart && inN ? Math.round((inIn / inN) * 100) : 0;
   const inHead = inPer100 < 1 ? "" : inAllYears ? `, and another ${inPer100} became law inside a larger bill.` : `. In ${inYears}, another ${inPer100} in 100 became law inside a larger bill.`;
-  const inOnly = inChart && inS.length && !inAllYears ? ` For bills that became law inside a larger bill, the records go back only to ${inS[0]}.` : "";
+  // ("go back only to 2023" when the sessions with them are the latest ones; else which they are: Michigan's 2015–16,
+  // 2017–18 and 2023–24.)
+  const inTail = inS.every((s) => past_.indexOf(s) >= past_.length - inS.length);
+  const inOnly = inChart && inS.length && !inAllYears ? ` For bills that became law inside a larger bill, the records ${inTail ? `go back only to ${inS[0]}` : `cover only ${inYears}`}.` : "";
   // The note's first sentence: "Nebraska, all bills from 2015 to 2024." (2026-12-01, the owner's wording.)
   const yearsOf = (() => {
     const p = past_, last = p[p.length - 1];

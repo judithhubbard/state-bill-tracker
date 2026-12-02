@@ -22,5 +22,24 @@
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sankey .sk-in { opacity: .75; } }
 :root[data-theme="dark"] .sankey .sk-in { opacity: .75; }
 
+/* A narrow screen (sankey.js's o.narrow): the chart fits the width; its endings are a numbered list under it. */
+.sankey.narrow { overflow: visible; }
+.sankey.narrow svg { min-width: 0; }
+.sankey.narrow .sk-l { font-size: 10.5px; }
+.sankey.narrow .sk-p { font-size: 10.5px; }
+.sankey .sk-num { font: 700 10px var(--body); fill: var(--ink-2); }
+.sankey .sk-key { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; font-size: 13px; line-height: 1.35; color: var(--ink-2); }
+.sankey .sk-key li { display: flex; gap: 8px; align-items: flex-start; }
+.sankey .sk-key b { font-weight: 600; color: var(--ink); }
+.sankey .sk-sw { flex: none; display: inline-block; width: 16px; height: 16px; border-radius: 3px; font: 700 10px/16px var(--body); font-style: normal; text-align: center; color: var(--ink); margin-top: 1px; }
+.sankey .sk-sw-exit { background: var(--refer); }
+.sankey .sk-sw-law { background: var(--law-bar); color: #fff; }
+.sankey .sk-sw-veto { background: var(--veto); color: #fff; }
+.sankey .sk-sw-in { background: color-mix(in srgb, var(--law-bar) 45%, var(--paper)); }
+.sankey .sk-parts { display: grid; gap: 2px; margin-top: 3px; font-size: 12px; }
+.sankey .sk-parts .sk-sw { width: 9px; height: 9px; margin: 0 6px 0 0; }
+.sankey .sk-sw-sk-c0 { background: var(--refer); } .sankey .sk-sw-sk-c1 { background: var(--move-2); } .sankey .sk-sw-sk-c2 { background: var(--ink-2); }
+.sankey .sk-sw-sk-c3 { background: var(--move); } .sankey .sk-sw-sk-c4 { background: var(--ink); }
+
 /* An exit's name that explains itself (sankey.js's named()): a dotted underline. */
 .sankey tspan.term { text-decoration: underline dotted; cursor: help; }
