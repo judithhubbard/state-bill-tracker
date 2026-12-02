@@ -282,8 +282,12 @@ def roll(session, h, key, d, y, n):
 def committee_votes(session, b, h_of):
     """Committee votes member by member (2026 on): {(house, day): [house, "C", committee, day, yeas, noes, listed]} for the
     committee's final action on the bill when it was a recorded vote to report it ("Favorably", "Report with
-    Amendments")."""
-    out, defers = {}, []
+    Amendments", "Without Amendments"); and (2026-12-02) out[None]: the committee's other roll calls on the bill itself,
+    with their result (vote[7]): a motion to report that lost (not the final action: "Favorably" 8-10, the Senate's
+    "Report Favorably" 2-4), and a final involuntary deferral ("Defer Involuntary" 11-0, the Senate's "Defer indefinitely"
+    4-1), a motion against the bill, turned round (yeas against the bill as noes). Votes on amendments, substitutes'
+    adoption, rules, and voluntary deferrals (the author's request) aren't votes on the bill."""
+    out, defers = {None: []}, []
     for doc in b.get("docs") or []:
         if not doc.get("moi"):
             continue
@@ -296,27 +300,39 @@ def committee_votes(session, b, h_of):
             day = datetime.strptime(cv.get("date") or "", "%B %d, %Y").strftime("%Y-%m-%d")
         except ValueError:
             continue
-        for mo in cv.get("motions") or []:
-            if mo.get("kind") != "Final":
-                continue
-            what = mo.get("motion") or ""
-            if re.match(r"Defer", what, re.I):
-                defers.append((day, h, comm, what))
-                continue
-            votes = mo.get("votes") or []
-            if not votes or not re.match(r"(?:Report )?(?:Favorably|with Amendments|by Substitute)", what, re.I):
-                continue
-            code = {"Yea": "Y", "Nay": "N", "Abstain": "B", "Absent": "A"}
-            y = sum(1 for _, x in votes if x == "Yea")
-            n = sum(1 for _, x in votes if x == "Nay")
+        code = {"Yea": "Y", "Nay": "N", "Abstain": "B", "Absent": "A"}
+
+        def named(votes, turn=False):
             listed = []
             for name, x in votes:
-                if code.get(x, "A") == "Y":
+                c = code.get(x, "A")
+                if turn:
+                    c = {"Y": "N", "N": "Y"}.get(c, c)
+                if c == "Y":
                     continue
                 last, _, given = name.partition(",")
                 sid = vote_seat(session, h, f"{last}, {given.strip()[:1]}" if given.strip() else last)
-                listed.append([sid, code.get(x, "A")])
-            out[(h, day)] = [h, "C", comm, day, y, n, listed]
+                listed.append([sid, c])
+            return listed
+        report = r"(?:Report )?(?:Favorably|with Amendments|by Substitute|Without Amendments)$"
+        for mo in cv.get("motions") or []:
+            what = re.sub(r"\s+", " ", mo.get("motion") or "").strip()
+            votes = mo.get("votes") or []
+            y = sum(1 for _, x in votes if x == "Yea")
+            n = sum(1 for _, x in votes if x == "Nay")
+            if mo.get("kind") != "Final":
+                # A motion to report that lost (one that carried and isn't the final action was reconsidered: left out).
+                if votes and re.match(report, what, re.I) and y <= n:
+                    out[None].append([h, "C", comm, day, y, n, named(votes), "F"])
+                continue
+            if re.match(r"Defer", what, re.I):
+                defers.append((day, h, comm, what))
+                if votes and re.match(r"Defer (?:Involuntar|indefinitely)", what, re.I) and y > n:
+                    out[None].append([h, "C", comm, day, n, y, named(votes, turn=True), "F"])
+                continue
+            if not votes or not re.match(report, what, re.I):
+                continue
+            out[(h, day)] = [h, "C", comm, day, y, n, named(votes)]
     return out, defers
 
 
@@ -436,6 +452,7 @@ def record(session, b, parties):
     fvotes = []
     last_vote = {}  # house -> "pass" / "fail", for "Reconsidered."
     cvotes, defers = committee_votes(session, b, None)
+    fvotes += cvotes.pop(None)
     used_cv = set()
 
     def add(d, h, text, kind):

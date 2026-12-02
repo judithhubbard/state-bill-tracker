@@ -22,7 +22,7 @@ before 2023), into data/id/<year>/:
   by member ("PASSED - 56-14-0", then AYES, NAYS and "Absent" or "Absent and excused" name lists, the floor sponsor and
   "Title apvd - to Senate"). Names are surnames, with the district where two share one ("Crane(12)") and a substitute
   in parentheses ("Cheatum(Phillips)"); the Speaker is "Mr. Speaker". Laws: "Session Law Chapter 1"; vetoes: "Returned
-  from Governor vetoed", with any override vote. There are no committee roll calls (they are only in the minutes, PDFs).
+  from Governor vetoed", with any override vote. Committee roll calls are only in the minutes (below).
 - committees/<HJUD>.html (/sessioninfo/<year>/standingcommittees/HJUD/, and the joint finance committee at
   /sessioninfo/<year>/joint/jfac/): each standing committee's meetings that year (with links to agendas and minutes)
   and its members (chair and vice chair marked, district, Statehouse phone, email). The list of committees is the
@@ -48,14 +48,18 @@ per unfinished year and the bills whose status changed: a minute or two out of s
 - agendas.json (data/id/<this year>/, every full run): the bills on committee agendas from yesterday to three weeks
   ahead (`agendas()`: the agenda PDFs, as text by pdftotext).
 
-Not downloaded: the co-sponsor lists, bill texts, committee minutes (PDFs).
+- minutes/<HJUD>.txt (2026-12-02): each standing committee's minutes for the year, one cumulative PDF
+  (/wp-content/uploads/sessioninfo/<year>/standingcommittees/HJUDmin.pdf, linked from the committee page) as text, for
+  the committees' roll calls (`minutes()`, states/id/minutes.py). After the statements; at most once a day each.
+
+Not downloaded: the co-sponsor lists, bill texts.
 
 data/id/incomplete says "running" during the first copy, then lists what was never downloaded (a year's list, a listed
 bill's page, the members); it is removed when nothing is missing. A request that fails where a last copy exists keeps
 that copy and doesn't count. The statements of purpose never count.
 Usage: python3 states/id/fetch.py [year]   (default: every year above; a single year leaves the marker alone)
 """
-import gzip, hashlib, html, json, os, re, shutil, subprocess, sys, tempfile, time, urllib.error, urllib.parse
+import glob, gzip, hashlib, html, json, os, re, shutil, subprocess, sys, tempfile, time, urllib.error, urllib.parse
 import urllib.request
 from collections import Counter
 from datetime import date, datetime, timedelta
@@ -416,6 +420,52 @@ def agendas():
     print(f"agendas: {len(out)} bills on {len(links)} agendas", flush=True)
 
 
+def minutes(year):
+    """Each standing committee's minutes for the year (2026-12-02; states/id/minutes.py reads the roll calls in them):
+    one cumulative PDF a committee, /wp-content/uploads/sessioninfo/<year>/standingcommittees/<CODE>min.pdf, linked from
+    the committee page (committees/<CODE>.html), saved as text in minutes/<CODE>.txt. Asked again at most once a day
+    while the year's session runs (If-Modified-Since: an unchanged file costs a 304), and once after it ends (from
+    finished_by()); minutes.json: {code: {"read", "modified"}}. Never marks the year incomplete."""
+    folder = os.path.join(DATA, str(year))
+    pages = sorted(glob.glob(os.path.join(folder, "committees", "*.html")))
+    if not pages or not PDFTOTEXT:
+        return
+    out = os.path.join(folder, "minutes")
+    os.makedirs(out, exist_ok=True)
+    index_path = os.path.join(out, "minutes.json")
+    index = load(index_path, {})
+    got = 0
+    for page in pages:
+        code = os.path.basename(page)[:-5]
+        # (The file's name is the committee's own short name, "SJ&#038;Rmin.pdf" on the page SJR.html.)
+        link = re.search(rf'href="(?:https://legislature\.idaho\.gov)?(/wp-content/uploads/sessioninfo/{year}/standingcommittees/[^"/]*?min\.pdf)"',
+                         open(page, encoding="utf-8").read(), re.I)
+        if not link:
+            continue
+        path = urllib.parse.quote(html.unescape(link.group(1)))
+        have = index.get(code) or {}
+        txt = os.path.join(out, f"{code}.txt")
+        last = have.get("read") or ""
+        if os.path.exists(txt) and (last >= TODAY.isoformat() or last >= finished_by(year)):
+            continue
+        if out_of_time():
+            break
+        body = request(path, f"{year} minutes {code}", binary=True,
+                       since=have.get("modified") if os.path.exists(txt) else None)
+        if body is NOT_MODIFIED:
+            index[code] = {**have, "read": TODAY.isoformat()}
+            continue
+        t = pdf_text(body) if body else None
+        if not t or "MINUTES" not in t:
+            continue
+        save_text(t, txt)
+        index[code] = {"read": TODAY.isoformat(), "modified": HEADERS.get("modified", "")}
+        got += 1
+    save(index, index_path)
+    if got:
+        print(f"{year} committee minutes: {got} read", flush=True)
+
+
 def texts_module():
     """states/id/texts.py, loaded by its path (this file runs as a script)."""
     import importlib.util
@@ -609,6 +659,16 @@ def main():
             if out_of_time():
                 break
             statements(year)
+        # Then the committees' minutes (their roll calls), which never hold anything back either.
+        for year in years:
+            if out_of_time():
+                break
+            try:
+                minutes(year)
+            except Refused:
+                raise
+            except Exception as e:  # noqa: BLE001
+                print(f"{year} committee minutes: failed ({type(e).__name__}: {e})", flush=True)
         if not ONLY and not out_of_time():
             try:  # the governor's veto letters, each read once by OCR (states/id/vetoes.py); never holds the run back
                 from states.id import vetoes

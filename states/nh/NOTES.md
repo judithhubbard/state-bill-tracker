@@ -90,3 +90,14 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   Senate step that day (within 2 days): 2025 98.1% of 840, 2026 98.5% of 923, 2024 84.6% (88.5%) of 962, 2023 95.8% of 684.
   Replayed with FLOOR_TODAY=2026-03-19: 54 bills on March 26. The House's report lines are dated the committee's vote and
   name a House Calendar ("HC 10 P. 4") whose session day is only in the calendar's PDF: not read yet.
+
+- **Committee votes as tallies (2026-12-02; notes/committee-votes-survey.md):** the Docket's committee report lines carry
+  the committee's vote on its recommendation ("Committee Report: Ought to Pass ... 01/22/2025 (Vote 13-0; CC)", the
+  Senate's "Committee Report: Inexpedient to Legislate, 02/13/2025, Vote 2-1"), read since then as kind "C" votes with no
+  names (members' votes are only in the Secretary of State's scanned files): an Ought to Pass report's tally carries ("P");
+  an Inexpedient to Legislate report's is a vote against the bill, turned round ("F"); interim study, rereferral and
+  "Without Recommendation" (a tie) aren't votes on the bill. The committee is the one the bill is in at the report; the
+  day is the House line's (the executive session) or, for the Senate, whose lines give the floor day, the entry day.
+  Votes (P/F): 2023 House 340/217, Senate 197/13; 2024 576/415, 541/61; 2025 524/297, 524/92; 2026 664/532, 592/98. The
+  House can overturn a report (HB 546 of 2024: Finance ITL 13-12, then passed), so data_check's "opposite of its report"
+  check now excuses "Inexpedient to Legislate" as it does ND's "not pass". `python3 test/data_check.py nh`: 0 FAIL.

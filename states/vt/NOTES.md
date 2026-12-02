@@ -146,3 +146,15 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   would give the lead time: not read). Notice Calendar lines aren't used (the action comes on a later day they don't
   name; notice to action the next House day about 68%), nor the Senate's ("Entered on Notice Calendar", no day). Check in
   January 2027 when "Action Calendar:" lines appear.
+
+- **Committee tallies from the calendars (2026-12-02; states/vt/calendars.py; notes/committee-votes-survey.md):** each
+  committee report a House or Senate Calendar prints ends with the committee's tally, "(Committee Vote: 5-3-1)" (yeas,
+  nays, absent); names aren't published. calendars.py reads only the calendars of the days the Legislature's API puts a
+  bill on a Notice Calendar (where a report first appears; about 250 a biennium), one PDF every 30.5 seconds (robots.txt's
+  30), each once, at most 4 minutes a run and only when the LegiScan job has 12 minutes left (.github/states.json), into
+  data/vt/calendars/<biennium>/. A report's committee is the "for the Committee on X" just before its tally (a bill can
+  carry several: S. 206 of 2026, Health and Welfare 5-0, Finance 4-3, Appropriations 7-0); the first calendar printing it
+  gives the day. convert.py adds them as kind "C" votes with no names; an "ought not to pass" report is turned round ("F").
+  Tested 2026-12-02 on two calendars (hc260212, sc260317; two requests): 27 of 28 tallies read (the other is a joint
+  resolution's, not a record), committees checked against the text. Bills only (joint resolutions and Proposals left
+  out). The rest come with GitHub's runs. `python3 test/data_check.py vt`: 0 FAIL.

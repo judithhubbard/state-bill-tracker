@@ -49,20 +49,20 @@ permission needed first. "Votes/session" is a rough count of committee votes on 
 
 | ST | Now | Source of names | Format | robots.txt | Votes → bill, member | Already downloaded? | Years | Effort | Value |
 |---|---|---|---|---|---|---|---|---|---|
-| AZ | none | apps.azleg.gov/api/BillStatusStandingAction/?billStatusId=&lt;BillId&gt;&committeeId=&lt;any&gt;&includeVotes=true | JSON | apps.azleg.gov "Disallow: /", but the webmaster's permission (2026-11-24) covers votes | every committee action, Ayes/Nays and `Votes[]` (LegislatorId, Party, Y/N); match by committee and ReportDate (ActionID is 0) | tallies yes (verbose detail's `StandingCommittee`, unread); names no | 2025-26 confirmed | S (+1 request a bill, 10 s) | high: every committee action is a roll call, about 2,000 bills a year |
-| TX | 7% (House, HRO) | TLO committee minutes, capitol.texas.gov/tlodocs/89R/minutes/html/C&lt;code&gt;&lt;date&gt;.HTM, listed by /Committees/MeetingsByCmte.aspx | HTML/PDF | "Disallow: /TLODOCS/" (capitals; files at lower-case /tlodocs/): the owner's call | record votes by name per bill (expected; unverified) | no | 89R and earlier | M | high: both houses, every reported bill |
+| AZ | **built 2026-12-02** (tallies now; names as the backfill runs) | apps.azleg.gov/api/BillStatusStandingAction/?billStatusId=&lt;BillId&gt;&committeeId=&lt;any&gt;&includeVotes=true | JSON | apps.azleg.gov "Disallow: /", but the webmaster's permission (2026-11-24) covers votes | every committee action, Ayes/Nays and `Votes[]` (LegislatorId, Party, Y/N); match by committee and ReportDate (ActionID is 0) | tallies yes (verbose detail's `StandingCommittee`, unread); names no | 2025-26 confirmed | S (+1 request a bill, 10 s) | high: every committee action is a roll call, about 2,000 bills a year |
+| TX | 7% (House, HRO); **the owner approved reading the minutes 2026-12-02** (not built: host unreachable from here) | TLO committee minutes, capitol.texas.gov/tlodocs/89R/minutes/html/C&lt;code&gt;&lt;date&gt;.HTM, listed by /Committees/MeetingsByCmte.aspx | HTML/PDF | "Disallow: /TLODOCS/" (capitals; files at lower-case /tlodocs/): the owner's call | record votes by name per bill (expected; unverified) | no | 89R and earlier | M | high: both houses, every reported bill |
 | FL | 40% | House vote documents via flhouse.gov loaddoc.aspx (unverified) | PDF | "Disallow: /Sections/Documents/loaddoc.aspx" | committee, day, tally | Senate PDFs and Open States yes; 2026 House tallies only | House 2024-25 named (Open States) | blocked: ask the House Clerk | high: about 1,000 House committee votes in 2026 |
 | US | tallies | House: Congress.gov meeting details' "Committee Recorded Vote" PDFs (CRPT-119-JU00-Vote001-...pdf); Senate: reports' roll-call sections on govinfo (CRPT-119srpt*) | PDF (varies; Judiciary's are scans); HTML text | docs.house.gov: none; govinfo bars only /core/, /profiles/ | House votes named "RC #1 - Vote on ... Amendment ... to HR 1071" (mostly amendments); Senate per bill in report text | House meeting details yes (meetings.py), vote PDFs no | 119th | Senate M, House L | national; many House votes are on amendments |
-| ID | none | /wp-content/uploads/sessioninfo/&lt;year&gt;/standingcommittees/&lt;CODE&gt;min.pdf (one cumulative file per committee) | PDF text | allowed (bars /wp-admin/, "/*/action~*/") | bill and motion in the paragraph; surnames to the roster; substitute motions ("HOLD H 7") turned for/against | committee pages yes, minutes no | per year (2025 checked) | M | moderate: House Judiciary 2025, 18 roll calls of 129 motions (the contested bills) |
+| ID | **built 2026-12-02** (roll calls from the minutes, all named) | /wp-content/uploads/sessioninfo/&lt;year&gt;/standingcommittees/&lt;CODE&gt;min.pdf (one cumulative file per committee) | PDF text | allowed (bars /wp-admin/, "/*/action~*/") | bill and motion in the paragraph; surnames to the roster; substitute motions ("HOLD H 7") turned for/against | committee pages yes, minutes no | per year (2025 checked) | M | moderate: House Judiciary 2025, 18 roll calls of 129 motions (the contested bills) |
 | CT | none | www.cga.ct.gov/&lt;year&gt;/TS/ committee vote tally sheets (unverified) | PDF (unverified) | /&lt;year&gt;/ allowed, "Disallow: /asp/cgabillstatus/" (NOTES) | file numbers not derivable without the barred status page (as for floor sheets) | no | - | M-L (verify from GitHub) | moderate: committees vote by roll call on every Joint Favorable report |
 | IN | none | the API's `committee-votesheet` per version -> /&lt;year&gt;/votesheets/&lt;HB1001.01.INTR.12&gt;?format=pdf -> iga.in.gov/pdf-documents/... | PDF (content unverified) | API under key terms; iga.in.gov answers programs with a script page | one sheet per bill version | listing in version records; PDFs no | 2026 seen | M after access | moderate (17th); ask IGA |
 | DC | none | LIMS `committeeMarkup[].committeeReport`: lims.dccouncil.gov/downloads/LIMS/&lt;id&gt;/Committee_Report/&lt;B26-0164&gt;-Committee_Report1.pdf | PDF (text unverified) | lims.dccouncil.gov "Disallow: /" | the report's "Committee Action and Vote" section (unverified) | links yes (LegislationDetails); PDFs no | P25-26 | M | small: 5-member committees, about 150-300 mark-ups a period (unverified) |
-| LA | 90% (House) | CommitteeVote.aspx?moi=&lt;n&gt; from bill pages | HTML | no robots.txt | already read into cvotes/ | yes | 2026 only (2025 pages have none) | S (let it finish) | the Senate reports "Without Objection": not published |
+| LA | **done 2026-12-02**: House 93%, Senate's roll calls 100% (2026) | CommitteeVote.aspx?moi=&lt;n&gt; from bill pages | HTML | no robots.txt | already read into cvotes/ | yes | 2026 only (2025 pages have none) | S (let it finish) | the Senate reports "Without Objection": not published |
 | MN | none | www.house.mn.gov/Committees/minutes/&lt;comm&gt;/&lt;id&gt;; Senate unverified | HTML | "Disallow: /Fiscal2/" only | roll calls only on request, names in the text (unverified) | no | 2023+ | M | low: mostly voice votes |
 | IL | tallies | www.ilga.gov only | - | the webmaster (2026-11-24): ftp.ilga.gov only, no roll calls | - | tallies yes | - | blocked | high (6th; about 4,750 committee votes a session) |
 | KS | none | committee minutes on kslegislature.gov /li/ | PDF behind a Cloudflare challenge | no robots.txt; the challenge turns programs away | committees don't take roll calls (fetch.py) | no | - | blocked, low | not published in practice |
-| NH | none | names only in the Secretary of State's scanned committee files, gc.nh.gov/BillHistory/SofS_Archives/&lt;yr&gt;/house/HB10H.pdf (517 pages) | scans (sheets appear handwritten; unverified) | "Crawl-delay: 11" | tallies in the Docket: "Ought to Pass ... Vote 5-0", "(Vote 18-0; RC)" | Docket yes (tallies unread) | 2023+ | tallies S; names L | names not published as data |
-| VT | none | none; calendar PDFs print "(Committee Vote: 5-3-1)" | PDF text | "Crawl-delay: 30"; /Documents/ allowed | tallies per bill | no | - | tallies S-M | not published (API has floor tallies only) |
+| NH | **tallies built 2026-12-02** (no names) | names only in the Secretary of State's scanned committee files, gc.nh.gov/BillHistory/SofS_Archives/&lt;yr&gt;/house/HB10H.pdf (517 pages) | scans (sheets appear handwritten; unverified) | "Crawl-delay: 11" | tallies in the Docket: "Ought to Pass ... Vote 5-0", "(Vote 18-0; RC)" | Docket yes (tallies unread) | 2023+ | tallies S; names L | names not published as data |
+| VT | **tallies built 2026-12-02** (no names) | none; calendar PDFs print "(Committee Vote: 5-3-1)" | PDF text | "Crawl-delay: 30"; /Documents/ allowed | tallies per bill | no | - | tallies S-M | not published (API has floor tallies only) |
 | KY | none | LRC daily scans, /record/26rs/committee_votes_House.html -> house_votes/&lt;day&gt;_comm_votes.pdf | 300 dpi scans, hand-circled votes, handwritten totals | none (404) | printed names readable; votes and totals not reliably | no | 2024-26 | L (looked into 2026-11-22, left out) | names exist but can't be read reliably |
 | DE | tallies | none: /json/CommitteeDetail/GetCommitteeReportDetail has counts only | JSON | none (302 to /404) | favorable / on its merits / unfavorable counts | yes | - | - | not published (members sign the report; the signatures aren't online) |
 | AL | none | none: ALISON's committee lines carry no roll call or tally | GraphQL JSON | no robots.txt | - | yes (history.json) | - | - | not published (reported favorably or not at all) |
@@ -129,7 +129,10 @@ by committee and ReportDate. apps.azleg.gov's robots.txt is "Disallow: /", but t
 covers "bill status, actions, votes and members" at one request every 10 seconds (states/az/NOTES.md). The verbose bill
 detail fetch_azleg.py already saves carries the tallies (`StandingCommittee`), unread. Arizona's committees take a roll call
 on every action. **S: one more call in fetch_azleg.py's read_bill() for bills with a committee tally above 0, plus
-azleg_source.py turning them into kind "C" votes.** 2023-24 stays on Open States (whether its records carry committee votes
+azleg_source.py turning them into kind "C" votes.**
+**Built 2026-12-02** (states/az/NOTES.md, "Committee votes by member"): every tallied committee action is a vote with its
+result; names fill in as fetch_azleg.py reads each bill's roll calls (about 2,000 requests, several runs). Open States'
+2023-24 records have no committee votes (2024: every vote a floor passage). 2023-24 stays on Open States (whether its records carry committee votes
 is unverified).
 
 ### Minnesota (22)
@@ -171,6 +174,7 @@ robots.txt bars only /wp-admin/ and the calendar's action~ paths. House Judiciar
 Voting in opposition: Reps. Gannon, Mathias."), 67 voice votes, and occasional "requested to be recorded as voting NAY".
 Names are surnames, matched to the committee roster; a substitute motion ("HOLD H 7") is a vote against the bill. **M; roll
 calls cover the contested bills, which matter most.**
+**Built 2026-12-02** (states/id/NOTES.md): 2025's two test committees 22 votes, 2026's six 42, all named.
 
 ### New Hampshire (41)
 Tallies only. The Docket we download writes them on each committee report ("Ought to Pass ... Vote 5-0; CC", "(Vote 18-0;
@@ -207,6 +211,9 @@ OCR for some).**
 The House's committee votes are named from CommitteeVote.aspx?moi=<n> pages (no robots.txt), already read into cvotes/, but
 only 2026's bill pages link them (2025's have floor votes only). The Senate's final committee actions are "Without
 Objection", with no names: not published. **S: let 2026's cvotes finish; nothing more to add.**
+**Done 2026-12-02:** 2026's pages were already all read (27 "considered but no motions made"); the converter now also keeps
+failed motions to report and involuntary deferrals (turned round) with their result. Split votes named: House 168 of 181,
+Senate 45 of 45 (states/la/NOTES.md).
 
 ### Alaska (48), Washington (13), Maine (42)
 Committees don't take roll calls; members sign the report with their recommendation, and those signatures are shown (kind
@@ -239,6 +246,18 @@ Committees don't take roll calls; members sign the report with their recommendat
 - **Kansas:** minutes behind a Cloudflare challenge, though committees rarely take roll calls; not worth asking.
 - **Not published (no request would help):** AL, AR, DE, MS, NC, SC, VT, WV (no names recorded); NH and KY (names only on
   handwritten scans); GA likely (check one relayed Daily Report).
+
+## Built 2026-12-02, and what's left
+
+- Built (one commit each): **Arizona** (names, as fetch_azleg.py's backfill reads each bill's roll calls), **Louisiana**
+  (failed motions and involuntary deferrals added; 2026 was already read), **Idaho** (minutes), **New Hampshire** and
+  **Vermont** (tallies only).
+- **Texas:** the owner approved reading the minutes (2026-12-02, states/tx/NOTES.md), but capitol.texas.gov refuses TLS
+  from the owner's computer, so the minutes' format couldn't be read: build it against files fetched on GitHub's runners.
+- **Congress, Senate reports:** not built. 153 Senate reports cite 119th bills (GovInfo's BILLSTATUS); three read
+  (S. Rept. 119-12, 119-146, 119-161, all Commerce) say "by voice vote, ordered ... reported": roll calls are a minority
+  (Judiciary, Finance, HSGAC print them). A reader of govinfo.gov/content/pkg/CRPT-119srpt<n>/html/ text is still M.
+- **Minnesota House minutes:** not built (low value: mostly voice votes).
 
 ## Checks still open
 

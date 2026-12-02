@@ -37,6 +37,32 @@ def roster():
     return out
 
 
+def rolls(session, by_name):
+    """Each standing committee's members, from its latest roll call of the session (2026-12-02): apps.azleg.gov's committee
+    roll calls (fetch_azleg.py's committee_votes(), data/az/azleg_api/<year>/bills/*.json "committee") name every member,
+    voting or not ("V" a vacant seat). azleg.gov's committee pages list meetings only, so there are no chairs."""
+    import glob
+    latest = {}
+    for f in glob.glob(os.path.join(P.DATA, "azleg_api", str(session), "bills", "*.json")):
+        try:
+            rec = json.load(open(f, encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        for a in rec.get("committee") or []:
+            c = a.get("Committee") or {}
+            names = [v.get("FullName") for v in a.get("Votes") or [] if v.get("Vote") != "V" and v.get("FullName")]
+            h = c.get("LegislativeBody")
+            if h in ("H", "S") and names and c.get("CommitteeName") and c.get("TypeName") != "Floor":
+                k = (h, c["CommitteeName"])
+                if (a.get("ReportDate") or "") > latest.get(k, ("",))[0]:
+                    latest[k] = (a.get("ReportDate") or "", names)
+    comms = {"S": {}, "H": {}}
+    for (h, name), (_, names) in sorted(latest.items()):
+        comms[h][committee_key(name)] = {"name": name, "chair": None, "meets": None,
+                                         "members": sorted({by_name.get(name_key(m), m) for m in names})}
+    return comms
+
+
 def build(session):
     rows = list(csv.DictReader(open(os.path.join(P.DATA, "openstates_people.csv"))))
     by_district = defaultdict(list)
@@ -70,6 +96,8 @@ def build(session):
             comms[h][committee_key(c["name"])] = {"name": c["name"], "chair": chair, "meets": c.get("meets"), "members": names}
     except (OSError, ValueError):
         pass
+    if not comms["S"] and not comms["H"]:
+        comms = rolls(session, by_name)
     leaders = {}
     for h, (name, role, _) in P.LEADERS.items():
         hit = next((p for sid, p in people.items() if sid[0] == h and p["key"] == name_key(name)), None)

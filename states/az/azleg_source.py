@@ -206,6 +206,45 @@ def _votes(rec):
     return out
 
 
+# A committee member's vote (BillStatusStandingAction): "Y" yes, "N" no, "NV" not voting, "AB" absent, "E" excused, "V" a
+# vacant seat (no member: left out).
+CODE = {"N": "N", "E": "E", "NV": "A", "AB": "A", "A": "A", "P": "A"}
+
+
+def _committee_votes(rec):
+    """Each committee's roll call on the bill (2026-12-02): [house, committee, day, ayes, nays, result, [[name, code], ...]
+    or None]. Every committee action with a tally is a vote on the bill itself, its recommendation ("DP", "DPA", "DPA/SE",
+    Rules' "C&P"/"PFC"; "... ON RECON" the vote taken again), never an amendment's: the result is the action's ("P" a
+    recommendation, "F" "FAILED"), not the count's (a committee needs a majority of its members). Names come from the roll
+    call (fetch_azleg.py's committee_votes()) when it was read and its names add up to the tally; else the tally alone."""
+    d = rec["detail"]
+    rolls = rec.get("committee") or []
+    out = []
+    for a in d.get("BillStatusAction") or []:
+        c = a.get("Committee") or {}
+        h, code = c.get("LegislativeBody"), (a.get("Action") or "").strip().upper()
+        if h not in HOUSE or c.get("TypeName") == "Floor" or c.get("CommitteeShortName") in FLOOR:
+            continue
+        ayes, nays = a.get("Ayes") or 0, a.get("Nays") or 0
+        if ayes + nays == 0 or not a.get("ReportDate"):
+            continue
+        if PASS_CODE.match(code):
+            result = "P"
+        elif code.startswith("FAIL"):
+            result = "F"
+        else:
+            continue  # ("W/D" with a count: a withdrawal, not a vote on the bill)
+        roll = next((r for r in rolls if r.get("CommitteeId") == a.get("CommitteeId") and day(r.get("ReportDate")) == day(a.get("ReportDate"))
+                     and (r.get("Action") or "").strip().upper() == code), None)
+        names = None
+        if roll and roll.get("Votes"):
+            vs = [v for v in roll["Votes"] if v.get("Vote") != "V"]
+            if sum(v.get("Vote") == "Y" for v in vs) == ayes and sum(v.get("Vote") == "N" for v in vs) == nays:
+                names = [[v.get("FullName") or "", CODE.get(v.get("Vote"), "A")] for v in vs if v.get("Vote") != "Y"]
+        out.append([h, c.get("CommitteeName") or c.get("CommitteeShortName"), day(a["ReportDate"]), ayes, nays, result, names])
+    return out
+
+
 def bill(rec, year):
     """One saved record -> an Open States-shaped bill."""
     d = rec["detail"]
@@ -222,7 +261,7 @@ def bill(rec, year):
             "classification": ["bill"] if num[:2] in ("HB", "SB") else ["concurrent resolution"],
             "actions": _actions(d), "sponsorships": spons, "votes": _votes(rec),
             "sources": [{"url": f"https://apps.azleg.gov/BillStatus/BillOverview/{d['BillId']}?SessionId={d.get('SessionId')}"}],
-            "chapter": d.get("ChapterNumber"), "_azleg": True, "_disposition": (d.get("FinalDisposition") or "").strip()}
+            "chapter": d.get("ChapterNumber"), "_azleg": True, "_cvotes": _committee_votes(rec), "_disposition": (d.get("FinalDisposition") or "").strip()}
 
 
 def bills(year):
