@@ -125,6 +125,17 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   • A person acting as a student loan servicer must obtain a license from the deputy director. ..."; HB 2563 (amends
   A.R.S. § 15-2402): its added sentences and "Amends A.R.S. § 15-2402 and 15-2403."; data_check's lead checks pass.
   Order of "What it does": the book, else the staff document, else the text.
+  **Reviewed 2026-12-02:** the pace is robots.txt's 120 seconds (the webmaster's 2026-12-01 answer offered the web
+  service's credentials, not a faster www.azleg.gov; none have arrived), in the window the staff summaries already had
+  (no added run time; get_bytes() keeps one 120-second clock for every azleg.gov request). 17 introduced texts of bills
+  no committee heard (2024-26) read as a sample: 12 leads, every one the bill's own words (checked against the page),
+  none boilerplate; no lead for a technical-correction bill and for 4 others (amendments adding only list items or
+  fragments, HB 2219 of 2024, SB 1360 of 2026; new statutes that open with a list whose first item is too long or leads
+  into its own list, SB 1339 and SB 1576 of 2026: billtext_lead's opening() gives nothing there, in every state). So
+  about 70% of the bills read get a lead. Fixed then: a citation's abbreviation was lowered by `recase()` ("102 stat.
+  2467", SB 1706 of 2024: now as written); a new statute's opening construction clause ("This chapter does not ...
+  affect any rights ...", HB 2909 of 2026) is skipped (`NOT_AFFECT`); a page the reader fails on is kept with no sections
+  and its error instead of being asked for again every run ahead of the queue. data_check az: 0 FAIL.
 - **Veto letters (2026-11-22, OCR, the owner's decision):** the governor's own copies (linked from azgovernor.gov's
   "Legislative Action Update" releases) are on mcusercontent.com, whose robots.txt is "Disallow: /" for every program,
   and azgovernor.gov's news index answers 403: not used. The Legislature keeps the same letters on www.azleg.gov, which

@@ -40,6 +40,9 @@ MARK = re.compile(r"^\s*(?:SECTION|Section|Sec\.)\s+(\d+[A-Za-z]?(?:-[\d.]*\d[A-
 STATUTE = re.compile(r"^(\d+-\d+(?:\.\d+)?[A-Z]?)\.\s+\S")
 # Uncodified sections that aren't what the bill does (their heading follows the mark).
 DEFS = re.compile(r"^In this (?:article|chapter|title|section|subsection|act)(?:, unless the context otherwise requires)?:", re.I)
+# A statute's construction clause ("This chapter does not increase or decrease or otherwise affect any rights ...", HB 2909
+# of 2026): what the bill doesn't do.
+NOT_AFFECT = re.compile(r"^(?:This|The provisions of this) (?:chapter|article|section|act) (?:does|do|shall) not ", re.I)
 BOILER_HEAD = re.compile(r"^(?:Requirements? for enactment|Effective date|Delayed effective date|Emergency|Retroactiv|"
                          r"Short title|Severability|Exemption from rulemaking|Conforming legislation|Applicability|"
                          r"Construction|Delayed repeal|Repeal|Purpose of amendments|Legislative council|Rulemaking)", re.I)
@@ -100,8 +103,8 @@ def recase(runs, lower):
         if u:
             def fix(m, x=x):
                 w = m.group(0)
-                if w.lower() not in lower:
-                    return w
+                if w.lower() not in lower or re.match(r"\.\s*\d", x[m.end():]):
+                    return w  # (and a citation's abbreviation: "102 STAT. 2467", SB 1706 of 2024, stays as written)
                 before = x[:m.start()]
                 start = re.search(r"(?:^\s*|[.!?]\s+|^\s*\(?[A-Za-z0-9]{1,2}[.)]\s*)$", before) and (first or before.strip())
                 return w.capitalize() if start else w.lower()
@@ -139,6 +142,8 @@ def sections(body):
         # (Arizona's definitions are a statute of their own: "In this article, unless the context otherwise requires:")
         if BOILER_HEAD.match(heads.get(s["num"], "")) or (s["paras"] and DEFS.match(s["paras"][0])):
             s["paras"], s["added"] = [], []
+        while s["paras"] and NOT_AFFECT.match(re.sub(r"^\([A-Za-z0-9]{1,3}\)\s*", "", s["paras"][0])):
+            s["paras"] = s["paras"][1:]  # (a construction clause first: what the statute does comes after it)
     return L.compact(secs)
 
 
@@ -223,8 +228,14 @@ def todo(newest_only=False):
 
 
 def keep(year, num, url, body):
+    """Saves a text's sections. A page the reader fails on is kept with no sections and the error (so one odd page
+    isn't asked for again every run, ahead of the rest of the queue); delete its entry to read it again."""
     cache = load(year)
-    cache[num] = {"url": url, "sections": sections(body)}
+    try:
+        cache[num] = {"url": url, "sections": sections(body)}
+    except Exception as e:
+        print(f"az bill texts: {num} of {year}: couldn't read the text ({type(e).__name__}: {e})", flush=True)
+        cache[num] = {"url": url, "sections": [], "error": f"{type(e).__name__}: {e}"[:200]}
     save(year, cache)
 
 
