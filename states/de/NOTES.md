@@ -63,3 +63,12 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   page should list between the election and January is the owner's call.
 
 - **Bills about one place (2026-12-01, states/places.py):** local charter acts, titled by subject only ("Elections"), take the town their long title names ("An act to amend the Charter of the Town of Selbyville relating to ..."; `DE_CHARTER`): 25 of 2023-26, all read. Delaware is in `LOOSE_STATES`.
+- **Veto letters (2026-12-02):** states/de/vetoes_by_hand.json (states/letters.py's by_hand()) holds HB 500 of the 153rd
+  (the FY2027 bond bill; $35 million for the Legislative Hall expansion line-item vetoed 2026-07-07), from the governor's
+  statement on news.delaware.gov (/files/2026/07/HB-500-line-item-veto-statement_final.pdf). **Not entered, for the owner:**
+  the other letters are Google Drive files (SB 63 and SB 75 of 2025, linked from news.delaware.gov/2025/08/28/
+  governor-matt-meyer-vetoes-sb-63-and-sb-75/: drive.google.com/file/d/110L_KSp0BHBPc1cIurPwwCmGsW4ovQF-/view and
+  drive.google.com/file/d/1aIj67cerQXFpZ1Kfqh1jvHCWR95JNorv/view), and Drive's robots.txt bars the file downloads
+  ("Disallow: /" past /file/'s viewer page); the four vetoes of 2026-09-30 (HB 329, HB 393, SB 231, SB 279) and HB 140 of
+  2024 (Carney) had no official copy found (news.delaware.gov's posts are press statements, not the letters; HB 282's of
+  2024 is a statement on the override). Copy each letter's text into the file by hand (text, day, url, source).

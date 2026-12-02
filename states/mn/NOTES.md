@@ -152,3 +152,6 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   2017-18's laws (Open States' file had 3 of 182). Kept in light_outcomes_<session>.json ("chapters", "specials").
 
 - **Bills about one place (2026-12-01, states/places.py):** 160 more local bills of 2023-26 placed (all read): a bare name is the city when the only other place of that name is a township ("Duluth; ...", not Duluth Township; `CITY_FIRST`), a city and township in one county count as one place (Rochester), bodies opening a title ("Duluth International Airport ..."), "Taylor Falls" for Taylors Falls; "Luverne to Pipestone" and "Alexandria Technical and Community College" left out. Left 114: colleges named for a city, "... Area" bodies, "Ramsey;" (a city and a county), grants with no place.
+- **Veto letter (2026-12-02):** the one veto of 2023-26, HF 2369 of 2023 (chapter 65, rideshare drivers), copied by hand from
+  the Legislative Reference Library's veto archive (www.leg.mn.gov/archive/vetoes/2023veto_ch65.pdf, the governor's
+  letter to the Speaker) into states/mn/vetoes_by_hand.json, read by states/letters.py's by_hand(). No veto in 2024-26.

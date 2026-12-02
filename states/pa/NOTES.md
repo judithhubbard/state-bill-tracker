@@ -85,3 +85,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   SB 153, HB 2113 / SB 1102, HB 2160 / SB 1119). Far below the bar, so Pennsylvania stays unpaired. A pairing would need the
   bills' texts (not downloaded) or, for 2025-26 only, the co-sponsorship memos' titles (2023-24's file has none); neither
   measured.
+- **Line-item veto message (2026-12-02):** HB 611 of 2023 (the General Appropriation Act; $100 million for PASS
+  scholarships vetoed), the governor's message linked from his press release of August 3, 2023 (pa.gov, robots.txt
+  allows it; a scan, read by OCR and checked by hand), kept in states/pa/vetoes_by_hand.json (states/letters.py's
+  by_hand()), shown on the law as a line-item message. No whole veto in 2023-26.
