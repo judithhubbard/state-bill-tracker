@@ -94,6 +94,48 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   book still comes first where a bill has one. Backlog on 2026-11-30: 463 documents for 2023, 594 for 2024, about 500 and
   600 for 2025 and 2026 once listed: about 2,150, some 16 days of runs at 12 runs a day. Parsed by hand 2026-11-30: 16
   documents of all four years, House and Senate, committee to transmitted.
+- **"What it does" from the bill's text (2026-12-01, the owner: "can we still do this?"):** for bills with neither a
+  Summary of Legislation entry nor a staff bill summary or fact sheet (mostly bills no committee heard),
+  `states/az/billtext.py` quotes the bill as introduced with the shared `states/billtext_lead.py` (statement of intent,
+  the opening of each new section, else the whole sentences it adds; no AI), labelled "From the bill's text as
+  introduced: ...". Address: www.azleg.gov/legtext/<56>leg/<1R|2R>/bills/<HB2001>P.htm ("P", the introduced version;
+  robots.txt, re-read 2026-12-01, allows /legtext/ at Crawl-delay 120 and disallows /DocumentsForBill.asp). Confirmed
+  from Open States' bulk files: every bill of 2023 and 2024 lists its "Introduced Version" at exactly that address (1,675
+  of 1,675 and 1,798 of 1,798); 2025-27 use the same pattern (azleg.py's resolutions() reads 2025's and 2026's from it,
+  and SB 1677 of 2025 and SB 1003 of 2027 answered); a 404 goes in azleg/texts_missing.json, asked again after a month.
+  The page is Word's HTML: added wording is `<span class=UP>` (capitals only by the style sheet), struck wording
+  `<span class=O>`, both styled by class, so `page_html()` turns them into the inline styles billtext_lead reads and
+  drops the hidden START_STATUTE markers. "Section 1." / "Sec. 2." mark the bill's sections; an uncodified section's
+  heading follows its mark ("Sec. 2. Requirements for enactment; two-thirds vote"), and boilerplate headings
+  (`BOILER_HEAD`) are left out; each statute a bill adds ("6-1802. Student loan ombudsman", then wording all added)
+  counts as a section of its own; a statute that opens "In this article, unless the context otherwise requires:" is
+  definitions and left out; "A." / "1." numbering is read as "(A)" / "(1)". Drafts sometimes type words in capitals inside
+  added wording (SB 1003 of 2027: "government mass SURVEILLANCE network"): written as the bill writes them elsewhere
+  (`recase()`; a word never in lower case, such as AHCCCS, stays). Cached as sections in data/az/<year>/leads.json (read
+  once ever: the introduced text doesn't change). **Order and budget:** azleg.py's `texts_step()` runs after
+  `summaries_step()` in the same window (SUMMARY_UNTIL, 24 minutes from azleg.py's start, so the job stays in the quick
+  lane): while staff summaries are left to read, the summaries stop `TEXT_SHARE` (2) requests early for the newest
+  session's texts (next year's prefiled bills, which have no summary until a committee hears them); once none is left,
+  texts take the whole window (about 11 a run). Newest year first; in a year the bills that went furthest, then the
+  latest acted on; a year waits until its staff documents are listed in full (2025 and 2026 weren't on 2026-12-01), and a
+  bill whose staff document is listed but unread waits for it. Need it (GitHub's copy, 2026-12-01): 2023 767, 2024 758,
+  2027 5 so far; 2025 and 2026 about 800 and 1,000 by 2023-24's share (about 65% of the bills the books don't cover).
+  Tested 2026-12-01 on four texts (five requests, robots.txt included, 120 s apart): HB 2348 and HB 2563 of 2024, SB 1677
+  of 2025, SB 1003 of 2027, e.g. HB 2348: "• The position of student loan ombudsman is established in the department.
+  • A person acting as a student loan servicer must obtain a license from the deputy director. ..."; HB 2563 (amends
+  A.R.S. § 15-2402): its added sentences and "Amends A.R.S. § 15-2402 and 15-2403."; data_check's lead checks pass.
+  Order of "What it does": the book, else the staff document, else the text.
+  **Reviewed 2026-12-02:** the pace is robots.txt's 120 seconds (the webmaster's 2026-12-01 answer offered the web
+  service's credentials, not a faster www.azleg.gov; none have arrived), in the window the staff summaries already had
+  (no added run time; get_bytes() keeps one 120-second clock for every azleg.gov request). 17 introduced texts of bills
+  no committee heard (2024-26) read as a sample: 12 leads, every one the bill's own words (checked against the page),
+  none boilerplate; no lead for a technical-correction bill and for 4 others (amendments adding only list items or
+  fragments, HB 2219 of 2024, SB 1360 of 2026; new statutes that open with a list whose first item is too long or leads
+  into its own list, SB 1339 and SB 1576 of 2026: billtext_lead's opening() gives nothing there, in every state). So
+  about 70% of the bills read get a lead. Fixed then: a citation's abbreviation was lowered by `recase()` ("102 stat.
+  2467", SB 1706 of 2024: now as written); a new statute's opening construction clause ("This chapter does not ...
+  affect any rights ...", HB 2909 of 2026) is skipped (`NOT_AFFECT`); a page the reader fails on is kept with no sections
+  and its error instead of being asked for again every run ahead of the queue. data_check az: 0 FAIL.
 - **Veto letters (2026-11-22, OCR, the owner's decision):** the governor's own copies (linked from azgovernor.gov's
   "Legislative Action Update" releases) are on mcusercontent.com, whose robots.txt is "Disallow: /" for every program,
   and azgovernor.gov's news index answers 403: not used. The Legislature keeps the same letters on www.azleg.gov, which

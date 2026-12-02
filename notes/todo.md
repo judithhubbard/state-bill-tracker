@@ -57,7 +57,8 @@ in docs/hosting.md's launch checklist.
      has it (data/az/<year>), else run fetch_azleg once there. (Checked 2026-12-01: GitHub's 12:55 UTC run got HTTP 500 for
      the 2023 and 2024 lists, sessionId 127 and 128; it retries a day later by itself. Look in the Arizona job's log on
      Dec 2 for "final dispositions from the bill list"; until then 2023-24 keep their old marks.)
-  4. Merge, checked on its own: Arizona "What it does" from bill text (agent still working).
+  4. Merge, checked on its own: Arizona "What it does" from bill text (reviewed and finished 2026-12-02 on branch
+     worktree-agent-abe0cec0533c52135; merge it).
   (Done since: the opening-day fix (states/window.py), the January schedule (on from 2027-01-04, hourly to 23:00 ET),
   rewritten bills' sponsors (H.R. 2347), "Not yours? Change where you live", the House's ground-rules line: live with
   the next publish.)
@@ -404,8 +405,10 @@ in docs/hosting.md's launch checklist.
   losses and counts each state's gaps; work through its table (local copy of 2026-12-01, older than GitHub's: no phone
   at all in HI 76 and OH 130 (both filled on GitHub since 2026-11-22?), MS 20, ND 22, DE 6, UT 6; IL 177 with no email,
   page or office and WY 93 with no page (look at GitHub's copy first); no email or form in NV 14, US 14, MS 6, DE 5, MN 5).
-- **Arizona "What it does" from bill text** (2026-12-01, the owner: do it): an agent is wiring it at the 120-second crawl
-  delay, after agendas and staff summaries, current bills first. The webmaster has since offered the Legislature's web
+- **Arizona "What it does" from bill text** (2026-12-01, the owner: do it): wired (states/az/billtext.py;
+  states/az/NOTES.md) at the 120-second crawl delay, in the staff summaries' 24-minute window, for bills no summary
+  covers (about 3,400 of 2023-27); expected done about mid-January, later once the session's agendas come first. Check
+  the Arizona job's "bill texts: ... left" log line. The webmaster has since offered the Legislature's web
   service (www.azleg.gov/xml/legservice.asmx: agendas, documents, BillsUpdated; a username and password in each request's
   SOAP header); the owner asked for credentials 2026-12-01. When they come: save them as a key file and GitHub secret,
   and move agendas, summaries and texts to the service (states/az/NOTES.md). Michigan's leads that only named the laws
