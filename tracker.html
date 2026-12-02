@@ -4710,7 +4710,9 @@ function nextSteps(b, bare = false) {
     // nobody to ask shows its decision line only.
     const tl = taList(b, side);
     // (Its contents went into a bill that isn't a law: the head says so, and the bill's own row follows.)
-    if (BF.foldOf(b) && !BF.foldOf(b).law && partHead(b)) what = "";
+    // (Or became law inside one, b.partOf: "Became law as part of AB130" is the outcome, not "Next: the Senate has to
+    // pass it. It died when the session ended.", 2026-12-02.)
+    if (((BF.foldOf(b) && !BF.foldOf(b).law) || b.partOf) && partHead(b)) what = "";
     // (Its contents became law inside a larger bill: that, and a link to it, is the outcome.)
     const head = partHead(b) || (outcome ? `<p class="t">${esc(outcome)}</p>` : "");
     if (bare) return `<div class="next nx done">${roadPic(b, b.stage <= 2)}${head || what ? `<div class="nxb">${head}${what}</div>` : ""}</div>`;
