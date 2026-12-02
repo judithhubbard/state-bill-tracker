@@ -194,10 +194,17 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   names; a motion to report that **failed** by record vote is added as its own vote with vote[7] "F" (the history keeps no
   tally for it); one that carried but matches no history tally is only counted (`MINUTES_STATS`). Names go to seats as
   the HRO's do (current session only; earlier sessions' stay "H?Name").
-  Measured 2026-12-02 on GitHub's copy after three branch runs (22 House files of May 2025 and 2023 read): 4 votes to
-  report a bill (SB 1717, SB 2620, SB 276 of 2023; SB 568 of 2025), each matching the history's committee and tally, every
-  name checked by hand against the minutes (SB 568's five absent members tied to the right seats). Coverage before (HRO
-  only): 2025 House 338 of 2,710 committee votes named (HRO), 2023 298 of 2,828; Senate 0 (and stays 0). The first full
+  Measured 2026-12-02 on GitHub's copy after four branch runs (167 House minutes of May 2023 and 2025 read, the newest
+  first): 586 votes to report a bill (55 other record votes left out; one whose names didn't number its count dropped);
+  2025: 334 of the history's House committee votes named from the minutes, 22 failed motions added ("F"), 11 that carried
+  but match no tally; 2023: 205, 2, 11. Split House committee votes naming anyone: 2025 78 of 850 (HRO only) to 209 of 872,
+  2023 51 of 614 to 99 of 616, with about a sixth of the minutes read. Every 2025 name is tied to a seat but Schatzline's
+  (no longer a member). Ten votes checked by hand against the minutes' text and the bill history's committee tally: SB 1717,
+  SB 2620, SB 276, SB 29 (9-3), SB 186, SB 2588 of 2023; SB 568, SB 2443, SB 2515 of 2025, and SB 2183 of 2025, which failed
+  5-6 in Intergovernmental Affairs on May 14 (kept as "F") and was later reported 6-5 (the history's tally): all right,
+  SB 568's five absent members tied to the right seats. Coverage before (HRO only): 2025 House 338 of 2,710 committee votes
+  named, 2023 298 of 2,828; Senate 0 (and stays 0). `python3 test/data_check.py tx`: 0 FAIL, first-committee pass rates
+  unchanged (35-41%). The first full
   copy is 595 House minutes of 2025 (January-June, all 54 committees listed) and about 400 of 2023 (196 from the first 26
   committees' lists), at roughly 25 a session a run: about two days of quick-lane runs. After that, each House
   committee's meeting list once a day while the session meets (54 pages, about 10 minutes a day) and each new minutes

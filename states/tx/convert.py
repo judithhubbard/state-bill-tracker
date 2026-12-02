@@ -430,7 +430,8 @@ def load_session(session):
     MINUTES_STATS[session] = {"H": 0, "S": 0, "named H": 0, "named S": 0, "failed": 0, "unmatched": 0}
 
     def member(name, h="H"):
-        # "Garcia, Linda" (a member's name as the House writes it) -> "L. Garcia".
+        # "Garcia, Linda" (a member's name as the House writes it) -> "L. Garcia"; "Sherman, Sr." -> "Sherman".
+        name = re.sub(r",\s*(?:Jr|Sr|II|III|IV)\.?$", "", name)
         m = re.match(r"(.+?),\s*([A-Z])[a-z]+\.?$", name)
         return floor_vote(f"{m.group(2)}. {m.group(1)}" if m else name, members if h == "H" else senators) or f"{h}?{name}"
 
