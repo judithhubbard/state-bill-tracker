@@ -247,6 +247,18 @@ Committees don't take roll calls; members sign the report with their recommendat
 - **Not published (no request would help):** AL, AR, DE, MS, NC, SC, VT, WV (no names recorded); NH and KY (names only on
   handwritten scans); GA likely (check one relayed Daily Report).
 
+## Built 2026-12-02, and what's left
+
+- Built (one commit each): **Arizona** (names, as fetch_azleg.py's backfill reads each bill's roll calls), **Louisiana**
+  (failed motions and involuntary deferrals added; 2026 was already read), **Idaho** (minutes), **New Hampshire** and
+  **Vermont** (tallies only).
+- **Texas:** the owner approved reading the minutes (2026-12-02, states/tx/NOTES.md), but capitol.texas.gov refuses TLS
+  from the owner's computer, so the minutes' format couldn't be read: build it against files fetched on GitHub's runners.
+- **Congress, Senate reports:** not built. 153 Senate reports cite 119th bills (GovInfo's BILLSTATUS); three read
+  (S. Rept. 119-12, 119-146, 119-161, all Commerce) say "by voice vote, ordered ... reported": roll calls are a minority
+  (Judiciary, Finance, HSGAC print them). A reader of govinfo.gov/content/pkg/CRPT-119srpt<n>/html/ text is still M.
+- **Minnesota House minutes:** not built (low value: mostly voice votes).
+
 ## Checks still open
 
 - AZ: whether 2023-24 (Open States) carries committee votes; whether BillStatusStandingAction covers every committee
