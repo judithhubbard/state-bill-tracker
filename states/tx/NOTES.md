@@ -168,7 +168,45 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   votes by member: notes/committee-votes-survey.md). Terms: only committee minutes (listed by /Committees/
   MeetingsByCmte.aspx, an allowed path; files at /tlodocs/<code>/minutes/html/C<cmte><YYYYMMDD><n>.HTM), at Texas's
   existing pace or slower (4 seconds apart or more), each document read once, identified as statebilltracker.org; only
-  votes on a bill's own question. **Not built yet (2026-12-02):** capitol.texas.gov refuses TLS connections from the
-  owner's computer (curl: "unexpected eof while reading", as www.cga.ct.gov does), so neither the meeting lists' nor the
-  minutes' format could be read here; the reader has to be written against files fetched from GitHub's runners (a
-  `copy-data`-style run, or a one-off download job, on a pushed branch).
+  votes on a bill's own question. capitol.texas.gov refuses TLS connections from the owner's computer (curl: "unexpected
+  eof while reading", as www.cga.ct.gov does), so the reader was written against files fetched by branch runs of
+  download.yml (its `artifact` input keeps the files read; a branch run never prunes main's caches).
+  **Built (2026-12-02): `states/tx/minutes.py`** (run by fetch.py, 6 minutes a session a run, the current and last
+  session; convert.py's committee-vote loop). Layout read on GitHub's copies:
+  - /Committees/Committees.aspx?Chamber=H lists the committees ("CmteCode=C010"; 54 House, 26 Senate in 2025);
+    /Committees/MeetingsByCmte.aspx?Leg=89&Chamber=H&CmteCode=C010 is a table (Date and Time | Hearing Notice | Minutes |
+    Witness List | Handouts | Comments) linking /tlodocs/89R/minutes/html/C0102025032015001.HTM (committee, YYYYMMDD,
+    hhmm, a sequence digit); a canceled meeting has no minutes link. Both pages take about 10-12 seconds each.
+  - **House minutes** name every record vote: "The chair moved that SB 568, as substituted, be reported favorably to the
+    full house with the recommendation that it do pass and be printed .... The motion prevailed by the following record
+    vote: Ayes: Representatives Buckley; Bernal; ...; Schoolcraft (10). Nays: None (0). Present, Not Voting: None (0).
+    Absent: Representatives Allen; Cunningham; Dutton; Leach; Talarico (5)." Names are semicolon-separated ("Johnson,
+    Ann", "Morales, Christina"; "Leo Wilson").
+  - **Senate minutes** give only tallies ("The motion carried with a record vote of 8 ayes, 2 nays, 0 present not
+    voting, and 1 absent."; read on 8 files of May 2025), which the bill histories already have, so only the House's
+    minutes are read (`HOUSES`). Calendars (C050) and Local & Consent Calendars (C380) vote on placing bills, never on
+    reporting them: skipped (`SKIP`). Interim hearings and July's special-session meetings are left out (January-June
+    of the session's year only).
+  Only a motion that a bill (HB, SB, HJR, SJR, "CSHB 12") "be reported" counts; motions on amendments, reconsideration,
+  calendars, subpoenas, adjournment and concurrent resolutions (HCR, SCR) don't. A vote is kept only when every group's
+  names number its count. convert.py puts the nays ("N"), present not voting ("B") and absent ("A") on the history's
+  committee vote whose committee and ayes-nays match (ayes stay unlisted, as everywhere), ahead of HRO's floor-report
+  names; a motion to report that **failed** by record vote is added as its own vote with vote[7] "F" (the history keeps no
+  tally for it); one that carried but matches no history tally is only counted (`MINUTES_STATS`). Names go to seats as
+  the HRO's do (current session only; earlier sessions' stay "H?Name").
+  Measured 2026-12-02 on GitHub's copy after four branch runs (167 House minutes of May 2023 and 2025 read, the newest
+  first): 586 votes to report a bill (55 other record votes left out; one whose names didn't number its count dropped);
+  2025: 334 of the history's House committee votes named from the minutes, 22 failed motions added ("F"), 11 that carried
+  but match no tally; 2023: 205, 2, 11. Split House committee votes naming anyone: 2025 78 of 850 (HRO only) to 209 of 872,
+  2023 51 of 614 to 99 of 616, with about a sixth of the minutes read. Every 2025 name is tied to a seat but Schatzline's
+  (no longer a member). Ten votes checked by hand against the minutes' text and the bill history's committee tally: SB 1717,
+  SB 2620, SB 276, SB 29 (9-3), SB 186, SB 2588 of 2023; SB 568, SB 2443, SB 2515 of 2025, and SB 2183 of 2025, which failed
+  5-6 in Intergovernmental Affairs on May 14 (kept as "F") and was later reported 6-5 (the history's tally): all right,
+  SB 568's five absent members tied to the right seats. Coverage before (HRO only): 2025 House 338 of 2,710 committee votes
+  named, 2023 298 of 2,828; Senate 0 (and stays 0). `python3 test/data_check.py tx`: 0 FAIL, first-committee pass rates
+  unchanged (35-41%). The first full
+  copy is 595 House minutes of 2025 (January-June, all 54 committees listed) and about 400 of 2023 (196 from the first 26
+  committees' lists), at roughly 25 a session a run: about two days of quick-lane runs. After that, each House
+  committee's meeting list once a day while the session meets (54 pages, about 10 minutes a day) and each new minutes
+  file once.
+  `python3 states/tx/minutes.py --show <file.htm.gz>` prints a file's text and the votes read from it.

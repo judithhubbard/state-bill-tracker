@@ -604,3 +604,6 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   **Congress, the Senate**: the roll call on reporting a bill printed in the committee's written report (S. Rept.),
   member by member, from GovInfo (states/us/committee_reports.py; 118th and 119th: 224 roll calls, 222 named; most
   reports say voice vote). The House's recorded-vote documents are PDFs: not read (states/us/NOTES.md).
+  **Texas** House: every record vote to report a bill, by name, from the House committees' minutes on capitol.texas.gov
+  (states/tx/minutes.py, the owner's approval of 2026-12-02; failed motions to report kept with vote[7] "F"); the Senate's
+  minutes give tallies only (states/tx/NOTES.md).
