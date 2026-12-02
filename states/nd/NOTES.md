@@ -134,3 +134,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   days (the next session day); consent calendar none that day, all by the next session day; messages and conference
   committees none (the converter's wording names neither). When the first report is posted (likely the evening before)
   is unverified: check in January 2027.
+- **Identical House and Senate bills: measured, none to pair (2026-12-02).** The record names no companion, and Legislative
+  Council drafts each bill once; members rarely file one in both houses. One House and one Senate bill whose short titles
+  are the only two alike: 5 in 2023, 9 in 2025; none with the same long title as filed. Read: different bills on one
+  subject (HB 1561 / SB 2380 of 2025 both became law, chapters 464 and 465, signed two weeks apart; HB 1518 / SB 2371,
+  rotary traffic islands, the House's died). Nothing is paired.
