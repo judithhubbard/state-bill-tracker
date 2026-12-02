@@ -37,3 +37,23 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   1,185 rows (posted a median 2.6 days ahead, the survey says); with FLOOR_TODAY=2026-01-01, 300 third-reading entries and
   23 concurrence entries, every one with a floor action that day or the next.
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** the second house amended it after the first passed it (its committee's "Do pass with amendments to the A-Eng. bill. (Printed B-Eng.)", or amendments adopted on its floor) and passed it, with no "concurred in ... amendments and repassed bill" since; `conf` from "refused to concur", conferees, a conference committee's report. 3 in 2023 (3 in conference: HB 2870, SB 473, HB 3242 whose report the Senate failed to adopt), 1 in 2024 (HB 4023), 1 in 2025 (HB 2670, tabled in the House). Checked from MeasureHistoryActions: HB 2870 of 2023, HB 4023 of 2024, HB 2670 of 2025.
+- **Identical House and Senate bills as one record (2026-12-02):** committees and members file the same Legislative
+  Counsel draft in both houses before the session, and the API names no companion (LCNumber is one per draft; the few
+  shared are a bill and its resolution). Summaries alone fall short (the Hawaii work's measure: identical placeholder
+  "study" bills, and two appropriations both laws): `twins()` in convert.py is states/twins.py's `same_words()` on each
+  measure's whole text as introduced, states/or/twintext.py (run by fetch.py after the veto letters, at most 4 minutes a
+  run, two seconds apart): for each possible twin (`possible()`: one House and one Senate measure of one kind whose
+  relating clause, catch line and summary as they stand now only the two share; the interim committees' "Requires the X
+  to study Y" placeholders left out) the "Introduced" PDF that MeasureDocuments names (olis.oregonlegislature.gov) is read
+  once and its words from "Relating to" on hashed (page heads "HB 2164", the draft number "LC 1553" and the boldface note
+  left out) into data/or/<session>/twins.json. A pair: the same hash, the only two, introduced within 60 days, and the
+  possible-twin key still the same (a bill amended since no longer pairs).
+  - Measured 2026-12-02: 50 random possible-twin pairs of 2022-26 (135 in all: 2023 75, 2025 54, 2024 3, 2022 2, 2026 1),
+    their introduced PDFs read here: 44 the same text, 5 different (summaries leave out amounts and details: HB 2728 / SB
+    555 of 2023, $8,000,000 and $10,000,000; HB 2525 / SB 662 of 2025, a $500 and a $2,000 credit; HB 2739 / SB 284, HJR 6 /
+    SJR 30 of 2023; HB 4087 / SB 1554 of 2026, sections 2 to 8 and 2 to 7), one unread. Only the same-text ones pair.
+  - Pairs (the texts read here, 99 of 270 possible twins; GitHub's runs read the rest): 2022 2, 2023 22, 2024 1, 2025 18,
+    2026 0; about 65 and 45 expected for 2023 and 2025. All read by title: the same proposal (HB 2404 / SB 844 of 2023,
+    camping by persons experiencing homelessness; HB 3248 / SB 666 of 2025, abortion restrictions). Every pair so far died
+    in committee (a bill that moves is amended, and its summary then differs); HB 3632 / SB 986 of 2023 (the same text,
+    one a law) were introduced more than 60 days apart and stay apart.
