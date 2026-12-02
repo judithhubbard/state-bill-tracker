@@ -37,3 +37,15 @@ def fetch(session, data):
     if missing:
         print(f"de {session}: not downloaded: {' '.join(missing)}", flush=True)
     return not missing
+
+
+# "What it does" (2026-12-02, notes/older-summaries-survey.md): the drafters' synopsis, beside the long title the records keep as their
+# summary, as the full sessions show them. The files were written before states/light.py's add_what() kept the converter's
+# texts_<session>.json, so --what downloads each session again with fetch() above (the same requests and pace as the
+# first run) and takes only that text; outcomes stay as written.
+WHAT_BESIDE = True
+
+
+def what(session, scratch):
+    from states import light as L
+    return L.rerun_texts("de", session, scratch)
