@@ -21,11 +21,22 @@ const STATE = {
   // One session a year; bills die when it adjourns.
   years: 1,
   sessionLabel: (s) => String(s),
-  // Concurrent resolutions proposing constitutional amendments aren't in the download (it reads bills only).
+  // Constitutional amendments the General Assembly refers are concurrent resolutions (HCR, SCR): adopted by two-thirds of
+  // the members of each house, they go to the voters at the next general election (even Novembers), never to the
+  // governor (Colorado Constitution, Art. XIX, Sec. 2). Since 2016 (Amendment 71) one needs 55% of the votes cast to pass,
+  // except one that only repeals; citizens' initiatives aren't here.
+  amendments: true,
+  amendmentOnce: true,
+  ballotEvenYears: true,
+  amendmentVote: "two-thirds of each house's members",
   govReach: `<a href="https://governor.colorado.gov/contact-us" target="_blank" rel="noopener" data-contact="online|governor">Contact the governor</a> · Constituent services <a class="phone" href="tel:+13038662885" data-contact="call|governor">(303) 866-2885</a>`,
 
-  // The General Assembly's bill page: "HB25-1001".
-  billUrl: (p, session = DATA.session) => `https://leg.colorado.gov/bills/${p.slice(0, 2)}${String(session).slice(2)}-${p.slice(2)}`,
+  // The General Assembly's bill page: "HB25-1001", "SB25-001" (Senate numbers have three digits: "SB25-1" is a 404),
+  // "HCR24-1002", "SCR24-003".
+  billUrl(p, session = DATA.session) {
+    const [, kind, n] = p.match(/^([A-Z]+)(\d+)$/) || [, p.slice(0, 2), p.slice(2)];
+    return `https://leg.colorado.gov/bills/${kind}${String(session).slice(2)}-${kind[0] === "S" ? n.padStart(3, "0") : n}`;
+  },
   textLinks(b) {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
     return b.vers.map((v) => link(STATE.billUrl(v.p), `${esc(v.p)}: status, text, votes, fiscal notes and summary`)).join("<br>");

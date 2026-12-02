@@ -9,7 +9,9 @@ It sets no crawl delay. One request at a time, three seconds apart: at one every
 
 For each regular session (2024, 2025, 2026; one a year, January to May):
 - The bill list (/bills/bill-search?sessions[]=2025 Regular Session&measures[]=Bill, 25 to a page): every House and
-  Senate bill with its short title, long title, subjects, sponsors and last action, into data/co/<year>/list.json.
+  Senate bill with its short title, long title, subjects, sponsors and last action, into data/co/<year>/list.json; and,
+  from the resolutions' list (measures[]=Resolution), the concurrent resolutions (HCR24-1002, SCR24-003), which propose
+  amendments to the Colorado Constitution (since 2026-12-02; joint and simple resolutions aren't kept).
 - Each bill's page (/bills/HB25-1001) parsed into data/co/<year>/bills/<HB25-1001>.json: the short title, long title,
   subjects, the summary (paragraphs as [kind, text]), prime sponsors, sponsors and co-sponsors in each house, the
   committees in each house, the history (date, chamber, action), the committee hearings (each motion, its result and
@@ -234,12 +236,19 @@ def tallies(fragment):
 
 # ---------------------------------------------------------------- bill list
 
-def bill_list(year):
+# Concurrent resolutions (HCR24-1002, SCR24-003): each proposes an amendment to the Colorado Constitution ("Submitting to
+# the registered electors of the state of Colorado an amendment to the Colorado constitution concerning ..."). They're
+# listed with the other resolutions (joint and simple: memorials, rules, days of remembrance), which aren't kept.
+CONCURRENT = re.compile(r"[HS]CR\d\d-\d+$")
+
+
+def bill_list(year, measure="Bill", keep=None):
     """{"HB25-1001": {"short": ..., "title": ..., "subjects": [...], "sponsors": [...], "lastDate": ..., "lastAction":
-    ...}} for every bill of the year's regular session, or None if a page can't be read."""
+    ...}} for every bill of the year's regular session (or every measure of another kind whose number `keep` matches),
+    or None if a page can't be read."""
     out, page_no, pages = {}, 1, 1
     while page_no <= pages:
-        q = urllib.parse.urlencode([("sessions[]", f"{year} Regular Session"), ("measures[]", "Bill"),
+        q = urllib.parse.urlencode([("sessions[]", f"{year} Regular Session"), ("measures[]", measure),
                                     ("sort", "Bill # Ascending"), ("page", page_no)])
         page = get(f"/bills/bill-search?{q}")
         if not isinstance(page, str):
@@ -252,7 +261,7 @@ def bill_list(year):
         pages = math.ceil(int(total.group(1)) / 25)
         for block in page.split('<div class="bill-result">')[1:]:
             num = re.search(r"sponsor-bill-or-resolution-tag[^>]*>\s*([A-Z]+\d\d-\d+)\s*<", block)
-            if not num:
+            if not num or keep and not keep.match(num.group(1)):
                 continue
             short = re.search(r'class="all-bills-data-heading"[^>]*>(.*?)</a>', block, re.S)
             long_ = re.search(r'LONG TITLE: </span>(.*?)</p>', block, re.S)
@@ -267,7 +276,7 @@ def bill_list(year):
                 "sponsors": [[text(n), slug(h)] for h, n in re.findall(r'href="(/legislators/[^"]+)">(.*?)</a>', block)],
                 "lastDate": mdy(ld.strip()), "lastAction": la.strip()}
         page_no += 1
-    if len(out) < int(total.group(1)):
+    if not keep and len(out) < int(total.group(1)):
         print(f"{year}: the list showed {len(out)} of {total.group(1)} bills")
     return out
 
@@ -646,17 +655,28 @@ def session(year):
     cutoff = f"{year}-06-20"
     lpath = os.path.join(folder, "list.json")
     old_list = load(lpath)
-    if final and old_list and old_list.get("asOf", "") > cutoff:
+    done = final and old_list and old_list.get("asOf", "") > cutoff
+    if done and old_list.get("resolutions"):
         listing = old_list["bills"]
     else:
-        listing = bill_list(year)
+        # (A finished year's list saved before concurrent resolutions were read, 2026-12-02, is read once more for them.)
+        listing = dict(old_list["bills"]) if done else bill_list(year)
+        res = bill_list(year, "Resolution", CONCURRENT) if listing is not None else None
         if listing is None:
             print(f"{year}: no bill list; kept the last copy", flush=True)
             if not old_list:
                 INCOMPLETE.add(f"{year}:list")
             listing = (old_list or {}).get("bills", {})
-        elif listing:
-            save(lpath, {"asOf": TODAY.isoformat(), "bills": listing})
+        elif res is None:
+            # The resolutions' list couldn't be read: the last copy's kept, and asked for again next run.
+            print(f"{year}: no list of concurrent resolutions; kept the last copy", flush=True)
+            listing.update({k: v for k, v in ((old_list or {}).get("bills") or {}).items() if CONCURRENT.match(k)})
+            if listing and not done:
+                save(lpath, {"asOf": TODAY.isoformat(), "bills": listing})
+        else:
+            listing.update(res)
+            if listing:
+                save(lpath, {"asOf": TODAY.isoformat(), "resolutions": True, "bills": listing})
     if not listing:
         print(f"{year}: no bills yet", flush=True)
         return

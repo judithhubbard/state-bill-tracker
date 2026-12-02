@@ -1,6 +1,7 @@
 """Colorado's bills (downloaded by states/co/fetch.py from leg.colorado.gov) in the shape build_data.py reads. House and
-Senate bills of each year's regular session. Concurrent resolutions, which propose constitutional amendments, aren't in
-the download (its search reads bills only).
+Senate bills of each year's regular session, and the concurrent resolutions (HCR24-1002, SCR24-003; since 2026-12-02),
+which propose amendments to the Colorado Constitution: tagged "const", adopted by two-thirds of each house (both
+presiding officers sign it, status "Adopted"), then to the voters, never the governor. Other resolutions are left out.
 
 History lines name their house and are regular: "Introduced In House - Assigned to Business Affairs & Labor + Finance"
 (the first committee; the rest are listed in order), "House Committee on Finance Refer Amended to Appropriations" (it
@@ -24,6 +25,8 @@ from states.undated import settle
 from states.lead_first import lead_first, repeats
 
 HOUSE = {"S": "Senate", "H": "House"}
+# A concurrent resolution's long title when it proposes an amendment to the state constitution (all of them, 2024-26).
+AMENDMENT = re.compile(r"Submitting to the registered electors of the state of Colorado (?:an )?amendments? to the Colorado constitution", re.I)
 CURRENT = P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)
 _PARTIES = {}
 
@@ -136,9 +139,12 @@ def load_session(session):
     texts, recs, index = {}, [], {}
     for f in sorted(files, key=lambda f: (os.path.basename(f)[0], int(re.sub(r"\D", "", os.path.basename(f).split("-")[-1]) or 0))):
         b = json.load(open(f))
-        m = re.match(r"([HS]B)\d\d-(\d+)$", b.get("number") or "")
+        m = re.match(r"([HS](?:B|CR))\d\d-(\d+)$", b.get("number") or "")
         # House bills are numbered from 1001: a shorter "HB25-104" is a stray page the site answers for a link cut short.
-        if not m or b.get("type") != "Bill" or (m.group(1) == "HB" and int(m.group(2)) < 1000):
+        if not m or m.group(1)[0] == "H" and int(m.group(2)) < 1000:
+            continue
+        amendment = m.group(1).endswith("CR")
+        if b.get("type") != ("Resolution" if amendment else "Bill") or amendment and not AMENDMENT.match(text(b.get("title"))):
             continue
         p = f"{m.group(1)}{int(m.group(2))}"
         origin = p[0]
@@ -161,7 +167,11 @@ def load_session(session):
         laws = b.get("sessionLaws") or []
         # An override needs both houses (SB 25-086: the Senate overrode the veto, the House didn't).
         overridden = {s[1] for s in steps if s[2] == "OVERRIDDEN"} >= {"S", "H"}
-        if b.get("outcome") == "signed" or status == "Became Law" or overridden:
+        if amendment:
+            # Never to the governor: adopted by two-thirds of each house (both presiding officers then sign it, status
+            # "Adopted"), it goes to the voters.
+            stage = 3 if "ENROLLED" in texts_ or status == "Adopted" else 2 if passed else None
+        elif b.get("outcome") == "signed" or status == "Became Law" or overridden:
             stage = 5
         elif b.get("outcome") == "vetoed" or "VETOED" in texts_:
             stage = 6
@@ -175,7 +185,7 @@ def load_session(session):
             stage = None
         # A bill referred to the voters (SB26-135, a TABOR question) passes both houses and goes on the ballot, not to
         # the governor: its status is "Adopted". Some referred bills are signed too (HB24-1436): those are laws here.
-        ballot = stage == 3 and status == "Adopted"
+        ballot = stage == 3 and status == "Adopted" and not amendment
         if ballot:
             steps.append((max(s[0] for s in steps if s[0]), "G", "Referred to the voters", "Referred to the voters"))
         if stage is not None and stage >= 3:
@@ -218,10 +228,17 @@ def load_session(session):
         comm_list = sorted({f"{h} · {c}" for h, c in refs})
         title = text(b.get("short")) or text(b.get("title"))
         long_title = text(b.get("title"))
+        if amendment:
+            # "Constitutional Bail Exception First Degree Murder" -> "Constitutional amendment: Bail Exception First ...";
+            # "Charitable Gaming Constitutional Amendment" -> "Constitutional amendment: Charitable Gaming".
+            rest = re.sub(r"^Constitutional\s+|\s+(?:Constitutional\s+)?Amendment$", "", title, flags=re.I)
+            title = "Constitutional amendment: " + rest
         subjects = b.get("subjects") or []
         topics = list(dict.fromkeys([P.SUBJECT_TOPICS[s] for s in subjects if s in P.SUBJECT_TOPICS] +
                                     [v for k, v in P.COMMITTEE_TOPICS.items() if any(c and c.startswith(k) for _, c in refs)] +
                                     [k for k in P.TOPIC_WORDS if P.TOPIC_WORDS[k].search(f"{title} {long_title}")]))
+        # Constitutional amendments are the concurrent resolutions, tagged here and only here.
+        topics = (["const"] if amendment else []) + [t for t in topics if t != "const"]
         first = refs[0] if refs else None
         after = texts_[texts_.index(next(t for t in texts_ if t.startswith("REFERRED TO"))):] if first else []
         left = "REPORTED" in after or bool(passed)
@@ -272,7 +289,8 @@ def load_session(session):
             if committee and not re.search(r"\bRefer\b|Postpone Indefinitely", motion, re.I):
                 continue
             against = committee and bool(re.search(r"Postpone Indefinitely", motion, re.I))
-            if not committee and not (re.match(r"Third reading$", v.get("calendar") or "", re.I) and motion.lower() == "bill"
+            if not committee and not (re.match(r"Third reading$", v.get("calendar") or "", re.I)
+                                      and re.fullmatch(r"bill|concurrent resolution|cncrnt res", motion, re.I)
                                       or re.match(r"(?:Repass|Concur|Adopt(?: ccr)?|Override)\b", motion, re.I)):
                 continue  # amendments ("Amd (h.001)", "Amend (l.008)"), "Perm", "Not concur" and other motions
             h = "H" if (v.get("house") == "house" or re.match(r"House", v.get("committee") or "")) else "S"
@@ -305,7 +323,7 @@ def load_session(session):
         action_dates = [s[0] for s in steps if s[0]]
         chapter = next((int(x["chapter"]) for x in laws if str(x.get("chapter") or "").isdigit()), None)
         rec = {
-            "nums": [p], "base": [p], "prev": earlier(session, title, b),
+            "nums": [p], "base": [p], "prev": earlier(session, text(b.get("short")) or title, b),
             # The long title ("Concerning ..."), unless it's only the short title again ("Concerning county commissioner
             # redistricting." for "County Commissioner Redistricting").
             "title": title, "summary": "" if repeats(long_title, title) else long_title,
@@ -371,7 +389,7 @@ def _titles(session):
         out = {}
         for f in glob.glob(os.path.join(folder(session), "bills", "*.json")):
             b = json.load(open(f))
-            m = re.match(r"([HS]B)\d\d-(\d+)$", b.get("number") or "")
+            m = re.match(r"([HS](?:B|CR))\d\d-(\d+)$", b.get("number") or "")
             if not m or b.get("status") == "Became Law":
                 continue  # a law isn't tried again
             out.setdefault(text(b.get("short")).lower(), []).append((f"{m.group(1)}{int(m.group(2))}", primes_of(b)))

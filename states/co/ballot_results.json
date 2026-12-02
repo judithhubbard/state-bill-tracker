@@ -1,0 +1,5 @@
+{
+ "2024:HCR1002": {"election": "2024-11-05", "result": "approved", "yes": 68.34, "source": "https://www.sos.state.co.us/pubs/elections/Results/2024/2024BiennialAbstract.pdf", "note": "Amendment I (2024): yes 2,058,063, no 953,652 (the Secretary of State's 2023-2024 Abstract of Votes Cast); needed 55%"},
+ "2024:SCR3": {"election": "2024-11-05", "result": "approved", "yes": 64.33, "source": "https://www.sos.state.co.us/pubs/elections/Results/2024/2024BiennialAbstract.pdf", "note": "Amendment J (2024): yes 1,982,200, no 1,099,228 (the Secretary of State's 2023-2024 Abstract of Votes Cast); a repeal, so a majority was enough"},
+ "2024:SCR2": {"election": "2024-11-05", "result": "rejected", "yes": 44.85, "source": "https://www.sos.state.co.us/pubs/elections/Results/2024/2024BiennialAbstract.pdf", "note": "Amendment K (2024): yes 1,293,879, no 1,591,312 (the Secretary of State's 2023-2024 Abstract of Votes Cast)"}
+}
