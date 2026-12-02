@@ -418,10 +418,34 @@ def load_session(session):
         if what:
             texts[b["BILLNO"]] = {"statement": what[0], "label": what[1]}
     recs, index = twins(session, recs, index, bills)
+    veto_messages(session, recs)
     json.dump(texts, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     _NUMS[session] = {n for r in recs for n in r["nums"]}
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
+
+
+def veto_messages(session, recs):
+    """The governor's message (states/ks/vetoes.py, from the Session Laws) on each vetoed bill (shown on a veto that
+    stands and on a law passed over it) and on each law with a line-item veto; a message letting a bill become law
+    without the signature isn't shown."""
+    from states.ks import vetoes as V
+    msgs = {}
+    for y in (session, session + 1):
+        for bill, m in V.messages(y).items():
+            msgs[(y, bill)] = m
+    for r in recs:
+        item = r["vers"][0].get("itemVeto") and r["stage"] == 5
+        day = r["keyDates"][6] or (r["keyDates"][5] if item else "")
+        if not day:
+            continue
+        m = next((msgs[(int(day[:4]), n)] for n in r["nums"] if (int(day[:4]), n) in msgs), None)
+        if not m or m["kind"] == "nosign" or (not r["keyDates"][6] and m["kind"] != "line-item"):
+            continue
+        out = {"year": int(day[:4]), "signer": P.governor_on(day), "text": m["text"]}
+        if not r["keyDates"][6]:
+            out["kind"] = "line-item"
+        r["vetoMemo"] = out
 
 
 def record(session, b, read, parties):
@@ -1139,6 +1163,8 @@ if __name__ == "__main__":
                 by[("veto stands" if r["stage"] == 6 else "overridden", r["keyDates"][6][:4])] += 1
             if r["vers"][0].get("itemVeto"):
                 by[("item vetoes", (r["keyDates"][5] or "")[:4])] += 1
+            if r.get("vetoMemo"):
+                by[("with message" if r["keyDates"][6] else "item veto with message", r["vetoMemo"]["year"])] += 1
         print(s, dict(sorted(by.items())))
         print("  governor's actions:", Counter((g["status"], g["last_date"][:4]) for g in gov.values()))
         law_api = {n for n, g in gov.items() if g["status"] in ("signed", "veto-overridden", "line-item-veto", "partial-override")}

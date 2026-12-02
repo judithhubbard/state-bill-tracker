@@ -798,6 +798,12 @@ def main():
         session_laws()
     except Exception as e:  # never holds the run back
         print(f"session laws: not read ({type(e).__name__}: {e})", flush=True)
+    try:
+        # The governor's messages the Session Laws pages list, each read once (states/ks/vetoes.py).
+        from states.ks import vetoes
+        vetoes.fetch(minutes=5)
+    except Exception as e:  # never holds the run back
+        print(f"veto messages: not read ({type(e).__name__}: {e})", flush=True)
     # Before the first copy, a run cut off without its summary leaves this, so a partial copy isn't published.
     if not ONLY and not any(name.isdigit() for name in os.listdir(DATA)):
         with open(MARKER, "w") as f:

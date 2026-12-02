@@ -143,3 +143,16 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   pairs are left apart by choose(), one signed and one vetoed (HB 2094 / SB 26, HB 2285 / SB 119, HB 2304 / SB 116 of 2023).
   With them: 2023-24 107 pairs (103 by title on this copy, which has 2023's notes for the vehicle test), bills 1,324 -> 1,320;
   2025-26 73 (70), 1,297 -> 1,294; laws and vetoes unchanged. data_check's twins line shows "named by notes".
+- **Veto messages (2026-12-02):** `states/ks/vetoes.py` reads the governor's messages from the Secretary of State's Session
+  Laws pages (sos.ks.gov; robots.txt bars only /api/, /ent/ and old Register volumes): the two index pages fetch.py already
+  keeps (session-laws.html daily, session-laws-archive.html weekly) list "Governor's Message Regarding" rows, each one clean
+  HTML page (sessionlaws/2025/Message-15-HB-2291.html; 2026's "Messages-"), read once into data/ks/vetoes/<year>/, a request
+  every 2 seconds. 112 messages (2023 21, 2024 27, 2025 27, 2026 37): whole vetoes, line-item vetoes of the budget and
+  bills let become law without the signature ("I am letting ... become law without my signature": 13, not shown: the panel
+  has no place for them). The bill is the one the closing sentence names ("I hereby veto Senate Bill 24"): 2025's
+  Message-27-SB-27 is SB 24's veto though its file name, link and heading all say SB 27. Only the reasons are kept (the
+  act's title, "Message to the Legislature", the closing "Therefore, under Article 2, Section 14(a) ... I hereby veto ...",
+  the signature and date dropped). convert.py's `veto_messages()` puts a message on every veto (shown on a veto that stands
+  and, "Became law over Governor Kelly's veto", on an override) and on each law with a line-item veto. Coverage, from the
+  index against the records: vetoes 2023 17 of 17, 2024 21 of 21, 2025 19 of 19, 2026 34 of 34; line-item vetoes 3, 3, 1, 1
+  of the same. (Checked locally with 8 of the pages; GitHub's run reads the rest.)
