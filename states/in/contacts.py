@@ -22,7 +22,7 @@ P = importlib.import_module("states.in.profile")  # "in" is a Python keyword
 C = importlib.import_module("states.in.convert")
 
 PEOPLE = "https://data.openstates.org/people/current/in.csv"
-AGENT = "statebilltracker.org (a nonprofit bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
 PHONES = {("H", "R"): [["Caucus office", "(800) 382-9841"]], ("H", "D"): [["Caucus office", "(800) 382-9842"]],
           ("S", "R"): [["Senate", "(317) 232-9400"], ["Toll-free", "(800) 382-9467"]],
           ("S", "D"): [["Senate", "(317) 232-9400"], ["Toll-free", "(800) 382-9467"]]}

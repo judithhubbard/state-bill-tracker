@@ -39,7 +39,7 @@ from states import window as W
 
 HOST = "https://data.capitol.hawaii.gov"
 DATA = os.path.normpath(os.path.join(HERE, "..", "..", "data", "hi", "capitol"))
-AGENT = "statebilltracker.org (a nonprofit bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
 DELAY = float(os.environ.get("HI_CAPITOL_DELAY") or 2.0)
 FROM = int(os.environ.get("HI_CAPITOL_FROM") or 2027)
 TODAY = date.today()

@@ -38,7 +38,7 @@ def records(session, data, P):
 # Iowa's own "Disposition of Bills" lists (two pages, the same as states/ia/fetch.py's read_lists()) give each bill's last
 # action ("Signed by Governor. ..."). Read only on GitHub (legis.iowa.gov's bot check; never from the owner's computer).
 SITE = "https://www.legis.iowa.gov"
-AGENT = "statebilltracker.org (a nonprofit bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
 
 
 def dispositions(session, data):

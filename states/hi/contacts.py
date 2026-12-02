@@ -52,7 +52,7 @@ def committees(session):
 
 
 PAR = "https://lrb.hawaii.gov/par/current-legislature/"
-AGENT = "statebilltracker.org (a nonprofit bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
 DIRECTORY = os.path.join(P.DATA, "par_directory.json")
 
 

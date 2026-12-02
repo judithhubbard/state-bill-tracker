@@ -25,7 +25,7 @@ from states import legiscan_convert as L
 from states.ok import profile as P
 
 PEOPLE = "https://data.openstates.org/people/current/ok.csv"
-AGENT = "statebilltracker.org (a nonprofit bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
 OFFICE = "State Capitol, 2300 N. Lincoln Blvd., Oklahoma City"
 
 

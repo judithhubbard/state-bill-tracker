@@ -21,7 +21,7 @@ from collections import defaultdict
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from states.nh import profile as P
 
-AGENT = "statebilltracker.org (a nonprofit bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
 SENATE = "https://gc.nh.gov/rsa/html/LXIII/662/662-3.htm"
 HOUSE = "https://gc.nh.gov/rsa/html/LXIII/662/662-5.htm"
 COUNTIES = {"Belknap": 1, "Carroll": 2, "Cheshire": 3, "Coos": 4, "Grafton": 5, "Hillsborough": 6, "Merrimack": 7,

@@ -80,7 +80,7 @@ from states import window as W
 
 SITE = "https://ndlegis.gov"
 DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "nd"))
-AGENT = "statebilltracker.org (a nonprofit bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
 TODAY = date.today()
 ONLY = int(sys.argv[1]) if len(sys.argv) > 1 else None
 # The shared window (states/window.py): the 68th Legislative Assembly (2023) until 2029; never earlier, since

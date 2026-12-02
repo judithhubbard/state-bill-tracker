@@ -15,7 +15,7 @@
 
 const ORIGIN = "https://www.legis.ga.gov";
 const PREFIX = "/api/document/";
-const AGENT = "statebilltracker.org (a nonprofit bill tracker; contact via github.com/judithhubbard)";
+const AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)";
 const MAX_BYTES = 30 * 1024 * 1024; // the largest Daily Report seen is under 2 MB
 const MAX_REDIRECTS = 3;
 

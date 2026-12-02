@@ -29,7 +29,7 @@ from states import legiscan_convert as L
 from states import window as W
 from states.me import profile as P
 
-AGENT = "statebilltracker.org (a nonprofit bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
 PATH = os.path.join(P.DATA, "summaries.json")
 GAP = 1.5
 AMEND = re.compile(r'\b(Committee|House|Senate) Amendment "(\w+)" \(([HS])-(\d+)\)')

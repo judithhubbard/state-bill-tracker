@@ -27,7 +27,7 @@ from states import legiscan_convert as L
 from states.vt import profile as P
 
 PEOPLE = "https://data.openstates.org/people/current/vt.csv"
-AGENT = "statebilltracker.org (a nonprofit bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
 OFFICE = "State House, 115 State Street, Montpelier"
 
 

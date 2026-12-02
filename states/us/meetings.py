@@ -28,7 +28,7 @@ from states.us import convert as C  # noqa: E402
 DATA = os.path.normpath(os.path.join(HERE, "..", "..", "data", "us"))
 PATH = os.path.join(DATA, "meetings.json")
 API = "https://api.congress.gov/v3"
-AGENT = "statebilltracker.org (a nonprofit bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
 LOOKBACK = 21    # days of updates listed each run
 KEEP = 30        # days a past meeting is kept
 NOW = datetime.now(timezone.utc)

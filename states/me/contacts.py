@@ -27,7 +27,7 @@ from states import legiscan_convert as L
 from states.me import profile as P
 
 PEOPLE = "https://data.openstates.org/people/current/me.csv"
-AGENT = "statebilltracker.org (a nonprofit bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
 OFFICE = "State House, Augusta"
 # Senators listed with their caucus office's shared line (Democrats 287-1515, Republicans 287-1505).
 CAUCUS = {"(207) 287-1515", "(207) 287-1505"}

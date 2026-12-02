@@ -33,7 +33,7 @@ import json, os, re, statistics, sys, time, urllib.error, urllib.parse, urllib.r
 from datetime import date, datetime, timedelta
 
 API = "https://v3.openstates.org"
-AGENT = "statebilltracker.org (a nonprofit bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
 KEEP = os.environ.get("OPENSTATES_CHECK_DIR", ".openstates-check")
 LAG_LOOK, LAG_FAIL = 3, 7  # days our newest action is behind Open States'
 RATIO_LOOK, RATIO_FAIL = 0.90, 0.80  # today's ratio against the state's own recent median

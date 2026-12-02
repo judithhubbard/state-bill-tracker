@@ -25,7 +25,7 @@ from states import legiscan_convert as L
 from states.ri import profile as P
 
 PEOPLE = "https://data.openstates.org/people/current/ri.csv"
-AGENT = "statebilltracker.org (a nonprofit bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
 OFFICE = "State House, 82 Smith Street, Providence"
 
 

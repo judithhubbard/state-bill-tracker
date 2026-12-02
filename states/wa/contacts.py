@@ -18,7 +18,7 @@ from fetch_contacts import committee_key, name_key
 from states.wa import profile as P
 
 SITE = "https://leg.wa.gov"
-AGENT = "statebilltracker.org (a nonprofit bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
 PARTY = {"D": "Democratic", "R": "Republican", "I": "Independent"}
 FIND = "https://app.leg.wa.gov/districtfinder"
 

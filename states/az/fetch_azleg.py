@@ -36,7 +36,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from states.az import profile as P
 
 API = "https://apps.azleg.gov/api"
-AGENT = "statebilltracker.org (a nonprofit bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
 DELAY = 10.0  # the terms granted: one request every 10 seconds, never faster
 FIRST = 2025  # the 57th Legislature (2025-26) on; 2023-24 stay Open States'
 ROOT = os.path.join(P.DATA, "azleg_api")

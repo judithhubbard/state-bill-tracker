@@ -36,7 +36,7 @@ from states import window as W
 
 API = "https://sdlegislature.gov/api/"
 DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "sd"))
-AGENT = "statebilltracker.org (a nonprofit bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
 YEAR = date.today().year
 FIRST = int(sys.argv[1]) if len(sys.argv) > 1 else W.first_year()
 START = time.time()

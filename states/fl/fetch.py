@@ -110,7 +110,7 @@ from states import window as W
 SENATE = "https://www.flsenate.gov"
 HOUSE = "https://www.flhouse.gov"
 DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "fl"))
-AGENT = "statebilltracker.org (a nonprofit bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
 TODAY = date.today()
 YEAR = TODAY.year
 ONLY = int(sys.argv[1]) if len(sys.argv) > 1 else None

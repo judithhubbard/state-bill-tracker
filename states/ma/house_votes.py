@@ -25,7 +25,7 @@ house_rollcalls.json: {"years": {"2025": {"read": day, "bytes": n}}, "calls": {"
 import json, os, re, shutil, subprocess, time, urllib.request
 from datetime import date
 
-AGENT = "statebilltracker.org (a nonprofit bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
 SITE = "https://malegislature.gov/Journal/House"
 ENTRY = re.compile(r"(?<!\S)([YNXP])\s+(\S+(?: \S+)*?)(?=\s{2,}|\s*$)")
 

@@ -22,7 +22,7 @@ from states.dc import profile as P
 
 API = "https://api.github.com/repos/DCCouncil/law-xml/contents/us/dc/council/periods/{period}/{kind}"
 RAW = "https://raw.githubusercontent.com/DCCouncil/law-xml/main/us/dc/council/periods/{period}/{kind}/{name}"
-AGENT = "statebilltracker.org (a nonprofit bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
 FOLDER = os.path.join(P.DATA, "lawxml")
 EVERY = 20 * 3600
 

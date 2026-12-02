@@ -20,7 +20,7 @@ import html, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 from datetime import datetime, timezone
 
 INDEX = "https://legislativeupdates.scstatehouse.gov/api/BillSummaryIndex/{}"
-AGENT = "statebilltracker.org (a nonprofit bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
 DELAY = 3
 LAST = [0.0]
 

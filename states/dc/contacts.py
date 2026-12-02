@@ -24,7 +24,7 @@ from states.dc import convert as C
 from states.dc import profile as P
 
 SITE = "https://dccouncil.gov"
-AGENT = "Mozilla/5.0 (compatible; statebilltracker.org; a nonprofit bill tracker)"
+AGENT = "Mozilla/5.0 (compatible; statebilltracker.org; a free, nonpartisan bill tracker)"
 FOLDER = os.path.join(P.DATA, "members")
 EVERY = 20 * 3600
 

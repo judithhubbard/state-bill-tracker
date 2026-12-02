@@ -31,7 +31,7 @@ from states import legiscan_convert as L
 from states import window as W
 from states.me import profile as P
 
-AGENT = "statebilltracker.org (a nonprofit bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
 PAGE = "https://legislature.maine.gov/legis/bills/display_ps.asp?LD={ld}&snum={snum}"
 # When a finished session's bill page says nothing of the outcome (LD 25, 2205 and 2210 of 2023-24: no governor's action,
 # no chapter, no final disposition), the Law and Legislative Reference Library's legislative history of the bill does:

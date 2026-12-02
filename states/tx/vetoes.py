@@ -23,7 +23,7 @@ from states import letters as L
 from states.tx import profile as P
 
 SITE = "https://gov.texas.gov"
-AGENT = "statebilltracker.org (a nonprofit bill tracker)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker)"
 # The legislative statements' list (eight posts a page: /P8, /P16 ...), where each 2021 veto has its post; and posts
 # elsewhere that link a session's proclamations (the 2025 scans are linked only from the special session's announcement).
 CATEGORY = f"{SITE}/news/category/legislative"

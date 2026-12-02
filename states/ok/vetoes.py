@@ -13,7 +13,7 @@ import os, sys, time, urllib.request
 from datetime import date
 
 DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "ok"))
-AGENT = "statebilltracker.org (a nonprofit bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
 PAGES = {2026: "https://oklahoma.gov/governor/newsroom/newsroom/2026-veto-page.html"}
 
 

@@ -25,7 +25,7 @@ from states.az import summaries as S
 API = "https://v3.openstates.org"
 PEOPLE = "https://data.openstates.org/people/current/az.csv"
 DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "az"))
-AGENT = "statebilltracker.org (a nonprofit bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
 YEAR = date.today().year
 INCOMPLETE = []
 

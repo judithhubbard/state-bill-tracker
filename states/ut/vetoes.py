@@ -25,7 +25,7 @@ from states import letters as L
 from states import window as W
 
 DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "ut"))
-AGENT = "statebilltracker.org (a nonprofit bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
 GOV_MEDIA = "https://governor.utah.gov/wp-json/wp/v2/media?search=veto&per_page=100&_fields=date,source_url"
 TODAY = date.today().isoformat()
 KINDS = {"GVETO": "absolute", "GOVLVETO": "line-item"}

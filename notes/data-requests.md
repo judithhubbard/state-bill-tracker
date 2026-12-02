@@ -27,7 +27,7 @@ mentions sending one, add it here the same day. (Filled in 2026-11-30 from the s
 
 ## Drafts not yet in the doc
 
-**Alabama (drafted 2026-12-02, not sent).** To websupport@al-legislature.gov. Subject: Automated access to alaleg.gov/graphql for a nonprofit bill tracker
+**Alabama (drafted 2026-12-02, not sent).** To websupport@al-legislature.gov. Subject: Automated access to alaleg.gov/graphql for a free, nonpartisan bill tracker
 
 > Hello,
 >

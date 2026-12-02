@@ -96,7 +96,7 @@ def kept(st):
     return settle
 
 
-AGENT = "statebilltracker.org (a nonprofit bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
 
 
 def get(url, pause=1.0, tries=4, binary=False):

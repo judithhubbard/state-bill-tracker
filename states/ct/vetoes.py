@@ -26,7 +26,7 @@ from states import letters as L
 from states.ct import profile as P
 
 BASE = "https://portal.ct.gov/governor/-/media/office-of-the-governor/bill-notifications"
-AGENT = "statebilltracker.org (a nonprofit bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
 FOLDER = os.path.join(P.DATA, "vetoes")
 TODAY = datetime.now(ZoneInfo(P.TIMEZONE)).date().isoformat()
 

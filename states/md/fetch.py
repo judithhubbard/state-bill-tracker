@@ -29,7 +29,7 @@ from states import window as W
 
 SITE = "https://mgaleg.maryland.gov"
 DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "md"))
-AGENT = "statebilltracker.org (a nonprofit bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
 TODAY = date.today()
 INCOMPLETE = []
 START = time.time()

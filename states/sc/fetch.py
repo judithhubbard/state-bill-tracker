@@ -90,7 +90,7 @@ from states import letters as L
 
 SITE = "https://www.scstatehouse.gov"
 DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "sc"))
-AGENT = "statebilltracker.org (a nonprofit bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
 TODAY = date.today()
 ONLY = int(sys.argv[1]) if len(sys.argv) > 1 else None
 FIRST_SESSION = 125 + (W.first_session() - 2023) // 2  # the shared window (states/window.py): 2023-24 until 2029

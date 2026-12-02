@@ -100,7 +100,7 @@ from states import window as W
 
 SITE = "https://gc.nh.gov"
 DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "nh"))
-AGENT = "statebilltracker.org (a nonprofit bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
 TODAY = date.today()
 # Files with a session year in each row: {name: (columns, the session year's column)}.
 BY_YEAR = {"LSRs": (39, 0), "Docket": (7, 0), "LsrSponsors": (5, 0), "LsrsOnly": (8, 3),

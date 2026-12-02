@@ -21,7 +21,7 @@ from states.mi import profile as P
 SERVICE = "https://legislature.mi.gov/litwebservices/litwebservices.asmx"
 NS = "http://www.legislature.mi.gov/LITWebServices/"
 PEOPLE = "https://data.openstates.org/people/current/mi.csv"
-AGENT = "statebilltracker.org (a nonprofit bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
 
 
 def call(op, body=""):

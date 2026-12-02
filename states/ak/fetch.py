@@ -44,7 +44,7 @@ from states import window as W
 API = "https://www.akleg.gov/publicservice/basis/"
 SITE = "https://www.akleg.gov"
 DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "ak"))
-AGENT = "statebilltracker.org (a nonprofit bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
 TODAY = date.today()
 CURRENT = 34 + (TODAY.year - 2025) // 2  # the 34th Legislature is 2025-2026
 # The shared window's Legislatures (states/window.py: from the 33rd, 2023-24, until 2029), the current one first.

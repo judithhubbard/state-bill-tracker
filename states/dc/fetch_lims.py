@@ -30,7 +30,7 @@ from states import window as W
 from states.dc import profile as P
 
 API = "https://lims.dccouncil.gov/api/v2/PublicData"
-AGENT = "statebilltracker.org (a nonprofit bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
 DELAY = 3.0
 ROOT = os.path.join(P.DATA, "lims")
 # The run's time limit (FETCH_MINUTES, from the workflow): stop a few minutes early with what's read so far saved.

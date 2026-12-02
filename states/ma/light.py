@@ -55,7 +55,7 @@ API = "https://malegislature.gov/api"
 # to the House an amendment", "returned to Senate with amendment, see S3106" (2021-22). A bill the court never acted on again
 # died there.)
 AMEND = r"recommendation of amendment|Governor returned\b.*\bamendment"
-AGENT = "statebilltracker.org (a nonprofit bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
 
 
 def _get(url, max_time=300):

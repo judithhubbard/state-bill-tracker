@@ -28,7 +28,7 @@ NS = "{http://WSLWebServices.leg.wa.gov/}"
 FIRST = int(sys.argv[1]) if len(sys.argv) > 1 else 2021
 TODAY = datetime.now(ZoneInfo(P.TIMEZONE)).date()
 CURRENT = P.session_of(TODAY.year)
-AGENT = "statebilltracker.org (a nonprofit bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
 
 
 def call(service, op, **params):

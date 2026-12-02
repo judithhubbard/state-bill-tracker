@@ -30,7 +30,7 @@ from states import window as W
 API = "https://glen.le.utah.gov"
 SITE = "https://le.utah.gov"
 DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "ut"))
-AGENT = "statebilltracker.org (a nonprofit bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
 YEAR = date.today().year
 # The shared window (states/window.py), the current session first; from November, next year's general session first of
 # all (its bills are numbered from early December: 2026's first on 2025-12-02), read once its bill list has a bill.

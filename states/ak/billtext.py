@@ -21,7 +21,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from states import billtext_lead as L
 from states.ak import convert as C, profile as P
 
-AGENT = "statebilltracker.org (a nonprofit bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
 PAUSE = 5
 MARK = re.compile(r"^\s*\*\s*(?:Section|Sec\.)\s+(\d+[A-Za-z]?)\.\s*")
 U_ON, U_OFF = "\x01", "\x02"
