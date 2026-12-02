@@ -139,3 +139,11 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   A redo of the light history on GitHub (light-history.yml with redo) pairs them through the converter (states/LIGHT.md).
 
 - **Older years left at the governor's desk, settled (2026-11-30):** 2016: HB 306, line items vetoed, Acts chapter 134 (by hand). states/ky/light.py's settle(), kept in states/ky/light_outcomes_<session>.json (states/light_settle.py; states/LIGHT.md).
+- **Floor calendars (2026-12-02; convert.py's `floor_lines()`, read by `agendas()` through states/floorcal.py's
+  `named()`).** The bill pages already downloaded say "posted for passage in the Regular (or Consent) Orders of the Day for
+  Thursday, March 26 2026", mostly a day ahead (3-4 days over weekends). The line names no house: the bill's house is
+  followed as record() does. The bill's latest such day in a house counts unless a later line takes it off ("taken from
+  the Orders of the Day", recommitted, re-referred). Measured on every line, a vote (passed, adopted, defeated, 3rd reading)
+  that day (within 2 days): Senate 91.4% (92.2%) in 2026, 98.1% (99.0%) in 2025, 99.6% (100%) in 2024: votes set for the
+  day; House 52.7% (76.7%), 54.2% (75.0%), 48.0% (72.1%): the House passes many over and keeps them, so its entries are
+  "listed". Replayed with FLOOR_TODAY=2026-03-26: 12 bills.
