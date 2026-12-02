@@ -1035,13 +1035,29 @@ def agendas(session):
     out = {}
     if archive(session):
         return out
+    from states import floorcal
+    since = floorcal.since(P.TIMEZONE)
     for k, b in bills(session).items():
-        for s in steps_current(session, b):
+        st = steps_current(session, b)
+        for s in st:
             if s["step"] == "hearing" and s["t"][:10] >= today and s["comm"]:
                 entry = [f"{HOUSE.get(s['h'], '')} {s['comm']}".strip(), s["t"][:19]]
                 if entry not in out.setdefault(k, []):
                     out[k].append(entry)
-    return out
+        # Floor calendars (states/floorcal.py): "(H) Scheduled for 2nd Reading" / "3rd Reading", whose time is the floor
+        # session's, entered a day or more ahead (states/mt/NOTES.md); the latest per house, unless a later step there
+        # comes before that day.
+        # (A scheduled line's own time is its floor session's; most are entered the day before, which a replay,
+        # FLOOR_TODAY, takes as its day.)
+        floorcal.named(out, k, [(before(s["d"]) if s["step"] == "scheduled" else s["d"], HOUSE[s["h"]],
+                                 s["d"] if s["step"] == "scheduled" else "", s["step"] != "scheduled")
+                                for s in st if s["h"] in HOUSE and s["d"]], since, floorcal.replay())
+    return {k: v for k, v in out.items() if v}
+
+
+def before(day):
+    """The ISO day before an ISO day."""
+    return date.fromordinal(date.fromisoformat(day).toordinal() - 1).isoformat()
 
 
 def parties(session, recs):

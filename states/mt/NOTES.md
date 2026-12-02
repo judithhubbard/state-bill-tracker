@@ -133,3 +133,12 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   archive's step is a "be not concurred in" or "do not pass" motion; a few whose groups don't add up. Checked by hand
   against the journal text: HB 2's second reading (March 22, absentees Nicol aye, Fern no), HB 403's third reading,
   SB 30's failed third reading in the House, HB 301's reverted motion and HB 127 in the Senate (all March 22).
+- **Floor calendars (2026-12-02; convert.py's `agendas()`).** No new download: the current system's statuses "(H)
+  Scheduled for 2nd Reading" / "(S) Scheduled for 3rd Reading" carry the floor session's time as their timeStamp ("13:00"
+  for most). The latest per house is a vote set for that day (states/floorcal.py's `named()`), unless a later step in
+  that house comes before it. Measured on 2025 (4,091 such statuses): another step in that house on the day named 99.9%.
+  Entered ahead: ordering every 2025 status by its id (the order they were entered) and taking the latest day of the
+  ordinary statuses entered before each "Scheduled" one, 84% were entered a day or more before their floor day (1 day
+  69%, 2-4 days 14%), 10% the same day. A replay (FLOOR_TODAY) takes the day before the floor day as the line's own.
+  Only the current system (2025 on); the archive's sessions (2023) aren't upcoming. Check in January 2027 that the
+  statuses reach the API ahead of the day and whether a postponement changes them.
