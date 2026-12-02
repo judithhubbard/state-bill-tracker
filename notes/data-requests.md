@@ -19,7 +19,7 @@ mentions sending one, add it here the same day. (Filled in 2026-11-30 from the s
 | Maine | Casey Milligan, Legislative Information Office | LawMakerWeb bill status | 2026-11-24 | none recorded |
 | Vermont | IT@leg.state.vt.us | an API key | 2026-11-24 | 2026-11-30: the owner has the key (legislature.vermont.gov/api/v1/, "Authorization: Bearer <key>"; ~/.vt_api_key, secret VT_API_KEY). Terms, if any came with it: states/vt/NOTES.md |
 | South Carolina | the Legislative Services Agency's website form (scstatehouse.gov/contact.php, "send us a message") | permission to keep reading roll calls (/votehistory, newly disallowed in robots.txt), new ones only, a request every few seconds | 2026-12-01 (the owner, through the form) | none yet: follow up about Dec 15 |
-| Alabama | websupport@al-legislature.gov (alaleg.gov's Support page) | access for a program to alaleg.gov/graphql (403 since the new site, 2026-12-02), or another feed of bill status, history, roll calls, members and agendas | drafted 2026-12-02, not sent (draft below) | |
+| Alabama | websupport@al-legislature.gov (alaleg.gov's Support page) | access for a program to alaleg.gov/graphql (403 since the new site, 2026-12-02), or another feed of bill status, history, roll calls, members and agendas | sent 2026-12-02 by the owner (text below) | |
 | Indiana | apitoken.request@iga.in.gov | an API token | 2026-11-01 | key received (api-keys-status memory) |
 | Virginia | lis@dlas.virginia.gov (LIS API) | an API key | not sent: the API's terms say personal, non-commercial use; the owner chose likely floor votes instead (2026-11-22) | |
 | North Carolina | | | not sent: the owner chose not to write (2026-11-01) | |
@@ -27,7 +27,7 @@ mentions sending one, add it here the same day. (Filled in 2026-11-30 from the s
 
 ## Drafts not yet in the doc
 
-**Alabama (drafted 2026-12-02, not sent).** To websupport@al-legislature.gov. Subject: Automated access to alaleg.gov/graphql for a free, nonpartisan bill tracker
+**Alabama (sent 2026-12-02 by the owner, from statebilltracker@gmail.com).** To websupport@al-legislature.gov. Subject: Automated access to alaleg.gov/graphql for a free, nonpartisan bill tracker
 
 > Hello,
 >

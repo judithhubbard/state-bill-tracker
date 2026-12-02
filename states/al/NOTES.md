@@ -142,6 +142,6 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
     1, so the Download step fails, last_checked isn't renewed, and check_site.py's freshness() reports Alabama after two
     days (the page's "the daily update is behind" notice shows too, from then).
   - Asked: websupport@al-legislature.gov (the site's Support page: "For technical support please contact ...") for
-    permission and the endpoint's address for programs, or another feed: drafted 2026-12-02, not sent (notes/data-requests.md).
+    permission and the endpoint's address for programs, or another feed: sent 2026-12-02 (notes/data-requests.md).
     When an answer allows it: change ENDPOINT in fetch.py (and tools/accuracy/al.py), and check the queries' field names
     still answer (the new site may have renamed some), then a full run of 2026 to compare with the saved copy.
