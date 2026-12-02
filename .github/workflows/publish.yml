@@ -680,3 +680,23 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: python3 tools/prune_caches.py contacts-audit- "contacts-audit-${{ github.run_id }}"
+
+      # A sample of bills on the LIVE site against each legislature's own record now (tools/accuracy_check.py; readers in
+      # tools/accuracy/<st>.py): about 8 bills a state (the most starred, ones that moved this week, random ones), read
+      # from each legislature's server the way its download reads it, at its pace; the LegiScan states compare every bill
+      # with the master list the download saved (no queries). Any "different" stage, a starred bill missing, or more than
+      # 2 stale bills in a state fails the run; the table goes to the run's summary. About 5 minutes.
+      - name: Check bills against each legislature's own record
+        id: accuracy
+        if: ${{ always() && (github.event.schedule == '50 10 * * *' || inputs.checks) }}
+        timeout-minutes: 15
+        env:
+          NYSENATE_API_KEY: ${{ secrets.NYSENATE_API_KEY }}
+          UTAH_API_TOKEN: ${{ secrets.UTAH_API_TOKEN }}
+          INDIANA_API_KEY: ${{ secrets.INDIANA_API_KEY }}
+          KANSAS_API_KEY: ${{ secrets.KANSAS_API_KEY }}
+          DC_LIMS_KEY: ${{ secrets.DC_LIMS_KEY }}
+          VT_API_KEY: ${{ secrets.VT_API_KEY }}
+          CONGRESS_API_KEY: ${{ secrets.CONGRESS_API_KEY }}
+          GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
+        run: python3 tools/accuracy_check.py
