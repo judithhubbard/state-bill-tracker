@@ -285,9 +285,10 @@ const BillFacts = (() => {
     const k = f.stage;
     const set = (f.up ? T.prefiled : null) || (k <= 2 ? (f.alive ? T.live : T.final) : f.current ? T.live : T.final) || T.live || {};
     const long = (i) => (set.long || [])[i] || ["In committee", "Awaiting a floor vote", "Passed one house", PB, "", "Became law", "Vetoed"][i];
-    if (k === 0 && f.up) return (T.prefiled?.long || [])[0] || "Prefiled";
     if (f.partOf && k <= 3) return `Passed as part of ${f.partOf}`;
+    // (Ended comes before "Prefiled": Virginia's bills continued to the next session and then left in committee there.)
     if (k <= 2 && f.ended) return f.ended;
+    if (k === 0 && f.up) return (T.prefiled?.long || [])[0] || "Prefiled";
     if (k === 0) {
       const c = f.comm ? ` in the ${commPlain(f.comm)} Committee` : "";
       if (!f.alive && f.carried) return `Carried over to ${f.carried}${c}`;

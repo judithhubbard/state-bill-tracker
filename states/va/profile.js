@@ -120,10 +120,35 @@ const STATE = {
   findReps: "https://whosmy.virginiageneralassembly.gov/",
   // A bill keeps its number through both houses (HB1 goes to the Senate as HB1).
   oneNumber: true,
-  // Once the session is over: dead, unless a committee continued it to next year's session.
+  // Once the session is over: dead, unless a committee continued it to next year's session. Not when that session's
+  // committee then left it in committee (November: "Left in Committee Rules", 207 bills of 2026 on 2026-11-17: carried()),
+  // nor on the next session's own page (its records repeat the line: continued into this session, not out of it).
   continuedTo(b) {
-    const cont = b.vers.flatMap((v) => v.actions).map(([, t]) => t.match(/Continued to (?:next session|(\d{4}))/i)).find(Boolean);
-    return cont ? +(cont[1] || DATA.session + 1) : null;
+    const c = STATE.carried(b);
+    if (!c || c.left) return null;
+    const year = +(c.line[1].match(/Continued to (\d{4})/i) || [])[1] || +c.line[0].slice(0, 4) + 1;
+    return year > DATA.session ? year : null;
+  },
+  // The version's last "Continued to ..." line ([day, text]) and the "Left in ..." line after it, if any ({line, left}).
+  carried(b) {
+    for (const v of b.vers || []) {
+      const a = v.actions || [], i = a.findLastIndex(([, t]) => /^Continued to (?:next session|\d{4})/i.test(t));
+      if (i >= 0) return { line: a[i], left: a.slice(i + 1).find(([, t]) => /^Left in /.test(t)) || null };
+    }
+    return null;
+  },
+  // A bill continued to the next session that the committee then left there (Virginia's committees meet in November and
+  // December to dispose of continued bills): ended, whatever the session's dates say.
+  endedNote(b) {
+    const c = STATE.carried(b);
+    if (!c || !c.left || b.stage > 2) return null;
+    const comm = c.left[1].replace(/^Left in (?:Committee )?/, "").replace(/\s*\(.*$/, "");
+    const year = +(c.line[1].match(/Continued to (\d{4})/i) || [])[1] || +c.line[0].slice(0, 4) + 1;
+    return {
+      status: b.stage === 2 && b.passedIn ? `Passed the ${b.passedIn}; left in committee` : "Left in committee",
+      when: `Continued to ${year}, then left in the ${comm} Committee on ${fmtDate(c.left[0])}.`,
+      tail: "That ends it.",
+    };
   },
   diesAfterFloor: (y2, b) => (b && STATE.continuedTo(b) ? `It was continued to the ${STATE.continuedTo(b)} session, where it can be taken up again.`
     : "It died when the session ended."),

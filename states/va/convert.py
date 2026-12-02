@@ -17,7 +17,7 @@ the voters (Constitution of Virginia, Art. XII, sec. 1). The bill that puts the 
 bill, signed by the governor.
 """
 import csv, glob, io, json, math, os, re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
@@ -139,6 +139,41 @@ def decode(desc, comms):
     if re.match(r"Stricken (?:at|by) (?:the )?request of (?:the )?Patron", d, re.I):
         return "ENACTING CLAUSE STRICKEN"
     return re.sub(r"\s+", " ", d)
+
+
+# BILLS.CSV's latest actions, read when HISTORY.CSV stops short of them (2026-12-02): LIS stopped updating HISTORY.CSV in
+# the summer of 2026 (newest lines: 2026, June 29; 2027, March 11) while BILLS.CSV stayed current, so the 207 bills
+# continued to 2027 that the House's committees left in committee on 2026-11-17 ("Left in Committee Rules") still showed
+# as continued, and 2027's prefiled
+# bills since September had no history at all. Each of a bill's last House, Senate, conference and governor's actions dated
+# after its history's last line becomes a line (in its house), decided as history lines are. "Continued from last session"
+# isn't one: it's BILLS.CSV's marker for a carried-over bill, never in the history (dated in the summer after the session);
+# nor "Floor offered" (paperwork: HB 20 of 2026, a law, "Floor offered" on 2026-11-02).
+LAST_ACTIONS = (("Last_house_action", "Last_house_action_date", "H"), ("Last_senate_action", "Last_senate_action_date", "S"),
+                ("Last_conference_action", "Last_conference_action_date", ""),
+                ("Last_governor_action", "Last_governor_action_date", ""))
+NEWER = defaultdict(Counter)  # session -> {kind of line: bills it was added to}, for the checks and the notes
+
+
+def newer_lines(b, last):
+    """[(day, house, text)]: b's BILLS.CSV last actions dated after last (its history's newest day), oldest first."""
+    out = []
+    for col, day, house in LAST_ACTIONS:
+        text, d = re.sub(r"\s+", " ", b.get(col) or "").strip(), iso(b.get(day))
+        if text and d and d > last and not re.match(r"Continued from last session$|(?:Floor|Committee) offered$", text, re.I):
+            out.append((d, house, text))
+    return sorted(out, key=lambda x: x[0])
+
+
+def source_checks(loaded):
+    """For test/data_check.py: the bills given BILLS.CSV's newer last actions (newer_lines()), by kind of line (LOOK: while
+    HISTORY.CSV lags, these are the only lines its bills get; once LIS updates it again, the counts fall to about 0)."""
+    out = []
+    for s in sorted(loaded):
+        if NEWER.get(s):
+            kinds = ", ".join(f"{n}× {k}" for k, n in NEWER[s].most_common(6))
+            out.append(("LOOK", f"{s}: {sum(NEWER[s].values())} lines from BILLS.CSV newer than HISTORY.CSV's last ({kinds})"))
+    return out
 
 
 def resolution_stage(b, acts):
@@ -344,6 +379,7 @@ def load_session(session):
         return seat_of.get(mid) or f"{mid[:1]}?{names.get(mid, mid)}"
 
     recs, index = [], {}
+    NEWER[session] = Counter()
     for p, b in sorted(bills.items(), key=lambda kv: (kv[0][:2], int(re.sub(r"\D", "", kv[0]) or 0))):
         acts, votes = [], []
         for h in hist[p]:
@@ -372,6 +408,10 @@ def load_session(session):
                 votes.append([vhouse, "C" if cm else "F", comm, d,
                               sum(v == "Y" for _, v in roll), sum(v == "N" for _, v in roll),
                               [[member(m), VOTE_CODE.get(v, v)] for m, v in roll if v != "Y"]])
+        # (BILLS.CSV's newer actions, when the history stops before them: newer_lines().)
+        for d, house, text in newer_lines(b, max((a[0] for a in acts), default="")):
+            acts.append((d, house, decode(text, comms), text))
+            NEWER[session][re.sub(r"\s*\(.*|\s+\d.*", "", text)[:40]] += 1
         stage = stage_of(b, acts, live)
         texts = [t for _, _, t, _ in acts]
         passed = {h for _, h, t, _ in acts if t.startswith("PASSED")}
