@@ -39,8 +39,8 @@ data/us/incomplete lists what was never downloaded (a Congress's zip, the member
 missing. A list that fails where a last copy exists keeps that copy.
 Usage: python3 states/us/fetch.py [--votes-minutes N] [congress ...]   (default: the 117th to the current one)
 """
-import json, os, re, sys, time, urllib.error, urllib.request, xml.etree.ElementTree as ET, zipfile
-from datetime import date, datetime, timezone
+import glob, json, os, re, sys, time, urllib.error, urllib.request, xml.etree.ElementTree as ET, zipfile
+from datetime import date, datetime, timedelta, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", ".."))
@@ -190,6 +190,98 @@ def bills(congress):
     print(f"{congress}: {n} bills changed since the zips ({len(upd)} kept in updates/)")
 
 
+API = "https://api.congress.gov/v3"
+API_DAYS = 21  # actions newer than GovInfo's file are fetched for bills whose latest action is this recent
+
+
+def api_get(path, k, **q):
+    """The Congress.gov API's JSON answer (the key in the X-Api-Key header, never in the address); None on failure."""
+    q = {"format": "json", **q}
+    url = f"{API}/{path}?" + "&".join(f"{a}={b}" for a, b in q.items())
+    for n in range(3):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": AGENT, "X-Api-Key": k})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return None
+        except Exception:  # noqa: BLE001
+            pass
+        time.sleep(5 * (n + 1))
+    return None
+
+
+def recent(congress):
+    """Actions GovInfo's files don't have yet (2026-12-02). GovInfo adds a day's actions the next day, and over a weekend
+    up to four days later (H.R. 2347 of the 119th: the House's final vote of Dec 1 was missing the next day), while the
+    Congress.gov API (the Library of Congress's, the same records) has them within hours. Each run lists the bills the API
+    changed since the last run (`apiSince`), and for each whose latest action is new and under API_DAYS old reads its
+    actions into data/us/<congress>/api/<BILLSTATUS file>.json; convert.py's raw_bills() uses them in place of the file's
+    actions while they reach a later day than the file's. Files over 60 days old are removed. Never holds the run back."""
+    from states.us import meetings  # its key(): CONGRESS_API_KEY or ~/.congress_api_key
+    k = meetings.key()
+    if not k:
+        print("recent actions: no Congress.gov API key (CONGRESS_API_KEY or ~/.congress_api_key); skipped")
+        return
+    folder = os.path.join(DATA, str(congress), "api")
+    os.makedirs(folder, exist_ok=True)
+    st = state(congress)
+    start = datetime.now(timezone.utc)
+    since = st.get("apiSince") or (start - timedelta(days=API_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    cutoff = (start.date() - timedelta(days=API_DAYS)).isoformat()
+    seen = st.setdefault("apiLatest", {})
+    listed = fetched = 0
+    offset = 0
+    while True:
+        d = api_get(f"bill/{congress}", k, fromDateTime=since, sort="updateDate+asc", limit=250, offset=offset)
+        if d is None:
+            print(f"recent actions: the bill list failed at {offset}; next run starts from {since} again")
+            save_state(congress, st)
+            return
+        page = d.get("bills", [])
+        for b in page:
+            t = (b.get("type") or "").lower()
+            la = b.get("latestAction") or {}
+            if t not in TYPES or (la.get("actionDate") or "") < cutoff:
+                continue
+            listed += 1
+            f = f"BILLSTATUS-{congress}{t}{b['number']}.xml"
+            mark = f"{la.get('actionDate')} {la.get('actionTime', '')} {la.get('text', '')}"
+            path = os.path.join(folder, f[:-4] + ".json")
+            if seen.get(f) == mark and os.path.exists(path):
+                continue
+            acts, off = [], 0
+            while True:
+                a = api_get(f"bill/{congress}/{t}/{b['number']}/actions", k, limit=250, offset=off)
+                if a is None:
+                    acts = None
+                    break
+                acts += a.get("actions", [])
+                if len(a.get("actions", [])) < 250:
+                    break
+                off += 250
+            if acts is None:
+                continue
+            save(path, json.dumps({"fetched": start.isoformat(), "latest": la, "actions": acts}).encode())
+            seen[f] = mark
+            fetched += 1
+            time.sleep(0.4)
+        if len(page) < 250:
+            break
+        offset += 250
+        time.sleep(0.4)
+    # Read from a little before this run started, so a bill changed while the list was read isn't missed.
+    st["apiSince"] = (start - timedelta(minutes=15)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    old = time.time() - 60 * 86400
+    for p in glob.glob(os.path.join(folder, "*.json")):
+        if os.path.getmtime(p) < old:
+            os.remove(p)
+            seen.pop(os.path.basename(p)[:-5] + ".xml", None)
+    save_state(congress, st)
+    print(f"{congress}: recent actions from the Congress.gov API: {listed} bills changed since {since}, {fetched} read")
+
+
 def votes(deadline):
     """Each bill's own roll calls, member by member, one request a second, until the deadline."""
     n = left = 0
@@ -306,6 +398,11 @@ def main():
     os.makedirs(DATA, exist_ok=True)
     for congress in CONGRESSES:
         bills(congress)
+    try:  # never holds the run back
+        if max(C.CONGRESSES) in CONGRESSES:
+            recent(max(C.CONGRESSES))
+    except Exception as e:  # noqa: BLE001
+        print(f"recent actions: failed ({type(e).__name__}: {e})")
     members()
     try:  # never holds the run back
         vetoes()

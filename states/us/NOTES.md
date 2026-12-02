@@ -121,6 +121,19 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   committees' member votes. issues_site.py reads every two-letter folder, so it counts Congress among the states (a "Congress"
   row in each issue's table, and in the "N states" and bill counts; not on the tile maps, which only have states): to be
   kept out for now (an owner's decision; not changed here).
+- **Recent actions from the Congress.gov API (2026-12-02, the owner):** GovInfo's BILLSTATUS files show a day's actions
+  the next day, usually by about 12:00 UTC, and a Thursday's or Friday's up to four days later (measured 2026-12-02: of
+  449 bills with an action since November 1, all through November 30 were in the files, none of December 1's 21). H.R.
+  2347's final House vote (Dec 1, 249-176, roll 332) was still "House votes next" on the site the next morning, and the
+  accuracy check, reading the same files, agreed. fetch.py's `recent()` lists the bills the API changed since the last
+  run (`apiSince` in state.json, 15 minutes of overlap; the first run 21 days back), and for each whose latest action is
+  new (`apiLatest`) and under 21 days old reads its actions (bill/<congress>/<type>/<n>/actions, 250 a page) into
+  data/us/<congress>/api/<BILLSTATUS file>.json; convert.py's `newer_actions()` puts them in place of the file's
+  `<actions>` (same fields, recorded votes included, so votes() fetches the new roll calls) only while they reach a later
+  day, so the file's own actions return once GovInfo catches up. Files over 60 days old are removed. Current Congress
+  only; titles, summaries, cosponsors and laws stay GovInfo's. About 170 bills over two quiet days, a request each. The
+  key is CONGRESS_API_KEY (as meetings.py); without it the step is skipped. tools/accuracy/us.py reads the API's
+  actions too, so a site a day behind shows as "stale".
 - **Committee meetings (2026-11-22):** `states/us/meetings.py` (run after contacts.py in states.json, never failing the
   download) reads the Congress.gov API's committee meetings (api.congress.gov/v3/committee-meeting/<congress>/<house|senate>)
   with a free api.data.gov key: the environment's CONGRESS_API_KEY (the GitHub secret of that name, to be added by the owner)

@@ -1,7 +1,10 @@
 """Congress: the Government Publishing Office's BILLSTATUS file for one bill (govinfo.gov's bulk data, the same files
-states/us/fetch.py reads, one at a time instead of the Congress's zip): one request a bill. Its actions are the
+states/us/fetch.py reads, one at a time instead of the Congress's zip): one request a bill. With a Congress.gov API key
+(CONGRESS_API_KEY or ~/.congress_api_key) the actions come from the API instead, a second request (2026-12-02): GovInfo's
+files show an action a day or more late, so checking against them alone missed a site a day behind (H.R. 2347's final
+House vote of Dec 1). Its actions are the
 Library of Congress's and each chamber's floor lines (some days listed twice); its "laws" names a public law."""
-import re
+import json, os, re
 import xml.etree.ElementTree as ET
 
 PACE = 1.0
@@ -17,6 +20,33 @@ ROUTINE = re.compile(r"^Motion to reconsider laid on the table|^Message on Senat
 
 def congress(session):
     return (int(session) - 1789) // 2 + 1
+
+
+def api_key():
+    k = os.environ.get("CONGRESS_API_KEY", "").strip()
+    path = os.path.expanduser("~/.congress_api_key")
+    if not k and os.path.exists(path):
+        k = open(path).read().strip()
+    return k
+
+
+def api_lines(c, t, n, ctx):
+    """[[date, text]] from the Congress.gov API, oldest last as the file lists them; None without a key or on failure."""
+    k = api_key()
+    if not k:
+        return None
+    out, off = [], 0
+    try:
+        while True:
+            d = json.loads(ctx.get(f"https://api.congress.gov/v3/bill/{c}/{t}/{n}/actions?format=json&limit=250&offset={off}",
+                                   headers={"X-Api-Key": k}))
+            acts = d.get("actions", [])
+            out += [[a.get("actionDate") or "", (a.get("text") or "").strip()] for a in acts]
+            if len(acts) < 250:
+                return out
+            off += 250
+    except Exception:  # noqa: BLE001
+        return None
 
 
 def official(session, num, ctx):
@@ -35,8 +65,13 @@ def official(session, num, ctx):
     if bill is None:
         return None
     lines = [[a.findtext("actionDate") or "", (a.findtext("text") or "").strip()] for a in bill.findall("actions/item")]
+    newer = api_lines(c, t, n, ctx)
+    if newer and max(d for d, _ in newer) >= max([d for d, _ in lines] or [""]):
+        lines = newer
     stage = None
     if bill.findall("laws/item"):
+        stage = 5
+    elif any(re.match(r"Became (?:Public|Private) Law", w) for _, w in lines):
         stage = 5
     elif any(re.match(r"Vetoed by President|Pocket Vetoed", w) for _, w in lines) and \
             not any("over veto" in w.lower() or "objections of the president" in w.lower() and "agreed" in w.lower() for _, w in lines):
