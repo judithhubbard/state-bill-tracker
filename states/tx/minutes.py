@@ -10,7 +10,8 @@ Each committee's meetings are listed by /Committees/MeetingsByCmte.aspx?Leg=<89>
 allowed path); its minutes are /tlodocs/<89R>/minutes/html/C<cmte><YYYYMMDD><hhmm><n>.HTM. The committees themselves are
 listed by /Committees/Committees.aspx?Chamber=<H|S> (codes "C010" ...). Read here:
 - the committee lists, once a week for the current session, once for an earlier one;
-- each committee's meeting list, once a day for the current session, once (then monthly) for an earlier one;
+- each committee's meeting list, once a day while the session meets (else weekly), monthly for an earlier one (at most
+  half a run's time: the pages take about 10 seconds each);
 - each minutes file of a meeting held while the regular session met (January to July of its year: interim hearings
   vote on no bills), once; a file that answers 404 is asked again a week later.
 Minutes are kept as received, gzipped (minutes/<name>.htm.gz), so a better reader needs no download; minutes/state.json
@@ -93,6 +94,8 @@ def main(year, minutes=8, current=True):
     st.setdefault("meetings", {})   # "H:C010" -> {"read": t, "files": [...]}
     st.setdefault("missing", {})    # file name -> when it last answered 404
     end = time.time() + minutes * 60
+    half = time.time() + minutes * 30  # the lists take at most half a run's time, so minutes come every run
+    meeting = time.localtime().tm_year == year and time.localtime().tm_mon <= 7  # the session meets: lists daily
     leg = code[:2]
     asked = got = 0
 
@@ -137,9 +140,9 @@ def main(year, minutes=8, current=True):
         for c in (st["lists"].get(ch) or {}).get("codes", []):
             key = f"{ch}:{c}"
             have = st["meetings"].get(key) or {}
-            if "files" in have and not due(have.get("read"), DAY if current else 30 * DAY):
+            if "files" in have and not due(have.get("read"), (DAY if meeting else 7 * DAY) if current else 30 * DAY):
                 continue
-            if time.time() > end:
+            if time.time() > half:
                 break
             s, page = get(f"/Committees/MeetingsByCmte.aspx?Leg={leg}&Chamber={ch}&CmteCode={c}")
             asked += 1
