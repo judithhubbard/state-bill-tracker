@@ -108,50 +108,78 @@ def raw_bills(congress):
                 continue
             if b is None or b.findtext("type") not in PREFIX:
                 continue
-            newer_actions(congress, n, b)
+            newer_parts(congress, n, b)
             yield PREFIX[b.findtext("type")] + b.findtext("number"), b
     finally:
         for z in zips.values():
             z.close()
 
 
-def newer_actions(congress, name, b):
-    """Puts in the Congress.gov API's actions (fetch.py's recent(): data/us/<congress>/api/<file>.json) in place of the
-    file's when they reach a later day: GovInfo's files take a day or more to show an action (2026-12-02). Same fields,
-    the same records; the file's own actions come back once GovInfo catches up."""
+def newer_parts(congress, name, b):
+    """Puts in the Congress.gov API's newer copies (fetch.py's recent(): data/us/<congress>/api/<file>.json), the same
+    records in the same fields, where GovInfo's file is behind (2026-12-02: it shows a day's changes a day or more late):
+    the actions while they reach a later day than the file's; the cosponsors and CRS summaries while the API's copy is
+    newer than the file's own updateDate. The file's own parts come back once GovInfo catches up."""
     path = os.path.join(folder(congress), "api", name[:-4] + ".json")
     if not os.path.exists(path):
         return
     try:
-        api = json.load(open(path)).get("actions") or []
+        rec = json.load(open(path))
     except (OSError, ValueError):
         return
+
+    def swap(tag, new):
+        old = b.find(tag)
+        if old is not None:
+            b.remove(old)
+        b.append(new)
+
+    api = rec.get("actions") or []
     acts = b.find("actions")
     ours = max((a.findtext("actionDate") or "" for a in (acts if acts is not None else [])), default="")
-    if not api or max(a.get("actionDate") or "" for a in api) <= ours:
+    if api and max(a.get("actionDate") or "" for a in api) > ours:
+        new = ET.Element("actions")
+        for a in api:  # newest first, as the file lists them
+            it = ET.SubElement(new, "item")
+            for tag, val in (("actionDate", a.get("actionDate")), ("actionTime", a.get("actionTime")),
+                             ("actionCode", a.get("actionCode")), ("type", a.get("type")), ("text", a.get("text"))):
+                if val is not None:
+                    ET.SubElement(it, tag).text = str(val)
+            ss = ET.SubElement(it, "sourceSystem")
+            ET.SubElement(ss, "name").text = (a.get("sourceSystem") or {}).get("name") or ""
+            if a.get("committees"):
+                cs = ET.SubElement(it, "committees")
+                for c in a["committees"]:
+                    ET.SubElement(ET.SubElement(cs, "item"), "name").text = c.get("name") or ""
+            if a.get("recordedVotes"):
+                rv = ET.SubElement(it, "recordedVotes")
+                for v in a["recordedVotes"]:
+                    e = ET.SubElement(rv, "recordedVote")
+                    for tag in ("chamber", "rollNumber", "url", "sessionNumber", "date"):
+                        ET.SubElement(e, tag).text = str(v.get(tag) or "")
+        swap("actions", new)
+
+    # Cosponsors and summaries: only when the API's copy is newer than the whole file.
+    if not rec.get("updateDate") or rec["updateDate"] <= (b.findtext("updateDate") or ""):
         return
-    new = ET.Element("actions")
-    for a in api:  # newest first, as the file lists them
-        it = ET.SubElement(new, "item")
-        for tag, val in (("actionDate", a.get("actionDate")), ("actionTime", a.get("actionTime")),
-                         ("actionCode", a.get("actionCode")), ("type", a.get("type")), ("text", a.get("text"))):
-            if val is not None:
-                ET.SubElement(it, tag).text = str(val)
-        ss = ET.SubElement(it, "sourceSystem")
-        ET.SubElement(ss, "name").text = (a.get("sourceSystem") or {}).get("name") or ""
-        if a.get("committees"):
-            cs = ET.SubElement(it, "committees")
-            for c in a["committees"]:
-                ET.SubElement(ET.SubElement(cs, "item"), "name").text = c.get("name") or ""
-        if a.get("recordedVotes"):
-            rv = ET.SubElement(it, "recordedVotes")
-            for v in a["recordedVotes"]:
-                e = ET.SubElement(rv, "recordedVote")
-                for tag in ("chamber", "rollNumber", "url", "sessionNumber", "date"):
-                    ET.SubElement(e, tag).text = str(v.get(tag) or "")
-    if acts is not None:
-        b.remove(acts)
-    b.append(new)
+    if "cosponsors" in rec:
+        new = ET.Element("cosponsors")
+        for c in rec["cosponsors"]:
+            it = ET.SubElement(new, "item")
+            for tag in ("bioguideId", "fullName", "firstName", "middleName", "lastName", "party", "state", "district",
+                        "sponsorshipDate", "isOriginalCosponsor", "sponsorshipWithdrawnDate"):
+                v = c.get(tag)
+                if v is not None:
+                    ET.SubElement(it, tag).text = ("True" if v else "False") if isinstance(v, bool) else str(v)
+        swap("cosponsors", new)
+    if rec.get("summaries"):
+        new = ET.Element("summaries")
+        for x in rec["summaries"]:
+            it = ET.SubElement(new, "summary")
+            for tag in ("versionCode", "actionDate", "actionDesc", "updateDate", "text"):
+                if x.get(tag) is not None:
+                    ET.SubElement(it, tag).text = str(x[tag])
+        swap("summaries", new)
 
 
 def actions(b):

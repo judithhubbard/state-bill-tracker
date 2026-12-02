@@ -191,6 +191,7 @@ def bills(congress):
 
 
 API = "https://api.congress.gov/v3"
+API_MINUTES = 15  # a run's time for it; the rest waits for the next run
 API_DAYS = 21  # actions newer than GovInfo's file are fetched for bills whose latest action is this recent
 
 
@@ -212,13 +213,29 @@ def api_get(path, k, **q):
     return None
 
 
+def api_all(path, field, k):
+    """Every item of a list answer (250 a page), or None if a page failed."""
+    out, off = [], 0
+    while True:
+        a = api_get(path, k, limit=250, offset=off)
+        if a is None:
+            return None
+        items = a.get(field, [])
+        out += items
+        if len(items) < 250:
+            return out
+        off += 250
+        time.sleep(0.4)
+
+
 def recent(congress):
     """Actions GovInfo's files don't have yet (2026-12-02). GovInfo adds a day's actions the next day, and over a weekend
     up to four days later (H.R. 2347 of the 119th: the House's final vote of Dec 1 was missing the next day), while the
     Congress.gov API (the Library of Congress's, the same records) has them within hours. Each run lists the bills the API
     changed since the last run (`apiSince`), and for each whose latest action is new and under API_DAYS old reads its
-    actions into data/us/<congress>/api/<BILLSTATUS file>.json; convert.py's raw_bills() uses them in place of the file's
-    actions while they reach a later day than the file's. Files over 60 days old are removed. Never holds the run back."""
+    actions into data/us/<congress>/api/<BILLSTATUS file>.json, and for each whose updateDate changed (a cosponsor, a CRS
+    summary) its cosponsors and summaries; convert.py's newer_actions() uses the actions while they reach a later day than
+    the file's, and the cosponsors and summaries while they were read after the file's own updateDate. Files over 60 days old are removed. Never holds the run back."""
     from states.us import meetings  # its key(): CONGRESS_API_KEY or ~/.congress_api_key
     k = meetings.key()
     if not k:
@@ -233,6 +250,8 @@ def recent(congress):
     seen = st.setdefault("apiLatest", {})
     listed = fetched = 0
     offset = 0
+    stopped, last_done = False, ""
+    budget = time.time() + API_MINUTES * 60
     while True:
         d = api_get(f"bill/{congress}", k, fromDateTime=since, sort="updateDate+asc", limit=250, offset=offset)
         if d is None:
@@ -243,43 +262,61 @@ def recent(congress):
         for b in page:
             t = (b.get("type") or "").lower()
             la = b.get("latestAction") or {}
-            if t not in TYPES or (la.get("actionDate") or "") < cutoff:
+            if t not in TYPES:
                 continue
+            if time.time() > budget:  # the rest next run, from the last bill read (the list is in updateDate order)
+                stopped = True
+                break
             listed += 1
+            last_done = b.get("updateDate") or last_done
             f = f"BILLSTATUS-{congress}{t}{b['number']}.xml"
             mark = f"{la.get('actionDate')} {la.get('actionTime', '')} {la.get('text', '')}"
             path = os.path.join(folder, f[:-4] + ".json")
-            if seen.get(f) == mark and os.path.exists(path):
+            have = {}
+            if os.path.exists(path):
+                try:
+                    have = json.load(open(path))
+                except ValueError:
+                    have = {}
+            # Actions only for a recent latest action (an old bill's cosponsor or summary doesn't need them).
+            new_action = (la.get("actionDate") or "") >= cutoff and (seen.get(f) != mark or "actions" not in have)
+            new_details = (have.get("updateDate") or "") != (b.get("updateDate") or "") or "cosponsors" not in have
+            if not new_action and not new_details:
                 continue
-            acts, off = [], 0
-            while True:
-                a = api_get(f"bill/{congress}/{t}/{b['number']}/actions", k, limit=250, offset=off)
-                if a is None:
-                    acts = None
+            rec = dict(have)
+            base = f"bill/{congress}/{t}/{b['number']}"
+            parts = (["actions"] if new_action else []) + (["cosponsors", "summaries"] if new_details else [])
+            ok = True
+            for part in parts:
+                got = api_all(f"{base}/{part}", part, k)
+                if got is None:
+                    ok = False
                     break
-                acts += a.get("actions", [])
-                if len(a.get("actions", [])) < 250:
-                    break
-                off += 250
-            if acts is None:
+                rec[part] = got
+            if not ok:
                 continue
-            save(path, json.dumps({"fetched": start.isoformat(), "latest": la, "actions": acts}).encode())
-            seen[f] = mark
+            rec.update(fetched=start.isoformat(), latest=la, updateDate=b.get("updateDate") or "")
+            save(path, json.dumps(rec).encode())
+            if new_action:
+                seen[f] = mark
             fetched += 1
             time.sleep(0.4)
-        if len(page) < 250:
+        if stopped or len(page) < 250:
             break
         offset += 250
         time.sleep(0.4)
-    # Read from a little before this run started, so a bill changed while the list was read isn't missed.
-    st["apiSince"] = (start - timedelta(minutes=15)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    # Read from a little before this run started, so a bill changed while the list was read isn't missed; or, when the
+    # run's time ran out, from the last bill read.
+    st["apiSince"] = last_done.replace("+00:00", "Z") if stopped and last_done else \
+        (start - timedelta(minutes=15)).strftime("%Y-%m-%dT%H:%M:%SZ")
     old = time.time() - 60 * 86400
     for p in glob.glob(os.path.join(folder, "*.json")):
         if os.path.getmtime(p) < old:
             os.remove(p)
             seen.pop(os.path.basename(p)[:-5] + ".xml", None)
     save_state(congress, st)
-    print(f"{congress}: recent actions from the Congress.gov API: {listed} bills changed since {since}, {fetched} read")
+    print(f"{congress}: recent actions from the Congress.gov API: {listed} bills changed since {since}, {fetched} read"
+          + (" (time's up: the rest next run)" if stopped else ""))
 
 
 def votes(deadline):

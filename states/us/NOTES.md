@@ -131,7 +131,10 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   data/us/<congress>/api/<BILLSTATUS file>.json; convert.py's `newer_actions()` puts them in place of the file's
   `<actions>` (same fields, recorded votes included, so votes() fetches the new roll calls) only while they reach a later
   day, so the file's own actions return once GovInfo catches up. Files over 60 days old are removed. Current Congress
-  only; titles, summaries, cosponsors and laws stay GovInfo's. About 170 bills over two quiet days, a request each. The
+  only. Also each changed bill's cosponsors and CRS summaries (any bill the API lists as updated, old or new; used while the
+  API's updateDate is later than the file's: on 2026-12-02, 99 of 250 changed bills had newer cosponsor counts, 16 newer
+  summaries); titles and laws stay GovInfo's. A run spends at most 15 minutes on it (`API_MINUTES`) and resumes from the
+  last bill read; about 70 bills change every two hours (300 a day). About 170 bills over two quiet days, a request each. The
   key is CONGRESS_API_KEY (as meetings.py); without it the step is skipped. tools/accuracy/us.py reads the API's
   actions too, so a site a day behind shows as "stale".
 - **Committee meetings (2026-11-22):** `states/us/meetings.py` (run after contacts.py in states.json, never failing the
