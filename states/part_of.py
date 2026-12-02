@@ -71,7 +71,8 @@ def statements(folder, session):
 def fixed_for(P, session):
     """What a state's profile adds for the session, {number: [the law's number, the source, (its kind)]}: PART_OF, each with
     its source, and what the profile's part_of_cited(session) reads from the state's own documents (Minnesota's summaries of
-    omnibus laws naming the bills each part came from: states/mn/folded.py), kind "cited"."""
+    omnibus laws naming the bills each part came from: states/mn/folded.py), kind "cited", or California's comparison of
+    the bills' texts (states/ca/folded_text.py, 2026-12-02), kind "text"."""
     fixed = dict((getattr(P, "PART_OF", {}) or {}).get(session) or {})
     more = getattr(P, "part_of_cited", None)
     for k, v in ((more(session) or {}) if more else {}).items():

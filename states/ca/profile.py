@@ -146,3 +146,18 @@ WORDING = [
     (("“child care”", r"child care"), ("“childcare”", r"childcare"),
      "The Legislative Counsel's digests have written “childcare” as one word since 2019."),
 ]
+
+
+def part_of_cited(session):
+    """Bills whose own language became law inside another bill of the session, found by comparing the bills' texts
+    (states/ca/folded_text.py, wired 2026-12-02, the owner), read by states/part_of.py's fixed_for(): {the bill: [the
+    law, where it's said, "text"]}. The budget mirrors (one house's Budget Committee bill matching the other house's
+    trailer law, AB 104 -> SB 104) are left out: they're the other house's copy, not a bill folded in."""
+    import json
+    from states.ca.folded_text import mirror, result_path
+    try:
+        res = json.load(open(result_path(session)))
+    except (OSError, ValueError):
+        return {}
+    return {b: [r["law"], f"its own language is in {r['law']}'s chaptered text ({r['share']:.0%} of it)", "text"]
+            for b, r in (res.get("matches") or {}).items() if not mirror(r)}

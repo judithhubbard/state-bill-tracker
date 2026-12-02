@@ -5,11 +5,12 @@ The Legislature publishes the whole database as zips (states/ca/pubinfo.py reads
 pubinfo_<year>.zip for each two-year session, refreshed weekly while it's current, and pubinfo_daily_<Day>.zip,
 the current session as of each day. Finished sessions are read once; the current one from the newest daily zip
 whenever it changes. The governor's veto messages are kept as vetoes.json beside the tables, and the bill texts
-(states/ca/texts.py) as digests.json. Then the legislators (states/ca/contacts.py, once a day).
+(states/ca/texts.py) as digests.json, and the texts states/ca/folded_text.py compares, with its match when a
+session has a new law. Then the legislators (states/ca/contacts.py, once a day).
 
 Usage: python3 states/ca/fetch.py [first_session]   (default 2021)
 """
-import json, os, sys
+import json, os, sys, time
 from datetime import datetime
 from email.utils import parsedate_to_datetime
 from zoneinfo import ZoneInfo
@@ -17,9 +18,16 @@ from zoneinfo import ZoneInfo
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from states.ca import profile as P
 from states.ca import texts
+from states.ca import folded_text as FT
 from states.ca.pubinfo import BASE, Zip, head
 
 FIRST = int(sys.argv[1]) if len(sys.argv) > 1 else 2021
+# The text match's reading (a first copy of a session's texts, the previous session's code) stops 12 minutes into a run
+# and a match starts only in the first 15 (one takes about 4 minutes), so a run stays well within its 30.
+START = time.time()
+LIMIT = float(os.environ.get("FETCH_MINUTES") or 30)
+FOLD_UNTIL = START + 60 * min(12, LIMIT - 15)
+MATCH_UNTIL = START + 60 * min(15, LIMIT - 12)
 CURRENT = P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)
 TABLES = ["BILL", "BILL_HISTORY", "BILL_VERSION", "BILL_VERSION_AUTHORS", "BILL_SUMMARY_VOTE", "BILL_DETAIL_VOTE",
           "BILL_MOTION", "BILL_ANALYSIS", "COMMITTEE_HEARING", "COMMITTEE_AGENDA", "DAILY_FILE", "LEGISLATOR",
@@ -45,7 +53,13 @@ def save(url, stamp, z=None):
     json.dump(vetoes, open(os.path.join(folder, "vetoes.json"), "w"), ensure_ascii=False)
     json.dump({"source": url, "modified": stamp}, open(os.path.join(folder, "source.json"), "w"))
     print(f"{session}: {len(got)} tables, {len(vetoes)} veto messages, from {url.rsplit('/', 1)[1]} ({stamp})")
-    texts.update(session, z)
+    read = texts.update(session, z)
+    if session >= FT.FIRST:
+        # (The versions the text match needs, the new latest ones from what texts.py just read.)
+        try:
+            FT.update(session, z, read, FOLD_UNTIL)
+        except Exception as e:  # (main() tries again at its end)
+            print(f"{session}: texts for the text match not read: {e!r}", file=sys.stderr)
     return session
 
 
@@ -109,6 +123,13 @@ def main():
         h = head(k["source"])
         if h and parsedate_to_datetime(h[1]).isoformat() == k["modified"]:
             texts.update(session, Zip(k["source"]))
+    # Bills whose text became law inside another bill (states/ca/folded_text.py): the versions still to read and the
+    # previous session's code (once a session), within FOLD_UNTIL, then the match when the session has a new law.
+    for session in range(FT.FIRST, CURRENT + 3, 2):
+        try:
+            FT.run(session, FOLD_UNTIL, MATCH_UNTIL)
+        except Exception as e:  # never the tables' download: the next run tries again
+            print(f"{session}: text match not done: {e!r}", file=sys.stderr)
 
 
 def legislators():
