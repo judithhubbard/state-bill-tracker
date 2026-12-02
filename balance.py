@@ -33,34 +33,46 @@ def table(day=None):
             json.load(open(os.path.join(HERE, "states", "legislatures.json")))["states"].items()}
 
 
-# Where members-elect take office before their session's year begins (elsewhere it's in January, before or at the
-# session's start): Florida's legislators on election (Constitution Art. III, sec. 15(d)), Nevada's and Alabama's the day
-# after, North Dakota's on December 1. Only these may count a next session's member list before January.
-TAKE_OFFICE_EARLY = {"fl": 0, "nv": 1, "al": 1, "nd": None}
+# Where members elected in November of an even year take office before January (elsewhere it's in January, before or at
+# the session's start). Checked 2026-12-02 against each constitution or statute (the list: notes/sessions-2027.md): a
+# number is days after the general election (Florida's, Hawaii's and Tennessee's on election day; Nevada's, Alabama's,
+# Indiana's and Delaware's the day after; South Carolina's the Monday after; Oklahoma's the fifteenth day after), "dec1" December 1
+# (Idaho, North Dakota, Pennsylvania, West Virginia), "wed" the first Wednesday of December (Maine, New Hampshire), "mon"
+# the first Monday of December (California). Only these may count a next session's member list before January
+# (build_data.py's seated(): who "Find your legislators", legislators' pages and the contact rows name).
+TAKE_OFFICE_EARLY = {"fl": 0, "hi": 0, "tn": 0, "nv": 1, "al": 1, "in": 1, "de": 1, "sc": 6, "ok": 15,
+                     "id": "dec1", "nd": "dec1", "pa": "dec1", "wv": "dec1", "me": "wed", "nh": "wed", "ca": "mon"}
 
 
 def in_office_from(state, session):
-    """The day a session's members take office (sessions are named by their first year)."""
+    """The day a session's members take office (sessions are named by their first year). For the states above, a
+    session's members are those elected in the even year before it begins (2026 for a session of 2027, or for a one-year
+    session of 2028)."""
     from datetime import date, timedelta
     early = TAKE_OFFICE_EARLY.get(state, "january")
     if early == "january":
         return date(session, 1, 1)
-    if early is None:
-        return date(session - 1, 12, 1)
-    nov1 = date(session - 1, 11, 1)
+    year = session - 1 if session % 2 else session - 2  # the election's year
+    if early == "dec1":
+        return date(year, 12, 1)
+    if early in ("wed", "mon"):
+        dec1 = date(year, 12, 1)
+        return dec1 + timedelta(days=((2 if early == "wed" else 0) - dec1.weekday()) % 7)
+    nov1 = date(year, 11, 1)
     election = nov1 + timedelta(days=(7 - nov1.weekday()) % 7 + 1)  # the Tuesday after the first Monday
     return election + timedelta(days=early)
 
 
-def contacts_path(state, today=None):
+def contacts_path(state, today=None, folder=None):
     """The member list of the session in office: contacts_<session>.json with the highest session whose members have
     taken office (New York's are at the top of data/). A next session's list of members-elect (Montana's and Nevada's
     contacts_2027.json from November 2026) isn't the legislature in office until they're sworn in: Montana's January 4,
-    2027, so its 2025 list counts until then (front_page.next_data shows the election's results meanwhile)."""
+    2027, so its 2025 list counts until then (front_page.next_data shows the election's results meanwhile). `folder`: the
+    state's data folder when it isn't data/<state> (build_data.py's P.DATA)."""
     from datetime import date
     today = today or date.today()
-    paths = glob.glob(os.path.join(HERE, "data", state, "contacts_*.json")) if state != "ny" else \
-        glob.glob(os.path.join(HERE, "data", "contacts_*.json"))
+    folder = folder or (os.path.join(HERE, "data") if state == "ny" else os.path.join(HERE, "data", state))
+    paths = glob.glob(os.path.join(folder, "contacts_*.json"))
     paths = [p for p in paths if re.search(r"contacts_\d{4}\.json$", p)]
     year = lambda p: int(re.search(r"(\d{4})", os.path.basename(p)).group(1))
     begun = [p for p in paths if in_office_from(state, year(p)) <= today]

@@ -52,9 +52,23 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   1): on 2026-12-01 the biography pages of the 27 members leaving ("House 2020-26", Zachary Ista, Mike Lefor ...) lost
   their email and phones, which the contacts audit read as lost contacts. contacts.py marks such a member `left`
   ("2026-11-30": a member of the assembly whose page, read after its term ended, has no email or phone), and
-  tools/contacts_audit.py counts them as turnover. Who sits now (the 70th assembly's members, listed on
-  /assembly/70-2027/regular/members/house and /senate since December; not yet in the API's assemblies.json) isn't
-  read yet: notes/todo.md. Totals, matching the Session Laws' bill index bill for bill: 2023 599 laws
+  tools/contacts_audit.py counts them as turnover. **Who sits now (2026-12-02):** the 70th Assembly's members, sitting
+  since December 1 and not yet in the API (assemblies.json lists the 69th last; its members.json comes with the bills
+  file), are read from the site's "Members by District" page (/assembly/70-2027/regular/members/members-by-district: all
+  141 on one page, with slug, chamber, district "4A", party, list photo and the "NEW" mark; the /house and /senate pages
+  show 16 a page): fetch.py's `next_assembly()` and `roster()` (from November 1 of the election year, daily, into
+  data/nd/2027/roster.json, with the 70th's leadership page as leaders.json; at least 100 members or the last copy
+  stays), and `bios()` reads the new members' biography pages. contacts.py's `build_roster()` writes contacts_2027.json
+  from them (seats as convert.seats(); no committees until the API brings them). build_data.py's `seated()` makes it the
+  current members on the 2025-26 page from December 1 (balance.py's TAKE_OFFICE_EARLY "dec1"): "Find your legislators",
+  legislators' pages, contact rows and the party line (Senate 41-6, House 80-14); the 2025-26 bills keep their sponsors
+  and votes tied to the 69th's members (contacts_2025.json). The 29 members who left (27 marked `left`, plus Mike
+  Motschenbacher and Matthew Ruby, whose pages kept their contact fields) get a page at their old address saying their
+  term ended November 30, 2026, with their 2025-26 bills and who holds the seat now (build_data.py's `former_page()`); the
+  29 new members' pages say "Took office Dec 1, 2026, after the 2025–26 session's bills." Read 2026-12-02: 141 members
+  (Senate 41 R, 6 D; House 80 R, 14 D), all with email, 121 with a phone; 29 new, 6 who changed seats (Jayme Davis, Jay
+  Fisher and Mary Schneider to the Senate). Once the API lists the 70th with its bills (January), contacts.py builds
+  2027 from its members.json as before and the roster is no longer read. Totals, matching the Session Laws' bill index bill for bill: 2023 599 laws
   (585 regular-session bills with chapters, 14 special-session), 7 vetoes (5 sustained, HB 1416 and HB 1463 overridden),
   item vetoes on SB 2015 and HB 1544; 2025-26 608 laws (597 with chapters, 11 special-session), 4 vetoes (HB 1540, SB 2160,
   SB 2261, SB 2307; all sustained), item vetoes on 6 budgets. Places (`towns.py`, run once): cities, Census-designated
