@@ -175,3 +175,22 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   list is read once a day while its session runs, never again after July 1; texts once (a member's request can't change
   once public). The first January run of 2027 will need two or three runs to read all texts. Local runs: this computer's
   DNS doesn't resolve *.virginia.gov; resolve through DNS over HTTPS (GitHub's runners resolve it).
+- **HISTORY.CSV stopped, BILLS.CSV didn't (2026-12-02):** LIS stopped updating HISTORY.CSV in the summer of 2026 (2026's newest
+  line is June 29, 2027's March 11), while BILLS.CSV stays current. So the bills of 2026 continued to 2027 that House
+  committees then "Left in Committee" on 2026-11-17 (Virginia's committees dispose of continued bills in
+  November and December) still showed "Continued to next session", and 2027's prefiled bills since September had no
+  history. `newer_lines()` in convert.py adds each bill's BILLS.CSV last House, Senate, conference and governor's actions
+  dated after its history's newest line, as lines of that house (not "Continued from last session", BILLS.CSV's marker for
+  a carried-over bill, nor "Floor offered"/"Committee offered" paperwork); `source_checks()` LOOKs at the counts. On the
+  GitHub copy of 2026-12-01: 2026, 207 bills "Left in Committee" (205 bills, 2 amendments); 2027, the same 207 plus 41
+  prefiled bills given their referral ("Referred to Committee ...", 5 "Committee Referral Pending"). profile.js:
+  `carried()` (a version's last "Continued to ..." line and any "Left in ..." after it), `continuedTo()` (null once it was
+  left in committee, and on the next session's own page, whose record repeats the line: 2027's HB 428 showed "Continued to
+  next session", meaning 2028), `endedNote()` ("Left in committee": "Continued to 2027, then left in the Education
+  Committee on Nov 17, 2026. That ends it."); billfacts.js's `words()` now puts an ended bill's words before "Prefiled",
+  so 2027's page says "Left in committee" too (status rows: 201 records of 2026 and 202 of 2027 left in committee on
+  2026-11-17, identical House and Senate bills counted once). Every 2026 and 2027 record then agreed with BILLS.CSV's last actions and
+  flags as tools/accuracy/va.py reads them, except SB 643 of 2026, which BILLS.CSV marks both Passed and Failed
+  ("Different conference report agreed to by each chamber (failed)": it died in conference, our stage 2); the reader now
+  leaves a stage with both flags to the history. Once LIS updates HISTORY.CSV again its lines win (only actions after
+  its newest line are added), so nothing needs undoing.

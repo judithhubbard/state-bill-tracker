@@ -40,6 +40,8 @@ def official(session, num, ctx):
         stage = 6
     elif y("Approved") and y("Vetoed"):
         stage = None  # (the flags disagree: decided from the history, which this file doesn't have)
+    elif y("Passed") and y("Failed"):
+        stage = None  # (both set: SB 643 of 2026, "Different conference report agreed to by each chamber (failed)")
     elif y("Passed"):
         stage = 4 if any(re.search(r"communicated to Governor", w, re.I) for _, w in lines) else 3
     elif y("Passed_house") and y("Passed_senate"):
