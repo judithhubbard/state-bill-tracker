@@ -15,6 +15,7 @@ from zoneinfo import ZoneInfo
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from fetch_contacts import committee_key, name_key
 from states.il import profile as P
+from states.il.convert import untitled
 
 PARTY = {"D": "Democratic", "R": "Republican", "I": "Independent"}
 FIND = "https://www.elections.il.gov/ElectionOperations/DistrictLocator.aspx"
@@ -31,6 +32,7 @@ def people_of(path, h):
         name, d = field(m, "Name"), field(m, "District")
         if not (name and d.isdigit()):
             continue
+        name = untitled(name)  # (titles and degrees aren't part of the name: "Dr. Paul Jacobs")
         phones = []
         for part, label in (("CapitolAddress", "Capitol"), ("DistrictAddress", None)):
             block = re.search(rf"<{part}>(.*?)</{part}>", m, re.S)
@@ -97,7 +99,7 @@ def committees_of(path):
         return out
     for c in re.findall(r"<Committee>(.*?)</Committee>", open(path, encoding="utf-8-sig").read(), re.S):
         cname = field(c, "Name")
-        members = [(field(m, "Name"), field(m, "Title")) for m in re.findall(r"<Member>(.*?)</Member>", c, re.S)]
+        members = [(untitled(field(m, "Name")), field(m, "Title")) for m in re.findall(r"<Member>(.*?)</Member>", c, re.S)]
         out[committee_key(cname)] = {"name": cname, "chair": next((n for n, t in members if t in ("Chairperson", "Chair")), None),
                                      "meets": None, "members": sorted(n for n, _ in members)}
     return out

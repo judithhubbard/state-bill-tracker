@@ -66,6 +66,12 @@ def build(session):
     now = session >= P.session_of(today.year)  # positions are named for the current assembly only
     seats = C.seats(session)
     people = {}
+    # Terms end November 30 of the assembly's second year (the new terms begin December 1: N.D. Const. art. IV, § 7),
+    # and the biography pages of members leaving then lose their contact fields (2026-12-01: 27 members, "House
+    # 2020-26"). A member of that assembly whose page, read since, has no email or phone left office then: marked
+    # "left" (tools/contacts_audit.py counts them as turnover, not as lost contacts).
+    end = date(session + 1, 11, 30)
+    reads = json.load(open(os.path.join(P.DATA, "bios.json"))) if os.path.exists(os.path.join(P.DATA, "bios.json")) else {}
     for m in C.load(session, "members"):
         sid = seats.get(m.get("id"))
         if not sid:
@@ -85,6 +91,9 @@ def build(session):
             "url": m.get("url"), "image": b.get("photo") or None, "office": None,
             "position": None, "places": "", "dataName": name,
         }
+        slug = (m.get("url") or "").rstrip("/").rsplit("/", 1)[-1]
+        if today > end and not b.get("email") and not phones and (reads.get(slug, {}).get("read") or "") > end.isoformat():
+            people[sid]["left"] = end.isoformat()
     comms = {"S": {}, "H": {}}
     for c in C.load(session, "committees"):
         h = C.CHAMBER.get(c.get("chamber"))

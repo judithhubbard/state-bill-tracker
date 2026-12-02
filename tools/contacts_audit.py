@@ -93,7 +93,7 @@ def members(st, path):
         out[key] = {"name": p.get("name") or seat, "seat": seat, "party": bool(p.get("party")),
                     "contact": bool(p.get("email") or p.get("form")), "phone": bool(ph), "own phone": bool(own),
                     "page": bool(p.get("url")), "photo": bool(photos.image_of(folder(st), seat, p)),
-                    "office": bool(p.get("office"))}
+                    "office": bool(p.get("office")), "left": p.get("left")}
     return out
 
 
@@ -145,10 +145,16 @@ def main():
         if old:
             was = old["members"]
             same_file = old["file"] == fname
+            left = []
             for k, m in now.items():
                 o = was.get(k)
                 if not o:
                     came.append(m["name"])
+                    continue
+                if m["left"] and any(o.get(f) and not m[f] for f in FIELDS):
+                    # A member the state's reader marks as having left office (North Dakota's terms ending November 30
+                    # of an election year: their pages drop the contact fields): turnover, not a lost contact.
+                    left.append(m["name"])
                     continue
                 for f in FIELDS:
                     if o.get(f) and not m[f]:
@@ -171,6 +177,9 @@ def main():
                     mine.append(line)
                 else:
                     warns.append(line)
+            if left:
+                warns.append(f"{st}: {members_text(len(left))} left office ({fname} marks them; their contact details "
+                             f"went with them): {names(left)}")
             if moved:
                 warns.append(f"{st}: {members_text(len(moved))} changed seats: {names(moved, 4)}")
             if came and same_file:

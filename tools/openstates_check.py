@@ -20,6 +20,8 @@ day among them):
   states' resolutions are classified as bills). So each state's ratio ours/theirs is kept day to day (.openstates-check/
   history.json, in an Actions cache) and compared with its own median over the last two weeks: a ratio 10% below it is a
   LOOK, 20% below a FAIL (bills lost). Until a state has three days' history, only a ratio under 0.5 is a LOOK.
+  Below RATIO_MIN bills on either side (a session just opened) the ratio isn't compared (a LOOK only when 10 or more are
+  missing and the ratio is under 0.5); their newest bills are still compared one by one.
 
 The jurisdiction and session ids come from /jurisdictions?include=legislative_sessions (2 requests), kept in
 .openstates-check/jurisdictions.json and read again weekly. Our session (its first year, 2025 for 2025-26) is Open States'
@@ -37,6 +39,7 @@ AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via git
 KEEP = os.environ.get("OPENSTATES_CHECK_DIR", ".openstates-check")
 LAG_LOOK, LAG_FAIL = 3, 7  # days our newest action is behind Open States'
 RATIO_LOOK, RATIO_FAIL = 0.90, 0.80  # today's ratio against the state's own recent median
+RATIO_MIN = 50  # bills on either side below which the ratio isn't compared (a session just opened)
 JURISDICTION = {"us": "ocd-jurisdiction/country:us/government", "dc": "ocd-jurisdiction/country:us/district:dc/government"}
 
 
@@ -287,7 +290,13 @@ def main():
             if theirs:
                 ratio = n / theirs
                 past = [r for d_, r in sorted(hist.get(label, {}).items()) if d_ >= (date.today() - timedelta(days=14)).isoformat() and d_ != today]
-                if len(past) >= 3:
+                if min(n, theirs) < RATIO_MIN:
+                    # A session that has just opened (prefiled bills: AZ 2027 12 against 13, OK 2027 11 against 18 on
+                    # 2026-12-02): a bill or two either way swings the ratio, and their newest bills are compared one by
+                    # one above (one missing here LAG_LOOK days after its step shows). Only a large gap is worth a look.
+                    if theirs - n >= 10 and ratio < 0.5:
+                        lines.append(("LOOK", f"{label}: {n} bills against Open States' {theirs} ({ratio:.2f}; too few to compare)"))
+                elif len(past) >= 3:
                     med = statistics.median(past)
                     if med and ratio < med * RATIO_FAIL:
                         lines.append(("FAIL", f"{label}: {n} bills against Open States' {theirs} ({ratio:.2f}; usually {med:.2f}): bills lost?"))
@@ -295,8 +304,9 @@ def main():
                         lines.append(("LOOK", f"{label}: {n} bills against Open States' {theirs} ({ratio:.2f}; usually {med:.2f})"))
                 elif ratio < 0.5:
                     lines.append(("LOOK", f"{label}: {n} bills against Open States' {theirs} ({ratio:.2f}; no history yet)"))
-                hist.setdefault(label, {})[today] = round(ratio, 4)
-                hist[label] = dict(sorted(hist[label].items())[-30:])
+                if min(n, theirs) >= RATIO_MIN:  # (a new session's first days would skew its median later)
+                    hist.setdefault(label, {})[today] = round(ratio, 4)
+                    hist[label] = dict(sorted(hist[label].items())[-30:])
             print(f"  {label}: ours {n} bills, newest {newest} | Open States {theirs} bills, newest {their_day} ({top.get('identifier', '')})",
                   flush=True)
     if unmapped:
