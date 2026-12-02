@@ -19,13 +19,15 @@ whose robots.txt bars every program), for each bill Open States shows vetoed, re
 letters at the crawl delay), the newest year first; a letter not there (404) is asked for again after a month.
 Then each year's Summary of Legislation, House and Senate (`books()`; states/az/books.py reads them), two PDFs a year, once.
 Last, the House's bill summaries and the Senate's fact sheets of bills the books don't cover (`summaries_step()`,
-states/az/summaries.py), one a request, until SUMMARY_UNTIL seconds after the run began.
+states/az/summaries.py), one a request, until SUMMARY_UNTIL seconds after the run began; then, in the same window, the
+introduced text of bills no summary covers (`texts_step()`, states/az/billtext.py): only once no staff summary is left
+to read, except TEXT_SHARE a run for the newest session's bills.
 Usage: python3 states/az/azleg.py
 """
 import glob, html, json, os, re, shutil, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from states import letters as L
-from states.az import books as B, summaries as SUM
+from states.az import billtext as BT, books as B, summaries as SUM
 from datetime import date, timedelta
 
 SITE = "https://www.azleg.gov"
@@ -38,6 +40,10 @@ VETO_LIMIT = 22 * 60  # veto letters, a run
 # Bill summaries stop this long after the run began, so Arizona's job stays under download.yml's 30 minutes for its quick
 # lane (about 11 summaries a run when nothing else is read; fewer in session, when the agendas come first).
 SUMMARY_UNTIL = int(os.environ.get("AZ_SUMMARY_MINUTES") or 24) * 60
+# Bill texts (billtext.py) share that window: while staff summaries are left to read, the summaries stop this many
+# requests early for the newest session's texts (its bills are the ones people look at, and a prefiled bill has no
+# summary at all until a committee hears it); once none is left, the texts take the whole window, newest year first.
+TEXT_SHARE = int(os.environ.get("AZ_TEXT_SHARE") or 2)
 _status = [0]  # the last HTTP error's code (get_bytes)
 START = time.time()
 _last = [0.0]
@@ -385,10 +391,11 @@ def books():
     os.replace(missing_path + ".tmp", missing_path)
 
 
-def summaries_step():
+def summaries_step(reserve=0):
     """The bill summaries and fact sheets (states/az/summaries.py) of bills without a Summary of Legislation entry, in
     summaries.todo()'s order, each saved as its paragraphs' text. A 404 is noted (the next document is picked next run);
-    a 403 or 429 stops the step (azleg.gov refusing: the log says so). Never holds Arizona back."""
+    a 403 or 429 stops the step (azleg.gov refusing: the log says so). Never holds Arizona back. Stops `reserve` seconds
+    before SUMMARY_UNTIL (time left for bill texts). Returns (how many are left, refused)."""
     root = os.path.dirname(DATA)
     try:
         official = json.load(open(os.path.join(DATA, "resolutions.json")))
@@ -407,9 +414,9 @@ def summaries_step():
         missing = json.load(open(SUM.MISSING))
     except (OSError, ValueError):
         missing = {}
-    got = 0
+    got, refused = 0, False
     for year, num, note, url in todo:
-        if time.time() - START + DELAY > min(SUMMARY_UNTIL, RUN_LIMIT):
+        if time.time() - START + DELAY > min(SUMMARY_UNTIL - reserve, RUN_LIMIT):
             break
         if num[1:3] == "CR" and ((official.get(str(year)) or {}).get(num) or {}).get("kind") != "amendment":
             continue  # (only constitutional amendments are shown)
@@ -420,6 +427,7 @@ def summaries_step():
         if body is None:
             if _status[0] in (403, 429):
                 print(f"azleg.gov: bill summaries: refused ({_status[0]}); stopped for this run", flush=True)
+                refused = True
                 break
             continue
         SUM._save({"url": url, "note": note, "lines": SUM.lines_of(body), "read": int(time.time())}, SUM.saved_path(year, num))
@@ -428,6 +436,34 @@ def summaries_step():
         json.dump(missing, f, indent=0, sort_keys=True)
     os.replace(SUM.MISSING + ".tmp", SUM.MISSING)
     print(f"azleg.gov: bill summaries: {got} read now, {len(todo) - got} left", flush=True)
+    return len(todo) - got, refused
+
+
+def texts_step(newest_only):
+    """Bills' introduced texts (states/az/billtext.py) for bills no Summary of Legislation entry or staff document
+    covers, in billtext.todo()'s order, until SUMMARY_UNTIL; newest_only while staff summaries are still to read. Each is
+    kept as its sections in data/az/<year>/leads.json; a 404 is noted (asked again after a month); a 403 or 429 stops the
+    step. Never holds Arizona back."""
+    todo = BT.todo(newest_only)
+    got = 0
+    for year, num, path in todo:
+        if time.time() - START + DELAY > min(SUMMARY_UNTIL, RUN_LIMIT):
+            break
+        body = get_bytes(path)
+        if body is MISSING_LETTER:
+            BT.note_missing(path)
+            continue
+        if body is None:
+            if _status[0] in (403, 429):
+                print(f"azleg.gov: bill texts: refused ({_status[0]}); stopped for this run", flush=True)
+                break
+            continue
+        BT.keep(year, num, path, body)
+        got += 1
+    left = len(BT.todo()) if newest_only else len(todo) - got
+    per_run = max(1, SUMMARY_UNTIL // DELAY - 1)
+    print(f"azleg.gov: bill texts: {got} read now, {left} left" + (f" (about {-(-left // per_run)} runs at {per_run} a run once "
+          "the staff summaries are read)" if left else "") + ("; this run only the newest session's" if newest_only else ""), flush=True)
 
 
 def main():
@@ -452,10 +488,17 @@ def main():
         veto_letters()
     except Exception as e:  # never breaks the run
         print(f"azleg.gov: veto letters failed ({type(e).__name__})", flush=True)
+    left, refused = 1, False
     try:
-        summaries_step()
+        share = BT.todo(newest_only=True)
+        left, refused = summaries_step(min(len(share), TEXT_SHARE) * DELAY)
     except Exception as e:  # never breaks the run
         print(f"azleg.gov: bill summaries failed ({type(e).__name__}: {e})", flush=True)
+    if not refused:
+        try:
+            texts_step(newest_only=left > 0)
+        except Exception as e:  # never breaks the run
+            print(f"azleg.gov: bill texts failed ({type(e).__name__}: {e})", flush=True)
 
 
 if __name__ == "__main__":
