@@ -129,3 +129,15 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   ... restrooms" of 2023, the converter's "unlike" count: 2 and 4); the legislature's substitution decides. The light
   history (2017-22, Open States) keeps no lines but each bill's status, "Replaced by SF 583" on the replaced one:
   `light_twins()` pairs it with the bill named when nothing else names either (143, 171, 179 pairs; laws unchanged).
+- **Floor calendars (2026-12-02; fetch.py's `debate_calendars()`, convert.py's `agendas()`).** Each house's Daily Debate
+  Calendar is a short text PDF listed with its day on /legislation/eligibleDebate/senateDebateCalendar and
+  houseDebateCalendar ("Daily Debate Calendar 03-23-2026" -> /docs/publications/SDCAL/1603328.pdf; robots bars only
+  /chambers/): the Senate's "TENTATIVE SENATE DEBATE CALENDAR" from the majority leader's office, posted the afternoon
+  before; the House's "HOUSE DEBATE CALENDAR", posted the morning before. Each bill opens a line ("SF 2138     A bill for
+  an act ..."; companions inside the entry are indented and left out). January to May, each run reads both lists (two
+  requests, right after the bill lists, before the firewall's limit) and each calendar dated today or later not read yet,
+  into data/ia/<first year>/floor.json. A Senate calendar's bills are votes set for that day, the House's "listed"; a
+  companion counts for the record holding it. Measured on three calendars of each house in 2026 (read 2026-12-02, 8
+  requests), against the record's House or Senate steps (not calendar lines): Senate 27 of 30 (90%) that day, 97% within
+  2 days; House 10 of 34 (29%) that day, 62% within 2 days. A calendar revised the same day under a new file is read as
+  another calendar (its bills added, none dropped). Check in January 2027.
