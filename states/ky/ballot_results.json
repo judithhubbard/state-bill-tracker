@@ -1,0 +1,16 @@
+{
+ "2024:HB2": {
+  "election": "2024-11-05",
+  "result": "rejected",
+  "yes": 35.21,
+  "source": "https://elect.ky.gov/results/2020-2029/Documents/2024%20General%20Election%20Certification%20as%20Amended%20on%20December%209th%202024.pdf",
+  "note": "Constitutional Amendment 2 (2024), state support for education outside the public schools: yes 707,819, no 1,302,466 (the Secretary of State's official 2024 general election results, certification as amended December 9, 2024)"
+ },
+ "2024:SB143": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 62.38,
+  "source": "https://elect.ky.gov/results/2020-2029/Documents/2024%20General%20Election%20Certification%20as%20Amended%20on%20December%209th%202024.pdf",
+  "note": "Constitutional Amendment 1 (2024), only U.S. citizens may vote (Sections 145 and 155): yes 1,210,581, no 730,053 (the Secretary of State's official 2024 general election results, certification as amended December 9, 2024)"
+ }
+}

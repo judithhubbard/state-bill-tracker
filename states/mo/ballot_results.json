@@ -1,0 +1,23 @@
+{
+ "2023:SJR26": {
+  "election": "2024-08-06",
+  "result": "rejected",
+  "yes": 45.28,
+  "source": "https://www.sos.mo.gov/CMSImages/ElectionResultsStatistics/ActualResults-August62024.pdf",
+  "note": "Amendment 1 (August 2024 primary), letting the legislature exempt childcare facilities from property tax: yes 491,161, no 593,465 (certified results as given by Ballotpedia; the Secretary of State's official returns could not be read)"
+ },
+ "2024:SJR71": {
+  "election": "2024-11-05",
+  "result": "rejected",
+  "yes": 39.39,
+  "source": "https://sos.mo.gov/CMSImages/ElectionResultsStatistics/2024GeneralElection.pdf",
+  "note": "Amendment 6 (2024), court costs and fees to fund sheriffs' and prosecutors' salaries and retirement: yes 1,112,081, no 1,711,527 (certified results as given by Ballotpedia; the Secretary of State's official returns could not be read)"
+ },
+ "2024:SJR78": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 68.44,
+  "source": "https://sos.mo.gov/CMSImages/ElectionResultsStatistics/2024GeneralElection.pdf",
+  "note": "Amendment 7 (2024), only citizens may vote and ranked-choice voting is banned: yes 1,966,852, no 906,851 (certified results as given by Ballotpedia, matching Wikipedia; the Secretary of State's official returns could not be read)"
+ }
+}

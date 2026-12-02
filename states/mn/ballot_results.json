@@ -1,0 +1,16 @@
+{
+ "2023:HF1900": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 82.64,
+  "source": "https://www.lrl.mn.gov/mngov/constitutionalamendments",
+  "note": "Amendment 1 (2024), lottery proceeds to the Environment and Natural Resources Trust Fund through 2050: yes 2,526,205, no 530,504, of 3,272,414 voters at the election (the Legislative Reference Library's table of canvassed results); needed a majority of all voters at the election (blank counts as no): 77.2%"
+ },
+ "2025:HF3900": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 75.63,
+  "source": "https://www.lrl.mn.gov/mngov/constitutionalamendments",
+  "note": "Amendment 1 (2026), larger yearly distribution from the Permanent School Fund to school districts: yes 2,069,087, no 666,712, of 2,851,615 voters at the election (the Legislative Reference Library's table; the State Canvassing Board certified the results on November 19, 2026); needed a majority of all voters at the election (blank counts as no): 72.6%"
+ }
+}

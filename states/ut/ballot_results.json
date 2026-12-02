@@ -1,0 +1,30 @@
+{
+ "2023:HJR10": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 82.68,
+  "source": "https://electionresults.utah.gov/results/public/utah/elections/general11052024",
+  "note": "Amendment C (2024), every county elects a sheriff: yes 1,165,753, no 244,196 (the Lieutenant Governor's official results)"
+ },
+ "2023:HJR18": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 71.38,
+  "source": "https://electionresults.utah.gov/results/public/utah/elections/general11052024",
+  "note": "Amendment B (2024), State School Fund distributions up to 5%: yes 1,004,901, no 402,865 (the Lieutenant Governor's official results)"
+ },
+ "2025:HJR10": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 61.0,
+  "source": "https://electionresults.utah.gov/results/public/utah/elections/general11032026",
+  "note": "Amendment A (2026), publishing proposed amendments as set by statute: yes 617,899, no 395,129 (the Lieutenant Governor's results, certified by the state board of canvassers November 23, 2026)"
+ },
+ "2025:SJR2": {
+  "election": "2026-11-03",
+  "result": "rejected",
+  "yes": 38.55,
+  "source": "https://electionresults.utah.gov/results/public/utah/elections/general11032026",
+  "note": "Amendment B (2026), 60% vote for initiatives that raise taxes: yes 394,112, no 628,133 (the Lieutenant Governor's results, certified by the state board of canvassers November 23, 2026)"
+ }
+}

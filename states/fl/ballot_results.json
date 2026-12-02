@@ -1,0 +1,30 @@
+{
+ "2023:HJR1157": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 67.34,
+  "source": "https://results.elections.myflorida.com/SummaryRpt.asp?ElectionDate=11/5/2024&Race=AMD&DATAMODE=",
+  "note": "Amendment 2 (2024), right to fish and hunt: yes 6,941,307, no 3,365,987 (the Division of Elections' official results); needed 60%"
+ },
+ "2023:HJR31": {
+  "election": "2024-11-05",
+  "result": "rejected",
+  "yes": 54.9,
+  "source": "https://results.elections.myflorida.com/SummaryRpt.asp?ElectionDate=11/5/2024&Race=AMD&DATAMODE=",
+  "note": "Amendment 1 (2024), partisan election of district school board members: yes 5,492,993, no 4,512,372 (the Division of Elections' official results); needed 60%"
+ },
+ "2024:HJR7017": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 66.02,
+  "source": "https://results.elections.myflorida.com/SummaryRpt.asp?ElectionDate=11/5/2024&Race=AMD&DATAMODE=",
+  "note": "Amendment 5 (2024), annual inflation adjustment to homestead exemption values: yes 6,687,238, no 3,441,658 (the Division of Elections' official results); needed 60%"
+ },
+ "2024:SJR1114": {
+  "election": "2024-11-05",
+  "result": "rejected",
+  "yes": 50.39,
+  "source": "https://results.elections.myflorida.com/SummaryRpt.asp?ElectionDate=11/5/2024&Race=AMD&DATAMODE=",
+  "note": "Amendment 6 (2024), repeal of public campaign financing for statewide candidates: yes 5,032,882, no 4,955,737 (the Division of Elections' official results); needed 60%"
+ }
+}
