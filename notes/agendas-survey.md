@@ -197,6 +197,7 @@ any house's passage dates (scratch scripts, not kept); "replay" is the predictor
 |---|---|---|---|---|---|
 | VA | "Read second time (and engrossed)", Senate "Constitutional reading dispensed (on 2nd reading)" | 2024-26 from HISTORY.CSV: 92.2% of 6,234 (session days after the second reading, to the third: 1 day 91.6%, 2 days 7.3%, 3 days 0.8%, 4+ 0.3%); same on the records: 90.2% of 6,260 | 6.5% (8.4%) | 0.8% (0.9%) | implemented (convert.py `likely_votes()`) |
 | WV | "Read the second time" | 89.2% of 2,436 (2024-26) | 2.7% "Laid over" | 4.7% (2.3% earlier: Saturday sessions) | implemented (`likely_votes()`) |
+| WY | "H 2nd Reading:Passed" (the raw billActions) | replay: 2024 99% of 289, 2025 94% of 470, 2026 97% of 232 (House 94%, Senate 99%) | - | the rest | implemented 2026-12-02 (convert.py `second_readings()`) |
 | FL | "Placed on 3rd reading" | 91.6% of 332, nearly all 2024 (the wording is rare from 2025) | 4.2% | 0.3% | not done: too few; FL histories carry dated Special Order Calendars ("Placed on Special Order Calendar, 3/5/2025"), a real calendar to read instead |
 | SC | "Read a second time in the House (its main vote)" | 80.4% of 726 (2025-26) | - | 17.8% | not done: the vote after it is the third reading after SC's main vote, near-automatic |
 | MT | "Approved on second reading" | 77.8% of 1,630 (2025) | - | 19.4% | not done: under 80%; would need "may come up for a vote from <day>" |

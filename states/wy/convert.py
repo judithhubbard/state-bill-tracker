@@ -490,9 +490,44 @@ def agendas(session):
     try:
         data = json.load(open(os.path.join(folder(session), "agendas.json")))
     except (OSError, ValueError):
-        return {}
+        data = {}
     out = {k: sorted(m for m in v if m[1][:10] >= today) for k, v in data.items()}
-    return {k: v for k, v in out.items() if v}
+    out = {k: v for k, v in out.items() if v}
+    from states import floorcal
+    for bill, house, day in second_readings(session, floorcal.replay()):
+        floorcal.likely(out, bill, HOUSE[house], day, floorcal.since(P.TIMEZONE))
+    return out
+
+
+# Likely floor votes (states/floorcal.py's likely()): Wyoming publishes no daily floor calendar (the Legislature's
+# Calendar/Events lists "House Floor Session" with no bills), but a bill read the second time ("H 2nd Reading:Passed") is
+# read the third time, and voted on, the next day the house meets. Replaying 2024-26 (states/wy/NOTES.md): the next
+# weekday 85% (House) and 96% (Senate) of the time.
+SECOND = re.compile(r"^([HS]) 2nd Reading:Passed\b")
+
+
+def second_readings(session, cut=""):
+    """[(bill, house, day)]: bills (and amendments) whose latest step, as written, is their second reading's passage in
+    a house, nothing in that house after it (lines from `cut` on left out: FLOOR_TODAY)."""
+    out = []
+    for f in glob.glob(os.path.join(folder(session), "bills", "*.json")):
+        try:
+            b = json.load(open(f))
+        except (OSError, ValueError):
+            continue
+        if b.get("billType") not in ("HB", "SF") and not is_amendment(b):
+            continue
+        acts = [((a.get("statusDate") or "")[:10], text(a.get("statusMessage"))) for a in reversed(b.get("billActions") or [])]
+        acts = sorted((a for a in acts if a[0] and not (cut and a[0] >= cut)), key=lambda a: a[0])
+        if not acts:
+            continue
+        i = max((k for k, a in enumerate(acts) if SECOND.match(a[1])), default=None)
+        if i is None or i != len(acts) - 1 and any(a[0] > acts[i][0] for a in acts[i + 1:]):
+            continue  # (a later day's step: the bill moved on)
+        if any(SECOND.match(a[1]) is None and re.match(rf"{acts[i][1][0]} 3rd Reading", a[1]) for a in acts[i + 1:]):
+            continue
+        out.append((f"{b['billType']}{int(re.sub(r'\D', '', b['bill']))}", acts[i][1][0], acts[i][0]))
+    return out
 
 
 def parties(session, recs):
