@@ -86,6 +86,15 @@ jobs:
           UTAH_API_TOKEN: ${{ secrets.UTAH_API_TOKEN }}
         run: |
           set -u
+          # Its own deadline, 15 minutes short of the step's limit (2026-12-02): a session still downloading then is stopped
+          # (what it read is kept in LIGHT_KEEP, as before) and the run ends green, "the rest on the next run", instead of
+          # timing out and emailing a failure every time a long first copy (Wisconsin's) takes more than one run.
+          DEADLINE=$(( $(date +%s) + 305 * 60 ))
+          run() {
+            local left=$(( DEADLINE - $(date +%s) ))
+            if [ "$left" -lt 120 ]; then return 124; fi
+            timeout -s INT -k 60 "$left" "$@"
+          }
           export LIGHT_KEEP="$HOME/light-keep"
           mkdir -p "$LIGHT_KEEP"
           # (One identity for every git step, the pull's autostash included: a state's download may change tracked files.)
@@ -99,7 +108,9 @@ jobs:
             for s in $SESSIONS; do
               F="data/$ST/light_$s.json.gz"
               [ -f "$F" ] || { echo "$ST $s: no light file"; continue; }
-              python3 states/light.py --partof "$ST" "$s" || { echo "$ST $s: failed"; git checkout -- "$F"; continue; }
+              rc=0; run python3 states/light.py --partof "$ST" "$s" || rc=$?
+              if [ "$rc" = 124 ]; then echo "$ST $s: time's up; the rest on the next run"; git checkout -- "$F"; break; fi
+              [ "$rc" = 0 ] || { echo "$ST $s: failed"; git checkout -- "$F"; continue; }
               git add "$F"
               if ! git diff --cached --quiet; then
                 git commit -q -m "Light history: $ST $s, bills that became law inside a larger bill"
@@ -117,7 +128,9 @@ jobs:
               if [ "$REDO" != true ] && python3 -c "import gzip,json,sys; sys.exit(0 if 'whatAdded' in json.load(gzip.open(sys.argv[1])) else 1)" "$F"; then
                 echo "$ST $s: already has What it does"; continue
               fi
-              python3 states/light.py --what "$ST" "$s" || { echo "$ST $s: failed"; git checkout -- "$F"; continue; }
+              rc=0; run python3 states/light.py --what "$ST" "$s" || rc=$?
+              if [ "$rc" = 124 ]; then echo "$ST $s: time's up; what was read is kept, the rest on the next run"; git checkout -- "$F"; break; fi
+              [ "$rc" = 0 ] || { echo "$ST $s: failed"; git checkout -- "$F"; continue; }
               git add "$F"
               if ! git diff --cached --quiet; then
                 git commit -q -m "Light history: $ST $s, What it does"
@@ -130,7 +143,13 @@ jobs:
             # (redo: set the written file aside in this checkout only; a failed read puts it back, so git keeps the old one.)
             F="data/$ST/light_$s.json.gz"
             if [ "$REDO" = true ] && [ -f "$F" ]; then mv "$F" "$F.old"; fi
-            python3 states/light.py "$ST" "$s" || { echo "$ST $s: failed"; [ -f "$F.old" ] && mv "$F.old" "$F"; continue; }
+            rc=0; run python3 states/light.py "$ST" "$s" || rc=$?
+            if [ "$rc" = 124 ]; then
+              echo "$ST $s: time's up; what was downloaded is kept, the rest on the next run"
+              if [ -f "$F.old" ]; then mv "$F.old" "$F"; fi
+              break
+            fi
+            [ "$rc" = 0 ] || { echo "$ST $s: failed"; if [ -f "$F.old" ]; then mv "$F.old" "$F"; fi; continue; }
             if [ -f "$F.old" ]; then if [ -f "$F" ]; then rm "$F.old"; else mv "$F.old" "$F"; fi; fi
             if [ -f "data/$ST/light_$s.json.gz" ]; then
               git add "data/$ST/light_$s.json.gz"
@@ -141,7 +160,7 @@ jobs:
               fi
             fi
           done
-          python3 states/light.py --counts "$ST"
+          python3 states/light.py --counts "$ST" || true
       - name: Keep partial downloads for the next run
         if: always()
         run: mkdir -p ~/light-keep && du -sh ~/light-keep
