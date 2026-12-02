@@ -19,7 +19,7 @@ keeps the lists and the reading times. A run stops after its time; what's left w
 
 Usage: python3 states/tx/minutes.py <year> [minutes]   (a test: python3 states/tx/minutes.py --show <file.htm[.gz]>)
 """
-import gzip, html, json, os, re, sys, time, urllib.error, urllib.request
+import collections, glob, gzip, html, json, os, re, sys, time, urllib.error, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, ROOT)
@@ -185,12 +185,106 @@ def main(year, minutes=8, current=True):
           f"{sum(len(m.get('files', [])) for m in st['meetings'].values())} meetings listed", flush=True)
 
 
-def show(path):
+def text(path):
+    """A saved minutes file as one line of plain text."""
     op = gzip.open if path.endswith(".gz") else open
     with op(path, "rt", encoding="utf-8", errors="replace") as f:
         t = f.read()
-    t = html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?is)<(style|script)[^>]*>.*?</\1>", " ", t)))
-    print(re.sub(r"[ \t\xa0]+", " ", t))
+    t = html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?is)<(style|script|head)[^>]*>.*?</\1>", " ", t)))
+    return re.sub(r"\s+", " ", t.replace("\xa0", " ")).strip()
+
+
+# ---- The record votes. The minutes say what was moved and how each member voted:
+#   "The chair moved that HCR 122, without amendments, be reported favorably to the full house with the recommendation
+#   that it do pass and be printed. The motion prevailed by the following record vote: Ayes: Representatives Geren;
+#   Cole; ...; Talarico (10). Nays: None (0). Present, Not Voting: None (0). Absent: Representative Moody (1)."
+# Only a motion that a bill (HB, SB, HJR, SJR, or its committee substitute, "CSHB 12") "be reported" counts: the bill's
+# own question. Amendments, substitutes laid out, calendars, subpoenas, adjournment and reconsideration don't.
+STATS = collections.Counter()
+BILL = re.compile(r"\b(?:C\.?S\.?)?(H\.?B|S\.?B|H\.?J\.?R|S\.?J\.?R)\.?\s?(\d{1,5})\b")
+GROUPS = (("ayes", r"Ayes?|Yeas?"), ("nays", r"Nays?|Noes"), ("pnv", r"Present,? (?:and )?Not Voting"),
+          ("absent", r"Absent(?:,? Excused)?"))
+_GROUP = re.compile(r"(Ayes?|Yeas?|Nays?|Noes|Present,? (?:and )?Not Voting|Absent(?:,? Excused)?)\s*:\s*(.*?)\((\d+)\)")
+_VOTE = re.compile(r"The motion (prevailed|carried|failed|did not prevail)[^.:]{0,80}?(?:by|with) (?:the following|a) "
+                   r"record vote\s*(?:of\s*)?:?", re.I)
+
+
+def names(group):
+    """"Representatives Geren; Cole; Johnson, Ann; Talarico" -> ["Geren", "Cole", "Johnson, Ann", "Talarico"]."""
+    g = re.sub(r"^\s*(?:Representatives?|Senators?)\s+", "", group.strip()).strip(" .;,")
+    if not g or g.lower() == "none":
+        return []
+    return [re.sub(r"^(?:Representative|Senator)\s+", "", x.strip()) for x in g.split(";") if x.strip()]
+
+
+def votes(t):
+    """A minutes text -> [{"bills": ["HB12"], "result": "P" | "F", "ayes": [...], "nays": [...], "pnv": [...],
+    "absent": [...], "counts": {...}}]: each record vote on a motion that a bill be reported, kept only when every
+    group's names number its count."""
+    out = []
+    start = 0
+    for m in _VOTE.finditer(t):
+        before = t[start:m.start()]
+        start = m.end()
+        # The motion: the last sentence with "moved" since the vote before.
+        mv = list(re.finditer(r"[^.]*?\bmoved\b.*", before))
+        if not mv:
+            STATS["record votes with no motion"] += 1
+            continue
+        motion = mv[-1].group()
+        if not re.search(r"\bbe reported\b", motion) or re.search(r"reconsider|\bamendment\b(?! to the)|unfavorabl", motion, re.I):
+            STATS["record votes on other motions"] += 1
+            continue
+        bills = []
+        for b in BILL.finditer(motion.split(" be reported")[0]):
+            k = b.group(1).replace(".", "") + b.group(2).lstrip("0")
+            if k not in bills:
+                bills.append(k)
+        if not bills:
+            STATS["record votes on other motions"] += 1
+            continue
+        groups, counts, ok = {}, {}, True
+        for g in _GROUP.finditer(t[m.end():m.end() + 3000]):
+            key = next(k for k, rx in GROUPS if re.fullmatch(rx, g.group(1)))
+            if key in groups:
+                break
+            groups[key] = names(g.group(2))
+            counts[key] = int(g.group(3))
+            ok = ok and len(groups[key]) == counts[key]
+            if key == "absent":
+                break
+        if not ok or "ayes" not in groups or "nays" not in groups:
+            STATS["votes whose names don't number their counts"] += 1
+            continue
+        out.append({"bills": bills, "result": "F" if m.group(1).lower() in ("failed", "did not prevail") else "P",
+                    "counts": counts, "motion": motion.strip(), **{k: groups.get(k, []) for k, _ in GROUPS}})
+    return out
+
+
+def session_votes(code):
+    """Every saved minutes file of a session -> {bill: [(house, "YYYY-MM-DD", committee, vote)]}."""
+    out = {}
+    for path in sorted(glob.glob(os.path.join(P.DATA, code, "minutes", "C*.htm.gz"))):
+        name = os.path.basename(path)[:-len(".htm.gz")]
+        day = f"{name[4:8]}-{name[8:10]}-{name[10:12]}"
+        t = text(path)
+        head = re.search(r"\b(House|Senate) Committee on (.+?) \d+(?:st|nd|rd|th) Legislature", t)
+        if not head:
+            STATS["files with no heading"] += 1
+            continue
+        STATS["files"] += 1
+        for v in votes(t):
+            STATS["votes on reporting a bill"] += 1
+            for b in v["bills"]:
+                out.setdefault(b, []).append((head.group(1)[0], day, head.group(2).strip(), v))
+    return out
+
+
+def show(path):
+    t = text(path)
+    print(t)
+    for v in votes(t):
+        print(v)
 
 
 if __name__ == "__main__":
