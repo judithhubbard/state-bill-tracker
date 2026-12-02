@@ -7,8 +7,9 @@ so a problem fails the run and GitHub emails the owner; the site is already publ
 - Virginia: the rule for its session dates (60 days in even years, 46 in odd, from the second Wednesday of
   January; states/va/profile.js) still fits: each finished session's last floor votes come within 10 days of the
   computed adjournment. If a year breaks the rule, add it to `dated` in states/va/profile.js.
-- Each state's data is still updating (freshness(), below): its last successful download, its download step's recent
-  runs, its newest bill action while its legislature is in session, and its bill count against the day before.
+- Each state's data is still updating (freshness(), below): its last successful download, each file's last good read
+  where the download notes it (data/<st>/file_times.json: Connecticut), its download step's recent runs, its newest
+  bill action while its legislature is in session, and its bill count against the day before.
 Problems fail the run (GitHub emails the owner); warnings are only written in the run's summary.
 A failed download already fails the run before this.
 Usage: python3 check_site.py            the checks
@@ -17,7 +18,7 @@ Usage: python3 check_site.py            the checks
 For a test, CHECK_DATA and CHECK_BUILT point at other data/ and built/ folders and CHECK_TODAY (YYYY-MM-DD) sets the day;
 the download runs are read from GitHub only when GH_TOKEN or CHECK_RUNS=1 is set.
 """
-import csv, json, os, re, sys
+import csv, glob, json, os, re, sys
 from datetime import date, datetime, timedelta, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -38,6 +39,7 @@ STATES_JSON = json.load(open(os.path.join(HERE, ".github", "states.json")))["sta
 # download runs on GitHub.
 DOWNLOAD_WARN_HOURS = 26   # a healthy state's mark is at most about 16 hours old (download.yml saves it every 12 hours)
 DOWNLOAD_FAIL_HOURS = 48
+FILE_WARN_HOURS, FILE_FAIL_HOURS = 12, 24  # one file of a download (data/<st>/file_times.json)
 LOG = os.path.join(BUILT, "freshness.json")
 
 
@@ -174,6 +176,38 @@ def freshness():
             stale_jobs.add(job["name"])
         elif hours > DOWNLOAD_WARN_HOURS:
             warnings.append(line + (" (its first copy is still being built)" if first else ""))
+
+    # 1b. Single files: a download that keeps the last copy of a file it couldn't get still succeeds, so a state whose
+    # fetch.py notes each file's last good read (data/<st>/file_times.json: {"2026/bill_history.csv": {"ok", "tried",
+    # "failing_since"}}; Connecticut's, 2026-12-02) is checked file by file. Only files tried in the last two days count
+    # (a year the download no longer reads isn't on the site's current pages).
+    for path in sorted(glob.glob(os.path.join(DATA, "*", "file_times.json"))):
+        st = os.path.basename(os.path.dirname(path))
+        try:
+            times = json.load(open(path))
+        except (OSError, ValueError) as e:
+            warnings.append(f"{state_name(st)}: its file times are unreadable ({e})")
+            continue
+        old_fail, old_warn = [], []
+        for name, t in sorted(times.items()):
+            try:
+                tried = datetime.fromisoformat(t["tried"].replace("Z", "+00:00"))
+                ok = datetime.fromisoformat((t.get("ok") or t.get("failing_since") or t["tried"]).replace("Z", "+00:00"))
+            except (KeyError, ValueError, AttributeError):
+                continue
+            if (NOW - tried).total_seconds() > 48 * 3600:
+                continue
+            hours = (NOW - ok).total_seconds() / 3600
+            what = f"{name} ({int(hours)} hours" + (")" if t.get("ok") else ", failing since it was first noted)")
+            if hours > FILE_FAIL_HOURS:
+                old_fail.append(what)
+            elif hours > FILE_WARN_HOURS:
+                old_warn.append(what)
+        if old_fail:
+            problems.append(f"{state_name(st)}: files the download couldn't get for over {FILE_FAIL_HOURS} hours, the "
+                            f"site still showing the last copies: {', '.join(old_fail)}")
+        if old_warn:
+            warnings.append(f"{state_name(st)}: files not refreshed for over {FILE_WARN_HOURS} hours: {', '.join(old_warn)}")
 
     # 2. The download step's recent runs: failing every time (and the copy not yet two days old, or 1. said so), or
     # failing in half of them (the mark stays fresh from the runs that work).

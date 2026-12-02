@@ -20,20 +20,112 @@ from states.ct import profile as P
 from states import window as W
 
 FTP = "ftp://ftp.cga.ct.gov/pub/data"
+# The same tree over HTTPS, on the General Assembly's web server (the same machine, 159.247.160.63; robots.txt allows
+# /ftp/; no folder listings there, 403): the primary route since 2026-12-02. The FTP server failed GitHub's runners most
+# of the time (2026-11-28 to 12-02: 54% of files in 46 runs, after 3 tries each; a test run, 46883928671: 2 of 6 tries,
+# the rest timing out connecting to port 21 or to the passive data port, active mode reset), while over HTTPS all 16
+# files of 2025-26 came at the first try in 0.2 s (the 6 FTP also gave: the same sizes and rows). FTP is the fallback.
+HTTPS = "https://www.cga.ct.gov/ftp/pub/data"
 FILES = ["bill_info", "bill_history", "introducer", "comm_ref", "committee", "subject", "actions", "LegislatorDatabase"]
 YEAR = datetime.now(ZoneInfo(P.TIMEZONE)).year
-FIRST = int(sys.argv[1]) if len(sys.argv) > 1 else YEAR - 4
+# (Only a year on the command line: other programs import this module with their own arguments.)
+FIRST = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() else YEAR - 4
 FLAT = ["bill_info", "bill_history", "introducer", "subject"]  # an old year's flat files, besides the spreadsheet
+# Each file the run reads every time: when it last came in whole (data/ct/file_times.json; check_site.py's freshness()
+# fails when one is over a day old, and tools/accuracy/ct.py reads the saved copy while it's fresh).
+TIMES = os.path.join(P.DATA, "file_times.json")
+STARTED = time.time()
+RETRY_MINUTES = 10  # files that failed get two more rounds, the last a few minutes on, within this from the start
+# The web server drops some TLS handshakes too ("unexpected eof" after 5 s, half the tries from the owner's computer,
+# 2026-12-02), so HTTPS gets a few quick tries before FTP's slow ones.
+HTTPS_TRIES = 6
+_BODIES, _TIMES, _PENDING = {}, {}, []
+# A stuck server mustn't hold the run (one hung GitHub's 20-minute limit): give up on a slow or silent file.
+LIMITS = ["--connect-timeout", "20", "--max-time", "120", "--speed-limit", "2000", "--speed-time", "30"]
 
 
-def curl(url):
-    for attempt in range(3):
-        # A stuck server mustn't hold the run (one hung GitHub's 20-minute limit): give up on a slow or silent file.
-        r = subprocess.run(["curl", "-sS", "--connect-timeout", "20", "--max-time", "120", "--speed-limit", "2000",
-                            "--speed-time", "30", url], capture_output=True)
-        if r.returncode == 0:
-            return r.stdout
+def _run(args):
+    r = subprocess.run(["curl", "-sS", *LIMITS, *args], capture_output=True)
+    return r.returncode, r.stdout
+
+
+def curl(url, tries=2):
+    """A file from the data tree (url under FTP): over HTTPS first (HTTPS_TRIES, 5 s apart), else FTP (`tries`); None on
+    failure, or once the run's file reading is past RETRY_MINUTES (a server down mustn't hold the run: the rest of the
+    job, journals and veto messages, needs its time too, and the quick lane wants under 30 minutes). Other addresses are
+    read as they are. Each file is read once a run."""
+    if url in _BODIES:
+        return _BODIES[url]
+    if time.time() - STARTED > RETRY_MINUTES * 60:
+        return None
+    body, missing = None, False
+    if url.startswith(FTP):
+        try:
+            ca = ca_bundle()
+        except (subprocess.CalledProcessError, OSError, StopIteration):
+            ca = None
+        for attempt in range(HTTPS_TRIES if ca else 0):
+            if attempt:
+                time.sleep(5)
+            rc, out = _run(["-f", "--cacert", ca, HTTPS + url[len(FTP):]])
+            if rc == 0:
+                body = out
+                break
+            if rc == 22:  # an HTTP error (404: no such file); FTP is asked once, in case the two trees differ
+                missing = True
+                break
+    for attempt in range(0 if body is not None else 1 if missing else tries):
+        rc, out = _run([url])
+        if rc == 0:
+            body = out
+            break
+    if body is not None:
+        _BODIES[url] = body
+    return body
+
+
+def exists(path):
+    """Whether the data tree has this file (path under it), over HTTPS (HEAD); None when the server can't say."""
+    try:
+        ca = ca_bundle()
+    except (subprocess.CalledProcessError, OSError, StopIteration):
+        return None
+    for attempt in range(2):
+        r = subprocess.run(["curl", "-sS", "-I", "-o", "/dev/null", "-w", "%{http_code}", "--cacert", ca,
+                            "--connect-timeout", "20", "--max-time", "60", f"{HTTPS}/{path}"], capture_output=True)
+        code = r.stdout.decode().strip()
+        if code == "200":
+            return True
+        if code == "404":
+            return False
+        time.sleep(5)
     return None
+
+
+def note(key, ok):
+    """A file the run reads every time ("2026/bill_history.csv"): tried now, and whether it came in."""
+    now = datetime.now(ZoneInfo("UTC")).strftime("%Y-%m-%dT%H:%M:%SZ")
+    t = _TIMES.setdefault(key, {})
+    t["tried"] = now
+    if ok:
+        t["ok"] = now
+        t.pop("failing_since", None)
+    elif not t.get("failing_since"):
+        t["failing_since"] = now
+
+
+def load_times():
+    try:
+        _TIMES.update(json.load(open(TIMES)))
+    except (OSError, ValueError):
+        pass
+
+
+def save_times():
+    os.makedirs(P.DATA, exist_ok=True)
+    with open(TIMES + ".tmp", "w") as f:
+        json.dump(dict(sorted(_TIMES.items())), f, indent=0)
+    os.replace(TIMES + ".tmp", TIMES)
 
 
 _NEWEST = []
@@ -53,12 +145,16 @@ def newest():
 _ARCHIVE = []
 
 
-def archive():
-    """The names at the archive's top level: year folders ("2024") and old years' flat files (read once)."""
+def archived(name):
+    """Whether the archive has this file ("2024/bill_info.csv" in a year folder, "2023bill_info.csv" flat): over HTTPS,
+    else from the FTP archive's listing (its top level's names; read once); None when neither answers."""
+    found = exists(f"archive/{name}")
+    if found is not None:
+        return found
     if not _ARCHIVE:
         listing = (curl(f"{FTP}/archive/") or b"").decode("latin-1")
         _ARCHIVE.append({line.split()[-1] for line in listing.splitlines() if line.split()})
-    return _ARCHIVE[0]
+    return name.split("/")[0] in _ARCHIVE[0] if _ARCHIVE[0] else None
 
 
 _X = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
@@ -130,19 +226,62 @@ def year(y):
         print(f"{y}: not on the server yet (its top folder is still {newest_})")
         return
     os.makedirs(folder, exist_ok=True)
-    # A flat year: the archive lists its flat files, or (when the listing failed) the folder already holds them.
+    # A flat year (2023 and before): the folder already holds its flat files, or the archive has them and no year folder.
     flat_here = os.path.exists(os.path.join(folder, "LegislatorData.csv")) and not os.path.exists(
         os.path.join(folder, "comm_ref.csv"))
-    if y != newest_ and str(y) not in archive() and (f"{y}bill_info.csv" in archive() or flat_here):
+    if y != newest_ and not flat_here:
+        in_folder = archived(f"{y}/bill_info.csv")
+        if in_folder is None and not os.path.exists(os.path.join(folder, "comm_ref.csv")):
+            print(f"{y}: the archive didn't answer; tried next run")
+            return
+        if in_folder is False:
+            flat = archived(f"{y}bill_info.csv")
+            if flat is None:
+                print(f"{y}: the archive didn't answer; tried next run")
+                return
+            flat_here = flat
+    if y != newest_ and flat_here:
         return flat_year(y, folder)
     base = FTP if y == newest_ else f"{FTP}/archive/{y}"
     got = 0
     for name in FILES:
-        body = curl(f"{base}/{name}.csv")
-        if body and len(body) > 100:
-            open(os.path.join(folder, f"{name}.csv"), "wb").write(body)
+        if get(f"{base}/{name}.csv", os.path.join(folder, f"{name}.csv"), f"{y}/{name}.csv"):
             got += 1
-    print(f"{y}: {got} of {len(FILES)} files")
+    print(f"{y}: {got} of {len(FILES)} files" + (" (the rest tried again after the others)" if got < len(FILES) else ""))
+
+
+def get(url, dest, key):
+    """One file read every run, saved whole; a failure is noted and tried again later in the run (retry())."""
+    body = curl(url)
+    ok = bool(body and len(body) > 100)
+    if ok:
+        with open(dest + ".tmp", "wb") as f:
+            f.write(body)
+        os.replace(dest + ".tmp", dest)
+    else:
+        _PENDING.append((url, dest, key))
+    note(key, ok)
+    return ok
+
+
+def retry():
+    """The files that failed, again: once after the others, and once more three minutes after that, while the run is
+    under RETRY_MINUTES (each try is HTTPS then FTP; the server's failures come and go). Files still failing keep their
+    last copy; check_site.py fails when one hasn't come in for a day."""
+    for round_ in (1, 2):
+        if not _PENDING:
+            return
+        if round_ == 2:
+            time.sleep(max(0, min(180, STARTED + RETRY_MINUTES * 60 - 120 - time.time())))
+        if time.time() - STARTED > RETRY_MINUTES * 60 - 120:
+            break
+        todo = _PENDING[:]
+        del _PENDING[:]
+        for url, dest, key in todo:
+            get(url, dest, key)
+        print(f"tried again ({round_}): {len(todo) - len(_PENDING)} of {len(todo)} files came in")
+    if _PENDING:
+        print(f"still missing, last copies kept: {', '.join(k for _, _, k in _PENDING)}")
 
 
 def texts():
@@ -260,8 +399,11 @@ def agendas(y):
 
 def main():
     # Through the new session's year, or the year the top folder holds when it moves on before January 1.
+    load_times()
     for y in range(FIRST, max(YEAR, newest()) + 1):
         year(y)
+    retry()
+    save_times()
     texts()
     try:
         agendas(YEAR)  # never holds Connecticut back
