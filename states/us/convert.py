@@ -1402,7 +1402,7 @@ def house_floor(session, out):
     try:
         weeks = json.load(open(os.path.join(P.DATA, "floor.json"))).get("weeks", {})
     except (OSError, ValueError):
-        return
+        weeks = {}
     if session != max(sessions()):
         return
     since = floorcal.since(P.TIMEZONE)
@@ -1415,6 +1415,15 @@ def house_floor(session, out):
             for d in days:
                 if d >= since:
                     floorcal.add(out, FLOOR_NUM[m[1]] + m[2], floorcal.entry("House", f"{d}T00:00:00", listed=True))
+    # The Senate's unanimous-consent orders naming a day for a vote (fetch.py's senate_orders(), senate_floor.json): a
+    # vote set for that day.
+    try:
+        orders = json.load(open(os.path.join(P.DATA, "senate_floor.json"))).get("orders") or {}
+    except (OSError, ValueError):
+        orders = {}
+    for num, d in orders.items():
+        if d >= since:
+            floorcal.add(out, num, floorcal.entry("Senate", f"{d}T00:00:00"))
 
 
 def agendas(session):
