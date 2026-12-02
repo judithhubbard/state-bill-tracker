@@ -1015,8 +1015,13 @@ def main():
         # 8 minutes a run, the current session only, after the summaries; never holds the run or the copy's completeness
         from states.nc import billtext
         T = texts_module()
-        billtext.main(CURRENT, T.analysed(CURRENT), 8, out_of_time, sys.modules[__name__])
+        left = billtext.main(CURRENT, T.analysed(CURRENT), 8, out_of_time, sys.modules[__name__])
         T.write(CURRENT)
+        # Then the session before's possible twins, for their whole-text hashes (identical House and Senate bills
+        # joined as one record: convert.py's twins(), 2026-12-02), once the current session's are read.
+        if not left and CURRENT - 2 >= FIRST:
+            billtext.main(CURRENT - 2, T.analysed(CURRENT - 2), 8, out_of_time, sys.modules[__name__], pairs=True)
+            T.write(CURRENT - 2)
     except Exception as e:
         print(f"bill texts: failed ({type(e).__name__}: {e})", flush=True)
 

@@ -192,6 +192,31 @@ def pair_up(state, session, links, recs, index, mutual=True):
     return merged(recs, pairs) if pairs else (recs, index)
 
 
+def page_hash(page, start=None):
+    """A bill's whole text as filed, hashed, for same_words() (Michigan and North Carolina, 2026-12-02; Massachusetts's
+    billtext.py has its own for the API's plain text): the HTML page's words from `start` (a regex: where the bill's own
+    text begins, after the heading that names its number, house and sponsors) to the end, tags dropped, letters and
+    digits only, lowercased. Other bills it names ("Senate Bill No. 264", "House Bill 4002": the tie-bars, which name each
+    twin's own house's bills) count as one word, "bill", so two twins tied to their own houses' packages hash the same.
+    None when `start` isn't found."""
+    import hashlib, html
+    t = re.sub(r"<(script|style)\b.*?</\1>", " ", page or "", flags=re.S | re.I)
+    t = html.unescape(re.sub(r"<[^>]+>", " ", t)).replace("\xa0", " ")
+    t = re.sub(r"\s+", " ", t)
+    if start:
+        m = re.search(start, t, re.I)
+        if not m:
+            return None
+        t = t[m.start():]
+    # (Michigan's tie-bars: "Senate Bill No. 388" in one, "Senate Bill No.____ (request no. S01723'25) or House Bill No.
+    # 4527 (request no. H01723'25)" in the other: a bill not yet introduced, named by its drafting request.)
+    t = re.sub(r"\b(?:house|senate|assembly)\s+(?:joint\s+resolution|bill)s?\s+(?:nos?\.?\s*)?(?:\d+|_+)\.?"
+               r"(?:\s*\(request\s+no\.?[^)]*\))?", " bill ", t, flags=re.I)
+    t = re.sub(r"\bbill(?:\s*(?:,|\bor\b|\band\b)\s*bill\b)+", "bill", t)
+    t = re.sub(r"[^a-z0-9]", "", t.lower())
+    return hashlib.sha1(t.encode()).hexdigest()[:20] if len(t) >= 200 else None
+
+
 SAME_DAYS = 60
 
 

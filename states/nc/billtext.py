@@ -13,17 +13,26 @@ The sections are kept in data/nc/<session>/leads.json by bill, with the edition'
 worked out from them each run, so a change to its rules needs no download. At most `minutes` a run: laws first, then
 bills that passed a house, then the latest acted on. texts.py puts the leads in texts_<session>.json for bills with no
 summary.
+
+Beside each bill's sections, "full": a hash of its whole text as filed (states/twins.py's page_hash(), from "A BILL TO BE
+ENTITLED" on: the heading with its number, draft number and sponsors left out), for convert.py's twins(), which joins a
+House and a Senate bill only when their texts are the same in full (2026-12-02). Once the session's bills are read, the
+possible twins (bills whose short title exactly one bill of the other house shares, summarized or not) are read for it,
+then every other bill read before the hash was kept; for an earlier session, the possible twins only (`pairs=True`).
 Usage: python3 states/nc/billtext.py [session] [minutes]
 """
 import json, os, re, sys, time, urllib.error, urllib.request
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from states import billtext_lead as L
+from states.twins import page_hash
 
 DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "nc"))
 # A section's caption: a few words, no verb ("Establishment.", "Duties.", "Study/Report.").
 CAPTION = re.compile(r"^([A-Z][\w ,'&/()-]{1,70}?)\.\s*(?=[–—]|\s\S)")
 VERB = re.compile(r"\b(?:shall|is|are|may|must|will|has|have|was|were)\b")
+# Where the bill's own words begin: its long title, after "HOUSE BILL DRH10002-MT-7", the short title and the sponsors.
+START = r"\bA BILL TO BE ENTITLED\b"
 
 
 def sections(page):
@@ -87,10 +96,11 @@ def get_bytes(url, F):
     return None
 
 
-def wanted(session, have):
+def wanted(session, have, pairs=False):
     """[(bill, address)]: bills (not resolutions) with no summary, laws first, then bills that passed a house, then the
-    latest acted on."""
-    out = []
+    latest acted on (pairs: every bill whose short title, spacing, case and punctuation aside, exactly one bill of the
+    other house shares and no other bill: the possible twins)."""
+    out, by = [], {}
     folder = os.path.join(DATA, str(session), "bills")
     for f in os.listdir(folder) if os.path.isdir(folder) else []:
         try:
@@ -98,7 +108,10 @@ def wanted(session, have):
         except (OSError, ValueError):
             continue
         b = d.get("number") or f[:-5]
-        if b in have or d.get("kind") not in ("HB", "SB"):
+        if d.get("kind") not in ("HB", "SB"):
+            continue
+        by.setdefault(re.sub(r"[^a-z0-9]", "", (d.get("title") or "").lower()), []).append(b)
+        if b in have and not pairs:
             continue
         ed = next((e for e in d.get("editions") or [] if e.get("label") == "Filed" and e.get("pdf")), None)
         if not ed:
@@ -108,6 +121,9 @@ def wanted(session, have):
         rank = 2 if d.get("law") else 1 if re.search(r"Passed 3rd Reading|Ratified", acts) else 0
         day = max((h.get("date") or "" for h in d.get("history") or []), default="")
         out.append((rank, day, b, url))
+    if pairs:
+        two = {b for bs in by.values() if len(bs) == 2 and {bs[0][0], bs[1][0]} == {"H", "S"} for b in bs}
+        out = [x for x in out if x[2] in two]
     return [(b, u) for _, _, b, u in sorted(out, reverse=True)]
 
 
@@ -136,14 +152,21 @@ def save(session, cache):
     os.replace(tmp, path(session))
 
 
-def main(session, have, minutes=8, stop=lambda: False, F=None):
-    """Reads the filed editions of bills with no summary (not in `have`), at most `minutes` a run. Returns how many are
-    left."""
+def main(session, have, minutes=8, stop=lambda: False, F=None, pairs=False):
+    """Reads the filed editions of bills with no summary (not in `have`), at most `minutes` a run; then the whole-text
+    hashes of the possible twins and of bills read before the hash was kept (pairs: the possible twins only, for an
+    earlier session). Returns how many are left."""
     if F is None:
         from states.nc import fetch as F
     until = time.time() + 60 * minutes
     cache = load(session)
-    todo = [(b, u) for b, u in wanted(session, have) if cache.get(b, {}).get("url") != u]
+    todo = [] if pairs else [(b, u) for b, u in wanted(session, have) if cache.get(b, {}).get("url") != u]
+    if not todo:  # (then the hashes: the possible twins first, then the bills read before the hash was kept)
+        fresh = lambda b, u: cache.get(b, {}).get("url") == u and "full" in cache[b]
+        todo = [(b, u) for b, u in wanted(session, have, pairs=True) if not fresh(b, u)]
+        if not pairs:
+            seen = {b for b, _ in todo}
+            todo += [(b, u) for b, u in wanted(session, set()) if b not in seen and b in cache and not fresh(b, u)]
     read = 0
     try:
         for b, u in todo:
@@ -152,7 +175,8 @@ def main(session, have, minutes=8, stop=lambda: False, F=None):
             body = get_bytes(u, F)
             if body is None:
                 continue
-            cache[b] = {"url": u, "sections": sections(decode(body))}
+            page = decode(body)
+            cache[b] = {"url": u, "sections": sections(page), "full": page_hash(page, START)}
             read += 1
             if read % 50 == 0:
                 save(session, cache)

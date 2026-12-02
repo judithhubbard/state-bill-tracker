@@ -152,3 +152,36 @@ now ending at the right member; data_check mi: 0.0% not tied to a seat.
   4665-4667, 4900, 4901, 5817, 5818, 6058): their status lines point to "House journal 57, page 1" of 2026-07-14, which
   is in neither folder's journals (2025-2026's journal 57 has only an executive order); and HB 5190 (a pocket veto, no
   letter). SB 747 of 2024 (items vetoed): the Senate journal prints only the signing notice. 2025-26: no vetoes yet.
+
+- **Identical House and Senate bills as one record (2026-12-02):** members often introduce the same bill in both houses
+  (a representative's and a senator's, drafted from separate requests, H00479'25 and S00479'25), and the status files name
+  no companion: their `<tiebars>` are the opposite, bills tied so that neither takes effect without the other, and the
+  fiscal agencies' "companion bill" lines mean packages. `twins()` in convert.py: states/twins.py's `same_words()` on the
+  bill's whole text as introduced: billtext.py now keeps beside each bill's sections `full`, a hash (twins.py's
+  `page_hash()`) of the introduced HTML from its long title ("A bill to amend ...", a new act's "An act to ...") to the
+  end, letters and digits only, the bills it names counted as one word "bill" (each twin's tie-bars name its own house's
+  bills: "Senate Bill No. 388" in one, "Senate Bill No.____ (request no. S01723'25) or House Bill No. 4527 (request no.
+  H01723'25)" in the other). A pair is one House and one Senate bill with the same hash, the only two of the session,
+  introduced within 60 days, not tie-barred to each other, their digest titles the same now or neither changed since
+  introduced (no substitute, still "As Introduced"), and never two that both passed both houses when either was amended on
+  the way (SB 32 and HB 4176 of 2023 are PA 44 and PA 43); appropriations bills never (each house's budget bill for a
+  department is often introduced in the same words and becomes that house's budget); then choose()'s rules. Also fixed:
+  a bill whose status file is on the server under two years' names (2025-SB-0764.xml and 2026-SB-0764.xml, introduced
+  January 14, 2026) was two records with one number (data_check's FAIL once Michigan had pair counts); the file named for
+  the year it was introduced is kept.
+  - The hashes come from GitHub's runs: billtext.py, once the session's leads are read, reads the possible twins (bills
+    whose digest title exactly one bill of the other house shares, about 760 a session, analysed or not), then every
+    other bill read before the hash was kept (about 2,200 in 2025-26), at one request a second in its 8 minutes a run;
+    fetch.py now runs it for 2023-24 too, the possible twins only (`pairs=True`). So no pairs join until those runs:
+    `STATS`' "hashed" counts the bills read for it.
+  - Expected counts: with every possible twin given the same hash (an upper bound) 241 pairs of 2023-24 and 182 of
+    2025-26 (2023-24: 90 where one became law, 5 vetoed; 84 and 142 same-title pairs left apart as filed more than 60
+    days apart, 2 and 1 refused); 60 of 70 sampled pairs had the same text (below), so about 205 and 155.
+  - Read 2026-12-02: 70 random same-title pairs of both sessions (seed 11; their 140 introduced texts read here, one a
+    second): 60 had the same hash and all 60 are the same proposal, a representative's and a senator's (HB 4398 / SB 264
+    of 2025, Wortz and Bellino, the Sunday liquor-sales petitions; SB 614 / HB 5273 of 2023, Singh and Carter, financial
+    disclosure, PA 2023; HB 4105 / SB 79 of 2025, Tisdel and Webber, the Broomfield Memorial Highway; HB 4177 / SB 136 of
+    2023, the history museum authorities act, a new act). The 10 whose texts differ stay apart, each a real difference:
+    HB 5803 / SB 911 of 2023 (retiree health contributions), SB 145 / HB 4290 of 2025 (one more subdivision), HB 4536 /
+    SB 338 of 2023 (a 2025 date), SB 1135 / HB 6234 of 2025 (other sections cited), HB 4962 / SB 541 of 2025 ("only").
+  - The light history (2015-22) isn't paired: its files keep no bill texts.

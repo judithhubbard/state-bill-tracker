@@ -335,13 +335,22 @@ def load_session(session):
     files = sorted(glob.glob(os.path.join(session_dir(session), "*", "*.xml")))
     served = {}
     fetched = datetime.fromtimestamp(max(os.path.getmtime(f) for f in files), ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M")
-    recs, index = [], {}
+    recs, index, meta = [], {}, {}
     for f in sorted(files, key=order):
         r = ET.parse(f).getroot()
         if not kept(r):
             continue
         amend = is_amendment(r)
         p = number(r)
+        if p in index:
+            # The same bill under two years' names: 2025-SB-0764.xml and 2026-SB-0764.xml (introduced January 14, 2026;
+            # both on the server, the 2025 one stale). The file named for the year it was introduced is the one.
+            intro = re.search(r"(\d{4})", text(r.findtext("introduced_date")))
+            if not intro or not os.path.basename(f).startswith(intro.group(1)):
+                continue
+            i = index.pop(p)
+            recs[i] = None
+            meta.pop(p, None)
         origin = p[0]
         items = sorted(kids(r, "HistoryItem", "historyitems"), key=lambda h: ((h.findtext("historydate") or "")[:10], int(h.findtext("sequence") or 0)))
         steps = [((h.findtext("historydate") or "")[:10],) + decode(h) + (text(h.findtext("historyaction")),) for h in items]
@@ -462,6 +471,16 @@ def load_session(session):
         }
         index[p] = len(recs)
         recs.append(rec)
+        meta[p] = {"digest": re.sub(r"[^a-z0-9]", "", text(r.findtext("digesttitle")).lower()),
+                   "ties": {f"{t.findtext('prefix')}{int(t.findtext('identifier'))}" for t in r.iter("TieBar")
+                            if (t.findtext("identifier") or "").isdigit()},
+                   "changed": text(r.findtext("version")) not in ("", "As Introduced")
+                   or any(re.search(r"\bsubstitute\b", a, re.I) for _, _, _, a in steps),
+                   "amended": any(re.search(r"substitute \(|\bamended\b|amendments?(?:\(s\))? adopted", a, re.I) for _, _, _, a in steps),
+                   "both": stage >= 3, "budget": subject == "Appropriations"}
+    if None in recs:  # (a stale copy replaced above)
+        recs = [r for r in recs if r is not None]
+        index = {n: i for i, r in enumerate(recs) for n in r["nums"]}
     # The members who served this session (as sponsors), so a roll call's surname is tied only to a sitting member who
     # was there then.
     # (Seats are today's: a past session's names are tied to today's members who served then.)
@@ -471,8 +490,43 @@ def load_session(session):
         rec["votes"] = [v for d, h, a in rec["votes"] if (v := vt.floor(rec["nums"][0], d, h, a))] + vt.committee(rec)
     VOTE_STATS[session] = vt.stats
     VOTE_ODD[session] = vt.odd
+    recs, index = twins(session, recs, index, meta)  # (after the votes: they're tied by each bill's own number)
     settle(recs, session_dir(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
+
+
+# ---- Identical House and Senate bills as one record (2026-12-02, as Massachusetts's: states/twins.py's same_words()).
+# Members often introduce the same bill in both houses, and the status files name no companion (their <tiebars> are
+# the opposite: bills tied so that neither takes effect without the other). A pair is one House and one Senate bill whose
+# texts as introduced are the same in full (billtext.py's "full": a hash of the whole text after its heading, the bills it
+# names, its tie-bars, counted as one word), the only two of the session that are, introduced within 60 days of each
+# other, and (`check`) not tie-barred to each other; their digest titles the same now, or neither changed since it was
+# introduced (no substitute, not passed: a bill rewritten in committee or on the floor is another bill by then); never
+# two that both passed both houses when either was amended on the way (SB 32 and HB 4176 of 2023, PA 44 and PA 43: by
+# then two laws); then choose()'s rules. Appropriations bills never: each house's budget bill for a department is often introduced in the
+# same words (a placeholder, "$100.00") and becomes that house's own budget.
+def twins(session, recs, index, meta):
+    from states import twins as TW
+    from states.mi import billtext
+    leads = billtext.load(session)
+    words = TW.words_of(recs, index)
+    texts = {p: (None if m["budget"] else (leads.get(p) or {}).get("full")) for p, m in meta.items()}
+
+    def check(h, s):
+        a, b = meta[h], meta[s]
+        if s in a["ties"] or h in b["ties"]:
+            return False
+        if a["both"] and b["both"] and (a["amended"] or b["amended"]):
+            return False  # (two that passed both houses, one amended on the way: two laws by then, PA 43 and 44 of 2023)
+        return a["digest"] == b["digest"] or not (a["changed"] or b["changed"])
+    recs, index = TW.same_words("mi", session, recs, index, texts, check=check)
+    st = TW.STATS.setdefault(("mi", session), {})
+    st["hashed"] = sum(1 for p in meta if (leads.get(p) or {}).get("full"))
+    unlike = [f"{r['nums'][0]}/{r['nums'][1]}" for r in recs if len(r["nums"]) == 2
+              and TW.alike(words[r["nums"][0]], words[r["nums"][1]]) < TW.UNLIKE_LOOK]
+    if unlike:
+        st["unlike"] = f"{len(unlike)}, e.g. {', '.join(unlike[:4])}"
+    return recs, index
 
 
 _DIGESTS = {}
