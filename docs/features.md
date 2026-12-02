@@ -406,8 +406,8 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   Michigan's Speaker Matt Hall, who first sponsored a bill in June 2026, had his earlier votes left out.
 - **Identical House and Senate bills as one record (Virginia 2026-11-26; Texas, Maryland, Florida, Alabama 2026-11-29;
   Iowa, Washington, Missouri, Hawaii, Kansas, South Carolina, Mississippi, Kentucky, Indiana, West Virginia 2026-11-30;
-  Wisconsin, Illinois 2026-12-01; Massachusetts, Michigan, North Carolina, Arizona
-  2026-12-02):**
+  Wisconsin, Illinois 2026-12-01; Massachusetts, Michigan, North Carolina, Arizona,
+  California 2026-12-02):**
   `states/twins.py` (choose(), merge_twins(), merged(), same_title_pairs(), pair_up(), same_words()) joins a pair the state's own record names: TX's
   companions field ("Identical", both ways, one partner each), MD's CrossfileBillNumber, FL's substitution lines and
   "companion bill(s) passed, see", AL's companionInstrumentNbr, IA's substitution and "attached to companion" lines (both
@@ -463,7 +463,12 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   (2026-12-02):** pair_up() on the Legislature's own substitutions (apps.azleg.gov's bill list, SubstBill/SubstBill2: a house
   passing the other's identical bill in place of its own on third reading; 2023-24's kept beside the chapters), a pair
   whose titles share almost nothing left apart (HB 2826 / SB 1075 of 2023): 36/22/5/52 (2023-2026), every one read
-  (states/az/NOTES.md). The further bill leads; both numbers answer. "twinLaws" (a law
+  (states/az/NOTES.md). **California (2026-12-02):** same_words() on the whole text as introduced (title and operative
+  sections, from states/ca/folded_text.py's fulltext cache; the introduced version of each possible twin, an AB and SB whose
+  introduced subject only they share within 60 days, read for it), refused unless neither is a placeholder, nor a Budget
+  Committee mirror, and both still the same bill (subject now the same, latest digests' own sentences 0.8 alike): most
+  identical introductions are spot bills amended apart; 1 and 2 pairs (2023-24/2025-26), all read (states/ca/NOTES.md).
+  The further bill leads; both numbers answer. "twinLaws" (a law
   that is two chapters), "twinVetoes", outcomes()' seventh count (pairs; the odds note says so where no pair both became
   law). Light history: MD and TX paired by title; FL by its Open States actions' substitution lines (states/fl/light.py,
   2026-11-29, checked against 2024-25's converter pairs) and AL by the converter's own field (both files rewritten
