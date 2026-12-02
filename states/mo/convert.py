@@ -211,9 +211,9 @@ def summary_text(s):
 
 # ---- Members ----
 
-def house_members(session):
-    """The year's representatives: district -> {name, party, ...} (house/members/<001>.xml)."""
-    key = (session, "hm")
+def _house_member_files(session):
+    """The year's member files as they are: district -> {name, party, ...} (house/members/<001>.xml)."""
+    key = (session, "hmf")
     if key not in _CACHE:
         out = {}
         d = os.path.join(folder(session), "house", "members")
@@ -235,8 +235,35 @@ def house_members(session):
                 "counties": [(c.text or "").strip() for c in ri.iter("CountyName")],
                 "committees": [((c.findtext("CommitteeName") or "").strip(), (c.findtext("CommitteePosition") or "").strip())
                                for c in ri.iter("Committee")]}
-        if not out and session - 1 in sessions():
-            out = house_members(session - 1)  # next year's prefiled bills, before its member files exist
+        _CACHE[key] = out
+    return _CACHE[key]
+
+
+def house_members(session):
+    """The year's representatives: district -> {name, party, phone, email, office, ...}. Next year's prefiled bills use
+    this year's members until next year's files are downloaded. The House drops the Capitol phone, email and office from
+    a year's member files once the next year's are up (2026's by 2026-12-02, once 2027's prefiling had begun: every
+    representative of 2026 then had no phone or email). In the year in office and the next, a member whose file has none
+    takes them from the same member's file (same district and last name: "Jamie" in 2025, "Jamie Ray" Gragg in 2026)
+    of the nearest other year that has them, the next year's first. Past years keep their files as they are (a member who has left no longer has that phone)."""
+    key = (session, "hm")
+    if key not in _CACHE:
+        out = {d: dict(m) for d, m in _house_member_files(session).items()}
+        before = _house_member_files(session - 1) if session - 1 in sessions() else {}
+        if len(out) < 0.9 * len(before):
+            # (Next year's files not yet downloaded, or only some of them, 20 seconds apart: the rest from this year's.)
+            out = {**{d: dict(m) for d, m in before.items()}, **out}
+        others = sorted((y for y in sessions() if y != session), key=lambda y: (abs(y - session), y < session)) \
+            if session >= datetime.now(ZoneInfo(P.TIMEZONE)).year else []
+        for d, m in out.items():
+            if m["phone"] or m["email"]:
+                continue
+            for y in others:
+                o = _house_member_files(y).get(d)
+                if o and (o["phone"] or o["email"]) and norm(o["last"]) == norm(m["last"]):
+                    m.update(phone=o["phone"], email=o["email"], office=m["office"] or o["office"])
+                    STATS["house members' contacts from another year"] += 1
+                    break
         _CACHE[key] = out
     return _CACHE[key]
 

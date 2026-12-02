@@ -47,7 +47,11 @@ def post_of(p):
 
 
 def build(session):
-    latest = session == max(C.sessions())
+    # The year in office and next year's prefiled one are both "now": today's senators, posts and counties, and a seat
+    # vacant today is left out. (Until 2026-12-02 only the newest year was: once 2027's prefiled bills came in, 2026's
+    # list gave Travis Fitzwater, who left Senate District 10, as a name without a party, and the balance of power for
+    # the Senate in office read "R23-D10-?1".) Earlier years list a senator who has left by name only.
+    latest = session >= min(max(C.sessions()), datetime.now(ZoneInfo(P.TIMEZONE)).year)
     people = {}
     for d, m in C.house_members(session).items():
         ph = phone(m["phone"])

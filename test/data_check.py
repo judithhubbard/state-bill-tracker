@@ -517,7 +517,12 @@ def check(state):
         # gets a stand-in title there: OH SB 342 of 2023, LOOK.)
         blank = [r["nums"][0] for r in recs if not (r.get("title") or "").strip() and (r.get("first") or r.get("stage"))]
         if blank:
-            say(state, "FAIL" if len(blank) > 3 else "LOOK", f"{s}: {len(blank)} bills with no title, e.g. {blank[:4]}")
+            # (A session that hasn't begun: prefiled bills the legislature has numbered but not yet described, a LOOK while
+            # they're a tenth of its bills or fewer. Missouri's Senate listed 12 of 2027's, SB 4 among them, on 2026-12-02
+            # with no description on its list or the bill's page; they fill in on later runs.)
+            early = s > date.today().year and len(blank) <= 0.1 * len(recs)
+            say(state, "FAIL" if len(blank) > 3 and not early else "LOOK",
+                f"{s}: {len(blank)} bills with no title{' yet (a session not begun)' if early else ''}, e.g. {blank[:4]}")
         ents = [r["nums"][0] for r in recs if re.search(r"&(?:#\d+|#x[0-9a-f]+|amp|lt|gt|quot|apos|nbsp|ndash|mdash|lsquo|rsquo|ldquo|rdquo|hellip|sect|reg|copy|trade);", (r.get("title") or "") + " " + (r.get("summary") or ""), re.I)]
         if ents:
             say(state, "FAIL", f"{s}: {len(ents)} titles or summaries with HTML entities (&#8211;), e.g. {ents[:4]}")
