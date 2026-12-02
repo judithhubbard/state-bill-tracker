@@ -914,6 +914,7 @@ def load_session(session):
             whats[k_] = what
         pages[k_] = b
     recs, index = twins(session, recs, index, pages)
+    veto_messages(session, recs)
     try:
         json.dump(whats, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
     except OSError:
@@ -924,6 +925,24 @@ def load_session(session):
     settle(recs, folder(session), (os.path.join(folder(session), "lists", "all_bills.html"),))  # bills with no history yet: never dated in the future (states/undated.py)
     _CACHE[k] = (recs, index, fetched, {"SENATE": [], "ASSEMBLY": []})
     return _CACHE[k]
+
+
+def veto_messages(session, recs):
+    """The governor's letter on each veto (states/wv/vetoes.py, linked from the Legislature's list of vetoed bills): on a
+    veto that stands, and on a law passed over it ("passed notwithstanding the objections"). Not on a bill passed again
+    to meet the objections and then signed (SB 369 of 2025): the letter was about a version that didn't become law."""
+    from states.wv import vetoes as V
+    msgs = V.messages(session)
+    for r in recs:
+        m = next((msgs[n] for n in r["nums"] if n in msgs), None)
+        if not m:
+            continue
+        day = r["keyDates"][6]
+        over = r["stage"] == 5 and any(re.search(r"notwithstanding the objections", a[1], re.I)
+                                       for v in r["vers"] for a in v["actions"])
+        if (r["stage"] == 6 and day) or over:
+            day = day or r["keyDates"][5]
+            r["vetoMemo"] = {"year": int(day[:4]), "signer": P.governor_on(day), "text": m["text"], "ocr": True, "url": m["url"]}
 
 
 # ---- Identical bills as one record (2026-11-30, the owner: as Kansas's and South Carolina's, states/twins.py's
@@ -1144,6 +1163,7 @@ def checks(session):
             "completed differ": sorted(mine_done ^ done), "line items": items, "amendments to the voters": const,
             "chapters": f"{min(chapters, default=0)}-{max(chapters, default=0)}, {len(chapters)} numbers, "
                         f"repeated {[c for c, n in chapters.items() if n > 1]}",
+            "with the governor's letter": sum(1 for r in recs if r.get("vetoMemo")),
             "floor votes": len(votes),
             "noes tied to seats": f"{sum(1 for m in named if '?' not in m)} of {len(named)}"}
 

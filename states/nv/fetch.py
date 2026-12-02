@@ -944,6 +944,13 @@ def main():
                 state["finished"] = True
                 print(f"{year}: finished", flush=True)
             save(state, os.path.join(folder, "state.json"))
+        # The governor's veto letters (states/nv/vetoes.py: his office's yearly page, each letter once).
+        if not out_of_time() and not ONLY:
+            try:
+                from states.nv import vetoes
+                vetoes.fetch(yrs, minutes=5)
+            except Exception as e:  # never holds the run back
+                print(f"veto messages: not read ({type(e).__name__}: {e})", flush=True)
         # Committee votes last: the Meetings tabs, then the minutes they point to (at most MINUTES_MAX a run).
         budget = MINUTES_MAX
         for year, (folder, state, listing) in {**found, **done_years}.items():

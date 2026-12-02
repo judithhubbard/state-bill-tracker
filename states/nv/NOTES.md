@@ -28,7 +28,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   (AB 288, SB 231), 87 vetoes (NELIS's list of 86 and SB 99, below). No veto was overridden. SB 99 of 2025 was vetoed June 2, 2025 and returned to the Senate with a veto
   message, but NELIS's history (read again 2026-11-09) shows only "Enrolled and delivered to Governor" and "(No further
   action taken.)", and it's on neither the laws nor the vetoed list: `VETO_FIX` in convert.py (a documented correction
-  table) makes it a veto with a line saying the record misses it, for 87 vetoes in 2025, the press's count. Any other
+  table) makes it a veto with a line saying the record misses it, for 87 vetoes in 2025, the press's and the governor's count (his letter on SB 99 is on his 2025 veto messages page: Veto messages, below). Any other
   bill delivered and neither signed nor vetoed once the governor's time is up (`gov_due()`) gets "The records show no
   decision by the governor" and stays stage 4 without a deadline (`govDeadline()` returns none once past); under Art. 4,
   sec. 35 it would be law without signature, but SB 99 shows the record can just miss a veto, so no outcome is guessed. A veto
@@ -108,3 +108,16 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   `_fold()` drops them); a motion rescinded or rewritten before its result (left out). data_check LOOKs at committee votes
   that count more members than the committee usually has (a members list read wrongly).
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** the second house amended it after the first passed it ("Amended in the Senate (amendment 627)", then its passage) with no concurrence ("... concurred in. To enrollment.") or conference report adopted by both; `conf` from a refusal to recede, "A conference committee was requested", a report. 4 in 2023 (1 in conference), 14 in 2025 (1). Checked: AB 198 of 2023, AB 487 and AB 386 of 2025.
+- **Veto messages (2026-12-02):** `states/nv/vetoes.py` reads the governor's yearly page
+  (gov.nv.gov/executive-actions/<year>-veto-messages/; robots.txt allows /), weekly until the year's end, and each letter
+  it links once ("2025 - AB597.pdf", "AB600 Veto Message.pdf", "2025/SB121.pdf", "2023-06-16_Veto_AB74.pdf"; cover letters
+  returning several bills left out) into data/nv/vetoes/<year>/ (states/letters.py's scanned(): scans with the office's
+  own OCR text layer; the page links each original). The bill is the one the letter's "Re: Senate Bill 99 of the 83rd
+  Legislative Session" names. Only the reasons: from after the act's quoted title ("... which is titled as follows: AN ACT
+  ...") to "For these reasons, I veto this bill and return it ...". The pages link 74 of 2023's 75 vetoes (not SB 429) and
+  77 of 2025's 87 (not AB 105, 328, 392, 434, 589; SB 71, 100, 156, 305, 428, though the day's cover letters name them).
+  Some unlinked letters are in the same folder under the day's own kind of name ("AB328 Veto Message.pdf" answers;
+  "SB305 Veto Message.pdf" doesn't): fetch() tries the page's file-name patterns with each unlinked veto's number, once a
+  month (about ten names a bill). SB 99's letter (June 2, 2025, to the Senate's Majority Leader) is on the 2025 page: the
+  official source for `VETO_FIX`, whose line now cites it. The governor's counts, 75 and 87, are the site's (the veto
+  survey's 73 and 84 were a miscount: the live status files have 75 and 87).

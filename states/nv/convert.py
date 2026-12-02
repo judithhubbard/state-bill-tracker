@@ -40,9 +40,13 @@ HOUSE = {"S": "Senate", "A": "Assembly"}
 CHAMBER = {"Senate": "S", "Assembly": "A"}
 _CACHE, _PAGES, _PARTIES, _SEATS = {}, {}, {}, {}
 # Vetoes missing from NELIS (the bill's history and the vetoed list both): (session, bill) -> (day, history line).
-# SB 99 of 2025 was vetoed June 2, 2025 and returned to the Senate with a veto message (FastDemocracy's record of the bill;
-# the press counted 87 vetoes in 2025: NELIS's 86 and this one); NELIS shows only "(No further action taken.)".
-VETO_FIX = {(2025, "SB99"): ("2025-06-02", "Vetoed June 2, 2025 (missing from NELIS's records; reported by the press)")}
+# SB 99 of 2025 was vetoed June 2, 2025 and returned to the Senate: the governor's letter of that day to the Senate's
+# Majority Leader ("Re: Senate Bill 99 of the 83rd Legislative Session ... I veto this bill and return it to you without
+# my signature or approval") is on his office's 2025 veto messages page (gov.nv.gov/executive-actions/2025-veto-messages/,
+# .../Newsroom/vetos/SB99.pdf; states/nv/vetoes.py reads it), and the governor's count of 87 vetoes is NELIS's 86 and
+# this one; NELIS shows only "(No further action taken.)".
+VETO_FIX = {(2025, "SB99"): ("2025-06-02", "Vetoed June 2, 2025 (missing from NELIS's records; the governor's veto letter of "
+                                           "that day is on his office's 2025 veto messages page)")}
 KINDS = ("AB", "SB", "AJR", "SJR")
 
 
@@ -456,8 +460,21 @@ def load_session(session):
             texts[p] = {"statement": what, "label": "From the Legislative Counsel's Digest."}
     with open(os.path.join(P.DATA, f"texts_{session}.json"), "w", encoding="utf-8") as f:
         json.dump(texts, f, ensure_ascii=False)
+    veto_messages(session, recs)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
+
+
+def veto_messages(session, recs):
+    """The governor's letter on each vetoed bill (states/nv/vetoes.py, from his office's veto messages page), shown on
+    the veto (and on a law passed over it, were there one)."""
+    from states.nv import vetoes as V
+    msgs = V.messages(session)
+    for r in recs:
+        day = r["keyDates"][6]
+        m = next((msgs[n] for n in r["nums"] if n in msgs), None)
+        if day and m:
+            r["vetoMemo"] = {"year": int(day[:4]), "signer": P.governor_on(day), "text": m["text"], "ocr": True, "url": m["url"]}
 
 
 def adjourned(session):
@@ -1223,7 +1240,8 @@ if __name__ == "__main__":
         mine_vetoes = {r["nums"][0] for r in recs if r["stage"] == 6}
         print(s, len(recs), dict(sorted(st.items())), f"laws {len(mine_laws)} (list {len(laws)}; differ {sorted(mine_laws ^ laws)[:6]}),"
               f" vetoes {len(mine_vetoes)} (list {len(vetoes)}; differ {sorted(mine_vetoes ^ vetoes)[:6]}),"
-              f" returning {sum(1 for r in recs if r.get('vetoReturns'))}")
+              f" returning {sum(1 for r in recs if r.get('vetoReturns'))},"
+              f" with the governor's letter {sum(1 for r in recs if r.get('vetoMemo'))}")
         print(s, "committee votes from the minutes:", MINUTES_STATS.get(s))
     for k, n in sorted(UNREAD.items(), key=lambda x: -x[1])[:25]:
         print(n, k[:160])
