@@ -135,6 +135,11 @@ def legislators():
 if __name__ == "__main__":
     main()
     legislators()
+    try:  # floor calendars (states/tx/calendars.py: the owner's decision 2026-12-02); never breaks the run
+        from states.tx import calendars
+        calendars.run(os.path.join(P.DATA, P.code_of(CURRENT)), P.TIMEZONE)
+    except Exception as e:
+        print(f"calendars failed ({type(e).__name__}); kept the last file", flush=True)
     from states.tx import journals  # floor votes, from the House and Senate journals
     for year in range(FIRST, CURRENT + 1, 2):
         if os.path.isdir(os.path.join(P.DATA, P.code_of(year), "billhistory")):

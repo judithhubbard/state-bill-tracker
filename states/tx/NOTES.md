@@ -149,3 +149,16 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   before data/tx/<88R>/vetoes/, so it works on GitHub with no download. 2023: 76 of 76 vetoes with a message. **One-off:**
   no code reads lrl.texas.gov's PDFs, and future sessions' post-session House vetoes need permission (the draft request to
   the LRL in notes/data-requests.md stays for that), or the governor's own scans (vetoes.py) if posted.
+- **Floor calendars (2026-12-02; states/tx/calendars.py, run by fetch.py; convert.py's `agendas()`).** **The owner's
+  decision (2026-12-02, asked directly whether the site should read the floor calendars at capitol.texas.gov/tlodocs/
+  even though robots.txt lists /TLODOCS/ in capitals): yes.** Her reasoning: the Legislature publishes its data on purpose
+  and the capitalized rule looks like an oversight; the FTP site has no calendars (checked). Read only the upcoming House
+  and Senate floor calendars, a few files a day, at least 4 seconds apart, identified as statebilltracker.org: the two RSS
+  feeds of upcoming calendars (/MyTLO/RSS/RSS.aspx?Type=upcomingcalendarshouse / ...senate, an allowed path) at most every
+  4 hours, then each calendar document they link (its HTML copy, /tlodocs/<code>/calendars/html/H1YYYYMMDD.htm), each at
+  most once a day and 8 a run, into data/tx/<code>/calendars.json. Every HB, SB, HJR and SJR on a calendar is "listed" for
+  its day. Measured on three House calendars of the 89th (May 6, 9 and 14, 2025; read 2026-12-02, 3 requests): 204 bills,
+  read a second or third time, passed, failed or postponed in the House that day 29.9%, within 2 days 54.4% (the House's
+  daily calendars list many bills that wait). The calendar format was read on those three; the RSS feeds' items were
+  empty ("No calendars are available.") on 2026-12-02, so how they link calendars, and the Senate's calendar format, are
+  unverified: check in January 2027 (`python3 states/tx/calendars.py <calendar.htm>` prints what a calendar says).

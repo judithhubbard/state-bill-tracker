@@ -666,7 +666,23 @@ def agendas(session):
                 entry = [f"{HOUSE[h]} {comm[h]}", f"{d}T00:00:00"]
                 if entry not in out[p]:
                     out[p].append(entry)
-    return dict(out)
+    # Floor calendars (states/floorcal.py; states/tx/calendars.py, calendars.json): every bill on a House or Senate
+    # calendar for a day, "listed" (on three House calendars of May 2025, 30% were read or voted on that day, 54% within
+    # 2 days: the House's calendars list many bills that wait). Measured: states/tx/NOTES.md.
+    from states import floorcal
+    since = floorcal.since(P.TIMEZONE)
+    try:
+        cals = json.load(open(os.path.join(P.DATA, P.code_of(session), "calendars.json")))
+    except (OSError, ValueError):
+        cals = {}
+    keys = set(bills(session)) if cals else set()
+    for k, c in cals.items():
+        if not isinstance(c, dict) or c.get("house") not in ("House", "Senate") or (c.get("day") or "") < since:
+            continue
+        for b in c.get("bills") or []:
+            if b in keys:
+                floorcal.add(out, b, floorcal.entry(c["house"], f"{c['day']}T00:00:00", listed=True))
+    return {k: v for k, v in out.items() if v}
 
 
 _PARTIES = {}
