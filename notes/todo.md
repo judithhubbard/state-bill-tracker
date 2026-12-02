@@ -12,8 +12,8 @@ in CLAUDE.md's launch checklist.
   1. Session readiness and accuracy: schedules (on), opening-day handling (done), new leaders and governors on their days,
      2027 calendars, and a daily accuracy check for the first weeks of January (statuses and votes against each state's own
      site for a sample of watched bills). Highest stakes; not on the chart.
-  2. Twin bills joined in Illinois (about 850 pairs) and Massachusetts (about 770; its committee redrafts aren't twins),
-     each read on 50 pairs; then Michigan, North Carolina, Alaska, Ohio, Arizona, California, Vermont.
+  2. Twin bills joined in Massachusetts next (about 770; its 733 joined records are committee redrafts, not twins; Illinois
+     done 2026-12-01: 749 pairs of 2025-26, 50/50 read), read on 50 pairs; then Michigan, North Carolina, Alaska, Ohio, Arizona, California, Vermont.
   3. Constitutional amendments tracked where the legislature refers them but our data has none (CO, CT, MA, MI, MT, RI, VT, AK).
   4. November's certified ballot results entered (Dec 8 and 15).
   **During sessions (January-May):**
@@ -329,7 +329,8 @@ in CLAUDE.md's launch checklist.
   year is skipped (SF 2511 of 2026, the liquor omnibus, from a 2025 summary). Left: bills
   marked only by a law's list, a summary or PART_OF have no day, so no news (status words only); a summary saying a bill
   went into one that isn't a law isn't read (only history lines).
-- **Twin bills in other states** (next: Illinois (850, title and synopsis identical) and Massachusetts (about 770), then
+- **Twin bills in other states** (next: Massachusetts (about 770; its 733 joined records are committee redrafts, not
+  twins), then
   MI, NC, AK; each read on 50 pairs first; waiting on the owner's go-ahead. **Wisconsin done 2026-12-01** (same_words()
   on the relating clause, with "See also" both ways, the same whole title and the same LRB analysis: 1,092 and 1,152
   pairs, 50/50 read; states/wi/NOTES.md). Virginia 2026-11-26; TX, MD, FL, AL done 2026-11-29; IA, WA, MO, HI, KS, SC, MS, KY,
@@ -348,6 +349,8 @@ in CLAUDE.md's launch checklist.
   for bills that died). **Next, by numbers (2026-12-01 count of same-title House/Senate pairs, the only two, introduced
   within 60 days, 2023-24 / 2025-26, still undecided in the newer):** Wisconsin 1,092 / 1,136 (805 undecided; nearly
   every bill has a companion; 5 of 5 read real), Illinois 689 / 973 (718; 566 / 850 also have the same filed synopsis),
+  **Illinois done 2026-12-01** (same_words() on the short title plus the same filed synopsis, placeholders and rewritten
+  vehicles out: 493 / 488 / 749 pairs in 2021-22 / 2023-24 / 2025-26, 50/50 read; states/il/NOTES.md),
   Massachusetts about 617 / 773 (same-day filings; 5 of 6 read real), Michigan 253 / 184, North Carolina 155 / 132,
   Alaska 93 / 104 (the governor's bills in both houses), Vermont 85 / 89, Ohio 38 / 75, Arizona 61 / 70; fewer than 60
   elsewhere. Surveyed every state 2026-11-30 (CLAUDE.md's twins paragraph). Hawaii done 2026-11-30 by text (one HB and one SB of the same year whose
