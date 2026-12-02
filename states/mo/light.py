@@ -55,3 +55,16 @@ def fetch(session, data):
 # states/mo/light_outcomes_<session>.json (states/light_settle.py's kept()).
 from states import light_settle as _LS
 settle = _LS.kept("mo")
+
+
+# "What it does" (2026-12-02, notes/older-summaries-survey.md): the Senate's bill summary, which each Senate bill's page
+# above already carries (Senate bills only: the House's summary PDFs, at its 20-second delay, stay left out), beside the
+# short description the records keep as their summary, as the full sessions show them. The files were written before
+# states/light.py's add_what() kept the converter's texts_<session>.json, so --what downloads each session again with
+# fetch() above (the same requests and pace) and takes only that text; outcomes stay as written.
+WHAT_BESIDE = True
+
+
+def what(session, scratch):
+    from states import light as L
+    return L.rerun_texts("mo", session, scratch)
