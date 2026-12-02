@@ -162,3 +162,13 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   daily calendars list many bills that wait). The calendar format was read on those three; the RSS feeds' items were
   empty ("No calendars are available.") on 2026-12-02, so how they link calendars, and the Senate's calendar format, are
   unverified: check in January 2027 (`python3 states/tx/calendars.py <calendar.htm>` prints what a calendar says).
+- **Committee minutes (2026-12-02): the owner's decision, asked directly ("May the site also read the committee minutes
+  there [capitol.texas.gov/tlodocs/] slowly, identified as statebilltracker.org?"): "Yes, minutes too."** This extends the
+  floor-calendar decision above to both houses' committee minutes (the committees' record votes by name, for committee
+  votes by member: notes/committee-votes-survey.md). Terms: only committee minutes (listed by /Committees/
+  MeetingsByCmte.aspx, an allowed path; files at /tlodocs/<code>/minutes/html/C<cmte><YYYYMMDD><n>.HTM), at Texas's
+  existing pace or slower (4 seconds apart or more), each document read once, identified as statebilltracker.org; only
+  votes on a bill's own question. **Not built yet (2026-12-02):** capitol.texas.gov refuses TLS connections from the
+  owner's computer (curl: "unexpected eof while reading", as www.cga.ct.gov does), so neither the meeting lists' nor the
+  minutes' format could be read here; the reader has to be written against files fetched from GitHub's runners (a
+  `copy-data`-style run, or a one-off download job, on a pushed branch).
