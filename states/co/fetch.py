@@ -796,6 +796,13 @@ def main():
             agendas(TODAY.year)
         except Exception as e:  # agendas never break the run
             print(f"agendas: failed ({e}); kept the last file", flush=True)
+        # The governor's veto letters, from the House and Senate Journals on content.leg.colorado.gov (another host):
+        # each journal checked weekly and read again only when it changes (states/co/vetoes.py).
+        try:
+            from states.co import vetoes
+            vetoes.fetch(minutes=8)
+        except Exception as e:  # never breaks the run
+            print(f"veto letters: failed ({type(e).__name__}: {e})", flush=True)
     for y in YEARS:
         session(y)
     read_votes()

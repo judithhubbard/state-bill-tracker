@@ -9,9 +9,11 @@ mentions sending one, add it here the same day. (Filled in 2026-11-30 from the s
 | Arizona | webmaster@azleg.gov (contact form) | apps.azleg.gov bill data, 1 request / 10 s | 2026-11-24 | 2026-11-24: "This should be fine." (states/az/NOTES.md) |
 | Arizona (2nd) | webmaster@azleg.gov, a reply to the 2026-11-24 thread | www.azleg.gov agendas, staff summaries and bill texts at 1 request / 10 s instead of robots.txt's 120 s | 2026-12-01 | 2026-12-01: the webmaster offered the Legislature\'s web service (www.azleg.gov/xml/legservice.asmx, username and password); the owner replied yes the same day, asking for credentials (states/az/NOTES.md) |
 | Illinois | the General Assembly's Webmaster | roll calls; a faster rate | 2026-11-24 | 2026-11-24: use ftp.ilga.gov only, once a day, no faster rate (states/il/NOTES.md) |
-| Tennessee | Vinay Dattu, Director, Office of Legislative Information Systems | bill status pages and the weekly committee schedule (wapp.capitol.tn.gov) | yes (day not in the transcripts; likely 2026-11-24) | none recorded |
+| Tennessee | Vinay Dattu, Director, Office of Legislative Information Systems | bill status pages and the weekly committee schedule (wapp.capitol.tn.gov) | 2026-11-24 (the owner confirmed the day 2026-12-02) | none recorded |
+| Tennessee (follow-up) | Vinay Dattu (a reply in the first request's thread) | also the House and Senate Journal pages printing the governor's veto messages, once each | 2026-12-02 | |
 | Utah | le.utah.gov (OLRGC) | floor roll calls (svotes.jsp) or an API/bulk file | 2026-11-24 (with Illinois and Arizona) | none recorded |
 | Rhode Island | publicinfo@rilegislature.gov (Legislative Press and Public Information Bureau), for Nicholas Budano, Legislative Data Systems | status.rilegislature.gov bill status and agendas | 2026-11-30 | none yet |
+| Rhode Island (Governor) | the contact form at governor.ri.gov/contact ("General Comments or Concerns") | post the veto transmittal letters on governor.ri.gov (now on files.constantcontact.com, robots refuses) | 2026-12-02 | |
 | Oklahoma | Julia Ngo, IT Director, Legislative Service Bureau | bill status, summaries, agendas | 2026-11-24 | none recorded. (Older texts 2015-2022 weren't in it: a follow-up could add them.) |
 | D.C. | LIMS developer key sign-up | an API key | 2026-11-24 (first key); again 2026-11-30 | no email needed: a key issued for the public API is permission (the owner, 2026-11-24). The 2026-11-30 key replaced the first in ~/.dc_lims_key and DC_LIMS_KEY; both tested 200. D.C. built from LIMS since 2026-11-25; LegiScan downloads for D.C. stopped 2026-11-30 |
 | Hawaii | the Senate IT help desk (GLPI ticket system; the owner was given a login 2026-11-24) | capitol.hawaii.gov bill records | 2026-11-24, filed as a ticket | 2026-12-01, Travis Morita: "You are welcome to use data.capitol.hawaii.gov for automated access and web scraping; it is actually our dedicated mirror and preferred location for that purpose", and a public REST API in beta, data.capitol.hawaii.gov/api (states/hi/NOTES.md) |
@@ -20,8 +22,9 @@ mentions sending one, add it here the same day. (Filled in 2026-11-30 from the s
 | Vermont | IT@leg.state.vt.us | an API key | 2026-11-24 | 2026-11-30: the owner has the key (legislature.vermont.gov/api/v1/, "Authorization: Bearer <key>"; ~/.vt_api_key, secret VT_API_KEY). Terms, if any came with it: states/vt/NOTES.md |
 | South Carolina | the Legislative Services Agency's website form (scstatehouse.gov/contact.php, "send us a message") | permission to keep reading roll calls (/votehistory, newly disallowed in robots.txt), new ones only, a request every few seconds | 2026-12-01 (the owner, through the form) | none yet: follow up about Dec 15 |
 | Alabama | websupport@al-legislature.gov (alaleg.gov's Support page) | access for a program to alaleg.gov/graphql (403 since the new site, 2026-12-02), or another feed of bill status, history, roll calls, members and agendas | sent 2026-12-02 by the owner (text below) | |
+| Florida (House) | OfficeofTheClerk@flhouse.gov (the Clerk's Office page) | the House Journal pages printing the governor's veto messages (robots.txt bars loaddoc.aspx), once each | 2026-12-02 | |
 | Indiana | apitoken.request@iga.in.gov | an API token | 2026-11-01 | key received (api-keys-status memory) |
-| Virginia | lis@dlas.virginia.gov (LIS API) | an API key | not sent: the API's terms say personal, non-commercial use; the owner chose likely floor votes instead (2026-11-22) | |
+| Virginia | lis@dlas.virginia.gov (LIS API) | an API key for statebilltracker.org, saying the terms mention personal, non-commercial use (floor calendars; veto explanations after the reconvened session) | 2026-12-02 (not sent 2026-11-22, when the owner chose likely floor votes instead) | |
 | North Carolina | | | not sent: the owner chose not to write (2026-11-01) | |
 | Iowa | | | not sent: the owner chose not to write (2026-11-14) | |
 
@@ -46,10 +49,12 @@ mentions sending one, add it here the same day. (Filled in 2026-11-30 from the s
 
 ## Drafts not yet sent
 
+(Subjects say what's asked, "Permission to ..." (the owner, 2026-12-02).)
+
 (2026-12-02, for governors' veto messages: notes/veto-reasons-survey.md. Addresses in brackets weren't found or checked;
 look them up before sending. Colorado needs no request, only the owner's decision on content.leg.colorado.gov's journals.)
 
-**Florida House: the House Clerk's Office.** To: [the Clerk's office address, myfloridahouse.gov]. Subject: Reading
+**Florida House: the House Clerk's Office (sent 2026-12-02 by the owner).** To: OfficeofTheClerk@flhouse.gov. Subject: Reading
 veto messages in the House Journal for a free, nonpartisan bill tracker
 
 > Hello,
@@ -64,8 +69,8 @@ veto messages in the House Journal for a free, nonpartisan bill tracker
 > [your name]
 > statebilltracker.org · statebilltracker@gmail.com
 
-**Texas: the Legislative Reference Library.** To: [the LRL's reference address, lrl.texas.gov "Contact us"]. Subject:
-Veto proclamations of the 88th Legislature for a free, nonpartisan bill tracker
+**Texas: the Legislative Reference Library.** To: LRL.service@lrl.texas.gov ("Ask a librarian" on lrl.texas.gov). Not sent: the owner made 2023's 21 files a one-time exception (2026-12-02); keep for future sessions. Subject:
+Permission to download veto proclamations (statebilltracker.org)
 
 > Hello,
 >
@@ -79,8 +84,8 @@ Veto proclamations of the 88th Legislature for a free, nonpartisan bill tracker
 > [your name]
 > statebilltracker.org · statebilltracker@gmail.com
 
-**Rhode Island: the Governor's Office.** To: [governor.ri.gov/contact; 82 Smith Street, Providence, RI 02903]. Subject:
-Veto transmittal letters on governor.ri.gov
+**Rhode Island: the Governor's Office (sent 2026-12-02 by the owner, through the contact form).** To: the contact form at governor.ri.gov/contact (no general email published; the site refuses programs); 82 Smith Street, Providence, RI 02903, (401) 222-2080. Subject:
+Permission to use Governor McKee's veto letters (statebilltracker.org)
 
 > Hello,
 >
@@ -94,8 +99,8 @@ Veto transmittal letters on governor.ri.gov
 > [your name]
 > statebilltracker.org · statebilltracker@gmail.com
 
-**Tennessee: a follow-up to the Office of Legislative Information Services** (the same address as the request of about
-2026-11-24, which has no answer recorded). Subject: Re: automated access for a free, nonpartisan bill tracker
+**Tennessee: a follow-up to the Office of Legislative Information Services (sent 2026-12-02 by the owner, in the first request's thread)** (the same address as the request of about
+2026-11-24, which has no answer recorded). Subject: Permission to read veto messages in the House and Senate Journals (statebilltracker.org)
 
 > Hello again,
 >
