@@ -152,6 +152,13 @@ if __name__ == "__main__":
                 hro.main(year, minutes=8)
             except Exception as e:  # never holds the run back
                 print(f"floor reports {year}: failed ({type(e).__name__}: {e})")
+    from states.tx import minutes  # committee votes by member, from both houses' committee minutes (each read once)
+    for year in (CURRENT, CURRENT - 2):
+        if os.path.isdir(os.path.join(P.DATA, P.code_of(year), "billhistory")):
+            try:
+                minutes.main(year, minutes=float(os.environ.get("TX_MINUTES_BUDGET") or 6), current=year == CURRENT)
+            except Exception as e:  # never holds the run back
+                print(f"committee minutes {year}: failed ({type(e).__name__}: {e})")
     from states.tx import chapters  # laws' session-law chapters, from the Legislative Reference Library (each read once)
     for year in range(CURRENT, FIRST - 1, -2):
         if os.path.isdir(os.path.join(P.DATA, P.code_of(year), "billhistory")):
