@@ -324,8 +324,34 @@ def load_session(session):
 
 
 def agendas(session):
-    """Bills on upcoming committee meetings, from LegiScan's calendar of each bill (legiscan_convert.agendas())."""
-    return L.agendas(RULES, session)
+    """Bills on upcoming committee meetings, from LegiScan's calendar of each bill (legiscan_convert.agendas()), and the
+    floor calendars the histories name (floor_read())."""
+    out = L.agendas(RULES, session)
+    from states import floorcal
+    since, cut = floorcal.since(P.TIMEZONE), floorcal.replay()
+    for bill, lines in L.floor_lines(RULES, session, floor_read).items():
+        floorcal.named(out, bill, lines, since, cut)
+    return out
+
+
+# Floor calendars (states/floorcal.py): the histories name the day, 1-6 days ahead (mostly 2 or 4): "Placed on House
+# Calendar (03/17/2026)", "Placed on the Senate Consent Calendar (...)". Votes set for that day (95-100% voted on it), the
+# house from the line's words (one 2025-26 line is filed under the other chamber), unless a later line in that house takes
+# the bill off (re-referred, withdrawn, held). Measured: states/ri/NOTES.md.
+FLOOR_DAY = re.compile(r"Placed on (?:the )?(House|Senate) (?:Consent )?Calendar \((\d{1,2})/(\d{1,2})/(\d{4})\)", re.I)
+FLOOR_OFF = re.compile(r"(?:Re-?)?referred|Withdrawn|Held |Recommitted|Committee recommend|Scheduled for", re.I)
+
+
+def floor_read(a, chamber):
+    m = FLOOR_DAY.match(a)
+    if m:
+        try:
+            from datetime import date
+            return m[1].capitalize(), date(int(m[4]), int(m[2]), int(m[3])).isoformat(), False
+        except ValueError:
+            return None
+    house = {"H": "House", "S": "Senate"}.get(chamber)
+    return (house, "", bool(FLOOR_OFF.match(a))) if house else None
 
 
 def parties(session, recs):
