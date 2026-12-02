@@ -252,8 +252,26 @@ def load_session(session):
         recs.append(rec)
     # "What it does" is texts_<year>.json (build_data.py's bill_texts()), which fetch.py writes from the Legislative
     # Council's Title Summaries of the bills passed; other bills have only the official title (the summary).
+    veto_messages(session, recs)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
+
+
+def veto_messages(session, recs):
+    """The governor's letters from the Session Laws' Vetoed Measures (states/nd/vetoes.py): on each vetoed bill, and on a
+    law with items of an appropriation vetoed (kind "line-item")."""
+    from states.nd import vetoes as V
+    msgs = V.messages(session)
+    for r in recs:
+        m = msgs.get(r["nums"][0])
+        if not m:
+            continue
+        if r["stage"] == 6 and r["keyDates"][6]:
+            day = r["keyDates"][6]
+            r["vetoMemo"] = {"year": int(day[:4]), "signer": P.governor_on(day), "text": m["text"]}
+        elif r["stage"] == 5 and m["item"]:
+            day = m["day"] or r["keyDates"][5]
+            r["vetoMemo"] = {"year": int(day[:4]), "signer": P.governor_on(day), "text": m["text"], "kind": "line-item"}
 
 
 def record(session, b, p, amendment, chapters, rolls, by_bill, seat, members):
