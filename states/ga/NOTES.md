@@ -129,3 +129,17 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   March 4, 2025, from an Internet Archive copy: all 18 bills voted that day); www.legis.ga.gov doesn't resolve from the
   owner's computer, so the file name's spelling for 2026-27 and the PDF's layout under pdftotext are unverified. Check in
   January 2027 that "daily report: Senate rules-calendar-..." lines appear in the run log.
+- **Identical House and Senate bills as one record (2026-12-02):** members file the same bill in both houses, each drafted
+  by Legislative Counsel under its own LC number, and the record names no companion (no field, no history line; LC
+  numbers are never shared by an HB and an SB in 2023-26 except four reused drafts). `twins()` in convert.py: states/
+  twins.py's `same_words()` on the official title (the API's Summary, "A BILL to be entitled an Act to amend Code Section
+  40-2-85.1 ..., so as to ...": every Code section and what it does, as the bill now reads), the only two bills of one kind
+  with it, introduced within 60 days (a year apart, HB 1416 of 2026 and SB 2 of 2025, both "exclude tips from taxation",
+  stays two). Pairs: 60 of 2023-24 (two of them constitutional amendments, HR 303 / SR 189), 57 of 2025-26 (9 and 9 same
+  titles a session apart left out). Every pair read (short titles side by side, outcomes): all the same proposal, in each
+  house's caption style ("Donna's Law" is HB 903's do-not-sell list for firearms). Left apart by choose(): HB 78 (Act 63) /
+  SB 23 (vetoed) and HB 129 (Act 251) / SB 59 (vetoed) of 2025: the governor signed one and vetoed the duplicate. Both
+  laws: 2 and 3 pairs (local bills, the Crawford County court technology fees HB 781 / SB 345 and HB 785 / SB 344: two Acts
+  each, "twinLaws"). A pair with a committee substitute (about half) is kept: the titles are the bill as it now reads, and
+  every substituted pair's short titles read the same subject (HB 377 of 2025, substituted by the Senate, is SB 119's
+  manufactured-homes bill in both).
