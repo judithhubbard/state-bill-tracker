@@ -1,7 +1,7 @@
 # How State Bill Tracker fits together
 
 A map of the code: what runs, in what order, what it reads and writes, and where to look when something is wrong.
-Rules, decisions and each state's data quirks are in [CLAUDE.md](CLAUDE.md) (and, as they move there, `states/<st>/NOTES.md`).
+Standing rules are in [CLAUDE.md](CLAUDE.md); features and decisions in docs/features.md, data traps in docs/data-traps.md, each state's data quirks in `states/<st>/NOTES.md`.
 Where this file and the code disagree, the code is right: fix this file.
 
 Site: https://statebilltracker.pages.dev/ until launch (statebilltracker.org later). New York's live site,
@@ -336,7 +336,7 @@ opened (`later()`, `STALE`, `showView()`).
 - **A bill's stage or status is wrong.** The stage comes from `states/<st>/convert.py` (or `legiscan_convert.py`'s
   `work_out()` and the state's `decode()`). Load the session (`C.load_session(year)[0]`) and look at the record's `vers`
   actions and `stage`; about 19 converters also print totals against the official lists with
-  `python3 -m states.<st>.convert`. Then `python3 test/data_check.py <st>` and read CLAUDE.md's
+  `python3 -m states.<st>.convert`. Then `python3 test/data_check.py <st>` and read docs/data-traps.md's
   "Data traps". If the stage is right but the words are wrong, see the next item.
 - **The words for where a bill is differ between pages.** They all come from `BillFacts.words()`
   (lists_pages/billfacts.js): the state's page works them out in the browser, every other view shows what the build

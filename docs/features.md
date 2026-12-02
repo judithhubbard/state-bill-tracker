@@ -1,0 +1,465 @@
+# Site features and the owner's decisions about them
+
+Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built, when, what the owner decided, and the code's names.
+
+- **Fewer yearly chores (2026-10-29):** Virginia's computed session dates and crossover: see states/va/NOTES.md.
+  `check_site.py` runs last in publish.yml (daily) and fails the run (GitHub
+  emails) when legislators are stale or too few, New Jersey's bill texts are missing, Virginia's date rule stops
+  fitting the floor votes, or a state's data stops updating (2026-11-22, `freshness()`: no successful download for 2 days,
+  the download failing every run, a live session losing bills since the day before, or, in session only, no new bill
+  action for two weeks or more; milder cases are warnings in the run's summary). `tools/openstates_check.py` runs after it (2026-11-25, the owner's decision): each live session's newest action and bill count against Open States' (one API request each; a week behind or bills falling against the state's usual ratio fails the run), an early warning of silent failures, not a second source. `tools/contacts_audit.py` runs last (2026-12-01, the owner: "a regular scan to make sure contact info is up-to-date and as complete as possible"; no downloads): each state's newest contacts file against the last audit's snapshot (`.contacts-audit/`, its own Actions cache), member by member: more than 3 members of a state losing a party, email or form, phone, own phone, page, photo or office, or more than max(3, a tenth) gone from the same file, fails the run (South Carolina's redesign lost 17 phones unnoticed, 2026-11-30); a failing state is compared with its old list until fixed, accepted (`gh workflow run publish.yml -f checks=true -f contacts_accept=sc`) or 7 days pass; fewer losses, seat changes and a new session's turnover warn. Its table in the run's summary counts each state's gaps: no phone, only a shared line (a switchboard, message, main or caucus line, or a number 5 or more members share: Arkansas's "House main line", Kentucky's LRC line), no email or form, page, party, photo, office ("n/a" for `CONTACT_GAPS` and Nebraska's parties); who lacks what is the run's contacts-audit artifact. `tools/accuracy_check.py` runs after it (2026-12-02, approved by the owner 2026-12-01, for the January sessions): what the LIVE site's status pieces say about about 8 bills a state (the most starred, if GOATCOUNTER_TOKEN is set; ones the source or our record shows moving this week; random ones, two in three undecided), against each legislature's own record now, read by tools/accuracy/<st>.py the way the state's download reads it, at its pace or slower (the LegiScan states, DC's and Vermont's lists, Virginia's BILLS.CSV, Connecticut's history file and California's daily zip compare every bill at one read or none); "stale" (their newest real step 2+ days after ours), "different" (stage or outcome disagrees while dates agree), "missing", "not found", "unreachable", "source gap" (Hawaii's mirror has no 2026 pages; Missouri's House at most 3 a day); any different, a starred bill missing, or more than 2 stale in a state fails the run; `KNOWN` holds explained differences, `SKIP` Arizona. Test with `--states "wa ny" --sample 20 --verbose`, `--simulate st:NUM:stage:YYYY-MM-DD`, `CHECK_DATA`. Still by hand: a new governor (`GOVERNORS`) every four years, next January 2030.
+- **Wikidata and Commons (the owner's decision, 2026-11-22):** query.wikidata.org's robots.txt disallows /sparql and
+  commons.wikimedia.org's /w/ (the API), but Wikimedia's User-Agent policy and API rules welcome identified programs; the
+  owner chose to use them, gently (one request a second, maxlag, a User-Agent naming statebilltracker.org, no email), for
+  governors' photos (tools/governor_photos.py) and legislators' photos missing elsewhere (photos.py's Wikidata fallback;
+  credits in photos.json, shown on each photo and in How's "About this data"). The photos themselves (upload.wikimedia.org)
+  are allowed. Every other host's robots.txt is still obeyed.
+- **Governors' photos (2026-11-22):** states/governor_photos.json, from Wikidata (P18) and Wikimedia Commons thumbnails, by
+  tools/governor_photos.py (matched by name and the state's governor's office; a governor-elect by name when only one U.S.
+  politician fits; `PICK` settles namesakes, e.g. Wisconsin's David Crowley). publish.yml asks again weekly and when
+  legislatures.json names someone new (its own cache, gov_photos/). The build shows the photo of whoever is in office that
+  day (`govNow.photo`): the governor's page card and the header's Governor panel; the credit is in How's "About this data".
+- **Tabs (2026-11-19):** a state's page has Bills, Watchlist, Statistics and How laws are made. The Weigh in tab is gone
+  (the owner's decision): "Find your legislators" (`#whereBox`, `renderMyReps()`, drawn when opened; "Where you live"
+  until 2026-11-20; the names link to their pages) follows the party line under the title (`.hdrrow`; its own line on a
+  phone), the only place to pick a
+  county, town or address (the sidebar keeps only "Hide bills about other places", shown once a county is chosen); each state's weighin.html (how to weigh in, the governor's office, who decides)
+  is still put in `#view-act` by the build and moved at startup to the end of How's "Having an impact" (`#impact`). A
+  legislator's page keeps `#view-act` as its "Open for comment" tab (`renderOpenNow()`). Statistics opens on "Odds of
+  becoming law" (the "How far bills get" bars were dropped). The compact header (2026-11-26, the owner's choice): the
+  session menu beside the title, the party line and "Find your legislators" under them, `#notice` under the tabs as one
+  grey line; on Statistics and How only the title row and the tabs (`html[data-view]`); on a phone no eyebrow line and a
+  Filters button (`#fbtn`) beside the search box instead of the folded sidebar's bar. Statistics' Committees and Timing link to How's Committees and
+  calendar, and How's Committees back (`data-gostat`).
+- **Saved settings are per state (2026-10-29):** the states share one web address, and a browser keeps one set of saved
+  settings per address, so tracker.html prefixes every saved name with `STORE` ("abt:nj:", "abt:va:", and "abt:ny:" since
+  2026-11-19; New York kept the plain "abt:" names until then, which made other states' old stars show as New York's in
+  Your bills). `adoptShared()` takes a state's own bills, once, from the watchlist, log and stances saved under the plain
+  names before this; New York's page moves its own once (`moveNewYork()`: odd-year A and S bills, odd-year sessions'
+  settings). Every watchlist scan (`/^abt:([a-z]{2}):watch$/`) needs the state in the name. Site-wide names stay plain:
+  abt:follows, abt:lists, abt:all:published, abt:yourbills:*, abt:tabseen, abt:issueview, abt:supportnote, abt:laststate (the
+  front page's "Your state" menu: the last state page visited, set by tracker.html and the front page's links),
+  abt:signoff (Take action's "Your name and town", for every state) and abt:sendwith (how its emails are sent: gmail,
+  outlook, yahoo, app). Per state, STORE + "why": Take action's "Why it matters to you", one per bill; never published.
+- **Congress (/us/, built 2026-11-16; on the front page's list, not its map)**: see states/us/NOTES.md.
+  Vehicle bills (2026-11-29, the owner): a record's `rewrite` ([house, day, the earlier version in words]; build_data.py's
+  row column 31, tracker.html's `b.rewrite`) marks a bill whose text the second house replaced (H.R. 2347 of the 119th):
+  status "Rewritten by the Senate · House votes next" (billfacts.js), the road's "earlier text"/"new text" lanes and "House
+  vote on new text" step (`roadPic()`, `rewriteNote()`), asks on "the Senate's new text" (`agreeWhat()`), and "The Senate
+  replaced its text" as the top news (`newsWeight()`). data_check FAILs on one not passed by both houses.
+  Its sponsors (2026-12-01, the owner): the party count and badge count only the new text's versions (build_data.py's
+  `current_vers()`, tracker.html's `nowVers()`); "Who sponsors it" labels each version "(the Senate's new text)" / "(the
+  House's original text)", new text first (H.R. 2347's co-sponsors Moore and Meeks backed the small tax bill, not the package).
+- **National issues (built 2026-11-15):** the same subjects across states, sixty-six of them: data centers, PFAS, AI, children
+  online, phones in schools, housing supply, minimum wage, right to repair, sports betting, prescription drug costs (the
+  first ten, chosen in notes/issues-draft.md with the owner's answers), and abortion, firearms, school vouchers and
+  education savings accounts, voting and elections, immigration (named "Immigration enforcement" until 2026-11-17; the id
+  is still "immigration"), rent and tenants, property tax relief, transgender people, diversity, equity and inclusion,
+  cannabis (the second ten, added the same day), and data privacy, campaign finance, redistricting, paid family and sick
+  leave, child care, IVF and fertility, fluoride in drinking water, nuclear energy, wildfire, noncompete agreements (the
+  third ten, 2026-11-17, after the owner's answers on the second ten), and short-term rentals, water rights and supply,
+  psychedelics, crypto ATMs, Medicaid work requirements, daylight saving time (group "", shown under "Other"), book
+  removals in schools and libraries, medical debt, police accountability, death penalty (the fourth ten, the same day),
+  and vaccines and public health powers, unions and collective bargaining, ballot initiatives, ranked-choice voting
+  (nearly all ranked-choice and about two thirds of initiative bills also match voting), energy costs and utility
+  rates, climate and clean energy, ESG investing and boycott laws, religion in public schools, child labor, protest and
+  assembly laws, and kratom (the fifth ten plus one, the same day), and health insurance coverage, sexual assault and
+  domestic violence (the sixth batch, with PFAS's "Sludge on farmland" filter and Voting's "Presidential electors and
+  popular vote"), and homelessness and camping bans, income tax cuts, homeowners insurance, bail and pretrial release, drug
+  penalties and overdoses, contraception, mental health and 988, food additives and dyes, school meals, plastics and
+  packaging, heat protections for workers, same-sex marriage (the seventh batch, the same day), and the National Popular Vote compact (2026-11-26, the owner: joining, leaving or repealing it, and amendments adopting it; presidential electors in general stay in Voting's filter; Minnesota's 2023 omnibus, HF 1830, is in `OVERRIDES`). Groups (`GROUPS`) include
+  "Drugs" (cannabis, psychedelics, kratom, overdoses). Each issue may have `words`, a few extra terms for the front page's search (not used for matching).
+  **Feeds (2026-12-01, the owner: issues only, not free-text searches; the full "follow" design waits on a mock):** RSS
+  per issue, /issues/<id>/feed.xml (a file: the newest 200 bills of the states' current and next sessions, Congress left
+  out) and /issues/<id>/<st>.xml (us.xml for Congress; made on request by the Function, lists_pages/bill_worker.js's
+  `stateFeed()`, from the issue's by-state.txt, since about 2,650 issue-state files would pass Cloudflare Pages' 20,000
+  files with the site at 17,269), newest first by the day each bill was introduced (build_data.py's issues files'
+  `first`; until a state's next build, its last action's day), one item per bill (guid state:session:number, link
+  /<st>/bill/<session>/<NUM>, status words, sponsors' party). issues_site.py's `feeds()` and `feed_box()` (each issue
+  page's folded "Get new bills by RSS", with a state menu and Copy, and a `<link rel="alternate">`).
+  **Following an issue (2026-12-01, the owner approved the mock):** "Follow this issue in [place ▾]" beside each issue
+  page's title (lists_pages/issuefollow.js and .css, put in by issues_site.py; the place defaults to the state picked on
+  the map, else abt:laststate, else "every state"; Congress is a place), and Your bills' **Issues** tab (/your-bills/#issues,
+  shown once an issue is followed): a row per issue ("3 new · 1 became law" as a badge until opened), opening in place to
+  the bills new on it as the Starred tab's rows (onelist.js, no groups, newest first, each with its star), then "Became law
+  since" (always; laws are few), "See all N bills" and Unfollow. "New" = newly on the issue: keys (st:session:num) not seen
+  when it was last opened, so bills amended into it or brought by a late download count. No "Not for me" (the list empties
+  itself), no sync between devices. Kept in localStorage `abt:issuefollows` ({id: {name, st, since, seen, known, laws}};
+  not abt:follows, the followed shared lists). Data: /issues/<id>/recent.json (issues_site.py's `write_recent()`: {st:
+  [[session, number, introduced, became law]]}, each state's current and next sessions; Firearms about 27 KB, 5 KB gzipped
+  with 20 states), never bills.json. Later the same follows drive phone notifications.
+  Each one's scope, the checks, the owner's answers
+  and open questions are in notes/issues-check.md. `issues.py` holds each issue's rules (patterns that must appear within
+  400 characters of each other, exclusions, filters such as AI's "Chatbots"); a match in the title or summary counts, one
+  only in a long "What it does" needs two mentions (budget bills name subjects in passing), or as many as the issue's
+  `"body"` says (`0`: the title or summary must name it; homelessness, income tax cuts, bail, assault, plastics); for those
+  issues the opening of "What it does" (`lead()`) counts like the summary, except school meals (`"lead": False`). A large
+  bill (budget, omnibus) also counts when one of its sections creates or changes the issue's program (2026-11-25, the
+  owner: H.R. 1 of 2025's tax-credit scholarships, Sec. 70411, on School vouchers): `part_issues()`, a section's opening
+  matching the issue with a change verb (`CHANGE`) and not money or riders (`FUNDS_ONLY`); sections are Congress's full CRS
+  summary ("(Sec. N)" paragraphs, records' `sections`) or a long "What it does" marked off in sections, "Section N." or
+  "(Sec. N)" (`sections()`: Kansas, Missouri, Delaware, some New Jersey; most states' summaries are short or unmarked);
+  `"sections": False` keeps an issue out (voting: its patterns trip on short passages); the issue lists say "One part of a larger bill" (issues bills' last column); `OVERRIDES` (empty)
+  is for what the rule still misses, each with its reason. Minimum wage is only bills
+  that set or change one (the owner's decision). Each state's build writes data/issues_<session>.json
+  (`write_issues()` in build_data.py; local and placeholder bills left out); `issues_site.py`, run by build_site.sh
+  after the states, builds /issues/ and /issues/<id>/ (a table by state, every bill linked to its state's page, filters)
+  and issues/summary.json (each issue's counts by state). The front page's map has a "Show" menu: party control, or an
+  issue, which shades each state by its bills on it (none, 1-4, 5-14, 15 or more; a gold mark where one became law) and
+  links each square to the state's bills on the issue page (the owner's choice 2026-11-15: no issue cards on the front
+  page), with a Year menu: counts are by calendar year (last year, this year, and next year's prefiled bills once any
+  state lists them; a bill counts in the year it was introduced, its session's first year at the earliest, and if it
+  became law in that year too), each square showing the number that became law (the owner's choice: a number, not a
+  dot; "became law", not "signed", since many aren't signed); `#issue=ai&year=2027` in the address picks one. Each
+  state's build writes data/issues_<session>.json for every session it shows. **Earlier years (2026-11-29):** also one for
+  each light session (`write_light_issues()`; states/LIGHT.md): matched on titles and the file's 600-character summaries,
+  each bill linking to the legislature's own page (`STATE.billUrl(num, session)`, lists_pages/billurls.js; none where that
+  isn't the bill's page for that session), no star. **One range (2026-11-29, the owner, replacing that day's "Earlier"
+  menu and "Since 2023" button):** every year from 2015 (issues_site.py's `EARLIEST`) through next year's prefiled bills is
+  one list, `years`; the default is "All years" (each bill once, counted together on the map, the counts line "In
+  2015–2027, ...", the panel and the table), the issue's main page (index.html; <year>.html for each year, this year's too;
+  all.html is a noindex redirect to it), and one year menu picks it or a year, newest first ("All years ▾", the same on the
+  issue pages and the front page, one line at 375px; since 2026-11-29 party control uses the same menu, its years newest
+  first, this year the default). An issue
+  picked from party control opens on All years; `#issue=ai` is All years, `#issue=ai&year=2017` one year. The years most
+  states have only from the older records (`thin`: before the first year 90% of states have in full, 2015–2022) are said
+  so quietly: in the chart their bills' part of each bar is striped (each party's part, `barParts()`; the key "2015–2022:
+  fewer states, and only bill titles and short summaries, so more bills are missed"); a single such year keeps the map's
+  "no data" hatching and its line "2015: data from N of 51 states, M of them only titles and short summaries"; All years
+  says "N states have fewer years of data here" with the states and their years as the words' tip (`year_spans()`; each
+  tile's tip and the table's Years column too). The issue pages take every light session, past a gap too
+  (`load_light(skip=...)`: Colorado's light history ends with 2022 and its pages begin with 2024); Statistics keeps the
+  unbroken run. Data: summary.json (in the front page) holds All years (its counts also carry the older records' share by
+  party, for the stripes) and the recent years; the thin years one at a time are in issues/summary-early.json (about 35 KB
+  gzipped), fetched when one is chosen. Each issue's bills.json is {state: [rows]}, each bill once with the years it counts
+  in and its law's year (`panel_row()`), fetched when the panel needs it (a state pointed at, the party menu, or starred
+  bills in this browser). The issues index's cards keep this year's counts and open this year's page. The front page's controls (2026-11-15, the owner's
+  choices): the year menu first (for party control, this year is now, next year the reported 2026 election results, and
+  earlier years states/party_history.json's, 2015-2025: NCSL's yearly partisan composition tables, one near each year's
+  March 1, cross-checked with Ballotpedia's trifecta table (1,615 of 1,617 agree); coalitions shown by who ran the chamber;
+  corrections and rules in party_history.py). **The owner's decision, 2026-11-29:** NCSL's robots.txt bars ClaudeBot, and
+  these tables were read anyway (a few public PDFs, once, slowly); she judged that fine (public data; the block is about
+  traffic) and the data is kept. Don't take this as leave for other blocked sites: ask her each time. Then the Show menu. A chamber where no party holds more than half the seats is the largest party's when the
+  member list's presiding officer (contacts' "leaders") is one of its members (balance.py; Maine's House, 75-73-3 under
+  Speaker Fecteau, 2026-11-29); a tie stays split. Party control colors
+  each state: red or blue when one party holds the governor and both houses (darker with a supermajority in both),
+  purple when split, grey for Nebraska; states not on the site are outlined. With an issue shown, a panel beside the
+  map (below it on a phone) lists the bills of the state pointed at, or clicked to keep it open
+  (issues/<id>/bills.json, from issues_site.py). Each issue page leads with the same map, the table under "Show as a
+  table", and one menu (all bills, became law, still moving, the issue's filters). A second menu, "Sponsor's party"
+  (approved by the owner 2026-11-17, to tell apart, say, transgender bills that restrict from those that protect, with
+  party as an honest stand-in), filters by `sponsor_class()` in build_data.py (each issues row's last field): "D"/"R" when
+  every prime sponsor with a known party is of that party; "B" when the primes include both, or the other party has at
+  least one in five of the bill's sponsors and co-sponsors with a known party (one Democrat among twenty Republican
+  co-sponsors isn't bipartisan; a Republican and a Democrat alone are); "" for committee bills, bills by request, unknown
+  parties and Nebraska. Only Democrats and Republicans count (independents don't make a bill bipartisan). On an issue
+  page both menus now drive the map's shading, the counts line and the table (counted in the browser from the list's
+  items); a ⓘ note explains. The front page's panel has the same menu (`#pparty`, `PARTY`, `#...&party=R` in the
+  address); the map follows it, counted from bills.json (rows carry the class and whether they count in the year's bills
+  and laws), so summary.json stays small. Each bill in the panel and on the issue pages carries a small badge before its
+  stage, "D", "R" or "Both" (none for committee bills), in the map's muted party colors (`--ctl-d1`, `--ctl-r1`). Past
+  sessions with no parties of their own (Virginia's; California's now come from each session's LEGISLATOR table) borrow
+  a name's party from the other sessions shown when they all agree (`other_party` in main()). In a build of CA, NE, NY,
+  TX, VA and Congress (2026-11-17): transgender 65% D, 28% R, under 1% both, 7% none; abortion 57/28/2/13; firearms
+  57/30/6/7. Check a rule change with test/issues/get.py and check.py (30
+  random matches and possible misses per issue; notes/issues-check.md has both checks: 26-30 of 30 right).
+- **Find a bill (built 2026-11-17):** a search box on the front page's controls row (its own line on a phone; results
+  open over the map). `search_site.py`, run by build_site.sh after issues_site.py, writes search/<st>.json for each
+  built state and Congress from its live data/status_<session>.json (the current session and next year's prefiled
+  bills; past sessions left out, as they'd more than double the download): number, title cut at 110 characters, stage,
+  "c" for an amendment, the record's other numbers. home.html loads nothing until the search box is focused, then
+  every state's file, the most populous first (`BY_PEOPLE`: Congress, California, Texas ...), four at a time (2026-11-18);
+  a query naming a state ("texas data center", "NY A5663"; two-letter codes that are words, "in", "or", "me", count
+  only in capitals) or one picked in the results loads that one at once. Results update as each file arrives. Numbers in any form ("H.B. 1234", "hb1234"; "HB" also
+  finds "H", "LD" Maine's "HLD"; aliases such as NY's other house's number) come first, then bills whose title has
+  every word (a word matches the start of a title word; three letters or fewer only whole); bills with most of the
+  words show only when none has them all ("No bill has all those words; these have most of them"), rarer words
+  first. 50 at a time; each with its status label and a star that writes the state's watchlist (with the last
+  action's date from the status file). Size: 50,000 bills (NY, NJ, TX, VA, US) are 0.9 MB brotli; all states should
+  be about 3 MB the first time someone searches every state.
+  **Earlier sessions (2026-11-22):** an "Earlier sessions" checkbox in the results' head (remembered in abt:searchpast)
+  also loads search/<st>.past.json (every other session the state's site shows, newest first; a state whose earlier
+  sessions are over 600 KB gzipped, as New York's, puts the others in search/<st>.past.<session>.json, named in "more"),
+  most populous first, four at a time. Their bills come after this session's under "Earlier sessions", each with its
+  session's label, linking to that session's page (#<num>) with a star for that session's watchlist; "Show on the map"
+  then counts every session, and the panel groups a state's bills by session, newest first. Sizes (5 states, brotli):
+  past 1.8 MB vs. current 0.7 MB; all states' past files should be about 7 MB, about 60 files.
+- **How the states compare (built 2026-11-19, approved by the owner):** each state's build writes data/compare.json
+  (`write_compare()` in build_data.py): every finished session's odds chart numbers (`reached()`, as `insights()` counts
+  them) one session at a time, without shells, narrow bills and constitutional amendments; as a check, the same counts with
+  the amendments kept, summed over the Statistics tab's sessions, must equal its "general bills" odds chart (a mismatch is
+  printed as "compare: ..." in the state's build log). `compare_site.py`, run by build_site.sh after issues_site.py, writes
+  /compare/ (one sortable table, a row per state, Congress apart; a menu for the latest finished session, all since 2023,
+  or sessions that began in a year; the odds chart for one state or two, stacked) and compare/summary.json, which
+  build_site.sh puts in the front page for the map's "Bills that became law" (a CUSTOM view, `lawsView()` in home.html:
+  shaded under 10%, 10-24%, 25% or more). The odds chart's drawing is `drawSankey()` in lists_pages/sankey.js, shared by
+  tracker.html's `sankey()` (build_data.py puts the file in each page) and /compare/; its styles stay in each page.
+- **"What it does" from a bill's own text (2026-11-22):** for bills with no official summary, `states/billtext_lead.py`
+  quotes the bill as written, no AI: its statement of intent ("It is the intent of the legislature to ..."), the opening
+  sentence of each section that makes new law (skipping definitions, effective dates, severability, short titles,
+  appropriation boilerplate), or the whole sentences an amendment adds (underlined) (since 2026-11-30 a lead that would only name the laws
+  amended, "Amends RCW 59.12.040.", is left out, and data_check counts one as boilerplate); only
+  whitespace and section numbers change, a long sentence is cut at a clause with "…". Paragraph plus "• " lines (as other
+  states' lists), label "From the bill's text as introduced: its statement of intent and the opening of its new sections."
+  (worded for what's there). Shared readers: `paragraphs()` (HTML with underline/strike), `split()` at "SECTION 1." marks.
+  Wired in WA (bills with no bill report), AK and MA (no summaries), and (2026-11-26) TX, MI, MN and NC (bills
+  with no staff summary; each state's NOTES.md); Arizona left out (its text is only on www.azleg.gov at the 120-second
+  crawl delay, already spent on agendas, and its unsummarized bills are mostly ones that died); measured and left out: MS (long titles already say
+  it, and quoted sections of restated law misled), OK (LegiScan getBillText would cost about 11,000 queries).
+  States cache sections (not leads) in data/<st>/<session>/leads.json, so a rule change needs no download. data_check
+  fails (over 1%) on leads that are boilerplate, over 1,200 characters, or the title's words again.
+- **Bills about one place, every state (2026-11-29):** `states/places.py` (`fill()`, called once in build_data.py's
+  compute() and in data_check) ties a bill to the counties its title names as places ("X County", "County of X", "City
+  of X", "Atlanta, City of", "X Township", "X Independent School District"; a local bill's leading "Clearbrook;"), each
+  city or township through states/place_counties.json (Census 2020 place-by-county and county-subdivision files,
+  tools/place_counties.py, run once). Never a bare name; none for bills that reach beyond ("statewide", "including",
+  "other than", "certain counties"), name more than 3 places (bare place names counted too), or a court case; a county
+  named like the state only as "County of X". Labels are the Census's ("Alameda County", "Richmond city"): P.COUNTIES
+  for states without their own; the page ties the visitor's town to its counties (DATA.townCounties, beside DATA.towns;
+  tracker.html's homes()), so "Hide bills about other places" shows once a town is picked. North Carolina's local bills
+  take their page's "Counties" line instead (states/nc/convert.py's bill_places()). Places make a bill narrow
+  (narrow_bill()), so they leave the odds and /compare/ counts as New York's do. Precision read 2026-11-29: 30 tagged
+  titles each in CA, PA, NJ, VA, MI, GA, NC 30/30, TX 29/30. data_check LOOKs at each session's share with samples.
+  Local bills whose title names a place bare (`loose_places()`, 2026-11-29, only `LOOSE_STATES`: MN, TN, LA, AL, GA, RI):
+  a title that is the name alone or the name then "authorized"/a local tax, TN's private acts from the summary's "relative
+  to the Town of X.", "Authorizes Cranston to", new cities "Mableton, City of", and a name opening or ending the title
+  only when the place is in the sponsor's district's counties (`district_counties()`, from data/<st>/district_towns.json).
+  MN +275, TN +112, LA +21, GA +6, RI +3, AL +1; samples read all right. Add a state only after reading its sample.
+  (2026-11-30) A local body named for its city anywhere in the title (`BODY`: "the Shreveport Downtown Development District",
+  "the New Orleans Sewerage and Water Board", "the North Tiverton fire district"; two joined, "Shreveport-Bossier"), a city
+  inside the county of its name (Lafayette), `COUNTY_ALIASES` (Louisiana's "DeSoto"); Rhode Island's summary field (its
+  official title: "Authorizing the City of Pawtucket to ...") and possessives ("Tiverton's ... Act"). LA +25, RI +17, MN +6;
+  every change read. Louisiana's retirement bills with a cut-short keyword ("STATE EMPLOYEE RET") aren't local.
+  (2026-12-01) A record's own county field, `placeField` (Alabama's subject "Henry County", South Carolina's county
+  delegation; `field_places()`), Georgia's judicial circuits (O.C.G.A. § 15-6-1) and official titles (`officialTitle`),
+  Tennessee's private acts' formal titles, Minnesota's bare names as cities (a same-named township aside), aliases
+  ("Carrol", "St. Mary's", "Miami Dade", "King & Queen") and Mulberry and Essex Junction (`NEW_PLACES`); DE, ME, MS, VT and
+  FL added to `LOOSE_STATES`. 299 more bills of 2023-26 placed (MN 160, GA 35, DE 25, SC 17, TN 16), every one read.
+- **Bills that passed inside a larger bill (2026-11-26, the owner):** `states/part_of.py` marks a bill that didn't reach
+  the governor whose contents became law in a same-session law: its own record says so (NE "Provisions/portions of LB80
+  amended into LB814", VA "Incorporated by Courts of Justice (HB1912-...)", CT "INCORPORATED IN" + the bill's column, WV's
+  list "Incorporated into Com. Sub. for SB 325" (`statusLine`), MI "FOR FINAL DISPOSITION OF BUDGET, SEE HB 4706", DC's
+  notes "Provisions of this bill have been incorporated into Bill 25-131" (`part_of_number()`), VA/KS summaries "This bill
+  was incorporated into SB 180"; NE laws' "adds LB55, ... to LB261"), or the profile's `PART_OF` with its source (MN HF 642,
+  the National Popular Vote compact, in HF 1830, ch. 62). A bare "incorporated into" needs a shared distinctive word (CT's
+  January drafting lines into bills that became something else); fiscal notes (AK "FN1: ... INCORPORATED INTO") don't count.
+  The rows' column 29 ([law, chapter, day, the day its own line says so]); status words "Passed as part of HF1830" (billfacts.js), its panel "Became law
+  as part of HF1830 · Chapter 62 · date" (`partHead()`), out of time (`stillAlive()`), no "reintroduce it" (`lawTwin()`). It
+  keeps its own stage: Statistics' odds count it as a bill that stopped (the law counts once). data_check LOOKs at counts.
+  **Into a bill that isn't a law (2026-11-29, the owner's to-do):** a history line naming a bill of the session that hasn't
+  become law (VA's committees in January, CT's drafting, NE's "amended into" a bill that stalled; `PO.into()`, only from
+  lines, chains followed to the last bill) is the rows' column 32 ([number, day]) and billfacts.js's `foldOf()`/`endedOf()`:
+  status "Now part of HB148", out of time, and on that day the news "Now part of HB148" (`newsWhat()`, `foldLine()`, weighed
+  as a decision), so the state's Watchlist tab and /your-bills/ (status rows' words and news, bill_labels()) say the same.
+  `partHead()` (panel and watchlist card, a law's too) shows the bill it went into as a Bills-list row that opens in place,
+  with its star (`.foldrow`). VA 2024: 44 such bills, 2026: 26 (HB688 -> HB148); CT 2023: 4; NE 2025: 3.
+  **More sources (2026-11-30, the owner):** a law's summary naming where each part came from: Minnesota's House Research
+  and Senate summaries of omnibus bills ("... statute of limitations for arson ... [H.F. 764]", "(SF 2393)"; states/mn/
+  folded.py, the profile's `part_of_cited()`, read through `PO.fixed_for()` beside PART_OF, kind "cited"): only a
+  summary dated in the law's own year, of the law itself or a companion about the same thing (S.F. 200 of 2023 was a
+  judiciary bill, its companion H.F. 447 became a revisor's bill), the cited bill's own description sharing a word with
+  the words around the citation (a staff slip, "[H.F. 1803]" for 1083), and never chained through (a summary names where
+  one part came from, not the whole bill). 2023-24: 104 bills (S.F. 2909, the 2023 public safety omnibus, 61; S.F. 4097
+  22), 2025-26: 21; read against the enacted text of chapters 52 (2023), 114 (2024) and 35 (2025): 19 of 20 sampled found.
+  A law's own history naming an amendment that put another bill's provisions in it (WV "Floor amendment to include the
+  provisions of S.B.300 adopted": `INCLUDES`), and Congress's "Senate incorporated this measure in H.R. 2670" (`LINE`).
+  Searched every state's summaries and history lines for "incorporates HB", "contains the provisions of", "as amended to
+  include": nothing else reliable (NY, KS, US, WV summaries use "incorporate" about other things). The law's panel lists
+  them, "Bills that became law inside it" (or "Bills now part of it": `foldedBlock()`, ten rows, the rest folded), and
+  Statistics' odds note counts them (outcomes()' ninth count: "N bills that stopped became law inside a larger bill").
+  data_check LOOKs at counts by source. Text containment (a dead bill's text inside a law's) isn't done.
+  **Older years (2026-12-01):** light records carry `partOf` too (states/light.py's mark_part_of() runs find() on the
+  source's history lines while the file is written; `--partof` for files already written): NE 2015-21, VA 2015-22, MI
+  2015-17 so far; CT and DC wait for a workflow run (states/LIGHT.md).
+- **Budget and omnibus bills (2026-11-30, the owner):** `states/omnibus.py` marks a record `omnibus` (rows' flags & 32768,
+  tracker.html's `b.omnibus`) from its title only, precision first: the state's budget and implementing bills, "omnibus"
+  naming the bill itself, Minnesota's "... finance and policy bill", Congress's appropriations packages, NDAA and bills
+  with 60 or more CRS sections; per-state wording in `STATE`, California's "Budget Act of 2023." placeholders and
+  Illinois's "-TECH" shells left out. A converter's `budget` flag alone isn't enough (most set it on any appropriation).
+  The panel's tag "Omnibus bill" (with a tip; `OMNIBUS_TIP`) in place of "Budget bill"; its parts (Congress's sections,
+  "Its main parts", "Every section") are bill_parts()'s, as before. data_check LOOKs at each session's count and a few
+  titles.
+- **The money step in the bill panel (2026-11-30, the owner approved notes/budget-and-bills.md's recommendations 1 and 2):**
+  a state with states/<st>/money.py gets `DATA.moneyFacts` on its current page (build_data.py). New York
+  (states/ny/money.py: the budget's days from the budget bills; `STATE.budgetSeason`): a bill in Finance or Ways and
+  Means gets the step that fits the day (tracker.html's `budgetStep()`, from `holdUp()`): the governor's office from
+  October ("include it in the executive budget"), the budget hearings' testimony, the 30-day amendments and your
+  legislators until March (the hearings' testimony last, as a row for groups), your legislators and the leaders until the
+  one-house budgets, the governor and the leaders until it passes, a line about the veto risk in each of those
+  ("Bills that cost money usually wait for the budget. One can pass on its own, but the governor often vetoes it if its
+  cost isn't in the budget (57 of 140 vetoes in 2025 gave that reason)"); once it passes, one line ("If this bill's idea
+  isn't in it, it can still pass on its own before the session ends in June, but the governor often vetoes ...") and
+  only the chairs, the leader and your legislators (the veto counts: money.py's `vetoCost`). A standalone bill whose act clause's subject
+  is word for word an enacted budget Part's (money.py's `in_budget()`, about 95%+ right when read; 82 bills in 2023-26) says
+  "A similar measure is in the enacted budget (Part BB of S3006C, ...)" instead, with "That's now law. If this bill does more than the
+  budget did, the rest still needs to pass.", a folded "Compare the two", and the sponsors asked what's left first for
+  supporters; "introduce a bill to change it" for opponents (`budgetMatch()`; states/ny/NOTES.md). **The earlier prints (2026-11-30, the
+  owner):** states/ny/budget_prints.py keeps each Article VII bill's prints (the governor's, the 30-day amendments, each
+  house's one-house print; day and act clause) in data/ny/budget_prints_<session>.json.gz (in git and the cache; one API
+  request per budget bill with a new print, run by states/ny/fetch.py), and money.py's `earlier()` matches them by the same
+  rules (about 97-100% right when read, 2023-26). Each bill's matches, enacted and earlier, are money.py's `by_bill()`
+  ({e, d, x}), in the bill's shard (its 12th field; `moneyOf(b)`), not the list part, which keeps only the season facts
+  (2026-11-30: the list part 304 to 287 KB gzipped, the shards +22 KB in all). tracker.html's
+  `budgetDraft()`: "A similar measure is in the governor's budget (Part K of S9005, Jan 21, 2026)." (your legislators and
+  the leaders: keep it in or take it out of your house's budget), "The Senate's budget includes a similar measure ..."
+  (the other house's leader, the governor, your legislator there: agree to it in the final budget), each with "Compare the
+  two" and the sponsors; after the budget passes, "It was in the Senate's budget but not the final one." where the final
+  text has nothing like it. California (states/ca/money.py): a bill on a suspense file gets its hearing's day, the
+  committee's held share and the chair and your legislator (`suspenseStep()`); a policy-committee bill whose version is
+  marked fiscal gets one line about Appropriations ahead (`aheadLine()`). The rows are `moneyRows()` in `taGroups()`;
+  before passage they replace the money committee's own rows. Predicting NY money referrals and budget asks for policy
+  bills were measured and left out (states/ny/NOTES.md, the first NOTES.md for New York; states/ca/NOTES.md).
+  Virginia (2026-12-01, states/va/money.py, budget.py, fis.py): members' budget amendments from budget.lis.virginia.gov,
+  tied to a bill only when one names it by number (2026: 490 bills; 49 of 50 read right, the miss now ruled out), and the
+  Department of Planning and Budget's "Budget Amendment Necessary: Yes" (fiscal impact statements); tracker.html's
+  `budgetAmendStep()`: before the deadline (the House's 5 p.m. on the session's first Friday) the sponsors and your
+  legislators asked to file one, then "A budget amendment for this bill was filed: Item 282 #5h, $600,000, by Del. ...",
+  each money committee's budget and the final budget, with the chairs, your legislators and the amendment's patron
+  (`moneyRows()`' "patron"; season "amend" keeps the bill's own committee rows); states/va/NOTES.md.
+- **Acting on omnibus bills (2026-11-30, the owner):** where bills become law inside a committee's omnibus bill, the panel
+  says so and asks for it, for both sides. Measured from laws only (build_data.py's `omnibus_comms()`, in the stats part as
+  `insights.omnibus`): a committee counts when 5 or more bills waiting in it became law inside a law that went through it in
+  that house (`OMNIBUS_MIN`); a committee most such laws went through but few of their bills came from (MN's Ways and Means,
+  Finance) is left out. Per state, 2023-26 (part_of's laws): MN 2023-24 105 bills (S.F. 2909 61, S.F. 4097 22), 2025-26 21
+  (H.F. 2432 15), 5 committees; NE 2023-24 423, 2025-26 284 (LB814 37, LB727 28), 9 committees; WV 76 and 31, all agency-rule
+  bundles (SB369 46: not asked); VA, DC, NM, CT a few each (committee merges); Congress 1 (S. 2226 into the NDAA), New York
+  0: their records don't say, so no asks there. Asks only where a profile opts in after reading the sample
+  (`STATE.omnibusAsks`: MN, NE). tracker.html: `omniComm(v)` (until the latest month-day a past one passed that house, and
+  not once this session's has) gives the step's odds line in place of "22% of bills make it out of this committee", which
+  counted bills that became law inside the omnibus as stuck (the owner, 2026-11-30): "Of bills sent here in 2023–24, 22% were
+  approved on their own and another 6% became law inside the committee's omnibus bill. The chair chooses what goes in, in
+  April and May." (`insights.omnibus.share`: of the last finished session's bills sent there, by firstComms as the step odds,
+  approved, and not approved but law inside a larger bill that went through it; months from the days a committee first
+  approved those laws; `STATE.omnibusWho`, NE "The committee"; only with 20 bills sent and 3 taken in, else the old line:
+  MN's Senate committees, whose bills these records file under the House number). Numbers (2023-24): MN House Public Safety
+  22% + 6%, House Commerce 32% + 4%; NE Revenue 30% + 23%, Appropriations 7% + 37%, Banking 38% + 23%, Judiciary 32% + 5%,
+  HHS 45% + 9%. insights.steps' committee and house counts carry [4], [5]: bills that didn't get out but became law inside
+  a law that went through that committee (fresh, after); How's picture caption says the "stop here" pills include them
+  ("105 in 2023–24"), and Statistics' odds note already counts them. `chairAsk()` (the chair's row: "put it on the
+  committee agenda, or include it in the committee's omnibus bill" / "keep it off the committee agenda and out of the
+  committee's omnibus bill"). A bill now part of an omnibus bill still moving (b.into; Minnesota's summaries of an omnibus as
+  a house passed it count while the session runs: part_of.py's `into(cited=True)`, build_data.py's `part_of()`): `viaOf()`,
+  `viaPlan()`: its own road stops, "Now part of SF1740" with that bill's row (star it there), "Next for SF1740: ...", and
+  whoever decides that bill's step is asked to "keep HF2023's provisions in SF1740" or "take ... out of" it (your legislators
+  on its floor: "back an amendment taking ..."); in conference, each house's conferees as one row (`confereesOf()`, from
+  "House conferees: ..." lines); at the governor, with `STATE.itemVeto` (MN, NE) and an appropriation, "veto the item in
+  HF2442 that pays for HF1013". How's "Omnibus bills" tab (`omnibusTab()`, `renderOmnibusHow()`, `STATE.omnibusHow`: MN, NE,
+  Congress, New York), with the last two sessions' counts of 5 or more. data_check LOOKs at laws that took in 5 or more. Limits:
+  a bill waiting in a money committee gets no omnibus ask.
+  **In the Watchlist and /your-bills/ (2026-11-30, the owner):** a bill now part of an omnibus bill (tracker.html's
+  `followOf()`, which viaOf() uses; build_data.py's `follow_targets()`, the same rule, writes that bill's number as the
+  status row's last column, `into`) is grouped and sorted as that bill (watchrows.js's `place()` on it, `sortIn()` by its
+  stage and day; onelist.js reads that bill's own status row), so it follows it: "In the legislature" or "Due soon" while
+  it moves, "Out of time" if it stops, "Decided or ended" once it's a law (the bill then has partOf: a bill whose contents
+  became law inside a larger bill is decided in every state, place()'s `law`, the status flag "l"). Its row says "Now part of
+  SF1740", then "SF1740: Passed the House · <that bill's day>" (`via`: {num, label, stage, last}).
+  **A record waiting in a committee in each house (2026-11-30, the owner: "Why is the House committee next but not the
+  Senate? Weird to have two 'the chair's"):** `bothComms()` (from the versions, so states numbering a bill once, VA, MD, TX
+  twins, count too): "Next: a committee in each house", a line per house with the committee's name and its own odds
+  (stepOdds(), the omnibus wording where it qualifies), both lanes of the road in committee, and taGroups()' rows per house
+  ("House chair, Rep. Kelly Moller", "House committee members who don't sponsor it", "Senate chair, ..."), each chair with
+  chairAsk(); a committee meeting counts only for its own house (VA's House and Senate Privileges and Elections). One house
+  in committee: as before.
+- **Identical House and Senate bills as one record (Virginia 2026-11-26; Texas, Maryland, Florida, Alabama 2026-11-29;
+  Iowa, Washington, Missouri, Hawaii, Kansas, South Carolina, Mississippi, Kentucky, Indiana, West Virginia 2026-11-30;
+  Wisconsin, Illinois 2026-12-01):**
+  `states/twins.py` (choose(), merge_twins(), merged(), same_title_pairs(), pair_up(), same_words()) joins a pair the state's own record names: TX's
+  companions field ("Identical", both ways, one partner each), MD's CrossfileBillNumber, FL's substitution lines and
+  "companion bill(s) passed, see", AL's companionInstrumentNbr, IA's substitution and "attached to companion" lines (both
+  ways; its light history's "Replaced by SF 583"), WA's Companions field (both ways), MO's Senate summaries ("This act is
+  identical to HB 1075 (2025)", one way); `pair_up()` (links in, pairs out: one partner each, STATS with "unlike", pairs
+  sharing almost no words, to read). Already one record by their own code: NJ, NY, MN, TN, RI. Surveyed 2026-11-30: WV's
+  "SIMILAR TO" field (about 270-390 mutual links a year, but "similar": an omnibus rules bill and one rule, different bills
+  on one subject) is used only with the same words (below), KS's supplemental notes ("[Note: A companion bill, HB 2249,
+  ...]") only where the two records still read alike (below), the others no field or wording. **Hawaii by text (2026-11-30, the owner: a strict test)**, having no field (Open
+  States' related bills are empty): `twins()` in states/hi/convert.py pairs one House and one Senate bill introduced in the
+  same year whose descriptions (the Legislature's, of each current draft) are the same word for word, the only two, or
+  share the same first sentence, the only two, and 0.8 of their words (a later draft adds a sentence); 674 pairs of
+  2023-24, 700 of 2025-26; a sample of 50 read: 50 the same proposal. The same rule measured (not wired) on summaries:
+  KS 48/50, SC 48/50 (the misses all in the first-sentence branch: SB 30 / HB 2384 of 2023 add a personal exemption, H 3249
+  / S 213 differ in Senate terms), OR far below (identical placeholder "study" bills, "Requires the Oregon State Bar to
+  study attorneys", and SB 5513 / HB 5014 of 2025, two appropriations, both laws). **Kansas and South Carolina by the
+  same-words rule alone (2026-11-30, the owner: state by state, 49 of 50):** `same_words()` (texts in, pairs out): one
+  House and one Senate bill of one kind whose official titles are the same word for word, the only two, introduced within
+  60 days of each other (SC's re-filings months later, H 4802 of December 2025 for S 233, left apart). Kansas's titles
+  follow the bill, so a bill substituted or given a conference committee report (a vehicle: HB 2060 of 2025 carrying SB
+  285, HB 2335 carrying SB 18) pairs only when both earliest supplemental notes share 0.8 of their keywords. KS 99 and 71
+  pairs, SC 49 and 39; fresh samples of 50 each read: 50 and 50 the same proposal; never two that reached the governor with different
+  results, nor two laws whose words differ (alike() < 0.4). Kansas also joins a pair its notes' companion lines name when the
+  smaller record's words are 0.8 in the other's (most named pairs are agency bills one of which became a vehicle: SB 22 of
+  2025): 4 and 3 more, all read right (KS now 107 and 73 on GitHub's copy). **The same rule in four more states
+  (2026-11-30, each with its own words and guard; counts 2023/2024/2025/2026; each state's NOTES.md):** MS on its long titles
+  ("AN ACT TO AMEND SECTION ... TO ..."): 48/84/55/68, read 50/50 + 15/15 of 2023; KY on the LRC summary of the original
+  version plus the official title, placeholders left out (pairs of "include gender-neutral language" / "make a technical
+  correction" bills, about 100 a year) and the title needed against committee-substitute vehicles (SB 197 of 2026 became
+  the budget): 20/25/24/33, read 49/50 (a placeholder, now caught) + 21 of 2023; IN on the introduced digests, vehicle bills
+  left out and each latest digest keeping 0.4 of its first: 25/10/18/6, all 59 read right; WV on "SIMILAR TO" both ways plus
+  the same introduced official title, and no later retitling (a rule bill made its agency's bundle, SB 31 of 2024):
+  174/211/174/210, read 49/50 before the retitle test (that miss), then 50/50 + 15/15 of 2023. PA measured and left
+  unpaired: its titles name the sections amended, not what a bill does, and 7 of 21 same-title pairs read against their
+  introduced texts differ (HB 180 / SB 180 of 2023, two different free-meals bills; states/pa/NOTES.md). **Wisconsin
+  (2026-12-01):** same_words() on the relating clause (`lower="A"`: Assembly numbers), refused unless the pages name each
+  other under "See also" (the LRB's companion link, fetch.py's seeAlso) and the whole titles (statutes changed) and LRB
+  analyses as introduced are the same word for word; plus "See also" pairs of a clause three or four bills share:
+  1,092 pairs of 2023-24 and 1,152 of 2025-26 (20 named pairs whose drafts differ left apart: SB 1027 / AB 1049 of 2025,
+  60 days and 90), read 50/50; history lines now sorted by day (states/wi/NOTES.md). **Illinois (2026-12-01):** same_words() on the
+  short title (catchline), refused unless the LRB synopses as filed are the same word for word, neither is a placeholder
+  (shell, "-TECH", "Contains only a short title provision", an appropriation with no amount) and neither was rewritten
+  ("Replaces everything after the enacting clause") unless both now read the same (about half of those became other
+  bills); the files name no companion: 493/488/749 pairs (2021-22/2023-24/2025-26), read 50/50 (states/il/NOTES.md). The further bill leads; both numbers answer. "twinLaws" (a law
+  that is two chapters), "twinVetoes", outcomes()' seventh count (pairs; the odds note says so where no pair both became
+  law). Light history: MD and TX paired by title; FL by its Open States actions' substitution lines (states/fl/light.py,
+  2026-11-29, checked against 2024-25's converter pairs) and AL by the converter's own field (both files rewritten
+  2026-11-29/30: FL 2018-22 126-211 pairs a year, AL 2015-22 106-189; states/light.py's KEEP keeps "twinLaws", "chapter2",
+  "twinVetoes"); IA by its light files' "Replaced by" status at build time (`light_twins()`); WA's and MO's light history
+  aren't paired (WA's titles alike find its field's pairs at 78-88% precision; MO's light files keep a 36-character description, not the Senate's summary; its light-history script would have to read
+  the "identical to" line from the Senate pages it already reads). data_check's check_twins()
+  LOOKs at each converter's counts (`TW.STATS`) and FAILs on a pair all of one house or a number in two records. Each
+  state's NOTES.md has its counts.
+- **Bill links with their own previews (2026-11-24, approved by the owner):** "Copy link to share this bill" (`billLink()`)
+  copies /<st>/bill/<NUM> (another session: /<st>/bill/<session>/<NUM>). Link previews ignore what follows "#", so a Pages
+  Function (advanced mode: tools/bill_worker.py writes lists_pages/bill_worker.js to _site/_worker.js; `_routes.json` sends
+  only /*/bill/* to it, and since 2026-12-01 /issues/*.xml but each issue's feed.xml: the per-state issue feeds) answers with og: tags (the bill's number and title, its status from /status.json's pieces, the
+  state's card /cards/<st>.png, made once by tools/state_cards.sh) and sends people on to /<st>/#<NUM>&share, the clean
+  single-bill view (`soloOn()`: the site's home link, the state's name, the bill, "See all <state> bills"). Plain
+  /<st>/#<NUM> still opens the bill in the tracker. Cached an hour; one Function request per preview or click. **With the sharer's
+  side (2026-11-29, the owner):** once a visitor has picked a side, "Copy link to share" has "· with “I oppose”" beside it
+  (`copyLinks()`), copying /<st>/bill/<NUM>?side=oppose (`billLink(b, side)`; without ROOT #<NUM>&share&side=oppose). The
+  Function ignores ?side (its cache key, canonical and og: text stay neutral; its early script keeps the query); the panel
+  then says "The person who shared this opposes it." (`linkSideLine()`), and its "Your side" starts there as a suggestion
+  (`linkSide()`: outlined, "from the link; pick one to keep it"), drafting with it but saving nothing until the visitor
+  picks; their own saved side wins.
+  **Since 2026-11-28 (the owner's choice, notes/seo-plan.md) it's a real page, not a redirect**, so search engines index
+  every bill: number(s), title, status words, "What it does", sponsors, the main steps. **It is the state's own tracker
+  page** (the bill's session's page, read from the site's files by the Function and rewritten with HTMLRewriter: no extra
+  click, the owner, 2026-11-28): the bill's title, description, canonical and preview tags (no image), schema.org
+  Legislation JSON-LD, html.solo, a `<base href="/<st>/">` (the page's files are relative) and a tiny script setting
+  `#<NUM>&share` before the tracker reads the address, so it opens the bill on its own and soloAddress() puts
+  /<st>/bill/<NUM> back in the address bar; the bill's words go in #frameLoad (shown until the page is ready), so a crawler
+  reads them without JavaScript. soloOn() guards on .solofoot, not the class the Function sets. If the state's page can't
+  be read, billPage(): a small page of its own with "Open in the tracker ›". Its details come from build_data.py's seo_record() (status_inputs(); "What it does" from the
+  record's summary, else bill_texts()'s statement), written beside the status pieces as data/v/<session>.<hash>.p<k>.json
+  (about 30 KB gzipped each, SEO_GZ; the state's own data/status.json lists their hashes as "s", left out of /status.json).
+  Per request the Function reads the state's data/status.json, the bill's status piece (twice when the number is an alias)
+  and its .p piece, all from the site's own files; each page is cached by Cloudflare under the state's status.json version,
+  so it's never older than the latest publish. A twin's other number (VA's SB322) shows its record with the canonical
+  address of the first (HB965); an unknown number is a noindex 404 linking to the state. Every bill is in the sitemap:
+  tools/sitemap.py writes sitemap-bills-<st>-<session>.xml (the state's main page's session at /<st>/bill/<NUM>, others
+  at /<st>/bill/<session>/<NUM>), with sitemap.xml their index. Legislator and governor pages' h1 is the person's name
+  (the site's name in their header is a div.h1).
+- **Amendments' own steps, explainer and results (2026-11-28, the owner):** with "Only constitutional amendments" the
+  sidebar shows amendment steps, not bill stages (tracker.html's amendStep()/renderAmendSteps(), the filter state.astep):
+  In committee, Passed one house, Passed the first round (two-Legislature states: "Must pass again in 2027–28"), Going to the
+  voters, Done (Delaware, no popular vote), Approved / Rejected by voters, Went to the voters (no result entered), Out of
+  time, Died; each amendment is in one step, so the counts add up. How has a "Changing the constitution" tab
+  (amendTab()/renderAmendPic(), from the profile's amendmentOnce/amendmentNext/amendmentDone/amendmentVote/ballotEvenYears).
+  Voters' results are entered by hand, only from an official source read (an election board or secretary of state):
+  states/<st>/ballot_results.json, {"<session>:<number>": {"election": "2025-11-04", "result": "approved" | "rejected",
+  "yes": 52.1, "source": "<url>"}} (build_data.py's ballot_results(); entries without a source are ignored). The status
+  then reads "Approved by voters (November 2025, 52% yes)" (billfacts.js's resultWords()).
+- **Constitutional amendments (2026-10-31):** shown in every state where the data has them, tagged "const": as bills (PA, MD),
+  concurrent resolutions (NY), or joint resolutions the converters now include (OH, WA, IL, GA, MI, WI; CA, OR, AZ, TX, CT,
+  NJ, MA, VA in progress). Each state's profile.js says how they pass (`amendments`, `amendmentOnce`, `amendmentVote`,
+  `amendmentFinal()`, `amendmentAgain()`) and when the voters decide (`ballotEvenYears`, `ballotYear()`, `ballotLine()`
+  when the resolution names the election: OH, WI). They never reach the governor's stages, even where the state logs the
+  governor receiving them (GA numbers them as Acts).

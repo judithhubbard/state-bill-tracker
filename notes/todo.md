@@ -1,7 +1,7 @@
 # To do (started 2026-11-14)
 
 One list of open work. Dated chores for January 2027 are in the january-2027-checks memory; the launch steps are
-in CLAUDE.md's launch checklist.
+in docs/hosting.md's launch checklist.
 
 ## Open now (updated 2026-12-01 after a verified review; newest first; finished items move to "Done recently" below)
 - **The plan, in order (the owner, 2026-12-01).** Built from the coverage chart (claude.ai/artifact/2zaBRMjgXLDch13k6ghsWR,
@@ -97,7 +97,7 @@ in CLAUDE.md's launch checklist.
   2027 prints as they appear (the job's log: "Budget prints 2027"), that the governor's 2027 bills come before the
   one-house day is known (all "gov"), and read the first matches ("A similar measure is in the governor's budget") on the
   live page; the hearings' testimony row isn't offered for these bills yet.
-- **Omnibus asks, the rest** (2026-11-30; CLAUDE.md "Acting on omnibus bills"): watch Minnesota's and Nebraska's first
+- **Omnibus asks, the rest** (2026-11-30; docs/features.md "Acting on omnibus bills"): watch Minnesota's and Nebraska's first
   weeks in 2027 (the fact lines, the window, this session's omnibus named once it's introduced; and that a starred bill now
   part of one follows it in the Watchlist and /your-bills/, done 2026-11-30: followOf(), follow_targets()); Congress
   and New York have How's tab but no asks: their records don't say which bills went into the NDAA or the budget (CRS's
@@ -189,7 +189,7 @@ in CLAUDE.md's launch checklist.
 - **Ready for January 2027 sessions** (owner: to-do, 2026-11-28; do in December). (1) Download more often while
   legislatures meet (launch checklist item 1: hourly on weekdays), within Cloudflare Pages' 500 deploys a month (publish
   only on change, or pay; prepared 2026-11-29, switched on 2026-12-01 (from 2027-01-04): `busy.on` in .github/schedule.json, and `deploys_per_month` if
-  Cloudflare counts direct uploads: CLAUDE.md's launch checklist item 1); (2) the January checks (january-2027-checks memory): new governors and leaders (LEADERS /
+  Cloudflare counts direct uploads: docs/hosting.md's launch checklist item 1); (2) the January checks (january-2027-checks memory): new governors and leaders (LEADERS /
   LEADERS_NEXT, GOVERNORS), each state's 2027 session dates and calendars (data/session_calendar.json and profiles),
   LegiScan's monthly query budget with every session live, Missouri's batch rewrites; (3) New York's Senate leader;
   (4) watch the first week's downloads and the freshness checks closely.
@@ -283,9 +283,9 @@ in CLAUDE.md's launch checklist.
   checked rules); scope (the state picked when followed); is "Not for me" worth it; an option "also tell me when one
   becomes law". Mock before building.
   **2026-12-01, the owner: issues only, not free-text searches.** Done that day: an RSS feed per issue and per issue and
-  state (/issues/<id>/feed.xml, /issues/<id>/<st>.xml; each issue page's folded "Get new bills by RSS"; CLAUDE.md's
+  state (/issues/<id>/feed.xml, /issues/<id>/<st>.xml; each issue page's folded "Get new bills by RSS"; docs/features.md's
   National issues). **Built 2026-12-01** after the owner approved the mock (with the tab named "Issues" and a small
-  recent.json instead of bills.json): "Follow this issue in [place]" on issue pages, Your bills' Issues tab (CLAUDE.md's
+  recent.json instead of bills.json): "Follow this issue in [place]" on issue pages, Your bills' Issues tab (docs/features.md's
   National issues). Not done: "Follow this search" (issues only, her decision); phone notifications from the same follows
   (the app/alerts plan); followed shared lists could later move into the same tab.
 - **"Most watched" bills** (owner: to-do, 2026-11-29). Stars are counted anonymously in GoatCounter as starred/<st>/<num>
@@ -357,7 +357,7 @@ in CLAUDE.md's launch checklist.
   vehicles out: 493 / 488 / 749 pairs in 2021-22 / 2023-24 / 2025-26, 50/50 read; states/il/NOTES.md),
   Massachusetts about 617 / 773 (same-day filings; 5 of 6 read real), Michigan 253 / 184, North Carolina 155 / 132,
   Alaska 93 / 104 (the governor's bills in both houses), Vermont 85 / 89, Ohio 38 / 75, Arizona 61 / 70; fewer than 60
-  elsewhere. Surveyed every state 2026-11-30 (CLAUDE.md's twins paragraph). Hawaii done 2026-11-30 by text (one HB and one SB of the same year whose
+  elsewhere. Surveyed every state 2026-11-30 (docs/features.md's twins paragraph). Hawaii done 2026-11-30 by text (one HB and one SB of the same year whose
   descriptions are the same word for word, or the same first sentence with 0.8 of the words, the only two either way: 674
   and 700 pairs; 50 of 50 read right; states/hi/NOTES.md). The same rule on summaries, 50 pairs read each (2026-11-30):
   KS 48/50 and SC 48/50, both misses in the first-sentence branch (KS SB 30 / HB 2384 of 2023 add a personal exemption,
@@ -408,7 +408,7 @@ in CLAUDE.md's launch checklist.
 - Coverage audit gaps (2026-11-26 report): done 2026-12-01; roll calls named (KS, MT from journals), contacts, NJ veto dates, voice-vote wording (Congress, NH). Not doable from the record: voice votes in WI, ME, MA, VT (their histories never say so). Off the list by the owner's decision.
 - South Carolina's members: party and office from the 127th's own list and pages, else the Election Commission's candidate records (2026-12-01; states/sc/NOTES.md). Left: 18 representatives-elect wait for the House to assign offices.
 - Older years' "What it does" reruns: done (2026-12-01; states/LIGHT.md); the per-bill runs still going are under "Older years' summaries, one request a bill".
-- Bills about one place: 299 more local bills of 2023-26 placed (2026-12-01); about 240 left unplaced on purpose (regions with no fixed counties in law, population classes with no city named, bodies whose name gives no place), shown to everyone, the safe side. Off the list by the owner's decision 2026-12-01; details in CLAUDE.md's places paragraph and the states' NOTES.md.
+- Bills about one place: 299 more local bills of 2023-26 placed (2026-12-01); about 240 left unplaced on purpose (regions with no fixed counties in law, population classes with no city named, bodies whose name gives no place), shown to everyone, the safe side. Off the list by the owner's decision 2026-12-01; details in docs/features.md's places paragraph and the states' NOTES.md.
 - Illinois's line under "Not yet sent to the governor" covers bills returned with the governor's changes too (2026-12-01).
 - Passed both houses in different versions (`differ`/`conf`): every state, Arizona last (2026-12-01, from apps.azleg.gov's actions and final dispositions; 21 wrong marks of 2023-24 fixed); Texas's twin records checked (each state's NOTES.md).
 - New Mexico's older history (2015-22) rewritten with the coded ActionText and committee names (2026-12-01); 2017's 15 bills left at the governor's desk settled from the ActionText (e304a0c).

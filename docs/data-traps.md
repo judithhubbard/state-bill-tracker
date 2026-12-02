@@ -1,0 +1,382 @@
+# Data traps found so far
+
+Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` runs every check a program can make; add a check for each new trap and run it on every state.
+
+- **Data traps found so far.** `python3 test/data_check.py` checks every state for all of these that a program can
+  check (FAIL), and prints what a person should read over (LOOK: totals to compare with the official ones, odd wording);
+  the daily run runs it too. Run it after any change to a state's data code, and when a new trap goes on this list,
+  add its check there and run it against every state, not just the one where it turned up:
+  - Status flags that disagree with the history (VA's Approved/Vetoed: both set, or neither). Decide stages from the
+    history, and count bills by stage against the Legislature's own totals (e.g. vetoes per year).
+  - "Passed" flags that mean one house (a VA bill that died in conference is still "Passed").
+  - Formats that change between years: dates ("3/14/2026" vs "2024-03-02T00:00:00"), and tables missing from an
+    older year's download (NJ 2022–23 lacked four; filled once by fill2022.py). Columns too: AR's 2023-24 members file
+    has one column fewer than 2025-26's, and a reader requiring 22 fields dropped every member, leaving that session's
+    sponsors as "L. Johnson" with no party. The check flags a session whose sponsors mostly have no party.
+  - Characters lost in the export: VA's summaries have "?" for §, dashes and apostrophes. Grep the text for
+    " ? " and a letter, "?", then a letter. WA's bill reports (a few) have "?" for an "fi"/"ff" ligature ("speci?c")
+    and for non-breaking spaces ("establish?rate", ".??"): put back what makes words the other texts use.
+  - Labels that mean a different procedure in different states: "Constitutional amendments" in NY are resolutions
+    that never go to the governor (they pass two separately elected Legislatures, then the voters); in VA they're
+    bills that set up the ballot question, which the governor signs. Rules that follow from a tag belong in a state
+    setting (`STATE.amendments`), not in shared code; the check fails if a tagged NY amendment reaches the governor.
+  - Codes written two ways across files: committee "S2" vs "S02", member "S0100" vs "S100". Join on a normalized key
+    and count rows that fail to join.
+  - Empty columns that look filled in the documentation (NJ ROSTER.TXT's Email); vacant seats (VA House District 20).
+  - History wording in mixed case or plain English: match case-insensitively, and keep text the rules don't need as written.
+  - Settings left out fall back to New York's silently (above); grep the built pages for "Assembly", "Albany", "Hochul".
+  - A website that blocks automated requests (governor.virginia.gov): drop that data and tell the owner. Don't work
+    around the block.
+  - Every wording of a floor vote: list each history line that mentions "passed" but isn't read as a passage, and
+    look at the most common. CA writes "Read third time. Urgency clause adopted. Passed." (about 700 votes missed at
+    first). And votes the house undid: CA "Action rescinded whereby the bill was read third time, passed",
+    VA "Reconsideration of passage agreed to by Senate" (a bill then showed as passed by a house that undid it).
+  - Votes missing from the record: a bill that passed both houses passed each one, whatever its history says
+    (CA AB876 of 2023 has no Senate vote). Count bills at stage 3-6 without both passage flags; it should be 0.
+  - Steps that look like committee votes but aren't: CA "From committee chair, with author's amendments: Amend, and
+    re-refer" is the sponsor's amendment. Check committee pass rates look plausible.
+  - Summary text: the files' own line breaks aren't paragraph breaks (collapse whitespace before turning </p> into
+    a break); count paragraphs that end without punctuation (CA and VA had about 15% cut mid-sentence; NJ's are
+    real headings and list items). Lead with what the bill does when the text opens with background (CA's digests
+    start "Existing law ...").
+  - Ids padded in one file and not another (CA's text files write "AB__001698" for AB1698: every bill under 1000
+    failed to match at first). When a fixed share fails, suspect the matching, not the data.
+  - Two file formats from one server: MI's status files come in an older and a newer layout; reading only the newer one
+    left 3,088 of 3,494 bills of 2023-24 with no history ("In committee"). Count bills with no history lines.
+  - Tallies that disagree within the source: WI's history line for SB 541 of 2023 says "Noes 8"; its roll call lists nine
+    noes by name. Prefer the roll call's own totals; the check counts vote lists with more noes than their tally.
+  - Members who change house or name mid-session: OR's "Rep Neron" became "Sen Neron Misslin", and a session's member
+    list shows only the end state; look the old code up in other years' lists.
+  - Names: degrees and titles ("Dr.", "M.D.", "Ph.D.", "Esq.") aren't part of a name; "Jr."/"III" are, but aren't the
+    last name (`shortName()`). Check each contacts file for duplicate phone numbers.
+  - Placeholder bills (CA "spot bills": technical, nonsubstantive changes; "intent" bills) and stock sentences
+    ("no reimbursement is required by this act") make unrelated bills look alike; keep them out of matching.
+  - The other state's settings in shared slots: each `keyDates` entry means the same thing in every state (the 4th
+    is a passage undone between a two-year session's years: New York's January return to committee, Washington's
+    "By resolution, returned to Senate Rules Committee for third reading" at the end of the first year's session (not the
+    second's, when bills just die); only a state with `STATE.resetNote` fills it in).
+  - Agreeing to the other house's changes "as amended" is a new change, not the end (GA's "House Agreed Senate Amend or
+    Sub As Amended": HB 196 of 2023-24 then died in conference).
+  - A conference report passes only when both houses adopt it (TX HB3104 of 2023: the House adopted it, the Senate never
+    did, and it showed as passed both houses). Same for any step one house can take alone.
+  - Passing each house isn't passing both: when the second house amends a bill, the first has to agree (WA's "Final
+    Passage as Amended by the House", OH's "Passed - Amended" or a substitute: 19 OH bills of 2023-24 and 5 WA bills of
+    2021-22 showed as passed both houses). Use enrollment, or the roll calls' motions; count bills "passed both houses
+    but not sent" in a finished session, which should be about 0.
+  - Histories where some lines carry a time and some only a date (MA's S2913: sorting by the full time put "Read second"
+    after "Laid before the Governor"). Sort by day and keep the file's order within a day; the check counts out-of-order lines.
+  - Dates that aren't the event's: PA's "(Remarks see House Journal ...)" lines carry the day the remarks were filed,
+    months after the vote their wording names. The out-of-order check catches these.
+  - Dates missing from a few records: OH's HB 110 of the 134th (the budget) has no signing date; WA's HB 2134 of
+    2023-24 has a history that stops in committee. Fall back to what else the record says (enrolled and not vetoed in a
+    finished session; a "C 310 L 24" status), and compare totals with the legislature's own lists.
+  - Numbers that look final but aren't: CT gives a Public Act number when a bill passes both houses, before the
+    governor signs or vetoes it (HB 7004 of 2025 got one, then a veto). Decide "law" from the signature, not the number.
+  - A record the server fails on every time (OH's HB 178 of the 134th: its actions answer 500): keep the last copy or
+    what loads, mark it, and don't let one record hold the whole download "incomplete".
+  - A file's encoding: read UTF-8 first ("bedï¿½a" in TX analyses read as Windows text). Grep built texts for "ï¿½" and "\ufffd".
+  - Summaries of the bill as filed when an amendment rewrote it: IL laws summarized as shell bills ("Makes a technical
+    change"). Read every amendment's summary the files carry; the check counts laws summarized as placeholders.
+  - Summaries that only repeat the title (TX "C.S.H.B. 2 amends current law relating to ...") say nothing: drop them, or
+    use an earlier version's.
+  - Look at every part of a bill panel at phone width (375px iframe): the similar-bills list once collapsed its number
+    column in every state. Class names shared by unrelated parts: chart legends' `.key` (nowrap) also styled the
+    contact card's `li.key` and pushed IL and NJ panels sideways; the co-sponsor list's `more` took the "Show more"
+    button's box. Check `document.documentElement.scrollWidth` with a bill open.
+  - A field that names the wrong house: a few of WY's roll calls say "H" for a Senate vote ("S Introduced and Referred to
+    S04 ..."); senators then looked like House voters who didn't match a seat. Take the house from the action's text.
+  - A member a roll-call page counts but never names: AR's 2023-24 pages leave out Sen. Alan Clark in every group (29
+    votes listed fewer noes than their tally). When the unnamed are exactly the house's members missing from all groups
+    and one group is short, they belong there; the "fewer noes than their tally" check catches it.
+  - Lists split on commas when names contain commas: WY's "Brown, G, Larson, JT, Burkhart, Jr" (initials, suffixes and
+    first names belong to the name before). Count each vote list against its tally.
+  - Folder listings whose dates are on the server's local clock (TX, IL, MI): when daylight saving time ends or starts
+    every file's time moves an hour, so every file looked changed and runs downloaded everything again (2026-11-01:
+    Texas took 41 minutes, Illinois ran out of time). `listing_dates.same()` treats the same size an hour apart as
+    unchanged; use it for any download that compares listing dates.
+  - A roll call that lists a member twice: CO's Senate President by name and as "President" (drop the title line when the
+    list is longer than the tally), and members who changed their vote, listed "Yes" and "No" (f21664 of 2025: leave them
+    out; which came last isn't shown). The "more noes than their tally" check catches both.
+  - A past year's member list showing today's positions and houses (CO: Lisa Frizell, a representative in 2024, listed as
+    a senator; James Coleman as 2024's Senate President). Don't take past leaders from it; match votes within the vote's
+    house and leave the rest as names.
+  - Stray records from links cut short: CO's site answers "HB25-104" with a jumbled page instead of an error. Check
+    numbers against the state's numbering (House bills from 1001).
+  - Bills the Legislature sends to the voters instead of the governor (CO's SB26-135, a TABOR question: status "Adopted",
+    no governor's action) looked like bills waiting on the governor. The converter marks them `ballot`; the page says
+    "Sent to the voters, not the governor" and leaves them out of the governor's count. The "passed both houses but not
+    sent" LOOK line finds them.
+  - Failed motions worded like the step: IN's "Referred to Committee on Ways and Means pursuant to House Rule 84; Failed,
+    Roll Call 185: yeas 28, nays 59" is a motion that lost, not a referral. The check fails on committee names carrying a
+    motion's wording ("Failed", "Roll Call", "pursuant to").
+  - Steps that undo "passed both houses" (2026-11-08, one bill each, found by the "passed both houses but not sent" LOOK
+    line): a house asking for a passed bill back (MI SB 6 of 2023: "House requests return", "ENROLLMENT VACATED"); a
+    concurrence "as amended by the House" (PA HB 27 of 2023: the other house must agree again); a concurrence reconsidered
+    and refused (TX SB 155 of 2021, codes S706 then S605/S711); a conference report one house rejects (GA SB 13 of 2023-24:
+    a later report needs both houses again). And a pocket veto is a veto (MI HB 5190 of 2023-24: "pocket veto 1/22/2025").
+  - An official file that's out of date: NH's HouseDistricts.txt still has the 2012 map (Belknap has 9 districts there, 8
+    in the law and the member list); the districts come from the law (RSA 662:5). The check fails when a legislator's
+    district isn't in any place's list in "Find your legislators". And NH Members.txt's electedStatus "Former" is on 18 members
+    still sitting and voting.
+  - Typos in a line's year: NH's HB 425 of 2025 "03/06/2035", HB 49 of 2023 "04/13/2022" (the entry time is used when
+    they're more than 180 days apart). The check fails on history dates years from the session.
+  - The same number written twice, differently: NH's history lines give SB 62 and HB 511 of 2025 both "Chapter 39" (the
+    LSRs file's column says 38 and 39). Prefer the structured column; the check LOOKs at law numbers given to two bills.
+  - Lists carried onto the next history line: AK's "CROSS SPONSOR(S): TOBIN, ..., GRAY-JACKSON," then "KIEHL, ..." (and its
+    committee reports' "DP: ..." lists). Join them before reading; the check LOOKs at history lines ending in a comma.
+  - Land shares that drop small districts: a municipality as big as Anchorage holds whole urban districts under 0.5% of its
+    land. Keep a district the place holds most of; the check that every legislator's district is in some place's list caught it.
+  - A failed refresh marking a state "incomplete" takes it off the site (Utah on 2026-11-08, its API answering 504;
+    Georgia the same day, 2 of 2,288 bills failing). Only data never downloaded may mark a state incomplete; a failed
+    refresh keeps the last copy, and votes still to read fill in on later runs. (2026-12-01) Nor does a new session that
+    has opened with no bills listed yet while the last one's copy is saved (states/window.py's `opening()`/`not_yet()`,
+    in `settle()` and each fetch.py's marker; legiscan.py's `holds_back()`); build_data.py leaves a current or upcoming
+    session with no bills out (`empty_new()`), so the last session stays the main page until the new one has bills.
+  - Law numbers on bills that aren't laws: ND's Session Laws give vetoed measures chapter numbers ("Measure Vetoed": HB 1273
+    of 2023, chapter 586). Decide laws from the history; the check fails on a law number on a bill that isn't stage 5.
+  - History lines that don't say which house acted (ID): the converter follows the bill from house to house, and a slip
+    puts a vote in the wrong house. The check fails on floor votes with more ayes and noes than the house has seats.
+  - Substitutes written with both names in a different order in each house (ID: House "Hill(Brown)", member first; Senate
+    "Coho(Lenney)", substitute first). The check fails on unresolved vote names with parentheses.
+  - A procedural vote recorded on a line that reads like the bill's step: AL's "Third Reading in House of Origin" carries the
+    roll call on the bill's Budget Isolation Resolution, taken just before the passage (and 2024's passage lines sometimes
+    carry the BIR's number in their roll-call field; the line's text has the right one). The check LOOKs when more than half
+    the bills with floor votes have two in one house on one day (CO and VA reach about a third legitimately).
+  - A passage held by a motion to reconsider and never released (MS: "Motion to Reconsider Entered" after "Passed", then
+    "Died On Calendar" in the same house: HB 1602 of 2026). The vote never took effect; the check fails on bills shown as
+    passed by one house that then died in that house's committee or calendar.
+  - A history that copies another record's lines under the day they were copied: DE's bills carry their substitutes' lines
+    ("HS 2 for HB 168 - Signed by Governor" 10/2/24; the substitute's own page says 9/30/24). The check fails (LOOK under
+    1%) on bills with the governor's action on two different days.
+  - Records that look like votes but aren't (found by the "passages whose floor votes all failed" check, 2026-11-13): AZ's
+    Open States records list the Committee of the Whole's voice vote as "PASSED" on the day the third-reading vote
+    failed (HB 2044 of 2024, failed 18-40; about a hundred bills a year showed as passing the House); AR served an empty
+    roll-call page (SB 16 of 2026's House vote: no counts, no names) that read as a 0-0 vote.
+  - When editing code with a script, check the file's size afterwards. A bad Python edit once emptied convert.py.
+  - A result field that says passed on a lost vote: MT's current system marks some failed third readings "BILL_CONCURRED"
+    (HB 93 of 2025: 24-26; ties too), after a second reading that passed, so not every vote in that house lost. Decide from
+    the roll call; the check counts "PASSED" lines whose same-day floor votes in that house all had no more ayes than noes.
+  - A line laws and vetoed bills share: KY's "delivered to Secretary of State" follows a veto override ("(Acts Ch. 175)")
+    and also a veto after the session (SB 70 of 2026, no chapter): read as an override at first. The check lists laws with a
+    veto date and no override line (LOOK: on 2026-11-08 it also lists 43 NC laws of 2023-26, WA SB 5017 and SB 5810 of 2021,
+    NJ A4975 of 2020, not yet looked into).
+  - A roll call's result field that's the same for every vote: NV's records call each final passage "Passed", lost ones
+    too (AB 500 of 2025: 25-17, short of the two-thirds it needed). Decide from the history line ("Lost."), and match roll
+    calls to it by house, day and tally; the check LOOKs at houses shown as passing a bill where every floor vote there had
+    more noes than ayes (the 25-17 kind only the history shows; in NH and ME a vote on a motion against the bill, "Inexpedient
+    to Legislate" or "Ought Not to Pass", loses that way when the bill survives).
+  - An official list and history that miss a veto: NV's SB 99 of 2025 was vetoed June 2, 2025 (with a message to the
+    Senate), but NELIS shows it delivered and then "(No further action taken.)", and its vetoed list leaves it out (86;
+    the press counted 87). Don't infer an outcome from the constitution's default (law without signature): keep a
+    documented correction (`VETO_FIX`) and say "no decision recorded" otherwise. The check's "on the governor's desk"
+    count for a finished session should be 0, and vetoes per year should be compared with the press's count.
+  - A concurrence that isn't the repassage: MN's "Senate concurred" (agreeing to the House's amendments) is followed by a
+    separate repassage vote, which can fail to happen (SF 4225 of 2023-24: "due to the constitutional deadline the bill was
+    not passed"). And a second house that amends a bill to match its own (MN's Rule 45) and then passes it "plainly" still
+    needs the first house's agreement. The "passed both houses but not sent" LOOK line found both.
+  - A roll-call surname that names different members over a session: NE's "Meyer" was Glen Meyer (District 17) until Fred
+    Meyer joined in January 2026, after which the lists write "Meyer, F." and "Meyer, G." Matching plain "Meyer" by surname
+    alone fails or picks one; check who else is on the list (McKeon, the seat's earlier holder) and keep a documented fix
+    (`VOTE_NAME_FIX`). The check fails (LOOK under 0.5%) on roll calls naming one seat twice.
+  - Fonts whose ligatures come out as U+FFFD in PDF text (MN's Senate summaries: "Ar\ufffdcle", "par\ufffdcipa\ufffdon"): put
+    back the letters that make words the other texts use. The "wrongly decoded characters" check caught it.
+  - The same record written twice, disagreeing: NM's spelled-out action line says "Chapter 6" for SB 5 of 2025 and "Chapter
+    138" for SB 45, while the coded ActionText says 9 and 139 (which run 1-160 with none repeated). Prefer the code; the
+    "law numbers given to two bills" LOOK line caught it.
+  - A record from an earlier session filed under a new one: MO's House exports put the previous year's budget bills (same
+    numbers, HB 1-20 or HB 2002-2020) in each new year's folder with only the governor's spending restrictions ("Message
+    Received from the Governor, pursuant to Article IV, Section 27", dated before the session); read as bills they'd be a
+    dozen stray records, or vetoes. The check LOOKs at bills in a finished session whose whole history comes before the
+    session's first year (MO's few left are bills prefiled and withdrawn before January; on 2026-11-13 it also lists
+    VA 2025's 374 bills continued from 2024 and SC 2023's 510 bills prefiled in December 2022, expected, and GA HB 2 and HB 10
+    of 2023, NH HB 333 of 2024, TN SB 6 of 2023, not looked into).
+  - A law number on the wrong bill: WV's HB 4756 of 2026, never out of committee, carries HB 4755's "Chapter 104, Acts" line,
+    and the completed list's chapter column has its own slips (SB 75 of 2025: 226 there, 220 in its history). A chapter
+    never makes a law by itself: decide laws from the governor's actions and lists, and keep a chapter only on a law. The
+    "law numbers given to two bills" LOOK and the "law number on a bill that isn't a law" FAIL catch both.
+  - A record's kind that disagrees with its title: SC's bill search lists S 729 of 2025-26, "A CONCURRENT RESOLUTION TO
+    REQUEST ...", as a General Bill (it showed as passed both houses and never ratified). Decide what's kept by the title;
+    the check fails on records whose title says they're resolutions (other than constitutional amendments).
+  - A member list that gives each member's district in the office they hold now: SC's 2023-24 House list puts members since
+    elected to the Senate in their Senate districts (Russell Ott "26", shared with Raye Felder), and Wes Climer, now in
+    Congress, in Senate District "5" (his U.S. House district), shared with Tom Corbin, so Senate 15 looked vacant. Correct
+    with the member's home county and the districts the list leaves empty (`DISTRICT_FIX`); the check LOOKs at names voting
+    in the last four months of the newest session's roll calls that aren't tied to a seat.
+  - A roll call filed under the wrong bill: KS's vote records carry their own bill number, and two 2026 Senate line-item
+    override votes on the budget (HB 2513) say HB 2315, a bill that never left committee (another has none). NY's Senate API does it too (S2347 of 2025, in committee, with a June 2026
+    floor vote; S810 of 2025, signed in March, with one in June): a Senate floor vote with no action of the bill's within
+    three days is dropped (`DROPPED` in states/ny/convert.py lists them: about one to three a session). Tie votes to
+    the history line they belong to (action, house, time); the check LOOKs at bills that never left committee but have
+    floor votes (on 2026-11-13: WY's budget-session votes to introduce a bill, expected; MI HB 4195 and "HJRU" of 2025, NH
+    HB 565 and HB 620 of 2023, NY S2347 of 2025, not looked into).
+  - A summary of a version another bill's contents replaced: KS conference reports often carry other bills' contents, and
+    the supplemental note describes the bill before (HB 2043 of 2025-26: insurance as passed, property tax as law). The check
+    LOOKs at laws whose summary shares almost no words with their title.
+  - (2026-11-16, found when 2023 was added) A roll call listed twice under one id, its name lists doubled: WY's SF 22
+    of 2023 (voteID 345 twice; "Biteman, ..., Steinmetz, Biteman, ..., Steinmetz") and SF 71's veto override (voteID
+    5600, first labelled "Amendment Reconsideration Motion"). `roll_calls()` in states/wy/convert.py keeps a floor
+    voteID's last copy and reads a list that is the same list twice once. The "more noes than their tally" check caught it.
+  - A history tally that can't be right: NM's SB 142 of 2023, "Passed in the Senate - Y:26 N:19" in a 42-seat Senate;
+    the roll call lists 22-19 by name (and HB 165 of 2026 "30-0" for 30-10). `floor_votes()` in states/nm/convert.py
+    takes the house's only roll call that day, when its names add up to its totals, and the history line says what the
+    record wrote. The "more ayes and noes than seats" check caught it.
+  - Stray bytes in pages that say UTF-8: NY Assembly memos carry single 0x95 bytes where a space belongs ("to be
+    known\x95as"; 518 of 2025's), decoded with "replace" as U+FFFD; `states/ny/memos.py` reads them as spaces and reads
+    those memos again. And PDFs whose own text is mojibake (NE's committee statement for LB 94 of 2023: "Commissionâ€™s",
+    "â€œminorâ€•"): `unmangle()` in states/ne/texts.py. The "wrongly decoded characters" check caught both.
+  - A finished session's bulk file that stops before a later override: MD's 2025 bill list (saved 2025-12-01) still says
+    "Vetoed" for the 19 bills (of 29 vetoed) that became law over the veto in the special session of 2025-12-16, and it
+    has no dates for the governor's actions (each law and veto showed on the bill's last legislative day). Read each
+    passed bill's page (states/md/NOTES.md); the check LOOKs at laws and vetoes with no date for the governor's action.
+  - A refusal worded like the agreement: MA's "House NON-concurred in the Senate amendment" matched "concurred in the Senate
+    amendment", so 13 bills of 2025-26 in conference (H5576, S2619) showed as passed both houses; a second house's "Read
+    second, amended" was missed too (H1999 of 2023-24). The check fails on bills passed both houses whose last step is a
+    refusal to concur or a conference committee.
+  - A line read by its opening words when it ends in another step: WA's "Rules Committee relieved of further consideration.
+    On motion, referred to Ways & Means." read as placed on the floor (17 Senate bills of 2025-26, SB 5659); the referral wins.
+    And a referral to a committee the session's list no longer names (renamed) was kept as text (9 WA bills of 2023-24).
+    The check LOOKs (FAIL over 0.5%) at bills on the floor whose last line refers them to a committee.
+  - A change marker that doesn't change: OH's legislation list keeps a bill's `revno` when it's enrolled or sent to the
+    governor (HB 13 of the 136th, sent 2026-11-17), so versions read only on a new revno missed every delivery. fetch.py
+    reads versions again when the actions change or the bill waits on the governor (`waiting()`). No data check can see
+    it; the accuracy check against the API found it. And OH laws of a running session with no signing date (SB 152, HB 479
+    of the 136th): a "Line item veto receipt" or the enrolled version's effective date is the law, while it runs too.
+  - (2026-11-19) One house's override sorted after the other's sustaining vote: NH's SB 434 of 2026 (Senate overrode, House
+    sustained) showed "VETO OVERRIDDEN" as its last action though the veto stood. `decode()` in states/nh/convert.py reads
+    "Veto Sustained" as its own step, placed last in the day; the check fails on vetoed bills whose last action reads as an
+    override when the history has a sustaining vote.
+  - (2026-11-19) A last action's day taken from lines the history leaves out: IA's and HI's converters dated bills by
+    paperwork they hide ("Subcommittee: ...", floor amendments filed; IA's HF 29 of 2025), so status rows on /your-bills/,
+    /list/ and the front page had a date and no wording (523 IA, 257 HI bills). "last" is now the latest shown line's day;
+    the check counts bills whose last action's day has no history line.
+  - (2026-11-21) An official bill page silent on the outcome: Maine's pages for LD 25, 2205 and 2210 of 2023-24 name no
+    governor's action, chapter or final disposition; the Law and Legislative Reference Library's legislative history says
+    "Enacted, Held by Governor 05/22/24" (pocket vetoes). When the legislature's own page is silent, look for a second
+    official source (a state law library, the session laws, the journal) before showing "no outcome recorded"; states/me/laws.py
+    now reads the Law Library's history for such bills itself. The "on the governor's desk in a finished session" count finds them.
+  - (2026-11-19) An aggregator's "Passed" on bills the governor held until the Legislature ended: LegiScan calls 36 of Maine's
+    2023-24 veto-day bills passed; their official pages say "Held by Governor" and "Died Upon Conclusion of the 131st" (32,
+    pocket vetoes) or nothing (3). Read the official page (states/me/laws.py) and re-read robots.txt rather than trusting an
+    old note that it bars everything. The check LOOKs at laws whose history ends with the governor holding them.
+  - (2026-11-21) Messages that arrive after the action: NY's veto messages reach the Senate API days or weeks after the
+    veto (S1239 of 2025, "VETOED MEMO.19" on 2026-11-20, had none that day). fetch_bills.py --if-changed still downloads
+    them (the updates list counts "Bill Veto" updates). The check LOOKs at vetoes 2 weeks to a year old with no message,
+    in any state whose vetoes carry them (pocket vetoes left out: NY's say "no veto message issued").
+  - (2026-11-21) A year the window added back, in an older wording the converter was never written for: ALISON's 2023
+    history ("Introduced and Referred", "Read a Third Time and Pass", "Assigned Act No. 2023-291.") was read as other
+    lines, so 46 bills that passed one house showed as on its floor; its "Pass" lines include lost votes (SB 181, 11-20).
+    `old_wording()` in states/al/convert.py. When the window adds a year, list its history wordings against the newest
+    year's. The "on the floor but referred to a committee" check caught it.
+  - (2026-11-21) A record's fallback date in the future: a bill listed but with no history yet (NV's prefiled bills whose
+    pages a run didn't reach, AB 69-80 of 2027; MT's SB 32 of 2027, numbered with only drafting steps) was dated the
+    session's first day, months ahead. Every converter's load_session() now ends with `settle()` (states/undated.py): a bill
+    with no dated history line and a future "first"/"last" takes the UTC day its own file (bills/AB69.html) or else the
+    session's bill list was last written, today only when no file is found. Not today itself: that moved the bill's date
+    every day (sorts, status files, shards). A new converter must call it too. (A fetcher that rewrites its list every run,
+    as NV's does, moves such a bill's day with each run until its own page is read.) And a source's typo a month ahead:
+    MA's histories sign H4716, H4721, H5685 and S3097 "2026-11-30" (the session laws say October 30): a line dated after
+    its file was read takes the law's date, else the read day. The "in the future" check catches both.
+  - (2026-11-22, a coverage audit of the live site) A copy on the owner's computer that GitHub's doesn't match: CO's local
+    data had every floor vote, GitHub's none, because pages a download can't save (about 900 committee voice votes) were
+    read again first every run until time ran out. Save what a page says even when it's "nothing to record", read the most
+    important records first, and compare a state's live pages with a local build (`copy-data.yml` hands GitHub's copy over).
+    The check fails when under a fifth of the bills that passed a house have a floor vote.
+  - File names that collide: PA's House and Senate roll calls are both numbered from 1 (`rcNum`), and files named by the
+    number alone kept one house's out; the Senate's votes showed tallies without names. The check fails when one house's
+    split floor votes name members far less often than the other's. And files downloaded but never read: MO's House
+    Journals were fetched all along while the converter said they weren't.
+  - Contacts emptied after an election: SD's API cleared the outgoing session's emails and phones; Open States' "current"
+    file (NV's emails) moved to the members-elect. A refreshed list keeps the last copy's fields; the check fails when the
+    current session's contacts have email (or form), phone or page for under half the members (`CONTACT_GAPS` lists what a
+    state's sources never had). Smaller losses (SC's 17 phones, 2026-11-30) are the daily contacts audit's
+    (tools/contacts_audit.py: member by member against the last audit).
+  - Page wording built from written-out lines: billfacts.js's `plainAction()` turned Congress's "Referred to the Committee
+    on ..." into "Referred to the The Committee On ... Committee" in every status row; Maine's own lines say "the The
+    Majority ... Report". The check fails on "the the" in history lines.
+  - (2026-11-22) An aggregator's hearing list that keeps canceled hearings and names the wrong committee: LegiScan's
+    Tennessee `calendar` field kept 218 hearings of 2025-26 after the bill was taken off notice or the meeting canceled, and
+    named the wrong committee on 1,021 of 6,985 (mostly "Senate Revenue Subcommittee of Finance, Ways & Means"); Rhode
+    Island's kept hearings the history postpones. The bill's own history ("Placed on s/c cal ... for 3/18/2026", "Taken off
+    notice") decides (states/legiscan_convert.py's `history_meetings()` hook). Look in histories for announced meetings when a
+    state's agenda source is missing or weak (Tennessee's House hearings were only there).
+  - (2026-11-22, when roll-call PDFs were read in MS, KY, MD, MA, MI and TX's HRO reports) A total that disagrees with its
+    own names: MS's override vote on HB 1924 of 2026 lists seven absent members under "Total--5" (110 + 0 + 5 + 7 = 122, the
+    whole House). Keep names only when every group adds up, or the yeas and nays do and every seat is named once. And the
+    names must add up to the house: the check FAILs when a floor vote's ayes plus the members it names are more than the
+    house's seats, and when a floor vote falls on a day the bill's history has no line for.
+  - A watermark read as a name: MD's reposted roll calls are stamped "- COPY -" under the names (2026 Senate SEQ 6-8, 15).
+    And roll calls dated by a legislative day weeks behind the calendar (MD: a Senate vote of April 10, 2026 is legislative
+    day March 24): match and date by the day the history uses.
+  - A bill's vote file holds every roll call on it: KY's vote_history.pdf lists amendment votes ("HB 1 HFA 6"), "Table",
+    "Suspend the Rules" and "Previous Question" the same day as the passage, and two passages can have one tally on one day
+    (HB 2 of 2026, Senate, April 1). Match on the bill's own number, the motion and the tally; give each roll call to one line.
+  - A name with a comma in a comma-separated list: TX's HRO VOTE lines write "Curry, Garcia, Linda, Olcott" (CSHB 149 of 2025).
+    Join a pair that is a member's name; drop a group whose names don't number its count.
+  - A roll call whose column runs past its heading: the Michigan Senate Journal's Roll Call 217 of 2026 prints two yeas under
+    "Nays—0". When a group has more names than its count and the group before is short by as many, they belong there
+    (states/mi/journals.py). And MI House roll calls name only yeas and nays: the others come from that day's opening roll,
+    kept only when it leaves exactly the right number of members.
+  - A member list the legislature stopped updating: MS's ss_membs.xml (Last-Modified 2025-07-01) and member files still have
+    members the November 2025 special elections replaced, while 2026's author lists and roll calls have the new ones (DuPree,
+    Hartness, Crosby ...). The "names voting in the last four months aren't tied to a seat" LOOK found it.
+  - (2026-11-23, an audit of every line the site writes in its own words; test/wording_check.js runs tracker.html's own
+    wording code on every state's bills from data_check.py, "wording:" lines) Words that claim more than the record:
+    - The second-year reset: "Sent back to committee for the new year" for every New York bill, while Assembly bills go back
+      to the floor calendar (A836 of 2025) and some to a committee (A5577B: Ways and Means). Each state that resets
+      passages says where from the record (`STATE.resetLine(b, short)`: NY reads the day's lines; WA's Rules Committee);
+      the check fails on a state with resets and no resetLine, and on a line naming a committee or calendar the day's
+      lines don't.
+    - A committee vote's count isn't its result: a committee needs a majority of its members (CA's 8-0 with 11 not voting
+      failed, AB 273 of 2021; TN's 4-3), a vote to reconsider isn't a vote on the bill (CA's "Reconsideration granted"),
+      and a motion against the bill carries with its yeas (SD's "Deferred to the 41st legislative day" and "Tabled", 571
+      votes in 2024-26; UT's "Held"; CO's "Postpone Indefinitely"): all read "Approved by". Votes on amendments in
+      committee read as the bill's (PA's "Adopt Amendment", 9-12 "Voted down" the day it was reported). Converters keep
+      only votes on the bill, turn round votes against it (as ND's), and give the result where the count says otherwise
+      (vote[7]: "P"/"F", "RP"/"RF" reconsideration; CA, SD, LegiScan's `passed`). The check fails on committee votes
+      read as carried on a day the record says the bill failed there.
+    - "Signed into law" for laws the record doesn't show signed: AL's laws carry only "Became law: Act 2025-403"; NC's
+      local acts aren't presented to the governor; UT's "Became Law w/o Governor Signature" was mapped to SIGNED; VA's
+      "Enacted, Chapter N" (the governor's amendments accepted) was "SIGNED CHAP."; and
+      stage 5's name "Signed into law" counted laws over a veto or without the signature. The page says "Signed" only
+      with a signature line (`signedLaw()`); the check fails when a profile names stage 5 "Signed ..." and a law isn't.
+    - "Approved by committee and sent to the floor" for bills taken out of committee (NY's Senate "COMMITTEE DISCHARGED"),
+      reported without a recommendation (NV, NM, MN, WV), placed on the calendar "without going to a committee" (SC, a
+      fifth of its floor dates) or with no committee step at all (Congress's Senate calendar, MA's "Rules suspended"), and
+      UT's "Substitute Recommendation" followed by a failed motion to recommend read as a report (HB 109 of 2024 died in
+      committee). `floorLine()` reads the record: an approval that day or in the two weeks before, else what it shows.
+  - (2026-11-26) A column a year's bulk file stops filling: VA's 2025 BILLS.CSV has no Approved flag or Chapter_id on any
+    bill (721 laws without a chapter), and parties read for the current session only (VA 2023-25 and 2027: 0%). Fall back to
+    the history's line, and ids shared across sessions. The check FAILs when a recent session's chapters, sponsor parties or
+    named split floor votes fall far below another session's. (A falling share of floor votes naming anyone isn't one: DC
+    lists only members not voting yes, so unanimous votes name nobody.)
+  - (2026-11-26) A first passage read as alive after the next Legislature let it die: NV's AJR 6 of 2023 (the National
+    Popular Vote Compact) showed "Passed the first of two rounds", the road's "Voters" next, though the 2025 session let it
+    die in committee. A state's own record of the second round decides (NV: the next session's "All Previous Session
+    Bills", read into the first passage's record: `lapsed`, `passedAgain`), else the first passage's linked version in the
+    next Legislature that didn't pass, once that Legislature's time is up (`STATE.amendmentNext`, billfacts.js's
+    `lapsedOf()`: "Died: not passed again in 2025"). Never the calendar alone: second passages aren't always linked (NY's
+    S517 and S360 of 2021 and S2414 of 2017, VA's SJ 231 of 2023, IA's flat tax of 2024 were passed again, unlinked). The
+    wording check FAILs on a two-round state without `amendmentNext` or a first passage whose linked version didn't pass
+    shown alive, and LOOKs at first passages still alive after the next Legislature with no record of it there.
+  - (2026-11-29) A line in one house's journal noting the other's passage, read as this house's: MI's Senate journal
+    writes "PASSED BY HOUSE WITH IMMEDIATE EFFECT" when a House bill arrives, and convert.py's `startswith("PASSED")`
+    counted it as the Senate's passage (192 House bills of 2023-24 and 472 of 2025-26, HB 4001 of 2025, showed "Passed the
+    Senate"; its "conference report adopted by Senate", in the House journal, was the House's too). Count only the
+    converter's own passage words (`PASSAGES`) and take the house a line names. The check FAILs when over a fifth of the
+    bills shown as last passed by a house have no floor vote there and one that carried in the other house (LOOK below:
+    Maine's Senate passes most bills without a roll call).
+  - (2026-11-29) A flag read by a word inside another value: NC's converter took a bill as local when its attributes
+    contained "Local", so "Public; Contains Local Appropriations" (about 700 bills a session, the budget among them)
+    were local bills: narrow, out of the statistics, and hidden by "Hide bills about other places". Split the list and
+    compare whole items; the check FAILs on a session (200 bills or more) where most bills are about one place.
+  - (2026-11-29) An aggregator's old histories with lines missing: LegiScan's Maine datasets of 2015-22 lack Senate
+    enactments (40 laws of 2015-16 showed as passed one house), overrides, whole records (LD 198 of 2015, a law, "in
+    committee"), and count pocket vetoes as laws (four of March 2020). Compare a light file's laws with the session laws'
+    own statistics, per series, and settle each bill from its official page (states/me/light_fix.py; the light LOOK line
+    gives the counts to compare).
+  - (2026-11-30) A file holding two measures with one number: Washington's web service answers a number with every
+    measure that has it, so bills/HB2081.json of 2023-24 held Initiative 2081 ("HI 2081", "SI 2081", parental rights,
+    Chapter 4 of 2024) beside HB 2081 (home equity sharing, dead in Rules): the record showed the initiative's title and
+    law (six files: HB 2081, 2109, 2111, 2113, 2117, 2124). `read_bill()` in states/wa/convert.py drops initiatives. Found by
+    pairing companions: check_twins' converter line LOOKs at paired bills whose titles and summaries share almost no words
+    ("unlike").

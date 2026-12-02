@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Runs the "Data traps found so far" list in CLAUDE.md against every state's data, so each check is made every time,
+"""Runs the "Data traps found so far" list in docs/data-traps.md against every state's data, so each check is made every time,
 not only the newest ones. Each trap that can be checked by a program is a check here; the rest print what a person
 should look at. Add a check here whenever a new trap goes on the list.
 
@@ -25,7 +25,7 @@ CONTACT_GAPS = {"nh": ("phone",), "fl": ("phone",)}
 CHAPTER_GAPS = {}  # (Arizona's 2023-24 until 2026-11-30: now from apps.azleg.gov's bill lists, fetch_azleg.py's chapter_lists())
 # Each legislature's seats (states/legislatures.json), to check votes against the size of their house.
 LEGISLATURES = json.load(open(os.path.join(HERE, "states", "legislatures.json")))["states"]
-# The topics every state uses, with the same names, so states can be compared ("Shared conventions" in CLAUDE.md).
+# The topics every state uses, with the same names, so states can be compared ("Shared conventions" in CLAUDE.md; the traps in docs/data-traps.md).
 TOPICS = {"ag": "Agriculture and natural resources", "biz": "Business and consumers", "const": "Constitutional amendments",
           "edu": "Education", "env": "Environment and energy", "gov": "Elections and government",
           "health": "Health", "housing": "Housing", "human": "Social services",
