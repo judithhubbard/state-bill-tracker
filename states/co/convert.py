@@ -339,9 +339,27 @@ def load_session(session):
         }
         index[p] = len(recs)
         recs.append(rec)
+    veto_messages(session, recs)
     json.dump(texts, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
+
+
+def veto_messages(session, recs):
+    """The governor's letter (states/co/vetoes.py, from the House and Senate Journals) on each vetoed bill (shown on a
+    veto that stands and on a law passed over it), and on a law with items of an appropriation vetoed."""
+    from states.co import vetoes as V
+    msgs = V.messages(session)
+    for r in recs:
+        m = msgs.get(r["nums"][0])
+        if not m:
+            continue
+        day = r["keyDates"][6] or m.get("day") or ""
+        if m["kind"] == "absolute" and r["keyDates"][6]:
+            r["vetoMemo"] = {"year": int(day[:4]), "signer": P.governor_on(day), "text": m["text"]}
+        elif m["kind"] == "line-item" and r["stage"] == 5:
+            day = r["keyDates"][5] or day
+            r["vetoMemo"] = {"year": int(day[:4]), "signer": P.governor_on(day), "text": m["text"], "kind": "line-item"}
 
 
 _TITLES = {}

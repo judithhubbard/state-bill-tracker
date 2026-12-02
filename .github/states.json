@@ -167,7 +167,7 @@
     "data/co"
    ],
    "minutes": 50,
-   "run": "python3 states/co/fetch.py && python3 states/co/contacts.py",
+   "run": "(command -v pdftotext >/dev/null || sudo apt-get install -y -qq poppler-utils >/dev/null); python3 states/co/fetch.py && python3 states/co/contacts.py",
    "note": "3 seconds apart (it answers \"too many requests\" faster); members' votes fill in over many runs."
   },
   {
