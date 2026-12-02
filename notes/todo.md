@@ -3,7 +3,7 @@
 One list of open work. Dated chores for January 2027 are in the january-2027-checks memory; the launch steps are
 in docs/hosting.md's launch checklist.
 
-## Open now (updated 2026-12-01 after a verified review; newest first; finished items move to "Done recently" below)
+## Open now (updated 2026-12-02; newest first; finished items move to "Done recently" below)
 - **The plan, in order (the owner, 2026-12-01).** Built from the coverage chart (claude.ai/artifact/2zaBRMjgXLDch13k6ghsWR,
   remeasured 2026-12-01) but weighted by how many people a gap affects (population), how much it matters during a session,
   when it matters, and whether it can be done well; not every chart cell is equal. Visitor counts were too thin to use
@@ -12,9 +12,11 @@ in docs/hosting.md's launch checklist.
   1. Session readiness and accuracy: schedules (on), opening-day handling (done), new leaders and governors on their days,
      2027 calendars, and a daily accuracy check for the first weeks of January (statuses and votes against each state's own
      site for a sample of watched bills). Highest stakes; not on the chart. **Accuracy check built 2026-12-02**
-     (tools/accuracy_check.py, daily in publish.yml); to do: confirm Texas, Connecticut, Alaska, Montana on GitHub's
-     runners (blocked from the owner's computer; on 2026-12-02 Connecticut's 8 were "unreachable", a connection time-out);
-     add a GOATCOUNTER_TOKEN secret for starred bills (the owner). Done 2026-12-02: Virginia's carried-over bills,
+     (tools/accuracy_check.py, daily in publish.yml; accuracy.yml runs it alone by hand). Texas, Alaska, Montana read
+     fine from GitHub (2026-12-02). Connecticut: its FTP server answers GitHub only some of the time (the download gets
+     5-8 of 8 files a run): retries later in the run, a per-file freshness warning (12 h) and failure (24 h), and the
+     accuracy check falling back to our fresh copy, being built 2026-12-02; no email to the CGA for now (the owner).
+     The owner may add a GOATCOUNTER_TOKEN secret for starred bills. Done 2026-12-02: Virginia's carried-over bills,
      Missouri's "Voted Do Pass", Congress from the Congress.gov API, NY and CA downloads (failing since Dec 1-2);
      Alabama's GraphQL moved to alaleg.gov (403): request sent 2026-12-02, waiting.
   2. Twin bills joined: Massachusetts done 2026-12-02 (30 pairs of 2025-26 now, about 390 once billtext.py has
@@ -26,8 +28,21 @@ in docs/hosting.md's launch checklist.
   6. Committee votes by member where published (20 states lack them).
   7. "What it does" for Arkansas, Mississippi and Oklahoma.
   **Not deferred to summer (the owner, 2026-12-02: do these now, ranked by value; California's text matches being wired):**
-  8. Governor's veto reasons (22 states), when vetoes come.
-  9. Older years' summaries; bills that became law inside larger ones by comparing texts (California's test first).
+  8. Governor's veto reasons: surveyed 2026-12-02 (notes/veto-reasons-survey.md). Being built: VA + OK's 2023-25; KS,
+     NV (and its 2 vetoes missing against the governor's counts), WV; MI, HI, WA, MD's gap; and second official sources
+     or permission drafts for the blocked ones (CO, FL House bills, TN, RI), TX 2023's and NM's gaps, Missouri's
+     missing vetoes. Next: ME (legislature's calendars), AK (try from GitHub), OH (OCR), FL Senate bills, VT, NE, ND,
+     ID, AR, MO; by hand: MN, PA, DE, IN.
+  9. Older years' summaries; bills that became law inside larger ones by comparing texts: California measured 2026-12-02
+     (states/ca/folded_text.py: about 20 real matches a session, 34 of 37 right; budget mirrors left out), being wired.
+- **In progress 2026-12-02 (merge each after review):** the bill panel's asks at the President's or governor's step
+  (the owner: "urge a veto" asks help mostly from the executive's own party; measure how often bills that cleared the
+  override threshold were overridden, then a mock behind ?asks=b: the urge ask only for the executive's party, the
+  override/sustain ask where an override is possible, the executive's office as its own row, and quiet thank-yous for
+  votes on the visitor's side); issue lists showing the passage that matched instead of the summary's opening (LA SB 425
+  on Immigration). After today's publish (about 14:30 UTC), check live: NY's bills updated since Dec 1, CA, Virginia's
+  "left in committee" bills and its list part's size (111 KB before), Missouri's committee votes, the odds chart,
+  Michigan's journals, the front page's topic filter ("ICE" finds Immigration).
 - **Next, from the 2026-12-01 review** (updated 16:30 UTC after the checked publish, run 46655579001: data checks 0
   problems, site checks and Open States check passed; checked live: Illinois's line, Minnesota's summary link, the older
   years' law counts on /compare/ (MA 2019-20 521, MI 2017-18 923: narrow bills left out there by design)):
