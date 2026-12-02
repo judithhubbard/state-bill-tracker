@@ -3147,11 +3147,12 @@ def compute(prev=None):
     # synopses ...: states/light.py's add_what()) is matched as its summary; Trends still reads the summaries alone.)
     # A hook whose `what` is the opening of a long document (WHAT_LONG: New Jersey's sponsor statements, Washington's bill
     # reports; 2026-11-30) has it matched as the full sessions match "What it does": twice, or the issue's own "body"
-    # (issues.py), not once as a summary, which put bills on issues they only mention in passing.
+    # (issues.py), not once as a summary, which put bills on issues they only mention in passing. (Beside a summary too:
+    # Louisiana's digests next to its subject labels, WHAT_BESIDE, 2026-12-02.)
     long_what = bool(getattr(light_hook(), "WHAT_LONG", False))
     if long_what:
         iwhat = {s: ilight[s][0] for s in ilight}
-        itexts = {s: {re.sub(r"(?<=\d)[A-Z]$", "", r["nums"][0]): [r["what"]] for r in ilight[s][0] if r.get("what") and not r["summary"]}
+        itexts = {s: {re.sub(r"(?<=\d)[A-Z]$", "", r["nums"][0]): [r["what"]] for r in ilight[s][0] if r.get("what")}
                   for s in ilight}
     else:
         # (Both where a hook adds `what` beside a long-title summary: states/light.py's add_what(beside=True).)
