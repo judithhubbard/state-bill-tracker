@@ -67,7 +67,20 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   (Opinion of the Justices, 2015 ME 107). The governor's contact page and phone haven't
   been checked by the owner.
 - **Committee agendas (2026-11-22):** from each bill's LegiScan `calendar` (its hearings: date, time, room, description), read with the bill (no queries of their own): `agendas()` calls legiscan_convert.agendas() (states/LEGISCAN.md). Today's and later meetings only. LegiScan's calendar has no cancellations; an entry dropped from a notice goes when the bill is next read, which within the daily getBill allowance can be hours after the change. Maine's entries say only "Hearing": the committee is the one the bill was last referred to by that day (`Maine.hearing_committee()`: its history's referral lines, else LegiScan's referrals), named "Joint ...". Tested against 2026's saved calendars (128 bills, all matched). January check: work sessions appear too, not only public hearings.
-- **Veto messages (looked into 2026-11-22; not read):** the governor's Veto Messages page (maine.gov/governor/mills/official_documents/veto_messages) lists the letters, but www.maine.gov answered 403 to the letters' PDFs (LD 958, LD 1228) for a plain bot User-Agent: dropped, not worked around.
+- **Veto messages (2026-12-02):** the governor's Veto Messages page (www.maine.gov) answers 403 to programs and isn't read
+  (nor its www3.maine.gov mirror). `states/me/vetoes.py` reads the letters from the Legislature's own records instead
+  (legislature.maine.gov; robots.txt bars only the bill search pages and LawMakerWeb): the house where a bill started reads
+  the letter into its record the day it reconsiders the veto (the first "having been returned by the Governor" line in that
+  house). House bills: the House's Legislative Record of that day (a two-column PDF a day, listed on
+  /house/Documents/LegislativeRecord?Legislature=132; July 25, 2023's is misnamed "_20240725", read through the other year's
+  date). Senate bills: that day's Advance Calendar and supplements (/132nd-senate-calendars, s-20250625*.pdf). Each file is
+  read once; every governor's letter in it ("OFFICE OF THE GOVERNOR" ... "Dear ...:" ... "Sincerely,", the LD from "I am
+  hereby vetoing LD 958" / "I return L.D. 958") is kept by LD in data/me/vetoes/<session>/LD958.json; the run (the LegiScan
+  job, at most 4 minutes) re-reads the index pages weekly while a veto's day isn't listed. Kept: the reasons, without the
+  opening formula and title and the sentence returning the bill. The House record sets letters block-style with no
+  paragraph marks: a paragraph ends where a sentence ends on a line the next word would have fitted on. Read on GitHub
+  2026-12-02: 19 of the 20 vetoes that have a letter (2023-24: 12 of 12; 2025-26: 7 of 8); HLD 307 of 2026 waits for the
+  House's record of April 29, 2026, not posted yet. The 32 pocket vetoes of 2023-24 have none.
 - **"What it does" (2026-11-22):** the SUMMARY the drafters print at the end of each bill and amendment, from the printed
   PDFs (legislature.maine.gov/legis/bills/getPDF.asp?paper=HP0207&item=1&snum=132; item 1 is the bill as printed, later
   items its amendments). robots.txt (re-read 2026-11-22) bars only default_ps.asp, search_ps.asp and LawMakerWeb.

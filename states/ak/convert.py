@@ -691,8 +691,31 @@ def load_session(session):
     # No "What it does": the only plain-language account is each sponsor's statement, an advocate's case for the bill as
     # introduced (HB 57 of 2025's is about phones in classrooms; the law became the education funding bill), with
     # letterheads and staff contacts mixed in. The official title (the summary) says what the bill touches.
+    veto_messages(session, recs)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
+
+
+def veto_messages(session, recs):
+    """The governor's letter (states/ak/vetoes.py) on each vetoed bill (shown on a veto that stands and on a law passed
+    over it, HB 57 of 2025), and on a law signed with line-item vetoes (kind "line-item")."""
+    from states.ak import vetoes as V
+    msgs = V.messages(session)
+    for r in recs:
+        m = msgs.get(r["nums"][0])
+        if not m:
+            continue
+        memo = {"text": m["text"], "url": m["url"]}
+        if m.get("ocr"):
+            memo["ocr"] = True
+        if m["kind"] == "absolute" and r["keyDates"][6]:
+            day = r["keyDates"][6]
+        elif m["kind"] == "line-item" and r["stage"] == 5 and r["keyDates"][5]:
+            day = r["keyDates"][5]
+            memo["kind"] = "line-item"
+        else:
+            continue
+        r["vetoMemo"] = {"year": int(day[:4]), "signer": P.governor_on(day), **memo}
 
 
 _TITLES = {}

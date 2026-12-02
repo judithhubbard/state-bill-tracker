@@ -2,7 +2,8 @@
 """Download Alaska's bills from the Legislature's BASIS public service (https://www.akleg.gov/publicservice/basis/;
 documented in https://www.akleg.gov/basis/BasisPublicServiceAPI.pdf, tried out at https://www.akleg.gov/apptester.html).
 akleg.gov's robots.txt allows /publicservice/ and /basis/get_documents.asp to all user agents (it bars AI-training
-crawlers, and /PDF/ — the bill texts and fiscal notes — which are not read).
+crawlers; it barred /PDF/, the bill texts and fiscal notes, which are not read; on 2026-12-02 it said "Allow: /" to all
+other user agents, and the governor's veto letters there are read: states/ak/vetoes.py).
 
 Every request is a GET to /publicservice/basis/<section>?session=<N>&json=true with the header
 "X-Alaska-Legislature-Basis-Version: 1.4" and the query in "X-Alaska-Legislature-Basis-Query" ("Bills;bill=HB*,Actions,
@@ -377,6 +378,14 @@ def main():
                 except Exception as e:
                     print(f"{legislature}: bill texts: stopped ({type(e).__name__}: {e}); kept the last copy", flush=True)
                     break
+            # The governor's veto letters (states/ak/vetoes.py), each read once. Never holds the run back: a refusal here
+            # only stops the letters.
+            if not out_of_time():
+                try:
+                    from states.ak import vetoes
+                    vetoes.fetch([first_year(x) for x in LEGISLATURES], request)
+                except Exception as e:
+                    print(f"veto messages: stopped ({type(e).__name__}: {e})", flush=True)
     except Refused as e:
         print(f"Stopped: the server refused a request ({e})", flush=True)
         problems.append("refused")
