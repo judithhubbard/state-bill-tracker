@@ -1,0 +1,101 @@
+# Hosting, launch, workflows and Workers
+
+Moved from CLAUDE.md (2026-12-02), word for word. 
+
+- **Hosting (set up 2026-10-29):** statebilltracker.org will be served by Cloudflare Pages (project
+  `statebilltracker`), not GitHub Pages. `./build_site.sh [DIR]` builds the whole site: `home.html` (the
+  list of states) at the top, the icons, and each state's public site in its folder (`--github DIR/<state>`).
+  Until launch it writes `robots.txt` and `_headers` telling search engines not to list anything (`LAUNCHED=1`
+  turns that off). Two workflows (split 2026-11-07, so nothing waits on anything else):
+  `.github/workflows/download.yml` downloads every 2 hours in two lanes (2026-11-14): a quick lane (states whose last three downloads each took 30 minutes or less; about half an hour a run, then publish.yml publishes) and a slow lane (first copies and crawl delays; it doesn't publish, its data goes out with the next quick publish), the lane decided at each run's start from the run history, so a state moves to the quick lane by itself; (each full run starts the next, two hours after it began, since GitHub's scheduler skips runs; the schedule is only a backup), each state in its own job and cache (a state's runs never
+  overlap; states never wait for each other; a copy is saved only when something changed); its states, commands and time
+  limits are in `.github/states.json`. Test one state without touching the site: `gh workflow run download.yml -f
+  states=wi`. `.github/workflows/publish.yml` builds from every state's latest saved copy and deploys after each download run (a `workflow_run` trigger, not a schedule)
+  (about 360 deploys a month; Cloudflare's free plan allows 500) and by hand (`gh workflow run publish.yml`, for a design change); it rebuilds only the states whose data, code or
+  settings changed (`state_hash.py`, which includes the date, so each state is rebuilt at least daily; a change to page code
+  alone reuses what build_data.py worked out from the data, kept in `built/cache/`: ARCHITECTURE.md) and copies the rest
+  from the last build (the `built/` folder, kept in its cache; `ONLY="wy sd" ./build_site.sh` builds a few states locally); the data checks run in its 10:50 UTC run or with `-f checks=true`. A new state needs an
+  entry in states.json and a restore step in publish.yml (check_site.py fails if one is missing); it needs the
+  secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. The domain stays parked at Porkbun until launch.
+  Until then the site is at https://statebilltracker.pages.dev/ (first put up 2026-10-29, built with
+  `SITE_BASE=https://statebilltracker.pages.dev/` (each state's SITE_URL is SITE_BASE/<state>/); unlisted, and marked noindex). It's a classic Pages project
+  (created with `--force`, which isn't needed again). Deploy by hand from an empty folder, never from
+  lists_worker/ or cron_worker/ (wrangler picks up that folder's wrangler.toml):
+  `npx -y wrangler@4.152.0 pages deploy <repo>/_site --project-name=statebilltracker --branch=main --commit-dirty=true`.
+- **Launched 2026-11-21.** statebilltracker.org is a Cloudflare zone in the owner's account (nameservers aurora and randall
+  .ns.cloudflare.com, set at Porkbun; registration stays at Porkbun) with the Pages project's custom domains
+  statebilltracker.org and www.statebilltracker.org; statebilltracker.pages.dev serves the same files. statebilltracker.com
+  forwards with a Porkbun 302 (path kept). publish.yml builds with SITE_BASE=https://statebilltracker.org/ and LAUNCHED=1
+  (search engines allowed, GoatCounter on). **New York moved here 2026-11-22:** albanybilltracker.org (the
+  AlbanyBillTracker repo's main, merged from move-to-statebilltracker) now serves only forwarding pages that carry each
+  visitor's saved settings to statebilltracker.org/ny/ (checked: /, /kelles/, /2023.html, /watchlist/, /#S1234 all
+  land with the watchlist); Albany's 4 (revoked, test) invite codes were copied to state-lists; /ny/ is open to search
+  engines; New York downloads everything itself (states/ny/fetch.py). The albany-cron timer still calls the Albany
+  workflow, which ignores it; switch it off in the Cloudflare dashboard (Workers > albany-cron > Triggers) when convenient. Shared lists stay on
+  state-lists.lists-worker.workers.dev (its CORS already allows statebilltracker.org); a route on the zone is optional.
+  albanybilltracker.org is also at Porkbun: on launch day its nameservers were changed by mistake and put back within
+  minutes; check which domain a registrar page is for before changing it. Checklist items done: 2, 3, 4, 6 (site check);
+  still to do: 1 (run more often in January), 8 (uptime alerts); 7 done 2026-11-22 (the owner changed Stripe's website field).
+- **Launch checklist for statebilltracker.org** (do these together when the owner says to launch):
+  1. `.github/workflows/publish.yml` and `download.yml`: run more often while legislatures meet (e.g. hourly on weekdays),
+     minding Cloudflare Pages' monthly deployment limit (500 on the free plan; skip deploys when nothing changed, or pay).
+     **Prepared 2026-11-29, switched off:** `.github/schedule.json` (read from main by tools/schedule.py at each run):
+     `busy.on: true` runs the quick lane every hour 7:00-23:00 Eastern (until 23:00 since 2026-12-01, so western states' afternoons, Hawaii's too, get hourly runs) on weekdays, 2027-01-04 to 2027-06-30 (19 runs a
+     weekday, 12 a weekend day: about 512 a month instead of 372; the slow lane stays at 2 hours); `deploys_per_month`
+     (null: no limit) makes publish.yml hold back uploads after a download that run ahead of an even monthly pace (hand
+     runs always upload; held-back pages go out with the next upload, `deploy_log/pending`). publish.yml counts every
+     upload in its deploy log (the run summary shows the month's count). The backup cron no longer downloads; it only
+     restarts a stopped chain. LegiScan's master lists are read at most every 110 minutes (13 a day), so hourly runs
+     don't change its budget.
+  2. Build with the real address: drop `SITE_URL` from the workflow (states use `PUBLIC_URL`), and set
+     `LAUNCHED=1` so `build_site.sh` stops telling search engines to stay away.
+  3. Point statebilltracker.org (and .com, forwarding with 302) at the Pages project: add it as a custom domain
+     in Cloudflare Pages and change the DNS at Porkbun.
+  4. Analytics: GoatCounter's code is `statebilltracker` (site_meta.GOATCOUNTER, one for the whole site; counted only
+     with LAUNCHED=1). The front page and issue pages count anonymous events too ("home/...", "issue/...": topics, Map or
+     Chart, party filter, search found / found nothing / opened, stars, Your bills, links into states; never typed words).
+     Cloudflare Web Analytics: turned on 2026-11-23 in the Pages project's Metrics tab (Cloudflare adds its beacon to
+     each page at deploy; real visitors' load times, Core Web Vitals). GoatCounter's API (read statistics only, this site
+     only) is in ~/.goatcounter_token: /api/v0/stats/hits, sizes, browsers, toprefs.
+     Contributions (the owner's settings, 2026-11-18: $25 preset, $5 minimum, $1,000 maximum, Klarna off; she reports
+     contributions in her regular county ethics disclosures; a monthly-giving link is for spring 2027 at the earliest).
+     The site's email is statebilltracker@gmail.com (the owner's, set up 2026-11-18: About page, requests to legislatures).
+     Contributions: site_meta.SUPPORT (a Stripe Payment Link; the About page, the footers, and the state pages' "Glad this
+     helped" note, `supportNote()` in tracker.html: after an email is copied or an action logged, once per 90 days per
+     browser; events support/shown, give, share, close).
+  5. Shared lists: the `state-lists` Worker is deployed with its own KV (2026-11-18); check each state's `listsApi`
+     points at it (not albany-lists).
+     Done 2026-12-01: statebilltracker.org/manage and /admin/* are routed to the Worker (lists_worker/wrangler.toml; not
+     /lists/*, where the site's own /lists/edit/ is); every `listsApi` still uses the workers.dev address, which stays.
+  6. Check every state's pages once more (test/crawl.js) and republish the private NJ Claude copy.
+  8. Uptime alerts (the owner sets them up with Claude's help, not before launch): UptimeRobot (free) with
+     statebilltracker@gmail.com, monitoring https://statebilltracker.org/ and the lists Worker's /health address.
+  7. Contributions: in the State Bill Tracker Stripe account (a separate account, not the Substack one), Settings →
+     Business details: change the website from https://statebilltracker.pages.dev/ to https://statebilltracker.org/.
+- Fixes made in ny-bill-tracker still get carried over here by hand (compare against `git log` there since
+  b312227; 5fe4339 is already in).
+
+
+## What's switched off in this copy (so it can't touch the live NY site)
+
+- **The workflow** (`.github/workflows/update.yml`) runs only when started by hand: no schedule, no
+  push trigger. It has no GitHub Pages site.
+- **The Workers are renamed:** `state-lists` and `state-cron` (with no timer, aimed at this repo). **Uploaded automatically since 2026-11-30:**
+  `.github/workflows/workers.yml` uploads `state-lists` and `state-ga-relay` when their folders change on main (or by hand:
+  `gh workflow run workers.yml -f worker=lists`); the GitHub token has Workers Scripts: Edit. Until then they were
+  uploaded by hand, and state-lists ran its 2026-11-18 version, so the shared lists' feeds (2026-11-25) answered 404.
+  `state-cron` stays manual (switched off). Never deploy them
+  under the names `albany-lists` or `albany-cron`. A third, `state-ga-relay` (ga_relay_worker/, 2026-11-22; no KV, secret
+  `RELAY_KEY`), fetches only public www.legis.ga.gov/api/document/ files for Georgia's download, because GitHub's runners
+  can't reach that server (Cloudflare can; states/ga/NOTES.md). `state-lists` (https://state-lists.lists-worker.workers.dev, deployed
+  2026-11-18) has its own KV namespace, STATE_LISTS (id in lists_worker/wrangler.toml); the account's other namespace,
+  LISTS, is the live NY site's: never bind or write to it. Shared watchlists (2026-11-18): anyone can share a list (random
+  address, up to 10 new lists a day per IP, title only); a group with an invite code also gets a named address, an
+  introduction and notes, and view counts (KV's free tier allows 1,000 writes a day, so other lists aren't counted);
+  saves at least 10 seconds apart. **`lists_admin.py`** now talks to `state-lists` (token in ~/.state_lists_admin, also
+  the Worker secret ADMIN_TOKEN): `lists`, `list-hide`/`list-show SLUG`, `list-delete SLUG`, codes as before. Every
+  state's `listsApi`, New York's included, points at state-lists.
+- **`artifact_urls.json` is empty.** Never publish to the NY Claude copies from here.
+
+The notes below are ny-bill-tracker's, copied as they were. They describe the code as it stands.
+

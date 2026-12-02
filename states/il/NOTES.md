@@ -84,3 +84,25 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   after a run that read everything (data/il/done_at) until 1 AM Illinois time, then reads that night's changes, carrying on
   over later runs when they don't fit in one (one request every 10 seconds, as before).
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** after the last passage the bill is on the first house's concurrence calendar ("Placed on Calendar Order of Concurrence Senate Amendment(s) 1", "Secretary's Desk - Concurrence House Amendment(s) 2", the "Non-Concurrence" forms too) with no "House Concurs"/"Senate Concurs" since; or, when the session ended first, the second house adopted an amendment of its own after the first passed it ("House Floor Amendment No. 1 Adopted", SB 2364 of 2021-22). `conf` from "Conference Committee" or "Refuses to Recede" lines (none in 2021-26). 32 in 2021-22, 26 in 2023-24, 34 in 2025-26; HB 3005 of 2025 ("House Concurs" 81-25 on 2025-10-30, then the sponsor's "Motion Filed To Reconsider the Vote on Motion", still pending) is left unmarked on purpose (2026-11-30): the House agreed to the Senate's version, so it isn't two versions; the pending motion holds the concurrence from taking effect (the bill isn't enrolled), so it isn't passed both houses either. Revisit if the motion is decided. Checked from the files (ilga.gov bars robots): HB 2521, HB 3356 and HB 2783 of 2025.
+- **Identical House and Senate bills as one record (2026-12-01, the owner approved):** members often file the same bill in
+  both houses, and the status files name no companion (no field, no action line; the only cross-house lines are "Substitute
+  House Sponsorship Request" filings). `twins()` in convert.py: states/twins.py's `same_words()` on the short title (the
+  catchline, "DCFS-LUGGAGE FOR FOSTER KIDS"): one House and one Senate bill of one kind, the only two with that title,
+  introduced within 60 days; refused (`same()`) unless their Legislative Reference Bureau synopses as filed are the same word
+  for word (spacing, punctuation and the bill's own number aside), and unless neither was rewritten by an amendment
+  ("Replaces everything after the enacting clause": of 165 same-synopsis pairs with a rewrite in 2023-26, about half became
+  other bills, SB 2412 of 2023 a DCFS bill made an Election Code bill, HB 1697 of 2025 9-1-1 CPR training made the
+  Prescription Drug Affordability Act) or both now read the same (5). Placeholders never pair (`placeholder()`): shells
+  (`is_shell()`), "-TECH" bills and those that "Contain only a short title provision" (HB 3167 / SB 2438 of 2023, not caught
+  by is_shell()), and appropriations naming no amount ("$FY25 SUPPLEMENTAL": "Makes appropriations for the ordinary and
+  contingent expenses."; "$FY26 CAP"), the budget's vehicles. Agency budget bills filed in both houses with the same amounts
+  ($FY27 EIU OCE, HB 5685 / SB 4147) do pair. A bill amended without a rewrite stays paired; the one that got further leads.
+  Same-title pairs within 60 days: 689 of 2023-24 and 973 of 2025-26; same filed synopsis 572 and 861; paired 493 of 2021-22,
+  488 of 2023-24, 749 of 2025-26 (refused 160/181/199, other times 58/62/78). Three pairs of 2021-22 both became law
+  (HB 3798 / SB 1771, SB 1624 / HB 3218, SB 2290 / HB 1855: two Public Acts each, "twinLaws"); none reached the governor with
+  different results. Read 50 fresh pairs (25 per session, against both synopses, sponsors and status): 50 the same proposal.
+  data_check: laws, vetoes and "passed both houses but not sent" unchanged (2021's 1,141 laws + 3 twice = 1,144 Public Acts);
+  two merged records show both passages, each house its own bill, at stage 2 (SB 1826 / HB 2860 of 2023, SB 3352 / HB 4891
+  of 2025; the LOOK line "at stage 2 with both houses' passage"); two "unlike" pairs (HB 3940 / SB 326, HB 4875 / SB 3325 of
+  2023: the law's synopsis grew with its amendments). The light history (2015-20) isn't paired: its files keep 600-character
+  summaries and no filed synopsis.

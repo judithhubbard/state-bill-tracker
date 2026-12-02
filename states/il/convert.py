@@ -109,7 +109,8 @@ SMALL = {"of", "and", "in", "the", "for", "to", "on", "a", "an", "or", "by", "wi
 def titled(short, lower_words):
     """"TANF-FAMILY VIOLENCE OPTION" -> "TANF-Family Violence Option": words, but not acronyms, in title case."""
     out = []
-    for k, w in enumerate(re.split(r"(\W+)", short)):
+    # (Apostrophes stay inside a word: "CHILDREN'S" -> "Children's", not "Children'S"; 2026-12-02.)
+    for k, w in enumerate(re.split(r"([^\w'\u2019]+)", short)):
         lw = w.lower()
         if not w or not w[0].isalpha():
             out.append(w)
@@ -490,8 +491,61 @@ def load_session(session):
         }
         index[p] = len(recs)
         recs.append(rec)
+    recs, index = twins(session, recs, index, data)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
+
+
+# ---- Identical bills as one record (2026-12-01, the owner: as Wisconsin's, states/twins.py's same_words()). Members
+# often file the same bill in both houses, and the files name no companion (no such field or action). A pair is one House
+# and one Senate bill of one kind whose short titles (the catchline, "DCFS-LUGGAGE FOR FOSTER KIDS") are the same and the
+# only two that are, introduced within 60 days of each other (TW.same_words()), and
+# - whose Legislative Reference Bureau synopses as filed are the same word for word (spacing, punctuation and the bill's
+#   own number aside): 572 of 2023-24's 689 same-title pairs and 861 of 2025-26's 973; the rest are other drafts (HB 3 /
+#   SB 1400 of 2025);
+# - neither a placeholder: a shell (is_shell()), a "-TECH" bill or one that "Contains only a short title provision"
+#   (HB 3167 / SB 2438 of 2023), or an appropriation with no amount ("$FY25 SUPPLEMENTAL": "Makes appropriations for the
+#   ordinary and contingent expenses."; "$FY26 CAP"), the budget's vehicles; and
+# - neither rewritten by an amendment ("Replaces everything after the enacting clause", synopsis()) unless both now read
+#   the same: of the 165 same-synopsis pairs one of which was, about half became another bill (SB 2412 of 2023, a DCFS
+#   bill, became an Election Code bill; HB 1697 of 2025, 9-1-1 CPR training, the Prescription Drug Affordability Act).
+# A bill amended without a rewrite stays paired (the one that moved, amended in committee, leads). Then choose()'s rules:
+# never two that reached the governor with different results, nor two laws whose words differ.
+def _flat(t, p):
+    """Words only, for comparing two synopses: the bill's own number ("House Bill 1234") left out."""
+    t = (t or "").lower()
+    n = re.sub(r"\D", "", p)
+    t = re.sub(rf"\b(?:house|senate) bill (?:no\. )?{n}\b|\b[hs]b ?{n}\b", "#", t)
+    return re.sub(r"[^a-z0-9#]", "", t)
+
+
+def placeholder(b):
+    """A bill kept to be filled in later: never paired."""
+    return (is_shell(b) or is_shell({"synopsis": b["filed"]}) or re.search(r"-TECH$", b["short"])
+            or "Contains only a short title provision" in b["filed"]
+            or (b["short"].startswith("$") and not re.search(r"\$\s?\d", b["filed"])))
+
+
+def twins(session, recs, index, data):
+    from states import twins as TW
+    words = TW.words_of(recs, index)  # (each bill's own, before any pair is joined)
+    rewritten = lambda p: data[p]["whatLabel"].endswith("rewrote the bill.")
+
+    def same(h, s):
+        a, b = data[h], data[s]
+        if _flat(a["filed"], h) != _flat(b["filed"], s):
+            return False
+        return not (rewritten(h) or rewritten(s)) or _flat(a["synopsis"], h) == _flat(b["synopsis"], s)
+    texts = {p: (None if placeholder(b) or not b["filed"] else b["short"]) for p, b in data.items()}
+    recs, index = TW.same_words("il", session, recs, index, texts, check=same)
+    # (Pairs whose synopses now share almost no words, an amendment having taken one far from the other: a sign the
+    # rule is wrong. Their titles are the same, so only the synopses are compared.)
+    st = TW.STATS.setdefault(("il", session), {})
+    unlike = [f"{r['nums'][0]}/{r['nums'][1]}" for r in recs if len(r["nums"]) == 2
+              and TW.alike(("", words[r["nums"][0]][1]), ("", words[r["nums"][1]][1])) < TW.UNLIKE_LOOK]
+    if unlike:
+        st["unlike"] = f"{len(unlike)}, e.g. {', '.join(unlike[:4])}"
+    return recs, index
 
 
 HEARING = re.compile(r"(.+?)(?: Committee)? Hearing (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w* +(\d{1,2}) +(\d{4})"
