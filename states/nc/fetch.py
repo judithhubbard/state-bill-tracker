@@ -901,6 +901,57 @@ def agendas(year):
     print(f"agendas: {len(out)} bills on {n} meetings", flush=True)
 
 
+# The Senate's daily calendar (states/floorcal.py): the Senate rarely writes "Placed On Cal For" lines (convert.py), so its
+# calendar itself, a text PDF at calendars.ncleg.gov/CurrentCalendarDoc/S (no robots.txt on that host; a 302 to that
+# day's document, /CalendarDoc/2025/10030/Senate Calendar). Headed "SENATE CALENDAR / Wednesday, December 2, 2026", then
+# the order of business (UNFINISHED BUSINESS, SPECIAL ORDERS, GENERAL ORDERS: "Third Reading", "Second Reading" ...) with
+# each bill as "  HB 1104   Title"; an "ANNOUNCEMENT" or "COMMITTEE MEETING" part at the end lists committees' bills.
+SENATE_CAL = "https://calendars.ncleg.gov/CurrentCalendarDoc/S"
+
+
+def senate_bills(text):
+    """(day, [bills]) from a Senate calendar's text: the bills of the order of business, before any committee part."""
+    m = re.search(r"SENATE CALENDAR.*?\b(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), (\w+ \d{1,2}, \d{4})", text or "", re.S)
+    if not m:
+        return None, []
+    try:
+        day = datetime.strptime(m.group(1), "%B %d, %Y").date().isoformat()
+    except ValueError:
+        return None, []
+    body = re.split(r"^\s*(?:ANNOUNCEMENTS?|COMMITTEE MEETINGS?)\s*$", text[m.end():], 1, flags=re.M)[0]
+    out = []
+    for a, n in re.findall(r"^\s*(HB|SB)\s+(\d+)\b", body, re.M):
+        if f"{a[0]}{int(n)}" not in out:
+            out.append(f"{a[0]}{int(n)}")
+    return day, out
+
+
+def senate_calendar(year):
+    """The current Senate calendar, read every run while the session runs (one request and its redirect), into
+    data/nc/<year>/senate_calendar.json {day: [bills]}, days from today on (a later reading of the same day replaces
+    it: the calendar is revised during the day)."""
+    if not begun(year):
+        return
+    path = os.path.join(DATA, str(year), "senate_calendar.json")
+    have = {d: b for d, b in (load(path, {}) or {}).items() if d >= date.today().isoformat()}
+    wait = _last[0] + DELAY - time.time()
+    if wait > 0:
+        time.sleep(wait)
+    _last[0] = time.time()
+    try:
+        req = urllib.request.Request(SENATE_CAL, headers={"User-Agent": AGENT})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            body = r.read()
+    except Exception as e:
+        print(f"Senate calendar: not read ({type(e).__name__}); kept the last file", flush=True)
+        return
+    day, bills = senate_bills(pdf_to_text(body) if body[:5] == b"%PDF-" else "")
+    if day and day >= date.today().isoformat():
+        have[day] = bills
+    save(path, have)
+    print(f"Senate calendar: {day}: {len(bills)} bills", flush=True)
+
+
 def begun(year):
     """Whether a session has convened (the second Wednesday of January of its first year)."""
     return date.today() >= date(year, 1, 1 + (2 - date(year, 1, 1).weekday()) % 7 + 7)
@@ -1003,6 +1054,10 @@ def main():
         agendas(CURRENT)
     except Exception as e:
         print(f"agendas: failed ({type(e).__name__}: {e})", flush=True)
+    try:  # never holds the run or the copy's completeness
+        senate_calendar(CURRENT)
+    except Exception as e:
+        print(f"Senate calendar: failed ({type(e).__name__}: {e})", flush=True)
     try:  # never holds the run or the copy's completeness
         veto_letters(list(range(FIRST, CURRENT + 1, 2)))
     except Exception as e:

@@ -106,3 +106,15 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   with FLOOR_TODAY=2025-04-01: 21 bills on the House's April 1 and 2 calendars. The Senate's calendar PDF
   (calendars.ncleg.gov/CurrentCalendarDoc/S) isn't read yet. agendas() no longer returns nothing when agendas.json is
   missing (the floor lines come from the bills).
+- **Senate floor calendar (2026-12-02; fetch.py's `senate_calendar()`, convert.py's `agendas()`).** The Senate rarely
+  writes "Placed On Cal For" lines (79 in 2025-26), so its calendar itself: calendars.ncleg.gov/CurrentCalendarDoc/S (no
+  robots.txt on that host; a 302 to the day's text PDF, /CalendarDoc/2025/10030/Senate Calendar), read every run once the
+  session has begun (one request and its redirect, at the 2-second pace), into data/nc/<year>/senate_calendar.json {day:
+  [bills]}; a later reading of the same day replaces it. `senate_bills()` takes the day from "SENATE CALENDAR / Monday,
+  June 22, 2026" and the bills ("  HB 1104   Title") of the order of business, stopping at an "ANNOUNCEMENT" or "COMMITTEE
+  MEETING" part (its bills are a committee's). Each is a vote set for that day. Not measured: past calendars aren't listed
+  anywhere (the Legislative Calendar's month pages link only the current ones; /CalendarDoc/<year>/<id>/ ids are sparse:
+  9700 was December 15, 2025, 9950 June 22, 2026, 9300 and 9954 don't exist), and the two in-session calendars read on
+  2026-12-02 (June 22, 2026, and today's) had no bills in their order of business. The Senate's own history lines that
+  name a day: 90% that day (2025-26). How a filled calendar lists its bills (the "HB 96" spelling at a line's start) and
+  when the next day's is posted are unverified: check in January 2027 (the run log's "Senate calendar: <day>: N bills").
