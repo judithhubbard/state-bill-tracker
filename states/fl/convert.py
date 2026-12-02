@@ -1277,6 +1277,43 @@ def agendas(session):
             entry = [f"{HOUSE.get(h or 'S')} {comm_name(m.group(1))}", when]
             if entry not in out.setdefault(k, []):
                 out[k].append(entry)
+    from states import floorcal
+    since, cut = floorcal.since(P.TIMEZONE), floorcal.replay()
+    for k, lines in floor_lines(session).items():
+        floorcal.named(out, k, lines, since, cut)
+    return out
+
+
+# Floor calendars (states/floorcal.py): both houses write the day of the calendar a bill is set on into its history, days
+# ahead: the Senate "Placed on Special Order Calendar, 04/09/25" (and "Placed on Local Calendar, ..."), the House "Bill added
+# to Special Order Calendar (4/29/2025)". A special order calendar is the day's list of bills the house takes up, so the
+# entries are votes set for that day. Measured on 2025 and 2026 (floor_lines() with every line, a hit a step in that house
+# on the day named other than calendar lines): states/fl/NOTES.md.
+FLOOR_DAY = re.compile(r"(?:Placed on (?:Special Order|Local) Calendar,|Bill added to Special Order Calendar \()\s*(\d+/\d+/\d+)")
+FLOOR_OFF = re.compile(r"Removed from (?:Special Order )?Calendar|Died |Withdrawn |Referred to|Recommitted|Laid on Table|"
+                       r"Indefinitely postponed|Temporarily postponed")
+
+
+def floor_lines(session):
+    """{bill: [(line's day, house, floor day or "", off, text)]} for floorcal.named()."""
+    out = {}
+    for k in keys(session):
+        b = bill(session, k)
+        rows = []
+        for d, h, t in sorted((b or {}).get("actions") or [], key=lambda a: a[0]):
+            m = FLOOR_DAY.match(t)
+            house = HOUSE.get(h or "")
+            if not house:
+                continue
+            if m:
+                try:
+                    rows.append((d, house, iso(m.group(1)), False, t))
+                except ValueError:
+                    continue
+            else:
+                rows.append((d, house, "", bool(FLOOR_OFF.match(t)), t))
+        if any(r[2] for r in rows):
+            out[k] = rows
     return out
 
 

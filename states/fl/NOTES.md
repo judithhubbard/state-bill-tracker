@@ -127,3 +127,15 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   GitHub's copy has 2023. **House bills' letters (about 30 of 2024-26's vetoes) aren't read:** the House Journal is
   under flhouse.gov's robots.txt ban and flgov.com is behind a bot challenge (a request to the House Clerk is drafted in
   notes/data-requests.md).
+- **Floor calendars (2026-12-02; convert.py's `floor_lines()`, read by `agendas()` through states/floorcal.py's
+  `named()`).** Both houses write the special order calendar's day into the bill's history ahead of time: the Senate
+  "Placed on Special Order Calendar, 04/09/25" (and "Placed on Local Calendar, ..."), the House "Bill added to Special Order
+  Calendar (4/29/2025)", 1-9 days before (the Senate mostly 2, the House mostly 6-7). Each bill gets its latest day in each
+  house as a set vote ("House floor vote Wed, Feb 25"), unless a later line takes it off ("Removed from Special Order
+  Calendar", withdrawn, referred, died). No new download: the lines are in the bill pages and Open States records already
+  read. Measured on every line (a hit: a step in that house on the day named other than calendar lines, "Temporarily
+  postponed" and "Withdrawn from Rules"): 2025 House 90.4% that day (92.7% within 2 days), Senate 84.7% (88.8%); 2026 House
+  88.1% (89.6%), Senate 90.0% (92.5%); counting "Temporarily postponed" as taken up, the House is 94-100%. Misses are mostly
+  "Retained on Special Order Calendar" (not reached) and postponements. Replayed with FLOOR_TODAY=2026-02-24: 109 bills, 81
+  on the House's Feb 25 calendar, 28 on the Senate's Feb 25-26. To check in January 2027: how soon after the line is written
+  it reaches our copy of the bill page.
