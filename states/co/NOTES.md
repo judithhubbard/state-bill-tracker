@@ -114,3 +114,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   house, and the share of listed bills voted on that day are unverified; tested on a made-up page in the committee
   agendas' layout. Check in January 2027: floor.json's first calendars (bills found, house names), and adjust the reader.
   The histories' "Laid Over to 4/14/2026" lines (45-90% that day or next, the survey) aren't read.
+- **Identical House and Senate bills: none to pair (measured 2026-12-02).** A Colorado bill is introduced in one house
+  with prime sponsors from both, and the records name no companion. House and Senate bills sharing a short title: 3 in
+  2024, 1 in 2025, 0 in 2026, all different bills by their official titles (HB24-1399 and SB24-116, "Discounted Care for
+  Indigent Patients", are two laws; HB24-1152 and SB24-154 ADUs and converted ADUs; HB24-1303 and SB24-157; HB25-1274 the
+  ballot question, SB25-214 the reimbursements). No two share an official title ("Concerning ..."). Left unpaired.
