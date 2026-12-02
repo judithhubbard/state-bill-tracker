@@ -98,3 +98,13 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   (within 2 days): floor debate 77.9% (82.2%) in 2026, 77.6% (85.0%) in 2025; concurrence 98.4% (99.2%), 92.6% (98.9%); any
   House step that day 95-97%. Replayed with FLOOR_TODAY=2026-03-25: 35 bills. The Senate's Order of the Day PDF
   (legis.la.gov/legisdocs/<session>/sorders/) isn't read.
+- **Senate floor calendar (2026-12-02; fetch.py's `senate_orders()`, convert.py's `agendas()`).** The Senate's Order of
+  the Day is a text PDF per session day, made the evening before, named by the day:
+  legis.la.gov/legisdocs/26RS/sorders/order%200512.pdf (no robots.txt; no index read). Sections ("House Bills 3rd
+  Reading and Final Passage", "... Subject to Call", "Senate Bills Returned from House with Amendments", "House Bills
+  Reported by Committee" ...), each a kind and its numbers over one or more lines (`senate_order()`). March to June, each
+  run asks for today's and the next three days' not read yet (today's again after 3 hours), into data/la/<year>/
+  senate_orders.json. Bills under "... 3rd Reading and Final Passage" are "listed" for that day; "Subject to Call" (held
+  by the author), concurrences, second readings and committee reports are left out. Measured on two Orders of 2026 (April
+  28 and May 12; read 2026-12-02, 2 requests), against the bills' Senate lines: 3rd reading and final passage 63 of 227
+  (28%) that day, 50% by the next day (bills stay on it for days); concurrences 3 of 32 (9%); "Subject to Call" 4 of 66.

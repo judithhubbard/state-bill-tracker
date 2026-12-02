@@ -822,6 +822,56 @@ def agendas():
         print(f"agendas: stopped ({type(e).__name__}: {e}); kept the last files", flush=True)
 
 
+# The Senate's Order of the Day (states/floorcal.py): a text PDF for each session day, made the evening before,
+# legis.la.gov/legisdocs/26RS/sorders/order%200512.pdf (no robots.txt; no index read: the name is the day). Sections
+# ("Senate Bills 3rd Reading and Final Passage", "House Bills ... Subject to Call", "Senate Bills Returned from House
+# with Amendments" ...), each a kind ("SB", "HB", "HCR" ...) and its numbers over one or more lines.
+def senate_order(text):
+    """[[section, [bills]]] of an Order of the Day: bills only (HB, SB), in order."""
+    out, cur, kind = [], None, None
+    for ln in (text or "").splitlines():
+        t = ln.strip()
+        if not t or re.match(r"Page \d+$", t):
+            continue
+        m = re.match(r"(HB|SB|HCR|SCR|HR|SR|HJR|SJR|HCSR|SCSR)\s+(\d[\d,\s]*)$", t)
+        if m and cur is not None:
+            kind = m.group(1)
+            nums = m.group(2)
+        elif re.fullmatch(r"[\d,\s]+", t) and cur is not None and kind:
+            nums = t
+        else:
+            cur, kind = [t, []], None
+            out.append(cur)
+            continue
+        if kind in ("HB", "SB"):
+            cur[1] += [f"{kind}{int(n)}" for n in re.findall(r"\d+", nums) if f"{kind}{int(n)}" not in cur[1]]
+    return [x for x in out if x[1]]
+
+
+def senate_orders(year):
+    """In the regular session (March to June), today's and the next three days' Orders of the Day not read yet (a file
+    not posted answers an error: tried again next run), and today's again after 3 hours, into data/la/<year>/
+    senate_orders.json {day: {"read", "sections"}}; days past are dropped."""
+    if not 3 <= TODAY.month <= 6:
+        return
+    folder = os.path.join(DATA, str(year))
+    os.makedirs(folder, exist_ok=True)
+    path = os.path.join(folder, "senate_orders.json")
+    have = {d: v for d, v in (load(path, {}) or {}).items() if d >= TODAY.isoformat()}
+    for i in range(4):
+        day = TODAY + timedelta(days=i)
+        old = have.get(day.isoformat())
+        if old and (i or time.time() - old.get("read", 0) < 3 * 3600):
+            continue
+        body = request(f"https://legis.la.gov/legisdocs/{code_of(year)}/sorders/order%20{day:%m%d}.pdf",
+                       f"Senate Order of the Day {day}", must=b"%PDF", binary=True)
+        sections = senate_order(pdf_text(body, True)) if body else None
+        if sections is not None:
+            have[day.isoformat()] = {"read": int(time.time()), "sections": sections}
+    save(have, path)
+    print(f"Senate Order of the Day: {len(have)} days", flush=True)
+
+
 def main():
     os.makedirs(DATA, exist_ok=True)
     # Before the first copy, a run cut off without its summary leaves this, so a partial copy isn't published.
@@ -849,6 +899,11 @@ def main():
         refused = True
     if not ONLY and not refused and not out_of_time():
         agendas()
+    if not ONLY and not refused and not out_of_time():
+        try:  # never holds the run
+            senate_orders(YEAR)
+        except Exception as e:
+            print(f"Senate Order of the Day: failed ({type(e).__name__}: {e})", flush=True)
     missing = never_downloaded(years)
     print(f"run: {STATS['requests']} requests ({STATS['bills']} bills, {STATS['docs']} documents, {STATS['cvotes']} "
           f"committee votes), {round((time.time() - START) / 60)} min"
