@@ -444,11 +444,61 @@ def load_session(session):
         recs, index, fetched = L.load_session(RULES, session)
         for r in recs:
             r["budget"] = bool(BUDGET.search(r["summary"]))
-        older = {s: load_session(s)[0] for s in sessions() if session - 4 <= s < session}
+        recs, index = twins(session, recs, index)
+        older ={s: load_session(s)[0] for s in sessions() if session - 4 <= s < session}
         L.link_earlier(RULES, session, recs, older)
         _LOADED[session] = (recs, index, fetched)
     recs, index, fetched = _LOADED[session]
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
+
+
+# ---- Identical House and Senate bills as one record (2026-12-02, as Michigan's: states/twins.py's same_words()).
+# Members sometimes introduce the same bill in both houses (H.7 and S.13 of 2025, termination of parental rights in an
+# adoption, drafted twice by Legislative Counsel), and neither LegiScan nor the Legislature's API names a companion. Titles
+# alone won't do: "An act relating to miscellaneous agricultural subjects" is many different bills. A pair is one House and
+# one Senate bill whose texts as introduced are the same in full (texts.py's "full": a hash of the PDF's words from the
+# title on, without line numbers, running heads and drafting numbers), the only two of the biennium that are, introduced
+# within 60 days of each other; their titles the same now (an amended title is a rewritten bill); never two that both
+# passed both houses when either was amended on the way; no appropriation bills (the budget, the capital and
+# transportation bills, each house's own); then choose()'s rules (never two that reached the governor with different
+# results). Only bills whose title one bill of the other house shares are read for their text (texts.py's
+# possible_twins()), one PDF every 30 seconds with the statements.
+AMENDED = re.compile(r"proposal of amendment|recommendation of amendment|amendment .{0,80}\b(?:agreed to|adopted)\b|"
+                     r"\bstrike out all after the enacting clause", re.I)
+
+
+def twins(session, recs, index):
+    from states import twins as TW
+    folder = L.folders(P.DATA).get(session)
+    cache = T.read()
+    norm = lambda t: re.sub(r"[^a-z0-9]", "", L.text(t).lower())
+    texts, meta = {}, {}
+    for b in bills(session, folder) if folder else []:
+        p = RULES.number(b) if RULES.include(b) else None
+        if p not in index or len(recs[index[p]]["nums"]) != 1:
+            continue
+        url = next((u for k, u in T.docs_for(b) if k == "intro"), None)
+        texts[p] = (cache.get(url) or {}).get("full") if url else None
+        r = recs[index[p]]
+        meta[p] = {"title": norm(b.get("title")), "both": r["stage"] >= 3, "budget": r["budget"],
+                   "amended": any(AMENDED.search(L.text(a.get("action"))) for a in b.get("history") or [])}
+        if meta[p]["budget"]:
+            texts[p] = None
+
+    def check(h, s):
+        a, c = meta[h], meta[s]
+        if a["both"] and c["both"] and (a["amended"] or c["amended"]):
+            return False
+        return a["title"] == c["title"]
+    words = TW.words_of(recs, index)
+    recs, index = TW.same_words("vt", session, recs, index, texts, check=check)
+    st = TW.STATS.setdefault(("vt", session), {})
+    st["hashed"] = sum(1 for t in texts.values() if t)
+    unlike = [f"{r['nums'][0]}/{r['nums'][1]}" for r in recs if len(r["nums"]) == 2
+              and TW.alike(words[r["nums"][0]], words[r["nums"][1]]) < TW.UNLIKE_LOOK]
+    if unlike:
+        st["unlike"] = f"{len(unlike)}, e.g. {', '.join(unlike[:4])}"
+    return recs, index
 
 
 def agendas(session):

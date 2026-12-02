@@ -11,6 +11,11 @@ kept in data/vt/texts_raw.json for states/vt/convert.py (`what()`).
   Summary" ("H-0091 Vetoed Bill Summary.pdf", in the bill's folder). These are preferred where they exist. Summaries are
   written weeks after the act: a missing one (404) is asked again a week later, for a year.
 
+- With each bill as introduced, "full": a hash of its whole text from its title on (`full_hash()`), for convert.py's
+  twins() (2026-12-02). The possible twins (bills whose title exactly one bill of the other house shares, introduced
+  within 60 days of each other: `possible_twins()`) are read for it even when a summary makes their statement unneeded
+  or it was read before the hash was kept, after the summaries, with the laws' statements.
+
 robots.txt (read 2026-11-22) asks for 30 seconds between requests ("Crawl-delay: 30") and bars only four status-page
 loaders (/bill/loadBillDetailedStatus/ and the like); /Documents/ is allowed. So a run reads one PDF every 30 seconds,
 for --minutes (default 8, so the LegiScan job stays in the quick lane): about 16 a run. Each PDF is read once (its
@@ -132,6 +137,40 @@ def statement(data):
     return [s] if s else []
 
 
+def full_hash(data):
+    """A bill's whole text as introduced, hashed (states/twins.py's page_hash()), for convert.py's twins(): from its title
+    ("An act relating to ...") on, without the page's line numbers, running heads ("BILL AS INTRODUCED", "H.7", "2025",
+    "Page 2 of 2") and drafting number ("VT LEG #378723 v.1"), which differ between a House and a Senate copy. The sponsor
+    and the statement of purpose come before the title. None when there's no title."""
+    from states.twins import page_hash
+    text = pdf_text(data)
+    m = re.search(r"\bAn act relating to\b", text, re.I)
+    if not m:
+        return None
+    t = text[m.start():]
+    t = re.sub(r"VT LEG\s*#\s*\d+(?:\s*v\.\s*\d+)?", " ", t)
+    t = re.sub(r"BILL AS INTRODUCED|\bPage \d+ of \d+\b|\b[HS]\.\s?\d+\b", " ", t)
+    t = re.sub(r"(?m)^\s*(?:\d{1,2}|20\d\d)\s*$", " ", t)
+    return page_hash(t.replace("<", " "))
+
+
+def possible_twins(bills):
+    """Bill numbers ("H.7") whose official title (spacing, case and punctuation aside) exactly one bill of the other
+    house shares, introduced within 60 days of each other: the ones convert.py's twins() can join, read for their hash."""
+    by = {}
+    for b in bills:
+        t = re.sub(r"[^a-z0-9]", "", L.text(b.get("title")).lower())
+        first = min(((a.get("date") or "")[:10] for a in b.get("history") or [] if a.get("date")), default="")
+        if t and first:
+            by.setdefault(t, []).append((b.get("bill_number") or "", first))
+    out = set()
+    for xs in by.values():
+        if len(xs) == 2 and {xs[0][0][:1], xs[1][0][:1]} == {"H", "S"} and \
+                abs((date.fromisoformat(xs[0][1]) - date.fromisoformat(xs[1][1])).days) <= 60:
+            out |= {xs[0][0], xs[1][0]}
+    return out
+
+
 def summary(data):
     """The body of an Act Summary or a Vetoed Bill Summary, as paragraphs (the disclaimer, title, subjects, effective
     date and footer left out)."""
@@ -183,13 +222,22 @@ def queue(cache, today):
     for session, folder in sorted(C.RULES.session_folders().items(), reverse=True):
         if session + 1 < W.first_year():
             continue
-        for b in C.bills(session, folder):
-            if C.RULES.include(b) != "bill":
-                continue
+        bs = [b for b in C.bills(session, folder) if C.RULES.include(b) == "bill"]
+        twins = possible_twins(bs)
+        for b in bs:
             last = max([(a.get("date") or "") for a in b.get("history") or []] or [""])
             docs = docs_for(b)
             kinds = [k for k, _ in docs]
             status = b.get("status") or 0
+            if b.get("bill_number") in twins:
+                # A possible twin's text as introduced, for its hash ("full"), even when its statement isn't needed (a
+                # summary is in) or was read before the hash was kept: after the summaries, with the laws' statements.
+                url = next((u for k, u in docs if k == "intro"), None)
+                x = cache.get(url) if url else None
+                if url and not (x and "full" in x) and not (x and x.get("code") == 404 and
+                                                            x.get("read", "") > (date.fromisoformat(today) - timedelta(days=RETRY_DAYS)).isoformat()):
+                    rows.append(((2, -session, "".join(chr(0x10ffff - ord(c)) for c in last)), "intro", url))
+                    docs = [(k, u) for k, u in docs if k != "intro"]
             for kind, url in docs:
                 x = cache.get(url)
                 if x and (x.get("text") is not None and x.get("code") == 200):
@@ -254,6 +302,11 @@ def main():
             paras = []
         # A PDF with nothing to show is asked again later, like a missing one.
         cache[url] = {"code": 200 if paras else 204, "read": today, "text": paras}
+        if kind == "intro":
+            try:
+                cache[url]["full"] = full_hash(data)
+            except Exception:
+                cache[url]["full"] = None
         got += bool(paras)
         if n % 10 == 0:
             save(cache)
