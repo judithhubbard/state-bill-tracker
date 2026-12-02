@@ -583,3 +583,4 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   (vote[7]) where the count says otherwise. Added: **Arizona** (apps.azleg.gov's BillStatusStandingAction, one request a
   bill within the webmaster's terms; committee members from each committee's latest roll call: states/az/NOTES.md).
   **Louisiana** 2026: failed motions to report and involuntary deferrals kept with their result (states/la/NOTES.md).
+  **Idaho**: roll calls read from the committees' minutes PDFs (states/id/minutes.py, states/id/NOTES.md).

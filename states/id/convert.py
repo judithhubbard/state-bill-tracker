@@ -508,9 +508,44 @@ def load_session(session):
         recs.append(rec)
     # No "What it does": the one-line description (the summary here) only names what the bill touches; the sponsor's
     # Statement of Purpose, the plain account, is a PDF (not downloaded).
+    for p, vs in committee_rolls(session).items():
+        if p in index:
+            r = recs[index[p]]
+            r["votes"] = sorted(r["votes"] + vs, key=lambda v: v[3])
     veto_messages(session, recs)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
+
+
+def committee_rolls(session):
+    """Committee roll calls from the committees' minutes (2026-12-02; states/id/minutes.py, fetch.py's minutes()): bill ->
+    [[house, "C", committee, day, ayes, nays, [[seat, code], ...], result]], names matched by surname among the members
+    the year's committee page lists for that committee."""
+    from states.id import minutes as M
+    names = committee_names(session)
+    find = resolver(session)
+    members, house, twice = {}, {}, set()
+    for p in roster(session).values():
+        k = re.sub(r"[^a-z]", "", surname(p["name"]).lower())
+        sid = p.get("sid") or f"{p['house']}?{p['name']}"
+        for code, _ in p["committees"]:
+            members.setdefault(code, {})[k] = sid
+            if p.get("district"):
+                members[code][f"{k}{p['district']}"] = sid  # ("Crane (13)": two members of the committee share a surname)
+        if k in house.setdefault(p["house"], {}):
+            twice.add((p["house"], k))
+        house[p["house"]][k] = sid
+    for h, k in twice:
+        house[h].pop(k, None)  # (a surname two members of the house share: only within the committee)
+    out = {}
+    for path in sorted(glob.glob(os.path.join(folder(session), "minutes", "*.txt"))):
+        code = os.path.basename(path)[:-4]
+        if code[:1] not in ("H", "S") or code not in names:
+            continue
+        for bill, day, y, n, result, listed in M.committee_votes(open(path, encoding="utf-8").read(), members.get(code, {}),
+                                                              house.get(code[0], {}), lambda n, h=code[0]: find(h, n)):
+            out.setdefault(number(bill), []).append([code[0], "C", names[code], day, y, n, listed or [], result])
+    return out
 
 
 def veto_messages(session, recs):

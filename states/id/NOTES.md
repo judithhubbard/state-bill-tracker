@@ -94,3 +94,25 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   Governor ..." and before "Sincerely"; the letterhead's footer dropped, bullets kept as "• " lines. The current year's page
   is read daily to June, then weekly; earlier years monthly. 2023 3 letters (H 133, H 314, S 1194), 2024 2 of 2, 2025 1 of 1
   (H 482's line-item veto has no letter on the page), 2026 4 of 4.
+
+- **Committee votes by member, from the minutes (2026-12-02; notes/committee-votes-survey.md):** Idaho's committees vote by
+  voice unless a member asks for a roll call; the minutes then name each vote. fetch.py's `minutes()` saves each standing
+  committee's cumulative minutes PDF (/wp-content/uploads/sessioninfo/<year>/standingcommittees/<CODE>min.pdf, linked from
+  the committee page; robots.txt allows /wp-content/uploads/; the file names are the committee's own, "SJ&Rmin.pdf" for the
+  page SJR) as text in data/id/<year>/minutes/<CODE>.txt, after the statements of purpose, at most once a day each while
+  the year's session runs (If-Modified-Since), once after it. states/id/minutes.py reads them (the rules are in its
+  docstring): the House's "Motion carried by a vote of 10 AYE, 4 NAY ... Voting in favor of the motion: Reps ..." and the
+  Senate's "Senators ... voted aye. Senators ... voted nay. The motion failed."; only motions on a bill's own question
+  (to the floor with a do-pass recommendation, General Orders / the 14th Order, without recommendation; against: hold,
+  table, file, do not pass, turned round and kept only when they carried); a substitute that failed is left out (the vote
+  after it decides); RS printing, HCR/SCR/memorials, rules dockets and appointments aren't bills here. The result is the
+  minutes' carried/failed. Names are surnames, matched to the committee's members on the year's committee page ("Crane
+  (13)" by district; a one-letter misspelling, "Binham", to the one member it fits), then the house, then the converter's
+  resolver (members since gone: "H?Stone"); a House vote keeps names only when they add up to its tally, a Senate vote
+  (no tally) only when every name is a seated member. convert.py's `committee_rolls()` adds them as kind "C" votes.
+  Tested 2026-12-02 on the files read from this computer (8 requests): 2025 House Judiciary and Senate State Affairs, 22
+  votes, all named (34 recorded votes; the rest were failed substitutes, concurrent resolutions or RS printings), checked
+  by hand against the text (H 7: hold failed 6-8, then do pass 10-4; H 88 8-7; S 1075 held 5-4, shown 4-5 against); 2026
+  six committees (Judiciary both houses, House State Affairs and Education, Senate Education and Health and Welfare), 42
+  votes, all named. Two 2026 votes whose motion the minutes word otherwise (HJR 7 of 2026 in House State Affairs) are
+  missed. The other committees' files come with the next GitHub run. `python3 test/data_check.py id`: 0 FAIL.
