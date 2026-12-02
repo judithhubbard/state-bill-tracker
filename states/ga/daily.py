@@ -16,7 +16,7 @@ each agenda it links (again while the meeting is ahead, at most every AGAIN hour
 
 Writes data/ga/<session>/daily.json: {"year", "folder", "style", "next": [ld, "YYYY-MM-DD"], "reports": {file:
 {"ld", "date", "next", "meetings": [[name, "YYYY-MM-DDTHH:MM:00", agenda_url or ""], ...], "summaries": {bill:
-staff summary}}}, "agendas": {url: {"bills":
+staff summary}, "floor": [the next day's Rules Calendar bills, "HB657", ...]}}, "agendas": {url: {"bills":
 ["HB7", ...], "read": iso time, "failed": bool}}}. convert.py's agendas() reads it.
 
 Usage (a test): python3 states/ga/daily.py <report.pdf>   prints what a report says.
@@ -269,11 +269,35 @@ def summaries(text):
     return out
 
 
+NEXT_FLOOR = re.compile(r"^\s*Next on the Floor\b")
+SECTION = re.compile(r"^\s*(?:Today on the Floor|Committee Actions|Committee Meeting Schedule)\b")
+
+
+def next_floor(text):
+    """The bills of the report's "Next on the Floor" section, the Rules Calendar of the next legislative day (the floor
+    calendar: convert.py's agendas() gives them that day): ["HB657", ...], in order, from the section's heading to the
+    next section's."""
+    out, on = [], False
+    for ln in text.splitlines():
+        if NEXT_FLOOR.match(ln):
+            on = True
+            continue
+        if on and SECTION.match(ln):
+            on = False
+        m = ENTRY.match(ln) if on else None
+        if m:
+            b = re.sub(r"\s+", "", m[1])
+            if b not in out:
+                out.append(b)
+    return out
+
+
 def read_report(body, year):
     text = pdftext(body)
     nd = next_day(text, year)
     rows = [r for r in schedule(body) if house_only(r[0])]
-    return {"next": [nd[0], nd[1].isoformat()] if nd else None, "meetings": rows, "summaries": summaries(text)}
+    return {"next": [nd[0], nd[1].isoformat()] if nd else None, "meetings": rows, "summaries": summaries(text),
+            "floor": next_floor(text)}
 
 
 def run(folder, year, today=None):
@@ -441,5 +465,6 @@ elif __name__ == "__main__":
     print("next:", rep["next"])
     for r in rep["meetings"]:
         print(r)
+    print("next on the floor:", rep["floor"])
     for k, v in rep["summaries"].items():
         print(k, "|", v)

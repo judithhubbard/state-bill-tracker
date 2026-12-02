@@ -481,6 +481,16 @@ def agendas(session):
                 for b, c in _IN_COMM[session].items():
                     if c == comm and not any(e[1] == when for e in out.get(b, [])):
                         out.setdefault(b, []).append([label, when, "meets"])
+    # The floor (states/floorcal.py): each report's "Next on the Floor", the House Rules Calendar of the next legislative
+    # day (rep["next"]), a vote set for that day.
+    from states import floorcal
+    since = floorcal.since(P.TIMEZONE)
+    for rep in st["reports"].values():
+        day = (rep.get("next") or [0, ""])[1]
+        if day and day >= since:
+            for b in rep.get("floor") or []:
+                if b in keys:
+                    floorcal.add(out, b, floorcal.entry("House", f"{day}T00:00:00"))
     for es in out.values():
         es.sort(key=lambda e: e[1])
     return out
