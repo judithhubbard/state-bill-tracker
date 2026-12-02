@@ -11,7 +11,11 @@ in CLAUDE.md's launch checklist.
   **December, before sessions open:**
   1. Session readiness and accuracy: schedules (on), opening-day handling (done), new leaders and governors on their days,
      2027 calendars, and a daily accuracy check for the first weeks of January (statuses and votes against each state's own
-     site for a sample of watched bills). Highest stakes; not on the chart.
+     site for a sample of watched bills). Highest stakes; not on the chart. **Accuracy check built 2026-12-02**
+     (tools/accuracy_check.py, daily in publish.yml); to do: confirm Texas, Connecticut, Alaska, Montana on GitHub's
+     runners (blocked from the owner's computer); Virginia's 203 carried-over bills LIS ended 2026-11-17 still shown
+     alive (fix the converter: BILLS.CSV's last action, HISTORY.CSV stopped 2026-07-29); Missouri's "Voted Do Pass"
+     not shown; Alabama's GraphQL moved to alaleg.gov (403); add a GOATCOUNTER_TOKEN secret for starred bills.
   2. Twin bills joined in Illinois (about 850 pairs) and Massachusetts (about 770; its committee redrafts aren't twins),
      each read on 50 pairs; then Michigan, North Carolina, Alaska, Ohio, Arizona, California, Vermont.
   3. Constitutional amendments tracked where the legislature refers them but our data has none (CO, CT, MA, MI, MT, RI, VT, AK).
