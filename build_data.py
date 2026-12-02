@@ -3154,7 +3154,8 @@ def compute(prev=None):
         itexts = {s: {re.sub(r"(?<=\d)[A-Z]$", "", r["nums"][0]): [r["what"]] for r in ilight[s][0] if r.get("what") and not r["summary"]}
                   for s in ilight}
     else:
-        iwhat = {s: [{**r, "summary": r["summary"] or r.get("what") or ""} for r in ilight[s][0]] for s in ilight}
+        # (Both where a hook adds `what` beside a long-title summary: states/light.py's add_what(beside=True).)
+        iwhat = {s: [{**r, "summary": " ".join(x for x in (r["summary"], r.get("what")) if x)} for r in ilight[s][0]] for s in ilight}
         itexts = {s: {} for s in ilight}
     light_issues = {s: {"issues": issue_inputs(s, iwhat[s], itexts[s], {**other_party, **LIGHT_PARTIES.get(s, {})}, long=long_what),
                         "labels": light_label_inputs(ilight[s][0]),

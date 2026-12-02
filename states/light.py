@@ -51,22 +51,50 @@ def restates(what, title):
     return bool(w) and bool(t) and (t.startswith(w) or w.startswith(t))
 
 
-def add_what(recs, whats):
+def add_what(recs, whats, beside=False):
     """"What it does" (`what`, cut at 600 characters like the summary) for the records with no summary of their own,
     from {bill number: text} (2026-11-29): California's digests, Connecticut's statements of purpose, New Mexico's fiscal
     impact reports, Georgia's and Ohio's long titles, Maryland's synopses. Kept apart from `summary` because the full
     sessions of these states keep that text in "What it does" too, not in the summary: Trends, which compares summaries
     from session to session, still reads titles alone; the issue pages match it as a summary (build_data.py). A `what`
-    that only restates the title (`restates()`) is replaced. Returns how many records got one."""
+    that only restates the title (`restates()`) is replaced. Returns how many records got one.
+
+    beside=True (the hook's WHAT_BESIDE; 2026-12-02): the records' summary is the official long title ("AN ACT relating
+    to ...": Kentucky, Indiana, Delaware, Nevada), as the full sessions' summary line is, and their "What it does" a
+    digest beside it; `what` is added next to the summary, not only where there's none (build_data.py's issue pages
+    match the two together)."""
     n = 0
     for r in recs:
-        if r.get("summary") or (r.get("what") and not restates(r["what"], r.get("title"))):
+        if (r.get("summary") and not beside) or (r.get("what") and not restates(r["what"], r.get("title"))):
             continue
         t = next((clean(whats[x]) for x in r.get("nums") or [] if whats.get(x) and clean(whats[x])), "")
+        if beside and t and r.get("summary") and t.rstrip(". ").lower() == clean(r["summary"]).rstrip(". ").lower():
+            continue
         if t and t.rstrip(". ").lower() != (r.get("title") or "").strip().rstrip(". ").lower():
             r["what"] = t[:SUMMARY_MAX]
             n += 1
     return n
+
+
+def rerun_texts(state, session, scratch):
+    """{bill number: "What it does"} for a session already written, by downloading it again with the hook's own fetch()
+    and running the converter, which writes texts_<session>.json (Kentucky's LRC summaries, Indiana's digests, Delaware's
+    synopses, Nevada's Legislative Counsel's Digests: 2026-12-02). These states' files were written before add_what()
+    kept that text; the records' outcomes stay as written (only `what` is taken). The same requests, at the same pace, as
+    the first light run; None until the download is whole (with LIGHT_KEEP the next run goes on)."""
+    H = importlib.import_module(f"states.{state}.light")
+    P = importlib.import_module(f"states.{state}.profile")
+    if not H.fetch(session, scratch):
+        return None
+    real = P.DATA
+    P.DATA = scratch
+    try:
+        for m in [k for k in sys.modules if k == f"states.{state}.convert"]:
+            del sys.modules[m]
+        importlib.import_module(f"states.{state}.convert").load_session(session)
+    finally:
+        P.DATA = real
+    return texts_file(scratch, session)
 
 
 def texts_file(data, session):
@@ -245,7 +273,7 @@ def run(state, wanted=None):
                 # with LIGHT_KEEP the next run reads only what's missing.)
                 print(f"{state} {session}: \"What it does\" not all downloaded; nothing written", flush=True)
                 continue
-            add_what(recs, whats)
+            add_what(recs, whats, getattr(H, "WHAT_BESIDE", False))
             if hasattr(H, "correct"):
                 # (Outcomes the source got wrong, settled by an official source the hook keeps: Maine's bill pages,
                 # states/me/light_fix.py.)
@@ -301,7 +329,7 @@ def add_whats(state, wanted=None):
         if not whats:
             print(f"{state} {session}: nothing to add", flush=True)
             continue
-        n = add_what(body["bills"], whats)
+        n = add_what(body["bills"], whats, getattr(H, "WHAT_BESIDE", False))
         body["has"], body["lacks"] = coverage(body["bills"])
         body["whatAdded"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         tmp = path_of(P.DATA, session) + ".tmp"
