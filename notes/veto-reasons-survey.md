@@ -15,7 +15,7 @@ robots.txt was read with the User-Agent "statebilltracker.org (a free, nonpartis
 | CA | 587 | 614 | |
 | NY | 402 | 379 | 2025-26: 140 of 162; recent messages arrive late (expected) |
 | WI | 167 | 167 | |
-| TX | 102 | 80 | 2023's 21 without are exactly the House bills vetoed after the session (no allowed source; Texas Register via the Portal to Texas History is the owner's call, else ask the LRL: states/tx/NOTES.md); 2025: HB 4885 only |
+| TX | 102 | 80 | **2023 done 2026-12-02**: the 21 without were exactly the House bills vetoed after the session; the LRL's scans of them read once with the owner's one-time exception (robots.txt bars PDFs), kept as states/tx/vetoes_88_lrl.json: 76 of 76. Future sessions need the LRL's permission (draft in notes/data-requests.md). 2025's HB 4885 fixed the same day (its whole objection, "I veto this bill.", was dropped as too short): 26 of 26 (states/tx/NOTES.md) |
 | OK | 126 | 113 | **Done 2026-12-02**: the governor's vetoes index (oklahoma.gov/governor/vetoes.html, every year since 2019) for 2023-25, the 2026 page as before. By year, vetoes/with message: 35/30, 28/28, 27/22, 36/33; the 13 without are pocket vetoes (no message). states/ok/NOTES.md |
 | LA | 72 | 82 | |
 | MT | 64 | 67 | |
@@ -99,7 +99,8 @@ robots.txt was read with the User-Agent "statebilltracker.org (a free, nonpartis
 - **Tennessee**: every official host blocks (2 vetoes; re-checked 2026-12-02). By hand, or the drafted follow-up to OLIS.
 - **Rhode Island**: letters on files.constantcontact.com, whose robots.txt refuses us (about 11); no other official copy
   (2026-12-02). By hand, or the drafted request asking the Governor's Office to post them on governor.ri.gov.
-- **Texas 2023**: 21 House bills vetoed after the session. LRL's scans are under "Disallow: /*.pdf" (drafted request); the
+- **Texas 2023** (done 2026-12-02: the LRL's 21 scans, once, the owner's one-time exception; future sessions still need
+  the drafted request): 21 House bills vetoed after the session. LRL's scans are under "Disallow: /*.pdf" (drafted request); the
   Texas Register printed them in full, and its 2023 issues are now only on the Portal to Texas History (texashistory.unt.edu:
   robots allows "*", bars ClaudeBot by name), which the Secretary of State names as the archive: the owner's call.
 - **Maine**: www.maine.gov blocks; the legislature's calendars are an allowed second source (no need to ask unless the

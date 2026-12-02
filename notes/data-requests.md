@@ -68,6 +68,9 @@ veto messages in the House Journal for a free, nonpartisan bill tracker
 **Texas: the Legislative Reference Library.** To: [the LRL's reference address, lrl.texas.gov "Contact us"]. Subject:
 Veto proclamations of the 88th Legislature for a free, nonpartisan bill tracker
 
+(2026-12-02: the 21 files of 2023 were read once with the owner's one-time exception, states/tx/NOTES.md; if sent, ask
+about future sessions' post-session House vetoes and mention the 21 already read.)
+
 > Hello,
 >
 > I run statebilltracker.org, a free, nonpartisan bill tracker that shows, for each vetoed bill, the governor's stated
