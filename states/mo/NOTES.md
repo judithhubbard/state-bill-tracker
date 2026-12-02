@@ -18,7 +18,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   into one `Walk`): House bills go from a standing committee to one of the House's Rules committees ("Rules -
   Administrative", "- Legislative", "- Regulatory Oversight"), which votes again; bills that cost money to Fiscal Review
   (House) / Fiscal Oversight (Senate): all shown as committees, the first standing committee is `firstComms`. "Voted Do
-  Pass" lines are skipped (the "Reported Do Pass" report follows, with the House committee's tally); "Perfected" is the
+  Pass" is the committee's vote, a step of its own (since 2026-12-02, below); "Reported Do Pass" the report that may
+  follow, with the House committee's tally; "Perfected" is the
   first floor vote (voice), "Third Read and Passed" the passage; "House Adopts" / "S concurs" agree to the other house's
   changes (the House's tally then is its repassage), conference reports need both houses; "Truly Agreed To and Finally
   Passed" is passed both houses (it happens only after the last vote; 0 bills passed both and weren't sent). A bill combined
@@ -145,3 +146,16 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   a day while the House rewrites everything; once its stamps mean something again, changed bills are read as before.
 
 - **Older years left at the governor's desk, settled (2026-11-30):** 2015 HB 137, 2017 HB 1194 (law without signature), 2019 HB 612 (approved by the Lieutenant-Governor), from the House exports (by hand). states/mo/light.py's settle(), kept in states/mo/light_outcomes_<session>.json (states/light_settle.py; states/LIGHT.md).
+
+- **"Voted Do Pass" shown (2026-12-02, found by the daily accuracy check):** a committee's vote ("Voted Do Pass (H)",
+  "HCS Voted Do Pass (H)", "SCS Voted Do Pass S Education Committee") was skipped on the theory that the report ("Reported
+  Do Pass", "Reported from S ...") always follows. It often doesn't: about 160 Senate committee votes a year and 50-250
+  House ones (246 in 2024) were never reported, so those bills showed no committee action after the hearing, and the
+  accuracy check saw the source a step ahead. `Walk.vote_do_pass()` now adds "The X Committee voted do pass" on the vote's
+  day and counts it as the committee's approval (commFate, firstComms); the bill stays "In committee" (stage 0) until it's
+  reported, since a Missouri bill reaches the calendar only by the report. A report that follows adds "REPORTED" on its day
+  and puts its tally on the vote's line; the House committee's vote is dated the vote's day (the journal report is still
+  matched by the report's day). First committee approved (data_check's LOOK): 2023 29% -> 34%, 2024 16% -> 31%, 2025 24%
+  -> 32%, 2026 24% -> 29%. The new LOOK "first committee's votes say the opposite of its report" lists SB 848 and SB 986 of
+  2026: each failed in committee, the vote was reconsidered and then carried, and only the failed vote's Senate "Bill
+  Votes" report is in the download.
