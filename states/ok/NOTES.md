@@ -51,6 +51,15 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   convert.py reads it; legiscan_convert.py's `Rules.veto_memo()` is the hook (None for the other LegiScan states). Only
   2026's page is in `PAGES`: 2025's (gov--stitt-s-2025-veto-list.html) is laid out differently and 2023-24's weren't
   found; add each year's page by hand. 33 of 2026's vetoes matched on 2026-11-22. Shows after the next legiscan run.
+  **2023-25 (2026-12-02):** the governor's vetoes index, oklahoma.gov/governor/vetoes.html (one 0.9 MB page, every veto
+  since 2019), read weekly into data/ok/vetoes_index.html: folded items titled "59th legis. 2R House Bill:3186" (year =
+  1907 + 2 x (Legislature - 1) + session - 1; "(overridden)" after some; special sessions' "1S ... Bill:1005x" left out),
+  each with the reasons paragraphs (`index_reasons()`; the yearly page wins where both have a bill; 2026's items are only
+  links to the Secretary of State's copies, which now lead to that office's home page). One item opens with the formal
+  "Pursuant to the authority vested in me by Section 11 of Article VI ..., I have vetoed Enrolled House Bill 1796"
+  (`OPENING`, dropped). Vetoes standing, with a message (2026-12-02): 2023 35, 30; 2024 28, 28; 2025 27, 22; 2026 36,
+  33. Every one missing is a pocket veto (2023: HB 1929, HB 2513, SB 27, SB 486, SB 703; 2025: HB 2513, HB 2645, HB 2646,
+  HB 2753, SB 207; 2026: SB 237, SB 423, SB 1894), which has no message: the index lists them with no text.
 - **Staff summaries (2026-11-22, approved by the owner: laws, and vetoed bills too):** "What it does" for each law and
   vetoed bill is the House or Senate staff's bill summary of its latest whole version (conference report, the Senate's
   "House Amendment to Senate Bill" analysis, engrossed, committee substitute, introduced, in that order of preference by

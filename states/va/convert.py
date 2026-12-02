@@ -344,6 +344,21 @@ def earlier(session, bill, continued):
     return out
 
 
+def veto_memos(session, recs):
+    """The governor's reasons for each veto (states/va/vetoes.py: data/va/vetoes_<session>.json, from the Division of
+    Legislative Services' "Governor's Amendments and Vetoes" and the legacy LIS's veto explanations), on any record with
+    a veto (one overridden too); a merged twin takes the first of its numbers that has one."""
+    try:
+        texts = json.load(open(os.path.join(P.DATA, f"vetoes_{session}.json"), encoding="utf-8")).get("bills", {})
+    except (OSError, ValueError):
+        return
+    for r in recs:
+        day = r["keyDates"][6]
+        text_ = next((texts[n]["text"] for n in r["nums"] if n in texts), None)
+        if day and text_:
+            r["vetoMemo"] = {"year": int(day[:4]), "signer": P.governor_on(day), "text": text_}
+
+
 def load_session(session):
     """Read one session's bills and return (records, bill number -> record index, fetched time, delegation)."""
     live = session >= CURRENT
@@ -551,6 +566,7 @@ def load_session(session):
         index[p] = len(recs)
         recs.append(rec)
     recs, index = twins(session, bills, recs, index)
+    veto_memos(session, recs)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
 
