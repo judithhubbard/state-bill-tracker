@@ -124,20 +124,27 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   When a joint committee reports one, the other usually "Accompanied" it and is already in its record (those 733-odd
   joined records are committee redrafts and stay as they are). `twins()` in convert.py: states/twins.py's `same_words()` on
   the title: one House and one Senate bill, the only two documents of the court with that title (spacing, case and
-  punctuation aside), introduced within 60 days, and (`check`) whose texts as filed are the same word for word: the
-  sections billtext.py keeps in leads.json (the document record's DocumentText, compacted: the first 40 sections, the
-  first 6-16 paragraphs of each, 1,000 characters a paragraph), letters and digits only, at least 20 words. No near
-  matches: of 2025-26's same-title pairs whose texts differ (279 refused), 76 differ in 3 words or fewer, mostly typos or
-  numbering (H2664 / S1736), but some in substance (H527 / S431 "shall" for "may", H3038 / S173 "economically
-  disadvantaged" for "low income", H3504 / S2256 an age 21 for 18). 26 more are the same text filed months later in the
-  other branch (late files through the Rules committees: H3725 / S2905, H5430 / S3089), left apart as South Carolina's.
-  Counts (GitHub's copy of 2026-12-02): 2025-26 391 pairs (385 records in committee, 6 on a floor; none passed both
-  houses, none both laws or vetoed; laws and every stage from 2 up unchanged, every number still answers), 2023-24 0: its
-  texts aren't read yet (billtext.py reads the current court's first, then the last one's), so its pairs appear by
-  themselves once they are. Read: 50 random pairs of 2025-26 (seed 202) against their titles, sponsors and texts: 50 the
-  same proposal, each filed by a representative and a senator (H2648 / S1776 Jones and Tarr, ICE custody transfers;
-  S1447 / H2328 Jehlen and Rogers, local rent stabilization; S2110 / H3358 Building Trades Recovery Week, the Senate's
-  passed). Not checked: 161 of the 391 pairs have a text the compact copy cuts short (a long paragraph, many sections), so
-  a difference after the kept part can't be seen; the full texts couldn't be fetched from this computer. The light history
+  punctuation aside), introduced within 60 days, and (`same_text()`) whose texts as filed are the same in full (letters and
+  digits only). Never on a shortened text (the coordinator's rule, 2026-12-02): billtext.py now keeps beside each bill's
+  sections in leads.json `full`, a hash of its whole DocumentText, read in the same request; two bills join when both
+  hashes are equal, or, for bills read before then, when their kept sections are the same and show the whole text
+  (`whole()`: fewer than 40 sections, fewer paragraphs than compact() keeps, each under 1,000 characters, and no section
+  with an instruction, since compact() keeps none of an amending or inserting section's instruction, "Section 20 of
+  chapter 90 ... is hereby amended by striking out ..."; that's most bills). The rest wait: once every bill is read,
+  billtext.py reads again, at the same pace and in the same eight minutes, the bills whose title exactly one bill of the
+  other branch shares (1,822 in 2025-26, a few runs; the 2023-24 court's texts start after them), and those pairs join by
+  themselves. No near matches: of 2025-26's same-title pairs whose kept texts differ, 76 differ in 3 words or fewer,
+  mostly typos or numbering (H2664 / S1736), but some in substance (H527 / S431 "shall" for "may", H3038 / S173
+  "economically disadvantaged" for "low income", H3504 / S2256 an age 21 for 18). 26 more are the same text filed months
+  later in the other branch (late files through the Rules committees: H3725 / S2905, H5430 / S3089), left apart as South
+  Carolina's. Counts (GitHub's copy of 2026-12-02): 2025-26 joins 30 pairs now (21 in committee, 3 on a floor, 4 passed
+  one house, 2 laws whose twin stayed in committee); 391 had the same kept text, so about 360 more should join once their
+  hashes are read (fewer if some differ past the kept part); 2023-24 0 until its texts are read. Laws and every stage
+  from 2 up unchanged, every number still answers. Tested with a synthetic leads.json (every bill hashed): 390 of the 391
+  join, the one given a different hash (H2342 / S1459) stays apart; and billtext.main() with a fake API reads a possible
+  twin cached without a hash again and keeps its hash, and no other bill. Read (on the kept texts, before the hash rule):
+  50 random pairs of the 391 (seed 202) against their titles, sponsors and texts: 50 the same proposal, each filed by a
+  representative and a senator (H2648 / S1776 Jones and Tarr, ICE custody transfers; S1447 / H2328 Jehlen and Rogers,
+  local rent stabilization; S2110 / H3358 Building Trades Recovery Week, the Senate's passed). The light history
   (2015-22) isn't paired: its files keep no bill texts. And earlier() no longer lists every bill file for each bill
   (`_ON_DISK`): a local load_session() took over 6 minutes a court on the synced folder, now 6-8 seconds.

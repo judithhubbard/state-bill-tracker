@@ -532,16 +532,38 @@ def load_session(session):
 # the committees' new drafts, which are redrafts, not twins); what's left are pairs still apart, mostly both sent to
 # study or still in committee. A pair is one House and one Senate bill whose titles are the same (spacing, case and
 # punctuation aside) and the only two documents of the court that are, introduced within 60 days of each other
-# (TW.same_words()), and (`same`) whose texts as filed are the same word for word: each bill's sections as
-# states/ma/billtext.py keeps them (leads.json, from the document record's DocumentText; a bill's first 40 sections, each
-# paragraph's first 1,000 characters), punctuation, case and spacing aside, at least 20 words. A same-title pair whose
-# texts differ by a word or a number is left apart (in 2025-26, 358 of the 911 same-title pairs; about half differ in a
-# few words, H2664 / S1736 "a" and "int", the others in substance: H5055 / S1068 sets salaries the other doesn't), and so
-# is a bill whose text isn't read yet (the download reads the current court's first, then the last one's). Then
-# choose()'s rules: never two that reached the governor with different results, nor two laws whose words differ.
+# (TW.same_words()), and (`same`) whose texts as filed are the same in full, punctuation, case and spacing aside: the
+# hashes of their whole texts that states/ma/billtext.py keeps beside their sections (leads.json's "full", from the
+# document record's DocumentText) are equal, or, for bills read before it kept them, the kept sections are the same and
+# show the whole text (`whole()`). The kept sections are cut short (a bill's first 40 sections, a few paragraphs of each,
+# 1,000 characters a paragraph) and leave out each amending or inserting section's instruction ("Section 20 of chapter 90
+# ... is hereby amended by striking out ..."), so a pair is never joined on them alone otherwise: such a pair waits until
+# billtext.py has read both bills again for their hashes (the possible twins, after every unread bill), then joins on its
+# own. A same-title pair whose texts differ by a word or a number is left apart (in 2025-26, 358 of the 911 same-title
+# pairs; about half differ in a few words, H2664 / S1736 "a" and "int", the others in substance: H527 / S431 "shall" for
+# "may"), and so is a bill whose text isn't read yet (the download reads the current court's first, then the last
+# one's). Then choose()'s rules: never two that reached the governor with different results, nor two laws whose words
+# differ.
 def _body(sections):
     words = re.findall(r"[a-z0-9]+", " ".join(p for s in sections for p in (s.get("paras") or []) + (s.get("added") or [])).lower())
     return " ".join(words) if len(words) >= 20 else None
+
+
+def whole(sections):
+    """Whether billtext.py's kept sections are the whole text: fewer than 40 sections (compact()'s limit), none with an
+    instruction (an amending, inserting or repealing section's instruction isn't kept: only sections with none, "new"
+    None, keep all their words), fewer paragraphs than compact() keeps and each shorter than its 1,000 characters."""
+    return len(sections) < 40 and all(
+        s.get("new") is None and not s.get("repeal") and not s.get("added") and len(s.get("paras") or []) < (16 if k < 4 else 6)
+        and all(len(p) < 1000 for p in s.get("paras") or []) for k, s in enumerate(sections))
+
+
+def same_text(x, y):
+    """Two bills' leads.json entries: their texts the same in full (see above)."""
+    if x.get("full") and y.get("full"):
+        return x["full"] == y["full"]
+    b = _body(x.get("sections") or [])
+    return bool(b) and b == _body(y.get("sections") or []) and whole(x.get("sections") or []) and whole(y.get("sections") or [])
 
 
 def twins(session, recs, index, docs):
@@ -554,7 +576,7 @@ def twins(session, recs, index, docs):
         count[norm(d.get("Title"))] += 1
     texts = {r["nums"][0]: docs[r["nums"][0]].get("Title") for r in recs if len(r["nums"]) == 1
              and count[norm(docs[r["nums"][0]].get("Title"))] == 2 and body.get(r["nums"][0])}
-    return TW.same_words("ma", session, recs, index, texts, check=lambda h, s: body.get(h) == body.get(s))
+    return TW.same_words("ma", session, recs, index, texts, check=lambda h, s: same_text(leads[h], leads[s]))
 
 
 def agendas(session):
