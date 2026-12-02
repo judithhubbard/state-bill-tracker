@@ -20,6 +20,8 @@ away; the House's and Senate's answer the project's agent since, below).
   (states/oh/analyses.py; a bounded number each run).
 - The governor's veto messages, the "Veto Message" PDFs on vetoed bills' documents pages, read once by OCR
   (states/oh/vetoes.py).
+- The texts as introduced of bills whose long title one bill of the other house shares, hashed, for joining identical
+  House and Senate bills (states/oh/twintext.py; at most 4 minutes a run).
 Usage: python3 states/oh/fetch.py [first_year]   (default 2021)
 """
 import json, os, re, subprocess, sys, time, urllib.request
@@ -387,6 +389,12 @@ def main():
         vetoes.fetch([s for s in range(CURRENT, FIRST - 1, -2) if os.path.isdir(os.path.join(P.DATA, str(s), "bills"))])
     except Exception as e:
         print(f"veto messages: not read ({type(e).__name__}: {e})")
+    try:  # possible identical House and Senate bills' texts as introduced, hashed (states/oh/twintext.py; never fails the run)
+        from states.oh import twintext
+        twintext.fetch([s for s in range(CURRENT, FIRST - 1, -2) if os.path.isdir(os.path.join(P.DATA, str(s), "bills"))],
+                       4, get)
+    except Exception as e:
+        print(f"possible twins' texts: not read ({type(e).__name__}: {e})")
     marker = os.path.join(P.DATA, "incomplete")
     # A General Assembly not yet begun (no bills listed yet) is read when it's there but never holds Ohio back.
     undone = {s for s in INCOMPLETE if begun(s)}

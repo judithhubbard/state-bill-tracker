@@ -203,7 +203,7 @@ def load_session(session):
         m = legs.get(lpid) or {}
         return seat_of.get(lpid) or f"{'S' if lpid.startswith('sen_') else 'H'}?{m.get('lastname') or lpid.split('_')[1].title()}"
 
-    recs, index = [], {}
+    recs, index, meta = [], {}, {}
     for f in sorted(files, key=lambda f: (os.path.basename(f)[:2], int(re.sub(r"\D", "", os.path.basename(f)) or 0))):
         p = os.path.basename(f)[:-5]
         d = json.load(open(f))
@@ -363,9 +363,51 @@ def load_session(session):
         }
         index[p] = len(recs)
         recs.append(rec)
+        intro = next((v for v in vers if v.get("version_id") == "IN"), vers[0] if vers else {})
+        norm = lambda t: re.sub(r"[^a-z0-9]", "", text(t).lower())
+        meta[p] = {"title": norm(top.get("long_title")), "introTitle": norm(intro.get("long_title")),
+                   "changed": any(a.get("amended") or a.get("sub") for a in raw),
+                   # (Appropriation bills: the budgets, "To make capital appropriations ...", and other bills whose title
+                   # opens with an appropriation; not a policy bill's closing "... and to make an appropriation".)
+                   "budget": any(v.get("budget_type") for v in vers)
+                   or bool(re.match(r"\s*to make\b[^.;]*appropriation", text(intro.get("long_title")), re.I))
+                   or bool(re.match(r"\s*(?:make|provide|appropriate)s?\b[^.;]*\b(?:appropriations?|funds)\b", title, re.I)),
+                   "both": stage >= 3}
     veto_messages(session, recs)
+    recs, index = twins(session, recs, index, meta)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
+
+
+# ---- Identical House and Senate bills as one record (2026-12-02, as Michigan's: states/twins.py's same_words()). Ohio's
+# members often file the same bill in both houses ("companion bills"), and the API names no companion. A pair is one House
+# and one Senate bill whose texts as introduced are the same in full (states/oh/twintext.py's hash of the words from "A
+# BILL" on: the sponsors and co-sponsors, which differ between companions, are in the heading left out), the only two of
+# the General Assembly that are, introduced within 60 days of each other; their long titles the same now, or neither
+# amended nor substituted since (a companion rewritten in committee is another bill by then); never two that both passed
+# both houses when either was amended on the way; no appropriation bills (the capital budget is introduced in both houses
+# in the same words, SB 450 and HB 959 of 2025, and the one that passes becomes another bill); then choose()'s rules (never two that reached the governor with different results). Only
+# bills whose long title as introduced one bill of the other house shares are read for their text.
+def twins(session, recs, index, meta):
+    from states import twins as TW
+    from states.oh import twintext
+    hashes = twintext.load(session)
+    words = TW.words_of(recs, index)
+    texts = {p: (None if m["budget"] else (hashes.get(p) or {}).get("full")) for p, m in meta.items()}
+
+    def check(h, s):
+        a, b = meta[h], meta[s]
+        if a["both"] and b["both"] and (a["changed"] or b["changed"]):
+            return False
+        return a["title"] == b["title"] or not (a["changed"] or b["changed"])
+    recs, index = TW.same_words("oh", session, recs, index, texts, check=check)
+    st = TW.STATS.setdefault(("oh", session), {})
+    st["hashed"] = sum(1 for p in meta if (hashes.get(p) or {}).get("full"))
+    unlike = [f"{r['nums'][0]}/{r['nums'][1]}" for r in recs if len(r["nums"]) == 2
+              and TW.alike(words[r["nums"][0]], words[r["nums"][1]]) < TW.UNLIKE_LOOK]
+    if unlike:
+        st["unlike"] = f"{len(unlike)}, e.g. {', '.join(unlike[:4])}"
+    return recs, index
 
 
 def veto_messages(session, recs):

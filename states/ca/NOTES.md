@@ -108,3 +108,27 @@ instead, unless it's older than the daily copy kept (pubinfo_2025.zip of 2026-11
     once per new batch of laws (June's trailer bills, September's signings), not every run.
   - Checked: the rewritten tool gives the same 79 (2023-24) and 99 (2025-26) matches as the measurement, share for share;
     reading 30 versions back from pubinfo_2025.zip gave the same parsed text.
+
+- **Identical Assembly and Senate bills as one record (2026-12-02):** members sometimes introduce the same bill in both
+  houses, and the database names no companion. `twins()` in convert.py: states/twins.py's `same_words()` (`lower="A"`) on
+  each bill's whole text as introduced: the version's title and operative sections as states/ca/folded_text.py reads them
+  out of the pubinfo zip into fulltext.json.gz (the authors, the digest and the bill's number aren't in them). Only
+  possible twins are compared, folded_text.py's `possible_twins()`: an AB and an SB whose subject as introduced only the
+  two share, introduced within 60 days, "Budget Act of ..." left out (about 95 bills of 2023-24, 72 of 2025-26);
+  `needed()` now also reads the introduced version of such a bill when the match doesn't already (a law's or an enrolled
+  bill's, role "twin-intro"; `load()` leaves those out of the match). A pair has the same introduced text, the only two
+  of the session, and (`check`): neither a placeholder (its latest digest's own "This bill would" sentences, convert.py's
+  `_own()`, under 80 characters), nor a Budget Committee's bill (the trailer-bill mirrors, AB 104 and SB 104: one of each
+  pair is amended into the law), the same subject now, and their latest digests' own sentences sharing 0.8 of their words;
+  never two that both passed both houses when either was amended; then `choose()`.
+  - Why the digest test: most identical introduced texts are spot bills, each later amended into something else (2023-24:
+    19 identical pairs, 18 refused; AB 35 / SB 25 became a student loan tax exclusion and a candidates' notary rule; AB
+    1097 / SB 267, use tax and rent-subsidy credit history; AB 1776 / SB 1413, year-round standard time and a report on
+    it, 0.2). Also refused, rightly: AB 88 / SB 67 and AB 224 / SB 62 of 2025 (both bills of each pair passed both houses
+    amended: SB 62 for health care service plans, AB 224 for insurers).
+  - Pairs (read here 2026-12-02 from GitHub's tables, the other measurement's fulltext copy and the 64 twin-intro versions
+    read by range from pubinfo_2023.zip and pubinfo_2025.zip): 2023-24 1, AB 2166 / SB 992 (hair types and textures in
+    cosmetology exams; AB 2166 law, SB 992 held in committee; digests 0.97 alike); 2025-26 2, AB 1243 / SB 684 (Polluters
+    Pay Climate Superfund Act, both in committee, 0.96) and SB 84 / AB 780 (disability access claims, notice and time to
+    correct; SB 84 passed the Senate, 1.0). All three read: the same proposal. GitHub's runs get the same once
+    folded_text.py's first copy is in (its fulltext cache, wired today, wasn't in the 2026-12-02 cache yet).

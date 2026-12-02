@@ -114,3 +114,23 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   H.509's letter under H.305 too: a letter that names another bill in its opening isn't used, so H.305 has none.
   Overridden vetoes keep the letter (the converter asks for them; the shared LegiScan code asks only for vetoes that
   stand). The governor's year pages (governor.vermont.gov, 2023-25) link the same letters and weren't needed.
+
+- **Identical House and Senate bills as one record (2026-12-02):** members sometimes introduce the same bill in both
+  houses (H.7 and S.13 of 2025, termination of parental rights in an adoption, each drafted by Legislative Counsel), and
+  neither LegiScan nor the API names a companion; titles alone won't do ("miscellaneous agricultural subjects" is many
+  bills). `twins()` in convert.py: states/twins.py's `same_words()` on each bill's whole text as introduced: texts.py now
+  keeps with each "As Introduced" PDF it reads `full` (`full_hash()`: the words from "An act relating to" on, without the
+  line numbers, running heads, "H.7", "2025", "Page 2 of 2" and the drafting number "VT LEG #378723 v.1", which differ
+  between a House and a Senate copy; the sponsor and statement of purpose come before the title), and its queue reads the
+  possible twins for it (`possible_twins()`: an H and an S bill whose official title only the two share, introduced
+  within 60 days: 170 bills of 2023-24, 178 of 2025-26), even when a summary makes the statement unneeded or it was read
+  before the hash was kept, ranked with the laws' statements, after the act and veto summaries: about 350 PDFs at one
+  every 30 seconds, some 22 runs. A pair: the same hash, the only two, within 60 days, the titles the same now, never two
+  that both passed both houses when either was amended (a proposal or recommendation of amendment, an amendment agreed
+  to); no appropriation bills; then `choose()`.
+  - Measured 2026-12-02: 30 random possible-twin pairs, their 60 PDFs read here at the crawl delay: 15 the same in full,
+    all the same proposal (S.27 / H.112 of 2025, medical debt relief, Act; S.160 / H.541 of 2023, education property
+    taxes after the floods, Act; H.399 / S.91 of 2025, tenant rights; S.35 / H.107 of 2023, Hartford's TIF district). 15
+    differ and stay apart, many in small drafting differences only (H.416 / S.121 of 2025, kratom: "Department for
+    Health" / "of Health", "web page" / "webpage", a doubled "that"): the rule is strict on purpose. So expect about half
+    the same-title pairs, some 40 a biennium, as GitHub's runs read them. data_check vt with the 15: 0 problems.

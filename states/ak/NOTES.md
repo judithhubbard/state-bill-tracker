@@ -84,3 +84,24 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   the overridden HB 57, HB 195, HB 314 included). Line-item vetoes: only the capital budgets' cover letters say anything
   (SB 187 of 2024, SB 57 of 2025, one or two sentences); the operating and mental health budgets' files (HB 39, 41, 268, 270,
   53, 55, 263, 265, SB 214) are the enrolled bill with the items struck, no reasons, and show nothing.
+- **Identical House and Senate bills as one record (2026-12-02):** many bills are filed in both houses: the governor's,
+  by request, through each house's Rules Committee (HB 49 / SB 48 of 2023, the carbon offset program), and members'
+  companions; BASIS names no companion. `twins()` in convert.py: states/twins.py's `same_words()` on the whole text as
+  introduced: billtext.py now keeps beside each bill's sections `full`, a hash (`full_hash()`, twins.py's `page_hash()`)
+  of the BASIS text page from the title ('"An Act ...') on, without the line numbers, and with bill numbers ("HB0053a",
+  "HB 53") counted as one word and the drafting code ("34-GH1052\A") dropped, since a twin's running heads differ. Once a
+  Legislature's texts are all read, billtext.py reads its possible twins again for the hash (bills whose title as
+  introduced exactly one bill of the other house shares: 274 of the 33rd, 294 of the 34th), five seconds apart in its 10
+  minutes a run (about three runs). A pair: the same hash, the only two, introduced within 60 days, the full titles the
+  same now or neither changed (a committee or sponsor substitute, a floor amendment: the bill's name, "CSHB 61(JUD) AM",
+  says so), never two that both passed both houses when either was changed; no appropriation bills (the governor files
+  the operating, capital and supplemental budgets in both houses, HB 53 / SB 56 of 2025, and each becomes its house's own);
+  then `choose()`.
+  - akleg.gov answers 403 to this computer, so the hashes come only from GitHub's runs: no pairs join until then (`STATS`'
+    "hashed"). Measured 2026-12-02 with the cached sections (billtext_lead's compact copy of each bill's sections, plus its
+    introduced title) standing in for the hash: 81 pairs of 2023-24 and 89 of 2025-26 (14 and 12 same-title pairs filed
+    more than 60 days apart, 23 and 26 refused); the full texts can only split some of these, so expect up to that many.
+    A random 50 read (titles, sponsors, sections): all the same proposal, mostly the governor's bills (HB 293 / SB 208 of
+    2023, vehicle registration; HB 3001 / SB 3001 of 2025, oil and gas property tax) and members' companions (HB 23 / SB
+    30 of 2023, Filipino American History Month, a law; HB 149 / SB 130 of 2023, the nurse licensure compact); in every
+    pair one bill never left committee. data_check ak with them: 0 problems.

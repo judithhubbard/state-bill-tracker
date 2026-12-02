@@ -115,3 +115,24 @@ of these.
 A lesson for other states' light runs: when a list call fails every time, the single record's own address may still answer.
 fetch.py could read the list entry's version on its own when the versions list fails (not done: the 131st is the only
 Assembly that needed it).
+
+- **Identical House and Senate bills as one record (2026-12-02):** members often file the same bill in both houses
+  ("companion bills"; LSC drafts each separately), and the API names no companion. `twins()` in convert.py: states/
+  twins.py's `same_words()` on each bill's whole text as introduced: states/oh/twintext.py (run by fetch.py after the veto
+  messages, 4 minutes a run, one request a second) reads, for each possible twin (a bill whose long title as introduced
+  exactly one bill of the other house shares: about 160 of the 135th, 236 of the 136th), the introduced version's HTML
+  from the same API (`download_html`, /api/v2/general_assembly_136/legislation/hb131/00_IN/html/) and keeps a hash
+  (`page_hash()`) of its words from the long title on in data/oh/<session>/twins.json. (The heading with the number,
+  sponsors and co-sponsors, which differ between companions, is left out; not every text says "A BILL": HB 131 of the
+  136th goes from the sponsors to its title.) A pair: the same hash, the only two, introduced within 60 days, the long
+  titles the same now or neither amended nor substituted since (the actions' `amended`/`sub`), never two that both passed
+  both houses when either was; no appropriation bills (budget_type, a long title opening "To make ... appropriation", or a
+  short title "Make capital appropriations ...", "Provide funds to ...": the capital budget is introduced in both houses,
+  SB 450 and HB 959 of 2025); then `choose()`.
+  - Pairs (all possible twins read here 2026-12-02, 395 requests): 135th 27 (57 same-hash pairs among 80 same-title
+    pairs; 16 filed more than 60 days apart, 11 refused), 136th 46 (89 of 118; 23 and 17). The 134th (2021-22) waits for
+    GitHub's runs. Read: a random 50 of the 73, all the same proposal; most share the short title, the rest are LSC's two
+    wordings of one bill (HB 472 / SB 274 of 2023, "Regards voter registration, voting, and voting systems" / "Revise the
+    Election Law"; HB 447 / SB 292 of 2025, caps on civil damages). Laws joined with a dead companion: HB 161 / SB 127 of
+    2023 (spousal exceptions to sex offenses), SB 1 / HB 6 of 2025 (Advance Ohio Higher Education Act), SB 100 / HB 99,
+    SB 155 / HB 287 of 2025. None both became law or both vetoed.

@@ -414,7 +414,8 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   White, expelled and re-elected in 2025: the at-large members who also fit the seat filled make it ambiguous).
 - **Identical House and Senate bills as one record (Virginia 2026-11-26; Texas, Maryland, Florida, Alabama 2026-11-29;
   Iowa, Washington, Missouri, Hawaii, Kansas, South Carolina, Mississippi, Kentucky, Indiana, West Virginia 2026-11-30;
-  Wisconsin, Illinois 2026-12-01; Massachusetts, Michigan, North Carolina 2026-12-02):**
+  Wisconsin, Illinois 2026-12-01; Massachusetts, Michigan, North Carolina, Arizona,
+  California, Ohio, Alaska, Vermont 2026-12-02):**
   `states/twins.py` (choose(), merge_twins(), merged(), same_title_pairs(), pair_up(), same_words()) joins a pair the state's own record names: TX's
   companions field ("Identical", both ways, one partner each), MD's CrossfileBillNumber, FL's substitution lines and
   "companion bill(s) passed, see", AL's companionInstrumentNbr, IA's substitution and "attached to companion" lines (both
@@ -466,7 +467,28 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   same or neither changed, no budget bills. Neither names companions. The hashes are read by GitHub's runs (the possible
   twins first, bills sharing a title with one bill of the other house, then the rest; 2023-24's possible twins too), so
   pairs join as they come: upper bounds MI 241/182, NC 139/121 (2023-24/2025-26); in samples of 70 with the texts read,
-  60 and 55 had the same text, all read the same proposal (states/mi/NOTES.md, states/nc/NOTES.md). The further bill leads; both numbers answer. "twinLaws" (a law
+  60 and 55 had the same text, all read the same proposal (states/mi/NOTES.md, states/nc/NOTES.md). **Arizona
+  (2026-12-02):** pair_up() on the Legislature's own substitutions (apps.azleg.gov's bill list, SubstBill/SubstBill2: a house
+  passing the other's identical bill in place of its own on third reading; 2023-24's kept beside the chapters), a pair
+  whose titles share almost nothing left apart (HB 2826 / SB 1075 of 2023): 36/22/5/52 (2023-2026), every one read
+  (states/az/NOTES.md). **California (2026-12-02):** same_words() on the whole text as introduced (title and operative
+  sections, from states/ca/folded_text.py's fulltext cache; the introduced version of each possible twin, an AB and SB whose
+  introduced subject only they share within 60 days, read for it), refused unless neither is a placeholder, nor a Budget
+  Committee mirror, and both still the same bill (subject now the same, latest digests' own sentences 0.8 alike): most
+  identical introductions are spot bills amended apart; 1 and 2 pairs (2023-24/2025-26), all read (states/ca/NOTES.md).
+  **Ohio (2026-12-02):** same_words() on the whole text as introduced (states/oh/twintext.py: the API's introduced HTML of
+  each possible twin, a bill whose introduced long title one bill of the other house shares, hashed from the long title
+  on), the long titles the same or neither amended, no appropriation bills: 27 and 46 pairs (2023-24/2025-26; 2021-22 on
+  GitHub's runs), read 50/50 (states/oh/NOTES.md). **Alaska (2026-12-02):** same_words() on the
+  whole text as introduced (billtext.py's `full`, BASIS's text page from the title on; possible twins, same introduced
+  title, read again for it on GitHub's runs: akleg.gov refuses this computer), the full titles the same or neither changed,
+  no appropriation bills: up to 81 and 89 pairs (2023-24/2025-26, measured with the cached sections), read 50/50, mostly
+  the governor's bills filed in both houses by request (states/ak/NOTES.md). **Vermont (2026-12-02):** same_words() on the
+  whole text as introduced (texts.py's `full`, the "As Introduced" PDF from the title on, running heads and drafting
+  numbers left out; possible twins, an H and S bill with the same title within 60 days, read for it at the 30-second crawl
+  delay), the titles the same now: half of 30 sampled same-title pairs had the same text (the rest differ in drafting
+  details), 15 of 15 the same proposal; about 40 a biennium expected from GitHub's runs (states/vt/NOTES.md).
+  The further bill leads; both numbers answer. "twinLaws" (a law
   that is two chapters), "twinVetoes", outcomes()' seventh count (pairs; the odds note says so where no pair both became
   law). Light history: MD and TX paired by title; FL by its Open States actions' substitution lines (states/fl/light.py,
   2026-11-29, checked against 2024-25's converter pairs) and AL by the converter's own field (both files rewritten

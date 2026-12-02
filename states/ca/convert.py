@@ -484,8 +484,70 @@ def load_session(session):
         }
         index[p] = len(recs)
         recs.append(rec)
+    recs, index = twins(session, recs, index, bills)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
+
+
+# ---- Identical Assembly and Senate bills as one record (2026-12-02, as Michigan's: states/twins.py's same_words()). Members
+# sometimes introduce the same bill in both houses, and the database names no companion. A pair is one AB and one SB whose
+# texts as introduced are the same in full (each version's title and operative sections, as states/ca/folded_text.py reads
+# them out of the pubinfo zip: the authors, digest and the bill's number aren't in them), the only two of the session that
+# are, introduced within 60 days of each other (folded_text.py's possible_twins(): only bills whose subject as introduced
+# one bill of the other house shares are read for this); and (`check`) neither a placeholder (a spot or intent bill, whose
+# latest digest says nothing of its own: the identical "technical, nonsubstantive changes" bills each house's members file
+# by the dozen), nor a Budget Committee's bill (each house's committee files the same trailer bills, its "mirror", and
+# amends one of each pair into the law: AB 104 and SB 104); and both still the same bill: the same subject now, and their
+# latest digests' own sentences sharing 0.8 of their words (most identical introduced texts are spot bills, each amended
+# into a different bill: AB 35 and SB 25 of 2023 became a student loan tax exclusion and a candidates' notary rule); never
+# two that both passed both houses when either was amended; then choose()'s rules.
+def twins(session, recs, index, bills):
+    from states import twins as TW
+    from states.ca import folded_text as FT, texts as TX
+    cache = FT.load_cache(session)
+    versions = defaultdict(list)
+    for r in rows(session, "BILL_VERSION"):
+        if r[1] in bills and len(r) > 14:
+            versions[r[1]].append(r)
+    possible = FT.possible_twins(bills, versions)
+    budget = {r[0] for r in rows(session, "BILL_VERSION_AUTHORS")
+              if r[1] == "Committee" and re.search(r"\bBudget\b", r[3] or "")}
+    digests = TX.load(session)
+    subject = {r[0]: r[6] for rs in versions.values() for r in rs}
+    norm = lambda t: re.sub(r"[^a-z0-9]", "", (t or "").lower())
+    texts, meta = {}, {}
+    for bid, (p, vid, day, lob) in possible.items():
+        b = bills[bid]
+        if p not in index or vid not in cache:
+            continue
+        x = cache[vid]
+        texts[p] = norm(x["title"] + " " + " ".join(f"{k} {a} {t}" for k, num, a, t in x["secs"]))
+        latest = b[10] or vid
+        digest = (digests.get(latest) or {}).get("digest", "")
+        own = _own(digest)
+        meta[p] = {"changed": latest != vid, "own": set(re.findall(r"[a-z]{4,}", own.lower())), "known": latest in digests,
+                   "spot": len(own) < 80, "budget": vid in budget or latest in budget, "subject": norm(subject.get(latest)),
+                   "both": recs[index[p]]["stage"] >= 3}
+
+    def check(a, s):
+        x, y = meta[a], meta[s]
+        if not (x["known"] and y["known"]) or x["spot"] or y["spot"] or x["budget"] or y["budget"]:
+            return False
+        if x["both"] and y["both"] and (x["changed"] or y["changed"]):
+            return False
+        # (Still the same bill: the same subject, and their latest digests say the same things, 0.8 of the words of
+        # their "This bill would ..." sentences: AB 2166 and SB 992 of 2024, hair types in cosmetology exams, 0.97;
+        # SB 1413 of 2024, introduced as AB 1776's twin and amended into a report on it, 0.2.)
+        return x["subject"] == y["subject"] and len(x["own"] & y["own"]) >= 0.8 * len(x["own"] | y["own"])
+    words = TW.words_of(recs, index)
+    recs, index = TW.same_words("ca", session, recs, index, texts, check=check, lower="A")
+    st = TW.STATS.setdefault(("ca", session), {})
+    st["possible"], st["read"] = len(possible), len(texts)
+    unlike = [f"{r['nums'][0]}/{r['nums'][1]}" for r in recs if len(r["nums"]) == 2
+              and TW.alike(words[r["nums"][0]], words[r["nums"][1]]) < TW.UNLIKE_LOOK]
+    if unlike:
+        st["unlike"] = f"{len(unlike)}, e.g. {', '.join(unlike[:4])}"
+    return recs, index
 
 
 def agendas(session):

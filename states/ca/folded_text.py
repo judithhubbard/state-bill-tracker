@@ -139,8 +139,9 @@ def rows_of(data):
 def needed(session):
     """The versions the match reads, from the session's saved tables (the zip they came from names the files): {version
     id: (bill, role, date, its .lob file)}; role "dead" (a regular-session bill's latest version, until it's
-    enrolled: which bills died is decided when matching), "dead-intro" (its introduced version) or "law" (a chaptered
-    version, special sessions' too: "ABX1-5")."""
+    enrolled: which bills died is decided when matching), "dead-intro" (its introduced version), "law" (a chaptered
+    version, special sessions' too: "ABX1-5") or "twin-intro" (a possible twin's introduced version, for convert.py's
+    twins() only)."""
     from states.ca.convert import rows
     bills = {r[0]: r for r in rows(session, "BILL") or () if r[3] in KINDS and (r[1] or "").startswith(str(session))}
     versions = defaultdict(list)
@@ -163,7 +164,37 @@ def needed(session):
             want[latest[0]] = (p, "dead", latest[3][:10], latest[14])
             if vs[0][0] != latest[0]:
                 want[vs[0][0]] = (p, "dead-intro", vs[0][3][:10], vs[0][14])
+    # (Also the introduced version of each possible twin, for states/ca/convert.py's twins(), when it isn't read for the
+    # match already: a law's or an enrolled bill's. The match leaves these out: load().)
+    for bid, (p, vid, day, lob) in possible_twins(bills, versions).items():
+        if vid not in want and lob:
+            want[vid] = (p, "twin-intro", day, lob)
     return want
+
+
+def possible_twins(bills, versions):
+    """{bill id: (number, introduced version id, its date, its .lob file)} for the regular-session AB and SB bills whose
+    subject as introduced (spacing, case and punctuation aside) exactly one bill of the other house shares, introduced
+    within 60 days of each other; budget bills ("Budget Act of 2025") left out (states/ca/convert.py's twins())."""
+    from datetime import date
+    by = defaultdict(list)
+    for bid, b in bills.items():
+        if b[2] != "0" or b[3] not in ("AB", "SB"):
+            continue
+        vs = sorted(versions[bid], key=lambda r: (r[3] or "", -int(r[2] or 0)))
+        intro = next((r for r in vs if r[4] == "Introduced"), None)
+        if not intro or not intro[3]:
+            continue
+        subj = re.sub(r"[^a-z0-9]", "", (intro[6] or "").lower())
+        if subj and not subj.startswith("budgetactof"):
+            by[subj].append((bid, f"{b[3]}{b[4]}", intro[0], intro[3][:10], intro[14] if len(intro) > 14 else None))
+    out = {}
+    for xs in by.values():
+        if len(xs) == 2 and {xs[0][1][0], xs[1][1][0]} == {"A", "S"} and \
+                abs((date.fromisoformat(xs[0][3]) - date.fromisoformat(xs[1][3])).days) <= 60:
+            for bid, p, vid, day, lob in xs:
+                out[bid] = (p, vid, day, lob)
+    return out
 
 
 def raw_folder(z):
@@ -405,7 +436,7 @@ def load(session):
     need = needed(session)
     cache = load_cache(session)
     return {"versions": {v: {"bill": need[v][0], "role": need[v][1], "date": need[v][2], **cache[v]}
-                         for v in need if v in cache}}
+                         for v in need if v in cache and need[v][1] != "twin-intro"}}
 
 
 def prior(session, data):
