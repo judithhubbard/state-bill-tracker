@@ -42,6 +42,7 @@ class Ctx:
         self.st, self.pace, self.budget, self.data = st, pace, budget, data
         self.requests, self.started, self._last = 0, time.time(), 0.0
         self.notes = []
+        self.refused = None
         self._lock = threading.Lock()
 
     def over(self):
@@ -61,6 +62,10 @@ class Ctx:
     def get(self, url, headers=None, data=None, binary=False, timeout=60, tries=2, context=None, method=None):
         """GET (or POST with data: a dict is form-encoded, bytes sent as is) -> text (or bytes). Raises on failure."""
         err = None
+        if self.refused:
+            # A server that answered "too many requests" twice isn't asked again this run (2026-12-02: flsenate.gov,
+            # which turns GitHub's runs away while the Florida download reads it, got 4 requests in 4 minutes).
+            raise self.refused
         for attempt in range(tries):
             self.wait()
             self.requests += 1
@@ -82,7 +87,16 @@ class Ctx:
                 if e.code in (403, 404, 410):
                     raise
                 if e.code == 429:
-                    time.sleep(min(60, int(e.headers.get("Retry-After") or 20)))
+                    if attempt + 1 >= tries:
+                        self.refused = e
+                        break
+                    # The server's own wait (a number of seconds), as long as the state's time allows; else stop.
+                    ra = e.headers.get("Retry-After") or ""
+                    wait = int(ra) if ra.isdigit() else 60
+                    if wait > self.budget - (time.time() - self.started) - 5:
+                        self.refused = e
+                        break
+                    time.sleep(wait)
             except Exception as e:  # network
                 err = e
                 time.sleep(3)
