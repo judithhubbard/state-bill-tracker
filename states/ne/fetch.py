@@ -931,6 +931,15 @@ def main():
                 state["finished"] = True
                 print(f"{year}: finished", flush=True)
             save(state, os.path.join(folder, "state.json"))
+        # The governor's veto letters, from the journal pages the vetoed bills' pages link (states/ne/vetoes.py).
+        if not out_of_time():
+            try:
+                from states.ne import vetoes as V
+                V.fetch(yrs, request)
+            except Refused:
+                raise
+            except Exception as e:  # noqa: BLE001 (never holds Nebraska back)
+                print(f"veto letters: failed ({type(e).__name__}: {e})", flush=True)
         # "What it does" last: it never holds the state back, and a finished Legislature's statements still fill in.
         for year in yrs:
             if out_of_time():

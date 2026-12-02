@@ -88,3 +88,13 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   2017-18, 216 of 2019-20, 223 of 2021-22 (2023-24: 423, 2025-26: 284). A sample of 20 read against nebraskalegislature.gov's
   bill pages: all 20 name that law. Open States lists A bills before their bills, so LB1034A (the appropriation) took
   LB1034's bills until part_of.py matched numbers as written first.
+- **Veto letters (2026-12-02, untested):** states/ne/vetoes.py reads the Legislative Journal page each vetoed bill's page
+  links ("Returned by Governor without approval ..." / "Approved by Governor with line-item veto ..." -> /FloorDocs/109/PDF/
+  Journal/r2journal.pdf#page=1705): fetch.py downloads the session's journal once a week at most while a vetoed bill's
+  pages aren't saved, and keeps only those pages' text (data/ne/vetoes/<legislature>/<LB839>.txt). 2023-24: LB 25, LB 307
+  and the line items of LB 814/LB 818; 2025-26: LB 287, LB 319, LB 839, LB 878, LB 929, LB 1029, LB 1256. The letter is
+  kept only when a salutation, "Sincerely" and the bill's number are all found; the opening "I am returning LB 839
+  without my signature ..." is dropped. **Written without seeing a journal page:** nebraskalegislature.gov reset the
+  TLS connection from the owner's computer on 2026-12-02 and governor.nebraska.gov didn't resolve, so read the first
+  GitHub run's texts (python3 states/ne/vetoes.py) and adjust the rules. The governor's .txt letters
+  (governor.nebraska.gov/sites/default/files/doc/press/Governor-letter-to-the-Legislature-LB-839.txt) are a second source.

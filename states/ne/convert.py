@@ -766,6 +766,19 @@ def load_session(session):
     paths = [os.path.join(folder(session), n) for n in ("state.json", "list.json")]
     times = [os.path.getmtime(x) for x in paths if os.path.exists(x)]
     fetched = datetime.fromtimestamp(max(times), ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M") if times else ""
+    # The governor's letters, from the Legislative Journal pages the bill pages link (states/ne/vetoes.py): on each vetoed
+    # bill (a veto that stands, or a law passed over it), and on a law with a line-item veto (kind "line-item").
+    from states.ne import vetoes as V
+    for bill, m in V.messages(session).items():
+        r = next((x for x in recs if bill in x["nums"]), None)
+        if not r:
+            continue
+        if m["kind"] == "absolute" and r["keyDates"][6]:
+            day = r["keyDates"][6]
+            r["vetoMemo"] = {"year": int(day[:4]), "signer": P.governor_on(day), "text": m["text"]}
+        elif m["kind"] == "line-item" and r["stage"] == 5 and r["keyDates"][5]:
+            day = r["keyDates"][5]
+            r["vetoMemo"] = {"year": int(day[:4]), "signer": P.governor_on(day), "text": m["text"], "kind": "line-item"}
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     _CACHE[key] = (recs, index, fetched, {"SENATE": [], "ASSEMBLY": []})
     return _CACHE[key]

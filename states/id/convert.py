@@ -508,8 +508,22 @@ def load_session(session):
         recs.append(rec)
     # No "What it does": the one-line description (the summary here) only names what the bill touches; the sponsor's
     # Statement of Purpose, the plain account, is a PDF (not downloaded).
+    veto_messages(session, recs)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
+
+
+def veto_messages(session, recs):
+    """The governor's veto letter (states/id/vetoes.py: the Legislature's Vetoes page, scans read by OCR) on each vetoed
+    bill (shown on a veto that stands and on a law passed over it)."""
+    from states.id import vetoes as V
+    msgs = V.messages(session)
+    for r in recs:
+        m = msgs.get(r["nums"][0])
+        day = r["keyDates"][6]
+        if m and day:
+            r["vetoMemo"] = {"year": int(day[:4]), "signer": P.governor_on(day), "text": m["text"], "ocr": m["ocr"],
+                             "url": m["url"]}
 
 
 def record(session, key, p, pg, listed, enacted, vetoed_listed, find):

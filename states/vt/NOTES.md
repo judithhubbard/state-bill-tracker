@@ -102,3 +102,15 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   `amendmentNext` is the next biennium. Results in states/vt/ballot_results.json from the canvassing committee's official
   report: Prop 3 approved, 73.94% of yes and no votes (69.25% of all ballots counted); Prop 4 approved, 78.60% (73.96%).
   No member-by-member roll calls (LegiScan has none for Proposals; the tallies are in the history lines).
+- **Veto letters (2026-12-02):** states/vt/vetoes.py reads the House and Senate Calendars, which print the governor's
+  letter ("Text of Veto Message" / "Text of Communication from Governor") when a veto comes back:
+  /Documents/<biennium>/Docs/CALENDAR/hc250613.pdf (House) or sc250613.pdf (Senate), the day the API's history names
+  ("On Notice Calendar", else the Action Calendar). One PDF every 30 s (robots.txt's crawl delay), each read once and kept
+  as text in data/vt/vetoes/<biennium>/; at most 4 minutes a run, in the LegiScan job after Maine's. Kept: the reasons,
+  without "Pursuant to Chapter II, Section 11 ..., I'm returning H.91, ..., without my signature." and the closing "For these
+  reasons, I'm returning this legislation without my signature ...". Read locally 2026-12-02: 2025-26 9 of 13 (the four
+  vetoed after the 2026 adjournment, H.710, H.817, S.190, S.230, are on no calendar yet; the governor's 2026 page doesn't
+  exist); 2023-24 five read from two calendars, the rest come with GitHub's runs. The House Calendar of 2023-06-20 printed
+  H.509's letter under H.305 too: a letter that names another bill in its opening isn't used, so H.305 has none.
+  Overridden vetoes keep the letter (the converter asks for them; the shared LegiScan code asks only for vetoes that
+  stand). The governor's year pages (governor.vermont.gov, 2023-25) link the same letters and weren't needed.

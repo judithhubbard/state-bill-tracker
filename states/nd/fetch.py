@@ -764,6 +764,13 @@ def main():
         except Exception as e:  # never holds North Dakota back
             print(f"fiscal notes: failed ({type(e).__name__}: {e})", flush=True)
         histories(read)
+        try:  # the governor's veto messages in the Session Laws' Vetoed Measures (states/nd/vetoes.py)
+            from states.nd import vetoes
+            vetoes.fetch(found, request, GONE, NOT_MODIFIED)
+        except Refused:
+            raise
+        except Exception as e:  # never holds North Dakota back
+            print(f"vetoed measures: failed ({type(e).__name__}: {e})", flush=True)
     except Refused as e:
         print(f"Stopped: the server refused a request ({e})", flush=True)
         refused = True

@@ -361,3 +361,30 @@ def ocr_letter(raw, governor="", start=None, end=None):
     for pat, rep in _OCR_FIXES:
         out = [pat.sub(rep, t) for t in out]
     return [t for t in out if t]
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Letters copied by hand: a state with only a few veto messages a session and no source worth a fetcher (MN, PA, DE, IN)
+# keeps them in states/<st>/vetoes_by_hand.json, {"<session>": {"HF2369": {"text": the reasons, paragraphs joined by
+# "\n", "day": the letter's day, "url": the official copy, "source": where and when it was copied, "kind": "line-item"
+# for items of a law vetoed (else a whole veto)}}}.
+
+def by_hand(path, session, recs, governor_on):
+    """Puts each hand-copied letter of `session` on its record: a whole veto's on a vetoed bill (a veto that stands, or a
+    law passed over it), a line-item veto's on the law (kind "line-item")."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            got = _json.load(f).get(str(session)) or {}
+    except (OSError, ValueError):
+        return
+    for r in recs:
+        m = next((got[n] for n in r["nums"] if n in got), None)
+        if not m or not m.get("text"):
+            continue
+        if m.get("kind") == "line-item":
+            if r["stage"] == 5:
+                day = m.get("day") or r["keyDates"][5]
+                r["vetoMemo"] = {"year": int(day[:4]), "signer": governor_on(day), "text": m["text"], "kind": "line-item"}
+        elif r["keyDates"][6]:
+            day = r["keyDates"][6]
+            r["vetoMemo"] = {"year": int(day[:4]), "signer": governor_on(day), "text": m["text"]}

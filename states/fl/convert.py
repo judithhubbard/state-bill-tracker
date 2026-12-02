@@ -1130,6 +1130,24 @@ def twins(session, recs, index, links):
 
 # ---- A session ----
 
+def veto_messages(session, recs):
+    """The governor's letters on Senate bills, from the next session's first-day Senate Journal (states/fl/vetoes.py): on
+    each vetoed bill (shown on a veto that stands and on a law passed over it), and the General Appropriations Act's
+    line-item letter on the law (kind "line-item"). House bills' letters are in the House Journal, which robots.txt bars."""
+    from states.fl import vetoes as V
+    msgs = V.messages(session)
+    for r in recs:
+        m = next((msgs[n] for n in r["nums"] if n in msgs), None)
+        if not m:
+            continue
+        if m["kind"] == "absolute" and r["keyDates"][6]:
+            day = r["keyDates"][6]
+            r["vetoMemo"] = {"year": int(day[:4]), "signer": P.governor_on(day), "text": m["text"]}
+        elif m["kind"] == "line-item" and r["stage"] == 5:
+            day = m["day"] or r["keyDates"][5]
+            r["vetoMemo"] = {"year": int(day[:4]), "signer": P.governor_on(day), "text": m["text"], "kind": "line-item"}
+
+
 def load_session(session):
     """Read one year's bills: (records, bill number -> record index, fetched time, delegation)."""
     k = (session, "loaded")
@@ -1158,6 +1176,7 @@ def load_session(session):
     times = [os.path.getmtime(x) for x in paths if os.path.exists(x)]
     fetched = datetime.fromtimestamp(max(times), ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M") if times else ""
     recs, index = twins(session, recs, index, links)
+    veto_messages(session, recs)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     _CACHE[k] = (recs, index, fetched, {"SENATE": [], "ASSEMBLY": []})
     return _CACHE[k]

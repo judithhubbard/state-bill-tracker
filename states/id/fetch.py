@@ -609,6 +609,12 @@ def main():
             if out_of_time():
                 break
             statements(year)
+        if not ONLY and not out_of_time():
+            try:  # the governor's veto letters, each read once by OCR (states/id/vetoes.py); never holds the run back
+                from states.id import vetoes
+                vetoes.fetch(years, minutes=3)
+            except Exception as e:  # noqa: BLE001
+                print(f"veto letters: failed ({type(e).__name__}: {e})", flush=True)
     except Refused as e:
         print(f"Stopped: the server refused a request ({e})", flush=True)
         refused = True

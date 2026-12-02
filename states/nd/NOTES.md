@@ -112,3 +112,11 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
     Page 2") inside the list; and the result line's wording varies ("Motion passed 5-0-0.", "10-4-0 Motion Carries", "VOTE:
     YES - 6 NO - 0 Absent - 0 Motion PASSED"): the names decide, not the wording.
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** the second house's passage "as amended" (`second_amended`) with no concurrence and repassage, nor a report both adopted; `conf` from "Conference committee appointed". Several concurred and then failed the repassage (HB 1364 of 2023, HB 1231 of 2025: "never in the same version"). 14 in 2023 (13 in conference), 13 in 2025 (9); checked HB 1086, HB 1364 of 2023.
+- **Veto messages (2026-12-02):** states/nd/vetoes.py reads the Session Laws' "Vetoed Measures" (one text PDF an Assembly,
+  /assembly/69-2025/session-laws/documents/VETOM.pdf; 2023's vetom.pdf), asked for weekly from the Assembly's first May
+  until it's published, then monthly (If-Modified-Since) for two years; its text is data/nd/<year>/vetom.txt. Each
+  chapter's letter, from "Dear ...:" to "Sincerely", less the formulas ("Pursuant to Article V, Section 9 ... I have
+  vetoed ...", "For the reasons stated above, ... is vetoed."). 2023: 5 of 5 standing vetoes, plus SB 2015's item veto;
+  2025: 4 of 4, plus 6 item vetoes (HB 1003, HB 1019, SB 2001, SB 2004, SB 2014, SB 2018). The two vetoes of 2023 the
+  Assembly overrode (HB 1416, HB 1463) aren't in the file (their chapters are laws); their letters are in the journals
+  (not read).

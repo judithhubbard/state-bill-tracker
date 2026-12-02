@@ -73,3 +73,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   "A BILL FOR AN ACT to amend the Indiana Code concerning ...", not the digests; the short title alone agrees with the full
   rule on 20 of the 68 pairs it makes in 2024-26. A redo of the light history on GitHub (light-history.yml with redo) pairs
   them through the converter (tried locally on 2015: 42 of the first 100 bills unreadable; states/LIGHT.md).
+- **Veto letter (2026-12-02):** HEA 1002 of 2024 (Holcomb, March 18, 2024; the antisemitism definition) is the only veto
+  of 2023-26. No official copy of the letter was found (news reports quote it; iga.in.gov's journals are a JavaScript app,
+  and Holcomb's in.gov pages have been retired). convert.py reads states/in/vetoes_by_hand.json (states/letters.py's
+  by_hand()) if the owner adds the letter (text, day, url, source).

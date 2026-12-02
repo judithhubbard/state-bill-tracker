@@ -418,6 +418,10 @@ def load_session(session):
         if what:
             texts[p] = {"statement": what, "label": "From the bill's synopsis, written by its drafters and filed with it (not part of the law)."}
     json.dump(texts, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
+    # The governor's veto letters, copied by hand into states/de/vetoes_by_hand.json (states/letters.py's by_hand()).
+    from states import letters as _letters
+    _letters.by_hand(os.path.join(os.path.dirname(os.path.abspath(__file__)), "vetoes_by_hand.json"), session, recs,
+                     P.governor_on)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
 
