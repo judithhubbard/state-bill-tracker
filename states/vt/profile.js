@@ -27,15 +27,27 @@ const STATE = {
   lawWord: "Act",
   // One number through both houses (H.1 stays H.1 in the Senate).
   oneNumber: true,
+  // Constitutional amendments are Proposals (PR.3; records "SPR3", shown "PR 3"), which start in the Senate and never go
+  // to the governor. The Senate adopts one by two-thirds of its members and the House concurs by a majority, in a
+  // biennium of the four-year time lock (2023-24, 2027-28); the General Assembly elected next adopts it again by a
+  // majority of each house, and it goes to the voters at the next general election, in November (Vermont Constitution,
+  // Ch. II, Sec. 72). PR.3 and PR.4 of 2023-24 were adopted again in 2025-26 and went to the voters in November 2026.
+  amendments: true,
+  amendmentNext: (s) => ({ sessions: [s + 2], ends: STATE.sessionEnds(s + 2), label: `${s + 2}–${String(s + 3).slice(2)}` }),
+  amendmentVote: "the Senate by two-thirds and the House by a majority (each by a majority the second time)",
+  ballotEvenYears: true,
   // The governor's office (not checked by the owner yet).
   govReach: `<a href="https://governor.vermont.gov/contact-us-requests" target="_blank" rel="noopener" data-contact="online|governor">Contact the governor</a> · Montpelier <a class="phone" href="tel:+18028283333" data-contact="call|governor">(802) 828-3333</a>`,
 
   // Each bill's page on the Legislature's site (v.link, from LegiScan's record) and on LegiScan.
-  billUrl: (p, session = DATA.session) => `https://legislature.vermont.gov/bill/status/${session + 1}/${p.replace(/^([HS])/, "$1.")}`,
+  // (A Proposal, "SPR3", is "PR.3" there; LegiScan doesn't carry Proposals.)
+  dotted: (p) => p.replace(/^S?PR(?=\d)/, "PR.").replace(/^([HS])(?=\d)/, "$1."),
+  billUrl: (p, session = DATA.session) => `https://legislature.vermont.gov/bill/status/${session + 1}/${STATE.dotted(p)}`,
   padded: (p) => p.replace(/^([A-Z]+)(\d+)$/, (m, k, n) => k + n.padStart(4, "0")),
   textLinks(b) {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
-    return b.vers.map((v) => `${link(v.link || STATE.billUrl(v.p), `${esc(v.p.replace(/^([HS])/, "$1."))}: status, text and amendments`)} · ${link(`https://legiscan.com/VT/bill/${STATE.padded(v.p)}/${DATA.session}`, "on LegiScan")}`).join("<br>");
+    return b.vers.map((v) => `${link(v.link || STATE.billUrl(v.p), `${esc(STATE.dotted(v.p))}: status, text and amendments`)}` +
+      (/^S?PR\d/.test(v.p) ? "" : ` · ${link(`https://legiscan.com/VT/bill/${STATE.padded(v.p)}/${DATA.session}`, "on LegiScan")}`)).join("<br>");
   },
 
   // The General Assembly convenes the Wednesday after the first Monday of January in odd years (Vermont Constitution,

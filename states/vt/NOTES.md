@@ -88,3 +88,17 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   votes. Simulated on 2025-26 (every bill changed, all with major actions): 1 read first instead of 1,717.
 
 - **Bills about one place (2026-12-01, states/places.py):** Vermont is in `LOOSE_STATES` ("Colchester Fire District No. 3", Essex Junction a city since 2022, `NEW_PLACES`): 4 more of 2023, all read.
+- **Constitutional amendments, the Proposals (2026-12-02).** LegiScan doesn't carry them, but the Legislature's API does
+  (states/vt/fetch_api.py already saved them: api/<biennium>/bills/PR.<n>.json, BillType "PR"). convert.py now keeps
+  them as records of kind "amendment" (tagged "const"), numbered "SPR3" (a record's number has to start with its house;
+  Proposals start in the Senate; shown "PR 3" by billfacts.js's numText() and issues_site.py's shown(); the links say
+  "PR.3"). Passages: the Senate's "Proposed Constitutional Amendment agreed to on roll call, Passed -- Needed 20 of 29 ...
+  Yeas = 28, Nays = 0" and the House's "Adopted in concurrence" (its roll call on the line before or after); stage 3 when
+  both houses adopted it, never the governor's stages. "Delivered to Secretary of State ... pursuant to Vermont
+  Constitution, Chapter II, section 72" stays a plain line. 2023-24: PR.1-5, PR.3 (collective bargaining) and PR.4
+  (equality of rights) adopted by both houses; 2025-26: PR.3 and PR.4 adopted again (linked to 2023-24's by title), and
+  went to the voters on November 3, 2026. Rules (profile.js): the Senate by two-thirds and the House by a majority in a
+  biennium of the four-year time lock, then a majority of each house in the next, then the voters (Ch. II, Sec. 72);
+  `amendmentNext` is the next biennium. Results in states/vt/ballot_results.json from the canvassing committee's official
+  report: Prop 3 approved, 73.94% of yes and no votes (69.25% of all ballots counted); Prop 4 approved, 78.60% (73.96%).
+  No member-by-member roll calls (LegiScan has none for Proposals; the tallies are in the history lines).
