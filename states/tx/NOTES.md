@@ -38,11 +38,20 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   scans carry `ocr` and the PDF's `url`. The General Appropriations Act's line-item proclamations (SB 1) are left out.
   Counts on 2026-11-22 (journals, plus 4 OCR'd locally as a test): 2021 9 of 20 (the other 11 House bills' posts come
   with the first CI run), 2023 55 of 76, 2025 18 of 26 (the rest of the 2025 scan with the first run). 2023's 21
-  post-session House vetoes have no allowed source: the Legislative Reference Library's scans
+  post-session House vetoes had no allowed source: the Legislative Reference Library's scans
   (lrl.texas.gov/scanned/vetoes/88/...) are barred by its robots.txt (Disallow: /*.pdf), the Texas Register
-  (sos.texas.gov) answers 403, and gov.texas.gov posted none for 2023. OCR quality: the typed proclamations read
+  (sos.texas.gov) answered 403, and gov.texas.gov posted none for 2023; they were read once with the owner's permission
+  of 2026-12-02 (below, "2023's missing veto messages"). OCR quality: the typed proclamations read
   essentially word for word (HB 305, 413, 449 of 2025, HB 1193 of 2021 checked against the page images); only the
   blackletter heading ("Governor of the State of Cexaz") and signatures misread, and both are cut.
+  **A file named for the wrong bill (checked 2026-12-02):** the governor's HB_2248_Veto_Statement.pdf of 2021 vetoes
+  House Bill No. 2448 (printed twice; the objection, releasing people from jail against SB 4 of 2017, is HB 2448's bail
+  bond bill, whose history ends "E035 Vetoed by the Governor 6/18/2021"; HB 2248, 9-1-1 services, was left pending in
+  committee). The file name is the slip: vetoes.py files each proclamation by the number it prints, and convert.py's
+  veto_message() attaches one only to a bill at stage 6, so a name never decides. Checked on GitHub's copy the same day:
+  every veto of 2021 (20) and 2025 (26) has its message, no scan or journal message is on a bill that wasn't vetoed, and
+  this is the only file name that differs from its printed number (the 2025 scans are one PDF; SB_474 and SB_0813 of
+  2021 give no proclamation from the scan and take the journals').
 - **House committee votes by member (2026-11-22):** `states/tx/hro.py` (run by fetch.py, 8 minutes a session at most,
   never holds Texas back) reads the House Research Organization's Daily Floor Report,
   hro.house.texas.gov/pdf/fr<yyyy>/<yymmdd><A|B|C...>.PDF (no robots.txt on that host, 404, checked 2026-11-22; the owner
@@ -113,8 +122,10 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 - **2023's missing veto messages (2026-12-02).** On the live site 2023 has 55 of 76, 2025 25 of 26. The 21 without in
   2023 are exactly the House bills vetoed after the session (June 14-18, 2023: HB 181, 558, 729, 1466, 2138, 2416, 2629,
   2879, 2956, 3159, 3436, 4106, 4128, 4158, 4219, 4759, 4779, 5332, 5358, 5360, 5366; the House Journal's last day, DAY75,
-  lists them in its appendix, without text); 2025's one is HB 4885 (vetoed 2025-06-22: not in the scan vetoes.py reads,
-  or not split from it; look at GitHub's 89R/vetoes/). Other official places, checked 2026-12-02: (1) the Legislative
+  lists them in its appendix, without text); 2025's one is HB 4885 (vetoed 2025-06-22). Its proclamation was read
+  (GitHub's 89R/vetoes/HB4885.json): its whole objection is "I veto this bill.", which convert.py dropped as too short
+  (under 40 characters); a proclamation's reasons read between both markers are now kept however short (fixed
+  2026-12-02). Other official places, checked 2026-12-02: (1) the Legislative
   Reference Library's vetoes database (lrl.texas.gov/legis/Vetoes/vetoesBySession.cfm?legSession=88-0; HTML allowed for "*",
   but each statement is a scan, /scanned/vetoes/88/HB2629.pdf, under "Disallow: /*.pdf"); (2) the Texas Register, where the
   Secretary of State prints each proclamation in full in the Governor section (48 TexReg 4447, August 18, 2023: "do hereby
@@ -125,3 +136,16 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   Organization's "Major Issues of the 88th Legislature" summarizes the reasons in aggregate only. Recommended: ask the owner
   whether the Portal's 2023 issues (about ten weekly issues, June 23 to September 2023, each 5-10 MB) may be read once;
   else a request to the LRL (notes/data-requests.md, "Drafts not yet sent").
+  **Done 2026-12-02, a one-time exception (the owner's decision, 2026-12-02):** the owner allowed downloading the LRL's 21
+  scans, lrl.texas.gov/scanned/vetoes/88/<HB181>.pdf, despite its robots.txt's "Disallow: /*.pdf": only those 21 files,
+  once, from the owner's computer, one request every 6 seconds, User-Agent "statebilltracker.org (a free, nonpartisan bill
+  tracker)". The list came from the LRL's vetoes database page (vetoesBySession.cfm?legSession=88-0, HTML): its House
+  bills less HB 1 (the line-item veto) and HB 279 (vetoed during the session, in the journal) are exactly the 21 above.
+  The scans carry the LRL's own text layer, but it splits numbers ("House Bill No. 1 8 1", "3 159"); each was read again
+  by tesseract (states/letters.py's ocr_pdf(), as vetoes.py does), which read all 21 cleanly (19 the same as the text
+  layer, those two fixed). Only the reasons ("because of the following objections:" to "Since the ... Legislature ...")
+  and the proclamation's day (June 14-18, 2023) are kept, in the checked-in **states/tx/vetoes_88_lrl.json** ({bill: {url,
+  text, day, engine, read, source}}; the PDFs aren't kept), which convert.py's `_lrl_vetoes()` reads after the journals and
+  before data/tx/<88R>/vetoes/, so it works on GitHub with no download. 2023: 76 of 76 vetoes with a message. **One-off:**
+  no code reads lrl.texas.gov's PDFs, and future sessions' post-session House vetoes need permission (the draft request to
+  the LRL in notes/data-requests.md stays for that), or the governor's own scans (vetoes.py) if posted.

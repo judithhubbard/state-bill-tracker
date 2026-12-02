@@ -340,13 +340,34 @@ def journal_vetoes(session):
     return out
 
 
+def _lrl_vetoes(session):
+    """Bill -> {url, text (the reasons, as OCR'd), day, ...} from states/tx/vetoes_<88>_lrl.json: the 21 House bills of
+    2023 vetoed after the session, whose proclamations are only in the Legislative Reference Library's scans
+    (lrl.texas.gov/scanned/vetoes/88/<HB181>.pdf, under its robots.txt's "Disallow: /*.pdf"). Read once, by hand, with
+    the owner's one-time permission of 2026-12-02 (NOTES.md); nothing downloads them."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), f"vetoes_{P.code_of(session).rstrip('R')}_lrl.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
 def veto_message(session, p, stage, day):
     """The governor's veto proclamation for a vetoed bill -> its vetoMemo ({year, signer, text}, with "ocr" and "url"
-    when read from a scan), or None: the journals' text first, else the OCR of the governor's scan (vetoes/<p>.json)."""
+    when read from a scan), or None: the journals' text first, else the LRL's scans read once (_lrl_vetoes(): 2023),
+    else the OCR of the governor's scan (vetoes/<p>.json)."""
     if stage != 6:
         return None
     got = journal_vetoes(session).get(p)
     scan = None
+    whole = False  # the reasons read between both markers of a proclamation, so a short one is the governor's own
+    lrl = _lrl_vetoes(session).get(p) if not got else None
+    if lrl:
+        # 2023's post-session House vetoes: the reasons, read once from the Legislative Reference Library's scans.
+        scan, whole = {**lrl, "ocr": True}, True
+        got = {"text": L.ocr_letter("Dear X,\n\n" + lrl["text"], P.governor_on(lrl.get("day") or day or f"{session}-06-30")),
+               "day": lrl.get("day", "")}
     if not got:
         try:
             with open(os.path.join(P.DATA, P.code_of(session), "vetoes", f"{p}.json"), encoding="utf-8") as f:
@@ -362,6 +383,7 @@ def veto_message(session, p, stage, day):
         if not why:
             return None
         stop = _REASONS_END.search(raw, why.end())
+        whole = bool(stop)
         body = raw[why.end():stop.start() if stop else why.end() + 6000]
         # (A hyphen at a line's end is the word's own: the proclamations are typed, "trial-" / "related".)
         body = re.sub(r"(\w)-\n(?=[a-z])", r"\1-", body)
@@ -369,7 +391,8 @@ def veto_message(session, p, stage, day):
                "day": _when(raw)}
     day = got["day"] or day or f"{session}-06-30"
     text_ = L.cut(got["text"])
-    if len(text_) < 40:
+    # (A proclamation's whole objection can be one short sentence: HB 4885 of 2025, "I veto this bill.")
+    if len(text_) < 40 and not (whole and re.fullmatch(r"[A-Z][^\n]{5,}[.!]", text_)):
         return None
     m = {"year": int(day[:4]), "signer": P.governor_on(day), "text": text_}
     if scan:

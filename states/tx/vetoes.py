@@ -6,10 +6,12 @@ signed proclamations as scans with no text: one post per veto in 2021 ("Governor
 /uploads/files/press/HB_1193_Veto_Statement.pdf), one PDF of all of them in 2025 (VETO_proclamations_SCANS_2025-06-22_
 (2).pdf, 34 pages, linked from the special session's announcement). None found for 2023: the Legislative Reference
 Library's scans (lrl.texas.gov/scanned/vetoes/88/...) are barred by its robots.txt (Disallow: /*.pdf), and the Texas
-Register (sos.texas.gov) answers programs 403.
+Register (sos.texas.gov) answers programs 403. (Those 21 were read once, by hand, with the owner's one-time permission
+of 2026-12-02: states/tx/vetoes_88_lrl.json. Nothing here reads lrl.texas.gov.)
 
 Each PDF is read once, by OCR (states/letters.py), split into proclamations by the bill each one vetoes ("do hereby
-disapprove of and veto House Bill No. 305 as passed by the Eighty-Ninth Texas Legislature, Regular Session"), and kept as
+disapprove of and veto House Bill No. 305 as passed by the Eighty-Ninth Texas Legislature, Regular Session"), never by
+the file's name (HB_2248_Veto_Statement.pdf of 2021 vetoes HB 2448, the bill whose history shows the veto), and kept as
 data/tx/<89R>/vetoes/<HB305>.json ({url, ocr, raw, engine, read}); data/tx/veto_pdfs.json lists the PDFs read (and the
 bills found in each), so none is read twice. A few minutes a run at most; never holds Texas back.
 
