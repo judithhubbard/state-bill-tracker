@@ -509,6 +509,12 @@ in docs/hosting.md's launch checklist.
 - The stage name "Signed into law" (stage 5's label in counts and filters) covers laws without a signature too; the bill
   rows now say which (2026-11-14). Consider "Became law" as the stage name in states with many unsigned laws (OK, TX).
 - notes/from-albany-2026-11-12.md: items 1-3 done; the note itself not committed.
+- Source delays, once sessions start (2026-12-02, after Congress's GovInfo delay): measure how long each state's source
+  takes to show a day's actions, as done for Congress (states/us/NOTES.md "Recent actions"): Iowa (Open States first,
+  official pages ~45 a run), the LegiScan states (TN, OK, ME, RI: LegiScan's own lag plus the getBill allowance),
+  Illinois (files synced nightly), California (daily zip), Missouri's House (once a day while it rewrites every file).
+  The accuracy check reads the same source in most states, so it can't see these delays: compare with each
+  legislature's own page for a few bills that moved that day.
 - Albany leftovers in Cloudflare (2026-12-02): switch off `albany-cron`'s timer (Workers > albany-cron > Triggers; it
   calls a workflow that ignores it). Later, once the owner is sure, delete the `albany-lists` Worker and its KV `LISTS`
   (its lists were copied to state-lists 2026-11-22). Keep albanybilltracker.org's forwarding pages and /welcome/ny/.
