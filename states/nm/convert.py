@@ -53,6 +53,7 @@ from zoneinfo import ZoneInfo
 from states.nm import profile as P
 from states.undated import settle
 from states import letters as L
+from states import twins as TW
 
 HOUSE = {"S": "Senate", "H": "House"}
 OTHER = {"S": "H", "H": "S"}
@@ -1428,8 +1429,32 @@ def load_session(session):
     paths = [os.path.join(folder(session), n) for n in ("state.json", "list.json")]
     times = [os.path.getmtime(x) for x in paths if os.path.exists(x)]
     fetched = datetime.fromtimestamp(max(times), ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M") if times else stamp
+    recs, index = twins(session, recs, index)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
+
+
+# ---- Identical bills as one record (2026-12-02, states/twins.py's pair_up()). Members file the same bill in both houses;
+# the Legislative Finance Committee's fiscal impact report says so near its top, among its notes on related bills:
+# "Duplicates Senate Bill 68" (HB 89 of 2025), "Relates to Senate Bill 61 and duplicates Senate Bill 99". Not "Duplicates
+# House Bill 327 from the 2025 Legislative Session" (another session's), nor "Duplicates an appropriation in the LFC
+# recommendation". Only bills with a report say it, so one report naming the other is enough (pair_up's mutual=False);
+# a bill named by or naming two of the other house is left out.
+DUP = re.compile(r"\b[Dd]uplicates? (?:of )?(House|Senate) (Joint Resolution|Bill)s? (\d+)\b(?!,| and| in part| from| of the \d)")
+
+
+def fir_links(session):
+    links = {}
+    for p, files in fir_files(session).items():
+        for f in files:
+            t = re.sub(r"\s+", " ", read_text(os.path.join(folder(session), "firs", f)))
+            for m in DUP.finditer(t):
+                links.setdefault(p, set()).add(f"{m.group(1)[0]}{'JR' if m.group(2).startswith('Joint') else 'B'}{m.group(3)}")
+    return links
+
+
+def twins(session, recs, index):
+    return TW.pair_up("nm", session, fir_links(session), recs, index, mutual=False)
 
 
 # ---- Earlier years ----

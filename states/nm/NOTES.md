@@ -119,3 +119,16 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   calendars of 2026 (February 5 and 12, each house; read 2026-12-02, with the archive page 5 requests), against the
   records' steps in that house: Senate 9 of 12 (75%) that day, 12 of 12 by the next; House 16 of 35 (46%) that day, 63%
   by the next (its calendar carries bills for days).
+- **Identical House and Senate bills as one record (2026-12-02):** members file the same bill in both houses, and the
+  Legislative Finance Committee's fiscal impact report says so near its top, among its notes on related bills: "Duplicates
+  Senate Bill 68" (HB 89 of 2025), "Duplicates Senate Bill 295 and duplicates Senate Bill 249 in part" (HB 344: only SB 295).
+  `twins()` in convert.py reads every report saved for a bill (firs/, already downloaded for "What it does") with `DUP`
+  and joins the pairs with states/twins.py's `pair_up(mutual=False)`: only bills with a report say it, so one report naming
+  the other is enough; a bill naming or named by two of the other house is left out ("several"); "in part", lists ("House
+  Bills 11 and 12"), another session's bill ("from the 2025 Legislative Session") and "an appropriation in the LFC
+  recommendation" don't count. Pairs: 31 of 2024, 37 of 2025, 13 of 2026 (fewer reports name related bills in 2026's
+  short session), none left apart, none both laws. Every pair read (both short titles and sponsors): all the same
+  proposal, including SB 316 of 2024 (a "public peace, health, safety and welfare" dummy bill whose substitute duplicates
+  HB 274's advanced energy equipment credit, per its report) and HB 95 / SB 35 of 2026 (duplicates as filed; both later
+  amended to add the 1st district's judgeship). The rest have no report or a report without the line: bills with no fiscal
+  impact rarely get one, so these are the pairs the record names, not every pair.
