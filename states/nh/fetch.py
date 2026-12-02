@@ -921,6 +921,14 @@ def main():
                     raise
                 except Exception as e:
                     print(f"veto messages: failed ({type(e).__name__}: {e})", flush=True)
+                # The House Calendars' floor days (states/nh/calendars.py), likewise.
+                try:
+                    from states.nh import calendars
+                    calendars.fetch(rp, request, SITE, AGENT)
+                except Refused:
+                    raise
+                except Exception as e:
+                    print(f"House calendars: failed ({type(e).__name__}: {e})", flush=True)
     except Refused as e:
         print(f"Stopped: the server refused a request ({e})", flush=True)
     write_texts(text_years())

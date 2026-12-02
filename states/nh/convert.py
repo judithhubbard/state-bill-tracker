@@ -650,22 +650,39 @@ def agendas(session):
 # The Senate's floor calendar (states/floorcal.py): a Senate committee's report line is dated the session day the Senate
 # takes it up, entered about a week ahead: "Committee Report: Ought to Pass, 04/17/2025; Vote 5-0; CC; SC 17" (SC: the
 # Senate Calendar's number). A vote set for that day (on the report: pass, amend, kill, interim study), unless a later
-# Senate line takes it off (tabled, re-referred, a special order to another day). The House's report lines are dated the
-# committee's vote and name a House Calendar whose day is only in its PDF: not read. Measured: states/nh/NOTES.md.
+# Senate line takes it off (tabled, re-referred, a special order to another day). Measured: states/nh/NOTES.md.
 SENATE_REPORT = re.compile(r"Committee Report:[^/]*?(\d{1,2}/\d{1,2}/\d{4})")
 SENATE_OFF = re.compile(r"Laid on (?:the )?Table|Rerefer|Recommit|Special Order|Removed from", re.I)
 
 
+# The House's (2026-12-02): its report lines name the House Calendar they're printed in ("HC 14  P. 21"), and that
+# calendar's floor session day comes from its PDF (states/nh/calendars.py, data/nh/house_calendars.json): a vote set for
+# that day (2025's HC 14: 112 of 112 bills acted on March 6), unless a later House line takes it off.
+HOUSE_CAL = re.compile(r"Committee Report:.*\bHC (\d+)\b")
+HOUSE_OFF = re.compile(r"Laid on (?:the )?Table|Rerefer|Recommit|Special Order|Postpone|Withdrawn|Removed from", re.I)
+
+
 def floor_lines(session):
     """{bill: [(line's day, house, floor day or "", off, text)]} for floorcal.named(): the Senate's report lines, dated
-    when they were entered (the Docket's entry time), the floor day from their own words."""
+    when they were entered (the Docket's entry time), the floor day from their own words; the House's, the day of the
+    House Calendar they name (by the year they were entered)."""
+    from states.nh import calendars
+    hc = calendars.load()
     out = {}
     for r, p, docket, sps, carried in bill_rows(session):
         rows = []
         for d in docket:
+            a, entered = text(d[5]), iso(d[2])
+            if d[4] == "H":
+                m = HOUSE_CAL.search(a)
+                floor = ""
+                for y in ([entered[:4]] + ([str(int(entered[:4]) + 1)] if entered[5:7] == "12" else []) if m and entered else []):
+                    floor = floor or (((hc.get(y) or {}).get(str(int(m.group(1)))) or {}).get("day", ""))
+                floor = floor if floor >= entered else ""
+                rows.append((entered, "House", floor, not floor and bool(HOUSE_OFF.search(a)), a))
+                continue
             if d[4] != "S":
                 continue
-            a, entered = text(d[5]), iso(d[2])
             m = SENATE_REPORT.match(a)
             if m:
                 rows.append((entered, "Senate", _real_day(iso(m.group(1))), False, a))
