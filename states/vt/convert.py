@@ -124,6 +124,14 @@ def decode(a, h, b, kind):
         m = re.search(r"on division (\d+)-(\d+)", a)
         t = tally_in(a) or ((int(m.group(1)), int(m.group(2))) if m else None)
         return [(h, "pass", f"PASSED {HOUSE[h].upper()}" + (" WITH CHANGES" if amended else ""), {"amended": amended, "tally": t})]
+    # A Proposal of amendment to the Constitution: the Senate's "Proposed Constitutional Amendment agreed to on roll call,
+    # Passed -- Needed 20 of 29 to Pass -- Yeas = 28, Nays = 0" and the House's "Adopted in concurrence" (its roll call on
+    # the line before or after). Not "Recommendation of amendment ... agreed to", a committee's change.
+    if b.get("bill_type") == "PR":
+        if re.match(r"Proposed Constitutional Amendment agreed to\b", a):
+            return [(h, "pass", f"PASSED {HOUSE[h].upper()}", {"tally": tally_in(a)})]
+        if re.match(r"Adopted in concurrence$", a):
+            return [(h, "pass", f"PASSED {HOUSE[h].upper()}", {})]
     if re.search(r"proposal of amendment\b.*\bconcurred in\b", a) and not re.search(r"not concurred|refuse|concurred in with|further", low) \
             and re.match(r"(?:House|Senate) proposal of amendment", a):
         return [(h, "concur", a, {"tally": tally_in(a)})]
@@ -263,8 +271,8 @@ def mdy(s):
 
 
 def api_number(num):
-    """"H.141" -> "H0141" (LegiScan's bill_number), or None."""
-    m = re.match(r"([HS])\.(\d+)$", num or "")
+    """"H.141" -> "H0141" (LegiScan's bill_number), "PR.3" -> "PR0003" (a Proposal, only the API has), or None."""
+    m = re.match(r"([HS]|PR)\.(\d+)$", num or "")
     return f"{m.group(1)}{int(m.group(2)):04d}" if m else None
 
 
@@ -336,7 +344,8 @@ def bills(session, folder):
     today = date.today().isoformat()
     for n, rec in sorted(recs.items()):
         link = f"{SITE}/bill/status/{session + 1}/{rec['BillNumber']}"
-        out.append({"bill_id": f"api:{session}:{n}", "change_hash": None, "bill_number": n, "bill_type": "B",
+        out.append({"bill_id": f"api:{session}:{n}", "change_hash": None, "bill_number": n,
+                    "bill_type": "PR" if n.startswith("PR") else "B",
                     "body": n[0], "current_body": n[0], "title": L.text(rec.get("Title")),
                     "description": L.text(rec.get("Title")), "status": 0, "state_link": link, "url": link,
                     "history": [a for a in api_history(rec) if a["date"] <= today],
@@ -362,10 +371,18 @@ class Vermont(L.Rules):
 
     def include(self, b):
         n = b.get("bill_number") or ""
+        if re.match(r"PR0*\d+$", n) and b.get("bill_type") == "PR":
+            return "amendment"  # a Proposal of amendment to the Vermont Constitution
         return "bill" if re.match(r"[HS]0*\d+$", n) and b.get("bill_type") == "B" else None
 
     def bills(self, session, folder):
         return bills(session, folder)
+
+    def number(self, b):
+        # A Proposal starts in the Senate (Vermont Constitution, Ch. II, Sec. 72), and the record's number has to start with
+        # the house: PR.3 is "SPR3" (shown "PR 3"), as Maine's LD 1328 is "HLD1328".
+        n = L.number(b["bill_number"])
+        return "S" + n if n.startswith("PR") else n
 
     def decode(self, action, chamber, b, kind):
         return decode(action, chamber, b, kind)
@@ -381,7 +398,8 @@ class Vermont(L.Rules):
         return vote_key(L.text(desc)) in VOTE_LINES
 
     def title(self, b):
-        return short_title(b)
+        # A Proposal's title is its subject ("Declaration of Rights; right to collectively bargain").
+        return ("Constitutional amendment: " if b.get("bill_type") == "PR" else "") + short_title(b)
 
     def summary(self, b):
         return L.text(b.get("title"))

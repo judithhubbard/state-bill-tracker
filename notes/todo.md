@@ -21,7 +21,7 @@ in docs/hosting.md's launch checklist.
      Alabama's GraphQL moved to alaleg.gov (403): request sent 2026-12-02, waiting.
   2. Twin bills joined: Massachusetts done 2026-12-02 (30 pairs of 2025-26 now, about 390 once billtext.py has
      re-read the possible twins for their whole-text hashes, 50/50 read; 2023-24 after; check the counts then), Illinois 2026-12-01; next Michigan, North Carolina, Alaska, Ohio, Arizona, California, Vermont.
-  3. Constitutional amendments tracked where the legislature refers them but our data has none (CO, CT, MA, MI, MT, RI, VT, AK).
+  3. Constitutional amendments tracked where the legislature refers them but our data has none (CO, CT, MA, MI, MT, RI, VT, AK). Done 2026-12-02 (CO, VT added; CT fixed; the others had them, none passed): see below.
   4. November's certified ballot results entered (Dec 8 and 15).
   **During sessions (January-May):**
   5. Floor calendars ("comes up for a vote soon"), most populous states that publish them readably first (37 states lack them).
@@ -97,10 +97,13 @@ in docs/hosting.md's launch checklist.
   2026-11-28). Since 2026-12-01 legiscan_light.py downloads datasets only on GitHub. Check on Dec 3 that the LegiScan job's
   Sunday datasets resume, and that TN, OK, ME, RI, VT, DC stay current meanwhile (master lists and getBill still work).
   Also reconcile queries: 22 more made on the owner's computer 2026-12-01 (Minnesota's older years), so 87 in all here.
-- **Constitutional amendments not tracked in some states** (found 2026-12-01 by the coverage chart): Colorado (concurrent
-  resolutions, SCR/HCR: 2024's Amendments G, H, I), Connecticut (2024's early-voting question, passed 2023) and possibly
-  others keep no amendment records, so their voters' results and the "Changing the constitution" steps can't show. Check
-  each state's converter for the resolutions that carry amendments and add them as the others do (tagged "const").
+- **Constitutional amendments not tracked in some states** (found 2026-12-01 by the coverage chart). **Done 2026-12-02**
+  (docs/features.md): Colorado's concurrent resolutions and Vermont's Proposals added, Connecticut's second adoptions
+  (HJ 1 of 2023) read; results entered for CO 2024 and VT 2026. Left: (1) Connecticut's 2024 Question 1 result (about
+  58% yes) needs an official figure: electionhistory.ct.gov draws it with scripts; enter "2023:HJ1" once read there.
+  (2) Colorado's first GitHub run after the merge reads the 21 resolutions of 2024-26 and their votes (check the counts:
+  9, 5, 7); 2023's (Amendments E, F, G, H) aren't in the window's download. (3) The coverage chart called AK, MA, MI, MT
+  and RI "Not tracked": they keep their amendments, none of which passed in 2023-26; the chart should say "none sent".
 - **D.C.'s and Vermont's "About this data" text still says LegiScan** (found 2026-12-01): both switched to their own
   legislatures' data on 2026-11-30 (D.C.'s LIMS, Vermont's API); update their how.html / about text.
 - **The money step, watch it live** (2026-11-30; states/ny/NOTES.md, states/ca/NOTES.md): New York's budget seasons first

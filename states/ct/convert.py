@@ -62,7 +62,7 @@ def titled(t):
     return t[:1].upper() + t[1:]
 
 
-AMENDMENT = re.compile(r"^RESOLUTION (?:PROPOSING (?:AN? )?(?:AMENDMENTS? TO THE (?:STATE )?CONSTITUTION|(?:STATE )?CONSTITUTIONAL AMENDMENTS?)"
+AMENDMENT = re.compile(r"^RESOLUTION (?:(?:PROPOSING|APPROVING) (?:AN? )?(?:AMENDMENTS? TO THE (?:STATE )?CONSTITUTION|(?:STATE )?CONSTITUTIONAL AMENDMENTS?)"
                        r"|AMENDING THE (?:STATE )?CONSTITUTION)\b", re.I)
 
 
@@ -74,7 +74,7 @@ def is_amendment(num, title):
 def amendment_subject(title):
     """ "RESOLUTION PROPOSING A STATE CONSTITUTIONAL AMENDMENT CONCERNING ENVIRONMENTAL RIGHTS." -> "environmental rights";
     "... CONSTITUTION TO MAKE REFERENCES ... GENDER-NEUTRAL." -> "to make references ... gender-neutral"."""
-    t = re.sub(r"^RESOLUTION (?:PROPOSING|AMENDING) (?:AN? |THE )?(?:AMENDMENTS? TO THE )?(?:STATE )?(?:CONSTITUTION(?:AL AMENDMENTS?)?(?: OF THE STATE)?)\s*",
+    t = re.sub(r"^RESOLUTION (?:PROPOSING|APPROVING|AMENDING) (?:AN? |THE )?(?:AMENDMENTS? TO THE )?(?:STATE )?(?:CONSTITUTION(?:AL AMENDMENTS?)?(?: OF THE STATE)?)\s*",
                "", title.strip(), flags=re.I)
     t = re.sub(r"^(?:CONCERNING|REGARDING|RELATING TO|RELATIVE TO)\s+(?:THE\s+)?", "", t, flags=re.I).rstrip(".").lower()
     return re.sub(r"\b(connecticut|yale)\b", lambda m: m.group(1).title(), t)

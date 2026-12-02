@@ -1,0 +1,4 @@
+{
+ "2025:SPR3": {"election": "2026-11-03", "result": "approved", "yes": 73.94, "source": "https://outside.vermont.gov/dept/sos/Elections_Division/election_info_resources/elections_results_data/2026_general_election_official_report_canvassing_committee_vermont_statewide_public_questions.pdf", "note": "Proposal 3 (right to collectively bargain): yes 215,707, no 76,044 (the canvassing committee's official report; 69.25% of all ballots counted, blanks included)"},
+ "2025:SPR4": {"election": "2026-11-03", "result": "approved", "yes": 78.6, "source": "https://outside.vermont.gov/dept/sos/Elections_Division/election_info_resources/elections_results_data/2026_general_election_official_report_canvassing_committee_vermont_statewide_public_questions.pdf", "note": "Proposal 4 (equality of rights): yes 230,396, no 62,737 (the canvassing committee's official report; 73.96% of all ballots counted, blanks included)"}
+}

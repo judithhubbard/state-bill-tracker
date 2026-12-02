@@ -374,8 +374,12 @@ const BillFacts = (() => {
   }
   // A bill number as people write it: "HB1005" -> "HB 1005". Maine's records are "HLD307"/"SLD307" (the house that has
   // the paper, then its LD number), shown "LD 307". (The one copy in the pages; issues_site.py's shown() writes the same
-  // in Python, and test/ports_check.js checks the two agree.)
-  const numText = (st, n) => { const s = String(n || "").replace(/^([A-Z]+)(\d)/, "$1 $2"); return st === "me" ? s.replace(/^[HS]LD /, "LD ") : s; };
+  // in Python, and test/ports_check.js checks the two agree.) Vermont's Proposals are "SPR3" (the Senate, where they
+  // start), shown "PR 3".
+  const numText = (st, n) => {
+    const s = String(n || "").replace(/^([A-Z]+)(\d)/, "$1 $2");
+    return st === "me" ? s.replace(/^[HS]LD /, "LD ") : st === "vt" ? s.replace(/^SPR /, "PR ") : s;
+  };
   return { make, words, nextStep, newsDay, isNew, ROUTINE, WEIGHT, weightOf, hash, runProfile, commPlain, commThe, pips, pipTip, oneHouse, numText };
 })();
 if (typeof module !== "undefined") module.exports = BillFacts;

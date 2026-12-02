@@ -86,3 +86,16 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   no letter in either 2025 journal: the Senate Journal of 2025 has no addendum (2024's has, with SB24-150), and the 2025
   special session's Senate Journal (2025b-senate-...) doesn't print it either. 2023 comes with GitHub's next run; 2026's
   journals weren't out on 2026-12-02 (both names 404; 2025's were published September 2025).
+- **Constitutional amendments (2026-12-02):** the concurrent resolutions (HCR, SCR) now come with the bills: fetch.py
+  reads the resolutions' list (measures[]=Resolution) and keeps HCR/SCR, and reads a finished year's list once more for
+  them ("resolutions": true in list.json). convert.py keeps those whose long title is "Submitting to the registered
+  electors of the state of Colorado an amendment to the Colorado constitution ..." (every one of 2024-26), tagged
+  "const", titled "Constitutional amendment: <short title>"; stage 3 once both presiding officers sign it (status
+  "Adopted"), never the governor's stages and not `ballot`. Floor votes: motion "Concurrent resolution" / "Cncrnt res"
+  on third reading. Counts (read 2026-12-02): 2024 9 (3 adopted: HCR24-1002 Amendment I, SCR24-002 Amendment K,
+  SCR24-003 Amendment J), 2025 5 (none adopted), 2026 7 (none adopted). 2024's Amendments E, F, G and H came from the 2023
+  session, which isn't downloaded. Rules (profile.js): two-thirds of each house's members, the next even-year general
+  election, 55% to pass except a repeal (Art. XIX, Sec. 2; Amendment 71). Voters' results of 2024 in
+  states/co/ballot_results.json from the Secretary of State's 2023-2024 Abstract of Votes Cast: I approved 68.34%, J
+  approved 64.33%, K rejected 44.85%. Also fixed then: Senate bills' links (`billUrl`) wrote "SB24-1", a 404; the site's
+  numbers have three digits ("SB24-001").

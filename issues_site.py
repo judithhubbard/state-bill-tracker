@@ -509,6 +509,8 @@ def shown(num, others=(), st=""):
     out = [re.sub(r"^([A-Z]+)(\d)", r"\1 \2", n) for n in [num, *others]]
     if st == "me":
         out = [re.sub(r"^[HS]LD ", "LD ", n) for n in out]
+    elif st == "vt":  # (a Proposal of amendment: "SPR3" is "PR 3")
+        out = [re.sub(r"^SPR ", "PR ", n) for n in out]
     return " / ".join(out)
 
 
