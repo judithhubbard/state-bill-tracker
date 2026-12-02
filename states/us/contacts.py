@@ -116,8 +116,12 @@ def build(session):
             hit = next((p for sid, p in people.items() if sid[0] == h and p["key"] == name_key(name)), None)
             if hit:
                 leaders[h] = {"name": hit["name"], "role": role}
+    # The day each member who took a seat after the Congress began did (a special election or appointment): build_data.py's
+    # joiners() counts their votes from then.
+    first = C.congress_dates(congress)[0]
+    joined = {sid: t["start"] for sid, (bid, t) in seats.items() if t["start"] > first}
     return {"session": session, "fetched": datetime.now(ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M"),
-            "people": people, "since": since, "senateCommittees": comms["S"], "assemblyCommittees": comms["H"],
+            "people": people, "since": since, "joined": joined, "senateCommittees": comms["S"], "assemblyCommittees": comms["H"],
             "leaders": leaders, "assemblyMembers": {}, "kept": []}
 
 

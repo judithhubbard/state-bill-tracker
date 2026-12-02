@@ -398,8 +398,16 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   (thankOutcome(): "It passed the General Assembly anyway, and I was glad the governor vetoed it.", "I was disappointed by the
   governor's veto.", "It became law, but I appreciate your vote.", "I'm glad it didn't pass."; "If it comes up for an override
   vote, please ..." only while one is still possible). Members who joined mid-session (profiles()' "start", their votes
-  before it not shown) no longer include a chamber's leader, a member who served before, or one a roll call named earlier:
-  Michigan's Speaker Matt Hall, who first sponsored a bill in June 2026, had his earlier votes left out.
+  before it not shown: tracker.html's voteOf()) are decided on evidence (build_data.py's joiners(), 2026-12-02): the day
+  the contacts give (Congress's "joined", states/us/contacts.py: the term's start), a seat the roll calls show filled
+  (seat_fills(): a house whose roll calls account for every member, its count rising from one held level to another;
+  only when the members who fit are no more than the seats filled), or a member who sponsored bills only in a two-year
+  session's second year and was never named on its first year's roll calls. Never a chamber's leader or a member who
+  sponsored bills the session before. Until then it was anyone whose first bill came after March 1: 631 members in 40
+  states on the live site (Michigan's Speaker Matt Hall, first bill June 2026, among them; his vote on HB4679 in January
+  wasn't shown); about 50 remain, special elections and appointments (the build's log lists them, "joined mid-session").
+  Not caught: a joiner whose seat the roll calls don't show empty and who fits neither rule (Washington, D.C.'s Trayon
+  White, expelled and re-elected in 2025: the at-large members who also fit the seat filled make it ambiguous).
 - **Identical House and Senate bills as one record (Virginia 2026-11-26; Texas, Maryland, Florida, Alabama 2026-11-29;
   Iowa, Washington, Missouri, Hawaii, Kansas, South Carolina, Mississippi, Kentucky, Indiana, West Virginia 2026-11-30;
   Wisconsin, Illinois 2026-12-01; Massachusetts 2026-12-02):**

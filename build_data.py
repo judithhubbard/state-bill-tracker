@@ -1410,8 +1410,10 @@ def save_compare(out):
         json.dump({**out, "chart": chart}, f, separators=(",", ":"), ensure_ascii=False)
 
 
-def profiles(session, recs, legs, party_of):
-    """Each sitting legislator's numbers this session, and the median for their party in their house."""
+def profiles(session, recs, legs, party_of, prev_recs=None, joined=None):
+    """Each sitting legislator's numbers this session, and the median for their party in their house. prev_recs: the
+    session before's records (who sponsored bills then); joined: the contacts' {seat: day} for members who took their
+    seats after the session began, where the source gives it (Congress's)."""
     if not legs:
         return {}, {}
     resolve = assembly_resolver(session)
@@ -1426,7 +1428,7 @@ def profiles(session, recs, legs, party_of):
         return seat if seat in by_seat else match(house, v["sponsor"], v.get("district"))
     stats = {L["id"]: {"sponsored": 0, "floor": 0, "passedHouse": 0, "both": 0, "laws": 0, "lawsLocal": 0,
                        "otherParty": 0, "floorVotes": 0, "missed": 0, "comms": {}} for L in legs}
-    first_bill, votes_seen, first_named = {}, [], {}
+    first_bill, votes_seen, named_days, totals = {}, [], defaultdict(set), []
     for r in recs:
         got = reached(r)
         local = narrow_bill(r) or bool(CEREMONIAL.search(r["title"] or ""))
@@ -1460,35 +1462,46 @@ def profiles(session, recs, legs, party_of):
         for h, kind, comm, date, y, n, ny, *_ in r["votes"]:
             if kind != "F":
                 continue
-            absent = set()
+            absent, day = set(), str(date)[:10]
             for m, code in ny:
                 if isinstance(m, str):
                     # Members named by seat already ("A:12a").
-                    if m in stats:
-                        first_named[m] = min(first_named.get(m, "9999"), str(date)[:10])
-                    if code in ("E", "A") and m in stats:
-                        absent.add(m)
-                    continue
-                mh, who = m
-                if code in ("E", "A"):
+                    seat = m
+                else:
+                    mh, who = m
                     d = who if mh == "S" else resolve(who)
-                    if d:
-                        absent.add(f"{mh}:{d}")
-            votes_seen.append((h, date, absent))
-    # Members who joined during the session: count only votes from their first bill on. Not a member who served before the
-    # session (their contacts' "since"), a chamber's leader (chosen on the first day) or one a roll call named earlier: a
-    # Speaker sponsors few bills (Michigan's Matt Hall, first sponsor of one in June 2026, had his earlier votes left out:
-    # 2026-12-02, the owner asked how he voted on HB4679).
-    late = f"{session}-03-01"
-    since = {L["id"]: L.get("since") for L in legs}
+                    seat = f"{mh}:{d}" if d else None
+                if seat in stats:
+                    named_days[seat].add(day)
+                    if code in ("E", "A"):
+                        absent.add(seat)
+            votes_seen.append((h, day, absent))
+            # The roll call's count of members: yes, no and everyone it names otherwise (joiners()).
+            totals.append((h, day, (y or 0) + (n or 0) + sum(1 for _, code in ny if code != "N")))
+    # Members who joined during the session: count only the votes taken since (and the page shows none before: tracker.html's
+    # voteOf()). Until 2026-12-02 that was anyone whose first bill came after March 1 (Michigan's Speaker Matt Hall, first
+    # sponsor of one in June 2026, lost every earlier vote: 631 members in 40 states on the live site); now only on evidence
+    # (joiners()).
     leaders = {f"{h}:{name_key(who[0])}" for h, who in (getattr(P, "LEADERS", {}) or {}).items() if who}
-    for seat, d in first_bill.items():
-        d = min(d, first_named.get(seat, "9999"))
-        if d >= late and not (since.get(seat) and since[seat] < session) and f"{seat[0]}:{name_key(by_seat[seat]['name'])}" not in leaders:
-            stats[seat]["start"] = d
+    leaders = {k for k in stats if f"{k[0]}:{name_key(by_seat[k]['name'])}" in leaders}
+    before = set()
+    for r in prev_recs or []:
+        for v in r["vers"]:
+            words = name_key(v.get("sponsor") or "").split()
+            if words:
+                before.add((v["p"][0], words[-1]))
+    # (And members the contacts say served before the session: their "since", Virginia's and New Jersey's.)
+    incumbents = {k for k in stats if (k[0], last_of[k]) in before or (by_seat[k].get("since") or session) < session}
+    start = joiners(stats, first_bill, named_days, totals, leaders | incumbents, joined, session)
+    for seat, d in start.items():
+        stats[seat]["start"] = d
+    # (In the build's log, to read over: a member here who sat from the start loses every earlier vote on their page.)
+    if start:
+        print(f"   joined mid-session ({len(start)}): " + "; ".join(f"{by_seat[k]['name']} ({k}) {d}" for k, d in sorted(start.items())),
+              file=sys.stderr)
     for h, date, absent in votes_seen:
         for seat in stats:
-            if seat[0] == h and (first_bill.get(seat, "") < late or date >= first_bill[seat]):
+            if seat[0] == h and date >= start.get(seat, ""):
                 stats[seat]["floorVotes"] += 1
                 stats[seat]["missed"] += seat in absent
     groups = defaultdict(list)
@@ -1510,6 +1523,65 @@ def profiles(session, recs, legs, party_of):
     for st in stats.values():
         st["comms"] = sorted(([k] + v for k, v in st["comms"].items()), key=lambda c: -c[1])
     return stats, peers
+
+
+def seat_fills(totals, held=3):
+    """[(house, day, members counted)] of floor roll calls -> {house: [(first day empty, last day empty, day filled,
+    seats filled)]}. Where a house's roll calls account for every member (yes, no and each member named otherwise add up
+    to the same count day after day: on 80% of voting days the same as the day before), a day the count rises to a level
+    held on `held` voting days or more from a lower one held as long: seats empty from the lower level's first day to the
+    last voting day before the rise (the member may have been sworn in during a recess between them)."""
+    by = defaultdict(lambda: defaultdict(int))
+    for h, day, t in totals:
+        by[h][day] = max(by[h][day], t)
+    out = {}
+    for h, days in by.items():
+        xs = sorted(days.items())
+        if len(xs) < 2 * held or sum(a[1] == b[1] for a, b in zip(xs, xs[1:])) < 0.8 * (len(xs) - 1):
+            continue
+        runs = []  # [first day, count, voting days]
+        for day, t in xs:
+            if runs and runs[-1][1] == t:
+                runs[-1][2] += 1
+            else:
+                runs.append([day, t, 1])
+        held_runs = [r for r in runs if r[2] >= held]
+        out[h] = [(a[0], max(d for d, _ in xs if d < b[0]), b[0], b[1] - a[1]) for a, b in zip(held_runs, held_runs[1:]) if b[1] > a[1]]
+    return out
+
+
+def joiners(seats, first_bill, named_days, totals, sitting=(), joined=None, session=None):
+    """{seat: day} for members seated after the session began. The contacts' days where the source gives them (`joined`:
+    Congress's). Otherwise only on the roll calls' evidence (seat_fills()): a seat filled whose member sponsored no bill
+    while seats were empty or before, wasn't named on a roll call then, isn't the chamber's leader and sponsored no
+    bills in that house the session before (`sitting`). Where more members fit than seats were filled, the evidence can't
+    say who joined, and no one is cut: a quiet member's votes hidden would be wrong too (Delaware's Senate, 2025: the two
+    seats filled on March 11 fit Daniel Cruce and Ray Seigfried, elected February 15, and no one else)."""
+    if joined is not None:
+        return {k: d for k, d in joined.items() if k in seats}
+    out = {}
+    for h, found in seat_fills(totals).items():
+        for empty, last, day, n in found:
+            fits = [k for k in seats if k[0] == h and k not in out and k not in sitting and first_bill.get(k, "9999") > last
+                    and not any(empty <= d <= last for d in named_days.get(k, ()))]
+            if len(fits) <= n:
+                out.update((k, min(day, first_bill.get(k, day))) for k in fits)
+    # Between a two-year session's years (an appointment or a special election while the Legislature was out, so no roll
+    # call shows the seat empty): a member who sponsored bills only in the second year, never named on a roll call in the
+    # first though their house's roll calls named members on 20 days or more, and who sat in neither the session before
+    # nor as a leader: from their first sign in the second year (Hawaii's Joe Gedeon, Daisy Hartsfield and Rachele
+    # Lamosao, appointed for 2026; Michigan's Senator Chedrick Greene, elected in 2026).
+    if session and getattr(P, "YEARS", 2) >= 2:
+        y1, y2 = str(session), str(session + 1)
+        days_y1 = defaultdict(set)  # house -> first-year days its roll calls named a member
+        for k, days in named_days.items():
+            days_y1[k[0]] |= {day for day in days if day[:4] == y1}
+        for k in seats:
+            if k in out or k in sitting or (first_bill.get(k) or "")[:4] != y2 or len(days_y1[k[0]]) < 20:
+                continue
+            if not any(day[:4] == y1 for day in named_days.get(k, ())):
+                out[k] = min([first_bill[k]] + [day for day in named_days.get(k, ()) if day[:4] == y2])
+    return out
 
 
 _PEOPLE_NOW = {}
@@ -3347,7 +3419,13 @@ def compute(prev=None):
                                 and (r.get("vetoMemo") or {}).get("kind") in (None, "absolute")]
             # Legislators' numbers leave out Illinois's shell bills, like the statistics.
             real, real_done = [r for r in recs if not r.get("shell")], without_shells(done, {s: {} for s in done})[0]
-            data["profiles"], data["peers"] = profiles(session, real, data["legislators"], party_of)
+            # (The session before's sponsors: members who sat then weren't seated mid-session. Congress's contacts give
+            # the day each member took a seat after the session began, "joined".)
+            prior = max((s for s in done if s < session), default=None)
+            cpath = os.path.join(P.DATA, f"contacts_{session}.json")
+            joined = json.load(open(cpath)).get("joined") if os.path.exists(cpath) else None
+            data["profiles"], data["peers"] = profiles(session, real, data["legislators"], party_of,
+                                                       [r for r in done[prior][0] if not r.get("shell")] if prior else None, joined)
             data["networkSince"] = network_since(real_done, data["legislators"])
             # Without legislators the site would lose every legislator page and contact; stop
             # so yesterday's site stays up rather than publishing a broken one.
