@@ -93,11 +93,14 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   "const", titled "Constitutional amendment: <short title>"; stage 3 once both presiding officers sign it (status
   "Adopted"), never the governor's stages and not `ballot`. Floor votes: motion "Concurrent resolution" / "Cncrnt res"
   on third reading. Counts (read 2026-12-02): 2024 9 (3 adopted: HCR24-1002 Amendment I, SCR24-002 Amendment K,
-  SCR24-003 Amendment J), 2025 5 (none adopted), 2026 7 (none adopted). 2024's Amendments E, F, G and H came from the 2023
-  session, which isn't downloaded. Rules (profile.js): two-thirds of each house's members, the next even-year general
+  SCR24-003 Amendment J), 2025 5 (none adopted), 2026 7 (none adopted). 2024's Amendments G and H came from the 2023
+  session (on GitHub's copy and the live 2023 page: HCR23-1001 to 1005, two adopted; E and F were 2022's ballot, not
+  2024's). Rules (profile.js): two-thirds of each house's members, the next even-year general
   election, 55% to pass except a repeal (Art. XIX, Sec. 2; Amendment 71). Voters' results of 2024 in
   states/co/ballot_results.json from the Secretary of State's 2023-2024 Abstract of Votes Cast: I approved 68.34%, J
-  approved 64.33%, K rejected 44.85%. Also fixed then: Senate bills' links (`billUrl`) wrote "SB24-1", a 404; the site's
+  approved 64.33%, K rejected 44.85%; and (2026-12-02) 2023's HCR23-1001, Amendment H (judicial discipline), approved
+  73.05% (2,150,820 to 793,642), and HCR23-1002, Amendment G (veterans' property tax exemption), approved 73.13% (2,212,022
+  to 812,638). That is every legislatively referred amendment of the 2024 ballot (G-K; 79 and 80 were initiatives). Also fixed then: Senate bills' links (`billUrl`) wrote "SB24-1", a 404; the site's
   numbers have three digits ("SB24-001").
 - **Floor calendars (2026-12-02; fetch.py's `floor_calendars()`, convert.py's `agendas()`).** The owner's decision
   2026-12-02: the calendars at /agenda/floor/ may be read, though robots.txt bars /house/calendar and /senate/calendar
