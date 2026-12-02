@@ -12,6 +12,7 @@ mentions sending one, add it here the same day. (Filled in 2026-11-30 from the s
 | Tennessee | Vinay Dattu, Director, Office of Legislative Information Systems | bill status pages and the weekly committee schedule (wapp.capitol.tn.gov) | yes (day not in the transcripts; likely 2026-11-24) | none recorded |
 | Utah | le.utah.gov (OLRGC) | floor roll calls (svotes.jsp) or an API/bulk file | 2026-11-24 (with Illinois and Arizona) | none recorded |
 | Rhode Island | publicinfo@rilegislature.gov (Legislative Press and Public Information Bureau), for Nicholas Budano, Legislative Data Systems | status.rilegislature.gov bill status and agendas | 2026-11-30 | none yet |
+| Rhode Island (Governor) | the contact form at governor.ri.gov/contact ("General Comments or Concerns") | post the veto transmittal letters on governor.ri.gov (now on files.constantcontact.com, robots refuses) | 2026-12-02 | |
 | Oklahoma | Julia Ngo, IT Director, Legislative Service Bureau | bill status, summaries, agendas | 2026-11-24 | none recorded. (Older texts 2015-2022 weren't in it: a follow-up could add them.) |
 | D.C. | LIMS developer key sign-up | an API key | 2026-11-24 (first key); again 2026-11-30 | no email needed: a key issued for the public API is permission (the owner, 2026-11-24). The 2026-11-30 key replaced the first in ~/.dc_lims_key and DC_LIMS_KEY; both tested 200. D.C. built from LIMS since 2026-11-25; LegiScan downloads for D.C. stopped 2026-11-30 |
 | Hawaii | the Senate IT help desk (GLPI ticket system; the owner was given a login 2026-11-24) | capitol.hawaii.gov bill records | 2026-11-24, filed as a ticket | 2026-12-01, Travis Morita: "You are welcome to use data.capitol.hawaii.gov for automated access and web scraping; it is actually our dedicated mirror and preferred location for that purpose", and a public REST API in beta, data.capitol.hawaii.gov/api (states/hi/NOTES.md) |
@@ -82,7 +83,7 @@ Permission to download veto proclamations (statebilltracker.org)
 > [your name]
 > statebilltracker.org · statebilltracker@gmail.com
 
-**Rhode Island: the Governor's Office.** To: the contact form at governor.ri.gov/contact (no general email published; the site refuses programs); 82 Smith Street, Providence, RI 02903, (401) 222-2080. Subject:
+**Rhode Island: the Governor's Office (sent 2026-12-02 by the owner, through the contact form).** To: the contact form at governor.ri.gov/contact (no general email published; the site refuses programs); 82 Smith Street, Providence, RI 02903, (401) 222-2080. Subject:
 Permission to use Governor McKee's veto letters (statebilltracker.org)
 
 > Hello,
