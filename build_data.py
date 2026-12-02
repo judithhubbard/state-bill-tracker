@@ -829,6 +829,29 @@ def reached(r):
     }
 
 
+# Bills whose contents became law inside a larger bill ({id(record)}, part_of()'s, filled by compute()): the odds chart's
+# third ending (2026-12-01).
+INSIDE_REC = set()
+# The sessions (cycles, with STAT_CYCLE) whose records say which bills did: every full session, and a light one whose file
+# carries `partOf` (states/light.py's mark_part_of()); filled by compute(). insights()' insideBy counts only these.
+INSIDE_SESSIONS = set()
+
+
+def odds_points(r, got):
+    """The odds chart's points a bill reached ({point: True}), as insights() and write_compare() count them. A bill whose
+    contents became law inside a larger bill also counts under "in:<the last step it reached>" (intro, floor, house, both),
+    [bills, 0]: the chart's "Became law inside a larger bill", flowing from where it stopped (sankey.js). Only bills that
+    stopped short of the governor (part_of() marks no others)."""
+    points = {"intro": True, "floor": got["floor"], "passS": got["passS"], "passA": got["passA"], "both": got["both"],
+              "house": got["passS"] or got["passA"], "vetoed": r["stage"] == 6,
+              # Vetoed, then the veto overridden: a law, but the governor said no.
+              "overridden": r["stage"] == 5 and bool(r["keyDates"][6])}
+    if id(r) in INSIDE_REC and not got["law"]:
+        last = "both" if got["both"] else "house" if points["house"] else "floor" if got["floor"] else "intro"
+        points["in:" + last] = True
+    return points
+
+
 def without_shells(loaded, hist):
     """Illinois's shell bills (placeholders never rewritten into real bills) left out of the statistics, with each
     session's history renumbered to match."""
@@ -965,19 +988,28 @@ def insights(loaded, hist, current):
 
     # What usually happens next: of bills that reached each point, how many became law.
     odds = {t: defaultdict(lambda: [0, 0]) for t in topics}
+    # Per session whose records say which bills became law inside a larger bill (all but the light history's): of the bills
+    # that reached each point, how many did ({t: {session: {point: [bills, inside]}}}), so the headline and "Once a bill
+    # gets this far" can give that share over those sessions alone (2026-12-01, the owner: never mix years).
+    inside_by = {t: defaultdict(lambda: defaultdict(lambda: [0, 0])) for t in topics}
     for s in past:
         for r in loaded[s][0]:
             got = reached(r)
-            points = {"intro": True, "floor": got["floor"], "passS": got["passS"], "passA": got["passA"], "both": got["both"],
-                      "house": got["passS"] or got["passA"], "vetoed": r["stage"] == 6,
-                      # Vetoed, then the veto overridden: a law, but the governor said no.
-                      "overridden": r["stage"] == 5 and bool(r["keyDates"][6])}
+            points = odds_points(r, got)
+            inside = any(p.startswith("in:") for p in points)
             for t in topics:
                 if has(r, t):
                     for p, ok in points.items():
                         if ok:
                             odds[t][p][0] += 1
                             odds[t][p][1] += got["law"]
+                            if s in INSIDE_SESSIONS and not p.startswith("in:"):
+                                c = inside_by[t][s][p]
+                                c[0] += 1
+                                c[1] += inside
+    # (Only topics with such bills: the stats part stays as it was elsewhere.)
+    inside_by = {t: {s: dict(v) for s, v in d.items()} for t, d in inside_by.items()
+                 if any(c[1] for v in d.values() for c in v.values())}
 
     # Timing: how much floor action comes at the very end of each year's session.
     timing = []
@@ -1243,6 +1275,7 @@ def insights(loaded, hist, current):
         "pastKind": past_kind if past_kind and all(P.session_kind(s) == past_kind for s in past) else "",
         "committees": {"current": committee_table([current], minimum=False), "past": committee_table(past, minimum=False)},
         "odds": {t: dict(v) for t, v in odds.items()},
+        **({"insideBy": inside_by} if inside_by else {}),
         "steps": steps,
         "timing": timing,
         "lateSigning": [late_sign, len(signed)],
@@ -1321,9 +1354,7 @@ def write_compare(done, hist, current, insight):
                 left["narrow"] += 1
                 continue
             got = reached(r)
-            points = {"intro": True, "floor": got["floor"], "passS": got["passS"], "passA": got["passA"], "both": got["both"],
-                      "house": got["passS"] or got["passA"], "vetoed": r["stage"] == 6,
-                      "overridden": r["stage"] == 5 and bool(r["keyDates"][6])}
+            points = odds_points(r, got)
             for p, ok in points.items():
                 if ok:
                     check[(s, p)][0] += 1
@@ -3050,8 +3081,11 @@ def compute(prev=None):
     for s, recs_ in [(s, done[s][0]) for s in done] + [(s, light[s][0]) for s in light]:
         idx_ = {n: j for j, r in enumerate(recs_) for n in reversed(r["nums"])}
         for i, v in (inside_of[s] if s in done else light_inside[s]).items():
+            INSIDE_REC.add(id(recs_[i]))  # (the odds chart's third ending, odds_points())
             if v[0] in idx_:
                 OMNI_REC[id(recs_[i])] = set(recs_[idx_[v[0]]]["comms"])
+    INSIDE_SESSIONS.update(cyc(s) for s in done)
+    INSIDE_SESSIONS.update(cyc(s) for s in light if light_inside[s])
     summary = {s: outcomes(sdone[s][0], inside_of[s] if s in done else light_inside.get(s, ())) for s in sdone}
     if CYCLE:
         LIGHT.update({cyc(s) for s in light if all(cyc(x) != cyc(s) for x in done)})
