@@ -32,6 +32,11 @@ function drawSankey(odds, fate, cfate, o) {
   // design). Each exit counts only the bills that ended there. (Bills that passed but became law inside a larger bill,
   // IN[L3], aren't drawn: a branch from the passed step down to the ending would cross the labels between.)
   const IN = UNI ? [n("in:intro"), n("in:floor") + n("in:house"), n("in:both")] : [n("in:intro"), n("in:floor"), n("in:house"), n("in:both")];
+  // A later step's branch is drawn only where it's at least 4 units thick, so it reads as a flow; a thinner one joins the
+  // first step's route, one combined branch (2026-12-02, the owner: Virginia's, Minnesota's, DC's and Michigan's 2-unit
+  // branches looked like stray lines). DRAWN: the bills each step's branch carries; the ending counts them all.
+  const THIN = 4, DRAWN = IN.slice(0, L3).map((v, i) => (i && v * k < THIN ? 0 : v));
+  DRAWN[0] += IN.slice(1, L3).reduce((a, v, i) => a + v - DRAWN[i + 1], 0);
   const tIn = (v) => (v ? Math.max(v * k, 2) : 0);
   const branches = [];  // {x0, s0: its top at the step, t: its width, xe: the next column, where it reaches the ribbon, n}
   let lowest = 0;       // the lowest point of everything drawn above the ribbon
@@ -63,13 +68,15 @@ function drawSankey(odds, fate, cfate, o) {
   const split = (x, hUp, upper, lower) => { const y1 = top + Math.max(hUp / 2 + 4, 12), y2 = Math.max(top + hUp + 16, y1 + 15);
     return `<text class="sk-p" x="${x}" y="${y1}">${upper}</text><text class="sk-p" x="${x}" y="${y2}">${lower}</text>`; };
   for (let i = 0; i <= L3; i++) {
-    g += `<rect class="sk-node" x="${xs[i]}" y="${top}" width="${nodeW}" height="${h(N[i])}"/>`;
+    // (The first step's node reaches down to its branch's foot, which bills joined from later steps can put a little lower.)
+    const foot = i ? 0 : h(N[1]) + h(N[0] - N[1] - IN[0]) + tIn(DRAWN[0]);
+    g += `<rect class="sk-node" x="${xs[i]}" y="${top}" width="${nodeW}" height="${Math.max(h(N[i]), foot)}"/>`;
     if (NAR) labels += [...stepLines[i], num(N[i])].map((l, j, a) => `<text class="sk-l${j < a.length - 1 ? " sk-b" : ""}" x="${xs[i]}" y="${top - 8 - (a.length - 1 - j) * 14}">${l}</text>`).join("");
     else labels += `<text class="sk-l" x="${xs[i]}" y="${top - 10}"><tspan class="sk-b">${STEPS[i]}</tspan> ${num(N[i])}</text>`;
     if (i === L3) break;
     g += band(xs[i] + nodeW, top, top + h(N[i + 1]), xs[i + 1], top, top + h(N[i + 1]), "sk-go");
     // On each band: the share of the bills at this step that went this way.
-    const ti = tIn(IN[i]), out = N[i] - N[i + 1] - IN[i], ex = xs[i + 1];
+    const ti = tIn(DRAWN[i]), out = N[i] - N[i + 1] - IN[i], ex = xs[i + 1];
     const s0 = top + h(N[i + 1]) + h(out);  // where its omnibus branch leaves, under the exit's band
     {
       // The shares at the split; the exit's is kept off the green branch under it (just below where it leaves).
@@ -89,9 +96,9 @@ function drawSankey(odds, fate, cfate, o) {
     g += band(xs[i] + nodeW, top + h(N[i + 1]), top + h(N[i + 1]) + h(out), ex, exitTop, exitTop + h(out), "sk-out");
     if (ti) {
       // (The grey exit band's own curve, so a later branch can run along just under it: band() with these ends.)
-      branches.push({ x0: xs[i] + nodeW, s0, t: ti, xe: ex, n: IN[i], i, eb: exitTop + h(out) });
+      branches.push({ x0: xs[i] + nodeW, s0, t: ti, xe: ex, n: DRAWN[i], i, eb: exitTop + h(out) });
       // Its share, as on the other bands, where the band is thick enough to hold it (else the ending carries the number).
-      if (ti >= 13) labels += `<text class="sk-p" x="${xs[i] + nodeW + (NAR ? 4 : 6)}" y="${s0 + ti / 2 + 4}">${pct(IN[i], N[i])}</text>`;
+      if (ti >= 13) labels += `<text class="sk-p" x="${xs[i] + nodeW + (NAR ? 4 : 6)}" y="${s0 + ti / 2 + 4}">${pct(DRAWN[i], N[i])}</text>`;
     }
     const [name, key] = EXITS[i];
     if (i === 0 && cfate && !exits) {
@@ -108,9 +115,12 @@ function drawSankey(odds, fate, cfate, o) {
         labels += label(ex + nodeW + 8, exitTop + 11, [named(name, key), `${num(out)} · ${pct(out)} of bills`]);
         // (Where a later omnibus branch has to run past this label (Virginia, West Virginia), its parts wrap to end before
         // the next column, so the branch can descend there; elsewhere one line each, as before.)
-        const room = IN.slice(1, L3).some(Boolean), maxCh = room ? Math.floor((xs[i + 2] - 26 - (ex + nodeW + 22)) / 5.7) : 99;
+        const room = DRAWN.slice(1).some(Boolean), maxCh = room ? Math.floor((xs[i + 2] - 26 - (ex + nodeW + 22)) / 5.7) : 99;
         let yy = exitTop + 58, widest = 0;
         labels += PARTS.map(([pk, pl, cls]) => { const [cn] = cfate[pk] || [0], ls = wrap(`${pl} ${partShare(cn)}`, maxCh);
+          // (Never the share alone on its line: "Passed by indefinitely" / "11%" becomes "Passed by" / "indefinitely 11%".)
+          if (ls.length > 1 && ls[ls.length - 1] === partShare(cn)) { const prev = ls[ls.length - 2].split(" ");
+            if (prev.length > 1) { ls[ls.length - 1] = `${prev.pop()} ${ls[ls.length - 1]}`; ls[ls.length - 2] = prev.join(" "); } }
           widest = Math.max(widest, ...ls.map((l) => l.length));
           const out_ = `<rect class="${cls}" x="${ex + nodeW + 8}" y="${yy - 8}" width="9" height="9"/>` + ls.map((l, j) => `<text class="sk-l" x="${ex + nodeW + 22}" y="${yy + j * 14}">${l}</text>`).join("");
           yy += 14 * (ls.length - 1) + 17;
