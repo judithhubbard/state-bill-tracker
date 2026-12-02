@@ -23,6 +23,8 @@ are numbered for it):
 - The joint standing committees (api.wyoleg.gov /v1/Committee/List/<year>/J and /M, then /v1/Committee/Detail/<year>/
   <J09> for each): each has a House and a Senate side, which sit as that house's standing committee during the session
   ("H09 - Minerals"), with each member's chamber and chair. Into committees.json.
+- Possible identical House and Senate bills' introduced PDFs (states/wy/twintext.py: House and Senate bills whose catch
+  or official titles match, about 30 a year), read once each and kept as hashes in twins.json.
 A finished year's members and committees are read once. data/wy/incomplete says "running" during a run and lists what
 was never downloaded after it (a failed refresh keeps the last copy); it is removed when nothing is missing.
 Usage: python3 states/wy/fetch.py [year]   (default: every year above; a single year leaves the marker alone)
@@ -326,6 +328,11 @@ def main():
             veto_letters(year, folder)
         except Exception as e:  # never holds Wyoming back
             print(f"{year}: veto letters: failed ({type(e).__name__})", flush=True)
+    try:  # possible identical House and Senate bills' introduced texts (states/wy/twintext.py); never holds Wyoming back
+        from states.wy import twintext
+        twintext.fetch(READ, get_pdf)
+    except Exception as e:
+        print(f"possible twins' texts: failed ({type(e).__name__})", flush=True)
     if not ONLY:
         try:
             agendas(YEAR)  # never holds Wyoming back

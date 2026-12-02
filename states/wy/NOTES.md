@@ -52,3 +52,22 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   reading came on the predicted day: 2024 287 of 289 (99%), 2025 442 of 470 (94%), 2026 225 of 232 (97%; House 94%, Senate
   99%); the rest came later, none earlier or never. FLOOR_TODAY=2026-02-18: 23 bills. Watch `scheduledActions` and
   /chamberDisplay in January 2027: a real calendar would replace this.
+- **Identical House and Senate bills as one record (2026-12-02):** the API names no companion, but bills are filed twice:
+  an interim committee's bill introduced again, word for word, by a member in the other house (in a budget session often
+  after the committee's copy failed introduction), and the Joint Appropriations Committee's budget bill in both houses
+  (HB 1 and SF 1). The Legislative Service Office marks the second with "-2" on its catch title ("Behavioral health
+  redesign amendments-2.", SF 115 of 2024, the Labor committee's HB 5). Titles alone won't do: "Probate code revisions"
+  (HB 330 / SF 104 of 2025) and "Second Amendment Protection Act-amendments" (HB 303 / SF 196 of 2025) are different bills.
+  `twins()` in convert.py: states/twins.py's `same_words()` (its new `kind` argument: a House Bill pairs with a Senate
+  File) on each bill's whole text as introduced: states/wy/twintext.py (run by fetch.py, about 30 PDFs a year, a second
+  apart) reads the introduced PDF of each possible twin (a House and a Senate bill whose catch titles without the "-2", or
+  official titles, are the same) and keeps a hash of its words from "A BILL for" on in data/wy/<year>/twins.json: the
+  heading (number, catch title, sponsors), running heads, the LSO draft number, "CORRECTED COPY" and bare one- and
+  two-digit numbers (line and page numbers, which move when a quoted block wraps differently: HB 296 / SF 174 of 2025)
+  left out, counted as a bag of words (pdftotext orders the budget bills' tables differently from one PDF to the next).
+  The only two with that text, within 120 days (committee bills are filed from November).
+  - Pairs (all possible twins read here 2026-12-02, 75 PDFs): 2024 7, 2025 7, 2026 6, every one read: the same text, the
+    same proposal; none where both reached the governor with different results. Left apart for a word or two: HB 67 /
+    SF 40 of 2024 ("or employee"), HB 206 / SF 125 of 2024, HB 215 / SF 184 of 2025 ("or by"), HB 289 / SF 89 of 2025
+    (effective 2026 or 2025), HB 94 / SF 108 of 2026; and three ARPA bills of 2024 with one Senate file (HB 217 is SF 132's
+    copy; HB 118 and HB 191 differ). 2023's possible twins are read on GitHub's runs.
