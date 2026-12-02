@@ -211,9 +211,9 @@ def summary_text(s):
 
 # ---- Members ----
 
-def house_members(session):
-    """The year's representatives: district -> {name, party, ...} (house/members/<001>.xml)."""
-    key = (session, "hm")
+def _house_member_files(session):
+    """The year's member files as they are: district -> {name, party, ...} (house/members/<001>.xml)."""
+    key = (session, "hmf")
     if key not in _CACHE:
         out = {}
         d = os.path.join(folder(session), "house", "members")
@@ -235,8 +235,35 @@ def house_members(session):
                 "counties": [(c.text or "").strip() for c in ri.iter("CountyName")],
                 "committees": [((c.findtext("CommitteeName") or "").strip(), (c.findtext("CommitteePosition") or "").strip())
                                for c in ri.iter("Committee")]}
-        if not out and session - 1 in sessions():
-            out = house_members(session - 1)  # next year's prefiled bills, before its member files exist
+        _CACHE[key] = out
+    return _CACHE[key]
+
+
+def house_members(session):
+    """The year's representatives: district -> {name, party, phone, email, office, ...}. Next year's prefiled bills use
+    this year's members until next year's files are downloaded. The House drops the Capitol phone, email and office from
+    a year's member files once the next year's are up (2026's by 2026-12-02, once 2027's prefiling had begun: every
+    representative of 2026 then had no phone or email). In the year in office and the next, a member whose file has none
+    takes them from the same member's file (same district and last name: "Jamie" in 2025, "Jamie Ray" Gragg in 2026)
+    of the nearest other year that has them, the next year's first. Past years keep their files as they are (a member who has left no longer has that phone)."""
+    key = (session, "hm")
+    if key not in _CACHE:
+        out = {d: dict(m) for d, m in _house_member_files(session).items()}
+        before = _house_member_files(session - 1) if session - 1 in sessions() else {}
+        if len(out) < 0.9 * len(before):
+            # (Next year's files not yet downloaded, or only some of them, 20 seconds apart: the rest from this year's.)
+            out = {**{d: dict(m) for d, m in before.items()}, **out}
+        others = sorted((y for y in sessions() if y != session), key=lambda y: (abs(y - session), y < session)) \
+            if session >= datetime.now(ZoneInfo(P.TIMEZONE)).year else []
+        for d, m in out.items():
+            if m["phone"] or m["email"]:
+                continue
+            for y in others:
+                o = _house_member_files(y).get(d)
+                if o and (o["phone"] or o["email"]) and norm(o["last"]) == norm(m["last"]):
+                    m.update(phone=o["phone"], email=o["email"], office=m["office"] or o["office"])
+                    STATS["house members' contacts from another year"] += 1
+                    break
         _CACHE[key] = out
     return _CACHE[key]
 
@@ -749,6 +776,7 @@ class Walk:
         self.steps = []
         self.passed, self.changed = set(), set()
         self.reported = set()
+        self.voted, self.pending = set(), {}
         self.tafp = self.sent = self.law = self.vetoed = self.items = self.nosign = self.to_sos = self.overridden = False
         self.combined = ""
         self.withdrawn = False
@@ -785,6 +813,7 @@ class Walk:
         self.comm[h] = c
         self.place = "committee"
         self.refs.append((h, c))
+        self.pending.pop(h, None)
         if not GATE_COMMS.match(c) and self.first_comm[h] is None:
             self.first_comm[h] = c
         if how == "ref":
@@ -792,16 +821,38 @@ class Walk:
         else:
             self.add(d, h, f"Sent back to committee: the {c} Committee", "recommitted")
 
+    def vote_do_pass(self, d, h, sub=False, consent=False):
+        """A committee's vote to report the bill ("Voted Do Pass (H)", "SCS Voted Do Pass S Education Committee"): a
+        step of its own on the vote's day, and a committee approval (commFate, firstComms), whether or not the report
+        follows ("Reported Do Pass", days later, or never: about 160 Senate and 50-250 House votes a year weren't
+        reported, and until 2026-12-02 their bills showed no committee action at all). The bill stays in committee until
+        it's reported. A report that follows adds its tally to this line (report())."""
+        c = self.comm.get(h)
+        self.voted.add(h)
+        self.add(d, h, self.do_pass_line(c, sub, consent), "voted")
+        self.pending[h] = (len(self.steps) - 1, c, d)
+
+    @staticmethod
+    def do_pass_line(c, sub, consent, tally=None):
+        what = " (with a committee substitute)" if sub else ""
+        to = " for the consent calendar" if consent else ""
+        return f"The {c + ' ' if c else ''}Committee voted do pass{what}{to}" + (f", {tally[0]}-{tally[1]}" if tally else "")
+
     def report(self, d, h, sub, consent, tally=None):
         c = self.comm.get(h)
         self.reported.add(h)
         self.place = "floor"
-        what = " (with a committee substitute)" if sub else ""
-        to = " for the consent calendar" if consent else ""
+        pend = self.pending.pop(h, None)
+        vday = d
         self.add(d, h, "REPORTED", "reported")
-        self.add(d, h, f"The {c + ' ' if c else ''}Committee voted do pass{what}{to}" + (f", {tally[0]}-{tally[1]}" if tally else ""), "report")
+        if pend and pend[1] == c:
+            # The vote's own line (vote_do_pass()) takes the report's tally; the vote is dated the day it was taken.
+            i, _, vday = pend
+            self.steps[i] = self.steps[i][:2] + (self.do_pass_line(c, sub, consent, tally),) + self.steps[i][3:]
+        else:
+            self.add(d, h, self.do_pass_line(c, sub, consent, tally), "report")
         if tally and c:
-            self.cvotes.append([h, "C", c, d, tally[0], tally[1], self.committee_roll(d, h, tally, c)])
+            self.cvotes.append([h, "C", c, vday, tally[0], tally[1], self.committee_roll(d, h, tally, c)])
         elif h == "S" and not tally:
             self.senate_committee_vote(d, c)
         self.comm[h] = None
@@ -990,8 +1041,13 @@ def walk_house_xml(w, actions):
             continue
         if re.match(r"taken up for third", bl):
             continue
+        m = re.match(r"((?:(?:H|S)CS(?:#\d+)?|HS) )?voted do pass(.*)$", base, re.I)
+        if m:
+            g2 = (m.group(2) or "").lower()
+            w.vote_do_pass(d, h, bool(m.group(1)), "consent" in g2 and "not consent" not in g2)
+            continue
         if re.search(r"voted do pass", bl):
-            continue  # the report follows
+            continue
         m = re.match(r"((?:(?:H|S)CS(?:#\d+)?|HS) )?reported do pass(.*)$", base, re.I)
         if m:
             w.report(d, h, bool(m.group(1)), "consent" in (m.group(2) or "").lower() and "not consent" not in (m.group(2) or "").lower(), tally)
@@ -1137,9 +1193,11 @@ def walk_senate_page(w, actions, house_tallies):
             continue
         if re.match(r"(?:(?:h|s)cs(?:#\d+)? )?voted do pass", tl):
             m = re.match(r"(?:(?:h|s)cs(?:#\d+)? )?voted do pass (S|H) (.+?)(?: \([\w.]+\))?$", t, re.I)
-            if m and m.group(1).upper() == "S":
+            hh = m.group(1).upper() if m else h
+            w.vote_do_pass(d, hh, bool(re.match(r"(?:h|s)cs", tl)), "consent" in tl)
+            if hh == "S":
                 # The committee's own vote, member by member, from its "Bill Votes" report (the report line follows).
-                w.senate_committee_vote(d, comm_name(m.group(2)))
+                w.senate_committee_vote(d, comm_name(m.group(2)) if m else w.comm.get("S"))
             continue
         m = re.match(r"(SCS )?reported from (S|H) (.+?)(?: w/SCS)?(?: - Consent)?$", t, re.I)
         if m:
@@ -1391,7 +1449,7 @@ def record(session, b, src):
         "act": "", "lawCode": "", "law": None, "laws": [],
         "comms": sorted({f"{h_} · {c}" for h_, c in w.refs}), "topics": topics, "places": [],
         "narrow": P.narrow_kind(title),
-        "commFate": "passed" if w.reported or passed else "none", "mainTopic": topics[0] if topics else "",
+        "commFate": "passed" if w.reported or w.voted or passed else "none", "mainTopic": topics[0] if topics else "",
         "local": "local" in topics, "senDeleg": False, "asmDeleg": False,
         "budget": bool(re.search(r"\bappropriat", f"{b['title']} {b.get('short')}", re.I)) and not const,
         "passedS": "S" in passed, "passedA": "H" in passed, "program": None,
@@ -1413,7 +1471,7 @@ def record(session, b, src):
             dates(lambda s: s[3] in ("signed", "itemveto", "nosign", "overridelaw")) if stage == 5 else "",
             dates(lambda s: s[3] == "vetoed"),
         ],
-        "votes": w.fvotes + w.cvotes, "firstComms": [(origin, first_ref, bool(origin in w.reported) or origin in passed)] if first_ref else [],
+        "votes": w.fvotes + w.cvotes, "firstComms": [(origin, first_ref, bool(origin in w.reported or origin in w.voted) or origin in passed)] if first_ref else [],
         "vers": [{"p": p, "sponsor": sponsor, "district": district or 0, "cosponsors": cos,
                   "primes": 1, "cosp": len(cos), "statusDesc": dsc, "committee": comm_now,
                   "actions": [[s[0], s[2]] for s in steps], "link": link}],

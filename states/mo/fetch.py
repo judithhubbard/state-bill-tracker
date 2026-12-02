@@ -53,7 +53,7 @@ And into data/mo/members/: senators.html (the current senators' list, /Senators)
 page, trimmed), and senate.json read from them: name, district, party (with any leadership post: "Majority Caucus
 Secretary - Republican"), Capitol address and phone, the "Email the Senator" contact form (the pages give no email
 address), staff, committees with "Chair"/"Vice-Chair". Read when older than a week. The representatives are the
-current year's house/members/.
+current year's house/members/, and next year's from December (its prefiling).
 
 The Senate's bill pages give no change dates: until a year's Senate side is finished, its bills are read again when older than
 a day during the session (January to May) and a week otherwise (at most REFRESH_MAX a run, oldest first), and at once
@@ -430,7 +430,10 @@ def house_year(year):
     if state.get("finished"):
         return
     lists = house_lists(year, state)
-    if year == YEAR:
+    # This year's representatives, and next year's once its prefiling has begun (December): the House's files for the
+    # coming year carry the Capitol phones, emails and offices, and this year's lose them then (2026-12-02: contacts_2027
+    # had 2026's members with no phone or email; states/mo/NOTES.md).
+    if year >= YEAR:
         house_files(year, state, lists["members"], "members", "members")
     house_files(year, state, lists["bills"], "bills", "bills and joint resolutions")
 

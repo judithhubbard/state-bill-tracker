@@ -18,7 +18,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   into one `Walk`): House bills go from a standing committee to one of the House's Rules committees ("Rules -
   Administrative", "- Legislative", "- Regulatory Oversight"), which votes again; bills that cost money to Fiscal Review
   (House) / Fiscal Oversight (Senate): all shown as committees, the first standing committee is `firstComms`. "Voted Do
-  Pass" lines are skipped (the "Reported Do Pass" report follows, with the House committee's tally); "Perfected" is the
+  Pass" is the committee's vote, a step of its own (since 2026-12-02, below); "Reported Do Pass" the report that may
+  follow, with the House committee's tally; "Perfected" is the
   first floor vote (voice), "Third Read and Passed" the passage; "House Adopts" / "S concurs" agree to the other house's
   changes (the House's tally then is its repassage), conference reports need both houses; "Truly Agreed To and Finally
   Passed" is passed both houses (it happens only after the last vote; 0 bills passed both and weren't sent). A bill combined
@@ -145,3 +146,36 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   a day while the House rewrites everything; once its stamps mean something again, changed bills are read as before.
 
 - **Older years left at the governor's desk, settled (2026-11-30):** 2015 HB 137, 2017 HB 1194 (law without signature), 2019 HB 612 (approved by the Lieutenant-Governor), from the House exports (by hand). states/mo/light.py's settle(), kept in states/mo/light_outcomes_<session>.json (states/light_settle.py; states/LIGHT.md).
+
+- **"Voted Do Pass" shown (2026-12-02, found by the daily accuracy check):** a committee's vote ("Voted Do Pass (H)",
+  "HCS Voted Do Pass (H)", "SCS Voted Do Pass S Education Committee") was skipped on the theory that the report ("Reported
+  Do Pass", "Reported from S ...") always follows. It often doesn't: about 160 Senate committee votes a year and 50-250
+  House ones (246 in 2024) were never reported, so those bills showed no committee action after the hearing, and the
+  accuracy check saw the source a step ahead. `Walk.vote_do_pass()` now adds "The X Committee voted do pass" on the vote's
+  day and counts it as the committee's approval (commFate, firstComms); the bill stays "In committee" (stage 0) until it's
+  reported, since a Missouri bill reaches the calendar only by the report. A report that follows adds "REPORTED" on its day
+  and puts its tally on the vote's line; the House committee's vote is dated the vote's day (the journal report is still
+  matched by the report's day). First committee approved (data_check's LOOK): 2023 29% -> 34%, 2024 16% -> 31%, 2025 24%
+  -> 32%, 2026 24% -> 29%. The new LOOK "first committee's votes say the opposite of its report" lists SB 848 and SB 986 of
+  2026: each failed in committee, the vote was reconsidered and then carried, and only the failed vote's Senate "Bill
+  Votes" report is in the download.
+
+- **Next year's prefiled bills and this year's contacts (2026-12-02, the daily data check's FAILs on contacts_2027.json
+  and "S: 1 members with no party"):** once 2027's prefiling began, three things changed. (1) The House strips the
+  Capitol phone, email and office from a year's member files once the next year's are up, so 2026's files (read again
+  as this year's) had none: contacts_2026 and contacts_2027 (2027 had no member files of its own: fetch.py read members
+  only for this year, and house_members() fell back to 2026's) gave 155 representatives no phone or email, and 2026's
+  page lost its leaders and counties too (below). fetch.py now reads next year's member files as well, from December
+  (`house_year()`: about 155 files, 20 seconds apart, once; read 2026-12-02 by hand: 271-001.xml has Jeff Farnan's
+  phone, email and his 2027 office); `house_members()` in convert.py fills a member with no phone or email from the same
+  district and last name in the nearest other year that has them, next year first (only in the year in office and the
+  next; past years stay as published), and while next year's files are only partly downloaded takes the rest from this
+  year's. (2) contacts.py treated only the newest year as "now", so 2026's list (still the legislature in office until
+  January, which balance.py reads) gave Travis Fitzwater, who has left Senate District 10, as a name without a party
+  ("S R23-D10-?1"), and dropped 2026's leaders, posts and counties; the year in office and next year are both "now"
+  (District 10 vacant: "R23-D10 +1 vacant"). Checked on GitHub's copy of 2026-12-02: 188 legislators in each, 155 of 155
+  representatives with email and phone. (3) The Senate lists 12 of 2027's prefiled bills (SB 4, SB 83, SB 162, SB 163 ...)
+  with no description, on its list and on the bill's page alike (no text posted yet): the source's gap. list.json is
+  read every run, so the titles come in as the Senate writes them; build_data.py gives the stand-in "(No title in the
+  Legislature's records yet)" meanwhile, and data_check's "bills with no title" is a LOOK for a session not begun while
+  they're a tenth of its bills or fewer.
