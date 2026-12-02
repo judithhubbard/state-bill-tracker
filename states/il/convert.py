@@ -109,7 +109,8 @@ SMALL = {"of", "and", "in", "the", "for", "to", "on", "a", "an", "or", "by", "wi
 def titled(short, lower_words):
     """"TANF-FAMILY VIOLENCE OPTION" -> "TANF-Family Violence Option": words, but not acronyms, in title case."""
     out = []
-    for k, w in enumerate(re.split(r"(\W+)", short)):
+    # (Apostrophes stay inside a word: "CHILDREN'S" -> "Children's", not "Children'S"; 2026-12-02.)
+    for k, w in enumerate(re.split(r"([^\w'\u2019]+)", short)):
         lw = w.lower()
         if not w or not w[0].isalpha():
             out.append(w)
