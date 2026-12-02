@@ -8,7 +8,8 @@ used (states/tx/NOTES.md).
 
 Each committee's meetings are listed by /Committees/MeetingsByCmte.aspx?Leg=<89>&Chamber=<H|S>&CmteCode=<C570> (an
 allowed path); its minutes are /tlodocs/<89R>/minutes/html/C<cmte><YYYYMMDD><hhmm><n>.HTM. The committees themselves are
-listed by /Committees/Committees.aspx?Chamber=<H|S> (codes "C010" ...). Read here:
+listed by /Committees/Committees.aspx?Chamber=<H|S> (codes "C010" ...). Only the House's are read (HOUSES: the Senate's
+minutes give record votes as tallies alone), and not Calendars' or Local & Consent Calendars' (SKIP). Read here:
 - the committee lists, once a week for the current session, once for an earlier one;
 - each committee's meeting list, once a day while the session meets (else weekly), monthly for an earlier one (at most
   half a run's time: the pages take about 10 seconds each);
@@ -30,6 +31,13 @@ AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via git
 GAP = 4.0
 LAST = [0.0]
 DAY = 86400
+# The House only: the Senate's minutes give each record vote as a tally ("The motion carried with a record vote of 8 ayes,
+# 2 nays, 0 present not voting, and 1 absent."), no names, and the bill histories already have those tallies (read on
+# eight Senate minutes of May 2025, 2026-12-02).
+HOUSES = ("H",)
+# Committees that report no bills: Calendars (C050) and Local & Consent Calendars (C380) vote on placing bills on the
+# floor's calendars, nearly every day in May.
+SKIP = {"C050", "C380"}
 
 
 def get(path):
@@ -117,7 +125,7 @@ def main(year, minutes=8, current=True):
     if os.environ.get("BRANCH_RUN"):
         keep("robots", get("/robots.txt")[1])
     # The committees of each house.
-    for ch in ("H", "S"):
+    for ch in HOUSES:
         have = st["lists"].get(ch) or {}
         if have.get("codes") and not due(have.get("read"), 7 * DAY if current else 3650 * DAY):
             continue
@@ -137,8 +145,10 @@ def main(year, minutes=8, current=True):
             print(f"minutes: no committees listed for {ch} ({s})", flush=True)
     save()
     # Each committee's meetings.
-    for ch in ("H", "S"):
+    for ch in HOUSES:
         for c in (st["lists"].get(ch) or {}).get("codes", []):
+            if c in SKIP:
+                continue
             key = f"{ch}:{c}"
             have = st["meetings"].get(key) or {}
             if "files" in have and not due(have.get("read"), (DAY if meeting else 7 * DAY) if current else 30 * DAY):
@@ -156,6 +166,8 @@ def main(year, minutes=8, current=True):
     # The minutes themselves, each once.
     todo = []
     for key, m in sorted(st["meetings"].items()):
+        if key[0] not in HOUSES or key[2:] in SKIP:
+            continue
         for name in m.get("files", []):
             if not in_session(name, year) or os.path.exists(os.path.join(folder, name + ".htm.gz")):
                 continue
