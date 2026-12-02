@@ -4,6 +4,25 @@ One list of open work. Dated chores for January 2027 are in the january-2027-che
 in CLAUDE.md's launch checklist.
 
 ## Open now (updated 2026-12-01 after a verified review; newest first; finished items move to "Done recently" below)
+- **The plan, in order (the owner, 2026-12-01).** Built from the coverage chart (claude.ai/artifact/2zaBRMjgXLDch13k6ghsWR,
+  remeasured 2026-12-01) but weighted by how many people a gap affects (population), how much it matters during a session,
+  when it matters, and whether it can be done well; not every chart cell is equal. Visitor counts were too thin to use
+  (launched 2026-11-21; GoatCounter's per-path paging also needs fixing): redo the weighting with real visits in February.
+  **December, before sessions open:**
+  1. Session readiness and accuracy: schedules (on), opening-day handling (done), new leaders and governors on their days,
+     2027 calendars, and a daily accuracy check for the first weeks of January (statuses and votes against each state's own
+     site for a sample of watched bills). Highest stakes; not on the chart.
+  2. Twin bills joined in Illinois (about 850 pairs) and Massachusetts (about 770; its committee redrafts aren't twins),
+     each read on 50 pairs; then Michigan, North Carolina, Alaska, Ohio, Arizona, California, Vermont.
+  3. Constitutional amendments tracked where the legislature refers them but our data has none (CO, CT, MA, MI, MT, RI, VT, AK).
+  4. November's certified ballot results entered (Dec 8 and 15).
+  **During sessions (January-May):**
+  5. Floor calendars ("comes up for a vote soon"), most populous states that publish them readably first (37 states lack them).
+  6. Committee votes by member where published (20 states lack them).
+  7. "What it does" for Arkansas, Mississippi and Oklahoma.
+  **After sessions (summer):**
+  8. Governor's veto reasons (22 states), when vetoes come.
+  9. Older years' summaries; bills that became law inside larger ones by comparing texts (California's test first).
 - **Next, from the 2026-12-01 review** (updated 16:30 UTC after the checked publish, run 46655579001: data checks 0
   problems, site checks and Open States check passed; checked live: Illinois's line, Minnesota's summary link, the older
   years' law counts on /compare/ (MA 2019-20 521, MI 2017-18 923: narrow bills left out there by design)):
