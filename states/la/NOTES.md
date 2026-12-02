@@ -90,3 +90,11 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   state.json's "failed"; delete it to retry). Digests, floor votes and committee votes were otherwise complete.
 
 - **Bills about one place (2026-12-01, states/places.py):** 9 more local bills placed, all read: bodies "of"/"in" New Orleans, "Caddo- Bossier Port", the Capital Area Transit System (East Baton Rouge Parish, R.S. 48:1454), "New Roads Public Housing Authority". Left 49: regions with no parishes fixed in law (Acadiana; the Northeast Louisiana Multimodal District, whose parishes are those that join), bodies whose names carry no place, and titles saying "statewide".
+- **House floor calendar (2026-12-02; convert.py's `floor_lines()`, read by `agendas()` through states/floorcal.py's
+  `named()`).** The House writes the day it takes a bill up into the history, mostly the day before (4-7 days over
+  weekends): "Scheduled for floor debate on 03/26/2026.", "Scheduled for concurrence on ...". The bill's latest such day is
+  a vote set for that day unless a later line takes it off (recommitted, withdrawn, "returned to the calendar"). No new
+  download. Measured on every line, a vote (passed, failed, read a third time, concurred, rejected) in the House that day
+  (within 2 days): floor debate 77.9% (82.2%) in 2026, 77.6% (85.0%) in 2025; concurrence 98.4% (99.2%), 92.6% (98.9%); any
+  House step that day 95-97%. Replayed with FLOOR_TODAY=2026-03-25: 35 bills. The Senate's Order of the Day PDF
+  (legis.la.gov/legisdocs/<session>/sorders/) isn't read.
