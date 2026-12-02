@@ -59,3 +59,23 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
     line says "Appropriations", not "the suspense file". (Example: AB1745 of 2026, in Transportation.)
 
 - **Older years left at the governor's desk, settled (2026-11-30):** 2015-16: SB 492 and SB 1444, recalled from the governor and dropped (the complete bill histories; by hand). states/ca/light.py's settle(), kept in states/ca/light_outcomes_<session>.json (states/light_settle.py; states/LIGHT.md).
+
+- **Bills whose text became law inside another bill, measured (2026-12-02; states/ca/folded_text.py, not wired):** the
+  tool compares each dead bill's own new language (existing law and earlier laws taken away) with every same-session law.
+  2023-24: 2,569 bills that didn't reach the governor, 1,641 with enough language of their own, 79 matched: 63 budget
+  mirrors (a Budget Committee bill matching the other house's trailer bill of the same name, AB 104 -> SB 104) and 16
+  others. 2025-26: 2,170, 1,541, 99 matched: 79 mirrors and 20 others. Read by hand: random samples of 30 a session (22
+  and 25 mirrors) all right, and every non-mirror match: 2023-24 14 of 16 right and 2 partly (AB 2167 -> SB 1090 took
+  only the claim-timing part; SB 512 -> SB 1059 only the local gross-receipts part); 2025-26 20 of 21 right and one
+  wrong, SB 555 -> AB 2646 (cost-of-living wording in a workers' compensation section matching a new farmworker wage
+  section), now ruled out (an amended section's new words count only in the law's same section): it was the only match
+  the fix changed in either session. Right ones include SB 1 -> AB 111 (the student-loan exclusion in a tax trailer),
+  SB 826 -> SB 135 (FBI subsequent-arrest notices in the public safety trailer), AB 609 -> AB 130 (the CEQA infill
+  exemption in the 2025 housing trailer), AB 27 -> SB 132 (Chiquita Canyon payments), AB 2325 -> AB 126 (bilingual
+  teacher pathways in the education trailer), and same bills under another number (AB 612 -> AB 1937, AB 2236 -> SB 1053).
+  Misses: at shares of 0.4-0.75 (below MIN_SHARE) there are about a dozen more real ones in 2023-24 (AB 412 -> AB 112,
+  AB 1584 -> SB 1323, AB 2514 -> AB 2346, AB 481 and AB 2242 -> SB 1453) mixed with wrong ones (AB 2687 -> SB 1297,
+  SB 1252 -> AB 2113), so the threshold stays. Wiring would need: the texts in the download (about 60 MB zipped a session
+  by HTTP range, plus the previous session's whole code, about 90 MB and 13 minutes, once a session), the match after
+  each new chaptered law, mirrors shown differently or left out (they're the other house's copy, not a bill folded in),
+  and a day (the law's chaptering). `sample <year> 30 others` leaves the mirrors out.

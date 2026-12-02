@@ -28,6 +28,8 @@ How it compares (precision first):
     of them. Each dead bill gets its best law; "deadKind"/"lawKind" say whose bills they are ("budget": the Budget
     Committees', so a dead budget bill matching a budget law is the other house's mirror of a trailer bill), and
     "back" how much of the law's own language is the dead bill's (high: the same bill under another number).
+    An amended section's new words count only in the law's same section; a section the dead bill adds, or an
+    uncodified one, also in any section the law adds or leaves uncodified.
   - Measured 2026-12-01 (notes/todo.md): 2023-24 read whole at 0.6: 64 budget mirrors right; of 29 others, 15 of 16 at
     0.75 or more right (one partly), 10 of 13 between 0.6 and 0.75.
 
@@ -42,6 +44,7 @@ Usage:
   python3 states/ca/folded_text.py match 2023        match, print counts, write the results
   python3 states/ca/folded_text.py show 2023 AB123   the evidence for one dead bill: its own language found in the law
   python3 states/ca/folded_text.py sample 2023 30    a random sample of matches, with evidence, for reading
+  python3 states/ca/folded_text.py sample 2023 30 others    ... leaving out the budget mirrors
 """
 import gzip, html, json, os, random, re, sys, time
 from collections import Counter, defaultdict
@@ -337,11 +340,14 @@ def match(session, quiet=False):
     # bills amending one section share many short changes while their substance differs (AB 485 of 2023's 24-hour
     # credit report rule isn't in the housing omnibus that rewrote the same section).
     own = {}
+    loose = defaultdict(set)  # each dead version's sections whose words may count in any section a law adds
     for vid, v in dead.items():
         sh = defaultdict(set)
         for k, num, a, t in v["secs"]:
             if not t or contingent(num):
                 continue
+            if not k or "ADD" in a:
+                loose[vid].add(k)
             mine = set(shingles(t)) - old
             if k:
                 mine -= base_sh.get(k, set())
@@ -371,7 +377,10 @@ def match(session, quiet=False):
     # Index the dead versions' language, then read each law's sections once. A dead section's words count in a law's
     # section with the same number, or one the law adds or leaves uncodified, not in a code section the law amends
     # under another number: a dead bill adding a section modeled on an existing one (a second tax credit written like
-    # the first) would otherwise match any law that restates the first.
+    # the first) would otherwise match any law that restates the first. And only a section the dead bill adds or leaves
+    # uncodified counts in another number the law adds: an amendment's new words belong to the section it amends
+    # (SB 555 of 2025's cost-of-living wording for workers' compensation earnings, Labor Code 4453, matched AB 2646's
+    # new farmworker wage section, 1208).
     index = defaultdict(list)
     for vid, s in own.items():
         if len(s) >= MIN_NEW:
@@ -387,7 +396,7 @@ def match(session, quiet=False):
             anywhere = not k or "ADD" in a
             for h in shingles(t):
                 for dv in index.get(h, ()):
-                    if anywhere or k in own[dv][h]:
+                    if k in own[dv][h] or (anywhere and own[dv][h] & loose[dv]):
                         found[(dv, lvid)].add(h)
     hits = defaultdict(Counter)
     for (dv, lvid), hs in found.items():
@@ -461,6 +470,8 @@ def report(session, results, ndead, ncand, secs):
     print(f"{session}: {ndead} dead bills, {ncand} with {MIN_NEW}+ shingles of their own language; "
           f"{len(results)} matched ({sum(r['kind'] == 'part' for r in results.values())} part of a larger law, "
           f"{sum(r['kind'] == 'twin' for r in results.values())} twins); {secs:.0f} s")
+    print(f"  budget mirrors (a Budget Committee bill matching the other house's trailer law) "
+          f"{sum(mirror(r) for r in results.values())}, others {sum(not mirror(r) for r in results.values())}")
     print("  by version: " + ", ".join(f"{k} {n}" for k, n in Counter(r["version"] for r in results.values()).items()))
     top = Counter(r["law"] for r in results.values() if r["kind"] == "part")
     print("  laws taking in the most: " + ", ".join(f"{law} {n}" for law, n in top.most_common(12)))
@@ -530,8 +541,16 @@ def evidence(session, bill, data=None, verbose=False, res=None):
     print()
 
 
-def sample(session, n, seed=1):
+def mirror(r):
+    """A dead budget bill matching a budget law: the other house's copy of a trailer bill (about four in five matches)."""
+    return r.get("deadKind") == "budget" and r.get("lawKind") == "budget"
+
+
+def sample(session, n, seed=1, others=False):
+    """A random sample of matches; `others`: leave out the budget mirrors, which are always right and crowd the rest."""
     res = json.load(open(path(session, "folded_text")))["matches"]
+    if others:
+        res = {b: r for b, r in res.items() if not mirror(r)}
     data = load(session)
     random.seed(seed)
     for b in sorted(random.sample(sorted(res), min(n, len(res)))):
@@ -551,4 +570,4 @@ if __name__ == "__main__":
     elif cmd == "show":
         evidence(session, sys.argv[3], verbose=True)
     elif cmd == "sample":
-        sample(session, int(sys.argv[3]) if len(sys.argv) > 3 else 30)
+        sample(session, int(sys.argv[3]) if len(sys.argv) > 3 else 30, others="others" in sys.argv[4:])
