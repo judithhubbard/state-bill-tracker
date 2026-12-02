@@ -3,7 +3,7 @@
 Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and the site's code notes stay there.
 
 - **Connecticut (started 2026-10-31):** `python3 states/ct/fetch.py` reads the General Assembly's CSV files from its FTP
-  server (ftp://ftp.cga.ct.gov/pub/data/; see the ct-data-sources memory): bill_info (titles, statements of purpose, act
+  server (ftp://ftp.cga.ct.gov/pub/data/, read over HTTPS since 2026-12-02: below; see the ct-data-sources memory): bill_info (titles, statements of purpose, act
   numbers), bill_history, introducer, comm_ref, committee, subject and the legislator database, for the current year (top
   folder) and archive/<year>; small, so read in full each run. 2023 and before are only flat files at the archive's top
   level ("2023bill_info.csv", bill_history, introducer, subject, "2023LegislatorData.xlsx": no comm_ref, committee or
@@ -36,6 +36,26 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   set to 2026-03-20 against the saved feed and the Judiciary agendas of 3/23 (18 bills, all matching records) and 3/4
   (hearing: SB 89, 262, 294, 296, 297); a hearing of nominations only lists no bills. Needs pdftotext on the runner (the
   workflow's run line installs poppler-utils). Untested: how early agendas are posted in session, and revised agendas.
+- **The files over HTTPS (2026-12-02):** the FTP server's tree is also served by the General Assembly's web server, at
+  https://www.cga.ct.gov/ftp/pub/data/ (the same machine, 159.247.160.63; robots.txt allows /ftp/; folder listings answer
+  403, a missing file 404). fetch.py's `curl()` reads every file there first (6 quick tries: the web server drops a TLS
+  handshake now and then, "unexpected eof" after 5 s, about half the tries from the owner's computer, none from GitHub's
+  in a test), then FTP (2 tries); whether an archive year has a folder or flat files is asked with a HEAD (`archived()`;
+  the FTP listing only as a fallback). Why: FTP failed GitHub's runners most of the time: in the 46 download runs of
+  2026-11-28 to 12-02, 583 of 1,080 files (54%) came in after 3 tries each, all 24 in only 8 runs (each failed file cost
+  up to a minute, so the job took 11-29 minutes instead of 1), with no pattern by hour; a test run (46883928671) got 2 of
+  6 FTP listings, the others timing out connecting to port 21 or to the passive-mode data port (active mode: reset),
+  while over HTTPS all 16 files of 2025-26 came at the first try (0.2 s each; the 6 FTP also gave that run were the same
+  sizes and rows) and 20 of 20 HEADs answered. From the owner's computer port 21 never answered (0 of 5). The HTTPS files
+  differ only in form from copies saved in November: a byte-order mark, every field quoted, "1"/"0" for "True"/"False"
+  and type codes without padding, none of which convert.py reads.
+  A file that fails is tried again after the others, then once more three minutes on, while the run's file reading is
+  under 10 minutes (`retry()`; past that, nothing more is asked, so CT stays in the quick lane), and the last copy is kept.
+  Each file read every run notes its last good read in data/ct/file_times.json (`{"2026/bill_history.csv": {"ok", "tried",
+  "failing_since"}}`); check_site.py's freshness() warns when one is over 12 hours old and fails over 24 (any state with
+  such a file; state_hash.py ignores it). tools/accuracy/ct.py reads the same way (HTTPS, then FTP), and when neither
+  answers compares with the download's copy while it's under 6 hours old, saying so in a "LOOK ct: ... compared with our
+  download's copy of 10:50 UTC ..., the server unreachable now" line (it then catches misreadings, not a stale download).
 - **The next session (2026-11-22):** the FTP server has no prefiled bills; its top folder moves on to the new year around the session's first bills (2024's archive folder appeared 2025-01-06, 2025's 2026-02-25). fetch.py reads a year only once the top folder holds it (`newest()`; also before January 1 if it moves early), makes no folder for a year the server doesn't have, and reads every year from the archive while the top folder's bill_info has no bills, so an empty new session never overwrites the last one; the site shows 2027 from the run after its first bills appear (the session opens January 6, 2027).
 - **Floor votes (2026-11-22):** from the House and Senate Journals (www.cga.ct.gov/<year>/jnl/, which robots.txt allows):
   `states/ct/journals.py`. One PDF a session day, its address built from the day, `/2025/jnl/h/pdf/2025HJL00501-R00-JNL.PDF`

@@ -43,3 +43,68 @@ mentions sending one, add it here the same day. (Filled in 2026-11-30 from the s
 > Thank you,
 > [your name]
 > statebilltracker.org · statebilltracker@gmail.com
+
+## Drafts not yet sent
+
+(2026-12-02, for governors' veto messages: notes/veto-reasons-survey.md. Addresses in brackets weren't found or checked;
+look them up before sending. Colorado needs no request, only the owner's decision on content.leg.colorado.gov's journals.)
+
+**Florida House: the House Clerk's Office.** To: [the Clerk's office address, myfloridahouse.gov]. Subject: Reading
+veto messages in the House Journal for a free, nonpartisan bill tracker
+
+> Hello,
+>
+> I run statebilltracker.org, a free, nonpartisan bill tracker that shows each bill's status and, for vetoed bills, the
+> governor's message explaining the veto. For Senate bills we read the letters in the Senate Journal. For House bills
+> (about ten a year) they appear in the House Journal, but flhouse.gov's robots.txt asks programs not to read the journal
+> files (loaddoc.aspx), so we haven't. May we download the House Journal pages that print the governor's veto messages,
+> once each, slowly and identified as statebilltracker.org? Or is there another place the House publishes them?
+>
+> Thank you,
+> [your name]
+> statebilltracker.org · statebilltracker@gmail.com
+
+**Texas: the Legislative Reference Library.** To: [the LRL's reference address, lrl.texas.gov "Contact us"]. Subject:
+Veto proclamations of the 88th Legislature for a free, nonpartisan bill tracker
+
+> Hello,
+>
+> I run statebilltracker.org, a free, nonpartisan bill tracker that shows, for each vetoed bill, the governor's stated
+> reasons. For 2023 we have every veto message except the 21 House bills vetoed after the regular session ended. Your
+> vetoes database links each proclamation as a scan (for example /scanned/vetoes/88/HB2629.pdf), but your robots.txt asks
+> programs not to download PDFs, so we haven't. Would it be all right for us to download those 21 files once, slowly and
+> identified as statebilltracker.org (and, in future sessions, the House bills vetoed after adjournment)?
+>
+> Thank you,
+> [your name]
+> statebilltracker.org · statebilltracker@gmail.com
+
+**Rhode Island: the Governor's Office.** To: [governor.ri.gov/contact; 82 Smith Street, Providence, RI 02903]. Subject:
+Veto transmittal letters on governor.ri.gov
+
+> Hello,
+>
+> I run statebilltracker.org, a free, nonpartisan bill tracker that shows, for each vetoed bill, the governor's message
+> explaining the veto. Governor McKee's press releases link the "transmittal with disapproval" letters, but they are hosted
+> on files.constantcontact.com, which asks automated programs not to read its files, so our site can't include them.
+> Would the office consider posting the transmittal letters on governor.ri.gov, as its "Legislative Transmittal Messages"
+> page did for 2021? We would read each one once, identified as statebilltracker.org.
+>
+> Thank you,
+> [your name]
+> statebilltracker.org · statebilltracker@gmail.com
+
+**Tennessee: a follow-up to the Office of Legislative Information Services** (the same address as the request of about
+2026-11-24, which has no answer recorded). Subject: Re: automated access for a free, nonpartisan bill tracker
+
+> Hello again,
+>
+> Following up on my earlier note about statebilltracker.org, a free, nonpartisan bill tracker: besides bill status and the
+> committee schedule, we'd like to show the governor's veto messages (two so far: SB 455 of 2025 and HB 1882 of 2026),
+> which are printed in the House and Senate Journals on capitol.tn.gov. Its robots.txt asks programs not to read the site,
+> so we haven't. May we read the journal pages that print veto messages, once each, slowly and identified as
+> statebilltracker.org?
+>
+> Thank you,
+> [your name]
+> statebilltracker.org · statebilltracker@gmail.com

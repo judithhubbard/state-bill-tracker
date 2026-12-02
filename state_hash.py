@@ -36,8 +36,9 @@ def _all(state):
             dirs.sort()
             for n in sorted(names):
                 # The "last checked" mark changes every download; the date below covers it (the page's "updated" may
-                # lag a quiet day's last check by a few hours, but never by a day).
-                if n != "last_checked":
+                # lag a quiet day's last check by a few hours, but never by a day). Nor do the download's notes of each
+                # file's last read (file_times.json, Connecticut's), which no build reads.
+                if n not in ("last_checked", "file_times.json"):
                     yield os.path.join(d, n), False
     # The shared code in states/ (legiscan_convert.py, window.py, openstates_bulk.py ...): several states' converters
     # import it, and the list below once missed it.

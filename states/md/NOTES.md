@@ -18,9 +18,13 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 - **Veto letters (2026-11-22):** fetch.py's `veto_letters()` reads the governor's letter for each bill governor_<year>.json
   shows vetoed, at the address the bill page links (/<year>RS/veto_letters/sb0448.pdf; text PDFs, no robots.txt), once,
   into data/md/vetoes/<year>/<SB448>.txt (pdftotext -layout); convert.py's `veto_message()` keeps the letter from "Dear
-  President Ferguson:" (or ",") to "Sincerely". A vetoed bill later passed over the veto is a law and doesn't show it.
-  Checked on SB 448 of 2026 and SB 587 of 2025 (two pages). Shows after the next download (the local copy has no
-  governor_<year>.json).
+  President Ferguson:" (or ",") to "Sincerely". Checked on SB 448 of 2026 and SB 587 of 2025 (two pages).
+  **Fixed 2026-12-02:** GitHub's copy had every letter (4, 4, 29 and 5 for 2023-26) but the site showed 3 of 18: fetch.py
+  saves the files under governor_<year>.json's padded numbers (HB0557.txt) and convert.py looked for HB557.txt, so only
+  four-digit bills matched. It now pads; the letters' opening ("In accordance with Article II, Section 17 of the
+  Maryland Constitution, I have vetoed ..."; "Pursuant to ...") is left out; and a law passed over the veto keeps the
+  letter (as in other states). Vetoes that stand, with a letter: 2023 3 of 3 (SB 217/HB 472 one record), 2024 4 of 4,
+  2025 8 of 8, 2026 3 of 3; overridden laws with one: 2025 13, 2026 2.
 - **The governor's dates and veto overrides (2026-11-19):** the bill list has no dates for the governor's actions and
   never shows an override: 2025's list, last saved by the General Assembly on 2025-12-01, still says "Vetoed" for the
   bills that became law over the veto in the special session of 2025-12-16 (SB 587, "Chapter 9 of 2025 Special Session";

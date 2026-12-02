@@ -2083,7 +2083,7 @@ def write_issues(session, inputs, page, current, labels=None, light=None):
             # issue's box on the bill says where in the law it is; 2026-11-25, the owner.)
             psec = {i: sec_line(issues.part_section(i, secs or issues.sections(body))) for i in parts}
             memo[k] = [found, {i: issues.filters_of(i, both) for i in found if issues.BY_ID[i].get("filters")},
-                       {i: (psec[i][:1].upper() + psec[i][1:]) if i in psec else issues.excerpt(i, head, body) for i in found}, parts]
+                       {i: (psec[i][:1].upper() + psec[i][1:]) if i in psec else issues.excerpt(i, head, body, long=long) for i in found}, parts]
         seen[k] = memo[k]
         return memo[k]
     bills, idx = [], []

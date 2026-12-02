@@ -52,7 +52,7 @@ from collections import Counter, defaultdict
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
-from states.hi import capitol as CAP, profile as P
+from states.hi import capitol as CAP, profile as P, vetoes as V
 from states.undated import settle
 from states.lead_first import repeats
 from states import twins as TW
@@ -383,6 +383,7 @@ def record(session, key, b, parties):
     chapter = None
     gov_seen = set()
     votes = []
+    msgs = []  # (day, line-item) of each veto line naming the governor's message
 
     def seats(h, listed):
         out, seen = [], Counter()
@@ -450,6 +451,8 @@ def record(session, key, b, parties):
             else:
                 vetoed = True
                 steps.append((day, "G", "VETOED", "vetoed"))
+            if re.search(r"Gov\. Msg\. (?:No\.|#)\s*\d+", t):
+                msgs.append((day, line_item))
             continue
         if re.match(r"Notice of [Ii]ntent to veto", t):
             if "intent" in gov_seen:
@@ -797,7 +800,7 @@ def record(session, key, b, parties):
         "stage": stage, "passedIn": (HOUSE[differ] if differ else HOUSE[origin] if origin in passed else HOUSE[other]) if stage == 2 else None,
         "differ": differ, "conf": in_conf,
         "chapter": chapter if stage == 5 else None,
-        "veto": None, "memo": "", "vetoMemo": None, "itemVeto": items,
+        "veto": None, "memo": "", "vetoMemo": veto_memo(key, stage, msgs), "itemVeto": items,
         "simText": f"{official} {desc}",
         "comm": comm_now if stage == 0 else None,
         "first": min(action_dates, default=f"{session}-01-01"),
@@ -824,6 +827,27 @@ def record(session, key, b, parties):
 
 
 # ---- A Legislature ----
+
+_VETOES = {}
+
+
+def veto_memo(key, stage, msgs):
+    """The governor's statement of objections (states/hi/vetoes.py, from data.capitol.hawaii.gov), looked up in the
+    veto's year: a whole veto's on the vetoed bill (and a law passed over it), a line-item veto's on the law."""
+    for day, line_item in reversed(msgs):
+        if stage not in (5, 6) or (line_item and stage != 5):
+            continue
+        year = int(day[:4])
+        if year not in _VETOES:
+            _VETOES[year] = V.messages(year)
+        m = _VETOES[year].get(key)
+        if m:
+            out = {"year": year, "signer": P.governor_on(day), "text": m["text"]}
+            if line_item:
+                out["kind"] = "line-item"
+            return out
+    return None
+
 
 def load_session(session):
     """Read one two-year Legislature's bills: (records, bill number -> record index, fetched time, delegation)."""

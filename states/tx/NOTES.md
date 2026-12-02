@@ -110,3 +110,18 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   amended May 29, a House point of order sent it back May 30, and the session ended.
 
 - **Older years left at the governor's desk, settled (2026-11-30):** 2019's 132 bills from the FTP's bill histories (all local bills whose "Transmitted to the Governor" is the local-bill notice; none reached the governor). states/tx/light.py's settle(), kept in states/tx/light_outcomes_<session>.json (states/light_settle.py; states/LIGHT.md).
+- **2023's missing veto messages (2026-12-02).** On the live site 2023 has 55 of 76, 2025 25 of 26. The 21 without in
+  2023 are exactly the House bills vetoed after the session (June 14-18, 2023: HB 181, 558, 729, 1466, 2138, 2416, 2629,
+  2879, 2956, 3159, 3436, 4106, 4128, 4158, 4219, 4759, 4779, 5332, 5358, 5360, 5366; the House Journal's last day, DAY75,
+  lists them in its appendix, without text); 2025's one is HB 4885 (vetoed 2025-06-22: not in the scan vetoes.py reads,
+  or not split from it; look at GitHub's 89R/vetoes/). Other official places, checked 2026-12-02: (1) the Legislative
+  Reference Library's vetoes database (lrl.texas.gov/legis/Vetoes/vetoesBySession.cfm?legSession=88-0; HTML allowed for "*",
+  but each statement is a scan, /scanned/vetoes/88/HB2629.pdf, under "Disallow: /*.pdf"); (2) the Texas Register, where the
+  Secretary of State prints each proclamation in full in the Governor section (48 TexReg 4447, August 18, 2023: "do hereby
+  disapprove of and veto House Bill No. 4158"). sos.texas.gov now answers (its robots.txt bars only Drupal paths) but keeps
+  only the last year's issues (from December 2025); older issues, the SOS's own PDFs (0818is.pdf), are on the Portal to
+  Texas History (texashistory.unt.edu), which the SOS page names as the archive. Its robots.txt allows "*" (Crawl-delay 3,
+  Request-rate 1/3) and bars ClaudeBot by name: a university library's host, so the owner decides. (3) The House Research
+  Organization's "Major Issues of the 88th Legislature" summarizes the reasons in aggregate only. Recommended: ask the owner
+  whether the Portal's 2023 issues (about ten weekly issues, June 23 to September 2023, each 5-10 MB) may be read once;
+  else a request to the LRL (notes/data-requests.md, "Drafts not yet sent").

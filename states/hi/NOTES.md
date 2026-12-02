@@ -168,3 +168,16 @@ Record any answer in notes/data-requests.md.
   way); the text rule (`twins()`) pairs 674, of which 650 are official companions (24 aren't: HB 1110 / SB 1534 of 2023,
   HB 344 / SB 1109 ...). Most official companions drifted apart as they were amended, so pairing on the field alone would
   join bills that now differ; left as it is (the owner's strict test), the field kept in each record for later.
+- **Veto messages (2026-12-02):** `states/hi/vetoes.py` reads the governor's message each veto line names ("Vetoed on
+  07-07-23 - Returned from the Governor without approval (Gov. Msg. No. 1371)."; budgets' "Vetoed on 06/27/2025 (Gov.
+  Msg. No. 1345), line-item appropriations veto."), from data.capitol.hawaii.gov/sessions/session<year of the veto>/
+  bills/GM<n>_.PDF (numbers restart each year), once, 2 seconds apart, the same User-Agent and 403/429 stop as
+  capitol.py; the first 15 pages as text (a budget's message carries the whole bill) into data/hi/vetoes/<year>/GM<n>.txt.
+  A message not posted yet is asked again next run. states.json runs it after capitol.py (`|| true`). Kept: the
+  "STATEMENT OF OBJECTIONS TO HOUSE BILL NO. 1088" from after its opening ("Pursuant to Section 16 of Article III ... I am
+  returning herewith, without my approval, ...") to "Respectfully,", page headings left out; a later message on the same
+  bill wins (SB 1102 of 2025: No. 1413, "Correction to Statement of Objections"). convert.py's `veto_memo()`: a whole
+  veto's on the vetoed bill (and SB 921 of 2023, overridden), a line-item veto's on the law (kind "line-item"). Every
+  veto line of 2023-26 names a message: 36 messages (2023 13, 2024 11, 2025 10, 2026 2), so all 18 + 9 vetoes and the 7
+  line-item laws should have theirs after GitHub's next run; read locally as a test: GM 1128 and 1371 of 2023, 1358 of
+  2024, 1345 and 1413 of 2025 (all parsed).

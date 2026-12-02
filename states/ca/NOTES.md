@@ -68,7 +68,7 @@ COMMITTEE_AGENDA and LEGISLATOR tables: no BILL_TBL, so fetch.py's save() failed
 daily zip with no bill table now counts as the daily zip having moved on: the session's own pubinfo_2025.zip is read
 instead, unless it's older than the daily copy kept (pubinfo_2025.zip of 2026-11-30 05:26 GMT is older than the kept Monday daily of 2026-12-01
 05:23, so the daily copy stays). Once the new session's bills are filed (from 2026-12-07) the daily zip holds them and is read as before.
-- **Bills whose text became law inside another bill, measured (2026-12-02; states/ca/folded_text.py, not wired):** the
+- **Bills whose text became law inside another bill, measured (2026-12-02; states/ca/folded_text.py; wired the same day, below):** the
   tool compares each dead bill's own new language (existing law and earlier laws taken away) with every same-session law.
   2023-24: 2,569 bills that didn't reach the governor, 1,641 with enough language of their own, 79 matched: 63 budget
   mirrors (a Budget Committee bill matching the other house's trailer bill of the same name, AB 104 -> SB 104) and 16
@@ -87,3 +87,24 @@ instead, unless it's older than the daily copy kept (pubinfo_2025.zip of 2026-11
   by HTTP range, plus the previous session's whole code, about 90 MB and 13 minutes, once a session), the match after
   each new chaptered law, mirrors shown differently or left out (they're the other house's copy, not a bill folded in),
   and a day (the law's chaptering). `sample <year> 30 others` leaves the mirrors out.
+- **Wired (2026-12-02, the owner: now, not in summer):** the profile's `part_of_cited()` reads data/ca/folded_<session>.json
+  (MIN_SHARE stays 0.75; budget mirrors left out) into states/part_of.py as kind "text", so a dead bill shows "Passed as
+  part of AB130" and the law's panel lists it under "Bills that became law inside it", on the law's day (its chaptering).
+  Shown: 2023-24 15 (16 matched; SB 950's law is ABX2-1, a special session's bill, which has no page), 2025-26 20.
+  data_check's "by source" LOOK counts them as {'text': N}. What runs where (states/ca/fetch.py, every download, the same
+  host and its range reads only):
+  - The texts: each regular-session AB/SB's latest and introduced versions until it's enrolled, and each chaptered
+    version (special sessions' too), parsed into data/ca/<session>/fulltext.json.gz (about 22 MB a session; `.ids` beside
+    it). A day's new versions come free with texts.py's read of the latest versions (it now returns the files), so a
+    running session adds next to nothing; a first copy (about 6,000 versions, 60 MB zipped) is read in batches until 12
+    minutes into the run, the rest on the next runs. When the daily zip the tables came from has been replaced (after a
+    session ends), the session's own pubinfo_<session>.zip is read, its files found through its own version table.
+  - Existing law, once a session: the previous session's 160,000 code sections and its chaptered bills, as plain text in
+    data/ca/<session>/prior_law/ (about 60 MB gzipped; 8,000 sections a piece, so it spreads over runs within the same 12
+    minutes; done.json marks it whole). Locally it took 80 s from the measurement's copy; from the server about 13 minutes.
+  - The match: only when the session has a chaptered law (read) the last match didn't, or `VERSION` changed, its texts
+    are in (at most 1% missing) and existing law is whole, and only in a run's first 15 minutes; about 3 minutes and 2 GB
+    a session here (most of it reading existing law again: its shingles aren't kept, 20 million of them). So it runs about
+    once per new batch of laws (June's trailer bills, September's signings), not every run.
+  - Checked: the rewritten tool gives the same 79 (2023-24) and 99 (2025-26) matches as the measurement, share for share;
+    reading 30 versions back from pubinfo_2025.zip gave the same parsed text.

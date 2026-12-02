@@ -100,7 +100,12 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   summary ("(Sec. N)" paragraphs, records' `sections`) or a long "What it does" marked off in sections, "Section N." or
   "(Sec. N)" (`sections()`: Kansas, Missouri, Delaware, some New Jersey; most states' summaries are short or unmarked);
   `"sections": False` keeps an issue out (voting: its patterns trip on short passages); the issue lists say "One part of a larger bill" (issues bills' last column); `OVERRIDES` (empty)
-  is for what the rule still misses, each with its reason. Minimum wage is only bills
+  is for what the rule still misses, each with its reason. Under a title that doesn't name the issue, the issue lists
+  (issue pages, the front page's panel) show the passage that put the bill on it (2026-12-02, the owner: `issues.where()`,
+  `excerpt()`: the sentence, clause, list item or line holding the match, about 240 characters, cut at words around the
+  match with "…"; a part of a larger bill, its section's opening), not the summary's opening (Louisiana's SB 425 of 2026,
+  on Immigration for its digest's "(5) Knowingly releases a person ... U.S. Immigration and Customs Enforcement").
+  Minimum wage is only bills
   that set or change one (the owner's decision). Each state's build writes data/issues_<session>.json
   (`write_issues()` in build_data.py; local and placeholder bills left out); `issues_site.py`, run by build_site.sh
   after the states, builds /issues/ and /issues/<id>/ (a table by state, every bill linked to its state's page, filters)
@@ -267,7 +272,12 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   include": nothing else reliable (NY, KS, US, WV summaries use "incorporate" about other things). The law's panel lists
   them, "Bills that became law inside it" (or "Bills now part of it": `foldedBlock()`, ten rows, the rest folded), and
   Statistics' odds note counts them (outcomes()' ninth count: "N bills that stopped became law inside a larger bill").
-  data_check LOOKs at counts by source. Text containment (a dead bill's text inside a law's) isn't done.
+  data_check LOOKs at counts by source. **By the bills' texts (California, 2026-12-02, the owner):** states/ca/folded_text.py
+  compares each dead bill's own new language (existing law and earlier laws taken away) with every same-session law's
+  chaptered text; a bill with 75% of it in one law (MIN_SHARE) is that law's, kind "text", through the profile's
+  `part_of_cited()` (data/ca/folded_<session>.json, matched by states/ca/fetch.py only when a new law is chaptered); budget
+  mirrors (AB 104 -> SB 104, the other house's copy of a trailer bill) left out. 2023-24: 15 shown, 2025-26: 20 (AB 609 ->
+  AB 130, the CEQA infill exemption in the 2025 housing trailer); 34 of 37 read right (states/ca/NOTES.md). Not done elsewhere.
   **Older years (2026-12-01):** light records carry `partOf` too (states/light.py's mark_part_of() runs find() on the
   source's history lines while the file is written; `--partof` for files already written): NE 2015-21, VA 2015-22, MI
   2015-17 so far; CT and DC wait for a workflow run (states/LIGHT.md).
@@ -362,7 +372,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   in committee: as before.
 - **Identical House and Senate bills as one record (Virginia 2026-11-26; Texas, Maryland, Florida, Alabama 2026-11-29;
   Iowa, Washington, Missouri, Hawaii, Kansas, South Carolina, Mississippi, Kentucky, Indiana, West Virginia 2026-11-30;
-  Wisconsin, Illinois 2026-12-01):**
+  Wisconsin, Illinois 2026-12-01; Massachusetts 2026-12-02):**
   `states/twins.py` (choose(), merge_twins(), merged(), same_title_pairs(), pair_up(), same_words()) joins a pair the state's own record names: TX's
   companions field ("Identical", both ways, one partner each), MD's CrossfileBillNumber, FL's substitution lines and
   "companion bill(s) passed, see", AL's companionInstrumentNbr, IA's substitution and "attached to companion" lines (both
@@ -406,7 +416,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   short title (catchline), refused unless the LRB synopses as filed are the same word for word, neither is a placeholder
   (shell, "-TECH", "Contains only a short title provision", an appropriation with no amount) and neither was rewritten
   ("Replaces everything after the enacting clause") unless both now read the same (about half of those became other
-  bills); the files name no companion: 493/488/749 pairs (2021-22/2023-24/2025-26), read 50/50 (states/il/NOTES.md). The further bill leads; both numbers answer. "twinLaws" (a law
+  bills); the files name no companion: 493/488/749 pairs (2021-22/2023-24/2025-26), read 50/50 (states/il/NOTES.md). **Massachusetts (2026-12-02):** same_words() on the title (the only two documents of the court with it), refused unless the whole texts as filed are the same (a hash of each, billtext.py's leads.json; never on its shortened sections alone); committee redrafts that "Accompanied" a bill were already one record: 30 pairs of 2025-26 now, about 390 once the possible twins are read again for their hashes, 2023-24 once its texts are read; read 50/50 (states/ma/NOTES.md). The further bill leads; both numbers answer. "twinLaws" (a law
   that is two chapters), "twinVetoes", outcomes()' seventh count (pairs; the odds note says so where no pair both became
   law). Light history: MD and TX paired by title; FL by its Open States actions' substitution lines (states/fl/light.py,
   2026-11-29, checked against 2024-25's converter pairs) and AL by the converter's own field (both files rewritten

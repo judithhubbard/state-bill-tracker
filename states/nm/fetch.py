@@ -56,7 +56,9 @@ year's once the site lists it, for bills prefiled in December), into data/nm/<ye
   only its first part: the header (sponsor, "LAST UPDATED", bill number with amendments) and the SUMMARY (the
   "Synopsis of ..." paragraphs: "What it does"), up to FISCAL IMPLICATIONS. Read again when the listing changes.
 - messages/<HB0012GovMsg.pdf>.txt: the governor's veto and line-item veto messages (/ExecMessages/house/ and
-  /senate/). Pocket vetoes have no message.
+  /senate/). Pocket vetoes have no message. A few are scans with no text layer (SB 17 and HB 65 of 2025): those are read
+  by OCR (states/letters.py; tesseract) and saved with a first line "[OCR <engine>]"; a scan saved empty before OCR was
+  here (or on a machine without tesseract) is read again once OCR is available (`ocr_message()`).
 - state.json: each folder listing's entries when the files were read ("listing": {"votes": {"HB0005HVOTE.PDF":
   "3/4/2025 12:22 PM 72448"}}), the day each folder was listed ("listed"), each bill's list row fingerprint when its
   page was read ("rows"), and bills whose page answered 404 ("absent").
@@ -94,6 +96,7 @@ from datetime import date, datetime, timedelta
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from listing_dates import same  # noqa: E402
 from states import window as W
+from states import letters as L  # noqa: E402
 
 SITE = "https://www.nmlegis.gov"
 DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "nm"))
@@ -263,6 +266,26 @@ def pdf_text(body, layout=True):
         except Exception:
             return None
         return out.stdout.decode("utf-8", "replace") if out.returncode == 0 else None
+
+
+def ocr_message(body, out):
+    """A governor's message whose PDF has (almost) no text layer -> its text by OCR, first line "[OCR <engine>]";
+    `out` (pdftotext's text) when it has one, OCR isn't available or fails."""
+    if out is not None and len(re.sub(r"\s", "", out)) > 100:
+        return out
+    if not L.ocr_ready() or not body or not body.startswith(b"%PDF"):
+        return out
+    got = L.ocr_pdf(body)
+    # (Saved even when OCR finds nothing, so the file isn't read again every run.)
+    return f"[OCR {L.ocr_engine()}]\n{got or ''}" if got is not None else out
+
+
+def empty_scan(path):
+    """A message saved empty (a scan read before OCR was available) that OCR can read now."""
+    try:
+        return L.ocr_ready() and os.path.getsize(path) < 50 and not open(path, encoding="utf-8").read().startswith("[OCR")
+    except (OSError, UnicodeDecodeError):
+        return False
 
 
 def fir_part(body):
@@ -455,7 +478,9 @@ def extras(year, folder, state):
             listed[key] = TODAY.isoformat()
             cached[key] = {} if entries is GONE else {n: e for n, e in entries.items() if re.match(pattern, n)}
         entries = cached[key]
-        todo = changed_files(key, entries, state, pattern, lambda n: os.path.exists(os.path.join(dest, f"{n}.txt")))
+        have = (lambda n: os.path.exists(os.path.join(dest, f"{n}.txt")) and not empty_scan(os.path.join(dest, f"{n}.txt"))) \
+            if kind == "messages" else (lambda n: os.path.exists(os.path.join(dest, f"{n}.txt")))
+        todo = changed_files(key, entries, state, pattern, have)
         os.makedirs(dest, exist_ok=True)
         seen = state["listing"][key]
         done = 0
@@ -480,6 +505,8 @@ def extras(year, folder, state):
                 out = fir_part(body)
             else:
                 out = pdf_text(body)
+                if kind == "messages":
+                    out = ocr_message(body, out)
             if out is None:  # not a readable PDF: saved empty, and not asked for again until its listing changes
                 counts[f"{kind} unreadable"] += 1
                 out = ""

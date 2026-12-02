@@ -179,3 +179,12 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   read every run, so the titles come in as the Senate writes them; build_data.py gives the stand-in "(No title in the
   Legislature's records yet)" meanwhile, and data_check's "bills with no title" is a LOOK for a session not begun while
   they're a tenth of its bills or fewer.
+- **Whole-bill vetoes checked (2026-12-02): the site is right.** The live site shows one whole veto in 2023-26 (SB 189 of
+  2023, Parson's only 2023 veto apart from budget items, read in the Senate's veto session, senate.mo.gov/23info/pdf-jrnl/
+  VDAY01.pdf) and none in 2024-26. The governor's Legislative Actions list (governor.mo.gov/actions/legislative-actions and
+  /senate, filtered "Vetoed by Governor": `?field_action_target_id[1396]=1396&field_type_target_id[1386]=1386`, Senate type
+  1381; robots.txt bars only Drupal paths) has no whole veto for the 2024, 2025 or 2026 regular or extraordinary sessions;
+  "Vetoed in part" lists the appropriation bills. The press's "vetoes" of 2025 are line items in the budget bills (208 items,
+  HB 2-13 and 17), which the site shows as laws with items vetoed. Messages: SB 189's is in that journal; the line-item
+  letters are on governor.mo.gov (/media/pdf/hb-2008-veto-letter, hb-17-veto-letter-0, linked from that list), allowed, if
+  line-item reasons are wanted on the budget laws.

@@ -73,3 +73,8 @@ the weekly committee schedule (wapp.capitol.tn.gov, barred by robots.txt) direct
 yet. Record any answer's terms here and in notes/data-requests.md before changing the download.
 
 - **Bills about one place (2026-12-01, states/places.py):** a private act's formal title (the summary) is read before its short title: "... relative to the Henry County Hospital District.", "... in Tipton County.", "AN ACT to amend the private acts of Weakley County", "... the Bolivar Energy Authority.": 16 more of 2023-26, all read; 7 left.
+- **Veto messages (2026-12-02): no allowed source.** SB 455 of 2025 and HB 1882 of 2026. capitol.tn.gov and
+  wapp.capitol.tn.gov (journals): "User-agent: * / Disallow: /"; sos.tn.gov (Public Acts, the State Library and Archives),
+  publications.tnsosfiles.com and tnsos.net answer a CloudFront 403, even for robots.txt; www.tn.gov 403. Two letters: the
+  owner can copy them by hand, or add the journals to the pending request to the Office of Legislative Information Services
+  (notes/data-requests.md).

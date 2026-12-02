@@ -134,3 +134,13 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   **The older years (2015-22, light history; 2026-12-01): not paired.** Their records keep neither "SIMILAR TO" nor the
   introduced official titles (2018-22: the hook skips the text versions, so a redo wouldn't either; 2015-17: LegiScan's
   records), and the short titles alone find mostly other pairs (7-10 of 26-43 a year are the converter's, 2024-26).
+- **Veto messages (2026-12-02):** `states/wv/vetoes.py` reads the letters the Legislature's vetoed list
+  (ActionsbyGov.cfm?actype=VETOED, fetch.py's lists/gov_vetoed.html) links in its Message column:
+  /Bill_Text_HTML/<year>_SESSIONS/RS/veto_messages/SB158_veto.pdf, once each, into data/wv/vetoes/<year>/ (states/letters.py's
+  scanned(): 2024-25's are scans with the office's own text layer, 2026's bare copier scans read by OCR, so the run installs
+  tesseract-ocr; the page links each original). Only the reasons: the opening "Pursuant to Section Fourteen, Article VII ...
+  I hereby disapprove and return ... with the following objections:" (Section Fifty-One for a budget bill) and the closing
+  "As a result of these issues, I hereby disapprove and return ..." are dropped, as is the letterhead's footer. Shown on a
+  veto that stands (and on a law passed "notwithstanding the objections", none yet), not on SB 369 of 2025 (vetoed, passed
+  again to meet the objections, signed: the letter was about the earlier text). Linked: 2024 8 of 8 vetoes, 2025 6 of 6
+  (and SB 369's), 2026 12 of 12; 2023's one veto has none. Budget line-item vetoes have no letter on the list.

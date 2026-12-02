@@ -4323,10 +4323,15 @@ const SEND_WITH = [["gmail", "Gmail"], ["outlook", "Outlook"], ["yahoo", "Yahoo 
 // "Patrick J. Diegnan Jr." -> "Patrick Diegnan Jr." (middle initials go; Jr. and III are part of the name).
 const plainName = (n) => { const w = String(n || "").trim().split(/\s+/); return (w.length > 2 ? w.filter((x, i) => i === 0 || i === w.length - 1 || !/^[A-Z]\.$/.test(x)) : w).join(" "); };
 // "Sen. Amato and Sen. Schepisi" as "Sens. Amato and Schepisi" (a title ending in a period takes an s before it).
+// A committee or other body sponsoring a bill takes no member's title (2026-12-02: Nevada's "The sponsor, Sen. Senate
+// Committee on Government Affairs"): "the Senate Committee on Government Affairs".
+const isBody = (n) => /\bcommittee\b|^(?:the )?(?:senate|house|assembly|joint|legislative)\b/i.test(String(n || ""));
+const bodyName = (n) => (/^the /i.test(n) ? n : `the ${n}`);
 const titledList = (ps) => {
-  if (ps.length === 1) return `${TITLE[ps[0].house] || ""} ${plainName(ps[0].name)}`.trim();
-  const t = TITLE[ps[0].house] || "", same = ps.every((p) => p.house === ps[0].house);
-  return same && /\.$/.test(t) ? `${t.replace(/\.$/, "s.")} ${andList(ps.map((p) => shortName(p.name)))}` : andList(ps.map((p) => `${TITLE[p.house] || ""} ${shortName(p.name)}`.trim()));
+  const one = (p, name) => (isBody(p.name) ? bodyName(p.name) : `${TITLE[p.house] || ""} ${name(p.name)}`.trim());
+  if (ps.length === 1) return one(ps[0], plainName);
+  const t = TITLE[ps[0].house] || "", same = ps.every((p) => p.house === ps[0].house && !isBody(p.name));
+  return same && /\.$/.test(t) ? `${t.replace(/\.$/, "s.")} ${andList(ps.map((p) => shortName(p.name)))}` : andList(ps.map((p) => one(p, shortName)));
 };
 // How one of the visitor's legislators voted on this bill, from the roll calls that name them (2026-11-29, the owner): their
 // house's latest passage vote and, when they sit on it, the committee's latest vote. Voice votes name nobody: nothing.
@@ -4836,7 +4841,9 @@ function nextSteps(b, bare = false) {
     // nobody to ask shows its decision line only.
     const tl = taList(b, side);
     // (Its contents went into a bill that isn't a law: the head says so, and the bill's own row follows.)
-    if (BF.foldOf(b) && !BF.foldOf(b).law && partHead(b)) what = "";
+    // (Or became law inside one, b.partOf: "Became law as part of AB130" is the outcome, not "Next: the Senate has to
+    // pass it. It died when the session ended.", 2026-12-02.)
+    if (((BF.foldOf(b) && !BF.foldOf(b).law) || b.partOf) && partHead(b)) what = "";
     // (Its contents became law inside a larger bill: that, and a link to it, is the outcome.)
     const head = partHead(b) || (outcome ? `<p class="t">${esc(outcome)}</p>` : "");
     if (bare) return `<div class="next nx done">${roadPic(b, b.stage <= 2)}${head || what ? `<div class="nxb">${head}${what}</div>` : ""}</div>`;

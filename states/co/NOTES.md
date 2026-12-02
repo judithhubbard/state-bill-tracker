@@ -64,3 +64,14 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** after both passages the first house took up the other's changes ("House Considered Senate Amendments - Result was to Laid Over Daily" / "to Not Concur - Request Conference Committee" / "to Adhere"), with no "Concur", "Repass" or "Recede" since; `conf` from conference lines. 1 in 2024, 1 in 2025, 2 in 2026 (1 in conference: HB 1206). Checked: HB 1057 of 2024, SB 124 of 2025, SB 87 of 2026.
 
 - **Older years left at the governor's desk, settled (2026-11-30):** 2015: SB15-067 and SB15-290, law without signature (the Digest of Bills 2015, by hand). states/co/light.py's settle(), kept in states/co/light_outcomes_<session>.json (states/light_settle.py; states/LIGHT.md).
+- **Veto messages: a second source found, not wired (2026-12-02; waits on the owner).** The governor's letters on
+  colorado.gov/governor and governorsoffice.colorado.gov answer 403 to our User-Agent, and leg.colorado.gov's robots.txt bars
+  /house/journal and /senate/journal. But the Legislature's cumulative House and Senate Journals are also published as files
+  on content.leg.colorado.gov (listed at content.leg.colorado.gov/publication-search: 2025-house-cumulative-journal-
+  accessible.pdf, 62 MB, text PDF; 2024a-house-...; 2023-house-..., 2023/2024/2025-senate-...), whose robots.txt (User-agent:
+  *) bars only Drupal paths (/core/, /profiles/, /admin/, /search/ ...), not /sites/default/files/. Each journal's addendum
+  prints every veto letter in full, those after adjournment too, with an index line "Veto Messages - HB25-1004 - 2062":
+  2025's has HB25-1004, 1026, 1065, 1088, 1122, 1147, 1220, 1291, SB25-086 and others; 2024's House file all five House
+  vetoes. A year's journal appears about September (2026's not yet). Caveat: the same Legislature keeps robots away from
+  its journal pages on leg.colorado.gov; this is another host whose own robots.txt allows the files. Ask the owner before
+  wiring (one or two large files per house per year, read once).

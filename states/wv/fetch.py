@@ -73,7 +73,7 @@ And data/wv/<this year>/floor.json, every full run from January to April (`floor
 the House's daily and Special Calendars and the Senate's calendar from /Bulletin_Board/ (robots.txt allows it): three
 index pages, then each calendar dated today or later (the next day's is posted the afternoon before); past days' stay.
 
-Not downloaded: bill texts in full, fiscal notes (/FiscalNotes/, barred), committee amendments, minutes, journals, the governor's veto messages (in the journals), members' biographies.
+Not downloaded: bill texts in full, fiscal notes (/FiscalNotes/, barred), committee amendments, minutes, journals, members' biographies. The governor's veto letters the vetoed list links are read by states/wv/vetoes.py.
 
 data/wv/incomplete says "running" during the first copy, then lists what was never downloaded (a year's bill or
 resolution list, a listed bill's page, the rosters, a member's or committee's page); it is removed when nothing is
@@ -845,6 +845,13 @@ def main():
             if out_of_time():
                 break
             texts(year)
+        if not out_of_time() and not ONLY:
+            # The governor's veto letters the vetoed lists link, each read once (states/wv/vetoes.py).
+            try:
+                from states.wv import vetoes
+                vetoes.fetch(years, minutes=5)
+            except Exception as e:  # never holds the run back
+                print(f"veto messages: not read ({type(e).__name__}: {e})", flush=True)
     except Refused as e:
         print(f"Stopped: the server refused a request ({e})", flush=True)
         refused = True
