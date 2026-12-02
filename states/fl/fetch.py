@@ -864,6 +864,12 @@ def main():
                               reverse=True):
                 if not out_of_time():
                     house_committees(tid, tid == house_term_id(current_term()))
+        if not ONLY and not out_of_time():
+            try:  # the governor's letters on Senate bills, from the next session's first-day journal (states/fl/vetoes.py)
+                from states.fl import vetoes
+                vetoes.fetch([y for y in yrs if y <= YEAR])
+            except Exception as e:  # noqa: BLE001 (never holds Florida back)
+                print(f"veto letters: failed ({type(e).__name__}: {e})", flush=True)
         for step in ("floor", "analyses", "committee"):
             for year, (folder, state, listing) in found.items():
                 if out_of_time():

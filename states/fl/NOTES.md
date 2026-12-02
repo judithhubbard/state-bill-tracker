@@ -115,3 +115,15 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   2025/citator/Daily/vetos2025.pdf) has histories only; the House Journal (flhouse.gov loaddoc.aspx) is robots-barred;
   flgov.com allows "*" in robots.txt but answers its letters (/wp-content/uploads/2024/06/Veto-Letter_HB-821.pdf) with a
   bot challenge. Not worked around: ask the House Clerk (draft in notes/data-requests.md) or copy by hand.
+- **Veto letters, Senate bills (2026-12-02):** states/fl/vetoes.py reads the next regular session's first-day Senate
+  Journal (flsenate.gov, /Session/ allowed, crawl delay 10): the first daily journal while they're listed
+  (/Session/Journals/DailyJournals/<Y+1>), else volume I of the bound journal (about 8 MB). Its "VETOED BILLS <Y> REGULAR
+  SESSION" section (two-column pages, read with states/letters.py's columns()) is kept as data/fl/vetoes/<Y>.txt; asked
+  weekly from January of the next year until found, then never again. Kept: the reasons, after "... and entitled: An act
+  relating to ..." and without "For these reasons, I withhold my approval of ... and do hereby veto the same."; a line
+  broken word is rejoined. The General Appropriations Act's letter (2025's SB 2500; 2024's budget was HB 5001) gives its
+  opening remarks as a line-item message on the law. 2024: 6 of 6 Senate vetoes (14 in all); 2025: 1 of 1 (11 in all)
+  plus SB 2500's; 2026's 2 wait for the 2027 session's first day (March 2027). 2023's come from the 2024 journal once
+  GitHub's copy has 2023. **House bills' letters (about 30 of 2024-26's vetoes) aren't read:** the House Journal is
+  under flhouse.gov's robots.txt ban and flgov.com is behind a bot challenge (a request to the House Clerk is drafted in
+  notes/data-requests.md).
