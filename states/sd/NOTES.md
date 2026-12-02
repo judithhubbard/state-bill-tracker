@@ -82,3 +82,11 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** both passed, they haven't agreed, and either the first house took up the second's amendments ("Failed to concur, no committee appointed", "Failed to concur, appoint Conference Committee") or the second had a "Motion to amend" before its passage; `conf` from conference appointments and reports. 5 in 2024 (2 in conference), 2 in 2025 (1), 2 in 2026 (1: HB 1209, the report adopted by one house only). Checked: HB 1323 and HB 1209 of 2026, HB 1140 of 2024.
 
 - **Older years left at the governor's desk, settled (2026-11-30):** 2016-21's 5 style-and-form vetoes from the API's Session Laws and action logs (by hand). states/sd/light.py's settle(), kept in states/sd/light_outcomes_<session>.json (states/light_settle.py; states/LIGHT.md).
+- **Identical House and Senate bills: few, left unpaired (measured 2026-12-02).** The API names no companion. House and
+  Senate bills with the same title, the only two: 2024 9, 2025 5, 2026 7; their introduced texts (Documents/<id>.html,
+  the 42 read here at a second apart) were the same word for word for 8 pairs, of which 4 are leadership's placeholder
+  bills ("An Act to improve public safety in South Dakota. Section 1. This section improves public safety in this state.",
+  "Address issues facing South Dakota", a $100 appropriation "to enhance the economic health of South Dakota"), each house's
+  own vehicle, later amended into different bills. That leaves 4 real pairs in three years (HB 1159 / SB 158 of 2024; HB
+  1067 / SB 224, HB 1151 / SB 77 and HB 1322 / SB 139 of 2026) and a few differing in a word (HB 1206 / SB 146 of 2025,
+  HB 1207 / SB 176 of 2026): too few for a reader of introduced texts in fetch.py. Look again if a session has many.
