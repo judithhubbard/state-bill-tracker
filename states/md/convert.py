@@ -676,10 +676,49 @@ def agendas(session):
     try:
         got = json.load(open(os.path.join(P.DATA, f"agendas_{session}.json")))
     except (OSError, ValueError):
-        return {}
+        got = {}
     today = datetime.now(ZoneInfo(P.TIMEZONE)).date().isoformat()
     out = {k: [e for e in v if e[1][:10] >= today] for k, v in got.items()}
-    return {k: v for k, v in out.items() if v}
+    out = {k: v for k, v in out.items() if v}
+    from states import floorcal
+    for bill, e in floor_days(session, floorcal.since(P.TIMEZONE)):
+        floorcal.add(out, bill, e)
+    return out
+
+
+# Floor agendas (states/floorcal.py; fetch.py's floor_agendas(), data/md/floor_<year>.json): each bill under a committee
+# report (second reading), a Special Order Calendar or a Third Reading Calendar on a house's agenda is set for that
+# session's day; Laid Over calendars and the other house's amendments (concurrence) are "listed"; messages and
+# introductions aren't votes. Measured on six agendas of 2026: states/md/NOTES.md.
+def floor_kind(kind):
+    """'sure', 'listed' or '' (not a vote) for an agenda table's heading."""
+    if re.search(r"Concurrence|Amended In", kind, re.I):
+        return "listed"
+    if re.match(r"(Message|Introductory)", kind):
+        return ""
+    if re.search(r"Committee Report|Special Order|Third Reading Calendar|Calendar of Third Reading", kind, re.I):
+        return "sure"
+    return "listed"
+
+
+def floor_days(session, since, path=None):
+    try:
+        got = json.load(open(path or os.path.join(P.DATA, f"floor_{session}.json")))
+    except (OSError, ValueError):
+        return []
+    sure, listed = set(), set()
+    for a in got.values():
+        day, house = a.get("day") or "", a.get("house")
+        if day < since or house not in ("House", "Senate"):
+            continue
+        for kind, _, bills in a.get("items") or []:
+            k = floor_kind(kind)
+            for b in bills if k else []:
+                (sure if k == "sure" else listed).add((b, {"House": "House of Delegates"}.get(house, house), day))
+    from states import floorcal
+    out = [(b, floorcal.entry(h, f"{d}T00:00:00")) for b, h, d in sorted(sure)]
+    out += [(b, floorcal.entry(h, f"{d}T00:00:00", listed=True)) for b, h, d in sorted(listed - sure)]
+    return out
 
 
 def parties(session, recs):

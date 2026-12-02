@@ -63,6 +63,16 @@ def get_bytes(url):
     return None
 
 
+def get_once(url):
+    """A page, or None on any error, without retrying (a guessed floor agenda that isn't posted answers 500)."""
+    time.sleep(1)
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": AGENT}), timeout=60) as r:
+            return r.read().decode("utf-8", "replace")
+    except Exception:
+        return None
+
+
 def veto_letters(y):
     """The governor's letter on each bill of year y's session that governor_<y>.json shows vetoed, once each."""
     if not shutil.which("pdftotext"):
@@ -301,6 +311,97 @@ def agendas(year):
     json.dump(out, open(path + ".tmp", "w"), ensure_ascii=False)
     os.replace(path + ".tmp", path)
     print(f"{year}: agendas: {len(out)} bills on {n} meetings")
+
+
+# ---- Floor agendas (states/floorcal.py) ----------------------------------------------------------------------------
+# Each house's agenda for a floor session ("Agenda for Proceedings No. 56", /mgawebsite/FloorActions/Agenda/senate-56-?
+# ys=2026RS; a continued session "senate-17-A"): committee reports (second reading), Special Order Calendars, Third Reading
+# Calendars (carried ones too), Laid Over calendars, concurrence and messages, each a table headed by its day and the bills
+# linked to their pages. The current ones are linked from /FloorActions/Agenda/agendas; the next number after the highest
+# on each house's index (/FloorActions/Index/senate, the proceedings held, with their calendar and legislative days) is
+# tried too (an agenda not posted answers 500). Into data/md/floor_<year>.json.
+FLOOR_EVERY = 2  # hours before an upcoming agenda is read again
+
+
+def parse_floor(page):
+    """An agenda page -> {"house", "no", "items": [[kind, day, [bills]]]}, or None. A table's day is its "Second/Third
+    Reading Date" when it has one, else its first date; kind is its heading without the dates ("Special Order Calendar
+    No. 62", "Senate Third Reading Calendar No. 76 (General Senate Bills)", "Finance Committee Report No. 54")."""
+    t = re.sub(r"<script.*?</script>", "", page, flags=re.S)
+    head = re.search(r'agenda-header[^>]*>\s*(Senate|House)\s+Agenda for Proceedings No\.\s*(\d+)', t)
+    if not head:
+        return None
+    items = []
+    for p in re.split(r'<th colspan="4">', t)[1:]:
+        if "</th>" not in p:
+            continue
+        th, body = p.split("</th>", 1)
+        th = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", th))).strip()
+        m = (re.search(r"(?:Second|Third) Reading Date: (\w+ \d{1,2}, \d{4})", th) or re.search(r"(\w+ \d{1,2}, \d{4})", th))
+        if not m:
+            continue
+        try:
+            day = datetime.strptime(m.group(1), "%B %d, %Y").date().isoformat()
+        except ValueError:
+            continue
+        kind = re.sub(r"(?:Distribution|Second Reading|Third Reading) Date: \w+ \d{1,2}, \d{4}|\w+ \d{1,2}, \d{4}|\d+\w\w Day of Session", "", th)
+        bills = []
+        pieces = re.split(r'/Legislation/Details/([hsHS][bjBJ])0*(\d+)\?', body)
+        for i in range(1, len(pieces) - 2, 3):
+            k = f"{pieces[i].upper()}{int(pieces[i + 1])}"
+            after = re.sub(r"<[^>]+>", " ", pieces[i + 2])[:300]
+            # A committee report's unfavorable reports and bills withdrawn by their sponsors get no vote on the bill.
+            if re.search(r"\bUnfavorable\b", after) or "WITHDRAWN" in pieces[i - 1][-400:]:
+                continue
+            if k not in bills:
+                bills.append(k)
+        items.append([re.sub(r"\s+", " ", kind).strip(), day, bills])
+    return {"house": head.group(1), "no": int(head.group(2)), "items": items}
+
+
+def floor_agendas(year):
+    """The agendas posted for coming floor sessions (see above), each read again after FLOOR_EVERY hours while its day
+    hasn't passed, into data/md/floor_<year>.json {"senate-57-": {"house", "no", "day", "read", "items"}}; agendas whose
+    day has passed are dropped. The indexes and the guessed next numbers only January to April (the regular session); the
+    agendas page every run. A failure keeps the last file."""
+    path = os.path.join(DATA, f"floor_{year}.json")
+    try:
+        have = json.load(open(path))
+    except (OSError, ValueError):
+        have = {}
+    today = TODAY.isoformat()
+    have = {k: v for k, v in have.items() if (v.get("day") or "") >= today}
+    ys = f"{year}RS"
+    names = []
+    page = get(f"{SITE}/mgawebsite/FloorActions/Agenda/agendas")
+    for name in re.findall(r"/FloorActions/Agenda/((?:senate|house)-\d+-[A-Z]?)\?ys=" + ys, page or "", re.I):
+        if name.lower() not in names:
+            names.append(name.lower())
+    if 1 <= TODAY.month <= 4:
+        for house in ("senate", "house"):
+            index = get(f"{SITE}/mgawebsite/FloorActions/Index/{house}?ys={ys}") or ""
+            held = [int(n) for n in re.findall(rf"/FloorActions/Media/{house}-(\d+)-[A-Z]?\?year={ys}", index)]
+            nxt = f"{house}-{max(held) + 1 if held else 1}-"
+            if nxt not in names:
+                names.append(nxt)
+    n = 0
+    now = time.time()
+    for name in names:
+        old = have.get(name)
+        if old and now - old.get("read", 0) < FLOOR_EVERY * 3600:
+            continue
+        body = get_once(f"{SITE}/mgawebsite/FloorActions/Agenda/{name}?ys={ys}")  # an agenda not posted answers 500
+        got = parse_floor(body) if body else None
+        if not got or not got["items"]:
+            continue
+        got["day"] = max(i[1] for i in got["items"])
+        got["read"] = int(now)
+        if got["day"] >= today:
+            have[name] = got
+            n += 1
+    json.dump(have, open(path + ".tmp", "w"), ensure_ascii=False)
+    os.replace(path + ".tmp", path)
+    print(f"{year}: floor agendas: {n} read, {len(have)} kept ({len(names)} looked for)")
 
 
 # ---- Floor roll calls ----------------------------------------------------------------------------------------------
@@ -550,6 +651,10 @@ def main():
         agendas(TODAY.year)
     except Exception as e:  # agendas never break the run
         print(f"agendas failed ({type(e).__name__}); kept the last file")
+    try:
+        floor_agendas(TODAY.year)
+    except Exception as e:  # never breaks the run
+        print(f"floor agendas failed ({type(e).__name__}); kept the last file")
     # Every year's vetoes first (overrides), then the rest.
     for only in (True, False):
         for y in sessions():
