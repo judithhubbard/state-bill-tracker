@@ -100,3 +100,11 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   second consideration only, 6 bills). The survey's Senate figure (6 of 19 on third consideration passed that day, December
   8, 2025) suggests bills often wait. Check in January 2027: the third consideration sections' wording and how many of a
   day's bills are taken up.
+- **Senate floor calendar (2026-12-02; the same `calendars()`).** /senate/session/calendars links the Senate's current
+  calendar in the same layout (/senate/session/calendars/view?CalendarId=11105&ext=HTML: "SENATE CALENDAR", sections
+  "BILLS ON CONCURRENCE", "BILL(S) ON FINAL PASSAGE", "BILLS ON THIRD CONSIDERATION", "BILLS ON SECOND CONSIDERATION"),
+  now a fourth list in CAL_LISTS (one more request every 6 hours, plus each new calendar once). The Senate's page doesn't
+  name the session, so its year comes from the day. Bills on third consideration, final passage and concurrence are
+  "listed" for the day; second consideration is left out. Not measured here (the local copy predates the one calendar
+  read, November 17, 2026: 17 such bills); the survey's Archive copy of December 8, 2025 had 6 of 19 on third
+  consideration passed that day.
