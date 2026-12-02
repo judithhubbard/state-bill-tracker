@@ -111,7 +111,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   `amendmentFinal` true (its history has no "3/4" line), "Goes to the voters" in 2024; its Senate twin SJ 29 (the same
   title, never on the floor) is a record of its own. 2023: 33 amendments (31 before). No other amendment passed both
   houses in 2022-26 (the files' histories; 2022's HJ 114, the first adoption of the same question, stops at its House
-  calendar in our copy). Voters' result: Question 1 of November 5, 2024 passed (about 58% yes, per the Senate Democrats'
-  releases); not entered: the Secretary of the State's results site (electionhistory.ct.gov) draws its numbers with
-  scripts this download can't read, and no official statement of vote was found. Enter it in
-  states/ct/ballot_results.json ("2023:HJ1") once read there.
+  calendar in our copy). Voters' result: Question 1 of November 5, 2024 passed, 843,153 yes to 610,694 no (57.99%), the
+  Secretary of the State's election history database (electionhistory.ct.gov, which draws its numbers with scripts:
+  the figures as a search engine quotes that page, matching Ballotpedia's), in states/ct/ballot_results.json
+  ("2023:HJ1"), the owner's decision 2026-12-02.
