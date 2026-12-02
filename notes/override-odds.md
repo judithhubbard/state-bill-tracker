@@ -173,8 +173,12 @@ legislators gets one of:
   284." (prefixed with "Your legislators, ..., are Democrats and the President is a Republican." only when everyone in it
   has the same party and the executive is a Democrat or Republican).
 
-A legislator asked about the override whose passage vote was the visitor's side gets one message: "Thank you for voting
-for H96 (...) when the House passed it in April. If the governor vetoes it, please vote to override."
+Each row leads with the person's passage vote, or what the record says instead ("The House's roll call doesn't list how he
+voted."); the override sentence is said once, on the first row that has it. A legislator asked about the override whose
+passage vote was the visitor's side gets one message: "Thank you for voting for H96 (...) when the House passed it in
+April. If the governor vetoes it, please vote to override." (an opponent: "... please vote to sustain the veto."); one who
+voted the other way: "I know you voted for HB4679 ..., but if the governor vetoes it, please don't vote to override."
+Thank-yous say how things turned out ("It passed the General Assembly anyway, and I was glad the governor vetoed it.").
 
 The executive's office keeps its own row. Thank-yous: after the asks, a quieter list ("Thank ›"): the visitor's
 legislators whose passage vote matched their side and who aren't asked anything else (one row, their votes in its grey

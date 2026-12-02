@@ -1426,7 +1426,7 @@ def profiles(session, recs, legs, party_of):
         return seat if seat in by_seat else match(house, v["sponsor"], v.get("district"))
     stats = {L["id"]: {"sponsored": 0, "floor": 0, "passedHouse": 0, "both": 0, "laws": 0, "lawsLocal": 0,
                        "otherParty": 0, "floorVotes": 0, "missed": 0, "comms": {}} for L in legs}
-    first_bill, votes_seen = {}, []
+    first_bill, votes_seen, first_named = {}, [], {}
     for r in recs:
         got = reached(r)
         local = narrow_bill(r) or bool(CEREMONIAL.search(r["title"] or ""))
@@ -1464,6 +1464,8 @@ def profiles(session, recs, legs, party_of):
             for m, code in ny:
                 if isinstance(m, str):
                     # Members named by seat already ("A:12a").
+                    if m in stats:
+                        first_named[m] = min(first_named.get(m, "9999"), str(date)[:10])
                     if code in ("E", "A") and m in stats:
                         absent.add(m)
                     continue
@@ -1474,12 +1476,15 @@ def profiles(session, recs, legs, party_of):
                         absent.add(f"{mh}:{d}")
             votes_seen.append((h, date, absent))
     # Members who joined during the session: count only votes from their first bill on. Not a member who served before the
-    # session (their contacts' "since"): a Speaker sponsors few bills (Michigan's Matt Hall, in the House since 2019, first
-    # sponsored one in June 2026, and his earlier votes went unshown: 2026-12-02, the owner asked how he voted on HB4679).
+    # session (their contacts' "since"), a chamber's leader (chosen on the first day) or one a roll call named earlier: a
+    # Speaker sponsors few bills (Michigan's Matt Hall, first sponsor of one in June 2026, had his earlier votes left out:
+    # 2026-12-02, the owner asked how he voted on HB4679).
     late = f"{session}-03-01"
     since = {L["id"]: L.get("since") for L in legs}
+    leaders = {f"{h}:{name_key(who[0])}" for h, who in (getattr(P, "LEADERS", {}) or {}).items() if who}
     for seat, d in first_bill.items():
-        if d >= late and not (since.get(seat) and since[seat] < session):
+        d = min(d, first_named.get(seat, "9999"))
+        if d >= late and not (since.get(seat) and since[seat] < session) and f"{seat[0]}:{name_key(by_seat[seat]['name'])}" not in leaders:
             stats[seat]["start"] = d
     for h, date, absent in votes_seen:
         for seat in stats:

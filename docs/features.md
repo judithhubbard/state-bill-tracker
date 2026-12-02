@@ -390,6 +390,16 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   with "Thank ›": your legislators whose passage vote matched your side and who aren't asked anything else, and on a decided
   bill the executive who signed or vetoed it as you wanted (the side picker shows on a decided bill when there's someone to
   thank). Surnames keep their particles in display ("Rep. von Haefen", shortName()); lastName(), the matching key, doesn't.
+  Each row leads with the person's passage vote ("Voted yes when the House passed it, Jan 22, 2026."), or what the record
+  says instead (passVoteGap(): "The House's roll call doesn't list how he voted.", "The House passed it by voice vote."); the
+  override sentence ("An override takes ...; it passed ...") is said once, on the first row that has it. Drafts acknowledge
+  the vote ("I know you voted for HB4679 ..., but if the governor vetoes it, please don't vote to override."; "Thank you for
+  voting against ... If the governor vetoes it, please vote to sustain the veto."), and thank-yous say how things turned out
+  (thankOutcome(): "It passed the General Assembly anyway, and I was glad the governor vetoed it.", "I was disappointed by the
+  governor's veto.", "It became law, but I appreciate your vote.", "I'm glad it didn't pass."; "If it comes up for an override
+  vote, please ..." only while one is still possible). Members who joined mid-session (profiles()' "start", their votes
+  before it not shown) no longer include a chamber's leader, a member who served before, or one a roll call named earlier:
+  Michigan's Speaker Matt Hall, who first sponsored a bill in June 2026, had his earlier votes left out.
 - **Identical House and Senate bills as one record (Virginia 2026-11-26; Texas, Maryland, Florida, Alabama 2026-11-29;
   Iowa, Washington, Missouri, Hawaii, Kansas, South Carolina, Mississippi, Kentucky, Indiana, West Virginia 2026-11-30;
   Wisconsin, Illinois 2026-12-01; Massachusetts 2026-12-02):**
