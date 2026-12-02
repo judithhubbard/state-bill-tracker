@@ -355,7 +355,7 @@ const BillFacts = (() => {
     } catch (e) { return null; }
     return S;
   }
-  // A bill's progress as the six steps every bill row shows (five in a one-house legislature: no "passed one house"),
+  // A bill's progress as the five blocks every bill row shows (four in a one-house legislature: no "passed one house"),
   // filled up to its stage, in the colors of its status label (lists_pages/rows.css's .pips). Nebraska is the one
   // legislature with one house (oneHouse(), for the pages that show several states; a state's page reads its profile).
   const oneHouse = (st) => st === "ne" || st === "dc";
@@ -366,9 +366,12 @@ const BillFacts = (() => {
     st === "us" ? "President" : st === "dc" ? "Mayor" : "Governor", "Law"];
   const pipTip = (uni, st, now) => `${steps(uni, st).join(" → ")}${now ? `; now: ${now}` : ""}`;
   function pips(stage, uni, more, now, st) {
-    const n = uni ? 5 : 6, k = +stage || 0, filled = k >= 5 ? n : uni && k >= 3 ? k : k + 1;
+    // Five steps, four in a one-house legislature (2026-12-02, the owner: "two grey blocks" after passing both houses read
+    // as two steps left while the bill's picture shows one, the governor): the governor and the law are the last block,
+    // half filled while the bill is on the governor's desk (stage 4).
+    const n = uni ? 4 : 5, k = +stage || 0, desk = k === 4, filled = k >= 5 ? n : desk ? n - 1 : uni && k >= 3 ? k : k + 1;
     let out = "";
-    for (let i = 0; i < n; i++) out += i < filled ? '<i class="on"></i>' : "<i></i>";
+    for (let i = 0; i < n; i++) out += i < filled ? '<i class="on"></i>' : desk && i === filled ? '<i class="half"></i>' : "<i></i>";
     const tip = String(pipTip(uni, st, now)).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     return `<span class="pips s${k}${uni ? " uni" : ""}${more ? ` ${more}` : ""}" aria-hidden="true" title="${tip}">${out}</span>`;
   }

@@ -4,8 +4,11 @@
    (BillFacts.pips()), the status as a colored label (.stg; its words from BillFacts.words()) and a small grey line with
    the date and any deadline (.stw). Colors are the stage tokens every page defines (--st-*): grey stalled or ended, teal
    moving, amber passed both houses or with the governor, green law, red vetoed. */
-.pips { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; width: 100%; }
-.pips.uni { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.pips { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; width: 100%; }
+.pips.uni { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* On the governor's desk: the last block (the governor and the law) half filled. */
+.pips i.half { background: linear-gradient(90deg, var(--st-3-ink) 50%, var(--st-0) 50%); }
+.pips.over i.half { background: linear-gradient(90deg, var(--st-0-ink) 50%, var(--st-0) 50%); }
 .pips i { display: block; height: 6px; border-radius: 1px; background: var(--st-0); }
 .pips i.on { background: var(--st-1-ink); }
 .pips.s3 i.on, .pips.s4 i.on { background: var(--st-3-ink); }
