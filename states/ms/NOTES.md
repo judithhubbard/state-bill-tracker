@@ -134,6 +134,22 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   gave a lead for 208; a hand check of 20: 15 local appropriations that only add the dollar amount to the long title, 3
   more informative, and 2 misleading (SC 504 and SB 3328 quote sections of existing law the bill restates in full, as if
   new). The long title, already the summary, says what these leads say; the reader stays out of fetch.py.
+  **Measured again 2026-12-02 (the owner: "What it does" for bills with no summary; still not used).** No official
+  summary exists to use instead: the bill status pages and history files carry the short and long titles, the texts,
+  amendments, votes and the veto messages, nothing else. This time only text new as a whole or added by an amendment was
+  quoted: a section with no amending instruction, or an amended section's underlined whole sentences (billtext_lead's
+  split(), Mississippi's "Section 9-5-13, Mississippi Code of 1972, is amended as follows:" and "brought forward"
+  sections giving only their citation), so restated law was no longer quoted as new. 30 random bills of 2026, current
+  versions (scratchpad, seed 3): 25 leads. Read against each bill's long title: 13 say what the long title already says,
+  often word for word (HB 54: "If a justice, county or municipal court orders restitution to a victim, the court-ordered
+  restitution shall be paid in full to the victim before any court-ordered costs and fines may be disbursed to the
+  court." under a long title "TO PROVIDE THAT IF A JUSTICE, COUNTY OR MUNICIPAL COURT ORDERS RESTITUTION ..."); 7 are
+  appropriations or bonds, whose lead is the long title plus the amount or a stock clause ("If such bonds are sold by
+  sealed bids at public sale, notice of the sale shall be published ...", HB 617); 2 are broken (SB 2379 quotes the
+  release form the bill prints; SB 2754's intent ends in a colon); 3 add a detail the title leaves out (SB 2046's
+  exceptions, SB 2032's adjustment to income, SB 2434's board discretion). The long title is an official, complete
+  statement of what each section does, and it's already shown as the summary: a lead adds little, sometimes misleads,
+  and costs a text download a bill. Not wired.
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** a stage-2 bill both houses passed whose history has "Returned For Concurrence" (on the amending house's line) and no concurrence, enrollment or conference report adopted by both since; `conf` from "Decline to Concur/Invite Conf", conferees, a report filed, adopted, failed or recommitted. 71 in 2024 (67 in conference), 143 in 2025 (136), 51 in 2026 (37): every stage-2 bill both houses passed. Checked against the history files: HB 331 of 2024 (Senate "Passed As Amended", House declined, died in conference), HB 1770 of 2025, HB 417 of 2026 (returned, died on the House calendar).
 - **Contacts filled from the House roster (2026-11-30):** six representatives' member files have no email and 22 no
   phone. The House's roster (h_roster.pdf, a scan of July 2026) gives the six emails and three work phones; they're in
