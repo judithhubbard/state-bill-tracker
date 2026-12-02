@@ -1003,6 +1003,49 @@ def senate_meetings(events):
     return out
 
 
+# The Senate's floor orders (states/floorcal.py): www.mnsenate.gov/orders/calendar.html ("Senate Calendar", the tenth
+# order of business: bills for final passage) and /orders/go.html ("Senate General Orders", the twelfth: bills the
+# Committee of the Whole may take up), static pages rewritten for each floor session (no robots.txt). Out of session they
+# say "(Currently, no bills.)", so a filled page's layout is unverified: a day ("Monday, March 17, 2025") anywhere on it,
+# and bills as "S.F. No. 1234" / "H.F. 56". (The Senate's schedule API also lists floor sessions with bills, but in a
+# field it marks "DO NOT USE ... restricted to media department webcast-schedule usage": not read.)
+SENATE_ORDERS = {"calendar": "/orders/calendar.html", "general orders": "/orders/go.html"}
+
+
+def senate_order(page):
+    """(day, [bills]) of an orders page, or None when it names no day (an empty page)."""
+    t = clean(re.sub(r"<[^>]+>", " ", page or ""))
+    m = re.search(r"\b(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),? (\w+ \d{1,2}),? (\d{4})", t)
+    if not m:
+        return None
+    try:
+        day = datetime.strptime(f"{m.group(1)} {m.group(2)}", "%B %d %Y").date().isoformat()
+    except ValueError:
+        return None
+    bills = [bill_key(k, n) for k, n in re.findall(r"\b([HS])\.\s?F\.\s?(?:No\.\s?)?(\d{1,4})\b", t)]
+    return day, list(dict.fromkeys(bills))
+
+
+def senate_orders(folder):
+    """Both pages, at most every 2 hours from January to May (two requests), into <folder>/senate_orders.json {"calendar":
+    {"day", "bills", "read"}, ...}; an empty page or a past day drops that order's entry."""
+    if not 1 <= TODAY.month <= 5:
+        return
+    path = os.path.join(folder, "senate_orders.json")
+    have = load(path, {}) or {}
+    for kind, url in SENATE_ORDERS.items():
+        old = have.get(kind) or {}
+        if time.time() - old.get("read", 0) < 2 * 3600:
+            continue
+        page = text_of(request(SENATE + url, f"Senate {kind}"))
+        if page is None:
+            continue
+        got = senate_order(page)
+        have[kind] = {"day": got[0], "bills": got[1], "read": int(time.time())} if got and got[0] >= TODAY.isoformat() \
+            else {"read": int(time.time())}
+    save(have, path)
+
+
 def agendas(folder):
     """Bills on the House's and Senate's posted committee meetings, yesterday to three weeks ahead, into
     <folder>/agendas.json: {"HF743": [["House Commerce Finance and Policy", "2026-03-10T08:15:00"], ...]}. Two
@@ -1150,6 +1193,12 @@ def main():
                 senate_members(folder, state)
                 committees(ls, folder, state, True)
                 agendas(folder)
+                try:  # never holds the run
+                    senate_orders(folder)
+                except Refused:
+                    raise
+                except Exception as e:  # noqa: BLE001
+                    print(f"Senate orders: failed ({type(e).__name__}: {e})", flush=True)
             save(state, os.path.join(folder, "state.json"))
         for s in found:
             folder, state, lst = ctx[s["key"]]
