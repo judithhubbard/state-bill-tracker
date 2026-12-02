@@ -173,3 +173,14 @@ Started 2026-11-22. Shared conventions, the data traps list and the site's code 
   colors it like a state (Council and Mayor both Democratic: blue, with a supermajority ring, 11 of 13).
 
 - **Older years left at the governor's desk, settled (2026-11-30):** 2015, 2017, 2021's 25 bills from LIMS bulk data (one request a Council Period). states/dc/light.py's settle(), kept in states/dc/light_outcomes_<session>.json (states/light_settle.py; states/LIGHT.md).
+- **Likely final readings (2026-12-02; convert.py's `first_readings()`, `next_meeting()`).** The Council's "floor" is its
+  legislative meeting. A bill whose latest step is its First Reading gets a "likely" vote (states/floorcal.py) at the
+  first legislative meeting at least 13 days later (Home Rule Act sec. 412), from the Council's yearly schedule copied
+  into profile.py's `LEGISLATIVE_MEETINGS` (2026: "Council Period 26 Meeting Dates", dccouncil.gov/wp-content/uploads/
+  2026/01/2026-LEGISLATIVE-COW-Meetings.pdf, read 2026-12-02, one request), else the first Tuesday of a month (the
+  schedule's own rule "unless otherwise indicated"; none in August). Measured on LegiScan's copy (the local fallback) of
+  2026's first readings: final reading on the predicted day 69 of 108 (64%), of those that had one 79% (21 never had a
+  final reading yet or at all, 12 later, 6 earlier). Without the year's schedule the first-Tuesday rule alone fits far
+  worse (2023-24: 47%), so **each January, add the new year's meeting dates** from its PDF (2027's wasn't looked for).
+  The Committee of the Whole's agendas (chairmanmendelson.com), which name the bills headed for the next meeting about two
+  weeks ahead, aren't read.

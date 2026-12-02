@@ -649,6 +649,46 @@ def agendas(session):
                 e = [f"{HOUSE[H]} {comm}", f"{d}T00:00:00", "markup" if k == "markup" else "hearing"]
                 if e not in out.setdefault(n, []):
                     out[n].append(e)
+    from states import floorcal
+    since, cut = floorcal.since(P.TIMEZONE), floorcal.replay()
+    for n, day in first_readings(folder, cut):
+        when = next_meeting(day)
+        if when >= since:
+            floorcal.add(out, n, floorcal.entry(HOUSE[H], f"{when}T00:00:00", likely=True))
+    return {k: v for k, v in out.items() if v}
+
+
+# Likely final readings (states/floorcal.py): a bill read the first time at a legislative meeting has its final reading
+# at the next one at least 13 days later (Home Rule Act sec. 412) far more often than not; the Council's published
+# schedule (P.LEGISLATIVE_MEETINGS, copied by hand each year from dccouncil.gov's "<year> Legislative & COW Meetings" PDF)
+# names the day, else the first Tuesday of a month (its rule "unless otherwise indicated"; no meetings in August).
+# Measured: states/dc/NOTES.md.
+def next_meeting(day):
+    """The first legislative meeting at least 13 days after an ISO day."""
+    first = date.fromisoformat(day) + timedelta(days=13)
+    listed = sorted(d for y in (first.year, first.year + 1) for d in P.LEGISLATIVE_MEETINGS.get(y, []) if d >= first.isoformat())
+    if listed and first.year in P.LEGISLATIVE_MEETINGS:
+        return listed[0]
+    y, m = first.year, first.month
+    while True:
+        d = date(y, m, 1 + (1 - date(y, m, 1).weekday()) % 7)  # the month's first Tuesday
+        if d >= first and m != 8:
+            return d.isoformat()
+        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+
+
+def first_readings(folder, cut=""):
+    """[(bill, day)]: bills whose latest step is their first reading (lines from `cut` on left out: FLOOR_TODAY)."""
+    out = []
+    for b in source_bills(folder):
+        n = number(b.get("bill_number"))
+        if b.get("bill_type") != "B" or not n or kind_of(b):
+            continue
+        hist = [((a.get("date") or "")[:10], decode(L.text(a.get("action")))[0]) for a in b.get("history") or []]
+        hist = sorted((h for h in hist if h[0] and not (cut and h[0] >= cut)), key=lambda h: h[0])
+        firsts = [d for d, k in hist if k == "first"]
+        if firsts and not any(d >= firsts[-1] and k in ("final", "killed", "withdrawn", "sent", "signed", "veto") for d, k in hist):
+            out.append((n, firsts[-1]))
     return out
 
 

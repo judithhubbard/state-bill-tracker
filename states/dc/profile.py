@@ -137,3 +137,13 @@ def governor_on(day):
 # ---- What's changing: none picked yet (two Council Periods only; notes/trends.md describes how they're chosen).
 TRENDS = []
 WORDING = []
+
+
+# The Council's legislative meetings (convert.py's next_meeting(), the likely final readings), from its yearly schedule
+# ("Council Period 26 Meeting Dates (2026)", dccouncil.gov/wp-content/uploads/2026/01/2026-LEGISLATIVE-COW-Meetings.pdf,
+# updated 11/25/2025). A year not listed falls back to the first Tuesday of each month: add each new year's from its PDF in
+# January (a yearly chore).
+LEGISLATIVE_MEETINGS = {
+    2026: ["2026-01-06", "2026-02-03", "2026-03-03", "2026-03-31", "2026-05-05", "2026-06-02", "2026-06-30", "2026-07-14",
+           "2026-09-22", "2026-10-06", "2026-11-10", "2026-12-01", "2026-12-15"],
+}
