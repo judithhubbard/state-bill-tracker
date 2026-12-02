@@ -658,6 +658,55 @@ def agendas():
     print(f"agendas: {len(out)} bills on {n} meetings (of {len(meets)} meetings)", flush=True)
 
 
+# The House's proposed Special Order Calendar (states/floorcal.py) ---------------------------------------------------
+# alaleg.gov (no robots.txt; its pages say robots "all") links one fixed PDF, overwritten each legislative day, the
+# afternoon before: "PROPOSED / SPECIAL ORDER CALENDAR / Thursday, April 9, 2026 / THE THIRTIETH LEGISLATIVE DAY", the
+# Rules Committee's resolution, then each bill under its sponsors ("Senator Orr/Representative Shaw:" / "SB92" / its
+# subject), every line numbered (pdftotext keeps the numbers). The Senate's is a scanned image (not read).
+SOC_URL = "https://alaleg.gov/files/pdf/house/ALHouse_SOC.pdf"
+
+
+def soc_bills(text):
+    """(day, [bills]) from the calendar's text, or (None, [])."""
+    m = re.search(r"SPECIAL ORDER CALENDAR\s*\n\s*\d*\s*\w+day, (\w+ \d{1,2}, \d{4})", text or "")
+    if not m:
+        return None, []
+    try:
+        day = datetime.strptime(m.group(1), "%B %d, %Y").date().isoformat()
+    except ValueError:
+        return None, []
+    out = []
+    for k, n in re.findall(r"^\s*\d*\s+(HB|SB|HJR|SJR)\s*(\d+)\b", text[m.end():], re.M):
+        if f"{k}{int(n)}" not in out:
+            out.append(f"{k}{int(n)}")
+    return day, out
+
+
+def special_order():
+    """January to May, one request a run: the House's proposed Special Order Calendar, into data/al/<year>/floor.json
+    {day: [bills]} (a reading replaces that day's; days past are dropped)."""
+    if not 1 <= TODAY.month <= 5:
+        return
+    try:
+        req = urllib.request.Request(SOC_URL, headers={"User-Agent": AGENT})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            body = r.read()
+    except Exception as e:  # noqa: BLE001 (the last copy is kept)
+        print(f"special order calendar: not read ({type(e).__name__})", flush=True)
+        return
+    text = subprocess.run(["pdftotext", "-layout", "-", "-"], input=body, capture_output=True).stdout.decode("utf-8", "replace") \
+        if body[:5] == b"%PDF-" else ""
+    day, bills = soc_bills(text)
+    folder = os.path.join(DATA, str(YEAR))
+    os.makedirs(folder, exist_ok=True)
+    path = os.path.join(folder, "floor.json")
+    have = {d: b for d, b in (load(path, {}) or {}).items() if d >= TODAY.isoformat()}
+    if day and day >= TODAY.isoformat():
+        have[day] = bills
+    save(have, path)
+    print(f"special order calendar: {day}: {len(bills)} bills", flush=True)
+
+
 # Members and committees -------------------------------------------------------------------------------------------
 
 def members():
@@ -760,6 +809,11 @@ def main():
             f.write("running\n")
     years = [ONLY] if ONLY else W.years()[::-1]  # the current year first
     refused = False
+    if not ONLY:
+        try:  # first: it doesn't use the GraphQL endpoint, so a refusal there can't stop it
+            special_order()
+        except Exception as e:  # never holds the run
+            print(f"special order calendar: failed ({type(e).__name__}: {e}); the last copy is kept", flush=True)
     try:
         if not ONLY:
             members()

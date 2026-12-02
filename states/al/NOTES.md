@@ -145,3 +145,12 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
     permission and the endpoint's address for programs, or another feed: sent 2026-12-02 (notes/data-requests.md).
     When an answer allows it: change ENDPOINT in fetch.py (and tools/accuracy/al.py), and check the queries' field names
     still answer (the new site may have renamed some), then a full run of 2026 to compare with the saved copy.
+- **House floor calendar (2026-12-02; fetch.py's `special_order()`, convert.py's `agendas()`).** alaleg.gov (no
+  robots.txt; its pages say robots "all") links one fixed PDF, overwritten each legislative day the afternoon before:
+  the House's proposed Special Order Calendar, alaleg.gov/files/pdf/house/ALHouse_SOC.pdf ("PROPOSED / SPECIAL ORDER
+  CALENDAR / Thursday, April 9, 2026", the Rules Committee's resolution, then each bill under its sponsors, every line
+  numbered). January to May, one request a run, made first (it doesn't use the GraphQL endpoint, so a refusal there can't
+  stop it), into data/al/<year>/floor.json {day: [bills]}. Every bill on it is a vote set for that day. Measured on the
+  copy still posted on 2026-12-02 (April 9, 2026; one request): 14 of 15 bills had a House step that day (10 passed, the
+  rest amended or carried over to the call of the chair). The Senate's Special Order Calendar is a scanned image (OCR
+  needed: not read), and past calendars are only in the GraphQL archive (access asked 2026-12-02).
