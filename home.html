@@ -719,6 +719,8 @@ function countUse(name, tries = 0) {
   if (document.querySelector("script[data-goatcounter]") && tries < 6) setTimeout(() => countUse(name, tries + 1), 2000);
 }
 const COUNTED = new Set();
+// The search's issue words (search/topics.json), loaded by the search block below, for the topic filter beside the map.
+const TOPIC_HOOK = { get: () => null, load: () => {} };
 function countOnce(name) { if (!COUNTED.has(name)) { COUNTED.add(name); countUse(name); } }
 // An ⓘ with its explanation (as common.js's infoTip()).
 const infoTip = (text) => `<span class="info" tabindex="0" role="note" aria-label="${esc(text)}"><span aria-hidden="true">i</span><span class="info-t" aria-hidden="true">${esc(text)}</span></span>`;
@@ -1416,11 +1418,19 @@ function remember() {
     const side = document.getElementById("showSide");
     side.innerHTML = `<input type="search" id="topicQ" placeholder="Find a topic" aria-label="Find a topic" autocomplete="off"><div class="sidelist">${menu.innerHTML}</div>`;
     side.hidden = false;
-    side.querySelector("#topicQ").addEventListener("input", (e) => {
-      const q = e.target.value.trim().toLowerCase();
-      for (const b of side.querySelectorAll(".grp button")) b.classList.toggle("nomatch", !!q && !b.textContent.toLowerCase().includes(q));
-      for (const g of side.querySelectorAll(".grp > div")) g.hidden = !!q && !g.querySelector("button:not(.nomatch)");
-    });
+    // Each word typed must start a word of the issue's name or of its search words (search/topics.json: "ICE" finds
+    // Immigration; 2026-12-02: matching letters anywhere found "pol-ice" and "cho-ice" instead).
+    const box = side.querySelector("#topicQ");
+    const words = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean);
+    const filterTopics = () => {
+      const q = words(box.value);
+      for (const b of side.querySelectorAll(".grp button")) {
+        const have = words(`${b.textContent} ${b.title} ${((TOPIC_HOOK.get() || {})[b.dataset.id] || []).join(" ")}`);
+        b.classList.toggle("nomatch", q.length > 0 && !q.every((w) => have.some((h) => h.startsWith(w))));
+      }
+      for (const g of side.querySelectorAll(".grp > div")) g.hidden = q.length > 0 && !g.querySelector("button:not(.nomatch)");
+    };
+    box.addEventListener("input", () => { TOPIC_HOOK.load(filterTopics); filterTopics(); });
     side.addEventListener("click", (e) => {
       const b = e.target.closest("button[data-id]");
       if (!b) return;
@@ -1696,11 +1706,20 @@ drawMine();
   // The words that call up each national issue (search/topics.json: its name, short name and a few more, "7-oh" for
   // kratom): a query that is one of them, or starts one, also lists the issue's bills, first.
   let TOPICS = null, topicsAsked = false;
-  function loadTopics() {
+  const topicsWait = [];
+  // (then: called once they're in, by the topic filter beside the map.)
+  function loadTopics(then) {
+    if (then && !TOPICS) topicsWait.push(then);
     if (topicsAsked) return;
     topicsAsked = true;
-    fetch("search/topics.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((t) => { TOPICS = t; schedule(0); });
+    fetch("search/topics.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((t) => {
+      TOPICS = t;
+      schedule(0);
+      for (const f of topicsWait.splice(0)) f();
+    });
   }
+  TOPIC_HOOK.get = () => TOPICS;
+  TOPIC_HOOK.load = loadTopics;
   // named: the query is an issue's word or starts one ("voting", "data cen"); otherwise also issues whose word is inside a
   // longer query ("kratom ban"; "National Popular Vote Interstate Compact" holds Voting's "popular vote").
   function topicsOf(words, named) {
