@@ -4516,15 +4516,21 @@ function taGroups(b, stance) {
   const rows = out.filter((g) => !g.merged);
   // Your own legislators' votes on it so far, first in their row's grey line (2026-11-29, the owner); with no side, the row
   // says what the person decides instead of the ask.
+  // (The override's numbers once, on the first row that has them: 2026-12-02, the owner. Drafts keep their own words.)
+  const factSaid = new Set();
   for (const g of rows) {
     const vl = g.people.length && (g.k === "mine" || g.k === "mine2" || g.k === "yours" || /^Your /.test(g.label)) ? votesLine(b, g.people) : "";
     // At the executive's step: the override row's own words (and its draft's sentence), or why they're asked to urge.
     const notes = [...new Set(g.people.map((p) => EXEC_ASK.get(`${p.house}:${lastName(p.name)}`)?.note).filter(Boolean))];
-    const ea = !neutral && plan.gov ? execAsk(g) || (notes.length ? { note: notes.join(" ") } : null) : null;
+    const facts = [...new Set(g.people.map((p) => EXEC_ASK.get(`${p.house}:${lastName(p.name)}`)?.fact).filter(Boolean))];
+    const ea = !neutral && plan.gov ? execAsk(g) || (notes.length ? { note: notes.join(" "), fact: facts.join(" ") } : null) : null;
     if (ea?.desc) Object.assign(g, { desc: ea.desc, please: ea.please, thankVote: g.people.length === 1 && repVotes(b, g.people[0]).filter((x) => x.kind === "F").pop()?.how === (opp ? "no" : "yes") });
     if (neutral && g.role != null) g.desc = g.role || g.desc;
-    if (vl) g.desc = `${vl} ${g.desc}`;
+    // (At the executive's step, where the record doesn't give their passage vote: what it does say, 2026-12-02, the owner.)
+    const unknown = ea && !neutral ? [...new Set(g.people.filter((p) => !repVotes(b, p).some((x) => x.kind === "F")).map((p) => passVoteGap(b, p)).filter(Boolean))].join(" ") : "";
+    if (vl || unknown) g.desc = `${[vl, unknown].filter(Boolean).join(" ")} ${g.desc}`;
     if (ea?.note) g.desc = `${g.desc} ${ea.note}`;
+    if (ea?.fact && !factSaid.has(ea.fact)) { g.desc = `${g.desc} ${ea.fact}`; factSaid.add(ea.fact); }
   }
   if (stance && EXEC_SKIP && plan.actionable && plan.gov) rows.push({ k: "note", kind: "note", label: "", desc: EXEC_SKIP, people: [] });
   if (stance) rows.push(...thankRows(b, stance, rows));
@@ -4636,11 +4642,11 @@ function execAsks(b, book, opp) {
       const also = ov?.possible && (ov.rate?.[1] || 0) / (ov.rate?.[0] || 1) >= 0.2;
       book.person(r.name, r.house, `your ${MEMBER[r.house]}`, `urge ${EXEC.the} to ${opp ? "veto" : "sign"} it${also ? `, and ${opp ? "vote against an override" : "vote to override"} if ${EXEC.the} vetoes it` : ""}`);
       const like = legParty(L) === ep ? `A ${PARTY_WORD[ep]}, like ${EXEC.the}.` : `Caucuses with the ${PARTY_WORD[ep]}s, ${EXEC.the}'s party.`;
-      EXEC_ASK.set(key, { note: `${like}${also ? ` ${ov.fact}` : ""}` });
+      EXEC_ASK.set(key, { note: like, fact: also ? ov.fact : "" });
     } else if (ov?.possible) {
       book.person(r.name, r.house, `your ${MEMBER[r.house]}`, over);
       EXEC_ASK.set(key, {
-        desc: `If ${EXEC.the} vetoes it, ask ${personRef(r)} ${opp ? "not " : ""}to vote to override. ${ov.fact}`,
+        desc: `If ${EXEC.the} vetoes it, ask ${personRef(r)} ${opp ? "not " : ""}to vote to override.`, fact: ov.fact,
         please: `If ${EXEC.the} vetoes it, please ${opp ? "don't vote to override" : "vote to override"}.`,
       });
     } else skipped.push({ name: r.name, house: r.house, p: L ? legParty(L) : "" });
@@ -4650,6 +4656,36 @@ function execAsks(b, book, opp) {
   const ps = [...new Set(skipped.map((x) => x.p))], named = party && ps.length === 1 && (ps[0] === "D" || ps[0] === "R") && ps[0] !== ep;
   const who = `${skipped.length > 1 ? "Your legislators" : `Your ${MEMBER[skipped[0].house]}`}, ${titledList(skipped)}, ${skipped.length > 1 ? `are ${PARTY_WORD[ps[0]]}s` : `is a ${PARTY_WORD[ps[0]]}`} and ${EXEC.the} is a ${PARTY_WORD[ep]}. `;
   EXEC_SKIP = `${named ? who : ""}An override is out of reach: ${ov.why}.`;
+}
+// What the record says about someone's passage vote when it doesn't give theirs (2026-12-02, the owner: "how did this guy
+// vote in the first place?"): their house's roll call names nobody ("The House's roll call doesn't list how he voted."), or
+// the house passed it with no roll call ("The House passed it by voice vote." only when the day's history says so). Their
+// own "didn't vote" is repVotes()' line already.
+function passVoteGap(b, p) {
+  const h = p.house, HN = UNI ? BODY_CAP : `The ${HOUSE[h]}`;
+  const days = new Set((h === "S" && !UNI ? b.dates.passSAll : b.dates.passAAll) || []);
+  if (!days.size) return "";
+  const v = (b.votes || []).filter((x) => x.kind === "F" && x.house === h && days.has(x.date) && voteCarried(x)).pop();
+  const L = DATA.contacts?.leaders?.[h], who = L && lastName(L.name) === lastName(p.name) && /^(him|her)$/.test(L.pronoun || "") ? (L.pronoun === "him" ? "he" : "she") : "they";
+  if (v) return `${HN}'s roll call doesn't list how ${who} voted.`;
+  const voice = b.vers.some((x) => x.actions.some(([d, t]) => days.has(d) && /voice vote/i.test(t)));
+  return voice ? `${HN} passed it by voice vote.` : `${HN}'s record of its passage gives no roll call.`;
+}
+// How things turned out, for a thank-you (2026-12-02, the owner): the bill vetoed, a law (over a veto or not), or dead; and,
+// while an override is still possible by the same rules as the rows, the vote to ask for.
+function thankOutcome(b, opp, gov) {
+  if (gov) return b.stage === 6 ? "It passed the legislature, and I was glad to see your veto." : b.stage === 5 ? "I'm glad it's law." : "";
+  if (b.stage === 6) {
+    // (Still open to an override: the session can act, nobody has voted on one yet, and overrideOdds() says it's possible.)
+    const tried = (b.votes || []).some((v) => v.kind === "F" && b.dates.vetoed && v.date >= b.dates.vetoed);
+    const open = !tried && WR.live(WR.standing(b), null) && overrideOdds(b)?.possible;
+    const after = open ? ` If it comes up for an override vote, please ${opp ? "vote to sustain the veto" : "vote to override"}.` : "";
+    return `${opp ? `It passed ${BODY} anyway, and I was glad ${EXEC.the} vetoed it.` : `I was disappointed by ${EXEC.the}'s veto.`}${after}`;
+  }
+  if (b.stage === 5 && overriddenLaw(b)) return opp ? `It became law over ${EXEC.the}'s veto, but I appreciate your vote.` : `I'm glad it became law over ${EXEC.the}'s veto.`;
+  if (b.stage === 5) return opp ? "It became law, but I appreciate your vote." : "I'm glad it became law.";
+  if (b.stage >= 3) return "";
+  return !DATA.current || !WR.live(WR.standing(b), b.stage <= 2 && endedOf(b)) ? (opp ? "I'm glad it didn't pass." : "I was sorry it didn't pass.") : "";
 }
 // Thank-yous (2026-12-02, the owner): your legislators whose recorded vote matched your side, and the executive who signed or vetoed it as
 // you wanted; only people the rows above don't already ask something. One row per kind, after the asks.
@@ -4697,18 +4733,24 @@ function taDraft(b, g, stance, all) {
   let subject, line;
   if (g.kind === "vote" && g.what) { subject = `Please vote ${opp ? "no" : "yes"} on ${g.what} of ${n}`; line = `I'm writing to ask you to vote ${opp ? "no" : "yes"} on ${g.what} of ${what}.`; }
   else if (g.kind === "vote") { subject = `Please vote ${opp ? "no" : "yes"} on ${n}${md}`; line = `I'm writing to ask you to vote ${opp ? "no" : "yes"} on ${what}${when || (g.cw ? `, when it comes before ${g.cw}` : ", when it comes to a vote")}.`; }
-  else if (g.kind === "thanks") { subject = `Thank you: ${n}`; line = `${g.thank} ${what}${g.thankWhen || ""}.`; }
+  else if (g.kind === "thanks") { subject = `Thank you: ${n}`; line = `${g.thank} ${what}${g.thankWhen || ""}. ${thankOutcome(b, opp, !!g.gov)}`.trim(); }
   // The override vote at the executive's step: thanks first when their passage vote was the visitor's side (one message).
-  else if (g.please && g.thankVote) {
-    const x = repVotes(b, ps[0]).filter((v) => v.kind === "F").pop(), month = new Date(`${x.v.date}T12:00`).toLocaleDateString("en-US", { month: "long" });
-    subject = `Thank you for your vote on ${n}`;
-    line = `Thank you for voting ${opp ? "against" : "for"} ${what} when the ${HOUSE[x.v.house] || BODY} passed it in ${month}. ${g.please}`;
+  else if (g.please) {
+    // (Their passage vote, either way: "Thank you for voting against ..." or "I know you voted for ..., but ...".)
+    const x = ps.length === 1 ? repVotes(b, ps[0]).filter((v) => v.kind === "F").pop() : null;
+    const when = x ? ` when the ${HOUSE[x.v.house] || BODY} passed it in ${new Date(`${x.v.date}T12:00`).toLocaleDateString("en-US", { month: "long" })}` : "";
+    if (g.thankVote) {
+      subject = `Thank you for your vote on ${n}`;
+      line = `Thank you for voting ${opp ? "against" : "for"} ${what}${when}. If ${EXEC.the} vetoes it, please ${opp ? "vote to sustain the veto" : "vote to override"}.`;
+    } else if (x?.how === "yes" || x?.how === "no") {
+      subject = `${n}: if ${EXEC.the} vetoes it`;
+      line = `I know you voted ${x.how === "yes" ? "for" : "against"} ${what}${when}, but if ${EXEC.the} vetoes it, please ${opp ? "don't vote to override" : "vote to override"}.`;
+    } else { subject = `${n}: if ${EXEC.the} vetoes it`; line = `I'm writing ${opp ? "in opposition to" : "in support of"} ${what}. ${g.please}`; }
   }
-  else if (g.please) { subject = `${n}: if ${EXEC.the} vetoes it`; line = `I'm writing ${opp ? "in opposition to" : "in support of"} ${what}. ${g.please}`; }
   else if (g.kind === "tell") { subject = `${n}: I ${opp ? "oppose" : "support"} it`; line = `I'm writing ${opp ? "in opposition to" : "in support of"} ${what}${g.meet ? `, which is on the committee's agenda for ${long(g.meet.when)}` : ""}.`; }
   else { subject = g.subject || `${n}: please ${g.ask}`; line = `${g.intro ? `${g.intro} ` : ""}I'm writing ${opp ? "in opposition to" : "in support of"} ${what}. Please ${g.ask}.`; }
   // How they voted on it so far, said plainly (2026-11-29, the owner): "You voted for it when the House passed it in April."
-  const said = ps.length && !g.gov && g.kind !== "thanks" && !g.thankVote ? votesSentence(b, ps) : "";
+  const said = ps.length && !g.gov && g.kind !== "thanks" && !g.please ? votesSentence(b, ps) : "";
   if (said) line += ` ${said}`;
   return { subject, greet, line, to: ps.filter((p) => p.info.email).map((p) => p.info.email), form: ps.filter((p) => !p.info.email && (p.info.form || p.info.url)), ps };
 }

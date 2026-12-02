@@ -1473,10 +1473,13 @@ def profiles(session, recs, legs, party_of):
                     if d:
                         absent.add(f"{mh}:{d}")
             votes_seen.append((h, date, absent))
-    # Members who joined during the session: count only votes from their first bill on.
+    # Members who joined during the session: count only votes from their first bill on. Not a member who served before the
+    # session (their contacts' "since"): a Speaker sponsors few bills (Michigan's Matt Hall, in the House since 2019, first
+    # sponsored one in June 2026, and his earlier votes went unshown: 2026-12-02, the owner asked how he voted on HB4679).
     late = f"{session}-03-01"
+    since = {L["id"]: L.get("since") for L in legs}
     for seat, d in first_bill.items():
-        if d >= late:
+        if d >= late and not (since.get(seat) and since[seat] < session):
             stats[seat]["start"] = d
     for h, date, absent in votes_seen:
         for seat in stats:
