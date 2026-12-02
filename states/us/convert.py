@@ -35,11 +35,12 @@ Reported (Amended) by the Yeas and Nays: 29 - 20."), no names.
 "What it does" is the Congressional Research Service's latest summary (in the BILLSTATUS file), labelled with the
 version it describes.
 """
-import glob, html, io, json, os, re, xml.etree.ElementTree as ET, zipfile
+import glob, html, io, json, os, re, unicodedata, xml.etree.ElementTree as ET, zipfile
 from collections import Counter, defaultdict
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
+from states.us import committee_reports as CR
 from states.us import profile as P
 from states.undated import settle
 
@@ -52,6 +53,7 @@ HOUSE = {"S": "Senate", "H": "House"}
 OTHER = {"S": "H", "H": "S"}
 PREFIX = {"HR": "HR", "S": "S", "HJRES": "HJRES", "SJRES": "SJRES"}
 _CACHE, _PARTIES, _MEMBERS = {}, {}, {}
+STATS = defaultdict(Counter)  # (each Congress's committee reports' roll calls read: load_session() prints them)
 
 
 def folder(congress):
@@ -394,6 +396,152 @@ def veto_text(page):
     body = "\n".join(re.sub(r"(\w)- (\w)", r"\1-\2", re.sub(r"\s+", " ", x)).replace("--", "\u2014") for x in paras)
     day = datetime.strptime(m.group(2), "%B %d, %Y").date().isoformat()
     return {"year": int(m.group(3)), "signer": P.governor_on(day), "text": body}
+
+
+# ---- Senate committee reports' roll calls ---------------------------------------------------------------------------
+
+SRPT = re.compile(r"^S\. Rept\. (\d+)-(\d+)$")
+
+
+def senate_reports(congress):
+    """{report number: [bill, ...]} for each Senate committee report on a bill (BILLSTATUS's committeeReports, "S. Rept.
+    119-109"; an "Errata" citation left out)."""
+    out = {}
+    for p, b in raw_bills(congress):
+        for r in b.findall("committeeReports/committeeReport"):
+            m = SRPT.match((r.findtext("citation") or "").strip())
+            if m and int(m.group(1)) == congress:
+                out.setdefault(int(m.group(2)), []).append(p)
+    return out
+
+
+def report_file(congress, n):
+    return os.path.join(folder(congress), "committee_votes", f"srpt{n}.htm")
+
+
+def _one_off(a, b):
+    """Whether two words differ by one letter left out, added or changed."""
+    if abs(len(a) - len(b)) > 1 or a == b:
+        return False
+    if len(a) == len(b):
+        return sum(x != y for x, y in zip(a, b)) == 1
+    s, t = (a, b) if len(a) < len(b) else (b, a)
+    return any(t[:i] + t[i + 1:] == s for i in range(len(t)))
+
+
+def _fold(s):
+    return re.sub(r"[^a-z ]", "", unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().lower().replace("-", " ")).strip()
+
+
+# A surname two senators shared, where the report doesn't say which (it never does) and the committee's members aren't
+# known (the 118th: congress-legislators keeps only the current Congress's committees): who sat on that committee.
+SAME_NAME = {("Scott", "Homeland Security and Governmental Affairs"): "S001217",  # Rick Scott (Florida)
+             ("Scott", "Finance"): "S001184", ("Scott", "Banking, Housing, and Urban Affairs"): "S001184",  # Tim Scott
+             ("Scott", "Armed Services"): "S001217", ("Scott", "Commerce, Science, and Transportation"): "S001217",
+             ("Scott", "Budget"): "S001217", ("Scott", "Aging"): "S001217",
+             ("Scott", "Health, Education, Labor, and Pensions"): "S001184"}
+
+
+def senate_roster(committee):
+    """The current Congress's members of a Senate committee (congress-legislators' committee-membership-current), as
+    bioguide ids, or None. Ex officio members (Intelligence's: the party leaders, Armed Services' chair and ranking
+    member) don't vote: left out."""
+    if "roster" not in _MEMBERS:
+        ids, out = {}, {}
+        try:
+            for c in json.load(open(os.path.join(P.DATA, "members", "committees-current.json"))):
+                if c.get("type") == "senate":
+                    ids[c["thomas_id"]] = committee_name(re.sub(r"^Senate (?:Select |Special )?Committee on (?:the )?", "", c["name"]))
+            for tid, ms in json.load(open(os.path.join(P.DATA, "members", "committee-membership-current.json"))).items():
+                if tid in ids:
+                    out[ids[tid]] = {m["bioguide"] for m in ms if m.get("bioguide") and m.get("title") != "Ex Officio"}
+        except (OSError, ValueError, KeyError):
+            pass
+        _MEMBERS["roster"] = out
+    return _MEMBERS["roster"].get(committee)
+
+
+def senator_named(congress, printed, day, committee, roster):
+    """A senator's bioguide id from a report's "Mr. Cortez Masto" / "Scott (proxy)" / "Rick Scott (R-FL)", serving on
+    `day`, or None."""
+    n, hint, _ = CR.clean(printed)
+    words = _fold(n)
+    if not words:
+        return None
+    cands, near = [], []
+    for bid, m in members(congress).items():
+        if "S" not in m["seats"] or not any(t["type"] == "sen" and t["start"] <= day <= t["end"] for t in m["terms"]):
+            continue
+        last = _fold(m["last"])
+        if words == last or words.endswith(" " + last) and _fold(m["bio"]["name"].get("first", "")) in words:
+            cands.append(bid)
+        elif len(words) > 4 and _one_off(words, last):
+            near.append(bid)  # (a slip: S. Rept. 118-289's "Marshal" for Marshall)
+    if not cands and len(near) == 1:
+        cands = near
+    if len(cands) > 1 and hint:
+        st = re.search(r"\b([A-Z]{2})\)?$", hint)
+        cands = [b for b in cands if (st and members(congress)[b]["term"]["state"] == st.group(1))
+                 or _fold(hint) == _fold(P.STATES.get(members(congress)[b]["term"]["state"], ("",))[0])] or cands
+    if len(cands) > 1 and roster:
+        cands = [b for b in cands if b in roster] or cands
+    if len(cands) > 1:
+        fix = SAME_NAME.get((n.split()[-1], committee))
+        cands = [fix] if fix in cands else cands
+    return cands[0] if len(cands) == 1 else None
+
+
+def report_votes(congress, b, lines):
+    """The Senate committee's roll call on ordering the bill reported, from its written report (committee_reports.py):
+    [["S", "C", committee, day, yeas, nays, [[seat, code], ...], "P"]], or []. Its day and committee are the bill's own
+    "Ordered to be reported" line in the Senate: the day the report gives, else the last such line (a tally whose day
+    has no such line is another bill's or an earlier Congress's: left out). Each member not voting yes is listed ("N",
+    "A" absent or a proxy that didn't count, "B" present); with the committee's current members known (the current
+    Congress) and every named senator among them, its members the report doesn't name are absent ("A")."""
+    senate = [a for a in lines if a["src"] != "H" and a["comm"] and not re.search(r"\bin House\b|House Committee", a["text"])]
+    orders = [a for a in senate if re.search(r"Ordered to be reported", a["text"])]
+    # (An original measure, the committee's own bill, has no such line, only "Original measure reported to Senate by
+    # Senator Reed. With written report No. 118-188.": the report's own day then, else this line's.)
+    reported = [a for a in senate if re.search(r"Original measure reported|Reported by Senator", a["text"])]
+    stats = STATS[congress]
+    out = []
+    for r in b.findall("committeeReports/committeeReport"):
+        m = SRPT.match((r.findtext("citation") or "").strip())
+        if not m or int(m.group(1)) != congress:
+            continue
+        path = report_file(congress, int(m.group(2)))
+        if not os.path.exists(path) or not (orders or reported):
+            continue
+        for v in CR.votes(open(path, encoding="utf-8", errors="replace").read()):
+            at = [a for a in orders if a["date"] == v["day"]] if v["day"] else orders[-1:]
+            day = at[-1]["date"] if at else None
+            if not at and not orders and reported and (not v["day"] or v["day"] <= reported[-1]["date"]):
+                at, day = reported[-1:], v["day"] or v["told"] or reported[-1]["date"]
+            if not at:
+                stats["report votes on another day"] += 1
+                continue
+            a = at[-1]
+            comm = committee_name(a["comm"][0])
+            roster = senate_roster(comm) if congress == max(CONGRESSES) else None
+            listed, named, ok = [], set(), v["names"] is not None
+            for printed, code in v["names"] or []:
+                bid = senator_named(congress, printed, day, comm, roster)
+                if bid:
+                    named.add(bid)
+                else:
+                    stats["report names not matched"] += 1
+                    ok = False
+                if code != "Y":
+                    sid = seat_of(congress, bid, "S") if bid else None
+                    listed.append([sid or f"S?{CR.clean(printed)[0]}", code])
+            if v["names"] is not None and not ok:
+                listed = []  # (a name not matched: the tally alone, rather than a list that misses someone)
+            elif ok and roster and named <= roster:
+                listed += [[seat_of(congress, bid, "S"), "A"] for bid in sorted(roster - named) if seat_of(congress, bid, "S")]
+            stats["report votes"] += 1
+            stats["report votes named"] += bool(ok and v["names"])
+            out.append(["S", "C", comm, day, v["yes"], v["no"], listed, "P"])
+    return out
 
 
 PASS_CODES = {"8000", "9000", "17000", "18000", "19500", "20500", "21000", "23000", "32000", "33000", "34000", "35000"}
@@ -1125,6 +1273,10 @@ def record(congress, p, b):
         return {"first": ds[0], "last": ds[-1], "all": ";".join(ds)}[mode] if ds else ""
 
     action_dates = [s[0] for s in steps if s[0]]
+    # The Senate committee's roll call on reporting it, from its written report (2026-12-02), in place of a tally the
+    # actions gave for the same committee and day.
+    for rv in report_votes(congress, b, lines):
+        comm_votes = [v for v in comm_votes if (v[0], v[2], v[3]) != (rv[0], rv[2], rv[3])] + [rv]
     what = crs_summary(b)
     # An official title older than the CRS summary shown in "What it does" is dropped (2026-11-29, the owner): HR 2347 of the
     # 119th kept the House's "To amend the Internal Revenue Code of 1986 to exclude from gross income any damages ..." while
@@ -1244,6 +1396,11 @@ def load_session(session):
     newest = max((os.path.getmtime(p) for p in paths), default=0)
     fetched = datetime.fromtimestamp(newest, ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M") if newest else ""
     settle(recs, folder(congress))  # bills with no history yet: never dated in the future (states/undated.py)
+    st = STATS.pop(congress, None)
+    if st:
+        print(f"  {congress}th Congress: Senate committee roll calls from reports: {st['report votes']} "
+              f"({st['report votes named']} named; {st['report names not matched']} names not matched, "
+              f"{st['report votes on another day']} tallies of another day left out)")
     out = (recs, index, fetched, {"SENATE": [], "ASSEMBLY": []})
     _CACHE[session] = out
     return out

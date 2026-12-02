@@ -32,6 +32,9 @@ congress-legislators/; GitHub Pages, no robots.txt): legislators-current.json an
 committee-membership-current.json daily, legislators-historical.json (13 MB: every member since 1789) weekly, into
 data/us/members/. contacts.py builds each Congress's contacts from them.
 
+Senate committee reports: each S. Rept. on a bill, from GovInfo, for the roll call on reporting it
+(`committee_reports()`, read by convert.py's report_votes()).
+
 Veto messages: the House documents the President's messages are printed as, from GovInfo (`vetoes()`; a Senate bill's
 message is printed only in the Congressional Record, not read).
 
@@ -367,6 +370,45 @@ def vetoes():
         print(f"{congress}: {len(docs)} veto messages printed as House documents, {n} read this run")
 
 
+def committee_reports(deadline):
+    """The Senate committees' reports on the bills (S. Rept. 119-109; BILLSTATUS's committeeReports), from GovInfo,
+    https://www.govinfo.gov/content/pkg/CRPT-<congress>srpt<n>/html/CRPT-<congress>srpt<n>.htm (allowed: robots.txt bars
+    only /core/, /profiles/ ...), each once, into data/us/<congress>/committee_votes/srpt<n>.htm, one a second. Senate Rule
+    XXVI(7) has a report print each roll call taken on ordering the bill reported, member by member (most say "by voice
+    vote"); convert.py's report_votes() reads them. About 150 a Congress; a report not yet posted (404) is tried again
+    after a week. Never holds the run back."""
+    n = left = 0
+    for congress in CONGRESSES:
+        if congress < 118:
+            continue
+        reports = C.senate_reports(congress)
+        n = 0
+        st = state(congress)
+        absent = st.setdefault("absentReports", {})
+        today = NOW.date().isoformat()
+        for num in sorted(reports):
+            path = C.report_file(congress, num)
+            if os.path.exists(path) or (absent.get(str(num), "") > (NOW.date() - timedelta(days=7)).isoformat()):
+                continue
+            if time.time() > deadline:
+                left += 1
+                continue
+            pkg = f"CRPT-{congress}srpt{num}"
+            data, _ = get(f"https://www.govinfo.gov/content/pkg/{pkg}/html/{pkg}.htm", tries=2)
+            time.sleep(1)
+            if data and b"Senate" in data[:3000] and b"<pre>" in data.lower()[:5000]:
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                save(path, data)
+                absent.pop(str(num), None)
+                n += 1
+            else:
+                absent[str(num)] = today
+        save_state(congress, st)
+        print(f"{congress}: {len(reports)} Senate committee reports on bills, {n} read this run")
+    if left:
+        print(f"committee reports: {left} left for later runs")
+
+
 def members():
     os.makedirs(os.path.join(DATA, "members"), exist_ok=True)
     for name, days in (("legislators-current", 0), ("committees-current", 0), ("committee-membership-current", 0),
@@ -516,6 +558,10 @@ def main():
         senate_orders()
     except Exception as e:  # noqa: BLE001
         print(f"Senate orders: failed ({type(e).__name__}: {e})")
+    try:  # never holds the run back
+        committee_reports(time.time() + 8 * 60)  # (the first copy, about 450 reports, over a run or two)
+    except Exception as e:  # noqa: BLE001
+        print(f"committee reports: failed ({type(e).__name__}: {e})")
     votes(start + VOTE_MINUTES * 60 + (time.time() - start))
     marker = os.path.join(DATA, "incomplete")
     if missing:
