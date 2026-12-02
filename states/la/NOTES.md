@@ -98,3 +98,16 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   (within 2 days): floor debate 77.9% (82.2%) in 2026, 77.6% (85.0%) in 2025; concurrence 98.4% (99.2%), 92.6% (98.9%); any
   House step that day 95-97%. Replayed with FLOOR_TODAY=2026-03-25: 35 bills. The Senate's Order of the Day PDF
   (legis.la.gov/legisdocs/<session>/sorders/) isn't read.
+- **Committee votes by member, finished and widened (2026-12-02; notes/committee-votes-survey.md):** 2026's committee vote
+  pages are all read (GitHub's copy: 2,770 of the 2,797 the bill pages link; the other 27 say "considered but no motions
+  made", a hearing with no vote, now kept as read instead of counted as failures). 2024's and 2025's bill pages link none.
+  `committee_votes()` in convert.py now also keeps, with their result (vote[7] "F"), a committee's roll calls on the bill
+  that aren't a report: a motion to report that lost ("Favorably" 8-10, "With Amendments" 5-7, the Senate's "Report
+  Favorably" 2-4; one that carried but wasn't the final action was reconsidered and is left out), and a final involuntary
+  deferral ("Defer Involuntary", the Senate's "Defer indefinitely" with a roll call), a motion against the bill, turned
+  round; and "Without Amendments" reports. Votes on amendments ("Adopt"), substitutes, rules and special orders, and
+  voluntary deferrals (the author's request) aren't votes on the bill. A vote page lists only the members recorded (the
+  yeas of a unanimous vote), so a unanimous committee vote reads "all members present voted yes". 2026, split committee
+  votes naming members: House 168 of 181 (93%; 72 of them failed motions), Senate 45 of 45 (the Senate's few roll calls:
+  most of its reports are "Without Objection", with no names: not published). `python3 test/data_check.py la`: 0 FAIL;
+  first committees 67% approved, 20 voted down (2026).

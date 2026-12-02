@@ -537,7 +537,9 @@ def documents(year):
         if "moi" in d:
             page = request(f"{LEGIS}/CommitteeVote.aspx?moi={d['moi']}", f"{year} committee vote {ident}", "divData")
             v = committee_vote(page, d["moi"], d["label"]) if page else None
-            if v and v["motions"]:
+            # ("HB1021 by EGAN was considered but no motions made": a hearing with no vote, kept as read, 2026-12-02; 27
+            # of 2026's pages, which had counted as failures.)
+            if v and (v["motions"] or "considered but no motions made" in page):
                 save(v, os.path.join(folder, "cvotes", f"{ident}.json"))
                 STATS["cvotes"] += 1
                 got += 1

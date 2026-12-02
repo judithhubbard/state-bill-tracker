@@ -57,7 +57,7 @@ permission needed first. "Votes/session" is a rough count of committee votes on 
 | CT | none | www.cga.ct.gov/&lt;year&gt;/TS/ committee vote tally sheets (unverified) | PDF (unverified) | /&lt;year&gt;/ allowed, "Disallow: /asp/cgabillstatus/" (NOTES) | file numbers not derivable without the barred status page (as for floor sheets) | no | - | M-L (verify from GitHub) | moderate: committees vote by roll call on every Joint Favorable report |
 | IN | none | the API's `committee-votesheet` per version -> /&lt;year&gt;/votesheets/&lt;HB1001.01.INTR.12&gt;?format=pdf -> iga.in.gov/pdf-documents/... | PDF (content unverified) | API under key terms; iga.in.gov answers programs with a script page | one sheet per bill version | listing in version records; PDFs no | 2026 seen | M after access | moderate (17th); ask IGA |
 | DC | none | LIMS `committeeMarkup[].committeeReport`: lims.dccouncil.gov/downloads/LIMS/&lt;id&gt;/Committee_Report/&lt;B26-0164&gt;-Committee_Report1.pdf | PDF (text unverified) | lims.dccouncil.gov "Disallow: /" | the report's "Committee Action and Vote" section (unverified) | links yes (LegislationDetails); PDFs no | P25-26 | M | small: 5-member committees, about 150-300 mark-ups a period (unverified) |
-| LA | 90% (House) | CommitteeVote.aspx?moi=&lt;n&gt; from bill pages | HTML | no robots.txt | already read into cvotes/ | yes | 2026 only (2025 pages have none) | S (let it finish) | the Senate reports "Without Objection": not published |
+| LA | **done 2026-12-02**: House 93%, Senate's roll calls 100% (2026) | CommitteeVote.aspx?moi=&lt;n&gt; from bill pages | HTML | no robots.txt | already read into cvotes/ | yes | 2026 only (2025 pages have none) | S (let it finish) | the Senate reports "Without Objection": not published |
 | MN | none | www.house.mn.gov/Committees/minutes/&lt;comm&gt;/&lt;id&gt;; Senate unverified | HTML | "Disallow: /Fiscal2/" only | roll calls only on request, names in the text (unverified) | no | 2023+ | M | low: mostly voice votes |
 | IL | tallies | www.ilga.gov only | - | the webmaster (2026-11-24): ftp.ilga.gov only, no roll calls | - | tallies yes | - | blocked | high (6th; about 4,750 committee votes a session) |
 | KS | none | committee minutes on kslegislature.gov /li/ | PDF behind a Cloudflare challenge | no robots.txt; the challenge turns programs away | committees don't take roll calls (fetch.py) | no | - | blocked, low | not published in practice |
@@ -210,6 +210,9 @@ OCR for some).**
 The House's committee votes are named from CommitteeVote.aspx?moi=<n> pages (no robots.txt), already read into cvotes/, but
 only 2026's bill pages link them (2025's have floor votes only). The Senate's final committee actions are "Without
 Objection", with no names: not published. **S: let 2026's cvotes finish; nothing more to add.**
+**Done 2026-12-02:** 2026's pages were already all read (27 "considered but no motions made"); the converter now also keeps
+failed motions to report and involuntary deferrals (turned round) with their result. Split votes named: House 168 of 181,
+Senate 45 of 45 (states/la/NOTES.md).
 
 ### Alaska (48), Washington (13), Maine (42)
 Committees don't take roll calls; members sign the report with their recommendation, and those signatures are shown (kind
