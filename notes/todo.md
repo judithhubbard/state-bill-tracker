@@ -16,7 +16,7 @@ in docs/hosting.md's launch checklist.
      fine from GitHub (2026-12-02). Connecticut: its FTP server answers GitHub only some of the time (the download gets
      5-8 of 8 files a run): retries later in the run, a per-file freshness warning (12 h) and failure (24 h), and the
      accuracy check falling back to our fresh copy, being built 2026-12-02; no email to the CGA for now (the owner).
-     The owner may add a GOATCOUNTER_TOKEN secret for starred bills. Done 2026-12-02: Virginia's carried-over bills,
+     GOATCOUNTER_TOKEN secret added 2026-12-02 (the accuracy check samples the most-starred bills first). Done 2026-12-02: Virginia's carried-over bills,
      Missouri's "Voted Do Pass", Congress from the Congress.gov API, NY and CA downloads (failing since Dec 1-2);
      Alabama's GraphQL moved to alaleg.gov (403): request sent 2026-12-02, waiting.
   2. Twin bills joined: Massachusetts done 2026-12-02 (30 pairs of 2025-26 now, about 390 once billtext.py has
