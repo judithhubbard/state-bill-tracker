@@ -26,3 +26,39 @@ def fetch(session, data):
     listing = F.load(os.path.join(folder, "list.json")) or {}
     want = [k for k in listing.get("bills") or {} if F.KIND.match(k)]
     return bool(want) and all(os.path.exists(os.path.join(folder, "bills", f"{k}.html")) for k in want)
+
+
+# "What it does" (2026-12-02, notes/older-summaries-survey.md): the sponsor's Statement of Purpose, as the full sessions
+# show it (states/id/texts.py), beside the one-line description the records keep as their summary. --what reads the year
+# again with fetch() above (the bill pages name each statement) and then each statement (fetch.py's statements(): one PDF
+# a bill, a second apart, as text by pdftotext), about 20-25 minutes a session; outcomes stay as written.
+WHAT_BESIDE = True
+
+
+def what(session, scratch):
+    from states import light as L
+    if not fetch(session, scratch):
+        return None
+    from states.id import fetch as F  # (loaded by fetch() above, with its arguments set aside)
+    F.DATA = scratch
+    real = F.texts_module
+
+    def texts_here():
+        # (texts.py writes texts_<year>.json beside the statements it reads: the scratch folder, not data/id.)
+        mod = real()
+        mod.DATA = scratch
+        return mod
+    F.texts_module = texts_here
+    try:
+        F.statements(session)
+    finally:
+        F.texts_module = real
+    index = F.load(os.path.join(scratch, str(session), "sop.json"), {}) or {}
+    listing = F.load(os.path.join(scratch, str(session), "list.json")) or {}
+    want = [k for k in listing.get("bills") or {} if F.KIND.match(k)]
+    # (Not finished while a bill page names a statement not yet asked for: F.out_of_time() stopped it.)
+    if any(k not in index and os.path.exists(os.path.join(scratch, str(session), "bills", f"{k}.html")) and
+           f"{k}SOP.pdf" in open(os.path.join(scratch, str(session), "bills", f"{k}.html"), encoding="utf-8").read()
+           for k in want):
+        return None
+    return L.texts_file(scratch, session)
