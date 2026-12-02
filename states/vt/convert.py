@@ -409,6 +409,17 @@ class Vermont(L.Rules):
     def seat(self, session, pid, house, name):
         return _seats(session).get(pid)
 
+    def veto_memo(self, session, rec):
+        """The governor's letter, as the House or Senate Calendar printed it when the veto came back (states/vt/vetoes.py)."""
+        from states.vt import vetoes as V
+        if session not in self._vetoes:
+            self._vetoes[session] = V.messages(session + 1)
+        m = self._vetoes[session].get(rec["nums"][0])
+        day = rec["keyDates"][6] or (m or {}).get("day") or ""
+        return {"year": int(day[:4]), "signer": P.governor_on(day), "text": m["text"]} if m and day else None
+
+    _vetoes = {}
+
     def earlier_key(self, b, kind):
         t = re.sub(r"^an act relating to\s+", "", L.text(b.get("title")).lower())
         return t if len(t.split()) >= 3 and not P._PLACE.search(t) and not re.search(r"miscellaneous|appropriations|fees|technical corrections", t) else None
@@ -444,6 +455,9 @@ def load_session(session):
         recs, index, fetched = L.load_session(RULES, session)
         for r in recs:
             r["budget"] = bool(BUDGET.search(r["summary"]))
+            # (A law passed over the veto keeps the governor's reasons; the shared code asks only for vetoes that stand.)
+            if r["stage"] == 5 and r["keyDates"][6] and not r.get("vetoMemo"):
+                r["vetoMemo"] = RULES.veto_memo(session, r)
         older = {s: load_session(s)[0] for s in sessions() if session - 4 <= s < session}
         L.link_earlier(RULES, session, recs, older)
         _LOADED[session] = (recs, index, fetched)
