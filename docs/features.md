@@ -370,6 +370,26 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   ("House chair, Rep. Kelly Moller", "House committee members who don't sponsor it", "Senate chair, ..."), each chair with
   chairAsk(); a committee meeting counts only for its own house (VA's House and Senate Privileges and Elections). One house
   in committee: as before.
+- **Your legislators at the executive's step, override odds and thank-yous (2026-12-02, the owner; notes/override-odds.md):**
+  once a bill has passed both houses and waits on the governor (or President, or DC's Mayor), a legislator in the executive's
+  party is asked to urge the executive to sign it (veto it), with "A Democrat, like the governor."; any other legislator only
+  where an override could happen: "If the governor vetoes it, ask Rep. Hall (not) to vote to override. An override takes
+  two-thirds of each house; it passed the Senate 36–0 and the House 98–4." (or "It passed the House 78–40, two short of the
+  80 an override takes."; the rule's words from the state's own rule, overrideRule()), else no row and one grey line ("An
+  override is out of reach: the House passed it 249–176, and overriding takes 284.", naming parties only when everyone in it
+  has the same one). An override is possible when the bill's last passage vote in every house cleared the line or came
+  within 3 votes (or, under a members-based rule, had too few noes to block one) and the state overrode at least 10% of such
+  vetoes; where the legislature overrides its own party's governor at least a fifth of the time (Oklahoma, Montana, South
+  Carolina, Wyoming, Missouri, Delaware), the executive's own party is asked to override too. The rates come from each
+  state's records at build time (override_rates.py's rows() and rates(), build_data.py's insights.override; tools/
+  override_odds.py measures every state at once). Independents: counted with the party they caucus with where the record
+  says so (Congress's congress-legislators "caucus", Sanders and King with the Democrats: caucusParty()), else never asked
+  to urge the executive, only the override row; Nebraska's nonpartisan Legislature and an independent executive get no
+  party rows. A legislator asked about the override whose passage vote was the visitor's side gets one message, thanking
+  them for the vote and asking for the override vote. Thank-yous (execAsks(), thankRows()): after the asks, a quieter list
+  with "Thank ›": your legislators whose passage vote matched your side and who aren't asked anything else, and on a decided
+  bill the executive who signed or vetoed it as you wanted (the side picker shows on a decided bill when there's someone to
+  thank). Surnames keep their particles in display ("Rep. von Haefen", shortName()); lastName(), the matching key, doesn't.
 - **Identical House and Senate bills as one record (Virginia 2026-11-26; Texas, Maryland, Florida, Alabama 2026-11-29;
   Iowa, Washington, Missouri, Hawaii, Kansas, South Carolina, Mississippi, Kentucky, Indiana, West Virginia 2026-11-30;
   Wisconsin, Illinois 2026-12-01; Massachusetts 2026-12-02):**

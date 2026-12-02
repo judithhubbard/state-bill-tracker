@@ -44,7 +44,9 @@ Georgia, Florida, Hawaii, Louisiana, Nevada, Virginia, or Congress.
 
 ## Method
 
-`tools/override_odds.py` (one JSON line per vetoed bill; `--report` writes the table below, `--js` the mockup's OVR_B).
+`override_rates.py` (`rows()`: one dict per vetoed bill; `rates()`: the page's numbers), used by build_data.py for each
+state's stats part (insights.override) and by `tools/override_odds.py` for every state at once (one JSON line per vetoed
+bill; `--report` writes the table below, `--js` every state's rates()).
 
 - **Vetoes:** records at stage 6, and laws (stage 5) with a veto date and a history line of the override ("overridden",
   "notwithstanding the objections", "over the veto"; not "failed to override", "veto sustained"). A law with a veto date
@@ -145,25 +147,37 @@ Management Foundation's surveys of congressional staff ("Communicating with Cong
 reports) find that personal messages from constituents carry more weight than form messages, and that offices pay most
 attention on issues where the member hasn't decided. Advocacy guides, CMF's among them, recommend thanking legislators
 after a vote as part of a relationship with the office. We found no study measuring what a thank-you itself changes. So:
-offer it, quietly, after the asks and only for people with no stronger ask (the mockup's rule), and never as a step to
+offer it, quietly, after the asks and only for people with no stronger ask (as on the site), and never as a step to
 take.
 
-## The mockup (?asks=b)
+## On the site (2026-12-02, the owner approved the mock; no longer behind ?asks=b)
 
-tracker.html behind `?asks=b` (not for merge as is): at the executive's step (passed both houses, before the governor or
-President acts), each of the visitor's legislators gets
+At the executive's step (passed both houses, before the governor, President or Mayor acts), each of the visitor's
+legislators gets one of:
 
-- in the executive's party: "urge the governor to sign it" / "to veto it", with "A Democrat, like the governor, so the
-  governor's office listens." (and, where that state's legislature overrides its own party's governor in at least a fifth
-  of such vetoes, "and vote to override if it's vetoed", with the numbers);
-- otherwise, where an override is possible for this bill (cleared or within 3 votes in every house, or a members-based
-  line its noes can't block) and the state's record isn't under 10% overridden: "vote to override if it's vetoed" /
-  "vote to sustain the veto if it's vetoed", with "It passed with more than an override takes (the Senate 36–0 and the
-  House 98–4). In Kansas, 31 of 33 vetoes of bills that passed by that much in 2023–26 were overridden.";
-- else no row, and one quiet line saying why: "Your legislators, Sen. Gillibrand, Sen. Schumer and Rep. Riley, are
-  Democrats and the President is a Republican. An override is out of reach: the House passed it 249–176, and overriding
-  takes 284."
+- **In the executive's party** (an independent counted with the party the record says they caucus with: Congress's
+  congress-legislators "caucus", Sanders and King with the Democrats; no state's records name one yet): "Ask them to urge
+  the governor to sign it" / "to veto it", with "A Democrat, like the governor." Where the state overrides its own party's
+  governor at least a fifth of the time (Oklahoma, Montana, South Carolina, Wyoming, Missouri, Delaware), ", and vote to
+  override if the governor vetoes it" too.
+- **Otherwise** (the other party; an independent with no known caucus; everyone in Nebraska's nonpartisan Legislature;
+  everyone when the executive is an independent), only where an override is possible for this bill: "If the governor
+  vetoes it, ask him [Rep. Hall] (not) to vote to override. An override takes two-thirds of each house; it passed the
+  Senate 36–0 and the House 98–4." Within 3 votes: "It passed the House 78–40, two short of the 80 an override takes."
+  Pronouns only where the profile's LEADERS give them; else the title and name. The rule's words come from the state's
+  own rule (`overrideRule()`: "two-thirds of each house", "three-fifths of those voting in each house", "a majority of each
+  house's members", Nebraska's "30 of the 49 senators", Alaska's both houses together). Possible: the last passage vote in
+  every house cleared the line or came within 3 votes (or, under a members-based rule, had too few noes to block it), and
+  the state's record (at least 5 such vetoes, else all its vetoes) isn't under 10% overridden.
+- **Else** no row, and one grey line: "An override is out of reach: the House passed it 249–176, and overriding takes
+  284." (prefixed with "Your legislators, ..., are Democrats and the President is a Republican." only when everyone in it
+  has the same party and the executive is a Democrat or Republican).
 
-The executive's office keeps its own row. Thank-yous: after the asks, a quieter list ("Thank ›" buttons): the visitor's
-legislators whose passage vote matched their side (one row, their votes in its grey line), and on a decided bill the
-executive who signed or vetoed it as they wanted; a short drafted note ("Thank you for voting against H171 (...)").
+A legislator asked about the override whose passage vote was the visitor's side gets one message: "Thank you for voting
+for H96 (...) when the House passed it in April. If the governor vetoes it, please vote to override."
+
+The executive's office keeps its own row. Thank-yous: after the asks, a quieter list ("Thank ›"): the visitor's
+legislators whose passage vote matched their side and who aren't asked anything else (one row, their votes in its grey
+line), and on a decided bill the executive who signed or vetoed it as they wanted; a short drafted note ("Thank you for
+voting against H171 (...)"). tracker.html: `execAsks()`, `overrideOdds()`, `overrideRule()`, `caucusParty()`,
+`thankRows()`, taGroups() and taDraft().

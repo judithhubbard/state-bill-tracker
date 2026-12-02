@@ -42,13 +42,12 @@ def _all(state):
                     yield os.path.join(d, n), False
     # The shared code in states/ (legiscan_convert.py, window.py, openstates_bulk.py ...): several states' converters
     # import it, and the list below once missed it.
-    # (And its tables: legislatures.json, elected_2026.json. Not party_history.json or party_history.py: only the front
-    # page reads them, build_site.sh, so a change there rebuilds no state.)
+    # (And its tables: legislatures.json, elected_2026.json, and party_history.json since 2026-12-02: the override rates,
+    # override_rates.py, read each veto's year's parties from it. Not party_history.py: only the front page runs it.)
     for p in sorted(glob.glob(os.path.join(HERE, "states", "*.py")) + glob.glob(os.path.join(HERE, "states", "*.json"))):
-        if os.path.basename(p) != "party_history.json":
-            yield p, False
+        yield p, False
     for f in ("governors.py", "build_data.py", "stages.py", "fetch_contacts.py", "listing_dates.py",
-              "balance.py", "site_meta.py", "state_hash.py", "photos.py",
+              "balance.py", "site_meta.py", "state_hash.py", "photos.py", "override_rates.py",
               # (A large bill's main parts in its text, build_data.py's bill_parts(): the issues' rules and short names,
               # worked out with the data since 2026-11-25.)
               "issues.py", "issues_site.py"):

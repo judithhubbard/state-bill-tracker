@@ -83,6 +83,9 @@ def build(session):
                 pos = role
         people[sid] = {
             "name": m["name"], "key": name_key(m["name"]), "id": bid, "party": m["party"],
+            # (An independent's caucus, the congress-legislators term's "caucus": Sanders and King with the Democrats. The
+            # bill panel counts them with that party at the President's step: tracker.html's caucusParty().)
+            **({"caucus": t["caucus"]} if t.get("caucus") else {}),
             "email": None, "form": t.get("contact_form") or t.get("url") or None,
             "phone": phones[0][1] if phones else None, "phones": phones,
             "url": t.get("url") or None, "image": None,

@@ -657,7 +657,10 @@ def legislators(session):
         slug = last(p) if counts[last(p)] == 1 else p["key"].replace(" ", "-")
         out.append({"id": seat, "slug": slug, "name": p["name"], "title": TITLES[house],
                     "house": house, "district": int(district), "email": p.get("email"), "phone": p.get("phone"), "phones": p.get("phones"),
-                    "form": p.get("form"), "url": p.get("url"), "party": p.get("party"), "image": photos.image_of(P.DATA, seat, p, photo_address if GITHUB else None),
+                    "form": p.get("form"), "url": p.get("url"), "party": p.get("party"),
+                    # (An independent's caucus where the record names one, Congress's: the asks at the executive's step.)
+                    **({"caucus": p["caucus"]} if p.get("caucus") else {}),
+                    "image": photos.image_of(P.DATA, seat, p, photo_address if GITHUB else None),
                     **({"photoBy": by} if (by := photos.credit_of(P.DATA, photos.image_of(P.DATA, seat, p))) else {}),
                     "since": since.get(seat), "committees": committees_of(seat, p)})
     return out
@@ -3098,6 +3101,13 @@ def compute(prev=None):
     insight["topicRing"] = topic_ring(done)
     # Committees whose omnibus bill takes in other bills, and each session's count (omnibus_comms()).
     insight["omnibus"] = omnibus_comms(done, inside_of)
+    # How often this legislature overrides a veto of a bill whose passage votes reached the line, by whether the
+    # executive's party holds it (override_rates.py; notes/override-odds.md): the asks at the executive's step
+    # (tracker.html's overrideB(), execAsksB()). From every shown session's records, the current one too.
+    import override_rates
+    if STATE in override_rates.RULE:
+        ov_rows = override_rates.rows(STATE, {s_: loaded[s_][0] for s_ in SESSIONS if s_ in loaded})
+        insight["override"] = override_rates.rates(STATE, ov_rows)
     # Where sessions alternate in kind (Arkansas's regular and fiscal sessions, Oregon's long and short ones), a page
     # for a session of another kind than the current one compares it with past sessions of its own kind: the newest
     # finished session of each kind gets its own statistics.

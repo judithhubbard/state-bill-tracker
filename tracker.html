@@ -124,7 +124,7 @@ html.embed body { padding: 0; background: var(--sheet); }
 .ta2-w .w { font-weight: 700; font-size: 15px; }
 .ta2-w .d { color: var(--ink-2); font-size: 14px; }
 .ta2-go { white-space: nowrap; min-width: 104px; }
-/* MOCKUP ?asks=b: thank-yous after the asks, quieter. */
+/* Thank-yous after the asks, quieter; the line saying why your legislators aren't asked anything (taList()). */
 .ta2-thx { margin-top: 14px; }
 .ta2-note { color: var(--ink-2); font-size: 13px; }
 .ta2-thx .ta2-row { padding: 9px 0; }
@@ -1887,11 +1887,6 @@ const GOV_REACH = STATE.govReach;
 const span = STATE.sessionLabel;
 // Who signs or vetoes bills, in the page's words: the governor (the states) or the President (Congress, STATE.executive).
 const EXEC = { the: "the governor", The: "The governor", office: "Governor's office", title: "Governor", dear: "Dear Governor,", ...(STATE.executive || {}) };
-// MOCKUP ?asks=b (2026-12-02, not for merge as is): at the executive's step, "urge the governor" only for your legislators
-// in the governor's party; the others asked to override or sustain a veto only where one could happen (notes/override-odds.md);
-// and a quiet "Thank" row for a legislator (or the executive) whose recorded decision matched your side. execAsksB(),
-// overrideB(), thanksB(); the rates are OVR_B's, from tools/override_odds.py.
-const ASKS_B = (() => { try { return /[?&]asks=b\b/.test(location.search); } catch (e) { return false; } })();
 const storeKey = (k) => `${STORE}${DATA.session}:${PRESET?.who ? "who:" + PRESET.who + ":" : ""}${k}`;
 function store(k, v) { try { localStorage.setItem(storeKey(k), JSON.stringify(v)); } catch (e) {} }
 function recall(k) { try { const v = localStorage.getItem(storeKey(k)); return v == null ? null : JSON.parse(v); } catch (e) { return null; } }
@@ -2707,7 +2702,16 @@ function interimNote(b) {
 // A last name as written, for lists of districts ("Jr." isn't one).
 // What a state calls its legislators in "Find your legislators" (the District's "Councilmembers": STATE.repsWord).
 const REPS_WORD = STATE.repsWord || "legislators";
-const shortName = (n) => (n || "").replace(/,?\s+(Jr\.?|Sr\.?|II|III|IV)$/, "").split(" ").pop();
+// A surname's particles stay with it (2026-12-02: "Rep. Haefen" for Julie von Haefen): "von Haefen", "de la Cruz", "St.
+// Germaine", "Van Wagner" (never the first name: Van Taylor is "Taylor"). Display only: lastName(), the matching key, still
+// reads the last word, as every source's names do.
+const NAME_PARTICLE = /^(?:von|van|der|den|de|del|della|des|di|da|du|la|le|ten|ter|st\.?|saint)$/i;
+const shortName = (n) => {
+  const w = (n || "").replace(/,?\s+(Jr\.?|Sr\.?|II|III|IV)$/, "").trim().split(/\s+/);
+  let i = w.length - 1;
+  while (i > 1 && NAME_PARTICLE.test(w[i - 1])) i--;
+  return w.slice(i).join(" ");
+};
 const lastName = (n) => (n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z\s-]/g, "").split(/\s+/).filter((w) => !["jr", "sr", "ii", "iii"].includes(w)).pop() || "";
 
 // ---- Your legislators: chosen by address or from a list, kept in this browser; otherwise
@@ -4030,14 +4034,13 @@ function planFor(b, stance = "support") {
     what = `<p class="when">Next: ${n.what}</p>`;
     if (n.gov) gov = A(...n.gov);
     (n.leaders || []).forEach((h) => book.leader(h, L(A(...n.leaderAsk)), live));
-    if (ASKS_B && !n.leaders && n.gov) execAsksB(b, book, opp);
+    if (!n.leaders && n.gov) execAsks(b, book, opp);
     else book.reps(n.leaders || BOTH, A(...n.reps), false, !n.leaders && !!n.gov);  // (urging the governor: sponsors too)
   } else if (b.stage === 4) {
     due = b.due;
     what = `<p class="when">Next: ${EXEC.the} signs or vetoes it${b.due ? `, by about ${fmtDate(b.due)}` : ""}.</p>`;
     gov = A("sign it", "veto it") + (b.due ? ` by ${fmtDate(b.due)}` : "");
-    if (ASKS_B) execAsksB(b, book, opp);
-    else book.reps(BOTH, A(`urge ${EXEC.the} to sign it`, `urge ${EXEC.the} to veto it`), false, true);
+    execAsks(b, book, opp);
   } else if (b.stage === 5) {
     what = `<p class="when">${lawLine(b)}${b.chapter ? `, ${lawNo(b.chapter)}` : ""}.${partlyVetoed(b) ? ` ${EXEC.The} vetoed part of it.` : ""}${govFrom(b)}</p>`;
     b.vers.forEach((v) => book.sponsor(v));
@@ -4402,7 +4405,7 @@ function taGroups(b, stance) {
   // (A decided bill too, when someone is asked something: a vetoed or dead bill's sponsors, "reintroduce it next session";
   // 2026-11-25, the owner: their cards were laid out open, unlike an open bill's rows.)
   if (!plan) return [];
-  if (!plan.actionable && !plan.book.entries().some((e) => e.asks.length)) return ASKS_B && stance ? thanksB(b, stance, []) : [];
+  if (!plan.actionable && !plan.book.entries().some((e) => e.asks.length)) return stance ? thankRows(b, stance, []) : [];
   // (Its idea already law in the budget, and the visitor isn't against it: nobody to ask.)
   const people = DATA.contacts?.people || {};
   const infoOf = (name, house) => people[name] || Object.entries(people).find(([n]) => lastName(n) === lastName(name) && (LEGS.find((L) => L.name === n)?.house || house) === house)?.[1] || {};
@@ -4500,7 +4503,9 @@ function taGroups(b, stance) {
     have.add(`${p.house}:${lastName(p.name)}`);
   }
   // Your legislators asked the same thing make one row and one message (2026-11-26, the owner).
-  const yours = out.filter((g) => /^p:/.test(g.k) && /^Your /.test(g.label));
+  // (Not the override rows: each says its own person's words.)
+  const execAsk = (g) => g.people.length === 1 ? EXEC_ASK.get(`${g.people[0].house}:${lastName(g.people[0].name)}`) : null;
+  const yours = out.filter((g) => /^p:/.test(g.k) && /^Your /.test(g.label) && !execAsk(g)?.desc);
   for (const g of yours) {
     const same = yours.filter((x) => x.ask === g.ask && !x.merged);
     if (same.length < 2 || same[0] !== g) continue;
@@ -4513,105 +4518,142 @@ function taGroups(b, stance) {
   // says what the person decides instead of the ask.
   for (const g of rows) {
     const vl = g.people.length && (g.k === "mine" || g.k === "mine2" || g.k === "yours" || /^Your /.test(g.label)) ? votesLine(b, g.people) : "";
+    // At the executive's step: the override row's own words (and its draft's sentence), or why they're asked to urge.
+    const notes = [...new Set(g.people.map((p) => EXEC_ASK.get(`${p.house}:${lastName(p.name)}`)?.note).filter(Boolean))];
+    const ea = !neutral && plan.gov ? execAsk(g) || (notes.length ? { note: notes.join(" ") } : null) : null;
+    if (ea?.desc) Object.assign(g, { desc: ea.desc, please: ea.please, thankVote: g.people.length === 1 && repVotes(b, g.people[0]).filter((x) => x.kind === "F").pop()?.how === (opp ? "no" : "yes") });
     if (neutral && g.role != null) g.desc = g.role || g.desc;
     if (vl) g.desc = `${vl} ${g.desc}`;
-    // (?asks=b: why this person is asked this, at the executive's step: their party, or the override's numbers.)
-    const why = ASKS_B && !neutral ? [...new Set(g.people.map((p) => ASKB_NOTE.get(`${p.house}:${lastName(p.name)}`)).filter(Boolean))].join(" ") : "";
-    if (why) g.desc = `${g.desc} ${why}`;
+    if (ea?.note) g.desc = `${g.desc} ${ea.note}`;
   }
-  if (ASKS_B && stance && ASKB_SKIP && plan.actionable) rows.push({ k: "note", kind: "note", label: "", desc: ASKB_SKIP, people: [] });
-  if (ASKS_B && stance) rows.push(...thanksB(b, stance, rows));
+  if (stance && EXEC_SKIP && plan.actionable && plan.gov) rows.push({ k: "note", kind: "note", label: "", desc: EXEC_SKIP, people: [] });
+  if (stance) rows.push(...thankRows(b, stance, rows));
   // Where the page doesn't know the visitor's legislators: a row asking where they live, opening the lookup in place.
   const wr = plan.actionable ? whereRow() : null;
   if (wr) rows.push(wr);
   return rows;
 }
-// ---- MOCKUP ?asks=b (2026-12-02, the owner's question: how much does "ask your legislators to urge the governor" do?).
-// notes/override-odds.md measured 2023-26: a vetoed bill whose passage votes cleared the override line was overridden in most
-// states where the governor's party didn't hold the legislature (Kansas, Kentucky, North Carolina, Vermont) and almost never
-// where it did (California, New York, New Jersey), with exceptions both ways (Oklahoma, Montana and South Carolina override
-// their own party's governor; Nevada and Virginia's opposite-party legislatures didn't). OVR_B: each legislature's rule
-// [share, base: "e" members, "p" those voting, "j" both houses together], its seats, and its 2023-26 record for vetoes it could
-// still vote on whose passage cleared the line: [vetoes, overridden] with the governor's party holding the legislature
-// (same), the other party holding it (opp), and all; tools/override_odds.py --js writes it.
-const OVR_B = /*OVR_B*/{"ak":{"rule":["2/3","j"],"seats":{"S":20,"H":40,"J":60},"all":[25,5]},"al":{"rule":["1/2","e"],"seats":{"S":35,"H":105}},"ar":{"rule":["1/2","e"],"seats":{"S":35,"H":100}},"az":{"rule":["2/3","e"],"seats":{"S":30,"H":60},"opp":[2,0],"all":[2,0]},"ca":{"rule":["2/3","e"],"seats":{"S":40,"A":80},"same":[258,0],"all":[258,0]},"co":{"rule":["2/3","e"],"seats":{"S":35,"H":65},"same":[2,0],"all":[2,0]},"ct":{"rule":["2/3","e"],"seats":{"S":36,"H":151}},"dc":{"rule":["2/3","p"],"seats":{"B":13}},"de":{"rule":["3/5","e"],"seats":{"S":21,"H":41},"same":[3,3],"all":[3,3]},"fl":{"rule":["2/3","p"],"seats":{"S":40,"H":120},"same":[23,1],"all":[23,1]},"ga":{"rule":["2/3","e"],"seats":{"S":56,"H":180},"same":[21,0],"all":[21,0]},"hi":{"rule":["2/3","e"],"seats":{"S":25,"H":51},"same":[19,1],"all":[19,1]},"ia":{"rule":["2/3","e"],"seats":{"S":50,"H":100},"same":[3,0],"all":[3,0]},"id":{"rule":["2/3","p"],"seats":{"S":35,"H":70}},"il":{"rule":["3/5","e"],"seats":{"S":59,"H":118},"same":[5,0],"all":[5,0]},"in":{"rule":["1/2","e"],"seats":{"S":50,"H":100},"same":[1,0],"all":[1,0]},"ks":{"rule":["2/3","e"],"seats":{"S":40,"H":125},"opp":[33,31],"all":[33,31]},"ky":{"rule":["1/2","e"],"seats":{"S":38,"H":100},"opp":[87,86],"all":[87,86]},"la":{"rule":["2/3","e"],"seats":{"S":39,"H":105},"same":[12,0],"all":[12,0]},"ma":{"rule":["2/3","p"],"seats":{"S":40,"H":160},"same":[3,3],"all":[3,3]},"md":{"rule":["3/5","e"],"seats":{"S":47,"H":141}},"me":{"rule":["2/3","p"],"seats":{"S":35,"H":151},"same":[1,0],"all":[1,0]},"mi":{"rule":["2/3","e"],"seats":{"S":38,"H":110}},"mn":{"rule":["2/3","e"],"seats":{"S":67,"H":134}},"mo":{"rule":["2/3","e"],"seats":{"S":34,"H":163},"same":[5,5],"all":[5,5]},"ms":{"rule":["2/3","p"],"seats":{"S":52,"H":122}},"mt":{"rule":["2/3","p"],"seats":{"S":50,"H":100},"same":[7,6],"all":[7,6]},"nc":{"rule":["3/5","p"],"seats":{"S":50,"H":120},"opp":[25,23],"all":[25,23]},"nd":{"rule":["2/3","e"],"seats":{"S":47,"H":94},"same":[2,1],"all":[2,1]},"ne":{"rule":["3/5","e"],"seats":{"L":49},"all":[9,2]},"nh":{"rule":["2/3","p"],"seats":{"S":24,"H":400}},"nj":{"rule":["2/3","e"],"seats":{"S":40,"A":80},"same":[84,0],"all":[84,0]},"nm":{"rule":["2/3","p"],"seats":{"S":42,"H":70},"same":[2,0],"all":[2,0]},"nv":{"rule":["2/3","e"],"seats":{"S":21,"A":42},"opp":[36,0],"all":[36,0]},"ny":{"rule":["2/3","e"],"seats":{"S":63,"A":150},"same":[116,0],"all":[116,0]},"oh":{"rule":["3/5","e"],"seats":{"S":33,"H":99},"same":[4,2],"all":[4,2]},"ok":{"rule":["2/3","e"],"seats":{"S":48,"H":101},"same":[147,52],"all":[147,52]},"or":{"rule":["2/3","p"],"seats":{"S":30,"H":60},"same":[4,0],"all":[4,0]},"pa":{"rule":["2/3","e"],"seats":{"S":50,"H":203}},"ri":{"rule":["3/5","p"],"seats":{"S":38,"H":75}},"sc":{"rule":["2/3","p"],"seats":{"S":46,"H":124},"same":[11,8],"all":[11,8]},"sd":{"rule":["2/3","e"],"seats":{"S":35,"H":70}},"tn":{"rule":["1/2","e"],"seats":{"S":33,"H":99},"same":[1,0],"all":[1,0]},"tx":{"rule":["2/3","p"],"seats":{"S":31,"H":150},"same":[4,0],"all":[4,0]},"ut":{"rule":["2/3","e"],"seats":{"S":29,"H":75}},"va":{"rule":["2/3","p"],"seats":{"S":40,"H":100},"opp":[9,0],"all":[14,0],"same":[5,0]},"vt":{"rule":["2/3","p"],"seats":{"S":30,"H":150},"opp":[3,3],"all":[3,3]},"wa":{"rule":["2/3","p"],"seats":{"S":49,"H":98},"same":[2,0],"all":[2,0]},"wi":{"rule":["2/3","p"],"seats":{"S":33,"A":99},"opp":[1,0],"all":[1,0]},"wv":{"rule":["1/2","e"],"seats":{"S":34,"H":100}},"wy":{"rule":["2/3","e"],"seats":{"S":31,"H":62},"same":[10,6],"all":[10,6]},"us":{"rule":["2/3","p"],"seats":{"S":100,"H":435}}}/*/OVR_B*/;
-// Why a legislator is asked what they're asked at the executive's step, keyed "house:last name" (taGroups() adds it to the row).
-const ASKB_NOTE = new Map();
+// ---- Your legislators at the executive's step (2026-12-02, the owner: how much does "ask your legislators to urge the
+// governor" do?). notes/override-odds.md measured 2023-26: a vetoed bill whose passage votes cleared the override line was
+// overridden in most states where the governor's party didn't hold the legislature (Kansas, Kentucky, North Carolina,
+// Vermont) and almost never where it did (California, New York, New Jersey), with exceptions both ways (Oklahoma, Montana
+// and South Carolina override their own party's governor; Nevada's and Virginia's opposite-party legislatures didn't). So a
+// legislator in the executive's party is asked to urge the executive; any other, only where an override could happen, to
+// vote for or against it; else no row, and one quiet line says why. The state's record is the stats part's
+// insights.override (override_rates.py's rates(): rule [share, base: "e" members, "p" those voting, "j" both houses
+// together], seats, and [vetoes, overridden] for vetoes it could still vote on whose passage cleared the line, with the
+// executive's party holding the legislature (same), the other party (opp), and all).
+// Why a legislator is asked what they're asked, keyed "house:last name": {note} (a reason after the ask) or {desc, please}
+// (the override row's own words and its draft's sentence); taGroups() reads it.
+const EXEC_ASK = new Map();
 // Your legislators not asked anything at the executive's step, and why (one quiet line under the rows).
-let ASKB_SKIP = null;
-const pct0 = (a, n) => `${Math.round((100 * a) / n)}%`;
-// The override's odds for this bill, if the executive vetoes it: from its last passage vote in each house against the line,
-// and the state's record. {possible, line} or null (no rule known).
-function overrideB(b) {
-  const o = OVR_B[STATE.code];
+let EXEC_SKIP = null;
+const NUM_WORD = ["no", "one", "two", "three"];
+// A legislator's party for these asks: D or R, an independent counted with the party the record says they caucus with
+// (Congress's Sanders and King: the congress-legislators "caucus" field, in the contacts), else "I" (or "" unknown).
+const caucusParty = (L) => {
+  const p = L ? legParty(L) : "";
+  if (p !== "I" && p !== "O") return p;
+  return /Democrat/i.test(L.caucus || "") ? "D" : /Republican/i.test(L.caucus || "") ? "R" : p;
+};
+// The override's rule in words, from the state's own rule: "two-thirds of each house", "three-fifths of those voting in
+// each house", "a majority of each house's members", Nebraska's "30 of the 49 senators", Alaska's both houses together.
+function overrideRule(o) {
+  const [share, base] = o.rule, word = { "2/3": "two-thirds", "3/5": "three-fifths" }[share];
+  const houses = Object.keys(o.seats).filter((h) => h !== "J");
+  if (base === "j") return `${Math.ceil((2 / 3) * o.seats.J)} of the ${o.seats.J} legislators, both houses together`;
+  if (houses.length === 1) {
+    const n = o.seats[houses[0]], who = `${MEMBER[houses[0]] || "member"}s`;
+    if (base === "p") return `${word || "a majority"} of the ${who} voting`;
+    return `${share === "1/2" ? Math.floor(n / 2) + 1 : Math.ceil((share === "3/5" ? 3 / 5 : 2 / 3) * n - 1e-9)} of the ${n} ${who}`;
+  }
+  if (share === "1/2") return "a majority of each house's members";
+  return base === "p" ? `${word} of those voting in each house` : `${word} of each house`;
+}
+// The override's odds for this bill, if the executive vetoes it: its last passage vote in each house against the line, and
+// the state's record. {possible, fact, rate, why} or null (no record known).
+function overrideOdds(b) {
+  const o = DATA.insights?.override;
   if (!o) return null;
   const [share, base] = o.rule, frac = share === "1/2" ? null : share === "3/5" ? 3 / 5 : 2 / 3;
-  const houses = Object.keys(STATE.houses);
   const per = [];
-  for (const h of houses) {
+  for (const h of Object.keys(STATE.houses)) {
     const days = new Set((h === "S" && !UNI ? b.dates.passSAll : b.dates.passAAll) || []);
     const vs = (b.votes || []).filter((v) => v.kind === "F" && v.house === h && voteCarried(v));
     const v = vs.filter((x) => days.has(x.date)).pop() || vs.pop();
-    if (!v) return { possible: false, unknown: true, line: "" };
+    if (!v) return { possible: false, unknown: true, fact: "", why: "" };
     const seats = base === "j" ? o.seats.J : o.seats[h];
     const need = frac === null ? Math.floor(seats / 2) + 1 : Math.ceil(frac * (base === "p" ? v.yes + v.no : seats) - 1e-9);
     per.push({ h, yes: v.yes, no: v.no, need, seats });
   }
-  // Alaska's two houses vote together.
+  // (Alaska's two houses vote together.)
   const rows = base === "j" ? [{ h: "J", yes: per.reduce((a, x) => a + x.yes, 0), no: per.reduce((a, x) => a + x.no, 0), need: Math.ceil((2 / 3) * o.seats.J), seats: o.seats.J }] : per;
-  const short = Math.max(...rows.map((x) => x.need - x.yes));
+  const where = (x) => (x.h === "J" ? "both houses together" : UNI ? `the ${BODY.replace(/^the /i, "")}` : `the ${HOUSE[x.h]}`);
+  const worst = rows.reduce((a, x) => (x.need - x.yes > a.need - a.yes ? x : a)), short = worst.need - worst.yes;
   // (A members-based rule: noes too few to block it count too, since absent members can vote on an override.)
   const unblocked = base !== "p" && rows.every((x) => x.no <= x.seats - x.need);
-  const cleared = short <= 0, near = !cleared && (short <= 3 || unblocked);
-  // The state's record for this kind of government: the governor's party holding the legislature, or not.
+  const cleared = short <= 0, near = !cleared && short <= 3;
+  // The state's record for this kind of government: the executive's party holding the legislature, or not.
   const ep = DATA.govNow?.party, maj = NOPARTY ? null : Object.keys(STATE.houses).map((h) => {
     // (Each house's majority from its member list: a party with more than half its members.)
     const ls = LEGS.filter((x) => x.house === h), n = {};
-    for (const x of ls) n[legParty(x)] = (n[legParty(x)] || 0) + 1;
+    for (const x of ls) n[caucusParty(x)] = (n[caucusParty(x)] || 0) + 1;
     return Object.keys(n).find((k) => n[k] > ls.length / 2) || "";
   });
   const rec = o[maj && ep && maj.every((m) => m === ep) ? "same" : maj && ep && maj.every((m) => m && m !== ep) ? "opp" : "all"];
   const r = rec && rec[0] >= 5 ? rec : o.all && o.all[0] >= 5 ? o.all : null;
   const rare = r && r[1] / r[0] < 0.1;
-  const where = STATE.name || "this state";
-  const passed = rows.map((x) => `${x.h === "J" ? "both houses together" : `the ${HOUSE[x.h]}`} ${x.yes}–${x.no}`);
-  const line = `${cleared ? "It passed with more than an override takes" : `It passed ${short} vote${short === 1 ? "" : "s"} short of what an override takes`} (${andList(passed)}).${r ? ` In ${where}, ${r[1]} of ${r[0]} vetoes of bills that passed by that much in 2023–26 were overridden.` : ""}`;
+  const years = o.years ? (o.years[0] === o.years[1] ? `${o.years[0]}` : `${o.years[0]}–${String(o.years[1]).slice(-2)}`) : "";
+  const fact = cleared ? `An override takes ${overrideRule(o)}; it passed ${andList(rows.map((x) => `${where(x)} ${x.yes}–${x.no}`))}.`
+    : near ? `It passed ${where(worst)} ${worst.yes}–${worst.no}, ${NUM_WORD[short]} short of the ${worst.need} an override takes.`
+    : `An override takes ${worst.need} of the ${worst.seats} members of ${where(worst)}; it passed ${worst.yes}–${worst.no}, with too few noes to stop one.`;
   // Why not, said once under the rows: the house furthest from the line, or the state's record.
-  const worst = rows.reduce((a, x) => (x.need - x.yes > a.need - a.yes ? x : a));
-  const why = !(cleared || near) ? `${worst.h === "J" ? "both houses together passed it" : `the ${HOUSE[worst.h]} passed it`} ${worst.yes}–${worst.no}; overriding takes ${worst.need}`
-    : rare ? `${where === "Congress" ? "Congress" : `${where}'s legislature`} overrode ${r[1] ? `only ${r[1]}` : "none"} of ${r[0]} such vetoes in 2023–26` : "";
-  return { possible: (cleared || near) && !rare, line, rate: r, why };
+  const why = !(cleared || near || unblocked) ? `${where(worst)} passed it ${worst.yes}–${worst.no}, and overriding takes ${worst.need}`
+    : rare ? `${STATE.code === "us" ? "Congress" : `${STATE.name || "this state"}'s legislature`} overrode ${r[1] ? `only ${r[1]}` : "none"} of ${r[0]} such vetoes${years ? ` in ${years}` : ""}` : "";
+  return { possible: (cleared || near || unblocked) && !rare, fact, rate: r, why };
 }
-// Each of your legislators at the executive's step: in the executive's party, "urge the governor to sign (veto) it"; otherwise,
-// where an override could happen, "vote to override (sustain the veto) if it's vetoed"; else no row.
-function execAsksB(b, book, opp) {
-  const ep = DATA.govNow?.party, ov = overrideB(b), skipped = [];
-  ASKB_SKIP = null;
+// How a row names the person in "ask ... to vote to override": the leader's pronoun from the profile (LEADERS), else their
+// title and name ("Rep. Hall"): the records don't give other members' pronouns.
+function personRef(r) {
+  const L = DATA.contacts?.leaders?.[r.house];
+  if (L && lastName(L.name) === r.last && /^(him|her)$/.test(L.pronoun || "")) return L.pronoun;
+  return titledList([{ name: r.name, house: r.house }]);
+}
+// Each of your legislators at the executive's step: in the executive's party (an independent with the party they caucus
+// with), "urge the governor to sign (veto) it"; otherwise (another party, an independent with no known caucus, everyone in
+// Nebraska's nonpartisan Legislature, everyone when the executive is an independent), where an override could happen, the
+// override vote; else no row.
+function execAsks(b, book, opp) {
+  const ep = DATA.govNow?.party, party = !NOPARTY && (ep === "D" || ep === "R"), ov = overrideOdds(b), skipped = [];
+  EXEC_SKIP = null;
+  EXEC_ASK.clear();
+  const over = opp ? `not vote to override if ${EXEC.the} vetoes it` : `vote to override if ${EXEC.the} vetoes it`;
   for (const r of myReps()) {
     const L = LEGS.find((x) => x.house === r.house && x.name === r.name) || LEGS.find((x) => x.house === r.house && lastName(x.name) === r.last);
-    const p = L ? legParty(L) : "", key = `${r.house}:${r.last}`, urge = `urge ${EXEC.the} to ${opp ? "veto" : "sign"} it`;
-    const over = opp ? "vote to sustain the veto if it's vetoed" : "vote to override if it's vetoed";
-    // (A legislature without parties, Nebraska's: everyone may be heard, as before.)
-    if (NOPARTY || !ep || p === ep) {
-      // In the executive's party; where this state's legislature overrides its own party's governor often, the override too.
+    const p = caucusParty(L), key = `${r.house}:${r.last}`;
+    if (party && p === ep) {
+      // In the executive's party; where this legislature overrides its own party's governor often, the override too.
       const also = ov?.possible && (ov.rate?.[1] || 0) / (ov.rate?.[0] || 1) >= 0.2;
-      book.person(r.name, r.house, `your ${MEMBER[r.house]}`, also ? `${urge}, and ${over}` : urge);
-      if (!NOPARTY && ep) ASKB_NOTE.set(key, `${PARTY_WORD[ep] === "Independent" ? "An independent" : `A ${PARTY_WORD[ep]}`}, like ${EXEC.the}, so ${EXEC.the}'s office listens.${also ? ` ${ov.line}` : ""}`);
+      book.person(r.name, r.house, `your ${MEMBER[r.house]}`, `urge ${EXEC.the} to ${opp ? "veto" : "sign"} it${also ? `, and ${opp ? "vote against an override" : "vote to override"} if ${EXEC.the} vetoes it` : ""}`);
+      const like = legParty(L) === ep ? `A ${PARTY_WORD[ep]}, like ${EXEC.the}.` : `Caucuses with the ${PARTY_WORD[ep]}s, ${EXEC.the}'s party.`;
+      EXEC_ASK.set(key, { note: `${like}${also ? ` ${ov.fact}` : ""}` });
     } else if (ov?.possible) {
       book.person(r.name, r.house, `your ${MEMBER[r.house]}`, over);
-      ASKB_NOTE.set(key, ov.line);
-    } else skipped.push({ name: r.name, house: r.house, p });
+      EXEC_ASK.set(key, {
+        desc: `If ${EXEC.the} vetoes it, ask ${personRef(r)} ${opp ? "not " : ""}to vote to override. ${ov.fact}`,
+        please: `If ${EXEC.the} vetoes it, please ${opp ? "don't vote to override" : "vote to override"}.`,
+      });
+    } else skipped.push({ name: r.name, house: r.house, p: L ? legParty(L) : "" });
   }
-  if (skipped.length) {
-    const parties = [...new Set(skipped.map((x) => x.p))];
-    const what = parties.length === 1 && PARTY_WORD[parties[0]] ? `${skipped.length > 1 ? "are" : "is"} ${skipped.length > 1 ? `${PARTY_WORD[parties[0]]}s` : `a ${PARTY_WORD[parties[0]]}`}` : `${skipped.length > 1 ? "aren't" : "isn't"} in ${EXEC.the}'s party`;
-    const whyNot = ov?.why ? ` An override is out of reach: ${ov.why.replace(/; overriding/, ", and overriding")}.` : "";
-    ASKB_SKIP = `${skipped.length > 1 ? "Your legislators" : `Your ${MEMBER[skipped[0].house]}`}, ${titledList(skipped)}, ${what}${parties.length === 1 && PARTY_WORD[ep] ? ` and ${EXEC.the} is a ${PARTY_WORD[ep]}` : ""}.${whyNot.replace(/out of reach: (\w)/, (m, c) => `out of reach: ${c.toLowerCase()}`)}`;
-  }
+  if (!skipped.length || !ov?.why) return;
+  // (Parties named only when everyone in the line has one, the same, and the executive is a Democrat or Republican.)
+  const ps = [...new Set(skipped.map((x) => x.p))], named = party && ps.length === 1 && (ps[0] === "D" || ps[0] === "R") && ps[0] !== ep;
+  const who = `${skipped.length > 1 ? "Your legislators" : `Your ${MEMBER[skipped[0].house]}`}, ${titledList(skipped)}, ${skipped.length > 1 ? `are ${PARTY_WORD[ps[0]]}s` : `is a ${PARTY_WORD[ps[0]]}`} and ${EXEC.the} is a ${PARTY_WORD[ep]}. `;
+  EXEC_SKIP = `${named ? who : ""}An override is out of reach: ${ov.why}.`;
 }
-// Thank-yous (?asks=b): your legislators whose recorded vote matched your side, and the executive who signed or vetoed it as
+// Thank-yous (2026-12-02, the owner): your legislators whose recorded vote matched your side, and the executive who signed or vetoed it as
 // you wanted; only people the rows above don't already ask something. One row per kind, after the asks.
-function thanksB(b, stance, rows) {
+function thankRows(b, stance, rows) {
   if (!DATA.current || PRESET?.who) return [];
   const opp = stance === "oppose", want = opp ? "no" : "yes", out = [];
   const asked = new Set(rows.flatMap((g) => g.people.map((p) => `${p.house}:${lastName(p.name)}`)));
@@ -4656,10 +4698,17 @@ function taDraft(b, g, stance, all) {
   if (g.kind === "vote" && g.what) { subject = `Please vote ${opp ? "no" : "yes"} on ${g.what} of ${n}`; line = `I'm writing to ask you to vote ${opp ? "no" : "yes"} on ${g.what} of ${what}.`; }
   else if (g.kind === "vote") { subject = `Please vote ${opp ? "no" : "yes"} on ${n}${md}`; line = `I'm writing to ask you to vote ${opp ? "no" : "yes"} on ${what}${when || (g.cw ? `, when it comes before ${g.cw}` : ", when it comes to a vote")}.`; }
   else if (g.kind === "thanks") { subject = `Thank you: ${n}`; line = `${g.thank} ${what}${g.thankWhen || ""}.`; }
+  // The override vote at the executive's step: thanks first when their passage vote was the visitor's side (one message).
+  else if (g.please && g.thankVote) {
+    const x = repVotes(b, ps[0]).filter((v) => v.kind === "F").pop(), month = new Date(`${x.v.date}T12:00`).toLocaleDateString("en-US", { month: "long" });
+    subject = `Thank you for your vote on ${n}`;
+    line = `Thank you for voting ${opp ? "against" : "for"} ${what} when the ${HOUSE[x.v.house] || BODY} passed it in ${month}. ${g.please}`;
+  }
+  else if (g.please) { subject = `${n}: if ${EXEC.the} vetoes it`; line = `I'm writing ${opp ? "in opposition to" : "in support of"} ${what}. ${g.please}`; }
   else if (g.kind === "tell") { subject = `${n}: I ${opp ? "oppose" : "support"} it`; line = `I'm writing ${opp ? "in opposition to" : "in support of"} ${what}${g.meet ? `, which is on the committee's agenda for ${long(g.meet.when)}` : ""}.`; }
   else { subject = g.subject || `${n}: please ${g.ask}`; line = `${g.intro ? `${g.intro} ` : ""}I'm writing ${opp ? "in opposition to" : "in support of"} ${what}. Please ${g.ask}.`; }
   // How they voted on it so far, said plainly (2026-11-29, the owner): "You voted for it when the House passed it in April."
-  const said = ps.length && !g.gov && g.kind !== "thanks" ? votesSentence(b, ps) : "";
+  const said = ps.length && !g.gov && g.kind !== "thanks" && !g.thankVote ? votesSentence(b, ps) : "";
   if (said) line += ` ${said}`;
   return { subject, greet, line, to: ps.filter((p) => p.info.email).map((p) => p.info.email), form: ps.filter((p) => !p.info.email && (p.info.form || p.info.url)), ps };
 }
@@ -4729,7 +4778,7 @@ function taList(b, stance) {
     const change = mine ? ` <button type="button" class="linkish" data-findreps="${b.idx}" data-closed="Not yours? Change where you live">Not yours? Change where you live</button>` : "";
     return `<li class="ta2-row${on ? " sel" : ""}">${on ? `<span hidden data-ta-pick="${esc(g.k)}"></span>` : ""}<div class="ta2-head"><div class="ta2-w"><span class="w">${esc(g.label)}</span><span class="d">${esc(g.desc)}${change}</span></div>${btn}</div>${mine ? `<div class="ta2-whereslot" data-whereslot="${b.idx}"></div>` : ""}${draft}</li>`;
   };
-  // (?asks=b: thank-yous after the asks, apart and quieter, so they never crowd them.)
+  // (Thank-yous after the asks, apart and quieter, so they never crowd them.)
   const asks = groups.filter((g) => g.kind !== "thanks"), thx = groups.filter((g) => g.kind === "thanks");
   return `<div class="ta ta2" data-ta="${b.idx}" data-tastance="${stance === "oppose" ? "oppose" : stance ? "support" : ""}">${asks.length ? `<ul class="ta2-who">${asks.map(row).join("")}</ul>` : ""}${thx.length ? `<ul class="ta2-who ta2-thx">${thx.map((g) => row(g).replace('class="ta2-row', 'class="ta2-row thx')).join("")}</ul>` : ""}</div>`;
 }
@@ -4847,7 +4896,7 @@ function nextSteps(b, bare = false) {
     // (Its contents became law inside a larger bill: that, and a link to it, is the outcome.)
     const head = partHead(b) || (outcome ? `<p class="t">${esc(outcome)}</p>` : "");
     if (bare) return `<div class="next nx done">${roadPic(b, b.stage <= 2)}${head || what ? `<div class="nxb">${head}${what}</div>` : ""}</div>`;
-    const thxSide = ASKS_B && !tl && thanksB(b, "support", []).concat(thanksB(b, "oppose", [])).length;
+    const thxSide = !tl && thankRows(b, "support", []).concat(thankRows(b, "oppose", [])).length;
     return `<div class="next nx done">${roadPic(b, b.stage <= 2)}<div class="nxb">${head}${what}${tl ? "" : contacts}</div>${tl || thxSide ? sideLine(b, side, sug) + tl : ""}</div>`;
   }
   // Inside the gold rule: the step (bold), its context in grey. Then "Your side" once, and one row per person to write to,
