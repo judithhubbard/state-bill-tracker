@@ -142,3 +142,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   69%, 2-4 days 14%), 10% the same day. A replay (FLOOR_TODAY) takes the day before the floor day as the line's own.
   Only the current system (2025 on); the archive's sessions (2023) aren't upcoming. Check in January 2027 that the
   statuses reach the API ahead of the day and whether a postponement changes them.
+- **Identical House and Senate bills: measured, none to pair (2026-12-02).** The record names no companion, and each bill
+  is its own drafting request (LC number) with Legislative Services; members don't file one draft in both houses. One House
+  and one Senate bill whose short titles are the only two alike: 6 in 2023, 9 in 2025, and Montana's short titles are
+  generic ("Generally revise criminal procedure laws": HB 612 and SB 444 of 2025 both became law, chapters 324 and 404;
+  HB 155 / SB 75 of 2023, chapters 97 and 749), so these are different bills. Nothing is paired.

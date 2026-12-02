@@ -515,6 +515,21 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   numbers left out; possible twins, an H and S bill with the same title within 60 days, read for it at the 30-second crawl
   delay), the titles the same now: half of 30 sampled same-title pairs had the same text (the rest differ in drafting
   details), 15 of 15 the same proposal; about 40 a biennium expected from GitHub's runs (states/vt/NOTES.md).
+  **Georgia, New Mexico, Wyoming, Oregon (2026-12-02):** GA same_words() on the official title (every Code section and
+  what it does), within 60 days: 60 and 57 pairs (2023-24/2025-26), every one read, the same proposal (HB 78 / SB 23 of
+  2025, one signed and one vetoed, left apart). NM pair_up(mutual=False) on the LFC fiscal impact reports' "Duplicates
+  Senate Bill 68" ("in part", lists and other sessions' bills don't count): 31/37/13 (2024-26), every one read. WY
+  same_words() (`kind`: a House Bill pairs with a Senate File) on the introduced PDF's words from "A BILL for" on
+  (states/wy/twintext.py, possible twins by catch or official title): 7/7/6 (2024-26), all read. OR same_words() on the
+  "Introduced" PDF from "Relating to" on (states/or/twintext.py, possible twins by relating clause, catch line and summary,
+  study placeholders left out; the rest read on GitHub's runs): 2/22/1/18 so far (2022-25), all the same proposal.
+  **Measured and left unpaired (2026-12-02; each state's NOTES.md):** CO, UT, DE and ME file each bill once (ME one LD
+  for both houses); CT's same-idea bills are separate members' proposed bills; ID, MT and ND's few same-title pairs are
+  different bills (one drafting request each); NH (6-13 same-title pairs a year, some rival bills), OK (LegiScan's sasts
+  only carry-overs; 5-7 pairs), SD (4 real pairs in 2024-26 once leadership's placeholder bills are left out), LA (2 same
+  texts in 2024-26) and NV (7 and 4 same titles) too few; AR (30 and 31 same-subtitle pairs a regular session, 20 of the
+  67 pairs both laws) waits for an introduced-text comparison, its servers not reachable from here. Congress was already
+  one record (states/us/convert.py's pair_identical(), the CRS's "Identical bill").
   The further bill leads; both numbers answer. "twinLaws" (a law
   that is two chapters), "twinVetoes", outcomes()' seventh count (pairs; the odds note says so where no pair both became
   law). Light history: MD and TX paired by title; FL by its Open States actions' substitution lines (states/fl/light.py,

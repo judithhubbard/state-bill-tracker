@@ -115,3 +115,13 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   Secretary of the State's election history database (electionhistory.ct.gov, which draws its numbers with scripts:
   the figures as a search engine quotes that page, matching Ballotpedia's), in states/ct/ballot_results.json
   ("2023:HJ1"), the owner's decision 2026-12-02.
+
+- **Identical House and Senate bills (measured 2026-12-02; not paired):** the files name no companion (bill_info.csv has
+  no such column; no history line says "companion" or "identical"), and Connecticut doesn't file them as other states do:
+  most bills start as one member's "proposed bill" (a title and one-sentence statement of purpose), and the joint
+  committee folds the ones it takes up into its own committee bill. Members of each house often propose the same idea
+  ("Eliminating the highway use tax", 12 proposed bills of 2025, 9 House and 3 Senate), but those are separate members'
+  proposals, not one bill filed twice. Bills whose title and statement of purpose only one House and one Senate bill share:
+  2 (2022), 13 (2023), 2 (2024), 19 (2025), 3 (2026), nearly all proposed bills that died at referral (HB 5132 / SB 719 of
+  2023, leaving the popular vote compact; HB 5159 / SB 131 of 2025, the spring peeper). Too few, and not companions:
+  left apart. Proposals that became part of a committee bill are states/part_of.py's ("INCORPORATED IN").

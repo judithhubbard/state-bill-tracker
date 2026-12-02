@@ -179,4 +179,9 @@ if __name__ == "__main__":
     except Exception as e:  # never holds Oregon back
         print(f"veto letters: failed ({type(e).__name__})", flush=True)
     import importlib
+    try:  # possible identical House and Senate bills' texts as introduced, hashed (states/or/twintext.py; never fails the run)
+        T = importlib.import_module("states.or.twintext")
+        T.fetch(sorted((d for d in os.listdir(DATA) if re.fullmatch(r"\d{4}R1", d)), reverse=True), 4)
+    except Exception as e:
+        print(f"twin texts: failed ({type(e).__name__})", flush=True)
     importlib.import_module("states.or.contacts").main(date.today().year)

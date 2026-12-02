@@ -83,3 +83,10 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   (none seen yet). Measured on three reports of 2026 (April 29, May 12, June 16; read 2026-12-02, 3 requests): 13 of 13
   consent-agenda bills passed the House that day; April 29's had no agenda. How far ahead a report lists a day's agendas,
   and how regular agendas look, are unverified: check in January 2027.
+
+- **Identical House and Senate bills (measured 2026-12-02; none):** Delaware files a bill once, with prime sponsors from
+  both houses on it; the bill list names no companion, and a substitute ("HS 1 for HB 457") keeps its bill's number. No
+  House and Senate bill of 2023-24 or 2025-26 share a synopsis (texts_<session>.json). Their short and long titles are
+  the subject only ("An act to amend Title 21 ... relating to special license plates": 7 bills of 2023-24, all laws), and
+  every same-long-title House/Senate pair read (19 of 2023-24, 13 of 2025-26) was two different bills (HB 352 / SB 98 of
+  2025-26, two years' LLC Act amendments; HB 109 / SB 86 of 2023, two rules-of-the-road laws). Nothing to pair.

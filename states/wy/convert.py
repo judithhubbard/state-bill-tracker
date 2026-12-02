@@ -444,7 +444,33 @@ def load_session(session):
         recs.append(rec)
     json.dump(texts, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
+    recs, index = twins(session, recs, index)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
+
+
+# A session is two months at most, and an interim committee's bills are filed from November: a member's copy in the other
+# house in February is the same session's (HB 5 / SF 115 of 2024, 76 days apart), not an idea tried again.
+DAYS = 120
+
+
+def twins(session, recs, index):
+    """Identical House and Senate bills as one record (2026-12-02, states/twins.py's same_words()): a House Bill and a
+    Senate File (or two joint resolutions) whose introduced texts are the same word for word (states/wy/twintext.py's
+    hashes, read for bills whose catch or official titles match: an interim committee's bill filed again by a member in
+    the other house, "-2" on its catch title; the budget bill, filed in both), the only two of the year, within DAYS."""
+    from states import twins as TW
+    from states.wy import twintext
+    texts = {p: (v or {}).get("full") for p, v in twintext.load(session).items()}
+    kind = lambda r: ("const" in (r.get("topics") or ()), twintext.kind(r["nums"][0]))
+    words = TW.words_of(recs, index)
+    recs, index = TW.same_words("wy", session, recs, index, texts, kind=kind, days=DAYS)
+    st = TW.STATS.setdefault(("wy", session), {})
+    st["hashed"] = sum(1 for v in texts.values() if v)
+    unlike = [f"{r['nums'][0]}/{r['nums'][1]}" for r in recs if len(r["nums"]) == 2
+              and TW.alike(words[r["nums"][0]], words[r["nums"][1]]) < TW.UNLIKE_LOOK]
+    if unlike:
+        st["unlike"] = f"{len(unlike)}, e.g. {', '.join(unlike[:4])}"
+    return recs, index
 
 
 _TITLES = {}
