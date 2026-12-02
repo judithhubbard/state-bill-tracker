@@ -10,6 +10,7 @@ mentions sending one, add it here the same day. (Filled in 2026-11-30 from the s
 | Arizona (2nd) | webmaster@azleg.gov, a reply to the 2026-11-24 thread | www.azleg.gov agendas, staff summaries and bill texts at 1 request / 10 s instead of robots.txt's 120 s | 2026-12-01 | 2026-12-01: the webmaster offered the Legislature\'s web service (www.azleg.gov/xml/legservice.asmx, username and password); the owner replied yes the same day, asking for credentials (states/az/NOTES.md) |
 | Illinois | the General Assembly's Webmaster | roll calls; a faster rate | 2026-11-24 | 2026-11-24: use ftp.ilga.gov only, once a day, no faster rate (states/il/NOTES.md) |
 | Tennessee | Vinay Dattu, Director, Office of Legislative Information Systems | bill status pages and the weekly committee schedule (wapp.capitol.tn.gov) | yes (day not in the transcripts; likely 2026-11-24) | none recorded |
+| Tennessee (follow-up) | Vinay Dattu (a reply in the first request's thread) | also the House and Senate Journal pages printing the governor's veto messages, once each | 2026-12-02 | |
 | Utah | le.utah.gov (OLRGC) | floor roll calls (svotes.jsp) or an API/bulk file | 2026-11-24 (with Illinois and Arizona) | none recorded |
 | Rhode Island | publicinfo@rilegislature.gov (Legislative Press and Public Information Bureau), for Nicholas Budano, Legislative Data Systems | status.rilegislature.gov bill status and agendas | 2026-11-30 | none yet |
 | Rhode Island (Governor) | the contact form at governor.ri.gov/contact ("General Comments or Concerns") | post the veto transmittal letters on governor.ri.gov (now on files.constantcontact.com, robots refuses) | 2026-12-02 | |
@@ -98,7 +99,7 @@ Permission to use Governor McKee's veto letters (statebilltracker.org)
 > [your name]
 > statebilltracker.org · statebilltracker@gmail.com
 
-**Tennessee: a follow-up to the Office of Legislative Information Services** (the same address as the request of about
+**Tennessee: a follow-up to the Office of Legislative Information Services (sent 2026-12-02 by the owner, in the first request's thread)** (the same address as the request of about
 2026-11-24, which has no answer recorded). Subject: Permission to read veto messages in the House and Senate Journals (statebilltracker.org)
 
 > Hello again,
