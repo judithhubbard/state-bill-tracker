@@ -114,3 +114,10 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   year's form post to find it): all 112 bills it carried had a House step on March 6, 2025; the survey's grouping by
   calendar number gave 92% (2025) and 85% (2026) on the calendar's main day (some sessions run two days). Calendars come
   out about 6 days ahead.
+
+- **Identical House and Senate bills (measured 2026-12-02; too few, not paired):** the files name no companion (LSRs,
+  Docket: no "companion", "identical" or "same as"), and members rarely file one: a House and a Senate bill with the same
+  title, the only two, within 60 days: 6 (2023), 6 (2024), 11 (2025), 13 (2026), and many of those are rival bills on one
+  subject, not one bill twice (HB 10 / SB 72 of 2025, two parents' bills of rights, one a law and the other
+  left in the House). Same title is no test here (titles are "Relative to ..."), and the OLS analyses, which might
+  be, describe each bill's latest text. At most a handful a year: left apart.
