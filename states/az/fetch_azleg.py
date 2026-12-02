@@ -15,7 +15,10 @@ For each regular session from FIRST (2025, the 57th Legislature) on (2023 and 20
   tallies, and the transmittals), GET /api/BillSponsor/?id=<BillId> (prime and co-sponsors, with party), and for each
   third-reading or final vote with a recorded roll call, GET /api/BillStatusFloorAction/?billStatusId=..&
   billStatusActionId=..&includeVotes=true (each member's vote). Committee of the Whole and concurrence motions have no
-  roll call and aren't asked for. So a bill that never left committee is 2 requests; a law about 5.
+  roll call and aren't asked for. And, for a bill with a committee tally, GET /api/BillStatusStandingAction/?billStatusId=
+  ..&includeVotes=true (2026-12-02: every committee's roll call on it, each member's vote). So a bill that never left
+  committee is 2 or 3 requests; a law about 6. Bills read before the committee roll calls were asked for get them after
+  the changed bills, one request each (`--no-committee` skips that).
   Order (so a partial copy is right where it matters): laws and vetoes first, then bills that passed a house or failed
   on the floor, then the rest; within each, the newest activity first.
 The first copy of 2025-26 is about 10,600 requests (about 30 hours at the 10-second pace), over many runs; then a run
@@ -183,7 +186,36 @@ def read_bill(year, sid, e):
             if got is None:
                 return None
             votes[str(h["BillStatusActionId"])] = got
-    return {"detail": detail, "sponsors": sponsors, "votes": votes, "sig": sig(e), "read": now()}
+    committee = committee_votes(detail)
+    if committee is None:
+        return None
+    return {"detail": detail, "sponsors": sponsors, "votes": votes, "committee": committee, "sig": sig(e), "read": now()}
+
+
+def tallied(detail):
+    """Whether any committee action on the bill has a recorded tally (every committee action that reports or holds a
+    bill is a roll call; an untallied one, "PFC" with no count or "None", has no names to ask for)."""
+    return any(((a.get("Ayes") or 0) + (a.get("Nays") or 0)) > 0 and (a.get("Committee") or {}).get("TypeName") != "Floor"
+               for a in detail.get("BillStatusAction") or [])
+
+
+def committee_votes(detail):
+    """Each committee action's roll call (2026-12-02): GET /api/BillStatusStandingAction/?billStatusId=<BillId>&
+    includeVotes=true, one request a bill (every committee the bill went to, each member's vote by LegislatorId), only for
+    bills with a committee tally. [] when there is none; None when the request failed (the bill is read again)."""
+    if not tallied(detail):
+        return []
+    got = call(f"BillStatusStandingAction/?billStatusId={detail['BillId']}&includeVotes=true")
+    if not isinstance(got, list):
+        return None
+    keep = ("CommitteeId", "ReferralNumber", "DisplayOrder", "Action", "Ayes", "Nays", "Excused", "NotVoting", "Absent",
+            "Present", "Vacant", "ReportDate", "VoteRecon")
+    return [{**{k: a.get(k) for k in keep},
+             "Committee": {k: (a.get("Committee") or {}).get(k) for k in ("CommitteeName", "CommitteeShortName", "LegislativeBody", "TypeName")},
+             "Votes": [{"LegislatorId": v.get("LegislatorId"), "Vote": v.get("Vote"),
+                        "FullName": (v.get("Legislator") or {}).get("FullName"), "Body": (v.get("Legislator") or {}).get("Body")}
+                       for v in a.get("Votes") or []]}
+            for a in got]
 
 
 def chapter_lists():
@@ -250,6 +282,24 @@ def main():
     # Laws and vetoes first, then passed a house, then the rest; the newest activity first within each.
     todo.sort(key=lambda t: t[1], reverse=True)
     todo.sort(key=lambda t: t[0])
+    # Then the committee roll calls of bills read before they were asked for (2026-12-02): one request each, the newest
+    # session first, laws and vetoes first; only bills with a committee tally.
+    backfill = []
+    for year, sid in sorted(years.items(), reverse=True):
+        base = os.path.join(ROOT, str(year), "bills")
+        queued = {t[5] for t in todo}
+        for f in sorted(os.listdir(base)) if os.path.isdir(base) and "--no-committee" not in _args else []:
+            path = os.path.join(base, f)
+            if path in queued or (only is not None and f[:-5] not in only):
+                continue
+            rec = load(path, {})
+            if "committee" not in rec and rec.get("detail"):
+                if not tallied(rec["detail"]):
+                    rec["committee"] = []
+                    save(path, rec)
+                else:
+                    backfill.append((rank(rec["detail"]), year, path))
+    backfill.sort(key=lambda t: (-t[1], t[0]))
     print(f"{len(todo)} bills to read", flush=True)
     done = 0
     for _, _, year, sid, e, path in todo:
@@ -261,6 +311,18 @@ def main():
             done += 1
             if done % 25 == 0:
                 print(f"  {done} read ({REQUESTS[0]} requests, {round((time.time() - STARTED) / 60)} minutes)", flush=True)
+    filled = 0
+    for _, year, path in backfill:
+        if out_of_time():
+            break
+        rec = load(path, {})
+        got = committee_votes(rec["detail"])
+        if got is not None:
+            rec["committee"] = got
+            save(path, rec)
+            filled += 1
+    if backfill:
+        print(f"committee roll calls: {filled} of {len(backfill)} bills read before them filled in", flush=True)
     for year in years:
         folder = os.path.join(ROOT, str(year))
         kind = kinds(year)

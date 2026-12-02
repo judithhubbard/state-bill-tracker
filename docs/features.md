@@ -577,3 +577,8 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   ...", HJ 1 of 2023) are now kept; voters' results entered for Colorado 2024 (I, J, K) and Vermont 2026 (Props 3, 4).
   Alaska, Massachusetts, Michigan, Montana and Rhode Island already kept theirs: none passed both houses (or Montana's 100
   combined votes, or Massachusetts's joint session) in 2023-26, which the records show correctly.
+- **Committee votes by member (2026-12-02; notes/committee-votes-survey.md, the survey of the states without them):** a
+  record's committee votes are `[house, "C", committee, day, yes, no, [[member, code], ...], result]`; only votes on the
+  bill's own question (a recommendation, or a motion against the bill turned round), never amendments, with the result
+  (vote[7]) where the count says otherwise. Added: **Arizona** (apps.azleg.gov's BillStatusStandingAction, one request a
+  bill within the webmaster's terms; committee members from each committee's latest roll call: states/az/NOTES.md).

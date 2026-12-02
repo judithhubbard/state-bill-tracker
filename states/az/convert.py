@@ -600,6 +600,11 @@ def load_session(session):
             day = (v.get("start_date") or "")[:10]
             names_ = [[voter(h, x, day), "N" if x.get("option") == "no" else "A"] for x in v.get("votes") or [] if x.get("option") != "yes"]
             votes.append([h, "F", None, (v.get("start_date") or "")[:10], counts.get("yes", 0), counts.get("no", 0), names_])
+        # Committee roll calls (apps.azleg.gov's records, 2026-12-02: azleg_source.py's _committee_votes()): each committee's
+        # vote on the bill, with its result; members named when the roll call was read (a tally alone until then).
+        for h, cname, day, yes, no, result, marks in b.get("_cvotes") or []:
+            named = [[voter(h, {"voter_name": n}, day), code] for n, code in marks] if marks is not None else []
+            votes.append([h, "C", cname, day, yes, no, named, result])
         votes.sort(key=lambda v: v[3])
         chapter = next((re.search(r"Chapter (\d+)", s[3]).group(1) for s in steps if re.search(r"Chapter \d+", s[3])), None) \
             or listed.get(p)

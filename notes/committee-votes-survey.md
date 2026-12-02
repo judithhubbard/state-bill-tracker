@@ -49,7 +49,7 @@ permission needed first. "Votes/session" is a rough count of committee votes on 
 
 | ST | Now | Source of names | Format | robots.txt | Votes → bill, member | Already downloaded? | Years | Effort | Value |
 |---|---|---|---|---|---|---|---|---|---|
-| AZ | none | apps.azleg.gov/api/BillStatusStandingAction/?billStatusId=&lt;BillId&gt;&committeeId=&lt;any&gt;&includeVotes=true | JSON | apps.azleg.gov "Disallow: /", but the webmaster's permission (2026-11-24) covers votes | every committee action, Ayes/Nays and `Votes[]` (LegislatorId, Party, Y/N); match by committee and ReportDate (ActionID is 0) | tallies yes (verbose detail's `StandingCommittee`, unread); names no | 2025-26 confirmed | S (+1 request a bill, 10 s) | high: every committee action is a roll call, about 2,000 bills a year |
+| AZ | **built 2026-12-02** (tallies now; names as the backfill runs) | apps.azleg.gov/api/BillStatusStandingAction/?billStatusId=&lt;BillId&gt;&committeeId=&lt;any&gt;&includeVotes=true | JSON | apps.azleg.gov "Disallow: /", but the webmaster's permission (2026-11-24) covers votes | every committee action, Ayes/Nays and `Votes[]` (LegislatorId, Party, Y/N); match by committee and ReportDate (ActionID is 0) | tallies yes (verbose detail's `StandingCommittee`, unread); names no | 2025-26 confirmed | S (+1 request a bill, 10 s) | high: every committee action is a roll call, about 2,000 bills a year |
 | TX | 7% (House, HRO) | TLO committee minutes, capitol.texas.gov/tlodocs/89R/minutes/html/C&lt;code&gt;&lt;date&gt;.HTM, listed by /Committees/MeetingsByCmte.aspx | HTML/PDF | "Disallow: /TLODOCS/" (capitals; files at lower-case /tlodocs/): the owner's call | record votes by name per bill (expected; unverified) | no | 89R and earlier | M | high: both houses, every reported bill |
 | FL | 40% | House vote documents via flhouse.gov loaddoc.aspx (unverified) | PDF | "Disallow: /Sections/Documents/loaddoc.aspx" | committee, day, tally | Senate PDFs and Open States yes; 2026 House tallies only | House 2024-25 named (Open States) | blocked: ask the House Clerk | high: about 1,000 House committee votes in 2026 |
 | US | tallies | House: Congress.gov meeting details' "Committee Recorded Vote" PDFs (CRPT-119-JU00-Vote001-...pdf); Senate: reports' roll-call sections on govinfo (CRPT-119srpt*) | PDF (varies; Judiciary's are scans); HTML text | docs.house.gov: none; govinfo bars only /core/, /profiles/ | House votes named "RC #1 - Vote on ... Amendment ... to HR 1071" (mostly amendments); Senate per bill in report text | House meeting details yes (meetings.py), vote PDFs no | 119th | Senate M, House L | national; many House votes are on amendments |
@@ -129,7 +129,10 @@ by committee and ReportDate. apps.azleg.gov's robots.txt is "Disallow: /", but t
 covers "bill status, actions, votes and members" at one request every 10 seconds (states/az/NOTES.md). The verbose bill
 detail fetch_azleg.py already saves carries the tallies (`StandingCommittee`), unread. Arizona's committees take a roll call
 on every action. **S: one more call in fetch_azleg.py's read_bill() for bills with a committee tally above 0, plus
-azleg_source.py turning them into kind "C" votes.** 2023-24 stays on Open States (whether its records carry committee votes
+azleg_source.py turning them into kind "C" votes.**
+**Built 2026-12-02** (states/az/NOTES.md, "Committee votes by member"): every tallied committee action is a vote with its
+result; names fill in as fetch_azleg.py reads each bill's roll calls (about 2,000 requests, several runs). Open States'
+2023-24 records have no committee votes (2024: every vote a floor passage). 2023-24 stays on Open States (whether its records carry committee votes
 is unverified).
 
 ### Minnesota (22)

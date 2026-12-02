@@ -285,3 +285,23 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
     same subject; the one that went on is the lead (stage 5 or 6), the other stopped when substituted (stage 0-2). E.g. HB
     2677 / SB 1734 of 2024 (repeal of the 1864 abortion ban, signed), SB 1171 / HB 2383 of 2023 (conformity with the
     internal revenue code), HCR 2018 / SCR 1002 of 2024 (a constitutional amendment). None both became law or both vetoed.
+
+- **Committee votes by member (2026-12-02):** every Arizona committee action that reports or holds a bill is a roll call.
+  The bill's status record (already read) carries each committee action's tally; one more request per bill,
+  apps.azleg.gov/api/BillStatusStandingAction/?billStatusId=<BillId>&includeVotes=true (within the webmaster's terms:
+  votes, 10 seconds apart), gives each member's vote (LegislatorId, FullName, "Y", "N", "NV", "AB", "E", "V" a vacant
+  seat), every committee the bill went to in one answer (`committeeId` isn't needed). fetch_azleg.py's
+  `committee_votes()` asks only for bills with a committee tally (2025: 932 of 1,790; 2026: 1,079 of 2,106), saved as the
+  record's "committee"; bills read before 2026-12-02 get theirs after each run's changed bills (`backfill`, the newest
+  session first, laws and vetoes first): about 2,000 requests, some 6 hours at the terms' pace, over several runs.
+  azleg_source.py's `_committee_votes()` makes each tallied committee action a vote on the bill ("DP", "DPA", "DPA/SE",
+  Rules' "C&P"/"PFC", "... ON RECON"; a tallied "W/D" isn't one), with its result from the action, not the count ("P" a
+  recommendation, "F" "FAILED": 56 in 2025-26), and the members' names when the roll call was read and its yeas and nays
+  match the tally (else the tally alone, as before 2026-12-02, when the tallies were in the record but unread). Names are
+  tied to seats by convert.py's `voter()`. No committee vote is on an amendment: the endpoint gives one row per referral,
+  the committee's action on the bill. Committee members for "Their numbers" and the bill panel come from each committee's
+  latest roll call of the session (contacts.py's `rolls()`: every member is listed, voting or not); azleg.gov's committee
+  pages list meetings only, so there are still no chairs. Tested 2026-12-02 on five 2026 bills (five requests): HB 2090
+  (Ways & Means 8-1, Neal Carter no; Rules 7-0, Christopher Mathis absent; Senate Finance 6-0, Jake Hoffman not voting),
+  HB 2024 (Natural Resources 6-4, the four Democrats no), SB 1001, SB 1002, HB 2030: each matches the roll call. 2023-24
+  stay Open States' (their records have no committee votes). `python3 test/data_check.py az`: 0 FAIL.
