@@ -24,7 +24,7 @@ mentions sending one, add it here the same day. (Filled in 2026-11-30 from the s
 | Alabama | websupport@al-legislature.gov (alaleg.gov's Support page) | access for a program to alaleg.gov/graphql (403 since the new site, 2026-12-02), or another feed of bill status, history, roll calls, members and agendas | sent 2026-12-02 by the owner (text below) | |
 | Florida (House) | OfficeofTheClerk@flhouse.gov (the Clerk's Office page) | the House Journal pages printing the governor's veto messages (robots.txt bars loaddoc.aspx), once each | 2026-12-02 | |
 | Indiana | apitoken.request@iga.in.gov | an API token | 2026-11-01 | key received (api-keys-status memory) |
-| Virginia | lis@dlas.virginia.gov (LIS API) | an API key for statebilltracker.org, saying the terms mention personal, non-commercial use (floor calendars; veto explanations after the reconvened session) | 2026-12-02 (not sent 2026-11-22, when the owner chose likely floor votes instead) | |
+| Virginia | lis@dlas.virginia.gov (LIS API) | an API key for statebilltracker.org, saying the terms mention personal, non-commercial use (floor calendars; veto explanations after the reconvened session) | 2026-12-02 (not sent 2026-11-22, when the owner chose likely floor votes instead) | 2026-12-02 9:00 ET: automatic acknowledgment only (DLAS Information Services, 804-786-9631); a reply promised by the next business day |
 | North Carolina | | | not sent: the owner chose not to write (2026-11-01) | |
 | Iowa | | | not sent: the owner chose not to write (2026-11-14) | |
 
