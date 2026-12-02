@@ -48,7 +48,13 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   and ndlegis.gov names no message line for members), standing and joint committees with
   chairs, current leadership positions (expired "Effective ... - ..." ones dropped). The governor's phone and contact page
   are from governor.nd.gov's contact page (checked by program 2026-11-08, not by the owner). The 70th assembly (December
-  2026) chooses new leaders: update `LEADERS`. Totals, matching the Session Laws' bill index bill for bill: 2023 599 laws
+  2026) chooses new leaders: update `LEADERS`. **Terms end November 30 of an election year** (new terms begin December
+  1): on 2026-12-01 the biography pages of the 27 members leaving ("House 2020-26", Zachary Ista, Mike Lefor ...) lost
+  their email and phones, which the contacts audit read as lost contacts. contacts.py marks such a member `left`
+  ("2026-11-30": a member of the assembly whose page, read after its term ended, has no email or phone), and
+  tools/contacts_audit.py counts them as turnover. Who sits now (the 70th assembly's members, listed on
+  /assembly/70-2027/regular/members/house and /senate since December; not yet in the API's assemblies.json) isn't
+  read yet: notes/todo.md. Totals, matching the Session Laws' bill index bill for bill: 2023 599 laws
   (585 regular-session bills with chapters, 14 special-session), 7 vetoes (5 sustained, HB 1416 and HB 1463 overridden),
   item vetoes on SB 2015 and HB 1544; 2025-26 608 laws (597 with chapters, 11 special-session), 4 vetoes (HB 1540, SB 2160,
   SB 2261, SB 2307; all sustained), item vetoes on 6 budgets. Places (`towns.py`, run once): cities, Census-designated
