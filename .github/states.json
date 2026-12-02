@@ -408,7 +408,7 @@
     "data/nm"
    ],
    "minutes": 110,
-   "run": "(command -v pdftotext >/dev/null || sudo apt-get install -y -qq poppler-utils >/dev/null) && python3 states/nm/fetch.py && python3 states/nm/contacts.py"
+   "run": "(command -v tesseract >/dev/null && command -v pdftotext >/dev/null || sudo apt-get install -y -qq poppler-utils tesseract-ocr >/dev/null) && python3 states/nm/fetch.py && python3 states/nm/contacts.py"
   },
   {
    "name": "Hawaii",

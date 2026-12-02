@@ -97,3 +97,10 @@ yet; record any answer's terms here and in notes/data-requests.md before changin
   Legislative Council's explanation of the bill as introduced."; LegiScan's one-line description where there's none.
 
 - **Bills about one place (2026-12-01, states/places.py):** "the Union Fire District of South Kingstown", "the Warwick schools district", the Chariho Regional School District (Charlestown, Richmond, Hopkinton: Washington County): 4 more, all read. Left 13: districts named for villages (Harrisville, Bonnet Shores, Kingston), the casino contracts.
+- **Veto messages (2026-12-02): no allowed source with the text.** About 11 vetoes in 2023-26 (House and Senate pairs). The
+  governor's press releases (governor.ri.gov, allowed) link the "transmittal with disapproval" letters on
+  files.constantcontact.com, whose robots.txt refuses; governor.ri.gov's own "Legislative Transmittal Messages" page hosts
+  PDFs for 2021 only. The House and Senate Journals (www.rilegislature.gov/journals/, allowed) print a veto message only when
+  an override is taken up (none since 2023); Law Revision's lists (webserver.rilegislature.gov/lawrevision/veto2023.htm ...)
+  give numbers and dates only. Options: the owner copies the letters by hand, or asks the Governor's Office to post them on
+  governor.ri.gov as in 2021 (draft in notes/data-requests.md).

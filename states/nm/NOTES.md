@@ -95,3 +95,14 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   was vetoed. The press's 140-141 doesn't match any count of this session's bills (with the line-item vetoes, 133; with the
   May special session's SB 2 veto and three line-item vetoes, 137); nothing changed. LegStats' chapter and veto columns are
   mostly empty for 2017 (7 + 4 chapters): don't use them. HB 126's chapter is blank in the database and its page.
+- **Veto messages: every veto but the pocket vetoes (2026-12-02).** The live site had messages for 33 of 76 vetoes of
+  2023-26 (the survey's 47 counts line-item messages on laws too); of the 43 without, 41 are pocket vetoes: 2023 21 of 35 without (all 21 pocket vetoes), 2024 2 of 3 (both pocket),
+  2026 1 of 3 (pocket), 2025 19 of 35: 17 pocket vetoes plus SB 17 and HB 65, whose ExecMessages PDFs are scans with no text
+  layer (pdftotext gave nothing, so they were saved empty). A pocket veto has no message (the governor simply doesn't sign:
+  N.M. Const. art. IV, § 22), so those stay without; the status line says "a pocket veto". fetch.py now reads a message
+  with no text layer by OCR (`ocr_message()`, states/letters.py; the job installs tesseract-ocr) and saves it with a first
+  line "[OCR <engine>]"; a message saved empty before is read again once (`empty_scan()`); convert.py's `veto_message()`
+  turns OCR text into the letter's paragraphs (`L.ocr_letter()`, from the salutation, "President Pro Tempore Stewart and
+  Members of the Senate:", the page footer "State Capitol * Room 400 ..." dropped) and marks the record `ocr` with the
+  PDF's `url`. Tested on both letters (read word for word but for the letterhead, which is cut): 2025 now 18 of 18
+  messages for the vetoes that have one.
