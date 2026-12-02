@@ -181,3 +181,12 @@ Record any answer in notes/data-requests.md.
   veto line of 2023-26 names a message: 36 messages (2023 13, 2024 11, 2025 10, 2026 2), so all 18 + 9 vetoes and the 7
   line-item laws should have theirs after GitHub's next run; read locally as a test: GM 1128 and 1371 of 2023, 1358 of
   2024, 1345 and 1413 of 2025 (all parsed).
+- **Floor calendars (2026-12-02; convert.py's `floor_lines()`, read by `agendas()` through states/floorcal.py's
+  `named()`).** The Open States histories already downloaded carry each house's floor notices for third and final
+  readings, naming the day: the House "Forty-eight (48) hours notice Tuesday, 04-08-25.", the Senate "48 Hrs. Notice
+  04-08-25." (and "(as amended CD 1)") and "One Day Notice 04-08-25.", 1-9 days ahead (mostly 4-5). A vote set for that day
+  unless a later line in that house takes the bill off. Measured on every notice, a reading or passage in that house that
+  day (within 2 days): 2025-26 House 93.6% (95.1%), Senate 97.9% (99.4%) of 2,742; 2023-24 House 91.1% (98.9%), Senate 96.3%
+  (99.5%) of 2,515. Only third and final readings have notices (about 73-79% of Senate passages, 40-52% of House ones).
+  Replayed with FLOOR_TODAY=2026-03-03: 11 bills. From 2027, capitol.py's status pages must carry the same lines (check in
+  January 2027); the Order of the Day (data.capitol.hawaii.gov) isn't read.

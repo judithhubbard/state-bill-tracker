@@ -428,10 +428,23 @@ def agendas(session):
     try:
         got = json.load(open(os.path.join(folder(session), "agendas.json")))
     except (OSError, ValueError):
-        return {}
+        got = {}
     today = datetime.now(ZoneInfo(P.TIMEZONE)).date().isoformat()
     out = {k: [e for e in v if e[1][:10] >= today] for k, v in got.items()}
-    return {k: v for k, v in out.items() if v}
+    out = {k: v for k, v in out.items() if v}
+    # Floor calendars (states/floorcal.py; fetch.py's floor_calendars(), floor.json): each house's calendar for a day,
+    # "listed" (bills are often laid over to another day).
+    from states import floorcal
+    since = floorcal.since(P.TIMEZONE)
+    try:
+        cals = json.load(open(os.path.join(folder(session), "floor.json")))
+    except (OSError, ValueError):
+        cals = {}
+    for c in cals.values():
+        if c.get("house") in ("House", "Senate") and (c.get("day") or "") >= since:
+            for b in c.get("bills") or []:
+                floorcal.add(out, b, floorcal.entry(c["house"], f"{c['day']}T00:00:00", listed=True))
+    return out
 
 
 def parties(session, recs):

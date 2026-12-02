@@ -643,6 +643,52 @@ def agendas(year):
                 out[b].append([name, stamp])
     save(path, out)
     print(f"agendas: {len(out)} bills on {n} meetings ({len(links)} agendas linked)", flush=True)
+    floor_calendars(year, lists[0])
+
+
+FLOOR_AHEAD = 3  # session days (weekdays) whose floor calendars are looked for, today's included
+
+
+def floor_calendars(year, schedule=None):
+    """The House's and Senate's floor calendars (the owner's decision 2026-12-02: /agenda/floor/ may be read, though
+    robots.txt bars /house/calendar and /senate/calendar, which stay unread), into data/co/<year>/floor.json: {path:
+    {"read": day read, "house", "day", "bills"}}. The pages are /agenda/floor/<YYYYMMDD><1|2>; the schedule page's links
+    to them are taken too, and those of today and the next FLOOR_AHEAD - 1 weekdays are tried (2 a day). Each page is read
+    at most once a day, at the agenda reader's pace (page_quietly(): 3 s apart, stopping at a refusal). A page with no
+    calendar ("No Schedule Available.") is remembered as read with no bills. Old days are dropped."""
+    folder = os.path.join(DATA, str(year))
+    path = os.path.join(folder, "floor.json")
+    have = {k: v for k, v in (load(path, {}) or {}).items() if (v.get("day") or v.get("read") or "") >= TODAY.isoformat()}
+    days, d = [], TODAY
+    while len(days) < FLOOR_AHEAD:
+        if d.weekday() < 5:
+            days.append(d)
+        d += timedelta(days=1)
+    paths = [f"/agenda/floor/{x.strftime('%Y%m%d')}{n}" for x in days for n in (1, 2)]
+    for a in re.findall(r'href="(/agenda/floor/\d+)"', schedule or ""):
+        if a not in paths:
+            paths.append(a)
+    n = 0
+    for a in paths:
+        if (have.get(a) or {}).get("read") == TODAY.isoformat():
+            continue
+        p = page_quietly(a)
+        if AGENDA_STOP:
+            print(f"floor calendars: stopped ({AGENDA_STOP[0]}); kept the last file", flush=True)
+            break
+        if not isinstance(p, str):
+            continue
+        got = parse_agenda(p)
+        rec = {"read": TODAY.isoformat(), "house": "", "day": "", "bills": []}
+        if got:
+            name, stamp, bills, canceled = got
+            house = re.match(r"(House|Senate)\b", name)
+            if house and not canceled:
+                rec = {"read": TODAY.isoformat(), "house": house.group(1), "day": stamp[:10], "bills": bills}
+        have[a] = rec
+        n += 1
+    save(path, have)
+    print(f"floor calendars: {n} read, {sum(len(v['bills']) for v in have.values())} bill listings", flush=True)
 
 
 # ---------------------------------------------------------------- one session

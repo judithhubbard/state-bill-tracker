@@ -65,11 +65,19 @@ def assembly(out):
         table = body[body.find("<table"):body.rfind("</table>")]
         # Bill numbers from links to bill pages, or failing that from the table's text.
         text = " ".join(re.findall(r"bn=([AS]\d+)", table)) or html.unescape(re.sub(r"<[^>]+>", " ", table))
+        # The Rules Committee meets off the floor while the Assembly sits, and reports its bills to the floor's third
+        # reading calendar that day ("RULES REPORT CAL.N"): a Rules agenda is also the Assembly's floor list for the day
+        # (states/floorcal.py), "listed" since some wait a few days. Measured on bills_<year>.json (a Rules report, then
+        # Assembly passage or substitution by the Senate's bill): 2025 74% that day, 83% within 2 days; 2023 68%, 84%.
+        floor = floorcal.entry("Assembly", f"{when[:10]}T00:00:00", listed=True) \
+            if re.search(r"\brules\b", com, re.I) and when[:10] >= floorcal.since("America/New_York") else None
         for h, num in re.findall(r"\b([AS])0*(\d{1,5})[A-Z]?\b", text):
             entry = [f"Assembly {com}", when]
             if entry not in out.setdefault(h + num, []):
                 out[h + num].append(entry)
                 n += 1
+            if floor:
+                floorcal.add(out, h + num, floor)
     print(f"Assembly: {len(links)} meetings, {n} bill listings", file=sys.stderr)
     # Meetings listed but no bills read from them: the page layout has probably changed.
     if links and not n:

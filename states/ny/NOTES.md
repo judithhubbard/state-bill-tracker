@@ -213,3 +213,17 @@ field by field, all equal); a first copy requests every bill (about 25,500), ove
 (data/ny/bills_<session>_partial.json). Single calendars with `full=true` (fetch_agendas.py), committees and members
 listings (fetch_contacts.py) still answer 200. states/ny/light.py still lists with `full=true`: 2015-16's light file is
 made; running it again needs the same change.
+
+## The Assembly's floor list (2026-12-02)
+
+The Senate's floor calendars come from the Open Legislation API (fetch_agendas.py's `senate_floor()`). The Assembly's come
+from what fetch_agendas.py's `assembly()` already reads, with no new request: the Rules Committee's agenda (nyassembly.gov's
+committee agenda pages). Rules meets off the floor while the Assembly sits and reports its bills to the third reading
+calendar that day ("RULES REPORT CAL.N", "ORDERED TO THIRD READING RULES CAL.N"), so each bill on a Rules agenda also gets
+["Assembly floor", that day, "floor", "listed"] ("On the Assembly calendar Tue, Jun 2"). Listed, not set: some wait a day or
+more. Measured on bills_<year>.json (one case per bill and Rules report day; a hit is "PASSED ASSEMBLY" or the Assembly
+taking up the Senate's bill in its place, "SUBSTITUTED BY S..."): 2025 74.4% that day, 82.9% within 2 days (2,326 cases);
+2023 67.7%, 84.2% (2,334). Tested only on a stubbed page (nyassembly.gov can't be reached from the owner's computer and
+isn't read in bulk from it): check the first Rules agenda of January 2027 in GitHub's run (`data/agendas_2027.json`'s
+"Assembly floor" entries) and that the agenda list names the committee "Rules". The Debate List (nyassembly.gov/leg/
+flooraction/, about 11 am the same day) would be a later, surer reader.

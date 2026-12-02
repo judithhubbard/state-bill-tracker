@@ -168,6 +168,26 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   TX, VA and Congress (2026-11-17): transgender 65% D, 28% R, under 1% both, 7% none; abortion 57/28/2/13; firearms
   57/30/6/7. Check a rule change with test/issues/get.py and check.py (30
   random matches and possible misses per issue; notes/issues-check.md has both checks: 26-30 of 30 right).
+- **Floor calendars, "comes up for a vote soon" (2026-11-22; more states 2026-12-02):** a bill's day on a house's floor
+  calendar is an agenda entry of kind "floor" (states/floorcal.py: ["Senate floor", day, "floor"] a vote set for that day,
+  "listed" on the day's calendar but may wait, "likely" a guess from the history), from each converter's `agendas()`;
+  only days from today on (`since()`; `FLOOR_TODAY` replays a past day). The page: the row's tag ("Senate floor vote Thu,
+  Oct 22" / "On the Senate calendar ..." / "Likely floor vote ..."), the panel's line, the card's ask of your own
+  legislators, "On an upcoming floor calendar" under "Awaiting a floor vote", the watchlist's deadline and "Coming up:".
+  Sources and rates are in notes/agendas-survey.md's "Floor calendars" table and each state's NOTES.md; the survey of the
+  rest is notes/floor-calendars-survey.md. Readers of a day the bill's own history names ahead go through
+  `floorcal.named()` (the latest line per house, unless a later line takes the bill off; a line may give (day, listed))
+  and LegiScan states through legiscan_convert's `floor_lines()`. Built 2026-12-02 (measured on the last sessions):
+  Florida (special order calendar lines, sure, 85-90%), the New York Assembly (Rules agendas, listed, 68-74%), the Georgia
+  House (the Daily Report's "Next on the Floor", sure; not yet tested on a real report), North Carolina ("Placed On Cal For",
+  sure, 78-90%), Indiana (the API's daily calendars: third reading sure, second listed; 84% that day), Tennessee (LegiScan
+  lines; House regular and Senate resets listed; 84%), the Minnesota House ("placed on Calendar for the Day", sure, 84-86%),
+  the Louisiana House ("Scheduled for floor debate", sure, 78%; concurrence 93-98%), Kentucky ("posted for passage in the
+  Orders of the Day": Senate sure 91-100%, House listed), Rhode Island (LegiScan lines, sure, 95-100%), Hawaii (48-hour and
+  one-day notices, sure, 91-98%), the New Hampshire Senate (committee report lines dated the floor day, sure, 85-98%),
+  Alaska ("ADVANCED TO THIRD READING 4/20 CALENDAR", sure, 82-92%; held lines listed), Colorado (/agenda/floor/, the
+  owner's decision 2026-12-02, listed; not yet tested on a real calendar) and Texas (TLO's calendars at /tlodocs/, the
+  owner's decision 2026-12-02, listed, 30% that day).
 - **Find a bill (built 2026-11-17):** a search box on the front page's controls row (its own line on a phone; results
   open over the map). `search_site.py`, run by build_site.sh after issues_site.py, writes search/<st>.json for each
   built state and Congress from its live data/status_<session>.json (the current session and next year's prefiled

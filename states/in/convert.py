@@ -484,10 +484,45 @@ def agendas(session):
     try:
         got = json.load(open(os.path.join(folder(session), "agendas.json")))
     except (OSError, ValueError):
-        return {}
+        got = {}
     today = datetime.now(ZoneInfo(P.TIMEZONE)).date().isoformat()
     out = {k: [e for e in v if e[1][:10] >= today] for k, v in got.items()}
-    return {k: v for k, v in out.items() if v}
+    out = {k: v for k, v in out.items() if v}
+    from states import floorcal
+    for bill, e in floor_days(session, floorcal.since(P.TIMEZONE)):
+        floorcal.add(out, bill, e)
+    return out
+
+
+# Floor calendars (states/floorcal.py), from the API's daily calendars (fetch.py's calendars(), calendars.json): third
+# reading, concurrences, conference committee reports and vetoes are votes set for the day; second reading (amendments,
+# the vote comes the next day) is "listed". A bill set for a vote in any edition that day isn't also listed. Measured:
+# states/in/NOTES.md.
+SECOND = ("hb2head", "sb2head", "hjr2head", "sjr2head")
+
+
+def floor_days(session, since, path=None):
+    try:
+        cals = json.load(open(path or os.path.join(folder(session), "calendars.json")))
+    except (OSError, ValueError):
+        return []
+    sure, listed = set(), set()
+    for c in cals.values():
+        house = {"house": "House", "senate": "Senate"}.get((c.get("chamber") or "").lower())
+        day = c.get("date") or ""
+        if not house or day < since:
+            continue
+        for s, bills in (c.get("sections") or {}).items():
+            for b in bills:
+                (listed if s in SECOND else sure).add((b, house, day))
+    out = [(b, floorcal_entry(h, d, False)) for b, h, d in sorted(sure)]
+    out += [(b, floorcal_entry(h, d, True)) for b, h, d in sorted(listed - sure)]
+    return out
+
+
+def floorcal_entry(house, day, listed):
+    from states import floorcal
+    return floorcal.entry(house, f"{day}T00:00:00", listed=listed)
 
 
 def parties(session, recs):

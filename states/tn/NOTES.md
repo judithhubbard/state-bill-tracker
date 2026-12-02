@@ -78,3 +78,13 @@ yet. Record any answer's terms here and in notes/data-requests.md before changin
   publications.tnsosfiles.com and tnsos.net answer a CloudFront 403, even for robots.txt; www.tn.gov 403. Two letters: the
   owner can copy them by hand, or add the journals to the pending request to the Office of Legislative Information Services
   (notes/data-requests.md).
+- **Floor calendars (2026-12-02; convert.py's `floor_read()` through legiscan_convert's `floor_lines()` and
+  states/floorcal.py's `named()`).** The LegiScan histories already saved name the floor calendar and its day, 1-4 days
+  ahead (up to 7): "Placed on Senate Regular/Consent/Message/Local Calendar (N) for 4/23/2026", "Senate Reset on calendar
+  for ...", "H. Placed on Regular/Consent/Message Calendar for ...". Each bill's latest day in each house counts, unless a
+  later line takes it off (a referral, "Taken off notice", withdrawn, returned). Votes set for the day, but the House's
+  regular calendar and the Senate's resets are "listed". Measured on every line (a hit: a step in that house other than
+  calendar lines and "Objected to on Consent Calendar"), 2025-26 that day (within 2 days): House consent 92% (95%), message
+  87% (95%), regular 70% (88%); Senate consent 97% (97%), local 99% (100%), message 93% (95%), regular 89% (92%), resets
+  71% (80%); all 84% (92%). 2023-24: all 82% (86%). Replayed with FLOOR_TODAY=2026-03-30: 153 bills. Lag: the lines
+  arrive when LegiScan's copy of the bill is refreshed (legiscan.py's daily allowance), a run or two late.

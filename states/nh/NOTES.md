@@ -82,3 +82,11 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   SB 50 of 2015). About 900-1,100 bills a session year: 3 hours locally, allow 4-5 hours from GitHub, so about one year a
   run; it stops after 290 minutes and resumes. Run `gh workflow run light-history.yml -f state=nh -f what=true` again
   until every year's file has "whatAdded" (about 8 runs).
+- **Senate floor calendar (2026-12-02; convert.py's `floor_lines()`, read by `agendas()` through states/floorcal.py's
+  `named()`).** A Senate committee's report line in the Docket already downloaded is dated the session day the Senate takes
+  it up, and entered (the Docket's entry time) about a week or more ahead: "Committee Report: Ought to Pass, 04/17/2025;
+  Vote 5-0; CC; SC 17". A vote set for that day (the Senate votes on every report: pass, amend, kill, interim study, re-refer),
+  unless a later Senate line takes it off (tabled, re-referred, a special order). Measured on every report line, any other
+  Senate step that day (within 2 days): 2025 98.1% of 840, 2026 98.5% of 923, 2024 84.6% (88.5%) of 962, 2023 95.8% of 684.
+  Replayed with FLOOR_TODAY=2026-03-19: 54 bills on March 26. The House's report lines are dated the committee's vote and
+  name a House Calendar ("HC 10 P. 4") whose session day is only in the calendar's PDF: not read yet.

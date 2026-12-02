@@ -77,3 +77,13 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   of 2023-26. No official copy of the letter was found (news reports quote it; iga.in.gov's journals are a JavaScript app,
   and Holcomb's in.gov pages have been retired). convert.py reads states/in/vetoes_by_hand.json (states/letters.py's
   by_hand()) if the owner adds the letter (text, day, url, source).
+- **Floor calendars (2026-12-02; fetch.py's `calendars()`, convert.py's `floor_days()`).** The API we already use lists
+  each house's daily calendar and its editions ("First", "Addendum 1-4"; /<year>/calendars, 68 for 2026, Dec 4 to Feb 27),
+  each with sections: HB/SB/HJR/SJR on 2nd and 3rd reading, concurrences, House and Senate conference committee reports,
+  vetoes (resolutions left out); bills as versions ("HB1019.02.COMH" -> HB1019). Each run: one list request
+  (?minDate=today) plus each edition not yet read (an upcoming one again after 3 hours), into calendars.json. Third
+  reading, concurrences, CCRs and vetoes are votes set for the day; second reading (amendments) "listed", unless the same
+  bill is set for a vote that day in another edition. Measured on 25 calendars of 2026 (every third session day, read once
+  from the owner's computer, 25 requests), against the bills' actions in that chamber: House 3rd reading etc. 91% that
+  day, Senate 83% (97% that day or the next); 2nd reading House 88%, Senate 76% (80%); all 84% (90%). The posting time of
+  the First edition isn't in the API (likely the evening before; check in January 2027).

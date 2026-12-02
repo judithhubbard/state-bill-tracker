@@ -868,6 +868,44 @@ def agendas(session):
         keep = [e for e in meets if (e[1] or "")[:10] >= today]
         if keep:
             out[k] = keep
+    from states import floorcal
+    since, cut = floorcal.since(P.TIMEZONE), floorcal.replay()
+    for k, lines in floor_lines(session).items():
+        floorcal.named(out, k, lines, since, cut)
+    return out
+
+
+# Floor calendars (states/floorcal.py): the bill pages say "posted for passage in the Regular (or Consent) Orders of the
+# Day for Thursday, March 26 2026", mostly a day ahead (3-4 over weekends). The Senate votes on the day named nearly
+# always (a set vote); the House often passes bills over and keeps them there ("listed"). The line names no house: the bill's house is followed as record() does ("introduced/received in Senate").
+# Measured: states/ky/NOTES.md.
+FLOOR_DAY = re.compile(r"posted for passage in the (?:Regular|Consent) Orders of the Day for \w+, ([A-Za-z]+) (\d{1,2}),? (\d{4})", re.I)
+FLOOR_OFF = re.compile(r"taken from the (?:Regular |Consent )?Orders of the Day|recommitted|(?:re-?)?(?:referred|assigned) to|"
+                       r"returned to|withdrawn", re.I)
+
+
+def floor_lines(session):
+    """{bill: [(line's day, house, floor day or "", off, text)]} for floorcal.named()."""
+    out = {}
+    for k in [k for k in listing(session).get("bills") or [] if re.fullmatch(r"(HB|SB)\d+", k)]:
+        b = parse(session, k)
+        if not b:
+            continue
+        where, rows = HOUSE["H" if k.startswith("H") else "S"], []
+        for d, t in b["actions"]:
+            mh = re.match(r"(introduced|received) in (House|Senate)\b", t, re.I)
+            if mh:
+                where = mh.group(2).capitalize()
+            m = FLOOR_DAY.match(t)
+            floor = ""
+            if m:
+                try:
+                    floor = datetime.strptime(f"{m[1]} {m[2]} {m[3]}", "%B %d %Y").date().isoformat()
+                except ValueError:
+                    pass
+            rows.append((d, where, (floor, where == "House") if floor else "", not floor and bool(FLOOR_OFF.match(t)), t))
+        if any(r[2] for r in rows):
+            out[k] = rows
     return out
 
 

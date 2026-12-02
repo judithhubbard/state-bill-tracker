@@ -104,3 +104,11 @@ yet; record any answer's terms here and in notes/data-requests.md before changin
   an override is taken up (none since 2023); Law Revision's lists (webserver.rilegislature.gov/lawrevision/veto2023.htm ...)
   give numbers and dates only. Options: the owner copies the letters by hand, or asks the Governor's Office to post them on
   governor.ri.gov as in 2021 (draft in notes/data-requests.md).
+- **Floor calendars (2026-12-02; convert.py's `floor_read()` through legiscan_convert's `floor_lines()` and
+  states/floorcal.py's `named()`).** The LegiScan histories already saved name the floor day: "Placed on House Calendar
+  (03/17/2026)", "Placed on the Senate Consent Calendar (...)", 1-7 days ahead (mostly 1-2 or 4). Votes set for that day,
+  the house from the line's words, unless a later line in that house takes the bill off. Measured on every line (a hit:
+  any step in that house other than calendar lines), that day (within 2 days): 2026 100% (100%) of 1,214; 2025 94.5%
+  (99.9%) of 1,257 (regular calendars 91-96%, consent 99-100%). Replayed with FLOOR_TODAY=2026-06-10: 197 bills. The lines
+  arrive when LegiScan's copy of the bill is refreshed (legiscan.py's allowance), which can be a run or two late; the
+  official calendars (status.rilegislature.gov, "Disallow: /") aren't read.

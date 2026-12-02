@@ -97,3 +97,12 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   - Known effect (as elsewhere): a pair where each passed only its own house is one record at stage 2 with both houses'
     passage flags (data_check's "at stage 2 with both houses' passage and no mark" LOOK lists them). The light history
     (2015-22) isn't paired: its files keep no bill texts.
+- **Floor calendars (2026-12-02; convert.py's `floor_lines()`, read by `agendas()` through states/floorcal.py's
+  `named()`).** The House writes the calendar's day into the history ahead, "Placed On Cal For 04/02/2025" (2025-26: 358 of
+  617 lines the day before, most of the rest 2-6 days); the Senate rarely (78 lines). Each bill's latest such day in a
+  house is a vote set for that day, unless a later line takes it off ("Withdrawn From Cal", a referral). No new download.
+  Measured on every line (a hit: a step in that house on the day other than calendar lines and withdrawals): 2025-26 House
+  77.9% that day (79.6% within 2 days), Senate 89.7% (97.4%); 2023-24 House 80.7% (85.4%), Senate 78.5% (84.1%). Replayed
+  with FLOOR_TODAY=2025-04-01: 21 bills on the House's April 1 and 2 calendars. The Senate's calendar PDF
+  (calendars.ncleg.gov/CurrentCalendarDoc/S) isn't read yet. agendas() no longer returns nothing when agendas.json is
+  missing (the floor lines come from the bills).

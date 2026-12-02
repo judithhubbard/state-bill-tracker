@@ -64,6 +64,17 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   the relay. The gated schedule is still never used.
   The Digital Library of Georgia (dlg.usg.edu, the University System's) archives the Daily Report too, months later (March
   2024's were there by June 2024; 2026-02-25's first seen in October): no use for upcoming meetings.
+- **House floor calendar, from the Daily Report (2026-12-02):** the same report's "Next on the Floor" section is the
+  House Rules Calendar for the next legislative day (the day its "reconvene" line names). daily.py's `next_floor()` keeps
+  its bills ("HB 657" entries, from the heading to the next section's: "Today on the Floor", "Committee Actions",
+  "Committee Meeting Schedule") as each report's "floor"; `agendas()` in convert.py gives them ["House floor", that day,
+  "floor"], a vote set for that day, from today on. No new request. **Not measured or tested on a real report yet:** no
+  report PDF is saved here, www.legis.ga.gov didn't answer from the owner's computer on 2026-12-02, and an Internet Archive
+  copy wasn't fetched; the reader was tested on a made-up text in pdftotext -layout's shape (the entries' indent as
+  `ENTRY`, which summaries() already reads in every section). To do in January 2027 (or with the backfill folder):
+  `python3 states/ga/daily.py <report.pdf>` prints "next on the floor"; check it against the next day's House votes (the
+  survey's Senate Rules Calendar check found 18 of 18 voted that day; the House's Rules Calendar is the same kind of list).
+  Reports read before this change have no "floor" (only new ones do).
 - **Summaries, from the Daily Report (2026-11-22):** each report has a staff "Bill Summary:" paragraph (several
   sentences, plain English) for every bill a House committee reported that day ("Committee Actions", House and Senate bills
   alike), every bill on the House floor ("Today on the Floor") and every bill on the next day's Rules Calendar. `summaries()`

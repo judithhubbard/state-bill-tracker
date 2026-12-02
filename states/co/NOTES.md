@@ -99,3 +99,15 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   states/co/ballot_results.json from the Secretary of State's 2023-2024 Abstract of Votes Cast: I approved 68.34%, J
   approved 64.33%, K rejected 44.85%. Also fixed then: Senate bills' links (`billUrl`) wrote "SB24-1", a 404; the site's
   numbers have three digits ("SB24-001").
+- **Floor calendars (2026-12-02; fetch.py's `floor_calendars()`, convert.py's `agendas()`).** The owner's decision
+  2026-12-02: the calendars at /agenda/floor/ may be read, though robots.txt bars /house/calendar and /senate/calendar
+  (those stay unread); slowly (the agenda reader's 3 seconds apart, stopping at a refusal or 429), identified as
+  statebilltracker.org, only upcoming calendars, each at most once a day. Each run while a session can meet (from the
+  committee agenda reader, January to mid-June): /agenda/floor/<YYYYMMDD><1|2> for today and the next two weekdays (6
+  pages, each once a day) plus any the schedule page links, into data/co/<year>/floor.json; read with `parse_agenda()`, the
+  committee agendas' reader (heading, day, the bills' "bill-num-tag"s). Each house's calendar day is "listed" (bills are
+  often laid over). **Not tested on a real calendar:** on 2026-12-02 two pages of the last session (/agenda/floor/202604141
+  and ...2) answered "No Schedule Available." (past calendars aren't served), so the page layout, which number is which
+  house, and the share of listed bills voted on that day are unverified; tested on a made-up page in the committee
+  agendas' layout. Check in January 2027: floor.json's first calendars (bills found, house names), and adjust the reader.
+  The histories' "Laid Over to 4/14/2026" lines (45-90% that day or next, the survey) aren't read.

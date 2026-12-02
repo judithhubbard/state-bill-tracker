@@ -403,8 +403,43 @@ def load_session(session):
 
 
 def agendas(session):
-    """Bills on upcoming committee meetings, from LegiScan's calendar of each bill (legiscan_convert.agendas())."""
-    return L.agendas(RULES, session)
+    """Bills on upcoming committee meetings, from LegiScan's calendar of each bill (legiscan_convert.agendas()), and the
+    floor calendars the histories name (floor_read())."""
+    out = L.agendas(RULES, session)
+    from states import floorcal
+    since, cut = floorcal.since(P.TIMEZONE), floorcal.replay()
+    for bill, lines in L.floor_lines(RULES, session, floor_read).items():
+        floorcal.named(out, bill, lines, since, cut)
+    return out
+
+
+# Floor calendars (states/floorcal.py): the histories name the calendar a bill is placed on and its day, 1-4 days ahead
+# (up to 7): "Placed on Senate Regular Calendar for 4/23/2026" (Consent, Message, Local; "Consent Calendar 2"), "Senate
+# Reset on calendar for ...", "H. Placed on Regular Calendar for ..." (Consent, Message). Votes set for the day, but for
+# the House's regular calendar and the Senate's resets, "listed" (floor_read()). Resolutions' "Intro., placed on H.
+# consent cal." aren't read. Measured: states/tn/NOTES.md.
+FLOOR_DAY = re.compile(r"(?:Placed on Senate (Regular|Consent|Message|Local) Calendar(?: \d+)?|Senate Reset on calendar|"
+                       r"H\. Placed on (Regular|Consent|Message) Calendar(?: \d+)?) for (\d{1,2})/(\d{1,2})/(\d{2,4})$", re.I)
+FLOOR_OFF = re.compile(r"(?:Re-?)?ref|Taken off notice|Withdrawn|Returned to|Recalled|Sent to|Assigned to", re.I)
+
+
+def floor_read(a, chamber):
+    house = {"H": "House", "S": "Senate"}.get(chamber)
+    if not house:
+        return None
+    m = FLOOR_DAY.match(a)
+    if not m:
+        return house, "", bool(FLOOR_OFF.match(a))
+    yy = int(m[5]) + (2000 if len(m[5]) == 2 else 0)
+    try:
+        from datetime import date
+        day = date(yy, int(m[3]), int(m[4])).isoformat()
+    except ValueError:
+        return house, "", False
+    house = "Senate" if a.lower().startswith(("placed on senate", "senate reset")) else "House"
+    # Listed: the House's regular calendar (70% that day in 2025-26, 88% within 2 days) and the Senate's resets (71%).
+    listed = (house == "House" and (m[2] or "").lower() == "regular") or a.lower().startswith("senate reset")
+    return house, (day, listed), False
 
 
 def parties(session, recs):

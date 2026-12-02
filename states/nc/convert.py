@@ -402,7 +402,7 @@ def agendas(session):
     try:
         got = json.load(open(os.path.join(folder(session), "agendas.json")))
     except (OSError, ValueError):
-        return {}
+        got = {}
     out = {}
     for bill, meets in got.items():
         for name, when in meets:
@@ -413,6 +413,43 @@ def agendas(session):
                 out[bill].append([name, when])
         if not out[bill]:
             del out[bill]
+    from states import floorcal
+    since, cut = floorcal.since(P.TIMEZONE), floorcal.replay()
+    for bill, lines in floor_lines(session).items():
+        floorcal.named(out, bill, lines, since, cut)
+    return out
+
+
+# Floor calendars (states/floorcal.py): the House writes the calendar's day into the history, mostly the day before
+# ("Placed On Cal For 04/02/2025"); the Senate rarely (79 lines in 2025-26). The bill's latest such day in each house is a
+# vote set for that day, unless a later line takes it off ("Withdrawn From Cal", a referral). Measured: states/nc/NOTES.md.
+FLOOR_DAY = re.compile(r"Placed On Cal For (\d{1,2})/(\d{1,2})/(\d{4})", re.I)
+FLOOR_OFF = re.compile(r"Withdrawn From Cal|(?:Re-)?ref(?:erred)?\b|Ref to|Serial Referral To .* Added", re.I)
+
+
+def floor_lines(session):
+    """{bill: [(line's day, house, floor day or "", off, text)]} for floorcal.named(): bills and amendments kept."""
+    out = {}
+    for f in glob.glob(os.path.join(folder(session), "bills", "*.json")):
+        try:
+            b = json.load(open(f))
+        except (OSError, ValueError):
+            continue
+        if b.get("kind") not in ("HB", "SB"):
+            continue
+        rows = []
+        for h in b.get("history") or []:
+            house = {"House": "House", "Senate": "Senate"}.get(h.get("chamber"))
+            a = text(h.get("action"))
+            if not house or not h.get("date"):
+                continue
+            m = FLOOR_DAY.match(a)
+            if m:
+                rows.append((h["date"][:10], house, f"{m[3]}-{int(m[1]):02d}-{int(m[2]):02d}", False, a))
+            else:
+                rows.append((h["date"][:10], house, "", bool(FLOOR_OFF.match(a)), a))
+        if any(r[2] for r in rows):
+            out[b["number"]] = rows
     return out
 
 

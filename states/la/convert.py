@@ -49,7 +49,7 @@ newest digest of the bill, written by the staff of the bill's house (House Legis
 """
 import glob, json, os, re, unicodedata
 from collections import Counter, defaultdict
-from datetime import datetime
+from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 from states import letters as L
@@ -1099,6 +1099,41 @@ def agendas(session):
         keep = [e for e in meets if (e[1] or "")[:10] >= today]
         if keep:
             out[k] = keep
+    from states import floorcal
+    since, cut = floorcal.since(P.TIMEZONE), floorcal.replay()
+    for k, lines in floor_lines(session).items():
+        floorcal.named(out, k, lines, since, cut)
+    return out
+
+
+# House floor calendar (states/floorcal.py): the House writes the day a bill is set for debate, mostly the day before
+# (4-7 days over weekends): "Scheduled for floor debate on 03/26/2026.", "Scheduled for concurrence on ...". A vote set for
+# that day, unless a later line takes it off (recommitted, withdrawn, returned to the calendar). The Senate's Order of the
+# Day isn't in the histories. Measured: states/la/NOTES.md.
+FLOOR_DAY = re.compile(r"Scheduled for (?:floor debate|concurrence) on (\d{1,2})/(\d{1,2})(?:/(\d{4}))?\.?$", re.I)
+FLOOR_OFF = re.compile(r"(?:Re-?)?(?:referred|committed)|Recommitted|Withdrawn|.*returned to the calendar", re.I)
+
+
+def floor_lines(session):
+    """{bill: [(line's day, house, floor day or "", off, text)]} for floorcal.named()."""
+    out = {}
+    for k in listing(session).get("bills") or listing(session):
+        b = bill(session, k)
+        rows = []
+        for d, h, t in (b or {}).get("hist") or []:
+            house = {"H": "House", "S": "Senate"}.get(h)
+            if not house or not d:
+                continue
+            m = FLOOR_DAY.match(t) if house == "House" else None
+            floor = ""
+            if m:
+                try:
+                    floor = date(int(m[3] or d[:4]), int(m[1]), int(m[2])).isoformat()
+                except ValueError:
+                    pass
+            rows.append((d, house, floor, not floor and bool(FLOOR_OFF.match(t)), t))
+        if any(r[2] for r in rows):
+            out[k] = rows
     return out
 
 

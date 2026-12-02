@@ -73,6 +73,39 @@ def likely_from_records(out, recs, second, between, put_off, houses, since, cut=
             likely(out, r["nums"][0], hs[passed], max([day] + [d for d, t in acts[i + 1:] if put_off.search(t)]), since)
 
 
+def named(out, bill, lines, since, cut="", listed=False):
+    """Floor days a bill's own history names ahead (Florida's "Placed on Special Order Calendar, 04/09/25", Tennessee's
+    "Placed on Senate Regular Calendar for 4/23/2026"). lines: (the line's own day, the house's name, the floor day it names
+    or "" (or (that day, listed) where a state's calendars differ: Tennessee's consent calendar is surer than its
+    regular one), off(, the line's text)) in the history's order, off a line that takes the bill off that house's calendar (withdrawn, removed,
+    died, re-referred) or any other step in that house after it. The latest line naming a day in each house counts, unless
+    a later line there is off; kept from `since` on. cut: leave out lines from that day on (FLOOR_TODAY)."""
+    last = {}
+    for day, house, floor, off, *_ in lines:
+        if cut and day and day[:10] >= cut:
+            continue
+        if floor:
+            last[house] = floor if isinstance(floor, tuple) else (floor, listed)
+        elif off and house in last and last[house][0] > (day or "")[:10]:
+            del last[house]
+    for house, (floor, lst) in last.items():
+        if floor >= since:
+            add(out, bill, entry(house, f"{floor}T00:00:00", listed=lst))
+
+
+def measure(cases, within=2):
+    """How often a named floor day was kept: cases are (the floor day, the days the bill then had a step in that house
+    other than calendar lines, as ISO days). Returns (n, share acted on the day, share within `within` days after)."""
+    n = same = near = 0
+    for day, acted in cases:
+        n += 1
+        d0 = date.fromisoformat(day)
+        ds = {date.fromisoformat(a) for a in acted}
+        same += d0 in ds
+        near += any(0 <= (a - d0).days <= within for a in ds)
+    return n, (same / n if n else 0), (near / n if n else 0)
+
+
 def add(out, bill, e):
     """Add an entry to a reader's {bill: [entries]} once."""
     if e not in out.setdefault(bill, []):

@@ -640,6 +640,39 @@ def agendas(session):
         name = names.get(code)
         if name and code[0] in HOUSE:
             out.setdefault(p, []).append([f"{HOUSE[code[0]]} {name}", when])
+    from states import floorcal
+    since, cut = floorcal.since(P.TIMEZONE), floorcal.replay()
+    for p, lines in floor_lines(session).items():
+        floorcal.named(out, p, lines, since, cut)
+    return out
+
+
+# The Senate's floor calendar (states/floorcal.py): a Senate committee's report line is dated the session day the Senate
+# takes it up, entered about a week ahead: "Committee Report: Ought to Pass, 04/17/2025; Vote 5-0; CC; SC 17" (SC: the
+# Senate Calendar's number). A vote set for that day (on the report: pass, amend, kill, interim study), unless a later
+# Senate line takes it off (tabled, re-referred, a special order to another day). The House's report lines are dated the
+# committee's vote and name a House Calendar whose day is only in its PDF: not read. Measured: states/nh/NOTES.md.
+SENATE_REPORT = re.compile(r"Committee Report:[^/]*?(\d{1,2}/\d{1,2}/\d{4})")
+SENATE_OFF = re.compile(r"Laid on (?:the )?Table|Rerefer|Recommit|Special Order|Removed from", re.I)
+
+
+def floor_lines(session):
+    """{bill: [(line's day, house, floor day or "", off, text)]} for floorcal.named(): the Senate's report lines, dated
+    when they were entered (the Docket's entry time), the floor day from their own words."""
+    out = {}
+    for r, p, docket, sps, carried in bill_rows(session):
+        rows = []
+        for d in docket:
+            if d[4] != "S":
+                continue
+            a, entered = text(d[5]), iso(d[2])
+            m = SENATE_REPORT.match(a)
+            if m:
+                rows.append((entered, "Senate", _real_day(iso(m.group(1))), False, a))
+            else:
+                rows.append((_real_day(iso(a)) or entered, "Senate", "", bool(SENATE_OFF.search(a)), a))
+        if any(x[2] for x in rows):
+            out[p] = sorted(rows, key=lambda x: x[0])
     return out
 
 

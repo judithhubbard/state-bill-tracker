@@ -105,3 +105,12 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
     2023, vehicle registration; HB 3001 / SB 3001 of 2025, oil and gas property tax) and members' companions (HB 23 / SB
     30 of 2023, Filipino American History Month, a law; HB 149 / SB 130 of 2023, the nurse licensure compact); in every
     pair one bill never left committee. data_check ak with them: 0 problems.
+- **Floor calendars (2026-12-02; convert.py's `floor_lines()`, read by `agendas()` through states/floorcal.py's
+  `named()`).** BASIS's action lines (journal-dated, already downloaded) name the calendar a bill is set on, 1-4 days ahead:
+  "ADVANCED TO THIRD READING 4/20 CALENDAR" (House) / "... 5/15 CAL" (Senate), a vote set for that day; "HELD TO 4/22
+  CALENDAR", "HELD IN SECOND/THIRD READING TO ... CAL" and "NOT TAKEN UP 4/20 - ON 4/22 CALENDAR" put it off to a day it may
+  come up ("listed"). The year is the journal line's. "RULES TO CALENDAR 4/20/2025" is dated the day itself and isn't read.
+  Measured on every line, a vote (passed, failed, third reading, reconsideration) in that house that day (within 2 days):
+  2025-26 advanced House 85.9% (96.2%), Senate 91.5% (93.2%); held/not taken up 61-75% (78-100%); 2023-24 advanced House
+  82.3% (83.5%), Senate 83.5% (94.8%), held House 41.5% (54.9%). Replayed with FLOOR_TODAY=2026-05-15: 10 bills. How soon
+  BASIS shows a journal's lines is unverified (check in January 2027).

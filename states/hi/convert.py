@@ -1015,6 +1015,36 @@ def agendas(session):
                 entry = [f"{HOUSE[h]} {P.committee_name(c, int(day[:4]), h)}", when]
                 if entry not in out.setdefault(key, []):
                     out[key].append(entry)
+    from states import floorcal
+    since, cut = floorcal.since(P.TIMEZONE), floorcal.replay()
+    for key, lines in floor_lines(session).items():
+        floorcal.named(out, key, lines, since, cut)
+    return out
+
+
+# Floor calendars (states/floorcal.py): each house gives notice of a third or final reading, 1-9 days ahead, naming the
+# day: the House "Forty-eight (48) hours notice Tuesday, 04-08-25.", the Senate "48 Hrs. Notice 04-08-25." (also "(as
+# amended CD 1)") and "One Day Notice 04-08-25.". A vote set for that day, unless a later line in that house takes the
+# bill off (recommitted, re-referred). They cover third and final readings only. Measured: states/hi/NOTES.md.
+FLOOR_DAY = re.compile(r"(?:Forty-eight \(48\) hours notice|48 Hrs\. Notice|One Day Notice)\b.*?(\d{1,2}-\d{1,2}-\d{2,4})\.?\s*$", re.I)
+FLOOR_OFF = re.compile(r"Recommitted|(?:Re-?)?referred|Withdrawn", re.I)
+
+
+def floor_lines(session):
+    """{bill: [(line's day, house, floor day or "", off, text)]} for floorcal.named()."""
+    out = {}
+    for key, y in keys(session):
+        rows = []
+        for a in (bill(y, key) or {}).get("actions") or []:
+            t, h = text(a.get("description")), ORG.get((a.get("organization") or {}).get("classification"))
+            d = (a.get("date") or "")[:10]
+            if not h or not d:
+                continue
+            m = FLOOR_DAY.match(t)
+            floor = us_date(m.group(1)) if m else ""
+            rows.append((d, HOUSE[h], floor, not floor and bool(FLOOR_OFF.match(t)), t))
+        if any(r[2] for r in rows):
+            out[key] = sorted(rows, key=lambda r: r[0])
     return out
 
 
