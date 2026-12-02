@@ -220,6 +220,20 @@ def committee_votes(session, details):
 _TITLES = {}
 
 
+class _OnDisk:
+    """sessions(), looked up once: earlier() asks for every bill, and each call lists every bill file of every session
+    (9,000 a court: minutes a build on a synced folder)."""
+    got = None
+
+    def __contains__(self, s):
+        if self.got is None:
+            self.got = set(sessions())
+        return s in self.got
+
+
+_ON_DISK = _OnDisk()
+
+
 def key(title):
     return " ".join(re.findall(r"[a-z0-9]+", titled(title).lower()))
 
@@ -239,7 +253,7 @@ def earlier(session, title, sponsor):
     """The same bill in the General Court before: the same title, and the same lead sponsor, or a title of six words or
     more that only one bill has in each session."""
     k = key(title)
-    if session - 2 not in sessions() or len(k.split()) < 3:
+    if session - 2 not in _ON_DISK or len(k.split()) < 3:
         return set()
     mine, theirs = _titles(session).get(k, []), _titles(session - 2).get(k, [])
     same = [b for b, who in theirs if who and who == sponsor]
@@ -506,8 +520,41 @@ def load_session(session):
         for b in nums:
             index[b] = len(recs)
         recs.append(rec)
+    recs, index = twins(session, recs, index, docs)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
+
+
+# ---- Identical bills as one record (2026-12-02, the owner: as Wisconsin's and Illinois's, states/twins.py's
+# same_words()). Members often file the same bill in both branches (a representative and a senator, each with their own
+# co-sponsors), and the API names no companion (no field; the docket's "similar matters" aren't in it). When a joint
+# committee reports one of the two, the other usually "Accompanied" it and is already part of its record above (as are
+# the committees' new drafts, which are redrafts, not twins); what's left are pairs still apart, mostly both sent to
+# study or still in committee. A pair is one House and one Senate bill whose titles are the same (spacing, case and
+# punctuation aside) and the only two documents of the court that are, introduced within 60 days of each other
+# (TW.same_words()), and (`same`) whose texts as filed are the same word for word: each bill's sections as
+# states/ma/billtext.py keeps them (leads.json, from the document record's DocumentText; a bill's first 40 sections, each
+# paragraph's first 1,000 characters), punctuation, case and spacing aside, at least 20 words. A same-title pair whose
+# texts differ by a word or a number is left apart (in 2025-26, 358 of the 911 same-title pairs; about half differ in a
+# few words, H2664 / S1736 "a" and "int", the others in substance: H5055 / S1068 sets salaries the other doesn't), and so
+# is a bill whose text isn't read yet (the download reads the current court's first, then the last one's). Then
+# choose()'s rules: never two that reached the governor with different results, nor two laws whose words differ.
+def _body(sections):
+    words = re.findall(r"[a-z0-9]+", " ".join(p for s in sections for p in (s.get("paras") or []) + (s.get("added") or [])).lower())
+    return " ".join(words) if len(words) >= 20 else None
+
+
+def twins(session, recs, index, docs):
+    from states import twins as TW
+    leads = load(session, "leads.json", {})
+    body = {b: _body(v.get("sections") or []) for b, v in leads.items()}
+    norm = lambda t: re.sub(r"[^a-z0-9]", "", text(t).lower())
+    count = defaultdict(int)
+    for d in docs.values():
+        count[norm(d.get("Title"))] += 1
+    texts = {r["nums"][0]: docs[r["nums"][0]].get("Title") for r in recs if len(r["nums"]) == 1
+             and count[norm(docs[r["nums"][0]].get("Title"))] == 2 and body.get(r["nums"][0])}
+    return TW.same_words("ma", session, recs, index, texts, check=lambda h, s: body.get(h) == body.get(s))
 
 
 def agendas(session):

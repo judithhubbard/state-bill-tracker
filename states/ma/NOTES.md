@@ -118,3 +118,26 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   file lacks: S2995 of 2019-20, the climate roadmap, pocket vetoed January 14, 2021), "returned with recommendation of
   amendment" never taken up again is stage 3. 2015-16 (LegiScan, whole histories) only joins the laws. Counts: see
   states/LIGHT.md ("Laws against the official counts").
+
+- **Identical House and Senate bills as one record (2026-12-02):** members often file the same bill in both branches (a
+  representative and a senator), and the API names no companion (no field; the docket's "similar matters" aren't in it).
+  When a joint committee reports one, the other usually "Accompanied" it and is already in its record (those 733-odd
+  joined records are committee redrafts and stay as they are). `twins()` in convert.py: states/twins.py's `same_words()` on
+  the title: one House and one Senate bill, the only two documents of the court with that title (spacing, case and
+  punctuation aside), introduced within 60 days, and (`check`) whose texts as filed are the same word for word: the
+  sections billtext.py keeps in leads.json (the document record's DocumentText, compacted: the first 40 sections, the
+  first 6-16 paragraphs of each, 1,000 characters a paragraph), letters and digits only, at least 20 words. No near
+  matches: of 2025-26's same-title pairs whose texts differ (279 refused), 76 differ in 3 words or fewer, mostly typos or
+  numbering (H2664 / S1736), but some in substance (H527 / S431 "shall" for "may", H3038 / S173 "economically
+  disadvantaged" for "low income", H3504 / S2256 an age 21 for 18). 26 more are the same text filed months later in the
+  other branch (late files through the Rules committees: H3725 / S2905, H5430 / S3089), left apart as South Carolina's.
+  Counts (GitHub's copy of 2026-12-02): 2025-26 391 pairs (385 records in committee, 6 on a floor; none passed both
+  houses, none both laws or vetoed; laws and every stage from 2 up unchanged, every number still answers), 2023-24 0: its
+  texts aren't read yet (billtext.py reads the current court's first, then the last one's), so its pairs appear by
+  themselves once they are. Read: 50 random pairs of 2025-26 (seed 202) against their titles, sponsors and texts: 50 the
+  same proposal, each filed by a representative and a senator (H2648 / S1776 Jones and Tarr, ICE custody transfers;
+  S1447 / H2328 Jehlen and Rogers, local rent stabilization; S2110 / H3358 Building Trades Recovery Week, the Senate's
+  passed). Not checked: 161 of the 391 pairs have a text the compact copy cuts short (a long paragraph, many sections), so
+  a difference after the kept part can't be seen; the full texts couldn't be fetched from this computer. The light history
+  (2015-22) isn't paired: its files keep no bill texts. And earlier() no longer lists every bill file for each bill
+  (`_ON_DISK`): a local load_session() took over 6 minutes a court on the synced folder, now 6-8 seconds.
