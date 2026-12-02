@@ -70,6 +70,17 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   calendars from May 20 to Nov 18 (162 bills on 12 calendars, all records), 32% of the House calendar's bills and 58% of
   the Senate's had a floor vote that day or the next (House bills wait on the calendar for weeks; SB 175 sat on the
   Senate's of Sept. 30 with no vote).
+- **Veto messages (2026-12-02):** `states/oh/vetoes.py` (called by fetch.py after the analyses): a bill whose actions have
+  a "Veto receipt" or "Line item veto receipt" gets its documents page read (/legislation/136/hb472/documents, weekly for a
+  year until it links one, then monthly) for the "Veto Message" PDF (/assets/legislation/legislation-documents/136/
+  VetoMessageSubHB472.pdf), read once by OCR (copier scans, no text layer: states/letters.py, tesseract installed in the
+  job; first 6 pages of a long budget message) into data/oh/vetoes/<session>/<HB472>.json. Kept: the reasons, without the
+  opening formula ("Pursuant to Article II, Section 16 ... I hereby disapprove ... reasons for so doing"), the line-item
+  deletions ("On page number 47, delete the boxed text ..."), "ITEM NUMBER n", the closing "... veto is in the public
+  interest." and the signature block. Shown on the veto (and HB 68 of the 135th, a law over the veto) and, kind
+  "line-item", on laws with items vetoed. Read on GitHub 2026-12-02: every one, 13 of 13 (134th: HB 110 and HB 169 line
+  items, SB 113, SB 22; 135th: HB 33 and SB 144 line items, HB 68; 136th: HB 96, HB 479, SB 56 line items, HB 173, HB 472,
+  SB 50).
 - **Older years' "What it does" (2026-11-29):** states/oh/light.py's texts() writes texts_<session>.json from the long
   titles just downloaded (texts.py's write(), no requests), kept in the light files as `what`. The light records held only
   short titles: 2017 and 2019 wait to be written again on GitHub (delete data/oh/light_2017/2019 in git), and 2015 too

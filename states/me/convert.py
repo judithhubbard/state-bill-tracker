@@ -425,6 +425,18 @@ class Maine(L.Rules):
             b["history"] = list(b.get("history") or []) + extra
             self._lines.pop(b.get("bill_id"), None)
 
+    def veto_memo(self, session, rec):
+        """The governor's letter, from the record of the day the house where the bill started took up the veto
+        (states/me/vetoes.py: the House's Legislative Record, the Senate's calendars). Pocket vetoes have none."""
+        from states.me import vetoes as V
+        if session not in self._vetoes:
+            self._vetoes[session] = V.messages(session)
+        m = self._vetoes[session].get(rec["nums"][0])
+        day = rec["keyDates"][6] or (m or {}).get("day") or ""
+        return {"year": int(day[:4]), "signer": P.governor_on(day), "text": m["text"], "url": m["url"]} if m and day else None
+
+    _vetoes = {}
+
     def number(self, b):
         """"LD1328" from a House paper -> "HLD1328"."""
         return (b.get("body") if b.get("body") in HOUSE else "H") + L.number(b["bill_number"])

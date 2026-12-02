@@ -363,8 +363,28 @@ def load_session(session):
         }
         index[p] = len(recs)
         recs.append(rec)
+    veto_messages(session, recs)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
+
+
+def veto_messages(session, recs):
+    """The governor's veto message (states/oh/vetoes.py, the "Veto Message" PDF on the bill's documents page, read by
+    OCR) on each vetoed bill (shown on a veto that stands and on a law passed over it, HB 68 of the 135th), and on a law
+    with items of an appropriation vetoed (kind "line-item")."""
+    from states.oh import vetoes as V
+    msgs = V.messages(session)
+    for r in recs:
+        m = msgs.get(r["nums"][0])
+        if not m:
+            continue
+        if m["kind"] == "absolute" and r["keyDates"][6]:
+            day = r["keyDates"][6]
+            r["vetoMemo"] = {"year": int(day[:4]), "signer": P.governor_on(day), "text": m["text"], "ocr": True, "url": m["url"]}
+        elif m["kind"] == "line-item" and r["stage"] == 5 and r["keyDates"][5]:
+            day = r["keyDates"][5]
+            r["vetoMemo"] = {"year": int(day[:4]), "signer": P.governor_on(day), "text": m["text"], "ocr": True,
+                             "url": m["url"], "kind": "line-item"}
 
 
 def agendas(session):

@@ -73,3 +73,14 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   in data/ak/<first year>/leads.json, leads written to texts_<first year>.json. Hand check of 25 bills of 2025-26: 16
   informative, 3 partly (a Medicaid state-plan clause rather than the change), 6 only "Amends AS ...".
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** the second house sent it back with its changes (code 083) and the first hasn't concurred (026) nor both adopted a conference report; `conf` from 027-032, 058, 074 after it. 3 in 2023-24 (1 in conference), 4 in 2025-26 (2: HB 381, the House rejecting the report 19-19). Checked: HB 214 and HB 381 of 2025, HB 120 of 2023.
+- **Veto messages (2026-12-02):** `states/ak/vetoes.py` (called at the end of fetch.py): for each veto (action 038, or the
+  status) and line-item veto (035), the Legislature's copy of the governor's letter, www.akleg.gov/PDF/<legislature>/Vetoes/
+  <HB23>.pdf (robots.txt on 2026-12-02: "Allow: /" for all but named AI crawlers; it once barred /PDF/), else the journal
+  pages the action names (/basis/Journal/Pages/...; never needed so far). Each read once (own text, else OCR: most are
+  scans; tesseract installed in the job) into data/ak/vetoes/<first year>/<HB23>.json. akleg.gov answers 403 to this
+  computer (Cloudflare); GitHub's runners read every file. Kept: the reasons, without the opening formula ("Under the
+  authority vested in me by Article II, Section 15 ... I have vetoed the following bill:"), the bill's number and title and
+  the closing "Accordingly, I have vetoed this bill." Read 2026-12-02: all 44 whole vetoes (12 of 2023-24, 32 of 2025-26,
+  the overridden HB 57, HB 195, HB 314 included). Line-item vetoes: only the capital budgets' cover letters say anything
+  (SB 187 of 2024, SB 57 of 2025, one or two sentences); the operating and mental health budgets' files (HB 39, 41, 268, 270,
+  53, 55, 263, 265, SB 214) are the enrolled bill with the items struck, no reasons, and show nothing.
