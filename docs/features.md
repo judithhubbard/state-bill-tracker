@@ -585,3 +585,4 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   **Louisiana** 2026: failed motions to report and involuntary deferrals kept with their result (states/la/NOTES.md).
   **Idaho**: roll calls read from the committees' minutes PDFs (states/id/minutes.py, states/id/NOTES.md).
   **New Hampshire**: the Docket's committee report tallies, no names (states/nh/NOTES.md).
+  **Vermont**: the calendars' "(Committee Vote: 5-3-1)" tallies, no names (states/vt/calendars.py).

@@ -477,7 +477,19 @@ def load_session(session):
             if r["stage"] == 5 and r["keyDates"][6] and not r.get("vetoMemo"):
                 r["vetoMemo"] = RULES.veto_memo(session, r)
         recs, index = twins(session, recs, index)
-        older = {s: load_session(s)[0] for s in sessions() if session - 4 <= s < session}
+        # Committee tallies from the calendars (2026-12-02; states/vt/calendars.py): each report's "(Committee Vote:
+        # 5-3-1)", no names; an unfavorable report's is a vote against the bill, turned round.
+        from states.vt import calendars as K
+        cal = K.votes(session + 1)
+        for r in recs:
+            have = {(v[0], v[2], v[3]) for v in r["votes"] if v[1] == "C"}
+            for n in r["nums"]:
+                for h, c, day, y, no, fav in cal.get(n, []):
+                    if (h, c, day) not in have:
+                        r["votes"].append([h, "C", c, day, y, no, [], "P"] if fav else [h, "C", c, day, no, y, [], "F"])
+                        have.add((h, c, day))
+            r["votes"].sort(key=lambda v: v[3] or "")
+        older ={s: load_session(s)[0] for s in sessions() if session - 4 <= s < session}
         L.link_earlier(RULES, session, recs, older)
         _LOADED[session] = (recs, index, fetched)
     recs, index, fetched = _LOADED[session]
