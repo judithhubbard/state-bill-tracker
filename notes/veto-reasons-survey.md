@@ -105,3 +105,9 @@ robots.txt was read with the User-Agent "statebilltracker.org (a free, nonpartis
 - **Maine**: www.maine.gov blocks; the legislature's calendars are an allowed second source (no need to ask unless the
   www3.maine.gov mirror is wanted).
 - **DC**: LIMS /downloads/ PDFs, if emergency acts are ever shown.
+
+## Wired 2026-12-02 (Michigan, Hawaii, Washington, Maryland)
+- **MD:** 18 vetoes, 18 with a letter (+15 overridden laws keep theirs). The converter looked for HB557.txt; the download saves HB0557.txt.
+- **MI:** 23 vetoes + 1 line-item; 13 with a letter + HB 4437's line-item letter, from the journals journals.py already reads. Missing: the 9 vetoed 2026-07-10 (no journal prints them yet) and HB 5190 (pocket veto).
+- **WA:** states/wa/vetoes.py (the governor's archive, from 2021); partial vetoes shown on the law. Counts arrive with GitHub's next run; the archive lists 14 whole vetoes for 2021-22 against the site's 8: look then.
+- **HI:** states/hi/vetoes.py (Gov. Msg. PDFs on data.capitol.hawaii.gov); all 36 messages of 2023-26 expected after GitHub's next run.
