@@ -126,3 +126,17 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   (states/light.py's mark_part_of(); the profile's `part_of_number()` reads "S  848" as SB848): 17 bills of 2015-16 into
   SB 133, HB 5294 and SB 801; 16 of 2017-18 into HB 4323, SB 848 and HB 5579; none in 2019-22 or 2023-26 (no such lines).
   All 33 read right.
+
+## Attendance lists that ran into the next heading (2026-12-02)
+
+journals.py read each committee attendance report from the journal flattened to one line, its lists ending only at a few
+known words, so a report last before another section took that section as the last member's name: "Wilson Announcements
+by the Clerk November 20, 2026 Received from the Auditor General ... Information (CEPI) – Postsecondary Applications"
+(the House journal of 2026-12-01), "Xiong Second Reading of Bills ...", "Herzberg ______", "Damoose In the absence of all
+Senators ...". The member lost an excused or present mark and a bogus name voted "excused" on each of that committee's
+votes (data_check's "names with parentheses not tied to a seat" FAIL, 2026-12-02; 0.8% of named votes of 2025-26 not tied
+to a seat). The lists are now read line by line: from the label (mid-line in the Senate's reports) to the line's end, or
+the next line when the label stands alone, carried on while a list of several ("Reps.", "Senators") hasn't reached its
+"and" or a line ends with a comma, "and", "St." or "Rep."; the "COMMITTEE / ATTENDANCE REPORT" and "Meeting / held on"
+headings and dates may break across lines. Checked on 160 journals of 2023-26: 299 reports read the same, 24 changed, each
+now ending at the right member; data_check mi: 0.0% not tied to a seat.

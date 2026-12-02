@@ -12,9 +12,15 @@ Usage: python3 fetch_bills.py [session_year] [--if-changed]   (default 2025, i.e
   veto and approval messages too, which arrive days after the action (scope "Bill Veto", from VETOMSG files: S8432 of
   2025, vetoed 2025-12-19, its message processed 2026-01-01; checked 2026-11-21), so a message that arrives later is
   downloaded on the next run.
+Since 2026-12-01 the API's bill listing no longer returns full bills (full=true answers HTTP 400; migration notes at
+legislation.nysenate.gov/static/docs/html/migration.html), so each bill is requested on its own
+(/api/3/bills/<session>/<print>?view=no_fulltext, which gives the same record, memos included): with --if-changed only
+the bills the updates list names, else every bill (about 25,500 for a session; a first copy that takes more than
+NY_BILLS_MINUTES, default 8, waits in data/ny/bills_<session>_partial.json and the next run goes on).
 API key comes from the NYSENATE_API_KEY environment variable, or else ~/.nysenate_api_key.
 """
-import json, os, re, sys, time, urllib.request, urllib.parse
+import json, os, re, sys, time, urllib.error, urllib.request, urllib.parse
+from datetime import timedelta
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
@@ -22,21 +28,47 @@ IF_CHANGED = "--if-changed" in sys.argv
 _args = [a for a in sys.argv[1:] if not a.startswith("--")]
 SESSION = int(_args[0]) if _args else 2025
 KEY = os.environ.get("NYSENATE_API_KEY") or open(os.path.expanduser("~/.nysenate_api_key")).read().strip()
-BASE = f"https://legislation.nysenate.gov/api/3/bills/{SESSION}"
-PAGE = 200
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", f"bills_{SESSION}.json")
+# A first copy still being made ({"session", "asOf", "bills", "memos"}), in data/ny/ (saved with New York's copy, and
+# not read as a session by states/ny/convert.py, which looks for data/bills_<session>.json).
+PARTIAL = os.path.join(os.path.dirname(OUT), "ny", f"bills_{SESSION}_partial.json")
+# Stop starting new requests after this many minutes; what's read is saved and the rest read on the next run.
+BUDGET = float(os.environ.get("NY_BILLS_MINUTES") or 8)
 
 
-def get(offset):
-    q = urllib.parse.urlencode({"key": KEY, "limit": PAGE, "offset": offset, "full": "true"})
+def api(path, **q):
+    """One request to the API (/api/3/<path>), retried: its JSON, or None for a 404."""
+    url = f"https://legislation.nysenate.gov/api/3/{path}?" + urllib.parse.urlencode({"key": KEY, **q})
     for attempt in range(5):
         try:
-            with urllib.request.urlopen(f"{BASE}?{q}", timeout=180) as r:
+            with urllib.request.urlopen(url, timeout=180) as r:
                 return json.load(r)
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return None
+            err = e
         except Exception as e:
-            print(f"  retry {attempt + 1} at offset {offset}: {e}", file=sys.stderr)
-            time.sleep(5 * (attempt + 1))
-    raise SystemExit(f"failed at offset {offset}")
+            err = e
+        print(f"  retry {attempt + 1}: {path}: {err}", file=sys.stderr)
+        time.sleep(5 * (attempt + 1))
+    raise SystemExit(f"failed: {path}")
+
+
+def list_ids():
+    """Every bill's base print number in the session, in the API's order."""
+    out, offset, total = [], 1, 1
+    while offset <= total:
+        d = api(f"bills/{SESSION}", limit=1000, offset=offset, idsOnly="true")
+        total = d["total"]
+        out += [b["basePrintNo"] for b in d["result"]["items"]]
+        offset += 1000
+    return out
+
+
+def get_bill(num):
+    """One bill in full, without its text (its memos are kept); None if the API has no such bill."""
+    d = api(f"bills/{SESSION}/{num}", view="no_fulltext")
+    return d["result"] if d and d.get("success") else None
 
 
 def items(x):
@@ -155,60 +187,118 @@ NY_TIME = "%Y-%m-%dT%H:%M:%S"
 
 
 def updated_since(since):
-    """How many bill updates the API has processed since since (New York time, NY_TIME), or None if it can't say."""
+    """The session's bills with an update the API processed since since (New York time, NY_TIME), each once, with the
+    time of its first such update, oldest first: [(print number, processed time)]; None if the API can't say."""
     now = datetime.now(ZoneInfo("America/New_York")).strftime(NY_TIME)
-    q = urllib.parse.urlencode({"key": KEY, "limit": 1})
-    try:
-        with urllib.request.urlopen(f"https://legislation.nysenate.gov/api/3/bills/updates/{since}/{now}?{q}", timeout=60) as r:
-            d = json.load(r)
-    except Exception as e:
-        print(f"  updates not read ({e}); downloading everything", file=sys.stderr)
-        return None
-    return d.get("total") if d.get("success") else None
+    out, seen, offset, total = [], set(), 1, 1
+    while offset <= total:
+        d = api(f"bills/updates/{since}/{now}", limit=1000, offset=offset, order="ASC")
+        if not d or not d.get("success"):
+            return None
+        total = d.get("total") or 0
+        for u in d["result"]["items"]:
+            i = u.get("id") or {}
+            if i.get("session") == SESSION and i.get("basePrintNo") and i["basePrintNo"] not in seen:
+                seen.add(i["basePrintNo"])
+                out.append((i["basePrintNo"], (u.get("processedDateTime") or "")[:19]))
+        offset += 1000
+    return out
+
+
+def read_bills(bills, memos, todo, stop):
+    """Request each bill in todo ([(print number, time)]) on its own, putting it in bills (replacing its old copy) and
+    its memo in memos, until the time stop; the ones not reached."""
+    at = {b["printNo"]: i for i, b in enumerate(bills)}
+    for k, (num, _) in enumerate(todo):
+        if time.time() > stop:
+            return todo[k:]
+        b = get_bill(num)
+        if b is None:
+            print(f"  {num}: not found", file=sys.stderr)
+            continue
+        if num in at:
+            bills[at[num]] = slim(b)
+        else:
+            at[num] = len(bills)
+            bills.append(slim(b))
+        memos[b["basePrintNo"] + (b.get("activeVersion") or "")] = memo_of(b)
+        if k % 500 == 499:
+            print(f"  {k + 1}/{len(todo)}", file=sys.stderr)
+    return []
+
+
+def write_json(path, data, **kw):
+    with open(path + ".tmp", "w") as f:
+        json.dump(data, f, **kw)
+    os.replace(path + ".tmp", path)
+
+
+def save(bills, memos, as_of):
+    write_json(OUT, {"session": SESSION, "fetched": datetime.now(ZoneInfo("America/New_York")).strftime("%Y-%m-%d %H:%M ET"), "bills": bills})
+    print(f"wrote {len(bills)} bills to {OUT}", file=sys.stderr)
+    write_json(SENATE_MEMOS, {"session": SESSION, "asOf": as_of, "memos": memos}, ensure_ascii=False)
 
 
 def main():
-    if IF_CHANGED:
-        try:
-            saved = json.load(open(SENATE_MEMOS))
-            bills = json.load(open(OUT))["bills"]
-        except (OSError, ValueError, KeyError):
+    # Since 2026-12-01 the API's bill listing no longer returns full bills (full=true answers HTTP 400:
+    # legislation.nysenate.gov/static/docs/html/migration.html), so each bill is requested on its own: the ones updated
+    # since the saved copy, or every bill for a first copy.
+    began = datetime.now(ZoneInfo("America/New_York"))
+    stop = time.time() + BUDGET * 60
+    # (From an hour before a download began, so an update processed while it ran isn't missed.)
+    as_of = (began - timedelta(hours=1)).strftime(NY_TIME)
+    try:
+        saved = json.load(open(SENATE_MEMOS))
+        bills = json.load(open(OUT))["bills"]
+        if saved.get("session") != SESSION:
             saved = bills = None
-        # (From an hour before the last download began, so an update processed while it ran isn't missed.)
-        n = updated_since(saved["asOf"]) if saved and bills and saved.get("session") == SESSION else None
-        if n == 0:
+    except (OSError, ValueError, KeyError):
+        saved = bills = None
+    if IF_CHANGED and bills is not None:
+        todo = updated_since(saved["asOf"])
+        if todo is None:
+            raise SystemExit(f"The API's list of updated bills couldn't be read; kept the {len(bills)} bills saved")
+        if not todo:
             print(f"No bill updated since {saved['asOf']}: kept the {len(bills)} bills downloaded then", file=sys.stderr)
             write_texts(bills, saved["memos"])
             return
-        if n:
-            print(f"{n} bill updates since {saved['asOf']}", file=sys.stderr)
-    began = datetime.now(ZoneInfo("America/New_York"))
-    first = get(1)
-    total = first["total"]
-    if total == 0:
+        print(f"{len(todo)} bills updated since {saved['asOf']}", file=sys.stderr)
+        memos = saved["memos"]
+        left = read_bills(bills, memos, todo, stop)
+        # Bills not reached are read on the next run: the saved time goes back to just before the first of their updates.
+        if left:
+            print(f"{len(todo) - len(left)} read this run, {len(left)} left for the next", file=sys.stderr)
+            as_of = (datetime.fromisoformat(left[0][1]) - timedelta(seconds=1)).strftime(NY_TIME)
+        save(bills, memos, as_of)
+        write_texts(bills, memos)
+        return
+    # The whole session. If it takes more than one run, what's read waits in PARTIAL and the next run goes on.
+    ids = list_ids()
+    if not ids:
         # A new session before its first bills are filed: keep the previous session as current.
         print(f"No bills yet in the {SESSION} session; nothing written.", file=sys.stderr)
         return
-    out = [slim(b) for b in first["result"]["items"]]
-    memos = {b["basePrintNo"] + (b.get("activeVersion") or ""): memo_of(b) for b in first["result"]["items"]}
-    print(f"{total} bills in {SESSION} session", file=sys.stderr)
-    offset = 1 + PAGE
-    while offset <= total:
-        d = get(offset)
-        out += [slim(b) for b in d["result"]["items"]]
-        memos.update({b["basePrintNo"] + (b.get("activeVersion") or ""): memo_of(b) for b in d["result"]["items"]})
-        print(f"  {len(out)}/{total}", file=sys.stderr)
-        offset += PAGE
-    tmp = OUT + ".tmp"
-    with open(tmp, "w") as f:
-        json.dump({"session": SESSION, "fetched": datetime.now(ZoneInfo("America/New_York")).strftime("%Y-%m-%d %H:%M ET"), "bills": out}, f)
-    os.replace(tmp, OUT)
-    print(f"wrote {len(out)} bills to {OUT}", file=sys.stderr)
-    from datetime import timedelta
-    with open(SENATE_MEMOS + ".tmp", "w") as f:
-        json.dump({"session": SESSION, "asOf": (began - timedelta(hours=1)).strftime(NY_TIME), "memos": memos}, f, ensure_ascii=False)
-    os.replace(SENATE_MEMOS + ".tmp", SENATE_MEMOS)
-    write_texts(out, memos)
+    try:
+        part = json.load(open(PARTIAL))
+        if part.get("session") != SESSION:
+            part = None
+    except (OSError, ValueError):
+        part = None
+    bills, memos = (part["bills"], part["memos"]) if part else ([], {})
+    as_of = part["asOf"] if part else as_of
+    have = {b["printNo"] for b in bills}
+    todo = [(n, None) for n in ids if n not in have]
+    print(f"{len(ids)} bills in {SESSION} session; {len(todo)} to read", file=sys.stderr)
+    left = read_bills(bills, memos, todo, stop)
+    if left:
+        os.makedirs(os.path.dirname(PARTIAL), exist_ok=True)
+        write_json(PARTIAL, {"session": SESSION, "asOf": as_of, "bills": bills, "memos": memos}, ensure_ascii=False)
+        print(f"{len(bills)} of {len(ids)} bills read; the rest on the next run ({PARTIAL})", file=sys.stderr)
+        return
+    save(bills, memos, as_of)
+    if part:
+        os.remove(PARTIAL)
+    write_texts(bills, memos)
 
 
 def write_texts(out, memos):

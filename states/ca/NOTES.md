@@ -59,3 +59,12 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
     line says "Appropriations", not "the suspense file". (Example: AB1745 of 2026, in Transportation.)
 
 - **Older years left at the governor's desk, settled (2026-11-30):** 2015-16: SB 492 and SB 1444, recalled from the governor and dropped (the complete bill histories; by hand). states/ca/light.py's settle(), kept in states/ca/light_outcomes_<session>.json (states/light_settle.py; states/LIGHT.md).
+
+## The new Legislature's first daily zips (2026-12-02)
+
+pubinfo_daily_Tue.zip of 2026-12-02 (the day after the 2025-26 session ended) is 1.3 MB with only BILL_MOTION,
+COMMITTEE_AGENDA and LEGISLATOR tables: no BILL_TBL, so fetch.py's save() failed with KeyError 'BILL_TBL.dat' every run
+(the job stays green, the Download step being continue-on-error) and /ca/'s "updated" mark stopped at 2026-12-01. A
+daily zip with no bill table now counts as the daily zip having moved on: the session's own pubinfo_2025.zip is read
+instead, unless it's older than the daily copy kept (pubinfo_2025.zip of 2026-11-30 05:26 GMT is older than the kept Monday daily of 2026-12-01
+05:23, so the daily copy stays). Once the new session's bills are filed (from 2026-12-07) the daily zip holds them and is read as before.

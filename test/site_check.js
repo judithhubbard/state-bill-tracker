@@ -40,6 +40,8 @@ const QUICK_HOURS = 8, ALL_HOURS = 30, DROP = 0.10;
 // A quiet state's "updated" mark is saved only every 12 hours (download.yml), so its page may lag that much behind its
 // last successful download; CHECKED (from download.yml's runs) holds those times.
 const MARK_HOURS = 12, CHECKED = {};
+// The last time each state's download failed (in the same runs), for the message when none succeeded.
+const FAILED = {};
 const CHROME = process.env.CHROME || [
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/google-chrome-stable",
   "/usr/bin/chromium", "/usr/bin/chromium-browser"].find((p) => fs.existsSync(p));
@@ -95,6 +97,9 @@ function quickLane() {
         // (and so shows it as "updated") only when something changed or the saved mark is 12 hours old.
         const mark = (j.steps || []).find((st) => st.name === "Mark the copy as checked" && st.conclusion === "success");
         if (mark && codesOf[j.name]) for (const c of codesOf[j.name]) CHECKED[c] = Math.max(CHECKED[c] || 0, Date.parse(mark.completed_at));
+        // A download that failed: the Download step is continue-on-error (so the job is green), and the mark is skipped.
+        else if (codesOf[j.name] && (j.steps || []).some((st) => st.name === "Mark the copy as checked" && st.conclusion === "skipped"))
+          for (const c of codesOf[j.name]) FAILED[c] = Math.max(FAILED[c] || 0, Date.parse(j.completed_at));
         const list = (times[j.name] ||= []);
         if (list.length < 3) list.push((Date.parse(j.completed_at) - Date.parse(j.started_at)) / 60000);
       }
@@ -309,7 +314,7 @@ async function statePage(code, quick, counts, today, keyboard) {
         const since = (Date.now() - CHECKED[code]) / 3600000;
         if (since > limit) FAIL("Freshness", `${where}: last successful download ${since.toFixed(1)} hours ago; limit ${limit} hours (quick lane)`);
         else if (hours > limit + MARK_HOURS) FAIL("Freshness", `${where}: updated ${info.fetched} (${place}), ${hours.toFixed(1)} hours ago, though its download succeeded ${since.toFixed(1)} hours ago: the publish isn't carrying the new copy`);
-      } else if (hours > limit) FAIL("Freshness", `${where}: updated ${info.fetched} (${place}), ${hours.toFixed(1)} hours ago; limit ${limit} hours${quick ? " (quick lane)" : ""}`);
+      } else if (hours > limit) FAIL("Freshness", `${where}: updated ${info.fetched} (${place}), ${hours.toFixed(1)} hours ago; limit ${limit} hours${quick ? " (quick lane)" : ""}${FAILED[code] ? `; its download failed in every recent run read (the last ${((Date.now() - FAILED[code]) / 3600000).toFixed(1)} hours ago; the job stays green: see its Download step's log)` : ""}`);
       if (hours < -1) LOOK("Freshness", `${where}: "updated" time ${info.fetched} is in the future`);
     }
     if (!info.label.includes("updated")) LOOK("Freshness", `${where}: the header line doesn't say when it was updated ("${info.label.trim()}")`);

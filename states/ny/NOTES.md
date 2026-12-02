@@ -199,3 +199,17 @@ are the full sessions' rules. `python3 states/light.py ny 2015` (LIGHT_KEEP keep
   are read but add nothing (`what` is only for records with no summary). The Assembly's memos aren't read.
 - Sponsors' parties: 218 sponsors from data/seat_parties.json (the seat held in 2015-16), as build_data.py's `_parties()`
   does for past sessions. 270 records have no topic before the build's `light_topics()`.
+
+## The Senate API stopped listing full bills (2026-12-01)
+
+From 2026-12-01 `/api/3/bills/<session>?full=true` answers HTTP 400 ("Bill search and listing no longer return full
+bills"; legislation.nysenate.gov/static/docs/html/migration.html; the same for `fullBill` on the updates feed, `full` on
+calendar listings, agenda and hearing search). fetch_bills.py had downloaded each session as 128 pages of full bills
+whenever the updates list named any change; from that day every run failed ("Bills 2025: failed", "Prefiled bills 2027:
+failed"), the job still green (the Download step is continue-on-error), and /ny/'s "updated" mark stuck at 2026-12-01.
+Now (2026-12-02) it reads the updates list's tokens (each names its bill) and requests only those bills, one at a time,
+`/api/3/bills/<session>/<print>?view=no_fulltext` (the same record as the old listing's: 25 random bills of 2025 compared
+field by field, all equal); a first copy requests every bill (about 25,500), over several runs if it must
+(data/ny/bills_<session>_partial.json). Single calendars with `full=true` (fetch_agendas.py), committees and members
+listings (fetch_contacts.py) still answer 200. states/ny/light.py still lists with `full=true`: 2015-16's light file is
+made; running it again needs the same change.

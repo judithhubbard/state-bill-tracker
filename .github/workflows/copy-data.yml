@@ -28,11 +28,21 @@ jobs:
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json, os
-          s = next((s for s in json.load(open(".github/states.json"))["states"] if s["code"] == os.environ["WANT"]), None)
+          want = os.environ["WANT"].strip().lower()
+          states = json.load(open(".github/states.json"))["states"]
+          # A state saved in another's copy (Virginia in New Jersey's, "nj"; Tennessee, Oklahoma, Maine, Rhode Island,
+          # Vermont and the District in the LegiScan states', "legiscan") is found by its folder: that whole copy is
+          # restored (a cache is restored only with the paths it was saved with), and only its folder handed over.
+          s = next((s for s in states if s["code"] == want), None)
+          up = s["paths"] if s else None
           if not s:
-              raise SystemExit(f"unknown state code: {os.environ['WANT']}")
+              s = next((s for s in states if f"data/{want}" in s["paths"]), None)
+              up = [f"data/{want}"]
+          if not s:
+              raise SystemExit(f"unknown state code: {want} (a code or data/ folder in .github/states.json)")
           print(f"key={s['key']}")
           print("path<<EOF\n" + "\n".join(s["paths"]) + "\nEOF")
+          print("upload<<EOF\n" + "\n".join(up) + "\nEOF")
           PY
       - uses: actions/cache/restore@v4
         with:
@@ -43,5 +53,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: data-${{ inputs.state }}
-          path: ${{ steps.pick.outputs.path }}
+          path: ${{ steps.pick.outputs.upload }}
           retention-days: 1
