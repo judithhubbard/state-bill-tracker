@@ -1,0 +1,37 @@
+{
+ "2023:HCR3033": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 52.01,
+  "source": "https://results.sos.nd.gov/resultsSW.aspx?text=BQ&type=SW&map=CTY",
+  "note": "Constitutional Measure 3 (2024), limits on spending and transfers from the Legacy Fund: yes 174,994, no 161,496 (the Secretary of State's official 2024 general election results)"
+ },
+ "2023:SCR4001": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 84.48,
+  "source": "https://results.sos.nd.gov/resultsSW.aspx?text=BQ&type=SW&map=CTY",
+  "note": "Constitutional Measure 1 (2024), updating the terms used for state institutions: yes 301,944, no 55,464 (the Secretary of State's official 2024 general election results)"
+ },
+ "2023:SCR4013": {
+  "election": "2024-11-05",
+  "result": "rejected",
+  "yes": 43.59,
+  "source": "https://results.sos.nd.gov/resultsSW.aspx?text=BQ&type=SW&map=CTY",
+  "note": "Constitutional Measure 2 (2024), single subject for initiatives and initiated amendments passed twice: yes 150,362, no 194,570 (the Secretary of State's official 2024 general election results)"
+ },
+ "2025:HCR3003": {
+  "election": "2026-11-03",
+  "result": "rejected",
+  "yes": 43.51,
+  "source": "https://resultsnd.sos.nd.gov/",
+  "note": "Constitutional Measure 1 (November 2026), raising the vote needed to amend the constitution to 60%: yes 101,798, no 132,169 (the Secretary of State's official results; certified by the State Canvassing Board on November 18, 2026)"
+ },
+ "2025:SCR4007": {
+  "election": "2026-06-09",
+  "result": "approved",
+  "yes": 66.42,
+  "source": "https://resultsnd.sos.nd.gov/",
+  "note": "Constitutional Measure 1 (June 2026 primary), a single subject for each proposed constitutional amendment: yes 77,141, no 38,995 (the Secretary of State's official results; certified by the State Canvassing Board on June 24, 2026)"
+ }
+}

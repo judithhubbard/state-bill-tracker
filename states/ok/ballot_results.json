@@ -1,0 +1,16 @@
+{
+ "2023:SJR16": {
+  "election": "2024-11-05",
+  "result": "rejected",
+  "yes": 38.39,
+  "source": "https://execleg.sos.ok.gov/documents/questions/833.pdf",
+  "note": "State Question 833 (Legislative Referendum 376, 2024), public infrastructure districts: yes 559,982, no 898,526 (the State Election Board's official returns as certified to the Governor, filed with the Secretary of State November 19, 2024)"
+ },
+ "2023:SJR23": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 80.73,
+  "source": "https://execleg.sos.ok.gov/documents/questions/834.pdf",
+  "note": "State Question 834 (Legislative Referendum 377, 2024), only U.S. citizens may vote: yes 1,207,520, no 288,267 (the State Election Board's official returns as certified to the Governor, filed with the Secretary of State November 19, 2024)"
+ }
+}

@@ -1,0 +1,30 @@
+{
+ "2023:HLD1012": {
+  "election": "2023-11-07",
+  "result": "approved",
+  "yes": 57.7,
+  "source": "https://lldc.mainelegislature.org/Open/Elections/Returns/2023/20231107/elec_20231107c.pdf",
+  "note": "Question 5 (2023), timing of court review of initiative and referendum petitions: yes 227,602, no 166,876 (the Secretary of State's official tabulation of the November 7, 2023 referendum, as kept by the Law and Legislative Reference Library)"
+ },
+ "2023:HLD78": {
+  "election": "2023-11-07",
+  "result": "approved",
+  "yes": 72.95,
+  "source": "https://lldc.mainelegislature.org/Open/Elections/Returns/2023/20231107/elec_20231107c.pdf",
+  "note": "Question 6 (2023), printing every section of the constitution, including the Indian treaty obligations: yes 289,818, no 107,466 (the Secretary of State's official tabulation of the November 7, 2023 referendum, as kept by the Law and Legislative Reference Library)"
+ },
+ "2023:SLD1477": {
+  "election": "2023-11-07",
+  "result": "rejected",
+  "yes": 31.26,
+  "source": "https://lldc.mainelegislature.org/Open/Elections/Returns/2023/20231107/elec_20231107c.pdf",
+  "note": "Question 7 (2023), removing the Maine residency requirement for petition circulators: yes 122,646, no 269,699 (the Secretary of State's official tabulation of the November 7, 2023 referendum, as kept by the Law and Legislative Reference Library)"
+ },
+ "2023:SLD1653": {
+  "election": "2023-11-07",
+  "result": "rejected",
+  "yes": 46.58,
+  "source": "https://lldc.mainelegislature.org/Open/Elections/Returns/2023/20231107/elec_20231107c.pdf",
+  "note": "Question 8 (2023), letting people under guardianship for mental illness vote: yes 184,063, no 211,120 (the Secretary of State's official tabulation of the November 7, 2023 referendum, as kept by the Law and Legislative Reference Library)"
+ }
+}
