@@ -159,3 +159,15 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 - **Roll calls paused (2026-12-01):** robots.txt now also disallows /query, /votehistory and /pdfvotehistory.php (it barred only
   /images/, /jpeg/, /gif/, /dashboard/, /sys/ on 2026-11-22). fetch.py's `VOTES_PAUSED` skips the roll-call lists and PDFs;
   what's saved is kept and built. Waiting on the owner (notes/todo.md).
+- **House floor calendar (2026-12-02; fetch.py's `house_calendars()`, convert.py's `agendas()`).** The House posts a
+  calendar page for each session day, /sess126_2025-2026/hcal26/20260304 (robots.txt bars only /images/, /dashboard/,
+  /sys/, /query, /votehistory ...), titled "House Calendar for 3/4/2026", with sections ("SECOND READING STATEWIDE
+  UNCONTESTED BILLS", "THIRD READING ...", "INTERRUPTED DEBATE", "SENATE AMENDMENTS ON", "SECOND READING STATEWIDE
+  CONTESTED BILLS" ...) and each bill as "H. 5060 ( Word version)-- Rep. ...". January to June, each run asks for today's
+  and the next two weekdays' (a page not posted yet answers 404; each read again after 3 hours while its day is to
+  come), into data/sc/<year>/house_calendar.json. Every bill in a reading, debate, amendment, conference or veto section
+  is "listed" for that day; a bill whose debate was adjourned to a later day ("(Debate adjourned until Tue., Mar. 24,
+  2026--...)") is left out. Measured on two calendars of 2026 (February 10 and March 4; read 2026-12-02, 2 requests),
+  against the records' House steps: 15 of 30 (50%) that day, 57% by the next; second reading uncontested 6 of 14,
+  contested 5 of 7, third reading 0 of 3, interrupted debate 0 of 4 (a small sample). The Senate's calendar (/scal26/)
+  isn't read: contested bills stay on it for months (4 of 37 in the survey).
