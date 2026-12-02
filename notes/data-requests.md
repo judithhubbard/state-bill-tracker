@@ -47,6 +47,8 @@ mentions sending one, add it here the same day. (Filled in 2026-11-30 from the s
 
 ## Drafts not yet sent
 
+(Subjects say what's asked, "Permission to ..." (the owner, 2026-12-02).)
+
 (2026-12-02, for governors' veto messages: notes/veto-reasons-survey.md. Addresses in brackets weren't found or checked;
 look them up before sending. Colorado needs no request, only the owner's decision on content.leg.colorado.gov's journals.)
 
@@ -65,8 +67,8 @@ veto messages in the House Journal for a free, nonpartisan bill tracker
 > [your name]
 > statebilltracker.org · statebilltracker@gmail.com
 
-**Texas: the Legislative Reference Library.** To: [the LRL's reference address, lrl.texas.gov "Contact us"]. Subject:
-Veto proclamations of the 88th Legislature for a free, nonpartisan bill tracker
+**Texas: the Legislative Reference Library.** To: LRL.service@lrl.texas.gov ("Ask a librarian" on lrl.texas.gov). Not sent: the owner made 2023's 21 files a one-time exception (2026-12-02); keep for future sessions. Subject:
+Permission to download veto proclamations (statebilltracker.org)
 
 > Hello,
 >
@@ -80,8 +82,8 @@ Veto proclamations of the 88th Legislature for a free, nonpartisan bill tracker
 > [your name]
 > statebilltracker.org · statebilltracker@gmail.com
 
-**Rhode Island: the Governor's Office.** To: [governor.ri.gov/contact; 82 Smith Street, Providence, RI 02903]. Subject:
-Veto transmittal letters on governor.ri.gov
+**Rhode Island: the Governor's Office.** To: the contact form at governor.ri.gov/contact (no general email published; the site refuses programs); 82 Smith Street, Providence, RI 02903, (401) 222-2080. Subject:
+Permission to use Governor McKee's veto letters (statebilltracker.org)
 
 > Hello,
 >
@@ -96,7 +98,7 @@ Veto transmittal letters on governor.ri.gov
 > statebilltracker.org · statebilltracker@gmail.com
 
 **Tennessee: a follow-up to the Office of Legislative Information Services** (the same address as the request of about
-2026-11-24, which has no answer recorded). Subject: Re: automated access for a free, nonpartisan bill tracker
+2026-11-24, which has no answer recorded). Subject: Permission to read veto messages in the House and Senate Journals (statebilltracker.org)
 
 > Hello again,
 >
