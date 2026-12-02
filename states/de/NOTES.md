@@ -72,3 +72,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   ("Disallow: /" past /file/'s viewer page); the four vetoes of 2026-09-30 (HB 329, HB 393, SB 231, SB 279) and HB 140 of
   2024 (Carney) had no official copy found (news.delaware.gov's posts are press statements, not the letters; HB 282's of
   2024 is a statement on the override). Copy each letter's text into the file by hand (text, day, url, source).
+- **SB 63 and SB 75 of 2025 (2026-12-02):** the governor's letters of 2025-08-28 (both vetoes overridden) copied by the owner
+  from the Google Drive files (Drive's robots.txt bars programs) into states/de/vetoes_by_hand.json, reasons only.
