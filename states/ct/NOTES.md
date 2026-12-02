@@ -103,3 +103,15 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** the house that passed it last, after the other, adopted an amendment schedule of its own ("HOUSE ADOPTED HOUSE AMEND. SCH. A", "HOUSE PASSED, HOUSE AMEND. SCH. A" on a Senate bill; "SEN. ADOPTED HO. AMEND. SCH. A" is agreeing to the other's), with no Public Act number yet; `conf` from a conference line (none). 1 in 2022, 2 in 2023, 2 in 2024, 3 in 2025, 0 in 2026; HB 5125 of 2026 (the Senate adopted only the House's schedule, passed it, then "SENATE RECONSIDERED" and "MATTER PASS RETAINED") showed as passed by both houses: since 2026-11-30 "SENATE/HOUSE RECONSIDERED" undoes that house's passage until it passes again (the only bill it changes in 2022-26; HB 7066 and SB 1336 of 2025, SB 459 of 2024 passed again), so it shows as passed by the House. Checked from bill_history: SB 432 and HB 5172 of 2024, SB 7 of 2025 ("DISAGREEING ACTION, TABLED FOR CAL., SEN.").
 
 - **Older years left at the governor's desk, settled (2026-11-30):** 2018: SB 105 (Special Act 18-1) and SB 206 (Public Act 18-43, unsigned), from the governor's Bill Notifications (by hand). states/ct/light.py's settle(), kept in states/ct/light_outcomes_<session>.json (states/light_settle.py; states/LIGHT.md).
+- **Constitutional amendments: the second adoption (2026-12-02).** A first adoption's title is "RESOLUTION PROPOSING ..."
+  or "AMENDING ..."; the next Legislature's, after a first adoption by a majority but less than three-fourths, is
+  "RESOLUTION APPROVING A STATE CONSTITUTIONAL AMENDMENT TO ..." (HJ 1 of 2023, no-excuse absentee voting: adopted by the
+  House 2023-05-10 and the Senate 2023-05-30, "Resolution Act" 1 in bill_info, "TRANSMITTED TO SECRETARY OF THE STATE"),
+  which `is_amendment()` missed, so 2022-26 showed no amendment sent to the voters. Now read: HJ 1 of 2023 at stage 3,
+  `amendmentFinal` true (its history has no "3/4" line), "Goes to the voters" in 2024; its Senate twin SJ 29 (the same
+  title, never on the floor) is a record of its own. 2023: 33 amendments (31 before). No other amendment passed both
+  houses in 2022-26 (the files' histories; 2022's HJ 114, the first adoption of the same question, stops at its House
+  calendar in our copy). Voters' result: Question 1 of November 5, 2024 passed (about 58% yes, per the Senate Democrats'
+  releases); not entered: the Secretary of the State's results site (electionhistory.ct.gov) draws its numbers with
+  scripts this download can't read, and no official statement of vote was found. Enter it in
+  states/ct/ballot_results.json ("2023:HJ1") once read there.
