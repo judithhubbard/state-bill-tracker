@@ -1,0 +1,44 @@
+name: Accuracy check (a few states)
+
+# The daily accuracy check runs in publish.yml with the 10:50 UTC data checks (tools/accuracy_check.py). This runs it
+# alone, for a few states, on GitHub's runners (some legislatures' servers answer GitHub and not the owner's computer):
+#   gh workflow run accuracy.yml -f states="ct tx ak mt"
+# It reads the live site and each legislature's own record, at the state's own pace. No saved downloads are restored, so
+# readers that compare a saved file (the LegiScan states' master lists) have nothing to compare here.
+on:
+  workflow_dispatch:
+    inputs:
+      states:
+        description: "State codes, space-separated (\"ct tx\")"
+        type: string
+        required: true
+      sample:
+        description: "Bills a state (empty: the daily check's 8)"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Check bills against each legislature's own record
+        env:
+          STATES: ${{ inputs.states }}
+          SAMPLE: ${{ inputs.sample }}
+          NYSENATE_API_KEY: ${{ secrets.NYSENATE_API_KEY }}
+          UTAH_API_TOKEN: ${{ secrets.UTAH_API_TOKEN }}
+          INDIANA_API_KEY: ${{ secrets.INDIANA_API_KEY }}
+          KANSAS_API_KEY: ${{ secrets.KANSAS_API_KEY }}
+          DC_LIMS_KEY: ${{ secrets.DC_LIMS_KEY }}
+          VT_API_KEY: ${{ secrets.VT_API_KEY }}
+          CONGRESS_API_KEY: ${{ secrets.CONGRESS_API_KEY }}
+          GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
+        run: python3 tools/accuracy_check.py --states "$STATES" ${SAMPLE:+--sample "$SAMPLE"} --verbose
