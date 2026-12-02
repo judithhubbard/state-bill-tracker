@@ -416,6 +416,49 @@ def agendas():
     print(f"agendas: {len(out)} bills on {len(links)} agendas", flush=True)
 
 
+# The House's Third Reading Calendar (states/floorcal.py): one fixed PDF rewritten each legislative day,
+# /wp-content/uploads/sessioninfo/agenda/hcal3PrinterFriendly.pdf (robots.txt bars only /committee-calendar/action~* and
+# /wp-admin/): "HOUSE THIRD READING CALENDAR / 81st LEGISLATIVE DAY   April 02, 2026", then each measure opening a line
+# ("S 1254   Redman(3)   by HEALTH AND WELFARE COMMITTEE -", "H 83aaS", "HJR 4"). The Senate's (scal3...) answered 404
+# on 2026-12-02: its address is unknown.
+THIRD = "/wp-content/uploads/sessioninfo/agenda/hcal3PrinterFriendly.pdf"
+
+
+def third_reading_bills(text):
+    """(day, [bills]) of the calendar's text, or (None, [])."""
+    m = re.search(r"THIRD READING CALENDAR.*?(\w+ \d{1,2}, \d{4})", text or "", re.S)
+    if not m:
+        return None, []
+    try:
+        day = datetime.strptime(m.group(1), "%B %d, %Y").date().isoformat()
+    except ValueError:
+        return None, []
+    out = []
+    for k, n in re.findall(r"^(H|S|HJR|SJR)\s+(\d+)", text[m.end():], re.M):
+        if f"{k}{int(n)}" not in out:
+            out.append(f"{k}{int(n)}")
+    return day, out
+
+
+def third_reading():
+    """January to April, one request a run: the House's Third Reading Calendar, into data/id/<year>/floor.json {day:
+    [bills]} (a reading replaces that day's; days past are dropped)."""
+    if not 1 <= TODAY.month <= 4:
+        return
+    body = request(THIRD, "House third reading calendar", binary=True)
+    if not body or body is NOT_MODIFIED or not body.startswith(b"%PDF"):
+        return
+    day, bills = third_reading_bills(pdf_text(body) or "")
+    folder = os.path.join(DATA, str(YEAR))
+    os.makedirs(folder, exist_ok=True)
+    path = os.path.join(folder, "floor.json")
+    have = {d: b for d, b in (load(path, {}) or {}).items() if d >= TODAY.isoformat()}
+    if day and day >= TODAY.isoformat():
+        have[day] = bills
+    save(have, path)
+    print(f"House third reading calendar: {day}: {len(bills)} bills", flush=True)
+
+
 def texts_module():
     """states/id/texts.py, loaded by its path (this file runs as a script)."""
     import importlib.util
@@ -600,6 +643,12 @@ def main():
                 raise
             except Exception as e:  # never let the agendas stop the bills
                 print(f"agendas: failed ({type(e).__name__}: {e}); the last copy is kept", flush=True)
+            try:
+                third_reading()
+            except Refused:
+                raise
+            except Exception as e:  # never holds Idaho back
+                print(f"third reading calendar: failed ({type(e).__name__}: {e}); the last copy is kept", flush=True)
         for year in years:  # the current year first
             if out_of_time():
                 break

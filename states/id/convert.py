@@ -1016,13 +1016,26 @@ def agendas(session):
     try:
         data = json.load(open(os.path.join(folder(session), "agendas.json"), encoding="utf-8"))
     except (OSError, ValueError):
-        return {}
+        data = {}
     today = date.today().isoformat()
     out = {}
     for bill, meets in data.items():
         keep = [m for m in meets if m[1][:10] >= today]
         if keep:
             out[bill] = sorted(keep, key=lambda m: m[1])
+    # The House's Third Reading Calendar (fetch.py's third_reading(), floor.json {day: [bills]}): "listed" (bills are often
+    # held a day by unanimous consent: about 7 of 23 voted the day listed, the survey's one archived day). Measured:
+    # states/id/NOTES.md.
+    from states import floorcal
+    since = floorcal.since(P.TIMEZONE)
+    try:
+        cal = json.load(open(os.path.join(folder(session), "floor.json"), encoding="utf-8"))
+    except (OSError, ValueError):
+        cal = {}
+    for day, bills in cal.items():
+        if day >= since:
+            for b in bills:
+                floorcal.add(out, b, floorcal.entry("House", f"{day}T00:00:00", listed=True))
     return out
 
 

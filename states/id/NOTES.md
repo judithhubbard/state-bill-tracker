@@ -94,3 +94,12 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   Governor ..." and before "Sincerely"; the letterhead's footer dropped, bullets kept as "• " lines. The current year's page
   is read daily to June, then weekly; earlier years monthly. 2023 3 letters (H 133, H 314, S 1194), 2024 2 of 2, 2025 1 of 1
   (H 482's line-item veto has no letter on the page), 2026 4 of 4.
+- **House third reading calendar (2026-12-02; fetch.py's `third_reading()`, convert.py's `agendas()`).** The House's
+  Third Reading Calendar is one fixed PDF rewritten each legislative day,
+  legislature.idaho.gov/wp-content/uploads/sessioninfo/agenda/hcal3PrinterFriendly.pdf (robots.txt bars only
+  /committee-calendar/action~* and /wp-admin/): "HOUSE THIRD READING CALENDAR / 81st LEGISLATIVE DAY   April 02, 2026",
+  then each measure opening a line ("S 1254   Redman(3)   by HEALTH AND WELFARE COMMITTEE -"). January to April, one
+  request a run, into data/id/<year>/floor.json {day: [bills]}; every bill on it is "listed" for its day (bills are often
+  held a day by unanimous consent: the survey's one archived day, March 19, 2025, had about 7 of 23 voted that day). The
+  copy still posted on 2026-12-02 (April 2, 2026, the session's last calendar) had 2 bills, both voted that day. The
+  Senate's calendar answered 404 at the analogous address (scal3PrinterFriendly.pdf): not read.
