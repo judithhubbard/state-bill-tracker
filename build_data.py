@@ -1842,6 +1842,11 @@ def similar_bills(recs, k=8, floor=0.35):
         top = dict(sorted(v.items(), key=lambda x: -x[1])[:30])
         norm = math.sqrt(sum(x * x for x in top.values())) or 1
         vecs.append({t: x / norm for t, x in top.items()})
+    def whole(i, j):
+        """Two records' cosine over all their words, those only one bill uses included (short records only)."""
+        a, b = ({t: (1 + math.log(c)) * math.log(n / df[t]) for t, c in docs[x].items()} for x in (i, j))
+        norm = math.sqrt(sum(x * x for x in a.values()) * sum(x * x for x in b.values())) or 1
+        return sum(x * b.get(t, 0) for t, x in a.items()) / norm
     skip = [narrow_bill(r) or bool(r.get("shell")) for r in recs]  # (placeholder bills say nothing: Illinois's, Oklahoma's)
     index = defaultdict(list)
     for i, v in enumerate(vecs):
@@ -1859,9 +1864,21 @@ def similar_bills(recs, k=8, floor=0.35):
             for j, y in index.get(t, ()):
                 if j != i:
                     score[j] += x * y
+        # The vectors leave out words only one bill uses, which hardly matters in a long text and decides a short one
+        # (a title of a few words, no summary of its own): Vermont's PR 3 ("Declaration of Rights; right to collectively
+        # bargain") and PR 4 ("... government for the people; equality of rights") scored 90 on "constitutional",
+        # "declaration" and "rights", and showed as "nearly the same". When either record has fewer than SHORT_WORDS
+        # words, 70 or more ("nearly the same") also takes 0.70 counting every word of both; otherwise the pair stays
+        # listed, at 69. Records with real text are unchanged.
+        for j in score:
+            if score[j] >= 0.695 and min(len(docs[i]), len(docs[j])) < SHORT_WORDS and whole(i, j) < 0.70:
+                score[j] = 0.69
         best = sorted(((sc, j) for j, sc in score.items() if sc >= floor), reverse=True)[:k]
         out.append([[j, round(sc * 100)] for sc, j in best])
     return out
+
+
+SHORT_WORDS = 8  # similar_bills(): a record with fewer different words than this is too short to call nearly the same
 
 
 def topic_ring(loaded):
