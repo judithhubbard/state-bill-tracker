@@ -140,3 +140,15 @@ the next line when the label stands alone, carried on while a list of several ("
 "and" or a line ends with a comma, "and", "St." or "Rep."; the "COMMITTEE / ATTENDANCE REPORT" and "Meeting / held on"
 headings and dates may break across lines. Checked on 160 journals of 2023-26: 299 reports read the same, 24 changed, each
 now ending at the right member; data_check mi: 0.0% not tied to a seat.
+- **Veto messages (2026-12-02):** from the journals journals.py already keeps (no downloads of their own):
+  `veto_messages()` finds "The following veto message from the Governor was received and read:" (House), the Senate's
+  "Veto Message / ... the following message from the Governor was received:" and the budget's "The following line items
+  veto message ...", takes the bills from the letter's first paragraph ("Today, I am vetoing Enrolled House Bills 4191,
+  4192, 4193, and 4194. Because the session ... will not become law (1963 Const. Art. VI, sec. 33).", left out as it
+  only names them) and the reasons to "Respectfully," / "Sincerely,". convert.py's `veto_memo()`: a whole veto's on the
+  vetoed bill (or a law over it), a line-item letter on the law. 2023-24: 13 of 23 vetoes (HB 4191-4194, 5164, 5165,
+  5571-5573, 5575, 5576, 5827, SB 976, all of 2025-01-17) plus HB 4437's line-item letter (FY 2024 budget). Missing: the
+  9 bills of 2023-24 the House presented on 2026-07-10 after the court case and the governor vetoed that day (HB 4177,
+  4665-4667, 4900, 4901, 5817, 5818, 6058): their status lines point to "House journal 57, page 1" of 2026-07-14, which
+  is in neither folder's journals (2025-2026's journal 57 has only an executive order); and HB 5190 (a pocket veto, no
+  letter). SB 747 of 2024 (items vetoed): the Senate journal prints only the signing notice. 2025-26: no vetoes yet.

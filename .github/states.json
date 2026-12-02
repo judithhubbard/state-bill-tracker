@@ -52,7 +52,7 @@
     "data/wa"
    ],
    "minutes": 40,
-   "run": "python3 states/wa/fetch.py"
+   "run": "(command -v pdftotext >/dev/null || sudo apt-get install -y -qq poppler-utils >/dev/null); python3 states/wa/fetch.py"
   },
   {
    "name": "Connecticut",
@@ -418,7 +418,7 @@
     "data/hi"
    ],
    "minutes": 30,
-   "run": "(command -v pdftotext >/dev/null || sudo apt-get install -y -qq poppler-utils >/dev/null); python3 states/openstates_bulk.py hi && python3 states/hi/fetch.py && (python3 states/hi/capitol.py || true) && python3 states/hi/contacts.py",
+   "run": "(command -v pdftotext >/dev/null || sudo apt-get install -y -qq poppler-utils >/dev/null); python3 states/openstates_bulk.py hi && python3 states/hi/fetch.py && (python3 states/hi/capitol.py || true) && (python3 states/hi/vetoes.py || true) && python3 states/hi/contacts.py",
    "note": "Open States: the first copy from its bulk files (states/hi/bulk.json), then the API (OPENSTATES_API_KEY) for changes, at most 110 requests a day so Arizona keeps the rest of the free tier's 250. capitol.py reads the Legislature's own pages on data.capitol.hawaii.gov (its IT's permission, 2026-12-01) from 2027 on, at most 15 minutes a run; each year switches to it once its copy is whole, Open States kept as the fallback (states/hi/NOTES.md). contacts.py builds the contacts after it."
   },
   {

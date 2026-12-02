@@ -330,3 +330,79 @@ def parse(data, session):
             out["committee"].append(v)
     _PARSED[session] = out
     return out
+
+
+# ---- The governor's veto messages ----------------------------------------------------------------------------------
+# Each house's journal prints the governor's letter when it arrives: "The following veto message from the Governor was
+# received and read:" (House), "Veto Message / ... the following message from the Governor was received:" (Senate), and
+# for a budget signed with items struck "The following line items veto message from the Governor ...". The letter's
+# first paragraph names the bills ("Today, I am vetoing Enrolled House Bills 4191, 4192, 4193, and 4194. Because the
+# session at which these bills were passed has finally adjourned, my disapproval means they will not become law (1963
+# Const. Art. VI, sec. 33).") and is left out; the reasons run to "Respectfully," or "Sincerely,". One letter covering
+# several bills is printed once a bill. Read from the journals fetch() already keeps: no downloads of its own.
+_VETO_HEAD = re.compile(r"(?i)the following\s+(line items\s+)?(?:veto\s+)?message from the Governor (?:was|were) received[^\n]*\n")
+_VETO_END = re.compile(r"(?im)^\s*(?:Respectfully|Sincerely)\b|^The (?:message|bill) was (?:referred|returned)|^The following\b")
+_VETO_BILLS = re.compile(r"(?i)Enrolled (House|Senate) Bills? (?:No\.\s*)?(\d{1,4}(?:(?:,\s*(?:and\s+)?|\s+and\s+)\d{1,4})*)")
+_MONTH = (r"(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, \d{4}")
+
+
+def _paras(lines):
+    """A letter's lines -> paragraphs: one a line when the page wrote each paragraph on one line (most do), else the
+    lines joined up to one that ends a sentence well short of the usual width."""
+    lines = [x.strip() for x in lines if x.strip()]
+    lens = sorted(len(x) for x in lines)
+    if not lens:
+        return []
+    if lens[len(lens) // 2] > 120:
+        # (The Senate's pages break a few paragraphs mid-sentence: "... has finally" / "adjourned, my disapproval ...")
+        out = []
+        for x in lines:
+            if out and not re.search(r"[.:!?)\u201d\"]$", out[-1]):
+                out[-1] += " " + x
+            else:
+                out.append(x)
+        return [re.sub(r"\s+", " ", x) for x in out]
+    width = lens[int(len(lens) * 0.8)]
+    out, cur = [], []
+    for x in lines:
+        cur.append(x)
+        if len(x) < width * 0.8 and re.search(r"[.:!?”\"]$", x):
+            out.append(" ".join(cur))
+            cur = []
+    if cur:
+        out.append(" ".join(cur))
+    return [re.sub(r"\s+", " ", p) for p in out]
+
+
+def veto_messages(data, session):
+    """{"HB4191": {"day", "kind": "absolute" | "line-item", "paras": [...], "journal"}} from a session's journals."""
+    from datetime import datetime
+    out = {}
+    for house, day, path in journal_files(data, session):
+        with gzip.open(path, "rt", encoding="utf-8", errors="replace") as f:
+            t = f.read()
+        if "message from the Governor" not in t:
+            continue
+        for m in _VETO_HEAD.finditer(t):
+            rest = t[m.end():m.end() + 30000]
+            first = re.search(r"(?i)\bToday,? I (?:am vetoing|was proud to sign)\b", rest[:1500])
+            if not first or (not m.group(1) and "vetoing" not in first.group(0)):
+                continue
+            body = rest[first.start():]
+            end = _VETO_END.search(body)
+            body = body[:end.start()] if end else body[:8000]
+            paras = _paras(body.split("\n"))
+            bills = _VETO_BILLS.search(paras[0]) if paras else None
+            if not bills:
+                continue
+            letter = "HB" if bills.group(1).lower() == "house" else "SB"
+            kind = "line-item" if m.group(1) else "absolute"
+            # The opening only names the bills and the rule; the reasons follow it.
+            if kind == "absolute" and len(paras) > 1 and re.search(r"(?i)I am vetoing Enrolled", paras[0]):
+                paras = paras[1:]
+            d = re.search(_MONTH, rest[:first.start() + 200])
+            when = datetime.strptime(d.group(0), "%B %d, %Y").date().isoformat() if d else day
+            for n in re.findall(r"\d+", bills.group(2)):
+                out.setdefault(f"{letter}{int(n)}", {"day": when, "kind": kind, "paras": paras,
+                                                     "journal": os.path.basename(path)[:-7]})
+    return out
