@@ -192,7 +192,9 @@ def chapter_lists():
     {"read": ..., "chapters": {"HB2001": 118}, "disposition": {"HB2022": "Failed in House on Final Passage"}}. Two
     requests a month. (The final dispositions, 2026-12-01: Open States' records have no concurrence, reconsideration or
     conference lines, and convert.py's `settle_differ()` reads from these which bills ended passed by both houses in
-    different versions. A copy read before then, without them, is read again.)"""
+    different versions. A copy read before then, without them, is read again.) And each bill's substitution partner
+    ("subst", 2026-12-02: the list's SubstBill and SubstBill2, the identical bill of the other house substituted for it on
+    third reading), for convert.py's twins(); a copy without them is read again once.)"""
     from states import window as W
     for year, sid in sorted(sessions(W.first_year()).items()):
         if year >= FIRST:
@@ -200,7 +202,7 @@ def chapter_lists():
         path = os.path.join(ROOT, str(year), "chapters.json")
         saved = load(path, {})
         # (2023's list answered 500 three times on 2026-11-30: a failure is tried again a day later, not every run.)
-        if (age(saved.get("read")) < 30 * 86400 and "disposition" in saved) or age(saved.get("tried")) < 86400:
+        if (age(saved.get("read")) < 30 * 86400 and "disposition" in saved and "subst" in saved) or age(saved.get("tried")) < 86400:
             continue
         got = call(f"Bill/?sessionId={sid}")
         if isinstance(got, dict) and got.get("ListItems"):
@@ -208,7 +210,9 @@ def chapter_lists():
                   if KEEP.match(x.get("Number") or "") and str(x.get("ChapterNumber") or "").strip().isdigit()}
             disp = {x["Number"]: x["FinalDisposition"].strip() for x in got["ListItems"]
                     if KEEP.match(x.get("Number") or "") and (x.get("FinalDisposition") or "").strip()}
-            save(path, {"read": now(), "chapters": ch, "disposition": disp})
+            subst = {x["Number"]: sorted({x.get("SubstBill") or "", x.get("SubstBill2") or ""} - {"", x["Number"]})
+                     for x in got["ListItems"] if KEEP.match(x.get("Number") or "")}
+            save(path, {"read": now(), "chapters": ch, "disposition": disp, "subst": {k: v for k, v in subst.items() if v}})
             print(f"{year}: {len(ch)} chapter numbers and {len(disp)} final dispositions from the bill list", flush=True)
         else:
             save(path, {**saved, "tried": now()})

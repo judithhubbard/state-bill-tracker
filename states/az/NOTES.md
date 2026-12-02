@@ -265,3 +265,23 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   2026-12-01 (the owner's reply asks about pace, terms, and fetching the listed document files faster). One request was
   made to list its operations after that offer. Nothing more until credentials and an answer arrive; then agendas,
   summaries and bill texts move to it from the 120-second crawl (states/az/azleg.py, summaries_step()).
+
+- **Identical House and Senate bills as one record (2026-12-02):** Arizona's members often file the same bill in both
+  houses, and the Legislature's own record names a pair when one house passes the other's in place of its own: a house
+  may substitute the other house's identical bill for its own on third reading. apps.azleg.gov's bill list carries both
+  numbers on both bills (`SubstBill`, `SubstBill2`), and the one that stops says "Substituted House Bill on Third Reading".
+  `twins()` in convert.py joins those pairs with states/twins.py's `pair_up()` (both ways, one partner each, then
+  `choose()`: never two that reached the governor with different results). No text is compared: www.azleg.gov's texts
+  are at its 120-second crawl delay, spent on agendas and summaries, and a substitution is itself the Legislature saying
+  the two are the same bill at that point. 2025-26 read it from the session's list.json; 2023-24 (Open States' copies)
+  from `subst`, which fetch_azleg.py's `chapter_lists()` now keeps beside the chapters and dispositions (a copy without it
+  is read again once: two list requests, made here on 2026-12-02). A substitution whose two titles share almost nothing
+  (twins.py's `alike()` under 0.4) is left apart: HB 2826 of 2023 (health boards' continuation, signed) was substituted
+  for SB 1075 (the optometry board's alone) after a committee amended SB 1075 to match; as filed they weren't the same
+  proposal. Mirror budget bills join only where the record shows one substituted for the other (the feed bills of
+  2023, 2024 and 2026: SB 1720-1735 / HB 2810-2825 of 2023, HB 4138-4169 / SB 1831-1862 of 2026).
+  - Pairs (GitHub's copy, 2026-12-02): 2023 36, 2024 22, 2025 5, 2026 52 (115). Every one read: the same short title (the
+    House's and Senate's drafting differs only in a period or word order, "Mandatory rounding method; cash transactions"),
+    same subject; the one that went on is the lead (stage 5 or 6), the other stopped when substituted (stage 0-2). E.g. HB
+    2677 / SB 1734 of 2024 (repeal of the 1864 abortion ban, signed), SB 1171 / HB 2383 of 2023 (conformity with the
+    internal revenue code), HCR 2018 / SCR 1002 of 2024 (a constitutional amendment). None both became law or both vetoed.

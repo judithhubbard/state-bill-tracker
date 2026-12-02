@@ -646,8 +646,45 @@ def load_session(session):
         elif p in leads:
             texts[p] = leads[p]
     json.dump(texts, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
+    recs, index = twins(session, recs, index)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
+
+
+# ---- Identical House and Senate bills as one record (2026-12-02, as Florida's substitutions: states/twins.py's pair_up()).
+# Arizona's members often file the same bill in both houses, and the Legislature's record names the pair when one house
+# passes the other's in place of its own: a house may substitute an identical bill of the other house for its own on
+# third reading (the bill list's SubstBill and SubstBill2, the two numbers, on both bills; FinalDisposition "Substituted
+# House Bill on Third Reading" on the one that stops). Only those pairs are joined: the record names them, so no text is
+# compared (www.azleg.gov's texts are at its 120-second crawl delay, spent on agendas and summaries). A strike-everything
+# amendment can't make two different bills a pair: they are the same bill when one is substituted for the other. The
+# budget's feed bills, filed in both houses, are joined only where one was substituted. 2025-26 from the session's own
+# list (fetch_azleg.py); 2023-24, Open States' copies, from the list's "subst" kept beside its chapters.
+def substitutions(session):
+    """Bill number -> the numbers the Legislature's bill list names as substituted for it, or it for them."""
+    base = os.path.join(P.DATA, "azleg_api", str(session))
+    try:
+        got = json.load(open(os.path.join(base, "chapters.json"))).get("subst")
+        if got is not None:
+            return got
+    except (OSError, ValueError):
+        pass
+    try:
+        return {x["Number"]: sorted({x.get("SubstBill") or "", x.get("SubstBill2") or ""} - {"", x["Number"]})
+                for x in json.load(open(os.path.join(base, "list.json")))}
+    except (OSError, ValueError, KeyError):
+        return {}
+
+
+def twins(session, recs, index):
+    """(A substitution whose two bills' titles share almost nothing is left apart: HB 2826 of 2023, the health boards'
+    continuation, was substituted for SB 1075, the optometry board's alone, after a committee amended SB 1075 to match;
+    the two proposals as filed weren't the same.)"""
+    from states import twins as TW
+    words = TW.words_of(recs, index)
+    links = {p: [q for q in qs if q in index and TW.alike(words[p], words[q]) >= TW.UNLIKE]
+             for p, qs in substitutions(session).items() if qs and p in index}
+    return TW.pair_up("az", session, links, recs, index)
 
 
 def agendas(session):
