@@ -13,6 +13,12 @@ The sections are kept in data/ak/<first year>/leads.json by bill and version (it
 ever; the lead is worked out from them each run, so a change to its rules needs no download. At most `minutes` a
 run, five seconds apart (the documents server answered 429 to requests a second apart), the current Legislature first,
 the bills acted on latest first. Writes data/ak/texts_<first year>.json for build_data.py's bill_texts().
+
+Beside each bill's sections, "full": a hash of its whole text as introduced (`full_hash()`: from its title, '"An Act
+...', on; the heading with its number, house, sponsors and dates left out, and the numbers and drafting codes on each page
+counted as one word), for convert.py's twins(), which joins a House and a Senate bill only when their texts are the same in
+full (2026-12-02). Once the Legislature's bills are read, the possible twins (bills whose title as introduced exactly one
+bill of the other house shares) that were read before the hash was kept are read again for it.
 Usage: python3 states/ak/billtext.py [first year] [minutes]
 """
 import html, json, os, re, sys, time, urllib.request
@@ -20,6 +26,7 @@ import html, json, os, re, sys, time, urllib.request
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from states import billtext_lead as L
 from states.ak import convert as C, profile as P
+from states.twins import page_hash
 
 AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
 PAUSE = 5
@@ -82,6 +89,38 @@ def sections(page):
     return L.split(runs, cite, MARK), title
 
 
+def full_hash(page):
+    """The bill's whole text as introduced, hashed (states/twins.py's page_hash()), from its title on: a twin's heading
+    differs (its number, house, sponsors, dates), and so may each page's running heads ("HB0053a", "HB 53", the drafting
+    code "34-GH1052\\A"), which count as one word."""
+    lines = lines_of(page)
+    k = next((i for i, l in enumerate(lines) if re.search(r'"\s*(?:An Act|Proposing)\b', l)), None)
+    if k is None:
+        return None
+    t = " ".join(lines[k:]).replace(U_ON, "").replace(U_OFF, "")
+    t = re.sub(r"\b\d{2}-[A-Z]{2,5}\d{2,5}\\[A-Z]+(?:\.[A-Z]+)?", " ", t)  # the drafting code
+    t = re.sub(r"\b(?:C?S{0,2}|[HS]CS\s*)?[HS](?:J?R|B)\s*0*\d+[a-z]?\b", " bill ", t, flags=re.I)
+    return page_hash(t)
+
+
+def possible_twins(first):
+    """Bills whose title as introduced (spacing, case and punctuation aside) exactly one bill of the other house of the
+    same kind shares, and no other bill: the ones convert.py's twins() can join."""
+    by = {}
+    bills = os.path.join(folder(first), "bills")
+    for f in os.listdir(bills) if os.path.isdir(bills) else []:
+        try:
+            rec = json.load(open(os.path.join(bills, f)))
+        except (OSError, ValueError):
+            continue
+        vers = sorted(rec.get("Versions") or [], key=lambda v: v.get("VersionLetter") or "")
+        key = C.number(rec)
+        title = re.sub(r"[^a-z0-9]", "", (vers[0].get("Title") or "").lower()) if vers else ""
+        if key and title:
+            by.setdefault((key[1], title), []).append(key)
+    return {p for ps in by.values() if len(ps) == 2 and {ps[0][0], ps[1][0]} == {"H", "S"} for p in ps}
+
+
 def folder(first):
     return os.path.join(P.DATA, str(first))
 
@@ -127,6 +166,9 @@ def main(first, minutes=10):
         cache = {}
     want = wanted(first)
     todo = [w for w in want if cache.get(w[0], {}).get("version") != w[1]]
+    if not todo:  # (then the possible twins read before the hash was kept)
+        twins = possible_twins(first)
+        todo = [w for w in want if w[0] in twins and "full" not in cache.get(w[0], {})]
     read = 0
     for bill, version, url in todo:
         if time.time() > until:
@@ -136,7 +178,7 @@ def main(first, minutes=10):
         if not page or "<pre" not in page:
             continue
         secs, title = sections(page)
-        cache[bill] = {"version": version, "sections": L.compact(secs)}
+        cache[bill] = {"version": version, "sections": L.compact(secs), "full": full_hash(page)}
         read += 1
         if read % 25 == 0:
             save(path, cache)

@@ -324,7 +324,7 @@ def load_session(session):
     parties = _PARTIES.setdefault(session, {})
     files = glob.glob(os.path.join(folder(session), "bills", "*.json"))
     fetched = datetime.fromtimestamp(max(os.path.getmtime(f) for f in files), ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M")
-    recs, index = [], {}
+    recs, index, meta = [], {}, {}
     order = lambda f: (os.path.basename(f)[0], len(re.sub(r"\d", "", os.path.basename(f))), int(re.sub(r"\D", "", os.path.basename(f)) or 0))
     for f in sorted(files, key=order):
         b = json.load(open(f))
@@ -688,12 +688,49 @@ def load_session(session):
         }
         index[p] = len(recs)
         recs.append(rec)
+        norm = lambda t: re.sub(r"[^a-z0-9]", "", text(t).lower())
+        meta[p] = {"title": norm(b.get("FullTitle")), "budget": rec["budget"], "both": stage >= 3,
+                   "changed": bool(re.search(r"\b[HS]?C?S{1,2}\s*[HS]|\bAM\b|\(", text(b.get("BillName"))))}
+    recs, index = twins(session, recs, index, meta)
     # No "What it does": the only plain-language account is each sponsor's statement, an advocate's case for the bill as
     # introduced (HB 57 of 2025's is about phones in classrooms; the law became the education funding bill), with
     # letterheads and staff contacts mixed in. The official title (the summary) says what the bill touches.
     veto_messages(session, recs)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
+
+
+# ---- Identical House and Senate bills as one record (2026-12-02, as Michigan's: states/twins.py's same_words()). Many of
+# Alaska's bills are filed in both houses: the governor's, by request, through each house's Rules Committee (HB 49 and
+# SB 48 of 2023, the carbon offset program), and members' companions. BASIS names no companion. A pair is one House and
+# one Senate bill whose texts as introduced are the same in full (billtext.py's "full": a hash of the whole text from its
+# title on, its heading left out), the only two of the Legislature that are, introduced within 60 days of each other;
+# their full titles the same now, or neither changed since (no committee or sponsor substitute, no floor amendment: the
+# bill's name, "CSHB 61(JUD) AM", says so); never two that both passed both houses when either was changed on the way; no
+# appropriation bills (the governor files the operating, capital and supplemental budgets in both houses, and each
+# house's becomes its own budget); then choose()'s rules (never two that reached the governor with different results).
+def twins(session, recs, index, meta):
+    from states import twins as TW
+    try:
+        leads = json.load(open(os.path.join(folder(session), "leads.json")))
+    except (OSError, ValueError):
+        leads = {}
+    words = TW.words_of(recs, index)
+    texts = {p: (None if m["budget"] else (leads.get(p) or {}).get("full")) for p, m in meta.items()}
+
+    def check(h, s):
+        a, b = meta[h], meta[s]
+        if a["both"] and b["both"] and (a["changed"] or b["changed"]):
+            return False
+        return a["title"] == b["title"] or not (a["changed"] or b["changed"])
+    recs, index = TW.same_words("ak", session, recs, index, texts, check=check)
+    st = TW.STATS.setdefault(("ak", session), {})
+    st["hashed"] = sum(1 for p in meta if (leads.get(p) or {}).get("full"))
+    unlike = [f"{r['nums'][0]}/{r['nums'][1]}" for r in recs if len(r["nums"]) == 2
+              and TW.alike(words[r["nums"][0]], words[r["nums"][1]]) < TW.UNLIKE_LOOK]
+    if unlike:
+        st["unlike"] = f"{len(unlike)}, e.g. {', '.join(unlike[:4])}"
+    return recs, index
 
 
 def veto_messages(session, recs):
