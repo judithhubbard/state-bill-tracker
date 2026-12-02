@@ -26,9 +26,9 @@ TABLES = ["BILL", "BILL_HISTORY", "BILL_VERSION", "BILL_VERSION_AUTHORS", "BILL_
           "LOCATION_CODE", "VETO_MESSAGE"]
 
 
-def save(url, stamp):
+def save(url, stamp, z=None):
     """Read the tables and veto messages out of one zip into the folder of the session it holds."""
-    z = Zip(url)
+    z = z or Zip(url)
     got = z.read([f"{t}_TBL.dat" for t in TABLES])
     # The session it holds: the newest one its bill table names (a daily zip around a new session's first day, in
     # December of an even year, may hold both; the converter keeps each session's own bills).
@@ -62,6 +62,7 @@ def main():
     days = [(head(f"{BASE}/pubinfo_daily_{d}.zip"), d) for d in ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")]
     days = [(parsedate_to_datetime(h[1]), d) for h, d in days if h]
     daily_session = None
+    moved_on = False
     if days:
         when, day = max(days)
         url, stamp = f"{BASE}/pubinfo_daily_{day}.zip", when.isoformat()
@@ -70,7 +71,15 @@ def main():
         if hit:
             print(f"{url.rsplit('/', 1)[1]}: unchanged since {stamp}")
         else:
-            daily_session = save(url, stamp)
+            z = Zip(url)
+            if "BILL_TBL.dat" in z.files:
+                daily_session = save(url, stamp, z)
+            else:
+                # The new Legislature's first daily zips (pubinfo_daily_Tue.zip of 2026-12-02: 1.3 MB, only the motion,
+                # agenda and legislator tables) have no bills yet: the daily zip has moved on from the session before,
+                # whose own zip has its last days.
+                moved_on = True
+                print(f"{url.rsplit('/', 1)[1]} ({stamp}): no bill table yet ({', '.join(sorted(z.files)) or 'empty'})")
     # Each session's own zip: finished sessions once, and the current one if the daily zip has moved on.
     for session in range(FIRST, CURRENT + 3, 2):
         if session == daily_session:
@@ -78,13 +87,16 @@ def main():
         # A copy from the daily zip stays current until the daily zip moves on to the next session (in December
         # of an even year); then this session's own zip has its final days.
         k = had(session)
-        if k and "daily" in k["source"] and not daily_session:
+        if k and "daily" in k["source"] and not daily_session and not moved_on:
             continue
         h = head(f"{BASE}/pubinfo_{session}.zip")
         if not h:
             continue
         stamp = parsedate_to_datetime(h[1]).isoformat()
         if k and (session < CURRENT or k["modified"] == stamp):
+            continue
+        # (Not a session zip older than the daily copy kept.)
+        if k and "daily" in k["source"] and parsedate_to_datetime(h[1]) <= datetime.fromisoformat(k["modified"]):
             continue
         save(f"{BASE}/pubinfo_{session}.zip", stamp)
     # Bill texts not read yet (a session saved before texts were read, or files that didn't match last time), from
