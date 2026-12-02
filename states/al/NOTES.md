@@ -117,3 +117,31 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   but ALISON put that number on HR 134 (a resolution), the same kind of slip.
 
 - **Bills about one place (2026-12-01, states/places.py):** local bills whose title names no place take the county the Legislature's subject names ("Henry County"; the record's `placeField`, `field_places()`): 10 more of 2024-26, all read (HB 428 of 2024, SB 347 of 2025's Class 1 mayor's salary, subject "Jefferson County"). A city the title names wins when it reaches into another county (Birmingham: Jefferson and Shelby). Left: 25, mostly "Class 2 municipalities" with "Counties & Municipalities" as the subject.
+
+- **ALISON moved to alaleg.gov; its GraphQL endpoint refuses programs (found 2026-12-02 by the accuracy check's reader).**
+  Between GitHub's runs of 2026-12-01 22:55 UTC (the last request answered) and 2026-12-02 00:55 UTC (every request
+  "HTTP 308"), the Legislature replaced ALISON with a new site, https://alaleg.gov/ (also beta.alaleg.gov; CMS at
+  cms.alaleg.gov). Every alison.legislature.state.al.us address now answers "308 Permanent Redirect" to the same path on
+  alaleg.gov (nginx). What answers there (checked from this computer, a handful of requests, User-Agent statebilltracker.org):
+  - Pages: 200. No robots.txt (/robots.txt is the site's HTML page); each page says `<meta name="robots" content="all">`
+    (the build's NEXT_PUBLIC_ROBOTS "all").
+  - https://alaleg.gov/graphql (and beta.alaleg.gov/graphql): **403 with an empty body from nginx**, for GET and for a
+    plain POST of `{ __typename }`, while the site's pages answer 200 from the same connection. Not a Cloudflare/WAF
+    challenge (no challenge page, no cf- headers): an access rule on the endpoint. The site's own page scripts (Next.js,
+    urql) still post to https://alaleg.gov/graphql (the page config's NEXT_PUBLIC_FE_GRAPHQL_URL), with
+    `credentials: "include"` and a header `x-requested-with: XMLHttpRequest`; the site also has a Microsoft (Azure AD)
+    login for staff. We did not send the browser's header or cookies to get past the 403 (that would be working around
+    the rule; a test of it was refused here on that ground). gql.api.alison.legislature.state.al.us (the old API host)
+    answers "Cannot GET /" (404) and was not tried further for the same reason.
+  - The bills themselves aren't in the pages' HTML (the bill search fills in from the endpoint in the browser), so there's
+    no page to read instead.
+  - Effect: nothing lost yet. 2023-26 are finished and fully read (data/al/<year>/state.json "finished"), so the runs ask
+    only for members, committees and agendas, which keep their last copies. The first 2027 download (session opens March 2,
+    2027; prefiled bills from about January) would get nothing. Until 2026-12-02 fetch.py retried a 308 as a passing
+    failure and the job stayed green; now a redirect stops the run as "refused, moved to <address>" and a refused run exits
+    1, so the Download step fails, last_checked isn't renewed, and check_site.py's freshness() reports Alabama after two
+    days (the page's "the daily update is behind" notice shows too, from then).
+  - Asked: websupport@al-legislature.gov (the site's Support page: "For technical support please contact ...") for
+    permission and the endpoint's address for programs, or another feed: drafted 2026-12-02, not sent (notes/data-requests.md).
+    When an answer allows it: change ENDPOINT in fetch.py (and tools/accuracy/al.py), and check the queries' field names
+    still answer (the new site may have renamed some), then a full run of 2026 to compare with the saved copy.

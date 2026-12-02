@@ -180,6 +180,10 @@ def gql(query, label, variables=None):
             FAILS[f"HTTP {e.code}"] += 1
             if e.code in (401, 403, 429):
                 raise Refused(f"{label}: HTTP {e.code}")
+            # A redirect means the endpoint moved (2026-12-02: 308 to https://alaleg.gov/graphql, which answers 403):
+            # stop and say where, rather than retry it as a passing failure (NOTES.md).
+            if 300 <= e.code < 400:
+                raise Refused(f"{label}: HTTP {e.code}, moved to {e.headers.get('Location') or '?'}")
         except Exception as e:
             LAST[0] = time.time()
             FAILS[type(e).__name__] += 1
@@ -789,6 +793,10 @@ def main():
             f.write(" ".join(missing) + "\n")
     elif os.path.exists(MARKER):
         os.remove(MARKER)
+    # A refusal fails the Download step (everything read is saved first), so the copy isn't marked checked and
+    # check_site.py's freshness() reports it, instead of a refused server looking like a quiet run.
+    if refused:
+        sys.exit(1)
 
 
 if __name__ == "__main__":
