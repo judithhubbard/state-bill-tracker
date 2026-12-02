@@ -467,6 +467,8 @@ def load_session(session):
         index[p] = len(recs)
         recs.append(rec)
     veto_messages(session, recs)
+    from states.ar import summaries  # "What it does": the BLR's book, else a lead from the bill's text (billtext.py)
+    summaries.write_texts(session)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
 

@@ -81,3 +81,25 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   read once into data/ar/vetoes/<slug>.json. convert.py's veto_messages() puts the letter (salutation and "Sincerely"
   left out) on the bill of the letter's year: 2023 3 of 3 vetoes plus HB 1176's line item, 2025 3 of 3 plus HB 1265's.
   Governor Hutchinson's letters (to 2022) aren't on the site.
+- **What it does from the bill's text (2026-12-02, the owner: "What it does" for bills with no summary).** No one
+  summarizes an Arkansas bill before it's an act: the bill pages carry the text, amendments, votes and, for a few tax
+  bills, DFA's fiscal impact tables; the BLR's book (above) covers general acts only. So states/ar/billtext.py quotes the
+  bill (states/billtext_lead.py, no AI) for House and Senate bills the book doesn't cover, appropriations left out: 2025,
+  615 bills (of 1,652; 848 have the book's summary); 2023, 542; the fiscal sessions 5 and 3. The text is each bill's
+  current PDF (Bills/<2025R>/Public/<HB1500>.pdf, the file the bill page links), from the BLR's file server fetch.py
+  already reads, re-read only when the folder listing's time or size for it changes; at the end of each run, at most 12
+  minutes (about 70-250 PDFs: the server sometimes stalls a request; a first copy of about 1,150 takes a few runs).
+  The PDFs' text layer has no underlining or strike-through (drawn as lines: HB 1500 of 2025 reads "(a) The the
+  property", one struck, one added), so an amended section's text is never quoted: only sections that add law ("is
+  amended to add an additional section ...", each statute it adds on its own, catchlines and definitions left out) and
+  uncodified ones ("DO NOT CODIFY. Legislative findings and intent.": "The General Assembly intends to ..."); a lead that
+  only repeats the subtitle, rules boilerplate and "This section does not ..." are left out. Label "From the bill's text
+  as introduced" (or "as amended" for an engrossed text): "its statement of intent and the opening of its new sections".
+  Read locally 2026-12-02 (387 of 2025's 615): 230 leads, 59%, so about 365 of 615 in 2025 and "What it does" on about
+  73% of 2025's bills (from 51%). The rest only amend existing sections. A sample of 15 (scratchpad arsample.py, seed
+  77) read: all the bill's own words; 13 say what the bill does (HB 1535: "a person who commits rape, § 5-14-103, upon
+  conviction is subject to an enhanced sentence of chemical castration by medroxyprogesterone acetate treatment ...";
+  HB 1822: "Compensation for overtime is exempt from the income tax levied under this chapter."), SB 395's "This section
+  does not restrict ..." (now left out) and HB 1722's catchline run into its text (now taken off) didn't. Kept in
+  data/ar/<biennium>/<session>/leads.json (sections, not leads) and bills_listing.json; texts_<year>.json is written
+  by summaries.write_texts() (book first, then leads) from the download and the converter.

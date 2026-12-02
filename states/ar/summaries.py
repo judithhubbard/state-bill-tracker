@@ -142,12 +142,18 @@ def save(path, data):
 
 
 def write_texts(year):
-    kept = load(os.path.join(DATA, str(biennium(year)), f"general_summary_{year}.json"))
-    if not kept or not kept.get("bills"):
+    """texts_<year>.json: the book's summary of each act, and for the other bills a lead quoted from the bill's text
+    (states/ar/billtext.py: bills the book doesn't cover, appropriations left out). Written by the download (here and
+    billtext.run()) and by the converter, so a build that reuses a session's records still finds it."""
+    from states.ar import billtext
+    kept = load(os.path.join(DATA, str(biennium(year)), f"general_summary_{year}.json")) or {}
+    out = {n: {"statement": "\n".join(p), "label": LABEL} for n, p in sorted((kept.get("bills") or {}).items())}
+    want = billtext.wanted(year)
+    out.update({n: v for n, v in sorted(billtext.entries(year, want).items()) if n in want and n not in out})
+    if not out:
         return 0
-    save(os.path.join(DATA, f"texts_{year}.json"),
-         {n: {"statement": "\n".join(p), "label": LABEL} for n, p in sorted(kept["bills"].items())})
-    return len(kept["bills"])
+    save(os.path.join(DATA, f"texts_{year}.json"), out)
+    return len(out)
 
 
 def book_url(request, year):
