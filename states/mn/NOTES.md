@@ -155,3 +155,12 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 - **Veto letter (2026-12-02):** the one veto of 2023-26, HF 2369 of 2023 (chapter 65, rideshare drivers), copied by hand from
   the Legislative Reference Library's veto archive (www.leg.mn.gov/archive/vetoes/2023veto_ch65.pdf, the governor's
   letter to the Speaker) into states/mn/vetoes_by_hand.json, read by states/letters.py's by_hand(). No veto in 2024-26.
+- **House floor calendar (2026-12-02; convert.py's `floor_lines()`, read by `agendas()` through states/floorcal.py's
+  `named()`).** The revisor's House action lists already downloaded carry "House rule 1.21, placed on Calendar for the Day"
+  with the day in ACTION_DESCRIPTION ("Monday, March 17, 2025"), dated (from the journal) 1-4 days before in most cases
+  (2025-26: 195 of 226; 31 the same day). The bill's latest such day is a vote set for that day unless a later line takes
+  it off (re-referred, returned, laid on the table). Measured on every line: a third reading or passage in the House that
+  day 83.6% in 2025-26 (226 lines), 85.5% in 2023-24 (200; 90.0% within 2 days); any House step that day 96.5-96.9%.
+  Replayed with FLOOR_TODAY=2025-03-12: 22 bills (March 12 and 13). The Senate writes no such line (its Calendar and General
+  Orders pages, www.mnsenate.gov/orders/, aren't read). Check in January 2027 how soon the journal's line reaches the
+  revisor's data.

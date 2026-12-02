@@ -1348,6 +1348,39 @@ def agendas(session):
         keep = [m for m in meets if m[1][:10] >= today]
         if keep:
             out[bill] = keep
+    from states import floorcal
+    since, cut = floorcal.since(P.TIMEZONE), floorcal.replay()
+    for bill, lines in floor_lines(session).items():
+        floorcal.named(out, bill, lines, since, cut)
+    return out
+
+
+# Floor calendars (states/floorcal.py): the House's lines "House rule 1.21, placed on Calendar for the Day" name the day
+# in ACTION_DESCRIPTION ("Monday, March 17, 2025"), mostly 1-4 days ahead (from the journal). A vote set for that day,
+# unless a later line takes the bill off (re-referred, returned, laid on the table). The Senate writes no such line.
+# Measured: states/mn/NOTES.md.
+FLOOR_OFF = re.compile(r"(?:Re-?)?referred|Returned to|Laid on table|Withdrawn|Recalled", re.I)
+
+
+def floor_lines(session):
+    """{bill: [(line's day, house, floor day or "", off, text)]} for floorcal.named(), from each number's own lists."""
+    out = {}
+    for n, r in bills(session).items():
+        rows = []
+        for k, acts in (r.get("ACTIONS") or {}).items():
+            h = LIST_HOUSE.get(k)
+            if not h:
+                continue
+            for a in sorted(acts if isinstance(acts, list) else [acts], key=lambda a: int(a.get("ACTION_NUMBER") or 0)):
+                t, d = text(a.get("ACTION_TEXT")), day(a.get("ACTION_DATE"))
+                if not d:
+                    continue
+                floor = ""
+                if re.match(r"House rule 1\.21, placed on Calendar for the Day", t):
+                    floor = long_date(re.sub(r"^[A-Za-z]+,\s*", "", text(a.get("ACTION_DESCRIPTION"))))
+                rows.append((d, HOUSE[h], floor, not floor and bool(FLOOR_OFF.match(t)), t))
+        if any(x[2] for x in rows):
+            out[n] = sorted(rows, key=lambda x: x[0])
     return out
 
 
