@@ -26,6 +26,7 @@ function drawSankey(odds, fate, cfate, o) {
   const tIn = (v) => (v ? Math.max(v * k, 2) : 0);
   const branches = [];  // {x0, s0: its top at the step, t: its width, xe: the next column, where it reaches the ribbon, n}
   let lowest = 0;       // the lowest point of everything drawn above the ribbon
+  const labelEnd = [];  // each exit's label's right end (estimated: about 6.3 units a bold character, 5.7 a plain one)
   // When there were vetoes, the veto is a step of its own: two narrower columns after "Passed both houses".
   const over = n("overridden"), allVetoes = vetoed + over, signed = law - over;
   const xs = [0, 1, 2, 3, 4].map((i) => 6 + i * 196);
@@ -57,17 +58,23 @@ function drawSankey(odds, fate, cfate, o) {
     g += band(xs[i] + nodeW, top, top + h(N[i + 1]), xs[i + 1], top, top + h(N[i + 1]), "sk-go");
     // On each band: the share of the bills at this step that went this way.
     const ti = tIn(IN[i]), out = N[i] - N[i + 1] - IN[i], ex = xs[i + 1];
-    labels += split(xs[i] + nodeW + 6, h(N[i + 1]), pct(N[i + 1], N[i]), pct(out, N[i]));
+    const s0 = top + h(N[i + 1]) + h(out);  // where its omnibus branch leaves, under the exit's band
+    {
+      // The shares at the split; the exit's is kept off the green branch under it (just below where it leaves).
+      const y1 = top + Math.max(h(N[i + 1]) / 2 + 4, 12);
+      let y2 = Math.max(top + h(N[i + 1]) + 16, y1 + 15);
+      if (ti && ti < 13 && y2 > s0 - 2 && y2 - 11 < s0 + ti) y2 = s0 + ti + 11;  // (the text's box is about 11 high)
+      labels += `<text class="sk-p" x="${xs[i] + nodeW + 6}" y="${y1}">${pct(N[i + 1], N[i])}</text><text class="sk-p" x="${xs[i] + nodeW + 6}" y="${y2}">${pct(out, N[i])}</text>`;
+    }
     exitTop = top + h(N[i + 1]) + gap;
     bottom = Math.max(bottom, exitTop + Math.max(h(out), i === 0 && cfate ? 137 : 50));
     lowest = Math.max(lowest, exitTop + h(out), exitTop + (i === 0 && cfate ? 137 : 45));
     g += band(xs[i] + nodeW, top + h(N[i + 1]), top + h(N[i + 1]) + h(out), ex, exitTop, exitTop + h(out), "sk-out");
     if (ti) {
-      const s0 = top + h(N[i + 1]) + h(out);
-      branches.push({ x0: xs[i] + nodeW, s0, t: ti, xe: ex, n: IN[i] });
-      // Its share, as on the other bands: under the exit's, where the branch leaves.
-      const yl = Math.max(s0 + Math.max(ti / 2 + 4, 12), top + h(N[i + 1]) + 16 + 15 + 13);
-      labels += `<text class="sk-p" x="${xs[i] + nodeW + 6}" y="${yl}">${pct(IN[i], N[i])}</text>`;
+      // (The grey exit band's own curve, so a later branch can run along just under it: band() with these ends.)
+      branches.push({ x0: xs[i] + nodeW, s0, t: ti, xe: ex, n: IN[i], i, eb: exitTop + h(out) });
+      // Its share, as on the other bands, where the band is thick enough to hold it (else the ending carries the number).
+      if (ti >= 13) labels += `<text class="sk-p" x="${xs[i] + nodeW + 6}" y="${s0 + ti / 2 + 4}">${pct(IN[i], N[i])}</text>`;
     }
     const [name, key] = EXITS[i];
     if (i === 0 && cfate && !exits) {
@@ -78,11 +85,13 @@ function drawSankey(odds, fate, cfate, o) {
       let y = exitTop;
       PARTS.forEach(([pk, , cls]) => { const hh = h(out) * ((cfate[pk] || [0])[0] / tot); g += `<rect class="${cls}" x="${ex}" y="${y}" width="${nodeW}" height="${hh}"/>`; y += hh; });
       labels += label(ex + nodeW + 8, exitTop + 11, [named(name, key), `${num(out)} · ${pct(out)} of bills`]);
+      labelEnd[i] = ex + nodeW + 8 + Math.max(name.length * 6.3, `${num(out)} · ${pct(out)} of bills`.length * 5.7, 280);
       labels += PARTS.map(([pk, pl, cls], j) => { const [cn, , claw] = cfate[pk] || [0, 0, 0];
         return `<rect class="${cls}" x="${ex + nodeW + 8}" y="${exitTop + 50 + j * 17}" width="9" height="9"/><text class="sk-l" x="${ex + nodeW + 22}" y="${exitTop + 58 + j * 17}">${pl} ${cn && cn / tot < 0.005 ? `(${num(cn)} bills)` : pct(cn, tot)}</text>`; }).join("");
     } else {
       g += `<rect class="sk-exit" x="${ex}" y="${exitTop}" width="${nodeW}" height="${h(out)}"/>`;
       labels += label(ex + nodeW + 8, exitTop + 11, [named(name, key), `${num(out)} · ${pct(out)} of bills`]);
+      labelEnd[i] = ex + nodeW + 8 + Math.max(name.length * 6.3, `${num(out)} · ${pct(out)} of bills`.length * 5.7);
     }
   }
   // Passed both houses: signed, or vetoed. A veto is a step of its own (the governor said no); from it, the legislature
@@ -125,9 +134,27 @@ function drawSankey(odds, fate, cfate, o) {
     // on top; then they run level into the ending's block.
     const tt = branches.reduce((a, b) => a + b.t, 0), rb = Math.max(lowest + 10, top + h(N[0]) + 10) + tt;
     let y1 = rb, rib = "";
-    branches.forEach((b) => {
+    const lerp = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
+    // A band whose top edge is the given cubic segments ([[p0, c1, c2, p3], ...]) and whose bottom edge is t below it.
+    const bandOf = (segs, t) => {
+      const top_ = segs.map(([a, b, c, d], j) => `${j ? "" : `M${a[0]},${a[1]} `}C${b[0]},${b[1]} ${c[0]},${c[1]} ${d[0]},${d[1]}`).join(" ");
+      const back = segs.slice().reverse().map(([a, b, c, d]) => `C${c[0]},${c[1] + t} ${b[0]},${b[1] + t} ${a[0]},${a[1] + t}`).join(" ");
+      const last = segs[segs.length - 1][3];
+      return `<path d="${top_} L${last[0]},${last[1] + t} ${back} Z"/>`;
+    };
+    branches.forEach((b, j) => {
       const p = y1 - b.t;
-      rib += band(b.x0, b.s0, b.s0 + b.t, b.xe, p, p + b.t, "") + `<rect x="${b.xe}" y="${p}" width="${lawX - b.xe}" height="${b.t}"/>`;
+      const past = j && labelEnd[b.i - 1] ? labelEnd[b.i - 1] + 8 : 0;  // the previous exit's label, to run past
+      if (past && past < b.xe - 4) {
+        // Along under the grey exit band (its own curve, cut where it passes the label) ...
+        const m = (b.x0 + b.xe) / 2, P = [[b.x0, b.s0], [m, b.s0], [m, b.eb], [b.xe, b.eb]];
+        let lo = 0, hi = 1;
+        for (let k = 0; k < 40; k++) { const u = (lo + hi) / 2, x = (1 - u) ** 3 * P[0][0] + 3 * (1 - u) ** 2 * u * P[1][0] + 3 * (1 - u) * u * u * P[2][0] + u ** 3 * P[3][0]; if (x < past) lo = u; else hi = u; }
+        const u = lo, a = lerp(P[0], P[1], u), bb = lerp(P[1], P[2], u), c = lerp(P[2], P[3], u), d = lerp(a, bb, u), e = lerp(bb, c, u), f = lerp(d, e, u);
+        // ... then down onto the top of the ribbon, past the exit's own block and under its label.
+        const xl = b.xe + 46, cm = (f[0] + xl) / 2, slope = (e[1] - d[1]) / ((e[0] - d[0]) || 1);  // (leaving along the curve it was on: no kink)
+        rib += bandOf([[P[0], a, d, f], [f, [cm, f[1] + slope * (cm - f[0])], [cm, p], [xl, p]]], b.t) + `<rect x="${xl}" y="${p}" width="${lawX - xl}" height="${b.t}"/>`;
+      } else rib += band(b.x0, b.s0, b.s0 + b.t, b.xe, p, p + b.t, "") + `<rect x="${b.xe}" y="${p}" width="${lawX - b.xe}" height="${b.t}"/>`;
       y1 = p;
     });
     // (One group with one opacity, so where the parts meet there is no seam or darker overlap.)
