@@ -19,21 +19,24 @@ in docs/hosting.md's launch checklist.
      GOATCOUNTER_TOKEN secret added 2026-12-02 (the accuracy check samples the most-starred bills first). Done 2026-12-02: Virginia's carried-over bills,
      Missouri's "Voted Do Pass", Congress from the Congress.gov API, NY and CA downloads (failing since Dec 1-2);
      Alabama's GraphQL moved to alaleg.gov (403): request sent 2026-12-02, waiting.
-  2. Twin bills joined: Massachusetts done 2026-12-02 (30 pairs of 2025-26 now, about 390 once billtext.py has
-     re-read the possible twins for their whole-text hashes, 50/50 read; 2023-24 after; check the counts then), Illinois 2026-12-01; next Michigan, North Carolina, Alaska, Ohio, Arizona, California, Vermont.
-  3. Constitutional amendments tracked where the legislature refers them but our data has none (CO, CT, MA, MI, MT, RI, VT, AK). Done 2026-12-02 (CO, VT added; CT fixed; the others had them, none passed): see below.
+  2. Twin bills joined. Done 2026-12-02: MA, MI, NC, AK, OH, AZ, CA, VT (by full-text hashes or the state's own
+     substitution records; most fill in as GitHub reads the texts: check the counts in a week). Left: the other states
+     without pairs (see docs/features.md's twins paragraph).
+  3. Constitutional amendments: done 2026-12-02 (CO, VT added; CT fixed; AK, MA, MI, MT, RI already tracked, none sent to
+     voters in 2023-26). Connecticut's 2024 Question 1 result: the owner reads electionhistory.ct.gov's figure (scripts).
   4. November's certified ballot results entered (Dec 8 and 15).
   **During sessions (January-May):**
-  5. Floor calendars ("comes up for a vote soon"), most populous states that publish them readably first (37 states lack them; surveyed 2026-12-02: notes/floor-calendars-survey.md, 16 from data already downloaded).
+  5. Floor calendars (notes/floor-calendars-survey.md, 2026-12-02): being built for FL, NY Assembly, GA House, NC House,
+     IN, TN, MN House, LA House, KY, RI, HI, NH Senate, AK, MD, then CO (/agenda/floor/, the owner's decision) and TX
+     (/tlodocs/, the owner's explicit yes). Texas courtesy message optional. Left for the owner: Arizona (add calendars to
+     the pending credentials request), Illinois (blocked, low value). Then the other ~17 that need a new reader.
   6. Committee votes by member where published (20 states lack them).
-  7. "What it does" for Arkansas, Mississippi and Oklahoma.
+  7. "What it does": done 2026-12-02 for Arkansas (bill text, 51% -> ~73% of 2025) and Oklahoma (staff summaries via
+     LegiScan, ~53% of non-law bills, arriving through about March); Mississippi measured again and left out.
   **Not deferred to summer (the owner, 2026-12-02: do these now, ranked by value; California's text matches being wired):**
-  8. Governor's veto reasons (notes/veto-reasons-survey.md). Done 2026-12-02: VA (but 45 May vetoes: LIS API key
-     requested 2026-12-02), OK, KS, NV, WV, MI, HI, WA, MD, NM's two scans (most fill in with the next downloads; check
-     the counts then). Being built: CO from the journals on content.leg.colorado.gov (the owner approved), TX 2023's 21
-     (one-time exception, the owner). Asked 2026-12-02, waiting: FL House Clerk, RI Governor's Office, TN follow-up.
-     Next: ME (legislature's calendars), AK (try from GitHub), OH (OCR), FL Senate bills, VT, NE, ND, ID, AR; by hand:
-     MN, PA, DE, IN. (Missouri and Nevada counts checked: no vetoes missing.)
+  8. Governor's veto reasons: done 2026-12-02 in 25 states (notes/veto-reasons-survey.md). Waiting: FL House bills (Clerk),
+     RI (Governor's Office), TN (follow-up), VA's 45 May vetoes (LIS API key), Indiana's one letter. Nebraska's reader
+     was written untested: read its first GitHub results (python3 states/ne/vetoes.py).
   9. Older years' summaries; bills that became law inside larger ones by comparing texts: California wired 2026-12-02
      (15 bills of 2023-24, 20 of 2025-26 "Passed as part of ..."; fill in over a day of downloads; budget mirrors left out).
 - **In progress 2026-12-02:** the bill panel's asks at the President's or governor's step (notes/override-odds.md:
