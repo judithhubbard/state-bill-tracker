@@ -232,5 +232,14 @@ const STATE = {
     "Legislative Management": "The House Legislative Management Committee handles the Legislature's own operations.",
   },
   moneyCommittees: { S: "Ways and Means", H: "Finance" },
+  // ?money=b (tracker.html's fundStep(), 2026-12-02): the governor's budget comes out in December (to verify before going
+  // live: HRS ch. 37); the House passes the budget bill first, the Senate amends it, a conference settles it (the days
+  // come from the budget bill: states/hi/money.py).
+  fundCal: {
+    prepFrom: "09-01",
+    govDue: (y) => `${y - 1}-12-15`,
+    govWhen: "in December",
+    final: "A conference committee of the two houses settles the final budget, usually in late April.",
+  },
   secondCommittee: "Bills that spend money go to Ways and Means (Senate) or Finance (House) last.",
 };

@@ -172,6 +172,9 @@ def page(session, p):
         "title": strip_tags(title.group(1)) if title else "", "digest": digest_text,
         "hearings": hearings, "rows": rows,
         "exempt": "DECLARED EXEMPT" in region(s, "Declared Exempt?"),
+        # The Fiscal Analysis Division's fiscal note line, printed on the bill (2026-12-02, notes/fiscal-signals-survey.md):
+        # "Effect on the State: Yes." / "No." / "Contains Appropriation (not) included in Executive Budget."
+        "fiscal": (re.search(r"Effect on the State:\s*([^<.]+)", region(s, "Fiscal Notes")) or [None, ""])[1].strip(),
     }
     return _PAGES[key]
 
@@ -489,7 +492,7 @@ def record(session, p, row, lst):
     origin = "A" if p.startswith("A") else "S"
     other = "S" if origin == "A" else "A"
     pg = page(session, p) or {"summary": row.get("summary") or "", "intro": "", "primary": [], "cosponsors": [], "title": row.get("title") or "",
-                              "digest": "", "hearings": [], "rows": [], "exempt": False}
+                              "digest": "", "hearings": [], "rows": [], "exempt": False, "fiscal": ""}
     summary_line = pg["summary"] or row.get("summary") or ""
     long_title = pg["title"] or row.get("title") or ""
     amendment = is_amendment(p, summary_line)
@@ -852,6 +855,13 @@ def record(session, p, row, lst):
             rec["lapsed"] = True
     if not page(session, p):
         rec["missing"] = True
+    # The money signals (2026-12-02, states/nv/money.py): the fiscal note's "Effect on the State", the day of the Fiscal
+    # Analysis Division's "Notice of eligibility for exemption" (the bill may affect the budget, so the committee deadlines
+    # don't bind it), and the money committee (Ways and Means, Finance) it reached in each house after another committee.
+    money_c = {"A": "Ways and Means", "S": "Finance"}
+    elig = next((d for d, t in pg["rows"] if "Notice of eligibility for exemption" in t), "")
+    went = sorted({h for i, (h, c) in enumerate(refs) if c == money_c[h] and any(h2 == h and c2 != c for h2, c2 in refs[:i])})
+    rec["fiscal"] = [pg.get("fiscal") or "", elig, went]
     return rec, what
 
 

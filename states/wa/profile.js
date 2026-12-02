@@ -207,5 +207,14 @@ const STATE = {
   },
   commNotes: {},
   moneyCommittees: { S: "Ways & Means", H: "Appropriations" },
+  // ?money=b (tracker.html's fundStep(), 2026-12-02): the governor's budget is due in December (RCW 43.88.060; to verify
+  // before going live); each house passes its own, then the two settle the final one (each document's day, and which
+  // budgets name a bill: states/wa/budget.py, states/wa/money.py).
+  fundCal: {
+    prepFrom: "09-01",
+    govDue: (y) => `${y - 1}-12-20`,
+    govWhen: "in December",
+    final: "The two houses settle the final budget before the session ends.",
+  },
   secondCommittee: "Bills that cost money also go to Appropriations (House) or Ways & Means (Senate); tax bills to Finance in the House. Then every bill goes to the Rules Committee, which decides which reach the floor.",
 };

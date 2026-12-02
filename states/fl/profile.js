@@ -220,5 +220,14 @@ const STATE = {
     "Claim Bills Special Master": "Claim bills (\"Relief of ...\") ask the Legislature to pay someone the state or a local government harmed, beyond what the law otherwise allows; a special master hears each one first.",
   },
   moneyCommittees: { S: "Appropriations", H: "Budget" },
+  // ?money=b (tracker.html's fundStep(), 2026-12-02): the budget's calendar. The governor's recommended budget is due at
+  // least 30 days before the session (s. 216.162, F.S.; to verify before going live); each house passes its own General
+  // Appropriations Act and a conference settles the final one (the days come from the bills: states/fl/money.py).
+  fundCal: {
+    prepFrom: "10-01",
+    govDue: (y) => STATE.plusDays(STATE.opens(y), -30),
+    govWhen: "at least 30 days before the session",
+    final: "A conference of the two houses settles the final budget, usually in the session's last weeks.",
+  },
   secondCommittee: "Bills that spend money go to an appropriations or budget committee as well.",
 };

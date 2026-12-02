@@ -22,6 +22,7 @@ import gzip, json, os, re
 from collections import Counter, defaultdict
 
 from .convert import read_session, veto_text
+from . import route as R
 
 # A veto message saying the bill's cost isn't in the budget (above).
 NOT_BUDGETED = re.compile(r"financial plan|budget process|budget negotiations|outside (?:of )?the budget|unbudgeted"
@@ -80,8 +81,22 @@ def money_facts(recs, session=None):
                     comm = None
                 elif LEFT.match(t) or t.startswith("PASSED"):
                     comm = None
+    bills = by_bill(recs, (ib := in_budget(recs)), earlier(recs, session, budget, ib))
+    # Each bill's money signal by house (states/ny/route.py; the early money line, tracker.html's moneyAhead()), and
+    # whether a law sets up something that needs money to start ("p": a program, fund, grant, credit, reimbursement or
+    # state aid by its title or summary's opening, notes/ny-money-routing.md's Part 3).
+    for i, sig in R.bill_signals(recs).items():
+        bills.setdefault(str(i), {})["s"] = sig
+    for i, r in enumerate(recs):
+        if r["stage"] == 5 and not r.get("budget") and STARTS.search(f"{r['title']} {(r['summary'] or '')[:200]}"):
+            bills.setdefault(str(i), {})["p"] = 1
     return {"budget": budget, "after": {y: v for y, v in after.items() if v[1] >= 100}, "vetoCost": veto_cost(session),
-            "bills": by_bill(recs, (ib := in_budget(recs)), earlier(recs, session, budget, ib))}
+            "bills": bills, "route": R.route_facts(session) if session else {}}
+
+
+# A law that sets up something that needs money in a budget to start (notes/ny-money-routing.md, Part 3: about 111 laws of
+# 2023-26 by their title or summary's opening).
+STARTS = re.compile(r"\b(?:establish|creat)\w*\b[^.;]{0,80}\b(?:program|fund|grants?|tax credit|reimbursement|state aid)\b", re.I)
 
 
 def by_bill(recs, enacted, early):

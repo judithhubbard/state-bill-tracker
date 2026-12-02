@@ -59,6 +59,7 @@ from states import twins as TW
 
 HOUSE = {"S": "Senate", "H": "House"}
 OTHER = {"S": "H", "H": "S"}
+MONEY_COMM = {"S": "Ways and Means", "H": "Finance"}
 ORG = {"upper": "S", "lower": "H"}
 KEEP = re.compile(r"(HB|SB)\d+$")
 CURRENT = P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)
@@ -373,6 +374,7 @@ def record(session, key, b, parties):
     where, place, comm = origin, "desk", None
     queue = {"S": [], "H": []}
     refs, first_ref = [], None
+    named = {}  # house -> [money committee, the day a referral named it behind another]
     reported = set()
     held_first = False
     finals = set()  # houses passing it on final reading of the current text
@@ -512,6 +514,11 @@ def record(session, key, b, parties):
                             refs.append((hh, c))
                 if first_ref is None and hh == origin:
                     first_ref = groups[0][0]
+                # The money committee (House Finance, Senate Ways and Means: "Referred to HLT, CPC, FIN") named behind a
+                # policy committee (2026-12-02, notes/fiscal-signals-survey.md; rec["moneyRef"]).
+                mc = MONEY_COMM[hh]
+                if hh not in named and mc not in groups[0] and any(mc in g for g in groups[1:]):
+                    named[hh] = [mc, d]
                 steps.append((d, hh, f"REFERRED TO {groups[0][0].upper()}", "ref"))
                 if len(groups[0]) > 1:
                     steps.append((d, hh, f"Heard jointly with the {' and '.join(groups[0][1:])} Committee", "joint"))
@@ -823,6 +830,10 @@ def record(session, key, b, parties):
     }
     if stage == 5 and not rec["keyDates"][5]:
         rec["keyDates"][5] = rec["last"]
+    # [house, money committee, day named, reached it (reported, deferred or now in it), still on the list] (states/hi/money.py).
+    rec["moneyRef"] = [[h_, c, d_, (h_, c) in reported or (comm_now == c and where == h_)
+                        or any(s[1] == h_ and re.search(rf"\b[Tt]he {re.escape(c)} Committee\b", s[2]) for s in steps),
+                        any(c in g for g in queue[h_])] for h_, (c, d_) in named.items()]
     return rec
 
 

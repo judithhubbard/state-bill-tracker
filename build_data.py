@@ -17,7 +17,7 @@ Usage: python3 build_data.py            builds every session found in data/
                                         states/<state>/; its data is in the profile's DATA
                                         folder and its pages go in site/<state>/
 """
-import base64, contextlib, glob, gzip, hashlib, importlib, json, os, re, sys
+import base64, contextlib, glob, gzip, hashlib, importlib, inspect, json, os, re, sys
 from fetch_contacts import committee_key, name_key, senate_url
 from collections import Counter, defaultdict
 from stages import STAGE_LABEL, rank, unsigned, has_signature
@@ -2592,7 +2592,7 @@ ROW_COLS = {2: [], 3: [], 10: -1, 12: 0, 15: -1, 16: -1, 21: "", 25: "", 27: ""}
 # ... and in the shards only:
 DETAIL_COLS = {1: "summary", 14: "lawCode", 22: "votes", 26: "similar", 28: "vetoNote"}
 DETAIL_EMPTY = {"summary": "", "lawCode": "", "votes": [], "similar": [], "vetoNote": 0}
-STATS_TOP = ("insights", "profiles", "peers", "govRecord", "vetoMsgs")
+STATS_TOP = ("insights", "profiles", "peers", "govRecord", "vetoMsgs", "moneyRoute")
 NET_TOP = ("network", "networkSince")
 # A towns list this big (Congress's 35,000 places) waits; small ones are needed for the sidebar's town picker.
 BIG_TOWNS = 500_000
@@ -3425,7 +3425,14 @@ def compute(prev=None):
             # The money step's facts, where a state has them (states/<st>/money.py, 2026-11-30): New York's budget
             # calendar, California's suspense file (tracker.html's budgetStep(), suspenseStep(), aheadLine()).
             if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "states", STATE, "money.py")):
-                data["moneyFacts"] = importlib.import_module(f"states.{STATE}.money").money_facts(recs, session)
+                mf = importlib.import_module(f"states.{STATE}.money").money_facts
+                # (The finished sessions' records, for the measured rates: 2026-12-02, money_facts(..., past=).)
+                kw = {"past": {s_: done[s_][0] for s_ in done if s_ < session}} if "past" in inspect.signature(mf).parameters else {}
+                data["moneyFacts"] = mf(recs, session, **kw)
+                # Rates measured on finished sessions (the early money line: tracker.html's moneyAhead()) go in the stats
+                # part, which an opened bill's odds line reads.
+                if "route" in data["moneyFacts"]:
+                    data["moneyRoute"] = data["moneyFacts"].pop("route")
             data["legislators"] = legislators(session)
             # Seats the profile marks vacant (VACANT): "Find your legislators" says "Senate District 35: vacant".
             if getattr(P, "VACANT", None):

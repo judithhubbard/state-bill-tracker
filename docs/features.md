@@ -357,6 +357,21 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   legislators asked to file one, then "A budget amendment for this bill was filed: Item 282 #5h, $600,000, by Del. ...",
   each money committee's budget and the final budget, with the chairs, your legislators and the amendment's patron
   (`moneyRows()`' "patron"; season "amend" keeps the bill's own committee rows); states/va/NOTES.md.
+  **The money step ahead, and "To pass it" / "To fund it" (2026-12-02, the owner approved; a mock behind `?money=b`, not
+  live until she has seen it):** tracker.html's `moneyAhead()` (grey lines after the step's odds) and `fundStep()` (the
+  funding rows), and taGroups() putting the rows in two groups with a small heading each (funding first until the budget
+  passes). New York (states/ny/route.py, rates from the finished sessions' raw bills in the stats part as
+  `DATA.moneyRoute`; each bill's signal in its shard, money.py's bills "s"): "Of bills like this ⓘ that got out of the
+  Assembly Education Committee in 2017–24, 9 in 10 went to Ways and Means next, where most bills wait for the budget."
+  (shown 15 points or more from the house's average, the Senate's only January to May and in its own words), the other
+  house's version in its money committee, and the timeline ("97% did so after it, most in June"); funding rows are
+  budgetStep()'s seasons (January–February: "put it on your list of budget priorities"); a law that sets up a program
+  ("p") gets "Laws that set up a program need money in the budget to start" in budget season. Florida and Hawaii: the
+  referral naming the money committee behind a policy one (convert.py's `moneyRef`), "It's also referred to the ... ,
+  where bills that cost money are weighed." with the measured share that got there. Nevada: the fiscal note line and the
+  "Notice of eligibility for exemption" (convert.py's `fiscal`). Washington: the governor's, each house's and the final
+  budget's provisos naming a bill (states/wa/budget.py, a few PDFs a year from fiscal.wa.gov and lawfilesext). Each
+  state's calendar: `STATE.fundCal`; days from its budget bills (states/money_common.py's budget_days()).
 - **Acting on omnibus bills (2026-11-30, the owner):** where bills become law inside a committee's omnibus bill, the panel
   says so and asks for it, for both sides. Measured from laws only (build_data.py's `omnibus_comms()`, in the stats part as
   `insights.omnibus`): a committee counts when 5 or more bills waiting in it became law inside a law that went through it in

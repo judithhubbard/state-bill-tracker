@@ -236,5 +236,19 @@ const STATE = {
     "Revenue and Economic Development": "The Senate's Revenue and Economic Development Committee also takes economic development bills; in the Assembly, Commerce and Labor or Government Affairs often does.",
   },
   moneyCommittees: { S: "Finance", A: "Ways and Means" },
+  // ?money=b (tracker.html's fundStep(), 2026-12-02): a budget every two years, for the odd year's session. The governor's
+  // Executive Budget is due 14 days before the session (NRS 353.230; to verify before going live); the Assembly Ways and
+  // Means and Senate Finance Committees go through it together and close it in May; both houses pass the Appropriations
+  // and Authorized Expenditures Acts at the session's end (the days come from those bills: states/nv/money.py).
+  fundCal: {
+    prepFrom: "10-01",
+    oddYears: true,
+    govDue: (y) => STATE.plusDays(STATE.opens(y), -14),
+    govWhen: "in mid-January",
+    houses: { note: "The Assembly Ways and Means and Senate Finance Committees go through the governor's budget together and close it in May.",
+      reps: ["urge the money committees to include money for it", "urge the money committees to leave it out"],
+      chair: ["include money for it in the budget", "leave it out of the budget"] },
+    final: "Both houses pass the budget at the session's end.",
+  },
   secondCommittee: "Bills that cost money go on to the Assembly Ways and Means or Senate Finance Committee after their policy committee.",
 };
