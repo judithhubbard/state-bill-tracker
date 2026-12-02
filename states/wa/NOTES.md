@@ -110,3 +110,16 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   which died in Rules). Six files: HB 2081, 2109, 2111, 2113, 2117, 2124 of 2023-24. `read_bill()` drops the initiatives'
   versions, history lines and roll calls: 2023-24's laws 848 -> 846 (I-2081 and I-2113 were counted as HB laws).
   Found when HB 2081 paired with its companion SB 5968 and shared no words with it.
+- **Veto messages (2026-12-02):** `states/wa/vetoes.py` (run by fetch.py after main(), never holding it back): the
+  governor's veto archive (governor.wa.gov/official-actions/bill-actions/veto-archive; robots.txt allows it), read at
+  most once a day, lists each year's letters by bill number ("*" = signed with a partial veto); each letter of 2021 on is
+  read once (text PDFs, one request a second) into data/wa/vetoes/<year>/<file>.txt, with index.json. Kept: from after
+  the quoted title ("entitled: "AN ACT Relating to ..."", older letters' quotes come out as "³...´") to "Respectfully
+  submitted,", page headings and the letterhead left out, each partial veto's "Section 114(11), page 11, ..." heading a
+  paragraph. A letter counts only when its own "House Bill No. 1590" is the listed number; whole or partial is the
+  letter's words ("without my approval as to Sections ..." vs "in its entirety"; the archive stars SB 5017 of 2022, a
+  whole veto). convert.py's `veto_memo()` looks in the biennium's two years: whole vetoes on the vetoed bill (and on SB
+  5017 and SB 5810 of 2021-22, overridden), partial vetoes on the law (kind "line-item", as Connecticut's). Listed for
+  2021-26: 2021 2 whole + 17 partial, 2022 12 + 6, 2023 2 + 21, 2024 0 + 6, 2025 1 + 4, 2026 0 + 7 (the site's vetoes
+  that stand: 6, 2 and 1 a biennium; partial-veto laws 29, 27 and 16). Read on GitHub's next run; tested locally on 5
+  letters (HB 1127 of 2021, SB 5017 of 2022, HB 1590 of 2023, SB 5167 of 2025, SB 6113 of 2026).

@@ -16,7 +16,7 @@ from collections import defaultdict
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from states.wa import profile as P
+from states.wa import profile as P, vetoes as V
 from states.undated import settle
 from states import twins as TW
 from states import floorcal
@@ -347,6 +347,28 @@ def earlier(session, bill):
     return out
 
 
+_VETOES = {}
+
+
+def veto_memo(session, p, stage, steps):
+    """The governor's letter (states/wa/vetoes.py, from the governor's veto archive), in the biennium's two years: a
+    whole veto's on the vetoed bill (and a law passed over it), a partial veto's on the law (kind "line-item")."""
+    if stage not in (5, 6):
+        return None
+    for year in (session, session + 1):
+        if year not in _VETOES:
+            _VETOES[year] = V.messages(year)
+        m = _VETOES[year].get(p)
+        if not m or (m["kind"] == "line-item") != (stage == 5 and not any(t == "VETOED" for _, _, t, _ in steps)):
+            continue
+        day = next((d for d, _, t, a in steps if t == "VETOED" or a.startswith("Governor partially vetoed")), "") or f"{year}-12-31"
+        out = {"year": int(day[:4]), "signer": P.governor_on(day), "text": m["text"]}
+        if m["kind"] == "line-item":
+            out["kind"] = "line-item"
+        return out
+    return None
+
+
 def load_session(session):
     """Read one session's bills and return (records, bill number -> record index, fetched time, delegation)."""
     live = session >= CURRENT
@@ -502,7 +524,7 @@ def load_session(session):
             "passedS": "S" in passed, "passedA": "H" in passed, "program": None,
             "stage": stage, "passedIn": passed_in,
             "chapter": int(chap) if chap and stage == 5 else None,
-            "veto": None, "memo": "", "vetoMemo": None,
+            "veto": None, "memo": "", "vetoMemo": veto_memo(session, p, stage, steps),
             "simText": f"{title}. {about}. {text(top.get('LegalTitle'))}",
             "comm": committee if stage == 0 and place == "committee" else None,
             "first": min(action_dates, default=f"{session}-01-01"),

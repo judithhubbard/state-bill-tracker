@@ -439,7 +439,7 @@ def load_session(session):
             "passedS": "S" in passed, "passedA": "H" in passed, "program": None,
             "stage": stage, "passedIn": HOUSE.get(lp[1]) if stage == 2 and lp else None,
             "chapter": int(re.match(r"\d+", pa).group(0)) if pa and re.match(r"\d+", pa) and stage == 5 else None,
-            "veto": None, "memo": "", "vetoMemo": None,
+            "veto": None, "memo": "", "vetoMemo": veto_memo(session, p, stage),
             "simText": f"{title} {subject} {text(r.findtext('amends'))}",
             "comm": committee if stage == 0 and place == "committee" else None,
             "first": min(action_dates, default=f"{session}-01-01"),
@@ -476,6 +476,27 @@ def load_session(session):
 
 
 _DIGESTS = {}
+
+
+_VETOES = {}
+
+
+def veto_memo(session, p, stage):
+    """The governor's letter (journals.py's veto_messages(), from the journals): a whole veto's on the vetoed bill (and a
+    law passed over it), a line-item veto's on the signed budget; None otherwise."""
+    if session not in _VETOES:
+        _VETOES[session] = J.veto_messages(P.DATA, f"{session}-{session + 1}")
+    m = _VETOES[session].get(p)
+    if not m or (m["kind"] == "absolute" and stage not in (5, 6)) or (m["kind"] == "line-item" and stage != 5):
+        return None
+    from states import letters as L
+    text_ = L.cut(m["paras"])
+    if not text_:
+        return None
+    out = {"year": int(m["day"][:4]), "signer": P.governor_on(m["day"]), "text": text_}
+    if m["kind"] == "line-item":
+        out["kind"] = "line-item"
+    return out
 
 
 def _digests(session):

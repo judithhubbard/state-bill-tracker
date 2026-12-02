@@ -304,6 +304,11 @@ def main():
 
 if __name__ == "__main__":
     main()
+    from states.wa import vetoes  # the governor's veto letters (the archive page daily, each letter once)
+    try:
+        vetoes.fetch()
+    except Exception as e:  # noqa: BLE001  (never holds the run back)
+        print(f"veto messages: failed ({type(e).__name__}: {e})")
     from states.wa import contacts  # the legislator list and committee pages, with the member list just downloaded
     contacts.main(CURRENT)
     from states.wa import texts, billtext  # "What it does": the current biennium's bill reports

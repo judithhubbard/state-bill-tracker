@@ -98,16 +98,24 @@ MONTH_DAY = re.compile(r"(January|February|March|April|May|June|July|August|Sept
 def veto_message(session, p):
     """The governor's veto letter (data/md/vetoes/<year>/<SB448>.txt, fetch.py's veto_letters()) -> {year, signer,
     text}: from "Dear President Ferguson:" (or Speaker) to "Sincerely", or None."""
+    # (fetch.py names the files as governor_<year>.json does, the number padded: HB0557.txt. Until 2026-12-02 this read
+    # "HB557.txt", so only four-digit numbers found their letter: 3 of 18 vetoes.)
+    m = re.match(r"([A-Z]+)(\d+)$", p)
     try:
-        raw = open(os.path.join(P.DATA, "vetoes", str(session), f"{p}.txt"), encoding="utf-8").read()
-    except OSError:
+        raw = open(os.path.join(P.DATA, "vetoes", str(session), f"{m.group(1)}{int(m.group(2)):04d}.txt"), encoding="utf-8").read()
+    except (OSError, AttributeError):
         return None
     m = re.search(r"(?m)^\s*Dear [^\n]*[:,]+\s*$", raw)  # ("Dear President Ferguson:," and "Dear President Ferguson,")
     if not m:
         return None
     body = re.split(r"(?m)^\s*(?:Sincerely|Respectfully)", raw[m.end():])[0]
     lines = [ln for ln in body.split("\n") if not re.fullmatch(r"\s*(?:Page \d+( of \d+)?|-?\s*\d+\s*-?)\s*", ln)]
-    text_ = L.cut(L.wrapped(lines))
+    paras = L.wrapped(lines)
+    # The opening only names the bills ("In accordance with Article II, Section 17 of the Maryland Constitution, I have
+    # vetoed SB 217/HB 472 - ..."; "Pursuant to ..."): the reasons follow it.
+    if paras and re.match(r"(?:In accordance with|Pursuant to) Article II, Section 17\b", paras[0]) and len(paras) > 1:
+        paras = paras[1:]
+    text_ = L.cut(paras)
     d = MONTH_DAY.search(raw[:m.start()])
     day = datetime.strptime(" ".join(d.groups()), "%B %d %Y").date().isoformat() if d else f"{session}-05-31"
     return {"year": int(day[:4]), "signer": P.governor_on(day), "text": text_} if text_ else None
@@ -599,7 +607,7 @@ def load_session(session):
             "passedS": "S" in passed, "passedA": "H" in passed, "program": "Administration" in text(b.get("SponsorPrimary")) or None,
             "stage": stage, "passedIn": (HOUSE[differ] if differ else HOUSE[origin]) if stage == 2 else None,
             "differ": differ, "conf": in_conf, "chapter": int(chapter.group(1)) if chapter else None,
-            "veto": None, "memo": "", "vetoMemo": veto_message(session, p) if stage == 6 else None,
+            "veto": None, "memo": "", "vetoMemo": veto_message(session, p) if stage == 6 or (stage == 5 and veto_day) else None,
             "simText": f"{title} {text(b.get('Synopsis'))}",
             "comm": committee if stage == 0 else None,
             "first": min((s[0] for s in steps if s[0]), default=f"{session}-01-01"),
