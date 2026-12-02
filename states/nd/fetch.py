@@ -74,7 +74,7 @@ Usage: python3 states/nd/fetch.py [first year]   (default: every assembly from F
 """
 import glob, html, json, os, re, shutil, subprocess, sys, tempfile, time, urllib.error, urllib.request
 from collections import Counter
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from states import window as W
 
@@ -705,6 +705,64 @@ def histories(found):
     print(f"histories: {got} read, {round(size / 1e6)} MB", flush=True)
 
 
+# Floor calendars (states/floorcal.py): the Legislative Council posts each house's "Today's Calendar" for every
+# legislative day as a text PDF, listed on /assembly/69-2025/regular/calendar-reports/calendar-reports.html
+# (hr-calendar-report-35.pdf, sr-...; robots.txt is Drupal's stock file, no crawl delay): "House Calendar  Day 35 /
+# Today's Calendar / March 7, 2025", then orders of business ("6th Order • Consideration of Amendments", "14th Order •
+# Second Reading of Other Chamber Bills", "10th Order • Consent Calendar" ...), each a table of bills ("A    SB 2057
+# 25.8031.02001 ...").
+def calendar_report(text):
+    """(house, day, [[order, [bills]]]) of a calendar report's text, or None."""
+    m = re.search(r"\b(House|Senate) Calendar\b.*?Today's Calendar\s*\n\s*(\w+ \d{1,2}, \d{4})", text or "", re.S)
+    if not m:
+        return None
+    try:
+        day = datetime.strptime(m.group(2), "%B %d, %Y").date().isoformat()
+    except ValueError:
+        return None
+    out, cur = [], None
+    for ln in text[m.end():].splitlines():
+        o = re.match(r"\s*(\d+\w\w Order\s*\W\s*.+?)\s*$", ln)
+        if o:
+            name = re.sub(r"\s+", " ", o.group(1))
+            cur = next((x for x in out if x[0] == name), None)  # (the report prints its orders twice)
+            if cur is None:
+                cur = [name, []]
+                out.append(cur)
+            continue
+        b = re.match(r"^\s*(?:A\s+)?(HB|SB)\s+(\d{4})\b", ln)
+        if b and cur is not None and f"{b.group(1)}{b.group(2)}" not in cur[1]:
+            cur[1].append(f"{b.group(1)}{b.group(2)}")
+    return m.group(1), day, [x for x in out if x[1]]
+
+
+def calendar_reports(a, folder):
+    """In an odd year's session (January to May), the assembly's list of calendar reports (one request) and each listed
+    report not read yet, into <folder>/floor.json {file: [house, day, orders]} (a report's day is its own; kept a week)."""
+    if a["year"] % 2 == 0 or a["year"] != TODAY.year or not 1 <= TODAY.month <= 5:
+        return
+    base = f"{SITE}/assembly/{a['key']}/regular/calendar-reports/"
+    body, _ = request(base + "calendar-reports.html", f"{a['year']} calendar reports")
+    if not isinstance(body, bytes):
+        return
+    path = os.path.join(folder, "floor.json")
+    have = {k: v for k, v in (load(path, {}) or {}).items() if v[1] >= (TODAY - timedelta(days=7)).isoformat()}
+    names = list(dict.fromkeys(re.findall(r'href="\./([hs]r-calendar-report-\d+\.pdf)"', body.decode("utf-8", "replace"))))
+    known = set(have) | set((load(path + ".seen", []) or []))
+    for name in sorted(names, key=lambda n: -int(re.sub(r"\D", "", n)))[:6]:  # the newest
+        if name in known:
+            continue
+        pdf, _ = request(base + name, f"{a['year']} {name}")
+        if not isinstance(pdf, bytes):
+            continue
+        got = calendar_report(pdf_text(pdf) or "")
+        if got:
+            have[name] = list(got)
+        known.add(name)
+    save(have, path)
+    save(sorted(known), path + ".seen")
+
+
 def begun(a):
     """Whether an assembly has convened (the first Tuesday after January 3 of its first year). One listed earlier, with
     prefiled bills, is read when it's there but never holds North Dakota off the site."""
@@ -764,6 +822,13 @@ def main():
         except Exception as e:  # never holds North Dakota back
             print(f"fiscal notes: failed ({type(e).__name__}: {e})", flush=True)
         histories(read)
+        try:  # the floor's daily calendars (never holds North Dakota back)
+            for a in read[:1]:
+                calendar_reports(a, os.path.join(DATA, str(a["year"])))
+        except Refused:
+            raise
+        except Exception as e:
+            print(f"calendar reports: failed ({type(e).__name__}: {e})", flush=True)
         try:  # the governor's veto messages in the Session Laws' Vetoed Measures (states/nd/vetoes.py)
             from states.nd import vetoes
             vetoes.fetch(found, request, GONE, NOT_MODIFIED)
