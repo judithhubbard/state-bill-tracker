@@ -775,6 +775,47 @@ def agendas(session):
             entry = [f"{h} {c}", f"{m['MeetingDate']}T{(m.get('MeetingTime') or '00:00:00')[:8]}"]
             if entry not in out.setdefault(p, []):
                 out[p].append(entry)
+    from states import floorcal
+    since, cut = floorcal.since(P.TIMEZONE), floorcal.replay()
+    for p, lines in floor_lines(session).items():
+        floorcal.named(out, p, lines, since, cut)
+    return out
+
+
+# Floor calendars (states/floorcal.py): the journal's lines name the calendar a bill is set on: "ADVANCED TO THIRD READING
+# 4/20 CALENDAR" (House) / "... 5/15 CAL" (Senate), a vote set for that day (the passage vote that day 83-87%); "HELD TO
+# 4/22 CALENDAR", "HELD IN SECOND (THIRD) READING TO ... CAL", "NOT TAKEN UP 4/20 - ON 4/22 CALENDAR" put it off to a day
+# when it may come up ("listed", about half). "RULES TO CALENDAR 4/20/2025" is dated the day itself: no notice, not read.
+# The year is the journal line's. Measured: states/ak/NOTES.md.
+FLOOR_DAY = re.compile(r"(?:(ADVANCED TO THIRD READING)|HELD (?:IN (?:SECOND|THIRD) READING )?TO|NOT TAKEN UP \d{1,2}/\d{1,2} - ON) "
+                       r"(\d{1,2})/(\d{1,2}) CAL(?:ENDAR)?\b")
+FLOOR_OFF = re.compile(r"RETURNED TO|REFERRED TO|RECOMMITTED|WITHDRAWN|.*RECONSIDERATION", re.I)
+
+
+def floor_lines(session):
+    """{bill: [(line's journal day, house, floor day or "" or (day, listed), off, text)]} for floorcal.named()."""
+    out = {}
+    for f in glob.glob(os.path.join(folder(session), "bills", "*.json")):
+        b = json.load(open(f))
+        p = number(b)
+        if not p or (p[1] == "J" and not is_amendment(b)):
+            continue
+        rows = []
+        for a in sorted(b.get("Actions") or [], key=lambda a: (a.get("JrnDate") or "", a.get("Seq") or "")):
+            t, d, h = text(a.get("Text")), (a.get("JrnDate") or "")[:10], HOUSE.get(a.get("Chamber"))
+            if not d or not h:
+                continue
+            m = FLOOR_DAY.match(t)
+            floor = ""
+            if m:
+                try:
+                    day = date(int(d[:4]), int(m[2]), int(m[3])).isoformat()
+                    floor = (day, not m[1]) if day >= d else ""
+                except ValueError:
+                    pass
+            rows.append((d, h, floor, not floor and bool(FLOOR_OFF.match(t)), t))
+        if any(r[2] for r in rows):
+            out[p] = rows
     return out
 
 

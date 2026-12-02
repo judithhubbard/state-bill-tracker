@@ -84,3 +84,12 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   the overridden HB 57, HB 195, HB 314 included). Line-item vetoes: only the capital budgets' cover letters say anything
   (SB 187 of 2024, SB 57 of 2025, one or two sentences); the operating and mental health budgets' files (HB 39, 41, 268, 270,
   53, 55, 263, 265, SB 214) are the enrolled bill with the items struck, no reasons, and show nothing.
+- **Floor calendars (2026-12-02; convert.py's `floor_lines()`, read by `agendas()` through states/floorcal.py's
+  `named()`).** BASIS's action lines (journal-dated, already downloaded) name the calendar a bill is set on, 1-4 days ahead:
+  "ADVANCED TO THIRD READING 4/20 CALENDAR" (House) / "... 5/15 CAL" (Senate), a vote set for that day; "HELD TO 4/22
+  CALENDAR", "HELD IN SECOND/THIRD READING TO ... CAL" and "NOT TAKEN UP 4/20 - ON 4/22 CALENDAR" put it off to a day it may
+  come up ("listed"). The year is the journal line's. "RULES TO CALENDAR 4/20/2025" is dated the day itself and isn't read.
+  Measured on every line, a vote (passed, failed, third reading, reconsideration) in that house that day (within 2 days):
+  2025-26 advanced House 85.9% (96.2%), Senate 91.5% (93.2%); held/not taken up 61-75% (78-100%); 2023-24 advanced House
+  82.3% (83.5%), Senate 83.5% (94.8%), held House 41.5% (54.9%). Replayed with FLOOR_TODAY=2026-05-15: 10 bills. How soon
+  BASIS shows a journal's lines is unverified (check in January 2027).
