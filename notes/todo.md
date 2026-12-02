@@ -25,7 +25,7 @@ in docs/hosting.md's launch checklist.
   5. Floor calendars ("comes up for a vote soon"), most populous states that publish them readably first (37 states lack them).
   6. Committee votes by member where published (20 states lack them).
   7. "What it does" for Arkansas, Mississippi and Oklahoma.
-  **After sessions (summer):**
+  **Not deferred to summer (the owner, 2026-12-02: do these now, ranked by value; California's text matches being wired):**
   8. Governor's veto reasons (22 states), when vetoes come.
   9. Older years' summaries; bills that became law inside larger ones by comparing texts (California's test first).
 - **Next, from the 2026-12-01 review** (updated 16:30 UTC after the checked publish, run 46655579001: data checks 0
