@@ -387,6 +387,7 @@ def load_session(session):
         pass_days = {"H": [], "S": []}  # the passages that stood (not a vote the house then sent to Finance or undid)
         sent_on = {}  # a house's passage set aside by a second referral, back if that committee waives it
         last_pass, set_aside = {}, set()  # step indexes: a house's latest passage; passages a second referral set aside
+        cvotes = []
         for i, (day, h, t, a, kind, _) in enumerate(steps):
             if h == other and re.search(r"(?:Amendment\b.*[:,]\s*AA\b|with Amendment.*\bMA\b)", a):
                 amended_second = True
@@ -401,6 +402,16 @@ def load_session(session):
                 pass_days[h] = []
                 retained = False
             elif kind.startswith("report"):
+                # The committee's tally on its report (2026-12-02: "Ought to Pass ... (Vote 13-0; CC)", "Inexpedient to
+                # Legislate, 02/13/2025, Vote 2-1"): a committee vote with no names (they're only in scanned files). An
+                # ITL report's tally is a vote against the bill, turned round; interim study and "Without Recommendation"
+                # (a tie) aren't votes on the bill. The House's line gives the executive session's day; the Senate's gives
+                # the floor day, so its entry day stands in.
+                mv = re.search(r"\bVote (\d+)-(\d+)", a)
+                if mv and comm and (kind == "report-otp" or re.search(r"Committee Report:\s*Inexpedient", a)):
+                    vday = day if h == "H" else (_[:10] or day)
+                    y_, n_ = int(mv.group(1)), int(mv.group(2))
+                    cvotes.append([h, "C", comm, vday, y_, n_, [], "P"] if kind == "report-otp" else [h, "C", comm, vday, n_, y_, [], "F"])
                 place = "floor"
                 if first_report is None:
                     first_report = kind
@@ -538,6 +549,7 @@ def load_session(session):
                 if sid:
                     ny.append([sid, code])
             votes.append((entry_time(when) or iso(when), [h, "F", None, iso(when), yes, no, ny]))
+        votes += [(v[3], [v[0], v[1], proper(v[2]) if v[2] else None] + v[3:]) for v in cvotes]
         votes = [v for _, v in sorted(votes, key=lambda x: x[0])]
         action_dates = [s[0] for s in steps if s[0]]
         lsr = r[1]
