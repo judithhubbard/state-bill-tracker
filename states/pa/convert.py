@@ -410,6 +410,10 @@ def load_session(session):
         recs.append(rec)
     # Rewritten every build: the descriptions come from roll calls, which a first download fills in over several runs.
     json.dump(texts, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
+    # The governor's veto letters, copied by hand into states/pa/vetoes_by_hand.json (states/letters.py's by_hand()).
+    from states import letters as _letters
+    _letters.by_hand(os.path.join(os.path.dirname(os.path.abspath(__file__)), "vetoes_by_hand.json"), session, recs,
+                     P.governor_on)
     settle(recs, [], (path,))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
 
