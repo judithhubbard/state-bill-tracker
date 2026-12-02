@@ -20,6 +20,17 @@ const STATE = {
   // How a session is written: 2025–26.
   sessionLabel: (s) => `${s}–${String(s + 1).slice(2)}`,
   // The governor's office, wherever it's the one to contact.
+  // The bill panel's "Tell the Senate where you stand" row (tracker.html's testifyRow(); with ?testify=b for now): the
+  // Senate's bill page, where anyone can vote Aye or Nay (checked 2026-12-02: name, email and address, which finds your
+  // senator). Committees don't take public testimony, so it shows while the bill is on a Senate committee's agenda.
+  testify: {
+    houses: ["S"],
+    head: () => "Or tell the Senate where you stand",
+    desc: "Vote aye or nay on the bill's page on the Senate's site; it goes to your senator.",
+    button: "Aye or nay",
+    url: (b, v) => (v.p[0] === "S" ? STATE.billUrl(v.p) : null),
+    tip: "What this involves: on the Senate's page for the bill, pick Aye or Nay and give your name, email and home address (it finds your senator, who sees your answer). You can add a message too. It takes a minute. Senate committee meetings don't take public comment, so this is the Senate's own way to say where you stand.",
+  },
   govReach: `<a href="https://www.governor.ny.gov/content/governor-contact-form" target="_blank" rel="noopener" data-contact="online|governor">Send a message online</a> · <a class="phone" href="tel:+15184748390" data-contact="call|governor">(518) 474-8390</a>`,
 
   billUrl(p, session = DATA.session) {

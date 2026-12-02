@@ -486,6 +486,17 @@ def twins(session, recs, index, measures):
     return TW.same_words("or", session, recs, index, texts, check=lambda h, s: keys.get(h) == keys.get(s))
 
 
+def committee_codes(session):
+    """Committee name as agendas() writes it ("House Judiciary") -> code ("HJUD"): the written testimony form's address,
+    olis.oregonlegislature.gov/liz/<session>R1/Testimony/<code> (profile.js's testify)."""
+    out = {}
+    for c in table(session, "Committees"):
+        name = f"{ {'H': 'House', 'S': 'Senate', 'J': 'Joint'}.get(c.get('HouseOfAction'), '')} {text(c.get('CommitteeName'))}".strip()
+        if c.get("CommitteeCode"):
+            out[name] = c["CommitteeCode"]
+    return out
+
+
 def agendas(session):
     """Bills on committee agendas from today on: bill -> [["House Judiciary", "2026-02-03T13:00:00"], ...], and floor
     calendars (states/floorcal.py)."""

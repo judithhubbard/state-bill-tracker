@@ -100,6 +100,16 @@ const STATE = {
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
+  // The bill panel's "Or testify" row (tracker.html's testifyRow(); with ?testify=b for now): the Legislature's testimony
+  // form (legislature.maine.gov/testimony, checked 2026-12-02: written testimony, or sign up to speak by Zoom; in the
+  // committee room no sign-up is needed).
+  testify: {
+    head: (day) => `Or testify at the ${day} hearing`,
+    desc: "Send written testimony, or sign up to speak by Zoom, on the Legislature's site.",
+    button: "Testify",
+    url: () => "https://legislature.maine.gov/testimony",
+    tip: "What this involves: you don't have to speak. You can send written testimony, or sign up to speak at the hearing by Zoom; pick Public Hearing and the bill on the form. It takes a few minutes. To speak in the committee room, just come; no sign-up is needed (bring 20 copies of anything written). Testimony is public, with your name.",
+  },
   townWord: "City, town or plantation",
   addressLookup: true,
   diesAfterFloor: (y2) => `Unless lawmakers return for a special session, it dies when the Legislature ends in December ${y2}.`,

@@ -653,6 +653,12 @@ def light_twins(session, recs):
     return _merged(recs, pairs)[0] if pairs else recs
 
 
+def committee_codes(session):
+    """Committee name as agendas() writes it ("House General Laws") -> code ("H11"): the House's comment form's address,
+    hodspeak.house.virginia.gov/committees/<code>/bill_feedback (profile.js's testify)."""
+    return {f"{HOUSE[r['CHAMBER']]} {r['COM_NAME'].strip()}": r["COM_COMNO"].strip() for r in rows(session, "Committees.csv") or [] if r["CHAMBER"] in HOUSE}
+
+
 def agendas(session):
     """Bills on committee agendas (DOCKET.CSV): bill -> [["House Labor and Commerce", "2026-01-20T00:00:00"], ...]."""
     comms = {r["COM_COMNO"]: (r["CHAMBER"], r["COM_NAME"]) for r in rows(session, "Committees.csv")}

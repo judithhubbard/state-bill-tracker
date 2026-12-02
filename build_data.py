@@ -3426,6 +3426,10 @@ def compute(prev=None):
             # calendar, California's suspense file (tracker.html's budgetStep(), suspenseStep(), aheadLine()).
             if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "states", STATE, "money.py")):
                 data["moneyFacts"] = importlib.import_module(f"states.{STATE}.money").money_facts(recs, session)
+            # Committees' own codes, by the name agendas give them ("House Judiciary": "HJUD"), where a state's testimony
+            # form is addressed by one (Oregon, Virginia's House: the profile's testify.url(), tracker.html's testifyRow()).
+            if hasattr(C, "committee_codes"):
+                data["commCodes"] = C.committee_codes(session)
             data["legislators"] = legislators(session)
             # Seats the profile marks vacant (VACANT): "Find your legislators" says "Senate District 35: vacant".
             if getattr(P, "VACANT", None):

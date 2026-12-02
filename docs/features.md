@@ -439,6 +439,34 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   wasn't shown); about 50 remain, special elections and appointments (the build's log lists them, "joined mid-session").
   Not caught: a joiner whose seat the roll calls don't show empty and who fits neither rule (Washington, D.C.'s Trayon
   White, expelled and re-elected in 2025: the at-large members who also fit the seat filled make it ambiguous).
+- **Speaking up at a hearing, and a phone script (2026-12-02, the owner; a mock behind `?testify=b` until she approves
+  it; notes/testimony-systems.md):** while a bill is on a posted committee agenda and the state's form is open, the bill
+  panel's rows add one after that committee's people: "Or speak up at the Feb 11 hearing" (worded for what the state
+  offers), a line saying what to do and the deadline, a button to the Legislature's own form ("Sign in ›", "Send testimony
+  ›"), and a ⓘ tip saying what it involves, because speaking is intimidating: that you don't have to speak, the options there
+  (a position only, written comments, speaking in person or by video), how long it takes, whether it's public with your
+  name, and the deadline. Each state's `STATE.testify` in profile.js ({head(day), desc, tip, button, url(b, v, meet, code),
+  houses, opens(when, h), closes(when, h)}; tracker.html's `testifyRow()`, from taGroups()); `code` is the committee's own
+  code where the converter gives one (`committee_codes()`: Oregon, Virginia; build_data.py's `DATA.commCodes`). Wired (each
+  URL read once on 2026-12-02): Washington (Committee Sign In, /csi/House|Senate|Joint; closes an hour before), Maryland
+  (the bill's WitnessSignup page; the House's window, 10 a.m. to 6 p.m. two business days before), Oregon (OLIS written
+  testimony for the committee; until 48 hours after the start), Texas House (the public comment site; until the hearing
+  ends), Virginia House (HODSpeak, the committee's bill_feedback form), New York Senate (the bill's Aye/Nay on
+  nysenate.gov, worded "Or tell the Senate where you stand", while it's on a Senate committee's agenda), Nevada (NELIS's
+  opinion poll on the bill's page), Nebraska (the bill page's comment for the hearing record, by 8 a.m. Central that day),
+  Maine (/testimony), New Hampshire House (online sign-in), Montana (participate.legmt.gov) and California (the Position
+  Letter Portal). Left out until a link can be confirmed: Connecticut (its server closed every connection), Colorado (its
+  page needs JavaScript to read), Hawaii (/submittestimony answered 404), Michigan (certificate error), Wyoming (page
+  unreadable), Alaska (robots.txt bars ClaudeBot), Iowa (the form needs a meeting's id), Illinois, South Dakota,
+  Massachusetts and D.C. (per-hearing pages; the agendas here carry no hearing ids), Idaho (committee codes not in the data),
+  Missouri (403 and 404), North Dakota (the Testimony tab only lists testimony). Washington's agendas don't yet say
+  whether a meeting is a public hearing or a committee vote, so the tip says the form lists the meeting only if it holds a
+  hearing. Where a phone number shows in a draft's "To:" line, "If you call:" gives the email's ask as a few short
+  sentences for whoever answers ("Hi, I'm [your name], from [your town]. I'm calling about HB1000, which I support. Please
+  ask Representative Burnett to vote yes on it at the Feb 11 meeting."; `phoneScript()`), with the same flag.
+  The Maryland mock found an older slip: in a record waiting in a committee in each house, a meeting named "House Ways and
+  Means" wasn't matched to the "House of Delegates" committee, so its chair was still asked to schedule a bill already on
+  the agenda; the house is now matched by its first word.
 - **Identical House and Senate bills as one record (Virginia 2026-11-26; Texas, Maryland, Florida, Alabama 2026-11-29;
   Iowa, Washington, Missouri, Hawaii, Kansas, South Carolina, Mississippi, Kentucky, Indiana, West Virginia 2026-11-30;
   Wisconsin, Illinois 2026-12-01; Massachusetts, Michigan, North Carolina, Arizona,

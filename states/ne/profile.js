@@ -113,6 +113,17 @@ const STATE = {
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
+  // The bill panel's "Or comment for the hearing record" row (tracker.html's testifyRow(); with ?testify=b for now): the
+  // comment form on each bill's page, once it's set for a hearing (committees/public-input.php, checked 2026-12-02: one
+  // per person, by 8 a.m. Central the day of the hearing, confirmed by email; not with in-person testimony).
+  testify: {
+    head: (day) => `Or comment for the ${day} hearing`,
+    desc: "Leave a comment for the hearing record on the bill's page, by 8 a.m. Central that day.",
+    button: "Comment",
+    url: (b, v) => STATE.billUrl(v.p),
+    closes: (w) => `${w.slice(0, 10)}T08:00:00`,
+    tip: "What this involves: you don't have to speak. On the bill's page, leave a comment for the hearing record with your name, address and position, then confirm it from the email they send; it takes a few minutes. One per person, by 8 a.m. Central the day of the hearing, and then you can't also testify in person. Senators see it, and your name and position are posted on the bill's page later. Or come to the hearing and speak, usually for about three minutes.",
+  },
   townWord: "City, village or county",
   addressLookup: true,
   findReps: "https://nebraskalegislature.gov/senators/senator_find.php",

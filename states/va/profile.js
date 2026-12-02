@@ -115,6 +115,18 @@ const STATE = {
     };
   },
   // "Where you live" picks a county or city; a split one can look up the address on the Legislature's site.
+  // The bill panel's "Or comment" row (tracker.html's testifyRow(); with ?testify=b for now): the House's written
+  // comment form for the committee (hodspeak.house.virginia.gov/committees/H11/bill_feedback; DATA.commCodes from
+  // convert.py's committee_codes(); checked 2026-12-02: pick bills, name and locality, up to 3,500 characters or a PDF).
+  // The Senate takes comments by email.
+  testify: {
+    houses: ["H"],
+    head: (day) => `Or comment for the ${day} meeting`,
+    desc: "Send the House committee written comments on the bill.",
+    button: "Comment",
+    url: (b, v, meet, code) => (code ? `https://hodspeak.house.virginia.gov/committees/${code}/bill_feedback` : null),
+    tip: "What this involves: you don't have to speak. Check the bill on the committee's list, give your name and where you live, and write up to 3,500 characters (or attach a PDF). It takes a few minutes. Committee members see it with your name, and it can be made public. To speak, come to the meeting; the chair decides how much time the public gets.",
+  },
   townWord: "County or city",
   addressLookup: true,
   findReps: "https://whosmy.virginiageneralassembly.gov/",

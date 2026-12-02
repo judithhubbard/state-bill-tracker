@@ -78,6 +78,16 @@ const STATE = {
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
+  // The bill panel's "Or testify" row (tracker.html's testifyRow(); with ?testify=b for now): the Legislature's public
+  // participation site (participate.legmt.gov, from legmt.gov/participate, checked 2026-12-02: testify remotely at an
+  // eligible meeting, or written comments on a bill).
+  testify: {
+    head: (day) => `Or testify at the ${day} hearing`,
+    desc: "Send written comments, or sign up to testify remotely, on the Legislature's site.",
+    button: "Take part",
+    url: () => "https://participate.legmt.gov/",
+    tip: "What this involves: you don't have to speak. You can send the committee written comments on the bill, with documents if you like, or sign up to testify by video at the hearing, where remote testimony is allowed. Or come in person and speak. It takes a few minutes. What you send goes to the committee and can become public.",
+  },
   townWord: "City, town, community or county",
   addressLookup: true,
   findReps: "https://openstates.org/find_your_legislator/",
