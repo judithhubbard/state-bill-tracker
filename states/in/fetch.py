@@ -19,6 +19,8 @@ path that doesn't exist ("The resource you requested does not exist"): only the 
 - The legislators (/<year>/legislators, then each one's detail: chamber, district, party, committees) into
   legislators.json, and the standing committees (each one's members, chair, vice chair, ranking minority member and
   assigned bills) into committees.json. The API has no emails, phones, offices or leadership posts.
+- This year's and next year's committee agendas (agendas()) and the House's and Senate's daily calendars from today on
+  (calendars(): /<year>/calendars?minDate=today, then each edition not yet read) into agendas.json and calendars.json.
 
 Members' votes: the API's roll calls carry tallies only; each one's ?format=pdf answer redirects to
 iga.in.gov/pdf-documents/..., which serves only the website's script page, not the PDF. So no member-by-member votes.
@@ -373,6 +375,62 @@ def agendas(year):
     print(f"{year}: agendas: {len(out)} bills on {n} meetings", flush=True)
 
 
+# Floor calendars: a calendar's sections ("hb3head": {"heading": "HB on 3rd Reading", "bills": [{"name":
+# "HB1019.02.COMH"}]}); resolutions' sections (hrhead, srhead) are left out.
+CAL_SECTIONS = ("hb2head", "hb3head", "sb2head", "sb3head", "hjr2head", "hjr3head", "sjr2head", "sjr3head", "ccrhead",
+                "senateccrhead", "concurhead", "vetohead")
+
+
+def calendars(year):
+    """The House's and Senate's daily calendars from today on, into data/in/<year>/calendars.json: {link: {"date",
+    "chamber", "edition", "day", "sections": {"hb3head": ["HB1019", ...]}}}. One request for the list (/<year>/calendars,
+    filtered by minDate), then one per calendar edition not yet read ("First", "Addendum 1" ...: each edition has its own
+    link; an edition dated today or later is read again after AGAIN_CAL hours, in case it changed). Older entries are
+    kept (convert.py reads only days from today on). A failure keeps the last file."""
+    folder = os.path.join(DATA, str(year))
+    os.makedirs(folder, exist_ok=True)
+    path = os.path.join(folder, "calendars.json")
+    have = load(path, {}) or {}
+    today = date.today().isoformat()
+    listing = get(f"/{year}/calendars?minDate={today}")
+    if not (isinstance(listing, dict) and isinstance(listing.get("items"), list)):
+        print(f"{year}: calendars unreadable; kept the last file", flush=True)
+        return
+    n = 0
+    now = time.time()
+    for c in listing["items"]:
+        link, day = c.get("link") or "", c.get("date") or ""
+        if not link or day < today:
+            continue
+        old = have.get(link)
+        if old and now - old.get("read", 0) < AGAIN_CAL * 3600:
+            continue
+        d = get(link)
+        if not isinstance(d, dict):
+            continue
+        have[link] = {"date": day, "chamber": c.get("chamber") or d.get("chamber") or "", "edition": c.get("edition") or "",
+                      "day": c.get("sessionday") or "", "sections": calendar_sections(d), "read": int(now)}
+        n += 1
+    save(path, have)
+    print(f"{year}: calendars: {n} read, {len(listing['items'])} listed from {today}", flush=True)
+
+
+def calendar_sections(d):
+    """A calendar's bills by section: {"hb3head": ["HB1019", ...]} ("HB1019.02.COMH" -> "HB1019", "SJ0001..." -> "SJ1")."""
+    sections = {}
+    for s in CAL_SECTIONS:
+        for b in ((d.get(s) or {}).get("bills") or []):
+            m = re.match(r"([HS])([BJ])\D*0*(\d+)", (b.get("name") or "").upper())
+            if m:
+                k = f"{m.group(1)}{m.group(2)}{int(m.group(3))}"
+                if k not in sections.setdefault(s, []):
+                    sections[s].append(k)
+    return sections
+
+
+AGAIN_CAL = 3  # hours before an upcoming calendar edition is read again
+
+
 def begun(year):
     """Whether a year's session has convened (by the second Monday of January). The next session, listed from November
     with its first bills and no members yet, is read when it's there but never holds Indiana off the site."""
@@ -421,6 +479,10 @@ def main():
                 agendas(y)
             except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:  # never breaks the run
                 print(f"{y}: agendas failed ({type(e).__name__}); kept the last file", flush=True)
+            try:
+                calendars(y)
+            except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:  # never breaks the run
+                print(f"{y}: calendars failed ({type(e).__name__}); kept the last file", flush=True)
         for y in sorted(years, reverse=True):  # the newest session first
             bills(y)
         for y in sorted(years, reverse=True):
