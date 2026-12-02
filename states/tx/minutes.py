@@ -12,8 +12,8 @@ listed by /Committees/Committees.aspx?Chamber=<H|S> (codes "C010" ...). Read her
 - the committee lists, once a week for the current session, once for an earlier one;
 - each committee's meeting list, once a day while the session meets (else weekly), monthly for an earlier one (at most
   half a run's time: the pages take about 10 seconds each);
-- each minutes file of a meeting held while the regular session met (January to July of its year: interim hearings
-  vote on no bills), once; a file that answers 404 is asked again a week later.
+- each minutes file of a meeting held while the regular session met (January to June of its year: interim hearings
+  vote on no bills, and July's are the special sessions'), once; a file that answers 404 is asked again a week later.
 Minutes are kept as received, gzipped (minutes/<name>.htm.gz), so a better reader needs no download; minutes/state.json
 keeps the lists and the reading times. A run stops after its time; what's left waits for the next run.
 
@@ -76,9 +76,10 @@ def minutes_links(page, code):
 
 
 def in_session(name, year):
-    """A meeting held while the regular session met (January to July of its year)."""
+    """A meeting held while the regular session met (January to June of its year; it ends late May or early June, and
+    July's meetings are the special sessions', whose bills are other records)."""
     m = re.match(r"C\d{3}(\d{4})(\d{2})\d{2}", name)
-    return bool(m) and int(m.group(1)) == year and 1 <= int(m.group(2)) <= 7
+    return bool(m) and int(m.group(1)) == year and 1 <= int(m.group(2)) <= 6
 
 
 def main(year, minutes=8, current=True):
