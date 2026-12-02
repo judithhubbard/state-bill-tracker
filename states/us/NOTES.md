@@ -18,8 +18,9 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   later: a new Congress's missing zips don't mark it incomplete for 45 days). HR, S, HJRES and SJRES only (simple and
   concurrent resolutions don't make law); joint resolutions "Proposing an amendment to the Constitution of the United
   States" are tagged "const": two-thirds of each house, then three-fourths of the states, never the President
-  (`amendmentOnce`, `amendmentDone` "Sent to the states"); none passed both houses in 2021-26. Companion bills stay
-  separate records, as on congress.gov. `states/us/convert.py`: each action comes up to three times, the House's own line
+  (`amendmentOnce`, `amendmentDone` "Sent to the states"); none passed both houses in 2021-26. Companion bills (the
+  CRS's "Identical bill", either side) are one record with both numbers (convert.py's `pair_identical()`; a group where
+  more than one bill reached the President stays apart: none in 2021-26). `states/us/convert.py`: each action comes up to three times, the House's own line
   (codes like H11100, times), the Senate's (no code) and the Library of Congress's summary line with a numeric code and a
   prefix ("Passed/agreed to in House: On motion to suspend the rules and pass the bill ..."); they're one event when
   their wording matches (one a prefix of the other: the Library's copy can leave off "(text of amendment ...)") or they
