@@ -42,6 +42,21 @@ def say(state, kind, msg):
         fails.append(f"{state}: {msg}")
 
 
+def ballot_row(res, r):
+    """The page's b.ballotResult for a record (build_data.py's ballot_results() and ballot_of(), kept alike): an entry of
+    states/<st>/ballot_results.json, else the record's own offBallot."""
+    if res and res.get("source"):
+        k = res.get("result")
+        if k in ("approved", "rejected"):
+            return [k, res.get("yes"), res.get("election", ""), res.get("words", ""), res.get("challenge", "")]
+        if k in ("removed", "withdrawn") and res.get("date"):
+            return [k, None, res["date"], res.get("words", "")]
+        if k == "scheduled" and res.get("election"):
+            return [k, None, res["election"]]
+    off = r.get("offBallot")
+    return [off[0], None, off[1]] + list(off[2:3]) if off else None
+
+
 def wording(state, loaded):
     """The page's own wording of each bill's history (the reset, floor and law lines, committee votes) against the record:
     test/wording_check.js runs tracker.html's code on each session's bills as the page sees them."""
@@ -88,8 +103,10 @@ def wording(state, loaded):
                               "earlier": [[ps, pp, stage_of[(ps, pp)]] for ps, pp in r.get("prev") or [] if (ps, pp) in stage_of],
                               "later": sorted({tuple(e) for n in dict.fromkeys(list(r["nums"]) + list(r.get("base") or []))
                                                               for e in map(tuple, later.get((s, n), []))})}
-                             if r["stage"] == 3 and "const" in (r.get("topics") or []) else {}),
-                          **({"resultDay": res.get("election", "")} if res else {})})
+                             if r["stage"] == 3 and ("const" in (r.get("topics") or []) or r.get("ballot")) else {}),
+                          **({"ballot": True} if r.get("ballot") else {}),
+                          **({"resultDay": res.get("election", "")} if res and res.get("result") in ("approved", "rejected") else {}),
+                          **({"ballotResult": row} if (row := ballot_row(res, r)) else {})})
         run = subprocess.run(["node", os.path.join(HERE, "test", "wording_check.js")], capture_output=True, text=True,
                              input=json.dumps({"profile": profile, "session": s, "current": s == max(loaded), "bills": bills}))
         if run.returncode:

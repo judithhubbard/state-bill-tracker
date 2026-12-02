@@ -117,5 +117,11 @@
   "yes": 21.58,
   "source": "https://www.house.louisiana.gov/H_Misc/H_PDFdocs/LouisianaConstitutionAmendments1974.pdf",
   "note": "Amendment 1 (May 2026), unclassified civil service and the Civil Service Commission (Act 223 of 2025): yes 173,508, no 630,420 (the Louisiana House's official table of amendments to the 1974 Constitution (House Legislative Services, current through the May 16, 2026 election))"
+ },
+ "2026:SB68": {
+  "result": "scheduled",
+  "election": "2027-04-17",
+  "source": "https://www.legis.la.gov/Legis/ViewDocument.aspx?d=1474005",
+  "note": "Act 38 of 2026 (the Supreme Court's jurisdiction over out-of-state and specially admitted lawyers): submitted 'to the electors of the state of Louisiana at the statewide election to be held on April 17, 2027' (the Act's text)"
  }
 }

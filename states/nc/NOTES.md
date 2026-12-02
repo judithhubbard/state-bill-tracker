@@ -118,3 +118,9 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   2026-12-02 (June 22, 2026, and today's) had no bills in their order of business. The Senate's own history lines that
   name a day: 90% that day (2025-26). How a filled calendar lists its bills (the "HB 96" spelling at a line's start) and
   when the next day's is posted are unverified: check in January 2027 (the run log's "Senate calendar: <day>: N bills").
+
+## Amendments shown as going to the voters (2026-12-02 audit)
+
+- H 259 of 2023, the 2023 Appropriations Act (SL 2023-134), showed as a constitutional amendment going to the voters: its
+  keywords list every subject in the index, "CONSTITUTIONAL AMENDMENTS" among them. `is_amendment()` now takes the keyword only
+  for a bill that was never presented to the governor (amendments never are); the title rule is unchanged. Only H 259 changed.

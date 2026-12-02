@@ -49,8 +49,13 @@ def short(name):
 
 
 def is_amendment(b):
-    return bool(re.match(r"(?:Const(?:itutional)?\.? ?Amend|Constitutional Amendment|An Act to Amend the (?:North Carolina )?Constitution)", text(b.get("title")), re.I)
-                or re.search(r"\bCONSTITUTIONAL AMENDMENTS?\b", b.get("keywords") or ""))
+    """A constitutional amendment: its title says so, or its keywords do and it never went to the governor (2026-12-02:
+    the 2023 Appropriations Act, H259, carries every keyword in the index, "CONSTITUTIONAL AMENDMENTS" among them, and was
+    shown as an amendment going to the voters; amendments are never presented to the governor)."""
+    if re.match(r"(?:Const(?:itutional)?\.? ?Amend|Constitutional Amendment|An Act to Amend the (?:North Carolina )?Constitution)", text(b.get("title")), re.I):
+        return True
+    to_gov = any(re.match(r"pres\. to gov|signed by gov|became law w/o signature|vetoed", text(h.get("action")), re.I) for h in b.get("history") or [])
+    return bool(re.search(r"\bCONSTITUTIONAL AMENDMENTS?\b", b.get("keywords") or "")) and not to_gov
 
 
 def decode(h, amendment):

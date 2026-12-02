@@ -154,3 +154,15 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   copy still posted on 2026-12-02 (April 9, 2026; one request): 14 of 15 bills had a House step that day (10 passed, the
   rest amended or carried over to the call of the chair). The Senate's Special Order Calendar is a scanned image (OCR
   needed: not read), and past calendars are only in the GraphQL archive (access asked 2026-12-02).
+
+## Amendments shown as going to the voters (2026-12-02 audit)
+
+- HB 151 of 2024, the gaming amendment, showed as passed both houses and going to the voters. ALISON writes "Albritton to
+  Concur In and Adopt Conf Rpt - Adopted Roll Call 891" on a 20-15 Senate vote, short of the three-fifths of all members an
+  amendment needs in each house (Constitution of 2022, section 284: 21 senators, 63 representatives); it never reached the
+  ballot. convert.py's `AMEND_NEEDS`: a passage, concurrence or conference report on an amendment counts only with that many
+  yeas (the vote is marked failed). Only HB 151 changed in 2024-26.
+- HB 210 of 2026 (Act 2026-32, Fayette County) showed its companion SB 212's "Carried over to the call of the chair" (March
+  19, after the Act) as its latest step: not a download that missed updates, but the paired record keeping the other bill's
+  steps. states/twins.py's `left_behind()` drops a companion's steps, votes and passages after the lead's last day once the lead
+  has passed both houses.

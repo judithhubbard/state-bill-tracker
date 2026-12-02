@@ -210,3 +210,14 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   committee's meeting list once a day while the session meets (54 pages, about 10 minutes a day) and each new minutes
   file once.
   `python3 states/tx/minutes.py --show <file.htm.gz>` prints a file's text and the votes read from it.
+  votes on a bill's own question. **Not built yet (2026-12-02):** capitol.texas.gov refuses TLS connections from the
+  owner's computer (curl: "unexpected eof while reading", as www.cga.ct.gov does), so neither the meeting lists' nor the
+  minutes' format could be read here; the reader has to be written against files fetched from GitHub's runners (a
+  `copy-data`-style run, or a one-off download job, on a pushed branch).
+
+## Amendments shown as going to the voters (2026-12-02 audit)
+
+- HJR 99 of 2021 (Proposition 2) and SJR 3 of 2025 (Proposition 14) were approved but challenged in court (a suit over the
+  2021 ballot language; an election contest that holds 2025's certification): their entries carry "challenge", shown as
+  "Approved by voters (November 2025); certification challenged in court". Both sources are news or filings, not the canvass:
+  replace them when the canvass or a docket is read.

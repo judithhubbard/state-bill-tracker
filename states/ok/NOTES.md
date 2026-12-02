@@ -144,3 +144,10 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   no history line names a companion. A House and a Senate bill with the same official title, the only two, within 60 days:
   7 in 2023-24 and 5 in 2025-26 (HB 1425 / SB 474 of 2023, school policies; HB 2257 / SB 32 of 2025, the National Guard
   education fees). Too few to pair, and titles alone aren't a test of the same text: left apart.
+
+## Amendments shown as going to the voters (2026-12-02 audit)
+
+- HJR 1017 of 2023, "Oklahoma Constitution; Article V Constitutional Conventions; procedures; filing." (procedures for
+  delegates to a convention under Article V of the U.S. Constitution), was kept as an amendment and shown going to the voters.
+  `NOT_AMENDMENT` now leaves out "Article V Constitutional Convention". Going to the governor isn't a sign: SJR 23 of 2024,
+  State Question 834, was "Sent to Governor" and "Returned by Governor (for correction)" on its way to the ballot.

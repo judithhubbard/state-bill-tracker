@@ -147,3 +147,12 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   legislative days, mapped to calendar days through the indexes): House 149 of 157 (95%) that day, Senate 184 of 200
   (92%); within 2 days 96%. The posting time (likely the evening before) and how the agendas page links upcoming agendas
   in session are unverified: check in January 2027.
+
+## Amendments shown as going to the voters (2026-12-02 audit)
+
+- HB 788 / SB 619 of 2025 (Chapters 848 and 849, the Commission on Judicial Disabilities) showed as going to the voters in
+  November 2026. SB 933 of 2026 (Chapter 878) withdrew and repealed it and proposed its own version, which went to that
+  ballot instead. convert.py's `withdrawals()` reads it from the record: a bill that passed whose synopsis says "Withdrawing and
+  repealing a certain (duplicate) proposed Constitutional amendment", whose statutes name the Acts of the amendment's year and
+  whose title is the amendment's marks that amendment `offBallot` ("Withdrawn by the Legislature (March 2026, by SB933 of
+  2026)"). HB 2101 of 2026, which withdrew a duplicate collective-bargaining amendment, names a title no 2026 amendment has.
