@@ -62,8 +62,31 @@ def choose(cands, info, words=None):
     return out
 
 
+# A line that ends a bill with the session (Kansas's "Died in committee", "Died on the calendar").
+DIED = re.compile(r"^Died (?:in|on)\b", re.I)
+
+
+def left_behind(a, b):
+    """b as merged into a: once the lead has passed both houses and b hasn't, b's end-of-session death and its steps,
+    votes and passages after the lead's last day aren't the record's news (2026-12-02: Kansas's HCR 5004 of 2025,
+    approved by the voters in November 2026, showed "Died in committee", SCR 1608's line of April 10, 2026, as its latest
+    step; Alabama's HB 210 of 2026, Act 2026-32, approved by Fayette County's voters, "Carried over to the call of the
+    chair", SB 212's line of March 19, after SB 212 had passed the Senate on February 12)."""
+    # (Light records, states/LIGHT.md, have no actions: left as they are.)
+    if not (a["stage"] >= 3 and b["stage"] < 3) or not all("actions" in v for v in b.get("vers") or [{}]):
+        return b
+    end = (a["last"] or "")[:10]
+    late = lambda d: bool(end) and str(d or "")[:10] > end
+    vers = [{**v, "actions": [x for x in v["actions"] if not DIED.match(x[1] or "") and not late(x[0])]} for v in b["vers"]]
+    keep = lambda k: ";".join(d for d in (k or "").split(";") if d and not late(d))
+    return {**b, "vers": vers, "votes": [v for v in b.get("votes") or [] if not late(v[3])],
+            "keyDates": [keep(k) for k in b["keyDates"]],
+            "last": max((x[0] for v in vers for x in v["actions"] if x[0]), default=b["first"])}
+
+
 def merge_twins(a, b):
     """One record of two: a leads (its title, stage, committee and status); b's history, votes and sponsors are kept."""
+    b = left_behind(a, b)
     def joined(i, mode):
         ds = sorted({d for r in (a, b) for d in (r["keyDates"][i] or "").split(";") if d})
         if not ds:

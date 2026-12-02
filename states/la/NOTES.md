@@ -130,3 +130,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   HB 72 / SB 52 of 2024, financial disclosures); the rest differ in each house's drafting (House Legislative Services'
   "effectiveness" vs. the Senate's "an effective date"), many in substance (HB 444 / SB 343 of 2026, HB 945 / SB 511). Two
   pairs in three years don't pay for reading every candidate's original text, so Louisiana's bills stay one record each.
+
+## Amendments shown as going to the voters (2026-12-02 audit)
+
+- SB 68 of 2026 (Act 38) goes to the April 17, 2027 statewide election (the Act's text); the profile's ballotLine() said
+  it had gone once the session ended. ballot_results.json's "scheduled" entry gives the day until the Act texts are read.

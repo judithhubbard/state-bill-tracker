@@ -44,6 +44,34 @@ def load(session):
     return [b for b in json.load(open(os.path.join(P.DATA, f"legislation_{session}RS.json"))) if b["BillNumber"][:2] in ("HB", "SB")]
 
 
+# A later bill that withdraws an amendment the General Assembly sent to the voters (2026-12-02: SB 933 of 2026, Chapter
+# 878, "Withdrawing and repealing a certain proposed Constitutional amendment relating to temporary appointments to the
+# Commission on Judicial Disabilities", took HB 788 / SB 619 of 2025, Chapters 848 and 849, off the November 2026 ballot
+# and proposed its own version; the 2025 records still read "goes to the voters"). Its synopsis says so, its statutes
+# name the Acts of the amendment's year, and its title is the amendment's.
+WITHDRAWS = re.compile(r"^Withdrawing and repealing a certain (?:duplicate )?proposed constitutional amendment\b", re.I)
+
+
+def withdrawals(session):
+    """{amendment title: [day, the bill that withdrew it, its session]} for this session's amendments, from every
+    session's bill list: a bill that passed both houses whose synopsis withdraws "a certain proposed Constitutional
+    amendment" of this session's Acts (WITHDRAWS)."""
+    out = {}
+    for s2 in sessions():
+        if s2 < session:
+            continue
+        for b in load(s2):
+            if not (b.get("PassedByMGA") and WITHDRAWS.search(text(b.get("Synopsis")))):
+                continue
+            acts = [x.get("Section") for st in b.get("Statutes") or [] if (st.get("Article") or {}).get("Code") == "acts"
+                    for x in st.get("Sections") or []]
+            if str(session) not in acts:
+                continue
+            day = max((b.get(k) or "")[:10] for k in ("ThirdReadingDateHouseOfOrigin", "ThirdReadingDateOppositeHouse"))
+            out[text(b.get("Title")).lower()] = [day, number(b["BillNumber"]), s2]
+    return out
+
+
 def number(n):
     return f"{n[:2]}{int(n[2:])}"
 
@@ -441,6 +469,7 @@ def load_session(session):
     fetched = datetime.fromtimestamp(os.path.getmtime(path), ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M")
     texts, recs, index = {}, [], {}
     gov = governor(session)
+    withdrawn = withdrawals(session)
     for b in sorted(load(session), key=lambda b: (b["BillNumber"][0], int(b["BillNumber"][2:]))):
         p = number(b["BillNumber"])
         origin, other = p[0], "S" if p[0] == "H" else "H"
@@ -623,6 +652,10 @@ def load_session(session):
             "vers": [{"p": p, "sponsor": sponsor, "district": 0, "cosponsors": cos, "primes": 1, "cosp": len(cos),
                       "statusDesc": desc, "committee": committee if stage in (0, 2) else None, "actions": actions}],
         }
+        w = withdrawn.get(title.lower()) if stage == 3 and "const" in topics else None
+        if w and not (w[1] == p and w[2] == session):
+            # (Shown as "Withdrawn by the Legislature" with the bill that did it: build_data.py's ballot_of().)
+            rec["offBallot"] = ["withdrawn", w[0], f"by {w[1]} of {w[2]}"]
         index[p] = len(recs)
         recs.append(rec)
     json.dump(texts, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)

@@ -156,3 +156,9 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   and, "Became law over Governor Kelly's veto", on an override) and on each law with a line-item veto. Coverage, from the
   index against the records: vetoes 2023 17 of 17, 2024 21 of 21, 2025 19 of 19, 2026 34 of 34; line-item vetoes 3, 3, 1, 1
   of the same. (Checked locally with 8 of the pages; GitHub's run reads the rest.)
+
+## Amendments shown as going to the voters (2026-12-02 audit)
+
+- HCR 5004 of 2025, approved by the voters in November 2026, showed "Died in committee": its companion SCR 1608's
+  end-of-session line was the paired record's latest step. states/twins.py's `left_behind()` drops it (and a companion's
+  steps after the lead's last day) once the lead has passed both houses.

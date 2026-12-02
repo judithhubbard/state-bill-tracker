@@ -13,6 +13,13 @@
   "source": "https://electionresults.utah.gov/results/public/utah/elections/general11052024",
   "note": "Amendment B (2024), State School Fund distributions up to 5%: yes 1,004,901, no 402,865 (the Lieutenant Governor's official results)"
  },
+ "2023:SJR10": {
+  "result": "removed",
+  "date": "2024-09-25",
+  "words": "On the ballot, but voided by the courts (September 2024); its votes weren't counted",
+  "source": "https://redistricting.lls.edu/wp-content/uploads/UT-lwv-20240925-opinion.pdf",
+  "note": "Amendment D (2024), initiatives: the Third District Court (Judge Gibson) declared it void on September 12, 2024 and ordered its votes not counted; the Utah Supreme Court affirmed by order on September 25, 2024 (League of Women Voters of Utah v. Utah State Legislature, No. 20240965; opinion October 24, 2024: it 'has not been submitted to the voters in the way the constitution requires'). The ballots were already printed"
+ },
  "2025:HJR10": {
   "election": "2026-11-03",
   "result": "approved",

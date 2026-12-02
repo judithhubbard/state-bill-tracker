@@ -139,3 +139,9 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   are the only two alike: 5 in 2023, 9 in 2025; none with the same long title as filed. Read: different bills on one
   subject (HB 1561 / SB 2380 of 2025 both became law, chapters 464 and 465, signed two weeks apart; HB 1518 / SB 2371,
   rotary traffic islands, the House's died). Nothing is paired.
+
+## Amendments shown as going to the voters (2026-12-02 audit)
+
+- SCR 4008 of 2025 (legislative term limits) was kept off the November 2026 ballot by the Supreme Court (Bjerke & Larsen v.
+  North Dakota Legislative Assembly, 2026 ND 118, June 25, 2026): ballot_results.json's "removed" entry. SCR 4007 went to the
+  June 2026 primary, not November: its entered result carries the date; the profile's ballotLine() still says "by November".

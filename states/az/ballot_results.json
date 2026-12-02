@@ -62,11 +62,23 @@
   "source": "https://app.enhancedvoting.com/results/public/Arizona/elections/110326GeneralElection",
   "note": "Proposition 144 (2026), citizenship and ID to vote, foreign contributions, early voting: yes 1,162,297, no 1,327,018 (the Secretary of State's official results, canvass signed November 23, 2026)"
  },
+ "2026:HCR2040": {
+  "result": "removed",
+  "date": "2026-07-24",
+  "source": "https://npr.brightspotcdn.com/6c/6a/9b7e43934a17a4533d39776dbca8/hcr2040-ruling-camryn-sanchez.pdf",
+  "note": "Proposition 143 (school districts and unions): Arizona Education Association v. State of Arizona, Maricopa County Superior Court CV2026026256 (Judge Como), ruling of July 24, 2026: HCR 2040 'violates Article XXI, section 1 (Separate Amendment Rule)'; the Secretary of State is enjoined 'from including HCR 2040 on the 2026 General Election Ballot' (the court's order, as posted by KJZZ/NPR); not appealed, per KTAR"
+ },
  "2026:HCR2044": {
   "election": "2026-11-03",
   "result": "rejected",
   "yes": 40.07,
   "source": "https://app.enhancedvoting.com/results/public/Arizona/elections/110326GeneralElection",
   "note": "Proposition 142 (2026), no preferential treatment by race or sex in public institutions: yes 983,216, no 1,470,755 (the Secretary of State's official results, canvass signed November 23, 2026)"
+ },
+ "2026:HCR2048": {
+  "result": "removed",
+  "date": "2026-08-18",
+  "source": "https://www.kjzz.org/elections/2026-08-18/2-arizona-school-voucher-measures-wont-be-on-the-ballot-after-supreme-court-rulings",
+  "note": "Proposition 145 (military families' Empowerment Scholarship Accounts): struck by the Maricopa County Superior Court (Judge Kreamer) on July 29, 2026 under the separate amendment rule; the Arizona Supreme Court affirmed on August 18, 2026. Source is news (KJZZ; Ballotpedia News, 2026-07-29): no court page with the order was found; replace with the court's order when found"
  }
 }
