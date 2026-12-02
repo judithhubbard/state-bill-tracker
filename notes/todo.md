@@ -47,6 +47,15 @@ in docs/hosting.md's launch checklist.
   the passage that matched (LA SB 425 on Immigration); the front page's topic filter; committee sponsors' wording. After today's publish (about 14:30 UTC), check live: NY's bills updated since Dec 1, CA, Virginia's
   "left in committee" bills and its list part's size (111 KB before), Missouri's committee votes, the odds chart,
   Michigan's journals, the front page's topic filter ("ICE" finds Immigration).
+- **From the review of New York's LRS (2026-12-02; the owner doesn't use it — a paid subscription of the Legislative Bill
+  Drafting Commission, possibly with republishing limits; the site's free sources cover what it tracks). Topics to explore:**
+  1. "What changed in this version": a diff of a bill's amended prints (S1234 -> S1234A), from texts the Senate API (and
+     other states' version texts) already provide. Being explored 2026-12-02.
+  2. The Assembly's own floor calendars: does nyassembly.gov publish them openly (better than the Rules-agenda estimate)?
+  3. Statutes: link a bill to the law sections it changes (the Senate API serves New York's consolidated laws free).
+  4. Speed: compare how soon a status change appears in the Senate API vs. LRS's description of its updates (only if a
+     public way to check exists).
+  5. Bills before 2015: low value; not planned.
 - **Next, from the 2026-12-01 review** (updated 16:30 UTC after the checked publish, run 46655579001: data checks 0
   problems, site checks and Open States check passed; checked live: Illinois's line, Minnesota's summary link, the older
   years' law counts on /compare/ (MA 2019-20 521, MI 2017-18 923: narrow bills left out there by design)):
