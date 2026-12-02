@@ -154,7 +154,7 @@ def load_session(session):
     parties = _PARTIES.setdefault(session, {})
     files = glob.glob(os.path.join(folder(session), "bills", "*.json"))
     fetched = datetime.fromtimestamp(max(os.path.getmtime(f) for f in files), ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M")
-    recs, index = [], {}
+    recs, index, meta = [], {}, {}
     for f in sorted(files, key=lambda f: (os.path.basename(f)[0], int(re.sub(r"\D", "", os.path.basename(f)) or 0))):
         b = json.load(open(f))
         if b.get("kind") not in ("HB", "SB"):
@@ -322,8 +322,46 @@ def load_session(session):
         rec["vetoMemo"] = veto_message(session, p, stage, rec["keyDates"][6][:10])
         index[p] = len(recs)
         recs.append(rec)
+        meta[p] = {"title": re.sub(r"[^a-z0-9]", "", (b.get("title") or "").lower()), "counties": b.get("counties") or "",
+                   "changed": len(b.get("editions") or []) > 2 or "Text has changed" in (b.get("attributes") or ""),
+                   "both": stage >= 3, "budget": rec["budget"]}
+    recs, index = twins(session, recs, index, meta)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
+
+
+# ---- Identical House and Senate bills as one record (2026-12-02, as Massachusetts's and Michigan's: states/twins.py's
+# same_words()). Members sometimes file the same bill in both houses, each drafted separately (a House and a Senate
+# draft number), and the bill pages name no companion. A pair is one House and one Senate bill whose texts as filed are
+# the same in full (billtext.py's "full": a hash of the whole text from "A BILL TO BE ENTITLED" on, past the heading
+# with its draft number and sponsors), the only two of the session that are, introduced within 60 days of each other,
+# naming the same counties (a local bill's "Counties" line), and (`check`) with the same short title now, or neither
+# changed since it was filed (no edition after "Edition 1", which prints the filed text, and no "Text has changed"
+# attribute: a bill rewritten into another is retitled); never two that both passed both houses when either changed on
+# the way (H 228 and S 174 of 2023, the revenue laws' technical changes, each its own session law); then choose()'s rules. Budget bills never (each house's is
+# its own budget by the end).
+def twins(session, recs, index, meta):
+    from states import twins as TW
+    from states.nc import billtext
+    leads = billtext.load(session)
+    words = TW.words_of(recs, index)
+    texts = {p: (None if m["budget"] else (leads.get(p) or {}).get("full")) for p, m in meta.items()}
+
+    def check(h, s):
+        a, b = meta[h], meta[s]
+        if a["counties"] != b["counties"]:
+            return False
+        if a["both"] and b["both"] and (a["changed"] or b["changed"]):
+            return False  # (two that passed both houses, one changed on the way: by then two laws)
+        return a["title"] == b["title"] or not (a["changed"] or b["changed"])
+    recs, index = TW.same_words("nc", session, recs, index, texts, check=check)
+    st = TW.STATS.setdefault(("nc", session), {})
+    st["hashed"] = sum(1 for p in meta if (leads.get(p) or {}).get("full"))
+    unlike = [f"{r['nums'][0]}/{r['nums'][1]}" for r in recs if len(r["nums"]) == 2
+              and TW.alike(words[r["nums"][0]], words[r["nums"][1]]) < TW.UNLIKE_LOOK]
+    if unlike:
+        st["unlike"] = f"{len(unlike)}, e.g. {', '.join(unlike[:4])}"
+    return recs, index
 
 
 _TITLES = {}

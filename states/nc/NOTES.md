@@ -67,3 +67,33 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   with the old local-bill rule (2019: 839 of 2,033 bills "local", most of them public bills "Containing Local
   Appropriations", left out of the issue pages). Sample (110 heard public bills of 2019): 104 had a summary, 232 requests.
   Precision of the new issue matches: 5 of 8 in that sample; 17 of 22 on 2023-26's summaries (the same documents).
+
+- **Identical House and Senate bills as one record (2026-12-02):** members sometimes file the same bill in both houses,
+  each drafted separately (DRH10002-MT-7 and DRS45133-MT-7A for H 7 / S 300 of 2025), and the bill pages name no
+  companion (no field, no history line). `twins()` in convert.py: states/twins.py's `same_words()` on the bill's whole
+  text as filed: billtext.py now keeps beside each bill's sections `full`, a hash (twins.py's `page_hash()`) of the filed
+  edition's HTML from "A BILL TO BE ENTITLED" to the end (past the heading with its number, draft number, short title
+  and sponsors), letters and digits only, other bills it names counted as one word. A pair is one House and one Senate
+  bill with the same hash, the only two of the session, introduced within 60 days, naming the same counties (the page's
+  "Counties" line: two towns' local bills never), their short titles the same now or neither changed since filed (no
+  edition after "Edition 1", which prints the filed text, and no "Text has changed" attribute), and never two that both
+  passed both houses when either changed on the way (H 228 and S 174 of 2023, the revenue laws' technical changes, each
+  its own session law); budget bills never; then choose()'s rules. Text the same with different titles counts too (H 109
+  "Strangulation/Increase Punishment" / S 717 "Enhanced Penalty/Dom. Violence Strangulation" of 2025, both unchanged).
+  - The hashes come from GitHub's runs: billtext.py read only bills with no staff summary, without a hash; once those are
+    read it reads the possible twins (short title shared by exactly one bill of the other house, summarized or not: 274
+    of 2025-26, 314 of 2023-24), then every other bill read before the hash was kept (about 1,700), at the 2-second crawl
+    delay in its 8 minutes a run; fetch.py then reads 2023-24's possible twins (`pairs=True`). No pairs join until then
+    (`STATS`' "hashed").
+  - Expected counts: with every possible twin given the same hash (an upper bound) 139 pairs of 2023-24 and 121 of
+    2025-26 (16 each where one became law; 9 and 5 refused, other counties or a changed bill); 55 of 70 sampled pairs had
+    the same text, so about 110 and 95, a few more from same-text pairs with different titles.
+  - Read 2026-12-02: 70 random candidate pairs of both sessions (seed 11; their 140 filed texts read here, 2 seconds
+    apart): 55 had the same hash and all 55 are the same proposal (S 295 / H 406 of 2025, motor vehicle
+    dealer laws, the Senate's a law; H 312 / S 252 of 2023, Siler City's mayor, both local bills for Chatham; H 44 / S 137
+    of 2023, a constitutional amendment repealing the literacy test; H 281 / S 215 of 2023, extreme risk protection
+    orders). The 15 whose texts differ stay apart, each a real difference: H 792 / S 536 of 2023 (60% and 40%), S 311 /
+    H 434 of 2023 ("in Durham"), H 178 / S 294 of 2025 (one word), S 730 / H 1002 of 2025 (another bill under the title).
+  - Known effect (as elsewhere): a pair where each passed only its own house is one record at stage 2 with both houses'
+    passage flags (data_check's "at stage 2 with both houses' passage and no mark" LOOK lists them). The light history
+    (2015-22) isn't paired: its files keep no bill texts.

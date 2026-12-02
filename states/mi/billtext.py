@@ -15,18 +15,28 @@ The sections are kept in data/mi/<session>-<session + 1>/leads.json by bill, wit
 again only when the file changes); the lead is worked out from them each run, so a change to its rules needs no
 download. At most `minutes` a run: laws first, then bills that passed a house, then the latest acted on. texts.py puts
 the leads in texts_<session>.json for bills with no analysis.
+
+Beside each bill's sections, "full": a hash of its whole text as introduced (states/twins.py's page_hash(), from "A bill
+to" on: the heading with its number left out), for convert.py's twins(), which joins a House and a Senate bill only when
+their texts are the same in full (2026-12-02). Once the session's bills are read, the possible twins (bills whose digest
+title exactly one bill of the other house shares, analysed or not) are read for it, then every other bill read before
+the hash was kept; for an earlier session, the possible twins only (`pairs=True`).
 Usage: python3 states/mi/billtext.py [first year] [minutes]
 """
 import glob, json, os, re, sys, time
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from states import billtext_lead as L
+from states.twins import page_hash
 
 DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "mi"))
 SITE = "https://www.legislature.mi.gov"
 ANCHOR = re.compile(r'<a name="sec_import_start_(\d+)_(\w+?)(?:_amended|_new|_added)?"\s*>\s*</a>', re.I)
 CITE = re.compile(r"^\s*\[\[(MCL [^\]]+)\]\]\s*")
 SEC = re.compile(r"^\s*Sec\.\s*(\d+[a-z]*)\.\s*", re.I)
+# Where the bill's own words begin: its long title ("A bill to amend ...", a new act's "An act to provide ..."), after
+# "HOUSE BILL NO. 4398" (the page names no sponsors).
+START = r"\b(?:A bill to|An act)\b"
 
 
 def drop(runs, n):
@@ -113,6 +123,22 @@ def ranked(start):
     return [b for _, _, b in sorted(out, reverse=True)]
 
 
+def possible_twins(start):
+    """Bills whose digest title (spacing, case and punctuation aside) exactly one bill of the other house shares and no
+    other bill: the ones convert.py's twins() is likeliest to join, read for their hash even when they have an analysis."""
+    by = {}
+    for f in glob.glob(os.path.join(folder(start), "*", "*-[HS]B-*.xml")):
+        m = re.search(r"-([HS])B-(\d+)\.xml$", f)
+        try:
+            x = open(f, encoding="utf-8-sig", errors="replace").read()
+        except OSError:
+            continue
+        d = re.search(r"<digesttitle>(.*?)</digesttitle>", x, re.S)
+        if d:
+            by.setdefault(re.sub(r"[^a-z0-9]", "", d.group(1).lower()), []).append(f"{m.group(1)}B{int(m.group(2))}")
+    return {b for bs in by.values() if len(bs) == 2 and {bs[0][0], bs[1][0]} == {"H", "S"} for b in bs}
+
+
 def decode(body):
     """Word's HTML says windows-1252, but some files are UTF-8 ("employer–employee" read as "employerâ€“employee")."""
     try:
@@ -138,15 +164,23 @@ def save(start, cache):
     os.replace(tmp, path(start))
 
 
-def main(start, have, get, minutes=8, stop=lambda: False):
+def main(start, have, get, minutes=8, stop=lambda: False, pairs=False):
     """Reads the introduced texts of bills with no analysis (not in `have`), at most `minutes` a run, with `get` (fetch.py's,
-    one request a second). Returns how many are left."""
+    one request a second); then the whole-text hashes of the possible twins and of bills read before the hash was kept
+    (pairs: the possible twins only, for an earlier session). Returns how many are left."""
     until = time.time() + 60 * minutes
     if not os.path.isdir(folder(start)):
         return 0
     cache = load(start)
     docs = listing(start, get)
-    todo = [b for b in ranked(start) if b not in have and b in docs and cache.get(b, {}).get("stamp") != docs[b][1]]
+    order = ranked(start)
+    stale = lambda b: cache.get(b, {}).get("stamp") != docs[b][1]
+    todo = [] if pairs else [b for b in order if b not in have and b in docs and stale(b)]
+    if not todo:  # (then the hashes: the possible twins first, then the bills read before the hash was kept)
+        twins = possible_twins(start)
+        todo = [b for b in order if b in twins and b in docs and (stale(b) or "full" not in cache[b])]
+        if not pairs:
+            todo += [b for b in order if b not in twins and b in cache and b in docs and "full" not in cache[b]]
     read = 0
     for b in todo:
         if time.time() > until or stop():
@@ -154,7 +188,8 @@ def main(start, have, get, minutes=8, stop=lambda: False):
         body = get(docs[b][0])
         if body is None:
             continue
-        cache[b] = {"stamp": docs[b][1], "sections": sections(decode(body))}
+        page = decode(body)
+        cache[b] = {"stamp": docs[b][1], "sections": sections(page), "full": page_hash(page, START)}
         read += 1
         if read % 50 == 0:
             save(start, cache)
