@@ -586,3 +586,6 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   **Idaho**: roll calls read from the committees' minutes PDFs (states/id/minutes.py, states/id/NOTES.md).
   **New Hampshire**: the Docket's committee report tallies, no names (states/nh/NOTES.md).
   **Vermont**: the calendars' "(Committee Vote: 5-3-1)" tallies, no names (states/vt/calendars.py).
+  **Texas** House: every record vote to report a bill, by name, from the House committees' minutes on capitol.texas.gov
+  (states/tx/minutes.py, the owner's approval of 2026-12-02; failed motions to report kept with vote[7] "F"); the Senate's
+  minutes give tallies only (states/tx/NOTES.md).
