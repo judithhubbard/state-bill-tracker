@@ -407,14 +407,14 @@ def css():
 
 def pips(stage, st, now=""):
     """A bill's progress as small pips, as BillFacts.pips(stage, uni, "mini", now, st) draws them (lists_pages/billfacts.js):
-    five blocks, four in a one-house legislature (Nebraska's, the District's Council), filled up to its stage (the last half
-    filled on the governor's desk), with the same
+    five blocks, four in a one-house legislature (Nebraska's, the District's Council), filled up to its stage (the last outlined
+    on the governor's desk), with the same
     hover tip naming the steps."""
     uni = st in ("ne", "dc")
     n, k = (4 if uni else 5), int(stage or 0)
     desk = k == 4
     filled = n if k >= 5 else n - 1 if desk else k if uni and k >= 3 else k + 1
-    cells = "".join('<i class="on"></i>' if i < filled else '<i class="half"></i>' if desk and i == filled else "<i></i>" for i in range(n))
+    cells = "".join('<i class="on"></i>' if i < filled else '<i class="desk"></i>' if desk and i == filled else "<i></i>" for i in range(n))
     steps = (["In committee", "On the floor", "Passed"] if uni else ["In committee", "On the floor", "Passed one house", "Passed both houses"]) \
         + ["President" if st == "us" else "Mayor" if st == "dc" else "Governor", "Law"]
     tip = " → ".join(steps) + (f"; now: {now}" if now else "")

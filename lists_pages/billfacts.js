@@ -368,10 +368,10 @@ const BillFacts = (() => {
   function pips(stage, uni, more, now, st) {
     // Five steps, four in a one-house legislature (2026-12-02, the owner: "two grey blocks" after passing both houses read
     // as two steps left while the bill's picture shows one, the governor): the governor and the law are the last block,
-    // half filled while the bill is on the governor's desk (stage 4).
+    // outlined while the bill is on the governor's desk (stage 4).
     const n = uni ? 4 : 5, k = +stage || 0, desk = k === 4, filled = k >= 5 ? n : desk ? n - 1 : uni && k >= 3 ? k : k + 1;
     let out = "";
-    for (let i = 0; i < n; i++) out += i < filled ? '<i class="on"></i>' : desk && i === filled ? '<i class="half"></i>' : "<i></i>";
+    for (let i = 0; i < n; i++) out += i < filled ? '<i class="on"></i>' : desk && i === filled ? '<i class="desk"></i>' : "<i></i>";
     const tip = String(pipTip(uni, st, now)).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     return `<span class="pips s${k}${uni ? " uni" : ""}${more ? ` ${more}` : ""}" aria-hidden="true" title="${tip}">${out}</span>`;
   }
