@@ -123,3 +123,33 @@
 
 /* The side shows as the row's left stripe (wr-opp, wr-sup, wr-won): no tag beside it as well. */
 .wrows .wr-row.wr-opp .wr-stance, .wrows .wr-row.wr-sup .wr-stance, .wrows .wr-row.wr-won .wr-stance { display: none; }
+
+/* Your actions (watchrows.js's actionsHtml(), the owner's mock-up behind ?actions=b): one line per action logged, newest
+   first, each opening its bill in place; a count and "Copy as text" above. A follow-up in a watchlist row (.wr-fu: "You
+   wrote to ... Say thank you?") in the news color. */
+.wrows .wr-wrote.wr-fu { color: var(--new-ink); }
+.wacts { margin: 28px 0 0; }
+.wacts .wa-h { font: 700 15px/1.2 var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 6px; }
+.wacts .wa-sum { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0 0 10px; font-size: 14.5px; color: var(--ink); }
+.wacts .wa-sum .linkish { font-size: 14px; margin-left: auto; }
+.wacts .wa-pick { font: inherit; font-size: 14px; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: 2px 6px; }
+.wacts .wa-list { list-style: none; margin: 0; padding: 0; background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; }
+.wacts .wa-row { border-bottom: 1px solid var(--rule); }
+.wacts .wa-row:last-child { border-bottom: 0; }
+.wacts .wa-btn { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 2px 12px; width: 100%; padding: 10px 12px; margin: 0; background: none; border: 0; border-radius: 8px; text-align: left; font: inherit; font-size: 14.5px; line-height: 1.4; color: var(--ink); cursor: pointer; }
+.wacts .wa-btn:hover { background: var(--paper); }
+.wacts .wa-btn:focus-visible { outline: 3px solid var(--hover); outline-offset: -3px; }
+.wacts .wa-d { color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wacts .wa-t { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.wacts .wa-did { font-weight: 600; }
+.wacts .wa-note { font-weight: 400; color: var(--ink-2); }
+.wacts .wa-bill { color: var(--ink-2); font-size: 14px; }
+.wacts .wa-num { color: var(--navy); font-weight: 600; }
+.wacts .wr-st { display: inline-block; margin-right: 6px; padding: 0 5px; border-radius: 4px; background: var(--paper); border: 1px solid var(--rule); color: var(--ink-2); font: 700 11.5px/1.5 var(--body); vertical-align: 1px; }
+.wacts .wa-emb { margin: 0 12px 14px 76px; padding: 4px 0 2px 16px; border-left: 3px solid var(--navy); }
+.wacts .wa-emb .eload { margin: 0; padding: 10px 0; color: var(--ink-2); font-size: 14px; }
+.wacts .wa-emb .efoot { margin: 0; padding: 4px 0 10px; font-size: 13.5px; }
+@media (max-width: 640px) {
+  .wacts .wa-btn { grid-template-columns: 46px minmax(0, 1fr); gap: 2px 8px; }
+  .wacts .wa-emb { margin-left: 12px; padding-left: 10px; }
+}

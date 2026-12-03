@@ -99,9 +99,11 @@ const WatchRows = (() => {
     // What's new, inside the row (2026-11-24, the owner's design: no separate box above the list): what happened and its
     // day in bold (newText(x)), then the step's odds in grey (oddsOf(x), the state's page only). And what the person did
     // about it ("✓ You wrote to Sens. Amato and Schepisi · Nov 26": wroteOf(x)).
-    const fresh = !!opt.isNew?.(x), odds = fresh ? opt.oddsOf?.(x) || "" : "", wrote = opt.wroteOf?.(x) || "";
+    // (A follow-up, ?actions=b: wroteOf(x) answers {text, fu: true}, "You wrote to Sen. Diegnan Nov 26; it was approved by
+    // committee Dec 10. Say thank you?", in the news color.)
+    const fresh = !!opt.isNew?.(x), odds = fresh ? opt.oddsOf?.(x) || "" : "", wr = opt.wroteOf?.(x) || "", wrote = typeof wr === "string" ? wr : wr.text;
     const news = fresh ? `<span class="wr-news"><b class="wr-what">${h(opt.newText ? opt.newText(x) : `${x.action || ""}${x.last ? ` · ${fullDay(x.last)}` : ""}`)}</b>${odds ? `<span class="wr-odds">${h(odds)}</span>` : ""}</span>` : "";
-    const did = wrote ? `<span class="wr-wrote">${h(wrote)}</span>` : "";
+    const did = wrote ? `<span class="wr-wrote${wr.fu ? " wr-fu" : ""}">${h(wrote)}</span>` : "";
     // (No "Take action ›" on the row, 2026-11-26, the owner: the row itself opens its card, whose rows each have Draft ›.)
     // The status column, as on the state's Bills list: the pips, the status label, then the date of the latest action
     // and the deadline (lists_pages/rows.css). A bill out of time this session is greyed, as there.
@@ -209,5 +211,70 @@ const WatchRows = (() => {
     if (!entries.length) return "";
     return `<p class="wnews-line"><span>${entries.length} with news since you last looked</span><button type="button" class="linkish" data-wseenall>Mark all as seen</button></p>`;
   }
-  return { ORDER, NAMES, place, ordered, sortIn, rowHtml, draw, newsHtml, numText, day, fullDay, idOf };
+  // ---- Your actions, and a nudge when a bill moved after you acted (2026-12-03, the owner's mock-up: only with
+  // ?actions=b in the address, ACT_ON; a state's page in a frame of /your-bills/ reads its parent's address) ----
+  // The action log is each state's, kept in this browser (abt:<st>:log, tracker.html's LOG: "2025:S1234" -> [{id, d, who,
+  // how, note}]). follow(e, ev, words, stance, seen): a nudge when the bill's latest news (its day and words, as the status
+  // rows and the state's page say it: billfacts.js's latestNews()) came after e, the newest action logged on it, and moved
+  // the bill on ("up": approved, passed, signed) or stopped it ("down": held, vetoed, died). glad: the way the person
+  // wanted (up for a bill they support, down for one they oppose): a thank-you; else a next step. Answered per state
+  // (abt:<st>:followups, seenOf()/setSeen(): {"2025:S1234": {ev: the news day, until: when "Not now" shows it again}}), so
+  // each new event shows once.
+  const ACT_ON = (() => { try { return /[?&]actions=b\b/.test(location.search) || (parent !== window && /[?&]actions=b\b/.test(parent.location.search)); } catch (e) { return false; } })();
+  const DID = { Email: ["Emailed", "wrote to"], Letter: ["Wrote to", "wrote to"], "Phone call": ["Called", "called"], Meeting: ["Met with", "met with"],
+    Testimony: ["Testified to", "testified to"], "Social media": ["Messaged", "messaged"] };
+  const didOf = (e, i) => (DID[e.how] || ["Contacted", "contacted"])[i];
+  const UP = /^(?:Approved|Passed|Signed|Became law|Enacted|Reported|Sent on by committee|Placed on the floor|On the floor calendar|Taken out of committee|Sent to the floor|Sent to (?:the )?(?:governor|mayor|president)\b|Delivered to (?:the )?governor|(?:First|Second) report)/i;
+  // (Checked first: Virginia's "Passed by indefinitely" is a defeat; its "Left in Finance", "Continued to next session".)
+  const DOWN = /^(?:Vetoed|Held|Died|Withdrawn|Failed|Defeated|Tabled|Rejected|Indefinitely postponed|Postponed indefinitely|Passed by indefinitely|Left in|Continued to next session|Laid on the table|Killed)/i;
+  const moveOf = (w) => (DOWN.test(w || "") ? "down" : UP.test(w || "") ? "up" : "");
+  // "Approved by committee" -> "it was approved by committee"; "Passed the Senate" -> "it passed the Senate".
+  const itDid = (w) => { const s = w.replace(/ \(not advanced\)$/, ""), l = s.charAt(0).toLowerCase() + s.slice(1); return /^(?:Passed|Died|Became|Failed)\b/.test(s) ? `it ${l}` : `it was ${l}`; };
+  function follow(e, ev, words, stance, seen) {
+    if (!e || !ev || !words || ev <= e.d) return null;
+    const m = moveOf(words);
+    if (!m) return null;
+    if (seen && seen.ev === ev && (!seen.until || seen.until > today())) return null;
+    const glad = (m === "up") !== (stance === "oppose");
+    return { e, ev, words, m, glad, line: `You ${didOf(e, 1)} ${e.who} ${day(e.d)}; ${itDid(words)} ${day(ev)}.` };
+  }
+  const seenKey = (st) => `abt:${st}:followups`;
+  function seenOf(st) { try { const o = JSON.parse(localStorage.getItem(seenKey(st)) || "{}"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
+  function setSeen(st, k, ev, later) {
+    const o = seenOf(st), t = new Date(`${today()}T12:00`);
+    t.setDate(t.getDate() + 3);
+    o[k] = later ? { ev, until: `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}` } : { ev };
+    try { localStorage.setItem(seenKey(st), JSON.stringify(o)); } catch (e) {}
+  }
+  // Every action logged, newest first, as one list (/your-bills/: every state's; a state's Watchlist tab: its own). rows:
+  // [{id, st, bill (a key for the bill), d, how, who, note, num (as shown), title, now (its status words)}]; each line opens
+  // its bill in place (a button.rowbtn[data-open] and its box, emb-<id>: embed.js's Opener, or the state's page's own).
+  // opt: {oneState, stName, only (one state's code: the filter)}. The page answers the filter (select[data-actst]) and
+  // "Copy as text" (button[data-actcopy]: actionsText()).
+  const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+  const lc = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+  function actionsHtml(all, opt = {}) {
+    if (!all.length) return "";
+    const rows = opt.only ? all.filter((r) => r.st === opt.only) : all;
+    const month = today().slice(0, 7), mo = rows.filter((r) => r.d.startsWith(month)), bills = (xs) => new Set(xs.map((r) => r.bill)).size;
+    const sum = mo.length ? `You've taken ${plural(mo.length, "action")} on ${plural(bills(mo), "bill")} this month${mo.length < rows.length ? ` (${rows.length} in all)` : ""}.`
+      : `You've taken ${plural(rows.length, "action")} on ${plural(bills(rows), "bill")}.`;
+    const sts = [...new Set(all.map((r) => r.st))], name = opt.stName || ((s) => s.toUpperCase());
+    const filter = !opt.oneState && sts.length > 1 ? `<select class="wa-pick" data-actst aria-label="Which state"><option value="">All states</option>${sts.sort((a, b) => name(a).localeCompare(name(b)))
+      .map((s) => `<option value="${h(s)}"${s === opt.only ? " selected" : ""}>${h(name(s))}</option>`).join("")}</select>` : "";
+    const line = (r) => {
+      const badge = opt.oneState ? "" : `<span class="wr-st">${h(r.st.toUpperCase())}</span>`;
+      return `<li class="wa-row"><button type="button" class="wa-btn rowbtn" data-open="${h(r.id)}" aria-controls="emb-${h(r.id)}" aria-expanded="false">`
+        + `<span class="wa-d">${h(day(r.d))}</span><span class="wa-t"><span class="wa-did">${h(didOf(r, 0))} ${h(r.who)}${r.note ? `<span class="wa-note"> · ${h(r.note)}</span>` : ""}</span>`
+        + `<span class="wa-bill">${badge}<b class="wa-num">${h(r.num)}</b> ${h(r.title)}${r.now ? `<span class="wa-now"> — now: ${h(lc(r.now))}</span>` : ""}</span></span></button>`
+        + `<div class="wa-emb" id="emb-${h(r.id)}" hidden></div></li>`;
+    };
+    return `<section class="wacts"><h2 class="wa-h">Your actions</h2><p class="wa-sum"><span>${h(sum)}</span>${filter}<button type="button" class="linkish" data-actcopy>Copy as text</button></p>`
+      + `<ol class="wa-list">${rows.map(line).join("")}</ol></section>`;
+  }
+  // The same as plain text, to pass on to a group: "Dec 3, 2026 · Emailed Sen. Diegnan · NJ S2431, Defibrillators on
+  // trains (now: in committee)".
+  const actionsText = (rows, opt = {}) => rows.filter((r) => !opt.only || r.st === opt.only)
+    .map((r) => `${fullDay(r.d)} · ${didOf(r, 0)} ${r.who}${r.note ? ` (${r.note})` : ""} · ${opt.oneState ? "" : `${r.st.toUpperCase()} `}${r.num}, ${r.title}${r.now ? ` (now: ${lc(r.now)})` : ""}`).join("\n");
+  return { ORDER, NAMES, place, ordered, sortIn, rowHtml, draw, newsHtml, numText, day, fullDay, idOf, ACT_ON, follow, seenOf, setSeen, actionsHtml, actionsText };
 })();

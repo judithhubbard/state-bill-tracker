@@ -130,10 +130,15 @@ const OneList = (() => {
   }
   // The last email this browser noted about a bill, from its state's action log (tracker.html's "Take action" writes it):
   // "✓ You wrote to Sens. Amato and Schepisi · Nov 26".
+  // (With ?actions=b, a follow-up when the bill moved since: "You wrote to ... Nov 26; it passed the Senate Dec 10. Say thank
+  // you?", from its latest news, as its state's Watchlist tab says it: watchrows.js's follow(), tracker.html's fuLine().)
   function wrote(x) {
     try {
-      const log = JSON.parse(localStorage.getItem(`abt:${x.st}:log`) || "{}")[`${x.session}:${baseNum(x.full || x.num)}`] || [];
-      const e = log.filter((y) => y.how === "Email").sort((p, q) => q.d.localeCompare(p.d) || q.id - p.id)[0];
+      const k = `${x.session}:${baseNum(x.full || x.num)}`;
+      const log = (JSON.parse(localStorage.getItem(`abt:${x.st}:log`) || "{}")[k] || []).slice().sort((p, q) => q.d.localeCompare(p.d) || q.id - p.id);
+      const f = WatchRows.ACT_ON && x.found && WatchRows.follow(log[0], x.news, x.action, x.stance || "support", WatchRows.seenOf(x.st)[k]);
+      if (f) return { text: `${f.line}${f.glad ? " Say thank you?" : ""}`, fu: true };
+      const e = log.filter((y) => y.how === "Email")[0];
       return e ? `✓ You wrote to ${e.who} · ${new Date(`${e.d}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : "";
     } catch (err) { return ""; }
   }
