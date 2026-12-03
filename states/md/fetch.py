@@ -691,6 +691,13 @@ def main():
         contacts.main(contacts.P.session_of(TODAY.year))
     except SystemExit as e:
         print(e)
+    # The Department of Legislative Services' fiscal and policy notes (states/md/fiscal.py): each bill's note, a few
+    # minutes a run, 2 s apart, this year's first; never holds the run back.
+    try:
+        from states.md import fiscal
+        fiscal.main(sessions(), time.time() + 60 * float(os.environ.get("MD_FISCAL_MINUTES") or (20 if os.environ.get("BRANCH_RUN") else 6)))
+    except Exception as e:  # noqa: BLE001
+        print(f"fiscal notes failed ({type(e).__name__}: {e})")
     # The floor roll calls last, in what's left of the run (FETCH_MINUTES, set by the workflow, less 3 minutes for saving
     # the cache), at most VOTE_MINUTES: this year's first, then the others.
     limit = float(os.environ.get("FETCH_MINUTES") or 0) * 60
