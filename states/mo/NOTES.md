@@ -219,3 +219,11 @@ summaries don't name what they match; about a third of laws), and bills only par
 (`omnibusAsks`): bills are added on the floor, in the other house's substitute and in conference, not by one committee
 (omnibus_comms() finds 5 or more from one committee only three times in 2024-26, a different committee each time); How's
 "Omnibus bills" says how it works (`omnibusHow`). These marks have no day (the summary is dated by nothing), so no news.
+- **"Excused from voting" and ex officio notes in roll calls (2026-12-03).** The Senate Journal's roll calls can end
+  "Excused from voting—Senator Roberts—1" (a senator excused from one vote); `senate_rolls()` had no such group, so the
+  line went into "Absent with leave" and its words became names ("None", "Excused from voting", "Senator Roberts"): HB 3,
+  HB 11 and SB 542 of 2023 counted 35-36 senators of 34 (the data check's "ayes plus the members they name are more than
+  the house's seats" LOOK). It's a group now, shown as not voting ("A"), like the House's PRESENT. The House's committee
+  reports can end "*The following ex officio member was present: Perkins", which was read into the last name ("Pouche
+  *The following ex officio ...", 22 names not tied to a seat in 2024-26); the groups now stop there. Left: 2023's
+  "Thompson Rehder Washington" (one column gap too narrow) and 2025's "Perkins Laubinger", "Lewis Laubinger" (one each).
