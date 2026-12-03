@@ -109,8 +109,11 @@ Each item says what's left, who it waits on, and when to look again. Detail live
    since 2026-12-02 evening) gives all 76 a phone, 8 new members no page until January; "No office" in WY, ND, HI, TX
    and others is what their sources don't have. Not looked at here: MO (155 lost on its 2027 file) and PA (29).
 8. **D.C.'s and Vermont's "Where the data comes from":** done 2026-12-03 (e89c7d0).
-9. **Budget calendars for Wisconsin and Ohio, by early February** when their governors propose (the owner's order of
-   2026-12-01: after "waiting on money"), with asks by season as New York's.
+9. **Budget calendars for Wisconsin and Ohio:** built 2026-12-03 (states/wi/money.py, states/oh/money.py; each NOTES.md
+   "The money step"), live with the next publish. Left: in January 2027, check that the 2027 budget bills are found by
+   `budget()` once introduced (Wisconsin's "constituting the executive budget act", Ohio's main operating bill's title,
+   money.py's `MAIN`), that Wisconsin's 2025-26 joins the measured sessions, and that contacts name the new Finance
+   chairs (Wisconsin's Assembly co-chair comes from contacts.py's "Co-Chair" since 2026-12-03).
 10. **Older years' runs to start again on GitHub** (states/LIGHT.md, "The per-bill `what` runs, checked 2026-12-02
     evening"): Wisconsin 2021 (still missing on the live issue pages: `nodata` lists wi for 2021-22), Wisconsin 2017 and
     2019 (`what=true`), New Hampshire 2016 and 2018-22
