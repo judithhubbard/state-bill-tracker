@@ -246,7 +246,8 @@ def analyses(start):
     """The House and Senate Fiscal Agencies' bill analyses for one session (see states/mi/texts.py): the folder
     listings say which exist (2025-HLA-4001-7Q3WFG05.pdf, 2025-SFA-0006-F.htm), each document is read once (again only
     when its listing entry changes), its text saved in data/mi/<session>/analyses/<name>.txt without the fiscal impact,
-    positions and arguments, and texts_<session>.json written from them. Only documents numbered like a bill this
+    positions and arguments (the fiscal impact kept apart in analyses/fiscal.json, for states/mi/fiscal.py), and
+    texts_<session>.json written from them. Only documents numbered like a bill this
     session has are read (a House number under 4000 can also be a resolution's). The newest document of each bill
     first, so every bill gets a summary before older versions are read. Never marks Michigan incomplete: what isn't
     read now is read on a later run."""
@@ -263,6 +264,12 @@ def analyses(start):
         seen = json.load(open(seen_path))
     except (OSError, ValueError):
         seen = {}
+    # Each document's FISCAL IMPACT section, kept apart from the saved text (states/mi/fiscal.py: "What it costs").
+    fis_path = os.path.join(folder, "fiscal.json")
+    try:
+        fis = json.load(open(fis_path))
+    except (OSError, ValueError):
+        fis = {}
     # Bill numbers this session has (HB and SB), and its joint resolutions' letters (since 2026-11-30: the page tells
     # "HJRA" from "HJRB" now, texts.py): an analysis's code is the number, or a resolution's letter written "SJRF" or
     # "000F" (the document itself says which resolution).
@@ -307,6 +314,7 @@ def analyses(start):
         if i and i % 100 == 0:
             print(f"{session} analyses: {i} of {len(todo)} tried, {got} read, {round((time.time() - START) / 60)} min", flush=True)
             json.dump(seen, open(seen_path, "w"))
+            json.dump(fis, open(fis_path, "w"))
         body = get_doc(SITE + path)
         if body is None:
             continue
@@ -319,10 +327,20 @@ def analyses(start):
         with open(tmp, "w", encoding="utf-8") as f:
             f.write(T.trim(text))
         os.replace(tmp, os.path.join(folder, name + ".txt"))
+        fis[name] = T.fiscal_part(text)
         seen[name] = {"stamp": stamp}
         got += 1
     json.dump(seen, open(seen_path, "w"))
+    json.dump(fis, open(fis_path, "w"))
     print(f"{session} analyses: {got} of {len(todo)} read ({listed} listed)", flush=True)
+    # The FISCAL IMPACT sections of documents saved before 2026-12-03 (without them), each bill's newest analysis read
+    # again, a few minutes a run (states/mi/fiscal.py).
+    try:
+        from states.mi import fiscal
+        if PDFTOTEXT:
+            fiscal.main(start, get_doc, pdf_text, out_of_time, minutes=25 if os.environ.get("BRANCH_RUN") else 6)
+    except Exception as e:  # never stops the run
+        print(f"{session} fiscal impact: failed ({type(e).__name__}: {e})", flush=True)
     # Bills with no analysis: a lead quoted from the bill's text as introduced (states/mi/billtext.py), at most 8 minutes
     # a run, laws and passed bills first, and each text's hash for joining identical House and Senate bills (an earlier
     # session's possible twins only: 2026-12-02).
