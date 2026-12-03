@@ -82,3 +82,14 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   (before, "Kate Lieber and Tawna Sanchez" matched no one); the change shows after the next download run.
 
 - **Laws referred to the voters (2026-12-03; states/referred.py, docs/features.md):** HB 2004 of 2023 (ranked choice voting, Chapter 220, "Referred to the people", never the governor's) was shown as a law: now marked, 2024 Measure 117, rejected 42.3% (the Blue Book's totals from the Secretary of State's abstracts). Its grey line says "Enacted ...; sent to the voters" (no signature in the record).
+
+- **Hearing video (2026-12-03; states/or/videos.py, run by fetch.py; convert.py's `videos()`):** the OData tables have no
+  video, but each committee meeting's OLIS page (olis.oregonlegislature.gov/liz/2025R1/Committees/HCCP/2025-03-25-13-00;
+  olis has no robots.txt) links its recording, liz/mediaplayer/?clientID=4879615486&eventID=2025031340. videos.py reads
+  the page of each past meeting at which CommitteeAgendaItems says a bill was "Heard" ("Heard and Reported Out ...", not
+  "Not Heard"): about 1,200 meetings a long session, 200 in a short one; once each (a meeting with no recording yet is
+  asked again for two weeks), at most 200 pages or 12 minutes a run (the pages take about 4 seconds; one connection in
+  six drops and is tried again), newest session first, into <session>/videos.json. A bill gets the meetings it was heard
+  at. Every one of the 330 pages read here (2026-12-03) had a recording: 2026, 714 videos for 235 bills (all but 3
+  meetings); 2025, 434 for 238 so far. The whole window (about 3,100 pages) fills over
+  about two weeks of runs. Floor sessions aren't linked.

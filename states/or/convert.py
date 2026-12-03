@@ -565,3 +565,32 @@ def seats(session):
         return {p["id"]: sid for sid, p in json.load(open(path))["people"].items() if p.get("id")}
     return {l["LegislatorCode"]: f"{l['Chamber']}:{int(l['DistrictNumber'])}" for l in table(session, "Legislators")
             if str(l.get("DistrictNumber", "")).isdigit()}
+
+
+def videos(session):
+    """Recordings of the committee meetings that heard a bill, from videos.json (states/or/videos.py: each meeting's OLIS
+    page links its recording, liz/mediaplayer/?clientID=...&eventID=...): bill -> [["2025-03-25", "House Commerce and
+    Consumer Protection", "https://olis.oregonlegislature.gov/liz/mediaplayer/?clientID=4879615486&eventID=2025031340"],
+    ...]. A bill's meetings are its CommitteeAgendaItems rows whose Action says it was heard ("Heard", "Heard and
+    Reported Out ..."; not "Not Heard")."""
+    try:
+        have = json.load(open(os.path.join(folder(session), "videos.json")))
+    except (OSError, ValueError):
+        return {}
+    comms = committees(session)
+    out = {}
+    for a in table(session, "CommitteeAgendaItems"):
+        when, code = a.get("MeetingDate") or "", a.get("CommitteCode")
+        if a.get("MeasurePrefix") not in ("HB", "SB", "HJR", "SJR") or not (a.get("Action") or "").startswith("Heard") \
+                or not re.match(r"\d{4}-\d\d-\d\dT\d\d:\d\d", when):
+            continue
+        url = have.get(f"{code}/{when[:10]}-{when[11:13]}-{when[14:16]}")
+        if not url:
+            continue
+        c = comms.get(code, ("", code, ""))
+        name = f"{ {'H': 'House', 'S': 'Senate', 'J': 'Joint'}.get(c[0], '')} {c[1]}".strip()
+        e = [when[:10], name, url]
+        b = f"{a['MeasurePrefix']}{a['MeasureNumber']}"
+        if e not in out.setdefault(b, []):
+            out[b].append(e)
+    return {k: sorted(v) for k, v in out.items()}

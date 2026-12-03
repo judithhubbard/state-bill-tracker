@@ -184,4 +184,8 @@ if __name__ == "__main__":
         T.fetch(sorted((d for d in os.listdir(DATA) if re.fullmatch(r"\d{4}R1", d)), reverse=True), 4)
     except Exception as e:
         print(f"twin texts: failed ({type(e).__name__})", flush=True)
+    try:  # committee meetings' recordings (2026-12-03): each heard meeting's OLIS page, once, 200 a run (states/or/videos.py)
+        importlib.import_module("states.or.videos").main(200)
+    except Exception as e:
+        print(f"videos: failed ({type(e).__name__})", flush=True)
     importlib.import_module("states.or.contacts").main(date.today().year)
