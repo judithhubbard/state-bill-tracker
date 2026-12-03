@@ -334,6 +334,11 @@ if __name__ == "__main__":
     if os.path.isdir(os.path.join(P.DATA, str(CURRENT + 2), "bills")):
         billtext.main(CURRENT + 2, billtext.wanted(CURRENT + 2, texts.reports(CURRENT + 2)), 2)
         texts.main(CURRENT + 2)
+    from states.wa import version_diffs  # what each amendment changed (2026-12-03): each version read once, 8 minutes a run
+    try:
+        version_diffs.run(CURRENT, minutes=8)
+    except Exception as e:  # noqa: BLE001  (never holds the run back)
+        print(f"version diffs {CURRENT}: failed ({type(e).__name__}: {e})")
     texts.all_signatures(CURRENT)  # committee reports' signatures, ten minutes a run until every biennium's are read
     from states.wa import fiscal  # OFM's fiscal notes: each biennium's list, then the newest notes, ten minutes a run
     try:

@@ -170,11 +170,14 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     "api" pages; robots.txt's disallowed paths can name one), and ask the legislature when one is barred.
 13. **The odds chart's headline** can drop its "In 2023-24" qualifier for Nebraska, Virginia and Michigan once the third
     ending reads light sessions' `partOf` (build_data.py's outcomes() already counts it).
-14. **The coverage chart** (claude.ai/artifact/2zaBRMjgXLDch13k6ghsWR): done 2026-12-03 (version 14), remeasured from
-    the publish of 11:16 UTC: AK, MA, MI, MT, RI "None sent"; new columns for testimony links, "What changed in each
-    version" and members seated after the 2026 election; "Budget step" is now "Money step"; Dec 2-3 work in "Since Nov
-    22". Cells marked "Coming" or "next publish" (money step for OR/NE/UT/TX, DC's committee votes, AL/WV/NH/OK Senate
-    seated, DE/MS/UT contacts, NE's veto letters) to update once that publish is live.
+14. **The coverage chart** (claude.ai/artifact/2zaBRMjgXLDch13k6ghsWR): done 2026-12-03 evening (version 15),
+    remeasured from the publish that went live at 19:31 UTC (commit 83251e6): new columns "What it costs" (fiscal notes)
+    and "Hearing video"; "Committee agendas" is now "Agendas and calendar files"; "Voters' results" counts referred laws
+    too; "None this session" where a zero in "Passed in different versions" was checked by hand (AL, AR, CT, OR, WY, RI).
+    Cells marked "Coming" (merged after that publish) to update once the next publish is live: fiscal notes for WA, MI,
+    MD, SC, ND, DE, NV, AK (headlines) and OH, KY, AR, IA, NE (links); hearing video for AZ, AR, MI House and NC House
+    floor audio. "Filling in" for video in TX, OR, LA, MD, MN Senate, WY (no recordings on the page yet). Remeasure with
+    the scratchpad's cov4 scripts (fetch.py now keeps the shards' fiscal notes, version diffs and videos; measure3.py).
 15. **From the review of New York's LRS** (2026-12-02; "the owner doesn't use it": a paid subscription of the Legislative
     Bill Drafting Commission, possibly with republishing limits; the site's free sources cover what it tracks). Topics to
     explore: (2) does nyassembly.gov publish the Assembly's floor calendars openly (better than the Rules-agenda
@@ -196,8 +199,19 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     2511 of 2026); bills marked only by a law's list, a summary or PART_OF have no day, so no news (giving them the law's
     day as news is a page change: ask the owner); a summary saying a bill went into one that isn't a law isn't read.
     Congress and New York have no asks: their records don't say which bills went into the NDAA or the budget.
-17. **Small ones:** data_check LOOK lines not yet looked into (finished sessions' bills whose history predates the session:
-    GA HB 2 and HB 10 of 2023, NH HB 333 of 2024, TN SB 6 of 2023); notes/from-albany-2026-11-12.md (items 1-3 done) sits
+17. **Small ones:** data_check LOOK lines (went through GitHub's 2026-12-03 run, 2,222 LOOKs, 0 FAILs, on 2026-12-03:
+    the "history predates the session" bills are prefiles and carry-overs, now left out; fixed: WV's mistyped year, IN's
+    Open States names joined only bills 1000+, MI's 2025 Senate roll calls split over lines, MO's "Excused from voting"
+    and ex officio notes, leads that were only definitions or tie-bars (TX, MA, AK, MI); WY's line-item vetoes and
+    introduction votes quieted. The local-only items were stale data: TX's "37 of 1010 boilerplate", MO/PA split votes,
+    WY's contacts pages, MA's House roll calls 0% (pdftotext, fixed 2026-11-22). Not yet looked into, by kind: bills
+    passing a house where every floor vote had more noes (AZ, ME, NH, OK, VT, NC, US), first committee's votes against its
+    report (HI, MO, MT, NJ, PA, TN, WY, NY), committee votes over the usual size (25), floor votes on a day with no history
+    line (18), vetoed bills with no veto message (11), laws' summaries sharing no words with their title (PA 77 of 239
+    in 2023), MA's new-draft numbers with floor votes (expected?). Fixed the same day: PA's contacts.py rewrote contacts_2025.json with the
+    members-elect, so 2025-26's votes by members who left lost their seats (12.4% untied); the members-elect now go in
+    contacts_2027.json and the 2025 file keeps the 29 who left, marked "left" (1.9% untied). Other early states checked.)
+    notes/from-albany-2026-11-12.md (items 1-3 done) sits
     uncommitted in the main checkout; reconcile the 87 LegiScan queries counted on the owner's computer (58 on 2026-11-30,
     7 for Arizona 2017-22's topics and 22 for Minnesota's older years on 2026-12-01) with GitHub's count; noted with the
     ballot results (2026-11-30), not yet looked at: "Delaware's explainer says 'the Legislature'; CT and HI's alternative
@@ -218,8 +232,15 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     2025: N of 3428 amended bills with records" lines until the first copy is in (about 14,300 files, a few runs), then
     read a few bills on /ca/ and the publish's file count (about 95 more files). The fold is on the current and the
     previous session's pages (2026-12-03): from January 2027 New York's and California's 2025-26 pieces (about 75 + 95
-    files) stay while 2027-28's grow; check the publish's count stays under 19,500. Next NJ/IL from the legislatures' own amendment
-    statements. (e) **Watchlist on more than one
+    files) stay while 2027-28's grow; check the publish's count stays under 19,500. Texas, Washington and New Jersey
+    built 2026-12-03 on a branch (notes/version-diffs.md section 7; states/version_common.py): after merging, check
+    each job's "version diffs: N bills with records, M of K amended bills read" lines until the first copies are in
+    (TX about 11,000 files at about 120 a minute, 8 minutes a run: about 12 runs; WA about 4,500 at three at a time:
+    several runs; NJ about 2,300, two or three runs), read a few bills on each page, and the publish's count (about 120
+    more files). Next by value: Illinois (ftp.ilga.gov's engrossed/enrolled texts, about 2,500 files a session at its
+    10-second crawl delay, with the LRB amendment synopses already held as the top line), then North Carolina, Michigan,
+    Ohio; Florida waits (PDF texts only, its 10-second delay already spent), Pennsylvania couldn't be sampled from the
+    owner's computer (403). (e) **Watchlist on more than one
     device** (none by design; the shared-list path covers part). (f) **Public tallies of positions** where a
     legislature publishes them (NV's Opinion Poll reports, the NY Senate's aye/nay, VA House and TX House comment
     compilations). Not planned: keyword alerts (the owner chose issues only), lobbyist-only features.
@@ -439,6 +460,14 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   websupport@al-legislature.gov. Follow up **2026-12-08** (the owner, 2026-12-03: "December 16 is a long ways away"; or the Clerk's / Secretary of the
   Senate's offices); test/site_check.js's KNOWN_OUT keeps Alabama's staleness a LOOK until 2026-12-09. If no answer by
   about 2026-12-15: propose LegiScan (GitHub only) as Alabama's interim source until access returns (the owner's call). Prefiled 2027 bills arrive about January; the session opens 2027-03-02. On an answer: states/al/NOTES.md.
+  **The LegiScan fallback is built and OFF (2026-12-03; states/al/NOTES.md, "LegiScan as a fallback").** To switch it on
+  (the owner's decision): in states/al/profile.py set `SOURCE = "legiscan"` and push; nothing else. The LegiScan job then
+  adds Alabama by itself (its 2026 dataset once, and 2027 from LegiScan's first listing); 2023-26 stay the Legislature's
+  own. After its first run: `python3 states/al/legiscan_source.py --compare 2026` (on a copy of the LegiScan job's data:
+  copy-data.yml, state=legiscan) and read every difference before 2027's bills are trusted. Cost: about 35 queries a
+  month while out of session, 300-450 in January-February 2027 (prefiled bills), about 1,500 a month in session
+  (March-June; peaks near 2,000), of the shared 9,000; other states' minor changes then wait more often for Sunday's
+  datasets. To switch off when access returns: `SOURCE = "alison"`, then a full run of 2027 from the API.
 - **South Carolina's roll calls:** robots.txt now bars /votehistory (found 2026-12-01; fetch.py's VOTES_PAUSED, every vote
   already saved kept). The owner asked the LSA 2026-12-01 through its website form; follow up about **Dec 15**, settle
   before January. **Workaround if no or no answer:** the House and Senate Journals (not barred) print each roll call

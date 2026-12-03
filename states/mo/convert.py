@@ -339,7 +339,10 @@ def _seat(session, written):
 
 DAY = re.compile(r"\b(?:DAY|Day)\s*[-–—]\s*(?:MONDAY|TUESDAY|WEDNESDAY|THURSDAY|FRIDAY|SATURDAY|SUNDAY|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),\s+([A-Za-z]+ \d{1,2}, \d{4})")
 REF = re.compile(r"\b(SJRs?|HJRs?|SBs?|HBs?)\s+((?:\d+)(?:(?:,\s*(?:and\s+)?|\s+and\s+|\s*&\s*)\d+)*)")
-GROUPS = [("Y", r"YEAS—"), ("N", r"NAYS—"), ("A", r"Absent—"), ("E", r"Absent with leave—"), ("V", r"Vacancies—")]
+# ("Excused from voting—Senator Roberts—1": a senator excused from one vote, as the House's PRESENT; before 2026-12-03 the
+# line was read into "Absent with leave", its words as names: "None", "Excused from voting", "Senator Roberts".)
+GROUPS = [("Y", r"YEAS—"), ("N", r"NAYS—"), ("A", r"Absent—"), ("E", r"Absent with leave—"), ("P", r"Excused from voting—"),
+          ("V", r"Vacancies—")]
 
 
 def _names(chunk):
@@ -422,7 +425,8 @@ def senate_rolls(session):
                 printed[c] = int(pm.group(1)) if pm else 0
             tallies = re.findall(r"—(\d+)\s*\n", block)
             out.append({"date": day, "kind": kind, "bills": bills, "first": sorted(bills)[0] if bills else "",
-                        "Y": groups.get("Y", []), "N": groups.get("N", []), "A": groups.get("A", []), "E": groups.get("E", []), "printed": printed})
+                        "Y": groups.get("Y", []), "N": groups.get("N", []), "A": groups.get("A", []), "E": groups.get("E", []),
+                        "P": groups.get("P", []), "printed": printed})
     _CACHE[key] = out
     return out
 
@@ -604,7 +608,10 @@ def house_committee_reports(session):
             end = reps[i + 1].start() if i + 1 < len(reps) else len(s)
             body = s[r.end():end]
             # The groups run to the first line that isn't one or a continuation (the next committee's heading, a section).
+            # (Or a note under them, "*The following ex officio member was present: Perkins": read as part of the last
+            # name, "Pouche *The following ...", until 2026-12-03.)
             stop = re.search(r"\n\s*\n\s*\n|\n\s*(?:Committee on|Special Committee|Joint Committee)[^\n]*reporting|"
+                             r"\s*\*?The following ex officio|"
                              r"\n\s{3,}[A-Z][A-Z ,'&-]{6,}\n", body)
             body = body[:stop.start()] if stop else body[:3000]
             groups = list(C_GROUP.finditer(body))
@@ -799,8 +806,8 @@ class Walk:
                                     [[m, "A" if c == "P" else c] for c in ("N", "P", "E", "A") for m in seats[c]]])
                 return
         if roll:
-            seats = {c: [x for n in roll[c] for x in senate_seats(self.session, n)] for c in "YNAE"}
-            listed = [[m, c] for c in ("N", "A", "E") for m in seats[c]]
+            seats = {c: [x for n in roll.get(c, []) for x in senate_seats(self.session, n)] for c in "YNAEP"}
+            listed = [[m, "A" if c == "P" else c] for c in ("N", "P", "A", "E") for m in seats[c]]
             STATS["names"] += sum(len(v) for v in seats.values())
             STATS["unmatched names"] += sum(1 for v in seats.values() for m in v if "?" in m)
             self.fvotes.append([h, "F", None, d, len(seats["Y"]), len(seats["N"]), listed])

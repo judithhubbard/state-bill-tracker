@@ -168,6 +168,82 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   rest amended or carried over to the call of the chair). The Senate's Special Order Calendar is a scanned image (OCR
   needed: not read), and past calendars are only in the GraphQL archive (access asked 2026-12-02).
 
+## LegiScan as a fallback (prepared 2026-12-03, OFF)
+
+Built so the owner can switch Alabama to LegiScan's copy with one setting if the access request isn't answered in time
+for 2027 (prefiled bills from about January, the session from March 2). Nothing changes while it's off: the switch was
+not turned on, and no LegiScan query has been made for Alabama (LegiScan runs only on GitHub, never on this computer).
+
+- **The switch:** states/al/profile.py's `SOURCE` ("alison", the default; "legiscan" turns it on; `AL_SOURCE` in the
+  environment overrides it for a test build). Read by legiscan.py (the LegiScan job adds "al" to its states by itself),
+  fetch.py, convert.py, build_data.py's How text and state_hash.py's fingerprint. Off: `legiscan_on()` is false and every
+  one of them does what it did before (data_check al and `PUB_STATE=al test/check.sh` unchanged, 2026-12-03).
+- **Which years:** only a year with no finished official copy (data/al/<year>/state.json "finished"), so 2023-26 always
+  stay the Legislature's own; 2027 on come from LegiScan while the switch is on. legiscan.py reads Alabama's sessions from
+  2026 (`FROM_YEAR`): 2026's dataset once (one query), only for the check below, and 2027 as a running session.
+  Switching back off when access returns: `SOURCE = "alison"`, then a full fetch.py run of 2027 (its state.json isn't
+  finished, so it's read whole), and compare.
+- **Where it's kept:** data/legiscan/al/<session_id>/ (bill/, vote/, people/, meta.json), inside the LegiScan job's saved
+  copy (its paths unchanged, so its cache restores as before; publish.yml already restores it); state_hash.py adds
+  data/legiscan/<state>/ to the state's fingerprint. The job's "incomplete" note for Alabama goes to
+  data/legiscan/al/incomplete (informational: build_site.sh reads only data/al/incomplete, the Alabama job's).
+- **The download (legiscan.py):** `OPENS["al"]` (the Constitution's sec. 48.01, as profile.js's `opens()`: 2027 March 2);
+  a year's session counts as over 10 days after its `SESSION_ENDS` day whatever LegiScan's sine_die says (`_al_over()`:
+  2026's master list isn't read 13 times a day); getBill only for HB and SB numbers (`WANT_BILL`: Alabama's resolutions,
+  about as many as its bills, stay in the weekly datasets); getRollCall only for votes on the bill (`SKIP_ROLLCALL`: budget
+  isolation resolutions, amendments and motions keep the tallies the bill's record gives). Checked with a dry run
+  (`AL_SOURCE=legiscan python3 legiscan.py --dry-run --today=2027-03-15 tn`, on made-up saved lists): 2025 and special
+  sessions left out, 2026 "over", 2027 running with its master list, a resolution left out of the queue.
+- **The converter:** states/al/legiscan_source.py turns LegiScan's files into ALISON's shape (bills.json, history.json,
+  votes.json, texts.json), and convert.py reads them as it reads the official files (`load()`, `sessions()`), so stages,
+  budget isolation resolutions, amendments' three-fifths, local bills, pocket vetoes, executive amendments and companion
+  pairs follow the same rules. Its module note says what each field becomes. convert.py reads ALISON's current wording,
+  2023's and the wording before 2023, so whichever LegiScan copies is read. Each roll call is tied to a voting line of the
+  same day and house (by its "Roll Call N", else by what its description says, else the first voting line left);
+  members' names get their seats from LegiScan's people ("HD-013": convert.seat_of()'s `_LS_SEATS`), so new members
+  elected in 2026 resolve. Sponsors and co-sponsors come by name with LegiScan's districts and parties. Committee hearings
+  come from each bill's LegiScan calendar (`calendar()`), beside the House's Special Order Calendar PDF, which fetch.py
+  still reads from alaleg.gov.
+- **Checked on made-up copies (no Alabama LegiScan file exists here):** 2026's official files rewritten in LegiScan's
+  layout, two ways. (a) History copied as written, roll calls described by their lines: `--compare 2026` matched the
+  official build on every bill's stage, passage, floor votes and members' votes and sponsors; only Act numbers were
+  missing (ALISON's current lines say "Enacted" without the number). (b) "Roll Call N" taken out of every line, roll calls
+  described only as "Third Reading Passed" or "Motion", half of them not read member by member, Act numbers only in
+  "Assigned Act No." lines: stages and Act numbers matched; the only differences were the floor votes of the roll calls
+  left unread (their tallies stay in the history). This tests the mechanics, not LegiScan's real wording for Alabama.
+- **Check before trusting it:** after the first run with the switch on, copy the LegiScan job's data (copy-data.yml,
+  state=legiscan; into data/legiscan/) and run `python3 states/al/legiscan_source.py --compare 2026`: it builds 2026 from
+  both copies and lists every bill whose stage, passage, Act number, floor votes or sponsor differ. Fix what it shows in
+  legiscan_source.py (the wording of LegiScan's lines and roll call descriptions is the unknown) before 2027 is trusted.
+- **What LegiScan's copy lacks, compared with ALISON's:** the Legislative Services Agency's synopsis and the act's summary
+  (so "What it does" is missing for nearly every 2027 bill; the introduced PDFs on alaleg.gov/files/ do carry the
+  synopsis and aren't behind the API: fetch.py's `intro_pdfs()` could read them for LegiScan's bills, not built); the
+  byline ("(N & P)" local notices; "(Constitutional Amendment)": amendments are still found by their official title,
+  `PROPOSE`, below); the committee named on "Reported Out of Committee" lines (the bill's last referral stands in);
+  Act numbers where its lines don't give them (no Secretary of State link, laws counted without a chapter); the
+  companion field, where LegiScan has no "Same As" (companions then stay two records); the "Pending Committee Action"
+  status that undoes a passage (SB 346 of 2026), unless its history has the line; members' votes on roll calls not read
+  (amendments', budget isolation resolutions'). Committee votes: neither source has them. The member list and committees
+  (contacts) are unaffected: they come from contacts.py and the 2026 results (states/al/elected_2026.json).
+- **What the page says:** How's "About this data" gets a paragraph naming LegiScan for those years, with its license
+  (profile.py's `how_html()`, through build_data.py's new `P.how_html()` hook), and each of those bills links to its
+  LegiScan page (profile.js's textLinks(), from the section's `data-legiscan-years`); the "updated" time is the LegiScan
+  job's (`LAST_CHECKED`), and the Alabama job no longer fails on the API's refusal (fetch.py, the switch on).
+- **Cost (measured from the official 2025 and 2026 sessions):** a session has about 1,000 House and Senate bills, about
+  4,500 bill-days with a history line, about 1,500 with a major step (passage, concurrence, the governor) and about 1,000
+  roll calls on the bill (2,100-2,500 with budget isolation resolutions and amendments, not read). Per month: about 35
+  queries out of session (a dataset list a day, a dataset now and then); January-February 2027 about 300-450 (the 2027
+  master list once a day once LegiScan lists it, prefiled bills as new); in session (March 2 to mid-June 2027) about
+  1,500 a month for status changes, new bills, roll calls and the master list (up to 13 a day), near 2,000 in the busiest
+  month, plus minor changes when the allowance has room (otherwise Sunday's dataset). Per run in session: one master list
+  (every other hourly run) and typically 5-15 bills and roll calls, up to about 100 on the last floor days. It comes out of
+  the shared 9,000 (states/LEGISCAN.md): the allowance shares it out, so the other states' minor changes wait more often
+  for Sunday's datasets; stages stay current from the master lists either way.
+- **Also fixed with it (2026-12-03):** `is_const()` finds an amendment by its official title "to propose an amendment to
+  [Section 65 of] the Constitution" (`PROPOSE`; it read only "proposing"), and by a byline cut off at "(Constitutional":
+  HB 370 and HB 439 of 2025 (Elmore County amendments, neither passed) were bills, now amendments; 2024's and 2026's
+  unchanged.
+
 ## Amendments shown as going to the voters (2026-12-02 audit)
 
 - HB 151 of 2024, the gaming amendment, showed as passed both houses and going to the voters. ALISON writes "Albritton to

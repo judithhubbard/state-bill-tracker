@@ -99,3 +99,11 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   needs the key); download.yml's photos step now has INDIANA_API_KEY. Until a member's copy is made the photo it replaced
   stays. 95 of 150 before, 139 after one local try (40-80 copies a run; the API timed out, 504, for 11, asked again in a
   week).
+- **Open States' names joined only bills numbered 1000 and up (fixed 2026-12-03).** convert.py looked Open States'
+  votes up by the API's padded name ("SB0001|S|..."), while os_votes.json keys them "SB1" and "HJR2", so only HB/SB
+  1000+ found their names: the data check's "split floor votes naming members" read S 39-47%, H 62-65% in 2024-26.
+  Now 100% of split floor votes name members in 2024, 2025 and 2026, every name tied to a seat. 2023 stays at 32% (House)
+  and 43% (Senate): Open States' 2023 file holds only 334 roll calls (2025's 961). A first name that fits no member is
+  no longer given the only member with the surname: 2023's list has Sen. Jon Ford with no district (the API fails on
+  the five members who left mid-term: Vermilion, Frye, Perfect, Sandlin, Ford), so "Ford Jon" was J.D. Ford's seat
+  (the "votes name one seat twice" LOOK); those five stay "H?"/"S?" names.

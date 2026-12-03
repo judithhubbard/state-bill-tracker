@@ -44,6 +44,12 @@ def _all(state):
                 # file's last read (file_times.json, Connecticut's), which no build reads.
                 if n not in ("last_checked", "file_times.json"):
                     yield os.path.join(d, n), False
+        # A state's LegiScan fallback kept in the LegiScan job's folder (Alabama's data/legiscan/al/, read only while its
+        # switch is on: states/al/legiscan_source.py; absent otherwise).
+        for d, dirs, names in os.walk(os.path.join(data, "legiscan", state)):
+            dirs.sort()
+            for n in sorted(names):
+                yield os.path.join(d, n), False
     # The shared code in states/ (legiscan_convert.py, window.py, openstates_bulk.py ...): several states' converters
     # import it, and the list below once missed it.
     # (And its tables: legislatures.json, elected_2026.json, and party_history.json since 2026-12-02: the override rates,
