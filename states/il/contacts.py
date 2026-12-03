@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Illinois's legislators and committees, from the General Assembly's own member and committee files (downloaded
 by states/il/fetch.py into data/il/<GA>/), written as data/il/contacts_<session>.json in the shape build_data.py
-reads. The files have each member's name, party, district and Capitol and district phones (no email), and each
+reads. The files have each member's name, party, district, Capitol office and Capitol and district phones (no email), and each
 committee's members with the chairperson. Seat ids are "S:5" and "H:103".
 Emails and the address of each member's page on ilga.gov: Open States' public-domain file (data/il/openstates_people.csv,
 downloaded by fetch.py; the owner's decision 2026-11-22, as for Pennsylvania), matched by house, district and last name.
@@ -43,10 +43,16 @@ def people_of(path, h):
                 if num not in [x[1] for x in phones]:
                     phones.append([label or field(block.group(1), "City") or "District", num])
         sid = f"{h}:{int(d)}"
+        # The Springfield office ("208 Capitol Building, Springfield, IL 62706"; most are in the Stratton Office Building).
+        cap = re.search(r"<CapitolAddress>(.*?)</CapitolAddress>", m, re.S)
+        cap = cap.group(1) if cap else ""
+        street = ", ".join(x for x in (field(cap, "AddressLine1"), field(cap, "AddressLine2")) if x)
+        town = " ".join(x for x in (field(cap, "City") + ",", field(cap, "State"), field(cap, "Zip")) if x.strip(","))
+        office = f"{street}, {town}" if street and field(cap, "City") else street
         out[sid] = {
             "name": name, "key": name_key(name), "id": sid, "party": PARTY.get(field(m, "Party")[:1], ""),
             "email": None, "form": None, "phone": phones[0][1] if phones else None, "phones": phones,
-            "url": None, "image": None, "office": "", "position": None, "places": "", "dataName": name,
+            "url": None, "image": None, "office": office, "position": None, "places": "", "dataName": name,
         }
     return out
 
