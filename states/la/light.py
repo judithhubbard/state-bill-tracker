@@ -36,6 +36,10 @@ def fetch(session, data):
 # then only the digests their document menus link (fetch.py's documents() with the votes and veto messages left out: one
 # PDF a bill that has one, a second apart, as text by pdftotext), about 1,000-2,300 a session; outcomes stay as written.
 WHAT_BESIDE = True
+# (Matched as a long "What it does" (states/LIGHT.md, "Long `what` texts"), as the full sessions match the whole digest: the
+# digests open with what the bill does but go on into present law, and read as a summary they added 47 issue matches to
+# 2015's records, 16 of 30 read right; as a long text 28, 17 of 28 right. 2026-12-02.)
+WHAT_LONG = True
 
 
 def what(session, scratch):

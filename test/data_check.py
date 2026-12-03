@@ -1234,7 +1234,7 @@ def check_light(state):
         bills = b["bills"]
         say(state, "LOOK", f"light {s}: {b['counts']} (compare with the official totals); lacks {b['lacks'] or 'nothing'}; "
                             f"{b.get('noTopic', 0)} with no topic"
-                            + (f"; {sum(1 for r in bills if r.get('what'))} with \"What it does\" (no summary)" if "what" in (b.get("has") or []) else ""))
+                            + (f"; {sum(1 for r in bills if r.get('what'))} with \"What it does\" ({sum(1 for r in bills if r.get('what') and r.get('summary'))} beside a summary)" if "what" in (b.get("has") or []) else ""))
         # (Identical House and Senate bills as one record, as the build pairs them: states/va/convert.py's light_twins().)
         C = importlib.import_module(f"states.{state}.convert") if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "states", state, "convert.py")) else None
         if C is not None and hasattr(C, "light_twins"):
