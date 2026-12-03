@@ -210,3 +210,9 @@ Record any answer in notes/data-requests.md.
   used only for the member of that name (H:18's is Joe Gedeon's, not Jaime Wataru's). 66 of 76 before, 69 after (Miyake,
   Iwamoto, Hartsfield); the 7 left are new members with no page yet (Wataru, Turbin, Ross, Aiu, Rosenlee, Nakamatsu,
   Bass) and none on Wikidata or Commons: they come when the list shows the 34th.
+
+- **Vetoes overridden or re-enacted (2026-12-03, states/LIGHT.md "Vetoes overridden later").** `record()` let a veto stand
+  over any Act line unless both houses' override votes were read; in July 2021 HB 54, HB 1299 and SB 589 were vetoed,
+  amended and passed again in the special session and signed as its Acts 6, 9 and 8, so they showed vetoed. An Act dated
+  after the last veto is now the law. Light: 2015-16 507 / 15 (SB 2077, overridden July 20, 2016, from LegiScan's lines),
+  2019-20 360 / 25 (SB 126, Act 9 of 2020), 2021-22 565 / 43. 2023-26 unchanged (checked: no stage changed).

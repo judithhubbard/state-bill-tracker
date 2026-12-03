@@ -183,3 +183,17 @@ The bill panel links the hearing's page, malegislature.gov/Events/Hearings/Detai
   STATE.moneyCommittees keeps the records' "House Ways and Means"). Found on the way: contacts.py let the Joint Committee on
   Ways and Means (both branches' chairs) replace the Senate's own Ways and Means; fixed 2026-12-03 (a branch's own committee
   wins), filled at the next contacts download.
+
+- **Vetoes and laws against the session laws, every year (2026-12-03, docs/data-traps.md "A veto overridden later").**
+  After 2021-22's sweep found 17 overridden "vetoes", every session was checked the same way. Light: 2015-16 641 laws
+  (640 chapters on bills, plus H3930, the cage-free initiative "Approved by the people ... Chapter 333", on its own
+  petition's record) / 8 vetoes; 2017-18 629 / 12; 2019-20 541 / 5; 2021-22 564 / 5: every chapter on a law, no veto with
+  a chapter, and each veto's last governor's line in the API's history is a veto ("returned with veto", "Pocket vetoed";
+  H2319, H3876 and S1951 of 2015-16 read again: vetoes that stood). Full: 2023-24 and 2025-26 have no whole-bill veto (only
+  item vetoes on the budgets, "Item 7035-0035 passed over veto"). The session laws found three laws missing from the full
+  site: `load_session()` kept only documents titled "An Act" or "Resolve", and the document list titles H4649 "An
+  authorizing the city of Somerville to continue the employment of Charles J. Femino ..." (chapter 106 of 2024), H5077
+  "making appropriations for the fiscal year 2024 ..." (chapter 248 of 2024) and H5601 "relative to the department of
+  public works in the town of Barre" (chapter 271 of 2026). A chapter's bill is now kept whatever its title: 2023-24 488
+  laws (494 chapters, 6 of them the governor's returned sections joined to H4040, H4800 and H5100, as before), 2025-26
+  372 with H5601 (GitHub's copy; this computer's is older).

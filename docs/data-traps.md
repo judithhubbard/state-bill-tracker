@@ -438,3 +438,30 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   it would bounce. states/committee_emails.py takes only the Legislature's own domain (that committee gets no email row
   until the page is fixed), and test/data_check.py FAILs on any agenda testimony address whose domain is a letter or two
   off the domain the state's legislators' addresses use.
+- **A veto overridden later, still shown as a veto (2026-12-03, states/overrides.py).** Massachusetts 2021-22's older-years
+  records showed 22 vetoes; 17 had been overridden or re-enacted and were chapters of the session laws (H4005-H4018 and
+  others), 103 laws were missing and 27 bills the governor returned with amendments counted as vetoes. The same trap,
+  found by reading every vetoed record's history after its last whole-bill veto, in every state and session shown:
+  Idaho 2023's H 292 (the full site: 2023's pages put the override's tally on the vote line itself, "House vote to
+  override veto - PASSED - 58-12-0", and states/id/convert.py read the tally only from the next line; chapter 200);
+  Kansas 2015-16's SB 117 and SB 280 and Hawaii 2015-16's SB 2077 (LegiScan's datasets: no "veto overridden" progress
+  event, only the history's "Motion to override veto prevailed" in each house); Kansas 2021-22's SB 355 and HB 2448,
+  Maryland 2017's HB 978 (chapter 29) and Utah's HB 198 and SB 171 of 2018 and HB 11 of 2022 (Open States' files: the
+  override lines unclassified, Utah's naming no house); Hawaii 2021's HB 54, HB 1299 and SB 589 (vetoed, passed again
+  in the special session and signed as its Acts 6, 9 and 8: states/hi/convert.py let a veto stand over any Act without
+  two override votes). Also found on the way: Massachusetts's full converter dropped three chapters' bills whose
+  document-list titles lack "An Act" (H4649, "An authorizing the city of Somerville ...", chapter 106 of 2024; H5077,
+  chapter 248 of 2024; H5601, chapter 271 of 2026). Fixes at the cause: legiscan_records.py and openstates_records.py
+  call `overridden()` on the history (both houses' override lines after the last veto; lines naming no house count one
+  house each when none names one); light files already written are checked with `python3 states/light.py --overrides
+  ST [SESSION]` (the source read again: LegiScan's kept zips, never a query from the owner's computer; Open States' file
+  downloaded; the converter's LegiScan states, Maine, Tennessee, Rhode Island, Oklahoma, Vermont and the District, on
+  GitHub: `gh workflow run light-history.yml -f state=ok -f overrides=true`), which notes each session it checked in
+  states/<st>/light_overrides.json. test/data_check.py FAILs on a vetoed record whose history, after its last whole-bill
+  veto, names a chapter or act, a signing, or override votes in two houses (`after_veto()`; a later day only: Minnesota
+  numbers vetoed bills' chapters on the veto's day); a light record keeps no history (and its keyDates[5] isn't a law's
+  date everywhere: North Carolina's is one house's override), so it LOOKs at light files from LegiScan or Open States
+  whose vetoes were never checked (not in that file). Not changed, on purpose:
+  Illinois's amendatory vetoes and New Jersey's conditional vetoes the Legislature didn't accept are vetoes (each
+  constitution treats them so); Massachusetts's governor's amendments never taken up are stage 3 (its governor's
+  amendment returns the bill to the Legislature, it isn't a veto).
