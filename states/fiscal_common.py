@@ -8,7 +8,7 @@ everything else gets the link alone. The words are short and plain: "No cost to 
 $2.4 million a year", "Saves the state about $310,000 over two years", "Raises the state's revenue by about $12 million
 a year", "Lowers the state's revenue by about $5 million a year".
 """
-import math
+import json, math, os, subprocess, sys, tempfile, time, urllib.request
 
 
 def dollars(n):
@@ -53,6 +53,49 @@ def line(kind, amount=None, period=""):
             "saves": f"Saves the state about {d}{p}",
             "gain": f"Raises the state's revenue by about {d}{p}",
             "loss": f"Lowers the state's revenue by about {d}{p}"}[kind]
+
+
+def load(path):
+    try:
+        return json.load(open(path))
+    except (OSError, ValueError):
+        return {}
+
+
+def read_pdfs(urls, path, reader, minutes=5, delay=2.0, label="fiscal notes"):
+    """Downloads each note not read yet (a note at an address doesn't change), turns it into text (pdftotext -layout)
+    and keeps reader(text) in the JSON file at path, {address: result}, so each note is read once. For the download
+    jobs on GitHub (each state's fetch.py), never the owner's computer; delay: the site's crawl delay."""
+    have = load(path)
+    todo = [u for u in dict.fromkeys(urls) if u not in have]
+    stop, done = time.time() + minutes * 60, 0
+    for url in todo:
+        if time.time() > stop:
+            break
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "statebilltracker.org data fetch"})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                pdf = r.read()
+            with tempfile.NamedTemporaryFile(suffix=".pdf") as tmp:
+                tmp.write(pdf)
+                tmp.flush()
+                text = subprocess.run(["pdftotext", "-layout", tmp.name, "-"], capture_output=True, text=True,
+                                      timeout=60).stdout
+            have[url] = reader(text)
+        except Exception as e:  # noqa: BLE001  (a note not up yet, a dropped connection: the next run tries again)
+            print(f"  {url}: {type(e).__name__}", file=sys.stderr)
+        done += 1
+        if done % 50 == 0:
+            _save(path, have)
+        time.sleep(delay)
+    _save(path, have)
+    print(f"{label}: {done} read now, {len(todo) - done} left; {sum(1 for v in have.values() if v)} of {len(have)} with a headline")
+
+
+def _save(path, have):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    json.dump(have, open(path + ".tmp", "w"))
+    os.replace(path + ".tmp", path)
 
 
 def note(url, by, headline="", version="", tip="", kind=""):

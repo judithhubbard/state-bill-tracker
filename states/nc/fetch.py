@@ -1079,6 +1079,13 @@ def main():
             T.write(CURRENT - 2)
     except Exception as e:
         print(f"bill texts: failed ({type(e).__name__}: {e})", flush=True)
+    try:  # the fiscal notes' headlines (states/nc/fiscal.py, 2026-12-03): each note read once, 2 s apart; never holds the run
+        from states.nc import fiscal
+        for year in (CURRENT, CURRENT - 2):
+            if year >= FIRST and not out_of_time():
+                fiscal.main(year, minutes=3)
+    except Exception as e:
+        print(f"fiscal notes: failed ({type(e).__name__}: {e})", flush=True)
 
 
 if __name__ == "__main__":

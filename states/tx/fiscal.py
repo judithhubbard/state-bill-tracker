@@ -85,10 +85,10 @@ def read(page):
         sign = 0 if n == 0 else -1 if (m.group(1) or "").lower() == "negative" else 1 if m.group(1) else 0
         if n and not m.group(1):  # "an impact of $5" with no direction: not plain
             return {}
-        return {"k": "net", "s": sign, "n": n, "y": int(m.group(3))}
+        return {"k": "net", "s": sign, "n": n, "y": int(m.group(3)), "q": m.group(0)}
     m = NONE.search(t)
     if m:
-        return {"k": "none", "small": bool(m.group(1))}
+        return {"k": "none", "small": bool(m.group(1)), "q": m.group(0)}
     return {}
 
 
@@ -118,7 +118,8 @@ def load(session):
 
 def notes(session):
     """{bill: fiscal_common.note()}: each bill's newest note, with its headline where it's been read."""
-    have = load(session)
+    # (Headlines only once checked: profile.py's FISCAL_HEADLINES.)
+    have = load(session) if getattr(P, "FISCAL_HEADLINES", True) else {}
     out = {}
     for bill, vs in note_urls(session).items():
         ver, web, ftp = vs[-1]
@@ -160,6 +161,29 @@ def main(session, minutes=6):
     print(f"fiscal notes {P.code_of(session)}: {done} read now, {len(todo) - done} left; {read_} of {len(have)} with a headline")
 
 
-if __name__ == "__main__":
+def check(folder, n=20, seed=None):
+    """Prints n bills' headlines with the words each was read from ("q") and the note's address, for reading against
+    the notes themselves before profile.py's FISCAL_HEADLINES is turned on. folder: a session's copy from GitHub
+    (data/tx/89R: billhistory/ and fiscalnotes.json; notes/todo.md has the commands)."""
+    import random
+    have = json.load(open(os.path.join(folder, "fiscalnotes.json")))
+    web = {}
+    for f in os.listdir(os.path.join(folder, "billhistory")):
+        try:
+            t = ET.parse(os.path.join(folder, "billhistory", f)).getroot()
+        except ET.ParseError:
+            continue
+        for v in t.iter("version"):
+            if (v.findtext("FTPHTMLURL") or "").strip():
+                web[v.findtext("FTPHTMLURL").strip()] = re.sub(r"^http:", "https:", (v.findtext("WebHTMLURL") or "").strip())
+    got = sorted(u for u, r in have.items() if r)
+    print(f"{len(got)} of {len(have)} notes read give a headline; {min(n, len(got))} of them at random:")
+    for u in random.Random(seed).sample(got, min(n, len(got))):
+        print(f"\n{u.rsplit('/', 1)[-1]}: {headline(have[u])[0]}\n  from: {have[u].get('q', '?')}\n  {web.get(u, u)}")
+
+
+if __name__ == "__main__" and sys.argv[1:2] == ["--check"]:
+    check(sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 20)
+elif __name__ == "__main__":
     main(int(sys.argv[1]) if len(sys.argv) > 1 else P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year),
          float(sys.argv[2]) if len(sys.argv) > 2 else 6)

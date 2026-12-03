@@ -59,9 +59,93 @@ def read(text):
             "published": pub[1] if pub else ""}
 
 
+# ---- The statement's headline (2026-12-03, notes/fiscal-notes-survey.md; states/va/fiscal.py shows it) --------------
+# From the "Fiscal Summary" and its tables ("General Fund Expenditure Impact:", "Nongeneral Fund Revenue Impact:" ...,
+# FY columns and a TOTAL row): one table whose TOTAL is one year's figure or the same each year (within 5%); no line for
+# several tables, a "/mtg"-style cell, an empty TOTAL, figures that vary by year, or savings. With no table: "no
+# anticipated fiscal impact" sentences, "Minimal fiscal impact.", costs absorbed within existing resources. A summary
+# saying indeterminate or unknown gets no line. Read by hand against 20 statements of 2026: 12 lines, all right.
+NO_COST = re.compile(r"\b(there is no anticipated (state )?fiscal impact|(is|are) not (expected|anticipated) to (create|have) (a|any) "
+                     r"(state )?fiscal impact|will not have a (state )?fiscal impact|does not expect this proposal to have a fiscal "
+                     r"impact|no (anticipated |expected )?fiscal impact (on|to|from|is)|no anticipated fiscal impact from the bill)", re.I)
+ABSORB = re.compile(r"(absorbed|supported|accommodated|handled) (with|within) (the )?existing resources", re.I)
+MINIMAL = re.compile(r"^\s*Minimal fiscal impact\.?\s*$", re.I | re.M)
+
+
+def _tables(t):
+    """[(table name, {FY: total})], or None when a cell isn't a plain figure ("$14,600 /mtg")."""
+    out = []
+    for m in re.finditer(r"^\s*((?:Nongeneral|General) Fund (?:Expenditure|Revenue) Impact):\s*\n(.*?)^\s*TOTAL([^\n]*)", t, re.M | re.S):
+        hdr = re.search(r"^.*FY20\d\d.*$", m.group(2), re.M)
+        if not hdr:
+            continue
+        if "/" in m.group(2).split(hdr.group(0), 1)[-1] + m.group(3):
+            return None
+        cols = [(x.start(), x.end(), x.group()) for x in re.finditer(r"FY20\d\d", hdr.group())]
+        line = m.group(0).splitlines()[-1]
+        off = line.find("TOTAL") + 5
+        got = {}
+        for v in re.finditer(r"\(?\$?[\d,]+\)?|-", m.group(3)):
+            s = v.group()
+            centre = off + v.start() + len(s) / 2
+            yr = min(cols, key=lambda c: abs((c[0] + c[1]) / 2 - centre))[2]
+            got[yr] = 0 if s == "-" else float(re.sub(r"[^\d]", "", s)) * (-1 if s.startswith("(") else 1)
+        out.append((m.group(1), got))
+    return out
+
+
+def headline(t):
+    """The statement's headline in the panel's words, or "" (fiscal_common's wording)."""
+    from states import fiscal_common as F
+    fs = re.search(r"Fiscal Summary:(.*?)(?:Fiscal Analysis:|General Fund|Nongeneral Fund|$)", t, re.S)
+    ex = re.search(r"Explanation:(.*?)Fiscal Summary:", t, re.S)
+    summ = fs.group(1) if fs else ""
+    first = " ".join(summ.split())[:400]
+    tb = _tables(t)
+    if tb is None:
+        return ""
+    if tb:
+        if len(tb) > 1:
+            return ""
+        kind, got = tb[0]
+        nz = [(y, v) for y, v in sorted(got.items()) if v]
+        if not nz or re.search(r"indeterminate|unknown|cannot be (determined|estimated)", first, re.I):
+            return ""
+        gf = kind.startswith("General")  # (else other funds: fees, federal money, trust funds)
+        tail = "" if gf else ", outside the general fund"
+        g = "general fund " if gf else ""
+        vs = [abs(v) for _, v in nz]
+        if "Expenditure" in kind:
+            if any(v < 0 for _, v in nz):
+                return ""  # (savings: not plain enough)
+            what = f"Costs the state's {g}about {{}}" if gf else "Costs the state about {}"
+        else:
+            what = (f"Raises the state's {g}revenue by about {{}}" if all(v > 0 for _, v in nz)
+                    else f"Lowers the state's {g}revenue by about {{}}" if all(v < 0 for _, v in nz) else "")
+            if not what:
+                return ""
+        fy = lambda y: "FY" + y[2:]
+        if len(nz) == 1:
+            return what.format(F.dollars(vs[0])) + f" once, in {fy(nz[0][0])}{tail}"
+        if max(vs) - min(vs) <= 0.05 * max(vs):
+            return what.format(F.dollars(vs[0])) + f" a year from {fy(nz[0][0])}{tail}"
+        return ""
+    if re.search(r"indeterminate|unknown|cannot be (determined|estimated)", first, re.I):
+        return ""
+    exp = " ".join(ex.group(1).split()) if ex else ""
+    if NO_COST.search(first) or NO_COST.search(exp):
+        return F.line("none")
+    if MINIMAL.search(summ):
+        return "Minimal cost to the state"
+    if ABSORB.search(first):
+        return "Its costs can be covered within existing budgets"
+    return ""
+
+
 def main(session, minutes=10):
     have, want = load(session), newest(session)
-    todo = [u for u in want.values() if u not in have]
+    # (Statements read before their headline was kept, 2026-12-03, are read again.)
+    todo = [u for u in want.values() if u not in have or "fn" not in have[u]]
     stop = time.time() + minutes * 60
     got = 0
     for url in todo:
@@ -82,7 +166,7 @@ def main(session, minutes=10):
             except (OSError, subprocess.SubprocessError) as e:
                 print(f"  pdftotext: {e}", file=sys.stderr)
                 break
-        have[url] = read(text)
+        have[url] = {**read(text), "fn": headline(text)}
         got += 1
         if got % 200 == 0:
             _save(session, have)
