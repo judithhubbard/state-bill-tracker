@@ -163,6 +163,11 @@ def in_photo(seat, p, session, folder):
 
 PATTERNS = {
     "in": in_photo,
+    # Mississippi's by the member's own page (2026-12-03): /members/house/burch.xml names its picture, IMG_NAME burch.jpg,
+    # in the same folder (about 1.1 MB: made into small copies).
+    "ms": lambda seat, p, session, folder: (
+        re.sub(r"\.xml$", ".jpg", p["url"]) if re.fullmatch(r"https://billstatus\.ls\.state\.ms\.us/members/(?:house|senate)/"
+                                                             r"[\w()-]+\.xml", str(p.get("url") or "")) else None),
     # New Mexico's by the member's sponsor code (2026-12-03; the contacts' "id", "STHOR"): the Legislature's own photo
     # (/Images/Legislators/Senate/STHOR.jpg, about 40 KB), as its member pages show.
     "nm": lambda seat, p, session, folder: (
@@ -238,6 +243,19 @@ def id_membership(get_, folder=None):
     return out
 
 
+def me_house(get_, folder=None):
+    """The Maine House's member list (2026-12-03: already the 133rd's), one page, a card per member with
+    data-district="102" and the photo (/house/Repository/MemberProfiles/<uuid>_Pillsbury.jpg) whose alt is the name.
+    {"H:102": [url, "Maura Pillsbury"]}."""
+    page = get_("https://legislature.maine.gov/house/MemberProfiles").decode("utf-8", "replace")
+    out = {}
+    for d, src, alt in re.findall(r'data-district="(\d+)".*?<img src="(/house/Repository/MemberProfiles/[^"]+)"\s+class="member-photo"\s+'
+                                  r'alt="([^"]*)"', page, re.S):
+        if "_NoPhotoHolder" not in src:
+            out[f"H:{int(d)}"] = ["https://legislature.maine.gov" + urllib.parse.quote(src), html_text(alt)]
+    return out
+
+
 def html_text(s):
     import html
     return re.sub(r"\s+", " ", html.unescape(s or "")).strip()
@@ -256,7 +274,7 @@ def de_caucuses(get_, folder=None):
 # The legislature's own roster pages, one request each, read weekly into photos_roster.json (seat -> url, or
 # [url, name] for a list whose seats may have changed hands: used only for the member of that name): for the newest
 # contacts, preferred to Open States' when the photo answers.
-ROSTERS = {"ok": [ok_house], "fl": [fl_senate], "hi": [hi_legislators], "id": [id_membership]}
+ROSTERS = {"ok": [ok_house], "fl": [fl_senate], "hi": [hi_legislators], "id": [id_membership], "me": [me_house]}
 # Rosters from files the state's own download keeps (no request here): read every run.
 LOCAL_ROSTERS = {"de": [de_caucuses]}
 

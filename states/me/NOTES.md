@@ -208,3 +208,7 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   keeps the last file's name, LegiScan id and phones (states/seated.py's `merge()`, same seat and last name). No leaders
   until the lists name a Speaker or President (the House export gave Ryan Fecteau "Ex Officio"). Through 2027 the
   Legislature's lists say who sits; build() (Open States and LegiScan) takes over in 2028 or when they fail.
+- **Photos (2026-12-03):** the House's member list (legislature.maine.gov/house/MemberProfiles, one page, already the
+  133rd's) shows each member's photo with the name as its alt and the district: photos.py's `me_house()`, used only for
+  the member of that name. 80 of 184 before, 165 after; the rest are mostly senators (14: the Senate's district pages
+  still show the 132nd's senators) and a few House members with no photo yet.
