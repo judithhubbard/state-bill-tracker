@@ -605,7 +605,56 @@ def agendas(session):
             entry = [f"{house} {name}", when]
             if entry not in out.setdefault(key, []):
                 out[key].append(entry)
+    with_hearing_ids(out, session, today)
     return {k: sorted(v, key=lambda x: x[1]) for k, v in out.items()}
+
+
+def _comm(x):
+    """A committee's name for matching: "Senate Judiciary - Criminal Committee" -> "judiciarycriminal"."""
+    x = re.sub(r"^(?:(?:House|Senate)\s+)+|\s+Committee$", "", x.strip(), flags=re.I)
+    return re.sub(r"[^a-z0-9]", "", x.lower().replace("&", "and"))
+
+
+def with_hearing_ids(out, session, today):
+    """Each upcoming hearing's ids, {"hid": <hearing id>, "cid": <committee id>}, for the witness slip link (profile.js's
+    `testify`), from Open States' events (fetch.py's hearings(): data/il/hearings.json). www.ilga.gov, which has the
+    hearings, turns programs away, and the repository has none. A status file's hearing is matched by house, day and
+    committee name (and the time, when both give one), or by house, day and the event listing the bill; a bill an event
+    lists that the status files don't post yet (they're synchronized nightly) gets the event's own entry."""
+    try:
+        events = json.load(open(os.path.join(P.DATA, "hearings.json")))
+    except (OSError, ValueError):
+        return
+    ga = str(P.assembly_of(session))
+    for e in events:
+        if (e.get("when") or "")[:10] < today or not e.get("hid") or not e.get("cid"):
+            continue
+        if e.get("sessions") and not any(re.match(r"\d+", s) and re.match(r"\d+", s).group() == ga for s in e["sessions"]):
+            continue
+        ids, house, names = {"hid": e["hid"], "cid": e["cid"]}, e["house"], {_comm(e.get("committee") or ""), _comm(e.get("name") or "")} - {""}
+        bills = {re.sub(r"\s+", "", b).upper() for b in e.get("bills") or []}
+
+        def same(entry, key):
+            c, w = entry[0], entry[1]
+            if not c.startswith(house + " ") or w[:10] != e["when"][:10]:
+                return False
+            if _comm(c) in names:
+                return w.endswith("T00:00:00") or w[11:16] == e["when"][11:16]
+            return key in bills
+        for key, entries in out.items():
+            for i, entry in enumerate(entries):
+                if len(entry) == 2 and same(entry, key):
+                    entries[i] = entry + [ids]
+        for key in bills:
+            if not re.fullmatch(r"(?:HB|SB|HJRCA|SJRCA)\d+", key):
+                continue
+            entries = out.setdefault(key, [])
+            if not any(len(x) > 2 and x[2] == ids for x in entries):
+                name = e.get("committee") or re.sub(r"^(?:(?:House|Senate)\s+)+", "", e.get("name") or "")
+                if name:
+                    entries.append([f"{house} {name}", e["when"], ids])
+    for key in [k for k, v in out.items() if not v]:
+        del out[key]
 
 
 _PARTIES = {}

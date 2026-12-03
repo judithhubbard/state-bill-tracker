@@ -76,7 +76,7 @@ Read on official pages (robots.txt checked on each host; a handful of requests e
 - **DC:** lims.dccouncil.gov/hearings (HMS). No hearing id in the PublicData API, LIMS's pages robots-barred (`Disallow:
   /`): the general page. HMS FAQ (dccouncil.gov, 2023): Register to Testify (name, email, no account), Submit Testimony
   (written, added to the hearing's page); the notice sets the deadlines.
-- **IL (not wired):** witness slips are made from ilga.gov/{House|Senate}/hearings/details/{committeeId}/{hearingId}; the
+- **IL (wired 2026-12-03 from Open States' events, states/il/NOTES.md; before that:)** witness slips are made from ilga.gov/{House|Senate}/hearings/details/{committeeId}/{hearingId}; the
   ids are only on www.ilga.gov's committee and hearing pages (robots.txt allows them, Crawl-delay 10, /api barred), not
   on ftp.ilga.gov. states/il/NOTES.md says www.ilga.gov turns automated requests away (it answered 200 on 2026-12-03):
   the owner's call whether to read a few committee hearing pages a day.

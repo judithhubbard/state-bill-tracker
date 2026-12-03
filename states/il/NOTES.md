@@ -160,3 +160,26 @@ witness slip row stays off for Illinois. The way forward is the owner's: ask the
 whether the repository could carry hearing ids, or for permission to read the hearing pages.
 
 Earlier note: witness slips are made from ilga.gov/{House|Senate}/hearings/details/{committeeId}/{hearingId}, and those ids are only on www.ilga.gov's committee pages (/House/Committees, /House/Committees/Hearings/<id>: robots.txt allows them, Crawl-delay 10; /api barred), not on ftp.ilga.gov. www.ilga.gov answered 200 to a few requests on 2026-12-03, against the note that it turns automated requests away: the owner's call.
+
+**Wired from Open States (2026-12-03, the owner's request):** Open States' events API lists Illinois's upcoming
+committee hearings, each with its source, the hearing's page on www.ilga.gov
+(https://ilga.gov/Senate/hearings/details/3071/23239: committee id 3071, hearing id 23239). So the hearing ids come
+from Open States, never from www.ilga.gov: www.ilga.gov turns programs away and the webmaster asked us (2026-11-24) to
+use only the file repository, which has no hearings. **If the webmaster later adds hearings (with their ids) to
+ftp.ilga.gov, switch to the repository.** fetch.py's `hearings()`: every run, at most once every 4 hours, one request
+(`/events?jurisdiction=il&after=<today>&include=sources&include=agenda&include=participants`, 20 a page, up to 5 pages 6
+seconds apart; OPENSTATES_API_KEY, the download step's secret), into data/il/hearings.json (house, committee id,
+hearing id, committee, local time, bills); a failed answer keeps the last copy, and it runs before the once-a-day
+repository check, so it never waits for the repository. convert.py's `with_hearing_ids()` gives a status file's
+hearing `{"hid", "cid"}` when an event has the same house, day and committee name (and time, when the file gives one),
+or the same house and day and lists the bill; a bill an event lists that no status file posts yet (they're synchronized
+nightly) gets the event's own entry. profile.js's `testify`: "Or file a witness slip for the <day> hearing", the button
+going to https://ilga.gov/<House|Senate>/hearings/details/<cid>/<hid>/createwitnessslip, only for hearings with ids,
+until the hearing starts. That URL pattern is the Legislature's own Create Witness Slip page as search engines list it
+(e.g. ".../Senate/hearings/details/3072/22865/createwitnessslip", "Executive Create Witness Slip - 104th General
+Assembly"), not read by us. Facts in the tip from the General Assembly's witness slip tutorials and FAQ (proponent,
+opponent or no position on merits; account optional) and advocacy guides (slips are public record). On 2026-12-03 Open
+States had one upcoming Illinois event (Senate Executive Appointments, Dec 3, no bills) and none past (its API keeps
+only upcoming ones, so the agenda's bill list for Illinois couldn't be seen yet: other states' events carry bills as
+agenda items' related_entities, "HB 815"); recheck when hearings resume in January 2027 that Illinois's events list
+their bills and that names match (a LOOK in the build log isn't added; count entries with ids in the built data).

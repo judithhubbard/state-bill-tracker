@@ -10174,11 +10174,12 @@ function decode(raw) {
       parties: partiesOf(parties),
       // (An entry's last item may be its room and live video page: {room, live}, build_data.py's agenda_of(); and, where a
       // state's testimony form is addressed by the hearing, the hearing's id, or the committee's testimony address from
-      // the notice or the committee's page, or New Jersey's Register to Testify form: {hid, email, reg}, read by
+      // the notice or the committee's page, or New Jersey's Register to Testify form: {hid, email, reg}; Illinois's
+      // committee id with the hearing's, {cid}), read by
       // STATE.testify's url() and desc().)
       agenda: (agenda || []).map(([c, when, ...more]) => {
         const [kind, note] = more.filter((x) => typeof x === "string"), x = more.find((y) => y && typeof y === "object") || {};
-        return { committee: str(c), when, kind: kind || "", note: note || "", room: x.room || "", live: x.live || "", hid: x.hid || "", email: x.email || "", reg: x.reg || "" };
+        return { committee: str(c), when, kind: kind || "", note: note || "", room: x.room || "", live: x.live || "", hid: x.hid || "", cid: x.cid || "", email: x.email || "", reg: x.reg || "" };
       }),
       places: (places || []).map((i) => (raw.counties || [])[i] || "?"),
       mainTopic: mainTopic || (topics || [])[0] || "",

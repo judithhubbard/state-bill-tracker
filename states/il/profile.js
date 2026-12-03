@@ -95,6 +95,19 @@ const STATE = {
       reps: ["vote to accept the governor's changes", "vote against the governor's changes"],
     };
   },
+  // The bill panel's "Or file a witness slip" row (tracker.html's testifyRow()), only for a hearing whose ids are known:
+  // the hearing's Create Witness Slip page, www.ilga.gov/<House|Senate>/hearings/details/<committee id>/<hearing id>/
+  // createwitnessslip (the form the hearing page's "Create Witness Slip" opens; the pattern from the Legislature's own
+  // pages as search engines list them, 2026-12-03, not read by us: www.ilga.gov turns programs away). The ids come from
+  // Open States' events (states/il/fetch.py's hearings(); NOTES.md). Facts from the General Assembly's witness slip
+  // tutorials and FAQ: proponent, opponent or no position on merits; an account is optional; slips are public record.
+  testify: {
+    head: (day) => `Or file a witness slip for the ${day} hearing`,
+    desc: "Say you're for or against it, before the hearing starts.",
+    button: "Witness slip",
+    url: (b, v, meet) => (meet.hid && meet.cid ? `https://ilga.gov/${/^Senate\b/.test(meet.committee) ? "Senate" : "House"}/hearings/details/${meet.cid}/${meet.hid}/createwitnessslip` : null),
+    tip: "You don't have to speak. A witness slip records you as for, against, or no position, with your name and any group you represent. It takes a few minutes, no account needed, and is public in the hearing's record.",
+  },
   townWord: "City, village or county",
   addressLookup: true,
   findReps: "https://www.elections.il.gov/ElectionOperations/DistrictLocator.aspx",
