@@ -217,6 +217,19 @@ def check(state):
         if tests:
             say(state, "FAIL", f"{s}: {len(tests)} test entries shown as bills, e.g. {tests[:4]}")
     check_twins(state, loaded)
+    # A veto overridden later, still shown as a veto (states/overrides.py, docs/data-traps.md, 2026-12-03): Massachusetts
+    # 2021-22's light H4005-H4018 (chapters of the session laws), Idaho 2023's H 292 ("Veto OVERRIDDEN by both House and
+    # Senate", chapter 200), Kansas's SB 117 and Hawaii's SB 2077 of 2015-16. A vetoed record whose history, after its
+    # last whole-bill veto, names a chapter or act, a signing, or an override in two houses (one in Nebraska and the
+    # District) became law.
+    OV = importlib.import_module("states.overrides")
+    uni = state in ("ne", "dc") or bool(getattr(P, "UNICAMERAL", False))
+    for s, recs in loaded.items():
+        later = [(r["nums"][0], hit) for r in recs if r["stage"] == 6
+                 for hit in [OV.after_veto([a for v in r["vers"] for a in v["actions"]], uni)] if hit]
+        if later:
+            say(state, "FAIL", f"{s}: {len(later)} bills shown vetoed whose history says they became law after the veto, "
+                               f"e.g. {later[:3]}")
     # The law sections bills change (states/<st>/law_refs.py, New York's "Laws it changes", 2026-12-03): how many law
     # codes read whole, how many sections have a heading, and an added section that reuses an existing number
     # (docs/data-traps.md). The newest session: the headings are the laws as they read now.
@@ -1404,6 +1417,17 @@ def check_light(state):
                       [x.get("first") or "", x.get("last") or ""] + [p for d in x.get("keyDates") or [] for p in str(d).split(";")])})
         if odd:
             say(state, "FAIL", f"light {s}: {len(odd)} bills with dates not written YYYY-MM-DD, e.g. {odd[:4]}")
+        # A veto overridden later (states/overrides.py, 2026-12-03): a light record keeps no history (and a vetoed
+        # record's keyDates[5] isn't a law's date everywhere: North Carolina's is one house's override, H 966 of 2019;
+        # Georgia's and South Dakota's the veto's day), so a file from LegiScan's datasets or Open States' files (whose
+        # status and classifications missed overrides: Kansas's SB 117 and Hawaii's SB 2077 of 2015-16) whose vetoes
+        # were never checked against the source's histories (states/light.py --overrides, which notes each session it
+        # checked in states/<st>/light_overrides.json) is listed.
+        vetoes = sum(1 for x in bills if x.get("stage") == 6)
+        if vetoes and re.search(r"legiscan|open states", b.get("source") or "", re.I) and str(s) not in LH.checked_overrides(state):
+            say(state, "LOOK", f"light {s}: {vetoes} vetoes from {'LegiScan' if 'egiScan' in b['source'] else 'Open States'} "
+                               f"not yet checked against the source's histories for overrides "
+                               f"(python3 states/light.py --overrides {state} {s}; light-history.yml where the zips are kept)")
         chap = [x["nums"][0] for x in bills if x.get("chapter") and x.get("stage") != 5]
         if chap:
             say(state, "FAIL" if len(chap) > 0.005 * len(bills) else "LOOK",
