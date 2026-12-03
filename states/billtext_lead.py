@@ -157,6 +157,7 @@ def unnumber(t):
     # ("Section 2. The ..." loses its number; "Section 2 of this act takes effect ..." keeps it.)
     t = re.sub(r"^[-–\s]+", "", t.strip())  # (MA's ":- No ...")
     t = re.sub(r"^[“\"]?(?:(?:Sec\.|Section|SECTION)\s*\d+[A-Za-z-]*(?:\.\d+[A-Za-z-]*)*\s*[.:]\s*|§\s*\d+[\w.-]*\s+)", "", t)
+    t = re.sub(r"^[-–\s]+", "", t)  # (MA's "Section 17E:- (a) As used in ...")
     return re.sub(r"^(?:\((?:\d+|[a-z]{1,4}|[A-Z])\)\s*)+", "", t).strip()
 
 

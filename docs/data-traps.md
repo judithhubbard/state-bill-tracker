@@ -449,5 +449,8 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   smoking device recycling act." (SB 1243-1245 of 2025) is a tie-bar. states/billtext_lead.py now skips a one-term
   definitions list (a roman "(i)" after a "(B)" is a list item; a letter only after an "(h)"), takes 'term": (1) means' as
   boilerplate and the tie-bar too. Measured on the kept sections: TX 18 leads changed (12 bills that had none now have
-  one), MI 14 (list items like "Is used for ..." replaced by the section's rule), MN 1, GA, NC, AR none. The data
-  check's "leads from bill texts: boilerplate" / "repeats the title" lines caught them.
+  one), MI 14 (list items like "Is used for ..." replaced by the section's rule), MN 1, GA, NC, AR none. Massachusetts's
+  "Section 17E:- (a) As used in this section ..." kept its "- (a)" (`unnumber()` took the dashes off only before the
+  section number), so the definitions weren't seen (S 717 and S 2883 of 2025); with the definitions list skipped too,
+  141 of its 8,146 leads changed (74 bills that had none have one, 2 lost a list item). The data check's "leads from
+  bill texts: boilerplate" / "repeats the title" lines caught them.
