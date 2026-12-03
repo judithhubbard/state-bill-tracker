@@ -120,3 +120,22 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 ## Speaking up at a hearing (2026-12-03)
 
 fetch.py's comment_address() reads the written-comment address from each meeting's AgendaComments (each Senate committee's own, HouseCommitteeComment@delaware.gov for the House; none for minutes-only meetings) into the agenda entry's `{"email"}`; the bill panel shows "Or email the committee". The first download after this change fills it.
+
+
+**Fiscal notes (2026-12-03).** `states/de/fiscal.py` links each bill's fiscal note by the Office of the Controller
+General, from the bill page fetch.py already reads ("Fiscal Note/Fee Impact": "F/N (Complete) View PDF" ->
+`https://legis.delaware.gov/json/BillDetail/GetPdfDocument?fileAttachmentId=<id>`): the live substitute's note when it
+has one ("on House Substitute 1"), else the original's ("on the original bill", no headline, when a substitute without a
+note holds its place); a fee impact statement (F/I, 29 Del. C. § 913: "Fee impact statement ›") only when there's no
+fiscal note. "Not Required" and "Incomplete" link nothing and say nothing ("Not Required" is not "no cost"). Linked:
+2023-24 185 of 785 bills, 2025-26 187 of 833. The headline reads the note's "Cost:" table (three fiscal years), only
+when its columns are plain costs (none named; "Ongoing"/"Recurring/Operating" with "One-Time"; or a "Total" beside them;
+not revenue, losses, local or school costs, named funds, GHIP or Medicaid) and every cell is a dollar figure or blank/-/
+None/N/A: the same ongoing figure each year -> "Costs the state about $400,000 a year[, plus $2 million once]"; one year
+only -> "... about $3,200 in fiscal 2027"; otherwise the years summed -> "... about $5.5 million over three years
+(fiscal 2025–2027)"; all $0 -> "No cost to the state". Ranges, "Indeterminable" and revenue-only notes ("General Fund
+Revenue Loss:") get the link alone. fetch.py's end (`fiscal.main()`, on GitHub only, 3 minutes an Assembly a run, 2 s
+apart) reads each linked note once into data/de/<year>/fiscalnotes.json ({address: {"c", "b": the Cost block's lines}});
+the job installs poppler-utils. Hand-check: 61 notes of 2023-26 fetched from here 3 s apart (legis.delaware.gov has no
+robots.txt: the address redirects to its "not found" page): 24 headlines (about 40%), each summed by hand against the
+note's table: 24 of 24 right.
