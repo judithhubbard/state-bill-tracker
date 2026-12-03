@@ -198,3 +198,24 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   House amendments 18 of 40 (45%), 63%; House bills on third reading 7% (13% by the next day: they wait for weeks; left
   out). The journal arrives about with the day's actions, so the lead time is short; the Senate's own cal.htm (the
   calendar a session day ahead) stopped updating March 19, 2026: check in January 2027 whether it's kept current.
+
+**Bills that became law inside a larger bill (2026-12-03; docs/features.md "Bills that passed inside a larger bill").**
+Two official sources. (1) The bill's own line: a committee substitute for several bills ("Combined into SB 81 (SCS SBs
+81 & 174)", "Combined into HB 974, which went on in its place") now counts in states/part_of.py's `LINE` (`combined
+into`): SB 174 of 2025 "Passed as part of SB81", and while the lead is moving "Now part of HB1993". (2) The Senate's
+summary of a truly agreed Senate bill names, after each provision, the bills it matches (states/mo/folded.py, the
+profile's `part_of_cited()`): only a bill named whole ("This provision is identical to HB 141 (2025)"), of the law's
+year; never "a provision in" / "provisions in" (and every bill after those words in the same list, "identical to HCS/HB
+720 (2025) and provisions in SS#2/HB 419 (2025), SCS/HCS/HB 943 (2025), HCS/SS/SB 7 (2025)"), never one the summary also
+calls a source of only part (SB 1421 of 2026 and HB 3068), never a substitute for several bills ("HCS/HBs 35, 1081 &
+1016"), never "similar to"; only when the summary is of the version that passed (its version line is the page's Title,
+LR number ending in T) and the bill became law; the cited bill's description must share a word with the provision.
+2024: 25 cited (SB 754, the public safety bill, SB 872, SB 1359, SB 727), 2025: 85 (SB 348, the state designations bill,
+42; SB 68 7; SB 150 6; SB 4 6), 2026: 19 (SB 1421 6). With the combined bills: 31, 97 and 28 bills passed as part of a
+law. Read by hand, 11 of 11 right (SB 1411 -> SB 872, SB 857 -> SB 727, SB 746 -> SB 754 of 2024; HB 133 and HB 734 ->
+SB 348, HB 454 -> SB 68, HB 32 -> SB 150, HB 476 -> SB 4, SB 629 -> SB 271 of 2025; SB 1008 -> SB 1421, HB 2716 -> SB
+913, HB 2703 -> SB 953 of 2026), and HB 57 -> HB 974, HB 59 -> HB 145 (combined). Left out: House laws (the House's
+summaries don't name what they match; about a third of laws), and bills only part of which went in. No asks
+(`omnibusAsks`): bills are added on the floor, in the other house's substitute and in conference, not by one committee
+(omnibus_comms() finds 5 or more from one committee only three times in 2024-26, a different committee each time); How's
+"Omnibus bills" says how it works (`omnibusHow`). These marks have no day (the summary is dated by nothing), so no news.

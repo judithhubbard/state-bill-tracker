@@ -20,7 +20,9 @@ import re
 LINE = re.compile(
     # (Congress: "Senate incorporated this measure in H.R. 2670 as an amendment.")
     r"\b(?:incorporated (?:(?:this|the) (?:measure|bill|text of this measure) )?(?:in|into)|(?:language|provisions|contents|substance|text|parts?)(?: of (?:this|the) (?:bill|measure))?"
-    r"(?: (?:was|were|is|are))? (?:included|incorporated|inserted|placed|amended) (?:in|into)|amended into|rolled into|folded into|for final disposition(?: of [a-z ]+?)?,? see|"
+    r"(?: (?:was|were|is|are))? (?:included|incorporated|inserted|placed|amended) (?:in|into)|amended into|rolled into|folded into|"
+    # (Missouri's committees: "Combined into SB 81 (SCS SBs 81 & 174)", a committee substitute for several bills.)
+    r"combined into|for final disposition(?: of [a-z ]+?)?,? see|"
     # (Virginia's committees: "Incorporated by Courts of Justice (HB1912-Reaser)".)
     r"incorporated by [A-Za-z &,.'-]{3,60}? \()"
     r"\s*(?:the\s+)?(?:(?:CS|CCS|HCS|SCS|SS|HS|SA|HA)\s*/?\s*|Com\.\s*Sub\.\s*for\s+)*((?:[HSAL]\.?\s?[A-Z]{0,3}\.?|[A-Z]{1,3})\s?\d{1,5}[A-Z]?)\b", re.I)
@@ -138,7 +140,7 @@ def targets(recs, fixed=None, number=None, texts=None):
                         j = by.get(key(n), by.get(base(n)))
                         # (Only a bare "incorporated into" needs it: "its provisions were amended into", "final disposition
                         # ... see" say the contents went there.)
-                        strong = re.search(r"provisions|language|contents|substance|amended into|final disposition", a[1], re.I)
+                        strong = re.search(r"provisions|language|contents|substance|amended into|combined into|final disposition", a[1], re.I)
                         about = j is not None and (bool(strong) or bool(words(r["title"]) & words(" ".join(
                             [recs[j]["title"], recs[j].get("summary") or ""] + [(texts or {}).get(x) or "" for x in recs[j]["nums"]]))))
                         # (The last line that names a law, else the last line; the same bill again keeps the first
