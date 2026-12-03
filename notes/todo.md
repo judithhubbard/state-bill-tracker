@@ -200,9 +200,9 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     passing a house where every floor vote had more noes (AZ, ME, NH, OK, VT, NC, US), first committee's votes against its
     report (HI, MO, MT, NJ, PA, TN, WY, NY), committee votes over the usual size (25), floor votes on a day with no history
     line (18), vetoed bills with no veto message (11), laws' summaries sharing no words with their title (PA 77 of 239
-    in 2023), MA's new-draft numbers with floor votes (expected?). **Needs a decision:** after the election the member
-    lists name the members-elect, so the ending session's votes by members who left lose their seats (PA 2025-26: 12.4%
-    of named votes, 9.7% by names still voting, near the 10% FAIL); keep each session's own member list for its votes?)
+    in 2023), MA's new-draft numbers with floor votes (expected?). Fixed the same day: PA's contacts.py rewrote contacts_2025.json with the
+    members-elect, so 2025-26's votes by members who left lost their seats (12.4% untied); the members-elect now go in
+    contacts_2027.json and the 2025 file keeps the 29 who left, marked "left" (1.9% untied). Other early states checked.)
     notes/from-albany-2026-11-12.md (items 1-3 done) sits
     uncommitted in the main checkout; reconcile the 87 LegiScan queries counted on the owner's computer (58 on 2026-11-30,
     7 for Arizona 2017-22's topics and 22 for Minnesota's older years on 2026-12-01) with GitHub's count; noted with the
