@@ -190,9 +190,18 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     (d) **"What it does" where it's partial:** Georgia 50% (1,120 bills have only the official title: the Daily
     Report covers only bills that moved; try the bill texts' opening, as Arkansas), Arizona 33% (bill texts filling to
     mid-January), Alaska 77%, Alabama 88%; Mississippi none (no summaries published: bill-text openings as Arkansas?).
-    (e) **"Passed in different versions" unmarked** in Alabama, Arkansas, Connecticut (and others the chart shows "No"):
-    read each state's concurrence/conference lines. (f) **Photos** where under 90%: Colorado 70%, Delaware 69% (new
-    members), Connecticut 79%, Hawaii 87%, Arkansas 90%: the legislatures' own member pages, then Wikidata (approved).
+    (e) **"Passed in different versions": done 2026-12-03.** Alabama, Arkansas, Connecticut, Oregon, Wyoming and Rhode
+    Island's current-session zeros are real (every bill sent back ended agreed; 10 checked each, in their NOTES.md);
+    Washington, Michigan and Ohio had no reading at all and now do (WA 5/8/5, MI 63/2, OH 10/21/1); Maine's missed
+    insisted-on engrossments (SD 1908). Left: the chart says "No" for a true zero: show "None this session" there.
+    Maine's SD 771 shows a Senate passage that was reconsidered and failed (not fixed). (f) **Photos: done 2026-12-03
+    where the legislature allows** (before → after, locally; GitHub's runs finish the copies): Arkansas 120→134/134,
+    Delaware 43→61/62, Hawaii 66→69/76, Idaho 84→105/105, Indiana 95→139/150 (API portraits), New Mexico 88→110/110,
+    Mississippi 151→170/170, Maine 80→165/184, Colorado 70→73/100 (Commons titles), Connecticut legpics by seat (only
+    reachable from GitHub). Still short, for later or the owner: Colorado's photos are under a robots.txt-barred path
+    (ask the Legislature); South Carolina's /images/ and Tennessee's capitol.tn.gov are barred; Vermont's member pages
+    have them (crawl-delay 30, ~46 pages: a slow roster); New Hampshire's gc.nh.gov doesn't answer from GitHub; North
+    Dakota's, Nevada's and Hawaii's new members have no photo posted yet (January); Maine's 14 new senators.
     (g) **Committee agendas, Georgia's Senate** (only in a gated API: ask for access?). (h) **Became law inside a
     bigger bill** is "Not recorded" in most states: look for each state's own record of it (as California's text
     comparison).
