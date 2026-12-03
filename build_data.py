@@ -1970,7 +1970,7 @@ def omnibus_comms(done, inside_of=None):
         # (Also the session's laws, and the biggest ones' short names: Statistics' "How 2023–24's laws passed".)
         sessions.append([s, len(inside), laws.most_common(6), sum(1 for r in recs if r["stage"] == 5),
                          {n: [omni_name(recs[idx[n]]["title"]), short_title(recs[idx[n]]["title"])]
-                          for n, _ in laws.most_common(6) if n in idx}])
+                          for n, _ in laws.most_common(6) if n in idx}, len(laws)])
         pic = omni_pic(recs, idx, inside, laws, s)
         if pic:
             pics.append(pic)

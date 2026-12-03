@@ -126,6 +126,17 @@ on a stopped bill once the session is over; on a live bill the step's "22% of bi
 the second sentence with the years. Its count is bills still waiting in the committee when the session ended (stage 0):
 301, not the mock's 306, which also counted bills approved but never voted on.
 
+**Reworded the same day (the owner found the Statistics block confusing: "233 bills became law" mixed the 125 laws with
+the 108 folded bills, the pale part of the bar, the four bars, the "At least" fragment).** Statistics now says only, in
+her words: "108 bills became law without passing on their own. Lawmakers folded them into 9 bigger bills. The biggest,
+the public safety bill, held 61 of them.", with "108" a TERM: "Counted only where the Legislature's records name the
+bill, so it may be more." The same caveat is a TERM (never an ⓘ) on the How caption's count and the tab's counts
+paragraph. The How caption is one idea a sentence ("Many bills don't pass on their own. A committee puts them inside one
+bigger bill. In 2023, 61 bills became law inside SF2909, the public safety bill."). The committee line: "In 2023–24, the
+House Public Safety Finance and Policy Committee approved 22% of the bills sent to it. About 1 in 8 of the bills it left
+waiting still became law inside a larger bill, most of them in SF2909 or HF5216.", with "40 of the 301 bills still
+waiting there when the session ended" in the TERM on "About 1 in 8" in place of the parentheses.
+
 Examples now: MN S.F. 2909 (2023, 61 bills, introduced Jan-Mar, committee Apr 13, signed May 19); NE LB814, the state
 budget (2023, 37, Jan, committee May 2, signed May 24); MO SB348, state designations (2025, 41, Dec-Feb, second house
 May 9, signed Jun 26). Committee lines: MN 5 committees in 2023-24 (Ways and Means and Senate Finance also have enough

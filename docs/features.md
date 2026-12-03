@@ -543,16 +543,23 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   (a bracket over the months nine in ten were introduced); a phone draws it top to bottom. The caption and labels come
   from `STATE.omnibusPic` ({into, at: "floor" or "final", atLabel, pass}: MN "a committee puts them inside one bigger
   bill", NE "a committee amends them into one bigger bill", MO "they're added to a bigger bill as it moves through both
-  houses", marked at its last passage, "the second house passes it"). MN 2023-24: S.F. 2909, 61 bills; NE 2023-24: LB814, the state budget, 37; MO 2025:
-  SB348, state designations, 41. (b) Statistics' Odds (all bills), after "Once a bill gets this far": "How 2023–24's laws
-  passed. About half of the bills that became law in 2023–24 didn't pass on their own: 108 of 233 became law inside a
-  larger bill", one bar, the four bills that carried the most, "At least: ..." (`omnibusStats()`; profiles with
-  omnibusPic; the latest finished session with 30 or more such bills and a tenth of the total: MN shows 2023-24, its
-  2025-26 names only 21; NE 2025-26 284 of 648; MO 2025 97 of 161). (c) A committee's line (`omniStuck()`): on a stopped bill
-  once the session is over (`omniStuckLine()`, the panel's road), "Of bills sent to the House Public Safety Finance and
-  Policy Committee in 2023–24, 22% got out with a committee vote. Of the rest, about 1 in 8 still became law inside a
-  larger bill (40 of 301, most in SF2909 and HF5216)." (NE Appropriations: 7% got out, about 4 in 10 of the rest, 58 of 145); on a live bill, stepOdds()'s "X% of bills make it out of this
-  committee." gets the second sentence (with the last finished session's years), and omniComm()'s line ("approved on
+  houses", marked at its last passage, "the second house passes it"). Caption, one idea a sentence: "Many bills don't pass
+  on their own. A committee puts them inside one bigger bill. In 2023, 61 bills became law inside SF2909, the public
+  safety bill." (`omniBig()`: "the state budget", "the state designations bill"). MN 2023-24: S.F. 2909, 61 bills; NE
+  2023-24: LB814, the state budget, 37; MO 2025: SB348, state designations, 41. Every such count carries its caveat as a
+  TERM on the number, never an ⓘ (`omniAtLeast()`: "Counted only where the Legislature's records name the bill, so it may
+  be more."), the tab's counts paragraph too ("In 2023–24, 108 bills became law inside larger bills. The biggest, the
+  public safety bill, held 61."). (b) Statistics' Odds (all bills), after "Once a bill gets this far", in the owner's
+  words (2026-12-03; a first version with a bar, "233 bills became law" and the four biggest confused her): "Bills folded
+  into bigger bills, 2023–24. 108 bills became law without passing on their own. Lawmakers folded them into 9 bigger
+  bills. The biggest, the public safety bill, held 61 of them." (`omnibusStats()`; profiles with omnibusPic; the latest
+  finished session with 30 or more such bills and a tenth of its laws' bills: MN shows 2023-24, its 2025-26 names only 21;
+  NE 2025-26; MO 2025). (c) A committee's line (`omniStuck()`): on a stopped bill once the session is over
+  (`omniStuckLine()`, the panel's road), "In 2023–24, the House Public Safety Finance and Policy Committee approved 22% of
+  the bills sent to it. About 1 in 8 of the bills it left waiting still became law inside a larger bill, most of them in
+  SF2909 or HF5216." ("About 1 in 8" a TERM: "40 of the 301 bills still waiting there when the session ended. Counted
+  only ..."; NE Appropriations: 7%, about 4 in 10, 58 of 145); on a live bill, stepOdds()'s "X% of bills make it out of
+  this committee." gets the second sentence (with the last finished session's years), and omniComm()'s line ("approved on
   their own and another 6% ...") gives way to it, keeping "The chair chooses what goes in, in April and May." In states
   without omnibusPic, only with 10 or more such bills and a tenth of those waiting (WV's Senate Judiciary, DC's
   Judiciary and Public Safety); never under 1 in 20 (MO's House Emerging Issues, 23 of 932) or with fewer than 20 sent.

@@ -9551,8 +9551,10 @@ function renderOmnibusHow() {
   if (!box) return;
   const S = DATA.insights?.omnibus?.sessions || [];
   if (!partReady("stats")) need("stats").then(renderOmnibusHow).catch(() => {});
-  const counts = S.filter((x) => x[1] >= 5).slice(-2).reverse().map(([s, n, laws]) => `In ${esc(span(s))}, ${num(n)} bills became law inside larger bills${laws.length ? `, ${num(laws[0][1])} of them in ${esc(laws[0][0])}` : ""}.`);
-  box.innerHTML = `<h2>Omnibus bills</h2>${omnibusPic()}<div class="howtext">${STATE.omnibusHow}${counts.length ? `<p class="muted">${counts.join(" ")} ${TIPI(`Counted where ${BODY}'s own records say a bill's contents went into another bill that became law; the real number is higher.`)}</p>` : ""}</div>`;
+  // ("In 2023–24, 108 bills became law inside larger bills. The biggest, the public safety bill, held 61.": the caveat a
+  // TERM on the number, 2026-12-03.)
+  const counts = S.filter((x) => x[1] >= 5).slice(-2).reverse().map(([s, n, laws, , names]) => `In ${esc(span(s))}, ${TERM(num(n), omniAtLeast())} bills became law inside larger bills.${laws.length > 1 ? ` The biggest, ${esc(omniBig(laws[0][0], (names?.[laws[0][0]] || [])[0]))}, held ${num(laws[0][1])}.` : ""}`);
+  box.innerHTML = `<h2>Omnibus bills</h2>${omnibusPic()}<div class="howtext">${STATE.omnibusHow}${counts.length ? `<p class="muted">${counts.join(" ")}</p>` : ""}</div>`;
 }
 // Bills that ride in a bigger bill (2026-12-03, the owner chose all three after the mocks in notes/omnibus-explainer.md):
 // How's picture (omnibusPic()), Statistics' "How 2023–24's laws passed" (omnibusStats()) and a committee's line
@@ -9622,36 +9624,38 @@ function omnibusPic() {
   t.push(T(tlx + 34, tly - 2, ["Law"], "lb law", "start"), T(tlx + 34, tly + 14, [`signed ${omniDay(signed)}`], "sm", "start"));
   t.push(T(tcx, 18, [`${heard}: the bills are introduced`], "sm", "start"), T(tbx - 6, tby + tbh / 2 + 4, [omniDay(put)], "sm", "end"));
   const tallH = tly + 40;
-  const cap = `Many bills don't pass on their own: ${P.into}. In ${yr}, ${num(n)} bills became law inside ${law}${name ? `, the ${name} bill` : ""}.`;
-  return `<div class="howpic omnipic"><p class="cap">${esc(cap)}</p>
+  // (One idea a sentence, 2026-12-03, the owner; the count's caveat a TERM on the number.)
+  const into = P.into.charAt(0).toUpperCase() + P.into.slice(1), bigName = omniBig(law, name);
+  const cap = `Many bills don't pass on their own. ${into}. In ${yr}, ${num(n)} bills became law inside ${law}${bigName === law ? "" : `, ${bigName}`}.`;
+  const capHtml = `Many bills don't pass on their own. ${esc(into)}. In ${yr}, ${TERM(num(n), omniAtLeast())} bills became law inside ${esc(law)}${bigName === law ? "" : `, ${esc(bigName)}`}.`;
+  return `<div class="howpic omnipic"><p class="cap">${capHtml}</p>
     <svg width="0" height="0" class="hpdefs" aria-hidden="true"><symbol id="ho-law" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 13.5l2.3 2.3 4.2-4.6"/></symbol></svg>
     <svg class="wide" viewBox="0 0 ${W} ${wideH}" role="img" aria-label="${esc(cap)}">${defs("ho-ah-w")}${w.join("")}</svg>
     <svg class="tall" viewBox="0 0 340 ${tallH}" role="img" aria-label="${esc(cap)}">${defs("ho-ah-t")}${t.join("")}</svg></div>`;
 }
-// Statistics, under the odds (all bills): of the bills whose contents became law in the last finished session, how many
-// rode inside a larger bill, and the bills that carried the most. Only with 30 such bills and a tenth of the total: fewer,
-// and the records likely name too few for the share to be true.
+// A law's plain name from its short name (omni_name()): "the public safety bill", "the state budget"; else its number.
+const omniBig = (law, name) => (!name ? law : /budget$/.test(name) ? `the ${name}` : `the ${name} bill`);
+// What every count of bills inside a larger bill leaves out (a TERM on the number, never an ⓘ).
+const omniAtLeast = () => `Counted only where ${BODY}'s records name the bill, so it may be more.`;
+// Statistics, under the odds (all bills), in the owner's words (2026-12-03): "108 bills became law without passing on
+// their own. Lawmakers folded them into 9 bigger bills. The biggest, the public safety bill, held 61 of them." From the
+// latest finished session with 30 such bills and a tenth of its laws' bills: fewer, and the records likely name too few.
 function omnibusStats() {
   if (!STATE.omnibusPic) return "";
-  // (The latest finished session that qualifies: Minnesota's 2025-26 names only 21, its budget passed in a special session.)
-  const e = (DATA.insights?.omnibus?.sessions || []).filter((x) => x.length >= 5 && omniDone(x[0]) && x[1] >= 30 && x[1] >= (x[1] + x[3]) / 10).pop();
+  // (Minnesota's 2025-26 names only 21, its budget passed in a special session: 2023-24's.)
+  const e = (DATA.insights?.omnibus?.sessions || []).filter((x) => x.length >= 6 && omniDone(x[0]) && x[1] >= 30 && x[1] >= (x[1] + x[3]) / 10).pop();
   if (!e) return "";
-  const [s, nI, top, nL, names] = e, all = nL + nI;
-  const pc = (x) => Math.round((100 * x) / all), yrs = span(s), share = pc(nI), max = top[0][1];
-  const sub = (law) => { const [short, long] = names[law] || []; return long || (short ? short.charAt(0).toUpperCase() + short.slice(1) : ""); };
-  return `<h3 class="sub">How ${esc(yrs)}'s laws passed</h3>
-    <p class="takeaway">${share >= 45 && share <= 55 ? "About half" : `${share}%`} of the bills that became law in ${esc(yrs)} didn't pass on their own: ${num(nI)} of ${num(all)} became law inside a larger bill.</p>
-    <div class="vlist">${vrow(`${num(all)} bills became law`, "", [[100, "li"], [pc(nL), "l"]], `<b class="big">${num(nL)}</b> on their own<small><b>${num(nI)}</b> inside a larger bill (the paler part)</small>`)}</div>
-    <h3 class="sub">The bills that carried the most</h3>
-    <div class="vlist">${top.slice(0, 4).map(([law, k]) => vrow(esc(law), esc(sub(law)), [[(100 * k) / max, "li"]], `<b class="big">${num(k)}</b> bills inside`)).join("")}</div>
-    <p class="note">At least: counted where ${BODY}'s own records say which bill a part came from.</p>`;
+  const [s, nI, top, , names, nLaws] = e, [big, k] = top[0];
+  return `<h3 class="sub">Bills folded into bigger bills, ${esc(span(s))}</h3>
+    <p class="takeaway">${TERM(num(nI), omniAtLeast())} bills became law without passing on their own. Lawmakers folded them into ${num(nLaws)} bigger bill${nLaws === 1 ? "" : "s"}.${nLaws > 1 ? ` The biggest, ${esc(omniBig(big, (names[big] || [])[0]))}, held ${num(k)} of them.` : ""}</p>`;
 }
 // A committee where bills that stop often become law inside a larger bill (omni_stuck(): bills still waiting in it when
-// the session ended): {first: "Of bills sent to the House Public Safety ... Committee in 2023–24, 22% got out with a
-// committee vote.", rest: "Of the rest, about 1 in 8 still became law inside a larger bill (40 of 306, most in SF2909
-// and HF5216)."}, from this page's session once it's over (own), else the last finished one; or null. Where the profile
-// doesn't say how bills get in (STATE.omnibusPic), only with 10 such bills and a tenth of those waiting; never under one
-// in 20 (Missouri's House Emerging Issues, 23 of 932), nor with fewer than 20 bills sent there first.
+// the session ended), from this page's session once it's over (own), else the last finished one: {first: "In 2023–24, the
+// House Public Safety Finance and Policy Committee approved 22% of the bills sent to it.", rest: "About 1 in 8 of the
+// bills it left waiting still became law inside a larger bill, most of them in SF2909 or HF5216."}, the count a TERM on
+// "About 1 in 8"; or null. Where the profile doesn't say how bills get in (STATE.omnibusPic), only with 10 such bills and
+// a tenth of those waiting; never under one in 20 (Missouri's House Emerging Issues, 23 of 932), nor with fewer than 20
+// bills sent there first.
 const OMNI_STUCK = () => (OMNI_STUCK.m ||= DATA.insights ? new Map(Object.entries(DATA.insights?.omnibus?.stuck || {}).map(([k, v]) => { const [h, ...c] = k.split(" · "); return [`${h}:${commKey(c.join(" · "))}`, v]; })) : null) || new Map();
 function omniStuck(v, own) {
   if (!v?.committee) return null;
@@ -9662,9 +9666,11 @@ function omniStuck(v, own) {
   if (sent < 20 || inside < waiting / 20) return null;
   const name = commWord(commPlain(v.committee)), house = new RegExp(`^${HOUSE[h]}\\b`, "i").test(name);
   const where = `${UNI || house ? "the " : `the ${HOUSE[h]} `}${name}`;
+  const share = omniShare(inside, waiting);
+  const term = TERM(share.charAt(0).toUpperCase() + share.slice(1), `${num(inside)} of the ${num(waiting)} bills still waiting there when the session ended. ${omniAtLeast()}`);
   return {
-    first: `Of bills sent to ${esc(where)} in ${esc(span(s))}, ${Math.round((100 * approved) / sent)}% got out with a committee vote.`,
-    rest: `Of the rest, ${omniShare(inside, waiting)} still became law inside a larger bill (${num(inside)} of ${num(waiting)}${own ? "" : ` in ${esc(span(s))}`}${laws.length ? `, most in ${andList(laws.map(esc))}` : ""}).`,
+    first: `In ${esc(span(s))}, ${esc(where)} approved ${Math.round((100 * approved) / sent)}% of the bills sent to it.`,
+    rest: `${term} of the bills it left waiting${own ? "" : ` in ${esc(span(s))}`} still became law inside a larger bill${laws.length ? `, most of them in ${laws.map(esc).join(" or ")}` : ""}.`,
   };
 }
 // A stopped bill's line (its session over, it never left committee, and its contents didn't become law elsewhere).
