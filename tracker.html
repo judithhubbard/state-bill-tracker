@@ -130,7 +130,7 @@ html.embed body { padding: 0; background: var(--sheet); }
 .ta2-go { white-space: nowrap; min-width: 104px; }
 /* A follow-up (?actions=b, taGroups()'s "fu"): what happened since you acted, on a soft gold ground, first; "Draft ›",
    "Done" and "Not now" on its right (under it on a phone). */
-.ta2-fu { margin: 4px 0 10px; }
+.ta2-fu { margin: 4px 0 16px; }
 .ta2-fu .ta2-row.fu, .ta2-fu .ta2-row.fu:last-child { background: var(--gold-soft); border: 1px solid var(--gold); border-radius: 8px; padding: 10px 12px; }
 .ta2-row.fu .ta2-w .w { font-weight: 600; }
 .ta2-row.fu .ta2-w .d { color: var(--ink); font-weight: 700; }
@@ -4999,7 +4999,7 @@ function fuPeople(e) {
 // never pronouns.
 function fuThank(b, f, ps, gov, opp) {
   const long = new Date(`${f.ev}T12:00`).toLocaleDateString("en-US", { month: "long", day: "numeric" });
-  const w = f.words.replace(/ \(not advanced\)$/, ""), did = `. It ${/^(?:Passed|Died|Became|Failed)\b/.test(w) ? "" : "was "}${w.charAt(0).toLowerCase() + w.slice(1)} on ${long}`;
+  const w = f.words.split(";")[0].replace(/ \(not advanced\)$/, ""), did = `. It ${/^(?:Passed|Died|Became|Failed)\b/.test(w) ? "" : "was "}${w.charAt(0).toLowerCase() + w.slice(1)} on ${long}`;
   if (gov && /^Signed/.test(w)) return ["Thank you for signing", ` on ${long}`];
   if (gov && /^Vetoed/.test(w)) return ["Thank you for vetoing", ` on ${long}`];
   const want = opp ? "no" : "yes";

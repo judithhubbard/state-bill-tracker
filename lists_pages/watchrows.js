@@ -236,7 +236,7 @@ const WatchRows = (() => {
     if (!m) return null;
     if (seen && seen.ev === ev && (!seen.until || seen.until > today())) return null;
     const glad = (m === "up") !== (stance === "oppose");
-    return { e, ev, words, m, glad, line: `You ${didOf(e, 1)} ${e.who} ${day(e.d)}; ${itDid(words)} ${day(ev)}.` };
+    return { e, ev, words, m, glad, line: `You ${didOf(e, 1)} ${e.who} ${day(e.d)}; ${itDid(words.split(";")[0])} ${day(ev)}.` };
   }
   const seenKey = (st) => `abt:${st}:followups`;
   function seenOf(st) { try { const o = JSON.parse(localStorage.getItem(seenKey(st)) || "{}"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
