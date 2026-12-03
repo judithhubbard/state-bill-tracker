@@ -11,8 +11,9 @@ note on the bill itself (not an amendment's or a proposed substitute's) is linke
 https://fnspublic.ofm.wa.gov/FNSPublicSearch/GetPDF?packageID=74044. The Legislature's bill records only flag whether a
 note was asked for (StateFiscalNote).
 
-The PDF is one of three forms: OFM's "Multiple Agency Fiscal Note Summary" (several agencies), an "Individual State
-Agency Fiscal Note" (one agency) or a "Judicial Impact Fiscal Note" (the courts', link alone). `read()` keeps, from the
+The PDF is one of four forms: OFM's "Multiple Agency Fiscal Note Summary" (several agencies), an "Individual State
+Agency Fiscal Note" (one agency, credited to it), a "Judicial Impact Fiscal Note" (the courts') or a "Department of
+Revenue Fiscal Note" (the last two: the link alone). `read()` keeps, from the
 first page's tables, the state's Total $ for each biennium of cash receipts, operating expenditures and capital (the
 Total column, all funds; NONE is 0) and whether any state agency's line says its cost is indeterminate or the note isn't
 in yet (local governments' lines aren't counted: the line is about the state). The headline uses the first biennium (the
@@ -24,8 +25,9 @@ one the bill was in):
   receipts only               -> "Raises (Lowers) the state's revenue by about $X over two years (2025–27)"
   savings only                -> "Saves the state about $X over two years (2025–27)"
 Anything else gets the link alone: a "Partial" note, any state line indeterminate, capital costs, a first biennium of 0
-with costs later, signs that differ. `main()` (fetch.py's end, on GitHub only: about 2,300 notes a biennium, 2 s apart,
-six minutes a run, each package once) keeps {packageId: read()} in data/wa/<session>/fiscalnotes.json.
+with costs later, a row whose sign changes between bienniums (SB 6129 of 2026, a cigarette tax: -$523,000, then +$106
+million), other mixes. `main()` (fetch.py's end, on GitHub only: about 2,300 notes a biennium, 2 s apart,
+ten minutes a run, each package once) keeps {packageId: read()} in data/wa/<session>/fiscalnotes.json.
 """
 import glob, json, os, re, sys, time, urllib.parse, urllib.request
 
@@ -219,7 +221,7 @@ def notes(session):
     return out
 
 
-def main(sessions, minutes=6):
+def main(sessions, minutes=10):
     """Each biennium's list (the current one each run, a finished one once), then the newest notes not read yet, the
     current biennium first, 2 s apart."""
     for s in sessions:

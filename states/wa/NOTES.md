@@ -140,3 +140,28 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   5693), a scan; fetch() now reads such a letter by OCR (states/letters.py's ocr_pdf(); tesseract installed for
   Washington in .github/states.json), its .txt starting "[read from a scan by OCR]", and the record says so (`ocr`,
   `url`). `_BILL` allows a line break inside "Senate\nBill No." (the OCR'd letter had one).
+- **Fiscal notes (2026-12-03):** `states/wa/fiscal.py`: "What it costs" from the Office of Financial Management's Fiscal
+  Note System (fnspublic.ofm.wa.gov; no robots.txt, /robots.txt is a 404). The Legislature's records only flag that a
+  note was asked for (StateFiscalNote), so the list comes from the public search's own data request: one POST a biennium
+  to /fnspublicsearch/dosearch (SessionYear = the Legislature's number, 69 for 2025-26; BillNumber empty) returns every
+  note package (2025-26: 5,728; packageId, BillId, BillType Final/Partial/Revised, AmendmentName, ProposedFlag,
+  PublishedDate), kept in data/wa/<session>/fiscal_list.json (refreshed each run through the year after the biennium).
+  The bill's newest note on the bill itself (not on an amendment or a proposed substitute) is linked,
+  https://fnspublic.ofm.wa.gov/FNSPublicSearch/GetPDF?packageID=74044: 2,334 of 3,138 bill files of 2025-26 and 2,066
+  of 2,851 of 2023-24 (about 73%), 1,470 of 2021-22. The PDF's first page is one of four forms: OFM's "Multiple
+  Agency Fiscal Note Summary", an "Individual State Agency Fiscal Note" (credited to the agency), a "Judicial Impact
+  Fiscal Note" or a "Department of Revenue Fiscal Note" (the last two: the link alone). The headline is from the Total $
+  rows (all funds, the Total column) of cash receipts, operating expenditures and capital, for the first biennium:
+  "No cost to the state" (all 0 in every biennium), "Costs the state about $750,000 over two years (2023–25)", "... and
+  brings in about $560,000 ...", "... and lowers its revenue by about $137 million ...", "Raises/Lowers the state's
+  revenue by about ...", "Saves the state about ...". The link alone for a Partial note, any state agency's line
+  "indeterminate" (local governments' lines don't count: the line is about the state), capital costs, a first biennium
+  of 0 with costs later, or a row whose sign changes between bienniums (SB 6129 of 2026's cigarette tax: -$523,000, then
+  +$106 million). The PDFs are read on GitHub only (fetch.py's end, 2 s apart, ten minutes a run, each package once,
+  current biennium first) into data/wa/<session>/fiscalnotes.json ({packageId: the totals}); about 2,300 notes a biennium,
+  so the first copy takes a few days of runs (a branch run, 2026-12-03: the three lists, then 77 notes in six minutes, the
+  PDFs being about 1 MB; the whole job 12 minutes). Hand-checked against 48 notes read from here (3 s apart, 2026-12-03: bills' newest notes
+  at random, 32 of 2025-26 and 8 of 2023-24, and 8 of 2025-26's tax or fee bills): 24 headlines, all 24 right
+  (the cigarette tax's line, wrong before the sign rule, now the link alone); and the branch run's first 22 headlines
+  against the words it kept (BRANCH_RUN saves each note's first-page text in the cache): 22 of 22 right. About 60% of
+  notes get a headline (48 of the run's 77; 24 of the 48 sampled).
