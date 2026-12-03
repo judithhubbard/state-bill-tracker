@@ -76,8 +76,16 @@ Each item says what's left, who it waits on, and when to look again. Detail live
    resolutions' analyses ("SJRF"/"000F"); Kansas 2023-24 members' votes; Rhode Island's full-session texts (the
    LegiScan job's "ri texts:" lines, about 20 runs). Twin counts in a week (below).
 7. **The daily contacts audit** (tools/contacts_audit.py, in publish.yml's checks): work through its table, GitHub's copy
-   first. Baseline 2026-12-01: DE 16 without phone and 15 without email, ND 22, MS 19, HI 9, UT 6 without phone; IL 177
-   with no email, page or office; WY 93 with no page; no email or form in NV 14, US 14, MS 6, DE 5, MN 5.
+   first (`gh workflow run copy-data.yml -f state=<st>`: a local data/ copy can be weeks old, and the first list here,
+   "IL 177 with no email or page, US 14, MN 5", came from one). **Worked through 2026-12-02** against GitHub's copies
+   (fixes on their way with the next download and publish): Delaware's 154th from the caucuses' own member pages (no
+   phone 10 -> 0, no email 9 -> 0); Mississippi's 19 and Utah's 6 with no number of their own get the official shared
+   line (Capitol switchboard; House main line); Illinois's offices from the member files (177 -> 0); Congress's Mark
+   Tedford (sworn in 2026-11-28) a page and form. **Left:** North Dakota's 20 list no phone anywhere official (states/nd/
+   NOTES.md); Nevada's 15 members-elect have no email in Open States yet and leg.state.nv.us hides them behind
+   Cloudflare's email protection (decoding it is the owner's call; else wait for Open States); Hawaii's 2027 file (in
+   since 2026-12-02 evening) gives all 76 a phone, 8 new members no page until January; "No office" in WY, ND, HI, TX
+   and others is what their sources don't have. Not looked at here: MO (155 lost on its 2027 file) and PA (29).
 8. **D.C.'s and Vermont's "Where the data comes from"** (how.html) still say LegiScan: D.C. is from the Council's LIMS
    and Vermont from its own API since 2026-11-30 (Vermont's roll calls still through LegiScan: states/vt/NOTES.md).
 9. **Budget calendars for Wisconsin and Ohio, by early February** when their governors propose (the owner's order of
