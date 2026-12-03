@@ -442,3 +442,12 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   it would bounce. states/committee_emails.py takes only the Legislature's own domain (that committee gets no email row
   until the page is fixed), and test/data_check.py FAILs on any agenda testimony address whose domain is a letter or two
   off the domain the state's legislators' addresses use.
+- **A lead from a bill's text that is only a definition or a tie-bar (2026-12-03).** Texas's 'In this section,
+  "homeless individual":' then "(1) means an individual who: ... (i) a supervised ..." (HB 440 and five more, 2025 and
+  2027) was quoted as the bill's lead: the definitions skip took "(i)" for the next lettered subsection, and the
+  boilerplate pattern wanted "means" right after the term, not a colon. Michigan's "This act is subject to the electronic
+  smoking device recycling act." (SB 1243-1245 of 2025) is a tie-bar. states/billtext_lead.py now skips a one-term
+  definitions list (a roman "(i)" after a "(B)" is a list item; a letter only after an "(h)"), takes 'term": (1) means' as
+  boilerplate and the tie-bar too. Measured on the kept sections: TX 18 leads changed (12 bills that had none now have
+  one), MI 14 (list items like "Is used for ..." replaced by the section's rule), MN 1, GA, NC, AR none. The data
+  check's "leads from bill texts: boilerplate" / "repeats the title" lines caught them.
