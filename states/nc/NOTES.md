@@ -151,3 +151,14 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   bills about taxes, fees and bonds") but no funding asks (not a sign of cost). Asks (`fundCal.withinSession`: none in
   December of the even year, when the next budget belongs to a new General Assembly): the governor until the release,
   then your legislators and each house's Appropriations chair, then the conference.
+
+## Floor audio (2026-12-03; notes/hearing-video-survey.md)
+
+The House keeps its floor sessions as sound files in its document site (www.ncleg.gov/Documents/9: "2025-2026 Session" >
+"Audio Archives" > "2026" > "07-02-2026.mp3", links to webservices.ncleg.gov/ViewDocSiteFile/<id>). `states/nc/audio.py`
+reads those folder pages once a day (about ten requests, fetch.py's get() at the 2-second crawl delay; a year's folder
+once more after it ends) into data/nc/audio.json; convert.py's `videos()` links a bill's House floor day (a roll call,
+second or third reading, concurrence, conference report or override in its House history) to that day's file as
+"Audio", only when the House has one file that day (one 2026 day is in two parts: left out). 2023-24: 635 for 444 bills;
+2025-26: 579 for 400 (local copy, 2026-12-03). The Senate keeps no archive; committee rooms' audio (www.ncleg.gov/Audio)
+is live only, by room, so no "Livestream" link either.
