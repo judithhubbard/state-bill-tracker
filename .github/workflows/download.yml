@@ -226,6 +226,8 @@ jobs:
           PATHS: ${{ matrix.path }}
           # (Congress's photo list comes from GitHub's API, which limits requests without a token.)
           GITHUB_TOKEN: ${{ github.token }}
+          # (Indiana's official portraits come from its API, with its key: photos.py's in_photo().)
+          INDIANA_API_KEY: ${{ secrets.INDIANA_API_KEY }}
         run: |
           set -f
           pip install --quiet pillow==11.3.0 || echo "Pillow didn't install: heavy photos left out this run"

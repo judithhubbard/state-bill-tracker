@@ -125,3 +125,12 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   2 (2022), 13 (2023), 2 (2024), 19 (2025), 3 (2026), nearly all proposed bills that died at referral (HB 5132 / SB 719 of
   2023, leaving the popular vote compact; HB 5159 / SB 131 of 2025, the spring peeper). Too few, and not companions:
   left apart. Proposals that became part of a committee bill are states/part_of.py's ("INCORPORATED IN").
+- **Photos (2026-12-03):** the General Assembly's own photos are by seat, www.cga.ct.gov/legpics/044.png for House
+  district 44 and S21.png for Senate district 21 (Open States links 113.png, House district 113's, for Jason Perillo, a
+  senator since 2025: his old seat's photo, now Amy Romano's). photos.py's `ct_photo()` asks for each member's seat's
+  photo (preferred when it answers; most are 1-3 MB PNGs, made into small copies), and `seat_photo_ok()` leaves out an
+  Open States legpics link for another seat. cga.ct.gov doesn't answer from the owner's computer (the connection is
+  reset), so this is tried only on GitHub, where about half the legpics answered before (the rest "net": kept as they
+  were). 148 of 187 before; 147 here (Perillo's wrong photo dropped) until GitHub's runs check the seats' photos, which
+  should bring nearly all 187. The House Republicans' site was redesigned (its old photo links now answer a web page:
+  16 "bad"); its new pages (www.cthousegop.com/candelora) show each member's headshot, a fallback if legpics don't answer.

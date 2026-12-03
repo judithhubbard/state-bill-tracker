@@ -452,8 +452,17 @@ def caucus_page(page):
     tel = re.search(r'href="tel:([^"]+)"[^>]*title="Call this (?:representative|senator|member)"', page, re.I)
     mail = re.search(r'href="mailto:\s*([^"?\s]+@delaware\.gov)"[^>]*>(?:\s|<[^>]+>)*Send me a Message', page, re.I) \
         or re.search(r'href="mailto:\s*([^"?\s]+@delaware\.gov)"', page.split("<footer", 1)[0])
-    return {"name": text(title.group(1)) if title else None, "caucus": text(title.group(2)) if title else None,
-            "phone": tel.group(1).strip() if tel else None, "email": mail.group(1) if mail else None}
+    name = text(title.group(1)) if title else None
+    # The member's photo (2026-12-03, for photos.py's de_caucuses()): the page's picture whose alt is the member's name,
+    # from the site's own uploads (".../wp-content/blogs.dir/210/files/sites/210/2024/11/Redlawsk-710x710.jpg").
+    photo = None
+    for src, alt in re.findall(r'<img src="(https://[a-z]+\.delaware\.gov/wp-content/[^"]+\.(?:jpe?g|png|webp))" alt="([^"]*)"',
+                               page, re.I):
+        if name and text(alt) == name:
+            photo = src
+            break
+    return {"name": name, "caucus": text(title.group(2)) if title else None,
+            "phone": tel.group(1).strip() if tel else None, "email": mail.group(1) if mail else None, "photo": photo}
 
 
 def caucus_pages():
@@ -474,7 +483,8 @@ def caucus_pages():
             if out_of_time():
                 break
             sid, url = f"{h}:{d}", f"{base}/members/{'house' if h == 'H' else 'senate'}-district-{d}/"
-            if (have.get(sid) or {}).get("url") == url and have[sid].get("read", "") >= stale:
+            # (A copy read before photos were, 2026-12-03, has no "photo": read again.)
+            if (have.get(sid) or {}).get("url") == url and have[sid].get("read", "") >= stale and "photo" in have[sid]:
                 continue
             page = caucus_get(url)
             if not page:

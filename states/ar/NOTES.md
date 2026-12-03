@@ -131,3 +131,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   sponsors). In 27 of the 33 pairs one bill's sponsor is named on the other (the rest: the budget chairs' and Joint
   Budget Committee's revenue bills, and three members' bills). The counts of acts check:
   each session's laws plus the second acts of pairs equal its highest Act number (890, 176, 1026, 174).
+- **Photos (2026-12-03):** the Bureau of Legislative Research's own, for every member: photos.py's `ar_photo()` builds
+  arkleg.state.ar.us/Content/photos/<biennium>/<House|Senate>/<id>_sm.jpg from the first column of LegislativeMembers.txt
+  (Randy Torres, 652; the member pages show the same address; checked for Torres, Gilmore, Alyssa Brown, Holladay), for
+  the member holding the seat there under the same name. 120 of 134 before (Open States lacked 14), 134 of 134 after.
+  It also replaced Open States's link for Alex Holladay, a Ballotpedia thumbnail named "Kathryn_Rhodes".

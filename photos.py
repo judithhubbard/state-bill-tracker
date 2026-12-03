@@ -29,7 +29,11 @@ current members have a photo either way.
   from the seat or the state's own member data (`PATTERNS`: Louisiana by seat, New Hampshire's senators by district and
   House members by the picture number its CommitteeMembers.txt gives each PersonID, Florida's House by MemberId), or read
   from one roster page that lists every member with a photo (`ROSTERS`, read weekly into photos_roster.json: the Oklahoma
-  House's /representatives, the Florida Senate's /Senators/).
+  House's /representatives, the Florida Senate's /Senators/). Added 2026-12-03: Arkansas (the photo id from
+  LegislativeMembers.txt), Connecticut (legpics by seat), New Mexico (by sponsor code) and Indiana (the API's portraits,
+  with its key, shown only as small copies: `API_PHOTOS`) as patterns; Hawaii's data.capitol.hawaii.gov list and Idaho's
+  membership pages as rosters whose seats may have changed hands ([url, name]: used only for the member of that name);
+  Delaware's caucus pages (fetch.py's caucus.json) as a roster read from the state's own download (`LOCAL_ROSTERS`).
 Every request respects the host's robots.txt (`allowed()`, 2026-11-22): a photo under a path it disallows is never asked
 for, checked or copied (Colorado's /rails/active_storage/, South Carolina's /images/, Tennessee's capitol.tn.gov for all
 but named search engines, the Missouri House's and the Indiana House Republicans' photo folders); it stays linked only if
@@ -43,6 +47,10 @@ monthly instead of weekly.
   the state's legislature or their description names it. Linked as a 330-pixel Commons thumbnail; photos.json's
   "credits" keeps each one's author and license (the photo's tooltip on the legislator's page, `credit_of()`, and a line
   in How's "About this data", `uses_commons()`). Answers, "none" too, are kept a month in photos_wikidata.json.
+  Then (2026-12-03) for today's members still without one, Commons's own search for files titled with their name, kept
+  only when the title is plainly their portrait (`portrait_titled()`: the name, the state, the office, a year, nothing
+  else: "Colorado State Senator Marc Catlin 2025 (cropped).jpg"; a title without the state's name only when the file's
+  description names it).
 
 Matching: each contacts file's members, by house, name and district (`match()`); a member the state's files give a photo
 keeps it. Each address is asked once a week whether it answers with an image (`head()`, a HEAD request, two a second,
@@ -90,17 +98,88 @@ def nh_photo(seat, p, session, folder):
     return f"https://gc.nh.gov/house/images/memberpics/{n}.jpg" if n else None
 
 
+def ct_photo(seat, p, session, folder):
+    """Connecticut's photos are by seat (2026-12-03): www.cga.ct.gov/legpics/044.png for House district 44, S21.png for
+    Senate district 21, whoever holds it now. (Open States still links Jason Perillo, a senator since 2025, to 113.png,
+    his old House seat's, now Amy Romano's: `seat_photo_ok()` leaves such a link out.)"""
+    d = digits(seat[2:])
+    if not d:
+        return None
+    return f"https://www.cga.ct.gov/legpics/S{int(d):02}.png" if seat[0] == "S" else f"https://www.cga.ct.gov/legpics/{int(d):03}.png"
+
+
+def seat_photo_ok(st, seat, url):
+    """False for a photo address that names another seat than the member's (Connecticut's legpics are by seat)."""
+    m = re.search(r"cga\.ct\.gov/legpics/(S?\d+)\.png", url or "", re.I) if st == "ct" else None
+    return not m or m.group(1).upper() == (ct_photo(seat, {}, 0, "") or "").rsplit("/", 1)[-1][:-4].upper()
+
+
+_AR = {}
+
+
+def ar_photo(seat, p, session, folder):
+    """Arkansas's photos (2026-12-03): arkleg.state.ar.us/Content/photos/<biennium>/<House|Senate>/<id>_sm.jpg, the id
+    the first column of the Bureau of Legislative Research's LegislativeMembers.txt (the member's page shows the same
+    address: Randy Torres, 652), for the member holding the seat there under the same name."""
+    b = session - (session + 1) % 2  # the biennium's first (odd) year
+    path = os.path.join(folder, str(b), "LegislativeMembers.txt")
+    if path not in _AR:
+        rows = {}
+        try:
+            for line in open(path, encoding="utf-8-sig", errors="replace"):
+                r = line.rstrip("\r\n").split("|")
+                if len(r) > 18 and r[0].strip().isdigit() and r[8].strip().isdigit() and r[6] in ("Senator", "Representative") \
+                        and (len(r) < 20 or r[19] in ("A", "")):
+                    h = "S" if r[6] == "Senator" else "H"
+                    rows[f"{h}:{int(r[8])}"] = (r[0].strip(), f"{r[1]} {r[2]}", "Senate" if h == "S" else "House")
+        except OSError:
+            pass
+        _AR[path] = rows
+    hit = _AR[path].get(seat)
+    if not hit or not same_person(p, [re.sub(r"\s+", " ", hit[1]).strip()]):
+        return None
+    return f"https://arkleg.state.ar.us/Content/photos/{b}/{hit[2]}/{hit[0]}_sm.jpg"
+
+
+_IN = {}
+# Photos only the state's API gives (a key needed): never linked, only shown from the small copy made with the key.
+API_PHOTOS = ("https://api.iga.in.gov/",)
+
+
+def in_photo(seat, p, session, folder):
+    """Indiana's official portraits (2026-12-03), from the General Assembly's API (the key states/in/fetch.py uses):
+    each legislator's "jpegDownloadLink" in data/in/<year>/legislators.json ("/2027/legislators/nick_neal_1?format=jpeg",
+    a PNG of about 1800x2700 as base64), the contacts' "id" being the same name. Made into a small copy here (`shrink()`),
+    never linked."""
+    path = os.path.join(folder, str(session), "legislators.json")
+    if path not in _IN:
+        try:
+            _IN[path] = {x.get("link", "").rsplit("/", 1)[-1]: x.get("jpegDownloadLink") for x in json.load(open(path))}
+        except (OSError, ValueError, AttributeError):
+            _IN[path] = {}
+    link = _IN[path].get(str(p.get("id") or ""))
+    return "https://api.iga.in.gov" + link if link and link.startswith("/") else None
+
+
 PATTERNS = {
+    "in": in_photo,
+    # New Mexico's by the member's sponsor code (2026-12-03; the contacts' "id", "STHOR"): the Legislature's own photo
+    # (/Images/Legislators/Senate/STHOR.jpg, about 40 KB), as its member pages show.
+    "nm": lambda seat, p, session, folder: (
+        f"https://www.nmlegis.gov/Images/Legislators/{'Senate' if seat[0] == 'S' else 'House'}/{p['id']}.jpg"
+        if re.fullmatch(r"[HS][A-Z]{3,5}", str(p.get("id") or "")) and str(p["id"])[0] == seat[0] else None),
     "la": lambda seat, p, session, folder: (f"https://senate.la.gov/SenPics/Sen{digits(seat[2:])}.jpg" if seat[0] == "S"
                                             else f"https://house.louisiana.gov/H_Reps/RepPics/rep{digits(seat[2:])}.jpg"),
     "nh": nh_photo,
+    "ct": ct_photo,
+    "ar": ar_photo,
     # Florida's House: the MemberId the contacts carry ("id"; the roster's /FileStores/Web/Imaging/Member/4864.jpg).
     "fl": lambda seat, p, session, folder: (f"https://www.flhouse.gov/FileStores/Web/Imaging/Member/{p['id']}.jpg"
                                             if seat[0] == "H" and str(p.get("id") or "").isdigit() else None),
 }
 
 
-def ok_house(get_):
+def ok_house(get_, folder=None):
     """The Oklahoma House's roster page (www.okhouse.gov/representatives; no robots.txt): its page data lists every
     member with district and portrait, in several sizes ("small" is 400x500, about 35 KB). {"H:97": url}."""
     page = get_("https://www.okhouse.gov/representatives").decode("utf-8", "replace")
@@ -116,7 +195,7 @@ def ok_house(get_):
     return out
 
 
-def fl_senate(get_):
+def fl_senate(get_, folder=None):
     """The Florida Senate's list of senators (www.flsenate.gov/Senators/, robots.txt allows /Senators/): each one's
     thumbnail, /PublishedContent/Senators/2026-2028/Photos/S27_5342_Thumbnail.jpg; the photo is the same name without
     "_Thumbnail" (about 60 KB). {"S:27": url}."""
@@ -127,9 +206,59 @@ def fl_senate(get_):
     return out
 
 
-# The legislature's own roster pages, one request each, read weekly into photos_roster.json (seat -> url): for the newest
+def hi_legislators(get_, folder=None):
+    """Hawaii's list of legislators (2026-12-03), on data.capitol.hawaii.gov, the mirror the Legislature's IT asked
+    programs to use (states/hi/NOTES.md, 2026-12-01; www.capitol.hawaii.gov answers programs with Cloudflare's block):
+    one page, each member's card with the photo (/MemberFiles/RepSenPhotos/Miyake.jpg), name and district.
+    {"H:10": [url, "Tyson K. Miyake"]}: kept only for the member of that name (the list is the outgoing Legislature's
+    until January; a seat with a new member keeps none)."""
+    page = get_("https://data.capitol.hawaii.gov/legislature/legislators.aspx?chamber=all").decode("utf-8", "replace")
+    out = {}
+    for pic, name, house, d in re.findall(r"memberpage\.aspx\?member=\d+[^']*'>\s*<img src='(/MemberFiles/RepSenPhotos/[^']+)'"
+                                         r".*?<strong>\s*(.*?)\s*</strong>.*?(House|Senate) District (\d+)", page, re.S):
+        name = re.sub(r"\s*\([A-Z]\)\s*$", "", re.sub(r"\s+", " ", name)).strip()
+        last, _, first = name.partition(", ")  # "Alcos III, David"
+        out[f"{house[0]}:{int(d)}"] = ["https://data.capitol.hawaii.gov" + urllib.parse.quote(pic), f"{first} {last}".strip()]
+    return out
+
+
+def id_membership(get_, folder=None):
+    """Idaho's /house/house-membership/ and /senate/senate-membership/ (2026-12-03: listing the members elected in
+    November, with /wp-content/uploads/sessioninfo/2027/directory/Alfieri7857.jpg photos): a card per member, the photo's
+    alt their name, "District 4" and "Seat A". {"H:4a": [url, "Joe Alfieri"], "S:4": [...]}."""
+    out = {}
+    for house, h in (("house", "H"), ("senate", "S")):
+        page = get_(f"https://legislature.idaho.gov/{house}/{house}-membership/").decode("utf-8", "replace")
+        for card in page.split('<div class="legislator ')[1:]:
+            img = re.search(r'<img src="(https://legislature\.idaho\.gov/wp-content/uploads/[^"]+\.(?:jpe?g|png))"\s+alt="([^"]*)"', card)
+            d = re.search(r"<p>District (\d+)</p>", card)
+            seat = re.search(r"Seat ([AB])\b", card)
+            if img and d and (h == "S" or seat):
+                out[f"{h}:{int(d.group(1))}" + (seat.group(1).lower() if h == "H" else "")] = [img.group(1), html_text(img.group(2))]
+    return out
+
+
+def html_text(s):
+    import html
+    return re.sub(r"\s+", " ", html.unescape(s or "")).strip()
+
+
+def de_caucuses(get_, folder=None):
+    """Delaware's caucus sites' member pages (2026-12-03): the photo states/de/fetch.py's caucus_pages() reads from each
+    (housedems, housegop, senatedems, senategop .delaware.gov; data/de/caucus.json, weekly), with the page's name."""
+    try:
+        pages = json.load(open(os.path.join(folder, "caucus.json")))
+    except (OSError, ValueError, TypeError):
+        return {}
+    return {sid: [v["photo"], v.get("name") or ""] for sid, v in pages.items() if v.get("photo")}
+
+
+# The legislature's own roster pages, one request each, read weekly into photos_roster.json (seat -> url, or
+# [url, name] for a list whose seats may have changed hands: used only for the member of that name): for the newest
 # contacts, preferred to Open States' when the photo answers.
-ROSTERS = {"ok": [ok_house], "fl": [fl_senate]}
+ROSTERS = {"ok": [ok_house], "fl": [fl_senate], "hi": [hi_legislators], "id": [id_membership]}
+# Rosters from files the state's own download keeps (no request here): read every run.
+LOCAL_ROSTERS = {"de": [de_caucuses]}
 
 
 def rosters(folder, st, force=False):
@@ -138,10 +267,13 @@ def rosters(folder, st, force=False):
         old = json.load(open(path))
     except (OSError, ValueError):
         old = None
+    local = {}
+    for fn in LOCAL_ROSTERS.get(st, []):
+        local.update(fn(None, folder))
     if st not in ROSTERS:
-        return {}
+        return local
     if old and not force and time.time() - old.get("t", 0) < WEEK:
-        return old["seats"]
+        return {**old["seats"], **local}
     seats = {}
     for fn in ROSTERS[st]:
         try:
@@ -150,7 +282,7 @@ def rosters(folder, st, force=False):
                     raise RuntimeError("robots.txt disallows it")
                 pace(u, 1)
                 return get(u)
-            seats.update(fn(get_))
+            seats.update(fn(get_, folder))
         except Exception as e:  # a failed page keeps the last copy's seats
             print(f"{st}: photo roster {fn.__name__} didn't load ({str(e)[:100]})")
             seats.update({k: v for k, v in ((old or {}).get("seats") or {}).items() if k not in seats})
@@ -158,7 +290,9 @@ def rosters(folder, st, force=False):
         with open(path + ".tmp", "w") as f:
             json.dump({"t": int(time.time()), "seats": seats}, f, indent=0, sort_keys=True)
         os.replace(path + ".tmp", path)
-    return seats
+    return {**seats, **local}
+
+
 OFFICIAL = re.compile(r"(?:\.gov|\.us)$|leg|senate|house|assembly|capitol|statehouse|gencourt|dems\b|democrats|gop|republicans")
 # (And not campaign sites, whose names can say "senate": overture4scsenate.com.)
 NOT = re.compile(r"gstatic|googleusercontent|townnews|gannett|brightspot|arcpublishing|patch\.com|enview|"
@@ -362,6 +496,8 @@ class Checks:
     def __call__(self, url):
         self.asked.add(url)
         old = self.seen.get(url)
+        if url.startswith(API_PHOTOS):
+            return "big"  # (only a small copy is ever shown: `shrink()` asks for it with the key)
         if not allowed(url):
             # Never asked for (robots.txt): linked only when an answer from before robots.txt was read showed a light
             # photo (visitors' browsers load it, as from the legislature's own page); unknown or heavy ones left out,
@@ -400,8 +536,17 @@ def shrink(url, size=0):
     serves cut short is read as browsers show it (Georgia serves two portraits cut at exactly 1 MiB: the last rows grey)."""
     from PIL import Image, ImageFile, ImageOps
     ImageFile.LOAD_TRUNCATED_IMAGES = True
+    headers = dict(UA)
+    if url.startswith("https://api.iga.in.gov/"):
+        # Indiana's API (in_photo()): its key, and the photo comes as base64 text.
+        key = os.environ.get("INDIANA_API_KEY") or ""
+        if not key and os.path.exists(os.path.expanduser("~/.indiana_api_key")):
+            key = open(os.path.expanduser("~/.indiana_api_key")).read().strip()
+        if not key:
+            return None
+        headers["x-api-key"] = key
     try:
-        r = urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60)
+        r = urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=60)
         raw = r.read(BIG + 1)
         r.close()
     except Exception as e:
@@ -409,6 +554,12 @@ def shrink(url, size=0):
         return None
     if len(raw) > BIG or (size and len(raw) < size):
         return None
+    if url.startswith(API_PHOTOS) and re.fullmatch(rb"[A-Za-z0-9+/=\s]+", raw[:4096]):
+        import base64
+        try:
+            raw = base64.b64decode(raw)
+        except ValueError:
+            return None
     try:
         im = ImageOps.exif_transpose(Image.open(io.BytesIO(raw)))
         if im.mode in ("RGBA", "LA", "P", "PA"):
@@ -496,7 +647,8 @@ NICK = {"bill": "william", "billy": "william", "will": "william", "mike": "micha
         "becky": "rebecca", "pat": "patricia", "patty": "patricia", "sam": "samuel", "joe": "joseph", "don": "donald",
         "rod": "rodney", "nick": "nicholas", "andy": "andrew", "drew": "andrew", "dan": "daniel", "dave": "david",
         "jen": "jennifer", "jenn": "jennifer", "matt": "matthew", "chris": "christopher", "steve": "steven",
-        "jeff": "jeffrey", "greg": "gregory", "ken": "kenneth", "ron": "ronald", "larry": "lawrence", "jerry": "gerald"}
+        "jeff": "jeffrey", "greg": "gregory", "ken": "kenneth", "ron": "ronald", "larry": "lawrence", "jerry": "gerald",
+        "nate": "nathan", "debbie": "deborah", "deb": "deborah", "debra": "deborah"}
 
 def match(seat, p, people, used, strict=False):
     """The Open States record for a contacts member: same house, then the surname, then the district or first name.
@@ -552,9 +704,11 @@ def contacts_files(folder):
     return sorted(glob.glob(os.path.join(folder, "contacts_*.json")))
 
 
-def build(folder, st, src, check=lambda url: None, roster=None):
-    """{"<house>|<name key>": url} for members whose contacts have no photo. check(url) "bad" leaves a photo out."""
+def build(folder, st, src, check=lambda url: None, roster=None, fallback=None):
+    """{"<house>|<name key>": url} for members whose contacts have no photo. check(url) "bad" leaves a photo out.
+    fallback: filled with the photo an API photo (`API_PHOTOS`) replaced, used until its small copy is made."""
     out = {}
+    fallback = {} if fallback is None else fallback
     for path in contacts_files(folder):
         people = json.load(open(path)).get("people", {})
         if st == "us":
@@ -575,12 +729,19 @@ def build(folder, st, src, check=lambda url: None, roster=None):
             if i is not None:
                 used.add(i)
                 url = https(recs[i]["image"]) if official(recs[i]["image"]) else None
+                if url and not seat_photo_ok(st, seat, url):
+                    url = None
             # The legislature's own (only for the newest contacts: Louisiana's is whoever holds the seat now), when it
             # answers with an image.
             newest = path == contacts_files(folder)[-1]
             own = PATTERNS[st](seat, p, session, folder) if st in PATTERNS and newest else None
-            own = own or ((roster or {}).get(seat) if newest else None)
+            listed = (roster or {}).get(seat) if newest else None
+            if isinstance(listed, list):  # ([url, name]: only for the member of that name)
+                listed = listed[0] if listed[1] and same_person(p, [listed[1]]) else None
+            own = own or listed
             if own and check(own) in ("ok", "big"):
+                if own.startswith(API_PHOTOS) and url and check(url) != "bad":
+                    fallback[f"{seat[0]}|{p['key']}"] = url
                 url = own
             if url and check(url) != "bad":
                 out[f"{seat[0]}|{p['key']}"] = url
@@ -597,7 +758,8 @@ def refresh(folder, force=False):
         return
     # (Hosts with a crawl delay get more time: New Hampshire's 400 photos at 11 seconds take a few runs.)
     check = Checks(folder, budget=600 if st in ("nh", "fl") else 150)
-    images = build(folder, st, src, check, rosters(folder, st, force))
+    fallback = {}
+    images = build(folder, st, src, check, rosters(folder, st, force), fallback)
     check.save()
     # Heavy photos: their small copies, else left out (not made yet: the next run makes more; over MAX_SMALL; Ballotpedia's).
     small, heavy = Small(folder), sorted({u for u in images.values() if check(u) == "big"})
@@ -610,8 +772,11 @@ def refresh(folder, force=False):
         if name:
             names[url] = name
     small.save(set(heavy))
+    # (An API photo without its copy yet: the photo it replaced, until the copy is made.)
+    images = {k: (fallback.get(k, u) if u.startswith(API_PHOTOS) and u not in names else u) for k, u in images.items()}
     # (Until its copy is made, a photo up to LINK_MAX is linked as before.)
-    images = {k: u for k, u in images.items() if u not in heavy or u in names or check.size(u) <= LINK_MAX}
+    images = {k: u for k, u in images.items() if u not in heavy or u in names
+              or (check.size(u) <= LINK_MAX and not u.startswith(API_PHOTOS))}
     if heavy:
         print(f"{st}: {len(heavy)} heavy photos, {len(names)} with small copies ({small.made} made this run)")
     # Members still without one: Wikidata's portrait, from Commons (light thumbnails: never shrunk).
@@ -838,6 +1003,48 @@ def commons_info(files):
     return out
 
 
+def commons_titled(name):
+    """Commons files (File: namespace) whose title has this name, from Commons's own search (one request)."""
+    q = urllib.parse.urlencode({"action": "query", "format": "json", "list": "search", "srnamespace": 6,
+                                "srsearch": f'intitle:"{name}"', "srlimit": 20, "maxlag": 5})
+    return [x["title"][5:] for x in wd_get("https://commons.wikimedia.org/w/api.php?" + q).get("query", {}).get("search", [])]
+
+
+# Words a portrait's file title may have besides the member's name, the state's name and years (2026-12-03):
+# "Colorado State Senator Marc Catlin 2025 (cropped).jpg". Any other word (a second person, "signs", "rally") and the
+# file isn't taken: only a title that is plainly this member's portrait.
+TITLE_WORDS = set("state senator senate representative representatives rep house of the member assembly assemblymember "
+                  "assemblyman assemblywoman delegate legislator legislature general district official portrait "
+                  "headshot photo cropped crop st nd rd th jpg jpeg png tif tiff webp hon honorable".split())
+TITLE_OFFICE = re.compile(r"(?i)\b(senat|representative|rep\b|house\b|assembly|delegate|legislat)")
+
+
+def portrait_titled(st, p, files, state_elsewhere=False):
+    """The file, of those Commons found by the member's name, whose title is only the member's name, the state's name,
+    their office and a year (`TITLE_WORDS`): (cropped) ones first, then the newest year; None when there's none.
+    state_elsewhere: titles without the state's name too ("Representative Jarvis Caldwell (cropped).jpg"), for the
+    caller to keep only one whose description on Commons names the state."""
+    state = norm(STATE_NAMES.get(st, ""))
+    mine = set(norm(p.get("name")) + norm(p.get("key")))
+    nick = re.search(r"[\"“(]([^\"”)]+)[\"”)]", p.get("name") or "")
+    mine |= set(norm(nick.group(1))) if nick else set()
+    ok = []
+    for f in files:
+        if NOT_PORTRAIT.search(f) or not re.search(r"(?i)\.(jpe?g|png|tiff?|webp)$", f):
+            continue
+        words = norm(re.sub(r"\.\w+$", "", f).replace("(", " ").replace(")", " "))
+        if not state or not (state_elsewhere or all(w in words for w in state)) or not TITLE_OFFICE.search(f):
+            continue
+        if not same_person(p, [" ".join(w for w in words if w in mine)]):
+            continue
+        if any(w not in mine and w not in state and w not in TITLE_WORDS for w in words):
+            continue
+        ok.append(f)
+    years = lambda f: max([int(y) for y in re.findall(r"\b(?:19|20)\d\d\b", f)] or [0])
+    ok.sort(key=lambda f: ("crop" not in f.lower(), -years(f), len(f)))
+    return ok[0] if ok else None
+
+
 def names_of(p):
     """A member's name as Wikidata may write it: "Carl L. Anderson", "Carl Anderson", the nickname in quotes."""
     name = re.sub(r"\s+", " ", (p.get("name") or "").replace(" ", " ")).strip()
@@ -933,9 +1140,24 @@ class Wiki:
             self.changed = True
         return {f: cache[f][1] for f in wanted if f in cache and cache[f][1]}
 
-    def save(self, names, files):
+    def titled(self, wanted):
+        """{name: [file, ...]}: Commons files whose title has the name (`commons_titled()`), asked monthly."""
+        cache = self.d.setdefault("titled", {})
+        for n in sorted(n for n in wanted if n not in cache or time.time() - cache[n][0] > MONTH):
+            if self.busy():
+                break
+            try:
+                cache[n] = [int(time.time()), commons_titled(n)]
+            except Exception as e:
+                print(f"{self.st}: Commons's search didn't answer ({str(e)[:100]})")
+                break
+            self.changed = True
+        return {n: cache[n][1] for n in wanted if n in cache}
+
+    def save(self, names, files, titled=()):
         """Saved when something was asked; names and files no longer wanted are dropped."""
         self.d["names"] = {n: v for n, v in self.d.get("names", {}).items() if n in names}
+        self.d["titled"] = {n: v for n, v in self.d.get("titled", {}).items() if n in titled}
         self.d["files"] = {f: v for f, v in self.d.get("files", {}).items() if f in files}
         if not self.changed:
             return
@@ -1034,6 +1256,38 @@ def wikidata(folder, st, wanted, budget=WD_SECONDS):
         if img and (held or legislature_words(st, seat[0])(desc)) and not NOT_PORTRAIT.search(img):
             found[k] = (img, f"by name{', held a seat' if held else ''}: {q} ({desc})")
     w.names_asked = {n for v in names.values() for n in v}
+    # (2026-12-03) Still none, for today's members: a Commons file whose title is plainly their portrait (`portrait_titled()`:
+    # "Colorado State Senator Marc Catlin 2025 (cropped).jpg", a photo Wikidata's item doesn't name), found by Commons's
+    # own search for "First Last" (and the nickname's), asked monthly.
+    newest = max((s for _, _, s in wanted), default=0)
+    searched = {}
+    for seat, p, session in wanted:
+        k = f"{seat[0]}|{p['key']}"
+        if k in found or session != newest:
+            continue
+        words = [w for w in re.sub(r"\s*[\"“(][^\"”)]*[\"”)]\s*", " ", p.get("name") or "").split()
+                 if not re.fullmatch(r"(?i)[A-Z]\.?|(jr|sr|ii|iii|iv)\.?,?", w)]
+        nick = re.search(r"[\"“(]([^\"”)]+)[\"”)]", p.get("name") or "")
+        ns = [f"{words[0]} {words[-1]}".rstrip(",")] if len(words) > 1 else []
+        ns += [f"{nick.group(1)} {words[-1]}".rstrip(",")] if nick and len(words) > 1 else []
+        searched[k] = (p, ns)
+    titles = w.titled(sorted({n for _, ns in searched.values() for n in ns})) if searched else {}
+    maybe = {}
+    for k, (p, ns) in searched.items():
+        files = [t for n in ns for t in titles.get(n, [])]
+        f = portrait_titled(st, p, files)
+        if f:
+            found[k] = (f, "by the file's title on Commons")
+        else:
+            # (A title without the state's name: kept when the file's description on Commons names the state.)
+            f = portrait_titled(st, p, files, state_elsewhere=True)
+            if f:
+                maybe[k] = f
+    about = w.files(sorted(set(maybe.values()))) if maybe else {}
+    for k, f in maybe.items():
+        if STATE_NAMES.get(st, "~").lower() in (about.get(f) or {}).get("about", "").lower():
+            found[k] = (f, "by the file's title on Commons, the state named in its description")
+    w.titled_asked = {n for _, ns in searched.values() for n in ns}
     return found, w
 
 
@@ -1056,7 +1310,7 @@ def add_wikidata(folder, st, images, budget=WD_SECONDS):
         if i and i.get("src", "").startswith(("https://upload.wikimedia.org/", "https://thumb.wikimedia.org/")):
             images[k] = i["src"]
             credits[i["src"]] = {"file": f, "page": i["page"], "author": i["author"], "license": i["license"]}
-    w.save(getattr(w, "names_asked", set()), {f for f, _ in found.values()})
+    w.save(getattr(w, "names_asked", set()), {f for f, _ in found.values()}, getattr(w, "titled_asked", set()))
     if wanted:
         print(f"{st}: {len(credits)} of {len(wanted)} members without a photo found on Wikidata")
     return credits
