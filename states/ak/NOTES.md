@@ -71,7 +71,14 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   as are the retroactivity clause, "If this Act takes effect after June 30, 2023, this Act is retroactive to June 30,
   2023." (HB 62 of 2023's whole lead), and "may adopt regulations necessary to implement the changes made by this Act"); sections kept
   in data/ak/<first year>/leads.json, leads written to texts_<first year>.json. Hand check of 25 bills of 2025-26: 16
-  informative, 3 partly (a Medicaid state-plan clause rather than the change), 6 only "Amends AS ...".
+  informative, 3 partly (a Medicaid state-plan clause rather than the change), 6 only "Amends AS ...". **Measured 2026-12-03 (the coverage
+  chart's 77%):** 153 of 2023-24's 610 bills and 143 of 2025-26's 632 have no lead on the published site (HB 101, HB 308,
+  SB 50, HB 155 of 2025: bills changing wording inside existing sections, whose lead would be only "Amends AS ...", as 6 of
+  the 25 checked; akleg.gov answers 403 to the owner's computer, so the texts weren't read again here). Two ways to cover
+  them, both the owner's call: quote each changed sentence as it would read (the BASIS text marks added wording and
+  [DELETED WORDING] exactly, so the sentence is certain, but it reads as if all of it were new), or the agencies' fiscal
+  notes, whose "Analysis" describes the bill (official and nonpartisan, on most bills sent to a committee; PDFs under
+  /PDF/, allowed since 2026-12-02; to measure from GitHub, as akleg.gov refuses this computer).
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** the second house sent it back with its changes (code 083) and the first hasn't concurred (026) nor both adopted a conference report; `conf` from 027-032, 058, 074 after it. 3 in 2023-24 (1 in conference), 4 in 2025-26 (2: HB 381, the House rejecting the report 19-19). Checked: HB 214 and HB 381 of 2025, HB 120 of 2023.
 - **Veto messages (2026-12-02):** `states/ak/vetoes.py` (called at the end of fetch.py): for each veto (action 038, or the
   status) and line-item veto (035), the Legislature's copy of the governor's letter, www.akleg.gov/PDF/<legislature>/Vetoes/
