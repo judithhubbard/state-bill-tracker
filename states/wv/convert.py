@@ -140,7 +140,12 @@ def parse(session, key):
     for i, (h, com, t, d, j) in enumerate(ROW.findall(s)):
         t = text(t)
         if t and d:
-            rows.append((iso(d), h or "", t, -i))
+            d = iso(d)
+            # A year mistyped in the page (SB 746 of 2023: "S To Finance 03/01/03" between rows dated 03/01/23):
+            # a row years from its session takes the session's year.
+            if d[:4].isdigit() and not session - 1 <= int(d[:4]) <= session + 1:
+                d = f"{session}{d[4:]}"
+            rows.append((d, h or "", t, -i))
     # Newest first in the page: date order, and the page's own order (reversed) within a day.
     rows.sort(key=lambda r: (r[0], r[3]))
     b = {"key": key, "title": text(field(head, "SUMMARY")), "sponsors": sponsors, "docs": docs, "rolls": rolls,
