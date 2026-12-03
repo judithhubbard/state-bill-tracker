@@ -238,6 +238,12 @@ def check(state):
         for level, msg in importlib.import_module(f"states.{state}.law_refs").checks(loaded[s]):
             say(state, level, f"{s}: {msg}")
     check_fiscal(state, loaded)
+    # A download that reads only what changed (the District's LIMS, states/dc/fetch_lims.py, 2026-12-03: a record's details
+    # are read again only when its list entry changes) can fall behind with no error: a converter's freshness() names what's
+    # behind (docs/data-traps.md).
+    if hasattr(C, "freshness"):
+        for level, msg in C.freshness():
+            say(state, level, msg)
     # A converter's own checks of its sources (Arizona: apps.azleg.gov's codes, and its stages beside Open States').
     for level, msg in (getattr(C, "source_checks", None) or (lambda _: []))(loaded):
         say(state, level, msg)
@@ -1219,7 +1225,7 @@ def check(state):
         if near:
             say(state, "FAIL", f"{s}: testimony addresses one or two letters off the legislators' own domain (a typo?): {near[:3]}")
         ag = {k: [list(e[:-1]) if isinstance(e, (list, tuple)) and e and isinstance(e[-1], dict) else e for e in es] for k, es in ag.items()}
-        nums = {re.sub(r"(?<=\d)[A-Z]$", "", v["p"]) for r in loaded[s] for v in r["vers"]}
+        nums = {re.sub(r"(?<=\d)[A-Z]$", "", v["p"]) for r in loaded[s] for v in r["vers"]} | {n for r in loaded[s] for n in r["nums"]}
         stray = sorted(k for k in ag if k not in nums)
         if stray:
             say(state, "FAIL" if len(stray) > max(2, len(ag) // 50) else "LOOK",
@@ -1287,8 +1293,14 @@ def check(state):
             except Exception as e:
                 say(state, "FAIL", f"{s}: videos() failed: {e!r}")
                 continue
-            nums = {re.sub(r"(?<=\d)[A-Z]$", "", v["p"]) for r in loaded[s] for v in r["vers"]}
+            # (A version's letter is dropped, "S1234A" -> "S1234", but a record's own lettered number counts: Nebraska's A
+            # bills, build_data.py's named().)
+            nums = {re.sub(r"(?<=\d)[A-Z]$", "", v["p"]) for r in loaded[s] for v in r["vers"]} | {n for r in loaded[s] for n in r["nums"]}
             stray = sorted(k for k in vid if k not in nums)
+            # A lettered record given its bill's whole list (Nebraska's get_video.php answers LB13A with LB13's).
+            copied = sorted(k for k in vid if re.search(r"\d[A-Z]$", k) and len(vid[k]) > 1 and vid[k] == vid.get(k[:-1]))
+            if copied:
+                say(state, "FAIL", f"{s}: {len(copied)} lettered bills have their bill's whole video list: {copied[:5]}")
             today = date.today().isoformat()
             bad = [(k, e) for k, es in vid.items() for e in es
                    if not (isinstance(e, (list, tuple)) and (len(e) == 3 or (len(e) == 4 and e[3] == "audio"))
@@ -1300,6 +1312,17 @@ def check(state):
                     f"{s}: {len(stray)} of {len(vid)} bills with hearing videos aren't records' numbers: {stray[:5]}")
             if bad:
                 say(state, "FAIL", f"{s}: {len(bad)} hearing videos aren't [\"YYYY-MM-DD\", \"House Committee\", \"https://...\"(, \"audio\")] on a past day: {bad[:3]}")
+            # A source's "related videos" wider than the bill (Nebraska's get_video.php, 2026-12-03: LB13 had five
+            # committees' hearings): bills with hearings in four or more committees of one house (a subcommittee counts as
+            # its committee; floor sessions aside; Alaska's and Nevada's bills see three, in two houses). Nebraska's old
+            # lists: 64 of 300 bills.
+            parent = lambda c: re.sub(r"\s+(?:Subcommittee\b.*|Committee)$", "", c)
+            wide = sorted(k for k, es in vid.items()
+                          if max(collections.Counter(p.split()[0] for p in {parent(e[1]) for e in es if isinstance(e, (list, tuple))
+                                                                 and len(e) > 1 and e[1] and not re.search(r"\bfloor$", e[1])}).values() or [0]) >= 4)
+            if wide:
+                say(state, "FAIL" if len(wide) > max(3, len(vid) // 10) else "LOOK",
+                    f"{s}: {len(wide)} of {len(vid)} bills have hearing videos from four or more committees of one house: {wide[:5]}")
             say(state, "LOOK", f"{s}: {sum(len(es) for es in vid.values())} hearing videos for {len(vid)} bills")
 
     # Other states' names and rules on this state's pages (settings that fell back to New York's).

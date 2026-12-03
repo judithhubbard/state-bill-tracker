@@ -839,30 +839,58 @@ def videos(session):
     list, from the 109th Legislature on): bill -> [["2026-03-10", "Legislature Judiciary", "https://video.legislature.ne.gov/..."],
     ["2026-03-25", "Legislature floor", ...]]. A committee's card reads "Judiciary Committee - Room 1525"; a floor
     session's "Legislative Morning Session": a whole session's video, kept only when the day has one session with the bill
-    (in two, which has the debate isn't said)."""
+    (in two, which has the debate isn't said).
+    The list is wider than the bill (2026-12-03: LB13's 20 cards had Revenue, General Affairs, Judiciary and Business and
+    Labor hearings, and floor sessions of days it wasn't debated; 789 of 2025-26's 1,195 committee cards were in a
+    committee the bill wasn't referred to), so a card is kept only on a day the bill's own history names: a committee's
+    on a day its hearing was set for (not canceled), a floor session's on a day of floor action (a vote to advance or
+    pass, an amendment, a motion, cloture)."""
     try:
         data = json.load(open(os.path.join(P.DATA, str(session), "videos.json")))
     except (OSError, ValueError):
         return {}
     today = date.today().isoformat()
+    recs = {r["nums"][0]: r for r in load_session(session)[0]}
     out = {}
     for k, cards in data.items():
+        # An A bill's list ("LB13A", get_video.php?docnum=LB13A) is its bill's own, card for card (all 16 of 2025-26 on
+        # 2026-12-03): those are the bill's hearings and debates, not the A bill's; left out.
+        if re.fullmatch(r"LB\d+A", k) and cards == data.get(k[:-1]):
+            continue
+        acts = [a for v in recs[k]["vers"] for a in v["actions"]] if k in recs else []
+        heard = set()
+        for _, t in acts:
+            m = re.match(r"Public hearing set for ([A-Z][a-z]+ \d{1,2}, \d{4})\s*$", t)
+            if m:
+                try:
+                    heard.add(datetime.strptime(m.group(1), "%B %d, %Y").date().isoformat())
+                except ValueError:
+                    pass
+        debated = {d[:10] for d, t in acts if VIDEO_FLOOR.match(t)}
+        norm = lambda c: re.sub(r"\W+", " ", c.replace("&", " and ")).strip().lower()
+        sent = {norm(t[len("REFERRED TO "):]) for _, t in acts if t.startswith("REFERRED TO ")}
         floor = [c for c in cards if re.match(r"Legislative .*Session$", c[1])]
         rows = []
         for d, words, u in cards:
             if d >= today:
                 continue
             if re.match(r"Legislative .*Session$", words):
-                if sum(1 for c in floor if c[0] == d) == 1:
+                if d in debated and sum(1 for c in floor if c[0] == d) == 1:
                     rows.append([d, "Legislature floor", u])
                 continue
             name = re.sub(r"\s+-\s+Room\b.*$", "", words)
             name = re.sub(r"\s+Committee$", "", name).strip()
-            if name:
+            if name and d in heard and (not sent or norm(name) in sent):
                 rows.append([d, f"Legislature {name}", u])
         if rows:
             out[k] = sorted(rows)
     return out
+
+
+# History lines (as record() words them) of a day the bill was before the whole Legislature.
+VIDEO_FLOOR = re.compile(r"Advanced from |Amendment AM\d+ .*\b(?:adopted|lost|withdrawn|failed)\b|Passed on Final Reading|"
+                         r"Failed (?:to advance|on Final Reading)|Cloture |Sen\. .+ moved |Returned to Select File|"
+                         r"Killed \(indefinitely postponed\) on a motion")
 
 
 def parties(session, recs):

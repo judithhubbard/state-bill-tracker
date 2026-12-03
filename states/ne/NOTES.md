@@ -116,7 +116,14 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   January 15 of odd years (Neb. Rev. Stat. 81-125), then the Appropriations Committee's chair and your senator, until the
   mainline budget bill passes (money.py's budget(): LB 814 May 18, 2023, LB 261 May 15, 2025, LB 1071 April 1, 2026).
 
-**Hearing video (2026-12-03; notes/hearing-video-survey.md):** fetch.py's videos() reads each bill's get_video.php list when its page changed (crawl delay): hearings by committee, floor sessions (whole sessions, kept when the day has one).
+**Hearing video (2026-12-03; notes/hearing-video-survey.md):** fetch.py's videos() reads each bill's get_video.php list when its page changed (crawl delay): hearings by committee, floor sessions (whole sessions, kept when the day has one). An A bill's list is its bill's,
+card for card (all 16 of 2025-26 on 2026-12-03): left out (convert.py's videos()), and the A bill no longer borrows its
+bill's videos or hearings by its number without the "A" (build_data.py's `named()`). The lists are wider than the bill
+(LB13's 20 cards had Revenue, General Affairs, Judiciary and Business and Labor hearings; 789 of 1,195 committee cards
+were in a committee the bill wasn't referred to), so since 2026-12-03 a committee card is kept only on a day the history
+sets the bill's hearing for, in a committee it was referred to, and a floor session's only on a day of floor action
+(`VIDEO_FLOOR`: advanced, amended, passed, a motion, cloture): on that day's copy 2,978 cards for 300 bills became 589 for 284 (LB13:
+its January 22 hearing and its March 5 General File debate).
 
 **Fiscal notes (2026-12-03; states/ne/fiscal.py, link only):** the Legislative Fiscal Office's notes. A bill's page
 (already downloaded) links "Fiscal Note" (/bills/view_fiscal.php?DocumentID=<bill id>) only when it has one: 1,246 of

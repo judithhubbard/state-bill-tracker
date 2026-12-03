@@ -490,3 +490,26 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   lost 29 members' seats (12.4% of named votes untied, 9.7% by names still voting, near the FAIL). The session's file
   must keep the members who sat in it; the members-elect go in the next session's file (states/pa/NOTES.md). The data
   check's "named votes aren't tied to a seat" and "names voting in the last four months" lines caught it.
+- **A download that reads only what changed, and a source that fills a meeting in over days (2026-12-03).** The
+  District's LIMS list (BulkData) gave the December 1, 2026 legislative meeting's readings, amendments and
+  postponements on the 1st, 2nd and 3rd (B26-0100's "Final Reading" reached it between 17:00 and 19:00 UTC on the 3rd);
+  fetch_lims.py re-read each bill as its list entry changed, but the checked publish of 18:59 UTC was built from the
+  16:55 run's copy, and the accuracy check (20:23) found six bills "stale". No read was missed; fetch_lims.py now also
+  re-reads, once a day, the details of every bill whose newest line is under 10 days old (a vote or document can reach
+  the details without a new list line), runs even when legiscan.py fails (`&&` had made it skip
+  then), and re-reads every bill's details once (REREAD_ALL_BEFORE). The data check's new `freshness()` hook (a
+  converter's own list of what's behind; the District's in lims_source.py) FAILs when the list was last read hours
+  before the job last succeeded, when over 10 bills' list entries changed with their details unread, or when bills'
+  details hold a meeting action newer than the list's last line (the list lagging), and LOOKs at a running period with
+  no new line for three weeks. Another "changed only" download (Vermont's API) can add a freshness() the same way.
+- **A lettered number that is its own record (2026-12-03).** Agendas and videos are looked up by a version's number
+  without its letter ("S1234A" -> "S1234"), so Nebraska's A bills ("LB13A", the money for LB13) took LB13's hearings,
+  and the data check called the A bills' video lists strays. Nebraska's get_video.php answers an A bill with its bill's
+  own list, card for card (all 16 of 2025-26): states/ne/convert.py's videos() leaves those out, build_data.py's
+  `named()` keeps the letter where the lettered number is a record and the unlettered one another record, and the data
+  check FAILs a lettered bill holding its bill's whole video list. The same lists are wider than the bill (LB13's had
+  five committees' hearings; 789 of 1,195 committee cards were in committees the bill wasn't referred to): videos()
+  keeps a committee card only on the bill's hearing day in a committee it was referred to, and a floor session only on a
+  day of floor action (states/ne/NOTES.md). The data check FAILs when over a tenth of a state's bills with videos have
+  hearings in four or more committees of one house (Nebraska's old lists: 64 of 300; Alaska's and Nevada's bills see
+  three across two houses).

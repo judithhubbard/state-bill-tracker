@@ -3448,10 +3448,21 @@ def compute(prev=None):
             print(f"videos({session}) failed: {e!r}")
             video_of = {}
 
+        # Agendas and videos name a bill without its version's letter ("S1234A" -> "S1234"), except where the lettered
+        # number is a record of its own and the unlettered one another record: Nebraska's A bills ("LB13A", the money for
+        # LB13) keep their letter and never take LB13's hearings.
+        rec_nums = {n for r in recs for n in r["nums"]}
+
+        def named(table, r, p):
+            k = re.sub(r"(?<=\d)[A-Z]$", "", p)
+            if k != p and p in rec_nums and k in rec_nums and k not in r["nums"]:
+                k = p
+            return table.get(k, [])
+
         def videos_of(r):
             seen = []
             for v in r["vers"]:
-                for d, c, u, *audio in video_of.get(re.sub(r"(?<=\d)[A-Z]$", "", v["p"]), []):
+                for d, c, u, *audio in named(video_of, r, v["p"]):
                     x = [d.replace("-", ""), c, u] + (["audio"] if audio[:1] == ["audio"] else [])
                     if x not in seen:
                         seen.append(x)
@@ -3464,7 +3475,7 @@ def compute(prev=None):
                 # for a floor calendar's day, with the house as committee ("Senate floor") and a fourth item "listed" when
                 # the calendar lists bills that can come up that day rather than a vote set for it.) A last item may be a
                 # dict of the meeting's room and its live video page ({"room": "Capitol 120", "live": "https://..."}).
-                for c, w, *kind in agendas.get(re.sub(r"(?<=\d)[A-Z]$", "", v["p"]), []):
+                for c, w, *kind in named(agendas, r, v["p"]):
                     entry = [c.replace(" And ", " and "), w] + [k for k in kind if k]
                     # A floor day in a house that passed the bill that day or in the week before it: the calendar was
                     # printed before the vote, or lists the bill for the whole week (Congress's House schedule). (The
