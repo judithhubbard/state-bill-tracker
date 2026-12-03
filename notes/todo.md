@@ -62,11 +62,13 @@ Each item says what's left, who it waits on, and when to look again. Detail live
    New Hampshire switch by themselves when their rosters list the new members; California on December 7 (below). Which
    members a page lists between the election and January was "decided by the owner 2026-12-01, the members in office
    now; January's update switches them (no need to show both)".
-3. **"Waiting on money" lines for Oregon, Nebraska, Utah and Texas** (the owner's order of 2026-12-01: Virginia first,
-   done; then these "for January-March"; Hawaii and Washington came with the money step on 2026-12-02): who decides and
-   when, where bills with costs go to a money committee and are decided in the session's last weeks (Oregon's Ways and
-   Means referrals, Nebraska's "A" bills, Texas's fiscal notes). notes/budget-and-bills.md; rows marked "(K)" there are
-   from general knowledge and must be checked against each state's own sources first.
+3. **"Waiting on money" lines for Oregon, Nebraska, Utah and Texas:** built 2026-12-02 (docs/features.md, each NOTES.md
+   "The money step"). Left: (a) Oregon's contacts: contacts.py now names each house's Ways and Means co-chair; check the
+   chair rows after the next download run; (b) Utah's fiscal notes' amounts (le.utah.gov/lfa allowed by robots.txt), so a
+   bill gets the line before it's held; (c) Texas's LBB fiscal notes and the General Appropriations Act's Article IX
+   contingency sections ("due to enactment of SB 14"), read by a download run (the FTP and capitol.texas.gov don't answer
+   the owner's computer; house.texas.gov's robots.txt bars Claude's crawlers): then a Washington-style "the House's budget
+   includes money for it" line; (d) in January, read the lines on a few live bills in each state.
 4. **2027 calendars:** done 2026-12-02 (KY Mar 30, MT May 1 draft; notes/sessions-2027.md).
 5. **Live checks after today's publishes:** New York's bills updated since Dec 1; California; Virginia's "left in
    committee" bills and its list part's size (111 KB before); Missouri's committee votes; the odds chart; Michigan's

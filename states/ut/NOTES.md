@@ -81,3 +81,16 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 
 - SJR 10 of 2023 (Amendment D, 2024) was voided by the courts in September 2024 and its votes weren't counted (League of
   Women Voters of Utah v. Utah State Legislature): ballot_results.json's "removed" entry with its own words.
+- **The money step (2026-12-02, the owner's order for the January-March sessions; states/ut/money.py, tracker.html's
+  moneyAhead() and fundStep()):** a "fiscal note bill" (a fiscal note showing $20,000 or more to the General Fund, Income
+  Tax Fund or Uniform School Fund) is held by the other house: the House refers the Senate's to its Rules Committee before
+  third reading ("House/ return to Rules due to fiscal impact", HRETRULFIS), the Senate tables the House's on third reading
+  ("Senate/ placed on 3rd Reading Calendar table", SON3TBL); legislators rank them before the 43rd day ends and each must be
+  passed or defeated by noon on the 44th (Joint Rule JR4-4-101, 2nd Sub. H.J.R. 6 of 2025); Executive Appropriations
+  completes the final budget decisions by the last Friday before the 45th day (JR3-2-402), and an "Appropriations
+  Adjustments" bill funds the bills passed (H.B. 3 of 2026). convert.py's rec["fiscalHold"]. Measured: held 2024 89 (77
+  laws, 52 passed in the last 3 days), 2025 87 (76, 48), 2026 106 (91, 77). The line, once a bill is held: "It's held as a
+  fiscal note bill, waiting for the final budget decisions. Of bills held this way in 2024–25, 9 in 10 became law, most in
+  the session's last three days." The fiscal notes' amounts aren't downloaded, so nothing is said before a bill is held
+  (fiscal notes: le.utah.gov's robots.txt allows /lfa/; a later step). Funding asks: your legislators (rank it) and the
+  leaders (the site has no contacts for Executive Appropriations: Sen. Jerry Stevenson and Rep. Val Peterson chair it).

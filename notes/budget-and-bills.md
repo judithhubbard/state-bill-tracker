@@ -313,7 +313,7 @@ and DC (the Council's Budget Support Act).
   deadlines (cutoff lists: https://leg.wa.gov/media/l0kbdc25/2026-2nd-cutoff.pdf).
 - Arizona: budget reconciliation bills by subject (K).
 - Colorado: the Long Bill and "orbital" bills (K).
-- Texas: the General Appropriations Act and its riders, plus separate bills (K).
+- Texas: the General Appropriations Act and its riders, plus separate bills (Article IX contingency sections name bills: checked 2026-12-02, below).
 - Missouri: HB 1–13, appropriations only (K).
 - Georgia, Alabama, Mississippi, Louisiana (HB 1), Tennessee, Oklahoma, Kentucky, Indiana, South Carolina (whose
   one-year "provisos" do carry policy), Arkansas, Idaho, Montana (HB 2), Wyoming, North and South Dakota, West
@@ -325,12 +325,25 @@ and DC (the Council's Budget Support Act).
 degree. The strongest, most datable forms:
 
 - **California's suspense file** (above): one day, mid-May and mid-August.
-- **Oregon:** bills with a fiscal impact get a "subsequent referral" to the Joint Committee on Ways and Means, at the
-  presiding officer's sole discretion (Legislative Fiscal Office:
-  https://www.oregonlegislature.gov/lfo/Documents/2008-2_referral_of_measure_JWM.pdf). They are mostly decided at the
-  session's end (K).
-- **Nebraska:** a bill with a cost has a companion "A bill" (LB 123A) that carries the money (K).
-- **Utah:** bills with fiscal notes wait on Executive Appropriations' funding list at the session's end (K).
+- **Oregon (checked 2026-12-02):** the presiding officer may name the Joint Committee on Ways and Means behind a bill's
+  policy committee when it's first referred, and may rescind it at the committee's request (House Rule 9.01(3)-(4),
+  Senate Rule 8.40; oregonlegislature.gov's 2025-26 rules). (The LFO link once given here,
+  2008-2_referral_of_measure_JWM.pdf, is about park closures.) Ways and Means is exempt from the committee deadlines (HCR 15
+  of 2025). Measured: of policy bills sent there, 103 of 420 (2023) and 108 of 498 (2025) became law (LFO's 2025-27 Budget
+  Highlights: "494 policy bills were referred ... 108 were passed out"), nearly all leaving it in June. Built:
+  states/or/money.py.
+- **Nebraska (checked 2026-12-02):** a bill needing an appropriation for a new or changed program gets an "A bill" (LB
+  123A), drafted from the fiscal note at the Appropriations chair's direction, voted on right after the main bill (Rule 5,
+  Sec. 7(f)-(g)); General Fund A bills wait for the budget in a 90-day session (Rule 8, Sec. 5). Measured: 73 of 106
+  (2023-24) and 60 of 74 (2025-26) bills with an A bill became law. Built: states/ne/money.py.
+- **Utah (checked 2026-12-02):** a "fiscal note bill" ($20,000 or more to the General Fund, Income Tax Fund or Uniform
+  School Fund) is held by the other house until legislators rank them near the end; each is passed or defeated by noon on
+  the 44th day (Joint Rule JR4-4-101); Executive Appropriations makes the final decisions by the last Friday (JR3-2-402).
+  Measured: 244 of 282 held bills became law in 2024-26, most in the last three days. Built: states/ut/money.py.
+- **Texas (checked 2026-12-02, in part):** LBB fiscal notes before a committee's final vote (Senate Rule 7.09(b)); the
+  General Appropriations Act's Article IX contingency sections fund named bills "due to enactment of" them (Sec. 18.36 of
+  the 2025 act, from search excerpts; the text wasn't reachable from here). Measured: bills sent to House Appropriations
+  (26 of 189 laws, 2021-25) and Senate Finance (170 of 561), nearly all passed in May. Built: states/tx/money.py.
 - **Hawaii, Nevada, New Mexico, Colorado, Montana, West Virginia, Delaware** have money-committee referral or
   deadline exemptions (K).
 - *Who:* the money committee chair and the leaders.

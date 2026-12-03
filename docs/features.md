@@ -386,6 +386,21 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   "Notice of eligibility for exemption" (convert.py's `fiscal`). Washington: the governor's, each house's and the final
   budget's provisos naming a bill (states/wa/budget.py, a few PDFs a year from fiscal.wa.gov and lawfilesext). Each
   state's calendar: `STATE.fundCal`; days from its budget bills (states/money_common.py's budget_days()).
+  **Oregon, Nebraska, Utah, Texas (2026-12-02, the owner's order for the January-March sessions; the same shape: one grey
+  line from moneyAhead() with the rule in a tip, plus fundStep()'s season note; rates measured by each money.py on finished
+  sessions; each state's NOTES.md "The money step"):** Oregon: the Joint Committee on Ways and Means named behind the policy
+  committee (convert.py's `moneyRef`, as Florida's) with what became of bills sent there in sessions of the same kind ("2 in
+  10 became law, most in the session's last month"), or, once assigned to a Ways and Means subcommittee (`wmSub`), that
+  nearly all such bills became law; asks to each house's co-chair (contacts.py now gives a joint committee's own co-chair
+  in each house). Nebraska: the bill's A bill ("Its A bill, LB13A, carries the money it needs") with the share of bills
+  with one that became law; asks to the Appropriations chair until the mainline budget passes, then `fundCal.afterNote`.
+  Utah: a "fiscal note bill" held by the other house (Joint Rule JR4-4-101; convert.py's `fiscalHold`) with the share that
+  became law, most in the last three days; asks to your legislators (rank it) and the leaders (`fundCal.leadRole`).
+  Texas: a bill in House Appropriations or Senate Finance, with what became of such bills (nearly all laws passed in May);
+  asks from the General Appropriations Act's calendar (`fundCal.prep`, `govLabel`: the Legislative Budget Board's bills, not
+  the governor's). fundStep()'s new hooks: `govWhen` and `houses.note` may be functions of the budget year, `houses.role`,
+  `leadRole`, `chairLabel` (moneyRows()' chair row), `afterNote`, `prep`, `govLabel`. Not yet: Utah's and Texas's fiscal
+  notes (amounts) and Texas's Article IX contingency riders (notes/todo.md).
 - **Acting on omnibus bills (2026-11-30, the owner):** where bills become law inside a committee's omnibus bill, the panel
   says so and asks for it, for both sides. Measured from laws only (build_data.py's `omnibus_comms()`, in the stats part as
   `insights.omnibus`): a committee counts when 5 or more bills waiting in it became law inside a law that went through it in

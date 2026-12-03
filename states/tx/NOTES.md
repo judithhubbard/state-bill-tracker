@@ -221,3 +221,17 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   2021 ballot language; an election contest that holds 2025's certification): their entries carry "challenge", shown as
   "Approved by voters (November 2025); certification challenged in court". Both sources are news or filings, not the canvass:
   replace them when the canvass or a docket is read.
+- **The money step (2026-12-02, the owner's order for the January-March sessions; states/tx/money.py, tracker.html's
+  moneyAhead() and fundStep()):** what the records show: bills sent to House Appropriations or Senate Finance (the
+  committee's name says the house), measured on the finished sessions: House 2021 67 sent, 11 laws; 2023 57, 8; 2025 65, 7;
+  Senate 175, 63; 188, 53; 198, 54; of those laws, 25 of 26 (House) and 154 of 170 (Senate) passed in May. The line, for a
+  bill in one of them: "Of bills sent to the Senate Finance Committee in 2021–25, 3 in 10 became law, most in May, the
+  session's last month." The budget's calendar from the General Appropriations Act's history (money.py's budget(): each
+  house's passage, the conference report adopted by both: 2021 Apr 6 / Apr 22 / May 27; 2023 Apr 17 (S) / Apr 6 (H) / May
+  27; 2025 Mar 25 / Apr 11 / May 31); funding asks (`STATE.fundCal`, odd years only): your legislators before the session
+  (the budget bills are the Legislative Budget Board's, filed in its first weeks: HB 1 and SB 1, January 22, 2025), then
+  your legislators and each money committee's chair, then the conference. Not done: the LBB's fiscal notes (Senate Rule
+  7.09(b): one before a committee's final vote) and the General Appropriations Act's Article IX contingency riders ("due to
+  enactment of SB 14", Sec. 18.36 of the 2025 act), which would say which bills have a cost and which the budget funds:
+  ftp.legis.state.tx.us and capitol.texas.gov don't answer the owner's computer (the download workflow's runs reach the
+  FTP), and house.texas.gov's robots.txt bars Claude's crawlers. notes/todo.md.

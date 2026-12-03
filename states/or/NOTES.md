@@ -57,3 +57,26 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
     camping by persons experiencing homelessness; HB 3248 / SB 666 of 2025, abortion restrictions). Every pair so far died
     in committee (a bill that moves is amended, and its summary then differs); HB 3632 / SB 986 of 2023 (the same text,
     one a law) were introduced more than 60 days apart and stay apart.
+- **The money step (2026-12-02, the owner's order for the January-March sessions; states/or/money.py, tracker.html's
+  moneyAhead() and fundStep()):** the presiding officer may name the Joint Committee on Ways and Means behind a bill's
+  policy committee when it's first referred ("Referred to Education with subsequent referral to Ways and Means.", "...,
+  then Ways and Means."; House Rule 9.01(3), Senate Rule 8.40(1)) and may rescind it at the committee's request (House
+  Rule 9.01(4), Senate Rule 8.40(2); "Subsequent referral to Ways and Means rescinded by order of the Speaker."):
+  convert.py's rec["moneyRef"], as Florida's and Hawaii's, and rec["wmSub"], the Ways and Means subcommittee a bill was
+  assigned to ("Assigned to Subcommittee On Education."; seven: Capital Construction, Education, General Government, Human
+  Services, Natural Resources, Public Safety, Transportation and Economic Development; LFO's Budget Overview, January 2025:
+  subcommittees recommend, the full committee votes). Ways and Means is exempt from the committee deadlines (HCR 15 of
+  2025, (2)(f)-(i)). Measured by money.py on finished sessions of the same kind (policy bills, the 5000s budget bills left
+  out): 2023 420 bills sent to Ways and Means, 103 laws, 94 of the 106 it sent on left it in June; 2025 498 sent, 108 laws
+  (the LFO's 2025-27 Budget Highlights: "494 policy bills were referred to the Committee. Of these policy bills, 108 were
+  passed out"), 105 of 112 in June; of bills whose referral named it and that got out of their first committee, 208 of 234
+  (2023) and 297 of 359 (2025) reached it; assigned to a subcommittee: 99 of 106 and 107 of 113 became law. Short sessions
+  (2022, 2024): 183 sent, 87 laws. The page's line: "It's also referred to the Joint Committee on Ways and Means, where
+  bills that cost money are weighed. Of bills sent there in 2023–25, 2 in 10 became law, most in the session's last month."
+  (the referral share in its tip); in Ways and Means and assigned to a subcommittee: "It was assigned to the Ways and Means
+  Subcommittee on Education on Jun 2. Of bills assigned to one in 2023–25, nearly all became law." Funding asks
+  (`STATE.fundCal`): the governor's budget by December 1 of the even year (ORS 291.218(2); February 1 under a new governor,
+  291.222(4)), then the Ways and Means co-chair of each house and your legislators; the budget bills pass in the last days
+  (HB 5006, the omnibus reconciliation bill: June 25, 2023, June 27, 2025). contacts.py now lists a joint committee's own
+  co-chair in each house's listing (Ways and Means: Sen. Kate Lieber, Rep. Tawna Sanchez), so the chair row is one person
+  (before, "Kate Lieber and Tawna Sanchez" matched no one); the change shows after the next download run.
