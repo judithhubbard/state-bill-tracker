@@ -821,6 +821,19 @@ def parties(session, recs):
 FORMER_PARTIES = {"vincent gray": "D", "kenyan mcduffie": "I", "robert white": "D", "trayon white": "D"}
 
 
+def freshness():
+    """What's behind in the download (test/data_check.py): LIMS reads only what changed, so a read that stopped would leave
+    bills stale with no error (lims_source.freshness())."""
+    if not LIMS:
+        return []
+    from datetime import datetime
+    try:
+        last_ok = datetime.fromisoformat(open(os.path.join(P.DATA, "last_checked")).read().strip().replace("Z", "+00:00"))
+    except (OSError, ValueError):
+        last_ok = None
+    return [x for folder in folders().values() for x in S.freshness(folder, last_ok)]
+
+
 def checks(session):
     """Totals to compare with LIMS's: permanent bills, acts and laws, vetoes."""
     recs = load_session(session)[0]

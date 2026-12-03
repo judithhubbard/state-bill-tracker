@@ -198,3 +198,53 @@ def fetched(folder, tz):
     meta = _load(os.path.join(folder, "meta.json"), {}) or {}
     t = max([meta.get("bulk") or 0] + [x[1] for x in (meta.get("details") or {}).values() if isinstance(x, list) and len(x) > 1])
     return datetime.fromtimestamp(t, ZoneInfo(tz)).strftime("%Y-%m-%d %H:%M") if t else ""
+
+
+def freshness(folder, last_ok=None):
+    """What's behind in a period's copy (fetch_lims.py reads a bill's details only when its list entry changed, or once a
+    day while it's moving, so a broken read could sit unnoticed; 2026-12-03): [(level, message)].
+    - the list read well before the download job last succeeded (data/dc/last_checked, `last_ok`, a datetime): the list
+      call failing every run while the job carries on;
+    - bills whose list entry changed since their details were read (`sig()` differs): details still to read;
+    - bills whose details have a meeting action newer than any line of the list's: the list (BulkData, which decides what
+      is read again) lagging the Council's own record;
+    - a running period whose list has had no new line for three weeks (LOOK: the Council's August recess is longer)."""
+    from datetime import date as _date, datetime as _dt, timedelta, timezone as _tz
+    from states.dc.fetch_lims import sig
+    name = f"LIMS {os.path.basename(folder)}"
+    meta = _load(os.path.join(folder, "meta.json"), {}) or {}
+    out = []
+    first = 2025 + (int(os.path.basename(folder)) - 26) * 2
+    running = _date.today().year <= first + 1
+    if running and last_ok and meta.get("bulk"):
+        behind = (last_ok - _dt.fromtimestamp(meta["bulk"], _tz.utc)).total_seconds() / 3600
+        if behind > 6:
+            out.append(("FAIL", f"{name}: the bill list was last read {behind:.0f} hours before the download last"
+                                f" succeeded ({last_ok:%Y-%m-%d %H:%M} UTC): the list call is failing"))
+    today = _date.today().isoformat()
+    pending, lag, newest_all = [], [], ""
+    for b in _load(os.path.join(folder, "bulk.json"), []) or []:
+        newest = max([d for d in (iso(h.get("actionDate")) for h in b.get("legislationHistory") or []) if d <= today] + [""])
+        newest_all = max(newest_all, newest)
+        if b.get("legislationSubCategory") != "Permanent Bill":
+            continue
+        n = b.get("legislationNumber")
+        have = meta.get("details", {}).get(n)
+        if not have or have[0] != sig(b):
+            pending.append(n)
+            continue
+        d = _load(os.path.join(folder, "details", n + ".json"), {}) or {}
+        acted = max([iso(a.get("actionDate")) for a in d.get("actions") or []] + [""])
+        if acted and acted <= today and acted > newest:
+            lag.append((n, acted, newest))
+    if pending:
+        out.append(("FAIL" if len(pending) > 10 else "LOOK",
+                    f"{name}: {len(pending)} bills changed in the list since their details were read (still to read):"
+                    f" {pending[:5]}"))
+    if lag:
+        out.append(("FAIL" if len(lag) > 3 else "LOOK",
+                    f"{name}: {len(lag)} bills' details have a meeting action newer than the list's last line (the list"
+                    f" lagging): {lag[:4]}"))
+    if running and newest_all and newest_all < (_date.today() - timedelta(days=21)).isoformat():
+        out.append(("LOOK", f"{name}: no new line in the bill list since {newest_all}"))
+    return out
