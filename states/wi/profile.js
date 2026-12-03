@@ -165,4 +165,35 @@ const STATE = {
   commNotes: {},
   moneyCommittees: { S: "Finance", A: "Finance" },
   secondCommittee: "Bills that spend money often go on to the Joint Committee on Finance.",
+  // The money step's funding asks for a bill in the Joint Committee on Finance (tracker.html's fundStep(), 2026-12-03;
+  // states/wi/money.py, states/wi/NOTES.md "The money step"): one budget every two years, the first business of a new
+  // Legislature. The governor's budget message is due the last Tuesday in January of the odd year unless a joint
+  // resolution allows a later day (s. 16.45, Wis. Stats.), as it did for 19 of the last 20 budgets (LFB Informational Paper
+  // 80, 2025); the budget bill is introduced by the Joint Committee on Finance right after it (s. 16.47(1m)), and its day,
+  // each house's passage and the final day come from the bill's history (DATA.moneyFacts.budget). Joint Finance holds
+  // agency briefings and public hearings around the state (April 2023), then votes item by item (May 2 to June 22, 2023);
+  // each house then passes it (2023: June 28 and 29; 2025: July 2). Asks to each house's co-chair.
+  fundCal: {
+    sameSession: true,
+    oddYears: true,
+    govDue: (y) => DATA.moneyFacts?.budget?.[y]?.gov || `${y}-12-31`,
+    govWhen: (y) => { const d = DATA.moneyFacts?.budget?.[y]?.gov; return d ? fmtDate(d).replace(/, \d{4}$/, "") : ""; },
+    prep: (y) => {
+      const past = Object.entries(DATA.moneyFacts?.budget || {}).filter(([k, f]) => +k < y && f.gov).slice(-2).map(([, f]) => fmtDate(f.gov));
+      return { note: `The governor's ${y} budget is due the last Tuesday in January, unless the Legislature allows a later day, as it nearly always does${past.length ? ` (${past.join("; ")})` : ""}.`, rows: [
+        { who: "gov", k: "f:gov", ask: ["include it in the governor's budget", "keep it out of the governor's budget"], role: "Writes the budget the Legislature starts from." },
+      ] };
+    },
+    houses: {
+      note: "The Joint Committee on Finance holds public hearings on it around the state in the spring, then votes on it item by item in May and June; both houses pass it by early July.",
+      reps: ["urge the Joint Committee on Finance to include money for it", "urge the Joint Committee on Finance to leave it out"],
+      chair: ["include money for it in the budget", "leave it out of the budget"],
+      role: () => "Co-chairs the Joint Committee on Finance, which writes the Legislature's budget.",
+    },
+    chairLabel: (h) => `The ${h === "S" ? "Senate" : "Assembly"} co-chair of Joint Finance`,
+    final: "The other house votes on the same bill within days; then the governor signs it and can veto parts of it.",
+    finalRole: () => "Co-chairs the Joint Committee on Finance.",
+    finalReps: ["urge their house to keep money for it in the budget", "urge their house to leave it out of the budget"],
+    afterNote: "Now bills that cost money can pass on their own.",
+  },
 };

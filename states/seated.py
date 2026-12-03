@@ -47,10 +47,85 @@ def same_person(a, b):
     return bool(sa & sb) and name_key(a).split()[:1] == name_key(b).split()[:1]
 
 
+# Given names that are one name ("Bill" and "William"); a shorter form that begins the longer ("Tom", "Tommy", "Thomas";
+# "Chris", "Christopher") needs no entry.
+NICKNAMES = [
+    "william bill billy will willie liam", "robert bob bobby rob robbie bert", "richard rick rich dick richie ricky",
+    "james jim jimmy jamie", "john jack johnny jon", "jonathan jon", "michael mike mick mickey", "thomas tom tommy",
+    "timothy tim timmy", "christopher chris kit", "rebecca becky becca", "elizabeth liz beth betsy libby eliza",
+    "margaret maggie peggy meg", "katherine catherine kathryn kathy kate katie cathy", "joseph joe joey",
+    "charles charlie chuck chaz", "edward ed eddie ted ned", "anthony tony", "daniel dan danny", "david dave",
+    "stephen steven steve", "samuel sam", "benjamin ben", "andrew andy drew", "matthew matt mat mathew",
+    "nicholas nick", "patrick pat", "patricia pat patty trish", "gregory greg", "jeffrey jeff geoffrey",
+    "kenneth ken kenny", "ronald ron ronnie", "donald don donnie", "gerald jerry gerry", "lawrence larry",
+    "leonard len lenny", "alexander alex al sandy", "alexandra alex sandra sandy", "jennifer jen jenny",
+    "susan sue susie", "deborah debbie deb debra", "frederick fred freddie", "raymond ray", "douglas doug",
+    "philip phillip phil", "vincent vince", "zachary zack zach", "nathaniel nathan nate", "abraham abe",
+    "albert al", "harold hal harry", "henry hank harry", "eugene gene", "terrence terence terry", "cynthia cindy",
+    "judith judy", "kimberly kim", "pamela pam", "victoria vicki vicky tori", "virginia ginny", "jacob jake",
+    "gabriel gabe", "theodore ted teddy", "walter walt", "wallace wally", "randall randy", "rodney rod",
+    "frances fran", "francis frank", "franklin frank", "louis lou", "kristen kristin kris", "angela angie",
+    "christine christina chris tina", "jessica jess jessie", "barbara barb", "carolyn carol", "mitchell mitch",
+    "anne ann annie", "arthur art artie", "julia julie", "suzanne susan sue suzy", "ivan van", # (Alabama House 42: Ivan Smith, "Van Smith" on the 2026 ballot)
+]
+_NICK = {}
+for _group in NICKNAMES:
+    for _w in _group.split():
+        _NICK.setdefault(_w, set()).update(_group.split())
+
+
+def given_names(name):
+    """A name's given names, lowercased: every word before the surname, and a nickname in quotes or parentheses
+    ('Carl "Bill" Roop' -> {"carl", "bill"}; 'Sabi "Doc" Kumar' -> {"sabi", "doc"}; "J. Adam Lowe" -> {"j", "adam"})."""
+    import unicodedata
+    n = unicodedata.normalize("NFKD", name or "").encode("ascii", "ignore").decode().lower()
+    n = re.sub(r"^(mr|mrs|ms|dr|rev|sen|rep|del)\.?\s+", "", n)
+    quoted = re.findall(r"[\"“”(]([a-z][a-z .'-]*)[\"“”)]", n)
+    words = [w for w in re.sub(r"[^a-z\s-]", " ", n).split() if w not in ("jr", "sr", "ii", "iii", "iv")]
+    out = set(words[:-1]) if len(words) > 1 else set()
+    for q in quoted:
+        out.update(re.sub(r"[^a-z\s]", " ", q).split())
+    return out
+
+
+def same_given(a, b):
+    """Whether two given names can be one person's: the same, a first initial ("J." and "James"), one the start of the
+    other ("Tom", "Tommy"), or nicknames (NICKNAMES: "Bill" and "William"). A name given only as initials ("H. Landry")
+    agrees with any given name."""
+    ga, gb = given_names(a), given_names(b)
+    if not ga or not gb:
+        return True
+    def one(x, y):
+        if x == y or y in _NICK.get(x, ()):
+            return True
+        if len(x) == 1 or len(y) == 1:
+            return x[0] == y[0]
+        short, long_ = sorted((x, y), key=len)
+        return len(short) >= 2 and long_.startswith(short)
+    if all(len(x) == 1 for x in ga) or all(len(y) == 1 for y in gb):
+        return True  # ("H. Landry" and "Lynn Landry": the initial can stand for a first name the other leaves out)
+    return any(one(x, y) for x in ga for y in gb)
+
+
+def same_member(a, b, emails=None):
+    """Whether the member a seat had and the one a source names for it are one person: same_person() and given names
+    that agree (same_given()), or the same last name and the same email address (`emails`: the last file's and the
+    source's, when both have one: Maine's "Walter Runte" is gerry.runte@, Hawaii's "Herbert M. Richards III" the
+    senrichards@ of "Tim Richards"). A newcomer who shares the outgoing member's last name (New Hampshire's Cheshire 8
+    in 2026: Christine Parshall after Lucius Parshall; Hillsborough 1's Tom and Tim Mannion) is someone else."""
+    if name_key(a) == name_key(b):
+        return True
+    if not same_person(a, b):
+        return False
+    x, y = ((e or "").strip().lower() for e in (emails or (None, None)))
+    return same_given(a, b) or bool(x and x == y)
+
+
 def merge(seats, before):
     """seats: {sid: {"name", "party", and any of "email", "phone", "phones", "url", "office", "position", "places"}} from
     the official source; before: the last contacts file's people. A returning member (the same seat and the same
-    person, or the same full name in another seat: a member who moved house) keeps the last file's name, key, id and
+    person by same_member(), not merely the same last name; or the same full name in another seat: a member who moved
+    house) keeps the last file's name, key, id and
     contact details where the source has none; the party is the source's."""
     by_key = {}
     for p in before.values():
@@ -58,7 +133,7 @@ def merge(seats, before):
     people = {}
     for sid, s in seats.items():
         old = before.get(sid)
-        if not (old and same_person(old.get("name", ""), s["name"])):
+        if not (old and same_member(old.get("name", ""), s["name"], (old.get("email"), s.get("email")))):
             old = by_key.get(name_key(s["name"]))
         party = PARTY.get(s.get("party"), s.get("party") or "")
         if old:

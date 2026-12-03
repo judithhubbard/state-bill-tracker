@@ -69,10 +69,15 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     have no email, phone or page until the General Court's 2027 legislators file and Members.txt list them
     (contacts.py switches back by itself, next_court()). Check the live party line and a new member's page after the
     next run.
-  - California on December 7 when the houses' sites do: confirm.
-  - states/seated.py's merge() ties a seat's newcomer to the outgoing member by last name alone (New Hampshire's
-    Cheshire 8: Christine Parshall after Lucius Parshall); NH's sitting() works around it. Checked OK, WV and TN's
-    results: every same-last-name match there is the same person (nicknames). Worth tightening merge() itself.
+  - California (Dec 7): contacts.py now writes contacts_2027.json (not 2025's) once the houses' lists name the new
+    members, and from December 7, if they still don't, from the results (states/ca/elected.py: Wikipedia and a law
+    firm's client alert, nine seats settled by later reports; 32-8 / 68-12; 30 new members with a seat contact form
+    only). On Dec 7-8 check the live party line and a new member's page; on Dec 12 check A:72 (Kluwe, 924 votes) and
+    the rest against the certified Statement of Vote (sos.ca.gov) and re-run elected.py if anything differs.
+  - states/seated.py's merge() (2026-12-03): a seat's newcomer no longer inherits the outgoing member's contacts for a
+    shared last name; given names must agree (same_member(): nicknames, initials, a quoted nickname) or the email
+    must be the same. Re-run on OK, WV, NH, TN, ID, AL, HI, ME, CA: two newcomers no longer inherit (NH Cheshire 8
+    Christine Parshall, ID 1A Jane Sauter after Mark Sauter); no returning member lost contacts. NH's workaround removed.
 
 - **In progress 2026-12-03:** New York's "Laws it changes" going live (the owner: "yes"); California's December 7
   switch and seated.merge()'s same-surname fix; Wisconsin's older-years "what" run (47096425527; restarted after the
@@ -116,8 +121,11 @@ Each item says what's left, who it waits on, and when to look again. Detail live
    since 2026-12-02 evening) gives all 76 a phone, 8 new members no page until January; "No office" in WY, ND, HI, TX
    and others is what their sources don't have. Not looked at here: MO (155 lost on its 2027 file) and PA (29).
 8. **D.C.'s and Vermont's "Where the data comes from":** done 2026-12-03 (e89c7d0).
-9. **Budget calendars for Wisconsin and Ohio, by early February** when their governors propose (the owner's order of
-   2026-12-01: after "waiting on money"), with asks by season as New York's.
+9. **Budget calendars for Wisconsin and Ohio:** built 2026-12-03 (states/wi/money.py, states/oh/money.py; each NOTES.md
+   "The money step"), live with the next publish. Left: in January 2027, check that the 2027 budget bills are found by
+   `budget()` once introduced (Wisconsin's "constituting the executive budget act", Ohio's main operating bill's title,
+   money.py's `MAIN`), that Wisconsin's 2025-26 joins the measured sessions, and that contacts name the new Finance
+   chairs (Wisconsin's Assembly co-chair comes from contacts.py's "Co-Chair" since 2026-12-03).
 10. **Older years' runs to start again on GitHub** (states/LIGHT.md, "The per-bill `what` runs, checked 2026-12-02
     evening"): Wisconsin 2021 (still missing on the live issue pages: `nodata` lists wi for 2021-22), Wisconsin 2017 and
     2019 (`what=true`), New Hampshire 2016 and 2018-22
@@ -140,13 +148,16 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     "api" pages; robots.txt's disallowed paths can name one), and ask the legislature when one is barred.
 13. **The odds chart's headline** can drop its "In 2023-24" qualifier for Nebraska, Virginia and Michigan once the third
     ending reads light sessions' `partOf` (build_data.py's outcomes() already counts it).
-14. **The coverage chart** (claude.ai/artifact/2zaBRMjgXLDch13k6ghsWR): AK, MA, MI, MT and RI's amendments read "Not
-    tracked" but are tracked (none sent to voters in 2023-26): say "none sent"; add 2026-12-02's work to its Progress list.
+14. **The coverage chart** (claude.ai/artifact/2zaBRMjgXLDch13k6ghsWR): done 2026-12-03 (version 14), remeasured from
+    the publish of 11:16 UTC: AK, MA, MI, MT, RI "None sent"; new columns for testimony links, "What changed in each
+    version" and members seated after the 2026 election; "Budget step" is now "Money step"; Dec 2-3 work in "Since Nov
+    22". Cells marked "Coming" or "next publish" (money step for OR/NE/UT/TX, DC's committee votes, AL/WV/NH/OK Senate
+    seated, DE/MS/UT contacts, NE's veto letters) to update once that publish is live.
 15. **From the review of New York's LRS** (2026-12-02; "the owner doesn't use it": a paid subscription of the Legislative
     Bill Drafting Commission, possibly with republishing limits; the site's free sources cover what it tracks). Topics to
     explore: (2) does nyassembly.gov publish the Assembly's floor calendars openly (better than the Rules-agenda
     estimate)?; (3) statutes: link a bill to the law sections it changes (the Senate API serves the consolidated laws
-    free); (4) speed: how soon a status change appears in the Senate API vs. LRS's description of its updates (only if a
+    free; on the site since 2026-12-03, notes/statute-links.md; later: "bills that change this law"); (4) speed: how soon a status change appears in the Senate API vs. LRS's description of its updates (only if a
     public way to check exists); (5) bills before 2015: low value, not planned. ((1) is "What changed", in progress.)
 16. **Omnibus bills, the rest** (docs/features.md "Acting on omnibus bills"): read each other state's LOOK line "laws that
     took in 5 or more bills" before turning on `omnibusAsks` (WV's are agency-rule bundles); omnibus rules for states with
@@ -164,18 +175,37 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     routes drawn as one passage."
 
 18. **From the review of other trackers and legislatures' own sites (2026-12-02; found missing from this list
-    2026-12-03).** Done: testimony/comment links (12 states), phone scripts, "What changed" (NY). Left, ranked by value:
+    2026-12-03).** Done: testimony/comment links (12 states), phone scripts, "What changed" (NY). Left, ranked by value ((a) and (b) started 2026-12-03, the owner's yes):
     (a) **Hearing video links and calendar files:** most legislatures publish a livestream or archive link per meeting
     (read per state like agendas); an .ics file per hearing, per watchlist and per committee from the agenda data
     (easy). (b) **Fiscal notes:** link each bill's fiscal note (or quote its headline cost) where the state publishes
     them (TX, OR, WA, CO, NE, UT, and others). (c) **Email or text alerts for one bill** ("tell me when SB 12 moves"),
-    as legislatures (Texas's MyTLO, nysenate.gov's My Bills), Congress.gov and GovTrack offer: needs a store of
-    subscriptions and a sender (the owner's decision: cost, privacy, no-account design), or a per-watchlist RSS/email
-    digest from the existing status pieces. (d) **"What changed" beyond New York:** California next (its versions are in
+    as legislatures (Texas's MyTLO, nysenate.gov's My Bills), Congress.gov and GovTrack offer: the owner, 2026-12-03: "I do want them in
+    the future, but it is a bigger discussion - not just one bill - and we'll need to think carefully about design and
+    how to host." Prepare options for that discussion; don't build yet. (d) **"What changed" beyond New York:** California next (its versions are in
     the daily zip), then NJ/IL from the legislatures' own amendment statements. (e) **Watchlist on more than one
     device** (none by design; the shared-list path covers part). (f) **Public tallies of positions** where a
     legislature publishes them (NV's Opinion Poll reports, the NY Senate's aye/nay, VA House and TX House comment
     compilations). Not planned: keyword alerts (the owner chose issues only), lobbyist-only features.
+
+19. **From the coverage chart's gaps (remeasured 2026-12-03, claude.ai/artifact/2zaBRMjgXLDch13k6ghsWR), not yet
+    planned elsewhere:** (a) **Money step in more states** (41 have none; WI and OH are being built): next by population
+    and how much a budget decides bills' fates: Pennsylvania, Illinois, Georgia, North Carolina, Michigan, New Jersey,
+    Massachusetts, Arizona, Tennessee, Maryland, Minnesota, Colorado; measure each state's money-committee routing first.
+    (b) **Testimony links, the rest** (40 states none): states whose forms need a hearing's id (IL, SD, MA, DC: read the
+    ids from the hearing pages if allowed), Colorado (JavaScript page: look for its data service), Idaho (committee
+    codes), Iowa (meeting ids), Connecticut and Michigan (unreachable here: try from GitHub); and for email-only states
+    (MN House, KS, NJ, RI, VT, DE, NM, WI) show the committee's address from the hearing notice with the same tip.
+    (c) **Voters' results for the last 7 states:** MD, MS, NV, NJ, PA, TN, WY (certified results; quick).
+    (d) **"What it does" where it's partial:** Georgia 50% (1,120 bills have only the official title: the Daily
+    Report covers only bills that moved; try the bill texts' opening, as Arkansas), Arizona 33% (bill texts filling to
+    mid-January), Alaska 77%, Alabama 88%; Mississippi none (no summaries published: bill-text openings as Arkansas?).
+    (e) **"Passed in different versions" unmarked** in Alabama, Arkansas, Connecticut (and others the chart shows "No"):
+    read each state's concurrence/conference lines. (f) **Photos** where under 90%: Colorado 70%, Delaware 69% (new
+    members), Connecticut 79%, Hawaii 87%, Arkansas 90%: the legislatures' own member pages, then Wikidata (approved).
+    (g) **Committee agendas, Georgia's Senate** (only in a gated API: ask for access?). (h) **Became law inside a
+    bigger bill** is "Not recorded" in most states: look for each state's own record of it (as California's text
+    comparison).
 
 ### Waiting on a date
 - **DC's committee votes (built 2026-12-02, states/dc/reports.py; not yet on main when written):** after the branch is

@@ -165,6 +165,13 @@ def check(state):
         if tests:
             say(state, "FAIL", f"{s}: {len(tests)} test entries shown as bills, e.g. {tests[:4]}")
     check_twins(state, loaded)
+    # The law sections bills change (states/<st>/law_refs.py, New York's "Laws it changes", 2026-12-03): how many law
+    # codes read whole, how many sections have a heading, and an added section that reuses an existing number
+    # (docs/data-traps.md). The newest session: the headings are the laws as they read now.
+    if os.path.exists(os.path.join(HERE, "states", state, "law_refs.py")):
+        s = max(loaded)
+        for level, msg in importlib.import_module(f"states.{state}.law_refs").checks(loaded[s]):
+            say(state, level, f"{s}: {msg}")
     # A converter's own checks of its sources (Arizona: apps.azleg.gov's codes, and its stages beside Open States').
     for level, msg in (getattr(C, "source_checks", None) or (lambda _: []))(loaded):
         say(state, level, msg)
