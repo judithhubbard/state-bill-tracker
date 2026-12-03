@@ -1,9 +1,10 @@
 {
  "2023:SB428": {
   "referred": true,
-  "result": "scheduled",
   "election": "2024-11-05",
-  "source": "https://leg.state.nv.us/Division/Research/Content/items/ballot-questions-2024",
-  "note": "Question 5 (2024), exempting diapers from the sales tax (Chapter 425, Statutes of Nevada 2023). Reported approved, 68.5% yes; the certified canvass is on the Secretary of State's site, which blocks automated reading: enter the result from it by hand"
+  "result": "approved",
+  "yes": 68.5,
+  "source": "https://tax.nv.gov/wp-content/uploads/2024/12/Department-of-Taxation-Diaper-Exemption.pdf",
+  "note": "Question 5 (2024), exempting diapers from the sales tax (Chapter 425, Statutes of Nevada 2023): yes 942,828, no 433,583, as certified (reported by Ballotpedia; the Secretary of State's results site blocks automated reading). The Department of Taxation's notice confirms voters approved it, in effect from January 1, 2025. Read 2026-12-03."
  }
 }
