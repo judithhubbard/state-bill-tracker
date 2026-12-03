@@ -172,14 +172,21 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     estimate)?; (3) statutes: link a bill to the law sections it changes (the Senate API serves the consolidated laws
     free; on the site since 2026-12-03, notes/statute-links.md; later: "bills that change this law"); (4) speed: how soon a status change appears in the Senate API vs. LRS's description of its updates (only if a
     public way to check exists); (5) bills before 2015: low value, not planned. ((1) is "What changed", in progress.)
-16. **Omnibus bills, the rest** (docs/features.md "Acting on omnibus bills"): read each other state's LOOK line "laws that
-    took in 5 or more bills" before turning on `omnibusAsks` (WV's are agency-rule bundles); omnibus rules for states with
-    none yet (DE, HI, IA, ID and others: read their budget titles); a dead bill's text inside a same-session law's text
-    (Minnesota's statute pages list each section's session-law chapter, cheap there); Minnesota's special-session
-    summaries cite nothing; a summary of a version other than the law's year is skipped (SF 2511 of 2026 from a 2025
-    summary); bills marked only by a law's list, a summary or PART_OF have no day, so no news; a summary saying a bill
-    went into one that isn't a law isn't read. Congress and New York have no asks: their records don't say which bills
-    went into the NDAA or the budget.
+16. **Omnibus bills, the rest** (docs/features.md "Acting on omnibus bills"). Done 2026-12-03: Missouri (combined bills'
+    "Combined into" lines and the Senate's summaries of truly agreed bills: 31, 97, 28 bills in 2024-26), Kansas (the
+    supplemental note on a law that didn't go to conference: 12 in 2025-26), Minnesota's worded source lists; Maine's
+    budgets marked omnibus, Idaho has none (one appropriation per agency). Asks (`omnibusAsks`) stay MN and NE only:
+    Missouri's bills are added on the floor and in conference, not by one committee (states/mo/NOTES.md); Kansas's a few a
+    session; WV's are agency-rule bundles; VA, DC, NM, CT committee merges of a few. Searched every state's history lines and
+    summaries (2026-12-03) for "contents/provisions/language of", "combined/merged into", "identical to": nothing else
+    official (Massachusetts's "Accompanied a new draft" bills are already one record with the draft). Left: Kansas's laws
+    that went to conference (26 more bills named in their notes) need the conference committee report briefs (the CCR
+    PDFs answer a Cloudflare check here: try from GitHub); Missouri's House laws (the House's summaries don't name what
+    they match); a dead bill's text inside a same-session law's text (Minnesota: needs the bills' texts, as California's);
+    Minnesota's special-session summaries cite nothing; a summary of a version other than the law's year is skipped (SF
+    2511 of 2026); bills marked only by a law's list, a summary or PART_OF have no day, so no news (giving them the law's
+    day as news is a page change: ask the owner); a summary saying a bill went into one that isn't a law isn't read.
+    Congress and New York have no asks: their records don't say which bills went into the NDAA or the budget.
 17. **Small ones:** data_check LOOK lines not yet looked into (finished sessions' bills whose history predates the session:
     GA HB 2 and HB 10 of 2023, NH HB 333 of 2024, TN SB 6 of 2023); notes/from-albany-2026-11-12.md (items 1-3 done) sits
     uncommitted in the main checkout; reconcile the 87 LegiScan queries counted on the owner's computer (58 on 2026-11-30,
@@ -274,8 +281,9 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     have them (crawl-delay 30, ~46 pages: a slow roster); New Hampshire's gc.nh.gov doesn't answer from GitHub; North
     Dakota's, Nevada's and Hawaii's new members have no photo posted yet (January); Maine's 14 new senators.
     (g) **Committee agendas, Georgia's Senate** (only in a gated API: ask for access?). (h) **Became law inside a
-    bigger bill** is "Not recorded" in most states: look for each state's own record of it (as California's text
-    comparison).
+    bigger bill** is "Not recorded" in most states: searched every state's records on 2026-12-03 (item 16): Missouri and
+    Kansas now have it; elsewhere the records don't say (Massachusetts's folded bills are one record with the new draft:
+    the chart could say so). Next would be text comparisons as California's (needs each state's bill texts).
 
 ### Waiting on a date
 - **About 2026-12-08: Maryland's and Tennessee's November 2026 amendments, certified.** Maryland: the State Board of

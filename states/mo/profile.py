@@ -183,3 +183,11 @@ TRENDS = [
     ("rise", "Immigration", r"immigra|illegal aliens?|unauthorized aliens?|unlawful aliens?|aliens? unlawfully|unlawfully present|undocumented (?:immigrant|alien|person|individual|worker|resident)|noncitizen|\baliens\b", True),
 ]
 WORDING = []
+
+
+def part_of_cited(session):
+    """Bills the Senate's summary of a truly agreed Senate bill calls identical to one of its provisions, whole ("This
+    provision is identical to HB 141 (2025)"): states/mo/folded.py (2026-12-03), read by states/part_of.py's fixed_for()."""
+    from states.mo import folded
+    folder = os.path.join(DATA, str(session))
+    return folded.part_of_cited(folder, session) if os.path.isdir(os.path.join(folder, "senate", "bills")) else {}

@@ -199,5 +199,12 @@ const STATE = {
     "Appropriations": "Writes the Senate's version of the budget bills.",
   },
   moneyCommittees: { S: "Appropriations", H: "Budget" },
+  // How's "Omnibus bills" (tracker.html's omnibusTab(); 2026-12-03). No asks to a committee's chair (omnibusAsks): bills
+  // are added on the floor, in the other house's substitute and in conference, not by one committee (SB 348 of 2025 took
+  // in 41 bills, 33 of them House bills its Senate committee never heard; build_data.py's omnibus_comms() finds a
+  // committee with 5 or more
+  // only three times in 2024-26, each a different one, none in 2026).
+  omnibusHow: `<p>Missouri passes much of its work in a few large bills. As a bill moves, the other house's committee or the full Senate often swaps in a substitute that adds the text of other bills on the same subject, and conference committees add more, so many bills become law without a vote of their own.</p>
+    <p><b>Who decides what goes in:</b> the committee or the senators who write each substitute, then the two houses' conferees; each house votes on the whole bill. The governor signs or vetoes the whole bill (items only in the budget bills).</p>`,
   secondCommittee: "House bills voted out of a standing committee go to a Rules committee; bills that cost money go to Fiscal Review (House) or Fiscal Oversight (Senate).",
 };

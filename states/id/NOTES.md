@@ -155,3 +155,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 ## Speaking up at a hearing (2026-12-03)
 
 The bill panel links the committee page's Testimony Registration tab (#hcode-tab-style2testimony-registration-remote-in-person), by code from the saved committee pages (convert.py's testimony_codes(): only pages with that tab; in 2026 none on HAGR, HAPP, HREV, HTRA, HWAY, JFAC, SFIN). Idaho residents; for or against without speaking, or in person, phone, Zoom or written.
+
+**No budget or omnibus bill (2026-12-03, notes/todo.md item 16):** Idaho has no general appropriations bill: the Joint
+Finance-Appropriations Committee writes one bill per agency ("Appropriation, Health and Welfare, medicaid, additional"),
+its "maintenance" bill for a few large agencies and trailers ("Appropriation, OITS, trailer"), and policy bills aren't
+bundled. So states/omnibus.py marks none, on purpose, and no bill is marked as having become law inside another.

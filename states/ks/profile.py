@@ -129,3 +129,10 @@ TRENDS = [
     ("spike", "Income tax rates and deductions", r"income tax rate|standard deduction|social security benefits|personal exemption|normal tax", True),
 ]
 WORDING = []
+
+
+def part_of_cited(session):
+    """Bills the Legislative Research Department's supplemental note on a law says a committee put into it ("inserted the
+    contents of SB 234 into HB 2313"): states/ks/folded.py (2026-12-03), read by states/part_of.py's fixed_for()."""
+    from states.ks import folded
+    return folded.part_of_cited(os.path.join(DATA, str(session)))

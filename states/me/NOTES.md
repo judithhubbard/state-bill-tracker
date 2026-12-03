@@ -214,3 +214,10 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   still show the 132nd's senators) and a few House members with no photo yet.
 
 - **Laws referred to the voters (2026-12-03; states/referred.py, docs/features.md):** the 2024 bond questions LD 416 (Question 2), LD 912 (3), LD 1156 (4) and LD 86 (Question 5, the former flag, rejected: law without signature with a referendum clause) are marked, from the Secretary of State's final tabulation as kept by the Law Library; the 132nd Legislature sent no bond (the agriculture bond failed the House's two-thirds on 2026-03-31).
+
+**Budget bills (2026-12-03, states/omnibus.py's `STATE["me"]`):** the General Fund budgets are marked "Omnibus bill": the
+biennial "Making Unified Appropriations and Allocations from the General Fund ..." (LD 258 of 2023, LD 210 of 2025), its
+supplementals (LD 206, LD 2214 of 2023-24; LD 209, LD 2212 of 2025-26) and the baseline budget "Making Certain
+Appropriations and Allocations and Changing Certain Provisions of Law Necessary to the Proper Operations of State
+Government" (LD 424, LD 609; their "Certain Supplemental" twins LD 423, LD 608 died); not the Highway Fund's (LD 2229).
+Bills that became law inside them: Maine's records don't say (no line, no summary names one), so none are marked.
