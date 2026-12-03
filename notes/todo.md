@@ -156,6 +156,20 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     ballot results (2026-11-30), not yet looked at: "Delaware's explainer says 'the Legislature'; CT and HI's alternative
     routes drawn as one passage."
 
+18. **From the review of other trackers and legislatures' own sites (2026-12-02; found missing from this list
+    2026-12-03).** Done: testimony/comment links (12 states), phone scripts, "What changed" (NY). Left, ranked by value:
+    (a) **Hearing video links and calendar files:** most legislatures publish a livestream or archive link per meeting
+    (read per state like agendas); an .ics file per hearing, per watchlist and per committee from the agenda data
+    (easy). (b) **Fiscal notes:** link each bill's fiscal note (or quote its headline cost) where the state publishes
+    them (TX, OR, WA, CO, NE, UT, and others). (c) **Email or text alerts for one bill** ("tell me when SB 12 moves"),
+    as legislatures (Texas's MyTLO, nysenate.gov's My Bills), Congress.gov and GovTrack offer: needs a store of
+    subscriptions and a sender (the owner's decision: cost, privacy, no-account design), or a per-watchlist RSS/email
+    digest from the existing status pieces. (d) **"What changed" beyond New York:** California next (its versions are in
+    the daily zip), then NJ/IL from the legislatures' own amendment statements. (e) **Watchlist on more than one
+    device** (none by design; the shared-list path covers part). (f) **Public tallies of positions** where a
+    legislature publishes them (NV's Opinion Poll reports, the NY Senate's aye/nay, VA House and TX House comment
+    compilations). Not planned: keyword alerts (the owner chose issues only), lobbyist-only features.
+
 ### Waiting on a date
 - **DC's committee votes (built 2026-12-02, states/dc/reports.py; not yet on main when written):** after the branch is
   merged and a few download runs have read the reports (about 6 minutes a run, newest first; a few hundred reports a
