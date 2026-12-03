@@ -282,6 +282,63 @@ def agendas():
           f"{read} PDFs read now" + (f", {left} left for later runs" if left > 0 else ""), flush=True)
 
 
+def archived_rows(page):
+    """/archivedmeetings/ -> [["2026-02-17", "House Education", "2026021012"], ...]: each row's description ("02/17/2026 -
+    House Education") and its video's eventID (the Legislature's own player, /videoplayer/?eventID=...)."""
+    out = []
+    for desc, ev in re.findall(r"<tr[^>]*><td>(.*?)</td>.*?/videoplayer/\?eventID=(\d+)", page, re.S):
+        m = re.match(r"\s*(\d\d)/(\d\d)/(\d{4}) - (.+)", html.unescape(re.sub(r"<[^>]+>", "", desc)))
+        if m:
+            out.append([f"{m[3]}-{m[1]}-{m[2]}", " ".join(m[4].split()), ev])
+    return out
+
+
+def videos():
+    """Recordings of committee meetings (2026-12-03: the bills' "Video" links). Once a day, /archivedmeetings/ (robots.txt
+    allows it; one request at the crawl delay): its default view lists the 50 newest recordings, enough for a day of
+    meetings; kept, added to, in data/az/azleg/videos.json {"rows": [[day, name, eventID], ...], "read": day}. And the
+    meetings whose agenda listed each bill (agendas.json, yesterday on), kept once past in data/az/<year>/met.json
+    {bill: [["House Education", "2026-02-17T14:00:00"], ...]} (agenda PDFs' texts are dropped after 60 days, so this
+    keeps them). convert.py's videos() ties the two by committee and day."""
+    today = date.today().isoformat()
+    for y in (int(today[:4]) - 1, int(today[:4])):
+        ydir = os.path.join(os.path.dirname(DATA), str(y))
+        try:
+            ag = json.load(open(os.path.join(ydir, "agendas.json")))
+        except (OSError, ValueError):
+            continue
+        path = os.path.join(ydir, "met.json")
+        try:
+            met = json.load(open(path))
+        except (OSError, ValueError):
+            met = {}
+        for bill, meets in ag.items():
+            for name, when in [m[:2] for m in meets]:
+                if when[:10] < today and [name, when] not in met.setdefault(bill, []):
+                    met[bill].append([name, when])
+        json.dump({k: v for k, v in met.items() if v}, open(path + ".tmp", "w"), ensure_ascii=False)
+        os.replace(path + ".tmp", path)
+    path = os.path.join(DATA, "videos.json")
+    try:
+        have = json.load(open(path))
+    except (OSError, ValueError):
+        have = {}
+    if have.get("read") == today:
+        return
+    page = get("/archivedmeetings/")
+    rows = archived_rows(page or "")
+    if not rows:
+        print("azleg.gov: archived meetings unreadable; kept the last list", flush=True)
+        return
+    got = {r[2]: r for r in have.get("rows") or []}
+    new = sum(1 for r in rows if r[2] not in got)
+    got.update({r[2]: r for r in rows})
+    json.dump({"rows": sorted(got.values()), "read": today}, open(path + ".tmp", "w"), ensure_ascii=False)
+    os.replace(path + ".tmp", path)
+    print(f"azleg.gov: archived meetings: {new} new, {len(got)} kept" + (" (the 50 shown are all new: some may have been"
+          " missed)" if new == len(rows) and have.get("rows") else ""), flush=True)
+
+
 def get_bytes(path):
     """A file's bytes at the crawl delay; None when it can't be read (MISSING_LETTER for a 404)."""
     wait = _last[0] + DELAY - time.time()
@@ -472,6 +529,10 @@ def main():
         agendas()
     except Exception as e:  # never breaks the run
         print(f"azleg.gov: agendas failed ({type(e).__name__}); kept the last files", flush=True)
+    try:  # meeting recordings, once a day (videos())
+        videos()
+    except Exception as e:  # never breaks the run
+        print(f"azleg.gov: archived meetings failed ({type(e).__name__}); kept the last list", flush=True)
     for body in ("H", "S"):
         keep(f"roster_{body}", f"/memberroster/?body={body}")
     listing = keep("standing_committees", "/standing-committees/")
