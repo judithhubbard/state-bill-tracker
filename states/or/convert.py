@@ -486,7 +486,7 @@ def twins(session, recs, index, measures):
     return TW.same_words("or", session, recs, index, texts, check=lambda h, s: keys.get(h) == keys.get(s))
 
 
-def committee_codes(session):
+def testimony_codes(session):
     """Committee name as agendas() writes it ("House Judiciary") -> code ("HJUD"): the written testimony form's address,
     olis.oregonlegislature.gov/liz/<session>R1/Testimony/<code> (profile.js's testify)."""
     out = {}

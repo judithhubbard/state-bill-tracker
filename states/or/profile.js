@@ -76,7 +76,7 @@ const STATE = {
   }),
   // The bill panel's "Or send testimony" row (tracker.html's testifyRow()): OLIS's written
   // testimony form for the committee (liz/<session>R1/Testimony/<code>; DATA.commCodes from convert.py's
-  // committee_codes(); checked 2026-12-02: taken until 48 hours after the meeting starts, posted publicly with name and city).
+  // testimony_codes(); checked 2026-12-02: taken until 48 hours after the meeting starts, posted publicly with name and city).
   testify: {
     head: (day) => `Or send testimony for the ${day} hearing`,
     desc: "Send written testimony, until 48 hours after it starts.",

@@ -3567,8 +3567,8 @@ def compute(prev=None):
                     data["moneyRoute"] = data["moneyFacts"].pop("route")
             # Committees' own codes, by the name agendas give them ("House Judiciary": "HJUD"), where a state's testimony
             # form is addressed by one (Oregon, Virginia's House: the profile's testify.url(), tracker.html's testifyRow()).
-            if hasattr(C, "committee_codes"):
-                data["commCodes"] = C.committee_codes(session)
+            if hasattr(C, "testimony_codes"):
+                data["commCodes"] = C.testimony_codes(session)
             # What each amendment changed (states/<st>/version_diffs.py, New York since 2026-12-02): a line per print in
             # each bill's shard, the details in the diff pieces (split_payload()); public pages only (the Claude copies
             # would carry every bill's details).

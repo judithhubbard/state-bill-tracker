@@ -117,7 +117,7 @@ const STATE = {
   // "Where you live" picks a county or city; a split one can look up the address on the Legislature's site.
   // The bill panel's "Or comment" row (tracker.html's testifyRow()): the House's written
   // comment form for the committee (hodspeak.house.virginia.gov/committees/H11/bill_feedback; DATA.commCodes from
-  // convert.py's committee_codes(); checked 2026-12-02: pick bills, name and locality, up to 3,500 characters or a PDF).
+  // convert.py's testimony_codes(); checked 2026-12-02: pick bills, name and locality, up to 3,500 characters or a PDF).
   // The Senate takes comments by email.
   testify: {
     houses: ["H"],

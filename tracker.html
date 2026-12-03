@@ -4670,7 +4670,7 @@ function whereRow() {
 // STATE.testify: {head(day) the row's words, desc, tip, button, url(b, v, meet, code) (null: no link for this one),
 // houses (only these houses' committees), opens(when) / closes(when) (naive local ISO times; closes defaults to the
 // meeting's start, or the day's end for a meeting with no time)}. code: the committee's code where the build has it
-// (DATA.commCodes, from the converter's committee_codes()).
+// (DATA.commCodes, from the converter's testimony_codes()).
 function testifyRow(b, h, v, meet) {
   const T = STATE.testify;
   if (!T || !meet?.when || (T.houses && !T.houses.includes(h))) return null;
