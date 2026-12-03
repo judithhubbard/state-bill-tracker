@@ -108,3 +108,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   "listed" for the day; second consideration is left out. Not measured here (the local copy predates the one calendar
   read, November 17, 2026: 17 such bills); the survey's Archive copy of December 8, 2025 had 6 of 19 on third
   consideration passed that day.
+
+- **Voters' results (2026-12-03):** none: no amendment passed both houses in 2023-24 or 2025-26 (each needs two
+  sessions in a row before the voters), so no question went to a ballot from the sessions shown (the 2021 primary's
+  four questions came from 2019-20 and 2021 passages, sessions the site doesn't show).

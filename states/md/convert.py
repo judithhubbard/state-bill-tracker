@@ -40,6 +40,20 @@ def text(x):
     return re.sub(r"\s+", " ", x or "").strip()
 
 
+def source_checks(loaded):
+    """For test/data_check.py: every bill the bill list flags ConstitutionalAmendment that got a chapter is shown as an
+    amendment (stage 3, "const"), never as a law: one that also changes statutes is "Approved by the Governor, ...,
+    enactment subject to constitutional referendum" (HB 604 and HB 2100 of 2026 read as laws until 2026-12-03)."""
+    out = []
+    for s, recs in sorted(loaded.items()):
+        shown = {n: r for r in recs for v in r["vers"] for n in [v["p"]]}
+        bad = [number(b["BillNumber"]) for b in load(s) if b.get("ConstitutionalAmendment") and b.get("ChapterNumber")
+               and (r := shown.get(number(b["BillNumber"]))) and (r["stage"] != 3 or "const" not in r["topics"])]
+        if bad:
+            out.append(("FAIL", f"{s}: {len(bad)} constitutional amendments with a chapter not shown as going to the voters, e.g. {bad[:4]}"))
+    return out
+
+
 def load(session):
     return [b for b in json.load(open(os.path.join(P.DATA, f"legislation_{session}RS.json"))) if b["BillNumber"][:2] in ("HB", "SB")]
 
@@ -534,8 +548,11 @@ def load_session(session):
                 t = "Became law without the governor's signature"
             gov_steps.append((d, GOV_HOUSE.get(h, "G"), t.strip()))
         signed_day = veto_day = ""
-        # A constitutional amendment gets a chapter number but goes to the voters, not the governor.
-        amendment = b.get("ConstitutionalAmendment") and not status.startswith("Approved by the Governor")
+        # A constitutional amendment gets a chapter number but goes to the voters, not the governor. One that also changes
+        # statutes is signed too, its enactment still "subject to constitutional referendum" (2026-12-03: HB 604 / SB 28
+        # and HB 2100 of 2026, Questions 1 and 3 of November 2026, had read as laws).
+        amendment = b.get("ConstitutionalAmendment") and (not status.startswith("Approved by the Governor")
+                                                          or "subject to constitutional referendum" in status)
         if amendment and chapter:
             stage, chapter = 3, None
             steps.append(("", "S", "Goes to the voters at the next general election"))

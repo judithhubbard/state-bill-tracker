@@ -186,7 +186,12 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     ids from the hearing pages if allowed), Colorado (JavaScript page: look for its data service), Idaho (committee
     codes), Iowa (meeting ids), Connecticut and Michigan (unreachable here: try from GitHub); and for email-only states
     (MN House, KS, NJ, RI, VT, DE, NM, WI) show the committee's address from the hearing notice with the same tip.
-    (c) **Voters' results for the last 7 states:** MD, MS, NV, NJ, PA, TN, WY (certified results; quick).
+    (c) **Voters' results for the last 7 states (done 2026-12-03, but for November 2026's certified figures):** New
+    Jersey's six amendments of 2018-21 entered from the Division of Elections' official lists; Mississippi, Nevada,
+    Pennsylvania and Wyoming sent nothing to the voters from the sessions shown (each NOTES.md); Maryland's three and
+    Tennessee's three November 2026 amendments wait for certification (below). Two referred laws aren't marked as sent
+    to the voters, so they show no result: Nevada's SB 428 of 2023 (2024 Question 5, diapers) and New Jersey's 2018
+    school bond act (S 2293): mark referred laws `ballot` as Colorado does? (owner's call).
     (d) **"What it does" where it's partial:** Georgia 50% (1,120 bills have only the official title: the Daily
     Report covers only bills that moved; try the bill texts' opening, as Arkansas), Arizona 33% (bill texts filling to
     mid-January), Alaska 77%, Alabama 88%; Mississippi none (no summaries published: bill-text openings as Arkansas?).
@@ -198,6 +203,11 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     comparison).
 
 ### Waiting on a date
+- **About 2026-12-08: Maryland's and Tennessee's November 2026 amendments, certified.** Maryland: the State Board of
+  Canvassers certifies within 35 days (elections.maryland.gov's results pages read "Unofficial" until then): enter
+  Questions 1-3 as "2026:HB604", "2026:SB933", "2026:HB2100" in states/md/ballot_results.json. Tennessee: the
+  State Election Commission's certification (December; sos.tn.gov refuses automated reading, so read it by hand or
+  find another official copy): "2025:SJR1", "2025:SJR9", "2025:SJR25" (states/md/NOTES.md, states/tn/NOTES.md).
 - **DC's committee votes (built 2026-12-02, states/dc/reports.py; not yet on main when written):** after the branch is
   merged and a few download runs have read the reports (about 6 minutes a run, newest first; a few hundred reports a
   period), run `PYTHONPATH=. python3 states/dc/convert.py` on a copy of the job's data and read the "reports' votes" counts: reports

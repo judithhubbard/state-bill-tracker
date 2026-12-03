@@ -71,3 +71,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
     SF 40 of 2024 ("or employee"), HB 206 / SF 125 of 2024, HB 215 / SF 184 of 2025 ("or by"), HB 289 / SF 89 of 2025
     (effective 2026 or 2025), HB 94 / SF 108 of 2026; and three ARPA bills of 2024 with one Senate file (HB 217 is SF 132's
     copy; HB 118 and HB 191 differ). 2023's possible twins are read on GitHub's runs.
+
+- **Voters' results (2026-12-03):** none: no joint resolution passed both houses in 2024-26, and the Secretary of
+  State's 2026 statewide ballot propositions list only an initiative (Proposition 1, property tax). The 2024 ballot's
+  Amendment A (residential property class) came from the 2023 session, which the site doesn't show.

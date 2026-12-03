@@ -178,3 +178,6 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   of 2015, Tallahatchie County's recreation center). A redo through the converter would pair the rest (states/LIGHT.md).
 
 - **Bills about one place (2026-12-01, states/places.py):** Mississippi is in `LOOSE_STATES` ("Hattiesburg Convention Commission", "Greenwood Utilities Commission"), and the titles' typos "Chicksaw", "Lincolon", "Grenda" are aliases: 7 more of 2024-26, all read.
+
+- **Voters' results (2026-12-03):** none: no constitutional amendment passed both houses in 2024-26 (above), so the
+  Legislature sent nothing to the voters in the sessions shown.
