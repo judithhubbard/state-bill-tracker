@@ -187,9 +187,13 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
     numbers, HB 1-20 or HB 2002-2020) in each new year's folder with only the governor's spending restrictions ("Message
     Received from the Governor, pursuant to Article IV, Section 27", dated before the session); read as bills they'd be a
     dozen stray records, or vetoes. The check LOOKs at bills in a finished session whose whole history comes before the
-    session's first year (MO's few left are bills prefiled and withdrawn before January; on 2026-11-13 it also lists
-    VA 2025's 374 bills continued from 2024 and SC 2023's 510 bills prefiled in December 2022, expected, and GA HB 2 and HB 10
-    of 2023, NH HB 333 of 2024, TN SB 6 of 2023, not looked into).
+    session's first year. Looked into 2026-12-03, all expected and now left out of the line: bills prefiled before the
+    session (the first line says "Prefiled" or "Filed for introduction") and never introduced or withdrawn (MO's dozen a
+    year, TN SB 6 of 2023, GA HB 2 and HB 10 of 2023, whose official records hold only "House Prefiled", SC 2023's 500
+    prefiled and referred in December 2022 that never moved), and bills carried over ("Continued to 2025", VA 2025's 354;
+    "Retained in Committee", NH HB 333 of 2024, whose official docket ends with the committee's report of November 2023).
+    What's left was a real slip: WV's SB 746 of 2023, "S To Finance 03/01/03" in the Legislature's own history between
+    rows dated 03/01/23 (`parse()` now gives a row years from its session the session's year).
   - A law number on the wrong bill: WV's HB 4756 of 2026, never out of committee, carries HB 4755's "Chapter 104, Acts" line,
     and the completed list's chapter column has its own slips (SB 75 of 2025: 226 there, 220 in its history). A chapter
     never makes a law by itself: decide laws from the governor's actions and lists, and keep a chapter only on a law. The

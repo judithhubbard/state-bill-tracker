@@ -625,8 +625,18 @@ def check(state):
         if s + years - 1 < _dt.date.today().year:
             before = [r["nums"][0] for r in recs if all(str(d)[:4].isdigit() and int(str(d)[:4]) < s for v in r["vers"] for d, _ in v["actions"] if d)
                       and any(d for v in r["vers"] for d, _ in v["actions"])]
-            if before:
-                say(state, "LOOK", f"{s}: {len(before)} bills whose whole history comes before the session (left over from an earlier one?), e.g. {before[:4]}")
+            # Expected (2026-12-03): bills prefiled in the six months before the session (the first line says so) and never
+            # introduced, or withdrawn
+            # before it (MO's, TN SB 6 of 2023, GA HB 2 and HB 10 of 2023, SC 2023's 500 prefiled and referred in
+            # December 2022), and bills carried over from the year before (VA's "Continued to 2025", NH's "Retained in
+            # Committee": NH HB 333 of 2024, whose official docket ends with the committee's report of November 2023).
+            hist = {r["nums"][0]: [(str(d), t) for v in r["vers"] for d, t in v["actions"] if d] for r in recs}
+            carried_over = re.compile(r"Continued to|Retained in Committee|Rereferred to Committee|Carried over", re.I)
+            expected = [n for n in before if any(carried_over.search(t) for _, t in hist[n])
+                        or min(hist[n])[0] >= f"{s - 1}-07-01" and re.search(r"prefile|filed for introduction", min(hist[n])[1], re.I)]
+            odd = [n for n in before if n not in expected]
+            if odd:
+                say(state, "LOOK", f"{s}: {len(odd)} bills whose whole history comes before the session (left over from an earlier one?), e.g. {odd[:4]}")
         after = [r["nums"][0] for r in recs for v in r["vers"] for i, (d, t) in enumerate(v["actions"])
                  if t == "DELIVERED TO GOVERNOR" and any(d2 == d and re.match(r"PASSED|PLACED ON FLOOR|REFERRED", t2) for d2, t2 in v["actions"][i + 1:])]
         if after:
