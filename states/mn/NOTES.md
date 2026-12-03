@@ -139,6 +139,15 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   of Laws 2023 ch. 52, Laws 2024 ch. 114 and Laws 2025 ch. 35 (three pages read once, 2026-11-30): 19 of 20 sampled
   provisions there; earlier, H.F. 1376's reward fund and H.F. 750's license suspension weren't found (a conference can
   drop a provision the House's engrossment had).
+  **More wording (2026-12-03):** the Senate's summaries also list sources in words ("This article includes provisions from
+  S.F. 828 (Boldon), S.F. 1915 (Boldon), ...", "This section incorporates language from SF 1474", "Contains the language of
+  HF1703", "(contents of S.F. 3407 1st Engrossment)": folded.py's `LISTED`), under the same guards: 23 more citations
+  (SF 538, the National Popular Vote compact, SF 1621, the Nursing Home Workforce Standards Board, and SF 207, meat and
+  poultry workers, from the 2023 elections and labor bills' summaries, all right); 2023-24's bills marked 104 -> 108 (most
+  name the Senate's companion, S.F. 1362 or S.F. 4223, which isn't itself the law). Still not done: a dead bill's text
+  inside a same-session law's text (the statutes' history notes, "2023 c 62 art 4 s 124", would say which sections a law
+  changed, but not whose text it was: needs the bills' texts, as California's comparison); the 2025 special session's
+  summaries cite no source bills; a summary dated in another year than the law (SF 2511 of 2026) stays skipped.
 
 - **Older years' bills that went into an omnibus law (2026-12-01):** the light files of 2015-22 carry `partOf` from House
   Research's summaries of each session's omnibus laws, read by folded.py's own rules: states/mn/light.py's `cited()` (`python3

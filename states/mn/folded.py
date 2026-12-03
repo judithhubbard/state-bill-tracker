@@ -27,6 +27,12 @@ CITE = re.compile(r"[\[(]\s*(?:[A-Z][\w'’.-]+(?: [A-Z][\w'’.-]+)?,\s*)?((?:H
                   r"(?:\s*,\s*(?:sec\.?|section|art\.?|article)[^\])]{0,20}|\s*,\s*[A-Z][\w'’ .;-]{0,40})?\s*[\])]")
 # "The provisions in this article originated in H.F. 2309".
 ORIGIN = re.compile(r"\boriginated in ((?:H\.\s?F\.|S\.\s?F\.|HF|SF)\s?\d+)\b")
+# A list after words saying the text came from those bills (the Senate's summaries, 2026-12-03): "This article includes
+# provisions from S.F. 828 (Boldon), S.F. 1915 (Boldon), ...", "This section incorporates language from SF 1474", "Contains
+# the language of HF1703", "(contents of S.F. 3407 1st Engrossment)".
+NUMBER = r"(?:H\.\s?F\.|S\.\s?F\.|HF|SF)\s?\d+"
+LISTED = re.compile(r"(?:\b(?:includes provisions from|incorporates (?:the )?language from|contains the language of|the contents of)|\(contents of)\s+"
+                    rf"((?:{NUMBER}(?:\s*\([A-Z][\w'’.-]+(?: [A-Z][\w'’.-]+)?\))?(?:\s*,\s*(?:and\s+)?|\s+and\s+)?)+)", re.I)
 key = lambda n: re.sub(r"[^A-Z0-9]", "", (n or "").upper())
 # The words of a bill's description that say what it's about (not "omnibus", "finance", "bill").
 GENERIC = {"omnibus", "bill", "finance", "policy", "provisions", "appropriations", "appropriation", "supplemental", "budget",
@@ -75,6 +81,10 @@ def cites(raw):
         seg = raw[max(last, m.start() - 300):m.start()]
         out.append((key(m.group(1)), re.sub(r"\s+", " ", seg).strip(), raw[max(0, m.start() - 400):m.end() + 400]))
         last = m.end()
+    for m in LISTED.finditer(raw):
+        for n in re.finditer(NUMBER, m.group(1)):
+            out.append((key(n.group(0)), re.sub(r"\s+", " ", raw[max(0, m.start() - 300):m.start()]).strip(),
+                        raw[max(0, m.start() - 400):m.end() + 400]))
     return out
 
 
