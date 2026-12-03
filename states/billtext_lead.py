@@ -262,7 +262,9 @@ OPERATIVE = re.compile(r"\b(?:shall|must|may|is|are|has|have|will|does|do|means|
 DEFS = re.compile(r"^(?:(?:For|In) (?:the )?purposes? of this [a-z]+,? (?:the following|unless)|As used in this|The following (?:terms|words|definitions)|"
                   r"In this (?:section|subchapter|chapter|article|part|act)(?:, unless[^:]*)?:|(?:The )?definitions? (?:in|set forth in) this|"
                   # TX: one term defined in a list ('In this section, "homeless individual":', then "(1) means ...")
-                  r"In this (?:section|subchapter|chapter|article|part|act),\s*[\"“][^\"”]{1,80}[\"”]:$)", re.I)
+                  r"In this (?:section|subchapter|chapter|article|part|act),\s*[\"“][^\"”]{1,80}[\"”]:$|"
+                  # AK: the list on the next lines ("(j) In this section," then '(1) "rate" means ...', HB 233 of 2023)
+                  r"In this (?:section|subchapter|chapter|article|part|act),$)", re.I)
 DEFN = re.compile(r"^(?:[\"“][^\"”]{1,80}[\"”]|[A-Z][\w ,'-]{1,60}?)(?:\.\s*[–—-]\s*.*)?\s(?:means|includes|has the meaning|shall mean)\b|^[\"“][^\"”]{1,80}[\"”]", re.I)
 SCOPE = re.compile(r"^This (?:section|subchapter|chapter|article|part) applies (?:only )?to\b[^.]*\.$", re.I)
 

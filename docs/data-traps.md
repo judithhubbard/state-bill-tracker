@@ -455,5 +455,6 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   one), MI 14 (list items like "Is used for ..." replaced by the section's rule), MN 1, GA, NC, AR none. Massachusetts's
   "Section 17E:- (a) As used in this section ..." kept its "- (a)" (`unnumber()` took the dashes off only before the
   section number), so the definitions weren't seen (S 717 and S 2883 of 2025); with the definitions list skipped too,
-  141 of its 8,146 leads changed (74 bills that had none have one, 2 lost a list item). The data check's "leads from
+  141 of its 8,146 leads changed (74 bills that had none have one, 2 lost a list item). Alaska's "(j) In this section,"
+  with the list on the next lines (HB 233, SB 144, SB 6 of 2023) is a definitions heading too: 3 leads gone, 3 better. The data check's "leads from
   bill texts: boilerplate" / "repeats the title" lines caught them.
