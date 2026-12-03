@@ -26,5 +26,13 @@
   "yes": 49.31,
   "source": "https://governor.arkansas.gov/news_post/governor-sanders-declares-results-of-the-november-3rd-ballot-measures/",
   "note": "Issue 3 (2026), economic development: yes 420,406, no 432,164 (the Secretary of State's certified tabulation, in the Governor's proclamation of November 24, 2026)"
+ },
+ "2025:SB421": {
+  "referred": true,
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 56.37,
+  "source": "https://governor.arkansas.gov/news_post/governor-sanders-declares-results-of-the-november-3rd-ballot-measures/",
+  "note": "Issue 4 (2026), the Arkansas Water, Waste Disposal, and Pollution Abatement Facilities Financing Act of 2025 (Act 578, up to $500 million in bonds): yes 475,964, no 368,381 (the Secretary of State's certified tabulation, in the Governor's proclamation of November 24, 2026); a referred law"
  }
 }

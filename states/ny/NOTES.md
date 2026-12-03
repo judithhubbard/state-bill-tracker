@@ -264,3 +264,5 @@ sections have one. The rest are mostly sections the trees leave out (printed wit
 Law § 3602-ee is at `/api/3/laws/EDN/3602-EE/` but in no tree), asked one at a time. About 15% of the sections unsigned
 bills add have a number an existing section already has (docs/data-traps.md): no heading or link for those until the
 bill is law. test/data_check.py prints the shares (law_refs.py's `checks()`).
+
+- **Laws referred to the voters (2026-12-03; states/referred.py, docs/features.md):** the 2022 Environmental Bond Act (Proposition 1, approved) was Part NN of the budget bill S 8008 of 2022: not marked, since the budget is law whatever the vote.

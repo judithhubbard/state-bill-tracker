@@ -2564,6 +2564,11 @@ const hasSignature = (b) => b.vers.some((v) => v.actions.some(([, t]) => SIGNATU
 // "Signed into law" only when the record says it was signed: Alabama's records give only the act number ("Became law: Act
 // 2025-403"), which a law without the governor's signature gets too.
 const signedLaw = (b) => b.stage === 5 && !overriddenLaw(b) && !unsignedLaw(b) && !STATE.noSignatures && hasSignature(b);
+// A law referred to the voters (b.ballot at stage 3, states/referred.py) that was enacted first: signed by the governor
+// (most bond acts), else enacted without the signature or never sent to the governor (Oregon's referrals, filed with the
+// Secretary of State). long: History's words.
+const referredWord = (b, long) => !STATE.noSignatures && hasSignature(b) && !b.vers.some((v) => v.actions.some(([, t]) => NO_SIGNATURE.test(t)))
+  ? (long ? `Signed by ${EXEC.the}` : "Signed") : "Enacted";
 // (A state's own words, STATE.lawLine: the District's acts are "Signed by the Mayor" and become law after Congress's review.)
 const lawLine = (b) => STATE.lawLine?.(b) || (overriddenLaw(b) ? `Became law over ${EXEC.the}'s veto` : unsignedLaw(b) ? `Became law without ${EXEC.the}'s signature` : signedLaw(b) ? "Signed into law" : "Became law");
 const partlyVetoed = (b) => b.stage === 5 && b.vers.some((v) => v.actions.some(([, t]) => /partially vetoed|line-item veto|item veto/i.test(t)));
@@ -2624,7 +2629,9 @@ function statusParts(b) {
     const nx = !STATE.amendmentOnce && !STATE.amendmentDone && !f.second && STATE.amendmentNext ? STATE.amendmentNext(DATA.session) : null;
     small = nx ? `Must pass again in ${nx.label} · passed ${passedOn()}` : `Passed ${passedOn()}`;
   } else if (b.stage === 3) {
-    small = `${f.ballot ? `Sent to the voters, not ${EXEC.the}` : STATE.passedBothNote(live, b)} · passed ${passedOn()}`;
+    // (A law referred to the voters that the governor signed first, as most bond acts are: states/referred.py.)
+    small = f.ballot && D.signed ? `${referredWord(b)} ${fmtDate(D.signed)}; sent to the voters · passed ${passedOn()}`
+      : `${f.ballot ? `Sent to the voters, not ${EXEC.the}` : STATE.passedBothNote(live, b)} · passed ${passedOn()}`;
   } else if (b.stage === 4) {
     small = live && b.due ? `Sent ${fmtDate(D.deliv)} · decision due ${fmtDate(b.due)} (est.)` : `Sent ${fmtDate(D.deliv)}`;
   } else if (b.stage === 5) {
@@ -6735,7 +6742,8 @@ function historyBlock(b) {
     // calendar, not a committee; a line saying "committee" for every state was wrong for them.)
     [D.died, STATE.resetLine?.(b) || "Its earlier passage was reset for the new year (had to pass again)"],
     [D.deliv, `Sent to ${EXEC.the}`, null, 3],
-    [D.signed, `${lawLine(b)}${b.chapter ? `, ${lawNo(b.chapter)}` : ""}`, null, after(D.signed) ? 5 : 4],
+    // (A law referred to the voters, signed first: not a law until they approve it. states/referred.py.)
+    [D.signed, `${b.ballot && b.stage === 3 ? `${referredWord(b, true)}; sent to the voters` : lawLine(b)}${b.chapter ? `, ${lawNo(b.chapter)}` : ""}`, null, after(D.signed) ? 5 : 4],
     [D.vetoed, `Vetoed${b.veto ? `, Memo ${b.veto}` : ""}`, null, 4],
   ].filter(([d]) => d).map(([d, l, house, rank = 2], i) => ({ d, html: esc(l), house, rank, seq: 1000 + i }));
   b.votes.forEach((v, seq) => {

@@ -198,6 +198,17 @@ def check(state):
         say(state, "FAIL", "no session's data to check (download missing?)")
         return
     check_places(state, P, loaded)
+    # Laws the Legislature referred to the voters (states/referred.py, 2026-12-03), marked as build_data.py marks them:
+    # each entry must name a record that passed both houses; wording_check.js's P then LOOKs at those whose election is
+    # over 60 days past with no result entered.
+    REF = importlib.import_module("states.referred")
+    for s, recs in loaded.items():
+        gone = REF.missing(state, s, recs)
+        if gone:
+            say(state, "FAIL", f"{s}: ballot_results.json names referred laws that are no record: {gone[:4]}")
+        short = [r["nums"][0] for r in recs if r["nums"][0] in REF.mark(state, s, recs) and r["stage"] < 3]
+        if short:
+            say(state, "FAIL", f"{s}: referred laws in ballot_results.json that never passed both houses: {short[:4]}")
     wording(state, loaded)
     # A clerk's test entry kept as a bill (Rhode Island's H 9999 of 2023-25 in LegiScan's copy, "JUST A TEST"; 2026-12-02):
     # states/legiscan_convert.py's test_bill() leaves them out.
@@ -475,7 +486,8 @@ def check(state):
                 f"{s}: {len(twice)} bills with the governor's action on two different days, e.g. {twice[:4]}")
         # Law numbers on bills that aren't laws: ND's Session Laws give vetoed measures chapter numbers too (HB 1273 of 2023,
         # "Measure Vetoed", chapter 586); a chapter number alone doesn't make a law.
-        numbered = [r["nums"][0] for r in recs if r.get("chapter") and r["stage"] != 5]
+        # (A law referred to the voters keeps its chapter: enacted, then sent to them. states/referred.py.)
+        numbered = [r["nums"][0] for r in recs if r.get("chapter") and r["stage"] != 5 and not (r.get("ballot") and r["stage"] == 3)]
         if numbered:
             say(state, "FAIL", f"{s}: {len(numbered)} bills that aren't laws carry a law number, e.g. {numbered[:4]}")
         # A veto read as overridden: KY's SB 70 of 2026 was vetoed after the session and "delivered to Secretary of State"

@@ -61,6 +61,7 @@ C = importlib.import_module(f"states.{STATE}.convert")
 # tied to its counties too: DATA.townCounties).
 from states import places as PLACES
 from states import lead_first as LF  # (drop_repeats(): bill_texts())
+from states import referred as REFERRED  # (laws referred to the voters: compute())
 if STATE not in ("ny", "us", "dc") and PLACES.table(STATE)[0]:  # (New Jersey's own list, bare names, is for its towns.py)
     P.COUNTIES = PLACES.table(STATE)[0]
 
@@ -3247,6 +3248,9 @@ def compute(prev=None):
                 r["title"] = "(No title in the Legislature's records yet)"  # OH SB 342 of 2023: introduced, never titled
         if P.COUNTIES and STATE != "ny":
             PLACES.fill(STATE, recs)
+        # Laws the Legislature referred to the voters (states/<st>/ballot_results.json's "referred" entries): at the
+        # voters' step, as Colorado's (states/referred.py, 2026-12-03).
+        REFERRED.mark(STATE, s, recs)
     dropped = empty_new(loaded)
     if dropped:
         print(f"   no bills yet in {', '.join(map(str, dropped))}: left out; {max(s for s in SESSIONS if s not in dropped)} stays the main page")

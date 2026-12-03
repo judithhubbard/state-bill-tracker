@@ -90,3 +90,4 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 ## Speaking up at a hearing (2026-12-03)
 
 Each committee meeting's agenda entry carries the aide's address from COMMITTEE.TXT's Phone column (`{"email": "OLSAideAJU@njleg.org"}`; 52 of 57 committees), and the bill panel shows "Or email the committee". Not wired: the per-meeting online Register to Testify form (njleg.gov live proceedings, when the agendaInfo API's IsRegistrationLinkOn is "Y").
+- **Laws referred to the voters (2026-12-03; states/referred.py, docs/features.md):** S2293 of 2018 (the Securing Our Children's Future Bond Act, 2018 Public Question 1, approved 54.15%) is marked. No other statute or bond act went to the voters from 2018-26 (the 2020 COVID-19 Emergency Bond Act, A4175, never did).

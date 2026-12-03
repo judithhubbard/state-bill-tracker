@@ -33,5 +33,13 @@
   "yes": 53.85,
   "source": "https://results.sos.ga.gov/results/public/Georgia/elections/11032026GeneralAndSpecialElection",
   "note": "Amendment 1 (2026), raising the conservation use acreage limit from 2,000 to 4,000 acres: yes 2,163,712, no 1,854,433 (the Secretary of State's official results, published as official Nov 20, 2026)"
+ },
+ "2023:HB808": {
+  "referred": true,
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 64.48,
+  "source": "https://results.sos.ga.gov/results/public/Georgia/elections/2024NovGen",
+  "note": "Statewide Referendum A (2024), raising the tangible personal property exemption from $7,500 to $20,000: yes 3,223,888, no 1,775,768 (the Secretary of State's official results); signed; a referred law"
  }
 }

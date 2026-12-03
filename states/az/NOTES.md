@@ -342,3 +342,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   keep it after a strike-everything amendment (apps.azleg.gov's NOWTitle, used from 2025, follows the rewrite). Not a
   refresh bug: Open States' record was last updated in June 2024 with the same title. profile.py's `TITLE_FIX` gives it
   Proposition 138's "tipped workers; wages"; the other 2023-24 amendments that reached the voters have matching titles.
+
+- **Laws referred to the voters (2026-12-03; states/referred.py, docs/features.md):** Arizona refers statutes by concurrent resolution ("enacting and ordering the submission to the people of a measure", kind "measure" in data/az/azleg/resolutions.json), which aren't kept (only amendments): Propositions 311-315 of 2024 and 316-320 of 2026 aren't on the site (notes/todo.md). SCR 1021 of 2024 was introduced as an amendment and amended into a referred statute (Proposition 313): it still shows as a constitutional amendment, with its result.

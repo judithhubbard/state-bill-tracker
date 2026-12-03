@@ -179,3 +179,5 @@ instead, unless it's older than the daily copy kept (pubinfo_2025.zip of 2026-11
   Hernandez, 34 Avelino Valencia, 36 Chris Duncan, 40 Mara Elliott (Democrats unless marked). Tested on a copy: the
   fallback file has 120 members, 93 with dataName (the 27 new members get theirs from 2027's tables), leaders Rivas and
   Limón; contacts_audit only warns (25 gone, 3 moved, a new session's file).
+
+- **Laws referred to the voters (2026-12-03; states/referred.py, docs/features.md):** AB 531 and SB 326 of 2023 (March 2024 Proposition 1, one measure), AB 247 (2024 Proposition 2, school bond), SB 867 (Proposition 4, climate bond), results from the Statements of Vote; SB 417 (November 2026 Proposition 1, housing bond) and SB 42 (Proposition 4, public financing) entered as "scheduled" until the Statement of Vote of December 11, 2026; SB 895 of 2026 (science and health research bond) scheduled for March 7, 2028. Not marked: AB 604 and SB 280 of 2025, statutes that took effect with Proposition 50 (ACA 8, the amendment that was on the ballot), not measures of their own.

@@ -54,5 +54,23 @@
   "yes": 64.82,
   "source": "https://electionresults.sos.nm.gov/resultsSW.aspx?type=SW&map=CTY",
   "note": "Constitutional Amendment 2 (2026), school elections may be held with partisan elections: yes 426,932, no 231,712 (the Secretary of State's official results, certified by the State Canvassing Board November 24, 2026); the Legislative Council Service says simple majority applies this year"
+ },
+ "2024:HB308": {
+  "referred": true,
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 63.01,
+  "words": "Approved by voters (November 2024, all four bond questions: 63% to 70% yes)",
+  "source": "https://electionresults.sos.nm.gov/resultsSW.aspx?type=SW&map=CTY&eid=2882",
+  "note": "The 2024 Capital Projects General Obligation Bond Act's four questions (the Secretary of State's official results): 1 senior citizen facilities, yes 572,049, no 242,732; 2 libraries, yes 545,321, no 265,087; 3 higher education, special and tribal schools, yes 530,807, no 277,070; 4 public safety radio, yes 498,733, no 292,783. yes: the lowest of the four"
+ },
+ "2026:HB248": {
+  "referred": true,
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 64.3,
+  "words": "Approved by voters (November 2026, all three bond questions: 64% to 70% yes)",
+  "source": "https://electionresults.sos.nm.gov/resultsSW.aspx?type=SW&map=CTY&eid=2917",
+  "note": "The 2026 Capital Projects General Obligation Bond Act's three questions (the Secretary of State's official results, updated November 20, 2026): 1 senior citizen facilities, yes 453,977, no 197,995; 2 libraries, yes 427,725, no 220,428; 3 higher education, special and tribal schools, yes 416,129, no 231,063. yes: the lowest of the three"
  }
 }

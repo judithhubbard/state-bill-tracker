@@ -139,3 +139,4 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 ## Speaking up at a hearing (2026-12-03)
 
 fetch.py's comment_address() reads a Senate committee's own agenda for its written-comment address ("please email SJC.Zoom@nmlegis.gov") into the agenda entry's `{"email"}`; the House's agendas name an address only for amendments and handouts, so House hearings get no row. Tested on 2026's SJC, SFC, SHPAC, SCONC and SEC agendas.
+- **Laws referred to the voters (2026-12-03; states/referred.py, docs/features.md):** the general obligation bond acts, each several bond questions: HB 308 of 2024 (Questions 1-4, all approved) and HB 248 of 2026 (Questions 1-3, all approved), from the Secretary of State's official results; the entry's words give the range and its yes the lowest.

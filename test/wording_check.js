@@ -208,7 +208,7 @@ if (S.amendments) {
 {
   const BF = BillFacts.make(S, { WR: { floorVotesOver: () => true, lastYear: (x) => x }, facts: () => ({ session: s, current: !!input.current }), today: () => todayIso, fmtDate: (d) => d });
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-  const due = [];
+  const due = [], laws = [];
   for (const b of bills.filter((x) => x.stage === 3 && (BF.isAmendment(x) || BF.toVoters(x)))) {
     if (b.ballotResult && b.ballotResult[0] !== "scheduled") continue;
     if (BF.isAmendment(b) && !BF.secondPassage(b)) continue;
@@ -225,8 +225,11 @@ if (S.amendments) {
         : new Date(Date.UTC(+m[2], mo + 1, 0)).toISOString().slice(0, 10);
     }
     const late = day ? (Date.parse(todayIso) - Date.parse(day)) / 864e5 > 60 : true;
-    if (late) due.push(`${b.n[0]} (${day ? m[0] : "election not named"})`);
+    if (late) (BF.toVoters(b) ? laws : due).push(`${b.n[0]} (${day ? m[0] : "election not named"})`);
   }
   if (due.length) looks.push(`${s}: ${due.length} amendments or measures shown as sent to the voters, no result or correction entered, election over 60 days past (states/<st>/ballot_results.json): ${due.slice(0, 8).join(", ")}${due.length > 8 ? ", ..." : ""}`);
+  // (2026-12-03) Laws the Legislature referred to the voters (b.ballot: Colorado's converter, or a "referred" entry,
+  // states/referred.py) likewise.
+  if (laws.length) looks.push(`${s}: ${laws.length} laws referred to the voters with no result entered, election over 60 days past (states/<st>/ballot_results.json, "referred"): ${laws.slice(0, 8).join(", ")}${laws.length > 8 ? ", ..." : ""}`);
 }
 console.log(JSON.stringify({ fails, looks }));
