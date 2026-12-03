@@ -190,8 +190,9 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     how to host." Prepare options for that discussion; don't build yet. (d) **"What changed" beyond New York:** California built 2026-12-03
     (states/ca/version_diffs.py; notes/version-diffs.md section 6): after merging, check the CA job's "version diffs
     2025: N of 3428 amended bills with records" lines until the first copy is in (about 14,300 files, a few runs), then
-    read a few bills on /ca/ and the publish's file count (about 95 more files). Past pages don't carry the fold: from
-    January 2027 2025-26's goes away unless past sessions get it. Next NJ/IL from the legislatures' own amendment
+    read a few bills on /ca/ and the publish's file count (about 95 more files). The fold is on the current and the
+    previous session's pages (2026-12-03): from January 2027 New York's and California's 2025-26 pieces (about 75 + 95
+    files) stay while 2027-28's grow; check the publish's count stays under 19,500. Next NJ/IL from the legislatures' own amendment
     statements. (e) **Watchlist on more than one
     device** (none by design; the shared-list path covers part). (f) **Public tallies of positions** where a
     legislature publishes them (NV's Opinion Poll reports, the NY Senate's aye/nay, VA House and TX House comment

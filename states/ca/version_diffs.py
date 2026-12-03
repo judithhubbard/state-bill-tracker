@@ -223,6 +223,11 @@ def records(session, need, anl, saved, recompute=False, only=None):
     for p in list(out["bills"]):
         if p not in need and not only:
             out["bills"].pop(p, None); out["of"].pop(p, None); changed += 1
+    # (Every amended bill's versions read and worked out: a finished session's records are then final, run().)
+    complete = not only and len(done) == len(need)
+    if out.get("complete") != complete:
+        out["complete"] = complete
+        changed += 1
     if changed:
         save_gz(diffs_path(session), out)
     src, how = defaultdict(int), defaultdict(int)
@@ -236,12 +241,16 @@ def records(session, need, anl, saved, recompute=False, only=None):
     return out
 
 
-def run(session, until=None):
+def run(session, until=None, final=False):
     """fetch.py's step for each session from FIRST, after the tables: read what's missing from the zip the tables came
-    from (if it hasn't changed since; else the session's own zip, by its own tables), until `until`; then the records."""
+    from (if it hasn't changed since; else the session's own zip, by its own tables), until `until`; then the records.
+    final: a session before the current one, whose versions don't change: once its records are complete (every amended
+    bill's versions read), nothing is read or worked out again (the build still shows them on its page)."""
     from email.utils import parsedate_to_datetime
     from states.ca.pubinfo import BASE, Zip, head
     if session < FIRST or not os.path.exists(os.path.join(folder(session), "BILL_TBL.dat")):
+        return
+    if final and load_gz(diffs_path(session), {}).get("complete") and load_gz(diffs_path(session), {}).get("rules") == RULES:
         return
     need, anl = needed(session)
     saved = load_gz(texts_path(session), {"session": session, "v": {}, "a": {}})

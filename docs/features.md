@@ -790,8 +790,9 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   of right away"). Data: states/ny/version_diffs.py in the New York download (one Senate API request,
   `fullTextFormat=TEMPLATE`, per bill with a new print, 5 minutes a run; texts and records in the Actions cache,
   data/ny/version_texts_<session>.json.gz and version_diffs_<session>.json.gz; `RULES` reworks every record from the
-  saved texts, no requests); states/ny/version_diff.py reads and compares the prints. The build (current session, public
-  pages only) puts each bill's line per print in its shard (13th field, `b.vdiff`, `vdOf()`), the details in diff pieces
+  saved texts, no requests); states/ny/version_diff.py reads and compares the prints. The build (public pages only; the current
+  session's page and the one before it, 2026-12-03: people still look up last session's bills when a new one opens; a
+  past page's lines are in its `more` file) puts each bill's line per print in its shard (13th field, `b.vdiff`, `vdOf()`), the details in diff pieces
   "d0", "d1" ... in data-parts (`diff_pieces()`, DIFF_GZ 40 KB, by the number's hash: `vdiffPiece()`), fetched when the
   fold opens (`vdiffFill()`, `vdiffBody()`). Nothing shows for a bill without a record. A record with numbers in both
   houses shows the first number with one.

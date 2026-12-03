@@ -13,7 +13,8 @@ from the same answer; the Assembly's from data/ny/assembly_memos_<session>.json,
 A bill is asked for again only when its activeVersion is newer than the saved copy's. Requests are 2 seconds apart; the
 run stops after FETCH_MINUTES (default 8) and saves what it has every 100 bills, so the first copy (about 3,500 bills of
 2025-26, about 2 hours of requests) fills in over several runs, newest actions first. Both files live in the New York
-job's Actions cache (data/ny), not git. Only the current session (build_data.py reads it for the current page only).
+job's Actions cache (data/ny), not git. Only the current session is read (fetch.py); build_data.py shows the records
+on the current session's page and the one before it, so a finished session's records stay in the cache, final.
 
 Usage: python3 states/ny/version_diffs.py <session> [--recompute] [--only S620,S2047] [--max N] [--from DIR]
 (--from DIR: read answers saved earlier as DIR/<S620>_TEMPLATE.json instead of asking the API: a local test.)

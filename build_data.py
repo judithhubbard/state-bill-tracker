@@ -2892,7 +2892,7 @@ def split_payload(data, current=True, hooks=None):
         names = lst.pop("lawNames")
         if lrefs and current:
             parts["stats"]["lawNames"] = names
-    if vdiffs and current:
+    if vdiffs:
         for k, piece in enumerate(diff_pieces(vdiffs)):
             parts[f"d{k}"] = piece
     if lrefs and current and cols:
@@ -2985,7 +2985,7 @@ def split_payload(data, current=True, hooks=None):
         # A past session's page, rarely visited, has no shards: its parts and every bill's details (without the titles,
         # histories and ROW_COLS, which the rows part has) are one file, "more", and "bundle" names the parts in it.
         lite = lambda j, f: [j, num(j), None, None, cols[1][j], cols[19][j], _map_votes(cols[22][j], f), cols[26][j],
-                             _map_veto(cols[28][j], f), cos(j, f), None] + ([money[str(j)]] if str(j) in money else [])
+                             _map_veto(cols[28][j], f), cos(j, f), None] + tail(j)
         shard, strings = _own_strings(T, lambda f: {"b": [lite(j, f) for j in range(n)], "x": []})
         shard["strings"] = strings
         inside = {k: parts.pop(k) for k in ("stats", "net", "towns") if k in parts}
@@ -3644,19 +3644,22 @@ def compute(prev=None):
                     data["moneyRoute"] = data["moneyFacts"].pop("route")
         for k, f in fiscal_notes.items():
             data.setdefault("moneyFacts", {}).setdefault("bills", {}).setdefault(k, {})["fn"] = f
+        # What each amendment changed (states/<st>/version_diffs.py, New York since 2026-12-02, California since 2026-12-03):
+        # a line per print in each bill's shard (a past page's "more" file), the details in the diff pieces
+        # (split_payload()); public pages only (the Claude copies would carry every bill's details). The current session's
+        # page and the one before it (2026-12-03, the owner: people still look up last session's bills when a new one
+        # opens), and an upcoming one's.
+        if session >= min([s_ for s_ in SESSIONS if s_ < current][-1:] or [current]) and GITHUB and os.path.exists(
+                os.path.join(os.path.dirname(os.path.abspath(__file__)), "states", STATE, "version_diffs.py")):
+            vd = importlib.import_module(f"states.{STATE}.version_diffs").for_page(recs, session)
+            if vd:
+                data["versionDiffs"] = vd
+            print(f"   version diffs: {len(vd)} bills", file=sys.stderr)
         if session == current:
             # Committees' own codes, by the name agendas give them ("House Judiciary": "HJUD"), where a state's testimony
             # form is addressed by one (Oregon, Virginia's House: the profile's testify.url(), tracker.html's testifyRow()).
             if hasattr(C, "testimony_codes"):
                 data["commCodes"] = C.testimony_codes(session)
-            # What each amendment changed (states/<st>/version_diffs.py, New York since 2026-12-02): a line per print in
-            # each bill's shard, the details in the diff pieces (split_payload()); public pages only (the Claude copies
-            # would carry every bill's details).
-            if GITHUB and os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "states", STATE, "version_diffs.py")):
-                vd = importlib.import_module(f"states.{STATE}.version_diffs").for_page(recs, session)
-                if vd:
-                    data["versionDiffs"] = vd
-                print(f"   version diffs: {len(vd)} bills", file=sys.stderr)
             # The law sections each bill changes, named and linked (states/<st>/law_refs.py, New York since 2026-12-03;
             # notes/statute-links.md): public pages only, the line in the shards and the rows in law pieces.
             if GITHUB and os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "states", STATE, "law_refs.py")):

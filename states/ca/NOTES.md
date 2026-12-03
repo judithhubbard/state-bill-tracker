@@ -184,8 +184,10 @@ instead, unless it's older than the daily copy kept (pubinfo_2025.zip of 2026-11
   2026-12-03.
 - **Sessions:** run() for each session from 2025 whose tables are saved. 2025-26 is final (its own zip), so after its
   first copy nothing more is read; 2027-28's amendments (from March 2027) are read from the daily zip as they come. The
-  build shows the records for the current page only (as New York's): from January 2027 2025-26 is a past session and
-  its fold goes away unless past pages get them (their single `more` file: not done).
+  build shows the records on the current session's page and the one before (2026-12-03, the coordinator: people still
+  look up last session's bills when a new one opens): a past page carries each bill's line in its single `more` file and
+  the details in its own diff pieces. A session before the current one isn't read or worked out again once its records
+  are complete (run()'s `final`, the records' `complete`).
 
 ## Amendments shown as going to the voters (2026-12-02 audit)
 

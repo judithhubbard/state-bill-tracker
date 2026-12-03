@@ -138,7 +138,7 @@ def main():
     # What each amendment changed (states/ca/version_diffs.py): the versions and analyses still to read, then the records.
     for session in range(VD.FIRST, CURRENT + 3, 2):
         try:
-            VD.run(session, VD_UNTIL)
+            VD.run(session, VD_UNTIL, final=session < CURRENT)
         except Exception as e:  # never the tables' download: the next run tries again
             print(f"{session}: version diffs not done: {e!r}", file=sys.stderr)
 
