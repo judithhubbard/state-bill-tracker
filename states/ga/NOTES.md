@@ -127,7 +127,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   automated access, so it isn't used (the owner's rule: don't work around a block). The SOAP web services
   (webservices.legis.ga.gov) have no meetings or agendas (Committees has only committees and members; no Meetings,
   Calendar, Schedule or Agenda service), and the old chamber sites (www.house.ga.gov, www.senate.ga.gov) don't answer.
-  The gated schedule is still not used; the Daily Report (above) covers the House. Asking the web staff for API access or a feed would add the Senate.
+  The gated schedule is still not used; the Daily Report (above) covers the House. Asking the web staff for API access or a feed would add the Senate. **Asked 2026-12-03** (the owner, to LegCounsel@legis.ga.gov, to forward to the website's staff; notes/data-requests.md).
   Checked again 2026-11-22 from a GitHub Actions runner (a throwaway workflow on a branch since deleted): www.house.ga.gov,
   www.senate.ga.gov (robots.txt and pages, http and https) and www.legis.ga.gov all timed out on connecting, so GitHub's
   runners can't reach any of them. The chamber sites are retired anyway: the Internet Archive shows www.house.ga.gov
