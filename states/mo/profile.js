@@ -95,6 +95,8 @@ const STATE = {
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
+  // The tip on "hearing" (tracker.html's HEARING_TIP, docs/features.md):
+  hearingVotesLater: true,  // the committee votes at a later meeting than the hearing
   townWord: "City, town or county",
   addressLookup: true,
   oneNumber: true,

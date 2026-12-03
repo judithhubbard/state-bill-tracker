@@ -642,6 +642,33 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   dropped on both sides), and a meeting named for one house counted for a bill waiting in the other house's committee of
   the same name when that was its only committee (New Jersey's S4128/A5049 was offered the Senate committee's address):
   a house-named meeting now always has to be the committee's house.
+- **"Hearing" explained (2026-12-03, the owner):** the word is a dotted term (TERM()) with the tip "A committee meeting
+  where a bill is taken up. Members discuss it and often hear from the public. Most bills never get one." where it first
+  shows: the bill row's agenda tag ("Hearing: House Housing, ..."), the meetings list's "(hearing)", a bill panel's "Next:"
+  block (its "Hearing: ..." line, any other "hearing" there) or else its testimony row ("Or speak up at the Dec 4 hearing";
+  `HEARING_SAID` remembers per bill whether the block already explained it), and the History fold's first one (a history
+  line, "Public hearing held"). tracker.html's `HEARING_TIP()` and `hearingTerm()` (first plain-text "hearing" in a piece
+  of HTML, never inside a link, button, form field or another term). Per state in profile.js: `hearingsAll`, the third
+  sentence where the state's own pages say every bill is heard ("Every bill gets one.": Colorado, Maine, Massachusetts,
+  Montana, Nebraska, New Hampshire, North Dakota, South Dakota; Maryland "Nearly every bill gets one.", from each state's
+  how.html or profile's How text), and `hearingVotesLater`, adding "The committee votes on it at a later meeting." where
+  the hearing and the vote are separate meetings (from the agendas and NOTES.md: Washington's public hearings and executive
+  sessions, Maryland's hearings and voting sessions, Congress's and D.C.'s hearings and markups, Wisconsin's, Missouri's and
+  New Hampshire's executive sessions, Montana's executive action, Nebraska's executive sessions, Maine's work sessions,
+  Connecticut's public hearings (PHR/PHC) and committee meetings, Massachusetts's joint committee hearings and reports,
+  Kansas's hearings and "final action" meetings). Not set where the committee usually votes at the hearing (Colorado,
+  Idaho, South Dakota) or where it wasn't checked.
+- **The sponsor while a bill waits for the committee's agenda (2026-12-03, the owner):** in taGroups()'s committee rows,
+  right after the chair's: "The sponsor, Asm. Cleopatra Tucker" / "Ask Asm. Tucker to press the chair to put it on the
+  committee agenda." (the chair row's own `agendaAsk()` words, so a state's `chairAsks` and the recess tail carry over;
+  with no side picked, "Sponsored it, and can press the chair to ..."). Its draft (taDraft()'s `sponsorAsk`): subject
+  "Thank you for sponsoring <bill>", "Thank you for sponsoring <bill phrase>. Please press Sen. Cryan, who chairs the
+  Senate Education Committee, to put it on the committee agenda." Only in the current session, while the bill is in
+  committee and not on a posted agenda, for a supporter or before a side is picked (never for "oppose"); not when the
+  sponsor (the waiting version's prime sponsor) chairs that committee, is a committee (a committee's own bill), has left,
+  is your own member on the committee (that row asks them), or is already in a money-step row. The sponsor is taken out
+  of the committee members' rows, so they're never asked twice; the later "The sponsor, ... Sponsored it." rows (the
+  plan's book, at other steps) skip anyone a row already names.
 - **Identical House and Senate bills as one record (Virginia 2026-11-26; Texas, Maryland, Florida, Alabama 2026-11-29;
   Iowa, Washington, Missouri, Hawaii, Kansas, South Carolina, Mississippi, Kentucky, Indiana, West Virginia 2026-11-30;
   Wisconsin, Illinois 2026-12-01; Massachusetts, Michigan, North Carolina, Arizona,

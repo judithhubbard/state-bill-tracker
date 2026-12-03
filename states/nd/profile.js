@@ -90,6 +90,8 @@ const STATE = {
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
+  // The tip on "hearing" (tracker.html's HEARING_TIP, docs/features.md):
+  hearingsAll: "Every bill gets one.",
   townWord: "City, community or county",
   addressLookup: true,
   findReps: "https://openstates.org/find_your_legislator/",

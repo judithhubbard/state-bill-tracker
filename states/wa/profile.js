@@ -122,6 +122,8 @@ const STATE = {
     closes: (w) => new Date(new Date(w).getTime() - 3600e3).toISOString(),
     tip: "You don't have to speak. Signing in for or against takes a minute and goes in the committee's record, with your name. You can also send written comments, or sign up to speak briefly, in person or by video. Sign-in closes an hour before the hearing.",
   },
+  // The tip on "hearing" (tracker.html's HEARING_TIP, docs/features.md):
+  hearingVotesLater: true,  // the committee votes at a later meeting than the hearing
   townWord: "City, town or county",
   addressLookup: true,
   findReps: "https://app.leg.wa.gov/districtfinder",

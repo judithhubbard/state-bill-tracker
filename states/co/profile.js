@@ -100,6 +100,8 @@ const STATE = {
     url: () => "https://leg.colorado.gov/testimony",
     tip: "You don't have to speak. Signing up takes a few minutes and needs no account: pick for, against or neutral, then testify in person, on Zoom, or in writing. What you send is a public record, posted with the hearing's summary.",
   },
+  // The tip on "hearing" (tracker.html's HEARING_TIP, docs/features.md):
+  hearingsAll: "Every bill gets one.",
   townWord: "City, town or county",
   addressLookup: true,
   findReps: "https://leg.colorado.gov/find-my-legislator",

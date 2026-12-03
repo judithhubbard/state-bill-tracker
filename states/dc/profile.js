@@ -57,6 +57,8 @@ const STATE = {
     url: (b, v, meet) => (meet.kind === "hearing" ? "https://lims.dccouncil.gov/hearings" : null),
     tip: "You don't have to speak. Find the hearing, then Submit Testimony to send it in writing, or Register to Testify to speak; each takes a name and email, no account. Written testimony is posted on the hearing's page. The hearing notice gives the deadlines.",
   },
+  // The tip on "hearing" (tracker.html's HEARING_TIP, docs/features.md):
+  hearingVotesLater: true,  // the committee votes at a later meeting than the hearing
   townWord: "Neighborhood",
   addressLookup: true,
   findReps: "https://planning.dc.gov/whatsmyward",
