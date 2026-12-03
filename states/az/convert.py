@@ -544,7 +544,7 @@ def load_session(session):
         refs = [(h, c) for h, c in reports.items() if h in HOUSE]
         refs.sort(key=lambda r: r[0] != origin)
         comm_list = sorted({f"{h} · {c}" for h, c in refs})
-        title = text(b.get("title"))
+        title = P.TITLE_FIX.get((session, p)) or text(b.get("title"))
         title = title[:1].upper() + title[1:]
         if amendment and not re.search(r"constitution", title, re.I):
             title = f"Constitutional amendment: {title}"

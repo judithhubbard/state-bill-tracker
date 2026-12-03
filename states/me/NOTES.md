@@ -188,3 +188,9 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** only when the last word on the other house's action is "in NON-CONCURRENCE" on engrossment (`Maine.differs()`): LegiScan marks most passages amended, and about 240 engrossed bills a session that died on the Appropriations Table passed both alike. 51 in 2023-24 (mostly the Senate's end-of-session amendments, S-747 to S-755, "PASSED TO BE ENGROSSED AS AMENDED BY ... Senate Amendment ... in NON-CONCURRENCE"), 0 in 2025-26; enactment in non-concurrence, failures and indefinite postponements aren't counted.
 
 - **Bills about one place (2026-12-01, states/places.py):** Maine is in `LOOSE_STATES`: "Webster Plantation", "the Kennebunk Sewer District", "the Vassalboro Sanitary District": 9 more of 2023-26, all read.
+
+- **Identical House and Senate bills (measured 2026-12-02; none to pair):** Maine numbers each bill once, as an LD that
+  both houses act on (the House or Senate paper number only says where it started), so there are no companion bills.
+  LegiScan's `sasts` (same as / similar to) is empty on every saved Maine bill (2023-24 and 2025-26). LDs of the other house with the same title: 1 pair in 2023-24 (LD 1164 / LD 873,
+  the COVID-19 diploma program: one enacted, one not) and 2 in 2025-26 (LD 169 / LD 591, LD 1609 / LD 1717), separate
+  bills with separate fates. Nothing to pair.

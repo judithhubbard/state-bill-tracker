@@ -103,3 +103,14 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   does not restrict ..." (now left out) and HB 1722's catchline run into its text (now taken off) didn't. Kept in
   data/ar/<biennium>/<session>/leads.json (sections, not leads) and bills_listing.json; texts_<year>.json is written
   by summaries.write_texts() (book first, then leads) from the download and the converter.
+- **Identical House and Senate bills: measured, not yet paired (2026-12-02).** The files name no companion
+  (LegislativeMeasures.txt, BillCodeCrossReference.txt and the rest have no such field; no history line says so). One
+  House and one Senate bill of one kind whose subtitles (the record's title) are the only two alike: 30 in 2023, 2 in
+  2024, 31 in 2025, 4 in 2026. Many are plainly the same bill filed in each house the same day (HB 1427 / SB 213 of 2025,
+  the Healthy Moms, Healthy Babies Act; HB 2003 / SB 637, the revenue stabilization law), but the generic appropriation
+  titles are shared by different bills ("Institutions of Higher Education reappropriation", HB 1393 / SB 196 of 2025, both
+  acts), and 20 of the 67 pairs both became law, so titles can't decide: only the texts as introduced could (the first
+  file in the bill's folder on webftp.blr.arkansas.gov, which billtext.py already reads). Not measured: from this computer
+  the server answered nothing (connection timed out, webftp and arkleg alike) after one folder listing of 2026-12-02, so no
+  sample of texts was read. Next: hash the introduced texts of the possible twins on GitHub's runs (as Ohio's
+  twintext.py), read a sample, and pair only the same texts.

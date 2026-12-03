@@ -1792,7 +1792,13 @@ def ballot_results(session):
     """Certified results of measures the Legislature sent to the voters, entered by hand from an official source
     (states/<st>/ballot_results.json, the owner's plan: {"<session>:<number>": {"election": "2025-11-04", "result":
     "approved" | "rejected", "yes": 52.1, "source": "<the election board's page>"}}). {number: [result, yes %, election
-    day]} for the session."""
+    day, words, challenge]} for the session (lists_pages/billfacts.js's resultWords() reads it).
+
+    Besides a result (2026-12-02), an entry can say what the record can't: "scheduled" (an election other than the one
+    the state's rule predicts, from the resolution or the election office: {"election": "2027-04-17"}), "removed" (taken
+    off the ballot by a court: {"date": the order's day}) or "withdrawn" (by the Legislature: {"date"}), each with
+    optional "words" for the status; and on a result, "challenge" ("certification challenged in court": Texas's 2021
+    Proposition 2). Each needs its "source", as a result does; "note" is for people."""
     path = os.path.join(os.path.dirname(P.__file__), "ballot_results.json")
     try:
         raw = json.load(open(path))
@@ -1801,17 +1807,34 @@ def ballot_results(session):
     out = {}
     for k, v in raw.items():
         s_, _, num = k.partition(":")
-        if s_ == str(session) and isinstance(v, dict) and v.get("result") in ("approved", "rejected") and v.get("source"):
-            out[re.sub(r"(?<=\d)[A-Z]$", "", num.replace(" ", "").upper())] = [v["result"], v.get("yes"), v.get("election", "")]
+        if s_ != str(session) or not isinstance(v, dict) or not v.get("source"):
+            continue
+        res = v.get("result")
+        if res in ("approved", "rejected"):
+            row = [res, v.get("yes"), v.get("election", ""), v.get("words", ""), v.get("challenge", "")]
+        elif res in ("removed", "withdrawn") and v.get("date"):
+            row = [res, None, v["date"], v.get("words", ""), ""]
+        elif res == "scheduled" and v.get("election"):
+            row = [res, None, v["election"], "", ""]
+        else:
+            continue
+        # (Trailing empty fields left off: most entries are [result, yes %, day].)
+        while len(row) > 3 and not row[-1]:
+            row.pop()
+        out[re.sub(r"(?<=\d)[A-Z]$", "", num.replace(" ", "").upper())] = row
     return out
 
 
 def ballot_of(r, votes_):
-    """The record's entry in ballot_results(), by any of its numbers."""
+    """The record's entry in ballot_results(), by any of its numbers; else what the converter found in the record
+    (r["offBallot"]: [kind, day, words], Maryland's amendments a later bill withdrew: states/md/convert.py)."""
     for v in r["vers"]:
         k = re.sub(r"(?<=\d)[A-Z]$", "", v["p"])
         if k in votes_:
             return votes_[k]
+    off = r.get("offBallot")
+    if off:
+        return [off[0], None, off[1]] + ([off[2]] if len(off) > 2 and off[2] else [])
     return None
 
 
@@ -3416,8 +3439,11 @@ def compute(prev=None):
             **({"districtNames": json.load(open(P.DISTRICT_NAMES_PATH))} if session == current and os.path.exists(getattr(P, "DISTRICT_NAMES_PATH", "")) else {}),
         }
         # Certified results of amendments and measures sent to the voters (ballot_results()), on any session's page.
-        if ballot_results(session):
-            data["ballots"] = ballot_results(session)
+        # (And what the records themselves say took an amendment off the ballot: r["offBallot"], ballot_of().)
+        ballots = ballot_results(session)
+        ballots = {**{r["vers"][0]["p"]: ballot_of(r, {}) for r in recs if r.get("offBallot")}, **ballots}
+        if ballots:
+            data["ballots"] = ballots
         if session < current:
             # Current legislators, so a past session opened for one of them can show their profile card.
             data["peopleNow"] = people_now()

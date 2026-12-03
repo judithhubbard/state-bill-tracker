@@ -65,17 +65,31 @@ const BillFacts = (() => {
     // After its second passage it goes on the ballot in November: that year's if it passed by July, else the next year's.
     // A result entered from an official source (states/<st>/ballot_results.json, build_data.py's ballot_results():
     // b.ballotResult = [result, yes %, election day]): "Approved by voters (November 2025, 52%)".
+    // (2026-12-02) Also [kind, null, day, words] for an amendment taken off the ballot ("removed": by a court; "withdrawn":
+    // by the Legislature, from the entry or the record, Maryland's: "Withdrawn by the Legislature (March 2026, by SB933 of
+    // 2026)"); [result, yes %, day, words, challenge] adds "; certification challenged in court" (Texas's 2021
+    // Proposition 2); and ["scheduled", null, election day] is no result, only the election the measure goes to, which
+    // ballotLine() says instead of the state's rule (Louisiana's SB 68 of 2026: April 2027).
+    const monthOf = (d, day) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", ...(day ? { day: "numeric" } : {}), year: "numeric", timeZone: "UTC" });
+    const OFF = { removed: "Removed from the ballot by court order", withdrawn: "Withdrawn by the Legislature" };
+    const decided = (b) => !!b.ballotResult && b.ballotResult[0] !== "scheduled";
     function resultWords(b) {
       const r = b.ballotResult;
-      if (!r) return "";
-      const d = r[2] ? new Date(`${r[2]}T12:00:00Z`) : null;
-      const when = d ? d.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" }) : "";
+      if (!r || r[0] === "scheduled") return "";
+      if (OFF[r[0]]) {
+        const own = r[3] || "", by = /^by /.test(own) ? own : "";
+        return by || !own ? `${OFF[r[0]]}${r[2] || by ? ` (${[r[2] ? monthOf(r[2]) : "", by].filter(Boolean).join(", ")})` : ""}` : own;
+      }
+      const when = r[2] ? monthOf(r[2]) : "";
       const pct = typeof r[1] === "number" ? `${Math.round(r[1])}% yes` : "";
       const more = [when, pct].filter(Boolean).join(", ");
-      return `${r[0] === "approved" ? "Approved" : "Rejected"} by voters${more ? ` (${more})` : ""}`;
+      return r[3] || `${r[0] === "approved" ? "Approved" : "Rejected"} by voters${more ? ` (${more})` : ""}${r[4] ? `; ${r[4]}` : ""}`;
     }
     function ballotLine(b) {
-      if (b.ballotResult) return `${resultWords(b)}.`;
+      if (decided(b)) return `${resultWords(b)}.`;
+      // An election entered by hand ("scheduled"): its own day, not the state's rule.
+      const sched = b.ballotResult && b.ballotResult[0] === "scheduled" ? b.ballotResult[2] : "";
+      if (sched) return today() > sched ? `It went to the voters in ${monthOf(sched)}. The result isn't shown here.` : `Next: the voters, on ${monthOf(sched, true)}.`;
       if (S.ballotLine) return S.ballotLine(b);
       const d = [b.dates?.passS, b.dates?.passA].filter(Boolean).sort().pop() || "";
       let y = S.ballotYear ? S.ballotYear(d) : +d.slice(0, 4) + (d.slice(5, 7) > "07" ? 1 : 0);
@@ -85,7 +99,7 @@ const BillFacts = (() => {
     // An amendment (or a measure referred to the voters) whose election has passed: "Went to the voters (November 2025)".
     function votersDone(b) {
       if (b.stage !== 3 || S.amendmentDone || !((isAmendment(b) && secondPassage(b)) || toVoters(b))) return "";
-      if (b.ballotResult) return resultWords(b);
+      if (decided(b)) return resultWords(b);
       const line = ballotLine(b);
       if (!/^It went to the voters/.test(line)) return "";
       const m = line.match(new RegExp(`(${BALLOT_MONTHS}) (\\d{4})`));
@@ -368,10 +382,10 @@ const BillFacts = (() => {
   function pips(stage, uni, more, now, st) {
     // Five steps, four in a one-house legislature (2026-12-02, the owner: "two grey blocks" after passing both houses read
     // as two steps left while the bill's picture shows one, the governor): the governor and the law are the last block,
-    // half filled while the bill is on the governor's desk (stage 4).
+    // outlined while the bill is on the governor's desk (stage 4).
     const n = uni ? 4 : 5, k = +stage || 0, desk = k === 4, filled = k >= 5 ? n : desk ? n - 1 : uni && k >= 3 ? k : k + 1;
     let out = "";
-    for (let i = 0; i < n; i++) out += i < filled ? '<i class="on"></i>' : desk && i === filled ? '<i class="half"></i>' : "<i></i>";
+    for (let i = 0; i < n; i++) out += i < filled ? '<i class="on"></i>' : desk && i === filled ? '<i class="desk"></i>' : "<i></i>";
     const tip = String(pipTip(uni, st, now)).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     return `<span class="pips s${k}${uni ? " uni" : ""}${more ? ` ${more}` : ""}" aria-hidden="true" title="${tip}">${out}</span>`;
   }

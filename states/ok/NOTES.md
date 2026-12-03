@@ -137,3 +137,17 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   long list (10% taken up the day listed, from LegiScan's 2023 calendar). How far ahead the next day's agenda is posted
   is unverified: check in February 2027. A courtesy note to the Senate that the accessible copy is read is still worth
   sending (notes/data-requests.md).
+
+- **Identical House and Senate bills (measured 2026-12-02; too few, not paired):** an Oklahoma bill carries a principal
+  author in each house, so the same bill is seldom filed twice. LegiScan's `sasts` on the saved bills holds only "Carry
+  Over" links (a 2025 bill to its 2026 self: 3,253 of 2025-26's, 3,275 of 2023-24's), never a "Same As" or "Similar To";
+  no history line names a companion. A House and a Senate bill with the same official title, the only two, within 60 days:
+  7 in 2023-24 and 5 in 2025-26 (HB 1425 / SB 474 of 2023, school policies; HB 2257 / SB 32 of 2025, the National Guard
+  education fees). Too few to pair, and titles alone aren't a test of the same text: left apart.
+
+## Amendments shown as going to the voters (2026-12-02 audit)
+
+- HJR 1017 of 2023, "Oklahoma Constitution; Article V Constitutional Conventions; procedures; filing." (procedures for
+  delegates to a convention under Article V of the U.S. Constitution), was kept as an amendment and shown going to the voters.
+  `NOT_AMENDMENT` now leaves out "Article V Constitutional Convention". Going to the governor isn't a sign: SJR 23 of 2024,
+  State Question 834, was "Sent to Governor" and "Returned by Governor (for correction)" on its way to the ballot.

@@ -111,7 +111,17 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   `amendmentFinal` true (its history has no "3/4" line), "Goes to the voters" in 2024; its Senate twin SJ 29 (the same
   title, never on the floor) is a record of its own. 2023: 33 amendments (31 before). No other amendment passed both
   houses in 2022-26 (the files' histories; 2022's HJ 114, the first adoption of the same question, stops at its House
-  calendar in our copy). Voters' result: Question 1 of November 5, 2024 passed (about 58% yes, per the Senate Democrats'
-  releases); not entered: the Secretary of the State's results site (electionhistory.ct.gov) draws its numbers with
-  scripts this download can't read, and no official statement of vote was found. Enter it in
-  states/ct/ballot_results.json ("2023:HJ1") once read there.
+  calendar in our copy). Voters' result: Question 1 of November 5, 2024 passed, 843,153 yes to 610,694 no (57.99%), the
+  Secretary of the State's election history database (electionhistory.ct.gov, which draws its numbers with scripts:
+  the figures as a search engine quotes that page, matching Ballotpedia's), in states/ct/ballot_results.json
+  ("2023:HJ1"), the owner's decision 2026-12-02.
+
+- **Identical House and Senate bills (measured 2026-12-02; not paired):** the files name no companion (bill_info.csv has
+  no such column; no history line says "companion" or "identical"), and Connecticut doesn't file them as other states do:
+  most bills start as one member's "proposed bill" (a title and one-sentence statement of purpose), and the joint
+  committee folds the ones it takes up into its own committee bill. Members of each house often propose the same idea
+  ("Eliminating the highway use tax", 12 proposed bills of 2025, 9 House and 3 Senate), but those are separate members'
+  proposals, not one bill filed twice. Bills whose title and statement of purpose only one House and one Senate bill share:
+  2 (2022), 13 (2023), 2 (2024), 19 (2025), 3 (2026), nearly all proposed bills that died at referral (HB 5132 / SB 719 of
+  2023, leaving the popular vote compact; HB 5159 / SB 131 of 2025, the spring peeper). Too few, and not companions:
+  left apart. Proposals that became part of a committee bill are states/part_of.py's ("INCORPORATED IN").

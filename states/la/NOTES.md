@@ -121,3 +121,17 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   by the author), concurrences, second readings and committee reports are left out. Measured on two Orders of 2026 (April
   28 and May 12; read 2026-12-02, 2 requests), against the bills' Senate lines: 3rd reading and final passage 63 of 227
   (28%) that day, 50% by the next day (bills stay on it for days); concurrences 3 of 32 (9%); "Subject to Call" 4 of 66.
+- **Identical House and Senate bills (measured 2026-12-02; few, left apart):** the record names no companion (bill pages,
+  digests and history lines say nothing of one; "Becomes HB 694" is a committee's substitute in the same house). The
+  one-liners are each house's own wording and mostly too general to match on ("Provides relative to hospital service
+  districts" is HB 560, HB 865 and SB 144 of 2026): no HB and SB of 2024-26 share a whole title, and only 17, 3 and 14 pairs
+  share the one-liner without its keyword and notes, the only two. The 34 pairs' original texts were read (68 PDFs, a
+  second apart): with each house's running heads dropped, only 2 are the same text (HB 830 / SB 17 of 2024, tianeptine;
+  HB 72 / SB 52 of 2024, financial disclosures); the rest differ in each house's drafting (House Legislative Services'
+  "effectiveness" vs. the Senate's "an effective date"), many in substance (HB 444 / SB 343 of 2026, HB 945 / SB 511). Two
+  pairs in three years don't pay for reading every candidate's original text, so Louisiana's bills stay one record each.
+
+## Amendments shown as going to the voters (2026-12-02 audit)
+
+- SB 68 of 2026 (Act 38) goes to the April 17, 2027 statewide election (the Act's text); the profile's ballotLine() said
+  it had gone once the session ended. ballot_results.json's "scheduled" entry gives the day until the Act texts are read.

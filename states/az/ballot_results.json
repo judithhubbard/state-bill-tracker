@@ -1,0 +1,84 @@
+{
+ "2023:HCR2033": {
+  "election": "2024-11-05",
+  "result": "rejected",
+  "yes": 42.18,
+  "source": "https://www.azleg.gov/alisPDFs/council/2024_election_results_memo.pdf",
+  "note": "Proposition 133 (2024), partisan primary elections in the constitution: yes 1,286,640, no 1,763,711 (the Arizona Legislative Council's results memo of December 2, 2024, from the state canvass)"
+ },
+ "2023:HCR2039": {
+  "election": "2024-11-05",
+  "result": "rejected",
+  "yes": 43.56,
+  "source": "https://www.azleg.gov/alisPDFs/council/2024_election_results_memo.pdf",
+  "note": "Proposition 135 (2024), the governor's emergency powers: yes 1,328,402, no 1,720,849 (the Arizona Legislative Council's results memo of December 2, 2024, from the state canvass)"
+ },
+ "2023:SCR1015": {
+  "election": "2024-11-05",
+  "result": "rejected",
+  "yes": 41.98,
+  "source": "https://www.azleg.gov/alisPDFs/council/2024_election_results_memo.pdf",
+  "note": "Proposition 134 (2024), initiative signatures from every legislative district: yes 1,279,574, no 1,768,613 (the Arizona Legislative Council's results memo of December 2, 2024, from the state canvass)"
+ },
+ "2024:SCR1021": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 64.54,
+  "source": "https://www.azleg.gov/alisPDFs/council/2024_election_results_memo.pdf",
+  "note": "Proposition 313 (2024), life imprisonment for child sex trafficking: yes 2,025,608, no 1,112,951 (the Arizona Legislative Council's results memo of December 2, 2024, from the state canvass); amended into a referred statute, not a constitutional amendment"
+ },
+ "2024:SCR1040": {
+  "election": "2024-11-05",
+  "result": "rejected",
+  "yes": 25.24,
+  "source": "https://www.azleg.gov/alisPDFs/council/2024_election_results_memo.pdf",
+  "note": "Proposition 138 (2024), minimum wage for tipped workers: yes 792,557, no 2,348,023 (the Arizona Legislative Council's results memo of December 2, 2024, from the state canvass); SCR 1040 was rewritten from its 'permanent school fund' title into the tipped-wage amendment (the Council's analysis of Proposition 138 names SCR 1040)"
+ },
+ "2024:SCR1041": {
+  "election": "2024-11-05",
+  "result": "rejected",
+  "yes": 38.1,
+  "source": "https://www.azleg.gov/alisPDFs/council/2024_election_results_memo.pdf",
+  "note": "Proposition 136 (2024), pre-election challenges to ballot measures: yes 1,151,823, no 1,871,364 (the Arizona Legislative Council's results memo of December 2, 2024, from the state canvass)"
+ },
+ "2024:SCR1044": {
+  "election": "2024-11-05",
+  "result": "rejected",
+  "yes": 22.33,
+  "source": "https://www.azleg.gov/alisPDFs/council/2024_election_results_memo.pdf",
+  "note": "Proposition 137 (2024), ending judicial retention elections: yes 679,824, no 2,364,888 (the Arizona Legislative Council's results memo of December 2, 2024, from the state canvass)"
+ },
+ "2025:SCR1004": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 50.99,
+  "source": "https://app.enhancedvoting.com/results/public/Arizona/elections/110326GeneralElection",
+  "note": "Proposition 141 (2026), no taxes or fees on vehicle miles traveled: yes 1,245,550, no 1,197,059 (the Secretary of State's official results, canvass signed November 23, 2026)"
+ },
+ "2026:HCR2001": {
+  "election": "2026-11-03",
+  "result": "rejected",
+  "yes": 46.69,
+  "source": "https://app.enhancedvoting.com/results/public/Arizona/elections/110326GeneralElection",
+  "note": "Proposition 144 (2026), citizenship and ID to vote, foreign contributions, early voting: yes 1,162,297, no 1,327,018 (the Secretary of State's official results, canvass signed November 23, 2026)"
+ },
+ "2026:HCR2040": {
+  "result": "removed",
+  "date": "2026-07-24",
+  "source": "https://npr.brightspotcdn.com/6c/6a/9b7e43934a17a4533d39776dbca8/hcr2040-ruling-camryn-sanchez.pdf",
+  "note": "Proposition 143 (school districts and unions): Arizona Education Association v. State of Arizona, Maricopa County Superior Court CV2026026256 (Judge Como), ruling of July 24, 2026: HCR 2040 'violates Article XXI, section 1 (Separate Amendment Rule)'; the Secretary of State is enjoined 'from including HCR 2040 on the 2026 General Election Ballot' (the court's order, as posted by KJZZ/NPR); not appealed, per KTAR"
+ },
+ "2026:HCR2044": {
+  "election": "2026-11-03",
+  "result": "rejected",
+  "yes": 40.07,
+  "source": "https://app.enhancedvoting.com/results/public/Arizona/elections/110326GeneralElection",
+  "note": "Proposition 142 (2026), no preferential treatment by race or sex in public institutions: yes 983,216, no 1,470,755 (the Secretary of State's official results, canvass signed November 23, 2026)"
+ },
+ "2026:HCR2048": {
+  "result": "removed",
+  "date": "2026-08-18",
+  "source": "https://www.kjzz.org/elections/2026-08-18/2-arizona-school-voucher-measures-wont-be-on-the-ballot-after-supreme-court-rulings",
+  "note": "Proposition 145 (military families' Empowerment Scholarship Accounts): struck by the Maricopa County Superior Court (Judge Kreamer) on July 29, 2026 under the separate amendment rule; the Arizona Supreme Court affirmed on August 18, 2026. Source is news (KJZZ; Ballotpedia News, 2026-07-29): no court page with the order was found; replace with the court's order when found"
+ }
+}

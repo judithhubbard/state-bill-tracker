@@ -18,8 +18,9 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   later: a new Congress's missing zips don't mark it incomplete for 45 days). HR, S, HJRES and SJRES only (simple and
   concurrent resolutions don't make law); joint resolutions "Proposing an amendment to the Constitution of the United
   States" are tagged "const": two-thirds of each house, then three-fourths of the states, never the President
-  (`amendmentOnce`, `amendmentDone` "Sent to the states"); none passed both houses in 2021-26. Companion bills stay
-  separate records, as on congress.gov. `states/us/convert.py`: each action comes up to three times, the House's own line
+  (`amendmentOnce`, `amendmentDone` "Sent to the states"); none passed both houses in 2021-26. Companion bills (the
+  CRS's "Identical bill", either side) are one record with both numbers (convert.py's `pair_identical()`; a group where
+  more than one bill reached the President stays apart: none in 2021-26). `states/us/convert.py`: each action comes up to three times, the House's own line
   (codes like H11100, times), the Senate's (no code) and the Library of Congress's summary line with a numeric code and a
   prefix ("Passed/agreed to in House: On motion to suspend the rules and pass the bill ..."); they're one event when
   their wording matches (one a prefix of the other: the Library's copy can leave off "(text of amendment ...)") or they
@@ -33,7 +34,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   bill's committee list (referred, reported, discharged, markup; not one named only in a motion to commit); the House
   refers many bills to several committees, and a bill is on the floor when each has reported or been discharged, or it's
   placed on a calendar. Committee votes are tallies from the House's markup lines ("Ordered to be Reported (Amended) by
-  the Yeas and Nays: 29 - 20."), no names. Passed both houses: presented, a law or a veto, or the second house passed it
+  the Yeas and Nays: 29 - 20."), no names; the Senate's, member by member, from its committees' written reports (below). Passed both houses: presented, a law or a veto, or the second house passed it
   unchanged, the first agreed to the second's amendment (not "with an amendment", which sends it back), or both adopted a
   conference report. Trap: the House's passage line doesn't always say it amended a Senate bill (S. 1383 of the 119th:
   "On passage Passed", with the House's substitute); a later "House amendment to Senate bill" or "motion to concur in the
@@ -117,7 +118,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   keep the seat until a successor's term starts. Committees: the current Congress's only (the data has no past
   committees); chairs from the "Chairman"/"Chair" title. Leaders: Speaker Mike Johnson; the Senate's Majority Leader, John
   Thune, stands for the Senate (the Vice President presides); the 120th Congress chooses its own on January 3, 2027
-  (`LEADERS`). The White House's contact form is the only contact shown (the comments line, (202) 456-1111, was dropped 2026-11-17: whitehouse.gov lists only the form, and the line closed during the 2025 shutdown). Party balance: states/legislatures.json's "us" (`executive` "President", seats S 100, H 435). Not done: no CBO cost estimates, the Senate's committee roll calls, House
+  (`LEADERS`). The White House's contact form is the only contact shown (the comments line, (202) 456-1111, was dropped 2026-11-17: whitehouse.gov lists only the form, and the line closed during the 2025 shutdown). Party balance: states/legislatures.json's "us" (`executive` "President", seats S 100, H 435). Not done: no CBO cost estimates, House
   committees' member votes. issues_site.py reads every two-letter folder, so it counts Congress among the states (a "Congress"
   row in each issue's table, and in the "N states" and bill counts; not on the tile maps, which only have states): to be
   kept out for now (an owner's decision; not changed here).
@@ -194,3 +195,41 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   read on 2026-12-02 (May 12, 2026) held four standing orders, none naming a day ahead ("at a time to be determined by
   the Majority Leader"; quorum calls waived); most Senate bills pass by unanimous consent with no notice, so few bills
   will get a day this way.
+- **Senate committee roll calls from the committees' reports (2026-12-02).** Senate Rule XXVI(7)(b)-(c) has a written
+  report give the vote on ordering the measure reported, member by member when it was a roll call. fetch.py's
+  `committee_reports()` reads each Senate report BILLSTATUS names on a bill ("S. Rept. 119-109"; the 118th and later)
+  from GovInfo once (www.govinfo.gov/content/pkg/CRPT-119srpt109/html/CRPT-119srpt109.htm; robots.txt bars only /core/,
+  /profiles/ ...), a second apart, into data/us/<congress>/committee_votes/srpt<n>.htm; a report not posted yet (GovInfo
+  redirects) is tried again after a week (`absentReports` in state.json). On 2026-12-02: 118th 306 of 308, 119th 141 of
+  143 (about 8 minutes the first time; a few new ones a week after). `states/us/committee_reports.py` reads the vote on
+  reporting the bill, never an amendment's, a House committee's or an earlier Congress's (the reports' histories tell
+  those too: "that Committee met in open Executive Session and, by a recorded vote of 50-0, ordered H.R. 813 reported").
+  Each committee writes it its own way: Homeland Security and Governmental Affairs in prose ("by roll call vote of 12
+  yeas to 1 nay, with Senators Peters, ... voting in the affirmative, and Senator Scott voting in the negative. Senators
+  Carper and Johnson voted yea by proxy, for the record only": those proxies don't count toward reporting, Rule
+  XXVI(7)(a)(3), and are listed "A"; "Paul recorded as Present" is "B"); Energy and Natural Resources and Appropriations
+  in two columns under "YEAS  NAYS" ("Mr. Risch*", "*Indicates vote by proxy", counted); Finance "Ayes: ..., and Welch.
+  Nay: Warren."; Armed Services' numbered motions ("28. MOTION: To favorably report ... VOTE: Passed by roll call vote
+  22-3 / In favor: Senators ... / Opposed: ..."); Intelligence "Chairman Warner--aye; Senator Wyden--aye; ..."; EPW
+  "(yeas: Boozman, ...)" and "Voting in favor were Senators ...". Names are kept only when they add up to the report's
+  tally (with or without the proxies), else the tally alone; slips are mended (S. Rept. 119-39's "King, Peters Duckworth,
+  Rosen"; 118-289's "Marshal"). Most reports say "by voice vote" (Energy and Natural Resources' and Indian Affairs' land
+  bills, Commerce, EPW): nothing recorded. Judiciary, HELP, Banking and Foreign Relations seldom file written reports on
+  bills, so their roll calls aren't reached. convert.py's `report_votes()` puts each as the record's committee vote
+  `["S", "C", committee, day, yeas, nays, listed, "P"]` (in place of a tally the actions gave for the same committee and
+  day): the day and committee are the bill's own "Ordered to be reported" line in the Senate (the report's day when it
+  names one; a tally whose day has no such line is left out), or, for an original measure (Appropriations, Armed Services,
+  Finance and Intelligence's own bills), its "Original measure reported" line, with the vote's day when the report gives
+  it (the NDAA's "On June 13, 2024, the Senate Armed Services Committee voted 22-3"; S. 2296 of 2025 says "On July 9,"
+  without a year: the report's day). Names are matched by surname among the senators serving that day (accents and case
+  aside, a state hint "Scott of Florida" or a first name when two share one; `SAME_NAME` for the two Scotts by committee
+  in the 118th, whose committees congress-legislators doesn't keep); each one not voting yes is listed by seat, and, in
+  the current Congress, when every named senator is on the committee's current list (ex officio members left out), its
+  members the report doesn't name are "A" (the page would otherwise read an unnamed member as a yes). On 2026-12-02: 210
+  roll calls in the 118th (208 named: S. Rept. 118-122 prints only the tally, 118-283 names 13 for a tally of 11) and 14
+  in the 119th (all named); 169 of the 118th's are Homeland Security's. Of all Congress's committee votes, those named
+  are 208 of 958 in the 118th and 14 of 811 in the 119th: the rest are the House's markup tallies. Ten read against the
+  report text (S. 1111, 1254, 3139, 4681, 4797, 5093 of the 118th; S. 239, 4615, 4784, 5441 of the 119th): all right. The
+  load prints "Senate committee roll calls from reports: N (N named; ...)". The House's "Committee Recorded Vote" documents (Congress.gov's
+  meeting details, some "To Report H.R. 4335 as amended") are all PDFs (24 of 24 in a sample of 40 meetings, 2026-12-02;
+  Judiciary's scans): not read.

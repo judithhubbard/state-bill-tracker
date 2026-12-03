@@ -1,0 +1,9 @@
+{
+ "2023:HJ1": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 53.59,
+  "source": "https://enr.indianavoters.in.gov/archive/2024General/index.html",
+  "note": "Public Question 1 (2024), removing the superintendent of public instruction from the governor's line of succession: yes 1,389,918, no 1,203,470 (the Election Division's certified results, summed over all 92 counties)"
+ }
+}

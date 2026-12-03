@@ -1,0 +1,16 @@
+{
+ "2023:HJR3": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 81.05,
+  "source": "https://electionresults.iowa.gov/IA/122322/web.345435/#/detail/14100",
+  "note": "Amendment 2 (2024), gubernatorial line of succession (lieutenant governor who becomes governor appoints a new lieutenant governor): yes 1,190,003, no 278,282 (the state canvass of December 2, 2024, on the Secretary of State's results site, as quoted by Wikipedia; matching Ballotpedia's 81.05%)"
+ },
+ "2023:SJR9": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 77.13,
+  "source": "https://electionresults.iowa.gov/IA/122322/web.345435/#/detail/14000",
+  "note": "Amendment 1 (2024), only U.S. citizens may vote; 17-year-olds who will be 18 by the general election may vote in primaries: yes 1,150,332, no 341,034 (the state canvass of December 2, 2024, on the Secretary of State's results site, as quoted by Wikipedia; matching Ballotpedia)"
+ }
+}

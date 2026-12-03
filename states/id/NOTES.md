@@ -125,3 +125,9 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   held a day by unanimous consent: the survey's one archived day, March 19, 2025, had about 7 of 23 voted that day). The
   copy still posted on 2026-12-02 (April 2, 2026, the session's last calendar) had 2 bills, both voted that day. The
   Senate's calendar answered 404 at the analogous address (scal3PrinterFriendly.pdf): not read.
+- **Identical House and Senate bills: measured, none to pair (2026-12-02).** The record names no companion (no field, no
+  history line), and Idaho's bills are printed by committees from routing slips (RS numbers), one bill per slip: members
+  don't file the same bill in both houses. Measured on the converter's records: one House and one Senate bill whose short
+  titles are the only two alike, 6 in 2024, 4 in 2025, 4 in 2026, and whose statements of purpose ("summary") are the only
+  two alike, 13, 7 and 4. Read: different bills on one subject (H 731 / S 1372 of 2024, the Department of Agriculture's
+  original appropriation and its trailer, both laws; H 206 / S 1159 of 2025, S 1159 amending H 206), so nothing is paired.

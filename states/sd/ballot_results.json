@@ -1,3 +1,44 @@
 {
- "2024:SJR501": {"election": "2024-11-05", "result": "approved", "yes": 56.12, "source": "https://ballotpedia.org/South_Dakota_Constitutional_Amendment_F,_Medicaid_Work_Requirement_Amendment_(2024)", "note": "Constitutional Amendment F (2024)"}
+ "2023:SJR505": {
+  "election": "2024-11-05",
+  "result": "rejected",
+  "yes": 42.62,
+  "source": "https://www.sdsos.gov/elections-voting/assets/Archive/2024%20Assets/Recount-Canvass-and-Canvass-Docs-General/2024GeneralElectionCanvassWithCert.pdf",
+  "note": "Constitutional Amendment E (2024), gender-neutral wording in the constitution: yes 180,365, no 242,866 (the State Board of Canvassers' official canvass, certified November 12, 2024)"
+ },
+ "2024:SJR501": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 56.12,
+  "source": "https://ballotpedia.org/South_Dakota_Constitutional_Amendment_F,_Medicaid_Work_Requirement_Amendment_(2024)",
+  "note": "Constitutional Amendment F (2024)"
+ },
+ "2025:HJR5001": {
+  "election": "2026-11-03",
+  "result": "rejected",
+  "yes": 44.23,
+  "source": "https://sdsos.gov/elections-voting/upcoming-elections/general-information/2026%20Election%20Assets/General/2026GeneralElectionStateCanvassandCertificate.pdf",
+  "note": "Constitutional Amendment I (2026), ending Medicaid expansion if the federal share falls below 90%: yes 131,203, no 165,420 (the State Board of Canvassers' official canvass, certified November 10, 2026)"
+ },
+ "2025:HJR5003": {
+  "election": "2026-11-03",
+  "result": "rejected",
+  "yes": 42.41,
+  "source": "https://sdsos.gov/elections-voting/upcoming-elections/general-information/2026%20Election%20Assets/General/2026GeneralElectionStateCanvassandCertificate.pdf",
+  "note": "Constitutional Amendment L (2026), 60% vote needed to approve constitutional amendments: yes 126,176, no 171,362 (the State Board of Canvassers' official canvass, certified November 10, 2026)"
+ },
+ "2025:SJR503": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 61.52,
+  "source": "https://sdsos.gov/elections-voting/upcoming-elections/general-information/2026%20Election%20Assets/General/2026GeneralElectionStateCanvassandCertificate.pdf",
+  "note": "Constitutional Amendment J (2026), only U.S. citizens may vote: yes 183,766, no 114,928 (the State Board of Canvassers' official canvass, certified November 10, 2026)"
+ },
+ "2025:SJR505": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 60.94,
+  "source": "https://sdsos.gov/elections-voting/upcoming-elections/general-information/2026%20Election%20Assets/General/2026GeneralElectionStateCanvassandCertificate.pdf",
+  "note": "Constitutional Amendment K (2026), a trust fund for unclaimed property: yes 178,579, no 114,481 (the State Board of Canvassers' official canvass, certified November 10, 2026)"
+ }
 }

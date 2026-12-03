@@ -1,5 +1,44 @@
 {
- "2024:HCR1002": {"election": "2024-11-05", "result": "approved", "yes": 68.34, "source": "https://www.sos.state.co.us/pubs/elections/Results/2024/2024BiennialAbstract.pdf", "note": "Amendment I (2024): yes 2,058,063, no 953,652 (the Secretary of State's 2023-2024 Abstract of Votes Cast); needed 55%"},
- "2024:SCR3": {"election": "2024-11-05", "result": "approved", "yes": 64.33, "source": "https://www.sos.state.co.us/pubs/elections/Results/2024/2024BiennialAbstract.pdf", "note": "Amendment J (2024): yes 1,982,200, no 1,099,228 (the Secretary of State's 2023-2024 Abstract of Votes Cast); a repeal, so a majority was enough"},
- "2024:SCR2": {"election": "2024-11-05", "result": "rejected", "yes": 44.85, "source": "https://www.sos.state.co.us/pubs/elections/Results/2024/2024BiennialAbstract.pdf", "note": "Amendment K (2024): yes 1,293,879, no 1,591,312 (the Secretary of State's 2023-2024 Abstract of Votes Cast)"}
+ "2023:HCR1001": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 73.05,
+  "source": "https://www.sos.state.co.us/pubs/elections/Results/2024/2024BiennialAbstract.pdf",
+  "note": "Amendment H (2024), judicial discipline: yes 2,150,820, no 793,642 (the Secretary of State's 2023-2024 Abstract of Votes Cast); needed 55%"
+ },
+ "2023:HCR1002": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 73.13,
+  "source": "https://www.sos.state.co.us/pubs/elections/Results/2024/2024BiennialAbstract.pdf",
+  "note": "Amendment G (2024), property tax exemption for veterans with a disability: yes 2,212,022, no 812,638 (the Secretary of State's 2023-2024 Abstract of Votes Cast); needed 55%"
+ },
+ "2024:HCR1002": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 68.34,
+  "source": "https://www.sos.state.co.us/pubs/elections/Results/2024/2024BiennialAbstract.pdf",
+  "note": "Amendment I (2024): yes 2,058,063, no 953,652 (the Secretary of State's 2023-2024 Abstract of Votes Cast); needed 55%"
+ },
+ "2024:SCR2": {
+  "election": "2024-11-05",
+  "result": "rejected",
+  "yes": 44.85,
+  "source": "https://www.sos.state.co.us/pubs/elections/Results/2024/2024BiennialAbstract.pdf",
+  "note": "Amendment K (2024): yes 1,293,879, no 1,591,312 (the Secretary of State's 2023-2024 Abstract of Votes Cast)"
+ },
+ "2024:SCR3": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 64.33,
+  "source": "https://www.sos.state.co.us/pubs/elections/Results/2024/2024BiennialAbstract.pdf",
+  "note": "Amendment J (2024): yes 1,982,200, no 1,099,228 (the Secretary of State's 2023-2024 Abstract of Votes Cast); a repeal, so a majority was enough"
+ },
+ "2026:SB135": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 57.07,
+  "source": "https://www.coloradosos.gov/pubs/elections/Results/2026/2026GeneralStateAbstractofResultsCast.pdf",
+  "note": "Proposition NN (2026), keeping revenue above the TABOR limit for K-12 schools: yes 1,514,453, no 1,139,300 (the Secretary of State's abstract of votes cast, certified November 27, 2026); a referred statute, not a constitutional amendment; simple majority"
+ }
 }

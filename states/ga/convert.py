@@ -16,6 +16,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 from states import letters as L
+from states import twins as TW
 from states.ga import profile as P
 from states.undated import settle
 
@@ -214,7 +215,7 @@ def load_session(session):
 
     files = glob.glob(os.path.join(folder(session), "bills", "*.json"))
     fetched = datetime.fromtimestamp(max(os.path.getmtime(f) for f in files), ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M")
-    texts, recs, index = {}, [], {}
+    texts, recs, index, longs = {}, [], {}, {}
     staff = staff_summaries(session)
     for f in sorted(files, key=lambda f: (os.path.basename(f)[0], int(re.sub(r"\D", "", os.path.basename(f)) or 0))):
         b = json.load(open(f))
@@ -365,6 +366,7 @@ def load_session(session):
         }
         index[p] = len(recs)
         recs.append(rec)
+        longs[p] = b.get("Summary") or ""
         if comms.get("House"):
             _HOUSE_COMMS.setdefault(session, set()).add(comms["House"])
         if place == "committee" and stage in (0, 2) and where_h == "H" and committee:
@@ -373,8 +375,20 @@ def load_session(session):
     _HOUSE_COMMS.setdefault(session, set())
     _KEYS[session] = set(index)
     json.dump(texts, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
+    recs, index = twins(session, recs, index, longs)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
+
+
+# ---- Identical bills as one record (2026-12-02, as Mississippi's: states/twins.py's same_words()). Members file the same
+# bill in both houses, each drafted by Legislative Counsel under its own LC number, and the record names no companion. A
+# pair is one House and one Senate bill of one kind whose official titles ("A BILL to be entitled an Act to amend Code
+# Section 40-2-85.1 ..., so as to ...": every Code section and what it does, as the bill now reads) are the same word for
+# word and the only two of the General Assembly that are, introduced within 60 days of each other (HB 1416 of 2026 and SB 2
+# of 2025, both "exclude tips from taxation", are the idea again a year later); never two the governor treated
+# differently (HB 78 signed, SB 23 vetoed, 2025: the governor vetoed the duplicate).
+def twins(session, recs, index, longs):
+    return TW.same_words("ga", session, recs, index, longs)
 
 
 def agreed(steps):

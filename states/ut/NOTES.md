@@ -70,3 +70,12 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   le.utah.gov/legislator/<id> answers 404 since le.utah.gov's change in November 2026 (every member's link was broken);
   the roster's leglookup.asp now sends members to house.utleg.gov/rep/<id>/ and senate.utah.gov/sen/<id>/, which
   contacts.py's `page_url()` uses.
+- **Identical House and Senate bills: none to pair (measured 2026-12-02).** The API names no companion (a bill's floor
+  sponsor in the other house carries it there), and no House and Senate bill shared a short title in 2024, 2025 or
+  2026. Bills whose general provisions open alike ("Paid Leave Modifications", HB 75 and SB 174 of 2024; the base budget
+  bills) are different bills, most of them both laws. Left unpaired.
+
+## Amendments shown as going to the voters (2026-12-02 audit)
+
+- SJR 10 of 2023 (Amendment D, 2024) was voided by the courts in September 2024 and its votes weren't counted (League of
+  Women Voters of Utah v. Utah State Legislature): ballot_results.json's "removed" entry with its own words.

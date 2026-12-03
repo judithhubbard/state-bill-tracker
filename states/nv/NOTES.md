@@ -135,3 +135,9 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   requests), against the bills' other steps: Assembly General File 99 of 162 (61%) that day, 91% within 2 days; Senate
   General File 35 of 44 (80%), 84%; Second Reading 29 of 29; resolutions and concurrences few. Odd years only. Check in
   February 2027 which path the Daily Histories are posted at and when.
+- **Identical Assembly and Senate bills (measured 2026-12-02; few, left apart):** every bill is its own bill draft request
+  (no BDR number is shared by an AB and an SB), and NELIS names no companion. Only 7 AB/SB pairs of 2023 and 4 of 2025
+  share their whole title ("AN ACT relating to elections; revising certain deadlines relating to the return of mail ballots
+  by mail ...": AB 230 / SB 135 of 2023; AB 81 / SB 94 of 2025, daylight saving time), each pair two drafts (two BDRs), and
+  in two of 2023's one became law and the other didn't (AB 466 / SB 237, AB 520 / SB 511, the state financial
+  administration bills). Too few to pair, and not shown to be the same text, so Nevada's bills stay one record each.

@@ -62,8 +62,31 @@ def choose(cands, info, words=None):
     return out
 
 
+# A line that ends a bill with the session (Kansas's "Died in committee", "Died on the calendar").
+DIED = re.compile(r"^Died (?:in|on)\b", re.I)
+
+
+def left_behind(a, b):
+    """b as merged into a: once the lead has passed both houses and b hasn't, b's end-of-session death and its steps,
+    votes and passages after the lead's last day aren't the record's news (2026-12-02: Kansas's HCR 5004 of 2025,
+    approved by the voters in November 2026, showed "Died in committee", SCR 1608's line of April 10, 2026, as its latest
+    step; Alabama's HB 210 of 2026, Act 2026-32, approved by Fayette County's voters, "Carried over to the call of the
+    chair", SB 212's line of March 19, after SB 212 had passed the Senate on February 12)."""
+    # (Light records, states/LIGHT.md, have no actions: left as they are.)
+    if not (a["stage"] >= 3 and b["stage"] < 3) or not all("actions" in v for v in b.get("vers") or [{}]):
+        return b
+    end = (a["last"] or "")[:10]
+    late = lambda d: bool(end) and str(d or "")[:10] > end
+    vers = [{**v, "actions": [x for x in v["actions"] if not DIED.match(x[1] or "") and not late(x[0])]} for v in b["vers"]]
+    keep = lambda k: ";".join(d for d in (k or "").split(";") if d and not late(d))
+    return {**b, "vers": vers, "votes": [v for v in b.get("votes") or [] if not late(v[3])],
+            "keyDates": [keep(k) for k in b["keyDates"]],
+            "last": max((x[0] for v in vers for x in v["actions"] if x[0]), default=b["first"])}
+
+
 def merge_twins(a, b):
     """One record of two: a leads (its title, stage, committee and status); b's history, votes and sponsors are kept."""
+    b = left_behind(a, b)
     def joined(i, mode):
         ds = sorted({d for r in (a, b) for d in (r["keyDates"][i] or "").split(";") if d})
         if not ds:
@@ -226,7 +249,7 @@ def kind_of(r):
     return ("const" in (r.get("topics") or ()), re.sub(r"\d+", "", r["nums"][0])[1:])
 
 
-def same_words(state, session, recs, index, texts, days=SAME_DAYS, check=None, lower="H"):
+def same_words(state, session, recs, index, texts, days=SAME_DAYS, check=None, lower="H", kind=kind_of):
     """The records and index with each pair of identical bills as one record (Kansas and South Carolina, 2026-11-30;
     Hawaii's twins() is the same rule with a second branch and its own year test). texts: number -> the bill's own words
     (its official title), or None to leave it out. A pair is one House and one Senate record of one kind whose words are
@@ -234,14 +257,15 @@ def same_words(state, session, recs, index, texts, days=SAME_DAYS, check=None, l
     `days` of each other (the other house filing the same bill months later, South Carolina's H 4802 of December 2025 for
     S 233, is the same idea again, not a pair); check(h, s), when given, may refuse a pair; then choose()'s rules (never
     two that reached the governor with different results, nor two laws whose words differ). lower: the letter the lower
-    house's numbers start with (Wisconsin's Assembly, "AB"). STATS gets the counts."""
+    house's numbers start with (Wisconsin's Assembly, "AB"). kind: a record's kind (kind_of(); Wyoming's House Bills pair
+    with Senate Files). STATS gets the counts."""
     from datetime import date
     norm = lambda t: re.sub(r"[^a-z0-9]", "", (t or "").lower())
     by = {}
     for r in recs:
         p = r["nums"][0]
         if len(r["nums"]) == 1 and norm(texts.get(p)):
-            by.setdefault((kind_of(r), norm(texts[p])), []).append(r)
+            by.setdefault((kind(r), norm(texts[p])), []).append(r)
     st = {"pairs": 0, "apart": 0, "other time": 0, "refused": 0}
     cands = []
     for rs in by.values():

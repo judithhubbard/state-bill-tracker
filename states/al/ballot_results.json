@@ -1,0 +1,422 @@
+{
+ "2023:HB119": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 64.81,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2024/State%20Certification%20of%202024%20General%20Election.pdf",
+  "note": "Shelby County Local Amendment 1 (November 2024), proposed by Act 2023-31: county commissioners in the Employees' Retirement System (voted on in the county only): yes 63,306, no 34,369 (the State Canvassing Board's certified canvass, November 26, 2024)"
+ },
+ "2023:HB469": {
+  "election": "2024-11-05",
+  "result": "rejected",
+  "yes": 48.58,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2024/State%20Certification%20of%202024%20General%20Election.pdf",
+  "note": "Cullman County Local Amendment 1 (November 2024), proposed by Act 2023-255: a 15% sales tax on medical cannabis products (voted on in the county only): yes 18,588, no 19,676 (the State Canvassing Board's certified canvass, November 26, 2024)"
+ },
+ "2023:HB93": {
+  "election": "2024-03-05",
+  "result": "approved",
+  "yes": 50.26,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2024/StateCanvassingBoardofConstitutionalAmendments-2024.pdf",
+  "note": "Dale County Local Amendment 1 (March 2024 primary), proposed by Act 2023-32: mayors in the Employees' Retirement System (voted on in the county only): yes 3,445, no 3,409 (the State Canvassing Board's certified canvass, March 21, 2024)"
+ },
+ "2023:SB295": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 55.87,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2024/State%20Certification%20of%202024%20General%20Election.pdf",
+  "note": "Geneva County Local Amendment 1 (November 2024), proposed by Act 2023-236: mayors in the Employees' Retirement System (voted on in the county only): yes 5,843, no 4,615 (the State Canvassing Board's certified canvass, November 26, 2024)"
+ },
+ "2024:HB106": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 76.45,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2024/State%20Certification%20of%202024%20General%20Election.pdf",
+  "note": "Dale County Local Amendment 1 (November 2024), proposed by Act 2024-133: probate judge age limit raised to 75 (voted on in the county only): yes 12,409, no 3,823 (the State Canvassing Board's certified canvass, November 26, 2024)"
+ },
+ "2024:HB107": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 62.08,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2024/State%20Certification%20of%202024%20General%20Election.pdf",
+  "note": "Dale County Local Amendment 2 (November 2024), proposed by Act 2024-134: golf carts on municipal streets (voted on in the county only): yes 9,642, no 5,889 (the State Canvassing Board's certified canvass, November 26, 2024)"
+ },
+ "2024:HB109": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 64.57,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2024/State%20Certification%20of%202024%20General%20Election.pdf",
+  "note": "Houston County Local Amendment 2 (November 2024), proposed by Act 2024-135: probate judge age limit raised to 75 (voted on in the county only): yes 25,233, no 13,843 (the State Canvassing Board's certified canvass, November 26, 2024)"
+ },
+ "2024:HB19": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 69.42,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2024/State%20Certification%20of%202024%20General%20Election.pdf",
+  "note": "Jackson County Local Amendment 1 (November 2024), proposed by Act 2024-253: mayors in the Employees' Retirement System (voted on in the county only): yes 12,547, no 5,528 (the State Canvassing Board's certified canvass, November 26, 2024)"
+ },
+ "2024:HB24": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 68.74,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2024/State%20Certification%20of%202024%20General%20Election.pdf",
+  "note": "Covington County Local Amendment 1 (November 2024), proposed by Act 2024-132: the Legislature may set court costs (voted on in the county only): yes 9,246, no 4,204 (the State Canvassing Board's certified canvass, November 26, 2024)"
+ },
+ "2024:HB262": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 73.82,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2024/State%20Certification%20of%202024%20General%20Election.pdf",
+  "note": "Marshall County Local Amendment 1 (November 2024), proposed by Act 2024-254: Marshall County made a wet county (voted on in the county only): yes 26,390, no 9,360 (the State Canvassing Board's certified canvass, November 26, 2024)"
+ },
+ "2024:HB268": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 84.77,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2024/State%20Certification%20of%202024%20General%20Election.pdf",
+  "note": "Baldwin County Local Amendment 2 (November 2024), proposed by Act 2024-271: White House Fork Landmark District (voted on in the county only): yes 85,956, no 15,443 (the State Canvassing Board's certified canvass, November 26, 2024)"
+ },
+ "2024:HB302": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 74.37,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2024/State%20Certification%20of%202024%20General%20Election.pdf",
+  "note": "Statewide Amendment 1 (November 2024), proposed by Act 2024-301: school land in Fayette and Walker counties granted to the Franklin County Board of Education: yes 1,159,794, no 399,640 (the State Canvassing Board's certified canvass, November 26, 2024)"
+ },
+ "2024:HB306": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 84.74,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2024/State%20Certification%20of%202024%20General%20Election.pdf",
+  "note": "Baldwin County Local Amendment 3 (November 2024), proposed by Act 2024-272: Stapleton Landmark District (voted on in the county only): yes 86,170, no 15,520 (the State Canvassing Board's certified canvass, November 26, 2024)"
+ },
+ "2024:HB311": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 51.83,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2024/State%20Certification%20of%202024%20General%20Election.pdf",
+  "note": "Choctaw County Local Amendment 1 (November 2024), proposed by Act 2024-255: the Legislature may set court costs by local law (voted on in the county only): yes 2,424, no 2,253 (the State Canvassing Board's certified canvass, November 26, 2024)"
+ },
+ "2024:HB343": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 85.37,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2024/State%20Certification%20of%202024%20General%20Election.pdf",
+  "note": "Baldwin County Local Amendment 1 (November 2024), proposed by Act 2024-256: Bon Secour Landmark District (voted on in the county only): yes 87,377, no 14,977 (the State Canvassing Board's certified canvass, November 26, 2024)"
+ },
+ "2024:HB40": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 95.75,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2024/State%20Certification%20of%202024%20General%20Election.pdf",
+  "note": "Lauderdale County Local Amendment 1 (November 2024), proposed by Act 2024-136: senior property tax exemption (voted on in the county only): yes 37,484, no 1,664 (the State Canvassing Board's certified canvass, November 26, 2024)"
+ },
+ "2024:HB450": {
+  "election": "2024-11-05",
+  "result": "rejected",
+  "yes": 38.98,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2024/State%20Certification%20of%202024%20General%20Election.pdf",
+  "note": "Autauga County Local Amendment 1 (November 2024), proposed by Act 2024-257: an added 7-mill property tax for public schools (voted on in the county only): yes 10,405, no 16,291 (the State Canvassing Board's certified canvass, November 26, 2024)"
+ },
+ "2024:SB141": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 68.69,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2024/State%20Certification%20of%202024%20General%20Election.pdf",
+  "note": "St. Clair County Local Amendment 1 (November 2024), proposed by Act 2024-111: county school board electors; Pell City Board of Education made appointed (voted on in the county only): yes 27,031, no 12,319 (the State Canvassing Board's certified canvass, November 26, 2024)"
+ },
+ "2024:SB262": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 72.56,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2024/State%20Certification%20of%202024%20General%20Election.pdf",
+  "note": "Etowah County Local Amendment 1 (November 2024), proposed by Act 2024-121: the Legislature may set court costs (voted on in the county only): yes 26,795, no 10,133 (the State Canvassing Board's certified canvass, November 26, 2024)"
+ },
+ "2024:SB28": {
+  "election": "2024-11-05",
+  "result": "rejected",
+  "yes": 35.63,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2024/State%20Certification%20of%202024%20General%20Election.pdf",
+  "note": "Houston County Local Amendment 1 (November 2024), proposed by Act 2024-1: county commission appoints the Houston County Health Care Authority's board (voted on in the county only): yes 14,544, no 26,271 (the State Canvassing Board's certified canvass, November 26, 2024)"
+ },
+ "2024:SB86": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 77.71,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2024/State%20Certification%20of%202024%20General%20Election.pdf",
+  "note": "Tuscaloosa County Local Amendment 1 (November 2024), proposed by Act 2024-163: Tuscaloosa City Board of Education limited to territory within the city (voted on in the county only): yes 53,964, no 15,477 (the State Canvassing Board's certified canvass, November 26, 2024)"
+ },
+ "2025:HB354": {
+  "election": "2026-05-19",
+  "result": "approved",
+  "yes": 57.75,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2026/State%20Canvassing%20-%20Constitutional%20Amendments.pdf",
+  "note": "Statewide Amendment 2 (May 2026 primary), proposed by Act 2025-291: a district attorney's pay may not be cut during the term: yes 474,839, no 347,379 (the State Canvassing Board's certified canvass, June 10, 2026)"
+ },
+ "2025:HB395": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 77.26,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2026/2026StateCertificationofGeneralElectionResults-Canvassing.pdf",
+  "note": "Morgan County Local Amendment 1 (November 2026), proposed by Act 2025-416: probate judge must be a lawyer; equity jurisdiction (voted on in the county only): yes 24,884, no 7,324 (the State Canvassing Board's certified canvass, November 23, 2026)"
+ },
+ "2025:HB496": {
+  "election": "2025-11-04",
+  "result": "rejected",
+  "yes": 6.54,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2026/State%20Certification%20of%20General%20Election%20Results%20-%20Elmore%20Co..pdf",
+  "note": "Elmore County Local Amendment (special election, November 4, 2025), proposed by Act 2025-415: \"Enhance Elmore\": a tax on vapor and tobacco products and a property assessment (voted on in the county only): yes 843, no 12,056 (the State Canvassing Board's certified canvass, November 18, 2025)"
+ },
+ "2025:SB118": {
+  "election": "2026-05-19",
+  "result": "approved",
+  "yes": 81.58,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2026/State%20Canvassing%20-%20Constitutional%20Amendments.pdf",
+  "note": "Statewide Amendment 1 (May 2026 primary), proposed by Act 2025-227: more offenses for which a judge may deny bail: yes 691,002, no 155,985 (the State Canvassing Board's certified canvass, June 10, 2026)"
+ },
+ "2025:SB286": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 59.39,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2026/2026StateCertificationofGeneralElectionResults-Canvassing.pdf",
+  "note": "Montgomery County Local Amendment 1 (November 2026), proposed by Act 2025-181: Montgomery City Council members in the Employees' Retirement System (voted on in the county only): yes 41,879, no 28,635 (the State Canvassing Board's certified canvass, November 23, 2026)"
+ },
+ "2026:HB191": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 71.13,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2026/2026StateCertificationofGeneralElectionResults-Canvassing.pdf",
+  "note": "Escambia County Local Amendment 1 (November 2026), proposed by Act 2026-62: where the district court may hold court (voted on in the county only): yes 5,345, no 2,169 (the State Canvassing Board's certified canvass, November 23, 2026)"
+ },
+ "2026:HB208": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 76.87,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2026/2026StateCertificationofGeneralElectionResults-Canvassing.pdf",
+  "note": "Walker County Local Amendment 2 (November 2026), proposed by Act 2026-31: probate judge age limit raised to 75 (voted on in the county only): yes 13,494, no 4,061 (the State Canvassing Board's certified canvass, November 23, 2026)"
+ },
+ "2026:HB210": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 91.75,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2026/2026StateCertificationofGeneralElectionResults-Canvassing.pdf",
+  "note": "Fayette County Local Amendment 1 (November 2026), proposed by Act 2026-32: senior property tax exemption (voted on in the county only): yes 5,030, no 452 (the State Canvassing Board's certified canvass, November 23, 2026)"
+ },
+ "2026:HB308": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 80.78,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2026/2026StateCertificationofGeneralElectionResults-Canvassing.pdf",
+  "note": "Mobile County Local Amendment 1 (November 2026), proposed by Act 2026-258: senior property tax exemption and a higher homestead income limit (voted on in the county only): yes 91,628, no 21,803 (the State Canvassing Board's certified canvass, November 23, 2026)"
+ },
+ "2026:HB310": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 87.25,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2026/2026StateCertificationofGeneralElectionResults-Canvassing.pdf",
+  "note": "Limestone County Local Amendment 1 (November 2026), proposed by Act 2026-86: senior property tax exemption (voted on in the county only): yes 32,606, no 4,764 (the State Canvassing Board's certified canvass, November 23, 2026)"
+ },
+ "2026:HB313": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 92.08,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2026/2026StateCertificationofGeneralElectionResults-Canvassing.pdf",
+  "note": "Blount County Local Amendment 2 (November 2026), proposed by Act 2026-140: senior property tax exemption (voted on in the county only): yes 15,131, no 1,301 (the State Canvassing Board's certified canvass, November 23, 2026)"
+ },
+ "2026:HB337": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 62.66,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2026/2026StateCertificationofGeneralElectionResults-Canvassing.pdf",
+  "note": "Madison County Local Amendment 1 (November 2026), proposed by Act 2026-323: certain private sewer systems under the Public Service Commission (voted on in the county only): yes 87,968, no 52,413 (the State Canvassing Board's certified canvass, November 23, 2026)"
+ },
+ "2026:HB371": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 61.55,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2026/2026StateCertificationofGeneralElectionResults-Canvassing.pdf",
+  "note": "Pike County Local Amendment 1 (November 2026), proposed by Act 2026-119: probate judge's equity jurisdiction (voted on in the county only): yes 5,173, no 3,232 (the State Canvassing Board's certified canvass, November 23, 2026)"
+ },
+ "2026:HB380": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 50.93,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2026/2026StateCertificationofGeneralElectionResults-Canvassing.pdf",
+  "note": "Statewide Amendment 2 (November 2026), proposed by Act 2026-378: a process for consolidating county school systems: yes 760,118, no 732,338 (the State Canvassing Board's certified canvass, November 23, 2026)"
+ },
+ "2026:HB421": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 91.58,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2026/2026StateCertificationofGeneralElectionResults-Canvassing.pdf",
+  "note": "Lawrence County Local Amendment 1 (November 2026), proposed by Act 2026-120: senior property tax exemption (voted on in the county only): yes 8,324, no 765 (the State Canvassing Board's certified canvass, November 23, 2026)"
+ },
+ "2026:HB436": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 92.49,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2026/2026StateCertificationofGeneralElectionResults-Canvassing.pdf",
+  "note": "Cullman County Local Amendment 1 (November 2026), proposed by Act 2026-141: senior property tax exemption (voted on in the county only): yes 23,364, no 1,897 (the State Canvassing Board's certified canvass, November 23, 2026)"
+ },
+ "2026:HB457": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 85.08,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2026/2026StateCertificationofGeneralElectionResults-Canvassing.pdf",
+  "note": "Morgan County Local Amendment 2 (November 2026), proposed by Act 2026-142: senior property tax exemption (voted on in the county only): yes 28,508, no 5,001 (the State Canvassing Board's certified canvass, November 23, 2026)"
+ },
+ "2026:HB460": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 84.26,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2026/2026StateCertificationofGeneralElectionResults-Canvassing.pdf",
+  "note": "Henry County Local Amendment 1 (November 2026), proposed by Act 2026-143: senior property tax assessment (voted on in the county only): yes 5,159, no 964 (the State Canvassing Board's certified canvass, November 23, 2026)"
+ },
+ "2026:HB485": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 85.49,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2026/2026StateCertificationofGeneralElectionResults-Canvassing.pdf",
+  "note": "Clarke County Local Amendment 1 (November 2026), proposed by Act 2026-191: senior property tax exemption (voted on in the county only): yes 7,216, no 1,225 (the State Canvassing Board's certified canvass, November 23, 2026)"
+ },
+ "2026:HB488": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 90.69,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2026/2026StateCertificationofGeneralElectionResults-Canvassing.pdf",
+  "note": "Chilton County Local Amendment 1 (November 2026), proposed by Act 2026-227: senior property tax exemption (voted on in the county only): yes 11,108, no 1,140 (the State Canvassing Board's certified canvass, November 23, 2026)"
+ },
+ "2026:HB507": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 90.26,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2026/2026StateCertificationofGeneralElectionResults-Canvassing.pdf",
+  "note": "Covington County Local Amendment 2 (November 2026), proposed by Act 2026-219: senior property tax exemption (voted on in the county only): yes 9,097, no 982 (the State Canvassing Board's certified canvass, November 23, 2026)"
+ },
+ "2026:HB508": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 54.74,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2026/2026StateCertificationofGeneralElectionResults-Canvassing.pdf",
+  "note": "Etowah County Local Amendment 1 (November 2026), proposed by Act 2026-276: repeal of the voter-approval rule for annexation by cities outside the county (voted on in the county only): yes 14,934, no 12,349 (the State Canvassing Board's certified canvass, November 23, 2026)"
+ },
+ "2026:HB511": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 62.58,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2026/2026StateCertificationofGeneralElectionResults-Canvassing.pdf",
+  "note": "Statewide Amendment 3 (November 2026), proposed by Act 2026-379: Pledge of Allegiance daily and student-led prayer in public schools: yes 975,291, no 583,141 (the State Canvassing Board's certified canvass, November 23, 2026)"
+ },
+ "2026:HB537": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 86.46,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2026/2026StateCertificationofGeneralElectionResults-Canvassing.pdf",
+  "note": "Monroe County Local Amendment 1 (November 2026), proposed by Act 2026-278: senior property tax exemption (voted on in the county only): yes 5,573, no 873 (the State Canvassing Board's certified canvass, November 23, 2026)"
+ },
+ "2026:HB538": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 87.22,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2026/2026StateCertificationofGeneralElectionResults-Canvassing.pdf",
+  "note": "Wilcox County Local Amendment 1 (November 2026), proposed by Act 2026-277: senior property tax exemption (voted on in the county only): yes 3,509, no 514 (the State Canvassing Board's certified canvass, November 23, 2026)"
+ },
+ "2026:HB573": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 77.39,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2026/2026StateCertificationofGeneralElectionResults-Canvassing.pdf",
+  "note": "Perry County Local Amendment 1 (November 2026), proposed by Act 2026-343: senior property tax exemption (voted on in the county only): yes 2,485, no 726 (the State Canvassing Board's certified canvass, November 23, 2026)"
+ },
+ "2026:HB574": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 64.48,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2026/2026StateCertificationofGeneralElectionResults-Canvassing.pdf",
+  "note": "Macon County Local Amendment 1 (November 2026), proposed by Act 2026-344: probate judge age limit raised to 75 (voted on in the county only): yes 3,647, no 2,009 (the State Canvassing Board's certified canvass, November 23, 2026)"
+ },
+ "2026:HB612": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 72.6,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2026/2026StateCertificationofGeneralElectionResults-Canvassing.pdf",
+  "note": "Covington County Local Amendment 3 (November 2026), proposed by Act 2026-322: sheriff may auction abandoned, stolen and unclaimed property and firearms (voted on in the county only): yes 7,206, no 2,720 (the State Canvassing Board's certified canvass, November 23, 2026)"
+ },
+ "2026:HB64": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 88.73,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2026/2026StateCertificationofGeneralElectionResults-Canvassing.pdf",
+  "note": "Colbert County Local Amendment 1 (November 2026), proposed by Act 2026-28: senior property tax exemption (voted on in the county only): yes 14,789, no 1,878 (the State Canvassing Board's certified canvass, November 23, 2026)"
+ },
+ "2026:HB65": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 91.06,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2026/2026StateCertificationofGeneralElectionResults-Canvassing.pdf",
+  "note": "Franklin County Local Amendment 1 (November 2026), proposed by Act 2026-29: senior property tax exemption (voted on in the county only): yes 6,624, no 650 (the State Canvassing Board's certified canvass, November 23, 2026)"
+ },
+ "2026:HB83": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 75.03,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2026/2026StateCertificationofGeneralElectionResults-Canvassing.pdf",
+  "note": "Blount County Local Amendment 1 (November 2026), proposed by Act 2026-30: probate judge's equity jurisdiction (voted on in the county only): yes 11,382, no 3,788 (the State Canvassing Board's certified canvass, November 23, 2026)"
+ },
+ "2026:HB84": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 74.65,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2026/2026StateCertificationofGeneralElectionResults-Canvassing.pdf",
+  "note": "Covington County Local Amendment 1 (November 2026), proposed by Act 2026-3: probate judge's equity jurisdiction (voted on in the county only): yes 6,938, no 2,356 (the State Canvassing Board's certified canvass, November 23, 2026)"
+ },
+ "2026:HB90": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 52.54,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2026/2026StateCertificationofGeneralElectionResults-Canvassing.pdf",
+  "note": "St. Clair County Local Amendment 1 (November 2026), proposed by Act 2026-61: mayors in the Employees' Retirement System (voted on in the county only): yes 14,799, no 13,370 (the State Canvassing Board's certified canvass, November 23, 2026)"
+ },
+ "2026:HB92": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 57.39,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2026/2026StateCertificationofGeneralElectionResults-Canvassing.pdf",
+  "note": "Tuscaloosa County Local Amendment 1 (November 2026), proposed by Act 2026-377: full-time mayors in the Employees' Retirement System (voted on in the county only): yes 33,465, no 24,845 (the State Canvassing Board's certified canvass, November 23, 2026)"
+ },
+ "2026:SB213": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 92.39,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2026/2026StateCertificationofGeneralElectionResults-Canvassing.pdf",
+  "note": "Lamar County Local Amendment 1 (November 2026), proposed by Act 2026-89: senior property tax exemption (voted on in the county only): yes 3,749, no 309 (the State Canvassing Board's certified canvass, November 23, 2026)"
+ },
+ "2026:SB271": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 65.42,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2026/2026StateCertificationofGeneralElectionResults-Canvassing.pdf",
+  "note": "Statewide Amendment 1 (November 2026), proposed by Act 2026-341: an election to fill a Lieutenant Governor vacancy in a term's first two years; legislative salaries and travel: yes 988,061, no 522,176 (the State Canvassing Board's certified canvass, November 23, 2026)"
+ },
+ "2026:SB374": {
+  "election": "2026-11-03",
+  "result": "rejected",
+  "yes": 39.19,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2026/2026StateCertificationofGeneralElectionResults-Canvassing.pdf",
+  "note": "Henry County Local Amendment 2 (November 2026), proposed by Act 2026-363: a temporary 3-mill tax south of Sandy Creek for Headland schools (voted on in the county only): yes 2,356, no 3,656 (the State Canvassing Board's certified canvass, November 23, 2026)"
+ },
+ "2026:SB5": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 58.57,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2026/2026StateCertificationofGeneralElectionResults-Canvassing.pdf",
+  "note": "Statewide Amendment 4 (November 2026), proposed by Act 2026-424: the Star-Spangled Banner broadcast weekly in public schools: yes 909,826, no 643,543 (the State Canvassing Board's certified canvass, November 23, 2026)"
+ },
+ "2026:SB56": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 90.84,
+  "source": "https://www.sos.alabama.gov/sites/default/files/election-2026/2026StateCertificationofGeneralElectionResults-Canvassing.pdf",
+  "note": "Walker County Local Amendment 1 (November 2026), proposed by Act 2026-15: senior property tax exemption (voted on in the county only): yes 16,200, no 1,634 (the State Canvassing Board's certified canvass, November 23, 2026)"
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "2025:HCR5004": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 63.61,
+  "source": "https://sos.ks.gov/elections/26elec/2026-General-Election-Official-Vote-Totals.pdf",
+  "note": "Constitutional amendment (November 2026), only U.S. citizens are qualified electors: yes 685,147, no 391,957 (the Secretary of State's official vote totals; certified by the State Board of Canvassers on December 1, 2026)"
+ },
+ "2025:SCR1611": {
+  "election": "2026-08-04",
+  "result": "rejected",
+  "yes": 38.6,
+  "source": "https://sos.ks.gov/elections/26elec/2026-Primary-Election-Official-Vote-Totals.pdf",
+  "note": "Constitutional amendment (August 2026 primary), electing Supreme Court justices and abolishing the nominating commission: yes 243,915, no 387,951 (the Secretary of State's official vote totals; certified by the State Board of Canvassers on September 1, 2026)"
+ }
+}

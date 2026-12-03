@@ -132,3 +132,9 @@ instead, unless it's older than the daily copy kept (pubinfo_2025.zip of 2026-11
     Pay Climate Superfund Act, both in committee, 0.96) and SB 84 / AB 780 (disability access claims, notice and time to
     correct; SB 84 passed the Senate, 1.0). All three read: the same proposal. GitHub's runs get the same once
     folded_text.py's first copy is in (its fulltext cache, wired today, wasn't in the 2026-12-02 cache yet).
+
+## Amendments shown as going to the voters (2026-12-02 audit)
+
+- SCA 2 of 2021 (Article 34 repeal) was withdrawn by SCR 157 of 2024, ACA 13 of 2023 taken off the November 2026 ballot by
+  ACA 21 of 2026 (the Secretary of State), and ACA 7 of 2025 goes to November 7, 2028, not 2026: ballot_results.json's
+  "withdrawn" and "scheduled" entries (the records can't show another measure's action).

@@ -305,3 +305,13 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   (Ways & Means 8-1, Neal Carter no; Rules 7-0, Christopher Mathis absent; Senate Finance 6-0, Jake Hoffman not voting),
   HB 2024 (Natural Resources 6-4, the four Democrats no), SB 1001, SB 1002, HB 2030: each matches the roll call. 2023-24
   stay Open States' (their records have no committee votes). `python3 test/data_check.py az`: 0 FAIL.
+
+## Amendments shown as going to the voters (2026-12-02 audit)
+
+- HCR 2040 (Proposition 143) and HCR 2048 (Proposition 145) of 2026 were removed from the ballot by court orders (July 24,
+  2026; August 18, 2026, the Supreme Court affirming): ballot_results.json's "removed" entries (HCR 2048's source is news
+  until the order is found).
+- SCR 1040 of 2024 showed its first short title, "permanent school fund; distribution; uses": Open States' 2023-24 records
+  keep it after a strike-everything amendment (apps.azleg.gov's NOWTitle, used from 2025, follows the rewrite). Not a
+  refresh bug: Open States' record was last updated in June 2024 with the same title. profile.py's `TITLE_FIX` gives it
+  Proposition 138's "tipped workers; wages"; the other 2023-24 amendments that reached the voters have matching titles.

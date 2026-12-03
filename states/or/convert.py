@@ -463,7 +463,27 @@ def load_session(session):
         index[p] = len(recs)
         recs.append(rec)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
+    recs, index = twins(session, recs, index, measures)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
+
+
+# ---- Identical House and Senate bills as one record (2026-12-02; states/twins.py's same_words(), states/or/NOTES.md).
+# Committees and members file the same Legislative Counsel draft in both houses before the session (the Senate's
+# "by order of the President", the House's "pursuant to House Rule 12.00"), and the API names no companion. A pair is
+# one House and one Senate measure of one kind whose texts as introduced are the same in full (states/or/twintext.py's
+# hash, read for the possible twins: relating clause, catch line and summary as they stand now the same, only the two,
+# placeholder "study" bills left out), the only two with it, introduced within 60 days, and both still alike now (the
+# possible-twin key: a bill amended since, its summary the amended version's, no longer pairs). Summaries alone aren't
+# enough: they leave out amounts (HB 2728 / SB 555 of 2023, $8,000,000 and $10,000,000).
+
+
+def twins(session, recs, index, measures):
+    from states import twins as TW
+    T = importlib.import_module("states.or.twintext")
+    hashes = T.load(session)
+    keys = {f"{m['MeasurePrefix']}{m['MeasureNumber']}": T.key(m) for m in measures}
+    texts = {p: (hashes.get(p) or {}).get("full") for p in keys if keys[p]}
+    return TW.same_words("or", session, recs, index, texts, check=lambda h, s: keys.get(h) == keys.get(s))
 
 
 def agendas(session):

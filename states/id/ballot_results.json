@@ -1,0 +1,23 @@
+{
+ "2024:HJR5": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 64.93,
+  "source": "https://archive.sos.idaho.gov/elections/data/results/2024/2024_general_canvass.pdf",
+  "note": "HJR 5 (2024), only U.S. citizens may vote: yes 572,865, no 309,456 (the Secretary of State's canvass report)"
+ },
+ "2025:HJR4": {
+  "election": "2026-11-03",
+  "result": "rejected",
+  "yes": 33.74,
+  "source": "https://results.voteidaho.gov/results/public/id/elections/nov2026",
+  "note": "HJR 4 (2026), only the Legislature may legalize narcotics and marijuana: yes 240,832, no 472,957 (the Secretary of State's official results, posted November 23, 2026)"
+ },
+ "2025:HJR6": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 63.13,
+  "source": "https://results.voteidaho.gov/results/public/id/elections/nov2026",
+  "note": "HJR 6 (2026), English as the official language: yes 449,061, no 262,276 (the Secretary of State's official results, posted November 23, 2026)"
+ }
+}

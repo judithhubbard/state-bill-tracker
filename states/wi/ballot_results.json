@@ -1,0 +1,37 @@
+{
+ "2023:AJR6": {
+  "election": "2024-08-13",
+  "result": "rejected",
+  "yes": 42.55,
+  "source": "https://elections.wi.gov/sites/default/files/documents/County%20by%20County%20Results%20Report_Both%20Questions%201%20and%202.pdf",
+  "note": "Question 1 (August 2024 primary), the legislature may not delegate its power to appropriate money: yes 521,538, no 704,260 (the Elections Commission's canvass report). The same resolution was also Question 2, legislative approval before the governor allocates federal money: yes 521,639, no 706,637 (42.47%), rejected"
+ },
+ "2023:SJR2": {
+  "election": "2023-04-04",
+  "result": "approved",
+  "yes": 66.55,
+  "source": "https://elections.wi.gov/sites/default/files/documents/County%20by%20County%20Report_Referendum%20Question%201.pdf",
+  "note": "Question 1 (April 2023), conditions of release before conviction: yes 1,163,303, no 584,624 (the Elections Commission's canvass report). The same resolution was also Question 2, cash bail before conviction: yes 1,186,025, no 569,286 (67.57%), approved"
+ },
+ "2023:SJR71": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 70.51,
+  "source": "https://elections.wi.gov/sites/default/files/documents/County%20by%20County%20Report_Referendum.pdf",
+  "note": "Question 1 (2024), only U.S. citizens may vote: yes 2,272,446, no 950,445 (the Elections Commission's canvass report of November 27, 2024)"
+ },
+ "2023:SJR78": {
+  "election": "2024-04-02",
+  "result": "approved",
+  "yes": 54.43,
+  "source": "https://Elections.WI.Gov/sites/default/files/documents/County%20by%20County%20Report_all%20contests.pdf",
+  "note": "Question 1 (April 2024), no private money or equipment for running elections: yes 638,555, no 534,612 (the Elections Commission's canvass report of April 24, 2024). The same resolution was also Question 2, only election officials designated by law may run elections: yes 685,806, no 483,900 (58.63%), approved"
+ },
+ "2025:SJR2": {
+  "election": "2025-04-01",
+  "result": "approved",
+  "yes": 62.79,
+  "source": "https://elections.wi.gov/elections/election-results",
+  "note": "Question 1 (April 2025), photo identification to vote: yes 1,437,317, no 851,851 (certified by the Elections Commission on May 15, 2025; counts as given by Ballotpedia, the Commission's report could not be found to read)"
+ }
+}

@@ -400,6 +400,8 @@ def veto_message(session, p, stage, day):
     return m
 
 
+MINUTES_STATS = {}  # session -> committee votes in the history by house, those named from the minutes, failed votes
+# added, and minutes votes to report a bill that carried but match no tally in the history
 HRO_STATS = {}  # session -> House committee votes, those named from the floor reports, analyses matching no vote
 
 
@@ -422,11 +424,19 @@ def load_session(session):
     from states.tx import hro
     hro_votes = hro.analyses(session)
     HRO_STATS[session] = {"house": 0, "named": 0, "unmatched": 0}
+    # Both houses' committee minutes (states/tx/minutes.py, the owner's approval of 2026-12-02): record votes by name.
+    from states.tx import minutes as MN
+    mn_votes = MN.session_votes(P.code_of(session))
+    MINUTES_STATS[session] = {"H": 0, "S": 0, "named H": 0, "named S": 0, "failed": 0, "unmatched": 0}
 
-    def member(name):
-        # "Garcia, Linda" (a member's name as the House writes it) -> "L. Garcia".
-        m = re.match(r"(.+?),\s*([A-Z])[a-z]+$", name)
-        return floor_vote(f"{m.group(2)}. {m.group(1)}" if m else name, members) or f"H?{name}"
+    def member(name, h="H"):
+        # "Garcia, Linda" (a member's name as the House writes it) -> "L. Garcia"; "Sherman, Sr." -> "Sherman".
+        name = re.sub(r",\s*(?:Jr|Sr|II|III|IV)\.?$", "", name)
+        m = re.match(r"(.+?),\s*([A-Z])[a-z]+\.?$", name)
+        return floor_vote(f"{m.group(2)}. {m.group(1)}" if m else name, members if h == "H" else senators) or f"{h}?{name}"
+
+    def minutes_listed(v, h):
+        return [[member(x, h), code] for code, k in (("N", "nays"), ("B", "pnv"), ("A", "absent")) for x in v[k]]
     stamp = max((os.path.getmtime(f) for f in glob.glob(os.path.join(folder(session), "*.xml"))), default=0)
     fetched = datetime.fromtimestamp(stamp, ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M")
 
@@ -516,19 +526,38 @@ def load_session(session):
         # (states/tx/hro.py), when its committee and tally are the history's (never a second vote).
         votes = []
         own_hro = list(hro_votes.get(p, []))
+        own_mn = list(mn_votes.get(p, []))
         for h, cname, status, yes, no, pnv, absent in b["committees"]:
             if yes or no:
                 when = dates(lambda hh, t, n: hh == h and (t == "REPORTED" or n in (249, 280)))
                 listed = []
-                if h == "H":
+                # The minutes' vote to report it, when its committee and ayes-nays are the history's.
+                hit = next((x for x in own_mn if x[0] == h and x[3]["result"] == "P" and same_comm(x[2], cname) and
+                            len(x[3]["ayes"]) == yes and len(x[3]["nays"]) == no), None)
+                if hit:
+                    own_mn.remove(hit)
+                    listed = minutes_listed(hit[3], h)
+                    when = when or hit[1]
+                    MINUTES_STATS[session][f"named {h}"] += 1
+                MINUTES_STATS[session][h] += 1
+                if h == "H" and not hit:
                     hit = next((a for a in own_hro if a["ayes"] == yes and a["nays"] == no and same_comm(a["committee"], cname)), None)
                     if hit:
                         own_hro.remove(hit)
                         listed = [[member(x), code] for code, k in (("N", "nays"), ("B", "pnv"), ("A", "absent"))
                                   for x in hit["names"][k]]
                         HRO_STATS[session]["named"] += 1
+                if h == "H":
                     HRO_STATS[session]["house"] += 1
                 votes.append([h, "C", cname, when or dates(lambda hh, t, n: hh == h), yes, no, listed])
+        # A motion to report the bill that failed by record vote: the history keeps no tally for it, and the bill stayed
+        # in committee (vote[7] "F": the count isn't its result).
+        for h, day, cname, v in own_mn:
+            if v["result"] == "F":
+                votes.append([h, "C", cname, day, len(v["ayes"]), len(v["nays"]), minutes_listed(v, h), "F"])
+                MINUTES_STATS[session]["failed"] += 1
+            else:
+                MINUTES_STATS[session]["unmatched"] += 1
         HRO_STATS[session]["unmatched"] += len(own_hro)
         # House floor votes (the House Journal's record votes): final passage, agreeing to the Senate's changes, and
         # adopting a conference report; second reading's vote only when third reading had none.

@@ -1,0 +1,9 @@
+{
+ "2023:HCACR6": {
+  "election": "2024-11-05",
+  "result": "rejected",
+  "yes": 65.6,
+  "source": "https://www.sos.nh.gov/2024-general-election-results",
+  "note": "Question 1 (2024), raising judges' retirement age from 70 to 75: yes 452,307, no 237,221; needed two-thirds of those voting on it. The Secretary of State's results page (which names Question 1 as CACR 6) blocks automated reading, so the counts are Ballotpedia's certified figures; news reports of the state's count agree within a few hundred votes (65.6% yes)"
+ }
+}
