@@ -95,3 +95,28 @@ yet. Record any answer's terms here and in notes/data-requests.md before changin
   results: CloudFront "Request blocked", 403, even for robots.txt); sos-prod.tnsosgovfiles.com (403); www.tn.gov (403).
   County election commissions publish their own results (Shelby's PDFs), but no statewide list. Left for the owner:
   ask the Division of Elections or the General Assembly for access, or wait for Open States or LegiScan's 2027 session.
+  **Seated from the results (2026-12-02, later):** `states/tn/elected.py` (run once by hand, not on GitHub) reads
+  Wikipedia's "2026 Tennessee House of Representatives election" (its Overview table ticks each district's winner;
+  en.wikipedia.org's robots.txt allows /wiki/, bars /w/api.php, so the plain pages) and Tennessee Firefly's race pages
+  (tnfirefly.com/elections/general-assembly/house/N and senate/N, a Nashville newsroom's pages built from the Secretary
+  of State's returns; robots.txt allows them), one request a second, and writes `elected_2026.json`. The two agree on
+  all 99 House winners (names and parties). Wikipedia's Senate page had no general-election results yet (its summary
+  says TBD), so the 17 odd-numbered Senate seats are Firefly's alone; all 16 incumbents who ran won, the one open seat
+  (5, McNally's) went to Jimmy Matlock (R). Spot-check against an official count: Knox County's election-night report
+  (elections.knoxcounty.org/results/cumulative.pdf) gives House 18 Goldberg 55.04% and Senate 7 Briggs 52.72%, Firefly's
+  figures. House 93 had no name on the ballot (G.A. Hardaway's petition failed; he died in April; his son T.J., appointed,
+  dropped a write-in bid): the Shelby County Election Commission's Write-in Names Report gives John Bradley 2,052 of 3,346
+  write-ins (775 not certified, next 352); Firefly lists no winner, Wikipedia counts him a Democrat (no party on the
+  ballot). Results: Senate 27 R, 6 D (no change); House 69 R, 30 D (Democrats gained 13, 18, 34, 49, 75, 97). 22 new
+  members: House 1 Jessica Means, 2 Gary Stidham, 8 Jordan Henderson, 11 Kenny Cody, 13 Brett Windrow (D), 18 Bryan
+  Goldberg (D), 31 Andrew Swafford, 32 Jack Stockton, 34 Owen Farnsworth (D), 36 Noah Smith, 45 Brian Stewart, 49 Connie
+  Casha (D), 59 Mark Proctor (D), 75 Allie Phillips (D), 78 Perry Keenan, 80 Andrea Bond Johnson (D), 81 Brett Giannini,
+  84 Matthew Szalaj (D; vacant since Joe Towns resigned), 93 John Bradley (D), 96 Telisa Franklin (D), 97 Jesse Huseth
+  (D); Senate 5 Jimmy Matlock. News reports confirm Democrats' six gains and 30 seats (NewsChannel 5, Tennessee Lookout's
+  November 4 story by its search snippets: Casha over Sparks, Windrow over Stevens, Farnsworth; its page answers 403 and
+  wasn't read). One report's "Republicans will hold 68, down from 74" doesn't match 75 - 6 = 69 (the other sources' count).
+  `contacts.py` (on GitHub, after legiscan.py): while Open States' list has fewer than 9 in 10 of the elected winners
+  (`stale()`), `sitting()` writes contacts_2027.json from elected_2026.json and the holdover (even-numbered) senators of
+  the last contacts file through states/seated.py's merge(): returning members keep their LegiScan id, email, Capitol
+  phone and office; new members have a name, seat and party only (no allowed source has more). When Open States (or
+  LegiScan's 2027 people) list the new General Assembly, `build()` takes over again by itself.

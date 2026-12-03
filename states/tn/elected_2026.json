@@ -1,0 +1,597 @@
+{
+ "_about": "Winners of Tennessee's 99 House seats and the 17 odd-numbered Senate seats, November 3, 2026 (states/tn/elected.py): Wikipedia's House overview and Tennessee Firefly's race pages, which agree on every House seat; Firefly alone for the Senate (Wikipedia's Senate page has no results yet); House 93 from Shelby County's write-in report. The even-numbered Senate seats weren't up.",
+ "sources": [
+  "https://en.wikipedia.org/wiki/2026_Tennessee_House_of_Representatives_election",
+  "https://en.wikipedia.org/wiki/2026_Tennessee_Senate_election",
+  "https://tnfirefly.com/elections/general-assembly/house/N",
+  "https://tnfirefly.com/elections/general-assembly/senate/N",
+  "https://www.electionsshelbytn.gov/wp-content/uploads/2026/11/Write-In-Names-Report.pdf",
+  "https://elections.knoxcounty.org/results/cumulative.pdf"
+ ],
+ "read": "2026-12-02",
+ "seats": {
+  "H:1": {
+   "name": "Jessica Means",
+   "party": "Republican",
+   "firefly": "Jessica Means"
+  },
+  "H:2": {
+   "name": "Gary Stidham",
+   "party": "Republican",
+   "firefly": "Gary Stidham"
+  },
+  "H:3": {
+   "name": "Timothy Hill",
+   "party": "Republican",
+   "firefly": "Timothy Hill"
+  },
+  "H:4": {
+   "name": "Renea Jones",
+   "party": "Republican",
+   "firefly": "Renea Jones"
+  },
+  "H:5": {
+   "name": "David Hawk",
+   "party": "Republican",
+   "firefly": "David B. Hawk"
+  },
+  "H:6": {
+   "name": "Tim Hicks",
+   "party": "Republican",
+   "firefly": "Tim Hicks"
+  },
+  "H:7": {
+   "name": "Rebecca Alexander",
+   "party": "Republican",
+   "firefly": "Rebecca Keefauver Alexander"
+  },
+  "H:8": {
+   "name": "Jordan Henderson",
+   "party": "Republican",
+   "firefly": "Jordan Henderson"
+  },
+  "H:9": {
+   "name": "Gary Hicks",
+   "party": "Republican",
+   "firefly": "Gary W Hicks Jr"
+  },
+  "H:10": {
+   "name": "Rick Eldridge",
+   "party": "Republican",
+   "firefly": "Rick Eldridge"
+  },
+  "H:11": {
+   "name": "Kenny Cody",
+   "party": "Republican",
+   "firefly": "Kenny Cody"
+  },
+  "H:12": {
+   "name": "Fred Atchley",
+   "party": "Republican",
+   "firefly": "Fred A. Atchley"
+  },
+  "H:13": {
+   "name": "Brett Windrow",
+   "party": "Democratic",
+   "firefly": "Brett Windrow"
+  },
+  "H:14": {
+   "name": "Jason Zachary",
+   "party": "Republican",
+   "firefly": "Jason Zachary"
+  },
+  "H:15": {
+   "name": "Sam McKenzie",
+   "party": "Democratic",
+   "firefly": "Sam McKenzie"
+  },
+  "H:16": {
+   "name": "Michele Carringer",
+   "party": "Republican",
+   "firefly": "Michele Carringer"
+  },
+  "H:17": {
+   "name": "Andrew Farmer",
+   "party": "Republican",
+   "firefly": "Andrew Ellis Farmer"
+  },
+  "H:18": {
+   "name": "Bryan Goldberg",
+   "party": "Democratic",
+   "firefly": "Bryan Goldberg"
+  },
+  "H:19": {
+   "name": "Dave Wright",
+   "party": "Republican",
+   "firefly": "Dave Wright"
+  },
+  "H:20": {
+   "name": "Tom Stinnett",
+   "party": "Republican",
+   "firefly": "Tom Stinnett"
+  },
+  "H:21": {
+   "name": "Lowell Russell",
+   "party": "Republican",
+   "firefly": "Lowell Russell"
+  },
+  "H:22": {
+   "name": "Dan Howell",
+   "party": "Republican",
+   "firefly": "Dan Howell"
+  },
+  "H:23": {
+   "name": "Mark Cochran",
+   "party": "Republican",
+   "firefly": "Mark Cochran"
+  },
+  "H:24": {
+   "name": "Kevin D. Raper",
+   "party": "Republican",
+   "firefly": "Kevin Raper"
+  },
+  "H:25": {
+   "name": "Cameron Sexton",
+   "party": "Republican",
+   "firefly": "Cameron Sexton"
+  },
+  "H:26": {
+   "name": "Greg Martin",
+   "party": "Republican",
+   "firefly": "Greg Martin"
+  },
+  "H:27": {
+   "name": "Michele Reneau",
+   "party": "Republican",
+   "firefly": "Michele Reneau"
+  },
+  "H:28": {
+   "name": "Yusuf Hakeem",
+   "party": "Democratic",
+   "firefly": "Yusuf A. Hakeem"
+  },
+  "H:29": {
+   "name": "Greg Vital",
+   "party": "Republican",
+   "firefly": "Greg Vital"
+  },
+  "H:30": {
+   "name": "Esther Helton-Haynes",
+   "party": "Republican",
+   "firefly": "Esther Helton Haynes"
+  },
+  "H:31": {
+   "name": "Andrew Swafford",
+   "party": "Republican",
+   "firefly": "Andy (Andrew) J. Swafford"
+  },
+  "H:32": {
+   "name": "Jack Stockton",
+   "party": "Republican",
+   "firefly": "Jack L. Stockton"
+  },
+  "H:33": {
+   "name": "Rick Scarbrough",
+   "party": "Republican",
+   "firefly": "Rick Scarbrough"
+  },
+  "H:34": {
+   "name": "Owen Farnsworth",
+   "party": "Democratic",
+   "firefly": "Owen Farnsworth"
+  },
+  "H:35": {
+   "name": "William Slater",
+   "party": "Republican",
+   "firefly": "William Slater"
+  },
+  "H:36": {
+   "name": "Noah Smith",
+   "party": "Republican",
+   "firefly": "Noah Smith"
+  },
+  "H:37": {
+   "name": "Charlie Baum",
+   "party": "Republican",
+   "firefly": "Charlie Baum"
+  },
+  "H:38": {
+   "name": "Kelly Keisling",
+   "party": "Republican",
+   "firefly": "Kelly T Keisling"
+  },
+  "H:39": {
+   "name": "Iris Rudder",
+   "party": "Republican",
+   "firefly": "Iris Rudder"
+  },
+  "H:40": {
+   "name": "Michael Hale",
+   "party": "Republican",
+   "firefly": "Michael Hale"
+  },
+  "H:41": {
+   "name": "Ed Butler",
+   "party": "Republican",
+   "firefly": "Ed Butler"
+  },
+  "H:42": {
+   "name": "Ryan Williams",
+   "party": "Republican",
+   "firefly": "Ryan D. Williams"
+  },
+  "H:43": {
+   "name": "Paul Sherrell",
+   "party": "Republican",
+   "firefly": "Paul Sherrell"
+  },
+  "H:44": {
+   "name": "William Lamberth",
+   "party": "Republican",
+   "firefly": "William Lamberth"
+  },
+  "H:45": {
+   "name": "Brian Stewart",
+   "party": "Republican",
+   "firefly": "Brian Stewart"
+  },
+  "H:46": {
+   "name": "Clark Boyd",
+   "party": "Republican",
+   "firefly": "Clark Boyd"
+  },
+  "H:47": {
+   "name": "Rush Bricken",
+   "party": "Republican",
+   "firefly": "Rush Bricken"
+  },
+  "H:48": {
+   "name": "Bryan Terry",
+   "party": "Republican",
+   "firefly": "Bryan Terry"
+  },
+  "H:49": {
+   "name": "Connie Casha",
+   "party": "Democratic",
+   "firefly": "Connie Casha"
+  },
+  "H:50": {
+   "name": "Bo Mitchell",
+   "party": "Democratic",
+   "firefly": "Bo Mitchell"
+  },
+  "H:51": {
+   "name": "Aftyn Behn",
+   "party": "Democratic",
+   "firefly": "Aftyn Behn"
+  },
+  "H:52": {
+   "name": "Justin Jones",
+   "party": "Democratic",
+   "firefly": "Justin Jones"
+  },
+  "H:53": {
+   "name": "Jason Powell",
+   "party": "Democratic",
+   "firefly": "Jason L Powell"
+  },
+  "H:54": {
+   "name": "Vincent B. Dixie",
+   "party": "Democratic",
+   "firefly": "Vincent Dixie"
+  },
+  "H:55": {
+   "name": "John Ray Clemmons",
+   "party": "Democratic",
+   "firefly": "John Ray Clemmons"
+  },
+  "H:56": {
+   "name": "Bob Freeman",
+   "party": "Democratic",
+   "firefly": "Bob Freeman"
+  },
+  "H:57": {
+   "name": "Susan Lynn",
+   "party": "Republican",
+   "firefly": "Susan M Lynn"
+  },
+  "H:58": {
+   "name": "Harold M. Love Jr.",
+   "party": "Democratic",
+   "firefly": "Harold M. Love, Jr."
+  },
+  "H:59": {
+   "name": "Mark Proctor",
+   "party": "Democratic",
+   "firefly": "Mark Proctor"
+  },
+  "H:60": {
+   "name": "Shaundelle Brooks",
+   "party": "Democratic",
+   "firefly": "Shaundelle Brooks"
+  },
+  "H:61": {
+   "name": "Gino Bulso",
+   "party": "Republican",
+   "firefly": "Gino Bulso"
+  },
+  "H:62": {
+   "name": "Pat Marsh",
+   "party": "Republican",
+   "firefly": "Pat Marsh"
+  },
+  "H:63": {
+   "name": "Jake McCalmon",
+   "party": "Republican",
+   "firefly": "Jake McCalmon"
+  },
+  "H:64": {
+   "name": "Scott Cepicky",
+   "party": "Republican",
+   "firefly": "Scott Cepicky"
+  },
+  "H:65": {
+   "name": "Lee Reeves",
+   "party": "Republican",
+   "firefly": "Lee Reeves"
+  },
+  "H:66": {
+   "name": "Sabi \"Doc\" Kumar",
+   "party": "Republican",
+   "firefly": "Sabi \"Doc\" Kumar"
+  },
+  "H:67": {
+   "name": "Ronnie Glynn",
+   "party": "Democratic",
+   "firefly": "Ronnie L. Glynn"
+  },
+  "H:68": {
+   "name": "Aron Maberry",
+   "party": "Republican",
+   "firefly": "Aron Maberry"
+  },
+  "H:69": {
+   "name": "Jody Barrett",
+   "party": "Republican",
+   "firefly": "Jody Barrett"
+  },
+  "H:70": {
+   "name": "Clay Doggett",
+   "party": "Republican",
+   "firefly": "Clay Doggett"
+  },
+  "H:71": {
+   "name": "Kip Capley",
+   "party": "Republican",
+   "firefly": "Kip Capley"
+  },
+  "H:72": {
+   "name": "Kirk Haston",
+   "party": "Republican",
+   "firefly": "Kirk Haston"
+  },
+  "H:73": {
+   "name": "Chris Todd",
+   "party": "Republican",
+   "firefly": "Chris Todd"
+  },
+  "H:74": {
+   "name": "Jay Reedy",
+   "party": "Republican",
+   "firefly": "Jay D. Reedy"
+  },
+  "H:75": {
+   "name": "Allie Phillips",
+   "party": "Democratic",
+   "firefly": "Allie Phillips"
+  },
+  "H:76": {
+   "name": "Tandy Darby",
+   "party": "Republican",
+   "firefly": "Tandy Darby"
+  },
+  "H:77": {
+   "name": "Rusty Grills",
+   "party": "Republican",
+   "firefly": "Rusty Grills"
+  },
+  "H:78": {
+   "name": "Perry Keenan",
+   "party": "Republican",
+   "firefly": "Perry Keenan"
+  },
+  "H:79": {
+   "name": "Brock Martin",
+   "party": "Republican",
+   "firefly": "Brock Martin"
+  },
+  "H:80": {
+   "name": "Andrea Bond Johnson",
+   "party": "Democratic",
+   "firefly": "Andrea Bond Johnson"
+  },
+  "H:81": {
+   "name": "Brett Giannini",
+   "party": "Republican",
+   "firefly": "Brett A. Giannini"
+  },
+  "H:82": {
+   "name": "Chris Hurt",
+   "party": "Republican",
+   "firefly": "Chris Hurt"
+  },
+  "H:83": {
+   "name": "Mark White",
+   "party": "Republican",
+   "firefly": "Mark White"
+  },
+  "H:84": {
+   "name": "Matthew Szalaj",
+   "party": "Democratic",
+   "firefly": "Matthew Szalaj"
+  },
+  "H:85": {
+   "name": "Jesse Chism",
+   "party": "Democratic",
+   "firefly": "Jesse Chism"
+  },
+  "H:86": {
+   "name": "Justin J. Pearson",
+   "party": "Democratic",
+   "firefly": "Justin J. Pearson"
+  },
+  "H:87": {
+   "name": "Karen Camper",
+   "party": "Democratic",
+   "firefly": "Karen Camper"
+  },
+  "H:88": {
+   "name": "Larry Miller",
+   "party": "Democratic",
+   "firefly": "Larry J. Miller"
+  },
+  "H:89": {
+   "name": "Justin Lafferty",
+   "party": "Republican",
+   "firefly": "Justin Lafferty"
+  },
+  "H:90": {
+   "name": "Gloria Johnson",
+   "party": "Democratic",
+   "firefly": "Gloria Johnson"
+  },
+  "H:91": {
+   "name": "Torrey Harris",
+   "party": "Democratic",
+   "firefly": "Torrey C. Harris"
+  },
+  "H:92": {
+   "name": "Todd Warner",
+   "party": "Republican",
+   "firefly": "Todd Warner"
+  },
+  "H:93": {
+   "name": "John Bradley",
+   "party": "Democratic",
+   "votes": 2052,
+   "of": 3346,
+   "source": "https://www.electionsshelbytn.gov/wp-content/uploads/2026/11/Write-In-Names-Report.pdf",
+   "note": "write-in (no name on the ballot); party from Wikipedia, none on the ballot"
+  },
+  "H:94": {
+   "name": "Ron Gant",
+   "party": "Republican",
+   "firefly": "Ron M. Gant"
+  },
+  "H:95": {
+   "name": "Kevin Vaughan",
+   "party": "Republican",
+   "firefly": "Kevin Vaughan"
+  },
+  "H:96": {
+   "name": "Telisa Franklin",
+   "party": "Democratic",
+   "firefly": "Telisa Franklin"
+  },
+  "H:97": {
+   "name": "Jesse Huseth",
+   "party": "Democratic",
+   "firefly": "Jesse Huseth"
+  },
+  "H:98": {
+   "name": "Antonio Parkinson",
+   "party": "Democratic",
+   "firefly": "Antonio Parkinson"
+  },
+  "H:99": {
+   "name": "Tom Leatherwood",
+   "party": "Republican",
+   "firefly": "Tom Leatherwood"
+  },
+  "S:1": {
+   "name": "J. Adam Lowe",
+   "party": "Republican",
+   "firefly": "J. Adam Lowe"
+  },
+  "S:3": {
+   "name": "Rusty Crowe",
+   "party": "Republican",
+   "firefly": "Rusty Crowe"
+  },
+  "S:5": {
+   "name": "Jimmy Matlock",
+   "party": "Republican",
+   "firefly": "Jimmy Matlock"
+  },
+  "S:7": {
+   "name": "Richard M. Briggs",
+   "party": "Republican",
+   "firefly": "Richard M. Briggs"
+  },
+  "S:9": {
+   "name": "Steve Southerland",
+   "party": "Republican",
+   "firefly": "Steve Southerland"
+  },
+  "S:11": {
+   "name": "Bo Watson",
+   "party": "Republican",
+   "firefly": "Bo Watson"
+  },
+  "S:13": {
+   "name": "Dawn White",
+   "party": "Republican",
+   "firefly": "Dawn White"
+  },
+  "S:15": {
+   "name": "Paul Bailey",
+   "party": "Republican",
+   "firefly": "Paul Bailey"
+  },
+  "S:17": {
+   "name": "Mark Pody",
+   "party": "Republican",
+   "firefly": "Mark Pody"
+  },
+  "S:19": {
+   "name": "Charlane Oliver",
+   "party": "Democratic",
+   "firefly": "Charlane Oliver"
+  },
+  "S:21": {
+   "name": "Jeff Yarbro",
+   "party": "Democratic",
+   "firefly": "Jeff Yarbro"
+  },
+  "S:23": {
+   "name": "Kerry Roberts",
+   "party": "Republican",
+   "firefly": "Kerry Roberts"
+  },
+  "S:25": {
+   "name": "Ed Jackson",
+   "party": "Republican",
+   "firefly": "Ed Jackson"
+  },
+  "S:27": {
+   "name": "Jack Johnson",
+   "party": "Republican",
+   "firefly": "Jack Johnson"
+  },
+  "S:29": {
+   "name": "Raumesh Akbari",
+   "party": "Democratic",
+   "firefly": "Raumesh Akbari"
+  },
+  "S:31": {
+   "name": "Brent Taylor",
+   "party": "Republican",
+   "firefly": "Brent Taylor"
+  },
+  "S:33": {
+   "name": "London Lamar",
+   "party": "Democratic",
+   "firefly": "London Lamar"
+  }
+ }
+}

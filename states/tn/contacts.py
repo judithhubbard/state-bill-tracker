@@ -12,6 +12,9 @@
 - Committees: none. Neither LegiScan nor Open States has committee members or chairs, and the General Assembly's site
   (capitol.tn.gov) asks automated readers not to read it.
 - Leaders: P.LEADERS (the Speakers), for the current session only.
+- A General Assembly elected in November sits from election day: while Open States still lists the last one's members
+  (stale()), sitting() writes its contacts file from the results (elected_<year>.json, states/tn/elected.py) and the
+  holdover senators instead.
 Usage: python3 states/tn/contacts.py [session]
 """
 import csv, json, os, re, sys, time, urllib.request
@@ -116,7 +119,72 @@ def build(session):
             "leaders": leaders, "assemblyMembers": {}, "kept": []}
 
 
+ELECTED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "elected_{}.json")
+
+
+def elected(session):
+    """The winners of the November election before a General Assembly's first year (states/tn/elected.py writes
+    elected_2026.json), {} when there's no file."""
+    try:
+        return json.load(open(ELECTED.format(session - 1), encoding="utf-8"))["seats"]
+    except (OSError, ValueError, KeyError):
+        return {}
+
+
+def stale(session):
+    """Whether Open States' list (the one build() reads) still lacks the members elected for the session: fewer than 9
+    in 10 of the elected seats held by someone of the same name."""
+    from states import seated
+    results = elected(session)
+    if not results:
+        return False
+    listed = {}
+    for o in open_states():
+        if (o.get("current_district") or "").isdigit():
+            listed[("S" if o["current_chamber"] == "upper" else "H") + ":" + str(int(o["current_district"]))] = o["name"]
+    same = sum(1 for sid, r in results.items() if seated.same_person(listed.get(sid, ""), r["name"]))
+    return same < 0.9 * len(results)
+
+
+def sitting(session):
+    """The members elected in November (in office from election day: balance.py's TAKE_OFFICE_EARLY), while Open States
+    and LegiScan still list the last General Assembly's: elected_<year>.json's winners, and the senators whose seats
+    weren't up from the last contacts file. Returning members keep that file's name, LegiScan id, email, phone and
+    office (seated.merge()); new members have a name, district and party only. Written as contacts_<session>.json,
+    which build_data.py's seated() makes the members in office. None when no results file covers the session."""
+    from states import seated
+    results = elected(session)
+    if not results:
+        return None
+    older = sorted(int(m.group(1)) for f in os.listdir(P.DATA) if (m := re.fullmatch(r"contacts_(\d{4})\.json", f))
+                   and int(m.group(1)) < session)
+    before = seated.load_people(os.path.join(P.DATA, f"contacts_{older[-1]}.json")) if older else {}
+    seats = {sid: {"name": r["name"], "party": r["party"]} for sid, r in results.items()}
+    for sid, p in before.items():
+        if sid[0] == "S" and sid not in seats:  # the holdover senators (the even-numbered seats in 2026)
+            seats[sid] = {"name": p["name"], "party": p.get("party")}
+    if len(seats) < 130:
+        raise SystemExit(f"{session}: only {len(seats)} members from the election results; kept the last contacts")
+    people = seated.merge(seats, before)
+    leaders = {}
+    for h, (name, role, _) in P.LEADERS.items():
+        hit = next((x for sid, x in people.items() if sid[0] == h and x["key"] == name_key(name)), None)
+        if hit:
+            hit["position"] = role
+            leaders[h] = {"name": hit["name"], "role": role}
+    return seated.write(os.path.join(P.DATA, f"contacts_{session}.json"), session, people, P.TIMEZONE, leaders,
+                        "the November 2026 results (Wikipedia and Tennessee Firefly; states/tn/elected.py) and the "
+                        "holdover senators")
+
+
 def main(session):
+    import balance
+    from datetime import date
+    if session % 2 and elected(session) and balance.in_office_from("tn", session) <= date.today() \
+            and stale(session) and sitting(session) is not None:
+        return  # a General Assembly's members in office while Open States still names the last one's
+    if session not in L.folders(P.DATA):
+        return
     out = build(session)
     if len(out["people"]) < 120:
         raise SystemExit(f"only {len(out['people'])} legislators; kept the last contacts")
@@ -136,5 +204,7 @@ if __name__ == "__main__":
     else:
         have = sorted(L.folders(P.DATA))
         now = [s for s in have if s <= datetime.now().year]
-        for s in sorted({have[-1]} | set(now[-1:])):
+        # (and a General Assembly elected in November, in office before LegiScan has its session: sitting())
+        seated_now = [y + 1 for y in range(2026, datetime.now().year + 1) if os.path.exists(ELECTED.format(y))]
+        for s in sorted({have[-1]} | set(now[-1:]) | set(seated_now)):
             main(s)
