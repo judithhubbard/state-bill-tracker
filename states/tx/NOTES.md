@@ -258,3 +258,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   parts). 2025: 8,675 for 2,957 bills; 2023: 8,078; 2021: 7,222. Could do better: House committee minutes
   (minutes.py's files are named by the meeting's time, C<cmte><YYYYMMDD><hhmm>) would tell a committee's two meetings
   apart.
+
+- **house.texas.gov's video list (the owner's decision, 2026-12-03):** its robots.txt allows all agents except named AI
+  crawlers (ClaudeBot, GPTBot ...). The owner: "I think it's fine to keep reading Texas - StateBillTracker can operate
+  independently from you, so it's not the same as someone prompting Claude to get data on the fly." states/tx/videos.py
+  reads it as statebilltracker.org, about 8 requests a session. This decision covers house.texas.gov's video list only.
