@@ -1,7 +1,8 @@
 # Floor calendars: survey of the states without one (2026-12-02)
 
 What's coming up for a floor vote ("comes up for a vote soon"; notes/todo.md "During sessions" item 5), for every state
-that doesn't have it yet. Research only: nothing is built. The format follows notes/agendas-survey.md, whose "Floor
+that didn't have it yet. Since built (2026-12-02): every row marked "built" in the table; left out: MA, MS, ME, MI
+(low value), IL, VA (blocked), UT, CT (nothing usable), AZ (waiting on the credentials request). The format follows notes/agendas-survey.md, whose "Floor
 calendars" and "Likely floor votes" sections describe how the 14 existing readers work (states/floorcal.py: entries are
 "sure", a vote set for that day; "listed", on that day's calendar but may wait; or "likely", a guess from the history).
 

@@ -187,7 +187,18 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   one-day notices, sure, 91-98%), the New Hampshire Senate (committee report lines dated the floor day, sure, 85-98%),
   Alaska ("ADVANCED TO THIRD READING 4/20 CALENDAR", sure, 82-92%; held lines listed), Colorado (/agenda/floor/, the
   owner's decision 2026-12-02, listed; not yet tested on a real calendar) and Texas (TLO's calendars at /tlodocs/, the
-  owner's decision 2026-12-02, listed, 30% that day).
+  owner's decision 2026-12-02, listed, 30% that day). Then, from new readers of allowed sources (rates and tests in
+  notes/agendas-survey.md's table): Maryland (floor agendas, sure 93%), Iowa (debate calendars: Senate sure 90%, House
+  listed), Nevada (the Daily File: Senate General File sure 80%), Oklahoma's Senate (sure 89%), the Georgia Senate (Rules
+  Calendar PDFs through the relay, sure), the North Carolina Senate (current calendar PDF, sure), the Missouri Senate
+  (journals' SENATE CALENDAR, listed), Alabama's House (proposed Special Order Calendar, sure 14 of 15), the Louisiana
+  Senate (Order of the Day, listed), South Carolina's House (listed), New Mexico (Senate sure, House listed), the Minnesota
+  Senate (listed), the Pennsylvania House and Senate (listed), the New Hampshire House (House Calendars' session days,
+  sure), North Dakota (calendar reports, listed), the U.S. Senate (unanimous-consent orders, sure), Delaware (consent
+  agendas sure, others listed), Idaho's House (third reading, listed), Montana and Vermont (history statuses), and "likely"
+  rules for Wyoming and DC. Not built, with the reason in the survey's rows: Massachusetts (a standing list), Mississippi,
+  Maine, Michigan (low value), Utah and Connecticut (nothing usable), Illinois and Virginia (blocked), Arizona (waiting on
+  the owner's credentials request). Most were built out of session: "not yet tested on a live calendar" until January 2027.
 - **Find a bill (built 2026-11-17):** a search box on the front page's controls row (its own line on a phone; results
   open over the map). `search_site.py`, run by build_site.sh after issues_site.py, writes search/<st>.json for each
   built state and Congress from its live data/status_<session>.json (the current session and next year's prefiled

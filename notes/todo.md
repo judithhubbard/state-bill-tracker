@@ -53,10 +53,10 @@ in docs/hosting.md's launch checklist.
      voters in 2023-26). Connecticut's 2024 Question 1 result: the owner reads electionhistory.ct.gov's figure (scripts).
   4. November's certified ballot results entered (Dec 8 and 15).
   **During sessions (January-May):**
-  5. Floor calendars (notes/floor-calendars-survey.md, 2026-12-02): being built for FL, NY Assembly, GA House, NC House,
-     IN, TN, MN House, LA House, KY, RI, HI, NH Senate, AK, MD, then CO (/agenda/floor/, the owner's decision) and TX
-     (/tlodocs/, the owner's explicit yes). Texas courtesy message optional. Left for the owner: Arizona (add calendars to
-     the pending credentials request), Illinois (blocked, low value). Then the other ~17 that need a new reader.
+  5. Floor calendars (notes/floor-calendars-survey.md): built 2026-12-02 in every jurisdiction the survey found possible
+     except Arizona (add calendars to the pending credentials request); MA, MS, ME, MI measured or judged low value and
+     left out; IL, VA blocked; UT, CT nothing usable. Texas courtesy message optional. January 2027: check each new reader
+     on a live calendar (the survey's "January checks"; most were tested only on archived or made-up calendars).
   6. Committee votes by member where published (20 states lack them).
   7. "What it does": done 2026-12-02 for Arkansas (bill text, 51% -> ~73% of 2025) and Oklahoma (staff summaries via
      LegiScan, ~53% of non-law bills, arriving through about March); Mississippi measured again and left out.
