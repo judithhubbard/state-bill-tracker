@@ -458,3 +458,8 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   141 of its 8,146 leads changed (74 bills that had none have one, 2 lost a list item). Alaska's "(j) In this section,"
   with the list on the next lines (HB 233, SB 144, SB 6 of 2023) is a definitions heading too: 3 leads gone, 3 better. The data check's "leads from
   bill texts: boilerplate" / "repeats the title" lines caught them.
+- **A member source that switches to the members-elect inside the session's own file (2026-12-03).** Pennsylvania's
+  feeds list the members-elect from December 1, and contacts_2025.json was rewritten with them: 2025-26's roll calls
+  lost 29 members' seats (12.4% of named votes untied, 9.7% by names still voting, near the FAIL). The session's file
+  must keep the members who sat in it; the members-elect go in the next session's file (states/pa/NOTES.md). The data
+  check's "named votes aren't tied to a seat" and "names voting in the last four months" lines caught it.

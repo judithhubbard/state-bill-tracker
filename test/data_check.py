@@ -1092,7 +1092,8 @@ def check(state):
     for path in sorted({os.path.join(P.DATA, f"contacts_{cur}.json")} | set(sorted(glob.glob(os.path.join(P.DATA, "contacts_*.json")))[-1:])):
         if not os.path.exists(path):
             continue
-        people = list(json.load(open(path))["people"].values())
+        # (Not members marked "left": their contact details went with them, ND's and PA's at a term's end.)
+        people = [p for p in json.load(open(path))["people"].values() if not p.get("left")]
         have = {"email or form": sum(1 for p in people if p.get("email") or p.get("form")),
                 "phone": sum(1 for p in people if p.get("phone")), "page": sum(1 for p in people if p.get("url"))}
         # Emails that aren't addresses: a source's typo ("sensayama@capitol.hawaii,gov" in Hawaii's directory, "SL
