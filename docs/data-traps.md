@@ -159,7 +159,10 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   - A line laws and vetoed bills share: KY's "delivered to Secretary of State" follows a veto override ("(Acts Ch. 175)")
     and also a veto after the session (SB 70 of 2026, no chapter): read as an override at first. The check lists laws with a
     veto date and no override line (LOOK: on 2026-11-08 it also lists 43 NC laws of 2023-26, WA SB 5017 and SB 5810 of 2021,
-    NJ A4975 of 2020, not yet looked into).
+    NJ A4975 of 2020, not yet looked into; none of these on 2026-12-03). Since 2026-12-03 it leaves out laws signed the day
+    of their veto, line-item vetoes (WY's HB 195, SF 96, SF 146 and SF 151 of 2023: "VETOED" and "SIGNED" on March 17).
+    The "bills that never left committee have floor votes" LOOK likewise leaves out WY's votes to introduce a bill in a
+    budget session (two-thirds needed; HB 18 of 2024, HB 15 of 2026).
   - A roll call's result field that's the same for every vote: NV's records call each final passage "Passed", lost ones
     too (AB 500 of 2025: 25-17, short of the two-thirds it needed). Decide from the history line ("Lost."), and match roll
     calls to it by house, day and tally; the check LOOKs at houses shown as passing a bill where every floor vote there had
@@ -187,9 +190,13 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
     numbers, HB 1-20 or HB 2002-2020) in each new year's folder with only the governor's spending restrictions ("Message
     Received from the Governor, pursuant to Article IV, Section 27", dated before the session); read as bills they'd be a
     dozen stray records, or vetoes. The check LOOKs at bills in a finished session whose whole history comes before the
-    session's first year (MO's few left are bills prefiled and withdrawn before January; on 2026-11-13 it also lists
-    VA 2025's 374 bills continued from 2024 and SC 2023's 510 bills prefiled in December 2022, expected, and GA HB 2 and HB 10
-    of 2023, NH HB 333 of 2024, TN SB 6 of 2023, not looked into).
+    session's first year. Looked into 2026-12-03, all expected and now left out of the line: bills prefiled before the
+    session (the first line says "Prefiled" or "Filed for introduction") and never introduced or withdrawn (MO's dozen a
+    year, TN SB 6 of 2023, GA HB 2 and HB 10 of 2023, whose official records hold only "House Prefiled", SC 2023's 500
+    prefiled and referred in December 2022 that never moved), and bills carried over ("Continued to 2025", VA 2025's 354;
+    "Retained in Committee", NH HB 333 of 2024, whose official docket ends with the committee's report of November 2023).
+    What's left was a real slip: WV's SB 746 of 2023, "S To Finance 03/01/03" in the Legislature's own history between
+    rows dated 03/01/23 (`parse()` now gives a row years from its session the session's year).
   - A law number on the wrong bill: WV's HB 4756 of 2026, never out of committee, carries HB 4755's "Chapter 104, Acts" line,
     and the completed list's chapter column has its own slips (SB 75 of 2025: 226 there, 220 in its history). A chapter
     never makes a law by itself: decide laws from the governor's actions and lists, and keep a chapter only on a law. The
@@ -465,3 +472,21 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   Illinois's amendatory vetoes and New Jersey's conditional vetoes the Legislature didn't accept are vetoes (each
   constitution treats them so); Massachusetts's governor's amendments never taken up are stage 3 (its governor's
   amendment returns the bill to the Legislature, it isn't a veto).
+- **A lead from a bill's text that is only a definition or a tie-bar (2026-12-03).** Texas's 'In this section,
+  "homeless individual":' then "(1) means an individual who: ... (i) a supervised ..." (HB 440 and five more, 2025 and
+  2027) was quoted as the bill's lead: the definitions skip took "(i)" for the next lettered subsection, and the
+  boilerplate pattern wanted "means" right after the term, not a colon. Michigan's "This act is subject to the electronic
+  smoking device recycling act." (SB 1243-1245 of 2025) is a tie-bar. states/billtext_lead.py now skips a one-term
+  definitions list (a roman "(i)" after a "(B)" is a list item; a letter only after an "(h)"), takes 'term": (1) means' as
+  boilerplate and the tie-bar too. Measured on the kept sections: TX 18 leads changed (12 bills that had none now have
+  one), MI 14 (list items like "Is used for ..." replaced by the section's rule), MN 1, GA, NC, AR none. Massachusetts's
+  "Section 17E:- (a) As used in this section ..." kept its "- (a)" (`unnumber()` took the dashes off only before the
+  section number), so the definitions weren't seen (S 717 and S 2883 of 2025); with the definitions list skipped too,
+  141 of its 8,146 leads changed (74 bills that had none have one, 2 lost a list item). Alaska's "(j) In this section,"
+  with the list on the next lines (HB 233, SB 144, SB 6 of 2023) is a definitions heading too: 3 leads gone, 3 better. The data check's "leads from
+  bill texts: boilerplate" / "repeats the title" lines caught them.
+- **A member source that switches to the members-elect inside the session's own file (2026-12-03).** Pennsylvania's
+  feeds list the members-elect from December 1, and contacts_2025.json was rewritten with them: 2025-26's roll calls
+  lost 29 members' seats (12.4% of named votes untied, 9.7% by names still voting, near the FAIL). The session's file
+  must keep the members who sat in it; the members-elect go in the next session's file (states/pa/NOTES.md). The data
+  check's "named votes aren't tied to a seat" and "names voting in the last four months" lines caught it.

@@ -196,6 +196,13 @@ if __name__ == "__main__":
             texts.main(CURRENT + 2)
         except Exception as e:  # never holds the run back
             print(f"texts {CURRENT + 2}: failed ({type(e).__name__}: {e})")
+    from states.tx import version_diffs  # what each amendment changed (2026-12-03): each version read once, 8 minutes a run
+    for year in (CURRENT, CURRENT - 2):
+        if year >= version_diffs.FIRST and os.path.isdir(os.path.join(P.DATA, P.code_of(year), "billhistory")):
+            try:
+                version_diffs.run(year, minutes=8 if year == CURRENT else 4)
+            except Exception as e:  # never holds the run back
+                print(f"version diffs {year}: failed ({type(e).__name__}: {e})")
     from states.tx import fiscal  # the LBB's fiscal notes' headlines (2026-12-03): each bill's newest note, read once
     for year in (CURRENT + 2, CURRENT):
         if os.path.isdir(os.path.join(P.DATA, P.code_of(year), "billhistory")):

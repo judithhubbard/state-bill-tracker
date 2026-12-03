@@ -45,6 +45,19 @@ const STATE = {
     return v && /bill analysis/.test(label) ? { url: STATE.billUrl(v.p).replace("/History.aspx", "/Text.aspx"),
       text: "Bill analyses and fiscal notes, on capitol.texas.gov" } : null;
   },
+  // "What changed since it was introduced" (states/tx/version_diffs.py): the Legislature's versions, "H" the House
+  // committee's report, "S" the Senate committee's, "E" engrossed (as the first house passed it), "F" enrolled.
+  versionUrl(n) {
+    return STATE.billUrl(n).replace("/History.aspx", "/Text.aspx");
+  },
+  vdNames(n, v, d) {
+    const first = n[0] === "S" ? "Senate" : "House", second = first === "House" ? "Senate" : "House";
+    const step = { H: "House committee version", S: "Senate committee version", E: `As the ${first} passed it`,
+      F: "Final version" }[v] || v;
+    const where = { H: "in the House committee", S: "in the Senate committee", E: `on the ${first} floor`, F: `in the ${second}` }[v] || "";
+    return { hint: `Largely rewritten ${fmtDate(d)}`, big: `Largely rewritten ${where}, ${fmtDate(d)}`,
+      full: `Every version of ${n} on Texas Legislature Online`, step };
+  },
 
   // The regular session meets for 140 days from the second Tuesday of January in odd years.
   opens(session) {

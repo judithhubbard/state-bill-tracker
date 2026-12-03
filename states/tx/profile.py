@@ -14,6 +14,9 @@ TIMEZONE = "America/Chicago"
 PUBLIC_URL = "https://statebilltracker.org/tx/"
 SITE_URL = os.environ.get("SITE_URL", PUBLIC_URL)
 
+# About how big (gzipped) a diff piece of "What changed since it was introduced" is (build_data.py's diff_pieces();
+# New York's 40 KB): about 2,000 of 2025's bills were amended, at about 2.5 KB of details each, so its pieces are twice as big, to keep the site's files (20,000 at most) in hand.
+DIFF_GZ = 80_000
 # The Legislature meets in regular session once every two years, for 140 days from the second Tuesday of January
 # of odd years (the 89th Legislature, "89R", in 2025). Bills can be filed from the Monday after the November
 # election before it. Each house numbers its own bills (HB, SB); companions are listed in each bill's history.

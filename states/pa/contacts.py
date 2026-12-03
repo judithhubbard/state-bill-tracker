@@ -121,10 +121,74 @@ def build(session):
             "leaders": leaders, "assemblyMembers": {}, "kept": []}
 
 
+def departed(session, people, left):
+    """The session's members who aren't in `people` (the feeds list only who sits today: from December 1 of the
+    election year, the members-elect), put back in their seats, marked "left", so the session's own file still ties its
+    roll calls to them (build_data.py's seated() shows today's members from the next session's file). Who they were:
+    the session's roll calls (member id and "Rep. David Maloney"); their seat and party: the bill history's sponsors
+    ("MALONEY", body "H", districtNumber "130", party "R"). A seat whose holder in `people` also voted that session (a
+    successor chosen mid-session) keeps them. Returns the number put back."""
+    import glob
+    from states.pa import convert as C
+    voted = {}
+    for f in glob.glob(os.path.join(P.DATA, str(session), "rollcalls", "*.json")):
+        for m in json.load(open(f)).get("members") or []:
+            if m and m[0] and m[0] not in voted:
+                voted[m[0]] = m[1]
+    try:
+        bills = C.bills(session)
+    except (OSError, KeyError, ET.ParseError):
+        return 0
+    spons = {}
+    for b in bills:
+        for s in b.iter("sponsor"):
+            if s.get("body") in ("H", "S") and (s.get("districtNumber") or "").isdigit():
+                spons.setdefault((s.get("body"), int(s.get("districtNumber"))), set()).add(((s.text or "").strip().upper(), s.get("party") or ""))
+    have = {(p.get("id"), sid[0]) for sid, p in people.items()}  # (by house: Rep. Tom Jones of 2025-26 is Senator for 36 now)
+    back = 0
+    for mid, label in sorted(voted.items()):
+        h = "S" if label.startswith("Sen") else "H"
+        if (mid, h) in have:
+            continue
+        name = re.sub(r"^(?:Rep|Sen)\.\s+", "", label).strip()
+        last = name_key(name).split()[-1].upper() if name_key(name) else ""
+        fits = [(d, party) for (b, d), ss in spons.items() if b == h for sp, party in ss
+                if sp.split()[-1:] == [last] and (len(sp.split()) == 1 or sp.split()[0][0] == name[0].upper())]
+        seats = {d for d, _ in fits}
+        if len(seats) != 1:
+            continue
+        d = seats.pop()
+        sid = f"{h}:{d}"
+        holder = people.get(sid)
+        if holder and voted.get(holder.get("id"), "")[:3] == label[:3]:
+            continue  # (a successor who sat in that house that session; Rep. Tom Jones, now Senator for 36, doesn't count)
+        people[sid] = {"name": name, "key": name_key(name), "id": mid, "party": PARTY.get(fits[0][1], fits[0][1]),
+                       "email": None, "form": None, "phone": None, "phones": [],
+                       "url": f"{SITE}/{'senate' if h == 'S' else 'house'}/members/{'senate' if h == 'S' else 'house'}-member-bio?memberId={mid}",
+                       "image": None, "office": None, "position": None, "places": (holder or {}).get("places", ""),
+                       "dataName": name, "left": left}
+        back += 1
+    return back
+
+
 def main(session):
     out = build(session)
     if len(out["people"]) < 240:
         raise SystemExit(f"only {len(out['people'])} legislators; kept the last contacts")
+    # From December 1 of the election year the feeds list the members-elect (2026-12-01: contacts_2025.json was
+    # rewritten with them, and 12% of 2025-26's named votes lost their seats). Then today's members are the next
+    # session's file, and the session's own keeps the members who sat in it, those who left marked "left".
+    import balance
+    from datetime import date, timedelta
+    took = balance.in_office_from("pa", session + 2)
+    if date.today() >= took:
+        nxt = os.path.join(P.DATA, f"contacts_{session + 2}.json")
+        json.dump({**out, "session": session + 2}, open(nxt, "w"), indent=1, ensure_ascii=False)
+        print(f"{nxt}: {len(out['people'])} legislators (the members since {took})", flush=True)
+        own = json.loads(json.dumps(out))
+        n = departed(session, own["people"], (took - timedelta(days=1)).isoformat())
+        print(f"contacts_{session}.json: {n} members who left on {took - timedelta(days=1)} kept in their seats", flush=True)
+        out = own
     path = os.path.join(P.DATA, f"contacts_{session}.json")
     json.dump(out, open(path, "w"), indent=1, ensure_ascii=False)
     ppl = out["people"].values()

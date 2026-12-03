@@ -167,7 +167,7 @@ def rolls(text, known):
     """Each floor roll call: {"no", "groups": {"Y": [...], "N": [...], "E": [...], "A": [...]}, "counts": {...}, "bill"}.
     A group whose names don't come to its count is marked "bad"."""
     out = []
-    starts = [m for m in re.finditer(r"Roll Call No\.\s*(\d+)", text)]
+    starts = [m for m in re.finditer(r"Roll\s+Call\s+No\.\s*(\d+)", text)]  # ("Roll / Call No. 9": 2025's Senate journals break lines anywhere)
     prev_end = 0
     for k, m in enumerate(starts):
         nxt = starts[k + 1].start() if k + 1 < len(starts) else len(text)
