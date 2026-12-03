@@ -11,7 +11,9 @@ section 1 table there ("money", from `table()`), read with pdftotext -bbox so ea
 Section 1, "State Fiscal Effect", is a table: Revenues, Expenditures and Appropriations, by General Fund and Other Funds,
 for three bienniums (the one ending, the one the session budgets for, the next): "$(2,000,000)" is a loss. The headline
 reads only the session's biennium (the one beginning July 1 of the assembly's first year: 2025-2027 for the 69th):
-  the whole table empty or $0, and no hedge in the note      -> "No cost to the state"
+  the whole table empty or $0, and the agency's words empty
+  or saying there's no fiscal impact ("minimal": "No
+  significant cost to the state"; "See attached": none)      -> "No cost to the state"
   one expenditure (general fund, other funds, or both)       -> "Costs the state's general fund about $1.9 million over
                                                                 two years" / "Costs the state about $500,000 over two
                                                                 years, outside the general fund" / "Costs the state ..."

@@ -169,3 +169,25 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   June 2026 primary, not November: its entered result carries the date; the profile's ballotLine() still says "by November".
 
 **Hearing video (2026-12-03; notes/hearing-video-survey.md):** fetch.py's bill_videos() reads each bill's video page when its actions changed: a clip per hearing, committee work and floor day, each starting at the bill (video.ndlegis.gov, over http).
+
+**Fiscal notes (2026-12-03; states/nd/fiscal.py, notes/fiscal-notes-survey.md).** "What it costs" links each bill's
+newest fiscal note, the one fetch.py's `fiscal_notes()` already finds on the bill's versions page
+(/assembly/69-2025/regular/fiscal-notes/25-0359-05000-fn.pdf), labelled with the agency that wrote it (the note's
+"Agency:" line, as written: "ND Game and Fish", "NDPERS"; the Legislative Council for its "Fiscal Note Substitute",
+"no longer has a fiscal impact", Joint Rule 501). `fiscal_notes()` now also keeps the note's section 1 table in
+fiscal/<bill>.json ("money": `fiscal.read()`, pdftotext -bbox on page 1 so each figure lands in its column; layout text
+misplaces them, HB 1176 of 2025's $473 million read as 2027-29 general fund is other funds 2025-27), plus the agency's
+own words in sections 4-7; a note read before this has its PDF read again once (one request, 2 s apart). The headline
+reads the session's biennium only (2025-27 for the 69th; named beside the line): one kind of figure, one sign:
+"Costs the state's general fund about $6.3 million over two years", "Costs the state about $1.3 million over two years"
+(both funds, summed), "... outside the general fund", "Raises/Lowers the state's (general fund) revenue by about ...";
+an empty table "No cost to the state" only when the agency's words are empty or say there is no fiscal impact ("minimal"
+-> "No significant cost to the state"; "See attached" or anything else -> the link alone). The link alone for revenues
+and expenditures together, signs that differ (money moved between funds, SB 2142), figures only in another biennium
+(HB 1225: 2027-29), appropriations from a fund the table shows no spending from (HB 1575: $703 million general fund
+spending, appropriated mostly from other funds), or any hedge in sections 4-7 (unknown, could, up to, potential ...).
+Coverage: about one bill in four has a note (2025: 246 of 1,051 linked in the branch test, 2023: 239); of 186 notes
+read on GitHub, about half get a line. Hand-checked 2026-12-03 against 25 notes read here (ndlegis.gov answers; Drupal's
+stock robots.txt, no crawl delay): the first rule wrote 20 headlines, 16 right; the misses (HB 1575's fund, SB 2046's
+"See attached", SB 2155's unrelated remark and HB 1034's "minimal" read as "No cost") made the rules above, after which
+all 22 headlines among the 25 were right and the other 3 the link alone.
