@@ -22,8 +22,8 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   floor audio), Michigan (House archive: floor now, committees from kept agendas), Arizona (archive from now on). After
   their first GitHub runs: the LOOK counts; in January, Arizona's "50 shown are all new" log line (a busy day may need
   the archive's second page) and Michigan's and Arizona's committee links once agendas pass.
-- **The owner:** Wisconsin's WisconsinEye could be matched (committee schedule + its posts by day), but every archived
-  video asks the viewer to make a WisconsinEye account, and it may close after 2026: link it or not?
+- **Wisconsin video: left out (the owner, 2026-12-03: "leave it out"):** WisconsinEye asks viewers to make an account and
+  may close after 2026. Look again in spring 2027.
 - Next: Florida in January 2027 (the Senate's video list once committees meet; the survey's notes); Texas House
   committees meeting twice a day could be told apart by the House minutes' file times (states/tx/NOTES.md); Michigan's
   2025-26 committee meetings from legislature.mi.gov's numbered meeting pages; Arizona's earlier recordings (POSTed
