@@ -191,3 +191,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   2026's bills asked, 552 notes (21 none), 139 headlines (25%; 98 before "None." with a reason was allowed); about 10,300
   bills for 2023-26 take about 60 runs (5 days). Hand-checked 2026-12-03: 20 headlines against the notes themselves
   (fetched from here), 20 right; and 20 notes of 2025 read here, 5 headlines and 15 link-only, all right.
+- **A veto overridden, shown vetoed (2026-12-03, states/LIGHT.md "Vetoes overridden later").** The 2017 light file (Open
+  States) had HB 978 vetoed; both houses overrode it April 6, 2017 (chapter 29). 2017: 849 laws, 85 vetoes.

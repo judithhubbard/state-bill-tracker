@@ -159,6 +159,11 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     bills in the older years").
 11. **Older years on the owner's computer:** done 2026-12-03 (Massachusetts 2021-22 564 laws / 5 vetoes; Texas 2019
     1,373 / 56 checked against the FTP histories and the journals; "Done recently").
+    **Vetoes overridden later (2026-12-03, docs/data-traps.md; states/LIGHT.md "Vetoes overridden later"):** fixed KS
+    2015/2017/2021, HI 2015/2019/2021, MD 2017, UT 2018/2022 light files, Idaho 2023's H 292 and Massachusetts's three
+    chapters without "An Act". Left, after the branch is merged: `gh workflow run light-history.yml -f state=<st> -f
+    overrides=true` for me, tn, ri, ok, vt, dc (their LegiScan zips are on GitHub only), then read data_check's
+    "not yet checked ... for overrides" LOOK lines; and Kansas 2015-16 still has 217 laws against the official 219.
 12. **Look for each state's official data service before crawling its website** (2026-12-01, after Arizona's webmaster
     pointed to www.azleg.gov/xml/legservice.asmx, which the survey never found): for each state read from web pages or
     under a crawl delay, look for an API, web service or bulk files (the legislature's "developers", "data", "xml" or

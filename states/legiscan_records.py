@@ -30,6 +30,7 @@ import glob, json, os, re
 
 from states import legiscan_light as LL
 from states import openstates_records as O
+from states import overrides as OV
 from stages import STAGE_LABEL
 
 SOURCE = "LegiScan datasets (legiscan.com, CC BY 4.0)"
@@ -175,6 +176,14 @@ def records(st, session, data, P, keep=None, narrow=None):
         if uni and veto_lines and not law and line_days(OVERRIDDEN):
             # (Nebraska's overrides: LegiScan's status stays "enrolled" on LB 268 of 2015, the death penalty's repeal.)
             law, law_days = True, line_days(OVERRIDDEN)
+        if veto and not law and kind == "bill":
+            # (A veto both houses overrode, with no "veto overridden" progress event: Kansas's SB 117 of 2015, "Motion to
+            # override veto prevailed" in each house on May 5, 2015; Hawaii's SB 2077 of 2016, overridden July 20, 2016.
+            # states/overrides.py, 2026-12-03.)
+            day = OV.overridden([(h.get("date") or "", h.get("action") or "", _house(h.get("chamber"), P, uni))
+                                 for h in hist], both=not uni)
+            if day:
+                law, veto, law_days = True, False, [day]
         if kind == "bill" and (enrolled or uni) and not law and not veto:
             # (Enrolled with no outcome in LegiScan's status: the history's own governor's lines decide, where it has them.)
             if signed_lines and (not veto_lines or max(signed_lines) >= max(veto_lines)):

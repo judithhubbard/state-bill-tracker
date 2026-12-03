@@ -300,6 +300,13 @@ def load_session(session):
                         said = ""
                     when = said if said and said <= read_on else read_on
                 laws[o["BillNumber"]] = (int(x["ChapterNumber"]), when)
+    # A chapter's bill is kept whatever its title says: the document list's titles of H4649 ("An authorizing the city of
+    # Somerville ...", chapter 106 of 2024), H5077 ("making appropriations for the fiscal year 2024 ...", chapter 248) and
+    # H5601 of 2025-26 ("relative to the department of public works in the town of Barre", chapter 271 of 2026) lack
+    # "An Act", and the filter above left three laws off the site (2026-12-03, docs/data-traps.md).
+    for d in load(session, "documents.json", []):
+        if d.get("BillNumber") in laws and d["BillNumber"] not in docs and re.match(r"[HS]\d+$", d["BillNumber"]):
+            docs[d["BillNumber"]] = d
     rollcalls = load(session, "senate_rollcalls.json", {})
     seat_of = seats(session)
     stamp = max((os.path.getmtime(f) for f in glob.glob(os.path.join(folder(session), "bills", "*.json"))), default=0)

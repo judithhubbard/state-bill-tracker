@@ -12,6 +12,8 @@ Usage:
   python3 states/light.py --settle ST [SESSION ...]  settle bills left at the governor's desk (the hook's settle())
   python3 states/light.py --topics ST [SESSION ...]  topics for bills with none, from data already kept (the hook's topics())
   python3 states/light.py --twins ST [SESSION ...]   identical House and Senate bills as one record (the hook's twins())
+  python3 states/light.py --overrides ST [SESSION ...]  vetoes overridden later (states/overrides.py), from the source's
+                                                    records read again (saved LegiScan zips, else one download a session)
   python3 states/light.py --partof ST [SESSION ...]  bills that became law inside a larger bill (states/part_of.py), from
                                                     the source's history lines read again (saved LegiScan zips, else one
                                                     download a session)
@@ -408,33 +410,136 @@ def pair_twins(state, wanted=None):
         print(f"{state} {session}: {n} pairs as one record ({twin} both laws); {body['counts']}", flush=True)
 
 
-def histories(state, session, scratch, H, P):
-    """{bill number: [[day, text], ...]} for a light session already written, from its source read again into `scratch`:
-    LegiScan's datasets from their saved zips (legiscan_light.unpack_saved(): no query at all), else the hook's own fetch()
-    (an Open States bulk file is one download a session; a converter's source as the first time). None when the source
-    isn't at hand."""
+def source_records(state, session, scratch, H, P):
+    """The session's records as its writer makes them, from its source read again into `scratch`: a hook's LEGISCAN
+    sessions from their saved zips (legiscan_light.unpack_saved(): no query at all); the converter's LegiScan states
+    (Maine, Tennessee, Rhode Island, Oklahoma, Vermont, the District) only on GitHub, where their fetch() reads the kept
+    zips (from the owner's computer it would ask LegiScan's dataset list: 2026-12-03); else the hook's own fetch() (an
+    Open States bulk file is one download a session; a converter's source as the first time). None when the source isn't
+    at hand."""
     from states import legiscan_light as LL, legiscan_records as LR
+    src = H.source(session) if hasattr(H, "source") else getattr(H, "SOURCE", "")
     if session in getattr(H, "LEGISCAN", ()):
         years = [session, session + 1] if state in LR.BOTH_YEARS else [session]
         if not LL.unpack_saved(state, years, scratch):
             print(f"{state} {session}: LegiScan's dataset isn't saved here (~/.cache/statebilltracker or $LIGHT_KEEP)", flush=True)
             return None
-        recs = LR.records(state, session, scratch, P)[0]
-    else:
-        if not H.fetch(session, scratch):
-            return None
-        real = P.DATA
-        P.DATA = scratch
+        return LR.records(state, session, scratch, P)[0]
+    if "legiscan" in (src or "").lower() and not os.environ.get("GITHUB_ACTIONS"):
+        # (The converter's LegiScan states: their fetch() reads the zips GitHub keeps, and asks LegiScan's dataset list
+        # first; never from the owner's computer: light-history.yml.)
+        print(f"{state} {session}: LegiScan's datasets are read on GitHub only (light-history.yml)", flush=True)
+        return None
+    if not H.fetch(session, scratch):
+        return None
+    real = P.DATA
+    P.DATA = scratch
+    try:
+        got = H.records(session, scratch, P) if hasattr(H, "records") else None
+        if got is not None:
+            return got[0]
+        for m in [k for k in sys.modules if k in (f"states.{state}.convert", "states.legiscan_convert")]:
+            del sys.modules[m]
+        return importlib.import_module(f"states.{state}.convert").load_session(session)[0]
+    finally:
+        P.DATA = real
+
+
+def overrides_path(state):
+    return os.path.join(HERE, "states", state, "light_overrides.json")
+
+
+def checked_overrides(state):
+    """{session (str): {"checked", "vetoes", "laws"}} from states/<st>/light_overrides.json, or {}."""
+    try:
+        return json.load(open(overrides_path(state)))
+    except (OSError, ValueError):
+        return {}
+
+
+def mark_overrides(state, session, what):
+    got = checked_overrides(state)
+    got[str(session)] = what
+    tmp = overrides_path(state) + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(dict(sorted(got.items())), f, indent=1)
+        f.write("\n")
+    os.replace(tmp, overrides_path(state))
+
+
+def overrides(state, wanted=None):
+    """--overrides: vetoes overridden later (docs/data-traps.md, 2026-12-03). A light file already written has its source
+    read again (source_records(): saved LegiScan zips, else one download a session), and each vetoed record that the
+    source's records, as written now, make a law (states/overrides.py: both houses overrode the last veto, which
+    LegiScan's progress events and Open States' classifications missed: Kansas's SB 117 of 2015, Hawaii's SB 2077 of 2016)
+    takes the law's stage, day and chapter; nothing else changes (a file is written again only when a veto became a law).
+    What was checked goes in states/<st>/light_overrides.json ({session: {"checked", "vetoes", "laws"}}), which
+    test/data_check.py reads."""
+    from stages import STAGE_LABEL
+    from states import overrides as OV
+    H = importlib.import_module(f"states.{state}.light")
+    P = importlib.import_module(f"states.{state}.profile")
+    for session in wanted or sessions_on_disk(P.DATA):
+        body = read(P.DATA, session)
+        if not body or not body.get("bills"):
+            print(f"{state} {session}: no light file", flush=True)
+            continue
+        vetoed = [r for r in body["bills"] if r.get("stage") == 6]
+        scratch = tempfile.mkdtemp(prefix=f"light-overrides-{state}-{session}-")
         try:
-            got = H.records(session, scratch, P) if hasattr(H, "records") else None
-            if got is not None:
-                recs = got[0]
-            else:
-                for m in [k for k in sys.modules if k in (f"states.{state}.convert", "states.legiscan_convert")]:
-                    del sys.modules[m]
-                recs = importlib.import_module(f"states.{state}.convert").load_session(session)[0]
+            fresh = source_records(state, session, scratch, H, P) if vetoed else []
         finally:
-            P.DATA = real
+            shutil.rmtree(scratch, ignore_errors=True)
+        if fresh is None:
+            print(f"{state} {session}: its source isn't at hand; nothing checked", flush=True)
+            continue
+        by = {}
+        for x in fresh:
+            for n in x.get("nums") or []:
+                by.setdefault(n, x)
+        laws = []
+        for r in vetoed:
+            x = next((by[n] for n in r["nums"] if n in by), None)
+            if x is None or x.get("stage") != 5:
+                continue
+            # (Only a law by an override, or a signing or Act after the veto, in its history: a hook's own corrections
+            # (Maine's bill pages, settle()'s official records) can make a record vetoed that the source's records call a
+            # law, and those stand.)
+            acts = sorted(([str(a[0] or ""), str(a[1] or "")] for v in x.get("vers") or [] for a in v.get("actions") or []),
+                          key=lambda a: a[0])
+            last = max((i for i, (d, t) in enumerate(acts) if OV.whole_veto(t)), default=None)
+            if last is None or not (any(OV.override_line(t) for d, t in acts[last + 1:]) or OV.after_veto(acts)):
+                continue
+            kd = (list(r.get("keyDates") or []) + [""] * 7)[:7]
+            xk = (list(x.get("keyDates") or []) + [""] * 7)[:7]
+            kd[5], kd[6] = xk[5] or kd[5], ""
+            r["stage"], r["passedS"], r["passedA"], r["passedIn"] = 5, True, True, None
+            r["keyDates"] = kd
+            r["chapter"] = x.get("chapter") or r.get("chapter")
+            if xk[5] and (r.get("last") or "") < xk[5]:
+                r["last"] = xk[5]
+            for v in r.get("vers") or []:
+                v["statusDesc"] = STAGE_LABEL[5]
+            laws.append(r["nums"][0])
+        mark_overrides(state, session, {"checked": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                                        "vetoes": len(vetoed), "laws": laws})
+        if laws:
+            body["counts"] = counts(body["bills"])
+            body["has"], body["lacks"] = coverage(body["bills"])
+            tmp = path_of(P.DATA, session) + ".tmp"
+            with gzip.open(tmp, "wt", encoding="utf-8") as f:
+                json.dump(body, f, ensure_ascii=False, separators=(",", ":"), default=list)
+            os.replace(tmp, path_of(P.DATA, session))
+        print(f"{state} {session}: {len(vetoed)} vetoes checked; overridden, now laws: {laws or 'none'}; {body['counts']}",
+              flush=True)
+
+
+def histories(state, session, scratch, H, P):
+    """{bill number: [[day, text], ...]} for a light session already written, from its source read again into `scratch`
+    (source_records()). None when the source isn't at hand."""
+    recs = source_records(state, session, scratch, H, P)
+    if recs is None:
+        return None
     out = {}
     for r in recs:
         acts = [list(a[:2]) for v in r.get("vers") or [] for a in v.get("actions") or []]
@@ -534,6 +639,8 @@ if __name__ == "__main__":
         settle(args[1], [int(a) for a in args[2:]] or None)
     elif args and args[0] == "--twins":
         pair_twins(args[1], [int(a) for a in args[2:]] or None)
+    elif args and args[0] == "--overrides":
+        overrides(args[1], [int(a) for a in args[2:]] or None)
     elif args and args[0] == "--partof":
         part_of(args[1], [int(a) for a in args[2:]] or None)
     elif args and args[0] == "--topics":
