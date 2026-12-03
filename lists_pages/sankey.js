@@ -128,35 +128,40 @@ function drawSankey(odds, fate, cfate, o) {
     const tot = PARTS.reduce((s, [pk]) => s + ((cfate[pk] || [0])[0]), 0) || 1;
     const partShare = (cn) => (cn && cn / tot < 0.005 ? `(${num(cn)} bills)` : pct(cn, tot));
     // (Died in committee's parts, one line each; where the next exit's branch goes down at the next column (Minnesota,
-    // Virginia), they wrap to end before it. On the left of the block, right-aligned, they wrap to fit there.)
-    const partsAt = (sh, y0, onLeft) => {
-      const room = DRAWN[i + 1] > 0, maxCh = onLeft ? Math.floor((ex - 22 - (xs[i] + nodeW + 14)) / 5.7)
-        : room ? Math.floor((xs[i + 2] - 12 - (ex + nodeW + 22 + sh)) / 5.7) : 99;
+    // Virginia), they wrap to end before it.)
+    const room = DRAWN[i + 1] > 0;
+    const partsAt = (sh, y0) => {
+      const maxCh = room ? Math.floor((xs[i + 2] - 12 - (ex + nodeW + 22 + sh)) / 5.7) : 99;
       let yy = y0, widest = 0;
       const html = PARTS.map(([pk, pl, cls]) => { const [cn] = cfate[pk] || [0], ls = wrap(`${pl} ${partShare(cn)}`, maxCh);
         // (Never the share alone on its line: "Passed by indefinitely" / "11%" becomes "Passed by" / "indefinitely 11%".)
         if (ls.length > 1 && ls[ls.length - 1] === partShare(cn)) { const prev = ls[ls.length - 2].split(" ");
           if (prev.length > 1) { ls[ls.length - 1] = `${prev.pop()} ${ls[ls.length - 1]}`; ls[ls.length - 2] = prev.join(" "); } }
         widest = Math.max(widest, ...ls.map((l) => l.length));
-        const o_ = onLeft
-          ? `<rect class="${cls}" x="${ex - 17}" y="${yy - 8}" width="9" height="9"/>` + ls.map((l, j) => `<text class="sk-l" text-anchor="end" x="${ex - 22}" y="${yy + j * 14}">${l}</text>`).join("")
-          : `<rect class="${cls}" x="${ex + nodeW + 8 + sh}" y="${yy - 8}" width="9" height="9"/>` + ls.map((l, j) => `<text class="sk-l" x="${ex + nodeW + 22 + sh}" y="${yy + j * 14}">${l}</text>`).join("");
+        const o_ = `<rect class="${cls}" x="${ex + nodeW + 8 + sh}" y="${yy - 8}" width="9" height="9"/>` + ls.map((l, j) => `<text class="sk-l" x="${ex + nodeW + 22 + sh}" y="${yy + j * 14}">${l}</text>`).join("");
         yy += 14 * (ls.length - 1) + 17;
         return o_; }).join("");
       return [html, yy, widest];
     };
-    const labelFoot = NAR ? exitTop + 12 : parted ? partsAt(0, exitTop + 58)[1] - 12 : exitTop + 30;
-    // Where the label is beside the green part, the branch can't run under it. Died in committee's label and parts then
-    // go on the left of its block, under the band coming into it, where nothing else is drawn (onLeft); another exit's
-    // label (on a phone, its number) moves right of where the branch's curve has come down below it, which is known once
-    // the ribbon's place is (later, below).
+    // Where the label is beside the green part, the branch can't run under it: the label (on a phone, its number) moves
+    // right of where the branch's curve has come down below it, which is known once the ribbon's place is (later, below),
+    // and the branch runs along under it (Died in committee's parts too) before it curves down any further (2026-12-03,
+    // the owner). maxSh: how far right it can go, before the next column's label (or, for parts free to run on, 90).
     const lw = NAR ? 12 : Math.max(name.length * 6.3, `${num(out)} · ${pct(out)} of bills`.length * 5.7);
-    const beside = ti > 0 && labelFoot + 3 > a, onLeft = beside && parted && !NAR, maxSh = Math.max(0, colGap - 16 - lw - 8);
-    if (ti) branches.push({ x0: ex + nodeW, a, t: ti, n: DRAWN[i], foot: beside && !onLeft ? labelFoot : 0, room: (NAR ? 3 : 8) + maxSh - 4 });
+    const maxSh = parted && !NAR && !room ? 90 : Math.max(0, colGap - 16 - lw - 8);
+    const foot0 = NAR ? exitTop + 12 : parted ? partsAt(0, exitTop + 58)[1] - 12 : exitTop + 30;
+    const beside = ti > 0 && foot0 + 3 > a;
+    // (The parts wrap more when moved right: the lowest they can reach.)
+    // (Beside the green part, the parts start a little higher, closer under the name, so the curve has less to clear.)
+    const pTop = beside ? 46 : 58;
+    const [, yyMax, widestMax] = parted && !NAR ? partsAt(beside ? maxSh : 0, exitTop + pTop) : [0, 0, 0];
+    const labelFoot = parted && !NAR ? yyMax - 12 : foot0;
+    if (ti) branches.push({ x0: ex + nodeW, a, t: ti, n: DRAWN[i], foot: beside ? labelFoot : 0, room: (NAR ? 3 : 8) + maxSh - 4 });
     // (The label's right end, estimated: about 6.3 units a bold character, 5.7 a plain one; on a phone, its number.)
-    const lx = ex + nodeW + 8, sh0 = beside && !onLeft ? maxSh : 0;
+    const lx = ex + nodeW + 8, sh0 = beside ? maxSh : 0;
     if (NAR) ob(lx + sh0 + 7, exitTop + 12);
     else if (!parted) ob(lx + sh0 + lw, exitTop + 31);
+    else ob(lx + sh0 + Math.max(lw, 14 + widestMax * 5.7), yyMax - 13);
     const item = { sw: "sk-sw-exit", name, tip: back(key), line: `${num(out)} · ${pct(out)} of bills` };
     if (parted) {
       // Died in committee, in four parts.
@@ -168,25 +173,18 @@ function drawSankey(odds, fate, cfate, o) {
     const no = NAR ? endings.push(item) : 0;
     const et = exitTop;  // (exitTop moves on with the loop; a label drawn later needs its own)
     const put = (sh) => {
-      if (NAR) labels += `<text class="sk-num" x="${ex + nodeW + 3 + Math.min(sh, maxSh)}" y="${et + 9}">${no}</text>`;
-      else if (onLeft) {
-        const y0 = a + ti + 18;
-        labels += [named(name, key), item.line].map((l, j) => `<text class="sk-l${j ? "" : " sk-b"}" text-anchor="end" x="${ex - 8}" y="${y0 + j * 15}">${l}</text>`).join("");
-        const [html, yy] = partsAt(0, y0 + 47, true);
-        labels += html;
-        bottom = Math.max(bottom, yy);
-      } else {
-        sh = Math.min(sh, maxSh);
+      sh = Math.min(sh, maxSh);
+      if (NAR) labels += `<text class="sk-num" x="${ex + nodeW + 3 + sh}" y="${et + 9}">${no}</text>`;
+      else {
         labels += label(lx + sh, et + 11, [named(name, key), item.line]);
         if (parted) {
-          const [html, yy, widest] = partsAt(sh, et + 58);
+          const [html, yy] = partsAt(sh, et + pTop);
           labels += html;
           bottom = Math.max(bottom, yy);
-          ob(lx + sh + Math.max(lw, 14 + widest * 5.7), yy - 13);
         }
       }
     };
-    if (beside && !onLeft) { later.push(put); branches[branches.length - 1].put = later.length - 1; }
+    if (beside) { later.push(put); branches[branches.length - 1].put = later.length - 1; }
     else put(0);
   }
   // Passed both houses: signed, or vetoed. A veto is a step of its own (the governor said no); from it, the legislature
@@ -248,13 +246,15 @@ function drawSankey(odds, fate, cfate, o) {
     let rib = "";
     branches.forEach((b, j) => {
       const p = rb - T[j], { x0, a, t } = b, lim = (j + 1 < branches.length ? branches[j + 1].x0 - nodeW : lawX) - 8;
-      const L = p - a < 0.5 ? 0 : Math.max(20, Math.min(lim - x0, 180, Math.max(40, (p - a) * 1.1)));
+      let L = p - a < 0.5 ? 0 : Math.max(20, Math.min(lim - x0, 180, Math.max(40, (p - a) * 1.1)));
       let c1 = L / 2, past = 0;
       if (L && b.foot) {
         // (u: where the curve's top edge has come down below the label; past: how far right it is there.)
         let lo = 0, hi = 1;
         for (let k = 0; k < 30; k++) { const u = (lo + hi) / 2; if (a + (p - a) * Y(u) < b.foot + 3) lo = u; else hi = u; }
         for (const f of [0.5, 0.4, 0.3, 0.22, 0.15, 0.1, 0.05]) { c1 = L * f; past = X(hi, L, c1, L / 2); if (past <= b.room) break; }
+        // (Still too far: a shorter curve, steeper, rather than one through the label.)
+        if (past > b.room) { const r = Math.max(b.room, 12) / past; L *= r; c1 *= r; past *= r; }
       }
       const xl = x0 + L;
       if (L) {

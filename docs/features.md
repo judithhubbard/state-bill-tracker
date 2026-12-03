@@ -354,8 +354,9 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   ending, never branch by branch ("thicker bars added up create an unrepresentatively large final share"). Each branch
   curves smoothly down to the ribbon, no straight drops; the ribbon sits as high as what lies to the right allows, so a
   branch with nothing in its way runs level ("Why the step downward?"). Where an exit's label sits beside the green
-  part, Died in committee's label and parts go on the left of its block, under the band coming in; another exit's
-  label moves right of where its branch's curve has come down below it.
+  part, the label (Died in committee's parts too) moves right of where its branch's curve has come down below it, and
+  the branch runs along under it. "Passed one committee, died in the next" is a slate blue (`--sk-c3`), not the step
+  nodes' teal, which read as a block of its own (2026-12-03).
   data_check LOOKs at counts by source. **By the bills' texts (California, 2026-12-02, the owner):** states/ca/folded_text.py
   compares each dead bill's own new language (existing law and earlier laws taken away) with every same-session law's
   chaptered text; a bill with 75% of it in one law (MIN_SHARE) is that law's, kind "text", through the profile's
