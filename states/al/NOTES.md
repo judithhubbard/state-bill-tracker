@@ -94,7 +94,14 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   state=al -f redo=true` pairs them if ALISON's lists for 2015-22 fill the field (not checked: the field may be empty in
   older sessions, which leaves them unpaired, never wrongly paired). Compare laws per year before and after.
   `STATE.endedNote()` reads only the lead's own lines (a paired companion's "Indefinitely postponed" isn't the record's).
-- **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** the second house's passage "(as amended)" with no "Concur In and Adopt" or conference report adopted by both (`amended_by`); `conf` from "Non Concur and Appoint Conference Committee", "Accede", reports. 3 in 2024 (1 in conference), 1 in 2025 (1); HB 602 of 2025 is two companions each passed by its own house, left unmarked; checked HB 85, HB 152 of 2024, SB 5 of 2025.
+- **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** the second house's passage "(as amended)" with no "Concur In and Adopt" or conference report adopted by both (`amended_by`); `conf` from "Non Concur and Appoint Conference Committee", "Accede", reports. 3 in 2024 (1 in conference), 1 in 2025 (1); HB 602 of 2025 is two companions each passed by its own house, left unmarked; checked HB 85, HB 152 of 2024, SB 5 of 2025. **2026 has none (checked 2026-12-03):** no
+  bill sits at stage 2 with both houses' passage; every one of the 2026 bills that went back for concurrence or to a
+  conference ended agreed and became law (checked against the Legislature's history lines: HB 475, SB 32, SB 57, SB 174,
+  SB 199, SB 341 of 2026, all "Concur In and Adopt" by both; and again HB 85, HB 152, HB 201 of 2024 and SB 5 of 2025,
+  the marked ones, none ever adopted by the other house; HB 151 of 2024, the lottery amendment whose conference report
+  fell short in the Senate, is an amendment, which isn't marked). The coverage chart's "No" for 2026 is a true zero. Fixed
+  then: HB 475 of 2026's tabled motion to non-concur ("Butler motion to Non-Concur and Appoint Conference Committee- Smith
+  to Table Motion", 68-31) showed as "The House refused to agree"; a tabled one is now skipped (the only such line, 2023-26).
 - **Light history's "What it does" (2026-11-29):** states/al/light.py now also reads each bill's newest text (fetch.py's
   read_texts(), 20 a request: about 60 requests and 3 minutes a session), so the converter gives the light records the
   summary the site's sessions have (the act's "Relating to ..." title) and, for records without one, the act's summary or

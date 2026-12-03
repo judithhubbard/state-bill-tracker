@@ -443,6 +443,14 @@ def load_session(session):
         reset = max((dd for i, (dd, _, _, a) in enumerate(steps) if is_reset(dd, a, session)
                      and any(t.startswith("PASSED") for _, _, t, _ in steps[:i])), default="")
         passed_in = HOUSE[last_pass[1]] if stage == 2 and last_pass else None
+        # Passed both houses in different versions (2026-12-03, the shared "differ"): both houses passed it (since any
+        # first-year return) and the passage roll calls don't show the same text (`both_agreed()`: the second house
+        # amended it and the first hasn't passed it again; "House refuses to concur in Senate amendments", "Senate refuses
+        # to recede and insists on its position": HB 1923 of 2025-26). "differ" is the house that passed it last (whose
+        # changes the other must agree to); "conf", conferees or a conference committee named since.
+        differ = last_pass[1] if stage == 2 and not amendment and passed >= {"S", "H"} and last_pass else None
+        in_conf = bool(differ) and any(re.search(r"conference|conferees", a, re.I) and dd >= last_pass[0]
+                                       for dd, _, _, a in since_reset(steps, session))
         now_house, place, committee = where(steps)
         now_house = now_house or origin
         committee = proper.get(committee, committee.title() if committee and committee != "Rules" else committee)
@@ -524,7 +532,7 @@ def load_session(session):
             "commFate": fate, "mainTopic": topics[0] if topics else "", "local": "local" in topics,
             "senDeleg": False, "asmDeleg": False, "budget": bool(re.search(r"\bbudget\b|appropriations", title, re.I)),
             "passedS": "S" in passed, "passedA": "H" in passed, "program": None,
-            "stage": stage, "passedIn": passed_in,
+            "stage": stage, "passedIn": passed_in, "differ": differ, "conf": in_conf,
             "chapter": int(chap) if chap and stage == 5 else None,
             "veto": None, "memo": "", "vetoMemo": veto_memo(session, p, stage, steps),
             "simText": f"{title}. {about}. {text(top.get('LegalTitle'))}",

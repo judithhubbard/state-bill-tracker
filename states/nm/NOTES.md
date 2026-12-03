@@ -132,3 +132,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   HB 274's advanced energy equipment credit, per its report) and HB 95 / SB 35 of 2026 (duplicates as filed; both later
   amended to add the 1st district's judgeship). The rest have no report or a report without the line: bills with no fiscal
   impact rarely get one, so these are the pairs the record names, not every pair.
+- **Photos (2026-12-03):** the Legislature's own by sponsor code, the contacts' "id" (/Images/Legislators/Senate/STHOR.jpg,
+  about 40 KB, as the member pages show; robots.txt bars only .axd): photos.py's PATTERNS. 88 of 110 before, 110 after.

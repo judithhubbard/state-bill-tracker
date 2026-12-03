@@ -181,3 +181,6 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 
 - **Voters' results (2026-12-03):** none: no constitutional amendment passed both houses in 2024-26 (above), so the
   Legislature sent nothing to the voters in the sessions shown.
+- **Photos (2026-12-03):** each member's own page, billstatus.ls.state.ms.us/members/house/burch.xml, names its picture
+  (IMG_NAME burch.jpg) in the same folder: photos.py's PATTERNS (about 1.1 MB each, made into small copies). 151 of 170
+  before, 170 of 170 after.

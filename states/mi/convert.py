@@ -441,6 +441,21 @@ def load_session(session):
                  if h in HOUSE and (t in PASSAGES or t in ("CONCURRED", "FAILED", "CONFERENCE ADOPTED"))
                  and (tally(a) or ROLL_NO.search(a))]
         action_dates = [s[0] for s in steps if s[0]]
+        # Passed both houses in different versions (2026-12-03, the shared "differ"): both houses passed it and it isn't
+        # enrolled, so the second house changed it ("returned from Senate with substitute (S-1)") and the first hasn't
+        # concurred ("Senate substitute (S-1) nonconcurred in", HB 4244 of 2023, or not yet voted): "differ" is the house
+        # that passed it last, or that adopted a conference report only it has; "conf", conferees or a conference since.
+        differ, in_conf = None, False
+        if stage == 2 and not amend and passed >= {"S", "H"}:
+            li = max(i for i, s in enumerate(steps) if s[2] in PASSAGES and s[1] in passed)
+            differ = steps[li][1]
+            for d, h, t, a in steps[li + 1:]:
+                # "HOUSE SUBSTITUTE (H-1) CONCURRED IN AS SUBSTITUTED (S-1)": the first house agreed with a substitute of
+                # its own, so now the other must agree to that (SB 127 of 2023).
+                if h in HOUSE and (t == "CONFERENCE ADOPTED" or re.search(r"concurred in as (?:substituted|amended)", a, re.I)):
+                    differ = h
+                if re.search(r"conferees|conference", a, re.I):
+                    in_conf = True
         rec = {
             "nums": [p], "base": [p], "prev": earlier(session, r.findtext("digesttitle"), sponsor),
             "title": title, "summary": "", "act": "", "lawCode": "", "law": None, "laws": [],
@@ -448,7 +463,7 @@ def load_session(session):
             "commFate": fate, "mainTopic": topics[0] if topics else "", "local": "local" in topics,
             "senDeleg": False, "asmDeleg": False, "budget": bool(re.search(r"\bappropriations?\b", title, re.I)),
             "passedS": "S" in passed, "passedA": "H" in passed, "program": None,
-            "stage": stage, "passedIn": HOUSE.get(lp[1]) if stage == 2 and lp else None,
+            "stage": stage, "passedIn": HOUSE.get(lp[1]) if stage == 2 and lp else None, "differ": differ, "conf": in_conf,
             "chapter": int(re.match(r"\d+", pa).group(0)) if pa and re.match(r"\d+", pa) and stage == 5 else None,
             "veto": None, "memo": "", "vetoMemo": veto_memo(session, p, stage),
             "simText": f"{title} {subject} {text(r.findtext('amends'))}",
