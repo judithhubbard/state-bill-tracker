@@ -505,7 +505,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
 - **Identical House and Senate bills as one record (Virginia 2026-11-26; Texas, Maryland, Florida, Alabama 2026-11-29;
   Iowa, Washington, Missouri, Hawaii, Kansas, South Carolina, Mississippi, Kentucky, Indiana, West Virginia 2026-11-30;
   Wisconsin, Illinois 2026-12-01; Massachusetts, Michigan, North Carolina, Arizona,
-  California, Ohio, Alaska, Vermont 2026-12-02):**
+  California, Ohio, Alaska, Vermont, Georgia, New Mexico, Wyoming, Oregon, Arkansas 2026-12-02):**
   `states/twins.py` (choose(), merge_twins(), merged(), same_title_pairs(), pair_up(), same_words()) joins a pair the state's own record names: TX's
   companions field ("Identical", both ways, one partner each), MD's CrossfileBillNumber, FL's substitution lines and
   "companion bill(s) passed, see", AL's companionInstrumentNbr, IA's substitution and "attached to companion" lines (both
@@ -586,12 +586,17 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   (states/wy/twintext.py, possible twins by catch or official title): 7/7/6 (2024-26), all read. OR same_words() on the
   "Introduced" PDF from "Relating to" on (states/or/twintext.py, possible twins by relating clause, catch line and summary,
   study placeholders left out; the rest read on GitHub's runs): 2/22/1/18 so far (2022-25), all the same proposal.
+  **Arkansas (2026-12-02):** same_words() on the whole text as introduced (states/ar/twintext.py: the oldest PDF in each
+  possible twin's folder on the BLR's file server, a House or Senate bill whose subtitle one bill of the other house
+  shares, hashed from "For An Act To Be Entitled" on; appropriations left out), the subtitles the same or neither
+  amended; two that both passed both houses amended only when their latest texts are the same too (Arkansas often passes
+  both twins as two acts): 17/1/14/1 pairs (2023-2026), 9 both acts; half the same-subtitle pairs differ in their texts
+  and stay apart; 20 read (states/ar/NOTES.md).
   **Measured and left unpaired (2026-12-02; each state's NOTES.md):** CO, UT, DE and ME file each bill once (ME one LD
   for both houses); CT's same-idea bills are separate members' proposed bills; ID, MT and ND's few same-title pairs are
   different bills (one drafting request each); NH (6-13 same-title pairs a year, some rival bills), OK (LegiScan's sasts
   only carry-overs; 5-7 pairs), SD (4 real pairs in 2024-26 once leadership's placeholder bills are left out), LA (2 same
-  texts in 2024-26) and NV (7 and 4 same titles) too few; AR (30 and 31 same-subtitle pairs a regular session, 20 of the
-  67 pairs both laws) waits for an introduced-text comparison, its servers not reachable from here. Congress was already
+  texts in 2024-26) and NV (7 and 4 same titles) too few. Congress was already
   one record (states/us/convert.py's pair_identical(), the CRS's "Identical bill").
   The further bill leads; both numbers answer. "twinLaws" (a law
   that is two chapters), "twinVetoes", outcomes()' seventh count (pairs; the odds note says so where no pair both became

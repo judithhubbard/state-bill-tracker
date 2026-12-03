@@ -83,6 +83,8 @@ seconds each: about 2¼ hours for all. Missing votes don't mark the download inc
 Not anywhere: committee votes (Arkansas's committees mostly vote by voice; nothing is published) and any summary of a
 bill before it's an act (the acts' are the BLR's book, summaries.py; other bills get a lead quoted from their text,
 billtext.py, read at the end of each run, at most 12 minutes).
+Possible identical House and Senate bills' texts as introduced, hashed for convert.py's twins() (states/ar/twintext.py,
+before billtext.py, at most 4 minutes a run; each read once).
 
 data/ar/incomplete says "running" during a run and, after it, lists the files that were never downloaded and still
 couldn't be (or the arkleg sessions' bills never read); a file whose download fails when a last copy exists keeps that
@@ -615,6 +617,15 @@ def main():
                 vetoes.fetch(minutes=3)
             except Exception as e:  # noqa: BLE001
                 print(f"veto letters: failed ({e.__class__.__name__})", flush=True)
+            try:  # possible identical House and Senate bills' texts as introduced, hashed (states/ar/twintext.py)
+                from states.ar import twintext, convert
+                minutes = 4 if not BUDGET else max(0, min(4, (BUDGET - (time.time() - START)) / 60 - 2))
+                if minutes > 1:
+                    twintext.fetch(convert.sessions(), minutes, request, listing)
+            except Exception as e:  # noqa: BLE001
+                print(f"possible twins' texts: failed ({e.__class__.__name__})", flush=True)
+                if e.__class__.__name__ == "Refused":
+                    raise
             try:  # bills' texts, for "What it does" where no summary is (states/ar/billtext.py); never holds the run back
                 from states.ar import billtext, convert
                 minutes = 12 if not BUDGET else max(0, min(12, (BUDGET - (time.time() - START)) / 60 - 2))

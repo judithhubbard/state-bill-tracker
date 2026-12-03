@@ -103,14 +103,31 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   does not restrict ..." (now left out) and HB 1722's catchline run into its text (now taken off) didn't. Kept in
   data/ar/<biennium>/<session>/leads.json (sections, not leads) and bills_listing.json; texts_<year>.json is written
   by summaries.write_texts() (book first, then leads) from the download and the converter.
-- **Identical House and Senate bills: measured, not yet paired (2026-12-02).** The files name no companion
-  (LegislativeMeasures.txt, BillCodeCrossReference.txt and the rest have no such field; no history line says so). One
-  House and one Senate bill of one kind whose subtitles (the record's title) are the only two alike: 30 in 2023, 2 in
-  2024, 31 in 2025, 4 in 2026. Many are plainly the same bill filed in each house the same day (HB 1427 / SB 213 of 2025,
-  the Healthy Moms, Healthy Babies Act; HB 2003 / SB 637, the revenue stabilization law), but the generic appropriation
-  titles are shared by different bills ("Institutions of Higher Education reappropriation", HB 1393 / SB 196 of 2025, both
-  acts), and 20 of the 67 pairs both became law, so titles can't decide: only the texts as introduced could (the first
-  file in the bill's folder on webftp.blr.arkansas.gov, which billtext.py already reads). Not measured: from this computer
-  the server answered nothing (connection timed out, webftp and arkleg alike) after one folder listing of 2026-12-02, so no
-  sample of texts was read. Next: hash the introduced texts of the possible twins on GitHub's runs (as Ohio's
-  twintext.py), read a sample, and pair only the same texts.
+- **Identical House and Senate bills as one record (2026-12-02).** The files name no companion
+  (LegislativeMeasures.txt, BillCodeCrossReference.txt and the rest have no such field; no history line says so). Many
+  are the same bill filed in each house the same day (HB 1427 / SB 213 of 2025, the Healthy Moms, Healthy Babies Act;
+  HB 2003 / SB 637, the revenue stabilization law), and Arkansas often passes both as two acts (Acts 124 and 140 of
+  2025). Titles can't decide: the generic appropriation subtitles are shared by different bills ("Institutions of Higher
+  Education reappropriation", HB 1393 / SB 196 of 2025), and half the House and Senate bills sharing a subtitle (11 of
+  26 in 2025, 6 of 23 in 2023) differ in their texts as introduced (SB 399 / HB 1481 of 2025, the Anti-ATF
+  Commandeering Act: the Senate's covers any federal law, the House's only firearms laws and adds an offense; SB 321 /
+  HB 1407, 22 lines against 89). So `twins()` in convert.py is states/twins.py's same_words() on the whole text as
+  introduced: states/ar/twintext.py lists the folder of each possible twin (a House or Senate bill, not an
+  appropriation, whose subtitle one bill of the other house shares, a group of at most four) on webftp.blr.arkansas.gov
+  (?folder=Bills/2025R/Public/HB1427: each version, the oldest the text as introduced) and hashes that PDF's numbered
+  lines from "For An Act To Be Entitled" on (the heading's number and sponsors and the footers' drafting codes left out;
+  twins.py's page_hash()), plus an amended bill's latest version ("now", sponsors' "/s/" signatures left out). A pair:
+  the same text as introduced, the only two, within 60 days; the subtitles the same now or neither amended; two that both
+  passed both houses amended only when their latest texts are the same too (HB 1512 / SB 246 of 2025, the Arkansas
+  Access Act, Acts 340 and 341, left apart: a list of scholarships in another order and an "et seq." in the 4,225-line texts); no appropriation
+  bills; then choose()'s rules. Each bill's folder is listed again only after a newer step; a version is read once.
+  fetch.py runs twintext.py before billtext.py, at most 4 minutes a run (about 100 bills a regular session, two or three
+  requests each; this computer reached the server again the evening of 2026-12-02 and read them all, 20 minutes).
+  Pairs: 17 (2023), 1 (2024F), 14 (2025), 1 (2026F); 9 of them both acts ("twinLaws": the Act numbers of both shown).
+  Read: 20 pairs (all 14 of 2025, 2024F's and 2026F's revenue stabilization bills, 4 of 2023) word by word against each
+  other's text as introduced, and the latest texts of the pairs both amended: 20 of 20 the same bill (the introduced
+  texts the same word for word; the four amended act pairs' texts as passed differ only in the sponsor's "/s/"
+  signature; HB 1002 / SB 2 of 2023, the "Truth in Sentencing and Parole Reform Act" placeholders, both died, the same
+  sponsors). In 27 of the 33 pairs one bill's sponsor is named on the other (the rest: the budget chairs' and Joint
+  Budget Committee's revenue bills, and three members' bills). The counts of acts check:
+  each session's laws plus the second acts of pairs equal its highest Act number (890, 176, 1026, 174).

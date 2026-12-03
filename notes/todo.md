@@ -53,8 +53,7 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     (WV read daily now); California on December 7 when the houses' sites do: confirm each.
 
 ### Can be done now (ranked by value: people affected, then how soon sessions need it)
-1. **Congress: the Senate Democrats' leader.** The caucus voted Dec 1 (Schumer against Van Hollen); look up the result
-   and add it to states/us/profile.py's LEADERS_NEXT from 2027-01-03 (notes/january-2027-leaders.md).
+1. **Congress: the Senate Democrats' leader.** Done 2026-12-02 (Schumer from 2027-01-03, LEADERS_NEXT).
 2. **Legislators now sitting, check them live** (build_data.py's `seated()`, done 2026-12-02 for ND, DE, IN, SC, FL, NV,
    PA; GitHub has run since): each state's "Find your legislators" and party line (ND 41-6 / 80-14). West Virginia and
    New Hampshire switch by themselves when their rosters list the new members; California on December 7 (below). Which
@@ -65,8 +64,7 @@ Each item says what's left, who it waits on, and when to look again. Detail live
    when, where bills with costs go to a money committee and are decided in the session's last weeks (Oregon's Ways and
    Means referrals, Nebraska's "A" bills, Texas's fiscal notes). notes/budget-and-bills.md; rows marked "(K)" there are
    from general knowledge and must be checked against each state's own sources first.
-4. **2027 calendars to read by hand** (their sites are blocked from here: the owner's browser, or Claude in Chrome):
-   Kentucky's posted 2027 calendar; Montana's leadership-adopted draft (legmt.gov unreachable here). notes/sessions-2027.md.
+4. **2027 calendars:** done 2026-12-02 (KY Mar 30, MT May 1 draft; notes/sessions-2027.md).
 5. **Live checks after today's publishes:** New York's bills updated since Dec 1; California; Virginia's "left in
    committee" bills and its list part's size (111 KB before); Missouri's committee votes; the odds chart; Michigan's
    journals; the front page's topic filter ("ICE" finds Immigration); New Mexico 2019's three laws and New Mexico's
@@ -271,6 +269,9 @@ to use (launched 2026-11-21): redo the weighting with real visits in February.
   California wired, the LegiScan one-off and the runs above.
 
 ### Long-term (the owner's to-dos, kept as she gave them)
+
+- **Twin bills:** every bicameral state now paired or measured and left apart; Arkansas paired 2026-12-02 (a4cb52f: 33 pairs
+  2023-26, 20 of 20 checked). Check the counts in a week.
 - **Ways to pay for the site, possibly including ads** (owner: to-do, 2026-11-28; 2026-12-01: group invite codes (named
   address, introduction, notes per bill, view counts) stay for now, but the direction is paid accounts for people who want
   to add commentary; anyone can share a plain list without a code; her views so far, 2026-11-24/25: accounts are
