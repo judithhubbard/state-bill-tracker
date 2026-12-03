@@ -1264,6 +1264,7 @@ details.pfold > .pfb { padding: 0 0 10px; }
 .vdiff .vd-list li.vd-big { font-weight: 600; list-style: none; margin-left: -18px; }
 .vdiff .vd-list li.vd-memo { list-style: none; margin-left: -18px; }
 .vdiff .vd-list li.vd-memo small { display: block; color: var(--ink-2); font-size: 13px; }
+.vdiff .vd-list li.vd-memo + li.vd-memo { margin-top: 8px; }
 .vdiff .vd-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 6px; font-size: 13px; color: var(--ink-2); }
 .vdiff .vd-bar .seg { margin: 0; }
 .vdiff .vd-sec { margin: 12px 0 0; }
@@ -8554,6 +8555,8 @@ function vdClip(s, tag) {
     + `<button type="button" class="linkish vd-more">Show more</button>`;
 }
 const vdList = (items, top) => `<ul class="vd-list">${top || ""}${items.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>`;
+const vdMemos = (d) => (d.memos || (d.memo ? [[d.memo, d.mf]] : []))
+  .map(([m, f]) => `<li class="vd-memo">${esc(m)}<small>${esc(f || "From the sponsor's memo.")}</small></li>`).join("");
 // The changed passages; marked and clean are the same markup, told apart by .vd-clean on the box.
 function vdiffPassages(d) {
   let h = "";
@@ -8587,8 +8590,9 @@ function vdiffBody(v, r) {
   const a = r.all, steps = r.steps || [];
   const clean = !!v.b;
   const bigDay = v.b ? (steps.find((s) => s.v === v.b) || a).d : "";
-  const top = (v.b ? `<li class="vd-big">${esc(vdNames(v.n, v.b, bigDay).big)}.</li>` : "")
-    + (a.memo ? `<li class="vd-memo">${esc(a.memo)}<small>${esc(a.mf || "From the sponsor's memo.")}</small></li>` : "");
+  // (The legislature's own account of the changes: New York's sponsor's memo; Texas's, Washington's and New Jersey's
+  // committee reports and statements, one for each amendment that has one: `memos`.)
+  const top = (v.b ? `<li class="vd-big">${esc(vdNames(v.n, v.b, bigDay).big)}.</li>` : "") + vdMemos(a);
   const brackets = /"[^"]*\[[a-z][^"]*"/i.test(JSON.stringify(a.x)) ? " Words in [brackets] are current law the bill would delete." : "";
   const url = STATE.versionUrl ? STATE.versionUrl(v.n, a.v) : "";
   let h = `<div class="vdiff${clean ? " vd-clean" : ""}">` + vdList(a.s, top)
@@ -8604,7 +8608,7 @@ function vdiffBody(v, r) {
     for (let i = steps.length - 1; i >= 0; i--) {
       const s = steps[i], line = v.p[i]?.[2] || "";
       h += `<details class="vd-step"><summary><b>${esc(vdNames(v.n, s.v, s.d).step)}</b>, ${fmtDate(s.d)}: ${esc(line)}</summary>`
-        + vdList(s.s, s.w ? `<li class="vd-big">Largely rewritten.</li>` : "") + vdiffPassages(s) + `</details>`;
+        + vdList(s.s, (s.w ? `<li class="vd-big">Largely rewritten.</li>` : "") + vdMemos(s)) + vdiffPassages(s) + `</details>`;
     }
     h += `</div>`;
   }

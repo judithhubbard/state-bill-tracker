@@ -263,3 +263,19 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   crawlers (ClaudeBot, GPTBot ...). The owner: "I think it's fine to keep reading Texas - StateBillTracker can operate
   independently from you, so it's not the same as someone prompting Claude to get data on the fly." states/tx/videos.py
   reads it as statebilltracker.org, about 8 requests a session. This decision covers house.texas.gov's video list only.
+
+- **What changed since it was introduced (2026-12-03; states/tx/version_diffs.py, version_diff.py, states/version_common.py;
+  notes/version-diffs.md section 7):** each bill's versions (billtext/docTypes/bill in the history XML: I, H the House
+  committee's report, E engrossed, S the Senate committee's report, F enrolled) read once from the FTP site, four at a time,
+  8 minutes a run (the session before: 4), laws first; each version compared word by word with the one before (Texas
+  marks only new law, underlined, and struck current law, not what a version changed); a version with the same text (an
+  unamended committee report) isn't an amendment. A version's day: the history's "Reported favorably ..." in that house,
+  "Reported engrossed", "Reported enrolled". The House committee's bill analysis of a committee substitute (read once the
+  substitute is known to differ) has "COMPARISON OF INTRODUCED AND SUBSTITUTE" (for a Senate bill "... SENATE ENGROSSED
+  AND SUBSTITUTE"): its words lead, without the standard "While C.S.H.B. 45 may differ ... in minor or nonsubstantive
+  ways" sentence. Senate Research Center analyses have no comparison; floor amendments have no account. Measured on the
+  Oct 31 copy of 89R: 2,981 bills with more than one version (10,849 files, 2,672 House committee analyses); in 31 bills
+  read by hand, 21 had a version that differed and 12 of those an analysis's comparison. Enrolled texts end at "I
+  (hereby) certify that"; "Sec. 11.145. HEADING." inside the text becomes "§ 11.145. Heading." so a change is placed in
+  its code section. Effective dates: "right away with a two-thirds vote in each house, else on September 1, 2025"; "if
+  the voters approve the constitutional amendment it depends on".

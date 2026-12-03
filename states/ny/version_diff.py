@@ -357,7 +357,7 @@ def has_num(toks):
 
 def idlike(w):
     t = w.strip(".,;:")
-    return bool(re.fullmatch(r"\(?[0-9]+[0-9a-z.-]*\)?|\([a-z]{1,4}\)|\([ivxlc]+\)|[0-9]+-[a-z]+(?:-[0-9]+)?", t, re.I))
+    return bool(re.fullmatch(r"\(?[0-9]+[0-9a-z.-]*\)?|\([a-z]{1,4}(?:-\d+)?\)|\([ivxlc]+\)|[0-9]+-[a-z]+(?:-[0-9]+)?", t, re.I))
 
 
 def citeish(toks):
@@ -377,12 +377,14 @@ def same_letters(a, b):
 
 def widen(A, i1, i2, B, j1, j2):
     """A number's whole phrase: "December thirty-first, two thousand twenty-eight", not "twenty-eight"."""
-    while i1 > 0 and j1 > 0 and bare(A[i1 - 1][0]) == bare(B[j1 - 1][0]) and numish(B[j1 - 1][0]):
+    while i1 > 0 and j1 > 0 and bare(A[i1 - 1][0]) == bare(B[j1 - 1][0]) and numish(B[j1 - 1][0]) \
+            and not re.fullmatch(r"\(\w{1,4}\)", B[j1 - 1][0]):   # (not a paragraph's label: "(2) six months")
         i1, j1 = i1 - 1, j1 - 1
     while i2 < len(A) and j2 < len(B) and bare(A[i2][0]) == bare(B[j2][0]) and numish(B[j2][0]) \
-            and bare(B[j2][0]) not in ("and", "of"):
+            and bare(B[j2][0]) not in ("and", "of") and not re.fullmatch(r"\(\w{1,4}\)", B[j2][0]):
         i2, j2 = i2 + 1, j2 + 1
-    trim = lambda t: " ".join(w for w, _ in t).strip(" ,;:").rstrip(".")
+    # (Without words of current law the bill strikes: "$100,000 [$50,000]" is "$100,000".)
+    trim = lambda t: " ".join(w for w, m in t if m != "-").strip(" ,;:").rstrip(".")
     old, new = trim(A[i1:i2]), trim(B[j1:j2])
     # never start or end on a joining word
     glue = r"^(?:(?:and|of|per|or)\s+)+|(?:\s+(?:and|of|per|or))+$"
@@ -399,7 +401,8 @@ def definition_before(B, j):
     if not hits:
         return None
     after = text[hits[-1].end():]
-    if re.search(r"§|\bSection \d|\s\d+\.\s+[A-Z\"“]", after):  # past the end of that definition
+    # (past the end of that definition: a law section, a numbered or lettered subdivision: "5. The", "b. Any")
+    if re.search(r"§|\bSection \d|\s(?:\d+|[a-z])\.\s+[A-Z\"“]", after):
         return None
     return hits[-1].group(1)
 
@@ -574,7 +577,7 @@ def items(d):
     for x in d["x"]:
         kind, nw, old, hd, parts = x[:5]
         facts = x[6] if len(x) > 6 else []
-        if hd.startswith("This act shall take effect"):
+        if EFF_HEAD.match(hd):
             continue
         if kind in ("a", "r"):
             if rewrite:
@@ -620,6 +623,8 @@ def items(d):
     if not out:
         out.append(("rule", "Punctuation and spacing only." if d["n"][0] or d["n"][1] else "No words changed.",
                     "punctuation only" if d["n"][0] or d["n"][1] else "no words changed"))
+    seen = set()   # (the same line from two sections: once)
+    out = [t for t in out if not (t[1] in seen or seen.add(t[1]))]
     if len(out) > MAX_ITEMS:  # the rest is in the passages below
         rest = len(out) - (MAX_ITEMS - 1)
         out = out[:MAX_ITEMS - 1] + [(out[MAX_ITEMS - 1][0], f"And {rest} more changes, below.", f"{rest} more")]
@@ -627,6 +632,9 @@ def items(d):
 
 
 MAX_ITEMS = 6
+# A section that only says when the act takes effect (said by the "Now takes effect" line): New York's "This act shall
+# take effect", Texas's "This Act takes effect".
+EFF_HEAD = re.compile(r"This [Aa]ct (?:shall take|takes) effect|This act is necessary for the immediate preservation")
 
 
 def pair_sections(ka, kb):
@@ -646,7 +654,8 @@ def pair_sections(ka, kb):
     for r, i, j in pairs:
         if i not in ma and j not in mb:
             ma[i], mb[j] = j, i
-    is_eff = lambda k: " ".join(w for w, _ in k[:5]) == "this act shall take effect"
+    is_eff = lambda k: " ".join(w for w, _ in k[:5]) == "this act shall take effect" or \
+        " ".join(w for w, _ in k[:4]) == "this act takes effect"
     ua = [i for i in range(len(ka)) if i not in ma and is_eff(ka[i])]
     ub = [j for j in range(len(kb)) if j not in mb and is_eff(kb[j])]
     if ua and ub:
@@ -654,7 +663,10 @@ def pair_sections(ka, kb):
     return ma, mb
 
 
-def diff(a, b):
+def diff(a, b, eff_of=None, about_of=None):
+    """eff_of(doc), about_of(kind, head, parts, words): another state's effective date and section names (states/
+    version_common.py: Texas, Washington, New Jersey); New York's eff() and about() by default."""
+    eff_of, about_of = eff_of or eff, about_of or about
     sa, sb = split_secs(a), split_secs(b)
     ka = [body_key(t) for _, t in sa]
     kb = [body_key(t) for _, t in sb]
@@ -668,24 +680,24 @@ def diff(a, b):
             parts, r_, a_, facts = word_diff(sa[i][1], tb)
             nrem += r_; nadd += a_
             hd = head(tb)
-            x.append(["c", num, sa[i][0], hd, parts, about("c", hd, parts, tb),
+            x.append(["c", num, sa[i][0], hd, parts, about_of("c", hd, parts, tb),
                       [list(f) if f else None for f in facts]])
         else:
             nadd += len(tb) - 2
             hd = head(tb)
-            x.append(["a", num, None, hd, cap(tb[2:]), about("a", hd, None, tb[2:])])
+            x.append(["a", num, None, hd, cap(tb[2:]), about_of("a", hd, None, tb[2:])])
     for i, (num, ta) in enumerate(sa):
         if i not in ma:
             nrem += len(ta) - 2
             hd = head(ta)
-            x.append(["r", None, num, hd, cap(ta[2:]), about("r", hd, None, ta[2:])])
+            x.append(["r", None, num, hd, cap(ta[2:]), about_of("r", hd, None, ta[2:])])
     order = [mb[j] for j in sorted(mb)]
     out = {"n": [nrem, nadd], "x": x}
     if order != sorted(order):
         out["m"] = 1
     if a["title"].lower().split() != b["title"].lower().split():
         out["t"] = [a["title"], b["title"]]
-    ea, eb = eff(a), eff(b)
+    ea, eb = eff_of(a), eff_of(b)
     if (ea or "").lower().split() != (eb or "").lower().split():
         out["e"] = [ea, eb]
     la, lb = len(a["tokens"]), len(b["tokens"])
