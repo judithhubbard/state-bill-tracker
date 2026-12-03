@@ -86,21 +86,16 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     must be the same. Re-run on OK, WV, NH, TN, ID, AL, HI, ME, CA: two newcomers no longer inherit (NH Cheshire 8
     Christine Parshall, ID 1A Jane Sauter after Mark Sauter); no returning member lost contacts. NH's workaround removed.
 
-- **In progress 2026-12-03 evening:** testimony links for the other states (hearing-id forms, CO, ID, IA, CT, MI;
-  committee emails in email-only states); "What changed" for California; Alaska's "What it does" from the agencies'
-  fiscal notes (the owner: "fiscal notes"); laws referred to the voters marked with results as Colorado's (the owner:
-  "yes"). Live since this afternoon: video and calendar links (13 states and Congress), fiscal notes (UT, OR, WY, NM
-  headlines; VA, NC, MO, LA after their first runs; Texas link-only until checked), money step for WI, OH, PA, IL, GA,
-  photos (AR, DE, ID, NM, MS, ME, IN, HI), "passed in different versions" (WA, MI, OH), Utah's repeats fixed and
-  "Nearly the same as" ordered, NJ's voters' results, the About page edits.
-- **In progress 2026-12-03 afternoon:** video and calendar links going live (the owner: "yes"; renamed "Livestream"/"Video"
-  after she read "Watch" as the watchlist), more states' video; fiscal notes going live (VA, NC, MO, LA headlines; Texas
-  link-only until 20 notes are checked); money step for PA, IL, GA; photos and "passed in different versions" (CO, DE,
-  CT, HI, AR; AL, AR, CT); Utah's repeated "What it does" and "Nearly the same as" ordered by how far each got (the
-  owner); "What changed" for California. Decided 2026-12-03 and built (branch, not merged): Alaska's "What it does"
-  gaps from the agencies' fiscal notes (states/ak/analysis.py), referred laws marked as sent to the voters with results
-  (states/referred.py). Next after the panel work merges: testimony for the other states, including
-  committee emails in email-only states.
+- **In progress 2026-12-03 night:** the "hearing" tip and the sponsor row ("Ask ... to press the chair to put it on the
+  committee agenda"; the owner: yes); Illinois witness-slip links from Open States' events (ilga.gov blocks programs;
+  the webmaster asked 2026-12-03 for hearing ids on the FTP site: data-requests.md); Illinois's committee names in
+  contacts; fiscal notes for MI and MD (then WA, SC, ND, DE, NV, AK headlines and OH, KY, AR, IA, NE links merge
+  together); older years: MA 2021-22's veto sweep and TX 2019's settle; video for the remaining states. Merged, being
+  checked or pushed: money step for NC, MI, NJ, MA (18 states now); video for CA, TX, SD, OR, SC; omnibus: MO and KS
+  "became law inside a bigger bill", ME budgets marked. Decided 2026-12-03: emailing committees only for posted
+  hearings, the chair for getting on an agenda (the owner agreed); house.texas.gov's video list is fine to read
+  (states/tx/NOTES.md). The owner may delete leftover GitHub branches worktree-agent-ab28b0a100b4b3151 and
+  worktree-agent-a46771ca073aca745 (deleting was refused to the agents).
 
 ### Can be done now (ranked by value: people affected, then how soon sessions need it)
 1. **Congress: the Senate Democrats' leader.** Done 2026-12-02 (Schumer from 2027-01-03, LEADERS_NEXT).
