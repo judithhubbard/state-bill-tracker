@@ -33,6 +33,7 @@ bar robots entirely, which is no obstacle to a visitor's link.
 | KS | the hearings API fetch.py reads: `streaming` (the room's live Sliq page) | "Livestream" only (no archive), and the room | live only |
 | NE | new in fetch.py: each bill's get_video.php list, when its page changed (100 a run, crawl delay) | hearings (by committee), floor sessions (whole sessions, only a day with one) | from 2026-12-03 |
 | ND | new in fetch.py: each bill's video page (bv<n>.html), when its actions changed (150 a run) | a clip per hearing, committee work and floor day, starting at the bill (video.ndlegis.gov over http) | from 2026-12-03 |
+| SD | the committee documents lists fetch.py reads for agendas: each meeting document's `AudioLink` (SDPB's mp3), into audio.json; a past year's once | committee meetings at the time of the committee's action on the bill (the same timestamp), floor days with a vote on it; sound only, "Audio" | 2026: 1,584 for 527 bills; 2025: 1,428 for 468 |
 
 Also: rooms for Alaska (BASIS `Location`), Utah (`mtgPlace`), Maryland and Kansas, for calendar files.
 
@@ -44,8 +45,7 @@ count ("hearing videos for ... bills") after the first runs, and in January.
 - **New Jersey's floor sessions, Massachusetts's floor, Louisiana's multi-part floor days:** no way to say which part
   has the bill.
 - **The Minnesota House:** video by room only.
-- **The rest of the earlier "next" list is built above.** South Dakota (SDPB audio, `AudioLink.Url` in the committee
-  documents list fetch.py requests) is the next easy one: sound only, "Audio".
+- **The rest of the earlier "next" list is built above,** South Dakota's SDPB audio too.
 
 ## Maybe (matching by committee and date, or an extra page per meeting)
 

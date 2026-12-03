@@ -440,3 +440,54 @@ def agendas(session):
 
 def parties(session, recs):
     return {k: v for k, v in _PARTIES.get(session, {}).items() if v in ("D", "R")}
+
+
+def videos(session):
+    """SDPB's sound recordings of the meetings that took a bill up ("Audio" in its history), from audio.json
+    (states/sd/fetch.py's recordings(): the AudioLink each committee's meeting documents carry): bill ->
+    [["2026-02-05", "House Agriculture and Natural Resources", "https://sdpb.sd.gov/sdpbpodcast/2026/hag16.mp3", "audio"],
+    ["2026-02-09", "House floor", ".../hou18.mp3", "audio"], ...]. A committee's meeting is the one whose time is the
+    committee's action's own (a report, a deferral, tabling: the API dates each action at its meeting's start, the
+    same MeetingDate), else that committee's only recording that day; a floor day's is the whole day's session, linked
+    only on a day the house voted on the bill (a result, not a reading or referral)."""
+    try:
+        heard = json.load(open(os.path.join(folder(session), "audio.json")))
+    except (OSError, ValueError):
+        return {}
+    today = datetime.now(ZoneInfo(P.TIMEZONE)).date().isoformat()
+    out = {}
+    for f in glob.glob(os.path.join(folder(session), "bills", "*.json")):
+        try:
+            b = json.load(open(f))
+        except (OSError, ValueError):
+            continue
+        d, listing = b.get("detail") or {}, b.get("listing") or {}
+        kind = d.get("BillType") or listing.get("BillType")
+        if kind not in ("HB", "SB") and not is_amendment(d):
+            continue
+        key = f"{kind}{int(d.get('BillNumber') or listing.get('BillNumberOnly'))}"
+        got = []
+        for a in b.get("ActionLog") or []:
+            ac = a.get("ActionCommittee") or {}
+            when = a.get("ActionDate") or ""
+            full = text(ac.get("FullName"))
+            if a.get("Result") not in ("P", "F") or a.get("ActionId") in REFER + SKIP_COMMITTEE + (72,) \
+                    or not full or not when[:10] < today or a.get("ConferenceCommittee"):
+                continue
+            recs = heard.get(full) or []
+            same = [u for t, u in recs if t == when] or (lambda day: day if len(day) == 1 else [])(
+                [u for t, u in recs if t[:10] == when[:10]])
+            if not same:
+                continue
+            if ac.get("FullBody"):
+                if ac.get("Body") not in HOUSE:
+                    continue
+                name = f"{HOUSE[ac['Body']]} floor"
+            else:
+                name = re.sub(r"\s+", " ", re.sub(r"\bCommittee on ", "", full)).strip()
+            e = [when[:10], name, same[0], "audio"]
+            if e not in got:
+                got.append(e)
+        if got:
+            out[key] = sorted(got)
+    return out
