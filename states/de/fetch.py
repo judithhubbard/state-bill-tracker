@@ -774,7 +774,15 @@ def main():
     except Refused as e:
         print(f"Stopped: the server refused a request ({e})", flush=True)
         refused = True
-    gaps = [g for ga in gas if begun(ga) for g in missing(ga)]
+    if not refused:
+        try:  # the fiscal notes' headlines (states/de/fiscal.py, 2026-12-03): each note read once, 2 s apart; never holds the run
+            from states.de import fiscal
+            for ga in gas:
+                if os.path.exists(os.path.join(DATA, str(first_year(ga)), "list.json")):
+                    fiscal.main(first_year(ga), minutes=3)
+        except Exception as e:
+            print(f"fiscal notes: failed ({type(e).__name__}: {e})", flush=True)
+    gaps =[g for ga in gas if begun(ga) for g in missing(ga)]
     gaps = W.not_yet(gaps, DATA, first_year=first_year)  # (a new Assembly with nothing listed yet doesn't: states/window.py)
     if not os.path.exists(os.path.join(DATA, "people.json")):
         gaps.append("people")

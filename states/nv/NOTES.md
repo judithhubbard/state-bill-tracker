@@ -151,3 +151,14 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 **Hearing video (2026-12-03; notes/hearing-video-survey.md):** NELIS bill pages' hearings table: each row's "View" button (Harmony), past hearings that took the bill up; an upcoming row's button as its "Livestream".
 
 - **Laws referred to the voters (2026-12-03; states/referred.py, docs/features.md):** SB 428 of 2023 (2024 Question 5, diapers exempt from the sales tax) is marked; its result isn't entered, as the Secretary of State's canvass sits behind a bot block (an entry "scheduled" for November 2024, so it reads "Went to the voters" and data_check LOOKs at it until someone enters the certified result by hand: reported 942,828 yes, 433,583 no).
+
+**Fiscal notes (2026-12-03).** `states/nv/fiscal.py` links each bill's Fiscal Notes tab on NELIS
+(`/App/NELIS/REL/<83rd2025>/Bill/<key>/FiscalNotes`: the state agencies' and local governments' notes), "State
+agencies and local governments · Fiscal notes ›", for every bill whose Overview shows a fiscal note line (2023: 1,049 of
+1,049 bills; 2025: 1,119 of 1,119; 2027's prefiled: 75 of 75). Nothing new is downloaded: the headline is the line
+printed on the bill itself (NRS 218D.415), read from the Overview already kept (convert.py's `page()["fiscal"]`):
+"Effect on the State: No." -> "No effect on the state budget" (2023: 337; 2025: 347; 2027: 37). "Yes" (from 2027 "May
+have Fiscal Impact", AB 249 of 2025) and "Contains Appropriation ..." get the link alone. Hand-check: 20 bills of 2025
+with "No" (12 amended and reprinted, 2 enrolled without a reprint, 6 as introduced) against their newest printed texts
+(/Session/83rd2025/Bills/AB/AB434_R2.pdf, which redirects to archive.leg.state.nv.us): 20 of 20 print "Effect on the
+State: No." robots.txt (both hosts) bars only /AppCF/FiscalNote/29th2015Special and /79th2017, not these pages.
