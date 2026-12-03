@@ -46,9 +46,9 @@ in docs/hosting.md's launch checklist.
      GOATCOUNTER_TOKEN secret added 2026-12-02 (the accuracy check samples the most-starred bills first). Done 2026-12-02: Virginia's carried-over bills,
      Missouri's "Voted Do Pass", Congress from the Congress.gov API, NY and CA downloads (failing since Dec 1-2);
      Alabama's GraphQL moved to alaleg.gov (403): request sent 2026-12-02, waiting.
-  2. Twin bills joined. Done 2026-12-02: MA, MI, NC, AK, OH, AZ, CA, VT (by full-text hashes or the state's own
-     substitution records; most fill in as GitHub reads the texts: check the counts in a week). Left: the other states
-     without pairs (see docs/features.md's twins paragraph).
+  2. Twin bills joined. Done 2026-12-02: MA, MI, NC, AK, OH, AZ, CA, VT, GA, NM, WY, OR, AR (by full-text hashes or the
+     state's own substitution records; most fill in as GitHub reads the texts: check the counts in a week). Every other
+     bicameral state measured and left apart, with reasons (docs/features.md's twins paragraph). Nothing left.
   3. Constitutional amendments: done 2026-12-02 (CO, VT added; CT fixed; AK, MA, MI, MT, RI already tracked, none sent to
      voters in 2023-26). Connecticut's 2024 Question 1 result: the owner reads electionhistory.ct.gov's figure (scripts).
   4. November's certified ballot results entered (Dec 8 and 15).

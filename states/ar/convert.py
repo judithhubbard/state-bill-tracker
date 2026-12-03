@@ -290,7 +290,7 @@ def load_session(session):
     bills = all_bills(session)
     paths = [os.path.join(P.DATA, str(b), "LegislativeMeasures.txt")] + page_bills(session)
     fetched = datetime.fromtimestamp(max(os.path.getmtime(f) for f in paths if os.path.exists(f)), ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M")
-    recs, index = [], {}
+    recs, index, meta = [], {}, {}
     order = lambda m: (m[0], m[1:].rstrip("0123456789"), int(re.sub(r"\D", "", m) or 0))
     for measure in sorted(bills, key=order):
         x = bills[measure]
@@ -466,11 +466,52 @@ def load_session(session):
         }
         index[p] = len(recs)
         recs.append(rec)
+        meta[p] = {"title": re.sub(r"[^a-z0-9]", "", subtitle.lower()), "budget": appropriation,
+                   "changed": any(re.search(r"engrossed|as amended", s[3], re.I) for s in steps), "both": stage >= 3,
+                   "last": max(action_dates, default="")}
     veto_messages(session, recs)
+    recs, index = twins(session, recs, index, meta)
     from states.ar import summaries  # "What it does": the BLR's book, else a lead from the bill's text (billtext.py)
     summaries.write_texts(session)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
+
+
+# ---- Identical House and Senate bills as one record (2026-12-02, as Ohio's: states/twins.py's same_words()). Arkansas's
+# members often file the same bill in both houses the same day (HB 1427 / SB 213 of 2025, the Healthy Moms, Healthy
+# Babies Act), and both often become acts; the files name no companion. A pair is one House and one Senate bill whose
+# texts as introduced are the same in full (states/ar/twintext.py's hash of the numbered lines from "For An Act To Be
+# Entitled" on: the heading's number and sponsors and the footers' drafting codes left out), the only two of the session
+# that are, introduced within 60 days of each other; their subtitles the same now, or neither amended since; two that both
+# passed both houses when either was amended on the way only when their texts as they stand are the same too (twintext's
+# "now": Arkansas often passes both twins, amended alike, as two acts); no appropriation bills
+# (generic titles, and texts the budget process rewrites); then choose()'s rules (never two that reached the governor
+# with different results). Only bills whose subtitle one bill of the other house shares are read for their text.
+def twins(session, recs, index, meta):
+    from states import twins as TW
+    from states.ar import twintext
+    hashes = twintext.load(session)
+    words = TW.words_of(recs, index)
+    texts = {p: (None if m["budget"] else (hashes.get(p) or {}).get("full")) for p, m in meta.items()}
+
+    def check(h, s):
+        a, b = meta[h], meta[s]
+        if a["both"] and b["both"] and (a["changed"] or b["changed"]):
+            # (Both passed, amended: one record only when their texts as they stand are the same too, each read since its
+            # last step. HB 1512 / SB 246 of 2025, the Arkansas Access Act, Acts 340 and 341, amended alike.)
+            x, y = hashes.get(h) or {}, hashes.get(s) or {}
+            if not (x.get("now") and x.get("now") == y.get("now")
+                    and x.get("checked", "") >= a["last"] and y.get("checked", "") >= b["last"]):
+                return False
+        return a["title"] == b["title"] or not (a["changed"] or b["changed"])
+    recs, index = TW.same_words("ar", session, recs, index, texts, check=check)
+    st = TW.STATS.setdefault(("ar", session), {})
+    st["hashed"] = sum(1 for p in meta if (hashes.get(p) or {}).get("full"))
+    unlike = [f"{r['nums'][0]}/{r['nums'][1]}" for r in recs if len(r["nums"]) == 2
+              and TW.alike(words[r["nums"][0]], words[r["nums"][1]]) < TW.UNLIKE_LOOK]
+    if unlike:
+        st["unlike"] = f"{len(unlike)}, e.g. {', '.join(unlike[:4])}"
+    return recs, index
 
 
 def veto_messages(session, recs):
