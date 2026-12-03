@@ -195,9 +195,14 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     compilations). Not planned: keyword alerts (the owner chose issues only), lobbyist-only features.
 
 19. **From the coverage chart's gaps (remeasured 2026-12-03, claude.ai/artifact/2zaBRMjgXLDch13k6ghsWR), not yet
-    planned elsewhere:** (a) **Money step in more states** (41 have none; WI and OH are being built): next by population
-    and how much a budget decides bills' fates: Pennsylvania, Illinois, Georgia, North Carolina, Michigan, New Jersey,
-    Massachusetts, Arizona, Tennessee, Maryland, Minnesota, Colorado; measure each state's money-committee routing first.
+    planned elsewhere:** (a) **Money step in more states** (WI and OH built 2026-12-03; Pennsylvania, Illinois and Georgia
+    built 2026-12-03, each NOTES.md "The money step"): next by population and how much a budget decides bills' fates:
+    North Carolina, Michigan, New Jersey, Massachusetts, Arizona, Tennessee, Maryland, Minnesota, Colorado; measure each
+    state's money-committee routing first. Left for later: Pennsylvania's fiscal notes themselves (palegis.us, by printer's
+    number: would say which bills cost money); Illinois's contacts name the appropriations committees in short
+    ("Approp-Health and Human Services"), so their chairs aren't matched to the records' names (the asks fall back to the
+    Speaker; also affects the chair rows of bills waiting there); Pennsylvania's `fundCal.firstTerm` needs 2031 if a new
+    governor is elected in 2030.
     (b) **Testimony links, the rest** (40 states none): states whose forms need a hearing's id (IL, SD, MA, DC: read the
     ids from the hearing pages if allowed), Colorado (JavaScript page: look for its data service), Idaho (committee
     codes), Iowa (meeting ids), Connecticut and Michigan (unreachable here: try from GitHub); and for email-only states

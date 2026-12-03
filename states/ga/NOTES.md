@@ -172,3 +172,22 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   each, "twinLaws"). A pair with a committee substitute (about half) is kept: the titles are the bill as it now reads, and
   every substituted pair's short titles read the same subject (HB 377 of 2025, substituted by the Senate, is SB 119's
   manufactured-homes bill in both).
+- **The money step (2026-12-03, notes/todo.md item 19(a); states/ga/money.py, tracker.html's moneyAhead() and
+  fundStep()):** the rules (O.C.G.A. in FindLaw's copy, current as of 2024): the governor's budget report within five days
+  after the General Assembly organizes (§ 45-12-74), the amended and general budgets, both starting in the House; a
+  retirement bill with a cost gets the state auditor's actuarial investigation, printed with the bill (§ 47-20-36), and
+  takes effect only if "concurrently funded": for a system the state pays into, the first year's appropriations must
+  include the amount it found, or the law is "null, void, and of no force and effect" (§ 47-20-50); a bill with a
+  significant effect on revenue or spending gets a fiscal note from the state auditor and the Office of Planning and Budget
+  (§ 28-5-42). The Appropriations Committees take little but the budget bills (2023-24: 21 referrals, 12 of them budget
+  bills, the rest mostly constitutional amendments), so a referral says nothing; the bill's documents do (convert.py's
+  `fiscal`: a version described "Actuarial Investigation", or "Fiscal Note" but not "Local Government Fiscal Note"; every
+  retirement bill has an "Auditor's Certification", which isn't a cost). Measured: actuarial investigations 2023-24 10
+  bills, 5 laws (2025-26: 12, 5); fiscal notes, mostly tax bills, 16, 7 (27, 11): too few for a rate. Lines: "It's a
+  retirement bill with a cost: the state auditor's actuarial investigation of it is among its documents. By law it takes
+  effect only if its cost is funded at the same time ⓘ." (with the funding asks), or "Its fiscal note, from the state
+  auditor and the Office of Planning and Budget, estimates what it would do to the state's revenue or spending ⓘ." (the
+  note linked; no asks). Asks (`STATE.fundCal`, `oneBill`): the governor until the general budget's introduction (its
+  `gov` day; else the session's start plus five days), then your representative and the House Appropriations chair, then
+  the Senate's once the House has passed it, then the conference (money.py's `budget()`: each house's first passage and the
+  day both adopted the conference report, "CONCURRED" twice: March 29, 2023; March 28, 2024; April 4, 2025; April 2, 2026).

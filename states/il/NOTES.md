@@ -110,3 +110,22 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   of 2025; the LOOK line "at stage 2 with both houses' passage"); two "unlike" pairs (HB 3940 / SB 326, HB 4875 / SB 3325 of
   2023: the law's synopsis grew with its amendments). The light history (2015-20) isn't paired: its files keep 600-character
   summaries and no filed synopsis.
+- **The money step (2026-12-03, notes/todo.md item 19(a); states/il/money.py, tracker.html's moneyAhead() and
+  fundStep()):** the rules (ilga.gov bars robots; read in FindLaw's copies): the governor's budget the third Wednesday in
+  February (15 ILCS 20/50-5(a)); a bill passed after May 31 can't take effect before the next June 1 unless three-fifths of
+  each house vote for an earlier date (Ill. Const. art. IV, sec. 10); the Fiscal Note Act (25 ILCS 50/1): a bill that
+  changes state or local spending or revenue needs a note before second reading in its first house. Measured on 2021-22
+  and 2023-24 (budget bills and shells left out): appropriation bills, whose short title starts with "$": 917, 6 became
+  law (mostly the budget vehicles themselves); bills sent to an appropriations committee: House 621, 45 laws; Senate 422,
+  18; bills with a fiscal note requested: 113, 40 laws. Lines: "It's an appropriation bill ⓘ. Of appropriation bills in
+  2021–24, almost none became law on their own." (the May 31 rule in the tip), or for a bill in an appropriations
+  committee "Of bills sent to the Senate's appropriations committees in 2021–24, almost none became law ⓘ." (House: "1 in
+  10"); for other bills, a fiscal note requested and not withdrawn or ruled inapplicable: "A fiscal note on its cost was
+  requested Mar 12, 2025; none has been filed yet ⓘ." (or "and filed Apr 2, 2025"; money.py's `fiscal_note()`). Asks
+  (`STATE.fundCal`): the governor until the budget address (`govDue`), then your legislators, the Senate Appropriations chair
+  and the Speaker (the House's appropriations committees are several; fundStep() falls back to the leader where no chair
+  is known: contacts.py's committee names are abbreviated, "Approp-Health and Human Services", so they don't match the
+  records' "Appropriations-Health and Human Services"), with the last budgets' days (money.py's `budget()`: the last house's
+  vote on a "$" bill whose history says "Passed Both Houses" between April and June: May 31, 2021; April 9, 2022; May 27,
+  2023; May 29, 2024; May 31, 2025; June 1, 2026); none about a budget proposed after this General Assembly ends
+  (`withinSession`).
