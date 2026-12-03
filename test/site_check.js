@@ -37,6 +37,10 @@ const PAUSE = +arg("pause", 3000);            // between states, to be polite
 const DEADLINE = Date.now() + +arg("minutes", 70) * 60000;  // stop starting new states after this
 const AXE_UNTIL = Date.now() + +arg("axe-minutes", 40) * 60000; // and stop running axe after this, so every state is still checked
 const QUICK_HOURS = 8, ALL_HOURS = 30, DROP = 0.10;
+// States whose source refuses us while a request for access is pending: stale is a LOOK, not a FAIL, until the day given
+// (then it fails again, so it can't be forgotten). Alabama: alaleg.gov's API answers 403 since 2026-12-02; request sent
+// 2026-12-02 (notes/data-requests.md); follow up 2026-12-16.
+const KNOWN_OUT = { al: { until: "2026-12-16", why: "alaleg.gov refuses the download; access request pending" } };
 // A quiet state's "updated" mark is saved only every 12 hours (download.yml), so its page may lag that much behind its
 // last successful download; CHECKED (from download.yml's runs) holds those times.
 const MARK_HOURS = 12, CHECKED = {};
@@ -314,7 +318,7 @@ async function statePage(code, quick, counts, today, keyboard) {
         const since = (Date.now() - CHECKED[code]) / 3600000;
         if (since > limit) FAIL("Freshness", `${where}: last successful download ${since.toFixed(1)} hours ago; limit ${limit} hours (quick lane)`);
         else if (hours > limit + MARK_HOURS) FAIL("Freshness", `${where}: updated ${info.fetched} (${place}), ${hours.toFixed(1)} hours ago, though its download succeeded ${since.toFixed(1)} hours ago: the publish isn't carrying the new copy`);
-      } else if (hours > limit) FAIL("Freshness", `${where}: updated ${info.fetched} (${place}), ${hours.toFixed(1)} hours ago; limit ${limit} hours${quick ? " (quick lane)" : ""}${FAILED[code] ? `; its download failed in every recent run read (the last ${((Date.now() - FAILED[code]) / 3600000).toFixed(1)} hours ago; the job stays green: see its Download step's log)` : ""}`);
+      } else if (hours > limit) (KNOWN_OUT[code] && new Date() < new Date(KNOWN_OUT[code].until) ? LOOK : FAIL)("Freshness", `${where}: ${KNOWN_OUT[code] && new Date() < new Date(KNOWN_OUT[code].until) ? `known outage until ${KNOWN_OUT[code].until} (${KNOWN_OUT[code].why}); ` : ""}updated ${info.fetched} (${place}), ${hours.toFixed(1)} hours ago; limit ${limit} hours${quick ? " (quick lane)" : ""}${FAILED[code] ? `; its download failed in every recent run read (the last ${((Date.now() - FAILED[code]) / 3600000).toFixed(1)} hours ago; the job stays green: see its Download step's log)` : ""}`);
       if (hours < -1) LOOK("Freshness", `${where}: "updated" time ${info.fetched} is in the future`);
     }
     if (!info.label.includes("updated")) LOOK("Freshness", `${where}: the header line doesn't say when it was updated ("${info.label.trim()}")`);
