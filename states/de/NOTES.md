@@ -110,3 +110,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   take the same member's details from the last contacts (none had any). Read 2026-12-02: House 30 D, 11 R; Senate 15 D,
   6 R (as reported); 53 of 62 with email (9 with none on their pages yet: Mara Gorman, Shay Frisby and 5 more new
   members, and John Atkins, Jeffrey Spiegelman); 14 pages for members who left. No committees until the 154th names them.
+- **Photos (2026-12-03):** legis.delaware.gov's pages show a placeholder for the 154th's members, so the caucuses' member
+  pages give them: fetch.py's `caucus_page()` keeps the photo whose alt is the member's name (from the site's own
+  /wp-content/ uploads) in caucus.json (pages read before photos were are read again once), and photos.py's
+  `de_caucuses()` uses it for the member of that name. 43 of 62 before, 61 of 62 after (Rachel Krantz, H:6, has no caucus
+  page yet).

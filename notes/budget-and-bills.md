@@ -354,6 +354,22 @@ degree. The strongest, most datable forms:
   Assembly's organization, or by March 15 in a new governor's first year (2027); House Finance, the House (April), Senate
   Finance, the Senate (June), a conference committee by June 30. Measured: bills sent to House Finance 15 of 100 became law
   (2021-24), Senate Finance 16 of 49. Built: states/oh/money.py.
+- **Pennsylvania (checked 2026-12-03, the House's and Senate's 2025-26 rules on palegis.us; 71 P.S. § 233):** a bill that
+  may cost the state or local governments money, or lose revenue, gets no final vote until it has gone to Appropriations
+  for a fiscal note (House Rule 19(a), Senate Rule 12(p)(1)(ii)); the budget by the first full week in February (March for
+  a governor elected to a first term), due June 30 and late each of the last four years (Aug 3, 2023; Jul 11, 2024; Nov
+  12, 2025; Jul 12, 2026). Measured (2023-24): 552 House bills sent to Appropriations after a policy committee, 522 then
+  passed the House; Senate 410, 317: a fiscal note step, not a sign of cost. Built: states/pa/money.py.
+- **Illinois (checked 2026-12-03, FindLaw's copies; ilga.gov bars robots):** the budget address the third Wednesday in
+  February (15 ILCS 20/50-5); after May 31 a bill needs three-fifths of each house to take effect before the next June 1
+  (Const. art. IV, sec. 10); fiscal notes before second reading when requested (25 ILCS 50/1). Measured (2021-24):
+  appropriation bills ("$" titles) 6 of 917 became law; bills sent to appropriations committees: House 45 of 621, Senate
+  18 of 422. Built: states/il/money.py.
+- **Georgia (checked 2026-12-03, O.C.G.A. in FindLaw's copy):** the governor's budget report within five days of
+  organization (§ 45-12-74); the Appropriations Committees take little but the budget bills; a retirement bill with a cost
+  gets an actuarial investigation (§ 47-20-36) and takes effect only if concurrently funded (§ 47-20-50); fiscal notes for
+  bills with a significant fiscal effect (§ 28-5-42). Measured: 10 bills with an actuarial investigation in 2023-24, 5
+  laws; 16 with a fiscal note, 7. Built: states/ga/money.py.
 - **Hawaii, Nevada, New Mexico, Colorado, Montana, West Virginia, Delaware** have money-committee referral or
   deadline exemptions (K).
 - *Who:* the money committee chair and the leaders.
@@ -403,8 +419,8 @@ Rows marked (K) rely on general knowledge, not checked against a source for thes
 | NC | A | Heavy | G, H, S, conference | No (K) | Generic (K) | Subject |
 | MA | A | Outside sections | G (H.1), House, Senate, conference | No (K) | Generic (K) | Subject; outside sections numbered |
 | CT | A | Implementers | G, Approps/Finance, F | No (K) | Generic (K) | Subject |
-| IL | A | BIMP | G (Feb), F (late May) | No (K) | Marked (`il`) | Subject; late and fast |
-| PA | A | Code bills | G (Feb), F (often late) | No (K) | Generic (K) | Subject |
+| IL | A | BIMP | G (third Wednesday of Feb, 15 ILCS 20/50-5), F (by May 31, else three-fifths; checked 2026-12-03) | No (K) | Marked (`il`) | Subject; late and fast. Money step built 2026-12-03 |
+| PA | A | Code bills | G (first full week of Feb, 71 P.S. § 233), F (due June 30, late 2023-26; checked 2026-12-03) | No (K) | Generic (K) | Subject. Money step built 2026-12-03 |
 | NJ | A | Budget language | G (Feb–Mar), F (June 30) | No (K) | Marked (`nj`); some sections | Weak |
 | VA | A | Language amendments | G (Dec 17), member amendments (House deadline 5 p.m. first Friday of session; public ~a week later), both committees' budgets on one Sunday (day 26 of 46, day 40 of 60), conference (last Tuesday), governor's amendments (checked 2026-12-01: HAC's Budget Process page, the budget bills' histories) | **Amendments name the patron, and 30% name the bill by number** (2026: 606 of 1,991) | Budget bills HB 1400/SB 800 (2023), HB 30/SB 30 + HB 29/SB 29 (2024, 2026), HB 1600/SB 800 (2025), read from budget.lis; DPB fiscal impact statements say "Budget Amendment Necessary" | Built 2026-12-01 (states/va/money.py) |
 | MD | A | BRFA | G (Jan), H, S, conference | No (K) | Generic (K) | Subject |

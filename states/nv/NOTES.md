@@ -141,3 +141,11 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   by mail ...": AB 230 / SB 135 of 2023; AB 81 / SB 94 of 2025, daylight saving time), each pair two drafts (two BDRs), and
   in two of 2023's one became law and the other didn't (AB 466 / SB 237, AB 520 / SB 511, the state financial
   administration bills). Too few to pair, and not shown to be the same text, so Nevada's bills stay one record each.
+
+- **Voters' results (2026-12-03):** none to enter. The 2024 ballot's legislative amendments (Questions 1, 2 and 4) were
+  first passed before 2023, in sessions the site doesn't show (their records would hold the result); Question 5 of
+  2024 (diapers exempt from sales tax, approved) was SB 428 of 2023, a law of 2023 not marked as sent to the voters,
+  so no result is shown for it. 2023's three first passages died in 2025 (above) and 2025's AJR 8 can go to the voters
+  only in 2028, so the Legislature sent nothing to the November 2026 ballot (Questions 6 and 7 were initiatives' second
+  votes; the Secretary of State's 2026 list and the Nevada Independent's tracker agree).
+**Hearing video (2026-12-03; notes/hearing-video-survey.md):** NELIS bill pages' hearings table: each row's "View" button (Harmony), past hearings that took the bill up; an upcoming row's button as its "Livestream".

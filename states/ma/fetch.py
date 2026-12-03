@@ -274,9 +274,12 @@ def hearings():
                     b = d.get("BillNumber") or ""
                     if re.fullmatch(r"[HS]\d+", b) and b not in bills:
                         bills.append(b)
+            old = have.get(str(i)) or {}
             have[str(i)] = {"d": h.get("StartTime") or h.get("EventDate") or "", "s": h.get("Status") or "",
                             "n": committee_label(h.get("Name")), "c": host.get("CommitteeCode"),
-                            "gc": host.get("GeneralCourtNumber"), "b": bills}
+                            "gc": host.get("GeneralCourtNumber"), "b": bills,
+                            **{k: old[k] for k in ("v", "vc") if k in old}}
+    hearing_videos(have)
     save(path, {"floor": floor, "hearings": have})
     today, last = date.today().isoformat(), (date.today() + dt.timedelta(days=21)).isoformat()
     by_session = {}
@@ -294,6 +297,36 @@ def hearings():
             save(os.path.join(DATA, str(s), "agendas.json"), by_session.get(s, {}))
     print(f"hearings: {len(new)} new and {len(again)} upcoming read ({failed} failed); "
           f"{sum(len(o) for o in by_session.values())} bills on upcoming agendas", flush=True)
+
+
+VIDEO_PAGES_MAX = 40  # hearing pages read for their video in one run at most
+VIDEO_DAYS = 14  # a hearing's page is read again for its video until this many days after it
+
+
+def hearing_videos(have):
+    """Which past hearings have a recording (2026-12-03: the bills' "Video" links): the API has no video field, but a
+    hearing's own page, malegislature.gov/Events/Hearings/Detail/<id>, plays its recording (an .mp4 on
+    prodarchivevideo.blob.core.windows.net) once it's up; 1 of 4 sampled 2026 hearings had one. Each completed hearing
+    with bills is read once a day until it has one ("v": 1) or VIDEO_DAYS have passed ("vc": the last day read; an older
+    hearing never read, once, so the hearings kept before 2026-12-03 are read too); at most
+    VIDEO_PAGES_MAX pages a run, 2 seconds apart. robots.txt allows all."""
+    import datetime as dt
+    today = date.today()
+    todo = [k for k, v in have.items() if v.get("b") and re.match(r"Completed", v.get("s") or "") and not v.get("v")
+            and v.get("vc") != today.isoformat() and (v.get("d") or "")[:10] < today.isoformat()
+            and ((v.get("d") or "")[:10] >= (today - dt.timedelta(days=VIDEO_DAYS)).isoformat() or "vc" not in v)]
+    for k in sorted(todo, key=int, reverse=True)[:VIDEO_PAGES_MAX]:
+        try:
+            req = urllib.request.Request(f"https://malegislature.gov/Events/Hearings/Detail/{k}", headers={"User-Agent": AGENT})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                page = r.read().decode("utf-8", "replace")
+        except Exception:
+            continue
+        finally:
+            time.sleep(2)
+        have[k]["vc"] = today.isoformat()
+        if re.search(r"prodarchivevideo\.blob\.core\.windows\.net/[^\"' ]+\.mp4", page):
+            have[k]["v"] = 1
 
 
 def main():

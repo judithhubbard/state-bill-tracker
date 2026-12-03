@@ -479,6 +479,13 @@ def main():
                 vetoes.fetch(W.years(), minutes=6)
         except Exception as e:  # noqa: BLE001
             print(f"veto letters: failed ({type(e).__name__})", flush=True)
+        try:  # the fiscal notes' headlines (states/ut/fiscal.py, 2026-12-03): the newest year first; never hold Utah back
+            from states.ut import fiscal
+            for year in sorted(read, reverse=True)[:2]:
+                if not out_of_time():
+                    fiscal.main(year, minutes=5)
+        except Exception as e:  # noqa: BLE001
+            print(f"fiscal notes: failed ({type(e).__name__})", flush=True)
         if "--no-votes" not in args:
             left = votes(minutes)
             if left:

@@ -8,6 +8,14 @@ in docs/hosting.md's launch checklist.
 
 Each item says what's left, who it waits on, and when to look again. Detail lives in the notes each names.
 
+### Calendar files and hearing video (2026-12-03, live; notes/hearing-video-survey.md)
+- **The owner:** once it's live, click one Alaska "Video ↗" link (a bill's History, e.g. SB124 of 2025-26) and say whether
+  the meeting page plays the video: akleg.gov answers our checks with a Cloudflare challenge, so only a person can tell.
+- After the first GitHub runs: each new reader's LOOK count ("hearing videos for ... bills": Congress, Louisiana,
+  Maryland, the Minnesota Senate, New Jersey, DC, Massachusetts, Wyoming, Nebraska, North Dakota), and Kansas's and
+  Maryland's "Livestream" on upcoming meetings in January; Nevada's upcoming rows' "View" then too.
+- Next: South Dakota's SDPB audio; the maybe list in the survey (Texas, California, Florida, Iowa ...).
+
 ### In progress elsewhere (2026-12-02 evening: don't touch their files)
 - Seating the legislators elected in November in Idaho, Hawaii, Maine, Oklahoma, Tennessee and Alabama (the table is in
   notes/sessions-2027.md). Where they stood: Idaho's /house/membership/ and /senate/membership/ answer 404 on GitHub;
@@ -72,11 +80,13 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     must be the same. Re-run on OK, WV, NH, TN, ID, AL, HI, ME, CA: two newcomers no longer inherit (NH Cheshire 8
     Christine Parshall, ID 1A Jane Sauter after Mark Sauter); no returning member lost contacts. NH's workaround removed.
 
-- **In progress 2026-12-03:** New York's "Laws it changes" going live (the owner: "yes"); California's December 7
-  switch and seated.merge()'s same-surname fix; Wisconsin's older-years "what" run (47096425527; restarted after the
-  empty-cache mix-up, LIGHT.md). Merged 2026-12-02/03: committee votes (US House, MN House, AZ 2023-24, DC reports under
-  the owner's explicit decision), money step for OR/NE/UT/TX, contacts fixes (DE, IL, MS, UT, US), first-results fixes
-  (NE vetoes, WA OCR, RI/OK test entries, MI), Tennessee/OK Senate/WV/NH members, Arkansas twins.
+- **In progress 2026-12-03 evening:** testimony links for the other states (hearing-id forms, CO, ID, IA, CT, MI;
+  committee emails in email-only states); "What changed" for California; Alaska's "What it does" from the agencies'
+  fiscal notes (the owner: "fiscal notes"); laws referred to the voters marked with results as Colorado's (the owner:
+  "yes"). Live since this afternoon: video and calendar links (13 states and Congress), fiscal notes (UT, OR, WY, NM
+  headlines; VA, NC, MO, LA after their first runs; Texas link-only until checked), money step for WI, OH, PA, IL, GA,
+  photos (AR, DE, ID, NM, MS, ME, IN, HI), "passed in different versions" (WA, MI, OH), Utah's repeats fixed and
+  "Nearly the same as" ordered, NJ's voters' results, the About page edits.
 
 ### Can be done now (ranked by value: people affected, then how soon sessions need it)
 1. **Congress: the Senate Democrats' leader.** Done 2026-12-02 (Schumer from 2027-01-03, LEADERS_NEXT).
@@ -86,8 +96,9 @@ Each item says what's left, who it waits on, and when to look again. Detail live
    California switches December 7 (in progress: states/ca and seated.merge()'s same-surname fix).
 3. **"Waiting on money" lines for Oregon, Nebraska, Utah and Texas:** built 2026-12-02 (docs/features.md, each NOTES.md
    "The money step"). Left: (a) Oregon's contacts: contacts.py now names each house's Ways and Means co-chair; check the
-   chair rows after the next download run; (b) Utah's fiscal notes' amounts (le.utah.gov/lfa allowed by robots.txt), so a
-   bill gets the line before it's held; (c) Texas's LBB fiscal notes and the General Appropriations Act's Article IX
+   chair rows after the next download run; (b) Utah's fiscal notes' amounts: built in the fiscal-notes mock (2026-12-03,
+   states/ut/fiscal.py, pf.utleg.gov; moneyAhead()'s line before a bill is held); (c) Texas's LBB fiscal notes (read on
+   GitHub by states/tx/fiscal.py since 2026-12-03) and the General Appropriations Act's Article IX
    contingency sections ("due to enactment of SB 14"), read by a download run (the FTP and capitol.texas.gov don't answer
    the owner's computer; house.texas.gov's robots.txt bars Claude's crawlers): then a Washington-style "the House's budget
    includes money for it" line; (d) in January, read the lines on a few live bills in each state.
@@ -171,8 +182,9 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     2026-12-03).** Done: testimony/comment links (12 states), phone scripts, "What changed" (NY). Left, ranked by value ((a) and (b) started 2026-12-03, the owner's yes):
     (a) **Hearing video links and calendar files:** most legislatures publish a livestream or archive link per meeting
     (read per state like agendas); an .ics file per hearing, per watchlist and per committee from the agenda data
-    (easy). (b) **Fiscal notes:** link each bill's fiscal note (or quote its headline cost) where the state publishes
-    them (TX, OR, WA, CO, NE, UT, and others). (c) **Email or text alerts for one bill** ("tell me when SB 12 moves"),
+    (easy). (b) **Fiscal notes:** live 2026-12-03 (the owner approved after the mock; TX, OR, UT, WY, NM, VA, NC, MO, LA
+    with headlines, Texas's held to links until checked; FL, US links; notes/fiscal-notes-survey.md). Left: the survey's
+    "Next" list (WA, MI, SC, ND, DE, NV, AK, MD). (c) **Email or text alerts for one bill** ("tell me when SB 12 moves"),
     as legislatures (Texas's MyTLO, nysenate.gov's My Bills), Congress.gov and GovTrack offer: the owner, 2026-12-03: "I do want them in
     the future, but it is a bigger discussion - not just one bill - and we'll need to think carefully about design and
     how to host." Prepare options for that discussion; don't build yet. (d) **"What changed" beyond New York:** California built 2026-12-03
@@ -186,14 +198,24 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     compilations). Not planned: keyword alerts (the owner chose issues only), lobbyist-only features.
 
 19. **From the coverage chart's gaps (remeasured 2026-12-03, claude.ai/artifact/2zaBRMjgXLDch13k6ghsWR), not yet
-    planned elsewhere:** (a) **Money step in more states** (41 have none; WI and OH are being built): next by population
-    and how much a budget decides bills' fates: Pennsylvania, Illinois, Georgia, North Carolina, Michigan, New Jersey,
-    Massachusetts, Arizona, Tennessee, Maryland, Minnesota, Colorado; measure each state's money-committee routing first.
+    planned elsewhere:** (a) **Money step in more states** (WI and OH built 2026-12-03; Pennsylvania, Illinois and Georgia
+    built 2026-12-03, each NOTES.md "The money step"): next by population and how much a budget decides bills' fates:
+    North Carolina, Michigan, New Jersey, Massachusetts, Arizona, Tennessee, Maryland, Minnesota, Colorado; measure each
+    state's money-committee routing first. Left for later: Pennsylvania's fiscal notes themselves (palegis.us, by printer's
+    number: would say which bills cost money); Illinois's contacts name the appropriations committees in short
+    ("Approp-Health and Human Services"), so their chairs aren't matched to the records' names (the asks fall back to the
+    Speaker; also affects the chair rows of bills waiting there); Pennsylvania's `fundCal.firstTerm` needs 2031 if a new
+    governor is elected in 2030.
     (b) **Testimony links, the rest** (40 states none): states whose forms need a hearing's id (IL, SD, MA, DC: read the
     ids from the hearing pages if allowed), Colorado (JavaScript page: look for its data service), Idaho (committee
     codes), Iowa (meeting ids), Connecticut and Michigan (unreachable here: try from GitHub); and for email-only states
     (MN House, KS, NJ, RI, VT, DE, NM, WI) show the committee's address from the hearing notice with the same tip.
-    (c) **Voters' results for the last 7 states:** MD, MS, NV, NJ, PA, TN, WY (certified results; quick).
+    (c) **Voters' results for the last 7 states (done 2026-12-03, but for November 2026's certified figures):** New
+    Jersey's six amendments of 2018-21 entered from the Division of Elections' official lists; Mississippi, Nevada,
+    Pennsylvania and Wyoming sent nothing to the voters from the sessions shown (each NOTES.md); Maryland's three and
+    Tennessee's three November 2026 amendments wait for certification (below). Two referred laws aren't marked as sent
+    to the voters, so they show no result: Nevada's SB 428 of 2023 (2024 Question 5, diapers) and New Jersey's 2018
+    school bond act (S 2293): mark referred laws `ballot` as Colorado does? (owner's call).
     (d) **"What it does" where it's partial:** Georgia: bill-text leads built 2026-12-03 (states/ga/billtext.py; after
     the branch is merged and workers.yml has uploaded the relay, check the GA job's "<session> bill texts: N read, M left"
     lines until both sessions are read, about a day, then remeasure: about 76% of 2025-26 and 43% of 2023-24 expected;
@@ -207,11 +229,42 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     (e) **"Passed in different versions" unmarked** in Alabama, Arkansas, Connecticut (and others the chart shows "No"):
     read each state's concurrence/conference lines. (f) **Photos** where under 90%: Colorado 70%, Delaware 69% (new
     members), Connecticut 79%, Hawaii 87%, Arkansas 90%: the legislatures' own member pages, then Wikidata (approved).
+    (c) **Voters' results for the last 7 states:** MD, MS, NV, NJ, PA, TN, WY (certified results; quick).
+    (d) **"What it does" where it's partial:** Georgia 50% (1,120 bills have only the official title: the Daily
+    Report covers only bills that moved; try the bill texts' opening, as Arkansas), Arizona 33% (bill texts filling to
+    mid-January), Alaska 77%, Alabama 88%; Mississippi none (no summaries published: bill-text openings as Arkansas?).
+    (e) **"Passed in different versions": done 2026-12-03.** Alabama, Arkansas, Connecticut, Oregon, Wyoming and Rhode
+    Island's current-session zeros are real (every bill sent back ended agreed; 10 checked each, in their NOTES.md);
+    Washington, Michigan and Ohio had no reading at all and now do (WA 5/8/5, MI 63/2, OH 10/21/1); Maine's missed
+    insisted-on engrossments (SD 1908). Left: the chart says "No" for a true zero: show "None this session" there.
+    Maine's SD 771 shows a Senate passage that was reconsidered and failed (not fixed). (f) **Photos: done 2026-12-03
+    where the legislature allows** (before → after, locally; GitHub's runs finish the copies): Arkansas 120→134/134,
+    Delaware 43→61/62, Hawaii 66→69/76, Idaho 84→105/105, Indiana 95→139/150 (API portraits), New Mexico 88→110/110,
+    Mississippi 151→170/170, Maine 80→165/184, Colorado 70→73/100 (Commons titles), Connecticut legpics by seat (only
+    reachable from GitHub). Still short, for later or the owner: Colorado's photos are under a robots.txt-barred path
+    (ask the Legislature); South Carolina's /images/ and Tennessee's capitol.tn.gov are barred; Vermont's member pages
+    have them (crawl-delay 30, ~46 pages: a slow roster); New Hampshire's gc.nh.gov doesn't answer from GitHub; North
+    Dakota's, Nevada's and Hawaii's new members have no photo posted yet (January); Maine's 14 new senators.
     (g) **Committee agendas, Georgia's Senate** (only in a gated API: ask for access?). (h) **Became law inside a
     bigger bill** is "Not recorded" in most states: look for each state's own record of it (as California's text
     comparison).
 
 ### Waiting on a date
+- **About 2026-12-08: Maryland's and Tennessee's November 2026 amendments, certified.** Maryland: the State Board of
+  Canvassers certifies within 35 days (elections.maryland.gov's results pages read "Unofficial" until then): enter
+  Questions 1-3 as "2026:HB604", "2026:SB933", "2026:HB2100" in states/md/ballot_results.json. Tennessee: the
+  State Election Commission's certification (December; sos.tn.gov refuses automated reading, so read it by hand or
+  find another official copy): "2025:SJR1", "2025:SJR9", "2025:SJR25" (states/md/NOTES.md, states/tn/NOTES.md).
+- **Texas's fiscal note headlines (built 2026-12-03, held back):** after the branch is merged and Texas's download job has
+  run once (states/tx/fiscal.py reads 6 minutes of notes a run into data/tx/89R/fiscalnotes.json), read 20 against the
+  notes themselves:
+  `gh workflow run copy-data.yml -f state=tx`, then `gh run download <run id> -n data-tx -D /tmp/data-tx`, then
+  `python3 states/tx/fiscal.py --check /tmp/data-tx/89R 20` (the folder holding billhistory/ and fiscalnotes.json,
+  wherever the artifact unpacks it; each line: the headline, the words it was read
+  from, the note's address on capitol.texas.gov: open it in a browser and compare). If all 20 are right, set
+  `FISCAL_HEADLINES = True` in states/tx/profile.py (until then Texas shows the links only). Also look at Utah's, NC's,
+  MO's, LA's and VA's first headlines on a few live bills (their notes are read on GitHub too; the rules were checked on
+  samples: notes/fiscal-notes-survey.md).
 - **DC's committee votes (built 2026-12-02, states/dc/reports.py; not yet on main when written):** after the branch is
   merged and a few download runs have read the reports (about 6 minutes a run, newest first; a few hundred reports a
   period), run `PYTHONPATH=. python3 states/dc/convert.py` on a copy of the job's data and read the "reports' votes" counts: reports

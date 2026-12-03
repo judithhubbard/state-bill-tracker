@@ -9,8 +9,10 @@ Each run lists the meetings of each house updated in the last LOOKBACK days (the
 time, not the meeting's day; committees give a week's notice, so a meeting still to come was updated recently) and
 reads the details of each one new or changed since its last copy (updateDate), a second apart: a few dozen calls a week
 while Congress meets, a handful in recess. Kept for each meeting: its day and time, kind (Hearing, Markup, Meeting),
-status (Scheduled, Rescheduled, Postponed, Canceled), committees and the bills it names (relatedItems; else the bill
-numbers its documents and title name). Meetings over a month past are dropped.
+status (Scheduled, Rescheduled, Postponed, Canceled), committees, the bills it names (relatedItems; else the bill
+numbers its documents and title name) and its videos (`videos`: the House's YouTube, the Senate's senate.gov player; a
+meeting's page gains one when the video is up, which changes its updateDate). Meetings over a month past are dropped,
+except those with bills and a video, kept for the Congress (the bills' "Video" links: convert.videos()).
 
 First, every run, the Senate's own schedule (senate.gov's hearings.xml, one request: `senate_schedule()`) into
 data/us/senate_hearings.json, a second source that needs no key. No key: nothing more is fetched and the last copy is kept. The run never fails the download; it stops after --minutes
@@ -93,7 +95,8 @@ def bills_of(m):
 def compact(m):
     return {"date": m.get("date") or "", "type": m.get("type") or "", "status": m.get("meetingStatus") or "",
             "committees": [c.get("name") or "" for c in m.get("committees") or []],
-            "title": (m.get("title") or "")[:300], "bills": bills_of(m), "updateDate": m.get("updateDate") or ""}
+            "title": (m.get("title") or "")[:300], "bills": bills_of(m), "updateDate": m.get("updateDate") or "",
+            "videos": [v["url"] for v in m.get("videos") or [] if isinstance(v, dict) and re.match(r"https://\S+$", v.get("url") or "")]}
 
 
 SENATE_XML = "https://www.senate.gov/general/committee_schedules/hearings.xml"
@@ -213,7 +216,7 @@ def main():
         print("committee meetings: the API's rate limit was reached; the rest next run")
         done = False
     cutoff = (NOW - timedelta(days=KEEP)).strftime("%Y-%m-%d")
-    meets = {i: m for i, m in meets.items() if m["date"][:10] >= cutoff}
+    meets = {i: m for i, m in meets.items() if m["date"][:10] >= cutoff or (m.get("videos") and m.get("bills"))}
     listed_at = NOW.strftime("%Y-%m-%dT%H:%M:%SZ") if done else old.get("listed", "")
     # Written when a meeting changed, or twice a day for the "listed" time (download.yml saves a copy when a file changed).
     stale = not old.get("listed") or (NOW - datetime.fromisoformat(old["listed"].replace("Z", "+00:00"))).total_seconds() > 12 * 3600

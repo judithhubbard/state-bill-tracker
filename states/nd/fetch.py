@@ -769,6 +769,68 @@ def histories(found):
     print(f"histories: {got} read, {round(size / 1e6)} MB", flush=True)
 
 
+VIDEO_PAGES = int(os.environ.get("ND_VIDEO_PAGES") or 150)  # bills' video pages read a run, at most (bill_videos())
+
+
+def video_rows(page):
+    """A bill's video page (/assembly/69-2025/regular/bill-video/bv1001.html) -> [["2025-01-17", "House Appropriations -
+    Education and Environment Division", clip address]]: each row a clip that starts at the bill (its date, time,
+    legislative day, chamber or committee, description, and a "Watch video" button whose data-source-url is the clip on
+    video.ndlegis.gov: ...Dispatcher.aspx?...&ContentEntityId=32263&MediaStart=2025-01-17T08:33:28-06:00). A floor day has a
+    clip for each speaker: only the first of each day and chamber or committee is kept."""
+    out, seen = [], set()
+    for row in re.findall(r"<tr[^>]*>(.*?)</tr>", page or "", re.S):
+        u = re.search(r'data-source-url="(https?://video\.ndlegis\.gov/[^"]+)"', row)
+        cells = [text(c) for c in re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)]
+        day = re.search(r"MediaStart=(\d{4}-\d\d-\d\d)", html.unescape(u.group(1))) if u else None
+        if not u or not day or len(cells) < 4 or not re.match(r"(House|Senate|Joint)\b", cells[3]):
+            continue
+        key = (day.group(1), cells[3])
+        if key not in seen:
+            seen.add(key)
+            out.append([day.group(1), cells[3], html.unescape(u.group(1))])
+    return out
+
+
+def bill_videos(found):
+    """Each bill's video page (2026-12-03: the bills' "Video" links), read when its actions changed since the last read
+    (or never read), into <year>/videos.json: {"HB1001": {"sig": its actions' count and last day, "rows": video_rows()}}.
+    The page's address is the one the API names (`video_url`, written without the "/" after ndlegis.gov). At most
+    VIDEO_PAGES a run, the newest assembly first; a 404 (no page) is kept as no rows."""
+    got = 0
+    for a in found:
+        folder = os.path.join(DATA, str(a["year"]))
+        path = os.path.join(folder, "videos.json")
+        seen = load(path, {}) or {}
+        bills = (load(os.path.join(folder, "bills.json"), {}) or {}).get("bills") or {}
+        changed = False
+        for b in bills.values():
+            m = re.fullmatch(r"(HB|SB|HCR|SCR) (\d+)", (b.get("name") or "").strip())
+            acts = b.get("actions") or []
+            if not m or not acts:
+                continue
+            key, sig = m.group(1) + m.group(2), f"{len(acts)}:{max((x.get('date') or '') for x in acts)}"
+            if (seen.get(key) or {}).get("sig") == sig:
+                continue
+            if got >= VIDEO_PAGES or out_of_time():
+                break
+            url = (b.get("video_url") or "").replace("ndlegis.govassembly", "ndlegis.gov/assembly")
+            if not re.match(r"https://ndlegis\.gov/assembly/[\w-]+/\w+/bill-video/bv\d+\.html$", url):
+                url = f"{SITE}/assembly/{a['key']}/regular/bill-video/bv{m.group(2)}.html"
+            body, _ = request(url, f"video {key}")
+            got += 1
+            if body is GONE:
+                seen[key] = {"sig": sig, "rows": []}
+            elif isinstance(body, bytes):
+                seen[key] = {"sig": sig, "rows": video_rows(body.decode("utf-8", "replace"))}
+            else:
+                continue
+            changed = True
+        if changed:
+            save(seen, path)
+    print(f"bill videos: {got} pages read", flush=True)
+
+
 # Floor calendars (states/floorcal.py): the Legislative Council posts each house's "Today's Calendar" for every
 # legislative day as a text PDF, listed on /assembly/69-2025/regular/calendar-reports/calendar-reports.html
 # (hr-calendar-report-35.pdf, sr-...; robots.txt is Drupal's stock file, no crawl delay): "House Calendar  Day 35 /
@@ -898,6 +960,12 @@ def main():
         except Exception as e:  # never holds North Dakota back
             print(f"fiscal notes: failed ({type(e).__name__}: {e})", flush=True)
         histories(read)
+        try:  # each bill's video page (never holds North Dakota back)
+            bill_videos(read)
+        except Refused:
+            raise
+        except Exception as e:
+            print(f"bill videos: failed ({type(e).__name__}: {e})", flush=True)
         try:  # the floor's daily calendars (never holds North Dakota back)
             for a in read[:1]:
                 calendar_reports(a, os.path.join(DATA, str(a["year"])))

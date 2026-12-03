@@ -40,6 +40,20 @@ def text(x):
     return re.sub(r"\s+", " ", x or "").strip()
 
 
+def source_checks(loaded):
+    """For test/data_check.py: every bill the bill list flags ConstitutionalAmendment that got a chapter is shown as an
+    amendment (stage 3, "const"), never as a law: one that also changes statutes is "Approved by the Governor, ...,
+    enactment subject to constitutional referendum" (HB 604 and HB 2100 of 2026 read as laws until 2026-12-03)."""
+    out = []
+    for s, recs in sorted(loaded.items()):
+        shown = {n: r for r in recs for v in r["vers"] for n in [v["p"]]}
+        bad = [number(b["BillNumber"]) for b in load(s) if b.get("ConstitutionalAmendment") and b.get("ChapterNumber")
+               and (r := shown.get(number(b["BillNumber"]))) and (r["stage"] != 3 or "const" not in r["topics"])]
+        if bad:
+            out.append(("FAIL", f"{s}: {len(bad)} constitutional amendments with a chapter not shown as going to the voters, e.g. {bad[:4]}"))
+    return out
+
+
 def load(session):
     return [b for b in json.load(open(os.path.join(P.DATA, f"legislation_{session}RS.json"))) if b["BillNumber"][:2] in ("HB", "SB")]
 
@@ -534,8 +548,11 @@ def load_session(session):
                 t = "Became law without the governor's signature"
             gov_steps.append((d, GOV_HOUSE.get(h, "G"), t.strip()))
         signed_day = veto_day = ""
-        # A constitutional amendment gets a chapter number but goes to the voters, not the governor.
-        amendment = b.get("ConstitutionalAmendment") and not status.startswith("Approved by the Governor")
+        # A constitutional amendment gets a chapter number but goes to the voters, not the governor. One that also changes
+        # statutes is signed too, its enactment still "subject to constitutional referendum" (2026-12-03: HB 604 / SB 28
+        # and HB 2100 of 2026, Questions 1 and 3 of November 2026, had read as laws).
+        amendment = b.get("ConstitutionalAmendment") and (not status.startswith("Approved by the Governor")
+                                                          or "subject to constitutional referendum" in status)
         if amendment and chapter:
             stage, chapter = 3, None
             steps.append(("", "S", "Goes to the voters at the next general election"))
@@ -717,6 +734,19 @@ def agendas(session):
     for bill, e in floor_days(session, floorcal.since(P.TIMEZONE)):
         floorcal.add(out, bill, e)
     return out
+
+
+def videos(session):
+    """Recordings of past committee meetings, from the hearing schedule's "Stream Recording" links (fetch.py's agendas(),
+    data/md/videos_<year>.json, gathered from 2026-12-03 on): bill -> [["2026-01-28", "Senate Budget and Taxation",
+    "https://mgaleg.maryland.gov/mgawebsite/Committees/Media/false?cmte=b%26t&clip=BAT_1_28_2026_meeting_1&ys=2026rs"]]."""
+    try:
+        got = json.load(open(os.path.join(P.DATA, f"videos_{session}.json")))
+    except (OSError, ValueError):
+        return {}
+    today = datetime.now(ZoneInfo(P.TIMEZONE)).date().isoformat()
+    out = {k: sorted(e for e in v if e[0] < today and str(e[2]).startswith("https://")) for k, v in got.items()}
+    return {k: v for k, v in out.items() if v}
 
 
 # Floor agendas (states/floorcal.py; fetch.py's floor_agendas(), data/md/floor_<year>.json): each bill under a committee

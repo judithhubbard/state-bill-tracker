@@ -93,3 +93,9 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   current members on the 2026 page (2026's bills keep contacts_2026.json). Emails come from Open States, which still lists
   the outgoing members on 2026-12-02: 113 of 150 have one until it catches up; phones are the caucuses' lines. No
   committees until the API names 2027's. 36 pages for members who left.
+- **Photos (2026-12-03):** the General Assembly's API gives every legislator's official portrait ("jpegDownloadLink",
+  /2027/legislators/nick_neal_1?format=jpeg: a 1800x2700 PNG as base64, about 2 MB), with the key: photos.py's
+  `in_photo()` asks for it and keeps only a 240-pixel copy (data/in/photos/, `API_PHOTOS`: never linked, since the address
+  needs the key); download.yml's photos step now has INDIANA_API_KEY. Until a member's copy is made the photo it replaced
+  stays. 95 of 150 before, 139 after one local try (40-80 copies a run; the API timed out, 504, for 11, asked again in a
+  week).

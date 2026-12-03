@@ -517,12 +517,25 @@ def agendas(session):
         data = json.load(open(os.path.join(folder(session), "agendas.json")))
     except (OSError, ValueError):
         data = {}
-    out = {k: sorted(m for m in v if m[1][:10] >= today) for k, v in data.items()}
+    out = {k: sorted((m for m in v if m[1][:10] >= today), key=lambda m: m[1]) for k, v in data.items()}
     out = {k: v for k, v in out.items() if v}
     from states import floorcal
     for bill, house, day in second_readings(session, floorcal.replay()):
         floorcal.likely(out, bill, HOUSE[house], day, floorcal.since(P.TIMEZONE))
     return out
+
+
+def videos(session):
+    """Recordings of past committee meetings (fetch.py's agendas(): each meeting's YouTube stream from the Legislature's
+    calendar, kept in <year>/videos.json from 2026-12-03 on): bill -> [["2026-02-09", "House Appropriations",
+    "https://youtube.com/live/kJqPRO14HDw?feature=share"], ...]."""
+    try:
+        data = json.load(open(os.path.join(folder(session), "videos.json")))
+    except (OSError, ValueError):
+        return {}
+    today = datetime.now(ZoneInfo(P.TIMEZONE)).date().isoformat()
+    out = {k: sorted(e for e in v if e[0] < today and str(e[2]).startswith("https://")) for k, v in data.items()}
+    return {k: v for k, v in out.items() if v}
 
 
 # Likely floor votes (states/floorcal.py's likely()): Wyoming publishes no daily floor calendar (the Legislature's

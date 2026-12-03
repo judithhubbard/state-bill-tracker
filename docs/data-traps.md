@@ -401,3 +401,35 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   test/data_check.py FAILs on an added section of a bill not yet law shown with a heading, and LOOKs at how many reuse a
   number, how many law codes read whole (FAIL under 80%) and how many amended sections have a heading (FAIL under 95%
   once the headings are downloaded).
+
+- **An amendment the Governor signs (Maryland, 2026-12-03).** A constitutional amendment that also changes statutes is
+  signed like a law, its status "Approved by the Governor, assigned a chapter number, enactment subject to constitutional
+  referendum": HB 604 / SB 28 (state employees' arbitration) and HB 2100 (election districts) of 2026, Questions 1 and 3
+  of November 2026, read as laws because states/md/convert.py took any signed bill for a law. Rule: a ConstitutionalAmendment
+  bill whose status says "subject to constitutional referendum" goes to the voters (stage 3, "const"). The converter's
+  `source_checks()` (run by test/data_check.py) FAILs on a chaptered amendment shown otherwise. Other states' sources
+  carry no such flag; where an amendment is a bill (Pennsylvania, Maryland) the converter decides it.
+- **Fiscal notes whose tables say more (or less) than they mean (2026-12-03, notes/fiscal-notes-survey.md).** A note's
+  table can read plainly and still mislead: Louisiana's HB 593 of 2026 shows $1.54 million a year, but its explanation
+  calls the cost indeterminable; Virginia's SB 757 of 2026 totals $62,709 a year, but one agency's cell is "$14,600 /mtg"
+  (per meeting, not counted); Utah's SB 187 of 2025 costs the General Fund $7,500 and other funds $51 million; North
+  Carolina's "No Fiscal Impact" is the General Fund's (HB 1123 is paid from university receipts); Texas's HTML has a soft
+  hyphen in "Two-year". Rules (each states/<st>/fiscal.py): the words around the table are read too (indeterminate,
+  unknown, could, up to, "/" cells: no headline), the fund is named where it isn't the whole state, Louisiana's figure must
+  match the note's own code line, Utah's link stands alone when most of the money is in other funds. test/data_check.py
+  (`check_fiscal()`) LOOKs at each session's linked notes and headlines and FAILs on a headline not in the panel's words
+  (fiscal_common.py's), a non-https address, or a newest session that links none when earlier ones did.
+- **"What it does" says a paragraph twice (Utah, 2026-12-03).** Utah's text is the General Description, then the
+  Highlighted Provisions' bullets, and a one-item bill's bullet is often the description again ("This bill amends the
+  formula for necessarily existent small schools funding." / "Amends the formula for ...", HB 396 of 2025; about 4% of
+  each year's bills); the description is also the record's summary, which the panel shows just above the text, so
+  HB 11 of 2026's first sentence showed twice. South Carolina's texts made from the official title said a clause once
+  for each section amended ("Removes obsolete provisions." twice, H 3021 of 2025; about 2.5%). Two paragraphs are the
+  same when they match ignoring case, punctuation and a leading "This bill" (states/lead_first.py's `para_key()`). Fixes:
+  Utah's `what_it_does()` and South Carolina's `purpose()` leave out the repeats; build_data.py's `bill_texts()` says a
+  paragraph said twice in a row once, for every state (`drop_repeats()`: only sentences, not under a heading, and not a
+  repeat further down, which long analyses rightly have: Kansas's "No other testimony was provided." for each committee,
+  Louisiana's "New law retains existing law."); the panel leaves out a paragraph that only says the summary again
+  (tracker.html's `paraKey()`). test/data_check.py FAILs when over 1% of a session's texts say a paragraph twice in a row
+  and LOOKs with examples below that (Missouri's SB 1116 of 2026 and New
+  Jersey's A5327 of 2026 in their sources).

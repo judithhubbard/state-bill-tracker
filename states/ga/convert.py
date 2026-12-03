@@ -376,6 +376,15 @@ def load_session(session):
                       "statusDesc": desc, "committee": committee if place == "committee" and stage in (0, 2) else None,
                       "actions": [[s[0], s[2]] for s in steps], "link": f"https://www.legis.ga.gov/legislation/{b['Id']}"}],
         }
+        # The money step's documents (2026-12-03, states/ga/money.py): a retirement bill with a cost has the state
+        # auditor's "Actuarial Investigation" among its documents (O.C.G.A. § 47-20-36; every retirement bill gets an
+        # "Auditor's Certification", which isn't a cost); other bills, a "Fiscal Note" (§ 28-5-42; a "Local Government
+        # Fiscal Note" is another office's and left out). {"act": 1, "note": the latest fiscal note's link}.
+        docs = [(v.get("Description") or "", v.get("Url") or "") for v in b.get("Versions") or []]
+        fiscal = {**({"act": 1} if any(re.search(r"Actuarial Investigation", d, re.I) for d, _ in docs) else {}),
+                  **next(({"note": u} for d, u in docs if re.search(r"(?<!Government )Fiscal Note\b", d) and u), {})}
+        if fiscal:
+            rec["fiscal"] = fiscal
         index[p] = len(recs)
         recs.append(rec)
         longs[p] = b.get("Summary") or ""

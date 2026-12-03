@@ -168,6 +168,19 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   TX, VA and Congress (2026-11-17): transgender 65% D, 28% R, under 1% both, 7% none; abortion 57/28/2/13; firearms
   57/30/6/7. Check a rule change with test/issues/get.py and check.py (30
   random matches and possible misses per issue; notes/issues-check.md has both checks: 26-30 of 30 right).
+- **Calendar files and hearing video (2026-12-03, approved by the owner; live the same day after a mock):** "Add to
+  calendar" after a bill's next meeting in its panel (with the room where the data gives one) downloads one event; the
+  watchlist's "Coming up: 2 committee meetings, 1 floor vote · Add to calendar" downloads every meeting still to come
+  for its bills, one event per meeting with its bills, and /your-bills/ has the same line for every state's starred bills
+  (the meetings from each bill's status row, each state's zone from the status index's "z"). One copy of the file's
+  making, `CalFile` in lists_pages/watchrules.js: in the browser, nothing sent or stored; times in the state's zone
+  (`DATA.tz`, the profile's TIMEZONE) written as UTC; no time is an all-day event; the same meeting keeps the same UID,
+  so adding a newer file updates it. Canceled meetings are already out of the agendas; floor votes only guessed
+  ("likely") aren't offered. "Livestream ↗": an agenda entry's `live` (the legislature's page for that meeting) on the
+  same line; "Video ↗" (or "Audio ↗" for a sound recording, New Jersey's most), past recordings (a converter's
+  `videos()`, column 33) in the History: on that day's committee vote or floor line, else "Taken up by the X Committee" /
+  "Debated on the House floor" (a line only for a video isn't counted in the fold's steps). No "watch" in these words:
+  the owner read "Watch" as "add to the watchlist". States and sources: notes/hearing-video-survey.md.
 - **Floor calendars, "comes up for a vote soon" (2026-11-22; more states 2026-12-02):** a bill's day on a house's floor
   calendar is an agenda entry of kind "floor" (states/floorcal.py: ["Senate floor", day, "floor"] a vote set for that day,
   "listed" on the day's calendar but may wait, "likely" a guess from the history), from each converter's `agendas()`;
@@ -419,6 +432,33 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   note names the houses in the order they passed it, and a `oneBill` state's as one bill ("The House passed the budget
   bill on Apr 9 and the Senate on Jun 11.": Ohio, Hawaii). Not yet: Utah's and Texas's fiscal
   notes (amounts) and Texas's Article IX contingency riders (notes/todo.md).
+- **Fiscal notes (2026-12-03, the owner approved them after a mock; live; notes/fiscal-notes-survey.md):** a "What it
+  costs" box under "What it does" (tracker.html's `fiscalNote()`): the note's headline where it states one plainly ("No
+  cost to the state", "Costs the state's general fund about $50,000 once, in FY2027", with its version and a tip), then
+  who wrote it and the link ("Legislative Fiscal Office · Fiscal note ›"; "Cost estimate ›" for CBO, "Staff analysis ›"
+  for Florida, "Fiscal impact statement ›" for Virginia). Each state's states/<st>/fiscal.py `notes(session)` gives
+  {bill: {u, by, c, v, t, k}} (shared wording and the GitHub reader `read_pdfs()`: states/fiscal_common.py); build_data.py
+  puts it in moneyFacts.bills[index].fn on every session's page (the shards; a past session's "more" file), never the
+  list part. Headlines: OR and WY and NM from data in hand; UT, VA (fis.py), NC, MO, LA and TX from the notes read once
+  each on GitHub by the state's fetch.py (each `fiscal.main()`, the site's crawl delay apart; data/<st>/.../
+  fiscalnotes.json). Texas's are held back by its profile.py's `FISCAL_HEADLINES = False` until 20 from the first run
+  are read (`python3 states/tx/fiscal.py --check <folder>`, notes/todo.md). FL and US are links only. Utah's money step:
+  `fn.big` (a cost of $20,000 or more to the General, Income Tax and Uniform School Funds) gives moneyAhead() a line
+  before the bill is held (what the rule allows, not a prediction). test/data_check.py's `check_fiscal()`: each
+  session's coverage (LOOK) and the headlines' words (FAIL).
+  **Pennsylvania, Illinois, Georgia (2026-12-03, notes/todo.md item 19(a); each NOTES.md "The money step"):** in each the
+  money committee's referral alone wasn't a sign of cost, so the line says what the records do show. Pennsylvania: nearly
+  every bill goes to Appropriations for a fiscal note before its final vote (House Rule 19(a), Senate Rule 12(p)(1)(ii)):
+  "It's in the House Appropriations Committee for a fiscal note before its final vote ⓘ. Of House bills sent there this way
+  in 2023–24, nearly all then passed the House." with no asks; the asks are for a bill whose official title makes an
+  appropriation of its own ("It makes an appropriation of its own ⓘ."), and the final season lists the last budgets' days
+  (all past June 30). Illinois: an appropriation bill ("$" in its short title): "Of appropriation bills in 2021–24, almost
+  none became law on their own." (the May 31 three-fifths rule in the tip), or a bill in an appropriations committee; for
+  other bills a fiscal note requested ("... requested Mar 12, 2025; none has been filed yet"); the House's ask goes to the
+  Speaker (several appropriations committees). Georgia: the Appropriations Committees take only the budget bills, so the
+  bill's documents: a retirement bill's actuarial investigation ("By law it takes effect only if its cost is funded at the
+  same time", O.C.G.A. § 47-20-50; asks), or its fiscal note, linked (no asks). fundStep()'s new hooks: `final` may be a
+  function of the year, `withinSession` (Illinois: no asks about a budget proposed after the General Assembly ends).
 - **Acting on omnibus bills (2026-11-30, the owner):** where bills become law inside a committee's omnibus bill, the panel
   says so and asks for it, for both sides. Measured from laws only (build_data.py's `omnibus_comms()`, in the stats part as
   `insights.omnibus`): a committee counts when 5 or more bills waiting in it became law inside a law that went through it in

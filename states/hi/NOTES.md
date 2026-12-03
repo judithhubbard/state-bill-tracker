@@ -204,3 +204,9 @@ Record any answer in notes/data-requests.md.
   is still a Republican here (he left the party November 6, per Hawaii Public Radio; no official list read here gives
   party). House District 43's Republican primary tied (842 each); both were on the general ballot without a party and
   Kanani Souza won: his party is the primary's.
+- **Photos (2026-12-03):** the Legislature's list of legislators on data.capitol.hawaii.gov (the mirror its IT asked
+  programs to use; www.capitol.hawaii.gov answers them with Cloudflare's block), one page with each member's photo, name
+  and district (photos.py's `hi_legislators()`, weekly). It is the 33rd Legislature's until January, so a seat's photo is
+  used only for the member of that name (H:18's is Joe Gedeon's, not Jaime Wataru's). 66 of 76 before, 69 after (Miyake,
+  Iwamoto, Hartsfield); the 7 left are new members with no page yet (Wataru, Turbin, Ross, Aiu, Rosenlee, Nakamatsu,
+  Bass) and none on Wikidata or Commons: they come when the list shows the 34th.

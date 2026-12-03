@@ -809,7 +809,9 @@ def agendas(session):
             c = names.get(m.get("MeetingSponsor"))
             if not h or not c:
                 continue
-            entry = [f"{h} {c}", f"{m['MeetingDate']}T{(m.get('MeetingTime') or '00:00:00')[:8]}"]
+            # (Its room, "BELTZ 105 (TSBldg)", for calendar files.)
+            room = re.sub(r"\s+", " ", m.get("Location") or "").strip()
+            entry = [f"{h} {c}", f"{m['MeetingDate']}T{(m.get('MeetingTime') or '00:00:00')[:8]}"] + ([{"room": room}] if room else [])
             if entry not in out.setdefault(p, []):
                 out[p].append(entry)
     from states import floorcal
@@ -817,6 +819,35 @@ def agendas(session):
     for p, lines in floor_lines(session).items():
         floorcal.named(out, p, lines, since, cut)
     return out
+
+
+def videos(session):
+    """The bill's past committee meetings that have video, from each bill's AllMeetings (read with the bill): BASIS's own
+    page for that meeting (its Url), where the Legislature's flag says it has video (HasVideo) and the meeting took the
+    bill up ("Heard & Held", "Moved HB 33 Out of Committee", testimony): bill -> [["2026-03-27", "Senate Labor and
+    Commerce", "https://www.akleg.gov/basis/Meeting/Detail?Meeting=SL%26C%202026-03-27%2013:30:00"], ...]. (2025-26: 2,308 for
+    509 bills; 2023-24: 2,128. Not seen from here: akleg.gov's pages answer bots with a challenge, so
+    the page's video is the flag's word; notes/hearing-video-survey.md.)"""
+    names = committees(session)
+    today = date.today().isoformat()
+    out = {}
+    for f in glob.glob(os.path.join(folder(session), "bills", "*.json")):
+        b = json.load(open(f))
+        p = number(b)
+        if not p:
+            continue
+        for m in b.get("AllMeetings") or []:
+            d, u = m.get("MeetingDate") or "", m.get("Url") or ""
+            h, c = HOUSE.get(m.get("Chamber")), names.get(m.get("MeetingSponsor"))
+            if (not m.get("HasVideo") or m.get("MeetingCanceled") or not d or d >= today or not h or not c
+                    or not re.match(r"https?://www\.akleg\.gov/basis/Meeting/Detail\?", u)
+                    or not re.search(r"Heard &|Moved .* Out of Committee|Testimony", m.get("BillChangeText") or "")
+                    or re.search(r"Not Heard|Cancel", m.get("BillChangeText") or "", re.I)):
+                continue
+            entry = [d, f"{h} {c}", re.sub(r"^http:", "https:", u).replace(" ", "%20")]
+            if entry not in out.setdefault(p, []):
+                out[p].append(entry)
+    return {k: sorted(v) for k, v in out.items() if v}
 
 
 # Floor calendars (states/floorcal.py): the journal's lines name the calendar a bill is set on: "ADVANCED TO THIRD READING

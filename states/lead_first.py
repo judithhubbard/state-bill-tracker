@@ -143,3 +143,42 @@ def repeats(label, *shown):
         if any(have[i:i + len(w)] == w for i in range(len(have) - len(w) + 1)):
             return True
     return False
+
+
+# A paragraph said again (2026-12-03, Utah's HB 396 of 2025: the General Description "This bill amends the formula for
+# necessarily existent small schools funding.", then the one Highlighted Provision "Amends the formula for ..."). Two
+# paragraphs are the same when they match ignoring case, punctuation and a leading "This bill" ("This act would", "The
+# bill:"). Short ones (a list's "None.", "Repealed.") are left alone. tracker.html's paraKey() does the same in the
+# panel, where the summary is shown above the text; test/data_check.py counts texts that still repeat one.
+_LEADIN = re.compile(r"^(?:this|the) (?:bill|act|measure|joint resolution|resolution|legislation)(?: would)? ")
+
+
+def para_key(p):
+    """A paragraph's words for comparing (lowercase, no punctuation, no leading "This bill"); "" when too short to count."""
+    k = re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]+", " ", (p or "").lower())).strip()
+    k = _LEADIN.sub("", k)
+    return k if len(k) >= 20 else ""
+
+
+def drop_repeats(paras, *shown):
+    """The paragraphs without those that say again what the one just before (blank lines skipped) or a text in shown
+    (the summary shown above) says. A repeat further down is kept: a long analysis can rightly say "No other testimony
+    was provided." for each committee (Kansas), "New law retains existing law." after each part of existing law
+    (Louisiana) or "This act shall apply to plans ... on or after January 1, 2027." for each part (Missouri). Only
+    sentences count, and not one right under a heading (a line without end punctuation): table cells (Washington's and
+    Minnesota's tables) and two parts that do the same ("PART D / This Part makes appropriations ...", Maine) are left
+    alone."""
+    fixed, out, last, head = {para_key(t) for t in shown} - {""}, [], None, False
+    for p in paras:
+        if not p.strip():
+            out.append(p)
+            continue
+        k = para_key(p) if SENTENCE_END.search(p.strip()) else ""
+        if k and not head and (k in fixed or k == last):
+            continue
+        last, head = k, not SENTENCE_END.search(p.strip())
+        out.append(p)
+    return out
+
+
+SENTENCE_END = re.compile(r"[.:;?!)\"”\]…]$")

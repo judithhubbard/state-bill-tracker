@@ -579,6 +579,27 @@ def twins(session, recs, index, docs):
     return TW.same_words("ma", session, recs, index, texts, check=lambda h, s: same_text(leads[h], leads[s]))
 
 
+def videos(session):
+    """Recordings of past hearings: the hearings fetch.py's hearing_videos() found a recording on (data/ma/hearings.json's
+    "v", from 2026-12-03 on), linked to the hearing's own page, which plays it: bill -> [["2026-05-11", "Joint Aging and
+    Independence", "https://malegislature.gov/Events/Hearings/Detail/5686"], ...]."""
+    try:
+        have = json.load(open(os.path.join(P.DATA, "hearings.json"))).get("hearings") or {}
+    except (OSError, ValueError):
+        return {}
+    today = datetime.now(ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d")
+    out = {}
+    for k, v in have.items():
+        day = (v.get("d") or "")[:10]
+        if not v.get("v") or not v.get("gc") or 1637 + 2 * int(v["gc"]) != session or not day or day >= today:
+            continue
+        for b in v.get("b") or []:
+            e = [day, v["n"], f"https://malegislature.gov/Events/Hearings/Detail/{k}"]
+            if e not in out.setdefault(b, []):
+                out[b].append(e)
+    return {k: sorted(v) for k, v in out.items() if v}
+
+
 def agendas(session):
     """The saved agendas' meetings from today on (local time): a meeting already held drops out at the next build, not
     only when the next download rewrites the file."""

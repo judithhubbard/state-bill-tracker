@@ -120,3 +120,14 @@ yet. Record any answer's terms here and in notes/data-requests.md before changin
   the last contacts file through states/seated.py's merge(): returning members keep their LegiScan id, email, Capitol
   phone and office; new members have a name, seat and party only (no allowed source has more). When Open States (or
   LegiScan's 2027 people) list the new General Assembly, `build()` takes over again by itself.
+
+- **Voters' results, November 2026 (2026-12-03):** three amendments passed a second time by two-thirds in 2025 (SJR 1
+  / HJR 2, no state property tax; SJR 9 / HJR 48, crime victims' rights; SJR 25 / HJR 49, bail; first passed in 2023 as
+  HJR 81, HJR 94 and SJR 919) went to the November 3, 2026 ballot, all reported approved (unofficial). No result
+  entered yet: no certified canvass found on 2026-12-03, and sos.tn.gov and tnelectionresults.com refuse automated
+  reading (CloudFront 403). Tennessee's amendments need a majority of the votes cast for governor, so the certified
+  figures (the State Election Commission's certification and the Governor's count of the amendment votes, due in
+  December 2026) are needed, not only yes against no; enter them under the 2025 records ("2025:SJR1", "2025:SJR9",
+  "2025:SJR25") from an official copy read by hand or another official source. 2025's SJR 551 (judicial election day),
+  SJR 618 and SJR 624 are first passages (or first passages again): the voters decide in 2030 at the earliest. The
+  2022 ballot's four amendments came from sessions the site doesn't show.

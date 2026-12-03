@@ -146,3 +146,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   `merge()`; 88 of 105), the 17 new members a name, seat and party only. members() still reads the old addresses (the
   2026 contacts and committees); point it at the new pages once a member page's format is seen (they couldn't be read
   from here).
+- **Photos (2026-12-03):** the House and Senate membership pages already list the members elected in November, each card
+  with its photo (/wp-content/uploads/sessioninfo/2027/directory/Moyle43.jpg), name, district and seat: photos.py's
+  `id_membership()` (weekly), used only for the member of that name ("Debra Geyer" and "Nathan Roberts" on the cards: the
+  nickname list now knows Debbie and Nate). 84 of 105 before, 105 of 105 after.

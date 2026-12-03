@@ -189,6 +189,13 @@ if __name__ == "__main__":
             texts.main(CURRENT + 2)
         except Exception as e:  # never holds the run back
             print(f"texts {CURRENT + 2}: failed ({type(e).__name__}: {e})")
+    from states.tx import fiscal  # the LBB's fiscal notes' headlines (2026-12-03): each bill's newest note, read once
+    for year in (CURRENT + 2, CURRENT):
+        if os.path.isdir(os.path.join(P.DATA, P.code_of(year), "billhistory")):
+            try:
+                fiscal.main(year, minutes=6)
+            except Exception as e:  # never holds the run back
+                print(f"fiscal notes {year}: failed ({type(e).__name__}: {e})")
     for year in range(CURRENT - 2, FIRST - 1, -2):  # earlier sessions: a few minutes a run until each is read
         if os.path.isdir(os.path.join(P.DATA, P.code_of(year), "billhistory")):
             try:

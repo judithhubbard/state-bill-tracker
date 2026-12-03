@@ -980,7 +980,9 @@ def house_meetings(page):
 
 def senate_meetings(events):
     """The Senate's schedule API (/api/schedule/range/<from>/<to>: its committees and the commissions it lists) ->
-    [(name, "2027-01-20T08:30:00", [bill keys])], canceled ones left out."""
+    [(name, "2027-01-20T08:30:00", [bill keys], {"live": the hearing's live page, "video": its YouTube recording})],
+    canceled ones left out. (`live_video_link`, https://www.senate.mn/schedule/live/19743/20260310, and the YouTube id in
+    `streaming[].pivot.url`; not `video_link`, a generic search. 2026-12-03: the bills' "Livestream" and "Video" links.)"""
     out = []
     for e in events or []:
         if not isinstance(e, dict) or not e.get("hearing_date"):
@@ -999,7 +1001,19 @@ def senate_meetings(events):
             m = re.match(r"([HS])\.?\s*F\.?$", (a.get("bill_type") or "").strip())
             if m and str(a.get("bill_number") or "").strip().isdigit():
                 bills.append(bill_key(m.group(1), a["bill_number"], special))
-        out.append((name, f"{e['hearing_date']}T{clock(e.get('hearing_time'))}", list(dict.fromkeys(bills))))
+        media = {}
+        live = str(e.get("live_video_link") or "")
+        if re.match(r"https://\S+$", live):
+            media["live"] = live
+        for s in e.get("streaming") or []:
+            u = str(((s or {}).get("pivot") or {}).get("url") or "").strip() if isinstance(s, dict) else ""
+            if re.fullmatch(r"[\w-]{11}", u):
+                media["video"] = f"https://www.youtube.com/watch?v={u}"
+            elif re.match(r"https://(?:www\.)?(?:youtube\.com|youtu\.be)/\S+$", u):
+                media["video"] = u
+            if "video" in media:
+                break
+        out.append((name, f"{e['hearing_date']}T{clock(e.get('hearing_time'))}", list(dict.fromkeys(bills)), media))
     return out
 
 
@@ -1050,7 +1064,9 @@ def agendas(folder):
     """Bills on the House's and Senate's posted committee meetings, yesterday to three weeks ahead, into
     <folder>/agendas.json: {"HF743": [["House Commerce Finance and Policy", "2026-03-10T08:15:00"], ...]}. Two
     requests (the House's schedule page, the Senate's schedule API). A house whose schedule can't be read keeps its
-    part of the last file."""
+    part of the last file. A Senate hearing's live page goes with it ({"live": ...}); a past one's recording (yesterday's,
+    in the range) is added to <folder>/videos.json: bill -> [["2026-03-10", "Senate Judiciary and Public Safety",
+    "https://www.youtube.com/watch?v=..."]] (convert.videos())."""
     path = os.path.join(folder, "agendas.json")
     lo, hi = (TODAY - timedelta(days=1)).isoformat(), (TODAY + timedelta(days=AGENDA_DAYS)).isoformat()
     last = load(path, {}) or {}
@@ -1071,6 +1087,8 @@ def agendas(folder):
         print("agendas: neither schedule could be read; kept the last copy", flush=True)
         return
     out, n = {}, 0
+    vpath = os.path.join(folder, "videos.json")
+    vids = load(vpath, {}) or {}
     for house in ("H", "S"):
         if not ok.get(house):  # keep that house's entries from the last file
             for bill, entries in last.items():
@@ -1078,13 +1096,17 @@ def agendas(folder):
                     if x[0].startswith("House" if house == "H" else "Senate") and x[1][:10] >= lo:
                         out.setdefault(bill, []).append(x)
             continue
-        for name, when, bills in meets[house]:
+        for name, when, bills, *media in meets[house]:
             if not lo <= when[:10] <= hi:
                 continue
             n += 1
+            media = media[0] if media else {}
             for b in bills:
-                if [name, when] not in out.setdefault(b, []):
-                    out[b].append([name, when])
+                if not any(x[:2] == [name, when] for x in out.setdefault(b, [])):
+                    out[b].append([name, when] + ([{"live": media["live"]}] if media.get("live") else []))
+                if media.get("video") and when[:10] < TODAY.isoformat() and [when[:10], name, media["video"]] not in vids.setdefault(b, []):
+                    vids[b].append([when[:10], name, media["video"]])
+    save(vids, vpath)
     for entries in out.values():
         entries.sort(key=lambda x: x[1])
     save(out, path)

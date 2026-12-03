@@ -115,3 +115,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   and are to pass by the 80th (40th and 50th in 60 days). Funding asks (`STATE.fundCal`): the governor's budget on or before
   January 15 of odd years (Neb. Rev. Stat. 81-125), then the Appropriations Committee's chair and your senator, until the
   mainline budget bill passes (money.py's budget(): LB 814 May 18, 2023, LB 261 May 15, 2025, LB 1071 April 1, 2026).
+
+**Hearing video (2026-12-03; notes/hearing-video-survey.md):** fetch.py's videos() reads each bill's get_video.php list when its page changed (crawl delay): hearings by committee, floor sessions (whole sessions, kept when the day has one).

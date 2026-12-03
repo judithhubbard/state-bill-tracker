@@ -1050,6 +1050,12 @@ def main():
         t.join()
     if not ONLY and not out_of_time():
         agendas()
+    if not ONLY and not out_of_time():
+        try:  # the fiscal notes' headlines (states/mo/fiscal.py, 2026-12-03): after the House's own requests, 20 s apart
+            from states.mo import fiscal
+            fiscal.main(max(years), minutes=8)
+        except Exception as e:  # never holds the run back
+            log(f"fiscal notes: failed ({type(e).__name__}: {e})")
     missing = never_downloaded(years)
     read = ", ".join(f"{v} {k}" for k, v in sorted(STATS.items()) if not k.startswith("http"))
     log(f"run: {STATS[HOUSE]} House and {STATS[SENATE]} Senate requests"

@@ -135,3 +135,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 
 - SB 68 of 2026 (Act 38) goes to the April 17, 2027 statewide election (the Act's text); the profile's ballotLine() said
   it had gone once the session ended. ballot_results.json's "scheduled" entry gives the day until the Act texts are read.
+
+**Hearing video (2026-12-03; notes/hearing-video-survey.md):** fetch.py keeps each history row's video links (a fifth cell): a committee's hearing ("APP 4/13 Video", on the referral row) and the day's floor session (only for a roll call on the bill, one-part videos). Bills read before 2026-12-03 have none until read again.

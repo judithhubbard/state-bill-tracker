@@ -1225,6 +1225,10 @@ textarea.ta-fld { resize: vertical; min-height: 4.6em; }
 .whatbox .wb-body p { margin: 0 0 8px; }
 .whatbox .wb-body.clamp { max-height: 7.8em; overflow: hidden; -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
 .whatbox .wb-more { font-size: 14px; }
+/* The fiscal note (fiscalNote()): its headline, then who wrote it and the link, quieter. */
+.fnbox .fn-c { margin: 0 0 2px; }
+.fnbox .fn-v { color: var(--ink-2); font-size: 14px; }
+.fnbox .fn-s { margin: 0; font-size: 13.5px; color: var(--ink-2); }
 details.pfold { border-top: 1px solid var(--rule); max-width: 78ch; }
 details.pfold { border-bottom: 1px solid var(--rule); }
 details.pfold > summary { cursor: pointer; padding: 7px 0 7px 16px; margin: 0; font-size: 15px; list-style: none; position: relative; }
@@ -1385,6 +1389,12 @@ details.morefilters #moreCount { margin-left: 6px; color: var(--gold); text-tran
 :root .next > :is(h2, h3, h4, h5, h6) { margin: 0; font: 600 12px var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
 .next p { margin: 0; }
 .next .when { font-weight: 600; }
+/* After a meeting's line: its room, "Add to calendar", "Livestream ↗": quieter than the line. */
+.mact { font-weight: 400; font-size: 13px; color: var(--ink-2); }
+.mact .linkish, .mact a { color: var(--navy); }
+.wcal { margin: 0; font-size: 13.5px; color: var(--ink-2); }
+.wcal .linkish { font-size: inherit; }
+.mact .wlsep, .wcal .wlsep { color: var(--ink-2); margin: 0 2px; }
 /* The column never grows past the panel (a long menu of towns once made it 404px wide on a 375px phone). */
 .next { grid-template-columns: minmax(0, 1fr); }
 .next select { max-width: 100%; }
@@ -3984,6 +3994,11 @@ function moneyAhead(b, inComm) {
       likely = true;
       const late = h?.[1] >= 40 && h[2] / h[1] >= 0.6 ? ", most in the session's last three days" : "";
       lines.push(`It's held as a fiscal note bill${TIPI("Its fiscal note shows a cost of $20,000 or more to the state’s General Fund, Income Tax Fund or Uniform School Fund, so the other house holds it (the House in its Rules Committee, the Senate on a table) until the session’s last days, when legislators rank these bills and the budget’s final decisions are made. By noon on the 44th day each must be passed or defeated (Joint Rule 4-4-101).")}, waiting for the final budget decisions.${h?.[0] >= 40 ? ` Of bills held this way in ${yearsSpan(R.years[0], R.years[1])}, ${tenths(h[1] / h[0])} became law${late}.` : ""}`);
+    } else if (M.fn?.big && b.stage <= 2) {
+      // Before it's held: its newest fiscal note shows a cost of $20,000 or more to those funds (states/ut/fiscal.py,
+      // 2026-12-03). Not a prediction: in 2025 about 4 in 10 such bills were held (some passed
+      // the other house "under suspension"), so the line says what the rule allows.
+      lines.push(`Its fiscal note shows a cost of $20,000 or more to the state’s general and education funds, so once it passes its own house, the other house can hold it until the session’s last days, when the final budget decisions are made${TIPI("Joint Rule 4-4-101: the other house holds a “fiscal note bill” (the House in its Rules Committee, the Senate on a table) until legislators rank these bills and the budget’s final decisions are made. By noon on the 44th day each must be passed or defeated.")}.`);
     }
   } else if (code === "wi") {
     // Wisconsin (states/wi/money.py, 2026-12-03): a bill in the Joint Committee on Finance (s. 13.093(1): bills that
@@ -4004,6 +4019,57 @@ function moneyAhead(b, inComm) {
       likely = true;
       lines.push(`Of bills sent to the ${HOUSE[h]} Finance Committee in ${yearsSpan(R.years[0], R.years[1])}, ${tenths(x[1] / x[0])} became law${TIPI("Each house’s Finance Committee writes its version of the two-year budget and weighs bills that spend money. The governor’s budget bill starts in the House in February (by March 15 in a new governor’s first year); the House passes its version in April, the Senate in June, and a conference committee settles it by June 30.")}.`);
     }
+  } else if (code === "pa") {
+    // Pennsylvania (states/pa/money.py, 2026-12-03): before its final vote nearly every bill goes to the Appropriations
+    // Committee for a fiscal note (House Rule 19(a), Senate Rule 12(p)(1)(ii)), so being there says nothing about cost: the
+    // line says what the step is and how many bills sent there then passed that house. The funding asks are for a bill whose
+    // official title makes an appropriation of its own (moneyOf(b).o). The version's status says which house's committee
+    // ("Passed the House": the Senate's).
+    const v = b.vers.find((x) => x.committee && commKey(x.committee) === "appropriations");
+    const st = v?.statusDesc || "", h0 = !v ? null : /senate committee|passed the house/i.test(st) ? "S" : /house committee|passed the senate/i.test(st) ? "H" : null;
+    // (Sent there after another committee reported it, in this house's part of the history: the fiscal note step. A bill
+    // first referred to Appropriations, HB 229 of 2025, is there as in any committee.)
+    const acts = v?.actions || [], ap = acts.map(([, t]) => t).lastIndexOf("REFERRED TO APPROPRIATIONS");
+    const from = Math.max(-1, ...acts.slice(0, Math.max(ap, 0)).map(([d, t], i) => (!d && /^In the (?:Senate|House) \[/.test(t || "") ? i : -1)));
+    const h = h0 && ap > 0 && acts.slice(from + 1, ap).some(([, t]) => /^REFERRED TO (?!APPROPRIATIONS$)/.test(t || "")) ? h0 : null;
+    const x = h && R.sent?.[h];
+    // (Nearly every bill goes to Appropriations, so being there isn't a sign of cost: the funding asks only for a bill that
+    // makes an appropriation of its own.)
+    likely = !!M.o;
+    // (Two lines at most: the appropriation is said only when the committee line isn't.)
+    if (M.o && !(x?.[0] >= 40)) {
+      lines.push(`It makes an appropriation of its own${TIPI("Its official title ends “and making an appropriation”: the bill itself would set aside state money. The governor proposes each year’s budget in February; it’s due by June 30, when the fiscal year starts.")}.`);
+    }
+    if (x?.[0] >= 40) {
+      const rule = h === "S" ? "Senate Rule 12(p)(1)(ii): a bill that may cost the state or local governments money, or lose revenue, can’t be taken up for its final vote until it has gone to the Appropriations Committee and has a fiscal note."
+        : "House Rule 19(a): a bill that may cost the state or local governments money, or lose revenue, can’t get its final vote until the Appropriations Committee has written a fiscal note on it. After second consideration the committee may weigh only its cost, not its merits.";
+      lines.push(`It's in the ${HOUSE[h]} Appropriations Committee for a fiscal note before its final vote${TIPI(rule)}. Of ${HOUSE[h]} bills sent there this way in ${yearsSpan(R.years[0], R.years[1])}, ${tenths(x[1] / x[0])} then passed the ${HOUSE[h]}.`);
+    }
+  } else if (code === "il") {
+    // Illinois (states/il/money.py, 2026-12-03): an appropriation bill ("$" in its short title: moneyOf(b).ap; not .d, New
+    // York's budget prints), or a bill in an appropriations committee, and what became of such bills in the finished General
+    // Assemblies; a fiscal note requested (moneyOf(b).f: [requested, filed]).
+    const yrs = yearsSpan(R.years?.[0], R.years?.[1]), own = R.own;
+    const v = b.vers.find((x) => x.committee && /^Appropriations/.test(x.committee) && /committee/i.test(x.statusDesc || ""));
+    const h = v ? (/senate/i.test(v.statusDesc) ? "S" : "H") : null, x = h && R.comm?.[h];
+    const tip = "The General Assembly passes the state’s spending in a few large budget bills, usually by May 31: a bill passed after May 31 can’t take effect until the next June 1 unless three-fifths of each house vote for an earlier date (Ill. Const. art. IV, sec. 10).";
+    if (M.ap && own?.[0] >= 40) {
+      likely = true;
+      lines.push(`It's an appropriation bill${TIPI(`Its short title starts with “$”: it only sets aside money. ${tip}`)}. Of appropriation bills in ${yrs}, ${tenths(own[1] / own[0])} became law on their own.`);
+    } else if (x?.[0] >= 40) {
+      likely = true;
+      lines.push(`Of bills sent to the ${HOUSE[h]}'s appropriations committees in ${yrs}, ${tenths(x[1] / x[0])} became law${TIPI(tip)}.`);
+    }
+    if (M.f && !likely) lines.push(`A fiscal note on its cost was requested ${fmtDate(M.f[0])}${M.f[1] ? ` and filed ${fmtDate(M.f[1])}` : "; none has been filed yet"}${TIPI("Under the Fiscal Note Act, a bill that changes the state’s spending or revenue, or local governments’ or schools’, needs a note estimating the change before its second reading in its first house; members may request one (25 ILCS 50/1).")}.`);
+  } else if (code === "ga") {
+    // Georgia (states/ga/money.py, 2026-12-03): the Appropriations Committees take only the budget bills, so the documents
+    // say what the records can: a retirement bill's actuarial investigation (moneyOf(b).act), and a fiscal note (.n, its link).
+    // (The budget bills themselves, in Appropriations, get no asks.)
+    likely = !!M.act;
+    if (M.act) {
+      lines.push(`It's a retirement bill with a cost: the state auditor's actuarial investigation of it is among its documents. By law it takes effect only if its cost is funded at the same time${TIPI("A retirement bill that would cost a public retirement system money gets an actuarial investigation from the state auditor, printed with the bill (O.C.G.A. § 47-20-36). It takes effect only if it’s funded at the same time: for a system the state pays into, the first year’s budget must include the amount the investigation found; otherwise the law is void (§ 47-20-50).")}.`);
+    }
+    if (M.n && !M.act) lines.push(`<a href="${esc(M.n)}" target="_blank" rel="noopener" data-out="fiscal-note">Its fiscal note</a>, from the state auditor and the Office of Planning and Budget, estimates what it would do to the state's revenue or spending${TIPI("A bill with a significant effect on the state’s revenue or spending gets a fiscal note, which must give a dollar estimate and not comment on the bill’s merits (O.C.G.A. § 28-5-42).")}.`);
   }
   if (!lines.length && !likely) return null;
   return { html: lines.map((l) => `<p class="m">${l}</p>`).join(""), likely, has, comms };
@@ -4025,6 +4091,11 @@ function fundStep(b, opp, ah) {
   const early = !C.sameSession && t.slice(5) >= (C.prepFrom || "10-01");
   const by = early ? y + 1 : y, f = F[by] || {};
   if (C.oddYears && by % 2 === 0) return null;
+  // (A budget each year but a two-year session that ends in January, Illinois's: next year's budget, proposed after this
+  // session has ended, is a new session's: STATE.fundCal.withinSession.)
+  if (C.withinSession && C.govDue && STATE.sessionEnds && C.govDue(by) > STATE.sessionEnds(DATA.session)) return null;
+  // (The final budget's note may depend on the year: Pennsylvania's lists the last budgets' days.)
+  const fin = typeof C.final === "function" ? C.final(by) : C.final;
   // (When the governor's budget comes out, in words: a state where it differs by year, Oregon's and Nebraska's, gives a
   // function; "" says nothing about it.)
   const gw = typeof C.govWhen === "function" ? C.govWhen(by) : C.govWhen || "before the session";
@@ -4052,7 +4123,7 @@ function fundStep(b, opp, ah) {
     ] };
   }
   // (Nevada's budget bills pass both houses in its last days: STATE.fundCal.oneBill "end", its own line.)
-  if (done.length && C.oneBill === "end") return { season: "final", note: C.final, rows: [
+  if (done.length && C.oneBill === "end") return { season: "final", note: fin, rows: [
     ...chairs("include money for it in the budget", "leave it out of the budget", (h) => `Chairs the ${HOUSE[h]} ${moneyComm(h)} Committee.`),
     { who: "reps", k: "f:reps", ask: ["urge the money committees to include money for it", "urge the money committees to leave it out"], role: "Represent you." },
   ] };
@@ -4061,7 +4132,7 @@ function fundStep(b, opp, ah) {
     // (One budget bill from house to house, Ohio's and Hawaii's: "The House passed the budget bill on April 9 and the
     // Senate on June 11.")
     const one = C.oneBill && done.length > 1 ? `The ${HOUSE[done[0]]} passed the budget bill ${said[0].replace(/^the \S+ /, "")} and ${said[1]}.` : "";
-    const note = `${one || `${andList(said).replace(/^t/, "T")} passed ${done.length > 1 ? "their budgets" : "its budget"}.`} ${C.final || "The two houses settle the final budget before the session ends."}`;
+    const note = `${one || `${andList(said).replace(/^t/, "T")} passed ${done.length > 1 ? "their budgets" : "its budget"}.`} ${fin || "The two houses settle the final budget before the session ends."}`;
     return { season: "final", note, rows: [
       ...chairs((h) => (has.includes(h) ? "keep the money for it in the final budget" : "include money for it in the final budget"), "leave it out of the final budget", C.finalRole || ((h) => `Leads the ${HOUSE[h]}'s side of the final budget.`)),
       { who: "reps", k: "f:reps", ask: C.finalReps || ["urge the budget negotiators to include money for it", "urge the budget negotiators to leave it out"], role: "Represent you." },
@@ -5301,9 +5372,13 @@ function nextSteps(b, bare = false) {
   if (head) what = what.replace(/^<p class="when">Next:.*?<\/p>/, "");
   const meet = nextDate(b);
   // (A floor day's date is in the head, and in the ask on your legislators' lines: floorAsk().)
-  if (meet?.kind === "floor") {}
-  else if (meet?.kind === "meets") what += `<p class="when">The ${esc(meetComm(meet))} meets ${meetWhen(meet)}; this bill could come up.</p>`;
-  else if (meet && !(R.now?.step === "comm" && head.includes(" · "))) what += `<p class="when">${meetHead(meet)}: ${esc(meetComm(meet))}, ${fmtMeet(meet.when, true)}.</p>`;
+  // (Its room, "Add to calendar" and "Livestream ↗" after the line, or on a line of their own when the date is
+  // in the head.)
+  const acts = meetActs(b, meet);
+  if (meet?.kind === "floor") { if (acts) what += `<p class="when">${acts}</p>`; }
+  else if (meet?.kind === "meets") what += `<p class="when">The ${esc(meetComm(meet))} meets ${meetWhen(meet)}; this bill could come up.${acts ? ` ${acts}` : ""}</p>`;
+  else if (meet && !(R.now?.step === "comm" && head.includes(" · "))) what += `<p class="when">${meetHead(meet)}: ${esc(meetComm(meet))}, ${fmtMeet(meet.when, true)}.${acts ? ` ${acts}` : ""}</p>`;
+  else if (acts) what += `<p class="when">${acts}</p>`;
   // Its text replaced by the other house, now back for a vote on it (b.rewrite): what the Rules Committee's meeting is for,
   // when that's the meeting, and what each answer leads to.
   if (plan.actionable && R.now?.step === "agree" && b.rewrite && !R.now.conf) {
@@ -6692,10 +6767,25 @@ function historyBlock(b) {
     const words = voicePass(b, x.house, x.d);
     if (words) x.html += ` <span class="tally">· ${esc(words)}</span>`;
   }
+  // Recordings of its hearings: "Video ↗" on that day's line for the committee, else a line of its own (marked
+  // as video-only, which the fold's step count leaves out: histHint()).
+  // A floor debate's ("House floor": Utah's) goes on that day's floor line of that house, else "Debated on the House floor".
+  for (const v of b.videos || []) {
+    if (/ floor$/.test(v.committee)) {
+      const h = floorCode(v), on = items.find((x) => x.d === v.day && x.house === h && !x.video) || items.find((x) => x.d === v.day && x.rank === 2 && x.html.includes(floorHouse(v)) && !x.video);
+      if (on) { on.video = true; on.html += ` <span class="tally">· ${videoLink(v.url, v.audio ? "Audio" : "Video")}</span>`; }
+      else items.push({ d: v.day, html: `Debated on the ${esc(UNI ? "" : `${floorHouse(v)} `)}floor <span class="tally">· ${videoLink(v.url, v.audio ? "Audio" : "Video")}</span>`, rank: 2, seq: 900, video: true, only: true });
+      continue;
+    }
+    const name = v.committee.replace(/^(?:Senate|House|Assembly|Joint)\s+/i, "").toLowerCase();
+    const same = items.find((x) => x.d === v.day && x.rank === 1 && x.html.toLowerCase().includes(name) && !x.video);
+    if (same) { same.video = true; same.html += ` <span class="tally">· ${videoLink(v.url, v.audio ? "Audio" : "Video")}</span>`; continue; }
+    items.push({ d: v.day, html: `Taken up by the ${esc(meetComm(v))} <span class="tally">· ${videoLink(v.url, v.audio ? "Audio" : "Video")}</span>`, rank: 1, seq: 900, video: true, only: true });
+  }
   items.sort((x, y) => x.d.localeCompare(y.d) || x.rank - y.rank || x.seq - y.seq);
   if (DATA.current && b.stage === 4 && b.due) items.push({ d: b.due, html: esc(STATE.dueLabel(b.due)), est: true });
   return `<div class="keydates votes history"><h4>History</h4><ol>${items.map((x) =>
-    `<li><time>${fmtDate(x.d)}</time><span${x.est ? ' class="est"' : ""}>${x.html}</span></li>`).join("")}</ol></div>`;
+    `<li${x.only ? " data-v" : ""}><time>${fmtDate(x.d)}</time><span${x.est ? ' class="est"' : ""}>${x.html}</span></li>`).join("")}</ol></div>`;
 }
 
 const earlierSessions = (b) => new Set(b.earlier.map((e) => e[0])).size;
@@ -6762,10 +6852,18 @@ function paras(t) {
   return out.join("");
 }
 // head: with its own "What it does" heading (false: under the summary's, in the same section).
+// A paragraph's words for comparing: lowercase, no punctuation, no leading "This bill" ("" when under 20 characters);
+// states/lead_first.py's para_key(), the same rule.
+const paraKey = (p) => { const k = p.toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim()
+  .replace(/^(?:this|the) (?:bill|act|measure|joint resolution|resolution|legislation)(?: would)? /, ""); return k.length >= 20 ? k : ""; };
 function whatItDoesHtml(b, head = true) {
   const t = billTextOf(b)?.[baseNum(b.nums[0])];
   if (!t) return "";
-  const [stmt, comm, when, commText, cost, label, parts] = t;
+  const [full, comm, when, commText, cost, label, parts] = t;
+  // Under the summary (head false), a paragraph that only says the summary again is left out (2026-12-03, Utah's
+  // General Description is both: HB 11 of 2026). Its source line stays.
+  const sumKey = head ? "" : paraKey(b.summary || "");
+  const stmt = sumKey ? full.split("\n").filter((p) => paraKey(p) !== sumKey).join("\n") : full;
   // A long statement shows its first paragraph, the rest folded.
   const ps = stmt.split("\n").filter((p) => p.trim());
   // (The first paragraph, and its list when it leads into one.)
@@ -6784,9 +6882,9 @@ function whatItDoesHtml(b, head = true) {
       `<li>${g.items.map(([id, name]) => `<a href="${esc(top)}issues/${esc(id)}/">${esc(name)}</a>`).join(" · ")}: ${esc(g.sec)}</li>`).join("")}</ul>` : ""}
     ${(parts.secs || []).length || parts.n ? `<details class="memo" data-secs="${b.idx}"><summary>Every section (${num(parts.n || parts.secs.length)})</summary><ol class="secs">${parts.secs
       ? parts.secs.map((x) => `<li>${esc(x)}</li>`).join("") : '<li class="loading">Loading…</li>'}</ol></details>` : ""}</div>` : "";
-  const more = stmt && STATE.summaryLink ? STATE.summaryLink(b) : null;
+  const more = full && STATE.summaryLink ? STATE.summaryLink(b) : null;
   const moreLink = more?.url ? ` <a class="wd-more" href="${esc(more.url)}" target="_blank" rel="noopener" data-out="summary">${esc(more.text)} ↗</a>` : "";
-  const body = `${mp}${stmt ? `<div class="wd-stmt">${lead}<p class="muted">${esc(label || "From the sponsor's statement.")}${moreLink}</p></div>` : ""}
+  const body = `${mp}${full ? `<div class="wd-stmt">${stmt ? lead : ""}<p class="muted">${esc(label || "From the sponsor's statement.")}${moreLink}</p></div>` : ""}
     ${commText ? `<details class="memo"><summary${comm ? ` title="${esc(comm)}"` : ""}>Committee statement${when ? `, ${when.slice(0, 4) === isoToday().slice(0, 4) ? fmtDate(when).replace(/, \d{4}$/, "") : fmtDate(when)}` : ""}</summary>${paras(commText)}</details>` : ""}
     ${cost ? `<details class="memo"><summary>What it would cost (${BODY}'s budget office)</summary>${paras(cost)}</details>` : ""}`;
   return head ? `<div class="whatdoes"><h4>What it does</h4>${body}</div>` : body;
@@ -6915,8 +7013,11 @@ const foldTarget = (b) => { const f = BF.foldOf(b); return f ? (f.law ? partLaw(
 const lawTwin = (b) => partLaw(b) || b.similar.filter((x) => x.s >= 70).map(({ j }) => BILLS[j]).find((o) => o.stage === 5 && o !== b) || null;
 // Near-duplicate bills, named so both versions can be followed, with which one is likelier to move (only while both can
 // still move: once one is a law, or dead, there's nothing to compare).
+// Bills in the order of how far each got (2026-12-03, the owner): laws first, then vetoed, passed both houses, passed one
+// house, out of committee, in committee; ties by bill number (HB144 before HB1000).
+const byReach = (x, y) => rankOf(y.stage) - rankOf(x.stage) || x.nums[0].localeCompare(y.nums[0], "en", { numeric: true });
 function twinLine(b) {
-  const twins = b.similar.filter((x) => x.s >= 70).map(({ j }) => BILLS[j]);
+  const twins = b.similar.filter((x) => x.s >= 70).map(({ j }) => BILLS[j]).sort(byReach);
   if (!twins.length) return "";
   const inside = b.stage <= 3 && partLaw(b);
   if (inside) return `<p class="wtwin">Its contents became law as part of ${billBtn(inside)}${inside.chapter ? ` (${lawNo(inside.chapter)})` : ""}.</p>`;  const law = b.stage <= 2 && lawTwin(b);
@@ -6928,10 +7029,12 @@ function twinLine(b) {
   }).filter(Boolean);
   return `<p class="wtwin">Nearly the same as ${twins.map((o) => `${billBtn(o)} (${esc(stageWord(o))})`).join(", ")}.${notes.length ? ` ${notes[0]}` : ""}</p>`;
 }
-// Other bills this session on the same subject, closest first.
+// Other bills this session on the same subject: the nearly-the-same ones first, furthest first (as twinLine() names
+// them), then the rest, closest first.
 function similarBlock(b) {
   if (!b.similar.length) return "";
-  return `<div class="lineage similar"><h4>Similar bills this session</h4><ol>${b.similar.map(({ j, s }) => {
+  const near = b.similar.filter((x) => x.s >= 70).sort((x, y) => byReach(BILLS[x.j], BILLS[y.j]));
+  return `<div class="lineage similar"><h4>Similar bills this session</h4><ol>${[...near, ...b.similar.filter((x) => x.s < 70)].map(({ j, s }) => {
     const o = BILLS[j];
     return `<li class="s${o.stage}"><span class="bn"><button type="button" class="linkish" data-bill="${esc(baseNum(o.nums[0]))}">${esc(o.nums.join(" / "))}</button></span>
       <span class="sim-t">${esc(o.title)}${s >= 70 ? ` <span class="twin">Nearly the same</span>` : ""}</span>
@@ -7215,6 +7318,50 @@ const floorWords = (m, time) => (floorLikely(m) ? "Likely floor vote" : floorSur
 const nextDate = (b) => [nextAgenda(b) || nextMeets(b), nextFloor(b)].filter(Boolean).sort((x, y) => (x.when < y.when ? -1 : 1))[0] || null;
 // A row's date (its tag, the sort by meeting): the one the list is filtered by, else the soonest.
 const rowMeet = (b) => (state.agenda === "floor" ? nextFloor(b) : state.agenda === "soon" ? nextAgenda(b) : state.agenda === "meets" ? nextMeets(b) : null) || nextDate(b);
+
+// ---- Calendar files and hearing videos (2026-12-03, the owner's go-ahead; live 2026-12-03 after a mock) ----
+// "Add to calendar" on a bill's next meeting (one event) and on the watchlist (every meeting still to come for its bills):
+// a .ics file made here in the browser, nothing sent or stored. Times are the state's (DATA.tz, its profile's TIMEZONE),
+// written in UTC; a meeting with no time is an all-day event. Canceled meetings are already out of the data (each state's
+// agendas() leaves them out), and a floor vote only guessed from the history isn't offered. "Livestream ↗": the legislature's
+// own video page for that meeting (an agenda entry's `live`), and "Video ↗", the recordings of past hearings in the history
+// (b.videos, a state's videos(); notes/hearing-video-survey.md).
+// ("Watch" was read as "add to the watchlist", the owner, 2026-12-03: the links say "Livestream" and "Video".)
+// (A fourth item "audio": a sound recording only, New Jersey's most: "Audio ↗".)
+const decodeVideos = (v) => (Array.isArray(v) ? v.map(([d, c, u, a]) => ({ day: dayOf(String(d)), committee: c || "", url: u || "", audio: a === "audio" })).filter((x) => /^https?:\/\//.test(x.url)) : []);
+// A bill's meetings still to come that a calendar can hold (WatchRules.nextMeeting()'s rule for "still to come").
+const calMeets = (b) => b.agenda.filter((a) => !floorLikely(a) && WatchRules.nextMeeting([a], DATA.current, b.stage));
+// The watchlist's meetings still to come, each with its bills, soonest first: [{m, bills}] (CalFile.group(), watchrules.js).
+const watchCal = (bills) => CalFile.group(bills.map((b) => [b, calMeets(b)]));
+// The watchlist's line: "Coming up: 3 committee meetings, 1 floor vote · Add to calendar" (/your-bills/ has the same line).
+function watchCalLine(bills) {
+  if (!DATA.current) return "";
+  const ms = watchCal(bills);
+  if (!ms.length) return "";
+  return `<p class="wcal">Coming up: ${CalFile.words(ms)} <span class="wlsep">·</span> <button class="linkish" type="button" data-ics="w">Add to calendar</button></p>`;
+}
+// A link to the legislature's video of a meeting: "Video ↗" (a recording), "Livestream ↗" (a meeting still to come).
+const videoLink = (u, words = "Video") => `<a class="vidlink" href="${esc(u)}" target="_blank" rel="noopener" data-out="video" title="${words === "Video" ? "The legislature's recording of this meeting" : words === "Audio" ? "The legislature's sound recording of this meeting" : "The legislature's live video of this meeting"}">${esc(words)} ↗</a>`;
+// After a bill's next meeting in its panel: its room, "Add to calendar" and "Livestream ↗".
+function meetActs(b, m) {
+  if (!m || floorLikely(m) || !DATA.current) return "";
+  return `<span class="mact">${m.room ? `${esc(m.room)} <span class="wlsep">·</span> ` : ""}<button class="linkish" type="button" data-ics="${b.idx}:${b.agenda.indexOf(m)}">Add to calendar</button>${m.live ? ` <span class="wlsep">·</span> ${videoLink(m.live, "Livestream")}` : ""}</span>`;
+}
+// A click on "Add to calendar": one meeting ("12:3", a bill's index and its agenda entry), or the watchlist's ("w").
+function calClick(btn) {
+  const k = btn.dataset.ics, opt = { place: STATE.code === "us" ? "Congress" : stateName(), code: STATE.code, session: DATA.session, tz: DATA.tz };
+  const one = (b) => ({ num: b.nums[0], title: b.title, url: billLink(b) });
+  if (k === "w") {
+    const ms = watchCal(SHARED ? BILLS.filter(sharedStance) : BILLS.filter(isWatched));
+    if (ms.length) CalFile.download(`${STATE.code}-watchlist-meetings.ics`, ms.map((x) => CalFile.event(x.m, x.bills.map(one), opt)));
+    countUse(`calendar/${STATE.code}/watchlist`);
+    return;
+  }
+  const [i, j] = k.split(":").map(Number), b = BILLS[i], m = b?.agenda[j];
+  if (!m) return;
+  CalFile.download(`${baseNum(b.nums[0])}-${m.when.slice(0, 10)}.ics`, [CalFile.event(m, [one(b)], { ...opt, own: baseNum(b.nums[0]) })]);
+  countUse(`calendar/${STATE.code}/${baseNum(b.nums[0])}`);
+}
 // Tags after a watched bill's title: what's new, and a committee meeting coming up.
 function newsTags(b) {
   if (!isWatched(b)) return "";
@@ -7807,6 +7954,8 @@ function renderWatchView() {
   }
 
   if (!SHARED) showPubViews();
+  // (The meetings coming up for these bills, and a calendar file of them.)
+  if (!(SHARED && SHARED_META?.error)) card.insertAdjacentHTML("beforeend", watchCalLine(SHARED ? list : here));
   const { active, idle, decided } = items, every = [...active, ...idle, ...decided];
   $("wlActions")._items = every;
 
@@ -8197,6 +8346,18 @@ function whatBox(body) {
   return `<section class="whatbox"><h4 class="wb-h">What it does</h4><div class="wb-body${long ? " clamp" : ""}">${inner}</div>`
     + (long ? `<button type="button" class="linkish wb-more" aria-expanded="false">Read more</button>` : "") + `</section>`;
 }
+// The bill's official fiscal note (2026-12-03, the owner approved it after a mock; notes/fiscal-notes-survey.md): who
+// wrote it and a link, and its headline where the note states one plainly (moneyOf(b).fn from states/<st>/fiscal.py:
+// {u: address, by: the office, c: "No cost to the state" or "", v: which version, t: a tip, k: the link's words when the
+// document isn't called a fiscal note: "Cost estimate", "Staff analysis"}). Never a guess: a note
+// that gives ranges or no figure shows only the link.
+function fiscalNote(b) {
+  const f = moneyOf(b)?.fn;
+  if (!f?.u) return "";
+  const link = `<a href="${esc(f.u)}" target="_blank" rel="noopener" data-out="fiscal-note">${esc(f.k || "Fiscal note")} ›</a>`;
+  const line = f.c ? `<p class="fn-c">${esc(f.c)}${f.v ? ` <span class="fn-v">(${esc(f.v)})</span>` : ""}${TIPI(f.t || "")}</p>` : "";
+  return `<section class="whatbox fnbox"><h4 class="wb-h">What it costs</h4>${line}<p class="fn-s">${esc(f.by)} · ${link}${!f.c && f.v ? ` <span class="fn-v">(${esc(f.v)})</span>` : ""}</p></section>`;
+}
 // The law sections a bill changes (states/ny/law_refs.py, from its law code; 2026-12-03, the owner;
 // notes/statute-links.md): a fold under "What changed", each section named in words and linked to the Senate's copy of
 // the law as it reads now. The fold's line comes from the bill's shard (b.lawSecs, its 14th field: [sections, [law ids],
@@ -8370,7 +8531,8 @@ function pfold(name, hint, body) {
 const clipText = (s, n) => { const t = String(s).replace(/\s+/g, " ").trim(); return t.length > n ? `${t.slice(0, n).replace(/\s+\S*$/, "")}…` : t; };
 // "8 steps, last Jun 30" (the History list's lines and its last date).
 function histHint(html) {
-  const n = (html.match(/<li>/g) || []).length, times = html.match(/<time>([^<]*)<\/time>/g) || [];
+  // (Lines only for a hearing's video, <li data-v>, aren't steps.)
+  const steps = html.match(/<li><time>[^<]*<\/time>/g) || [], n = steps.length, times = steps.map((x) => x.replace(/^<li>/, ""));
   const last = times.length ? times[times.length - 1].replace(/<\/?time>/g, "") : "";
   return n ? `${n} step${n === 1 ? "" : "s"}${last ? `, last ${last}` : ""}` : "";
 }
@@ -8420,7 +8582,7 @@ function fillDetail(el) {
   const own = !inCard && ROOT && !EMBED ? `<a class="ownpage" href="${esc(billLink(b))}">Open on its own page ↗</a>` : "";
   const html = `${own}${inCard ? "" : issueBox(b)}${inCard ? "" : linkSideLine(b)}${inCard ? "" : nextSteps(b)}
     ${STATE.resetNote?.(b) ? `<p class="reset">${esc(STATE.resetNote(b))}</p>` : ""}
-    ${whatBox(what)}
+    ${whatBox(what)}${fiscalNote(b)}
     ${fin ? pfold(b.stage === 5 ? "Bills that became law inside it" : "Bills now part of it", fin.hint, fin.html) : ""}
     ${pfold("History", histHint(hist), hist + `<div class="allacts"><h5 class="aa-h">Every action</h5><div class="versions">${b.vers.map((v) => verBlock(v, b).replace('<details class="acts">', '<details class="acts" open>')).join("")}</div></div>`)}
     ${vdiffFold(b)}
@@ -8874,6 +9036,8 @@ function wire() {
     if (ct) { const [how, who] = ct.dataset.contact.split("|"); countUse(`contact/${who}/${how}`); step("contacted"); }
     const out = e.target.closest("[data-out]");
     if (out) countUse(`read/${out.dataset.out}`);
+    const ics = e.target.closest("[data-ics]");
+    if (ics) { calClick(ics); return; }
     if (e.target.closest("[data-mycounty]")) { const c = LINK_COUNTY.mine; LINK_COUNTY = null; setCounty(c); return; }
     if (e.target.closest("[data-goreps]")) { $("whereBox").open = true; $("whereBox").scrollIntoView({ block: "nearest" }); return; }
     const fr = e.target.closest("[data-findreps]");
@@ -9635,14 +9799,14 @@ function setHist(b, hist, session = DATA.session) {
 const partiesOf = (p) => (Array.isArray(p) ? (p[0] && p[1] ? "DR" : p[0] ? "D" : p[1] ? "R" : "") : p || "");
 // A bill's title, history and what only its row, panel and some filters read (from the rows part, or its shard: build_data.py's
 // ROW_COLS): [laws, committees, co-sponsors, program, law, parties, main topic, [[co-sponsors, status, committee] per version],
-// the governor's signing memo, the committee it's in].
+// the governor's signing memo, the committee it's in, and the recordings of its hearings where it has any].
 function setRow(b, title, acts, T, more) {
   const s = (i) => (i < 0 ? null : T[i]);
   b.title = title;
   b.vers.forEach((v, k) => { v.actions = ((acts || [])[k] || []).map(([dt, t]) => [dayOf(dt), T[t]]); });
   if (more) {
-    const [laws, comms, cosp, program, law, parties, mainTopic, vers, memo, comm] = more;
-    Object.assign(b, { laws: laws.map(s), comms: comms.map(s), cosp, program: s(program), law: s(law), memo: memo || "", comm: s(comm),
+    const [laws, comms, cosp, program, law, parties, mainTopic, vers, memo, comm, videos] = more;
+    Object.assign(b, { laws: laws.map(s), comms: comms.map(s), cosp, program: s(program), law: s(law), memo: memo || "", comm: s(comm), videos: decodeVideos(videos),
       partyCount: Array.isArray(parties) ? parties : [0, 0], parties: partiesOf(parties), mainTopic: mainTopic || (b.topics || [])[0] || "" });
     b.vers.forEach((v, k) => { const x = vers[k]; if (x) Object.assign(v, { cosp: x[0], statusDesc: s(x[1]), committee: s(x[2]) }); });
   }
@@ -9897,7 +10061,7 @@ function decode(raw) {
   // (On the public site, the bills whose titles and histories came in the list part; the rest come next.)
   const rowsIn = raw.rowsIn ? new Set(raw.rowsIn) : null;
   raw.bills = rows.map((r, i) => {
-    let [title, summary, laws, comms, topics, flags, stage, passedIn, chapter, veto, comm, last, cosp, act, lawCode, program, law, vers, intro, hist, kd, parties, votes, agenda, places, mainTopic, similar, memo, vetoNote, partOf, news, rewrite, into] = r;
+    let [title, summary, laws, comms, topics, flags, stage, passedIn, chapter, veto, comm, last, cosp, act, lawCode, program, law, vers, intro, hist, kd, parties, votes, agenda, places, mainTopic, similar, memo, vetoNote, partOf, news, rewrite, into, videos] = r;
     summary = decodeSummary(summary, title);
     const dates = Object.fromEntries(KEY_DATES.map((k, i) => [k, kd[i] ? day(kd[i].split(";").pop()) : null]));
     // Every date each house passed it (a bill sent back in year two may pass twice).
@@ -9916,7 +10080,11 @@ function decode(raw) {
       title, summary, act, lawCode, topics, stage, chapter, veto, cosp, intro, dates,
       partyCount: Array.isArray(parties) ? parties : [0, 0],
       parties: partiesOf(parties),
-      agenda: (agenda || []).map(([c, when, kind, note]) => ({ committee: str(c), when, kind: kind || "", note: note || "" })),
+      // (An entry's last item may be its room and live video page: {room, live}, build_data.py's agenda_of().)
+      agenda: (agenda || []).map(([c, when, ...more]) => {
+        const [kind, note] = more.filter((x) => typeof x === "string"), x = more.find((y) => y && typeof y === "object") || {};
+        return { committee: str(c), when, kind: kind || "", note: note || "", room: x.room || "", live: x.live || "" };
+      }),
       places: (places || []).map((i) => (raw.counties || [])[i] || "?"),
       mainTopic: mainTopic || (topics || [])[0] || "",
       similar: decodeSimilar(similar),
@@ -9945,6 +10113,8 @@ function decode(raw) {
       partOf: Array.isArray(partOf) ? partOf : null,
       // Its contents went into a bill that isn't a law (or not yet): [that bill's number, the day] (part_of.py's into()).
       into: Array.isArray(into) ? into : null,
+      // Recordings of its past hearings: [[day, committee, address]] (a state's videos(); in the rows part and the shards).
+      videos: decodeVideos(videos),
       nums: v.map((x) => x.p), sponsors: v.map((x) => x.sponsor).filter(Boolean), vers: v,
       rowIn: !rowsIn || rowsIn.has(i),
       // (On the public site, a bill's panel waits for its shard: needBills().)

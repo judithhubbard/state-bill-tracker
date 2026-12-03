@@ -75,3 +75,13 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   "Emergency resolution adopted: voted on the same day"), "1RAG"/"1RSG" (first reading of a bill back with the governor's
   changes: dropped like other first readings), "SUTC REVIEWED" (the Sales and Use Tax Review Commission), "PUBLIC HEARING"
   (split in two). 271 lines in 2018-25; `decode()` reads them now.
+
+- **Voters' results (2026-12-03, states/nj/ballot_results.json):** all six amendments the site shows as sent to the voters
+  have the Division of Elections' official list of each public question (nj.gov/state/elections, "Official General
+  Election Results: Public Question"): SCR 110 of 2018-19 (2019 Question 1, approved 76%), ACR 253 (2020 Question 2,
+  76%), SCR 183 (2020 Question 1, cannabis, 67%), ACR 188 of 2020-21 (2020 Question 3, redistricting, 58%), SCR 133
+  (2021 Question 1, college sports wagering, rejected 43%), SCR 91 (2021 Question 2, games of chance, 64%). No public
+  question was on the 2022-2026 general election ballots (the Division's pages for those years list none). The
+  Securing Our Children's Future Bond Act (2018 Question 1, approved) is a law of 2018 (S 2293, P.L.2018, c.119), not a
+  record marked as sent to the voters, so no result is shown for it.
+**Hearing video (2026-12-03; notes/hearing-video-survey.md):** states/nj/videos.py reads the media archive's meeting list per committee once a day (getCommitteeParams), matched to BAGENDA.TXT by committee, day and time; most meetings are sound only ("Audio").

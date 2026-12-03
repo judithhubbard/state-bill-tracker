@@ -148,6 +148,47 @@ def check_places(state, P, loaded):
                 f"{f'; e.g. {ex}' if ex else ''}")
 
 
+# A fiscal note's headline in the panel's words (states/fiscal_common.py): one short line, a figure only with "about",
+# never "$0" (no cost has its own words).
+FISCAL_LINE = re.compile(r"(?:No (?:significant |net )?(?:cost|effect)|Minimal cost|Its cost|Its costs|Costs|Saves|Adds|Raises|"
+                         r"Lowers|Appropriates)\b[^$]*(?:about \$[\d,.]+(?: million| billion)?\b.*)?")
+
+
+def check_fiscal(state, loaded):
+    """Fiscal notes (states/<st>/fiscal.py, 2026-12-03, notes/fiscal-notes-survey.md): LOOK, each session's bills with a
+    linked note and with a headline; FAIL when the newest session with 200 bills or more links none though an earlier
+    one linked 5% or more (a reader stopped finding them), when a headline isn't in the panel's words, or when a note's
+    address isn't https."""
+    if not os.path.exists(os.path.join(HERE, "states", state, "fiscal.py")):
+        return
+    F = importlib.import_module(f"states.{state}.fiscal")
+    share = {}
+    for s, recs in sorted(loaded.items()):
+        try:
+            fn = F.notes(s)
+        except Exception as e:  # noqa: BLE001
+            say(state, "FAIL", f"{s}: fiscal notes: notes() failed ({type(e).__name__}: {e})")
+            continue
+        mine = [next((fn[n] for n in r["nums"] if n in fn), None) for r in recs]
+        linked = [f for f in mine if f]
+        heads = [f["c"] for f in linked if f.get("c")]
+        share[s] = (len(linked) / max(1, len(recs)), len(recs))
+        say(state, "LOOK", f"{s}: fiscal notes: {len(linked)} of {len(recs)} bills linked ({100 * share[s][0]:.0f}%), "
+                           f"{len(heads)} with a headline")
+        odd = sorted({c for c in heads if not FISCAL_LINE.fullmatch(c) or "$0" in c or len(c) > 110})
+        if odd:
+            say(state, "FAIL", f"{s}: fiscal notes: {len(odd)} headlines not in the panel's words, e.g. {odd[:3]}")
+        bad = [f["u"] for f in linked if not str(f.get("u", "")).startswith("https://")]
+        if bad:
+            say(state, "FAIL", f"{s}: fiscal notes: {len(bad)} addresses not https, e.g. {bad[:2]}")
+    if share:
+        last = max(share)
+        # (Not a session still to begin: Virginia's prefiled 2027 bills had no statement yet in December, the DPB writing
+        # them 1-8 weeks after a bill is filed.)
+        if last <= date.today().year and share[last][1] >= 200 and share[last][0] == 0 and any(v[0] >= 0.05 for k, v in share.items() if k != last):
+            say(state, "FAIL", f"{last}: fiscal notes: none linked, though earlier sessions had them (a reader stopped finding them?)")
+
+
 def check(state):
     P = importlib.import_module(f"states.{state}.profile")
     C = importlib.import_module(f"states.{state}.convert")
@@ -172,6 +213,7 @@ def check(state):
         s = max(loaded)
         for level, msg in importlib.import_module(f"states.{state}.law_refs").checks(loaded[s]):
             say(state, level, f"{s}: {msg}")
+    check_fiscal(state, loaded)
     # A converter's own checks of its sources (Arizona: apps.azleg.gov's codes, and its stages beside Open States').
     for level, msg in (getattr(C, "source_checks", None) or (lambda _: []))(loaded):
         say(state, level, msg)
@@ -947,6 +989,15 @@ def check(state):
                          ("open with a subject label that repeats the title", label)):
             if firsts and len(ns) > 0.05 * len(firsts):
                 say(state, "LOOK", f"{s}: {len(ns)} of {len(firsts)} \"What it does\" texts ({100 * len(ns) // len(firsts)}%) {what}, e.g. {ns[:4]}")
+        # (2026-12-03) A "What it does" that says a paragraph twice: Utah's General Description and a Highlighted
+        # Provision that only says it again ("This bill amends X." / "Amends X.", HB 396 of 2025). Same paragraph ignoring
+        # case, punctuation and a leading "This bill" (states/lead_first.py's para_key(); the panel drops a summary the
+        # text repeats, tracker.html's paraKey()). FAIL over 1% of a session's texts, else LOOK with examples.
+        stmts = [(n, v.get("statement") or "") for n, v in T.items() if v.get("statement")]
+        rep = [n for n, t in stmts if len(ps := t.split("\n")) != len(LF.drop_repeats(ps))]
+        if rep:
+            say(state, "FAIL" if len(rep) > 0.01 * len(stmts) else "LOOK",
+                f"{s}: {len(rep)} of {len(stmts)} \"What it does\" texts say a paragraph twice, e.g. {rep[:5]}")
 
     # Laws whose "What it does" describes a placeholder: the summary of the bill as filed, when an amendment rewrote it
     # (Illinois's shell bills: "Makes a technical change"; California's spot bills).
@@ -1093,6 +1144,15 @@ def check(state):
         except Exception as e:  # (a reader that fails here fails the build too)
             ag = {}
             say(state, "FAIL", f"{s}: agendas() failed: {e!r}")
+        # An entry's last item may be a dict of its room and video page ({"room": "Capitol 120", "live": "https://..."}:
+        # calendar files and "Livestream" links, 2026-12-03): only those keys, strings, the page an https address. Checked
+        # here and left out of the checks below.
+        odd_x = [(k, e[-1]) for k, es in ag.items() for e in es if isinstance(e, (list, tuple)) and e and isinstance(e[-1], dict)
+                 and not (e[-1] and set(e[-1]) <= {"room", "live"} and all(isinstance(x, str) and x for x in e[-1].values())
+                          and re.match(r"https://\S+$", e[-1].get("live", "https://x")))]
+        if odd_x:
+            say(state, "FAIL", f"{s}: {len(odd_x)} agenda entries end in a dict that isn't {{room, live}}: {odd_x[:3]}")
+        ag = {k: [list(e[:-1]) if isinstance(e, (list, tuple)) and e and isinstance(e[-1], dict) else e for e in es] for k, es in ag.items()}
         nums = {re.sub(r"(?<=\d)[A-Z]$", "", v["p"]) for r in loaded[s] for v in r["vers"]}
         stray = sorted(k for k in ag if k not in nums)
         if stray:
@@ -1115,7 +1175,7 @@ def check(state):
         bad = [(k, e) for k, es in ag.items() for e in es
                if not (isinstance(e, (list, tuple)) and 2 <= len(e) <= 4 and re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d)?", e[1] or "")
                        and (floor_ok(e) if len(e) > 2 and e[2] == "floor" else
-                            re.match(r"(?:House|Senate|Assembly|Joint|Legislative|Unicameral|Council) \S", e[0] or "")
+                            re.match(r"(?:House|Senate|Assembly|Joint|Legislative|Legislature|Unicameral|Council) \S", e[0] or "")
                             and (len(e) < 3 or e[2] in ("", "markup", "hearing", "meets")) and (len(e) < 4 or e[2] == "meets")))]
         if bad:
             say(state, "FAIL", f"{s}: {len(bad)} agenda entries aren't [\"House Committee\", \"YYYY-MM-DDTHH:MM:SS\"(, kind)]"
@@ -1150,6 +1210,30 @@ def check(state):
             say(state, "LOOK", f"{s}: {sum(1 for es in named.values() if es)} bills on {len(meets)} upcoming committee meetings' agendas"
                 + (f"; {sum(1 for es in ag.values() if any(len(e) > 2 and e[2] == 'meets' for e in es))} bills in committees with"
                    f" {len(only)} meetings that name no bills" if only else ""))
+
+    # Recordings of past hearings (a converter's videos(), 2026-12-03: "Video" in a bill's history): every bill named a
+    # record's number, each entry ["YYYY-MM-DD", "House Committee", "https://..."], none in the future. LOOK at the count.
+    if hasattr(C, "videos") and loaded:
+        for s in sorted(loaded):
+            try:
+                vid = C.videos(s) or {}
+            except Exception as e:
+                say(state, "FAIL", f"{s}: videos() failed: {e!r}")
+                continue
+            nums = {re.sub(r"(?<=\d)[A-Z]$", "", v["p"]) for r in loaded[s] for v in r["vers"]}
+            stray = sorted(k for k in vid if k not in nums)
+            today = date.today().isoformat()
+            bad = [(k, e) for k, es in vid.items() for e in es
+                   if not (isinstance(e, (list, tuple)) and (len(e) == 3 or (len(e) == 4 and e[3] == "audio"))
+                           and re.fullmatch(r"\d{4}-\d\d-\d\d", e[0] or "") and e[0] <= today
+                           and re.match(r"(?:House|Senate|Assembly|Joint|Legislative|Legislature|Unicameral|Council) \S", e[1] or "")
+                           and re.match(r"https?://\S+$", e[2] or ""))]
+            if stray:
+                say(state, "FAIL" if len(stray) > max(2, len(vid) // 50) else "LOOK",
+                    f"{s}: {len(stray)} of {len(vid)} bills with hearing videos aren't records' numbers: {stray[:5]}")
+            if bad:
+                say(state, "FAIL", f"{s}: {len(bad)} hearing videos aren't [\"YYYY-MM-DD\", \"House Committee\", \"https://...\"(, \"audio\")] on a past day: {bad[:3]}")
+            say(state, "LOOK", f"{s}: {sum(len(es) for es in vid.values())} hearing videos for {len(vid)} bills")
 
     # Other states' names and rules on this state's pages (settings that fell back to New York's).
     words = r"Albany|Hochul|Heastie|Stewart-Cousins|Kelles|Tompkins|New York State|nysenate|nyassembly"

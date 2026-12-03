@@ -389,11 +389,18 @@ class Maine(L.Rules):
         amended", and about 240 engrossed bills a session that died on the Appropriations Table passed both houses alike. So
         the houses differ only when the last word on the other house's action is "in NON-CONCURRENCE" on engrossment ("The
         Senate INSISTED To PASSAGE TO BE ENGROSSED AS AMENDED BY ... In NON-CONCURRENCE", a plain "In NON-CONCURRENCE"),
-        not on enactment or final passage, and not a house that killed it (failing, indefinitely postponing)."""
+        not on enactment or final passage, and not a house that killed it (failing, indefinitely postponing). A house that
+        "INSISTED on PASSAGE TO BE ENGROSSED AS AMENDED BY Committee Amendment "A" (S-563) ..." without the words (SD 1908
+        of 2025-26: the House insisted on Committee Amendment "B", the Senate on "A", and it died; 2026-12-03) is the same."""
         rel = [s.get("written") or s["text"] for s in after]
-        rel = [t for t in rel if re.search(r"NON-CONCURRENCE|\bin concurrence\b|\bRECEDE", t, re.I) and not re.search(r"\bREFERRED\b", t)]
-        return bool(rel) and "NON-CONCURRENCE" in rel[-1].upper() and not re.search(
-            r"ENACT|FINAL PASSAGE|FAIL|INDEFINITELY POSTPONED", rel[-1], re.I)
+        rel = [t for t in rel if re.search(r"NON-CONCURRENCE|\bin concurrence\b|\bRECEDE|\bINSIST", t, re.I) and not re.search(r"\bREFERRED\b", t)]
+        # (Not when one house holds to its failure: SD 771 of 2025-26, "the Senate INSISTED to FAILING OF PASSAGE TO BE
+        # ENGROSSED", then "The House INSISTED on PASSAGE TO BE ENGROSSED".)
+        insist = re.search(r"\bINSISTED (?:on|to) PASS\w* TO BE ENGROSSED", rel[-1], re.I) if rel else None
+        if insist and any(re.search(r"FAIL\w*(?: OF)? PASSAGE TO BE ENGROSSED|PASSAGE TO BE ENGROSSED FAILED", t, re.I) for t in rel):
+            insist = None
+        return bool(rel) and ("NON-CONCURRENCE" in rel[-1].upper() or bool(insist)) \
+            and not re.search(r"ENACT|FINAL PASSAGE|FAIL|INDEFINITELY POSTPONED", rel[-1], re.I)
 
     def __init__(self):
         super().__init__()
