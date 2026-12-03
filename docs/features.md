@@ -481,7 +481,8 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   (H.F. 2432 15), 5 committees; NE 2023-24 423, 2025-26 284 (LB814 37, LB727 28), 9 committees; WV 76 and 31, all agency-rule
   bundles (SB369 46: not asked); VA, DC, NM, CT a few each (committee merges); Congress 1 (S. 2226 into the NDAA), New York
   0: their records don't say, so no asks there. Asks only where a profile opts in after reading the sample
-  (`STATE.omnibusAsks`: MN, NE). tracker.html: `omniComm(v)` (until the latest month-day a past one passed that house, and
+  (`STATE.omnibusAsks`: MN, NE; Missouri read 2026-12-03 and left out: its bills are added on the floor, in the other
+  house's substitute and in conference, not by one committee, states/mo/NOTES.md). tracker.html: `omniComm(v)` (until the latest month-day a past one passed that house, and
   not once this session's has) gives the step's odds line in place of "22% of bills make it out of this committee", which
   counted bills that became law inside the omnibus as stuck (the owner, 2026-11-30): "Of bills sent here in 2023–24, 22% were
   approved on their own and another 6% became law inside the committee's omnibus bill. The chair chooses what goes in, in
@@ -501,7 +502,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   on its floor: "back an amendment taking ..."); in conference, each house's conferees as one row (`confereesOf()`, from
   "House conferees: ..." lines); at the governor, with `STATE.itemVeto` (MN, NE) and an appropriation, "veto the item in
   HF2442 that pays for HF1013". How's "Omnibus bills" tab (`omnibusTab()`, `renderOmnibusHow()`, `STATE.omnibusHow`: MN, NE,
-  Congress, New York), with the last two sessions' counts of 5 or more. data_check LOOKs at laws that took in 5 or more. Limits:
+  Congress, New York, Missouri), with the last two sessions' counts of 5 or more. data_check LOOKs at laws that took in 5 or more. Limits:
   a bill waiting in a money committee gets no omnibus ask.
   **In the Watchlist and /your-bills/ (2026-11-30, the owner):** a bill now part of an omnibus bill (tracker.html's
   `followOf()`, which viaOf() uses; build_data.py's `follow_targets()`, the same rule, writes that bill's number as the
