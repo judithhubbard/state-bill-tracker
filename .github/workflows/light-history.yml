@@ -8,6 +8,7 @@ name: Light history
 #   gh workflow run light-history.yml -f state=wi -f sessions="2015 2017" -f what=true   (only "What it does")
 #   gh workflow run light-history.yml -f state=ri -f what=true     (only "What it does", added to written files)
 #   gh workflow run light-history.yml -f state=dc -f partof=true   (only "became law inside a larger bill", states/light.py --partof)
+#   gh workflow run light-history.yml -f state=tx -f sessions=2019 -f settle=true   (only states/light.py --settle)
 # The state needs a hook, states/<st>/light.py (its SESSIONS and how to download one). The downloads happen here, never
 # on the owner's computer; each hook keeps its source's pace (Montana: ten seconds between requests). A run stopped by
 # the time limit keeps the sessions it committed: run it again for the rest (states/LIGHT.md lists each state's pace).
@@ -34,6 +35,11 @@ on:
         default: false
       partof:
         description: "Only mark bills that became law inside a larger bill in sessions already written (states/light.py --partof: the source's history lines read again, LegiScan's from the kept zips; 2026-12-01)"
+        type: boolean
+        required: false
+        default: false
+      settle:
+        description: "Only settle outcomes in sessions already written from the state's own record (states/light.py --settle, the hook's settle(); its states/<st>/light_outcomes_<session>.json committed too, so a stopped run resumes; 2026-12-03)"
         type: boolean
         required: false
         default: false
@@ -80,6 +86,7 @@ jobs:
           REDO: ${{ inputs.redo }}
           WHAT: ${{ inputs.what }}
           PARTOF: ${{ inputs.partof }}
+          SETTLE: ${{ inputs.settle }}
           # Only the sources that need a key: Indiana's API, and LegiScan (tn, ok, ri, vt, dc). Hooks never print them.
           INDIANA_API_KEY: ${{ secrets.INDIANA_API_KEY }}
           LEGISCAN_API_KEY: ${{ secrets.LEGISCAN_API_KEY }}
@@ -104,6 +111,23 @@ jobs:
           if [ ! -f "states/$ST/light.py" ]; then echo "No states/$ST/light.py"; exit 1; fi
           SESSIONS="${WANT:-$(python3 -c "import importlib,sys; sys.path.insert(0,'.'); print(' '.join(map(str, importlib.import_module('states.$ST.light').SESSIONS)))")}"
           echo "Sessions: $SESSIONS"
+          if [ "$SETTLE" = true ]; then
+            # (--settle: outcomes from the state's own record, for sources that refuse the owner's computer (Texas's FTP,
+            # 2026-12-03); the outcomes file keeps what was read, so it's committed even when the run stops.)
+            for s in $SESSIONS; do
+              F="data/$ST/light_$s.json.gz"; O="states/$ST/light_outcomes_$s.json"
+              [ -f "$F" ] || { echo "$ST $s: no light file"; continue; }
+              rc=0; run python3 states/light.py --settle "$ST" "$s" || rc=$?
+              if [ "$rc" != 0 ]; then echo "$ST $s: stopped ($rc); what was read is kept in $O"; git checkout -- "$F"; fi
+              git add "$F"; if [ -f "$O" ]; then git add "$O"; fi
+              if ! git diff --cached --quiet; then
+                git commit -q -m "Light history: $ST $s, outcomes settled from the state's own record"
+                for i in 1 2 3; do git pull -q --rebase --autostash && git push -q && break; sleep 5; done
+              fi
+              if [ "$rc" = 124 ]; then break; fi
+            done
+            exit 0
+          fi
           if [ "$PARTOF" = true ]; then
             # (--partof: the written files gain `partOf` from the source's history lines, read again; each committed.)
             for s in $SESSIONS; do
