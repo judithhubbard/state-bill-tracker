@@ -237,3 +237,17 @@ instead, unless it's older than the daily copy kept (pubinfo_2025.zip of 2026-11
   Limón; contacts_audit only warns (25 gone, 3 moved, a new session's file).
 
 - **Laws referred to the voters (2026-12-03; states/referred.py, docs/features.md):** AB 531 and SB 326 of 2023 (March 2024 Proposition 1, one measure), AB 247 (2024 Proposition 2, school bond), SB 867 (Proposition 4, climate bond), results from the Statements of Vote; SB 417 (November 2026 Proposition 1, housing bond) and SB 42 (Proposition 4, public financing) entered as "scheduled" until the Statement of Vote of December 11, 2026; SB 895 of 2026 (science and health research bond) scheduled for March 7, 2028. Not marked: AB 604 and SB 280 of 2025, statutes that took effect with Proposition 50 (ACA 8, the amendment that was on the ballot), not measures of their own.
+
+- **Hearing video (2026-12-03; states/ca/videos.py, run at the end of fetch.py; convert.py's `videos()`):** the
+  Assembly's past events (www.assembly.ca.gov/events/past?page=<n>, about 12 rows a page) and the Senate's media archive
+  (www.senate.ca.gov/media-archive?page=<n>, about 100 a page): each row's day, title ("Assembly Utilities and Energy
+  Committee", "Senate Floor Session - Part 2") and media page (/media/assembly-utilities-and-energy-committee-20260831).
+  Both robots.txt files are Drupal's stock ones (neither page barred). Once a day: pages from the newest until they reach
+  what's held (two weeks' overlap), then 60 older pages a run back to December 2020 (data/ca/videos.json; "_back" keeps
+  where the backfill stopped: done 2026-12-03, about 2,900 Assembly and 2,400 Senate rows). A bill's roll calls
+  (BILL_SUMMARY_VOTE: location code and day) are tied to the committee's recording that day, the floor's to the house's
+  "Floor Session", each only when exactly one is listed (a session in parts can't say which has the bill). 2025: of
+  6,747 Assembly and 7,111 Senate committee roll calls, 6,706 and 7,031 matched one recording (75 Senate days had two);
+  floor 3,880 and 3,677 (123 Assembly days in parts). 2025: 19,576 videos for 3,608 bills; 2023: 20,433; 2021: 18,446.
+  Names that don't match the titles (Labor, Public Employment and Retirement; Arts, Entertainment ...; a few dozen roll
+  calls) are left out.
