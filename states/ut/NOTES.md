@@ -66,7 +66,9 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   Sample (350 bills of 2019): 318 texts; issue matches 34 -> 67; 21 of 24 new matches right. The light-history workflow
   passes UTAH_API_TOKEN.
 - **Contacts (2026-11-30):** email for every member and phones (work, cell, home) from the API; 6 representatives list no
-  phone there (Barlow, Fiefia, MacPherson, Roberts, Schultz, Ward) and their House pages show none either. Page links:
+  phone there (Barlow, Fiefia, MacPherson, Roberts, Schultz, Ward) and their House pages show none either; since
+  2026-12-02 (the contacts audit) they get the House's own line from the foot of house.utleg.gov's pages, "Capitol
+  (House main line)" 801-538-1408 (contacts.py's `MAIN_LINE`; the audit counts it as shared). No phone: 6 -> 0. Page links:
   le.utah.gov/legislator/<id> answers 404 since le.utah.gov's change in November 2026 (every member's link was broken);
   the roster's leglookup.asp now sends members to house.utleg.gov/rep/<id>/ and senate.utah.gov/sen/<id>/, which
   contacts.py's `page_url()` uses.
