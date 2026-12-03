@@ -14,6 +14,9 @@ TIMEZONE = "America/Los_Angeles"
 PUBLIC_URL = "https://statebilltracker.org/wa/"
 SITE_URL = os.environ.get("SITE_URL", PUBLIC_URL)
 
+# About how big (gzipped) a diff piece of "What changed since it was introduced" is (build_data.py's diff_pieces();
+# New York's 40 KB): about 1,000 bills a biennium have a substitute or an amended version, at about 2 KB of details each, so its pieces are twice as big, to keep the site's files (20,000 at most) in hand.
+DIFF_GZ = 80_000
 # Two-year bienniums from odd years (2025-26), with a 105-day session in the first year and a 60-day one in the
 # second; bills stay alive through both. Bills keep their numbers through both houses (a substitute is "SHB 1003").
 YEARS = 2

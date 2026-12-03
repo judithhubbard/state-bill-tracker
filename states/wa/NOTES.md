@@ -140,3 +140,16 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   5693), a scan; fetch() now reads such a letter by OCR (states/letters.py's ocr_pdf(); tesseract installed for
   Washington in .github/states.json), its .txt starting "[read from a scan by OCR]", and the record says so (`ocr`,
   `url`). `_BILL` allows a line break inside "Senate\nBill No." (the OCR'd letter had one).
+
+- **What changed since it was introduced (2026-12-03; states/wa/version_diffs.py, version_diff.py, states/version_common.py;
+  notes/version-diffs.md section 7):** the web services' "Bills" documents list every version (1015, 1015-S, 1015-S2,
+  1015-S.E, 1015-S.PL; session laws ".SL" left out: the same words); each read once from lawfilesext (addresses with
+  their spaces escaped: unescaped, urllib fails each one after three retries), three at a time, 8 minutes a run, laws
+  first. Compared word by word (Washington marks only new law and struck current law, "((...))"). Titles compared by
+  their subject only ("Relating to ..."; the RCW list after it changes with every section). No effective-date sentence
+  means 90 days after the session ends; an emergency clause, right away. The bill's own house's committee reports say
+  what a substitute changed: the House's "Compared to Original Bill:" ("Compared to Substitute Bill:" is the second
+  substitute's), the Senate's "EFFECT OF CHANGES MADE BY ... COMMITTEE (First Substitute):" (older: "(Recommended
+  Substitute)"); kept as text from that heading on, so a change in the rules needs no reading. 2025-26: 1,322 bills with
+  more than their original; 21 read by hand, 20 with a report's account. The lists are kept with the texts
+  (`list`), so `--recompute` asks nothing.
