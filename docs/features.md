@@ -696,9 +696,13 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   put on the markup's tally of the same committee and count (committee_reports.py's `house_votes()`, convert.py's
   `house_report_votes()`); many committees print the table as a picture, which isn't read (states/us/NOTES.md).
   **Minnesota** House: roll calls from the committees' minutes, taken only when a member asks, failed motions kept
-  (states/mn/minutes.py, states/mn/NOTES.md). Checked and not possible now: Georgia (the Daily Report's "Committee
+  (states/mn/minutes.py, states/mn/NOTES.md). **D.C.** (2026-12-02, the owner's decision to read the committee reports
+  the LIMS API links, though lims.dccouncil.gov's robots.txt bars /downloads/): each report's "Committee Action" section,
+  every member's vote on the committee print and report, read once on GitHub (states/dc/reports.py; a report of a
+  committee "with comments", like the budget acts', isn't the bill's own vote: states/dc/NOTES.md). Checked and not
+  possible now: Georgia (the Daily Report's "Committee
   Actions" carry no tallies), Connecticut (unreachable from the owner's computer; the tally sheets' only index is the
-  barred bill status page), DC (committee reports under LIMS's barred /downloads/: the owner's decision), Minnesota's
+  barred bill status page), Minnesota's
   Senate (names only in a few Rule 12.10 reports a year).
 - **What changed since a bill was introduced (New York, 2026-12-02, the owner; notes/version-diffs.md):** a bill with an
   amended print (S620 -> S620A -> ...) gets a fold under History, "What changed since it was introduced · 3 amendments,

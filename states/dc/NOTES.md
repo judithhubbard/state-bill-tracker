@@ -123,7 +123,8 @@ Started 2026-11-22. Shared conventions, the data traps list and the site's code 
   the meeting's day ("Public Hearing", "Committee Mark-up of B26-0425"), and a referral that takes effect at the next
   legislative meeting (B26-0883: introduced November 16, "Referred" December 1): lines dated after today stay out of the
   history; hearings and mark-ups are `agendas()` (22 bills on 8 upcoming meetings on 2026-11-22). A mark-up held counts as
-  the committee's approval unless a cancellation notice follows (LIMS records no committee votes).
+  the committee's approval unless a cancellation notice follows (LIMS records no committee votes; the committee reports
+  do: below).
 - **Congress's review: the stage choice.** An enacted act is stage 5, like a signed law everywhere on the site (shared
   convention: laws are stage 5 whatever the route; /compare/ counts them), because Congress almost never blocks one (four
   times since 1973; the Revised Criminal Code Act in 2023). Its status words say where it is (`STATE.lawText()`, a new
@@ -184,3 +185,47 @@ Started 2026-11-22. Shared conventions, the data traps list and the site's code 
   worse (2023-24: 47%), so **each January, add the new year's meeting dates** from its PDF (2027's wasn't looked for).
   The Committee of the Whole's agendas (chairmanmendelson.com), which name the bills headed for the next meeting about two
   weeks ahead, aren't read.
+- **Committee votes from the committee reports (2026-12-02, the owner's decision; states/dc/reports.py).** LIMS keeps no
+  committee roll calls, but each committee report has a "Committee Action" section naming every member's vote on the
+  committee print and report. The reports are PDFs under lims.dccouncil.gov/downloads/, which robots.txt bars with the
+  rest of the host ("Disallow: /"). **The owner's decision, 2026-12-02, in her words: "Yes, read DC's committee reports as
+  discussed."** That is: only the reports the LIMS API itself links (each permanent bill's details,
+  `committeeMarkup[].committeeReport`), nothing else under /downloads/; paced as the API (one request every 4 seconds,
+  the User-Agent naming statebilltracker.org); each report read once (the API under the same Disallow was approved
+  2026-11-24, above). Checked first from the owner's computer on three reports (B26-0164's first, B25-0345, B26-0012),
+  then a sample of 56 across every committee and both periods (for writing the reader; the job reads them again once).
+  - **Download** (GitHub only, the DC step of the LegiScan job, after fetch_lims.py: at most 6 minutes a run, only when
+    the job has 20 minutes left): reports.py reads every report URL in data/dc/lims/<period>/details/ not yet read,
+    newest mark-ups first, turns it to text with pdftotext and keeps only the top of its first page (the committee's
+    name) and its "Committee Action" section in data/dc/lims/<period>/reports.json; the PDF isn't kept (they run 1-50 MB
+    with attachments; one over 80 MB, a budget act's, is skipped). A failed download is tried on two later runs.
+  - **Wordings** (`votes()`): lists ("YES: Chairperson Frumin and Councilmembers Parker, Henderson, White, and Felder /
+    NO: / PRESENT: / ABSENT:", "AYE:", "Committee members voting in favor:", "NO: [None.]", "(3)" counts, "Yes: Chairman
+    Mendelson; Councilmember White; ..."); the Housing Committee heads the section "Vote on the Measure and Report"; the
+    Committee of the Whole writes a sentence: "the vote on the Print was twelve to one (Chairman Mendelson and
+    Councilmembers ... voting aye; Councilmember Pinto voting nay)", "the voice vote on the print was unanimous (...
+    voting aye; Councilmember Lewis George absent)", "the roll call vote on the print 11-2 (... vote aye; Councilmembers
+    Gray and Henderson no)". Votes on amendments are left out; where the print and the report are voted on separately
+    the print's vote is kept (they match in every report seen but B26-0288's: print 9-3, report 10-2, Nadeau voting no on
+    the print only). A vote whose stated count ("voted 5-0") differs from the names read is left out. Pages' numbers
+    and running heads inside the section are dropped first.
+  - **Records** (convert.py's `committee_votes()`): `["B", "C", committee, mark-up day, yes, no, [[seat or "B?Name",
+    code], ...], "P"|"F"]`, the members not voting yes listed ("N", "B" present, "A" absent), as the floor votes are.
+    Names are matched by surname to LIMS's member list of the period (initials and first names where written: "R. White",
+    "T. White"; a bare "White" is the one the section names otherwise, "Councilmember R. White offered four amendments",
+    else the one seated on the day), then to seats like the floor votes (current members in the current period; others
+    by name). Only a report of a committee the bill was referred to counts: the budget acts' details link every
+    committee's budget report (B25-0203 has 16), each "with comments" on its own chapters, not the bill's vote. The
+    committee is the report's own heading ("COMMITTEE ON HUMAN SERVICES"), so a sequential referral's second committee
+    (B26-0164: Human Services, then Housing) gets its own vote. Works with either source (LegiScan's histories name only
+    the first committee of a sequential referral, so fewer of its votes are kept there).
+  - **Hand-checked 2026-12-02** against the PDFs: B26-0012 (12-1, Pinto no), B25-0345 (5-0), B26-0288 (Business and
+    Economic Development 5-0, Pinto absent; Committee of the Whole 9-3), B26-0098 (3-0; Bonds, Nadeau, Pinto absent),
+    B25-0068 (11-2, Gray and Henderson no), B25-0119 (4-0, Lewis George absent), B26-0164 (Human Services 5-0; Housing
+    3-1, Nadeau no, Frumin present, Pinto absent), B25-0043 (5-0), B26-0331 (12-0, Lewis George absent), B26-0656 (3-1,
+    Henderson no), B26-0822 (3-0, Parker present), B26-0655 (3-0, Silverman and Bonds absent), B26-0368 (3-0, Felder
+    absent; one report for six bills), B26-0147 (4-0, Bonds absent), B26-0545 (3-0, Bonds and Frumin absent): all as
+    read. In the sample of 56, every non-budget report gave a vote; the budget acts' committee reports (comments) mostly
+    don't, and aren't counted anyway.
+  - `PYTHONPATH=. python3 states/dc/convert.py` prints the counts ("committee votes", "reports' votes": reports with no vote read,
+    names not matched to one member, votes of another committee or day).

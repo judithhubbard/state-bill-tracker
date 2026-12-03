@@ -127,6 +127,11 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     routes drawn as one passage."
 
 ### Waiting on a date
+- **DC's committee votes (built 2026-12-02, states/dc/reports.py; not yet on main when written):** after the branch is
+  merged and a few download runs have read the reports (about 6 minutes a run, newest first; a few hundred reports a
+  period), run `PYTHONPATH=. python3 states/dc/convert.py` on a copy of the job's data and read the "reports' votes" counts: reports
+  with no vote read (a committee writing its own way: add the wording to reports.py's `votes()`), names not matched to
+  one member, votes of another committee or day. Hand-check a few new committees' wordings.
 - **The dated list for January is notes/sessions-2027.md's "January 2027 checks" table** (2026-12-02 late: KY's last day
   Mar 30 and MT's May 1 entered; Congress's Jan 3 confirmed; Schumer (US Senate Majority Leader from Jan 3) and Todd
   Johnson (NC Senate pro tem from Jan 13) entered; NH's POSITIONS fixed; all 36 governors' races checked, 21 new
@@ -283,8 +288,8 @@ to use (launched 2026-11-21): redo the weighting with real visits in February.
   House side (names from House reports printed as text: 52 of 748 votes in the 118th, 47 of 797 in the 119th) and
   Minnesota's House (minutes). Not possible now: Georgia (no tallies published), Minnesota's Senate (tallies only).
   Left: Connecticut (test from a GitHub run: scratchpad probe ct_probe_cv.py; the tally sheets' only index is the
-  barred bill status page), Arizona 2023 (apps.azleg.gov has them: about 4,000 requests at 10 s), DC (committee reports
-  under LIMS's barred /downloads/: the owner's decision).
+  barred bill status page), Arizona 2023 (apps.azleg.gov has them: about 4,000 requests at 10 s). DC: built 2026-12-02
+  (below).
 - **Ways to pay for the site, possibly including ads** (owner: to-do, 2026-11-28; 2026-12-01: group invite codes (named
   address, introduction, notes per bill, view counts) stay for now, but the direction is paid accounts for people who want
   to add commentary; anyone can share a plain list without a code; her views so far, 2026-11-24/25: accounts are
@@ -337,6 +342,9 @@ to use (launched 2026-11-21): redo the weighting with real visits in February.
   hours a session).
 
 ## Done recently (moved out of "Open now"; details in the notes each names)
+
+- 2026-12-02: DC's committee votes by name from the committee reports the LIMS API links (the owner's decision that day;
+  states/dc/reports.py, states/dc/NOTES.md).
 
 - 2026-12-02: the money step ahead, "To pass it" / "To fund it" (NY, FL, NV, HI, WA), live by default after the owner's mock and fixes (4f68cd4; docs/features.md).
 - 2026-12-02: testimony and comment links at a posted hearing in 12 states, tips cut to about 40 words, Washington for public hearings only, phone scripts in drafts (7866835).
