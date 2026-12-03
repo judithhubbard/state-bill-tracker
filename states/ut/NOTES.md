@@ -100,3 +100,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   (billDocs "PubFN" on pf.utleg.gov) and reads its first table (General, Income Tax and Uniform School Funds) on GitHub
   (fetch.py, 5 minutes a year, 2 s apart; data/ut/<year>/fiscalnotes.json). A cost of $20,000 or more gives the money
   step its line before the bill is held. notes/fiscal-notes-survey.md.
+
+- **Vetoes overridden, shown vetoed (2026-12-03, states/LIGHT.md "Vetoes overridden later").** Open States' Utah lines
+  "override Governor's veto" name no house, so its reader never counted two houses: HB 198 and SB 171 of 2018 (the veto
+  override session of April 18, 2018) and HB 11 of 2022 (March 25, 2022) showed vetoed. 2018: 474 laws, 1 veto; 2022:
+  478, 0.
