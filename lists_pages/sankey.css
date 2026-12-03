@@ -7,7 +7,12 @@
 .sankey .sk-c0 { fill: var(--refer); }
 .sankey .sk-c1 { fill: var(--move-2); }
 .sankey .sk-c2 { fill: var(--ink-2); }
-.sankey .sk-c3 { fill: var(--move); }
+/* "Passed one committee, died in the next": a slate blue, unlike the step nodes' teal and the omnibus green (2026-12-03,
+   the owner: in the step nodes' teal it read as a block of its own). */
+.sankey { --sk-c3: #7184a6; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sankey { --sk-c3: #6c7fa6; } }
+:root[data-theme="dark"] .sankey { --sk-c3: #6c7fa6; }
+.sankey .sk-c3 { fill: var(--sk-c3); }
 .sankey .sk-c4 { fill: var(--ink); }
 .sankey .sk-law { fill: var(--law-bar); opacity: .45; }
 .sankey .sk-lawn { fill: var(--law-bar); }
@@ -17,10 +22,15 @@
 .sankey .sk-b { font-weight: 600; fill: var(--ink); }
 .sankey .sk-p { font: 700 11.5px var(--body); fill: var(--ink); }
 
-/* Bills that became law in an omnibus bill (sankey.js's pale-green branches), a little brighter in dark mode so they read. */
+/* Bills that became law in an omnibus bill (sankey.js's pale-green branches, and the green part at the bottom of the exit's
+   block they leave from, sk-inn), a little brighter in dark mode so they read. */
 .sankey .sk-in { fill: var(--law-bar); opacity: .45; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sankey .sk-in { opacity: .75; } }
+.sankey .sk-inn { fill: var(--law-bar); opacity: .7; }
+/* A branch under 1 unit wide, drawn at its true width, also gets a fine line along it so it shows. */
+.sankey .sk-inl { fill: none; stroke: var(--law-bar); stroke-width: 1; opacity: .8; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sankey .sk-in { opacity: .75; } :root:not([data-theme="light"]) .sankey .sk-inn { opacity: .9; } }
 :root[data-theme="dark"] .sankey .sk-in { opacity: .75; }
+:root[data-theme="dark"] .sankey .sk-inn { opacity: .9; }
 
 /* A narrow screen (sankey.js's o.narrow): the chart fits the width; its endings are a numbered list under it. */
 .sankey.narrow { overflow: visible; }
@@ -39,7 +49,7 @@
 .sankey .sk-parts { display: grid; gap: 2px; margin-top: 3px; font-size: 12px; }
 .sankey .sk-parts .sk-sw { width: 9px; height: 9px; margin: 0 6px 0 0; }
 .sankey .sk-sw-sk-c0 { background: var(--refer); } .sankey .sk-sw-sk-c1 { background: var(--move-2); } .sankey .sk-sw-sk-c2 { background: var(--ink-2); }
-.sankey .sk-sw-sk-c3 { background: var(--move); } .sankey .sk-sw-sk-c4 { background: var(--ink); }
+.sankey .sk-sw-sk-c3 { background: var(--sk-c3); } .sankey .sk-sw-sk-c4 { background: var(--ink); }
 
 /* An exit's name that explains itself (sankey.js's named()): a dotted underline. */
 .sankey tspan.term { text-decoration: underline dotted; cursor: help; }

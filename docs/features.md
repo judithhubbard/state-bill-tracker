@@ -343,6 +343,20 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   include": nothing else reliable (NY, KS, US, WV summaries use "incorporate" about other things). The law's panel lists
   them, "Bills that became law inside it" (or "Bills now part of it": `foldedBlock()`, ten rows, the rest folded), and
   Statistics' odds note counts them (outcomes()' ninth count: "N bills that stopped became law inside a larger bill").
+  The odds chart (lists_pages/sankey.js) draws them as their own ending, "Became law in an omnibus bill" (2026-12-01):
+  at each step they go down the exit with the bills that died there, a pale green strip along the bottom of its grey band,
+  into the exit's block (its bottom part pale green), and leave from there to the ending (2026-12-03, the owner: "bills
+  that get into an omnibus do first go to a committee", so the green comes out of "Died in committee", not past it). The
+  exit's label and share count only the bills that died; the strip carries its own share where it's 13 units thick. Every
+  step's branch leaves from its own exit at its true width, a fine line where it's under 1 unit (2026-12-03, the owner;
+  it replaces 2026-12-02's rule that joined branches under 4 units to the first step's, which drew Congress's
+  House-passed bill out of "Died in committee"). The least width (3 units) applies once, to the merged ribbon and the
+  ending, never branch by branch ("thicker bars added up create an unrepresentatively large final share"). Each branch
+  curves smoothly down to the ribbon, no straight drops; the ribbon sits as high as what lies to the right allows, so a
+  branch with nothing in its way runs level ("Why the step downward?"). Where an exit's label sits beside the green
+  part, the label (Died in committee's parts too) moves right of where its branch's curve has come down below it, and
+  the branch runs along under it. "Passed one committee, died in the next" is a slate blue (`--sk-c3`), not the step
+  nodes' teal, which read as a block of its own (2026-12-03).
   data_check LOOKs at counts by source. **By the bills' texts (California, 2026-12-02, the owner):** states/ca/folded_text.py
   compares each dead bill's own new language (existing law and earlier laws taken away) with every same-session law's
   chaptered text; a bill with 75% of it in one law (MIN_SHARE) is that law's, kind "text", through the profile's
