@@ -119,19 +119,69 @@ Example (S620C, Jan 21, 2026, compared with S620B):
 > **Section 3** · When it takes effect: This act shall take effect ~~immediately.~~ **on the one hundred eightieth day
 > after it shall have become a law.**
 
-## 4. The mock
+## 4. The mock (second version, 2026-12-02, the owner's design)
 
-A fold right under History: **"What changed in the A version"** (or "in S2047A" when the record has numbers in both
-houses, as most NY records do: S2047 is shown as A617A / S2047A) with the day and "63 words added, 9 words taken out"
-in its line, like the other folds. Inside: the facts, then each changed section; earlier prints' changes as folds under
-it ("What changed in A1029A (Mar 24, 2025) · 37 words added, 2 words taken out"); a last line "Compared with A1029A.
-Line numbers and page headings left out. Full text ›" (the Senate's page for that print). Added words: the gold-soft
-background with a gold underline (the site's "new" color); removed: grey, struck through. Party blue/red and law
-green are left alone. Checked at 1100px (light and dark) and 375px: no sideways scroll.
+The first mock (a marked-up diff per print, gold highlight) was replaced by the owner's design. Still a mock: a script
+laid over the live /ny/ page through a local proxy, behind `?diff=b`; nothing on the site changed.
 
-To decide: the color (gold means "yours / needs action / new"; added text is "new", but a slate highlight is the
-alternative), and whether the newest diff should compare with the previous print (as here) or with the bill as
-introduced (one view of everything the sponsor changed; the per-print ones then fold under it).
+A fold right under History: **"What changed since it was introduced · 3 amendments, the last Jan 21, 2026"** (with
+"· Largely rewritten in S8852B" when one amendment was). Inside, in this order:
+
+1. **A short plain list** of everything changed between the bill as introduced and its current print (the prototype's
+   `plain()`), no marked-up text: "Now takes effect 180 days after it becomes law (was: right away)." "New title: ..."
+   "Section 1 changed (subdivision (w) of section 1-c of the legislative law): 63 words added, 9 words taken out."
+   "Section 7 changed (...): “2025” is now “2026”." "Section 4 added (adds a new subdivision 21 to section 378 of the
+   executive law)." "2 sections taken out: ...". Each changed section is named by what it amends (the section's own
+   opening, "Subdivision ... of the X law is amended", cut to its subject) or by the headings of the law sections the
+   changes fall in ("the part on definitions (§ 239-m), self-certification and turnover certification (§ 239-o)");
+   small swaps (5 words or fewer a side, 3 at most) are quoted as “old” is now “new”. A rewrite says "4 new sections
+   replace 3 original ones." instead of a line per section.
+2. **A two-way switch, "Changes marked" / "Clean"** (the site's `.seg` control). Marked: old words struck through in
+   grey, new ones on a light blue highlight with a blue underline (not gold: gold now means "passed both houses"; the
+   blue is lighter and greener than the parties' muted blue). Clean: the same changed passages as they read now, no
+   marks, sections taken out reduced to one line ("Sections 1, 2 and 3 of the original were taken out."). Unchanged
+   text collapsed to "…" as before; one grey line under the switch says what the view shows ("Struck: taken out.
+   Blue: added." / "The changed passages as they read now."). Then "Compared with S620 as introduced (Jan 3, 2025).
+   Unchanged text is left out. Full text of S620C ›" (the Senate's page for the current print).
+3. **"Each amendment"**: one fold per print, newest first, one line each from the prototype's `line()`: "S620C, Jan
+   21, 2026: takes effect in 180 days instead of right away", "S620B, Jan 15, 2026: “twenty-eight” is now
+   “twenty-nine”", "S8852B, May 26, 2026: largely rewritten". Opened, each shows its own plain list and passages, in the
+   switch's mode. (A bill amended once has no such list: the whole view is that amendment.)
+4. **Largely rewritten:** when one amendment changed more than half the words (`REWRITE = 0.5`: words taken out plus
+   words added over both prints' words), the list opens with "Largely rewritten in S8852B (May 26, 2026)." in bold and
+   the switch starts on Clean. In the 20 bills read, 2 passed the threshold, both clearly rewrites (S8852B: 0.91, a
+   parkland lease redone section by section; A2439A and C: 0.93 and 0.95, a grant program moved from one law to
+   another); the highest below was 0.39 (A1029, the whole history; its largest single step 0.29).
+
+Checked at 1100px (light and dark) and 375px: no sideways scroll. Wording rough edges left: a section that doesn't
+amend a law is named by its opening words in quotes; "changes section 1 (the education law)" is vague for a big
+change; resolutions' sections ("Resolved (if the Assembly concur), That ...") are cut to the section of the
+constitution they change.
+
+## 4b. Built for New York (2026-12-02, the owner: "say WHAT changed, not where")
+
+Now on the site's own code (docs/features.md, states/ny/NOTES.md), on by default where a bill has a record:
+
+- **The sponsor's memo first.** Senate and Assembly memos have a "DIFFERENCE BETWEEN ORIGINAL AND AMENDED VERSION (IF
+  APPLICABLE):" section. Of 2025-26's 3,535 amended bills (memos for 3,488 current prints), 464 memos have the heading
+  and 402 say something there (11.4% of amended bills: Senate 85, Assembly 317); the rest are "N/A", "None", "This is a
+  new bill", a template's "Click here to enter text." or empty. Read (A2629A): "The A print would remove provisions
+  requiring District Attorneys to notify the Office of Professional Misconduct following a conviction." (A7828A): "The
+  amended version of the bill clarifies that "commercial insurance" includes property, general liability, and umbrella
+  coverage ... It Increases the per-unit cap from $250 to $3,000 ..." Shown
+  up to two sentences, "From the sponsor's memo.", with the effective-date line.
+- **Otherwise rules, never a summary of its own:** the effective date; a number, sum, date or year as its whole phrase
+  ("“December thirty-first, two thousand twenty-eight” is now “December thirty-first, two thousand twenty-nine”", not
+  "“twenty-eight”"); a definition added, dropped or changed ("Changes the definition of “reportable business
+  relationship”": S2047A, now said in words); a clean list addition ("Now also covers “X”"); a one- or two-word swap of
+  content words when it's the section's whole change ("“Fishkill” is now “Rochester”"); cross-references counted, never
+  quoted ("5 cross-references changed": the old "“section” is now “sections two and”" fragment is gone); paragraph
+  renumbering and plurals said nothing about. Else "Section 1 changed (the education law)" or "(customer privacy, in the
+  public authorities law)", the law sections' headings in words. At most six lines ("And 3 more changes, below.").
+- **Shares measured:** memo 11.4% of the 2025-26 amended bills (all of them, from the saved memos). For the rest, on the
+  20 bills read here: every line from the rules 5, rules plus a "Section N changed" line 14, only "Section N changed" 1.
+  The full count comes from the first fill on GitHub: the download prints it ("top list from: fallback N, memo N,
+  mixed N, rule N").
 
 ## 5. Other states
 
@@ -163,5 +213,7 @@ and fetch code; "not checked" where the source wasn't opened today):
    through the daily download.
 3. For NJ and IL, show what the legislature already wrote about each amendment (committee statements, amendment
    synopses) before computing diffs.
-4. Before building: fold punctuation-only changes, break lines at "…" gaps, and settle the color and the comparison
-   (previous print vs. as introduced) with the owner.
+4. Before building: fold punctuation-only changes and break lines at "…" gaps. The design is the owner's (section 4):
+   the record per bill is then the whole-history diff plus each print's, with the plain lists: for 14 bills, 21.3 KB
+   gzipped in one piece against 19.3 KB for the per-print diffs alone (the whole-history diff repeats words the
+   per-print ones have, which gzip mostly absorbs): about 10% more than the sizes above.

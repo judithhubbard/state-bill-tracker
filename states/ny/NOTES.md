@@ -227,3 +227,21 @@ taking up the Senate's bill in its place, "SUBSTITUTED BY S..."): 2025 74.4% tha
 isn't read in bulk from it): check the first Rules agenda of January 2027 in GitHub's run (`data/agendas_2027.json`'s
 "Assembly floor" entries) and that the agenda list names the committee "Rules". The Debate List (nyassembly.gov/leg/
 flooraction/, about 11 am the same day) would be a later, surer reader.
+
+## What each amendment changed (2026-12-02)
+
+`states/ny/version_diffs.py` (run by fetch.py after the budget prints): for each bill with an amended print, one request,
+`/api/3/bills/<session>/<print>?fullTextFormat=TEMPLATE`, which answers with every print's text (not only the active
+one; 2023 too) in its own case, new law in `<span class="ol-changed ol-added">`, old law to delete in
+`[<span class="ol-changed ol-removed">]` (the default PLAIN format puts new law in capitals). Each print is kept compactly
+(data/ny/version_texts_<session>.json.gz: about 4 KB a bill gzipped, about 15 MB for 2025-26's 3,500 amended bills) and
+the records (version_diffs_<session>.json.gz, about 1.5 KB a bill) are worked out from them (states/ny/version_diff.py),
+so a change in the wording rules (`RULES`) needs no requests. Newest actions first, 2 seconds apart, 5 minutes a run:
+the first copy takes about 25 runs. In 2025-26, 3,535 of 21,527 bills (16%) have an amended print (4,732 prints after
+the first); 2023-24 18%.
+
+The sponsors' memos: 464 of 3,488 amended prints' memos (S 106, A 358) have a "DIFFERENCE BETWEEN ORIGINAL AND AMENDED
+VERSION" section; 402 (11.4% of amended bills; S 85, A 317) say something there ("N/A", "None", "This is a new bill"
+and an empty section left out by memo_change()). Those words lead the fold's list. On a sample of 20 bills the rest's
+lists were: every line from the rules 5, rules and "Section N changed (...)" 14, only "Section N changed" 1; the
+download's log prints the counts for every bill ("top list from: ...").

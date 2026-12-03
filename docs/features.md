@@ -685,3 +685,21 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   **Texas** House: every record vote to report a bill, by name, from the House committees' minutes on capitol.texas.gov
   (states/tx/minutes.py, the owner's approval of 2026-12-02; failed motions to report kept with vote[7] "F"); the Senate's
   minutes give tallies only (states/tx/NOTES.md).
+- **What changed since a bill was introduced (New York, 2026-12-02, the owner; notes/version-diffs.md):** a bill with an
+  amended print (S620 -> S620A -> ...) gets a fold under History, "What changed since it was introduced · 3 amendments,
+  the last Jan 21, 2026" (· "Largely rewritten in S8852B" when one print changed more than half the words). Inside: a
+  short plain list of what changed between the bill as introduced and its current print (the sponsor's memo's own words
+  when its "difference between original and amended version" section has any, "From the sponsor's memo", else what a
+  program can state: the effective date, numbers, sums, dates and years as whole phrases, definitions added, dropped or
+  changed, clean list additions, one- or two-word swaps, cross-references counted; else "Section 1 changed (the education
+  law)"), then a switch, "Changes marked" (struck grey, light blue added: `--vd-add`, not gold) / "Clean" (the changed
+  passages as they read now; a rewrite opens on Clean), unchanged text collapsed, "Full text of S620C ›"
+  (`STATE.versionUrl`), and "Each amendment", one fold a print ("S620C, Jan 21, 2026: takes effect in 180 days instead
+  of right away"). Data: states/ny/version_diffs.py in the New York download (one Senate API request,
+  `fullTextFormat=TEMPLATE`, per bill with a new print, 5 minutes a run; texts and records in the Actions cache,
+  data/ny/version_texts_<session>.json.gz and version_diffs_<session>.json.gz; `RULES` reworks every record from the
+  saved texts, no requests); states/ny/version_diff.py reads and compares the prints. The build (current session, public
+  pages only) puts each bill's line per print in its shard (13th field, `b.vdiff`, `vdOf()`), the details in diff pieces
+  "d0", "d1" ... in data-parts (`diff_pieces()`, DIFF_GZ 40 KB, by the number's hash: `vdiffPiece()`), fetched when the
+  fold opens (`vdiffFill()`, `vdiffBody()`). Nothing shows for a bill without a record. A record with numbers in both
+  houses shows the first number with one.

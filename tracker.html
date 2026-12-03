@@ -43,6 +43,8 @@
   --hover: #c98500; --law-mark: #f0a00c; --new-ink: #8a5300; --veto-ink: #a3302a;
   --st-0: #e8edf0; --st-0-ink: #46575c; --st-1: #dcecee; --st-1-ink: #18464c; --st-3: #fbefd6; --st-3-ink: #7a4f06;
   --st-5: #dcf1e4; --st-5-ink: #14613a; --st-6: #fae1df; --st-6-ink: #9a2b24;
+  /* Words an amendment added (the bill panel's "What changed"): light blue, not gold (gold is "passed both houses"). */
+  --vd-add: #dcecfb; --vd-add-line: #3b82c4;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -56,6 +58,7 @@
     --hover: #f2b53e; --law-mark: #f2b53e; --new-ink: #f0cd85; --veto-ink: #f08a80;
     --st-0: #222c2d; --st-0-ink: #a9b8ba; --st-1: #1c3234; --st-1-ink: #9fd8d4; --st-3: #3a2f17; --st-3-ink: #f0cd85;
     --st-5: #183a29; --st-5-ink: #8fdcb0; --st-6: #3d1f1d; --st-6-ink: #f5aaa2;
+    --vd-add: #1b3a57; --vd-add-line: #6aa9de;
     color-scheme: dark;
   }
 }
@@ -70,6 +73,7 @@
   --hover: #f2b53e; --law-mark: #f2b53e; --new-ink: #f0cd85; --veto-ink: #f08a80;
   --st-0: #222c2d; --st-0-ink: #a9b8ba; --st-1: #1c3234; --st-1-ink: #9fd8d4; --st-3: #3a2f17; --st-3-ink: #f0cd85;
   --st-5: #183a29; --st-5-ink: #8fdcb0; --st-6: #3d1f1d; --st-6-ink: #f5aaa2;
+  --vd-add: #1b3a57; --vd-add-line: #6aa9de;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -1235,6 +1239,39 @@ details.pfold[open] > summary::before { transform: rotate(90deg); }
 details.pfold > summary .pfn { font-weight: 600; color: var(--ink); }
 details.pfold > summary .pfh { color: var(--ink-2); }
 details.pfold > .pfb { padding: 0 0 10px; }
+/* What an amendment changed (vdiffBody()): a plain list, then the changed passages, marked or clean (.vd-clean). */
+.vdiff { font-size: 15px; line-height: 1.5; }
+.vdiff .vd-list { margin: 2px 0 12px; padding: 0 0 0 18px; }
+.vdiff .vd-list li { margin: 3px 0; color: var(--ink); }
+.vdiff .vd-list li.vd-big { font-weight: 600; list-style: none; margin-left: -18px; }
+.vdiff .vd-list li.vd-memo { list-style: none; margin-left: -18px; }
+.vdiff .vd-list li.vd-memo small { display: block; color: var(--ink-2); font-size: 13px; }
+.vdiff .vd-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 6px; font-size: 13px; color: var(--ink-2); }
+.vdiff .vd-bar .seg { margin: 0; }
+.vdiff .vd-sec { margin: 12px 0 0; }
+.vdiff .vd-h { font-size: 13px; color: var(--ink-2); margin: 0 0 2px; }
+.vdiff .vd-h b { color: var(--ink); font-weight: 600; }
+.vdiff .vd-w { font-size: 13px; color: var(--ink-2); margin: 8px 0 2px; }
+.vdiff .vd-p { margin: 0; color: var(--ink-2); overflow-wrap: anywhere; }
+.vdiff ins { text-decoration: none; color: var(--ink); background: var(--vd-add); box-shadow: inset 0 -2px 0 var(--vd-add-line); padding: 0 1px; }
+.vdiff del { color: var(--ink-2); text-decoration: line-through; }
+.vdiff .vd-new { color: var(--ink); background: var(--vd-add); border-left: 3px solid var(--vd-add-line); padding: 4px 8px; margin: 2px 0; overflow-wrap: anywhere; }
+.vdiff .vd-gone { color: var(--ink-2); text-decoration: line-through; border-left: 3px solid var(--refer); padding: 4px 8px; margin: 2px 0; overflow-wrap: anywhere; }
+.vdiff .vd-goneclean { display: none; color: var(--ink-2); font-style: italic; margin: 12px 0 2px; }
+.vdiff.vd-clean del, .vdiff.vd-clean .vd-gonesec { display: none; }
+.vdiff.vd-clean .vd-goneclean { display: block; }
+.vdiff.vd-clean ins { background: none; box-shadow: none; padding: 0; color: var(--ink); }
+.vdiff.vd-clean .vd-new { background: none; border-left-color: var(--rule); }
+.vdiff.vd-clean .vd-p { color: var(--ink); }
+.vdiff .vd-more { font-size: 14px; margin-left: 4px; }
+.vdiff .vd-foot { font-size: 13px; color: var(--ink-2); margin-top: 12px; }
+.vdiff .vd-steps { margin-top: 14px; }
+.vdiff .vd-steps h5 { font-size: 13px; color: var(--ink-2); font-weight: 600; margin: 0 0 2px; }
+.vdiff details.vd-step { border-top: 1px solid var(--rule); padding: 6px 0; }
+.vdiff details.vd-step:last-child { border-bottom: 1px solid var(--rule); }
+.vdiff details.vd-step > summary { cursor: pointer; font-size: 14px; color: var(--ink); }
+.vdiff details.vd-step > summary b { font-weight: 600; }
+.vdiff details.vd-step .vd-list { margin-top: 6px; }
 .next .mainask .ask { font-size: 15px; font-weight: 700; color: var(--ink); }
 .next details.others { margin-top: 8px; }
 .next details.others > summary { cursor: pointer; font-weight: 600; font-size: 13px; color: var(--navy); }
@@ -8065,6 +8102,102 @@ function whatBox(body) {
   return `<section class="whatbox"><h4 class="wb-h">What it does</h4><div class="wb-body${long ? " clamp" : ""}">${inner}</div>`
     + (long ? `<button type="button" class="linkish wb-more" aria-expanded="false">Read more</button>` : "") + `</section>`;
 }
+// What changed since a bill was introduced (states/ny/version_diffs.py, 2026-12-02, the owner's design): the bill's
+// line per print (vdOf(b): {n, f, b, p: [[letter, day, line, rewrote]]}, in its shard) makes the fold's line; opening it
+// fetches the details from a diff piece (vdiffPiece(): "d<k>" in the page's data-parts, by the number's hash) and draws
+// a plain list (the sponsor's memo's words, or what a program can say: build-time rules), a switch between the changed
+// passages marked and clean, and each amendment folded. Nothing shows for a bill without a record.
+const vdOf = (b) => b.vdiff || null;
+const vdSays = (clean) => (clean ? "The changed passages as they read now." : "Struck: taken out. Blue: added.");
+function vdiffFold(b) {
+  const v = vdOf(b);
+  if (!v || !v.p?.length) return "";
+  const n = v.p.length, last = v.p[n - 1];
+  const hint = (n === 1 ? `1 amendment, ${fmtDate(last[1])}` : `${n} amendments, the last ${fmtDate(last[1])}`)
+    + (v.b ? ` · Largely rewritten in ${v.n}${v.b}` : "");
+  return `<details class="pfold vdfold" data-idx="${b.idx}"><summary><span class="pfn">What changed since it was introduced</span>`
+    + `<span class="pfh"> · ${esc(hint)}</span></summary><div class="pfb">${LOADING_HTML}</div></details>`;
+}
+function vdiffPiece(num) {
+  const ks = Object.keys(SPLIT?.hashes || {}).filter((k) => /^d\d+$/.test(k));
+  if (!ks.length) return Promise.resolve(null);
+  const k = `d${BillFacts.hash(num) % ks.length}`;
+  return (VD_GETTING[k] ||= getJson(() => partUrl(k, SPLIT.hashes[k]), "high").catch((e) => { delete VD_GETTING[k]; throw e; }));
+}
+const VD_GETTING = {};
+function vdiffFill(d, b) {
+  const v = vdOf(b), box = d.querySelector(".pfb");
+  vdiffPiece(v.n).then((p) => {
+    const r = p?.[v.n];
+    box.innerHTML = r ? vdiffBody(v, r) : `<p class="muted dload">Not available just now.</p>`;
+    countUse("vdiff/opened");
+  }).catch(() => { box.innerHTML = DETAILS_ERROR; d.dataset.got = ""; });
+}
+// A long run of words: the first 60, then "Show more".
+function vdClip(s, tag) {
+  const w = String(s).split(" ");
+  if (w.length <= 70) return `<${tag}>${esc(s)}</${tag}>`;
+  return `<${tag}>${esc(w.slice(0, 60).join(" "))}</${tag}><span hidden> <${tag}>${esc(w.slice(60).join(" "))}</${tag}></span>`
+    + `<button type="button" class="linkish vd-more">Show more</button>`;
+}
+const vdList = (items, top) => `<ul class="vd-list">${top || ""}${items.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>`;
+// The changed passages; marked and clean are the same markup, told apart by .vd-clean on the box.
+function vdiffPassages(d) {
+  let h = "";
+  const gone = d.x.filter((x) => x[0] === "r").map((x) => x[2]);
+  for (const [kind, nw, old, , parts, about] of d.x) {
+    const lab = kind === "r" ? `Section ${old}, taken out` : `Section ${nw}${kind === "a" ? ", added" : ""}`;
+    const sub = String(about).startsWith("“") ? "" : ` · ${esc(about)}`;
+    if (kind === "r") {
+      h += `<div class="vd-sec vd-gonesec"><p class="vd-h"><b>${lab}</b>${sub}</p><div class="vd-gone">${esc(parts)}</div></div>`;
+      if (old === gone[gone.length - 1]) {
+        h += `<p class="vd-goneclean">${gone.length === 1 ? `Section ${old} of the original was` : `Sections ${gone.slice(0, -1).join(", ")} and ${old} of the original were`} taken out.</p>`;
+      }
+      continue;
+    }
+    h += `<div class="vd-sec"><p class="vd-h"><b>${lab}</b>${sub}</p>`;
+    if (kind === "a") h += `<div class="vd-new">${vdClip(parts, "span")}</div>`;
+    else {
+      h += `<p class="vd-p">`;
+      for (const p of parts) {
+        if (Array.isArray(p)) h += `${p[0] ? ` <del>${esc(p[0])}</del>` : ""}${p[1] ? ` ${vdClip(p[1], "ins")}` : ""} `;
+        else if (p && p.w) h += `</p><p class="vd-w">In ${esc(p.w)}</p><p class="vd-p">`;
+        else h += esc(p);
+      }
+      h += `</p>`;
+    }
+    h += `</div>`;
+  }
+  return h;
+}
+function vdiffBody(v, r) {
+  const a = r.all, steps = r.steps || [], cur = v.n + a.v;
+  const big = v.b ? v.n + v.b : "";
+  const clean = !!big;
+  const bigDay = big ? (steps.find((s) => s.v === v.b) || a).d : "";
+  const top = (big ? `<li class="vd-big">Largely rewritten in ${esc(big)} (${fmtDate(bigDay)}).</li>` : "")
+    + (a.memo ? `<li class="vd-memo">${esc(a.memo)}<small>From the sponsor's memo.</small></li>` : "");
+  const brackets = /"[^"]*\[[a-z][^"]*"/i.test(JSON.stringify(a.x)) ? " Words in [brackets] are current law the bill would delete." : "";
+  const url = STATE.versionUrl ? STATE.versionUrl(v.n, a.v) : "";
+  let h = `<div class="vdiff${clean ? " vd-clean" : ""}">` + vdList(a.s, top)
+    + `<div class="vd-bar"><span class="seg" role="group" aria-label="How to show the changes">`
+    + `<button type="button" data-vdmode="marked" aria-pressed="${!clean}">Changes marked</button>`
+    + `<button type="button" data-vdmode="clean" aria-pressed="${clean}">Clean</button></span>`
+    + `<span class="vd-says">${vdSays(clean)}</span></div>`
+    + vdiffPassages(a)
+    + `<p class="vd-foot">Compared with ${esc(v.n)} as introduced${v.f ? ` (${fmtDate(v.f)})` : ""}. Unchanged text is left out.${brackets}`
+    + (url ? ` <a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">Full text of ${esc(cur)} ›</a>` : "") + `</p>`;
+  if (steps.length > 1) {
+    h += `<div class="vd-steps"><h5>Each amendment</h5>`;
+    for (let i = steps.length - 1; i >= 0; i--) {
+      const s = steps[i], line = v.p[i]?.[2] || "";
+      h += `<details class="vd-step"><summary><b>${esc(v.n + s.v)}</b>, ${fmtDate(s.d)}: ${esc(line)}</summary>`
+        + vdList(s.s, s.w ? `<li class="vd-big">Largely rewritten.</li>` : "") + vdiffPassages(s) + `</details>`;
+    }
+    h += `</div>`;
+  }
+  return h + `</div>`;
+}
 function pfold(name, hint, body) {
   if (!body || !body.trim()) return "";
   return `<details class="pfold"><summary><span class="pfn">${name}</span>${hint ? `<span class="pfh"> · ${esc(hint)}</span>` : ""}</summary>`
@@ -8126,6 +8259,7 @@ function fillDetail(el) {
     ${whatBox(what)}
     ${fin ? pfold(b.stage === 5 ? "Bills that became law inside it" : "Bills now part of it", fin.hint, fin.html) : ""}
     ${pfold("History", histHint(hist), hist + `<div class="allacts"><h5 class="aa-h">Every action</h5><div class="versions">${b.vers.map((v) => verBlock(v, b).replace('<details class="acts">', '<details class="acts" open>')).join("")}</div></div>`)}
+    ${vdiffFold(b)}
     ${pfold("Who sponsors it", sponsHint(b), spons + panelTags(b, folded))}
     ${chapterAmendment(b)}
     ${signingMemo(b)}${vetoMemo(b)}
@@ -8460,6 +8594,25 @@ function wire() {
       d.querySelector("ol.secs").innerHTML = (secs || []).map((x) => `<li>${esc(x)}</li>`).join("") || "<li>Not available just now.</li>";
     });
   }, true);
+  // "What changed since it was introduced": its details (a diff piece) fetched the first time the fold opens.
+  document.addEventListener("toggle", (e) => {
+    const d = e.target;
+    if (!d.open || !d.matches?.("details.vdfold") || d.dataset.got) return;
+    d.dataset.got = "1";
+    const b = BILLS[+d.dataset.idx];
+    if (b) vdiffFill(d, b);
+  }, true);
+  document.addEventListener("click", (e) => {
+    const more = e.target.closest(".vdiff .vd-more");
+    if (more) { more.previousElementSibling.hidden = false; more.remove(); return; }
+    const m = e.target.closest("[data-vdmode]");
+    if (!m) return;
+    const box = m.closest(".vdiff"), clean = m.dataset.vdmode === "clean";
+    box.classList.toggle("vd-clean", clean);
+    box.querySelectorAll(":scope > .vd-bar [data-vdmode]").forEach((x) => x.setAttribute("aria-pressed", String(x === m)));
+    box.querySelector(":scope > .vd-bar .vd-says").textContent = vdSays(clean);
+    countUse(`vdiff/${clean ? "clean" : "marked"}`);
+  });
   document.addEventListener("click", (e) => {
     const wbm = e.target.closest(".wb-more");
     if (wbm) {
@@ -9441,7 +9594,7 @@ function mergeShard(p, only) {
   const T = p.strings;
   // (Bills are found by index, or by number when the shard comes from a newer build than the list.)
   const find = (j, num) => (BILLS[j]?.nums[0] === num ? BILLS[j] : BILLS.find((x) => x.nums[0] === num));
-  for (const [j, num, title, acts, summary, hist, votes, similar, veto, cos, more, money] of p.b) {
+  for (const [j, num, title, acts, summary, hist, votes, similar, veto, cos, more, money, vdiff] of p.b) {
     if (only && !only.has(baseNum(num))) continue;
     const b = find(j, num);
     if (!b || (only && b.full)) continue;
@@ -9454,6 +9607,7 @@ function mergeShard(p, only) {
     b.vetoNote = decodeVeto(veto, T);
     setCos(b, cos, T);
     b.money = money || null;  // (its budget matches: moneyOf())
+    b.vdiff = vdiff || null;  // (what its amendments changed: vdOf())
     b._hay = null; b.full = true;
   }
   // The similar bills they name: titles, and histories where the panel's word for how far one got reads it (endedOf()).

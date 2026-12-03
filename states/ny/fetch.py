@@ -12,7 +12,8 @@ In order (each step's failure is noted and the next still runs):
    bills (November and December of even years: its page is <year>.html, "upcoming"), and the session just ended through
    February 15 of odd years (the governor's late actions), or whenever its file is missing.
    Then states/ny/budget_prints.py: each budget bill's earlier prints (data/ny/budget_prints_<session>.json.gz), when a
-   budget bill has a new print (about 20 requests a year).
+   budget bill has a new print (about 20 requests a year). And states/ny/version_diffs.py: what each amendment changed
+   (data/ny/version_texts_<session>.json.gz, version_diffs_<session>.json.gz), one request per bill with a new print.
 3. fetch_assembly_votes.py: Assembly floor votes for bills that passed since last checked (data/assembly_votes_<session>.json).
 4. fetch_agendas.py: Senate and Assembly committee agendas (data/agendas_<session>.json).
 5. fetch_contacts.py: committees, chairs, members and links (data/contacts_<session>.json), once a day.
@@ -91,6 +92,12 @@ def main():
     # budget bill, only when it has a print the saved copy lacks (states/ny/budget_prints.py).
     if os.path.exists(os.path.join(DATA, f"bills_{CURRENT}.json")):
         step(f"Budget prints {CURRENT}", ["states/ny/budget_prints.py", str(CURRENT)], 5)
+
+    # 2c. What each amendment changed (the bill panel's "What changed since it was introduced"): one request per bill with
+    # a print the saved copy lacks, 2 seconds apart, 5 minutes a run at most, so the first copy (about 3,500 bills of
+    # 2025-26) fills in over a couple of days without pushing this job out of the quick lane (states/ny/version_diffs.py).
+    if os.path.exists(os.path.join(DATA, f"bills_{CURRENT}.json")):
+        step(f"Version diffs {CURRENT}", ["states/ny/version_diffs.py", str(CURRENT)], 8, {"FETCH_MINUTES": "5"})
 
     # 3. Assembly floor votes (nyassembly.gov), for bills that passed the Assembly since last checked.
     if os.path.exists(os.path.join(DATA, f"bills_{CURRENT}.json")):
