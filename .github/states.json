@@ -10,7 +10,7 @@
     "data/va"
    ],
    "minutes": 30,
-   "run": "(command -v pdftotext >/dev/null || sudo apt-get install -y -qq poppler-utils >/dev/null); python3 states/nj/fetch.py; nj=$?; python3 states/va/fetch.py && exit $nj",
+   "run": "(command -v pdftotext >/dev/null || sudo apt-get install -y -qq poppler-utils >/dev/null); nj=0; python3 states/nj/fetch.py || nj=$?; python3 states/va/fetch.py && exit $nj",
    "note": "v2: started fresh when the filled-in 2022-23 file went into git (states/nj/fill2022.py)."
   },
   {
@@ -338,7 +338,7 @@
     "data/al"
    ],
    "minutes": 60,
-   "run": "(command -v pdftotext >/dev/null || sudo apt-get install -y -qq poppler-utils >/dev/null); python3 states/al/fetch.py; al=$?; python3 states/al/contacts.py && exit $al",
+   "run": "(command -v pdftotext >/dev/null || sudo apt-get install -y -qq poppler-utils >/dev/null); al=0; python3 states/al/fetch.py || al=$?; python3 states/al/contacts.py && exit $al",
    "note": "contacts.py runs even when fetch.py is refused (the alaleg.gov API's 403 since 2026-12-02), so the members elected in November (states/al/elected_2026.json) are written as contacts_2027.json; the job still fails when the download did."
   },
   {
