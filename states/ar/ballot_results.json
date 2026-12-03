@@ -1,0 +1,30 @@
+{
+ "2023:HJ1006": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 89.59,
+  "source": "https://governor.arkansas.gov/news_post/governor-sanders-receives-certification-of-the-2024-ballot-measures/",
+  "note": "Issue 1 (2024), lottery proceeds for scholarships and grants at vocational-technical schools: yes 1,029,102, no 119,527 (the Secretary of State's certified tabulation, in the Governor's certification of November 21, 2024)"
+ },
+ "2025:HJ1018": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 69.05,
+  "source": "https://governor.arkansas.gov/news_post/governor-sanders-declares-results-of-the-november-3rd-ballot-measures/",
+  "note": "Issue 1 (2026), the Citizens Only Voting Amendment: yes 598,428, no 268,196 (the Secretary of State's certified tabulation, in the Governor's proclamation of November 24, 2026)"
+ },
+ "2025:SJ11": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 70.77,
+  "source": "https://governor.arkansas.gov/news_post/governor-sanders-declares-results-of-the-november-3rd-ballot-measures/",
+  "note": "Issue 2 (2026), right to keep and bear arms (Article 2, section 5): yes 615,028, no 254,035 (the Secretary of State's certified tabulation, in the Governor's proclamation of November 24, 2026)"
+ },
+ "2025:SJ15": {
+  "election": "2026-11-03",
+  "result": "rejected",
+  "yes": 49.31,
+  "source": "https://governor.arkansas.gov/news_post/governor-sanders-declares-results-of-the-november-3rd-ballot-measures/",
+  "note": "Issue 3 (2026), economic development: yes 420,406, no 432,164 (the Secretary of State's certified tabulation, in the Governor's proclamation of November 24, 2026)"
+ }
+}

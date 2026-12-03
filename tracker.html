@@ -2296,10 +2296,15 @@ const AMEND_STEPS = {
   done: [STATE.amendmentDone || "Done"],
   approved: ["Approved by voters"], rejected: ["Rejected by voters"], went: ["Went to the voters", () => "No result entered yet"],
   died: ["Died"], over: ["Out of time", () => outLine()],
+  // (Taken off the ballot by a court or withdrawn by the Legislature: ballot_results.json's "removed" and "withdrawn",
+  // or the record's own, Maryland's: billfacts.js's resultWords().)
+  off: ["Taken off the ballot"],
 };
 function amendStep(b) {
   if (!(isAmendment(b) || toVoters(b))) return "";
-  if (b.stage >= 3 && b.ballotResult) return b.ballotResult[0];
+  const res = b.stage >= 3 && b.ballotResult ? b.ballotResult[0] : "";
+  if (res === "removed" || res === "withdrawn") return "off";
+  if (res === "approved" || res === "rejected") return res;
   if (b.stage >= 3 && votersDone(b)) return "went";
   if (b.stage >= 3 && lapsedAmend(b)) return "died";
   if (b.stage >= 3) {
@@ -2327,7 +2332,7 @@ function renderAmendSteps(note) {
     + group("In " + esc(BODY), "leg", row("comm") + row("house"))
     + group("Passed", "live", row("first", AMEND_STEPS.first[1]()) + row("voters", votersSub) + row("done"))
     + group("The voters", "live", row("approved") + row("rejected") + row("went", AMEND_STEPS.went[1]()))
-    + group("Ended", "stale", row("over", AMEND_STEPS.over[1]()) + row("died"))
+    + group("Ended", "stale", row("over", AMEND_STEPS.over[1]()) + row("off") + row("died"))
     + `<p class="pnote">${esc(STATE.amendmentDone ? `Constitutional amendments don't go to ${EXEC.the}.` : `Constitutional amendments don't go to ${EXEC.the}: the voters decide.`)}</p>`;
 }
 function renderPipeline() {

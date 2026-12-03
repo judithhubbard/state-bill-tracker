@@ -1,0 +1,167 @@
+# What changed in this version: amended bills (exploration, 2026-12-02)
+
+The owner asked (2026-12-02): when a bill is amended (S1234 -> S1234A -> S1234B), show what the amendment changed, added
+and removed text, plainly. Exploration and a mock only; nothing on the site changed.
+
+Prototype: `tools/version_diff.py` (not used by the build). Mock: a script laid over the live /ny/ page through a local
+proxy (analytics stripped), behind `?diff=b`; screenshots listed at the end.
+
+## 1. New York: what the Senate API gives
+
+- **One request per bill returns every print's full text.** `/api/3/bills/2025/S2047` (any print number, S2047A too)
+  answers with `amendments.items` = {"": original, "A": ..., "B": ...}, each with `fullText` and its `publishDate`.
+  Checked on 10 bills of 2025-26 and one of 2023-24 (S209A): every print is there, not only the active one.
+- **Use `fullTextFormat=TEMPLATE`.** The default (PLAIN) shows new law in CAPITALS and old law in [brackets], so the
+  real wording's case is lost. TEMPLATE gives the printed lines in their own case with explicit marks:
+  `<span class="ol-changed ol-added">` for new law (underlined in print) and `[<span class="ol-changed ol-removed">…</span>]`
+  for old law the bill deletes, plus `ol-header` and `ol-page-break`. (`fullTextFormat=HTML` came back shorter and no
+  more useful.) Works for 2023 too.
+- **Cost:** the answer is 25-270 KB per bill (mean about 100 KB with TEMPLATE; a print's template averages 21,000
+  characters). One request per amended bill gives all its diffs; after that, one request when a bill gets a new print.
+- **The site stores none of it.** fetch_bills.py asks with `view=no_fulltext`; data/texts_<session>.json holds the
+  sponsors' memos ("What it does"), not bill text; budget_prints.py keeps only each Article VII print's day and act
+  clause. A record's `vers` (S1234 / A617 ...) is the bill's numbers in each house, not its prints; `activeVersion` is
+  the only print-level fact kept.
+
+## 2. How often, and what it would cost
+
+From the saved bill lists (resolutions left out):
+
+| session | bills | amended (A or later) | prints after the first | laws | laws amended |
+|---|---|---|---|---|---|
+| 2025-26 (copy of 2026-10-28) | 21,527 | 3,517 (16.3%; Senate 16.6%, Assembly 16.1%) | 4,732 | 1,077 | 318 (30%) |
+| 2023-24 | 19,982 | 3,580 (17.9%) | | 1,456 | 529 (36%) |
+
+Active prints 2025-26: A 2,606, B 663, C 201, D 41, E-G 6. So about one bill in six, and a third of laws, have at least
+one "what changed" to show.
+
+Sizes, from 18 diffs of the 10 sample bills (compact JSON, gzipped):
+
+| | median | mean | max |
+|---|---|---|---|
+| one diff (this prototype's record) | 550 B | 880 B | 3.1 KB |
+| the print's own words, for comparison | 1.5 KB | 3.1 KB | 11.7 KB |
+
+The 18 together gzip to 11.3 KB against 15.9 KB separately (a piece of many diffs compresses about 30% better).
+
+- **Keeping every print's full text** in the page: 26,259 prints x about 3 KB = about 80 MB gzipped a session. Out of
+  the question; even the build's cache shouldn't hold it.
+- **Diffs computed at build time** (or better, at download time, kept like budget_prints): 4,732 x 880 B x 0.7 = about
+  **3 MB gzipped for 2025-26.** NY's 101 shards are about 4 MB (SHARD_GZ 40 KB each), so putting the diffs in the shards
+  would make every opened bill's download about 75% bigger, for a fold most people won't open.
+- **Recommended split:**
+  - In the shard (what the fold's line needs): per print after the first [letter, day, words added, words taken out,
+    flags: title / effective date / sections added]. About 25 B gzipped each: about 120 KB in all, 1.2 KB a shard (3%).
+  - The changes themselves in diff pieces, `data/v/<session>.<hash>.d<k>.json`, grouped by `shard_of()` as the bill
+    shards and sized to about 40 KB gzipped: about 75 files for NY's current session (the site is at 17,269 of 20,000
+    files). Fetched when the fold opens (and on hover with the bill's shard, as `prefetchBill()` does). Current and
+    upcoming sessions only at first; past sessions could carry them in their single `more` file later.
+  - On the download side: data/ny/version_diffs_<session>.json.gz (the compact records, about 3 MB a session, in the
+    Actions cache, not git), filled by a states/ny step one request per bill whose `activeVersion` is newer than the
+    saved one; the first fill (3,517 bills, 2 s apart, about 2 hours) spread over runs with a time limit as other slow
+    fills are. Only the diffs are kept, never the texts.
+
+## 3. A diff that reads well
+
+What the prototype does (tools/version_diff.py):
+
+- **Leaves out what isn't the bill:** the header (its procedural history changes with every print: "amended and
+  ordered reprinted, retaining its place..."), line numbers, page heads ("S. 2047--A 2"), the "EXPLANATION--Matter in
+  italics..." footer and the LBD drafting code. Words broken at line ends ("relation-" / "ship") are joined; the hyphen
+  is kept when the text writes the word with one elsewhere, after number words (sixty-six) and between capitals.
+- **Keeps the bill-vs-law marks apart from the version-vs-version change.** Every word carries its own mark: text, new
+  law (underlined) or old law the bill deletes (brackets). Words are compared with their marks, so a print that now also
+  deletes a word of current law is a change, and the display writes that old law in [brackets] with one line of
+  explanation ("Words in [brackets] are current law the bill would delete"). The underline marks aren't shown (the
+  diff's own highlight is the "added" mark; showing both confused).
+- **Matches sections, not positions.** The bill's sections (Section 1., § 2., § 3. ..., in order, so quoted law
+  sections like "§ 6612." aren't taken for them) are paired between prints by their words, best match first (0.5 or
+  better), their numbers ignored. An added section shows whole as "Section 3 (new)"; a dropped one struck as "(taken
+  out)"; renumbering alone is no change; sections reordered get one line ("Puts its sections in a different order":
+  A1364B swapped its sections and changed no words, which a plain diff showed as 400 words out and 400 in). The
+  effective-date sections are paired even when the sentence changed entirely.
+- **Word level, with little context.** Changes fewer than 6 equal words apart are joined; 12 words of context each side;
+  long unchanged stretches between changes collapse to "…"; a run over 70 words shows 60 and "Show all 159 words".
+- **Says where.** Each change is labelled with its bill section and that section's opening ("Section 1 · Subdivision (w)
+  of section 1-c of the legislative law ... is amended to read as follows"), and inside a long section with the law
+  section it falls in ("In § 239-o. Self-certification and turnover certification."). A10727's 18,000-word article
+  reads by section this way.
+- **Facts first:** "Now takes effect 180 days after it becomes law (was: right away)." "Its title now reads ..." "Adds
+  a section." "No words changed."
+
+Read over on the 10 bills (all 18 diffs): every one reads as what the amendment did. Notes:
+
+- Small real changes stand out well: S620B moves a deadline from 2028 to 2029; S8267B fixes "town of Fishkill" to "town
+  of Rochester" in a Rochester housing-fund bill; A5709A moves a report from 2025 to 2026.
+- Substantive rewrites read as a marked-up paragraph (A1029B adds "if medically necessary", narrows the offences and adds
+  a hearing; S4722A replaces "a variety of names" with a list of ten rivers; S2047A rewrites the SUNY/CUNY exclusion).
+- Noise left: punctuation-only changes (S5769B drops quotation marks; S4722A "Effective" -> "Effectively"), and a new
+  article's table of contents repeating a renamed heading (A10727B). Both could be folded ("punctuation only") later.
+- The "…" for a skipped stretch inside a joined change ("the victim of or a … or is alleged") reads a little oddly;
+  a line break there would be better.
+- A bill that moved its new law from one chapter to another (A1364A: education law -> public health law) is honestly a
+  rewrite; the diff is long but true. Over 120% of the text changed would say "Most of the text was rewritten" instead.
+
+Example (S2047A, May 19, 2025, compared with the bill as introduced):
+
+> **Section 1** · Subdivision (w) of section 1-c of the legislative law ... is amended to read as follows
+> … an established securities exchange). Provided, however, that such term shall not include ~~an individual whose~~
+> **a relationship between an individual and a college or university, as such terms are defined in section two of the
+> education law, when such individual is employed by such college or university as a teaching professor, adjunct
+> professor, ... or similar teaching role, when such individual's** only state employment is through the state
+> university of New York or the city university of New York as a **teaching** professor, ... that does not ~~supervise
+> other state employees or manage~~ **include the supervision of other state employees or the management of**
+> grant-funded projects or research.
+
+Example (S620C, Jan 21, 2026, compared with S620B):
+
+> • Now takes effect 180 days after it becomes law (was: right away).
+> **Section 3** · When it takes effect: This act shall take effect ~~immediately.~~ **on the one hundred eightieth day
+> after it shall have become a law.**
+
+## 4. The mock
+
+A fold right under History: **"What changed in the A version"** (or "in S2047A" when the record has numbers in both
+houses, as most NY records do: S2047 is shown as A617A / S2047A) with the day and "63 words added, 9 words taken out"
+in its line, like the other folds. Inside: the facts, then each changed section; earlier prints' changes as folds under
+it ("What changed in A1029A (Mar 24, 2025) · 37 words added, 2 words taken out"); a last line "Compared with A1029A.
+Line numbers and page headings left out. Full text ›" (the Senate's page for that print). Added words: the gold-soft
+background with a gold underline (the site's "new" color); removed: grey, struck through. Party blue/red and law
+green are left alone. Checked at 1100px (light and dark) and 375px: no sideways scroll.
+
+To decide: the color (gold means "yours / needs action / new"; added text is "new", but a slate highlight is the
+alternative), and whether the newest diff should compare with the previous print (as here) or with the bill as
+introduced (one view of everything the sponsor changed; the per-print ones then fold under it).
+
+## 5. Other states
+
+What each legislature publishes of a bill's versions, and what our downloads already hold (from each state's NOTES.md
+and fetch code; "not checked" where the source wasn't opened today):
+
+| state | each version's text published | what we hold | notes |
+|---|---|---|---|
+| NY | yes, every print, one API request a bill | none (memos only) | this note |
+| CA | yes, pubinfo zip: every version (BILL_VERSION_TBL + text files) | introduced, latest and chaptered versions, parsed (fulltext.json.gz); amended versions in between pass through the daily zip unkept | CA's amended prints mark the change from the previous version themselves (italic added, struck deleted): the diff may need no computing. Verify on the text files' markup. Cheapest second state. |
+| TX | yes, FTP billtext/HTML per version (I introduced, H/S committee reports, E engrossed, F enrolled) | introduced only (billtext.py) | one more file per version on the same FTP host |
+| WA | yes, web services' documents by class (original, substitute, engrossed, enrolled) | introduced only (billtext.py, leads.json) | same host, no robots.txt |
+| OH | yes, SOLAR API, each version's HTML (`download_html`) | introduced only, for possible twins (twintext.py) | LSC also writes an analysis of each version |
+| MI | yes, documents/<session>/billintroduced, engrossed, enrolled, substitutes (not checked) | introduced only (billtext.py) | Word HTML marks new/struck law like NY's |
+| MN | yes, Revisor's page per engrossment (TEXT_VERSION_LIST) | version 0 only (billtext.py) | the Revisor shows amended text marked |
+| NC | yes, editions v0, v1, ... (PDF and HTML) | v0 only (billtext.py) | 2-second crawl delay |
+| WI | introduced and enrolled text; each amendment its own document ("Page 3, line 4: delete ...") | LRB analysis as introduced | the amendment documents are the changes, written as instructions; a diff of introduced vs enrolled is possible |
+| IL | current version's text, each amendment as its own document | the LRB synopsis of each amendment (read for laws' summaries) | IL's amendment synopses already say in words what each amendment does: maybe better than a diff |
+| FL | yes, each version on flsenate.gov (filed, committee substitutes c1, c2, engrossed, enrolled) | none | 10-second pace already spent on bill pages |
+| NJ | each version's text on pub.njleg.gov | introduced text's statement; the committee statement, which describes the committee's amendments in words | show the committee statement's amendment paragraph first |
+| MA, VA, PA, others | not checked | | |
+
+## Recommendation
+
+1. Build it for New York first, as above: diffs computed at download time from TEMPLATE text, kept as compact records
+   (not texts), a small summary per print in the shard and the changes in about 75 diff pieces fetched when the fold
+   opens. About 3 MB gzipped a session in files, about 3% on each shard, and one API request per new print.
+2. Then California, whose amended prints may carry the change marks themselves, and whose versions already pass
+   through the daily download.
+3. For NJ and IL, show what the legislature already wrote about each amendment (committee statements, amendment
+   synopses) before computing diffs.
+4. Before building: fold punctuation-only changes, break lines at "…" gaps, and settle the color and the comparison
+   (previous print vs. as introduced) with the owner.

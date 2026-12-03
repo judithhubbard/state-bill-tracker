@@ -596,6 +596,21 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   states/<st>/ballot_results.json, {"<session>:<number>": {"election": "2025-11-04", "result": "approved" | "rejected",
   "yes": 52.1, "source": "<url>"}} (build_data.py's ballot_results(); entries without a source are ignored). The status
   then reads "Approved by voters (November 2025, 52% yes)" (billfacts.js's resultWords()).
+  **What the record can't show (2026-12-02, after an audit of every amendment shown as going to the voters):** an entry
+  can also be `"result": "removed"` (a court took it off the ballot or voided it: {"date", "words"?}, "Removed from the
+  ballot by court order (June 2026)"; ND SCR 4008 of 2025, UT SJR 10 of 2023, AZ HCR 2040 and 2048 of 2026, VA HJ 4 of 2026),
+  `"withdrawn"` (by the Legislature: CA SCA 2 of 2021, ACA 13 of 2023; Maryland's are read from the record, a later bill
+  "Withdrawing and repealing a certain proposed Constitutional amendment": states/md/convert.py's `withdrawals()`, the
+  record's `offBallot`), `"scheduled"` (the election it goes to, where the state's rule would guess wrong: CA ACA 7 of 2025,
+  November 2028; LA SB 68 of 2026, April 17, 2027; ballotLine() then says that day), and on a result `"challenge"` (TX HJR 99
+  of 2021, SJR 3 of 2025: "...; certification challenged in court"). b.ballotResult is [result, yes %, day, words,
+  challenge]; removed and withdrawn are the sidebar's "Taken off the ballot" step (Ended). Classification fixed at the
+  source: NC's 2023 Appropriations Act (keywords alone now count only for a bill never presented to the governor), OK's
+  Article V convention resolution, AL's amendments needing three-fifths of each house (HB 151 of 2024 "adopted" 20-15), AZ
+  SCR 1040 of 2024's stale short title (`TITLE_FIX`), and paired records showing the companion's later steps (KS HCR 5004's
+  "Died in committee", AL HB 210's "Carried over": states/twins.py's `left_behind()`). data_check's wording check LOOKs at
+  amendments shown as sent to the voters with no result or correction and an election over 60 days past (what still needs
+  one), and compares the rule's election month, not only its year, with an entered result's.
 - **Constitutional amendments (2026-10-31):** shown in every state where the data has them, tagged "const": as bills (PA, MD),
   concurrent resolutions (NY), or joint resolutions the converters now include (OH, WA, IL, GA, MI, WI; CA, OR, AZ, TX, CT,
   NJ, MA, VA in progress). Each state's profile.js says how they pass (`amendments`, `amendmentOnce`, `amendmentVote`,
@@ -619,3 +634,6 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   **Congress, the Senate**: the roll call on reporting a bill printed in the committee's written report (S. Rept.),
   member by member, from GovInfo (states/us/committee_reports.py; 118th and 119th: 224 roll calls, 222 named; most
   reports say voice vote). The House's recorded-vote documents are PDFs: not read (states/us/NOTES.md).
+  **Texas** House: every record vote to report a bill, by name, from the House committees' minutes on capitol.texas.gov
+  (states/tx/minutes.py, the owner's approval of 2026-12-02; failed motions to report kept with vote[7] "F"); the Senate's
+  minutes give tallies only (states/tx/NOTES.md).

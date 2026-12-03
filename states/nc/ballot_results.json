@@ -1,0 +1,16 @@
+{
+ "2023:H1074": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 77.59,
+  "source": "https://er.ncsbe.gov/?election_dt=11/05/2024&county_id=0&office=REF&contest=0",
+  "note": "Constitutional Amendment - Citizens-Only Voting (2024): yes 4,184,680, no 1,208,865 (the State Board of Elections' canvassed results; the Board certified the election Nov 26, 2024)"
+ },
+ "2025:H1089": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 60.42,
+  "source": "https://er.ncsbe.gov/?election_dt=11/03/2026&county_id=0&office=REF&contest=0",
+  "note": "Constitutional Amendment - Property Tax Levy Limit (2026), letting the General Assembly limit growth in local property tax levies: yes 2,503,666, no 1,640,183 (the State Board of Elections' canvassed results; the Board certified the election Nov 24, 2026)"
+ }
+}

@@ -56,7 +56,12 @@ HOUSE = L.HOUSE
 # limits; application" (an application to Congress) or "calling a Constitutional Convention".
 AMENDMENT = re.compile(r"^(?:Joint resolution;\s*)?(?:Constitutional amendment|(?:the )?Oklahoma Constitution|Constitution)\b"
                        r"|\bconstitutional amendment\b", re.I)
-NOT_AMENDMENT = re.compile(r"United States Constitution|calling a Constitutional Convention|convention of the states", re.I)
+# (2026-12-02: nor "Oklahoma Constitution; Article V Constitutional Conventions; procedures; filing.", HJR 1017 of 2023,
+# procedures for Oklahoma's delegates to a convention under Article V of the U.S. Constitution: it went to the governor
+# and was filed with the Secretary of State, never on a ballot, and was shown as an amendment going to the voters.)
+NOT_AMENDMENT = re.compile(r"United States Constitution|calling a Constitutional Convention|convention of the states|Article V Constitutional Convention", re.I)
+# (Not whether it went to the governor: SJR 23 of 2024, State Question 834, was "Sent to Governor" and "Returned by
+# Governor (for correction)" on its way to the ballot.)
 SHELL = re.compile(r"^[^;]+;\s*[^;]*\bAct of 20\d\d\b[^;]*(?:[;.]\s*(?:effective date|noncodification|codification|emergency)\.?)*\s*$", re.I)
 STOCK = re.compile(r"^(?:providing (?:for )?(?:an )?)?(?:effective dates?|emergency|declaring an emergency|(?:providing for )?(?:non)?codification|"
                    r"distribution|directing distribution|ballot title|filing|directing filing|providing ballot title)\.?$", re.I)

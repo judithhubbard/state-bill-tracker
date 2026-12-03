@@ -1,0 +1,16 @@
+{
+ "2023:HJR16": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 64.2,
+  "source": "https://sos.oregon.gov/blue-book/Documents/elections/initiative.pdf",
+  "note": "Measure 115 (2024), impeachment of statewide elected officials: yes 1,340,837, no 747,543 (the Secretary of State's certified figures as quoted by search from the Oregon Blue Book, matching Ballotpedia; sos.oregon.gov could not be read directly)"
+ },
+ "2023:SJR34": {
+  "election": "2024-11-05",
+  "result": "rejected",
+  "yes": 47.54,
+  "source": "https://sos.oregon.gov/blue-book/Documents/elections/initiative.pdf",
+  "note": "Measure 116 (2024), independent commission to set public officials' pay: yes 981,715, no 1,083,451 (certified figures from Ballotpedia, matching Wikipedia's table; sos.oregon.gov could not be read directly)"
+ }
+}

@@ -1,0 +1,37 @@
+{
+ "2023:HR1022": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 62.92,
+  "source": "https://results.sos.ga.gov/results/public/Georgia/elections/2024NovGen",
+  "note": "Amendment 1 (2024), local option statewide homestead exemption limiting assessment increases: yes 3,094,322, no 1,823,529 (the Secretary of State's official results)"
+ },
+ "2023:HR598": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 51.89,
+  "source": "https://results.sos.ga.gov/results/public/Georgia/elections/2024NovGen",
+  "note": "Amendment 2 (2024), Georgia Tax Court: yes 2,525,406, no 2,341,612 (the Secretary of State's official results)"
+ },
+ "2025:HR1243": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 77.73,
+  "source": "https://results.sos.ga.gov/results/public/Georgia/elections/11032026GeneralAndSpecialElection",
+  "note": "Amendment 3 (2026), Georgia Next Generation 9-1-1 Fund: yes 3,135,317, no 898,237 (the Secretary of State's official results, published as official Nov 20, 2026)"
+ },
+ "2025:HR251": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 68.36,
+  "source": "https://results.sos.ga.gov/results/public/Georgia/elections/11032026GeneralAndSpecialElection",
+  "note": "Amendment 2 (2026), nonpartisan election of probate judges: yes 2,752,872, no 1,274,297 (the Secretary of State's official results, published as official Nov 20, 2026)"
+ },
+ "2025:HR32": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 53.85,
+  "source": "https://results.sos.ga.gov/results/public/Georgia/elections/11032026GeneralAndSpecialElection",
+  "note": "Amendment 1 (2026), raising the conservation use acreage limit from 2,000 to 4,000 acres: yes 2,163,712, no 1,854,433 (the Secretary of State's official results, published as official Nov 20, 2026)"
+ }
+}

@@ -1,8 +1,63 @@
 {
- "2021:SCA10": {"election": "2022-11-08", "result": "approved", "yes": 66.88, "source": "https://ballotpedia.org/California_Right_to_Reproductive_Freedom_Amendment_(2022)", "note": "Proposition 1 (2022)"},
- "2023:ACA1": {"election": "2024-11-05", "result": "rejected", "yes": 44.99, "source": "https://ballotpedia.org/California_Proposition_5,_Lower_Supermajority_Requirement_to_55%25_for_Local_Bond_Measures_to_Fund_Housing_and_Public_Infrastructure_Amendment_(2024)", "note": "Proposition 5 (2024): ACA 1 as amended by ACA 10"},
- "2023:ACA10": {"election": "2024-11-05", "result": "rejected", "yes": 44.99, "source": "https://ballotpedia.org/California_Proposition_5,_Lower_Supermajority_Requirement_to_55%25_for_Local_Bond_Measures_to_Fund_Housing_and_Public_Infrastructure_Amendment_(2024)", "note": "Proposition 5 (2024): ACA 10 amended ACA 1"},
- "2023:ACA5": {"election": "2024-11-05", "result": "approved", "yes": 62.62, "source": "https://ballotpedia.org/California_Proposition_3,_Right_to_Marry_and_Repeal_Proposition_8_Amendment_(2024)", "note": "Proposition 3 (2024)"},
- "2023:ACA8": {"election": "2024-11-05", "result": "rejected", "yes": 46.66, "source": "https://ballotpedia.org/California_Proposition_6,_Remove_Involuntary_Servitude_as_Punishment_for_Crime_Amendment_(2024)", "note": "Proposition 6 (2024)"},
- "2025:ACA8": {"election": "2025-11-04", "result": "approved", "yes": 64.35, "source": "https://ballotpedia.org/California_Changes_to_Congressional_Redistricting_Amendment_(2025)", "note": "Proposition 50 (2025)"}
+ "2021:SCA10": {
+  "election": "2022-11-08",
+  "result": "approved",
+  "yes": 66.88,
+  "source": "https://ballotpedia.org/California_Right_to_Reproductive_Freedom_Amendment_(2022)",
+  "note": "Proposition 1 (2022)"
+ },
+ "2021:SCA2": {
+  "result": "withdrawn",
+  "date": "2024-06-24",
+  "source": "https://www.kqed.org/news/11991827/california-shelves-repeal-of-1950-housing-law-that-stoked-racial-tension",
+  "note": "Repeal of Article 34 (low-rent housing), Res. Ch. 182 of 2022, set for November 5, 2024: withdrawn by SCR 157 (Allen) of 2024, which directed the Secretary of State to take it off the ballot (adopted June 24, 2024, per KQED; the Legislature's page for SCR 157 couldn't be read, https://open.pluralpolicy.com/ca/bills/20232024/SCR157)"
+ },
+ "2023:ACA1": {
+  "election": "2024-11-05",
+  "result": "rejected",
+  "yes": 44.99,
+  "source": "https://ballotpedia.org/California_Proposition_5,_Lower_Supermajority_Requirement_to_55%25_for_Local_Bond_Measures_to_Fund_Housing_and_Public_Infrastructure_Amendment_(2024)",
+  "note": "Proposition 5 (2024): ACA 1 as amended by ACA 10"
+ },
+ "2023:ACA10": {
+  "election": "2024-11-05",
+  "result": "rejected",
+  "yes": 44.99,
+  "source": "https://ballotpedia.org/California_Proposition_5,_Lower_Supermajority_Requirement_to_55%25_for_Local_Bond_Measures_to_Fund_Housing_and_Public_Infrastructure_Amendment_(2024)",
+  "note": "Proposition 5 (2024): ACA 10 amended ACA 1"
+ },
+ "2023:ACA13": {
+  "result": "withdrawn",
+  "date": "2026-06-25",
+  "words": "Taken off the ballot by the Legislature (June 2026)",
+  "source": "https://www.sos.ca.gov/elections/ballot-measures/qualified-ballot-measures",
+  "note": "Vote thresholds for initiatives (Res. Ch. 176 of 2023): moved from November 2024 to November 3, 2026 by AB 440 (Ch. 82 of 2024); the Secretary of State: 'On June 25, 2026, ACA 13 (Res. Ch. 176, 2023) was removed from the November 3, 2026, General Election ballot pursuant to ACA 21 (Res. Ch. 131, 2026)'"
+ },
+ "2023:ACA5": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 62.62,
+  "source": "https://ballotpedia.org/California_Proposition_3,_Right_to_Marry_and_Repeal_Proposition_8_Amendment_(2024)",
+  "note": "Proposition 3 (2024)"
+ },
+ "2023:ACA8": {
+  "election": "2024-11-05",
+  "result": "rejected",
+  "yes": 46.66,
+  "source": "https://ballotpedia.org/California_Proposition_6,_Remove_Involuntary_Servitude_as_Punishment_for_Crime_Amendment_(2024)",
+  "note": "Proposition 6 (2024)"
+ },
+ "2025:ACA7": {
+  "result": "scheduled",
+  "election": "2028-11-07",
+  "source": "https://www.sos.ca.gov/elections/ballot-measures/qualified-ballot-measures",
+  "note": "Government preferences (Res. Ch. 223 of 2026): the Secretary of State lists it under 'November 7, 2028, Statewide Ballot Measures'"
+ },
+ "2025:ACA8": {
+  "election": "2025-11-04",
+  "result": "approved",
+  "yes": 64.35,
+  "source": "https://ballotpedia.org/California_Changes_to_Congressional_Redistricting_Amendment_(2025)",
+  "note": "Proposition 50 (2025)"
+ }
 }

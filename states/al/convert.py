@@ -50,6 +50,11 @@ from states import twins as TW
 HOUSE = {"S": "Senate", "H": "House"}
 OTHER = {"S": "H", "H": "S"}
 SEATS = {"S": 35, "H": 105}
+# A constitutional amendment passes a house only with three-fifths of its elected members (Constitution of Alabama of
+# 2022, section 284): 21 senators, 63 representatives. ALISON writes "Adopted" on a vote short of that (2026-12-02: HB 151
+# of 2024, the gaming amendment, "Albritton to Concur In and Adopt Conf Rpt - Adopted Roll Call 891", 20-15; it never went
+# to the voters).
+AMEND_NEEDS = {h: -(-3 * n // 5) for h, n in SEATS.items()}
 _PARTIES, _CACHE, _OLD = {}, {}, {}
 CODE = {"N": "N", "A": "B", "P": "B"}  # abstain and pass are both "didn't vote yes or no"; yes is left out
 
@@ -624,8 +629,13 @@ def record(session, b, tx, hist, votes, find, parties, house_names):
             y, no = (rc[0], rc[1]) if rc else (l.get("yeas"), l.get("nays"))
             if rc:
                 fvotes.append([h, "F", None, d, rc[0], rc[1], rc[2]])
-            last_vote[h] = "pass" if ok else "fail"
             tally = f", {y}-{no}" if y is not None else ""
+            if ok and const and y is not None and y < AMEND_NEEDS[h]:
+                ok = False
+                if rc:
+                    fvotes[-1].append("F")
+                tally += f" (an amendment needs {AMEND_NEEDS[h]} votes)"
+            last_vote[h] = "pass" if ok else "fail"
             if not ok:
                 failed.add(h)
                 steps.append((d, h, f"Failed to pass the {H}{tally}", "fail"))
@@ -670,6 +680,10 @@ def record(session, b, tx, hist, votes, find, parties, house_names):
             rc = roll_call(votes, h, n, house_names) if n else None
             if rc:
                 fvotes.append([h, "F", None, d, rc[0], rc[1], rc[2]])
+            if const and rc and rc[0] < AMEND_NEEDS[h]:
+                fvotes[-1].append("F")
+                steps.append((d, h, f"The {H} vote to agree to the other house's amendments fell short, {rc[0]}-{rc[1]} (an amendment needs {AMEND_NEEDS[h]} votes)", "fail"))
+                continue
             if h == origin:
                 concurred = True
                 last_vote[h] = "concur"
@@ -693,6 +707,10 @@ def record(session, b, tx, hist, votes, find, parties, house_names):
             rc = roll_call(votes, h, n, house_names) if n else None
             if rc:
                 fvotes.append([h, "F", None, d, rc[0], rc[1], rc[2]])
+            if const and rc and rc[0] < AMEND_NEEDS[h]:
+                fvotes[-1].append("F")
+                steps.append((d, h, f"The {H} vote on the conference committee's report fell short, {rc[0]}-{rc[1]} (an amendment needs {AMEND_NEEDS[h]} votes)", "fail"))
+                continue
             ccr_houses.add(h)
             steps.append((d, h, f"The {H} adopted the conference committee's report" + (f", {rc[0]}-{rc[1]}" if rc else ""), "ccr"))
             continue

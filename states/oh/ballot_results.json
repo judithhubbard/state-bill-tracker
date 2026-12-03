@@ -1,0 +1,30 @@
+{
+ "2021:HJR2": {
+  "election": "2022-11-08",
+  "result": "approved",
+  "yes": 77.5,
+  "source": "https://www.ohiosos.gov/elections/election-results-and-data/2022-official-election-results/",
+  "note": "Issue 1 (2022), judges to consider public safety in setting bail: yes 3,107,629, no 901,997 (the Secretary of State's official results, certified December 9, 2022; the site could not be read directly, figures as quoted by search and Wikipedia citing it, matching Ballotpedia)"
+ },
+ "2021:HJR4": {
+  "election": "2022-11-08",
+  "result": "approved",
+  "yes": 76.9,
+  "source": "https://www.ohiosos.gov/elections/election-results-and-data/2022-official-election-results/",
+  "note": "Issue 2 (2022), only citizens may vote in state and local elections: yes 3,099,868, no 931,205 (the Secretary of State's official results, certified December 9, 2022; the site could not be read directly, figures as quoted by search and Wikipedia citing it, matching Ballotpedia)"
+ },
+ "2023:HJR8": {
+  "election": "2025-05-06",
+  "result": "approved",
+  "yes": 67.81,
+  "source": "https://www.ohiosos.gov/office/media-center/categories/press-releases/2025-06-05",
+  "note": "Issue 2 (May 2025), $2.5 billion in bonds for local public infrastructure: yes 593,691, no 281,862 (certified June 5, 2025; counts as given by Ballotpedia, the Secretary of State's site could not be read; Wikipedia's 588,251 to 279,873 are unofficial)"
+ },
+ "2023:SJR2": {
+  "election": "2023-08-08",
+  "result": "rejected",
+  "yes": 42.89,
+  "source": "https://www.ohiosos.gov/elections/election-results-and-data/",
+  "note": "Issue 1 (August 2023 special election), 60% vote to approve future constitutional amendments: yes 1,329,052, no 1,769,482 (certified results as given by Ballotpedia; the Secretary of State's site could not be read)"
+ }
+}

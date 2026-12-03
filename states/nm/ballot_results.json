@@ -1,0 +1,58 @@
+{
+ "2023:HJR5": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 82.78,
+  "source": "https://electionresults.sos.nm.gov/resultsSW.aspx?type=SW&map=CTY&eid=2882",
+  "note": "Constitutional Amendment 1 (2024), property tax exemption for veterans with less than total disability: yes 701,047, no 145,855 (the Secretary of State's official results)"
+ },
+ "2023:HJR6": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 71.77,
+  "source": "https://electionresults.sos.nm.gov/resultsSW.aspx?type=SW&map=CTY&eid=2882",
+  "note": "Constitutional Amendment 2 (2024), larger veterans' property tax exemption: yes 611,027, no 240,349 (the Secretary of State's official results)"
+ },
+ "2024:SJR1": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 51.41,
+  "source": "https://electionresults.sos.nm.gov/resultsSW.aspx?type=SW&map=CTY&eid=2882",
+  "note": "Constitutional Amendment 3 (2024), the law school dean's designee on the Judicial Nominating Commission: yes 412,465, no 389,871 (the Secretary of State's official results)"
+ },
+ "2024:SJR16": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 65.67,
+  "source": "https://electionresults.sos.nm.gov/resultsSW.aspx?type=SW&map=CTY&eid=2882",
+  "note": "Constitutional Amendment 4 (2024), county commissions set county officers' salaries: yes 520,128, no 271,961 (the Secretary of State's official results)"
+ },
+ "2025:HJR2": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 75.08,
+  "source": "https://electionresults.sos.nm.gov/resultsSW.aspx?type=SW&map=CTY",
+  "note": "Constitutional Amendment 1 (2026), veto messages required and no pocket vetoes: yes 497,988, no 165,293 (the Secretary of State's official results, certified by the State Canvassing Board November 24, 2026)"
+ },
+ "2026:HJR1": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 69.96,
+  "source": "https://electionresults.sos.nm.gov/resultsSW.aspx?type=SW&map=CTY",
+  "note": "Constitutional Amendment 3 (2026), nominating committees for university regents: yes 445,181, no 191,159 (the Secretary of State's official results, certified by the State Canvassing Board November 24, 2026)"
+ },
+ "2026:HJR5": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 63.46,
+  "source": "https://electionresults.sos.nm.gov/resultsSW.aspx?type=SW&map=CTY",
+  "note": "Constitutional Amendment 4 (2026), legislative pay tied to median household income: yes 418,613, no 241,025 (the Secretary of State's official results, certified by the State Canvassing Board November 24, 2026)"
+ },
+ "2026:SJR1": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 64.82,
+  "source": "https://electionresults.sos.nm.gov/resultsSW.aspx?type=SW&map=CTY",
+  "note": "Constitutional Amendment 2 (2026), school elections may be held with partisan elections: yes 426,932, no 231,712 (the Secretary of State's official results, certified by the State Canvassing Board November 24, 2026); the Legislative Council Service says simple majority applies this year"
+ }
+}

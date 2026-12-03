@@ -1,0 +1,30 @@
+{
+ "2023:HB2802": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 55.94,
+  "source": "https://elections.hawaii.gov/wp-content/results/2024%20General/histatewide.pdf",
+  "note": "Constitutional amendment question 1 (2024), repealing the Legislature's power to limit marriage to opposite-sex couples: yes 268,038, no 211,142 (the Office of Elections' final summary report); also 40,891 blank and 2,165 over votes; yes was 51.3% of all ballots, over the majority of votes cast that Hawaii requires"
+ },
+ "2023:SB2927": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 70.61,
+  "source": "https://elections.hawaii.gov/wp-content/results/2024%20General/histatewide.pdf",
+  "note": "Constitutional amendment question 2 (2024), Senate confirmation process for judicial appointments: yes 316,468, no 131,729 (the Office of Elections' final summary report); also 73,638 blank and 401 over votes; yes was 60.6% of all ballots"
+ },
+ "2025:SB121": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 63.03,
+  "source": "https://elections.hawaii.gov/wp-content/results/2026%20General/histatewide.pdf",
+  "note": "Constitutional amendment 1 (2026), more time for the Senate to act on judicial appointments: yes 227,129, no 133,249 (the Office of Elections' final summary report, November 10, 2026); also 31,645 blank and 405 over votes; yes was 57.9% of all ballots"
+ },
+ "2025:SB3219": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 67.29,
+  "source": "https://elections.hawaii.gov/wp-content/results/2026%20General/histatewide.pdf",
+  "note": "Constitutional amendment 2 (2026), county bonds for infrastructure supporting housing: yes 242,255, no 117,758 (the Office of Elections' final summary report, November 10, 2026); also 31,970 blank and 445 over votes; yes was 61.7% of all ballots"
+ }
+}

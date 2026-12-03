@@ -11,12 +11,14 @@ import json, subprocess, sys
 
 
 def main(prefix, keep):
-    run = subprocess.run(["gh", "cache", "list", "--key", prefix, "--limit", "100", "--json", "id,key,createdAt"],
+    run = subprocess.run(["gh", "cache", "list", "--key", prefix, "--limit", "100", "--json", "id,key,createdAt,ref"],
                          capture_output=True, text=True)
     if run.returncode:
         print(f"caches not listed: {run.stderr.strip()}")
         return 0
-    caches = [c for c in json.loads(run.stdout) if c["key"].startswith(prefix)]
+    # Only main's copies: a branch's copy (a test run of download.yml) would otherwise count as "the one before this" and
+    # leave main with one copy (2026-12-02: a Texas branch run's copy did).
+    caches = [c for c in json.loads(run.stdout) if c["key"].startswith(prefix) and c.get("ref", "refs/heads/main") == "refs/heads/main"]
     if not any(c["key"] == keep for c in caches):
         print(f"{keep} isn't saved; older copies kept")
         return 0
