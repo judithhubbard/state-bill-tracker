@@ -81,8 +81,9 @@ Each item says what's left, who it waits on, and when to look again. Detail live
    California switches December 7 (in progress: states/ca and seated.merge()'s same-surname fix).
 3. **"Waiting on money" lines for Oregon, Nebraska, Utah and Texas:** built 2026-12-02 (docs/features.md, each NOTES.md
    "The money step"). Left: (a) Oregon's contacts: contacts.py now names each house's Ways and Means co-chair; check the
-   chair rows after the next download run; (b) Utah's fiscal notes' amounts (le.utah.gov/lfa allowed by robots.txt), so a
-   bill gets the line before it's held; (c) Texas's LBB fiscal notes and the General Appropriations Act's Article IX
+   chair rows after the next download run; (b) Utah's fiscal notes' amounts: built in the fiscal-notes mock (2026-12-03,
+   states/ut/fiscal.py, pf.utleg.gov; moneyAhead()'s line before a bill is held); (c) Texas's LBB fiscal notes (read on
+   GitHub by states/tx/fiscal.py since 2026-12-03) and the General Appropriations Act's Article IX
    contingency sections ("due to enactment of SB 14"), read by a download run (the FTP and capitol.texas.gov don't answer
    the owner's computer; house.texas.gov's robots.txt bars Claude's crawlers): then a Washington-style "the House's budget
    includes money for it" line; (d) in January, read the lines on a few live bills in each state.
@@ -160,8 +161,10 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     2026-12-03).** Done: testimony/comment links (12 states), phone scripts, "What changed" (NY). Left, ranked by value:
     (a) **Hearing video links and calendar files:** most legislatures publish a livestream or archive link per meeting
     (read per state like agendas); an .ics file per hearing, per watchlist and per committee from the agenda data
-    (easy). (b) **Fiscal notes:** link each bill's fiscal note (or quote its headline cost) where the state publishes
-    them (TX, OR, WA, CO, NE, UT, and others). (c) **Email or text alerts for one bill** ("tell me when SB 12 moves"),
+    (easy). (b) **Fiscal notes:** mock built 2026-12-03 behind ?fiscal=b (TX, OR, UT, WY, NM with headlines; VA, NC,
+    FL, MO, LA, US links; notes/fiscal-notes-survey.md): waiting for the owner. Then: read 20 Texas and Utah notes after
+    the first GitHub run (their headlines are read there); the survey's "Next" list (VA, NC, MO, LA headlines, WA, MI,
+    SC, ND, DE, NV, AK, MD). (c) **Email or text alerts for one bill** ("tell me when SB 12 moves"),
     as legislatures (Texas's MyTLO, nysenate.gov's My Bills), Congress.gov and GovTrack offer: needs a store of
     subscriptions and a sender (the owner's decision: cost, privacy, no-account design), or a per-watchlist RSS/email
     digest from the existing status pieces. (d) **"What changed" beyond New York:** California next (its versions are in

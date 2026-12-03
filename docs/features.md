@@ -401,6 +401,16 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   the governor's). fundStep()'s new hooks: `govWhen` and `houses.note` may be functions of the budget year, `houses.role`,
   `leadRole`, `chairLabel` (moneyRows()' chair row), `afterNote`, `prep`, `govLabel`. Not yet: Utah's and Texas's fiscal
   notes (amounts) and Texas's Article IX contingency riders (notes/todo.md).
+- **Fiscal notes (2026-12-03, the owner approved building them; a mock behind `?fiscal=b`, notes/fiscal-notes-survey.md):**
+  a "What it costs" box under "What it does" (tracker.html's `fiscalNote()`): the note's headline where it states one
+  plainly ("No cost to the state", "Costs the state about $193 million over two years", with its version and a tip), then
+  who wrote it and the link ("Legislative Budget Board · Fiscal note ›"; "Cost estimate ›" for CBO, "Staff analysis ›"
+  for Florida). Each state's states/<st>/fiscal.py `notes(session)` gives {bill: {u, by, c, v, t, k}} (shared wording:
+  states/fiscal_common.py); build_data.py puts it in moneyFacts.bills[index].fn on every session's page (the shards; a
+  past session's "more" file). Built: TX (headline read on GitHub, fiscal.py `main()`), OR, UT (headline read on GitHub),
+  WY, NM (headlines); VA, NC, FL, MO, LA, US (links). Utah's money step: `fn.big` (a cost of $20,000 or more to the
+  General, Income Tax and Uniform School Funds) gives moneyAhead() a line before the bill is held (what the rule allows,
+  not a prediction).
 - **Acting on omnibus bills (2026-11-30, the owner):** where bills become law inside a committee's omnibus bill, the panel
   says so and asks for it, for both sides. Measured from laws only (build_data.py's `omnibus_comms()`, in the stats part as
   `insights.omnibus`): a committee counts when 5 or more bills waiting in it became law inside a law that went through it in

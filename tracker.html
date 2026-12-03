@@ -1225,6 +1225,10 @@ textarea.ta-fld { resize: vertical; min-height: 4.6em; }
 .whatbox .wb-body p { margin: 0 0 8px; }
 .whatbox .wb-body.clamp { max-height: 7.8em; overflow: hidden; -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
 .whatbox .wb-more { font-size: 14px; }
+/* The fiscal note (fiscalNote()): its headline, then who wrote it and the link, quieter. */
+.fnbox .fn-c { margin: 0 0 2px; }
+.fnbox .fn-v { color: var(--ink-2); font-size: 14px; }
+.fnbox .fn-s { margin: 0; font-size: 13.5px; color: var(--ink-2); }
 details.pfold { border-top: 1px solid var(--rule); max-width: 78ch; }
 details.pfold { border-bottom: 1px solid var(--rule); }
 details.pfold > summary { cursor: pointer; padding: 7px 0 7px 16px; margin: 0; font-size: 15px; list-style: none; position: relative; }
@@ -3970,6 +3974,11 @@ function moneyAhead(b, inComm) {
       likely = true;
       const late = h?.[1] >= 40 && h[2] / h[1] >= 0.6 ? ", most in the session's last three days" : "";
       lines.push(`It's held as a fiscal note bill${TIPI("Its fiscal note shows a cost of $20,000 or more to the state’s General Fund, Income Tax Fund or Uniform School Fund, so the other house holds it (the House in its Rules Committee, the Senate on a table) until the session’s last days, when legislators rank these bills and the budget’s final decisions are made. By noon on the 44th day each must be passed or defeated (Joint Rule 4-4-101).")}, waiting for the final budget decisions.${h?.[0] >= 40 ? ` Of bills held this way in ${yearsSpan(R.years[0], R.years[1])}, ${tenths(h[1] / h[0])} became law${late}.` : ""}`);
+    } else if (FISCAL_MOCK && M.fn?.big && b.stage <= 2) {
+      // Before it's held: its newest fiscal note shows a cost of $20,000 or more to those funds (states/ut/fiscal.py,
+      // 2026-12-03, a mock behind ?fiscal=b). Not a prediction: in 2025 about 4 in 10 such bills were held (some passed
+      // the other house "under suspension"), so the line says what the rule allows.
+      lines.push(`Its fiscal note shows a cost of $20,000 or more to the state’s general and education funds, so once it passes its own house, the other house can hold it until the session’s last days, when the final budget decisions are made${TIPI("Joint Rule 4-4-101: the other house holds a “fiscal note bill” (the House in its Rules Committee, the Senate on a table) until legislators rank these bills and the budget’s final decisions are made. By noon on the 44th day each must be passed or defeated.")}.`);
     }
   }
   if (!lines.length && !likely) return null;
@@ -8155,6 +8164,19 @@ function whatBox(body) {
   return `<section class="whatbox"><h4 class="wb-h">What it does</h4><div class="wb-body${long ? " clamp" : ""}">${inner}</div>`
     + (long ? `<button type="button" class="linkish wb-more" aria-expanded="false">Read more</button>` : "") + `</section>`;
 }
+// The bill's official fiscal note (2026-12-03, a mock behind ?fiscal=b for the owner; notes/fiscal-notes-survey.md): who
+// wrote it and a link, and its headline where the note states one plainly (moneyOf(b).fn from states/<st>/fiscal.py:
+// {u: address, by: the office, c: "No cost to the state" or "", v: which version, t: a tip, k: the link's words when the
+// document isn't called a fiscal note: "Cost estimate", "Staff analysis"}). Never a guess: a note
+// that gives ranges or no figure shows only the link.
+const FISCAL_MOCK = /[?&]fiscal=b\b/.test(location.search);
+function fiscalNote(b) {
+  const f = FISCAL_MOCK ? moneyOf(b)?.fn : null;
+  if (!f?.u) return "";
+  const link = `<a href="${esc(f.u)}" target="_blank" rel="noopener" data-out="fiscal-note">${esc(f.k || "Fiscal note")} ›</a>`;
+  const line = f.c ? `<p class="fn-c">${esc(f.c)}${f.v ? ` <span class="fn-v">(${esc(f.v)})</span>` : ""}${TIPI(f.t || "")}</p>` : "";
+  return `<section class="whatbox fnbox"><h4 class="wb-h">What it costs</h4>${line}<p class="fn-s">${esc(f.by)} · ${link}${!f.c && f.v ? ` <span class="fn-v">(${esc(f.v)})</span>` : ""}</p></section>`;
+}
 // What changed since a bill was introduced (states/ny/version_diffs.py, 2026-12-02, the owner's design): the bill's
 // line per print (vdOf(b): {n, f, b, p: [[letter, day, line, rewrote]]}, in its shard) makes the fold's line; opening it
 // fetches the details from a diff piece (vdiffPiece(): "d<k>" in the page's data-parts, by the number's hash) and draws
@@ -8309,7 +8331,7 @@ function fillDetail(el) {
   const own = !inCard && ROOT && !EMBED ? `<a class="ownpage" href="${esc(billLink(b))}">Open on its own page ↗</a>` : "";
   const html = `${own}${inCard ? "" : issueBox(b)}${inCard ? "" : linkSideLine(b)}${inCard ? "" : nextSteps(b)}
     ${STATE.resetNote?.(b) ? `<p class="reset">${esc(STATE.resetNote(b))}</p>` : ""}
-    ${whatBox(what)}
+    ${whatBox(what)}${fiscalNote(b)}
     ${fin ? pfold(b.stage === 5 ? "Bills that became law inside it" : "Bills now part of it", fin.hint, fin.html) : ""}
     ${pfold("History", histHint(hist), hist + `<div class="allacts"><h5 class="aa-h">Every action</h5><div class="versions">${b.vers.map((v) => verBlock(v, b).replace('<details class="acts">', '<details class="acts" open>')).join("")}</div></div>`)}
     ${vdiffFold(b)}

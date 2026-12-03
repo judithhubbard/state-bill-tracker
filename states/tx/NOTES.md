@@ -235,3 +235,9 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   enactment of SB 14", Sec. 18.36 of the 2025 act), which would say which bills have a cost and which the budget funds:
   ftp.legis.state.tx.us and capitol.texas.gov don't answer the owner's computer (the download workflow's runs reach the
   FTP), and house.texas.gov's robots.txt bars Claude's crawlers. notes/todo.md.
+
+- **Fiscal notes (2026-12-03, a mock behind ?fiscal=b):** states/tx/fiscal.py links each bill's newest LBB fiscal note
+  (billtext/docTypes/fiscalNote in the history XML, capitol.texas.gov's HTML copy) and, from the note's text read on GitHub
+  (fetch.py runs `fiscal.main()` 6 minutes a session; data/tx/<code>/fiscalnotes.json), its headline: the "Estimated
+  Two-year Net Impact to General Revenue Related Funds" line or "No (significant) fiscal implication to the State".
+  notes/fiscal-notes-survey.md.
