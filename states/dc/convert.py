@@ -22,7 +22,8 @@ The steps of a permanent bill, as LIMS writes them:
   Committee of the Whole" is the whole Council, chaired by the Chairman; "Retained by the Council": no committee).
 - "Notice of Public Hearing Published in the DC Register", "Public Hearing Held" (or "Roundtable Hearing Held");
   "Committee Mark-up of B26-0799" (the committee's meeting to vote on its version; LIMS lists it ahead of time, dated the
-  meeting's day, and records no committee roll calls), "Committee Report Filed" (the committee approved it). A hearing or
+  meeting's day, and records no committee roll calls: the committee reports name them, committee_votes()), "Committee
+  Report Filed" (the committee approved it). A hearing or
   mark-up dated after today is an upcoming meeting: `agendas()`, not the history.
 - Two readings at legislative meetings at least 13 days apart (Home Rule Act sec. 412, D.C. Code 1-204.12): "First
   Reading" and "Final Reading" (", CC": on the consent agenda), each with a roll call; a reading whose roll call failed is
@@ -53,6 +54,7 @@ H = "B"  # the only house
 HOUSE = {"B": "Council"}
 SEATS = 13
 _LOADED, _SEATS, _COMPANIONS = {}, {}, {}
+CV_STATS = Counter()  # (committee votes read from the reports: checks())
 
 # Emergency and temporary acts: "... Emergency Amendment Act of 2025", "... Temporary Act of 2026", "... Congressional
 # Review Emergency Amendment Act of 2025", "... Emergency Approval Act ..." (not "Emergency Medical Services ... Act").
@@ -171,6 +173,59 @@ def seats(session):
                 out = {int(p["id"]): sid for sid, p in (c.get("people") or {}).items() if str(p.get("id", "")).isdigit()}
         _SEATS[session] = out
     return _SEATS[session]
+
+
+def committee_votes(session):
+    """Bill number ("B26-0164") -> [(committee, mark-up day, {"Y", "N", "B", "A": [(name key, name)]}, yes, no)] from the
+    committee reports' "Committee Action" sections (states/dc/reports.py, the owner's decision of 2026-12-02; read into
+    data/dc/lims/<period>/reports.json, whichever source the bills come from), each report's vote on the bill (its print,
+    or print and report together). A name is matched by surname (and initial or first name where given: "R. White",
+    "T. White") to the period's members (LIMS's members.json); a surname two members share is the one the section names in
+    full or by initial ("Councilmember R. White offered ..."), else the one seated on the day, else kept as written."""
+    key = ("cv", session)
+    if key in _COMPANIONS:
+        return _COMPANIONS[key]
+    from states.dc import reports as R
+    out = defaultdict(list)
+    folder = os.path.join(S.ROOT, str(26 + (session - 2025) // 2))
+    idx = L.read_json(os.path.join(folder, "reports.json"), {}) or {}
+    mem = L.read_json(os.path.join(folder, "members.json"), []) or []
+    flat = lambda s: re.sub(r"[^a-z]", "", (s or "").lower())
+    full = lambda m: re.sub(r"\s+", " ", f"{(m.get('firstName') or '').strip()} {(m.get('lastName') or '').strip()}").strip()
+
+    def match(n, day, sec):
+        words = re.sub(r"\.", ". ", n).split()
+        hits = [m for m in mem if m.get("lastName") and flat(n).endswith(flat(m.get("lastName")))]
+        if len(hits) > 1 and len(words) > 1:
+            first = words[0].rstrip(".")
+            hits = [m for m in hits if (m.get("firstName") or "").startswith(first)] or hits
+        if len(hits) > 1:
+            # (Named in full or by initial elsewhere in the section: "Councilmember R. White offered four amendments".)
+            said = [m for m in hits if re.search(rf"\b(?:{re.escape(((m.get('firstName') or 'x').split() or ['x'])[0])}|"
+                                                 rf"{re.escape((m.get('firstName') or 'x')[0])}\.)\s*(?:[A-Z]\.\s*)?"
+                                                 rf"{re.escape((m.get('lastName') or '').strip())}\b", sec)]
+            if len(said) == 1:
+                hits = said
+        if len(hits) > 1:
+            seated = [m for m in hits if (m.get("startDate") or "")[:10] <= day < (m.get("endDate") or "9999")[:10]]
+            if len(seated) == 1:
+                hits = seated
+        if len(hits) == 1:
+            return name_key(hits[0].get("name") or full(hits[0])), full(hits[0])
+        CV_STATS["names not matched to one member"] += 1
+        return None, n
+
+    for url, e in sorted(idx.items(), key=lambda kv: kv[1].get("day") or ""):
+        sec = e.get("action") or ""
+        v = R.decision(sec) if sec else None
+        if not v:
+            CV_STATS["reports with no vote read"] += bool(e.get("read"))
+            continue
+        day = e.get("day") or ""
+        lists = {c: [match(n, day, sec) for n in v[c]] for c in "YNBA"}
+        out[e.get("bill")].append((comm_name(e.get("committee") or ""), day, lists, v["yes"], v["no"]))
+    _COMPANIONS[key] = out
+    return out
 
 
 def companions(session, bills):
@@ -473,6 +528,23 @@ def record(session, folder, b, comps, ppl):
         v = [H, "F", label, day, int(r.get("yea") or 0), int(r.get("nay") or 0), sorted(names_)]
         if v not in votes:  # (LegiScan has some readings twice: B26-0164's final reading of September 17, 2025)
             votes.append(v)
+    # Committee votes from the committees' reports (committee_votes()): a report of a committee the bill was referred to
+    # (not one "with comments": the budget acts' committees report on their own chapters), on a mark-up day within the
+    # bill's history. Each member not voting yes is listed ("N", "B" present, "A" absent), by seat where the member has
+    # one now (the yeas are the rest, as on the floor votes).
+    span = [d for d, _, _, _ in steps if d]
+    by_key = {(name_key(p.get("name")) if not isinstance(pid, str) else pid): pid for pid, p in ppl.items()}
+    for comm, day, lists, y, no in committee_votes(session).get(b["bill_number"]) or []:
+        if comm not in refs or not day or not span or not min(span) <= day <= max(span):
+            CV_STATS["votes of another committee or day"] += 1
+            continue
+        listed = sorted([(seats(session).get(by_key.get(k, k)) if k else None) or f"{H}?{name}", c]
+                        for c in "NBA" for k, name in lists[c])
+        v = [H, "C", comm, day, y, no, listed, "P" if y > no else "F"]
+        if v not in votes:
+            votes.append(v)
+            CV_STATS["committee votes"] += 1
+    votes.sort(key=lambda v: v[3])
 
     law_line = lawnum["law"] if lawnum else ""
     rec = {
@@ -725,8 +797,12 @@ def checks(session):
     c = Counter(r["stage"] for r in recs)
     law = lambda r: any(t.startswith("Became law (") for _, t in r["vers"][0]["actions"])
     review = sum(1 for r in recs if r["stage"] == 5 and not law(r))
+    cv = [v for r in recs for v in r["votes"] if v[1] == "C"]
     return {"records": len(recs), "by stage": dict(sorted(c.items())), "enacted, not yet law": review,
-            "laws": sum(1 for r in recs if law(r))}
+            "laws": sum(1 for r in recs if law(r)), "committee votes": len(cv),
+            "committee votes failed": sum(1 for v in cv if v[7] == "F"),
+            "committee names not tied to a seat": sum(1 for v in cv for m, _ in v[6] if "?" in m),
+            "reports' votes (all sessions)": dict(CV_STATS)}
 
 
 if __name__ == "__main__":
