@@ -95,3 +95,18 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 ## Speaking up at a hearing (2026-12-03)
 
 The bill panel links the meeting's registration form, sdlegislature.gov/Testify/<id>, where <id> is the agenda's DocumentId (fetch.py's agendas() keeps it as the entry's `{"hid"}`; the agenda prints the same link). Registration is required to testify (LRC release, 2026-01-12), ideally 24 hours ahead; the form closes 12 hours after the start. notes/testimony-systems.md.
+
+## Hearing audio (2026-12-03)
+
+SDPB records every committee meeting and floor session. The committee documents lists fetch.py already reads
+(`SessionCommittees/Documents/<id>?Type=3&Type=5`) give each recorded meeting's agenda or minutes an `AudioLink`
+(`{"Filename": "hag16.mp3", "Url": "https://sdpb.sd.gov/sdpbpodcast/2026/hag16.mp3", "MeetingDate":
+"2026-02-05T07:45:00-06:00"}`, what the committee page's Audio button plays); the House's and Senate's own lists hold each
+floor day's. fetch.py's `recordings()` keeps them in <year>/audio.json ({committee's full name: [[MeetingDate, url], ...]}):
+this year's from the lists agendas() reads anyway (no extra requests), a past year's once after its session (`audio()`,
+about 34 requests, then "_whole"). convert.py's `videos()` links a bill to the meeting whose MeetingDate is the time of a
+committee's action on it (the API dates each action at its meeting's start: 1,935 of 2,001 of 2026's committee and floor
+results matched to the minute, 66 by that committee's only recording of the day, 10 unmatched) and a floor day's whole
+recording only on a day the house voted on the bill. Sound only: "Audio ↗". 2025: 1,428 for 468 bills; 2026: 1,584 for
+527 of 577. Not linked: upcoming meetings (SDPB's live streams are per room, not per meeting). 2024 and 2023 fill on the
+first GitHub run.

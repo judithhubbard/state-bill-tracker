@@ -1128,3 +1128,25 @@ if __name__ == "__main__":
         last = max(lv.values(), default="")
         shared = {k: v for k, v in ends.items() if sum(1 for d, _ in v if d and d >= last[:7]) > 1}
         print("  seats held by two members to the end:", shared or "none")
+
+
+def videos(session):
+    """Recordings of the committee meetings a bill was on the agenda of, from videos.json (states/sc/fetch.py: each
+    meeting's "Archive Broadcast" on the House's and Senate's meeting schedules, /video/archives.php?key=<meeting id>,
+    with the bills its title or agenda PDF names): bill -> [["2025-02-12", "House Judiciary Criminal Laws
+    Subcommittee", "https://www.scstatehouse.gov/video/archives.php?key=14825&part=1"], ...]. Past meetings only."""
+    try:
+        data = json.load(open(os.path.join(folder(session), "videos.json")))
+    except (OSError, ValueError):
+        return {}
+    today = date.today().isoformat()
+    out = {}
+    for when, name, bills, url in data.values():
+        if not url or not when[:10] < today:
+            continue
+        name = re.sub(r"\s+(?:on\s+)?[HS]\.\s?\d.*$", "", name).strip(" ,")  # "... Subcommittee H.3020, H.3432"
+        for b in bills:
+            e = [when[:10], name, url]
+            if e not in out.setdefault(b, []):
+                out[b].append(e)
+    return {k: sorted(v) for k, v in out.items()}

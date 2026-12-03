@@ -241,3 +241,20 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   (fetch.py runs `fiscal.main()` 6 minutes a session; data/tx/<code>/fiscalnotes.json), its headline: the "Estimated
   Two-year Net Impact to General Revenue Related Funds" line or "No (significant) fiscal implication to the State".
   notes/fiscal-notes-survey.md.
+
+- **Hearing video (2026-12-03; states/tx/videos.py, run by fetch.py; convert.py's `videos()`):** the House's video list
+  (house.texas.gov/api/GetVideoEvents/<89>/R/published/committee and .../floor: each recorded meeting's day, time,
+  committee name and house.texas.gov/videos/<id>) and the Senate's archive by month (senate.texas.gov/av-archive.php?
+  sess=89&yr=2025&mo=04, January to June: day, title "Senate Committee on Education K-16 (Part II)", videoplayer.php?vid=<n>),
+  8 requests a session, once a day while it can meet and once after (videos.json, "_whole"). robots.txt: house.texas.gov
+  allows every agent but AI crawlers (ClaudeBot, GPTBot ...: not our fetcher, "statebilltracker.org"); senate.texas.gov
+  bars only /_assets and a few pages. The history has no meeting ids or times, so a bill's "Considered in public hearing"
+  day (215 House, 260 Senate) is tied to the committee it was referred to in that house (or a House subcommittee, "s/c on
+  Workforce", as "S/C on Workforce") only when that committee has exactly one recording that day: 2025's 3,365 House and
+  3,115 Senate hearing days gave 1,773 and 1,810 single matches; 1,489 and 1,257 days had two (a House committee meeting
+  at 8:00 and again on adjournment; a Senate broadcast in parts) and are left out, as are formal meetings (often at the
+  desk, unrecorded). Floor: a day the house acted on the bill on its floor (codes 500-699: readings, amendments, votes)
+  with one recording that day (the House's "89th Legislative Session" days; the Senate's "Senate Session" when not in
+  parts). 2025: 8,675 for 2,957 bills; 2023: 8,078; 2021: 7,222. Could do better: House committee minutes
+  (minutes.py's files are named by the meeting's time, C<cmte><YYYYMMDD><hhmm>) would tell a committee's two meetings
+  apart.

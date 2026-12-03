@@ -178,3 +178,15 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   build_data.py's `seated()` makes the current members on the 126th's page (its bills keep contacts_2025.json). Read
   2026-12-02: House 45 D, 79 R; Senate 12 D, 34 R (as reported); 151 of 170 with a message form and 152 with a phone (the
   new members not yet given an office have only the House's P.O. Box); 16 pages for members who left.
+
+- **Hearing video (2026-12-03; fetch.py's `agendas()` and `video_backfill()`, convert.py's `videos()`):** the meeting
+  schedules agendas() reads (/meetings?chamber=H&selecteddate=...) give each recorded meeting an "Archive Broadcast"
+  (`archive_stream(15809, '1')`, which opens /video/archives.php?key=15809&part=1: the meeting's own id). agendas() now
+  reads last week's page too and keeps each committee meeting's bills (title links or agenda PDF) while it's on the
+  schedule, then its archive link once posted, in <year>/videos.json ({meeting id: [when, name, [bills], url]});
+  `video_backfill()` reads the session's earlier weeks (January to June of both years, about 100 pages) and the agenda PDF
+  of each recorded committee meeting whose title names no bill, 20 weeks and 60 PDFs a run (videos_weeks.json keeps the
+  weeks done). A bill is linked to the meetings whose agenda named it (not every listed bill is taken up: the agenda,
+  as New Jersey's). The video RSS feeds (rest.scstatehouse.gov/api/v1/rss/house/video) aren't used: their titles
+  ("E.P.W. Higher Education Subcommittee") and keys don't match the schedule's. Tested on the first weeks of 2025
+  (28 recorded meetings with bills in five House weeks). Floor sessions aren't linked (whole days).

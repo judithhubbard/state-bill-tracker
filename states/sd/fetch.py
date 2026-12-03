@@ -315,6 +315,7 @@ def agendas(year):
     comms = load(os.path.join(folder, "committees.json")) or []
     first, last = (date.today() - timedelta(days=1)).isoformat(), (date.today() + timedelta(days=21)).isoformat()
     out, meetings, failed = {}, 0, 0
+    heard = {}  # the recordings in the same documents lists (keep_audio())
     for c in comms:
         lst = c.get("listing") or {}
         # The whole House or Senate (FullBody): its documents are the day's floor calendars (states/floorcal.py).
@@ -331,6 +332,7 @@ def agendas(year):
         if docs is None:
             failed += 1
             continue
+        heard[lst.get("FullName") or name] = recordings(docs)
         for d in docs if isinstance(docs, list) else []:
             when = d.get("DocumentDate") or ""
             if d.get("NoMeeting") or not d.get("DocumentId") or not first <= when[:10] <= last:
@@ -355,11 +357,65 @@ def agendas(year):
                 entry = [name, stamp, {"hid": str(d["DocumentId"])}]
                 if not any(e[:2] == entry[:2] for e in out.setdefault(f"{kind}{int(num)}", [])):
                     out[f"{kind}{int(num)}"].append(entry)
+    keep_audio(folder, heard, False)
     if failed and not meetings and os.path.exists(os.path.join(folder, "agendas.json")):
         print(f"agendas: {failed} requests failed; kept the last copy", flush=True)
         return
     save(os.path.join(folder, "agendas.json"), out)
     print(f"agendas: {len(out)} bills on {meetings} meetings ({failed} requests failed)", flush=True)
+
+
+def recordings(docs):
+    """A committee's documents list -> its meetings' recordings: [[MeetingDate, url], ...]. Each agenda or minutes
+    document of a meeting SDPB recorded carries an AudioLink ({"Filename": "hag16.mp3", "Url":
+    "https://sdpb.sd.gov/sdpbpodcast/2026/hag16.mp3", "MeetingDate": "2026-02-05T07:45:00-06:00"}), the link the
+    committee page's Audio button plays; the House's and Senate's own lists hold each floor day's."""
+    out = []
+    for d in docs if isinstance(docs, list) else []:
+        a = d.get("AudioLink") or {}
+        url, when = a.get("Url") or "", a.get("MeetingDate") or d.get("DocumentDate") or ""
+        if re.match(r"https?://", url) and re.match(r"\d{4}-\d\d-\d\dT", when):
+            e = [when, re.sub(r"^http://", "https://", url)]
+            if e not in out:
+                out.append(e)
+    return sorted(out)
+
+
+def keep_audio(folder, heard, whole):
+    """Saves audio.json, {committee's full name: [[MeetingDate, url], ...]}, keeping a committee's last list when its
+    request failed this time; "_whole" marks lists read after the session ended (audio())."""
+    path = os.path.join(folder, "audio.json")
+    old = load(path) or {}
+    new = {k: v for k, v in old.items() if not k.startswith("_")}
+    new.update({k: v for k, v in heard.items() if v or k not in new})
+    if whole:
+        new["_whole"] = True
+    if any(not k.startswith("_") for k in new):
+        save(path, new)
+
+
+def audio(year):
+    """A past session's recordings, once after it ended (about 34 requests): the committees' documents lists, as
+    agendas() reads them for this year's session."""
+    folder = os.path.join(DATA, str(year))
+    if (load(os.path.join(folder, "audio.json")) or {}).get("_whole"):
+        return
+    heard, failed = {}, 0
+    for c in load(os.path.join(folder, "committees.json")) or []:
+        lst = c.get("listing") or {}
+        if not lst.get("SessionCommitteeId"):
+            continue
+        if out_of_time():
+            failed += 1
+            break
+        docs = get(f"SessionCommittees/Documents/{lst['SessionCommitteeId']}?Type=3&Type=5")
+        if docs is None:
+            failed += 1
+            continue
+        heard[lst.get("FullName") or str(lst["SessionCommitteeId"])] = recordings(docs)
+    if heard:
+        keep_audio(folder, heard, not failed)
+    print(f"{year}: recordings of {sum(len(v) for v in heard.values())} meetings ({failed} lists not read)", flush=True)
 
 
 def veto_journals(year):
@@ -425,6 +481,12 @@ def main():
                     veto_journals(y)
                 except Exception as e:  # noqa: BLE001
                     print(f"{y}: veto letters: failed ({e.__class__.__name__})", flush=True)
+        for y in READ:
+            if y < YEAR and not out_of_time():
+                try:  # SDPB's recordings of a past session's meetings, once; never holds the run back
+                    audio(y)
+                except Exception as e:  # noqa: BLE001
+                    print(f"{y}: recordings: failed ({e.__class__.__name__})", flush=True)
         if READ and not out_of_time():
             try:  # the LRC's Title Summaries ("What it does" for laws); never holds the run back
                 from states.sd import summaries

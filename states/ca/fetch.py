@@ -166,3 +166,8 @@ def legislators():
 if __name__ == "__main__":
     main()
     legislators()
+    try:  # the Assembly's and Senate's recorded hearings and floor sessions (2026-12-03), once a day; never breaks the run
+        from states.ca import videos
+        videos.main()
+    except Exception as e:  # noqa: BLE001
+        print(f"videos: failed ({type(e).__name__}: {e})", file=sys.stderr)

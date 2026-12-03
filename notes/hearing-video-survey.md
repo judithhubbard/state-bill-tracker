@@ -33,8 +33,17 @@ bar robots entirely, which is no obstacle to a visitor's link.
 | KS | the hearings API fetch.py reads: `streaming` (the room's live Sliq page) | "Livestream" only (no archive), and the room | live only |
 | NE | new in fetch.py: each bill's get_video.php list, when its page changed (100 a run, crawl delay) | hearings (by committee), floor sessions (whole sessions, only a day with one) | from 2026-12-03 |
 | ND | new in fetch.py: each bill's video page (bv<n>.html), when its actions changed (150 a run) | a clip per hearing, committee work and floor day, starting at the bill (video.ndlegis.gov over http) | from 2026-12-03 |
+| SD | the committee documents lists fetch.py reads for agendas: each meeting document's `AudioLink` (SDPB's mp3), into audio.json; a past year's once | committee meetings at the time of the committee's action on the bill (the same timestamp), floor days with a vote on it; sound only, "Audio" | 2026: 1,584 for 527 bills; 2025: 1,428 for 468 |
+| OR | new: states/or/videos.py, each heard meeting's OLIS page (its mediaplayer eventID link), once, 200 pages or 12 minutes a run | committee meetings CommitteeAgendaItems says heard the bill ("Heard ...") | fills on GitHub over about two weeks (2026: 714 for 235 bills; 330 pages read here, all recorded) |
+| SC | the meeting schedules fetch.py reads for agendas: each meeting's "Archive Broadcast" (its id: /video/archives.php?key=<id>&part=1), with the bills its title or agenda PDF names; the session's earlier weeks backfilled (20 weeks, 60 PDFs a run) | committee meetings whose agenda named the bill | fills on GitHub (5 weeks of 2025 tested: 28 meetings) |
+| CA | new: states/ca/videos.py, the Assembly's past events and the Senate's media archive (day, title, /media/ page), once a day, backfilled to December 2020 | a committee's roll call on the bill tied to that committee's one recording that day; floor votes to the day's "Floor Session" when not in parts | 2025-26: 19,576 for 3,608 bills; 2023-24: 20,433; 2021-22: 18,446 |
+| TX | new: states/tx/videos.py, the House's video list (GetVideoEvents, committee and floor) and the Senate's archive by month, 8 requests a session | a "Considered in public hearing" day of the bill's committee in that house when that committee has one recording that day; floor days with action on the bill and one recording | 2025: 8,675 for 2,957 bills; 2023: 8,078; 2021: 7,222 |
 
 Also: rooms for Alaska (BASIS `Location`), Utah (`mtgPlace`), Maryland and Kansas, for calendar files.
+
+Texas and California match a bill's hearing to a recording by committee and day, only where one recording fits; South
+Dakota by the meeting's exact time, South Carolina and Oregon by meeting id (with the meeting's agenda or "Heard" rows
+for the bills). The counts above are from data read here on 2026-12-03, not yet from a GitHub run.
 
 None of the new readers has run on GitHub yet, and none was tested on a live session's meetings: check each one's LOOK
 count ("hearing videos for ... bills") after the first runs, and in January.
@@ -44,18 +53,25 @@ count ("hearing videos for ... bills") after the first runs, and in January.
 - **New Jersey's floor sessions, Massachusetts's floor, Louisiana's multi-part floor days:** no way to say which part
   has the bill.
 - **The Minnesota House:** video by room only.
-- **The rest of the earlier "next" list is built above.** South Dakota (SDPB audio, `AudioLink.Url` in the committee
-  documents list fetch.py requests) is the next easy one: sound only, "Audio".
+- **The rest of the earlier "next" list is built above,** South Dakota's SDPB audio too.
 
 ## Maybe (matching by committee and date, or an extra page per meeting)
 
-Texas (House `house.texas.gov/api/GetVideoEvents/<leg>/<R>/published/committee`; Senate `senate.texas.gov/av-archive.php`),
-California (Assembly /events, Senate /media-archive: /media/<slug>-YYYYMMDD), Florida (flsenate.gov/Media/VideoPlayer/<n>,
-crawl-delay 10), Iowa (meetingsListComm pages: Sliq event id beside minutes?meetingID), Arizona (/archivedmeetings/
-eventID, 120 s crawl delay), Oregon (each meeting's RecordingLog page), South Carolina (video RSS feeds), Idaho
-(committee pages' mp4s), Arkansas (Calendars/Meetings rows once video exists), Connecticut (CT-N links on committee
-pages; check the calendar feed), Montana (committee pages' uuids), the New York Senate (meeting pages, behind a Cloudflare
-challenge: link only, unverified), Virginia, West Virginia, North Carolina (audio by room), Rhode Island (Capitol TV).
+Built from this list on 2026-12-03: Texas, California, Oregon, South Carolina (table above). Looked at the same day and
+left:
+- **Florida:** flsenate.gov/Media/Videos lists only the current session's recordings by GET (now the November
+  organization sessions; its committee choices fill once committees meet); earlier sessions need its POSTed filter form
+  (a request token). Bill pages' "On Committee agenda-- Criminal Justice, 03/11/25, 1:30 pm" lines give committee, day and
+  time, so in January 2027 look at the list with committee meetings in it (crawl-delay 10). The House's (Florida
+  Channel) not looked at.
+- **Iowa:** the Sliq links on meetingsListChamber are the rooms' (a menu), not a meeting's: room only.
+- **Arizona:** /standing-committee has no video column; /archivedmeetings at the 120-second crawl delay, not tried.
+- **Connecticut:** www.cga.ct.gov didn't answer here (TLS drops; the workflow reaches it): CT-N links untested.
+- **Virginia:** the committee video is on Sliq Harmony (sg001-harmony.sliq.net, robots.txt bars all), and the House's
+  site lists meetings without it: no list we may read.
+- Montana (bill statuses carry `scheduledBillHearingId`; the hearing's video would need the committees API's meeting
+  records), Idaho (committee pages' mp4s), Arkansas, West Virginia, North Carolina (audio by room), Rhode Island (Capitol
+  TV), the New York Senate (Cloudflare challenge): not looked at again.
 
 ## No
 

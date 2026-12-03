@@ -607,3 +607,50 @@ def seats(session):
             seat_of[(r[3], r[4])] = f"{r[3]}:{int(r[0][2:])}"
             party_of[(r[3], r[4])] = {"DEM": "D", "REP": "R"}.get(r[11] or "", "")
     return seat_of, party_of
+
+
+def _vname(s):
+    """A committee's name or a recording's title, for matching: "Senate Health Committee" / "Health" -> "health"."""
+    s = re.sub(r"^(?:Assembly|Senate) |\s+Committee$", "", (s or "").strip())
+    return re.sub(r"[^a-z0-9]", "", s.lower().replace("&", "and"))
+
+
+def videos(session):
+    """Recordings of the hearings and floor sessions that voted on a bill, from videos.json (states/ca/videos.py: the
+    Assembly's past events and the Senate's media archive): bill -> [["2025-04-09", "Assembly Health",
+    "https://www.assembly.ca.gov/media/assembly-health-committee-20250409"], ["2025-05-27", "Assembly floor", ...]].
+    A day of a committee's roll call on the bill (BILL_SUMMARY_VOTE: its location code and day) is tied to that
+    committee's recording that day ("Assembly Health Committee"), and a floor vote's day to the house's "Floor Session",
+    each only when there's exactly one (a session in parts, "Floor Session - Part 2", can't say which has the bill)."""
+    try:
+        v = json.load(open(os.path.join(P.DATA, "videos.json")))
+    except (OSError, ValueError):
+        return {}
+    today = datetime.now(ZoneInfo(P.TIMEZONE)).date().isoformat()
+    comms = committees(session)
+    rec = defaultdict(list)  # (house letter, day, name or "floor") -> urls
+    for site, h in (("assembly", "A"), ("senate", "S")):
+        for d, title, url in v.get(site) or []:
+            m = re.match(rf"{HOUSE[h]} (.+?)(?:\s*-?\s*Part \d+)?$", title)
+            if not m:
+                continue
+            name = "floor" if re.match(r"Floor Session\b", m[1]) else _vname(m[1])
+            rec[(h, d, name)].append(url)
+    out = defaultdict(list)
+    for r in rows(session, "BILL_SUMMARY_VOTE"):
+        m = NUM.match(r[0] or "")
+        d = (r[2] or "")[:10] if len(r) > 2 else ""
+        if not m or not re.match(r"\d{4}-\d\d-\d\d$", d) or d >= today:
+            continue
+        if r[1] in ("AFLOOR", "SFLOOR"):
+            h, name, label = r[1][0], "floor", f"{HOUSE[r[1][0]]} floor"
+        elif r[1] in comms:
+            h, cname = comms[r[1]]
+            name, label = _vname(cname), f"{HOUSE[h]} {cname}"
+        else:
+            continue
+        urls = rec.get((h, d, name)) or []
+        e = [d, label, urls[0]] if len(urls) == 1 else None
+        if e and e not in out[m[1] + m[2]]:
+            out[m[1] + m[2]].append(e)
+    return {k: sorted(v) for k, v in out.items()}

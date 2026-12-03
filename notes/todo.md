@@ -14,7 +14,13 @@ Each item says what's left, who it waits on, and when to look again. Detail live
 - After the first GitHub runs: each new reader's LOOK count ("hearing videos for ... bills": Congress, Louisiana,
   Maryland, the Minnesota Senate, New Jersey, DC, Massachusetts, Wyoming, Nebraska, North Dakota), and Kansas's and
   Maryland's "Livestream" on upcoming meetings in January; Nevada's upcoming rows' "View" then too.
-- Next: South Dakota's SDPB audio; the maybe list in the survey (Texas, California, Florida, Iowa ...).
+- Built 2026-12-03 evening: South Dakota (SDPB audio), Texas, California, Oregon, South Carolina. After their first
+  GitHub runs: the LOOK counts (Oregon's and South Carolina's fill over several runs: 300 meeting pages, 20 weeks and 60
+  agenda PDFs a run). The owner: house.texas.gov's robots.txt allows every agent but AI crawlers (ClaudeBot, GPTBot ...);
+  our fetcher names itself statebilltracker.org, as for the other Texas pages: say if that's not all right.
+- Next: Florida in January 2027 (the Senate's video list once committees meet; the survey's notes); Texas House
+  committees meeting twice a day could be told apart by the House minutes' file times (states/tx/NOTES.md); the rest of
+  the survey's maybe list (Montana, Idaho, Connecticut ...).
 
 ### In progress elsewhere (2026-12-02 evening: don't touch their files)
 - Seating the legislators elected in November in Idaho, Hawaii, Maine, Oklahoma, Tennessee and Alabama (the table is in
