@@ -138,8 +138,11 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     "api" pages; robots.txt's disallowed paths can name one), and ask the legislature when one is barred.
 13. **The odds chart's headline** can drop its "In 2023-24" qualifier for Nebraska, Virginia and Michigan once the third
     ending reads light sessions' `partOf` (build_data.py's outcomes() already counts it).
-14. **The coverage chart** (claude.ai/artifact/2zaBRMjgXLDch13k6ghsWR): AK, MA, MI, MT and RI's amendments read "Not
-    tracked" but are tracked (none sent to voters in 2023-26): say "none sent"; add 2026-12-02's work to its Progress list.
+14. **The coverage chart** (claude.ai/artifact/2zaBRMjgXLDch13k6ghsWR): done 2026-12-03 (version 14), remeasured from
+    the publish of 11:16 UTC: AK, MA, MI, MT, RI "None sent"; new columns for testimony links, "What changed in each
+    version" and members seated after the 2026 election; "Budget step" is now "Money step"; Dec 2-3 work in "Since Nov
+    22". Cells marked "Coming" or "next publish" (money step for OR/NE/UT/TX, DC's committee votes, AL/WV/NH/OK Senate
+    seated, DE/MS/UT contacts, NE's veto letters) to update once that publish is live.
 15. **From the review of New York's LRS** (2026-12-02; "the owner doesn't use it": a paid subscription of the Legislative
     Bill Drafting Commission, possibly with republishing limits; the site's free sources cover what it tracks). Topics to
     explore: (2) does nyassembly.gov publish the Assembly's floor calendars openly (better than the Rules-agenda
