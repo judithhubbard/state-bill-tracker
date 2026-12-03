@@ -288,6 +288,11 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     Kansas now have it; elsewhere the records don't say (Massachusetts's folded bills are one record with the new draft:
     the chart could say so). Next would be text comparisons as California's (needs each state's bill texts).
 
+- **New York "also changed by N other bills" (dropped 2026-12-03, the owner: "Drop it"):** built on branch
+  worktree-agent-a035197c7355f73cc (525c37a, not merged). Bills sharing a law section are mostly unrelated (Insurance Law
+  § 3221 is the catch-all for group policies: 165 bills); "Similar bills" already finds related bills by what they say.
+  Parked: finding bills by typing a law section into New York's search ("Tax Law 606"), notes/statute-links.md section 5.
+
 ### Waiting on a date
 - **About 2026-12-08: Maryland's and Tennessee's November 2026 amendments, certified.** Maryland: the State Board of
   Canvassers certifies within 35 days (elections.maryland.gov's results pages read "Unofficial" until then): enter
