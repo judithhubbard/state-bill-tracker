@@ -241,3 +241,7 @@ House committees only: the bill panel links house.mi.gov/SubmitTestimony (one fo
   punctuation; no match, no link). The Senate's video is on Castus (cloud.castus.tv), with no list on its own site:
   not linked. Possible later: past meetings' pages (legislature.mi.gov/Committees/Meeting?meetingID=N, numbered in
   order) to backfill committee links.
+- **"Roll / Call No. 9" (2026-12-03).** 2025's Senate journals break lines anywhere, "Roll" at a line's end and "Call
+  No. 9" on the next (192 of 2025's Senate roll calls, against 15 in 2026's), so `rolls()`, which wanted "Roll Call No."
+  on one line, found few: 2025-26's Senate split floor votes named members 65% of 342 (the data check's "split floor
+  votes naming members" LOOK), the House 98%. Now "Roll\s+Call\s+No." : Senate 338 of 342, 2023-24's 795 of 803.
