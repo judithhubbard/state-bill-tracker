@@ -276,7 +276,19 @@ def load_session(session):
             stage = 1 if place == "floor" else 0
         last_pass = max(((dd, h) for dd, h, t, _ in steps if t.startswith("PASSED")), default=None)
         passed_in = HOUSE[last_pass[1]] if stage == 2 and last_pass else None
-        refs = [(h, cm) for (dd, h, t, a), cm in zip([step(x)[:4] for x in raw], comms_of) if t.startswith("REFERRED TO") and cm]
+        # Passed both houses in different versions (2026-12-03, the shared "differ"): both houses passed it, the second
+        # with amendments or a substitute ("Passed - Amended"), and the first hasn't concurred (`agreed()`: "Refused to
+        # concur in Senate amendments", HB 132 of the 134th). "differ" is the second house, or the one house that agreed
+        # to a conference report; "conf", a committee of conference asked for or its managers named since.
+        differ, in_conf = None, False
+        if stage == 2 and not amendment and passed >= {"S", "H"} and not agreed(raw, origin):
+            differ = other
+            for dd, h, t, a in steps:
+                if dd >= last_pass[0] and re.search(r"conference", a, re.I):
+                    in_conf = True
+                    if t.startswith("AGREED"):
+                        differ = h
+        refs =[(h, cm) for (dd, h, t, a), cm in zip([step(x)[:4] for x in raw], comms_of) if t.startswith("REFERRED TO") and cm]
         gate = {"Rules and Reference"}
         comm_names = {c for _, c in refs}
         comm_list = sorted({f"{h} · {c}" for h, c in refs if c not in gate})
@@ -343,6 +355,7 @@ def load_session(session):
             "commFate": fate, "mainTopic": topics[0] if topics else "", "local": "local" in topics,
             "senDeleg": False, "asmDeleg": False, "budget": bool(re.search(r"\bappropriations?\b|\bbudget\b", title, re.I)),
             "passedS": "S" in passed, "passedA": "H" in passed, "program": None,
+            "differ": differ, "conf": in_conf,
             "stage": stage, "passedIn": passed_in, "chapter": None,
             "veto": None, "memo": "", "vetoMemo": None,
             "simText": f"{title}. {what}",

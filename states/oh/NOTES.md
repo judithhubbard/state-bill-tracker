@@ -70,6 +70,14 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   calendars from May 20 to Nov 18 (162 bills on 12 calendars, all records), 32% of the House calendar's bills and 58% of
   the Senate's had a floor vote that day or the next (House bills wait on the calendar for weeks; SB 175 sat on the
   Senate's of Sept. 30 with no vote).
+- **Passed both houses in different versions (2026-12-03, the shared `differ`/`conf`):** both houses passed it, the second
+  with amendments or a substitute ("Passed - Amended", "Reported - Substitute"), and the first hasn't concurred
+  (`agreed()` false; "Refused to concur in Senate amendments", "Insist on amendments; asks for committee of conference").
+  "differ" is the second house, or the one house that agreed to a conference report; `conf` from a conference line since
+  the last passage. 10 in the 134th (2 in conference: HB 132, SB 19), 21 in the 135th (0; most passed by the second house
+  in the December 2024 lame duck), 1 so far in the 136th (HB 3, in conference since 2026-12-02); the unmarked HB 688 of
+  the 135th and HB 86, HB 430 of the 136th are companions each passed by its own house. Checked against the API's
+  actions: HB 132, HB 151, HB 542, SB 19, SB 110, SB 111, SB 187 of the 134th; HB 27, SB 37 of the 135th; HB 3 of the 136th.
 - **Veto messages (2026-12-02):** `states/oh/vetoes.py` (called by fetch.py after the analyses): a bill whose actions have
   a "Veto receipt" or "Line item veto receipt" gets its documents page read (/legislation/136/hb472/documents, weekly for a
   year until it links one, then monthly) for the "Veto Message" PDF (/assets/legislation/legislation-documents/136/
