@@ -171,3 +171,6 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   three then (states/md/ballot_results.json, keys "2026:HB604", "2026:SB933", "2026:HB2100"). The 2024 ballot's
   Question 1 (reproductive freedom) came from the 2023 session, which the site doesn't show.
 **Hearing video (2026-12-03; notes/hearing-video-survey.md):** the hearing schedule's "Stream Recording" link per meeting (agendas entries' "live"; past meetings' into videos_<year>.json) and the room.
+
+- **A veto overridden, shown vetoed (2026-12-03, states/LIGHT.md "Vetoes overridden later").** The 2017 light file (Open
+  States) had HB 978 vetoed; both houses overrode it April 6, 2017 (chapter 29). 2017: 849 laws, 85 vetoes.
