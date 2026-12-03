@@ -164,3 +164,19 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   steps after the lead's last day) once the lead has passed both houses.
 
 **Hearing video (2026-12-03; notes/hearing-video-survey.md):** the hearings API's `streaming` (the room's live Sliq page): "Livestream" only, no archive; the room from its location.
+
+**Bills that became law inside a larger bill (2026-12-03; docs/features.md "Bills that passed inside a larger bill").**
+The Legislative Research Department's supplemental note on a law names the bills a committee put into it ("The Senate
+Committee on Federal and State Affairs inserted the contents of SB 234 into HB 2313 while retaining the contents of HB
+2313", "recommended a substitute bill incorporating the provisions of SB 285", "amended the bill to add the provisions of
+SB 106 ... and SB 200 ...", "(amended provisions of SB 177)"): states/ks/folded.py, the profile's `part_of_cited()`. Only
+the note on the version just before "Enrolled", and only a law with no conference committee report adopted
+(`ccac_om_832`): a conference often rewrites the bill, and its brief isn't among the notes. Sentences about what a bill
+"would have" done, testimony, companions, similar bills, removed contents or "subsequently" (HB 2274's own provisions
+"subsequently inserted into the conference committee report for HB 2280") aren't read. 2025-26: 13 named, 12 marked
+(HB 2651 was itself vetoed: not a bill that stopped), each read against the law's enacted title (SB 520 -> HB 2018, SB
+285 -> HB 2060, SB 527 -> HB 2099, SB 106 and SB 200 -> HB 2274, SB 302 -> HB 2299, SB 234 -> HB 2313, SB 436 -> HB 2571,
+HB 2614 -> HB 2613, HB 2426 -> SB 244, HB 2243 -> SB 408, HB 2270 -> SB 51: all right). 2023-24's notes are on GitHub's
+copy only (not checked here). Left: the laws that went to conference (most: 26 more bills named in their notes, e.g.
+SB 428 -> HB 2004), which need the conference committee report briefs (the CCR PDFs, ccr_<year>_<bill>_<s>_<n>.pdf in
+bill_status.json, are behind the document viewer's Cloudflare check from the owner's computer: try from GitHub).

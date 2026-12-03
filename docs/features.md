@@ -344,7 +344,13 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   chaptered text; a bill with 75% of it in one law (MIN_SHARE) is that law's, kind "text", through the profile's
   `part_of_cited()` (data/ca/folded_<session>.json, matched by states/ca/fetch.py only when a new law is chaptered); budget
   mirrors (AB 104 -> SB 104, the other house's copy of a trailer bill) left out. 2023-24: 15 shown, 2025-26: 20 (AB 609 ->
-  AB 130, the CEQA infill exemption in the 2025 housing trailer); 34 of 37 read right (states/ca/NOTES.md). Not done elsewhere.
+  AB 130, the CEQA infill exemption in the 2025 housing trailer); 34 of 37 read right (states/ca/NOTES.md).
+  **Missouri and Kansas (2026-12-03):** Missouri's committee substitutes for several bills ("Combined into SB 81 (SCS SBs 81
+  & 174)": part_of.py's `LINE`, `combined into`) and the Senate's summary of a truly agreed Senate bill naming a bill whole
+  after a provision ("This provision is identical to HB 141 (2025)"; never "a provision in", "similar to" or a substitute
+  for several bills: states/mo/folded.py), 2024-26: 31, 97 and 28 bills; Kansas's supplemental note on a law naming the
+  bills a committee put into it ("inserted the contents of SB 234 into HB 2313": states/ks/folded.py), only for laws that
+  didn't go to conference, 2025-26: 12. Each state's NOTES.md has the rules and the hand checks. Not done elsewhere.
   **Older years (2026-12-01):** light records carry `partOf` too (states/light.py's mark_part_of() runs find() on the
   source's history lines while the file is written; `--partof` for files already written): NE 2015-21, VA 2015-22, MI
   2015-17 so far; CT and DC wait for a workflow run (states/LIGHT.md).
