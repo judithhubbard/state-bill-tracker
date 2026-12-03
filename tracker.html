@@ -5493,7 +5493,8 @@ function nextSteps(b, bare = false) {
   // (A past session, or no contacts: the road alone, and where its contents became law.)
   if (!plan) {
     const lap = lapsedAmend(b), ph = partHead(b);
-    return `<div class="next nx done">${roadPic(b, (!DATA.current && b.stage <= 2) || !!lap)}${lap ? `<div class="nxb"><p class="t">${esc(lap)}</p></div>` : ph ? `<div class="nxb">${ph}</div>` : ""}</div>`;
+    const om = OMNI_MOCK.includes("c") ? omniMockLine(b) : "";
+    return `<div class="next nx done">${roadPic(b, (!DATA.current && b.stage <= 2) || !!lap)}${lap ? `<div class="nxb"><p class="t">${esc(lap)}</p></div>` : ph || om ? `<div class="nxb">${ph}${om}</div>` : ""}</div>`;
   }
   plan.book.ifSupport = !side;
   // (Its contents in an omnibus bill still moving, plan.via: its own road stopped; where it went, then that bill's step.)
@@ -5556,6 +5557,7 @@ function nextSteps(b, bare = false) {
     const tl = taList(b, side);
     // (Its contents became law inside a larger bill: that, and a link to it, is the outcome.)
     const head = partHead(b) || (outcome ? `<p class="t">${esc(outcome)}</p>` : "");
+    if (OMNI_MOCK.includes("c")) what += omniMockLine(b);
     if (bare) return `<div class="next nx done">${roadPic(b, b.stage <= 2)}${head || what ? `<div class="nxb">${head}${what}</div>` : ""}</div>`;
     const thxSide = !tl && thankRows(b, "support", []).concat(thankRows(b, "oppose", [])).length;
     return `<div class="next nx done">${roadPic(b, b.stage <= 2)}<div class="nxb">${head}${what}${tl ? "" : contacts}</div>${tl || thxSide ? sideLine(b, side, sug) + tl : ""}</div>`;
@@ -6480,6 +6482,7 @@ function renderStats() {
       const pi = pctOf(ii, ni), more = ii && pi >= 1;
       return vrow(l, `${num(n)} bills`, more && inAllYears ? [[pctOf(law, n) + pi, "li"], [pctOf(law, n), "l"]] : [[pctOf(law, n), "l"]],
         `<b class="big">${pctOf(law, n)}%</b> became law${more ? `<small>${inAllYears ? "Another" : `In ${inYears}, another`} ${pi}% inside a larger bill</small>` : ""}`); }).join("")}</div>`;
+  if (OMNI_MOCK.includes("b") && t === "all") $("statOdds").insertAdjacentHTML("beforeend", omniMockStats());
 
   // Where bills die: Assembly and Senate committees in separate lists.
   const nPast = (I.pastSessions || []).length || 1;
@@ -8817,6 +8820,7 @@ function showView(v, push = true) {
   // How opens on its first section each time it's opened from another tab (the owner: coming back to the last one read
   // was odd); a link to one of its sections picks that one after this.
   if (v === "how" && from && from !== "how") showHowSec("howSteps");
+  if (v === "how" && OMNI_MOCK.includes("a")) showHowSec("howOmni");  // (MOCK: opens on the picture)
   // (Statistics the same: its first section, Odds, each time; a link to a section picks it after this.)
   if (v === "stats" && from && from !== "stats" && STATS_SET) showStatSec("statOdds");
   if (v === "watch") renderWatchView();
@@ -9528,7 +9532,139 @@ function renderOmnibusHow() {
   const S = DATA.insights?.omnibus?.sessions || [];
   if (!partReady("stats")) need("stats").then(renderOmnibusHow).catch(() => {});
   const counts = S.filter((x) => x[1] >= 5).slice(-2).reverse().map(([s, n, laws]) => `In ${esc(span(s))}, ${num(n)} bills became law inside larger bills${laws.length ? `, ${num(laws[0][1])} of them in ${esc(laws[0][0])}` : ""}.`);
-  box.innerHTML = `<h2>Omnibus bills</h2><div class="howtext">${STATE.omnibusHow}${counts.length ? `<p class="muted">${counts.join(" ")} ${TIPI(`Counted where ${BODY}'s own records say a bill's contents went into another bill that became law; the real number is higher.`)}</p>` : ""}</div>`;
+  box.innerHTML = `<h2>Omnibus bills</h2>${OMNI_MOCK.includes("a") ? omniMockPic() : ""}<div class="howtext">${STATE.omnibusHow}${counts.length ? `<p class="muted">${counts.join(" ")} ${TIPI(`Counted where ${BODY}'s own records say a bill's contents went into another bill that became law; the real number is higher.`)}</p>` : ""}</div>`;
+}
+// ---- MOCK (2026-12-03, notes/omnibus-explainer.md): ?omni=a (How's picture), b (Statistics), c (the bill panel's line),
+// or any mix ("abc"). Not for the site: for the owner to choose from. Everything is worked out from the page's own bills
+// (a finished session's page: /mn/2023.html?omni=abc).
+const OMNI_MOCK = (() => { try { return new URLSearchParams(location.search).get("omni") || ""; } catch (e) { return ""; } })();
+function omniMockData() {
+  if (omniMockData.d) return omniMockData.d;
+  const ymd = (d) => (d && /^\d{8}$/.test(d) ? `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}` : d || "");
+  const laws = BILLS.filter((b) => b.stage === 5), inside = BILLS.filter((b) => b.partOf);
+  const by = new Map();
+  for (const b of inside) { const k = b.partOf[0]; if (!by.has(k)) by.set(k, []); by.get(k).push(b); }
+  const find = (n) => BILLS.find((b) => b.nums.includes(n));
+  const groups = [...by.entries()].map(([n, bs]) => ({ n, law: find(n), bills: bs.sort((x, y) => (x.dates.intro || "").localeCompare(y.dates.intro || "")), day: ymd(bs[0].partOf[2]) }))
+    .filter((g) => g.law).sort((x, y) => y.bills.length - x.bills.length);
+  // Of the bills that stopped in each committee without a floor vote of their own (any version waiting there), how many
+  // became law inside a larger bill anyway.
+  const comm = new Map();
+  for (const b of BILLS) {
+    if (b.stage >= 2 || b.stage === 5) continue;
+    for (const k of new Set(b.vers.filter((v) => v.committee).map((v) => `${v.p[0]}:${commKey(v.committee)}`))) {
+      const c = comm.get(k) || { n: 0, in: 0, laws: new Map() };
+      c.n++;
+      if (b.partOf) { c.in++; c.laws.set(b.partOf[0], (c.laws.get(b.partOf[0]) || 0) + 1); }
+      comm.set(k, c);
+    }
+  }
+  return (omniMockData.d = { laws, inside, groups, comm });
+}
+const omniShort = (t) => { const s = String(t || "").replace(/\s*\(.*$/, "").replace(/ finance and policy\b| finance\b/i, ""); return s.charAt(0).toLowerCase() + s.slice(1); };
+// (a) How's "Omnibus bills": small bills from the committee's hearings flowing into one big bill, then a law, on the
+// session's calendar (the biggest such law of the page's session, its own days).
+function omniMockPic() {
+  const D = omniMockData(), g = D.groups[0];
+  if (!g) return "";
+  const L = g.law, F = g.bills, n = F.length;
+  const first = F[0].dates.intro, put = L.dates.floor || L.dates.passS || L.dates.passA, signed = L.dates.signed || g.day;
+  if (!first || !put || !signed) return "";
+  const mi = (d) => (+d.slice(0, 4)) * 12 + (+d.slice(5, 7)) - 1, m0 = mi(first), N = mi(signed) - m0 + 1;
+  const md = (d) => new Date(`${d}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  const mname = (k) => new Date(Math.floor(k / 12), k % 12, 15).toLocaleDateString("en-US", { month: "short" });
+  // (Most of them: nine in ten were in by this day.)
+  const lastIn = F[Math.floor((n - 1) * 0.9)].dates.intro || first;
+  const heard = `${mname(m0)}–${mname(mi(lastIn) === m0 ? m0 + 1 : mi(lastIn))}`;
+  const show = F.slice(0, 8), more = n - show.length;
+  const name = omniShort(L.title), yr = signed.slice(0, 4);
+  const card = (x, y, w, h, label, cls = "") => `<g class="oc ${cls}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/><text x="${x + 8}" y="${y + 14}">${esc(label)}</text><path d="M${x + 8} ${y + 21}h${w - 16}M${x + 8} ${y + 26}h${w - 26}"/></g>`;
+  const T = (x, y, lines, cls, anchor = "middle") => [].concat(lines).map((t, i) => `<text class="${cls}" x="${x}" y="${y + i * 15}" text-anchor="${anchor}">${esc(t)}</text>`).join("");
+  const curve = (x1, y1, x2, y2, id) => `<path class="ar" d="M${x1} ${y1} C${(x1 + x2) / 2} ${y1}, ${(x1 + x2) / 2} ${y2}, ${x2 - 6} ${y2}" marker-end="url(#${id})"/>`;
+  const defs = (id) => `<defs><marker id="${id}" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>`;
+  const law = (x, y, r) => `<g class="node l"><circle cx="${x}" cy="${y}" r="${r}"/><use href="#ho-law" x="${x - r * 0.6}" y="${y - r * 0.6}" width="${r * 1.2}" height="${r * 1.2}"/></g>`;
+  // Wide: the months along the bottom.
+  const W = 860, x0 = 20, x1 = 840, xOf = (d) => x0 + ((mi(d) - m0 + (+d.slice(8, 10) - 1) / 31) / N) * (x1 - x0);
+  const ch = 32, gy = 14, ax = xOf(first), ay = 36, cols = 4, gx = 12;
+  const cw = Math.max(50, Math.min(80, (Math.min(xOf(lastIn), xOf(put) - 230) - ax - (cols - 1) * gx) / cols));
+  const w = [];
+  const bx = Math.max(ax + cols * (cw + gx) + 90, Math.min(xOf(put) - 75, x1 - 300)), by = 52, bw = 150, bh = 76;
+  const lx = Math.min(x1 - 40, Math.max(bx + bw + 90, xOf(signed))), ly = by + bh / 2;
+  show.forEach((b, i) => {
+    const x = ax + (i % cols) * (cw + gx), y = ay + Math.floor(i / cols) * (ch + gy);
+    w.push(card(x, y, cw, ch, b.nums[0]));
+    w.push(curve(x + cw, y + ch / 2, bx, by + 14 + (i / Math.max(1, show.length - 1)) * (bh - 28), "ho-ah-w"));
+  });
+  if (more > 0) w.push(`<g class="tag"><rect x="${ax}" y="${ay + 2 * (ch + gy) + 2}" width="${cols * (cw + gx) - gx}" height="22" rx="11"/><text x="${ax + (cols * (cw + gx) - gx) / 2}" y="${ay + 2 * (ch + gy) + 17}" text-anchor="middle">and ${num(more)} more</text></g>`);
+  w.push(`<g class="oc big"><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="6"/><text class="bn" x="${bx + 12}" y="${by + 22}">${esc(L.nums[0])}</text><text class="bt" x="${bx + 12}" y="${by + 40}">${esc(name.length > 22 ? name.slice(0, 21) + "…" : name)}</text><text class="bt" x="${bx + 12}" y="${by + 60}">${num(n)} bills inside</text></g>`);
+  w.push(`<path class="ar" d="M${bx + bw} ${ly} L${lx - 26 - 4} ${ly}" marker-end="url(#ho-ah-w)"/>`, law(lx, ly, 26));
+  w.push(T(lx, ly + 46, ["Law"], "lb law"), T(lx, ly + 62, [`signed ${md(signed)}`], "sm"));
+  w.push(T((bx + bw + lx - 26) / 2, ly - 10, ["both houses"], "sm"), T((bx + bw + lx - 26) / 2, ly + 18, ["pass it"], "sm"));
+  // The calendar.
+  const yA = 196;
+  w.push(`<path class="axis" d="M${x0} ${yA}H${x1}"/>`);
+  for (let k = 0; k <= N; k++) w.push(`<path class="axis" d="M${x0 + (k / N) * (x1 - x0)} ${yA - 4}v8"/>`);
+  for (let k = 0; k < N; k++) w.push(T(x0 + ((k + 0.5) / N) * (x1 - x0), yA + 20, [mname(m0 + k)], "sm"));
+  const span1 = [ax, ax + cols * (cw + gx) - gx];
+  w.push(`<path class="brk" d="M${span1[0]} ${yA - 14}v-6H${span1[1]}v6"/>`, T((span1[0] + span1[1]) / 2, yA - 26, [`${heard}: the bills are introduced`], "sm"));
+  w.push(T(bx + bw / 2, by + bh + 20, [`${md(put)}: a committee`, "puts it together"], "sm"), `<path class="guide" d="M${bx + bw / 2} ${by + bh + 42}V${yA - 4}"/>`);
+  w.push(`<path class="guide" d="M${lx} ${ly + 70}V${yA - 4}"/>`);
+  const wideH = yA + 34;
+  // Tall (phone): top to bottom.
+  const t = [], tw = 340, tcw = 66, tcx = 14, tcy = 30;
+  show.forEach((b, i) => {
+    const x = tcx + (i % cols) * (tcw + 10), y = tcy + Math.floor(i / cols) * (ch + 10);
+    t.push(card(x, y, tcw, ch, b.nums[0]));
+  });
+  const tTop = tcy + 2 * (ch + 10);
+  if (more > 0) t.push(`<g class="tag"><rect x="${tcx}" y="${tTop}" width="${cols * (tcw + 10) - 10}" height="22" rx="11"/><text x="${tcx + (cols * (tcw + 10) - 10) / 2}" y="${tTop + 15}" text-anchor="middle">and ${num(more)} more</text></g>`);
+  const tbx = tcx + 40, tby = tTop + 62, tbw = 220, tbh = 70;
+  for (let k = 0; k < 4; k++) { const sx = tcx + 40 + k * 66; t.push(`<path class="ar" d="M${sx} ${tTop + 26} C${sx} ${tTop + 44}, ${tbx + 40 + k * 46} ${tby - 22}, ${tbx + 40 + k * 46} ${tby - 6}" marker-end="url(#ho-ah-t)"/>`); }
+  t.push(`<g class="oc big"><rect x="${tbx}" y="${tby}" width="${tbw}" height="${tbh}" rx="6"/><text class="bn" x="${tbx + 12}" y="${tby + 22}">${esc(L.nums[0])}</text><text class="bt" x="${tbx + 12}" y="${tby + 40}">${esc(name.length > 30 ? name.slice(0, 29) + "…" : name)}</text><text class="bt" x="${tbx + 12}" y="${tby + 58}">${num(n)} bills inside</text></g>`);
+  const tlx = tbx + tbw / 2, tly = tby + tbh + 80;
+  t.push(`<path class="ar" d="M${tlx} ${tby + tbh} L${tlx} ${tly - 30}" marker-end="url(#ho-ah-t)"/>`, T(tlx + 12, tby + tbh + 44, ["both houses pass it"], "sm", "start"), law(tlx, tly, 24));
+  t.push(T(tlx + 34, tly - 2, ["Law"], "lb law", "start"), T(tlx + 34, tly + 14, [`signed ${md(signed)}`], "sm", "start"));
+  t.push(T(tcx, 18, [`${heard}: the bills are introduced`], "sm", "start"));
+  t.push(T(tbx - 6, tby + tbh / 2 + 4, [md(put)], "sm", "end"));
+  const tallH = tly + 40;
+  const cap = `Many bills don't pass on their own: a committee puts them inside one bigger bill. In ${yr}, ${num(n)} bills became law inside ${L.nums[0]}, the ${name}.`;
+  return `<style>
+    .howpic.omock { margin-bottom: 18px; }
+    .howpic .oc rect { fill: var(--sheet); stroke: var(--ink-3, #9aa3ad); stroke-width: 1.2; }
+    .howpic .oc text { font: 700 12px var(--mono); fill: var(--ink); }
+    .howpic .oc path { stroke: var(--rule); stroke-width: 2; stroke-linecap: round; }
+    .howpic .oc.big rect { fill: var(--st-1); stroke: var(--move); stroke-width: 1.8; }
+    .howpic .oc.big .bn { font: 700 15px var(--mono); fill: var(--st-1-ink); }
+    .howpic .oc.big .bt { font: 600 13px var(--body); fill: var(--st-1-ink); }
+    .howpic .axis, .howpic .brk, .howpic .guide { fill: none; stroke: var(--ink-2); stroke-width: 1; }
+    .howpic .guide { stroke-dasharray: 3 3; opacity: .6; }
+  </style><div class="howpic omock"><p class="cap">${esc(cap)}</p>
+    <svg width="0" height="0" class="hpdefs" aria-hidden="true"><symbol id="ho-law" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 13.5l2.3 2.3 4.2-4.6"/></symbol></svg>
+    <svg class="wide" viewBox="0 0 ${W} ${wideH}" role="img" aria-label="${esc(cap)}">${defs("ho-ah-w")}${w.join("")}</svg>
+    <svg class="tall" viewBox="0 0 ${tw} ${tallH}" role="img" aria-label="${esc(cap)}">${defs("ho-ah-t")}${t.join("")}</svg></div>`;
+}
+// (b) Statistics: how the session's laws passed, on their own or inside a larger bill, and the biggest of those bills.
+function omniMockStats() {
+  const D = omniMockData(), nL = D.laws.length, nI = D.inside.length, all = nL + nI;
+  if (nI < 5) return "";
+  const pc = (x) => Math.round((100 * x) / all), yrs = span(DATA.session), top = D.groups.slice(0, 4), max = top[0].bills.length;
+  const share = pc(nI), words = share >= 45 && share <= 55 ? "About half" : share > 55 ? `${share}%` : `${share}%`;
+  return `<h3 class="sub">How ${esc(yrs)}'s laws passed</h3>
+    <p class="takeaway">${words} of the bills that became law in ${esc(yrs)} didn't pass on their own: ${num(nI)} of ${num(all)} rode inside a larger bill.</p>
+    <div class="vlist">${vrow(`${num(all)} bills became law`, "", [[100, "li"], [pc(nL), "l"]], `<b class="big">${num(nL)}</b> on their own<small><b>${num(nI)}</b> inside a larger bill (the paler part)</small>`)}</div>
+    <h3 class="sub">The bills that carried the most</h3>
+    <div class="vlist">${top.map((g) => vrow(esc(g.n), esc(g.law.title.length > 70 ? g.law.title.slice(0, g.law.title.lastIndexOf(" ", 68)).replace(/[,;]$/, "") + "…" : g.law.title), [[(100 * g.bills.length) / max, "li"]], `<b class="big">${num(g.bills.length)}</b> bills inside`)).join("")}</div>
+    <p class="note">At least: counted where ${BODY}'s own summaries name the bill a part came from.</p>`;
+}
+// (c) The bill panel: in a committee that puts bills into a larger bill, how often a bill that stopped there still became
+// law that way (the page's own session).
+function omniMockLine(b) {
+  const v = b.vers.find((x) => x.committee);
+  if (!v || b.partOf || b.stage >= 2) return "";
+  const c = omniMockData().comm.get(`${v.p[0]}:${commKey(v.committee)}`);
+  if (!c || c.in < 5 || c.n < 20) return "";
+  const r = c.in / c.n, k = Math.round(1 / r), into = [...c.laws.entries()].sort((x, y) => y[1] - x[1]).map((x) => x[0]).slice(0, 2);
+  return `<p class="m omock">In this committee, about 1 in ${k} bills that never got a vote of their own still became law inside a larger bill (${num(c.in)} of ${num(c.n)} in ${esc(span(DATA.session))}, most in ${andList(into)}).</p>`;
 }
 function renderAmendPic() {
   const box = $("howAmend");
