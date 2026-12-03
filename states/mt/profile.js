@@ -46,8 +46,10 @@ const STATE = {
 
   // The regular session meets only in odd years, from the first Monday of January (January 2 when that's New Year's
   // Day), for at most 90 legislative days, to late April or early May. `dated` holds each session's last day (add each
-  // new one).
-  dated: { 2023: "2023-05-02", 2025: "2025-04-30" },
+  // new one). 2027: day 90 is Saturday, May 1, in leadership's adopted draft calendar (updated 2026-11-16,
+  // static.legmt.gov/Sessions/70th/2027-Draft-Session-Calendar.pdf; general bills' transmittal, day 45, Mar 3); replace
+  // it with the actual last day.
+  dated: { 2023: "2023-05-02", 2025: "2025-04-30", 2027: "2027-05-01" },
   opens(year) {
     const t = new Date(year, 0, 1); t.setDate(1 + ((1 - t.getDay() + 7) % 7));
     if (t.getDate() === 1) t.setDate(2);

@@ -1,6 +1,7 @@
 # To do (started 2026-11-14)
 
-One list of open work. Dated chores for January 2027 are in the january-2027-checks memory; the launch steps are
+One list of open work. Dated chores for January 2027 are in notes/sessions-2027.md's "January 2027 checks" table (and the
+january-2027-checks memory); the launch steps are
 in docs/hosting.md's launch checklist.
 
 ## Open now (updated 2026-12-02; newest first; finished items move to "Done recently" below)
@@ -259,19 +260,21 @@ in docs/hosting.md's launch checklist.
   LEADERS_NEXT, GOVERNORS), each state's 2027 session dates and calendars (data/session_calendar.json and profiles),
   LegiScan's monthly query budget with every session live, Missouri's batch rewrites; (3) New York's Senate leader;
   (4) watch the first week's downloads and the freshness checks closely.
-  (5) 2027 session dates (checked 2026-11-30: notes/sessions-2027.md; CO, ME, NE, ND, WY entered in `dated`). Still to
-  enter or confirm, with the day to look: New York's scheduled last day into data/session_calendar.json (Assembly
-  calendar, by Dec 15 and again Jan 6); US Congress, a law moving Jan 3 (Dec 15); Kentucky's posted 2027 calendar
-  (blocked here: read by hand, now); Montana's leadership-adopted draft (legmt.gov unreachable here: read by hand, now);
-  Hawaii's session calendar (Dec 15, then Jan 20); Nebraska's official calendar (Jan 6); Virginia's adjournment and
+  (5) 2027 session dates (checked 2026-11-30 and 2026-12-02: notes/sessions-2027.md, whose "January 2027 checks" table
+  is the one dated list; CO, ME, NE, ND, WY, and on 2026-12-02 KY (Mar 30, the LRC's calendar) and MT (May 1, the
+  adopted draft) entered in `dated`; Congress's Jan 3 confirmed). Still to enter or confirm, with the day to look: New
+  York's scheduled last day into data/session_calendar.json (Assembly calendar, 404 on Dec 2: by Dec 15 and again
+  Jan 6); Montana's final calendar (first week of January); Hawaii's session calendar (Dec 15, then Jan 20); Nebraska's official calendar (Jan 6); Virginia's adjournment and
   crossover, cal2027_2.pdf (Jan 14); Georgia's adjournment resolution, sine die and Crossover Day (Jan 12); DC's 2027
   meeting schedule (Jan 6); Wisconsin's session-schedule joint resolution (Jan 8); Washington's cutoff calendar and
   Vermont's crossover (Jan 15); Kansas deadlines, Minnesota committee deadlines, Oregon chamber deadlines, Texas rule
   deadlines, West Virginia's calendar, Indiana's rules (Jan 20); Arizona's Senate timeline (Jan 20); North Carolina's
   and Arkansas's adjournment resolutions (Feb 15). Rules settled 2026-11-30 (South Dakota's 2027 veto day; Nevada's days 103/110; Colorado's opening day fixed and Oregon's kept, 2026-11-30): notes/sessions-2027.md.
-  (8) Leaders and governors still to enter on their days (checked again 2026-11-30; notes/january-2027-leaders.md has each):
-  US Senate Democrats' leader (voted Dec 1, Schumer against Van Hollen; no result reported by evening: check Dec 2), VT Speaker (Dec 5), KS Speaker (Dec 7), NE Speaker (Jan 6), TX Speaker (Jan 12), IL
-  Speaker and NC Senate leader (Jan 13), Iowa's governor's day if the oath is Jan 15.
+  (8) Leaders and governors still to enter on their days (checked again 2026-12-02; notes/january-2027-leaders.md has each;
+  entered 2026-12-02: Schumer, US Senate Majority Leader from Jan 3, and Todd Johnson, NC Senate pro tem from Jan 13;
+  NH and ME elected their entered leaders Dec 2; all 36 governors' races checked, 21 new governors entered with their
+  days): VT Speaker (Dec 5), KS Speaker (Dec 7), Idaho's caucuses (Dec 4), NE Speaker (Jan 6), TX Speaker (Jan 12), IL
+  Speaker (January caucus, Jan 13), Iowa's governor's day if the oath is Jan 15.
   (9) Opening day holds no state back (done 2026-12-01): a new session that has opened but lists no bills yet, or whose
   list its source doesn't serve yet, no longer marks a state incomplete while the last session's copy is saved
   (states/window.py's `opening()`/`not_yet()`, through `settle()` and in AK, AR, DE, GA, IA, MI, NC, ND, NE, OH, PA, SC,

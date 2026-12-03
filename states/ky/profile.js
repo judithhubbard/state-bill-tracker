@@ -54,8 +54,10 @@ const STATE = {
   // A regular session a year from the first Tuesday after the first Monday of January: 60 legislative days in even
   // years, ending by April 15; 30 in odd years (a few days in January, then from early February), ending by March 30
   // (Constitution, sec. 36 and 42). The last two days come after a break of about ten days, for veto overrides.
-  // `dated` holds each year's last day (add each year's).
-  dated: { 2024: "2024-04-15", 2025: "2025-03-28", 2026: "2026-04-15" },
+  // `dated` holds each year's last day (add each year's). 2027: the LRC's "2027 Regular Session Calendar" (posted
+  // 2026-09-10, legislature.ky.gov/Documents/27RS_Calendar.pdf): Part I Jan 5-8, Part II from Feb 2, concurrence Mar
+  // 11-12, veto days Mar 13-24, sine die Mar 30 (replace it with the actual last day).
+  dated: { 2024: "2024-04-15", 2025: "2025-03-28", 2026: "2026-04-15", 2027: "2027-03-30" },
   opens(year) {
     const t = new Date(year, 0, 1); t.setDate(1 + ((1 - t.getDay() + 7) % 7) + 1);
     return `${year}-01-${String(t.getDate()).padStart(2, "0")}`;

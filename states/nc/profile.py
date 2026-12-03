@@ -39,8 +39,12 @@ DELEGATION_NAMES = set()
 LEADERS = {"S": ("Phil Berger", "President Pro Tempore of the Senate", "him"),
            "H": ("Destin Hall", "Speaker of the House", "him")}
 # Leaders already chosen for the next legislature, each in place from the day they take the post (governors.py's
-# apply_leaders()); pronouns only where their own official biography gives them, else "them". Checked 2026-11-19.
+# apply_leaders()); pronouns only where their own official biography gives them, else "them". Checked 2026-12-02:
+# Senate Republicans chose Todd Johnson (Union County) as their leader on 2026-12-02, to succeed Phil Berger (who leaves
+# the Senate January 1); the Senate elects its President Pro Tempore when it convenes on January 13 (WUNC, 2026-12-02,
+# https://www.wunc.org/politics/2026-12-02/senate-republicans-pick-sen-todd-johnson-as-chambers-new-leader).
 LEADERS_NEXT = {
+    "S": ("Todd Johnson", "President Pro Tempore of the Senate", "them", "2027-01-13"),
     "H": ("Robert Reives", "Speaker of the House", "them", "2027-01-13"),
 }
 

@@ -1,7 +1,13 @@
 # Leaders and governors changing, December 2026 to February 2027
 
 Checked 2026-11-22; pending rows checked again 2026-11-30 (below: nothing new decided except Alabama's Senate caucus
-renominating Gudger, the same person). Where the site stands: each state's leaders are `LEADERS` in states/<st>/profile.py; the next ones
+renominating Gudger, the same person). **Checked again 2026-12-02:** US Senate Democrats re-elected Schumer (Dec 1,
+38-12) and NC Senate Republicans chose Todd Johnson (Dec 2): both entered; NH elected Simpson and Perkins Kwoka (Dec 2)
+and Maine re-elected Fecteau and Daughtry (Dec 2), as entered (NH's `POSITIONS` on members' cards updated: Osborne
+"Republican Leader"; the new majority leaders and Senate Republican leader not reported yet); all 36 governors' races checked against GOVERNORS and
+legislatures.json (21 new governors entered with their days, 15 re-elected, no change). Still undecided: VT Speaker
+(Dec 5), KS Speaker (Dec 7), ID caucuses, NE (Jan 6), TX (Jan 12), IL (January caucus, Jan 13); the dates to look are
+in notes/sessions-2027.md's "January 2027 checks". Where the site stands: each state's leaders are `LEADERS` in states/<st>/profile.py; the next ones
 are `LEADERS_NEXT` (`{house: (name, title, pronoun, "YYYY-MM-DD")}`), which `governors.apply_leaders()` puts in place
 from their day at build time. Governors are `GOVERNORS` in profile.py (the governor-elect listed with the day they take
 office) and `governor` / `governorNext` in states/legislatures.json (the page's governor-elect line reads
@@ -30,17 +36,16 @@ constitution (commit 1e2c3c9; notes/governor-contacts-2026-11-17.md).
 |---|---|
 | 2026-11-17 | IN: Garten (Senate), Smaltz (House); already showing |
 | 2026-12-01 | ND House: Pyle (added 2026-11-22) |
-| 2026-12-01 | US Senate Democrats vote on their leader (Schumer or Van Hollen): add the winner by hand, from 2027-01-03 |
-| 2026-12-02 | NH: Perkins Kwoka (Senate), Simpson (House) |
+| 2026-12-02 | NH: Perkins Kwoka (Senate), Simpson (House): elected that day |
 | 2026-12-07 | AK governor: Kreiss-Tomkins; HI: Green's second term (no change) |
 | 2027-01-01 | MI governor: Benson; NM governor: Haaland (NM's note drops Lujan Grisham) |
-| 2027-01-03 | US House: Jeffries; legislatures.json "us" note becomes "Democrats hold both houses" |
+| 2027-01-03 | US House: Jeffries; US Senate: Schumer (Majority Leader); legislatures.json "us" note becomes "Democrats hold both houses" |
 | 2027-01-04 | Governors: CA Becerra, MN Klobuchar, NV Ford, WI Crowley, WY Barlow. OH Senate: Reineke. WI: Hesselbein, Neubauer. MT House: Zolnikov |
 | 2027-01-05 | Governors: FL Donalds, RI Foulkes. PA Senate: Costa |
 | 2027-01-06 | ME governor: Pingree. CT Senate: Duff. MO: Bean, Riley. VT Senate: Perchlik |
 | 2027-01-11 | Governors: GA Bottoms, KS Holscher, OH Acton, OK Mazzei. AZ: Sundareshan, De Los Santos. AR Senate: Bryant. GA: McLaurin, Hugley. CO House: Bacon. OR House: Bowman (added 2026-11-22) |
 | 2027-01-12 | CO governor: Weiser; IA governor: Sand (as reported). DE Senate: Townsend. MN House: Stephenson (MN's coalition ends). SD: Reed, Stevens. TN Senate: Johnson. WY: Nethercott, Larsen |
-| 2027-01-13 | SC governor: Wilson. MI: Camilleri, Puri. NC House: Reives |
+| 2027-01-13 | SC governor: Wilson. MI: Camilleri, Puri. NC House: Reives; NC Senate: Todd Johnson |
 | 2027-01-16 | TN governor: Blackburn |
 | 2027-01-18 | AL governor: Tuberville |
 | 2027-01-19 | TX governor: Hinojosa; TX Lt. Governor: Goodwin. AK: Giessel, Schrage (AK note names them). UT Senate: Vickers |
@@ -50,9 +55,7 @@ constitution (commit 1e2c3c9; notes/governor-contacts-2026-11-17.md).
 
 | Where | Role | Now on the site | What's known | Check on |
 |---|---|---|---|---|
-| US | Senate Majority Leader | John Thune | Democrats hold 55 seats in the 120th. The caucus votes Dec 1, Schumer against Van Hollen ([Wikipedia](https://en.wikipedia.org/wiki/2026_Senate_Democratic_Caucus_leadership_election); [CNN](https://www.cnn.com/2026/11/12/politics/chris-van-hollen-chuck-schumer-senate-democratic-leader)) | Dec 1: add `"S": (winner, "Senate Majority Leader", ..., "2027-01-03")` |
-| NC | Senate President Pro Tempore | Phil Berger | Berger lost his March primary, so he leaves the Senate when the new terms begin on January 1. Republicans haven't picked a successor (Hise, Johnson, Lee, Jackson, Burgin running; still no caucus vote reported on 2026-11-30, [WRAL](https://www.wral.com/news/nccapitol/republican-senator-jim-burgin-seeks-senate-leader-post-bipartisan-north-carolina-house-election-november-2026/)). The Senate elects one on Jan 13 ([Carolina Journal](https://www.carolinajournal.com/burgin-enters-race-for-nc-senate-leader/)). Reported results show the Senate at 25 R, 24 D, 1 uncalled | When the caucus votes. From Jan 1 to Jan 13 the site still names Berger |
-| IL | Speaker | Emanuel "Chris" Welch | Welch isn't seeking another term (Nov 5). No successor chosen or declared as of 2026-11-30; the Black Caucus says it backs only one of its own members ([Fox 32](https://www.fox32chicago.com/news/illinois-democrats-weigh-replacements-after-house-speaker-steps-aside)); the vote is Jan 13 ([WTTW](https://news.wttw.com/2026/11/05/welch-step-aside-illinois-house-speaker-after-26-illinois-democrats-called-new-top)) | When House Democrats pick a nominee, else Jan 13: add the winner from 2027-01-13 |
+| IL | Speaker | Emanuel "Chris" Welch | Welch isn't seeking another term (Nov 5). Seven Democrats have put their names in (Buckner, Davis, Delgado, Evans, Gordon-Booth, Hoffman, Williams); the caucus picks a nominee in January, 60 votes needed ([WiseVoter, 2026-11-25](https://wisevoter.com/world/us/il/2026/11/25/seven-democrats-seek-illinois-house-speaker)); the vote is Jan 13 ([WTTW](https://news.wttw.com/2026/11/05/welch-step-aside-illinois-house-speaker-after-26-illinois-democrats-called-new-top)) | When House Democrats pick a nominee, else Jan 13: add the winner from 2027-01-13 |
 | TX | Speaker | Dustin Burrows | Democrats won the House. Senfronia Thompson says she has 90 pledges (76 needed); Eddie Morales Jr. is also running ([Texas Scorecard](https://texasscorecard.com/state/senfronia-thompson-launches-speaker-bid-as-democrats-seize-texas-house/); [CBS Austin](https://cbsaustin.com/news/local/texas-democrats-vie-for-house-speaker-as-thompson-morales-launch-bids); [TPR](https://www.tpr.org/government-politics/2026-11-07/senfronia-thompson-says-she-has-the-votes-to-become-the-first-woman-and-first-black-texas-house-speaker)). No caucus vote; the House elects on Jan 12 | Jan 12: add the winner from 2027-01-12 (pledges aren't a vote) |
 | KS | Speaker | Daniel Hawkins | Hawkins was elected insurance commissioner. House Republicans elect leaders Dec 7 ([Lawrence Times](https://lawrencekstimes.com/2026/11/17/kns-gop-majority-less-power/)); no candidates reported by 2026-11-30. The session opens Jan 11 | Dec 7: add the caucus's nominee from 2027-01-11 |
 | VT | Speaker | Jill Krowinski | Krowinski didn't run again. Lori Houghton has the votes lined up ([Vermont Public](https://www.vermontpublic.org/local-news/2026-08-24/votes-lined-up-next-house-speaker)). The caucus votes Dec 5 ([VTDigger](https://vtdigger.org/2026/11/16/vermont-senate-democrats-nominate-andrew-perchlik-to-be-chambers-next-leader/)) | Dec 5: add Houghton from 2027-01-06 |
@@ -105,7 +108,7 @@ Roles are the ones the site tracks (`LEADERS`). "Same" means the same person con
 | MA | President / Speaker | Spilka / Mariano | same | | State Capital Lobbyist | expected |
 | MD | President / Speaker | Ferguson / Peña-Melnyk | same | | State Capital Lobbyist | expected |
 | ME | Governor | Janet Mills | Hannah Pingree (D) | 2027-01-06 | [MultiState](https://www.multistate.us/elections/governor-race/maine-2026) | confirmed (not yet certified) |
-| ME | President / Speaker | Daughtry / Fecteau | same (vote Dec 2) | | State Capital Lobbyist | nominee |
+| ME | President / Speaker | Daughtry / Fecteau | same | 2026-12-02 | [Press Herald, 2026-12-02](https://www.pressherald.com/2026/12/02/as-maine-swears-in-legislature-lawmakers-call-for-unity-and-mills-begins-goodbye/); [WABI](https://www.wabi.tv/2026/12/02/maines-133rd-legislature-sworn-new-session-convenes/) | confirmed (re-elected Dec 2) |
 | MI | Governor | Gretchen Whitmer | Jocelyn Benson (D) | 2027-01-01 | election results | confirmed |
 | MI | Majority Leader | Winnie Brinks | Darrin Camilleri (D) | 2027-01-13 | NCSL | confirmed by caucus |
 | MI | Speaker | Matt Hall | Ranjeev Puri (D) | 2027-01-13 | NCSL | nominee |
@@ -117,13 +120,13 @@ Roles are the ones the site tracks (`LEADERS`). "Same" means the same person con
 | MS | Lt. Gov. / Speaker | Hosemann / White | same (no 2026 election) | | | current |
 | MT | President of the Senate | Matt Regier | same | | State Capital Lobbyist | confirmed by caucus |
 | MT | Speaker | Brandon Ler | Katie Zolnikov | 2027-01-04 | NCSL | nominee |
-| NC | President Pro Tem | Phil Berger | ? | 2027-01-13 | Carolina Journal | pending (Berger leaves office Jan 1) |
+| NC | President Pro Tem | Phil Berger | Todd Johnson (Union County) | 2027-01-13 | [WUNC, 2026-12-02](https://www.wunc.org/politics/2026-12-02/senate-republicans-pick-sen-todd-johnson-as-chambers-new-leader); [Carolina Journal](https://www.carolinajournal.com/nc-senate-republicans-select-todd-johnson-as-next-pro-tem/) | nominee (caucus Dec 2; Berger leaves office Jan 1, and the site names him until Jan 13) |
 | NC | Speaker | Destin Hall | Robert Reives (D) | 2027-01-13 | [NC Newsline](https://ncnewsline.com/2026/11/17/nc-house-dems-elect-reives-butler-to-2027-leadership-roles/) | nominee |
 | ND | Majority Leader | David Hogue | same | | [ND Monitor via KFYR](https://www.kfyrtv.com/2026/11/12/state-rep-30-years-will-lead-north-dakota-house-republicans/) | confirmed by caucus |
 | ND | Speaker | Robin Weisz | Brandy Pyle | 2026-12-01 (organizational session Dec 1-3) | [Prairie Public](https://news.prairiepublic.org/local-news/2026-11-13/casselton-republican-in-line-to-become-the-fourth-woman-to-be-speaker-of-the-north-dakota-house); dates: [Legislative Council deadlines](https://ndlegis.gov/sites/default/files/resource/70-2027/legislative-deadlines/2027-legislative-deadlines.pdf) | nominee (added 2026-11-22) |
 | NE | Speaker | John Arch | ? | 2027-01-06 | State Capital Lobbyist | pending |
-| NH | President of the Senate | Sharon Carson | Rebecca Perkins Kwoka (D) | 2026-12-02 | NCSL | nominee |
-| NH | Speaker | Sherman Packard | Alexis Simpson (D) | 2026-12-02 | [NH Bulletin via Monadnock Ledger-Transcript](https://ledgertranscript.com/2026/11/16/nh-house-democrats-nominate-simpson-to-be-next-speaker-ahead-of-dec-2-vote/) | nominee (chosen Nov 12) |
+| NH | President of the Senate | Sharon Carson | Rebecca Perkins Kwoka (D) | 2026-12-02 | [NH Bulletin, 2026-12-02](https://newhampshirebulletin.com/2026/12/02/simpson-and-perkins-kwoka-take-command-of-state-house-cementing-democratic-flip/) | confirmed (elected unanimously Dec 2) |
+| NH | Speaker | Sherman Packard | Alexis Simpson (D) | 2026-12-02 | [NH Bulletin, 2026-12-02](https://newhampshirebulletin.com/2026/12/02/simpson-and-perkins-kwoka-take-command-of-state-house-cementing-democratic-flip/) | confirmed (elected Dec 2, 269 of 383 votes) |
 | NJ | President / Speaker | Scutari / Coughlin | same (no 2026 election) | | | current |
 | NM | Governor | Michelle Lujan Grisham | Deb Haaland (D) | 2027-01-01 | election results | confirmed |
 | NM | Pro Tem / Speaker | Stewart / Martínez | same (only the Majority Leader changes, Wirth to Linda Trujillo, a post the site doesn't track) | | NCSL | current |
@@ -153,7 +156,7 @@ Roles are the ones the site tracks (`LEADERS`). "Same" means the same person con
 | TX | Lieutenant Governor | Dan Patrick | Vikki Goodwin (D) | 2027-01-19 | NCSL | confirmed (elected) |
 | TX | Speaker | Dustin Burrows | ? | 2027-01-12 | Texas Scorecard | pending |
 | US | President | Donald Trump | same | | | current |
-| US | Senate Majority Leader | John Thune | Democratic leader chosen Dec 1 | 2027-01-03 | Wikipedia; CNN | pending |
+| US | Senate Majority Leader | John Thune | Chuck Schumer (D) | 2027-01-03 | [CNBC, 2026-12-01](https://www.cnbc.com/2026/12/01/senate-democrats-schumer-van-hollen.html); [PBS](https://www.pbs.org/newshour/politics/schumer-is-reelected-democratic-leader-defeating-an-insurgent-challenge-from-van-hollen) | confirmed by caucus (38-12 over Van Hollen, Dec 1) |
 | US | Speaker | Mike Johnson | Hakeem Jeffries (D) | 2027-01-03 | [Roll Call](https://rollcall.com/2026/11/18/democrats-nominate-jeffries-to-be-house-speaker-a-historic-first); [Axios](https://www.axios.com/2026/11/18/jeffries-speaker-house-democrats-nominate-jan-3) | nominee (251-11 in caucus, Nov 18) |
 | UT | President of the Senate | J. Stuart Adams | Evan Vickers | 2027-01-19 | NCSL | nominee |
 | UT | Speaker | Mike Schultz | same | | State Capital Lobbyist | confirmed by caucus |
@@ -187,10 +190,10 @@ Roles are the ones the site tracks (`LEADERS`). "Same" means the same person con
 - Congress, 2027-01-03: once the House elects its Speaker and the Senate Democrats' leader takes the post, add
   `120: {"S": ..., "H": ...}` to `OFFICERS` in states/us/profile.py (a record only; `LEADERS_NEXT` already switches the
   page), and update the comment above `LEADERS` there.
-- Dec 1: the US Senate Democrats' vote. Dec 5: Vermont House Democrats. Dec 7: Kansas House Republicans. December:
-  Idaho caucuses. January: NC Senate Republicans, Illinois House Democrats, Texas House, Nebraska (Jan 6).
-- Each nominee's date assumes the chamber elects them on its first day. If a floor vote goes another way (Jeffries on
-  Jan 3, the AK coalitions on Jan 19, NH on Dec 2), correct `LEADERS_NEXT` that day.
+- Dec 5: Vermont House Democrats. Dec 7: Kansas House Republicans. December: Idaho caucuses. January: Illinois House
+  Democrats, Texas House (Jan 12), Nebraska (Jan 6). (Done 2026-12-02: the US Senate Democrats, NC Senate Republicans.)
+- Each nominee's date assumes the chamber elects them on its first day. If a floor vote goes another way (Jeffries and
+  Schumer on Jan 3, the AK coalitions on Jan 19, Todd Johnson on Jan 13), correct `LEADERS_NEXT` that day.
 - Governors' contact links that name the outgoing governor (checked 2026-11-30):
   - FL: states/fl/profile.js's `govReach` is now a getter that switches by itself on 2027-01-05 from
     `.../people/ron-desantis/contact` to https://www.flgov.com/ (the office's own site). By hand on 2027-01-05:

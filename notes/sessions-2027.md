@@ -1,4 +1,11 @@
-# 2027 session dates (checked 2026-11-30)
+# 2027 session dates (checked 2026-11-30; again 2026-12-02)
+
+**2026-12-02:** Kentucky's and Montana's calendars read (the PDFs answered a plain fetch; text read with pdftotext):
+both entered in `dated`. Congress's opening day confirmed (no law moved it; the House's 2027 calendar convenes Sunday,
+Jan 3). Still not published on 2026-12-02: New York's (nyassembly.gov's session_calendar_2027.pdf answers 404), Hawaii's,
+Washington's (a draft cutoff calendar only; no profile uses WA's cutoffs), Vermont's crossover, Arizona's Senate
+timeline, Georgia's, Virginia's, Wisconsin's, DC's, Nebraska's official one. The dates to look again are in "January 2027
+checks" at the end.
 
 Every profile's 2027 opening day, scheduled last day and the other deadlines it uses (`opens`, `sessionEnds`/`adjourns`,
 `dated`, `originDeadline`/`crossover`, veto days), compared with the legislature's own 2027 calendar where one is
@@ -8,8 +15,8 @@ Status: **rule** = the profile's rule gives the official 2027 dates, nothing cha
 (below); **not published** = the legislature hasn't set the date yet (when expected).
 
 Blocked to automated reading (not worked around; the owner decides): akleg.gov (robots bars ClaudeBot), capitol.tn.gov
-(robots `Disallow: /`), oklegislature.gov (robots), legislature.ky.gov (blocked: its 2027 calendar, posted 2026-09-10, is
-unread), congress.gov and senate.gov, nysenate.gov (challenge), oksenate.gov (challenge), codes.ohio.gov (robots),
+(robots `Disallow: /`), oklegislature.gov (robots), legislature.ky.gov (its HTML pages; the 2027 calendar PDF was read
+2026-12-02), congress.gov and senate.gov, nysenate.gov (challenge), oksenate.gov (challenge), codes.ohio.gov (robots),
 code.dccouncil.gov (robots bars ClaudeBot), house.mo.gov (403). Unreachable from here (connection refused, not a block):
 cga.ct.gov, leg.wa.gov, legmt.gov, capitol.texas.gov, ilga.gov, ksrevisor.gov.
 
@@ -32,7 +39,7 @@ cga.ct.gov, leg.wa.gov, legmt.gov, capitol.texas.gov, ilga.gov, ksrevisor.gov.
 | IN | Jan 11 (House reconvenes, iga.in.gov via search index) | by Apr 29 (IC 2-2.1-1-2) | third-reading deadlines in the 2027 rules (January) | Jan 11; Apr 29 | iga.in.gov; IC 2-2.1-1-2 | rule |
 | IA | Jan 11 | none fixed; Apr 30 day 110 (per diem ends) | Mar 5 first funnel, Apr 2 second funnel | Jan 11; Apr 30 | legis.iowa.gov/docs/publications/SESTT/current.pdf | rule |
 | KS | Jan 11 (published) | no limit in odd years | turnaround etc. set by joint rules in January | Jan 11; estimate (first adjournment Apr 2, veto session Apr 22-24) | kslegislature.gov/static/docs/session_work_info....pdf | rule; deadlines not published |
-| KY | Jan 5 (Part II Feb 2) | by Mar 30 (Const. 42) | in the posted 2027 calendar (blocked) | Jan 5; Mar 30 | apps.legislature.ky.gov constitution sec. 36, 42 | rule (limit); last day in the blocked calendar: read by hand |
+| KY | Jan 5 (Part I Jan 5-8, days 1-4; Part II Feb 2) | **Mar 30** (day 30, sine die) | Feb 16 last day for Senate bills, Feb 17 House bills; Mar 11-12 concurrence; Mar 13-24 veto days; day 29 Mar 25 | Jan 5; Mar 30 (entered 2026-12-02) | legislature.ky.gov/Documents/27RS_Calendar.pdf ("2027 Regular Session Calendar", posted 2026-09-10); Const. sec. 36, 42 | entered |
 | LA | Apr 12 (fiscal session) | Jun 10, 6 p.m. | Apr 21 introduction; Jun 7 final passage; veto session Jul 20 | Apr 12; Jun 10; veto Jul 20 | house.louisiana.gov/Agendas_2027/2027 RS Info Bulletin.pdf | rule |
 | ME | Dec 2, 2026 (133rd) | **Jun 16** (statutory adjournment) | cloture in the 133rd's joint rules | Jun 16 (entered; fallback was Jun 18) | legislature.maine.gov | entered |
 | MD | Jan 13 | Apr 12 (day 90) | Mar 22 crossover; Feb 12 House introduction; Jun 1 governor | Jan 13; Apr 12 | mgaleg.maryland.gov/Pubs/Other/2027rs-Session-dates.pdf | rule |
@@ -41,7 +48,7 @@ cga.ct.gov, leg.wa.gov, legmt.gov, capitol.texas.gov, ilga.gov, ksrevisor.gov.
 | MN | Jan 12 | May 17 (Monday after 3rd Saturday) | committee deadlines set after convening | Jan 12; May 17 | revisor.mn.gov 3.011; Const. art. IV sec. 12 | rule; deadlines not published |
 | MS | Jan 5 | Apr 4 (day 90) | Feb 11 own-house floor deadline; Mar 10 other house | Jan 5; Apr 4 | billstatus.ls.state.ms.us/htms/timetable2027.pdf | rule |
 | MO | Jan 6 | May 14 last bill day; May 30 adjournment | veto session Sep 15 | Jan 6; May 14; Sep 15 | revisor.mo.gov Const. art. III sec. 20, 25, 32 | rule |
-| MT | Jan 4 | 90 legislative days (draft calendar unreadable here) | day 45 transmittal | Jan 4; Apr 30 (estimate) | static.legmt.gov/Sessions/70th/2027-Draft-Session-Calendar.pdf (unreachable) | not read: leadership-adopted draft (11/16/26) exists, read by hand |
+| MT | Jan 4 | **May 1** (day 90, a Saturday; draft) | Feb 22 last day to introduce general bills (day 37); Mar 3 general bills' transmittal (day 45); Mar 24 last day to introduce appropriation and revenue bills; Apr 5 their transmittal; Easter break Mar 27-29 | Jan 4; May 1 (entered 2026-12-02; the estimate, opens + 116, gave Apr 30) | static.legmt.gov/Sessions/70th/2027-Draft-Session-Calendar.pdf ("Leadership Adopted", updated 11/16/26; leadership may still revise it) | entered (draft: confirm in January) |
 | NE | Jan 6 | **Jun 4** (day 90, tentative) | introduction ends day 10 (Jan 20) | Jun 4 (entered; fallback was Jun 5) | nebraskalegislature.gov/FloorDocs/UniwebDocs/pdf/session/2027tentative_calendar.pdf | entered (Speaker publishes the official calendar Jan 6) |
 | NV | Feb 1 | May 31 (day 120) | day 68 Apr 9, day 79 Apr 20 (house of origin), day 103 May 14, day 110 May 21 (83rd's JSR 14.3) | Feb 1; May 31; origin Apr 20 | leg.state.nv.us NELIS 84th2027; archive.leg.state.nv.us/Session/83rd2025/Docs/83_JSR.pdf | rule (second-house days differ in How's calendar, below) |
 | NH | Jan 6 | none (joint rules: by Jun 30) | Jan 15 last day to introduce House bills | Jan 6; Jun 30 | gc.nh.gov House Record 2026 No. 18 | rule; 2027 schedule not published |
@@ -66,7 +73,7 @@ cga.ct.gov, leg.wa.gov, legmt.gov, capitol.texas.gov, ilga.gov, ksrevisor.gov.
 | WV | Jan 13 | Mar 13 (day 60) | day 50 crossover Mar 3 | Jan 13; Mar 13; Mar 3 | wvlegislature.gov calendar (2027 not out) | rule; calendar expected at session start |
 | WI | Jan 4 (2025 SJR 1) | floor periods set by joint resolution | | Jan 4; Apr 15, 2028 fallback | docs.legis.wisconsin.gov/2025/related/enrolled/sjr1 | rule; schedule expected January |
 | WY | Jan 12 | **Mar 10** (day 38, tentative) | Feb 10 house of origin third reading | Mar 10 (entered; rule gave Mar 4) | wyoleg.gov/docs/SessionSchedule.pdf | entered |
-| US | Jan 3 (Amendment XX) unless a law sets another day | Jan 3, 2029 | calendars not out | Jan 3 | archives.gov amendments 11-27 | rule; watch for a law moving Jan 3 (a Sunday) |
+| US | Jan 3 (Amendment XX) unless a law sets another day | Jan 3, 2029 | calendars not out | Jan 3 | archives.gov amendments 11-27 | rule; confirmed 2026-12-02: no law moved it, and the House's 2027 calendar convenes Sunday, Jan 3 ([Roll Call, 2026-11-20](https://rollcall.com/2026/11/20/house-unveils-2027-calendar)) |
 
 ## Rules that look wrong for 2027 (not changed; the owner decides)
 
@@ -112,3 +119,33 @@ when the new session's contacts become the current page's anyway (Congress Janua
 | First Wednesday of December (Dec 2) | ME, NH | Me. Const. art. IV; N.H. Const. pt. II art. 3 | ME: outgoing (LegiScan and Open States not updated). NH: the General Court's 2027 file not switched yet (switches by itself) |
 | First Monday of December (Dec 7) | CA | Cal. Const. art. IV sec. 2 | contacts_2025.json is refreshed daily from the houses' sites: switches when they do |
 | January | all others; Congress Jan 3 | | the new session's contacts, as each session opens |
+
+## January 2027 checks (by date; made 2026-12-02)
+
+The one list of what still has to be looked up or confirmed by hand for the 2027 sessions (dates, leaders, governors);
+leaders' detail is in notes/january-2027-leaders.md. Everything else is entered and switches by itself on its day.
+
+| Look on | What | Where it goes |
+|---|---|---|
+| Dec 4 | Idaho's caucus leadership votes (organizational session, early December): enter only if not Moyle / Anthon | states/id/profile.py `LEADERS_NEXT` |
+| Dec 5 | Vermont House Democrats' Speaker nominee (Lori Houghton expected) | states/vt/profile.py `LEADERS_NEXT`, from 2027-01-06 |
+| Dec 7 | Kansas House Republicans' Speaker nominee (no candidates reported by 2026-12-02) | states/ks/profile.py `LEADERS_NEXT`, from 2027-01-11 |
+| Dec 7 | Alaska: Kreiss-Tomkins sworn in (entered); the governor's contact page titled "Email the Dunleavy Administration" | states/ak weighin/profile links |
+| Dec 15 | New York's 2027 session calendar (nyassembly.gov/leg/calendar; 404 on 2026-12-02); again Jan 6 | data/session_calendar.json `end["2027"]` |
+| Dec 15, then Jan 20 | Hawaii's 2027 session calendar (lrb.hawaii.gov/par, "Session Calendar") | states/hi/profile.js `dated` |
+| Jan 3 | Congress: Jeffries and Schumer entered (from Jan 3); confirm the floor vote, add `OFFICERS[120]` | states/us/profile.py |
+| Jan 5 | Florida: Governor Donalds's contact page (weighin.html "Online:") | states/fl |
+| Jan 6 | Nebraska's Speaker (Ibach or Kauth so far; elected Jan 6) and the Speaker's official calendar | states/ne/profile.py `LEADERS_NEXT`; profile.js `dated` |
+| Jan 6 | DC's 2027 legislative meeting schedule | states/dc NOTES.md |
+| Jan 6 | Maine: Governor Pingree's contact page (govReach, weighin.html) | states/me |
+| Jan 8 | Wisconsin's session-schedule joint resolution | states/wi/profile.js |
+| Jan 12 | Texas House Speaker (elected Jan 12; Thompson and Morales running); Alabama's organizational session (Gudger, Ledbetter renominated) | states/tx/profile.py `LEADERS_NEXT` |
+| Jan 12 | Georgia's adjournment resolution (sine die, Crossover Day) | states/ga/profile.js |
+| Jan 13 | Illinois House Speaker (seven candidates; the caucus picks in January, 60 votes); NC Senate's floor vote for Todd Johnson | states/il, states/nc profile.py |
+| Jan 14 | Virginia's adjournment and crossover (dls.virginia.gov cal2027_2.pdf) | states/va/profile.js `dated` |
+| Jan 15 | Washington's cutoff calendar (a draft exists; no profile uses it), Vermont's crossover | NOTES.md only |
+| Jan 15-17 | Iowa: the day Sand takes the oath (entered Jan 12, the constitution's day); change to Jan 15 if the oath is then | states/ia/profile.py, legislatures.json |
+| Jan 20 | Kansas deadlines, Minnesota committee deadlines, Oregon chamber deadlines, Texas rule deadlines, West Virginia's calendar, Indiana's rules, Arizona's Senate timeline | NOTES.md (profiles use only TX's day 122 and WV's day 50) |
+| Jan, first week | Montana: confirm the adopted calendar's day 90 (May 1, entered from the draft); Kentucky's Mar 30 | profile.js `dated` |
+| Feb 15 | North Carolina's and Arkansas's adjournment resolutions | profile.js |
+| Spring | each one-year state's actual last day into `dated` | profile.js |
