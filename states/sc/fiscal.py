@@ -50,9 +50,15 @@ COST = [re.compile(p, re.I) for p in (
     + AMT + r" (?:annually|each year|per year|a year)",
     r"increase in General Funds? (?:expenditures|expenses) of (?:approximately |about )?" + AMT
     + r" (?:annually|each year|per year|a year)")]
+# A hedge counts in a sentence about money ("The nomination process for these judges may not begin until ..." doesn't).
+MONEY = re.compile(r"\$|expend|expense|cost|impact|increase|decrease|appropriat|revenue|fund", re.I)
+
+
+def hedged(words):
+    return any(MONEY.search(x) and HEDGE.search(x) for x in re.split(r"(?<=[.;])\s+", words or ""))
 SECTION = re.compile(r"^(State Expenditure|State Revenue|Local Expenditure|Local Revenue|Local Expenditure (?:and|&) "
                      r"Revenue|Federal (?:and|&) Other Funds?|Federal Revenue|Other Funds?)\s*$", re.M)
-VERSION_LINE = re.compile(r"^(?:Introduced|Amended|Signed|Ratified|Vetoed|Enrolled|Committee|Updated|Engrossed|"
+VERSION_LINE = re.compile(r"^(?:Introduced|Prefiled|Amended|Signed|Ratified|Vetoed|Enrolled|Committee|Updated|Engrossed|"
                           r"Adopted|Passed|Reported|As )[^\n]{0,120}\d{4}\s*$", re.M)
 
 
@@ -93,10 +99,10 @@ def headline(r):
     na = lambda v: v in ("N/A", "N/A.")
     if sec.get("State Revenue") is None or not na(sec["State Revenue"]):
         return ""
-    if all(na(v) for v in others.values()) and (na(exp) or (NONE.search(exp) and not HEDGE.search(exp)
-                                                          and not HEDGE.search(r.get("sum", "")))):
+    if all(na(v) for v in others.values()) and (na(exp) or (NONE.search(exp) and not hedged(exp)
+                                                          and not hedged(r.get("sum", "")))):
         return F.line("none")
-    if HEDGE.search(exp) or re.search(r"Other Funds|Federal Funds|non-?recurring|one-time|first year|FY \d{4}-\d{2} and \$", exp, re.I):
+    if hedged(exp) or hedged(r.get("sum", "")) or re.search(r"Other Funds|Federal Funds|non-?recurring|one-time|first year|FY \d{4}-\d{2} and \$", exp, re.I):
         return ""
     hits = {(m.group(1), m.group(2) or "") for p in COST for m in p.finditer(exp)}
     if len(hits) != 1:

@@ -97,10 +97,33 @@ def read(pdf):
     if re.search(r"FISCAL NOTE SUBSTITUTE", t[:400]) and re.search(r"no\s+longer\s+has\s+a\s+fiscal\s+impact", t):
         return {"none": 1}  # (the Legislative Council's substitute: amended, no fiscal impact now, Joint Rule 501)
     agency = re.search(r"^\s*Agency:\s*(.+?)\s*$", t, re.M)
-    body = t[t.find("4 - Fiscal Impact Sections"):] if "4 - Fiscal Impact Sections" in t else t
-    body = re.sub(r"\s+", " ", body)
-    return {"table": table(bbox.stdout.decode("utf-8", "replace")),
-            "hedge": sorted({m.group(0).lower() for m in HEDGE.finditer(body)}), "agency": agency.group(1) if agency else ""}
+    return {"table": table(bbox.stdout.decode("utf-8", "replace")), "said": said(t),
+            "hedge": sorted({m.group(0).lower() for m in HEDGE.finditer(said(t))}), "agency": agency.group(1) if agency else ""}
+
+
+# The form's own prompts under sections 4-7, left out of what the agency said.
+PROMPTS = [r"Identify and provide a brief description of the sections of the measure which have fiscal impact\. Include any "
+           r"assumptions and comments relevant to the analysis\.",
+           r"For information shown under state fiscal effect in 1 or 2, please explain the (?:revenue|expenditure|appropriation) "
+           r"amounts\. Provide detail, when appropriate, for each [^.]*?(?:affected|executive budget)[^.]*\.",
+           r"Explain the relationship between the amounts shown for expenditures and appropriations\.",
+           r"Indicate whether the appropriation or a part of the appropriation is included in the executive budget or relates "
+           r"to a continuing appropriation\.",
+           r"\d - (?:Fiscal Impact Sections Detail|Revenues Detail|Expenditures Detail|Appropriations Detail)",
+           r"\bN/?A\b\.?"]
+
+
+def said(t):
+    """Sections 4-7 of a note, in the agency's own words (the form's prompts and "N/A" left out)."""
+    i, j = t.find("4 - Fiscal Impact Sections"), t.find("Contact Information")
+    body = re.sub(r"\s+", " ", t[i:j] if i >= 0 and j > i else t[i:] if i >= 0 else "")
+    for p in PROMPTS:
+        body = re.sub(p, " ", body, flags=re.I)
+    return re.sub(r"\s+", " ", body).strip()
+
+
+NO_IMPACT = re.compile(r"(?:does|will|would) not have (?:a|any) fiscal (?:impact|effect)|no fiscal (?:impact|effect)|"
+                       r"there (?:is|are|will be) no (?:fiscal |expenditures? |revenue )?impact", re.I)
 
 
 def headline(money, session):
@@ -116,13 +139,25 @@ def headline(money, session):
     i = t["years"].index(want)
     rows = t["rows"]
     if all(not v for r in rows.values() for v in r):
-        return F.line("none"), ""
+        # (An empty table: "No cost" only when the agency's words say so, or there are none; "See attached" (an
+        # actuary's letter) or a note on something else gets the link alone.)
+        words = money.get("said", "")
+        if "$" in words or re.search(r"attach", words, re.I):
+            return "", ""
+        if re.search(r"\bminimal\b", words, re.I):
+            return F.line("minimal"), ""
+        if not words or NO_IMPACT.search(words):
+            return F.line("none"), ""
+        return "", ""
     others = [v for r in rows.values() for k, v in enumerate(r) if k // 2 != i and v]
     if others and not any(rows[r][2 * i] or rows[r][2 * i + 1] for r in rows):
         return "", ""  # (only another biennium: a note on the budget period ending, or one after)
     rev = [rows["Revenues"][2 * i] or 0, rows["Revenues"][2 * i + 1] or 0]
     exp = [rows["Expenditures"][2 * i] or 0, rows["Expenditures"][2 * i + 1] or 0]
     span = f"{session}–{str(session + 2)[2:]}"
+    apr = [rows["Appropriations"][2 * i] or 0, rows["Appropriations"][2 * i + 1] or 0]
+    if any(a and not e for a, e in zip(apr, exp)):
+        return "", ""  # (money appropriated from a fund the table shows no spending from: HB 1575 of 2025)
     if any(rev) and any(exp):
         return "", ""
     if any(exp):
