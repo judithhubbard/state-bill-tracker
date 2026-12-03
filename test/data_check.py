@@ -956,8 +956,14 @@ def check(state):
                                v[3] >= (date.fromisoformat(lastday[v[0]]) - timedelta(days=120)).isoformat()
                                for m, _ in v[6] if isinstance(m, str) and "?" in m)
     if late:
+        # (From November of an election year the member lists name the members-elect: members who lost or retired stop
+        # being seats: PA's David Maloney (House 130, now Melissa Brewer's), 2026-12-03. Expected then; not before. Virginia,
+        # New Jersey, Mississippi and Louisiana elect their legislatures in odd years.)
+        last = cur + getattr(P, "YEARS", 2) - 1
+        after = date.today() >= date(last, 11, 1) and last % 2 == (1 if state in ("va", "nj", "ms", "la") else 0)
         say(state, "LOOK", f"{cur}: {len(late)} names voting in the last four months of roll calls aren't tied to a seat "
-                           f"(a member list's district wrong?), e.g. {late.most_common(3)}")
+                           + ("(after the election: members who left are expected, a wrong district isn't)" if after
+                              else "(a member list's district wrong?)") + f", e.g. {late.most_common(3)}")
 
     # "What it does" says where it's from, as a sentence: "From the Legislative Reference Bureau's synopsis."
     for path in sorted(glob.glob(os.path.join(P.DATA, "texts_*.json")))[-1:]:

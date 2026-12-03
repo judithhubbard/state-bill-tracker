@@ -191,8 +191,19 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     2511 of 2026); bills marked only by a law's list, a summary or PART_OF have no day, so no news (giving them the law's
     day as news is a page change: ask the owner); a summary saying a bill went into one that isn't a law isn't read.
     Congress and New York have no asks: their records don't say which bills went into the NDAA or the budget.
-17. **Small ones:** data_check LOOK lines not yet looked into (finished sessions' bills whose history predates the session:
-    GA HB 2 and HB 10 of 2023, NH HB 333 of 2024, TN SB 6 of 2023); notes/from-albany-2026-11-12.md (items 1-3 done) sits
+17. **Small ones:** data_check LOOK lines (went through GitHub's 2026-12-03 run, 2,222 LOOKs, 0 FAILs, on 2026-12-03:
+    the "history predates the session" bills are prefiles and carry-overs, now left out; fixed: WV's mistyped year, IN's
+    Open States names joined only bills 1000+, MI's 2025 Senate roll calls split over lines, MO's "Excused from voting"
+    and ex officio notes, leads that were only definitions or tie-bars (TX, MA, AK, MI); WY's line-item vetoes and
+    introduction votes quieted. The local-only items were stale data: TX's "37 of 1010 boilerplate", MO/PA split votes,
+    WY's contacts pages, MA's House roll calls 0% (pdftotext, fixed 2026-11-22). Not yet looked into, by kind: bills
+    passing a house where every floor vote had more noes (AZ, ME, NH, OK, VT, NC, US), first committee's votes against its
+    report (HI, MO, MT, NJ, PA, TN, WY, NY), committee votes over the usual size (25), floor votes on a day with no history
+    line (18), vetoed bills with no veto message (11), laws' summaries sharing no words with their title (PA 77 of 239
+    in 2023), MA's new-draft numbers with floor votes (expected?). **Needs a decision:** after the election the member
+    lists name the members-elect, so the ending session's votes by members who left lose their seats (PA 2025-26: 12.4%
+    of named votes, 9.7% by names still voting, near the 10% FAIL); keep each session's own member list for its votes?)
+    notes/from-albany-2026-11-12.md (items 1-3 done) sits
     uncommitted in the main checkout; reconcile the 87 LegiScan queries counted on the owner's computer (58 on 2026-11-30,
     7 for Arizona 2017-22's topics and 22 for Minnesota's older years on 2026-12-01) with GitHub's count; noted with the
     ballot results (2026-11-30), not yet looked at: "Delaware's explainer says 'the Legislature'; CT and HI's alternative
