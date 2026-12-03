@@ -45,6 +45,18 @@ const STATE = {
   seatText: (h, d) => (d === 9 ? "Elected at large" : `Ward ${d}`),
   signedWords: "enacted",
   distPhrase: (h, d) => (d === 9 ? "the District at large" : `Ward ${d}`),
+  // The bill panel's "Or speak up at the hearing" row (tracker.html's testifyRow()), for a public hearing (not a
+  // mark-up): the Council's Hearing Management System, lims.dccouncil.gov/hearings, where the visitor finds the hearing
+  // (no hearing ids in the LIMS API; LIMS's pages are robots-barred to us, so nothing more is read). Facts from the HMS
+  // FAQ (2023) and "How to testify" (2026-12-03): Register to Testify takes a name and email; Submit Testimony takes
+  // written testimony, added to the hearing's page; the notice sets the deadlines.
+  testify: {
+    head: (day) => `Or speak up at the ${day} hearing`,
+    desc: "Find the hearing on the Council's hearings page.",
+    button: "Hearings",
+    url: (b, v, meet) => (meet.kind === "hearing" ? "https://lims.dccouncil.gov/hearings" : null),
+    tip: "You don't have to speak. Find the hearing, then Submit Testimony to send it in writing, or Register to Testify to speak; each takes a name and email, no account. Written testimony is posted on the hearing's page. The hearing notice gives the deadlines.",
+  },
   townWord: "Neighborhood",
   addressLookup: true,
   findReps: "https://planning.dc.gov/whatsmyward",

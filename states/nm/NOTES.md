@@ -134,3 +134,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   impact rarely get one, so these are the pairs the record names, not every pair.
 - **Photos (2026-12-03):** the Legislature's own by sponsor code, the contacts' "id" (/Images/Legislators/Senate/STHOR.jpg,
   about 40 KB, as the member pages show; robots.txt bars only .axd): photos.py's PATTERNS. 88 of 110 before, 110 after.
+
+
+## Speaking up at a hearing (2026-12-03)
+
+fetch.py's comment_address() reads a Senate committee's own agenda for its written-comment address ("please email SJC.Zoom@nmlegis.gov") into the agenda entry's `{"email"}`; the House's agendas name an address only for amendments and handouts, so House hearings get no row. Tested on 2026's SJC, SFC, SHPAC, SCONC and SEC agendas.

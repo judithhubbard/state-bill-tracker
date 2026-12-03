@@ -98,6 +98,18 @@ const STATE = {
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
+  // The bill panel's "Or email the committee" row (tracker.html's testifyRow()): the address a Senate committee's own
+  // agenda gives for written comments ("To provide written comments or to join as a participant, please email
+  // SJC.Zoom@nmlegis.gov": fetch.py's comment_address()); the House's agendas give one only for amendments and handouts,
+  // so House hearings get no row. No deadline stated; the Judiciary Committee's agenda links the comments it posts
+  // (2026-12-03).
+  testify: {
+    head: (day) => `Or email the committee before the ${day} hearing`,
+    desc: (meet) => `Send written comments to ${meet.email}.`,
+    button: "Email",
+    url: (b, v, meet) => (meet.email ? `mailto:${meet.email}?subject=${encodeURIComponent(`Comments on ${v.p}`)}` : null),
+    tip: "You don't have to speak. Email your comments to the committee: name the bill, say whether you support or oppose it, and why. The same address signs you up to speak on Zoom. Comments may be posted online, so leave out anything private.",
+  },
   townWord: "City, town or county",
   addressLookup: true,
   findReps: "https://www.nmlegis.gov/Members/Find_My_Legislator",

@@ -102,6 +102,19 @@ const STATE = {
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
+  // The bill panel's "Or email the committee" row (tracker.html's testifyRow()): the address the meeting notice gives
+  // for written comment (fetch.py's comment_address(): each Senate committee's own, "HouseCommitteeComment@delaware.gov"
+  // for the House; none for a meeting without public comment). Facts from the notices (2026-12-03): written comments
+  // are part of the official record; taken until 24 hours after the meeting (Senate), close of business the next day
+  // (House); in person or by Zoom with advance registration.
+  testify: {
+    head: (day) => `Or email the committee about the ${day} meeting`,
+    desc: (meet) => `Send written comments to ${meet.email}.`,
+    button: "Email",
+    url: (b, v, meet) => (meet.email ? `mailto:${meet.email}?subject=${encodeURIComponent(`Comments on ${v.p}`)}` : null),
+    closes: (w) => new Date(new Date(w).getTime() + 24 * 3600e3).toISOString(),
+    tip: "You don't have to speak. Email your comments: name the bill, say whether you support or oppose it, and why. They become part of the committee's official record. Taken until a day after the meeting; the notice also says how to comment in person or on Zoom.",
+  },
   townWord: "City, town, community or county",
   addressLookup: true,
   findReps: "https://legis.delaware.gov/",

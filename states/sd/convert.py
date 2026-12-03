@@ -434,7 +434,7 @@ def agendas(session):
     except (OSError, ValueError):
         return {}
     since = lambda m: floorcal.since(P.TIMEZONE) if m[2:3] == ["floor"] else today
-    out = {k: sorted(m for m in v if m[1][:10] >= since(m)) for k, v in data.items()}
+    out = {k: sorted((m for m in v if m[1][:10] >= since(m)), key=lambda m: m[:2]) for k, v in data.items()}
     return {k: v for k, v in out.items() if v}
 
 

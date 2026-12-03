@@ -693,6 +693,16 @@ HEARING_BILL = re.compile(r"^\s*(?:[A-Z]{1,5}/)*(HB|SB|HJR|SJR)\s*(\d+)\b", re.M
 SMALL_WORDS = {"and", "of", "the", "for", "on"}
 
 
+def comment_address(t):
+    """The address a committee's own agenda gives for written comments, or "": the Senate's say "To provide written
+    comments or to join as a participant, please email SJC.Zoom@nmlegis.gov" (SJC, SFC, SHPAC, SCONC; SEC "To provide
+    written comments please email SEC.Zoom@nmlegis.gov"). The House's agendas name an address only for amendments,
+    substitutes and handouts ("shall be submitted to HJC@nmlegis.gov at least 24 hours before"), not an invitation to
+    comment, so none is taken from them. Read 2026-12-03 from the 2026 agendas (profile.js's testify)."""
+    m = re.search(r"\bwritten\s+comments\b[^@]{0,80}?\bemail\s+([\w.+-]+@nmlegis\.gov)\b", t, re.I)
+    return m.group(1) if m else ""
+
+
 def hearing_blocks(t, house):
     """An agenda's or schedule's hearings: [(committee, "2026-02-04T13:30:00", [bills])]. house ("House"/"Senate")
     names the committees whose heading leaves it out."""
@@ -862,23 +872,26 @@ def agendas():
                     print(f"agendas: {path} failed; the last copy is kept", flush=True)
                     return
                 continue
-            for name, when, bills in hearing_blocks(pdf_text(body) or "", house):
+            text = pdf_text(body) or ""
+            # (A committee's own agenda may say where to send written comments: comment_address().)
+            mail = comment_address(text) if rank else ""
+            for name, when, bills in hearing_blocks(text, house):
                 if when[:10] < first.isoformat():
                     continue
                 key = (name, when[:10])
                 had = best.get(key)
                 if had is None or rank > had[0]:
-                    best[key] = (rank, when, list(bills))
+                    best[key] = (rank, when, list(bills), mail)
                 elif rank == had[0]:
                     had[2].extend(b for b in bills if b not in had[2])
     except Refused as e:
         print(f"agendas: {e}; the last copy is kept", flush=True)
         return
     out = {}
-    for (name, _), (_, when, bills) in sorted(best.items()):
+    for (name, _), (_, when, bills, mail) in sorted(best.items()):
         for b in bills:
-            if [name, when] not in out.setdefault(b, []):
-                out[b].append([name, when])
+            if not any(e[:2] == [name, when] for e in out.setdefault(b, [])):
+                out[b].append([name, when] + ([{"email": mail}] if mail else []))
     folder = os.path.join(DATA, str(TODAY.year))
     os.makedirs(folder, exist_ok=True)
     save(out, os.path.join(folder, "agendas.json"))

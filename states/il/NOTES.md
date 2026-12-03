@@ -129,3 +129,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   vote on a "$" bill whose history says "Passed Both Houses" between April and June: May 31, 2021; April 9, 2022; May 27,
   2023; May 29, 2024; May 31, 2025; June 1, 2026); none about a budget proposed after this General Assembly ends
   (`withinSession`).
+
+
+## Speaking up at a hearing (2026-12-03)
+
+Not wired: witness slips are made from ilga.gov/{House|Senate}/hearings/details/{committeeId}/{hearingId}, and those ids are only on www.ilga.gov's committee pages (/House/Committees, /House/Committees/Hearings/<id>: robots.txt allows them, Crawl-delay 10; /api barred), not on ftp.ilga.gov. www.ilga.gov answered 200 to a few requests on 2026-12-03, against the note that it turns automated requests away: the owner's call.

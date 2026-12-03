@@ -141,3 +141,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   requests), against the record's House or Senate steps (not calendar lines): Senate 27 of 30 (90%) that day, 97% within
   2 days; House 10 of 34 (29%) that day, 62% within 2 days. A calendar revised the same day under a new file is read as
   another calendar (its bills added, none dropped). Check in January 2027.
+
+
+## Speaking up at a hearing (2026-12-03)
+
+Not wired: subcommittee meetings' ids are on /committees/meetings/meetingsListChamber (allowed; one read per chamber), but the public comment form's link for an upcoming meeting couldn't be confirmed out of session. Re-check in January 2027.

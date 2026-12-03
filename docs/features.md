@@ -558,11 +558,27 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   nysenate.gov, worded "Or tell the Senate where you stand", while it's on a Senate committee's agenda), Nevada (NELIS's
   opinion poll on the bill's page), Nebraska (the bill page's comment for the hearing record, by 8 a.m. Central that day),
   Maine (/testimony), New Hampshire House (online sign-in), Montana (participate.legmt.gov) and California (the Position
-  Letter Portal). Left out until a link can be confirmed: Connecticut (its server closed every connection), Colorado (its
-  page needs JavaScript to read), Hawaii (/submittestimony answered 404), Michigan (certificate error), Wyoming (page
-  unreadable), Alaska (robots.txt bars ClaudeBot), Iowa (the form needs a meeting's id), Illinois, South Dakota,
-  Massachusetts and D.C. (per-hearing pages; the agendas here carry no hearing ids), Idaho (committee codes not in the data),
-  Missouri (403 and 404), North Dakota (the Testimony tab only lists testimony). Washington's row shows only for a public
+  Letter Portal). Added 2026-12-03 (notes/testimony-systems.md has each source): South Dakota (the meeting's registration,
+  sdlegislature.gov/Testify/<the agenda's DocumentId>, kept by fetch.py's agendas()), Massachusetts (the hearing's page,
+  /Events/Hearings/Detail/<EventId>, which says how that committee takes testimony), Idaho (the committee page's Testimony
+  Registration tab, by code, only committees whose page has the tab: convert.py's `testimony_codes()`), Connecticut (the
+  committee's Written Testimony Submission form, by code, for public hearings only: fetch.py marks PHR/PHC events
+  "hearing"; read from GitHub, as this computer can't reach cga.ct.gov), Colorado (leg.colorado.gov/testimony, one form for
+  every hearing: the app keeps the chosen bill in the browser, so no deep link), Michigan House (house.mi.gov/SubmitTestimony,
+  one form; until 11:59 p.m. meeting day) and D.C. (the Council's hearings page, lims.dccouncil.gov/hearings, for public
+  hearings: no hearing ids in the API, and LIMS's pages are robots-barred to us). And "Or email the committee" where the
+  notice gives a testimony address (the agenda entry's `{email}`; the button is a mailto: with "Testimony on <bill>"):
+  New Jersey (the aide's OLSAide<code>@njleg.org from COMMITTEE.TXT), Delaware (the meeting's AgendaComments: each Senate
+  committee's own, HouseCommitteeComment@delaware.gov for the House; fetch.py's `comment_address()`), New Mexico (Senate
+  committees' own agendas, "SJC.Zoom@nmlegis.gov"; the House's give an address only for amendments and handouts) and
+  Minnesota House (the staff addresses a meeting's notice names for testimony and handouts, not for bills heard "invite
+  only": fetch.py's `testimony_address()`, `invite_only()`). An agenda entry's dict may carry `hid` and `email`
+  (data_check.py checks them). Still left out: Illinois (hearing ids only on www.ilga.gov's committee hearing pages: the
+  owner's call, NOTES.md), Iowa (meeting ids need a new read of the meetings list, and the submit link for an upcoming
+  meeting is unconfirmed), Kansas (committee pages behind a Cloudflare challenge, from GitHub too), Wisconsin (notices name
+  no address), Vermont and Rhode Island (addresses only on committee pages, not in our agenda source: owner's call),
+  Hawaii (/submittestimony answered 404), Wyoming (page unreadable), Alaska (robots.txt bars ClaudeBot), Missouri (403 and
+  404), North Dakota (the Testimony tab only lists testimony). Washington's row shows only for a public
   hearing on the bill: states/wa/fetch.py records the API's HearingTypeDescription ("Public Hearing", as against an
   executive or work session) as the agenda entry's kind "hearing", so its tags read "Hearing: House Housing" (until the next
   download, none do). Facts read in official sources, not guessed: Maine's testimony is browsable online by name (the
@@ -574,7 +590,11 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   ask Representative Burnett to vote yes on it at the Feb 11 meeting."; `phoneScript()`).
   The Maryland mock found an older slip: in a record waiting in a committee in each house, a meeting named "House Ways and
   Means" wasn't matched to the "House of Delegates" committee, so its chair was still asked to schedule a bill already on
-  the agenda; the house is now matched by its first word.
+  the agenda; the house is now matched by its first word. The second round (2026-12-03) found two more: a joint
+  committee's meeting ("Joint Public Service") didn't count as the bill's "Public Service" committee (now "Joint" is
+  dropped on both sides), and a meeting named for one house counted for a bill waiting in the other house's committee of
+  the same name when that was its only committee (New Jersey's S4128/A5049 was offered the Senate committee's address):
+  a house-named meeting now always has to be the committee's house.
 - **Identical House and Senate bills as one record (Virginia 2026-11-26; Texas, Maryland, Florida, Alabama 2026-11-29;
   Iowa, Washington, Missouri, Hawaii, Kansas, South Carolina, Mississippi, Kentucky, Indiana, West Virginia 2026-11-30;
   Wisconsin, Illinois 2026-12-01; Massachusetts, Michigan, North Carolina, Arizona,

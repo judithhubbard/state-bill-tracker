@@ -383,8 +383,10 @@ def agendas(y):
         name = f"Joint {names.get(code) or re.sub(r' (Committee|Public Hearing).*$', '', ev.get('title') or code)}"
         stamp = f"{when[:10]}T{when[11:16] or '00:00'}:00" if re.match(r"\d{4}-\d\d-\d\dT\d\d:\d\d", when) \
             else f"{when[:10]}T00:00:00"
+        # (A public hearing, PHR or PHC, is marked "hearing": the committee's written testimony form takes testimony for
+        # it, profile.js's testify, 2026-12-03.)
         for h, kind, num in AGENDA_BILL.findall(text):
-            key, entry = f"{h}{kind}{int(num)}", [name, stamp]
+            key, entry = f"{h}{kind}{int(num)}", [name, stamp] + (["hearing"] if ev.get("mtg_type") in ("PHR", "PHC") else [])
             if entry not in out.setdefault(key, []):
                 out[key].append(entry)
     if failed and not meetings and os.path.exists(path):

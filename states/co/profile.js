@@ -87,6 +87,19 @@ const STATE = {
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
+  // The bill panel's "Or speak up at the hearing" row (tracker.html's testifyRow()): the General Assembly's public
+  // testimony sign-up (leg.colorado.gov/testimony, which forwards to sites.coleg.gov/public-testimony). One form for every
+  // hearing, with no link to a bill (the app keeps the choice in the browser), so the visitor picks the bill there.
+  // Facts from the app's About, FAQ and Help pages (2026-12-03): all testimony needs the sign-up; For, Against, Neutral,
+  // Amend or Questions only; in person, remote or written (1,500 characters or a document); remote closes when the
+  // hearing begins; testimony and registrations are public records posted with the meeting's staff summary.
+  testify: {
+    head: (day) => `Or speak up at the ${day} hearing`,
+    desc: "Sign up on the Legislature's form, then pick this bill.",
+    button: "Sign up",
+    url: () => "https://leg.colorado.gov/testimony",
+    tip: "You don't have to speak. Signing up takes a few minutes and needs no account: pick for, against or neutral, then testify in person, on Zoom, or in writing. What you send is a public record, posted with the hearing's summary.",
+  },
   townWord: "City, town or county",
   addressLookup: true,
   findReps: "https://leg.colorado.gov/find-my-legislator",

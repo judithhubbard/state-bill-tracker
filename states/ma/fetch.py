@@ -288,7 +288,9 @@ def hearings():
         if not (today <= when[:10] <= last) or re.match(r"cancel|resched|postpon", v.get("s") or "", re.I) or not v.get("gc"):
             continue
         out = by_session.setdefault(1637 + 2 * int(v["gc"]), {})
-        entry = [v["n"], when if "T" in when else when[:10] + "T00:00:00"]
+        # (The hearing's id: its page, malegislature.gov/Events/Hearings/Detail/<id>, says how to send testimony; profile.js's
+        # testify, 2026-12-03.)
+        entry = [v["n"], when if "T" in when else when[:10] + "T00:00:00", {"hid": str(i)}]
         for b in v["b"]:
             if entry not in out.setdefault(b, []):
                 out[b].append(entry)

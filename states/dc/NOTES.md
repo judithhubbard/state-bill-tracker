@@ -231,3 +231,8 @@ Started 2026-11-22. Shared conventions, the data traps list and the site's code 
     names not matched to one member, votes of another committee or day).
 
 **Hearing video (2026-12-03; notes/hearing-video-survey.md):** LIMS details' committeeHearing[] and committeeMarkup[] videoLink (OCT's page or Granicus), with the committee the bill was referred to.
+
+
+## Speaking up at a hearing (2026-12-03)
+
+For a public hearing (not a mark-up), the bill panel links the Council's Hearing Management System, lims.dccouncil.gov/hearings, where the visitor finds the hearing: the PublicData API has no hearing ids and LIMS's pages are robots-barred to us.

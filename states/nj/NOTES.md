@@ -85,3 +85,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   Securing Our Children's Future Bond Act (2018 Question 1, approved) is a law of 2018 (S 2293, P.L.2018, c.119), not a
   record marked as sent to the voters, so no result is shown for it.
 **Hearing video (2026-12-03; notes/hearing-video-survey.md):** states/nj/videos.py reads the media archive's meeting list per committee once a day (getCommitteeParams), matched to BAGENDA.TXT by committee, day and time; most meetings are sound only ("Audio").
+
+
+## Speaking up at a hearing (2026-12-03)
+
+Each committee meeting's agenda entry carries the aide's address from COMMITTEE.TXT's Phone column (`{"email": "OLSAideAJU@njleg.org"}`; 52 of 57 committees), and the bill panel shows "Or email the committee". Not wired: the per-meeting online Register to Testify form (njleg.gov live proceedings, when the agendaInfo API's IsRegistrationLinkOn is "Y").

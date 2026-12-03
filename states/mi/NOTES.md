@@ -202,3 +202,8 @@ now ending at the right member; data_check mi: 0.0% not tied to a seat.
     HB 5803 / SB 911 of 2023 (retiree health contributions), SB 145 / HB 4290 of 2025 (one more subdivision), HB 4536 /
     SB 338 of 2023 (a 2025 date), SB 1135 / HB 6234 of 2025 (other sections cited), HB 4962 / SB 541 of 2025 ("only").
   - The light history (2015-22) isn't paired: its files keep no bill texts.
+
+
+## Speaking up at a hearing (2026-12-03)
+
+House committees only: the bill panel links house.mi.gov/SubmitTestimony (one form; committee, meeting and agenda item are chosen on it; open until 11:59 p.m. meeting day; public online). The form's meeting id equals legislature.mi.gov's meetingID, which fetch.py's agendas() reads but doesn't keep; the form takes no parameters, so it isn't needed. The Senate takes testimony by email (not wired).

@@ -428,6 +428,13 @@ def load_session(session):
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
 
 
+def testimony_codes(session):
+    """Agenda committee name ("Joint Judiciary", as fetch.py's agendas() writes it) -> the committee's code ("JUD"): its
+    written testimony form, www.cga.ct.gov/aspx/CGATestimonySub/CGAtestimonysubmission.aspx?comm_code=JUD (profile.js's
+    testify; read from GitHub 2026-12-03). (Some codes carry a trailing space in committee.csv: "BA ".)"""
+    return {f"Joint {name}": code.strip() for code, name in committees(session).items() if code.strip()}
+
+
 def agendas(session):
     """Bills on upcoming committee agendas (meetings and public hearings), from agendas.json (states/ct/fetch.py's
     agendas(): the Schedule of Events and each agenda's PDF): {"SB89": [["Joint Judiciary", "2027-03-23T10:00:00"]]}.

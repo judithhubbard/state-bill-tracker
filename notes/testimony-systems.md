@@ -43,3 +43,59 @@ written comments). Most systems open when the hearing is posted and close at or 
 Email only (address in each hearing notice): MN House, KS, NJ (OLSAide{committee}@njleg.org), RI, VT, DE, WI (portal
 for the budget only), NM (varies; Zoom sign-up). Paper only: FL Senate, LA (witness cards). Not determined: AL, AR, GA,
 MS, NC, OK, PA, SC, TN, WV, and the Senates of MN, KS, FL.
+
+## Second round (2026-12-03): what was wired, and what wasn't
+
+Read on official pages (robots.txt checked on each host; a handful of requests each).
+
+- **SD:** /Testify/{id} takes the agenda's DocumentId (SessionCommittees/Documents, which fetch.py already reads); the
+  agenda itself prints "Register electronically to testify: https://sdlegislature.gov/testify/304368". The LRC's release
+  of 2026-01-12 (mylrc.sdlegislature.gov/api/Documents/PressRelease/293759.pdf): registration required to testify; at
+  least 24 hours ahead; in person, remote or written. The form: For, Against or Presenting per item, comments up to
+  4,000 characters, attachments, no account; closes 12 hours after the start. Unconfirmed: whether registrations are public.
+- **MA:** /Events/Hearings/Detail/{EventId} (the id hearings() reads). No single form: MyLegislature sign-up where a
+  committee turns it on, else a Google Form or email in the description (hearings 5820, 5826); written testimony "may be
+  made publicly available at the discretion of the Chairs".
+- **ID:** /sessioninfo/{year}/standingcommittees/{CODE}/#hcode-tab-style2testimony-registration-remote-in-person (the
+  agendas' own "Register to Testify" link). HAGR, HAPP, HREV, HTRA, HWAY, JFAC and SFIN had no such tab in 2026. LSO's
+  Remote Testimony Registration guide (Feb 2025): Idaho residents; a for-or-against choice without speaking, in person,
+  phone, Zoom or written; information may be public except email and address.
+- **CT:** www.cga.ct.gov/aspx/CGATestimonySub/CGAtestimonysubmission.aspx?comm_code=JUD answered 200 from a GitHub run
+  (this computer fails the TLS handshake): "Written Testimony Submission", PDF uploads, "Submit Anonymously", "all
+  submitted testimony is public record", staff review before publishing. Codes from committee.csv (trailing spaces
+  stripped); public hearings are the events feed's PHR and PHC.
+- **CO:** leg.colorado.gov/testimony forwards to sites.coleg.gov/public-testimony, a React app whose routes take no
+  parameters (the chosen hearing item is kept in sessionStorage): no deep link. Its own About/FAQ/Help text: sign-up
+  needed for all testimony; For, Against, Neutral, Amend, Questions only; in person, remote (Zoom) or written (1,500
+  characters or a document); remote closes when the hearing begins; written and registration information are public
+  records posted with the meeting's staff summary; no account. (Its API, api.coleg.gov/witness/RTAll, needs a key
+  embedded in the app: not used.)
+- **MI House:** house.mi.gov/SubmitTestimony (reachable with data/mi/ca.pem; robots allows all): one form, committee then
+  meeting then agenda item chosen on it; query parameters don't preselect. Position card and/or written testimony (PDF
+  optional), name and email, public online with each bill, until 11:59 p.m. meeting day. The Senate: by email.
+- **DC:** lims.dccouncil.gov/hearings (HMS). No hearing id in the PublicData API, LIMS's pages robots-barred (`Disallow:
+  /`): the general page. HMS FAQ (dccouncil.gov, 2023): Register to Testify (name, email, no account), Submit Testimony
+  (written, added to the hearing's page); the notice sets the deadlines.
+- **IL (not wired):** witness slips are made from ilga.gov/{House|Senate}/hearings/details/{committeeId}/{hearingId}; the
+  ids are only on www.ilga.gov's committee and hearing pages (robots.txt allows them, Crawl-delay 10, /api barred), not
+  on ftp.ilga.gov. states/il/NOTES.md says www.ilga.gov turns automated requests away (it answered 200 on 2026-12-03):
+  the owner's call whether to read a few committee hearing pages a day.
+- **IA (not wired):** the meetings list (/committees/meetings/meetingsListChamber?chamber=H&reqType=SUB&bDate=…&eDate=…,
+  allowed) gives each subcommittee meeting's id; the public comment form's link for an upcoming meeting couldn't be
+  confirmed out of session. Names and comments are public records. Re-check in January 2027.
+- **Email-only states:** NJ: COMMITTEE.TXT's Phone column ("(609)847-3865 or e-mail: OLSAideAJU@njleg.org"; 52 of 57
+  committees); the FAQ: testimony "is a public record and may be posted on the Legislature's website". NJ also has a
+  per-meeting online Register to Testify form when the agendaInfo API's IsRegistrationLinkOn is "Y" (not wired). DE: the
+  meetings grid's AgendaComments ("Written remarks ... may be submitted to ... SenateAgriculture@delaware.gov"; every House
+  meeting "HouseCommitteeComment@delaware.gov"); taken until 24 hours after (Senate) or close of business the next day
+  (House); part of the official record. NM: Senate committees' agendas ("To provide written comments or to join as a
+  participant, please email SJC.Zoom@nmlegis.gov"); the House's agendas give HJC@nmlegis.gov etc. only for amendments,
+  substitutes and handouts, 24 hours before (not wired). MN House: each meeting card's notice names the committee staff
+  for testimony and handouts (PDF; deadlines vary, often noon the business day before; "submitted written testimony is
+  public"); some bills "invite only". KS: committee pages behind a Cloudflare challenge, here and from GitHub (2026-12-03):
+  not wired. VT: committee assistants on legislature.vermont.gov/committee/detail pages (crawl-delay 30); "Information for
+  Witnesses": PDF to the committee assistant 24 hours ahead, posted on the committee's page; our agendas come from
+  LegiScan, with no notice text: not wired (a weekly read of ~33 committee pages would do it; owner's call). RI: notices
+  are under robots-barred paths; committee pages (CommitteeMembers.aspx) list a clerk's address (HouseJudiciary@…, the
+  Senate's shared slegislation@rilegislature.gov); testimony is posted online: not wired (not "from the notice"; owner's
+  call). WI: hearing notices and committee pages name no address: none.
