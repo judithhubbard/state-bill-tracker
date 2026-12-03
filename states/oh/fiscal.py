@@ -19,6 +19,8 @@ def version(label):
     """"As Passed By Senate" -> "as passed by the Senate"; "As Reported By House Committee" -> "as reported by the
     House committee"."""
     v = re.sub(r"\s+", " ", label or "").strip()
+    if re.match(r"Final\b", v, re.I):
+        return "final"  # ("Final Fiscal Note & Local Impact Statement", on the bill as passed)
     v = re.sub(r"\b(Introduced|Passed|Reported|Enrolled|Enacted|Re-referred|Pending|By|In)\b", lambda m: m[1].lower(), v)
     v = re.sub(r"\b(by|in) (House|Senate)\b", r"\1 the \2", v)
     v = re.sub(r"\bCommittee\b", "committee", v)
