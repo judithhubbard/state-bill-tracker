@@ -10,7 +10,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   letter is the house where the step happened; referrals don't name the committee: it's the bill's committee in that
   house). Agreeing to the other house's changes "As Amended" changes the bill again, disagreeing leads to conference, and
   a conference report needs both houses (`agreed()`; HB 196 of 2023-24). Laws are "Act 696" (`STATE.lawWord`). "What it
-  does" is the House Daily Report's staff summary where there is one (below), else the long title's "so as to ..." clauses (`purpose()`); no committee votes.
+  does" is the House Daily Report's staff summary where there is one (below), else a lead quoted from the bill's text
+  (billtext.py, below; the title's clauses then the summary), else the long title's "so as to ..." clauses (`purpose()`); no committee votes.
   Local legislation (one city or county) is narrow kind "place" ("For one city or county"), kept out of similar-bill
   matching. Bill pages are addressed by legislation id: a version's `link` (shared: build_data.py passes it, the page
   reads `v.link`). Two-year General Assemblies, 40-day sessions each year; each year's last day is in `STATE.dated`
@@ -92,6 +93,34 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   laws; 1 paragraph of 2,004 ends without punctuation. 2023-24 isn't read (its folder and spellings are untried; the same
   command with 2023 2024 would do it). The Senate publishes nothing like it outside the gated API. **Each new session:** run
   the backfill again after the session (or during it) from a computer that reaches www.legis.ga.gov, and commit the file.
+- **"What it does" from the bill's text (2026-12-03; `states/ga/billtext.py`, run by fetch.py after daily.py):** for
+  general bills and constitutional amendments the Daily Report never summarized (1,123 of 2025-26's, every one of
+  2023-24's, 1,744; local bills left out: their official title says it all), a lead quoted from the bill's latest text,
+  as Arkansas's (shared states/billtext_lead.py; no AI). The text is the PDF the Legislation service lists as the bill's
+  LatestVersion (www.legis.ga.gov/api/legislation/document/20252026/245195; the server has no robots.txt: /robots.txt
+  answers with the site's page), read through daily.py's `get()`: directly, else through the state-ga-relay Worker, which
+  since 2026-12-03 also fetches /api/legislation/document/<8-digit library>/<version id> and nothing else under
+  /api/legislation/ (until main's workers.yml uploads it, a run whose direct try fails gets the relay's 400 and stops
+  reading texts for that run). 2 seconds apart, at most 10 minutes a run, the newest versions first; a bill is read again
+  only when its latest version changes; kept in data/ga/<session>/leads.json ({"v": version id, "first": the bill's first
+  version, "sections" or "ballot"}), so a rule change needs no download. About 2,870 texts in all: a day or so of runs.
+  The text's layer has no underlining or striking (HB 1150 of 2026: "subsection (d.1) subsections (d.1) and (d.2)", the
+  old and new wording run together), so a revised Code section is never quoted, only text new as a whole: "by adding a
+  new Code section / article / chapter / subsection" (each Code section an article adds is its own; definitions sections
+  skipped), "by revising Chapter 11, which is designated as reserved," (HB 16 of 2026), an added paragraph only when it's
+  a rule of its own ("shall", "may"; not an exemption list's item, HB 1127), uncodified sections less Georgia's standing
+  clauses ("All laws and parts of laws in conflict with this Act are repealed.", effective dates, short titles, "subject
+  to appropriation", a homestead exemption's referendum), and an amendment's ballot question ("Shall the Constitution of
+  Georgia be amended so as to ...?", or SR 56's "Shall property tax relief be provided ...?"; label "From the
+  resolution's text ...: the question it puts to the voters."). convert.py shows the lead as "What it does" and the
+  official title's clauses (`purpose()`) as the summary, as Alaska's long title; a lead that's boilerplate or only the
+  caption's and the title's words again is left out. Measured 2026-12-03 on 151 random 2025-26 bills with only the title
+  (scratchpad, seeds 5 and 11, read from the owner's computer, which reached www.legis.ga.gov that day): 78 leads (52%);
+  the rest only revise existing sections. Read by hand against the text and title: 20 of 20 say what the bill does
+  (HB 1017, HB 1041, HB 1044, HB 1102, HB 1376, HB 1441, HB 48, HB 757, HB 918, HB 959, HR 192, SB 296, SB 312, SB 326,
+  SB 327, SB 371, SB 519, SB 573, SB 606, HB 1127 once its exemption item was dropped). Expected: about 1,690 of 2025-26's
+  2,231 bills with more than the title (76%, from 50%), about 900 of 2023-24's 2,096 (from none). 2023-24's Daily
+  Reports (`daily.py --backfill ... 2023 2024`) would add staff summaries for that session's bills that moved.
 - **Committee agendas (looked into 2026-11-22, before the Daily Report was found):** the meeting schedule is only on www.legis.ga.gov, whose
   API (/api/meetings?startDate=...&endDate=...) answers 401 without a token that the site's script makes from a key
   hidden in its code (/api/authentication/token?key=<SHA-512 of an embedded secret>). That's a deliberate gate on

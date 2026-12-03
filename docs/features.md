@@ -247,7 +247,11 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   credentials arrive; states/az/NOTES.md); and (2026-12-02) Arkansas, for bills the BLR's Summary of General Legislation
   doesn't cover, appropriations left out (states/ar/billtext.py: each bill's current PDF from the BLR's file server,
   re-read when it changes; its text layer has no underlining, so only sections that add law and uncodified ones are
-  quoted, never an amended section; about 59% of those bills get one; states/ar/NOTES.md); measured and left out: MS (long titles already say
+  quoted, never an amended section; about 59% of those bills get one; states/ar/NOTES.md); and (2026-12-03) Georgia, for
+  general bills and amendments the House Daily Report never summarized, local bills left out (states/ga/billtext.py: the
+  latest version's PDF from www.legis.ga.gov, directly or through the state-ga-relay Worker; again only text new as a
+  whole, a reserved chapter written anew, and an amendment's ballot question; the official title's clauses stay as the
+  summary; 52% of a 151-bill sample got one; states/ga/NOTES.md); measured and left out: MS (long titles already say
   it, and quoted sections of restated law misled; measured again 2026-12-02 quoting only new and added text: of 30 leads,
   3 added a detail the long title leaves out, the rest repeated it, an amount or boilerplate: states/ms/NOTES.md). Oklahoma (2026-12-02) needs no quoting: its bills that aren't laws
   or vetoes get the House or Senate staff's own bill summary, as its laws do (states/ok/summaries.py, through LegiScan's

@@ -49,6 +49,7 @@ RELAY = (os.environ.get("GA_RELAY") or os.environ.get("GA_RELAY_URL") or "").rst
 RELAY_KEY = os.environ.get("GA_RELAY_KEY") or ""
 ORIGIN = "https://www.legis.ga.gov"
 DOC_PATH = ORIGIN + "/api/document/"
+TEXT_PATH = ORIGIN + "/api/legislation/document/"  # a bill's text: /api/legislation/document/20252026/245195 (billtext.py)
 DIRECT = [True]  # False once the server didn't answer directly this run: the rest go through the relay
 
 
@@ -56,10 +57,11 @@ def get(url):
     """A document's bytes, or None (the server answers a missing document with a 200 HTML page, so only a PDF counts).
     Directly first (10 seconds when there's a relay); if www.legis.ga.gov doesn't answer and GA_RELAY_URL (or GA_RELAY)
     and GA_RELAY_KEY are set, through the relay Worker (ga_relay_worker/; GitHub's runners can't reach the server), which
-    fetches only public /api/document/ paths. Once the direct try fails, the run's other requests use the relay."""
+    fetches only public /api/document/ paths and bills' texts (/api/legislation/document/<library>/<id>). Once the direct
+    try fails, the run's other requests use the relay."""
     REQUESTS[0] += 1
     time.sleep(2)
-    relay = bool(RELAY and RELAY_KEY and url.startswith(DOC_PATH))
+    relay = bool(RELAY and RELAY_KEY and url.startswith((DOC_PATH, TEXT_PATH)))
     if DIRECT[0] or not relay:
         try:
             req = urllib.request.Request(url, headers={"User-Agent": AGENT})
