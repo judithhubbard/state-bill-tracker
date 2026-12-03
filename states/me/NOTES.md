@@ -194,3 +194,17 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   LegiScan's `sasts` (same as / similar to) is empty on every saved Maine bill (2023-24 and 2025-26). LDs of the other house with the same title: 1 pair in 2023-24 (LD 1164 / LD 873,
   the COVID-19 diploma program: one enacted, one not) and 2 in 2025-26 (LD 169 / LD 591, LD 1609 / LD 1717), separate
   bills with separate fates. Nothing to pair.
+- **The 133rd Legislature's members (2026-12-02):** sworn in December 2 (balance.py's TAKE_OFFICE_EARLY), while Open
+  States and LegiScan still listed the 132nd's. contacts.py's `sitting()` writes contacts_2027.json (build_data.py's
+  seated() makes it the members in office) from the Legislature's own lists (robots.txt bars only LawMakerWeb and the bill
+  search): the House's "active members" export (/house/Home/ExportActiveMembers?format=csv: name, party, district, email,
+  phone, post; 87 D, 61 R, 3 I, as states/elected_2026.json) with each member's page from /house/MemberProfiles/List; the
+  Senate from the "Senator Email List" (/uploads/visual_edit/senator-email-list-1.xlsx, updated December 2: the 133rd's 35
+  senators) placed in districts by the names each district's page (/District1 ... /District35) and the municipality list
+  ("Find your State Senator") give: both were still part 132nd on December 2 (District 15's page named Richard
+  Bradstreet, the email list Amanda Heath), so a district takes the name on the email list, and a district neither names
+  one for (21 and 30 on December 2: Shanna Cox and Sophie Warren are on the email list, not yet on a page) is left out
+  until one does. 22 D and 11 R placed. The House lists legal names ("William Tuell", "H. Landry"): a returning member
+  keeps the last file's name, LegiScan id and phones (states/seated.py's `merge()`, same seat and last name). No leaders
+  until the lists name a Speaker or President (the House export gave Ryan Fecteau "Ex Officio"). Through 2027 the
+  Legislature's lists say who sits; build() (Open States and LegiScan) takes over in 2028 or when they fail.

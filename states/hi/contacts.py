@@ -187,7 +187,147 @@ def build(session):
             "leaders": leaders, "assemblyMembers": {}, "kept": []}
 
 
+RESULTS = "https://elections.hawaii.gov/wp-content/results/{}%20{}/summary.txt"  # (year, "General" or "Primary")
+ELECTED = os.path.join(P.DATA, "elected_{}.json")
+
+
+def contests(body):
+    """The Office of Elections' summary.txt (tab-separated: contest, candidate "(D) CASE, Ed", party, votes) as
+    {(house, district): [(votes, "CASE, Ed", party)]} for the State Senator and State Representative contests."""
+    out = defaultdict(list)
+    for line in body.decode("latin-1").splitlines():
+        r = line.split("\t")
+        if len(r) < 21 or r[0].startswith("#"):
+            continue
+        m = re.match(r'"?State (Senator|Representative), Dist (\d+)', r[1])
+        if not m:
+            continue
+        cand = r[15].strip('"')
+        pm = re.match(r"\((\w)\)\s*(.+)", cand)
+        party, name = (pm.group(1), pm.group(2)) if pm else (r[4].strip(), cand)
+        row = (int(r[20]), name.strip(), party)
+        key = ("S" if m.group(1) == "Senator" else "H", int(m.group(2)))
+        if row not in out[key]:
+            out[key].append(row)
+    return out
+
+
+def election_results(year):
+    """The seats filled at the even year's elections, from the Office of Elections' result files (elections.hawaii.gov;
+    robots.txt bars only its calendars): the general election's winner of each contest, and for a seat with no general
+    election contest, its primary's (a candidate unopposed after the primary is elected then: in 2026 twenty House and
+    nine Senate seats). Saved as data/hi/elected_<year>.json, read weekly from November to January. {sid: {name, party}}."""
+    try:
+        saved = json.load(open(ELECTED.format(year)))
+    except (OSError, ValueError):
+        saved = {}
+    if saved.get("read", "") >= time.strftime("%Y-%m-%d", time.localtime(time.time() - 7 * 86400)) and saved.get("seats"):
+        return saved["seats"]
+    try:
+        general = contests(_get(RESULTS.format(year, "General")))
+        primary = contests(_get(RESULTS.format(year, "Primary")))
+    except Exception as e:
+        print(f"election results: {type(e).__name__}: {e}; kept the last copy")
+        return saved.get("seats") or {}
+    seats = {}
+    for (h, d), rows in general.items():
+        votes, name, party = max(rows)
+        if party not in ("D", "R", "G", "L", "N"):
+            # A candidate listed without a party (2026's House District 43: the Republican primary tied, both on the
+            # general ballot): the party of their primary.
+            party = next((p for (ph, pd), prow in primary.items() if (ph, pd) == (h, d)
+                          for v, n, p in prow if n == name and p), party)
+        seats[f"{h}:{d}"] = {"name": name, "party": party, "votes": votes, "how": "general"}
+    for (h, d), rows in primary.items():
+        sid = f"{h}:{d}"
+        if sid in seats:
+            continue
+        # No general election contest: one candidate was left after the primary (the only party's winner; a
+        # nonpartisan candidate who didn't qualify for the general, as in 2026's House Districts 24 and 37).
+        votes, name, party = max(rows)
+        seats[sid] = {"name": name, "party": party, "votes": votes, "how": "primary"}
+    if len([s for s in seats if s[0] == "H"]) < 51:
+        print(f"election results {year}: only {len(seats)} seats; kept the last copy")
+        return saved.get("seats") or {}
+    out = {"read": time.strftime("%Y-%m-%d"), "source": RESULTS.format(year, "General"), "seats": seats}
+    with open(ELECTED.format(year), "w", encoding="utf-8") as f:
+        json.dump(out, f, indent=1, ensure_ascii=False)
+    print(f"election results {year}: {len(seats)} seats")
+    return seats
+
+
+def sitting(session):
+    """A Legislature's members from election day (balance.py's TAKE_OFFICE_EARLY: Hawaii's take office when elected)
+    while the people file still lists the last Legislature: each seat filled at the election (election_results()), the
+    other Senate seats' holdover senators from the last contacts, named, emailed and phoned as the PAR's directory of
+    the new Legislature lists them (directory(): "McDermott, Bob" matched to "MCDERMOTT, Bob" by surname and first
+    name), and merged with the last contacts (seated.merge(): returning members keep their names as the bills spell
+    them and their pages). Written as contacts_<session>.json, which build_data.py's seated() makes the members in
+    office; None without results."""
+    from states import seated
+    results = election_results(session - 1)
+    if not results:
+        return None
+    older = [s for s in C.sessions() if s < session]
+    try:
+        before = json.load(open(os.path.join(P.DATA, f"contacts_{max(older)}.json")))["people"] if older else {}
+    except (OSError, ValueError, KeyError):
+        before = {}
+    entries = directory()
+    seats = {}
+    for h, n in (("S", 25), ("H", 51)):
+        for d in range(1, n + 1):
+            sid = f"{h}:{d}"
+            r = results.get(sid)
+            if r:
+                last, _, first = r["name"].partition(",")
+                seats[sid] = {"name": f"{first.strip()} {last.strip().title()}", "party": r["party"],
+                              "ballot": (last.strip(), first.strip())}
+            elif h == "S" and sid in before:  # a holdover senator (half the Senate is elected each time)
+                p = before[sid]
+                seats[sid] = {"name": p["name"], "party": p.get("party"), "ballot": (p.get("dataName") or p["name"].split()[-1],
+                                                                                     p["name"].split()[0])}
+    used = set()
+    for sid, s in seats.items():
+        last, first = (_plain(x) for x in s.pop("ballot"))
+        last = re.sub(r"\b(?:jr|sr|ii|iii|iv)\b", "", last).strip()
+        same = []
+        for i, (eh, name, em, ph) in enumerate(entries):
+            if eh != sid[0] or i in used or "," not in name:
+                continue
+            dl, df = (_plain(x) for x in name.split(",", 1))
+            dl = re.sub(r"\b(?:jr|sr|ii|iii|iv)\b", "", dl).strip()
+            if dl == last or dl.endswith(" " + last) or last.endswith(" " + dl):
+                # (first names differ: "Daynette (Dee)" on the ballot is "Dee"; "Chris" is "Christopher L.")
+                same.append((i, bool(set(df.split()) & set(first.split())) or df[:1] == first[:1]))
+        if len(same) > 1:
+            same = [x for x in same if x[1]]
+        if len(same) == 1:
+            i = same[0][0]
+            eh, name, em, ph = entries[i]
+            used.add(i)
+            given = re.sub(r"\s*[\"“][^\"”]*[\"”]", "", name.split(",", 1)[1]).strip()
+            s["name"] = f"{given} {name.split(',', 1)[0].strip()}"
+            s["email"], s["phone"] = em, f"{ph[:3]}-{ph[3:6]}-{ph[6:]}"
+            s["phones"] = [["Capitol", s["phone"]]]
+    missing = [e[1] for i, e in enumerate(entries) if i not in used]
+    if missing:
+        print(f"directory: not matched to a seat: {'; '.join(missing)}")
+    people = seated.merge(seats, before)
+    for sid, p in people.items():
+        p["places"] = f"District {sid.split(':')[1]}"
+        if p["dataName"] == p["name"]:
+            p["dataName"] = p["name"].split()[-1]
+    return seated.write(os.path.join(P.DATA, f"contacts_{session}.json"), session, people, P.TIMEZONE, {},
+                        "the Office of Elections' 2026 results, the holdover senators and the PAR's directory")
+
+
 def main(sessions):
+    import balance
+    from datetime import date
+    nxt = max(C.sessions()) + 2
+    if balance.in_office_from("hi", nxt) <= date.today() and len(sys.argv) == 1:
+        sitting(nxt)  # the next Legislature's members, sitting from election day, before its first bills
     for session in sessions:
         out = build(session)
         if len(out["people"]) < 70:

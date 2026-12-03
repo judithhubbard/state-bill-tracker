@@ -118,7 +118,51 @@ def build(session):
             "leaders": leaders, "assemblyMembers": {}, "kept": []}
 
 
+ELECTED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "elected_{}.json")
+
+
+def sitting(session):
+    """The members elected the November before a term's first session (in office from the day after the election:
+    balance.py's TAKE_OFFICE_EARLY), from the Secretary of State's certified results (states/al/elected.py writes
+    elected_2026.json), while the member list fetch.py reads (the alaleg.gov API, 403 since 2026-12-02) still has the
+    outgoing members. Returning members keep the last contacts' name, id, phones, email, office and counties
+    (seated.merge()); new members have a name, district and party only. Written as contacts_<session>.json, which
+    build_data.py's seated() makes the members in office. None when no results file covers the session."""
+    from states import seated
+    try:
+        results = json.load(open(ELECTED.format(session - 1), encoding="utf-8"))["seats"]
+    except (OSError, ValueError, KeyError):
+        return None
+    older = [s for s in C.sessions() if s < session]
+    before = seated.load_people(os.path.join(P.DATA, f"contacts_{max(older)}.json")) if older else {}
+    seats = {sid: {"name": r["name"], "party": r["party"], "url": LIST_URL[sid[0]]} for sid, r in results.items()}
+    people = seated.merge(seats, before)
+    return seated.write(os.path.join(P.DATA, f"contacts_{session}.json"), session, people, P.TIMEZONE, {},
+                        "the Secretary of State's certified 2026 general election results")
+
+
+def stale(session):
+    """Whether fetch.py's member list still lacks the members elected for the session: fewer than 9 in 10 of the
+    elected winners' seats held by someone of the same last name."""
+    from states import seated
+    try:
+        results = json.load(open(ELECTED.format(session - 1), encoding="utf-8"))["seats"]
+    except (OSError, ValueError, KeyError):
+        return False
+    listed = {f"{m['house']}:{m['district']}": m["name"] for m in C.members() if m.get("active")}
+    same = sum(1 for sid, r in results.items() if seated.same_person(listed.get(sid, ""), r["name"]))
+    return same < 0.9 * len(results)
+
+
 def main(session):
+    import balance
+    from datetime import date
+    nxt = max(C.sessions()) + 1
+    if session == max(C.sessions()) and nxt % 2 and balance.in_office_from("al", nxt) <= date.today():
+        sitting(nxt)  # the next term's members, sitting before its first bills
+    if session % 2 and balance.in_office_from("al", session) <= date.today() and stale(session) \
+            and sitting(session) is not None:
+        return  # a term's first session while the member list still names the last term's members
     out = build(session)
     if len(out["people"]) < 120:
         raise SystemExit(f"{session}: only {len(out['people'])} legislators; kept the last contacts")

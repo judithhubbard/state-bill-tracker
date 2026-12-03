@@ -166,3 +166,16 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   19, after the Act) as its latest step: not a download that missed updates, but the paired record keeping the other bill's
   steps. states/twins.py's `left_behind()` drops a companion's steps, votes and passages after the lead's last day once the lead
   has passed both houses.
+- **The members elected in 2026 (2026-12-02):** in office since November 4 (Ala. Const. sec. 46; balance.py's
+  TAKE_OFFICE_EARLY), while the member list (the alaleg.gov API) answers 403. states/al/elected.py, run by hand (it takes
+  xlrd for the .xls files), wrote states/al/elected_2026.json from the Secretary of State's certified precinct results
+  (sos.alabama.gov election-data/2026-11/2026GeneralElectionPrecinctResults.zip, certified November 23; robots.txt bars
+  only admin and search paths): each Senate and House contest's votes summed over the counties, with Senate District 10's
+  official recount (Cherokee and Etowah, November 25) replacing those counties' figures: Jesse Battles (independent) by 67
+  votes over Andrew Jones. Result: Senate 23 R, 11 D, 1 I; House 74 R, 31 D. (states/elected_2026.json, from news
+  reports, had the Senate 24 R, 10 D and SD-10 uncalled: the certified results also give District 16, J. T. Waggoner's
+  seat, to Spencer Stone, a Democrat.) contacts.py's `sitting()` writes contacts_2027.json from it (build_data.py's
+  seated() makes it the members in office): returning members keep their contacts from contacts_2026 (117 of 140), the 23
+  new members a name, district and party (ballot names: "Tim R. Wadsworth"). For the 2027 session's own contacts,
+  `stale()` keeps using the results while the API's members are the last term's. The GitHub job now runs contacts.py
+  even when fetch.py is refused (.github/states.json).

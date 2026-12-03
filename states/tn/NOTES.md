@@ -88,3 +88,10 @@ yet. Record any answer's terms here and in notes/data-requests.md before changin
   87% (95%), regular 70% (88%); Senate consent 97% (97%), local 99% (100%), message 93% (95%), regular 89% (92%), resets
   71% (80%); all 84% (92%). 2023-24: all 82% (86%). Replayed with FLOOR_TODAY=2026-03-30: 153 bills. Lag: the lines
   arrive when LegiScan's copy of the bill is refreshed (legiscan.py's daily allowance), a run or two late.
+- **The members elected in 2026 (checked 2026-12-02): no allowed source.** They took office on election day (Tenn. Const.
+  art. II, sec. 3), but contacts_2025.json (Open States and LegiScan) still names the 114th General Assembly's members, and
+  LegiScan has no 2027 session yet. Tried: capitol.tn.gov and wapp.capitol.tn.gov (robots.txt: `Disallow: /` for all but
+  named search engines); sos.tn.gov, www.sos.tn.gov, elections.tn.gov and www.elections.tn.gov (the Secretary of State's
+  results: CloudFront "Request blocked", 403, even for robots.txt); sos-prod.tnsosgovfiles.com (403); www.tn.gov (403).
+  County election commissions publish their own results (Shelby's PDFs), but no statewide list. Left for the owner:
+  ask the Division of Elections or the General Assembly for access, or wait for Open States or LegiScan's 2027 session.

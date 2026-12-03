@@ -91,7 +91,55 @@ def build(session):
             "leaders": leaders, "assemblyMembers": {}, "kept": []}
 
 
+def sitting(session):
+    """A Legislature's members from December 1 before its session (balance.py's TAKE_OFFICE_EARLY) while the
+    Legislature's lists still name the last one's: every seat's winner from the Secretary of State's official results
+    (fetch.py's election_results(): members/elected_<year>.json), named as the redesigned site's roster names them once
+    it lists the new Legislature (members/roster.json, by seat), and merged with the last contacts (returning members
+    keep their names as the bills spell them, ids, phones, emails and addresses: seated.merge()). New members have a
+    name, seat and party until the members list has them. Written as contacts_<session>.json, which build_data.py's
+    seated() makes the members in office; None without results."""
+    from states import seated
+    try:
+        results = json.load(open(os.path.join(P.DATA, "members", f"elected_{session - 1}.json")))["seats"]
+    except (OSError, ValueError, KeyError):
+        return None
+    try:
+        roster = json.load(open(os.path.join(P.DATA, "members", "roster.json")))
+    except (OSError, ValueError):
+        roster = {}
+    listed = {}
+    if roster.get("year") == session:
+        for m in roster.get("members") or []:
+            sid = f"S:{m['district']}" if m["house"] == "S" else f"H:{m['district']}{m['seat'].lower()}"
+            listed[sid] = m
+    older = [s for s in C.sessions() if s < session]
+    before = {}
+    if older:
+        try:
+            before = json.load(open(os.path.join(P.DATA, f"contacts_{max(older)}.json")))["people"]
+        except (OSError, ValueError, KeyError):
+            pass
+    seats = {}
+    for sid, r in results.items():
+        m = listed.get(sid)
+        name = m["name"] if m and seated.same_person(m["name"], r["name"]) else r["name"]
+        seats[sid] = {"name": name, "party": r["party"], "position": (m or {}).get("post") or None,
+                      "url": (m or {}).get("url") or ("https://legislature.idaho.gov/" +
+                                                      ("senate/senate-membership/" if sid[0] == "S" else "house/house-membership/"))}
+    people = seated.merge(seats, before)
+    for p in people.values():
+        p["dataName"] = C.surname(p["name"]) if p["dataName"] == p["name"] else p["dataName"]
+    return seated.write(os.path.join(P.DATA, f"contacts_{session}.json"), session, people, P.TIMEZONE, {},
+                        "the Secretary of State's official 2026 general election results")
+
+
 def main(session):
+    import balance
+    from datetime import date
+    nxt = max(C.sessions()) + 1
+    if session == max(C.sessions()) and balance.in_office_from("id", nxt) <= date.today():
+        sitting(nxt)  # the next Legislature's members, sitting from December 1, before its first bills
     out = build(session)
     if len(out["people"]) < 90:
         raise SystemExit(f"{session}: only {len(out['people'])} legislators; kept the last contacts")

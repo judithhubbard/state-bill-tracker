@@ -151,3 +151,14 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   delegates to a convention under Article V of the U.S. Constitution), was kept as an amendment and shown going to the voters.
   `NOT_AMENDMENT` now leaves out "Article V Constitutional Convention". Going to the governor isn't a sign: SJR 23 of 2024,
   State Question 834, was "Sent to Governor" and "Returned by Governor (for correction)" on its way to the ballot.
+- **The 61st Legislature's members (2026-12-02):** sworn in November 17-18, 2026 (balance.py's TAKE_OFFICE_EARLY), while
+  Open States and LegiScan still listed the 60th's (and contacts_2027.json, built from them, named the outgoing members).
+  contacts.py's `sitting()` now writes contacts_2027.json with the House from okhouse.gov (no robots.txt): its
+  Representatives page's data (a Next.js page: slug, name, district, party, title "Representative-Elect", leadership) and
+  each new member's page for email, Capitol phone and room (data/ok/house_pages.json, weekly): 75 R and 26 D, 25 new, as
+  the House's own November 17 release and states/elected_2026.json. Returning members keep their LegiScan ids and names
+  (states/seated.py). The Senate stays build()'s (Open States and LegiScan): oksenate.gov and accessible.oksenate.gov
+  answer a Sucuri firewall page, and the State Election Board's results site (results.okelections.us) answers 403;
+  oklahoma.gov's results page only links to it, and its officer roster for 2026 isn't posted (2024's is). Half the Senate
+  held over and no seat changed party, but a senator new in 2026 isn't shown until Open States lists them (check weekly).
+  The leaders: the House's Speaker from okhouse.gov (Kyle Hilbert), the Senate's from P.LEADERS.

@@ -648,6 +648,84 @@ def members():
     return os.path.exists(path)
 
 
+RESULTS = "https://results.voteidaho.gov/results/public/api/elections/id/nov{}/data"
+NEW_PAGES = (("H", "/house/house-membership/"), ("S", "/senate/senate-membership/"))
+
+
+def roster_pages():
+    """The members lists on the Legislature's redesigned site (November 2026: /house/membership/ and /senate/membership/
+    answer 404; the lists moved to /house/house-membership/ and /senate/senate-membership/, which give each member's
+    name, district, House seat, leadership title and page, "legislators/2026-joe-alfieri/", but not their party or
+    contacts). Saved as members/roster.json with the year the pages' addresses name (2026 on December 1, 2026: the new
+    Legislature not listed yet). Weekly, like members()."""
+    folder = os.path.join(DATA, "members")
+    path = os.path.join(folder, "roster.json")
+    last = load(path)
+    if last and last.get("read", "") >= (TODAY - timedelta(days=MEMBER_DAYS)).isoformat():
+        return
+    out = []
+    for house, page_path in NEW_PAGES:
+        page = request(page_path, f"{house} roster", "legislator-info")
+        for b in re.findall(r'<div class="legislator (?:house|senate) stack">(.*?)<div class="legislator-buttons">',
+                            page or "", re.S):
+            link = re.search(r'href="(https://legislature\.idaho\.gov/legislators/(\d{4})-[^"]+)"', b)
+            name = re.search(r'class="gold"[^>]*>(.*?)</a>', b, re.S)
+            district = re.search(r"<p>\s*District (\d+)\s*</p>", b)
+            seat = re.search(r"Seat ([AB])\b", b)
+            post = re.search(r'legislator-leadership-title">(.*?)</p>', b, re.S)
+            if link and name and district:
+                out.append({"house": house, "name": re.sub(r"\s+", " ", text(name.group(1))).strip(),
+                            "district": int(district.group(1)), "seat": seat.group(1) if house == "H" and seat else "",
+                            "post": text(post.group(1)).strip() if post else "", "url": link.group(1),
+                            "year": int(link.group(2))})
+    if sum(m["house"] == "H" for m in out) >= 65 and sum(m["house"] == "S" for m in out) >= 33:
+        save({"read": TODAY.isoformat(), "year": max(m["year"] for m in out), "members": out}, path)
+        print(f"roster: {len(out)} members, year {max(m['year'] for m in out)}", flush=True)
+    else:
+        print(f"roster: {len(out)} members read; kept the last copy", flush=True)
+
+
+def election_results():
+    """The legislators elected in November of an even year, from the Secretary of State's official results (results.
+    voteidaho.gov, the public results site's own data address; no robots.txt): every Senate and House seat's winner,
+    party and votes, as members/elected_<year>.json, read weekly from the November election to January 31. Idaho's
+    members take office December 1 (balance.py's TAKE_OFFICE_EARLY), before the new Legislature is on its own lists:
+    contacts.py's sitting() names them from this."""
+    year = TODAY.year if TODAY.month >= 11 else TODAY.year - 1
+    if year % 2 or not (TODAY.month >= 11 or TODAY.month == 1):
+        return
+    path = os.path.join(DATA, "members", f"elected_{year}.json")
+    last = load(path)
+    if last and last.get("read", "") >= (TODAY - timedelta(days=MEMBER_DAYS)).isoformat():
+        return
+    try:
+        req = urllib.request.Request(RESULTS.format(year), headers={"User-Agent": AGENT})
+        with urllib.request.urlopen(req, timeout=120) as r:
+            data = json.loads(r.read())
+    except Exception as e:
+        print(f"election results: {type(e).__name__}: {e}; kept the last copy", flush=True)
+        return
+    seats = {}
+    for item in data.get("ballotItems") or []:
+        title = ((item.get("name") or [{}])[0]).get("text") or ""
+        m = re.match(r"State (Senator|Representative) District (\d+)(?: Seat ([AB]))?$", title)
+        opts = [o for o in ((item.get("summaryResults") or {}).get("ballotOptions") or []) if not o.get("isWriteIn")]
+        if not m or not opts:
+            continue
+        opts.sort(key=lambda o: -(o.get("voteCount") or 0))
+        w = opts[0]
+        sid = f"S:{m.group(2)}" if m.group(1) == "Senator" else f"H:{m.group(2)}{(m.group(3) or '').lower()}"
+        seats[sid] = {"name": ((w.get("name") or [{}])[0]).get("text") or "",
+                      "party": (w.get("party") or {}).get("abbreviation") or "", "votes": w.get("voteCount"),
+                      "runnerUp": opts[1].get("voteCount") if len(opts) > 1 else None}
+    official = bool((data.get("election") or {}).get("isOfficialResults"))
+    if len(seats) == 105:
+        save({"read": TODAY.isoformat(), "official": official, "source": RESULTS.format(year), "seats": seats}, path)
+        print(f"election results {year}: {len(seats)} seats ({'official' if official else 'unofficial'})", flush=True)
+    else:
+        print(f"election results {year}: {len(seats)} seats read; kept the last copy", flush=True)
+
+
 def begun(year):
     """Whether a year's session has convened (the second Monday of January)."""
     return TODAY >= date(year, 1, 1 + (0 - date(year, 1, 1).weekday()) % 7 + 7)
@@ -687,6 +765,13 @@ def main():
     try:
         if not ONLY:
             members()
+            for step in (roster_pages, election_results):
+                try:
+                    step()
+                except Refused:
+                    raise
+                except Exception as e:  # never holds the bills back
+                    print(f"{step.__name__}: failed ({type(e).__name__}: {e})", flush=True)
             try:
                 agendas()
             except Refused:

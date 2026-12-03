@@ -190,3 +190,14 @@ Record any answer in notes/data-requests.md.
   (99.5%) of 2,515. Only third and final readings have notices (about 73-79% of Senate passages, 40-52% of House ones).
   Replayed with FLOOR_TODAY=2026-03-03: 11 bills. From 2027, capitol.py's status pages must carry the same lines (check in
   January 2027); the Order of the Day (data.capitol.hawaii.gov) isn't read.
+- **The 34th Legislature's members (2026-12-02):** in office since election day (Haw. Const. art. III, sec. 4; balance.py's
+  TAKE_OFFICE_EARLY), while Open States' people file still lists the 33rd's. contacts.py's `sitting()` writes
+  contacts_2027.json (build_data.py's seated() makes it the members in office): each seat filled in 2026 from the Office
+  of Elections' result files (elections.hawaii.gov/wp-content/results/2026 General/summary.txt and 2026 Primary/; robots.txt
+  bars only calendars; data/hi/elected_2026.json, weekly): the general election's winner, and for a seat with no general
+  contest the primary's (one candidate left after the primary is elected: 20 House and 9 Senate seats); the 10 Senate
+  seats not up keep their holdover senators from contacts_2025. Names, emails and phones from the PAR's 2027 directory
+  (all 76 matched by surname, then first name). 44 D, 6 R, 1 G in the House; 22 D, 3 R in the Senate: Brenton Awa (S:23)
+  is still a Republican here (he left the party November 6, per Hawaii Public Radio; no official list read here gives
+  party). House District 43's Republican primary tied (842 each); both were on the general ballot without a party and
+  Kanani Souza won: his party is the primary's.

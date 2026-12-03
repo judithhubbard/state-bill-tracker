@@ -1,0 +1,847 @@
+{
+ "_about": "Winners of Alabama's 35 Senate and 105 House seats, November 3, 2026, from the Secretary of State's certified precinct results (states/al/elected.py).",
+ "source": "https://www.sos.alabama.gov/sites/default/files/election-data/2026-11/2026GeneralElectionPrecinctResults.zip",
+ "certified": "2026-11-23",
+ "seats": {
+  "H:1": {
+   "name": "Maurice McCaney",
+   "party": "REP",
+   "votes": 10500,
+   "runnerUp": null
+  },
+  "H:2": {
+   "name": "Ben Harrison",
+   "party": "REP",
+   "votes": 12784,
+   "runnerUp": 4724
+  },
+  "H:3": {
+   "name": "Kerry Bubba Underwood",
+   "party": "REP",
+   "votes": 8546,
+   "runnerUp": null
+  },
+  "H:4": {
+   "name": "Parker Duncan Moore",
+   "party": "REP",
+   "votes": 11064,
+   "runnerUp": 7594
+  },
+  "H:5": {
+   "name": "Danny F. Crawford",
+   "party": "REP",
+   "votes": 12668,
+   "runnerUp": 7434
+  },
+  "H:6": {
+   "name": "Andy Whitt",
+   "party": "REP",
+   "votes": 12484,
+   "runnerUp": null
+  },
+  "H:7": {
+   "name": "Ernie Yarbrough",
+   "party": "REP",
+   "votes": 8283,
+   "runnerUp": 2161
+  },
+  "H:8": {
+   "name": "Patrick Johnson",
+   "party": "REP",
+   "votes": 6630,
+   "runnerUp": 6028
+  },
+  "H:9": {
+   "name": "Scott Stadthagen",
+   "party": "REP",
+   "votes": 11218,
+   "runnerUp": null
+  },
+  "H:10": {
+   "name": "Marilyn Lands",
+   "party": "DEM",
+   "votes": 12372,
+   "runnerUp": 8165
+  },
+  "H:11": {
+   "name": "Heath Allbright",
+   "party": "REP",
+   "votes": 12429,
+   "runnerUp": null
+  },
+  "H:12": {
+   "name": "Cindy Myrex",
+   "party": "REP",
+   "votes": 12288,
+   "runnerUp": null
+  },
+  "H:13": {
+   "name": "Mike Elliott",
+   "party": "REP",
+   "votes": 11572,
+   "runnerUp": null
+  },
+  "H:14": {
+   "name": "Tim R. Wadsworth",
+   "party": "REP",
+   "votes": 12751,
+   "runnerUp": null
+  },
+  "H:15": {
+   "name": "Nell Brown",
+   "party": "DEM",
+   "votes": 11071,
+   "runnerUp": 10527
+  },
+  "H:16": {
+   "name": "Bryan Brinyark",
+   "party": "REP",
+   "votes": 12587,
+   "runnerUp": 2598
+  },
+  "H:17": {
+   "name": "Phil Segraves",
+   "party": "REP",
+   "votes": 12152,
+   "runnerUp": null
+  },
+  "H:18": {
+   "name": "Jamie Kiel",
+   "party": "REP",
+   "votes": 10217,
+   "runnerUp": null
+  },
+  "H:19": {
+   "name": "Laura Hall",
+   "party": "DEM",
+   "votes": 14530,
+   "runnerUp": 4126
+  },
+  "H:20": {
+   "name": "James Lomax",
+   "party": "REP",
+   "votes": 13433,
+   "runnerUp": 10201
+  },
+  "H:21": {
+   "name": "Rex Reynolds",
+   "party": "REP",
+   "votes": 12508,
+   "runnerUp": 11854
+  },
+  "H:22": {
+   "name": "Ritchie Whorton",
+   "party": "REP",
+   "votes": 14891,
+   "runnerUp": null
+  },
+  "H:23": {
+   "name": "Mike Kirkland",
+   "party": "REP",
+   "votes": 10855,
+   "runnerUp": null
+  },
+  "H:24": {
+   "name": "Nathaniel Ledbetter",
+   "party": "REP",
+   "votes": 11042,
+   "runnerUp": null
+  },
+  "H:25": {
+   "name": "Allison T Montgomery",
+   "party": "DEM",
+   "votes": 12505,
+   "runnerUp": 10949
+  },
+  "H:26": {
+   "name": "Brock Colvin",
+   "party": "REP",
+   "votes": 8366,
+   "runnerUp": null
+  },
+  "H:27": {
+   "name": "Jeana Ross",
+   "party": "REP",
+   "votes": 13499,
+   "runnerUp": null
+  },
+  "H:28": {
+   "name": "Mack N Butler",
+   "party": "REP",
+   "votes": 6588,
+   "runnerUp": 6301
+  },
+  "H:29": {
+   "name": "Mark A. Gidley",
+   "party": "REP",
+   "votes": 12386,
+   "runnerUp": null
+  },
+  "H:30": {
+   "name": "Craig Lipscomb",
+   "party": "REP",
+   "votes": 12553,
+   "runnerUp": null
+  },
+  "H:31": {
+   "name": "Troy B. Stubbs",
+   "party": "REP",
+   "votes": 11789,
+   "runnerUp": null
+  },
+  "H:32": {
+   "name": "Debra D Foster",
+   "party": "DEM",
+   "votes": 8150,
+   "runnerUp": 3882
+  },
+  "H:33": {
+   "name": "Ben Robbins",
+   "party": "REP",
+   "votes": 9162,
+   "runnerUp": null
+  },
+  "H:34": {
+   "name": "David Standridge",
+   "party": "REP",
+   "votes": 12143,
+   "runnerUp": null
+  },
+  "H:35": {
+   "name": "Steve Hurst",
+   "party": "REP",
+   "votes": 9584,
+   "runnerUp": 2010
+  },
+  "H:36": {
+   "name": "Randy Wood",
+   "party": "REP",
+   "votes": 11908,
+   "runnerUp": null
+  },
+  "H:37": {
+   "name": "Jeff Monroe",
+   "party": "REP",
+   "votes": 12026,
+   "runnerUp": 6046
+  },
+  "H:38": {
+   "name": "Kristin Nelson",
+   "party": "REP",
+   "votes": 9423,
+   "runnerUp": 5342
+  },
+  "H:39": {
+   "name": "Ginny Shaver",
+   "party": "REP",
+   "votes": 11301,
+   "runnerUp": null
+  },
+  "H:40": {
+   "name": "Chad Robertson",
+   "party": "REP",
+   "votes": 9669,
+   "runnerUp": 3811
+  },
+  "H:41": {
+   "name": "Corley Ellis",
+   "party": "REP",
+   "votes": 11665,
+   "runnerUp": 7099
+  },
+  "H:42": {
+   "name": "Van Smith",
+   "party": "REP",
+   "votes": 12394,
+   "runnerUp": null
+  },
+  "H:43": {
+   "name": "Arnold Mooney",
+   "party": "REP",
+   "votes": 12551,
+   "runnerUp": 7474
+  },
+  "H:44": {
+   "name": "Danny Garrett",
+   "party": "REP",
+   "votes": 11213,
+   "runnerUp": null
+  },
+  "H:45": {
+   "name": "Susan Dubose",
+   "party": "REP",
+   "votes": 11833,
+   "runnerUp": 6823
+  },
+  "H:46": {
+   "name": "David L. Faulkner",
+   "party": "REP",
+   "votes": 12434,
+   "runnerUp": null
+  },
+  "H:47": {
+   "name": "Mike Shaw",
+   "party": "REP",
+   "votes": 8274,
+   "runnerUp": 7901
+  },
+  "H:48": {
+   "name": "Lloyd Peeples",
+   "party": "REP",
+   "votes": 13443,
+   "runnerUp": null
+  },
+  "H:49": {
+   "name": "Russell Bedsole",
+   "party": "REP",
+   "votes": 10760,
+   "runnerUp": null
+  },
+  "H:50": {
+   "name": "Bill Morris",
+   "party": "REP",
+   "votes": 11814,
+   "runnerUp": 5240
+  },
+  "H:51": {
+   "name": "Allen Treadaway",
+   "party": "REP",
+   "votes": 12705,
+   "runnerUp": null
+  },
+  "H:52": {
+   "name": "Gigi Hayes",
+   "party": "DEM",
+   "votes": 13395,
+   "runnerUp": null
+  },
+  "H:53": {
+   "name": "Anthony Daniels",
+   "party": "DEM",
+   "votes": 9899,
+   "runnerUp": null
+  },
+  "H:54": {
+   "name": "Neil Rafferty",
+   "party": "DEM",
+   "votes": 13771,
+   "runnerUp": null
+  },
+  "H:55": {
+   "name": "Travis Hendrix",
+   "party": "DEM",
+   "votes": 14209,
+   "runnerUp": null
+  },
+  "H:56": {
+   "name": "Ontario J Tillman",
+   "party": "DEM",
+   "votes": 13278,
+   "runnerUp": null
+  },
+  "H:57": {
+   "name": "Patrick Sellers",
+   "party": "DEM",
+   "votes": 13649,
+   "runnerUp": null
+  },
+  "H:58": {
+   "name": "Rolanda Hollis",
+   "party": "DEM",
+   "votes": 13304,
+   "runnerUp": null
+  },
+  "H:59": {
+   "name": "Mary Moore",
+   "party": "DEM",
+   "votes": 12724,
+   "runnerUp": null
+  },
+  "H:60": {
+   "name": "Alicia Escott Lumpkin",
+   "party": "DEM",
+   "votes": 13983,
+   "runnerUp": null
+  },
+  "H:61": {
+   "name": "Ron Bolton",
+   "party": "REP",
+   "votes": 10648,
+   "runnerUp": null
+  },
+  "H:62": {
+   "name": "Bill Lamb",
+   "party": "REP",
+   "votes": 8998,
+   "runnerUp": null
+  },
+  "H:63": {
+   "name": "Norman Crow",
+   "party": "REP",
+   "votes": 5264,
+   "runnerUp": 4452
+  },
+  "H:64": {
+   "name": "Donna Givens",
+   "party": "REP",
+   "votes": 12477,
+   "runnerUp": null
+  },
+  "H:65": {
+   "name": "John Knapp",
+   "party": "REP",
+   "votes": 9189,
+   "runnerUp": 6385
+  },
+  "H:66": {
+   "name": "Alan Baker",
+   "party": "REP",
+   "votes": 11220,
+   "runnerUp": null
+  },
+  "H:67": {
+   "name": "Prince Chestnut",
+   "party": "DEM",
+   "votes": 13485,
+   "runnerUp": null
+  },
+  "H:68": {
+   "name": "Thomas E \"Action\" Jackson",
+   "party": "DEM",
+   "votes": 11962,
+   "runnerUp": 8352
+  },
+  "H:69": {
+   "name": "Kelvin J Lawrence",
+   "party": "DEM",
+   "votes": 12170,
+   "runnerUp": 6974
+  },
+  "H:70": {
+   "name": "Christopher John England",
+   "party": "DEM",
+   "votes": 9985,
+   "runnerUp": 2272
+  },
+  "H:71": {
+   "name": "Artis \"A.J.\" McCampbell",
+   "party": "DEM",
+   "votes": 7697,
+   "runnerUp": 3625
+  },
+  "H:72": {
+   "name": "Curtis L Travis",
+   "party": "DEM",
+   "votes": 13047,
+   "runnerUp": null
+  },
+  "H:73": {
+   "name": "Kenneth Paschal",
+   "party": "REP",
+   "votes": 10556,
+   "runnerUp": null
+  },
+  "H:74": {
+   "name": "Jasmyne Crimiel",
+   "party": "DEM",
+   "votes": 12271,
+   "runnerUp": 4319
+  },
+  "H:75": {
+   "name": "Reed Ingram",
+   "party": "REP",
+   "votes": 11888,
+   "runnerUp": 9044
+  },
+  "H:76": {
+   "name": "Patrice \"Penni\" McClammy",
+   "party": "DEM",
+   "votes": 13676,
+   "runnerUp": null
+  },
+  "H:77": {
+   "name": "Tashina Morris",
+   "party": "DEM",
+   "votes": 11109,
+   "runnerUp": null
+  },
+  "H:78": {
+   "name": "Kenyatte Hassell",
+   "party": "DEM",
+   "votes": 12036,
+   "runnerUp": null
+  },
+  "H:79": {
+   "name": "Joe Lovvorn",
+   "party": "REP",
+   "votes": 9247,
+   "runnerUp": null
+  },
+  "H:80": {
+   "name": "Chris Blackshear",
+   "party": "REP",
+   "votes": 7740,
+   "runnerUp": 5093
+  },
+  "H:81": {
+   "name": "Ed Oliver",
+   "party": "REP",
+   "votes": 12139,
+   "runnerUp": null
+  },
+  "H:82": {
+   "name": "Pebblin W. Warren",
+   "party": "DEM",
+   "votes": 8991,
+   "runnerUp": 2730
+  },
+  "H:83": {
+   "name": "Jeremy A. Gray",
+   "party": "DEM",
+   "votes": 9910,
+   "runnerUp": null
+  },
+  "H:84": {
+   "name": "Berry Forte",
+   "party": "DEM",
+   "votes": 10423,
+   "runnerUp": null
+  },
+  "H:85": {
+   "name": "Rick Rehm",
+   "party": "REP",
+   "votes": 7523,
+   "runnerUp": 6143
+  },
+  "H:86": {
+   "name": "Paul Lee",
+   "party": "REP",
+   "votes": 10912,
+   "runnerUp": null
+  },
+  "H:87": {
+   "name": "Jeff Sorrells",
+   "party": "REP",
+   "votes": 14000,
+   "runnerUp": null
+  },
+  "H:88": {
+   "name": "Jerry Starnes",
+   "party": "REP",
+   "votes": 10423,
+   "runnerUp": null
+  },
+  "H:89": {
+   "name": "Marcus B. Paramore",
+   "party": "REP",
+   "votes": 8349,
+   "runnerUp": null
+  },
+  "H:90": {
+   "name": "Chris Sells",
+   "party": "REP",
+   "votes": 11172,
+   "runnerUp": null
+  },
+  "H:91": {
+   "name": "Jody Linton",
+   "party": "REP",
+   "votes": 10427,
+   "runnerUp": null
+  },
+  "H:92": {
+   "name": "Matthew Hammett",
+   "party": "REP",
+   "votes": 11206,
+   "runnerUp": null
+  },
+  "H:93": {
+   "name": "Steve Clouse",
+   "party": "REP",
+   "votes": 10274,
+   "runnerUp": null
+  },
+  "H:94": {
+   "name": "Jennifer Fidler",
+   "party": "REP",
+   "votes": 15675,
+   "runnerUp": null
+  },
+  "H:95": {
+   "name": "Frances Holk-Jones",
+   "party": "REP",
+   "votes": 15884,
+   "runnerUp": null
+  },
+  "H:96": {
+   "name": "Danielle Duggar",
+   "party": "REP",
+   "votes": 11510,
+   "runnerUp": 6436
+  },
+  "H:97": {
+   "name": "Adline C. Clarke",
+   "party": "DEM",
+   "votes": 10319,
+   "runnerUp": null
+  },
+  "H:98": {
+   "name": "Napoleon Bracy, Jr.",
+   "party": "DEM",
+   "votes": 10178,
+   "runnerUp": null
+  },
+  "H:99": {
+   "name": "Sam Jones",
+   "party": "DEM",
+   "votes": 11814,
+   "runnerUp": 3949
+  },
+  "H:100": {
+   "name": "Mark Shirey",
+   "party": "REP",
+   "votes": 10428,
+   "runnerUp": null
+  },
+  "H:101": {
+   "name": "Chris Pringle",
+   "party": "REP",
+   "votes": 8171,
+   "runnerUp": 5726
+  },
+  "H:102": {
+   "name": "Shane Stringer",
+   "party": "REP",
+   "votes": 10318,
+   "runnerUp": null
+  },
+  "H:103": {
+   "name": "Barbara Drummond",
+   "party": "DEM",
+   "votes": 9065,
+   "runnerUp": null
+  },
+  "H:104": {
+   "name": "Margie Wilcox",
+   "party": "REP",
+   "votes": 8999,
+   "runnerUp": null
+  },
+  "H:105": {
+   "name": "Chip Brown",
+   "party": "REP",
+   "votes": 10762,
+   "runnerUp": null
+  },
+  "S:1": {
+   "name": "Tim Melson",
+   "party": "REP",
+   "votes": 36690,
+   "runnerUp": null
+  },
+  "S:2": {
+   "name": "Rudolph Valentino Drake",
+   "party": "DEM",
+   "votes": 34733,
+   "runnerUp": 27177
+  },
+  "S:3": {
+   "name": "Arthur Orr",
+   "party": "REP",
+   "votes": 30711,
+   "runnerUp": 19479
+  },
+  "S:4": {
+   "name": "Garlan Gudger",
+   "party": "REP",
+   "votes": 36715,
+   "runnerUp": null
+  },
+  "S:5": {
+   "name": "Matt Woods",
+   "party": "REP",
+   "votes": 36015,
+   "runnerUp": null
+  },
+  "S:6": {
+   "name": "Larry Stutts",
+   "party": "REP",
+   "votes": 27365,
+   "runnerUp": 16104
+  },
+  "S:7": {
+   "name": "Jared Sluss",
+   "party": "DEM",
+   "votes": 30394,
+   "runnerUp": 29748
+  },
+  "S:8": {
+   "name": "Steve Livingston",
+   "party": "REP",
+   "votes": 32208,
+   "runnerUp": 16574
+  },
+  "S:9": {
+   "name": "Wes Kitchens",
+   "party": "REP",
+   "votes": 33480,
+   "runnerUp": null
+  },
+  "S:10": {
+   "name": "Jesse Battles",
+   "party": "IND",
+   "votes": 20400,
+   "runnerUp": 20333
+  },
+  "S:11": {
+   "name": "Lance Bell",
+   "party": "REP",
+   "votes": 31282,
+   "runnerUp": 16973
+  },
+  "S:12": {
+   "name": "Keith Kelley",
+   "party": "REP",
+   "votes": 28032,
+   "runnerUp": null
+  },
+  "S:13": {
+   "name": "Randy Price",
+   "party": "REP",
+   "votes": 30629,
+   "runnerUp": 16263
+  },
+  "S:14": {
+   "name": "April Weaver",
+   "party": "REP",
+   "votes": 28405,
+   "runnerUp": 18590
+  },
+  "S:15": {
+   "name": "Scott Ortis",
+   "party": "REP",
+   "votes": 38430,
+   "runnerUp": null
+  },
+  "S:16": {
+   "name": "Spencer Stone",
+   "party": "DEM",
+   "votes": 25172,
+   "runnerUp": 19239
+  },
+  "S:17": {
+   "name": "Shay Shelnutt",
+   "party": "REP",
+   "votes": 37548,
+   "runnerUp": null
+  },
+  "S:18": {
+   "name": "Rodger M. Smitherman",
+   "party": "DEM",
+   "votes": 39708,
+   "runnerUp": null
+  },
+  "S:19": {
+   "name": "Merika Coleman",
+   "party": "DEM",
+   "votes": 39018,
+   "runnerUp": null
+  },
+  "S:20": {
+   "name": "Linda Coleman-Madison",
+   "party": "DEM",
+   "votes": 41443,
+   "runnerUp": null
+  },
+  "S:21": {
+   "name": "Gerald Allen",
+   "party": "REP",
+   "votes": 19201,
+   "runnerUp": 13060
+  },
+  "S:22": {
+   "name": "Terry L. Waters",
+   "party": "REP",
+   "votes": 30344,
+   "runnerUp": 11438
+  },
+  "S:23": {
+   "name": "Robert Stewart",
+   "party": "DEM",
+   "votes": 34706,
+   "runnerUp": 20920
+  },
+  "S:24": {
+   "name": "Bobby Singleton",
+   "party": "DEM",
+   "votes": 36401,
+   "runnerUp": null
+  },
+  "S:25": {
+   "name": "Will Barfoot",
+   "party": "REP",
+   "votes": 32457,
+   "runnerUp": 25195
+  },
+  "S:26": {
+   "name": "Kirk Hatcher",
+   "party": "DEM",
+   "votes": 40641,
+   "runnerUp": null
+  },
+  "S:27": {
+   "name": "Jay Hovey",
+   "party": "REP",
+   "votes": 30375,
+   "runnerUp": null
+  },
+  "S:28": {
+   "name": "Billy Beasley",
+   "party": "DEM",
+   "votes": 26678,
+   "runnerUp": 15703
+  },
+  "S:29": {
+   "name": "Donnie Chesteen",
+   "party": "REP",
+   "votes": 34629,
+   "runnerUp": null
+  },
+  "S:30": {
+   "name": "Clyde Chambliss, Jr.",
+   "party": "REP",
+   "votes": 29510,
+   "runnerUp": null
+  },
+  "S:31": {
+   "name": "Josh Carnley",
+   "party": "REP",
+   "votes": 30854,
+   "runnerUp": null
+  },
+  "S:32": {
+   "name": "Chris Elliott",
+   "party": "REP",
+   "votes": 42098,
+   "runnerUp": 17209
+  },
+  "S:33": {
+   "name": "Vivian Davis Figures",
+   "party": "DEM",
+   "votes": 33635,
+   "runnerUp": null
+  },
+  "S:34": {
+   "name": "Rusty Glover",
+   "party": "REP",
+   "votes": 26969,
+   "runnerUp": null
+  },
+  "S:35": {
+   "name": "David Sessions",
+   "party": "REP",
+   "votes": 28065,
+   "runnerUp": null
+  }
+ }
+}

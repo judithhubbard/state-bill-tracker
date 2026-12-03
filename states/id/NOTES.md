@@ -133,6 +133,16 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   original appropriation and its trailer, both laws; H 206 / S 1159 of 2025, S 1159 amending H 206), so nothing is paired.
 - **The members elected in 2026 (2026-12-02):** they took office December 1 (Idaho Const. art. III, sec. 3), but
   /house/membership/ and /senate/membership/ answer 404 on GitHub's runs since mid-November ("H members: unreadable; kept
-  the last copy"; the copy is of 2026-11-16, the 2025-26 members) and 518 from the owner's computer: the pages have
-  probably moved for the new Legislature. Until the members list is read again, the site names the 2025-26 members
-  (notes/todo.md).
+  the last copy"; the copy is of 2026-11-16, the 2025-26 members) and 518 from the owner's computer. **Found 2026-12-02:**
+  the site was redesigned (the Internet Archive's copies): the lists are now /house/house-membership/ and
+  /senate/senate-membership/, a card per member (name, district, seat, leadership title, a page "legislators/2026-joe-
+  alfieri/"; no party or contacts), and on December 1 they still listed the 2025-26 members (61-9 in the House).
+  fetch.py's `roster_pages()` reads them weekly into members/roster.json with the year their pages name;
+  `election_results()` reads the Secretary of State's official results (results.voteidaho.gov's own data address,
+  /results/public/api/elections/id/nov2026/data; no robots.txt; "isOfficialResults": true, published 2026-11-23) into
+  members/elected_2026.json: all 105 seats' winners and parties, 28-7 and 56-14 (as states/elected_2026.json). contacts.py's
+  `sitting()` writes contacts_2027.json from them (build_data.py's seated() makes it the members in office): the roster's
+  names once it lists 2027, returning members' name, id, phones, email and address from contacts_2026 (states/seated.py's
+  `merge()`; 88 of 105), the 17 new members a name, seat and party only. members() still reads the old addresses (the
+  2026 contacts and committees); point it at the new pages once a member page's format is seen (they couldn't be read
+  from here).

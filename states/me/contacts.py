@@ -109,7 +109,176 @@ def build(session):
             "leaders": leaders, "assemblyMembers": {}, "kept": []}
 
 
+HOUSE_CSV = "https://legislature.maine.gov/house/Home/ExportActiveMembers?format=csv"
+HOUSE_LIST = "https://legislature.maine.gov/house/MemberProfiles/List?sort=district"
+SENATOR_PAGE = "https://legislature.maine.gov/District{}"
+FIND_SENATOR = "https://legislature.maine.gov/senate-home-page/find-your-state-senator"
+EMAIL_LIST = "https://legislature.maine.gov/uploads/visual_edit/senator-email-list-1.xlsx"
+
+
+def official():
+    """The members sitting now from the Legislature's own lists (legislature.maine.gov; its robots.txt bars only
+    LawMakerWeb and the bill search): the House's "active members" export (name, party, district, email, phone,
+    leadership post), and the Senate as senators() places its email list in districts. {sid: {name, party, email,
+    phone, phones, url, position}}, or {} when the House or most of the Senate can't be read. (Read for the 133rd Legislature, sworn in December 2, 2026, while Open States and LegiScan still
+    listed the 132nd's members.)"""
+    seats = {}
+    body = get(HOUSE_CSV)
+    rows = list(csv.DictReader(body.decode("utf-8-sig", "replace").splitlines())) if body else []
+    listing = (get(HOUSE_LIST) or b"").decode("utf-8", "replace")
+    pages = {name_key(L.text(m.group(2))): m.group(1) for m in re.finditer(
+        r'href="(/house/MemberProfiles/Details/\d+)">\s*([^<]+?)\s*</a>', listing)}
+    for r in rows:
+        if not (r.get("District") or "").strip().isdigit():
+            continue
+        tel = phone(r.get("Phone"))
+        name = L.text(r["Name"])
+        page = pages.get(name_key(name))
+        seats[f"H:{int(r['District'])}"] = {
+            "name": name, "party": L.text(r.get("Party")), "email": L.text(r.get("Email")) or None, "phone": tel,
+            "phones": [["Phone", tel]] if tel else [], "position": L.text(r.get("Position")) or None,
+            "url": f"https://legislature.maine.gov{page}" if page else None}
+    if len(seats) < 145:
+        print(f"House members: only {len(seats)} read; not used")
+        return {}
+    seats.update(senators())
+    if sum(1 for s in seats if s[0] == "S") < 30:
+        print(f"Senate members: only {sum(1 for s in seats if s[0] == 'S')} placed; not used")
+        return {}
+    return seats
+
+
+def email_roster():
+    """The Senate's "Senator Email List" (an .xlsx linked from /senate/senators/9536, kept current: the 133rd's 35
+    senators on December 2, 2026, while its district pages and municipality list were still partly the 132nd's): one
+    address each, "Lucien.Daigle@legislature.maine.gov"."""
+    import io, zipfile
+    body = get(EMAIL_LIST)
+    try:
+        z = zipfile.ZipFile(io.BytesIO(body))
+        strings = [re.sub(r"<[^>]+>", "", x) for x in
+                   re.findall(r"<si>(.*?)</si>", z.read("xl/sharedStrings.xml").decode("utf-8", "replace"), re.S)]
+    except Exception:
+        return []
+    return sorted({x.strip() for x in strings if re.fullmatch(r"\s*[\w.'-]+@legislature\.maine\.gov\s*", x)})
+
+
+def on_roster(name, roster):
+    """The roster address of a senator's name: the same last name (spaces and hyphens dropped: "Rachel.TalbotRoss"; the
+    list's typos are in last names too: "Sophie.Warrn"), and the first initial when two share it ("Billy Bob
+    Faulkingham" is "William.Faulkingham"), else None."""
+    words = [w for w in re.sub(r"[^a-z\s-]", "", L.text(name).lower()).replace("-", " ").split()
+             if w not in ("jr", "sr", "ii", "iii", "iv") and len(w) > 1]
+    if len(words) < 2:
+        return None
+    hits = []
+    for e in roster:
+        first, _, last = e.split("@")[0].lower().partition(".")
+        if last and (last == words[-1] or last == "".join(words[1:])):
+            hits.append((e, any(w[0] == first[:1] for w in words[:-1])))
+    if len(hits) > 1:
+        hits = [h for h in hits if h[1]]
+    return hits[0][0] if len(hits) == 1 else None
+
+
+def senators():
+    """Who sits in each Senate district: of the names the district's page (/District1 ... /District35) and the
+    municipality list ("Find your State Senator") give it, the one on the Senate's email roster (email_roster()). A
+    district whose page and list name no one on the roster is left out until one does."""
+    roster = email_roster()
+    if len(roster) < 34:
+        print(f"Senate email list: {len(roster)} addresses; not used")
+        return {}
+    found = {}  # district -> [(name, party, the district page's details)]
+    find = (get(FIND_SENATOR) or b"").decode("utf-8", "replace").split('id="content"', 1)[-1]
+    find = re.sub(r"\s+", " ", L.text(re.sub(r"<[^>]+>", " ", find)).replace("\xa0", " "))
+    for m in re.finditer(r"Senate District (\d+)\s*-\s*([^()]+?)\s*\(([DRI])\s*-\s*[A-Za-z]+\)", find):
+        found.setdefault(int(m.group(1)), []).append((m.group(2).strip(), m.group(3), {}))
+    for d in range(1, 36):
+        page = (get(SENATOR_PAGE.format(d)) or b"").decode("utf-8", "replace")
+        time.sleep(1)
+        head = re.search(r"<h1>\s*Sen\.\s*(.+?)\s*\(([DRI])-[^)]*\)\s*</h1>", page)
+        if not head:
+            continue
+        body = re.sub(r"\s+", " ", L.text(re.sub(r"<[^>]+>", " ", page.split('id="content"', 1)[-1])))
+        email = re.search(r"[\w.'-]+@legislature\.maine\.gov", body)
+        phones = []
+        for label, num in re.findall(r"(Home|Cell|Business|State House|Office)\s*:\s*(\(?\d{3}\)?[\s.-]*\d{3}-\d{4})", body):
+            tel = phone(num)
+            if tel and tel not in [p[1] for p in phones]:
+                phones.append(["Senate caucus office" if tel in CAUCUS else label, tel])
+        phones.sort(key=lambda p: p[1] in CAUCUS)  # the member's own line first
+        details = {"email": email.group(0) if email else None, "phone": phones[0][1] if phones else None,
+                   "phones": phones}
+        found.setdefault(d, []).insert(0, (re.sub(r"\s+", " ", L.text(head.group(1))), head.group(2), details))
+    seats, used = {}, set()
+    # A district's own page first (its heading names one senator), then the municipality list's names, the most
+    # frequent first (a town listed under the wrong district names someone once).
+    heads = {d: c[0] for d, c in found.items() if c and c[0][2]}
+    used = {on_roster(h[0], roster) for h in heads.values()} - {None}
+    for d in range(1, 36):
+        from collections import Counter
+        rest = Counter((n, p) for n, p, det in found.get(d, []) if not det)
+        cands = ([heads[d]] if d in heads else []) + [(n, p, {}) for (n, p), _ in rest.most_common()]
+        hit = next(((n, p, det) for n, p, det in cands if on_roster(n, roster)
+                    and (det or on_roster(n, roster) not in used)), None)
+        if hit and not hit[2]:
+            used.add(on_roster(hit[0], roster))
+        if not hit:
+            print(f"Senate District {d}: no name its page or the municipality list gives is on the email roster; left out")
+            continue
+        n, p, det = hit
+        e = on_roster(n, roster)
+        seats[f"S:{d}"] = {"name": n, "party": p, "email": det.get("email") or e, "phone": det.get("phone"),
+                           "phones": det.get("phones") or [], "office": OFFICE, "url": SENATOR_PAGE.format(d)}
+    placed = {on_roster(s["name"], roster) for s in seats.values()}
+    left = [e for e in roster if e not in placed]
+    if left:
+        print(f"Senate email list: {len(left)} not yet placed in a district ({', '.join(left)})")
+    return seats
+
+
+def sitting(session):
+    """The next Legislature's members once they're sworn in (balance.py's TAKE_OFFICE_EARLY: the first Wednesday of
+    December), from the Legislature's own lists, merged with the last contacts file (returning members keep their names
+    as the bills spell them, LegiScan ids and phones): contacts_<session>.json, which build_data.py's seated() makes the
+    members in office. Written each run until the session's own LegiScan people list them (then build() takes over)."""
+    from states import seated
+    seats = official()
+    if not seats:
+        return None
+    older = sorted(int(m.group(1)) for f in os.listdir(P.DATA) if (m := re.fullmatch(r"contacts_(\d{4})\.json", f))
+                   and int(m.group(1)) < session)
+    before = seated.load_people(os.path.join(P.DATA, f"contacts_{older[-1]}.json")) if older else {}
+    people = seated.merge(seats, before)
+    folder = L.folders(P.DATA).get(session)
+    for p in (L.people(folder).values() if folder else ()):  # LegiScan's ids for new members, once it lists them
+        h, d = L.person_house(p), L.district_of(p)
+        x = people.get(f"{h}:{d}")
+        if x and not x.get("id") and seated.same_person(x["name"], p.get("name", "")):
+            x["id"], x["dataName"] = str(p["people_id"]), L.text(p.get("name")) or x["dataName"]
+    leaders = {}
+    for sid, p in people.items():
+        pos = p.get("position") or ""
+        if re.fullmatch(r"Speaker(?: of the House)?|President(?: of the Senate)?", pos):
+            leaders[sid[0]] = {"name": p["name"], "role": pos}
+    return seated.write(os.path.join(P.DATA, f"contacts_{session}.json"), session, people, P.TIMEZONE, leaders,
+                        "legislature.maine.gov: the House's member export, the Senate's email list and district pages")
+
+
 def main(session):
+    import balance
+    from datetime import date
+    today = date.today()
+    nxt = P.session_of(today.year + 1)  # (the Legislature elected last November, in December)
+    if nxt > session and nxt not in L.folders(P.DATA) and balance.in_office_from("me", nxt) <= today:
+        if sitting(nxt) is None:
+            print(f"{nxt}: the sitting members' lists couldn't be read; kept the last copy")
+    if session == P.session_of(today.year) and balance.in_office_from("me", session) > date(today.year - 1, 11, 1) \
+            and sitting(session) is not None:
+        # The Legislature that took office last December: its own lists say who sits until Open States catches up
+        # (LegiScan's people for it come with its first bills, before most members have a record there).
+        return
     out = build(session)
     if len(out["people"]) < 170:
         raise SystemExit(f"only {len(out['people'])} legislators; kept the last contacts")
