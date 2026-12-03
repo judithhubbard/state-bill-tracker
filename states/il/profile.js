@@ -224,11 +224,17 @@ const STATE = {
   // fundStep(), 2026-12-03; states/il/money.py, states/il/NOTES.md "The money step"). The governor submits the budget the
   // third Wednesday in February (15 ILCS 20/50-5); the appropriations committees hear it in the spring, and the General
   // Assembly passes the budget bills by May 31, or later by three-fifths (Ill. Const. art. IV, sec. 10): the last day each
-  // year from the "$" bills' histories (DATA.moneyFacts.budget). The House's budget is negotiated by its leaders rather than
-  // one committee, so the House's ask goes to the Speaker (no single chair: fundStep()'s fallback); the Senate's to the
-  // Appropriations chair. A budget proposed after this General Assembly ends belongs to the next one (`withinSession`).
+  // year from the "$" bills' histories (DATA.moneyFacts.budget). The ask goes to the chair of the appropriations committee
+  // the bill was sent to in each house (moneyAhead()'s comms: the House has six, "Appropriations-Health and Human
+  // Services", and no main one); a bill sent to none goes to the Speaker in the House (`chairNamed`: its budget is
+  // negotiated by the leaders, not one committee) and to the Appropriations chair in the Senate. A budget proposed after
+  // this General Assembly ends belongs to the next one (`withinSession`).
+  // The appropriations committees with their house ("House Appropriations-Health and Human Services Committee"; the
+  // Senate's records write "Appropriations- Education").
+  moneyName: (h, c) => `${HOUSE[h]} ${commWord(commPlain(c).replace(/^Appropriations-\s+/, "Appropriations-"))}`,
   fundCal: {
     withinSession: true,
+    chairNamed: ["H"],
     govDue: (y) => {
       const t = new Date(y, 1, 1);
       t.setDate(1 + ((3 - t.getDay() + 7) % 7) + 14);
