@@ -11,7 +11,8 @@ year's prefiled bills) and their status pieces; the sample is drawn from the who
 the piece build_data.py's shard_of() puts it in): its stage, last action's day and words.
 
 The sample, per state and session each day (SAMPLE bills, PREFILED for next year's prefiled bills), rotating by date:
-  1. the bills most starred on the site (GoatCounter's "starred/<st>/<num>" events, last 30 days; GOATCOUNTER_TOKEN);
+  1. the bills most starred on the site (stars minus unstars, GoatCounter's events over the last 30 days, read by
+     tools/goatcounter.py; GOATCOUNTER_TOKEN);
   2. bills the official source says changed in the last week (a reader's recent(), when it has a cheap list), else
      bills our own record shows moving in the last week;
   3. random bills of the session.
@@ -46,6 +47,7 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "tools"))
 import accuracy as A  # noqa: E402
+import goatcounter as G  # noqa: E402
 
 SITE = os.environ.get("ACCURACY_SITE", "https://statebilltracker.org/")
 DATA = os.environ.get("CHECK_DATA") or os.path.join(HERE, "data")
@@ -123,30 +125,17 @@ class Ours:
 
 
 def starred(days=30):
-    """{st: [number, ...]} most starred first, from GoatCounter's events (needs GOATCOUNTER_TOKEN; else {})."""
-    tok = os.environ.get("GOATCOUNTER_TOKEN") or ""
-    if not tok:
+    """{st: [number, ...]} bills with more stars than unstars, most first (tools/goatcounter.py; needs
+    GOATCOUNTER_TOKEN or ~/.goatcounter_token, else {})."""
+    if not G.token():
         return {}
-    start = (date.today() - timedelta(days=days)).isoformat() + "T00:00:00Z"
-    seen, out = [], {}
     try:
-        for _ in range(30):
-            url = (f"https://statebilltracker.goatcounter.com/api/v0/stats/hits?start={start}&limit=100"
-                   + (f"&exclude_paths={','.join(map(str, seen))}" if seen else ""))
-            req = urllib.request.Request(url, headers={"Authorization": "Bearer " + tok, "Content-Type": "application/json"})
-            d = json.load(urllib.request.urlopen(req, timeout=60))
-            hits = d.get("hits") or []
-            for h in hits:
-                seen.append(h["path_id"])
-                m = re.match(r"starred/([a-z]{2})/([A-Za-z0-9.\- ]+)$", h.get("path") or "")
-                if m:
-                    out.setdefault(m.group(1), []).append((h.get("count") or 0, m.group(2).replace(" ", "").upper()))
-            if not d.get("more") or not hits:
-                break
+        out = G.most_starred(days)
     except Exception as e:
         print(f"  (GoatCounter: {e}; no starred bills this time)")
         return {}
-    return {st: [n for _, n in sorted(v, reverse=True)] for st, v in out.items()}
+    print(f"  GoatCounter: {sum(map(len, out.values()))} starred bills in {len(out)} states (last {days} days)")
+    return out
 
 
 def reader(st):
