@@ -789,7 +789,9 @@ def meeting_list(page, chamber):
         bills = [bill_key("S" if int(n) < 3001 else "H", n) for n in re.findall(r"billnumbers=(\d+)", head)]
         agenda = re.search(r'href="(/agendas/[^"]+\.pdf)"', li)
         rev = text(li.split("REVISIONS", 1)[1]) if "REVISIONS" in li else ""
+        # "Archive Broadcast" (archive_stream(15809, '1')): the meeting's recording, /video/archives.php?key=15809&part=1.
         out.append({"id": mid, "name": name, "chamber": chamber, "when": f"{day.isoformat()}T{clock}", "bills": list(dict.fromkeys(bills)),
+                    "archive": bool(re.search(r"archive_stream\(\s*" + mid + r"\s*,\s*'1'\)", li)),
                     "agenda": agenda.group(1) if agenda else None, "rev": rev})
         mid = None
     return out
@@ -825,18 +827,22 @@ def agendas(session, folder):
     lo, hi = TODAY - timedelta(days=1), TODAY + timedelta(days=AGENDA_DAYS)
     monday = lo - timedelta(days=lo.weekday())
     meets, failed, used = [], [], {}
+    recorded = set()  # meetings with an "Archive Broadcast" on the pages read (last week's too)
     try:
         for chamber in ("H", "S"):
-            for k in range(4):
+            for k in range(-1, 4):
                 week = monday + timedelta(days=7 * k)
                 if week > hi:
                     break
                 page = request(f"/meetings?chamber={chamber}&selecteddate={week.isoformat()}", f"{chamber} meetings {week}",
                                must="datechoiceform")
                 if page is None:
-                    failed.append((chamber, week))
+                    if k >= 0:
+                        failed.append((chamber, week))
                     continue
-                meets += [m for m in meeting_list(page, chamber) if lo.isoformat() <= m["when"][:10] <= hi.isoformat()]
+                listed = meeting_list(page, chamber)
+                recorded |= {m["id"] for m in listed if m.get("archive")}
+                meets += [m for m in listed if lo.isoformat() <= m["when"][:10] <= hi.isoformat()]
         # A meeting on both chambers' schedules (the same id) is a joint body's: its name stays as written; the others
         # take their chamber's name ("Judiciary General Laws Subcommittee" -> "House Judiciary ...").
         both = {m["id"] for m in meets if m["chamber"] == "H"} & {m["id"] for m in meets if m["chamber"] == "S"}
@@ -880,8 +886,78 @@ def agendas(session, folder):
     out = {b: sorted(v, key=lambda x: x[1]) for b, v in out.items() if v}
     save(out, path)
     save(used, cache_path)
+    # Recordings (2026-12-03): each committee meeting's bills are kept while it's on the schedule read here, and its
+    # "Archive Broadcast" once posted (the day of the meeting or soon after; last week's page is read for it):
+    # videos.json, {meeting id: [when, name, [bills], recording's url or ""]}; convert.py's videos() reads it.
+    vpath = os.path.join(folder, "videos.json")
+    vids = load(vpath, {}) or {}
+    for m in meets:
+        bills = [b for b in m["bills"] if not known or b in known]
+        if bills and re.search(r"Comm?it+ee|Subcom|Commission|Council|Panel", m["name"], re.I):
+            old = vids.get(m["id"]) or ["", "", [], ""]
+            vids[m["id"]] = [m["when"], m["name"], bills, old[3]]
+    for i in recorded:
+        if i in vids and not vids[i][3]:
+            vids[i][3] = f"{SITE}/video/archives.php?key={i}&part=1"
+    save(vids, vpath)
     print(f"agendas: {len(out)} bills on {len(meets)} meetings" + (f"; {len(failed)} weeks unread" if failed else ""),
           flush=True)
+
+
+
+def video_backfill(session, folder, pages=20, pdfs=60):
+    """The session's earlier recorded committee meetings, for videos.json (agendas() adds each new one): each chamber's
+    schedule a week a request, January to June of the session's two years up to last week (about 100 pages), and the
+    agenda PDF of each recorded committee meeting whose title names no bill (pdftotext). `pages` weeks and `pdfs` PDFs a
+    run; the weeks done are kept in videos_weeks.json (a week with a PDF still to read is read again)."""
+    vpath, wpath = os.path.join(folder, "videos.json"), os.path.join(folder, "videos_weeks.json")
+    vids, done = load(vpath, {}) or {}, set(load(wpath, []) or [])
+    known = set(load(os.path.join(folder, "bills.json"), {}) or {})
+    first = date(first_year(session), 1, 1)
+    last = TODAY - timedelta(days=TODAY.weekday() + 7)
+    weeks = []
+    for chamber in ("H", "S"):
+        w = first - timedelta(days=first.weekday())
+        while w <= last:
+            if w.month <= 6 and f"{chamber}:{w.isoformat()}" not in done:
+                weeks.append((chamber, w))
+            w += timedelta(days=7)
+    if not weeks:
+        return
+    read = 0
+    for chamber, week in weeks[:pages]:
+        if out_of_time():
+            break
+        page = request(f"/meetings?chamber={chamber}&selecteddate={week.isoformat()}", f"{chamber} meetings {week}",
+                       must="datechoiceform")
+        if page is None:
+            continue
+        whole = True
+        for m in meeting_list(page, chamber):
+            if not m.get("archive") or m["id"] in vids or m["when"][:10] >= TODAY.isoformat() \
+                    or not re.search(r"Comm?it+ee|Subcom|Commission|Council|Panel", m["name"], re.I):
+                continue
+            bills = m["bills"]
+            if not bills and m["agenda"]:
+                if read >= pdfs:
+                    whole = False
+                    continue
+                read += 1
+                body = request(m["agenda"], f"agenda {m['id']}", must=b"%PDF", binary=True)
+                bills = pdf_bills(body) if body else None
+                if bills is None:  # unread (no pdftotext, or the request failed): the week is read again
+                    whole = False
+                    continue
+            bills = [b for b in bills if not known or b in known]
+            if bills:
+                name = m["name"] if re.match(r"(House|Senate|Joint)\b", m["name"]) else \
+                    f"{'House' if chamber == 'H' else 'Senate'} {m['name']}"
+                vids[m["id"]] = [m["when"], name, bills, f"{SITE}/video/archives.php?key={m['id']}&part=1"]
+        if whole:
+            done.add(f"{chamber}:{week.isoformat()}")
+    save(vids, vpath)
+    save(sorted(done), wpath)
+    print(f"videos: {len(vids)} recorded meetings with bills; {len(weeks) - len(done & {f'{c}:{w.isoformat()}' for c, w in weeks})} weeks left", flush=True)
 
 
 # Veto letters
@@ -1094,6 +1170,10 @@ def main():
         have = [s for s in found if begun(s) or os.path.exists(os.path.join(DATA, str(first_year(s)), "bills.json"))]
         if have and not ONLY and live(have[0]) and not out_of_time():
             agendas(have[0], os.path.join(DATA, str(first_year(have[0]))))
+            try:  # the session's earlier recorded meetings (2026-12-03); never holds the run
+                video_backfill(have[0], os.path.join(DATA, str(first_year(have[0]))))
+            except Exception as e:  # noqa: BLE001
+                print(f"videos: failed ({type(e).__name__})", flush=True)
         if have and not ONLY and in_session() and not out_of_time():
             try:  # never holds the run
                 house_calendars(have[0], os.path.join(DATA, str(first_year(have[0]))))
