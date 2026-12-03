@@ -140,7 +140,8 @@ def show(toks):
 
 
 
-CTX, JOIN, CAP = 12, 6, 160   # words of context, equal words that still join two changes, words shown per run
+CTX, JOIN, CAP = 12, 6, 160
+REWRITE = 0.5   # more than half the words changed: "Largely rewritten"   # words of context, equal words that still join two changes, words shown per run
 
 
 def split_secs(doc):
@@ -287,10 +288,196 @@ def diff(a, b):
     ea, eb = eff(a), eff(b)
     if (ea or "").lower().split() != (eb or "").lower().split():
         out["e"] = [ea, eb]
-    total = sum(len(t) for _, t in sb)
-    if nadd + nrem > 1.2 * total:
+    la, lb = len(a["tokens"]), len(b["tokens"])
+    out["r"] = round((nrem + nadd) / max(1, la + lb), 2)   # share of words changed: 1.0 = nothing kept
+    if out["r"] > REWRITE:
         out["w"] = 1
+    out["s"] = plain(out)
+    out["l"] = line(out)
+    for e in x:  # each section's subject in words, for the passages' headings
+        heads = law_heads(e[4]) if e[0] == "c" else []
+        e.append("When it takes effect" if e[3].startswith("This act shall take effect")
+                 else ("the part on " + ", ".join(heads[:2])) if heads else what_law(e[3]))
     return out
+
+
+# ---- Plain words: a short list of what changed, like a person would say it --------------------------------------
+
+ORD = {"thirtieth": 30, "sixtieth": 60, "ninetieth": 90, "one hundred twentieth": 120, "one hundred fiftieth": 150,
+       "one hundred eightieth": 180, "two hundred seventieth": 270, "three hundred sixty-fifth": 365,
+       "first": 1, "tenth": 10, "twentieth": 20, "forty-fifth": 45}
+
+
+def eff_plain(s):
+    """"on the one hundred eightieth day after it shall have become a law" -> "180 days after it becomes law"."""
+    if not s:
+        return "no date given"
+    s = " ".join(s.split()).rstrip(".")
+    s = re.split(r",? (?:and shall apply|provided,? however|and shall expire|; provided)", s)[0]
+    if s.lower() == "immediately":
+        return "right away"
+    m = re.match(r"(?i)on the (.+?) day after it shall have become a law$", s)
+    if m and m.group(1).lower() in ORD:
+        n = ORD[m.group(1).lower()]
+        return f"{n} day{'s' if n != 1 else ''} after it becomes law"
+    s = re.sub(r"(?i)^on the first (?:day )?of (\w+) next succeeding the date (?:up)?on which it shall have become a law$",
+               r"the \1 1 after it becomes law", s)
+    s = re.sub(r"(?i)after it shall have become a law", "after it becomes law", s)
+    s = re.sub(r"(?i)^on the (.+?) day after", r"the \1 day after", s)
+    return s if len(s) < 90 else s[:85].rsplit(" ", 1)[0] + " …"
+
+
+def what_law(head):
+    """A section's subject from its opening: "Subdivision (w) of section 1-c of the legislative law, as added by ...,
+    is amended to read as follows" -> "subdivision (w) of section 1-c of the legislative law"."""
+    h = " ".join(head.split()).rstrip(" …")
+    h = re.sub(r"^Resolved \(if the (?:Senate|Assembly) concurs?\),? [Tt]hat ", "", h)   # constitutional amendments
+    h = re.sub(r" be (amended|repealed|added)\b", r" is \1", h)
+    if " is renumbered" in h:
+        return "changes " + lower1(cut_as(h.split(" is renumbered")[0]))
+    m = re.match(r"(?i)(.+?) (?:is|are) (?:hereby )?amended by adding (.+?)(?: to read as follows.*)?$", h)
+    if m:
+        return f"adds {m.group(2)} to {lower1(cut_as(m.group(1)))}"
+    m = re.match(r"(?i)(.+?) (?:is|are) (?:hereby )?(amended|repealed|added)\b", h)
+    if m:
+        return {"repealed": "repeals ", "added": "adds "}.get(m.group(2).lower(), "") + lower1(cut_as(m.group(1)))
+    words = h.split()
+    return "“" + " ".join(words[:9]) + (" …”" if len(words) > 9 else "”")
+
+
+def cut_as(s):
+    return re.split(r",? as (?:added|amended|renumbered|separately amended|relettered)\b", s)[0].rstrip(",")
+
+
+def lower1(s):
+    return s[:1].lower() + s[1:] if s[:2] != s[:2].upper() else s
+
+
+def law_heads(parts):
+    """The law sections a change touches, as their headings: "§ 239-o. Self-certification and turnover certification." """
+    out = []
+    for p in parts:
+        if isinstance(p, dict):
+            m = re.match(r"§ (\S+?)\.? (.+?)\.?$", p["w"])
+            # a heading: "§ 239-o. Self-certification and turnover certification." (a short line starting with a
+            # capital), not the opening words of a paragraph ("§ 21. a. ...", "§ 9. All elections of ...")
+            if m and p["w"].endswith(".") and 2 <= len(m.group(2).split()) <= 10 and m.group(2)[:1].isupper() \
+                    and not m.group(2).startswith(("Resolved", "All ", "The ", "Notwithstanding", "Any ", "No ")):
+                lab = f"{lower1(m.group(2))} (§ {m.group(1)})"
+                if lab not in out:
+                    out.append(lab)
+    return out
+
+
+def swaps(parts):
+    """Small word swaps (each side 5 words or fewer): [(old, new), ...], else None."""
+    pairs = [p for p in parts if isinstance(p, list)]
+    if not pairs or len(pairs) > 3:
+        return None
+    if any(len(p[0].split()) > 5 or len(p[1].split()) > 5 or not p[0] or not p[1] for p in pairs):
+        return None
+    clean = lambda t: t.strip(" .,;:[]\"'“”")
+    out = []
+    for a, b in pairs:
+        if (clean(a), clean(b)) not in out and clean(a).lower() != clean(b).lower():
+            out.append((clean(a), clean(b)))
+    return out or None
+
+
+def sec_words(kind, new, old, hd, parts):
+    """One line for one section: "Section 3 added: adds a new title 7 to article 5 of the public health law." """
+    if hd.startswith("This act shall take effect"):
+        return None  # said by the effective-date line
+    if kind == "a":
+        return f"Section {new} added ({what_law(hd)})."
+    if kind == "r":
+        return f"Section {old} taken out ({what_law(hd)})."
+    lab = f"Section {new} changed" + (f" (was section {old})" if old != new else "")
+    heads = law_heads(parts)
+    about = ("the part on " + ", ".join(heads[:3]) + (f" and {len(heads) - 3} more" if len(heads) > 3 else "")) \
+        if heads else what_law(hd)
+    sw = swaps(parts)
+    if sw:
+        return f"{lab} ({about}): " + "; ".join(f"“{a}” is now “{b}”" for a, b in sw) + "."
+    rem = sum(len(p[0].split()) for p in parts if isinstance(p, list))
+    add = sum(len(p[1].split()) for p in parts if isinstance(p, list))
+    w = lambda n: f"{n} word{'s' if n != 1 else ''}"
+    how = ", ".join(x for x in (f"{w(add)} added" if add else "", f"{w(rem)} taken out" if rem else "") if x)
+    return f"{lab} ({about}): {how}."
+
+
+def plain(d):
+    out = []
+    if d.get("e"):
+        out.append(f"Now takes effect {eff_plain(d['e'][1])} (was: {eff_plain(d['e'][0])}).")
+    if d.get("t") and d["t"][1]:
+        t = re.sub(r"(?i)^AN\s+ACT\s+", "", d["t"][1])
+        out.append(f"New title: “{t}”.")
+    secs = [sec_words(*x) for x in d["x"]]
+    secs = [s for s in secs if s]
+    gone = [x for x in d["x"] if x[0] == "r"]
+    new = [x for x in d["x"] if x[0] == "a"]
+    if d.get("w") and new and gone:  # a rewrite: one line for the sections replaced, not one each
+        secs = [s for s in secs if not re.match(r"Section \S+ (?:added|taken out) \(", s)]
+        nn, ng = len(new), len(gone)
+        secs.insert(0, f"{nn} new section{'s' if nn != 1 else ''} replace{'s' if nn == 1 else ''} "
+                       f"{'the original one' if ng == 1 else f'{ng} original ones'}.")
+        gone = []
+    if len(gone) > 1:  # "2 sections taken out" on one line
+        secs = [s for s in secs if not re.match(r"Section \S+ taken out \(", s)]
+        secs.append(f"{len(gone)} sections taken out: " + "; ".join(what_law(x[3]) for x in gone[:3]) + ".")
+    out += secs
+    if d.get("m"):
+        out.append("Its sections are in a different order.")
+    if not out:
+        out.append("Punctuation and spacing only." if d["n"][0] or d["n"][1] else "No words changed.")
+    return out
+
+
+def line(d):
+    """One short phrase for an amendment's own fold line: "takes effect in 180 days instead of right away"."""
+    if d.get("w"):
+        return "largely rewritten"
+    bits = []
+    if d.get("e"):
+        bits.append(f"takes effect {eff_plain(d['e'][1])} instead of {eff_plain(d['e'][0])}")
+        bits[-1] = re.sub(r"takes effect (\d+ days?) after it becomes law", r"takes effect in \1", bits[-1])
+    for x in d["x"]:
+        if x[3].startswith("This act shall take effect"):
+            continue
+        if x[0] == "a":
+            bits.append(f"adds section {x[1]}")
+        elif x[0] == "r":
+            bits.append(f"takes out section {x[2]}")
+        else:
+            sw = swaps(x[4])
+            heads = law_heads(x[4])
+            m = re.search(r"(?i)the [a-z ]+? law\b", x[3])
+            bits.append(f"“{sw[0][0]}” is now “{sw[0][1]}”" if sw else f"changes the part on {heads[0]}" if heads
+                        else f"changes section {x[1]}" + (f" ({lower1(m.group(0))})" if m else ""))
+    if d.get("t") and not bits:
+        bits.append("new title")
+    if not bits:
+        return "punctuation only" if d["n"][0] or d["n"][1] else "no words changed"
+    return ", ".join(bits[:2]) + (f" and {len(bits) - 2} more" if len(bits) > 2 else "")
+
+
+def record(vers):
+    """What a bill's diff piece would hold: everything since it was introduced, then each amendment's own changes."""
+    keys = sorted(vers)
+    steps = []
+    for x, y in zip(keys, keys[1:]):
+        d = diff(vers[x][1], vers[y][1])
+        d.update({"v": y, "d": vers[y][0], "p": x})
+        steps.append(d)
+    whole = diff(vers[keys[0]][1], vers[keys[-1]][1]) if len(keys) > 1 else None
+    if whole:
+        whole.update({"v": keys[-1], "d": vers[keys[-1]][0], "p": ""})
+        # the version that rewrote it (more than half the words changed in one step)
+        big = [s["v"] for s in steps if s.get("w")]
+        if big:
+            whole["big"] = big[-1]
+    return {"all": whole, "steps": steps}
 
 
 def text(d):
