@@ -335,3 +335,8 @@ if __name__ == "__main__":
         billtext.main(CURRENT + 2, billtext.wanted(CURRENT + 2, texts.reports(CURRENT + 2)), 2)
         texts.main(CURRENT + 2)
     texts.all_signatures(CURRENT)  # committee reports' signatures, ten minutes a run until every biennium's are read
+    from states.wa import fiscal  # OFM's fiscal notes: each biennium's list, then the newest notes, six minutes a run
+    try:
+        fiscal.main([s for s in range(FIRST, CURRENT + 3, 2) if os.path.isdir(os.path.join(P.DATA, str(s), "bills"))])
+    except Exception as e:  # noqa: BLE001  (never holds the run back)
+        print(f"fiscal notes: failed ({type(e).__name__}: {e})")
