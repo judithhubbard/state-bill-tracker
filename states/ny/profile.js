@@ -25,6 +25,10 @@ const STATE = {
   billUrl(p, session = DATA.session) {
     return `https://www.nysenate.gov/legislation/bills/${session}/${p.replace(/(\d)[A-Z]$/, "$1")}`;
   },
+  // One print's full text (the bill panel's "What changed since it was introduced": "Full text of S620C").
+  versionUrl(n, v, session = DATA.session) {
+    return `https://www.nysenate.gov/legislation/bills/${session}/${n}${v ? `/amendment/${v}` : ""}`;
+  },
   // The Senate's bill page has the text and, for Senate bills, the sponsor's memo; Assembly memos are on the Assembly's site.
   asmUrl(p, session = DATA.session) {
     return `https://nyassembly.gov/leg/?default_fld=&leg_video=&bn=A${p.slice(1).replace(/^\d+/, (n) => n.padStart(5, "0"))}&term=${session}&Summary=Y&Text=Y&Memo=Y`;

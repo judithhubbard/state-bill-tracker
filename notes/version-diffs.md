@@ -158,6 +158,31 @@ amend a law is named by its opening words in quotes; "changes section 1 (the edu
 change; resolutions' sections ("Resolved (if the Assembly concur), That ...") are cut to the section of the
 constitution they change.
 
+## 4b. Built for New York (2026-12-02, the owner: "say WHAT changed, not where")
+
+Now on the site's own code (docs/features.md, states/ny/NOTES.md), on by default where a bill has a record:
+
+- **The sponsor's memo first.** Senate and Assembly memos have a "DIFFERENCE BETWEEN ORIGINAL AND AMENDED VERSION (IF
+  APPLICABLE):" section. Of 2025-26's 3,535 amended bills (memos for 3,488 current prints), 464 memos have the heading
+  and 402 say something there (11.4% of amended bills: Senate 85, Assembly 317); the rest are "N/A", "None", "This is a
+  new bill", a template's "Click here to enter text." or empty. Read (A2629A): "The A print would remove provisions
+  requiring District Attorneys to notify the Office of Professional Misconduct following a conviction." (A7828A): "The
+  amended version of the bill clarifies that "commercial insurance" includes property, general liability, and umbrella
+  coverage ... It Increases the per-unit cap from $250 to $3,000 ..." Shown
+  up to two sentences, "From the sponsor's memo.", with the effective-date line.
+- **Otherwise rules, never a summary of its own:** the effective date; a number, sum, date or year as its whole phrase
+  ("“December thirty-first, two thousand twenty-eight” is now “December thirty-first, two thousand twenty-nine”", not
+  "“twenty-eight”"); a definition added, dropped or changed ("Changes the definition of “reportable business
+  relationship”": S2047A, now said in words); a clean list addition ("Now also covers “X”"); a one- or two-word swap of
+  content words when it's the section's whole change ("“Fishkill” is now “Rochester”"); cross-references counted, never
+  quoted ("5 cross-references changed": the old "“section” is now “sections two and”" fragment is gone); paragraph
+  renumbering and plurals said nothing about. Else "Section 1 changed (the education law)" or "(customer privacy, in the
+  public authorities law)", the law sections' headings in words. At most six lines ("And 3 more changes, below.").
+- **Shares measured:** memo 11.4% of the 2025-26 amended bills (all of them, from the saved memos). For the rest, on the
+  20 bills read here: every line from the rules 5, rules plus a "Section N changed" line 14, only "Section N changed" 1.
+  The full count comes from the first fill on GitHub: the download prints it ("top list from: fallback N, memo N,
+  mixed N, rule N").
+
 ## 5. Other states
 
 What each legislature publishes of a bill's versions, and what our downloads already hold (from each state's NOTES.md

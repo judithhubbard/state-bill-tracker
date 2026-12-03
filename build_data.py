@@ -2822,6 +2822,22 @@ def meeting_days(cols, T):
     return {k: sorted(v) for k, v in days.items()}
 
 
+# About how big (gzipped) a diff piece is: the details of what each amendment changed, for the bills whose number
+# shard_of(number, pieces) picks (New York 2025-26: about 3,500 bills, 3 MB, about 75 pieces).
+DIFF_GZ = 40_000
+
+
+def diff_pieces(vdiffs):
+    """The diff pieces: [{bill number: details}, ...], as many as make each about DIFF_GZ gzipped (tracker.html's
+    vdiffPiece() finds a bill's by the same hash)."""
+    details = {v["n"]: v["d"] for v in vdiffs.values()}
+    count = max(1, -(-_gz(details) // DIFF_GZ))
+    pieces = [{} for _ in range(count)]
+    for n, d in details.items():
+        pieces[shard_of(n, count)][n] = d
+    return pieces
+
+
 def split_payload(data, current=True, hooks=None):
     """The public site's files (above): (list part, {kind: part}, [shard, ...]). Constitutional amendments keep every
     field in the list part (whether one is a second passage, shown in its row, can read its summary, votes or other
@@ -2840,6 +2856,12 @@ def split_payload(data, current=True, hooks=None):
     money = (data.get("moneyFacts") or {}).get("bills") or {}
     if "moneyFacts" in lst:
         lst["moneyFacts"] = {k: v for k, v in lst["moneyFacts"].items() if k != "bills"}
+    # What each amendment changed (states/ny/version_diffs.py): each bill's line per print in its shard (the entry's
+    # 13th field), the details in diff pieces ("d0", "d1" ...: diff_pieces()), fetched when the fold opens.
+    vdiffs = lst.pop("versionDiffs", None) or {}
+    if vdiffs and current:
+        for k, piece in enumerate(diff_pieces(vdiffs)):
+            parts[f"d{k}"] = piece
     if not cols:
         lst.update(cols=[], strings=T, rowsIn=[])
         parts["rows"] = {"title": [], "acts": [], "strings": []}
@@ -2913,8 +2935,10 @@ def split_payload(data, current=True, hooks=None):
     # history (tracker.html's endedOf(): a state's endedNote for bills that haven't passed both houses, its heldAction for
     # bills in committee).
     num = lambda j: cols[17][j][0][0]
+    vline = lambda j: {k: v for k, v in vdiffs[str(j)].items() if k != "d"}
     entry = lambda j, f: [j, num(j), cols[0][j], acts(j, f), cols[1][j], cols[19][j], _map_votes(cols[22][j], f),
-                          cols[26][j], _map_veto(cols[28][j], f), cos(j, f), more(j, f)] + ([money[str(j)]] if str(j) in money else [])
+                          cols[26][j], _map_veto(cols[28][j], f), cos(j, f), more(j, f)] + (
+        [money.get(str(j)), vline(j)] if str(j) in vdiffs else [money[str(j)]] if str(j) in money else [])
     if not current:
         # A past session's page, rarely visited, has no shards: its parts and every bill's details (without the titles,
         # histories and ROW_COLS, which the rows part has) are one file, "more", and "bundle" names the parts in it.
@@ -3534,6 +3558,14 @@ def compute(prev=None):
             # calendar, California's suspense file (tracker.html's budgetStep(), suspenseStep(), aheadLine()).
             if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "states", STATE, "money.py")):
                 data["moneyFacts"] = importlib.import_module(f"states.{STATE}.money").money_facts(recs, session)
+            # What each amendment changed (states/<st>/version_diffs.py, New York since 2026-12-02): a line per print in
+            # each bill's shard, the details in the diff pieces (split_payload()); public pages only (the Claude copies
+            # would carry every bill's details).
+            if GITHUB and os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "states", STATE, "version_diffs.py")):
+                vd = importlib.import_module(f"states.{STATE}.version_diffs").for_page(recs, session)
+                if vd:
+                    data["versionDiffs"] = vd
+                print(f"   version diffs: {len(vd)} bills", file=sys.stderr)
             data["legislators"] = legislators(session)
             # Seats the profile marks vacant (VACANT): "Find your legislators" says "Senate District 35: vacant".
             if getattr(P, "VACANT", None):
