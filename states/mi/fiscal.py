@@ -142,7 +142,7 @@ def notes(session):
 def main(start, agent, pdf_text, out_of_time, minutes=6):
     """The FISCAL IMPACT section of each bill's newest analysis that was saved without it (before 2026-12-03), read
     again: one request a second (the Legislature's limit), at most `minutes` a run, each document once (fetch.py's
-    `analyses()` keeps the section of every document it reads from now on). A document that fails is tried on three
+    `analyses()` keeps the section of every document it reads from now on). A document that fails is tried on five
     runs, then left (the link alone); the pass stops after 5 failures in a row (the site busy: the next run goes on)."""
     d = folder(start)
     if not os.path.isdir(d):
@@ -152,19 +152,21 @@ def main(start, agent, pdf_text, out_of_time, minutes=6):
     t0 = time.time()
     new = newest(start)
     todo = sorted({v[0] for v in new.values()} - set(fis), reverse=True)
-    stop, done, bad, row = time.time() + minutes * 60, 0, 0, 0
+    stop, done, bad, row, why = time.time() + minutes * 60, 0, 0, 0, {}
     for name in todo:
         if time.time() > stop or out_of_time() or row >= 5:
             break
         time.sleep(1)
         try:
             req = urllib.request.Request(url(start, name), headers={"User-Agent": agent})
-            with urllib.request.urlopen(req, timeout=30) as r:
+            with urllib.request.urlopen(req, timeout=45) as r:
                 body = r.read()
         except Exception as e:  # noqa: BLE001
             bad, row = bad + 1, row + 1
+            k = f"HTTP {e.code}" if hasattr(e, "code") else type(getattr(e, "reason", None) or e).__name__
+            why[k] = why.get(k, 0) + 1
             fails[name] = fails.get(name, 0) + 1
-            if fails[name] >= 3 or getattr(e, "code", None) == 404:
+            if fails[name] >= 5 or getattr(e, "code", None) == 404:
                 fis[name] = ""
             continue
         row = 0
@@ -177,7 +179,7 @@ def main(start, agent, pdf_text, out_of_time, minutes=6):
     save(fail_path, fails)
     left = len({v[0] for v in new.values()} - set(fis))
     print(f"{start}-{start + 1} fiscal impact: {done} read again now, {bad} failed, {left} left "
-          f"({round(time.time() - t0)} s)", flush=True)
+          f"({round(time.time() - t0)} s{'; ' + str(why) if why else ''})", flush=True)
     if os.environ.get("BRANCH_RUN"):  # the words each headline is read from, to check by hand
         h = notes(start)
         json.dump({b: [new[b][0], new[b][1], h[b].get("c", ""), fis.get(new[b][0], "")[:700]] for b in new},
