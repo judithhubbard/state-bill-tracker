@@ -2527,7 +2527,8 @@ def status_inputs(session, recs, agenda_of=None, later_of=None, texts=None, into
         acts = [a for v in r["vers"] for a in v["actions"] if a[0] == r["last"]]
         deliv = (r["keyDates"][4] or "").split(";")[-1] if r["stage"] == 4 and len(r["keyDates"]) > 4 else ""
         # (A floor calendar's day keeps its kind and note: [when, "Senate floor", "floor"(, "listed")].)
-        meets = [[a[1], a[0]] + (a[2:] if a[2:3] == ["floor"] else []) for a in (agenda_of(r) if agenda_of else [])]
+        meets = [[a[1], a[0]] + ([k for k in a[2:] if not isinstance(k, dict)] if a[2:3] == ["floor"] else [])
+                 for a in (agenda_of(r) if agenda_of else [])]
         flags = ("b" if r.get("budget") else "") + ("v" if r.get("ballot") else "")
         later = later_of(i) if later_of else None
         rows.append([i, lead, [r["nums"][0], r["title"][:140], r["stage"], r["last"] or "", (acts[-1][1] if acts else "")[:120],
@@ -2697,7 +2698,7 @@ def write_status_shards(session, bills, alias, page, live, facts=None, seo=None)
 # bills the list shows first: in the rows part and the shards (laws, committees, co-sponsors' count, program, law,
 # parties, the main topic, the governor's signing memo, the committee it's in; and each version's co-sponsors' count,
 # status and committee)...
-ROW_COLS = {2: [], 3: [], 10: -1, 12: 0, 15: -1, 16: -1, 21: "", 25: "", 27: ""}
+ROW_COLS = {2: [], 3: [], 10: -1, 12: 0, 15: -1, 16: -1, 21: "", 25: "", 27: "", 33: []}
 # ... and in the shards only:
 DETAIL_COLS = {1: "summary", 14: "lawCode", 22: "votes", 26: "similar", 28: "vetoNote"}
 DETAIL_EMPTY = {"summary": "", "lawCode": "", "votes": [], "similar": [], "vetoNote": 0}
@@ -2937,11 +2938,11 @@ def split_payload(data, current=True, hooks=None):
     acts = lambda j, f: [[[a[0], f(a[1])] for a in v[5]] for v in cols[17][j]]
     cos = lambda j, f: [[f(x) for x in v[6]] for v in cols[17][j]]
     # A bill's ROW_COLS: [laws, committees, co-sponsors, program, law, parties, main topic, [[co-sponsors, status,
-    # committee] for each version], signing memo, committee].
+    # committee] for each version], signing memo, committee], and the recordings of its hearings where it has any.
     g = _keep_none
     more = lambda j, f: [[g(f)(x) for x in cols[2][j]], [g(f)(x) for x in cols[3][j]], cols[12][j], g(f)(cols[15][j]),
                          g(f)(cols[16][j]), cols[21][j], cols[25][j], [[v[2], g(f)(v[3]), g(f)(v[4])] for v in cols[17][j]],
-                         cols[27][j], g(f)(cols[10][j])]
+                         cols[27][j], g(f)(cols[10][j])] + ([cols[33][j]] if len(cols) > 33 and cols[33][j] else [])
     # A chapter amendment's panel shows the memo of the law it changes (tracker.html's amendedBills(), chapterAmendment():
     # the first bill with either number): that bill comes with its shard too.
     first_with = {}
@@ -3431,13 +3432,31 @@ def compute(prev=None):
         agendas = json.load(open(apath)) if session == current and os.path.exists(apath) else {}
         if session == current and hasattr(C, "agendas"):
             agendas = C.agendas(session)
+        # Recordings of past committee hearings, where the legislature's own record names each one's video (a converter's
+        # videos(): {bill: [["2025-04-09", "Senate Judiciary", "https://..."(, "audio" for a sound recording)], ...]};
+        # notes/hearing-video-survey.md).
+        try:
+            video_of = (C.videos(session) or {}) if hasattr(C, "videos") else {}
+        except Exception as e:
+            print(f"videos({session}) failed: {e!r}")
+            video_of = {}
+
+        def videos_of(r):
+            seen = []
+            for v in r["vers"]:
+                for d, c, u, *audio in video_of.get(re.sub(r"(?<=\d)[A-Z]$", "", v["p"]), []):
+                    x = [d.replace("-", ""), c, u] + (["audio"] if audio[:1] == ["audio"] else [])
+                    if x not in seen:
+                        seen.append(x)
+            return sorted(seen)
 
         def agenda_of(r):
             seen = []
             for v in r["vers"]:
                 # ([committee, when], or with a third item, the meeting's kind: Congress's "markup" or "hearing"; "floor"
                 # for a floor calendar's day, with the house as committee ("Senate floor") and a fourth item "listed" when
-                # the calendar lists bills that can come up that day rather than a vote set for it.)
+                # the calendar lists bills that can come up that day rather than a vote set for it.) A last item may be a
+                # dict of the meeting's room and its live video page ({"room": "Capitol 120", "live": "https://..."}).
                 for c, w, *kind in agendas.get(re.sub(r"(?<=\d)[A-Z]$", "", v["p"]), []):
                     entry = [c.replace(" And ", " and "), w] + [k for k in kind if k]
                     # A floor day in a house that passed the bill that day or in the week before it: the calendar was
@@ -3526,7 +3545,9 @@ def compute(prev=None):
                          [r["rewrite"][0], r["rewrite"][1].replace("-", ""), r["rewrite"][2]] if r.get("rewrite") else 0,
                          # The bill not (yet) a law its history says it went into (states/part_of.py's into()): [its
                          # number, the day] ("Folded into HB148"; a law's is column 29).
-                         pin.get(i, 0)])
+                         pin.get(i, 0),
+                         # Recordings of its past hearings: [[day, committee, address]] (videos_of(); a ROW_COLS column).
+                         videos_of(r)])
 
         data = {
             "session": session,
@@ -3549,6 +3570,8 @@ def compute(prev=None):
             "network": session_network(session, [r for r in recs if not r.get("shell")]) if session < current else None,
             # Date of the last floor vote in either house this session.
             "sessionEnd": {y: d for y, d in SESSION_END.items() if session <= int(y) < session + YEARS},
+            # The state's time zone, for meeting times in calendar files (tracker.html's icsFile()).
+            "tz": P.TIMEZONE,
             "lastVote": max((d for r in recs for i in (1, 2) for d in r["keyDates"][i].split(";")), default=""),
             # The last committee vote, or the next committee meeting on an agenda (watchrules.js: committees meeting
             # means the Legislature isn't out, whatever the floor).
@@ -3696,7 +3719,8 @@ def compute(prev=None):
             # The session's facts the watchlist's deadline rules read (lists_pages/watchrules.js), for /your-bills/:
             # {c: current, u: upcoming, e: scheduled last days by year, v: the last floor vote, t: past sessions' last votes}
             # (and "s", the profile's file: finish()).
-            core["facts"] = {"c": session >= current, "u": session > current, "e": data.get("sessionEnd") or {},
+            # ("z": the state's time zone, for /your-bills/'s calendar file: lists_pages/watchrules.js's CalFile.)
+            core["facts"] = {"c": session >= current, "u": session > current, "e": data.get("sessionEnd") or {}, "z": P.TIMEZONE,
                              "v": data.get("lastVote") or "", "m": data.get("lastComm") or "", "t": [t["lastVote"] for t in (data.get("insights") or {}).get("sessionTiming", (data.get("insights") or {}).get("timing")) or [] if t.get("lastVote")]}
             core["labels"] = label_inputs(session, recs, hist[session])
             core["issues"] = issue_inputs(session, recs, texts, {**other_party, **party_of})

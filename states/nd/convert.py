@@ -896,6 +896,24 @@ def earlier(session, b, p):
     return out
 
 
+def videos(session):
+    """Recordings of the bill's hearings, committee work and floor debates, each clip starting at the bill (fetch.py's
+    bill_videos(), <year>/videos.json from each bill's video page, from 2026-12-03 on): bill -> [["2025-01-17", "House
+    Appropriations - Education and Environment Division", "http://video.ndlegis.gov/Dispatcher.aspx?..."], ["2025-02-20",
+    "House floor", ...]]. (The clips are on video.ndlegis.gov, which the page links over http.)"""
+    try:
+        data = json.load(open(os.path.join(folder(session), "videos.json")))
+    except (OSError, ValueError):
+        return {}
+    today = date.today().isoformat()
+    out = {}
+    for k, v in data.items():
+        rows = [[d, f"{c} floor" if c in ("House", "Senate") else c, u] for d, c, u in (v or {}).get("rows") or [] if d < today]
+        if rows:
+            out[k] = sorted(rows)
+    return out
+
+
 def agendas(session):
     """Bills on upcoming committee hearings (each bill's Hearings): bill -> [["House Education", "2027-01-14T09:00:00"], ...]."""
     today = date.today().isoformat()

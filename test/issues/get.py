@@ -58,8 +58,11 @@ def page_data(url):
                 ver[5] = [[x[0], f(x[1])] for x in a]
         # Laws, committees, co-sponsors, program, law, parties, main topic; each version's co-sponsors, status, committee;
         # the signing memo, the committee it's in. (Sponsors' districts aren't published where legislators are known.)
-        for j, (laws, comms, cosp, program, law, parties, main, vm, memo, comm) in enumerate(rows.get("more") or []):
+        # (An 11th, recordings of its past hearings, where it has any: build_data.py's videos_of(), column 33.)
+        for j, (laws, comms, cosp, program, law, parties, main, vm, memo, comm, *vids) in enumerate(rows.get("more") or []):
             cols[2][j], cols[3][j], cols[27][j], cols[10][j] = [f(x) for x in laws], [f(x) for x in comms], memo, f(comm)
+            if len(cols) > 33:
+                cols[33][j] = vids[0] if vids else []
             cols[12][j], cols[15][j], cols[16][j], cols[21][j], cols[25][j] = cosp, f(program), f(law), parties, main
             for ver, (c, sd, cm) in zip(cols[17][j], vm):
                 ver[2], ver[3], ver[4] = c, f(sd), f(cm)

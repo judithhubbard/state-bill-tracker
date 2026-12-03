@@ -77,6 +77,12 @@ def main():
     texts.main(CURRENT)
     # Past sessions' too, once each, for at most 15 minutes a run (texts.backfill()).
     texts.backfill([s for s in range(FIRST, CURRENT, 2)], 15)
+    # Which committee meetings have a recording, once a day (states/nj/videos.py; the bills' "Video" links).
+    from states.nj import videos
+    try:
+        videos.main(CURRENT)
+    except Exception as e:
+        print(f"videos: {e!r}; kept the last copy")
     # The current session's legislators, committees and leaders, once a day (it's one request per legislator).
     from states.nj import contacts
     path = os.path.join(P.DATA, f"contacts_{CURRENT}.json")

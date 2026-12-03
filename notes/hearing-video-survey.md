@@ -1,0 +1,66 @@
+# Hearing video: survey and readers (2026-12-03)
+
+The owner approved (2026-12-03) video links on hearings: "Livestream ↗", the legislature's own video page for an upcoming
+meeting (on the bill panel's meeting line), and "Video ↗", the recording of a past hearing or floor debate (in the bill's
+History). (First called "Watch", which the owner read as "add to the watchlist": no "watch" in this feature's words.) Only where the
+legislature's own data ties one meeting to its video (a meeting id, or a link in the same row as the bill's hearing), never
+a channel or a guess by committee name. A mock behind `?video=b` first; the owner approved it live the same day.
+
+How it's carried: a converter's `videos(session)` gives past recordings, {bill: [["2025-04-09", "Senate Judiciary",
+"https://..."(, "audio": a sound recording, shown "Audio ↗")], ...]} (column 33 of the record rows, in the rows part and the shards, build_data.py's `videos_of()`);
+a committee name ending in " floor" ("House floor") is a floor debate. An upcoming meeting's page is the `live` key of the
+dict an agenda entry may end with ({"room": ..., "live": ...}). test/data_check.py checks both and LOOKs at the counts.
+
+We only link to video hosts; we never fetch them. Several (sg001-harmony.sliq.net, dc.granicus.com, lims.dccouncil.gov)
+bar robots entirely, which is no obstacle to a visitor's link.
+
+## Built
+
+| State | Source (already downloaded) | What | Count |
+|---|---|---|---|
+| NV | NELIS bill pages' hearings table: each row's "View" button (Harmony, `.../PowerBrowserV2/<yyyymmdd>/-1/?fk=<id>`) | past hearings that took the bill up (row's recommendation "Heard", "Do pass", "Amend ..."; not "Mentioned no jurisdiction", "Not heard", "Discussed as BDR"); an upcoming row's button as the meeting's `live` page (not yet seen in session) | 2025: 3,039 for 861 bills; 2023: 2,919 |
+| UT | glen API bill records: `agendaList[].markerID`, `floorDebateList[].markerID` (the links le.utah.gov's bill page builds) | committee meetings (`utleg.gov/event-streaming/committee/timeline/<id>`, from the meeting's start) and floor debates (`.../floor/marker/<id>`, at the bill) | 2026: 3,522 for 768 bills; 2025: 3,537 |
+| AK | BASIS bill JSON `AllMeetings`: `HasVideo` + the meeting's `Url` | the meeting's BASIS page, for meetings that took the bill up ("Heard & Held", "Moved ... Out of Committee", testimony). **Unverified:** akleg.gov answers us with a Cloudflare challenge, so the page's video is the flag's word | 2025-26: 2,308 for 509 bills; 2023-24: 2,128 |
+
+| Congress | meetings.py's committee-meeting details: `videos[]` (kept since 2026-12-03; meetings with bills and a video kept for the Congress) | recordings; an upcoming meeting's listed video as its "Livestream" | from 2026-12-03 |
+| LA | the BillInfo pages fetch.py reads: each history row's video links (a fifth cell, kept since 2026-12-03) | a committee's hearing ("APP 4/13 Video" on the referral row, named by it); the day's floor session only on a roll-call day and when one part | HB1 of 2026: 4; bills read again from now on |
+| MD | the hearing schedule page fetch.py reads: each meeting's "Stream Recording" link and its room | upcoming: "Livestream" and the room; past (yesterday's in the range) gathered into videos_<year>.json | from 2026-12-03 (Jan 28, 2026's page: 22 of 24 meetings had one) |
+| MN Senate | the schedule API fetch.py reads: `live_video_link`, the YouTube id in `streaming[].pivot.url` | upcoming: "Livestream"; past: the YouTube recording, gathered into videos.json | from 2026-12-03 |
+| NJ | new: states/nj/videos.py, the media archive's meetings per committee (getCommitteeParams/<code>/<year>), once a day, about 40 requests | each BAGENDA committee meeting with a recording, matched by committee, day and time; most are sound only ("Audio") | 2026: 1,370 for 1,032 bills (1,087 audio) |
+| DC | LIMS details (fetch_lims.py): committeeHearing[]/committeeMarkup[] `videoLink` (OCT or Granicus), http written https | hearings and mark-ups, with the committee the bill was referred to | 2025-26: 503 for 315 bills |
+| MA | hearings.json (fetch.py) plus each completed hearing's page, read until it plays a recording (hearing_videos(): 40 a run) | the hearing's own page, only when it has a recording (1 of 4 sampled) | from 2026-12-03 |
+| WY | the calendar API fetch.py reads: meetingMedias "Video Stream" (YouTube live, then the recording) | upcoming: "Livestream"; past: gathered into videos.json | from 2026-12-03 |
+| KS | the hearings API fetch.py reads: `streaming` (the room's live Sliq page) | "Livestream" only (no archive), and the room | live only |
+| NE | new in fetch.py: each bill's get_video.php list, when its page changed (100 a run, crawl delay) | hearings (by committee), floor sessions (whole sessions, only a day with one) | from 2026-12-03 |
+| ND | new in fetch.py: each bill's video page (bv<n>.html), when its actions changed (150 a run) | a clip per hearing, committee work and floor day, starting at the bill (video.ndlegis.gov over http) | from 2026-12-03 |
+
+Also: rooms for Alaska (BASIS `Location`), Utah (`mtgPlace`), Maryland and Kansas, for calendar files.
+
+None of the new readers has run on GitHub yet, and none was tested on a live session's meetings: check each one's LOOK
+count ("hearing videos for ... bills") after the first runs, and in January.
+
+## Not built
+
+- **New Jersey's floor sessions, Massachusetts's floor, Louisiana's multi-part floor days:** no way to say which part
+  has the bill.
+- **The Minnesota House:** video by room only.
+- **The rest of the earlier "next" list is built above.** South Dakota (SDPB audio, `AudioLink.Url` in the committee
+  documents list fetch.py requests) is the next easy one: sound only, "Audio".
+
+## Maybe (matching by committee and date, or an extra page per meeting)
+
+Texas (House `house.texas.gov/api/GetVideoEvents/<leg>/<R>/published/committee`; Senate `senate.texas.gov/av-archive.php`),
+California (Assembly /events, Senate /media-archive: /media/<slug>-YYYYMMDD), Florida (flsenate.gov/Media/VideoPlayer/<n>,
+crawl-delay 10), Iowa (meetingsListComm pages: Sliq event id beside minutes?meetingID), Arizona (/archivedmeetings/
+eventID, 120 s crawl delay), Oregon (each meeting's RecordingLog page), South Carolina (video RSS feeds), Idaho
+(committee pages' mp4s), Arkansas (Calendars/Meetings rows once video exists), Connecticut (CT-N links on committee
+pages; check the calendar feed), Montana (committee pages' uuids), the New York Senate (meeting pages, behind a Cloudflare
+challenge: link only, unverified), Virginia, West Virginia, North Carolina (audio by room), Rhode Island (Capitol TV).
+
+## No
+
+Channel or room only: Alabama, Colorado (per-committee Sliq category), Georgia (per-committee Vimeo/archive), Hawaii,
+Indiana (API has no video), Kentucky (KET), Maine, Michigan, Mississippi, Missouri (House 403), New Mexico, Ohio (Ohio
+Channel), Pennsylvania (caucus sites, partisan), Wisconsin (WisconsinEye, account), New Hampshire, Vermont, Washington
+(TVW: no id in the web services; app.leg.wa.gov disallows). Blocked: Illinois (ilga.gov), Tennessee (capitol.tn.gov),
+Oklahoma Senate (script challenge). The New York Assembly has no committee video.

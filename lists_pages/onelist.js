@@ -54,6 +54,8 @@ const OneList = (() => {
     const page = `/${b.st}/${s.page && s.page !== "./" ? s.page : ""}`, up = !!(ix?.f?.u ?? +b.session > THIS_YEAR);
     // (The status words and the day of the latest news, as the state's page has them: the build wrote them.)
     Object.assign(x, { found: true, full, other, title: cut(title), stage, last, action, page, href: `${page}#${full}`, label, news });
+    // (Its meetings still to come and its state's time zone, for the calendar file: yourbills.html's calLine().)
+    Object.assign(x, { meets, tz: ix?.f?.z || "", current: !!ix?.f?.c });
     if (later) {
       const lp = named?.[later[0]]?.p;
       x.later = [later[0], later[1], sessionText(R, later[0]), `/${b.st}/${lp && lp !== "./" ? lp : ""}`];

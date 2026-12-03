@@ -696,6 +696,36 @@ def load_session(session):
     return _LOADED[session]
 
 
+def videos(session):
+    """Recordings of the bill's past public hearings and mark-ups, from its LIMS details (fetch_lims.py's details/<number>.json:
+    committeeHearing[] and committeeMarkup[], each a day and the Council's own `videoLink`, the Office of Cable Television's
+    page or the Council's Granicus player; http written https, which both serve): bill -> [["2025-12-04", "Council
+    Executive Administration and Labor", "https://video.oct.dc.gov/VOD/DCC/2025_12/12_04_25_Labor.html"], ...]. The
+    committee is the one the details say the bill was referred to (several: joined with "and"). 2025-26: 503 recordings
+    for 315 bills (2026-12-03)."""
+    folder = (S.available() if LIMS else {}).get(session)
+    ddir = os.path.join(folder, "details") if folder else ""
+    today = date.today().isoformat()
+    out = {}
+    for name in sorted(os.listdir(ddir)) if ddir and os.path.isdir(ddir) else []:
+        try:
+            d = json.load(open(os.path.join(ddir, name)))
+        except (OSError, ValueError):
+            continue
+        n = number(d.get("legislationNumber"))
+        comms = [c.strip() for c in d.get("committeesReferredTo") or [] if isinstance(c, str) and c.strip()]
+        if not n or not comms:
+            continue
+        for x, when in [(h, "hearingDate") for h in d.get("committeeHearing") or []] + [(m, "committeeActionDate") for m in d.get("committeeMarkup") or []]:
+            u, day = (x.get("videoLink") or "").strip(), (x.get(when) or "")[:10]
+            if not re.match(r"https?://(?:video\.oct\.dc\.gov|dc\.granicus\.com)/\S+$", u) or not day or day >= today:
+                continue
+            e = [day, f"{HOUSE[H]} {' and '.join(comms)}", re.sub(r"^http:", "https:", u)]
+            if e not in out.setdefault(n, []):
+                out[n].append(e)
+    return {k: sorted(v) for k, v in out.items() if v}
+
+
 def agendas(session):
     """Bills on upcoming committee meetings: LIMS lists a scheduled public hearing ("Public Hearing") and mark-up ("Committee
     Mark-up of B26-0799") in the bill's history ahead of time, dated the meeting's day (no hour), and LegiScan copies the

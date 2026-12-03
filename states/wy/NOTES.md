@@ -75,3 +75,4 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 - **Voters' results (2026-12-03):** none: no joint resolution passed both houses in 2024-26, and the Secretary of
   State's 2026 statewide ballot propositions list only an initiative (Proposition 1, property tax). The 2024 ballot's
   Amendment A (residential property class) came from the 2023 session, which the site doesn't show.
+**Hearing video (2026-12-03; notes/hearing-video-survey.md):** the calendar API's meetingMedias "Video Stream" (YouTube live, then the recording): upcoming meetings' "Livestream", past ones kept in videos.json.

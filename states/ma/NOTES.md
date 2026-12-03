@@ -155,3 +155,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   days. Most floor action comes by suspending the rules the day a bill is reported (774 of 838 "placed in the Orders of
   the Day for the next sitting" lines, the survey). Not worth showing as a calendar; nothing built. The Senate's calendar
   and agenda weren't read.
+
+**Hearing video (2026-12-03; notes/hearing-video-survey.md):** fetch.py's hearing_videos() reads each completed hearing's page (malegislature.gov/Events/Hearings/Detail/<id>) until it plays a recording; 1 of 4 sampled had one. Linked to the hearing's page.

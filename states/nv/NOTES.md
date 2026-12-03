@@ -148,3 +148,4 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   so no result is shown for it. 2023's three first passages died in 2025 (above) and 2025's AJR 8 can go to the voters
   only in 2028, so the Legislature sent nothing to the November 2026 ballot (Questions 6 and 7 were initiatives' second
   votes; the Secretary of State's 2026 list and the Nevada Independent's tracker agree).
+**Hearing video (2026-12-03; notes/hearing-video-survey.md):** NELIS bill pages' hearings table: each row's "View" button (Harmony), past hearings that took the bill up; an upcoming row's button as its "Livestream".

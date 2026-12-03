@@ -1141,6 +1141,55 @@ def agendas(session):
 SENATE_FLOOR = re.compile(r"3rd Reading and Final Passage", re.I)
 
 
+# Video links on the bill pages' history rows (fetch.py's bill(), "videos"; 2026-12-03, the bills' "Video" links): a
+# committee's hearing ("APP 4/13 Video", on the row that referred the bill to it) and the day's floor session ("House 4/16
+# Video", on every row of that day; in parts when long: "... part 2").
+VIDEO_LABEL = re.compile(r"^(\S+) (\d{1,2})/(\d{1,2}) Video(?: part \d+)?$")
+REFERRED = re.compile(r"referred to the Committee on ([^.]+?)\.?$", re.I)
+PASSAGE = re.compile(r"roll called|finally passed|final passage|amendments concurred", re.I)
+
+
+def videos(session):
+    """Recordings of the bill's committee hearings and floor votes, from its page's history: bill -> [["2026-04-13", "House
+    Appropriations", "https://house.louisiana.gov/H_Video/VideoArchivePlayer.aspx?v=house/2026/apr/0413_26_ap"], ["2026-04-16",
+    "House floor", ...]]. A hearing's link is on the row that referred the bill, whose words name the committee. A floor
+    session's only on the day of a roll call on the bill, and only when the day's video is one part (in several, which part
+    has the bill isn't said). Bills read before 2026-12-03 have none until their page is read again."""
+    today = datetime.now(ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d")
+    out = {}
+    for f in glob.glob(os.path.join(folder(session), "bills", "*.json")):
+        b = load(f, {}) or {}
+        k = b.get("key")
+        got = []
+        for h in b.get("history") or []:
+            vids, day, house = h.get("videos") or [], h.get("day") or "", HOUSE.get(h.get("chamber"))
+            if not vids or not day or not house:
+                continue
+            parts = [VIDEO_LABEL.match(t) for t, u in vids]
+            for (t, u), m in zip(vids, parts):
+                if not m or not u.startswith("https://"):
+                    continue
+                who, mo, dd = m.group(1), int(m.group(2)), int(m.group(3))
+                # (The label's year is the row's, or the next one for a hearing in January on a December row.)
+                rm = int(day[5:7])
+                year = int(day[:4]) + (1 if rm - mo > 6 else -1 if mo - rm > 6 else 0)
+                when = f"{year}-{mo:02d}-{dd:02d}"
+                if when >= today:
+                    continue
+                if who in ("House", "Senate"):
+                    same = [p for p in parts if p and p.group(1) == who and (p.group(2), p.group(3)) == (m.group(2), m.group(3))]
+                    if who == house and when == day and PASSAGE.search(h.get("action") or "") and len(same) == 1:
+                        got.append([when, f"{who} floor", u])
+                else:
+                    c = REFERRED.search(h.get("action") or "")
+                    if c:
+                        got.append([when, f"{house} {c.group(1).strip()}", u])
+        for e in got:
+            if k and e not in out.setdefault(k, []):
+                out[k].append(e)
+    return {k: sorted(v) for k, v in out.items() if v}
+
+
 # House floor calendar (states/floorcal.py): the House writes the day a bill is set for debate, mostly the day before
 # (4-7 days over weekends): "Scheduled for floor debate on 03/26/2026.", "Scheduled for concurrence on ...". A vote set for
 # that day, unless a later line takes it off (recommitted, withdrawn, returned to the calendar). The Senate's Order of the

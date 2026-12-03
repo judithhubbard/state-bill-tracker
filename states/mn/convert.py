@@ -1423,6 +1423,16 @@ def agendas(session):
     return out
 
 
+def videos(session):
+    """Recordings of past Senate committee hearings (fetch.py's agendas(): the Senate schedule's YouTube recording, kept in
+    <folder>/videos.json from 2026-12-03 on): bill -> [["2026-03-10", "Senate Judiciary and Public Safety",
+    "https://www.youtube.com/watch?v=..."]]. The House's video is by room only, not by meeting: none."""
+    today = date.today().isoformat()
+    out = {k: sorted(e for e in v if e[0] < today and str(e[2]).startswith("https://"))
+           for k, v in (jload(os.path.join(folder(session), "videos.json"), {}) or {}).items()}
+    return {k: v for k, v in out.items() if v}
+
+
 # Floor calendars (states/floorcal.py): the House's lines "House rule 1.21, placed on Calendar for the Day" name the day
 # in ACTION_DESCRIPTION ("Monday, March 17, 2025"), mostly 1-4 days ahead (from the journal). A vote set for that day,
 # unless a later line takes the bill off (re-referred, returned, laid on the table). The Senate writes no such line.

@@ -736,6 +736,19 @@ def agendas(session):
     return out
 
 
+def videos(session):
+    """Recordings of past committee meetings, from the hearing schedule's "Stream Recording" links (fetch.py's agendas(),
+    data/md/videos_<year>.json, gathered from 2026-12-03 on): bill -> [["2026-01-28", "Senate Budget and Taxation",
+    "https://mgaleg.maryland.gov/mgawebsite/Committees/Media/false?cmte=b%26t&clip=BAT_1_28_2026_meeting_1&ys=2026rs"]]."""
+    try:
+        got = json.load(open(os.path.join(P.DATA, f"videos_{session}.json")))
+    except (OSError, ValueError):
+        return {}
+    today = datetime.now(ZoneInfo(P.TIMEZONE)).date().isoformat()
+    out = {k: sorted(e for e in v if e[0] < today and str(e[2]).startswith("https://")) for k, v in got.items()}
+    return {k: v for k, v in out.items() if v}
+
+
 # Floor agendas (states/floorcal.py; fetch.py's floor_agendas(), data/md/floor_<year>.json): each bill under a committee
 # report (second reading), a Special Order Calendar or a Third Reading Calendar on a house's agenda is set for that
 # session's day; Laid Over calendars and the other house's amendments (concurrence) are "listed"; messages and

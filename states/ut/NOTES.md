@@ -94,3 +94,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   the session's last three days." The fiscal notes' amounts aren't downloaded, so nothing is said before a bill is held
   (fiscal notes: le.utah.gov's robots.txt allows /lfa/; a later step). Funding asks: your legislators (rank it) and the
   leaders (the site has no contacts for Executive Appropriations: Sen. Jerry Stevenson and Rep. Val Peterson chair it).
+
+**Hearing video (2026-12-03; notes/hearing-video-survey.md):** the API's agendaList[].markerID (committee, from the meeting's start) and floorDebateList[].markerID (floor, at the bill), the links le.utah.gov's bill page builds; rooms from mtgPlace.

@@ -1111,7 +1111,8 @@ def agendas(session):
     for src in ((load(session, "agendas", {}) or {}), weekly.get("bills") or {}):
         for bill, meets in src.items():
             for m in meets:
-                if m[1][:10] >= today and m not in out.setdefault(bill, []):
+                # (The same meeting once: a hearing's entry, first, may end with its room and live video.)
+                if m[1][:10] >= today and not any(x[:2] == m[:2] for x in out.setdefault(bill, [])):
                     out[bill].append(m)
     # "Possible action on bills previously heard": the committee meets, and the bills it has heard and still holds could
     # come up (kind "meets", as Mississippi's House meetings), unless the bill is on that committee's agenda that day.

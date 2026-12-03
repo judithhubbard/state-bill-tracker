@@ -170,3 +170,4 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   Canvassers certifies within 35 days of the election (about December 8, 2026; 2022's was December 7): enter the
   three then (states/md/ballot_results.json, keys "2026:HB604", "2026:SB933", "2026:HB2100"). The 2024 ballot's
   Question 1 (reproductive freedom) came from the 2023 session, which the site doesn't show.
+**Hearing video (2026-12-03; notes/hearing-video-survey.md):** the hearing schedule's "Stream Recording" link per meeting (agendas entries' "live"; past meetings' into videos_<year>.json) and the room.

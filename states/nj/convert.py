@@ -334,6 +334,42 @@ def agendas(session):
     return dict(out)
 
 
+def videos(session):
+    """Recordings of past committee meetings (states/nj/videos.py, data/nj/videos_<session>.json: the media archive's
+    meetings with video, matched to BAGENDA.TXT's by committee, day and time): bill -> [["2026-10-05", "Senate Budget and
+    Appropriations", "https://www.njleg.gov/archived-media/2026/SBA-meeting-list/media-player?committee=SBA&agendaDate=
+    2026-10-05-10:00:00&agendaType=M&av=V"], ...]; a meeting recorded in sound only (most of 2026's: 197 of 210) with
+    "audio" after, its player's av=A. Voting sessions are left out."""
+    try:
+        have = json.load(open(os.path.join(P.DATA, f"videos_{session}.json")))
+        z = zipfile.ZipFile(os.path.join(P.DATA, f"DB{session}_TEXT.zip"))
+    except (OSError, ValueError, zipfile.BadZipFile):
+        return {}
+    rec = {(code, e[0]): e for code, es in have.items() if not code.startswith("_") for e in es
+           if len(e) == 4 and e[2] in ("V", "A") and e[3] and e[1] == "M"}
+    comms = {r["Code"]: (r["House"], r["Description"]) for r in _rows(z, "COMMITTEE.TXT")}
+    kept = set(_main_bills(z))
+    today = datetime.now(ZoneInfo(P.TIMEZONE)).date().isoformat()
+    out = defaultdict(list)
+    for r in _rows(z, "BAGENDA.TXT"):
+        house, name = comms.get(r["CommHouse"], ("", ""))
+        m = re.match(r"(\d+):(\d+) ([AP])M", r["Time"])
+        if r["Type"] == "Session" or house not in HOUSE or not m:
+            continue
+        day = iso(r["Date"])
+        param = f"{day}-{int(m.group(1)) % 12 + (12 if m.group(3) == 'P' else 0):02d}:{m.group(2)}:00"
+        e = rec.get((r["CommHouse"], param))
+        bill = r["BillType"] + r["BillNumber"]
+        if not e or day >= today or bill not in kept:
+            continue
+        url = (f"https://www.njleg.gov/archived-media/{day[:4]}/{r['CommHouse']}-meeting-list/media-player?committee="
+               f"{r['CommHouse']}&agendaDate={param}&agendaType=M&av={e[2]}")
+        x = [day, f"{HOUSE[house]} {name}", url] + (["audio"] if e[2] == "A" else [])
+        if x not in out[bill]:
+            out[bill].append(x)
+    return {k: sorted(v) for k, v in out.items()}
+
+
 # ---- Sponsors' parties, from each session's roster (filled by load_session).
 _PARTIES = {}
 

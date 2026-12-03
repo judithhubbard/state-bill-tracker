@@ -84,3 +84,4 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   question was on the 2022-2026 general election ballots (the Division's pages for those years list none). The
   Securing Our Children's Future Bond Act (2018 Question 1, approved) is a law of 2018 (S 2293, P.L.2018, c.119), not a
   record marked as sent to the voters, so no result is shown for it.
+**Hearing video (2026-12-03; notes/hearing-video-survey.md):** states/nj/videos.py reads the media archive's meeting list per committee once a day (getCommitteeParams), matched to BAGENDA.TXT by committee, day and time; most meetings are sound only ("Audio").
