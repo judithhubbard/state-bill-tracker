@@ -35,17 +35,22 @@ function drawSankey(odds, fate, cfate, o) {
   // inside a larger bill, IN[L3], aren't drawn: a branch from the passed step down to the ending would cross the labels
   // between.)
   const IN = UNI ? [n("in:intro"), n("in:floor") + n("in:house"), n("in:both")] : [n("in:intro"), n("in:floor"), n("in:house"), n("in:both")];
-  // A later step's branch is drawn only where it's at least 4 units thick, so it reads as a flow; a thinner one joins the
-  // first step's route, one combined branch (2026-12-02, the owner: Virginia's, Minnesota's, DC's and Michigan's 2-unit
-  // branches looked like stray lines). DRAWN: the bills each step's branch carries; the ending counts them all.
-  const THIN = 4, DRAWN = IN.slice(0, L3).map((v, i) => (i && v * k < THIN ? 0 : v));
-  DRAWN[0] += IN.slice(1, L3).reduce((a, v, i) => a + v - DRAWN[i + 1], 0);
-  const tIn = (v) => (v ? Math.max(v * k, 2) : 0);
+  // Each step's branch leaves from its own exit, where those bills stopped, however thin (2026-12-03, the owner; it
+  // replaces 2026-12-02's rule, which joined a branch under 4 units to the first step's route because Virginia's,
+  // Minnesota's, DC's and Michigan's 2-unit branches looked like stray lines, and which now drew bills that passed a house
+  // out of "Died in committee"). A thin one is drawn at least 3 units wide, so it reads as a flow. DRAWN: the bills each
+  // step's branch carries; the ending counts them all.
+  const DRAWN = IN.slice(0, L3);
+  const tIn = (v) => (v ? Math.max(v * k, 3) : 0);
   // Each drawn branch from its exit's block: {x0: the block's right side, a: the green part's top, t: its width, n,
   // down: true where the exit's label is beside the green part, so the branch turns straight down beside the block (the
   // label moved right to make room) instead of sweeping down under the label}.
   const branches = [];
-  let lowest = 0;       // the lowest point of everything drawn above the ribbon
+  // What the ribbon must pass under: [right end, lowest point] of each thing drawn above it. A branch runs level from
+  // its exit's block when nothing to its right reaches down to its level, else it steps down just below the lowest such
+  // thing (2026-12-03, the owner: no step down with nothing in the way).
+  const obs = [];
+  const ob = (x1, y) => obs.push([x1, y]);
   const R = 4;          // the inner radius of a branch's turns
   // When there were vetoes, the veto is a step of its own: two narrower columns after "Passed both houses".
   const over = n("overridden"), allVetoes = vetoed + over, signed = law - over;
@@ -74,7 +79,7 @@ function drawSankey(odds, fate, cfate, o) {
   const split = (x, hUp, upper, lower) => { const y1 = top + Math.max(hUp / 2 + 4, 12), y2 = Math.max(top + hUp + 16, y1 + 15);
     return `<text class="sk-p" x="${x}" y="${y1}">${upper}</text><text class="sk-p" x="${x}" y="${y2}">${lower}</text>`; };
   for (let i = 0; i <= L3; i++) {
-    // (The first step's node reaches down to its branch's foot, which bills joined from later steps can put a little lower.)
+    // (The first step's node reaches down to its branch's foot, which a thin branch's least width can put a little lower.)
     const foot = i ? 0 : h(N[1]) + h(N[0] - N[1] - IN[0]) + tIn(DRAWN[0]);
     g += `<rect class="sk-node" x="${xs[i]}" y="${top}" width="${nodeW}" height="${Math.max(h(N[i]), foot)}"/>`;
     if (NAR) labels += [...stepLines[i], num(N[i])].map((l, j, a) => `<text class="sk-l${j < a.length - 1 ? " sk-b" : ""}" x="${xs[i]}" y="${top - 8 - (a.length - 1 - j) * 14}">${l}</text>`).join("");
@@ -99,7 +104,7 @@ function drawSankey(odds, fate, cfate, o) {
     exitTop = top + h(N[i + 1]) + gap;
     const a = exitTop + h(out);  // the exit block's green part's top
     bottom = Math.max(bottom, exitTop + Math.max(h(out) + ti, NAR ? 14 : i === 0 && cfate ? 137 : 50));
-    lowest = Math.max(lowest, a + ti, exitTop + (NAR ? 12 : i === 0 && cfate ? 137 : 45));
+    ob(ex + nodeW, a + ti);
     g += band(xs[i] + nodeW, top + h(N[i + 1]), s0, ex, exitTop, a, "sk-out");
     if (ti) {
       g += band(xs[i] + nodeW, s0, s0 + ti, ex, a, a + ti, "sk-in") + `<rect class="sk-inn" x="${ex}" y="${a}" width="${nodeW}" height="${ti}"/>`;
@@ -113,23 +118,28 @@ function drawSankey(odds, fate, cfate, o) {
       .filter(([pk]) => (cfate[pk] || [0])[0] > 0) : [];
     const tot = PARTS.reduce((s, [pk]) => s + ((cfate[pk] || [0])[0]), 0) || 1;
     const partShare = (cn) => (cn && cn / tot < 0.005 ? `(${num(cn)} bills)` : pct(cn, tot));
-    // (Died in committee's parts, one line each; where a later exit's branch goes down at the next column (Virginia, West
+    // (Died in committee's parts, one line each; where the next exit's branch goes down at the next column (Minnesota,
     // Virginia), they wrap to end before it.)
     const partsAt = (sh) => {
-      const room = DRAWN.slice(i + 1).some(Boolean), maxCh = room ? Math.floor((xs[i + 2] - 26 - (ex + nodeW + 22 + sh)) / 5.7) : 99;
-      let yy = exitTop + 58;
+      const room = DRAWN[i + 1] > 0, maxCh = room ? Math.floor((xs[i + 2] - 12 - (ex + nodeW + 22 + sh)) / 5.7) : 99;
+      let yy = exitTop + 58, widest = 0;
       const html = PARTS.map(([pk, pl, cls]) => { const [cn] = cfate[pk] || [0], ls = wrap(`${pl} ${partShare(cn)}`, maxCh);
         // (Never the share alone on its line: "Passed by indefinitely" / "11%" becomes "Passed by" / "indefinitely 11%".)
         if (ls.length > 1 && ls[ls.length - 1] === partShare(cn)) { const prev = ls[ls.length - 2].split(" ");
           if (prev.length > 1) { ls[ls.length - 1] = `${prev.pop()} ${ls[ls.length - 1]}`; ls[ls.length - 2] = prev.join(" "); } }
+        widest = Math.max(widest, ...ls.map((l) => l.length));
         const o_ = `<rect class="${cls}" x="${ex + nodeW + 8 + sh}" y="${yy - 8}" width="9" height="9"/>` + ls.map((l, j) => `<text class="sk-l" x="${ex + nodeW + 22 + sh}" y="${yy + j * 14}">${l}</text>`).join("");
         yy += 14 * (ls.length - 1) + 17;
         return o_; }).join("");
-      return [html, yy];
+      return [html, yy, widest];
     };
     const labelFoot = NAR ? exitTop + 12 : parted ? partsAt(0)[1] - 12 : exitTop + 30;
     const down = ti > 0 && labelFoot + 3 > a, sh = down ? R + ti + 4 : 0;
     if (ti) branches.push({ x0: ex + nodeW, a, t: ti, n: DRAWN[i], down });
+    // (The label's right end, estimated: about 6.3 units a bold character, 5.7 a plain one; on a phone, its number.)
+    const lx = ex + nodeW + 8 + sh, lw = Math.max(name.length * 6.3, `${num(out)} · ${pct(out)} of bills`.length * 5.7);
+    if (NAR) ob(ex + nodeW + 3 + sh + 12, exitTop + 12);
+    else if (!parted) ob(lx + lw, exitTop + 31);
     if (parted) {
       // Died in committee, in four parts.
       let y = exitTop;
@@ -138,10 +148,10 @@ function drawSankey(odds, fate, cfate, o) {
         parts: PARTS.map(([pk, pl, cls]) => [cls, pl, partShare((cfate[pk] || [0])[0])]) });
       else {
         labels += label(ex + nodeW + 8 + sh, exitTop + 11, [named(name, key), `${num(out)} · ${pct(out)} of bills`]);
-        const [html, yy] = partsAt(sh);
+        const [html, yy, widest] = partsAt(sh);
         labels += html;
         bottom = Math.max(bottom, yy);
-        lowest = Math.max(lowest, yy - 8);
+        ob(lx + Math.max(lw, 14 + widest * 5.7), yy - 13);
       }
     } else {
       g += `<rect class="sk-exit" x="${ex}" y="${exitTop}" width="${nodeW}" height="${h(out)}"/>`;
@@ -184,14 +194,22 @@ function drawSankey(odds, fate, cfate, o) {
     if (NAR) { if (vetoed) mark(x5, sy - 2, { sw: "sk-sw-veto", name: "Veto stood", tip: back("vetoed"), line: `${num(vetoed)} · ${pct(vetoed)} of bills` }); }
     else labels += label(x5 + nodeW + 8, sy + 8, [named("Veto stood", "vetoed"), `${num(vetoed)} · ${pct(vetoed)} of bills`]);
     bottom = Math.max(bottom, sy + (NAR ? 14 : 45), vy + h(allVetoes) + (NAR ? 14 : 50));
-    lowest = Math.max(lowest, sy + (NAR ? 12 : 30), vy + h(allVetoes) + 10);
+    ob(VW, sy + (NAR ? 12 : 30)); ob(VW, vy + h(allVetoes) + 10);
   }
-  lowest = Math.max(lowest, top + h(N[L3]) + 10, top + h(law) + (NAR ? 12 : 40));
+  ob(VW, top + h(N[L3]) + 10); ob(VW, top + h(law) + (NAR ? 12 : 40));
   const inDrawn = branches.reduce((a, b) => a + b.n, 0);
   if (inDrawn) {
-    // The ribbon along the bottom: each branch goes down to it from its exit's block, the first one lowest, each later one
-    // on top; then they run level into the ending's block.
-    const tt = branches.reduce((s, b) => s + b.t, 0), rb = Math.max(lowest + 10, top + h(N[0]) + 10) + tt;
+    // The ribbon along the bottom: each branch goes to it from its exit's block, the first one lowest, each later one on
+    // top; then they run level into the ending's block. Its bottom (rb) is the highest that keeps every branch at or below
+    // its own block's green part and 10 below anything to its right (a branch turning straight down needs room for its
+    // two turns).
+    const tt = branches.reduce((s, b) => s + b.t, 0);
+    let rb = 0, above = 0;
+    branches.forEach((b) => {
+      above += b.t;
+      const clear = Math.max(b.down ? b.a + b.t + 2 * R + 2 : b.a, ...obs.filter(([x1]) => x1 > b.x0).map(([, y]) => y + 10));
+      rb = Math.max(rb, clear + above);
+    });
     let y1 = rb, rib = "";
     branches.forEach((b) => {
       const p = y1 - b.t, { x0, a, t } = b;

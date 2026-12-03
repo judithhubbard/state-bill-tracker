@@ -347,9 +347,12 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   at each step they go down the exit with the bills that died there, a pale green strip along the bottom of its grey band,
   into the exit's block (its bottom part pale green), and leave from there to the ending (2026-12-03, the owner: "bills
   that get into an omnibus do first go to a committee", so the green comes out of "Died in committee", not past it). The
-  exit's label and share count only the bills that died; the strip carries its own share where it's 13 units thick. A
-  branch under 4 units at a later step joins the first step's (2026-12-02); where the exit's label sits beside the green
-  part, the branch turns straight down beside the block and the label moves right of it.
+  exit's label and share count only the bills that died; the strip carries its own share where it's 13 units thick. Every
+  step's branch leaves from its own exit, at least 3 units wide (2026-12-03, the owner; it replaces 2026-12-02's rule
+  that joined branches under 4 units to the first step's, which drew Congress's House-passed bill out of "Died in
+  committee"). A branch runs level from its block when nothing to its right reaches down that far, else it steps down
+  just below (the owner: "Why the step downward?"); where the exit's label sits beside the green part, the branch turns
+  straight down beside the block and the label moves right of it.
   data_check LOOKs at counts by source. **By the bills' texts (California, 2026-12-02, the owner):** states/ca/folded_text.py
   compares each dead bill's own new language (existing law and earlier laws taken away) with every same-session law's
   chaptered text; a bill with 75% of it in one law (MIN_SHARE) is that law's, kind "text", through the profile's
