@@ -184,3 +184,95 @@ def settle(session, recs, data):
     if odd:
         print(f"tx {session}: {len(odd)} laws and vetoes whose own history says otherwise: {odd[:20]}", flush=True)
     LS.report("tx", session, recs, LS.apply("tx", session, recs, known, every=True))
+    journal_check(session, recs, data, known)
+
+
+# ---- The vetoes against the House and Senate journals (2026-12-03): every journal day of the session, read once at
+# journals.py's own addresses (a second apart), for the governor's messages and proclamations ("do hereby disapprove and
+# veto House Bill No. 353", convert.py's journal_vetoes()) and any other line naming a bill and a veto (the House
+# Journal's list of bills vetoed after the session, without text). What was found is kept in the outcomes file
+# ("journals"), so it's read once; each veto the records and the journals disagree on is printed.
+_BILL = re.compile(r"\b(?:(House|Senate) (Bill|Joint Resolution)(?: No\.)? ?(\d+)|([HS])\.? ?(B|J\.? ?R)\.? ?(\d+))\b")
+
+
+def _bills_in(line):
+    out = []
+    for m in _BILL.finditer(line):
+        if m.group(1):
+            out.append(f"{m.group(1)[0]}{'B' if m.group(2) == 'Bill' else 'JR'}{int(m.group(3))}")
+        else:
+            out.append(f"{m.group(4)}{'B' if m.group(5) == 'B' else 'JR'}{int(m.group(6))}")
+    return out
+
+
+def journal_check(session, recs, data, known):
+    import glob, importlib, os
+    from datetime import date, timedelta
+    from states import light_settle as LS
+    from states.tx import profile as P
+    from states.tx import journals as J
+    if "journals" not in known:
+        code = P.code_of(session)
+        folder = os.path.join(data, code, "journals")
+        os.makedirs(os.path.join(folder, "senate"), exist_ok=True)
+        day, misses, house = 1, 0, 0
+        while misses < 6:
+            if J.fetch(code, day, os.path.join(folder, f"DAY{day:02d}.HTM")):
+                misses, house = 0, house + 1
+            else:
+                misses += 1
+            day += 1
+            time.sleep(1)
+        senate, d = 0, date(session, 1, 1)
+        while d <= date(session, 6, 30):
+            md = d.isoformat()[5:]
+            for extra in ("", "1", "2", "3"):
+                path = os.path.join(folder, "senate", f"{md}{'-' + extra if extra else ''}.HTM")
+                url = J.SURL.format(code=code.lower(), CODE=code, md=md).replace("-F.HTM", f"-F{extra}.HTM")
+                r = subprocess.run(["curl", "-sS", "-w", "%{http_code}", "-o", path, "--max-time", "120", url],
+                                   capture_output=True, text=True)
+                time.sleep(1)
+                if r.stdout.strip() != "200":
+                    if os.path.exists(path):
+                        os.remove(path)
+                    break
+                senate += 1
+            d += timedelta(1)
+        if house < 20 or senate < 20:
+            print(f"tx {session}: journals unreadable ({house} House days, {senate} Senate days); not checked", flush=True)
+            return
+        C = importlib.import_module("states.tx.convert")
+        real = P.DATA
+        P.DATA = data
+        try:
+            C._VETOES.pop(session, None)
+            messages = C.journal_vetoes(session)
+        finally:
+            P.DATA = real
+        mentions = {}
+        for path in sorted(glob.glob(os.path.join(folder, "*.HTM")) + glob.glob(os.path.join(folder, "senate", "*.HTM"))):
+            name = os.path.relpath(path, folder)
+            for line in C._journal_text(path).split("\n"):
+                if re.search(r"\bveto", line, re.I) and len(line) < 600:
+                    for b in _bills_in(line):
+                        mentions.setdefault(b, [])
+                        if len(mentions[b]) < 3:
+                            mentions[b].append(f"{name}: {line[:300]}")
+        known["journals"] = {"source": f"journals.house.texas.gov/hjrnl/{code.lower()}/html/, journals.senate.texas.gov/"
+                                       f"sjrnl/{code.lower()}/html/", "houseDays": house, "senateDays": senate,
+                             "messages": {b: m.get("day") for b, m in sorted(messages.items())},
+                             "mentions": dict(sorted(mentions.items()))}
+        LS.save("tx", session, known)
+    j = known["journals"]
+    vetoed = {b for r in recs if r.get("stage") == 6 for b in (r.get("nums") or [])[:1]}
+    every = {b for r in recs if r.get("stage") == 6 for b in r.get("nums") or []}
+    msgs = set(j["messages"])
+    print(f"tx {session}: {len(vetoed)} vetoes in the records; {len(msgs)} veto messages in the journals "
+          f"({j['houseDays']} House days, {j['senateDays']} Senate days); {len(j['mentions'])} bills named beside a veto",
+          flush=True)
+    print(f"   vetoed, no message in the journals: {sorted(b for b in vetoed if not (set(next(r['nums'] for r in recs if r['nums'][0] == b)) & msgs))}", flush=True)
+    print(f"   a message in the journals, not vetoed in the records: {sorted(msgs - every)}", flush=True)
+    for b, lines in j["mentions"].items():
+        if b not in every:
+            for x in lines:
+                print(f"   (not vetoed) {b}: {x}", flush=True)
