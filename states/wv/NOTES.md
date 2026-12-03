@@ -144,3 +144,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   veto that stands (and on a law passed "notwithstanding the objections", none yet), not on SB 369 of 2025 (vetoed, passed
   again to meet the objections, signed: the letter was about the earlier text). Linked: 2024 8 of 8 vetoes, 2025 6 of 6
   (and SB 369's), 2026 12 of 12; 2023's one veto has none. Budget line-item vetoes have no letter on the list.
+- **The members elected in 2026 (2026-12-02):** they took office December 1 (W. Va. Const. art. VI, sec. 3), but the
+  House and Senate rosters still listed the 2025-26 members on 2026-12-02 (House 91 R, 9 D). Every year's contacts are
+  today's members (above), so the site switches when the rosters do; fetch.py reads them daily from November of an
+  election year through January (MEMBER_DAYS), weekly otherwise.

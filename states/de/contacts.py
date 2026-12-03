@@ -35,16 +35,24 @@ def phone(x):
 
 def build(session):
     today = datetime.now(ZoneInfo(P.TIMEZONE)).date()
-    now = session == max(C.sessions())
+    listed = session not in C.sessions()  # the next General Assembly's members, before its first bill (members_only())
+    now = session >= max(C.sessions())
     try:
         pages = json.load(open(os.path.join(P.DATA, "people.json")))
     except (OSError, ValueError):
         pages = {}
     seats = C.seats(session)
     people, by_key = {}, {}
+    try:
+        before = json.load(open(os.path.join(P.DATA, f"contacts_{max(C.sessions())}.json"))).get("people", {}) if listed else {}
+    except (OSError, ValueError):
+        before = {}
     for m in C.load(session, "members"):
         h = C.CHAMBER.get(m.get("ChamberId"))
         sid = seats.get((h, C.text(m.get("ShortName"))))
+        if listed:  # (no roll calls yet, and new members have no short name: one member a district)
+            dm = re.fullmatch(r"\d+", C.text(m.get("DistrictNumber")))
+            sid = f"{h}:{int(dm.group(0))}" if h and dm else None
         if not sid or "?" in sid:
             continue
         name = C.full_name(m)
@@ -64,6 +72,12 @@ def build(session):
             "image": None, "office": ", ".join(x for x in (C.text(pg.get("office")), C.text(pg.get("address"))) if x) or None,
             "position": role if now and role else None, "places": "", "dataName": name,
         }
+        if listed and not (email or phones):
+            # A member page that shows the new Assembly's empty fields (returning members' pages, 2026-12-02: John Atkins,
+            # Jeffrey Spiegelman): the same member's details from the last Assembly's contacts, when they had them.
+            last = next((p for p in before.values() if p.get("key") == name_key(name)), None)
+            if last:
+                people[sid].update({k: last.get(k) for k in ("email", "phone", "phones", "office")})
         by_key[(h, name_key(name))] = name
         by_key[(h, name_key(f"{C.text(m.get('FirstName'))} {C.text(m.get('LastName'))}"))] = name
     # A number several members list is their caucus's shared office line (the House Democrats' (302) 744-4351).
@@ -106,6 +120,14 @@ def build(session):
             "leaders": leaders, "assemblyMembers": {}, "kept": []}
 
 
+def members_only():
+    """General Assemblies whose member list fetch.py has read but no bill yet: the 154th's members, in office since the
+    day after the November 2026 election (members take office then; balance.py's TAKE_OFFICE_EARLY), listed from
+    November. build_data.py's seated() makes them the current members on the 153rd's page."""
+    return sorted(int(f) for f in os.listdir(P.DATA) if re.fullmatch(r"\d{4}", f) and int(f) not in C.sessions()
+                  and os.path.exists(os.path.join(P.DATA, f, "members.json")))
+
+
 def main(session):
     out = build(session)
     if len(out["people"]) < 55:
@@ -121,5 +143,5 @@ def main(session):
 
 
 if __name__ == "__main__":
-    for s in ([int(sys.argv[1])] if len(sys.argv) > 1 else C.sessions()):
+    for s in ([int(sys.argv[1])] if len(sys.argv) > 1 else sorted(set(C.sessions()) | set(members_only()))):
         main(s)

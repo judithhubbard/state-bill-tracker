@@ -12,6 +12,7 @@
   "Clerk"), joined by PersonID.
 - Pages: gc.nh.gov's member page (House, by PersonID) or the senator's district page.
 - Leaders: P.LEADERS and P.POSITIONS (the files name none), for the current General Court only.
+- The next General Court (contacts_2027.json) once its legislators file lists new members: next_court().
 Usage: python3 states/nh/contacts.py [year]
 """
 import json, os, re, sys
@@ -107,8 +108,35 @@ def build(year):
             "leaders": leaders, "assemblyMembers": {}, "kept": []}
 
 
-def main(year):
+def next_court(year):
+    """The next General Court's contacts, before its first session year's: its members take office the first Wednesday
+    of December of the election year (December 2, 2026; balance.py's TAKE_OFFICE_EARLY), and build_data.py's seated()
+    makes contacts_<year> the members in office then. Written only once fetch.py's legislators file for it lists other
+    members than the sitting court's (on 2026-12-02 the 2027 file still listed the 2025-26 members, all 406 the same);
+    phones and offices, which Members.txt gives for the sitting court only, are the same member's from the last contacts
+    file. None while the file is the same."""
+    cur = P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)
+    try:
+        before = json.load(open(os.path.join(P.DATA, f"contacts_{cur}.json"))).get("people", {})
+    except (OSError, ValueError):
+        before = {}
     out = build(year)
+    if {p["key"] for p in out["people"].values()} == {p["key"] for p in before.values()}:
+        print(f"{year}: the legislators file still lists the sitting General Court's members; no contacts_{year}.json yet")
+        return None
+    by_key = {p["key"]: p for p in before.values()}
+    for p in out["people"].values():
+        last = by_key.get(p["key"])
+        if last and not p.get("phone"):
+            p.update({k: last.get(k) for k in ("phone", "phones", "office")})
+    return out
+
+
+def main(year):
+    nxt = P.first_year(year) > P.first_year(P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year))
+    out = next_court(year) if nxt else build(year)
+    if out is None:
+        return
     if len(out["people"]) < 350:
         raise SystemExit(f"only {len(out['people'])} legislators; kept the last contacts")
     path = os.path.join(P.DATA, f"contacts_{year}.json")
@@ -122,4 +150,11 @@ def main(year):
 
 
 if __name__ == "__main__":
-    main(int(sys.argv[1]) if len(sys.argv) > 1 else P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year))
+    if len(sys.argv) > 1:
+        main(int(sys.argv[1]))
+    else:
+        main(P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year))
+        # The next General Court, once fetch.py has its legislators file (from November of an election year): next_court().
+        nxt = P.first_year(P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)) + 2
+        if os.path.exists(os.path.join(P.DATA, str(nxt), "legislators.txt")):
+            main(nxt)

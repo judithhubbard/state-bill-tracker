@@ -121,3 +121,9 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   subject, not one bill twice (HB 10 / SB 72 of 2025, two parents' bills of rights, one a law and the other
   left in the House). Same title is no test here (titles are "Relative to ..."), and the OLS analyses, which might
   be, describe each bill's latest text. At most a handful a year: left apart.
+- **The next General Court (2026-12-02):** its members take office the first Wednesday of December (December 2, 2026).
+  contacts.py's `next_court()` writes contacts_2027.json once fetch.py's data/nh/2027/legislators.txt lists other
+  members than the sitting court's (phones and offices from the same member's last contacts, as Members.txt covers the
+  sitting court only); build_data.py's `seated()` then makes them the current members on the 2026 page. On 2026-12-02 the
+  2027 file still listed the 2025-26 court's 406 members (House 212 R, 169 D), so nothing is written yet; it switches by
+  itself when the General Court updates the file.

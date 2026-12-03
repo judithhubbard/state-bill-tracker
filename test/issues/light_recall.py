@@ -8,8 +8,11 @@ issues.py three ways:
   B  a light record with a summary: title and the summary cut at 600 characters, no "What it does" (for a session
      whose published summaries are empty, as Illinois's, "What it does" cut at 600 stands in: its light records' summary)
   C  a light record with titles only
-Recall of B and C is |A and B| / |A|, |A and C| / |A|. Each state's share of light records with a summary (one that isn't
-its title again) weighs B and C into an estimate for its light years.
+  D  a light record with a summary and "What it does" beside it (states/light.py's add_what(beside=True), 2026-12-02:
+     Kentucky's, Indiana's, Delaware's, Nevada's long titles with their digests): title, summary and "What it does",
+     each cut at 600 characters
+Recall of B, C and D is |A and B| / |A| and so on. Each state's shares of light records with a summary (one that isn't
+its title again), and of those with "What it does" beside it, weigh D, B and C into an estimate for its light years.
 
     python3 test/issues/get.py               # once (about 10 minutes; skips files already saved)
     python3 test/issues/light_recall.py [CACHE_DIR ...] [--write] [--assume=ca,ga] > report.md
@@ -34,10 +37,11 @@ OUT = os.path.join(ROOT, "issues_recall.json")
 
 
 def light_share():
-    """{state: (light records, share with a summary of their own)} from data/<st>/light_<session>.json.gz."""
+    """{state: (light records, share with a summary of their own, share with "What it does" beside a summary)} from
+    data/<st>/light_<session>.json.gz."""
     out = {}
     for st_dir in sorted(glob.glob(os.path.join(ROOT, "data", "*"))):
-        n = withs = 0
+        n = withs = beside = 0
         for p in glob.glob(os.path.join(st_dir, "light_*.json.gz")):
             if not re.search(r"light_\d{4}\.json\.gz$", p):
                 continue
@@ -47,8 +51,9 @@ def light_share():
                 s = (r.get("summary") or r.get("what") or "").strip()
                 # (Not one that only restates the title: Michigan's LegiScan descriptions, states/light.py's restates().)
                 withs += bool(s) and not restates(s, r.get("title"))
+                beside += bool(r.get("summary") and r.get("what"))
         if n:
-            out[os.path.basename(st_dir)] = (n, withs / n)
+            out[os.path.basename(st_dir)] = (n, withs / n, beside / n)
     return out
 
 
@@ -81,7 +86,7 @@ def bills(path):
 
 
 def one(item):
-    """One session file's matches: (state, bills, [(issue, A, B, C) per matched bill as (session, number)], titles)."""
+    """One session file's matches: (state, bills, [(issue, A, B, C, D) per matched bill as (session, number)], titles)."""
     (st, _), path = item
     out, titles, n = [], {}, 0
     rows = list(bills(path))
@@ -93,8 +98,9 @@ def one(item):
         a = found(st, s, num, f"{title}. {summ}", body)
         b = found(st, s, num, f"{title}. {(body if stand_in else summ)[:600]}")
         c = found(st, s, num, f"{title}. ")
-        if a | b | c:
-            out.append(((s, num), a, b, c))
+        d = found(st, s, num, f"{title}. {summ[:600]} {body[:600]}")
+        if a | b | c | d:
+            out.append(((s, num), a, b, c, d))
             titles[(s, num)] = title
     return st, n, out, titles
 
@@ -112,16 +118,16 @@ def main():
     assert not (WRITE and ASSUME), "--assume is a projection: not written"
     for st in ASSUME:
         if st in share:
-            share[st] = (share[st][0], 1.0)
-    A, B, C = (collections.defaultdict(lambda: collections.defaultdict(set)) for _ in range(3))
+            share[st] = (share[st][0], 1.0, share[st][2])
+    A, B, C, D = (collections.defaultdict(lambda: collections.defaultdict(set)) for _ in range(4))
     titles = {}
     total = collections.Counter()
     from multiprocessing import Pool
     with Pool() as pool:
         for st, n, out, ts in pool.imap_unordered(one, files()):
             total[st] += n
-            for k, a, b, c in out:
-                for x, sets in ((a, A), (b, B), (c, C)):
+            for k, a, b, c, d in out:
+                for x, sets in ((a, A), (b, B), (c, C), (d, D)):
                     for i in x:
                         sets[i][st].add(k)
                 titles[(st,) + k] = ts[k]
@@ -140,8 +146,10 @@ def main():
         return sum(len(X[i][st] - A[i][st]) for st in sts)
 
     def est(i, sts):
-        """Bills the light years would keep, by each state's share of records with a summary."""
-        return sum(share[st][1] * len(A[i][st] & B[i][st]) + (1 - share[st][1]) * len(A[i][st] & C[i][st]) for st in sts)
+        """Bills the light years would keep, by each state's shares of records with "What it does" beside a summary
+        (D), with a summary (B) and with neither (C)."""
+        return sum(share[st][2] * len(A[i][st] & D[i][st]) + (share[st][1] - share[st][2]) * len(A[i][st] & B[i][st])
+                   + (1 - share[st][1]) * len(A[i][st] & C[i][st]) for st in sts)
 
     pct = lambda a, b: f"{100 * a / b:.0f}%" if b else "-"
     w = print
@@ -151,7 +159,7 @@ def main():
       f"{nA:,} bill-issue matches as the site makes them (A).\n")
     w("| | matches | recall vs A | not in A |\n|---|---|---|---|")
     w(f"| A (site) | {nA:,} | 100% | |")
-    for lab, X in (("B title + summary[:600]", B), ("C title only", C)):
+    for lab, X in (("B title + summary[:600]", B), ("C title only", C), ("D title + summary[:600] + what[:600]", D)):
         w(f"| {lab} | {sum(tot(X, i, states) for i in ids):,} | {pct(sum(both(X, i, states) for i in ids), nA)} | "
           f"{sum(extra(X, i, states) for i in ids):,} |")
     nAl = sum(tot(A, i, lit) for i in ids)
@@ -176,7 +184,7 @@ def main():
         a = sum(len(A[i][st]) for i in ids)
         b = sum(len(A[i][st] & B[i][st]) for i in ids)
         c = sum(len(A[i][st] & C[i][st]) for i in ids)
-        n, sh = share.get(st, (0, None))
+        n, sh, _ = share.get(st, (0, None, 0))
         es = pct(sum(est(i, [st]) for i in ids), a) if st in share else "(no light files)"
         w(f"| {st} | {total[st]:,} | {a} | {pct(b, a)} | {pct(c, a)} | {n or ''} | {'' if sh is None else f'{100 * sh:.0f}%'} | {es} |")
 

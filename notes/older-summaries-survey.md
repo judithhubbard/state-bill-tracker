@@ -1,6 +1,6 @@
 # Older years' summaries: a survey (2026-12-02)
 
-A survey only; nothing here is implemented. For every state, DC and Congress: which light years (2015-22) are on the
+A survey (its items 1-8 since done or checked: "Done (2026-12-02)" below). For every state, DC and Congress: which light years (2015-22) are on the
 site, what share of their records carry a summary or `what` beyond the title, where an official summary exists for the
 years that lack one, whether we may read it, what it costs, and what it would add to the issue pages. Background:
 states/LIGHT.md ("What it does in the older years", "2015-16 from LegiScan"), notes/todo.md "Older years' summaries, one
@@ -206,6 +206,24 @@ for something other than matching.
 
 **Congress.** 85-88% have CRS summaries; the rest never got one. D 96% vs B 80% says the 600-character cut costs more
 than missing summaries; that's the matching rule, not a source.
+
+## Done (2026-12-02)
+
+Items 1-8 of the order below were worked through the same day (states/LIGHT.md, "What it does beside a summary" and the
+table, has the details and run numbers). Share of records with "What it does", before -> after:
+
+| state | before | after | notes |
+|---|---|---|---|
+| TX 2015-19 | 0% | 44-45% (2,927 / 3,051 / 3,327) | every bill with an analysis; 10 of 10 read right |
+| NV 2015-21 | 0% (long titles only) | 91-97% | beside the long title (`WHAT_BESIDE`) |
+| IN 2015-22 | 0% | 83% (2015), 100% after | beside the long title |
+| DE 2015-21 | 0% | 97% (2015), 100% after | beside the long title |
+| ID 2015-22 | 0% | ~100% | statements of purpose; matched as a summary (~21 of 30 added matches right; WHAT_LONG no better) |
+| LA 2015-20 | 0% | 99-100% | digests, matched as a long text (WHAT_LONG: 17 of 28 right vs 16 of 30); 2021-22 running |
+| MO 2015-22 | 0% | 2015-18 3-5%, 2019-22 29-30% (every Senate bill) | 2015-18's light files lack most Senate bills: a redo is needed first |
+| KY 2015-22 | 0% | 2015-16 100%; 2017-22 running | about three more runs at the LRC's pace |
+| FL 2018-22, WV 2018-22, VA 2017 | | (hooks written) | LegiScan dataset access suspended until 2026-12-03; the coordinator runs them |
+| HI 2017-21, SC 2017, PA 2017-21 | | nothing to gain | HI's titles are its descriptions and 91% have abstracts; SC's and PA's titles are already the official long titles (the survey's B/C measured short titles) |
 
 ## Recommended order
 
