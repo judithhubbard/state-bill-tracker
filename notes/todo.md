@@ -18,9 +18,16 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   GitHub runs: the LOOK counts (Oregon's and South Carolina's fill over several runs: 300 meeting pages, 20 weeks and 60
   agenda PDFs a run). The owner: house.texas.gov's robots.txt allows every agent but AI crawlers (ClaudeBot, GPTBot ...);
   our fetcher names itself statebilltracker.org, as for the other Texas pages: say if that's not all right.
+- Built 2026-12-03 night: Arkansas (bill pages' meeting videos; fills over about 8 runs a session), North Carolina (House
+  floor audio), Michigan (House archive: floor now, committees from kept agendas), Arizona (archive from now on). After
+  their first GitHub runs: the LOOK counts; in January, Arizona's "50 shown are all new" log line (a busy day may need
+  the archive's second page) and Michigan's and Arizona's committee links once agendas pass.
+- **The owner:** Wisconsin's WisconsinEye could be matched (committee schedule + its posts by day), but every archived
+  video asks the viewer to make a WisconsinEye account, and it may close after 2026: link it or not?
 - Next: Florida in January 2027 (the Senate's video list once committees meet; the survey's notes); Texas House
-  committees meeting twice a day could be told apart by the House minutes' file times (states/tx/NOTES.md); the rest of
-  the survey's maybe list (Montana, Idaho, Connecticut ...).
+  committees meeting twice a day could be told apart by the House minutes' file times (states/tx/NOTES.md); Michigan's
+  2025-26 committee meetings from legislature.mi.gov's numbered meeting pages; Arizona's earlier recordings (POSTed
+  pages at the crawl delay); the rest of the survey's maybe list.
 
 ### In progress elsewhere (2026-12-02 evening: don't touch their files)
 - Seating the legislators elected in November in Idaho, Hawaii, Maine, Oklahoma, Tennessee and Alabama (the table is in
