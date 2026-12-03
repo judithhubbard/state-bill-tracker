@@ -42,7 +42,10 @@ function drawSankey(odds, fate, cfate, o) {
   // still shows); the least width, MIN_IN, applies once, to the merged ribbon and the ending, never branch by branch
   // (2026-12-03, the owner: thickened branches added up to "an unrepresentatively large final share"). DRAWN: the bills
   // each step's branch carries; the ending counts them all.
-  const DRAWN = IN.slice(0, L3), MIN_IN = 3;
+  // Under 1% of the chart's bills, they aren't drawn at all: one line under the chart says how many (2026-12-03, the
+  // owner: California's 15 bills of 4,735).
+  const inAll = IN.slice(0, L3).reduce((s_, v) => s_ + v, 0), inFew = inAll > 0 && inAll / N[0] < 0.01;
+  const DRAWN = IN.slice(0, L3).map((v) => (inFew ? 0 : v)), MIN_IN = 3;
   const tIn = (v) => (v ? v * k : 0);
   // Each drawn branch from its exit's block: {x0: the block's right side, a: the green part's top, t: its width, n,
   // foot: where its exit's label is beside the green part, the label's lowest point (its curve comes down below it
@@ -282,5 +285,6 @@ function drawSankey(odds, fate, cfate, o) {
   // Narrow: the endings, in the order of their numbers, each with its block's color (the committee's parts under it).
   const keyHtml = NAR ? `<ol class="sk-key">${key.map((it, j) => `<li><i class="sk-sw ${it.sw}">${j + 1}</i><span><b>${it.tip ? `<span class="term" data-tip="${it.tip}" tabindex="0">${it.name}</span>` : it.name}</b> ${it.line}${
     it.parts ? `<span class="sk-parts">${it.parts.map(([cls, pl, sh]) => `<span><i class="sk-sw sk-sw-${cls}"></i>${pl} ${sh}</span>`).join("")}</span>` : ""}</span></li>`).join("")}</ol>` : "";
-  return `<div class="sankey${NAR ? " narrow" : ""}"><svg viewBox="0 0 ${VW} ${height}" role="img" aria-label="${esc(said.replace(/&lt;/g, "<"))}">${g}${labels}</svg>${keyHtml}</div>`;
+  const fewLine = inFew ? `${num(inAll)} more ${inAll === 1 ? "bill" : "bills"} became law inside ${inAll === 1 ? "a larger bill" : "larger bills"}.` : "";
+  return `<div class="sankey${NAR ? " narrow" : ""}"><svg viewBox="0 0 ${VW} ${height}" role="img" aria-label="${esc(said.replace(/&lt;/g, "<"))}${fewLine ? " " + fewLine : ""}">${g}${labels}</svg>${keyHtml}${fewLine ? `<p class="sk-few">${fewLine}</p>` : ""}</div>`;
 }
