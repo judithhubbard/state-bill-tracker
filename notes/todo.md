@@ -8,9 +8,9 @@ in docs/hosting.md's launch checklist.
 
 Each item says what's left, who it waits on, and when to look again. Detail lives in the notes each names.
 
-### Calendar files and hearing video (2026-12-03): waiting on the owner's look at the ?watch=b mock
-- Built behind `?watch=b`: "Add to calendar" (one meeting; the watchlist's meetings) and "Watch ↗" (Nevada, Utah, Alaska
-  recordings in the History; Nevada's upcoming hearings). On her yes: drop the switch, add the calendar line to
+### Calendar files and hearing video (2026-12-03): waiting on the owner's look at the ?video=b mock
+- Built behind `?video=b`: "Add to calendar" (one meeting; the watchlist's meetings), "Video ↗" (Nevada, Utah, Alaska
+  recordings in the History) and "Livestream ↗" (Nevada's upcoming hearings). On her yes: drop the switch, add the calendar line to
   /your-bills/, then the next readers in notes/hearing-video-survey.md (Congress, Louisiana, Maryland, the Minnesota
   Senate, New Jersey, DC, Massachusetts, Wyoming, Kansas live). Check Alaska's meeting pages show the video (akleg.gov
   challenges our requests) and Nevada's upcoming rows' "View" in January.

@@ -1086,14 +1086,14 @@ def check(state):
         except Exception as e:  # (a reader that fails here fails the build too)
             ag = {}
             say(state, "FAIL", f"{s}: agendas() failed: {e!r}")
-        # An entry's last item may be a dict of its room and video page ({"room": "Capitol 120", "watch": "https://..."}:
-        # calendar files and "Watch" links, 2026-12-03): only those keys, strings, the page an https address. Checked
+        # An entry's last item may be a dict of its room and video page ({"room": "Capitol 120", "live": "https://..."}:
+        # calendar files and "Livestream" links, 2026-12-03): only those keys, strings, the page an https address. Checked
         # here and left out of the checks below.
         odd_x = [(k, e[-1]) for k, es in ag.items() for e in es if isinstance(e, (list, tuple)) and e and isinstance(e[-1], dict)
-                 and not (e[-1] and set(e[-1]) <= {"room", "watch"} and all(isinstance(x, str) and x for x in e[-1].values())
-                          and re.match(r"https://\S+$", e[-1].get("watch", "https://x")))]
+                 and not (e[-1] and set(e[-1]) <= {"room", "live"} and all(isinstance(x, str) and x for x in e[-1].values())
+                          and re.match(r"https://\S+$", e[-1].get("live", "https://x")))]
         if odd_x:
-            say(state, "FAIL", f"{s}: {len(odd_x)} agenda entries end in a dict that isn't {{room, watch}}: {odd_x[:3]}")
+            say(state, "FAIL", f"{s}: {len(odd_x)} agenda entries end in a dict that isn't {{room, live}}: {odd_x[:3]}")
         ag = {k: [list(e[:-1]) if isinstance(e, (list, tuple)) and e and isinstance(e[-1], dict) else e for e in es] for k, es in ag.items()}
         nums = {re.sub(r"(?<=\d)[A-Z]$", "", v["p"]) for r in loaded[s] for v in r["vers"]}
         stray = sorted(k for k in ag if k not in nums)
@@ -1153,7 +1153,7 @@ def check(state):
                 + (f"; {sum(1 for es in ag.values() if any(len(e) > 2 and e[2] == 'meets' for e in es))} bills in committees with"
                    f" {len(only)} meetings that name no bills" if only else ""))
 
-    # Recordings of past hearings (a converter's videos(), 2026-12-03: "Watch" in a bill's history): every bill named a
+    # Recordings of past hearings (a converter's videos(), 2026-12-03: "Video" in a bill's history): every bill named a
     # record's number, each entry ["YYYY-MM-DD", "House Committee", "https://..."], none in the future. LOOK at the count.
     if hasattr(C, "videos") and loaded:
         for s in sorted(loaded):

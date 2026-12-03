@@ -168,16 +168,17 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   TX, VA and Congress (2026-11-17): transgender 65% D, 28% R, under 1% both, 7% none; abortion 57/28/2/13; firearms
   57/30/6/7. Check a rule change with test/issues/get.py and check.py (30
   random matches and possible misses per issue; notes/issues-check.md has both checks: 26-30 of 30 right).
-- **Calendar files and hearing video (2026-12-03, approved by the owner; a mock behind `?watch=b`, tracker.html's
-  `WATCH_B`, until she decides):** "Add to calendar" after a bill's next meeting in its panel (with the room where the
+- **Calendar files and hearing video (2026-12-03, approved by the owner; a mock behind `?video=b`, tracker.html's
+  `VIDEO_B`, until she decides):** "Add to calendar" after a bill's next meeting in its panel (with the room where the
   data gives one) downloads one event; the watchlist's "Coming up: 2 committee meetings, 1 floor vote · Add to calendar"
   downloads every meeting still to come for its bills, one event per meeting with its bills. Made in the browser
   (`icsEvent()`, `downloadIcs()`), nothing sent or stored; times in the state's zone (`DATA.tz`, the profile's TIMEZONE)
   written as UTC; no time is an all-day event; the same meeting keeps the same UID, so adding a newer file updates it.
-  Canceled meetings are already out of the agendas; floor votes only guessed ("likely") aren't offered. "Watch ↗": an
-  agenda entry's `watch` (the legislature's page for that meeting) on the same line, and past recordings (a converter's
+  Canceled meetings are already out of the agendas; floor votes only guessed ("likely") aren't offered. "Livestream ↗": an
+  agenda entry's `live` (the legislature's page for that meeting) on the same line, and "Video ↗", past recordings (a converter's
   `videos()`, column 33) in the History: on that day's committee vote or floor line, else "Taken up by the X Committee" /
-  "Debated on the House floor". Built for Nevada, Utah and Alaska (rooms for Alaska and Utah); the survey of every state
+  "Debated on the House floor" (a line only for a video isn't counted in the fold's steps). No "watch" in these words:
+  the owner read "Watch" as "add to the watchlist". Built for Nevada, Utah and Alaska (rooms for Alaska and Utah); the survey of every state
   and what to build next: notes/hearing-video-survey.md. Not yet on /your-bills/.
 - **Floor calendars, "comes up for a vote soon" (2026-11-22; more states 2026-12-02):** a bill's day on a house's floor
   calendar is an agenda entry of kind "floor" (states/floorcal.py: ["Senate floor", day, "floor"] a vote set for that day,

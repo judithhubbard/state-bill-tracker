@@ -3422,7 +3422,7 @@ def compute(prev=None):
                 # ([committee, when], or with a third item, the meeting's kind: Congress's "markup" or "hearing"; "floor"
                 # for a floor calendar's day, with the house as committee ("Senate floor") and a fourth item "listed" when
                 # the calendar lists bills that can come up that day rather than a vote set for it.) A last item may be a
-                # dict of the meeting's room and its video page ({"room": "Capitol 120", "watch": "https://..."}).
+                # dict of the meeting's room and its live video page ({"room": "Capitol 120", "live": "https://..."}).
                 for c, w, *kind in agendas.get(re.sub(r"(?<=\d)[A-Z]$", "", v["p"]), []):
                     entry = [c.replace(" And ", " and "), w] + [k for k in kind if k]
                     # A floor day in a house that passed the bill that day or in the week before it: the calendar was

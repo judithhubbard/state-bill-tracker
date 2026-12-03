@@ -1371,7 +1371,7 @@ details.morefilters #moreCount { margin-left: 6px; color: var(--gold); text-tran
 :root .next > :is(h2, h3, h4, h5, h6) { margin: 0; font: 600 12px var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
 .next p { margin: 0; }
 .next .when { font-weight: 600; }
-/* After a meeting's line (?watch=b): its room, "Add to calendar", "Watch ↗": quieter than the line. */
+/* After a meeting's line (?video=b): its room, "Add to calendar", "Livestream ↗": quieter than the line. */
 .mact { font-weight: 400; font-size: 13px; color: var(--ink-2); }
 .mact .linkish, .mact a { color: var(--navy); }
 .wcal { margin: 0; font-size: 13.5px; color: var(--ink-2); }
@@ -5265,7 +5265,7 @@ function nextSteps(b, bare = false) {
   if (head) what = what.replace(/^<p class="when">Next:.*?<\/p>/, "");
   const meet = nextDate(b);
   // (A floor day's date is in the head, and in the ask on your legislators' lines: floorAsk().)
-  // (With ?watch=b: its room, "Add to calendar" and "Watch ↗" after the line, or on a line of their own when the date is
+  // (With ?video=b: its room, "Add to calendar" and "Livestream ↗" after the line, or on a line of their own when the date is
   // in the head.)
   const acts = meetActs(b, meet);
   if (meet?.kind === "floor") { if (acts) what += `<p class="when">${acts}</p>`; }
@@ -6660,24 +6660,25 @@ function historyBlock(b) {
     const words = voicePass(b, x.house, x.d);
     if (words) x.html += ` <span class="tally">· ${esc(words)}</span>`;
   }
-  // Recordings of its hearings (?watch=b): "Watch ↗" on that day's line for the committee, else a line of its own.
+  // Recordings of its hearings (?video=b): "Video ↗" on that day's line for the committee, else a line of its own (marked
+  // as video-only, which the fold's step count leaves out: histHint()).
   // A floor debate's ("House floor": Utah's) goes on that day's floor line of that house, else "Debated on the House floor".
-  if (WATCH_B) for (const v of b.videos || []) {
+  if (VIDEO_B) for (const v of b.videos || []) {
     if (/ floor$/.test(v.committee)) {
       const h = floorCode(v), on = items.find((x) => x.d === v.day && x.house === h && !x.video) || items.find((x) => x.d === v.day && x.rank === 2 && x.html.includes(floorHouse(v)) && !x.video);
-      if (on) { on.video = true; on.html += ` <span class="tally">· ${watchLink(v.url)}</span>`; }
-      else items.push({ d: v.day, html: `Debated on the ${esc(UNI ? "" : `${floorHouse(v)} `)}floor <span class="tally">· ${watchLink(v.url)}</span>`, rank: 2, seq: 900, video: true });
+      if (on) { on.video = true; on.html += ` <span class="tally">· ${videoLink(v.url)}</span>`; }
+      else items.push({ d: v.day, html: `Debated on the ${esc(UNI ? "" : `${floorHouse(v)} `)}floor <span class="tally">· ${videoLink(v.url)}</span>`, rank: 2, seq: 900, video: true, only: true });
       continue;
     }
     const name = v.committee.replace(/^(?:Senate|House|Assembly|Joint)\s+/i, "").toLowerCase();
     const same = items.find((x) => x.d === v.day && x.rank === 1 && x.html.toLowerCase().includes(name) && !x.video);
-    if (same) { same.video = true; same.html += ` <span class="tally">· ${watchLink(v.url)}</span>`; continue; }
-    items.push({ d: v.day, html: `Taken up by the ${esc(meetComm(v))} <span class="tally">· ${watchLink(v.url)}</span>`, rank: 1, seq: 900, video: true });
+    if (same) { same.video = true; same.html += ` <span class="tally">· ${videoLink(v.url)}</span>`; continue; }
+    items.push({ d: v.day, html: `Taken up by the ${esc(meetComm(v))} <span class="tally">· ${videoLink(v.url)}</span>`, rank: 1, seq: 900, video: true, only: true });
   }
   items.sort((x, y) => x.d.localeCompare(y.d) || x.rank - y.rank || x.seq - y.seq);
   if (DATA.current && b.stage === 4 && b.due) items.push({ d: b.due, html: esc(STATE.dueLabel(b.due)), est: true });
   return `<div class="keydates votes history"><h4>History</h4><ol>${items.map((x) =>
-    `<li><time>${fmtDate(x.d)}</time><span${x.est ? ' class="est"' : ""}>${x.html}</span></li>`).join("")}</ol></div>`;
+    `<li${x.only ? " data-v" : ""}><time>${fmtDate(x.d)}</time><span${x.est ? ' class="est"' : ""}>${x.html}</span></li>`).join("")}</ol></div>`;
 }
 
 const earlierSessions = (b) => new Set(b.earlier.map((e) => e[0])).size;
@@ -7198,14 +7199,15 @@ const nextDate = (b) => [nextAgenda(b) || nextMeets(b), nextFloor(b)].filter(Boo
 // A row's date (its tag, the sort by meeting): the one the list is filtered by, else the soonest.
 const rowMeet = (b) => (state.agenda === "floor" ? nextFloor(b) : state.agenda === "soon" ? nextAgenda(b) : state.agenda === "meets" ? nextMeets(b) : null) || nextDate(b);
 
-// ---- Calendar files and hearing videos (2026-12-03, the owner's go-ahead; shown only with ?watch=b while she looks) ----
+// ---- Calendar files and hearing videos (2026-12-03, the owner's go-ahead; shown only with ?video=b while she looks) ----
 // "Add to calendar" on a bill's next meeting (one event) and on the watchlist (every meeting still to come for its bills):
 // a .ics file made here in the browser, nothing sent or stored. Times are the state's (DATA.tz, its profile's TIMEZONE),
 // written in UTC; a meeting with no time is an all-day event. Canceled meetings are already out of the data (each state's
-// agendas() leaves them out), and a floor vote only guessed from the history isn't offered. "Watch ↗": the legislature's
-// own video page for that meeting (an agenda entry's `watch`), and the recordings of past hearings in the history
+// agendas() leaves them out), and a floor vote only guessed from the history isn't offered. "Livestream ↗": the legislature's
+// own video page for that meeting (an agenda entry's `live`), and "Video ↗", the recordings of past hearings in the history
 // (b.videos, a state's videos(); notes/hearing-video-survey.md).
-const WATCH_B = (() => { try { return new URLSearchParams(location.search).get("watch") === "b"; } catch (e) { return false; } })();
+// ("Watch" was read as "add to the watchlist", the owner, 2026-12-03: the links say "Livestream" and "Video".)
+const VIDEO_B = (() => { try { return new URLSearchParams(location.search).get("video") === "b"; } catch (e) { return false; } })();
 const decodeVideos = (v) => (Array.isArray(v) ? v.map(([d, c, u]) => ({ day: dayOf(String(d)), committee: c || "", url: u || "" })).filter((x) => /^https:\/\//.test(x.url)) : []);
 // A bill's meetings still to come that a calendar can hold (WatchRules.nextMeeting()'s rule for "still to come").
 const calMeets = (b) => b.agenda.filter((a) => !floorLikely(a) && WatchRules.nextMeeting([a], DATA.current, b.stage));
@@ -7248,7 +7250,7 @@ function icsEvent(m, bills, own = "") {
   const lines = bills.map((b) => `${b.nums[0]}: ${b.title}\n${billLink(b)}`);
   if (m.kind === "meets") lines.unshift(`The committee meets${m.note ? ` (${m.note})` : ""}; ${bills.length === 1 ? "this bill" : "these bills"} could come up.`);
   else if (m.kind === "floor" && !floorSure(m)) lines.unshift("On the day's calendar; the vote may come later.");
-  if (m.watch) lines.push(`Watch: ${m.watch}`);
+  if (m.live) lines.push(`Livestream: ${m.live}`);
   return ["BEGIN:VEVENT", `UID:${uid}`, `DTSTAMP:${icsStamp(Date.now())}`, `SEQUENCE:${Math.floor(Date.now() / 6e4) - 29e6}`,
     ...(timed ? [`DTSTART:${zoneToUtc(m.when, DATA.tz)}`, "DURATION:PT1H"] : [`DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${after}`]),
     `SUMMARY:${icsText(`${meetWhat(m)}: ${bills.map((b) => b.nums[0]).join(", ")} (${STATE.code === "us" ? "Congress" : stateName()})`)}`,
@@ -7278,7 +7280,7 @@ function watchCal(bills) {
 }
 // The watchlist's line: "Coming up: 3 committee meetings, 1 floor vote · Add to calendar".
 function watchCalLine(bills) {
-  if (!WATCH_B || !DATA.current) return "";
+  if (!VIDEO_B || !DATA.current) return "";
   const ms = watchCal(bills), fl = ms.filter((x) => x.m.kind === "floor");
   if (!ms.length) return "";
   const cm = ms.length - fl.length, sure = fl.every((x) => floorSure(x.m));
@@ -7286,11 +7288,12 @@ function watchCalLine(bills) {
     fl.length && (sure ? `${num(fl.length)} floor vote${fl.length === 1 ? "" : "s"}` : `${num(fl.length)} floor calendar${fl.length === 1 ? "" : "s"}`)].filter(Boolean).join(", ");
   return `<p class="wcal">Coming up: ${words} <span class="wlsep">·</span> <button class="linkish" type="button" data-ics="w">Add to calendar</button></p>`;
 }
-const watchLink = (u, words = "Watch") => `<a class="watchv" href="${esc(u)}" target="_blank" rel="noopener" data-out="video" title="The legislature's video of this meeting">${esc(words)} ↗</a>`;
-// After a bill's next meeting in its panel: its room, "Add to calendar" and "Watch ↗".
+// A link to the legislature's video of a meeting: "Video ↗" (a recording), "Livestream ↗" (a meeting still to come).
+const videoLink = (u, words = "Video") => `<a class="vidlink" href="${esc(u)}" target="_blank" rel="noopener" data-out="video" title="${words === "Video" ? "The legislature's recording of this meeting" : "The legislature's live video of this meeting"}">${esc(words)} ↗</a>`;
+// After a bill's next meeting in its panel: its room, "Add to calendar" and "Livestream ↗".
 function meetActs(b, m) {
-  if (!WATCH_B || !m || floorLikely(m) || !DATA.current) return "";
-  return `<span class="mact">${m.room ? `${esc(m.room)} <span class="wlsep">·</span> ` : ""}<button class="linkish" type="button" data-ics="${b.idx}:${b.agenda.indexOf(m)}">Add to calendar</button>${m.watch ? ` <span class="wlsep">·</span> ${watchLink(m.watch)}` : ""}</span>`;
+  if (!VIDEO_B || !m || floorLikely(m) || !DATA.current) return "";
+  return `<span class="mact">${m.room ? `${esc(m.room)} <span class="wlsep">·</span> ` : ""}<button class="linkish" type="button" data-ics="${b.idx}:${b.agenda.indexOf(m)}">Add to calendar</button>${m.live ? ` <span class="wlsep">·</span> ${videoLink(m.live, "Livestream")}` : ""}</span>`;
 }
 // A click on "Add to calendar": one meeting ("12:3", a bill's index and its agenda entry), or the watchlist's ("w").
 function calClick(btn) {
@@ -7898,7 +7901,7 @@ function renderWatchView() {
   }
 
   if (!SHARED) showPubViews();
-  // (?watch=b: the meetings coming up for these bills, and a calendar file of them.)
+  // (?video=b: the meetings coming up for these bills, and a calendar file of them.)
   if (!(SHARED && SHARED_META?.error)) card.insertAdjacentHTML("beforeend", watchCalLine(SHARED ? list : here));
   const { active, idle, decided } = items, every = [...active, ...idle, ...decided];
   $("wlActions")._items = every;
@@ -8394,7 +8397,8 @@ function pfold(name, hint, body) {
 const clipText = (s, n) => { const t = String(s).replace(/\s+/g, " ").trim(); return t.length > n ? `${t.slice(0, n).replace(/\s+\S*$/, "")}…` : t; };
 // "8 steps, last Jun 30" (the History list's lines and its last date).
 function histHint(html) {
-  const n = (html.match(/<li>/g) || []).length, times = html.match(/<time>([^<]*)<\/time>/g) || [];
+  // (Lines only for a hearing's video, <li data-v>, aren't steps.)
+  const steps = html.match(/<li><time>[^<]*<\/time>/g) || [], n = steps.length, times = steps.map((x) => x.replace(/^<li>/, ""));
   const last = times.length ? times[times.length - 1].replace(/<\/?time>/g, "") : "";
   return n ? `${n} step${n === 1 ? "" : "s"}${last ? `, last ${last}` : ""}` : "";
 }
@@ -9932,10 +9936,10 @@ function decode(raw) {
       title, summary, act, lawCode, topics, stage, chapter, veto, cosp, intro, dates,
       partyCount: Array.isArray(parties) ? parties : [0, 0],
       parties: partiesOf(parties),
-      // (An entry's last item may be its room and video page: {room, watch}, build_data.py's agenda_of().)
+      // (An entry's last item may be its room and live video page: {room, live}, build_data.py's agenda_of().)
       agenda: (agenda || []).map(([c, when, ...more]) => {
         const [kind, note] = more.filter((x) => typeof x === "string"), x = more.find((y) => y && typeof y === "object") || {};
-        return { committee: str(c), when, kind: kind || "", note: note || "", room: x.room || "", watch: x.watch || "" };
+        return { committee: str(c), when, kind: kind || "", note: note || "", room: x.room || "", live: x.live || "" };
       }),
       places: (places || []).map((i) => (raw.counties || [])[i] || "?"),
       mainTopic: mainTopic || (topics || [])[0] || "",

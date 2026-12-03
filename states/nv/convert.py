@@ -1229,7 +1229,7 @@ def agendas(session):
                 t = datetime.strptime(x["time"], "%I:%M %p").strftime("%H:%M:00")
             except ValueError:
                 t = "00:00:00"
-            entry = [c, f"{x['date']}T{t}"] + ([{"watch": x["video"]}] if x.get("video") else [])
+            entry = [c, f"{x['date']}T{t}"] + ([{"live": x["video"]}] if x.get("video") else [])
             if entry not in out.setdefault(p, []):
                 out[p].append(entry)
     # Floor calendars (states/floorcal.py; fetch.py's daily_files(), floor.json): the next day's Daily File. The Senate's
