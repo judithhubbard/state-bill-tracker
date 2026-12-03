@@ -1,0 +1,423 @@
+{
+ "_about": "Winners of California's 80 Assembly seats and the 20 even-numbered Senate seats, November 3, 2026 (states/ca/elected.py): Wikipedia's summary tables and Brownstein Hyatt Farber Schreck's client alert, which agree on 91 seats; the other nine are an early leader or a misspelling in the alert, each settled by a later report (the seat's note). The odd-numbered Senate seats weren't up. Not yet checked against the Secretary of State's certified Statement of Vote (due December 11).",
+ "sources": [
+  "https://en.wikipedia.org/wiki/2026_California_State_Assembly_election",
+  "https://en.wikipedia.org/wiki/2026_California_State_Senate_election",
+  "https://www.bhfs.com/wp-content/uploads/2026/11/Client-Alert_-2026-CA-Election-Results_FINAL.pdf",
+  "https://www.kpbs.org/news/politics/2026/11/19/california-dems-just-super-sized-their-statehouse-supermajority-whats-next-for-a-fractured-gop",
+  "https://qvoicenews.com/2026/11/25/chris-kluwe-declares-victory-in-state-assembly-district-72-race/",
+  "https://voiceofoc.org/2026/11/which-state-candidates-beat-special-interest-spending-in-orange-county-this-year/"
+ ],
+ "read": "2026-12-02",
+ "seats": {
+  "A:1": {
+   "name": "Heather Hadwick",
+   "party": "Republican"
+  },
+  "A:2": {
+   "name": "Chris Rogers",
+   "party": "Democratic"
+  },
+  "A:3": {
+   "name": "Dom Belza",
+   "party": "Republican"
+  },
+  "A:4": {
+   "name": "Cecilia Aguiar-Curry",
+   "party": "Democratic"
+  },
+  "A:5": {
+   "name": "Joe Patterson",
+   "party": "Republican"
+  },
+  "A:6": {
+   "name": "Maggy Krell",
+   "party": "Democratic"
+  },
+  "A:7": {
+   "name": "Amy Slavensky",
+   "party": "Democratic"
+  },
+  "A:8": {
+   "name": "David Tangipa",
+   "party": "Republican"
+  },
+  "A:9": {
+   "name": "Heath Flora",
+   "party": "Republican"
+  },
+  "A:10": {
+   "name": "Stephanie Nguyen",
+   "party": "Democratic"
+  },
+  "A:11": {
+   "name": "Lori Wilson",
+   "party": "Democratic"
+  },
+  "A:12": {
+   "name": "Jackie Elward",
+   "party": "Democratic"
+  },
+  "A:13": {
+   "name": "Rhodesia Ransom",
+   "party": "Democratic"
+  },
+  "A:14": {
+   "name": "Buffy Wicks",
+   "party": "Democratic"
+  },
+  "A:15": {
+   "name": "Anamarie Avila Farias",
+   "party": "Democratic"
+  },
+  "A:16": {
+   "name": "Rebecca Bauer-Kahan",
+   "party": "Democratic"
+  },
+  "A:17": {
+   "name": "Matt Haney",
+   "party": "Democratic"
+  },
+  "A:18": {
+   "name": "Mia Bonta",
+   "party": "Democratic"
+  },
+  "A:19": {
+   "name": "Catherine Stefani",
+   "party": "Democratic"
+  },
+  "A:20": {
+   "name": "Liz Ortega",
+   "party": "Democratic"
+  },
+  "A:21": {
+   "name": "Diane Papan",
+   "party": "Democratic"
+  },
+  "A:22": {
+   "name": "Juan Alanis",
+   "party": "Republican"
+  },
+  "A:23": {
+   "name": "Marc Berman",
+   "party": "Democratic"
+  },
+  "A:24": {
+   "name": "Alex Lee",
+   "party": "Democratic"
+  },
+  "A:25": {
+   "name": "Ash Kalra",
+   "party": "Democratic"
+  },
+  "A:26": {
+   "name": "Patrick Ahrens",
+   "party": "Democratic"
+  },
+  "A:27": {
+   "name": "Brian Pacheco",
+   "party": "Democratic"
+  },
+  "A:28": {
+   "name": "Gail Pellerin",
+   "party": "Democratic"
+  },
+  "A:29": {
+   "name": "Robert Rivas",
+   "party": "Democratic"
+  },
+  "A:30": {
+   "name": "Dawn Addis",
+   "party": "Democratic"
+  },
+  "A:31": {
+   "name": "Annalisa Perea",
+   "party": "Democratic"
+  },
+  "A:32": {
+   "name": "David Couch",
+   "party": "Republican"
+  },
+  "A:33": {
+   "name": "Hipolito Cerros",
+   "party": "Democratic",
+   "note": "The alert has Macedo leading (an early count; it also tags Cerros (R)). CalMatters, November 19, 2026: 'a 28 year-old Democrat ... unseated the Republican party Assembly leader' (Macedo); GV Wire, November 14: Macedo expects to fall short. Wikipedia: Cerros 56,219 (50.7%), Macedo 54,621."
+  },
+  "A:34": {
+   "name": "Charles Hughes",
+   "party": "Republican"
+  },
+  "A:35": {
+   "name": "Andrae Gonzales",
+   "party": "Democratic"
+  },
+  "A:36": {
+   "name": "Ida Obeso-Martinez",
+   "party": "Democratic",
+   "note": "The alert has Gonzalez leading (an early count). KQED: 'Assemblymember-elect Ida Obeso-Martinez flipped a district from red to blue'; NBC Palm Springs, November 8: Gonzalez conceded."
+  },
+  "A:37": {
+   "name": "Gregg Hart",
+   "party": "Democratic"
+  },
+  "A:38": {
+   "name": "Steve Bennett",
+   "party": "Democratic"
+  },
+  "A:39": {
+   "name": "Juan Carrillo",
+   "party": "Democratic"
+  },
+  "A:40": {
+   "name": "Pilar Schiavo",
+   "party": "Democratic"
+  },
+  "A:41": {
+   "name": "John Harabedian",
+   "party": "Democratic"
+  },
+  "A:42": {
+   "name": "Deborah Klein Lopez",
+   "party": "Democratic"
+  },
+  "A:43": {
+   "name": "Celeste Rodriguez",
+   "party": "Democratic"
+  },
+  "A:44": {
+   "name": "Nick Schultz",
+   "party": "Democratic"
+  },
+  "A:45": {
+   "name": "James Ramos",
+   "party": "Democratic"
+  },
+  "A:46": {
+   "name": "Jesse Gabriel",
+   "party": "Democratic"
+  },
+  "A:47": {
+   "name": "Leila Namvar",
+   "party": "Democratic"
+  },
+  "A:48": {
+   "name": "Blanca Rubio",
+   "party": "Democratic"
+  },
+  "A:49": {
+   "name": "Mike Fong",
+   "party": "Democratic"
+  },
+  "A:50": {
+   "name": "Robert Garcia",
+   "party": "Democratic"
+  },
+  "A:51": {
+   "name": "Rick Zbur",
+   "party": "Democratic"
+  },
+  "A:52": {
+   "name": "Jessica Caloza",
+   "party": "Democratic"
+  },
+  "A:53": {
+   "name": "Michelle Rodriguez",
+   "party": "Democratic"
+  },
+  "A:54": {
+   "name": "Mark Gonzalez",
+   "party": "Democratic",
+   "note": "The alert spells him 'Mark Gonzales'; Wikipedia and the Assembly's own list 'Mark Gonzalez'."
+  },
+  "A:55": {
+   "name": "Isaac Bryan",
+   "party": "Democratic"
+  },
+  "A:56": {
+   "name": "Lisa Calderon",
+   "party": "Democratic"
+  },
+  "A:57": {
+   "name": "Sade Elhawary",
+   "party": "Democratic"
+  },
+  "A:58": {
+   "name": "Clarissa Cervantes",
+   "party": "Democratic"
+  },
+  "A:59": {
+   "name": "Phillip Chen",
+   "party": "Republican"
+  },
+  "A:60": {
+   "name": "Corey Jackson",
+   "party": "Democratic"
+  },
+  "A:61": {
+   "name": "Tina McKinnor",
+   "party": "Democratic"
+  },
+  "A:62": {
+   "name": "Jose Solache",
+   "party": "Democratic"
+  },
+  "A:63": {
+   "name": "Natasha Johnson",
+   "party": "Republican"
+  },
+  "A:64": {
+   "name": "Blanca Pacheco",
+   "party": "Democratic"
+  },
+  "A:65": {
+   "name": "Ayanna Davis",
+   "party": "Democratic"
+  },
+  "A:66": {
+   "name": "Paul Seo",
+   "party": "Democratic",
+   "note": "The alert has Deen leading (an early count). Rafu Shimpo, November 13, 2026: Seo defeated Deen, 95,319 (60.2%) to 63,095 (39.8%)."
+  },
+  "A:67": {
+   "name": "Mark Pulido",
+   "party": "Democratic"
+  },
+  "A:68": {
+   "name": "Jessie Lopez",
+   "party": "Democratic",
+   "note": "The alert has Penaloza leading (an early count). Voice of OC, November 13, 2026: Lopez 'is set to represent the heart of OC at the State Assembly'; 'Penaloza conceded Wednesday night.'"
+  },
+  "A:69": {
+   "name": "Josh Lowenthal",
+   "party": "Democratic"
+  },
+  "A:70": {
+   "name": "Paula Swift",
+   "party": "Democratic",
+   "note": "The alert has Ta leading (an early count). Rafu Shimpo, November 13, 2026: Ta lost to Swift, 69,783 (51%) to 67,034 (49%); CalMatters, November 19: the Democrat 'beat out the Vietnamese Republican incumbent who represents Little Saigon'."
+  },
+  "A:71": {
+   "name": "Kate Sanchez",
+   "party": "Republican"
+  },
+  "A:72": {
+   "name": "Chris Kluwe",
+   "party": "Democratic",
+   "note": "The alert has Van Der Mark leading (an early count). Q Voice News, November 25, 2026: Kluwe declared victory, leading 110,539 to 109,615 by the Orange County Registrar of Voters' count with about 2,300 ballots left; Voice of OC, November 13: he 'narrowly pulled ahead'. Wikipedia: Kluwe 110,558 (50.2%), Van Der Mark 109,625. The closest seat: check it against the Statement of Vote."
+  },
+  "A:73": {
+   "name": "Cottie Petrie-Norris",
+   "party": "Democratic"
+  },
+  "A:74": {
+   "name": "Sergio Farias",
+   "party": "Democratic",
+   "note": "The alert has Davies leading (an early count). Voice of OC (state candidates and special-interest spending, November 2026): 'Davies conceded on Nov. 12, congratulating Farias on the win.' Wikipedia: Farias 102,139 (51.9%), Davies 94,679."
+  },
+  "A:75": {
+   "name": "Carl DeMaio",
+   "party": "Republican"
+  },
+  "A:76": {
+   "name": "Darshana Patel",
+   "party": "Democratic"
+  },
+  "A:77": {
+   "name": "Tasha Boerner",
+   "party": "Democratic"
+  },
+  "A:78": {
+   "name": "Chris Ward",
+   "party": "Democratic"
+  },
+  "A:79": {
+   "name": "LaShae Sharp-Collins",
+   "party": "Democratic"
+  },
+  "A:80": {
+   "name": "David Alvarez",
+   "party": "Democratic"
+  },
+  "S:2": {
+   "name": "Damon Connolly",
+   "party": "Democratic",
+   "note": "The alert spells him 'Damon Connollly' (a typo)."
+  },
+  "S:4": {
+   "name": "Alexandra Duarte",
+   "party": "Republican"
+  },
+  "S:6": {
+   "name": "Roger Niello",
+   "party": "Republican"
+  },
+  "S:8": {
+   "name": "Angelique Ashby",
+   "party": "Democratic"
+  },
+  "S:10": {
+   "name": "Scott Sakakihara",
+   "party": "Democratic"
+  },
+  "S:12": {
+   "name": "Nathan Magsig",
+   "party": "Republican"
+  },
+  "S:14": {
+   "name": "Esmeralda Soria",
+   "party": "Democratic"
+  },
+  "S:16": {
+   "name": "Melissa Hurtado",
+   "party": "Democratic"
+  },
+  "S:18": {
+   "name": "Steve Padilla",
+   "party": "Democratic"
+  },
+  "S:20": {
+   "name": "Caroline Menjivar",
+   "party": "Democratic"
+  },
+  "S:22": {
+   "name": "Susan Rubio",
+   "party": "Democratic"
+  },
+  "S:24": {
+   "name": "Brian Goldsmith",
+   "party": "Democratic"
+  },
+  "S:26": {
+   "name": "Sara Hernandez",
+   "party": "Democratic"
+  },
+  "S:28": {
+   "name": "Lola Smallwood-Cuevas",
+   "party": "Democratic"
+  },
+  "S:30": {
+   "name": "Bob Archuleta",
+   "party": "Democratic"
+  },
+  "S:32": {
+   "name": "Kelly Seyarto",
+   "party": "Republican"
+  },
+  "S:34": {
+   "name": "Avelino Valencia",
+   "party": "Democratic"
+  },
+  "S:36": {
+   "name": "Chris Duncan",
+   "party": "Democratic"
+  },
+  "S:38": {
+   "name": "Catherine Blakespear",
+   "party": "Democratic"
+  },
+  "S:40": {
+   "name": "Mara Elliott",
+   "party": "Democratic"
+  }
+ }
+}

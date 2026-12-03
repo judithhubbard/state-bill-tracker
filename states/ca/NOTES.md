@@ -138,3 +138,44 @@ instead, unless it's older than the daily copy kept (pubinfo_2025.zip of 2026-11
 - SCA 2 of 2021 (Article 34 repeal) was withdrawn by SCR 157 of 2024, ACA 13 of 2023 taken off the November 2026 ballot by
   ACA 21 of 2026 (the Secretary of State), and ACA 7 of 2025 goes to November 7, 2028, not 2026: ballot_results.json's
   "withdrawn" and "scheduled" entries (the records can't show another measure's action).
+- **The Legislature elected November 3, 2026 (checked 2026-12-02):** members take office the first Monday of December,
+  December 7, 2026 (Cal. Const. art. IV, sec. 2; balance.py's TAKE_OFFICE_EARLY "mon"). Until now contacts.py wrote
+  contacts_<CURRENT>.json (2025, CURRENT = session_of(2026)) from the houses' sites every day, so when the sites switched
+  on December 7 the 2025-26 file would have taken the new members: today's legislators right, but 2025-26's sponsors
+  and votes tied by seat to whoever holds it now (dataName comes from LEGISLATOR_TBL by seat) and its departed members
+  lost. No contacts_2027.json would have existed for build_data.py's seated() before January 1. On 2026-12-02 both
+  lists (www.senate.ca.gov/senators, the Assembly's member-data API) still named the 2025-26 members (A:3 and S:10
+  vacant), no "elect" anywhere. **Now:** while `elected_2026.json` exists, `main()` reads the two lists first
+  (`listed()`, two pages); when each house lists at least 9 in 10 of its elected winners (`stale()`), it builds from the
+  sites as before but writes **contacts_2027.json** (dataName from 2027's tables once pubinfo_2027 has them, else the
+  2025 file's for the same person); from December 7, if the lists are still old, `sitting()` writes contacts_2027.json
+  from the results and the 20 odd-numbered (holdover) senators of contacts_2025.json through states/seated.py's
+  merge(): returning members keep their dataName, phones, page and post; members who moved house (Connolly A:12 to
+  S:2, Soria A:27 to S:14, Valencia A:68 to S:34) keep nothing of the old office's; every seat gets its own id and
+  contact form (lcmspubcontact, by district, so new members have a way to be written to); new members otherwise have a
+  name, seat and party. Before December 7 with old lists, contacts_2025.json is refreshed as usual. contacts_2025.json is
+  never rewritten after the switch (it keeps 2025-26's members). fetch.py's `legislators()` counts either file fetched
+  today as fresh, except one written from the results (then each run reads the two lists again, and switches to the
+  sites the day they update). From January 1 (CURRENT = 2027) the usual path writes contacts_2027.json.
+  **The results:** `states/ca/elected.py` (run once by hand) reads Wikipedia's 2026 Assembly and Senate election pages
+  ("Summary by district") and Brownstein Hyatt Farber Schreck's "2026 CA Election Results" client alert (a law firm's
+  PDF naming the leader or winner of all 100 races), writes `elected_2026.json`. The Secretary of State's results site
+  (electionresults.sos.ca.gov) and its api.sos.ca.gov service serve a bot challenge / are not read; the certified
+  Statement of Vote (due December 11) wasn't posted on 2026-12-02. The two agree on 91 seats; the alert, written during
+  the count, names an early leader who later lost in seven and misspells two (S:2 "Connollly", A:54 "Gonzales"); each is
+  settled by a later report in the file's note: A:33 Cerros (CalMatters Nov 19: the GOP Assembly leader unseated), A:36
+  Obeso-Martinez (KQED; NBC Palm Springs: Gonzalez conceded), A:66 Seo (Rafu Shimpo Nov 13: 60.2%), A:68 Lopez (Voice of
+  OC Nov 13: Penaloza conceded), A:70 Swift (Rafu Shimpo: 51-49; CalMatters), A:72 Kluwe (Q Voice News Nov 25: he declared
+  victory, 110,539 to 109,615 by the Orange County Registrar's count with about 2,300 ballots left; Wikipedia 110,558 to
+  109,625; Van Der Mark hadn't conceded), A:74 Farias (Voice of OC: "Davies conceded on Nov. 12, congratulating Farias";
+  Wikipedia 51.9%). **A:72, the closest seat, should be checked against the Statement of Vote** (due December 11).
+  Totals: Assembly 68 D, 12 R (CalMatters: "the 12 Republicans in the Assembly"); Senate 16 D, 4 R of the 20 seats up,
+  with the holdovers 32 D, 8 R (CalMatters: Republicans lost nine of 29 seats; LAist: Democrats "likely 100 out of 120").
+  30 new members: Assembly 3 Dom Belza (R; vacant seat), 7 Amy Slavensky, 12 Jackie Elward, 27 Brian Pacheco, 31
+  Annalisa Perea, 32 David Couch (R), 33 Hipolito Cerros, 34 Charles Hughes (R), 35 Andrae Gonzales, 36 Ida
+  Obeso-Martinez, 42 Deborah Klein Lopez, 47 Leila Namvar, 58 Clarissa Cervantes, 65 Ayanna Davis, 66 Paul Seo, 67 Mark
+  Pulido, 68 Jessie Lopez, 70 Paula Swift, 72 Chris Kluwe, 74 Sergio Farias; Senate 2 Damon Connolly, 4 Alexandra
+  Duarte (R), 10 Scott Sakakihara (vacant seat), 12 Nathan Magsig (R), 14 Esmeralda Soria, 24 Brian Goldsmith, 26 Sara
+  Hernandez, 34 Avelino Valencia, 36 Chris Duncan, 40 Mara Elliott (Democrats unless marked). Tested on a copy: the
+  fallback file has 120 members, 93 with dataName (the 27 new members get theirs from 2027's tables), leaders Rivas and
+  Limón; contacts_audit only warns (25 gone, 3 moved, a new session's file).
