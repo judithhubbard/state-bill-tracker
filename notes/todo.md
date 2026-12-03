@@ -67,13 +67,18 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     Cheshire 8: Christine Parshall after Lucius Parshall); NH's sitting() works around it. Checked OK, WV and TN's
     results: every same-last-name match there is the same person (nicknames). Worth tightening merge() itself.
 
+- **In progress 2026-12-03:** New York's "Laws it changes" going live (the owner: "yes"); California's December 7
+  switch and seated.merge()'s same-surname fix; Wisconsin's older-years "what" run (47096425527; restarted after the
+  empty-cache mix-up, LIGHT.md). Merged 2026-12-02/03: committee votes (US House, MN House, AZ 2023-24, DC reports under
+  the owner's explicit decision), money step for OR/NE/UT/TX, contacts fixes (DE, IL, MS, UT, US), first-results fixes
+  (NE vetoes, WA OCR, RI/OK test entries, MI), Tennessee/OK Senate/WV/NH members, Arkansas twins.
+
 ### Can be done now (ranked by value: people affected, then how soon sessions need it)
 1. **Congress: the Senate Democrats' leader.** Done 2026-12-02 (Schumer from 2027-01-03, LEADERS_NEXT).
-2. **Legislators now sitting, check them live** (build_data.py's `seated()`, done 2026-12-02 for ND, DE, IN, SC, FL, NV,
-   PA; GitHub has run since): each state's "Find your legislators" and party line (ND 41-6 / 80-14). West Virginia and
-   New Hampshire switch by themselves when their rosters list the new members; California on December 7 (below). Which
-   members a page lists between the election and January was "decided by the owner 2026-12-01, the members in office
-   now; January's update switches them (no need to show both)".
+2. **Legislators now sitting:** checked live 2026-12-03 morning: ND (80-14 / 41-6), DE, IN, SC, FL, NV, PA, ID, HI, ME,
+   TN (69-30 / 27-6), OK House all right. Alabama wasn't (its job stopped at fetch.py's refusal under bash -e: fixed
+   1d0d72b): check it after the next run. OK Senate, WV, NH merged 2026-12-03 (067242d): check after the next run.
+   California switches December 7 (in progress: states/ca and seated.merge()'s same-surname fix).
 3. **"Waiting on money" lines for Oregon, Nebraska, Utah and Texas:** built 2026-12-02 (docs/features.md, each NOTES.md
    "The money step"). Left: (a) Oregon's contacts: contacts.py now names each house's Ways and Means co-chair; check the
    chair rows after the next download run; (b) Utah's fiscal notes' amounts (le.utah.gov/lfa allowed by robots.txt), so a
@@ -103,8 +108,7 @@ Each item says what's left, who it waits on, and when to look again. Detail live
    Cloudflare's email protection (decoding it is the owner's call; else wait for Open States); Hawaii's 2027 file (in
    since 2026-12-02 evening) gives all 76 a phone, 8 new members no page until January; "No office" in WY, ND, HI, TX
    and others is what their sources don't have. Not looked at here: MO (155 lost on its 2027 file) and PA (29).
-8. **D.C.'s and Vermont's "Where the data comes from"** (how.html) still say LegiScan: D.C. is from the Council's LIMS
-   and Vermont from its own API since 2026-11-30 (Vermont's roll calls still through LegiScan: states/vt/NOTES.md).
+8. **D.C.'s and Vermont's "Where the data comes from":** done 2026-12-03 (e89c7d0).
 9. **Budget calendars for Wisconsin and Ohio, by early February** when their governors propose (the owner's order of
    2026-12-01: after "waiting on money"), with asks by season as New York's.
 10. **Older years' runs to start again on GitHub** (states/LIGHT.md, "The per-bill `what` runs, checked 2026-12-02
