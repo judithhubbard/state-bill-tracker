@@ -348,11 +348,14 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   into the exit's block (its bottom part pale green), and leave from there to the ending (2026-12-03, the owner: "bills
   that get into an omnibus do first go to a committee", so the green comes out of "Died in committee", not past it). The
   exit's label and share count only the bills that died; the strip carries its own share where it's 13 units thick. Every
-  step's branch leaves from its own exit, at least 3 units wide (2026-12-03, the owner; it replaces 2026-12-02's rule
-  that joined branches under 4 units to the first step's, which drew Congress's House-passed bill out of "Died in
-  committee"). A branch runs level from its block when nothing to its right reaches down that far, else it steps down
-  just below (the owner: "Why the step downward?"); where the exit's label sits beside the green part, the branch turns
-  straight down beside the block and the label moves right of it.
+  step's branch leaves from its own exit at its true width, a fine line where it's under 1 unit (2026-12-03, the owner;
+  it replaces 2026-12-02's rule that joined branches under 4 units to the first step's, which drew Congress's
+  House-passed bill out of "Died in committee"). The least width (3 units) applies once, to the merged ribbon and the
+  ending, never branch by branch ("thicker bars added up create an unrepresentatively large final share"). Each branch
+  curves smoothly down to the ribbon, no straight drops; the ribbon sits as high as what lies to the right allows, so a
+  branch with nothing in its way runs level ("Why the step downward?"). Where an exit's label sits beside the green
+  part, Died in committee's label and parts go on the left of its block, under the band coming in; another exit's
+  label moves right of where its branch's curve has come down below it.
   data_check LOOKs at counts by source. **By the bills' texts (California, 2026-12-02, the owner):** states/ca/folded_text.py
   compares each dead bill's own new language (existing law and earlier laws taken away) with every same-session law's
   chaptered text; a bill with 75% of it in one law (MIN_SHARE) is that law's, kind "text", through the profile's

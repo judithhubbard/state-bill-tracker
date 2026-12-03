@@ -21,6 +21,8 @@
    block they leave from, sk-inn), a little brighter in dark mode so they read. */
 .sankey .sk-in { fill: var(--law-bar); opacity: .45; }
 .sankey .sk-inn { fill: var(--law-bar); opacity: .7; }
+/* A branch under 1 unit wide, drawn at its true width, also gets a fine line along it so it shows. */
+.sankey .sk-inl { fill: none; stroke: var(--law-bar); stroke-width: 1; opacity: .8; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sankey .sk-in { opacity: .75; } :root:not([data-theme="light"]) .sankey .sk-inn { opacity: .9; } }
 :root[data-theme="dark"] .sankey .sk-in { opacity: .75; }
 :root[data-theme="dark"] .sankey .sk-inn { opacity: .9; }

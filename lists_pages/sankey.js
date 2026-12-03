@@ -38,25 +38,33 @@ function drawSankey(odds, fate, cfate, o) {
   // Each step's branch leaves from its own exit, where those bills stopped, however thin (2026-12-03, the owner; it
   // replaces 2026-12-02's rule, which joined a branch under 4 units to the first step's route because Virginia's,
   // Minnesota's, DC's and Michigan's 2-unit branches looked like stray lines, and which now drew bills that passed a house
-  // out of "Died in committee"). A thin one is drawn at least 3 units wide, so it reads as a flow. DRAWN: the bills each
-  // step's branch carries; the ending counts them all.
-  const DRAWN = IN.slice(0, L3);
-  const tIn = (v) => (v ? Math.max(v * k, 3) : 0);
+  // out of "Died in committee"). Each is drawn at its true width (a branch under 1 unit as a fine line, sk-inl, so it
+  // still shows); the least width, MIN_IN, applies once, to the merged ribbon and the ending, never branch by branch
+  // (2026-12-03, the owner: thickened branches added up to "an unrepresentatively large final share"). DRAWN: the bills
+  // each step's branch carries; the ending counts them all.
+  const DRAWN = IN.slice(0, L3), MIN_IN = 3;
+  const tIn = (v) => (v ? v * k : 0);
   // Each drawn branch from its exit's block: {x0: the block's right side, a: the green part's top, t: its width, n,
-  // down: true where the exit's label is beside the green part, so the branch turns straight down beside the block (the
-  // label moved right to make room) instead of sweeping down under the label}.
+  // foot: where its exit's label is beside the green part, the label's lowest point (its curve comes down below it
+  // first and the label moves right of that; room: how far it can), else 0; put: which of later draws that label}.
+  // Each curves smoothly down to the ribbon: no straight drops (the owner, 2026-12-03).
   const branches = [];
+  let hair = "";  // the fine lines along branches under 1 unit
+  const later = [];  // exits' labels drawn once the ribbon's place is known (put, below)
+  const fine = (t) => t > 0 && t < 1;
+  const mid = (x0, y0, x1, y1) => { const m = (x0 + x1) / 2; return `M${x0},${y0} C${m},${y0} ${m},${y1} ${x1},${y1}`; };
   // What the ribbon must pass under: [right end, lowest point] of each thing drawn above it. A branch runs level from
-  // its exit's block when nothing to its right reaches down to its level, else it steps down just below the lowest such
-  // thing (2026-12-03, the owner: no step down with nothing in the way).
+  // its exit's block when nothing to its right reaches down to its level, else it curves down just below the lowest
+  // such thing (2026-12-03, the owner: no step down with nothing in the way).
   const obs = [];
   const ob = (x1, y) => obs.push([x1, y]);
-  const R = 4;          // the inner radius of a branch's turns
+  // (How far a branch may run before it reaches the ribbon: less than a column, so the branches join in order.)
   // When there were vetoes, the veto is a step of its own: two narrower columns after "Passed both houses".
   const over = n("overridden"), allVetoes = vetoed + over, signed = law - over;
   const xs = [0, 1, 2, 3, 4, 5].map((i) => (NAR ? 2 : 6) + i * colGap);
   if (allVetoes && !NAR) xs.splice(L3 + 1, 1, xs[L3] + 150, xs[L3] + 300);
   const lawX = xs[L3 + (allVetoes ? 2 : 1)];  // the last column: "Became law", and the omnibus ending under it
+  const RUN = Math.min(90, colGap - 14);
   const h = (v) => Math.max(1.5, v * k);
   const band = (x0, a0, b0, x1, a1, b1, cls) => { const m = (x0 + x1) / 2;
     return `<path class="${cls}" d="M${x0},${a0} C${m},${a0} ${m},${a1} ${x1},${a1} L${x1},${b1} C${m},${b1} ${m},${b0} ${x0},${b0} Z"/>`; };
@@ -72,7 +80,7 @@ function drawSankey(odds, fate, cfate, o) {
   const named = (name, key) => { const b = back(key); return b ? `<tspan class="term" data-tip="${b}"><title>${b}</title>${name}</tspan>` : name; };
   let g = "", labels = "";
   // Narrow: the endings' list ({sw: swatch class, name, line: count and share, parts}), and each block's number beside it.
-  const key = [];
+  const key = [], endings = key;  // (endings: the same list, where an exit's own key, its name's, hides it)
   const mark = (x, y, item) => { key.push(item); labels += `<text class="sk-num" x="${x + nodeW + 3}" y="${y + 9}">${key.length}</text>`; };
   // The two shares at a split: the upper one centred on its band, the lower one just under it. On a thin band the lower
   // one is pushed down so the two never overlap (Congress's "Passed one house": 33% and 67% were drawn on top of each other).
@@ -108,56 +116,78 @@ function drawSankey(odds, fate, cfate, o) {
     g += band(xs[i] + nodeW, top + h(N[i + 1]), s0, ex, exitTop, a, "sk-out");
     if (ti) {
       g += band(xs[i] + nodeW, s0, s0 + ti, ex, a, a + ti, "sk-in") + `<rect class="sk-inn" x="${ex}" y="${a}" width="${nodeW}" height="${ti}"/>`;
+      if (fine(ti)) hair += `<path d="${mid(xs[i] + nodeW, s0 + ti / 2, ex, a + ti / 2)} L${ex + nodeW},${a + ti / 2}"/>`;
       // Its share, as on the other bands, where the strip is thick enough to hold it (else the ending carries the number).
       if (ti >= 13) labels += `<text class="sk-p" x="${xs[i] + nodeW + (NAR ? 4 : 6)}" y="${s0 + ti / 2 + 4}">${pct(DRAWN[i], N[i])}</text>`;
     }
-    // The exit's label's lowest point (its committee parts' below it): where it's beside the green part, the branch turns
-    // straight down beside the block, and the label moves right of it.
+    // The exit's label's lowest point (its committee parts' below it): where it's beside the green part, the branch curves
+    // down before it, and the label moves right of that curve.
     const [name, key] = EXITS[i], parted = i === 0 && cfate && !exits;
     const PARTS = parted ? [["none", "Never acted on", "sk-c0"], ["amended", "Revised by the sponsor, never voted on", "sk-c1"], ["held", heldLabel || "Held without a vote", "sk-c2"], ["defeated", "Voted down", "sk-c4"], ["passed", "Passed one committee, died in the next", "sk-c3"]]
       .filter(([pk]) => (cfate[pk] || [0])[0] > 0) : [];
     const tot = PARTS.reduce((s, [pk]) => s + ((cfate[pk] || [0])[0]), 0) || 1;
     const partShare = (cn) => (cn && cn / tot < 0.005 ? `(${num(cn)} bills)` : pct(cn, tot));
     // (Died in committee's parts, one line each; where the next exit's branch goes down at the next column (Minnesota,
-    // Virginia), they wrap to end before it.)
-    const partsAt = (sh) => {
-      const room = DRAWN[i + 1] > 0, maxCh = room ? Math.floor((xs[i + 2] - 12 - (ex + nodeW + 22 + sh)) / 5.7) : 99;
-      let yy = exitTop + 58, widest = 0;
+    // Virginia), they wrap to end before it. On the left of the block, right-aligned, they wrap to fit there.)
+    const partsAt = (sh, y0, onLeft) => {
+      const room = DRAWN[i + 1] > 0, maxCh = onLeft ? Math.floor((ex - 22 - (xs[i] + nodeW + 14)) / 5.7)
+        : room ? Math.floor((xs[i + 2] - 12 - (ex + nodeW + 22 + sh)) / 5.7) : 99;
+      let yy = y0, widest = 0;
       const html = PARTS.map(([pk, pl, cls]) => { const [cn] = cfate[pk] || [0], ls = wrap(`${pl} ${partShare(cn)}`, maxCh);
         // (Never the share alone on its line: "Passed by indefinitely" / "11%" becomes "Passed by" / "indefinitely 11%".)
         if (ls.length > 1 && ls[ls.length - 1] === partShare(cn)) { const prev = ls[ls.length - 2].split(" ");
           if (prev.length > 1) { ls[ls.length - 1] = `${prev.pop()} ${ls[ls.length - 1]}`; ls[ls.length - 2] = prev.join(" "); } }
         widest = Math.max(widest, ...ls.map((l) => l.length));
-        const o_ = `<rect class="${cls}" x="${ex + nodeW + 8 + sh}" y="${yy - 8}" width="9" height="9"/>` + ls.map((l, j) => `<text class="sk-l" x="${ex + nodeW + 22 + sh}" y="${yy + j * 14}">${l}</text>`).join("");
+        const o_ = onLeft
+          ? `<rect class="${cls}" x="${ex - 17}" y="${yy - 8}" width="9" height="9"/>` + ls.map((l, j) => `<text class="sk-l" text-anchor="end" x="${ex - 22}" y="${yy + j * 14}">${l}</text>`).join("")
+          : `<rect class="${cls}" x="${ex + nodeW + 8 + sh}" y="${yy - 8}" width="9" height="9"/>` + ls.map((l, j) => `<text class="sk-l" x="${ex + nodeW + 22 + sh}" y="${yy + j * 14}">${l}</text>`).join("");
         yy += 14 * (ls.length - 1) + 17;
         return o_; }).join("");
       return [html, yy, widest];
     };
-    const labelFoot = NAR ? exitTop + 12 : parted ? partsAt(0)[1] - 12 : exitTop + 30;
-    const down = ti > 0 && labelFoot + 3 > a, sh = down ? R + ti + 4 : 0;
-    if (ti) branches.push({ x0: ex + nodeW, a, t: ti, n: DRAWN[i], down });
+    const labelFoot = NAR ? exitTop + 12 : parted ? partsAt(0, exitTop + 58)[1] - 12 : exitTop + 30;
+    // Where the label is beside the green part, the branch can't run under it. Died in committee's label and parts then
+    // go on the left of its block, under the band coming into it, where nothing else is drawn (onLeft); another exit's
+    // label (on a phone, its number) moves right of where the branch's curve has come down below it, which is known once
+    // the ribbon's place is (later, below).
+    const lw = NAR ? 12 : Math.max(name.length * 6.3, `${num(out)} · ${pct(out)} of bills`.length * 5.7);
+    const beside = ti > 0 && labelFoot + 3 > a, onLeft = beside && parted && !NAR, maxSh = Math.max(0, colGap - 16 - lw - 8);
+    if (ti) branches.push({ x0: ex + nodeW, a, t: ti, n: DRAWN[i], foot: beside && !onLeft ? labelFoot : 0, room: (NAR ? 3 : 8) + maxSh - 4 });
     // (The label's right end, estimated: about 6.3 units a bold character, 5.7 a plain one; on a phone, its number.)
-    const lx = ex + nodeW + 8 + sh, lw = Math.max(name.length * 6.3, `${num(out)} · ${pct(out)} of bills`.length * 5.7);
-    if (NAR) ob(ex + nodeW + 3 + sh + 12, exitTop + 12);
-    else if (!parted) ob(lx + lw, exitTop + 31);
+    const lx = ex + nodeW + 8, sh0 = beside && !onLeft ? maxSh : 0;
+    if (NAR) ob(lx + sh0 + 7, exitTop + 12);
+    else if (!parted) ob(lx + sh0 + lw, exitTop + 31);
+    const item = { sw: "sk-sw-exit", name, tip: back(key), line: `${num(out)} · ${pct(out)} of bills` };
     if (parted) {
       // Died in committee, in four parts.
       let y = exitTop;
       PARTS.forEach(([pk, , cls]) => { const hh = h(out) * ((cfate[pk] || [0])[0] / tot); g += `<rect class="${cls}" x="${ex}" y="${y}" width="${nodeW}" height="${hh}"/>`; y += hh; });
-      if (NAR) mark(ex + sh, exitTop, { sw: "sk-sw-exit", name, tip: back(key), line: `${num(out)} · ${pct(out)} of bills`,
-        parts: PARTS.map(([pk, pl, cls]) => [cls, pl, partShare((cfate[pk] || [0])[0])]) });
-      else {
-        labels += label(ex + nodeW + 8 + sh, exitTop + 11, [named(name, key), `${num(out)} · ${pct(out)} of bills`]);
-        const [html, yy, widest] = partsAt(sh);
+      item.parts = PARTS.map(([pk, pl, cls]) => [cls, pl, partShare((cfate[pk] || [0])[0])]);
+    } else g += `<rect class="sk-exit" x="${ex}" y="${exitTop}" width="${nodeW}" height="${h(out)}"/>`;
+    // (On a phone the key keeps the exits' order: the number is given here, drawn where it goes.)
+    const no = NAR ? endings.push(item) : 0;
+    const et = exitTop;  // (exitTop moves on with the loop; a label drawn later needs its own)
+    const put = (sh) => {
+      if (NAR) labels += `<text class="sk-num" x="${ex + nodeW + 3 + Math.min(sh, maxSh)}" y="${et + 9}">${no}</text>`;
+      else if (onLeft) {
+        const y0 = a + ti + 18;
+        labels += [named(name, key), item.line].map((l, j) => `<text class="sk-l${j ? "" : " sk-b"}" text-anchor="end" x="${ex - 8}" y="${y0 + j * 15}">${l}</text>`).join("");
+        const [html, yy] = partsAt(0, y0 + 47, true);
         labels += html;
         bottom = Math.max(bottom, yy);
-        ob(lx + Math.max(lw, 14 + widest * 5.7), yy - 13);
+      } else {
+        sh = Math.min(sh, maxSh);
+        labels += label(lx + sh, et + 11, [named(name, key), item.line]);
+        if (parted) {
+          const [html, yy, widest] = partsAt(sh, et + 58);
+          labels += html;
+          bottom = Math.max(bottom, yy);
+          ob(lx + sh + Math.max(lw, 14 + widest * 5.7), yy - 13);
+        }
       }
-    } else {
-      g += `<rect class="sk-exit" x="${ex}" y="${exitTop}" width="${nodeW}" height="${h(out)}"/>`;
-      if (NAR) mark(ex + sh, exitTop, { sw: "sk-sw-exit", name, tip: back(key), line: `${num(out)} · ${pct(out)} of bills` });
-      else labels += label(ex + nodeW + 8 + sh, exitTop + 11, [named(name, key), `${num(out)} · ${pct(out)} of bills`]);
-    }
+    };
+    if (beside && !onLeft) { later.push(put); branches[branches.length - 1].put = later.length - 1; }
+    else put(0);
   }
   // Passed both houses: signed, or vetoed. A veto is a step of its own (the governor said no); from it, the legislature
   // overrides it (back into "Became law") or the veto stands. Without vetoes the chart keeps five columns.
@@ -199,34 +229,48 @@ function drawSankey(odds, fate, cfate, o) {
   ob(VW, top + h(N[L3]) + 10); ob(VW, top + h(law) + (NAR ? 12 : 40));
   const inDrawn = branches.reduce((a, b) => a + b.n, 0);
   if (inDrawn) {
-    // The ribbon along the bottom: each branch goes to it from its exit's block, the first one lowest, each later one on
-    // top; then they run level into the ending's block. Its bottom (rb) is the highest that keeps every branch at or below
-    // its own block's green part and 10 below anything to its right (a branch turning straight down needs room for its
-    // two turns).
-    const tt = branches.reduce((s, b) => s + b.t, 0);
-    let rb = 0, above = 0;
-    branches.forEach((b) => {
-      above += b.t;
-      const clear = Math.max(b.down ? b.a + b.t + 2 * R + 2 : b.a, ...obs.filter(([x1]) => x1 > b.x0).map(([, y]) => y + 10));
-      rb = Math.max(rb, clear + above);
+    // The ribbon along the bottom: each branch curves down to it from its exit's block, the first one lowest, each later
+    // one on top; then they run level into the ending's block. Where branches have joined, the ribbon is their true
+    // merged width or MIN_IN, whichever is more (Tj below); its bottom (rb) is the highest that keeps every branch at or
+    // below its own block's green part and 10 below anything to its right, so a branch with nothing in its way runs level.
+    let rb = 0, sum = 0;
+    const T = branches.map((b) => Math.max(sum += b.t, MIN_IN));
+    branches.forEach((b, j) => {
+      const clear = Math.max(b.a, ...obs.filter(([x1]) => x1 > b.x0).map(([, y]) => y + 10));
+      rb = Math.max(rb, clear + T[j]);
     });
-    let y1 = rb, rib = "";
-    branches.forEach((b) => {
-      const p = y1 - b.t, { x0, a, t } = b;
-      if (b.down) {
-        // Out of the block's green part, a turn straight down beside it (xc to xr), and a turn onto the ribbon: its upper
-        // edge first, then back along its lower edge (each turn's outer edge R + t round, its inner edge R).
-        const xc = x0 + R, xr = xc + t;
-        rib += `<path d="M${x0},${a} A${R + t},${R + t} 0 0 1 ${xr},${a + R + t} L${xr},${p - R} A${R},${R} 0 0 0 ${xr + R},${p} L${lawX},${p} L${lawX},${p + t} L${xr + R},${p + t} A${R + t},${R + t} 0 0 1 ${xc},${p - R} L${xc},${a + R + t} A${R},${R} 0 0 0 ${x0},${a + t} Z"/>`;
-      } else {
-        // Out of the block's green part, under the exit's label, curving down onto the ribbon.
-        const xl = x0 + Math.min(90, Math.max(40, p - a));
-        rib += band(x0, a, a + t, xl, p, p + t, "") + `<rect x="${xl}" y="${p}" width="${lawX - xl}" height="${t}"/>`;
+    // Each branch curves down from its block to the ribbon, landing with its top on the ribbon's new top (where the least
+    // width already covers it, inside it), before the next branch's block. Its curve's two control points are c1 after
+    // its start and c2 before its end: both at the middle, a plain S, unless its label is beside it; then c1 is shorter,
+    // as much as it takes for the curve to come down below the label within the room the label can move right.
+    const Y = (u) => 3 * u * u - 2 * u * u * u;
+    const X = (u, L, c1, c2) => 3 * (1 - u) * (1 - u) * u * c1 + 3 * (1 - u) * u * u * (L - c2) + u * u * u * L;
+    let rib = "";
+    branches.forEach((b, j) => {
+      const p = rb - T[j], { x0, a, t } = b, lim = (j + 1 < branches.length ? branches[j + 1].x0 - nodeW : lawX) - 8;
+      const L = p - a < 0.5 ? 0 : Math.max(20, Math.min(lim - x0, 180, Math.max(40, (p - a) * 1.1)));
+      let c1 = L / 2, past = 0;
+      if (L && b.foot) {
+        // (u: where the curve's top edge has come down below the label; past: how far right it is there.)
+        let lo = 0, hi = 1;
+        for (let k = 0; k < 30; k++) { const u = (lo + hi) / 2; if (a + (p - a) * Y(u) < b.foot + 3) lo = u; else hi = u; }
+        for (const f of [0.5, 0.4, 0.3, 0.22, 0.15, 0.1, 0.05]) { c1 = L * f; past = X(hi, L, c1, L / 2); if (past <= b.room) break; }
       }
-      y1 = p;
+      const xl = x0 + L;
+      if (L) {
+        rib += `<path d="M${x0},${a} C${x0 + c1},${a} ${xl - L / 2},${p} ${xl},${p} L${xl},${p + t} C${xl - L / 2},${p + t} ${x0 + c1},${a + t} ${x0},${a + t} Z"/>`;
+        if (fine(t)) hair += `<path d="M${x0},${a + t / 2} C${x0 + c1},${a + t / 2} ${xl - L / 2},${p + t / 2} ${xl},${p + t / 2}"/>`;
+      }
+      b.rib = [xl, p];
+      // Its label goes just right of where the curve has come down below it.
+      if (b.put !== undefined) later[b.put](Math.max(0, Math.ceil(past + 4 - (NAR ? 3 : 8))));
     });
+    // (The ribbon: from each branch's landing to the next one's, the merged width so far.)
+    branches.forEach((b, j) => { const [xl, p] = b.rib, x1 = j + 1 < branches.length ? branches[j + 1].rib[0] : lawX;
+      rib += `<rect x="${xl}" y="${p}" width="${x1 - xl}" height="${T[j]}"/>`; });
+    const y1 = rb - T[T.length - 1];
     // (One group with one opacity, so where the parts meet there is no seam or darker overlap.)
-    g += `<g class="sk-in">${rib}</g><rect class="sk-lawn" x="${lawX}" y="${y1}" width="${nodeW}" height="${tt}"/>`;
+    g += `<g class="sk-in">${rib}</g>${hair ? `<g class="sk-inl">${hair}</g>` : ""}<rect class="sk-lawn" x="${lawX}" y="${y1}" width="${nodeW}" height="${T[T.length - 1]}"/>`;
     const tip = "A big bill that combines many smaller bills, often the budget.";
     if (NAR) mark(lawX, y1, { sw: "sk-sw-in", name: `Became law in an <span class="term" data-tip="${tip}" tabindex="0">omnibus</span> bill`, line: `${num(inDrawn)} · ${pct(inDrawn)} of bills` });
     else labels += label(lawX + nodeW + 8, y1 + 11, [`Became law in an <tspan class="term" data-tip="${tip}"><title>${tip}</title>omnibus</tspan> bill`, `${num(inDrawn)} · ${pct(inDrawn)} of bills`]);
