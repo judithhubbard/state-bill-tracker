@@ -12,5 +12,13 @@
   "yes": 47.54,
   "source": "https://sos.oregon.gov/blue-book/Documents/elections/initiative.pdf",
   "note": "Measure 116 (2024), independent commission to set public officials' pay: yes 981,715, no 1,083,451 (certified figures from Ballotpedia, matching Wikipedia's table; sos.oregon.gov could not be read directly)"
+ },
+ "2023:HB2004": {
+  "referred": true,
+  "election": "2024-11-05",
+  "result": "rejected",
+  "yes": 42.3,
+  "source": "https://sos.oregon.gov/blue-book/government/Documents/2024-general.pdf",
+  "note": "Measure 117 (2024), ranked choice voting: yes 893,668, no 1,219,013 (the Oregon Blue Book's 2024 general election totals, from the Secretary of State's abstracts); referred by the Legislature, never the governor's (Chapter 220, Oregon Laws 2023, \"Referred to the people\")"
  }
 }

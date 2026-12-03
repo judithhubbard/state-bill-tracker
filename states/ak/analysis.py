@@ -88,7 +88,8 @@ COST = re.compile(r"fiscal (?:note|impact|effect)|\babsorb|\bzero\b|\bimpacts?\b
                   # (what the agency itself will do: "The Department of Public Safety, through the Alaska State Troopers, is
                   # already responsible ...", "Troopers will enforce the offense as part of routine investigative work.")
                   r"^(?:The |This )?(?:department|division|agency|office|court system|commission|troopers)\b|"
-                  r"new duties|routine (?:investigative|work|duties)|\bdoes not (?:create|require|expand|impose)", re.I)
+                  r"new duties|routine (?:investigative|work|duties)|\bdoes not (?:create|require|expand|impose|change the)|\bfunded\b|"
+                  r"currently performed", re.I)
 NAMES = re.compile(r"\b(?:this|the|proposed) (?:bill|legislation|resolution|act|amendment|proposal|change)s?\b|"
                    r"\b(?:[HS]B|[HS]JR|CS[HS]B) ?\d+|\b(?:House|Senate) (?:Bill|Joint Resolution) \d+", re.I)
 HEADING = re.compile(r"^(?:Background|Analysis|Revenue Impact|Fiscal Impact|Implementation Costs?|Summary|Overview|"

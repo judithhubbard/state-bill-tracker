@@ -80,3 +80,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   (HB 5006, the omnibus reconciliation bill: June 25, 2023, June 27, 2025). contacts.py now lists a joint committee's own
   co-chair in each house's listing (Ways and Means: Sen. Kate Lieber, Rep. Tawna Sanchez), so the chair row is one person
   (before, "Kate Lieber and Tawna Sanchez" matched no one); the change shows after the next download run.
+
+- **Laws referred to the voters (2026-12-03; states/referred.py, docs/features.md):** HB 2004 of 2023 (ranked choice voting, Chapter 220, "Referred to the people", never the governor's) was shown as a law: now marked, 2024 Measure 117, rejected 42.3% (the Blue Book's totals from the Secretary of State's abstracts). Its grey line says "Enacted ...; sent to the voters" (no signature in the record).

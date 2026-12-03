@@ -26,5 +26,37 @@
   "yes": 46.58,
   "source": "https://lldc.mainelegislature.org/Open/Elections/Returns/2023/20231107/elec_20231107c.pdf",
   "note": "Question 8 (2023), letting people under guardianship for mental illness vote: yes 184,063, no 211,120 (the Secretary of State's official tabulation of the November 7, 2023 referendum, as kept by the Law and Legislative Reference Library)"
+ },
+ "2023:SLD416": {
+  "referred": true,
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 54.28,
+  "source": "https://lldc.mainelegislature.org/Open/Elections/Returns/2024/20241105/elec_20241105u.xlsx",
+  "note": "Question 2 (2024), $25 million bond for research, development and commercialization: yes 433,394, no 365,100 (the Secretary of State's final tabulation, as kept by the Law and Legislative Reference Library); a referred law"
+ },
+ "2023:HLD912": {
+  "referred": true,
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 51.23,
+  "source": "https://lldc.mainelegislature.org/Open/Elections/Returns/2024/20241105/elec_20241105u.xlsx",
+  "note": "Question 3 (2024), $10 million bond to restore historic community buildings: yes 410,979, no 391,176 (the Secretary of State's final tabulation, as kept by the Law and Legislative Reference Library); a referred law"
+ },
+ "2023:HLD1156": {
+  "referred": true,
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 55.4,
+  "source": "https://lldc.mainelegislature.org/Open/Elections/Returns/2024/20241105/elec_20241105u.xlsx",
+  "note": "Question 4 (2024), $30 million bond for outdoor recreation trails: yes 440,560, no 354,626 (the Secretary of State's final tabulation, as kept by the Law and Legislative Reference Library); a referred law"
+ },
+ "2023:HLD86": {
+  "referred": true,
+  "election": "2024-11-05",
+  "result": "rejected",
+  "yes": 44.29,
+  "source": "https://lldc.mainelegislature.org/Open/Elections/Returns/2024/20241105/elec_20241105u.xlsx",
+  "note": "Question 5 (2024), restoring the former State of Maine flag: yes 358,912, no 451,366 (the Secretary of State's final tabulation, as kept by the Law and Legislative Reference Library); law without the governor's signature with a referendum clause, PL 2023 c. 487"
  }
 }

@@ -134,3 +134,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   impact rarely get one, so these are the pairs the record names, not every pair.
 - **Photos (2026-12-03):** the Legislature's own by sponsor code, the contacts' "id" (/Images/Legislators/Senate/STHOR.jpg,
   about 40 KB, as the member pages show; robots.txt bars only .axd): photos.py's PATTERNS. 88 of 110 before, 110 after.
+
+- **Laws referred to the voters (2026-12-03; states/referred.py, docs/features.md):** the general obligation bond acts, each several bond questions: HB 308 of 2024 (Questions 1-4, all approved) and HB 248 of 2026 (Questions 1-3, all approved), from the Secretary of State's official results; the entry's words give the range and its yes the lowest.

@@ -40,5 +40,13 @@
   "yes": 64.12,
   "source": "https://www.nj.gov/state/elections/assets/pdf/election-results/2021/2021-official-general-results-public-question-2.pdf",
   "note": "Public Question 2 (2021), letting organizations that run games of chance use the proceeds for their own support: yes 1,335,543, no 747,499 (the Division of Elections' official list); entered 2026-12-03"
+ },
+ "2018:S2293": {
+  "referred": true,
+  "election": "2018-11-06",
+  "result": "approved",
+  "yes": 54.15,
+  "source": "https://nj.gov/state/elections/assets/pdf/election-results/2018/2018-official-general-election-results-pq1.pdf",
+  "note": "Public Question 1 (2018), the Securing Our Children's Future Bond Act ($500 million): yes 1,250,746, no 1,059,066 (the Division of Elections' official results); signed August 27, 2018; a referred law; entered 2026-12-03"
  }
 }

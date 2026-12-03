@@ -270,6 +270,14 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   or vetoes get the House or Senate staff's own bill summary, as its laws do (states/ok/summaries.py, through LegiScan's
   getSupplement, one query a bill, after the laws' and vetoes'; about 2,400 a Legislature have one; no allowed
   Oklahoma site has texts or summaries: states/ok/NOTES.md).
+  **Alaska's fiscal note analyses (2026-12-03, the owner: "fiscal notes"):** Alaska's bills with no lead (those changing
+  only wording inside existing sections, about 140 a Legislature) get the "Analysis" section of their agencies' fiscal
+  notes instead (states/ak/analysis.py): the newest note first, the next when one only discusses the cost, up to four;
+  the paragraphs that describe the bill from the first sentence naming it ("This bill", "HB 170"), without the sentences
+  about cost, staff, budgets, the agency's own work or the note, cut at a sentence near 600 characters; labelled "From
+  the Department of Public Safety's fiscal note analysis." The PDFs are read only on GitHub, each once, in fetch.py's 15
+  minutes a run (data/ak/<year>/analyses.json keeps each note's section, so the rules can change without a download);
+  billtext.py's write_texts() adds them to texts_<year>.json where a bill's own text gave no lead.
   States cache sections (not leads) in data/<st>/<session>/leads.json, so a rule change needs no download. data_check
   fails (over 1%) on leads that are boilerplate, over 1,200 characters, or the title's words again.
 - **Bills about one place, every state (2026-11-29):** `states/places.py` (`fill()`, called once in build_data.py's
@@ -737,6 +745,25 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   "Died in committee", AL HB 210's "Carried over": states/twins.py's `left_behind()`). data_check's wording check LOOKs at
   amendments shown as sent to the voters with no result or correction and an election over 60 days past (what still needs
   one), and compares the rule's election month, not only its year, with an entered result's.
+  **Laws referred to the voters (2026-12-03, the owner: "mark them as sent to the voters and add their results, as
+  Colorado does"):** statutes, bond acts and tax questions a legislature passed on condition the voters approve them.
+  Colorado's converter marks its own (`ballot`: a bill "Adopted", not sent to the governor, SB26-135); every other one is an
+  entry in the state's ballot_results.json with `"referred": true` and the usual result and source (or `"scheduled"` with
+  its election before the vote), and states/referred.py's mark() (build_data.py's compute(), data_check) sets `ballot` and
+  stage 3 on that record, whether or not the governor signed it first (most bond acts are signed). So it reads "Passed both
+  houses; goes to the voters", then "Approved by voters (November 2024, 54% yes)", its picture ends at "Voters", and it
+  isn't counted as a law; a signed one's grey line and History say
+  "Signed ...; sent to the voters" (referredWord(); "Enacted" without a signature in the record: Oregon's HB 2004). Entered after a search of every state's sessions shown (official canvasses, a second
+  source agreeing): NJ S2293 of 2018 (2018 Public Question 1, school bond), ME LD 416, 912, 1156 (2024 bond Questions 2-4)
+  and LD 86 (2024 Question 5, the flag), GA HB 808 of 2024 (Referendum A), AR SB 421 of 2025 (2026 Issue 4, water bonds),
+  CO's signed TABOR questions (HH, II, JJ, KK, LL/MM), CA AB 531, SB 326, AB 247, SB 867 (2024) and SB 417, SB 42 (November
+  2026, "scheduled" until the Statement of Vote) and SB 895 (March 2028), NM HB 308 of 2024 and HB 248 of 2026 (bond
+  questions), OR HB 2004 of 2023 (Measure 117), NV SB 428 of 2023 (no result: the canvass is behind a bot block). Left as laws: bonds authorized inside a budget bill (Rhode Island's
+  every even year, H 7225 of 2024 and H 7127 of 2026, Article 5; New York's 2022 Environmental Bond Act, Part NN of S 8008
+  of 2022), since the budget itself is law whatever the vote; Arizona's referred statutes are concurrent resolutions, not
+  kept (states/az/NOTES.md); advisory questions (Illinois 2024, SB 2412; Wisconsin 2023, SJR 4) aren't laws. data_check
+  FAILs on an entry naming no record or one that never passed both houses; wording_check.js LOOKs at referred laws with
+  no result 60 days after their election.
 - **Constitutional amendments (2026-10-31):** shown in every state where the data has them, tagged "const": as bills (PA, MD),
   concurrent resolutions (NY), or joint resolutions the converters now include (OH, WA, IL, GA, MI, WI; CA, OR, AZ, TX, CT,
   NJ, MA, VA in progress). Each state's profile.js says how they pass (`amendments`, `amendmentOnce`, `amendmentVote`,

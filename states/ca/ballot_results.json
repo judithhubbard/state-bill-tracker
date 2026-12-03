@@ -59,5 +59,58 @@
   "yes": 64.35,
   "source": "https://ballotpedia.org/California_Changes_to_Congressional_Redistricting_Amendment_(2025)",
   "note": "Proposition 50 (2025)"
+ },
+ "2023:AB531": {
+  "referred": true,
+  "election": "2024-03-05",
+  "result": "approved",
+  "yes": 50.18,
+  "source": "https://elections.cdn.sos.ca.gov/sov/2024-primary/sov/115-state-ballot-measures-formatted.pdf",
+  "note": "Proposition 1 (March 2024), the Behavioral Health Infrastructure Bond Act with SB 326's changes to the Mental Health Services Act: yes 3,636,734, no 3,610,511 (the Secretary of State's Statement of Vote)"
+ },
+ "2023:SB326": {
+  "referred": true,
+  "election": "2024-03-05",
+  "result": "approved",
+  "yes": 50.18,
+  "source": "https://elections.cdn.sos.ca.gov/sov/2024-primary/sov/115-state-ballot-measures-formatted.pdf",
+  "note": "Proposition 1 (March 2024), with AB 531's bond act: yes 3,636,734, no 3,610,511 (the Secretary of State's Statement of Vote); it amends the voters' Mental Health Services Act, so it needed their approval"
+ },
+ "2023:AB247": {
+  "referred": true,
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 58.7,
+  "source": "https://elections.cdn.sos.ca.gov/sov/2024-general/sov/59-state-ballot-measures.pdf",
+  "note": "Proposition 2 (2024), $10 billion school and community college facilities bond: yes 8,820,842, no 6,207,390 (the Secretary of State's Statement of Vote)"
+ },
+ "2023:SB867": {
+  "referred": true,
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 59.8,
+  "source": "https://elections.cdn.sos.ca.gov/sov/2024-general/sov/59-state-ballot-measures.pdf",
+  "note": "Proposition 4 (2024), $10 billion climate bond: yes 9,055,116, no 6,086,414 (the Secretary of State's Statement of Vote)"
+ },
+ "2025:SB417": {
+  "referred": true,
+  "result": "scheduled",
+  "election": "2026-11-03",
+  "source": "https://www.sos.ca.gov/elections/ballot-measures/qualified-ballot-measures",
+  "note": "Proposition 1 (November 2026), the Veterans and Affordable Housing Bond Act of 2026 (Chapter 16, Statutes of 2026). The Statement of Vote is due December 11, 2026: enter the result then (reported passing, about 61% yes)"
+ },
+ "2025:SB42": {
+  "referred": true,
+  "result": "scheduled",
+  "election": "2026-11-03",
+  "source": "https://www.sos.ca.gov/elections/ballot-measures/qualified-ballot-measures",
+  "note": "Proposition 4 (November 2026), the California Fair Elections Act of 2026 (Chapter 245, Statutes of 2025; public financing of campaigns). The Statement of Vote is due December 11, 2026: enter the result then (reported failing, about 50% yes)"
+ },
+ "2025:SB895": {
+  "referred": true,
+  "result": "scheduled",
+  "election": "2028-03-07",
+  "source": "https://www.sos.ca.gov/elections/ballot-measures/qualified-ballot-measures",
+  "note": "The California Science and Health Research Bond Act ($7.5 billion), signed September 30, 2026, for the March 2028 primary"
  }
 }

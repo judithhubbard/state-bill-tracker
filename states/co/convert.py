@@ -184,7 +184,8 @@ def load_session(session):
         else:
             stage = None
         # A bill referred to the voters (SB26-135, a TABOR question) passes both houses and goes on the ballot, not to
-        # the governor: its status is "Adopted". Some referred bills are signed too (HB24-1436): those are laws here.
+        # the governor: its status is "Adopted". Some referred bills are signed too (HB24-1436, Proposition JJ): those are
+        # marked from states/co/ballot_results.json's "referred" entries by states/referred.py (2026-12-03).
         ballot = stage == 3 and status == "Adopted" and not amendment
         if ballot:
             steps.append((max(s[0] for s in steps if s[0]), "G", "Referred to the voters", "Referred to the voters"))

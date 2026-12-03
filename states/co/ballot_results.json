@@ -40,5 +40,46 @@
   "yes": 57.07,
   "source": "https://www.coloradosos.gov/pubs/elections/Results/2026/2026GeneralStateAbstractofResultsCast.pdf",
   "note": "Proposition NN (2026), keeping revenue above the TABOR limit for K-12 schools: yes 1,514,453, no 1,139,300 (the Secretary of State's abstract of votes cast, certified November 27, 2026); a referred statute, not a constitutional amendment; simple majority"
+ },
+ "2023:SB303": {
+  "referred": true,
+  "election": "2023-11-07",
+  "result": "rejected",
+  "yes": 40.69,
+  "source": "https://www.coloradosos.gov/pubs/elections/Results/2024/2024BiennialAbstract.pdf",
+  "note": "Proposition HH (2023), property tax relief and keeping revenue above the TABOR limit: yes 682,667, no 995,259 (the Secretary of State's 2023-2024 Abstract of Votes Cast); signed, then referred"
+ },
+ "2023:HB1290": {
+  "referred": true,
+  "election": "2023-11-07",
+  "result": "approved",
+  "yes": 67.53,
+  "source": "https://www.coloradosos.gov/pubs/elections/Results/2024/2024BiennialAbstract.pdf",
+  "note": "Proposition II (2023), keeping Proposition EE's nicotine tax revenue above the estimate: yes 1,130,047, no 543,405 (the Secretary of State's 2023-2024 Abstract of Votes Cast); signed, then referred"
+ },
+ "2024:HB1436": {
+  "referred": true,
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 76.44,
+  "source": "https://www.coloradosos.gov/pubs/elections/Results/2024/2024BiennialAbstract.pdf",
+  "note": "Proposition JJ (2024), keeping all sports betting tax revenue for water projects: yes 2,340,370, no 721,237 (the Secretary of State's 2023-2024 Abstract of Votes Cast); signed, then referred"
+ },
+ "2024:HB1349": {
+  "referred": true,
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 54.37,
+  "source": "https://www.coloradosos.gov/pubs/elections/Results/2024/2024BiennialAbstract.pdf",
+  "note": "Proposition KK (2024), excise tax on firearms and ammunition: yes 1,675,123, no 1,406,112 (the Secretary of State's 2023-2024 Abstract of Votes Cast); signed, then referred"
+ },
+ "2025:HB1274": {
+  "referred": true,
+  "election": "2025-11-04",
+  "result": "approved",
+  "yes": 66.2,
+  "words": "Approved by voters (November 2025, both questions: 66% and 60% yes)",
+  "source": "https://www.coloradosos.gov/pubs/elections/Results/2025/2025CoordinatedElectionFinalResults.xlsx",
+  "note": "Propositions LL (keeping revenue already collected for school meals: yes 1,116,209, no 569,836) and MM (a lower deduction cap on incomes over $300,000 for school meals: yes 1,010,644, no 681,400), both from this bill (the Secretary of State's final results); signed, then referred"
  }
 }

@@ -125,3 +125,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   2024, 1 in 2025, 0 in 2026, all different bills by their official titles (HB24-1399 and SB24-116, "Discounted Care for
   Indigent Patients", are two laws; HB24-1152 and SB24-154 ADUs and converted ADUs; HB24-1303 and SB24-157; HB25-1274 the
   ballot question, SB25-214 the reimbursements). No two share an official title ("Concerning ..."). Left unpaired.
+
+- **Laws referred to the voters (2026-12-03; states/referred.py, docs/features.md):** the TABOR questions the governor signed before they went to the voters are now marked from ballot_results.json's "referred" entries (stage 3, `ballot`, not laws): SB23-303 (Proposition HH, rejected), HB23-1290 (II), HB24-1436 (JJ), HB24-1349 (KK), HB25-1274 (LL and MM, one entry with both results in its words); SB26-135 (NN) is the converter's own ("Adopted", never the governor's). Results from the Secretary of State's abstracts. The "Referred to the voters" step no longer reads "Referred to the The Voters Committee" (billfacts.js's plainAction()).

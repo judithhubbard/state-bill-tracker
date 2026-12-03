@@ -191,3 +191,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   `gov` day; else the session's start plus five days), then your representative and the House Appropriations chair, then
   the Senate's once the House has passed it, then the conference (money.py's `budget()`: each house's first passage and the
   day both adopted the conference report, "CONCURRED" twice: March 29, 2023; March 28, 2024; April 4, 2025; April 2, 2026).
+
+- **Laws referred to the voters (2026-12-03; states/referred.py, docs/features.md):** HB 808 of 2024 (2024 Statewide Referendum A, the tangible personal property exemption, approved 64.48%) is marked; 2026 had no referendum.

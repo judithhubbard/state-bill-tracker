@@ -198,6 +198,8 @@ const BillFacts = (() => {
       // Government Reform, and in addition to ...", Congress's) is kept as written: the rule below made it "Referred to
       // the The Committee On Oversight ... Committee" (2026-11-22).
       if (written && /^(?:re-)?referred to\b/i.test(t) && /\bcommittees?\b/i.test(t)) return t;
+      // (Colorado's "Referred to the voters" step, 2026-12-03: was "Referred to the The Voters Committee".)
+      if (written && /^referred to the voters$/i.test(t)) return t;
       let s = (t || "").toLowerCase()
         .replace(/\b([sa])(\d+[a-z]?)\b/g, (m, h, n) => h.toUpperCase() + n.toUpperCase())
         .replace(/\bcal\.(\d+)/g, "calendar $1").replace(/\bchap\.(\d+)/g, "chapter $1")

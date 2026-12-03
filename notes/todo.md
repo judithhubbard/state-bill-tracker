@@ -84,9 +84,9 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   after she read "Watch" as the watchlist), more states' video; fiscal notes going live (VA, NC, MO, LA headlines; Texas
   link-only until 20 notes are checked); money step for PA, IL, GA; photos and "passed in different versions" (CO, DE,
   CT, HI, AR; AL, AR, CT); Utah's repeated "What it does" and "Nearly the same as" ordered by how far each got (the
-  owner); "What changed" for California. For the owner: Alaska's "What it does" gaps (quote changed sentences, or the
-  agencies' fiscal notes: recommended); referred laws marked as sent to voters as Colorado does (NV SB 428 of 2023, NJ
-  2018 school bonds: recommended). Next after the panel work merges: testimony for the other states, including
+  owner); "What changed" for California. Decided 2026-12-03 and built (branch, not merged): Alaska's "What it does"
+  gaps from the agencies' fiscal notes (states/ak/analysis.py), referred laws marked as sent to the voters with results
+  (states/referred.py). Next after the panel work merges: testimony for the other states, including
   committee emails in email-only states.
 
 ### Can be done now (ranked by value: people affected, then how soon sessions need it)
@@ -210,18 +210,22 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     (c) **Voters' results for the last 7 states (done 2026-12-03, but for November 2026's certified figures):** New
     Jersey's six amendments of 2018-21 entered from the Division of Elections' official lists; Mississippi, Nevada,
     Pennsylvania and Wyoming sent nothing to the voters from the sessions shown (each NOTES.md); Maryland's three and
-    Tennessee's three November 2026 amendments wait for certification (below). Two referred laws aren't marked as sent
-    to the voters, so they show no result: Nevada's SB 428 of 2023 (2024 Question 5, diapers) and New Jersey's 2018
-    school bond act (S 2293): mark referred laws `ballot` as Colorado does? (owner's call).
+    Tennessee's three November 2026 amendments wait for certification (below). Referred laws (the owner, 2026-12-03:
+    yes): marked in every state with results (states/referred.py; docs/features.md). Still open: **Nevada SB 428 of 2023**
+    (2024 Question 5) has no result: the Secretary of State's canvass is behind a bot block; the owner could read it in a
+    browser (reported 942,828 yes, 433,583 no) for states/nv/ballot_results.json. **California SB 417 and SB 42 of 2025**
+    (November 2026 Propositions 1 and 4): enter the results from the Statement of Vote after December 11, 2026.
+    **Arizona's referred statutes** (concurrent resolutions, kind "measure": Propositions 311-315 of 2024, 316-320 of 2026)
+    aren't kept at all: keep them as Colorado's referred bills (fetch_azleg.py and convert.py take only amendments now)?
+    And SCR 1021 of 2024 (Prop 313) still shows as an amendment, though amended into a statute.
     (d) **"What it does" where it's partial:** Georgia: bill-text leads built 2026-12-03 (states/ga/billtext.py; after
     the branch is merged and workers.yml has uploaded the relay, check the GA job's "<session> bill texts: N read, M left"
     lines until both sessions are read, about a day, then remeasure: about 76% of 2025-26 and 43% of 2023-24 expected;
     2023-24's Daily Reports, `daily.py --backfill`, would add more). Arizona 33% (bill texts filling to mid-January).
     Alabama 88%: the rest are local bills (95%: no synopsis is written for them; the "Relating to X County; to ..." title
     shows as the summary) and a few statewide amendments: nothing to add. Alaska 77%: the rest only change wording inside
-    existing sections (the lead would only be "Amends AS ..."); options for the owner: quote the changed sentences as they
-    would read (AK's markup shows added and deleted wording exactly), or the agencies' fiscal notes' analyses (official,
-    on most bills; /PDF/ allowed since 2026-12-02, readable only from GitHub). Mississippi: measured twice, not wired
+    existing sections; the owner chose the agencies' fiscal notes' analyses (2026-12-03, states/ak/analysis.py; about 95
+    more bills a Legislature, about 91% then; after merging, check the AK job's "<year> analyses: N bills" lines). Mississippi: measured twice, not wired
     (states/ms/NOTES.md, 2026-12-02: the long title already says what the leads say).
     (e) **"Passed in different versions" unmarked** in Alabama, Arkansas, Connecticut (and others the chart shows "No"):
     read each state's concurrence/conference lines. (f) **Photos** where under 90%: Colorado 70%, Delaware 69% (new

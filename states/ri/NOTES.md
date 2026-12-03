@@ -120,3 +120,5 @@ yet; record any answer's terms here and in notes/data-requests.md before changin
   (99.9%) of 1,257 (regular calendars 91-96%, consent 99-100%). Replayed with FLOOR_TODAY=2026-06-10: 197 bills. The lines
   arrive when LegiScan's copy of the bill is refreshed (legiscan.py's allowance), which can be a run or two late; the
   official calendars (status.rilegislature.gov, "Disallow: /") aren't read.
+
+- **Laws referred to the voters (2026-12-03; states/referred.py, docs/features.md):** the bond questions of 2024 (Questions 2-5) and 2026 (Questions 1-5; 3 and 4 rejected) are authorized in Article 5 of the budget bills (H 7225 of 2024, H 7127 of 2026): not marked, since the budget is law whatever the vote; their results aren't shown on any bill.

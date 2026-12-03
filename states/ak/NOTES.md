@@ -79,6 +79,22 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   [DELETED WORDING] exactly, so the sentence is certain, but it reads as if all of it were new), or the agencies' fiscal
   notes, whose "Analysis" describes the bill (official and nonpartisan, on most bills sent to a committee; PDFs under
   /PDF/, allowed since 2026-12-02; to measure from GitHub, as akleg.gov refuses this computer).
+- **"What it does" from the agencies' fiscal notes (2026-12-03, the owner's decision on the gap above: "fiscal notes"):**
+  `states/ak/analysis.py` gives the bills with no lead the "Analysis" section of their fiscal notes (BASIS's FiscalNotes;
+  agency codes in the PDF's name, -DPS-N.PDF; the Legislature's and committees' own notes, LEG, FIN, CCS, have none and are
+  skipped): the newest note first, the next when one only discusses the cost, up to four a bill; the account starts at the
+  first sentence naming the bill ("This bill", "HB 170", "The legislation") and drops sentences about cost, staff, budgets,
+  the agency's own work and the note; cut at a sentence near 600 characters; labelled "From the Department of Public
+  Safety's fiscal note analysis." Read only on GitHub (fetch.py, 15 minutes a run after the bill texts, three seconds
+  apart, each note once into data/<year>/analyses.json); billtext.py's `write_texts()` fills texts_<year>.json with them
+  where a bill's text gave no lead. Branch test run 2026-12-03 on the cached data: 2025-26, 159 of 707 bills read had no
+  lead, 102 notes read, 94 got an analysis (7 had none usable, 58 have no agency note: resolutions, bills never heard);
+  2023-24, 168 without a lead, 110 notes, 101 (99 after the rules were tightened; the next notes are read for those two).
+  Hand check of 20: 16 say what the bill does plainly (HB 242 of 2025, sexual assault by health care workers; HB 179,
+  public notices online instead of newspapers), 3 cover only the part one agency handles (SB 140 of 2023, transportation
+  and correspondence funding of a larger education bill; SB 180 of 2025, the LNG import exemption but not Susitna), 1 only
+  the agency's work (HB 314 of 2023, licensing fees: "does not change the body of investigative work ... only how that
+  work is funded"; that sentence is now dropped). Twin bills share their notes' wording (SB 1 / HB 48 of 2025).
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** the second house sent it back with its changes (code 083) and the first hasn't concurred (026) nor both adopted a conference report; `conf` from 027-032, 058, 074 after it. 3 in 2023-24 (1 in conference), 4 in 2025-26 (2: HB 381, the House rejecting the report 19-19). Checked: HB 214 and HB 381 of 2025, HB 120 of 2023.
 - **Veto messages (2026-12-02):** `states/ak/vetoes.py` (called at the end of fetch.py): for each veto (action 038, or the
   status) and line-item veto (035), the Legislature's copy of the governor's letter, www.akleg.gov/PDF/<legislature>/Vetoes/

@@ -136,3 +136,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   (Randy Torres, 652; the member pages show the same address; checked for Torres, Gilmore, Alyssa Brown, Holladay), for
   the member holding the seat there under the same name. 120 of 134 before (Open States lacked 14), 134 of 134 after.
   It also replaced Open States's link for Alex Holladay, a Ballotpedia thumbnail named "Kathryn_Rhodes".
+
+- **Laws referred to the voters (2026-12-03; states/referred.py, docs/features.md):** SB 421 of 2025 (Act 578, 2026 Issue 4, up to $500 million in water and waste bonds, approved 56.37%) is marked, from the Governor's proclamation of the certified tabulation.

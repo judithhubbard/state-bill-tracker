@@ -3,7 +3,8 @@
 documented in https://www.akleg.gov/basis/BasisPublicServiceAPI.pdf, tried out at https://www.akleg.gov/apptester.html).
 akleg.gov's robots.txt allows /publicservice/ and /basis/get_documents.asp to all user agents (it bars AI-training
 crawlers; it barred /PDF/, the bill texts and fiscal notes, which are not read; on 2026-12-02 it said "Allow: /" to all
-other user agents, and the governor's veto letters there are read: states/ak/vetoes.py).
+other user agents, and the governor's veto letters there are read: states/ak/vetoes.py; so are the agencies' fiscal
+notes, for "What it does" where a bill's text gives no lead: states/ak/analysis.py, 2026-12-03).
 
 Every request is a GET to /publicservice/basis/<section>?session=<N>&json=true with the header
 "X-Alaska-Legislature-Basis-Version: 1.4" and the query in "X-Alaska-Legislature-Basis-Query" ("Bills;bill=HB*,Actions,
