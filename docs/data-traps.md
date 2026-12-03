@@ -159,7 +159,10 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   - A line laws and vetoed bills share: KY's "delivered to Secretary of State" follows a veto override ("(Acts Ch. 175)")
     and also a veto after the session (SB 70 of 2026, no chapter): read as an override at first. The check lists laws with a
     veto date and no override line (LOOK: on 2026-11-08 it also lists 43 NC laws of 2023-26, WA SB 5017 and SB 5810 of 2021,
-    NJ A4975 of 2020, not yet looked into).
+    NJ A4975 of 2020, not yet looked into; none of these on 2026-12-03). Since 2026-12-03 it leaves out laws signed the day
+    of their veto, line-item vetoes (WY's HB 195, SF 96, SF 146 and SF 151 of 2023: "VETOED" and "SIGNED" on March 17).
+    The "bills that never left committee have floor votes" LOOK likewise leaves out WY's votes to introduce a bill in a
+    budget session (two-thirds needed; HB 18 of 2024, HB 15 of 2026).
   - A roll call's result field that's the same for every vote: NV's records call each final passage "Passed", lost ones
     too (AB 500 of 2025: 25-17, short of the two-thirds it needed). Decide from the history line ("Lost."), and match roll
     calls to it by house, day and tally; the check LOOKs at houses shown as passing a bill where every floor vote there had

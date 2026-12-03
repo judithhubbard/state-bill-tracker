@@ -493,7 +493,9 @@ def check(state):
         # A veto read as overridden: KY's SB 70 of 2026 was vetoed after the session and "delivered to Secretary of State"
         # with no chapter, a line laws over a veto also carry. A law with a veto date should show the override.
         ovr = re.compile(r"overrid|over (?:the )?(?:governor'?s? )?veto|notwithstanding|not sustained", re.I)
-        unover = [r["nums"][0] for r in recs if r["stage"] == 5 and r["keyDates"][6] and not any(ovr.search(t) for v in r["vers"] for _, t in v["actions"])]
+        # (Not a law signed the day of its veto: a line-item veto, WY's HB 195 and SF 96 of 2023, "VETOED" then "SIGNED".)
+        unover = [r["nums"][0] for r in recs if r["stage"] == 5 and r["keyDates"][6] and r["keyDates"][6] != r["keyDates"][5]
+                  and not any(ovr.search(t) for v in r["vers"] for _, t in v["actions"])]
         if unover:
             say(state, "LOOK", f"{s}: {len(unover)} laws vetoed with no override in their history (a veto read as overridden?), e.g. {unover[:4]}")
         # The governor's action with no date of its own: MD's bill list has none, and its laws and vetoes were shown on the
@@ -790,13 +792,14 @@ def check(state):
                     ", ".join(f"{h} {100 * x:.0f}% of {n}" for h, (x, n) in split_named.items()))
         # Roll calls filed under the wrong bill: KS's roll-call records name their bill, and two 2026 Senate line-item override
         # votes on the budget (HB 2513) say HB 2315, a bill that never left committee. Floor votes on a bill that never
-        # left committee. (Only a LOOK: WY's budget sessions vote on introducing a bill, two-thirds needed, and the bills that
-        # fail never reach a committee.)
+        # left committee. (Only a LOOK. WY's budget sessions vote on introducing a bill, two-thirds needed, and the bills that
+        # fail never reach a committee; those votes, "vote to introduce it", don't count: HB 18 of 2024, HB 15 of 2026.)
         # A bill that reached the floor and was then sent back (MI HB 4195 of 2025: failed 39-64, then referred to a
         # committee; NH HB 565 of 2023: "Ought to Pass with Amendment ... RC 184-179", then sent to Finance) isn't one.
         floor = re.compile(r"^(?:PLACED ON FLOOR|FAILED|ADVANCED TO (?:SECOND|THIRD) READING|Ought to Pass)", re.I)
         stray = [r["nums"][0] for r in recs if r["stage"] == 0 and r["commFate"] == "none" and not r["passedS"] and not r["passedA"]
-                 and any(v[1] == "F" for v in r["votes"]) and not any(floor.match(t) for v in r["vers"] for _, t in v["actions"])]
+                 and any(v[1] == "F" and not re.search(r"introduc", v[2] or "", re.I) for v in r["votes"])
+                 and not any(floor.match(t) for v in r["vers"] for _, t in v["actions"])]
         if stray:
             say(state, "LOOK",
                 f"{s}: {len(stray)} bills that never left committee have floor votes (filed under the wrong bill?), e.g. {stray[:4]}")
