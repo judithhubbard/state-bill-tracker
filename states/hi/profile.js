@@ -232,13 +232,17 @@ const STATE = {
     "Legislative Management": "The House Legislative Management Committee handles the Legislature's own operations.",
   },
   moneyCommittees: { S: "Ways and Means", H: "Finance" },
-  // ?money=b (tracker.html's fundStep(), 2026-12-02): the governor's budget comes out in December (to verify before going
-  // live: HRS ch. 37); the House passes the budget bill first, the Senate amends it, a conference settles it (the days
-  // come from the budget bill: states/hi/money.py).
+  // The budget's calendar (tracker.html's fundStep(), 2026-12-02). The governor submits the budget "not fewer than thirty
+  // days before the legislature convenes" in odd years (HRS sec. 37-71), and may submit a supplemental budget the same
+  // number of days before in even years (HRS sec. 37-72; read 2026-12-02 on data.capitol.hawaii.gov). The House passes the
+  // budget bill first, the Senate amends it, a conference settles it (the days come from the budget bill:
+  // states/hi/money.py).
   fundCal: {
     prepFrom: "09-01",
-    govDue: (y) => `${y - 1}-12-15`,
-    govWhen: "in December",
+    govDue: (y) => STATE.plusDays(STATE.opens(y), -30),
+    govWhen: "at least 30 days before the session",
+    oneBill: true,
+    houses: { note: "The House passes the budget bill first, in its Finance Committee; then the Senate amends it, in its Ways and Means Committee." },
     final: "A conference committee of the two houses settles the final budget, usually in late April.",
   },
   secondCommittee: "Bills that spend money go to Ways and Means (Senate) or Finance (House) last.",

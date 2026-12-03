@@ -220,9 +220,17 @@ const STATE = {
     "Claim Bills Special Master": "Claim bills (\"Relief of ...\") ask the Legislature to pay someone the state or a local government harmed, beyond what the law otherwise allows; a special master hears each one first.",
   },
   moneyCommittees: { S: "Appropriations", H: "Budget" },
-  // ?money=b (tracker.html's fundStep(), 2026-12-02): the budget's calendar. The governor's recommended budget is due at
-  // least 30 days before the session (s. 216.162, F.S.; to verify before going live); each house passes its own General
+  // The budget's calendar (tracker.html's fundStep(), 2026-12-02). The governor's recommended budget is due "at
+  // least 30 days before the scheduled annual legislative session" (s. 216.162(1), F.S., read 2026-12-02); each house passes its own General
   // Appropriations Act and a conference settles the final one (the days come from the bills: states/fl/money.py).
+  // A money committee's name as the Legislature writes it (convert.py's comm_name() shortens them): the Senate's
+  // "Appropriations Committee on Health and Human Services", the House's "Health Care Budget Subcommittee" (2024's
+  // "Health Care Appropriations Subcommittee").
+  moneyName(h, c) {
+    const m = /^(.+) Appropriations$/.exec(c || "");
+    if (h === "S") return m ? `Appropriations Committee on ${m[1]}` : `${c} Committee`;
+    return /^(?:Budget|Appropriations)$/.test(c) ? `${c} Committee` : /(?:Budget|Appropriations)$/.test(c) ? `${c} Subcommittee` : `${c} Committee`;
+  },
   fundCal: {
     prepFrom: "10-01",
     govDue: (y) => STATE.plusDays(STATE.opens(y), -30),

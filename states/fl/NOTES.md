@@ -139,3 +139,16 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   "Retained on Special Order Calendar" (not reached) and postponements. Replayed with FLOOR_TODAY=2026-02-24: 109 bills, 81
   on the House's Feb 25 calendar, 28 on the Senate's Feb 25-26. To check in January 2027: how soon after the line is written
   it reaches our copy of the bill page.
+- **The money step (2026-12-02, the owner; tracker.html's `moneyAhead()`, `fundStep()`, states/fl/money.py):** convert.py
+  keeps `moneyRef`, the money committee a bill's referral names behind a policy committee (the Senate's "Appropriations
+  Committee on ..." and Fiscal Policy, the House's "... Budget Subcommittee", 2024's "... Appropriations Subcommittee":
+  `is_money_comm()`); the panel says "It's also referred to the Health Care Budget Subcommittee, where bills that cost
+  money are weighed" with the share that got there (2024-25: 537 of 647 bills that left their first committee), and the
+  funding asks on the budget's calendar (the governor's recommended budget at least 30 days before the session, s.
+  216.162(1), F.S.; each house's General Appropriations Act; the conference). The names are rebuilt from comm_name()'s
+  short ones by `STATE.moneyName()`. **Chairs:** the funding asks go to the chair of the committee the referral names when
+  the contacts know it: fetch.py already reads the committees and their chairs from the Senate's /Committees/ pages and the
+  House's committeesdetail.aspx pages (data/fl/committees/, on GitHub's copy; the House's pages are its committee
+  pages, which its robots.txt allows; only the Journal's loaddoc.aspx is barred). Where a committee's chair isn't known
+  (a local copy without committees, or just after an election, when the new term's committees aren't named), the asks go
+  to the Senate President and the Speaker instead, asked about their house's budget.

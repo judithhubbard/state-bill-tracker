@@ -1,5 +1,5 @@
-"""Nevada's early money line and funding asks (2026-12-02, the owner; tracker.html's moneyAhead() and fundStep(), behind
-?money=b). Two facts the Legislature prints on each bill (convert.py's rec["fiscal"]): the Fiscal Analysis Division's
+"""Nevada's early money line and funding asks (2026-12-02, the owner; tracker.html's moneyAhead() and fundStep()).
+Two facts the Legislature prints on each bill (convert.py's rec["fiscal"]): the Fiscal Analysis Division's
 fiscal note line ("Effect on the State: Yes", "No", "Contains Appropriation (not) included in Executive Budget") and its
 "Notice of eligibility for exemption" (Joint Standing Rule 14.6: a bill that may affect the budget is exempt from the
 committee deadlines, so it can go to Ways and Means or Finance later), usually two or three weeks after introduction.

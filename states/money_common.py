@@ -1,6 +1,6 @@
 """Shared by the states' money.py files for the early money line and the funding asks (2026-12-02, the owner approved
 building them for New York, Florida, Nevada, Hawaii and Washington together; tracker.html's moneyAhead() and fundStep(),
-behind ?money=b until the owner sees them).
+live since the owner saw the mock, 2026-12-02).
 
 budget_days(recs, pick): each year's budget calendar from the state's main budget bill(s) (pick(rec) says which): {year:
 {"S": the day the Senate first passed it that year, "<lower house letter>": the other house's, "final": the day both

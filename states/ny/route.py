@@ -1,5 +1,5 @@
 """New York: which bills go on to Finance or Ways and Means after their policy committee, and the timeline that follows
-(2026-12-02, the owner approved notes/ny-money-routing.md's recommendation; tracker.html's moneyAhead(), behind ?money=b).
+(2026-12-02, the owner approved notes/ny-money-routing.md's recommendation; tracker.html's moneyAhead()).
 
 From the finished sessions' raw bills (data/bills_<session>.json): each printed bill in its own house, followed through
 its committees; the first time it left a committee other than Finance, Ways and Means or Rules, did it go to the money
@@ -13,7 +13,7 @@ in June]}, "comp": {house: [bills whose other house's companion was already in i
 first committee, went]}}: build_data.py puts it in the stats part as DATA.moneyRoute. Each bill's signal goes in its shard
 (money.by_bill()'s "s").
 """
-import re
+import hashlib, json, os, re
 from collections import defaultdict
 
 from .convert import read_session, sessions as all_sessions
@@ -114,7 +114,45 @@ def budget_days(raw):
     return out
 
 
+def _past_files(session):
+    from . import profile as P
+    out = []
+    for s in all_sessions():
+        if s < session:
+            p = os.path.join(P.DATA, f"bills_{s}.json")
+            out.append(p if os.path.exists(p) else p + ".gz")
+    return out
+
+
 def route_facts(session):
+    """route_facts_(), kept between builds (about 7 seconds): in BUILD_CACHE/ny/ (build_data.py's), keyed by the past
+    sessions' files and this file's code, so a day's New York build doesn't work it out again."""
+    h = hashlib.sha256(open(__file__, "rb").read())
+    for p in _past_files(session):
+        h.update(p.encode())
+        if os.path.exists(p):
+            h.update(hashlib.sha256(open(p, "rb").read()).digest())
+    key = h.hexdigest()[:16]
+    base = os.environ.get("BUILD_CACHE")
+    cache = None if base == "off" else os.path.join(base or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".build-cache"), "ny", f"route_{session}.json")
+    if cache and os.path.exists(cache):
+        try:
+            c = json.load(open(cache))
+            if c.get("key") == key:
+                return c["facts"]
+        except (OSError, ValueError):
+            pass
+    facts = route_facts_(session)
+    if cache:
+        try:
+            os.makedirs(os.path.dirname(cache), exist_ok=True)
+            json.dump({"key": key, "facts": facts}, open(cache, "w"))
+        except OSError:
+            pass
+    return facts
+
+
+def route_facts_(session):
     past = [s for s in all_sessions() if s < session]
     cells, avg = defaultdict(lambda: [0] * 6), defaultdict(lambda: [0, 0])
     after, june = defaultdict(lambda: [0, 0]), defaultdict(lambda: [0, 0])

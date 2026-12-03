@@ -1,5 +1,5 @@
-"""Hawaii's early money line and funding asks (2026-12-02, the owner; tracker.html's moneyAhead() and fundStep(), behind
-?money=b). The referral at introduction lists every committee in order, House Finance (FIN) and Senate Ways and Means
+"""Hawaii's early money line and funding asks (2026-12-02, the owner; tracker.html's moneyAhead() and fundStep()).
+The referral at introduction lists every committee in order, House Finance (FIN) and Senate Ways and Means
 (WAM) among them ("Referred to HLT, CPC, FIN."): convert.py's rec["moneyRef"]. Measured on the finished sessions: of
 bills whose referral named it behind a policy committee and that got out of that first committee, 2023: 1,714 of 1,831,
 2024: 1,661 of 1,780, 2025: 1,588 of 1,729 reached it (reported, deferred or still in it).
