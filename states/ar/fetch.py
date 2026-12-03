@@ -633,6 +633,15 @@ def main():
                     billtext.run(request, listing, convert.sessions(), minutes)
             except Exception as e:  # noqa: BLE001
                 print(f"bill texts: failed ({e.__class__.__name__})", flush=True)
+            try:  # the meetings that took each bill up, with their video (states/ar/videos.py); never holds the run back
+                from states.ar import videos, convert
+                minutes = 8 if not BUDGET else max(0, min(8, (BUDGET - (time.time() - START)) / 60 - 2))
+                if minutes > 1:
+                    videos.run(request, convert.sessions(), minutes)
+            except Exception as e:  # noqa: BLE001
+                print(f"meeting videos: failed ({e.__class__.__name__})", flush=True)
+                if e.__class__.__name__ == "Refused":
+                    raise
     except Refused as e:
         print(f"Stopped: the server refused a request ({e})", flush=True)
         if not whole:  # a refusal stops a first copy; once whole, the last copies stay

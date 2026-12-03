@@ -138,3 +138,14 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   It also replaced Open States's link for Alex Holladay, a Ballotpedia thumbnail named "Kathryn_Rhodes".
 
 - **Laws referred to the voters (2026-12-03; states/referred.py, docs/features.md):** SB 421 of 2025 (Act 578, 2026 Issue 4, up to $500 million in water and waste bonds, approved 56.37%) is marked, from the Governor's proclamation of the certified tabulation.
+
+- **Hearing video (2026-12-03; notes/hearing-video-survey.md):** each bill's page on arkleg.state.ar.us has a "Meetings"
+  list: every committee meeting and floor session the bill was in, with its day, time, name ("Senate City, County - Local
+  Affairs"; "House Meeting" is the House's daily session, "Senate Floor Session") and room, and a "Video" link to the
+  Legislature's Sliq PowerBrowser starting at the bill (`mediaStartTime`). `states/ar/videos.py` (last in fetch.py's run,
+  at most 8 minutes, one page a second) reads each bill's page once, again when its history changes, and while its
+  session is this year's when a listed meeting without a video is past; data/ar/<biennium>/videos_<2025R>.json.
+  convert.py's `videos()` gives each past meeting with a video ("House floor" / "Senate floor" for the sessions). The
+  video service (sg001-harmony.sliq.net) bars robots: only linked, never read. Tested 2026-12-03 on 87 bills of 2025R
+  (3 minutes): 26 had videos, 51 links (Senate Judiciary 13, Senate floor 8, House floor 7 ...). A regular session's
+  ~1,700 bills take about 8 runs; then a run reads only the changed ones.
