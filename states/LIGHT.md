@@ -450,6 +450,15 @@ NV, IN, DE, ID 2015-22, LA 2015-20, MO 2015-22, KY 2015-16. Running: KY 2017-22 
 dataset suspension to end: FL 2018-22, WV 2018-22, VA 2017 (notes/todo.md). Nothing to gain: HI, SC 2017, PA 2017-21 (the
 table's last row). Found: Missouri's 2015-18 light files lack most Senate bills (the Missouri row).
 
+**The per-bill `what` runs, checked 2026-12-02 evening** (each file's "whatAdded" header in git, and the runs' logs): done
+CT 2015-21, IN, LA 2015-21, MO, TX, UT 2016-22, MN, WA, MI 2015-19, NH 2015 and 2017, WI 2015. Not finished: WI 2017 (run
+46647865207 timed out at 320 minutes; 46761949011 "not all downloaded; nothing added", downloads kept), MI 2021 (run
+46647851676: 1,150 analyses read, 40 failed, "not all downloaded; nothing added"), NH 2016 and 2018-22 (about a year a
+run), WI 2019 (written 2026-12-01 by its plain run, no "whatAdded"), WI 2021 (its plain run 46699174742 timed out at
+1,700 of 2,329 bills, mostly URLErrors; the issue pages' `nodata` still lists wi for 2021-22). Each resumes from its
+cache: run again. The `--partof` runs (2026-12-01): Connecticut 0 in every session (run 46747482656), D.C. 2017's B317
+(6 bills; run 46747487734), none in D.C.'s other sessions.
+
 ## 2015-16 from LegiScan (2026-11-30, the owner's decision)
 
 The years no other source had (Open States' bulk files start in 2017 for most states) come from LegiScan's datasets (CC BY

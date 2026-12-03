@@ -47,6 +47,23 @@ Moved from CLAUDE.md (2026-12-02), word for word.
      upload in its deploy log (the run summary shows the month's count). The backup cron no longer downloads; it only
      restarts a stopped chain. LegiScan's master lists are read at most every 110 minutes (13 a day), so hourly runs
      don't change its budget.
+     **Cloudflare's 500 a month (settled 2026-12-01, moved here from notes/todo.md):** the site uploads about 23 times a
+     day (~700 a month; Direct Upload from GitHub). The dashboard shows "Workers build mins 0 / 3k" and no deploy counter.
+     November had 527 publish runs, past 500, and every upload went through, so the limit doesn't cover direct uploads.
+     If an upload is ever refused: Pro (5,000), or set deploys_per_month in .github/schedule.json. The January schedule
+     (busy.on: true, switched on 2026-12-01) changes nothing until 2027-01-04 (tools/schedule.py month: December 372 runs
+     a lane, January's quick lane 512).
+     **Bill pages' CPU time (2026-11-29, moved here from notes/todo.md):** the free Workers plan allows 10 ms a request;
+     the dashboard showed 17,240 ms for 3,500 requests (~5 ms average). The owner stays on the free plan; the $5 Workers
+     Paid plan (10 million requests a month, no 10 ms limit) when cf_usage.py first warns. Measured 2026-11-29 (live files
+     of NY, CA, TX, US, NJ, 1,200 bills, current and a past session; arm64 workerd from wrangler pages dev, the handler
+     timed on files held in memory, so no I/O counted; and under node with html-rewriter-wasm): a warm cache miss is
+     1.2-2.4 ms median, 4 ms at the 99th percentile (past sessions most: their status pieces are ~250 KB raw, 0.6 ms to
+     parse; status.json, the .p piece and the JSON-LD under 0.3 ms; the rewrite of the ~45 KB page about 0.6 ms). A new
+     isolate's first request was 14-21 ms for any bill with co-sponsors: `toLocaleString("en-US")` loaded the locale data
+     (about 10 ms). Replaced by `commas()` (the same text; 1,200 pages compared identical): first requests now 2-6 ms, a
+     few 8-10 (past sessions, likely GC). A cache hit is well under 1 ms. Safe on the free plan; if the dashboard's
+     average stays near 5 ms, look at how often isolates start cold (most crawler requests), not the code.
   2. Build with the real address: drop `SITE_URL` from the workflow (states use `PUBLIC_URL`), and set
      `LAUNCHED=1` so `build_site.sh` stops telling search engines to stay away.
   3. Point statebilltracker.org (and .com, forwarding with 302) at the Pages project: add it as a custom domain
