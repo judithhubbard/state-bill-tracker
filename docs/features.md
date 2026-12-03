@@ -697,6 +697,50 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   dropped on both sides), and a meeting named for one house counted for a bill waiting in the other house's committee of
   the same name when that was its only committee (New Jersey's S4128/A5049 was offered the Senate committee's address):
   a house-named meeting now always has to be the committee's house.
+- **Your actions and follow-ups (2026-12-03, the owner; mocked behind `?actions=b` three times, then live the same day
+  with the switch removed):**
+  the action log stays each state's, in this browser (STORE + "log"). (1) "Your actions": one line per action, newest
+  first ("Dec 3 · Emailed Sen. Diegnan · S2431 Defibrillators on trains — now: in committee"), a count ("You've taken 7
+  actions on 4 bills this month"), and "Copy as text"; on /your-bills/ every state's (`drawActs()`, every
+  `abt:<st>:log`) under the starred bills, with a state filter, each line opening the person's own card in place
+  (Opener); on a state's Watchlist tab its own (`actionList()`, in place of the "Your actions" table; a line opens the card
+  under it, not the bill's row). Both drawn by watchrows.js's `actionsHtml()`/`actionsText()`. (2) A follow-up: when a
+  bill's latest news (its day and words: the status rows' `news`/`action`, the page's `BF.latestNews()`) came after the
+  newest action logged on it and moved it on or stopped it (`WatchRows.follow()`: words like Approved/Passed/Signed, or
+  Held/Vetoed/Died), the watchlist row says "You wrote to Sen. X Nov 26; it was approved by committee Dec 10. Say thank
+  you?" (both pages: `fuLine()`, onelist.js's `wrote()`), and the bill's panel and card get a row first in the action area
+  (taGroups()'s "fu"): the way the person wanted, a thank-you drafted like the thank-you rows to whoever they contacted
+  (`fuPeople()`: the entry's `ps`, saved with new entries, else the names in `who`; `fuThank()`: their own vote that day,
+  the committee's vote, the scheduling, the signature or veto, else their work on it; names, never pronouns); the other
+  way, "Next: <the first row that asks someone>" whose Draft opens that row. "Done" puts it away, "Not now" for three days;
+  a newer event shows again (abt:<st>:followups, `WatchRows.seenOf()`/`setSeen()`); sending the thank-you and noting it
+  answers it too. After the owner's first look (2026-12-03): a stopped bill is said in its status words where they say it
+  ended ("it died in the Transportation Committee", not the state's own line), and one the person wanted that died, with
+  nobody to ask now, offers its sponsor (still a member) a drafted "please bring it back next session"; the watchlist's
+  top line counts them ("3 to follow up on") in place of "Nothing new". Marking an action: "I did this" under every row's
+  "Draft ›" (`taDidBox()`): Emailed, Called, Met or Other, logged for today with whom (`taWho()`) and the bill, then
+  "✓ Noted ... · Undo"; "Did you send it?" after a draft sits in a gold box (`taDidAsk()`); an empty "Your actions" says
+  "Actions you mark with “I did this” show up here." Third look (2026-12-03, approved to take forward): "Your actions"
+  shows the current session's and the last three months' actions, older ones under "Earlier (N) ›" by session (rows'
+  `cur`, `sess`); each bill's own actions fold "Your actions (N)" just under its rows, in the panel and the card
+  (`billActs()`); a logged email keeps the message as written here (`msg`: To, subject and text, `taMsg()`), shown with
+  "Show message" ("The message as you wrote it here") and in "Copy as text" only with its "with messages" box; past
+  about 150,000 characters per state the oldest lose theirs (`capMsgs()`, `msgGone`: "(message no longer kept)").
+- **Action rows name the committee, fewer at once, and "approved, now in" (2026-12-03, the owner; live, not behind a
+  flag):** a committee's rows say which: "Assembly Appropriations chair, Asm. Lisa Swain", "Senate Military and Veterans'
+  Affairs members who don't sponsor it" (taGroupsOf()'s `cn`: the committee's short name, the house once). The members'
+  rows fold under "More people to ask (N) ›" where the first of them would be (taList(); open while one's draft is), so
+  the chair, the sponsor and your own legislators show first; testimony and funding rows are as before. A bill one
+  committee approved and sent to another says so first under "Next" (`movedOf()`: "Approved by the Assembly Military and
+  Veterans' Affairs Committee Oct 22; now in Appropriations"), New Jersey's with its money line ("... for a look at its
+  cost", said once). A bill that died when its session ended gets no committee rows (nobody can put it on an agenda).
+  In committee, the "Your Assembly member and state senator" row (whereRow()) says the lookup also shows "whether they
+  sit on these committees" ("this committee" for one); once they're known and neither sits on it, one line says so
+  ("Neither sits on these committees; you can still ask them to support it.").
+- **No ⓘ icons, again (2026-12-03; the owner's rule of 2026-11-28):** the money lines, fiscal notes' headlines, the
+  members row ("who don't sponsor it"), testimony rows (the verb: "speak up") and the omnibus counts explain themselves
+  with TERM() on their own words; TIP/TIPI/TIPR are gone, and `test/no_info_icons.py` (in check.sh) fails on a new icon.
+  Its one exception: the search box's help (no words beside a text field).
 - **"Hearing" explained (2026-12-03, the owner):** the word is a dotted term (TERM()) with the tip "A committee meeting
   where a bill is taken up. Members discuss it and often hear from the public. Most bills never get one." where it first
   shows: the bill row's agenda tag ("Hearing: House Housing, ..."), the meetings list's "(hearing)", a bill panel's "Next:"

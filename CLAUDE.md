@@ -135,6 +135,9 @@ them:
 
 - **One big script, one shared namespace.** A second `function foo` silently replaces the first; a duplicate `const`
   breaks the page. Grep before adding a top-level name; `test/check.sh` catches duplicate functions.
+- **Explanations are dotted words (TERM), never ⓘ icons (the owner, 2026-11-28).** `TERM(html, text)` on the most
+  natural words of the same sentence, never inside a link, button, form field or another term; `test/no_info_icons.py`
+  (in check.sh) fails on an icon outside its short list of exceptions.
 - **The main script is the same in every state** (/assets/app.<hash>.js): per-state words go in the page (the profile,
   `#page-names`), never in the script.
 - **Only the frame shows until the list is drawn** (`html:not(.ready)`): anything added above the tabs after load makes

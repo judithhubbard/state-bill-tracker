@@ -128,6 +128,34 @@ html.embed body { padding: 0; background: var(--sheet); }
 .ta2-w .w { font-weight: 700; font-size: 15px; }
 .ta2-w .d { color: var(--ink-2); font-size: 14px; }
 .ta2-go { white-space: nowrap; min-width: 104px; }
+/* A follow-up (taGroups()'s "fu"): what happened since you acted, on a soft gold ground, first; "Draft ›",
+   "Done" and "Not now" on its right (under it on a phone). */
+.ta2-fu { margin: 4px 0 16px; }
+/* "More people to ask (N) ›": the committee members' rows, folded (taList()). */
+.ta2-more { list-style: none; border-top: 1px solid var(--rule); padding: 10px 0; }
+.ta2-more .linkish { font-size: 14.5px; font-weight: 600; text-decoration: none; }
+.ta2-more .linkish:hover { text-decoration: underline; }
+/* A bill's own actions under whom to write to (billActs()), each email's "Show message". */
+details.billacts { margin: 12px 0 4px; max-width: 78ch; }
+details.billacts > summary { cursor: pointer; font-weight: 600; font-size: 14.5px; color: var(--navy); }
+details.billacts .logged { margin: 6px 0 0; font-size: 14px; }
+.next details.billacts .logged li { display: block; }
+.logmsg { margin: 6px 0 8px; padding: 8px 10px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; }
+.logmsg .lm-h { margin: 0 0 4px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+.logmsg pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 13.5px/1.5 var(--body); color: var(--ink); }
+/* "I did this" under "Draft ›", its choice of how, and "Noted ... Undo"; "Did you send it?" in a gold box. */
+.ta2-btns { display: grid; justify-items: center; gap: 6px; }
+.ta-didit { font-size: 13.5px; }
+.ta-how { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 10px 0 2px; font-size: 14px; }
+.ta-how > span { font-weight: 600; margin-right: 4px; }
+.ta-noted { margin: 8px 0 0; font-size: 14px; font-weight: 600; color: var(--st-5-ink); }
+.ta-did.loud { background: var(--gold-soft); border: 1px solid var(--gold); border-radius: 8px; padding: 10px 12px; margin-top: 10px; }
+.ta2-fu .ta2-row.fu, .ta2-fu .ta2-row.fu:last-child { background: var(--gold-soft); border: 1px solid var(--gold); border-radius: 8px; padding: 10px 12px; }
+.ta2-row.fu .ta2-w .w { font-weight: 600; }
+.ta2-row.fu .ta2-w .d { color: var(--ink); font-weight: 700; }
+.fu-btns { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 12px; }
+.fu-btns .linkish { font-size: 14px; color: var(--ink-2); }
+@media (max-width: 600px) { .ta2-row.fu .ta2-head { grid-template-columns: minmax(0, 1fr); } .fu-btns { justify-content: flex-start; } }
 /* Thank-yous after the asks, quieter; the line saying why your legislators aren't asked anything (taList()). */
 .ta2-thx { margin-top: 14px; }
 .ta2-note { color: var(--ink-2); font-size: 13px; }
@@ -2417,7 +2445,6 @@ function renderAmendSteps(note) {
 function renderPipeline() {
   // (No ⓘ on the sidebar's rows, 2026-11-28, the owner: distracting and off-center. Each row's explanation stays as its
   // hover title and its description for screen readers: ROW_DESC, and title= on the rows.)
-  const TIPR = () => "";
   const counts = Array(7).fill(0), oneHouse = { [HOUSE.S]: 0, [HOUSE[LOW]]: 0 };
   const today = isoToday();
   // Constitutional amendments (and bills sent to the voters) that passed both houses never go to the governor, on a
@@ -2451,7 +2478,7 @@ function renderPipeline() {
   const anyAmend = BILLS.some((b) => b.stage === 3 && isAmendment(b));
   const amendTip = anyAmend ? `Changes to the state constitution. They don't go to ${EXEC.the}: ${STATE.amendmentOnce ? "the voters decide" : "after passing again as the rules require, the voters decide"}.` : `Questions the ${BODY} sent to the voters instead of ${EXEC.the}.`;
   const amendRow = amendN && counts[3] > amendN || state.amend ? `<button class="srow sub" type="button" data-amend aria-pressed="${!!state.amend}"${ROW_DESC(amendTip)}>
-       <span class="sl">${anyAmend ? "Constitutional amendments" : "Sent to the voters"}${TIPR(amendTip)}</span><span class="sn">${num(amendN)}</span></button>` : "";
+       <span class="sl">${anyAmend ? "Constitutional amendments" : "Sent to the voters"}</span><span class="sn">${num(amendN)}</span></button>` : "";
   // Bills on a committee agenda that hasn't met yet: a line under "In committee".
   const agendaN = (test) => DATA.current ? BILLS.filter((b) => test(b) && matches(b, "agenda") && (state.stage == null || stageSet().includes(b.stage))).length : 0;
   const soon = agendaN(nextAgenda), meetsN = agendaN(nextMeets);
@@ -2460,17 +2487,17 @@ function renderPipeline() {
   const floorN1 = agendaN((b) => b.stage <= 1 && nextFloor(b)), floorN2 = agendaN((b) => b.stage === 2 && nextFloor(b));
   const guess = floorGuessOnly(), fTip = guess ? FLOOR_LIKELY_TIP : FLOOR_TIP;
   const floorLine = (n, label) => n || state.agenda === "floor" ? `<button class="srow sub" type="button" data-agenda="floor" aria-pressed="${state.agenda === "floor"}"${ROW_DESC(fTip)}>
-       <span class="sl">${label}${TIPR(fTip)}</span><span class="sn">${num(n)}</span></button>` : "";
+       <span class="sl">${label}</span><span class="sn">${num(n)}</span></button>` : "";
   const floorRow = floorLine(floorN1, guess ? "Likely floor vote soon" : "On an upcoming floor calendar");
   const floorRow2 = UNI ? "" : floorLine(floorN2, guess ? "Likely floor vote in the other house" : "On the other house's floor calendar");
   const agendaRow = (soon || state.agenda === "soon" ? `<button class="srow sub" type="button" data-agenda="soon" aria-pressed="${state.agenda === "soon"}"${ROW_DESC(AGENDA_TIP)}>
-       <span class="sl">On an upcoming committee agenda${TIPR(AGENDA_TIP)}</span><span class="sn">${num(soon)}</span></button>` : "")
+       <span class="sl">On an upcoming committee agenda</span><span class="sn">${num(soon)}</span></button>` : "")
     + (meetsN || state.agenda === "meets" ? `<button class="srow sub" type="button" data-agenda="meets" aria-pressed="${state.agenda === "meets"}"${ROW_DESC(MEETS_TIP)}>
-       <span class="sl">Committee meets soon${TIPR(MEETS_TIP)}</span><span class="sn">${num(meetsN)}</span></button>` : "");
+       <span class="sl">Committee meets soon</span><span class="sn">${num(meetsN)}</span></button>` : "");
   const died = billsDied();
   const rowTip = (k) => ((!DATA.current || (died && k <= 2)) && PAST_STAGE_TIPS[k]) || STAGE_TIPS[k];
   const row = (k) => UNI && k === 2 ? "" : `<button class="srow" type="button" data-k="${k}" aria-pressed="${stageSet().includes(k) && state.amend !== "no"}"${ROW_DESC(rowTip(k))} title="${esc(rowTip(k) || "")}">
-       <span class="sl">${pipeName(k)}${TIPR(rowTip(k))}</span><span class="sn">${num(counts[k])}</span>${subs[k] ? `<span class="ss">${subs[k]}</span>` : ""}</button>`;
+       <span class="sl">${pipeName(k)}</span><span class="sn">${num(counts[k])}</span>${subs[k] ? `<span class="ss">${subs[k]}</span>` : ""}</button>`;
   // After the floor votes, "Still in play" as rows that add up (2026-11-28, the owner: "Passed both houses 394" over
   // "Constitutional amendments 3" read as counting the governor's bills twice): the bills not yet sent to the governor,
   // the governor's desk, and the amendments, which go to the voters instead.
@@ -2493,7 +2520,7 @@ function renderPipeline() {
   const head = (label, ks, extra = "", tip = "") => {
     const key = ks.join(",");
     PIPE_GROUPS[key] = label;
-    return `<div class="pg-h pick${String(state.stage) === key ? " on" : ""}" data-g="${key}" role="button" tabindex="0" title="Show all ${esc(label.toLowerCase())} bills"${ROW_DESC(tip)}>${label}<span class="pga" aria-hidden="true"> ›</span>${TIPR(tip)}${extra}</div>`;
+    return `<div class="pg-h pick${String(state.stage) === key ? " on" : ""}" data-g="${key}" role="button" tabindex="0" title="Show all ${esc(label.toLowerCase())} bills"${ROW_DESC(tip)}>${label}<span class="pga" aria-hidden="true"> ›</span>${extra}</div>`;
   };
   // After the second year's last floor votes, only bills that passed both houses can still move: shown while any
   // are left (once the governor has acted on all of them, there's nothing in play).
@@ -2701,17 +2728,25 @@ document.addEventListener("mouseout", (e) => { const t = e.target.closest?.(".ti
 document.addEventListener("focusin", (e) => { if (e.target.matches?.(".tip, .term")) showTip(e.target); });
 document.addEventListener("focusout", (e) => { if (e.target.matches?.(".tip, .term")) { e.target.classList.remove("open"); hideTip(); } });
 addEventListener("scroll", hideTip, true);
-const TIP = (text) => `<button type="button" class="tip" aria-label="What this means" data-tip="${esc(text)}">i</button>`;
-// Inside a button or a summary a nested button isn't allowed, so this one is a focusable span.
 // Illinois's shell bills: left out of the statistics, tagged in the list.
 const SHELL_TIP = STATE.shellTip || "A placeholder that only makes a technical change. Leaders file these so they can later rewrite one into a real bill, often late in the session. Most are never used.";
 const shellsOut = () => (DATA.insights?.shells ? " " + (STATE.shellNote || "Shell bills (placeholders that only make a technical change) are left out unless they were rewritten into real bills.") : "");
 const OMNIBUS_TIP = "One bill carrying many separate measures, such as the budget. Parts of it often began as bills of their own.";
-const TIPI = (text) => (text ? `<span class="tip" role="button" tabindex="0" aria-label="What this means" data-tip="${esc(text)}">i</span>` : "");
-// Inside a button that's itself a control (the "Where it is now" rows): the ⓘ works with a mouse or a tap, and the
-// button carries the same words as its description (ROW_DESC) for keyboards and screen readers, so no control is nested.
-const TIPR = (text) => (text ? `<span class="tip" aria-hidden="true" data-tip="${esc(text)}">i</span>` : "");
+// (No ⓘ helpers: explanations are dotted words, TERM(), since 2026-11-28, the owner; test/check.sh fails on TIP(, TIPI(
+// or TIPR( in page code.)
 const ROW_DESC = (text) => (text ? ` aria-description="${esc(text)}"` : "");
+
+// A row's label with its explanation on its own words (2026-12-03, the owner: no ⓘ): "who don't sponsor it", or a
+// testimony row's verb ("Or speak up at the Feb 11 hearing": "speak up"), else the label's first words; never inside
+// another term (the label's "hearing").
+function tipWords(lab, tip) {
+  if (!tip) return lab;
+  if (lab.includes("who don't sponsor it")) return lab.replace("who don't sponsor it", TERM("who don't sponsor it", tip));
+  const m = /^(Or )([^<]+?)( (?:at|for|before|about) the )/.exec(lab);
+  if (m) return m[1] + TERM(m[2], tip) + lab.slice(m[1].length + m[2].length);
+  const head = /^[^<]+/.exec(lab)?.[0] || "";
+  return head.trim() ? TERM(head.trimEnd(), tip) + lab.slice(head.trimEnd().length) : lab;
+}
 // Explained words in place of an ⓘ (2026-11-28, the owner): html is the words (already escaped), text the explanation,
 // shown on hover, focus or a tap; screen readers hear it as the words' description. Without text, just the words.
 const TERM = (html, text) => (text ? `<span class="term" role="button" tabindex="0" data-tip="${esc(text)}" aria-description="${esc(text)}">${html}</span>` : html);
@@ -3912,6 +3947,26 @@ function likeTip(sig) {
 }
 // What the record shows about the money step ahead, for a bill still before a policy committee (or already in the money
 // committee). {html (grey lines), likely (show the funding asks), has (Washington: the budgets that include it)} or null.
+// A bill one committee approved and sent to another (2026-12-03, the owner), said plainly first under "Next":
+// {text: "Approved by the Assembly Military and Veterans' Affairs Committee Oct 22; now in Appropriations", h, to}, from the
+// version's history: the report that sent it to the committee it's in now, and the referral before it. null otherwise.
+function movedOf(b, inComm) {
+  for (const v of inComm) {
+    const acts = v.actions, cur = commKey(v.committee), h = v.p[0];
+    const to = (t) => /^(?:REPORTED (?:REFERRED|AND COMMITTED)|(?:RE-?)?REFERRED|COMMITTED) TO (.+)$/i.exec(t || "")?.[1] || "";
+    let i = acts.length - 1;
+    while (i >= 0 && !(commKey(to(acts[i][1])) === cur && (/^REPORTED/i.test(acts[i][1]) || acts.some(([d, t]) => d === acts[i][0] && /^REPORTED\b/i.test(t))))) i--;
+    if (i < 0) continue;
+    let j = i - 1;
+    while (j >= 0 && !(to(acts[j][1]) && commKey(to(acts[j][1])) !== cur && !/^REPORTED/i.test(acts[j][1]))) j--;
+    if (j < 0) continue;
+    const named = (n) => DATA.contacts?.committees?.[`${h}:${commKey(n)}`]?.name || n.toLowerCase().replace(/\b[a-z]/g, (x) => x.toUpperCase()).replace(/ (And|Of|The|For|On)\b/g, (m, w) => ` ${w.toLowerCase()}`);
+    const was = commPlain(named(to(acts[j][1]))), now = commPlain(named(v.committee));
+    const house = UNI || new RegExp(`^${HOUSE[h]}\\b`, "i").test(was) ? "" : `${HOUSE[h]} `;
+    return { h, to: now, text: `Approved by the ${house}${was} Committee ${new Date(`${acts[i][0]}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}; now in ${now}` };
+  }
+  return null;
+}
 function moneyAhead(b, inComm) {
   const code = STATE.code, M = moneyOf(b) || {}, R = DATA.moneyRoute || {}, t = isoToday();
   const pol = inComm.find((v) => !isMoneyComm(v.p[0], v.committee) && commKey(v.committee) !== "rules");
@@ -3919,6 +3974,7 @@ function moneyAhead(b, inComm) {
   const lines = [];
   let likely = inMoney, has = null;
   const comms = {};  // (each house's money committee the referral names: Florida's subcommittees)
+  let moved = "";  // (New Jersey's: the line saying it moved on, which goes first under "Next")
   if (code === "ny" && R.avg && (pol || inMoney)) {
     // Two lines at most (2026-12-02, the owner: short, plain): the routing rate for a bill in its policy committee
     // (notes/ny-money-routing.md: the rate for the bill's committee and signal, from finished sessions, shown only 15 points
@@ -3934,7 +3990,7 @@ function moneyAhead(b, inComm) {
       if (c && avg && !(h === "S" && t.slice(5, 7) > "05")) {
         const cell = sig && c[2] >= 40 ? [c[3], c[2], sig] : !sig && c[4] >= 40 ? [c[5], c[4], "none"] : [c[1], c[0], ""];
         const rate = cell[0] / cell[1], base = avg[1] / avg[0];
-        const like = cell[2] ? `bills like this${TIPI(likeTip(cell[2]))}` : "bills";
+        const like = cell[2] ? TERM("bills like this", likeTip(cell[2])) : "bills";
         if (rate - base >= 0.15) lines.push(`Of ${like} that got out of ${cw} in ${yrs}, ${say(rate)} went to ${esc(mc)} next.`);
         else if (base - rate >= 0.15) lines.push(`Most ${like} that get out of ${cw} don't go to ${esc(mc)}: ${say(rate)} did in ${yrs}.`);
         if (h === "S" ? rate >= 0.5 : rate >= 0.6) likely = true;
@@ -3955,7 +4011,7 @@ function moneyAhead(b, inComm) {
       const a = sum(R.after), j = sum(R.june), y = +t.slice(0, 4);
       const vc = Object.entries(DATA.moneyFacts?.vetoCost || {}).filter(([yy]) => +yy < y).pop();
       if (vc) tip.unshift(`One can pass on its own, but ${EXEC.the} often vetoes a bill whose cost isn't in the budget: ${vc[1][0]} of ${vc[1][1]} vetoes in ${vc[0]} gave that reason.`);
-      if (all >= 100 && a / all >= 0.5) lines.push(`Most bills like this pass after the budget${j / all >= 0.5 ? ", in June" : ""} (${Math.round((100 * a) / all)}% in ${yrs})${tip.length ? TIPI(tip.join(" ")) : ""}.`);
+      if (all >= 100 && a / all >= 0.5) lines.push(`Most bills like this ${TERM("pass after the budget", tip.join(" "))}${j / all >= 0.5 ? ", in June" : ""} (${Math.round((100 * a) / all)}% in ${yrs}).`);
     }
   } else if ((code === "fl" || code === "hi") && pol) {
     // The referral names the money committee behind the policy one (states/fl, states/hi convert.py's moneyRef): the route.
@@ -3976,7 +4032,7 @@ function moneyAhead(b, inComm) {
     if (elig && pol) {
       likely = true;
       const n = R.notice, yrs = yearsSpan(R.years?.[0], R.years?.[1]);
-      lines.push(`The Legislature's fiscal staff flagged it on ${fmtDate(elig)} as one that may affect the budget${TIPI("A “notice of eligibility for exemption” (Joint Standing Rule 14.6): a bill that may affect the state’s budget can be exempted from the committee deadlines, usually so a money committee can take it up later.")}.${n && n[0] >= 40 ? ` Of bills flagged this way that got out of their first committee in ${yrs}, ${tenths(n[1] / n[0])} went on to ${esc(both)}.` : ""}`);
+      lines.push(`The Legislature's fiscal staff flagged it on ${fmtDate(elig)} as one that ${TERM("may affect the budget", "A “notice of eligibility for exemption” (Joint Standing Rule 14.6): a bill that may affect the state’s budget can be exempted from the committee deadlines, usually so a money committee can take it up later.")}.${n && n[0] >= 40 ? ` Of bills flagged this way that got out of their first committee in ${yrs}, ${tenths(n[1] / n[0])} went on to ${esc(both)}.` : ""}`);
     }
   } else if (code === "wa") {
     // Which of this year's budgets set money aside for it by number (states/wa/budget.py's provisos), each once it's out.
@@ -4005,13 +4061,13 @@ function moneyAhead(b, inComm) {
     const yrs = yearsSpan(R.years?.[0], R.years?.[1]), wm = R.wm, sub = R.sub;
     if (inMoney && M.sub && sub?.[0] >= 40) {
       likely = true;
-      lines.push(`It was assigned to the Ways and Means Subcommittee on ${esc(M.sub[0])} on ${fmtDate(M.sub[1]).replace(/, \d{4}$/, "")}${TIPI("Ways and Means’ subcommittees go through the bills it takes up; a subcommittee’s recommendation goes to the full committee for a vote.")}. Of bills assigned to one in ${yrs}, ${tenths(sub[1] / sub[0])} became law.`);
+      lines.push(`It was assigned to the Ways and Means ${TERM("Subcommittee", "Ways and Means’ subcommittees go through the bills it takes up; a subcommittee’s recommendation goes to the full committee for a vote.")} on ${esc(M.sub[0])} on ${fmtDate(M.sub[1]).replace(/, \d{4}$/, "")}. Of bills assigned to one in ${yrs}, ${tenths(sub[1] / sub[0])} became law.`);
     } else if (ref || inMoney) {
       likely = true;
-      const tip = ref && R.named?.[0] >= 40 ? TIPI(`Of bills referred this way that got out of their first committee in ${yrs}, ${tenths(R.named[1] / R.named[0])} went on to it. The presiding officer can take the referral back at the committee’s request.`) : "";
+      const tip = ref && R.named?.[0] >= 40 ? (`Of bills referred this way that got out of their first committee in ${yrs}, ${tenths(R.named[1] / R.named[0])} went on to it. The presiding officer can take the referral back at the committee’s request.`) : "";
       const late = R.years?.[0] % 2 && wm?.[3] >= 40 && wm[2] / wm[3] >= 0.6 ? ", most in the session's last month" : "";
       const rate = wm?.[0] >= 40 ? `Of bills sent there in ${yrs}, ${tenths(wm[1] / wm[0])} became law${late}.` : "";
-      lines.push(ref ? `It's also referred to the Joint Committee on Ways and Means, where bills that cost money are weighed${tip}.${rate ? ` ${rate}` : ""}`
+      lines.push(ref ? `It's also ${TERM("referred to the Joint Committee on Ways and Means", tip)}, where bills that cost money are weighed.${rate ? ` ${rate}` : ""}`
         : rate.replace(/^Of bills sent there/, "Of bills sent to Ways and Means"));
       if (!lines[lines.length - 1]) lines.pop();
     }
@@ -4022,7 +4078,7 @@ function moneyAhead(b, inComm) {
     if (a) {
       likely = true;
       const after = af?.[0] >= 20 && af[1] / af[0] >= 0.6 ? ", most after the budget passed" : "";
-      lines.push(`Its A bill, ${esc(a[0])}, carries the money it needs${TIPI("When a bill needs money to run a program, an “A bill” is drafted from its fiscal note at the Appropriations Committee chair’s direction. It goes with the bill through each round of debate; on Final Reading this bill is voted on first, then its A bill (Rule 5, Sec. 7). In a 90-day session, A bills that cost the General Fund money wait until the budget passes (Rule 8, Sec. 5).")}.${ab?.[0] >= 40 ? ` Of bills with an A bill in ${yearsSpan(R.years[0], R.years[1])}, ${tenths(ab[1] / ab[0])} became law${after}.` : ""}`);
+      lines.push(`Its ${TERM("A bill", "When a bill needs money to run a program, an “A bill” is drafted from its fiscal note at the Appropriations Committee chair’s direction. It goes with the bill through each round of debate; on Final Reading this bill is voted on first, then its A bill (Rule 5, Sec. 7). In a 90-day session, A bills that cost the General Fund money wait until the budget passes (Rule 8, Sec. 5).")}, ${esc(a[0])}, carries the money it needs.${ab?.[0] >= 40 ? ` Of bills with an A bill in ${yearsSpan(R.years[0], R.years[1])}, ${tenths(ab[1] / ab[0])} became law${after}.` : ""}`);
     }
   } else if (code === "tx") {
     // Texas (states/tx/money.py, 2026-12-02): a bill in House Appropriations or Senate Finance, and what became of such bills
@@ -4034,7 +4090,7 @@ function moneyAhead(b, inComm) {
     if (x?.[0] >= 40) {
       likely = true;
       const may = x[1] && x[2] / x[1] >= 0.9 ? ", nearly all in May, the session's last month" : x[1] && x[2] / x[1] >= 0.6 ? ", most in May, the session's last month" : "";
-      lines.push(`Of bills sent to the ${h === "S" ? "Senate Finance" : "House Appropriations"} Committee in ${yearsSpan(R.years[0], R.years[1])}, ${tenths(x[1] / x[0])} became law${may}${TIPI("These committees write each house’s version of the budget, the General Appropriations Act, and weigh bills that spend money; a conference committee of the two houses settles the final budget in the session’s last week.")}.`);
+      lines.push(`Of bills sent to the ${TERM(`${h === "S" ? "Senate Finance" : "House Appropriations"} Committee`, "These committees write each house’s version of the budget, the General Appropriations Act, and weigh bills that spend money; a conference committee of the two houses settles the final budget in the session’s last week.")} in ${yearsSpan(R.years[0], R.years[1])}, ${tenths(x[1] / x[0])} became law${may}.`);
     }
   } else if (code === "ut") {
     // Utah (states/ut/money.py, 2026-12-02): held in the other house as a "fiscal note bill" (Joint Rule JR4-4-101).
@@ -4042,12 +4098,12 @@ function moneyAhead(b, inComm) {
     if (M.h) {
       likely = true;
       const late = h?.[1] >= 40 && h[2] / h[1] >= 0.6 ? ", most in the session's last three days" : "";
-      lines.push(`It's held as a fiscal note bill${TIPI("Its fiscal note shows a cost of $20,000 or more to the state’s General Fund, Income Tax Fund or Uniform School Fund, so the other house holds it (the House in its Rules Committee, the Senate on a table) until the session’s last days, when legislators rank these bills and the budget’s final decisions are made. By noon on the 44th day each must be passed or defeated (Joint Rule 4-4-101).")}, waiting for the final budget decisions.${h?.[0] >= 40 ? ` Of bills held this way in ${yearsSpan(R.years[0], R.years[1])}, ${tenths(h[1] / h[0])} became law${late}.` : ""}`);
+      lines.push(`It's held as a ${TERM("fiscal note bill", "Its fiscal note shows a cost of $20,000 or more to the state’s General Fund, Income Tax Fund or Uniform School Fund, so the other house holds it (the House in its Rules Committee, the Senate on a table) until the session’s last days, when legislators rank these bills and the budget’s final decisions are made. By noon on the 44th day each must be passed or defeated (Joint Rule 4-4-101).")}, waiting for the final budget decisions.${h?.[0] >= 40 ? ` Of bills held this way in ${yearsSpan(R.years[0], R.years[1])}, ${tenths(h[1] / h[0])} became law${late}.` : ""}`);
     } else if (M.fn?.big && b.stage <= 2) {
       // Before it's held: its newest fiscal note shows a cost of $20,000 or more to those funds (states/ut/fiscal.py,
       // 2026-12-03). Not a prediction: in 2025 about 4 in 10 such bills were held (some passed
       // the other house "under suspension"), so the line says what the rule allows.
-      lines.push(`Its fiscal note shows a cost of $20,000 or more to the state’s general and education funds, so once it passes its own house, the other house can hold it until the session’s last days, when the final budget decisions are made${TIPI("Joint Rule 4-4-101: the other house holds a “fiscal note bill” (the House in its Rules Committee, the Senate on a table) until legislators rank these bills and the budget’s final decisions are made. By noon on the 44th day each must be passed or defeated.")}.`);
+      lines.push(`Its fiscal note shows a cost of $20,000 or more to the state’s general and education funds, so once it passes its own house, the other house can ${TERM("hold it until the session’s last days", "Joint Rule 4-4-101: the other house holds a “fiscal note bill” (the House in its Rules Committee, the Senate on a table) until legislators rank these bills and the budget’s final decisions are made. By noon on the 44th day each must be passed or defeated.")}, when the final budget decisions are made.`);
     }
   } else if (code === "wi") {
     // Wisconsin (states/wi/money.py, 2026-12-03): a bill in the Joint Committee on Finance (s. 13.093(1): bills that
@@ -4057,7 +4113,7 @@ function moneyAhead(b, inComm) {
     if (b.vers.some((v) => v.committee && commKey(v.committee) === "finance" && /committee/i.test(v.statusDesc || "")) && x?.[0] >= 40) {
       likely = true;
       const after = x[1] >= 20 && x[2] / x[1] >= 0.9 ? ", nearly all after the budget passed" : x[1] >= 20 && x[2] / x[1] >= 0.6 ? ", most after the budget passed" : "";
-      lines.push(`Of bills sent to the Joint Committee on Finance in ${yearsSpan(R.years[0], R.years[1])}, ${tenths(x[1] / x[0])} became law${after}${TIPI("The Joint Committee on Finance, eight senators and eight representatives, writes the Legislature’s version of the two-year budget and weighs bills that spend money or change taxes. In a budget year, a bill that costs the state more than $10,000 a year can’t pass either house until the budget has passed both, unless the governor or the committee calls it an emergency (s. 16.47(2), Wis. Stats.).")}.`);
+      lines.push(`Of bills sent to the ${TERM("Joint Committee on Finance", "The Joint Committee on Finance, eight senators and eight representatives, writes the Legislature’s version of the two-year budget and weighs bills that spend money or change taxes. In a budget year, a bill that costs the state more than $10,000 a year can’t pass either house until the budget has passed both, unless the governor or the committee calls it an emergency (s. 16.47(2), Wis. Stats.).")} in ${yearsSpan(R.years[0], R.years[1])}, ${tenths(x[1] / x[0])} became law${after}.`);
     }
   } else if (code === "oh") {
     // Ohio (states/oh/money.py, 2026-12-03): a bill in the House or Senate Finance Committee (the version's status says
@@ -4066,7 +4122,7 @@ function moneyAhead(b, inComm) {
     const h = v ? (/senate/i.test(v.statusDesc) ? "S" : "H") : null, x = h && R.sent?.[h];
     if (x?.[0] >= 40) {
       likely = true;
-      lines.push(`Of bills sent to the ${HOUSE[h]} Finance Committee in ${yearsSpan(R.years[0], R.years[1])}, ${tenths(x[1] / x[0])} became law${TIPI("Each house’s Finance Committee writes its version of the two-year budget and weighs bills that spend money. The governor’s budget bill starts in the House in February (by March 15 in a new governor’s first year); the House passes its version in April, the Senate in June, and a conference committee settles it by June 30.")}.`);
+      lines.push(`Of bills sent to the ${TERM(`${HOUSE[h]} Finance Committee`, "Each house’s Finance Committee writes its version of the two-year budget and weighs bills that spend money. The governor’s budget bill starts in the House in February (by March 15 in a new governor’s first year); the House passes its version in April, the Senate in June, and a conference committee settles it by June 30.")} in ${yearsSpan(R.years[0], R.years[1])}, ${tenths(x[1] / x[0])} became law.`);
     }
   } else if (code === "pa") {
     // Pennsylvania (states/pa/money.py, 2026-12-03): before its final vote nearly every bill goes to the Appropriations
@@ -4087,12 +4143,12 @@ function moneyAhead(b, inComm) {
     likely = !!M.o;
     // (Two lines at most: the appropriation is said only when the committee line isn't.)
     if (M.o && !(x?.[0] >= 40)) {
-      lines.push(`It makes an appropriation of its own${TIPI("Its official title ends “and making an appropriation”: the bill itself would set aside state money. The governor proposes each year’s budget in February; it’s due by June 30, when the fiscal year starts.")}.`);
+      lines.push(`It makes ${TERM("an appropriation of its own", "Its official title ends “and making an appropriation”: the bill itself would set aside state money. The governor proposes each year’s budget in February; it’s due by June 30, when the fiscal year starts.")}.`);
     }
     if (x?.[0] >= 40) {
       const rule = h === "S" ? "Senate Rule 12(p)(1)(ii): a bill that may cost the state or local governments money, or lose revenue, can’t be taken up for its final vote until it has gone to the Appropriations Committee and has a fiscal note."
         : "House Rule 19(a): a bill that may cost the state or local governments money, or lose revenue, can’t get its final vote until the Appropriations Committee has written a fiscal note on it. After second consideration the committee may weigh only its cost, not its merits.";
-      lines.push(`It's in the ${HOUSE[h]} Appropriations Committee for a fiscal note before its final vote${TIPI(rule)}. Of ${HOUSE[h]} bills sent there this way in ${yearsSpan(R.years[0], R.years[1])}, ${tenths(x[1] / x[0])} then passed the ${HOUSE[h]}.`);
+      lines.push(`It's in the ${HOUSE[h]} Appropriations Committee ${TERM("for a fiscal note before its final vote", rule)}. Of ${HOUSE[h]} bills sent there this way in ${yearsSpan(R.years[0], R.years[1])}, ${tenths(x[1] / x[0])} then passed the ${HOUSE[h]}.`);
     }
   } else if (code === "il") {
     // Illinois (states/il/money.py, 2026-12-03): an appropriation bill ("$" in its short title: moneyOf(b).ap; not .d, New
@@ -4104,24 +4160,24 @@ function moneyAhead(b, inComm) {
     const tip = "The General Assembly passes the state’s spending in a few large budget bills, usually by May 31: a bill passed after May 31 can’t take effect until the next June 1 unless three-fifths of each house vote for an earlier date (Ill. Const. art. IV, sec. 10).";
     if (M.ap && own?.[0] >= 40) {
       likely = true;
-      lines.push(`It's an appropriation bill${TIPI(`Its short title starts with “$”: it only sets aside money. ${tip}`)}. Of appropriation bills in ${yrs}, ${tenths(own[1] / own[0])} became law on their own.`);
+      lines.push(`It's ${TERM("an appropriation bill", `Its short title starts with “$”: it only sets aside money. ${tip}`)}. Of appropriation bills in ${yrs}, ${tenths(own[1] / own[0])} became law on their own.`);
     } else if (x?.[0] >= 40) {
       likely = true;
-      lines.push(`Of bills sent to the ${HOUSE[h]}'s appropriations committees in ${yrs}, ${tenths(x[1] / x[0])} became law${TIPI(tip)}.`);
+      lines.push(`Of bills sent to the ${TERM(`${HOUSE[h]}'s appropriations committees`, tip)} in ${yrs}, ${tenths(x[1] / x[0])} became law.`);
     }
     // (Each house's appropriations committee the bill was last sent to: its chair is the one asked to fund it, fundStep();
     // a bill sent to none in the House asks the Speaker, STATE.fundCal.chairNamed.)
     for (const c of b.comms || []) { const [ch, n] = c.split(" · "); if (n && /^Appropriations/.test(n)) comms[ch] = n; }
-    if (M.f && !likely) lines.push(`A fiscal note on its cost was requested ${fmtDate(M.f[0])}${M.f[1] ? ` and filed ${fmtDate(M.f[1])}` : "; none has been filed yet"}${TIPI("Under the Fiscal Note Act, a bill that changes the state’s spending or revenue, or local governments’ or schools’, needs a note estimating the change before its second reading in its first house; members may request one (25 ILCS 50/1).")}.`);
+    if (M.f && !likely) lines.push(`${TERM("A fiscal note", "Under the Fiscal Note Act, a bill that changes the state’s spending or revenue, or local governments’ or schools’, needs a note estimating the change before its second reading in its first house; members may request one (25 ILCS 50/1).")} on its cost was requested ${fmtDate(M.f[0])}${M.f[1] ? ` and filed ${fmtDate(M.f[1])}` : "; none has been filed yet"}.`);
   } else if (code === "ga") {
     // Georgia (states/ga/money.py, 2026-12-03): the Appropriations Committees take only the budget bills, so the documents
     // say what the records can: a retirement bill's actuarial investigation (moneyOf(b).act), and a fiscal note (.n, its link).
     // (The budget bills themselves, in Appropriations, get no asks.)
     likely = !!M.act;
     if (M.act) {
-      lines.push(`It's a retirement bill with a cost: the state auditor's actuarial investigation of it is among its documents. By law it takes effect only if its cost is funded at the same time${TIPI("A retirement bill that would cost a public retirement system money gets an actuarial investigation from the state auditor, printed with the bill (O.C.G.A. § 47-20-36). It takes effect only if it’s funded at the same time: for a system the state pays into, the first year’s budget must include the amount the investigation found; otherwise the law is void (§ 47-20-50).")}.`);
+      lines.push(`It's a retirement bill with a cost: the state auditor's actuarial investigation of it is among its documents. By law it ${TERM("takes effect only if its cost is funded at the same time", "A retirement bill that would cost a public retirement system money gets an actuarial investigation from the state auditor, printed with the bill (O.C.G.A. § 47-20-36). It takes effect only if it’s funded at the same time: for a system the state pays into, the first year’s budget must include the amount the investigation found; otherwise the law is void (§ 47-20-50).")}.`);
     }
-    if (M.n && !M.act) lines.push(`<a href="${esc(M.n)}" target="_blank" rel="noopener" data-out="fiscal-note">Its fiscal note</a>, from the state auditor and the Office of Planning and Budget, estimates what it would do to the state's revenue or spending${TIPI("A bill with a significant effect on the state’s revenue or spending gets a fiscal note, which must give a dollar estimate and not comment on the bill’s merits (O.C.G.A. § 28-5-42).")}.`);
+    if (M.n && !M.act) lines.push(`<a href="${esc(M.n)}" target="_blank" rel="noopener" data-out="fiscal-note">Its fiscal note</a>, from the state auditor and the Office of Planning and Budget, estimates ${TERM("what it would do to the state's revenue or spending", "A bill with a significant effect on the state’s revenue or spending gets a fiscal note, which must give a dollar estimate and not comment on the bill’s merits (O.C.G.A. § 28-5-42).")}.`);
   } else if (code === "nc") {
     // North Carolina (states/nc/money.py, 2026-12-03): where the bill's chain of referrals puts it (moneyOf(b).nc: [house,
     // money committee, "first" | "named" | "in"]): sent straight to Appropriations (nearly all such bills ask for money for one
@@ -4136,7 +4192,7 @@ function moneyAhead(b, inComm) {
         : `${h === "S" ? "Senate Rule 42(a): bills that make state appropriations go to the Appropriations/Base Budget Committee before the Senate considers them." : "House Rule 38(a): a bill that carries a state appropriation, or will need substantial state money to carry out, goes to the Appropriations Committee before the House acts on it."} ${law}`;
       const where = fin ? "which weighs bills about taxes, fees and bonds" : "where bills that would spend state money are weighed";
       const rate = x?.[0] >= 40 ? ` Of bills ${kind === "first" ? "sent there first" : "referred this way"} in ${yrs}, ${tenths(x[1] / x[0])} became law${kind === "first" && !fin ? " on their own" : ""}.` : "";
-      lines.push(`${kind === "named" ? `It's also referred to the ${name}` : kind === "first" ? `It was sent straight to the ${name}` : `It's in the ${name}`}, ${where}${TIPI(tip)}.${rate}`);
+      lines.push(`${kind === "named" ? `It's also referred to the ${name}` : kind === "first" ? `It was sent straight to the ${name}` : `It's in the ${name}`}, ${TERM(where, tip)}.${rate}`);
       // (Finance isn't a sign of cost: no funding asks.)
       likely = !fin;
     } else likely = false;
@@ -4148,8 +4204,8 @@ function moneyAhead(b, inComm) {
     const h = v ? (/senate/i.test(v.statusDesc) ? "S" : "H") : null, x = h && R.sent?.[h];
     const tip = "Each house’s Appropriations Committee writes its own budget bills and weighs bills about state money. A bill that needs an appropriation to carry out its purpose counts as an appropriation bill, and neither house may pass one for items not in the budget until it has passed or rejected the budget bills (Mich. Const. art. IV, sec. 31). The budget is due to the governor by July 1 (MCL 18.1365); the fiscal year starts October 1.";
     likely = !!M.fu;
-    if (x?.[0] >= 40) lines.push(`Of bills sent to the ${HOUSE[h]} Appropriations Committee in ${yearsSpan(R.years[0], R.years[1])} (the budget bills aside), ${tenths(x[1] / x[0])} became law${TIPI(tip)}.`);
-    else if (M.fu) lines.push(`Its title says it provides funding for one purpose${TIPI(tip)}.`);
+    if (x?.[0] >= 40) lines.push(`Of bills sent to the ${TERM(`${HOUSE[h]} Appropriations Committee`, tip)} in ${yearsSpan(R.years[0], R.years[1])} (the budget bills aside), ${tenths(x[1] / x[0])} became law.`);
+    else if (M.fu) lines.push(`Its title says it ${TERM("provides funding for one purpose", tip)}.`);
   } else if (code === "nj") {
     // New Jersey (states/nj/money.py, 2026-12-03): a version in its house's money committee (moneyOf(b).nj: [house,
     // committee, "2nd" | "first"]); the second reference is for bills that would spend $100,000 or more (Senate Rule 12:11,
@@ -4163,7 +4219,10 @@ function moneyAhead(b, inComm) {
       const tip = `${h === "S" ? "Senate Rule 12:11: a bill that would spend $100,000 or more of state or other public money goes to the Budget and Appropriations Committee once its first committee reports it." : "General Assembly Rule 10:18a: a bill that would spend $100,000 or more of state or other public money goes to the Appropriations or Budget Committee once its first committee reports it, before second reading."} The governor proposes the budget in February; both houses pass it as one Appropriations Act by June 30, and any other law spending money must fit the revenue the governor certifies (N.J. Const. art. VIII, sec. II, para. 2).`;
       const june = x?.[1] >= 20 && x[2] / x[1] >= 0.5 ? ", most in late June, with the budget" : "";
       const rate = x?.[0] >= 40 ? ` Of bills sent there ${kind === "2nd" ? "this way" : "first"} in ${yearsSpan(R.years[0], R.years[1])}, ${tenths(x[1] / x[0])} became law${june}.` : "";
-      lines.push(`${kind === "2nd" ? `It went on to the ${name} for a look at its cost` : `It was sent straight to the ${name}, which weighs bills that spend state money`}${TIPI(tip)}.${rate}`);
+      // (Sent on by its first committee: said once, first under "Next", with where it was approved: movedOf().)
+      const mv = kind === "2nd" ? movedOf(b, inComm) : null;
+      if (mv) moved = `${mv.text} ${TERM("for a look at its cost", tip)}.${rate}`;
+      else lines.push(`${kind === "2nd" ? `It went on to the ${name} ${TERM("for a look at its cost", tip)}` : `It was sent straight to the ${name}, ${TERM("which weighs bills that spend state money", tip)}`}.${rate}`);
     }
   } else if (code === "ma") {
     // Massachusetts (states/ma/money.py, 2026-12-03): a bill in House or Senate Ways and Means (House Rule 33, Senate Rule
@@ -4173,11 +4232,11 @@ function moneyAhead(b, inComm) {
     likely = !!h;
     if (x?.[0] >= 40) {
       const rule = h === "S" ? "Senate Rule 27: bills involving public money or a grant of public property go to the Senate Committee on Ways and Means, which reviews what they’d do to the state’s finances." : "House Rule 33: bills that spend public money, grant public property or otherwise affect the state’s finances go to the House Committee on Ways and Means for a report on their cost.";
-      lines.push(`Of bills sent to ${HOUSE[h]} Ways and Means in ${yearsSpan(R.years[0], R.years[1])}, ${tenths(x[1] / x[0])} became law${TIPI(`${rule} The governor files the budget in January (by March in a new governor’s first year); the House passes its version in April, the Senate in May, and a conference committee settles it, usually in July. Until then no other bill spending money may be enacted unless the governor recommends it (Amendment art. 63).`)}.`);
+      lines.push(`Of bills sent to ${TERM(`${HOUSE[h]} Ways and Means`, `${rule} The governor files the budget in January (by March in a new governor’s first year); the House passes its version in April, the Senate in May, and a conference committee settles it, usually in July. Until then no other bill spending money may be enacted unless the governor recommends it (Amendment art. 63).`)} in ${yearsSpan(R.years[0], R.years[1])}, ${tenths(x[1] / x[0])} became law.`);
     }
   }
-  if (!lines.length && !likely) return null;
-  return { html: lines.map((l) => `<p class="m">${l}</p>`).join(""), likely, has, comms };
+  if (!lines.length && !likely && !moved) return null;
+  return { html: lines.map((l) => `<p class="m">${l}</p>`).join(""), likely, has, comms, moved };
 }
 // The funding asks that fit the day, for a likely money bill: {season, note, rows (moneyRows()' specs)} or null. New York's
 // is budgetStep()'s; the others read their budget calendar: STATE.fundCal (when the governor's budget comes out, who
@@ -4601,6 +4660,10 @@ function planFor(b, stance = "support") {
   let fund = null, ahead = "", noOdds = false;
   if (live && b.stage <= 2 && !b.partOf && !inBudget && !draft?.rows && !amend) {
     const ah = moneyAhead(b, inComm);
+    // (Sent on by one committee to another: said first, plainly; New Jersey's with its money line, moneyAhead().)
+    const mv = ah?.moved || (movedOf(b, inComm)?.text ? `${movedOf(b, inComm).text}.` : "");
+    // (After the step's own "Next: ..." line, which the panel lifts into its heading: nextSteps().)
+    if (mv) what = what.replace(/^(?:<p class="when">Next:.*?<\/p>)?/, (m) => `${m}<p class="when">${mv}</p>`);
     if (ah) {
       ahead = ah.html;
       const fs = ah.likely && !money ? fundStep(b, opp, ah) : null;
@@ -4933,7 +4996,7 @@ function votesSentence(b, ps) {
 }
 // What the visitor's own legislators would be ("Your representative and senators"), for the row that asks where they live
 // when the page doesn't know yet (2026-11-29, the owner: HR 2347 showed only the Speaker, and nothing said why).
-function whereRow() {
+function whereRow(nComms = 0) {
   if (!DATA.current || DATA.upcoming || !LEGS.length || PRESET?.who || PRESET?.gov) return null;
   const have = new Set(myReps().map((r) => r.house));
   const missing = (UNI ? [LOW] : [LOW, "S"]).filter((h) => !have.has(h));
@@ -4943,7 +5006,8 @@ function whereRow() {
   const label = `Your ${andList(missing.map(word))}`;
   // (Congress's picker says "Place"; "town" reads better here.)
   const tw = /^place$/i.test(STATE.townWord || "") ? "town" : (STATE.townWord || "town").toLowerCase();
-  const desc = `Add your ${tw} or address to see who represents you and how they voted.`;
+  const desc = nComms ? `Add your ${tw} or address to see who represents you, whether they sit on ${nComms > 1 ? "these committees" : "this committee"}, and how they voted.`
+    : `Add your ${tw} or address to see who represents you and how they voted.`;
   return { k: "where", label, desc, people: [], kind: "where" };
 }
 // ---- Speaking up at a hearing (2026-12-02, the owner; live the same day). A state's
@@ -4969,7 +5033,67 @@ function testifyRow(b, h, v, meet) {
   const f = (x) => (typeof x === "function" ? x(meet) : x);
   return { k: `testify:${h}`, kind: "testify", label: T.head(day, meet), desc: f(T.desc), tip: f(T.tip), url, button: f(T.button), people: [], mail, meet, bill: v.p || b.nums[0] };
 }
+// The follow-up first (fuOf(), the owner, 2026-12-03): a thank-you to whoever the person last contacted,
+// drafted like the thank-you rows; or, when the bill went the other way, the next step (the first row that asks someone
+// something, whose "Draft ›" it opens).
 function taGroups(b, stance) {
+  const out = taGroupsOf(b, stance), f = fuOf(b);
+  if (!f) return out;
+  const gov = f.e.who === EXEC.the || f.e.who === EXEC.office, ps = gov ? [] : fuPeople(f.e);
+  const base = { k: "fu", fu: f, label: f.line, people: ps };
+  if (f.glad && (gov || ps.some((p) => p.info.email || p.info.form || p.info.url))) {
+    const [thank, thankWhen] = fuThank(b, f, ps, gov, stance === "oppose");
+    return [{ ...base, kind: "thanks", gov, desc: "Say thank you?", thank, thankWhen }, ...out];
+  }
+  // (A bill that died: the sponsor's row asking to reintroduce it, when there is one, before anyone else's.)
+  const asking = (g) => (g.people?.length || g.gov) && !["thanks", "note", "where", "testify"].includes(g.kind);
+  const reintro = f.ended && !f.glad ? out.find((g) => asking(g) && /reintroduce/i.test(g.desc || "")) : null;
+  if (reintro) return [{ ...base, kind: "fu", desc: `Next: ${reintro.desc.charAt(0).toLowerCase() + reintro.desc.slice(1)}`, next: reintro.k }, ...out];
+  const next = f.glad ? null : out.find(asking);
+  // (A bill the person wanted that died, with nobody asked anything now: its sponsor, still a member, asked to bring it back
+  // next session, drafted here.)
+  const sp = !f.glad && !next && f.ended && stance !== "oppose" && b.sponsors[0] ? LEGS.find((L) => lastName(L.name) === lastName(b.sponsors[0]) && (L.name === b.sponsors[0] || b.vers[0]?.p?.[0] === L.house)) : null;
+  const spP = sp && fuPeople({ ps: [[sp.house, sp.name]] })[0];
+  if (spP && (spP.info.email || spP.info.form || spP.info.url)) {
+    return [{ ...base, kind: "ask", people: [spP], ask: "bring it back next session", subject: `${b.nums[0]}: please bring it back next session`,
+      desc: `Ask the sponsor, ${nameRef(sp.name, sp.house)}, to bring it back next session?` }, ...out];
+  }
+  return [{ ...base, kind: "fu", desc: next ? `Next: ${next.label.replace(/^(The|Your|Members)\b/, (w) => w.toLowerCase())}.` : "", next: next?.k || "" }, ...out];
+}
+// A bill that moved, or stopped, after the newest action logged on it (WatchRows.follow(): its latest news, as the status
+// rows say it, so /your-bills/ says the same), unless the person already answered it.
+function fuOf(b) {
+  if (SHARED) return null;
+  const e = logOf(b)[0];
+  if (!e) return null;
+  const ev = BillFacts.newsDay(b.vers.flatMap((v) => v.actions), ROUTINE);
+  return WatchRows.follow(e, ev, ev ? BF.latestNews(b, ROUTINE) : "", chosenStance(b) || "support", WatchRows.seenOf(STATE.code)[billKey(b)], statusLabel(b));
+}
+// The people a log entry names: as saved with it (ps: [[house, name]], since 2026-12-03), else the members whose title and
+// last name it has ("Sens. Amato and Schepisi").
+function fuPeople(e) {
+  const people = DATA.contacts?.people || {};
+  const infoOf = (name, house) => people[name] || Object.entries(people).find(([n]) => lastName(n) === lastName(name) && (LEGS.find((L) => L.name === n)?.house || house) === house)?.[1] || {};
+  if (Array.isArray(e.ps)) return e.ps.map(([house, name]) => ({ name, house, info: infoOf(name, house) }));
+  const who = e.who || "", word = (s) => new RegExp(`(?:^|[\\s,])${s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:$|[\\s,])`, "i");  // (lastName() is lower case)
+  return LEGS.filter((L) => TITLE[L.house] && who.includes(TITLE[L.house].replace(/\.$/, "")) && word(lastName(L.name)).test(who))
+    .map((L) => ({ name: L.name, house: L.house, info: infoOf(L.name, L.house) }));
+}
+// The thank-you's first sentence, as [what it thanks for, what follows the bill]: their own vote that day, when the record
+// gives it; the committee's vote; the vote's scheduling; the executive's signature or veto; else their work on it. Names,
+// never pronouns.
+function fuThank(b, f, ps, gov, opp) {
+  const long = new Date(`${f.ev}T12:00`).toLocaleDateString("en-US", { month: "long", day: "numeric" });
+  const w = f.words.split(";")[0].replace(/ \(not advanced\)$/, ""), did = `. It ${/^(?:Passed|Died|Became|Failed)\b/.test(w) ? "" : "was "}${w.charAt(0).toLowerCase() + w.slice(1)} on ${long}`;
+  if (gov && /^Signed/.test(w)) return ["Thank you for signing", ` on ${long}`];
+  if (gov && /^Vetoed/.test(w)) return ["Thank you for vetoing", ` on ${long}`];
+  const want = opp ? "no" : "yes";
+  if (ps.length && ps.every((p) => repVotes(b, p).some((x) => x.v.date === f.ev && x.how === want))) return [`Thank you for voting ${opp ? "against" : "for"}`, did];
+  if (/^(?:Approved|Reported|Sent on by committee)/.test(w)) return ["Thank you for the committee's vote on", did];
+  if (/^(?:Placed on the floor|On the floor calendar|Sent to the floor)/.test(w)) return ["Thank you for scheduling a vote on", did];
+  return ["Thank you for your work on", did];
+}
+function taGroupsOf(b, stance) {
   // (No side picked yet, stance null: each row says what the person decides, neutrally; the ask and the draft come once a
   // side is picked: 2026-11-29, the owner.)
   const opp = stance === "oppose", plan = planFor(b, opp ? "oppose" : "support"), neutral = !stance;
@@ -4994,7 +5118,8 @@ function taGroups(b, stance) {
   const isMoney = (st) => mon.length > 0 && !["inBudgetSupport", "amend"].includes(plan.money.season) && commKey(st.v.committee) === commKey(STATE.moneyCommittees?.[st.h]);
   // In committee in each house at once (a record joining both houses' bills, 2026-11-30, the owner: "Why is the House
   // committee next but not the Senate? Weird to have two 'the chair's"): each house's committee rows, labeled with the house.
-  const allComms = now?.step === "comm" && now.v && !plan.gov && plan.money?.season !== "inBudget" ? bothComms(b, R).map((l) => ({ h: l.h, v: l.v })) : [];
+  // (Not for a bill that died when its session ended: nobody can put it on an agenda now; its sponsors' rows say what's left.)
+  const allComms = now?.step === "comm" && now.v && !plan.gov && !(b.stage <= 2 && endedOf(b)) && plan.money?.season !== "inBudget" ? bothComms(b, R).map((l) => ({ h: l.h, v: l.v })) : [];
   const commSteps = allComms.filter((st) => !isMoney(st)), twoComms = allComms.length > 1;
   for (const [ci, st] of commSteps.entries()) {
     const at = out.length, hp = twoComms ? `${HOUSE[st.h]} ` : "";
@@ -5008,6 +5133,10 @@ function taGroups(b, stance) {
     const bare = (n) => commKey(n.replace(/^(?:Senate|House|Assembly|Joint)\s+/i, ""));
     const here = !!(meet && bare(meet.committee) === bare(cname) && (!mh || String(HOUSE[h]).toLowerCase().split(" ")[0] === mh[1].toLowerCase()));
     const cw = `the ${UNI ? "" : `${HOUSE[h]} `}${commWord(c?.name || cname)}`;
+    // The committee named on its rows (2026-12-03, the owner): "Assembly Appropriations chair, Asm. Lisa Swain", "Senate
+    // Military and Veterans' Affairs members who don't sponsor it" (short: no "Committee"; the house once).
+    const cshort = commPlain(c?.name || cname).replace(/^Committee on (?:the )?/i, "");
+    const cn = UNI || new RegExp(`^${HOUSE[h]}\\b`, "i").test(cshort) ? cshort : `${HOUSE[h]} ${cshort}`;
     if (c && (c.members || []).length) {
       const spons = sponsorsIn(h), chairLast = lastName(c.chair || "");
       const myOn = mine.filter((r) => r.house === h && c.members.some((m) => lastName(m) === r.last)).map((r) => P(r.name, h));
@@ -5022,7 +5151,7 @@ function taGroups(b, stance) {
       const rest = others.filter((m) => !spons.has(lastName(m))).map((m) => P(m, h)), backers = others.filter((m) => spons.has(lastName(m))).map((m) => P(m, h));
       const chair = c.chair && !mineLast.has(chairLast) ? P(c.chair, h) : null, chairBacks = !!chair && spons.has(chairLast);
       const ask = chairAsk(st.v, opp);
-      const cl = `${hp ? `${hp}chair` : "The chair"}, ${chair ? titledList([chair]) : ""}`, ck = `chair${ci ? `:${h}` : ""}`;
+      const cl = `${cn} chair, ${chair ? titledList([chair]) : ""}`, ck = `chair${ci ? `:${h}` : ""}`;
       // (A chair who sponsors it and hasn't scheduled it yet: a supporter asks for the agenda, as the next-step block does.)
       const chairG = !chair ? null : chairBacks && !here && !opp
         ? { k: ck, label: cl, desc: `A sponsor, who decides when it comes up. Ask the chair to ${ask}.`, role: "A sponsor, who decides when it comes up.", people: [chair], kind: "ask", ask }
@@ -5041,8 +5170,8 @@ function taGroups(b, stance) {
       const mk = `members${ci ? `:${h}` : ""}`;
       // (After New York's budget passes, a money committee's chair and the leader decide: its members aren't asked.)
       const askMembers = !(plan.money?.season === "after" && commKey(cname) === commKey(STATE.moneyCommittees?.[h]));
-      if (askMembers && rest.length) out.push({ k: mk, label: hp ? `${hp}committee ${myOn.length ? "members, the others," : "members"} who don't sponsor it` : `${myOn.length ? "The other members" : "Members"} who don't sponsor it`, desc: `${titledList(rest)}. Ask them to ${yes}${here ? "" : " when it comes up"}.`, tip: "Committee members who sponsor the bill are left out: they’re already for it. These are the members whose votes are still open.", role: `${titledList(rest)}. They vote on it${here ? " at the meeting" : " if it comes up"}.`, people: rest, extra: backers, kind: "vote" });
-      else if (askMembers && backers.length) out.push({ k: mk, label: hp ? `${hp}committee members` : "The committee's members", desc: `${titledList(backers)}, all sponsors. Tell them what you think.`, role: `${titledList(backers)}, all sponsors.`, people: backers, kind: "tell" });
+      if (askMembers && rest.length) out.push({ k: mk, label: `${cn} ${myOn.length ? "members, the others," : "members"} who don't sponsor it`, desc: `${titledList(rest)}. Ask them to ${yes}${here ? "" : " when it comes up"}.`, tip: "Committee members who sponsor the bill are left out: they’re already for it. These are the members whose votes are still open.", role: `${titledList(rest)}. They vote on it${here ? " at the meeting" : " if it comes up"}.`, people: rest, extra: backers, kind: "vote" });
+      else if (askMembers && backers.length) out.push({ k: mk, label: `${cn} members`, desc: `${titledList(backers)}, all sponsors. Tell them what you think.`, role: `${titledList(backers)}, all sponsors.`, people: backers, kind: "tell" });
       if (chairG && !inMon(chair) && chairG.kind !== "ask") out.push(chairG);
       for (const g of out.slice(at)) { g.meet = here ? meet : null; g.cw = cw; }
     }
@@ -5137,9 +5266,17 @@ function taGroups(b, stance) {
     if (ea?.fact && !factSaid.has(ea.fact)) { g.desc = `${g.desc} ${ea.fact}`; factSaid.add(ea.fact); }
   }
   if (stance && EXEC_SKIP && plan.actionable && plan.gov) rows.push({ k: "note", kind: "note", label: "", desc: EXEC_SKIP, people: [] });
+  // In committee, with the visitor's legislators known and none of them on the committee (2026-12-03, the owner: "it would
+  // also help to know if they are on this committee"): one short line saying so.
+  const myAll = myReps();
+  if (plan.actionable && commSteps.length && myAll.length && !rows.some((g) => /^mine/.test(g.k))) {
+    const these = commSteps.length > 1 ? "these committees" : "this committee", side = stance === "oppose" ? "oppose" : "support";
+    rows.push({ k: "note:mine", kind: "note", label: "", people: [], desc: myAll.length > 1 ? `Neither sits on ${these}; you can still ask them to ${side} it.` : `Yours doesn't sit on ${these}; you can still ask for a vote to ${side} it.` });
+  }
   if (stance) rows.push(...thankRows(b, stance, rows));
-  // Where the page doesn't know the visitor's legislators: a row asking where they live, opening the lookup in place.
-  const wr = plan.actionable ? whereRow() : null;
+  // Where the page doesn't know the visitor's legislators: a row asking where they live, opening the lookup in place
+  // (in committee, it says the lookup also shows whether they sit on it).
+  const wr = plan.actionable ? whereRow(commSteps.length) : null;
   if (wr) rows.push(wr);
   return rows;
 }
@@ -5389,10 +5526,31 @@ function taText(b, g, stance, all) {
   return { d, body: `${d.greet}\n\n${d.line}${because ? `\n\n${because}` : ""}\n\nThank you,\n${sign.trim() || "[Your name, your town]"}` };
 }
 // The last email the person noted for this bill: "✓ You wrote to Sens. Amato and Schepisi · Nov 26".
+// (Not while a follow-up shows: its row says it, fuLine() on the watchlist's rows.)
 function taWrote(b) {
+  if (fuOf(b)) return "";
   const e = logOf(b).find((x) => x.how === "Email");
   return e ? `✓ You wrote to ${e.who} · ${new Date(`${e.d}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : "";
 }
+// After a draft is sent or copied: "Did you send it? Yes, note it" (in a gold box, so it isn't missed).
+const taDidAsk = (b) => `<p class="ta-did loud"><b>Did you send it?</b> <button type="button" class="act-btn primary small" data-ta-yes="${b.idx}">Yes, note it</button> <button type="button" class="act-btn small" data-ta-no="${b.idx}">Not yet</button></p>`;
+// The message as written here, kept with the log entry: its To line, subject and text.
+const taMsg = (b, g, stance, all) => { try { const { d, body } = taText(b, g, stance, all); return `${d.to.length ? `To: ${d.to.join(", ")}\n` : ""}Subject: ${d.subject}\n\n${body}`; } catch (e) { return ""; } };
+// Whom a row's action went to, as the log says it, and the people (for a later thank-you).
+const taWho = (g, all) => { const ps = all && g.extra ? [...g.people, ...g.extra] : g.people; return { ps, who: g.gov ? EXEC.the : g.kind === "testify" ? (g.cw || "the committee") : titledList(ps) }; };
+// "I did this" opened (TA_STATE's did): how; then, once logged (noted: {k, id, how, who}), "Noted: Emailed Sen. X today ·
+// Undo".
+const TA_HOWS = [["Email", "Emailed"], ["Phone call", "Called"], ["Meeting", "Met"], ["Other", "Other"]];
+function taDidBox(b, g, st) {
+  if (st.noted?.k === g.k) {
+    const verb = { Email: "Emailed", "Phone call": "Called", Meeting: "Met with" }[st.noted.how] || "Contacted";
+    return `<p class="ta-noted">✓ Noted: ${esc(verb)} ${esc(st.noted.who)} today <span class="wlsep">·</span> <button type="button" class="linkish" data-ta-undo="${st.noted.id}" data-idx="${b.idx}">Undo</button></p>`;
+  }
+  if (st.did !== g.k) return "";
+  return `<div class="ta-how"><span>What did you do?</span>${TA_HOWS.map(([v, l]) => `<button type="button" class="act-btn small" data-ta-how="${v}" data-ta-k="${esc(g.k)}" data-idx="${b.idx}">${l}</button>`).join("")}<button type="button" class="linkish" data-ta-did="${esc(g.k)}" data-idx="${b.idx}">Cancel</button></div>`;
+}
+// The follow-up on a watchlist row (watchrows.js's wroteOf(), as /your-bills/' rows say it: onelist.js's wrote()).
+const fuLine = (b) => { const f = fuOf(b); return f ? { text: `${f.line}${f.glad ? " Say thank you?" : ""}`, fu: true } : ""; };
 // Whom to write to (2026-11-25, the owner's layout B): one row per person, each with "Draft ›", which opens the drafted
 // message under it in one click and becomes "Hide draft" in the same spot; the contacts are the draft's first line.
 function taList(b, stance) {
@@ -5410,12 +5568,19 @@ function taList(b, stance) {
       return `<li class="ta2-row ta2-where"><div class="ta2-head"><div class="ta2-w"><span class="w">${esc(g.label)}</span><span class="d">${esc(g.desc)}</span></div><button type="button" class="act-btn ta2-go" data-findreps="${b.idx}" aria-expanded="${open}">${open ? "Close" : "Find yours ›"}</button></div><div class="ta2-whereslot" data-whereslot="${b.idx}"></div></li>`;
     }
     if (g.kind === "note") return `<li class="ta2-row ta2-note"><span class="d">${esc(g.desc)}</span></li>`;
-    if (g.kind === "testify" && !g.mail) return `<li class="ta2-row ta2-testify"><div class="ta2-head"><div class="ta2-w"><span class="w">${HEARING_SAID.get(b.idx) ? esc(g.label) : hearingTerm(esc(g.label))}${TIPI(g.tip)}</span><span class="d">${esc(g.desc)}</span></div><a class="act-btn ta2-go" href="${esc(g.url)}"${/^mailto:/.test(g.url) ? "" : ` target="_blank" rel="noopener"`} data-contact="testify|committee">${esc(g.button)} ›</a></div></li>`;
-    const on = st.m === g.k, thx = g.kind === "thanks";
-    const btn = `<button type="button" class="act-btn ${on || thx ? "" : "primary "}ta2-go" data-ta-write="${esc(g.k)}" data-idx="${b.idx}" aria-expanded="${on}">${on ? "Hide draft" : thx ? "Thank ›" : "Draft ›"}</button>`;
+    if (g.kind === "testify" && !g.mail) return `<li class="ta2-row ta2-testify"><div class="ta2-head"><div class="ta2-w"><span class="w">${tipWords(HEARING_SAID.get(b.idx) ? esc(g.label) : hearingTerm(esc(g.label)), g.tip)}</span><span class="d">${esc(g.desc)}</span></div><a class="act-btn ta2-go" href="${esc(g.url)}"${/^mailto:/.test(g.url) ? "" : ` target="_blank" rel="noopener"`} data-contact="testify|committee">${esc(g.button)} ›</a></div></li>`;
+    // The follow-up (taGroups()'s "fu"): what happened since you acted, then "Draft ›" (the thank-you here, or
+    // the next step's row below), "Done" and "Not now".
+    const fuBtns = g.fu ? `<button type="button" class="act-btn" data-fu-done="${b.idx}">Done</button><button type="button" class="linkish" data-fu-later="${b.idx}">Not now</button>` : "";
+    if (g.fu && g.kind === "fu") return `<li class="ta2-row fu"><div class="ta2-head"><div class="ta2-w"><span class="w">${esc(g.label)}</span>${g.desc ? `<span class="d">${esc(g.desc)}</span>` : ""}</div><span class="fu-btns">${g.next ? `<button type="button" class="act-btn primary ta2-go" data-ta-write="${esc(g.next)}" data-idx="${b.idx}">Draft ›</button>` : ""}${fuBtns}</span></div></li>`;
+    const on = st.m === g.k, thx = g.kind === "thanks" && !g.fu;
+    // "I did this" under "Draft ›": one tap, then how (Emailed, Called, Met, Other), logged for today with whom
+    // and the bill; "Noted ... Undo" after (taDidBox()).
+    const did = !g.fu ? `<button type="button" class="linkish ta-didit" data-ta-did="${esc(g.k)}" data-idx="${b.idx}" aria-expanded="${st.did === g.k}">I did this</button>` : "";
+    const btn = `${g.fu ? '<span class="fu-btns">' : did ? '<span class="ta2-btns">' : ""}<button type="button" class="act-btn ${on || thx ? "" : "primary "}ta2-go" data-ta-write="${esc(g.k)}" data-idx="${b.idx}" aria-expanded="${on}">${on ? "Hide draft" : thx ? "Thank ›" : "Draft ›"}</button>${g.fu ? `${fuBtns}</span>` : did ? `${did}</span>` : ""}`;
     let draft = "";
-    // No side yet: the draft asks for one first (the same buttons as "Your side").
-    if (on && !stance) draft = `<div class="ta2-draft ta2-pick"><p>Are you for it or against it? The message asks for what you want.</p><p class="seg">${["support", "oppose"].map((x) => `<button type="button" data-panelstance="${x}" data-idx="${b.idx}">${x === "support" ? "I support it" : "I oppose it"}</button>`).join("")}</p></div>`;
+    // No side yet: the draft asks for one first (the same buttons as "Your side"). (A thank-you needs none.)
+    if (on && !stance && !g.fu) draft = `<div class="ta2-draft ta2-pick"><p>Are you for it or against it? The message asks for what you want.</p><p class="seg">${["support", "oppose"].map((x) => `<button type="button" data-panelstance="${x}" data-idx="${b.idx}">${x === "support" ? "I support it" : "I oppose it"}</button>`).join("")}</p></div>`;
     else if (on) {
       const d = taDraft(b, g, stance, st.all);
       const phone = d.ps.map((p) => p.info.phone).find(Boolean);
@@ -5438,21 +5603,31 @@ function taList(b, stance) {
         <label class="ta-lbl" for="tas-${b.idx}">Your name and town</label>
         <input id="tas-${b.idx}" class="ta-fld" data-ta-sign value="${esc(sign)}" placeholder="Your name and town" autocomplete="name">
         <div class="ta-send">${d.to.length ? `<button type="button" class="act-btn primary" data-ta-send="${b.idx}">${name ? `Open in ${esc(name)}` : "Open in your email app"}</button>` : ""}<button type="button" class="act-btn" data-ta-copy="${b.idx}">Copy message</button>${d.to.length ? `<label class="ta-with">Send with <select data-ta-with>${SEND_WITH.map(([v, l]) => `<option value="${v}"${v === (how || "app") ? " selected" : ""}>${esc(l.charAt(0).toUpperCase() + l.slice(1))}</option>`).join("")}</select></label>` : ""}</div>
-        ${st.asked === g.k ? `<p class="ta-did"><b>Did you send it?</b> <button type="button" class="act-btn primary small" data-ta-yes="${b.idx}">Yes, note it</button> <button type="button" class="act-btn small" data-ta-no="${b.idx}">Not yet</button></p>` : ""}
+        ${st.asked === g.k ? `${taDidAsk(b)}` : ""}
       </div>`;
     }
     // Your own legislators' rows say where they came from can be changed (2026-12-01, the owner: someone who picked the
     // wrong place should see how to fix it where they look at their legislators): "change" opens the same lookup in place.
     const mine = /^(mine|yours)/.test(g.k);
     const change = mine ? ` <button type="button" class="linkish" data-findreps="${b.idx}" data-closed="Not yours? Change where you live">Not yours? Change where you live</button>` : "";
-    return `<li class="ta2-row${g.kind === "testify" ? " ta2-testify" : ""}${on ? " sel" : ""}">${on ? `<span hidden data-ta-pick="${esc(g.k)}"></span>` : ""}<div class="ta2-head"><div class="ta2-w"><span class="w">${g.kind === "testify" && !HEARING_SAID.get(b.idx) ? hearingTerm(esc(g.label)) : esc(g.label)}${g.tip ? TIPI(g.tip) : ""}</span><span class="d">${esc(g.desc)}${change}</span></div>${btn}</div>${mine ? `<div class="ta2-whereslot" data-whereslot="${b.idx}"></div>` : ""}${draft}</li>`;
+    return `<li class="ta2-row${g.kind === "testify" ? " ta2-testify" : ""}${g.fu ? " fu" : ""}${on ? " sel" : ""}">${on ? `<span hidden data-ta-pick="${esc(g.k)}"></span>` : ""}<div class="ta2-head"><div class="ta2-w"><span class="w">${tipWords(g.kind === "testify" && !HEARING_SAID.get(b.idx) ? hearingTerm(esc(g.label)) : esc(g.label), g.tip)}</span><span class="d">${esc(g.desc)}${change}</span></div>${btn}</div>${did ? taDidBox(b, g, st) : ""}${mine ? `<div class="ta2-whereslot" data-whereslot="${b.idx}"></div>` : ""}${draft}</li>`;
   };
   // (Thank-yous after the asks, apart and quieter, so they never crowd them.)
-  const asks = groups.filter((g) => g.kind !== "thanks"), thx = groups.filter((g) => g.kind === "thanks");
+  // (The follow-up first, on its own.)
+  const fu = groups.filter((g) => g.fu), asks = groups.filter((g) => !g.fu && g.kind !== "thanks"), thx = groups.filter((g) => !g.fu && g.kind === "thanks");
   // ("To pass it" and "To fund it", a small heading before each group when both have rows.)
   const two = asks.some((g) => g.grp === "fund") && asks.some((g) => g.grp === "pass");
   const head = (g, i) => (two && g.grp && g.grp !== asks[i - 1]?.grp && g.kind !== "where" && g.kind !== "note" ? `<li class="ta2-grp">${g.grp === "fund" ? "To fund it" : "To pass it"}</li>` : "");
-  return `<div class="ta ta2" data-ta="${b.idx}" data-tastance="${stance === "oppose" ? "oppose" : stance ? "support" : ""}">${asks.length ? `<ul class="ta2-who">${asks.map((g, i) => head(g, i) + row(g)).join("")}</ul>` : ""}${thx.length ? `<ul class="ta2-who ta2-thx">${thx.map((g) => row(g).replace('class="ta2-row', 'class="ta2-row thx')).join("")}</ul>` : ""}</div>`;
+  // Fewer rows at once (2026-12-03, the owner): the committee members' rows fold under "More people to ask (N) ›", where the last
+  // of them would be; the chair, the sponsor and your own legislators stay in view. (Open while one's draft is.)
+  const folds = asks.filter((g) => /^members\b/.test(g.k)), more = st.more || folds.some((g) => st.m === g.k || st.did === g.k || st.noted?.k === g.k);
+  const nMore = folds.reduce((n, g) => n + g.people.length, 0);
+  const askHtml = asks.map((g, i) => {
+    if (!folds.includes(g)) return head(g, i) + row(g);
+    if (g !== folds[folds.length - 1]) return "";
+    return `${head(g, i)}<li class="ta2-more"><button type="button" class="linkish" data-ta-more="${b.idx}" aria-expanded="${more}">${more ? "Fewer people" : `More people to ask (${num(nMore)}) ›`}</button></li>${more ? folds.map(row).join("") : ""}`;
+  }).join("");
+  return `<div class="ta ta2" data-ta="${b.idx}" data-tastance="${stance === "oppose" ? "oppose" : stance ? "support" : ""}">${fu.length ? `<ul class="ta2-who ta2-fu">${fu.map(row).join("")}</ul>` : ""}${asks.length ? `<ul class="ta2-who">${askHtml}</ul>` : ""}${thx.length ? `<ul class="ta2-who ta2-thx">${thx.map((g) => row(g).replace('class="ta2-row', 'class="ta2-row thx')).join("")}</ul>` : ""}</div>`;
 }
 // The panel redrawn in place wherever it shows (the bill's panel, its watchlist card).
 function taRedraw(b) {
@@ -5578,7 +5753,7 @@ function nextSteps(b, bare = false) {
     what += omniStuckLine(b);
     if (bare) return `<div class="next nx done">${roadPic(b, b.stage <= 2)}${head || what ? `<div class="nxb">${head}${what}</div>` : ""}</div>`;
     const thxSide = !tl && thankRows(b, "support", []).concat(thankRows(b, "oppose", [])).length;
-    return `<div class="next nx done">${roadPic(b, b.stage <= 2)}<div class="nxb">${head}${what}${tl ? "" : contacts}</div>${tl || thxSide ? sideLine(b, side, sug) + tl : ""}</div>`;
+    return `<div class="next nx done">${roadPic(b, b.stage <= 2)}<div class="nxb">${head}${what}${tl ? "" : contacts}</div>${tl || thxSide ? sideLine(b, side, sug) + tl + billActs(b) : ""}</div>`;
   }
   // Inside the gold rule: the step (bold), its context in grey. Then "Your side" once, and one row per person to write to,
   // each with "Draft ›" (taList(): 2026-11-25, the owner's layout B); where nobody can be written to, the asks as lines.
@@ -5586,7 +5761,7 @@ function nextSteps(b, bare = false) {
   { const t = hearingTerm(what); HEARING_SAID.set(b.idx, t !== what); what = t; }
   const tl = taList(b, side), wrote = taWrote(b);
   if (bare) return `<div class="next nx">${roadPic(b, !!plan.via)}<div class="nxb">${viaHead}${head ? `<p class="t">${head}</p>` : ""}${what}</div></div>`;  // (the row above gives the odds)
-  return `<div class="next nx">${roadPic(b, !!plan.via)}<div class="nxb">${viaHead}${head ? `<p class="t">${head}</p>` : ""}${what}${plan.noOdds && !why.length ? "" : odds}${plan.ahead || ""}${tl ? "" : lines.join("")}${wrote ? `<p class="ta-wrote">${esc(wrote)}</p>` : ""}</div>${tl ? sideLine(b, side, sug) : ""}${tl}${tl ? "" : contacts}</div>`;
+  return `<div class="next nx">${roadPic(b, !!plan.via)}<div class="nxb">${viaHead}${head ? `<p class="t">${head}</p>` : ""}${what}${plan.noOdds && !why.length ? "" : odds}${plan.ahead || ""}${tl ? "" : lines.join("")}${wrote ? `<p class="ta-wrote">${esc(wrote)}</p>` : ""}</div>${tl ? sideLine(b, side, sug) : ""}${tl}${tl ? billActs(b) : contacts}</div>`;
 }
 // A bill whose contents became law inside a larger bill (b.partOf): "Became law as part of HF1830 · Chapter 62 · May 24,
 // 2023", the law's title under it.
@@ -7948,7 +8123,24 @@ const HOWS = ["Email", "Phone call", "Letter", "Meeting", "Testimony", "Social m
 function loadLog() { try { LOG = JSON.parse(localStorage.getItem(LOG_STORE) || "{}"); } catch (e) { LOG = {}; } }
 function saveLog() { try { localStorage.setItem(LOG_STORE, JSON.stringify(LOG)); } catch (e) {} }
 const logOf = (b) => keysOf(b).flatMap((k) => LOG[k] || []).sort((x, y) => y.d.localeCompare(x.d) || y.id - x.id);
-function addLog(b, entry) { const k = billKey(b); (LOG[k] ||= []).push({ id: Date.now(), ...entry }); saveLog(); }
+function addLog(b, entry) { const k = billKey(b); (LOG[k] ||= []).push({ id: Date.now(), ...entry }); if (entry.msg) capMsgs(); saveLog(); }
+// The emails' text kept with their entries (msg, the draft as written here): at most about 150,000 characters
+// per state; past that the oldest lose theirs (msgGone), and only those entries say so.
+const MSG_CAP = 150000;
+function capMsgs() {
+  const es = Object.values(LOG).flat().filter((e) => e.msg).sort((x, y) => x.d.localeCompare(y.d) || x.id - y.id);
+  let total = es.reduce((n, e) => n + e.msg.length, 0);
+  for (const e of es) { if (total <= MSG_CAP) break; total -= e.msg.length; delete e.msg; e.msgGone = true; }
+}
+// One logged action as a line: its day, how, whom, note; "Show message" (the email as written here).
+// del: the × that deletes it (the watchlist's card; its handler is there).
+function logLine(e, del) {
+  const msg = e.msg ? ` <button class="linkish lm-btn" type="button" data-logmsg="${e.id}" aria-expanded="false">Show message</button>` : e.msgGone ? ' <span class="muted">(message no longer kept)</span>' : "";
+  return `<li><time>${fmtDate(e.d)}</time> <b>${esc(e.how)}</b> · ${esc(e.who)}${e.note ? ` · <span class="note">${esc(e.note)}</span>` : ""}${msg}${del ? ` <button class="x" type="button" data-unlog="${e.id}" title="Delete this entry">×</button>` : ""}`
+    + `${msg && e.msg ? `<div class="logmsg" data-logmsgbox="${e.id}" hidden><p class="lm-h">The message as you wrote it here</p><pre>${esc(e.msg)}</pre></div>` : ""}</li>`;
+}
+// A bill's own actions, folded, just under whom to write to: "Your actions (2)".
+const billActs = (b, del) => { const es = !SHARED ? logOf(b) : []; return es.length ? `<details class="billacts"><summary>Your actions (${num(es.length)})</summary><ul class="logged">${es.map((e) => logLine(e, del)).join("")}</ul></details>` : ""; };
 function removeLog(id) { for (const k of Object.keys(LOG)) { LOG[k] = LOG[k].filter((e) => e.id !== id); if (!LOG[k].length) delete LOG[k]; } saveLog(); }
 
 // (reps: "Your legislators: ... change" joins the quiet row, as at the foot of a bill's own panel.)
@@ -7962,7 +8154,7 @@ function logBlock(x, reps = "") {
   if (!who.includes(EXEC.office)) who.push(EXEC.office);
   who.push("Someone else");
   return `<div class="log">
-    ${entries.length ? `<ul class="logged">${entries.map((e) => `<li><time>${fmtDate(e.d)}</time> <b>${esc(e.how)}</b> · ${esc(e.who)}${e.note ? ` · <span class="note">${esc(e.note)}</span>` : ""} <button class="x" type="button" data-unlog="${e.id}" title="Delete this entry">×</button></li>`).join("")}</ul>` : ""}
+    ${billActs(b, true)}
     <div class="billfoot"><button class="linkish" type="button" data-logopen="${b.idx}">+ Log an action</button>${copyLinks(b, true)}${reps}</div>
     <form class="logform" data-logform="${b.idx}" hidden>
       <label>Date <input type="date" name="d" value="${isoToday()}" required></label>
@@ -8101,8 +8293,10 @@ function renderWatchView() {
     W_SHARE_OPEN ??= !!mine;
     const yours = STATE.code === "us" ? "Your bills in Congress" : `Your ${esc(stateName())} bills`;
     const kept = mine ? "shared" : "";
+    // (The bills with a follow-up, as /your-bills/ counts them.)
+    const fus = here.filter((b) => fuOf(b)).length;
     card.innerHTML = `<div class="wlhead"><h2 class="wlline">${mine ? yours : TERM(yours, "Saved in this browser. Share the list to see it on another device.")}${allLink}</h2>
-      <span class="muted">${[logged ? `${num(logged)} action${logged === 1 ? "" : "s"} logged` : "", kept].filter(Boolean).join(" · ")}${back}</span>
+      <span class="muted">${[logged ? `${num(logged)} action${logged === 1 ? "" : "s"} logged` : "", fus ? `${num(fus)} to follow up on` : "", kept].filter(Boolean).join(" · ")}${back}</span>
       ${canShare ? `<button class="act-btn" type="button" data-wl="share" aria-expanded="${W_SHARE_OPEN}">${W_SHARE_OPEN ? "Hide sharing" : mine ? "Sharing" : shareWords().replace(/^Share /, 'Share<span class="wl-long"> ') + "</span>"}</button>` : ""}</div>
       ${list.length ? "" : `<p>Star ☆ a bill to add it here.</p>`}${carryBox()}
       ${canShare ? `<div class="sharebox"${W_SHARE_OPEN ? "" : " hidden"}>${shareBox(here.length)}</div>` : ""}
@@ -8130,12 +8324,15 @@ function renderWatchView() {
     // The rows (watchrows.js): every group with its note, each row opening its card below it (toggleRow()); one email for
     // several of a group's bills that need the same person.
     const byIdx = new Map(every.map((x) => [x.b.idx, x])), rows = list.map((b) => watchRow(b, byIdx.get(b.idx))), rowMap = new Map();
-    $("wlList").innerHTML = !list.length ? "" : `${newsBox(rows.filter((r) => isWatched(r.b)))}<div class="wrows" id="wlRows"></div>${actionRecord(here)}`;
+    // ("Your actions", one line per action: actionList().)
+    const acts = actionList(byIdx);
+    $("wlList").innerHTML = !list.length ? "" : `${newsBox(rows.filter((r) => isWatched(r.b)))}<div class="wrows" id="wlRows"></div>${acts ? acts.html : actionRecord(here)}`;
     if (!list.length) { $("wlList")._rows = rowMap; return; }
+    if (acts) { for (const [id, r] of acts.map) rowMap.set(id, r); $("wlList")._acts = acts.rows; }
     WatchRows.draw($("wlRows"), rows, { tab: "w", oneState: true, stName: stateName,
       isNew: (r) => isWatched(r.b) && hasNews(r.b),
       newText: (r) => { const [d, t] = newActions(r.b)[0]; return `${newsWhat(t, d, r.b)} · ${fmtDate(d)}`; },
-      oddsOf: (r) => (r.b.stage >= 5 || BF.foldOf(r.b) ? "" :stepOdds(r.b, roadOf(r.b, false).now)), wroteOf: (r) => taWrote(r.b),
+      oddsOf: (r) => (r.b.stage >= 5 || BF.foldOf(r.b) ? "" :stepOdds(r.b, roadOf(r.b, false).now)), wroteOf: (r) => fuLine(r.b) || taWrote(r.b),
       buttons: (r) => watchButton(r.b, false),
       card: (r) => (W_OPEN.has(billKey(r.b)) && r.w ? watchCard(r.w, true) : null),
       onRow: (id, r) => rowMap.set(id, r),
@@ -8338,6 +8535,27 @@ function embedWarm(num) {
   need("stats").catch(() => {});
 }
 
+// "Your actions" (the owner, 2026-12-03): every action logged on this session's bills, starred or not,
+// newest first, as /your-bills/ lists every state's (watchrows.js's actionsHtml()). Each line opens the bill's card below
+// it, as the rows above do (toggleRow(): the map's entries, act: true). byIdx: the watchlist's items (watchItems()).
+function actionList(byIdx) {
+  const nums = new Set(Object.keys(LOG).filter((k) => k.startsWith(`${DATA.session}:`)).map((k) => k.slice(k.indexOf(":") + 1)));
+  const bills = BILLS.filter((b) => b.nums.some((n) => nums.has(baseNum(n))));
+  const map = new Map(), rows = [];
+  for (const b of bills) {
+    let w = byIdx.get(b.idx);
+    if (!w) { const r = watchItems([b], (x) => watchStance(x) || panelStances()[billKey(x)] || "support"); w = r.active[0] || r.idle[0] || r.decided[0]; }
+    for (const e of logOf(b)) {
+      const id = `act${e.id}`;
+      map.set(id, { b, w, key: `${STATE.code}:${billKey(b)}`, act: true });
+      rows.push({ id, st: STATE.code, bill: billKey(b), d: e.d, eid: e.id, how: e.how, who: e.who, note: e.note || "", num: WatchRows.numText(STATE.code, b.nums[0]),
+        title: b.title.length > 70 ? b.title.slice(0, 67) + "…" : b.title, now: statusLabel(b), cur: !!DATA.current, sess: span(DATA.session), msg: e.msg || "" });
+    }
+  }
+  rows.sort((x, y) => y.d.localeCompare(x.d) || y.eid - x.eid);
+  // (None yet: the section says where they come from.)
+  return { html: WatchRows.actionsHtml(rows, { oneState: true }), map, rows };
+}
 // Every action logged on the watched bills, newest first.
 function actionRecord(list) {
   const rows = list.flatMap((b) => logOf(b).map((e) => ({ b, e }))).sort((x, y) => y.e.d.localeCompare(x.e.d) || y.e.id - x.e.id);
@@ -8513,7 +8731,7 @@ function fiscalNote(b) {
   const f = moneyOf(b)?.fn;
   if (!f?.u) return "";
   const link = `<a href="${esc(f.u)}" target="_blank" rel="noopener" data-out="fiscal-note">${esc(f.k || "Fiscal note")} ›</a>`;
-  const line = f.c ? `<p class="fn-c">${esc(f.c)}${f.v ? ` <span class="fn-v">(${esc(f.v)})</span>` : ""}${TIPI(f.t || "")}</p>` : "";
+  const line = f.c ? `<p class="fn-c">${TERM(esc(f.c), f.t || "")}${f.v ? ` <span class="fn-v">(${esc(f.v)})</span>` : ""}</p>` : "";
   return `<section class="whatbox fnbox"><h4 class="wb-h">What it costs</h4>${line}<p class="fn-s">${esc(f.by)} · ${link}${!f.c && f.v ? ` <span class="fn-v">(${esc(f.v)})</span>` : ""}</p></section>`;
 }
 // The law sections a bill changes (states/ny/law_refs.py, from its law code; 2026-12-03, the owner;
@@ -9126,6 +9344,46 @@ function wire() {
       icm.setAttribute("aria-expanded", String(on));
       return;
     }
+    // "I did this": open or close the choice of how; a choice logs it (today, whom, the bill); Undo takes it out.
+    const dd = e.target.closest("[data-ta-did], [data-ta-how], [data-ta-undo]");
+    if (dd) {
+      const b = BILLS[+dd.dataset.idx], k = billKey(b), st = TA_STATE.get(k) || {};
+      if (dd.dataset.taDid != null) { TA_STATE.set(k, { ...st, did: st.did === dd.dataset.taDid ? null : dd.dataset.taDid, noted: null }); taRedraw(b); return; }
+      if (dd.dataset.taUndo != null) { removeLog(+dd.dataset.taUndo); TA_STATE.set(k, { ...st, noted: null }); redrawWatchButtons(b); return; }
+      const g = taGroups(b, dd.closest(".ta")?.dataset.tastance || null).find((x) => x.k === dd.dataset.taK);
+      if (!g) return;
+      const { ps, who } = taWho(g, st.all), id = Date.now();
+      // (An email whose draft is open here: its text too.)
+      const msg = dd.dataset.taHow === "Email" && st.m === g.k ? taMsg(b, g, dd.closest(".ta")?.dataset.tastance || "support", st.all) : "";
+      addLog(b, { id, d: isoToday(), how: dd.dataset.taHow, who, note: "", ...(ps.length && !g.gov ? { ps: ps.map((p) => [p.house, p.name]) } : {}), ...(msg ? { msg } : {}) });
+      TA_STATE.set(k, { ...st, did: null, noted: { k: g.k, id, how: dd.dataset.taHow, who } });
+      countUse(`act/i did this/${dd.dataset.taHow.toLowerCase()}`);
+      step("logged an action");
+      redrawWatchButtons(b);
+      return;
+    }
+    // "Show message" on a logged email: the text as written here, under it.
+    const lm = e.target.closest("[data-logmsg]");
+    if (lm) {
+      const box = lm.closest("li")?.querySelector(`[data-logmsgbox="${CSS.escape(lm.dataset.logmsg)}"]`);
+      if (!box) return;
+      box.hidden = !box.hidden;
+      lm.textContent = box.hidden ? "Show message" : "Hide message";
+      lm.setAttribute("aria-expanded", String(!box.hidden));
+      return;
+    }
+    // A follow-up answered: "Done" puts it away for good, "Not now" for three days; a newer event shows again.
+    const fd = e.target.closest("[data-fu-done], [data-fu-later]");
+    if (fd) {
+      const later = fd.dataset.fuLater != null, b = BILLS[+(later ? fd.dataset.fuLater : fd.dataset.fuDone)], f = b && fuOf(b);
+      if (!f) return;
+      WatchRows.setSeen(STATE.code, billKey(b), f.ev, later);
+      countUse(`actions/follow-up ${later ? "later" : "done"}`);
+      const st = TA_STATE.get(billKey(b));
+      if (st?.m === "fu") TA_STATE.set(billKey(b), { ...st, m: null, asked: null });
+      redrawWatchButtons(b);
+      return;
+    }
     const tw = e.target.closest("[data-ta-write]");
     if (tw) {
       const b = BILLS[+tw.dataset.idx], k = billKey(b), st = TA_STATE.get(k) || {}, g = tw.dataset.taWrite, on = st.m !== g;
@@ -9134,6 +9392,15 @@ function wire() {
       const box = document.querySelector(`.ta[data-ta="${b.idx}"]`);
       if (on) { countUse("act/write"); box?.querySelector("[data-ta-why]")?.focus({ preventScroll: true }); }
       else box?.querySelector(`[data-ta-write="${CSS.escape(g)}"]`)?.focus({ preventScroll: true });
+      return;
+    }
+    // "More people to ask (N) ›": the committee members' rows, shown or folded again.
+    const tm = e.target.closest("[data-ta-more]");
+    if (tm) {
+      const b = BILLS[+tm.dataset.taMore], k = billKey(b), st = TA_STATE.get(k) || {}, open = tm.getAttribute("aria-expanded") !== "true";
+      TA_STATE.set(k, { ...st, more: open, ...(open ? {} : { m: /^members\b/.test(st.m || "") ? null : st.m }) });
+      taRedraw(b);
+      document.querySelector(`.ta[data-ta="${b.idx}"] [data-ta-more]`)?.focus({ preventScroll: true });
       return;
     }
     const ta = e.target.closest("[data-ta-all]");
@@ -9160,7 +9427,7 @@ function wire() {
       step("contacted");
       TA_STATE.set(k, { ...st, asked: g.k });
       const li = ts.closest("li");
-      if (li && !li.querySelector(".ta-did")) li.querySelector(".ta2-draft")?.insertAdjacentHTML("beforeend", `<p class="ta-did"><b>Did you send it?</b> <button type="button" class="act-btn primary small" data-ta-yes="${b.idx}">Yes, note it</button> <button type="button" class="act-btn small" data-ta-no="${b.idx}">Not yet</button></p>`);
+      if (li && !li.querySelector(".ta-did")) li.querySelector(".ta2-draft")?.insertAdjacentHTML("beforeend", `${taDidAsk(b)}`);
       return;
     }
     const ty = e.target.closest("[data-ta-yes], [data-ta-no]");
@@ -9171,7 +9438,10 @@ function wire() {
       TA_STATE.set(k, { ...st, asked: null });
       if (yes && g) {
         const ps = st.all && g.extra ? [...g.people, ...g.extra] : g.people;
-        addLog(b, { d: isoToday(), how: "Email", who: g.gov ? EXEC.the : g.kind === "testify" ? (g.cw || "the committee") : titledList(ps), note: "" });
+        // (Whom it went to, for a later thank-you: ps. A follow-up's thank-you is noted as one, and answers it.)
+        addLog(b, { d: isoToday(), how: "Email", who: g.gov ? EXEC.the : g.kind === "testify" ? (g.cw || "the committee") : titledList(ps), note: g.fu && g.kind === "thanks" ? "Thank-you" : "",
+          ...(ps.length && !g.gov ? { ps: ps.map((p) => [p.house, p.name]) } : {}), msg: taMsg(b, g, stance, st.all) });
+        if (g.fu) WatchRows.setSeen(STATE.code, k, g.fu.ev);
         countUse("act/noted");
         redrawWatchButtons(b);
       } else ty.closest(".ta-did")?.remove();
@@ -9305,8 +9575,9 @@ function wire() {
     if (!r || !box) return;
     open ??= btn.getAttribute("aria-expanded") !== "true";
     btn.setAttribute("aria-expanded", String(open));
-    if (!open) { W_OPEN.delete(billKey(r.b)); box.hidden = true; box.innerHTML = ""; return; }
-    W_OPEN.add(billKey(r.b));
+    // (A line of "Your actions", r.act, opens the card under it only: the bill's own row stays as it is.)
+    if (!open) { if (!r.act) W_OPEN.delete(billKey(r.b)); box.hidden = true; box.innerHTML = ""; return; }
+    if (!r.act) W_OPEN.add(billKey(r.b));
     box.innerHTML = watchCard(r.w, true);
     box.hidden = false;
     const d = box.querySelector(".morebill");
@@ -9319,6 +9590,9 @@ function wire() {
   $("wlList").addEventListener("click", (e) => {
     const row = e.target.closest("button.rowbtn[data-open]");
     if (row && $("wlList")._rows) { toggleRow(row); return; }
+    // "Your actions" as text, to pass on.
+    const ac = e.target.closest("[data-actcopy]");
+    if (ac) { countUse("actions/copied"); copyText(ac, WatchRows.actionsText($("wlList")._acts || [], { oneState: true, msgs: !!$("wlList").querySelector("[data-actmsgs]")?.checked })); return; }
     // A list made in this browser, inside its page's frame (EMBED.own): its side on a bill, or the bill off the list.
     const ls = e.target.closest("[data-lstance], [data-lremove]");
     if (ls) {

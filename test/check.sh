@@ -18,6 +18,10 @@ open(sys.argv[1], 'w').write(max(re.findall(r'<script>(.*?)</script>', s, re.S),
 " "$TMP/main.js"
 node --check "$TMP/main.js" && for f in states/*/profile.js; do node --check "$f"; done && echo "Scripts parse."
 
+# Explanations are dotted words (TERM), never ⓘ icons (the owner, 2026-11-28): no TIP(/TIPI(/TIPR( or class="tip" in page
+# code but the short list in test/no_info_icons.py.
+python3 test/no_info_icons.py
+
 # Top-level functions declared twice silently replace each other (no error), so look for them.
 DUPES=$(grep -oE '^(async )?function [A-Za-z0-9_]+' tracker.html | awk '{print $NF}' | sort | uniq -d)
 if [ -n "$DUPES" ]; then echo "Functions declared twice: $DUPES"; exit 1; fi

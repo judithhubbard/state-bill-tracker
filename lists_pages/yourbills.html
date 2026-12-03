@@ -73,6 +73,7 @@ body.on-issues .bystate { display: none; }
       <p class="sub wcal" id="cal" hidden></p>
       <div id="news"></div>
       <div id="bills"></div>
+      <div id="acts" hidden></div>
       <p id="none" hidden>No starred bills yet. Star &#9734; any bill to follow it here.</p>
       <section id="shareSec" hidden>
         <div class="panel" id="share"></div>
@@ -343,7 +344,9 @@ const VISITED = lastVisit(new Set(allStarred().map((b) => b.st)));
 function starSum() {
   const on = ITEMS.filter((x) => x.on), n = on.length, sts = new Set(on.map((x) => x.st));
   // (Once the statuses are in: nothing new on the tab when it opened.)
-  const t0 = TABS.get("starred"), quiet = t0?.rows && !t0.opened ? ` · Nothing new${VISITED ? ` since ${fmtDay(VISITED)}` : ""}` : "";
+  // (The bills with a follow-up, "3 to follow up on", in its place: their rows say what.)
+  const fu = on.filter((x) => x.found && OneList.wrote(x)?.fu).length;
+  const t0 = TABS.get("starred"), quiet = fu ? ` · ${fu} to follow up on` : t0?.rows && !t0.opened ? ` · Nothing new${VISITED ? ` since ${fmtDay(VISITED)}` : ""}` : "";
   $("sum").innerHTML = n ? `${n} bill${n === 1 ? "" : "s"}${sts.size > 1 ? ` in ${sts.size} ${sts.has("us") ? "places" : "states"}` : ""}${quiet}` : "&nbsp;";
   $("sum").hidden = !n;
   const t = TABS.get("starred");
@@ -881,9 +884,67 @@ async function connectNamed(slug, key, w) {
   select(`list:${slug}`, { user: true, focus: true });
 }
 
+// ---- "Your actions" (the owner, 2026-12-03; live the same day after three looks at a mock-up) ----
+// Every action logged in this browser, in every state (each state's page keeps its own: abt:<st>:log), newest first, as
+// one list under the starred bills (watchrows.js's actionsHtml(), as a state's Watchlist tab lists its own); each line
+// opens its bill in place, the person's own card (embed.js's Opener). A filter by state, and "Copy as text".
+let ACTS = [], ACT_ONLY = "";
+function readLogs() {
+  const out = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i), m = /^abt:([a-z]{2}):log$/.exec(k || "");
+      if (!m) continue;
+      let o = {};
+      try { o = JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch (e) {}
+      for (const [bk, es] of Object.entries(o)) {
+        const [session, num] = bk.split(":");
+        if (/^\d{4}$/.test(session) && num && Array.isArray(es)) for (const e of es) if (e && /^\d{4}-\d\d-\d\d$/.test(e.d || "")) out.push({ st: m[1], session: +session, num, e });
+      }
+    }
+  } catch (e) {}
+  return out;
+}
+async function drawActs() {
+  const logs = readLogs();
+  const bills = [...new Map(logs.map((x) => [crossKey(x.st, x.session, x.num), x])).values()]
+    .map((x) => ({ st: x.st, session: x.session, num: x.num, stance: entryOf(readWatch(x.st)[`${x.session}:${x.num}`]).stance === "oppose" ? "oppose" : "" }));
+  const by = new Map((bills.length ? await OneList.items(bills) : []).map((x) => [x.key, x]));
+  ACTS = logs.map(({ st, session, num, e }) => {
+    const x = by.get(crossKey(st, session, num));
+    return { id: `act-${st}-${e.id}`, st, session, bill: crossKey(st, session, num), d: e.d, eid: e.id || 0, how: e.how || "", who: e.who || "", note: e.note || "",
+      num: WatchRows.numText(st, x?.full || num), title: x?.title || "", now: x?.found ? x.label : "", x, cur: !!x?.current, sess: x?.sessionLabel || String(session), msg: e.msg || "" };
+  }).sort((p, q) => q.d.localeCompare(p.d) || q.eid - p.eid);
+  if (ACT_ONLY && !ACTS.some((r) => r.st === ACT_ONLY)) ACT_ONLY = "";
+  drawActList();
+}
+function drawActList() {
+  const box = $("acts"), open = Opener.parkAll();
+  box.innerHTML = WatchRows.actionsHtml(ACTS, { stName, only: ACT_ONLY });
+  box.hidden = false;  // (empty: one line saying where actions come from)
+  for (const r of ACTS) if (r.x?.found && r.x.page) Opener.row(r.id, { st: r.st, session: r.session, page: r.x.page, full: r.x.full, stance: r.x.stance, href: r.x.href, name: `${r.st === "us" ? "" : `${stName(r.st)} `}${r.num}`, mine: true });
+  Opener.wire(box);
+  Opener.reopen(open);
+}
+$("acts").addEventListener("change", (e) => {
+  if (!e.target.matches("select[data-actst]")) return;
+  ACT_ONLY = e.target.value;
+  drawActList();
+  $("acts").querySelector("select[data-actst]")?.focus();
+});
+$("acts").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-actcopy]");
+  if (!b) return;
+  const text = WatchRows.actionsText(ACTS, { only: ACT_ONLY, msgs: !!$("acts").querySelector("[data-actmsgs]")?.checked });
+  countUse("your-bills/actions copied");
+  try { await navigator.clipboard.writeText(text); b.textContent = "Copied"; }
+  catch (err) { const t = document.createElement("textarea"); t.className = "draft"; t.rows = 9; t.readOnly = true; t.value = text; b.closest(".wa-sum").after(t); }
+});
 // A change in another tab (a star on a state's page, a list edited or followed): redraw, and keep the shared list in step.
 addEventListener("storage", (e) => {
   if (/^abt:([a-z]{2}):watch$/.test(e.key || "")) { draw(); redrawAll(); }
+  // (An action logged or a follow-up answered, here in a bill's card or on a state's page: the list, and the rows' lines.)
+  if (/^abt:[a-z]{2}:(?:log|followups)$/.test(e.key || "")) { drawActs(); if (ITEMS.length) { drawStarred(ITEMS); starSum(); } }
   if (e.key === NAMED || e.key === PUB) { syncTabs(); drawLists(); }
   if (e.key === IssueFollow.KEY) { for (const k of Object.keys(FI)) delete FI[k]; syncTabs(); drawIssues(); }
   if (e.key === FOLLOWS) {
@@ -895,6 +956,7 @@ addEventListener("storage", (e) => {
 syncTabs();
 select(tabFromHash() || "starred");  // (not the tab last viewed: "Open as a page" from the front page means your starred bills)
 draw();
+drawActs();
 drawLists();
 refreshLists();
 drawFollows();
