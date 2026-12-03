@@ -912,6 +912,14 @@ def main():
             senate_orders(YEAR)
         except Exception as e:
             print(f"Senate Order of the Day: failed ({type(e).__name__}: {e})", flush=True)
+    if not ONLY and not refused and not out_of_time():
+        try:  # the fiscal notes' headlines (states/la/fiscal.py, 2026-12-03): each note read once; never holds the run
+            from states.la import fiscal
+            for year in years[:2]:
+                if not out_of_time():
+                    fiscal.main(year, minutes=4)
+        except Exception as e:
+            print(f"fiscal notes: failed ({type(e).__name__}: {e})", flush=True)
     missing = never_downloaded(years)
     print(f"run: {STATS['requests']} requests ({STATS['bills']} bills, {STATS['docs']} documents, {STATS['cvotes']} "
           f"committee votes), {round((time.time() - START) / 60)} min"

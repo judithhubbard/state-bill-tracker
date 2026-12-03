@@ -131,3 +131,6 @@ TRENDS = [
     ("spike", "Insulin", r"insulin", True),
 ]
 WORDING = []
+# The fiscal notes' headlines (states/tx/fiscal.py, 2026-12-03): off until 20 notes from the first GitHub run are read
+# against the LBB's own text (notes/todo.md); the links show meanwhile.
+FISCAL_HEADLINES = False

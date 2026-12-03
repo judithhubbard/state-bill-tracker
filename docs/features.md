@@ -432,6 +432,20 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   note names the houses in the order they passed it, and a `oneBill` state's as one bill ("The House passed the budget
   bill on Apr 9 and the Senate on Jun 11.": Ohio, Hawaii). Not yet: Utah's and Texas's fiscal
   notes (amounts) and Texas's Article IX contingency riders (notes/todo.md).
+- **Fiscal notes (2026-12-03, the owner approved them after a mock; live; notes/fiscal-notes-survey.md):** a "What it
+  costs" box under "What it does" (tracker.html's `fiscalNote()`): the note's headline where it states one plainly ("No
+  cost to the state", "Costs the state's general fund about $50,000 once, in FY2027", with its version and a tip), then
+  who wrote it and the link ("Legislative Fiscal Office · Fiscal note ›"; "Cost estimate ›" for CBO, "Staff analysis ›"
+  for Florida, "Fiscal impact statement ›" for Virginia). Each state's states/<st>/fiscal.py `notes(session)` gives
+  {bill: {u, by, c, v, t, k}} (shared wording and the GitHub reader `read_pdfs()`: states/fiscal_common.py); build_data.py
+  puts it in moneyFacts.bills[index].fn on every session's page (the shards; a past session's "more" file), never the
+  list part. Headlines: OR and WY and NM from data in hand; UT, VA (fis.py), NC, MO, LA and TX from the notes read once
+  each on GitHub by the state's fetch.py (each `fiscal.main()`, the site's crawl delay apart; data/<st>/.../
+  fiscalnotes.json). Texas's are held back by its profile.py's `FISCAL_HEADLINES = False` until 20 from the first run
+  are read (`python3 states/tx/fiscal.py --check <folder>`, notes/todo.md). FL and US are links only. Utah's money step:
+  `fn.big` (a cost of $20,000 or more to the General, Income Tax and Uniform School Funds) gives moneyAhead() a line
+  before the bill is held (what the rule allows, not a prediction). test/data_check.py's `check_fiscal()`: each
+  session's coverage (LOOK) and the headlines' words (FAIL).
 - **Acting on omnibus bills (2026-11-30, the owner):** where bills become law inside a committee's omnibus bill, the panel
   says so and asks for it, for both sides. Measured from laws only (build_data.py's `omnibus_comms()`, in the stats part as
   `insights.omnibus`): a committee counts when 5 or more bills waiting in it became law inside a law that went through it in

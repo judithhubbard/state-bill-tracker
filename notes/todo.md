@@ -97,8 +97,9 @@ Each item says what's left, who it waits on, and when to look again. Detail live
    California switches December 7 (in progress: states/ca and seated.merge()'s same-surname fix).
 3. **"Waiting on money" lines for Oregon, Nebraska, Utah and Texas:** built 2026-12-02 (docs/features.md, each NOTES.md
    "The money step"). Left: (a) Oregon's contacts: contacts.py now names each house's Ways and Means co-chair; check the
-   chair rows after the next download run; (b) Utah's fiscal notes' amounts (le.utah.gov/lfa allowed by robots.txt), so a
-   bill gets the line before it's held; (c) Texas's LBB fiscal notes and the General Appropriations Act's Article IX
+   chair rows after the next download run; (b) Utah's fiscal notes' amounts: built in the fiscal-notes mock (2026-12-03,
+   states/ut/fiscal.py, pf.utleg.gov; moneyAhead()'s line before a bill is held); (c) Texas's LBB fiscal notes (read on
+   GitHub by states/tx/fiscal.py since 2026-12-03) and the General Appropriations Act's Article IX
    contingency sections ("due to enactment of SB 14"), read by a download run (the FTP and capitol.texas.gov don't answer
    the owner's computer; house.texas.gov's robots.txt bars Claude's crawlers): then a Washington-style "the House's budget
    includes money for it" line; (d) in January, read the lines on a few live bills in each state.
@@ -182,8 +183,9 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     2026-12-03).** Done: testimony/comment links (12 states), phone scripts, "What changed" (NY). Left, ranked by value ((a) and (b) started 2026-12-03, the owner's yes):
     (a) **Hearing video links and calendar files:** most legislatures publish a livestream or archive link per meeting
     (read per state like agendas); an .ics file per hearing, per watchlist and per committee from the agenda data
-    (easy). (b) **Fiscal notes:** link each bill's fiscal note (or quote its headline cost) where the state publishes
-    them (TX, OR, WA, CO, NE, UT, and others). (c) **Email or text alerts for one bill** ("tell me when SB 12 moves"),
+    (easy). (b) **Fiscal notes:** live 2026-12-03 (the owner approved after the mock; TX, OR, UT, WY, NM, VA, NC, MO, LA
+    with headlines, Texas's held to links until checked; FL, US links; notes/fiscal-notes-survey.md). Left: the survey's
+    "Next" list (WA, MI, SC, ND, DE, NV, AK, MD). (c) **Email or text alerts for one bill** ("tell me when SB 12 moves"),
     as legislatures (Texas's MyTLO, nysenate.gov's My Bills), Congress.gov and GovTrack offer: the owner, 2026-12-03: "I do want them in
     the future, but it is a bigger discussion - not just one bill - and we'll need to think carefully about design and
     how to host." Prepare options for that discussion; don't build yet. (d) **"What changed" beyond New York:** California next (its versions are in
@@ -229,6 +231,16 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   Questions 1-3 as "2026:HB604", "2026:SB933", "2026:HB2100" in states/md/ballot_results.json. Tennessee: the
   State Election Commission's certification (December; sos.tn.gov refuses automated reading, so read it by hand or
   find another official copy): "2025:SJR1", "2025:SJR9", "2025:SJR25" (states/md/NOTES.md, states/tn/NOTES.md).
+- **Texas's fiscal note headlines (built 2026-12-03, held back):** after the branch is merged and Texas's download job has
+  run once (states/tx/fiscal.py reads 6 minutes of notes a run into data/tx/89R/fiscalnotes.json), read 20 against the
+  notes themselves:
+  `gh workflow run copy-data.yml -f state=tx`, then `gh run download <run id> -n data-tx -D /tmp/data-tx`, then
+  `python3 states/tx/fiscal.py --check /tmp/data-tx/89R 20` (the folder holding billhistory/ and fiscalnotes.json,
+  wherever the artifact unpacks it; each line: the headline, the words it was read
+  from, the note's address on capitol.texas.gov: open it in a browser and compare). If all 20 are right, set
+  `FISCAL_HEADLINES = True` in states/tx/profile.py (until then Texas shows the links only). Also look at Utah's, NC's,
+  MO's, LA's and VA's first headlines on a few live bills (their notes are read on GitHub too; the rules were checked on
+  samples: notes/fiscal-notes-survey.md).
 - **DC's committee votes (built 2026-12-02, states/dc/reports.py; not yet on main when written):** after the branch is
   merged and a few download runs have read the reports (about 6 minutes a run, newest first; a few hundred reports a
   period), run `PYTHONPATH=. python3 states/dc/convert.py` on a copy of the job's data and read the "reports' votes" counts: reports

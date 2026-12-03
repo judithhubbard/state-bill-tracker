@@ -2982,7 +2982,7 @@ def split_payload(data, current=True, hooks=None):
         # A past session's page, rarely visited, has no shards: its parts and every bill's details (without the titles,
         # histories and ROW_COLS, which the rows part has) are one file, "more", and "bundle" names the parts in it.
         lite = lambda j, f: [j, num(j), None, None, cols[1][j], cols[19][j], _map_votes(cols[22][j], f), cols[26][j],
-                             _map_veto(cols[28][j], f), cos(j, f), None]
+                             _map_veto(cols[28][j], f), cos(j, f), None] + ([money[str(j)]] if str(j) in money else [])
         shard, strings = _own_strings(T, lambda f: {"b": [lite(j, f) for j in range(n)], "x": []})
         shard["strings"] = strings
         inside = {k: parts.pop(k) for k in ("stats", "net", "towns") if k in parts}
@@ -3610,6 +3610,19 @@ def compute(prev=None):
         ballots = {**{r["vers"][0]["p"]: ballot_of(r, {}) for r in recs if r.get("offBallot")}, **ballots}
         if ballots:
             data["ballots"] = ballots
+        # Each bill's official fiscal note, where the state publishes them (states/<st>/fiscal.py's notes(session):
+        # {bill number: {"u": address, "by": who wrote it, "c": its headline or "", "v": which version, "t": a tip}};
+        # 2026-12-03, notes/fiscal-notes-survey.md), on every session's page. Only an opened bill reads it: in its shard
+        # with the money facts (moneyOf(b).fn, tracker.html's fiscalNote()); a past session's in its "more" file.
+        fiscal_notes = {}
+        if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "states", STATE, "fiscal.py")):
+            fn = importlib.import_module(f"states.{STATE}.fiscal").notes(session)
+            for i, r in enumerate(recs):
+                f = next((fn[n] for n in r["nums"] if n in fn), None)
+                if f:
+                    fiscal_notes[str(i)] = f
+            print(f"   fiscal notes: {len(fiscal_notes)} bills, {sum(1 for f in fiscal_notes.values() if f.get('c'))} with a headline",
+                  file=sys.stderr)
         if session < current:
             # Current legislators, so a past session opened for one of them can show their profile card.
             data["peopleNow"] = people_now()
@@ -3626,6 +3639,9 @@ def compute(prev=None):
                 # part, which an opened bill's odds line reads.
                 if "route" in data["moneyFacts"]:
                     data["moneyRoute"] = data["moneyFacts"].pop("route")
+        for k, f in fiscal_notes.items():
+            data.setdefault("moneyFacts", {}).setdefault("bills", {}).setdefault(k, {})["fn"] = f
+        if session == current:
             # Committees' own codes, by the name agendas give them ("House Judiciary": "HJUD"), where a state's testimony
             # form is addressed by one (Oregon, Virginia's House: the profile's testify.url(), tracker.html's testifyRow()).
             if hasattr(C, "testimony_codes"):

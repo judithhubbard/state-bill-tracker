@@ -148,6 +148,47 @@ def check_places(state, P, loaded):
                 f"{f'; e.g. {ex}' if ex else ''}")
 
 
+# A fiscal note's headline in the panel's words (states/fiscal_common.py): one short line, a figure only with "about",
+# never "$0" (no cost has its own words).
+FISCAL_LINE = re.compile(r"(?:No (?:significant |net )?(?:cost|effect)|Minimal cost|Its cost|Its costs|Costs|Saves|Adds|Raises|"
+                         r"Lowers|Appropriates)\b[^$]*(?:about \$[\d,.]+(?: million| billion)?\b.*)?")
+
+
+def check_fiscal(state, loaded):
+    """Fiscal notes (states/<st>/fiscal.py, 2026-12-03, notes/fiscal-notes-survey.md): LOOK, each session's bills with a
+    linked note and with a headline; FAIL when the newest session with 200 bills or more links none though an earlier
+    one linked 5% or more (a reader stopped finding them), when a headline isn't in the panel's words, or when a note's
+    address isn't https."""
+    if not os.path.exists(os.path.join(HERE, "states", state, "fiscal.py")):
+        return
+    F = importlib.import_module(f"states.{state}.fiscal")
+    share = {}
+    for s, recs in sorted(loaded.items()):
+        try:
+            fn = F.notes(s)
+        except Exception as e:  # noqa: BLE001
+            say(state, "FAIL", f"{s}: fiscal notes: notes() failed ({type(e).__name__}: {e})")
+            continue
+        mine = [next((fn[n] for n in r["nums"] if n in fn), None) for r in recs]
+        linked = [f for f in mine if f]
+        heads = [f["c"] for f in linked if f.get("c")]
+        share[s] = (len(linked) / max(1, len(recs)), len(recs))
+        say(state, "LOOK", f"{s}: fiscal notes: {len(linked)} of {len(recs)} bills linked ({100 * share[s][0]:.0f}%), "
+                           f"{len(heads)} with a headline")
+        odd = sorted({c for c in heads if not FISCAL_LINE.fullmatch(c) or "$0" in c or len(c) > 110})
+        if odd:
+            say(state, "FAIL", f"{s}: fiscal notes: {len(odd)} headlines not in the panel's words, e.g. {odd[:3]}")
+        bad = [f["u"] for f in linked if not str(f.get("u", "")).startswith("https://")]
+        if bad:
+            say(state, "FAIL", f"{s}: fiscal notes: {len(bad)} addresses not https, e.g. {bad[:2]}")
+    if share:
+        last = max(share)
+        # (Not a session still to begin: Virginia's prefiled 2027 bills had no statement yet in December, the DPB writing
+        # them 1-8 weeks after a bill is filed.)
+        if last <= date.today().year and share[last][1] >= 200 and share[last][0] == 0 and any(v[0] >= 0.05 for k, v in share.items() if k != last):
+            say(state, "FAIL", f"{last}: fiscal notes: none linked, though earlier sessions had them (a reader stopped finding them?)")
+
+
 def check(state):
     P = importlib.import_module(f"states.{state}.profile")
     C = importlib.import_module(f"states.{state}.convert")
@@ -172,6 +213,7 @@ def check(state):
         s = max(loaded)
         for level, msg in importlib.import_module(f"states.{state}.law_refs").checks(loaded[s]):
             say(state, level, f"{s}: {msg}")
+    check_fiscal(state, loaded)
     # A converter's own checks of its sources (Arizona: apps.azleg.gov's codes, and its stages beside Open States').
     for level, msg in (getattr(C, "source_checks", None) or (lambda _: []))(loaded):
         say(state, level, msg)
