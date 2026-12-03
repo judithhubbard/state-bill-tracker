@@ -337,6 +337,14 @@ def comm_name(c):
     return c
 
 
+# The committees that weigh bills' cost (2026-12-02, notes/fiscal-signals-survey.md): the Senate's Appropriations
+# Committee and its subcommittees ("Appropriations Committee on Health and Human Services", here "Health and Human
+# Services Appropriations"), its Fiscal Policy Committee, and the House's Budget Committee and budget subcommittees
+# ("Health Care Budget"). (The House's Ways and Means Committee is its tax committee.)
+def is_money_comm(c):
+    return bool(re.search(r"(?:^|\s)(?:Appropriations|Budget)$|^Fiscal Policy$", c or ""))
+
+
 def bill_ref(s):
     """"CS/CS/SB 1346" -> "SB1346"."""
     m = re.search(r"(?:^|[/\s])(HB|SB|HJR|SJR|H|S)\s*(\d+)", s or "")
@@ -523,6 +531,7 @@ def record(session, b, parties):
     where, place, comm = origin, "desk", None
     queue = {"S": [], "H": []}
     refs, first_ref = [], None
+    named = {}  # house -> [money committee, the day a referral named it behind another] (rec["moneyRef"])
     reported = set()  # (house, committee)
     defeated_first = False
     enrolled = sent = law = vetoed = items = to_sos = False
@@ -587,6 +596,10 @@ def record(session, b, parties):
                 refs.append((hh, c))
                 if first_ref is None and hh == origin:
                     first_ref = c
+            # A money committee named behind a policy one (the Senate's one line, the House's lines of one day).
+            mc = next((c for c in queue[hh][1:] if is_money_comm(c)), None)
+            if mc and hh not in named and queue[hh] and not is_money_comm(queue[hh][0]):
+                named[hh] = [mc, d]
             if not same_day or t.startswith("Recommitted"):
                 comm, place, where = cs[0], "committee", hh
                 steps.append((d, hh, f"REFERRED TO {cs[0].upper()}", "ref"))
@@ -986,6 +999,11 @@ def record(session, b, parties):
     }
     if stage == 5 and not rec["keyDates"][5]:
         rec["keyDates"][5] = rec["last"]
+    # Each house's money committee named at referral behind a policy committee: [house, committee, day, reached it
+    # (reported by it, or now in it), still on the list] (states/fl/money.py).
+    now_in = {(s[1], s[2][len("Now in the "):-len(" Committee")]) for s in steps if s[2].startswith("Now in the ")}
+    rec["moneyRef"] = [[h_, c, d_, (h_, c) in reported or (h_, c) in now_in or (comm_now == c and where == h_), c in queue[h_]]
+                       for h_, (c, d_) in named.items()]
     return rec, what_it_does(session, b, desc)
 
 

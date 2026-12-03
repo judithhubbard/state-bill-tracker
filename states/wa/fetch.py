@@ -319,6 +319,12 @@ if __name__ == "__main__":
         vetoes.fetch()
     except Exception as e:  # noqa: BLE001  (never holds the run back)
         print(f"veto messages: failed ({type(e).__name__}: {e})")
+    from states.wa import budget  # the operating budgets' provisos naming bills (each PDF once; states/wa/budget.py)
+    try:
+        for y in sorted(budget.DOCS):
+            budget.provisos(y)
+    except Exception as e:  # noqa: BLE001  (never holds the run back)
+        print(f"budget provisos: failed ({type(e).__name__}: {e})")
     from states.wa import contacts  # the legislator list and committee pages, with the member list just downloaded
     contacts.main(CURRENT)
     from states.wa import texts, billtext  # "What it does": the current biennium's bill reports
