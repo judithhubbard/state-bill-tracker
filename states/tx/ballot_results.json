@@ -17,6 +17,13 @@
   "source": "https://www.tlc.texas.gov/docs/amendments/Constamend1876.pdf",
   "note": "Proposition 5 (2021), Judicial Conduct Commission powers over judicial candidates: approved (the governor's canvass; the Texas Legislative Council's Amendments to the Texas Constitution Since 1876, May 2026). No yes % entered: the Council's figure, about 59.2%, is from unofficial returns, and the Secretary of State's certified counts weren't read (its results sites bar automated readers)"
  },
+ "2021:HJR99": {
+  "election": "2021-11-02",
+  "result": "approved",
+  "challenge": "the result challenged in court",
+  "source": "https://www.tlc.texas.gov/docs/amendments/Constamend1876.pdf",
+  "note": "Proposition 2 (2021), county infrastructure bonds in blighted areas: approved (the Texas Legislative Council's Amendments to the Texas Constitution Since 1876; about 63% yes, unofficial, not entered). Challenged over its ballot language in Travis County district court by TURF, Grassroots America and True Texas Project; the Seventh Court of Appeals let the case go on (January 26, 2024); on July 10, 2026 Judge Soifer declared the result void, per news only (Texas Scorecard, https://texasscorecard.com/state/judge-voids-misleading-2021-ballot-measure-that-expanded-county-debt-powers/): no court record read, appeal unknown"
+ },
  "2021:SJR19": {
   "election": "2021-11-02",
   "result": "approved",
@@ -191,6 +198,13 @@
   "result": "approved",
   "source": "https://www.tlc.texas.gov/docs/amendments/Constamend1876.pdf",
   "note": "Proposition 12 (2025), State Commission on Judicial Conduct's membership and powers: approved (the governor's canvass; the Texas Legislative Council's Amendments to the Texas Constitution Since 1876, May 2026). No yes % entered: the Council's figure, about 61.9%, is from unofficial returns, and the Secretary of State's certified counts weren't read (its results sites bar automated readers)"
+ },
+ "2025:SJR3": {
+  "election": "2025-11-04",
+  "result": "approved",
+  "challenge": "certification challenged in court",
+  "source": "https://www.texastribune.org/2026/11/17/texas-dementia-alzheimers-research-fund-dprit/",
+  "note": "Proposition 14 (2025), the Dementia Prevention and Research Institute: approved (about 68.6% yes, the Secretary of State's unofficial returns; not entered). Election contest Huggins et al. v. Nelson (filed November 13, 2025; petition https://www.texaspolicyresearch.com/wp-content/uploads/2025/11/huggins-et-al-v-nelson-original-election-contest-service-copy-no-exhs.pdf); the governor's canvass of November 19, 2025 has no effect while it's pending; dismissed for lack of standing February 4, 2026, appealed to the Fifteenth Court of Appeals, still pending November 17, 2026 (Texas Tribune). Replace the source with the canvass or the court's docket when read"
  },
  "2025:SJR34": {
   "election": "2025-11-04",

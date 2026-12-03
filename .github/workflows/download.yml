@@ -34,6 +34,10 @@ on:
         description: "Which lane: quick, slow or all (only used when states is 'all')"
         type: string
         default: "all"
+      artifact:
+        description: "A run from a branch only: files to keep as the run's artifact (a path or glob), to test a reader with"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -207,6 +211,8 @@ jobs:
           GA_RELAY_KEY: ${{ secrets.GA_RELAY_KEY }}
           # Scripts that read it stop on their own 5 minutes before the step's limit, with a summary.
           FETCH_MINUTES: ${{ matrix.minutes }}
+          # A run from a branch (testing a downloader): a script may keep what it read for a look (states/tx/minutes.py).
+          BRANCH_RUN: ${{ github.ref != 'refs/heads/main' && '1' || '' }}
         run: ${{ matrix.run }}
       # Legislators' photos where the state's own files have none (photos.py: Open States' people file, or Congress's
       # unitedstates/images, downloaded again weekly). The matching takes a second; once a week each photo's address is
@@ -253,13 +259,22 @@ jobs:
           key: ${{ matrix.key }}-${{ github.run_id }}
       # Only the newest copy is ever restored: the older ones (all but the one before this) are deleted, so they don't
       # fill the repository's 10 GB of caches and push other states' copies out.
+      # (Never from a branch: its copy is the branch's own, and pruning there would delete main's copies.)
       - name: Drop older copies
-        if: always() && steps.changed.outputs.any == 'yes'
+        if: always() && steps.changed.outputs.any == 'yes' && github.ref == 'refs/heads/main'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: python3 tools/prune_caches.py "${{ matrix.key }}-" "${{ matrix.key }}-${{ github.run_id }}"
+      - name: Keep the files asked for (a run from a branch)
+        if: always() && inputs.artifact != '' && github.ref != 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: files-${{ matrix.key }}
+          path: ${{ inputs.artifact }}
+          if-no-files-found: warn
+          retention-days: 3
 
   # Publish as soon as the downloads are done, not when the run ends: the "next" job below keeps the run open until two
   # hours after it began, and a publish triggered by the run's end waited for that. Not after the slow lane (its data goes

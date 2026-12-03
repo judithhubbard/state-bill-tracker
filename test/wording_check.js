@@ -190,8 +190,43 @@ if (S.amendments) {
     let line = "";
     try { line = BF.ballotLine({ ...b, dates: d, ballotResult: undefined }); } catch (e) { continue; }
     const y = (line.match(/\b(\d{4})\b/) || [])[1];
+    // (2026-12-02: the month too, where the line names one: North Dakota's SCR 4007 of 2025 went to the June 2026
+    // primary, the rule says November.)
+    const mo = (line.match(/\b(January|February|March|April|May|June|July|August|September|October|November|December) \d{4}/) || [])[1];
+    const voted = new Date(`${b.resultDay}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", timeZone: "UTC" });
     if (y && y !== b.resultDay.slice(0, 4)) off.push(`${b.n[0]} (rule ${y}, voted ${b.resultDay.slice(0, 4)})`);
+    else if (y && mo && mo !== voted) off.push(`${b.n[0]} (rule ${mo} ${y}, voted ${voted} ${b.resultDay.slice(0, 4)})`);
   }
-  if (off.length) looks.push(`${s}: ${off.length} amendments whose election year the rule predicts wrongly (the entered result's date is what's shown): ${off.slice(0, 6).join(", ")}`);
+  if (off.length) looks.push(`${s}: ${off.length} amendments whose election the rule predicts wrongly (the entered result's date is what's shown): ${off.slice(0, 6).join(", ")}`);
+}
+// P. (2026-12-02) Amendments and measures shown as sent to the voters, with no result or correction entered
+// (states/<st>/ballot_results.json) and an election more than 60 days past: LOOK, the list of what still needs a result,
+// or a correction where it never reached the ballot (taken off by a court, withdrawn, or not an amendment at all: the
+// 2026-12-02 audit found NC's 2023 Appropriations Act and OK's Article V resolution shown as amendments). The election's
+// day is the line's month (the first Tuesday after the first Monday for November), or unknown where the state's line
+// names none ("the statewide election it names").
+{
+  const BF = BillFacts.make(S, { WR: { floorVotesOver: () => true, lastYear: (x) => x }, facts: () => ({ session: s, current: !!input.current }), today: () => todayIso, fmtDate: (d) => d });
+  const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const due = [];
+  for (const b of bills.filter((x) => x.stage === 3 && (BF.isAmendment(x) || BF.toVoters(x)))) {
+    if (b.ballotResult && b.ballotResult[0] !== "scheduled") continue;
+    if (BF.isAmendment(b) && !BF.secondPassage(b)) continue;
+    const d = { ...b.dates, passS: (b.dates.passSAll || []).slice(-1)[0], passA: (b.dates.passAAll || []).slice(-1)[0] };
+    let line = "";
+    try { line = BF.ballotLine({ ...b, dates: d }); } catch (e) { continue; }
+    if (!/^It went to the voters/.test(line)) continue;
+    const m = line.match(new RegExp(`(${MONTHS.join("|")}) (\\d{4})`));
+    let day = "";
+    if (m) {
+      const mo = MONTHS.indexOf(m[1]);
+      const first = new Date(Date.UTC(+m[2], mo, 1));
+      day = mo === 10 ? new Date(Date.UTC(+m[2], 10, 2 + ((8 - first.getUTCDay()) % 7))).toISOString().slice(0, 10)
+        : new Date(Date.UTC(+m[2], mo + 1, 0)).toISOString().slice(0, 10);
+    }
+    const late = day ? (Date.parse(todayIso) - Date.parse(day)) / 864e5 > 60 : true;
+    if (late) due.push(`${b.n[0]} (${day ? m[0] : "election not named"})`);
+  }
+  if (due.length) looks.push(`${s}: ${due.length} amendments or measures shown as sent to the voters, no result or correction entered, election over 60 days past (states/<st>/ballot_results.json): ${due.slice(0, 8).join(", ")}${due.length > 8 ? ", ..." : ""}`);
 }
 console.log(JSON.stringify({ fails, looks }));

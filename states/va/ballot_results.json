@@ -1,3 +1,16 @@
 {
- "2024:HJ45": {"election": "2024-11-05", "result": "approved", "yes": 93.03, "source": "https://ballotpedia.org/Virginia_Property_Tax_Exemption_for_Veterans_and_Surviving_Spouses_Amendment_(2024)", "note": "the 2024 amendment (with SJ 3)"}
+ "2024:HJ45": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 93.03,
+  "source": "https://ballotpedia.org/Virginia_Property_Tax_Exemption_for_Veterans_and_Surviving_Spouses_Amendment_(2024)",
+  "note": "the 2024 amendment (with SJ 3)"
+ },
+ "2026:HJ4": {
+  "result": "removed",
+  "date": "2026-05-08",
+  "words": "Voided by the Supreme Court of Virginia (May 2026) after the April 21, 2026 special election",
+  "source": "https://www.elections.virginia.gov/results/",
+  "note": "Redistricting amendment: on the April 21, 2026 special election ballot (unofficial: yes 1,575,367, no 1,486,451); McDougle v. Scott, Record No. 260127: on May 8, 2026 the Supreme Court of Virginia (4-3) held the results void, as no general election came between the General Assembly's two votes. The Department of Elections: the court 'voided the April 21, 2026 Redistricting Referendum Special Election'; its results 'will remain unofficial' (opinion: https://statecourtreport.org/sites/default/files/2026-05/supreme_court_of_virginia-opinion.pdf)"
+ }
 }

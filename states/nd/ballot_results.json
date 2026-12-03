@@ -33,5 +33,11 @@
   "yes": 66.42,
   "source": "https://resultsnd.sos.nd.gov/",
   "note": "Constitutional Measure 1 (June 2026 primary), a single subject for each proposed constitutional amendment: yes 77,141, no 38,995 (the Secretary of State's official results; certified by the State Canvassing Board on June 24, 2026)"
+ },
+ "2025:SCR4008": {
+  "result": "removed",
+  "date": "2026-06-25",
+  "source": "https://portal-api.ctrack.ndcourts.gov/courts/68f021c4-6a44-4735-9a76-5360b2e8af13/cms/case/fc415758-6938-4ebf-91d8-7355ec29661c/docketentrydocuments/c18a822a-c74c-45cb-975b-9254304500e8",
+  "note": "Legislative term limits: kept off the November 2026 ballot by the North Dakota Supreme Court, Bjerke & Larsen v. North Dakota Legislative Assembly and Secretary of State Howe, 2026 ND 118 (No. 20260027), June 25, 2026: Article XV, section 4 reserves the power to change term limits to the people, so the Legislative Assembly couldn't propose it"
  }
 }

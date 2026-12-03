@@ -216,3 +216,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   governor's site blocks automated readers, the legacy LIS doesn't post those sessions, and the new LIS's documents are
   found only through its API, whose key is for personal use. Asking DLAS or the Clerks for the veto documents' list, or a
   key whose terms fit, is the owner's call.
+
+## Amendments shown as going to the voters (2026-12-02 audit)
+
+- HJ 4 of 2026 (redistricting) went to the April 21, 2026 special election, and the Supreme Court of Virginia voided the
+  result on May 8, 2026 (McDougle v. Scott): ballot_results.json's "removed" entry with its own words.

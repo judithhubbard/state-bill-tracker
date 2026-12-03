@@ -92,6 +92,14 @@ def narrow_kind(title):
 
 
 # Governors and the day each took office (the first Monday of January after the election).
+# Short titles a strike-everything amendment replaced where the source still has the old one (2026-12-02): Open States'
+# records of 2023-24 keep a resolution's first short title, while apps.azleg.gov's NOWTitle (2025 on) follows the
+# rewrite. SCR 1040 of 2024 began as "permanent school fund; distribution; uses" and went to the voters as Proposition 138,
+# "tipped workers; wages" (the Legislative Council's analysis, https://azleg.gov/alispdfs/Council/2024BallotMeasures/
+# adopted%20analysis%20Proposition%20138%20SCR1040%20-%202024.pdf; its official title: "relating to wages"). Only
+# SCR 1040 among 2023-24's amendments that reached the voters: the others' titles match their propositions.
+TITLE_FIX = {(2024, "SCR1040"): "tipped workers; wages"}
+
 GOVERNORS = [("Ducey", "2015-01-05"), ("Hobbs", "2023-01-02")]
 GOV_SINCE = GOVERNORS[-1][1]
 

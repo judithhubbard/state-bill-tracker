@@ -24,7 +24,10 @@ printing an RS, rules, appointments or minutes):
   (amended on the floor), "... to the Consent Calendar", "... without (or with no) recommendation" (the bill goes on);
 - against it: "HOLD H 7 in committee", "hold ... for time certain", "do not pass", "file in committee", "lay ... on the
   table", "return to the sponsor": a vote on one is turned round (yeas against the bill as noes), and kept only when it
-  carried; a substitute motion that failed is left out too (the vote that follows decides).
+  carried; a substitute motion that failed is left out too (the vote that follows decides), and so is a failed motion
+  for the bill that a later motion for it then carried (SLGT, March 10, 2026: "send S 1352 to the floor with a do pass
+  recommendation" failed 4-5 on a roll call, then "send S 1352 to the 14th Order" passed by voice vote; the committee
+  reported the bill, so the failed roll call isn't its decision).
 The bill is the one the motion names, else the item's (its label); a motion naming the item's digits in another order is
 the minutes' slip ("H 572" in the item H 752): the item's.
 The result (vote[7]) is the minutes' "carried"/"failed", not the count. A vote keeps its names only when each is matched
@@ -179,7 +182,7 @@ def committee_votes(text, members, house=None, find=None):
 
     for day, lines in meetings(text):
         for bill, t in items(lines):
-            motions = []
+            motions, mine = [], []
             evs = list(EVENT.finditer(t))
             for e_i, ev in enumerate(evs):
                 if ev.group("motion"):
@@ -207,6 +210,7 @@ def committee_votes(text, members, house=None, find=None):
                     pick = next((x for x in reversed(motions) if not x["voted"]), None)
                     if pick:
                         pick["voted"] = True
+                        pick["carried"] = not re.search(r"fail\w*\W+(?:\w+\W+){0,2}$", t[max(0, ev.start() - 40):ev.start()], re.I)
                     continue
                 prev_end = evs[e_i - 1].end() if e_i else 0
                 nxt = evs[e_i + 1].start() if e_i + 1 < len(evs) else len(t)
@@ -224,6 +228,7 @@ def committee_votes(text, members, house=None, find=None):
                         pick = next((x for x in reversed(motions) if not x["voted"]), None)
                         if pick:
                             pick["voted"] = True
+                            pick["carried"] = ev.group("sr").lower() != "failed"
                         continue
                     which, carried = (ev.group("sw") or "").lower(), ev.group("sr").lower() != "failed"
                     ys, ns, ab = got
@@ -241,7 +246,7 @@ def committee_votes(text, members, house=None, find=None):
                 if not pick or not pick["bill"] or not pick["side"]:
                     STATS["recorded votes not on a bill's own question"] += 1
                     continue
-                pick["voted"] = True
+                pick["voted"], pick["carried"] = True, carried
                 if not carried and (pick["side"] == "against" or pick["kind"] != "orig"):
                     STATS["failed substitute motions, or motions against a bill (left out)"] += 1
                     continue
@@ -263,7 +268,14 @@ def committee_votes(text, members, house=None, find=None):
                     ayes, nays = nays, ayes
                 result = "P" if pick["side"] == "for" and carried else "F"
                 STATS["votes named" if listed is not None else "votes (tally only)"] += 1
-                out.append((pick["bill"], day, ayes, nays, result, listed))
+                mine.append((pick, (pick["bill"], day, ayes, nays, result, listed)))
+            for i, (m, vote) in enumerate(mine):
+                if vote[4] == "F" and m["side"] == "for" and any(
+                        x is not m and x["bill"] == m["bill"] and x["side"] == "for" and x.get("carried")
+                        for x in motions[motions.index(m) + 1:]):
+                    STATS["failed motions for a bill that a later motion for it carried (left out)"] += 1
+                    continue
+                out.append(vote)
     return out
 
 

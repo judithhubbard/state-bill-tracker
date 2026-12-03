@@ -4,6 +4,11 @@ One list of open work. Dated chores for January 2027 are in the january-2027-che
 in docs/hosting.md's launch checklist.
 
 ## Open now (updated 2026-12-02; newest first; finished items move to "Done recently" below)
+- **North Dakota's sitting legislators (2026-12-02).** Terms ended 2026-11-30 and 27 members of the 69th assembly left
+  (contacts.py marks them `left`; states/nd/NOTES.md); their seats' new members (sitting since December 1) are listed
+  on ndlegis.gov's /assembly/70-2027/regular/members/house and /senate pages, not yet in the API. "Find your
+  legislators" still names the 69th assembly's members until the 70th's contacts are read (from those pages, or
+  the API once it lists the 70th assembly).
 - **The plan, in order (the owner, 2026-12-01).** Built from the coverage chart (claude.ai/artifact/2zaBRMjgXLDch13k6ghsWR,
   remeasured 2026-12-01) but weighted by how many people a gap affects (population), how much it matters during a session,
   when it matters, and whether it can be done well; not every chart cell is equal. Visitor counts were too thin to use

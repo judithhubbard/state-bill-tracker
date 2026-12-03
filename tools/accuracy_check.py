@@ -270,9 +270,19 @@ def check_state(st, sessions, stars, args):
                 theirs_all = mod.bulk(session, ctx) or {}
             except Exception as e:
                 theirs_all, _ = {}, ctx.notes.append(f"bulk(): {type(e).__name__}: {str(e)[:100]}")
+            # Identical House and Senate bills our record joins (VT's H772 and S309, states/twins.py) are one record,
+            # as far along as the further of the two: compare it with that one, not with each (2026-12-02: S309, still
+            # in committee, read as "different" from H772, which passed the House).
+            pick_of = {}
+            for k, t in theirs_all.items():
+                lead = ours.lead(k)
+                if lead:
+                    best = pick_of.get(lead)
+                    if best is None or (t.get("stage", 0), t.get("last") or "") > (theirs_all[best].get("stage", 0), theirs_all[best].get("last") or ""):
+                        pick_of[lead] = k
             for num, why in [(k, "all") for k in theirs_all]:
                 lead = ours.lead(num)
-                if not lead:
+                if not lead or pick_of.get(lead) != num:
                     # (A bulk list holds records the converter leaves out by design: resolutions, papers with no LD;
                     # lost bills are the bill-count checks' to find: check_site.py, openstates_check.py.)
                     continue
