@@ -301,6 +301,13 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   § 3221 is the catch-all for group policies: 165 bills); "Similar bills" already finds related bills by what they say.
   Parked: finding bills by typing a law section into New York's search ("Tax Law 606"), notes/statute-links.md section 5.
 
+- **First steps for visitors (2026-12-03; GoatCounter, last 30 days):** about 480 visits; almost every visitor-day had no
+  starred bills (watchlist/<st>/none: NY 25, the front page 18, US 5 ...; one visitor-day with 1-5 bills), no stars, no
+  drafts sent or copied recorded. Visitors browse but almost nobody acts yet. A design question for the owner when she's
+  ready, not urgent: what a first-time visitor sees and whether the first step (star a bill, find your legislators,
+  write to someone) is obvious enough. Look again with real traffic (with February's re-weighting of the plan);
+  `python3 tools/goatcounter.py --days 30` prints the counts.
+
 ### Waiting on a date
 - **About 2026-12-08: Maryland's and Tennessee's November 2026 amendments, certified.** Maryland: the State Board of
   Canvassers certifies within 35 days (elections.maryland.gov's results pages read "Unofficial" until then): enter
