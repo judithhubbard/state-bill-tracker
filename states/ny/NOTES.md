@@ -245,3 +245,22 @@ VERSION" section; 402 (11.4% of amended bills; S 85, A 317) say something there 
 and an empty section left out by memo_change()). Those words lead the fold's list. On a sample of 20 bills the rest's
 lists were: every line from the rules 5, rules and "Section N changed (...)" 14, only "Section N changed" 1; the
 download's log prints the counts for every bill ("top list from: ...").
+
+## The law sections a bill changes (2026-12-03)
+
+The bill panel's "Laws it changes" (docs/features.md; measurements and the hand check in notes/statute-links.md). Source:
+each bill's `lawCode` from the Senate's API ("Amd §§510.10 & 530.20, CP L; add §642-a, Exec L"), read by
+states/ny/law_refs.py: 114 spellings of 101 laws mapped to the Senate's law ids ("Ed L" -> EDN, "CPLR" -> CVP, "RWB L"
+-> PML); location ids in capitals ("7208-a" -> "7208-A"), the constitution's "Art 7 §3" -> "A7S3", CPLR rules "R2219"
+-> "2219"; ranges of new sections, articles, "generally" (many sections); "sub", "¶" and "sub§" are parts of the
+section just named (repealing one changes the section); "Ren §§1320 & 1321 to be §§1321 & 1322" names only the old
+numbers. In 2025-26: 93% of bills have a law code, 89% name a section with a Senate page; the rest name only session
+laws (2.5%), the New York City Administrative Code or Charter (1.2%), or nothing ("Amd Various Laws, generally" on the
+budget bills). A hand check of 20 bills against their text: 20 right.
+
+Headings: states/ny/law_heads.py (fetch.py step 2d, 3 minutes a run) asks for each named law's tree,
+`/api/3/laws/<law id>` (headings, no text; Education Law 850 KB), again after a week; 99.5% of amended or repealed
+sections have one. The rest are mostly sections the trees leave out (printed with a "*", two versions in force: Education
+Law § 3602-ee is at `/api/3/laws/EDN/3602-EE/` but in no tree), asked one at a time. About 15% of the sections unsigned
+bills add have a number an existing section already has (docs/data-traps.md): no heading or link for those until the
+bill is law. test/data_check.py prints the shares (law_refs.py's `checks()`).
