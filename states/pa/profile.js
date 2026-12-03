@@ -158,4 +158,31 @@ const STATE = {
   commNotes: {},
   moneyCommittees: { S: "Appropriations", H: "Appropriations" },
   secondCommittee: "Most bills go to the Appropriations Committee before their final vote.",
+  // The money step's funding asks for a bill that makes an appropriation of its own (tracker.html's fundStep(), 2026-12-03;
+  // states/pa/money.py, states/pa/NOTES.md "The money step"). The governor submits the budget by the first full week in
+  // February, or the first full week in March when a governor has been elected to a first term (71 P.S. § 233): each
+  // address was that week's Tuesday (March 7, 2023; February 6, 2024; February 4, 2025; February 3, 2026). The House and
+  // Senate Appropriations Committees hold hearings on it from late February into March (houseappropriations.com, "Process");
+  // the budget is due by June 30, when the fiscal year starts, and came later each of the last four years (the General
+  // Appropriation bills' histories: DATA.moneyFacts.budget). From December, while the year's budget may still be open
+  // (November 12 in 2025), the next one's asks start only then (`prepFrom`).
+  fundCal: {
+    prepFrom: "12-01",
+    // (Add a year here when a governor is elected to a first term: 2031 if a new governor is elected in 2030.)
+    firstTerm: [2015, 2023],
+    govDue: (y) => {
+      const m = STATE.fundCal.firstTerm.includes(y) ? 2 : 1, t = new Date(y, m, 1);
+      t.setDate(1 + ((8 - t.getDay()) % 7) + 1);
+      return `${y}-${String(m + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+    },
+    govWhen: (y) => fmtDate(STATE.fundCal.govDue(y)).replace(/, \d{4}$/, ""),
+    houses: {
+      note: "The House and Senate Appropriations Committees hold hearings on it from late February into March; the budget bills usually come in April or May.",
+      chair: ["include money for it in the budget", "leave it out of the budget"],
+    },
+    final: (y) => {
+      const past = Object.entries(DATA.moneyFacts?.budget || {}).filter(([k, f]) => +k < y && f.final).slice(-3).map(([, f]) => fmtDate(f.final));
+      return `The two houses and the governor settle the final budget, due by June 30, when the fiscal year starts.${past.length ? ` The last ${past.length > 1 ? `${["", "", "two", "three"][past.length]} passed` : "one passed"} ${past.join("; ")}.` : ""}`;
+    },
+  },
 };

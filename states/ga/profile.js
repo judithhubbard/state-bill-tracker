@@ -176,4 +176,28 @@ const STATE = {
   commNotes: {},
   moneyCommittees: { S: "Appropriations", H: "Appropriations" },
   secondCommittee: "A bill a committee approves goes to the Rules Committee, which decides which bills reach the floor.",
+  // The money step's funding asks for a retirement bill with a cost (tracker.html's fundStep(), 2026-12-03; states/ga/money.py,
+  // states/ga/NOTES.md "The money step"). The governor's budget report comes within five days after the General Assembly
+  // organizes (O.C.G.A. § 45-12-74), with the amended budget and the general budget for the year starting July 1 (the
+  // general budget's introduction is its day: DATA.moneyFacts.budget[y].gov). The House Appropriations Committee writes
+  // the House's version first; the House passes it in early March, the Senate in late March, and a conference committee
+  // settles it in the session's last days (its history).
+  fundCal: {
+    oneBill: true,
+    govDue: (y) => {
+      const d = DATA.moneyFacts?.budget?.[y]?.gov;
+      if (d) return d;
+      const [a, m, dd] = STATE.opens(y).split("-").map(Number), t = new Date(a, m - 1, dd + 5);
+      return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+    },
+    govWhen: (y) => (DATA.moneyFacts?.budget?.[y]?.gov ? fmtDate(DATA.moneyFacts.budget[y].gov).replace(/, \d{4}$/, "") : "within five days of the session's start in January"),
+    houses: {
+      note: "The House Appropriations Committee writes the House's version first; the House usually passes it in early March, then the Senate.",
+      houses: ["H"],
+      reps: ["urge the House to include money for it in its budget", "urge the House to leave it out of its budget"],
+      chair: ["include money for it in the House's budget", "leave it out of the House's budget"],
+      role: () => "Chairs the House Appropriations Committee, which writes the House's version of the budget.",
+    },
+    final: "A conference committee settles the final version in the session's last days.",
+  },
 };

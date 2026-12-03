@@ -415,6 +415,19 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   note names the houses in the order they passed it, and a `oneBill` state's as one bill ("The House passed the budget
   bill on Apr 9 and the Senate on Jun 11.": Ohio, Hawaii). Not yet: Utah's and Texas's fiscal
   notes (amounts) and Texas's Article IX contingency riders (notes/todo.md).
+  **Pennsylvania, Illinois, Georgia (2026-12-03, notes/todo.md item 19(a); each NOTES.md "The money step"):** in each the
+  money committee's referral alone wasn't a sign of cost, so the line says what the records do show. Pennsylvania: nearly
+  every bill goes to Appropriations for a fiscal note before its final vote (House Rule 19(a), Senate Rule 12(p)(1)(ii)):
+  "It's in the House Appropriations Committee for a fiscal note before its final vote ⓘ. Of House bills sent there this way
+  in 2023–24, nearly all then passed the House." with no asks; the asks are for a bill whose official title makes an
+  appropriation of its own ("It makes an appropriation of its own ⓘ."), and the final season lists the last budgets' days
+  (all past June 30). Illinois: an appropriation bill ("$" in its short title): "Of appropriation bills in 2021–24, almost
+  none became law on their own." (the May 31 three-fifths rule in the tip), or a bill in an appropriations committee; for
+  other bills a fiscal note requested ("... requested Mar 12, 2025; none has been filed yet"); the House's ask goes to the
+  Speaker (several appropriations committees). Georgia: the Appropriations Committees take only the budget bills, so the
+  bill's documents: a retirement bill's actuarial investigation ("By law it takes effect only if its cost is funded at the
+  same time", O.C.G.A. § 47-20-50; asks), or its fiscal note, linked (no asks). fundStep()'s new hooks: `final` may be a
+  function of the year, `withinSession` (Illinois: no asks about a budget proposed after the General Assembly ends).
 - **Acting on omnibus bills (2026-11-30, the owner):** where bills become law inside a committee's omnibus bill, the panel
   says so and asks for it, for both sides. Measured from laws only (build_data.py's `omnibus_comms()`, in the stats part as
   `insights.omnibus`): a committee counts when 5 or more bills waiting in it became law inside a law that went through it in

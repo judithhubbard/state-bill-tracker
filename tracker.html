@@ -4004,6 +4004,57 @@ function moneyAhead(b, inComm) {
       likely = true;
       lines.push(`Of bills sent to the ${HOUSE[h]} Finance Committee in ${yearsSpan(R.years[0], R.years[1])}, ${tenths(x[1] / x[0])} became law${TIPI("Each house’s Finance Committee writes its version of the two-year budget and weighs bills that spend money. The governor’s budget bill starts in the House in February (by March 15 in a new governor’s first year); the House passes its version in April, the Senate in June, and a conference committee settles it by June 30.")}.`);
     }
+  } else if (code === "pa") {
+    // Pennsylvania (states/pa/money.py, 2026-12-03): before its final vote nearly every bill goes to the Appropriations
+    // Committee for a fiscal note (House Rule 19(a), Senate Rule 12(p)(1)(ii)), so being there says nothing about cost: the
+    // line says what the step is and how many bills sent there then passed that house. The funding asks are for a bill whose
+    // official title makes an appropriation of its own (moneyOf(b).o). The version's status says which house's committee
+    // ("Passed the House": the Senate's).
+    const v = b.vers.find((x) => x.committee && commKey(x.committee) === "appropriations");
+    const st = v?.statusDesc || "", h0 = !v ? null : /senate committee|passed the house/i.test(st) ? "S" : /house committee|passed the senate/i.test(st) ? "H" : null;
+    // (Sent there after another committee reported it, in this house's part of the history: the fiscal note step. A bill
+    // first referred to Appropriations, HB 229 of 2025, is there as in any committee.)
+    const acts = v?.actions || [], ap = acts.map(([, t]) => t).lastIndexOf("REFERRED TO APPROPRIATIONS");
+    const from = Math.max(-1, ...acts.slice(0, Math.max(ap, 0)).map(([d, t], i) => (!d && /^In the (?:Senate|House) \[/.test(t || "") ? i : -1)));
+    const h = h0 && ap > 0 && acts.slice(from + 1, ap).some(([, t]) => /^REFERRED TO (?!APPROPRIATIONS$)/.test(t || "")) ? h0 : null;
+    const x = h && R.sent?.[h];
+    // (Nearly every bill goes to Appropriations, so being there isn't a sign of cost: the funding asks only for a bill that
+    // makes an appropriation of its own.)
+    likely = !!M.o;
+    // (Two lines at most: the appropriation is said only when the committee line isn't.)
+    if (M.o && !(x?.[0] >= 40)) {
+      lines.push(`It makes an appropriation of its own${TIPI("Its official title ends “and making an appropriation”: the bill itself would set aside state money. The governor proposes each year’s budget in February; it’s due by June 30, when the fiscal year starts.")}.`);
+    }
+    if (x?.[0] >= 40) {
+      const rule = h === "S" ? "Senate Rule 12(p)(1)(ii): a bill that may cost the state or local governments money, or lose revenue, can’t be taken up for its final vote until it has gone to the Appropriations Committee and has a fiscal note."
+        : "House Rule 19(a): a bill that may cost the state or local governments money, or lose revenue, can’t get its final vote until the Appropriations Committee has written a fiscal note on it. After second consideration the committee may weigh only its cost, not its merits.";
+      lines.push(`It's in the ${HOUSE[h]} Appropriations Committee for a fiscal note before its final vote${TIPI(rule)}. Of ${HOUSE[h]} bills sent there this way in ${yearsSpan(R.years[0], R.years[1])}, ${tenths(x[1] / x[0])} then passed the ${HOUSE[h]}.`);
+    }
+  } else if (code === "il") {
+    // Illinois (states/il/money.py, 2026-12-03): an appropriation bill ("$" in its short title: moneyOf(b).ap; not .d, New
+    // York's budget prints), or a bill in an appropriations committee, and what became of such bills in the finished General
+    // Assemblies; a fiscal note requested (moneyOf(b).f: [requested, filed]).
+    const yrs = yearsSpan(R.years?.[0], R.years?.[1]), own = R.own;
+    const v = b.vers.find((x) => x.committee && /^Appropriations/.test(x.committee) && /committee/i.test(x.statusDesc || ""));
+    const h = v ? (/senate/i.test(v.statusDesc) ? "S" : "H") : null, x = h && R.comm?.[h];
+    const tip = "The General Assembly passes the state’s spending in a few large budget bills, usually by May 31: a bill passed after May 31 can’t take effect until the next June 1 unless three-fifths of each house vote for an earlier date (Ill. Const. art. IV, sec. 10).";
+    if (M.ap && own?.[0] >= 40) {
+      likely = true;
+      lines.push(`It's an appropriation bill${TIPI(`Its short title starts with “$”: it only sets aside money. ${tip}`)}. Of appropriation bills in ${yrs}, ${tenths(own[1] / own[0])} became law on their own.`);
+    } else if (x?.[0] >= 40) {
+      likely = true;
+      lines.push(`Of bills sent to the ${HOUSE[h]}'s appropriations committees in ${yrs}, ${tenths(x[1] / x[0])} became law${TIPI(tip)}.`);
+    }
+    if (M.f && !likely) lines.push(`A fiscal note on its cost was requested ${fmtDate(M.f[0])}${M.f[1] ? ` and filed ${fmtDate(M.f[1])}` : "; none has been filed yet"}${TIPI("Under the Fiscal Note Act, a bill that changes the state’s spending or revenue, or local governments’ or schools’, needs a note estimating the change before its second reading in its first house; members may request one (25 ILCS 50/1).")}.`);
+  } else if (code === "ga") {
+    // Georgia (states/ga/money.py, 2026-12-03): the Appropriations Committees take only the budget bills, so the documents
+    // say what the records can: a retirement bill's actuarial investigation (moneyOf(b).act), and a fiscal note (.n, its link).
+    // (The budget bills themselves, in Appropriations, get no asks.)
+    likely = !!M.act;
+    if (M.act) {
+      lines.push(`It's a retirement bill with a cost: the state auditor's actuarial investigation of it is among its documents. By law it takes effect only if its cost is funded at the same time${TIPI("A retirement bill that would cost a public retirement system money gets an actuarial investigation from the state auditor, printed with the bill (O.C.G.A. § 47-20-36). It takes effect only if it’s funded at the same time: for a system the state pays into, the first year’s budget must include the amount the investigation found; otherwise the law is void (§ 47-20-50).")}.`);
+    }
+    if (M.n && !M.act) lines.push(`<a href="${esc(M.n)}" target="_blank" rel="noopener" data-out="fiscal-note">Its fiscal note</a>, from the state auditor and the Office of Planning and Budget, estimates what it would do to the state's revenue or spending${TIPI("A bill with a significant effect on the state’s revenue or spending gets a fiscal note, which must give a dollar estimate and not comment on the bill’s merits (O.C.G.A. § 28-5-42).")}.`);
   }
   if (!lines.length && !likely) return null;
   return { html: lines.map((l) => `<p class="m">${l}</p>`).join(""), likely, has, comms };
@@ -4025,6 +4076,11 @@ function fundStep(b, opp, ah) {
   const early = !C.sameSession && t.slice(5) >= (C.prepFrom || "10-01");
   const by = early ? y + 1 : y, f = F[by] || {};
   if (C.oddYears && by % 2 === 0) return null;
+  // (A budget each year but a two-year session that ends in January, Illinois's: next year's budget, proposed after this
+  // session has ended, is a new session's: STATE.fundCal.withinSession.)
+  if (C.withinSession && C.govDue && STATE.sessionEnds && C.govDue(by) > STATE.sessionEnds(DATA.session)) return null;
+  // (The final budget's note may depend on the year: Pennsylvania's lists the last budgets' days.)
+  const fin = typeof C.final === "function" ? C.final(by) : C.final;
   // (When the governor's budget comes out, in words: a state where it differs by year, Oregon's and Nebraska's, gives a
   // function; "" says nothing about it.)
   const gw = typeof C.govWhen === "function" ? C.govWhen(by) : C.govWhen || "before the session";
@@ -4052,7 +4108,7 @@ function fundStep(b, opp, ah) {
     ] };
   }
   // (Nevada's budget bills pass both houses in its last days: STATE.fundCal.oneBill "end", its own line.)
-  if (done.length && C.oneBill === "end") return { season: "final", note: C.final, rows: [
+  if (done.length && C.oneBill === "end") return { season: "final", note: fin, rows: [
     ...chairs("include money for it in the budget", "leave it out of the budget", (h) => `Chairs the ${HOUSE[h]} ${moneyComm(h)} Committee.`),
     { who: "reps", k: "f:reps", ask: ["urge the money committees to include money for it", "urge the money committees to leave it out"], role: "Represent you." },
   ] };
@@ -4061,7 +4117,7 @@ function fundStep(b, opp, ah) {
     // (One budget bill from house to house, Ohio's and Hawaii's: "The House passed the budget bill on April 9 and the
     // Senate on June 11.")
     const one = C.oneBill && done.length > 1 ? `The ${HOUSE[done[0]]} passed the budget bill ${said[0].replace(/^the \S+ /, "")} and ${said[1]}.` : "";
-    const note = `${one || `${andList(said).replace(/^t/, "T")} passed ${done.length > 1 ? "their budgets" : "its budget"}.`} ${C.final || "The two houses settle the final budget before the session ends."}`;
+    const note = `${one || `${andList(said).replace(/^t/, "T")} passed ${done.length > 1 ? "their budgets" : "its budget"}.`} ${fin || "The two houses settle the final budget before the session ends."}`;
     return { season: "final", note, rows: [
       ...chairs((h) => (has.includes(h) ? "keep the money for it in the final budget" : "include money for it in the final budget"), "leave it out of the final budget", C.finalRole || ((h) => `Leads the ${HOUSE[h]}'s side of the final budget.`)),
       { who: "reps", k: "f:reps", ask: C.finalReps || ["urge the budget negotiators to include money for it", "urge the budget negotiators to leave it out"], role: "Represent you." },

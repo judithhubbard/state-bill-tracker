@@ -108,3 +108,25 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   "listed" for the day; second consideration is left out. Not measured here (the local copy predates the one calendar
   read, November 17, 2026: 17 such bills); the survey's Archive copy of December 8, 2025 had 6 of 19 on third
   consideration passed that day.
+- **The money step (2026-12-03, notes/todo.md item 19(a); states/pa/money.py, tracker.html's moneyAhead() and
+  fundStep()):** the rules, read on palegis.us: House Rule 19(a) (no bill that "may require an expenditure of Commonwealth
+  funds or funds of any political subdivision or which may entail a loss of revenues" gets third consideration until it has
+  been referred to Appropriations for a fiscal note; the Rules Committee may waive it by three quarters; after second
+  consideration the committee weighs only the fiscal aspects) and Senate Rule 12(p)(1)(ii) (the same, "referred to the
+  Appropriations Committee and a fiscal note attached"); the budget by the first full week in February, or March for a
+  governor elected to a first term (71 P.S. § 233, FindLaw's copy; each address that week's Tuesday). Measured on 2023-24:
+  bills a policy committee reported and then sent to Appropriations: House 552, 522 then passed the House (every House bill
+  that passed went through it); Senate 410, 317 (50 passed without it). So the step is a fiscal note, not a sign of cost:
+  a bill in Appropriations gets "It's in the House Appropriations Committee for a fiscal note before its final vote ⓘ. Of
+  House bills sent there this way in 2023–24, nearly all then passed the House." (the rule in the tip; the house from the
+  version's status: "Passed the House" with a committee is the Senate's), and no funding asks. The asks are for a bill whose
+  official title makes an appropriation of its own ("...; and making an appropriation", not inside a quoted title of the
+  act it amends; the annual budget bills left out; money.py's `makes_own()`, the shard's `o`): 23 in 2023-24, none became
+  law; 32 in 2025-26 (too few for a rate). Its line: "It makes an appropriation of its own ⓘ." Asks (`STATE.fundCal`): the
+  governor from December (`prepFrom`: the 2025 budget passed November 12) until the address (`govDue`: the Tuesday after
+  the first Monday of February, March in `firstTerm` years: add 2031 if a new governor is elected in 2030), then your
+  legislators and each Appropriations chair (hearings late February into March: houseappropriations.com, "Process"),
+  then the final budget, "due by June 30 ... The last three passed Aug 3, 2023; Jul 11, 2024; Nov 12, 2025." (money.py's
+  `budget()`: each year's first House and Senate passage of a General Appropriation bill, and the enacted one's day
+  presented to the governor, keyDates[4], since the concurrence isn't in the passage lists). Not done: the fiscal notes
+  themselves (palegis.us publishes them by printer's number; reading them would say which bills cost money).

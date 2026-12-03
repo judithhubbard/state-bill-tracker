@@ -220,4 +220,29 @@ const STATE = {
     ["Bills that miss a deadline go back.", "A bill that misses a committee or floor deadline returns to Rules or Assignments, where most such bills stay."],
   ],
   secondCommittee: "Every bill starts in the House Rules Committee or the Senate Assignments Committee, which sends it to a committee for a hearing, or keeps it.",
+  // The money step's funding asks for an appropriation bill or a bill in an appropriations committee (tracker.html's
+  // fundStep(), 2026-12-03; states/il/money.py, states/il/NOTES.md "The money step"). The governor submits the budget the
+  // third Wednesday in February (15 ILCS 20/50-5); the appropriations committees hear it in the spring, and the General
+  // Assembly passes the budget bills by May 31, or later by three-fifths (Ill. Const. art. IV, sec. 10): the last day each
+  // year from the "$" bills' histories (DATA.moneyFacts.budget). The House's budget is negotiated by its leaders rather than
+  // one committee, so the House's ask goes to the Speaker (no single chair: fundStep()'s fallback); the Senate's to the
+  // Appropriations chair. A budget proposed after this General Assembly ends belongs to the next one (`withinSession`).
+  fundCal: {
+    withinSession: true,
+    govDue: (y) => {
+      const t = new Date(y, 1, 1);
+      t.setDate(1 + ((3 - t.getDay() + 7) % 7) + 14);
+      return `${y}-02-${String(t.getDate()).padStart(2, "0")}`;
+    },
+    govWhen: (y) => fmtDate(STATE.fundCal.govDue(y)).replace(/, \d{4}$/, ""),
+    houses: {
+      note: (y) => {
+        const past = Object.entries(DATA.moneyFacts?.budget || {}).filter(([k, f]) => +k < y && f.final).slice(-3).map(([, f]) => fmtDate(f.final));
+        return `The appropriations committees hold hearings on it in the spring; the General Assembly passes the budget bills by May 31, or later with three-fifths of each house.${past.length ? ` Recent budgets passed ${past.join("; ")}.` : ""}`;
+      },
+      chair: ["include money for it in the budget", "leave it out of the budget"],
+      role: (h) => `Chairs the ${HOUSE[h]} Appropriations Committee, which handles the ${HOUSE[h]}'s side of the budget.`,
+    },
+    leadRole: (h) => `Leads the ${HOUSE[h]}, and with its budget negotiators decides what's in the budget.`,
+  },
 };
