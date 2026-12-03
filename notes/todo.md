@@ -427,6 +427,14 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   websupport@al-legislature.gov. Follow up **2026-12-08** (the owner, 2026-12-03: "December 16 is a long ways away"; or the Clerk's / Secretary of the
   Senate's offices); test/site_check.js's KNOWN_OUT keeps Alabama's staleness a LOOK until 2026-12-09. If no answer by
   about 2026-12-15: propose LegiScan (GitHub only) as Alabama's interim source until access returns (the owner's call). Prefiled 2027 bills arrive about January; the session opens 2027-03-02. On an answer: states/al/NOTES.md.
+  **The LegiScan fallback is built and OFF (2026-12-03; states/al/NOTES.md, "LegiScan as a fallback").** To switch it on
+  (the owner's decision): in states/al/profile.py set `SOURCE = "legiscan"` and push; nothing else. The LegiScan job then
+  adds Alabama by itself (its 2026 dataset once, and 2027 from LegiScan's first listing); 2023-26 stay the Legislature's
+  own. After its first run: `python3 states/al/legiscan_source.py --compare 2026` (on a copy of the LegiScan job's data:
+  copy-data.yml, state=legiscan) and read every difference before 2027's bills are trusted. Cost: about 35 queries a
+  month while out of session, 300-450 in January-February 2027 (prefiled bills), about 1,500 a month in session
+  (March-June; peaks near 2,000), of the shared 9,000; other states' minor changes then wait more often for Sunday's
+  datasets. To switch off when access returns: `SOURCE = "alison"`, then a full run of 2027 from the API.
 - **South Carolina's roll calls:** robots.txt now bars /votehistory (found 2026-12-01; fetch.py's VOTES_PAUSED, every vote
   already saved kept). The owner asked the LSA 2026-12-01 through its website form; follow up about **Dec 15**, settle
   before January. **Workaround if no or no answer:** the House and Senate Journals (not barred) print each roll call

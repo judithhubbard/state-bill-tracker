@@ -44,6 +44,7 @@ from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from states.al import profile as P
+from states.al import legiscan_source as LS
 from states.undated import settle
 from states import twins as TW
 
@@ -69,11 +70,15 @@ def sessions():
         if re.fullmatch(r"\d{4}", f) and os.path.exists(os.path.join(P.DATA, f, "bills.json")) \
                 and os.path.exists(os.path.join(P.DATA, f, "history.json")):
             out.append(int(f))
-    return out
+    # A year whose official copy can't be refreshed, from LegiScan's copy when the switch is on (profile.py's SOURCE;
+    # states/al/legiscan_source.py). Off by default.
+    return sorted(set(out) | set(LS.years()))
 
 
 def load(session, name, default=None):
     key = (session, name)
+    if key not in _CACHE and LS.uses(session) and name in ("bills.json", "history.json", "votes.json", "texts.json"):
+        _CACHE[key] = LS.load(session)[name]
     if key not in _CACHE:
         try:
             _CACHE[key] = json.load(open(os.path.join(folder(session), name), encoding="utf-8"))
@@ -117,10 +122,15 @@ def voters(session):
     return _CACHE[key]
 
 
+_LS_SEATS = {}  # (house, name) -> district, from LegiScan's people, while a year from its copy is converted
+
+
 def seat_of(h, name):
     """A roll call's name in a house -> "H:45", or "H?Surname" for a name no member record of that house has."""
     if (h, name) in P.MOVED:
         return f"{h}:{P.MOVED[(h, name)]}"
+    if (h, name) in _LS_SEATS:
+        return f"{h}:{_LS_SEATS[(h, name)]}"
     hits = [m for m in members() if m["house"] == h and m["name"] == name]
     if len(hits) == 1:
         return f"{h}:{hits[0]['district']}"
@@ -421,8 +431,15 @@ def is_const(b, tx):
     "Constitutional Amendment", or an official title "Proposing an amendment to the Constitution of Alabama" (not a bill
     "contingent upon ratification of a constitutional amendment")."""
     return bool(re.search(r"Constitutional Amendment", (tx.get("byline") or "") + " " + (b.get("subject") or ""))
+                or re.search(r"\(Constitutional\s*$", tx.get("byline") or "")
                 or re.search(r"Constitutional Amendment\W*$", b.get("shortTitle") or "", re.I)
-                or re.search(r"proposing an amendment to the Constitution", tx.get("title") or "", re.I))
+                or PROPOSE.search(tx.get("title") or ""))
+
+
+# "proposing an amendment to the Constitution", "to propose an amendment to Section 65 of the Constitution of Alabama of
+# 2022" (2026-12-03: the official title alone, as LegiScan's copy has no byline; it also caught HB 370 and HB 439 of 2025,
+# Elmore County amendments whose byline is cut off at "(Constitutional").
+PROPOSE = re.compile(r"\bpropos\w* an amendment to (?:Sections? [\d.]+\w*(?:(?:,| and|, and) [\d.]+\w*)* (?:of )?)?the Constitution", re.I)
 
 
 def is_local(b, tx):
@@ -486,6 +503,10 @@ def load_session(session):
     parties = _PARTIES.setdefault(session, {})
     path = os.path.join(folder(session), "bills.json")
     fetched = datetime.fromtimestamp(os.path.getmtime(path), ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M") if os.path.exists(path) else ""
+    _LS_SEATS.clear()
+    if LS.uses(session):
+        fetched = LS.fetched(session)
+        _LS_SEATS.update(LS.load(session)["seats"])
     # Each house's members that year: everyone on its roll calls (names), for putting back a member a roll call leaves out.
     house_names = defaultdict(set)
     for (h, n), c in voters(session).items():
@@ -501,8 +522,10 @@ def load_session(session):
         recs.append(rec)
         if what:
             whats[p] = what
+    _LS_SEATS.clear()
     try:
-        json.dump(whats, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
+        if session not in LS.FORCE:  # (the --compare check never writes over the official year's file)
+            json.dump(whats, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
     except OSError:
         pass
     recs, index = twins(session, bills, lines, recs, index)
@@ -853,7 +876,14 @@ def record(session, b, tx, hist, votes, find, parties, house_names):
     sponsor = lead["name"] if lead else (b.get("sponsor") or "—")
     cos = []
     ids = [x.strip() for x in (b.get("cosponsorIds") or "").split(",") if x.strip()]
-    if ids:
+    ls_sponsors = b.get("_sponsors")  # (LegiScan's copy: names, districts and parties of its own; legiscan_source.py)
+    if ls_sponsors is not None:
+        lead = ls_sponsors[0] if ls_sponsors else None
+        sponsor = lead["name"] if lead else "—"
+        for m in ls_sponsors[1:]:
+            if m["name"] != sponsor and m["name"] not in cos:
+                cos.append(m["name"])
+    elif ids:
         for x in ids:
             m = by_id.get(x)
             if m and m["name"] != sponsor and m["name"] not in cos:
@@ -866,7 +896,8 @@ def record(session, b, tx, hist, votes, find, parties, house_names):
             name = m["name"] if m else w
             if name != sponsor and name not in cos:
                 cos.append(name)
-    for m in [lead] + [x for x in members() if x["name"] in cos and x["house"] == origin]:
+    for m in ([x for x in ls_sponsors if x["house"] == origin] if ls_sponsors is not None else
+              [lead] + [x for x in members() if x["name"] in cos and x["house"] == origin]):
         if m and m.get("party") in ("R", "D"):
             parties[(origin, m["name"])] = m["party"]
 
@@ -1004,6 +1035,14 @@ def agendas(session):
         keep = [m for m in meets if m[1][:10] >= today]
         if keep:
             out[bill] = sorted(keep, key=lambda m: m[1])
+    # From LegiScan's copy (the switch on): each bill's hearings, where ALISON's agendas have none for that committee
+    # and day.
+    if LS.uses(session):
+        for bill, meets in LS.calendar(session, today).items():
+            have = {(m[0], m[1][:10]) for m in out.get(bill, [])}
+            add = [m for m in meets if (m[0], m[1][:10]) not in have]
+            if add:
+                out[bill] = sorted(out.get(bill, []) + add, key=lambda m: m[1])
     # The House's proposed Special Order Calendar (fetch.py's special_order(), floor.json {day: [bills]}): a vote set for
     # that day (April 9, 2026: 14 of 15 taken up that day). Measured: states/al/NOTES.md.
     from states import floorcal
