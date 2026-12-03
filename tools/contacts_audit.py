@@ -129,7 +129,8 @@ def main():
                              f"the last audit had {os.path.basename(old['file'])}")
             continue
         fname = os.path.basename(path)
-        fetched = (json.load(open(path)).get("fetched") or "")[:10]
+        raw = json.load(open(path))
+        fetched, source = (raw.get("fetched") or "")[:10], raw.get("source") or ""
         now = members(st, path)
         n = len(now)
         gap = {f: sorted(m["name"] for m in now.values() if not m[f]) for f in FIELDS}
@@ -144,7 +145,9 @@ def main():
         mine = []  # this state's failures
         if old:
             was = old["members"]
-            same_file = old["file"] == fname
+            # (A file whose source changed is a new list: the members sitting since November's election, which
+            # states/seated.py writes over a session file that named the outgoing members, as Oklahoma's contacts_2027.)
+            same_file = old["file"] == fname and old.get("source", "") == source
             left = []
             for k, m in now.items():
                 o = was.get(k)
@@ -157,6 +160,8 @@ def main():
                     left.append(m["name"])
                     continue
                 for f in FIELDS:
+                    if f == "photo" and (o.get("seat") or " ")[0] != m["seat"][0]:
+                        continue  # photos are kept by house and member (photos.py finds the new house's next run)
                     if o.get(f) and not m[f]:
                         lost.setdefault(f, []).append(m["name"])
                 if o.get("seat") != m["seat"]:
@@ -192,7 +197,7 @@ def main():
             change = "first audit"
 
         # Keep the old snapshot while a state fails, up to HOLD_DAYS or until accepted.
-        snap = {"file": fname, "fetched": fetched, "audited": TODAY.isoformat(), "members": {
+        snap = {"file": fname, "source": source, "fetched": fetched, "audited": TODAY.isoformat(), "members": {
             k: {f: m[f] for f in ("name", "seat") + FIELDS} for k, m in now.items()}}
         if mine:
             held = date.fromisoformat(old.get("held_since") or TODAY.isoformat())

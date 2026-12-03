@@ -18,17 +18,22 @@ in docs/hosting.md's launch checklist.
   Done: build_data.py's `seated()` (a later session's contacts once its members take office: balance.py's
   TAKE_OFFICE_EARLY, 16 states), pages for members who left, ND (the 70th's members list), DE, IN, SC (2027 contacts),
   FL and NV (their contacts_2027.json now used), PA (its feeds already list today's members). After the next GitHub
-  run, check each state's live "Find your legislators" and party line (ND 41-6 / 80-14, DE, IN, SC, FL, NV). Still the
-  outgoing members:
-  - Idaho: /house/membership/ and /senate/membership/ answer 404 on GitHub since mid-November (518 from here): find
-    where the new Legislature's members list moved (a test run on GitHub) and point fetch.py's members() there.
-  - Hawaii: Open States' people file not updated; the PAR's 2027 "Room, Phone, Email" directory (lrb.hawaii.gov, Nov
-    2026) has the 34th Legislature's names, emails and phones but no districts or parties: add those from the Office of
-    Elections' 2026 results, or wait for Open States.
-  - Maine (sworn in Dec 2), Oklahoma (Nov 18), Tennessee (Nov 3): Open States and LegiScan still list the outgoing
-    members; Tennessee's own sites are robots-barred, oksenate.gov sends a challenge (okhouse.gov unchecked), Maine's
-    member lists (legislature.maine.gov, LawMakerWeb barred) unchecked. Check weekly whether Open States has switched.
-  - Alabama (Nov 4): waits for the alaleg.gov access request (its member list is the same API).
+  run, check each state's live "Find your legislators" and party line (ND 41-6 / 80-14, DE, IN, SC, FL, NV). Also
+  done (2026-12-02, states/seated.py's merge(): returning members keep their contacts, new ones a name, seat, party):
+  Idaho (official results, results.voteidaho.gov; 28-7 / 56-14), Hawaii (Office of Elections' results + holdover
+  senators + the PAR directory; 22-3 / 44-6-1 G), Maine (the House's export, 87-61-3; the Senate's email list placed by
+  its district pages, 22-11 placed), Oklahoma's House (okhouse.gov, 75-26), Alabama (certified precinct results with
+  SD-10's recount, states/al/elected_2026.json; 23-11-1 / 74-31). After the next GitHub run, check each live, then:
+  - Idaho: the lists moved to /house/house-membership/ and /senate/senate-membership/ (still 2025-26's on Dec 1); once
+    they list 2027 (members/roster.json "year": 2027), look at a member page's format and point members() there (party,
+    email, phones for the 17 new members).
+  - Maine: Senate Districts 21 and 30 are left out until a page names Shanna Cox and Sophie Warren (on the email list).
+  - Hawaii: Brenton Awa (S:23) shows as Republican (he left the party Nov 6; no official list read gives party).
+  - Oklahoma's Senate: still Open States' (oksenate.gov firewall, results.okelections.us 403): check weekly whether
+    Open States has switched, or ask the Senate or the Election Board for access.
+  - Tennessee (Nov 3): still the outgoing members, no allowed source (capitol.tn.gov robots-barred; sos.tn.gov and
+    elections.tn.gov 403 even for robots.txt): ask the owner (an access request, or wait for Open States/LegiScan 2027).
+  - Alabama: new members have no email or phone until the alaleg.gov access request is answered.
   - West Virginia and New Hampshire switch by themselves when their rosters / legislators file list the new members
     (WV read daily now); California on December 7 when the houses' sites do: confirm each.
 - **The plan, in order (the owner, 2026-12-01).** Built from the coverage chart (claude.ai/artifact/2zaBRMjgXLDch13k6ghsWR,

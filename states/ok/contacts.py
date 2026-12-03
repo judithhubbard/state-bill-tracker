@@ -127,7 +127,125 @@ def build(session):
             "leaders": leaders, "assemblyMembers": {}, "kept": []}
 
 
+HOUSE = "https://www.okhouse.gov"
+HOUSE_PAGES = os.path.join(P.DATA, "house_pages.json")
+
+
+def next_data(body):
+    m = re.search(rb'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', body or b"", re.S)
+    try:
+        return json.loads(m.group(1))["props"]["pageProps"] if m else None
+    except (ValueError, KeyError):
+        return None
+
+
+def house_members():
+    """The House's members now, from okhouse.gov's Representatives page (no robots.txt; a Next.js page whose data is in
+    the page: each member's slug, name, district, party and title, "Representative-Elect" for the 61st Legislature's
+    new members sworn in November 17, 2026), and each new member's own page for email, Capitol phone and room (kept in
+    data/ok/house_pages.json; read once a week). {sid: {name, party, email, phone, office, url, position}} or {}."""
+    from datetime import date
+    data = next_data(get(f"{HOUSE}/representatives"))
+    members = {}
+
+    def walk(x):
+        if isinstance(x, dict):
+            if x.get("__typename") == "Member" and x.get("slug") and "district" in x:
+                d = (((x.get("district") or {}).get("data") or {}).get("attributes") or {}).get("number")
+                party = (((x.get("party") or {}).get("data") or {}).get("attributes") or {}).get("name")
+                lead = [(((l.get("attributes") or {}).get("labelRole") or {}).get("data") or {}).get("attributes", {}).get("name")
+                        for l in ((x.get("leaderships") or {}).get("data") or [])]
+                if d:
+                    members[x["slug"]] = {"district": int(d), "first": x.get("firstName"), "last": x.get("lastName"),
+                                          "suffix": x.get("suffix"), "party": party, "title": x.get("title"),
+                                          "lead": [l for l in lead if l]}
+            for v in x.values():
+                walk(v)
+        elif isinstance(x, list):
+            for v in x:
+                walk(v)
+    walk(data or {})
+    if len({m["district"] for m in members.values()}) < 95:
+        print(f"okhouse.gov: {len(members)} members read; not used")
+        return {}
+    try:
+        pages = json.load(open(HOUSE_PAGES, encoding="utf-8"))
+    except (OSError, ValueError):
+        pages = {}
+    try:
+        before = json.load(open(os.path.join(P.DATA, f"contacts_{max(RULES_SESSIONS())}.json")))["people"]
+    except Exception:
+        before = {}
+    week = (date.today().toordinal() - 7)
+    seats = {}
+    for slug, m in members.items():
+        sid = f"H:{m['district']}"
+        name = " ".join(x for x in (m["first"], m["last"], m["suffix"]) if x)
+        old = before.get(sid) or {}
+        new = not (old.get("email") and last(old.get("name", "")) == last(name))
+        got = pages.get(slug)
+        if new and (not got or got.get("read", 0) < week):
+            md = (next_data(get(f"{HOUSE}/representatives/{slug}")) or {}).get("memberData") or {}
+            time.sleep(1)
+            if md:
+                office = md.get("capitolOffice") or {}
+                contact = md.get("contact") or {}
+                got = pages[slug] = {"read": date.today().toordinal(), "phone": office.get("phone"),
+                                     "room": office.get("address"),
+                                     "email": contact.get("value") if contact.get("method") == "Email" else None}
+        got = got or {}
+        tel = phone(got.get("phone"))
+        rm = re.search(r"\bRoom\s*(\w+)", got.get("room") or "")
+        seats[sid] = {"name": name, "party": m["party"], "email": got.get("email"), "phone": tel,
+                      "phones": [["Capitol", tel]] if tel else [],
+                      "office": f"State Capitol, Room {rm.group(1)}, Oklahoma City" if rm else None,
+                      "url": f"{HOUSE}/representatives/{slug}",
+                      "position": next((l for l in m["lead"] if re.match(r"Speaker|Majority Floor Leader|Minority Leader", l)), None)}
+    with open(HOUSE_PAGES, "w", encoding="utf-8") as f:
+        json.dump(pages, f, indent=1, ensure_ascii=False)
+    return seats
+
+
+def RULES_SESSIONS():
+    from states.ok.convert import RULES
+    return [s for s in RULES.session_folders() if s <= datetime.now().year]
+
+
+def sitting(session):
+    """The 61st Legislature's members, in office since November 18, 2026 (balance.py's TAKE_OFFICE_EARLY), while Open
+    States and LegiScan still list the 60th's: the House from okhouse.gov (house_members()); the Senate from build()'s
+    usual sources, since oksenate.gov turns automated readers away (a firewall challenge) and the State Election Board's
+    results site answers 403: half the Senate holds over and the rest mostly re-elected, but a new senator isn't shown
+    until Open States lists them. Returning members keep the last contacts' ids, names as the bills spell them and
+    phones (seated.merge())."""
+    from states import seated
+    house = house_members()
+    if not house:
+        return None
+    out = build(session)
+    try:
+        before = json.load(open(os.path.join(P.DATA, f"contacts_{max(RULES_SESSIONS())}.json")))["people"]
+    except Exception:
+        before = {}
+    people = {sid: p for sid, p in out["people"].items() if sid[0] == "S"}
+    people.update(seated.merge(house, {k: v for k, v in {**before, **out["people"]}.items() if k[0] == "H"}))
+    leaders = dict((h, v) for h, v in out["leaders"].items() if h == "S")
+    for sid, p in people.items():
+        if sid[0] == "H" and p.get("position") == "Speaker of the House":
+            leaders["H"] = {"name": p["name"], "role": "Speaker of the House"}
+    return seated.write(os.path.join(P.DATA, f"contacts_{session}.json"), session, people, P.TIMEZONE, leaders,
+                        "okhouse.gov's Representatives (House); Open States and LegiScan (Senate)")
+
+
 def main(session):
+    import balance
+    from datetime import date
+    if session >= date.today().year and balance.in_office_from("ok", session) <= date.today():
+        # A Legislature sworn in last November (the 61st, from November 18, 2026): its House from its own site, which
+        # had the new members the day they took office (Open States still listed the 60th's in December).
+        if sitting(session) is not None:
+            return
+        print(f"{session}: okhouse.gov unreadable; the usual sources")
     out = build(session)
     if len(out["people"]) < 140:
         raise SystemExit(f"only {len(out['people'])} legislators; kept the last contacts")
