@@ -650,8 +650,8 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   dropped on both sides), and a meeting named for one house counted for a bill waiting in the other house's committee of
   the same name when that was its only committee (New Jersey's S4128/A5049 was offered the Senate committee's address):
   a house-named meeting now always has to be the committee's house.
-- **Your actions and follow-ups (2026-12-03, the owner asked for a mock-up; only with `?actions=b` in the address,
-  `WatchRows.ACT_ON`, which a state's page in a frame of /your-bills/ reads from its parent; nothing changes without it):**
+- **Your actions and follow-ups (2026-12-03, the owner; mocked behind `?actions=b` three times, then live the same day
+  with the switch removed):**
   the action log stays each state's, in this browser (STORE + "log"). (1) "Your actions": one line per action, newest
   first ("Dec 3 · Emailed Sen. Diegnan · S2431 Defibrillators on trains — now: in committee"), a count ("You've taken 7
   actions on 4 bills this month"), and "Copy as text"; on /your-bills/ every state's (`drawActs()`, every

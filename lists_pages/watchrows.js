@@ -99,7 +99,7 @@ const WatchRows = (() => {
     // What's new, inside the row (2026-11-24, the owner's design: no separate box above the list): what happened and its
     // day in bold (newText(x)), then the step's odds in grey (oddsOf(x), the state's page only). And what the person did
     // about it ("✓ You wrote to Sens. Amato and Schepisi · Nov 26": wroteOf(x)).
-    // (A follow-up, ?actions=b: wroteOf(x) answers {text, fu: true}, "You wrote to Sen. Diegnan Nov 26; it was approved by
+    // (A follow-up: wroteOf(x) answers {text, fu: true}, "You wrote to Sen. Diegnan Nov 26; it was approved by
     // committee Dec 10. Say thank you?", in the news color.)
     const fresh = !!opt.isNew?.(x), odds = fresh ? opt.oddsOf?.(x) || "" : "", wr = opt.wroteOf?.(x) || "", wrote = typeof wr === "string" ? wr : wr.text;
     const news = fresh ? `<span class="wr-news"><b class="wr-what">${h(opt.newText ? opt.newText(x) : `${x.action || ""}${x.last ? ` · ${fullDay(x.last)}` : ""}`)}</b>${odds ? `<span class="wr-odds">${h(odds)}</span>` : ""}</span>` : "";
@@ -211,8 +211,8 @@ const WatchRows = (() => {
     if (!entries.length) return "";
     return `<p class="wnews-line"><span>${entries.length} with news since you last looked</span><button type="button" class="linkish" data-wseenall>Mark all as seen</button></p>`;
   }
-  // ---- Your actions, and a nudge when a bill moved after you acted (2026-12-03, the owner's mock-up: only with
-  // ?actions=b in the address, ACT_ON; a state's page in a frame of /your-bills/ reads its parent's address) ----
+  // ---- Your actions, and a nudge when a bill moved after you acted (2026-12-03, the owner;
+  // live the same day after three looks at a mock-up) ----
   // The action log is each state's, kept in this browser (abt:<st>:log, tracker.html's LOG: "2025:S1234" -> [{id, d, who,
   // how, note}]). follow(e, ev, words, stance, seen): a nudge when the bill's latest news (its day and words, as the status
   // rows and the state's page say it: billfacts.js's latestNews()) came after e, the newest action logged on it, and moved
@@ -220,7 +220,6 @@ const WatchRows = (() => {
   // wanted (up for a bill they support, down for one they oppose): a thank-you; else a next step. Answered per state
   // (abt:<st>:followups, seenOf()/setSeen(): {"2025:S1234": {ev: the news day, until: when "Not now" shows it again}}), so
   // each new event shows once.
-  const ACT_ON = (() => { try { return /[?&]actions=b\b/.test(location.search) || (parent !== window && /[?&]actions=b\b/.test(parent.location.search)); } catch (e) { return false; } })();
   const DID = { Email: ["Emailed", "wrote to"], Letter: ["Wrote to", "wrote to"], "Phone call": ["Called", "called"], Meeting: ["Met with", "met with"],
     Testimony: ["Testified to", "testified to"], "Social media": ["Messaged", "messaged"] };
   const didOf = (e, i) => (DID[e.how] || ["Contacted", "contacted"])[i];
@@ -294,5 +293,5 @@ const WatchRows = (() => {
   const actionsText = (rows, opt = {}) => rows.filter((r) => !opt.only || r.st === opt.only)
     .map((r) => `${fullDay(r.d)} · ${didOf(r, 0)} ${r.who}${r.note ? ` (${r.note})` : ""} · ${opt.oneState ? "" : `${r.st.toUpperCase()} `}${r.num}, ${r.title}${r.now ? ` (now: ${lc(r.now)})` : ""}`
       + (opt.msgs && r.msg ? `\n\n${r.msg.replace(/^/gm, "    ")}\n` : "")).join("\n");
-  return { ORDER, NAMES, place, ordered, sortIn, rowHtml, draw, newsHtml, numText, day, fullDay, idOf, ACT_ON, follow, seenOf, setSeen, actionsHtml, actionsText };
+  return { ORDER, NAMES, place, ordered, sortIn, rowHtml, draw, newsHtml, numText, day, fullDay, idOf, follow, seenOf, setSeen, actionsHtml, actionsText };
 })();

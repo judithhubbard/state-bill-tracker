@@ -124,7 +124,7 @@
 /* The side shows as the row's left stripe (wr-opp, wr-sup, wr-won): no tag beside it as well. */
 .wrows .wr-row.wr-opp .wr-stance, .wrows .wr-row.wr-sup .wr-stance, .wrows .wr-row.wr-won .wr-stance { display: none; }
 
-/* Your actions (watchrows.js's actionsHtml(), the owner's mock-up behind ?actions=b): one line per action logged, newest
+/* Your actions (watchrows.js's actionsHtml(), the owner, 2026-12-03): one line per action logged, newest
    first, each opening its bill in place; a count and "Copy as text" above. A follow-up in a watchlist row (.wr-fu: "You
    wrote to ... Say thank you?") in the news color. */
 .wrows .wr-wrote.wr-fu { color: var(--new-ink); }

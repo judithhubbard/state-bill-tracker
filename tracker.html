@@ -128,14 +128,14 @@ html.embed body { padding: 0; background: var(--sheet); }
 .ta2-w .w { font-weight: 700; font-size: 15px; }
 .ta2-w .d { color: var(--ink-2); font-size: 14px; }
 .ta2-go { white-space: nowrap; min-width: 104px; }
-/* A follow-up (?actions=b, taGroups()'s "fu"): what happened since you acted, on a soft gold ground, first; "Draft ›",
+/* A follow-up (taGroups()'s "fu"): what happened since you acted, on a soft gold ground, first; "Draft ›",
    "Done" and "Not now" on its right (under it on a phone). */
 .ta2-fu { margin: 4px 0 16px; }
 /* "More people to ask (N) ›": the committee members' rows, folded (taList()). */
 .ta2-more { list-style: none; border-top: 1px solid var(--rule); padding: 10px 0; }
 .ta2-more .linkish { font-size: 14.5px; font-weight: 600; text-decoration: none; }
 .ta2-more .linkish:hover { text-decoration: underline; }
-/* A bill's own actions under whom to write to (?actions=b: billActs()), each email's "Show message". */
+/* A bill's own actions under whom to write to (billActs()), each email's "Show message". */
 details.billacts { margin: 12px 0 4px; max-width: 78ch; }
 details.billacts > summary { cursor: pointer; font-weight: 600; font-size: 14.5px; color: var(--navy); }
 details.billacts .logged { margin: 6px 0 0; font-size: 14px; }
@@ -143,7 +143,7 @@ details.billacts .logged { margin: 6px 0 0; font-size: 14px; }
 .logmsg { margin: 6px 0 8px; padding: 8px 10px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; }
 .logmsg .lm-h { margin: 0 0 4px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
 .logmsg pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 13.5px/1.5 var(--body); color: var(--ink); }
-/* "I did this" under "Draft ›", its choice of how, and "Noted ... Undo" (?actions=b); "Did you send it?" in a gold box. */
+/* "I did this" under "Draft ›", its choice of how, and "Noted ... Undo"; "Did you send it?" in a gold box. */
 .ta2-btns { display: grid; justify-items: center; gap: 6px; }
 .ta-didit { font-size: 13.5px; }
 .ta-how { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 10px 0 2px; font-size: 14px; }
@@ -5019,7 +5019,7 @@ function testifyRow(b, h, v, meet) {
   const f = (x) => (typeof x === "function" ? x(meet) : x);
   return { k: `testify:${h}`, kind: "testify", label: T.head(day, meet), desc: f(T.desc), tip: f(T.tip), url, button: f(T.button), people: [], mail, meet, bill: v.p || b.nums[0] };
 }
-// The follow-up first (fuOf(), the owner's mock-up behind ?actions=b): a thank-you to whoever the person last contacted,
+// The follow-up first (fuOf(), the owner, 2026-12-03): a thank-you to whoever the person last contacted,
 // drafted like the thank-you rows; or, when the bill went the other way, the next step (the first row that asks someone
 // something, whose "Draft ›" it opens).
 function taGroups(b, stance) {
@@ -5049,7 +5049,7 @@ function taGroups(b, stance) {
 // A bill that moved, or stopped, after the newest action logged on it (WatchRows.follow(): its latest news, as the status
 // rows say it, so /your-bills/ says the same), unless the person already answered it.
 function fuOf(b) {
-  if (!WatchRows.ACT_ON || SHARED) return null;
+  if (SHARED) return null;
   const e = logOf(b)[0];
   if (!e) return null;
   const ev = BillFacts.newsDay(b.vers.flatMap((v) => v.actions), ROUTINE);
@@ -5512,15 +5512,15 @@ function taText(b, g, stance, all) {
   return { d, body: `${d.greet}\n\n${d.line}${because ? `\n\n${because}` : ""}\n\nThank you,\n${sign.trim() || "[Your name, your town]"}` };
 }
 // The last email the person noted for this bill: "✓ You wrote to Sens. Amato and Schepisi · Nov 26".
-// (Not while a follow-up shows, ?actions=b: its row says it, fuLine() on the watchlist's rows.)
+// (Not while a follow-up shows: its row says it, fuLine() on the watchlist's rows.)
 function taWrote(b) {
   if (fuOf(b)) return "";
   const e = logOf(b).find((x) => x.how === "Email");
   return e ? `✓ You wrote to ${e.who} · ${new Date(`${e.d}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : "";
 }
-// After a draft is sent or copied: "Did you send it? Yes, note it" (?actions=b: in a gold box, so it isn't missed).
-const taDidAsk = (b) => `<p class="ta-did${WatchRows.ACT_ON ? " loud" : ""}"><b>Did you send it?</b> <button type="button" class="act-btn primary small" data-ta-yes="${b.idx}">Yes, note it</button> <button type="button" class="act-btn small" data-ta-no="${b.idx}">Not yet</button></p>`;
-// The message as written here, kept with the log entry (?actions=b): its To line, subject and text.
+// After a draft is sent or copied: "Did you send it? Yes, note it" (in a gold box, so it isn't missed).
+const taDidAsk = (b) => `<p class="ta-did loud"><b>Did you send it?</b> <button type="button" class="act-btn primary small" data-ta-yes="${b.idx}">Yes, note it</button> <button type="button" class="act-btn small" data-ta-no="${b.idx}">Not yet</button></p>`;
+// The message as written here, kept with the log entry: its To line, subject and text.
 const taMsg = (b, g, stance, all) => { try { const { d, body } = taText(b, g, stance, all); return `${d.to.length ? `To: ${d.to.join(", ")}\n` : ""}Subject: ${d.subject}\n\n${body}`; } catch (e) { return ""; } };
 // Whom a row's action went to, as the log says it, and the people (for a later thank-you).
 const taWho = (g, all) => { const ps = all && g.extra ? [...g.people, ...g.extra] : g.people; return { ps, who: g.gov ? EXEC.the : g.kind === "testify" ? (g.cw || "the committee") : titledList(ps) }; };
@@ -5555,14 +5555,14 @@ function taList(b, stance) {
     }
     if (g.kind === "note") return `<li class="ta2-row ta2-note"><span class="d">${esc(g.desc)}</span></li>`;
     if (g.kind === "testify" && !g.mail) return `<li class="ta2-row ta2-testify"><div class="ta2-head"><div class="ta2-w"><span class="w">${tipWords(HEARING_SAID.get(b.idx) ? esc(g.label) : hearingTerm(esc(g.label)), g.tip)}</span><span class="d">${esc(g.desc)}</span></div><a class="act-btn ta2-go" href="${esc(g.url)}"${/^mailto:/.test(g.url) ? "" : ` target="_blank" rel="noopener"`} data-contact="testify|committee">${esc(g.button)} ›</a></div></li>`;
-    // The follow-up (taGroups()'s "fu", ?actions=b): what happened since you acted, then "Draft ›" (the thank-you here, or
+    // The follow-up (taGroups()'s "fu"): what happened since you acted, then "Draft ›" (the thank-you here, or
     // the next step's row below), "Done" and "Not now".
     const fuBtns = g.fu ? `<button type="button" class="act-btn" data-fu-done="${b.idx}">Done</button><button type="button" class="linkish" data-fu-later="${b.idx}">Not now</button>` : "";
     if (g.fu && g.kind === "fu") return `<li class="ta2-row fu"><div class="ta2-head"><div class="ta2-w"><span class="w">${esc(g.label)}</span>${g.desc ? `<span class="d">${esc(g.desc)}</span>` : ""}</div><span class="fu-btns">${g.next ? `<button type="button" class="act-btn primary ta2-go" data-ta-write="${esc(g.next)}" data-idx="${b.idx}">Draft ›</button>` : ""}${fuBtns}</span></div></li>`;
     const on = st.m === g.k, thx = g.kind === "thanks" && !g.fu;
-    // "I did this" under "Draft ›" (?actions=b): one tap, then how (Emailed, Called, Met, Other), logged for today with whom
+    // "I did this" under "Draft ›": one tap, then how (Emailed, Called, Met, Other), logged for today with whom
     // and the bill; "Noted ... Undo" after (taDidBox()).
-    const did = WatchRows.ACT_ON && !g.fu ? `<button type="button" class="linkish ta-didit" data-ta-did="${esc(g.k)}" data-idx="${b.idx}" aria-expanded="${st.did === g.k}">I did this</button>` : "";
+    const did = !g.fu ? `<button type="button" class="linkish ta-didit" data-ta-did="${esc(g.k)}" data-idx="${b.idx}" aria-expanded="${st.did === g.k}">I did this</button>` : "";
     const btn = `${g.fu ? '<span class="fu-btns">' : did ? '<span class="ta2-btns">' : ""}<button type="button" class="act-btn ${on || thx ? "" : "primary "}ta2-go" data-ta-write="${esc(g.k)}" data-idx="${b.idx}" aria-expanded="${on}">${on ? "Hide draft" : thx ? "Thank ›" : "Draft ›"}</button>${g.fu ? `${fuBtns}</span>` : did ? `${did}</span>` : ""}`;
     let draft = "";
     // No side yet: the draft asks for one first (the same buttons as "Your side"). (A thank-you needs none.)
@@ -5599,7 +5599,7 @@ function taList(b, stance) {
     return `<li class="ta2-row${g.kind === "testify" ? " ta2-testify" : ""}${g.fu ? " fu" : ""}${on ? " sel" : ""}">${on ? `<span hidden data-ta-pick="${esc(g.k)}"></span>` : ""}<div class="ta2-head"><div class="ta2-w"><span class="w">${tipWords(g.kind === "testify" && !HEARING_SAID.get(b.idx) ? hearingTerm(esc(g.label)) : esc(g.label), g.tip)}</span><span class="d">${esc(g.desc)}${change}</span></div>${btn}</div>${did ? taDidBox(b, g, st) : ""}${mine ? `<div class="ta2-whereslot" data-whereslot="${b.idx}"></div>` : ""}${draft}</li>`;
   };
   // (Thank-yous after the asks, apart and quieter, so they never crowd them.)
-  // (The follow-up, ?actions=b, first, on its own.)
+  // (The follow-up first, on its own.)
   const fu = groups.filter((g) => g.fu), asks = groups.filter((g) => !g.fu && g.kind !== "thanks"), thx = groups.filter((g) => !g.fu && g.kind === "thanks");
   // ("To pass it" and "To fund it", a small heading before each group when both have rows.)
   const two = asks.some((g) => g.grp === "fund") && asks.some((g) => g.grp === "pass");
@@ -8106,7 +8106,7 @@ function loadLog() { try { LOG = JSON.parse(localStorage.getItem(LOG_STORE) || "
 function saveLog() { try { localStorage.setItem(LOG_STORE, JSON.stringify(LOG)); } catch (e) {} }
 const logOf = (b) => keysOf(b).flatMap((k) => LOG[k] || []).sort((x, y) => y.d.localeCompare(x.d) || y.id - x.id);
 function addLog(b, entry) { const k = billKey(b); (LOG[k] ||= []).push({ id: Date.now(), ...entry }); if (entry.msg) capMsgs(); saveLog(); }
-// The emails' text kept with their entries (?actions=b: msg, the draft as written here): at most about 150,000 characters
+// The emails' text kept with their entries (msg, the draft as written here): at most about 150,000 characters
 // per state; past that the oldest lose theirs (msgGone), and only those entries say so.
 const MSG_CAP = 150000;
 function capMsgs() {
@@ -8114,15 +8114,15 @@ function capMsgs() {
   let total = es.reduce((n, e) => n + e.msg.length, 0);
   for (const e of es) { if (total <= MSG_CAP) break; total -= e.msg.length; delete e.msg; e.msgGone = true; }
 }
-// One logged action as a line: its day, how, whom, note; with ?actions=b, "Show message" (the email as written here).
+// One logged action as a line: its day, how, whom, note; "Show message" (the email as written here).
 // del: the × that deletes it (the watchlist's card; its handler is there).
 function logLine(e, del) {
-  const msg = WatchRows.ACT_ON && e.msg ? ` <button class="linkish lm-btn" type="button" data-logmsg="${e.id}" aria-expanded="false">Show message</button>` : WatchRows.ACT_ON && e.msgGone ? ' <span class="muted">(message no longer kept)</span>' : "";
+  const msg = e.msg ? ` <button class="linkish lm-btn" type="button" data-logmsg="${e.id}" aria-expanded="false">Show message</button>` : e.msgGone ? ' <span class="muted">(message no longer kept)</span>' : "";
   return `<li><time>${fmtDate(e.d)}</time> <b>${esc(e.how)}</b> · ${esc(e.who)}${e.note ? ` · <span class="note">${esc(e.note)}</span>` : ""}${msg}${del ? ` <button class="x" type="button" data-unlog="${e.id}" title="Delete this entry">×</button>` : ""}`
     + `${msg && e.msg ? `<div class="logmsg" data-logmsgbox="${e.id}" hidden><p class="lm-h">The message as you wrote it here</p><pre>${esc(e.msg)}</pre></div>` : ""}</li>`;
 }
-// A bill's own actions, folded, just under whom to write to (?actions=b): "Your actions (2)".
-const billActs = (b, del) => { const es = WatchRows.ACT_ON && !SHARED ? logOf(b) : []; return es.length ? `<details class="billacts"><summary>Your actions (${num(es.length)})</summary><ul class="logged">${es.map((e) => logLine(e, del)).join("")}</ul></details>` : ""; };
+// A bill's own actions, folded, just under whom to write to: "Your actions (2)".
+const billActs = (b, del) => { const es = !SHARED ? logOf(b) : []; return es.length ? `<details class="billacts"><summary>Your actions (${num(es.length)})</summary><ul class="logged">${es.map((e) => logLine(e, del)).join("")}</ul></details>` : ""; };
 function removeLog(id) { for (const k of Object.keys(LOG)) { LOG[k] = LOG[k].filter((e) => e.id !== id); if (!LOG[k].length) delete LOG[k]; } saveLog(); }
 
 // (reps: "Your legislators: ... change" joins the quiet row, as at the foot of a bill's own panel.)
@@ -8136,7 +8136,7 @@ function logBlock(x, reps = "") {
   if (!who.includes(EXEC.office)) who.push(EXEC.office);
   who.push("Someone else");
   return `<div class="log">
-    ${WatchRows.ACT_ON ? billActs(b, true) : entries.length ? `<ul class="logged">${entries.map((e) => logLine(e, true)).join("")}</ul>` : ""}
+    ${billActs(b, true)}
     <div class="billfoot"><button class="linkish" type="button" data-logopen="${b.idx}">+ Log an action</button>${copyLinks(b, true)}${reps}</div>
     <form class="logform" data-logform="${b.idx}" hidden>
       <label>Date <input type="date" name="d" value="${isoToday()}" required></label>
@@ -8275,8 +8275,8 @@ function renderWatchView() {
     W_SHARE_OPEN ??= !!mine;
     const yours = STATE.code === "us" ? "Your bills in Congress" : `Your ${esc(stateName())} bills`;
     const kept = mine ? "shared" : "";
-    // (?actions=b: the bills with a follow-up, as /your-bills/ counts them.)
-    const fus = WatchRows.ACT_ON ? here.filter((b) => fuOf(b)).length : 0;
+    // (The bills with a follow-up, as /your-bills/ counts them.)
+    const fus = here.filter((b) => fuOf(b)).length;
     card.innerHTML = `<div class="wlhead"><h2 class="wlline">${mine ? yours : TERM(yours, "Saved in this browser. Share the list to see it on another device.")}${allLink}</h2>
       <span class="muted">${[logged ? `${num(logged)} action${logged === 1 ? "" : "s"} logged` : "", fus ? `${num(fus)} to follow up on` : "", kept].filter(Boolean).join(" · ")}${back}</span>
       ${canShare ? `<button class="act-btn" type="button" data-wl="share" aria-expanded="${W_SHARE_OPEN}">${W_SHARE_OPEN ? "Hide sharing" : mine ? "Sharing" : shareWords().replace(/^Share /, 'Share<span class="wl-long"> ') + "</span>"}</button>` : ""}</div>
@@ -8306,8 +8306,8 @@ function renderWatchView() {
     // The rows (watchrows.js): every group with its note, each row opening its card below it (toggleRow()); one email for
     // several of a group's bills that need the same person.
     const byIdx = new Map(every.map((x) => [x.b.idx, x])), rows = list.map((b) => watchRow(b, byIdx.get(b.idx))), rowMap = new Map();
-    // (?actions=b: "Your actions", one line per action, in place of the table: actionList().)
-    const acts = WatchRows.ACT_ON ? actionList(byIdx) : null;
+    // ("Your actions", one line per action: actionList().)
+    const acts = actionList(byIdx);
     $("wlList").innerHTML = !list.length ? "" : `${newsBox(rows.filter((r) => isWatched(r.b)))}<div class="wrows" id="wlRows"></div>${acts ? acts.html : actionRecord(here)}`;
     if (!list.length) { $("wlList")._rows = rowMap; return; }
     if (acts) { for (const [id, r] of acts.map) rowMap.set(id, r); $("wlList")._acts = acts.rows; }
@@ -8517,7 +8517,7 @@ function embedWarm(num) {
   need("stats").catch(() => {});
 }
 
-// "Your actions" (the owner's mock-up behind ?actions=b): every action logged on this session's bills, starred or not,
+// "Your actions" (the owner, 2026-12-03): every action logged on this session's bills, starred or not,
 // newest first, as /your-bills/ lists every state's (watchrows.js's actionsHtml()). Each line opens the bill's card below
 // it, as the rows above do (toggleRow(): the map's entries, act: true). byIdx: the watchlist's items (watchItems()).
 function actionList(byIdx) {
@@ -9326,7 +9326,7 @@ function wire() {
       icm.setAttribute("aria-expanded", String(on));
       return;
     }
-    // "I did this" (?actions=b): open or close the choice of how; a choice logs it (today, whom, the bill); Undo takes it out.
+    // "I did this": open or close the choice of how; a choice logs it (today, whom, the bill); Undo takes it out.
     const dd = e.target.closest("[data-ta-did], [data-ta-how], [data-ta-undo]");
     if (dd) {
       const b = BILLS[+dd.dataset.idx], k = billKey(b), st = TA_STATE.get(k) || {};
@@ -9344,7 +9344,7 @@ function wire() {
       redrawWatchButtons(b);
       return;
     }
-    // "Show message" on a logged email (?actions=b): the text as written here, under it.
+    // "Show message" on a logged email: the text as written here, under it.
     const lm = e.target.closest("[data-logmsg]");
     if (lm) {
       const box = lm.closest("li")?.querySelector(`[data-logmsgbox="${CSS.escape(lm.dataset.logmsg)}"]`);
@@ -9354,7 +9354,7 @@ function wire() {
       lm.setAttribute("aria-expanded", String(!box.hidden));
       return;
     }
-    // A follow-up answered (?actions=b): "Done" puts it away for good, "Not now" for three days; a newer event shows again.
+    // A follow-up answered: "Done" puts it away for good, "Not now" for three days; a newer event shows again.
     const fd = e.target.closest("[data-fu-done], [data-fu-later]");
     if (fd) {
       const later = fd.dataset.fuLater != null, b = BILLS[+(later ? fd.dataset.fuLater : fd.dataset.fuDone)], f = b && fuOf(b);
@@ -9422,7 +9422,7 @@ function wire() {
         const ps = st.all && g.extra ? [...g.people, ...g.extra] : g.people;
         // (Whom it went to, for a later thank-you: ps. A follow-up's thank-you is noted as one, and answers it.)
         addLog(b, { d: isoToday(), how: "Email", who: g.gov ? EXEC.the : g.kind === "testify" ? (g.cw || "the committee") : titledList(ps), note: g.fu && g.kind === "thanks" ? "Thank-you" : "",
-          ...(WatchRows.ACT_ON && ps.length && !g.gov ? { ps: ps.map((p) => [p.house, p.name]) } : {}), ...(WatchRows.ACT_ON ? { msg: taMsg(b, g, stance, st.all) } : {}) });
+          ...(ps.length && !g.gov ? { ps: ps.map((p) => [p.house, p.name]) } : {}), msg: taMsg(b, g, stance, st.all) });
         if (g.fu) WatchRows.setSeen(STATE.code, k, g.fu.ev);
         countUse("act/noted");
         redrawWatchButtons(b);
@@ -9572,7 +9572,7 @@ function wire() {
   $("wlList").addEventListener("click", (e) => {
     const row = e.target.closest("button.rowbtn[data-open]");
     if (row && $("wlList")._rows) { toggleRow(row); return; }
-    // "Your actions" as text (?actions=b), to pass on.
+    // "Your actions" as text, to pass on.
     const ac = e.target.closest("[data-actcopy]");
     if (ac) { countUse("actions/copied"); copyText(ac, WatchRows.actionsText($("wlList")._acts || [], { oneState: true, msgs: !!$("wlList").querySelector("[data-actmsgs]")?.checked })); return; }
     // A list made in this browser, inside its page's frame (EMBED.own): its side on a bill, or the bill off the list.
