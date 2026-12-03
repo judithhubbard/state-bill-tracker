@@ -108,11 +108,13 @@ BOILER = re.compile(
     r"(?:Not later than|On or before) [^,]{3,40}, (?:the )?[^.]{3,160}?\b(?:shall|must) adopt (?:the )?rules (?:as necessary|necessary|required|to implement)|"
     r"[^.]{0,120}\b(?:shall|may) adopt (?:any )?rules (?:as necessary |necessary )?(?:to implement|to administer|for the implementation of) this "
     r"(?:section|subchapter|chapter|article|part|Act)\.$|"
-    r"In this (?:section|subchapter|chapter|article|part|Act|code),\s*(?:the term )?[\"“][^\"”]{1,80}[\"”] (?:means|has the meaning|includes)|"
+    r"In this (?:section|subchapter|chapter|article|part|Act|code),\s*(?:the term )?[\"“][^\"”]{1,80}[\"”]:? (?:\(\d+\) )?(?:means|has the meaning|includes)|"
     r"In this (?:section|subchapter|chapter|article),\s*[^.,]{1,60}\b(?:means|includes)\b|"
     r"This (?:chapter|subchapter|section|article|part) (?:shall|must|is to) be (?:liberally )?construed|"
     r"If before implementing any provision of this Act|This proposed constitutional amendment shall be submitted to the voters|"
     r"(?:Sections?|Subsections?|Articles?) [^.]{1,120}, as (?:added|amended|amended and added) by this Act, appl(?:y|ies) only|"
+    # MI: a tie-bar to another bill's act ("This act is subject to the electronic smoking device recycling act.")
+    r"This act is subject to (?:the )?[^.]{1,120}\bact\.$|"
     # MN: repealers, names, appropriation tables
     r".{0,240}?\b(?:is|are) (?:hereby )?repealed\.$|.{0,40}?\$ (?=[a-z])|"
     r"(?:(?:Unless|Except as) otherwise provided[^,]{0,60},\s*)?(?:each section of this act|(?:Sections?|Articles?) [\d\w ,.()-]{1,60}) (?:is|are|becomes?) effective|This section (?:may|shall|must|will) be (?:known|cited)|"
@@ -155,6 +157,7 @@ def unnumber(t):
     # ("Section 2. The ..." loses its number; "Section 2 of this act takes effect ..." keeps it.)
     t = re.sub(r"^[-–\s]+", "", t.strip())  # (MA's ":- No ...")
     t = re.sub(r"^[“\"]?(?:(?:Sec\.|Section|SECTION)\s*\d+[A-Za-z-]*(?:\.\d+[A-Za-z-]*)*\s*[.:]\s*|§\s*\d+[\w.-]*\s+)", "", t)
+    t = re.sub(r"^[-–\s]+", "", t)  # (MA's "Section 17E:- (a) As used in ...")
     return re.sub(r"^(?:\((?:\d+|[a-z]{1,4}|[A-Z])\)\s*)+", "", t).strip()
 
 
@@ -257,7 +260,11 @@ OPERATIVE = re.compile(r"\b(?:shall|must|may|is|are|has|have|will|does|do|means|
 
 
 DEFS = re.compile(r"^(?:(?:For|In) (?:the )?purposes? of this [a-z]+,? (?:the following|unless)|As used in this|The following (?:terms|words|definitions)|"
-                  r"In this (?:section|subchapter|chapter|article|part|act)(?:, unless[^:]*)?:|(?:The )?definitions? (?:in|set forth in) this)", re.I)
+                  r"In this (?:section|subchapter|chapter|article|part|act)(?:, unless[^:]*)?:|(?:The )?definitions? (?:in|set forth in) this|"
+                  # TX: one term defined in a list ('In this section, "homeless individual":', then "(1) means ...")
+                  r"In this (?:section|subchapter|chapter|article|part|act),\s*[\"“][^\"”]{1,80}[\"”]:$|"
+                  # AK: the list on the next lines ("(j) In this section," then '(1) "rate" means ...', HB 233 of 2023)
+                  r"In this (?:section|subchapter|chapter|article|part|act),$)", re.I)
 DEFN = re.compile(r"^(?:[\"“][^\"”]{1,80}[\"”]|[A-Z][\w ,'-]{1,60}?)(?:\.\s*[–—-]\s*.*)?\s(?:means|includes|has the meaning|shall mean)\b|^[\"“][^\"”]{1,80}[\"”]", re.I)
 SCOPE = re.compile(r"^This (?:section|subchapter|chapter|article|part) applies (?:only )?to\b[^.]*\.$", re.I)
 
@@ -279,8 +286,10 @@ def lead(sections):
             # Definitions first ("For purposes of this section, the following terms have the meanings given.", then
             # '"Dissemination" means ...'): what the section does comes after them.
             k = 1
+            # (A list item, not the next lettered subsection: "(i)" is roman after a "(B)", a letter after an "(h)".)
             while k < len(paras) and (DEFN.match(unnumber(paras[k])) or re.match(r"^\((?:[ivx]+|[A-Z]|\d+)\)", paras[k])
-                                      and not re.match(r"^\([a-z]\)", paras[k])):
+                                      and not (re.match(r"^\([a-z]\)", paras[k])
+                                               and not (re.match(r"^\([ivx]\)", paras[k]) and not re.match(r"^\([huw]\)", paras[k - 1])))):
                 k += 1
             if k < len(paras) and not BOILER.match(unnumber(paras[k])):
                 paras = paras[k:]

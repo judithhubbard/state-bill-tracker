@@ -32,6 +32,46 @@ def session_label(session):
     return str(session)
 
 
+# Where the bills of a year whose official copy can't be refreshed come from (2026-12-03, prepared, OFF): "alison", the
+# Legislature's own GraphQL API (alaleg.gov since 2026-12-02, answering 403 to programs: states/al/NOTES.md), or
+# "legiscan", LegiScan's copy (downloaded only on GitHub by legiscan.py in the LegiScan job, into data/legiscan/al/;
+# states/al/legiscan_source.py turns it into ALISON's shape for convert.py). The official copies of finished years
+# (data/al/<year>/state.json "finished": 2023-26) are always used; LegiScan's only for a year without a finished one
+# (2027 on). Switching on is this one line, the owner's decision; AL_SOURCE in the environment overrides it (a test build).
+SOURCE = os.environ.get("AL_SOURCE") or "alison"
+
+
+def legiscan_on():
+    return SOURCE == "legiscan"
+
+
+# With LegiScan on, the pages' "updated" time is the LegiScan job's last successful download (build_data.last_checked()).
+if legiscan_on():
+    LAST_CHECKED = os.path.join(os.path.dirname(DATA), "legiscan", "last_checked")
+
+
+def how_html(text):
+    """How's "About this data" (states/al/how.html), with a paragraph naming LegiScan for the years read from its copy (its
+    CC BY 4.0 license asks for the credit). Unchanged while the switch is off."""
+    from states.al import legiscan_source as LS
+    years = LS.years()
+    if not years:
+        return text
+    which = " and ".join(str(y) for y in years)
+    para = ("      <p>The Legislature's new website (alaleg.gov) doesn't answer automated requests, so the bills of "
+            f"{which} come from <a href=\"https://legiscan.com/\" target=\"_blank\" rel=\"noopener\">LegiScan</a> "
+            "(<a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener\">CC BY 4.0</a>), "
+            "which copies them from the Legislature's records: histories, sponsors, roll calls and links to the bill texts. "
+            "LegiScan's copy has no synopses, so most of these bills have no \"What it does\", and committee names, "
+            "local bills and Act numbers may be missing where its copy doesn't give them. Each bill links to its "
+            "LegiScan page. Earlier years come from the Legislature directly.</p>\n")
+    at = text.find("      <p>Where the data comes from:")
+    end = text.find("</p>", at) if at >= 0 else -1
+    if end >= 0:
+        text = text[:end + 5] + para + text[end + 5:]
+    # (profile.js's textLinks() links those years' bills to their LegiScan pages)
+    return text.replace('id="howData"', f'id="howData" data-legiscan-years="{" ".join(str(y) for y in years)}"', 1)
+
 CF_ANALYTICS_TOKEN = ""
 GOATCOUNTER_CODE = ""
 

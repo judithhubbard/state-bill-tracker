@@ -4016,7 +4016,11 @@ def finish(session, core, current, urls):
     if os.path.exists(how):
         start = template.index('    <div class="howsec" id="howSteps">')
         end = template.index('  </section>', start)
-        template = template[:start] + open(how).read() + template[end:]
+        text = open(how).read()
+        # (A state whose sources depend on a setting rewrites its own text: Alabama's LegiScan fallback, P.how_html().)
+        if hasattr(P, "how_html"):
+            text = P.how_html(text)
+        template = template[:start] + text + template[end:]
     # Where the legislators' photos come from, when photos.py found some (one shared sentence, at the end of "About this
     # data"'s notes: the second-to-last </div> of the section).
     if photos.load(P.DATA) and 'id="howData"' in template:

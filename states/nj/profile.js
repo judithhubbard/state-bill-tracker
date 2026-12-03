@@ -67,6 +67,20 @@ const STATE = {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
     return b.vers.map((v) => link(STATE.billUrl(v.p), `${esc(v.p)} on the Legislature's site: text and statements`)).join("<br>");
   },
+  // "What changed since it was introduced" (states/nj/version_diffs.py): "R2.SF" is the second reprint, with the Senate's
+  // floor amendments; "R1.A" the first, an Assembly committee's; "U1.S" a Senate committee substitute.
+  versionUrl(n) {
+    return STATE.billUrl(n);
+  },
+  vdNames(n, v, d) {
+    const [doc, by = ""] = v.split(".");
+    const house = by[0] === "S" ? "Senate" : by[0] === "A" ? "Assembly" : "";
+    const step = doc[0] === "U" ? (house ? `${house} committee substitute` : "Committee substitute")
+      : by.endsWith("F") ? `Amended on the ${house} floor` : house ? `Amended in a ${house} committee` : "Amended";
+    const where = doc[0] === "U" ? `by a ${house ? `${house} ` : ""}committee substitute` : by.endsWith("F") ? `on the ${house} floor` : `in a ${house ? `${house} ` : ""}committee`;
+    return { hint: `Largely rewritten ${fmtDate(d)}`, big: `Largely rewritten ${where}, ${fmtDate(d)}`,
+      full: `Every version of ${n} on the Legislature's site`, step };
+  },
 
   // A two-year session ends the second Tuesday of January after its second year (YYYY-MM-DD).
   sessionEnds(session) {

@@ -8,6 +8,9 @@ import os, re
 DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "nj"))
 SITE_DIR = "nj"
 
+# About how big (gzipped) a diff piece of "What changed since it was introduced" is (build_data.py's diff_pieces();
+# New York's 40 KB): about 1,200 bills a session are reprinted with amendments, and two sessions' pages carry them, so its pieces are twice as big, to keep the site's files (20,000 at most) in hand.
+DIFF_GZ = 80_000
 # Names in page titles and the header line.
 STATE_NAME = "New Jersey"
 SITE_NAME = "New Jersey Bill Tracker"

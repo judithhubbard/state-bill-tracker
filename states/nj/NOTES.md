@@ -109,3 +109,15 @@ Each committee meeting's agenda entry carries the aide's address from COMMITTEE.
   rule in the tip, and the asks; a bill sent there first gets its line only. Asks: the governor until the budget message,
   then your legislators and the chairs of the Senate Budget and Appropriations and Assembly Budget Committees
   (`fundCal.budgetComms`), then "The 2027 budget passed ...".
+
+- **What changed since it was introduced (2026-12-03; states/nj/version_diffs.py, version_diff.py, states/version_common.py;
+  notes/version-diffs.md section 7):** BILLWP.TXT names each bill's reprints (R, RS: _R1, _R2 ...) and committee
+  substitutes (ACS/SCS: _U1) with the committee or house and day in the Comment ("ATG 6/1/26 1R", "Senate 5/28/26 3R"),
+  and the statement made with each (S, FS: the same first two words of the Comment). Each read once from pub.njleg.gov,
+  0.15 s apart, 6 minutes a run for the current session and 4 for the last. A reprint marks each amendment between
+  superscript numbers, with what it took out still printed in bold brackets: read() drops those words and keeps the
+  version as it reads; the versions are then compared word by word (a substitute has no marks). The statement's
+  "COMMITTEE AMENDMENTS:" leads that version's list ("From the Assembly Health Committee's statement."); statements are
+  kept as text. 2024-25: 1,177 bills reprinted (1,595 reprints); 2026-27 so far 494; 20 read by hand, 14 with a
+  statement's account (substitutes' statements describe the bill, not the change). The bill as introduced is dated by
+  MAINBILL's IntroDate (a document's ModDate can be later than its substitute's).

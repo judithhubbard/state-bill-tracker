@@ -215,7 +215,9 @@ def seat_finder(session):
         fits = by.get((h, last.strip().lower()), [])
         ini = ini.strip().rstrip(".").upper()
         if ini:
-            fits = [f for f in fits if f[0].startswith(ini)] or fits
+            # (A first name that fits no one is someone else, not the only member with the surname: 2023's list gives
+            # Sen. Jon Ford no district, so "Ford Jon" was J.D. Ford's seat; now it's "S?Ford Jon".)
+            fits = [f for f in fits if f[0].startswith(ini)] or (fits if len(re.sub(r"\W", "", ini)) < 2 else [])
         return f"{h}:{fits[0][1]}" if len(fits) == 1 else f"{h}?{n}"
     return seat
 
@@ -362,7 +364,9 @@ def load_session(session):
         for d, h, t, a, tl in steps:
             if tl and h in HOUSE and (t.startswith("PASSED") or t in ("FAILED", "CONCURRED", "VETO OVERRIDDEN") or t.startswith("CCR ")):
                 # Members' names when Open States' copy of the same roll call has the same tally.
-                ov = osv.get(f"{name}|{h}|{(d or '')[:10]}|{tl[0]}|{tl[1]}")
+                # (Open States numbers them "SB1", "HJR2"; the API's names are padded, "SB0001", "HJ0002": before
+                # 2026-12-03 only bills numbered 1000 and up found their names.)
+                ov = osv.get(f"{kind}{'R' if kind[1] == 'J' else ''}{int(p[2:])}|{h}|{(d or '')[:10]}|{tl[0]}|{tl[1]}")
                 names_ = [[seat_of(h, n), VOTE_CODE[g]] for g, ns in (ov or {}).get("names", {}).items() if g in VOTE_CODE for n in ns] \
                     if ov and (ov.get("yes"), ov.get("no")) == tuple(tl) else []
                 votes.append([h, "F", None, d, tl[0], tl[1], names_])

@@ -120,7 +120,7 @@ def for_page(recs, session):
 def slim(d):
     """What the page reads of a diff: the plain list (s), the passages (x), the memo's words (and, California's, where
     they're from: mf), the letters and days."""
-    return {k: v for k, v in d.items() if k in ("s", "x", "memo", "mf", "v", "d", "p", "w", "big", "f")}
+    return {k: v for k, v in d.items() if k in ("s", "x", "memo", "mf", "memos", "v", "d", "p", "w", "big", "f")}
 
 
 def main():

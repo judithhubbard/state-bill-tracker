@@ -262,3 +262,7 @@ downloaded, the Senate's HTML ones letter-spaced). After three branch runs (2026
 (2025-26 278, 2023-24 202), 67 headlines (14%; the survey's sample of 6 was 30%). Hand-checked: 28 headlines of 23 documents, against the documents fetched
 from here, all right after two fixes (HB 5142 of 2023, whose package's first sentence named only HB 5143; HB 6107, the
 companion); plus 22 documents' sections read for the reader, all right.
+- **"Roll / Call No. 9" (2026-12-03).** 2025's Senate journals break lines anywhere, "Roll" at a line's end and "Call
+  No. 9" on the next (192 of 2025's Senate roll calls, against 15 in 2026's), so `rolls()`, which wanted "Roll Call No."
+  on one line, found few: 2025-26's Senate split floor votes named members 65% of 342 (the data check's "split floor
+  votes naming members" LOOK), the House 98%. Now "Roll\s+Call\s+No." : Senate 338 of 342, 2023-24's 795 of 803.
