@@ -9499,10 +9499,11 @@ function renderPerson(L, past) {
     <div class="photo"${L.photoBy ? ` title="${esc(L.photoBy)}"` : ""}><span>${esc(L.name.split(" ").filter((w) => /^[A-Z]/.test(w) && !/^(Jr|Sr|II|III)\.?$/.test(w)).map((w) => w[0]).filter((c, i, a) => i === 0 || i === a.length - 1).join(""))}</span>${L.image ? `<img src="${esc(L.image)}" alt="" onerror="this.remove()">` : ""}</div>
     <div class="who-body">
       <${PRESET ? "h1" : "h2"}>${esc(L.label)}</${PRESET ? "h1" : "h2"}>
-      <p>${[L.party, STATE.seatText ? STATE.seatText(L.house, L.district, DNAME(L.house, L.district)) : DNAME(L.house, L.district) ? `${house}, ${DNAME(L.house, L.district)} district` : `${house} District ${DNUM(L.house, L.district)}`, since].filter(Boolean).map(esc).join(" · ")}</p>
+      <p>${[L.party, L.district == null ? "" : STATE.seatText ? STATE.seatText(L.house, L.district, DNAME(L.house, L.district)) : DNAME(L.house, L.district) ? `${house}, ${DNAME(L.house, L.district)} district` : `${house} District ${DNUM(L.house, L.district)}`, since].filter(Boolean).map(esc).join(" · ")}</p>
       ${!past && chairs.length ? `<p><b>Chairs:</b> ${chairs.map(esc).join(", ")}</p>` : ""}
       ${!past && member.length ? `<p><b>Committees:</b> ${member.map(esc).join(", ")}</p>` : ""}
-      <p>Sponsored ${num(mine.length)} bill${mine.length === 1 ? "" : "s"} ${past ? `in ${span(DATA.session)}` : "this session"}; ${num(signed)} ${STATE.signedWords || "signed into law"}.</p>
+      ${!past && L.took && !mine.length ? `<p>Took office ${esc(fmtDate(L.took))}, after the ${span(DATA.session)} session's bills.</p>`
+        : `<p>Sponsored ${num(mine.length)} bill${mine.length === 1 ? "" : "s"} ${past ? `in ${span(DATA.session)}` : "this session"}; ${num(signed)} ${STATE.signedWords || "signed into law"}.</p>`}
       <p>${reach}</p>
       <nav class="sessions psessions" id="personSessions" aria-label="Their sessions"></nav>
       <p>${past && ROOT && L.slug ? `<a href="${esc(ROOT + L.slug)}/">Their current page</a> · <a href="${esc(location.pathname)}">All bills in ${span(DATA.session)}</a> · ` : ""}<a href="${esc(ROOT || BASE || "./")}">← All bills in ${BODY}</a></p>
@@ -9591,7 +9592,9 @@ function hydrate(raw) {
   $("homeLink").href = ROOT || (home && /^https?:/.test(home) ? home : BASE || "./");
   if (PAST_WHO) {
     const p = DATA.peopleNow?.[PAST_WHO.slug];
-    const L = p ? { ...p, label: `${p.title} ${p.name}`, committees: [] } : { name: PAST_WHO.name, house: PAST_WHO.house, label: PAST_WHO.name, slug: PAST_WHO.slug };
+    // (&d=: the district, from a page for a member no longer in office, build_data.py's former_page().)
+    const d = +new URLSearchParams(location.search).get("d") || null;
+    const L = p ? { ...p, label: `${p.title} ${p.name}`, committees: [] } : { name: PAST_WHO.name, house: PAST_WHO.house, label: PAST_WHO.name, slug: PAST_WHO.slug, district: d };
     renderPerson(L, true);
     renderSessions(raw);
   }

@@ -40,6 +40,8 @@ December):
   biography slug and positions ("Majority Leader", "Majority Caucus Leader Effective 1/7/25 - 4/29/25"). Read when
   missing, and weekly while the assembly is live.
 - minutes/HB1001.txt, minutes.json: the committees' minutes from each bill's Legislative History (histories()).
+- roster.json (and leaders.json) for the next assembly, before the API serves it: its members, who take office December 1
+  of the election year, from the "Members by District" page (next_assembly(), roster(); daily from November 1).
 And into data/nd/members/<slug>.json, one per member of any assembly read (the slug is the members.json url's,
 /biography/bert-anderson): the biography page's contact fields (Home, Work, Cell phones; Email) and photo. Read when
 missing, and weekly for the newest assembly's active members; a page that answers 404 is noted in data/nd/bios.json
@@ -322,6 +324,64 @@ def chapters(a, folder, state):
     print(f"{a['year']} chapters: {len(out)} ({sum(1 for v in out.values() if v['veto'])} with a veto)", flush=True)
 
 
+def next_assembly(found, read):
+    """The assembly elected in November of an even year, before the API serves its bills: its members take office
+    December 1 (N.D. Const. art. IV, sec. 7) and its regular session opens in January. The newest assembly listed
+    without bills, else (from November 1 of the newest's second year) the one after it, named as the site names it
+    ("70-2027"). None otherwise."""
+    if not found:
+        return None
+    newest = found[0]
+    if newest not in read:
+        return newest
+    if TODAY >= date(newest["year"] + 1, 11, 1):
+        y = newest["year"] + 2
+        return {"year": y, "key": f"{newest['number'] + 1}-{y}", "number": newest["number"] + 1, "live": True,
+                "sessions": []}
+    return None
+
+
+def roster(a, folder, state):
+    """roster.json: the assembly's members as its "Members by District" page lists them
+    (/assembly/70-2027/regular/members/members-by-district, all 141 on one page: biography slug, name, chamber,
+    district ("4A" for a subdistrict), party, list photo, the "NEW" mark), for an assembly whose members aren't in the API
+    yet (members.json comes with its bills file). Read daily until then; at least 100 members or the last copy stays.
+    (2026-12-02: the 70th Assembly's, sitting since December 1, 29 of them new.)"""
+    path = os.path.join(folder, "roster.json")
+    if os.path.exists(path) and not stale(state.get("roster"), 1):
+        return load(path, {}).get("members") or []
+    body, _ = request(f"{SITE}/assembly/{a['key']}/regular/members/members-by-district", f"{a['year']} members list")
+    if not isinstance(body, bytes):
+        return load(path, {}).get("members") or []
+    page = body.decode("utf-8", "replace")
+    out = []
+    for m in re.finditer(r'<li\s+class="member-item[^"]*">(.*?)</li>', page, re.S):
+        item = m.group(1)
+        slug = re.search(r'href="/biography/([^"/?#]+)"', item)
+        name = re.search(r'member-name">(.*?)</div>', item, re.S)
+        chamber = re.search(r'member-chamber">(.*?)</div>', item, re.S)
+        district = re.search(r'District\s+(\d+[AB]?)\s*\|\s*<span class="sr-only">([^<]*)</span>', item)
+        photo = re.search(r'src="(/sites/default/files/styles/member_list_photo/[^"]+)"', item)
+        if not (slug and name and chamber and district):
+            continue
+        house = {"Representative": "House", "Senator": "Senate"}.get(text(chamber.group(1)))
+        if not house:
+            continue
+        out.append({"slug": slug.group(1), "url": f"{SITE}/biography/{slug.group(1)}", "name": text(name.group(1)),
+                    "chamber": house, "district": district.group(1), "party": text(district.group(2)),
+                    "photo": SITE + html.unescape(photo.group(1)).split("?")[0] if photo else None,
+                    "new": "legislator-is-new" in item})
+    if len(out) < 100:
+        print(f"{a['year']} members list: {len(out)} members read" + ("; kept the last copy" if os.path.exists(path) else ""),
+              flush=True)
+        return load(path, {}).get("members") or []
+    os.makedirs(folder, exist_ok=True)
+    save({"read": TODAY.isoformat(), "members": out}, path)
+    state["roster"] = TODAY.isoformat()
+    print(f"{a['year']} members list: {len(out)} ({sum(1 for x in out if x['new'])} new)", flush=True)
+    return out
+
+
 def slug_of(member):
     m = re.search(r"/biography/([^/?#]+)", member.get("url") or "")
     return m.group(1) if m else None
@@ -348,11 +408,15 @@ def bio_page(page):
     return out
 
 
-def bios(found):
-    """Each member's biography page: when missing, and weekly for the newest assembly's active members."""
+def bios(found, sitting=()):
+    """Each member's biography page: when missing, and weekly for the newest assembly's active members and the members
+    of the next assembly's list (`sitting`, roster())."""
     os.makedirs(MEMBERS, exist_ok=True)
     seen = load(BIOS, {})  # slug -> {"read": day} or {"gone": day}
     want, current = {}, set()
+    for m in sitting:
+        want.setdefault(m["slug"], m)
+        current.add(m["slug"])
     for i, a in enumerate(found):
         for m in (load(os.path.join(DATA, str(a["year"]), "members.json"), {}) or {}).get("members") or []:
             slug = slug_of(m)
@@ -813,7 +877,19 @@ def main():
                 read.append(a)
             if os.path.isdir(folder):
                 save(state, os.path.join(folder, "state.json"))
-        bios(read)
+        # The next assembly's members, sitting from December 1 of the election year, before the API lists them
+        # (roster(); states/nd/contacts.py makes them the contacts of that assembly).
+        sitting = []
+        nxt = None if ONLY else next_assembly(found, read)
+        if nxt and not out_of_time():
+            folder = os.path.join(DATA, str(nxt["year"]))
+            state = load(os.path.join(folder, "state.json"), {})
+            sitting = roster(nxt, folder, state)
+            if sitting:
+                leaders(nxt, folder, state)
+            if os.path.isdir(folder):
+                save(state, os.path.join(folder, "state.json"))
+        bios(read, sitting)
         title_summaries(read)
         try:
             fiscal_notes(read)

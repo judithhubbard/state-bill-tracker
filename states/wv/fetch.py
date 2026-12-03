@@ -100,7 +100,9 @@ DELAY = 1.0  # seconds between the starts of two requests
 REFRESH_DAYS = 30
 REFRESH_MAX = 200
 LIST_DAYS = 7  # past years' lists
-MEMBER_DAYS = 7
+# The rosters weekly, but daily from November of an election year through January: the members elected in November take
+# office December 1 (W. Va. Const. art. VI, sec. 3), and the rosters still listed the 2025-26 members on 2026-12-02.
+MEMBER_DAYS = 1 if (TODAY.month >= 11 and TODAY.year % 2 == 0) or (TODAY.month == 1 and TODAY.year % 2) else 7
 MARKER = os.path.join(DATA, "incomplete")
 PDFTOTEXT = shutil.which("pdftotext")
 GOV = {"SIGNED": "gov_signed", "VETOED": "gov_vetoed", "AWAITING GOVERNOR ACTION": "gov_awaiting",

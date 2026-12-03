@@ -13,6 +13,8 @@ From what states/nd/fetch.py downloads, no other web pages:
   Appropriations divisions are left out (bills aren't referred to them).
 - leaders.json: the leadership page's positions, for the current assembly only ("Majority Leader"; a position with an
   end date that has passed, "Effective 1/7/25 - 4/29/25", is dropped; "Effective 6/2/26" is kept).
+- An assembly the API doesn't serve yet, with fetch.py's roster.json (the 70th, sitting from December 1, 2026): its
+  members list and their biography pages (build_roster()).
 Usage: python3 states/nd/contacts.py [session]   (default: every assembly downloaded)
 """
 import json, os, re, sys
@@ -125,8 +127,74 @@ def build(session):
             "leaders": leaders, "assemblyMembers": {}, "kept": []}
 
 
+def roster_sessions():
+    """Assemblies with a members list (fetch.py's roster(): the next assembly's, read from its "Members by District"
+    page) and no API files yet."""
+    return sorted(int(f) for f in os.listdir(P.DATA) if re.fullmatch(r"\d{4}", f)
+                  and os.path.exists(os.path.join(P.DATA, f, "roster.json"))
+                  and not os.path.exists(os.path.join(P.DATA, f, "members.json")))
+
+
+def build_roster(session):
+    """An assembly's contacts from its members list (roster.json) and the members' biography pages, before the API
+    lists it: North Dakota's 70th Assembly, whose members took office December 1, 2026 (N.D. Const. art. IV, sec. 7),
+    while the API still served only the 69th. Seats as convert.seats() gives them (a district's two representatives by
+    name, the subdistricts 4A/4B and 9A/9B each one). Committees aren't assigned until the organizational session, and
+    the API brings them with the assembly's files: none here. The leadership page's positions (leaders.json) and the
+    profile's LEADERS as in build()."""
+    today = datetime.now(ZoneInfo(P.TIMEZONE)).date()
+    members = json.load(open(os.path.join(P.DATA, str(session), "roster.json"))).get("members") or []
+    people, house = {}, {}
+    for m in members:
+        h = "S" if m.get("chamber") == "Senate" else "H"
+        dm = re.fullmatch(r"(\d+)([AB]?)", m.get("district") or "")
+        if not dm:
+            continue
+        name = C.text(m["name"])
+        if h == "S":
+            sid = f"S:{int(dm.group(1))}"
+        else:
+            house.setdefault(int(dm.group(1)), []).append((dm.group(2), name, m))
+            continue
+        people[sid] = (name, m)
+    for d, xs in house.items():
+        xs.sort(key=lambda x: (x[0], x[1]))
+        for i, (sub, name, m) in enumerate(xs):
+            people[f"H:{d}{sub.lower() if sub else 'abcdefg'[i]}"] = (name, m)
+    out = {}
+    for sid, (name, m) in people.items():
+        b = bio(m.get("url"))
+        phones, seen = [], set()
+        for label in ("Cell", "Home", "Work"):
+            ph = phone((b.get("phones") or {}).get(label))
+            if ph and ph not in seen:
+                seen.add(ph)
+                phones.append([label, ph])
+        out[sid] = {
+            "name": name, "key": name_key(name), "id": m.get("slug"), "party": PARTY.get(m.get("party"), m.get("party") or ""),
+            "email": C.text(b.get("email")) or None, "form": None,
+            "phone": phones[0][1] if phones else None, "phones": phones,
+            "url": m.get("url"), "image": b.get("photo") or m.get("photo") or None, "office": None,
+            "position": None, "places": "", "dataName": name,
+        }
+    leaders = {}
+    for l in C.load(session, "leaders") or []:
+        pos = current_position(l.get("position"), today)
+        h = C.CHAMBER.get(l.get("chamber"))
+        hit = next((p for sid, p in out.items() if h and sid[0] == h and p["key"] == name_key(l.get("name"))), None)
+        if pos and hit:
+            hit["position"] = pos if not hit["position"] else f"{hit['position']}; {pos}"
+    for h, (name, role, _) in P.LEADERS.items():
+        hit = next((p for sid, p in out.items() if sid[0] == h and p["key"] == name_key(name)), None)
+        if hit:
+            leaders[h] = {"name": hit["name"], "role": role}
+    return {"session": session, "fetched": datetime.now(ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M"),
+            "people": out, "since": {}, "senateCommittees": {}, "assemblyCommittees": {},
+            "leaders": leaders, "assemblyMembers": {}, "kept": [], "source": "members list"}
+
+
 def main(session):
-    out = build(session)
+    out = build_roster(session) if session in roster_sessions() else build(session)
     if len(out["people"]) < 120:
         raise SystemExit(f"{session}: only {len(out['people'])} legislators; kept the last contacts")
     path = os.path.join(P.DATA, f"contacts_{session}.json")
@@ -140,5 +208,5 @@ def main(session):
 
 
 if __name__ == "__main__":
-    for s in ([int(sys.argv[1])] if len(sys.argv) > 1 else C.sessions()):
+    for s in ([int(sys.argv[1])] if len(sys.argv) > 1 else sorted(set(C.sessions()) | set(roster_sessions()))):
         main(s)

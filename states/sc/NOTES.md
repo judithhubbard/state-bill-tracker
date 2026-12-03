@@ -171,3 +171,10 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   against the records' House steps: 15 of 30 (50%) that day, 57% by the next; second reading uncontested 6 of 14,
   contested 5 of 7, third reading 0 of 3, interrupted debate 0 of 4 (a small sample). The Senate's calendar (/scal26/)
   isn't read: contested bills stay on it for months (4 of 37 in the survey).
+- **The members sitting today (2026-12-02):** the House's terms begin the Monday after the general election (S.C. Const.
+  art. III, sec. 10: November 9, 2026). fetch.py now reads a General Assembly's member lists once its members sit, before
+  its first bill (`seated()`; data/sc/2027/members_H.json, members_S.json, no bills.json, so it isn't a session to
+  convert), and the member pages of its members; contacts.py's `sitting_sessions()` writes contacts_2027.json, which
+  build_data.py's `seated()` makes the current members on the 126th's page (its bills keep contacts_2025.json). Read
+  2026-12-02: House 45 D, 79 R; Senate 12 D, 34 R (as reported); 151 of 170 with a message form and 152 with a phone (the
+  new members not yet given an office have only the House's P.O. Box); 16 pages for members who left.

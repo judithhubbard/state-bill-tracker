@@ -15,6 +15,8 @@ Commission's candidate records: states/sc/elections.py):
   code. Past General Assemblies' committees aren't published, so a past session's contacts have none. The Ethics
   committees are left out (bills aren't sent there).
 Leadership positions are named for the current General Assembly only.
+- A General Assembly whose members sit before its first bills (the 127th from November 9, 2026: fetch.py reads its member
+  lists into data/sc/2027/): contacts_2027.json, the members in office (build_data.py's seated()).
 Usage: python3 states/sc/contacts.py [session]   (default: every General Assembly downloaded)
 """
 import json, os, re, sys
@@ -64,8 +66,17 @@ def unlisted(name):
     return f"{ps[1]} {ps[0]}" + (f", {ps[2]}" if len(ps) > 2 else "") if len(ps) > 1 else C.text(name)
 
 
+def sitting_sessions():
+    """A General Assembly whose member lists fetch.py has read before it has bills (the 127th, whose House members took
+    office November 9, 2026): written as its own contacts file (contacts_2027.json), which build_data.py's seated() makes
+    the members in office on the 126th's pages."""
+    return sorted(int(f) for f in os.listdir(P.DATA) if re.fullmatch(r"\d{4}", f)
+                  and not os.path.exists(os.path.join(P.DATA, f, "bills.json"))
+                  and any(os.path.exists(os.path.join(P.DATA, f, f"members_{h}.json")) for h in "HS"))
+
+
 def build(session):
-    now = session == max(C.sessions())
+    now = session >= max(C.sessions())  # (the newest with bills, or a sitting one without: sitting_sessions())
     seats = C.seats(session)
     people, by_code = {}, {}
     rows = {(h, r.get("code")): r for h in "HS" for r in C.load(session, f"members_{h}", []) or []}
@@ -155,5 +166,5 @@ def main(session):
 
 
 if __name__ == "__main__":
-    for s in ([int(sys.argv[1])] if len(sys.argv) > 1 else C.sessions()):
+    for s in ([int(sys.argv[1])] if len(sys.argv) > 1 else sorted(set(C.sessions()) | set(sitting_sessions()))):
         main(s)

@@ -626,12 +626,49 @@ def vacate(seats):
     return {k: v for k, v in seats.items() if k not in gone}
 
 
+def seated(session):
+    """The member list of who holds each seat today, for the session's page: its own contacts_<session>.json, or a later
+    session's once that session's members have taken office (balance.contacts_path(): North Dakota's 70th Assembly from
+    December 1, 2026, Nevada's and Florida's in November, Pennsylvania's and West Virginia's on December 1, while the
+    2025-26 or 2026 bills are still the main page's). Only "who's in office now" reads it: "Find your legislators",
+    legislators' pages, whom to write to, the leaders and the party line. The session's own file still ties its sponsors
+    and votes to parties and seats (_parties(), profiles())."""
+    own = os.path.join(P.DATA, f"contacts_{session}.json")
+    if session != CURRENT:
+        return own
+    import balance
+    now = balance.contacts_path(STATE, folder=P.DATA)
+    year = lambda p: int(re.search(r"contacts_(\d{4})\.json$", p).group(1))
+    return now if now and year(now) > session else own
+
+
+def turnover(session):
+    """When a later session's members hold the seats (seated()): ({key: day} of members of the session who no longer
+    hold a seat, with the day their term ended; {key: day} of members who took a seat after the session's bills, with the
+    day they took office). ({}, {}) otherwise. A member's key is name_key() of their name."""
+    own, now = os.path.join(P.DATA, f"contacts_{session}.json"), seated(session)
+    if now == own or not os.path.exists(own) or not os.path.exists(now):
+        return {}, {}
+    import balance
+    from datetime import timedelta
+    took = balance.in_office_from(STATE, int(re.search(r"contacts_(\d{4})\.json$", now).group(1)))
+    before = json.load(open(own)).get("people", {})
+    after = vacate(json.load(open(now)).get("people", {}))
+    keys_now = {p["key"] for p in after.values()}
+    keys_then = {p["key"] for p in before.values()}
+    gone = {p["key"]: p.get("left") or (took - timedelta(days=1)).isoformat() for p in before.values() if p["key"] not in keys_now}
+    new = {p["key"]: took.isoformat() for p in after.values() if p["key"] not in keys_then}
+    return gone, new
+
+
 def legislators(session):
-    """Current legislators with a short page address each: last name, or first-last when shared."""
-    path = os.path.join(P.DATA, f"contacts_{session}.json")
+    """Current legislators with a short page address each: last name, or first-last when shared. (Who holds each seat
+    today: seated(); a member who took office after the session's bills carries "took", the day.)"""
+    path = seated(session)
     if not os.path.exists(path):
         return []
     raw = json.load(open(path))
+    _, joined_after = turnover(session)
     seats = vacate(raw.get("people", {}))
     since = raw.get("since", {})
     last = lambda p: p["key"].split()[-1]
@@ -662,17 +699,24 @@ def legislators(session):
                     **({"caucus": p["caucus"]} if p.get("caucus") else {}),
                     "image": photos.image_of(P.DATA, seat, p, photo_address if GITHUB else None),
                     **({"photoBy": by} if (by := photos.credit_of(P.DATA, photos.image_of(P.DATA, seat, p))) else {}),
-                    "since": since.get(seat), "committees": committees_of(seat, p)})
+                    "since": since.get(seat), "committees": committees_of(seat, p),
+                    **({"took": joined_after[p["key"]]} if p["key"] in joined_after else {})})
     return out
 
 
 def contacts_for(session, recs, delegation_names):
     """Who to contact for the current session: committee chairs (and whether our legislators
-    sit on each committee), our legislators, and email, phone and page for each person."""
-    path = os.path.join(P.DATA, f"contacts_{session}.json")
+    sit on each committee), our legislators, and email, phone and page for each person. (Who holds each seat today:
+    seated(). A later session's members-elect whose committees aren't named yet, North Dakota's 70th Assembly in
+    December 2026, keep the session's own committees, with only members still serving.)"""
+    path = seated(session)
     if not os.path.exists(path):
         return None
     raw = json.load(open(path))
+    own = os.path.join(P.DATA, f"contacts_{session}.json")
+    if path != own and os.path.exists(own) and not (raw.get("senateCommittees") or raw.get("assemblyCommittees")):
+        then = json.load(open(own))
+        raw = {**raw, "senateCommittees": then.get("senateCommittees", {}), "assemblyCommittees": then.get("assemblyCommittees", {})}
     seats = vacate(raw.get("people", {}))  # "S:52" -> {name, key, email, phone, url}
     asm_members = raw.get("assemblyMembers", {})
     people = {}
@@ -802,6 +846,43 @@ def moved_page(slug):
 <title>Moved · {P.SITE_NAME}</title>
 <script>location.replace({json.dumps(to)} + location.search + location.hash)</script></head>
 <body><p>This page has moved: <a href="{html_escape(to)}">{html_escape(to)}</a></p></body></html>
+"""
+
+
+def former_page(p, seat, session, until, now):
+    """The page at the address of a member of the session who no longer holds a seat (turnover(): North Dakota's 27
+    members whose terms ended November 30, 2026): who they were, the day they left, their bills in the session (the main
+    page's ?who= view) and who holds the seat now (`now`, legislators() rows). Not indexed: it lasts until the session's
+    page is no longer the main one."""
+    from urllib.parse import quote
+    from datetime import date
+    house, district = seat[0], re.match(r"\d+", seat[2:]).group()
+    where = P.seat_name(house, int(district)) if hasattr(P, "seat_name") else \
+        f'{"Senate" if house == "S" else getattr(P, "LOWER_NAME", "Assembly")} District {district}'
+    day = date.fromisoformat(until)
+    when = f"{day.strftime('%B')} {day.day}, {day.year}"
+    span = P.session_label(session)
+    who = f'../?who={quote(p["name"])}&h={house}&d={district}'
+    succ = "".join(f'<li><a href="../{l["slug"]}/">{l["title"]} {html_escape(l["name"])}</a></li>' for l in now)
+    title = f'{TITLES[house]} {p["name"]}'
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231d3b78'/><path d='M32 10 52 23H12z' fill='%23fff'/><rect x='14' y='25' width='36' height='4' fill='%23fff'/><rect x='17' y='31' width='6' height='16' fill='%23fff'/><rect x='29' y='31' width='6' height='16' fill='%23fff'/><rect x='41' y='31' width='6' height='16' fill='%23fff'/><rect x='11' y='49' width='42' height='5' fill='%23e3b04b'/></svg>"><title>{html_escape(title)} · {P.SITE_NAME}</title>
+<style>
+:root {{ --bg: #f5f7f8; --fg: #132a2e; --muted: #46575c; --link: #00777e; color-scheme: light; }}
+@media (prefers-color-scheme: dark) {{ :root {{ --bg: #0f1515; --fg: #e4eded; --muted: #a2b3b5; --link: #4cc3be; color-scheme: dark; }} }}
+body {{ margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 40px max(16px, env(safe-area-inset-left, 0px)); }}
+main {{ max-width: 560px; margin: 0 auto; }} h1 {{ font-size: 26px; margin: 0 0 8px; }} h2 {{ font-size: 17px; margin: 24px 0 8px; }}
+p {{ margin: 0 0 12px; }} .muted {{ color: var(--muted); }} a {{ color: var(--link); font-weight: 600; }}
+ul {{ list-style: none; padding: 0; margin: 0 0 24px; display: grid; gap: 8px; }}
+</style></head><body><main>
+<h1>{html_escape(title)}</h1>
+<p class="muted">{html_escape(p.get("party") or "")}{" · " if p.get("party") else ""}{html_escape(where)}</p>
+<p>No longer in office: their term ended {when}.</p>
+<p><a href="{html_escape(who)}">Their bills in {span}</a></p>
+{f'<h2>{html_escape(where)} now</h2><ul>{succ}</ul>' if succ else ""}
+<p><a href="../">All bills</a></p>
+</main></body></html>
 """
 
 
@@ -3920,6 +4001,26 @@ def finish(session, core, current, urls):
                 os.makedirs(os.path.join(GITHUB, old_slug), exist_ok=True)
                 with open(os.path.join(GITHUB, old_slug, "index.html"), "w") as f:
                     f.write(moved_page(legs[0]["slug"]) if len(legs) == 1 else choose_page(legs, "Which legislator?"))
+            # Members of the session who no longer hold a seat (a later session's members took office first: turnover()):
+            # their old address says so, links their bills in the session, and names who holds the seat now.
+            gone, _ = turnover(session)
+            if gone:
+                then = json.load(open(os.path.join(P.DATA, f"contacts_{session}.json"))).get("people", {})
+                lasts = Counter(p["key"].split()[-1] for p in then.values())
+                wrote = 0
+                for seat, p in then.items():
+                    if p["key"] not in gone:
+                        continue
+                    slug = p["key"].split()[-1] if lasts[p["key"].split()[-1]] == 1 else p["key"].replace(" ", "-")
+                    if not re.fullmatch(r"[a-z0-9-]+", slug) or os.path.exists(os.path.join(GITHUB, slug)):
+                        continue  # (the address is a sitting member's page, or a "Which ...?" page)
+                    district = re.match(r"\d+", seat[2:]).group()
+                    now = [l for l in core["legislators"] if l["house"] == seat[0] and str(l["district"]) == district]
+                    os.makedirs(os.path.join(GITHUB, slug), exist_ok=True)
+                    with open(os.path.join(GITHUB, slug, "index.html"), "w") as f:
+                        f.write(former_page(p, seat, session, gone[p["key"]], now))
+                    wrote += 1
+                print(f"   {wrote} pages for members no longer in office")
             print(f"   {len(core['legislators'])} legislator pages")
     else:
         out = os.path.join(SITE, f"{session}.html")
