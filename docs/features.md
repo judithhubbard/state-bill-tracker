@@ -439,13 +439,14 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   wasn't shown); about 50 remain, special elections and appointments (the build's log lists them, "joined mid-session").
   Not caught: a joiner whose seat the roll calls don't show empty and who fits neither rule (Washington, D.C.'s Trayon
   White, expelled and re-elected in 2025: the at-large members who also fit the seat filled make it ambiguous).
-- **Speaking up at a hearing, and a phone script (2026-12-02, the owner; a mock behind `?testify=b` until she approves
-  it; notes/testimony-systems.md):** while a bill is on a posted committee agenda and the state's form is open, the bill
+- **Speaking up at a hearing, and a phone script (2026-12-02, the owner; mocked behind `?testify=b`, then
+  approved and live the same day; notes/testimony-systems.md):** while a bill is on a posted committee agenda and the state's form is open, the bill
   panel's rows add one after that committee's people: "Or speak up at the Feb 11 hearing" (worded for what the state
   offers), a line saying what to do and the deadline, a button to the Legislature's own form ("Sign in ›", "Send testimony
-  ›"), and a ⓘ tip saying what it involves, because speaking is intimidating: that you don't have to speak, the options there
-  (a position only, written comments, speaking in person or by video), how long it takes, whether it's public with your
-  name, and the deadline. Each state's `STATE.testify` in profile.js ({head(day), desc, tip, button, url(b, v, meet, code),
+  ›"), and a ⓘ tip saying what it involves, because speaking is intimidating, in about 40 words (the owner: the first drafts
+  were too wordy): "You don't have to speak" first (NY and NV: what it is), the quickest option and how long it takes,
+  whether it's public with your name, the deadline; an account or a window only where it matters (Maryland's MyMGA and
+  one-day House window). Each state's `STATE.testify` in profile.js ({head(day), desc, tip, button, url(b, v, meet, code),
   houses, opens(when, h), closes(when, h)}; tracker.html's `testifyRow()`, from taGroups()); `code` is the committee's own
   code where the converter gives one (`committee_codes()`: Oregon, Virginia; build_data.py's `DATA.commCodes`). Wired (each
   URL read once on 2026-12-02): Washington (Committee Sign In, /csi/House|Senate|Joint; closes an hour before), Maryland
@@ -459,11 +460,16 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   page needs JavaScript to read), Hawaii (/submittestimony answered 404), Michigan (certificate error), Wyoming (page
   unreadable), Alaska (robots.txt bars ClaudeBot), Iowa (the form needs a meeting's id), Illinois, South Dakota,
   Massachusetts and D.C. (per-hearing pages; the agendas here carry no hearing ids), Idaho (committee codes not in the data),
-  Missouri (403 and 404), North Dakota (the Testimony tab only lists testimony). Washington's agendas don't yet say
-  whether a meeting is a public hearing or a committee vote, so the tip says the form lists the meeting only if it holds a
-  hearing. Where a phone number shows in a draft's "To:" line, "If you call:" gives the email's ask as a few short
+  Missouri (403 and 404), North Dakota (the Testimony tab only lists testimony). Washington's row shows only for a public
+  hearing on the bill: states/wa/fetch.py records the API's HearingTypeDescription ("Public Hearing", as against an
+  executive or work session) as the agenda entry's kind "hearing", so its tags read "Hearing: House Housing" (until the next
+  download, none do). Facts read in official sources, not guessed: Maine's testimony is browsable online by name (the
+  Committee Testimony Display); Virginia's HODSpeak says comments are "for House Committee members' review" and nothing about
+  publishing, and its sign-up to speak closes at midnight before a morning meeting, noon before an afternoon one; Washington's
+  guide gives no minutes ("Time is usually limited"), so the tip says "briefly"; California's speaking-at-the-microphone line
+  was dropped (no official page found). Where a phone number shows in a draft's "To:" line, "If you call:" gives the email's ask as a few short
   sentences for whoever answers ("Hi, I'm [your name], from [your town]. I'm calling about HB1000, which I support. Please
-  ask Representative Burnett to vote yes on it at the Feb 11 meeting."; `phoneScript()`), with the same flag.
+  ask Representative Burnett to vote yes on it at the Feb 11 meeting."; `phoneScript()`).
   The Maryland mock found an older slip: in a record waiting in a committee in each house, a meeting named "House Ways and
   Means" wasn't matched to the "House of Delegates" committee, so its chair was still asked to schedule a bill already on
   the agenda; the house is now matched by its first word.

@@ -91,17 +91,17 @@ const STATE = {
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
-  // The bill panel's "Or comment" row (tracker.html's testifyRow(); with ?testify=b for now): the House's public
+  // The bill panel's "Or comment" row (tracker.html's testifyRow()): the House's public
   // comment site (comments.house.texas.gov; each hearing notice links it with the committee's code, which the
   // records here don't carry). The Senate has no online form.
   testify: {
     houses: ["H"],
     head: (day) => `Or comment for the ${day} hearing`,
-    desc: "Send the House committee a public comment, until the hearing ends.",
+    desc: "Send a public comment, until the hearing ends.",
     button: "Comment",
     url: () => "https://comments.house.texas.gov/",
     closes: (w) => `${w.slice(0, 10)}T23:59:00`,
-    tip: "What this involves: you don't have to speak. On the House's public comment site, pick the committee and the bill and write a short comment; it takes a few minutes. Comments are collected and posted publicly with your name. To speak, or just to record whether you're for or against it, you register at the Capitol on the day of the hearing. Comments are taken until the hearing ends.",
+    tip: "You don't have to speak. A short written comment takes a few minutes, and comments are posted publicly with your name. To speak, or just to register for or against, you sign in at the Capitol that day. Comments close when the hearing ends.",
   },
   townWord: "County",
   addressLookup: true,

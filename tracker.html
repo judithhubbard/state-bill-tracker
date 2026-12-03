@@ -4402,7 +4402,7 @@ function whereRow() {
   const desc = `Add your ${tw} or address to see who represents you and how they voted.`;
   return { k: "where", label, desc, people: [], kind: "where" };
 }
-// ---- Speaking up at a hearing (2026-12-02, the owner; a mock behind ?testify=b until she approves it). A state's
+// ---- Speaking up at a hearing (2026-12-02, the owner; live the same day). A state's
 // official testimony, comment or position form (STATE.testify; notes/testimony-systems.md), as one row after the
 // committee's people while the bill is on a posted agenda and the form is open, with a tip saying what it involves:
 // speaking is intimidating, and most people only register a position or send written comments.
@@ -4410,10 +4410,9 @@ function whereRow() {
 // houses (only these houses' committees), opens(when) / closes(when) (naive local ISO times; closes defaults to the
 // meeting's start, or the day's end for a meeting with no time)}. code: the committee's code where the build has it
 // (DATA.commCodes, from the converter's committee_codes()).
-const TESTIFY_ON = (() => { try { return new URLSearchParams(location.search).get("testify") === "b"; } catch (e) { return false; } })();
 function testifyRow(b, h, v, meet) {
   const T = STATE.testify;
-  if (!TESTIFY_ON || !T || !meet?.when || (T.houses && !T.houses.includes(h))) return null;
+  if (!T || !meet?.when || (T.houses && !T.houses.includes(h))) return null;
   const now = Date.now(), dayOnly = /T00:00(:00)?$/.test(meet.when);
   const closes = (T.closes && T.closes(meet.when, h)) || (dayOnly ? `${meet.when.slice(0, 10)}T23:59:00` : meet.when);
   if (new Date(closes).getTime() <= now || (T.opens && T.opens(meet.when, h) && new Date(T.opens(meet.when, h)).getTime() > now)) return null;
@@ -4778,8 +4777,8 @@ function taDraft(b, g, stance, all) {
   if (said) line += ` ${said}`;
   return { subject, greet, line, to: ps.filter((p) => p.info.email).map((p) => p.info.email), form: ps.filter((p) => !p.info.email && (p.info.form || p.info.url)), ps };
 }
-// What to say on the phone, under the draft's "To:" line where a number is shown (2026-12-02, the owner; with ?testify=b
-// for now): who you are, the bill and your side, and the email's ask, in a few short sentences. Staff answer, so the ask
+// What to say on the phone, under the draft's "To:" line where a number is shown (2026-12-02, the owner): who
+// you are, the bill and your side, and the email's ask, in a few short sentences. Staff answer, so the ask
 // is put to them: "Please ask Senator Smith to vote yes on it."
 function phoneScript(b, g, stance, d, phone, sign) {
   if (g.kind === "thanks") return "";
@@ -4841,7 +4840,7 @@ function taList(b, stance) {
       const n = g.extra?.length || 0;
       const more = n ? `<button type="button" class="linkish ta-all" data-ta-all="${b.idx}">${st.all ? `Leave out the ${n} sponsor${n > 1 ? "s" : ""}` : `Also write to the ${n} sponsor${n > 1 ? "s" : ""} on the committee`}</button>` : "";
       draft = `<div class="ta2-draft">
-        <p class="ta2-to">To: ${to}</p>${more}${TESTIFY_ON && phone && !g.gov ? phoneScript(b, g, stance, d, phone, sign) : ""}
+        <p class="ta2-to">To: ${to}</p>${more}${phone && !g.gov ? phoneScript(b, g, stance, d, phone, sign) : ""}
         <p class="ta2-subj"><b>Subject:</b> ${esc(d.subject)}</p>
         <p>${esc(d.greet)}</p><p>${esc(d.line)}</p>
         <label class="ta-lbl" for="taw-${b.idx}">Why it matters to you</label>

@@ -120,15 +120,15 @@ const STATE = {
       reason: `Vetoed after the session ended. The ${y} session can override the veto by two-thirds of each house.`,
     };
   },
-  // The bill panel's "Or share your opinion" row (tracker.html's testifyRow(); with ?testify=b for now): NELIS's opinion
+  // The bill panel's "Or share your opinion" row (tracker.html's testifyRow()): NELIS's opinion
   // poll, on each bill's Overview page under Public Opinions (checked 2026-12-02: a NELIS account; legislators see the
   // comments; not part of the public record).
   testify: {
     head: (day) => `Or share your opinion before the ${day} hearing`,
-    desc: "Say you're for or against it in the Legislature's opinion poll (a free NELIS account).",
+    desc: "Say you're for or against it (a NELIS account).",
     button: "Share your opinion",
     url: (b, v) => v.link || null,
-    tip: "What this involves: on the bill's page in NELIS, sign in (a free account), open Public Opinions and choose for or against, with a comment if you like. It takes a few minutes. Legislators see the opinions, and which come from their district; they aren't part of the public record. To testify at the hearing, in person or by video, see the hearing's agenda.",
+    tip: "An opinion poll on the bill: sign in to NELIS (a free account), choose for or against, and add a comment if you like. It takes a few minutes. Legislators see it, including where you live; it isn't part of the public record.",
   },
   townWord: "City, town, community or county",
   addressLookup: true,
