@@ -161,4 +161,30 @@ const STATE = {
   commNotes: {},
   moneyCommittees: { S: "Appropriations", H: "Appropriations" },
   secondCommittee: "Bills that spend money often go on to the Appropriations Committee.",
+  // The money step's funding asks for a bill whose title says it provides funding (tracker.html's fundStep(), 2026-12-03;
+  // states/mi/money.py, states/mi/NOTES.md "The money step"). The governor transmits the budget within 30 days after the
+  // Legislature convenes, or 60 in a year a newly elected governor takes office (MCL 18.1363(1); presented February 8,
+  // 2023, February 7, 2024, February 5, 2025, February 11, 2026). Each house writes its own budget bills at the same time;
+  // conference committees settle them on totals the governor and the leaders agree, due to the governor by July 1 (MCL
+  // 18.1365; the fiscal year starts October 1). The houses' and the final days from the budget bills' histories
+  // (DATA.moneyFacts.budget). A budget proposed after this Legislature ends is the next one's (`withinSession`).
+  fundCal: {
+    withinSession: true,
+    released: { 2023: "2023-02-08", 2024: "2024-02-07", 2025: "2025-02-05", 2026: "2026-02-11" },
+    // (A year a newly elected governor takes office: 60 days. Add 2031 if one is elected in 2030.)
+    newGovernor: [2019, 2027],
+    govDue: (y) => {
+      if (STATE.fundCal.released[y]) return STATE.fundCal.released[y];
+      const t = new Date(y, 0, 1); t.setDate(1 + ((3 - t.getDay() + 7) % 7) + 7 + (STATE.fundCal.newGovernor.includes(y) ? 60 : 30));
+      return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+    },
+    govWhen: (y) => (STATE.fundCal.released[y] ? fmtDate(STATE.fundCal.released[y]).replace(/, \d{4}$/, "") : `within ${STATE.fundCal.newGovernor.includes(y) ? 60 : 30} days after the Legislature convenes`),
+    houses: {
+      note: "Each house's Appropriations Committee writes its own budget bills; conference committees settle them, by law by July 1.",
+    },
+    final: (y) => {
+      const past = Object.entries(DATA.moneyFacts?.budget || {}).filter(([k, f]) => +k < y && f.final).slice(-3).map(([, f]) => fmtDate(f.final));
+      return `Conference committees settle the final budget on totals the governor and the leaders agree; by law it's due July 1, before the fiscal year starts October 1.${past.length ? ` Recent budgets passed ${past.join("; ")}.` : ""}`;
+    },
+  },
 };

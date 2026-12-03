@@ -185,4 +185,35 @@ const STATE = {
   commNotes: {},
   moneyCommittees: { S: "Senate Ways and Means", H: "House Ways and Means" },
   secondCommittee: "Bills that cost money go on to House or Senate Ways and Means.",
+  // The money step's funding asks for a bill in House or Senate Ways and Means (tracker.html's fundStep(), 2026-12-03;
+  // states/ma/money.py, states/ma/NOTES.md "The money step"). The governor files the budget within three weeks after the
+  // General Court convenes, or eight in a new governor's first year (Amendment art. 107; G.L. c. 29, sec. 7H): House 1 or 2's
+  // first day (DATA.moneyFacts.budget[y].gov). House Ways and Means reports its budget by the second Wednesday of May
+  // (House Rule 27; the House passed it in late April each year), Senate Ways and Means and the Senate in May, and a
+  // conference report was enacted from late June to late July. A budget filed after this General Court ends is the next
+  // one's (`withinSession`). The chairs are each branch's Ways and Means chair (`budgetComms`: the contacts' name).
+  fundCal: {
+    withinSession: true,
+    // (One bill: the House's, which the Senate amends.)
+    oneBill: true,
+    govDue: (y) => {
+      const d = DATA.moneyFacts?.budget?.[y]?.gov;
+      if (d) return d;
+      const [a, m, dd] = STATE.opens(y).split("-").map(Number), t = new Date(a, m - 1, dd + 21);
+      return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+    },
+    govWhen: (y) => (DATA.moneyFacts?.budget?.[y]?.gov ? fmtDate(DATA.moneyFacts.budget[y].gov).replace(/, \d{4}$/, "") : "within three weeks after the General Court convenes (eight in a new governor's first year)"),
+    budgetComms: { S: "Ways and Means", H: "Ways and Means" },
+    chairLabel: (h) => `The ${HOUSE[h]} Ways and Means chair`,
+    houses: {
+      note: "House Ways and Means writes the House's budget, which the House passes in late April; then Senate Ways and Means and the Senate, in May.",
+      chair: ["include money for it in the budget", "leave it out of the budget"],
+      role: (h) => `Chairs the ${HOUSE[h]} Committee on Ways and Means, which writes the ${HOUSE[h]}'s budget.`,
+    },
+    finalRole: (h) => `Chairs the ${HOUSE[h]} Committee on Ways and Means, and leads the ${HOUSE[h]}'s side of the final budget.`,
+    final: (y) => {
+      const past = Object.entries(DATA.moneyFacts?.budget || {}).filter(([k, f]) => +k < y && f.final).slice(-3).map(([, f]) => fmtDate(f.final));
+      return `A conference committee settles the final budget, with interim budgets after July 1 if needed.${past.length ? ` The last three were enacted ${past.join("; ")}.` : ""}`;
+    },
+  },
 };

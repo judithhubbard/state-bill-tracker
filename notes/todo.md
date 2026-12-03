@@ -208,9 +208,14 @@ Each item says what's left, who it waits on, and when to look again. Detail live
 
 19. **From the coverage chart's gaps (remeasured 2026-12-03, claude.ai/artifact/2zaBRMjgXLDch13k6ghsWR), not yet
     planned elsewhere:** (a) **Money step in more states** (WI and OH built 2026-12-03; Pennsylvania, Illinois and Georgia
-    built 2026-12-03, each NOTES.md "The money step"): next by population and how much a budget decides bills' fates:
-    North Carolina, Michigan, New Jersey, Massachusetts, Arizona, Tennessee, Maryland, Minnesota, Colorado; measure each
-    state's money-committee routing first. Left for later: Pennsylvania's fiscal notes themselves (palegis.us, by printer's
+    built 2026-12-03; North Carolina, Michigan, New Jersey and Massachusetts built 2026-12-03, each NOTES.md "The money
+    step"): next by population and how much a budget decides bills' fates: Arizona, Tennessee, Maryland, Minnesota,
+    Colorado; measure each state's money-committee routing first. Left for later: Michigan's fiscal agency analyses
+    ("FISCAL IMPACT", MCL 4.1502/4.1602) would say which bills cost money (only "What it does" is kept); North Carolina's
+    governor's release days (`fundCal.released`) and New Jersey's later budget message for a new governor
+    (`fundCal.later`, next 2030) and Michigan's `fundCal.newGovernor` (2031 if one is elected in 2030) are by hand;
+    Massachusetts's Senate Ways and Means chair shows the joint committee's two chairs until contacts.py's fix (2026-12-03)
+    runs at the next download. Left for later: Pennsylvania's fiscal notes themselves (palegis.us, by printer's
     number: would say which bills cost money); Illinois's contacts name the appropriations committees in short
     ("Approp-Health and Human Services"), so their chairs aren't matched to the records' names (the asks fall back to the
     Speaker; also affects the chair rows of bills waiting there); Pennsylvania's `fundCal.firstTerm` needs 2031 if a new

@@ -82,7 +82,7 @@ def main(session):
     comms = get(f"{API}/GeneralCourts/{gc}/Committees") or []
     on = {m["MemberCode"]: {x.get("CommitteeCode") for x in m.get("Committees") or []} for m in members}
     branch_of = {m["MemberCode"]: "S" if m.get("Branch") == "Senate" else "H" for m in members}
-    s_comms, h_comms, full = {}, {}, {}
+    s_comms, h_comms, full, own = {}, {}, {}, {"S": set(), "H": set()}
     for c in comms:
         d = get(f"{API}/GeneralCourts/{gc}/Committees/{c['CommitteeCode']}") or {}
         if d.get("FullName"):  # each code's name, for the committee votes (convert.py)
@@ -95,6 +95,12 @@ def main(session):
                 # The committee's members in this branch, from each member's record (the committee's own record lists
                 # only its chairs): a joint committee's House members on the House's list, its senators on the Senate's.
                 members_ = sorted(by_code[x] for x, cs in on.items() if code in cs and x in by_code and branch_of.get(x) == h)
+                # (A branch's own committee keeps its name over a joint one of the same name: the Joint Committee on Ways
+                # and Means, with both branches' chairs, had replaced the Senate's own Ways and Means, 2026-12-03.)
+                if code[0] == "J" and committee_key(name) in own[h]:
+                    continue
+                if code[0] == h:
+                    own[h].add(committee_key(name))
                 out[committee_key(name)] = {"name": name, "chair": " and ".join(x for x in chairs if x) or None, "meets": None,
                                             "members": members_}
     if full:

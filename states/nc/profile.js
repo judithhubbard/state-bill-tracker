@@ -167,4 +167,26 @@ const STATE = {
   commNotes: {},
   moneyCommittees: { S: "Appropriations/Base Budget", H: "Appropriations" },
   secondCommittee: "Bills with a cost go on to Appropriations or Finance.",
+  // The money step's funding asks for a bill bound for Appropriations (tracker.html's fundStep(), 2026-12-03;
+  // states/nc/money.py, states/nc/NOTES.md "The money step"). The governor presents the budget on a day the General Assembly
+  // sets by joint resolution (G.S. 143C-3-5(a)): a two-year budget in odd years, changes to its second year in even years
+  // (the releases: March 15, 2023; April 24, 2024; March 19, 2025; April 21, 2026). One house passes its version, then the
+  // other (the House first in 2023, the Senate in 2025), and a conference committee settles it; by law it's due June 15 in
+  // odd years and June 30 in even years, and without one spending continues at the prior year's level (G.S. 143C-5-4). The
+  // houses' and the final days come from the Appropriations Acts' histories (DATA.moneyFacts.budget). A budget proposed
+  // after this session ends (December 31 of the even year) is the next General Assembly's (`withinSession`).
+  fundCal: {
+    withinSession: true,
+    released: { 2023: "2023-03-15", 2024: "2024-04-24", 2025: "2025-03-19", 2026: "2026-04-21" },
+    govDue: (y) => STATE.fundCal.released[y] || `${y}-${y % 2 ? "03-15" : "04-20"}`,
+    govWhen: (y) => (STATE.fundCal.released[y] ? fmtDate(STATE.fundCal.released[y]).replace(/, \d{4}$/, "") : "in the spring, on a day the General Assembly sets"),
+    houses: {
+      note: (y) => (y % 2 ? "Each house passes its own version of the two-year budget, one after the other; a conference committee settles it. By law it's due June 15."
+        : "In the short session the two houses change the second year of the two-year budget; by law the changes are due June 30."),
+    },
+    final: (y) => {
+      const past = Object.entries(DATA.moneyFacts?.budget || {}).filter(([k, f]) => +k <= y && f.final && f.final < isoToday()).slice(-2).map(([, f]) => fmtDate(f.final));
+      return `A conference committee settles the final budget; without one, spending continues at the last year's level.${past.length ? ` The last ${past.length > 1 ? "two passed" : "one passed"} ${past.join(" and ")}.` : ""}`;
+    },
+  },
 };

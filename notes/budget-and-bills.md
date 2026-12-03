@@ -365,6 +365,24 @@ degree. The strongest, most datable forms:
   (Const. art. IV, sec. 10); fiscal notes before second reading when requested (25 ILCS 50/1). Measured (2021-24):
   appropriation bills ("$" titles) 6 of 917 became law; bills sent to appropriations committees: House 45 of 621, Senate
   18 of 422. Built: states/il/money.py.
+- **North Carolina (checked 2026-12-03, ncleg.gov):** House Rule 38(a) and Senate Rule 42(a): bills carrying a state
+  appropriation (or, in the House, needing substantial state money) go to Appropriations before the floor; 38(b) and 42(b):
+  revenue, tax, fee and bond bills go to Finance; both exempt from crossover. The governor's budget on a day set by joint
+  resolution (G.S. 143C-3-5); due June 15 (odd years) or June 30 (even), else spending continues at last year's level
+  (143C-5-4); the 2025-27 budget was enacted July 2026. Measured (2023-24): House bills sent straight to Appropriations 240,
+  none became law; Appropriations named behind a policy committee 67, 4. Built: states/nc/money.py.
+- **Michigan (checked 2026-12-03, legislature.mi.gov):** a bill needing an appropriation is an appropriation bill, and a
+  house acts on the budget bills before passing one for items not in the budget (Const. art. IV, sec. 31); Senate Rule
+  3.602 sends appropriation bills to Appropriations, the House has no such rule. Measured (2023-24): bills sent to House
+  Appropriations 80, 38 laws; Senate 69, 21; many about fees and property, so the asks are only for "Funding for ...;
+  provide for" titles. Built: states/mi/money.py.
+- **New Jersey (checked 2026-12-03, the 2026-27 rules):** Senate Rule 12:11 and General Assembly Rule 10:18a: a bill
+  involving $100,000 or more goes to the money committee once its first committee reports it. Measured (2022-25): second
+  references Assembly 919 versions, 446 laws; Senate 1,055, 388. Built: states/nj/money.py.
+- **Massachusetts (checked 2026-12-03, malegislature.gov):** House Rule 33 and Senate Rule 27 send bills that spend public
+  money to Ways and Means; no other appropriation bill before the general one except on the governor's recommendation
+  (Amend. art. 63, secs. 3-4). Measured (2023-24): House Ways and Means 811 bills, 20 laws; Senate 727, 32. Built:
+  states/ma/money.py.
 - **Georgia (checked 2026-12-03, O.C.G.A. in FindLaw's copy):** the governor's budget report within five days of
   organization (§ 45-12-74); the Appropriations Committees take little but the budget bills; a retirement bill with a cost
   gets an actuarial investigation (§ 47-20-36) and takes effect only if concurrently funded (§ 47-20-50); fiscal notes for
@@ -416,17 +434,17 @@ Rows marked (K) rely on general knowledge, not checked against a source for thes
 | US | E | Riders, reconciliation | President, House/Senate bills, final | Partly (related-bills links) | Yes; CRS sections | Good for "incorporated"; subject otherwise |
 | WI | A | Heavy (143 non-fiscal policy items in the governor's 2023 budget, all struck by Joint Finance) | G (Feb, odd years; s. 16.45), JFC, each house, F | No | Generic marker (K) | Subject only; LFB papers itemize. Money step built 2026-12-03 (states/wi/money.py) |
 | OH | A | Heavy | G (Feb; March 15 for a new governor), H, S, conference (LSC Guidebook ch. 8) | No (K) | Marked (`oh`) | Subject; LSC comparison doc itemizes. Money step built 2026-12-03 (states/oh/money.py) |
-| NC | A | Heavy | G, H, S, conference | No (K) | Generic (K) | Subject |
-| MA | A | Outside sections | G (H.1), House, Senate, conference | No (K) | Generic (K) | Subject; outside sections numbered |
+| NC | A | Heavy | G (by joint resolution, G.S. 143C-3-5), H, S (one after the other), conference; due June 15 / June 30 (143C-5-4; checked 2026-12-03) | No (K) | Generic (K) | Subject. Money step built 2026-12-03 |
+| MA | A | Outside sections (135 in the FY2027 act) | G (H.1/H.2, three weeks after convening, eight for a new governor: Amend. art. 107), House (April), Senate (May), conference (June-July); checked 2026-12-03 | No (K) | Generic (K) | Subject; outside sections numbered. Money step built 2026-12-03 |
 | CT | A | Implementers | G, Approps/Finance, F | No (K) | Generic (K) | Subject |
 | IL | A | BIMP | G (third Wednesday of Feb, 15 ILCS 20/50-5), F (by May 31, else three-fifths; checked 2026-12-03) | No (K) | Marked (`il`) | Subject; late and fast. Money step built 2026-12-03 |
 | PA | A | Code bills | G (first full week of Feb, 71 P.S. § 233), F (due June 30, late 2023-26; checked 2026-12-03) | No (K) | Generic (K) | Subject. Money step built 2026-12-03 |
-| NJ | A | Budget language | G (Feb–Mar), F (June 30) | No (K) | Marked (`nj`); some sections | Weak |
+| NJ | A | Budget language | G (fourth Tuesday of Feb, N.J.S.A. 52:27B-20; later by law for a new governor), F (June 30; checked 2026-12-03) | No (K) | Marked (`nj`); some sections | Weak. Money step built 2026-12-03 |
 | VA | A | Language amendments | G (Dec 17), member amendments (House deadline 5 p.m. first Friday of session; public ~a week later), both committees' budgets on one Sunday (day 26 of 46, day 40 of 60), conference (last Tuesday), governor's amendments (checked 2026-12-01: HAC's Budget Process page, the budget bills' histories) | **Amendments name the patron, and 30% name the bill by number** (2026: 606 of 1,991) | Budget bills HB 1400/SB 800 (2023), HB 30/SB 30 + HB 29/SB 29 (2024, 2026), HB 1600/SB 800 (2025), read from budget.lis; DPB fiscal impact statements say "Budget Amendment Necessary" | Built 2026-12-01 (states/va/money.py) |
 | MD | A | BRFA | G (Jan), H, S, conference | No (K) | Generic (K) | Subject |
 | NH | A | HB 2 | G (Feb, odd years), H, S, conference | No (K) | Generic (K) | Subject |
 | ME, RI, VT | A | Parts/Articles | G, committee, F | No (K) | Generic (K) | Subject |
-| KS, IA, MI | A | Omnibus appropriations | G, H, S, conference | No (K) | Marked (`ks`, `ia`, `mi`); KS sections | Subject; sections help |
+| KS, IA, MI | A | Omnibus appropriations | G, H, S, conference (MI checked 2026-12-03: G within 30 days of convening, 60 for a newly elected governor, MCL 18.1363; due July 1, MCL 18.1365) | No (K) | Marked (`ks`, `ia`, `mi`); KS sections | Subject; sections help. MI money step built 2026-12-03 |
 | DE | A/C | Epilogue | G, JFC, F | No (K) | Marked (`de`); sections | Subject |
 | DC | A | Budget Support Act | Mayor, Council, F | No (K) | Generic (K) | Subject |
 | FL | B | Implementing + conforming | G, H, S, conference | Conforming bills are their own bills (K) | Generic | Conforming bills are visible as bills |

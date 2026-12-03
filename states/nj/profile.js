@@ -213,4 +213,30 @@ const STATE = {
       note: "The governor has 45 days to act; bills passed at the very end have until a week after the session ends.",
     };
   },
+  // The money step's funding asks for a bill in a money committee (tracker.html's fundStep(), 2026-12-03;
+  // states/nj/money.py, states/nj/NOTES.md "The money step"). The governor's budget message comes on or before the fourth
+  // Tuesday in February (N.J.S.A. 52:27B-20; a new governor's first one later by law: March 10, 2026, S3219/A4073). The
+  // Senate Budget and Appropriations Committee and the Assembly Budget Committee hold hearings on it in March and April;
+  // both houses pass the Appropriations Act by June 30, when the fiscal year ends (June 30, 2023; June 28, 2024; June 30,
+  // 2025; June 30, 2026: DATA.moneyFacts.budget). The asks go to those two committees' chairs (`budgetComms`).
+  fundCal: {
+    // (A new governor's first budget message, put off by law: add the year and day when one is, next in 2030.)
+    later: { 2026: "2026-03-10" },
+    govDue: (y) => {
+      if (STATE.fundCal.later[y]) return STATE.fundCal.later[y];
+      const t = new Date(y, 1, 1); t.setDate(1 + ((2 - t.getDay() + 7) % 7) + 21);
+      return `${y}-02-${String(t.getDate()).padStart(2, "0")}`;
+    },
+    govWhen: (y) => fmtDate(STATE.fundCal.govDue(y)).replace(/, \d{4}$/, ""),
+    budgetComms: { S: "Budget and Appropriations", A: "Budget" },
+    chairLabel: (h) => `The ${h === "S" ? "Senate Budget and Appropriations" : "Assembly Budget"} Committee chair`,
+    houses: {
+      note: (y) => {
+        const past = Object.entries(DATA.moneyFacts?.budget || {}).filter(([k, f]) => +k < y && f.final).slice(-3).map(([, f]) => fmtDate(f.final));
+        return `The Senate Budget and Appropriations Committee and the Assembly Budget Committee hold hearings on it in March and April; both houses pass the budget by June 30.${past.length ? ` The last three passed ${past.join("; ")}.` : ""}`;
+      },
+      chair: ["include money for it in the budget", "leave it out of the budget"],
+      role: (h) => `Chairs the ${h === "S" ? "Senate Budget and Appropriations" : "Assembly Budget"} Committee, which writes the ${HOUSE[h]}'s side of the budget.`,
+    },
+  },
 };

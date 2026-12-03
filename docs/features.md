@@ -467,6 +467,24 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   bill's documents: a retirement bill's actuarial investigation ("By law it takes effect only if its cost is funded at the
   same time", O.C.G.A. § 47-20-50; asks), or its fiscal note, linked (no asks). fundStep()'s new hooks: `final` may be a
   function of the year, `withinSession` (Illinois: no asks about a budget proposed after the General Assembly ends).
+  **North Carolina, Michigan, New Jersey, Massachusetts (2026-12-03, notes/todo.md item 19(a); each NOTES.md "The money
+  step"):** North Carolina: each bill's chain of referrals from its own history (states/nc/money.py reads
+  data/nc/<session>/bills: "Ref to the Com on Health, if favorable, Appropriations, ..."): sent straight to Appropriations
+  ("Of bills sent there first in 2023–24, almost none became law on their own": 0 of 240), Appropriations named behind the
+  policy committee (4 of 67) or reached after it, each with House Rule 38(a) / Senate Rule 42(a) in the tip and asks;
+  Finance (taxes, fees, bonds) a line only; the governor's release days in `fundCal.released` (by joint resolution, G.S.
+  143C-3-5), due June 15 / June 30 (G.S. 143C-5-4). Michigan: a bill in an Appropriations Committee gets what became of such
+  bills (House 38 of 80, 2023–24) with no asks, since many are about fees and property; the asks are for a bill whose title
+  says it provides funding ("Funding for ...; provide for"); budget within 30 days of convening, 60 for a newly elected
+  governor (MCL 18.1363; 2027), due July 1 (MCL 18.1365). New Jersey: a version sent to Assembly Appropriations or Budget or
+  Senate Budget and Appropriations as the second reference ($100,000 or more: Senate Rule 12:11, General Assembly Rule
+  10:18a), "for a look at its cost", 5 in 10 became law (2022–25), with asks to the Senate Budget and Appropriations and
+  Assembly Budget chairs; a bill sent there first (often a tax cut) gets its line only. Massachusetts: a bill in House or
+  Senate Ways and Means (House Rule 33, Senate Rule 27): "almost none became law" (20 of 811, 2023–24), asks to each branch's
+  Ways and Means chair; one bill from the House to the Senate (`oneBill`, whose chair rows now take `houses.role`).
+  fundStep()'s new hook: `budgetComms` (the committee that writes a house's budget, by its contacts
+  name, when it isn't STATE.moneyCommittees: New Jersey's Assembly Budget Committee, Massachusetts's "Ways and Means"; its
+  row's label from `chairLabel`).
 - **Acting on omnibus bills (2026-11-30, the owner):** where bills become law inside a committee's omnibus bill, the panel
   says so and asks for it, for both sides. Measured from laws only (build_data.py's `omnibus_comms()`, in the stats part as
   `insights.omnibus`): a committee counts when 5 or more bills waiting in it became law inside a law that went through it in
