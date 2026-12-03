@@ -393,8 +393,9 @@ Each item says what's left, who it waits on, and when to look again. Detail live
 
 ### Waiting on others
 - **Alabama:** alaleg.gov/graphql answers 403 since ALISON moved (2026-12-02); access request sent 2026-12-02 to
-  websupport@al-legislature.gov. If no answer by **2026-12-16**, a follow-up (or the Clerk's / Secretary of the Senate's
-  offices). Prefiled 2027 bills arrive about January; the session opens 2027-03-02. On an answer: states/al/NOTES.md.
+  websupport@al-legislature.gov. Follow up **2026-12-08** (the owner, 2026-12-03: "December 16 is a long ways away"; or the Clerk's / Secretary of the
+  Senate's offices); test/site_check.js's KNOWN_OUT keeps Alabama's staleness a LOOK until 2026-12-09. If no answer by
+  about 2026-12-15: propose LegiScan (GitHub only) as Alabama's interim source until access returns (the owner's call). Prefiled 2027 bills arrive about January; the session opens 2027-03-02. On an answer: states/al/NOTES.md.
 - **South Carolina's roll calls:** robots.txt now bars /votehistory (found 2026-12-01; fetch.py's VOTES_PAUSED, every vote
   already saved kept). The owner asked the LSA 2026-12-01 through its website form; follow up about **Dec 15**, settle
   before January. **Workaround if no or no answer:** the House and Senate Journals (not barred) print each roll call
