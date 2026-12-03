@@ -732,3 +732,65 @@ def seats():
                 key = (sid[0], p["dataName"])
                 seat_of[key], party_of[key], full[key] = sid, (p.get("party") or "")[:1], p["name"]
     return seat_of, party_of, full
+
+
+def _cname(s):
+    """A committee's name for matching: "Senate Committee on Education K-16" / "Education K-16" -> "educationk16"."""
+    s = re.sub(r"^(?:Senate|House) Committee on |^S/C on |^Subcommittee on |\s+by (?:Speaker|chair)$|\s*\((?:Part [IVX]+)\)\s*$", "",
+               (s or "").strip(), flags=re.I)
+    s = re.sub(r"[^a-z0-9]", "", s.lower().replace("&", "and"))
+    return {"vetaffairs": "veteranaffairs"}.get(s, s)
+
+
+def videos(session):
+    """Recordings of a bill's committee hearings and floor days, from videos.json (states/tx/videos.py: the House's
+    video list and the Senate's archive): bill -> [["2025-03-04", "House Public Education",
+    "https://house.texas.gov/videos/21458"], ["2025-04-16", "House floor", ...], ...]. A hearing is a "Considered in
+    public hearing" day of the committee the bill was referred to in that house, linked when that committee has exactly
+    one recording that day (a committee meeting twice a day, or a Senate broadcast in parts, can't say which has the
+    bill: left out); a floor day when the house acted on the bill on its floor (second or third reading, amendments,
+    votes, concurrence) and has one recording that day. Formal meetings (often at the desk, unrecorded) aren't linked."""
+    try:
+        v = json.load(open(os.path.join(P.DATA, P.code_of(session), "videos.json")))
+    except (OSError, ValueError):
+        return {}
+    today = datetime.now(ZoneInfo(P.TIMEZONE)).date().isoformat()
+    comm = defaultdict(list)  # (house, day, name) -> urls
+    for d, _t, name, url in v.get("house") or []:
+        comm[("H", d, _cname(name))].append(url)
+    for d, title, url in v.get("senate") or []:
+        if title.startswith("Senate Committee on "):
+            # Parts of one meeting share the day: two or more entries mean we can't tell which has the bill.
+            comm[("S", d, _cname(title))].append(url)
+    floor = defaultdict(list)
+    for d, _t, url in v.get("house_floor") or []:
+        floor[("H", d)].append(url)
+    for d, title, url in v.get("senate") or []:
+        if re.match(r"Senate Session\b", title):
+            floor[("S", d)].append(url)
+    out = {}
+    for p, b in bills(session).items():
+        got, refer = [], {}
+        for d, h, n, desc, _ in sorted(b["actions"], key=lambda a: a[0]):
+            if h not in HOUSE or not d or d >= today:
+                continue
+            if is_referral(n, desc):
+                # A House subcommittee ("Referred to s/c on Workforce by Speaker") hears it too, as "S/C on Workforce".
+                sub = re.match(r"Referred to s/c on (.+?)(?: by (?:Speaker|chair))?$", desc, re.I)
+                refer[(h, bool(sub))] = f"Subcommittee on {sub.group(1)}" if sub else desc[len("Referred to "):]
+            elif n in (215, 260):  # "Considered in public hearing": the committee's (or its subcommittee's) one recording
+                found = [(c, comm.get((h, d, _cname(c)), [])) for c in (refer.get((h, False)), refer.get((h, True))) if c]
+                urls = [u for _, us in found for u in us]
+                if len(urls) == 1:
+                    e = [d, f"{HOUSE[h]} {[c for c, us in found if us][0]}", urls[0]]
+                    if e not in got:
+                        got.append(e)
+            elif 500 <= n < 700:
+                urls = floor.get((h, d)) or []
+                if len(urls) == 1:
+                    e = [d, f"{HOUSE[h]} floor", urls[0]]
+                    if e not in got:
+                        got.append(e)
+        if got:
+            out[p] = sorted(got)
+    return out

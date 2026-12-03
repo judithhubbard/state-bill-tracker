@@ -34,6 +34,7 @@ bar robots entirely, which is no obstacle to a visitor's link.
 | NE | new in fetch.py: each bill's get_video.php list, when its page changed (100 a run, crawl delay) | hearings (by committee), floor sessions (whole sessions, only a day with one) | from 2026-12-03 |
 | ND | new in fetch.py: each bill's video page (bv<n>.html), when its actions changed (150 a run) | a clip per hearing, committee work and floor day, starting at the bill (video.ndlegis.gov over http) | from 2026-12-03 |
 | SD | the committee documents lists fetch.py reads for agendas: each meeting document's `AudioLink` (SDPB's mp3), into audio.json; a past year's once | committee meetings at the time of the committee's action on the bill (the same timestamp), floor days with a vote on it; sound only, "Audio" | 2026: 1,584 for 527 bills; 2025: 1,428 for 468 |
+| TX | new: states/tx/videos.py, the House's video list (GetVideoEvents, committee and floor) and the Senate's archive by month, 8 requests a session | a "Considered in public hearing" day of the bill's committee in that house when that committee has one recording that day; floor days with action on the bill and one recording | 2025: 8,675 for 2,957 bills; 2023: 8,078; 2021: 7,222 |
 
 Also: rooms for Alaska (BASIS `Location`), Utah (`mtgPlace`), Maryland and Kansas, for calendar files.
 

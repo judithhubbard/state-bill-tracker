@@ -140,6 +140,13 @@ if __name__ == "__main__":
         calendars.run(os.path.join(P.DATA, P.code_of(CURRENT)), P.TIMEZONE)
     except Exception as e:
         print(f"calendars failed ({type(e).__name__}); kept the last file", flush=True)
+    from states.tx import videos  # the House's and Senate's recorded meetings (2026-12-03): a day's lists, once a day
+    for year in range(CURRENT, FIRST - 1, -2):
+        if os.path.isdir(os.path.join(P.DATA, P.code_of(year), "billhistory")):
+            try:
+                videos.main(year)
+            except Exception as e:  # never holds the run back
+                print(f"videos {year}: failed ({type(e).__name__}: {e})")
     from states.tx import journals  # floor votes, from the House and Senate journals
     for year in range(FIRST, CURRENT + 1, 2):
         if os.path.isdir(os.path.join(P.DATA, P.code_of(year), "billhistory")):
