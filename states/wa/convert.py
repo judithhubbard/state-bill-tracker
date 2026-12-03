@@ -365,6 +365,8 @@ def veto_memo(session, p, stage, steps):
         out = {"year": int(day[:4]), "signer": P.governor_on(day), "text": m["text"]}
         if m["kind"] == "line-item":
             out["kind"] = "line-item"
+        if m.get("ocr"):  # a scanned letter (SB 5693 of 2022): the page says so and links it
+            out.update(ocr=True, url=m["url"])
         return out
     return None
 

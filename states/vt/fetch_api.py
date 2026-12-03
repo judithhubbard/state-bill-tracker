@@ -148,7 +148,7 @@ def main(argv):
             try:
                 bills = flat(get("bill/list", {"Biennium": bien}))
             except urllib.error.HTTPError as e:
-                # A biennium the API doesn't know yet answers 400.
+                # A biennium the API doesn't know yet answers 400 (or 500: "2028" from November 2026).
                 print(f"vt api {bien}: list not read (HTTP {e.code})", file=sys.stderr)
                 continue
             except Exception as e:

@@ -79,7 +79,10 @@ def fetch(minutes=6):
             os.replace(INDEX + ".tmp", INDEX)
         else:
             print("veto messages: the archive page didn't load; kept the last list")
-    todo = [x for x in d["links"] if x[0] >= FIRST and not os.path.exists(path(x[0], x[3]))]
+    # A letter saved with no text (a scan: the 2022 supplemental budget's, SB 5693) is read again by OCR once the tools
+    # are on the runner (states/letters.py; the owner approved OCR for scanned letters on 2026-11-22).
+    todo = [x for x in d["links"] if x[0] >= FIRST and (not os.path.exists(path(x[0], x[3]))
+                                                          or (L.ocr_ready() and os.path.getsize(path(x[0], x[3])) < 100))]
     n = 0
     for year, num, partial, u in todo:
         if time.time() > stop:
@@ -89,6 +92,10 @@ def fetch(minutes=6):
             continue
         t = subprocess.run(["pdftotext", "-layout", "-enc", "UTF-8", "-", "-"], input=data, capture_output=True,
                            timeout=120).stdout.decode("utf-8", "replace")
+        if len(re.sub(r"\s", "", t)) < 200 and L.ocr_ready():
+            got = L.ocr_pdf(data)
+            if got and len(re.sub(r"\s", "", got)) >= 200:
+                t = OCR_MARK + got
         os.makedirs(os.path.dirname(path(year, u)), exist_ok=True)
         with open(path(year, u) + ".tmp", "w", encoding="utf-8") as f:
             f.write(t)
@@ -97,7 +104,8 @@ def fetch(minutes=6):
     print(f"veto messages: {len(d['links'])} listed, {n} of {len(todo)} new read")
 
 
-_BILL = re.compile(r"\b(House|Senate) (?:Joint Memorial |Joint Resolution )?Bill No\.\s*(\d{4})", re.I)
+OCR_MARK = "[read from a scan by OCR]\n"  # the first line of a letter's .txt read by OCR
+_BILL = re.compile(r"\b(House|Senate)\s+(?:Joint\s+Memorial\s+|Joint\s+Resolution\s+)?Bill\s+No\.\s*(\d{4})", re.I)
 _CLOSE = re.compile(r"^\s*Respectfully(?: submitted)?,?\s*$", re.I)
 _FOOT = re.compile(r"P\.O\. Box 40002|www\.governor\.wa\.gov|^\s*STATE OF WASHINGTON\s*$|OFFICE OF (?:THE )?GOVERNOR")
 _PAGE = re.compile(r"^\s*Page \d+\s*$", re.I)
@@ -147,6 +155,8 @@ def messages(year):
             raw = open(path(y, u), encoding="utf-8").read()
         except OSError:
             continue
+        if raw.startswith(OCR_MARK):  # a scan's stray marks: "_ issues", "| have"
+            raw = re.sub(r"(?<= )\|(?= )", "I", re.sub(r"(?m)^[_|]\s+", "", raw))
         got = letter(raw)
         if not got or int(got[0][2:]) != num:
             continue  # (a letter that names another bill first: left out rather than guessed)
@@ -159,6 +169,8 @@ def messages(year):
             partial = False
         if text:
             out[got[0]] = {"text": text, "url": u, "kind": "line-item" if partial else "absolute"}
+            if raw.startswith(OCR_MARK):
+                out[got[0]]["ocr"] = True
     return out
 
 

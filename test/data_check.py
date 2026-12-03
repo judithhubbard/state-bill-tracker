@@ -119,6 +119,10 @@ def wording(state, loaded):
             say(state, "LOOK", f"wording: {m}")
 
 
+# A clerk's test entry, not a bill (the same pattern as build_data.py's TEST_TITLE).
+TEST_TITLE = re.compile(r"\s*(?:just a )?test(?:\s+(?:test|bill|[A-Z]{1,4} ?\d+|\d+))*\s*", re.I)
+
+
 def check_places(state, P, loaded):
     """The places bills are only about ("Hide bills about other places"), filled as build_data.py fills them
     (states/places.py, from titles, where the converter gave none). FAIL: a place that isn't one of the state's counties;
@@ -154,6 +158,12 @@ def check(state):
         return
     check_places(state, P, loaded)
     wording(state, loaded)
+    # A clerk's test entry kept as a bill (Rhode Island's H 9999 of 2023-25 in LegiScan's copy, "JUST A TEST"; 2026-12-02):
+    # states/legiscan_convert.py's test_bill() leaves them out.
+    for s, recs in loaded.items():
+        tests = [r["nums"][0] for r in recs if TEST_TITLE.fullmatch(r.get("title") or "")]
+        if tests:
+            say(state, "FAIL", f"{s}: {len(tests)} test entries shown as bills, e.g. {tests[:4]}")
     check_twins(state, loaded)
     # A converter's own checks of its sources (Arizona: apps.azleg.gov's codes, and its stages beside Open States').
     for level, msg in (getattr(C, "source_checks", None) or (lambda _: []))(loaded):
@@ -1232,6 +1242,9 @@ def check_light(state):
             say(state, "FAIL", f"light {s}: unreadable")
             continue
         bills = b["bills"]
+        tests = [x["nums"][0] for x in bills if TEST_TITLE.fullmatch(x.get("title") or "")]
+        if tests:  # (build_data.py's load_light() leaves them out: Oklahoma's "Test HB9000" to HB9009 of 2019)
+            say(state, "LOOK", f"light {s}: {len(tests)} test entries in the file, left out by the build, e.g. {tests[:4]}")
         say(state, "LOOK", f"light {s}: {b['counts']} (compare with the official totals); lacks {b['lacks'] or 'nothing'}; "
                             f"{b.get('noTopic', 0)} with no topic"
                             + (f"; {sum(1 for r in bills if r.get('what'))} with \"What it does\" ({sum(1 for r in bills if r.get('what') and r.get('summary'))} beside a summary)" if "what" in (b.get("has") or []) else ""))

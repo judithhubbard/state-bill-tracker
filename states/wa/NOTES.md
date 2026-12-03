@@ -123,3 +123,11 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   2021-26: 2021 2 whole + 17 partial, 2022 12 + 6, 2023 2 + 21, 2024 0 + 6, 2025 1 + 4, 2026 0 + 7 (the site's vetoes
   that stand: 6, 2 and 1 a biennium; partial-veto laws 29, 27 and 16). Read on GitHub's next run; tested locally on 5
   letters (HB 1127 of 2021, SB 5017 of 2022, HB 1590 of 2023, SB 5167 of 2025, SB 6113 of 2026).
+  **Checked on GitHub's copy (2026-12-02):** all 78 letters read. The "12 + 6" for 2022 was the archive's stars, which
+  are wrong for 2022: by the letters' own words 2022 has 6 whole vetoes (HB 1623, 1648, 1704, 2075, SB 5017, 5810) and
+  12 partial, so 2021-22 has 8 whole vetoes, as the Legislature's histories say ("Governor vetoed." on the same 8; SB
+  5017 and SB 5810 became law over the veto in 2023: 6 standing plus 2 overridden, the site's count) and 29 partial
+  vetoes ("Governor partially vetoed", the same 29 laws). One letter had no text: the 2022 supplemental budget's (ESSB
+  5693), a scan; fetch() now reads such a letter by OCR (states/letters.py's ocr_pdf(); tesseract installed for
+  Washington in .github/states.json), its .txt starting "[read from a scan by OCR]", and the record says so (`ocr`,
+  `url`). `_BILL` allows a line break inside "Senate\nBill No." (the OCR'd letter had one).
