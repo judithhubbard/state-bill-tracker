@@ -1671,6 +1671,9 @@ def meeting_name(n):
     """"Senate Aging (Special)" -> "Senate Aging Committee"; "House Natural Resources Subcommittee on Indian and Insular
     Affairs" as written."""
     n = re.sub(r"\s*\((?:Special|Select|Permanent Select|Joint)\)", "", text(n))
+    # "Committee on House Administration" (its own name, as Congress.gov writes it) -> "House Administration Committee",
+    # like every other: the page reads the house from the first word.
+    n = re.sub(r"^Committee on ((?:House|Senate) .+)$", r"\1 Committee", n)
     return n if re.search(r"committee\b", n, re.I) else f"{n} Committee"
 
 

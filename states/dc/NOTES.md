@@ -19,6 +19,13 @@ Started 2026-11-22. Shared conventions, the data traps list and the site's code 
     after a referral note), hearings and mark-ups (dates, notices, reports, videos), the Mayor's and Congress's review
     dates, and every meeting action with its vote member by member ("Roll Call" and "Voice Vote" alike: Yes, No, Present,
     Absent). The first copy is about 945 requests (~50 minutes for both periods); later runs a few.
+    **Meetings arrive over days (2026-12-03):** the list gave the December 1 meeting's lines on the 1st, 2nd and 3rd
+    (B26-0100's "Final Reading" on the 3rd, between 17:00 and 19:00 UTC), and a checked publish built from the run
+    before them made the accuracy check call six bills stale; no read had been missed. Since then a bill whose newest
+    line is under 10 days old has its details re-read once a day (at most 40 a run), the step runs even when
+    legiscan.py fails (it was chained with `&&`), every bill's details were read once more (REREAD_ALL_BEFORE, three or
+    four runs), and the data check's `freshness()` (lims_source.py) FAILs a list read hours before the job last
+    succeeded, list changes left unread, or details newer than the list (docs/data-traps.md).
   - `GET Members/<period>` once a day: the period's Councilmembers with start and end dates ("Trayon White, Sr." ended
     2025-02-04 and votes again from his return; "Robert C. White, Jr." ended 2026-11-03).
   - `CouncilPeriods` each run: the periods in the window (states/window.py), 27 once LIMS lists it (January 2, 2027).

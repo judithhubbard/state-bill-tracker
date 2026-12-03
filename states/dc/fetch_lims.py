@@ -13,7 +13,8 @@ Each run, for each Council Period in the window (states/window.py; 25 = 2023-24,
   details were read (a signature of its history, status, numbers and title: `sig()`), or never read: the introducers,
   co-introducers and co-sponsors as lists, the Secretary's abstract ("BILL SUMMARY - As introduced, ..."), the
   committees, hearings and mark-ups, the Mayor's and Congress's review dates, and every meeting action with its vote,
-  member by member (voice votes included). Also re-read when 30 days old (a few a run), in case a vote changed alone.
+  member by member (voice votes included). Also re-read when 30 days old (a few a run), in case a vote changed alone,
+  and once a day for a bill whose newest line is under 10 days old (the Clerk enters a meeting's results over days).
 - GET /api/v2/PublicData/Members/<period>: the period's Councilmembers (names, start and end dates), once a day.
 The first copy is about 950 detail requests (48 minutes); later runs read a few.
 
@@ -38,6 +39,14 @@ BUDGET = max(0.0, float(os.environ.get("FETCH_MINUTES") or 0) - 5) * 60
 STARTED = time.time()
 REREAD = 30 * 86400  # details re-read after a month, at most REREAD_MAX a run
 REREAD_MAX = 20
+# A bill that moved lately has its details re-read once a day even when its list entry is unchanged: the Clerk enters a
+# meeting's results over several days (the December 1, 2026 meeting's readings and votes reached the list on the 1st, 2nd
+# and 3rd), and a vote or document can reach the details without a new list line.
+RECENT = 10  # days since the bill's newest list line
+RECENT_MAX = 40
+# One full re-read (2026-12-03): every bill's details read before this moment are read again, newest activity first, at
+# the usual pace and within each run's time (about 945 requests: three or four runs). A no-op once done.
+REREAD_ALL_BEFORE = 1796331600  # 2026-12-03 21:00 UTC
 _last = [0.0]
 
 
@@ -145,13 +154,18 @@ def period(pid, year):
     now = time.time()
     todo = [b for b in perm if (meta["details"].get(b["legislationNumber"]) or [None])[0] != sig(b)
             or not os.path.exists(os.path.join(folder, "details", b["legislationNumber"] + ".json"))]
-    stale = sorted((b for b in perm if b not in todo and now - (meta["details"].get(b["legislationNumber"]) or [0, 0])[1] > REREAD),
-                   key=lambda b: (meta["details"].get(b["legislationNumber"]) or [0, 0])[1])[:REREAD_MAX]
+    read_at = lambda b: (meta["details"].get(b["legislationNumber"]) or [0, 0])[1]
     # Newest activity first: the bills that just moved reach the site first when a run runs out of time.
     last = lambda b: max([_iso(h.get("actionDate")) for h in b.get("legislationHistory") or []] + [""])
     todo.sort(key=last, reverse=True)
+    stale = sorted((b for b in perm if b not in todo and now - read_at(b) > REREAD), key=read_at)[:REREAD_MAX]
+    since = date.fromordinal(date.today().toordinal() - RECENT).isoformat()
+    recent = [b for b in sorted(perm, key=last, reverse=True) if b not in todo and b not in stale
+              and last(b) >= since and now - read_at(b) > 20 * 3600][:RECENT_MAX]
+    again = [b for b in sorted(perm, key=last, reverse=True) if b not in todo and b not in stale and b not in recent
+             and read_at(b) < REREAD_ALL_BEFORE]
     got = 0
-    for b in todo + stale:
+    for b in todo + stale + recent + again:
         if out_of_time():
             break
         n = b["legislationNumber"]
