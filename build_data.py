@@ -2859,6 +2859,11 @@ def split_payload(data, current=True, hooks=None):
     # What each amendment changed (states/ny/version_diffs.py): each bill's line per print in its shard (the entry's
     # 13th field), the details in diff pieces ("d0", "d1" ...: diff_pieces()), fetched when the fold opens.
     vdiffs = lst.pop("versionDiffs", None) or {}
+    # The law sections each bill changes (states/ny/law_refs.py; a mock behind ?laws=b): in its shard (the entry's 14th
+    # field), the laws' names in the stats part.
+    lrefs = lst.pop("lawRefs", None) or {}
+    if "lawNames" in lst:
+        parts["stats"]["lawNames"] = lst.pop("lawNames")
     if vdiffs and current:
         for k, piece in enumerate(diff_pieces(vdiffs)):
             parts[f"d{k}"] = piece
@@ -2936,9 +2941,14 @@ def split_payload(data, current=True, hooks=None):
     # bills in committee).
     num = lambda j: cols[17][j][0][0]
     vline = lambda j: {k: v for k, v in vdiffs[str(j)].items() if k != "d"}
+    def tail(j):
+        # [its budget matches, what its amendments changed, the law sections it changes], without empty ones at the end.
+        t = [money.get(str(j)), vline(j) if str(j) in vdiffs else None, lrefs.get(str(j))]
+        while t and t[-1] is None:
+            t.pop()
+        return t
     entry = lambda j, f: [j, num(j), cols[0][j], acts(j, f), cols[1][j], cols[19][j], _map_votes(cols[22][j], f),
-                          cols[26][j], _map_veto(cols[28][j], f), cos(j, f), more(j, f)] + (
-        [money.get(str(j)), vline(j)] if str(j) in vdiffs else [money[str(j)]] if str(j) in money else [])
+                          cols[26][j], _map_veto(cols[28][j], f), cos(j, f), more(j, f)] + tail(j)
     if not current:
         # A past session's page, rarely visited, has no shards: its parts and every bill's details (without the titles,
         # histories and ROW_COLS, which the rows part has) are one file, "more", and "bundle" names the parts in it.
@@ -3577,6 +3587,12 @@ def compute(prev=None):
                 if vd:
                     data["versionDiffs"] = vd
                 print(f"   version diffs: {len(vd)} bills", file=sys.stderr)
+            # The law sections each bill changes, named and linked (states/<st>/law_refs.py, New York; a mock behind
+            # ?laws=b, notes/statute-links.md): public pages only, in the shards.
+            if GITHUB and os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "states", STATE, "law_refs.py")):
+                lr = importlib.import_module(f"states.{STATE}.law_refs")
+                data["lawRefs"], data["lawNames"] = lr.for_page(recs), lr.names()
+                print(f"   law sections: {len(data['lawRefs'])} bills", file=sys.stderr)
             data["legislators"] = legislators(session)
             # Seats the profile marks vacant (VACANT): "Find your legislators" says "Senate District 35: vacant".
             if getattr(P, "VACANT", None):

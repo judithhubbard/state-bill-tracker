@@ -109,7 +109,7 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     Bill Drafting Commission, possibly with republishing limits; the site's free sources cover what it tracks). Topics to
     explore: (2) does nyassembly.gov publish the Assembly's floor calendars openly (better than the Rules-agenda
     estimate)?; (3) statutes: link a bill to the law sections it changes (the Senate API serves the consolidated laws
-    free); (4) speed: how soon a status change appears in the Senate API vs. LRS's description of its updates (only if a
+    free; measured and mocked behind ?laws=b 2026-12-02, notes/statute-links.md: waits for the owner); (4) speed: how soon a status change appears in the Senate API vs. LRS's description of its updates (only if a
     public way to check exists); (5) bills before 2015: low value, not planned. ((1) is "What changed", in progress.)
 16. **Omnibus bills, the rest** (docs/features.md "Acting on omnibus bills"): read each other state's LOOK line "laws that
     took in 5 or more bills" before turning on `omnibusAsks` (WV's are agency-rule bundles); omnibus rules for states with

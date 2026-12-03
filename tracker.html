@@ -1239,6 +1239,20 @@ details.pfold[open] > summary::before { transform: rotate(90deg); }
 details.pfold > summary .pfn { font-weight: 600; color: var(--ink); }
 details.pfold > summary .pfh { color: var(--ink-2); }
 details.pfold > .pfb { padding: 0 0 10px; }
+/* The law sections a bill changes (lawsFold(), behind ?laws=b): grouped by law, each section linked to the Senate's copy. */
+.lawsec { font-size: 15px; line-height: 1.45; }
+.lawsec h5 { font-size: 13px; font-weight: 600; color: var(--ink-2); margin: 10px 0 2px; }
+.lawsec h5:first-child { margin-top: 2px; }
+.lawsec ul { list-style: none; margin: 0; padding: 0; }
+.lawsec li { display: grid; grid-template-columns: minmax(4.5em, max-content) 1fr; column-gap: 10px; padding: 2px 0; }
+.lawsec .lw-n { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lawsec .lw-h { color: var(--ink); overflow-wrap: anywhere; }
+.lawsec .lw-tag { color: var(--ink-2); font-size: 13px; }
+.lawsec .lw-h .lw-tag { margin-left: 6px; }
+.lawsec details.lw-more > summary { cursor: pointer; color: var(--navy); font-size: 14px; padding: 4px 0 0; list-style: none; }
+.lawsec details.lw-more > summary::-webkit-details-marker { display: none; }
+.lawsec details.lw-more[open] > summary { display: none; }
+.lawsec .lw-foot { font-size: 13px; color: var(--ink-2); margin: 10px 0 0; }
 /* What an amendment changed (vdiffBody()): a plain list, then the changed passages, marked or clean (.vd-clean). */
 .vdiff { font-size: 15px; line-height: 1.5; }
 .vdiff .vd-list { margin: 2px 0 12px; padding: 0 0 0 18px; }
@@ -8102,6 +8116,55 @@ function whatBox(body) {
   return `<section class="whatbox"><h4 class="wb-h">What it does</h4><div class="wb-body${long ? " clamp" : ""}">${inner}</div>`
     + (long ? `<button type="button" class="linkish wb-more" aria-expanded="false">Read more</button>` : "") + `</section>`;
 }
+// The law sections a bill changes (states/ny/law_refs.py, from its law code; a mock behind ?laws=b for the owner,
+// notes/statute-links.md): a fold under "What changed", each section named in words and linked to the Senate's copy of
+// the law as it reads now. b.laws (its shard's 14th field): [[act, law id, location, heading, range end, flags]];
+// acts "amd", "add", "rpl", "rpl+add", "ren"; flags "a" an article, "g" many sections ("generally"), "p" as another bill
+// would leave it. The laws' names are in the stats part (DATA.lawNames).
+const LAWS_MOCK = /[?&]laws=b\b/.test(location.search);
+const lawSecName = (law, l) => (law === "CNS" ? l.replace(/^A(\w+)S(\w+)$/, "Article $1 § $2") : `§ ${l.replace(/-([A-Z]+)/g, (m) => m.toLowerCase())}`);
+function lawRow(r) {
+  const [act, law, l, head, to, fl = ""] = r;
+  const url = (x) => `https://www.nysenate.gov/legislation/laws/${law}${x ? `/${x}` : ""}`;
+  const tag = { add: "new section", rpl: "repealed", "rpl+add": "replaced", ren: "renumbered" }[act] || "";
+  let name, words = head ? head.charAt(0).toUpperCase() + head.slice(1) : "", link = true;
+  if (fl.includes("g")) { name = "Many sections"; words = ""; }
+  else if (fl.includes("a")) name = `Article ${l.slice(1)}`;
+  else name = to ? `${lawSecName(law, l)} to ${lawSecName(law, to).replace("§ ", "")}` : lawSecName(law, l);
+  // (A section the bill adds isn't law yet, so there's nothing to link to: unless the bill is law and the Senate has it.)
+  if (act === "add" && !head) link = false;
+  const n = link ? `<a href="${esc(url(fl.includes("g") ? "" : l))}" target="_blank" rel="noopener">${esc(name)}</a>` : esc(name);
+  return `<li><span class="lw-n">${n}</span><span class="lw-h">${esc(words)}${tag ? `<span class="lw-tag">${tag}</span>` : ""}</span></li>`;
+}
+function lawsFold(b) {
+  const L = LAWS_MOCK ? b.laws : null;
+  if (!L?.length) return "";
+  const names = DATA.lawNames || {}, by = new Map();
+  for (const r of L) { if (!by.has(r[1])) by.set(r[1], []); by.get(r[1]).push(r); }
+  const lawName = (k) => names[k] || k;
+  const laws = [...by.keys()], secs = L.length;
+  const one = L[0], f1 = one[5] || "";
+  const hint = laws.length === 1
+    ? (secs > 1 ? `${lawName(one[1])}, ${secs} sections` : f1.includes("g") ? `${lawName(one[1])}, many sections`
+      : f1.includes("a") ? `${lawName(one[1])}, article ${one[2].slice(1)}` : `${lawName(one[1])} ${lawSecName(one[1], one[2])}`)
+    : laws.length === 2 ? `${lawName(laws[0])} and ${lawName(laws[1])}` : `${lawName(laws[0])} and ${laws.length - 1} other laws`;
+  const SHOW = secs <= 10 ? secs : 8;  // (Up to ten lines show whole; more: eight and "Show all".)
+  let body = "", shown = 0;
+  const rest = [];
+  for (const [k, rs] of by) {
+    const rows = rs.map(lawRow);
+    if (shown >= SHOW) { rest.push(`<h5>${esc(lawName(k))}</h5><ul>${rows.join("")}</ul>`); continue; }
+    const now = rows.slice(0, SHOW - shown), later = rows.slice(SHOW - shown);
+    body += `<h5>${esc(lawName(k))}</h5><ul>${now.join("")}</ul>`;
+    if (later.length) rest.push(`<h5>${esc(lawName(k))}, continued</h5><ul>${later.join("")}</ul>`);
+    shown += now.length;
+  }
+  if (rest.length) body += `<details class="lw-more"><summary>Show all ${secs}</summary>${rest.join("")}</details>`;
+  const prop = L.some((r) => (r[5] || "").includes("p"));
+  body += `<p class="lw-foot">${prop ? "As the bill it amends would leave them. " : ""}Links open the Senate's copy of each law as it reads now.</p>`;
+  return `<details class="pfold lawsfold"><summary><span class="pfn">Laws it changes</span><span class="pfh"> · ${esc(hint)}</span></summary>`
+    + `<div class="pfb lawsec">${body}</div></details>`;
+}
 // What changed since a bill was introduced (states/ny/version_diffs.py, 2026-12-02, the owner's design): the bill's
 // line per print (vdOf(b): {n, f, b, p: [[letter, day, line, rewrote]]}, in its shard) makes the fold's line; opening it
 // fetches the details from a diff piece (vdiffPiece(): "d<k>" in the page's data-parts, by the number's hash) and draws
@@ -8260,6 +8323,7 @@ function fillDetail(el) {
     ${fin ? pfold(b.stage === 5 ? "Bills that became law inside it" : "Bills now part of it", fin.hint, fin.html) : ""}
     ${pfold("History", histHint(hist), hist + `<div class="allacts"><h5 class="aa-h">Every action</h5><div class="versions">${b.vers.map((v) => verBlock(v, b).replace('<details class="acts">', '<details class="acts" open>')).join("")}</div></div>`)}
     ${vdiffFold(b)}
+    ${lawsFold(b)}
     ${pfold("Who sponsors it", sponsHint(b), spons + panelTags(b, folded))}
     ${chapterAmendment(b)}
     ${signingMemo(b)}${vetoMemo(b)}
@@ -9594,7 +9658,7 @@ function mergeShard(p, only) {
   const T = p.strings;
   // (Bills are found by index, or by number when the shard comes from a newer build than the list.)
   const find = (j, num) => (BILLS[j]?.nums[0] === num ? BILLS[j] : BILLS.find((x) => x.nums[0] === num));
-  for (const [j, num, title, acts, summary, hist, votes, similar, veto, cos, more, money, vdiff] of p.b) {
+  for (const [j, num, title, acts, summary, hist, votes, similar, veto, cos, more, money, vdiff, laws] of p.b) {
     if (only && !only.has(baseNum(num))) continue;
     const b = find(j, num);
     if (!b || (only && b.full)) continue;
@@ -9608,6 +9672,7 @@ function mergeShard(p, only) {
     setCos(b, cos, T);
     b.money = money || null;  // (its budget matches: moneyOf())
     b.vdiff = vdiff || null;  // (what its amendments changed: vdOf())
+    b.laws = laws || null;  // (the law sections it changes: lawsFold())
     b._hay = null; b.full = true;
   }
   // The similar bills they name: titles, and histories where the panel's word for how far one got reads it (endedOf()).
