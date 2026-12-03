@@ -117,7 +117,9 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   line "returned ... with veto", "Vetoed by the Governor" or "Pocket vetoed" is a veto (new records for vetoed bills the
   file lacks: S2995 of 2019-20, the climate roadmap, pocket vetoed January 14, 2021), "returned with recommendation of
   amendment" never taken up again is stage 3. 2015-16 (LegiScan, whole histories) only joins the laws. Counts: see
-  states/LIGHT.md ("Laws against the official counts").
+  states/LIGHT.md ("Laws against the official counts"). 2021-22's sweep finished 2026-12-03 from the owner's computer
+  (7,405 histories; the API dropped some TLS connections, retried, and a second `--settle ma 2021` read the last 2):
+  564 laws (the session laws' 564 chapters), 5 vetoes, 27 returned with amendments never taken up.
 
 - **Identical House and Senate bills as one record (2026-12-02):** members often file the same bill in both branches (a
   representative and a senator), and the API names no companion (no field; the docket's "similar matters" aren't in it).

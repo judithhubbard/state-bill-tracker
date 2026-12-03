@@ -119,6 +119,10 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   amended May 29, a House point of order sent it back May 30, and the session ended.
 
 - **Older years left at the governor's desk, settled (2026-11-30):** 2019's 132 bills from the FTP's bill histories (all local bills whose "Transmitted to the Governor" is the local-bill notice; none reached the governor). states/tx/light.py's settle(), kept in states/tx/light_outcomes_<session>.json (states/light_settle.py; states/LIGHT.md).
+  Every 2019 law and veto checked the same way (2026-12-03, on GitHub: ftp.legis.state.tx.us and journals.*.texas.gov
+  don't resolve from the owner's computer; light-history.yml's `settle` input): all 1,429 agree (1,373 laws, 56 vetoes).
+  The vetoes against every House and Senate journal day (`journal_check()`): the 16 the journals print agree; the 40
+  House bills vetoed after the session (June 15, 2019) are in no 86R journal and rest on their histories' E035.
 - **2023's missing veto messages (2026-12-02).** On the live site 2023 has 55 of 76, 2025 25 of 26. The 21 without in
   2023 are exactly the House bills vetoed after the session (June 14-18, 2023: HB 181, 558, 729, 1466, 2138, 2416, 2629,
   2879, 2956, 3159, 3436, 4106, 4128, 4158, 4219, 4759, 4779, 5332, 5358, 5360, 5366; the House Journal's last day, DAY75,

@@ -149,11 +149,8 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     light-keep-nh-46647838225 before the next run.) Also the twins in the light files: `light-history.yml` with `redo` for Indiana, and for
     Kentucky after its `what` runs finish (too slow from the owner's computer; states/LIGHT.md "Identical House and Senate
     bills in the older years").
-11. **Older years on the owner's computer:** Massachusetts 2021-22's veto sweep (`python3 states/light.py --settle ma
-    2021` resumes it; should reach the session laws' 564 chapters; LIGHT.md still says "in progress"); Texas 2019's check
-    of each law and veto against its FTP history, 764 of 1,429 read, all agreeing (`--settle tx 2019` reads the other 665;
-    the FTP refused connections on 2026-12-01 but answered GitHub's runs on 2026-12-02), then Texas's 2019 vetoes against
-    the House and Senate journals.
+11. **Older years on the owner's computer:** done 2026-12-03 (Massachusetts 2021-22 564 laws / 5 vetoes; Texas 2019
+    1,373 / 56 checked against the FTP histories and the journals; "Done recently").
 12. **Look for each state's official data service before crawling its website** (2026-12-01, after Arizona's webmaster
     pointed to www.azleg.gov/xml/legservice.asmx, which the survey never found): for each state read from web pages or
     under a crawl delay, look for an API, web service or bulk files (the legislature's "developers", "data", "xml" or
@@ -498,6 +495,12 @@ to use (launched 2026-11-21): redo the weighting with real visits in February.
   hours a session).
 
 ## Done recently (moved out of "Open now"; details in the notes each names)
+
+- 2026-12-03: older years' outcomes settled (states/LIGHT.md, "Laws against the official counts"): Massachusetts
+  2021-22's veto sweep finished (7,405 histories; 564 laws = the session laws' 564 chapters, 5 vetoes, 27 returned with
+  amendments never taken up); Texas 2019's 1,429 laws and vetoes all agree with their FTP histories, and its 56 vetoes
+  with the journals (run on GitHub: the Texas hosts don't resolve from the owner's computer; light-history.yml's new
+  `settle` input).
 
 - 2026-12-02: DC's committee votes by name from the committee reports the LIMS API links (the owner's decision that day;
   states/dc/reports.py, states/dc/NOTES.md).
