@@ -9647,7 +9647,7 @@ function omnibusStats() {
   if (!e) return "";
   const [s, nI, top, , names, nLaws] = e, [big, k] = top[0];
   return `<h3 class="sub">Bills folded into bigger bills, ${esc(span(s))}</h3>
-    <p class="takeaway">${TERM(num(nI), omniAtLeast())} bills became law without passing on their own. Lawmakers folded them into ${num(nLaws)} bigger bill${nLaws === 1 ? "" : "s"}.${nLaws > 1 ? ` The biggest, ${esc(omniBig(big, (names[big] || [])[0]))}, held ${num(k)} of them.` : ""}</p>`;
+    <p class="note">${TERM(num(nI), omniAtLeast())} bills became law without passing on their own. Lawmakers folded them into ${num(nLaws)} bigger bill${nLaws === 1 ? "" : "s"}.${nLaws > 1 ? ` The biggest, ${esc(omniBig(big, (names[big] || [])[0]))}, held ${num(k)} of them.` : ""}</p>`;
 }
 // A committee where bills that stop often become law inside a larger bill (omni_stuck(): bills still waiting in it when
 // the session ended), from this page's session once it's over (own), else the last finished one: {first: "In 2023–24, the
