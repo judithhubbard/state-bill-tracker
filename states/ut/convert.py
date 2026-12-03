@@ -21,6 +21,7 @@ from zoneinfo import ZoneInfo
 from states.ut import profile as P
 from states.ut import vetoes as V
 from states.undated import settle
+from states import lead_first as LF
 
 HOUSE = {"S": "Senate", "H": "House"}
 CURRENT = P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)
@@ -152,7 +153,8 @@ def what_it_does(b):
     hi = b.get("highlightedProvisions") or b.get("hilightedprovisions") or ""
     bullets = [re.sub(r"[;,]?\s*(?:\band|\bor)?\s*[;,.]?\s*$", "", text(x)) for x in re.split(r"<ltbullet>", hi)[1:]]
     bullets = [x[:1].upper() + x[1:] + ("" if x.endswith(".") else ".") for x in bullets if x]
-    return "\n".join([general] + bullets[:8]) if general else ""
+    # (A bullet that says the General Description again is left out: HB 396 of 2025's one bullet, HB 11 of 2026's first.)
+    return "\n".join([general] + LF.drop_repeats(bullets, general)[:8]) if general else ""
 
 
 def chapters(session):

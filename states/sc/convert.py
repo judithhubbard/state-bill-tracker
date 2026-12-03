@@ -30,6 +30,7 @@ from states.sc import profile as P
 from states.undated import settle
 from states import letters as L
 from states import twins as TW
+from states import lead_first as LF
 from states.sc import elections as E
 
 HOUSE = {"S": "Senate", "H": "House"}
@@ -416,12 +417,16 @@ def purpose(caps):
     lines = []
     # A clause that goes on ", AND TO PROVIDE ..." is two.
     cs = [x.strip(" ,") for c in cs for x in re.split(r"(?:,? AND|,) TO (?!(?:THE|A|AN|BE|ITS|THIS|THAT|SUCH|WHICH|WHOM|ANY|EACH|ALL|CERTAIN)\b)(?=[A-Z]+ )", c) if x.strip(" ,")]
-    for c in cs[:12]:
+    for c in cs:
         s = verb(sentence(c)).rstrip(" ,;")
         s = s[:1].upper() + s[1:]
         lines.append(s + ("" if re.search(r"\.[\"”]?$", s) else "."))
-    if len(cs) > 12:
-        lines.append(f"And {len(cs) - 12} more changes (see the bill's title).")
+    # (A title says "SO AS TO REMOVE OBSOLETE PROVISIONS" or "MAKE CONFORMING CHANGES" once for each section it amends:
+    # said once here, 2026-12-03, H 3021 of 2025's "Removes obsolete provisions." twice. test/data_check.py checks it.)
+    seen = set()
+    lines = [x for x in lines if not ((k := LF.para_key(x) or x) in seen or seen.add(k))]
+    if len(lines) > 12:
+        lines = lines[:12] + [f"And {len(lines) - 12} more changes (see the bill's title)."]
     return "\n".join(lines)
 
 

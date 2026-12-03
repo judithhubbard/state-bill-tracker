@@ -419,3 +419,17 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   match the note's own code line, Utah's link stands alone when most of the money is in other funds. test/data_check.py
   (`check_fiscal()`) LOOKs at each session's linked notes and headlines and FAILs on a headline not in the panel's words
   (fiscal_common.py's), a non-https address, or a newest session that links none when earlier ones did.
+- **"What it does" says a paragraph twice (Utah, 2026-12-03).** Utah's text is the General Description, then the
+  Highlighted Provisions' bullets, and a one-item bill's bullet is often the description again ("This bill amends the
+  formula for necessarily existent small schools funding." / "Amends the formula for ...", HB 396 of 2025; about 4% of
+  each year's bills); the description is also the record's summary, which the panel shows just above the text, so
+  HB 11 of 2026's first sentence showed twice. South Carolina's texts made from the official title said a clause once
+  for each section amended ("Removes obsolete provisions." twice, H 3021 of 2025; about 2.5%). Two paragraphs are the
+  same when they match ignoring case, punctuation and a leading "This bill" (states/lead_first.py's `para_key()`). Fixes:
+  Utah's `what_it_does()` and South Carolina's `purpose()` leave out the repeats; build_data.py's `bill_texts()` says a
+  paragraph said twice in a row once, for every state (`drop_repeats()`: only sentences, not under a heading, and not a
+  repeat further down, which long analyses rightly have: Kansas's "No other testimony was provided." for each committee,
+  Louisiana's "New law retains existing law."); the panel leaves out a paragraph that only says the summary again
+  (tracker.html's `paraKey()`). test/data_check.py FAILs when over 1% of a session's texts say a paragraph twice in a row
+  and LOOKs with examples below that (Missouri's SB 1116 of 2026 and New
+  Jersey's A5327 of 2026 in their sources).

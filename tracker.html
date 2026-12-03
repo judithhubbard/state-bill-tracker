@@ -6796,10 +6796,18 @@ function paras(t) {
   return out.join("");
 }
 // head: with its own "What it does" heading (false: under the summary's, in the same section).
+// A paragraph's words for comparing: lowercase, no punctuation, no leading "This bill" ("" when under 20 characters);
+// states/lead_first.py's para_key(), the same rule.
+const paraKey = (p) => { const k = p.toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim()
+  .replace(/^(?:this|the) (?:bill|act|measure|joint resolution|resolution|legislation)(?: would)? /, ""); return k.length >= 20 ? k : ""; };
 function whatItDoesHtml(b, head = true) {
   const t = billTextOf(b)?.[baseNum(b.nums[0])];
   if (!t) return "";
-  const [stmt, comm, when, commText, cost, label, parts] = t;
+  const [full, comm, when, commText, cost, label, parts] = t;
+  // Under the summary (head false), a paragraph that only says the summary again is left out (2026-12-03, Utah's
+  // General Description is both: HB 11 of 2026). Its source line stays.
+  const sumKey = head ? "" : paraKey(b.summary || "");
+  const stmt = sumKey ? full.split("\n").filter((p) => paraKey(p) !== sumKey).join("\n") : full;
   // A long statement shows its first paragraph, the rest folded.
   const ps = stmt.split("\n").filter((p) => p.trim());
   // (The first paragraph, and its list when it leads into one.)
@@ -6818,9 +6826,9 @@ function whatItDoesHtml(b, head = true) {
       `<li>${g.items.map(([id, name]) => `<a href="${esc(top)}issues/${esc(id)}/">${esc(name)}</a>`).join(" · ")}: ${esc(g.sec)}</li>`).join("")}</ul>` : ""}
     ${(parts.secs || []).length || parts.n ? `<details class="memo" data-secs="${b.idx}"><summary>Every section (${num(parts.n || parts.secs.length)})</summary><ol class="secs">${parts.secs
       ? parts.secs.map((x) => `<li>${esc(x)}</li>`).join("") : '<li class="loading">Loading…</li>'}</ol></details>` : ""}</div>` : "";
-  const more = stmt && STATE.summaryLink ? STATE.summaryLink(b) : null;
+  const more = full && STATE.summaryLink ? STATE.summaryLink(b) : null;
   const moreLink = more?.url ? ` <a class="wd-more" href="${esc(more.url)}" target="_blank" rel="noopener" data-out="summary">${esc(more.text)} ↗</a>` : "";
-  const body = `${mp}${stmt ? `<div class="wd-stmt">${lead}<p class="muted">${esc(label || "From the sponsor's statement.")}${moreLink}</p></div>` : ""}
+  const body = `${mp}${full ? `<div class="wd-stmt">${stmt ? lead : ""}<p class="muted">${esc(label || "From the sponsor's statement.")}${moreLink}</p></div>` : ""}
     ${commText ? `<details class="memo"><summary${comm ? ` title="${esc(comm)}"` : ""}>Committee statement${when ? `, ${when.slice(0, 4) === isoToday().slice(0, 4) ? fmtDate(when).replace(/, \d{4}$/, "") : fmtDate(when)}` : ""}</summary>${paras(commText)}</details>` : ""}
     ${cost ? `<details class="memo"><summary>What it would cost (${BODY}'s budget office)</summary>${paras(cost)}</details>` : ""}`;
   return head ? `<div class="whatdoes"><h4>What it does</h4>${body}</div>` : body;
@@ -6949,8 +6957,11 @@ const foldTarget = (b) => { const f = BF.foldOf(b); return f ? (f.law ? partLaw(
 const lawTwin = (b) => partLaw(b) || b.similar.filter((x) => x.s >= 70).map(({ j }) => BILLS[j]).find((o) => o.stage === 5 && o !== b) || null;
 // Near-duplicate bills, named so both versions can be followed, with which one is likelier to move (only while both can
 // still move: once one is a law, or dead, there's nothing to compare).
+// Bills in the order of how far each got (2026-12-03, the owner): laws first, then vetoed, passed both houses, passed one
+// house, out of committee, in committee; ties by bill number (HB144 before HB1000).
+const byReach = (x, y) => rankOf(y.stage) - rankOf(x.stage) || x.nums[0].localeCompare(y.nums[0], "en", { numeric: true });
 function twinLine(b) {
-  const twins = b.similar.filter((x) => x.s >= 70).map(({ j }) => BILLS[j]);
+  const twins = b.similar.filter((x) => x.s >= 70).map(({ j }) => BILLS[j]).sort(byReach);
   if (!twins.length) return "";
   const inside = b.stage <= 3 && partLaw(b);
   if (inside) return `<p class="wtwin">Its contents became law as part of ${billBtn(inside)}${inside.chapter ? ` (${lawNo(inside.chapter)})` : ""}.</p>`;  const law = b.stage <= 2 && lawTwin(b);
@@ -6962,10 +6973,12 @@ function twinLine(b) {
   }).filter(Boolean);
   return `<p class="wtwin">Nearly the same as ${twins.map((o) => `${billBtn(o)} (${esc(stageWord(o))})`).join(", ")}.${notes.length ? ` ${notes[0]}` : ""}</p>`;
 }
-// Other bills this session on the same subject, closest first.
+// Other bills this session on the same subject: the nearly-the-same ones first, furthest first (as twinLine() names
+// them), then the rest, closest first.
 function similarBlock(b) {
   if (!b.similar.length) return "";
-  return `<div class="lineage similar"><h4>Similar bills this session</h4><ol>${b.similar.map(({ j, s }) => {
+  const near = b.similar.filter((x) => x.s >= 70).sort((x, y) => byReach(BILLS[x.j], BILLS[y.j]));
+  return `<div class="lineage similar"><h4>Similar bills this session</h4><ol>${[...near, ...b.similar.filter((x) => x.s < 70)].map(({ j, s }) => {
     const o = BILLS[j];
     return `<li class="s${o.stage}"><span class="bn"><button type="button" class="linkish" data-bill="${esc(baseNum(o.nums[0]))}">${esc(o.nums.join(" / "))}</button></span>
       <span class="sim-t">${esc(o.title)}${s >= 70 ? ` <span class="twin">Nearly the same</span>` : ""}</span>
