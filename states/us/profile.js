@@ -61,6 +61,8 @@ const STATE = {
   // "Where you live": the state first, then the place (about 35,000 cities, towns, communities and counties).
   townRegions: true,
   regionWord: "State",
+  // The tip on "hearing" (tracker.html's HEARING_TIP, docs/features.md):
+  hearingVotesLater: true,  // the committee votes at a later meeting than the hearing
   townWord: "Place",
   addressLookup: true,
   lookupWhere: "the United States",

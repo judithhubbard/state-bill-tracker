@@ -124,6 +124,9 @@ const STATE = {
     closes: (w) => `${w.slice(0, 10)}T08:00:00`,
     tip: "You don't have to speak. A comment for the hearing record takes a few minutes: your name, address and position, confirmed by email. Your name and position are posted later. One per person, by 8 a.m. Central the day of the hearing.",
   },
+  // The tip on "hearing" (tracker.html's HEARING_TIP, docs/features.md):
+  hearingsAll: "Every bill gets one.",
+  hearingVotesLater: true,  // the committee votes at a later meeting than the hearing
   townWord: "City, village or county",
   addressLookup: true,
   findReps: "https://nebraskalegislature.gov/senators/senator_find.php",

@@ -107,6 +107,9 @@ const STATE = {
     d.setHours(hour, 0, 0, 0);
     return d.toISOString();
   },
+  // The tip on "hearing" (tracker.html's HEARING_TIP, docs/features.md):
+  hearingsAll: "Nearly every bill gets one.",
+  hearingVotesLater: true,  // the committee votes at a later meeting than the hearing
   townWord: "City, town, community or county",
   addressLookup: true,
   findReps: "https://mgaleg.maryland.gov/mgawebsite/Members/District",

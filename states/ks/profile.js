@@ -104,6 +104,8 @@ const STATE = {
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
+  // The tip on "hearing" (tracker.html's HEARING_TIP, docs/features.md):
+  hearingVotesLater: true,  // the committee votes at a later meeting than the hearing
   townWord: "City, community or county",
   addressLookup: true,
   findReps: "https://kslegislature.gov/b2025_26/legislators/",

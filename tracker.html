@@ -2701,6 +2701,34 @@ const ROW_DESC = (text) => (text ? ` aria-description="${esc(text)}"` : "");
 // Explained words in place of an ⓘ (2026-11-28, the owner): html is the words (already escaped), text the explanation,
 // shown on hover, focus or a tap; screen readers hear it as the words' description. Without text, just the words.
 const TERM = (html, text) => (text ? `<span class="term" role="button" tabindex="0" data-tip="${esc(text)}" aria-description="${esc(text)}">${html}</span>` : html);
+// The word "hearing" explained where it first shows in a bill's panel, in its agenda tag and in the meetings list
+// (2026-12-03, the owner). STATE.hearingsAll: the third sentence where every bill gets one ("Every bill gets one.");
+// STATE.hearingVotesLater: the committee votes at a separate, later meeting (docs/features.md lists the states).
+const HEARING_TIP = () => `A committee meeting where a bill is taken up. Members discuss it and often hear from the public. ${STATE.hearingsAll || "Most bills never get one."}${STATE.hearingVotesLater ? " The committee votes on it at a later meeting." : ""}`;
+// html (escaped) with its first "hearing" in plain text made a TERM; never inside a link, a button, a form field or
+// another explained word (a term there would nest one control in another).
+// (Whether the "Next:" block of a bill's panel already explains it, by b.idx: then its testimony row doesn't again.)
+const HEARING_SAID = new Map();
+function hearingTerm(html) {
+  if (!html || !/hearing/i.test(html)) return html;
+  const parts = String(html).split(/(<[^>]*>)/), stack = [];
+  for (let i = 0; i < parts.length; i++) {
+    const p = parts[i];
+    if (p.startsWith("<")) {
+      const m = /^<(\/?)([a-z0-9]+)/i.exec(p);
+      if (!m || /\/>$/.test(p)) continue;
+      const tag = m[2].toLowerCase();
+      if (["br", "img", "input", "hr", "wbr", "meta", "link"].includes(tag)) continue;
+      if (m[1]) { const j = stack.map((x) => x.tag).lastIndexOf(tag); if (j >= 0) stack.length = j; }
+      else stack.push({ tag, skip: /^(a|button|textarea|select|option|title|label)$/.test(tag) || /class="[^"]*\b(term|tip)\b/.test(p) });
+      continue;
+    }
+    if (stack.some((t) => t.skip)) continue;
+    const m = /\bhearing\b/i.exec(p);
+    if (m) { parts[i] = p.slice(0, m.index) + TERM(m[0], HEARING_TIP()) + p.slice(m.index + m[0].length); return parts.join(""); }
+  }
+  return html;
+}
 const STAGE_TIPS = STATE.stageTips;
 const HELD_TIP = STATE.heldTip || "Put on a committee's agenda, then set aside without a vote: “held for consideration” in the Assembly, “tabled” in the Senate. Committees rarely vote bills down; they hold them instead.";
 const PAST_STAGE_TIPS = STATE.pastStageTips;
@@ -4902,7 +4930,13 @@ function taGroups(b, stance) {
       const spons = sponsorsIn(h), chairLast = lastName(c.chair || "");
       const myOn = mine.filter((r) => r.house === h && c.members.some((m) => lastName(m) === r.last)).map((r) => P(r.name, h));
       const mineLast = new Set(myOn.map((p) => lastName(p.name)));
-      const others = c.members.filter((m) => lastName(m) !== chairLast && !mineLast.has(lastName(m)));
+      // The sponsor, while the bill waits to be put on the committee's agenda (2026-12-03, the owner): asked to press the
+      // chair, in the row after the chair's. Not for someone against it; not when the sponsor chairs the committee, is your
+      // own member on it (that row asks them), is a committee (its own bill) or has left; not on a posted agenda.
+      const spName = st.v.sponsor || "", spLast = lastName(spName);
+      const spP = !opp && !here && plan.actionable && DATA.current && c.chair && spName && !isBody(spName) && !/\b(?:Committee|Board)\b/.test(spName)
+        && spLast !== chairLast && !mineLast.has(spLast) && sittingMember(spName, h) ? P(spName, h) : null;
+      const others = c.members.filter((m) => lastName(m) !== chairLast && !mineLast.has(lastName(m)) && !(spP && lastName(m) === spLast));
       const rest = others.filter((m) => !spons.has(lastName(m))).map((m) => P(m, h)), backers = others.filter((m) => spons.has(lastName(m))).map((m) => P(m, h));
       const chair = c.chair && !mineLast.has(chairLast) ? P(c.chair, h) : null, chairBacks = !!chair && spons.has(chairLast);
       const ask = chairAsk(st.v, opp);
@@ -4916,6 +4950,11 @@ function taGroups(b, stance) {
         : { k: ck, label: cl, desc: `The chair decides when it comes up. Ask the chair to ${ask}.`, role: "Decides whether it comes up for a vote.", people: [chair], kind: "ask", ask };
       // (Not on the agenda yet and the chair doesn't sponsor it: whether it comes up at all is the chair's call, so first.)
       if (chairG && !inMon(chair) && chairG.kind === "ask") out.push(chairG);
+      if (spP && !inMon(spP)) {
+        const a = agendaAsk(cname)[0];
+        out.push({ k: `sponsor${ci ? `:${h}` : ""}`, label: `${hp ? `${hp}sponsor` : "The sponsor"}, ${titledList([spP])}`, desc: `Ask ${nameRef(spP.name, h)} to press the chair to ${a}.`,
+          role: `Sponsored it, and can press the chair to ${a}.`, people: [spP], kind: "ask", ask: `press the chair to ${a}`, sponsorAsk: { chair: nameRef(c.chair, h), agenda: a } });
+      }
       if (myOn.length) out.push({ k: ci ? "mine2" : "mine", label: `Your ${MEMBER[h]}${myOn.length > 1 ? "s" : ""}, ${titledList(myOn)}`, desc: `On this committee. As a constituent, ask for a ${opp ? "no" : "yes"} vote${here ? "" : " when it comes up"}.`, role: `On this committee: votes on it${here ? " at the meeting" : " if it comes up"}.`, people: myOn, kind: "vote" });
       const mk = `members${ci ? `:${h}` : ""}`;
       // (After New York's budget passes, a money committee's chair and the leader decide: its members aren't asked.)
@@ -5234,6 +5273,8 @@ function taDraft(b, g, stance, all) {
       line = `I know you voted ${x.how === "yes" ? "for" : "against"} ${what}${when}, but if ${EXEC.the} vetoes it, please ${opp ? "don't vote to override" : "vote to override"}.`;
     } else { subject = `${n}: if ${EXEC.the} vetoes it`; line = `I'm writing ${opp ? "in opposition to" : "in support of"} ${what}. ${g.please}`; }
   }
+  // (The sponsor of a bill waiting for the committee's agenda: thanks, and the ask to press the chair, named.)
+  else if (g.sponsorAsk) { subject = `Thank you for sponsoring ${n}`; line = `Thank you for sponsoring ${what}. Please press ${g.sponsorAsk.chair}, who chairs ${g.cw || "the committee"}, to ${g.sponsorAsk.agenda}.`; }
   else if (g.kind === "tell") { subject = `${n}: I ${opp ? "oppose" : "support"} it`; line = `I'm writing ${opp ? "in opposition to" : "in support of"} ${what}${g.meet ? `, which is on the committee's agenda for ${long(g.meet.when)}` : ""}.`; }
   else { subject = g.subject || `${n}: please ${g.ask}`; line = `${g.intro ? `${g.intro} ` : ""}I'm writing ${opp ? "in opposition to" : "in support of"} ${what}. Please ${g.ask}.`; }
   // How they voted on it so far, said plainly (2026-11-29, the owner): "You voted for it when the House passed it in April."
@@ -5287,7 +5328,7 @@ function taList(b, stance) {
       return `<li class="ta2-row ta2-where"><div class="ta2-head"><div class="ta2-w"><span class="w">${esc(g.label)}</span><span class="d">${esc(g.desc)}</span></div><button type="button" class="act-btn ta2-go" data-findreps="${b.idx}" aria-expanded="${open}">${open ? "Close" : "Find yours ›"}</button></div><div class="ta2-whereslot" data-whereslot="${b.idx}"></div></li>`;
     }
     if (g.kind === "note") return `<li class="ta2-row ta2-note"><span class="d">${esc(g.desc)}</span></li>`;
-    if (g.kind === "testify" && !g.mail) return `<li class="ta2-row ta2-testify"><div class="ta2-head"><div class="ta2-w"><span class="w">${esc(g.label)}${TIPI(g.tip)}</span><span class="d">${esc(g.desc)}</span></div><a class="act-btn ta2-go" href="${esc(g.url)}"${/^mailto:/.test(g.url) ? "" : ` target="_blank" rel="noopener"`} data-contact="testify|committee">${esc(g.button)} ›</a></div></li>`;
+    if (g.kind === "testify" && !g.mail) return `<li class="ta2-row ta2-testify"><div class="ta2-head"><div class="ta2-w"><span class="w">${HEARING_SAID.get(b.idx) ? esc(g.label) : hearingTerm(esc(g.label))}${TIPI(g.tip)}</span><span class="d">${esc(g.desc)}</span></div><a class="act-btn ta2-go" href="${esc(g.url)}"${/^mailto:/.test(g.url) ? "" : ` target="_blank" rel="noopener"`} data-contact="testify|committee">${esc(g.button)} ›</a></div></li>`;
     const on = st.m === g.k, thx = g.kind === "thanks";
     const btn = `<button type="button" class="act-btn ${on || thx ? "" : "primary "}ta2-go" data-ta-write="${esc(g.k)}" data-idx="${b.idx}" aria-expanded="${on}">${on ? "Hide draft" : thx ? "Thank ›" : "Draft ›"}</button>`;
     let draft = "";
@@ -5322,7 +5363,7 @@ function taList(b, stance) {
     // wrong place should see how to fix it where they look at their legislators): "change" opens the same lookup in place.
     const mine = /^(mine|yours)/.test(g.k);
     const change = mine ? ` <button type="button" class="linkish" data-findreps="${b.idx}" data-closed="Not yours? Change where you live">Not yours? Change where you live</button>` : "";
-    return `<li class="ta2-row${g.kind === "testify" ? " ta2-testify" : ""}${on ? " sel" : ""}">${on ? `<span hidden data-ta-pick="${esc(g.k)}"></span>` : ""}<div class="ta2-head"><div class="ta2-w"><span class="w">${esc(g.label)}${g.tip ? TIPI(g.tip) : ""}</span><span class="d">${esc(g.desc)}${change}</span></div>${btn}</div>${mine ? `<div class="ta2-whereslot" data-whereslot="${b.idx}"></div>` : ""}${draft}</li>`;
+    return `<li class="ta2-row${g.kind === "testify" ? " ta2-testify" : ""}${on ? " sel" : ""}">${on ? `<span hidden data-ta-pick="${esc(g.k)}"></span>` : ""}<div class="ta2-head"><div class="ta2-w"><span class="w">${g.kind === "testify" && !HEARING_SAID.get(b.idx) ? hearingTerm(esc(g.label)) : esc(g.label)}${g.tip ? TIPI(g.tip) : ""}</span><span class="d">${esc(g.desc)}${change}</span></div>${btn}</div>${mine ? `<div class="ta2-whereslot" data-whereslot="${b.idx}"></div>` : ""}${draft}</li>`;
   };
   // (Thank-yous after the asks, apart and quieter, so they never crowd them.)
   const asks = groups.filter((g) => g.kind !== "thanks"), thx = groups.filter((g) => g.kind === "thanks");
@@ -5441,11 +5482,12 @@ function nextSteps(b, bare = false) {
     if (b.stage === 6) what = what.replace(/^(<p class="when">)Vetoed\. /, "$1");
     // Then the people to write to as rows with "Draft ›" (the sponsors, to reintroduce it), as on an open bill; a law with
     // nobody to ask shows its decision line only.
-    const tl = taList(b, side);
     // (Its contents went into a bill that isn't a law: the head says so, and the bill's own row follows.)
     // (Or became law inside one, b.partOf: "Became law as part of AB130" is the outcome, not "Next: the Senate has to
     // pass it. It died when the session ended.", 2026-12-02.)
     if (((BF.foldOf(b) && !BF.foldOf(b).law) || b.partOf) && partHead(b)) what = "";
+    { const t = hearingTerm(what); HEARING_SAID.set(b.idx, t !== what); what = t; }
+    const tl = taList(b, side);
     // (Its contents became law inside a larger bill: that, and a link to it, is the outcome.)
     const head = partHead(b) || (outcome ? `<p class="t">${esc(outcome)}</p>` : "");
     if (bare) return `<div class="next nx done">${roadPic(b, b.stage <= 2)}${head || what ? `<div class="nxb">${head}${what}</div>` : ""}</div>`;
@@ -5455,6 +5497,7 @@ function nextSteps(b, bare = false) {
   // Inside the gold rule: the step (bold), its context in grey. Then "Your side" once, and one row per person to write to,
   // each with "Draft ›" (taList(): 2026-11-25, the owner's layout B); where nobody can be written to, the asks as lines.
   what = what.replace(/<p class="when">/g, '<p class="when m">').replace(/<p>/g, '<p class="m">');
+  { const t = hearingTerm(what); HEARING_SAID.set(b.idx, t !== what); what = t; }
   const tl = taList(b, side), wrote = taWrote(b);
   if (bare) return `<div class="next nx">${roadPic(b, !!plan.via)}<div class="nxb">${viaHead}${head ? `<p class="t">${head}</p>` : ""}${what}</div></div>`;  // (the row above gives the odds)
   return `<div class="next nx">${roadPic(b, !!plan.via)}<div class="nxb">${viaHead}${head ? `<p class="t">${head}</p>` : ""}${what}${plan.noOdds && !why.length ? "" : odds}${plan.ahead || ""}${tl ? "" : lines.join("")}${wrote ? `<p class="ta-wrote">${esc(wrote)}</p>` : ""}</div>${tl ? sideLine(b, side, sug) : ""}${tl}${tl ? "" : contacts}</div>`;
@@ -5538,7 +5581,7 @@ function comingUp(mine) {
     <div class="meets">${list.map((m) => {
       const w = m.bills.filter(isWatched).length;
       m.bills.sort((x, y) => isWatched(y) - isWatched(x) || x.sortKey - y.sortKey);
-      return `<details class="meet"><summary><b>${fmtMeet(m.when, true)}</b> ${esc(m.committee)}${MEET_KIND[m.kind] ? ` (${MEET_KIND[m.kind].toLowerCase()})` : ""} <span class="muted">· ${num(m.bills.length)} bill${m.bills.length === 1 ? "" : "s"}${w ? ` · ${num(w)} on your watchlist` : ""}</span></summary>
+      return `<details class="meet"><summary><b>${fmtMeet(m.when, true)}</b> ${esc(m.committee)}${MEET_KIND[m.kind] ? ` (${hearingTerm(MEET_KIND[m.kind].toLowerCase())})` : ""} <span class="muted">· ${num(m.bills.length)} bill${m.bills.length === 1 ? "" : "s"}${w ? ` · ${num(w)} on your watchlist` : ""}</span></summary>
         <div class="list">${m.bills.map(billRow).join("")}</div></details>`;
     }).join("")}</div>`;
 }
@@ -7169,7 +7212,7 @@ function billRow(b) {
       const meet = isWatched(b) ? null : rowMeet(b);
       const one = meet?.kind === "floor" ? `<span class="tag agenda${floorSure(meet) ? "" : " meets"}"${floorSure(meet) ? "" : ` title="${esc(floorLikely(meet) ? FLOOR_LIKELY_TIP : FLOOR_LISTED_TIP)}"`}>${esc(floorWords(meet))}</span>`
         : meet?.kind === "meets" ?`<span class="tag agenda meets" title="${esc(MEETS_TIP)}">${esc(meet.committee)} meets ${fmtMeet(meet.when)}</span>`
-        : meet ? `<span class="tag agenda">${meetHead(meet)}: ${esc(meet.committee)}, ${fmtMeet(meet.when)}</span>`
+        : meet ? `<span class="tag agenda">${hearingTerm(meetHead(meet))}: ${esc(meet.committee)}, ${fmtMeet(meet.when)}</span>`
         : b.shell ? `<span class="tag narrow">${TERM(STATE.shellTag || "Shell bill", SHELL_TIP)}</span>`
         : STATE.rowTags?.(b) || (NARROW_TAG[b.narrow] ? `<span class="tag narrow">${NARROW_TAG[b.narrow]}</span>` : "") || chapTag(b);
       return `<div class="billrow"><details class="bill" data-idx="${b.idx}">
@@ -8105,13 +8148,14 @@ function watchCard(x, bodyOnly) {
     if (bodyOnly) {
       // Whom to write to as in the bill's own panel (taList(): one row per person, "Draft ›"; 2026-11-25, the owner's
       // layout B), the sponsors of a decided or out-of-time bill too ("reintroduce it next session"); no headings.
-      const tl = taList(b, SHARED ? x.stance : watchStance(b) || null), wrote = taWrote(b);
+      // (The "Next:" block first, so the testimony row knows whether it already explains "hearing": HEARING_SAID.)
+      const ns = nextSteps(b, true), tl = taList(b, SHARED ? x.stance : watchStance(b) || null), wrote = taWrote(b);
       // (The "Next:" block above says the step, its odds and why it waits: the card's own reason line would repeat it.)
       const whyNow = "";
       const can = `${top}${wrote ? `<p class="ta-wrote">${esc(wrote)}</p>` : ""}${odds}${whyNow}${tl || action}${note}${log || (tl ? `<div class="billfoot">${repsLine()}</div>` : "")}`;
       // The bill's steps first, as in its own panel (roadPic(): 2026-11-24, the owner missed it on watchlist cards).
       return `<article class="wcard open${ONE_CARD() ? "" : " inplace"}" data-idx="${b.idx}"><div class="wbody">
-        ${nextSteps(b, true)}
+        ${ns}
         ${can.trim() ? `<div class="wcan">${can}</div>` : ""}
         <details class="bill morebill inplace" data-idx="${b.idx}" open><summary>More about this bill</summary><div class="detail"></div></details>
       </div></article>`;
@@ -8610,7 +8654,7 @@ function fillDetail(el) {
     ${STATE.resetNote?.(b) ? `<p class="reset">${esc(STATE.resetNote(b))}</p>` : ""}
     ${whatBox(what)}${fiscalNote(b)}
     ${fin ? pfold(b.stage === 5 ? "Bills that became law inside it" : "Bills now part of it", fin.hint, fin.html) : ""}
-    ${pfold("History", histHint(hist), hist + `<div class="allacts"><h5 class="aa-h">Every action</h5><div class="versions">${b.vers.map((v) => verBlock(v, b).replace('<details class="acts">', '<details class="acts" open>')).join("")}</div></div>`)}
+    ${pfold("History", histHint(hist), hearingTerm(hist + `<div class="allacts"><h5 class="aa-h">Every action</h5><div class="versions">${b.vers.map((v) => verBlock(v, b).replace('<details class="acts">', '<details class="acts" open>')).join("")}</div></div>`))}
     ${vdiffFold(b)}
     ${lawsFold(b)}
     ${pfold("Who sponsors it", sponsHint(b), spons + panelTags(b, folded))}

@@ -103,6 +103,8 @@ const STATE = {
     url: (b, v, meet) => (meet.hid ? `https://sdlegislature.gov/Testify/${meet.hid}` : null),
     tip: "You don't have to speak. Registering takes a few minutes and needs no account: pick for or against, then come in person, ask to join remotely, or just send written comments. Everyone who testifies must register, ideally 24 hours before.",
   },
+  // The tip on "hearing" (tracker.html's HEARING_TIP, docs/features.md):
+  hearingsAll: "Every bill gets one.",
   townWord: "City, town or county",
   addressLookup: true,
   findReps: "https://sdlegislature.gov/Legislators/Find",

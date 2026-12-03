@@ -93,6 +93,9 @@ const STATE = {
     url: () => "https://gc.nh.gov/house/committees/remotetestimony/",
     tip: "You don't have to speak. Signing in for or against takes a minute (with a free account on the Legislature's site), and sign-ins are public, with your name. You can also upload written testimony, or come to the hearing and speak.",
   },
+  // The tip on "hearing" (tracker.html's HEARING_TIP, docs/features.md):
+  hearingsAll: "Every bill gets one.",
+  hearingVotesLater: true,  // the committee votes at a later meeting than the hearing
   townWord: "Town or city ward",
   addressLookup: true,
   // A place's House districts all represent it: its own and a "floterial" district over it and its neighbors.

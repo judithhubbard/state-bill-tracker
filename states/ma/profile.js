@@ -91,6 +91,9 @@ const STATE = {
     url: (b, v, meet) => (meet.hid ? `https://malegislature.gov/Events/Hearings/Detail/${meet.hid}` : null),
     tip: "You don't have to speak. Most committees take written testimony, by email, a form or a free MyLegislature account; the hearing's page says which, and the deadline. Written testimony may be made public.",
   },
+  // The tip on "hearing" (tracker.html's HEARING_TIP, docs/features.md):
+  hearingsAll: "Every bill gets one.",
+  hearingVotesLater: true,  // the committee votes at a later meeting than the hearing
   townWord: "City or town",
   addressLookup: true,
   findReps: "https://malegislature.gov/Search/FindMyLegislator",

@@ -90,6 +90,9 @@ const STATE = {
     url: () => "https://participate.legmt.gov/",
     tip: "You don't have to speak. Written comments to the committee take a few minutes and can become public. You can also sign up to testify by video, where the committee allows it, or come to the hearing in person.",
   },
+  // The tip on "hearing" (tracker.html's HEARING_TIP, docs/features.md):
+  hearingsAll: "Every bill gets one.",
+  hearingVotesLater: true,  // the committee votes at a later meeting than the hearing
   townWord: "City, town, community or county",
   addressLookup: true,
   findReps: "https://openstates.org/find_your_legislator/",

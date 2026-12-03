@@ -116,6 +116,8 @@ const STATE = {
     url: (b, v, meet, code) => (meet.kind === "hearing" && code ? `https://www.cga.ct.gov/aspx/CGATestimonySub/CGAtestimonysubmission.aspx?comm_code=${code}` : null),
     tip: "You don't have to speak. Written testimony takes a few minutes: pick the bill and upload it as a PDF. Committee staff post it online, and it's a public record, so leave out anything private (the form lets you submit anonymously).",
   },
+  // The tip on "hearing" (tracker.html's HEARING_TIP, docs/features.md):
+  hearingVotesLater: true,  // the committee votes at a later meeting than the hearing
   townWord: "Town",
   addressLookup: true,
   findReps: "https://www.cga.ct.gov/asp/menu/cgafindleg.asp",

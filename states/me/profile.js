@@ -110,6 +110,9 @@ const STATE = {
     url: () => "https://legislature.maine.gov/testimony",
     tip: "You don't have to speak. Written testimony takes a few minutes and is posted online with your name. You can also sign up to speak by Zoom, or just come to the hearing and speak; there's no sign-up in the room.",
   },
+  // The tip on "hearing" (tracker.html's HEARING_TIP, docs/features.md):
+  hearingsAll: "Every bill gets one.",
+  hearingVotesLater: true,  // the committee votes at a later meeting than the hearing
   townWord: "City, town or plantation",
   addressLookup: true,
   diesAfterFloor: (y2) => `Unless lawmakers return for a special session, it dies when the Legislature ends in December ${y2}.`,
