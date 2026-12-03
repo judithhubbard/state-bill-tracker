@@ -264,7 +264,10 @@ def agendas(year):
     reads (api.wyoleg.gov /v2/Calendar/Events/<YYYYMMDD>: about five weeks of meetings around the day, each with its
     committee, house (meetingType "House", "Senate", "Joint"), start (local time; "Upon Adjournment" meetings carry
     the day's 16:00) and the bills it takes up, sessionMeetingBills). Two requests a run (today and three weeks on).
-    Never stops the run: a failure keeps the last copy."""
+    A meeting's video (meetingMedias' "Video Stream", its YouTube live stream, which then stays as the recording; all
+    164 meetings with bills on 2026-02-12's calendar had one) goes with it ({"live": ...}), and a past meeting's (the
+    calendar's earlier days) into <year>/videos.json: bill -> [["2026-02-09", "House Appropriations", "https://..."]]
+    (convert.videos(); 2026-12-03). Never stops the run: a failure keeps the last copy."""
     first, last = (date.today() - timedelta(days=1)).isoformat(), (date.today() + timedelta(days=21)).isoformat()
     events, failed = {}, 0
     for day in (date.today(), date.today() + timedelta(days=21)):
@@ -284,12 +287,25 @@ def agendas(year):
         print("agendas: calendar unreadable; kept the last copy", flush=True)
         return
     out, meetings = {}, 0
+    vpath = os.path.join(DATA, str(year), "videos.json")
+    vids = load(vpath, {}) if os.path.exists(vpath) else {}
     for ev in events.values():
         when = ev.get("startDate") or ""
         name = ((ev.get("committee") or {}).get("shortName") or "").strip()
         house = ev.get("meetingType") or ""
-        if not ev.get("sessionMeetingBills") or not first <= when[:10] <= last or not name or \
+        if not ev.get("sessionMeetingBills") or not name or \
                 house not in ("House", "Senate", "Joint") or "cancel" in json.dumps(ev.get("purpose") or "").lower():
+            continue
+        video = next((str(x.get("filePath") or "").strip() for x in ev.get("meetingMedias") or []
+                      if isinstance(x, dict) and x.get("documentType") == "Video Stream"
+                      and re.match(r"https://(?:www\.)?(?:youtube\.com|youtu\.be)/\S+$", str(x.get("filePath") or "").strip())), "")
+        if not first <= when[:10] <= last:
+            if video and when[:10] < first and when[:4] == str(year):
+                for b in ev["sessionMeetingBills"]:
+                    m = re.match(r"([A-Z]+)0*(\d+)$", (b.get("billNumber") or "").strip())
+                    e = [when[:10], f"{house} {name}", video]
+                    if m and e not in vids.setdefault(f"{m.group(1)}{int(m.group(2))}", []):
+                        vids[f"{m.group(1)}{int(m.group(2))}"].append(e)
             continue
         meetings += 1
         stamp = when[:19] if len(when) >= 19 else f"{when[:10]}T00:00:00"
@@ -297,10 +313,13 @@ def agendas(year):
             m = re.match(r"([A-Z]+)0*(\d+)$", (b.get("billNumber") or "").strip())
             if m:
                 key, entry = f"{m.group(1)}{int(m.group(2))}", [f"{house} {name}", stamp]
-                if entry not in out.setdefault(key, []):
-                    out[key].append(entry)
+                if not any(e[:2] == entry for e in out.setdefault(key, [])):
+                    out[key].append(entry + ([{"live": video}] if video else []))
+                if video and when[:10] < date.today().isoformat() and [when[:10], f"{house} {name}", video] not in vids.setdefault(key, []):
+                    vids[key].append([when[:10], f"{house} {name}", video])
     os.makedirs(os.path.join(DATA, str(year)), exist_ok=True)
     save(os.path.join(DATA, str(year), "agendas.json"), out)
+    save(vpath, vids)
     print(f"agendas: {len(out)} bills on {meetings} meetings", flush=True)
 
 

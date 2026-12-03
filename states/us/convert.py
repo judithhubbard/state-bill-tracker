@@ -1743,9 +1743,36 @@ def agendas(session):
         when = datetime.fromisoformat(m["date"].replace("Z", "+00:00")).astimezone(ZoneInfo("America/New_York"))
         entry = [" and ".join(meeting_name(c) for c in m["committees"]) or "Committee", when.strftime("%Y-%m-%dT%H:%M:%S"),
                  meeting_kind(m.get("type", ""))]
+        # (Its video, where Congress.gov lists one before the meeting: the House's YouTube stream. "Livestream" on the page.)
+        if m.get("videos") and when.date() >= datetime.now(ZoneInfo("America/New_York")).date():
+            entry.append({"live": m["videos"][0]})
         for b in m["bills"]:
             if entry not in out[b]:
                 out[b].append(entry)
+    return dict(out)
+
+
+def videos(session):
+    """Recordings of past committee meetings, from Congress.gov's own record of each (meetings.json's `videos`: the House's
+    YouTube, the Senate's senate.gov player): bill -> [["2026-04-29", "Senate Small Business Committee", "https://..."]].
+    (Kept since 2026-12-03, so the bills of meetings before then have none.)"""
+    path = os.path.join(P.DATA, "meetings.json")
+    d = json.load(open(path)) if os.path.exists(path) else {}
+    if d.get("congress") != P.congress_of(session):
+        return {}
+    today = datetime.now(ZoneInfo("America/New_York")).date().isoformat()
+    out = defaultdict(list)
+    for m in (d.get("meetings") or {}).values():
+        if not m.get("videos") or not m.get("bills") or not m.get("date") or re.search(r"cancel|postpon", m.get("status", ""), re.I):
+            continue
+        day = datetime.fromisoformat(m["date"].replace("Z", "+00:00")).astimezone(ZoneInfo("America/New_York")).date().isoformat()
+        name = " and ".join(meeting_name(c) for c in m["committees"])
+        if day >= today or not re.match(r"(House|Senate|Joint) ", name):
+            continue
+        for b in m["bills"]:
+            e = [day, name, m["videos"][0]]
+            if e not in out[b]:
+                out[b].append(e)
     return dict(out)
 
 

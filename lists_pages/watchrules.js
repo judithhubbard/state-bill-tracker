@@ -124,3 +124,87 @@ const WatchRules = (() => {
   }
   return { make, nextMeeting, SOON_DAYS, monthDay, shortDay, ORDER, localToday };
 })();
+
+// Calendar files (2026-12-03): a watchlist's meetings as a .ics file made in the browser, nothing sent or stored. The same
+// on a state's page (tracker.html's calClick()) and on /your-bills/. A meeting is {when: the state's local time,
+// "2027-02-03T10:00:00" ("T00:00:00": no time, an all-day event), committee, kind ("floor", "meets", "markup", "hearing" or
+// ""), note ("listed", "likely" for a floor day), room, live}; times are written in UTC from the state's zone (its profile's
+// TIMEZONE). The same meeting keeps the same UID, so adding a newer file updates the event.
+const CalFile = (() => {
+  const text = (t) => String(t).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+  const stamp = (t) => new Date(t).toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
+  // A line folded at 75 bytes (RFC 5545): the rest on lines that start with a space.
+  function fold(line) {
+    const out = [];
+    let cur = "", n = 0;
+    for (const ch of line) {
+      const c = ch.codePointAt(0), k = c < 128 ? 1 : c < 2048 ? 2 : c < 65536 ? 3 : 4;
+      if (n + k > 75) { out.push(cur); cur = " "; n = 1; }
+      cur += ch; n += k;
+    }
+    return out.concat(cur).join("\r\n");
+  }
+  // A time in the state's zone in UTC: "20270203T160000Z". (No zone known: the time as it stands, the viewer's own.)
+  function utc(when, tz) {
+    const [y, mo, d, h, mi] = when.match(/\d+/g).map(Number), wall = Date.UTC(y, mo - 1, d, h, mi);
+    const plain = `${when.slice(0, 10).replace(/-/g, "")}T${String(h).padStart(2, "0")}${String(mi).padStart(2, "0")}00`;
+    if (!tz) return plain;
+    try {
+      const f = new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" });
+      const ahead = (t) => { const p = Object.fromEntries(f.formatToParts(new Date(t)).map((x) => [x.type, +x.value])); return Date.UTC(p.year, p.month - 1, p.day, p.hour % 24, p.minute) - t; };
+      let t = wall - ahead(wall);
+      t = wall - ahead(t);
+      return stamp(t);
+    } catch (e) { return plain; }
+  }
+  const sure = (m) => m.note !== "listed" && m.note !== "likely";
+  const comm = (c) => (/committee\b/i.test(c) ? c : `${c} Committee`);
+  // What a meeting is: "Senate Judiciary Committee", "Hearing: House Judiciary Committee", "Senate floor vote", "On the
+  // Senate calendar", "Senate Judiciary Committee meets" (a meeting that names no bills).
+  const what = (m) => (m.kind === "floor" ? (sure(m) ? `${m.committee} vote` : `On the ${m.committee.replace(/ floor$/i, "")} calendar`)
+    : m.kind === "meets" ? `${comm(m.committee)} meets` : m.kind === "markup" ? `Markup: ${comm(m.committee)}` : m.kind === "hearing" ? `Hearing: ${comm(m.committee)}` : comm(m.committee));
+  // One event: the meeting, its bills [{num, title, url}], and {place ("Texas", "Congress"), code and session (the UID), tz,
+  // own (a bill's number, when the event is for that bill alone)}.
+  function event(m, bills, { place, code, session, tz, own = "" }) {
+    const timed = !/T00:00(:00)?$/.test(m.when), d = m.when.slice(0, 10).replace(/-/g, "");
+    const after = new Date(Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8) + 1)).toISOString().slice(0, 10).replace(/-/g, "");
+    const uid = `${code}-${session}-${m.committee.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${m.when.replace(/\D/g, "").slice(0, 12)}${own ? `-${own}` : ""}@statebilltracker.org`;
+    const lines = bills.map((b) => `${b.num}: ${b.title}${b.url ? `\n${b.url}` : ""}`);
+    if (m.kind === "meets") lines.unshift(`The committee meets${m.note ? ` (${m.note})` : ""}; ${bills.length === 1 ? "this bill" : "these bills"} could come up.`);
+    else if (m.kind === "floor" && !sure(m)) lines.unshift("On the day's calendar; the vote may come later.");
+    if (m.live) lines.push(`Livestream: ${m.live}`);
+    return ["BEGIN:VEVENT", `UID:${uid}`, `DTSTAMP:${stamp(Date.now())}`, `SEQUENCE:${Math.floor(Date.now() / 6e4) - 29e6}`,
+      ...(timed ? [`DTSTART:${utc(m.when, tz)}`, "DURATION:PT1H"] : [`DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${after}`]),
+      `SUMMARY:${text(`${what(m)}: ${bills.map((b) => b.num).join(", ")}${place ? ` (${place})` : ""}`)}`,
+      ...(m.room ? [`LOCATION:${text(m.room)}`] : []),
+      `DESCRIPTION:${text(lines.join("\n\n"))}`,
+      ...(bills.length === 1 && bills[0].url ? [`URL:${bills[0].url}`] : []),
+      "END:VEVENT"];
+  }
+  const file = (events) => ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//statebilltracker.org//Bill Tracker//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+    ...events.flat(), "END:VCALENDAR"].map(fold).join("\r\n") + "\r\n";
+  function download(name, events) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([file(events)], { type: "text/calendar;charset=utf-8" }));
+    a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1e4);
+  }
+  // A watchlist's meetings still to come, each with its bills, soonest first: [{m, bills}], from [[bill, its meetings]].
+  function group(pairs) {
+    const by = new Map();
+    for (const [b, ms] of pairs) for (const m of ms) {
+      const k = `${m.committee}|${m.when}|${m.kind}`;
+      if (!by.has(k)) by.set(k, { m, bills: [] });
+      if (!by.get(k).bills.includes(b)) by.get(k).bills.push(b);
+    }
+    return [...by.values()].sort((x, y) => (x.m.when < y.m.when ? -1 : 1));
+  }
+  // "2 committee meetings, 1 floor vote" ("floor calendars" when a day only lists a bill).
+  function words(groups) {
+    const fl = groups.filter((x) => x.m.kind === "floor"), cm = groups.length - fl.length, n = fl.length;
+    return [cm && `${cm} committee meeting${cm === 1 ? "" : "s"}`,
+      n && (fl.every((x) => sure(x.m)) ? `${n} floor vote${n === 1 ? "" : "s"}` : `${n} floor calendar${n === 1 ? "" : "s"}`)].filter(Boolean).join(", ");
+  }
+  return { event, download, group, words, utc, what, file };
+})();

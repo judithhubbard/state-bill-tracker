@@ -34,7 +34,9 @@ site has it), into data/la/<year>/:
   "HB86 Veto Message"), "doc" (ViewDocument id) or "moi" (committee vote id)}] in the page's order (newest first within
   a group), "history": [{"date": "06/20", "day": "2025-06-20", "chamber": "H"/"S", "page": journal page, "journal":
   journal PDF path, "action": "Read third time by title, roll called on final passage, yeas 99, nays 0. Finally passed,
-  title adopted, ordered to the Senate."}] newest first, as the page lists them}. The page gives dates without a year:
+  title adopted, ordered to the Senate.", "videos" (where the row links any): [["House 4/16 Video",
+  "https://house.louisiana.gov/H_Video/VideoArchivePlayer.aspx?v=house/2026/apr/0416_26_26rs_day20"], ["APP 4/13 Video",
+  ...]]}] newest first, as the page lists them}. The page gives dates without a year:
   "day" takes the session's year, or the year before for November and December (prefiling). Committee referrals,
   reports with their tallies ("Reported with amendments (23-0)"), floor passages with tallies, the governor's actions
   ("Signed by the Governor. Becomes Act No. 1.", "Vetoed by the Governor.") and veto-session overrides are history lines.
@@ -358,9 +360,13 @@ def bill(page, key, year):
         m = re.match(r"(\d\d)/(\d\d)$", when)
         if m:
             day = f"{year - 1 if int(m.group(1)) >= 11 else year}-{m.group(1)}-{m.group(2)}"
+        # (The row's video links, a fifth cell: "House 6/1 Video" the day's floor session, in parts "... part 2"; "APP 4/13
+        # Video" a committee's hearing, on the row that sent the bill there. 2026-12-03: the bills' "Video" links.)
+        vids = [[one_line(t), html.unescape(u)] for u, t in re.findall(r'<a href="(https://(?:house\.louisiana\.gov|senate\.la\.gov)/[^"]*)"[^>]*>(.*?)</a>',
+                                                                       cells[4] if len(cells) > 4 else "", re.S)]
         out["history"].append({"date": when, "day": day, "chamber": one_line(cells[1]), "page": one_line(cells[2]),
                                "journal": html.unescape(journal.group(1)) if journal else "",
-                               "action": one_line(cells[3])})
+                               "action": one_line(cells[3]), **({"videos": vids} if vids else {})})
     return out
 
 

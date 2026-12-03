@@ -239,11 +239,13 @@ def governor(y, bills, vetoes_only=False):
 
 def parse_meetings(page):
     """The Meetings page (/mgawebsite/Meetings/Day/<MMDDYYYY><MMDDYYYY>?ys=2026rs) -> [(committee, "2026-02-17T13:00:00",
-    [bill numbers])]. Each committee's banner (class "senate", "house" or "other") is followed by its meetings, each a
+    [bill numbers], room, video)]. Each committee's banner (class "senate", "house" or "other") is followed by its meetings, each a
     hearsched-hearing-header ("Canceled" first when it is) with the day, "Education, Energy, and the Environment
     Committee - Bill Hearing" (or "- Voting Session"), "1:00 PM - West Miller Senate Building, ...", then its bills
     (links to /mgawebsite/Legislation/Details/SB0325; struck-through rows, class hearsched-strike, were removed) and a
-    footer that may say "Withdrawn bills: HB46, HB 296, ...". Canceled meetings are left out."""
+    footer that may say "Withdrawn bills: HB46, HB 296, ...". Canceled meetings are left out. The room is the line after
+    the time ("West Miller Senate Building, Room 3", without ", Annapolis, MD"); the video, the heading's "Stream Recording"
+    link (/mgawebsite/Committees/Media/false?cmte=b%26t&clip=BAT_1_28_2026_meeting_1&ys=2026rs), or ""."""
     out = []
     banners = re.split(r'<div class="hearsched-committee-banner (senate|house|other)\b[^"]*">', page)
     for i in range(1, len(banners) - 1, 2):
@@ -286,27 +288,43 @@ def parse_meetings(page):
                 k = f"{a}{int(b)}"
                 if not strike and k not in gone and k not in bills:
                     bills.append(k)
-            out.append((name, stamp, bills))
+            room = re.search(r">\s*\d+:\d\d [AP]M - ([^<]+?)\s*<", head)
+            room = re.sub(r",\s*Annapolis,\s*MD$", "", html.unescape(room.group(1)).strip()) if room else ""
+            media = re.search(r'aria-label="Stream Recording" href="(/mgawebsite/Committees/Media/[^"]+)"', head)
+            out.append((name, stamp, bills, room, SITE + html.unescape(media.group(1)) if media else ""))
     return out
 
 
 def agendas(year):
     """Bills on committee meetings (hearings and voting sessions) from yesterday to three weeks ahead, from the General
     Assembly's hearing schedule, one page for the whole range, into data/md/agendas_<year>.json: bill -> [["Senate
-    Education, Energy, and the Environment", "2026-02-17T13:00:00"], ...]. A failure keeps the last file."""
+    Education, Energy, and the Environment", "2026-02-17T13:00:00", {"room": ..., "live": the meeting's video page}], ...].
+    Past meetings' videos (yesterday's, in the range) are added to data/md/videos_<year>.json: bill -> [["2026-01-28",
+    "Senate Budget and Taxation", "https://mgaleg.maryland.gov/mgawebsite/Committees/Media/false?..."], ...] (the bills'
+    "Video" links: convert.videos()). A failure keeps the last files."""
     first, last = TODAY - timedelta(days=1), TODAY + timedelta(days=21)
     page = get(f"{SITE}/mgawebsite/Meetings/Day/{first:%m%d%Y}{last:%m%d%Y}?budget=show&cmte=allcommittees&updates=show&ys={year}rs")
     if not page or "hearsched" not in page:
         print(f"{year}: no hearing schedule; kept the last agendas")
         return
     out, n = {}, 0
-    for name, stamp, bills in parse_meetings(page):
+    vpath = os.path.join(DATA, f"videos_{year}.json")
+    try:
+        vids = json.load(open(vpath))
+    except (OSError, ValueError):
+        vids = {}
+    for name, stamp, bills, room, media in parse_meetings(page):
         if not first.isoformat() <= stamp[:10] <= last.isoformat():
             continue
         n += 1
+        extra = {k: v for k, v in (("room", room), ("live", media)) if v}
         for b in bills:
-            if [name, stamp] not in out.setdefault(b, []):
-                out[b].append([name, stamp])
+            if not any(e[:2] == [name, stamp] for e in out.setdefault(b, [])):
+                out[b].append([name, stamp] + ([extra] if extra else []))
+            if media and stamp[:10] < TODAY.isoformat() and [stamp[:10], name, media] not in vids.setdefault(b, []):
+                vids[b].append([stamp[:10], name, media])
+    json.dump(vids, open(vpath + ".tmp", "w"), ensure_ascii=False)
+    os.replace(vpath + ".tmp", vpath)
     path = os.path.join(DATA, f"agendas_{year}.json")
     json.dump(out, open(path + ".tmp", "w"), ensure_ascii=False)
     os.replace(path + ".tmp", path)

@@ -342,10 +342,16 @@ def agendas(biennium):
         name = title if re.match(r"(House|Senate|Joint)\b", title) else f"{h.get('chamber') or ''} {title}".strip()
         when = f"{h['hearing_date']}T{hearing_time(h.get('hearing_time'))}"
         meets.add((name, when))
+        # Its room's live video (`streaming`, the Legislature's Sliq "RoomRouter" link for the room, ...?location=346-S:
+        # live while the meeting runs, no recording) and the room it names (2026-12-03: "Livestream" and calendar files).
+        live = str(h.get("streaming") or "").strip()
+        live = live if re.match(r"https://\S+$", live) else ""
+        room = re.search(r"[?&]location=([\w-]+)", live)
+        extra = {k: v for k, v in (("room", f"Room {room.group(1)}" if room else ""), ("live", live)) if v}
         for bill in h.get("bill_numbers") or []:
             bill = re.sub(r"\s+", "", bill or "").upper()
-            if WANTED.match(bill) and [name, when] not in out.setdefault(bill, []):
-                out[bill].append([name, when])
+            if WANTED.match(bill) and not any(e[:2] == [name, when] for e in out.setdefault(bill, [])):
+                out[bill].append([name, when] + ([extra] if extra else []))
     for meets_of in out.values():
         meets_of.sort(key=lambda m: m[1])
     save(out, path)

@@ -265,3 +265,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   tables, seat by seat: H.R. 1720, 187, 1516, 1843 of the 118th (Thompson of MS, Jackson Lee, D'Esposito not voting ...),
   H.R. 6431, 1156, 3427, 7084, 6500, 5284 of the 119th: all right. `python3 test/data_check.py us`: 0 problems. The
   load prints "House committee roll calls in reports' tables: N (N named; ...)".
+
+**Hearing video (2026-12-03; notes/hearing-video-survey.md):** meetings.py keeps Congress.gov's `videos` for each meeting (YouTube for the House, senate.gov's player for the Senate); meetings with bills and a video are kept for the Congress, not dropped after 30 days. An upcoming meeting's listed video is its "Livestream".

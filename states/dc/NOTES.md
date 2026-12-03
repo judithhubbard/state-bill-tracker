@@ -229,3 +229,5 @@ Started 2026-11-22. Shared conventions, the data traps list and the site's code 
     don't, and aren't counted anyway.
   - `PYTHONPATH=. python3 states/dc/convert.py` prints the counts ("committee votes", "reports' votes": reports with no vote read,
     names not matched to one member, votes of another committee or day).
+
+**Hearing video (2026-12-03; notes/hearing-video-survey.md):** LIMS details' committeeHearing[] and committeeMarkup[] videoLink (OCT's page or Granicus), with the committee the bill was referred to.

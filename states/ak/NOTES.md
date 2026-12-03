@@ -114,3 +114,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   2025-26 advanced House 85.9% (96.2%), Senate 91.5% (93.2%); held/not taken up 61-75% (78-100%); 2023-24 advanced House
   82.3% (83.5%), Senate 83.5% (94.8%), held House 41.5% (54.9%). Replayed with FLOOR_TODAY=2026-05-15: 10 bills. How soon
   BASIS shows a journal's lines is unverified (check in January 2027).
+
+**Hearing video (2026-12-03; notes/hearing-video-survey.md):** AllMeetings' HasVideo with the meeting's BASIS page (Url), for meetings that took the bill up. Unverified: akleg.gov challenges our requests, so the owner should click one once live (notes/todo.md); rooms from Location.

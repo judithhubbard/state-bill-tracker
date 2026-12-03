@@ -552,6 +552,51 @@ def bills(year, folder, listing, state):
           f"{sum(1 for k in keys if have(k))} of {len(keys)} pages", flush=True)
 
 
+# ---- videos (2026-12-03: the bills' "Video" links) ----
+VIDEO_MAX = 100  # bills' video lists read a run, at most
+
+
+def video_cards(page):
+    """/bills/get_video.php?docnum=LB150&leg=109 (what the bill page's "Related Videos" loads; from the 109th
+    Legislature, 2025, the archive the law requires) -> [["2026-03-10", "Judiciary Committee - Room 1525", address on
+    video.legislature.ne.gov], ...]: each card's day and the link's words."""
+    out = []
+    for c in re.findall(r'<div class="result-card".*?</a>', page or "", re.S):
+        d = re.search(r'class="date[^"]*">\s*([A-Z][a-z]+ \d{1,2}, \d{4})', c)
+        a = re.search(r'href="(https://video\.legislature\.ne\.gov/[^"\s]+)"[^>]*>(.*?)</a>', c, re.S)
+        if d and a:
+            try:
+                day = datetime.strptime(d.group(1), "%B %d, %Y").date().isoformat()
+            except ValueError:
+                continue
+            out.append([day, text(a.group(2)), a.group(1)])
+    return out
+
+
+def videos(year, folder, listing, state):
+    """Each bill's video list, read again when its page changed (state["sigs"]) since the list was last read
+    (state["vsig"]), into <folder>/videos.json {"LB150": video_cards()}; at most VIDEO_MAX a run, at the crawl delay."""
+    if year < 2025:
+        return
+    path = os.path.join(folder, "videos.json")
+    have = load(path, {}) or {}
+    state.setdefault("vsig", {})
+    todo = [k for k in sorted(listing.get("bills") or {}, key=sort_key) if state["sigs"].get(k) and state["vsig"].get(k) != state["sigs"][k]]
+    n = 0
+    for k in todo[:VIDEO_MAX]:
+        if out_of_time():
+            break
+        page = request(f"/bills/get_video.php?docnum={k}&leg={listing['legislature']}", f"{year} {k} videos")
+        if page is None:
+            continue
+        have[k] = video_cards(page)
+        state["vsig"][k] = state["sigs"][k]
+        n += 1
+    if n:
+        save(have, path)
+    print(f"{year} videos: {n} bills' lists read, {max(0, len(todo) - n)} to go", flush=True)
+
+
 # ---- votes ----
 
 def parse_vote(page, key_id):
@@ -919,6 +964,11 @@ def main():
             save(listing, list_path)
             bills(year, folder, listing, state)
             save(listing, list_path)
+            save(state, state_path)
+            try:  # the bills' videos (never hold the run back)
+                videos(year, folder, listing, state)
+            except Exception as e:
+                print(f"{year} videos: stopped ({type(e).__name__}: {e})", flush=True)
             save(state, state_path)
         # The floor agenda (today and the next three days), in session, for the Legislature meeting now.
         if in_session() and not out_of_time() and first_year(number_of(TODAY.year)) in found:

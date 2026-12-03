@@ -1124,7 +1124,7 @@ def check(state):
         bad = [(k, e) for k, es in ag.items() for e in es
                if not (isinstance(e, (list, tuple)) and 2 <= len(e) <= 4 and re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d)?", e[1] or "")
                        and (floor_ok(e) if len(e) > 2 and e[2] == "floor" else
-                            re.match(r"(?:House|Senate|Assembly|Joint|Legislative|Unicameral|Council) \S", e[0] or "")
+                            re.match(r"(?:House|Senate|Assembly|Joint|Legislative|Legislature|Unicameral|Council) \S", e[0] or "")
                             and (len(e) < 3 or e[2] in ("", "markup", "hearing", "meets")) and (len(e) < 4 or e[2] == "meets")))]
         if bad:
             say(state, "FAIL", f"{s}: {len(bad)} agenda entries aren't [\"House Committee\", \"YYYY-MM-DDTHH:MM:SS\"(, kind)]"
@@ -1173,14 +1173,15 @@ def check(state):
             stray = sorted(k for k in vid if k not in nums)
             today = date.today().isoformat()
             bad = [(k, e) for k, es in vid.items() for e in es
-                   if not (isinstance(e, (list, tuple)) and len(e) == 3 and re.fullmatch(r"\d{4}-\d\d-\d\d", e[0] or "") and e[0] <= today
-                           and re.match(r"(?:House|Senate|Assembly|Joint|Legislative|Unicameral|Council) \S", e[1] or "")
-                           and re.match(r"https://\S+$", e[2] or ""))]
+                   if not (isinstance(e, (list, tuple)) and (len(e) == 3 or (len(e) == 4 and e[3] == "audio"))
+                           and re.fullmatch(r"\d{4}-\d\d-\d\d", e[0] or "") and e[0] <= today
+                           and re.match(r"(?:House|Senate|Assembly|Joint|Legislative|Legislature|Unicameral|Council) \S", e[1] or "")
+                           and re.match(r"https?://\S+$", e[2] or ""))]
             if stray:
                 say(state, "FAIL" if len(stray) > max(2, len(vid) // 50) else "LOOK",
                     f"{s}: {len(stray)} of {len(vid)} bills with hearing videos aren't records' numbers: {stray[:5]}")
             if bad:
-                say(state, "FAIL", f"{s}: {len(bad)} hearing videos aren't [\"YYYY-MM-DD\", \"House Committee\", \"https://...\"] on a past day: {bad[:3]}")
+                say(state, "FAIL", f"{s}: {len(bad)} hearing videos aren't [\"YYYY-MM-DD\", \"House Committee\", \"https://...\"(, \"audio\")] on a past day: {bad[:3]}")
             say(state, "LOOK", f"{s}: {sum(len(es) for es in vid.values())} hearing videos for {len(vid)} bills")
 
     # Other states' names and rules on this state's pages (settings that fell back to New York's).

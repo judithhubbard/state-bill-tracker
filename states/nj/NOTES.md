@@ -75,3 +75,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   "Emergency resolution adopted: voted on the same day"), "1RAG"/"1RSG" (first reading of a bill back with the governor's
   changes: dropped like other first readings), "SUTC REVIEWED" (the Sales and Use Tax Review Commission), "PUBLIC HEARING"
   (split in two). 271 lines in 2018-25; `decode()` reads them now.
+
+**Hearing video (2026-12-03; notes/hearing-video-survey.md):** states/nj/videos.py reads the media archive's meeting list per committee once a day (getCommitteeParams), matched to BAGENDA.TXT by committee, day and time; most meetings are sound only ("Audio").

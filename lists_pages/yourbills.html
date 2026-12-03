@@ -70,6 +70,7 @@ body.on-issues .bystate { display: none; }
   <div id="panels">
     <section role="tabpanel" id="p-starred" data-tab="starred" aria-labelledby="t-starred">
       <p class="sub" id="sum">&nbsp;</p>
+      <p class="sub wcal" id="cal" hidden></p>
       <div id="news"></div>
       <div id="bills"></div>
       <p id="none" hidden>No starred bills yet. Star &#9734; any bill to follow it here.</p>
@@ -409,6 +410,7 @@ async function draw() {
   const rows = await OneList.items(starred);
   ITEMS = rows.map((x) => ({ ...x, on: !REMOVED.has(x.key) }));
   drawStarred(ITEMS);
+  calLine();
   drawNews();
   $("none").hidden = ITEMS.length > 0;
   $("shareSec").hidden = !ITEMS.length && !myList();
@@ -418,6 +420,32 @@ async function draw() {
   loaded("starred", on.map((x) => ({ key: x.key, last: x.last })), on.filter(freshStar).map((x) => x.key));
   starSum();
 }
+// "Coming up: 3 committee meetings, 1 floor vote · Add to calendar": the starred bills' meetings still to come, as a state's
+// Watchlist tab says it (tracker.html's watchCalLine()), every state's in one file (CalFile, watchrules.js). Each meeting
+// from the bill's status row ([day, committee(, "floor", note)]), in its state's time zone (the status index's "z").
+function calMeetings() {
+  const live = ITEMS.filter((x) => x.on && x.found && x.current && x.stage < 5), out = [];
+  for (const st of new Set(live.map((x) => x.st))) {
+    out.push(...CalFile.group(live.filter((x) => x.st === st).map((x) => [x, (x.meets || [])
+      .map(([when, committee, kind, note]) => ({ when, committee, kind: kind || "", note: note || "" }))
+      .filter((m) => m.note !== "likely" && WatchRules.nextMeeting([m], true, x.stage))])));
+  }
+  return out.sort((x, y) => (x.m.when < y.m.when ? -1 : 1));
+}
+function calLine() {
+  const el = $("cal"), ms = calMeetings();
+  el.hidden = !ms.length;
+  el.innerHTML = ms.length ? `Coming up: ${CalFile.words(ms)} · <button class="linkish" type="button" data-cal>Add to calendar</button>` : "";
+}
+$("cal").addEventListener("click", (e) => {
+  if (!e.target.closest("[data-cal]")) return;
+  const events = calMeetings().map((g) => {
+    const x = g.bills[0];
+    return CalFile.event(g.m, g.bills.map((b) => ({ num: b.full, title: b.title, url: location.origin + b.href })),
+      { place: x.st === "us" ? "Congress" : stName(x.st), code: x.st, session: x.session, tz: x.tz });
+  });
+  if (events.length) CalFile.download("your-bills-meetings.ics", events);
+});
 // Every tab drawn again (the switch, or a star changed).
 function redrawAll() {
   if (ITEMS.length) drawStarred(ITEMS);

@@ -167,3 +167,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 - SCR 4008 of 2025 (legislative term limits) was kept off the November 2026 ballot by the Supreme Court (Bjerke & Larsen v.
   North Dakota Legislative Assembly, 2026 ND 118, June 25, 2026): ballot_results.json's "removed" entry. SCR 4007 went to the
   June 2026 primary, not November: its entered result carries the date; the profile's ballotLine() still says "by November".
+
+**Hearing video (2026-12-03; notes/hearing-video-survey.md):** fetch.py's bill_videos() reads each bill's video page when its actions changed: a clip per hearing, committee work and floor day, each starting at the bill (video.ndlegis.gov, over http).

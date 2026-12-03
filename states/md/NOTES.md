@@ -156,3 +156,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   repealing a certain (duplicate) proposed Constitutional amendment", whose statutes name the Acts of the amendment's year and
   whose title is the amendment's marks that amendment `offBallot` ("Withdrawn by the Legislature (March 2026, by SB933 of
   2026)"). HB 2101 of 2026, which withdrew a duplicate collective-bargaining amendment, names a title no 2026 amendment has.
+
+**Hearing video (2026-12-03; notes/hearing-video-survey.md):** the hearing schedule's "Stream Recording" link per meeting (agendas entries' "live"; past meetings' into videos_<year>.json) and the room.

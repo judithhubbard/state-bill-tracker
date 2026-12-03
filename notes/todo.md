@@ -8,12 +8,13 @@ in docs/hosting.md's launch checklist.
 
 Each item says what's left, who it waits on, and when to look again. Detail lives in the notes each names.
 
-### Calendar files and hearing video (2026-12-03): waiting on the owner's look at the ?video=b mock
-- Built behind `?video=b`: "Add to calendar" (one meeting; the watchlist's meetings), "Video ↗" (Nevada, Utah, Alaska
-  recordings in the History) and "Livestream ↗" (Nevada's upcoming hearings). On her yes: drop the switch, add the calendar line to
-  /your-bills/, then the next readers in notes/hearing-video-survey.md (Congress, Louisiana, Maryland, the Minnesota
-  Senate, New Jersey, DC, Massachusetts, Wyoming, Kansas live). Check Alaska's meeting pages show the video (akleg.gov
-  challenges our requests) and Nevada's upcoming rows' "View" in January.
+### Calendar files and hearing video (2026-12-03, live; notes/hearing-video-survey.md)
+- **The owner:** once it's live, click one Alaska "Video ↗" link (a bill's History, e.g. SB124 of 2025-26) and say whether
+  the meeting page plays the video: akleg.gov answers our checks with a Cloudflare challenge, so only a person can tell.
+- After the first GitHub runs: each new reader's LOOK count ("hearing videos for ... bills": Congress, Louisiana,
+  Maryland, the Minnesota Senate, New Jersey, DC, Massachusetts, Wyoming, Nebraska, North Dakota), and Kansas's and
+  Maryland's "Livestream" on upcoming meetings in January; Nevada's upcoming rows' "View" then too.
+- Next: South Dakota's SDPB audio; the maybe list in the survey (Texas, California, Florida, Iowa ...).
 
 ### In progress elsewhere (2026-12-02 evening: don't touch their files)
 - Seating the legislators elected in November in Idaho, Hawaii, Maine, Oklahoma, Tennessee and Alabama (the table is in

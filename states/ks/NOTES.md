@@ -162,3 +162,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 - HCR 5004 of 2025, approved by the voters in November 2026, showed "Died in committee": its companion SCR 1608's
   end-of-session line was the paired record's latest step. states/twins.py's `left_behind()` drops it (and a companion's
   steps after the lead's last day) once the lead has passed both houses.
+
+**Hearing video (2026-12-03; notes/hearing-video-survey.md):** the hearings API's `streaming` (the room's live Sliq page): "Livestream" only, no archive; the room from its location.

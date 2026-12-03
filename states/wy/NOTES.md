@@ -71,3 +71,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
     SF 40 of 2024 ("or employee"), HB 206 / SF 125 of 2024, HB 215 / SF 184 of 2025 ("or by"), HB 289 / SF 89 of 2025
     (effective 2026 or 2025), HB 94 / SF 108 of 2026; and three ARPA bills of 2024 with one Senate file (HB 217 is SF 132's
     copy; HB 118 and HB 191 differ). 2023's possible twins are read on GitHub's runs.
+
+**Hearing video (2026-12-03; notes/hearing-video-survey.md):** the calendar API's meetingMedias "Video Stream" (YouTube live, then the recording): upcoming meetings' "Livestream", past ones kept in videos.json.

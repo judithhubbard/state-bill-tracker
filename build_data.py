@@ -3433,7 +3433,8 @@ def compute(prev=None):
         if session == current and hasattr(C, "agendas"):
             agendas = C.agendas(session)
         # Recordings of past committee hearings, where the legislature's own record names each one's video (a converter's
-        # videos(): {bill: [["2025-04-09", "Senate Judiciary", "https://..."], ...]}; notes/hearing-video-survey.md).
+        # videos(): {bill: [["2025-04-09", "Senate Judiciary", "https://..."(, "audio" for a sound recording)], ...]};
+        # notes/hearing-video-survey.md).
         try:
             video_of = (C.videos(session) or {}) if hasattr(C, "videos") else {}
         except Exception as e:
@@ -3443,8 +3444,8 @@ def compute(prev=None):
         def videos_of(r):
             seen = []
             for v in r["vers"]:
-                for d, c, u in video_of.get(re.sub(r"(?<=\d)[A-Z]$", "", v["p"]), []):
-                    x = [d.replace("-", ""), c, u]
+                for d, c, u, *audio in video_of.get(re.sub(r"(?<=\d)[A-Z]$", "", v["p"]), []):
+                    x = [d.replace("-", ""), c, u] + (["audio"] if audio[:1] == ["audio"] else [])
                     if x not in seen:
                         seen.append(x)
             return sorted(seen)
@@ -3718,7 +3719,8 @@ def compute(prev=None):
             # The session's facts the watchlist's deadline rules read (lists_pages/watchrules.js), for /your-bills/:
             # {c: current, u: upcoming, e: scheduled last days by year, v: the last floor vote, t: past sessions' last votes}
             # (and "s", the profile's file: finish()).
-            core["facts"] = {"c": session >= current, "u": session > current, "e": data.get("sessionEnd") or {},
+            # ("z": the state's time zone, for /your-bills/'s calendar file: lists_pages/watchrules.js's CalFile.)
+            core["facts"] = {"c": session >= current, "u": session > current, "e": data.get("sessionEnd") or {}, "z": P.TIMEZONE,
                              "v": data.get("lastVote") or "", "m": data.get("lastComm") or "", "t": [t["lastVote"] for t in (data.get("insights") or {}).get("sessionTiming", (data.get("insights") or {}).get("timing")) or [] if t.get("lastVote")]}
             core["labels"] = label_inputs(session, recs, hist[session])
             core["issues"] = issue_inputs(session, recs, texts, {**other_party, **party_of})

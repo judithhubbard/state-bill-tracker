@@ -834,6 +834,37 @@ def earlier(session, b):
     return out
 
 
+def videos(session):
+    """Recordings of the bill's hearings and floor debates (fetch.py's videos(), <year>/videos.json from each bill's video
+    list, from the 109th Legislature on): bill -> [["2026-03-10", "Legislature Judiciary", "https://video.legislature.ne.gov/..."],
+    ["2026-03-25", "Legislature floor", ...]]. A committee's card reads "Judiciary Committee - Room 1525"; a floor
+    session's "Legislative Morning Session": a whole session's video, kept only when the day has one session with the bill
+    (in two, which has the debate isn't said)."""
+    try:
+        data = json.load(open(os.path.join(P.DATA, str(session), "videos.json")))
+    except (OSError, ValueError):
+        return {}
+    today = date.today().isoformat()
+    out = {}
+    for k, cards in data.items():
+        floor = [c for c in cards if re.match(r"Legislative .*Session$", c[1])]
+        rows = []
+        for d, words, u in cards:
+            if d >= today:
+                continue
+            if re.match(r"Legislative .*Session$", words):
+                if sum(1 for c in floor if c[0] == d) == 1:
+                    rows.append([d, "Legislature floor", u])
+                continue
+            name = re.sub(r"\s+-\s+Room\b.*$", "", words)
+            name = re.sub(r"\s+Committee$", "", name).strip()
+            if name:
+                rows.append([d, f"Legislature {name}", u])
+        if rows:
+            out[k] = sorted(rows)
+    return out
+
+
 def parties(session, recs):
     """Nebraska's senators are elected without party labels and no official page lists a party: none."""
     return {}

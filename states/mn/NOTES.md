@@ -198,3 +198,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   nothing. Check in January 2027 against a filled page. The Senate's schedule API (read for committee agendas) also lists
   floor sessions with their bills, but in a field it marks "DO NOT USE webcast_description values ... restricted to
   media department webcast-schedule usage": not read.
+
+**Hearing video (2026-12-03; notes/hearing-video-survey.md):** the Senate schedule API's live_video_link ("Livestream") and YouTube id (recording, kept in videos.json); the House's video is by room only.
