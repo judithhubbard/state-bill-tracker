@@ -131,3 +131,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   titles are the only two alike, 6 in 2024, 4 in 2025, 4 in 2026, and whose statements of purpose ("summary") are the only
   two alike, 13, 7 and 4. Read: different bills on one subject (H 731 / S 1372 of 2024, the Department of Agriculture's
   original appropriation and its trailer, both laws; H 206 / S 1159 of 2025, S 1159 amending H 206), so nothing is paired.
+- **The members elected in 2026 (2026-12-02):** they took office December 1 (Idaho Const. art. III, sec. 3), but
+  /house/membership/ and /senate/membership/ answer 404 on GitHub's runs since mid-November ("H members: unreadable; kept
+  the last copy"; the copy is of 2026-11-16, the 2025-26 members) and 518 from the owner's computer: the pages have
+  probably moved for the new Legislature. Until the members list is read again, the site names the 2025-26 members
+  (notes/todo.md).

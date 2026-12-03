@@ -90,3 +90,11 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   the subject only ("An act to amend Title 21 ... relating to special license plates": 7 bills of 2023-24, all laws), and
   every same-long-title House/Senate pair read (19 of 2023-24, 13 of 2025-26) was two different bills (HB 352 / SB 98 of
   2025-26, two years' LLC Act amendments; HB 109 / SB 86 of 2023, two rules-of-the-road laws). Nothing to pair.
+- **The members sitting today (2026-12-02):** the 154th General Assembly's members took office the day after the
+  November 3, 2026 election (balance.py's TAKE_OFFICE_EARLY), and fetch.py already reads its member list (data/de/2027/
+  members.json, no bills yet). contacts.py's `members_only()` writes it as contacts_2027.json (seats by district: no
+  roll calls yet, and new members have no short name), which build_data.py's `seated()` makes the current members on
+  the 153rd's page; the 153rd's bills keep contacts_2025.json. Member pages that show the new Assembly's empty fields
+  take the same member's details from the last contacts (none had any). Read 2026-12-02: House 30 D, 11 R; Senate 15 D,
+  6 R (as reported); 53 of 62 with email (9 with none on their pages yet: Mara Gorman, Shay Frisby and 5 more new
+  members, and John Atkins, Jeffrey Spiegelman); 14 pages for members who left. No committees until the 154th names them.

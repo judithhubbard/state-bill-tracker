@@ -4,11 +4,23 @@ One list of open work. Dated chores for January 2027 are in the january-2027-che
 in docs/hosting.md's launch checklist.
 
 ## Open now (updated 2026-12-02; newest first; finished items move to "Done recently" below)
-- **North Dakota's sitting legislators (2026-12-02).** Terms ended 2026-11-30 and 27 members of the 69th assembly left
-  (contacts.py marks them `left`; states/nd/NOTES.md); their seats' new members (sitting since December 1) are listed
-  on ndlegis.gov's /assembly/70-2027/regular/members/house and /senate pages, not yet in the API. "Find your
-  legislators" still names the 69th assembly's members until the 70th's contacts are read (from those pages, or
-  the API once it lists the 70th assembly).
+- **Legislators elected in November 2026 who already sit (2026-12-02; the table is in notes/sessions-2027.md).**
+  Done: build_data.py's `seated()` (a later session's contacts once its members take office: balance.py's
+  TAKE_OFFICE_EARLY, 16 states), pages for members who left, ND (the 70th's members list), DE, IN, SC (2027 contacts),
+  FL and NV (their contacts_2027.json now used), PA (its feeds already list today's members). After the next GitHub
+  run, check each state's live "Find your legislators" and party line (ND 41-6 / 80-14, DE, IN, SC, FL, NV). Still the
+  outgoing members:
+  - Idaho: /house/membership/ and /senate/membership/ answer 404 on GitHub since mid-November (518 from here): find
+    where the new Legislature's members list moved (a test run on GitHub) and point fetch.py's members() there.
+  - Hawaii: Open States' people file not updated; the PAR's 2027 "Room, Phone, Email" directory (lrb.hawaii.gov, Nov
+    2026) has the 34th Legislature's names, emails and phones but no districts or parties: add those from the Office of
+    Elections' 2026 results, or wait for Open States.
+  - Maine (sworn in Dec 2), Oklahoma (Nov 18), Tennessee (Nov 3): Open States and LegiScan still list the outgoing
+    members; Tennessee's own sites are robots-barred, oksenate.gov sends a challenge (okhouse.gov unchecked), Maine's
+    member lists (legislature.maine.gov, LawMakerWeb barred) unchecked. Check weekly whether Open States has switched.
+  - Alabama (Nov 4): waits for the alaleg.gov access request (its member list is the same API).
+  - West Virginia and New Hampshire switch by themselves when their rosters / legislators file list the new members
+    (WV read daily now); California on December 7 when the houses' sites do: confirm each.
 - **The plan, in order (the owner, 2026-12-01).** Built from the coverage chart (claude.ai/artifact/2zaBRMjgXLDch13k6ghsWR,
   remeasured 2026-12-01) but weighted by how many people a gap affects (population), how much it matters during a session,
   when it matters, and whether it can be done well; not every chart cell is equal. Visitor counts were too thin to use

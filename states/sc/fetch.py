@@ -1013,6 +1013,14 @@ def veto_letters(found, state, minutes=8):
 # The run
 
 
+def seated(session):
+    """Whether a General Assembly's members hold their seats: from the Monday after the general election before its
+    first year (S.C. Const. art. III, sec. 10; balance.py's TAKE_OFFICE_EARLY)."""
+    nov1 = date(first_year(session) - 1, 11, 1)
+    election = nov1 + timedelta(days=(7 - nov1.weekday()) % 7 + 1)
+    return TODAY >= election + timedelta(days=6)
+
+
 def begun(session):
     """Whether a session has convened (the second Tuesday of January of its first year). The next one appears with its
     prefiled bills in November and December: read when it's there, it never holds South Carolina off the site."""
@@ -1047,7 +1055,7 @@ def main():
         with open(MARKER, "w") as f:
             f.write("running\n")
     state = load(STATE, {}) or {}
-    refused, found = False, []
+    refused, found, sitting = False, [], []
     try:
         found = sessions(state)
         for i, session in enumerate(found):  # the newest first
@@ -1065,6 +1073,16 @@ def main():
             if due:
                 read_bills(session, folder, state)
             if waiting and not os.path.exists(os.path.join(folder, "bills.json")):
+                # No bills prefiled yet, but its members may already sit: the House's terms begin the Monday after the
+                # general election (S.C. Const. art. III, sec. 10; the Senate's when it's elected too), so the 127th's
+                # members hold the seats from November 9, 2026, while the 126th's bills are still the main page's. Its
+                # member lists go in its folder (members_H.json, members_S.json, without bills.json, so it isn't a
+                # session to convert); contacts.py writes them as contacts_2027.json, which build_data.py's seated() uses.
+                if seated(session):
+                    os.makedirs(folder, exist_ok=True)
+                    read_member_lists(session, folder, state, False)
+                    if any(os.path.exists(os.path.join(folder, f"members_{h}.json")) for h in "HS"):
+                        sitting.append(session)
                 save(state, STATE)
                 continue  # no bills prefiled yet: nothing else of it to read
             if due:
@@ -1091,7 +1109,7 @@ def main():
                     updates.run(session, os.path.join(DATA, str(first_year(session))))
                 except Exception as e:  # never holds South Carolina back
                     print(f"legislative update: failed ({type(e).__name__}: {e})", flush=True)
-        read_member_pages(have, state)
+        read_member_pages(sitting + have, state)
         save(state, STATE)
         if not ONLY:
             read_committees(state)

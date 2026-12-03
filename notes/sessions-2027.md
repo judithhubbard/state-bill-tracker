@@ -94,3 +94,21 @@ notice, the calendar and the 120 days all count from it (the `dated` 2027 entry 
 the profile's opening day is the organizational day (the second Monday, when members are sworn in; floor sessions begin
 the Tuesday after Martin Luther King Jr. Day), and its end, opens + 165, gave 2025's actual last day exactly (January 13 +
 165 = June 27, 2025). Nevada: days 103 and 110 entered (NELIS's 2025 calendar: May 16 and May 23, counting February 3 as day 1). South Dakota: `vetoDays` (2027: March 31, read in the adopted calendar "2027 B"; March 29 is Easter Monday). Alabama's estimate is still open.
+
+## When the members elected November 3, 2026 take office (checked 2026-12-02)
+
+balance.py's TAKE_OFFICE_EARLY holds these; build_data.py's `seated()` names a later session's members (its
+contacts_<year>.json) as the legislators in office from that day, while the earlier session's bills are still the main
+page's (Find your legislators, legislators' pages, contact rows, the party line). Everyone else takes office in January,
+when the new session's contacts become the current page's anyway (Congress January 3).
+
+| When | States | Source | Status on 2026-12-02 |
+|---|---|---|---|
+| Election day (Nov 3) | FL, HI, TN | Fla. Const. art. III sec. 15(d); Haw. Const. art. III sec. 4; Tenn. Const. art. II sec. 3 | FL: contacts_2027.json (new members) now used. HI, TN: still the outgoing members (Open States not updated; HI's 2027 PAR directory has names, emails, phones but no districts; TN's sites robots-barred) |
+| Day after (Nov 4) | AL, DE, IN, NV | Ala. Const. sec. 46; Ballotpedia (DE); Ind. Const. art. 4 sec. 3; NV notes | DE, IN: new (contacts_2027.json). NV: contacts_2027.json now used. AL: outgoing (its API moved to alaleg.gov, 403; request sent 2026-12-02) |
+| Monday after (Nov 9) | SC (House) | S.C. Const. art. III sec. 10 | new (contacts_2027.json from the 127th's lists) |
+| 15th day after (Nov 18) | OK | Okla. statutes; Ballotpedia | outgoing (Open States not updated; oksenate.gov challenge) |
+| December 1 | ID, ND, PA, WV | Idaho Const. art. III sec. 3; N.D. Const. art. IV sec. 7; Pa. Const. art. II sec. 2; W. Va. Const. art. VI sec. 3 | ND: new (the 70th's members list). PA: new already (its feeds switched; contacts_2025.json is today's members). WV: rosters not switched yet (read daily). ID: membership pages 404 on GitHub (moved?) |
+| First Wednesday of December (Dec 2) | ME, NH | Me. Const. art. IV; N.H. Const. pt. II art. 3 | ME: outgoing (LegiScan and Open States not updated). NH: the General Court's 2027 file not switched yet (switches by itself) |
+| First Monday of December (Dec 7) | CA | Cal. Const. art. IV sec. 2 | contacts_2025.json is refreshed daily from the houses' sites: switches when they do |
+| January | all others; Congress Jan 3 | | the new session's contacts, as each session opens |

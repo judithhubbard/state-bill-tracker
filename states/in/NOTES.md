@@ -87,3 +87,9 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   from the owner's computer, 25 requests), against the bills' actions in that chamber: House 3rd reading etc. 91% that
   day, Senate 83% (97% that day or the next); 2nd reading House 88%, Senate 76% (80%); all 84% (90%). The posting time of
   the First edition isn't in the API (likely the evening before; check in January 2027).
+- **The members sitting today (2026-12-02):** Indiana's legislators take office the day after the general election (Ind.
+  Const. art. 4, sec. 3). The API already lists the 2027 members (data/in/2027/legislators.json: House 46 D, 54 R; Senate
+  15 D, 35 R; 36 new), so states.json's run now also writes `contacts.py 2027`, which build_data.py's `seated()` makes the
+  current members on the 2026 page (2026's bills keep contacts_2026.json). Emails come from Open States, which still lists
+  the outgoing members on 2026-12-02: 113 of 150 have one until it catches up; phones are the caucuses' lines. No
+  committees until the API names 2027's. 36 pages for members who left.
