@@ -134,3 +134,17 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   `budget()`: each year's first House and Senate passage of a General Appropriation bill, and the enacted one's day
   presented to the governor, keyDates[4], since the concurrence isn't in the passage lists). Not done: the fiscal notes
   themselves (palegis.us publishes them by printer's number; reading them would say which bills cost money).
+- **The session's own members after the election (2026-12-03).** From December 1, 2026 the member feeds list the
+  members-elect, and contacts.py rewrote contacts_2025.json with them, so 2025-26's roll calls lost the seats of the
+  members who left (12.4% of named votes untied: David Maloney, John Lawrence, Stephenie Scialabba ...), against the
+  site's rule that a session's own file ties its votes to its members (build_data.py's seated()). Now, once the next
+  session's members are in office (`balance.in_office_from("pa", session + 2)`, December 1), `main()` writes the feeds'
+  list as contacts_<session + 2>.json (today's members, through seated()) and keeps contacts_<session>.json with the
+  members who left put back in their seats, marked "left": "2026-11-30" (`departed()`: who they were from the session's
+  roll calls, member id and "Rep. David Maloney"; seat and party from the bill history's sponsors; a seat whose holder
+  sat in that house that session keeps them, and Rep. Tom Jones, Senator for 36 from December, is House 98 there). 29
+  put back; 2025-26's untied share 12.4% -> 1.9%, all members who left mid-session (Torren Ecker, Seth Grove, Louis
+  Schmitt). No contact details for them (test/data_check.py's contact coverage leaves out members marked "left").
+  The other states that took office early were checked the same day: their session files still hold the outgoing
+  members (NH, WV, IN, TN, SC, OK, AL, ID, ME write the members-elect to contacts_2027.json); their few untied
+  late names are members who left mid-session.

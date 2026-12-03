@@ -506,7 +506,9 @@ def check(state):
         # A veto read as overridden: KY's SB 70 of 2026 was vetoed after the session and "delivered to Secretary of State"
         # with no chapter, a line laws over a veto also carry. A law with a veto date should show the override.
         ovr = re.compile(r"overrid|over (?:the )?(?:governor'?s? )?veto|notwithstanding|not sustained", re.I)
-        unover = [r["nums"][0] for r in recs if r["stage"] == 5 and r["keyDates"][6] and not any(ovr.search(t) for v in r["vers"] for _, t in v["actions"])]
+        # (Not a law signed the day of its veto: a line-item veto, WY's HB 195 and SF 96 of 2023, "VETOED" then "SIGNED".)
+        unover = [r["nums"][0] for r in recs if r["stage"] == 5 and r["keyDates"][6] and r["keyDates"][6] != r["keyDates"][5]
+                  and not any(ovr.search(t) for v in r["vers"] for _, t in v["actions"])]
         if unover:
             say(state, "LOOK", f"{s}: {len(unover)} laws vetoed with no override in their history (a veto read as overridden?), e.g. {unover[:4]}")
         # The governor's action with no date of its own: MD's bill list has none, and its laws and vetoes were shown on the
@@ -638,8 +640,18 @@ def check(state):
         if s + years - 1 < _dt.date.today().year:
             before = [r["nums"][0] for r in recs if all(str(d)[:4].isdigit() and int(str(d)[:4]) < s for v in r["vers"] for d, _ in v["actions"] if d)
                       and any(d for v in r["vers"] for d, _ in v["actions"])]
-            if before:
-                say(state, "LOOK", f"{s}: {len(before)} bills whose whole history comes before the session (left over from an earlier one?), e.g. {before[:4]}")
+            # Expected (2026-12-03): bills prefiled in the six months before the session (the first line says so) and never
+            # introduced, or withdrawn
+            # before it (MO's, TN SB 6 of 2023, GA HB 2 and HB 10 of 2023, SC 2023's 500 prefiled and referred in
+            # December 2022), and bills carried over from the year before (VA's "Continued to 2025", NH's "Retained in
+            # Committee": NH HB 333 of 2024, whose official docket ends with the committee's report of November 2023).
+            hist = {r["nums"][0]: [(str(d), t) for v in r["vers"] for d, t in v["actions"] if d] for r in recs}
+            carried_over = re.compile(r"Continued to|Retained in Committee|Rereferred to Committee|Carried over", re.I)
+            expected = [n for n in before if any(carried_over.search(t) for _, t in hist[n])
+                        or min(hist[n])[0] >= f"{s - 1}-07-01" and re.search(r"prefile|filed for introduction", min(hist[n])[1], re.I)]
+            odd = [n for n in before if n not in expected]
+            if odd:
+                say(state, "LOOK", f"{s}: {len(odd)} bills whose whole history comes before the session (left over from an earlier one?), e.g. {odd[:4]}")
         after = [r["nums"][0] for r in recs for v in r["vers"] for i, (d, t) in enumerate(v["actions"])
                  if t == "DELIVERED TO GOVERNOR" and any(d2 == d and re.match(r"PASSED|PLACED ON FLOOR|REFERRED", t2) for d2, t2 in v["actions"][i + 1:])]
         if after:
@@ -793,13 +805,14 @@ def check(state):
                     ", ".join(f"{h} {100 * x:.0f}% of {n}" for h, (x, n) in split_named.items()))
         # Roll calls filed under the wrong bill: KS's roll-call records name their bill, and two 2026 Senate line-item override
         # votes on the budget (HB 2513) say HB 2315, a bill that never left committee. Floor votes on a bill that never
-        # left committee. (Only a LOOK: WY's budget sessions vote on introducing a bill, two-thirds needed, and the bills that
-        # fail never reach a committee.)
+        # left committee. (Only a LOOK. WY's budget sessions vote on introducing a bill, two-thirds needed, and the bills that
+        # fail never reach a committee; those votes, "vote to introduce it", don't count: HB 18 of 2024, HB 15 of 2026.)
         # A bill that reached the floor and was then sent back (MI HB 4195 of 2025: failed 39-64, then referred to a
         # committee; NH HB 565 of 2023: "Ought to Pass with Amendment ... RC 184-179", then sent to Finance) isn't one.
         floor = re.compile(r"^(?:PLACED ON FLOOR|FAILED|ADVANCED TO (?:SECOND|THIRD) READING|Ought to Pass)", re.I)
         stray = [r["nums"][0] for r in recs if r["stage"] == 0 and r["commFate"] == "none" and not r["passedS"] and not r["passedA"]
-                 and any(v[1] == "F" for v in r["votes"]) and not any(floor.match(t) for v in r["vers"] for _, t in v["actions"])]
+                 and any(v[1] == "F" and not re.search(r"introduc", v[2] or "", re.I) for v in r["votes"])
+                 and not any(floor.match(t) for v in r["vers"] for _, t in v["actions"])]
         if stray:
             say(state, "LOOK",
                 f"{s}: {len(stray)} bills that never left committee have floor votes (filed under the wrong bill?), e.g. {stray[:4]}")
@@ -956,8 +969,14 @@ def check(state):
                                v[3] >= (date.fromisoformat(lastday[v[0]]) - timedelta(days=120)).isoformat()
                                for m, _ in v[6] if isinstance(m, str) and "?" in m)
     if late:
+        # (From November of an election year the member lists name the members-elect: members who lost or retired stop
+        # being seats: PA's David Maloney (House 130, now Melissa Brewer's), 2026-12-03. Expected then; not before. Virginia,
+        # New Jersey, Mississippi and Louisiana elect their legislatures in odd years.)
+        last = cur + getattr(P, "YEARS", 2) - 1
+        after = date.today() >= date(last, 11, 1) and last % 2 == (1 if state in ("va", "nj", "ms", "la") else 0)
         say(state, "LOOK", f"{cur}: {len(late)} names voting in the last four months of roll calls aren't tied to a seat "
-                           f"(a member list's district wrong?), e.g. {late.most_common(3)}")
+                           + ("(after the election: members who left are expected, a wrong district isn't)" if after
+                              else "(a member list's district wrong?)") + f", e.g. {late.most_common(3)}")
 
     # "What it does" says where it's from, as a sentence: "From the Legislative Reference Bureau's synopsis."
     for path in sorted(glob.glob(os.path.join(P.DATA, "texts_*.json")))[-1:]:
@@ -1086,7 +1105,8 @@ def check(state):
     for path in sorted({os.path.join(P.DATA, f"contacts_{cur}.json")} | set(sorted(glob.glob(os.path.join(P.DATA, "contacts_*.json")))[-1:])):
         if not os.path.exists(path):
             continue
-        people = list(json.load(open(path))["people"].values())
+        # (Not members marked "left": their contact details went with them, ND's and PA's at a term's end.)
+        people = [p for p in json.load(open(path))["people"].values() if not p.get("left")]
         have = {"email or form": sum(1 for p in people if p.get("email") or p.get("form")),
                 "phone": sum(1 for p in people if p.get("phone")), "page": sum(1 for p in people if p.get("url"))}
         # Emails that aren't addresses: a source's typo ("sensayama@capitol.hawaii,gov" in Hawaii's directory, "SL
@@ -1258,7 +1278,8 @@ def check(state):
                    f" {len(only)} meetings that name no bills" if only else ""))
 
     # Recordings of past hearings (a converter's videos(), 2026-12-03: "Video" in a bill's history): every bill named a
-    # record's number, each entry ["YYYY-MM-DD", "House Committee", "https://..."], none in the future. LOOK at the count.
+    # record's number, each entry ["YYYY-MM-DD", "House Committee", "https://..."], none in the future (a committee may be
+    # "Special Joint Committee on Initiative Petitions", MA). LOOK at the count.
     if hasattr(C, "videos") and loaded:
         for s in sorted(loaded):
             try:
@@ -1272,7 +1293,7 @@ def check(state):
             bad = [(k, e) for k, es in vid.items() for e in es
                    if not (isinstance(e, (list, tuple)) and (len(e) == 3 or (len(e) == 4 and e[3] == "audio"))
                            and re.fullmatch(r"\d{4}-\d\d-\d\d", e[0] or "") and e[0] <= today
-                           and re.match(r"(?:House|Senate|Assembly|Joint|Legislative|Legislature|Unicameral|Council) \S", e[1] or "")
+                           and re.match(r"(?:(?:Special|Select) )?(?:House|Senate|Assembly|Joint|Legislative|Legislature|Unicameral|Council) \S", e[1] or "")
                            and re.match(r"https?://\S+$", e[2] or ""))]
             if stray:
                 say(state, "FAIL" if len(stray) > max(2, len(vid) // 50) else "LOOK",

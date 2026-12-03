@@ -174,3 +174,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   longer apply) have a name, seat and party only. build_data.py's seated() makes that file today's members from
   December 1. Once the rosters list the new members, the file written from the results is removed (`RESULTS_SOURCE`)
   and every year's contacts are the roster's again, by themselves.
+- **A mistyped year in a history (2026-12-03).** SB 746 of 2023's page has "S To Finance 03/01/03" between rows dated
+  03/01/23, so its whole history sat in 2003 (the data check's "bills whose whole history comes before the session").
+  `parse()` gives a row dated more than a year from its session the session's year (the governor's lines have their
+  own rule, `gov_date()`).
