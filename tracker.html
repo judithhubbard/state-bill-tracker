@@ -131,6 +131,13 @@ html.embed body { padding: 0; background: var(--sheet); }
 /* A follow-up (?actions=b, taGroups()'s "fu"): what happened since you acted, on a soft gold ground, first; "Draft ›",
    "Done" and "Not now" on its right (under it on a phone). */
 .ta2-fu { margin: 4px 0 16px; }
+/* "I did this" under "Draft ›", its choice of how, and "Noted ... Undo" (?actions=b); "Did you send it?" in a gold box. */
+.ta2-btns { display: grid; justify-items: center; gap: 6px; }
+.ta-didit { font-size: 13.5px; }
+.ta-how { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 10px 0 2px; font-size: 14px; }
+.ta-how > span { font-weight: 600; margin-right: 4px; }
+.ta-noted { margin: 8px 0 0; font-size: 14px; font-weight: 600; color: var(--st-5-ink); }
+.ta-did.loud { background: var(--gold-soft); border: 1px solid var(--gold); border-radius: 8px; padding: 10px 12px; margin-top: 10px; }
 .ta2-fu .ta2-row.fu, .ta2-fu .ta2-row.fu:last-child { background: var(--gold-soft); border: 1px solid var(--gold); border-radius: 8px; padding: 10px 12px; }
 .ta2-row.fu .ta2-w .w { font-weight: 600; }
 .ta2-row.fu .ta2-w .d { color: var(--ink); font-weight: 700; }
@@ -4972,7 +4979,19 @@ function taGroups(b, stance) {
     const [thank, thankWhen] = fuThank(b, f, ps, gov, stance === "oppose");
     return [{ ...base, kind: "thanks", gov, desc: "Say thank you?", thank, thankWhen }, ...out];
   }
-  const next = f.glad ? null : out.find((g) => (g.people?.length || g.gov) && !["thanks", "note", "where", "testify"].includes(g.kind));
+  // (A bill that died: the sponsor's row asking to reintroduce it, when there is one, before anyone else's.)
+  const asking = (g) => (g.people?.length || g.gov) && !["thanks", "note", "where", "testify"].includes(g.kind);
+  const reintro = f.ended && !f.glad ? out.find((g) => asking(g) && /reintroduce/i.test(g.desc || "")) : null;
+  if (reintro) return [{ ...base, kind: "fu", desc: `Next: ${reintro.desc.charAt(0).toLowerCase() + reintro.desc.slice(1)}`, next: reintro.k }, ...out];
+  const next = f.glad ? null : out.find(asking);
+  // (A bill the person wanted that died, with nobody asked anything now: its sponsor, still a member, asked to bring it back
+  // next session, drafted here.)
+  const sp = !f.glad && !next && f.ended && stance !== "oppose" && b.sponsors[0] ? LEGS.find((L) => lastName(L.name) === lastName(b.sponsors[0]) && (L.name === b.sponsors[0] || b.vers[0]?.p?.[0] === L.house)) : null;
+  const spP = sp && fuPeople({ ps: [[sp.house, sp.name]] })[0];
+  if (spP && (spP.info.email || spP.info.form || spP.info.url)) {
+    return [{ ...base, kind: "ask", people: [spP], ask: "bring it back next session", subject: `${b.nums[0]}: please bring it back next session`,
+      desc: `Ask the sponsor, ${nameRef(sp.name, sp.house)}, to bring it back next session?` }, ...out];
+  }
   return [{ ...base, kind: "fu", desc: next ? `Next: ${next.label.charAt(0).toLowerCase() + next.label.slice(1)}.` : "", next: next?.k || "" }, ...out];
 }
 // A bill that moved, or stopped, after the newest action logged on it (WatchRows.follow(): its latest news, as the status
@@ -4982,7 +5001,7 @@ function fuOf(b) {
   const e = logOf(b)[0];
   if (!e) return null;
   const ev = BillFacts.newsDay(b.vers.flatMap((v) => v.actions), ROUTINE);
-  return WatchRows.follow(e, ev, ev ? BF.latestNews(b, ROUTINE) : "", chosenStance(b) || "support", WatchRows.seenOf(STATE.code)[billKey(b)]);
+  return WatchRows.follow(e, ev, ev ? BF.latestNews(b, ROUTINE) : "", chosenStance(b) || "support", WatchRows.seenOf(STATE.code)[billKey(b)], statusLabel(b));
 }
 // The people a log entry names: as saved with it (ps: [[house, name]], since 2026-12-03), else the members whose title and
 // last name it has ("Sens. Amato and Schepisi").
@@ -5434,6 +5453,21 @@ function taWrote(b) {
   const e = logOf(b).find((x) => x.how === "Email");
   return e ? `✓ You wrote to ${e.who} · ${new Date(`${e.d}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : "";
 }
+// After a draft is sent or copied: "Did you send it? Yes, note it" (?actions=b: in a gold box, so it isn't missed).
+const taDidAsk = (b) => `<p class="ta-did${WatchRows.ACT_ON ? " loud" : ""}"><b>Did you send it?</b> <button type="button" class="act-btn primary small" data-ta-yes="${b.idx}">Yes, note it</button> <button type="button" class="act-btn small" data-ta-no="${b.idx}">Not yet</button></p>`;
+// Whom a row's action went to, as the log says it, and the people (for a later thank-you).
+const taWho = (g, all) => { const ps = all && g.extra ? [...g.people, ...g.extra] : g.people; return { ps, who: g.gov ? EXEC.the : g.kind === "testify" ? (g.cw || "the committee") : titledList(ps) }; };
+// "I did this" opened (TA_STATE's did): how; then, once logged (noted: {k, id, how, who}), "Noted: Emailed Sen. X today ·
+// Undo".
+const TA_HOWS = [["Email", "Emailed"], ["Phone call", "Called"], ["Meeting", "Met"], ["Other", "Other"]];
+function taDidBox(b, g, st) {
+  if (st.noted?.k === g.k) {
+    const verb = { Email: "Emailed", "Phone call": "Called", Meeting: "Met with" }[st.noted.how] || "Contacted";
+    return `<p class="ta-noted">✓ Noted: ${esc(verb)} ${esc(st.noted.who)} today <span class="wlsep">·</span> <button type="button" class="linkish" data-ta-undo="${st.noted.id}" data-idx="${b.idx}">Undo</button></p>`;
+  }
+  if (st.did !== g.k) return "";
+  return `<div class="ta-how"><span>What did you do?</span>${TA_HOWS.map(([v, l]) => `<button type="button" class="act-btn small" data-ta-how="${v}" data-ta-k="${esc(g.k)}" data-idx="${b.idx}">${l}</button>`).join("")}<button type="button" class="linkish" data-ta-did="${esc(g.k)}" data-idx="${b.idx}">Cancel</button></div>`;
+}
 // The follow-up on a watchlist row (watchrows.js's wroteOf(), as /your-bills/' rows say it: onelist.js's wrote()).
 const fuLine = (b) => { const f = fuOf(b); return f ? { text: `${f.line}${f.glad ? " Say thank you?" : ""}`, fu: true } : ""; };
 // Whom to write to (2026-11-25, the owner's layout B): one row per person, each with "Draft ›", which opens the drafted
@@ -5459,7 +5493,10 @@ function taList(b, stance) {
     const fuBtns = g.fu ? `<button type="button" class="act-btn" data-fu-done="${b.idx}">Done</button><button type="button" class="linkish" data-fu-later="${b.idx}">Not now</button>` : "";
     if (g.fu && g.kind === "fu") return `<li class="ta2-row fu"><div class="ta2-head"><div class="ta2-w"><span class="w">${esc(g.label)}</span>${g.desc ? `<span class="d">${esc(g.desc)}</span>` : ""}</div><span class="fu-btns">${g.next ? `<button type="button" class="act-btn primary ta2-go" data-ta-write="${esc(g.next)}" data-idx="${b.idx}">Draft ›</button>` : ""}${fuBtns}</span></div></li>`;
     const on = st.m === g.k, thx = g.kind === "thanks" && !g.fu;
-    const btn = `${g.fu ? '<span class="fu-btns">' : ""}<button type="button" class="act-btn ${on || thx ? "" : "primary "}ta2-go" data-ta-write="${esc(g.k)}" data-idx="${b.idx}" aria-expanded="${on}">${on ? "Hide draft" : thx ? "Thank ›" : "Draft ›"}</button>${g.fu ? `${fuBtns}</span>` : ""}`;
+    // "I did this" under "Draft ›" (?actions=b): one tap, then how (Emailed, Called, Met, Other), logged for today with whom
+    // and the bill; "Noted ... Undo" after (taDidBox()).
+    const did = WatchRows.ACT_ON && !g.fu ? `<button type="button" class="linkish ta-didit" data-ta-did="${esc(g.k)}" data-idx="${b.idx}" aria-expanded="${st.did === g.k}">I did this</button>` : "";
+    const btn = `${g.fu ? '<span class="fu-btns">' : did ? '<span class="ta2-btns">' : ""}<button type="button" class="act-btn ${on || thx ? "" : "primary "}ta2-go" data-ta-write="${esc(g.k)}" data-idx="${b.idx}" aria-expanded="${on}">${on ? "Hide draft" : thx ? "Thank ›" : "Draft ›"}</button>${g.fu ? `${fuBtns}</span>` : did ? `${did}</span>` : ""}`;
     let draft = "";
     // No side yet: the draft asks for one first (the same buttons as "Your side"). (A thank-you needs none.)
     if (on && !stance && !g.fu) draft = `<div class="ta2-draft ta2-pick"><p>Are you for it or against it? The message asks for what you want.</p><p class="seg">${["support", "oppose"].map((x) => `<button type="button" data-panelstance="${x}" data-idx="${b.idx}">${x === "support" ? "I support it" : "I oppose it"}</button>`).join("")}</p></div>`;
@@ -5485,14 +5522,14 @@ function taList(b, stance) {
         <label class="ta-lbl" for="tas-${b.idx}">Your name and town</label>
         <input id="tas-${b.idx}" class="ta-fld" data-ta-sign value="${esc(sign)}" placeholder="Your name and town" autocomplete="name">
         <div class="ta-send">${d.to.length ? `<button type="button" class="act-btn primary" data-ta-send="${b.idx}">${name ? `Open in ${esc(name)}` : "Open in your email app"}</button>` : ""}<button type="button" class="act-btn" data-ta-copy="${b.idx}">Copy message</button>${d.to.length ? `<label class="ta-with">Send with <select data-ta-with>${SEND_WITH.map(([v, l]) => `<option value="${v}"${v === (how || "app") ? " selected" : ""}>${esc(l.charAt(0).toUpperCase() + l.slice(1))}</option>`).join("")}</select></label>` : ""}</div>
-        ${st.asked === g.k ? `<p class="ta-did"><b>Did you send it?</b> <button type="button" class="act-btn primary small" data-ta-yes="${b.idx}">Yes, note it</button> <button type="button" class="act-btn small" data-ta-no="${b.idx}">Not yet</button></p>` : ""}
+        ${st.asked === g.k ? `${taDidAsk(b)}` : ""}
       </div>`;
     }
     // Your own legislators' rows say where they came from can be changed (2026-12-01, the owner: someone who picked the
     // wrong place should see how to fix it where they look at their legislators): "change" opens the same lookup in place.
     const mine = /^(mine|yours)/.test(g.k);
     const change = mine ? ` <button type="button" class="linkish" data-findreps="${b.idx}" data-closed="Not yours? Change where you live">Not yours? Change where you live</button>` : "";
-    return `<li class="ta2-row${g.kind === "testify" ? " ta2-testify" : ""}${g.fu ? " fu" : ""}${on ? " sel" : ""}">${on ? `<span hidden data-ta-pick="${esc(g.k)}"></span>` : ""}<div class="ta2-head"><div class="ta2-w"><span class="w">${g.kind === "testify" && !HEARING_SAID.get(b.idx) ? hearingTerm(esc(g.label)) : esc(g.label)}${g.tip ? TIPI(g.tip) : ""}</span><span class="d">${esc(g.desc)}${change}</span></div>${btn}</div>${mine ? `<div class="ta2-whereslot" data-whereslot="${b.idx}"></div>` : ""}${draft}</li>`;
+    return `<li class="ta2-row${g.kind === "testify" ? " ta2-testify" : ""}${g.fu ? " fu" : ""}${on ? " sel" : ""}">${on ? `<span hidden data-ta-pick="${esc(g.k)}"></span>` : ""}<div class="ta2-head"><div class="ta2-w"><span class="w">${g.kind === "testify" && !HEARING_SAID.get(b.idx) ? hearingTerm(esc(g.label)) : esc(g.label)}${g.tip ? TIPI(g.tip) : ""}</span><span class="d">${esc(g.desc)}${change}</span></div>${btn}</div>${did ? taDidBox(b, g, st) : ""}${mine ? `<div class="ta2-whereslot" data-whereslot="${b.idx}"></div>` : ""}${draft}</li>`;
   };
   // (Thank-yous after the asks, apart and quieter, so they never crowd them.)
   // (The follow-up, ?actions=b, first, on its own.)
@@ -8145,8 +8182,10 @@ function renderWatchView() {
     W_SHARE_OPEN ??= !!mine;
     const yours = STATE.code === "us" ? "Your bills in Congress" : `Your ${esc(stateName())} bills`;
     const kept = mine ? "shared" : "";
+    // (?actions=b: the bills with a follow-up, as /your-bills/ counts them.)
+    const fus = WatchRows.ACT_ON ? here.filter((b) => fuOf(b)).length : 0;
     card.innerHTML = `<div class="wlhead"><h2 class="wlline">${mine ? yours : TERM(yours, "Saved in this browser. Share the list to see it on another device.")}${allLink}</h2>
-      <span class="muted">${[logged ? `${num(logged)} action${logged === 1 ? "" : "s"} logged` : "", kept].filter(Boolean).join(" · ")}${back}</span>
+      <span class="muted">${[logged ? `${num(logged)} action${logged === 1 ? "" : "s"} logged` : "", fus ? `${num(fus)} to follow up on` : "", kept].filter(Boolean).join(" · ")}${back}</span>
       ${canShare ? `<button class="act-btn" type="button" data-wl="share" aria-expanded="${W_SHARE_OPEN}">${W_SHARE_OPEN ? "Hide sharing" : mine ? "Sharing" : shareWords().replace(/^Share /, 'Share<span class="wl-long"> ') + "</span>"}</button>` : ""}</div>
       ${list.length ? "" : `<p>Star ☆ a bill to add it here.</p>`}${carryBox()}
       ${canShare ? `<div class="sharebox"${W_SHARE_OPEN ? "" : " hidden"}>${shareBox(here.length)}</div>` : ""}
@@ -8403,7 +8442,8 @@ function actionList(byIdx) {
     }
   }
   rows.sort((x, y) => y.d.localeCompare(x.d) || y.eid - x.eid);
-  return rows.length ? { html: WatchRows.actionsHtml(rows, { oneState: true }), map, rows } : null;
+  // (None yet: the section says where they come from.)
+  return { html: WatchRows.actionsHtml(rows, { oneState: true }), map, rows };
 }
 // Every action logged on the watched bills, newest first.
 function actionRecord(list) {
@@ -9191,6 +9231,22 @@ function wire() {
       icm.setAttribute("aria-expanded", String(on));
       return;
     }
+    // "I did this" (?actions=b): open or close the choice of how; a choice logs it (today, whom, the bill); Undo takes it out.
+    const dd = e.target.closest("[data-ta-did], [data-ta-how], [data-ta-undo]");
+    if (dd) {
+      const b = BILLS[+dd.dataset.idx], k = billKey(b), st = TA_STATE.get(k) || {};
+      if (dd.dataset.taDid != null) { TA_STATE.set(k, { ...st, did: st.did === dd.dataset.taDid ? null : dd.dataset.taDid, noted: null }); taRedraw(b); return; }
+      if (dd.dataset.taUndo != null) { removeLog(+dd.dataset.taUndo); TA_STATE.set(k, { ...st, noted: null }); redrawWatchButtons(b); return; }
+      const g = taGroups(b, dd.closest(".ta")?.dataset.tastance || null).find((x) => x.k === dd.dataset.taK);
+      if (!g) return;
+      const { ps, who } = taWho(g, st.all), id = Date.now();
+      addLog(b, { id, d: isoToday(), how: dd.dataset.taHow, who, note: "", ...(ps.length && !g.gov ? { ps: ps.map((p) => [p.house, p.name]) } : {}) });
+      TA_STATE.set(k, { ...st, did: null, noted: { k: g.k, id, how: dd.dataset.taHow, who } });
+      countUse(`act/i did this/${dd.dataset.taHow.toLowerCase()}`);
+      step("logged an action");
+      redrawWatchButtons(b);
+      return;
+    }
     // A follow-up answered (?actions=b): "Done" puts it away for good, "Not now" for three days; a newer event shows again.
     const fd = e.target.closest("[data-fu-done], [data-fu-later]");
     if (fd) {
@@ -9237,7 +9293,7 @@ function wire() {
       step("contacted");
       TA_STATE.set(k, { ...st, asked: g.k });
       const li = ts.closest("li");
-      if (li && !li.querySelector(".ta-did")) li.querySelector(".ta2-draft")?.insertAdjacentHTML("beforeend", `<p class="ta-did"><b>Did you send it?</b> <button type="button" class="act-btn primary small" data-ta-yes="${b.idx}">Yes, note it</button> <button type="button" class="act-btn small" data-ta-no="${b.idx}">Not yet</button></p>`);
+      if (li && !li.querySelector(".ta-did")) li.querySelector(".ta2-draft")?.insertAdjacentHTML("beforeend", `${taDidAsk(b)}`);
       return;
     }
     const ty = e.target.closest("[data-ta-yes], [data-ta-no]");
@@ -9249,7 +9305,7 @@ function wire() {
       if (yes && g) {
         const ps = st.all && g.extra ? [...g.people, ...g.extra] : g.people;
         // (Whom it went to, for a later thank-you: ps. A follow-up's thank-you is noted as one, and answers it.)
-        addLog(b, { d: isoToday(), how: "Email", who: g.gov ? EXEC.the : g.kind === "testify" ? (g.cw || "the committee") : titledList(ps), note: g.fu ? "Thank-you" : "",
+        addLog(b, { d: isoToday(), how: "Email", who: g.gov ? EXEC.the : g.kind === "testify" ? (g.cw || "the committee") : titledList(ps), note: g.fu && g.kind === "thanks" ? "Thank-you" : "",
           ...(WatchRows.ACT_ON && ps.length && !g.gov ? { ps: ps.map((p) => [p.house, p.name]) } : {}) });
         if (g.fu) WatchRows.setSeen(STATE.code, k, g.fu.ev);
         countUse("act/noted");

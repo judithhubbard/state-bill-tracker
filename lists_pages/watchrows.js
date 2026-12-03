@@ -230,13 +230,16 @@ const WatchRows = (() => {
   const moveOf = (w) => (DOWN.test(w || "") ? "down" : UP.test(w || "") ? "up" : "");
   // "Approved by committee" -> "it was approved by committee"; "Passed the Senate" -> "it passed the Senate".
   const itDid = (w) => { const s = w.replace(/ \(not advanced\)$/, ""), l = s.charAt(0).toLowerCase() + s.slice(1); return /^(?:Passed|Died|Became|Failed)\b/.test(s) ? `it ${l}` : `it was ${l}`; };
-  function follow(e, ev, words, stance, seen) {
+  // (label: the bill's status words. A bill stopped is said in them, the site's plain words, where they say it ended:
+  // "it died in the Transportation Committee", not Virginia's "it was left in Committee Transportation".)
+  const ENDED = /^(?:Died|Vetoed|Withdrawn|Failed|Defeated|Ended)\b/;
+  function follow(e, ev, words, stance, seen, label) {
     if (!e || !ev || !words || ev <= e.d) return null;
     const m = moveOf(words);
     if (!m) return null;
     if (seen && seen.ev === ev && (!seen.until || seen.until > today())) return null;
-    const glad = (m === "up") !== (stance === "oppose");
-    return { e, ev, words, m, glad, line: `You ${didOf(e, 1)} ${e.who} ${day(e.d)}; ${itDid(words.split(";")[0])} ${day(ev)}.` };
+    const glad = (m === "up") !== (stance === "oppose"), said = m === "down" && ENDED.test(label || "") ? label : words.split(";")[0];
+    return { e, ev, words: said, m, glad, ended: m === "down" && ENDED.test(label || ""), line: `You ${didOf(e, 1)} ${e.who} ${day(e.d)}; ${itDid(said)} ${day(ev)}.` };
   }
   const seenKey = (st) => `abt:${st}:followups`;
   function seenOf(st) { try { const o = JSON.parse(localStorage.getItem(seenKey(st)) || "{}"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
@@ -254,7 +257,8 @@ const WatchRows = (() => {
   const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
   const lc = (s) => s.charAt(0).toLowerCase() + s.slice(1);
   function actionsHtml(all, opt = {}) {
-    if (!all.length) return "";
+    // (None yet: one line saying where they come from.)
+    if (!all.length) return `<section class="wacts"><h2 class="wa-h">Your actions</h2><p class="wa-none">Actions you mark with “I did this” show up here.</p></section>`;
     const rows = opt.only ? all.filter((r) => r.st === opt.only) : all;
     const month = today().slice(0, 7), mo = rows.filter((r) => r.d.startsWith(month)), bills = (xs) => new Set(xs.map((r) => r.bill)).size;
     const sum = mo.length ? `You've taken ${plural(mo.length, "action")} on ${plural(bills(mo), "bill")} this month${mo.length < rows.length ? ` (${rows.length} in all)` : ""}.`

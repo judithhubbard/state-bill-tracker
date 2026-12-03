@@ -153,3 +153,4 @@
   .wacts .wa-btn { grid-template-columns: 46px minmax(0, 1fr); gap: 2px 8px; }
   .wacts .wa-emb { margin-left: 12px; padding-left: 10px; }
 }
+.wacts .wa-none { margin: 0; padding: 12px 14px; background: var(--sheet); border: 1px dashed var(--rule); border-radius: 8px; color: var(--ink-2); font-size: 14.5px; }

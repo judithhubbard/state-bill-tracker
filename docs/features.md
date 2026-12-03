@@ -667,7 +667,13 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   the committee's vote, the scheduling, the signature or veto, else their work on it; names, never pronouns); the other
   way, "Next: <the first row that asks someone>" whose Draft opens that row. "Done" puts it away, "Not now" for three days;
   a newer event shows again (abt:<st>:followups, `WatchRows.seenOf()`/`setSeen()`); sending the thank-you and noting it
-  answers it too.
+  answers it too. After the owner's first look (2026-12-03): a stopped bill is said in its status words where they say it
+  ended ("it died in the Transportation Committee", not the state's own line), and one the person wanted that died, with
+  nobody to ask now, offers its sponsor (still a member) a drafted "please bring it back next session"; the watchlist's
+  top line counts them ("3 to follow up on") in place of "Nothing new". Marking an action: "I did this" under every row's
+  "Draft ›" (`taDidBox()`): Emailed, Called, Met or Other, logged for today with whom (`taWho()`) and the bill, then
+  "✓ Noted ... · Undo"; "Did you send it?" after a draft sits in a gold box (`taDidAsk()`); an empty "Your actions" says
+  "Actions you mark with “I did this” show up here."
 - **"Hearing" explained (2026-12-03, the owner):** the word is a dotted term (TERM()) with the tip "A committee meeting
   where a bill is taken up. Members discuss it and often hear from the public. Most bills never get one." where it first
   shows: the bill row's agenda tag ("Hearing: House Housing, ..."), the meetings list's "(hearing)", a bill panel's "Next:"

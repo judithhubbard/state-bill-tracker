@@ -136,7 +136,7 @@ const OneList = (() => {
     try {
       const k = `${x.session}:${baseNum(x.full || x.num)}`;
       const log = (JSON.parse(localStorage.getItem(`abt:${x.st}:log`) || "{}")[k] || []).slice().sort((p, q) => q.d.localeCompare(p.d) || q.id - p.id);
-      const f = WatchRows.ACT_ON && x.found && WatchRows.follow(log[0], x.news, x.action, x.stance || "support", WatchRows.seenOf(x.st)[k]);
+      const f = WatchRows.ACT_ON && x.found && WatchRows.follow(log[0], x.news, x.action, x.stance || "support", WatchRows.seenOf(x.st)[k], x.label);
       if (f) return { text: `${f.line}${f.glad ? " Say thank you?" : ""}`, fu: true };
       const e = log.filter((y) => y.how === "Email")[0];
       return e ? `✓ You wrote to ${e.who} · ${new Date(`${e.d}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : "";
@@ -205,5 +205,5 @@ const OneList = (() => {
   }
   // The bills in the order the list shows them.
   const ordered = (list) => WatchRows.ordered(list, stName);
-  return { items, cached, draw, rulesFor, ordered };
+  return { items, cached, draw, rulesFor, ordered, wrote };
 })();

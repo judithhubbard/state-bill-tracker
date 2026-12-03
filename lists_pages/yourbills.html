@@ -344,7 +344,9 @@ const VISITED = lastVisit(new Set(allStarred().map((b) => b.st)));
 function starSum() {
   const on = ITEMS.filter((x) => x.on), n = on.length, sts = new Set(on.map((x) => x.st));
   // (Once the statuses are in: nothing new on the tab when it opened.)
-  const t0 = TABS.get("starred"), quiet = t0?.rows && !t0.opened ? ` · Nothing new${VISITED ? ` since ${fmtDay(VISITED)}` : ""}` : "";
+  // (?actions=b: the bills with a follow-up, "3 to follow up on", in its place: their rows say what.)
+  const fu = WatchRows.ACT_ON ? on.filter((x) => x.found && OneList.wrote(x)?.fu).length : 0;
+  const t0 = TABS.get("starred"), quiet = fu ? ` · ${fu} to follow up on` : t0?.rows && !t0.opened ? ` · Nothing new${VISITED ? ` since ${fmtDay(VISITED)}` : ""}` : "";
   $("sum").innerHTML = n ? `${n} bill${n === 1 ? "" : "s"}${sts.size > 1 ? ` in ${sts.size} ${sts.has("us") ? "places" : "states"}` : ""}${quiet}` : "&nbsp;";
   $("sum").hidden = !n;
   const t = TABS.get("starred");
@@ -920,7 +922,7 @@ async function drawActs() {
 function drawActList() {
   const box = $("acts"), open = Opener.parkAll();
   box.innerHTML = WatchRows.actionsHtml(ACTS, { stName, only: ACT_ONLY });
-  box.hidden = !ACTS.length;
+  box.hidden = false;  // (empty: one line saying where actions come from)
   for (const r of ACTS) if (r.x?.found && r.x.page) Opener.row(r.id, { st: r.st, session: r.session, page: r.x.page, full: r.x.full, stance: r.x.stance, href: r.x.href, name: `${r.st === "us" ? "" : `${stName(r.st)} `}${r.num}`, mine: true });
   Opener.wire(box);
   Opener.reopen(open);
@@ -943,7 +945,7 @@ $("acts").addEventListener("click", async (e) => {
 addEventListener("storage", (e) => {
   if (/^abt:([a-z]{2}):watch$/.test(e.key || "")) { draw(); redrawAll(); }
   // (An action logged or a follow-up answered, here in a bill's card or on a state's page: the list, and the rows' lines.)
-  if (WatchRows.ACT_ON && /^abt:[a-z]{2}:(?:log|followups)$/.test(e.key || "")) { drawActs(); if (ITEMS.length) drawStarred(ITEMS); }
+  if (WatchRows.ACT_ON && /^abt:[a-z]{2}:(?:log|followups)$/.test(e.key || "")) { drawActs(); if (ITEMS.length) { drawStarred(ITEMS); starSum(); } }
   if (e.key === NAMED || e.key === PUB) { syncTabs(); drawLists(); }
   if (e.key === IssueFollow.KEY) { for (const k of Object.keys(FI)) delete FI[k]; syncTabs(); drawIssues(); }
   if (e.key === FOLLOWS) {
