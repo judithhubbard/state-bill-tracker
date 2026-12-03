@@ -110,3 +110,28 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   Histories are now sorted by day, the page's order kept within a day: about 1% of pages list a line before an earlier
   one ("Public hearing held" 5-2-2023 after a coauthor added 6-8-2023, AB 11 of 2023-24); with half as many records the
   out-of-order check would have failed. No count changed.
+- **The money step (2026-12-03, the owner's order of 2026-12-01: budget calendars for Wisconsin and Ohio by early
+  February; states/wi/money.py, tracker.html's moneyAhead() and fundStep()):** the rules, read on docs.legis.wisconsin.gov
+  (its robots.txt allows /statutes/ and /misc/lfb/): the governor's budget message is due "on or before the last Tuesday
+  in January of the odd-numbered year" unless a joint resolution allows a later day (s. 16.45); the budget bill is
+  introduced by the Joint Committee on Finance right after it and referred there (s. 16.47(1m)); bills that appropriate
+  money, provide revenue or relate to taxation "shall be referred to the joint committee on finance before being passed"
+  (s. 13.093(1)); and no bill costing the state more than $10,000 a year "shall be passed by either house until the budget
+  bill has passed both houses", unless the governor or Joint Finance recommends it as an emergency bill (s. 16.47(2); 3
+  bills in 2023 carried "with emergency statement attached"). The Legislative Fiscal Bureau's Informational Paper 80,
+  "State Budget Process" (January 2025): 19 of the last 20 budgets came late by joint resolution (Appendix V: 2019, a new
+  governor's first, February 28; 2023 February 15); Joint Finance's agency briefings (March 28-30, 2023) and four public
+  hearings around the state (April 5-26), then eleven executive sessions (May 2 to June 22); its first motion in 2023
+  deleted 545 items of the governor's budget, among them all 143 "non-fiscal policy items" (191 in 2021-23's budget). What
+  the records show, measured by money.py on the finished sessions: bills sent to Joint Finance (at introduction, by a
+  committee or by Senate Organization; the budget bills left out): 2023-24 76 sent, 55 became law, 51 of them after the
+  budget had passed both houses (June 29, 2023), most in February and March 2024; 2025-26 (counted once it's a finished
+  session, January 2027) 81, 54, 49. The line, for a bill in Joint Finance: "Of bills sent to the Joint Committee on
+  Finance in 2023–24, 7 in 10 became law, nearly all after the budget passed", with s. 13.093(1) and s. 16.47(2) in its
+  tip. The budget's days from the budget bill's history (`budget()`: introduced, each house's passage, both: 2023 Feb 15,
+  June 28, June 29; 2025 Feb 18, July 2). Asks (`STATE.fundCal`, odd years, this session's budget only: `sameSession`):
+  the governor until the budget bill is introduced (the note cites the last two years' days), then your legislators and
+  each house's co-chair of Joint Finance (contacts.py now takes a joint committee's "Co-Chair" as each house's chair: Rep.
+  Born, Sen. Marklein; also Audit, Employment Relations, Administrative Rules' Assembly co-chairs), then, once one house
+  has passed it, the same people; after it passes, "Now bills that cost money can pass on their own." Not measured: the
+  policy ideas of standalone bills put into the budget (the budget names no bills; LFB's budget papers itemize it).
