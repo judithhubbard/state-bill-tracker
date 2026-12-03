@@ -220,6 +220,10 @@ def main():
     # this time to accommodate more frequent or real-time access when using automated processes"): after a run that read
     # everything, the next runs make no request until the next refresh.
     try:
+        hearings()  # (Open States, not the repository: every run, whether or not the repository has changed)
+    except Exception as e:  # never holds Illinois back
+        print(f"hearings: failed ({type(e).__name__}: {e}); keeping the last copy", flush=True)
+    try:
         done = datetime.fromisoformat(open(DONE).read().strip())
     except (OSError, ValueError):
         done = None
@@ -254,6 +258,69 @@ def people():
         path = os.path.join(P.DATA, "openstates_people.csv")
         open(path + ".tmp", "wb").write(body)
         os.replace(path + ".tmp", path)
+
+
+EVENTS = "https://v3.openstates.org/events"
+HEARINGS = os.path.join(P.DATA, "hearings.json")
+HEARINGS_EVERY = 4 * 3600  # seconds between reads (each read is one request, or one per 20 hearings)
+
+
+def hearings():
+    """Upcoming committee hearings' ids, for the witness slip link (profile.js's `testify`), from Open States' events
+    API: each event's source is the hearing's page on www.ilga.gov, ".../Senate/hearings/details/<committee id>/<hearing
+    id>". www.ilga.gov turns programs away and the webmaster asked us to use only the file repository (2026-11-24), which
+    has no hearings, so the ids come from Open States, which reads them. One request (20 hearings a page; up to 5 pages,
+    6 seconds apart) every HEARINGS_EVERY; needs OPENSTATES_API_KEY (else ~/.openstates_api_key). A failed or odd answer
+    keeps the last copy. Writes data/il/hearings.json: [{house, cid, hid, name, committee, when (local), bills}]."""
+    if os.path.exists(HEARINGS) and time.time() - os.path.getmtime(HEARINGS) < HEARINGS_EVERY:
+        return
+    k = os.environ.get("OPENSTATES_API_KEY") or ""
+    if not k:
+        try:
+            k = open(os.path.expanduser("~/.openstates_api_key")).read()
+        except OSError:
+            pass
+    if not k.strip():
+        print("hearings: no Open States API key (OPENSTATES_API_KEY); keeping the last copy")
+        return
+    import urllib.parse
+    today = datetime.now(ZoneInfo(P.TIMEZONE)).date().isoformat()
+    events, page = [], 1
+    while page <= 5:
+        if page > 1:
+            time.sleep(6)
+        q = urllib.parse.urlencode([("jurisdiction", "il"), ("after", today), ("include", "sources"),
+                                    ("include", "agenda"), ("include", "participants"), ("per_page", "20"), ("page", str(page))])
+        req = urllib.request.Request(f"{EVENTS}?{q}", headers={"User-Agent": AGENT, "X-API-KEY": k.strip()})
+        with urllib.request.urlopen(req, timeout=90) as r:
+            d = json.loads(r.read())
+        if not isinstance(d.get("results"), list):
+            print("hearings: an odd answer from Open States; keeping the last copy")
+            return
+        events += d["results"]
+        if page >= (d.get("pagination") or {}).get("max_page", 1):
+            break
+        page += 1
+    out = []
+    for e in events:
+        if e.get("deleted") or re.match(r"cancel", e.get("status") or "", re.I):
+            continue
+        m = next((m for s in e.get("sources") or [] for m in [re.match(
+            r"https?://(?:www\.)?ilga\.gov/(House|Senate)/hearings/details/(\d+)/(\d+)/?$", s.get("url") or "", re.I)] if m), None)
+        if not m or not e.get("start_date"):
+            continue
+        when = datetime.fromisoformat(e["start_date"].replace("Z", "+00:00"))
+        when = when.astimezone(ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%dT%H:%M:00") if when.tzinfo else when.strftime("%Y-%m-%dT%H:%M:00")
+        orgs = [p.get("organization") or {} for p in e.get("participants") or [] if p.get("entity_type") == "organization"]
+        bills = sorted({(x.get("bill") or {}).get("identifier") or x.get("name") or ""
+                        for a in e.get("agenda") or [] for x in a.get("related_entities") or [] if x.get("entity_type") == "bill"} - {""})
+        out.append({"house": m.group(1).title(), "cid": m.group(2), "hid": m.group(3), "name": e.get("name") or "",
+                    "committee": (orgs[0].get("name") if orgs else "") or "", "when": when, "bills": bills,
+                    "sessions": sorted({str((x.get("bill") or {}).get("session") or "") for a in e.get("agenda") or []
+                                        for x in a.get("related_entities") or [] if x.get("entity_type") == "bill"} - {""})})
+    open(HEARINGS + ".tmp", "w").write(json.dumps(out, indent=0))
+    os.replace(HEARINGS + ".tmp", HEARINGS)
+    print(f"hearings: {len(out)} upcoming from Open States ({page} request{'s' if page > 1 else ''})")
 
 
 def texts():

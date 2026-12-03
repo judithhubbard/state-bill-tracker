@@ -610,9 +610,10 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   be posted online"), and "Writing to the chair or your legislators, above, is separate and still worth doing." New
   Jersey's row links the meeting's online Register to Testify form instead when it's open ({reg}; fetch.py's
   `registrations()`). `head(day, meet)`, `desc`, `tip` and `button` may be functions of the meeting. An agenda entry's
-  dict may carry `hid`, `email` and `reg` (data_check.py checks them). Still left out: Illinois (hearing ids only on
-  www.ilga.gov's hearing pages; the owner said yes on 2026-12-03, but www.ilga.gov answered the first request, robots.txt,
-  with 403 "Automated Request Blocked": NOTES.md), Iowa (meeting ids need a new read of the meetings list, and the submit link for an upcoming
+  dict may carry `hid` (with Illinois's `cid`), `email` and `reg` (data_check.py checks them). Illinois (2026-12-03): the hearing's Create Witness Slip page,
+  ilga.gov/<House|Senate>/hearings/details/<cid>/<hid>/createwitnessslip, the ids from Open States' events (www.ilga.gov
+  turns programs away; fetch.py's `hearings()`, convert.py's `with_hearing_ids()`, the agenda entry's `{hid, cid}`;
+  states/il/NOTES.md). Still left out: Iowa (meeting ids need a new read of the meetings list, and the submit link for an upcoming
   meeting is unconfirmed), Kansas (committee pages behind a Cloudflare challenge, from GitHub too), Wisconsin (notices name
   no address), Hawaii (/submittestimony answered 404), Wyoming (page unreadable), Alaska (robots.txt bars ClaudeBot), Missouri (403 and
   404), North Dakota (the Testimony tab only lists testimony). Washington's row shows only for a public
