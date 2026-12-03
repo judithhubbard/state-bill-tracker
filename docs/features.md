@@ -687,6 +687,13 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   committee approved and sent to another says so first under "Next" (`movedOf()`: "Approved by the Assembly Military and
   Veterans' Affairs Committee Oct 22; now in Appropriations"), New Jersey's with its money line ("... for a look at its
   cost", said once). A bill that died when its session ended gets no committee rows (nobody can put it on an agenda).
+  In committee, the "Your Assembly member and state senator" row (whereRow()) says the lookup also shows "whether they
+  sit on these committees" ("this committee" for one); once they're known and neither sits on it, one line says so
+  ("Neither sits on these committees; you can still ask them to support it.").
+- **No ⓘ icons, again (2026-12-03; the owner's rule of 2026-11-28):** the money lines, fiscal notes' headlines, the
+  members row ("who don't sponsor it"), testimony rows (the verb: "speak up") and the omnibus counts explain themselves
+  with TERM() on their own words; TIP/TIPI/TIPR are gone, and `test/no_info_icons.py` (in check.sh) fails on a new icon.
+  Its one exception: the search box's help (no words beside a text field).
 - **"Hearing" explained (2026-12-03, the owner):** the word is a dotted term (TERM()) with the tip "A committee meeting
   where a bill is taken up. Members discuss it and often hear from the public. Most bills never get one." where it first
   shows: the bill row's agenda tag ("Hearing: House Housing, ..."), the meetings list's "(hearing)", a bill panel's "Next:"
