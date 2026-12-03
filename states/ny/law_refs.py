@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The law sections a New York bill changes, read from its law code (a mock behind ?laws=b; notes/statute-links.md).
+"""The law sections a New York bill changes, read from its law code (2026-12-03, the owner; notes/statute-links.md).
 
 The Senate's API gives every bill a `lawCode`, written by the Legislative Bill Drafting Commission: "Amd §§510.10 &
 530.20, CP L; add §642-a, Exec L", "Add Art 25 §§2560 - 2563, Pub Health L", "Amd Work Comp L, generally",
@@ -210,9 +210,19 @@ def parse(law_code):
 def load_heads(path=HEADS):
     """{law id: {location id: heading}} (states/ny/law_heads.py); {} when not downloaded."""
     try:
-        return json.load(gzip.open(path, "rt"))
+        d = json.load(gzip.open(path, "rt"))
     except (OSError, ValueError):
         return {}
+    if "laws" not in d:  # (the first, flat copy)
+        d.pop("_asked", None)
+        return d
+    out = {k: dict(v) for k, v in d["laws"].items()}
+    # (The sections the laws' trees leave out, asked one at a time.)
+    for k, h in d.get("one", {}).items():
+        law, loc = k.split("/", 1)
+        if h and law in out:
+            out[law][loc] = h
+    return out
 
 
 def heading(heads, law, locid):
@@ -220,8 +230,8 @@ def heading(heads, law, locid):
     return re.sub(r"\s+", " ", t).strip().rstrip(".") if t else None
 
 
-# What a bill's shard carries (tracker.html's lawsFold(), behind ?laws=b): per ref [act, law id, location, heading,
-# range end, flags], the law's name looked up on the page (LAW_NAMES there, from names()). Flags: "a" an article,
+# A bill's rows, in a law piece (tracker.html's lawsBody()): per ref [act, law id, location, heading, range end, flags],
+# the law's name looked up on the page (DATA.lawNames, from names()). Flags: "a" an article,
 # "g" generally, "p" as proposed in another bill, "h" an article's heading.
 RANK = {"add": 4, "rpl+add": 3, "rpl": 2, "amd": 1, "ren": 0}
 
@@ -261,14 +271,69 @@ def compact(refs, heads, is_law=False):
     return out
 
 
+def line(rows):
+    """What the fold's line needs, in the bill's shard: [sections, [law ids in order]], plus the one section's location
+    and flags when there's one (tracker.html's lawsFold())."""
+    laws = list(dict.fromkeys(r[1] for r in rows))
+    out = [len(rows), laws]
+    if len(rows) == 1:
+        out += [rows[0][2], rows[0][5] if len(rows[0]) > 5 else ""]
+        while out[-1] == "":
+            out.pop()
+    return out
+
+
 def for_page(recs, heads=None):
-    """{record index: compact refs} for a session's records (the build's; their lawCode)."""
+    """{record index: {"rows": compact refs, "line": line()}} for a session's records (the build's; their lawCode)."""
     heads = load_heads() if heads is None else heads
     out = {}
     for i, r in enumerate(recs):
         c = compact(parse(r.get("lawCode") or ""), heads, r.get("stage") == 5)
         if c:
-            out[str(i)] = c
+            out[str(i)] = {"rows": c, "line": line(c)}
+    return out
+
+
+def checks(recs, heads=None):
+    """test/data_check.py's checks of a session's records: [(level, message)]. docs/data-traps.md, "A section a bill
+    adds reuses a number"."""
+    heads = load_heads() if heads is None else heads
+    out = []
+    coded = [r for r in recs if r.get("lawCode")]
+    parsed = [(r, parse(r["lawCode"])) for r in coded]
+    ok = lambda x: x.get("law") or x.get("chap") or x.get("name")
+    whole = sum(1 for _, refs in parsed if refs and all(ok(x) for x in refs))
+    linked = sum(1 for _, refs in parsed if any(x.get("law") for x in refs))
+    share = whole / max(1, len(coded))
+    unread = [r["lawCode"][:60] for r, refs in parsed if any(not ok(x) for x in refs)]
+    out.append(("FAIL" if coded and share < 0.8 else "LOOK",
+                f"law sections: {len(coded)} of {len(recs)} bills have a law code; {whole} ({100 * share:.1f}%) read whole, "
+                f"{linked} name a section on the Senate's site" + (f"; unread, e.g. {unread[:3]}" if unread else "")))
+    if not heads:
+        out.append(("LOOK", "law sections: no headings downloaded (data/ny/law_heads.json.gz): the fold lists bare numbers"))
+        return out
+    changed = [(x["law"], x["sec"]) for _, refs in parsed for x in refs if x.get("law") in heads and x["sec"]
+               and x["act"] != "add"]
+    without = [f"{a} {b}" for a, b in changed if not heading(heads, a, b)]
+    hshare = 1 - len(without) / max(1, len(changed))
+    out.append(("FAIL" if len(heads) >= 50 and hshare < 0.95 else "LOOK",
+                f"law sections: {len(changed) - len(without)} of {len(changed)} amended or repealed sections in {len(heads)} "
+                f"laws have a heading ({100 * hshare:.1f}%)" + (f"; without, e.g. {without[:4]}" if without else "")))
+    # The trap: a section a bill adds whose number an existing section already has. Its heading would be the other
+    # section's, so compact() gives it none unless the bill is law.
+    reused, wrong = [], []
+    for r, refs in parsed:
+        law_now = r.get("stage") == 5
+        if law_now:
+            continue
+        reused += [f"{r['nums'][0]} {x['law']} {x['sec']}" for x in refs
+                   if x["act"] == "add" and x.get("law") in heads and x["sec"] and heading(heads, x["law"], x["sec"])]
+        wrong += [f"{r['nums'][0]} {row[1]} {row[2]}" for row in compact(refs, heads) if row[0] == "add" and len(row) > 3 and row[3]]
+    out.append(("LOOK", f"law sections: {len(reused)} sections added by bills not yet law reuse a number the law already has "
+                        f"(shown without heading or link), e.g. {reused[:3]}"))
+    if wrong:
+        out.append(("FAIL", f"law sections: {len(wrong)} sections added by bills not yet law shown with an existing section's "
+                            f"heading, e.g. {wrong[:4]}"))
     return out
 
 

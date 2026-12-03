@@ -1,9 +1,10 @@
-# Laws it changes: linking a New York bill to the law sections it amends (exploration and mock, 2026-12-02)
+# Laws it changes: linking a New York bill to the law sections it amends (exploration and mock 2026-12-02; on the site 2026-12-03)
 
 From the review of New York's LRS (notes/todo.md, item 15 (3)): LRS links a bill to the sections of the consolidated
 laws it changes; the Senate's API serves those laws free. The owner asked for a mock first: in an opened New York bill,
 "Laws it changes", each section the bill amends, adds or repeals named in words and linked to the Senate's page for it.
-Nothing visitors see changed: the fold shows only with `?laws=b` on a public build.
+The mock (behind `?laws=b`) was approved on 2026-12-03 ("yes") and is now on for every New York bill with a section;
+docs/features.md and states/ny/NOTES.md describe it as built. Sections 2-4 below are the mock's record.
 
 ## 1. Where the sections come from: the bill's law code
 
@@ -152,16 +153,25 @@ their headings go in law pieces, "l0", "l1" ... in data-parts by the number's ha
 for 2025-26), fetched when the fold opens, exactly as the diff pieces are (`vdiffPiece()`). About +0.3% on shards, 6
 more files. The mock keeps everything in the shard for simplicity.
 
-## 4. Going live (when the owner says so)
+## 4. Gone live (2026-12-03)
 
-1. Wire `states/ny/law_heads.py <session>` into states/ny/fetch.py as a step (like budget_prints), FETCH_MINUTES 5:
-   about 100 requests the first time (a few runs), then each law again after a week (about 15 a day), plus the ~100
-   orphan sections asked one by one once. data/ny/law_heads.json.gz lives in the New York job's Actions cache (data/ny),
-   about 1 MB gzipped for every law.
-2. Drop the `LAWS_MOCK` test in `lawsFold()`; add a data_check line: the share of a session's bills with a law code
-   whose refs all parse (LOOK under 85%), and the share of amended sections with a heading (LOOK under 98%).
-3. Past sessions: the same fold could work from the "more" file (their records have law codes too); not planned.
-4. docs/features.md paragraph and states/ny/NOTES.md.
+1. `states/ny/law_heads.py <session>` is step 2d of states/ny/fetch.py (3 minutes a run): each named law's tree, again
+   after a week; the sections the trees leave out, one request each, again after a week (a section never found is
+   kept as "" and asked again after a week). data/ny/law_heads.json.gz in the New York job's Actions cache (data/ny),
+   written only when something changed, with gzip's time stamp zeroed, so the cache isn't saved for nothing.
+2. The `?laws=b` gate is gone. The shard carries only the fold's line (`b.lawSecs`, the 14th field: [sections, [law
+   ids], location, flags], the last two for one section); the rows with their headings are in law pieces "law0" ...
+   (`law_pieces()`, LAW_GZ 40 KB), fetched when the fold opens (`lawsPiece()`, `lawsFill()`). Measured on the public
+   build of 2025-26: **106 shards, +117 KB gzipped (+2.7%), +1.1 KB a shard (most +1.3 KB)**, against +9.6% for the
+   mock's rows in the shard; 9 law pieces of 38-42 KB (about 360 KB). The page's file count grows by 9.
+   (The record's own `laws` field, the law names the list's law filter reads, is a different thing: the first build
+   named the shard's field `b.laws` and overwrote it; caught by the click test.)
+3. test/data_check.py (law_refs.py's `checks()`, the newest session): LOOK, how many law codes read whole (FAIL under
+   80%) and how many amended or repealed sections have a heading (FAIL under 95% once 50 laws are downloaded); LOOK, how
+   many added sections reuse a number; FAIL, an added section of a bill not yet law shown with a heading
+   (docs/data-traps.md). 2025-26 here: 99.8% of law codes read whole; 99.5% with a heading (50 laws); 880 added sections
+   reuse a number.
+4. Past sessions: not planned (their pages have no shards; the "more" file could carry the rows).
 
 ## 5. The reverse, for later: "bills that would change this law"
 

@@ -1239,7 +1239,7 @@ details.pfold[open] > summary::before { transform: rotate(90deg); }
 details.pfold > summary .pfn { font-weight: 600; color: var(--ink); }
 details.pfold > summary .pfh { color: var(--ink-2); }
 details.pfold > .pfb { padding: 0 0 10px; }
-/* The law sections a bill changes (lawsFold(), behind ?laws=b): grouped by law, each section linked to the Senate's copy. */
+/* The law sections a bill changes (lawsBody()): grouped by law, each section linked to the Senate's copy. */
 .lawsec { font-size: 15px; line-height: 1.45; }
 .lawsec h5 { font-size: 13px; font-weight: 600; color: var(--ink-2); margin: 10px 0 2px; }
 .lawsec h5:first-child { margin-top: 2px; }
@@ -8169,13 +8169,15 @@ function whatBox(body) {
   return `<section class="whatbox"><h4 class="wb-h">What it does</h4><div class="wb-body${long ? " clamp" : ""}">${inner}</div>`
     + (long ? `<button type="button" class="linkish wb-more" aria-expanded="false">Read more</button>` : "") + `</section>`;
 }
-// The law sections a bill changes (states/ny/law_refs.py, from its law code; a mock behind ?laws=b for the owner,
+// The law sections a bill changes (states/ny/law_refs.py, from its law code; 2026-12-03, the owner;
 // notes/statute-links.md): a fold under "What changed", each section named in words and linked to the Senate's copy of
-// the law as it reads now. b.laws (its shard's 14th field): [[act, law id, location, heading, range end, flags]];
+// the law as it reads now. The fold's line comes from the bill's shard (b.lawSecs, its 14th field: [sections, [law ids],
+// location, flags], the last two only for one section); opening it fetches the rows from a law piece ("law<k>" in the
+// page's data-parts, by the number's hash: lawsPiece()): {number: [[act, law id, location, heading, range end, flags]]};
 // acts "amd", "add", "rpl", "rpl+add", "ren"; flags "a" an article, "g" many sections ("generally"), "p" as another bill
 // would leave it. The laws' names are in the stats part (DATA.lawNames).
-const LAWS_MOCK = /[?&]laws=b\b/.test(location.search);
 const lawSecName = (law, l) => (law === "CNS" ? l.replace(/^A(\w+)S(\w+)$/, "Article $1 § $2") : `§ ${l.replace(/-([A-Z]+)/g, (m) => m.toLowerCase())}`);
+const lawName = (k) => (DATA.lawNames || {})[k] || k;
 function lawRow(r) {
   const [act, law, l, head, to, fl = ""] = r;
   const url = (x) => `https://www.nysenate.gov/legislation/laws/${law}${x ? `/${x}` : ""}`;
@@ -8190,18 +8192,20 @@ function lawRow(r) {
   return `<li><span class="lw-n">${n}</span><span class="lw-h">${esc(words)}${tag ? `<span class="lw-tag">${tag}</span>` : ""}</span></li>`;
 }
 function lawsFold(b) {
-  const L = LAWS_MOCK ? b.laws : null;
-  if (!L?.length) return "";
-  const names = DATA.lawNames || {}, by = new Map();
-  for (const r of L) { if (!by.has(r[1])) by.set(r[1], []); by.get(r[1]).push(r); }
-  const lawName = (k) => names[k] || k;
-  const laws = [...by.keys()], secs = L.length;
-  const one = L[0], f1 = one[5] || "";
+  const v = b.lawSecs;
+  if (!v?.[0]) return "";
+  const [secs, laws, l0, f1 = ""] = v;
   const hint = laws.length === 1
-    ? (secs > 1 ? `${lawName(one[1])}, ${secs} sections` : f1.includes("g") ? `${lawName(one[1])}, many sections`
-      : f1.includes("a") ? `${lawName(one[1])}, article ${one[2].slice(1)}` : `${lawName(one[1])} ${lawSecName(one[1], one[2])}`)
+    ? (secs > 1 ? `${lawName(laws[0])}, ${secs} sections` : f1.includes("g") ? `${lawName(laws[0])}, many sections`
+      : f1.includes("a") ? `${lawName(laws[0])}, article ${l0.slice(1)}` : `${lawName(laws[0])} ${lawSecName(laws[0], l0)}`)
     : laws.length === 2 ? `${lawName(laws[0])} and ${lawName(laws[1])}` : `${lawName(laws[0])} and ${laws.length - 1} other laws`;
-  const SHOW = secs <= 10 ? secs : 8;  // (Up to ten lines show whole; more: eight and "Show all".)
+  return `<details class="pfold lawsfold" data-idx="${b.idx}"><summary><span class="pfn">Laws it changes</span>`
+    + `<span class="pfh"> · ${esc(hint)}</span></summary><div class="pfb lawsec">${LOADING_HTML}</div></details>`;
+}
+function lawsBody(L) {
+  const by = new Map();
+  for (const r of L) { if (!by.has(r[1])) by.set(r[1], []); by.get(r[1]).push(r); }
+  const secs = L.length, SHOW = secs <= 10 ? secs : 8;  // (Up to ten lines show whole; more: eight and "Show all".)
   let body = "", shown = 0;
   const rest = [];
   for (const [k, rs] of by) {
@@ -8214,9 +8218,22 @@ function lawsFold(b) {
   }
   if (rest.length) body += `<details class="lw-more"><summary>Show all ${secs}</summary>${rest.join("")}</details>`;
   const prop = L.some((r) => (r[5] || "").includes("p"));
-  body += `<p class="lw-foot">${prop ? "As the bill it amends would leave them. " : ""}Links open the Senate's copy of each law as it reads now.</p>`;
-  return `<details class="pfold lawsfold"><summary><span class="pfn">Laws it changes</span><span class="pfh"> · ${esc(hint)}</span></summary>`
-    + `<div class="pfb lawsec">${body}</div></details>`;
+  return body + `<p class="lw-foot">${prop ? "As the bill it amends would leave them. " : ""}Links open the Senate's copy of each law as it reads now.</p>`;
+}
+const LAWS_GETTING = {};
+function lawsPiece(num) {
+  const ks = Object.keys(SPLIT?.hashes || {}).filter((k) => /^law\d+$/.test(k));
+  if (!ks.length) return Promise.resolve(null);
+  const k = `law${BillFacts.hash(num) % ks.length}`;
+  return (LAWS_GETTING[k] ||= getJson(() => partUrl(k, SPLIT.hashes[k]), "high").catch((e) => { delete LAWS_GETTING[k]; throw e; }));
+}
+function lawsFill(d, b) {
+  const box = d.querySelector(".pfb"), num = b.nums[0];
+  lawsPiece(num).then((p) => {
+    const L = p?.[num];
+    box.innerHTML = L?.length ? lawsBody(L) : `<p class="muted dload">Not available just now.</p>`;
+    countUse("laws/opened");
+  }).catch(() => { box.innerHTML = DETAILS_ERROR; d.dataset.got = ""; });
 }
 // What changed since a bill was introduced (states/ny/version_diffs.py, 2026-12-02, the owner's design): the bill's
 // line per print (vdOf(b): {n, f, b, p: [[letter, day, line, rewrote]]}, in its shard) makes the fold's line; opening it
@@ -8718,6 +8735,14 @@ function wire() {
     d.dataset.got = "1";
     const b = BILLS[+d.dataset.idx];
     if (b) vdiffFill(d, b);
+  }, true);
+  // "Laws it changes": its rows (a law piece) fetched the first time the fold opens.
+  document.addEventListener("toggle", (e) => {
+    const d = e.target;
+    if (!d.open || !d.matches?.("details.lawsfold") || d.dataset.got) return;
+    d.dataset.got = "1";
+    const b = BILLS[+d.dataset.idx];
+    if (b) lawsFill(d, b);
   }, true);
   document.addEventListener("click", (e) => {
     const more = e.target.closest(".vdiff .vd-more");
@@ -9711,7 +9736,7 @@ function mergeShard(p, only) {
   const T = p.strings;
   // (Bills are found by index, or by number when the shard comes from a newer build than the list.)
   const find = (j, num) => (BILLS[j]?.nums[0] === num ? BILLS[j] : BILLS.find((x) => x.nums[0] === num));
-  for (const [j, num, title, acts, summary, hist, votes, similar, veto, cos, more, money, vdiff, laws] of p.b) {
+  for (const [j, num, title, acts, summary, hist, votes, similar, veto, cos, more, money, vdiff, lawSecs] of p.b) {
     if (only && !only.has(baseNum(num))) continue;
     const b = find(j, num);
     if (!b || (only && b.full)) continue;
@@ -9725,7 +9750,7 @@ function mergeShard(p, only) {
     setCos(b, cos, T);
     b.money = money || null;  // (its budget matches: moneyOf())
     b.vdiff = vdiff || null;  // (what its amendments changed: vdOf())
-    b.laws = laws || null;  // (the law sections it changes: lawsFold())
+    b.lawSecs = lawSecs || null;  // (the line of the law sections it changes: lawsFold())
     b._hay = null; b.full = true;
   }
   // The similar bills they name: titles, and histories where the panel's word for how far one got reads it (endedOf()).
