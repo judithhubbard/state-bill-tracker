@@ -16,7 +16,7 @@ and so does anything else ("no significant fiscal impact", "a fiscal analysis is
 instead of the state: the link alone). Appropriation bills' totals aren't read: their analyses are tables (the largest,
 with charts as pictures, aren't downloaded at all, and the Senate's HTML tables come out letter-spaced).
 """
-import glob, json, os, re, sys, time
+import glob, json, os, re, sys, time, urllib.request
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from states import fiscal_common as F
@@ -29,7 +29,7 @@ TIP = ("From the Fiscal Impact section of the {}'s bill analysis (nonpartisan st
        "bill changes.")
 
 # The first sentence's words: "<subject> would have no fiscal impact on (the) State<rest>".
-NONE = re.compile(r"^(?P<subj>.{0,200}?)\b(?:would|will|does|has|have)\s+(?:have\s+)?no fiscal impact on (?:the )?state\b"
+NONE = re.compile(r"^(?P<subj>.{0,200}?)\b(?:would|will|does|has|have)\s+(?:have\s+)?no fiscal impact on (?:any units of )?(?:the )?state\b"
                   r"(?! (?:department|police|treasurer|board|agency|budget office|courts?|universit))(?P<rest>[^.]*)\.?$", re.I)
 HEDGE = re.compile(r"\b(if|assuming|unless|except|but|however|although|while|provided|absent|beyond|other than)\b", re.I)
 
@@ -53,7 +53,8 @@ def _load(path):
 
 
 def newest(session):
-    """Bill -> (document name, its version's words, agency): each bill's newest analysis, as texts.write() orders them."""
+    """Bill -> (document name, its version's words, agency, every bill the document covers): each bill's newest
+    analysis, as texts.write() orders them."""
     d = folder(session)
     seen = _load(os.path.join(d, "listing.json"))
     best = {}
@@ -68,9 +69,10 @@ def newest(session):
         rank, words = T.version(head)
         day = T.listing_day((seen.get(name) or {}).get("stamp"))
         key = (rank, T.doc_date(head) or day, day, name)
-        for b in T.refs(head):
+        docs = T.refs(head)
+        for b in docs:
             if b not in best or key > best[b][0]:
-                best[b] = (key, name, words, T.AGENCY.get(kind, kind))
+                best[b] = (key, name, words, T.AGENCY.get(kind, kind), tuple(docs))
     return {b: v[1:] for b, v in best.items()}
 
 
@@ -82,8 +84,10 @@ def first_sentence(p):
 
 
 def heads(section, bills):
-    """The FISCAL IMPACT section's paragraphs -> {bill: "No cost to the state"} for the bills its first sentence (or, in
-    a package, each bill's own part's first sentence) says have no fiscal impact on the state."""
+    """The FISCAL IMPACT section's paragraphs, the bills the document covers -> {bill: "No cost to the state"} for the
+    bills its first sentence (or, in a package, each bill's own part's first sentence) says have no fiscal impact on the
+    state. "The bill" in a document covering several (a companion bill named in its heading: SB 1052 of 2025 and HB
+    6107) is nobody's for sure: the link alone."""
     paras = [p for p in section.split("\n") if p.strip()]
     if not paras:
         return {}
@@ -112,10 +116,12 @@ def heads(section, bills):
         # After the state, only local government may follow ("or on local units of government", "and an
         # indeterminate fiscal impact on local units": the line is about the state).
         if rest and not (re.match(r"(or|and|nor)\b", rest) and re.search(r"\blocal\b", rest)
-                         and not re.search(r"\b(state|department|court|fund|university|universities)\b", rest, re.I)):
+                         and not re.search(r"\b(state|department|courts?|funds?|universit(y|ies))\b", rest, re.I)):
             continue
-        named = [b for b in T.refs(m.group("subj")) if b in bills]
-        for b in (named or who):
+        named = T.refs(m.group("subj"))
+        if not named and len(who) > 1 and re.search(r"\b(the|this) (bill|joint resolution)\b", m.group("subj"), re.I):
+            continue  # "The bill" in a package's part that isn't one bill's: whose?
+        for b in ([b for b in named if b in bills] if named else who):
             out[b] = F.line("none")
     return out
 
@@ -124,41 +130,54 @@ def notes(session):
     fis = _load(os.path.join(folder(session), "fiscal.json"))
     out, lines = {}, {}
     new = newest(session)
-    for name in {v[0] for v in new.values()}:
+    for name, docs in {v[0]: v[3] for v in new.values()}.items():
         if fis.get(name):
-            lines[name] = heads(fis[name], [b for b, v in new.items() if v[0] == name])
-    for b, (name, words, agency) in new.items():
+            lines[name] = heads(fis[name], list(docs))
+    for b, (name, words, agency, _) in new.items():
         c = (lines.get(name) or {}).get(b, "")
         out[b] = F.note(url(session, name), agency, c, words, TIP.format(agency) if c else "", KIND)
     return out
 
 
-def main(start, get_doc, pdf_text, out_of_time, minutes=8):
+def main(start, agent, pdf_text, out_of_time, minutes=6):
     """The FISCAL IMPACT section of each bill's newest analysis that was saved without it (before 2026-12-03), read
-    again: one request a second (get_doc waits), at most `minutes` a run, each document once (fetch.py's `analyses()`
-    keeps the section of every document it reads from now on)."""
+    again: one request a second (the Legislature's limit), at most `minutes` a run, each document once (fetch.py's
+    `analyses()` keeps the section of every document it reads from now on). A document that fails is tried on three
+    runs, then left (the link alone); the pass stops after 5 failures in a row (the site busy: the next run goes on)."""
     d = folder(start)
     if not os.path.isdir(d):
         return
-    path = os.path.join(d, "fiscal.json")
-    fis = _load(path)
+    path, fail_path = os.path.join(d, "fiscal.json"), os.path.join(d, "fiscal_fails.json")
+    fis, fails = _load(path), _load(fail_path)
+    t0 = time.time()
     new = newest(start)
     todo = sorted({v[0] for v in new.values()} - set(fis), reverse=True)
-    stop, done = time.time() + minutes * 60, 0
+    stop, done, bad, row = time.time() + minutes * 60, 0, 0, 0
     for name in todo:
-        if time.time() > stop or out_of_time():
+        if time.time() > stop or out_of_time() or row >= 5:
             break
-        body = get_doc(url(start, name))
-        if body is None:
+        time.sleep(1)
+        try:
+            req = urllib.request.Request(url(start, name), headers={"User-Agent": agent})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                body = r.read()
+        except Exception as e:  # noqa: BLE001
+            bad, row = bad + 1, row + 1
+            fails[name] = fails.get(name, 0) + 1
+            if fails[name] >= 3 or getattr(e, "code", None) == 404:
+                fis[name] = ""
             continue
+        row = 0
         text = (pdf_text(body) or "") if "-HLA-" in name else T.htm_text(body)
         fis[name] = T.fiscal_part(text)
         done += 1
         if done % 50 == 0:
             save(path, fis)
     save(path, fis)
+    save(fail_path, fails)
     left = len({v[0] for v in new.values()} - set(fis))
-    print(f"{start}-{start + 1} fiscal impact: {done} read again now, {left} left", flush=True)
+    print(f"{start}-{start + 1} fiscal impact: {done} read again now, {bad} failed, {left} left "
+          f"({round(time.time() - t0)} s)", flush=True)
     if os.environ.get("BRANCH_RUN"):  # the words each headline is read from, to check by hand
         h = notes(start)
         json.dump({b: [new[b][0], new[b][1], h[b].get("c", ""), fis.get(new[b][0], "")[:700]] for b in new},

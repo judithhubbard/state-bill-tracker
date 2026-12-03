@@ -338,7 +338,7 @@ def analyses(start):
     try:
         from states.mi import fiscal
         if PDFTOTEXT:
-            fiscal.main(start, get_doc, pdf_text, out_of_time, minutes=25 if os.environ.get("BRANCH_RUN") else 6)
+            fiscal.main(start, AGENT, pdf_text, out_of_time, minutes=12 if os.environ.get("BRANCH_RUN") else 6)
     except Exception as e:  # never stops the run
         print(f"{session} fiscal impact: failed ({type(e).__name__}: {e})", flush=True)
     # Bills with no analysis: a lead quoted from the bill's text as introduced (states/mi/billtext.py), at most 8 minutes
