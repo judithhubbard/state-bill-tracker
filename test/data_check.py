@@ -1086,6 +1086,15 @@ def check(state):
         except Exception as e:  # (a reader that fails here fails the build too)
             ag = {}
             say(state, "FAIL", f"{s}: agendas() failed: {e!r}")
+        # An entry's last item may be a dict of its room and video page ({"room": "Capitol 120", "watch": "https://..."}:
+        # calendar files and "Watch" links, 2026-12-03): only those keys, strings, the page an https address. Checked
+        # here and left out of the checks below.
+        odd_x = [(k, e[-1]) for k, es in ag.items() for e in es if isinstance(e, (list, tuple)) and e and isinstance(e[-1], dict)
+                 and not (e[-1] and set(e[-1]) <= {"room", "watch"} and all(isinstance(x, str) and x for x in e[-1].values())
+                          and re.match(r"https://\S+$", e[-1].get("watch", "https://x")))]
+        if odd_x:
+            say(state, "FAIL", f"{s}: {len(odd_x)} agenda entries end in a dict that isn't {{room, watch}}: {odd_x[:3]}")
+        ag = {k: [list(e[:-1]) if isinstance(e, (list, tuple)) and e and isinstance(e[-1], dict) else e for e in es] for k, es in ag.items()}
         nums = {re.sub(r"(?<=\d)[A-Z]$", "", v["p"]) for r in loaded[s] for v in r["vers"]}
         stray = sorted(k for k in ag if k not in nums)
         if stray:
@@ -1143,6 +1152,29 @@ def check(state):
             say(state, "LOOK", f"{s}: {sum(1 for es in named.values() if es)} bills on {len(meets)} upcoming committee meetings' agendas"
                 + (f"; {sum(1 for es in ag.values() if any(len(e) > 2 and e[2] == 'meets' for e in es))} bills in committees with"
                    f" {len(only)} meetings that name no bills" if only else ""))
+
+    # Recordings of past hearings (a converter's videos(), 2026-12-03: "Watch" in a bill's history): every bill named a
+    # record's number, each entry ["YYYY-MM-DD", "House Committee", "https://..."], none in the future. LOOK at the count.
+    if hasattr(C, "videos") and loaded:
+        for s in sorted(loaded):
+            try:
+                vid = C.videos(s) or {}
+            except Exception as e:
+                say(state, "FAIL", f"{s}: videos() failed: {e!r}")
+                continue
+            nums = {re.sub(r"(?<=\d)[A-Z]$", "", v["p"]) for r in loaded[s] for v in r["vers"]}
+            stray = sorted(k for k in vid if k not in nums)
+            today = date.today().isoformat()
+            bad = [(k, e) for k, es in vid.items() for e in es
+                   if not (isinstance(e, (list, tuple)) and len(e) == 3 and re.fullmatch(r"\d{4}-\d\d-\d\d", e[0] or "") and e[0] <= today
+                           and re.match(r"(?:House|Senate|Assembly|Joint|Legislative|Unicameral|Council) \S", e[1] or "")
+                           and re.match(r"https://\S+$", e[2] or ""))]
+            if stray:
+                say(state, "FAIL" if len(stray) > max(2, len(vid) // 50) else "LOOK",
+                    f"{s}: {len(stray)} of {len(vid)} bills with hearing videos aren't records' numbers: {stray[:5]}")
+            if bad:
+                say(state, "FAIL", f"{s}: {len(bad)} hearing videos aren't [\"YYYY-MM-DD\", \"House Committee\", \"https://...\"] on a past day: {bad[:3]}")
+            say(state, "LOOK", f"{s}: {sum(len(es) for es in vid.values())} hearing videos for {len(vid)} bills")
 
     # Other states' names and rules on this state's pages (settings that fell back to New York's).
     words = r"Albany|Hochul|Heastie|Stewart-Cousins|Kelles|Tompkins|New York State|nysenate|nyassembly"

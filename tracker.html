@@ -1371,6 +1371,12 @@ details.morefilters #moreCount { margin-left: 6px; color: var(--gold); text-tran
 :root .next > :is(h2, h3, h4, h5, h6) { margin: 0; font: 600 12px var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
 .next p { margin: 0; }
 .next .when { font-weight: 600; }
+/* After a meeting's line (?watch=b): its room, "Add to calendar", "Watch ↗": quieter than the line. */
+.mact { font-weight: 400; font-size: 13px; color: var(--ink-2); }
+.mact .linkish, .mact a { color: var(--navy); }
+.wcal { margin: 0; font-size: 13.5px; color: var(--ink-2); }
+.wcal .linkish { font-size: inherit; }
+.mact .wlsep, .wcal .wlsep { color: var(--ink-2); margin: 0 2px; }
 /* The column never grows past the panel (a long menu of towns once made it 404px wide on a 375px phone). */
 .next { grid-template-columns: minmax(0, 1fr); }
 .next select { max-width: 100%; }
@@ -5259,9 +5265,13 @@ function nextSteps(b, bare = false) {
   if (head) what = what.replace(/^<p class="when">Next:.*?<\/p>/, "");
   const meet = nextDate(b);
   // (A floor day's date is in the head, and in the ask on your legislators' lines: floorAsk().)
-  if (meet?.kind === "floor") {}
-  else if (meet?.kind === "meets") what += `<p class="when">The ${esc(meetComm(meet))} meets ${meetWhen(meet)}; this bill could come up.</p>`;
-  else if (meet && !(R.now?.step === "comm" && head.includes(" · "))) what += `<p class="when">${meetHead(meet)}: ${esc(meetComm(meet))}, ${fmtMeet(meet.when, true)}.</p>`;
+  // (With ?watch=b: its room, "Add to calendar" and "Watch ↗" after the line, or on a line of their own when the date is
+  // in the head.)
+  const acts = meetActs(b, meet);
+  if (meet?.kind === "floor") { if (acts) what += `<p class="when">${acts}</p>`; }
+  else if (meet?.kind === "meets") what += `<p class="when">The ${esc(meetComm(meet))} meets ${meetWhen(meet)}; this bill could come up.${acts ? ` ${acts}` : ""}</p>`;
+  else if (meet && !(R.now?.step === "comm" && head.includes(" · "))) what += `<p class="when">${meetHead(meet)}: ${esc(meetComm(meet))}, ${fmtMeet(meet.when, true)}.${acts ? ` ${acts}` : ""}</p>`;
+  else if (acts) what += `<p class="when">${acts}</p>`;
   // Its text replaced by the other house, now back for a vote on it (b.rewrite): what the Rules Committee's meeting is for,
   // when that's the meeting, and what each answer leads to.
   if (plan.actionable && R.now?.step === "agree" && b.rewrite && !R.now.conf) {
@@ -6650,6 +6660,20 @@ function historyBlock(b) {
     const words = voicePass(b, x.house, x.d);
     if (words) x.html += ` <span class="tally">· ${esc(words)}</span>`;
   }
+  // Recordings of its hearings (?watch=b): "Watch ↗" on that day's line for the committee, else a line of its own.
+  // A floor debate's ("House floor": Utah's) goes on that day's floor line of that house, else "Debated on the House floor".
+  if (WATCH_B) for (const v of b.videos || []) {
+    if (/ floor$/.test(v.committee)) {
+      const h = floorCode(v), on = items.find((x) => x.d === v.day && x.house === h && !x.video) || items.find((x) => x.d === v.day && x.rank === 2 && x.html.includes(floorHouse(v)) && !x.video);
+      if (on) { on.video = true; on.html += ` <span class="tally">· ${watchLink(v.url)}</span>`; }
+      else items.push({ d: v.day, html: `Debated on the ${esc(UNI ? "" : `${floorHouse(v)} `)}floor <span class="tally">· ${watchLink(v.url)}</span>`, rank: 2, seq: 900, video: true });
+      continue;
+    }
+    const name = v.committee.replace(/^(?:Senate|House|Assembly|Joint)\s+/i, "").toLowerCase();
+    const same = items.find((x) => x.d === v.day && x.rank === 1 && x.html.toLowerCase().includes(name) && !x.video);
+    if (same) { same.video = true; same.html += ` <span class="tally">· ${watchLink(v.url)}</span>`; continue; }
+    items.push({ d: v.day, html: `Taken up by the ${esc(meetComm(v))} <span class="tally">· ${watchLink(v.url)}</span>`, rank: 1, seq: 900, video: true });
+  }
   items.sort((x, y) => x.d.localeCompare(y.d) || x.rank - y.rank || x.seq - y.seq);
   if (DATA.current && b.stage === 4 && b.due) items.push({ d: b.due, html: esc(STATE.dueLabel(b.due)), est: true });
   return `<div class="keydates votes history"><h4>History</h4><ol>${items.map((x) =>
@@ -7173,6 +7197,115 @@ const floorWords = (m, time) => (floorLikely(m) ? "Likely floor vote" : floorSur
 const nextDate = (b) => [nextAgenda(b) || nextMeets(b), nextFloor(b)].filter(Boolean).sort((x, y) => (x.when < y.when ? -1 : 1))[0] || null;
 // A row's date (its tag, the sort by meeting): the one the list is filtered by, else the soonest.
 const rowMeet = (b) => (state.agenda === "floor" ? nextFloor(b) : state.agenda === "soon" ? nextAgenda(b) : state.agenda === "meets" ? nextMeets(b) : null) || nextDate(b);
+
+// ---- Calendar files and hearing videos (2026-12-03, the owner's go-ahead; shown only with ?watch=b while she looks) ----
+// "Add to calendar" on a bill's next meeting (one event) and on the watchlist (every meeting still to come for its bills):
+// a .ics file made here in the browser, nothing sent or stored. Times are the state's (DATA.tz, its profile's TIMEZONE),
+// written in UTC; a meeting with no time is an all-day event. Canceled meetings are already out of the data (each state's
+// agendas() leaves them out), and a floor vote only guessed from the history isn't offered. "Watch ↗": the legislature's
+// own video page for that meeting (an agenda entry's `watch`), and the recordings of past hearings in the history
+// (b.videos, a state's videos(); notes/hearing-video-survey.md).
+const WATCH_B = (() => { try { return new URLSearchParams(location.search).get("watch") === "b"; } catch (e) { return false; } })();
+const decodeVideos = (v) => (Array.isArray(v) ? v.map(([d, c, u]) => ({ day: dayOf(String(d)), committee: c || "", url: u || "" })).filter((x) => /^https:\/\//.test(x.url)) : []);
+// A bill's meetings still to come that a calendar can hold (WatchRules.nextMeeting()'s rule for "still to come").
+const calMeets = (b) => b.agenda.filter((a) => !floorLikely(a) && WatchRules.nextMeeting([a], DATA.current, b.stage));
+// What a meeting is, in a calendar's title: "Senate Judiciary Committee", "Senate floor vote", "On the Senate calendar".
+const meetWhat = (m) => (m.kind === "floor" ? (floorSure(m) ? `${UNI ? "Floor" : `${floorHouse(m)} floor`} vote` : `On the ${floorHouse(m)} calendar`)
+  : m.kind === "meets" ? `${meetComm(m)} meets` : MEET_KIND[m.kind] ? `${MEET_KIND[m.kind].replace(/ \(.*/, "")}: ${meetComm(m)}` : meetComm(m));
+const icsText = (t) => String(t).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+const icsStamp = (t) => new Date(t).toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
+// A line folded at 75 bytes (RFC 5545): the rest on lines that start with a space.
+function icsFold(line) {
+  const out = [];
+  let cur = "", n = 0;
+  for (const ch of line) {
+    const c = ch.codePointAt(0), k = c < 128 ? 1 : c < 2048 ? 2 : c < 65536 ? 3 : 4;
+    if (n + k > 75) { out.push(cur); cur = " "; n = 1; }
+    cur += ch; n += k;
+  }
+  return out.concat(cur).join("\r\n");
+}
+// A time in the state's zone, "2027-02-03T10:00:00", in UTC as a calendar file writes it: "20270203T160000Z". (No zone
+// known: the time as it stands, which a calendar reads as the viewer's own.)
+function zoneToUtc(when, tz) {
+  const [y, mo, d, h, mi] = when.match(/\d+/g).map(Number), wall = Date.UTC(y, mo - 1, d, h, mi);
+  const plain = `${when.slice(0, 10).replace(/-/g, "")}T${String(h).padStart(2, "0")}${String(mi).padStart(2, "0")}00`;
+  if (!tz) return plain;
+  try {
+    const f = new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" });
+    const ahead = (t) => { const p = Object.fromEntries(f.formatToParts(new Date(t)).map((x) => [x.type, +x.value])); return Date.UTC(p.year, p.month - 1, p.day, p.hour % 24, p.minute) - t; };
+    let t = wall - ahead(wall);
+    t = wall - ahead(t);
+    return icsStamp(t);
+  } catch (e) { return plain; }
+}
+// One event: a meeting and the bills on it. The same meeting gets the same id, so a calendar updates it when the file is
+// added again.
+function icsEvent(m, bills, own = "") {
+  const timed = !/T00:00(:00)?$/.test(m.when), d = m.when.slice(0, 10).replace(/-/g, "");
+  const after = new Date(Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8) + 1)).toISOString().slice(0, 10).replace(/-/g, "");
+  const uid = `${STATE.code}-${DATA.session}-${m.committee.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${m.when.replace(/\D/g, "").slice(0, 12)}${own ? `-${own}` : ""}@statebilltracker.org`;
+  const lines = bills.map((b) => `${b.nums[0]}: ${b.title}\n${billLink(b)}`);
+  if (m.kind === "meets") lines.unshift(`The committee meets${m.note ? ` (${m.note})` : ""}; ${bills.length === 1 ? "this bill" : "these bills"} could come up.`);
+  else if (m.kind === "floor" && !floorSure(m)) lines.unshift("On the day's calendar; the vote may come later.");
+  if (m.watch) lines.push(`Watch: ${m.watch}`);
+  return ["BEGIN:VEVENT", `UID:${uid}`, `DTSTAMP:${icsStamp(Date.now())}`, `SEQUENCE:${Math.floor(Date.now() / 6e4) - 29e6}`,
+    ...(timed ? [`DTSTART:${zoneToUtc(m.when, DATA.tz)}`, "DURATION:PT1H"] : [`DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${after}`]),
+    `SUMMARY:${icsText(`${meetWhat(m)}: ${bills.map((b) => b.nums[0]).join(", ")} (${STATE.code === "us" ? "Congress" : stateName()})`)}`,
+    ...(m.room ? [`LOCATION:${icsText(m.room)}`] : []),
+    `DESCRIPTION:${icsText(lines.join("\n\n"))}`,
+    ...(bills.length === 1 ? [`URL:${billLink(bills[0])}`] : []),
+    "END:VEVENT"];
+}
+function downloadIcs(name, events) {
+  const text = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//statebilltracker.org//Bill Tracker//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+    ...events.flat(), "END:VCALENDAR"].map(icsFold).join("\r\n") + "\r\n";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "text/calendar;charset=utf-8" }));
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1e4);
+}
+// The watchlist's meetings still to come, each with its bills, soonest first: [{m, bills}].
+function watchCal(bills) {
+  const by = new Map();
+  for (const b of bills) for (const m of calMeets(b)) {
+    const k = `${m.committee}|${m.when}|${m.kind}`;
+    if (!by.has(k)) by.set(k, { m, bills: [] });
+    if (!by.get(k).bills.includes(b)) by.get(k).bills.push(b);
+  }
+  return [...by.values()].sort((x, y) => (x.m.when < y.m.when ? -1 : 1));
+}
+// The watchlist's line: "Coming up: 3 committee meetings, 1 floor vote · Add to calendar".
+function watchCalLine(bills) {
+  if (!WATCH_B || !DATA.current) return "";
+  const ms = watchCal(bills), fl = ms.filter((x) => x.m.kind === "floor");
+  if (!ms.length) return "";
+  const cm = ms.length - fl.length, sure = fl.every((x) => floorSure(x.m));
+  const words = [cm && `${num(cm)} committee meeting${cm === 1 ? "" : "s"}`,
+    fl.length && (sure ? `${num(fl.length)} floor vote${fl.length === 1 ? "" : "s"}` : `${num(fl.length)} floor calendar${fl.length === 1 ? "" : "s"}`)].filter(Boolean).join(", ");
+  return `<p class="wcal">Coming up: ${words} <span class="wlsep">·</span> <button class="linkish" type="button" data-ics="w">Add to calendar</button></p>`;
+}
+const watchLink = (u, words = "Watch") => `<a class="watchv" href="${esc(u)}" target="_blank" rel="noopener" data-out="video" title="The legislature's video of this meeting">${esc(words)} ↗</a>`;
+// After a bill's next meeting in its panel: its room, "Add to calendar" and "Watch ↗".
+function meetActs(b, m) {
+  if (!WATCH_B || !m || floorLikely(m) || !DATA.current) return "";
+  return `<span class="mact">${m.room ? `${esc(m.room)} <span class="wlsep">·</span> ` : ""}<button class="linkish" type="button" data-ics="${b.idx}:${b.agenda.indexOf(m)}">Add to calendar</button>${m.watch ? ` <span class="wlsep">·</span> ${watchLink(m.watch)}` : ""}</span>`;
+}
+// A click on "Add to calendar": one meeting ("12:3", a bill's index and its agenda entry), or the watchlist's ("w").
+function calClick(btn) {
+  const k = btn.dataset.ics;
+  if (k === "w") {
+    const bills = SHARED ? BILLS.filter(sharedStance) : BILLS.filter(isWatched), ms = watchCal(bills);
+    if (ms.length) downloadIcs(`${STATE.code}-watchlist-meetings.ics`, ms.map((x) => icsEvent(x.m, x.bills)));
+    countUse(`calendar/${STATE.code}/watchlist`);
+    return;
+  }
+  const [i, j] = k.split(":").map(Number), b = BILLS[i], m = b?.agenda[j];
+  if (!m) return;
+  downloadIcs(`${baseNum(b.nums[0])}-${m.when.slice(0, 10)}.ics`, [icsEvent(m, [b], baseNum(b.nums[0]))]);
+  countUse(`calendar/${STATE.code}/${baseNum(b.nums[0])}`);
+}
 // Tags after a watched bill's title: what's new, and a committee meeting coming up.
 function newsTags(b) {
   if (!isWatched(b)) return "";
@@ -7765,6 +7898,8 @@ function renderWatchView() {
   }
 
   if (!SHARED) showPubViews();
+  // (?watch=b: the meetings coming up for these bills, and a calendar file of them.)
+  if (!(SHARED && SHARED_META?.error)) card.insertAdjacentHTML("beforeend", watchCalLine(SHARED ? list : here));
   const { active, idle, decided } = items, every = [...active, ...idle, ...decided];
   $("wlActions")._items = every;
 
@@ -8754,6 +8889,8 @@ function wire() {
     if (ct) { const [how, who] = ct.dataset.contact.split("|"); countUse(`contact/${who}/${how}`); step("contacted"); }
     const out = e.target.closest("[data-out]");
     if (out) countUse(`read/${out.dataset.out}`);
+    const ics = e.target.closest("[data-ics]");
+    if (ics) { calClick(ics); return; }
     if (e.target.closest("[data-mycounty]")) { const c = LINK_COUNTY.mine; LINK_COUNTY = null; setCounty(c); return; }
     if (e.target.closest("[data-goreps]")) { $("whereBox").open = true; $("whereBox").scrollIntoView({ block: "nearest" }); return; }
     const fr = e.target.closest("[data-findreps]");
@@ -9515,14 +9652,14 @@ function setHist(b, hist, session = DATA.session) {
 const partiesOf = (p) => (Array.isArray(p) ? (p[0] && p[1] ? "DR" : p[0] ? "D" : p[1] ? "R" : "") : p || "");
 // A bill's title, history and what only its row, panel and some filters read (from the rows part, or its shard: build_data.py's
 // ROW_COLS): [laws, committees, co-sponsors, program, law, parties, main topic, [[co-sponsors, status, committee] per version],
-// the governor's signing memo, the committee it's in].
+// the governor's signing memo, the committee it's in, and the recordings of its hearings where it has any].
 function setRow(b, title, acts, T, more) {
   const s = (i) => (i < 0 ? null : T[i]);
   b.title = title;
   b.vers.forEach((v, k) => { v.actions = ((acts || [])[k] || []).map(([dt, t]) => [dayOf(dt), T[t]]); });
   if (more) {
-    const [laws, comms, cosp, program, law, parties, mainTopic, vers, memo, comm] = more;
-    Object.assign(b, { laws: laws.map(s), comms: comms.map(s), cosp, program: s(program), law: s(law), memo: memo || "", comm: s(comm),
+    const [laws, comms, cosp, program, law, parties, mainTopic, vers, memo, comm, videos] = more;
+    Object.assign(b, { laws: laws.map(s), comms: comms.map(s), cosp, program: s(program), law: s(law), memo: memo || "", comm: s(comm), videos: decodeVideos(videos),
       partyCount: Array.isArray(parties) ? parties : [0, 0], parties: partiesOf(parties), mainTopic: mainTopic || (b.topics || [])[0] || "" });
     b.vers.forEach((v, k) => { const x = vers[k]; if (x) Object.assign(v, { cosp: x[0], statusDesc: s(x[1]), committee: s(x[2]) }); });
   }
@@ -9776,7 +9913,7 @@ function decode(raw) {
   // (On the public site, the bills whose titles and histories came in the list part; the rest come next.)
   const rowsIn = raw.rowsIn ? new Set(raw.rowsIn) : null;
   raw.bills = rows.map((r, i) => {
-    let [title, summary, laws, comms, topics, flags, stage, passedIn, chapter, veto, comm, last, cosp, act, lawCode, program, law, vers, intro, hist, kd, parties, votes, agenda, places, mainTopic, similar, memo, vetoNote, partOf, news, rewrite, into] = r;
+    let [title, summary, laws, comms, topics, flags, stage, passedIn, chapter, veto, comm, last, cosp, act, lawCode, program, law, vers, intro, hist, kd, parties, votes, agenda, places, mainTopic, similar, memo, vetoNote, partOf, news, rewrite, into, videos] = r;
     summary = decodeSummary(summary, title);
     const dates = Object.fromEntries(KEY_DATES.map((k, i) => [k, kd[i] ? day(kd[i].split(";").pop()) : null]));
     // Every date each house passed it (a bill sent back in year two may pass twice).
@@ -9795,7 +9932,11 @@ function decode(raw) {
       title, summary, act, lawCode, topics, stage, chapter, veto, cosp, intro, dates,
       partyCount: Array.isArray(parties) ? parties : [0, 0],
       parties: partiesOf(parties),
-      agenda: (agenda || []).map(([c, when, kind, note]) => ({ committee: str(c), when, kind: kind || "", note: note || "" })),
+      // (An entry's last item may be its room and video page: {room, watch}, build_data.py's agenda_of().)
+      agenda: (agenda || []).map(([c, when, ...more]) => {
+        const [kind, note] = more.filter((x) => typeof x === "string"), x = more.find((y) => y && typeof y === "object") || {};
+        return { committee: str(c), when, kind: kind || "", note: note || "", room: x.room || "", watch: x.watch || "" };
+      }),
       places: (places || []).map((i) => (raw.counties || [])[i] || "?"),
       mainTopic: mainTopic || (topics || [])[0] || "",
       similar: decodeSimilar(similar),
@@ -9824,6 +9965,8 @@ function decode(raw) {
       partOf: Array.isArray(partOf) ? partOf : null,
       // Its contents went into a bill that isn't a law (or not yet): [that bill's number, the day] (part_of.py's into()).
       into: Array.isArray(into) ? into : null,
+      // Recordings of its past hearings: [[day, committee, address]] (a state's videos(); in the rows part and the shards).
+      videos: decodeVideos(videos),
       nums: v.map((x) => x.p), sponsors: v.map((x) => x.sponsor).filter(Boolean), vers: v,
       rowIn: !rowsIn || rowsIn.has(i),
       // (On the public site, a bill's panel waits for its shard: needBills().)

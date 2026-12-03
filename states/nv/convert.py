@@ -155,9 +155,12 @@ def page(session, p):
         d = re.search(r'data-th="Date">(?:<a[^>]*>)?([^<]*)', row)
         t = re.search(r'data-th="Time">\s*(?:<a[^>]*>)?([^<]*)', row)
         rec = re.search(r'data-th="Recommendation">(.*?)</td>', row, re.S)
+        # The meeting's video ("View": the Legislature's Harmony player, its own page for that meeting, 2026-12-03).
+        vid = re.search(r"""window\.open\('(https://sg001-harmony\.sliq\.net/[^'"\s]+)'""", row)
         if c and d:
             hearings.append({"committee": text(c.group(1) or c.group(2)), "date": day(d.group(1)), "time": text(t.group(1)) if t else "",
-                             "rec": strip_tags(rec.group(1)) if rec else "", "work": "Work Session" in row})
+                             "rec": strip_tags(rec.group(1)) if rec else "", "work": "Work Session" in row,
+                             "video": html.unescape(vid.group(1)) if vid else ""})
     rows = []
     for d, a in re.findall(r'data-th="Date">([^<]*)</td>\s*<td class="col" data-th="Action">(.*?)</td>', region(s, "Bill History"), re.S):
         rows.append((day(d), text(re.sub(r"<[^>]+>", " ", a.replace("\n", " ")))))
@@ -1226,7 +1229,7 @@ def agendas(session):
                 t = datetime.strptime(x["time"], "%I:%M %p").strftime("%H:%M:00")
             except ValueError:
                 t = "00:00:00"
-            entry = [c, f"{x['date']}T{t}"]
+            entry = [c, f"{x['date']}T{t}"] + ([{"watch": x["video"]}] if x.get("video") else [])
             if entry not in out.setdefault(p, []):
                 out[p].append(entry)
     # Floor calendars (states/floorcal.py; fetch.py's daily_files(), floor.json): the next day's Daily File. The Senate's
@@ -1248,6 +1251,29 @@ def agendas(session):
                 sure = name == "GENERAL FILE" and c["house"] == "Senate"
                 for b in bills:
                     floorcal.add(out, b, floorcal.entry(c["house"], f"{c['day']}T00:00:00", listed=not sure))
+    return {k: v for k, v in out.items() if v}
+
+
+# A hearing row's recommendation when the committee took the bill up (videos()).
+TOOK_UP = re.compile(r"(?:Heard|Do pass|Amend|Without recommendation|Rescind)\b", re.I)
+
+
+def videos(session):
+    """Recordings of the bill's past committee meetings, from its NELIS page's hearings table (each row's "View" button,
+    the Legislature's own Harmony page for that meeting): bill -> [["2025-04-09", "Senate Judiciary", "https://..."], ...].
+    Only meetings that took the bill up (the row's recommendation: "Heard", "Do pass", "Amend, and do pass as amended",
+    "Without recommendation" ...); not those where it was only "Mentioned no jurisdiction", "Not heard", "Not considered",
+    "Discussed as BDR" (before it was a bill) or "After Passage Discussion". (2025: 3,545 of the 3,688 rows have a video;
+    3,039 of them took the bill up; 2023: 2,919. notes/hearing-video-survey.md.)"""
+    today = date.today().isoformat()
+    out = {}
+    for p in (load(session, "list").get("bills") or {}):
+        for x in (page(session, p) or {}).get("hearings") or []:
+            if x["date"] < today and x.get("video") and TOOK_UP.match(x.get("rec") or ""):
+                c = re.sub(r"^(Assembly|Senate) Committee on ", r"\1 ", x["committee"])
+                entry = [x["date"], c, x["video"]]
+                if entry not in out.setdefault(p, []):
+                    out[p].append(entry)
     return {k: v for k, v in out.items() if v}
 
 

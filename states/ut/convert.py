@@ -507,9 +507,9 @@ def agendas(session):
     today = datetime.now(ZoneInfo(P.TIMEZONE)).date().isoformat()
     out = {}
 
-    def add(key, name, when):
-        if when[:10] >= today and [name, when] not in out.setdefault(key, []):
-            out[key].append([name, when])
+    def add(key, name, when, room=""):
+        if when[:10] >= today and not any(e[:2] == [name, when] for e in out.setdefault(key, [])):
+            out[key].append([name, when] + ([{"room": room}] if room else []))
 
     try:
         for key, meets in json.load(open(os.path.join(folder(session), "agendas.json"))).items():
@@ -529,8 +529,49 @@ def agendas(session):
             name = re.sub(r"(?: Standing)? Committee$", "", (a.get("committeeName") or "").strip())
             if t and name:
                 name = name if re.match(r"(House|Senate) ", name) else f"Joint {name}"
-                add(f"{m.group(1)}{int(m.group(2))}", name, f"{t.group(1)}T{int(t.group(2)):02d}:{t.group(3)}:00")
+                # (Its room, "450 State Capitol", for calendar files.)
+                add(f"{m.group(1)}{int(m.group(2))}", name, f"{t.group(1)}T{int(t.group(2)):02d}:{t.group(3)}:00",
+                    re.sub(r"\s+", " ", a.get("mtgPlace") or "").strip())
     return {k: sorted(v, key=lambda x: x[1]) for k, v in out.items() if v}
+
+
+def videos(session):
+    """Recordings of the bill's past committee meetings and floor debates, from the markers the API keeps with each bill
+    (agendaList[].markerID, floorDebateList[].markerID: the links le.utah.gov's own bill page builds, js/rexBill.js):
+    bill -> [["2026-01-28", "Senate Revenue and Taxation", "https://www.utleg.gov/event-streaming/committee/timeline/290655"],
+    ["2026-01-26", "House floor", "https://www.utleg.gov/event-streaming/floor/marker/132991"], ...]. A committee's recording
+    starts at the meeting's start, a floor debate's at the bill. (2026: 1,414 of 1,545 agenda items have a marker.)"""
+    today = datetime.now(ZoneInfo(P.TIMEZONE)).date().isoformat()
+    out = {}
+    for f in glob.glob(os.path.join(folder(session), "bills", "*.json")):
+        try:
+            b = json.load(open(f))
+        except (OSError, ValueError):
+            continue
+        num = b.get("billNumber") or os.path.basename(f)[:-5]
+        m = re.match(r"([A-Z]+)0*(\d+)", num)
+        # (Bills and constitutional amendments only, as load_session() keeps.)
+        if not m or (m.group(1) not in ("HB", "SB") and not is_amendment(text(b.get("shortTitle") or b.get("shorttitle")), num)):
+            continue
+        got = []
+        for a in b.get("agendaList") or []:
+            t = re.match(r"\d{4}-\d\d-\d\d", a.get("mtgDate") or "")
+            name = re.sub(r"(?: Standing)? Committee$", "", (a.get("committeeName") or "").strip())
+            if t and name and str(a.get("markerID") or "").isdigit() and t.group(0) < today:
+                name = name if re.match(r"(House|Senate) ", name) else f"Joint {name}"
+                got.append([t.group(0), name, f"https://www.utleg.gov/event-streaming/committee/timeline/{a['markerID']}"])
+        for a in b.get("floorDebateList") or []:
+            d = re.match(r"(\d{1,2})/(\d{1,2})/(\d{4})$", a.get("sessionDate") or "")
+            h = {"H": "House", "S": "Senate"}.get(a.get("house"))
+            if d and h and str(a.get("markerID") or "").isdigit():
+                day = f"{d.group(3)}-{int(d.group(1)):02d}-{int(d.group(2)):02d}"
+                if day < today:
+                    got.append([day, f"{h} floor", f"https://www.utleg.gov/event-streaming/floor/marker/{a['markerID']}"])
+        key = f"{m.group(1)}{int(m.group(2))}"
+        for e in got:
+            if e not in out.setdefault(key, []):
+                out[key].append(e)
+    return {k: sorted(v) for k, v in out.items() if v}
 
 
 def parties(session, recs):
