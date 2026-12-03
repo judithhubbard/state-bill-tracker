@@ -79,6 +79,7 @@ from collections import Counter
 from datetime import date, datetime, timedelta
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from states import window as W
+from states.nd import fiscal
 
 SITE = "https://ndlegis.gov"
 DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "nd"))
@@ -584,14 +585,24 @@ def fiscal_notes(found, minutes=FISCAL_MINUTES):
                 continue
             have = load(os.path.join(out, f"{key}.json"), {})
             n = len(b.get("versions") or [])
-            if have.get("versions") == n:
+            # (A note read before its table was kept, 2026-12-03: its PDF alone is read again, once.)
+            again = have.get("versions") == n and have.get("note") and "money" not in have
+            if have.get("versions") == n and not again:
                 continue
-            queue.append((-len(b.get("actions") or []), key, n, b["url"].replace("/bill-overview/bo", "/bill-index/bi")))
-        queue.sort()
+            queue.append((-len(b.get("actions") or []), key, n, b["url"].replace("/bill-overview/bo", "/bill-index/bi"),
+                          have if again else None))
+        queue.sort(key=lambda q: q[:3])
         got = done = 0
-        for _, key, n, url in queue:
+        for _, key, n, url, old in queue:
             if time.time() > stop_at or out_of_time():
                 break
+            if old:
+                pdf = get(url.rsplit("/bill-index/", 1)[0] + "/fiscal-notes/" + old["note"], f"{a['year']} {key} fiscal note")
+                if isinstance(pdf, bytes) and pdf.startswith(b"%PDF"):
+                    old["money"] = fiscal.read(pdf)
+                    save(old, os.path.join(out, f"{key}.json"))
+                    done += 1
+                continue
             body = get(url, f"{a['year']} {key} versions page")
             if not isinstance(body, bytes):
                 continue
@@ -603,6 +614,10 @@ def fiscal_notes(found, minutes=FISCAL_MINUTES):
                 if summary is None:
                     continue  # unreadable: asked again next run
                 rec.update(note=notes[-1], summary=summary)
+                try:  # the note's section 1 table, for its headline (states/nd/fiscal.py)
+                    rec["money"] = fiscal.read(pdf)
+                except Exception as e:  # noqa: BLE001
+                    print(f"  {key} fiscal note table: {type(e).__name__}", flush=True)
                 got += bool(summary)
             os.makedirs(out, exist_ok=True)
             save(rec, os.path.join(out, f"{key}.json"))

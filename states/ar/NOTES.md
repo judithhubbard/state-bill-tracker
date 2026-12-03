@@ -138,3 +138,28 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   It also replaced Open States's link for Alex Holladay, a Ballotpedia thumbnail named "Kathryn_Rhodes".
 
 - **Laws referred to the voters (2026-12-03; states/referred.py, docs/features.md):** SB 421 of 2025 (Act 578, 2026 Issue 4, up to $500 million in water and waste bonds, approved 56.37%) is marked, from the Governor's proclamation of the certified tabulation.
+
+- **Hearing video (2026-12-03; notes/hearing-video-survey.md):** each bill's page on arkleg.state.ar.us has a "Meetings"
+  list: every committee meeting and floor session the bill was in, with its day, time, name ("Senate City, County - Local
+  Affairs"; "House Meeting" is the House's daily session, "Senate Floor Session") and room, and a "Video" link to the
+  Legislature's Sliq PowerBrowser starting at the bill (`mediaStartTime`). `states/ar/videos.py` (last in fetch.py's run,
+  at most 8 minutes, one page a second) reads each bill's page once, again when its history changes, and while its
+  session is this year's when a listed meeting without a video is past; data/ar/<biennium>/videos_<2025R>.json.
+  convert.py's `videos()` gives each past meeting with a video ("House floor" / "Senate floor" for the sessions). The
+  video service (sg001-harmony.sliq.net) bars robots: only linked, never read. Tested 2026-12-03 on 87 bills of 2025R
+  (3 minutes): 26 had videos, 51 links (Senate Judiciary 13, Senate floor 8, House floor 7 ...). A regular session's
+  ~1,700 bills take about 8 runs; then a run reads only the changed ones.
+- **Fiscal notes (2026-12-03; states/ar/fiscal.py, link only): actuarial cost studies.** Arkansas's cost notes have
+  three writers: for a retirement bill, an actuarial cost study by the Joint Committee on Public Retirement and Social
+  Security Programs' actuary (Osborn, Carreiro & Associates; files <bill>-C<n>.pdf, "Committee Actuary" on the bill
+  page) and one by the retirement system's own actuary (<bill>-R<n>.pdf, "System Actuary", a letter to the system's
+  director); for a few tax bills, the DFA's fiscal impact statement (<bill>-DFA<n>.pdf). The BLR's file server lists
+  the studies in one folder a session (webftp.blr.arkansas.gov/?folder=/Assembly/2025/2025R/Actuarials, no robots.txt):
+  fetch.py lists it each run (fiscal.fetch(), one request a session) into data/ar/<biennium>/<code>/actuarials.json.
+  The DFA's aren't linked: the "Fiscal Impacts" folders on the file server are empty for every session, and
+  BillsInCommitteesWithFiscalImpacts.txt holds only bills in committee at the moment. Linked: the committee actuary's
+  newest study, else the system's, at arkleg.state.ar.us/Home/FTPDocument?path=%2FAssembly%2F2025%2F2025R%2FActuarials%2F
+  HB1068-C1.pdf (the bill page's own address; robots.txt allows all but ChatGPT's agents), "Joint Committee on Public
+  Retirement's actuary · Actuarial cost study ›" or "The retirement system's actuary · ...". Branch run 2026-12-03:
+  2023 35 bills (33 committee, 2 system only: HB 1243, HB 1262), 2025 35 bills, fiscal sessions none; checked HB 1068-C1,
+  HB 1068-R1 and HB 1243-R1 open as PDFs with the writer the label names. No headline: the studies are letters.

@@ -6,6 +6,7 @@ Each bill's documents page on www.legislature.ohio.gov (/legislation/136/hb13/do
 a PDF at /download?key=<n>. fetch() reads the page and the newest analysis (the final one when there is one), keeps the
 part of its text that summarizes the bill (the SUMMARY's bullets, else the DETAILED ANALYSIS's opening) in
 data/oh/<session>/analyses.json, and texts.py turns it into paragraphs (read(), so a better parser needs no new reads).
+The same page's Fiscal Notes section is kept too ("fn": [[key, label]], newest first; 2026-12-03), for states/oh/fiscal.py.
 
 Bounded: at most REQUESTS requests and MINUTES minutes a run, GAP seconds apart; laws first, then bills that moved,
 the newest General Assembly first. A bill is read again only when its versions change (and every 7 days for 30 days
@@ -68,6 +69,14 @@ def analyses(page):
     """[(label, key)] from a documents page's Analysis section, as listed (newest first)."""
     sec = re.search(r"<h2[^>]*>\s*Analysis\s*</h2>(.*?)</section>", page, re.S)
     return re.findall(r'href="[^"]*download\?key=(\d+)"[^>]*>\s*<span>([^<]+)</span>', sec.group(1)) if sec else []
+
+
+def fiscal_notes(page):
+    """[[key, label]] from a documents page's Fiscal Notes section (the Legislative Service Commission's fiscal notes,
+    one per version, newest first), for states/oh/fiscal.py."""
+    sec = re.search(r"<h2[^>]*>\s*Fiscal Notes\s*</h2>(.*?)</section>", page, re.S)
+    return [[k, re.sub(r"\s+", " ", l).strip()]
+            for k, l in re.findall(r'href="[^"]*download\?key=(\d+)"[^>]*>\s*<span>([^<]+)</span>', sec.group(1))] if sec else []
 
 
 def choose(found):
@@ -230,6 +239,8 @@ def fetch(sessions, today=None):
                 ago = (today - date.fromisoformat(old["read"])).days
                 due = (since <= 30 and ago >= 7) or (not old.get("key") and ago >= 60)
                 wait = 1
+                if not due and "fn" not in old:
+                    due, wait = True, 2  # (read before the fiscal notes were kept, 2026-12-03: the page once more)
             if due:
                 ids = s.split()
                 rank = 0 if "EN" in ids else 1 if len(ids) > 1 else 2
@@ -255,7 +266,9 @@ def fetch(sessions, today=None):
                     break
                 continue
             rec = {"sig": s, "changed": old.get("changed") if old.get("sig") == s else str(today), "read": str(today)}
-            pick = choose(analyses(page.decode("utf-8", "replace"))) if page else None
+            html = page.decode("utf-8", "replace") if page else ""
+            rec["fn"] = fiscal_notes(html)
+            pick = choose(analyses(html)) if page else None
             if pick and pick[0] == old.get("key"):
                 rec.update({k: old[k] for k in ("key", "doc", "version", "kind", "raw") if k in old})
             elif pick:

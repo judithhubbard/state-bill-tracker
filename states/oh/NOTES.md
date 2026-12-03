@@ -167,3 +167,15 @@ Assembly that needed it).
   (`houses.houses`), then once the House has passed it the Senate Finance chair and your senator (`oneBill`), then the
   conference (both chairs, your legislators) until it passes. Not measured: policy from standalone bills put into the
   budget bill (it names no bills; LSC's comparison document itemizes each version's provisions).
+
+- **Fiscal notes (2026-12-03; states/oh/fiscal.py, link only):** the Legislative Service Commission's "Fiscal Note &
+  Local Impact Statement" (its Legislative Budget Office), one per version, and a "Final Fiscal Note" for a bill that
+  passed. The bill's documents page (/legislation/136/hb13/documents; robots.txt "Disallow:" empty) lists them under
+  "Fiscal Notes", newest first, each at /download?key=<n>; states/oh/analyses.py, which already reads that page, keeps
+  the list ("fn": [[key, label]] in analyses.json; no extra requests). Bills read before 2026-12-03 are read once more
+  for it (`"fn" not in old`), after the due ones: about 117 bills a run (the 8-minute cap), so the 3 sessions' 3,750
+  bills take about 3 days of runs. Linked: the newest, with its version ("final", "as passed by the Senate", "as
+  reported by the Senate committee"). Branch run 2026-12-03: 117 bills read, 113 with a note (82 final, 19 as passed by
+  the Senate, 11 by the House, 1 as reported); HB 13's note (key 28937, "As Passed by the Senate", "The bill has no
+  direct fiscal effect on the state or political subdivisions") and SB 56's final note (key 27636) opened as PDFs. No
+  headline: the notes' findings are prose.

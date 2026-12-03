@@ -190,3 +190,25 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   as New Jersey's). The video RSS feeds (rest.scstatehouse.gov/api/v1/rss/house/video) aren't used: their titles
   ("E.P.W. Higher Education Subcommittee") and keys don't match the schedule's. Tested on the first weeks of 2025
   (28 recorded meetings with bills in five House weeks). Floor sessions aren't linked (whole days).
+**Fiscal impact statements (2026-12-03; states/sc/fiscal.py, notes/fiscal-notes-survey.md).** "What it costs" links the
+newest statement of the Revenue and Fiscal Affairs Office (link "Fiscal impact statement ›"). Each bill's "Fiscal Impact
+Statement History" page (/fiscalimpact.php?type=BILL&session=126&bill_number=3047) lists its statements newest first,
+as PDFs named for the version (/sess126_2025-2026/fiscalimpactstatements/H3047 2025-01-14 introduced.pdf; "amended",
+"signed", "updated" ...). There's no session list (the folder answers 403; rfa.sc.gov's own search stops at 2021-22),
+and bills.json's "fiscal" flag (the bill search's "View Fiscal Impact" link) misses most: 7 of 10 unflagged bills with
+long histories had one. So fetch.py's end (`fiscal.main()`, never holding the run) reads every General Bill and Joint
+Resolution's list, 2 s apart (robots.txt, re-read 2026-12-03, bars neither address and sets no crawl delay), 6 minutes
+a run for the newest session and 3 for the one before, flagged bills and long histories first; a list is read again
+when the bill's history grows, or every two weeks in the newest session while the bill moved in the last 120 days; each
+statement once. data/sc/<year>/fiscal_list.json and fiscalnotes.json. A first copy of both sessions (about 4,500 lists
+and 1,500 statements) takes about 30 runs; a branch test read 262 lists, all with a statement (the flagged ones first);
+random samples suggest about a third of bills have one. The headline reads the newest version's block of the
+"Explanation of Fiscal Impact": "No cost to the state" when State Revenue and the local sections are all "N/A" and State
+Expenditure is "N/A" or says there's no expenditure (fiscal) impact, with no hedge (undetermined, may, could, depend,
+up to, however, a range ...) in a sentence about money in it or the summary; "Costs the state's general fund about $X a
+year" from one recurring General Fund figure ("will result in an increase in General Fund expenditures of $1,800,000
+annually") with State Revenue "N/A" and no hedge, none seen yet (H 3529 of 2025, the survey's example, is held back by
+"may not begin until funding ... is appropriated"); the version beside the line from the statement's own heading ("as
+amended by the Senate"). Everything else gets the link alone: 31 of 262 statements in the test (12%; 5 of 21 in a
+random sample). Hand-checked 2026-12-03: 23 headlines against the statements themselves (17 read here, 6 more fetched
+after the second test run), all right.

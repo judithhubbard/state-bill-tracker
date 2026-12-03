@@ -146,3 +146,14 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 ## Speaking up at a hearing (2026-12-03)
 
 Not wired: subcommittee meetings' ids are on /committees/meetings/meetingsListChamber (allowed; one read per chamber), but the public comment form's link for an upcoming meeting couldn't be confirmed out of session. Re-check in January 2027.
+
+## Fiscal notes (2026-12-03; states/ia/fiscal.py, link only)
+
+The Legislative Services Agency's Fiscal Services Division writes a fiscal note on request, one version at a time
+("Fiscal Note Version - As amended and passed by the House"). The bill's history page (bills/HF385.html, already
+downloaded) has a "Fiscal note." action linking https://www.legis.iowa.gov/docs/publications/FN/1525317.pdf (robots.txt
+bars only /chambers/; the PDF answered from here, HF 385 of 2025). The newest is linked (latest action day, then highest
+document number). Only bills whose official page fetch.py has read get one: Open States' records keep the "Fiscal note."
+action but not its link, so coverage grows with the backfill. On this computer's copy (174 official pages of 2025-26,
+253 of 2023-24): 22 and 29 bills linked; Open States' records show a fiscal note on 255 of 3,024 bills (2025-26) and 341
+of 3,440 (2023-24), the ceiling. No headline: the notes' "Fiscal Impact" is prose, often several funds and years.

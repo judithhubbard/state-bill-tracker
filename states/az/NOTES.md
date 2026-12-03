@@ -344,3 +344,14 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   Proposition 138's "tipped workers; wages"; the other 2023-24 amendments that reached the voters have matching titles.
 
 - **Laws referred to the voters (2026-12-03; states/referred.py, docs/features.md):** Arizona refers statutes by concurrent resolution ("enacting and ordering the submission to the people of a measure", kind "measure" in data/az/azleg/resolutions.json), which aren't kept (only amendments): Propositions 311-315 of 2024 and 316-320 of 2026 aren't on the site (notes/todo.md). SCR 1021 of 2024 was introduced as an amendment and amended into a referred statute (Proposition 313): it still shows as a constitutional amendment, with its result.
+
+- **Hearing video (2026-12-03; notes/hearing-video-survey.md):** www.azleg.gov/archivedmeetings/ (robots.txt allows it)
+  lists recordings newest first, 50 to a view: "02/17/2026 - House Education", its agenda and the Legislature's own
+  player (/videoplayer/?eventID=2026021012; the download is Invintus's). Older ones only through the page's POSTed date
+  and page form (not used). `videos()` in azleg.py, after agendas(), reads the default view once a day (one request at
+  the 120-second crawl delay), keeping every row in data/az/azleg/videos.json, and keeps each past meeting whose agenda
+  listed a bill (agendas.json is yesterday on, and the agenda texts are dropped after 60 days) in data/az/<year>/met.json.
+  convert.py's `videos()` links a bill to its committee's recording that day when the archive has exactly one (names
+  compared with "&" as "and"). From 2026-12-03 on only: nothing for 2025-26's meetings. Floor sessions ("Senate Floor
+  Session") are in the archive too but not linked (no list here of what a floor day took up). Check after the first
+  session days of January 2027 that 50 rows cover a day (the log says when all 50 were new).

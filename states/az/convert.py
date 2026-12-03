@@ -711,3 +711,32 @@ def agendas(session):
 
 def parties(session, recs):
     return {k: v for k, v in _PARTIES.get(session, {}).items() if v in ("D", "R")}
+
+
+def _vname(name):
+    """"House Health & Human Services" -> "house health and human services" (for matching the archive's names)."""
+    return " ".join(re.sub(r"[^a-z ]", " ", name.lower().replace("&", " and ")).split())
+
+
+def videos(session):
+    """Recordings of the committee meetings whose agenda listed a bill (its History's "Video"): states/az/azleg.py's
+    videos() keeps www.azleg.gov's archived meetings (day, "House Education", the Legislature's player
+    /videoplayer/?eventID=...) and, from the agendas, past meetings and their bills (met.json, from 2026-12-03 on):
+    bill -> [["2027-02-17", "House Education", "https://www.azleg.gov/videoplayer/?eventID=2027021012"]], only where
+    the archive has one recording of that committee that day."""
+    try:
+        rows = json.load(open(os.path.join(P.DATA, "azleg", "videos.json"))).get("rows") or []
+        met = json.load(open(os.path.join(folder(session), "met.json")))
+    except (OSError, ValueError):
+        return {}
+    rec = {}
+    for d, name, ev in rows:
+        rec.setdefault((d, _vname(name)), []).append(f"https://www.azleg.gov/videoplayer/?eventID={ev}")
+    today = datetime.now(ZoneInfo(P.TIMEZONE)).date().isoformat()
+    out = {}
+    for bill, meets in met.items():
+        for name, when in meets:
+            urls = rec.get((when[:10], _vname(name))) or []
+            if when[:10] < today and len(urls) == 1 and [when[:10], name, urls[0]] not in out.setdefault(bill, []):
+                out[bill].append([when[:10], name, urls[0]])
+    return {k: sorted(v) for k, v in out.items() if v}

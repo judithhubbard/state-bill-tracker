@@ -181,8 +181,10 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   `videos()`, column 33) in the History: on that day's committee vote or floor line, else "Taken up by the X Committee" /
   "Debated on the House floor" (a line only for a video isn't counted in the fold's steps). No "watch" in these words:
   the owner read "Watch" as "add to the watchlist". States and sources: notes/hearing-video-survey.md (added
-  2026-12-03 evening: South Dakota's SDPB audio, Texas, California, Oregon and South Carolina; a state with no meeting id
-  is matched by committee and day only where that committee has one recording that day).
+  2026-12-03 evening: South Dakota's SDPB audio, Texas, California, Oregon and South Carolina; then Arkansas (each bill
+  page's own meeting list), North Carolina's House floor audio, Michigan's House archive and Arizona's archive; a state
+  with no meeting id is matched by committee and day only where that committee has one recording that day, with the
+  bills from its record or from agendas kept as meetings pass).
 - **Floor calendars, "comes up for a vote soon" (2026-11-22; more states 2026-12-02):** a bill's day on a house's floor
   calendar is an agenda entry of kind "floor" (states/floorcal.py: ["Senate floor", day, "floor"] a vote set for that day,
   "listed" on the day's calendar but may wait, "likely" a guess from the history), from each converter's `agendas()`;
@@ -458,7 +460,13 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   list part. Headlines: OR and WY and NM from data in hand; UT, VA (fis.py), NC, MO, LA and TX from the notes read once
   each on GitHub by the state's fetch.py (each `fiscal.main()`, the site's crawl delay apart; data/<st>/.../
   fiscalnotes.json). Texas's are held back by its profile.py's `FISCAL_HEADLINES = False` until 20 from the first run
-  are read (`python3 states/tx/fiscal.py --check <folder>`, notes/todo.md). FL and US are links only. Utah's money step:
+  are read (`python3 states/tx/fiscal.py --check <folder>`, notes/todo.md). FL and US are links only. A second round the
+  same day: headlines for WA (OFM's first-biennium totals), MI ("No cost" from the Fiscal Agencies' analyses' FISCAL IMPACT,
+  kept apart by texts.py), MD (DLS's "State Effect: None."), SC (RFA's statements), ND (section 1's table, read by
+  position), DE (the Controller General's Cost table), NV (the bill's printed "Effect on the State: No.", no download)
+  and AK (all "N" notes whose analyses don't hedge); links only for OH, KY, AR (retirement cost studies), IA and NE.
+  Not built: CA (its Appropriations analyses are already the "Committee analyses" link), KS (Cloudflare), IN (no address
+  confirmed), MT (no addresses in the data); each state's NOTES.md "Fiscal notes". Utah's money step:
   `fn.big` (a cost of $20,000 or more to the General, Income Tax and Uniform School Funds) gives moneyAhead() a line
   before the bill is held (what the rule allows, not a prediction). test/data_check.py's `check_fiscal()`: each
   session's coverage (LOOK) and the headlines' words (FAIL).

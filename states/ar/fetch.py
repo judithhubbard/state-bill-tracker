@@ -617,6 +617,13 @@ def main():
                 vetoes.fetch(minutes=3)
             except Exception as e:  # noqa: BLE001
                 print(f"veto letters: failed ({e.__class__.__name__})", flush=True)
+            try:  # the actuarial cost studies' file names (states/ar/fiscal.py), one listing a session
+                from states.ar import fiscal, convert
+                fiscal.fetch(listing, [s for s in convert.sessions() if s >= W.first_session()])
+            except Exception as e:  # noqa: BLE001
+                print(f"actuarial cost studies: failed ({e.__class__.__name__})", flush=True)
+                if e.__class__.__name__ == "Refused":
+                    raise
             try:  # possible identical House and Senate bills' texts as introduced, hashed (states/ar/twintext.py)
                 from states.ar import twintext, convert
                 minutes = 4 if not BUDGET else max(0, min(4, (BUDGET - (time.time() - START)) / 60 - 2))
@@ -633,6 +640,15 @@ def main():
                     billtext.run(request, listing, convert.sessions(), minutes)
             except Exception as e:  # noqa: BLE001
                 print(f"bill texts: failed ({e.__class__.__name__})", flush=True)
+            try:  # the meetings that took each bill up, with their video (states/ar/videos.py); never holds the run back
+                from states.ar import videos, convert
+                minutes = 8 if not BUDGET else max(0, min(8, (BUDGET - (time.time() - START)) / 60 - 2))
+                if minutes > 1:
+                    videos.run(request, convert.sessions(), minutes)
+            except Exception as e:  # noqa: BLE001
+                print(f"meeting videos: failed ({e.__class__.__name__})", flush=True)
+                if e.__class__.__name__ == "Refused":
+                    raise
     except Refused as e:
         print(f"Stopped: the server refused a request ({e})", flush=True)
         if not whole:  # a refusal stops a first copy; once whole, the last copies stay

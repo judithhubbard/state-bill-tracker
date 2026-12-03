@@ -1200,6 +1200,17 @@ def main():
                 veto_letters(have, state)
             except Exception as e:  # never holds South Carolina back
                 print(f"veto letters: failed ({type(e).__name__})", flush=True)
+        if not ONLY:  # RFA's fiscal impact statements (states/sc/fiscal.py, 2026-12-03): 2 s apart, a few minutes a run
+            from states.sc import fiscal
+            for session in have[:2]:
+                if out_of_time():
+                    break
+                try:
+                    fiscal.main(first_year(session), sys.modules[__name__], minutes=6 if session == have[0] else 3)
+                except Refused:
+                    raise
+                except Exception as e:  # never holds South Carolina back
+                    print(f"fiscal impact statements: failed ({type(e).__name__}: {e})", flush=True)
     except Refused as e:
         print(f"Stopped: the server refused a request ({e})", flush=True)
         refused = True
