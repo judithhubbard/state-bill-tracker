@@ -785,7 +785,7 @@ const partyTag = (c) => (PARTY_TAG[c] ? `<span class="pty ${c}" role="img" title
 // rest have no party sponsor), from which each tile gets a thin bar and the panel a bigger one whose parts set PARTY.
 const PARTS = [["D", "Democrats"], ["B", "Both parties"], ["R", "Republicans"], ["-", "Committee or none"]];
 // The panel's key, short enough for one line: "43 Dem · 1 both · 41 Rep".
-const PSHORT = { D: "Dem", B: "both", R: "Rep", "-": "none" };
+const PSHORT = { D: "Dem", B: "both", R: "Rep", "-": "committee" };
 const PCLASS = { D: "pD", B: "pB", R: "pR", "-": "pN" };
 function splitOf(e) {
   if (!e || !e[0]) return null;
@@ -802,7 +802,7 @@ function pbig(sp) {
   const f = PARTY ? " f" : "", on = (c) => String(PARTY === c);
   const words = { D: "Democratic sponsors", B: "sponsors from both parties", R: "Republican sponsors", "-": "no party sponsor (committee bills)" };
   return `<div class="pbig${f}">${PARTS.map(([c], i) => (sp[i] ? `<button type="button" class="${PCLASS[c]}" style="flex-grow:${sp[i]}" data-pp="${c}" aria-pressed="${on(c)}" tabindex="-1" aria-hidden="true" title="${esc(`${sp[i]} with ${words[c]}`)}"></button>` : "")).join("")}</div>`
-    + `<p class="pkey${f}"><span>Sponsors:</span>${PARTS.map(([c, w], i) => (sp[i] ? `<button type="button" data-pp="${c}" aria-pressed="${on(c)}" aria-label="${esc(`${sp[i]} with ${words[c]}: ${PARTY === c ? "show all bills" : "show only these"}`)}"><i class="${PCLASS[c]}"></i>${sp[i]} ${PSHORT[c]}</button>` : "")).join("")}</p>`;
+    + `<p class="pkey${f}"><span>Sponsors:</span>${PARTS.map(([c, w], i) => (sp[i] ? `<button type="button" data-pp="${c}"${c === "-" ? ` title="Introduced by a committee, or no sponsor&rsquo;s party is recorded"` : ""} aria-pressed="${on(c)}" aria-label="${esc(`${sp[i]} with ${words[c]}: ${PARTY === c ? "show all bills" : "show only these"}`)}"><i class="${PCLASS[c]}"></i>${sp[i]} ${PSHORT[c]}</button>` : "")).join("")}</p>`;
 }
 let PP_FOCUS = null;  // after a part of the panel's bar is used, the key's button to focus again once the panel is redrawn
 function ppFocus(body) {

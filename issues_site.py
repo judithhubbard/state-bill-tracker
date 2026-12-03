@@ -1157,7 +1157,7 @@ const step = (n) => (n >= 15 ? 3 : n >= 5 ? 2 : n ? 1 : 0);
 // bar on its tile (hidden when one party is chosen) and a bigger one in the panel, whose parts set the party menu.
 const PARTS = [["D", "Democrats"], ["B", "Both parties"], ["R", "Republicans"], ["-", "Committee or none"]];
 // The panel's key, short enough for one line: "43 Dem · 1 both · 41 Rep".
-const PSHORT = {{ D: "Dem", B: "both", R: "Rep", "-": "none" }};
+const PSHORT = {{ D: "Dem", B: "both", R: "Rep", "-": "committee" }};
 const PCLASS = {{ D: "pD", B: "pB", R: "pR", "-": "pN" }};
 const PWORDS = {{ D: "Democratic sponsors", B: "sponsors from both parties", R: "Republican sponsors", "-": "no party sponsor (committee bills)" }};
 let SPLIT = {{}}, PP_FOCUS = null;
@@ -1179,7 +1179,7 @@ function pbig(sp) {{
   if (!sp || !sp.some(Boolean)) return "";
   const pv = document.getElementById("party").value, f = pv ? " f" : "", on = (c) => String(pv === c);
   return `<div class="pbig${{f}}">${{PARTS.map(([c], i) => (sp[i] ? `<button type="button" class="${{PCLASS[c]}}" style="flex-grow:${{sp[i]}}" data-pp="${{c}}" aria-pressed="${{on(c)}}" tabindex="-1" aria-hidden="true" title="${{esc(`${{sp[i]}} with ${{PWORDS[c]}}`)}}"></button>` : "")).join("")}}</div>`
-    + `<p class="pkey${{f}}"><span>Sponsors:</span>${{PARTS.map(([c, w], i) => (sp[i] ? `<button type="button" data-pp="${{c}}" aria-pressed="${{on(c)}}" aria-label="${{esc(`${{sp[i]}} with ${{PWORDS[c]}}: ${{pv === c ? "show all bills" : "show only these"}}`)}}"><i class="${{PCLASS[c]}}"></i>${{sp[i]}} ${{PSHORT[c]}}</button>` : "")).join("")}}</p>`;
+    + `<p class="pkey${{f}}"><span>Sponsors:</span>${{PARTS.map(([c, w], i) => (sp[i] ? `<button type="button" data-pp="${{c}}"${{c === "-" ? ` title="Introduced by a committee, or no sponsor&rsquo;s party is recorded"` : ""}} aria-pressed="${{on(c)}}" aria-label="${{esc(`${{sp[i]}} with ${{PWORDS[c]}}: ${{pv === c ? "show all bills" : "show only these"}}`)}}"><i class="${{PCLASS[c]}}"></i>${{sp[i]}} ${{PSHORT[c]}}</button>` : "")).join("")}}</p>`;
 }}
 function ppClick(e) {{
   const b = e.target.closest("[data-pp]");
