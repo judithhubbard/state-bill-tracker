@@ -57,8 +57,15 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     Wikipedia and WV MetroNews's returns; 30-4 / 79-21; House 69 Hamrick (R), where Wikipedia's table ticks the
     Democrat). The 43 new members have no email, phone or page until the rosters (read daily) list them; contacts.py
     then removes the results file by itself (`seat_elected()`). Check the live party line after the next run.
-  - New Hampshire switches by itself when the legislators file lists the new members; California on December 7 when
-    the houses' sites do: confirm each.
+  - New Hampshire (Dec 2): seated 2026-12-02 from the November results (states/nh/elected.py: the House Record's
+    members-elect and Wikipedia; Wikipedia and Citizens Count for the Senate; 15-9 / 293-106-1). The 211 new members
+    have no email, phone or page until the General Court's 2027 legislators file and Members.txt list them
+    (contacts.py switches back by itself, next_court()). Check the live party line and a new member's page after the
+    next run.
+  - California on December 7 when the houses' sites do: confirm.
+  - states/seated.py's merge() ties a seat's newcomer to the outgoing member by last name alone (New Hampshire's
+    Cheshire 8: Christine Parshall after Lucius Parshall); NH's sitting() works around it. Checked OK, WV and TN's
+    results: every same-last-name match there is the same person (nicknames). Worth tightening merge() itself.
 
 ### Can be done now (ranked by value: people affected, then how soon sessions need it)
 1. **Congress: the Senate Democrats' leader.** Done 2026-12-02 (Schumer from 2027-01-03, LEADERS_NEXT).
