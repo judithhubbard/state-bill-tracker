@@ -1282,7 +1282,10 @@ details.pfold > .pfb { padding: 0 0 10px; }
 .vdiff.vd-clean ins { background: none; box-shadow: none; padding: 0; color: var(--ink); }
 .vdiff.vd-clean .vd-new { background: none; border-left-color: var(--rule); }
 .vdiff.vd-clean .vd-p { color: var(--ink); }
-.vdiff .vd-more { font-size: 14px; margin-left: 4px; }
+.vdiff .vd-more { font-size: 14px; margin-top: 2px; }
+.vdiff .vd-cut { max-height: 12em; overflow: hidden; -webkit-mask-image: linear-gradient(#000 65%, transparent); mask-image: linear-gradient(#000 65%, transparent); }
+.vdiff .vd-law { color: var(--ink-2); }
+.vdiff.vd-clean .vd-law { display: none; }
 .vdiff .vd-foot { font-size: 13px; color: var(--ink-2); margin-top: 12px; }
 .vdiff .vd-steps { margin-top: 14px; }
 .vdiff .vd-steps h5 { font-size: 13px; color: var(--ink-2); font-weight: 600; margin: 0 0 2px; }
@@ -8547,13 +8550,12 @@ function vdiffFill(d, b) {
     countUse("vdiff/opened");
   }).catch(() => { box.innerHTML = DETAILS_ERROR; d.dataset.got = ""; });
 }
-// A long run of words: the first 60, then "Show more".
-function vdClip(s, tag) {
-  const w = String(s).split(" ");
-  if (w.length <= 70) return `<${tag}>${esc(s)}</${tag}>`;
-  return `<${tag}>${esc(w.slice(0, 60).join(" "))}</${tag}><span hidden> <${tag}>${esc(w.slice(60).join(" "))}</${tag}></span>`
-    + `<button type="button" class="linkish vd-more">Show more</button>`;
-}
+// The bill's own marks against current law, "[words it deletes]", apart from the version's changes: muted when marked,
+// left out of Clean (the passage as the law would read).
+const vdLaw = (s) => esc(s).replace(/\[([^[\]]*)\]/g, '<span class="vd-law">[$1]</span>');
+// A long section: about eight lines, then "Show more" (vdCut(): the fold stays easy to scan).
+const vdCut = (html, words) => (words > 90 ? `<div class="vd-cut">${html}</div><button type="button" class="linkish vd-more">Show more</button>` : html);
+const vdWords = (x) => JSON.stringify(x).split(" ").length;
 const vdList = (items, top) => `<ul class="vd-list">${top || ""}${items.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>`;
 const vdMemos = (d) => (d.memos || (d.memo ? [[d.memo, d.mf]] : []))
   .map(([m, f]) => `<li class="vd-memo">${esc(m)}<small>${esc(f || "From the sponsor's memo.")}</small></li>`).join("");
@@ -8565,22 +8567,22 @@ function vdiffPassages(d) {
     const lab = kind === "r" ? `Section ${old}, taken out` : `Section ${nw}${kind === "a" ? ", added" : ""}`;
     const sub = String(about).startsWith("“") ? "" : ` · ${esc(about)}`;
     if (kind === "r") {
-      h += `<div class="vd-sec vd-gonesec"><p class="vd-h"><b>${lab}</b>${sub}</p><div class="vd-gone">${esc(parts)}</div></div>`;
+      h += `<div class="vd-sec vd-gonesec"><p class="vd-h"><b>${lab}</b>${sub}</p>${vdCut(`<div class="vd-gone">${vdLaw(parts)}</div>`, vdWords(parts))}</div>`;
       if (old === gone[gone.length - 1]) {
         h += `<p class="vd-goneclean">${gone.length === 1 ? `Section ${old} of the original was` : `Sections ${gone.slice(0, -1).join(", ")} and ${old} of the original were`} taken out.</p>`;
       }
       continue;
     }
     h += `<div class="vd-sec"><p class="vd-h"><b>${lab}</b>${sub}</p>`;
-    if (kind === "a") h += `<div class="vd-new">${vdClip(parts, "span")}</div>`;
+    if (kind === "a") h += vdCut(`<div class="vd-new">${vdLaw(parts)}</div>`, vdWords(parts));
     else {
-      h += `<p class="vd-p">`;
+      let t = `<p class="vd-p">`;
       for (const p of parts) {
-        if (Array.isArray(p)) h += `${p[0] ? ` <del>${esc(p[0])}</del>` : ""}${p[1] ? ` ${vdClip(p[1], "ins")}` : ""} `;
-        else if (p && p.w) h += `</p><p class="vd-w">In ${esc(p.w)}</p><p class="vd-p">`;
-        else h += esc(p);
+        if (Array.isArray(p)) t += `${p[0] ? ` <del>${vdLaw(p[0])}</del>` : ""}${p[1] ? ` <ins>${vdLaw(p[1])}</ins>` : ""} `;
+        else if (p && p.w) t += `</p><p class="vd-w">In ${esc(p.w)}</p><p class="vd-p">`;
+        else t += vdLaw(p);
       }
-      h += `</p>`;
+      h += vdCut(`${t}</p>`, vdWords(parts));
     }
     h += `</div>`;
   }
@@ -9030,7 +9032,7 @@ function wire() {
   }, true);
   document.addEventListener("click", (e) => {
     const more = e.target.closest(".vdiff .vd-more");
-    if (more) { more.previousElementSibling.hidden = false; more.remove(); return; }
+    if (more) { more.previousElementSibling.classList.remove("vd-cut"); more.remove(); return; }
     const m = e.target.closest("[data-vdmode]");
     if (!m) return;
     const box = m.closest(".vdiff"), clean = m.dataset.vdmode === "clean";

@@ -124,10 +124,12 @@ def about(kind, hd, parts, toks):
     if m:
         cites = re.findall(r"\d+\.\d+[A-Z]?\.\d+[A-Za-z]*", m.group(1))
         what = "RCW " + cites[0] + (f" and {len(cites) - 1} more" if len(cites) > 1 else "") if cites else m.group(1)
-        return {"repealed": "repeals ", "recodified": "moves ", "decodified": "decodifies "}.get(m.group(2), "") + what
+        lead = {"repealed": "repeals ", "recodified": "moves ", "decodified": "decodifies "}.get(m.group(2), "")
+        return C.amending(kind, lead + what, not lead)
     m = re.match(r"(\d{4} c \d+ s \d+[^ ]*)(?: \(uncodified\))? (?:is|are) (?:each )?(?:hereby )?(amended|repealed)", h)
     if m:
-        return ("repeals " if m.group(2) == "repealed" else "") + f"section {m.group(1)} of the session laws"
+        return C.amending(kind, ("repeals " if m.group(2) == "repealed" else "") + f"section {m.group(1)} of the session laws",
+                          m.group(2) != "repealed")
     return "“" + " ".join(h.split()[:8]) + (" …”" if len(h.split()) > 8 else "”")
 
 

@@ -281,3 +281,10 @@ Sizes (Cloudflare's 20,000 files: the last publish built 18,397): TX about 2,000
 1,100 at 2 KB, NJ about 1,600 over two pages at 1.5 KB: about 60 + 30 + 30 pieces at 80 KB, about 120 files. NY's and
 CA's from section 6 (about 170) plus these: about 18,700 when all are full, under 19,500; January 2027's new sessions
 add their pieces while 2025-26's stay a session longer.
+
+After the coordinator's review of the screenshots (2026-12-03), for every state: the bill's own marks against current
+law ("[words it deletes]") are muted when marked and left out of Clean; passages over about 90 words show about eight
+lines and "Show more"; the amending clause ("RCW 49.12.390 and 2017 c 303 s 3 are each amended to read as follows:") is
+left out of the passages; a section added to the bill that amends existing law says "Section 1 added (amends RCW
+39.04.350)" (Texas the same: "amends section 51.014(a) of the Civil Practice and Remedies Code"); a paragraph label
+renumbered beside a number ("one thousand dollars. (5)" -> "(6)") is no longer a line.

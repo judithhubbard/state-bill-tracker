@@ -103,6 +103,8 @@ def record(versions, eff_of, about_of, tops=None):
         steps.append(d)
     whole = V.diff(vs[0][2], vs[-1][2], eff_of, about_of) if len(vs) > 2 else dict(steps[0])
     whole.update({"v": vs[-1][0], "d": vs[-1][1], "p": "", "f": vs[0][1]})
+    for d in steps + ([whole] if len(vs) > 2 else []):   # (with one amendment, "all" shares its step's passages)
+        trim(d["x"])
     big = [s["v"] for s in steps if s.get("w")]
     if big:
         whole["big"] = big[-1]
@@ -187,6 +189,33 @@ def for_page(recs, path, key=lambda n: n):
                        "d": {"all": slim(a), "steps": [slim(s) for s in st] if len(st) > 1 else
                              [{"v": st[0]["v"], "d": st[0]["d"]}]}}
     return out
+
+
+def amending(kind, what, amends):
+    """A section's name for the plain list: a section that amends existing law ("RCW 39.04.350") added to the bill is
+    "amends RCW 39.04.350", one taken out "it amended RCW 39.04.350" (not "Section 1 added (RCW 39.04.350)", which reads
+    as if the law section were new)."""
+    if not amends or kind == "c":
+        return what
+    return ("amends " if kind == "a" else "it amended ") + what
+
+
+CLAUSE = re.compile(r"^(?:… )?.{0,400}?\b(?:(?:is|are)(?: each| hereby)? amended(?: and supplemented)?(?: by [^:]{0,200}?)? to read(?: as follows)?|"
+                    r"to read as follows):\s*")
+
+
+def trim(x):
+    """A record's passages without the amending clause the section's line already names ("RCW 49.12.390 and 2017 c 303 s
+    3 are each amended to read as follows:"): an added or taken-out section's text, and a changed one's opening context."""
+    for e in x:
+        if e[0] in "ar" and isinstance(e[4], str):
+            e[4] = CLAUSE.sub("", e[4], count=1) or e[4]
+        elif e[0] == "c" and isinstance(e[4], list):
+            k = next((i for i, p in enumerate(e[4]) if isinstance(p, str)), None)
+            if k is not None and (k + 1 < len(e[4]) and isinstance(e[4][k + 1], list)):
+                t = CLAUSE.sub("", e[4][k], count=1)
+                if t != e[4][k]:
+                    e[4][k] = t
 
 
 # ---- Reading a version's HTML into words and marks -------------------------------------------------------------------

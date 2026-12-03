@@ -430,6 +430,9 @@ def hunk_fact(A, B, i1, i2, j1, j2):
     # a number, a sum, a date or a year: both sides numbers only (not "6614" in "section 6614", not "sixty-four-l")
     if small and rem and add and all(numish(w) for w, _ in rem + add) and has_num(rem) and has_num(add) and not cited:
         old, new = widen(A, i1, i2, B, j1, j2)
+        lab = lambda t: re.sub(r"\s*\(\w{1,4}\)\s*", " ", t).strip(" .,;").lower()
+        if old and new and lab(old) == lab(new):
+            return ("punct", "")
         if old and new and old.lower() != new.lower() and all(numish(w) for w in (old + " " + new).split()):
             return ("num", f"“{old}” is now “{new}”")
     if small and (rem or add) and ((citeish(rem) and citeish(add) and any(idlike(w) for w, _ in rem + add))

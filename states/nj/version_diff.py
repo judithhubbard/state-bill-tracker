@@ -154,7 +154,7 @@ def about(kind, hd, parts, toks):
     if m:
         what = re.sub(r"\s*\(C\.[^)]*\)", "", m.group(1))
         what = re.sub(r",? as (?:amended|added|supplemented) by .*$", "", what)
-        return V.lower1(what.strip(" ,"))
+        return C.amending(kind, V.lower1(what.strip(" ,")), True)
     return "“" + " ".join(h.split()[:8]) + (" …”" if len(h.split()) > 8 else "”")
 
 

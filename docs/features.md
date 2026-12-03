@@ -912,7 +912,13 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
     "Substitute", "Second substitute, amended on the floor", "As passed by the Legislature"; New Jersey "Amended in an
     Assembly committee", "Amended on the Senate floor", "Senate committee substitute" (record codes "R2.SF", "U1.S").
     "Full text" links go to each bill's page on the Legislature's site. Pieces of 80 KB. Texas and Washington from
-    2025, New Jersey from 2024 (its current and last session's pages).
+    2025, New Jersey from 2024 (its current and last session's pages). After the coordinator's review (2026-12-03,
+    every state): the bill's own marks against current law ("[words it deletes]") are muted in "Changes marked" and
+    left out of "Clean" (`vdLaw()`, `.vd-law`); a passage longer than about 90 words shows about eight lines and "Show
+    more" (`vdCut()`; it replaced the 60-word clip); the amending clause a section's line already names ("RCW
+    49.12.390 and 2017 c 303 s 3 are each amended to read as follows:") is left out of the passages (version_common's
+    `trim()`); a section that amends existing law, added to or taken out of the bill, says "amends RCW 39.04.350" /
+    "it amended ..." (`amending()`); a number whose only change is its paragraph's label isn't a line.
 - **Laws it changes (New York, 2026-12-03, the owner; notes/statute-links.md):** a fold under "What changed", "Laws it
   changes · Insurance Law and 2 other laws" (or "· Education Law § 7209", "· Tax Law, 3 sections"). Inside: the sections
   grouped under each law, one line each, the number linked to the Senate's page for it

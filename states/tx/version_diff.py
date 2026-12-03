@@ -187,7 +187,7 @@ def about(kind, hd, parts, toks):
         # (e) to section 325.011 of the Government Code"; "Chapter 402 ... by adding Section 402.0281" names the chapter.)
         return f"adds {added} to {what}{of}"
     lead = {"repealed": "repeals ", "transferred": "moves ", "redesignated": "renames "}.get(verb, "")
-    return f"{lead}{what}{of}"
+    return C.amending(kind, f"{lead}{what}{of}", not lead)
 
 
 # ---- The House committee's account of its substitute ----------------------------------------------------------------
