@@ -238,13 +238,9 @@ instead, unless it's older than the daily copy kept (pubinfo_2025.zip of 2026-11
 
 - **Laws referred to the voters (2026-12-03; states/referred.py, docs/features.md):** AB 531 and SB 326 of 2023 (March 2024 Proposition 1, one measure), AB 247 (2024 Proposition 2, school bond), SB 867 (Proposition 4, climate bond), results from the Statements of Vote; SB 417 (November 2026 Proposition 1, housing bond) and SB 42 (Proposition 4, public financing) entered as "scheduled" until the Statement of Vote of December 11, 2026; SB 895 of 2026 (science and health research bond) scheduled for March 7, 2028. Not marked: AB 604 and SB 280 of 2025, statutes that took effect with Proposition 50 (ACA 8, the amendment that was on the ballot), not measures of their own.
 
-- **Fiscal notes (2026-12-03; states/ca/fiscal.py, link only):** California has no separate fiscal note; a bill that
-  costs money goes to the Assembly's or Senate's Appropriations Committee, whose staff analysis gives its "Fiscal
-  Effect". A bill with an analysis from "Assembly Appropriations" or "Senate Appropriations" in BILL_ANALYSIS_TBL.dat
-  (already downloaded; regular-session bills only) gets "What it costs": "Assembly (or Senate) Appropriations Committee
-  staff · Committee analysis ›" (the newest one's committee), linking the bill's leginfo Bill Analysis page
-  (billAnalysisClient.xhtml?bill_id=202520260AB1331, the same page as "Committee analyses" under What it does; the
-  analyses themselves open only from it). 2021: 2,717 of 4,502 bills, 2023: 3,136 of 4,854, 2025: 2,896 of 4,271. No
-  headline: leginfo.legislature.ca.gov answers scripts (even /robots.txt and the web-fetch tool) with a Cloudflare
-  challenge, so nothing is read, and the link couldn't be opened from here (the address pattern is the one summaryLink
-  already uses, checked from search results 2026-11-29).
+- **Fiscal notes (2026-12-03): none shown, on purpose.** California has no separate fiscal note; a bill that costs
+  money goes to the Assembly's or Senate's Appropriations Committee, whose staff analysis gives its "Fiscal Effect". Those
+  analyses open only from the bill's leginfo Bill Analysis page (billAnalysisClient.xhtml?bill_id=202520260AB1331), which
+  "Committee analyses" under What it does already links, so a "What it costs" link would show the same page twice (the
+  owner's coordinator, 2026-12-03; a link-only fiscal.py was built and dropped). No headline either: leginfo answers
+  scripts (even /robots.txt) with a Cloudflare challenge, so the analyses can't be read.
