@@ -91,3 +91,21 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 
 Each committee meeting's agenda entry carries the aide's address from COMMITTEE.TXT's Phone column (`{"email": "OLSAideAJU@njleg.org"}`; 52 of 57 committees), and the bill panel shows "Or email the committee". Since 2026-12-03 (the owner: "yes") a meeting whose online Register to Testify form is open links that form instead ("Or sign up for the Dec 10 meeting", "Register ›"): fetch.py's `registrations()` reads the Legislature's Committee Registrations page's own source, www.njleg.gov/api/committeeRegisterToTestify/allRegistrations (one request a run; robots.txt allows all; it lists every open form: `[dates, meetings]`, each meeting's Committee_House, Agenda_Date_Parameter "2026-12-03-10:00:00" and AgendaTypeDescription "Meeting"), into data/nj/registrations.json; `agendas()` matches them to BAGENDA.TXT by committee, day and time and puts `{"reg": "https://www.njleg.gov/live-proceedings/<date>/<code>/Meeting/register-to-testify"}` on the meeting. The form (read in its page script): first and last name, email, phone, organization, the bill, in favor or opposed, and "Do you wish to testify?"; no account. None was open on 2026-12-03 (the list was empty), so it shows from the next meeting that opens one. The email row now drafts the message ("Draft ›", subject "Testimony on <bill>").
 - **Laws referred to the voters (2026-12-03; states/referred.py, docs/features.md):** S2293 of 2018 (the Securing Our Children's Future Bond Act, 2018 Public Question 1, approved 54.15%) is marked. No other statute or bond act went to the voters from 2018-26 (the 2020 COVID-19 Emergency Bond Act, A4175, never did).
+
+- **The money step (2026-12-03, notes/todo.md item 19(a); states/nj/money.py, tracker.html's moneyAhead() and
+  fundStep(), profile.js's `fundCal`):** the rules (2026-27, adopted January 13, 2026): Senate Rule 12:11 ("Any bill which
+  appropriates or involves an actual or potential appropriation or increased expenditure of $100,000 or more of State or
+  other public funds, shall upon being reported by committee be referred to the Budget and Appropriations Committee");
+  General Assembly Rule 10:18a (the same, to Appropriations, a subcommittee or Budget, before second reading). The budget
+  message comes on or before the fourth Tuesday in February (N.J.S.A. 52:27B-20; February 28, 2023; February 27, 2024;
+  February 25, 2025; a new governor's put off by law to March 10, 2026, S3219/A4073: `fundCal.later`, next in 2030). One
+  general appropriation law a year, and no law appropriating money may exceed the revenue the governor certifies (N.J.
+  Const. art. VIII, sec. II, para. 2). The Senate Budget and Appropriations and Assembly Budget Committees hold public
+  hearings in March and April; the Appropriations Act passed both houses June 30, 2023, June 28, 2024, June 30, 2025, June
+  30, 2026 (each signed that day). Measured on each version's own history (2022-25, budget bills aside): versions sent to a
+  money committee as the second reference: Assembly 919, 446 laws (189 passed in June); Senate 1,055, 388 (147); sent there
+  first: Assembly 116, 86; Senate 326, 111 (many tax cuts). The line for the second reference ("It went on to the Assembly
+  Appropriations Committee for a look at its cost. Of bills sent there this way in 2022-25, 5 in 10 became law.") with the
+  rule in the tip, and the asks; a bill sent there first gets its line only. Asks: the governor until the budget message,
+  then your legislators and the chairs of the Senate Budget and Appropriations and Assembly Budget Committees
+  (`fundCal.budgetComms`), then "The 2027 budget passed ...".

@@ -207,3 +207,23 @@ now ending at the right member; data_check mi: 0.0% not tied to a seat.
 ## Speaking up at a hearing (2026-12-03)
 
 House committees only: the bill panel links house.mi.gov/SubmitTestimony (one form; committee, meeting and agenda item are chosen on it; open until 11:59 p.m. meeting day; public online). The form's meeting id equals legislature.mi.gov's meetingID, which fetch.py's agendas() reads but doesn't keep; the form takes no parameters, so it isn't needed. The Senate takes testimony by email (not wired).
+
+- **The money step (2026-12-03, notes/todo.md item 19(a); states/mi/money.py, tracker.html's moneyAhead() and
+  fundStep(), profile.js's `fundCal`):** the rules, read on legislature.mi.gov: "Any bill requiring an appropriation to
+  carry out its purpose shall be considered an appropriation bill", and a house must pass or reject the general
+  appropriation bills before passing one for items not in the budget (Const. 1963 art. IV, sec. 31); Senate Rule 3.602
+  (appropriation bills reported by another committee go to Appropriations); the House's rules have no such rule (the
+  Speaker refers, Rule 40(4)). The governor transmits the budget within 30 days after the Legislature convenes, 60 in a year
+  a newly elected governor takes office (MCL 18.1363(1); 2027 is one: `fundCal.newGovernor`): February 8, 2023, February 7,
+  2024, February 5, 2025, February 11, 2026. Due to the governor by July 1 (MCL 18.1365); fiscal year from October 1 (MCL
+  18.1491). Each house writes its own budget bills at once (the SFA's Appropriations Process handbook, 2023); conference
+  reports adopted June 28, 2023; June 27, 2024; October 3, 2025; July 3, 2026 (from the records; the SFA and the governor's
+  releases agree). The fiscal agencies' analyses (MCL 4.1502, 4.1602) aren't kept here in bulk (texts.py keeps the
+  summary), so they aren't a signal yet. Measured (2023-24, budget bills aside): bills sent to House Appropriations 80, 38
+  laws; Senate 69, 21; nearly all as their first committee, and many are about fees, funds and state property, so the
+  referral isn't a sign of cost: the line ("Of bills sent to the House Appropriations Committee in 2023-24 (the budget bills
+  aside), 5 in 10 became law") has no asks. The asks are for a bill whose title says it provides funding ("Funding for the
+  Lake Mitchell Sewer Authority; provide for": 26 such bills in 2023-24, 1 law): "Its title says it provides funding for one
+  purpose." when it isn't in Appropriations. Seasons: the governor until the budget's release, then your legislators and
+  each house's Appropriations chair, then the conference committees; none about a budget after December of the even year
+  (`withinSession`).

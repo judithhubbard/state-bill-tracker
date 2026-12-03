@@ -162,3 +162,22 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 ## Speaking up at a hearing (2026-12-03)
 
 The bill panel links the hearing's page, malegislature.gov/Events/Hearings/Detail/<EventId> (fetch.py's hearings() keeps the id as `{"hid"}`), which says how that committee takes testimony (MyLegislature sign-up, a form, or email). A joint committee's meeting ("Joint Public Service") now counts as the bill's committee ("Public Service") for the panel's hearing row (before, the row didn't show). Still open: the chair row (from the plan's book: taGroups() found no committee in the contacts for it) asks the chair to "put it on the committee agenda" even while the bill is on one.
+
+- **The money step (2026-12-03, notes/todo.md item 19(a); states/ma/money.py, tracker.html's moneyAhead() and
+  fundStep(), profile.js's `fundCal`):** the rules (the 194th General Court's, malegislature.gov): House Rule 33 ("Bills
+  involving an expenditure of public money or grant of public property, or otherwise affecting the state finances ...
+  shall, after their first reading, be referred to the committee on Ways and Means"), Senate Rule 27 (the same for Senate
+  Ways and Means). The governor files the budget within three weeks after the General Court convenes, eight in a new
+  governor's first year (Amendment art. 107, which replaced art. 63 sec. 2; G.L. c. 29, sec. 7H): March 1, 2023; January 24,
+  2024; January 22, 2025; January 28, 2026 (House 1 or 2; its first day here is the referral, a day later). House Ways and
+  Means reports by the second Wednesday of May (House Rule 27); the House passed its budget April 26, 2023, April 26, 2024,
+  April 30, 2025, April 29, 2026; the Senate May 25, 2023, May 23, 2024, May 22, 2025, May 21, 2026; enacted July 31, 2023,
+  July 19, 2024, June 30, 2025, July 1, 2026 (all from the records; the Legislature's histories agree). Until then no other
+  appropriation bill unless the governor recommends it (Amendment art. 63, secs. 3-4). Budgets carry many "outside
+  sections" (135 in the FY2027 act, per Senate Ways and Means, State House News Service), so a bill's idea may pass inside
+  the budget: not measured here. Measured (2023-24, budget bills aside): bills sent to House Ways and Means 811, 20 laws;
+  Senate 727, 32: "Of bills sent to House Ways and Means in 2023-24, almost none became law", the rule and the calendar in
+  the tip, with the asks. Asks to each branch's Ways and Means chair (`fundCal.budgetComms`: the contacts' "waysmeans";
+  STATE.moneyCommittees keeps the records' "House Ways and Means"). Found on the way: contacts.py let the Joint Committee on
+  Ways and Means (both branches' chairs) replace the Senate's own Ways and Means; fixed 2026-12-03 (a branch's own committee
+  wins), filled at the next contacts download.

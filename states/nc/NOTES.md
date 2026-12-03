@@ -124,3 +124,30 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 - H 259 of 2023, the 2023 Appropriations Act (SL 2023-134), showed as a constitutional amendment going to the voters: its
   keywords list every subject in the index, "CONSTITUTIONAL AMENDMENTS" among them. `is_amendment()` now takes the keyword only
   for a bill that was never presented to the governor (amendments never are); the title rule is unchanged. Only H 259 changed.
+
+- **The money step (2026-12-03, notes/todo.md item 19(a); states/nc/money.py, tracker.html's moneyAhead() and
+  fundStep(), profile.js's `fundCal`):** the rules, read on ncleg.gov: House Rule 38(a) (H.R. 563 of 2025: a bill that
+  "Carries an appropriation from the State" or "Requires or will require in the future substantial additional State
+  monies" is "referred to the Standing Committees on Appropriations for a further report before being acted upon by the
+  House"), 38(b) (bills that raise or cut revenue, levy or allow a tax, assessment or fee, or issue bonds: Finance); Senate
+  Rule 42(a)-(b) (S.R. 1 of 2025: Appropriations/Base Budget and Finance); House Rule 32(a) (the Speaker's serial referral,
+  "Ref to the Com on Health, if favorable, Appropriations, if favorable, Rules ..."); such bills are exempt from the
+  crossover deadline (House Rule 31(e), Senate Rule 41(b); May 8, 2025). The governor presents the budget "at a mutually
+  agreeable time to be fixed by joint resolution" (G.S. 143C-3-5(a)): March 15, 2023; April 24, 2024 (adjustments); March
+  19, 2025; April 21, 2026 (adjustments) (the governor's releases; the "Governor's Budget" bills are filed a few days
+  later, so they aren't used). Due June 15 in odd years and June 30 in even years; without one spending continues at the
+  prior year's recurring level (G.S. 143C-5-4). The 2023 Appropriations Act (H259): House April 6, Senate May 18,
+  conference report September 22, law without signature October 3; the 2025-27 budget (S257, "2026 Appropriations Act"):
+  Senate April 17, 2025, House May 22, conference report July 2, 2026 (FY 2025-26 ran on continuing authority and SL
+  2025-89). Fiscal notes come only on a money or Rules chair's request (House Rule 36.1, Senate Rule 42.1), so they aren't
+  a signal. Measured (2023-24, each house's first referral to a committee other than Rules, read from each bill's own
+  history in data/nc/<session>/bills, since the converter's actions keep only the first committee of a chain; budget bills
+  aside): House straight to Appropriations 240 bills, none became law (nearly all ask for money for one place or program);
+  Appropriations named behind the policy committee 67, 4 laws; Finance straight 23, 4; Finance named 93, 15. Senate:
+  straight to Appropriations/Base Budget 118, 1; named 8, 0; Finance straight 53, 19; named 30, 12. The line: "It was sent
+  straight to the House Appropriations Committee, where bills that would spend state money are weighed. Of bills sent there
+  first in 2023-24, almost none became law on their own." / "It's also referred to the House Appropriations Committee ...
+  Of bills referred this way in 2023-24, 1 in 10 became law." with the rule in the tip; Finance gets its line ("which weighs
+  bills about taxes, fees and bonds") but no funding asks (not a sign of cost). Asks (`fundCal.withinSession`: none in
+  December of the even year, when the next budget belongs to a new General Assembly): the governor until the release,
+  then your legislators and each house's Appropriations chair, then the conference.
