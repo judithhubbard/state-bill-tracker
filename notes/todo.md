@@ -57,7 +57,11 @@ in docs/hosting.md's launch checklist.
      IN, TN, MN House, LA House, KY, RI, HI, NH Senate, AK, MD, then CO (/agenda/floor/, the owner's decision) and TX
      (/tlodocs/, the owner's explicit yes). Texas courtesy message optional. Left for the owner: Arizona (add calendars to
      the pending credentials request), Illinois (blocked, low value). Then the other ~17 that need a new reader.
-  6. Committee votes by member where published (20 states lack them).
+  6. Committee votes by member where published (notes/committee-votes-survey.md): built 2026-12-02 for AZ, ID, LA, TX House,
+     Congress (Senate reports; House reports' text tables), MN House (minutes), with NH and VT tallies. Left: CT (check
+     from a pushed branch whether the tally sheets can be found without the barred status page), DC (owner: may LIMS's
+     /downloads/ committee reports be read?), IN (ask IGA), FL House (ask the Clerk), AZ 2023-24 (apps.azleg.gov has
+     them, about 4,000 requests), the House reports printed as pictures (OCR too noisy). Not published elsewhere.
   7. "What it does": done 2026-12-02 for Arkansas (bill text, 51% -> ~73% of 2025) and Oklahoma (staff summaries via
      LegiScan, ~53% of non-law bills, arriving through about March); Mississippi measured again and left out.
   **Not deferred to summer (the owner, 2026-12-02: do these now, ranked by value; California's text matches being wired):**

@@ -674,3 +674,12 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   **Texas** House: every record vote to report a bill, by name, from the House committees' minutes on capitol.texas.gov
   (states/tx/minutes.py, the owner's approval of 2026-12-02; failed motions to report kept with vote[7] "F"); the Senate's
   minutes give tallies only (states/tx/NOTES.md).
+  **Congress, the House** (2026-12-02): the roll call on reporting a bill that a House committee's written report (H.
+  Rept.) prints as a text table (House Rule XIII clause 3(b); Ways and Means, Transportation and Infrastructure, Rules),
+  put on the markup's tally of the same committee and count (committee_reports.py's `house_votes()`, convert.py's
+  `house_report_votes()`); many committees print the table as a picture, which isn't read (states/us/NOTES.md).
+  **Minnesota** House: roll calls from the committees' minutes, taken only when a member asks, failed motions kept
+  (states/mn/minutes.py, states/mn/NOTES.md). Checked and not possible now: Georgia (the Daily Report's "Committee
+  Actions" carry no tallies), Connecticut (unreachable from the owner's computer; the tally sheets' only index is the
+  barred bill status page), DC (committee reports under LIMS's barred /downloads/: the owner's decision), Minnesota's
+  Senate (names only in a few Rule 12.10 reports a year).
