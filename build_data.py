@@ -60,6 +60,7 @@ C = importlib.import_module(f"states.{STATE}.convert")
 # the places "Hide bills about other places" can name (P.COUNTIES; the visitor's town in "Find your legislators" is
 # tied to its counties too: DATA.townCounties).
 from states import places as PLACES
+from states import lead_first as LF  # (drop_repeats(): bill_texts())
 if STATE not in ("ny", "us", "dc") and PLACES.table(STATE)[0]:  # (New Jersey's own list, bare names, is for its towns.py)
     P.COUNTIES = PLACES.table(STATE)[0]
 
@@ -2213,6 +2214,8 @@ def bill_texts(session, recs):
                 out[re.sub(r"(?<=\d)[A-Z]$", "", r["nums"][0])] = ["", "", "", "", "", "", parts]
             continue
         stmt = next((t["statement"] for t in ts if t.get("statement")), "")
+        # (A paragraph said twice in a row is said once: states/lead_first.py's drop_repeats(), 2026-12-03.)
+        stmt = "\n".join(LF.drop_repeats(stmt.split("\n"))) if "\n" in stmt else stmt
         comm = max((t["committee"] for t in ts if t.get("committee")), key=lambda c: c[1], default=["", "", ""])
         fisc = next((t["fiscal"] for t in ts if t.get("fiscal")), "")
         label = next((t["label"] for t in ts if t.get("label")), "")

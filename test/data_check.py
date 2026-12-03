@@ -947,6 +947,15 @@ def check(state):
                          ("open with a subject label that repeats the title", label)):
             if firsts and len(ns) > 0.05 * len(firsts):
                 say(state, "LOOK", f"{s}: {len(ns)} of {len(firsts)} \"What it does\" texts ({100 * len(ns) // len(firsts)}%) {what}, e.g. {ns[:4]}")
+        # (2026-12-03) A "What it does" that says a paragraph twice: Utah's General Description and a Highlighted
+        # Provision that only says it again ("This bill amends X." / "Amends X.", HB 396 of 2025). Same paragraph ignoring
+        # case, punctuation and a leading "This bill" (states/lead_first.py's para_key(); the panel drops a summary the
+        # text repeats, tracker.html's paraKey()). FAIL over 1% of a session's texts, else LOOK with examples.
+        stmts = [(n, v.get("statement") or "") for n, v in T.items() if v.get("statement")]
+        rep = [n for n, t in stmts if len(ps := t.split("\n")) != len(LF.drop_repeats(ps))]
+        if rep:
+            say(state, "FAIL" if len(rep) > 0.01 * len(stmts) else "LOOK",
+                f"{s}: {len(rep)} of {len(stmts)} \"What it does\" texts say a paragraph twice, e.g. {rep[:5]}")
 
     # Laws whose "What it does" describes a placeholder: the summary of the bill as filed, when an amendment rewrote it
     # (Illinois's shell bills: "Makes a technical change"; California's spot bills).
