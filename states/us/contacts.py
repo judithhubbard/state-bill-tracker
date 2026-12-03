@@ -26,6 +26,12 @@ from fetch_contacts import committee_key, name_key
 from states.us import convert as C
 from states.us import profile as P
 
+# A member sworn in before the data has their website (its maintainers add it by hand): the site, checked by hand, used
+# only while the data has none. Mark Tedford (OK-1, sworn in 2026-11-28 after Kevin Hern resigned): checked 2026-12-02.
+WEBSITES = {"T000493": "https://tedford.house.gov"}
+# Otherwise a sitting representative links the House Clerk's page for the member (official, there from the swearing-in;
+# a former member's answers a blank page, so not for past Congresses).
+CLERK = "https://clerk.house.gov/members/"
 POSITIONS = re.compile(r"^(?:House|Senate) (?:Majority|Minority) (?:Leader|Whip)$|^President Pro Tempore")
 
 
@@ -86,9 +92,9 @@ def build(session):
             # (An independent's caucus, the congress-legislators term's "caucus": Sanders and King with the Democrats. The
             # bill panel counts them with that party at the President's step: tracker.html's caucusParty().)
             **({"caucus": t["caucus"]} if t.get("caucus") else {}),
-            "email": None, "form": t.get("contact_form") or t.get("url") or None,
+            "email": None, "form": t.get("contact_form") or t.get("url") or WEBSITES.get(bid),
             "phone": phones[0][1] if phones else None, "phones": phones,
-            "url": t.get("url") or None, "image": None,
+            "url": t.get("url") or WEBSITES.get(bid) or (CLERK + bid if now and sid[0] == "H" else None), "image": None,
             "office": (t.get("address") or "").replace(" WASHINGTON DC ", ", Washington, DC ") or None,
             "position": pos, "places": P.seat_name(sid[0], re.sub(r"\D", "", sid[2:])), "dataName": m["name"],
             **({"nonvoting": True} if code in P.NONVOTING else {}),
