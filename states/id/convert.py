@@ -618,7 +618,11 @@ def record(session, key, p, pg, listed, enacted, vetoed_listed, find):
             if re.match(r"(?:House|Senate) vote to override veto", t):
                 pending_override = t[0]
                 steps.append((d, pending_override, f"The {HOUSE[pending_override]} voted on overriding the veto", "overridevote"))
-                continue
+                # (2023's pages put the tally on the same line, "House vote to override veto - PASSED - 58-12-0": H 292 of
+                # 2023, overridden by both houses, was shown vetoed until 2026-12-03. Later years give it a line of its own.)
+                if not tm:
+                    continue
+                h = cur = pending_override
             if re.match(r"Motion to reconsider - (?:PASSED|motion carried)", t):
                 if last_vote.get(h) == "pass":
                     passed.discard(h)
