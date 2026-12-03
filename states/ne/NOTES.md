@@ -117,3 +117,11 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   mainline budget bill passes (money.py's budget(): LB 814 May 18, 2023, LB 261 May 15, 2025, LB 1071 April 1, 2026).
 
 **Hearing video (2026-12-03; notes/hearing-video-survey.md):** fetch.py's videos() reads each bill's get_video.php list when its page changed (crawl delay): hearings by committee, floor sessions (whole sessions, kept when the day has one).
+
+**Fiscal notes (2026-12-03; states/ne/fiscal.py, link only):** the Legislative Fiscal Office's notes. A bill's page
+(already downloaded) links "Fiscal Note" (/bills/view_fiscal.php?DocumentID=<bill id>) only when it has one: 1,246 of
+1,366 pages of 2025-26, 1,398 of 1,553 of 2023-24; the rest are nearly all "A" bills. That address redirects to the PDF
+when there's one note (/FloorDocs/109/PDF/FN/LB1_20250109-140408.pdf) and lists them newest first when there are several
+("Fiscal Note for LB50 submitted May 13, 2025 3:29pm"); that is the link. Checked 2026-12-03 on 11 bills (LB 1, 50, 120,
+300, 420, 650, 777, 900, 1010, 1100, 1250; 4 s apart, robots.txt's crawl delay is 3): every one opened a note or a list.
+No headline: 2026's notes are images; earlier ones are agency-by-agency tables beside the Fiscal Office's own estimate.
