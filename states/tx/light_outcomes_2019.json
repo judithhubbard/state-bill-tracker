@@ -10928,5 +10928,79 @@
    "why": "2019-04-25 E060 Effective on 9/1/19"
   }
  },
+ "journals": {
+  "houseDays": 76,
+  "mentions": {
+   "HB1476": [
+    "DAY71.HTM: Pursuant to Article IV, Section 14, of the Texas Constitution, I, Greg Abbott, Governor of Texas, do hereby disapprove and veto HB 1476 of the 86th Texas Legislature, Regular Session, due to the following objections:"
+   ],
+   "SB124": [
+    "senate/05-27.HTM: Pursuant to Article IV, Section 14 of the Texas Constitution, I, Greg Abbott, Governor of Texas, do hereby disapprove and veto Senate Bill No. 124 of the 86th Texas Legislature, Regular Session, due to the following objections:"
+   ],
+   "SB1319": [
+    "senate/05-27.HTM: Pursuant to Article IV, Section 14, of the Texas Constitution, I, Greg Abbott, Governor of Texas, do hereby disapprove of and veto Senate Bill No. 1319 as passed by the Eighty-Sixth Texas Legislature, Regular Session, because of the following objections:"
+   ],
+   "SB1575": [
+    "senate/05-27.HTM: Pursuant to Article IV, Section 14, of the Texas Constitution, I, Greg Abbott, Governor of Texas, do hereby disapprove of and veto Senate Bill No. 1575 as passed by the Eighty-Sixth Texas Legislature, Regular Session, because of the following objections:"
+   ],
+   "SB1793": [
+    "senate/05-27.HTM: Pursuant to Article IV, Section 14, of the Texas Constitution, I, Greg Abbott, Governor of Texas, do hereby disapprove of and veto Senate Bill No. 1793 as passed by the Eighty-Sixth Texas Legislature, Regular Session, because of the following objections:"
+   ],
+   "SB1804": [
+    "senate/05-27.HTM: Pursuant to Article IV, Section 14, of the Texas Constitution, I, Greg Abbott, Governor of Texas, do hereby disapprove of and veto Senate Bill No. 1804 as passed by the Eighty-Sixth Texas Legislature, Regular Session, because of the following objections:"
+   ],
+   "SB1861": [
+    "senate/05-27.HTM: Pursuant to Article IV, Section 14, of the Texas Constitution, I, Greg Abbott, Governor of Texas, do hereby disapprove of and veto Senate Bill No. 1861 as passed by the Eighty-Sixth Texas Legislature, Regular Session, because of the following objections:"
+   ],
+   "SB2456": [
+    "senate/05-27.HTM: Pursuant to Article IV, Section 14, of the Texas Constitution, I, Greg Abbott, Governor of Texas, do hereby disapprove of and veto Senate Bill No. 2456 as passed by the Eighty-Sixth Texas Legislature, Regular Session, because of the following objections:"
+   ],
+   "SB390": [
+    "senate/05-27.HTM: Pursuant to Article IV, Section 14, of the Texas Constitution, I, Greg Abbott, Governor of Texas, do hereby disapprove of and veto Senate Bill No. 390 as passed by the Eighty-Sixth Texas Legislature, Regular Session, because of the following objections:"
+   ],
+   "SB467": [
+    "senate/05-27.HTM: Pursuant to Article IV, Section 14 of the Texas Constitution, I, Greg Abbott, Governor of Texas, do hereby disapprove and veto Senate Bill No. 467 of the 86th Texas Legislature, Regular Session, due to the following objections:"
+   ],
+   "SB511": [
+    "senate/05-27.HTM: Pursuant to Article IV, Section 14 of the Texas Constitution, I, Greg Abbott, Governor of Texas, do hereby disapprove and veto Senate Bill No. 511 of the 86th Texas Legislature, Regular Session, due to the following objections:",
+    "senate/05-27.HTM: Senate Bill 511 would authorize a new civil penalty for installing used tires on vehicles. While ensuring drivers' safety is a legitimate governmental objective, there is no real and substantial relationship between that goal and the way this law would function in practice. I vetoed similar legislat"
+   ],
+   "SB536": [
+    "senate/05-27.HTM: Pursuant to Article IV, Section 14 of the Texas Constitution, I, Greg Abbott, Governor of Texas, do hereby disapprove and veto Senate Bill No. 536 of the 86th Texas Legislature, Regular Session, due to the following objections:"
+   ],
+   "SB550": [
+    "senate/05-27.HTM: Pursuant to Article IV, Section 14, of the Texas Constitution, I, Greg Abbott, Governor of Texas, do hereby disapprove of and veto Senate Bill No. 550 as passed by the Eighty-Sixth Texas Legislature, Regular Session, because of the following objections:"
+   ],
+   "SB667": [
+    "senate/05-27.HTM: Pursuant to Article IV, Section 14, of the Texas Constitution, I, Greg Abbott, Governor of Texas, do hereby disapprove of and veto Senate Bill No. 667 as passed by the Eighty-Sixth Texas Legislature, Regular Session, because of the following objections:"
+   ],
+   "SB746": [
+    "senate/05-25.HTM: Pursuant to Article IV, Section 14 of the Texas Constitution, I, Greg Abbott, Governor of Texas, do hereby disapprove and veto Senate Bill No. 746 of the 86th Texas Legislature, Regular Session, due to the following objections:"
+   ],
+   "SB815": [
+    "senate/05-27.HTM: Pursuant to Article IV, Section 14, of the Texas Constitution, I, Greg Abbott, Governor of Texas, do hereby disapprove of and veto Senate Bill No. 815 as passed by the Eighty-Sixth Texas Legislature, Regular Session, because of the following objections:"
+   ]
+  },
+  "messages": {
+   "HB1476": "2019-05-22",
+   "SB124": "2019-05-27",
+   "SB1319": "2019-06-15",
+   "SB1575": "2019-06-15",
+   "SB1793": "2019-06-15",
+   "SB1804": "2019-06-05",
+   "SB1861": "2019-06-15",
+   "SB2456": "2019-06-15",
+   "SB390": "2019-06-15",
+   "SB467": "2019-05-27",
+   "SB511": "2019-05-27",
+   "SB536": "2019-05-27",
+   "SB550": "2019-06-15",
+   "SB667": "2019-06-15",
+   "SB746": "2019-05-25",
+   "SB815": "2019-06-15"
+  },
+  "senateDays": 87,
+  "source": "journals.house.texas.gov/hjrnl/86r/html/, journals.senate.texas.gov/sjrnl/86r/html/"
+ },
  "source": "the Texas Legislature's bill histories (ftp.legis.state.tx.us/bills/<session>/billhistory/)"
 }
