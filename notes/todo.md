@@ -426,7 +426,7 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   laws first, about 7,500 of the ~30,900 queries all bills need): check `python3 states/ok/light_texts.py`'s sample
   titles, then copy data/ok/light_texts.json over (copy-data.yml, state=legiscan), `python3 states/light.py --what ok`,
   commit (states/LIGHT.md).
-- **February 2027:** redo the plan's weighting with real visits (GoatCounter's per-path paging also needs fixing).
+- **February 2027:** redo the plan's weighting with real visits (tools/goatcounter.py's `hits()` gives every path's count).
 - **April 2027:** California's suspense lines first show; check that the hearing's day comes from the committee's list.
 
 ### Waiting on others
@@ -523,7 +523,8 @@ to use (launched 2026-11-21): redo the weighting with real visits in February.
 - **"Most watched" bills** (owner: to-do, 2026-11-29). Stars are counted anonymously in GoatCounter as starred/<st>/<num>
   and unstarred/<st>/<num> (state pages, the front page and Your bills, since 2026-11-30). When traffic supports it: a
   daily job reads the last 30 days (GoatCounter API, ~/.goatcounter_token / a GitHub secret), stars minus unstars per
-  bill, a list on each state's page and the front page named "Most watched" (not "popular": people star bills they
+  bill (`tools/goatcounter.py`'s `stars()`/`most_starred()` already read this, 2026-12-03; that day: 0 stars and 0 unstars
+  in 30 days, 146 paths, 481 visitor counts), a list on each state's page and the front page named "Most watched" (not "popular": people star bills they
   oppose), shown only for bills with 5 or more and only when a few pass; watch for one group starring its own bill
   repeatedly.
 - **Explaining how bills really pass, with omnibus bills** (owner: to-do, 2026-11-30). Think about visualizations and

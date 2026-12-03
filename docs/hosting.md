@@ -78,7 +78,12 @@ Moved from CLAUDE.md (2026-12-02), word for word.
      Chart, party filter, search found / found nothing / opened, stars, Your bills, links into states; never typed words).
      Cloudflare Web Analytics: turned on 2026-11-23 in the Pages project's Metrics tab (Cloudflare adds its beacon to
      each page at deploy; real visitors' load times, Core Web Vitals). GoatCounter's API (read statistics only, this site
-     only) is in ~/.goatcounter_token: /api/v0/stats/hits, sizes, browsers, toprefs.
+     only) is in ~/.goatcounter_token (GOATCOUNTER_TOKEN on GitHub): /api/v0/stats/hits, sizes, browsers, toprefs.
+     `tools/goatcounter.py` reads it (2026-12-03): every path's count over the last N days (`hits()`: start/end,
+     "Authorization: Bearer", 100 paths a page, the next page asked for with exclude_paths= the ids seen until "more" is
+     false; no path filter exists, an unknown parameter is a 400) and stars per bill (`stars()`, `most_starred()`: the
+     starred/<st>/<num> and unstarred/<st>/<num> events). `count` is visitors (a visitor's repeats in a session count
+     once). `python3 tools/goatcounter.py [--days 30] [--min 5]` prints stars by state.
      Contributions (the owner's settings, 2026-11-18: $25 preset, $5 minimum, $1,000 maximum, Klarna off; she reports
      contributions in her regular county ethics disclosures; a monthly-giving link is for spring 2027 at the earliest).
      The site's email is statebilltracker@gmail.com (the owner's, set up 2026-11-18: About page, requests to legislatures).
