@@ -138,3 +138,18 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   It also replaced Open States's link for Alex Holladay, a Ballotpedia thumbnail named "Kathryn_Rhodes".
 
 - **Laws referred to the voters (2026-12-03; states/referred.py, docs/features.md):** SB 421 of 2025 (Act 578, 2026 Issue 4, up to $500 million in water and waste bonds, approved 56.37%) is marked, from the Governor's proclamation of the certified tabulation.
+
+- **Fiscal notes (2026-12-03; states/ar/fiscal.py, link only): actuarial cost studies.** Arkansas's cost notes have
+  three writers: for a retirement bill, an actuarial cost study by the Joint Committee on Public Retirement and Social
+  Security Programs' actuary (Osborn, Carreiro & Associates; files <bill>-C<n>.pdf, "Committee Actuary" on the bill
+  page) and one by the retirement system's own actuary (<bill>-R<n>.pdf, "System Actuary", a letter to the system's
+  director); for a few tax bills, the DFA's fiscal impact statement (<bill>-DFA<n>.pdf). The BLR's file server lists
+  the studies in one folder a session (webftp.blr.arkansas.gov/?folder=/Assembly/2025/2025R/Actuarials, no robots.txt):
+  fetch.py lists it each run (fiscal.fetch(), one request a session) into data/ar/<biennium>/<code>/actuarials.json.
+  The DFA's aren't linked: the "Fiscal Impacts" folders on the file server are empty for every session, and
+  BillsInCommitteesWithFiscalImpacts.txt holds only bills in committee at the moment. Linked: the committee actuary's
+  newest study, else the system's, at arkleg.state.ar.us/Home/FTPDocument?path=%2FAssembly%2F2025%2F2025R%2FActuarials%2F
+  HB1068-C1.pdf (the bill page's own address; robots.txt allows all but ChatGPT's agents), "Joint Committee on Public
+  Retirement's actuary · Actuarial cost study ›" or "The retirement system's actuary · ...". Branch run 2026-12-03:
+  2023 35 bills (33 committee, 2 system only: HB 1243, HB 1262), 2025 35 bills, fiscal sessions none; checked HB 1068-C1,
+  HB 1068-R1 and HB 1243-R1 open as PDFs with the writer the label names. No headline: the studies are letters.

@@ -61,6 +61,8 @@ def fetch(listing, sessions):
         if got is None:
             continue
         p = path(s)
+        if not os.path.isdir(os.path.dirname(os.path.dirname(p))):
+            continue  # (no biennium folder yet: not made here)
         os.makedirs(os.path.dirname(p), exist_ok=True)
         json.dump(got[0], open(p + ".tmp", "w"))
         os.replace(p + ".tmp", p)
