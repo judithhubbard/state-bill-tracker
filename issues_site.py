@@ -325,7 +325,7 @@ ul.bills a:not([href]) { color: var(--ink); text-decoration: none; }
 .iterm:hover, .iterm:focus { text-decoration-color: currentColor; }
 .iterm:focus-visible { outline: 3px solid var(--hover); outline-offset: 2px; border-radius: 2px; }
 .iterm .itip-t { display: none; position: absolute; z-index: 40; left: 0; top: calc(100% + 6px); width: max-content; max-width: min(260px, 70vw);
-  padding: 8px 10px; border-radius: 6px; background: var(--ink); color: var(--paper); font: 400 13px/1.4 var(--body); font-style: normal;
+  padding: 8px 11px; border-radius: 6px; background: var(--sheet); color: var(--ink); border: 1px solid var(--rule); box-shadow: 0 6px 18px rgba(0,0,0,.14); font: 400 13px/1.45 var(--body); font-style: normal;
   text-align: left; letter-spacing: normal; text-transform: none; text-decoration: none; white-space: normal; }
 .iterm.r .itip-t { left: auto; right: 0; }
 .iterm:hover .itip-t, .iterm:focus .itip-t, button:focus-visible > .iterm .itip-t { display: block; }
@@ -335,7 +335,7 @@ ul.bills a:not([href]) { color: var(--ink); text-decoration: none; }
   vertical-align: middle; text-decoration: none; }
 .itip:focus-visible { outline: 3px solid var(--hover); outline-offset: 2px; }
 .itip .itip-t { display: none; position: absolute; z-index: 40; left: -8px; top: calc(100% + 6px); width: max-content; max-width: min(260px, 70vw);
-  padding: 8px 10px; border-radius: 6px; background: var(--ink); color: var(--paper); font: 400 13px/1.4 var(--body); font-style: normal;
+  padding: 8px 11px; border-radius: 6px; background: var(--sheet); color: var(--ink); border: 1px solid var(--rule); box-shadow: 0 6px 18px rgba(0,0,0,.14); font: 400 13px/1.45 var(--body); font-style: normal;
   text-align: left; letter-spacing: normal; text-transform: none; }
 .itip.r .itip-t { left: auto; right: -8px; }
 .itip:hover .itip-t, .itip:focus .itip-t { display: block; }

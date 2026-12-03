@@ -1053,7 +1053,7 @@ table.commcounts td { font-variant-numeric: tabular-nums; font-weight: 600; }
 .noteedit textarea { margin-top: 4px; }
 .tip { position: relative; appearance: none; display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; padding: 0; margin: 0 0 0 3px; border-radius: 50%; border: 1px solid var(--ink-2); background: none; color: var(--ink-2); font: italic 700 10px/1 Georgia, serif; vertical-align: 1px; cursor: help; text-transform: none; letter-spacing: 0; }
 .srow[aria-pressed="true"] .tip { border-color: var(--sheet); color: var(--sheet); }
-#tipbox { position: fixed; z-index: 100; max-width: 260px; padding: 8px 10px; border-radius: 6px; background: var(--ink); color: var(--paper); font: 400 12.5px/1.4 var(--body); box-shadow: 0 4px 14px rgba(0,0,0,.18); pointer-events: none; }
+#tipbox { position: fixed; z-index: 100; max-width: 260px; padding: 8px 11px; border-radius: 6px; background: var(--sheet); color: var(--ink); border: 1px solid var(--rule); font: 400 12.5px/1.45 var(--body); box-shadow: 0 6px 18px rgba(0,0,0,.14); pointer-events: none; }
 .tip:hover, .tip:focus-visible, .tip.open { background: var(--navy); border-color: var(--navy); color: var(--sheet); }
 /* Explained words (2026-11-28, the owner: no ⓘ; the words themselves): a dotted underline in the text's own color, darker
    on hover or focus; hover, focus or a tap shows the same box the ⓘ did (showTip()). TERM() writes them. */
@@ -5023,7 +5023,7 @@ function taGroups(b, stance) {
       const mk = `members${ci ? `:${h}` : ""}`;
       // (After New York's budget passes, a money committee's chair and the leader decide: its members aren't asked.)
       const askMembers = !(plan.money?.season === "after" && commKey(cname) === commKey(STATE.moneyCommittees?.[h]));
-      if (askMembers && rest.length) out.push({ k: mk, label: hp ? `${hp}committee ${myOn.length ? "members, the others," : "members"} who don't sponsor it` : `${myOn.length ? "The other members" : "Members"} who don't sponsor it`, desc: `${titledList(rest)}. Ask them to ${yes}${here ? "" : " when it comes up"}.`, role: `${titledList(rest)}. They vote on it${here ? " at the meeting" : " if it comes up"}.`, people: rest, extra: backers, kind: "vote" });
+      if (askMembers && rest.length) out.push({ k: mk, label: hp ? `${hp}committee ${myOn.length ? "members, the others," : "members"} who don't sponsor it` : `${myOn.length ? "The other members" : "Members"} who don't sponsor it`, desc: `${titledList(rest)}. Ask them to ${yes}${here ? "" : " when it comes up"}.${TIPI("Committee members who sponsor the bill are left out: they’re already for it. These are the members whose votes are still open.")}`, role: `${titledList(rest)}. They vote on it${here ? " at the meeting" : " if it comes up"}.`, people: rest, extra: backers, kind: "vote" });
       else if (askMembers && backers.length) out.push({ k: mk, label: hp ? `${hp}committee members` : "The committee's members", desc: `${titledList(backers)}, all sponsors. Tell them what you think.`, role: `${titledList(backers)}, all sponsors.`, people: backers, kind: "tell" });
       if (chairG && !inMon(chair) && chairG.kind !== "ask") out.push(chairG);
       for (const g of out.slice(at)) { g.meet = here ? meet : null; g.cw = cw; }
