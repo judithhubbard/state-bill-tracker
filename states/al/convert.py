@@ -217,6 +217,10 @@ def kind_of(t):
     """A history line -> (kind, rank within a day)."""
     if not t:
         return "skip", 0
+    # A motion to refuse the other house's amendments that was tabled: "Butler motion to Non-Concur and Appoint
+    # Conference Committee- Smith to Table Motion" (HB 475 of 2026, 68-31; the House then concurred, 72-26). Not a refusal.
+    if re.search(r"Non[- ]?Concur.*\bto Table Motion\b", t, re.I):
+        return "skip", 0
     if FIRST.match(t):
         return "ref", 1
     if re.match(r"Pending Committee Action", t):
