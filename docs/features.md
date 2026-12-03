@@ -837,11 +837,28 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   of right away"). Data: states/ny/version_diffs.py in the New York download (one Senate API request,
   `fullTextFormat=TEMPLATE`, per bill with a new print, 5 minutes a run; texts and records in the Actions cache,
   data/ny/version_texts_<session>.json.gz and version_diffs_<session>.json.gz; `RULES` reworks every record from the
-  saved texts, no requests); states/ny/version_diff.py reads and compares the prints. The build (current session, public
-  pages only) puts each bill's line per print in its shard (13th field, `b.vdiff`, `vdOf()`), the details in diff pieces
+  saved texts, no requests); states/ny/version_diff.py reads and compares the prints. The build (public pages only; the current
+  session's page and the one before it, 2026-12-03: people still look up last session's bills when a new one opens; a
+  past page's lines are in its `more` file) puts each bill's line per print in its shard (13th field, `b.vdiff`, `vdOf()`), the details in diff pieces
   "d0", "d1" ... in data-parts (`diff_pieces()`, DIFF_GZ 40 KB, by the number's hash: `vdiffPiece()`), fetched when the
   fold opens (`vdiffFill()`, `vdiffBody()`). Nothing shows for a bill without a record. A record with numbers in both
   houses shows the first number with one.
+  - **California (2026-12-03; states/ca/NOTES.md, notes/version-diffs.md section 6):** the same fold and page code.
+    California's versions have no letters, so the profile names them (`STATE.vdNames(n, v, day)`: "Amended in the
+    Senate", "Largely rewritten in the Assembly, Mar 19, 2026", "Full text of AB2656 on the Legislature's site" →
+    `versionUrl()`, its bill text page); New York's default stays `S620C`. Each amendment is read from the version's own
+    marks (California prints what an amendment adds and strikes against the previous version) where they reproduce the
+    previous version's text exactly, else word by word as New York's (`how` in the records: marks, words, whole); the
+    whole history is always word by word. Its own plain lines: urgency clause added or dropped, the vote it needs, an
+    appropriation, the new subject; sections named by what their opening line changes ("section 4996 of the Business
+    and Professions Code", "adds section 3558.10 to the Government Code", "the Legislature's findings"); sections merging
+    the bill with another bill's (SEC. 1.5) one line. The top line, as New York's memo: the other house's floor
+    analysis's paragraph on its amendments (the Senate's "Assembly Amendments", the Assembly's "Senate Amendments"),
+    labelled "The Senate's amendments, from the Assembly's floor analysis." (`mf` in the record; the page's default stays
+    "From the sponsor's memo."); when the bill was also amended in its own house the rules' lines stay under it. Data:
+    states/ca/version_diffs.py in the California download (fetch.py, after the text match, until 22 minutes into the
+    run; data/ca/<session>/version_texts.json.gz and data/ca/version_diffs_<session>.json.gz in the Actions cache);
+    pieces of 80 KB (`DIFF_GZ` in states/ca/profile.py, build_data.py's `diff_pieces()`), about 95 files for 2025-26.
 - **Laws it changes (New York, 2026-12-03, the owner; notes/statute-links.md):** a fold under "What changed", "Laws it
   changes · Insurance Law and 2 other laws" (or "· Education Law § 7209", "· Tax Law, 3 sections"). Inside: the sections
   grouped under each law, one line each, the number linked to the Senate's page for it

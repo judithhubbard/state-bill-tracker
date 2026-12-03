@@ -6,7 +6,8 @@ pubinfo_<year>.zip for each two-year session, refreshed weekly while it's curren
 the current session as of each day. Finished sessions are read once; the current one from the newest daily zip
 whenever it changes. The governor's veto messages are kept as vetoes.json beside the tables, and the bill texts
 (states/ca/texts.py) as digests.json, and the texts states/ca/folded_text.py compares, with its match when a
-session has a new law. Then the legislators (states/ca/contacts.py, once a day).
+session has a new law, and each amended bill's versions, with what each amendment changed (states/ca/version_diffs.py).
+Then the legislators (states/ca/contacts.py, once a day).
 
 Usage: python3 states/ca/fetch.py [first_session]   (default 2021)
 """
@@ -19,6 +20,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from states.ca import profile as P
 from states.ca import texts
 from states.ca import folded_text as FT
+from states.ca import version_diffs as VD
 from states.ca.pubinfo import BASE, Zip, head
 
 FIRST = int(sys.argv[1]) if len(sys.argv) > 1 else 2021
@@ -28,6 +30,9 @@ START = time.time()
 LIMIT = float(os.environ.get("FETCH_MINUTES") or 30)
 FOLD_UNTIL = START + 60 * min(12, LIMIT - 15)
 MATCH_UNTIL = START + 60 * min(15, LIMIT - 12)
+# What each amendment changed: its versions are read after the text match's step, until 22 minutes into the run (the
+# legislators, about 3 minutes, come last).
+VD_UNTIL = START + 60 * min(22, LIMIT - 8)
 CURRENT = P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)
 TABLES = ["BILL", "BILL_HISTORY", "BILL_VERSION", "BILL_VERSION_AUTHORS", "BILL_SUMMARY_VOTE", "BILL_DETAIL_VOTE",
           "BILL_MOTION", "BILL_ANALYSIS", "COMMITTEE_HEARING", "COMMITTEE_AGENDA", "DAILY_FILE", "LEGISLATOR",
@@ -130,6 +135,12 @@ def main():
             FT.run(session, FOLD_UNTIL, MATCH_UNTIL)
         except Exception as e:  # never the tables' download: the next run tries again
             print(f"{session}: text match not done: {e!r}", file=sys.stderr)
+    # What each amendment changed (states/ca/version_diffs.py): the versions and analyses still to read, then the records.
+    for session in range(VD.FIRST, CURRENT + 3, 2):
+        try:
+            VD.run(session, VD_UNTIL, final=session < CURRENT)
+        except Exception as e:  # never the tables' download: the next run tries again
+            print(f"{session}: version diffs not done: {e!r}", file=sys.stderr)
 
 
 def legislators():

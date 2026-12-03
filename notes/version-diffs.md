@@ -217,3 +217,25 @@ and fetch code; "not checked" where the source wasn't opened today):
    the record per bill is then the whole-history diff plus each print's, with the plain lists: for 14 bills, 21.3 KB
    gzipped in one piece against 19.3 KB for the per-print diffs alone (the whole-history diff repeats words the
    per-print ones have, which gzip mostly absorbs): about 10% more than the sizes above.
+
+## 6. Built for California (2026-12-03)
+
+The same fold and page code as New York's (states/ca/version_diff.py, version_diffs.py; states/ca/NOTES.md has the
+measurements and the 20 bills read). What section 5 guessed, checked:
+
+- **The marks are there, but not everywhere against the previous version.** Each amended version marks what the
+  amendment added and struck, whole bill sections included, and for text that was in the previous version the marks
+  reproduce it exactly (459 of 474 paired sections on 40 random bills; 116 of 124 amendments wholly from the marks). A
+  code section an amendment first brings into the bill is printed with its changes to existing law instead, and a few
+  changes go unmarked, so each section's marks are used only when they reproduce the previous version's text, else
+  the words are compared as New York's. Where both apply the marks read better: they strike and add whole phrases.
+- **The top line** comes from the other house's floor analysis (49% of amended bills have one on their latest
+  version: the Senate's "Assembly Amendments", the Assembly's concurrence "Senate Amendments"), labelled with whose
+  amendments and whose analysis. Committee analyses' "author's amendments" (proposed, not always taken) and the
+  Legislative Counsel's Digest (it describes the bill, not the change) aren't used.
+- **Rules of its own:** urgency clause, vote needed, appropriation, subject, end dates added or dropped, merged-with-
+  another-bill sections as one line; a bare number swap without a unit is left to the section's line.
+- **Size:** 81% of California's bills are amended (New York 16%) and they are longer: about 2.2 KB of details a bill,
+  7.6 MB for 2025-26, so its diff pieces are 80 KB (`DIFF_GZ` in its profile): about 95 files.
+- **Names:** versions have no letters; the records call them "A98"/"S96" (house and version number) and the profile's
+  `vdNames()` says "Amended in the Senate", "Largely rewritten in the Assembly, Mar 19, 2026".

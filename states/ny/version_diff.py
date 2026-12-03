@@ -464,11 +464,15 @@ def hunk_fact(A, B, i1, i2, j1, j2):
     return None
 
 
-def word_diff(ta, tb):
-    ka, kb = body_key(ta), body_key(tb)
+def word_diff(ta, tb, ops=None):
+    """ops: the changes when they're already known (California's marked versions, states/ca/version_diff.py), as
+    difflib's opcodes without the "equal" ones, else worked out here."""
     A, B = ta[2:], tb[2:]
-    sm = difflib.SequenceMatcher(None, ka, kb, autojunk=False)
-    raw = [o for o in sm.get_opcodes() if o[0] != "equal"]
+    if ops is None:
+        sm = difflib.SequenceMatcher(None, body_key(ta), body_key(tb), autojunk=False)
+        raw = [o for o in sm.get_opcodes() if o[0] != "equal"]
+    else:
+        raw = ops
     facts = [hunk_fact(A, B, i1, i2, j1, j2) for _, i1, i2, j1, j2 in raw]
     hunks = []
     for tag, i1, i2, j1, j2 in raw:
@@ -625,11 +629,9 @@ def items(d):
 MAX_ITEMS = 6
 
 
-def diff(a, b):
-    sa, sb = split_secs(a), split_secs(b)
-    ka = [body_key(t) for _, t in sa]
-    kb = [body_key(t) for _, t in sb]
-    # match sections: best ratio first, one to one, 0.5 or better
+def pair_sections(ka, kb):
+    """Sections matched between two prints by their words ({old index: new index}, {new: old}): best ratio first, one
+    to one, 0.5 or better; the effective-date sections paired even when the sentence changed entirely."""
     pairs = []
     for j, y in enumerate(kb):
         for i, x in enumerate(ka):
@@ -649,6 +651,14 @@ def diff(a, b):
     ub = [j for j in range(len(kb)) if j not in mb and is_eff(kb[j])]
     if ua and ub:
         ma[ua[-1]], mb[ub[-1]] = ub[-1], ua[-1]
+    return ma, mb
+
+
+def diff(a, b):
+    sa, sb = split_secs(a), split_secs(b)
+    ka = [body_key(t) for _, t in sa]
+    kb = [body_key(t) for _, t in sb]
+    ma, mb = pair_sections(ka, kb)
     x, nrem, nadd = [], 0, 0
     for j, (num, tb) in enumerate(sb):
         if j in mb:
