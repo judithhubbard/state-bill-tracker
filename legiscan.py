@@ -36,6 +36,14 @@ LegiScan's rules (breaking them gets the key suspended), kept as hard limits:
   whose queries the month doesn't otherwise need): after the bills and the supplements, within the day's paced
   allowance and counted in it, never past OLD_TEXT_TOTAL queries in all (usage.json's "oldTexts"); none in January.
 
+Alabama (prepared 2026-12-03, OFF): its own API refuses programs since 2026-12-02 (states/al/NOTES.md). When the owner
+switches it on (states/al/profile.py's SOURCE = "legiscan"), every run of this job adds "al" by itself: its 2026 session
+(one dataset, for the comparison with the official copy: states/al/legiscan_source.py --compare 2026) and 2027 on
+(FROM_YEAR), kept in data/legiscan/al/<session_id>/ (inside this job's saved copy, so the job's paths don't change; the
+Alabama job keeps data/al), getBill only for House and Senate bills (WANT_BILL: Alabama's many resolutions are never read
+in full) and getRollCall only for votes on the bill (SKIP_ROLLCALL: budget isolation resolutions' and amendments'
+tallies come with the bill). Its cost: states/al/NOTES.md, "LegiScan as a fallback".
+
 In session (five running sessions): about 65 fixed queries a day (5 lists + 12 x 5 master lists), ~2,000 a month, about
 20 each Sunday for datasets and people, and the rest (about 220 a day) for full records when bills change: the month
 ends near 8,700 at most.
@@ -70,7 +78,43 @@ SHARED = os.path.join(DATA, "legiscan")
 USAGE = os.path.join(SHARED, "usage.json")
 API = "https://api.legiscan.com/"
 AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
-STATES = ("tn", "ok", "me", "ri", "vt", "dc")
+STATES = ("tn", "ok", "me", "ri", "vt", "dc", "al")
+# Alabama's copy is read only while its switch is on (states/al/profile.py's SOURCE), and lives in data/legiscan/al/ (this
+# job's saved copy) rather than data/al/legiscan/ (the Alabama job's); only its 2026 session and later.
+SWITCHED = {"al": lambda: __import__("states.al.profile", fromlist=["x"]).legiscan_on()}
+OWN_FOLDER = {"al": os.path.join(SHARED, "al")}
+FROM_YEAR = {"al": 2026}
+# The bills read in full (getBill): only the House and Senate bills the site shows (Alabama's resolutions, about as many
+# as its bills, would otherwise take a getBill each as "new").
+WANT_BILL = {"al": re.compile(r"[HS]B\d+$")}
+# Roll calls not read (getRollCall): votes that aren't on the bill, whose tallies the bill's record already gives (budget
+# isolation resolutions, amendments, motions; convert.py shows them as history lines).
+SKIP_ROLLCALL = {"al": re.compile(r"Budget Isolation|\bBIR\b|Third Reading in |Amendment|Substitute|motion to (?:Adopt|Table)|"
+                                  r"Local ?Certification|Reconsider|Cloture|Previous Question|Carr(?:y|ied) Over|"
+                                  r"Non-?Concur|Accede|In Conference|Indefinitely Postpone", re.I)}
+
+
+def active(states=STATES):
+    """The states whose LegiScan copy is read: Alabama's only while its switch is on."""
+    return [st for st in states if st not in SWITCHED or SWITCHED[st]()]
+
+
+def base(st):
+    """The folder of a state's sessions."""
+    return OWN_FOLDER.get(st) or os.path.join(DATA, st, "legiscan")
+
+
+def state_of(folder):
+    for st, f in OWN_FOLDER.items():
+        if os.path.normpath(folder).startswith(os.path.normpath(f) + os.sep):
+            return st
+    parts = os.path.normpath(folder).split(os.sep)
+    return parts[-3] if len(parts) >= 3 else ""
+
+
+def marker_path(st):
+    """data/<st>/incomplete, which build_site.sh reads; Alabama's (a fallback beside its own finished years) only notes it."""
+    return os.path.join(OWN_FOLDER[st], "incomplete") if st in OWN_FOLDER else os.path.join(DATA, st, "incomplete")
 MONTHLY_STOP = 9000      # LegiScan's free tier allows 10,000 a month
 PAUSE = 0.6              # seconds between requests
 MASTERLIST_EVERY = 110 * 60  # at most every 110 minutes per session: every 2-hour run, every other hourly one
@@ -121,6 +165,9 @@ OPENS = {
     # (D.C. Code sec. 1-204.01, the Home Rule Act; dccouncil.gov's "Jumping January" on Council Period 26's start). The
     # Council meets all year: states/dc/NOTES.md. (Its bills come from LIMS since 2026-11-30; kept for the fallback.)
     "dc": lambda y: date(y, 1, 2),
+    # Alabama Constitution, sec. 48.01 (states/al/profile.js's opens()): the first Tuesday of February; the second Tuesday
+    # of January in a gubernatorial election year (2026, 2030); the first Tuesday of March in the year after (2027).
+    "al": lambda y: nth(y, 1, 1, 2) if y % 4 == 2 else nth(y, 3, 1, 1) if y % 4 == 3 else nth(y, 2, 1, 1),
 }
 
 
@@ -135,8 +182,8 @@ def holds_back(st, ds):
 
 def saved_before(st, ds):
     """Whether a regular session that began before this one has its dataset saved."""
-    for f in os.listdir(os.path.join(DATA, st, "legiscan")) if os.path.isdir(os.path.join(DATA, st, "legiscan")) else []:
-        meta = read_json(os.path.join(DATA, st, "legiscan", f, "meta.json")) or {}
+    for f in os.listdir(base(st)) if os.path.isdir(base(st)) else []:
+        meta = read_json(os.path.join(base(st), f, "meta.json")) or {}
         s = meta.get("session") or {}
         if meta.get("dataset_hash") and not int(s.get("special") or 0) and int(s.get("year_start") or 9999) < int(ds["year_start"]):
             return True
@@ -263,11 +310,12 @@ def dataset_list(st):
     return answer["datasetlist"]
 
 
-def wanted(datasets):
+def wanted(datasets, st=None):
     """Regular sessions ending in the shared window's years (states/window.py), and starting no later than next year
-    (the next Legislature's prefiled bills, once LegiScan lists its session)."""
+    (the next Legislature's prefiled bills, once LegiScan lists its session); Alabama's from FROM_YEAR."""
     return sorted((d for d in datasets if not int(d.get("special") or 0)
-                   and int(d["year_end"]) >= W.first_year(TODAY) and int(d["year_start"]) <= YEAR + 1),
+                   and int(d["year_end"]) >= W.first_year(TODAY) and int(d["year_start"]) <= YEAR + 1
+                   and int(d["year_start"]) >= FROM_YEAR.get(st, 0)),
                   key=lambda d: -int(d["year_start"]))
 
 
@@ -349,8 +397,19 @@ def take_dataset(folder, meta, ds, raw=None, keep=None):
 AFTER_END = {51: (6, 30)}
 
 
+# Alabama (LegiScan state_id 1): a year's session is over 10 days after its last day (the governor's), whatever LegiScan's
+# sine_die says (states/al/profile.py's SESSION_ENDS), so a finished year's master list isn't read 13 times a day.
+def _al_over(ds):
+    if int(ds.get("state_id") or 0) != 1:
+        return False
+    end = __import__("states.al.profile", fromlist=["x"]).SESSION_ENDS.get(int(ds["year_end"]))
+    return bool(end) and TODAY > date.fromisoformat(end) + timedelta(days=10)
+
+
 def running(ds):
     """A session still meeting: its bills are caught up between Sundays."""
+    if _al_over(ds):
+        return False
     after = AFTER_END.get(int(ds.get("state_id") or 0))
     if after and int(ds["year_end"]) == YEAR - 1 and (TODAY.month, TODAY.day) <= after:
         return True
@@ -381,17 +440,18 @@ def allowance():
     days = (nxt - today).days
     sundays = sum(1 for k in range(days) if (today.toordinal() + k) % 7 == 0)  # (toordinal() % 7 == 0: Sunday)
     sessions = runs = before = 0  # before: sessions not yet open, their master list read once a day
-    for st in STATES:
+    states = active()
+    for st in states:
         saved = read_json(os.path.join(SHARED, f"datasetlist_{st}.json")) or {}
-        ws = wanted(saved.get("datasetlist") or [])
+        ws = wanted(saved.get("datasetlist") or [], st)
         sessions += len(ws)
         runs += sum(1 for d in ws if running(d) and begun(st, d))
         before += sum(1 for d in ws if running(d) and not begun(st, d))
-    reserve = sundays * (sessions + len(STATES))
-    fixed = days * (len(STATES) + RUNS_PER_DAY * runs + before)
+    reserve = sundays * (sessions + len(states))
+    fixed = days * (len(states) + RUNS_PER_DAY * runs + before)
     each = max(0, (MONTHLY_STOP - MARGIN - start - reserve - fixed) // days)
     how = (f"{MONTHLY_STOP:,} - {MARGIN} margin - {start:,} used before today - {reserve} for {sundays} Sundays - {fixed:,} fixed "
-           f"({len(STATES)} lists + {RUNS_PER_DAY} runs x {runs} running sessions, x {days} days), / {days} days")
+           f"({len(states)} lists + {RUNS_PER_DAY} runs x {runs} running sessions, x {days} days), / {days} days")
     return each, spent, how
 
 
@@ -466,10 +526,13 @@ def queue(folder, meta, session_id):
     """The session's bills whose full record is older than the master list, as (tier, -last action day, ...): 0 a status
     change or a major action, 1 a bill never saved, 2 a minor change (waits for leftover allowance or Sunday's dataset)."""
     out = []
+    want = WANT_BILL.get(state_of(folder))
     for bid, e in meta["bills"].items():
         ml = e.get("ml") or {}
         if not ml.get("change_hash") or ml["change_hash"] == e.get("change_hash"):
             continue
+        if want and not want.match(re.sub(r"^([A-Z]+)0*", r"\1", e.get("number") or "")):
+            continue  # (not shown on the site: its dataset copy is enough)
         if not e.get("change_hash"):
             tier, why = 1, "new"
         else:
@@ -530,9 +593,10 @@ def read_bills(todo, dry=False):
         write_json(os.path.join(folder, "bill", safe_name(bill["bill_number"]) + ".json"), {"bill": bill})
         bill_entry(meta, bill, time.time())
         got += 1
+        skip = SKIP_ROLLCALL.get(state_of(folder))
         for v in bill.get("votes") or []:
             path = os.path.join(folder, "vote", f"{v['roll_call_id']}.json")
-            if os.path.exists(path) or out_of_time():
+            if os.path.exists(path) or out_of_time() or (skip and skip.search(v.get("desc") or "")):
                 continue
             rc = query("getRollCall", id=v["roll_call_id"])
             spent += 1
@@ -723,7 +787,7 @@ def prepare_state(st, sessions, dry=False):
     """One state's dataset list, datasets and running sessions' master lists. Adds each running session to `sessions`
     as (folder, meta, session_id). Returns the parts left undone (sessions never downloaded)."""
     undone = []
-    base = os.path.join(DATA, st, "legiscan")
+    folder_of = base(st)
     if dry:
         path = os.path.join(SHARED, f"datasetlist_{st}.json")
         saved = read_json(path) or {}
@@ -734,9 +798,9 @@ def prepare_state(st, sessions, dry=False):
         datasets = dataset_list(st)
     if datasets is None:
         return ["datasetlist"]
-    for ds in wanted(datasets):
+    for ds in wanted(datasets, st):
         sid = ds["session_id"]
-        folder = os.path.join(base, str(sid))
+        folder = os.path.join(folder_of, str(sid))
         meta_path = os.path.join(folder, "meta.json")
         meta = read_json(meta_path) or {"bills": {}}
         # Only a session never downloaded holds the state off the site, and only once it has begun; a failed refresh
@@ -795,8 +859,8 @@ def never_read(st):
     saved = read_json(os.path.join(SHARED, f"datasetlist_{st}.json"))
     if not saved:
         return ["datasetlist"]
-    return [f"{d['session_id']}:dataset" for d in wanted(saved["datasetlist"])
-            if holds_back(st, d) and not (read_json(os.path.join(DATA, st, "legiscan", str(d["session_id"]), "meta.json")) or {}).get("dataset_hash")]
+    return [f"{d['session_id']}:dataset" for d in wanted(saved["datasetlist"], st)
+            if holds_back(st, d) and not (read_json(os.path.join(base(st), str(d["session_id"]), "meta.json")) or {}).get("dataset_hash")]
 
 
 def main():
@@ -807,6 +871,9 @@ def main():
     states = [a for a in args if not a.startswith("--")]
     if not states or any(s not in STATES for s in states) or (pretend and not dry):
         sys.exit(f"Usage: python3 legiscan.py [--dry-run [--today=YYYY-MM-DD]] {' '.join(STATES)}   (one or more)")
+    # A state behind a switch (Alabama) is read only while it's on: added to the job's states by itself, and left out
+    # when it's off, even if named.
+    states = active(states) + [st for st in active(tuple(SWITCHED)) if st not in states]
     if dry:
         if pretend:
             TODAY, PRETEND = date.fromisoformat(pretend[0]), True
@@ -831,7 +898,7 @@ def main():
     undone = {}
     sessions = []
     for st in states:
-        marker = os.path.join(DATA, st, "incomplete")
+        marker = marker_path(st)
         os.makedirs(os.path.dirname(marker), exist_ok=True)
         if not os.path.exists(marker):
             with open(marker, "w") as f:
@@ -887,7 +954,7 @@ def main():
         except Exception as e:
             print(scrub(f"old texts: {e.__class__.__name__} {e}"), flush=True)
     for st in states:
-        marker = os.path.join(DATA, st, "incomplete")
+        marker = marker_path(st)
         if undone.get(st):
             with open(marker, "w") as f:
                 f.write(" ".join(undone[st]) + "\n")

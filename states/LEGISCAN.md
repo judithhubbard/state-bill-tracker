@@ -56,6 +56,15 @@ Moved from CLAUDE.md (2026-11-19). Each state's own notes: states/tn, ok, me, ri
   state's how.html credits LegiScan with links (the license requires it), and `textLinks` links each bill's LegiScan page.
   Contacts: Open States' current list says who holds each seat (party, email), LegiScan's person records give ids (the roll
   calls'), phones and offices. LegiScan has no committee members or chairs.
+- **Alabama's fallback (prepared 2026-12-03, OFF):** if the owner switches it on (states/al/profile.py's `SOURCE =
+  "legiscan"`), every run of this job adds Alabama by itself (`SWITCHED`, `active()`): its 2026 dataset once (for
+  `states/al/legiscan_source.py --compare 2026` against the official copy) and 2027 on as running sessions, in
+  data/legiscan/al/<session_id>/ (`OWN_FOLDER`: inside this job's saved copy, so its paths and cache don't change),
+  getBill only for House and Senate bills (`WANT_BILL`), getRollCall only for votes on the bill (`SKIP_ROLLCALL`), 2026
+  counted as over 10 days after its last day (`_al_over()`). It isn't a Rules converter: legiscan_source.py turns the
+  files into ALISON's shape and states/al/convert.py reads them. Cost about 1,500 queries a month in session
+  (March-June 2027), 300-450 in January-February, about 35 otherwise, out of the shared 9,000; the details, what LegiScan's
+  copy lacks and the check before trusting it: states/al/NOTES.md, "LegiScan as a fallback".
 - **Committee agendas (2026-11-22):** `agendas(R, session)` reads each saved bill's `calendar` (LegiScan's hearings for it:
   date, time, room, description), so it costs no queries. The committee comes from the description (`hearing_name()`:
   "Senate Education 2ND REVISED Hearing" -> "Senate Education"; floor sessions left out), else `Rules.hearing_committee()`

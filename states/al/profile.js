@@ -42,6 +42,11 @@ const STATE = {
     for (const v of b.vers) {
       if (v.link && !/-int\.pdf$/.test(v.link)) out.push(link(v.link, `${esc(v.p)}: newest text (PDF)`));
       out.push(link(STATE.billUrl(v.p), `${esc(v.p)}: as introduced, with the synopsis (PDF)`));
+      // (A year read from LegiScan's copy, the fallback while the Legislature's data service refuses programs: the
+      // bill's LegiScan page, which its license asks to credit. The build names those years on How's "About this data"
+      // section, profile.py's how_html(); none while the switch is off.)
+      const lsYears = (document.getElementById("howData")?.dataset.legiscanYears || "").split(" ");
+      if (lsYears.includes(String(DATA.session))) out.push(link(`https://legiscan.com/AL/bill/${v.p}/${DATA.session}`, `${esc(v.p)} at LegiScan`));
     }
     if (b.chapter) out.push(link(`https://arc-sos.state.al.us/cgi/actdetail.mbr/detail?page=act&year=${DATA.session}&act=${b.chapter}`, `Act ${DATA.session}-${b.chapter} at the Secretary of State`));
     out.push(link("https://alison.legislature.state.al.us/bill-search", "Search ALISON for its status, votes and amendments"));

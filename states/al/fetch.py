@@ -94,6 +94,7 @@ from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from states import window as W
+from states.al import profile as P
 
 ENDPOINT = "https://alison.legislature.state.al.us/graphql"
 DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "al"))
@@ -839,6 +840,18 @@ def main():
           + (f"; never downloaded: {' '.join(missing)}" if missing else "; nothing missing"), flush=True)
     if ONLY:
         return
+    # With the LegiScan fallback on (profile.py's SOURCE, the owner's switch; off by default), a year not finished here
+    # comes from LegiScan's copy (states/al/legiscan_source.py): what this run couldn't read of it doesn't hold the
+    # state off the site, and a refusal doesn't fail the job (the LegiScan job's own stamp says how fresh the bills are).
+    if P.legiscan_on():
+        done = {y for y in years if (load(os.path.join(DATA, str(y), "state.json"), {}) or {}).get("finished")}
+        dropped = [m for m in missing if not (m.split(":")[0].isdigit() and int(m.split(":")[0]) in done)]
+        if dropped:
+            print(f"LegiScan fallback on: not holding the state off the site for {' '.join(dropped)}", flush=True)
+        missing = [m for m in missing if m not in dropped]
+        if refused:
+            print("LegiScan fallback on: the refusal is expected; the bills of unfinished years come from LegiScan", flush=True)
+            refused = False
     # A year the window added back (2023) marks only itself (states/window.py).
     missing = W.settle(DATA, missing, years)
     # Left while data that was never downloaded is missing, so a partial first copy isn't published.
