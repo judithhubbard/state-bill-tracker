@@ -62,6 +62,10 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   before, 0 of 177 with an email or page; after, 174 emails (Faraci, Hills and Preston have none in Open States; a few
   addresses are personal ones, e.g. Simmons's gmail.com, as Open States lists them) and 177 pages. Illinois is no longer
   in data_check.py's `CONTACT_GAPS`. Open States' file also has photos (cdn.ilga.gov) not used yet.
+  **Offices (2026-12-02, the contacts audit):** all 177 had no office, though the member files give each member's
+  Springfield office (CapitolAddress: "208 Capitol Building", "Stratton Office Building, Section A, Office E");
+  contacts.py's `people_of()` now writes it ("..., Springfield, IL 62706"). No office: 177 -> 0. (The to-do's "177
+  with no email, page or office" was a stale local copy of October 30; GitHub's had emails and pages already.)
 - **The next General Assembly (2026-11-22):** members prefile bills from early December (1,081 of the 104th's were "Prefiled with Clerk" on 2024-12-02); fetch.py asks for the next Assembly's BillStatus folder every run (`main()`: up to `CURRENT + 2`; /Legislation/105/ answered 404 on 2026-11-22) and reads it as soon as it's listed, so the 105th shows as an upcoming session from its first prefiled bills. Its member and committee lists come later: until both member lists are on file, `contacts_session()` keeps refreshing the 104th's contacts (contacts.py couldn't read lists that aren't there), and a missing committee list reads as none.
 - **"What it does" left as written (2026-11-23):** 78% of the LRB synopses open with the law they amend ("Amends the School
   Code.") and the next sentence says what the bill does ("Provides ...", "Requires ...", "Makes a technical change ...").
