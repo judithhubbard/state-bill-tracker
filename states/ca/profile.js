@@ -38,6 +38,16 @@ const STATE = {
   billUrl(p, session = DATA.session) {
     return `https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=${session}${session + 1}0${p}`;
   },
+  // "What changed since it was introduced" (states/ca/version_diffs.py): the latest version's text, and what a version
+  // is called (they have no letters: "A98" is the Assembly's amendment, version 98).
+  versionUrl(n) {
+    return STATE.billUrl(n).replace("billNavClient", "billTextClient");
+  },
+  vdNames(n, v, d) {
+    const house = v[0] === "S" ? "Senate" : "Assembly";
+    return { hint: `Largely rewritten ${fmtDate(d)}`, big: `Largely rewritten in the ${house}, ${fmtDate(d)}`,
+      full: `Full text of ${n} on the Legislature's site`, step: `Amended in the ${house}` };
+  },
   textLinks(b) {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
     return b.vers.map((v) => link(STATE.billUrl(v.p), `${esc(v.p)} on the Legislature's site: text, analyses and votes`)).join("<br>");

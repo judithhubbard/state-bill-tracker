@@ -13,6 +13,10 @@ STATE_NAME = "California"
 SITE_NAME = "California Bill Tracker"
 LEGISLATURE = "California State Legislature"
 TIMEZONE = "America/Los_Angeles"
+# About how big (gzipped) a diff piece of "What changed since it was introduced" is (build_data.py's diff_pieces();
+# New York's 40 KB): California's amended bills are longer and amended more often (about 2.2 KB of details a bill, 3,400
+# bills in 2025-26: about 7.6 MB), so its pieces are twice as big, to keep the site's files (20,000 at most) in hand.
+DIFF_GZ = 80_000
 PUBLIC_URL = "https://statebilltracker.org/ca/"
 SITE_URL = os.environ.get("SITE_URL", PUBLIC_URL)
 

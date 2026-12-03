@@ -133,6 +133,60 @@ instead, unless it's older than the daily copy kept (pubinfo_2025.zip of 2026-11
     correct; SB 84 passed the Senate, 1.0). All three read: the same proposal. GitHub's runs get the same once
     folded_text.py's first copy is in (its fulltext cache, wired today, wasn't in the 2026-12-02 cache yet).
 
+## What changed since it was introduced (2026-12-03; docs/features.md, notes/version-diffs.md section 6)
+
+- **The versions:** BILL_VERSION_TBL names each version (99 introduced, 98, 97 ... each amendment, then enrolled and
+  chaptered) and its XML file in the zip. 2025-26: 4,243 regular-session AB/SB, 3,428 amended at least once (81%; New
+  York 16%), 9,344 amended versions (Assembly 4,867, Senate 4,477); introduced plus amended versions of amended bills
+  about 100 MB zipped (all their versions 136 MB). Enrolled and chaptered versions repeat the last amended text.
+- **The marks (checked on 40 random amended bills, 124 amendments, 2026-12-03):** each amended version marks what the
+  amendment added (`<?xm-insertion_mark_start?>` ... `_end?>`, italic in print) and struck (`<?xm-deletion_mark
+  data="..."?>`, the struck markup escaped inside, whole bill sections too). The introduced, enrolled and chaptered
+  versions' marks are against existing law instead. In an amended version they are against the previous version for
+  text that was in it, but a code section first brought into the bill is printed with its changes to existing law (AB
+  427 of 2025, March 24: section 4996 of the Business and Professions Code, new to the bill, shows "article" struck and
+  "chapter" added). So: a bill section is paired with the previous version's (its `id`, else its opening line, else its
+  words); the marks are used where its unmarked and struck words are exactly the previous version's text of it (459 of
+  474 same-id sections; the rest: an unmarked "councilmember" -> "council member", an unmarked sunset sentence, renumbered
+  code sections with unmarked opening lines), else the words are compared as New York's are; a section new to the bill
+  is "added". Per amendment: marks 116 of 124, part word by word 3, whole word by word 5 (sections couldn't be paired).
+  The marks and a word diff agreed exactly on 352 of 459 sections; elsewhere the marks strike and add whole phrases
+  where a word diff finds stray common words (31,475 changed words against 28,235): the marks read like the printed
+  bill. A flag change isn't always marked (AB 454, May 12, 2025: urgency added, Urgency flag unmarked): flags and the
+  subject are compared with the previous version's own. Words a mark splits ("is" + " at") are joined back.
+- **The top line:** committee analyses' "author's amendments" describe amendments proposed, not always taken: not used.
+  The other house's floor analysis of the latest version describes that house's amendments in words: the Senate's
+  "Unfinished Business" analysis of a Senate bill ("Assembly Amendments rename this bill ...") and the Assembly's
+  concurrence analysis, CSA1/CSA2, of an Assembly bill ("Senate Amendments" with one imperative line each: "Delete
+  ...", "Extend the deadline from July 1, 2027, to December 31, 2028 ..."). Word files (BILL_ANALYSIS_TBL_<n>.lob, about
+  50 KB). 1,671 of the 3,428 amended bills (49%) have one written on their latest version; in 30 read, 29 had the
+  paragraph with content (SB 1105's had none); those checked against the versions' marks (SB 955, AB 2015, AB 454,
+  SB 1169, AB 2341, SB 1299) say what the marks show. Kept: up to about two sentences (420 characters), the bill's
+  number checked in the file's first paragraphs. When the bill was amended in its own house too, the rules' lines stay
+  below it.
+- **Shares, 120 random amended bills (seed 11, read by range 2026-12-03):** top line from the floor analysis 64,
+  every line from the rules 41, rules plus a "Section N changed" line 4, only "Section N changed" 11. Their 347
+  amendments: from the marks 311 (90%), partly word by word 24, wholly 12. The download prints these counts each run
+  ("top list from: ...; amendments compared by: ...").
+- **Hand-checked (2026-12-03), 20 bills against their marked versions:** AB 2656 (spot bill rewritten into an AI
+  notice rule, subject and fiscal flag), AB 427 (spot bill to the social work compact), SB 955 (supermarket threshold
+  $5M -> $6M, handling-fee dates 2027 -> 2032: the analysis says the same), SB 1299, SB 1350 (urgency clause added),
+  AB 2015 (rewritten twice, then a pilot study and a year's delay: the analysis matches), AB 1604, AB 2050, SB 20, AB
+  1209 (urgency dropped), AB 454 (2017 -> 2025, then urgency, then "nongame" struck: the analysis says so), AB 1265, SB
+  1169 ("eight years" -> "48 months"), SB 1392, AB 2341, SB 1081, AB 1166 (definitions changed), AB 1218, AB 1698, SB
+  1116 (sections taken out and put back whole are now one changed section; its merged-with-other-bills sections one
+  line). Wrong or weak and left: a bare number swap ("“10” is now “21”") is dropped to the section's line; a number
+  written twice ("five million dollars ($5,000,000)") can give two lines in the whole history; a long rewrite lists
+  "Section N added (adds section ...)", true but plain.
+- **Cost:** a first copy reads about 14,300 files (190 MB) in the zip's order, so neighbors come in one range read;
+  locally 324 files in about 100 s, 510 scattered ones in 200 s. Records about 2.2 KB of details a bill gzipped (120 random amended bills; about 7.6 MB for 2025-26): diff
+  pieces of 80 KB (`DIFF_GZ`), about 95 files; the shards carry about 70 B a bill. The site had 17,796 files on
+  2026-12-03.
+- **Sessions:** run() for each session from 2025 whose tables are saved. 2025-26 is final (its own zip), so after its
+  first copy nothing more is read; 2027-28's amendments (from March 2027) are read from the daily zip as they come. The
+  build shows the records for the current page only (as New York's): from January 2027 2025-26 is a past session and
+  its fold goes away unless past pages get them (their single `more` file: not done).
+
 ## Amendments shown as going to the voters (2026-12-02 audit)
 
 - SCA 2 of 2021 (Article 34 repeal) was withdrawn by SCR 157 of 2024, ACA 13 of 2023 taken off the November 2026 ballot by

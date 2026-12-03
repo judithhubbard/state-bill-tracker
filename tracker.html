@@ -8269,13 +8269,17 @@ function lawsFill(d, b) {
 // a plain list (the sponsor's memo's words, or what a program can say: build-time rules), a switch between the changed
 // passages marked and clean, and each amendment folded. Nothing shows for a bill without a record.
 const vdOf = (b) => b.vdiff || null;
+// What a version is called: New York's prints by their letter ("S620C"); a state whose versions have none (California's,
+// "A98": amended in the Assembly, its version number) names them in its profile (STATE.vdNames(n, v, day)).
+const vdNames = (n, v, d) => STATE.vdNames?.(n, v, d) || { hint: `Largely rewritten in ${n}${v}`,
+  big: `Largely rewritten in ${n}${v} (${fmtDate(d)})`, full: `Full text of ${n}${v}`, step: `${n}${v}` };
 const vdSays = (clean) => (clean ? "The changed passages as they read now." : "Struck: taken out. Blue: added.");
 function vdiffFold(b) {
   const v = vdOf(b);
   if (!v || !v.p?.length) return "";
   const n = v.p.length, last = v.p[n - 1];
   const hint = (n === 1 ? `1 amendment, ${fmtDate(last[1])}` : `${n} amendments, the last ${fmtDate(last[1])}`)
-    + (v.b ? ` · Largely rewritten in ${v.n}${v.b}` : "");
+    + (v.b ? ` · ${vdNames(v.n, v.b, (v.p.find((x) => x[0] === v.b) || last)[1]).hint}` : "");
   return `<details class="pfold vdfold" data-idx="${b.idx}"><summary><span class="pfn">What changed since it was introduced</span>`
     + `<span class="pfh"> · ${esc(hint)}</span></summary><div class="pfb">${LOADING_HTML}</div></details>`;
 }
@@ -8332,12 +8336,11 @@ function vdiffPassages(d) {
   return h;
 }
 function vdiffBody(v, r) {
-  const a = r.all, steps = r.steps || [], cur = v.n + a.v;
-  const big = v.b ? v.n + v.b : "";
-  const clean = !!big;
-  const bigDay = big ? (steps.find((s) => s.v === v.b) || a).d : "";
-  const top = (big ? `<li class="vd-big">Largely rewritten in ${esc(big)} (${fmtDate(bigDay)}).</li>` : "")
-    + (a.memo ? `<li class="vd-memo">${esc(a.memo)}<small>From the sponsor's memo.</small></li>` : "");
+  const a = r.all, steps = r.steps || [];
+  const clean = !!v.b;
+  const bigDay = v.b ? (steps.find((s) => s.v === v.b) || a).d : "";
+  const top = (v.b ? `<li class="vd-big">${esc(vdNames(v.n, v.b, bigDay).big)}.</li>` : "")
+    + (a.memo ? `<li class="vd-memo">${esc(a.memo)}<small>${esc(a.mf || "From the sponsor's memo.")}</small></li>` : "");
   const brackets = /"[^"]*\[[a-z][^"]*"/i.test(JSON.stringify(a.x)) ? " Words in [brackets] are current law the bill would delete." : "";
   const url = STATE.versionUrl ? STATE.versionUrl(v.n, a.v) : "";
   let h = `<div class="vdiff${clean ? " vd-clean" : ""}">` + vdList(a.s, top)
@@ -8347,12 +8350,12 @@ function vdiffBody(v, r) {
     + `<span class="vd-says">${vdSays(clean)}</span></div>`
     + vdiffPassages(a)
     + `<p class="vd-foot">Compared with ${esc(v.n)} as introduced${v.f ? ` (${fmtDate(v.f)})` : ""}. Unchanged text is left out.${brackets}`
-    + (url ? ` <a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">Full text of ${esc(cur)} ›</a>` : "") + `</p>`;
+    + (url ? ` <a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${esc(vdNames(v.n, a.v, a.d).full)} ›</a>` : "") + `</p>`;
   if (steps.length > 1) {
     h += `<div class="vd-steps"><h5>Each amendment</h5>`;
     for (let i = steps.length - 1; i >= 0; i--) {
       const s = steps[i], line = v.p[i]?.[2] || "";
-      h += `<details class="vd-step"><summary><b>${esc(v.n + s.v)}</b>, ${fmtDate(s.d)}: ${esc(line)}</summary>`
+      h += `<details class="vd-step"><summary><b>${esc(vdNames(v.n, s.v, s.d).step)}</b>, ${fmtDate(s.d)}: ${esc(line)}</summary>`
         + vdList(s.s, s.w ? `<li class="vd-big">Largely rewritten.</li>` : "") + vdiffPassages(s) + `</details>`;
     }
     h += `</div>`;

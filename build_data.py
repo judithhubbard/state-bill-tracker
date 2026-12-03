@@ -2836,7 +2836,7 @@ def diff_pieces(vdiffs):
     """The diff pieces: [{bill number: details}, ...], as many as make each about DIFF_GZ gzipped (tracker.html's
     vdiffPiece() finds a bill's by the same hash)."""
     details = {v["n"]: v["d"] for v in vdiffs.values()}
-    count = max(1, -(-_gz(details) // DIFF_GZ))
+    count = max(1, -(-_gz(details) // getattr(P, "DIFF_GZ", DIFF_GZ)))
     pieces = [{} for _ in range(count)]
     for n, d in details.items():
         pieces[shard_of(n, count)][n] = d
