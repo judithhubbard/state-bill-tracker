@@ -1,0 +1,32 @@
+name: Probe (branch test, temporary)
+on:
+  push:
+    branches: [worktree-agent-a79f38be6855a4e87]
+    paths: [".github/probe/**", ".github/workflows/probe-ak.yml"]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/cache/restore@v4
+        with:
+          path: data/ak
+          key: ak-data-v1-none
+          restore-keys: ak-data-v1-
+      - run: sudo apt-get install -y -qq poppler-utils >/dev/null
+      - run: python3 .github/probe/ak_probe.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: probe
+          path: |
+            probe_out
+            data/ak/texts_*.json
+            data/ak/*/leads.json
+          retention-days: 3
