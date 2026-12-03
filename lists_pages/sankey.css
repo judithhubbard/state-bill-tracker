@@ -17,10 +17,13 @@
 .sankey .sk-b { font-weight: 600; fill: var(--ink); }
 .sankey .sk-p { font: 700 11.5px var(--body); fill: var(--ink); }
 
-/* Bills that became law in an omnibus bill (sankey.js's pale-green branches), a little brighter in dark mode so they read. */
+/* Bills that became law in an omnibus bill (sankey.js's pale-green branches, and the green part at the bottom of the exit's
+   block they leave from, sk-inn), a little brighter in dark mode so they read. */
 .sankey .sk-in { fill: var(--law-bar); opacity: .45; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sankey .sk-in { opacity: .75; } }
+.sankey .sk-inn { fill: var(--law-bar); opacity: .7; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sankey .sk-in { opacity: .75; } :root:not([data-theme="light"]) .sankey .sk-inn { opacity: .9; } }
 :root[data-theme="dark"] .sankey .sk-in { opacity: .75; }
+:root[data-theme="dark"] .sankey .sk-inn { opacity: .9; }
 
 /* A narrow screen (sankey.js's o.narrow): the chart fits the width; its endings are a numbered list under it. */
 .sankey.narrow { overflow: visible; }

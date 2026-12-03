@@ -27,10 +27,13 @@ function drawSankey(odds, fate, cfate, o) {
   const stepLines = NAR ? STEPS.map((t) => wrap(t, Math.floor((colGap - 6) / 5.6))) : null;
   const top = NAR ? 14 * (Math.max(...stepLines.map((l) => l.length)) + 1) + 10 : 30;
   // Bills that stopped but whose contents became law inside a larger bill (build_data.py's "in:<step>"; with one house, a
-  // floor vote and a passage are one step): at each step they leave as a third branch, pale green, under the step's grey
-  // exit, and curve down to one ending at the bottom right, "Became law in an omnibus bill" (2026-12-01, the owner's
-  // design). Each exit counts only the bills that ended there. (Bills that passed but became law inside a larger bill,
-  // IN[L3], aren't drawn: a branch from the passed step down to the ending would cross the labels between.)
+  // floor vote and a passage are one step) go down the step's exit with the bills that died there, a pale green strip
+  // along the bottom of its grey band, into the exit's block (its bottom part pale green), and from there run down to one
+  // ending at the bottom right, "Became law in an omnibus bill" (2026-12-01, the owner's design; 2026-12-03, the owner:
+  // they went to the committee first, so the green leaves from "Died in committee", not past it). The exit's label and
+  // share count only the bills that died there; the green strip carries its own share. (Bills that passed but became law
+  // inside a larger bill, IN[L3], aren't drawn: a branch from the passed step down to the ending would cross the labels
+  // between.)
   const IN = UNI ? [n("in:intro"), n("in:floor") + n("in:house"), n("in:both")] : [n("in:intro"), n("in:floor"), n("in:house"), n("in:both")];
   // A later step's branch is drawn only where it's at least 4 units thick, so it reads as a flow; a thinner one joins the
   // first step's route, one combined branch (2026-12-02, the owner: Virginia's, Minnesota's, DC's and Michigan's 2-unit
@@ -38,9 +41,12 @@ function drawSankey(odds, fate, cfate, o) {
   const THIN = 4, DRAWN = IN.slice(0, L3).map((v, i) => (i && v * k < THIN ? 0 : v));
   DRAWN[0] += IN.slice(1, L3).reduce((a, v, i) => a + v - DRAWN[i + 1], 0);
   const tIn = (v) => (v ? Math.max(v * k, 2) : 0);
-  const branches = [];  // {x0, s0: its top at the step, t: its width, xe: the next column, where it reaches the ribbon, n}
+  // Each drawn branch from its exit's block: {x0: the block's right side, a: the green part's top, t: its width, n,
+  // down: true where the exit's label is beside the green part, so the branch turns straight down beside the block (the
+  // label moved right to make room) instead of sweeping down under the label}.
+  const branches = [];
   let lowest = 0;       // the lowest point of everything drawn above the ribbon
-  const labelEnd = [];  // each exit's label's right end (estimated: about 6.3 units a bold character, 5.7 a plain one)
+  const R = 4;          // the inner radius of a branch's turns
   // When there were vetoes, the veto is a step of its own: two narrower columns after "Passed both houses".
   const over = n("overridden"), allVetoes = vetoed + over, signed = law - over;
   const xs = [0, 1, 2, 3, 4, 5].map((i) => (NAR ? 2 : 6) + i * colGap);
@@ -77,9 +83,9 @@ function drawSankey(odds, fate, cfate, o) {
     g += band(xs[i] + nodeW, top, top + h(N[i + 1]), xs[i + 1], top, top + h(N[i + 1]), "sk-go");
     // On each band: the share of the bills at this step that went this way.
     const ti = tIn(DRAWN[i]), out = N[i] - N[i + 1] - IN[i], ex = xs[i + 1];
-    const s0 = top + h(N[i + 1]) + h(out);  // where its omnibus branch leaves, under the exit's band
+    const s0 = top + h(N[i + 1]) + h(out);  // where the green strip runs at the step, under the bills that died
     {
-      // The shares at the split; the exit's is kept off the green branch under it (just below where it leaves).
+      // The shares at the split; the exit's is kept off the green strip under it.
       const y1 = top + Math.max(h(N[i + 1]) / 2 + 4, 12);
       let y2 = Math.max(top + h(N[i + 1]) + 16, y1 + 15);
       if (ti && ti < 13 && y2 > s0 - 2 && y2 - 11 < s0 + ti) y2 = s0 + ti + 11;  // (the text's box is about 11 high)
@@ -91,51 +97,56 @@ function drawSankey(odds, fate, cfate, o) {
       }
     }
     exitTop = top + h(N[i + 1]) + gap;
-    bottom = Math.max(bottom, exitTop + Math.max(h(out), NAR ? 14 : i === 0 && cfate ? 137 : 50));
-    lowest = Math.max(lowest, exitTop + h(out), exitTop + (NAR ? 12 : i === 0 && cfate ? 137 : 45));
-    g += band(xs[i] + nodeW, top + h(N[i + 1]), top + h(N[i + 1]) + h(out), ex, exitTop, exitTop + h(out), "sk-out");
+    const a = exitTop + h(out);  // the exit block's green part's top
+    bottom = Math.max(bottom, exitTop + Math.max(h(out) + ti, NAR ? 14 : i === 0 && cfate ? 137 : 50));
+    lowest = Math.max(lowest, a + ti, exitTop + (NAR ? 12 : i === 0 && cfate ? 137 : 45));
+    g += band(xs[i] + nodeW, top + h(N[i + 1]), s0, ex, exitTop, a, "sk-out");
     if (ti) {
-      // (The grey exit band's own curve, so a later branch can run along just under it: band() with these ends.)
-      branches.push({ x0: xs[i] + nodeW, s0, t: ti, xe: ex, n: DRAWN[i], i, eb: exitTop + h(out) });
-      // Its share, as on the other bands, where the band is thick enough to hold it (else the ending carries the number).
+      g += band(xs[i] + nodeW, s0, s0 + ti, ex, a, a + ti, "sk-in") + `<rect class="sk-inn" x="${ex}" y="${a}" width="${nodeW}" height="${ti}"/>`;
+      // Its share, as on the other bands, where the strip is thick enough to hold it (else the ending carries the number).
       if (ti >= 13) labels += `<text class="sk-p" x="${xs[i] + nodeW + (NAR ? 4 : 6)}" y="${s0 + ti / 2 + 4}">${pct(DRAWN[i], N[i])}</text>`;
     }
-    const [name, key] = EXITS[i];
-    if (i === 0 && cfate && !exits) {
+    // The exit's label's lowest point (its committee parts' below it): where it's beside the green part, the branch turns
+    // straight down beside the block, and the label moves right of it.
+    const [name, key] = EXITS[i], parted = i === 0 && cfate && !exits;
+    const PARTS = parted ? [["none", "Never acted on", "sk-c0"], ["amended", "Revised by the sponsor, never voted on", "sk-c1"], ["held", heldLabel || "Held without a vote", "sk-c2"], ["defeated", "Voted down", "sk-c4"], ["passed", "Passed one committee, died in the next", "sk-c3"]]
+      .filter(([pk]) => (cfate[pk] || [0])[0] > 0) : [];
+    const tot = PARTS.reduce((s, [pk]) => s + ((cfate[pk] || [0])[0]), 0) || 1;
+    const partShare = (cn) => (cn && cn / tot < 0.005 ? `(${num(cn)} bills)` : pct(cn, tot));
+    // (Died in committee's parts, one line each; where a later exit's branch goes down at the next column (Virginia, West
+    // Virginia), they wrap to end before it.)
+    const partsAt = (sh) => {
+      const room = DRAWN.slice(i + 1).some(Boolean), maxCh = room ? Math.floor((xs[i + 2] - 26 - (ex + nodeW + 22 + sh)) / 5.7) : 99;
+      let yy = exitTop + 58;
+      const html = PARTS.map(([pk, pl, cls]) => { const [cn] = cfate[pk] || [0], ls = wrap(`${pl} ${partShare(cn)}`, maxCh);
+        // (Never the share alone on its line: "Passed by indefinitely" / "11%" becomes "Passed by" / "indefinitely 11%".)
+        if (ls.length > 1 && ls[ls.length - 1] === partShare(cn)) { const prev = ls[ls.length - 2].split(" ");
+          if (prev.length > 1) { ls[ls.length - 1] = `${prev.pop()} ${ls[ls.length - 1]}`; ls[ls.length - 2] = prev.join(" "); } }
+        const o_ = `<rect class="${cls}" x="${ex + nodeW + 8 + sh}" y="${yy - 8}" width="9" height="9"/>` + ls.map((l, j) => `<text class="sk-l" x="${ex + nodeW + 22 + sh}" y="${yy + j * 14}">${l}</text>`).join("");
+        yy += 14 * (ls.length - 1) + 17;
+        return o_; }).join("");
+      return [html, yy];
+    };
+    const labelFoot = NAR ? exitTop + 12 : parted ? partsAt(0)[1] - 12 : exitTop + 30;
+    const down = ti > 0 && labelFoot + 3 > a, sh = down ? R + ti + 4 : 0;
+    if (ti) branches.push({ x0: ex + nodeW, a, t: ti, n: DRAWN[i], down });
+    if (parted) {
       // Died in committee, in four parts.
-      const PARTS = [["none", "Never acted on", "sk-c0"], ["amended", "Revised by the sponsor, never voted on", "sk-c1"], ["held", heldLabel || "Held without a vote", "sk-c2"], ["defeated", "Voted down", "sk-c4"], ["passed", "Passed one committee, died in the next", "sk-c3"]]
-        .filter(([pk]) => (cfate[pk] || [0])[0] > 0);
-      const tot = PARTS.reduce((a, [pk]) => a + ((cfate[pk] || [0])[0]), 0) || 1;
       let y = exitTop;
       PARTS.forEach(([pk, , cls]) => { const hh = h(out) * ((cfate[pk] || [0])[0] / tot); g += `<rect class="${cls}" x="${ex}" y="${y}" width="${nodeW}" height="${hh}"/>`; y += hh; });
-      const partShare = (cn) => (cn && cn / tot < 0.005 ? `(${num(cn)} bills)` : pct(cn, tot));
-      if (NAR) mark(ex, exitTop, { sw: "sk-sw-exit", name, tip: back(key), line: `${num(out)} · ${pct(out)} of bills`,
+      if (NAR) mark(ex + sh, exitTop, { sw: "sk-sw-exit", name, tip: back(key), line: `${num(out)} · ${pct(out)} of bills`,
         parts: PARTS.map(([pk, pl, cls]) => [cls, pl, partShare((cfate[pk] || [0])[0])]) });
       else {
-        labels += label(ex + nodeW + 8, exitTop + 11, [named(name, key), `${num(out)} · ${pct(out)} of bills`]);
-        // (Where a later omnibus branch has to run past this label (Virginia, West Virginia), its parts wrap to end before
-        // the next column, so the branch can descend there; elsewhere one line each, as before.)
-        const room = DRAWN.slice(1).some(Boolean), maxCh = room ? Math.floor((xs[i + 2] - 26 - (ex + nodeW + 22)) / 5.7) : 99;
-        let yy = exitTop + 58, widest = 0;
-        labels += PARTS.map(([pk, pl, cls]) => { const [cn] = cfate[pk] || [0], ls = wrap(`${pl} ${partShare(cn)}`, maxCh);
-          // (Never the share alone on its line: "Passed by indefinitely" / "11%" becomes "Passed by" / "indefinitely 11%".)
-          if (ls.length > 1 && ls[ls.length - 1] === partShare(cn)) { const prev = ls[ls.length - 2].split(" ");
-            if (prev.length > 1) { ls[ls.length - 1] = `${prev.pop()} ${ls[ls.length - 1]}`; ls[ls.length - 2] = prev.join(" "); } }
-          widest = Math.max(widest, ...ls.map((l) => l.length));
-          const out_ = `<rect class="${cls}" x="${ex + nodeW + 8}" y="${yy - 8}" width="9" height="9"/>` + ls.map((l, j) => `<text class="sk-l" x="${ex + nodeW + 22}" y="${yy + j * 14}">${l}</text>`).join("");
-          yy += 14 * (ls.length - 1) + 17;
-          return out_; }).join("");
-        labelEnd[i] = ex + nodeW + 8 + Math.max(name.length * 6.3, `${num(out)} · ${pct(out)} of bills`.length * 5.7, 14 + widest * 5.7);
+        labels += label(ex + nodeW + 8 + sh, exitTop + 11, [named(name, key), `${num(out)} · ${pct(out)} of bills`]);
+        const [html, yy] = partsAt(sh);
+        labels += html;
         bottom = Math.max(bottom, yy);
         lowest = Math.max(lowest, yy - 8);
       }
     } else {
       g += `<rect class="sk-exit" x="${ex}" y="${exitTop}" width="${nodeW}" height="${h(out)}"/>`;
-      if (NAR) mark(ex, exitTop, { sw: "sk-sw-exit", name, tip: back(key), line: `${num(out)} · ${pct(out)} of bills` });
-      else {
-        labels += label(ex + nodeW + 8, exitTop + 11, [named(name, key), `${num(out)} · ${pct(out)} of bills`]);
-        labelEnd[i] = ex + nodeW + 8 + Math.max(name.length * 6.3, `${num(out)} · ${pct(out)} of bills`.length * 5.7);
-      }
+      if (NAR) mark(ex + sh, exitTop, { sw: "sk-sw-exit", name, tip: back(key), line: `${num(out)} · ${pct(out)} of bills` });
+      else labels += label(ex + nodeW + 8 + sh, exitTop + 11, [named(name, key), `${num(out)} · ${pct(out)} of bills`]);
     }
   }
   // Passed both houses: signed, or vetoed. A veto is a step of its own (the governor said no); from it, the legislature
@@ -178,31 +189,22 @@ function drawSankey(odds, fate, cfate, o) {
   lowest = Math.max(lowest, top + h(N[L3]) + 10, top + h(law) + (NAR ? 12 : 40));
   const inDrawn = branches.reduce((a, b) => a + b.n, 0);
   if (inDrawn) {
-    // The ribbon along the bottom: each branch curves down to it at the next column, the first one lowest, each later one
+    // The ribbon along the bottom: each branch goes down to it from its exit's block, the first one lowest, each later one
     // on top; then they run level into the ending's block.
-    const tt = branches.reduce((a, b) => a + b.t, 0), rb = Math.max(lowest + 10, top + h(N[0]) + 10) + tt;
+    const tt = branches.reduce((s, b) => s + b.t, 0), rb = Math.max(lowest + 10, top + h(N[0]) + 10) + tt;
     let y1 = rb, rib = "";
-    const lerp = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
-    // A band whose top edge is the given cubic segments ([[p0, c1, c2, p3], ...]) and whose bottom edge is t below it.
-    const bandOf = (segs, t) => {
-      const top_ = segs.map(([a, b, c, d], j) => `${j ? "" : `M${a[0]},${a[1]} `}C${b[0]},${b[1]} ${c[0]},${c[1]} ${d[0]},${d[1]}`).join(" ");
-      const back = segs.slice().reverse().map(([a, b, c, d]) => `C${c[0]},${c[1] + t} ${b[0]},${b[1] + t} ${a[0]},${a[1] + t}`).join(" ");
-      const last = segs[segs.length - 1][3];
-      return `<path d="${top_} L${last[0]},${last[1] + t} ${back} Z"/>`;
-    };
-    branches.forEach((b, j) => {
-      const p = y1 - b.t;
-      const past = b.i && labelEnd[b.i - 1] ? labelEnd[b.i - 1] + 8 : 0;  // the previous exit's label, to run past
-      if (past && past < b.xe - 4) {
-        // Along under the grey exit band (its own curve, cut where it passes the label) ...
-        const m = (b.x0 + b.xe) / 2, P = [[b.x0, b.s0], [m, b.s0], [m, b.eb], [b.xe, b.eb]];
-        let lo = 0, hi = 1;
-        for (let k = 0; k < 40; k++) { const u = (lo + hi) / 2, x = (1 - u) ** 3 * P[0][0] + 3 * (1 - u) ** 2 * u * P[1][0] + 3 * (1 - u) * u * u * P[2][0] + u ** 3 * P[3][0]; if (x < past) lo = u; else hi = u; }
-        const u = lo, a = lerp(P[0], P[1], u), bb = lerp(P[1], P[2], u), c = lerp(P[2], P[3], u), d = lerp(a, bb, u), e = lerp(bb, c, u), f = lerp(d, e, u);
-        // ... then down onto the top of the ribbon, past the exit's own block and under its label.
-        const xl = b.xe + 46, cm = (f[0] + xl) / 2, slope = (e[1] - d[1]) / ((e[0] - d[0]) || 1);  // (leaving along the curve it was on: no kink)
-        rib += bandOf([[P[0], a, d, f], [f, [cm, f[1] + slope * (cm - f[0])], [cm, p], [xl, p]]], b.t) + `<rect x="${xl}" y="${p}" width="${lawX - xl}" height="${b.t}"/>`;
-      } else rib += band(b.x0, b.s0, b.s0 + b.t, b.xe, p, p + b.t, "") + `<rect x="${b.xe}" y="${p}" width="${lawX - b.xe}" height="${b.t}"/>`;
+    branches.forEach((b) => {
+      const p = y1 - b.t, { x0, a, t } = b;
+      if (b.down) {
+        // Out of the block's green part, a turn straight down beside it (xc to xr), and a turn onto the ribbon: its upper
+        // edge first, then back along its lower edge (each turn's outer edge R + t round, its inner edge R).
+        const xc = x0 + R, xr = xc + t;
+        rib += `<path d="M${x0},${a} A${R + t},${R + t} 0 0 1 ${xr},${a + R + t} L${xr},${p - R} A${R},${R} 0 0 0 ${xr + R},${p} L${lawX},${p} L${lawX},${p + t} L${xr + R},${p + t} A${R + t},${R + t} 0 0 1 ${xc},${p - R} L${xc},${a + R + t} A${R},${R} 0 0 0 ${x0},${a + t} Z"/>`;
+      } else {
+        // Out of the block's green part, under the exit's label, curving down onto the ribbon.
+        const xl = x0 + Math.min(90, Math.max(40, p - a));
+        rib += band(x0, a, a + t, xl, p, p + t, "") + `<rect x="${xl}" y="${p}" width="${lawX - xl}" height="${t}"/>`;
+      }
       y1 = p;
     });
     // (One group with one opacity, so where the parts meet there is no seam or darker overlap.)
