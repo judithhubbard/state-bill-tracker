@@ -1026,6 +1026,16 @@ a.phone:hover { text-decoration-color: currentColor; }
 .howpic .pill rect { fill: var(--st-0); } .howpic .pill text { font: 600 12px var(--body); fill: var(--st-0-ink); }
 .howpic .tag rect { fill: var(--sheet); } .howpic .tag text { font: 600 12px var(--body); fill: var(--ink-2); }
 .howpic .tag.sign text { font: 700 13px var(--body); fill: var(--law-c); }
+/* How's "Omnibus bills" picture (omnibusPic()): small bills as cards, the bigger bill, the months. */
+.howpic.omnipic { margin-bottom: 18px; }
+.howpic .oc rect { fill: var(--sheet); stroke: var(--ink-2); stroke-opacity: .55; stroke-width: 1.2; }
+.howpic .oc text { font: 700 12px var(--mono); fill: var(--ink); }
+.howpic .oc path { stroke: var(--rule); stroke-width: 2; stroke-linecap: round; }
+.howpic .oc.big rect { fill: var(--st-1); stroke: var(--move); stroke-opacity: 1; stroke-width: 1.8; }
+.howpic .oc.big .bn { font: 700 15px var(--mono); fill: var(--st-1-ink); }
+.howpic .oc.big .bt { font: 600 13px var(--body); fill: var(--st-1-ink); }
+.howpic .axis, .howpic .brk, .howpic .guide { fill: none; stroke: var(--ink-2); stroke-width: 1; }
+.howpic .guide { stroke-dasharray: 3 3; opacity: .6; }
 .howpic .vl { font: 700 13px var(--body); fill: var(--veto); }
 .howpic tspan.tip { font: 700 13px var(--body); fill: var(--ink-2); cursor: help; }
 .howpic tspan.tip:hover, .howpic tspan.tip.open { fill: var(--navy); }
@@ -4300,14 +4310,15 @@ function omniComm(v) {
   const laws = past.flatMap((e) => e[3]), omni = laws.every((l) => l[3]);
   const sh = (OMNI_SHARE().get(key) || []).filter((x) => x[0] < DATA.session).pop();
   let line = "";
+  const months = [...new Set(laws.map((l) => l[4]).filter(Boolean).map((d) => d.slice(5, 7)).sort())].map((m) => monthOf(`2001-${m}-15`));
+  // (When the committee puts its bills together, for stepOdds()'s line with omniStuck()'s sentence, 2026-12-03.)
+  const when = months.length ? `${STATE.omnibusWho || "The chair"} chooses what goes in, in ${andList(months)}.` : "";
   if (sh && sh[1] >= 20 && sh[3] >= 3) {
     const pc = (n) => Math.round((100 * n) / sh[1]);
-    const months = [...new Set(laws.map((l) => l[4]).filter(Boolean).map((d) => d.slice(5, 7)).sort())].map((m) => monthOf(`2001-${m}-15`));
-    line = `Of bills sent here in ${span(sh[0])}, ${pc(sh[2])}% were approved on their own and another ${pc(sh[3])}% became law inside ${omni ? "the committee's omnibus bill" : "a larger bill from the committee"}.`
-      + (months.length ? ` ${STATE.omnibusWho || "The chair"} chooses what goes in, in ${andList(months)}.` : "");
+    line = `Of bills sent here in ${span(sh[0])}, ${pc(sh[2])}% were approved on their own and another ${pc(sh[3])}% became law inside ${omni ? "the committee's omnibus bill" : "a larger bill from the committee"}.` + (when ? ` ${when}` : "");
   }
   const it = now ? now.nums[0] : omni ? "the committee's omnibus bill" : "";
-  return { h, line, now, ask: `include it in ${it || "a larger bill from the committee"}`, askNo: `out of ${it || "the committee's other bills"}` };
+  return { h, line, when, now, ask: `include it in ${it || "a larger bill from the committee"}`, askNo: `out of ${it || "the committee's other bills"}` };
 }
 // What to ask a committee's chair, with the omnibus bill where it applies: "put it on the committee agenda, or include it in
 // the committee's omnibus bill"; "keep it off the committee agenda and out of the committee's omnibus bill".
@@ -4799,14 +4810,17 @@ function stepOdds(b, now) {
     return f && f[0] >= 40 ? `${pc(f[1], f[0])}% of bills that reach the ${UNI ? "floor" : `${HOUSE[h]} floor`} pass it.` : "";
   }
   // (Where the committee's omnibus bill takes in bills: approved on their own, and inside it: omniComm().)
-  const om = omniComm(now.v);
-  if (om?.line) return om.line;
+  // (Or, where bills that stop in this committee often became law inside a larger bill last session, the plain odds and
+  // then that: omniStuck(), 2026-12-03, the owner.)
+  const om = omniComm(now.v), st = omniStuck(now.v, false);
+  if (om?.line && !st) return om.line;
   const after = !!other && !!(other === "S" ? b.dates.passS : b.dates.passA);
   const c = S.comm?.[`${h} · ${now.v?.committee || ""}`], all = S.house?.[h];
   const pick = (x, min) => (x && x[after ? 2 : 0] >= min ? [x[after ? 3 : 1], x[after ? 2 : 0]] : null);
   const passedOther = after ? ` that passed the ${HOUSE[other]}` : "";
   const one = pick(c, 20);
-  if (one) return `${pc(...one)}% of bills${passedOther} make it out of this committee.`;
+  if (!one && om?.line) return om.line;
+  if (one) return `${pc(...one)}% of bills${passedOther} make it out of this committee.${st ? ` ${st.rest}${om?.when ? ` ${om.when}` : ""}` : ""}`;
   const house = pick(all, 40);
   return house ? `${pc(...house)}% of bills${passedOther} make it out of ${UNI ? "" : `${HOUSE[h]} `}committees.` : "";
 }
@@ -5493,7 +5507,7 @@ function nextSteps(b, bare = false) {
   // (A past session, or no contacts: the road alone, and where its contents became law.)
   if (!plan) {
     const lap = lapsedAmend(b), ph = partHead(b);
-    const om = OMNI_MOCK.includes("c") ? omniMockLine(b) : "";
+    const om = omniStuckLine(b);
     return `<div class="next nx done">${roadPic(b, (!DATA.current && b.stage <= 2) || !!lap)}${lap ? `<div class="nxb"><p class="t">${esc(lap)}</p></div>` : ph || om ? `<div class="nxb">${ph}${om}</div>` : ""}</div>`;
   }
   plan.book.ifSupport = !side;
@@ -5557,7 +5571,7 @@ function nextSteps(b, bare = false) {
     const tl = taList(b, side);
     // (Its contents became law inside a larger bill: that, and a link to it, is the outcome.)
     const head = partHead(b) || (outcome ? `<p class="t">${esc(outcome)}</p>` : "");
-    if (OMNI_MOCK.includes("c")) what += omniMockLine(b);
+    what += omniStuckLine(b);
     if (bare) return `<div class="next nx done">${roadPic(b, b.stage <= 2)}${head || what ? `<div class="nxb">${head}${what}</div>` : ""}</div>`;
     const thxSide = !tl && thankRows(b, "support", []).concat(thankRows(b, "oppose", [])).length;
     return `<div class="next nx done">${roadPic(b, b.stage <= 2)}<div class="nxb">${head}${what}${tl ? "" : contacts}</div>${tl || thxSide ? sideLine(b, side, sug) + tl : ""}</div>`;
@@ -6482,7 +6496,8 @@ function renderStats() {
       const pi = pctOf(ii, ni), more = ii && pi >= 1;
       return vrow(l, `${num(n)} bills`, more && inAllYears ? [[pctOf(law, n) + pi, "li"], [pctOf(law, n), "l"]] : [[pctOf(law, n), "l"]],
         `<b class="big">${pctOf(law, n)}%</b> became law${more ? `<small>${inAllYears ? "Another" : `In ${inYears}, another`} ${pi}% inside a larger bill</small>` : ""}`); }).join("")}</div>`;
-  if (OMNI_MOCK.includes("b") && t === "all") $("statOdds").insertAdjacentHTML("beforeend", omniMockStats());
+  // (How the last finished session's laws passed, on their own or inside a larger bill: omnibusStats().)
+  if (t === "all") $("statOdds").insertAdjacentHTML("beforeend", omnibusStats());
 
   // Where bills die: Assembly and Senate committees in separate lists.
   const nPast = (I.pastSessions || []).length || 1;
@@ -8820,7 +8835,6 @@ function showView(v, push = true) {
   // How opens on its first section each time it's opened from another tab (the owner: coming back to the last one read
   // was odd); a link to one of its sections picks that one after this.
   if (v === "how" && from && from !== "how") showHowSec("howSteps");
-  if (v === "how" && OMNI_MOCK.includes("a")) showHowSec("howOmni");  // (MOCK: opens on the picture)
   // (Statistics the same: its first section, Odds, each time; a link to a section picks it after this.)
   if (v === "stats" && from && from !== "stats" && STATS_SET) showStatSec("statOdds");
   if (v === "watch") renderWatchView();
@@ -9532,139 +9546,126 @@ function renderOmnibusHow() {
   const S = DATA.insights?.omnibus?.sessions || [];
   if (!partReady("stats")) need("stats").then(renderOmnibusHow).catch(() => {});
   const counts = S.filter((x) => x[1] >= 5).slice(-2).reverse().map(([s, n, laws]) => `In ${esc(span(s))}, ${num(n)} bills became law inside larger bills${laws.length ? `, ${num(laws[0][1])} of them in ${esc(laws[0][0])}` : ""}.`);
-  box.innerHTML = `<h2>Omnibus bills</h2>${OMNI_MOCK.includes("a") ? omniMockPic() : ""}<div class="howtext">${STATE.omnibusHow}${counts.length ? `<p class="muted">${counts.join(" ")} ${TIPI(`Counted where ${BODY}'s own records say a bill's contents went into another bill that became law; the real number is higher.`)}</p>` : ""}</div>`;
+  box.innerHTML = `<h2>Omnibus bills</h2>${omnibusPic()}<div class="howtext">${STATE.omnibusHow}${counts.length ? `<p class="muted">${counts.join(" ")} ${TIPI(`Counted where ${BODY}'s own records say a bill's contents went into another bill that became law; the real number is higher.`)}</p>` : ""}</div>`;
 }
-// ---- MOCK (2026-12-03, notes/omnibus-explainer.md): ?omni=a (How's picture), b (Statistics), c (the bill panel's line),
-// or any mix ("abc"). Not for the site: for the owner to choose from. Everything is worked out from the page's own bills
-// (a finished session's page: /mn/2023.html?omni=abc).
-const OMNI_MOCK = (() => { try { return new URLSearchParams(location.search).get("omni") || ""; } catch (e) { return ""; } })();
-function omniMockData() {
-  if (omniMockData.d) return omniMockData.d;
-  const ymd = (d) => (d && /^\d{8}$/.test(d) ? `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}` : d || "");
-  const laws = BILLS.filter((b) => b.stage === 5), inside = BILLS.filter((b) => b.partOf);
-  const by = new Map();
-  for (const b of inside) { const k = b.partOf[0]; if (!by.has(k)) by.set(k, []); by.get(k).push(b); }
-  const find = (n) => BILLS.find((b) => b.nums.includes(n));
-  const groups = [...by.entries()].map(([n, bs]) => ({ n, law: find(n), bills: bs.sort((x, y) => (x.dates.intro || "").localeCompare(y.dates.intro || "")), day: ymd(bs[0].partOf[2]) }))
-    .filter((g) => g.law).sort((x, y) => y.bills.length - x.bills.length);
-  // Of the bills that stopped in each committee without a floor vote of their own (any version waiting there), how many
-  // became law inside a larger bill anyway.
-  const comm = new Map();
-  for (const b of BILLS) {
-    if (b.stage >= 2 || b.stage === 5) continue;
-    for (const k of new Set(b.vers.filter((v) => v.committee).map((v) => `${v.p[0]}:${commKey(v.committee)}`))) {
-      const c = comm.get(k) || { n: 0, in: 0, laws: new Map() };
-      c.n++;
-      if (b.partOf) { c.in++; c.laws.set(b.partOf[0], (c.laws.get(b.partOf[0]) || 0) + 1); }
-      comm.set(k, c);
-    }
-  }
-  return (omniMockData.d = { laws, inside, groups, comm });
-}
-const omniShort = (t) => { const s = String(t || "").replace(/\s*\(.*$/, "").replace(/ finance and policy\b| finance\b/i, ""); return s.charAt(0).toLowerCase() + s.slice(1); };
-// (a) How's "Omnibus bills": small bills from the committee's hearings flowing into one big bill, then a law, on the
-// session's calendar (the biggest such law of the page's session, its own days).
-function omniMockPic() {
-  const D = omniMockData(), g = D.groups[0];
-  if (!g) return "";
-  const L = g.law, F = g.bills, n = F.length;
-  const first = F[0].dates.intro, put = L.dates.floor || L.dates.passS || L.dates.passA, signed = L.dates.signed || g.day;
+// Bills that ride in a bigger bill (2026-12-03, the owner chose all three after the mocks in notes/omnibus-explainer.md):
+// How's picture (omnibusPic()), Statistics' "How 2023–24's laws passed" (omnibusStats()) and a committee's line
+// (omniStuck()), from the last finished session's laws (build_data.py's omnibus_comms(): pics, sessions, stuck). The
+// picture and Statistics only where STATE.omnibusPic says how bills get in (MN, NE, MO).
+// A session counts once it's over: an earlier one, or this page's own after its end.
+const omniDone = (s) => s < DATA.session || (s === DATA.session && (!DATA.current || billsDied()));
+const omniDay = (d) => new Date(`${d}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+// "about 1 in 8", "about 4 in 10", "about half".
+const omniShare = (n, of) => { const r = n / of; return r >= 0.45 ? "about half" : r >= 0.25 ? `about ${Math.round(r * 10)} in 10` : `about 1 in ${Math.round(1 / r)}`; };
+// How's "Omnibus bills": small bills flowing into one big bill, then a law, along the session's months (the biggest such
+// law of the last finished session, with its own days: omni_pic()). Wide: left to right over the months; a phone: top
+// to bottom.
+function omnibusPic() {
+  const P = STATE.omnibusPic, e = P && (DATA.insights?.omnibus?.pics || []).filter((x) => omniDone(x[0])).pop();
+  if (!e) return "";
+  const [, law, name, n, nums, first, lastIn, floor, final, signed] = e;
+  const put = (P.at === "final" ? final : floor) || final;
   if (!first || !put || !signed) return "";
   const mi = (d) => (+d.slice(0, 4)) * 12 + (+d.slice(5, 7)) - 1, m0 = mi(first), N = mi(signed) - m0 + 1;
-  const md = (d) => new Date(`${d}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  if (N < 2 || N > 12) return "";
   const mname = (k) => new Date(Math.floor(k / 12), k % 12, 15).toLocaleDateString("en-US", { month: "short" });
-  // (Most of them: nine in ten were in by this day.)
-  const lastIn = F[Math.floor((n - 1) * 0.9)].dates.intro || first;
-  const heard = `${mname(m0)}–${mname(mi(lastIn) === m0 ? m0 + 1 : mi(lastIn))}`;
-  const show = F.slice(0, 8), more = n - show.length;
-  const name = omniShort(L.title), yr = signed.slice(0, 4);
-  const card = (x, y, w, h, label, cls = "") => `<g class="oc ${cls}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/><text x="${x + 8}" y="${y + 14}">${esc(label)}</text><path d="M${x + 8} ${y + 21}h${w - 16}M${x + 8} ${y + 26}h${w - 26}"/></g>`;
+  const heard = mi(lastIn) === m0 ? mname(m0) : `${mname(m0)}–${mname(mi(lastIn))}`;
+  const more = n - nums.length, yr = signed.slice(0, 4);
+  const wrap = (s, max) => { const out = []; for (const w of s.split(" ")) { if (out.length && (out[out.length - 1] + " " + w).length <= max) out[out.length - 1] += " " + w; else out.push(w); } return out; };
+  const card = (x, y, w, h, label) => `<g class="oc"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/><text x="${x + 8}" y="${y + 14}">${esc(label)}</text><path d="M${x + 8} ${y + 21}h${w - 16}M${x + 8} ${y + 26}h${w - 26}"/></g>`;
+  const big = (x, y, w, h) => `<g class="oc big"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/><text class="bn" x="${x + 12}" y="${y + 22}">${esc(law)}</text>${name && name.length <= 22 ? `<text class="bt" x="${x + 12}" y="${y + 40}">${esc(name)}</text>` : ""}<text class="bt" x="${x + 12}" y="${y + (name && name.length <= 22 ? 60 : 44)}">${num(n)} bills inside</text></g>`;
   const T = (x, y, lines, cls, anchor = "middle") => [].concat(lines).map((t, i) => `<text class="${cls}" x="${x}" y="${y + i * 15}" text-anchor="${anchor}">${esc(t)}</text>`).join("");
   const curve = (x1, y1, x2, y2, id) => `<path class="ar" d="M${x1} ${y1} C${(x1 + x2) / 2} ${y1}, ${(x1 + x2) / 2} ${y2}, ${x2 - 6} ${y2}" marker-end="url(#${id})"/>`;
   const defs = (id) => `<defs><marker id="${id}" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>`;
-  const law = (x, y, r) => `<g class="node l"><circle cx="${x}" cy="${y}" r="${r}"/><use href="#ho-law" x="${x - r * 0.6}" y="${y - r * 0.6}" width="${r * 1.2}" height="${r * 1.2}"/></g>`;
-  // Wide: the months along the bottom.
-  const W = 860, x0 = 20, x1 = 840, xOf = (d) => x0 + ((mi(d) - m0 + (+d.slice(8, 10) - 1) / 31) / N) * (x1 - x0);
-  const ch = 32, gy = 14, ax = xOf(first), ay = 36, cols = 4, gx = 12;
-  const cw = Math.max(50, Math.min(80, (Math.min(xOf(lastIn), xOf(put) - 230) - ax - (cols - 1) * gx) / cols));
+  const lawNode = (x, y, r) => `<g class="node l"><circle cx="${x}" cy="${y}" r="${r}"/><use href="#ho-law" x="${x - r * 0.6}" y="${y - r * 0.6}" width="${r * 1.2}" height="${r * 1.2}"/></g>`;
+  const atLines = wrap(`${omniDay(put)}: ${P.atLabel}`, 24), passLines = (() => { const ws = P.pass.split(" "); if (ws.length < 2) return [P.pass]; const len = (k) => Math.max(ws.slice(0, k).join(" ").length, ws.slice(k).join(" ").length); let k = 1; for (let j = 2; j < ws.length; j++) if (len(j) < len(k)) k = j; return [ws.slice(0, k).join(" "), ws.slice(k).join(" ")]; })();
+  // Wide: the months along the bottom; the bracket spans the months the bills were introduced in (nine in ten of them).
+  const W = 860, x0 = 20, x1 = 840, mx = (k) => x0 + (k / N) * (x1 - x0), xOf = (d) => mx(mi(d) - m0 + (+d.slice(8, 10) - 1) / 31);
+  const b0 = mx(0), b1 = mx(mi(lastIn) - m0 + 1), cols = 4, gx = 12, ch = 32, gy = 14, ay = 36;
+  const cw = Math.max(50, Math.min(80, (b1 - b0 - 8 - (cols - 1) * gx) / cols)), ax = b0 + 4, cardsEnd = ax + cols * (cw + gx) - gx;
+  const bw = 150, bh = 76, by = 52, bx = Math.max(cardsEnd + 80, Math.min(xOf(put) - bw / 2, x1 - bw - 160));
+  const lx = Math.max(bx + bw + 140, Math.min(xOf(signed), x1 - 40)), ly = by + bh / 2;
   const w = [];
-  const bx = Math.max(ax + cols * (cw + gx) + 90, Math.min(xOf(put) - 75, x1 - 300)), by = 52, bw = 150, bh = 76;
-  const lx = Math.min(x1 - 40, Math.max(bx + bw + 90, xOf(signed))), ly = by + bh / 2;
-  show.forEach((b, i) => {
+  nums.forEach((b, i) => {
     const x = ax + (i % cols) * (cw + gx), y = ay + Math.floor(i / cols) * (ch + gy);
-    w.push(card(x, y, cw, ch, b.nums[0]));
-    w.push(curve(x + cw, y + ch / 2, bx, by + 14 + (i / Math.max(1, show.length - 1)) * (bh - 28), "ho-ah-w"));
+    w.push(card(x, y, cw, ch, b), curve(x + cw, y + ch / 2, bx, by + 14 + (i / Math.max(1, nums.length - 1)) * (bh - 28), "ho-ah-w"));
   });
-  if (more > 0) w.push(`<g class="tag"><rect x="${ax}" y="${ay + 2 * (ch + gy) + 2}" width="${cols * (cw + gx) - gx}" height="22" rx="11"/><text x="${ax + (cols * (cw + gx) - gx) / 2}" y="${ay + 2 * (ch + gy) + 17}" text-anchor="middle">and ${num(more)} more</text></g>`);
-  w.push(`<g class="oc big"><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="6"/><text class="bn" x="${bx + 12}" y="${by + 22}">${esc(L.nums[0])}</text><text class="bt" x="${bx + 12}" y="${by + 40}">${esc(name.length > 22 ? name.slice(0, 21) + "…" : name)}</text><text class="bt" x="${bx + 12}" y="${by + 60}">${num(n)} bills inside</text></g>`);
-  w.push(`<path class="ar" d="M${bx + bw} ${ly} L${lx - 26 - 4} ${ly}" marker-end="url(#ho-ah-w)"/>`, law(lx, ly, 26));
-  w.push(T(lx, ly + 46, ["Law"], "lb law"), T(lx, ly + 62, [`signed ${md(signed)}`], "sm"));
-  w.push(T((bx + bw + lx - 26) / 2, ly - 10, ["both houses"], "sm"), T((bx + bw + lx - 26) / 2, ly + 18, ["pass it"], "sm"));
-  // The calendar.
-  const yA = 196;
+  const rows = Math.ceil(nums.length / cols);
+  if (more > 0) w.push(`<g class="tag"><rect x="${ax}" y="${ay + rows * (ch + gy) + 2}" width="${cardsEnd - ax}" height="22" rx="11"/><text x="${(ax + cardsEnd) / 2}" y="${ay + rows * (ch + gy) + 17}" text-anchor="middle">and ${num(more)} more</text></g>`);
+  w.push(big(bx, by, bw, bh), `<path class="ar" d="M${bx + bw} ${ly} L${lx - 30} ${ly}" marker-end="url(#ho-ah-w)"/>`, lawNode(lx, ly, 26));
+  w.push(T((bx + bw + lx - 26) / 2, ly - 10 - (passLines.length - 1) * 15, passLines.slice(0, 1), "sm"), T((bx + bw + lx - 26) / 2, ly + 18, passLines.slice(1), "sm"));
+  w.push(T(lx, ly + 46, ["Law"], "lb law"), T(lx, ly + 62, [`signed ${omniDay(signed)}`], "sm"));
+  const yA = 196, gxPut = Math.max(bx + 12, Math.min(bx + bw - 12, xOf(put)));
   w.push(`<path class="axis" d="M${x0} ${yA}H${x1}"/>`);
-  for (let k = 0; k <= N; k++) w.push(`<path class="axis" d="M${x0 + (k / N) * (x1 - x0)} ${yA - 4}v8"/>`);
-  for (let k = 0; k < N; k++) w.push(T(x0 + ((k + 0.5) / N) * (x1 - x0), yA + 20, [mname(m0 + k)], "sm"));
-  const span1 = [ax, ax + cols * (cw + gx) - gx];
-  w.push(`<path class="brk" d="M${span1[0]} ${yA - 14}v-6H${span1[1]}v6"/>`, T((span1[0] + span1[1]) / 2, yA - 26, [`${heard}: the bills are introduced`], "sm"));
-  w.push(T(bx + bw / 2, by + bh + 20, [`${md(put)}: a committee`, "puts it together"], "sm"), `<path class="guide" d="M${bx + bw / 2} ${by + bh + 42}V${yA - 4}"/>`);
+  for (let k = 0; k <= N; k++) w.push(`<path class="axis" d="M${mx(k)} ${yA - 4}v8"/>`);
+  for (let k = 0; k < N; k++) w.push(T(mx(k + 0.5), yA + 20, [mname(m0 + k)], "sm"));
+  w.push(`<path class="brk" d="M${b0 + 2} ${yA - 14}v-6H${b1 - 2}v6"/>`, T((b0 + b1) / 2, yA - 26, [`${heard}: the bills are introduced`], "sm"));
+  w.push(T(bx + bw / 2, by + bh + 20, atLines, "sm"), `<path class="guide" d="M${gxPut} ${by + bh + 12 + atLines.length * 15}V${yA - 4}"/>`);
   w.push(`<path class="guide" d="M${lx} ${ly + 70}V${yA - 4}"/>`);
   const wideH = yA + 34;
-  // Tall (phone): top to bottom.
-  const t = [], tw = 340, tcw = 66, tcx = 14, tcy = 30;
-  show.forEach((b, i) => {
-    const x = tcx + (i % cols) * (tcw + 10), y = tcy + Math.floor(i / cols) * (ch + 10);
-    t.push(card(x, y, tcw, ch, b.nums[0]));
-  });
-  const tTop = tcy + 2 * (ch + 10);
-  if (more > 0) t.push(`<g class="tag"><rect x="${tcx}" y="${tTop}" width="${cols * (tcw + 10) - 10}" height="22" rx="11"/><text x="${tcx + (cols * (tcw + 10) - 10) / 2}" y="${tTop + 15}" text-anchor="middle">and ${num(more)} more</text></g>`);
+  // Tall: the cards, then the big bill, then the law, each with its day.
+  const t = [], tcw = 66, tcx = 14, tcy = 30;
+  nums.forEach((b, i) => t.push(card(tcx + (i % cols) * (tcw + 10), tcy + Math.floor(i / cols) * (ch + 10), tcw, ch, b)));
+  const tTop = tcy + rows * (ch + 10), tEnd = tcx + cols * (tcw + 10) - 10;
+  if (more > 0) t.push(`<g class="tag"><rect x="${tcx}" y="${tTop}" width="${tEnd - tcx}" height="22" rx="11"/><text x="${(tcx + tEnd) / 2}" y="${tTop + 15}" text-anchor="middle">and ${num(more)} more</text></g>`);
   const tbx = tcx + 40, tby = tTop + 62, tbw = 220, tbh = 70;
   for (let k = 0; k < 4; k++) { const sx = tcx + 40 + k * 66; t.push(`<path class="ar" d="M${sx} ${tTop + 26} C${sx} ${tTop + 44}, ${tbx + 40 + k * 46} ${tby - 22}, ${tbx + 40 + k * 46} ${tby - 6}" marker-end="url(#ho-ah-t)"/>`); }
-  t.push(`<g class="oc big"><rect x="${tbx}" y="${tby}" width="${tbw}" height="${tbh}" rx="6"/><text class="bn" x="${tbx + 12}" y="${tby + 22}">${esc(L.nums[0])}</text><text class="bt" x="${tbx + 12}" y="${tby + 40}">${esc(name.length > 30 ? name.slice(0, 29) + "…" : name)}</text><text class="bt" x="${tbx + 12}" y="${tby + 58}">${num(n)} bills inside</text></g>`);
+  t.push(big(tbx, tby, tbw, tbh));
   const tlx = tbx + tbw / 2, tly = tby + tbh + 80;
-  t.push(`<path class="ar" d="M${tlx} ${tby + tbh} L${tlx} ${tly - 30}" marker-end="url(#ho-ah-t)"/>`, T(tlx + 12, tby + tbh + 44, ["both houses pass it"], "sm", "start"), law(tlx, tly, 24));
-  t.push(T(tlx + 34, tly - 2, ["Law"], "lb law", "start"), T(tlx + 34, tly + 14, [`signed ${md(signed)}`], "sm", "start"));
-  t.push(T(tcx, 18, [`${heard}: the bills are introduced`], "sm", "start"));
-  t.push(T(tbx - 6, tby + tbh / 2 + 4, [md(put)], "sm", "end"));
+  t.push(`<path class="ar" d="M${tlx} ${tby + tbh} L${tlx} ${tly - 30}" marker-end="url(#ho-ah-t)"/>`, T(tlx + 12, tby + tbh + 44, [P.pass], "sm", "start"), lawNode(tlx, tly, 24));
+  t.push(T(tlx + 34, tly - 2, ["Law"], "lb law", "start"), T(tlx + 34, tly + 14, [`signed ${omniDay(signed)}`], "sm", "start"));
+  t.push(T(tcx, 18, [`${heard}: the bills are introduced`], "sm", "start"), T(tbx - 6, tby + tbh / 2 + 4, [omniDay(put)], "sm", "end"));
   const tallH = tly + 40;
-  const cap = `Many bills don't pass on their own: a committee puts them inside one bigger bill. In ${yr}, ${num(n)} bills became law inside ${L.nums[0]}, the ${name}.`;
-  return `<style>
-    .howpic.omock { margin-bottom: 18px; }
-    .howpic .oc rect { fill: var(--sheet); stroke: var(--ink-3, #9aa3ad); stroke-width: 1.2; }
-    .howpic .oc text { font: 700 12px var(--mono); fill: var(--ink); }
-    .howpic .oc path { stroke: var(--rule); stroke-width: 2; stroke-linecap: round; }
-    .howpic .oc.big rect { fill: var(--st-1); stroke: var(--move); stroke-width: 1.8; }
-    .howpic .oc.big .bn { font: 700 15px var(--mono); fill: var(--st-1-ink); }
-    .howpic .oc.big .bt { font: 600 13px var(--body); fill: var(--st-1-ink); }
-    .howpic .axis, .howpic .brk, .howpic .guide { fill: none; stroke: var(--ink-2); stroke-width: 1; }
-    .howpic .guide { stroke-dasharray: 3 3; opacity: .6; }
-  </style><div class="howpic omock"><p class="cap">${esc(cap)}</p>
+  const cap = `Many bills don't pass on their own: ${P.into}. In ${yr}, ${num(n)} bills became law inside ${law}${name ? `, the ${name} bill` : ""}.`;
+  return `<div class="howpic omnipic"><p class="cap">${esc(cap)}</p>
     <svg width="0" height="0" class="hpdefs" aria-hidden="true"><symbol id="ho-law" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 13.5l2.3 2.3 4.2-4.6"/></symbol></svg>
     <svg class="wide" viewBox="0 0 ${W} ${wideH}" role="img" aria-label="${esc(cap)}">${defs("ho-ah-w")}${w.join("")}</svg>
-    <svg class="tall" viewBox="0 0 ${tw} ${tallH}" role="img" aria-label="${esc(cap)}">${defs("ho-ah-t")}${t.join("")}</svg></div>`;
+    <svg class="tall" viewBox="0 0 340 ${tallH}" role="img" aria-label="${esc(cap)}">${defs("ho-ah-t")}${t.join("")}</svg></div>`;
 }
-// (b) Statistics: how the session's laws passed, on their own or inside a larger bill, and the biggest of those bills.
-function omniMockStats() {
-  const D = omniMockData(), nL = D.laws.length, nI = D.inside.length, all = nL + nI;
-  if (nI < 5) return "";
-  const pc = (x) => Math.round((100 * x) / all), yrs = span(DATA.session), top = D.groups.slice(0, 4), max = top[0].bills.length;
-  const share = pc(nI), words = share >= 45 && share <= 55 ? "About half" : share > 55 ? `${share}%` : `${share}%`;
+// Statistics, under the odds (all bills): of the bills whose contents became law in the last finished session, how many
+// rode inside a larger bill, and the bills that carried the most. Only with 30 such bills and a tenth of the total: fewer,
+// and the records likely name too few for the share to be true.
+function omnibusStats() {
+  if (!STATE.omnibusPic) return "";
+  // (The latest finished session that qualifies: Minnesota's 2025-26 names only 21, its budget passed in a special session.)
+  const e = (DATA.insights?.omnibus?.sessions || []).filter((x) => x.length >= 5 && omniDone(x[0]) && x[1] >= 30 && x[1] >= (x[1] + x[3]) / 10).pop();
+  if (!e) return "";
+  const [s, nI, top, nL, names] = e, all = nL + nI;
+  const pc = (x) => Math.round((100 * x) / all), yrs = span(s), share = pc(nI), max = top[0][1];
+  const sub = (law) => { const [short, long] = names[law] || []; return long || (short ? short.charAt(0).toUpperCase() + short.slice(1) : ""); };
   return `<h3 class="sub">How ${esc(yrs)}'s laws passed</h3>
-    <p class="takeaway">${words} of the bills that became law in ${esc(yrs)} didn't pass on their own: ${num(nI)} of ${num(all)} rode inside a larger bill.</p>
+    <p class="takeaway">${share >= 45 && share <= 55 ? "About half" : `${share}%`} of the bills that became law in ${esc(yrs)} didn't pass on their own: ${num(nI)} of ${num(all)} became law inside a larger bill.</p>
     <div class="vlist">${vrow(`${num(all)} bills became law`, "", [[100, "li"], [pc(nL), "l"]], `<b class="big">${num(nL)}</b> on their own<small><b>${num(nI)}</b> inside a larger bill (the paler part)</small>`)}</div>
     <h3 class="sub">The bills that carried the most</h3>
-    <div class="vlist">${top.map((g) => vrow(esc(g.n), esc(g.law.title.length > 70 ? g.law.title.slice(0, g.law.title.lastIndexOf(" ", 68)).replace(/[,;]$/, "") + "…" : g.law.title), [[(100 * g.bills.length) / max, "li"]], `<b class="big">${num(g.bills.length)}</b> bills inside`)).join("")}</div>
-    <p class="note">At least: counted where ${BODY}'s own summaries name the bill a part came from.</p>`;
+    <div class="vlist">${top.slice(0, 4).map(([law, k]) => vrow(esc(law), esc(sub(law)), [[(100 * k) / max, "li"]], `<b class="big">${num(k)}</b> bills inside`)).join("")}</div>
+    <p class="note">At least: counted where ${BODY}'s own records say which bill a part came from.</p>`;
 }
-// (c) The bill panel: in a committee that puts bills into a larger bill, how often a bill that stopped there still became
-// law that way (the page's own session).
-function omniMockLine(b) {
-  const v = b.vers.find((x) => x.committee);
-  if (!v || b.partOf || b.stage >= 2) return "";
-  const c = omniMockData().comm.get(`${v.p[0]}:${commKey(v.committee)}`);
-  if (!c || c.in < 5 || c.n < 20) return "";
-  const r = c.in / c.n, k = Math.round(1 / r), into = [...c.laws.entries()].sort((x, y) => y[1] - x[1]).map((x) => x[0]).slice(0, 2);
-  return `<p class="m omock">In this committee, about 1 in ${k} bills that never got a vote of their own still became law inside a larger bill (${num(c.in)} of ${num(c.n)} in ${esc(span(DATA.session))}, most in ${andList(into)}).</p>`;
+// A committee where bills that stop often become law inside a larger bill (omni_stuck(): bills still waiting in it when
+// the session ended): {first: "Of bills sent to the House Public Safety ... Committee in 2023–24, 22% got out with a
+// committee vote.", rest: "Of the rest, about 1 in 8 still became law inside a larger bill (40 of 306, most in SF2909
+// and HF5216)."}, from this page's session once it's over (own), else the last finished one; or null. Where the profile
+// doesn't say how bills get in (STATE.omnibusPic), only with 10 such bills and a tenth of those waiting; never under one
+// in 20 (Missouri's House Emerging Issues, 23 of 932), nor with fewer than 20 bills sent there first.
+const OMNI_STUCK = () => (OMNI_STUCK.m ||= DATA.insights ? new Map(Object.entries(DATA.insights?.omnibus?.stuck || {}).map(([k, v]) => { const [h, ...c] = k.split(" · "); return [`${h}:${commKey(c.join(" · "))}`, v]; })) : null) || new Map();
+function omniStuck(v, own) {
+  if (!v?.committee) return null;
+  const h = v.p[0], e = (OMNI_STUCK().get(`${h}:${commKey(v.committee)}`) || []).filter((x) => (own ? x[0] === DATA.session : x[0] < DATA.session) && omniDone(x[0])).pop();
+  if (!e) return null;
+  const [s, sent, approved, waiting, inside, laws] = e;
+  if (!STATE.omnibusPic && (inside < 10 || inside < waiting / 10)) return null;
+  if (sent < 20 || inside < waiting / 20) return null;
+  const name = commWord(commPlain(v.committee)), house = new RegExp(`^${HOUSE[h]}\\b`, "i").test(name);
+  const where = `${UNI || house ? "the " : `the ${HOUSE[h]} `}${name}`;
+  return {
+    first: `Of bills sent to ${esc(where)} in ${esc(span(s))}, ${Math.round((100 * approved) / sent)}% got out with a committee vote.`,
+    rest: `Of the rest, ${omniShare(inside, waiting)} still became law inside a larger bill (${num(inside)} of ${num(waiting)}${own ? "" : ` in ${esc(span(s))}`}${laws.length ? `, most in ${andList(laws.map(esc))}` : ""}).`,
+  };
+}
+// A stopped bill's line (its session over, it never left committee, and its contents didn't become law elsewhere).
+function omniStuckLine(b) {
+  if (b.stage !== 0 || b.partOf || BF.foldOf(b) || (DATA.current && !billsDied())) return "";
+  for (const v of b.vers) { const o = omniStuck(v, true); if (o) return `<p class="m">${o.first} ${o.rest}</p>`; }
+  return "";
 }
 function renderAmendPic() {
   const box = $("howAmend");

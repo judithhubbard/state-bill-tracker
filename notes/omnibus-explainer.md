@@ -112,7 +112,22 @@ omniComm()'s line rather than add a second.
 A budget-calendar picture for New York (January-April) is a different thing (its bills don't ride in named omnibus
 bills in these records: 0 counted) and stays with notes/budget-and-bills.md's item 4.
 
-To look again: `./build_site.sh` or `build_data.py --state mn --github <dir>` with Minnesota's data, then
-`/mn/2023.html?omni=abc` (How tab: `#how`, Statistics: `#stats`, a bill: `#HF140`). The mock code is between the
-"---- MOCK (2026-12-03" comment and `omniMockLine()` in tracker.html, plus three one-line hooks (`OMNI_MOCK`); take it
-out, or build the chosen option properly, before this branch is merged.
+## 4. Built (2026-12-03, the owner chose all three)
+
+The `?omni=` mocks are gone; docs/features.md "Explaining bills that ride in a bigger bill" has the detail. Differences
+from the mocks: the numbers come from the build (omnibus_comms()'s pics, stuck and sessions), so the current session's
+page shows the last finished session; (a) and (b) only for MN, NE and MO (`STATE.omnibusPic`, each state's own wording:
+Nebraska's committees amend bills into one already moving; Missouri's are added as the bigger bill moves, marked at its
+last passage, "the second house passes it"); the bracket spans whole months (Jan-Mar); (b) shows the latest finished
+session with 30 or more such bills (Minnesota's 2025-26 names only 21, so it shows 2023-24); (c), per the owner, never
+stands alone: "Of bills sent to the House Public Safety Finance and Policy Committee in 2023–24, 22% got out with a
+committee vote. Of the rest, about 1 in 8 still became law inside a larger bill (40 of 301, most in SF2909 and HF5216)."
+on a stopped bill once the session is over; on a live bill the step's "22% of bills make it out of this committee." gets
+the second sentence with the years. Its count is bills still waiting in the committee when the session ended (stage 0):
+301, not the mock's 306, which also counted bills approved but never voted on.
+
+Examples now: MN S.F. 2909 (2023, 61 bills, introduced Jan-Mar, committee Apr 13, signed May 19); NE LB814, the state
+budget (2023, 37, Jan, committee May 2, signed May 24); MO SB348, state designations (2025, 41, Dec-Feb, second house
+May 9, signed Jun 26). Committee lines: MN 5 committees in 2023-24 (Ways and Means and Senate Finance also have enough
+inside, but too few bills are sent there first); NE 12 (Appropriations 58 of 145, "about 4 in 10"); MO the Senate Judiciary of 2024 (6 of 94,
+about 1 in 16).

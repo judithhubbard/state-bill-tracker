@@ -532,12 +532,13 @@ to use (launched 2026-11-21): redo the weighting with real visits in February.
   in 30 days, 146 paths, 481 visitor counts), a list on each state's page and the front page named "Most watched" (not "popular": people star bills they
   oppose), shown only for bills with 5 or more and only when a few pass; watch for one group starring its own bill
   repeatedly.
-- **Explaining how bills really pass, with omnibus bills** (owner: to-do, 2026-11-30). Think about visualizations and
-  explanations of how bills become law when many pass inside omnibus or budget bills. Done since: the odds chart's third
-  ending ("became law inside a larger bill", 2026-12-01). Ideas still to weigh: per-committee rates of "made it into the
-  omnibus", the budget calendar as a picture (New York's January-April steps), and the share of a state's new law that
-  arrived inside omnibus bills. Mock before building; the data is part_of/folded (states/part_of.py,
-  states/mn/folded.py) and omnibus.py.
+- **Explaining how bills really pass, with omnibus bills** (owner: to-do, 2026-11-30). Done: the odds chart's third
+  ending (2026-12-01); measured and mocked 2026-12-03 (notes/omnibus-explainer.md), and the owner chose all three, built
+  2026-12-03 (docs/features.md "Explaining bills that ride in a bigger bill"): How's picture and Statistics' "How
+  2023–24's laws passed" for MN, NE, MO, and the committee line paired with the plain odds. Left: the budget calendar as
+  a picture for New York (January-April; its records name no bills inside larger ones), with "The budget and bills"
+  item 4; other states' pictures once their records name 20 or more bills inside one law (WV's are agency-rule bundles:
+  ask the owner first).
 - **The budget and bills, beyond New York and California** (owner: to-do, 2026-11-30; order decided 2026-12-01;
   notes/budget-and-bills.md): (1) Virginia done 2026-12-01; (2) "waiting on money" lines (Can be done now, item 3);
   (3) predicting which bills will go to a money committee from each state's own fiscal flags or fiscal notes, as

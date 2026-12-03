@@ -1959,6 +1959,7 @@ def omnibus_comms(done, inside_of=None):
     went through; a committee most omnibus laws go through (a money or rules committee: Minnesota's Ways and Means,
     Finance) isn't anyone's own omnibus committee and is left out."""
     comms, sessions, share = defaultdict(list), [], defaultdict(list)
+    stuck, pics = defaultdict(list), []
     for s in sorted(done):
         recs = done[s][0]
         inside = inside_of[s] if inside_of and s in inside_of else part_of(recs, s)[0]
@@ -1966,7 +1967,15 @@ def omnibus_comms(done, inside_of=None):
             continue
         idx = {r["nums"][0]: j for j, r in enumerate(recs)}
         laws = Counter(v[0] for v in inside.values())
-        sessions.append([s, len(inside), laws.most_common(6)])
+        # (Also the session's laws, and the biggest ones' short names: Statistics' "How 2023–24's laws passed".)
+        sessions.append([s, len(inside), laws.most_common(6), sum(1 for r in recs if r["stage"] == 5),
+                         {n: [omni_name(recs[idx[n]]["title"]), short_title(recs[idx[n]]["title"])]
+                          for n, _ in laws.most_common(6) if n in idx}])
+        pic = omni_pic(recs, idx, inside, laws, s)
+        if pic:
+            pics.append(pic)
+        for c, row in omni_stuck(recs, inside, s).items():
+            stuck[c].append(row)
         # (Each bill's version in each house: the committee it was waiting in.)
         pair = defaultdict(set)
         for i, v in inside.items():
@@ -2004,7 +2013,77 @@ def omnibus_comms(done, inside_of=None):
                     left_ += bool(left)
                     folded += bool(not left and i in inside and c in recs[idx[inside[i][0]]]["comms"])
             share[c].append([s, sent, left_, folded])
-    return {"comms": dict(comms), "sessions": sessions, "share": dict(share)} if sessions else {}
+    return {"comms": dict(comms), "sessions": sessions, "share": dict(share), "stuck": dict(stuck), "pics": pics} if sessions else {}
+
+
+# The fewest bills inside one law for How's picture (omni_pic()); and for a committee's line (omni_stuck()), this many
+# bills still waiting in it when the session ended that became law inside a larger bill, of at least OMNI_STUCK_OF.
+OMNI_PIC_MIN = 20
+OMNI_STUCK_MIN = 5
+OMNI_STUCK_OF = 20
+
+
+def omni_name(title):
+    """A law's title as a short name for How's picture and Statistics ("Public safety finance and policy bill" -> "public
+    safety", "Enacts provisions relating to state designations" -> "state designations", Nebraska's "Appropriate funds for
+    the expenses of Nebraska State Government ..." -> "state budget"), or "" when it stays long."""
+    t = re.sub(r"\s*\(.*$", "", title or "").strip().rstrip(".")
+    if re.match(r"appropriate funds for the (?:expenses|operation) of", t, re.I):
+        return "state budget"
+    t = re.sub(r"^(?:enacts|modifies|changes|establishes) (?:various )?provisions (?:relating|related) to ", "", t, flags=re.I)
+    t = re.sub(r"\s+(?:finance and policy |finance |policy |omnibus |supplemental budget )?bill$", "", t, flags=re.I)
+    t = re.split(r";| for the biennium", t)[0].strip(" ,")
+    return (t[0].lower() + t[1:]) if t and len(t) <= 34 else ""
+
+
+def short_title(title, n=70):
+    """A title cut at a word to about n characters ("Consumer protection, monetary and financial institutions policy…")."""
+    t = (title or "").strip()
+    if len(t) <= n:
+        return t
+    return t[:t.rfind(" ", 0, n - 1)].rstrip(",;: ") + "…"
+
+
+def omni_pic(recs, idx, inside, laws, s):
+    """How's "Omnibus bills" picture (2026-12-03, the owner): the session's biggest law with OMNI_PIC_MIN or more bills
+    inside it, as [session, law, its short name, bills inside, the first eight of them by the day they were introduced,
+    the first of those days, the day nine in ten of them had been, the day a committee first approved the law, the day it
+    last passed a house, the day it was signed] (YYYY-MM-DD; "" when not known), or None."""
+    if not laws:
+        return None
+    law, n = laws.most_common(1)[0]
+    if n < OMNI_PIC_MIN or law not in idx:
+        return None
+    k = recs[idx[law]]["keyDates"]
+    first = lambda x: min((d for d in (x or "").split(";") if d), default="")
+    last = lambda x: max((d for d in (x or "").split(";") if d), default="")
+    bills = sorted((recs[i]["first"] or "", recs[i]["nums"][0]) for i, v in inside.items() if v[0] == law)
+    days = [d for d, _ in bills if d]
+    if not days:
+        return None
+    return [s, law, omni_name(recs[idx[law]]["title"]), n, [b for _, b in bills[:8]], days[0], days[int((len(days) - 1) * 0.9)],
+            first(k[0]), max(last(k[1]), last(k[2])), first(k[5])]
+
+
+def omni_stuck(recs, inside, s):
+    """{"H · Public Safety Finance and Policy": [session, bills sent to it first (firstComms, as the step odds), how many
+    it approved, bills still waiting in it when the session ended, how many of those became law inside a larger bill, [the
+    laws most of them went into, up to two]]} for committees with OMNI_STUCK_MIN or more of those out of OMNI_STUCK_OF or
+    more waiting (2026-12-03, the owner: the bill panel's "Of the rest, about 1 in 8 still became law inside a larger
+    bill"). Waiting: a record that never left committee (stage 0), in each committee one of its versions was in."""
+    waiting, into, sent, left = Counter(), defaultdict(Counter), Counter(), Counter()
+    for i, r in enumerate(recs):
+        for h_, name, ok in r["firstComms"]:
+            sent[f"{h_} · {name}"] += 1
+            left[f"{h_} · {name}"] += bool(ok)
+        if r["stage"] != 0:
+            continue
+        for c in {f'{v["p"][0]} · {v["committee"]}' for v in r["vers"] if v.get("committee")}:
+            waiting[c] += 1
+            if i in inside:
+                into[c][inside[i][0]] += 1
+    return {c: [s, sent[c], left[c], waiting[c], sum(into[c].values()), [x for x, _ in into[c].most_common(2)]]
+            for c in waiting if waiting[c] >= OMNI_STUCK_OF and sum(into[c].values()) >= OMNI_STUCK_MIN}
 
 
 def similar_bills(recs, k=8, floor=0.35):

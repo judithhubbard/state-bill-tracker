@@ -532,6 +532,30 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   HF2442 that pays for HF1013". How's "Omnibus bills" tab (`omnibusTab()`, `renderOmnibusHow()`, `STATE.omnibusHow`: MN, NE,
   Congress, New York, Missouri), with the last two sessions' counts of 5 or more. data_check LOOKs at laws that took in 5 or more. Limits:
   a bill waiting in a money committee gets no omnibus ask.
+  **Explaining bills that ride in a bigger bill (2026-12-03, the owner chose all three mocks in notes/omnibus-explainer.md):**
+  build_data.py's omnibus_comms() also writes `pics` (`omni_pic()`: each session's biggest law with 20 or more bills inside,
+  OMNI_PIC_MIN: its number, short name (`omni_name()`: "public safety", "state designations", "state budget"), count, the
+  first eight bills by introduction, the first and nine-in-ten introduction days, the day a committee first approved it,
+  its last passage, its signing), `stuck` (`omni_stuck()`: per committee and session, bills sent to it first and approved,
+  bills still waiting in it when the session ended and how many of those became law inside a larger bill, 5 of 20 or more,
+  and the two laws most went into) and, in `sessions`, the session's laws and the biggest laws' names. (a) How's "Omnibus
+  bills" opens with a picture (`omnibusPic()`): small bill cards flow into one big card, then the law, over the months
+  (a bracket over the months nine in ten were introduced); a phone draws it top to bottom. The caption and labels come
+  from `STATE.omnibusPic` ({into, at: "floor" or "final", atLabel, pass}: MN "a committee puts them inside one bigger
+  bill", NE "a committee amends them into one bigger bill", MO "they're added to a bigger bill as it moves through both
+  houses", marked at its last passage, "the second house passes it"). MN 2023-24: S.F. 2909, 61 bills; NE 2023-24: LB814, the state budget, 37; MO 2025:
+  SB348, state designations, 41. (b) Statistics' Odds (all bills), after "Once a bill gets this far": "How 2023–24's laws
+  passed. About half of the bills that became law in 2023–24 didn't pass on their own: 108 of 233 became law inside a
+  larger bill", one bar, the four bills that carried the most, "At least: ..." (`omnibusStats()`; profiles with
+  omnibusPic; the latest finished session with 30 or more such bills and a tenth of the total: MN shows 2023-24, its
+  2025-26 names only 21; NE 2025-26 284 of 648; MO 2025 97 of 161). (c) A committee's line (`omniStuck()`): on a stopped bill
+  once the session is over (`omniStuckLine()`, the panel's road), "Of bills sent to the House Public Safety Finance and
+  Policy Committee in 2023–24, 22% got out with a committee vote. Of the rest, about 1 in 8 still became law inside a
+  larger bill (40 of 301, most in SF2909 and HF5216)." (NE Appropriations: 7% got out, about 4 in 10 of the rest, 58 of 145); on a live bill, stepOdds()'s "X% of bills make it out of this
+  committee." gets the second sentence (with the last finished session's years), and omniComm()'s line ("approved on
+  their own and another 6% ...") gives way to it, keeping "The chair chooses what goes in, in April and May." In states
+  without omnibusPic, only with 10 or more such bills and a tenth of those waiting (WV's Senate Judiciary, DC's
+  Judiciary and Public Safety); never under 1 in 20 (MO's House Emerging Issues, 23 of 932) or with fewer than 20 sent.
   **In the Watchlist and /your-bills/ (2026-11-30, the owner):** a bill now part of an omnibus bill (tracker.html's
   `followOf()`, which viaOf() uses; build_data.py's `follow_targets()`, the same rule, writes that bill's number as the
   status row's last column, `into`) is grouped and sorted as that bill (watchrows.js's `place()` on it, `sortIn()` by its

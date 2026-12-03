@@ -274,6 +274,10 @@ const STATE = {
   // took in 61): the ask to the chair, and the asks for a bill now part of one (tracker.html's omniComm(), viaPlan()).
   omnibusAsks: true,
   // How's "Omnibus bills" (tracker.html's omnibusTab(), 2026-11-30).
+  // How's picture of bills riding in a bigger bill, and Statistics' "How 2023–24's laws passed" (tracker.html's
+  // omnibusPic(), omnibusStats(), 2026-12-03): how they get in, the day marked under the big bill ("floor": the day a
+  // committee first approved it; "final": its last passage) and what happens next.
+  omnibusPic: { into: "a committee puts them inside one bigger bill", at: "floor", atLabel: "the committee puts it together", pass: "both houses pass it" },
   omnibusHow: `<p>Much of what becomes law each year passes in a few large bills, one for each budget area: public safety, education, health and human services, and so on. The committee for each area writes its own omnibus bill and puts in the text of smaller bills it has heard, many of which never get a vote of their own. Committees often lay a bill over “for possible inclusion” in their omnibus bill.</p>
     <p><b>Who decides what goes in:</b> the committee's chair, in the weeks before the committee deadlines, usually March to May; then, in May, a conference committee of members from both houses writes the final version. The governor signs or vetoes the whole bill, but can veto items that spend money one by one.</p>`,
   secondCommittee: "Bills that spend money go on to a finance committee and then the Senate Finance or House Ways and Means Committee; tax bills go to each house's Taxes Committee. Many end up folded into an omnibus bill.",
