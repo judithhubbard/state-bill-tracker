@@ -51,8 +51,11 @@ DELEGATION_NAMES = set()
 LEADERS = {"S": ("John Thune", "Senate Majority Leader", "him"),
            "H": ("Mike Johnson", "Speaker of the House", "him")}
 # Leaders already chosen for the next legislature, each in place from the day they take the post (governors.py's
-# apply_leaders()); pronouns only where their own official biography gives them, else "them". Checked 2026-11-19.
+# apply_leaders()); pronouns only where their own official biography gives them, else "them". Checked 2026-12-02:
+# Senate Democrats re-elected Chuck Schumer their leader on 2026-12-01, 38-12 over Chris Van Hollen (CNBC, 2026-12-01,
+# https://www.cnbc.com/2026/12/01/senate-democrats-schumer-van-hollen.html); they hold the Senate from January 3.
 LEADERS_NEXT = {
+    "S": ("Chuck Schumer", "Senate Majority Leader", "them", "2027-01-03"),
     "H": ("Hakeem Jeffries", "Speaker of the House", "them", "2027-01-03"),
 }
 # Each Congress's leaders, for the record (contacts.py names the current ones only).

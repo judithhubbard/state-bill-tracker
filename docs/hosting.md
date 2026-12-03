@@ -39,9 +39,14 @@ Moved from CLAUDE.md (2026-12-02), word for word.
 - **Launch checklist for statebilltracker.org** (do these together when the owner says to launch):
   1. `.github/workflows/publish.yml` and `download.yml`: run more often while legislatures meet (e.g. hourly on weekdays),
      minding Cloudflare Pages' monthly deployment limit (500 on the free plan; skip deploys when nothing changed, or pay).
-     **Prepared 2026-11-29, switched off:** `.github/schedule.json` (read from main by tools/schedule.py at each run):
+     **Prepared 2026-11-29, switched on 2026-12-01 (it starts 2027-01-04):** `.github/schedule.json` (read from main by tools/schedule.py at each run):
      `busy.on: true` runs the quick lane every hour 7:00-23:00 Eastern (until 23:00 since 2026-12-01, so western states' afternoons, Hawaii's too, get hourly runs) on weekdays, 2027-01-04 to 2027-06-30 (19 runs a
-     weekday, 12 a weekend day: about 512 a month instead of 372; the slow lane stays at 2 hours); `deploys_per_month`
+     weekday, 12 a weekend day; `tools/schedule.py month`, checked 2026-12-02: quick-lane runs, each followed by a
+     publish, 532 in January 2027, 496 in February, 555 in March, 536 in June, against 372 in December; the slow lane
+     stays at 2 hours and doesn't publish). That is past 500 a month, which is fine: November 2026 had 527 publish runs
+     and every upload went through, so Pages' 500 counts Cloudflare-run builds, not direct uploads (2026-12-01). If an
+     upload is ever refused, set `deploys_per_month` (e.g. 480). Full-year legislatures (CA, MA, MI, NC, NJ, NY, OH,
+     PA, WI, Congress) keep meeting after June 30, when the hourly window ends: widen `until` then if visits warrant. `deploys_per_month`
      (null: no limit) makes publish.yml hold back uploads after a download that run ahead of an even monthly pace (hand
      runs always upload; held-back pages go out with the next upload, `deploy_log/pending`). publish.yml counts every
      upload in its deploy log (the run summary shows the month's count). The backup cron no longer downloads; it only

@@ -52,9 +52,12 @@ LEADERS_NEXT = {
     "S": ("Rebecca Perkins Kwoka", "President of the Senate", "them", "2026-12-02"),
     "H": ("Alexis Simpson", "Speaker of the House", "them", "2026-12-02"),
 }
-# Other leadership posts, shown on the members' cards (the data has none). Checked 2026-11-08.
-POSITIONS = {("H", "Jason Osborne"): "Majority Leader", ("S", "Regina Birdsell"): "Majority Leader",
-             ("H", "Alexis Simpson"): "Democratic Leader", ("S", "Rebecca Perkins Kwoka"): "Democratic Leader"}
+# Other leadership posts, shown on the members' cards (the data has none). Checked 2026-12-02: the new General Court
+# elected Simpson Speaker and Perkins Kwoka Senate President on December 2 (LEADERS_NEXT), and Jason Osborne leads the
+# House Republicans (NHPR, 2026-12-02, https://www.nhpr.org/nh-news/2026-12-02/simpson-and-perkins-kwoka-take-command-
+# of-state-house-cementing-democratic-flip). The new majority leaders and the Senate Republicans' leader weren't
+# reported yet: add them when they are.
+POSITIONS = {("H", "Jason Osborne"): "Republican Leader"}
 
 
 def delegation(session):

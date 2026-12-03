@@ -1,6 +1,7 @@
 # To do (started 2026-11-14)
 
-One list of open work. Dated chores for January 2027 are in the january-2027-checks memory; the launch steps are
+One list of open work. Dated chores for January 2027 are in notes/sessions-2027.md's "January 2027 checks" table (and the
+january-2027-checks memory); the launch steps are
 in docs/hosting.md's launch checklist.
 
 ## Open now (rewritten 2026-12-02 evening against git log since 2026-11-25; finished items move to "Done recently")
@@ -125,6 +126,11 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     routes drawn as one passage."
 
 ### Waiting on a date
+- **The dated list for January is notes/sessions-2027.md's "January 2027 checks" table** (2026-12-02 late: KY's last day
+  Mar 30 and MT's May 1 entered; Congress's Jan 3 confirmed; Schumer (US Senate Majority Leader from Jan 3) and Todd
+  Johnson (NC Senate pro tem from Jan 13) entered; NH's POSITIONS fixed; all 36 governors' races checked, 21 new
+  governors entered with their days). Next looks: Idaho caucuses Dec 4, VT Speaker Dec 5, KS Speaker Dec 7, NY and HI
+  calendars Dec 15.
 - **2026-12-03:** after the LegiScan one-off (above), check that the LegiScan job's Sunday datasets resume and that TN, OK,
   ME, RI, VT and DC stayed current meanwhile (master lists and getBill still worked). Since 2026-12-01
   legiscan_light.py downloads datasets only on GitHub.
