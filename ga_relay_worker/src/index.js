@@ -4,9 +4,11 @@
 // documents normally. states/ga/daily.py tries the server directly first and comes here only when that fails.
 //
 //   GET /fetch?path=/api/document/...   with the header X-Relay-Key: <RELAY_KEY>
+//   GET /fetch?path=/api/legislation/document/20252026/245195   (a bill's text, states/ga/billtext.py; 2026-12-03)
 //
 // returns the document's body, status and content type, as www.legis.ga.gov answered them. Only the public document
-// path (/api/document/: the Daily Report, agenda PDFs, bill texts) is ever fetched: never /api/meetings, /api/schedule,
+// paths (/api/document/: the Daily Report, agenda PDFs; /api/legislation/document/<library>/<version id>: a bill's text
+// as the bill's page links it) are ever fetched: never /api/meetings, /api/schedule,
 // /api/authentication or anything else, and never another host. One upstream request per call (redirects are followed
 // by hand, at most 3, and only within the document path); the caller paces its calls 2 seconds apart. The relay's own
 // refusals carry the header X-Relay-Error, so the caller can tell them from Georgia's answers.
@@ -15,6 +17,8 @@
 
 const ORIGIN = "https://www.legis.ga.gov";
 const PREFIX = "/api/document/";
+// A bill's text: only the library (a session's years) and the version's number, nothing else under /api/legislation/.
+const TEXT = /^\/api\/legislation\/document\/\d{8}\/\d{1,9}$/;
 const AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)";
 const MAX_BYTES = 30 * 1024 * 1024; // the largest Daily Report seen is under 2 MB
 const MAX_REDIRECTS = 3;
@@ -37,7 +41,7 @@ function documentUrl(path, base = ORIGIN) {
     return null;
   }
   // The URL parser resolves "..", "%2e%2e" and the like, so the check is on what would really be fetched.
-  if (u.origin !== ORIGIN || !u.pathname.startsWith(PREFIX) || u.search || u.hash || u.username || u.password) return null;
+  if (u.origin !== ORIGIN || !(u.pathname.startsWith(PREFIX) || TEXT.test(u.pathname)) || u.search || u.hash || u.username || u.password) return null;
   // Agenda links encode a slash inside a name ("Ways%20and%20Means%2F2.26.26 ... Notice.pdf"), so encoded slashes stay;
   // but a server that decodes them mustn't find a "." or ".." step that leads out of the document folder.
   let plain;
@@ -70,7 +74,7 @@ export default {
     if (!(await sameKey(request.headers.get("X-Relay-Key") || "", env.RELAY_KEY))) return refuse(403, "wrong key");
 
     let target = documentUrl(url.searchParams.get("path"));
-    if (!target) return refuse(400, "only paths under /api/document/ on www.legis.ga.gov");
+    if (!target) return refuse(400, "only paths under /api/document/ or a bill's text on www.legis.ga.gov");
 
     let r;
     for (let hops = 0; ; hops++) {
@@ -86,7 +90,7 @@ export default {
       if (r.status < 300 || r.status > 399 || !r.headers.get("Location")) break;
       if (hops >= MAX_REDIRECTS) return refuse(508, "too many redirects");
       const next = documentUrl(r.headers.get("Location"), target.href);
-      if (!next) return refuse(502, "redirected outside /api/document/");
+      if (!next) return refuse(502, "redirected outside the document paths");
       target = next;
     }
 

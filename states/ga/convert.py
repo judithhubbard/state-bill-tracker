@@ -217,6 +217,10 @@ def load_session(session):
     fetched = datetime.fromtimestamp(max(os.path.getmtime(f) for f in files), ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M")
     texts, recs, index, longs = {}, [], {}, {}
     staff = staff_summaries(session)
+    # Leads quoted from the texts of bills the Daily Report never summarized (states/ga/billtext.py, 2026-12-03).
+    from states.ga import billtext
+    from states import billtext_lead as BL
+    leads = billtext.entries(session)
     for f in sorted(files, key=lambda f: (os.path.basename(f)[0], int(re.sub(r"\D", "", os.path.basename(f)) or 0))):
         b = json.load(open(f))
         if not kept(b):
@@ -288,8 +292,16 @@ def load_session(session):
         sponsor = names[0] if names else "—"
         cos = names[1:]
         what = purpose(b.get("Summary"))
+        lead = leads.get(p) if not local else None
+        if lead and BL.problems(lead["statement"], f"{title} {what}"):
+            lead = None  # (boilerplate, too long, or only the title's words again)
+        summary = ""
         if staff.get(p):
             texts[p] = {"statement": staff[p], "label": "From the House Budget and Research Office's Daily Report."}
+        elif lead:
+            # The quote is "What it does"; the official title's clauses stay, as the summary (as Alaska's long title).
+            texts[p] = lead
+            summary = what
         elif what:
             texts[p] = {"statement": what, "label": "From the bill's official title."}
         if stage == 0 and committee:
@@ -334,7 +346,7 @@ def load_session(session):
         action_dates = [s[0] for s in steps if s[0]]
         rec = {
             "nums": [p], "base": [p], "prev": earlier(session, b),
-            "title": title, "summary": "", "act": "", "lawCode": "", "law": None, "laws": [],
+            "title": title, "summary": summary, "act": "", "lawCode": "", "law": None, "laws": [],
             "comms": comm_list, "topics": topics, "places": [], "narrow": "place" if local else P.narrow_kind(title),  # local legislation: one city or county
             # (A local bill's official title, "A BILL to be entitled an Act to ... of Carroll County ...": states/places.py
             # reads its first clause when the short title names no place. 2026-12-01.)

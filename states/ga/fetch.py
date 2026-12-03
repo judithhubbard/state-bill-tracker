@@ -297,6 +297,10 @@ def main():
             daily.run(os.path.join(DATA, str(CURRENT)), YEAR)
         except Exception as e:
             print(f"daily report: failed ({e!r}); kept the last copy", flush=True)
+    # "What it does" quoted from the texts of bills the Daily Report never summarized (states/ga/billtext.py; at most 10
+    # minutes a run, through daily.py's get() and its relay). Never holds Georgia back.
+    from states.ga import billtext
+    billtext.run([y for y in range(FIRST, CURRENT + 1, 2) if os.path.isdir(os.path.join(DATA, str(y)))], minutes=10)
     from states.ga import contacts
     try:
         contacts.main(CURRENT)

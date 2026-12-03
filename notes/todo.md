@@ -190,9 +190,16 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     codes), Iowa (meeting ids), Connecticut and Michigan (unreachable here: try from GitHub); and for email-only states
     (MN House, KS, NJ, RI, VT, DE, NM, WI) show the committee's address from the hearing notice with the same tip.
     (c) **Voters' results for the last 7 states:** MD, MS, NV, NJ, PA, TN, WY (certified results; quick).
-    (d) **"What it does" where it's partial:** Georgia 50% (1,120 bills have only the official title: the Daily
-    Report covers only bills that moved; try the bill texts' opening, as Arkansas), Arizona 33% (bill texts filling to
-    mid-January), Alaska 77%, Alabama 88%; Mississippi none (no summaries published: bill-text openings as Arkansas?).
+    (d) **"What it does" where it's partial:** Georgia: bill-text leads built 2026-12-03 (states/ga/billtext.py; after
+    the branch is merged and workers.yml has uploaded the relay, check the GA job's "<session> bill texts: N read, M left"
+    lines until both sessions are read, about a day, then remeasure: about 76% of 2025-26 and 43% of 2023-24 expected;
+    2023-24's Daily Reports, `daily.py --backfill`, would add more). Arizona 33% (bill texts filling to mid-January).
+    Alabama 88%: the rest are local bills (95%: no synopsis is written for them; the "Relating to X County; to ..." title
+    shows as the summary) and a few statewide amendments: nothing to add. Alaska 77%: the rest only change wording inside
+    existing sections (the lead would only be "Amends AS ..."); options for the owner: quote the changed sentences as they
+    would read (AK's markup shows added and deleted wording exactly), or the agencies' fiscal notes' analyses (official,
+    on most bills; /PDF/ allowed since 2026-12-02, readable only from GitHub). Mississippi: measured twice, not wired
+    (states/ms/NOTES.md, 2026-12-02: the long title already says what the leads say).
     (e) **"Passed in different versions" unmarked** in Alabama, Arkansas, Connecticut (and others the chart shows "No"):
     read each state's concurrence/conference lines. (f) **Photos** where under 90%: Colorado 70%, Delaware 69% (new
     members), Connecticut 79%, Hawaii 87%, Arkansas 90%: the legislatures' own member pages, then Wikidata (approved).
