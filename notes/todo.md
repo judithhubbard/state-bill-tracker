@@ -165,11 +165,14 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     "api" pages; robots.txt's disallowed paths can name one), and ask the legislature when one is barred.
 13. **The odds chart's headline** can drop its "In 2023-24" qualifier for Nebraska, Virginia and Michigan once the third
     ending reads light sessions' `partOf` (build_data.py's outcomes() already counts it).
-14. **The coverage chart** (claude.ai/artifact/2zaBRMjgXLDch13k6ghsWR): done 2026-12-03 (version 14), remeasured from
-    the publish of 11:16 UTC: AK, MA, MI, MT, RI "None sent"; new columns for testimony links, "What changed in each
-    version" and members seated after the 2026 election; "Budget step" is now "Money step"; Dec 2-3 work in "Since Nov
-    22". Cells marked "Coming" or "next publish" (money step for OR/NE/UT/TX, DC's committee votes, AL/WV/NH/OK Senate
-    seated, DE/MS/UT contacts, NE's veto letters) to update once that publish is live.
+14. **The coverage chart** (claude.ai/artifact/2zaBRMjgXLDch13k6ghsWR): done 2026-12-03 evening (version 15),
+    remeasured from the publish that went live at 19:31 UTC (commit 83251e6): new columns "What it costs" (fiscal notes)
+    and "Hearing video"; "Committee agendas" is now "Agendas and calendar files"; "Voters' results" counts referred laws
+    too; "None this session" where a zero in "Passed in different versions" was checked by hand (AL, AR, CT, OR, WY, RI).
+    Cells marked "Coming" (merged after that publish) to update once the next publish is live: fiscal notes for WA, MI,
+    MD, SC, ND, DE, NV, AK (headlines) and OH, KY, AR, IA, NE (links); hearing video for AZ, AR, MI House and NC House
+    floor audio. "Filling in" for video in TX, OR, LA, MD, MN Senate, WY (no recordings on the page yet). Remeasure with
+    the scratchpad's cov4 scripts (fetch.py now keeps the shards' fiscal notes, version diffs and videos; measure3.py).
 15. **From the review of New York's LRS** (2026-12-02; "the owner doesn't use it": a paid subscription of the Legislative
     Bill Drafting Commission, possibly with republishing limits; the site's free sources cover what it tracks). Topics to
     explore: (2) does nyassembly.gov publish the Assembly's floor calendars openly (better than the Rules-agenda
