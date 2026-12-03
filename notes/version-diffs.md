@@ -239,3 +239,45 @@ measurements and the 20 bills read). What section 5 guessed, checked:
   7.6 MB for 2025-26, so its diff pieces are 80 KB (`DIFF_GZ` in its profile): about 95 files.
 - **Names:** versions have no letters; the records call them "A98"/"S96" (house and version number) and the profile's
   `vdNames()` says "Amended in the Senate", "Largely rewritten in the Assembly, Mar 19, 2026".
+
+## 7. The next states (2026-12-03): measured, then Texas, Washington and New Jersey built
+
+The order the task gave: value = population x how often bills are amended x whether each version's text can be read
+from an allowed source. Measured from this computer with small samples (a folder listing or a few files each; the full
+copies are read on GitHub):
+
+| state | each version's text | marks against the version before | official account of an amendment | amended bills | verdict |
+|---|---|---|---|---|---|
+| TX (31M) | yes: FTP billtext/HTML, one file a version (I, H, E, S, F), no limit stated (billtext.py reads 4 at a time) | no: only new law underlined, current law struck and bracketed | **yes:** the House committee's bill analysis of a committee substitute, "COMPARISON OF INTRODUCED AND SUBSTITUTE" (or "OF SENATE ENGROSSED AND SUBSTITUTE"); Senate Research Center analyses have none | 89R: 2,981 bills with more than one version file (10,849 files; 2,672 House committee analyses); in 31 sampled, 21 had a version that differed (an unamended committee report repeats the text) | **built** |
+| FL (23M) | flsenate.gov bill pages link each version as PDF only (BillText/c1/PDF; no HTML link on the page) | struck/underlined against current law (lost in pdftotext) | staff analyses (PDF) have a committee-substitute section (not opened today) | committee substitutes are common | not now: PDFs only, Crawl-delay 10 already spent on the bill pages (about 6,000 requests = 17 hours a session) |
+| PA (13M) | palegis.us, each printer's number | against current law | no nonpartisan account found (the Appropriations Committees' fiscal notes) | not measured | not now: palegis.us answers 403 to this computer (robots.txt itself 403), so nothing could be sampled here; GitHub's runs reach it |
+| IL (12.5M) | ftp.ilga.gov/legislation/104/HB/: introduced (5,846 HB), engrossed (792), enrolled (481) and each amendment (1,262 House, 410 Senate) as its own file | against current law; an amendment file is instructions or "replaces everything after the enacting clause" | **yes:** the LRB's synopsis of each amendment, already in the BillStatus XML we read | about 1,900 House bills have an amendment file | next: about 2,500 files a session at the 10-second crawl delay = 7 hours over runs; the synopses can lead at no cost |
+| OH (11.8M) | SOLAR API, each version's HTML (already read 2 s apart for twins) | not checked | LSC writes an analysis of each version (PDF; already read for "What it does") | not measured | candidate: versions cheap; the LSC analyses describe versions, not changes |
+| NC (11M) | ncleg.gov editions v0, v1 ... (HTML), Crawl-delay 2 | not checked | staff summaries per edition, a PCS summary "makes the following changes" (not checked) | proposed committee substitutes common | candidate |
+| MI (10M) | documents server, introduced, substitutes (S-1), engrossed, enrolled | Word HTML, new/struck law | HFA/SFA analyses of substitutes ("summary as reported") | not measured | candidate |
+| NJ (9.3M) | pub.njleg.gov, each reprint (_R1, _R2 ...) and committee substitute (_U1); robots.txt allows all | **yes:** each amendment's words between superscript numbers, what it took out in bold brackets | **yes:** the committee statement's "COMMITTEE AMENDMENTS:" (and floor statements) | 2024-25: 1,177 bills reprinted (1,595 reprints); 2026-27 so far 494 bills; 513 of 519 have the statement made with their reprint | **built** |
+| WA (7.9M) | web services list every version (original, -S, -S2, .E, .PL), pages on lawfilesext (no robots.txt) | no: against current law (struck in (( )), underlined) | **yes:** House bill reports' "Compared to Original Bill:", Senate's "EFFECT OF CHANGES MADE BY ... COMMITTEE (First Substitute):" | 2025-26: 1,322 bills with more than their original (38% of House 1000s, 41% of Senate 5000s) | **built** |
+| MN (5.8M) | Revisor engrossments (already read for version 0) | not checked | House Research summaries | not measured | later |
+
+### What was built
+
+States/version_common.py holds what the three share: New York's diff() and plain list (states/ny/version_diff.py, given
+each state's `eff_of` and `about_of`), a version's compact copy (pack()), record() (a version with the same text as the
+one before isn't an amendment and is left out; an amendment the legislature described gets its words as `memo`/`mf`,
+and the whole history's list gets them too, as `memos` when several amendments have one), work_out() (records
+recomputed only when a bill's versions or accounts change, or RULES), for_page(). Each state's own reader is its
+version_diff.py, and its fetching its version_diffs.py, run by its fetch.py with a time budget. The page (tracker.html's
+version-diff block) shows each amendment's account above its lines (`vdMemos()`), and the profile names the versions
+(`vdNames()`). Pieces of 80 KB (`DIFF_GZ`).
+
+Hand-checked (records printed and read against the texts): Texas 31 bills (21 with records), Washington 21, New Jersey
+20. Accounts: TX 12 of 21 (a House committee substitute in each; floor amendments have none), WA 20 of 21, NJ 14 of 20
+(substitutes have a statement that describes the bill, not the change). Fixed on the way: struck words joined to the
+next word ("addressed to" + "by" read "by"); a number's phrase taking the paragraph label ("(2) six months"); "Section
+3 of this act shall take effect" read as the act's date; the same line from two sections said twice; WA's "(First
+Substitute)" wording; enrolled bills' certificates read as text.
+
+Sizes (Cloudflare's 20,000 files: the last publish built 18,397): TX about 2,000 records at about 2.5 KB, WA about
+1,100 at 2 KB, NJ about 1,600 over two pages at 1.5 KB: about 60 + 30 + 30 pieces at 80 KB, about 120 files. NY's and
+CA's from section 6 (about 170) plus these: about 18,700 when all are full, under 19,500; January 2027's new sessions
+add their pieces while 2025-26's stay a session longer.

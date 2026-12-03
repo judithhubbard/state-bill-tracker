@@ -208,8 +208,15 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     2025: N of 3428 amended bills with records" lines until the first copy is in (about 14,300 files, a few runs), then
     read a few bills on /ca/ and the publish's file count (about 95 more files). The fold is on the current and the
     previous session's pages (2026-12-03): from January 2027 New York's and California's 2025-26 pieces (about 75 + 95
-    files) stay while 2027-28's grow; check the publish's count stays under 19,500. Next NJ/IL from the legislatures' own amendment
-    statements. (e) **Watchlist on more than one
+    files) stay while 2027-28's grow; check the publish's count stays under 19,500. Texas, Washington and New Jersey
+    built 2026-12-03 on a branch (notes/version-diffs.md section 7; states/version_common.py): after merging, check
+    each job's "version diffs: N bills with records, M of K amended bills read" lines until the first copies are in
+    (TX about 11,000 files at about 120 a minute, 8 minutes a run: about 12 runs; WA about 4,500 at three at a time:
+    several runs; NJ about 2,300, two or three runs), read a few bills on each page, and the publish's count (about 120
+    more files). Next by value: Illinois (ftp.ilga.gov's engrossed/enrolled texts, about 2,500 files a session at its
+    10-second crawl delay, with the LRB amendment synopses already held as the top line), then North Carolina, Michigan,
+    Ohio; Florida waits (PDF texts only, its 10-second delay already spent), Pennsylvania couldn't be sampled from the
+    owner's computer (403). (e) **Watchlist on more than one
     device** (none by design; the shared-list path covers part). (f) **Public tallies of positions** where a
     legislature publishes them (NV's Opinion Poll reports, the NY Senate's aye/nay, VA House and TX House comment
     compilations). Not planned: keyword alerts (the owner chose issues only), lobbyist-only features.
