@@ -381,6 +381,7 @@ def record(session, key, b, parties):
     agreed = False
     conf = False
     sent = law = vetoed = items = intent = False
+    act_day = veto_day = ""  # (the last Act's day and the last whole veto's: an Act after the veto is the law)
     overrides = set()
     chapter = None
     gov_seen = set()
@@ -440,6 +441,7 @@ def record(session, key, b, parties):
                 steps.append((day, "G", "SIGNED BY THE GOVERNOR", "signed"))
                 steps.append((day, "G", f"Act {num} of {day[:4]}", "chapter"))
             law = True
+            act_day = max(act_day, day)
             continue
         if re.match(r"Vetoed\b", t):
             day = us_date(t) or d
@@ -452,6 +454,7 @@ def record(session, key, b, parties):
                 steps.append((day, "G", "The governor vetoed items in it (a line-item veto)", "itemveto"))
             else:
                 vetoed = True
+                veto_day = max(veto_day, day)
                 steps.append((day, "G", "VETOED", "vetoed"))
             if re.search(r"Gov\. Msg\. (?:No\.|#)\s*\d+", t):
                 msgs.append((day, line_item))
@@ -693,7 +696,10 @@ def record(session, key, b, parties):
         steps.append((d, hh, t, "other"))
 
     both = sent or law or vetoed or finals >= {"S", "H"}
-    if law and vetoed and overrides < {"S", "H"}:
+    # (A veto stands unless both houses overrode it, or the Legislature passed the bill again and the governor made it an
+    # Act after the veto: HB 54, HB 1299 and SB 589 of 2021, vetoed July 6, 2021, amended and passed in the special
+    # session, Acts 6, 9 and 8 of the 2021 Special Session; shown vetoed until 2026-12-03.)
+    if law and vetoed and overrides < {"S", "H"} and not (act_day and veto_day and act_day > veto_day):
         law = False
     if const:
         stage = 3 if both else 2 if passed else None
