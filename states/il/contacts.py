@@ -8,7 +8,7 @@ downloaded by fetch.py; the owner's decision 2026-11-22, as for Pennsylvania), m
 The pages are only linked, never read (ilga.gov asks programs to use the file repository).
 Usage: python3 states/il/contacts.py [session]
 """
-import csv, html, json, os, re, sys
+import csv, glob, html, json, os, re, sys
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
@@ -99,15 +99,83 @@ def add_open_states(people):
                          if re.match(r"https://www\.ilga\.gov/(House|Senate)/Members/Details/\d+$", u)), None)
 
 
-def committees_of(path):
+def record_names(ga):
+    """Each house's committee names as the bills' status files write them ("Assigned to Appropriations-Health and Human
+    Services Committee", the house from the action's chamber), as convert.py's where() names a bill's committee (without
+    " Committee"): {"H": {name: (age, count)}, "S": {...}}, age 0 for this Assembly's files, 1 and 2 for the two before (for
+    committees none of this one's bills has gone to yet, a new Assembly's in January). The spelling changes between
+    Assemblies ("Transportation: Regulations, Roads & Bridges" in the 103rd, "Regulation" in the 104th): the newest wins."""
+    out = {"H": {}, "S": {}}
+    for age, g in enumerate((ga, ga - 1, ga - 2)):
+        for f in glob.glob(os.path.join(P.DATA, str(g), "billstatus", "*.xml")):
+            t = open(f, encoding="utf-8", errors="replace").read()
+            for ch, a in re.findall(r"<chamber>([^<]*)</chamber><action>\s*(?:Assigned|Re-assigned) to ([^<]*?)\s*</action>", t):
+                h = {"House": "H", "Senate": "S"}.get(ch.strip())
+                n = re.sub(r" Committee$", "", re.sub(r"\s+", " ", html.unescape(a)).strip())
+                if h and " then to " not in n:  # (one action names two: "Criminal Law then to Education")
+                    was = out[h].get(n, (age, 0))
+                    if was[0] == age:
+                        out[h][n] = (age, was[1] + 1)
+    return out
+
+
+def _words(n):
+    n = html.unescape(n).lower().replace("&", " and ").replace("’", "").replace("'", "")
+    w = re.findall(r"[a-z]+", n)
+    return w[:-1] if w[-1:] == ["committee"] else w
+
+
+def _short_for(short, full):
+    """Whether the committee list's shortened name stands for the records' name: each word the start of the next of the
+    full name's, in order ("Approp-Elementary & Secondary Educ", "Elem Sec Ed: Adm., Lic. & Charter", "Int Relations,
+    Tourism, & Trade"), skipping only "and"; the full name may go on past the end (the list cuts names at about 36
+    characters: "Child Care Access & Early Childhood" for "... Early Childhood Education")."""
+    a, b = _words(short), _words(full)
+    j = 0
+    for w in a:
+        while j < len(b) and not b[j].startswith(w) and b[j] == "and":
+            j += 1
+        if j >= len(b) or not b[j].startswith(w):
+            return False
+        j += 1
+    return bool(a)
+
+
+def full_name(cname, names):
+    """The records' name for a committee list's name: the same name, else the one name it shortens (else as listed); the
+    newest Assembly's spelling first, then the most used."""
+    def best(hits):
+        if not hits:
+            return None
+        newest = min(names[n][0] for n in hits)
+        hits = sorted((n for n in hits if names[n][0] == newest), key=lambda n: -names[n][1])
+        return hits[0] if len(hits) == 1 or names[hits[0]][1] > names[hits[1]][1] else None
+    same = best([n for n in names if committee_key(n) == committee_key(cname) or _words(n) == _words(cname)])
+    # (A name another of the list's committees has as its own isn't taken: "Executive" isn't "Executive Appointments".)
+    return same or best([n for n in names if _short_for(cname, n)]) or cname
+
+
+def committees_of(path, names=None):
+    """The committee list's committees under the names the bills' records use (record_names()): the list shortens many
+    ("Approp-Health and Human Services", "Trans: Regulation, Roads & Bridges"), and a bill's committee is matched to its
+    chair and members by name (commKey() in tracker.html). The list's Code ("HAPH") appears nowhere in the bill files."""
     out = {}
     if not os.path.exists(path):  # a new Assembly's committees are posted weeks after its members (January)
         return out
+    names = names or {}
+    found = []
     for c in re.findall(r"<Committee>(.*?)</Committee>", open(path, encoding="utf-8-sig").read(), re.S):
         cname = field(c, "Name")
         members = [(untitled(field(m, "Name")), field(m, "Title")) for m in re.findall(r"<Member>(.*?)</Member>", c, re.S)]
-        out[committee_key(cname)] = {"name": cname, "chair": next((n for n, t in members if t in ("Chairperson", "Chair")), None),
-                                     "meets": None, "members": sorted(n for n, _ in members)}
+        found.append((cname, members))
+    own = {committee_key(c) for c, _ in found}
+    for cname, members in found:
+        name = full_name(cname, {n: k for n, k in names.items() if committee_key(n) not in own - {committee_key(cname)}})
+        if committee_key(name) in out:  # (two list names for one records' name: keep the first, the list's own)
+            name = cname
+        out[committee_key(name)] = {"name": name, **({"listed": cname} if name != cname else {}),
+                                    "chair": next((n for n, t in members if t in ("Chairperson", "Chair")), None),
+                                    "meets": None, "members": sorted(n for n, _ in members)}
     return out
 
 
@@ -118,8 +186,9 @@ def build(session):
               **people_of(os.path.join(base, f"{ga}HouseMembers.xml"), "H")}
     add_open_states(people)
     add_forms(people)
-    s_comms = committees_of(os.path.join(base, f"{ga}SenateCommitteeMembers.xml"))
-    h_comms = committees_of(os.path.join(base, f"{ga}HouseCommitteeMembers.xml"))
+    names = record_names(ga)
+    s_comms = committees_of(os.path.join(base, f"{ga}SenateCommitteeMembers.xml"), names["S"])
+    h_comms = committees_of(os.path.join(base, f"{ga}HouseCommitteeMembers.xml"), names["H"])
     leaders = {}
     for h, (name, role, _) in P.LEADERS.items():
         hit = next((p for sid, p in people.items() if sid[0] == h and p["key"] == name_key(name)), None)

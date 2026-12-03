@@ -224,6 +224,12 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     number: would say which bills cost money); Illinois's contacts name the appropriations committees in short
     ("Approp-Health and Human Services"), so their chairs aren't matched to the records' names (the asks fall back to the
     Speaker; also affects the chair rows of bills waiting there); Pennsylvania's `fundCal.firstTerm` needs 2031 if a new
+    built 2026-12-03, each NOTES.md "The money step"): next by population and how much a budget decides bills' fates:
+    North Carolina, Michigan, New Jersey, Massachusetts, Arizona, Tennessee, Maryland, Minnesota, Colorado; measure each
+    state's money-committee routing first. Left for later: Pennsylvania's fiscal notes themselves (palegis.us, by printer's
+    number: would say which bills cost money); (Illinois's shortened committee names in contacts: done 2026-12-03,
+    states/il/NOTES.md "Committee names in contacts": chair rows 25 -> 93 of 93 bills in committee; the asks go to the
+    bill's appropriations committee chair, else the Speaker); Pennsylvania's `fundCal.firstTerm` needs 2031 if a new
     governor is elected in 2030.
     (b) **Testimony links: second round done 2026-12-03** (docs/features.md, notes/testimony-systems.md): SD, MA, ID,
     CT, CO, MI House and DC linked; "Or email the committee" for NJ, DE, NM Senate and MN House. Third round (2026-12-03,

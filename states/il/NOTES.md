@@ -122,13 +122,30 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   committee "Of bills sent to the Senate's appropriations committees in 2021–24, almost none became law ⓘ." (House: "1 in
   10"); for other bills, a fiscal note requested and not withdrawn or ruled inapplicable: "A fiscal note on its cost was
   requested Mar 12, 2025; none has been filed yet ⓘ." (or "and filed Apr 2, 2025"; money.py's `fiscal_note()`). Asks
-  (`STATE.fundCal`): the governor until the budget address (`govDue`), then your legislators, the Senate Appropriations chair
-  and the Speaker (the House's appropriations committees are several; fundStep() falls back to the leader where no chair
-  is known: contacts.py's committee names are abbreviated, "Approp-Health and Human Services", so they don't match the
-  records' "Appropriations-Health and Human Services"), with the last budgets' days (money.py's `budget()`: the last house's
+  (`STATE.fundCal`): the governor until the budget address (`govDue`), then your legislators and, in each house, the chair
+  of the appropriations committee the bill was sent to (moneyAhead()'s `comms`, from the bill's referrals: "House
+  Appropriations-Health and Human Services Committee", `STATE.moneyName`); a bill sent to none asks the Senate
+  Appropriations chair, and in the House the Speaker (`fundCal.chairNamed`: the House has six appropriations committees and
+  no main one; its budget is negotiated by the leaders). (Until 2026-12-03 every House ask went to the Speaker and Senate
+  subcommittee bills to the Appropriations chair: contacts' committee names didn't match, below.) With the last budgets' days (money.py's `budget()`: the last house's
   vote on a "$" bill whose history says "Passed Both Houses" between April and June: May 31, 2021; April 9, 2022; May 27,
   2023; May 29, 2024; May 31, 2025; June 1, 2026); none about a budget proposed after this General Assembly ends
   (`withinSession`).
+- **Committee names in contacts (2026-12-03, notes/todo.md item 19(a)):** the committee files (ftp.ilga.gov/Committees/
+  <GA>HouseCommitteeMembers.xml; the folder holds nothing else) shorten names to about 36 characters ("Approp-Health and
+  Human Services", "Elem Sec Ed: Adm., Lic. & Charter", "Trans: Regulation, Roads & Bridges", "Police & Fire
+  Committee"), and their codes ("HAPH") appear nowhere in the bill files, so a bill's committee ("Assigned to
+  Appropriations-Health and Human Services Committee") found no chair or members. contacts.py's `record_names()` reads
+  each house's committee names from the bills' own "Assigned to" actions (this Assembly's files, then the two before for
+  committees no bill has gone to yet; the newest spelling wins: the 103rd's "Transportation: Regulations, ..."), and
+  `full_name()` gives each listed committee the records' name it shortens (each word the start of the next full word, in
+  order, "and" skippable, the rest cut off; unique, never a name another listed committee has as its own), keeping the
+  list's own as `listed`. 19 renamed (10 appropriations committees). Measured on GitHub's copy of 2025-26: bills waiting in
+  a committee other than Rules or Assignments with the chair row: 25 of 93 -> 93 of 93; committees the records name that
+  contacts didn't have: 18 of 76 (882 referrals) -> 0. The funding asks, checked with the page's date set to March 16,
+  2026: HB 1101 asks the House Appropriations-Higher Education chair (Rep. La Shawn Ford), HB 1541 (no House
+  appropriations committee) the Speaker, SB 64 (waiting in Senate Appropriations- Health and Human Services) its chair,
+  Sen. Omar Aquino, once, under "To pass it" (before: no chair row at all).
 
 
 ## Speaking up at a hearing (2026-12-03)

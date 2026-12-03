@@ -4067,6 +4067,9 @@ function moneyAhead(b, inComm) {
       likely = true;
       lines.push(`Of bills sent to the ${HOUSE[h]}'s appropriations committees in ${yrs}, ${tenths(x[1] / x[0])} became law${TIPI(tip)}.`);
     }
+    // (Each house's appropriations committee the bill was last sent to: its chair is the one asked to fund it, fundStep();
+    // a bill sent to none in the House asks the Speaker, STATE.fundCal.chairNamed.)
+    for (const c of b.comms || []) { const [ch, n] = c.split(" · "); if (n && /^Appropriations/.test(n)) comms[ch] = n; }
     if (M.f && !likely) lines.push(`A fiscal note on its cost was requested ${fmtDate(M.f[0])}${M.f[1] ? ` and filed ${fmtDate(M.f[1])}` : "; none has been filed yet"}${TIPI("Under the Fiscal Note Act, a bill that changes the state’s spending or revenue, or local governments’ or schools’, needs a note estimating the change before its second reading in its first house; members may request one (25 ILCS 50/1).")}.`);
   } else if (code === "ga") {
     // Georgia (states/ga/money.py, 2026-12-03): the Appropriations Committees take only the budget bills, so the documents
@@ -4164,8 +4167,10 @@ function fundStep(b, opp, ah) {
   // Budget Committee, Massachusetts's Ways and Means by its contacts name: STATE.fundCal.budgetComms.)
   // (A budget committee's chair is one person: two names joined, Massachusetts's Senate Ways and Means before contacts.py's
   // fix of 2026-12-03 reached its data, fall back to the leader.)
-  const has = ah?.has || [], cOf = (h) => ah?.comms?.[h] || C.budgetComms?.[h] || STATE.moneyCommittees?.[h];
-  const chairOk = (h) => { const c = DATA.contacts?.committees?.[`${h}:${commKey(cOf(h))}`]?.chair; return !!c && !(C.budgetComms?.[h] && / and /.test(c)); };
+  // (A house with several money committees and no main one, Illinois's House: only the chair of the one the bill was sent
+  // to, STATE.fundCal.chairNamed, else the leader.)
+  const has = ah?.has || [], cOf = (h) => ah?.comms?.[h] || C.budgetComms?.[h] || (C.chairNamed?.includes(h) ? null : STATE.moneyCommittees?.[h]);
+  const chairOk = (h) => { if (!cOf(h)) return false; const c = DATA.contacts?.committees?.[`${h}:${commKey(cOf(h))}`]?.chair; return !!c && !(C.budgetComms?.[h] && / and /.test(c)); };
   // Each house's money committee chair; where the site doesn't know the chair (Florida's committees), the house's leader,
   // asked about the house's budget.
   const chairs = (yes, no, role) => BOTH.map((h) => {
