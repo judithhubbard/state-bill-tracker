@@ -251,3 +251,9 @@ instead, unless it's older than the daily copy kept (pubinfo_2025.zip of 2026-11
   floor 3,880 and 3,677 (123 Assembly days in parts). 2025: 19,576 videos for 3,608 bills; 2023: 20,433; 2021: 18,446.
   Names that don't match the titles (Labor, Public Employment and Retirement; Arts, Entertainment ...; a few dozen roll
   calls) are left out.
+- **Fiscal notes (2026-12-03): none shown, on purpose.** California has no separate fiscal note; a bill that costs
+  money goes to the Assembly's or Senate's Appropriations Committee, whose staff analysis gives its "Fiscal Effect". Those
+  analyses open only from the bill's leginfo Bill Analysis page (billAnalysisClient.xhtml?bill_id=202520260AB1331), which
+  "Committee analyses" under What it does already links, so a "What it costs" link would show the same page twice (the
+  owner's coordinator, 2026-12-03; a link-only fiscal.py was built and dropped). No headline either: leginfo answers
+  scripts (even /robots.txt) with a Cloudflare challenge, so the analyses can't be read.

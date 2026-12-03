@@ -62,6 +62,44 @@ def htm_text(raw):
     return "\n".join(ln for ln in lines if ln)
 
 
+FISCAL_STOP = re.compile(r"(Date Completed|(Legislative |Fiscal )?Analysts?:|This analysis was prepared|Page \d+ of \d+|"
+                         r"SAS\\|floor\\|MCL \d|Proposed MCL|■)")
+
+
+def fiscal_part(text):
+    """A document's FISCAL IMPACT section (the first, "BRIEF FISCAL IMPACT" too), kept apart from the text that "What it
+    does" reads (states/mi/fiscal.py: "What it costs"): its paragraphs, one a line, at most 2,000 characters; "" when
+    there's none. House PDFs (pdftotext -layout): the indented lines after the heading, to the next line at the margin (a
+    heading, a footnote or a page's footer). Senate HTML (a paragraph a line): to the analysts' names or the next
+    heading."""
+    lines = text.replace("\f", "\n").split("\n")
+    i = next((k for k, ln in enumerate(lines) if re.match(r"\s{0,2}(BRIEF )?FISCAL IMPACT\b:?", ln)), None)
+    if i is None:
+        return ""
+    first = re.sub(r"^\s*(BRIEF )?FISCAL IMPACT\b:?\s*", "", lines[i])
+    paras, cur = [], [first] if first.strip() else []
+    pdf = any(ln.startswith("   ") for ln in lines[i + 1:i + 6] if ln.strip())
+    for ln in lines[i + 1:]:
+        s = ln.strip()
+        if not s:
+            if cur and pdf:
+                paras.append(" ".join(cur))
+                cur = []
+            continue
+        if FISCAL_STOP.match(s) or (pdf and not ln.startswith("  ")) or (not pdf and HEADING.match(s) and s == s.upper()):
+            break
+        if pdf:
+            cur.append(s)
+        else:
+            paras.append(s)
+        if sum(map(len, paras)) > 2000:
+            break
+    if cur:
+        paras.append(" ".join(cur))
+    out = "\n".join(re.sub(r"\s+", " ", p).strip() for p in paras if p.strip())
+    return out[:2000]
+
+
 def trim(text):
     """A document's text without the sections that are never used (fiscal impact, positions, arguments, rationale)."""
     out, skipping = [], False

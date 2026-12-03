@@ -241,3 +241,24 @@ House committees only: the bill panel links house.mi.gov/SubmitTestimony (one fo
   punctuation; no match, no link). The Senate's video is on Castus (cloud.castus.tv), with no list on its own site:
   not linked. Possible later: past meetings' pages (legislature.mi.gov/Committees/Meeting?meetingID=N, numbered in
   order) to backfill committee links.
+## Fiscal notes (2026-12-03)
+
+Michigan has no separate fiscal note: the House and Senate Fiscal Agencies' bill analyses ("What it does",
+states/mi/texts.py) each have a FISCAL IMPACT section, which the saved texts leave out. fetch.py's `analyses()` now keeps
+that section apart, in data/mi/<session>/analyses/fiscal.json (texts.fiscal_part(); "What it does" is unchanged), for
+every document it reads; documents saved before then are read again by states/mi/fiscal.py's `main()` (on GitHub only,
+one request a second, 6 minutes a session a run, each bill's newest analysis only, newest first; a document failing on
+five runs is left with the link alone; fiscal_fails.json). About 1,100 documents a session; GitHub's requests to the site
+are slow (timeouts: 58 read and 12 timed out in 12 minutes on 2026-12-03), so the backlog takes about 3 days of runs. No robots.txt (404); the Legislature's one-request-a-second policy.
+Each bill links its newest analysis (the furthest version, then the latest date, either agency's, as "What it does"
+picks), labelled "House Fiscal Agency" or "Senate Fiscal Agency" · "Bill analysis", with its version ("as passed by the
+Senate"). Headline only "No cost to the state", when the section's first sentence (a package's bill's own part, after a
+"House Bill 4077" line) says the bill "would have no fiscal impact on (the) State", "... on State or local government",
+"... on any units of state or local government"; what follows about local units doesn't matter (the line is about the
+state), but "but", "however", "unless", courts, a fund, a department instead of the state do (the link alone), as does a
+sentence naming other bills than this one, and "The bill" in a document covering several bills (SB 1052 of 2025's
+analysis names HB 6107 as its companion). Appropriation totals aren't read: budget analyses are tables (the largest not
+downloaded, the Senate's HTML ones letter-spaced). After three branch runs (2026-12-03): 480 bills' sections read
+(2025-26 278, 2023-24 202), 67 headlines (14%; the survey's sample of 6 was 30%). Hand-checked: 28 headlines of 23 documents, against the documents fetched
+from here, all right after two fixes (HB 5142 of 2023, whose package's first sentence named only HB 5143; HB 6107, the
+companion); plus 22 documents' sections read for the reader, all right.

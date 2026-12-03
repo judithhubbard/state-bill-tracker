@@ -617,6 +617,13 @@ def main():
                 vetoes.fetch(minutes=3)
             except Exception as e:  # noqa: BLE001
                 print(f"veto letters: failed ({e.__class__.__name__})", flush=True)
+            try:  # the actuarial cost studies' file names (states/ar/fiscal.py), one listing a session
+                from states.ar import fiscal, convert
+                fiscal.fetch(listing, [s for s in convert.sessions() if s >= W.first_session()])
+            except Exception as e:  # noqa: BLE001
+                print(f"actuarial cost studies: failed ({e.__class__.__name__})", flush=True)
+                if e.__class__.__name__ == "Refused":
+                    raise
             try:  # possible identical House and Senate bills' texts as introduced, hashed (states/ar/twintext.py)
                 from states.ar import twintext, convert
                 minutes = 4 if not BUDGET else max(0, min(4, (BUDGET - (time.time() - START)) / 60 - 2))

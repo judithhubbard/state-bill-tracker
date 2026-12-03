@@ -28,39 +28,41 @@ jobs' GitHub artifacts), plus small samples of notes fetched slowly where robots
 | **MO** | Oversight Division | 774 of 2,037 House bills (2026) | FISCAL SUMMARY's three net-effect rows, on GitHub (20 s apart: robots.txt): "No cost to the state", "Costs the state about $120,000 a year from general revenue" | 26 notes by hand: 13 lines, all right |
 | **LA** | Legislative Fiscal Office | 716 (2026) | the fund × year table, checked against the note's own code line, on GitHub: "No cost to the state", "Raises the state's revenue by about $140,000 a year (agency fees)" | 40 notes by hand: 10 lines, all right |
 | **US** | Congressional Budget Office | 1,159 bills (119th) | none: cbo.gov answers scripts with a bot check, even /robots.txt; link "Cost estimate ›" with "(as ordered reported by the House Judiciary Committee)" | - |
+| **WA** | Office of Financial Management (multi-agency summary; a single agency's note credited to it) | 1,921 of 2,560 (2025), 1,753 of 2,350 (2023), 1,367 of 1,951 (2021): one search a biennium on fnspublic.ofm.wa.gov (no robots.txt), the newest note on the bill itself | the first page's "Total $" rows, the first biennium: "Costs the state about $750,000 over two years (2023–25)", "... and brings in about $560,000 ...", "Raises the state's revenue by about $4.6 million over two years (2025–27)", "No cost to the state"; the link alone for Partial, a state agency's indeterminate line, capital costs, a cost starting later, or a sign that changes between biennia; Revenue's and judicial notes link only; about 60% | 46 of 46 (24 PDFs read here, 22 from a branch run); about 130 notes a run, 10 min, 2 s apart: about 4 days to read all |
+| **SC** | Revenue and Fiscal Affairs Office | about a third of bills (filling in: each bill's /fiscalimpact.php list read, the saved flag missing most; 2025 178 and 2023 86 after two branch runs) | the newest version's "Explanation of Fiscal Impact": "No cost to the state" (State Revenue and local N/A, State Expenditure N/A or no impact, no hedge); one recurring General Fund figure -> "Costs the state's general fund about $X a year" (none seen yet: H 3529's is held by "may not begin until funding ... is appropriated"); 12-24% | 23 by hand, all right (all "No cost") |
+| **ND** | the agency the note names ("ND Game and Fish"; "State agency" when none) | 246 of 1,051 (2025), 239 of 959 (2023) | section 1's table read by position (pdftotext -bbox: layout text put HB 1176's $473 million in the wrong column), the session's biennium: "Costs the state's general fund about $6.3 million over two years", "Lowers the state's revenue by about $650,000 over two years", "No cost to the state" (empty table and no impact stated), "No significant cost to the state" ("minimal"); about half | 25 notes by hand: 22 lines, all right (after fixing 4 of the first rule's 20) |
+| **DE** | Office of the Controller General (a fee impact statement when there's no note) | 187 of 833 (2025), 185 of 785 (2023) | the note's "Cost:" table when its columns are plain costs: "Costs the state about $400,000 a year", "... about $5.5 million over three years (fiscal 2025–2027)", "No cost to the state"; revenue, named funds, ranges, "Indeterminable" -> link; "Not Required" links nothing; about 35-40% | 24 of 24 (61 notes read here, 3 s apart) |
+| **NV** | State agencies and local governments (the bill's Fiscal Notes tab on NELIS) | 1,119 of 1,119 (2025), 1,049 of 1,049 (2023) | the line printed on the bill (NRS 218D.415), already downloaded: "Effect on the State: No." -> "No effect on the state budget" (347 in 2025, 31%); "Yes", "May have Fiscal Impact" and appropriations -> link | 20 of 20 against the newest printed texts |
+| **AK** | State agencies (the bill's BASIS Fiscal Notes tab) | 420 of 707 (2025-26), 402 of 684 (2023-24) | "No cost to the state" only when every note the bill has had is "N" and each one's analysis (read on GitHub, shared with analysis.py) doesn't call the cost uncertain (HB 324 of 2025: "N" but "indeterminate") | 30 of 30 (a probe run's 54 notes and a branch run's 91) |
+| **OH** | Legislative Service Commission | 113 of the first 117 bills read on GitHub (136th; all within about 3 days of runs: analyses.py keeps the documents page's Fiscal Notes list) | none (the newest note, its version: "final", "as passed by the Senate") | branch run; 2 notes opened |
+| **KY** | Legislative Research Commission | 37 of 1,230 (2026), 79 of 1,032 (2025), 75 of 1,181 (2024) | none (the newest FN note on a version the bill took: "as introduced", "with the House committee substitute (1)") | 4 bills by hand |
+| **AR** | the Joint Committee on Public Retirement's actuary, else the retirement system's | 35 (2025), 35 (2023): retirement bills only | none (link "Actuarial cost study ›"; DFA's fiscal impact statements aren't listed in bulk) | branch run; 3 studies opened |
+| **IA** | Legislative Services Agency | 22 of 2,322 here (2025; up to 255 as fetch.py reads the official bill histories) | none | 1 note opened |
+| **NE** | Legislative Fiscal Office | 1,246 of 1,366 (2025), 1,398 of 1,553 (2023) | none (view_fiscal.php: the PDF, or a list newest first; 2026 notes are images) | 11 links opened, all a note or a list |
+| **MI** | House or Senate Fiscal Agency (its bill analysis's FISCAL IMPACT section, kept apart from "What it does") | every bill with an analysis (about 1,600 a session); sections read so far: 278 (2025-26), 202 (2023-24), the rest re-read on GitHub | "No cost to the state" only from the section's first sentence ("would have no fiscal impact on the state"); 14% so far | 28 of 28 |
+| **MD** | Department of Legislative Services (Fiscal and Policy Note) | 2026: 552 of 1,881 (29%) so far, about every bill once read (each HB and SB's note asked for on GitHub, 2 s apart; a revised note re-read with If-Modified-Since) | "State Effect: None." -> "No cost to the state"; "does not materially affect State finances" -> "No significant cost to the state"; no dollar figures; 25% | 20 of 20 |
 
 Utah's money step: a bill not yet held whose newest note shows a cost of $20,000 or more to those funds (`fn.big`) gets
 one grey line in `moneyAhead()` saying the other house *can* hold it (Joint Rule 4-4-101), not that it will: of 2025's
 bills that reached the other house, about 4 in 10 with such a note were held (77% of the held bills had one; several
 others passed "under suspension"). Measured on a stratified sample of 80 bills (30 held, 50 not).
 
-## Next, ranked (population, then reliability); each needs the notes' text read on GitHub
+## Second round (2026-12-03, built the same day; in the table above)
 
-(Virginia, North Carolina, Missouri and Louisiana: built 2026-12-03, in the table above.)
-1. **Washington** (7.8 M): OFM's multi-agency summaries (fnspublic.ofm.wa.gov, no robots.txt; search JSON then PDF):
-   "Estimated Operating Expenditures ... Total $" for 2025-27; "indeterminate" wording -> link only. 13 of 20 sampled bills
-   had a final note; 10 of those the multi-agency form.
-2. **Michigan** (10 M): the Fiscal Agencies' analyses already downloaded, but texts.py drops FISCAL IMPACT: keep it apart.
-   Only "would have no fiscal impact on the state" (first sentence) and appropriation bills' totals. 6 of 6; about 30%.
-3. **South Carolina** (5.4 M): RFA's statements (a new small download; the saved flag undercounts): "No cost" when every
-   section but State Expenditure is N/A, or one "increase in General Funds expenditures of $X annually". 9 of 9; ~30%.
-4. **North Dakota, Delaware, Nevada, Alaska** (small): ND section 1's table by column (12 of 12 with the sign rule; 60%);
-   DE's "Cost:" block (6 of 6, 9 of 9 with a Total column; "Not Required" is not "No cost"); NV's "Effect on the State:
-   No" printed on the bill -> "No effect on the state budget" (6 of 6; 31% of bills; link the bill's Fiscal Notes tab);
-   AK's FiscalImpact flags, every department "N" -> "No cost to the state" (about 40%; the PDFs at akleg.gov /PDF/ block
-   this computer though robots.txt allows them: GitHub only, and check first).
-5. **Maryland** (6 M): DLS's Fiscal and Policy Note (mgaleg.maryland.gov/<year>RS/fnotes/bil_000<last digit>/hb0484.pdf,
-   no robots.txt): only "State Effect: None." and "does not materially affect State finances"; no plain dollar figures.
-6. **Link only:** California (Appropriations analyses; leginfo's billAnalysisClient page), Ohio (LSC, the documents page
-    analyses.py reads), Kansas (Division of the Budget: agency-by-agency prose, 1 of 2 tables read right; Cloudflare
-    challenge for scripts here), Indiana (LSA, 98% linked in the bill JSON, but iga.in.gov answered with error pages:
-    check one link by hand first), Kentucky (LRC; FN notes only 2-6%), Arkansas (three kinds of writer; DFA's "None" can
-    sit beside costs), Iowa (8-10%, prose), Montana (OBPP scans: OCR reads the summary table, 12 of 12, but about 4 hours
-    of requests a session at the 10 s crawl delay), Nebraska (most notes don't show on view_fiscal.php; 2026 notes are
-    image-only).
-7. **Skip:** New York's memo "FISCAL IMPLICATIONS" (the sponsor's, not an office's: 43% "None", 31% "to be determined",
-    2 of 80 a figure); Idaho's "Statement of Purpose / Fiscal Note" (the sponsor's; already linked); Colorado
-    (robots.txt bars /bill_files/*/download) and Minnesota House (/Fiscal2/): blocked.
+Five helpers, one per group, each reading its own notes on GitHub (each state's download job, paced, each note once) and
+hand-checking 20 or more headlines. Washington, Michigan, Maryland, South Carolina, North Dakota, Delaware, Nevada and Alaska with headlines;
+Ohio, Kentucky, Arkansas, Iowa and Nebraska links only.
+Not built:
+- **California:** its Appropriations Committee analyses open only from the bill's leginfo Bill Analysis page, which
+  "Committee analyses" under What it does already links; a "What it costs" link would show the same page twice, so it
+  was dropped (leginfo answers scripts with a Cloudflare challenge: no headline possible).
+- **Kansas:** the fiscal note PDFs answer this computer with a Cloudflare challenge (403): skipped, not worked around
+  (the addresses are in bill_status.json, associated_documents.fiscal_note, 1,012 of 1,484 bills, if access changes).
+- **Indiana:** iga.in.gov answers every path with its app's empty page, so no address could be confirmed to open the note.
+- **Montana:** the data has only a yes/no flag; each note's address would cost a request a bill at the 10 s crawl delay.
+- **Skip (as before):** New York's memo "FISCAL IMPLICATIONS" (the sponsor's, not an office's: 43% "None", 31% "to be
+  determined", 2 of 80 a figure); Idaho's "Statement of Purpose / Fiscal Note" (the sponsor's; already linked); Colorado
+  (robots.txt bars /bill_files/*/download) and Minnesota House (/Fiscal2/): blocked.
 
 ## Rules every reader follows
 

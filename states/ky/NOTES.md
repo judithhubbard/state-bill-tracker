@@ -147,3 +147,17 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   that day (within 2 days): Senate 91.4% (92.2%) in 2026, 98.1% (99.0%) in 2025, 99.6% (100%) in 2024: votes set for the
   day; House 52.7% (76.7%), 54.2% (75.0%), 48.0% (72.1%): the House passes many over and keeps them, so its entries are
   "listed". Replayed with FLOOR_TODAY=2026-03-26: 12 bills.
+
+- **Fiscal notes (2026-12-03; states/ky/fiscal.py, link only):** the Legislative Research Commission's "Fiscal Note
+  Statement", listed on the bill's record page (already downloaded) under "Fiscal Impact Statement":
+  https://apps.legislature.ky.gov/recorddocuments/note/26RS/hb1/FN.pdf for the bill, .../HCS1FN.pdf for a committee
+  substitute or amendment (robots.txt: none, a 404 page; the PDFs answer). Only FN notes, not the other statements
+  (local mandate LM, corrections impact CI, actuarial analysis AA, health mandate HM, state employee health plan SP).
+  Linked: the newest note on a version the bill took (the bill's own, or a substitute's or amendment's when a house
+  passed it "with Committee Substitute (1)", followed house to house by "received in ..."; a concurrence's "House
+  amendment Committee Substitute (1)" counts for the other house; a title amendment "(1-title)" is HCA1), labelled
+  "as introduced" or "with the House committee substitute (1)"; notes on substitutes never adopted are left out (2 or 3
+  bills a session). 2024: 75 of 1,181 bills, 2025: 79 of 1,032, 2026: 37 of 1,230. No headline: the note's "STATE
+  FISCAL IMPACT: YES / NO" are checkboxes pdftotext can't read; the rest is prose. Checked: HB 1 of 2026 (HCS1FN.pdf,
+  "COMMONWEALTH OF KENTUCKY FISCAL NOTE STATEMENT, LEGISLATIVE RESEARCH COMMISSION"), SB 25, SB 179 and HB 2 of 2025 by
+  their actions.

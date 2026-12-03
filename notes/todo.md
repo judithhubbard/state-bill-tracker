@@ -203,8 +203,9 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     (a) **Hearing video links and calendar files:** most legislatures publish a livestream or archive link per meeting
     (read per state like agendas); an .ics file per hearing, per watchlist and per committee from the agenda data
     (easy). (b) **Fiscal notes:** live 2026-12-03 (the owner approved after the mock; TX, OR, UT, WY, NM, VA, NC, MO, LA
-    with headlines, Texas's held to links until checked; FL, US links; notes/fiscal-notes-survey.md). Left: the survey's
-    "Next" list (WA, MI, SC, ND, DE, NV, AK, MD). (c) **Email or text alerts for one bill** ("tell me when SB 12 moves"),
+    with headlines, Texas's held to links until checked; FL, US links; notes/fiscal-notes-survey.md). Second round built
+    2026-12-03 on a branch (WA, MI, MD, SC, ND, DE, NV, AK headlines; OH, KY, AR, IA, NE links; CA dropped as a duplicate
+    of "Committee analyses"; KS, IN, MT not built: the survey). Left: the checks under "Waiting on a date". (c) **Email or text alerts for one bill** ("tell me when SB 12 moves"),
     as legislatures (Texas's MyTLO, nysenate.gov's My Bills), Congress.gov and GovTrack offer: the owner, 2026-12-03: "I do want them in
     the future, but it is a bigger discussion - not just one bill - and we'll need to think carefully about design and
     how to host." Prepare options for that discussion; don't build yet. (d) **"What changed" beyond New York:** California built 2026-12-03
@@ -316,6 +317,21 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   `FISCAL_HEADLINES = True` in states/tx/profile.py (until then Texas shows the links only). Also look at Utah's, NC's,
   MO's, LA's and VA's first headlines on a few live bills (their notes are read on GitHub too; the rules were checked on
   samples: notes/fiscal-notes-survey.md).
+- **Second-round fiscal notes (built 2026-12-03 on a branch; notes/fiscal-notes-survey.md), after merging:** the notes
+  are read only on GitHub, so read each state's data_check LOOK line ("fiscal notes: N of M bills linked, K with a
+  headline") on a copy of its job's data (copy-data.yml) once they've filled in. **About 12-05:** Delaware's and Alaska's
+  headline counts (DE about 35-40% of linked notes; AK about 280 + 330 notes to read); Ohio's backfill of the documents
+  pages' Fiscal Notes lists (about 3 days; near every bill linked). **About 12-07:** Washington (about 4 days of runs;
+  headlines for about 60% of linked bills in all three biennia); Michigan's re-read caught up (its log's "fiscal impact:
+  N read again now ... left"; the headline share, 14% so far, lower than the survey's 30%: look again once all are read;
+  appropriation bills' totals not yet shown). **About 12-09:** Maryland filling in (the log's "<year> fiscal notes: ...
+  read"). **About 12-06:** South Carolina's first full copy (about 30 runs): the real coverage, and whether H 3529's "may
+  not begin until funding ... is appropriated" should still allow its "Costs the state's general fund about $X a year"
+  line (none shown yet). North Dakota's ~240 older notes a biennium fill in over the first 2-3 runs; a few of its "by"
+  names are abbreviations ("NDPERS", "WSI", "NDUS"): spell out if wanted. Iowa's links grow as its official bill pages
+  are read (up to 255 of 2025's bills). Later, if wanted: Washington's Department of Revenue notes' own revenue table,
+  Delaware's revenue and named-fund notes (both link only now). Delete the helpers' remote branches
+  worktree-agent-ab28b0a100b4b3151 and worktree-agent-a46771ca073aca745 on GitHub (the permission check refused it).
 - **DC's committee votes (built 2026-12-02, states/dc/reports.py; not yet on main when written):** after the branch is
   merged and a few download runs have read the reports (about 6 minutes a run, newest first; a few hundred reports a
   period), run `PYTHONPATH=. python3 states/dc/convert.py` on a copy of the job's data and read the "reports' votes" counts: reports

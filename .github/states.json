@@ -328,7 +328,7 @@
     "data/de"
    ],
    "minutes": 110,
-   "run": "python3 states/de/fetch.py && python3 states/de/contacts.py"
+   "run": "(command -v pdftotext >/dev/null || sudo apt-get install -y -qq poppler-utils >/dev/null); python3 states/de/fetch.py && python3 states/de/contacts.py"
   },
   {
    "name": "Alabama",
