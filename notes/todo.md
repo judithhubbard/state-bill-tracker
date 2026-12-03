@@ -53,8 +53,12 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     itself, `stale()`). Check the live party line and a new member's page after the next run. Senate leader: McNally
     left the Senate on Nov 3 (LEADERS still names him; Jack Johnson from Jan 12, LEADERS_NEXT).
   - Alabama: new members have no email or phone until the alaleg.gov access request is answered.
-  - West Virginia and New Hampshire switch by themselves when their rosters / legislators file list the new members
-    (WV read daily now); California on December 7 when the houses' sites do: confirm each.
+  - West Virginia (Dec 1): seated 2026-12-02 from the November results read once by hand (states/wv/elected.py:
+    Wikipedia and WV MetroNews's returns; 30-4 / 79-21; House 69 Hamrick (R), where Wikipedia's table ticks the
+    Democrat). The 43 new members have no email, phone or page until the rosters (read daily) list them; contacts.py
+    then removes the results file by itself (`seat_elected()`). Check the live party line after the next run.
+  - New Hampshire switches by itself when the legislators file lists the new members; California on December 7 when
+    the houses' sites do: confirm each.
 
 ### Can be done now (ranked by value: people affected, then how soon sessions need it)
 1. **Congress: the Senate Democrats' leader.** Done 2026-12-02 (Schumer from 2027-01-03, LEADERS_NEXT).
