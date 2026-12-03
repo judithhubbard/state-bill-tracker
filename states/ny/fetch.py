@@ -14,6 +14,8 @@ In order (each step's failure is noted and the next still runs):
    Then states/ny/budget_prints.py: each budget bill's earlier prints (data/ny/budget_prints_<session>.json.gz), when a
    budget bill has a new print (about 20 requests a year). And states/ny/version_diffs.py: what each amendment changed
    (data/ny/version_texts_<session>.json.gz, version_diffs_<session>.json.gz), one request per bill with a new print.
+   And states/ny/law_heads.py: the headings of the laws the bills change (data/ny/law_heads.json.gz), each law's tree
+   once a week.
 3. fetch_assembly_votes.py: Assembly floor votes for bills that passed since last checked (data/assembly_votes_<session>.json).
 4. fetch_agendas.py: Senate and Assembly committee agendas (data/agendas_<session>.json).
 5. fetch_contacts.py: committees, chairs, members and links (data/contacts_<session>.json), once a day.
@@ -98,6 +100,12 @@ def main():
     # 2025-26) fills in over a couple of days without pushing this job out of the quick lane (states/ny/version_diffs.py).
     if os.path.exists(os.path.join(DATA, f"bills_{CURRENT}.json")):
         step(f"Version diffs {CURRENT}", ["states/ny/version_diffs.py", str(CURRENT)], 8, {"FETCH_MINUTES": "5"})
+
+    # 2d. The headings of the laws the session's bills change (the bill panel's "Laws it changes"): one request per law's
+    # tree, each again after a week, and the few sections the trees leave out one at a time; 3 minutes a run at most, so
+    # the first copy (about 100 laws) fills in over a few runs (states/ny/law_heads.py, data/ny/law_heads.json.gz).
+    if os.path.exists(os.path.join(DATA, f"bills_{CURRENT}.json")):
+        step(f"Law headings {CURRENT}", ["states/ny/law_heads.py", str(CURRENT)], 6, {"FETCH_MINUTES": "3"})
 
     # 3. Assembly floor votes (nyassembly.gov), for bills that passed the Assembly since last checked.
     if os.path.exists(os.path.join(DATA, f"bills_{CURRENT}.json")):

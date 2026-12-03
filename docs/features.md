@@ -399,7 +399,21 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   Texas: a bill in House Appropriations or Senate Finance, with what became of such bills (nearly all laws passed in May);
   asks from the General Appropriations Act's calendar (`fundCal.prep`, `govLabel`: the Legislative Budget Board's bills, not
   the governor's). fundStep()'s new hooks: `govWhen` and `houses.note` may be functions of the budget year, `houses.role`,
-  `leadRole`, `chairLabel` (moneyRows()' chair row), `afterNote`, `prep`, `govLabel`. Not yet: Utah's and Texas's fiscal
+  `leadRole`, `chairLabel` (moneyRows()' chair row), `afterNote`, `prep`, `govLabel`.
+  **Wisconsin and Ohio (2026-12-03, the owner's order of 2026-12-01, for the 2027 budgets; each NOTES.md "The money
+  step"):** one budget every two years, the first business of a new session. Wisconsin: a bill in the Joint Committee on
+  Finance (s. 13.093(1)) gets "Of bills sent to the Joint Committee on Finance in 2023–24, 7 in 10 became law, nearly all
+  after the budget passed", with s. 16.47(2) (no bill costing over $10,000 a year passes either house before the budget,
+  except emergency bills) in its tip; asks: the governor until the budget bill is introduced (due the last Tuesday in
+  January unless extended, as for 19 of the last 20 budgets), then your legislators and each house's co-chair of Joint
+  Finance, then "Now bills that cost money can pass on their own." Ohio: a bill in the House or Senate Finance Committee
+  gets what became of such bills ("2 in 10 became law"), the calendar in its tip; asks: the governor (due within four
+  weeks of the session's start, or March 15 in a new governor's first year), then your representative and the House
+  Finance chair, then Senate Finance and your senator once the House has passed it (`oneBill`), then the conference.
+  The budget bill's introduction day, from the records, ends the governor's season (`govDue`). fundStep()'s new hooks:
+  `sameSession` (no asks about the next session's budget), `houses.houses`, `finalRole`, `finalReps`; the final season's
+  note names the houses in the order they passed it, and a `oneBill` state's as one bill ("The House passed the budget
+  bill on Apr 9 and the Senate on Jun 11.": Ohio, Hawaii). Not yet: Utah's and Texas's fiscal
   notes (amounts) and Texas's Article IX contingency riders (notes/todo.md).
 - **Fiscal notes (2026-12-03, the owner approved building them; a mock behind `?fiscal=b`, notes/fiscal-notes-survey.md):**
   a "What it costs" box under "What it does" (tracker.html's `fiscalNote()`): the note's headline where it states one
@@ -747,3 +761,19 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   "d0", "d1" ... in data-parts (`diff_pieces()`, DIFF_GZ 40 KB, by the number's hash: `vdiffPiece()`), fetched when the
   fold opens (`vdiffFill()`, `vdiffBody()`). Nothing shows for a bill without a record. A record with numbers in both
   houses shows the first number with one.
+- **Laws it changes (New York, 2026-12-03, the owner; notes/statute-links.md):** a fold under "What changed", "Laws it
+  changes · Insurance Law and 2 other laws" (or "· Education Law § 7209", "· Tax Law, 3 sections"). Inside: the sections
+  grouped under each law, one line each, the number linked to the Senate's page for it
+  (nysenate.gov/legislation/laws/EDN/7209: its current text) and its heading in words; "new section", "repealed",
+  "replaced" or "renumbered" in grey where the bill doesn't just amend it; up to ten lines, more as eight and "Show all
+  N"; then "Links open the Senate's copy of each law as it reads now." (and "As the bill it amends would leave them." for
+  a chapter amendment). The sections come from each bill's law code (`lawCode`, "Amd §§3216 & 3221, Ins L; add §4406-j,
+  Pub Health L", the Bill Drafting Commission's; states/ny/law_refs.py's `parse()`), the headings from the Senate's law
+  trees (states/ny/law_heads.py in the New York download: one request a law, again after a week; sections a tree leaves
+  out asked one at a time; data/ny/law_heads.json.gz in the Actions cache). A section a bill adds has no heading or link
+  unless the bill is law (docs/data-traps.md). Session laws ("Chap 108 of 2016") and the New York City Administrative
+  Code and Charter aren't listed (no Senate page). The build (current session, public pages only) puts the fold's line in
+  each bill's shard (14th field, `b.lawSecs`: [sections, [law ids], location, flags]), the rows in law pieces "law0",
+  "law1" ... in data-parts (`law_pieces()`, LAW_GZ 40 KB, by the number's hash: `lawsPiece()`), fetched when the fold
+  opens (`lawsFill()`, `lawsBody()`), and the laws' names in the stats part (`DATA.lawNames`). 2025-26: 12,451 of 13,845
+  records have a section; the text in place was left out (about 9 MB a session, stale weekly).

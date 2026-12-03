@@ -1243,6 +1243,20 @@ details.pfold[open] > summary::before { transform: rotate(90deg); }
 details.pfold > summary .pfn { font-weight: 600; color: var(--ink); }
 details.pfold > summary .pfh { color: var(--ink-2); }
 details.pfold > .pfb { padding: 0 0 10px; }
+/* The law sections a bill changes (lawsBody()): grouped by law, each section linked to the Senate's copy. */
+.lawsec { font-size: 15px; line-height: 1.45; }
+.lawsec h5 { font-size: 13px; font-weight: 600; color: var(--ink-2); margin: 10px 0 2px; }
+.lawsec h5:first-child { margin-top: 2px; }
+.lawsec ul { list-style: none; margin: 0; padding: 0; }
+.lawsec li { display: grid; grid-template-columns: minmax(4.5em, max-content) 1fr; column-gap: 10px; padding: 2px 0; }
+.lawsec .lw-n { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lawsec .lw-h { color: var(--ink); overflow-wrap: anywhere; }
+.lawsec .lw-tag { color: var(--ink-2); font-size: 13px; }
+.lawsec .lw-h .lw-tag { margin-left: 6px; }
+.lawsec details.lw-more > summary { cursor: pointer; color: var(--navy); font-size: 14px; padding: 4px 0 0; list-style: none; }
+.lawsec details.lw-more > summary::-webkit-details-marker { display: none; }
+.lawsec details.lw-more[open] > summary { display: none; }
+.lawsec .lw-foot { font-size: 13px; color: var(--ink-2); margin: 10px 0 0; }
 /* What an amendment changed (vdiffBody()): a plain list, then the changed passages, marked or clean (.vd-clean). */
 .vdiff { font-size: 15px; line-height: 1.5; }
 .vdiff .vd-list { margin: 2px 0 12px; padding: 0 0 0 18px; }
@@ -3974,11 +3988,30 @@ function moneyAhead(b, inComm) {
       likely = true;
       const late = h?.[1] >= 40 && h[2] / h[1] >= 0.6 ? ", most in the session's last three days" : "";
       lines.push(`It's held as a fiscal note bill${TIPI("Its fiscal note shows a cost of $20,000 or more to the state’s General Fund, Income Tax Fund or Uniform School Fund, so the other house holds it (the House in its Rules Committee, the Senate on a table) until the session’s last days, when legislators rank these bills and the budget’s final decisions are made. By noon on the 44th day each must be passed or defeated (Joint Rule 4-4-101).")}, waiting for the final budget decisions.${h?.[0] >= 40 ? ` Of bills held this way in ${yearsSpan(R.years[0], R.years[1])}, ${tenths(h[1] / h[0])} became law${late}.` : ""}`);
-    } else if (FISCAL_MOCK && M.fn?.big && b.stage <= 2) {
+    } else if (M.fn?.big && b.stage <= 2) {
       // Before it's held: its newest fiscal note shows a cost of $20,000 or more to those funds (states/ut/fiscal.py,
-      // 2026-12-03, a mock behind ?fiscal=b). Not a prediction: in 2025 about 4 in 10 such bills were held (some passed
+      // 2026-12-03). Not a prediction: in 2025 about 4 in 10 such bills were held (some passed
       // the other house "under suspension"), so the line says what the rule allows.
       lines.push(`Its fiscal note shows a cost of $20,000 or more to the state’s general and education funds, so once it passes its own house, the other house can hold it until the session’s last days, when the final budget decisions are made${TIPI("Joint Rule 4-4-101: the other house holds a “fiscal note bill” (the House in its Rules Committee, the Senate on a table) until legislators rank these bills and the budget’s final decisions are made. By noon on the 44th day each must be passed or defeated.")}.`);
+    }
+  } else if (code === "wi") {
+    // Wisconsin (states/wi/money.py, 2026-12-03): a bill in the Joint Committee on Finance (s. 13.093(1): bills that
+    // appropriate money or change revenue go there before passing), and what became of such bills in the finished sessions;
+    // in a budget year, the rule that holds them until the budget has passed both houses (s. 16.47(2)) in the tip.
+    const x = R.sent;
+    if (b.vers.some((v) => v.committee && commKey(v.committee) === "finance" && /committee/i.test(v.statusDesc || "")) && x?.[0] >= 40) {
+      likely = true;
+      const after = x[1] >= 20 && x[2] / x[1] >= 0.9 ? ", nearly all after the budget passed" : x[1] >= 20 && x[2] / x[1] >= 0.6 ? ", most after the budget passed" : "";
+      lines.push(`Of bills sent to the Joint Committee on Finance in ${yearsSpan(R.years[0], R.years[1])}, ${tenths(x[1] / x[0])} became law${after}${TIPI("The Joint Committee on Finance, eight senators and eight representatives, writes the Legislature’s version of the two-year budget and weighs bills that spend money or change taxes. In a budget year, a bill that costs the state more than $10,000 a year can’t pass either house until the budget has passed both, unless the governor or the committee calls it an emergency (s. 16.47(2), Wis. Stats.).")}.`);
+    }
+  } else if (code === "oh") {
+    // Ohio (states/oh/money.py, 2026-12-03): a bill in the House or Senate Finance Committee (the version's status says
+    // which house), and what became of such bills in the finished General Assemblies.
+    const v = b.vers.find((v) => v.committee && commKey(v.committee) === "finance" && /committee/i.test(v.statusDesc || ""));
+    const h = v ? (/senate/i.test(v.statusDesc) ? "S" : "H") : null, x = h && R.sent?.[h];
+    if (x?.[0] >= 40) {
+      likely = true;
+      lines.push(`Of bills sent to the ${HOUSE[h]} Finance Committee in ${yearsSpan(R.years[0], R.years[1])}, ${tenths(x[1] / x[0])} became law${TIPI("Each house’s Finance Committee writes its version of the two-year budget and weighs bills that spend money. The governor’s budget bill starts in the House in February (by March 15 in a new governor’s first year); the House passes its version in April, the Senate in June, and a conference committee settles it by June 30.")}.`);
     }
   }
   if (!lines.length && !likely) return null;
@@ -3995,8 +4028,11 @@ function fundStep(b, opp, ah) {
   const C = STATE.fundCal;
   if (!C || WR.standing(b).adjourned) return null;
   const t = isoToday(), y = +t.slice(0, 4), F = DATA.moneyFacts?.budget || {};
-  // (From October, next year's budget; a state that writes one every two years: only before its year.)
-  const by = t.slice(5) >= (C.prepFrom || "10-01") ? y + 1 : y, f = F[by] || {};
+  // (From October, next year's budget; a state that writes one every two years: only before its year. Where the budget is
+  // the first business of a new two-year session, Ohio's and Wisconsin's (STATE.fundCal.sameSession), a bill is only asked
+  // about its own session's budget: the next one belongs to a new session.)
+  const early = !C.sameSession && t.slice(5) >= (C.prepFrom || "10-01");
+  const by = early ? y + 1 : y, f = F[by] || {};
   if (C.oddYears && by % 2 === 0) return null;
   // (When the governor's budget comes out, in words: a state where it differs by year, Oregon's and Nebraska's, gives a
   // function; "" says nothing about it.)
@@ -4013,7 +4049,8 @@ function fundStep(b, opp, ah) {
   if (f.final && t >= f.final) {
     return { season: "after", note: `The ${by} budget passed ${fmtDate(f.final)}.${has.includes("final") ? "" : ` ${C.afterNote || "If this bill passes, its cost would have to fit what agencies already have, or wait for the next budget."}`}`, rows: [] };
   }
-  const done = BOTH.filter((h) => f[h] && t >= f[h]);
+  // (In the order they passed it.)
+  const done = BOTH.filter((h) => f[h] && t >= f[h]).sort((a, b) => (f[a] < f[b] ? -1 : 1));
   // One budget bill that goes from house to house (Hawaii's, Nevada's: STATE.fundCal.oneBill): once the first house has
   // passed it, the other house's money committee and your legislators there.
   if (C.oneBill && done.length === 1 && C.oneBill !== "end") {
@@ -4030,10 +4067,13 @@ function fundStep(b, opp, ah) {
   ] };
   if (done.length) {
     const said = done.map((h) => `the ${HOUSE[h]} on ${fmtDate(f[h]).replace(/, \d{4}$/, "")}`);
-    const note = `${andList(said).replace(/^t/, "T")} passed ${done.length > 1 ? "their budgets" : "its budget"}. ${C.final || "The two houses settle the final budget before the session ends."}`;
+    // (One budget bill from house to house, Ohio's and Hawaii's: "The House passed the budget bill on April 9 and the
+    // Senate on June 11.")
+    const one = C.oneBill && done.length > 1 ? `The ${HOUSE[done[0]]} passed the budget bill ${said[0].replace(/^the \S+ /, "")} and ${said[1]}.` : "";
+    const note = `${one || `${andList(said).replace(/^t/, "T")} passed ${done.length > 1 ? "their budgets" : "its budget"}.`} ${C.final || "The two houses settle the final budget before the session ends."}`;
     return { season: "final", note, rows: [
-      ...chairs((h) => (has.includes(h) ? "keep the money for it in the final budget" : "include money for it in the final budget"), "leave it out of the final budget", (h) => `Leads the ${HOUSE[h]}'s side of the final budget.`),
-      { who: "reps", k: "f:reps", ask: ["urge the budget negotiators to include money for it", "urge the budget negotiators to leave it out"], role: "Represent you." },
+      ...chairs((h) => (has.includes(h) ? "keep the money for it in the final budget" : "include money for it in the final budget"), "leave it out of the final budget", C.finalRole || ((h) => `Leads the ${HOUSE[h]}'s side of the final budget.`)),
+      { who: "reps", k: "f:reps", ask: C.finalReps || ["urge the budget negotiators to include money for it", "urge the budget negotiators to leave it out"], role: "Represent you." },
     ] };
   }
   const gov = C.govDue ? C.govDue(by) : null;
@@ -4041,12 +4081,14 @@ function fundStep(b, opp, ah) {
     // (Nevada: the two money committees go through the governor's budget together: STATE.fundCal.houses.)
     const Hs = C.houses || {};
     const hn = typeof Hs.note === "function" ? Hs.note(by) : Hs.note;
+    // (Ohio: the House writes its version first; Hs.houses, the houses whose legislators and chair are asked.)
+    const only = (r) => !Hs.houses || Hs.houses.includes(r.house || r.houses?.[0]);
     return { season: "houses", note: `${has.includes("gov") || !gw ? "" : `${C.govLabel || `${EXEC.The}'s budget`} came out ${gw}. `}${hn || "Each house writes its own budget in its money committee."}`, rows: [
-      { who: "reps", k: "f:reps", ask: Hs.reps || ["put money for it in your house's budget", "keep it out of your house's budget"], role: Hs.reps ? "Represent you." : "Represent you. Each house writes its own budget." },
-      ...chairs(Hs.chair?.[0] || "include money for it in the committee's budget", Hs.chair?.[1] || "keep it out of the committee's budget", (h) => (Hs.role ? Hs.role(h) : `Chairs the ${HOUSE[h]} ${moneyComm(h)} Committee${hn ? "" : `, which writes the ${HOUSE[h]}'s budget`}.`)),
+      { who: "reps", k: "f:reps", ...(Hs.houses ? { houses: Hs.houses } : {}), ask: Hs.reps || ["put money for it in your house's budget", "keep it out of your house's budget"], role: Hs.reps ? "Represent you." : "Represent you. Each house writes its own budget." },
+      ...chairs(Hs.chair?.[0] || "include money for it in the committee's budget", Hs.chair?.[1] || "keep it out of the committee's budget", (h) => (Hs.role ? Hs.role(h) : `Chairs the ${HOUSE[h]} ${moneyComm(h)} Committee${hn ? "" : `, which writes the ${HOUSE[h]}'s budget`}.`)).filter(only),
     ] };
   }
-  if (t.slice(5) >= (C.prepFrom || "10-01") || (gov && t < gov)) {
+  if (early || (gov && t < gov)) {
     // (Texas: the budget bills come from the Legislative Budget Board, not the governor: STATE.fundCal.prep.)
     if (C.prep) return { season: "prep", ...C.prep(by) };
     return { season: "prep", note: `${EXEC.The}'s office is writing the ${by} budget now; it comes out ${gw || "before the session"}.`, rows: [
@@ -8164,18 +8206,83 @@ function whatBox(body) {
   return `<section class="whatbox"><h4 class="wb-h">What it does</h4><div class="wb-body${long ? " clamp" : ""}">${inner}</div>`
     + (long ? `<button type="button" class="linkish wb-more" aria-expanded="false">Read more</button>` : "") + `</section>`;
 }
-// The bill's official fiscal note (2026-12-03, a mock behind ?fiscal=b for the owner; notes/fiscal-notes-survey.md): who
+// The bill's official fiscal note (2026-12-03, the owner approved it after a mock; notes/fiscal-notes-survey.md): who
 // wrote it and a link, and its headline where the note states one plainly (moneyOf(b).fn from states/<st>/fiscal.py:
 // {u: address, by: the office, c: "No cost to the state" or "", v: which version, t: a tip, k: the link's words when the
 // document isn't called a fiscal note: "Cost estimate", "Staff analysis"}). Never a guess: a note
 // that gives ranges or no figure shows only the link.
-const FISCAL_MOCK = /[?&]fiscal=b\b/.test(location.search);
 function fiscalNote(b) {
-  const f = FISCAL_MOCK ? moneyOf(b)?.fn : null;
+  const f = moneyOf(b)?.fn;
   if (!f?.u) return "";
   const link = `<a href="${esc(f.u)}" target="_blank" rel="noopener" data-out="fiscal-note">${esc(f.k || "Fiscal note")} ›</a>`;
   const line = f.c ? `<p class="fn-c">${esc(f.c)}${f.v ? ` <span class="fn-v">(${esc(f.v)})</span>` : ""}${TIPI(f.t || "")}</p>` : "";
   return `<section class="whatbox fnbox"><h4 class="wb-h">What it costs</h4>${line}<p class="fn-s">${esc(f.by)} · ${link}${!f.c && f.v ? ` <span class="fn-v">(${esc(f.v)})</span>` : ""}</p></section>`;
+}
+// The law sections a bill changes (states/ny/law_refs.py, from its law code; 2026-12-03, the owner;
+// notes/statute-links.md): a fold under "What changed", each section named in words and linked to the Senate's copy of
+// the law as it reads now. The fold's line comes from the bill's shard (b.lawSecs, its 14th field: [sections, [law ids],
+// location, flags], the last two only for one section); opening it fetches the rows from a law piece ("law<k>" in the
+// page's data-parts, by the number's hash: lawsPiece()): {number: [[act, law id, location, heading, range end, flags]]};
+// acts "amd", "add", "rpl", "rpl+add", "ren"; flags "a" an article, "g" many sections ("generally"), "p" as another bill
+// would leave it. The laws' names are in the stats part (DATA.lawNames).
+const lawSecName = (law, l) => (law === "CNS" ? l.replace(/^A(\w+)S(\w+)$/, "Article $1 § $2") : `§ ${l.replace(/-([A-Z]+)/g, (m) => m.toLowerCase())}`);
+const lawName = (k) => (DATA.lawNames || {})[k] || k;
+function lawRow(r) {
+  const [act, law, l, head, to, fl = ""] = r;
+  const url = (x) => `https://www.nysenate.gov/legislation/laws/${law}${x ? `/${x}` : ""}`;
+  const tag = { add: "new section", rpl: "repealed", "rpl+add": "replaced", ren: "renumbered" }[act] || "";
+  let name, words = head ? head.charAt(0).toUpperCase() + head.slice(1) : "", link = true;
+  if (fl.includes("g")) { name = "Many sections"; words = ""; }
+  else if (fl.includes("a")) name = `Article ${l.slice(1)}`;
+  else name = to ? `${lawSecName(law, l)} to ${lawSecName(law, to).replace("§ ", "")}` : lawSecName(law, l);
+  // (A section the bill adds isn't law yet, so there's nothing to link to: unless the bill is law and the Senate has it.)
+  if (act === "add" && !head) link = false;
+  const n = link ? `<a href="${esc(url(fl.includes("g") ? "" : l))}" target="_blank" rel="noopener">${esc(name)}</a>` : esc(name);
+  return `<li><span class="lw-n">${n}</span><span class="lw-h">${esc(words)}${tag ? `<span class="lw-tag">${tag}</span>` : ""}</span></li>`;
+}
+function lawsFold(b) {
+  const v = b.lawSecs;
+  if (!v?.[0]) return "";
+  const [secs, laws, l0, f1 = ""] = v;
+  const hint = laws.length === 1
+    ? (secs > 1 ? `${lawName(laws[0])}, ${secs} sections` : f1.includes("g") ? `${lawName(laws[0])}, many sections`
+      : f1.includes("a") ? `${lawName(laws[0])}, article ${l0.slice(1)}` : `${lawName(laws[0])} ${lawSecName(laws[0], l0)}`)
+    : laws.length === 2 ? `${lawName(laws[0])} and ${lawName(laws[1])}` : `${lawName(laws[0])} and ${laws.length - 1} other laws`;
+  return `<details class="pfold lawsfold" data-idx="${b.idx}"><summary><span class="pfn">Laws it changes</span>`
+    + `<span class="pfh"> · ${esc(hint)}</span></summary><div class="pfb lawsec">${LOADING_HTML}</div></details>`;
+}
+function lawsBody(L) {
+  const by = new Map();
+  for (const r of L) { if (!by.has(r[1])) by.set(r[1], []); by.get(r[1]).push(r); }
+  const secs = L.length, SHOW = secs <= 10 ? secs : 8;  // (Up to ten lines show whole; more: eight and "Show all".)
+  let body = "", shown = 0;
+  const rest = [];
+  for (const [k, rs] of by) {
+    const rows = rs.map(lawRow);
+    if (shown >= SHOW) { rest.push(`<h5>${esc(lawName(k))}</h5><ul>${rows.join("")}</ul>`); continue; }
+    const now = rows.slice(0, SHOW - shown), later = rows.slice(SHOW - shown);
+    body += `<h5>${esc(lawName(k))}</h5><ul>${now.join("")}</ul>`;
+    if (later.length) rest.push(`<h5>${esc(lawName(k))}, continued</h5><ul>${later.join("")}</ul>`);
+    shown += now.length;
+  }
+  if (rest.length) body += `<details class="lw-more"><summary>Show all ${secs}</summary>${rest.join("")}</details>`;
+  const prop = L.some((r) => (r[5] || "").includes("p"));
+  return body + `<p class="lw-foot">${prop ? "As the bill it amends would leave them. " : ""}Links open the Senate's copy of each law as it reads now.</p>`;
+}
+const LAWS_GETTING = {};
+function lawsPiece(num) {
+  const ks = Object.keys(SPLIT?.hashes || {}).filter((k) => /^law\d+$/.test(k));
+  if (!ks.length) return Promise.resolve(null);
+  const k = `law${BillFacts.hash(num) % ks.length}`;
+  return (LAWS_GETTING[k] ||= getJson(() => partUrl(k, SPLIT.hashes[k]), "high").catch((e) => { delete LAWS_GETTING[k]; throw e; }));
+}
+function lawsFill(d, b) {
+  const box = d.querySelector(".pfb"), num = b.nums[0];
+  lawsPiece(num).then((p) => {
+    const L = p?.[num];
+    box.innerHTML = L?.length ? lawsBody(L) : `<p class="muted dload">Not available just now.</p>`;
+    countUse("laws/opened");
+  }).catch(() => { box.innerHTML = DETAILS_ERROR; d.dataset.got = ""; });
 }
 // What changed since a bill was introduced (states/ny/version_diffs.py, 2026-12-02, the owner's design): the bill's
 // line per print (vdOf(b): {n, f, b, p: [[letter, day, line, rewrote]]}, in its shard) makes the fold's line; opening it
@@ -8335,6 +8442,7 @@ function fillDetail(el) {
     ${fin ? pfold(b.stage === 5 ? "Bills that became law inside it" : "Bills now part of it", fin.hint, fin.html) : ""}
     ${pfold("History", histHint(hist), hist + `<div class="allacts"><h5 class="aa-h">Every action</h5><div class="versions">${b.vers.map((v) => verBlock(v, b).replace('<details class="acts">', '<details class="acts" open>')).join("")}</div></div>`)}
     ${vdiffFold(b)}
+    ${lawsFold(b)}
     ${pfold("Who sponsors it", sponsHint(b), spons + panelTags(b, folded))}
     ${chapterAmendment(b)}
     ${signingMemo(b)}${vetoMemo(b)}
@@ -8676,6 +8784,14 @@ function wire() {
     d.dataset.got = "1";
     const b = BILLS[+d.dataset.idx];
     if (b) vdiffFill(d, b);
+  }, true);
+  // "Laws it changes": its rows (a law piece) fetched the first time the fold opens.
+  document.addEventListener("toggle", (e) => {
+    const d = e.target;
+    if (!d.open || !d.matches?.("details.lawsfold") || d.dataset.got) return;
+    d.dataset.got = "1";
+    const b = BILLS[+d.dataset.idx];
+    if (b) lawsFill(d, b);
   }, true);
   document.addEventListener("click", (e) => {
     const more = e.target.closest(".vdiff .vd-more");
@@ -9669,7 +9785,7 @@ function mergeShard(p, only) {
   const T = p.strings;
   // (Bills are found by index, or by number when the shard comes from a newer build than the list.)
   const find = (j, num) => (BILLS[j]?.nums[0] === num ? BILLS[j] : BILLS.find((x) => x.nums[0] === num));
-  for (const [j, num, title, acts, summary, hist, votes, similar, veto, cos, more, money, vdiff] of p.b) {
+  for (const [j, num, title, acts, summary, hist, votes, similar, veto, cos, more, money, vdiff, lawSecs] of p.b) {
     if (only && !only.has(baseNum(num))) continue;
     const b = find(j, num);
     if (!b || (only && b.full)) continue;
@@ -9683,6 +9799,7 @@ function mergeShard(p, only) {
     setCos(b, cos, T);
     b.money = money || null;  // (its budget matches: moneyOf())
     b.vdiff = vdiff || null;  // (what its amendments changed: vdOf())
+    b.lawSecs = lawSecs || null;  // (the line of the law sections it changes: lawsFold())
     b._hay = null; b.full = true;
   }
   // The similar bills they name: titles, and histories where the panel's word for how far one got reads it (endedOf()).

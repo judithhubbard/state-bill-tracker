@@ -148,7 +148,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   the other recounts were done by November 24), Senate 15 D, 9 R (NHPR, AP: 15-9). `contacts.py`'s `sitting()` (on GitHub)
   writes contacts_2027.json from it while the 2027 legislators file still lists the last court (`next_court()` returns
   None): returning members keep their letter in the district and the last contacts' PersonID, email, phone and page
-  (seated.merge(); matched by the same name, else the same last name and first initial, not the last name alone, since
-  Hillsborough 1 had both Tom and Tim Mannion and Cheshire 8's Lucius Parshall is followed by Christine Parshall); 211
+  (seated.merge() and its same_member(): the same name, else the same last name with given names that agree, not the
+  last name alone, since Hillsborough 1 had both Tom and Tim Mannion and Cheshire 8's Lucius Parshall is followed by
+  Christine Parshall; since 2026-12-03 merge() itself checks this, so NH's own workaround was removed); 211
   new members (203 House, 8 Senate) have a name, seat and party only; the leaders are LEADERS_NEXT's (Simpson, Perkins
   Kwoka). `next_court()` takes over by itself once the General Court's file lists the new members.

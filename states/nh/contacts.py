@@ -164,13 +164,11 @@ def sitting(year):
         return [m["name"]] + [m[k] for k in ("wikipedia", "houseRecord", "citizensCount") if m.get(k)]
 
     def same(old, m, exact):
-        # The same name, else (a second pass) the same last name and first initial ("Mike Bordes", "Michael Bordes"):
-        # not merely the same last name, as Hillsborough 1 had Tom and Tim Mannion and Cheshire 8's Lucius Parshall
-        # was followed by Christine Parshall.
-        return any(name_key(old) == name_key(n) if exact else
-                   seated.same_person(old, n) and name_key(old)[:1] == name_key(n)[:1] for n in names(m))
+        # The same name, else (a second pass) the same person by seated.same_member() ("Mike Bordes", "Michael Bordes";
+        # not Hillsborough 1's Tom and Tim Mannion), under any of the sources' spellings.
+        return any(name_key(old) == name_key(n) if exact else seated.same_member(old, n) for n in names(m))
 
-    seats, kept = {}, set()
+    seats = {}
     for code, d in results["seats"].items():
         old = {sid: p for sid, p in before.items() if re.fullmatch(rf"H:{code}[a-z]", sid)}
         free = [f"H:{code}{chr(97 + i)}" for i in range(d["seats"])]
@@ -182,22 +180,18 @@ def sitting(year):
                     free.remove(hit)
                     old.pop(hit)
                     place.remove(m)
-                    kept.add(hit)
                     seats[hit] = {"name": before[hit]["name"], "party": m["party"]}  # (the spelling merge() ties to)
         for m in place:
             seats[free.pop(0)] = {"name": m["name"], "party": m["party"]}
     for sid, m in results["senate"].items():
         old = before.get(sid)
         if old and (same(old["name"], m, True) or same(old["name"], m, False)):
-            kept.add(sid)
             seats[sid] = {"name": old["name"], "party": m["party"]}
         else:
             seats[sid] = {"name": m["name"], "party": m["party"]}
     if len(seats) < 420:
         raise SystemExit(f"{year}: only {len(seats)} members from the election results; kept the last contacts")
-    # An outgoing member's seat is given to merge() under another key, so a newcomer in it isn't taken for them (merge()
-    # ties a seat by last name alone), while a member who moved seats or houses is still found by name.
-    people = seated.merge(seats, {(sid if sid in kept else "was " + sid): p for sid, p in before.items()})
+    people = seated.merge(seats, before)
     for (h, name), role in P.POSITIONS.items():
         hit = next((p for sid, p in people.items() if sid[0] == h and p["key"] == name_key(name)), None)
         if hit:

@@ -344,6 +344,16 @@ degree. The strongest, most datable forms:
   General Appropriations Act's Article IX contingency sections fund named bills "due to enactment of" them (Sec. 18.36 of
   the 2025 act, from search excerpts; the text wasn't reachable from here). Measured: bills sent to House Appropriations
   (26 of 189 laws, 2021-25) and Senate Finance (170 of 561), nearly all passed in May. Built: states/tx/money.py.
+- **Wisconsin (checked 2026-12-03, Wis. Stats. and LFB Informational Paper 80, 2025):** bills that appropriate money or
+  change revenue go to the Joint Committee on Finance before passing (s. 13.093(1)); in a budget year none costing over
+  $10,000 a year may pass either house until the budget has passed both, except emergency bills (s. 16.47(2)). The
+  governor's budget is due the last Tuesday in January unless extended (s. 16.45; 19 of the last 20 were). Joint Finance's
+  first vote in 2023 struck all 143 non-fiscal policy items from the governor's budget. Measured: 55 of 76 bills sent to
+  Joint Finance in 2023-24 became law, 51 after the budget (81, 54, 49 in 2025-26). Built: states/wi/money.py.
+- **Ohio (checked 2026-12-03, LSC's Guidebook, Chapter 8):** the governor's budget within four weeks of the General
+  Assembly's organization, or by March 15 in a new governor's first year (2027); House Finance, the House (April), Senate
+  Finance, the Senate (June), a conference committee by June 30. Measured: bills sent to House Finance 15 of 100 became law
+  (2021-24), Senate Finance 16 of 49. Built: states/oh/money.py.
 - **Hawaii, Nevada, New Mexico, Colorado, Montana, West Virginia, Delaware** have money-committee referral or
   deadline exemptions (K).
 - *Who:* the money committee chair and the leaders.
@@ -388,8 +398,8 @@ Rows marked (K) rely on general knowledge, not checked against a source for thes
 | CA | B+C | Trailer bills | G (Jan), May Revision, F (June 15), T | No (K) | Yes; digests | Suspense: exact. Trailers: subject only |
 | MN | D | Heavy (omnibus) | G, H, S, conference | **Yes** (summaries) | Yes, marked; folded.py | Good, already done |
 | US | E | Riders, reconciliation | President, House/Senate bills, final | Partly (related-bills links) | Yes; CRS sections | Good for "incorporated"; subject otherwise |
-| WI | A | Heavy | G (Feb, odd years), JFC, F | No (K) | Generic marker (K) | Subject only; LFB papers itemize |
-| OH | A | Heavy | G, H, S, conference | No (K) | Marked (`oh`) | Subject; LSC comparison doc itemizes (K) |
+| WI | A | Heavy (143 non-fiscal policy items in the governor's 2023 budget, all struck by Joint Finance) | G (Feb, odd years; s. 16.45), JFC, each house, F | No | Generic marker (K) | Subject only; LFB papers itemize. Money step built 2026-12-03 (states/wi/money.py) |
+| OH | A | Heavy | G (Feb; March 15 for a new governor), H, S, conference (LSC Guidebook ch. 8) | No (K) | Marked (`oh`) | Subject; LSC comparison doc itemizes. Money step built 2026-12-03 (states/oh/money.py) |
 | NC | A | Heavy | G, H, S, conference | No (K) | Generic (K) | Subject |
 | MA | A | Outside sections | G (H.1), House, Senate, conference | No (K) | Generic (K) | Subject; outside sections numbered |
 | CT | A | Implementers | G, Approps/Finance, F | No (K) | Generic (K) | Subject |

@@ -391,3 +391,13 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   refusing since 2026-12-02) and contacts.py never wrote Alabama's newly seated members; New Jersey's line skipped
   Virginia's download the same way whenever New Jersey's failed. Write `x=0; a.py || x=$?; b.py && exit $x`.
   test/check.sh fails on the old form in .github/states.json and the workflows.
+
+- **A section a bill adds reuses a number (New York, 2026-12-03).** A bill's law code says "Add §837-y, Exec L", but the
+  Senate's copy of the Executive Law already has a § 837-y (the Office of Gun Violence Prevention, from another law; A5736's
+  is on police officers fired for misconduct): drafters pick the next free number when they write a bill, and whichever
+  passes first takes it (the other is renumbered when it passes). In 2025-26, 1,519 of the 9,754 sections unsigned bills
+  add (15.6%) had a number already taken. Looking the number up would show the other section's heading and link. Rule
+  (states/ny/law_refs.py's `compact()`): a section a bill adds gets no heading or link unless the bill is law.
+  test/data_check.py FAILs on an added section of a bill not yet law shown with a heading, and LOOKs at how many reuse a
+  number, how many law codes read whole (FAIL under 80%) and how many amended sections have a heading (FAIL under 95%
+  once the headings are downloaded).

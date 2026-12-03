@@ -55,7 +55,10 @@ def build(session):
         name = re.sub(r"^(?:Assembly|Senate) Committee on\s+", "", c.get("name") or "")
         ms = c.get("members") or []
         names = sorted({by_id[str(x.get("id"))] for x in ms if str(x.get("id")) in by_id})
-        chair = next((by_id.get(str(x.get("id"))) for x in ms if x.get("role") == "Chair"), None)
+        # (A joint committee's own listing in each house names that house's member "Co-Chair": the Assembly's Committee on
+        # Finance, Rep. Born; 2026-12-03, the money step's asks to each house's co-chair of Joint Finance.)
+        chair = next((by_id.get(str(x.get("id"))) for x in ms if x.get("role") == "Chair"), None) \
+            or next((by_id.get(str(x.get("id"))) for x in ms if x.get("role") == "Co-Chair"), None)
         comms[h][committee_key(name)] = {"name": name, "chair": chair, "meets": None, "members": names}
     leaders = {}
     for h, (name, role, _) in P.LEADERS.items():

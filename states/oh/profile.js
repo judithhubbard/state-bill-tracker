@@ -161,4 +161,29 @@ const STATE = {
   commNotes: {},
   moneyCommittees: { S: "Finance", H: "Finance" },
   secondCommittee: "Bills that spend money often go on to the Finance Committee; a committee can also send a bill to the Rules and Reference Committee, which schedules floor votes.",
+  // The money step's funding asks for a bill in a Finance Committee (tracker.html's fundStep(), 2026-12-03; states/oh/money.py,
+  // states/oh/NOTES.md "The money step"): one operating budget every two years, the first business of a new General
+  // Assembly. The governor presents it "within four weeks after its organization early in January of every odd-numbered
+  // year", or "as late as March 15" when a new governor takes office (LSC, A Guidebook for Ohio Legislators, Chapter 8); it's
+  // introduced in the House (HB 96, February 11, 2025), heard by House Finance, passed by the House (April), then the
+  // Senate (June), and settled by a conference committee by June 30 (DATA.moneyFacts.budget, from the bill's history).
+  fundCal: {
+    sameSession: true,
+    oddYears: true,
+    oneBill: true,
+    govDue: (y) => DATA.moneyFacts?.budget?.[y]?.gov || `${y}-12-31`,
+    govWhen: (y) => { const d = DATA.moneyFacts?.budget?.[y]?.gov; return d ? fmtDate(d).replace(/, \d{4}$/, "") : ""; },
+    govLabel: "The governor's budget bill",
+    prep: (y) => ({ note: `The governor's ${y} budget is due within four weeks after the General Assembly convenes in January, or by March 15 in a new governor's first year.`, rows: [
+      { who: "gov", k: "f:gov", ask: ["include it in the governor's budget", "keep it out of the governor's budget"], role: "Writes the budget the General Assembly starts from." },
+    ] }),
+    houses: {
+      note: "The House Finance Committee holds hearings on it and writes the House's version; the House passes it in April, then the Senate takes it up.",
+      houses: ["H"],
+      reps: ["urge the House to include money for it in its budget", "urge the House to leave it out of its budget"],
+      chair: ["include money for it in the House's budget", "leave it out of the House's budget"],
+      role: () => "Chairs the House Finance Committee, which writes the House's budget.",
+    },
+    final: "A conference committee of the two houses settles the final budget by June 30, when the fiscal year ends.",
+  },
 };

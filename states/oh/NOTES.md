@@ -136,3 +136,26 @@ Assembly that needed it).
     Election Law"; HB 447 / SB 292 of 2025, caps on civil damages). Laws joined with a dead companion: HB 161 / SB 127 of
     2023 (spousal exceptions to sex offenses), SB 1 / HB 6 of 2025 (Advance Ohio Higher Education Act), SB 100 / HB 99,
     SB 155 / HB 287 of 2025. None both became law or both vetoed.
+- **The money step (2026-12-03, the owner's order of 2026-12-01: budget calendars for Wisconsin and Ohio by early
+  February; states/oh/money.py, tracker.html's moneyAhead() and fundStep()):** the rules from the Legislative Service
+  Commission's "A Guidebook for Ohio Legislators" (2025), Chapter 8, "The Ohio Budget Process" (lsc.ohio.gov; codes.ohio.gov's
+  robots.txt bars every robot, so R.C. 107.03 itself wasn't read): "The Governor must present the executive budget
+  proposal to the General Assembly within four weeks after its organization early in January of every odd-numbered year.
+  However, in years in which a new Governor takes office, the main operating budget may be presented as late as March
+  15." The bills are introduced in the House; House Finance and its subcommittees hear the main operating bill and report
+  a substitute; Senate Finance "ordinarily begins its hearings ... while the bill is still in the House Committee"; the
+  House rarely agrees to the Senate's changes, so a conference committee settles it; the governor signs it with
+  line-item vetoes; the fiscal year starts July 1. From the main operating bill's history (money.py's `budget()`): HB 110
+  (2021) introduced Feb 16, House Apr 21, Senate June 9, conference report June 28; HB 33 (2023) Feb 16, Apr 26, June 15,
+  June 30-July 1; HB 96 (2025) Feb 11, Apr 9, June 11, June 25. (2021's history dates the signing a day before the
+  agreements: the earlier day is kept.) What the records show, measured on the finished General Assemblies: bills sent to
+  each house's Finance Committee (the budget bills left out; Ohio's histories don't name a referral's house, so it's the
+  bill's own house until it passes there): 2021-22 House 54 sent, 10 laws; Senate 29, 11; 2023-24 House 46, 5; Senate 20,
+  5 (in all House 100, 15; Senate 49, 16; of the laws 9 and 11 passed after that year's budget: too few to say "most").
+  The line, for a bill in a Finance Committee (the version's status names the house): "Of bills sent to the House Finance
+  Committee in 2021–24, 2 in 10 became law", with the budget's calendar in its tip. Asks (`STATE.fundCal`, odd years,
+  this session's budget only): the governor until the budget bill is introduced (due within four weeks of the session's
+  start, or by March 15 in a new governor's first year, as in 2027), then your representative and the House Finance chair
+  (`houses.houses`), then once the House has passed it the Senate Finance chair and your senator (`oneBill`), then the
+  conference (both chairs, your legislators) until it passes. Not measured: policy from standalone bills put into the
+  budget bill (it names no bills; LSC's comparison document itemizes each version's provisions).
