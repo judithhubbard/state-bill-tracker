@@ -155,6 +155,11 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   phone. The House's roster (h_roster.pdf, a scan of July 2026) gives the six emails and three work phones; they're in
   contacts.py's `ROSTER_FILL` (read by eye, used only while the member file is empty). The other 19 list only a room there
   ("400 F"), no phone: 151 of 170 members have a phone. Check the table against a new roster after an election.
+  **The 19 (2026-12-02, the contacts audit):** the Legislature's contact page (legislature.ms.gov/contact/) gives one
+  number for reaching senators and representatives during the session, the Capitol switchboard, (601) 359-3770.
+  contacts.py gives it to members with no number of their own, labelled "Capitol (switchboard, during session)"
+  (`SWITCHBOARD`); the audit counts it as a shared line, not their own. Before: 19 with no phone; after: 0 (57 with only
+  a shared line).
 - **Identical bills as one record (2026-11-30, the owner: state by state, 49 of 50 read right):** `twins()` in convert.py
   (states/twins.py's same_words(), then choose() and merged()) pairs one House and one Senate measure of the year, of one
   kind, whose long titles ("AN ACT TO AMEND SECTION 45-6-17, MISSISSIPPI CODE OF 1972, TO ...": every section and what it
