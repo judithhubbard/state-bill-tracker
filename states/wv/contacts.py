@@ -134,6 +134,92 @@ def main(session):
           f"leaders {sorted(out['leaders'])}")
 
 
+ELECTED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "elected_{}.json")
+RESULTS_SOURCE = ("the November 2026 results (Wikipedia and WV MetroNews; states/wv/elected.py) and the Senate's "
+                  "holdover members from the rosters")
+
+
+def elected(year):
+    """The November election's winners (states/wv/elected.py writes elected_2026.json), {} when there's no file."""
+    try:
+        return json.load(open(ELECTED.format(year), encoding="utf-8"))["seats"]
+    except (OSError, ValueError, KeyError):
+        return {}
+
+
+def stale(results):
+    """Whether the rosters (members.json) still list the members before the election: fewer than 9 in 10 of the elected
+    House seats held by someone of the same name."""
+    from states import seated
+    roster = {m["seat"]: m["name"] for m in C.members() if m["house"] == "H"}
+    house = {sid: r for sid, r in results.items() if sid[0] == "H"}
+    return sum(1 for sid, r in house.items() if seated.same_person(roster.get(sid, ""), r["name"])) < 0.9 * len(house)
+
+
+def sitting(session, results):
+    """The members elected in November (in office from December 1: balance.py's TAKE_OFFICE_EARLY) while the rosters
+    still list the last Legislature's: elected_<year>.json's 100 delegates and 19 senators, and each Senate district's
+    other senator (whose seat wasn't up) from today's roster. A district's two senators are lettered by surname, as
+    convert.members() does. Returning members keep the roster's name, page key, email, phone, office and counties
+    (seated.merge()); new members have a name, seat and party only. Written as contacts_<session>.json, which
+    build_data.py's seated() makes the members in office."""
+    from states import seated
+    before = build(max(C.sessions()))["people"]
+    seats = {sid: {"name": r["name"], "party": r["party"]} for sid, r in results.items() if sid[0] == "H"}
+    for d in range(1, 18):
+        here = {sid: p for sid, p in before.items() if re.fullmatch(rf"S:{d}[a-c]", sid)}
+        won = [r for sid, r in results.items() if re.fullmatch(rf"S:{d}(?:sp)?", sid)]
+        kept = [p for p in here.values() if not any(seated.same_person(p["name"], r.get("was") or "") for r in won)]
+        both = won + kept
+        if len(both) != 2:
+            raise SystemExit(f"Senate District {d}: {[x['name'] for x in both]}; kept the last contacts")
+        for i, x in enumerate(sorted(both, key=lambda x: seated.last_word(x["name"]))):
+            seats[f"S:{d}{'ab'[i]}"] = {"name": x["name"], "party": x.get("party")}
+    people = seated.merge(seats, before)
+    for sid, p in people.items():
+        # A delegate elected to the Senate (John Williams, S:13 in 2026) keeps his name, but not the House's page, email,
+        # phone and office, or the House roll calls' name for him.
+        old = next((b for k, b in before.items() if b["key"] == p["key"]), None)
+        if old and next(k for k, b in before.items() if b is old)[0] != sid[0]:
+            p.update({"id": None, "email": None, "phone": None, "phones": [], "office": None, "url": None,
+                      "places": "", "dataName": p["name"]})
+    leaders = {}
+    for h, (name, role, _) in P.LEADERS.items():
+        hit = next((x for sid, x in people.items() if sid[0] == h and x["key"] == name_key(name)), None)
+        if hit:
+            hit["position"] = role
+            leaders[h] = {"name": hit["name"], "role": role}
+    return seated.write(os.path.join(P.DATA, f"contacts_{session}.json"), session, people, P.TIMEZONE, leaders,
+                        RESULTS_SOURCE)
+
+
+def seat_elected():
+    """A Legislature elected in November sits from December 1, before its session has bills here: while the rosters
+    still list the last one's members (stale()), its contacts file comes from the results (sitting()). Once they list
+    the new members, every year's contacts are today's members again, and a contacts file written from the results
+    (for a session with no bills yet) is removed, so the current year's file names who's in office."""
+    import balance
+    from datetime import date
+    for year in range(2026, date.today().year + 1, 2):
+        session = year + 1
+        results = elected(year)
+        path = os.path.join(P.DATA, f"contacts_{session}.json")
+        if not results or balance.in_office_from("wv", session) > date.today():
+            continue
+        if stale(results):
+            sitting(session, results)
+        elif session not in C.sessions() and os.path.exists(path):
+            try:
+                ours = json.load(open(path, encoding="utf-8")).get("source") == RESULTS_SOURCE
+            except (OSError, ValueError):
+                ours = False
+            if ours:
+                os.remove(path)
+                print(f"{path}: removed (the rosters list the new members)")
+
+
 if __name__ == "__main__":
     for s in ([int(sys.argv[1])] if len(sys.argv) > 1 else C.sessions()):
         main(s)
+    if len(sys.argv) == 1:
+        seat_elected()

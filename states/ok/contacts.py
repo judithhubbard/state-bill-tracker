@@ -211,13 +211,34 @@ def RULES_SESSIONS():
     return [s for s in RULES.session_folders() if s <= datetime.now().year]
 
 
+ELECTED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "elected_{}.json")
+
+
+def elected(session):
+    """The senators elected in the November before a Legislature's first year (states/ok/elected.py writes
+    elected_2026.json: the even-numbered seats and District 17's unexpired term), {} when there's no file."""
+    try:
+        return json.load(open(ELECTED.format(session - 1), encoding="utf-8"))["seats"]
+    except (OSError, ValueError, KeyError):
+        return {}
+
+
+def stale(senate, results):
+    """Whether build()'s senators (Open States') still lack those elected: fewer than 9 in 10 of the elected seats held
+    by the same person. Once Open States lists the 61st's senators, its own list (with their emails) is used again."""
+    from states import seated
+    same = sum(1 for sid, r in results.items() if seated.same_person((senate.get(sid) or {}).get("name", ""), r["name"]))
+    return same < 0.9 * len(results)
+
+
 def sitting(session):
     """The 61st Legislature's members, in office since November 18, 2026 (balance.py's TAKE_OFFICE_EARLY), while Open
     States and LegiScan still list the 60th's: the House from okhouse.gov (house_members()); the Senate from build()'s
     usual sources, since oksenate.gov turns automated readers away (a firewall challenge) and the State Election Board's
-    results site answers 403: half the Senate holds over and the rest mostly re-elected, but a new senator isn't shown
-    until Open States lists them. Returning members keep the last contacts' ids, names as the bills spell them and
-    phones (seated.merge())."""
+    results site answers 403; while Open States still names the 60th's senators (stale()), the seats elected in 2026
+    come from elected_<year>.json (Wikipedia and NonDoc, read once by hand: states/ok/elected.py) and the holdover
+    senators from build(). Returning members keep the last contacts' ids, names as the bills spell them and phones
+    (seated.merge()); a new senator has a name, district and party only until Open States lists them."""
     from states import seated
     house = house_members()
     if not house:
@@ -228,13 +249,28 @@ def sitting(session):
     except Exception:
         before = {}
     people = {sid: p for sid, p in out["people"].items() if sid[0] == "S"}
+    results = elected(session)
+    if results and stale(people, results):
+        # The senators elected in 2026 (elected_<year>.json, read by hand: states/ok/elected.py) while Open States still
+        # lists the 60th's; the holdover (odd-numbered) senators as build() has them.
+        seats = {sid: {"name": r["name"], "party": r["party"]} for sid, r in results.items()}
+        for sid, p in people.items():
+            seats.setdefault(sid, {"name": p["name"], "party": p.get("party")})
+        people = seated.merge(seats, {k: v for k, v in {**before, **people}.items() if k[0] == "S"})
+        for h, (name, role, _) in P.LEADERS.items():
+            hit = next((x for sid, x in people.items() if sid[0] == h and x["key"] == name_key(name)), None)
+            if hit:
+                hit["position"] = role
     people.update(seated.merge(house, {k: v for k, v in {**before, **out["people"]}.items() if k[0] == "H"}))
     leaders = dict((h, v) for h, v in out["leaders"].items() if h == "S")
     for sid, p in people.items():
         if sid[0] == "H" and p.get("position") == "Speaker of the House":
             leaders["H"] = {"name": p["name"], "role": "Speaker of the House"}
+    senate = "Open States and LegiScan (Senate)"
+    if results and stale({sid: p for sid, p in out["people"].items() if sid[0] == "S"}, results):
+        senate = "the 2026 Senate results (Wikipedia and NonDoc; states/ok/elected.py) and Open States (holdover senators)"
     return seated.write(os.path.join(P.DATA, f"contacts_{session}.json"), session, people, P.TIMEZONE, leaders,
-                        "okhouse.gov's Representatives (House); Open States and LegiScan (Senate)")
+                        f"okhouse.gov's Representatives (House); {senate}")
 
 
 def main(session):

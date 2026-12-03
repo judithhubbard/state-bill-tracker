@@ -127,3 +127,28 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   sitting court only); build_data.py's `seated()` then makes them the current members on the 2026 page. On 2026-12-02 the
   2027 file still listed the 2025-26 court's 406 members (House 212 R, 169 D), so nothing is written yet; it switches by
   itself when the General Court updates the file.
+  **Seated from the results (2026-12-02, later):** the Secretary of State's results can't be read (www.sos.nh.gov answers
+  403, Akamai "Access Denied", even for robots.txt), and Members.txt (read 2026-12-02) still lists the 2025-26 members.
+  `states/nh/elected.py` (run once by hand, not on GitHub) reads: for the House, the General Court's own House Record
+  No. 1 of the 2027 session (gc.nh.gov/house/calendars_journals/calendars/2027/HC 1.pdf, November 25: "House of
+  Representatives by County, as of 11/24/2026 (unofficial)", every district's members-elect with party and town, and each
+  county's D/R totals; read at robots.txt's 11-second crawl delay) beside Wikipedia's "2026 New Hampshire House of
+  Representatives election" ("Summary of results by district"); for the Senate, Wikipedia's "2026 New Hampshire Senate
+  election" (each district's general-election table) beside Citizens Count's district pages
+  (citizenscount.org/nh/district/nh-senate-district-NN, "Elected Officials"; robots.txt allows them). It writes
+  `elected_2026.json`: every House district's seat count and members (county code x 100 + district, as the site's seat
+  ids) and the 24 senators. The House Record and Wikipedia agree on all 400 House members but five, each settled by
+  Citizens Count's district page and kept in elected.py's AGREED: Coos 7 Corinne Cascadden (Wikipedia's table says
+  Republican; the House Record, Citizens Count and Wikipedia's own 293 total say Democrat); Cheshire 18 "Rory Sherman"
+  (Wikipedia) / "Rory Lovett" (the House Record) is Citizens Count's "Rory Lovett Sherman" (the House's spelling used);
+  Strafford 19 "McIssac" in the House Record's roster, "McIsaac" in its seating list, Wikipedia and Citizens Count;
+  Coos 3 "Michael Ouellett" (House Record) is the sitting Mike Ouellet; Merrimack 25 "Thibualt" is Wikipedia's typo.
+  Wikipedia's Senate District 19 table repeats District 17's (Howard Pearl); its text and Citizens Count give Regina
+  Birdsell. Totals: House 293 D, 106 R, 1 I (the House Record's county totals and Wikipedia's infobox; Hillsborough 16 and
+  the other recounts were done by November 24), Senate 15 D, 9 R (NHPR, AP: 15-9). `contacts.py`'s `sitting()` (on GitHub)
+  writes contacts_2027.json from it while the 2027 legislators file still lists the last court (`next_court()` returns
+  None): returning members keep their letter in the district and the last contacts' PersonID, email, phone and page
+  (seated.merge(); matched by the same name, else the same last name and first initial, not the last name alone, since
+  Hillsborough 1 had both Tom and Tim Mannion and Cheshire 8's Lucius Parshall is followed by Christine Parshall); 211
+  new members (203 House, 8 Senate) have a name, seat and party only; the leaders are LEADERS_NEXT's (Simpson, Perkins
+  Kwoka). `next_court()` takes over by itself once the General Court's file lists the new members.

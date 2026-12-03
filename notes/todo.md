@@ -44,16 +44,28 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     email, phones for the 17 new members).
   - Maine: Senate Districts 21 and 30 are left out until a page names Shanna Cox and Sophie Warren (on the email list).
   - Hawaii: Brenton Awa (S:23) shows as Republican (he left the party Nov 6; no official list read gives party).
-  - Oklahoma's Senate: still Open States' (oksenate.gov firewall, results.okelections.us 403): check weekly whether
-    Open States has switched, or ask the Senate or the Election Board for access.
+  - Oklahoma's Senate: seated 2026-12-02 from the results read once by hand (states/ok/elected.py: Wikipedia and
+    NonDoc, every seat in both; 40-8). The 7 new senators (Wood, Herring, Painter, Winegeart, Erwin, Forst, Vernon) have
+    no email, phone or page until Open States lists them (contacts.py switches back by itself, `stale()`): check weekly.
   - Tennessee (Nov 3): seated 2026-12-02 from the November results read once by hand (states/tn/elected.py:
     Wikipedia and Tennessee Firefly, Shelby County's write-in report for House 93; 27-6 / 69-30). The 22 new members
     have no email, phone or page until Open States or LegiScan's 2027 people list them (contacts.py switches back by
     itself, `stale()`). Check the live party line and a new member's page after the next run. Senate leader: McNally
     left the Senate on Nov 3 (LEADERS still names him; Jack Johnson from Jan 12, LEADERS_NEXT).
   - Alabama: new members have no email or phone until the alaleg.gov access request is answered.
-  - West Virginia and New Hampshire switch by themselves when their rosters / legislators file list the new members
-    (WV read daily now); California on December 7 when the houses' sites do: confirm each.
+  - West Virginia (Dec 1): seated 2026-12-02 from the November results read once by hand (states/wv/elected.py:
+    Wikipedia and WV MetroNews's returns; 30-4 / 79-21; House 69 Hamrick (R), where Wikipedia's table ticks the
+    Democrat). The 43 new members have no email, phone or page until the rosters (read daily) list them; contacts.py
+    then removes the results file by itself (`seat_elected()`). Check the live party line after the next run.
+  - New Hampshire (Dec 2): seated 2026-12-02 from the November results (states/nh/elected.py: the House Record's
+    members-elect and Wikipedia; Wikipedia and Citizens Count for the Senate; 15-9 / 293-106-1). The 211 new members
+    have no email, phone or page until the General Court's 2027 legislators file and Members.txt list them
+    (contacts.py switches back by itself, next_court()). Check the live party line and a new member's page after the
+    next run.
+  - California on December 7 when the houses' sites do: confirm.
+  - states/seated.py's merge() ties a seat's newcomer to the outgoing member by last name alone (New Hampshire's
+    Cheshire 8: Christine Parshall after Lucius Parshall); NH's sitting() works around it. Checked OK, WV and TN's
+    results: every same-last-name match there is the same person (nicknames). Worth tightening merge() itself.
 
 ### Can be done now (ranked by value: people affected, then how soon sessions need it)
 1. **Congress: the Senate Democrats' leader.** Done 2026-12-02 (Schumer from 2027-01-03, LEADERS_NEXT).

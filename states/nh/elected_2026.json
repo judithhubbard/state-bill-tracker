@@ -1,0 +1,3155 @@
+{
+ "_about": "Winners of New Hampshire's 400 House seats (by district: county code x 100 + district) and 24 Senate seats, November 3, 2026 (states/nh/elected.py): the House from the General Court's House Record No. 1 of 2027 (members-elect as of November 24, after the recounts) and Wikipedia's results table, which agree on every district; the Senate from Wikipedia and Citizens Count. AGREED in elected.py lists the seats a third source settled.",
+ "sources": [
+  "https://gc.nh.gov/house/calendars_journals/calendars/2027/HC%201.pdf",
+  "https://en.wikipedia.org/wiki/2026_New_Hampshire_House_of_Representatives_election",
+  "https://en.wikipedia.org/wiki/2026_New_Hampshire_Senate_election",
+  "https://www.citizenscount.org/nh/district/nh-senate-district-NN"
+ ],
+ "read": "2026-12-02",
+ "seats": {
+  "101": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Amber Schaefer",
+     "party": "Democratic",
+     "wikipedia": "Amber Schaefer"
+    }
+   ]
+  },
+  "102": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Matthew Coker",
+     "party": "Republican",
+     "wikipedia": "Matthew Coker"
+    },
+    {
+     "name": "Seth Wheeler",
+     "party": "Democratic",
+     "wikipedia": "Seth Wheeler"
+    }
+   ]
+  },
+  "103": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "William Lawrence Jr.",
+     "party": "Democratic",
+     "wikipedia": "William Lawrence Jr."
+    }
+   ]
+  },
+  "104": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Kevin Nugent Jr.",
+     "party": "Republican",
+     "wikipedia": "Kevin Nugent Jr."
+    }
+   ]
+  },
+  "105": {
+   "seats": 4,
+   "members": [
+    {
+     "name": "Michael Bordes",
+     "party": "Republican",
+     "wikipedia": "Mike Bordes"
+    },
+    {
+     "name": "Marcia Hayward",
+     "party": "Democratic",
+     "wikipedia": "Marcia Hayward"
+    },
+    {
+     "name": "Eric Hoffman",
+     "party": "Democratic",
+     "wikipedia": "Eric Hoffman"
+    },
+    {
+     "name": "Denise Riley",
+     "party": "Democratic",
+     "wikipedia": "Denise Riley"
+    }
+   ]
+  },
+  "106": {
+   "seats": 4,
+   "members": [
+    {
+     "name": "Bob McLean",
+     "party": "Democratic",
+     "wikipedia": "Bob McLean"
+    },
+    {
+     "name": "David Nagel",
+     "party": "Democratic",
+     "wikipedia": "David Nagel"
+    },
+    {
+     "name": "Lisa Rivard",
+     "party": "Democratic",
+     "wikipedia": "Lisa Rivard"
+    },
+    {
+     "name": "Jade Wood",
+     "party": "Republican",
+     "wikipedia": "Jade Wood"
+    }
+   ]
+  },
+  "107": {
+   "seats": 3,
+   "members": [
+    {
+     "name": "Barbara Comtois",
+     "party": "Republican",
+     "wikipedia": "Barbara Comtois"
+    },
+    {
+     "name": "Paul Terry",
+     "party": "Republican",
+     "wikipedia": "Paul Terry"
+    },
+    {
+     "name": "Peter Varney",
+     "party": "Republican",
+     "wikipedia": "Peter Varney"
+    }
+   ]
+  },
+  "108": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Lisa Freeman",
+     "party": "Republican",
+     "wikipedia": "Lisa Freeman"
+    },
+    {
+     "name": "Cameron Thompson",
+     "party": "Republican",
+     "wikipedia": "Cameron Thompson"
+    }
+   ]
+  },
+  "201": {
+   "seats": 3,
+   "members": [
+    {
+     "name": "Benjamin Colbath",
+     "party": "Democratic",
+     "wikipedia": "Benjamin Colbath"
+    },
+    {
+     "name": "Ellin Leonard",
+     "party": "Democratic",
+     "wikipedia": "Ellin Leonard"
+    },
+    {
+     "name": "David Paige",
+     "party": "Democratic",
+     "wikipedia": "David Paige"
+    }
+   ]
+  },
+  "202": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Anita Burroughs",
+     "party": "Democratic",
+     "wikipedia": "Anita Burroughs"
+    },
+    {
+     "name": "Adam Heard",
+     "party": "Democratic",
+     "wikipedia": "Adam Heard"
+    }
+   ]
+  },
+  "203": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Karel Crawford",
+     "party": "Republican",
+     "wikipedia": "Karel Crawford"
+    },
+    {
+     "name": "Todd Milliken",
+     "party": "Democratic",
+     "wikipedia": "Todd Milliken"
+    }
+   ]
+  },
+  "204": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Lino Avellani",
+     "party": "Republican",
+     "wikipedia": "Lino Avellani"
+    },
+    {
+     "name": "Michael Belcher",
+     "party": "Republican",
+     "wikipedia": "Mike Belcher"
+    }
+   ]
+  },
+  "205": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Steven Brown",
+     "party": "Republican",
+     "wikipedia": "Steven Brown"
+    }
+   ]
+  },
+  "206": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "John MacDonald",
+     "party": "Republican",
+     "wikipedia": "John MacDonald"
+    },
+    {
+     "name": "Deirdre McEachern",
+     "party": "Democratic",
+     "wikipedia": "Deirdre McEachern"
+    }
+   ]
+  },
+  "207": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Dale Fincher",
+     "party": "Republican",
+     "wikipedia": "Dale Fincher"
+    }
+   ]
+  },
+  "208": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Colin Mitchell",
+     "party": "Republican",
+     "wikipedia": "Colin Mitchell"
+    },
+    {
+     "name": "George Randell",
+     "party": "Democratic",
+     "wikipedia": "George Randell"
+    }
+   ]
+  },
+  "301": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Dylan Germana",
+     "party": "Democratic",
+     "wikipedia": "Dylan Germana"
+    }
+   ]
+  },
+  "302": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Dru Fox",
+     "party": "Democratic",
+     "wikipedia": "Dru Fox"
+    }
+   ]
+  },
+  "303": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Philip Jones",
+     "party": "Democratic",
+     "wikipedia": "Philip Jones"
+    }
+   ]
+  },
+  "304": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Jodi Newell",
+     "party": "Democratic",
+     "wikipedia": "Jodi Newell"
+    }
+   ]
+  },
+  "305": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Lucy Weber",
+     "party": "Democratic",
+     "wikipedia": "Lucy Weber"
+    }
+   ]
+  },
+  "306": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Paul Berch",
+     "party": "Democratic",
+     "wikipedia": "Paul Berch"
+    },
+    {
+     "name": "Cathryn Harvey",
+     "party": "Democratic",
+     "wikipedia": "Cathryn Harvey"
+    }
+   ]
+  },
+  "307": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Terri O’Rorke",
+     "party": "Democratic",
+     "wikipedia": "Terri O'Rorke"
+    }
+   ]
+  },
+  "308": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Christine Parshall",
+     "party": "Democratic",
+     "wikipedia": "Christine Parshall"
+    }
+   ]
+  },
+  "309": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Jim Gruber",
+     "party": "Democratic",
+     "wikipedia": "James Gruber"
+    }
+   ]
+  },
+  "310": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Alan Gross",
+     "party": "Democratic",
+     "wikipedia": "Alan Gross"
+    },
+    {
+     "name": "Steve Russell",
+     "party": "Democratic",
+     "wikipedia": "Steve Russell"
+    }
+   ]
+  },
+  "311": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Lindseigh Picard",
+     "party": "Democratic",
+     "wikipedia": "Lindseigh Picard"
+    }
+   ]
+  },
+  "312": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Kristan Tilton",
+     "party": "Democratic",
+     "wikipedia": "Kristan Tilton"
+    }
+   ]
+  },
+  "313": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Tom Ahlborn-Hsu",
+     "party": "Democratic",
+     "wikipedia": "Tom Ahlborn-Hsu"
+    }
+   ]
+  },
+  "314": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "John Hunt",
+     "party": "Republican",
+     "wikipedia": "John B. Hunt"
+    }
+   ]
+  },
+  "315": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Nicholas Germana",
+     "party": "Democratic",
+     "wikipedia": "Nicholas Germana"
+    },
+    {
+     "name": "Samantha Jacobs",
+     "party": "Democratic",
+     "wikipedia": "Samantha Jacobs"
+    }
+   ]
+  },
+  "316": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Lucius Parshall",
+     "party": "Democratic",
+     "wikipedia": "Lucius Parshall"
+    }
+   ]
+  },
+  "317": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Jennie Gomarlo",
+     "party": "Democratic",
+     "wikipedia": "Jennie Gomarlo"
+    }
+   ]
+  },
+  "318": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Allen Davis",
+     "party": "Democratic",
+     "wikipedia": "Allen Davis"
+    },
+    {
+     "name": "Rory Lovett",
+     "party": "Democratic",
+     "houseRecord": "Rory Lovett",
+     "wikipedia": "Rory Sherman"
+    }
+   ]
+  },
+  "401": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Sam Hoehn",
+     "party": "Republican",
+     "wikipedia": "Sam Hoehn"
+    },
+    {
+     "name": "Amy Norris",
+     "party": "Republican",
+     "wikipedia": "Amy Norris"
+    }
+   ]
+  },
+  "402": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Arnold Davis",
+     "party": "Republican",
+     "wikipedia": "Arnold Davis"
+    }
+   ]
+  },
+  "403": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Mike Ouellet",
+     "party": "Republican",
+     "houseRecord": "Michael Ouellett",
+     "wikipedia": "Mike Ouellet"
+    }
+   ]
+  },
+  "404": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Seth King",
+     "party": "Republican",
+     "wikipedia": "Seth King"
+    }
+   ]
+  },
+  "405": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Mark Evans",
+     "party": "Republican",
+     "wikipedia": "Mark Evans"
+    },
+    {
+     "name": "Peter Morency",
+     "party": "Republican",
+     "wikipedia": "Pete Morency"
+    }
+   ]
+  },
+  "406": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Richard Umiker",
+     "party": "Democratic",
+     "wikipedia": "Richard Umiker"
+    }
+   ]
+  },
+  "407": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Corinne Cascadden",
+     "party": "Democratic",
+     "houseRecord": "Corinne Cascadden",
+     "wikipedia": "Corinne Cascadden"
+    }
+   ]
+  },
+  "501": {
+   "seats": 3,
+   "members": [
+    {
+     "name": "Andrew Dorsett",
+     "party": "Republican",
+     "wikipedia": "Andrew Dorsett"
+    },
+    {
+     "name": "Timothy Egan",
+     "party": "Democratic",
+     "wikipedia": "Timothy Egan"
+    },
+    {
+     "name": "Linda Massimilla",
+     "party": "Democratic",
+     "wikipedia": "Linda Massimilla"
+    }
+   ]
+  },
+  "502": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Jared Sullivan",
+     "party": "Democratic",
+     "wikipedia": "Jared Sullivan"
+    }
+   ]
+  },
+  "503": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Jerry Stringham",
+     "party": "Democratic",
+     "wikipedia": "Jerry Stringham"
+    }
+   ]
+  },
+  "504": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Heather Baldwin",
+     "party": "Democratic",
+     "wikipedia": "Heather Baldwin"
+    }
+   ]
+  },
+  "505": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Marie Bjelobrk",
+     "party": "Republican",
+     "wikipedia": "Marie Louise Bjelobrk"
+    },
+    {
+     "name": "Greg Mathieson",
+     "party": "Republican",
+     "wikipedia": "Greg Mathieson"
+    }
+   ]
+  },
+  "506": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Paul Goundrey",
+     "party": "Democratic",
+     "wikipedia": "Paul Goundrey"
+    }
+   ]
+  },
+  "507": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Janet Lucas",
+     "party": "Democratic",
+     "wikipedia": "Janet Lucas"
+    }
+   ]
+  },
+  "508": {
+   "seats": 3,
+   "members": [
+    {
+     "name": "Bill Bolton",
+     "party": "Democratic",
+     "wikipedia": "Bill Bolton"
+    },
+    {
+     "name": "Sallie Fellows",
+     "party": "Democratic",
+     "wikipedia": "Sallie Fellows"
+    },
+    {
+     "name": "Peter Lovett",
+     "party": "Democratic",
+     "wikipedia": "Peter Lovett"
+    }
+   ]
+  },
+  "509": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Ella Barrett",
+     "party": "Democratic",
+     "wikipedia": "Ella Barrett"
+    }
+   ]
+  },
+  "510": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Marc Bourassa",
+     "party": "Democratic",
+     "wikipedia": "Marc Bourassa"
+    }
+   ]
+  },
+  "511": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Jake Abuhav",
+     "party": "Republican",
+     "wikipedia": "Jake Abuhav"
+    }
+   ]
+  },
+  "512": {
+   "seats": 4,
+   "members": [
+    {
+     "name": "Mary Hakken-Phillips",
+     "party": "Democratic",
+     "wikipedia": "Mary Hakken-Phillips"
+    },
+    {
+     "name": "Russell Muirhead",
+     "party": "Democratic",
+     "wikipedia": "Russell Muirhead"
+    },
+    {
+     "name": "Ellen Rockmore",
+     "party": "Democratic",
+     "wikipedia": "Ellen Rockmore"
+    },
+    {
+     "name": "Terry Spahr",
+     "party": "Democratic",
+     "wikipedia": "Terry Spahr"
+    }
+   ]
+  },
+  "513": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Laurel Stavis",
+     "party": "Democratic",
+     "wikipedia": "Laurel Stavis"
+    }
+   ]
+  },
+  "514": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Kathryn Brennan",
+     "party": "Democratic",
+     "wikipedia": "Kathryn Brennan"
+    }
+   ]
+  },
+  "515": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Zoe Hill",
+     "party": "Democratic",
+     "wikipedia": "Zoe Hill"
+    }
+   ]
+  },
+  "516": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "David Fracht",
+     "party": "Democratic",
+     "wikipedia": "David Fracht"
+    }
+   ]
+  },
+  "517": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Thomas Cormen",
+     "party": "Democratic",
+     "wikipedia": "Thomas Cormen"
+    }
+   ]
+  },
+  "518": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Marko Kloos",
+     "party": "Democratic",
+     "wikipedia": "Marko Kloos"
+    }
+   ]
+  },
+  "601": {
+   "seats": 4,
+   "members": [
+    {
+     "name": "Deborah Kruzel",
+     "party": "Republican",
+     "wikipedia": "Deborah Kruzel"
+    },
+    {
+     "name": "Tom Mannion",
+     "party": "Republican",
+     "wikipedia": "Tom Mannion"
+    },
+    {
+     "name": "Diane Rogers",
+     "party": "Republican",
+     "wikipedia": "Diane Rogers"
+    },
+    {
+     "name": "Jeffrey Tenczar",
+     "party": "Republican",
+     "wikipedia": "Jeffrey Tenczar"
+    }
+   ]
+  },
+  "602": {
+   "seats": 7,
+   "members": [
+    {
+     "name": "Todd Fahey",
+     "party": "Democratic",
+     "wikipedia": "Todd Fahey"
+    },
+    {
+     "name": "John Fitzgerald",
+     "party": "Democratic",
+     "wikipedia": "John Fitzgerald"
+    },
+    {
+     "name": "Jeff Kerr",
+     "party": "Democratic",
+     "wikipedia": "Jeffrey Kerr"
+    },
+    {
+     "name": "Ryan Nugent",
+     "party": "Democratic",
+     "wikipedia": "Ryan Nugent"
+    },
+    {
+     "name": "Sheila Quick",
+     "party": "Democratic",
+     "wikipedia": "Sheila Quick"
+    },
+    {
+     "name": "Catherine Rombeau",
+     "party": "Democratic",
+     "wikipedia": "Catherine Rombeau"
+    },
+    {
+     "name": "Geoffrey Wellington",
+     "party": "Democratic",
+     "wikipedia": "Geoffrey Wellington"
+    }
+   ]
+  },
+  "603": {
+   "seats": 3,
+   "members": [
+    {
+     "name": "Suzanne Beaulieu",
+     "party": "Democratic",
+     "wikipedia": "Suzanne Beaulieu"
+    },
+    {
+     "name": "Fred Davis Jr.",
+     "party": "Democratic",
+     "wikipedia": "Fred Davis Jr."
+    },
+    {
+     "name": "Michael Joseph",
+     "party": "Democratic",
+     "wikipedia": "Michael Joseph"
+    }
+   ]
+  },
+  "604": {
+   "seats": 3,
+   "members": [
+    {
+     "name": "Renae Lias",
+     "party": "Democratic",
+     "wikipedia": "Renae Lias"
+    },
+    {
+     "name": "Camille Pattison",
+     "party": "Democratic",
+     "wikipedia": "Camille Pattison"
+    },
+    {
+     "name": "Linda Ryan",
+     "party": "Democratic",
+     "wikipedia": "Linda Ryan"
+    }
+   ]
+  },
+  "605": {
+   "seats": 3,
+   "members": [
+    {
+     "name": "Susan Elberger",
+     "party": "Democratic",
+     "wikipedia": "Susan Elberger"
+    },
+    {
+     "name": "Heather Raymond",
+     "party": "Democratic",
+     "wikipedia": "Heather Raymond"
+    },
+    {
+     "name": "Dale Swanson",
+     "party": "Democratic",
+     "wikipedia": "Dale Swanson"
+    }
+   ]
+  },
+  "606": {
+   "seats": 3,
+   "members": [
+    {
+     "name": "Lee Ann Kluger",
+     "party": "Democratic",
+     "wikipedia": "Lee Ann Kluger"
+    },
+    {
+     "name": "Michele Buckley",
+     "party": "Democratic",
+     "wikipedia": "Michele Roussel Buckley"
+    },
+    {
+     "name": "Adam Thompson",
+     "party": "Democratic",
+     "wikipedia": "Adam Thompson"
+    }
+   ]
+  },
+  "607": {
+   "seats": 3,
+   "members": [
+    {
+     "name": "Charlene Pedersen",
+     "party": "Democratic",
+     "wikipedia": "Charlene Pedersen"
+    },
+    {
+     "name": "Louis Juris",
+     "party": "Democratic",
+     "wikipedia": "Louis Juris"
+    },
+    {
+     "name": "Jim Mahoney",
+     "party": "Democratic",
+     "wikipedia": "Jim Mahoney"
+    }
+   ]
+  },
+  "608": {
+   "seats": 3,
+   "members": [
+    {
+     "name": "Efstathia Booras",
+     "party": "Democratic",
+     "wikipedia": "Efstathia Booras"
+    },
+    {
+     "name": "Christal Lloyd",
+     "party": "Democratic",
+     "wikipedia": "Christal Lloyd"
+    },
+    {
+     "name": "Frances Nutter-Upham",
+     "party": "Democratic",
+     "wikipedia": "Fran Nutter-Upham"
+    }
+   ]
+  },
+  "609": {
+   "seats": 3,
+   "members": [
+    {
+     "name": "Rich Green",
+     "party": "Democratic",
+     "wikipedia": "Rich Green"
+    },
+    {
+     "name": "Sanjeev Manohar",
+     "party": "Democratic",
+     "wikipedia": "Sanjeev Manohar"
+    },
+    {
+     "name": "Santosh Salvi",
+     "party": "Democratic",
+     "wikipedia": "Santosh Salvi"
+    }
+   ]
+  },
+  "610": {
+   "seats": 3,
+   "members": [
+    {
+     "name": "Linda Harriott-Gathright",
+     "party": "Democratic",
+     "wikipedia": "Linda Harriott-Gathright"
+    },
+    {
+     "name": "Martin Jack",
+     "party": "Democratic",
+     "wikipedia": "Marty Jack"
+    },
+    {
+     "name": "Samantha O’Loughlin",
+     "party": "Democratic",
+     "wikipedia": "Samantha O'Loughlin"
+    }
+   ]
+  },
+  "611": {
+   "seats": 3,
+   "members": [
+    {
+     "name": "Manoj Chourasia",
+     "party": "Democratic",
+     "wikipedia": "Manoj Chourasia"
+    },
+    {
+     "name": "William Darby",
+     "party": "Democratic",
+     "wikipedia": "Will Darby"
+    },
+    {
+     "name": "Arya Shams",
+     "party": "Democratic",
+     "wikipedia": "Arya Shams"
+    }
+   ]
+  },
+  "612": {
+   "seats": 8,
+   "members": [
+    {
+     "name": "Rebecca Boutin",
+     "party": "Democratic",
+     "wikipedia": "Rebecca Boutin"
+    },
+    {
+     "name": "Matthew Brown",
+     "party": "Democratic",
+     "wikipedia": "Matthew Brown"
+    },
+    {
+     "name": "Nancy Murphy",
+     "party": "Democratic",
+     "wikipedia": "Nancy Murphy"
+    },
+    {
+     "name": "Marc Nozell",
+     "party": "Democratic",
+     "wikipedia": "Marc Nozell"
+    },
+    {
+     "name": "Mary Raven",
+     "party": "Democratic",
+     "wikipedia": "Mary Beth Raven"
+    },
+    {
+     "name": "Heather Robitaille",
+     "party": "Democratic",
+     "wikipedia": "Heather Robitaille"
+    },
+    {
+     "name": "Rosemarie Rung",
+     "party": "Democratic",
+     "wikipedia": "Rosemarie Rung"
+    },
+    {
+     "name": "Wendy Thomas",
+     "party": "Democratic",
+     "wikipedia": "Wendy Thomas"
+    }
+   ]
+  },
+  "613": {
+   "seats": 6,
+   "members": [
+    {
+     "name": "James Caron",
+     "party": "Democratic",
+     "wikipedia": "Jim Caron"
+    },
+    {
+     "name": "Dillon Dumont",
+     "party": "Republican",
+     "wikipedia": "Dillon Dumont"
+    },
+    {
+     "name": "Cathy Kenny",
+     "party": "Republican",
+     "wikipedia": "Cathy Kenny"
+    },
+    {
+     "name": "Kate Messner",
+     "party": "Democratic",
+     "wikipedia": "Kate Messner"
+    },
+    {
+     "name": "Tom Trost",
+     "party": "Republican",
+     "wikipedia": "Tom Trost"
+    },
+    {
+     "name": "Jordan Ulery",
+     "party": "Republican",
+     "wikipedia": "Jordan Ulery"
+    }
+   ]
+  },
+  "614": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Richard Lascelles",
+     "party": "Republican",
+     "wikipedia": "Richard Lascelles"
+    },
+    {
+     "name": "Raymond Peeples Jr.",
+     "party": "Republican",
+     "wikipedia": "Raymond Peeples"
+    }
+   ]
+  },
+  "615": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Michael Farley",
+     "party": "Democratic",
+     "wikipedia": "Michael Farley"
+    },
+    {
+     "name": "Michael Fitzell",
+     "party": "Democratic",
+     "wikipedia": "Michael Fitzell"
+    }
+   ]
+  },
+  "616": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Ben Baroody",
+     "party": "Democratic",
+     "wikipedia": "Benjamin Baroody"
+    },
+    {
+     "name": "Maxine Mosley",
+     "party": "Democratic",
+     "wikipedia": "Maxine Mosley"
+    }
+   ]
+  },
+  "617": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Rob Fox",
+     "party": "Democratic",
+     "wikipedia": "Rob Fox"
+    },
+    {
+     "name": "Sean Parr",
+     "party": "Democratic",
+     "wikipedia": "Sean Parr"
+    }
+   ]
+  },
+  "618": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Jessica Grill",
+     "party": "Democratic",
+     "wikipedia": "Jessica Grill"
+    },
+    {
+     "name": "James Normand",
+     "party": "Democratic",
+     "wikipedia": "Jim Normand"
+    }
+   ]
+  },
+  "619": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Jane Beaulieu",
+     "party": "Democratic",
+     "wikipedia": "Jane Beaulieu"
+    },
+    {
+     "name": "Chrissy Simonds",
+     "party": "Democratic",
+     "wikipedia": "Chrissy Simonds"
+    }
+   ]
+  },
+  "620": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Pauline Martineau",
+     "party": "Democratic",
+     "wikipedia": "Pauline Martineau"
+    },
+    {
+     "name": "Alissandra Murray",
+     "party": "Democratic",
+     "wikipedia": "Alissandra Murray"
+    }
+   ]
+  },
+  "621": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Jeff Goley",
+     "party": "Democratic",
+     "wikipedia": "Jeffrey Goley"
+    },
+    {
+     "name": "Christine Seibert",
+     "party": "Democratic",
+     "wikipedia": "Christine Seibert"
+    }
+   ]
+  },
+  "622": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Greg Erskine",
+     "party": "Democratic",
+     "wikipedia": "Greg Erskine"
+    },
+    {
+     "name": "Nicole Leapley",
+     "party": "Democratic",
+     "wikipedia": "Nicole Leapley"
+    }
+   ]
+  },
+  "623": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Mary Georges",
+     "party": "Democratic",
+     "wikipedia": "Mary Ngwanda Georges"
+    },
+    {
+     "name": "Jean Jeudy",
+     "party": "Democratic",
+     "wikipedia": "Jean Jeudy"
+    }
+   ]
+  },
+  "624": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Frank Anthony",
+     "party": "Democratic",
+     "wikipedia": "Frank Anthony"
+    },
+    {
+     "name": "Jessica Margeson",
+     "party": "Democratic",
+     "wikipedia": "Jessica Margeson"
+    }
+   ]
+  },
+  "625": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Heather Deiner",
+     "party": "Democratic",
+     "wikipedia": "Heather Deiner"
+    },
+    {
+     "name": "Kathy Staub",
+     "party": "Democratic",
+     "wikipedia": "Kathy Staub"
+    }
+   ]
+  },
+  "626": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Mary Freitas",
+     "party": "Democratic",
+     "wikipedia": "Mary Freitas"
+    },
+    {
+     "name": "Patrick Long",
+     "party": "Democratic",
+     "wikipedia": "Patrick Long"
+    }
+   ]
+  },
+  "627": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Mary Murphy",
+     "party": "Republican",
+     "wikipedia": "Mary Murphy"
+    }
+   ]
+  },
+  "628": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Travis Corcoran",
+     "party": "Republican",
+     "wikipedia": "Travis Corcoran"
+    },
+    {
+     "name": "Keith Erf",
+     "party": "Republican",
+     "wikipedia": "Keith Erf"
+    }
+   ]
+  },
+  "629": {
+   "seats": 4,
+   "members": [
+    {
+     "name": "Karyn Battey",
+     "party": "Democratic",
+     "wikipedia": "Karyn Battey"
+    },
+    {
+     "name": "Christopher Calhoun",
+     "party": "Democratic",
+     "wikipedia": "Christopher Calhoun"
+    },
+    {
+     "name": "Judi Lanza",
+     "party": "Democratic",
+     "wikipedia": "Judi Lanza"
+    },
+    {
+     "name": "Marie Morgan",
+     "party": "Democratic",
+     "wikipedia": "Marie Morgan"
+    }
+   ]
+  },
+  "630": {
+   "seats": 3,
+   "members": [
+    {
+     "name": "W. Gordan Allen",
+     "party": "Democratic",
+     "wikipedia": "W. Gordon Allen"
+    },
+    {
+     "name": "Janet McEwen",
+     "party": "Democratic",
+     "wikipedia": "Janet McEwen"
+    },
+    {
+     "name": "Tim Morehouse",
+     "party": "Republican",
+     "wikipedia": "Tim Morehouse"
+    }
+   ]
+  },
+  "631": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Molly Howard",
+     "party": "Democratic",
+     "wikipedia": "Molly Howard"
+    }
+   ]
+  },
+  "632": {
+   "seats": 3,
+   "members": [
+    {
+     "name": "Diane Kelley",
+     "party": "Republican",
+     "wikipedia": "Diane Kelley"
+    },
+    {
+     "name": "Jim Kofalt",
+     "party": "Republican",
+     "wikipedia": "Jim Kofalt"
+    },
+    {
+     "name": "Shane Sirois",
+     "party": "Republican",
+     "wikipedia": "Shane Sirois"
+    }
+   ]
+  },
+  "633": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Peter Leishman",
+     "party": "Democratic",
+     "wikipedia": "Peter Leishman"
+    },
+    {
+     "name": "Jonah Wheeler",
+     "party": "Democratic",
+     "wikipedia": "Jonah Wheeler"
+    }
+   ]
+  },
+  "634": {
+   "seats": 3,
+   "members": [
+    {
+     "name": "Stephanie Grund",
+     "party": "Democratic",
+     "wikipedia": "Stephanie Grund"
+    },
+    {
+     "name": "Daniel LeClerc",
+     "party": "Democratic",
+     "wikipedia": "Daniel LeClerc"
+    },
+    {
+     "name": "Daniel Veilleux",
+     "party": "Democratic",
+     "wikipedia": "Daniel Veilleux"
+    }
+   ]
+  },
+  "635": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Kat McGhee",
+     "party": "Democratic",
+     "wikipedia": "Kat McGhee"
+    },
+    {
+     "name": "Ben Ming",
+     "party": "Democratic",
+     "wikipedia": "Ben Ming"
+    }
+   ]
+  },
+  "636": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Michael Pellerito",
+     "party": "Democratic",
+     "wikipedia": "Mike Pellerito"
+    },
+    {
+     "name": "Stephen Spratt",
+     "party": "Democratic",
+     "wikipedia": "Steve Spratt"
+    }
+   ]
+  },
+  "637": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Megan Murray",
+     "party": "Democratic",
+     "wikipedia": "Megan Murray"
+    }
+   ]
+  },
+  "638": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Adam Haverstock",
+     "party": "Republican",
+     "wikipedia": "Adam Haverstock"
+    },
+    {
+     "name": "Heidi Jakoby",
+     "party": "Democratic",
+     "wikipedia": "Heidi Jakoby"
+    }
+   ]
+  },
+  "639": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Ellen Boudreau",
+     "party": "Democratic",
+     "wikipedia": "Ellen Boudreau"
+    },
+    {
+     "name": "Tommy Katsiantonis",
+     "party": "Democratic",
+     "wikipedia": "Thomas Katsiantonis"
+    }
+   ]
+  },
+  "640": {
+   "seats": 4,
+   "members": [
+    {
+     "name": "Erin Kerwin",
+     "party": "Democratic",
+     "wikipedia": "Erin Kerwin"
+    },
+    {
+     "name": "Mark MacKenzie",
+     "party": "Democratic",
+     "wikipedia": "Mark MacKenzie"
+    },
+    {
+     "name": "Robert Richard-Snipes",
+     "party": "Democratic",
+     "wikipedia": "Robert Richard-Snipes"
+    },
+    {
+     "name": "Trinidad Tellez",
+     "party": "Democratic",
+     "wikipedia": "Trinidad Tellez"
+    }
+   ]
+  },
+  "641": {
+   "seats": 3,
+   "members": [
+    {
+     "name": "Bishwa Bahadur Shah",
+     "party": "Democratic",
+     "wikipedia": "Bishwa Bahadur Shah"
+    },
+    {
+     "name": "Lilly Foss",
+     "party": "Democratic",
+     "wikipedia": "Lily Foss"
+    },
+    {
+     "name": "Tom Stewart",
+     "party": "Democratic",
+     "wikipedia": "Tom Stewart"
+    }
+   ]
+  },
+  "642": {
+   "seats": 3,
+   "members": [
+    {
+     "name": "Teri Harkins",
+     "party": "Democratic",
+     "wikipedia": "Teri Harkins"
+    },
+    {
+     "name": "Lee Nyquist",
+     "party": "Democratic",
+     "wikipedia": "Lee Nyquist"
+    },
+    {
+     "name": "Peter Ryder",
+     "party": "Democratic",
+     "wikipedia": "Peter Ryder"
+    }
+   ]
+  },
+  "643": {
+   "seats": 4,
+   "members": [
+    {
+     "name": "Ethan Aho",
+     "party": "Democratic",
+     "wikipedia": "Ethan Aho"
+    },
+    {
+     "name": "Paul Dargie",
+     "party": "Democratic",
+     "wikipedia": "Paul Dargie"
+    },
+    {
+     "name": "Claire Holston",
+     "party": "Democratic",
+     "wikipedia": "Claire Holston"
+    },
+    {
+     "name": "Maria Perez",
+     "party": "Democratic",
+     "wikipedia": "Maria Perez"
+    }
+   ]
+  },
+  "644": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Chris Conroy",
+     "party": "Democratic",
+     "wikipedia": "Chris Conroy"
+    },
+    {
+     "name": "Lisa Mazur",
+     "party": "Republican",
+     "wikipedia": "Lisa Mazur"
+    }
+   ]
+  },
+  "645": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Jerry Roche",
+     "party": "Democratic",
+     "wikipedia": "Jerry Roche"
+    }
+   ]
+  },
+  "701": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Lorrie Carey",
+     "party": "Democratic",
+     "wikipedia": "Lorrie Carey"
+    }
+   ]
+  },
+  "702": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Gregory Hill",
+     "party": "Republican",
+     "wikipedia": "Gregory Hill"
+    }
+   ]
+  },
+  "703": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Scott Burns",
+     "party": "Democratic",
+     "wikipedia": "Scott Burns"
+    },
+    {
+     "name": "Vivian Hall",
+     "party": "Democratic",
+     "wikipedia": "Vivian Hall"
+    }
+   ]
+  },
+  "704": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Michael Moffett",
+     "party": "Republican",
+     "wikipedia": "Michael Moffett"
+    },
+    {
+     "name": "Cody York",
+     "party": "Democratic",
+     "wikipedia": "Cody York"
+    }
+   ]
+  },
+  "705": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Lorna Carlisle",
+     "party": "Democratic",
+     "wikipedia": "Lorna Carlisle"
+    },
+    {
+     "name": "Thomas Ware",
+     "party": "Democratic",
+     "wikipedia": "Thomas Ware"
+    }
+   ]
+  },
+  "706": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Thomas Schamberg",
+     "party": "Democratic",
+     "wikipedia": "Tom Schamberg"
+    }
+   ]
+  },
+  "707": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Karen Ebel",
+     "party": "Democratic",
+     "wikipedia": "Karen Ebel"
+    },
+    {
+     "name": "Gregory Sargent",
+     "party": "Democratic",
+     "wikipedia": "Gregory Sargent"
+    }
+   ]
+  },
+  "708": {
+   "seats": 3,
+   "members": [
+    {
+     "name": "Tony Caplan",
+     "party": "Democratic",
+     "wikipedia": "Tony Caplan"
+    },
+    {
+     "name": "Eileen Kelly",
+     "party": "Democratic",
+     "wikipedia": "Eileen Kelly"
+    },
+    {
+     "name": "Stephanie Payeur",
+     "party": "Democratic",
+     "wikipedia": "Stephanie Payeur"
+    }
+   ]
+  },
+  "709": {
+   "seats": 4,
+   "members": [
+    {
+     "name": "Eleana Colby",
+     "party": "Democratic",
+     "wikipedia": "Eleana Colby"
+    },
+    {
+     "name": "Muriel Hall",
+     "party": "Democratic",
+     "wikipedia": "Muriel Hall"
+    },
+    {
+     "name": "David Luneau",
+     "party": "Democratic",
+     "wikipedia": "David Luneau"
+    },
+    {
+     "name": "James Newsom",
+     "party": "Democratic",
+     "wikipedia": "James Newsom"
+    }
+   ]
+  },
+  "710": {
+   "seats": 4,
+   "members": [
+    {
+     "name": "Lucas Coriaty",
+     "party": "Democratic",
+     "wikipedia": "Lucas Coriaty"
+    },
+    {
+     "name": "William Lynch",
+     "party": "Democratic",
+     "wikipedia": "William Lynch"
+    },
+    {
+     "name": "Germano Martins",
+     "party": "Democratic",
+     "wikipedia": "Germano Martins"
+    },
+    {
+     "name": "Thomas Walsh",
+     "party": "Republican",
+     "wikipedia": "Thomas Walsh"
+    }
+   ]
+  },
+  "711": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Al Turcotte",
+     "party": "Democratic",
+     "wikipedia": "Alisson Turcotte"
+    }
+   ]
+  },
+  "712": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Mariana Beer",
+     "party": "Democratic",
+     "wikipedia": "Mariana Beer"
+    },
+    {
+     "name": "Kenneth Nivison",
+     "party": "Democratic",
+     "wikipedia": "Kenneth Nivison"
+    }
+   ]
+  },
+  "713": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Becky Berk",
+     "party": "Independent",
+     "wikipedia": "Becky Berk"
+    },
+    {
+     "name": "Clayton Wood",
+     "party": "Republican",
+     "wikipedia": "Clayton Wood"
+    }
+   ]
+  },
+  "714": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Gary Matteson",
+     "party": "Republican",
+     "wikipedia": "Gary Matteson"
+    }
+   ]
+  },
+  "715": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Tracy Bricchi",
+     "party": "Democratic",
+     "wikipedia": "Tracy Bricchi"
+    }
+   ]
+  },
+  "716": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Connie Lane",
+     "party": "Democratic",
+     "wikipedia": "Connie Lane"
+    }
+   ]
+  },
+  "717": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Beth Richards",
+     "party": "Democratic",
+     "wikipedia": "Beth Richards"
+    }
+   ]
+  },
+  "718": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Lisa Beaudoin",
+     "party": "Democratic",
+     "wikipedia": "Lisa Beaudoin"
+    }
+   ]
+  },
+  "719": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Mary Jane Wallner",
+     "party": "Democratic",
+     "wikipedia": "Mary Jane Wallner"
+    }
+   ]
+  },
+  "720": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Nathan Giffard",
+     "party": "Democratic",
+     "wikipedia": "Nathan Giffard"
+    }
+   ]
+  },
+  "721": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Timothy Soucy",
+     "party": "Democratic",
+     "wikipedia": "Timothy Soucy"
+    }
+   ]
+  },
+  "722": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Alison Murphy",
+     "party": "Democratic",
+     "wikipedia": "Alison Murphy"
+    }
+   ]
+  },
+  "723": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Kristopher Levesque",
+     "party": "Democratic",
+     "wikipedia": "Kristopher Levesque"
+    }
+   ]
+  },
+  "724": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Matthew Hicks",
+     "party": "Democratic",
+     "wikipedia": "Matthew Hicks"
+    }
+   ]
+  },
+  "725": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "James Thibault",
+     "party": "Republican",
+     "houseRecord": "James Thibault",
+     "wikipedia": "James Thibualt"
+    }
+   ]
+  },
+  "726": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Harold Tuttle",
+     "party": "Democratic",
+     "wikipedia": "Harold Tuttle"
+    }
+   ]
+  },
+  "727": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Vanessa Poulin",
+     "party": "Republican",
+     "wikipedia": "Vanessa Poulin"
+    },
+    {
+     "name": "Phillip Walker",
+     "party": "Democratic",
+     "wikipedia": "Phillip Walker"
+    }
+   ]
+  },
+  "728": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Lisa Brown",
+     "party": "Democratic",
+     "wikipedia": "Lisa Brown"
+    }
+   ]
+  },
+  "729": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Kristina Schultz",
+     "party": "Democratic",
+     "wikipedia": "Kris Schultz"
+    }
+   ]
+  },
+  "730": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Jason Quinno",
+     "party": "Democratic",
+     "wikipedia": "Jason Quinno"
+    }
+   ]
+  },
+  "801": {
+   "seats": 3,
+   "members": [
+    {
+     "name": "Donna Danis",
+     "party": "Democratic",
+     "wikipedia": "Donna Danis"
+    },
+    {
+     "name": "Hal Rafter",
+     "party": "Democratic",
+     "wikipedia": "Hal Rafter"
+    },
+    {
+     "name": "Pamela Sanderson",
+     "party": "Democratic",
+     "wikipedia": "Pamela Sanderson"
+    }
+   ]
+  },
+  "802": {
+   "seats": 3,
+   "members": [
+    {
+     "name": "Will Huebner",
+     "party": "Republican",
+     "wikipedia": "Will Huebner"
+    },
+    {
+     "name": "Jason Osborne",
+     "party": "Republican",
+     "wikipedia": "Jason Osborne"
+    },
+    {
+     "name": "James Spillane",
+     "party": "Republican",
+     "wikipedia": "James Spillane"
+    }
+   ]
+  },
+  "803": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Mary Ford",
+     "party": "Republican",
+     "wikipedia": "Mary Ford"
+    }
+   ]
+  },
+  "804": {
+   "seats": 3,
+   "members": [
+    {
+     "name": "Cindy Bennett",
+     "party": "Republican",
+     "wikipedia": "Cindy Bennett"
+    },
+    {
+     "name": "Mike Drago",
+     "party": "Republican",
+     "wikipedia": "Mike Drago"
+    },
+    {
+     "name": "Brian Nadeau",
+     "party": "Republican",
+     "wikipedia": "Brian Nadeau"
+    }
+   ]
+  },
+  "805": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "John Scully",
+     "party": "Republican",
+     "wikipedia": "John Scully"
+    },
+    {
+     "name": "Mark Vallone",
+     "party": "Democratic",
+     "wikipedia": "Mark Vallone"
+    }
+   ]
+  },
+  "806": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Eric Turer",
+     "party": "Democratic",
+     "wikipedia": "Eric Turer"
+    }
+   ]
+  },
+  "807": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Laurence Miner",
+     "party": "Republican",
+     "wikipedia": "Laurence Miner"
+    }
+   ]
+  },
+  "808": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Sayra DeVito",
+     "party": "Republican",
+     "wikipedia": "Sayra DeVito"
+    }
+   ]
+  },
+  "809": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Matthew Brooks",
+     "party": "Republican",
+     "wikipedia": "Matthew Brooks"
+    },
+    {
+     "name": "Kevin Major",
+     "party": "Republican",
+     "wikipedia": "Kevin Major"
+    }
+   ]
+  },
+  "810": {
+   "seats": 3,
+   "members": [
+    {
+     "name": "Michael Cahill",
+     "party": "Democratic",
+     "wikipedia": "Michael Cahill"
+    },
+    {
+     "name": "Charlotte DiLorenzo",
+     "party": "Democratic",
+     "wikipedia": "Charlotte DiLorenzo"
+    },
+    {
+     "name": "Ellen Read",
+     "party": "Democratic",
+     "wikipedia": "Ellen Read"
+    }
+   ]
+  },
+  "811": {
+   "seats": 4,
+   "members": [
+    {
+     "name": "Julie D. Gilman",
+     "party": "Democratic",
+     "wikipedia": "Julie Gilman"
+    },
+    {
+     "name": "Enna Grazier",
+     "party": "Democratic",
+     "wikipedia": "Enna Grazier"
+    },
+    {
+     "name": "Steven Jones",
+     "party": "Democratic",
+     "wikipedia": "Steven Jones"
+    },
+    {
+     "name": "Mark Paige",
+     "party": "Democratic",
+     "wikipedia": "Mark Paige"
+    }
+   ]
+  },
+  "812": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Allison Knab",
+     "party": "Democratic",
+     "wikipedia": "Allison Knab"
+    },
+    {
+     "name": "Zoe Manos",
+     "party": "Democratic",
+     "wikipedia": "Zoe Manos"
+    }
+   ]
+  },
+  "813": {
+   "seats": 10,
+   "members": [
+    {
+     "name": "Haley Carreau",
+     "party": "Democratic",
+     "wikipedia": "Haley Carreau"
+    },
+    {
+     "name": "Jamie Carreau",
+     "party": "Democratic",
+     "wikipedia": "Jamie Carreau"
+    },
+    {
+     "name": "Brian Chirichiello",
+     "party": "Republican",
+     "wikipedia": "Brian Chirichiello"
+    },
+    {
+     "name": "Charles Foote",
+     "party": "Republican",
+     "wikipedia": "Charles Foote"
+    },
+    {
+     "name": "Matthew Glavin",
+     "party": "Democratic",
+     "wikipedia": "Matt Glavin"
+    },
+    {
+     "name": "Hollie Hesse",
+     "party": "Democratic",
+     "wikipedia": "Hollie Hesse"
+    },
+    {
+     "name": "Paula Mahon d’Entremont",
+     "party": "Democratic",
+     "wikipedia": "Paula Mahon d'Entremont"
+    },
+    {
+     "name": "Jim Marshall",
+     "party": "Democratic",
+     "wikipedia": "Jim Marshall"
+    },
+    {
+     "name": "David Provencher",
+     "party": "Democratic",
+     "wikipedia": "David Provencher"
+    },
+    {
+     "name": "Kristine Trow",
+     "party": "Democratic",
+     "wikipedia": "Kristine Trow"
+    }
+   ]
+  },
+  "814": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Paul Paone",
+     "party": "Democratic",
+     "wikipedia": "Paul Paone"
+    },
+    {
+     "name": "Kenneth Weyler",
+     "party": "Republican",
+     "wikipedia": "Kenneth Weyler"
+    }
+   ]
+  },
+  "815": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Joe Guthrie",
+     "party": "Republican",
+     "wikipedia": "Joseph Guthrie"
+    },
+    {
+     "name": "Lilli Walsh",
+     "party": "Republican",
+     "wikipedia": "Lilli Walsh"
+    }
+   ]
+  },
+  "816": {
+   "seats": 7,
+   "members": [
+    {
+     "name": "Ted Combes",
+     "party": "Democratic",
+     "wikipedia": "Ted Combes"
+    },
+    {
+     "name": "Jane Cooper",
+     "party": "Democratic",
+     "wikipedia": "Jane Cooper"
+    },
+    {
+     "name": "Bob Cote",
+     "party": "Democratic",
+     "wikipedia": "Bob Cote"
+    },
+    {
+     "name": "Isaac Fernandez",
+     "party": "Democratic",
+     "wikipedia": "Isaac Fernandez"
+    },
+    {
+     "name": "Michela Hites",
+     "party": "Democratic",
+     "wikipedia": "Michela Hites"
+    },
+    {
+     "name": "David Lundgren",
+     "party": "Republican",
+     "wikipedia": "David Lundgren"
+    },
+    {
+     "name": "Paul Skudlarek",
+     "party": "Democratic",
+     "wikipedia": "Paul Skudlarek"
+    }
+   ]
+  },
+  "817": {
+   "seats": 4,
+   "members": [
+    {
+     "name": "Katelyn Kuttab",
+     "party": "Republican",
+     "wikipedia": "Katelyn Kuttab"
+    },
+    {
+     "name": "Bob Lynn",
+     "party": "Republican",
+     "wikipedia": "Robert Lynn"
+    },
+    {
+     "name": "Charles McMahon",
+     "party": "Republican",
+     "wikipedia": "Charles McMahon"
+    },
+    {
+     "name": "Daniel Popovici-Muller",
+     "party": "Republican",
+     "wikipedia": "Daniel Popovici-Muller"
+    }
+   ]
+  },
+  "818": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Debra DeSimone",
+     "party": "Republican",
+     "wikipedia": "Debra DeSimone"
+    },
+    {
+     "name": "Jay Markell",
+     "party": "Republican",
+     "wikipedia": "Jay Markell"
+    }
+   ]
+  },
+  "819": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Susan Porcelli",
+     "party": "Republican",
+     "wikipedia": "Susan Porcelli"
+    }
+   ]
+  },
+  "820": {
+   "seats": 3,
+   "members": [
+    {
+     "name": "Rick Faulconer",
+     "party": "Democratic",
+     "wikipedia": "Rick Faulconer"
+    },
+    {
+     "name": "Robert Harb",
+     "party": "Republican",
+     "wikipedia": "Robert Harb"
+    },
+    {
+     "name": "James Summers",
+     "party": "Republican",
+     "wikipedia": "James Summers"
+    }
+   ]
+  },
+  "821": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Anna Howard",
+     "party": "Democratic",
+     "wikipedia": "Anna Howard"
+    }
+   ]
+  },
+  "822": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Rebecca Audet",
+     "party": "Democratic",
+     "wikipedia": "Rebecca Audet"
+    }
+   ]
+  },
+  "823": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Jim Maggiore",
+     "party": "Democratic",
+     "wikipedia": "Jim Maggiore"
+    }
+   ]
+  },
+  "824": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Dennis Malloy",
+     "party": "Democratic",
+     "wikipedia": "Dennis Malloy"
+    },
+    {
+     "name": "Michael Moody",
+     "party": "Democratic",
+     "wikipedia": "Michael Moody"
+    }
+   ]
+  },
+  "825": {
+   "seats": 9,
+   "members": [
+    {
+     "name": "Lorie Ball",
+     "party": "Republican",
+     "wikipedia": "Lorie Ball"
+    },
+    {
+     "name": "John Janigian",
+     "party": "Republican",
+     "wikipedia": "John Janigian"
+    },
+    {
+     "name": "George Kassas",
+     "party": "Republican",
+     "wikipedia": "George Kassas"
+    },
+    {
+     "name": "Donna Loranger",
+     "party": "Democratic",
+     "wikipedia": "Donna Loranger"
+    },
+    {
+     "name": "Dennis Mannion",
+     "party": "Republican",
+     "wikipedia": "Dennis Mannion"
+    },
+    {
+     "name": "Valerie McDonnell",
+     "party": "Republican",
+     "wikipedia": "Valerie McDonnell"
+    },
+    {
+     "name": "Joe Sweeney",
+     "party": "Republican",
+     "wikipedia": "Joseph Sweeney"
+    },
+    {
+     "name": "John Sytek",
+     "party": "Republican",
+     "wikipedia": "John Sytek"
+    },
+    {
+     "name": "Susan Vandecasteele",
+     "party": "Republican",
+     "wikipedia": "Susan Vandecasteele"
+    }
+   ]
+  },
+  "826": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Buzz Scherr",
+     "party": "Democratic",
+     "wikipedia": "Buzz Scherr"
+    }
+   ]
+  },
+  "827": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Gerald Ward",
+     "party": "Democratic",
+     "wikipedia": "Gerry Ward"
+    }
+   ]
+  },
+  "828": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Carrie Sorensen",
+     "party": "Democratic",
+     "wikipedia": "Carrie Sorensen"
+    }
+   ]
+  },
+  "829": {
+   "seats": 4,
+   "members": [
+    {
+     "name": "Ward Galanis",
+     "party": "Democratic",
+     "wikipedia": "Ward Galanis"
+    },
+    {
+     "name": "Rebecca LaPierre",
+     "party": "Democratic",
+     "wikipedia": "Rebecca LaPierre"
+    },
+    {
+     "name": "Molly McCoy",
+     "party": "Democratic",
+     "wikipedia": "Molly McCoy"
+    },
+    {
+     "name": "Nathan Riggs",
+     "party": "Democratic",
+     "wikipedia": "Nathan Riggs"
+    }
+   ]
+  },
+  "830": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Jason Janvrin",
+     "party": "Republican",
+     "wikipedia": "Jason Janvrin"
+    },
+    {
+     "name": "Aboul Khan",
+     "party": "Republican",
+     "wikipedia": "Aboul Khan"
+    }
+   ]
+  },
+  "831": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Jess Edwards",
+     "party": "Republican",
+     "wikipedia": "Jess Edwards"
+    },
+    {
+     "name": "Terry Roy",
+     "party": "Republican",
+     "wikipedia": "Terry Roy"
+    }
+   ]
+  },
+  "832": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Melissa Litchfield",
+     "party": "Republican",
+     "wikipedia": "Melissa Litchfield"
+    }
+   ]
+  },
+  "833": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Alexis Simpson",
+     "party": "Democratic",
+     "wikipedia": "Alexis Simpson"
+    }
+   ]
+  },
+  "834": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Mark Pearson",
+     "party": "Republican",
+     "wikipedia": "Mark Pearson"
+    }
+   ]
+  },
+  "835": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Michelle Stith",
+     "party": "Democratic",
+     "wikipedia": "Michelle Stith"
+    }
+   ]
+  },
+  "836": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "JD Bernardy",
+     "party": "Republican",
+     "wikipedia": "JD Bernardy"
+    }
+   ]
+  },
+  "837": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Kate Cook",
+     "party": "Democratic",
+     "wikipedia": "Kate Cook"
+    }
+   ]
+  },
+  "838": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Peggy Balboni",
+     "party": "Democratic",
+     "wikipedia": "Peggy Balboni"
+    }
+   ]
+  },
+  "839": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Barbara Ward",
+     "party": "Democratic",
+     "wikipedia": "Barbara Ward"
+    }
+   ]
+  },
+  "840": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Justin Packard",
+     "party": "Democratic",
+     "wikipedia": "Justin Packard"
+    }
+   ]
+  },
+  "901": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "W. Packy Campbell",
+     "party": "Republican",
+     "wikipedia": "Packy Campbell"
+    },
+    {
+     "name": "Andy Dow",
+     "party": "Republican",
+     "wikipedia": "Andy Dow"
+    }
+   ]
+  },
+  "902": {
+   "seats": 3,
+   "members": [
+    {
+     "name": "Glenn Bailey",
+     "party": "Republican",
+     "wikipedia": "Glenn Bailey"
+    },
+    {
+     "name": "Larry Brown",
+     "party": "Democratic",
+     "wikipedia": "Larry Brown"
+    },
+    {
+     "name": "Michael Granger",
+     "party": "Republican",
+     "wikipedia": "Michael Granger"
+    }
+   ]
+  },
+  "903": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Susan DeRoy",
+     "party": "Republican",
+     "wikipedia": "Susan DeRoy"
+    }
+   ]
+  },
+  "904": {
+   "seats": 3,
+   "members": [
+    {
+     "name": "Kimberly McGlinchey",
+     "party": "Democratic",
+     "wikipedia": "Kimberly McGlinchey"
+    },
+    {
+     "name": "Ginna Schonwald",
+     "party": "Democratic",
+     "wikipedia": "Ginna Schonwald"
+    },
+    {
+     "name": "Scott Shepard",
+     "party": "Democratic",
+     "wikipedia": "Scott Shepard"
+    }
+   ]
+  },
+  "905": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "William Fessenden",
+     "party": "Democratic",
+     "wikipedia": "William Fessenden"
+    }
+   ]
+  },
+  "906": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Daniel Fitzpatrick",
+     "party": "Democratic",
+     "wikipedia": "Daniel Fitzpatrick"
+    }
+   ]
+  },
+  "907": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "John Larochelle",
+     "party": "Democratic",
+     "wikipedia": "John Larochelle"
+    }
+   ]
+  },
+  "908": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Ty Wyman",
+     "party": "Democratic",
+     "wikipedia": "Ty Wyman"
+    }
+   ]
+  },
+  "909": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Nevin Dexter",
+     "party": "Democratic",
+     "wikipedia": "Nevin Dexter"
+    }
+   ]
+  },
+  "910": {
+   "seats": 4,
+   "members": [
+    {
+     "name": "Wayne Burton",
+     "party": "Democratic",
+     "wikipedia": "Wayne Burton"
+    },
+    {
+     "name": "Timothy Horrigan",
+     "party": "Democratic",
+     "wikipedia": "Timothy Horrigan"
+    },
+    {
+     "name": "Siena Schaier",
+     "party": "Democratic",
+     "wikipedia": "Siena Schaier"
+    },
+    {
+     "name": "Loren Selig",
+     "party": "Democratic",
+     "wikipedia": "Loren Selig"
+    }
+   ]
+  },
+  "911": {
+   "seats": 3,
+   "members": [
+    {
+     "name": "Erik Johnson",
+     "party": "Democratic",
+     "wikipedia": "Erik Johnson"
+    },
+    {
+     "name": "Thomas Southworth",
+     "party": "Democratic",
+     "wikipedia": "Thomas Southworth"
+    },
+    {
+     "name": "Janet Wall",
+     "party": "Democratic",
+     "wikipedia": "Janet Wall"
+    }
+   ]
+  },
+  "912": {
+   "seats": 4,
+   "members": [
+    {
+     "name": "Billie Butler",
+     "party": "Democratic",
+     "wikipedia": "Billie Butler"
+    },
+    {
+     "name": "Myles England",
+     "party": "Democratic",
+     "wikipedia": "Myles England"
+    },
+    {
+     "name": "Will Hurley",
+     "party": "Democratic",
+     "wikipedia": "Will Hurley"
+    },
+    {
+     "name": "Wayne Pearson",
+     "party": "Democratic",
+     "wikipedia": "Wayne Pearson"
+    }
+   ]
+  },
+  "913": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Peter Bixby",
+     "party": "Democratic",
+     "wikipedia": "Peter Bixby"
+    }
+   ]
+  },
+  "914": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Peter Schmidt",
+     "party": "Democratic",
+     "wikipedia": "Peter B. Schmidt"
+    }
+   ]
+  },
+  "915": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Samuel Chouinard",
+     "party": "Democratic",
+     "wikipedia": "Samuel Chouinard"
+    }
+   ]
+  },
+  "916": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Gary Gilmore",
+     "party": "Democratic",
+     "wikipedia": "Gary Gilmore"
+    }
+   ]
+  },
+  "917": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Jessica LaMontagne",
+     "party": "Democratic",
+     "wikipedia": "Jessica LaMontagne"
+    }
+   ]
+  },
+  "918": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Michael Harrington",
+     "party": "Republican",
+     "wikipedia": "Michael Harrington"
+    }
+   ]
+  },
+  "919": {
+   "seats": 3,
+   "members": [
+    {
+     "name": "Jonathan King",
+     "party": "Democratic",
+     "wikipedia": "Jonathan King"
+    },
+    {
+     "name": "Justin McIsaac",
+     "party": "Democratic",
+     "houseRecord": "Justin McIssac",
+     "wikipedia": "Justin McIsaac"
+    },
+    {
+     "name": "Nick Paul",
+     "party": "Democratic",
+     "wikipedia": "Nick Paul"
+    }
+   ]
+  },
+  "920": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Allan Howland",
+     "party": "Democratic",
+     "wikipedia": "Allan Howland"
+    }
+   ]
+  },
+  "921": {
+   "seats": 3,
+   "members": [
+    {
+     "name": "Seth Miller",
+     "party": "Democratic",
+     "wikipedia": "Seth Miller"
+    },
+    {
+     "name": "Geoffrey Smith",
+     "party": "Democratic",
+     "wikipedia": "Geoffrey Smith"
+    },
+    {
+     "name": "Alice Wade",
+     "party": "Democratic",
+     "wikipedia": "Alice Wade"
+    }
+   ]
+  },
+  "1001": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Brian Sullivan",
+     "party": "Democratic",
+     "wikipedia": "Brian Sullivan"
+    }
+   ]
+  },
+  "1002": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Jenny Ramsey",
+     "party": "Democratic",
+     "wikipedia": "Jenny Ramsey"
+    }
+   ]
+  },
+  "1003": {
+   "seats": 3,
+   "members": [
+    {
+     "name": "Skip Rollins",
+     "party": "Republican",
+     "wikipedia": "Skip Rollins"
+    },
+    {
+     "name": "Steven Smith",
+     "party": "Republican",
+     "wikipedia": "Steven D. Smith"
+    },
+    {
+     "name": "Walter Spilsbury",
+     "party": "Republican",
+     "wikipedia": "Walter Spilsbury"
+    }
+   ]
+  },
+  "1004": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Ron Rule",
+     "party": "Republican",
+     "wikipedia": "Ron Rule"
+    }
+   ]
+  },
+  "1005": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Judith Thackaberry",
+     "party": "Democratic",
+     "wikipedia": "Judith Thackaberry"
+    }
+   ]
+  },
+  "1006": {
+   "seats": 3,
+   "members": [
+    {
+     "name": "John Cloutier",
+     "party": "Democratic",
+     "wikipedia": "John Cloutier"
+    },
+    {
+     "name": "Chris Cogswell",
+     "party": "Democratic",
+     "wikipedia": "Chris Cogswell"
+    },
+    {
+     "name": "Lisa Gosselin",
+     "party": "Democratic",
+     "wikipedia": "Lisa Gosselin"
+    }
+   ]
+  },
+  "1007": {
+   "seats": 1,
+   "members": [
+    {
+     "name": "Lawrence Schissel",
+     "party": "Democratic",
+     "wikipedia": "Lawrence Schissel"
+    }
+   ]
+  },
+  "1008": {
+   "seats": 2,
+   "members": [
+    {
+     "name": "Hope Damon",
+     "party": "Democratic",
+     "wikipedia": "Hope Damon"
+    },
+    {
+     "name": "Samuel Deering",
+     "party": "Democratic",
+     "wikipedia": "Samuel Deering"
+    }
+   ]
+  }
+ },
+ "senate": {
+  "S:1": {
+   "name": "David Rochefort",
+   "party": "Republican",
+   "citizensCount": "David Rochefort"
+  },
+  "S:2": {
+   "name": "Kurt Webber",
+   "party": "Democratic",
+   "citizensCount": "Kurt Webber"
+  },
+  "S:3": {
+   "name": "Mark McConkey",
+   "party": "Republican",
+   "citizensCount": "Mark E. McConkey"
+  },
+  "S:4": {
+   "name": "David H. Watters",
+   "party": "Democratic",
+   "citizensCount": "David H. Watters"
+  },
+  "S:5": {
+   "name": "Suzanne Prentiss",
+   "party": "Democratic",
+   "citizensCount": "Suzanne M. Prentiss"
+  },
+  "S:6": {
+   "name": "James P. Gray",
+   "party": "Republican",
+   "citizensCount": "James P. Gray"
+  },
+  "S:7": {
+   "name": "Rebecca Harned",
+   "party": "Democratic",
+   "citizensCount": "Rebecca Harned"
+  },
+  "S:8": {
+   "name": "Jim Creighton",
+   "party": "Republican",
+   "citizensCount": "Jim Creighton"
+  },
+  "S:9": {
+   "name": "Matthew McLaughlin",
+   "party": "Democratic",
+   "citizensCount": "Matthew McLaughlin"
+  },
+  "S:10": {
+   "name": "Donovan Fenton",
+   "party": "Democratic",
+   "citizensCount": "Donovan Fenton"
+  },
+  "S:11": {
+   "name": "Shannon Chandley",
+   "party": "Democratic",
+   "citizensCount": "Shannon E. Chandley"
+  },
+  "S:12": {
+   "name": "Carryl Roy",
+   "party": "Democratic",
+   "citizensCount": "Carryl L. Roy"
+  },
+  "S:13": {
+   "name": "Laura Telerski",
+   "party": "Democratic",
+   "citizensCount": "Laura Telerski"
+  },
+  "S:14": {
+   "name": "Sharon Carson",
+   "party": "Republican",
+   "citizensCount": "Sharon M. Carson"
+  },
+  "S:15": {
+   "name": "Tara Reardon",
+   "party": "Democratic",
+   "citizensCount": "Tara Reardon"
+  },
+  "S:16": {
+   "name": "Dian McCarthy",
+   "party": "Democratic",
+   "citizensCount": "Dian McCarthy"
+  },
+  "S:17": {
+   "name": "Howard Pearl",
+   "party": "Republican",
+   "citizensCount": "Howard C. Pearl"
+  },
+  "S:18": {
+   "name": "Leonard Bell",
+   "party": "Democratic",
+   "citizensCount": "Leonard Bell"
+  },
+  "S:19": {
+   "name": "Regina Birdsell",
+   "party": "Republican",
+   "citizensCount": "Regina M. Birdsell",
+   "wikipedia": "Howard Pearl"
+  },
+  "S:20": {
+   "name": "Pat Long",
+   "party": "Democratic",
+   "citizensCount": "Patrick \"Pat\" Long"
+  },
+  "S:21": {
+   "name": "Rebecca Perkins Kwoka",
+   "party": "Democratic",
+   "citizensCount": "Rebecca Perkins Kwoka"
+  },
+  "S:22": {
+   "name": "Daryl Abbas",
+   "party": "Republican",
+   "citizensCount": "Daryl A. Abbas"
+  },
+  "S:23": {
+   "name": "Bill Gannon",
+   "party": "Republican",
+   "citizensCount": "William \"Bill\" Gannon"
+  },
+  "S:24": {
+   "name": "Debra Altschiller",
+   "party": "Democratic",
+   "citizensCount": "Debra Altschiller"
+  }
+ }
+}

@@ -1,0 +1,728 @@
+{
+ "_about": "Winners of West Virginia's 100 House of Delegates seats and 19 Senate races (17 regular, the unexpired terms in Districts 3 and 17: '3sp', '17sp'), November 3, 2026 (states/wv/elected.py): Wikipedia's results tables and WV MetroNews's returns, which agree on every seat but House 69 (AGREED). 'was': the incumbent whose seat it was.",
+ "sources": [
+  "https://en.wikipedia.org/wiki/2026_West_Virginia_House_of_Delegates_election",
+  "https://en.wikipedia.org/wiki/2026_West_Virginia_Senate_election",
+  "https://elections.wvmetronews.com/results.cfm?func=showresults&show=stdelegates",
+  "https://elections.wvmetronews.com/results.cfm?func=showresults&show=stsenate",
+  "https://wvmetronews.com/2026/11/05/blue-wave-splashes-on-to-west-virginia/",
+  "https://mountainstatespotlight.org/2026/11/04/west-virginia-legislature-changes/"
+ ],
+ "read": "2026-12-02",
+ "seats": {
+  "H:1": {
+   "name": "Pat McGeehan",
+   "party": "Republican",
+   "was": "Pat McGeehan",
+   "votes": 3663
+  },
+  "H:2": {
+   "name": "Tony Viola",
+   "party": "Republican",
+   "was": "Mark Zatezalo",
+   "votes": 2757
+  },
+  "H:3": {
+   "name": "Jimmy Willis",
+   "party": "Republican",
+   "was": "Jimmy Willis",
+   "votes": 2338
+  },
+  "H:4": {
+   "name": "Derek Ennis",
+   "party": "Republican",
+   "was": "Shane Stack",
+   "votes": 3184
+  },
+  "H:5": {
+   "name": "Karen Shuler Stakem",
+   "party": "Democratic",
+   "was": "Shawn Fluharty",
+   "votes": 2861
+  },
+  "H:6": {
+   "name": "Don Dewitt",
+   "party": "Republican",
+   "was": "Jeffrey Stephens",
+   "votes": 2561
+  },
+  "H:7": {
+   "name": "Charles Sheedy",
+   "party": "Republican",
+   "was": "Charles Sheedy",
+   "votes": 2787
+  },
+  "H:8": {
+   "name": "Steven L. Smith",
+   "party": "Republican",
+   "was": "Bill Bell",
+   "votes": null
+  },
+  "H:9": {
+   "name": "Kerry G. Murphy",
+   "party": "Republican",
+   "was": "Betsy Kelly",
+   "votes": null
+  },
+  "H:10": {
+   "name": "Justin Beanard",
+   "party": "Republican",
+   "was": "Bill Anderson",
+   "votes": 2972
+  },
+  "H:11": {
+   "name": "Jeff S. Sandy",
+   "party": "Republican",
+   "was": "Bob Fehrenbacher",
+   "votes": 2668
+  },
+  "H:12": {
+   "name": "Dennis V. Rempel",
+   "party": "Democratic",
+   "was": "Vernon Criss",
+   "votes": 1781
+  },
+  "H:13": {
+   "name": "Melissa McCrady",
+   "party": "Republican",
+   "was": "Scot Heckert",
+   "votes": 2486
+  },
+  "H:14": {
+   "name": "Dave Foggin",
+   "party": "Republican",
+   "was": "Dave Foggin",
+   "votes": 3378
+  },
+  "H:15": {
+   "name": "Erica Moore",
+   "party": "Republican",
+   "was": "Erica Moore",
+   "votes": 3084
+  },
+  "H:16": {
+   "name": "Joe Parsons",
+   "party": "Republican",
+   "was": "Joe Parsons",
+   "votes": 3568
+  },
+  "H:17": {
+   "name": "Jonathan Pinson",
+   "party": "Republican",
+   "was": "Jonathan Pinson",
+   "votes": 2738
+  },
+  "H:18": {
+   "name": "Jim Butler",
+   "party": "Republican",
+   "was": "Jim Butler",
+   "votes": 2190
+  },
+  "H:19": {
+   "name": "Kathie Hess Crouse",
+   "party": "Republican",
+   "was": "Kathie Hess Crouse",
+   "votes": 2856
+  },
+  "H:20": {
+   "name": "Sarah Drennan",
+   "party": "Republican",
+   "was": "Sarah Drennan",
+   "votes": 3508
+  },
+  "H:21": {
+   "name": "C. D. Caldwell",
+   "party": "Republican",
+   "was": "Jarred Cannon",
+   "votes": 3202
+  },
+  "H:22": {
+   "name": "Aaron Holley",
+   "party": "Republican",
+   "was": "Daniel Linville",
+   "votes": null
+  },
+  "H:23": {
+   "name": "Evan Worrell",
+   "party": "Republican",
+   "was": "Evan Worrell",
+   "votes": 2711
+  },
+  "H:24": {
+   "name": "Steve Williams",
+   "party": "Democratic",
+   "was": "Patrick Lucas",
+   "votes": 2099
+  },
+  "H:25": {
+   "name": "Sean Hornbuckle",
+   "party": "Democratic",
+   "was": "Sean Hornbuckle",
+   "votes": null
+  },
+  "H:26": {
+   "name": "Matthew Rohrbach",
+   "party": "Republican",
+   "was": "Matthew Rohrbach",
+   "votes": null
+  },
+  "H:27": {
+   "name": "Ric Griffith",
+   "party": "Democratic",
+   "was": "Michael Amos",
+   "votes": 2275
+  },
+  "H:28": {
+   "name": "Ryan Browning",
+   "party": "Republican",
+   "was": "Ryan Browning",
+   "votes": 2511
+  },
+  "H:29": {
+   "name": "Henry Dillon",
+   "party": "Republican",
+   "was": "Henry Dillon",
+   "votes": 1774
+  },
+  "H:30": {
+   "name": "Jeff Eldridge",
+   "party": "Republican",
+   "was": "Jeff Eldridge",
+   "votes": 2105
+  },
+  "H:31": {
+   "name": "Margitta Mazzocchi",
+   "party": "Republican",
+   "was": "Margitta Mazzocchi",
+   "votes": 1630
+  },
+  "H:32": {
+   "name": "Josh Holstein",
+   "party": "Republican",
+   "was": "Josh Holstein",
+   "votes": 2113
+  },
+  "H:33": {
+   "name": "Chris Tipton",
+   "party": "Republican",
+   "was": "Jordan Bridges",
+   "votes": 2258
+  },
+  "H:34": {
+   "name": "Barry C. Marcum",
+   "party": "Republican",
+   "was": "Mark Dean",
+   "votes": 2157
+  },
+  "H:35": {
+   "name": "John Morgan",
+   "party": "Republican",
+   "was": "Adam Vance",
+   "votes": 2018
+  },
+  "H:36": {
+   "name": "David Green",
+   "party": "Republican",
+   "was": "David Green",
+   "votes": 1352
+  },
+  "H:37": {
+   "name": "Marty Gearheart",
+   "party": "Republican",
+   "was": "Marty Gearheart",
+   "votes": 2204
+  },
+  "H:38": {
+   "name": "Joe Ellington",
+   "party": "Republican",
+   "was": "Joe Ellington",
+   "votes": 2549
+  },
+  "H:39": {
+   "name": "Samuel Lusk",
+   "party": "Republican",
+   "was": "Doug Smith",
+   "votes": 2850
+  },
+  "H:40": {
+   "name": "Roy Cooper",
+   "party": "Republican",
+   "was": "Roy Cooper",
+   "votes": 3307
+  },
+  "H:41": {
+   "name": "Jordan Maynor",
+   "party": "Republican",
+   "was": "Jordan Maynor",
+   "votes": 3529
+  },
+  "H:42": {
+   "name": "John Jordan",
+   "party": "Republican",
+   "was": "John Jordan",
+   "votes": 2823
+  },
+  "H:43": {
+   "name": "Chris Toney",
+   "party": "Republican",
+   "was": "Chris Toney",
+   "votes": null
+  },
+  "H:44": {
+   "name": "Bill Roop",
+   "party": "Republican",
+   "was": "Bill Roop",
+   "votes": 2210
+  },
+  "H:45": {
+   "name": "Eric Brooks",
+   "party": "Republican",
+   "was": "Eric Brooks",
+   "votes": 2024
+  },
+  "H:46": {
+   "name": "Jeff Campbell",
+   "party": "Republican",
+   "was": "Jeff Campbell",
+   "votes": 3018
+  },
+  "H:47": {
+   "name": "Ray Canterbury",
+   "party": "Republican",
+   "was": "Ray Canterbury",
+   "votes": 2838
+  },
+  "H:48": {
+   "name": "Mackenzie Holdren",
+   "party": "Republican",
+   "was": "Gregory Watt",
+   "votes": 2382
+  },
+  "H:49": {
+   "name": "Newt McCutcheon",
+   "party": "Republican",
+   "was": "Stanley Adkins",
+   "votes": 2924
+  },
+  "H:50": {
+   "name": "Matthew Anderson",
+   "party": "Democratic",
+   "was": "William Vest",
+   "votes": 1579
+  },
+  "H:51": {
+   "name": "Cy Persinger",
+   "party": "Republican",
+   "was": "Marshall Clay",
+   "votes": 2608
+  },
+  "H:52": {
+   "name": "Tresa Howell",
+   "party": "Republican",
+   "was": "Tresa Howell",
+   "votes": 2192
+  },
+  "H:53": {
+   "name": "Tristan Leavitt",
+   "party": "Republican",
+   "was": "Tristan Leavitt",
+   "votes": 2185
+  },
+  "H:54": {
+   "name": "Mike Pushkin",
+   "party": "Democratic",
+   "was": "Mike Pushkin",
+   "votes": 3520
+  },
+  "H:55": {
+   "name": "JB Akers",
+   "party": "Republican",
+   "was": "JB Akers",
+   "votes": 2896
+  },
+  "H:56": {
+   "name": "Kayla Young",
+   "party": "Democratic",
+   "was": "Kayla Young",
+   "votes": null
+  },
+  "H:57": {
+   "name": "Hollis Lewis",
+   "party": "Democratic",
+   "was": "Hollis Lewis",
+   "votes": null
+  },
+  "H:58": {
+   "name": "Marisa Jackson",
+   "party": "Democratic",
+   "was": "Walter Hall",
+   "votes": 2494
+  },
+  "H:59": {
+   "name": "Andy Shamblin",
+   "party": "Republican",
+   "was": "Andy Shamblin",
+   "votes": 2652
+  },
+  "H:60": {
+   "name": "Dana Ferrell",
+   "party": "Republican",
+   "was": "Dana Ferrell",
+   "votes": 2834
+  },
+  "H:61": {
+   "name": "Dean Jeffries",
+   "party": "Republican",
+   "was": "Dean Jeffries",
+   "votes": 2841
+  },
+  "H:62": {
+   "name": "Roger Hanshaw",
+   "party": "Republican",
+   "was": "Roger Hanshaw",
+   "votes": null
+  },
+  "H:63": {
+   "name": "Lori Dittman",
+   "party": "Republican",
+   "was": "Lori Dittman",
+   "votes": 2583
+  },
+  "H:64": {
+   "name": "Adam Burkhammer",
+   "party": "Republican",
+   "was": "Adam Burkhammer",
+   "votes": 2936
+  },
+  "H:65": {
+   "name": "Carl Martin",
+   "party": "Republican",
+   "was": "Carl Martin",
+   "votes": 2779
+  },
+  "H:66": {
+   "name": "Jonathan Kyle",
+   "party": "Republican",
+   "was": "Jonathan Kyle",
+   "votes": 2657
+  },
+  "H:67": {
+   "name": "Les Mallow",
+   "party": "Republican",
+   "was": "Elias Coop-Gonzalez",
+   "votes": 3100
+  },
+  "H:68": {
+   "name": "Chris Phillips",
+   "party": "Republican",
+   "was": "Chris Phillips",
+   "votes": null
+  },
+  "H:69": {
+   "name": "Danny Hamrick",
+   "party": "Republican",
+   "note": "MetroNews's returns (Hamrick 3,254, Blackwell 1,875); Wikipedia ticks Blackwell in its table but calls the seat a Republican hold and counts 79-21 in its summary",
+   "was": "Keith Marple"
+  },
+  "H:70": {
+   "name": "Shannon Welsh",
+   "party": "Democratic",
+   "was": "Mickey Petitto",
+   "votes": 2258
+  },
+  "H:71": {
+   "name": "Tim McNeely",
+   "party": "Republican",
+   "was": "Laura Kimble",
+   "votes": 2983
+  },
+  "H:72": {
+   "name": "Clay Riley",
+   "party": "Republican",
+   "was": "Clay Riley",
+   "votes": null
+  },
+  "H:73": {
+   "name": "Frank Sturm",
+   "party": "Republican",
+   "was": "Bryan Smith",
+   "votes": 3191
+  },
+  "H:74": {
+   "name": "Guy Ward",
+   "party": "Republican",
+   "was": "Guy Ward",
+   "votes": 3113
+  },
+  "H:75": {
+   "name": "Linda Longstreth",
+   "party": "Democratic",
+   "was": "Phil Mallow",
+   "votes": 2769
+  },
+  "H:76": {
+   "name": "Rick Garcia",
+   "party": "Democratic",
+   "was": "Rick Garcia",
+   "votes": 2620
+  },
+  "H:77": {
+   "name": "Joe Statler",
+   "party": "Republican",
+   "was": "Joe Statler",
+   "votes": 3105
+  },
+  "H:78": {
+   "name": "Michael Wendell",
+   "party": "Democratic",
+   "was": "Geno Chiarelli",
+   "votes": 3124
+  },
+  "H:79": {
+   "name": "Evan Hansen",
+   "party": "Democratic",
+   "was": "Evan Hansen",
+   "votes": 2817
+  },
+  "H:80": {
+   "name": "Olivia Miller",
+   "party": "Democratic",
+   "was": "John Williams",
+   "votes": 2986
+  },
+  "H:81": {
+   "name": "Anitra Hamilton",
+   "party": "Democratic",
+   "was": "Anitra Hamilton",
+   "votes": null
+  },
+  "H:82": {
+   "name": "Eddie Wagoner",
+   "party": "Democratic",
+   "was": "David McCormick",
+   "votes": 3284
+  },
+  "H:83": {
+   "name": "George Street",
+   "party": "Republican",
+   "was": "George Street",
+   "votes": null
+  },
+  "H:84": {
+   "name": "D. Rolland Jennings",
+   "party": "Republican",
+   "was": "D. Rolland Jennings",
+   "votes": 2783
+  },
+  "H:85": {
+   "name": "Alex D. Bosley",
+   "party": "Republican",
+   "was": "John Paul Hott",
+   "votes": 3607
+  },
+  "H:86": {
+   "name": "Steven Schetrom",
+   "party": "Republican",
+   "was": "Bryan Ward",
+   "votes": 3520
+  },
+  "H:87": {
+   "name": "Gary Howell",
+   "party": "Republican",
+   "was": "Gary Howell",
+   "votes": 3122
+  },
+  "H:88": {
+   "name": "Rick Hillenbrand",
+   "party": "Republican",
+   "was": "Rick Hillenbrand",
+   "votes": 3671
+  },
+  "H:89": {
+   "name": "David Cannon",
+   "party": "Republican",
+   "was": "David Cannon",
+   "votes": 3557
+  },
+  "H:90": {
+   "name": "George Miller",
+   "party": "Republican",
+   "was": "George Miller",
+   "votes": 4306
+  },
+  "H:91": {
+   "name": "Chris Clagett",
+   "party": "Republican",
+   "was": "Ian Masters",
+   "votes": 2787
+  },
+  "H:92": {
+   "name": "Michael Hite",
+   "party": "Republican",
+   "was": "Michael Hite",
+   "votes": 2860
+  },
+  "H:93": {
+   "name": "Michael Hornby",
+   "party": "Republican",
+   "was": "Michael Hornby",
+   "votes": 2108
+  },
+  "H:94": {
+   "name": "Donald Bennett",
+   "party": "Republican",
+   "was": "Donald Bennett",
+   "votes": 2565
+  },
+  "H:95": {
+   "name": "Chuck Horst",
+   "party": "Republican",
+   "was": "Chuck Horst",
+   "votes": 2129
+  },
+  "H:96": {
+   "name": "Katie Rose",
+   "party": "Republican",
+   "was": "Lisa White",
+   "votes": 2245
+  },
+  "H:97": {
+   "name": "Lucia Valentine",
+   "party": "Democratic",
+   "was": "S. Chris Anders",
+   "votes": 3450
+  },
+  "H:98": {
+   "name": "Joe Funkhouser",
+   "party": "Republican",
+   "was": "Joe Funkhouser",
+   "votes": 2968
+  },
+  "H:99": {
+   "name": "Regina Dyer",
+   "party": "Democratic",
+   "was": "Wayne Clark",
+   "votes": 3647
+  },
+  "H:100": {
+   "name": "Jenny Thacker",
+   "party": "Democratic",
+   "was": "William Ridenour",
+   "votes": 3415
+  },
+  "S:1": {
+   "name": "Laura Chapman",
+   "party": "Republican",
+   "was": "Laura Chapman",
+   "votes": 14545
+  },
+  "S:2": {
+   "name": "Toby Heaney",
+   "party": "Republican",
+   "was": "Charles H. Clements",
+   "votes": 15397
+  },
+  "S:3": {
+   "name": "Mike Azinger",
+   "party": "Republican",
+   "was": "Mike Azinger",
+   "votes": 16537
+  },
+  "S:3sp": {
+   "name": "Trenton Barnhart",
+   "party": "Republican",
+   "was": "Trenton Barnhart",
+   "votes": 17456
+  },
+  "S:4": {
+   "name": "Eric Tarr",
+   "party": "Republican",
+   "was": "Eric Tarr",
+   "votes": null
+  },
+  "S:5": {
+   "name": "DuRon Jackson",
+   "party": "Democratic",
+   "was": "Mike Woelfel",
+   "votes": 12792
+  },
+  "S:6": {
+   "name": "Mark Maynard",
+   "party": "Republican",
+   "was": "Mark R. Maynard",
+   "votes": 12581
+  },
+  "S:7": {
+   "name": "Zack Maynard",
+   "party": "Republican",
+   "was": "Zack Maynard",
+   "votes": 11797
+  },
+  "S:8": {
+   "name": "Lance Wheeler",
+   "party": "Republican",
+   "was": "T. Kevan Bartlett",
+   "votes": 12497
+  },
+  "S:9": {
+   "name": "Rollan Roberts",
+   "party": "Republican",
+   "was": "Rollan Roberts",
+   "votes": 13628
+  },
+  "S:10": {
+   "name": "Vince Deeds",
+   "party": "Republican",
+   "was": "Vince Deeds",
+   "votes": 17208
+  },
+  "S:11": {
+   "name": "Bill Hamilton",
+   "party": "Republican",
+   "was": "Bill Hamilton",
+   "votes": 17546
+  },
+  "S:12": {
+   "name": "Ben Queen",
+   "party": "Republican",
+   "was": "Ben Queen",
+   "votes": 16413
+  },
+  "S:13": {
+   "name": "John Williams",
+   "party": "Democratic",
+   "was": "Mike Oliverio",
+   "votes": 15503
+  },
+  "S:14": {
+   "name": "Jay Taylor",
+   "party": "Republican",
+   "was": "Jay Taylor",
+   "votes": 18357
+  },
+  "S:15": {
+   "name": "Darren Thorne",
+   "party": "Republican",
+   "was": "Darren Thorne",
+   "votes": 18368
+  },
+  "S:16": {
+   "name": "Jason Barrett",
+   "party": "Republican",
+   "was": "Jason Barrett",
+   "votes": 18600
+  },
+  "S:17": {
+   "name": "Tom Takubo",
+   "party": "Republican",
+   "was": "Tom Takubo",
+   "votes": 14737
+  },
+  "S:17sp": {
+   "name": "Richie Robb",
+   "party": "Democratic",
+   "was": "Anne Charnock",
+   "votes": 14732
+  }
+ }
+}

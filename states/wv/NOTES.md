@@ -148,3 +148,29 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   House and Senate rosters still listed the 2025-26 members on 2026-12-02 (House 91 R, 9 D). Every year's contacts are
   today's members (above), so the site switches when the rosters do; fetch.py reads them daily from November of an
   election year through January (MEMBER_DAYS), weekly otherwise.
+  **Seated from the results meanwhile (2026-12-02, later):** the Secretary of State's 2026 general results aren't
+  linked from sos.wv.gov yet ("#"), and its results host, results.enr.clarityelections.com, answers every request (even
+  robots.txt) with an AWS WAF challenge (202, x-amzn-waf-action: challenge): not worked around. `states/wv/elected.py`
+  (run once by hand, not on GitHub) reads Wikipedia's 2026 House of Delegates and Senate election pages (their results
+  tables: incumbent and ticked winner) and WV MetroNews's returns (elections.wvmetronews.com, "Powered by Citynet",
+  every precinct in; no robots.txt): each district's candidates, parties and votes. They agree on all 100 House seats
+  and 19 Senate races but House 69: Wikipedia's table ticks Jocelyn Blackwell (D) yet calls the seat a "Republican
+  hold" and its own summary counts 79-21; MetroNews gives Danny Hamrick (R) 3,254 to 1,875, so Hamrick (`AGREED`).
+  Totals: House 79 R, 21 D (MetroNews's and Mountain State Spotlight's stories: Democrats 21, up from 9); Senate 30 R,
+  4 D (the 19 races and the 15 holdovers; Wikipedia, MetroNews, Spotlight: four Democrats). The Senate had 17 regular
+  races and two for unexpired terms (Districts 3 and 17, to 2028). New members: House 2 Tony Viola, 4 Derek Ennis, 5
+  Karen Shuler Stakem (D), 6 Don Dewitt, 8 Steven L. Smith, 9 Kerry G. Murphy, 10 Justin Beanard, 11 Jeff S. Sandy, 12
+  Dennis V. Rempel (D), 13 Melissa McCrady, 21 C. D. Caldwell, 24 Steve Williams (D), 27 Ric Griffith (D), 33 Chris
+  Tipton, 34 Barry C. Marcum, 35 John Morgan, 39 Samuel Lusk, 48 Mackenzie Holdren, 49 Newt McCutcheon, 50 Matthew
+  Anderson (D), 51 Cy Persinger, 58 Marisa Jackson (D), 67 Les Mallow, 69 Danny Hamrick, 70 Shannon Welsh (D), 71 Tim
+  McNeely, 73 Frank Sturm, 75 Linda Longstreth (D), 78 Michael Wendell (D), 80 Olivia Miller (D), 82 Eddie Wagoner (D),
+  85 Alex D. Bosley, 86 Steven Schetrom, 91 Chris Clagett, 96 Katie Rose, 97 Lucia Valentine (D), 99 Regina Dyer (D),
+  100 Jenny Thacker (D) (38); Senate 2 Toby Heaney, 5 DuRon Jackson (D), 8 Lance Wheeler, 13 John Williams (D, from the
+  House), 17 Richie Robb (D; Anne Charnock's unexpired term) (5). contacts.py's `seat_elected()` (after the yearly
+  files, on GitHub): while fewer than 9 in 10 of the elected House seats are on the roster (`stale()`), `sitting()`
+  writes contacts_2027.json from elected_2026.json and each Senate district's other senator from the roster, the two
+  lettered by surname (Senate 8: Jeffries is now 8a, Wheeler 8b), through states/seated.py's merge(): returning members
+  keep the roster's email, phone, office, page and counties; new members (and John Williams, whose House contacts no
+  longer apply) have a name, seat and party only. build_data.py's seated() makes that file today's members from
+  December 1. Once the rosters list the new members, the file written from the results is removed (`RESULTS_SOURCE`)
+  and every year's contacts are the roster's again, by themselves.
