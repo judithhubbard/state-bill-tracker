@@ -74,6 +74,14 @@ STATE = {
     "in": re.compile(r"^State budget$", re.I),
     "ky": re.compile(r"^Appropriations measures providing funding and establishing conditions for the operations", re.I),
     "la": re.compile(r"^Provides for the ordinary operating expenses of state government\b", re.I),
+    # Maine's General Fund budgets (2026-12-03): the biennial "Making Unified Appropriations and Allocations from the
+    # General Fund ...", its supplementals, and the baseline budget "Making Certain Appropriations and Allocations and
+    # Changing Certain Provisions of Law Necessary to the Proper Operations of State Government" (LD 424 of 2023, LD 609
+    # of 2025); not the Highway Fund's.
+    "me": re.compile(r"^(?:An Act )?(?:Making|To Make|Make) (?:Unified|Supplemental) Appropriations and Allocations "
+                     r"(?:from the General Fund|for the Expenditures of State Government, General Fund)"
+                     r"|^(?:An Act )?Making Certain (?:Supplemental )?Appropriations and Allocations and Changing Certain "
+                     r"Provisions of (?:the )?Law Necessary to the Proper Operations of State Government", re.I),
     # Nebraska's mainline budget bill.
     "ne": re.compile(r"^Appropriate funds for the expenses of Nebraska State Government\b", re.I),
 }
