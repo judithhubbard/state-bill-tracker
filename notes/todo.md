@@ -175,6 +175,25 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     legislature publishes them (NV's Opinion Poll reports, the NY Senate's aye/nay, VA House and TX House comment
     compilations). Not planned: keyword alerts (the owner chose issues only), lobbyist-only features.
 
+19. **From the coverage chart's gaps (remeasured 2026-12-03, claude.ai/artifact/2zaBRMjgXLDch13k6ghsWR), not yet
+    planned elsewhere:** (a) **Money step in more states** (41 have none; WI and OH are being built): next by population
+    and how much a budget decides bills' fates: Pennsylvania, Illinois, Georgia, North Carolina, Michigan, New Jersey,
+    Massachusetts, Arizona, Tennessee, Maryland, Minnesota, Colorado; measure each state's money-committee routing first.
+    (b) **Testimony links, the rest** (40 states none): states whose forms need a hearing's id (IL, SD, MA, DC: read the
+    ids from the hearing pages if allowed), Colorado (JavaScript page: look for its data service), Idaho (committee
+    codes), Iowa (meeting ids), Connecticut and Michigan (unreachable here: try from GitHub); and for email-only states
+    (MN House, KS, NJ, RI, VT, DE, NM, WI) show the committee's address from the hearing notice with the same tip.
+    (c) **Voters' results for the last 7 states:** MD, MS, NV, NJ, PA, TN, WY (certified results; quick).
+    (d) **"What it does" where it's partial:** Georgia 50% (1,120 bills have only the official title: the Daily
+    Report covers only bills that moved; try the bill texts' opening, as Arkansas), Arizona 33% (bill texts filling to
+    mid-January), Alaska 77%, Alabama 88%; Mississippi none (no summaries published: bill-text openings as Arkansas?).
+    (e) **"Passed in different versions" unmarked** in Alabama, Arkansas, Connecticut (and others the chart shows "No"):
+    read each state's concurrence/conference lines. (f) **Photos** where under 90%: Colorado 70%, Delaware 69% (new
+    members), Connecticut 79%, Hawaii 87%, Arkansas 90%: the legislatures' own member pages, then Wikidata (approved).
+    (g) **Committee agendas, Georgia's Senate** (only in a gated API: ask for access?). (h) **Became law inside a
+    bigger bill** is "Not recorded" in most states: look for each state's own record of it (as California's text
+    comparison).
+
 ### Waiting on a date
 - **DC's committee votes (built 2026-12-02, states/dc/reports.py; not yet on main when written):** after the branch is
   merged and a few download runs have read the reports (about 6 minutes a run, newest first; a few hundred reports a
