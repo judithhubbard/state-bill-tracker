@@ -148,6 +148,9 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     act records (arc-sos.state.al.us, down on 2026-12-01) again: Act 2022-374 (SB 323 may be it) and 2018's acts for
     Colbert County. Tried already: states/al/NOTES.md. Until then both stay at the desk (never a law by default).
 - **About 2026-12-09:** the twin-bill counts of the states joined 2026-12-02 (most fill in as GitHub reads the texts).
+- **About 2026-12-09:** Arizona 2023-24's committee roll calls read in full (the az job's "older sessions' committee
+  roll calls: N bills read, M left" line; about 1,650 bills, 300 a run after 2025-26's backfill); then run
+  `python3 test/data_check.py az` on GitHub's copy and read a few against apps.azleg.gov (states/az/NOTES.md).
 - **Mid-December:** Arizona's staff summaries backlog done (the az job's "bill summaries: N read now, M left" line; read a
   few against the documents); D.C.'s LIMS runs read changed bills (the LegiScan job's log: "period 26 ... N details read").
 - **2026-12-15:** New York's scheduled last day into data/session_calendar.json (the Assembly calendar; again Jan 6); US
@@ -348,6 +351,7 @@ to use (launched 2026-11-21): redo the weighting with real visits in February.
 - 2026-12-02: identical House and Senate bills joined in MA, MI, NC, AK, OH, AZ, CA, VT, GA, NM, WY, OR; every other bicameral state measured (a587830; docs/features.md). Wisconsin and Illinois 2026-12-01 (3314983, 1239587); Mississippi's older years (46eaca4).
 - 2026-12-02: California's bills whose text became law inside another bill (c4b7e8d); a bill that became law inside a larger one shows that outcome (749247d).
 - 2026-12-02: legislators now in office seated (`seated()`): North Dakota's 70th, Delaware, Indiana, South Carolina, Florida, Nevada, Pennsylvania (f149ef2, f3b704e). The live check is under "Can be done now".
+- 2026-12-02: Arizona 2023-24's committee roll calls by name from apps.azleg.gov, merged into the Open States records (states/az/NOTES.md); fills in on GitHub, 300 bills a run.
 - 2026-12-02: Arizona 2023-24's final dispositions now read on GitHub (the az job's "final dispositions from the bill list"), so its "passed in different versions" marks use them.
 - 2026-12-02: older years' "What it does" beside a summary: TX 2015-19, NV, IN, DE, ID, LA 2015-21, MO, KY 2015-16 (4c6c521; states/LIGHT.md); UT 2016/2021/2022, MI 2015/2019, MN 2015, WA 2015 on 2026-12-01.
 - 2026-12-01: older years' "became law inside a larger bill" for Connecticut (0 in every session) and D.C. (2017's B317, 6 bills; db7e666); NE, VA, MI, MN earlier the same day (1aa7778, ba21374).

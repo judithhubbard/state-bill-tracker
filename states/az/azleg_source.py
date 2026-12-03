@@ -221,27 +221,52 @@ def _committee_votes(rec):
     rolls = rec.get("committee") or []
     out = []
     for a in d.get("BillStatusAction") or []:
-        c = a.get("Committee") or {}
-        h, code = c.get("LegislativeBody"), (a.get("Action") or "").strip().upper()
-        if h not in HOUSE or c.get("TypeName") == "Floor" or c.get("CommitteeShortName") in FLOOR:
-            continue
-        ayes, nays = a.get("Ayes") or 0, a.get("Nays") or 0
-        if ayes + nays == 0 or not a.get("ReportDate"):
-            continue
-        if PASS_CODE.match(code):
-            result = "P"
-        elif code.startswith("FAIL"):
-            result = "F"
-        else:
-            continue  # ("W/D" with a count: a withdrawal, not a vote on the bill)
+        code = (a.get("Action") or "").strip().upper()
         roll = next((r for r in rolls if r.get("CommitteeId") == a.get("CommitteeId") and day(r.get("ReportDate")) == day(a.get("ReportDate"))
                      and (r.get("Action") or "").strip().upper() == code), None)
-        names = None
-        if roll and roll.get("Votes"):
-            vs = [v for v in roll["Votes"] if v.get("Vote") != "V"]
-            if sum(v.get("Vote") == "Y" for v in vs) == ayes and sum(v.get("Vote") == "N" for v in vs) == nays:
-                names = [[v.get("FullName") or "", CODE.get(v.get("Vote"), "A")] for v in vs if v.get("Vote") != "Y"]
-        out.append([h, c.get("CommitteeName") or c.get("CommitteeShortName"), day(a["ReportDate"]), ayes, nays, result, names])
+        v = _cvote(a, roll)
+        if v:
+            out.append(v)
+    return out
+
+
+def _cvote(a, roll):
+    """One committee action (and its roll call, if read) -> a committee vote, or None when it isn't a vote on the bill."""
+    c = a.get("Committee") or {}
+    h, code = c.get("LegislativeBody"), (a.get("Action") or "").strip().upper()
+    if h not in HOUSE or c.get("TypeName") == "Floor" or c.get("CommitteeShortName") in FLOOR:
+        return None
+    ayes, nays = a.get("Ayes") or 0, a.get("Nays") or 0
+    if ayes + nays == 0 or not a.get("ReportDate"):
+        return None
+    if PASS_CODE.match(code):
+        result = "P"
+    elif code.startswith("FAIL"):
+        result = "F"
+    else:
+        return None  # ("W/D" with a count: a withdrawal, not a vote on the bill)
+    names = None
+    if roll and roll.get("Votes"):
+        vs = [v for v in roll["Votes"] if v.get("Vote") != "V"]
+        if sum(v.get("Vote") == "Y" for v in vs) == ayes and sum(v.get("Vote") == "N" for v in vs) == nays:
+            names = [[v.get("FullName") or "", CODE.get(v.get("Vote"), "A")] for v in vs if v.get("Vote") != "Y"]
+    return [h, c.get("CommitteeName") or c.get("CommitteeShortName"), day(a["ReportDate"]), ayes, nays, result, names]
+
+
+def older_cvotes(year):
+    """Bill number ("HB2001") -> its committee votes, for a session built from Open States' records (2023-24, which have
+    none): fetch_azleg.py's older_committee_votes() keeps each bill's BillStatusStandingAction answer in
+    azleg_api/<year>/committee/; each row is both the committee's action (code, tally, day) and its roll call."""
+    out = {}
+    base = os.path.join(folder(year), "committee")
+    for f in sorted(os.listdir(base)) if os.path.isdir(base) else []:
+        try:
+            with open(os.path.join(base, f), encoding="utf-8") as fh:
+                rows = json.load(fh).get("rows")
+        except (OSError, ValueError):
+            continue
+        if rows:
+            out[f[:-5]] = sorted((v for v in (_cvote(r, r) for r in rows) if v), key=lambda v: v[2])
     return out
 
 

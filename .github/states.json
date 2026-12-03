@@ -146,7 +146,7 @@
    ],
    "minutes": 110,
    "run": "(command -v tesseract >/dev/null && command -v pdftotext >/dev/null || sudo apt-get install -y -qq poppler-utils tesseract-ocr >/dev/null); python3 states/openstates_bulk.py az; python3 states/az/fetch.py; python3 states/az/azleg.py && python3 states/az/contacts.py; m=$(( (${FETCH_MINUTES:-110} * 60 - SECONDS) / 60 - 8 )); if [ $m -gt 3 ]; then python3 states/az/fetch_azleg.py --minutes $m || true; fi",
-   "note": "Open States (the free tier's daily quota), then azleg.gov at its two-minute crawl delay (committee agendas first, at most 14 minutes of PDFs: pdftotext; last, the research staffs' bill summaries and fact sheets until 24 minutes into the run, states/az/summaries.py; then, in the same window, bills' introduced texts for bills no summary covers, states/az/billtext.py)."
+   "note": "Open States (the free tier's daily quota), then azleg.gov at its two-minute crawl delay (committee agendas first, at most 14 minutes of PDFs: pdftotext; last, the research staffs' bill summaries and fact sheets until 24 minutes into the run, states/az/summaries.py; then, in the same window, bills' introduced texts for bills no summary covers, states/az/billtext.py); then apps.azleg.gov in the time left (10 seconds a request, the webmaster's terms): 2025-26's changed bills and committee roll calls, then 2023-24's committee roll calls, at most 300 bills a run (states/az/fetch_azleg.py)."
   },
   {
    "name": "North Carolina",

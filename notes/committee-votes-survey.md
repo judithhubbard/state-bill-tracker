@@ -134,8 +134,9 @@ on every action. **S: one more call in fetch_azleg.py's read_bill() for bills wi
 azleg_source.py turning them into kind "C" votes.**
 **Built 2026-12-02** (states/az/NOTES.md, "Committee votes by member"): every tallied committee action is a vote with its
 result; names fill in as fetch_azleg.py reads each bill's roll calls (about 2,000 requests, several runs). Open States'
-2023-24 records have no committee votes (2024: every vote a floor passage). 2023-24 stays on Open States (whether its records carry committee votes
-is unverified).
+2023-24 records have no committee votes (2023 and 2024 checked: every vote a floor passage or the Committee of the Whole's
+uncounted "do pass"); 2023-24's come from apps.azleg.gov too, merged into the Open States records (built 2026-12-02,
+"Second pass" below).
 
 ### Minnesota (22)
 House committee minutes are HTML (www.house.mn.gov/Committees/minutes/<comm>/<id>; robots.txt "Disallow: /Fiscal2/" only).
@@ -288,17 +289,18 @@ Committees don't take roll calls; members sign the report with their recommendat
   couldn't do (a probe script was written, not committed). The sheets are named by a committee vote number found only on
   the barred status page; Open States has no CT committee votes for 2025.
 - **DC**: not fetched; the owner's decision on lims.dccouncil.gov/downloads/ is still needed.
-- **Arizona 2023-24**: available from apps.azleg.gov with names; not built (about 4,000 requests and a merge into the
-  Open States path).
+- **Arizona 2023-24**: built 2026-12-02 (states/az/NOTES.md, "Committee votes by member for 2023-24"): the BillId from
+  the session's bill list (already read monthly), so one request a bill, and only for bills Open States shows past their
+  readings: about 1,650 requests (4.6 hours), at most 300 a run on GitHub, merged into the Open States records by bill
+  number.
 
 ## Checks still open
 
 Settled 2026-12-02 (second pass):
 - AZ: Open States' 2023-24 records have no committee votes, but apps.azleg.gov has them by name for earlier sessions too
   (SessionId 127 = 2023, 128 = 2024; SB 1001 of 2023: DPA 4-3, PFC 4-3, DP 9-6, C&P 5-3, each with every member's vote,
-  Rules' C&P included; the W/D action carries none). Not built: 2023-24 are Open States' records, so it needs a bill's
-  BillId and status (verbose detail) plus the roll calls, about 4,000 requests at the terms' 10 seconds (11 hours), and a
-  merge into convert.py's Open States path.
+  Rules' C&P included; the W/D action carries none). Built 2026-12-02 (Second pass, above): the BillIds come from the
+  bill list, so no status record is read, and the merge into convert.py's Open States path is by bill number.
 - TX: built (above).
 - GA: not published (table).
 - MN: built for the House (below). The Senate's minutes (www.mnsenate.gov/schedule/hearing_minutes.html?hearing_id=,

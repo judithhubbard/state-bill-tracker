@@ -679,7 +679,8 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   record's committee votes are `[house, "C", committee, day, yes, no, [[member, code], ...], result]`; only votes on the
   bill's own question (a recommendation, or a motion against the bill turned round), never amendments, with the result
   (vote[7]) where the count says otherwise. Added: **Arizona** (apps.azleg.gov's BillStatusStandingAction, one request a
-  bill within the webmaster's terms; committee members from each committee's latest roll call: states/az/NOTES.md).
+  bill within the webmaster's terms; committee members from each committee's latest roll call; 2023-24's merged into
+  the Open States records by bill number, about 1,650 requests filling in at 300 a run: states/az/NOTES.md).
   **Louisiana** 2026: failed motions to report and involuntary deferrals kept with their result (states/la/NOTES.md).
   **Idaho**: roll calls read from the committees' minutes PDFs (states/id/minutes.py, states/id/NOTES.md).
   **New Hampshire**: the Docket's committee report tallies, no names (states/nh/NOTES.md).
