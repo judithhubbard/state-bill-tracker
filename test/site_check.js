@@ -39,8 +39,8 @@ const AXE_UNTIL = Date.now() + +arg("axe-minutes", 40) * 60000; // and stop runn
 const QUICK_HOURS = 8, ALL_HOURS = 30, DROP = 0.10;
 // States whose source refuses us while a request for access is pending: stale is a LOOK, not a FAIL, until the day given
 // (then it fails again, so it can't be forgotten). Alabama: alaleg.gov's API answers 403 since 2026-12-02; request sent
-// 2026-12-02 (notes/data-requests.md); follow up 2026-12-16.
-const KNOWN_OUT = { al: { until: "2026-12-16", why: "alaleg.gov refuses the download; access request pending" } };
+// 2026-12-02 (notes/data-requests.md); follow up 2026-12-08 (the owner: "December 16 is a long ways away").
+const KNOWN_OUT = { al: { until: "2026-12-09", why: "alaleg.gov refuses the download; access request pending" } };
 // A quiet state's "updated" mark is saved only every 12 hours (download.yml), so its page may lag that much behind its
 // last successful download; CHECKED (from download.yml's runs) holds those times.
 const MARK_HOURS = 12, CHECKED = {};
