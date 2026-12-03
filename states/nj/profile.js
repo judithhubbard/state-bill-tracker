@@ -9,6 +9,18 @@ const STATE = {
   houses: { S: "Senate", A: "Assembly" },
   // "Find your legislators": a town, or an address (the public site; the Census geocoder gives the district).
   addressLookup: true,
+  // The bill panel's "Or email the committee" row (tracker.html's testifyRow()): the committee aide's address from
+  // COMMITTEE.TXT (convert.py's agendas(): {email} on the meeting). Facts from the Legislature's FAQ ("I would like to
+  // testify"; 2026-12-03): written testimony may go to the committee aide electronically; testimony "is a public record
+  // and may be posted on the Legislature's website". No deadline stated. (Some meetings also open an online Register to
+  // Testify form, njleg.gov's live proceedings: not read here.)
+  testify: {
+    head: (day) => `Or email the committee before the ${day} meeting`,
+    desc: (meet) => `Send written testimony to ${meet.email}.`,
+    button: "Email",
+    url: (b, v, meet) => (meet.email ? `mailto:${meet.email}?subject=${encodeURIComponent(`Testimony on ${v.p}`)}` : null),
+    tip: "You don't have to speak. Email your testimony to the committee's aide: name the bill, say whether you support or oppose it, and why, in a few sentences. Testimony is a public record and may be posted online, so leave out anything private.",
+  },
   // The picture at the top of How (tracker.html's renderHowPic()): how bills move ("twins": the same bill filed in
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.

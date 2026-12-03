@@ -157,3 +157,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   and agenda weren't read.
 
 **Hearing video (2026-12-03; notes/hearing-video-survey.md):** fetch.py's hearing_videos() reads each completed hearing's page (malegislature.gov/Events/Hearings/Detail/<id>) until it plays a recording; 1 of 4 sampled had one. Linked to the hearing's page.
+
+
+## Speaking up at a hearing (2026-12-03)
+
+The bill panel links the hearing's page, malegislature.gov/Events/Hearings/Detail/<EventId> (fetch.py's hearings() keeps the id as `{"hid"}`), which says how that committee takes testimony (MyLegislature sign-up, a form, or email). A joint committee's meeting ("Joint Public Service") now counts as the bill's committee ("Public Service") for the panel's hearing row (before, the row didn't show). Still open: the chair row (from the plan's book: taGroups() found no committee in the contacts for it) asks the chair to "put it on the committee agenda" even while the bill is on one.

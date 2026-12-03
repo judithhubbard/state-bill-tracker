@@ -115,3 +115,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   /wp-content/ uploads) in caucus.json (pages read before photos were are read again once), and photos.py's
   `de_caucuses()` uses it for the member of that name. 43 of 62 before, 61 of 62 after (Rachel Krantz, H:6, has no caucus
   page yet).
+
+
+## Speaking up at a hearing (2026-12-03)
+
+fetch.py's comment_address() reads the written-comment address from each meeting's AgendaComments (each Senate committee's own, HouseCommitteeComment@delaware.gov for the House; none for minutes-only meetings) into the agenda entry's `{"email"}`; the bill panel shows "Or email the committee". The first download after this change fills it.

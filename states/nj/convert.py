@@ -315,6 +315,10 @@ def agendas(session):
     # Only the site's records: the voting sessions' boards also list joint and concurrent resolutions that aren't
     # constitutional amendments (AJR103, ACR144 of 2026), which the site leaves out.
     kept = set(_main_bills(z))
+    # The committee aide's address for written testimony, as COMMITTEE.TXT's Phone column prints it ("(609)847-3865 or
+    # e-mail: OLSAideAJU@njleg.org"; 52 of 57 committees in 2026): profile.js's testify "Email the committee" row.
+    emails = {r["Code"]: m.group(0) for r in _rows(z, "COMMITTEE.TXT")
+              for m in [re.search(r"[\w.+-]+@njleg\.org", r.get("Phone") or "", re.I)] if m}
     out = defaultdict(list)
     for r in _rows(z, "BAGENDA.TXT"):
         floor = r["Type"] == "Session"
@@ -326,6 +330,8 @@ def agendas(session):
         m = re.match(r"(\d+):(\d+) ([AP])M", r["Time"])
         hour = (int(m.group(1)) % 12 + (12 if m.group(3) == "P" else 0)) if m else 0
         entry = [f"{HOUSE[house]} {name}", f"{iso(r['Date'])}T{hour:02d}:{int(m.group(2)) if m else 0:02d}:00"] + (["floor"] if floor else [])
+        if not floor and emails.get(r["CommHouse"]):
+            entry.append({"email": emails[r["CommHouse"]]})
         bill = r["BillType"] + r["BillNumber"]
         if bill not in kept:
             continue

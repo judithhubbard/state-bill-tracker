@@ -150,3 +150,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   with its photo (/wp-content/uploads/sessioninfo/2027/directory/Moyle43.jpg), name, district and seat: photos.py's
   `id_membership()` (weekly), used only for the member of that name ("Debra Geyer" and "Nathan Roberts" on the cards: the
   nickname list now knows Debbie and Nate). 84 of 105 before, 105 of 105 after.
+
+
+## Speaking up at a hearing (2026-12-03)
+
+The bill panel links the committee page's Testimony Registration tab (#hcode-tab-style2testimony-registration-remote-in-person), by code from the saved committee pages (convert.py's testimony_codes(): only pages with that tab; in 2026 none on HAGR, HAPP, HREV, HTRA, HWAY, JFAC, SFIN). Idaho residents; for or against without speaking, or in person, phone, Zoom or written.

@@ -92,6 +92,17 @@ const STATE = {
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
+  // The bill panel's "Or speak up at the hearing" row (tracker.html's testifyRow()): the meeting's own registration
+  // form, sdlegislature.gov/Testify/<agenda's DocumentId> (states/sd/fetch.py's agendas(); the agenda prints the same
+  // link). Facts from the LRC's release of 2026-01-12 (registration required to testify; at least 24 hours ahead) and
+  // the form (For, Against or Presenting on each item; comments up to 4,000 characters; no account). 2026-12-03.
+  testify: {
+    head: (day) => `Or speak up at the ${day} hearing`,
+    desc: "Register for or against it, in person, remotely or in writing.",
+    button: "Register",
+    url: (b, v, meet) => (meet.hid ? `https://sdlegislature.gov/Testify/${meet.hid}` : null),
+    tip: "You don't have to speak. Registering takes a few minutes and needs no account: pick for or against, then come in person, ask to join remotely, or just send written comments. Everyone who testifies must register, ideally 24 hours before.",
+  },
   townWord: "City, town or county",
   addressLookup: true,
   findReps: "https://sdlegislature.gov/Legislators/Find",

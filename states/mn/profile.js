@@ -134,6 +134,19 @@ const STATE = {
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
+  // The bill panel's "Or email the committee" row (tracker.html's testifyRow()), House meetings only: the staff address(es)
+  // the meeting's notice gives for testimony and handouts (fetch.py's testimony_address(); none for a bill heard by
+  // invitation only). Facts from 2026's notices (2026-12-03): written testimony and handouts as PDFs; deadlines vary by
+  // committee, often noon the business day before; written testimony is public, part of the committee's record, and may
+  // be posted on its page. (The Senate's testimony process wasn't determined.)
+  testify: {
+    houses: ["H"],
+    head: (day) => `Or email the committee before the ${day} hearing`,
+    desc: (meet) => `Send written testimony, or ask to testify: ${meet.email.split(",").join(" and ")}.`,
+    button: "Email",
+    url: (b, v, meet) => (meet.email ? `mailto:${meet.email}?subject=${encodeURIComponent(`Testimony on ${v.p}`)}` : null),
+    tip: "You don't have to speak. Email written testimony to the committee's staff, as a PDF, or ask to testify. The hearing notice gives the deadline, often noon the day before. Written testimony is public and may be posted on the committee's page.",
+  },
   townWord: "City or county",
   addressLookup: true,
   findReps: "https://gis.lcc.mn.gov/iMaps/districts/",

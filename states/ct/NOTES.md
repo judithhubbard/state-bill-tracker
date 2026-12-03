@@ -134,3 +134,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   were). 148 of 187 before; 147 here (Perillo's wrong photo dropped) until GitHub's runs check the seats' photos, which
   should bring nearly all 187. The House Republicans' site was redesigned (its old photo links now answer a web page:
   16 "bad"); its new pages (www.cthousegop.com/candelora) show each member's headshot, a fallback if legpics don't answer.
+
+
+## Speaking up at a hearing (2026-12-03)
+
+Public hearings (the events feed's PHR and PHC) are marked "hearing" in agendas.json, and the bill panel links the committee's Written Testimony Submission form, ?comm_code=<code> (convert.py's testimony_codes(), from committee.csv). The form was read from a GitHub run (2026-12-03, a one-time probe branch, since deleted): this computer fails the TLS handshake with cga.ct.gov. PDF uploads; public record; staff review before posting; "Submit Anonymously".

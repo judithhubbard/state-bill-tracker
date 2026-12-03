@@ -79,6 +79,18 @@ const STATE = {
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
+  // The bill panel's "Or speak up at the hearing" row (tracker.html's testifyRow()): the hearing's own page
+  // (malegislature.gov/Events/Hearings/Detail/<EventId>, the id states/ma/fetch.py's hearings() reads), which says how
+  // that committee takes testimony: a MyLegislature sign-up, a form or an email, each with its own deadline. Facts from
+  // hearing pages 5820 and 5826 and the how-to-sign-up guide (2026-12-03): written testimony "may be made publicly
+  // available at the discretion of the Chairs".
+  testify: {
+    head: (day) => `Or speak up at the ${day} hearing`,
+    desc: "The hearing's page says how to send testimony, and by when.",
+    button: "Hearing page",
+    url: (b, v, meet) => (meet.hid ? `https://malegislature.gov/Events/Hearings/Detail/${meet.hid}` : null),
+    tip: "You don't have to speak. Most committees take written testimony, by email, a form or a free MyLegislature account; the hearing's page says which, and the deadline. Written testimony may be made public.",
+  },
   townWord: "City or town",
   addressLookup: true,
   findReps: "https://malegislature.gov/Search/FindMyLegislator",

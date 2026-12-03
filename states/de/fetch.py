@@ -536,6 +536,21 @@ def meeting_time(s):
         return None
 
 
+def comment_address(notice):
+    """The address the meeting notice (the grid's AgendaComments, HTML) gives for written public comment, or "": "Written
+    remarks on the legislative agenda items may be submitted to the Senate Agriculture Committee's email address at
+    SenateAgriculture@delaware.gov" (each Senate committee its own), "All written comments should be submitted to
+    HouseCommitteeComment@delaware.gov" (every House meeting). Not the staff contact ("Contact Marley Fishburn at ... for
+    questions about the agenda"), and none for a meeting with "no public comment" (minutes only). Read 2026-12-03 from
+    the past meetings' grids (profile.js's testify)."""
+    t = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", notice or "")))
+    if re.search(r"no public comment", t, re.I):
+        return ""
+    m = re.search(r"\bwritten (?:public )?(?:remarks|comments?|testimony)\b[^@]{0,160}?\b(?:submitted|sent|e-?mailed) to\b"
+                  r"[^@]{0,80}?([\w.+-]+@delaware\.gov)\b", t, re.I)
+    return m.group(1) if m else ""
+
+
 def agendas():
     """The committee meetings from yesterday to three weeks ahead (POST /json/CommitteeMeetings/GetUpcomingCommitteeMeetings,
     the Committee Meetings page's grid) and each one's agenda (/json/MeetingNotice/GetCommitteeMeetingItems?
@@ -573,6 +588,7 @@ def agendas():
             print(f"agendas: meeting {m.get('CommitteeMeetingId')}'s agenda failed; the last copy is kept", flush=True)
             return
         n += 1
+        mail = comment_address(m.get("AgendaComments"))
         names = {m.get("CommitteeId"): f"{m.get('CommitteeTypeName') or ''} {m.get('CommitteeName') or ''}".strip(),
                  m.get("SharedWithCommitteeId"): f"{m.get('SharedCommitteeTypeName') or ''} "
                                                  f"{m.get('SharedCommitteeName') or ''}".strip()}
@@ -581,8 +597,9 @@ def agendas():
             if not b or not it.get("LegislationId"):
                 continue
             entry = [names.get(it.get("CommitteeId")) or names[m.get("CommitteeId")], when.strftime("%Y-%m-%dT%H:%M:00")]
+            entry += [{"email": mail}] if mail else []
             key = b.group(1) + b.group(2)
-            if entry not in out[m["AssemblyId"]].setdefault(key, []):
+            if not any(e[:2] == entry[:2] for e in out[m["AssemblyId"]].setdefault(key, [])):
                 out[m["AssemblyId"]][key].append(entry)
     for ga, bills in out.items():
         folder = os.path.join(DATA, str(first_year(ga)))

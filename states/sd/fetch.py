@@ -348,9 +348,12 @@ def agendas(year):
                     if entry not in out.setdefault(f"{kind}{int(num)}", []):
                         out[f"{kind}{int(num)}"].append(entry)
                 continue
+            # (The agenda's DocumentId is the meeting's registration form, sdlegislature.gov/Testify/<id>: the agenda
+            # itself says "Register electronically to testify: https://sdlegislature.gov/testify/304368"; profile.js's
+            # testify, 2026-12-03.)
             for kind, num in AGENDA_BILL.findall(body):
-                entry = [name, stamp]
-                if entry not in out.setdefault(f"{kind}{int(num)}", []):
+                entry = [name, stamp, {"hid": str(d["DocumentId"])}]
+                if not any(e[:2] == entry[:2] for e in out.setdefault(f"{kind}{int(num)}", [])):
                     out[f"{kind}{int(num)}"].append(entry)
     if failed and not meetings and os.path.exists(os.path.join(folder, "agendas.json")):
         print(f"agendas: {failed} requests failed; kept the last copy", flush=True)

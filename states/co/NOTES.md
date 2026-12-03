@@ -125,3 +125,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   2024, 1 in 2025, 0 in 2026, all different bills by their official titles (HB24-1399 and SB24-116, "Discounted Care for
   Indigent Patients", are two laws; HB24-1152 and SB24-154 ADUs and converted ADUs; HB24-1303 and SB24-157; HB25-1274 the
   ballot question, SB25-214 the reimbursements). No two share an official title ("Concerning ..."). Left unpaired.
+
+
+## Speaking up at a hearing (2026-12-03)
+
+The bill panel links leg.colorado.gov/testimony (sites.coleg.gov/public-testimony): one form for every hearing; the app keeps the chosen bill in the browser, so it can't be linked to a bill. Its API (api.coleg.gov/witness, with a key embedded in the app) isn't used.

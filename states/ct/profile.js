@@ -105,6 +105,17 @@ const STATE = {
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
+  // The bill panel's "Or send testimony" row (tracker.html's testifyRow()), for a public hearing (fetch.py marks PHR and
+  // PHC events "hearing"): the committee's Written Testimony Submission form, by its code (convert.py's
+  // testimony_codes()). Facts from the form, read from GitHub on 2026-12-03 (this computer can't reach cga.ct.gov): PDF
+  // uploads; all submitted testimony is public record; staff review it before it's published; "Submit Anonymously".
+  testify: {
+    head: (day) => `Or send testimony for the ${day} hearing`,
+    desc: "Send the committee written testimony.",
+    button: "Send testimony",
+    url: (b, v, meet, code) => (meet.kind === "hearing" && code ? `https://www.cga.ct.gov/aspx/CGATestimonySub/CGAtestimonysubmission.aspx?comm_code=${code}` : null),
+    tip: "You don't have to speak. Written testimony takes a few minutes: pick the bill and upload it as a PDF. Committee staff post it online, and it's a public record, so leave out anything private (the form lets you submit anonymously).",
+  },
   townWord: "Town",
   addressLookup: true,
   findReps: "https://www.cga.ct.gov/asp/menu/cgafindleg.asp",

@@ -83,6 +83,18 @@ const STATE = {
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
+  // The bill panel's "Or speak up at the hearing" row (tracker.html's testifyRow()): the committee page's Testimony
+  // Registration tab, as the agendas' own "Register to Testify" links it; only committees whose page has the tab
+  // (convert.py's testimony_codes()). Facts from the tab and the LSO's Remote Testimony Registration guide (Idaho
+  // residents; a for-or-against choice without speaking; in person, phone, Zoom or written; information may be public
+  // except email and address). 2026-12-03.
+  testify: {
+    head: (day) => `Or speak up at the ${day} hearing`,
+    desc: "Register for or against it, or to testify.",
+    button: "Register",
+    url: (b, v, meet, code) => (code ? `https://legislature.idaho.gov/sessioninfo/${DATA.session}/standingcommittees/${code}/#hcode-tab-style2testimony-registration-remote-in-person` : null),
+    tip: "You don't have to speak. Registering for or against takes a few minutes, for Idaho residents. You can also sign up to testify in person, by phone or on Zoom, or send written testimony. Your name may be made public, but not your email or address.",
+  },
   townWord: "City or county",
   addressLookup: true,
   findReps: "https://legislature.idaho.gov/legislators/whosmylegislator/",

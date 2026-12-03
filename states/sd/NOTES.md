@@ -90,3 +90,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   own vehicle, later amended into different bills. That leaves 4 real pairs in three years (HB 1159 / SB 158 of 2024; HB
   1067 / SB 224, HB 1151 / SB 77 and HB 1322 / SB 139 of 2026) and a few differing in a word (HB 1206 / SB 146 of 2025,
   HB 1207 / SB 176 of 2026): too few for a reader of introduced texts in fetch.py. Look again if a session has many.
+
+
+## Speaking up at a hearing (2026-12-03)
+
+The bill panel links the meeting's registration form, sdlegislature.gov/Testify/<id>, where <id> is the agenda's DocumentId (fetch.py's agendas() keeps it as the entry's `{"hid"}`; the agenda prints the same link). Registration is required to testify (LRC release, 2026-01-12), ideally 24 hours ahead; the form closes 12 hours after the start. notes/testimony-systems.md.

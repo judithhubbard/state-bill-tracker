@@ -947,7 +947,8 @@ def clock(t):
 
 def house_meetings(page):
     """The House's schedule page (/Schedules/All: every posted meeting of the House's committees and the joint
-    commissions, one card each) -> [(name, "2027-01-20T08:15:00", [bill keys])], canceled ones left out."""
+    commissions, one card each) -> [(name, "2027-01-20T08:15:00", [bill keys], {"email", "closed"} or {})], canceled ones
+    left out (the testimony address, and the bills heard by invitation only: testimony_address(), invite_only())."""
     out = []
     for card in re.split(r'<div class="card pb-3', page)[1:]:
         head = re.search(r'class="card-header (bg-[a-z]+)".*?<span[^>]*>(.*?)</span>.*?<h3>(.*?)</h3>', card, re.S)
@@ -974,7 +975,42 @@ def house_meetings(page):
         if not bills:  # no "Bills Added" list: the numbers the agenda text names
             agenda = re.search(r"<b>Agenda:</b>(.*?)</div>", body, re.S)
             bills = [bill_key(k, n) for k, n in re.findall(r"\b([HS])\.?\s?F\.?\s?(\d{1,4})\b", clean(agenda.group(1)) if agenda else "")]
-        out.append((name, f"{day.isoformat()}T{clock(when[m.end():])}", list(dict.fromkeys(bills))))
+        # (The testimony address, but not for bills heard by invitation only.)
+        mail, closed = testimony_address(body), invite_only(body)
+        mail = mail if closed is not None else ""
+        out.append((name, f"{day.isoformat()}T{clock(when[m.end():])}", list(dict.fromkeys(bills)),
+                    {"email": mail, "closed": sorted(closed)} if mail else {}))
+    return out
+
+
+def testimony_address(card):
+    """The address(es) a House meeting's notice gives for testimony, comma-joined, or "": the first sentence about
+    testifying, written testimony or handouts that names @house.mn.gov addresses ("Individuals wishing to testify and/or
+    submit written testimony ... should contact both Polly Cerkvenik, via email at polly.cerkvenik@house.mn.gov and Jody
+    Withers via email at jody.withers@house.mn.gov by 2:00 PM ..."; "HANDOUTS: ... emailed to the Committee Administrator
+    at amanda.rudolph@house.mn.gov"), never the amendments sentence. Read 2026-12-03 from 2026's notices (profile.js's
+    testify). (Bills whose testimony is by invitation only: invite_only().)"""
+    t = clean(html.unescape(re.sub(r"<[^>]+>", " ", card or "")))
+    for s in re.split(r"(?<=[.!?])\s+(?=[A-Z])", t):
+        if re.match(r"\W*amendments?\b", s, re.I) or not re.search(r"\btestif|\btestimony\b|\bhandouts?\b", s, re.I):
+            continue
+        mails = list(dict.fromkeys(a.lower() for a in re.findall(r"[\w.+-]+@house\.mn\.gov\b", s, re.I)))
+        if mails:
+            return ",".join(mails)
+    return ""
+
+
+def invite_only(card):
+    """Bills a House notice says take testimony by invitation only ("Testimony on HF4231, HF4232 is invite only."), as
+    bill keys, or None for every bill when such a sentence names none."""
+    t = clean(html.unescape(re.sub(r"<[^>]+>", " ", card or "")))
+    out = set()
+    for s in re.split(r"(?<=[.!?])\s+(?=[A-Z])", t):
+        if re.search(r"invit(?:e|ation)[ -]only|by invitation only", s, re.I):
+            named = [bill_key(k, n) for k, n in re.findall(r"\b([HS])\.?\s?F\.?\s?(\d{1,4})\b", s)]
+            if not named:
+                return None
+            out.update(named)
     return out
 
 
@@ -1103,7 +1139,9 @@ def agendas(folder):
             media = media[0] if media else {}
             for b in bills:
                 if not any(x[:2] == [name, when] for x in out.setdefault(b, [])):
-                    out[b].append([name, when] + ([{"live": media["live"]}] if media.get("live") else []))
+                    # (A Senate hearing's live page; a House meeting's testimony address: testimony_address().)
+                    extra = {k: media[k] for k in ("live", "email") if media.get(k) and not (k == "email" and b in media.get("closed", []))}
+                    out[b].append([name, when] + ([extra] if extra else []))
                 if media.get("video") and when[:10] < TODAY.isoformat() and [when[:10], name, media["video"]] not in vids.setdefault(b, []):
                     vids[b].append([when[:10], name, media["video"]])
     save(vids, vpath)

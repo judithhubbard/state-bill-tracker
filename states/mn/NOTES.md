@@ -200,3 +200,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   media department webcast-schedule usage": not read.
 
 **Hearing video (2026-12-03; notes/hearing-video-survey.md):** the Senate schedule API's live_video_link ("Livestream") and YouTube id (recording, kept in videos.json); the House's video is by room only.
+
+
+## Speaking up at a hearing (2026-12-03)
+
+House meetings only: fetch.py's testimony_address() reads the staff address(es) a meeting card's notice gives for testimony and handouts (not the amendments sentence; two in 2025-26's tied House) into the agenda entry's `{"email"}`, comma-joined; bills heard "invite only" (invite_only()) get none. The Senate's process wasn't determined.

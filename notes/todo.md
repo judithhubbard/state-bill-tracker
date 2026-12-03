@@ -203,10 +203,15 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     ("Approp-Health and Human Services"), so their chairs aren't matched to the records' names (the asks fall back to the
     Speaker; also affects the chair rows of bills waiting there); Pennsylvania's `fundCal.firstTerm` needs 2031 if a new
     governor is elected in 2030.
-    (b) **Testimony links, the rest** (40 states none): states whose forms need a hearing's id (IL, SD, MA, DC: read the
-    ids from the hearing pages if allowed), Colorado (JavaScript page: look for its data service), Idaho (committee
-    codes), Iowa (meeting ids), Connecticut and Michigan (unreachable here: try from GitHub); and for email-only states
-    (MN House, KS, NJ, RI, VT, DE, NM, WI) show the committee's address from the hearing notice with the same tip.
+    (b) **Testimony links: second round done 2026-12-03** (docs/features.md, notes/testimony-systems.md): SD, MA, ID,
+    CT, CO, MI House and DC linked; "Or email the committee" for NJ, DE, NM Senate and MN House (DE, NM and MN fill at
+    their next download). Left, owner's calls: Illinois (hearing ids only on www.ilga.gov's committee hearing pages,
+    which robots.txt allows but states/il/NOTES.md says turn bots away: read a few a day?), Vermont and Rhode Island
+    (addresses only on committee pages, not in the notices we read: use them?), NJ's per-meeting Register to Testify form
+    (when on). Left, can't yet: Iowa (submit link for an upcoming meeting: January 2027), Kansas (Cloudflare challenge,
+    from GitHub too), Wisconsin (no address published), Michigan and Minnesota Senates (email; not determined).
+    Found on the way: Massachusetts's chair row (from the plan's book, no contacts committee) still asks the chair to
+    "put it on the committee agenda" while the bill is on one (S3288, hearing Dec 10).
     (c) **Voters' results for the last 7 states (done 2026-12-03, but for November 2026's certified figures):** New
     Jersey's six amendments of 2018-21 entered from the Division of Elections' official lists; Mississippi, Nevada,
     Pennsylvania and Wyoming sent nothing to the voters from the sessions shown (each NOTES.md); Maryland's three and

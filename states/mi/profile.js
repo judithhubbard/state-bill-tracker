@@ -71,6 +71,19 @@ const STATE = {
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
+  // The bill panel's "Or send testimony" row (tracker.html's testifyRow()): the House's written testimony form
+  // (house.mi.gov/SubmitTestimony: committee, then meeting, then agenda item, chosen on the form; no link to one). The
+  // Senate takes testimony by email. Facts from the form (2026-12-03): a position card (Support, Oppose, Neutral) and/or
+  // written testimony with an optional PDF; name and email; public online with each bill; until 11:59 p.m. meeting day.
+  testify: {
+    houses: ["H"],
+    head: (day) => `Or send testimony for the ${day} hearing`,
+    desc: "Pick the committee, the meeting and this bill on the House's form.",
+    button: "Send testimony",
+    url: () => "https://house.mi.gov/SubmitTestimony",
+    closes: (w) => `${w.slice(0, 10)}T23:59:00`,
+    tip: "You don't have to speak. The form takes a few minutes and needs no account: say you support or oppose it, and add a short note or a PDF if you like. It's posted online with the bill, with your name. Open until 11:59 p.m. the day of the meeting.",
+  },
   townWord: "City or township",
   addressLookup: true,
   findReps: "https://www.michigan.gov/sos/elections/voters/district-lookup",

@@ -1045,6 +1045,22 @@ def earlier(session, p, listed, pg):
     return out
 
 
+def testimony_codes(session):
+    """Agenda committee name ("House Judiciary, Rules and Administration") -> its code ("HJUD"), for the committees whose
+    page has a Testimony Registration tab (profile.js's testify links that tab; in 2026 HAGR, HAPP, HREV, HTRA, HWAY, JFAC
+    and SFIN had none: 2026-12-03). From the year's saved committee pages (fetch.py)."""
+    out = {}
+    for code, name in committee_names(session).items():
+        try:
+            page = open(os.path.join(folder(session), "committees", f"{code}.html"), encoding="utf-8").read()
+        except OSError:
+            continue
+        house = {"H": "House", "S": "Senate"}.get(code[:1])
+        if house and name and "testimony-registration-remote-in-person" in page:
+            out[f"{house} {name}"] = code
+    return out
+
+
 def agendas(session):
     """Bills on upcoming committee agendas: {"H681": [["House Judiciary, Rules and Administration", "2026-03-09T13:30:00"]]},
     from data/id/<session>/agendas.json (states/id/fetch.py's agendas()), meetings from today on."""

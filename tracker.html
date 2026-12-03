@@ -4880,7 +4880,12 @@ function taGroups(b, stance) {
     const h = st.h, cname = st.v.committee, c = (DATA.contacts?.committees || {})[`${h}:${commKey(cname)}`];
     // (The meeting is this house's: Virginia's House and Senate both have a Privileges and Elections Committee.)
     const meet = nextAgenda(b), mh = meet && /^(Senate|House|Assembly)\s/i.exec(meet.committee);
-    const here = !!(meet && commKey(meet.committee.replace(/^(?:Senate|House|Assembly)\s+/i, "")) === commKey(cname) && (!mh || !twoComms || String(HOUSE[h]).toLowerCase().split(" ")[0] === mh[1].toLowerCase()));
+    // (A joint committee's meeting, "Joint Public Service", is the bill's "Public Service" committee: Massachusetts,
+    // Connecticut; 2026-12-03: without this the hearing's testimony row didn't show.) A meeting named for a house is that
+    // house's even when the bill waits in only one committee: New Jersey's S4128/A5049, in the Assembly's Higher Education
+    // Committee, was offered the Senate committee's testimony address for its Senate meeting (2026-12-03).
+    const bare = (n) => commKey(n.replace(/^(?:Senate|House|Assembly|Joint)\s+/i, ""));
+    const here = !!(meet && bare(meet.committee) === bare(cname) && (!mh || String(HOUSE[h]).toLowerCase().split(" ")[0] === mh[1].toLowerCase()));
     const cw = `the ${UNI ? "" : `${HOUSE[h]} `}${commWord(c?.name || cname)}`;
     if (c && (c.members || []).length) {
       const spons = sponsorsIn(h), chairLast = lastName(c.chair || "");
@@ -5262,7 +5267,7 @@ function taList(b, stance) {
       return `<li class="ta2-row ta2-where"><div class="ta2-head"><div class="ta2-w"><span class="w">${esc(g.label)}</span><span class="d">${esc(g.desc)}</span></div><button type="button" class="act-btn ta2-go" data-findreps="${b.idx}" aria-expanded="${open}">${open ? "Close" : "Find yours ›"}</button></div><div class="ta2-whereslot" data-whereslot="${b.idx}"></div></li>`;
     }
     if (g.kind === "note") return `<li class="ta2-row ta2-note"><span class="d">${esc(g.desc)}</span></li>`;
-    if (g.kind === "testify") return `<li class="ta2-row ta2-testify"><div class="ta2-head"><div class="ta2-w"><span class="w">${esc(g.label)}${TIPI(g.tip)}</span><span class="d">${esc(g.desc)}</span></div><a class="act-btn ta2-go" href="${esc(g.url)}" target="_blank" rel="noopener" data-contact="testify|committee">${esc(g.button)} ›</a></div></li>`;
+    if (g.kind === "testify") return `<li class="ta2-row ta2-testify"><div class="ta2-head"><div class="ta2-w"><span class="w">${esc(g.label)}${TIPI(g.tip)}</span><span class="d">${esc(g.desc)}</span></div><a class="act-btn ta2-go" href="${esc(g.url)}"${/^mailto:/.test(g.url) ? "" : ` target="_blank" rel="noopener"`} data-contact="testify|committee">${esc(g.button)} ›</a></div></li>`;
     const on = st.m === g.k, thx = g.kind === "thanks";
     const btn = `<button type="button" class="act-btn ${on || thx ? "" : "primary "}ta2-go" data-ta-write="${esc(g.k)}" data-idx="${b.idx}" aria-expanded="${on}">${on ? "Hide draft" : thx ? "Thank ›" : "Draft ›"}</button>`;
     let draft = "";
@@ -10077,10 +10082,12 @@ function decode(raw) {
       title, summary, act, lawCode, topics, stage, chapter, veto, cosp, intro, dates,
       partyCount: Array.isArray(parties) ? parties : [0, 0],
       parties: partiesOf(parties),
-      // (An entry's last item may be its room and live video page: {room, live}, build_data.py's agenda_of().)
+      // (An entry's last item may be its room and live video page: {room, live}, build_data.py's agenda_of(); and, where a
+      // state's testimony form is addressed by the hearing, the hearing's id, or the committee's testimony address from
+      // the notice: {hid, email}, read by STATE.testify's url() and desc().)
       agenda: (agenda || []).map(([c, when, ...more]) => {
         const [kind, note] = more.filter((x) => typeof x === "string"), x = more.find((y) => y && typeof y === "object") || {};
-        return { committee: str(c), when, kind: kind || "", note: note || "", room: x.room || "", live: x.live || "" };
+        return { committee: str(c), when, kind: kind || "", note: note || "", room: x.room || "", live: x.live || "", hid: x.hid || "", email: x.email || "" };
       }),
       places: (places || []).map((i) => (raw.counties || [])[i] || "?"),
       mainTopic: mainTopic || (topics || [])[0] || "",
