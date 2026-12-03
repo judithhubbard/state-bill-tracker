@@ -141,6 +141,11 @@ def main():
             agendas(CURRENT)
         except Exception as e:
             print(f"agendas: failed ({type(e).__name__}: {e})", flush=True)
+        try:  # the House's video archive, once a day, and past meetings' bills (states/mi/videos.py); never holds the run
+            from states.mi import videos
+            videos.main(CURRENT)
+        except Exception as e:
+            print(f"videos: failed ({type(e).__name__}: {e})", flush=True)
     # The shared window's sessions (states/window.py: from 2023-24 until 2029), the current session first.
     for start in range(CURRENT, W.first_session() - 1, -2):
         if only and start != only:
