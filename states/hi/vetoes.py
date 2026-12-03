@@ -120,7 +120,7 @@ def fetch(minutes=8):
 _HEAD = re.compile(r"STATEMENT\s+OF\s+OBJECTIONS\s+TO\s+(HOUSE|SENATE)\s+BILL\s+NO\s*\.?\s*(\d+)", re.I)
 _PAGE_HEAD = re.compile(r"^\s*(?:STATEMENT OF OBJECTIONS|(?:HOUSE|SENATE) BILL NO\.?\s*\d+|Page \d+)\s*$", re.I)
 _CLOSE = re.compile(r"^\s*(?:Respectfully|Sincerely|Mahalo)\s*,?\s*$", re.I)
-_OPENING = re.compile(r"^Pursuant to (?:the notice requirement of )?Section 16 of Article I(?:II|ll|Il|lI)\b", re.I)
+_OPENING = re.compile(r"^(?:Pursuant to|Under) (?:the notice requirement of )?Section 16 of Article (?:I(?:II|ll|Il|lI)|111|Ill|lll)\b", re.I)
 
 
 def statement(raw):

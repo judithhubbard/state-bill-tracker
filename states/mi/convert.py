@@ -120,6 +120,8 @@ def titled(digest):
     t = text(digest).rstrip(".")
     subject, _, rest = t.partition("; ")
     rest = rest or subject
+    if len(rest.split()) < 2:
+        rest = t  # a one-word remainder says nothing: HB 4906 of 2023, "Sales tax: exemptions; Test", a law
     return rest[:1].upper() + rest[1:], subject.split(":")[0]
 
 

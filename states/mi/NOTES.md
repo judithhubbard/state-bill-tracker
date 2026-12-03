@@ -19,8 +19,15 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   status files, each document once, never marking Michigan incomplete). A file's number is the bill's or a package's
   highest ("2025-HLA-0002" can be House Concurrent Resolution 2), so the bills and version come from each document's
   heading; the furthest version is used, the House's "SUMMARY:" without "Background" and the Senate's "CONTENT", labelled
-  ("From the Senate Fiscal Agency's analysis of this bill and 2 others as passed by the Senate."). Joint resolutions get
-  none (`baseNum()` would merge HJRA and HJRB). The first copy (about 6,200 documents) takes 4-6 runs. Bill pages are addressed by
+  ("From the Senate Fiscal Agency's analysis of this bill and 2 others as passed by the Senate."). Joint resolutions
+  have theirs since 2026-11-30 (lettered codes, "000F" or "SJRF"; texts.py). **Checked on GitHub's copy (2026-12-02):**
+  the 2025-26 listings name 10 lettered documents (HLA 000A, 000B, 000E twice each, 000T, 000W; SFA 000F and SJRF, the
+  same SJR F), all read: HJR A, B, E, T, W and SJR F have their analysis; 2023-24's listings have no lettered code (its
+  HJR P has one from a numbered document). Fixed then: the newer House analyses write "FISCAL IMPACT: House Joint
+  Resolution B would ..." on the heading's own line, and `house_parts()` kept that section's wrapped lines as the
+  summary's ("of State's Bureau of Elections ... See Fiscal Information, below"): it now stops at such a line (34
+  statements cleaner: HJR B of 2025, 33 bills of 2023-24). Also: HB 4906 of 2023 (a law) has the digest title "Sales
+  tax: exemptions; Test", so its title was "Test"; `titled()` keeps the whole digest when one word is left (the only one). The first copy (about 6,200 documents) takes 4-6 runs. Bill pages are addressed by
   the year introduced ("2026-SB-0968"): a version's `link`. Legislators from the web service
   (https://legislature.mi.gov/litwebservices/litwebservices.asmx: GetLegislatorInformation for emails and phones,
   GetLegislatorInformationBySession for websites); party from the caucus website (housedems/senatedems = Democratic,

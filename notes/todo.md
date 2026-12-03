@@ -70,11 +70,11 @@ Each item says what's left, who it waits on, and when to look again. Detail live
    journals; the front page's topic filter ("ICE" finds Immigration); New Mexico 2019's three laws and New Mexico's
    Trends section; the money step and testimony rows on a few bills. (New York 2015-16 confirmed live: `nodata` no longer
    lists ny.)
-6. **First GitHub results to read:** Nebraska's veto reader, written untested (`python3 states/ne/vetoes.py`); Washington's
-   veto archive (14 whole vetoes for 2021-22 against the site's 8: look); Hawaii's 36 veto messages; Colorado's
-   amendments (the 21 resolutions of 2024-26: 9, 5, 7); Vermont's API copy filling (fetch_api.py's log); Michigan's joint
-   resolutions' analyses ("SJRF"/"000F"); Kansas 2023-24 members' votes; Rhode Island's full-session texts (the
-   LegiScan job's "ri texts:" lines, about 20 runs). Twin counts in a week (below).
+6. **First GitHub results to read:** twin counts in a week (below). (Read 2026-12-02 night and fixed where wrong: NE's
+   veto letters, WA's veto archive, HI's veto messages, CO's amendments, VT's API copy, MI's joint resolutions'
+   analyses, KS 2023-24 votes, RI's texts; each state's NOTES.md.) Next GitHub runs to look at: Washington's ESSB 5693
+   of 2022 veto letter read by OCR (`veto messages:` line; data/wa/vetoes/2022/2022-veto-5693.txt starts "[read from a
+   scan by OCR]"); Nebraska's 11 letters on the bill pages.
 7. **The daily contacts audit** (tools/contacts_audit.py, in publish.yml's checks): work through its table, GitHub's copy
    first. Baseline 2026-12-01: DE 16 without phone and 15 without email, ND 22, MS 19, HI 9, UT 6 without phone; IL 177
    with no email, page or office; WY 93 with no page; no email or form in NV 14, US 14, MS 6, DE 5, MN 5.
@@ -84,9 +84,13 @@ Each item says what's left, who it waits on, and when to look again. Detail live
    2026-12-01: after "waiting on money"), with asks by season as New York's.
 10. **Older years' runs to start again on GitHub** (states/LIGHT.md, "The per-bill `what` runs, checked 2026-12-02
     evening"): Wisconsin 2021 (still missing on the live issue pages: `nodata` lists wi for 2021-22), Wisconsin 2017 and
-    2019 (`what=true`), Michigan 2021 (`-f state=mi -f sessions=2021 -f what=true`), New Hampshire 2016 and 2018-22
+    2019 (`what=true`), New Hampshire 2016 and 2018-22
     (`-f state=nh -f what=true`, about a year a run). Then `python3 test/issues/light_recall.py <.issues-cache> --write`
-    and commit issues_recall.json. Also the twins in the light files: `light-history.yml` with `redo` for Indiana, and for
+    and commit issues_recall.json. (2026-12-03: MI 2021 done, run 47022892254, 1,523 bills with "What it does". The WI and NH runs started at
+    01:36 restored an empty cache saved by two cancelled runs and began again from nothing (states/LIGHT.md, "Why those
+    two ended"; light-history.yml fixed): delete light-keep-wi-47012967025 and light-keep-nh-47012971042 with `gh cache
+    delete`, and if those runs end unfinished, compare their saved copies' sizes with light-keep-wi-46761949011 and
+    light-keep-nh-46647838225 before the next run.) Also the twins in the light files: `light-history.yml` with `redo` for Indiana, and for
     Kentucky after its `what` runs finish (too slow from the owner's computer; states/LIGHT.md "Identical House and Senate
     bills in the older years").
 11. **Older years on the owner's computer:** Massachusetts 2021-22's veto sweep (`python3 states/light.py --settle ma

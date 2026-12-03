@@ -83,10 +83,12 @@ def what(session, data):
     own = lambda code: f"HB{code}" if code >= 4000 else f"SB{code}"
     codes = sorted(c for c in docs if wanted is None or own(c) in wanted)
     read = failed = 0
+    short = []  # bills left with no summary because a document failed (not every failure: an older version may serve)
     for i, code in enumerate(codes):
         if i and i % 200 == 0:
             print(f"mi {session} analyses: {i} of {len(codes)} bills, {read} documents read, {failed} failed", flush=True)
             json.dump(seen, open(seen_path, "w"))
+        missed = False
         for when, name, path, ext, stamp in sorted(docs[code], reverse=True)[:TRIES]:
             txt = os.path.join(folder, name + ".txt")
             if os.path.exists(txt):
@@ -97,6 +99,7 @@ def what(session, data):
                 body = F.get_doc(F.SITE + path)
                 if body is None:
                     failed += 1
+                    missed = True
                     continue
                 text = F.pdf_text(body) if ext == "pdf" else T.htm_text(body)
                 read += 1
@@ -110,10 +113,16 @@ def what(session, data):
                 seen[name] = {"stamp": stamp}
             d = T.parse(name, text)
             if d["paras"] and own(code) in d["bills"]:
+                missed = False
                 break
+        if missed:
+            short.append(own(code))
     json.dump(seen, open(seen_path, "w"))
-    print(f"mi {session} analyses: {len(codes)} bills with one listed, {read} documents read, {failed} failed", flush=True)
-    if failed > MAY_FAIL * max(1, len(codes)):
+    print(f"mi {session} analyses: {len(codes)} bills with one listed, {read} documents read, {failed} failed; "
+          f"{len(short)} bills without a summary for a failed document{f', e.g. {short[:5]}' if short else ''}", flush=True)
+    # (Counted by bill since 2026-12-02: 2021's run of 2026-12-01 had 40 failed requests (the server's time-outs) of 1,150,
+    # over the 1%, though a bill's older version often stood in; a failed bill is asked again on the next run.)
+    if len(short) > MAY_FAIL * max(1, len(codes)):
         return None
     T.DATA = BT.DATA = data
     T.write(session)

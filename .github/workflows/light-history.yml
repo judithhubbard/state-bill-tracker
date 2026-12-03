@@ -65,6 +65,7 @@ jobs:
       # A session too slow for one run keeps what it downloaded (states/light.py's LIGHT_KEEP), here between runs: the
       # newest copy for the state is restored, and saved again at the end, even when the step ran out of time.
       - name: Restore partial downloads
+        id: restore
         uses: actions/cache/restore@v4
         with:
           path: ~/light-keep
@@ -161,11 +162,14 @@ jobs:
             fi
           done
           python3 states/light.py --counts "$ST" || true
+      # Only after the restore ran: a run cancelled before it (a second run for the state started, then cancelled) saved an
+      # empty folder as the state's newest copy, and the next run restored that instead of the real one (Wisconsin's and
+      # New Hampshire's of 2026-12-03 01:36, which started again from nothing).
       - name: Keep partial downloads for the next run
-        if: always()
+        if: always() && steps.restore.outcome == 'success'
         run: mkdir -p ~/light-keep && du -sh ~/light-keep
       - name: Save partial downloads
-        if: always()
+        if: always() && steps.restore.outcome == 'success'
         uses: actions/cache/save@v4
         with:
           path: ~/light-keep

@@ -120,6 +120,9 @@ SESSIONS = importlib.import_module("states.window").shown(P.DATA, C.sessions())
 # legislature's own pages), but make no page, search entry or status file (they're never in SESSIONS). LIGHT: those
 # sessions (and, by cycle, their cycles); LIGHT_PARTIES: each one's sponsors' parties, from the file's header.
 LIGHT, LIGHT_PARTIES, LIGHT_LACKS = set(), {}, {}
+# A clerk's test entry, not a bill ("Test HB9000", "Test Test Test", "JUST A TEST"): left out of the light records here
+# and of LegiScan's full sessions in states/legiscan_convert.py's test_bill() (the same pattern; test/data_check.py checks).
+TEST_TITLE = re.compile(r"\s*(?:just a )?test(?:\s+(?:test|bill|[A-Z]{1,4} ?\d+|\d+))*\s*", re.I)
 LIGHT_FIELDS = {"summary": "", "stage": 0, "passedS": False, "passedA": False, "passedIn": "", "first": "", "last": "",
                 "firstComms": [], "commFate": "none", "comms": [], "topics": [], "mainTopic": None, "chapter": None, "cosp": 0,
                 "prev": [], "veto": 0, "votes": [], "laws": [], "places": [], "memo": None}
@@ -191,6 +194,8 @@ def load_light(skip=None):
         d = json.load(gzip.open(path, "rt", encoding="utf-8"))
         recs = []
         for r in d.get("bills") or []:
+            if TEST_TITLE.fullmatch(r.get("title") or ""):
+                continue  # a clerk's test entry ("Test HB9000": Oklahoma's HB 9000-9009 of 2019; docs/data-traps.md)
             r = {**LIGHT_FIELDS, **r}
             r["keyDates"] = (list(r.get("keyDates") or []) + [""] * 7)[:7]
             r["summary"] = r["summary"] or ""

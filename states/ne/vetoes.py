@@ -93,21 +93,38 @@ def fetch(years, request, today=None):
 
 
 _SALUTE = re.compile(r"^(?:Dear .{2,80}|(?:Mr\.|Madam) President,.{0,120}|.{0,80}Members of the (?:Nebraska )?Legislature)[,:]$")
-_OPEN = re.compile(r"^I (?:am returning|hereby return|return)\b[^.]{0,300}\bLB ?\d+[A-Z]?\b[^.]{0,300}"
+_OPEN = re.compile(r"^(?:With this letter, )?I (?:am returning|hereby return|return)\b[^.]{0,300}\bLB ?\d+[A-Z]?\b[^.]{0,300}"
                    r"(?:without my (?:signature|approval)|with my objections?)[^.]{0,200}\.\s*", re.I)
 
 
+_HEAD = re.compile(r"^(?:\d+\s+LEGISLATIVE JOURNAL|[A-Z]+(?:-[A-Z]+)? DAY - [A-Z]+ \d+, \d{4}(?:\s+\d+)?)$")
+_START = re.compile(r"^(?:With this letter, )?I (?:am returning|hereby return|return)\b")
+
+
 def letter(txt, bill):
-    """The letter on the saved pages: its paragraphs from the salutation to "Sincerely", or [] unless it names the bill."""
-    lines = []
+    """The letter on the saved pages: its paragraphs from the salutation to "Sincerely", or [] unless it names the bill.
+    The journal's running heads ("878 LEGISLATIVE JOURNAL", "SIXTIETH DAY - APRIL 17, 2026 1703") and the blank lines
+    after them are dropped; a letter whose salutation is on the page before the linked one (LB 319 of 2025) is read
+    from its first line, "With this letter, I am returning LB 319 ..."; footnote marks ("... fentanyl. 1") are taken
+    off when the page has the footnotes (LB 307 of 2024)."""
+    lines, skip = [], False
     for page in txt.split("\f"):
-        lines += [(i, t) for i, t in L.columns(page)]
+        for i, t in L.columns(page):
+            if _HEAD.match(t):
+                skip = True
+                continue
+            if skip and not t:
+                continue
+            skip = False
+            lines.append((i, t))
     texts = [t for _, t in lines]
-    n = re.sub(r"\D", "", bill)
-    named = re.compile(rf"\bLB ?{n}\b|Legislative Bill {n}\b")
-    for s, t in enumerate(texts):
-        if not _SALUTE.match(t):
-            continue
+    num = bill[2:]
+    # The journal adds "e" to a bill with the emergency clause ("LB 287e", "LB878e").
+    named = re.compile(rf"\bLB ?{num}e?\b|Legislative Bill {num}\b")
+    starts = [s for s, t in enumerate(texts) if _SALUTE.match(t)]
+    starts += [s - 1 for s, t in enumerate(texts) if _START.match(t) and named.search(" ".join(texts[s:s + 2]))
+               and not any(0 <= s - k < len(texts) and _SALUTE.match(texts[s - k]) for k in (1, 2, 3))]
+    for s in sorted(starts):
         e = next((j for j in range(s + 1, min(s + 250, len(texts))) if re.match(r"Sincerely,?$|Respectfully,?$", texts[j])), None)
         if e is None:
             continue
@@ -116,6 +133,10 @@ def letter(txt, bill):
             continue
         paras = L.paragraphs(body)
         if paras:
+            tail = "\n".join(texts[e:e + 80])
+            if re.search(r"^_{8,}$", tail, re.M):
+                for k in sorted(set(re.findall(r"^(\d{1,2})$", tail.split("_" * 8, 1)[-1], re.M)), key=len, reverse=True):
+                    paras = [re.sub(rf"(?<=[.?!\u201d\"]) ?{k}(?=\s|$)", "", p) for p in paras]
             return paras
     return []
 

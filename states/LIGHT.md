@@ -459,6 +459,20 @@ run), WI 2019 (written 2026-12-01 by its plain run, no "whatAdded"), WI 2021 (it
 cache: run again. The `--partof` runs (2026-12-01): Connecticut 0 in every session (run 46747482656), D.C. 2017's B317
 (6 bills; run 46747487734), none in D.C.'s other sessions.
 
+**Why those two ended "nothing added" (read 2026-12-02 night).** MI 2021: no reader bug and no source change; the
+Legislature's server timed out on 40 of 1,150 document requests (as it does in the daily runs: "analysis URLError" 30
+or so a run), over the 1% `what()` allows. That 1% counted failed requests, though a bill's older version often stood
+in; it now counts bills left without a summary by a failed document (states/mi/light.py). Run again 2026-12-03 and finished (run
+47022892254: 37 documents read, 2 failed; 1,523 of 3,841 bills now have "What it does"). WI 2017: also not a bug; the run resumed at 1,078
+of 1,975 analyses and its first new page, AB 1072, timed out three times, and `analyses()` stops at the first page that
+can't be read (the owner's rule after the site stopped answering, 2026-11-30); AB 1072 answered at once from the owner's
+computer the same night. **A workflow bug found then:** two light runs started at 01:36 on 2026-12-03 (WI, NH) were
+cancelled within seconds, and the "Save partial downloads" step (if: always()) saved their empty folders as the
+states' newest copies (light-keep-wi-47012967025, light-keep-nh-47012971042, about 200 bytes); the WI and NH runs that
+started next restored those and began again from nothing (the earlier copies, light-keep-wi-46761949011 and
+light-keep-nh-46647838225, are still in the cache). light-history.yml now saves only when the restore step ran. The two
+empty caches should be deleted (`gh cache delete <key>`) so a later run restores the real copy.
+
 ## 2015-16 from LegiScan (2026-11-30, the owner's decision)
 
 The years no other source had (Open States' bulk files start in 2017 for most states) come from LegiScan's datasets (CC BY

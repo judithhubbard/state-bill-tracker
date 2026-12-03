@@ -178,6 +178,9 @@ def house_parts(text):
         if re.match(r"\s*(Legislative|Fiscal) Analysts?:", ln) or s.startswith("■"):
             break
         indent = len(ln) - len(ln.lstrip())
+        if indent < 3 and END.match(s):
+            break  # "FISCAL IMPACT: House Joint Resolution B would ..." on the heading's own line (else its wrapped lines
+            #        were kept as the summary's: "of State's Bureau of Elections ... See Fiscal Information, below")
         if s and indent < 3:
             continue  # footnote text, page footers
         if re.search(r"\S {3,}\S", s) and not re.match(r"[•o▪-]\s", s):
