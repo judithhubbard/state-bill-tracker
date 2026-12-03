@@ -378,6 +378,19 @@ def main():
                 except Exception as e:
                     print(f"{legislature}: bill texts: stopped ({type(e).__name__}: {e}); kept the last copy", flush=True)
                     break
+            # "What it does" for the bills with no lead: their agencies' fiscal notes' analyses (states/ak/analysis.py,
+            # 2026-12-03), each note read once, 15 minutes a run in all, the current Legislature first.
+            from states.ak import analysis
+            until = time.time() + 15 * 60
+            for legislature in LEGISLATURES:
+                if out_of_time() or time.time() > until:
+                    break
+                try:
+                    if analysis.main(first_year(legislature), max(0.5, (until - time.time()) / 60)):
+                        break
+                except Exception as e:
+                    print(f"{legislature}: fiscal note analyses: stopped ({type(e).__name__}: {e}); kept the last copy", flush=True)
+                    break
             # The governor's veto letters (states/ak/vetoes.py), each read once. Never holds the run back: a refusal here
             # only stops the letters.
             if not out_of_time():

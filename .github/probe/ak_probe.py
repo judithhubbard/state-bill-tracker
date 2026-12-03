@@ -39,3 +39,4 @@ for first, k, url, t, prep in picked:
     except Exception as e:
         print("fail", k, url, e)
     time.sleep(3)
+# run 2

@@ -183,15 +183,37 @@ def main(first, minutes=10):
         if read % 25 == 0:
             save(path, cache)
     save(path, cache)
+    out = write_texts(first, cache)
+    print(f"{first} leads.json: {len(cache)} bill texts ({read} read now, {max(0, len(todo) - read)} left); "
+          f"texts_{first}.json: {len(out)} leads", flush=True)
+    return max(0, len(todo) - read)  # bills still to read
+
+
+def leads(cache):
+    """{bill: {"statement", "label"}}: the lead quoted from each bill's text read, where it says something."""
     out = {}
     for bill, v in cache.items():
         text, label = L.statement(L.lead(v["sections"]))
         if text:
             out[bill] = {"statement": text, "label": label}
+    return out
+
+
+def write_texts(first, cache=None):
+    """data/ak/texts_<first year>.json for build_data.py: each bill's lead, else (a bill that only changes wording inside
+    existing sections) the analysis from its agencies' fiscal notes (states/ak/analysis.py, 2026-12-03)."""
+    if cache is None:
+        try:
+            cache = json.load(open(os.path.join(folder(first), "leads.json")))
+        except (OSError, ValueError):
+            cache = {}
+    out = leads(cache)
+    from states.ak import analysis
+    for bill, t in analysis.statements(first).items():
+        if bill in cache and bill not in out:
+            out[bill] = t
     json.dump(out, open(os.path.join(P.DATA, f"texts_{first}.json"), "w"), ensure_ascii=False)
-    print(f"{first} leads.json: {len(cache)} bill texts ({read} read now, {max(0, len(todo) - read)} left); "
-          f"texts_{first}.json: {len(out)} leads", flush=True)
-    return max(0, len(todo) - read)  # bills still to read
+    return out
 
 
 def save(path, cache):

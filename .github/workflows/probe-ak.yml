@@ -8,7 +8,7 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 80
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -20,13 +20,15 @@ jobs:
           key: ak-data-v1-none
           restore-keys: ak-data-v1-
       - run: sudo apt-get install -y -qq poppler-utils >/dev/null
-      - run: python3 .github/probe/ak_probe.py
+      - run: python3 states/ak/analysis.py 2025 35 && python3 states/ak/analysis.py 2023 35
+      - run: python3 states/ak/analysis.py --show 2025 > probe_show_2025.txt; python3 states/ak/analysis.py --show 2023 > probe_show_2023.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: probe
           path: |
-            probe_out
+            probe_show_*.txt
+            data/ak/*/analyses.json
             data/ak/texts_*.json
             data/ak/*/leads.json
           retention-days: 3
