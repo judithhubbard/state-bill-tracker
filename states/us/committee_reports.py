@@ -275,3 +275,121 @@ def votes(page):
     # printed without names. Keep the named one, else the last (the "Rollcall votes" section comes after the history).
     named = [v for v in uniq if v["names"]]
     return (named or uniq)[-1:]
+
+
+# ---- the House's reports (2026-12-02) ---------------------------------------------------------------------------------
+# House Rule XIII clause 3(b) has a committee's report give, for each record vote on a motion to report the measure and on
+# any amendment, the tally and the names of those voting for and against. Many committees print the names as a picture
+# ("[GRAPHIC(S) NOT AVAILABLE IN TIFF FORMAT]": Energy and Commerce, Financial Services, Veterans' Affairs, Small
+# Business): nothing to read then. Others print a text table between dashed rules, two halves to a line:
+#   Ways and Means: "Representative   Yea   Nay   Present   Representative   Yea   Nay   Present" / "Mr. Smith (MO)....
+#   X  ......  .........  Mr. Neal.......  X ...";
+#   Transportation and Infrastructure: "Member   Vote   Member   Vote" / "Mr. Graves of MO....   Y   Mr. Larsen of WA....  Y";
+#   Rules: "Majority Members   Vote   Minority Members   Vote" / "Mrs. Fischbach.....   Nay   Mr. McGovern....   Yea".
+# A member with no mark didn't vote ("A"). Only a table after a sentence about reporting the bill counts, never an
+# amendment's or a procedural motion's.
+
+NAME_HEAD = re.compile(r"\b(?:Representatives?|Members?|Name)\b")
+MARK_HEAD = re.compile(r"\b(Yeas?|Ayes?|Nays?|Noes?|No|Present|Vote|Not Voting)\b")
+HNAME = re.compile(r"((?:Mr|Mrs|Ms|Miss|Dr)\.\s+[A-Z][^\n.]*?(?:\s(?:Jr|Sr)\.)?)\s*(?=\.{2,}|\s{2,}|\s*$)")
+MARK = re.compile(r"(?<![.\w])(X|x|Y|N|P|Yea|Yes|Aye|Nay|No|Present)(?![.\w])")
+HTALLY = re.compile(
+    r"(?:(\d+)\s*(?:yeas?|ayes?|in favor)[,;]?\s*(?:to|and|,|-|--)?\s*(\d+)\s*(?:nays?|noes?|against|opposed))|"
+    r"(?:Yeas?|Ayes?)\s*(\d+)\s*[;,]\s*(?:Nays?|Noes?)\s*(\d+)|"
+    r"(?:recorded|roll ?call|record)\s+vote\s+of\s+(\d+)\s*(?:-|--|to)\s*(\d+)", re.I)
+RULE = re.compile(r"^\s*-{20,}\s*$")
+# The motion to report: "was ordered favorably reported to the House", "ordered H.R. 9331 ... to be reported favorably",
+# "Final passage: H.R. 1720", "Vote on favorably reporting H.R. 2553", "motion to report".
+REPORTING = re.compile(r"ordered\b.{0,160}?\breported|favorably reported|reported favorably|reporting\b|Final passage|"
+                       r"motion to (?:favorably )?report|to report (?:the bill|H\. ?R\.|H\.J\.)|be reported", re.I)
+
+
+def house_committee(page):
+    """The committee a House report is from ("Mr. Smith of Missouri, from the Committee on Ways and Means, submitted the
+    following"), or ""."""
+    t = re.sub(r"\s+", " ", page_text(page)[:10000])
+    m = re.search(r"from the (Committee on [A-Z][\w,'’ ]+?|Permanent Select Committee on Intelligence),? submitted", t)
+    return m.group(1) if m else ""
+
+
+def _code(token, label):
+    """A table mark under a column label -> "Y", "N", "B" (present) or None."""
+    t = token.lower()
+    if label in ("vote", None):
+        return "Y" if t in ("y", "yea", "yes", "aye") else "N" if t in ("n", "nay", "no") else \
+            "B" if t in ("p", "present") else None
+    if t in ("x", "y", "yes", "yea", "aye", "n", "nay", "no", "p", "present"):
+        return "Y" if label in ("yea", "yeas", "aye", "ayes") else "N" if label in ("nay", "nays", "no", "noes") else \
+            "B" if label == "present" else None
+    return None
+
+
+def house_table(lines, i):
+    """[(printed name, "Y" | "N" | "B" | "A", "majority" | "minority")] from the rows under the header lines[i] (to the
+    closing rule), or None. The left half lists the majority party's members, the right half the minority's."""
+    labels = [(m.start(), m.group(1).lower()) for m in MARK_HEAD.finditer(lines[i])]
+    heads = [m.start() for m in NAME_HEAD.finditer(lines[i])]
+    # (Where the right half starts: just after the left half's last vote column.)
+    left = [p for p, _ in labels if len(heads) > 1 and p < heads[1]]
+    split = max(left) + 4 if left else 10 ** 6
+    out = []
+    for ln in lines[i + 1:i + 150]:
+        if RULE.match(ln):
+            if out:
+                break
+            continue
+        names = list(HNAME.finditer(ln))
+        for k, m in enumerate(names):
+            end = names[k + 1].start() if k + 1 < len(names) else len(ln)
+            code = None
+            for t in MARK.finditer(ln, m.end(), end):
+                # The column the mark sits under: the nearest header label in this half of the line.
+                cands = [(abs(t.start() - p), lab) for p, lab in labels if m.start() <= p < end + 6]
+                code = _code(t.group(1), min(cands)[1] if cands else None) or code
+            out.append((m.group(1).strip(), code or "A", "majority" if m.start() < split else "minority"))
+    return out or None
+
+
+def house_votes(page):
+    """[{"yes", "no", "names": [(printed name, code)] or None, "found", "text"}] for each record vote on reporting the
+    bill that a House report prints as a text table; "names" is None when the marks don't add up to the tally."""
+    raw = page_text(page)
+    lines = raw.split("\n")
+    pos = [0]
+    for ln in lines:
+        pos.append(pos[-1] + len(ln) + 1)
+    out, last_end, i = [], 0, 0
+    while i < len(lines) - 1:
+        if not (RULE.match(lines[i]) and NAME_HEAD.search(lines[i + 1]) and MARK_HEAD.search(lines[i + 1])):
+            i += 1
+            continue
+        rows = house_table(lines, i + 1)
+        j = i + 2
+        while j < len(lines) and not RULE.match(lines[j]):
+            j += 1  # (the rule under the header)
+        j += 1
+        while j < len(lines) and not RULE.match(lines[j]):
+            j += 1  # (the closing rule)
+        para = re.sub(r"\s+", " ", raw[max(last_end, pos[i] - 1500):pos[i]])
+        last_end, i = pos[min(j + 1, len(lines))], j + 1
+        if not rows:
+            continue
+        # The sentences nearest the table tell its motion.
+        motion = " ".join(re.split(r"(?<=[.:])\s+(?=[A-Z])", para)[-4:])
+        if not REPORTING.search(motion):
+            continue
+        after_amend = re.split(r"\bamendments?\b", motion, flags=re.I)[-1]
+        if re.search(r"\bamendments?\b", motion, re.I) and not REPORTING.search(after_amend):
+            continue  # (an amendment's vote: "The vote on the amendment offered by Mr. Beyer ... to report to Congress")
+        if re.search(r"\b(?:to table|lay on the table|recommit|reconsider|subpoena|adjourn|previous question)\b", motion,
+                     re.I):
+            continue
+        yes = sum(1 for r in rows if r[1] == "Y")
+        no = sum(1 for r in rows if r[1] == "N")
+        m = None
+        for m in HTALLY.finditer(motion):
+            pass
+        ty, tn = ([int(x) for x in m.groups() if x is not None][:2]) if m else (yes, no)
+        out.append({"yes": ty, "no": tn, "names": rows if (yes, no) == (ty, tn) else None, "found": rows,
+                    "text": motion[-400:].strip()})
+    return out

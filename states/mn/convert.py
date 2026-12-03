@@ -361,6 +361,66 @@ def committee(c):
     return re.sub(r"\s+Committee$", "", text(c))
 
 
+def committee_votes(session):
+    """Bill number -> its House committee roll calls from the committees' minutes (2026-12-02; states/mn/minutes.py):
+    [["H", "C", committee, day, ayes, nays, [[seat or "H?Name", code], ...], "P" | "F"]]. Each member not voting yes is
+    listed: "N", "B" (pass), "A" (absent or excused, or listed at the meeting but in neither column). Names are tied to
+    seats through the committee's member list (committees_house.json; a past Legislature's has none: then the current
+    House's unique surname in the latest Legislature only, else "H?Name")."""
+    key = ("cvotes", session)
+    if key in _CACHE:
+        return _CACHE[key]
+    from states.mn import minutes as MIN
+    out = defaultdict(list)
+    idx = jload(os.path.join(folder(session), "minutes.json"), {}) or {}
+    comms = jload(os.path.join(folder(session), "committees_house.json"), {}) or {}
+    stats = STATS[session]
+    for mkey, m in sorted(idx.get("meetings", {}).items(), key=lambda kv: kv[1].get("date", "")):
+        if not m.get("file"):
+            continue
+        try:
+            with gzip.open(os.path.join(folder(session), "minutes", m["file"]), "rt", encoding="utf-8") as f:
+                t = f.read()
+        except OSError:
+            continue
+        cid = mkey.split("/")[0]
+        roster = [(norm_name(re.sub(r"^Rep\.\s+", "", x.get("name", ""))), x) for x in (comms.get(cid) or {}).get("members", [])]
+
+        def seat(last, first):
+            want_last = norm_name(re.sub(r",?\s+(?:Jr|Sr|II|III)\.?$", "", last, flags=re.I))  # ("Bidal Duran Jr")
+            hits = [x for n, x in roster if n.endswith(" " + want_last) or n == want_last]
+            if len(hits) > 1 and first:
+                hits = [x for x in hits if norm_name(re.sub(r"^Rep\.\s+", "", x.get("name", ""))).startswith(norm_name(first))]
+            if len(hits) == 1:
+                n = P.house_seat(hits[0].get("district"))
+                if n:
+                    return f"H:{n}"
+            if session == latest():
+                cur = [x for x in members("H") if norm_name(x.get("name")).endswith(" " + want_last)]
+                if len(cur) > 1 and first:
+                    cur = [x for x in cur if norm_name(x.get("name")).startswith(norm_name(first))]
+                if len(cur) == 1 and seat_of(cur[0], "H"):
+                    return seat_of(cur[0], "H")
+            return f"H?{(first + ' ' if first else '') + last}"
+        for v in MIN.votes(t):
+            listed, done = [], set()
+            for group, code in ((v["ayes"], None), (v["nays"], "N"), (v["passed"], "B"), (v["absent"], "A")):
+                for last, first in group:
+                    done.add(norm_name(last))
+                    if code:
+                        listed.append([seat(last, first), code])
+            for last, first in v["members"]:
+                if norm_name(last) not in done:
+                    done.add(norm_name(last))
+                    listed.append([seat(last, first), "A"])
+            stats["committee roll calls from minutes"] += 1
+            stats["committee roll calls failed"] += v["result"] == "F"
+            out[v["bill"]].append(["H", "C", committee(m.get("committee") or ""), m["date"], v["yes"], v["no"], listed,
+                                   v["result"]])
+    _CACHE[key] = out
+    return out
+
+
 def tally_of(a):
     m = re.fullmatch(r"(\d+)-(\d+)", text(a.get("ROLL_CALL")))
     return (int(m.group(1)), int(m.group(2))) if m else None
@@ -1153,6 +1213,8 @@ def load_session(session):
                     v = floor_vote(session, s["h"], n, s["d"], s.get("tally"), fold)
                     if v:
                         votes.append(v)
+            if not sp:
+                votes += [list(v) for v in committee_votes(session).get(n, [])]  # (House committees' roll calls)
         votes.sort(key=lambda v: v[3])
 
         def dates(test, mode="last", ss=None):

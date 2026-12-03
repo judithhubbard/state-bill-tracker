@@ -275,6 +275,13 @@ to use (launched 2026-11-21): redo the weighting with real visits in February.
 
 - **Twin bills:** every bicameral state now paired or measured and left apart; Arkansas paired 2026-12-02 (a4cb52f: 33 pairs
   2023-26, 20 of 20 checked). Check the counts in a week.
+
+- **Committee votes, second pass (2026-12-02 late; notes/committee-votes-survey.md "Second pass"):** built Congress's
+  House side (names from House reports printed as text: 52 of 748 votes in the 118th, 47 of 797 in the 119th) and
+  Minnesota's House (minutes). Not possible now: Georgia (no tallies published), Minnesota's Senate (tallies only).
+  Left: Connecticut (test from a GitHub run: scratchpad probe ct_probe_cv.py; the tally sheets' only index is the
+  barred bill status page), Arizona 2023 (apps.azleg.gov has them: about 4,000 requests at 10 s), DC (committee reports
+  under LIMS's barred /downloads/: the owner's decision).
 - **Ways to pay for the site, possibly including ads** (owner: to-do, 2026-11-28; 2026-12-01: group invite codes (named
   address, introduction, notes per bill, view counts) stay for now, but the direction is paid accounts for people who want
   to add commentary; anyone can share a plain list without a code; her views so far, 2026-11-24/25: accounts are
