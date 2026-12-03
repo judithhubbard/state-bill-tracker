@@ -629,3 +629,31 @@ FLOOR_SECTIONS = {"H08", "H15", "H17", "H18", "S09", "S10", "S11", "S16", "S23",
 
 def parties(session, recs):
     return {k: v for k, v in _PARTIES.get(session, {}).items() if v in ("D", "R")}
+
+
+def videos(session):
+    """Recordings of the meetings that took a bill up (its History's "Video"), from the "Meetings" list of the bill's own
+    page (states/ar/videos.py: videos_<2025R>.json): bill -> [["2025-01-28", "Senate City, County - Local Affairs",
+    "https://sg001-harmony.sliq.net/...?mediaStartTime=..."], ["2025-01-23", "House floor", ...]]. The page names the
+    meeting and its video starts at the bill, so nothing is guessed; the House's daily "House Meeting" and the "Senate
+    Floor Session" are the floor."""
+    try:
+        got = json.load(open(os.path.join(folder(session), f"videos_{P.session_id(session)}.json")))
+    except (OSError, ValueError):
+        return {}
+    today = datetime.now(ZoneInfo(P.TIMEZONE)).date().isoformat()
+    out = {}
+    for n, g in got.items():
+        m = re.match(r"([HS])(B|JR)(\d+)$", n)
+        if not m:
+            continue
+        key = f"{m[1]}{'J' if m[2] == 'JR' else 'B'}{int(m[3])}"
+        for when, name, url in g.get("m") or []:
+            if not url or not when[:10] < today:
+                continue
+            h = re.match(r"(House|Senate) (?:Meeting|Floor Session)$", name)
+            label = f"{h[1]} floor" if h else re.sub(r"\s+(?:Committee )?Meeting$", "", name)
+            e = [when[:10], label, url]
+            if e not in out.setdefault(key, []):
+                out[key].append(e)
+    return {k: sorted(v) for k, v in out.items()}

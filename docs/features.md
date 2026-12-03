@@ -181,8 +181,10 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   `videos()`, column 33) in the History: on that day's committee vote or floor line, else "Taken up by the X Committee" /
   "Debated on the House floor" (a line only for a video isn't counted in the fold's steps). No "watch" in these words:
   the owner read "Watch" as "add to the watchlist". States and sources: notes/hearing-video-survey.md (added
-  2026-12-03 evening: South Dakota's SDPB audio, Texas, California, Oregon and South Carolina; a state with no meeting id
-  is matched by committee and day only where that committee has one recording that day).
+  2026-12-03 evening: South Dakota's SDPB audio, Texas, California, Oregon and South Carolina; then Arkansas (each bill
+  page's own meeting list), North Carolina's House floor audio, Michigan's House archive and Arizona's archive; a state
+  with no meeting id is matched by committee and day only where that committee has one recording that day, with the
+  bills from its record or from agendas kept as meetings pass).
 - **Floor calendars, "comes up for a vote soon" (2026-11-22; more states 2026-12-02):** a bill's day on a house's floor
   calendar is an agenda entry of kind "floor" (states/floorcal.py: ["Senate floor", day, "floor"] a vote set for that day,
   "listed" on the day's calendar but may wait, "likely" a guess from the history), from each converter's `agendas()`;

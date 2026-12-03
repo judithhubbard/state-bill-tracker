@@ -227,3 +227,17 @@ House committees only: the bill panel links house.mi.gov/SubmitTestimony (one fo
   purpose." when it isn't in Appropriations. Seasons: the governor until the budget's release, then your legislators and
   each house's Appropriations chair, then the conference committees; none about a budget after December of the even year
   (`withinSession`).
+
+- **Hearing video (2026-12-03; notes/hearing-video-survey.md):** the House's Video Archive (www.house.mi.gov/VideoArchive;
+  robots.txt allows all; the intermediate certificate from contacts.py's `ca_bundle()`) lists the year's recordings by
+  committee ("Agriculture", "Appropriations - Human Services", "Session" for the floor), each the House's own player,
+  /VideoArchivePlayer?video=HAGRI-022626.mp4 (committee code and day; "-2" a second recording that day). Earlier years
+  from the page's year filter (?handler=ArchiveVideoPartial&Year=2025&Type=All), once each after the year ends: 2023
+  576, 2024 404, 2025 695, 2026 447 so far. `states/mi/videos.py` (after agendas() in fetch.py, once a day) keeps
+  data/mi/videos.json and, from agendas.json, past House meetings and the bills on their agendas (met.json, from
+  2026-12-03 on: no list of past meetings). convert.py's `videos()`: a House roll call's day to that day's "Session"
+  recording when there's one (2023-24: 1,059 for 934 bills; 2025-26: 726 for 681); a past House meeting that listed the
+  bill to that committee's one recording that day (names compared without "House", "Subcommittee on", "and" and
+  punctuation; no match, no link). The Senate's video is on Castus (cloud.castus.tv), with no list on its own site:
+  not linked. Possible later: past meetings' pages (legislature.mi.gov/Committees/Meeting?meetingID=N, numbered in
+  order) to backfill committee links.

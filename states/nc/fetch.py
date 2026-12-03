@@ -1086,6 +1086,11 @@ def main():
                 fiscal.main(year, minutes=3)
     except Exception as e:
         print(f"fiscal notes: failed ({type(e).__name__}: {e})", flush=True)
+    try:  # the House's floor recordings (states/nc/audio.py, 2026-12-03): its Audio Archives folders, once a day
+        from states.nc import audio
+        audio.main(get)
+    except Exception as e:
+        print(f"audio: failed ({type(e).__name__}: {e})", flush=True)
 
 
 if __name__ == "__main__":

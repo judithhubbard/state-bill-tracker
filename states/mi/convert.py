@@ -622,3 +622,54 @@ if __name__ == "__main__":
     for s in sessions():
         load_session(s)
         print(s, dict(VOTE_STATS.get(s, {})), VOTE_ODD.get(s, [])[:10])
+
+
+def _vname(name):
+    """A committee's name for matching the House's video groups: "House Appropriations Subcommittee on Human Services",
+    "Appropriations - Human Services" -> "appropriations human services"."""
+    n = re.sub(r"^house\s+|\bsubcommittee on\b|\bcommittee\b|\band\b|[^a-z ]", " ", name.lower())
+    return " ".join(n.split())
+
+
+def videos(session):
+    """The House's recordings (states/mi/videos.py: its Video Archive, videos.json) of the floor sessions and committee
+    meetings that took a bill up: bill -> [["2026-02-26", "House Agriculture", "https://www.house.mi.gov/
+    VideoArchivePlayer?video=HAGRI-022626.mp4"], ["2026-03-04", "House floor", ...Session-030426.mp4]].
+    Floor: a day the House history has a roll call on the bill, when the archive has one "Session" recording that day
+    (a day in parts, "Session-091526-2.mp4", can't say which has the bill). Committees: a past House meeting whose agenda
+    listed the bill (met.json, kept from fetch.py's agendas() since 2026-12-03), when the archive has one recording of a
+    committee of that name that day."""
+    try:
+        got = json.load(open(os.path.join(P.DATA, "videos.json")))
+    except (OSError, ValueError):
+        return {}
+    rec = {}
+    for d, group, name in got.get("files") or []:
+        rec.setdefault((d, "floor" if group == "Session" else _vname(group)), []).append(
+            f"https://www.house.mi.gov/VideoArchivePlayer?video={name}")
+    today = datetime.now(ZoneInfo(P.TIMEZONE)).date().isoformat()
+    out = {}
+
+    def add(bill, d, label, key):
+        urls = rec.get((d, key)) or []
+        if d < today and len(urls) == 1 and [d, label, urls[0]] not in out.setdefault(bill, []):
+            out[bill].append([d, label, urls[0]])
+    for f in glob.glob(os.path.join(session_dir(session), "house", "*.xml")) + glob.glob(os.path.join(session_dir(session), "senate", "*.xml")):
+        try:
+            r = ET.parse(f).getroot()
+        except (OSError, ET.ParseError):
+            continue
+        if not kept(r):
+            continue
+        for it in r.iter():
+            a = it.findtext("historyaction")
+            if a and "roll call" in a.lower() and (it.findtext("journal/chamber") or "").lower() == "house":
+                add(number(r), (it.findtext("historydate") or "")[:10], "House floor", "floor")
+    try:
+        met = json.load(open(os.path.join(session_dir(session), "met.json")))
+    except (OSError, ValueError):
+        met = {}
+    for bill, meets in met.items():
+        for name, when in meets:
+            add(bill, when[:10], name, _vname(name))
+    return {k: sorted(v) for k, v in out.items() if v}

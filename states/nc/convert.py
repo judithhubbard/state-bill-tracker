@@ -470,3 +470,39 @@ def floor_lines(session):
 
 def parties(session, recs):
     return {k: v for k, v in _PARTIES.get(session, {}).items() if v in ("D", "R")}
+
+
+FLOOR_ACT = re.compile(r"(?:Passed|Failed) (?:2nd|3rd) Reading|Concurred In|Failed Concur|Conf Report Adopted|Veto Overridden")
+
+
+def videos(session):
+    """The House's floor recordings on the days it voted on a bill (its History's "Audio"), from audio.json
+    (states/nc/audio.py: the House's Audio Archives, one file per day it sat): bill -> [["2025-04-02", "House floor",
+    "https://webservices.ncleg.gov/ViewDocSiteFile/...", "audio"]]. A day counts when the bill's House history that day
+    has a roll call or a second or third reading, concurrence, conference report or override; only a day with one file
+    (a day in parts can't say which has the bill). The Senate keeps no archive."""
+    try:
+        got = json.load(open(os.path.join(P.DATA, "audio.json")))
+    except (OSError, ValueError):
+        return {}
+    by_day = {}
+    for d, _, url in got.get("files") or []:
+        by_day.setdefault(d, []).append(url)
+    today = datetime.now(ZoneInfo(P.TIMEZONE)).date().isoformat()
+    out = {}
+    for f in glob.glob(os.path.join(folder(session), "bills", "*.json")):
+        try:
+            b = json.load(open(f))
+        except (OSError, ValueError):
+            continue
+        if b.get("kind") not in ("HB", "SB"):
+            continue
+        for h in b.get("history") or []:
+            d = h.get("date") or ""
+            if h.get("chamber") != "House" or not d < today or not (h.get("votes") or FLOOR_ACT.match(h.get("action") or "")):
+                continue
+            urls = by_day.get(d) or []
+            e = [d, "House floor", urls[0], "audio"] if len(urls) == 1 else None
+            if e and e not in out.setdefault(b["number"], []):
+                out[b["number"]].append(e)
+    return {k: sorted(v) for k, v in out.items() if v}
