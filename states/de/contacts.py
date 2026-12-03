@@ -6,6 +6,8 @@ From what states/de/fetch.py downloads, no other web pages:
   short name, leadership role). Each seat goes to the member who held it last (convert.seats(), by the last roll call
   each voted on); members who left mid-term (Sarah McBride, Senate 1, in January 2025) aren't listed.
 - data/de/people.json: each member's page: Legislative Hall phone, email, office address.
+- data/de/caucus.json: today's members' pages on the caucuses' own sites (fetch.py's caucus_pages()), for what legis.delaware.gov
+  lacks: the email, and the number listed for the member.
 - committees.json: each house's standing committees with chair, vice chair and members (full names, matched to the
   members by name). The Rules, Ethics and Rules & Ethics committees and disbanded ones are left out (bills aren't sent
   there); joint committees too (the Joint Finance and Joint Capital Improvement committees write the budget and the bond
@@ -42,6 +44,10 @@ def build(session):
     except (OSError, ValueError):
         pages = {}
     seats = C.seats(session)
+    try:
+        caucuses = json.load(open(os.path.join(P.DATA, "caucus.json")))
+    except (OSError, ValueError):
+        caucuses = {}
     people, by_key = {}, {}
     try:
         before = json.load(open(os.path.join(P.DATA, f"contacts_{max(C.sessions())}.json"))).get("people", {}) if listed else {}
@@ -78,6 +84,16 @@ def build(session):
             last = next((p for p in before.values() if p.get("key") == name_key(name)), None)
             if last:
                 people[sid].update({k: last.get(k) for k in ("email", "phone", "phones", "office")})
+        # Today's members: what legis.delaware.gov's page lacks, from the member's page on the caucus's own site
+        # (fetch.py's caucus_pages()), when it is the same person (last names match).
+        cp = caucuses.get(sid) if (listed or now) else None
+        if cp and name_key(cp.get("name") or "").split()[-1:] == name_key(name).split()[-1:]:
+            if not people[sid]["email"] and cp.get("email"):
+                people[sid]["email"] = cp["email"]
+            ph = phone(cp.get("phone"))
+            if ph and ph not in [n for _, n in people[sid]["phones"] or []]:
+                people[sid]["phones"] = (people[sid]["phones"] or []) + [["Office", ph]]
+                people[sid]["phone"] = people[sid]["phones"][0][1]
         by_key[(h, name_key(name))] = name
         by_key[(h, name_key(f"{C.text(m.get('FirstName'))} {C.text(m.get('LastName'))}"))] = name
     # A number several members list is their caucus's shared office line (the House Democrats' (302) 744-4351).

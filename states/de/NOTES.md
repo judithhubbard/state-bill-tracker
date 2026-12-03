@@ -59,8 +59,20 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 - **Contacts after the 2026 election (checked 2026-11-30):** the 2025-26 page's seats go to the 153rd's members, and 13
   of them are now "Former" on legis.delaware.gov (their pages dropped phone and email), while the 154th's members
   (data/de/2027/members.json) already hold the seats: 12 of the 62 had no phone or email on their pages when last read
-  (2026-11-24), and the pages are filling in (Fletcher-Dominguez's now shows (302) 744-4114). Which members the current
-  page should list between the election and January is the owner's call.
+  (2026-11-24). (The "(302) 744-4114" once read as Fletcher-Dominguez's is the page footer's Legislative Hall
+  reception line, not his.) Which members the current page should list between the election and January is the owner's call.
+- **Caucus sites fill the gaps (2026-12-02, the contacts audit):** on 2026-12-02 legis.delaware.gov's pages still had
+  no phone for 10 of the 154th's 62 members and no email for 9 (new members, and returning ones whose pages show the new
+  Assembly's empty fields; Spiegelman's email was lost on GitHub when his page emptied, after the 153rd's contacts had
+  been rebuilt from it). The four caucuses' own sites (housedems, housegop, senatedems, senategop .delaware.gov;
+  robots.txt bars only /wp-admin) have a page per member, /members/<house|senate>-district-N/, with the member's state
+  email ("Send me a Message") and the number listed for them ("Call this representative/senator/member": the Senate
+  caucuses give each senator's own Legislative Hall line, the House caucuses their shared office line, which
+  contacts.py labels "Caucus office"). fetch.py's `caucus_pages()` reads them weekly into data/de/caucus.json (61 of 62
+  seats: the Senate Republicans' list leaves out Bryant Richardson, S:21; a page answering "Request Rejected", as
+  Frisby's did once by hand, is skipped, not retried), and contacts.py fills a
+  current member's missing email and adds the listed number when the last names match. Result: 62 of 62 with email and
+  phone (before: 52 phones, 53 emails); 34 have only a caucus line.
 
 - **Bills about one place (2026-12-01, states/places.py):** local charter acts, titled by subject only ("Elections"), take the town their long title names ("An act to amend the Charter of the Town of Selbyville relating to ..."; `DE_CHARTER`): 25 of 2023-26, all read. Delaware is in `LOOSE_STATES`.
 - **Veto letters (2026-12-02):** states/de/vetoes_by_hand.json (states/letters.py's by_hand()) holds HB 500 of the 153rd
