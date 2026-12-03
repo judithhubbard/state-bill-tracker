@@ -72,11 +72,14 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     must be the same. Re-run on OK, WV, NH, TN, ID, AL, HI, ME, CA: two newcomers no longer inherit (NH Cheshire 8
     Christine Parshall, ID 1A Jane Sauter after Mark Sauter); no returning member lost contacts. NH's workaround removed.
 
-- **In progress 2026-12-03:** New York's "Laws it changes" going live (the owner: "yes"); California's December 7
-  switch and seated.merge()'s same-surname fix; Wisconsin's older-years "what" run (47096425527; restarted after the
-  empty-cache mix-up, LIGHT.md). Merged 2026-12-02/03: committee votes (US House, MN House, AZ 2023-24, DC reports under
-  the owner's explicit decision), money step for OR/NE/UT/TX, contacts fixes (DE, IL, MS, UT, US), first-results fixes
-  (NE vetoes, WA OCR, RI/OK test entries, MI), Tennessee/OK Senate/WV/NH members, Arkansas twins.
+- **In progress 2026-12-03 afternoon:** video and calendar links going live (the owner: "yes"; renamed "Livestream"/"Video"
+  after she read "Watch" as the watchlist), more states' video; fiscal notes going live (VA, NC, MO, LA headlines; Texas
+  link-only until 20 notes are checked); money step for PA, IL, GA; photos and "passed in different versions" (CO, DE,
+  CT, HI, AR; AL, AR, CT); Utah's repeated "What it does" and "Nearly the same as" ordered by how far each got (the
+  owner); "What changed" for California. For the owner: Alaska's "What it does" gaps (quote changed sentences, or the
+  agencies' fiscal notes: recommended); referred laws marked as sent to voters as Colorado does (NV SB 428 of 2023, NJ
+  2018 school bonds: recommended). Next after the panel work merges: testimony for the other states, including
+  committee emails in email-only states.
 
 ### Can be done now (ranked by value: people affected, then how soon sessions need it)
 1. **Congress: the Senate Democrats' leader.** Done 2026-12-02 (Schumer from 2027-01-03, LEADERS_NEXT).
