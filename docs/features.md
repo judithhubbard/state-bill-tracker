@@ -450,7 +450,13 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   list part. Headlines: OR and WY and NM from data in hand; UT, VA (fis.py), NC, MO, LA and TX from the notes read once
   each on GitHub by the state's fetch.py (each `fiscal.main()`, the site's crawl delay apart; data/<st>/.../
   fiscalnotes.json). Texas's are held back by its profile.py's `FISCAL_HEADLINES = False` until 20 from the first run
-  are read (`python3 states/tx/fiscal.py --check <folder>`, notes/todo.md). FL and US are links only. Utah's money step:
+  are read (`python3 states/tx/fiscal.py --check <folder>`, notes/todo.md). FL and US are links only. A second round the
+  same day: headlines for WA (OFM's first-biennium totals), MI ("No cost" from the Fiscal Agencies' analyses' FISCAL IMPACT,
+  kept apart by texts.py), MD (DLS's "State Effect: None."), SC (RFA's statements), ND (section 1's table, read by
+  position), DE (the Controller General's Cost table), NV (the bill's printed "Effect on the State: No.", no download)
+  and AK (all "N" notes whose analyses don't hedge); links only for OH, KY, AR (retirement cost studies), IA and NE.
+  Not built: CA (its Appropriations analyses are already the "Committee analyses" link), KS (Cloudflare), IN (no address
+  confirmed), MT (no addresses in the data); each state's NOTES.md "Fiscal notes". Utah's money step:
   `fn.big` (a cost of $20,000 or more to the General, Income Tax and Uniform School Funds) gives moneyAhead() a line
   before the bill is held (what the rule allows, not a prediction). test/data_check.py's `check_fiscal()`: each
   session's coverage (LOOK) and the headlines' words (FAIL).

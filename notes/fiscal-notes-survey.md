@@ -39,6 +39,8 @@ jobs' GitHub artifacts), plus small samples of notes fetched slowly where robots
 | **AR** | the Joint Committee on Public Retirement's actuary, else the retirement system's | 35 (2025), 35 (2023): retirement bills only | none (link "Actuarial cost study ›"; DFA's fiscal impact statements aren't listed in bulk) | branch run; 3 studies opened |
 | **IA** | Legislative Services Agency | 22 of 2,322 here (2025; up to 255 as fetch.py reads the official bill histories) | none | 1 note opened |
 | **NE** | Legislative Fiscal Office | 1,246 of 1,366 (2025), 1,398 of 1,553 (2023) | none (view_fiscal.php: the PDF, or a list newest first; 2026 notes are images) | 11 links opened, all a note or a list |
+| **MI** | House or Senate Fiscal Agency (its bill analysis's FISCAL IMPACT section, kept apart from "What it does") | every bill with an analysis (about 1,600 a session); sections read so far: 278 (2025-26), 202 (2023-24), the rest re-read on GitHub | "No cost to the state" only from the section's first sentence ("would have no fiscal impact on the state"); 14% so far | 28 of 28 |
+| **MD** | Department of Legislative Services (Fiscal and Policy Note) | 2026: 552 of 1,881 (29%) so far, about every bill once read (each HB and SB's note asked for on GitHub, 2 s apart; a revised note re-read with If-Modified-Since) | "State Effect: None." -> "No cost to the state"; "does not materially affect State finances" -> "No significant cost to the state"; no dollar figures; 25% | 20 of 20 |
 
 Utah's money step: a bill not yet held whose newest note shows a cost of $20,000 or more to those funds (`fn.big`) gets
 one grey line in `moneyAhead()` saying the other house *can* hold it (Joint Rule 4-4-101), not that it will: of 2025's
@@ -48,8 +50,8 @@ others passed "under suspension"). Measured on a stratified sample of 80 bills (
 ## Second round (2026-12-03, built the same day; in the table above)
 
 Five helpers, one per group, each reading its own notes on GitHub (each state's download job, paced, each note once) and
-hand-checking 20 or more headlines. Washington, South Carolina, North Dakota, Delaware, Nevada and Alaska with headlines;
-Ohio, Kentucky, Arkansas, Iowa and Nebraska links only. Michigan and Maryland: being built (a helper on its own branch).
+hand-checking 20 or more headlines. Washington, Michigan, Maryland, South Carolina, North Dakota, Delaware, Nevada and Alaska with headlines;
+Ohio, Kentucky, Arkansas, Iowa and Nebraska links only.
 Not built:
 - **California:** its Appropriations Committee analyses open only from the bill's leginfo Bill Analysis page, which
   "Committee analyses" under What it does already links; a "What it costs" link would show the same page twice, so it
