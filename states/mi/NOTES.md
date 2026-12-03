@@ -116,6 +116,16 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 
 - **Older years left at the governor's desk, settled (2026-11-30):** 2015-21's 38 bills from each bill's status file (Public Act numbers, pocket vetoes; HB 5977 of 2017-18 never left committee). states/mi/light.py's settle(), kept in states/mi/light_outcomes_<session>.json (states/light_settle.py; states/LIGHT.md).
 
+- **Passed both houses in different versions (2026-12-03, the shared `differ`/`conf`):** a bill both houses passed that
+  isn't ordered enrolled: the second house changed it ("returned from Senate with substitute (S-1)") and the first hasn't
+  concurred ("Senate substitute (S-1) nonconcurred in", or no vote yet). "differ" is the house that passed it last, or the
+  first house when it "CONCURRED IN AS SUBSTITUTED (S-1)" (agreed with a substitute of its own, SB 127 and SB 911 of
+  2023-24), or the one house that adopted a conference report; `conf` from conferees or "referred to conference committee"
+  since. 63 in 2023-24 (41 in conference: mostly the May-June 2024 budget bills, each house's own budget sent to
+  conference while the final budget passed in another bill), 2 so far in 2025-26 (HB 4576, SB 95); the unmarked HB 5403,
+  HB 5895-5897, HB 4032, HB 5254, HB 6231 and SB 702 are companions each passed by its own house. Checked against the
+  status files' history: HB 4244, HB 4917, HB 5189, HB 5499, HB 5517, SB 127, SB 371, SB 748, SB 911 of 2023-24; HB 4576,
+  SB 95 of 2025-26.
 - **Older years' laws against the Public Acts Tables (2026-12-01):** the Legislative Service Bureau's tables
   (documents/<session>/publicacttable/pdf/<year>-PAT.pdf; three layouts: 2015-18, 2019-21, and 2022's with its letters
   spaced apart, `_pat_rows()`) list every Public Act with its bill and the governor's approval day. Open States' 2017-18
