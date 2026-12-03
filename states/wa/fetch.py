@@ -203,10 +203,20 @@ def agendas(session):
         cs = (m.get("Committees") or {}).get("Committee") or []
         c = (cs if isinstance(cs, list) else [cs])[0] if cs else {}
         name = f"{m.get('Agency', '')} {c.get('Name', '')}".strip()
+        # (A third item "hearing" when the meeting holds a public hearing on the bill, from the item's
+        # HearingTypeDescription, as against an executive session or work session: the bill panel's link to the
+        # Committee Sign In shows only for hearings, profile.js's testify. 2026-12-02.)
         for item in rows(call("CommitteeMeetingService", "GetCommitteeMeetingItems", agendaId=m["AgendaId"])):
             b = BILL_ID.match(item.get("BillId") or "")
-            if b and [name, m.get("Date")] not in out.setdefault(b.group(1) + b.group(2), []):
-                out[b.group(1) + b.group(2)].append([name, m.get("Date")])
+            if not b:
+                continue
+            got = out.setdefault(b.group(1) + b.group(2), [])
+            e = next((x for x in got if x[:2] == [name, m.get("Date")]), None)
+            if e is None:
+                e = [name, m.get("Date")]
+                got.append(e)
+            if re.search(r"public hearing", item.get("HearingTypeDescription") or "", re.I) and e[2:] != ["hearing"]:
+                e[2:] = ["hearing"]
     json.dump(out, open(os.path.join(P.DATA, str(session), "agendas.json"), "w"))
     print(f"agendas: {len(out)} bills on {len(meets)} meetings' agendas")
 

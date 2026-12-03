@@ -83,6 +83,16 @@ const STATE = {
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
   // "Where you live" picks a town or a city ward: its senator, and every House district it votes in.
+  // The bill panel's "Or sign in" row (tracker.html's testifyRow()): the House's online
+  // testimony and sign-in (gc.nh.gov/house/committees/remotetestimony/, checked 2026-12-02: a gc.nh.gov account).
+  testify: {
+    houses: ["H"],
+    head: (day) => `Or sign in at the ${day} hearing`,
+    desc: "Sign in for or against it (a free account).",
+    button: "Sign in",
+    url: () => "https://gc.nh.gov/house/committees/remotetestimony/",
+    tip: "You don't have to speak. Signing in for or against takes a minute (with a free account on the Legislature's site), and sign-ins are public, with your name. You can also upload written testimony, or come to the hearing and speak.",
+  },
   townWord: "Town or city ward",
   addressLookup: true,
   // A place's House districts all represent it: its own and a "floterial" district over it and its neighbors.

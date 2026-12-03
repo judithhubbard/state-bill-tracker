@@ -133,6 +133,10 @@ html.embed body { padding: 0; background: var(--sheet); }
 .ta2-thx .ta2-go { min-width: 0; font-size: 13px; padding: 5px 12px; }
 .ta2-draft { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 8px; background: var(--sheet); font-size: 14px; line-height: 1.45; display: grid; gap: 6px; }
 .ta2-draft p { margin: 0; }
+/* The state's own testimony or comment form while a hearing is posted (testifyRow()), and the phone script in a draft. */
+a.act-btn { display: inline-block; text-align: center; text-decoration: none; }
+.ta2-testify .w .tip { margin-left: 4px; }
+.ta2-call { color: var(--ink-2); }
 .ta2-to { color: var(--ink-2); font-size: 13.5px; overflow-wrap: anywhere; }
 .ta2-subj { color: var(--ink-2); font-size: 13.5px; padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
 .ta2-subj b { color: var(--ink); font-weight: 600; }
@@ -4403,6 +4407,25 @@ function whereRow() {
   const desc = `Add your ${tw} or address to see who represents you and how they voted.`;
   return { k: "where", label, desc, people: [], kind: "where" };
 }
+// ---- Speaking up at a hearing (2026-12-02, the owner; live the same day). A state's
+// official testimony, comment or position form (STATE.testify; notes/testimony-systems.md), as one row after the
+// committee's people while the bill is on a posted agenda and the form is open, with a tip saying what it involves:
+// speaking is intimidating, and most people only register a position or send written comments.
+// STATE.testify: {head(day) the row's words, desc, tip, button, url(b, v, meet, code) (null: no link for this one),
+// houses (only these houses' committees), opens(when) / closes(when) (naive local ISO times; closes defaults to the
+// meeting's start, or the day's end for a meeting with no time)}. code: the committee's code where the build has it
+// (DATA.commCodes, from the converter's committee_codes()).
+function testifyRow(b, h, v, meet) {
+  const T = STATE.testify;
+  if (!T || !meet?.when || (T.houses && !T.houses.includes(h))) return null;
+  const now = Date.now(), dayOnly = /T00:00(:00)?$/.test(meet.when);
+  const closes = (T.closes && T.closes(meet.when, h)) || (dayOnly ? `${meet.when.slice(0, 10)}T23:59:00` : meet.when);
+  if (new Date(closes).getTime() <= now || (T.opens && T.opens(meet.when, h) && new Date(T.opens(meet.when, h)).getTime() > now)) return null;
+  const url = T.url(b, v, meet, DATA.commCodes?.[meet.committee] || "");
+  if (!url) return null;
+  const day = new Date(meet.when).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  return { k: `testify:${h}`, kind: "testify", label: T.head(day), desc: typeof T.desc === "function" ? T.desc(meet) : T.desc, tip: T.tip, url, button: T.button, people: [] };
+}
 function taGroups(b, stance) {
   // (No side picked yet, stance null: each row says what the person decides, neutrally; the ask and the draft come once a
   // side is picked: 2026-11-29, the owner.)
@@ -4435,7 +4458,7 @@ function taGroups(b, stance) {
     const h = st.h, cname = st.v.committee, c = (DATA.contacts?.committees || {})[`${h}:${commKey(cname)}`];
     // (The meeting is this house's: Virginia's House and Senate both have a Privileges and Elections Committee.)
     const meet = nextAgenda(b), mh = meet && /^(Senate|House|Assembly)\s/i.exec(meet.committee);
-    const here = !!(meet && commKey(meet.committee.replace(/^(?:Senate|House|Assembly)\s+/i, "")) === commKey(cname) && (!mh || !twoComms || mh[1].toLowerCase() === String(HOUSE[h]).toLowerCase()));
+    const here = !!(meet && commKey(meet.committee.replace(/^(?:Senate|House|Assembly)\s+/i, "")) === commKey(cname) && (!mh || !twoComms || String(HOUSE[h]).toLowerCase().split(" ")[0] === mh[1].toLowerCase()));
     const cw = `the ${UNI ? "" : `${HOUSE[h]} `}${commWord(c?.name || cname)}`;
     if (c && (c.members || []).length) {
       const spons = sponsorsIn(h), chairLast = lastName(c.chair || "");
@@ -4464,6 +4487,9 @@ function taGroups(b, stance) {
       if (chairG && !inMon(chair) && chairG.kind !== "ask") out.push(chairG);
       for (const g of out.slice(at)) { g.meet = here ? meet : null; g.cw = cw; }
     }
+    // The state's own form for the hearing, while it's posted and the form is open (STATE.testify: testifyRow()).
+    const tr = here ? testifyRow(b, h, st.v, meet) : null;
+    if (tr) out.push(tr);
   }
   if (now?.step === "floor" && !plan.gov) {
     const myH = mine.filter((r) => r.house === now.h).map((r) => P(r.name, now.h));
@@ -4756,6 +4782,20 @@ function taDraft(b, g, stance, all) {
   if (said) line += ` ${said}`;
   return { subject, greet, line, to: ps.filter((p) => p.info.email).map((p) => p.info.email), form: ps.filter((p) => !p.info.email && (p.info.form || p.info.url)), ps };
 }
+// What to say on the phone, under the draft's "To:" line where a number is shown (2026-12-02, the owner): who
+// you are, the bill and your side, and the email's ask, in a few short sentences. Staff answer, so the ask
+// is put to them: "Please ask Senator Smith to vote yes on it."
+function phoneScript(b, g, stance, d, phone, sign) {
+  if (g.kind === "thanks") return "";
+  const opp = stance === "oppose", n = b.nums[0], p = d.ps.find((x) => x.info.phone === phone) || d.ps[0];
+  const who = p ? `${GREET[p.house]} ${shortName(p.name)}` : "them";
+  const md = g.meet ? ` at the ${new Date(g.meet.when).toLocaleDateString("en-US", { month: "short", day: "numeric" })} meeting` : "";
+  const ask = g.please ? (opp ? `vote to sustain the veto if ${EXEC.the} vetoes it` : `vote to override if ${EXEC.the} vetoes it`)
+    : g.kind === "vote" ? `vote ${opp ? "no" : "yes"} on ${g.what || "it"}${md || (g.cw ? " when it comes up in committee" : "")}`
+    : g.kind === "tell" ? "" : (g.ask || "").replace(/\s*\(.*?\)\s*$/, "");
+  const me = sign.trim() ? `Hi, I'm ${sign.trim()}.` : "Hi, I'm [your name], from [your town].";
+  return `<p class="ta2-call"><b>If you call:</b> “${esc(me)} I'm calling about ${esc(n)}, which I ${opp ? "oppose" : "support"}.${ask ? ` Please ask ${esc(who)} to ${esc(ask)}.` : ""}”</p>`;
+}
 // The email as sent: greeting, ask, the person's reason, sign-off.
 function taText(b, g, stance, all) {
   const d = taDraft(b, g, stance, all), k = billKey(b);
@@ -4786,6 +4826,7 @@ function taList(b, stance) {
       return `<li class="ta2-row ta2-where"><div class="ta2-head"><div class="ta2-w"><span class="w">${esc(g.label)}</span><span class="d">${esc(g.desc)}</span></div><button type="button" class="act-btn ta2-go" data-findreps="${b.idx}" aria-expanded="${open}">${open ? "Close" : "Find yours ›"}</button></div><div class="ta2-whereslot" data-whereslot="${b.idx}"></div></li>`;
     }
     if (g.kind === "note") return `<li class="ta2-row ta2-note"><span class="d">${esc(g.desc)}</span></li>`;
+    if (g.kind === "testify") return `<li class="ta2-row ta2-testify"><div class="ta2-head"><div class="ta2-w"><span class="w">${esc(g.label)}${TIPI(g.tip)}</span><span class="d">${esc(g.desc)}</span></div><a class="act-btn ta2-go" href="${esc(g.url)}" target="_blank" rel="noopener" data-contact="testify|committee">${esc(g.button)} ›</a></div></li>`;
     const on = st.m === g.k, thx = g.kind === "thanks";
     const btn = `<button type="button" class="act-btn ${on || thx ? "" : "primary "}ta2-go" data-ta-write="${esc(g.k)}" data-idx="${b.idx}" aria-expanded="${on}">${on ? "Hide draft" : thx ? "Thank ›" : "Draft ›"}</button>`;
     let draft = "";
@@ -4804,7 +4845,7 @@ function taList(b, stance) {
       const n = g.extra?.length || 0;
       const more = n ? `<button type="button" class="linkish ta-all" data-ta-all="${b.idx}">${st.all ? `Leave out the ${n} sponsor${n > 1 ? "s" : ""}` : `Also write to the ${n} sponsor${n > 1 ? "s" : ""} on the committee`}</button>` : "";
       draft = `<div class="ta2-draft">
-        <p class="ta2-to">To: ${to}</p>${more}
+        <p class="ta2-to">To: ${to}</p>${more}${phone && !g.gov ? phoneScript(b, g, stance, d, phone, sign) : ""}
         <p class="ta2-subj"><b>Subject:</b> ${esc(d.subject)}</p>
         <p>${esc(d.greet)}</p><p>${esc(d.line)}</p>
         <label class="ta-lbl" for="taw-${b.idx}">Why it matters to you</label>

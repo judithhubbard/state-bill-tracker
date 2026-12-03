@@ -91,6 +91,18 @@ const STATE = {
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
+  // The bill panel's "Or comment" row (tracker.html's testifyRow()): the House's public
+  // comment site (comments.house.texas.gov; each hearing notice links it with the committee's code, which the
+  // records here don't carry). The Senate has no online form.
+  testify: {
+    houses: ["H"],
+    head: (day) => `Or comment for the ${day} hearing`,
+    desc: "Send a public comment, until the hearing ends.",
+    button: "Comment",
+    url: () => "https://comments.house.texas.gov/",
+    closes: (w) => `${w.slice(0, 10)}T23:59:00`,
+    tip: "You don't have to speak. A short written comment takes a few minutes, and comments are posted publicly with your name. To speak, or just to register for or against, you sign in at the Capitol that day. Comments close when the hearing ends.",
+  },
   townWord: "County",
   addressLookup: true,
   findReps: "https://wrm.capitol.texas.gov/home",

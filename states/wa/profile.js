@@ -110,6 +110,18 @@ const STATE = {
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
+  // The bill panel's "Or speak up at the hearing" row (tracker.html's testifyRow()): the
+  // Legislature's Committee Sign In, which lists each house's posted hearings (checked 2026-12-02: testify in person or
+  // remotely, position only, written testimony; sign-in closes 1 hour before, written testimony 24 hours after). Only for
+  // a public hearing on the bill (agenda kind "hearing", from the API's HearingTypeDescription: states/wa/fetch.py).
+  testify: {
+    head: (day) => `Or speak up at the ${day} hearing`,
+    desc: "Sign in for or against it. Closes an hour before.",
+    button: "Sign in",
+    url: (b, v, meet) => meet.kind !== "hearing" ? null : `https://app.leg.wa.gov/csi/${/^Senate\b/.test(meet.committee) ? "Senate" : /^Joint\b/.test(meet.committee) ? "Joint" : "House"}`,
+    closes: (w) => new Date(new Date(w).getTime() - 3600e3).toISOString(),
+    tip: "You don't have to speak. Signing in for or against takes a minute and goes in the committee's record, with your name. You can also send written comments, or sign up to speak briefly, in person or by video. Sign-in closes an hour before the hearing.",
+  },
   townWord: "City, town or county",
   addressLookup: true,
   findReps: "https://app.leg.wa.gov/districtfinder",

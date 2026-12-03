@@ -120,6 +120,16 @@ const STATE = {
   name: "California",
   abbr: "CA",
   // Most counties are split among districts, so the public site also looks up an address (the Census geocoder).
+  // The bill panel's "Or send a position letter" row (tracker.html's testifyRow()): the
+  // Legislature's Position Letter Portal (calegislation.lc.ca.gov/Advocates, checked 2026-12-02: anyone, a one-time
+  // registration; letters go to the author and the committee). Senate committees ask for them 7 days ahead.
+  testify: {
+    head: (day) => `Or send a position letter before the ${day} hearing`,
+    desc: "Send a letter for or against it (a free account).",
+    button: "Send a letter",
+    url: () => "https://calegislation.lc.ca.gov/Advocates/",
+    tip: "You don't have to speak. A position letter says you support or oppose the bill; it goes to the author and the committee, and the committee's analysis may list your name. Register once on the portal. Senate committees want letters 7 days ahead.",
+  },
   townWord: "County",
   addressLookup: true,
   findReps: "https://www.assembly.ca.gov/assemblymembers/find-my-rep",

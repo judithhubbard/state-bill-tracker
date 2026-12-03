@@ -87,6 +87,26 @@ const STATE = {
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
+  // The bill panel's "Or testify at the hearing" row (tracker.html's testifyRow()): the
+  // Legislature's witness sign-up page for the bill (Legislation/WitnessSignup/HB0001?ys=2026RS, checked 2026-12-02:
+  // the hearing, positions FAV/UNF/INFO/FWA, oral in person or by video, written PDF; MyMGA sign-in). The House's 2026
+  // guidelines open sign-up 10 a.m. to 6 p.m. two business days before the hearing; the Senate's times are on the page.
+  testify: {
+    head: (day) => `Or testify at the ${day} hearing`,
+    desc: "Sign up to speak or send written testimony.",
+    button: "Sign up",
+    url: (b, v) => `https://mgaleg.maryland.gov/mgawebsite/Legislation/WitnessSignup/${v.p.slice(0, 2).toUpperCase()}${v.p.slice(2).padStart(4, "0")}?ys=${DATA.session}RS`,
+    opens: (w, h) => (h === "H" ? STATE.mdSignup(w, 10) : null),
+    closes: (w, h) => (h === "H" ? STATE.mdSignup(w, 18) : null),
+    tip: "You don't have to speak. You can send written testimony or sign up to speak, in person or by video; both are public, with your name (a free MyMGA account). For House hearings, sign-up is open only 10 a.m. to 6 p.m., two business days before.",
+  },
+  // Two business days before a hearing, at the hour given (local time), for the House's sign-up window.
+  mdSignup(w, hour) {
+    const d = new Date(w);
+    for (let n = 0; n < 2; ) { d.setDate(d.getDate() - 1); if (d.getDay() !== 0 && d.getDay() !== 6) n++; }
+    d.setHours(hour, 0, 0, 0);
+    return d.toISOString();
+  },
   townWord: "City, town, community or county",
   addressLookup: true,
   findReps: "https://mgaleg.maryland.gov/mgawebsite/Members/District",

@@ -74,6 +74,17 @@ const STATE = {
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
+  // The bill panel's "Or send testimony" row (tracker.html's testifyRow()): OLIS's written
+  // testimony form for the committee (liz/<session>R1/Testimony/<code>; DATA.commCodes from convert.py's
+  // committee_codes(); checked 2026-12-02: taken until 48 hours after the meeting starts, posted publicly with name and city).
+  testify: {
+    head: (day) => `Or send testimony for the ${day} hearing`,
+    desc: "Send written testimony, until 48 hours after it starts.",
+    button: "Send testimony",
+    url: (b, v, meet, code) => `https://olis.oregonlegislature.gov/liz/${DATA.session}R1/Testimony/${code}`,
+    closes: (w) => new Date(new Date(w).getTime() + 48 * 3600e3).toISOString(),
+    tip: "You don't have to speak. Written testimony takes a few minutes: type it in or upload a PDF. It's posted online with your name and city, so leave out anything private. It's taken until 48 hours after the hearing starts.",
+  },
   townWord: "City or county",
   addressLookup: true,
   findReps: "https://www.oregonlegislature.gov/FindYourLegislator/leg-districts.html",
