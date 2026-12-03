@@ -86,6 +86,18 @@ const STATE = {
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
+  // The bill panel's "Or email the committee" row (tracker.html's testifyRow()): the clerk's address from the committee's
+  // own page (states/committee_emails.py, {email} on the meeting; the Senate's committees share one; 2026-12-03, the
+  // owner: "yes"). The General Assembly's "Important information on written testimony" (SiteAssets/WrittenTestimony.pdf):
+  // include your name, the bill and your viewpoint (for, against or neither); testimony is posted on the General
+  // Assembly's website, so leave out your email, address and phone. No deadline stated.
+  testify: {
+    head: (day) => `Or email the committee before the ${day} hearing`,
+    desc: (meet) => `Send written testimony to ${meet.email}.`,
+    button: "Email",
+    url: (b, v, meet) => (meet.email ? `mailto:${meet.email}?subject=${encodeURIComponent(`Testimony on ${v.p}`)}` : null),
+    tip: "You don't have to speak. Give your name, the bill and whether you're for or against it, and why. Testimony is posted online with your name, so leave out your address and phone. Writing to the chair or your legislators, above, is separate and still worth doing.",
+  },
   townWord: "City or town",
   addressLookup: true,
   diesAfterFloor: () => "The session has ended, so it died. It would have to be introduced again next year.",

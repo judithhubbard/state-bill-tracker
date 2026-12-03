@@ -327,6 +327,9 @@ def agendas(session):
     """Bills on upcoming committee meetings, from LegiScan's calendar of each bill (legiscan_convert.agendas()), and the
     floor calendars the histories name (floor_read())."""
     out = L.agendas(RULES, session)
+    # Each committee's testimony address, from its own page (states/committee_emails.py; 2026-12-03, the owner).
+    from states import committee_emails
+    committee_emails.match("ri", out)
     from states import floorcal
     since, cut = floorcal.since(P.TIMEZONE), floorcal.replay()
     for bill, lines in L.floor_lines(RULES, session, floor_read).items():

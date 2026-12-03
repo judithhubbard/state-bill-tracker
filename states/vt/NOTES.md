@@ -159,3 +159,16 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   Tested 2026-12-02 on two calendars (hc260212, sc260317; two requests): 27 of 28 tallies read (the other is a joint
   resolution's, not a record), committees checked against the text. Bills only (joint resolutions and Proposals left
   out). The rest come with GitHub's runs. `python3 test/data_check.py vt`: 0 FAIL.
+
+## Speaking up at a hearing (2026-12-03)
+
+The owner's "yes" (2026-12-03): each committee's address from its own official page. states/committee_emails.py reads
+legislature.vermont.gov's committee menu (House and Senate standing committees; the ethics and harassment panels left
+out) and each /committee/detail/<year>/<id> page once a week from GitHub at robots.txt's 30-second crawl delay (at most 5
+minutes a run, so the first full read takes three runs), taking the mailto: of the person named "Committee Assistant",
+and only a @vtleg.gov or @leg.state.vt.us address, into data/vt/committee_emails.json; convert.py's `agendas()` puts
+`{"email"}` on each committee meeting. House Appropriations's page names a Fiscal Analyst and a Senior Staff Associate,
+no Committee Assistant: no row for it. The bill panel's "Or email the committee" row (profile.js's `testify`) drafts
+"Testimony on <bill>" to that address and closes 24 hours before the meeting. Source for the tip: the Legislature's
+"Information for Witnesses" sheet (House Judiciary's, September 2026): witnesses are invited; written comments go to the
+Committee Assistant as a PDF at least 24 hours ahead and "will be posted to the Committee's website".

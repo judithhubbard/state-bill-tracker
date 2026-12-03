@@ -319,6 +319,13 @@ def agendas(session):
     # e-mail: OLSAideAJU@njleg.org"; 52 of 57 committees in 2026): profile.js's testify "Email the committee" row.
     emails = {r["Code"]: m.group(0) for r in _rows(z, "COMMITTEE.TXT")
               for m in [re.search(r"[\w.+-]+@njleg\.org", r.get("Phone") or "", re.I)] if m}
+    # Meetings whose online "Register to Testify" form is open (fetch.py's registrations(): [code, date parameter,
+    # type]): the form's address goes on the meeting ({"reg"}), linked in place of the email (2026-12-03, the owner).
+    try:
+        with open(os.path.join(P.DATA, "registrations.json")) as f:
+            regs = {(c, d): t for c, d, t in json.load(f)}
+    except (OSError, ValueError):
+        regs = {}
     out = defaultdict(list)
     for r in _rows(z, "BAGENDA.TXT"):
         floor = r["Type"] == "Session"
@@ -330,8 +337,13 @@ def agendas(session):
         m = re.match(r"(\d+):(\d+) ([AP])M", r["Time"])
         hour = (int(m.group(1)) % 12 + (12 if m.group(3) == "P" else 0)) if m else 0
         entry = [f"{HOUSE[house]} {name}", f"{iso(r['Date'])}T{hour:02d}:{int(m.group(2)) if m else 0:02d}:00"] + (["floor"] if floor else [])
+        extra, dp = {}, f"{entry[1][:10]}-{entry[1][11:]}"
         if not floor and emails.get(r["CommHouse"]):
-            entry.append({"email": emails[r["CommHouse"]]})
+            extra["email"] = emails[r["CommHouse"]]
+        if not floor and (r["CommHouse"], dp) in regs:
+            extra["reg"] = f"https://www.njleg.gov/live-proceedings/{dp}/{r['CommHouse']}/{regs[(r['CommHouse'], dp)]}/register-to-testify"
+        if extra:
+            entry.append(extra)
         bill = r["BillType"] + r["BillNumber"]
         if bill not in kept:
             continue

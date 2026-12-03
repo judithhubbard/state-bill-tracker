@@ -55,6 +55,33 @@ def get(url, path):
     return True
 
 
+def registrations():
+    """The meetings whose online "Register to Testify" form is open, from the Legislature's Committee Registrations page's
+    own source, www.njleg.gov/api/committeeRegisterToTestify/allRegistrations ([dates, meetings]; each meeting
+    {"Committee_House": "AHE", "Agenda_Date_Parameter": "2026-12-03-10:00:00", "AgendaTypeDescription": "Meeting", ...},
+    the parts of its form's address, /live-proceedings/<date>/<code>/<type>/register-to-testify). One request a run;
+    robots.txt allows all. Into data/nj/registrations.json: [[code, date parameter, type], ...]; a failed read keeps the
+    last copy. convert.agendas() puts the form's address on the meeting ({"reg": ...})."""
+    try:
+        req = urllib.request.Request("https://www.njleg.gov/api/committeeRegisterToTestify/allRegistrations",
+                                     headers={"User-Agent": "statebilltracker.org data fetch"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            body = json.loads(r.read().decode("utf-8"))
+        rows = body[1] if isinstance(body, list) and len(body) > 1 and isinstance(body[1], list) else None
+        if rows is None:
+            raise ValueError("unexpected reply")
+    except Exception as e:
+        print(f"registrations: {e!r}; kept the last copy")
+        return
+    out = sorted({(x["Committee_House"], x["Agenda_Date_Parameter"], x.get("AgendaTypeDescription") or "Meeting")
+                  for x in rows if isinstance(x, dict) and x.get("Committee_House") and x.get("Agenda_Date_Parameter")})
+    path = os.path.join(P.DATA, "registrations.json")
+    with open(path + ".tmp", "w") as f:
+        json.dump([list(x) for x in out], f)
+    os.replace(path + ".tmp", path)
+    print(f"registrations.json: {len(out)} meetings with Register to Testify open")
+
+
 def main():
     os.makedirs(P.DATA, exist_ok=True)
     for session in range(FIRST, CURRENT + 1, 2):
@@ -83,6 +110,8 @@ def main():
         videos.main(CURRENT)
     except Exception as e:
         print(f"videos: {e!r}; kept the last copy")
+    # Meetings with the online Register to Testify form open (2026-12-03, the owner: link it where a meeting has it).
+    registrations()
     # The current session's legislators, committees and leaders, once a day (it's one request per legislator).
     from states.nj import contacts
     path = os.path.join(P.DATA, f"contacts_{CURRENT}.json")

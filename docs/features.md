@@ -580,12 +580,23 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   committee's own, HouseCommitteeComment@delaware.gov for the House; fetch.py's `comment_address()`), New Mexico (Senate
   committees' own agendas, "SJC.Zoom@nmlegis.gov"; the House's give an address only for amendments and handouts) and
   Minnesota House (the staff addresses a meeting's notice names for testimony and handouts, not for bills heard "invite
-  only": fetch.py's `testimony_address()`, `invite_only()`). An agenda entry's dict may carry `hid` and `email`
-  (data_check.py checks them). Still left out: Illinois (hearing ids only on www.ilga.gov's committee hearing pages: the
-  owner's call, NOTES.md), Iowa (meeting ids need a new read of the meetings list, and the submit link for an upcoming
+  only": fetch.py's `testimony_address()`, `invite_only()`), and since 2026-12-03 (the owner's "yes") Vermont (each
+  committee's Committee Assistant) and Rhode Island (each committee's clerk) from the committee's own page
+  (states/committee_emails.py, weekly). **Every email row drafts the message** (2026-12-03, the owner: "how are people
+  supposed to know what to do?"): a mailto: url makes testifyRow() give the row `mail` (the addresses), so it gets
+  "Draft ›" like the other rows and opens a draft (taDraft()'s "testify" branch): subject "Testimony on <bill>", "Dear
+  Chair and members of the committee,", "I'm writing in support of <bill phrase>, which the <committee> takes up on
+  <day>.", the visitor's reasons ("Your reasons" box; a "[Why: ...]" line when empty) and their saved name and town
+  (else "[Your name, your town]"), with "Open in your email app"/Copy and "Did you send it?" (logged as written to "the
+  ... Committee"). Its ⓘ tip, ~40 words: what to include, whether it's public (only where the state says so; else "may
+  be posted online"), and "Writing to the chair or your legislators, above, is separate and still worth doing." New
+  Jersey's row links the meeting's online Register to Testify form instead when it's open ({reg}; fetch.py's
+  `registrations()`). `head(day, meet)`, `desc`, `tip` and `button` may be functions of the meeting. An agenda entry's
+  dict may carry `hid`, `email` and `reg` (data_check.py checks them). Still left out: Illinois (hearing ids only on
+  www.ilga.gov's hearing pages; the owner said yes on 2026-12-03, but www.ilga.gov answered the first request, robots.txt,
+  with 403 "Automated Request Blocked": NOTES.md), Iowa (meeting ids need a new read of the meetings list, and the submit link for an upcoming
   meeting is unconfirmed), Kansas (committee pages behind a Cloudflare challenge, from GitHub too), Wisconsin (notices name
-  no address), Vermont and Rhode Island (addresses only on committee pages, not in our agenda source: owner's call),
-  Hawaii (/submittestimony answered 404), Wyoming (page unreadable), Alaska (robots.txt bars ClaudeBot), Missouri (403 and
+  no address), Hawaii (/submittestimony answered 404), Wyoming (page unreadable), Alaska (robots.txt bars ClaudeBot), Missouri (403 and
   404), North Dakota (the Testimony tab only lists testimony). Washington's row shows only for a public
   hearing on the bill: states/wa/fetch.py records the API's HearingTypeDescription ("Public Hearing", as against an
   executive or work session) as the agenda entry's kind "hearing", so its tags read "Hearing: House Housing" (until the next

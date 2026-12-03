@@ -133,4 +133,13 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 
 ## Speaking up at a hearing (2026-12-03)
 
-Not wired: witness slips are made from ilga.gov/{House|Senate}/hearings/details/{committeeId}/{hearingId}, and those ids are only on www.ilga.gov's committee pages (/House/Committees, /House/Committees/Hearings/<id>: robots.txt allows them, Crawl-delay 10; /api barred), not on ftp.ilga.gov. www.ilga.gov answered 200 to a few requests on 2026-12-03, against the note that it turns automated requests away: the owner's call.
+**The owner's decision (2026-12-03): "yes"** — read www.ilga.gov's committee hearing pages for posted upcoming hearings
+only (each once), at robots.txt's 10-second crawl delay, from GitHub, for each hearing's id (the "Create Witness Slip"
+link); stop at the first refusal or block, keep what was read, never work around one. **Result: blocked at the first
+request.** On 2026-12-03 www.ilga.gov answered https://www.ilga.gov/robots.txt itself (with our User-Agent,
+"statebilltracker.org ...") with 403 and an "Access Denied ... Automated Request Blocked" page: "Automated systems should
+retrieve files from the repository rather than scraping ILGA.gov." So nothing was built and nothing more was asked; the
+witness slip row stays off for Illinois. The way forward is the owner's: ask the webmaster (who answered on 2026-11-24)
+whether the repository could carry hearing ids, or for permission to read the hearing pages.
+
+Earlier note: witness slips are made from ilga.gov/{House|Senate}/hearings/details/{committeeId}/{hearingId}, and those ids are only on www.ilga.gov's committee pages (/House/Committees, /House/Committees/Hearings/<id>: robots.txt allows them, Crawl-delay 10; /api barred), not on ftp.ilga.gov. www.ilga.gov answered 200 to a few requests on 2026-12-03, against the note that it turns automated requests away: the owner's call.

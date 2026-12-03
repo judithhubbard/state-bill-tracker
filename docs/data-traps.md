@@ -433,3 +433,8 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   (tracker.html's `paraKey()`). test/data_check.py FAILs when over 1% of a session's texts say a paragraph twice in a row
   and LOOKs with examples below that (Missouri's SB 1116 of 2026 and New
   Jersey's A5327 of 2026 in their sources).
+- **A typo in an official address (2026-12-03):** Rhode Island's House Small Business committee page gives its clerk's
+  address as "HouseSmallBusiness@rillegislature.gov" (the Legislature's domain is rilegislature.gov): a testimony draft to
+  it would bounce. states/committee_emails.py takes only the Legislature's own domain (that committee gets no email row
+  until the page is fixed), and test/data_check.py FAILs on any agenda testimony address whose domain is a letter or two
+  off the domain the state's legislators' addresses use.

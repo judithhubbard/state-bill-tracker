@@ -108,7 +108,7 @@ const STATE = {
     desc: (meet) => `Send written comments to ${meet.email}.`,
     button: "Email",
     url: (b, v, meet) => (meet.email ? `mailto:${meet.email}?subject=${encodeURIComponent(`Comments on ${v.p}`)}` : null),
-    tip: "You don't have to speak. Email your comments to the committee: name the bill, say whether you support or oppose it, and why. The same address signs you up to speak on Zoom. Comments may be posted online, so leave out anything private.",
+    tip: "You don't have to speak. Say whether you support or oppose it and why. Comments may be posted online. The same address signs you up to speak on Zoom. Writing to the chair or your legislators, above, is separate and still worth doing.",
   },
   townWord: "City, town or county",
   addressLookup: true,

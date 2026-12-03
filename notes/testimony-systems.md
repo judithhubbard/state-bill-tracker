@@ -99,3 +99,26 @@ Read on official pages (robots.txt checked on each host; a handful of requests e
   are under robots-barred paths; committee pages (CommitteeMembers.aspx) list a clerk's address (HouseJudiciary@…, the
   Senate's shared slegislation@rilegislature.gov); testimony is posted online: not wired (not "from the notice"; owner's
   call). WI: hearing notices and committee pages name no address: none.
+
+## Third round (2026-12-03): the owner's answers
+
+- **Email rows draft the message.** Every "Email the committee" row (NJ, DE, NM Senate, MN House, VT, RI) opens a draft
+  like the other Draft rows: "Testimony on <bill>", the bill and its title, the visitor's side, a line for their reasons,
+  their saved name and town. Each tip says what to include, whether it's public (as the state's own page says), and that
+  writing to the chair or one's own legislators is separate and still worth doing.
+- **VT:** each committee's Committee Assistant from /committee/detail/<year>/<id> (mailto:, "Committee Assistant"), weekly
+  at crawl delay 30 (states/committee_emails.py). House Appropriations names none. The "Information for Witnesses"
+  sheet: written comments as a PDF to the Committee Assistant at least 24 hours ahead, posted on the committee's page;
+  witnesses are invited. The row closes 24 hours before the meeting.
+- **RI:** each committee page's "Clerk: ... | Email: ..." (House committees' own, HouseJudiciary@rilegislature.gov; the
+  Senate's shared slegislation@, Finance's SenateFinance@), weekly. "Important information on written testimony"
+  (SiteAssets/WrittenTestimony.pdf): name or organization, bill number, viewpoint; posted on the General Assembly's site.
+  House Small Business's page has a typo ("@rillegislature.gov"): left out (only @rilegislature.gov is taken).
+- **NJ:** www.njleg.gov/api/committeeRegisterToTestify/allRegistrations (the Committee Registrations page's source) lists
+  each meeting whose Register to Testify form is open; the form is /live-proceedings/<date>/<code>/<type>/register-to-testify
+  (name, email, phone, the bill, in favor or opposed, whether you wish to testify; no account). Read every run; linked in
+  place of the email when open (none on 2026-12-03).
+- **IL:** the owner said yes to reading the hearing pages from GitHub at the crawl delay, stopping at the first block.
+  The first request (www.ilga.gov/robots.txt, from this computer, 2026-12-03) was answered 403 "Access Denied ...
+  Automated Request Blocked ... Automated systems should retrieve files from the repository rather than scraping
+  ILGA.gov." Not built; nothing more asked. Next step is the owner's (ask the webmaster).

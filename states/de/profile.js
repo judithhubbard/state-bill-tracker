@@ -113,7 +113,7 @@ const STATE = {
     button: "Email",
     url: (b, v, meet) => (meet.email ? `mailto:${meet.email}?subject=${encodeURIComponent(`Comments on ${v.p}`)}` : null),
     closes: (w) => new Date(new Date(w).getTime() + 24 * 3600e3).toISOString(),
-    tip: "You don't have to speak. Email your comments: name the bill, say whether you support or oppose it, and why. They become part of the committee's official record. Taken until a day after the meeting; the notice also says how to comment in person or on Zoom.",
+    tip: "You don't have to speak. Say whether you support or oppose it and why. Comments become part of the meeting's official record; taken until a day after. Writing to the chair or your legislators, above, is separate and still worth doing.",
   },
   townWord: "City, town, community or county",
   addressLookup: true,

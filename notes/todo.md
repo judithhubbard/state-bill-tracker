@@ -216,11 +216,15 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     Speaker; also affects the chair rows of bills waiting there); Pennsylvania's `fundCal.firstTerm` needs 2031 if a new
     governor is elected in 2030.
     (b) **Testimony links: second round done 2026-12-03** (docs/features.md, notes/testimony-systems.md): SD, MA, ID,
-    CT, CO, MI House and DC linked; "Or email the committee" for NJ, DE, NM Senate and MN House (DE, NM and MN fill at
-    their next download). Left, owner's calls: Illinois (hearing ids only on www.ilga.gov's committee hearing pages,
-    which robots.txt allows but states/il/NOTES.md says turn bots away: read a few a day?), Vermont and Rhode Island
-    (addresses only on committee pages, not in the notices we read: use them?), NJ's per-meeting Register to Testify form
-    (when on). Left, can't yet: Iowa (submit link for an upcoming meeting: January 2027), Kansas (Cloudflare challenge,
+    CT, CO, MI House and DC linked; "Or email the committee" for NJ, DE, NM Senate and MN House. Third round (2026-12-03,
+    the owner's "yes" to each): every email row now drafts "Testimony on <bill>" like the other Draft rows; Vermont and
+    Rhode Island from each committee's own page (states/committee_emails.py, weekly, fill at the next downloads); NJ's
+    Register to Testify form linked when a meeting has it (fetch.py's registrations()). **Illinois: blocked** (www.ilga.gov
+    answered robots.txt itself with 403 "Automated Request Blocked ... use the public file repository", 2026-12-03, first
+    request): not wired, nothing read; owner's call whether to ask the webmaster (who answered on 2026-11-24) for the
+    hearing ids in the repository or permission to read the hearing pages. Found: Rhode Island's House Small Business
+    page prints "@rillegislature.gov" (a typo; left out until fixed); Vermont's House Appropriations page names no
+    Committee Assistant (no row). Left, can't yet: Iowa (submit link for an upcoming meeting: January 2027), Kansas (Cloudflare challenge,
     from GitHub too), Wisconsin (no address published), Michigan and Minnesota Senates (email; not determined).
     Found on the way: Massachusetts's chair row (from the plan's book, no contacts committee) still asks the chair to
     "put it on the committee agenda" while the bill is on one (S3288, hearing Dec 10).

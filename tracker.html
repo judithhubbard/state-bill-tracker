@@ -4853,7 +4853,11 @@ function testifyRow(b, h, v, meet) {
   const url = T.url(b, v, meet, DATA.commCodes?.[meet.committee] || "");
   if (!url) return null;
   const day = new Date(meet.when).toLocaleDateString("en-US", { month: "short", day: "numeric" });
-  return { k: `testify:${h}`, kind: "testify", label: T.head(day), desc: typeof T.desc === "function" ? T.desc(meet) : T.desc, tip: T.tip, url, button: T.button, people: [] };
+  // An email address (a mailto: url) makes the row a drafted message like the others (2026-12-03, the owner: "how are
+  // people supposed to know what to do?"): "Draft ›" opens "Testimony on <bill>" to the address (taDraft(), taText()).
+  const mail = /^mailto:/i.test(url) ? decodeURIComponent(url.slice(7).split("?")[0]).split(",").map((s) => s.trim()).filter(Boolean) : null;
+  const f = (x) => (typeof x === "function" ? x(meet) : x);
+  return { k: `testify:${h}`, kind: "testify", label: T.head(day, meet), desc: f(T.desc), tip: f(T.tip), url, button: f(T.button), people: [], mail, meet, bill: v.p || b.nums[0] };
 }
 function taGroups(b, stance) {
   // (No side picked yet, stance null: each row says what the person decides, neutrally; the ask and the draft come once a
@@ -4923,7 +4927,7 @@ function taGroups(b, stance) {
     }
     // The state's own form for the hearing, while it's posted and the form is open (STATE.testify: testifyRow()).
     const tr = here ? testifyRow(b, h, st.v, meet) : null;
-    if (tr) out.push(tr);
+    if (tr) out.push(Object.assign(tr, { cw }));
   }
   if (now?.step === "floor" && !plan.gov) {
     const myH = mine.filter((r) => r.house === now.h).map((r) => P(r.name, now.h));
@@ -5201,6 +5205,13 @@ function taDraft(b, g, stance, all) {
   const opp = stance === "oppose", n = b.nums[0], ps = all && g.extra ? [...g.people, ...g.extra] : g.people;
   const what = billPhrase(b);
   const long = (w) => new Date(w).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+  // Testimony to the committee's address (testifyRow()'s g.mail): the bill, the side, the hearing; the reasons are the
+  // visitor's (taText() leaves a line for them).
+  if (g.kind === "testify") {
+    const ph = what.replace(n, g.bill || n);
+    return { subject: `Testimony on ${g.bill || n}`, greet: "Dear Chair and members of the committee,", to: g.mail || [], form: [], ps: [],
+      line: `I'm writing ${opp ? "in opposition to" : "in support of"} ${ph}.${g.meet ? ` ${(g.cw || "the committee").replace(/^the /, "The ")} takes it up on ${long(g.meet.when)}.` : ""}` };
+  }
   const greet = g.gov ? EXEC.dear : ps.length === 1 ? `Dear ${GREET[ps[0].house]} ${shortName(ps[0].name)},`
     : ps.every((p) => p.house === ps[0].house) ? `Dear ${GREET[ps[0].house]}s ${andList(ps.map((p) => shortName(p.name)))},`
     : `Dear ${andList(ps.map((p) => `${GREET[p.house]} ${shortName(p.name)}`))},`;
@@ -5250,7 +5261,9 @@ function taText(b, g, stance, all) {
   let sign = "";
   try { sign = localStorage.getItem("abt:signoff") || ""; } catch (e) {}
   const why = (TA_WHY()[k] || "").trim();
-  return { d, body: `${d.greet}\n\n${d.line}${why ? `\n\n${why}` : ""}\n\nThank you,\n${sign.trim() || "[Your name, your town]"}` };
+  // (Testimony is the reasons, so a draft without them keeps a line to fill in.)
+  const because = why || (g.kind === "testify" ? "[Why: how it would affect you, your family or your work, in a few sentences.]" : "");
+  return { d, body: `${d.greet}\n\n${d.line}${because ? `\n\n${because}` : ""}\n\nThank you,\n${sign.trim() || "[Your name, your town]"}` };
 }
 // The last email the person noted for this bill: "✓ You wrote to Sens. Amato and Schepisi · Nov 26".
 function taWrote(b) {
@@ -5274,7 +5287,7 @@ function taList(b, stance) {
       return `<li class="ta2-row ta2-where"><div class="ta2-head"><div class="ta2-w"><span class="w">${esc(g.label)}</span><span class="d">${esc(g.desc)}</span></div><button type="button" class="act-btn ta2-go" data-findreps="${b.idx}" aria-expanded="${open}">${open ? "Close" : "Find yours ›"}</button></div><div class="ta2-whereslot" data-whereslot="${b.idx}"></div></li>`;
     }
     if (g.kind === "note") return `<li class="ta2-row ta2-note"><span class="d">${esc(g.desc)}</span></li>`;
-    if (g.kind === "testify") return `<li class="ta2-row ta2-testify"><div class="ta2-head"><div class="ta2-w"><span class="w">${esc(g.label)}${TIPI(g.tip)}</span><span class="d">${esc(g.desc)}</span></div><a class="act-btn ta2-go" href="${esc(g.url)}"${/^mailto:/.test(g.url) ? "" : ` target="_blank" rel="noopener"`} data-contact="testify|committee">${esc(g.button)} ›</a></div></li>`;
+    if (g.kind === "testify" && !g.mail) return `<li class="ta2-row ta2-testify"><div class="ta2-head"><div class="ta2-w"><span class="w">${esc(g.label)}${TIPI(g.tip)}</span><span class="d">${esc(g.desc)}</span></div><a class="act-btn ta2-go" href="${esc(g.url)}"${/^mailto:/.test(g.url) ? "" : ` target="_blank" rel="noopener"`} data-contact="testify|committee">${esc(g.button)} ›</a></div></li>`;
     const on = st.m === g.k, thx = g.kind === "thanks";
     const btn = `<button type="button" class="act-btn ${on || thx ? "" : "primary "}ta2-go" data-ta-write="${esc(g.k)}" data-idx="${b.idx}" aria-expanded="${on}">${on ? "Hide draft" : thx ? "Thank ›" : "Draft ›"}</button>`;
     let draft = "";
@@ -5296,8 +5309,8 @@ function taList(b, stance) {
         <p class="ta2-to">To: ${to}</p>${more}${phone && !g.gov ? phoneScript(b, g, stance, d, phone, sign) : ""}
         <p class="ta2-subj"><b>Subject:</b> ${esc(d.subject)}</p>
         <p>${esc(d.greet)}</p><p>${esc(d.line)}</p>
-        <label class="ta-lbl" for="taw-${b.idx}">Why it matters to you</label>
-        <textarea id="taw-${b.idx}" class="ta-fld" rows="2" data-ta-why="${b.idx}" placeholder="Why it matters to you, in a sentence or two">${esc(why)}</textarea>
+        <label class="ta-lbl" for="taw-${b.idx}">${g.kind === "testify" ? "Your reasons" : "Why it matters to you"}</label>
+        <textarea id="taw-${b.idx}" class="ta-fld" rows="${g.kind === "testify" ? 4 : 2}" data-ta-why="${b.idx}" placeholder="${g.kind === "testify" ? "How it would affect you, your family or your work, in a few sentences" : "Why it matters to you, in a sentence or two"}">${esc(why)}</textarea>
         <p class="ta2-thanks">Thank you,</p>
         <label class="ta-lbl" for="tas-${b.idx}">Your name and town</label>
         <input id="tas-${b.idx}" class="ta-fld" data-ta-sign value="${esc(sign)}" placeholder="Your name and town" autocomplete="name">
@@ -5309,7 +5322,7 @@ function taList(b, stance) {
     // wrong place should see how to fix it where they look at their legislators): "change" opens the same lookup in place.
     const mine = /^(mine|yours)/.test(g.k);
     const change = mine ? ` <button type="button" class="linkish" data-findreps="${b.idx}" data-closed="Not yours? Change where you live">Not yours? Change where you live</button>` : "";
-    return `<li class="ta2-row${on ? " sel" : ""}">${on ? `<span hidden data-ta-pick="${esc(g.k)}"></span>` : ""}<div class="ta2-head"><div class="ta2-w"><span class="w">${esc(g.label)}</span><span class="d">${esc(g.desc)}${change}</span></div>${btn}</div>${mine ? `<div class="ta2-whereslot" data-whereslot="${b.idx}"></div>` : ""}${draft}</li>`;
+    return `<li class="ta2-row${g.kind === "testify" ? " ta2-testify" : ""}${on ? " sel" : ""}">${on ? `<span hidden data-ta-pick="${esc(g.k)}"></span>` : ""}<div class="ta2-head"><div class="ta2-w"><span class="w">${esc(g.label)}${g.tip ? TIPI(g.tip) : ""}</span><span class="d">${esc(g.desc)}${change}</span></div>${btn}</div>${mine ? `<div class="ta2-whereslot" data-whereslot="${b.idx}"></div>` : ""}${draft}</li>`;
   };
   // (Thank-yous after the asks, apart and quieter, so they never crowd them.)
   const asks = groups.filter((g) => g.kind !== "thanks"), thx = groups.filter((g) => g.kind === "thanks");
@@ -9024,7 +9037,7 @@ function wire() {
       TA_STATE.set(k, { ...st, asked: null });
       if (yes && g) {
         const ps = st.all && g.extra ? [...g.people, ...g.extra] : g.people;
-        addLog(b, { d: isoToday(), how: "Email", who: g.gov ? EXEC.the : titledList(ps), note: "" });
+        addLog(b, { d: isoToday(), how: "Email", who: g.gov ? EXEC.the : g.kind === "testify" ? (g.cw || "the committee") : titledList(ps), note: "" });
         countUse("act/noted");
         redrawWatchButtons(b);
       } else ty.closest(".ta-did")?.remove();
@@ -10095,10 +10108,11 @@ function decode(raw) {
       parties: partiesOf(parties),
       // (An entry's last item may be its room and live video page: {room, live}, build_data.py's agenda_of(); and, where a
       // state's testimony form is addressed by the hearing, the hearing's id, or the committee's testimony address from
-      // the notice: {hid, email}, read by STATE.testify's url() and desc().)
+      // the notice or the committee's page, or New Jersey's Register to Testify form: {hid, email, reg}, read by
+      // STATE.testify's url() and desc().)
       agenda: (agenda || []).map(([c, when, ...more]) => {
         const [kind, note] = more.filter((x) => typeof x === "string"), x = more.find((y) => y && typeof y === "object") || {};
-        return { committee: str(c), when, kind: kind || "", note: note || "", room: x.room || "", live: x.live || "", hid: x.hid || "", email: x.email || "" };
+        return { committee: str(c), when, kind: kind || "", note: note || "", room: x.room || "", live: x.live || "", hid: x.hid || "", email: x.email || "", reg: x.reg || "" };
       }),
       places: (places || []).map((i) => (raw.counties || [])[i] || "?"),
       mainTopic: mainTopic || (topics || [])[0] || "",

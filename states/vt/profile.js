@@ -90,6 +90,19 @@ const STATE = {
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
+  // The bill panel's "Or email the committee" row (tracker.html's testifyRow()): the Committee Assistant's address from
+  // the committee's own page (states/committee_emails.py, {email} on the meeting; 2026-12-03, the owner: "yes"). The
+  // Legislature's "Information for Witnesses" sheet (House Judiciary's, September 2026): written comments go to the
+  // Committee Assistant as a PDF at least 24 hours before, and are posted on the committee's page and shared with the
+  // committee; speaking is by the committee's invitation.
+  testify: {
+    head: (day) => `Or email the committee before the ${day} meeting`,
+    desc: (meet) => `Send written comments to ${meet.email}, a day ahead.`,
+    button: "Email",
+    url: (b, v, meet) => (meet.email ? `mailto:${meet.email}?subject=${encodeURIComponent(`Testimony on ${v.p}`)}` : null),
+    closes: (w) => new Date(new Date(w).getTime() - 24 * 3600e3).toISOString(),
+    tip: "You don't have to speak: witnesses are invited. Say whether you support or oppose it and why. Send it at least a day ahead; it's posted on the committee's web page. Writing to the chair or your legislators, above, is separate and still worth doing.",
+  },
   townWord: "Town or city",
   addressLookup: true,
   diesAfterFloor: (y2) => `Unless lawmakers return for a special session, it dies when the biennium ends in January ${y2 + 1}.`,

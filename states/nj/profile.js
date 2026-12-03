@@ -12,14 +12,17 @@ const STATE = {
   // The bill panel's "Or email the committee" row (tracker.html's testifyRow()): the committee aide's address from
   // COMMITTEE.TXT (convert.py's agendas(): {email} on the meeting). Facts from the Legislature's FAQ ("I would like to
   // testify"; 2026-12-03): written testimony may go to the committee aide electronically; testimony "is a public record
-  // and may be posted on the Legislature's website". No deadline stated. (Some meetings also open an online Register to
-  // Testify form, njleg.gov's live proceedings: not read here.)
+  // and may be posted on the Legislature's website". No deadline stated. A meeting whose online Register to Testify form
+  // is open (fetch.py's registrations(), {reg} on the meeting; 2026-12-03, the owner: "yes") links that form instead: name,
+  // email, phone, the bill, in favor or opposed, and whether you wish to testify; no account.
   testify: {
-    head: (day) => `Or email the committee before the ${day} meeting`,
-    desc: (meet) => `Send written testimony to ${meet.email}.`,
-    button: "Email",
-    url: (b, v, meet) => (meet.email ? `mailto:${meet.email}?subject=${encodeURIComponent(`Testimony on ${v.p}`)}` : null),
-    tip: "You don't have to speak. Email your testimony to the committee's aide: name the bill, say whether you support or oppose it, and why, in a few sentences. Testimony is a public record and may be posted online, so leave out anything private.",
+    head: (day, meet) => (meet.reg ? `Or sign up for the ${day} meeting` : `Or email the committee before the ${day} meeting`),
+    desc: (meet) => (meet.reg ? "Register for or against it, and say whether you want to speak." : `Send written testimony to ${meet.email}.`),
+    button: (meet) => (meet.reg ? "Register" : "Email"),
+    url: (b, v, meet) => meet.reg || (meet.email ? `mailto:${meet.email}?subject=${encodeURIComponent(`Testimony on ${v.p}`)}` : null),
+    tip: (meet) => (meet.reg
+      ? "You don't have to speak. The Legislature's form takes your name, email and phone, and whether you're in favor or opposed; then choose whether to testify. Writing to the chair or your legislators, above, is separate and still worth doing."
+      : "You don't have to speak. Say whether you support or oppose it and why, in a few sentences. Testimony is a public record and may be posted online. Writing to the chair or your legislators, above, is separate and still worth doing."),
   },
   // The picture at the top of How (tracker.html's renderHowPic()): how bills move ("twins": the same bill filed in
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the

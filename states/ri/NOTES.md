@@ -122,3 +122,19 @@ yet; record any answer's terms here and in notes/data-requests.md before changin
   official calendars (status.rilegislature.gov, "Disallow: /") aren't read.
 
 - **Laws referred to the voters (2026-12-03; states/referred.py, docs/features.md):** the bond questions of 2024 (Questions 2-5) and 2026 (Questions 1-5; 3 and 4 rejected) are authorized in Article 5 of the budget bills (H 7225 of 2024, H 7127 of 2026): not marked, since the budget is law whatever the vote; their results aren't shown on any bill.
+
+## Speaking up at a hearing (2026-12-03)
+
+The owner's "yes" (2026-12-03): each committee's address from its own official page. states/committee_emails.py reads
+www.rilegislature.gov/Pages/CommitteeListView.aspx and each committee's CommitteeMembers.aspx (House) or
+SenateCommitteeMembers.aspx (Senate) page once a week from GitHub, 5 s apart (robots.txt bars only testimony and agenda
+PDFs), taking the "Clerk: ... | Email: ..." address, only @rilegislature.gov, into data/ri/committee_emails.json;
+convert.py's `agendas()` puts `{"email"}` on each committee meeting (names matched to LegiScan's, which differ: "House
+Innovation, Internet, & Technology" for "Innovation and Technology", "Senate Artificial Intelligence & Emerging Technol").
+House committees each have their own (HouseJudiciary@rilegislature.gov); the Senate's share slegislation@ (Finance has
+SenateFinance@). House Small Business's page printed "HouseSmallBusiness@rillegislature.gov" on 2026-12-03 (a typo that
+would bounce): left out until the page is fixed. The bill panel's "Or email the committee" row drafts "Testimony on
+<bill>". Source for the tip: "Important information on written testimony" (www.rilegislature.gov/SiteAssets/
+WrittenTestimony.pdf): include your name or organization, the bill number and your viewpoint (for, against or neither);
+testimony "is posted to the General Assembly website", so leave out your email, home address and phone. No deadline
+stated.

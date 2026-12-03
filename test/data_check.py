@@ -1159,14 +1159,32 @@ def check(state):
         # An entry's last item may be a dict of its room and video page ({"room": "Capitol 120", "live": "https://..."}:
         # calendar files and "Livestream" links, 2026-12-03): only those keys, strings, the page an https address. Checked
         # here and left out of the checks below. Also the hearing's id where a state's testimony form is addressed by it
-        # ("hid", digits: South Dakota, Massachusetts) and the committee's testimony address from the notice ("email").
+        # ("hid", digits: South Dakota, Massachusetts), the committee's testimony address from the notice or the committee's
+        # page ("email"), and New Jersey's online Register to Testify form ("reg", on www.njleg.gov).
         odd_x = [(k, e[-1]) for k, es in ag.items() for e in es if isinstance(e, (list, tuple)) and e and isinstance(e[-1], dict)
-                 and not (e[-1] and set(e[-1]) <= {"room", "live", "hid", "email"} and all(isinstance(x, str) and x for x in e[-1].values())
+                 and not (e[-1] and set(e[-1]) <= {"room", "live", "hid", "email", "reg"} and all(isinstance(x, str) and x for x in e[-1].values())
                           and re.match(r"https://\S+$", e[-1].get("live", "https://x"))
                           and re.fullmatch(r"\d+", e[-1].get("hid", "1"))
+                          and re.fullmatch(r"https://www\.njleg\.gov/live-proceedings/\S+/register-to-testify", e[-1].get("reg", "https://www.njleg.gov/live-proceedings/x/register-to-testify"))
                           and re.fullmatch(r"[\w.+-]+@[\w-]+(\.[\w-]+)+(,[\w.+-]+@[\w-]+(\.[\w-]+)+)*", e[-1].get("email", "a@b.c")))]
         if odd_x:
-            say(state, "FAIL", f"{s}: {len(odd_x)} agenda entries end in a dict that isn't {{room, live, hid, email}}: {odd_x[:3]}")
+            say(state, "FAIL", f"{s}: {len(odd_x)} agenda entries end in a dict that isn't {{room, live, hid, email, reg}}: {odd_x[:3]}")
+        # A testimony address whose domain is one letter or two off the domain the state's legislators' addresses use is a
+        # typo on the source page (Rhode Island's House Small Business page, "@rillegislature.gov", 2026-12-03): mail to it
+        # bounces. (states/committee_emails.py takes only the Legislature's own domain; this catches any state's.)
+        import difflib
+        doms = set()
+        for f in sorted(glob.glob(os.path.join(P.DATA, "contacts_*.json")))[-1:]:
+            try:
+                doms = {str(p.get("email") or "").rsplit("@", 1)[-1].lower() for p in (json.load(open(f)).get("people") or {}).values() if p.get("email")}
+            except (OSError, ValueError, AttributeError):
+                pass
+        near = sorted({a for es in ag.values() for e in es if isinstance(e, (list, tuple)) and e and isinstance(e[-1], dict)
+                       for a in str(e[-1].get("email") or "").split(",") if a
+                       for d in [a.rsplit("@", 1)[-1].lower()] if d not in doms
+                       and any(difflib.SequenceMatcher(None, d, x).ratio() > 0.9 for x in doms)})
+        if near:
+            say(state, "FAIL", f"{s}: testimony addresses one or two letters off the legislators' own domain (a typo?): {near[:3]}")
         ag = {k: [list(e[:-1]) if isinstance(e, (list, tuple)) and e and isinstance(e[-1], dict) else e for e in es] for k, es in ag.items()}
         nums = {re.sub(r"(?<=\d)[A-Z]$", "", v["p"]) for r in loaded[s] for v in r["vers"]}
         stray = sorted(k for k in ag if k not in nums)
