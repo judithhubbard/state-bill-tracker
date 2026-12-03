@@ -87,6 +87,15 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 - **The end-of-year return in the History (2026-11-23):** "By resolution, returned to Senate Rules Committee for third
   reading" (keyDates[3]) reads "Returned to the Senate Rules Committee when the 2025 session ended (has to pass again)"
   (profile.js's `resetLine()`), not the shared "Sent back to committee for the new year".
+- **Passed both houses in different versions (2026-12-03, the shared `differ`/`conf`):** both houses passed it since any
+  first-year return and the passage roll calls don't show one text (`both_agreed()` false: the last passage was "Final
+  Passage as Amended by the Senate/House" or a conference report only one house adopted); "differ" is the house that passed
+  it last; `conf` from a conference line since ("Asks Senate for Conference thereon", "Conference committee appointed").
+  The history's "House refuses to concur in Senate amendments. Asks Senate to recede", "Senate insists on its position"
+  show the standoff. Joint resolutions left out. 5 in 2021-22 (1 in conference: HB 1099, the Senate passed the conference
+  report on the last day, the House never did), 8 in 2023-24 (1), 5 in 2025-26 (0); the unmarked HB 1804, SB 6166 and
+  HB 2120 are companions each passed by its own house. Checked against the bills' roll calls and history: HB 1923, HB 2168,
+  HB 2510, HB 2675, SB 5181 of 2025-26; HB 1044, HB 1510, HB 1915, SB 5174 of 2023-24; HB 1099 of 2021-22.
 
 - **Older years' "What it does" (2026-11-30):** states/wa/light.py's `what()` reads 2017-18's and 2019-20's bill reports
   through texts.py (the web services' list, the report pages, `summary()`, `statements()`). Reports before 2021 put a
