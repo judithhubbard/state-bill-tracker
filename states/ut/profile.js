@@ -161,4 +161,20 @@ const STATE = {
   commNotes: {},
   moneyCommittees: {},
   secondCommittee: "",
+  // The money step's funding asks for a bill held as a "fiscal note bill" (tracker.html's fundStep(), 2026-12-02;
+  // states/ut/money.py): the governor submits the proposed budget within the session's first three days (Utah Code
+  // 63J-1-201); legislators rank the fiscal note bills "according to the process established by leadership" before the
+  // 43rd day ends (JR4-4-101), and the Executive Appropriations Committee completes the final budget decisions by the last
+  // Friday before the 45th day (JR3-2-402). The site has no contacts for Executive Appropriations, so the leaders are asked.
+  fundCal: {
+    prepFrom: "10-01",
+    govDue: (y) => STATE.plusDays(STATE.opens(y), 2),
+    govWhen: "by the session's third day",
+    houses: {
+      note: "Legislators rank the bills that need money near the session's end, and the Executive Appropriations Committee makes the budget's final decisions by its last Friday.",
+      reps: ["rank it high among the bills that need money", "rank it low among the bills that need money"],
+      chair: ["fund it in the final budget", "leave it out of the final budget"],
+    },
+    leadRole: (h) => `Leads the ${h === "S" ? "Senate" : "House"}; the leaders set how bills that need money are ranked and funded.`,
+  },
 };

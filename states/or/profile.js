@@ -163,4 +163,22 @@ const STATE = {
   commNotes: {},
   moneyCommittees: { S: "Ways and Means", H: "Ways and Means" },
   secondCommittee: "Bills that cost money go on to the Joint Committee on Ways and Means.",
+  // The money step's funding asks (tracker.html's fundStep(), 2026-12-02; states/or/money.py): the governor's budget by
+  // December 1 of the even year before a long session (ORS 291.218(2); February 1 when a new governor takes office, ORS
+  // 291.222(4)); one budget for both houses, written in the Joint Committee on Ways and Means and its seven subcommittees,
+  // passed in the session's last days (HB 5006, June 27, 2025). Each house's co-chair (states/or/contacts.py lists a
+  // joint committee's own co-chair in each house). The short even-year sessions rebalance it (HB 5204 of 2026).
+  fundCal: {
+    prepFrom: "09-01",
+    govDue: (y) => (y % 2 ? `${y - 1}-12-01` : STATE.opens(y)),
+    govWhen: (y) => (y % 2 ? "by December 1" : ""),
+    houses: {
+      note: (y) => (y % 2 ? "Both houses write one budget together, in the Joint Committee on Ways and Means; it passes in the session's last days."
+        : "In the short session the Joint Committee on Ways and Means adjusts the two-year budget; it passes in the session's last days."),
+      reps: ["urge Ways and Means to include money for it", "urge Ways and Means to leave it out"],
+      chair: ["include money for it in the budget", "leave it out of the budget"],
+      role: (h) => `Co-chairs the Joint Committee on Ways and Means, which writes the budget.`,
+    },
+    chairLabel: (h) => `The ${h === "S" ? "Senate" : "House"} co-chair of Ways and Means`,
+  },
 };

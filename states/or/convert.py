@@ -358,6 +358,25 @@ def load_session(session):
                 differ = change[1]
                 passed_in = HOUSE[differ]
                 in_conf = any(re.search(r"refused to concur|conferees|Conference Committee", x[3], re.I) for x in steps[change[0] + 1:])
+        # The Joint Committee on Ways and Means named behind a policy committee ("Referred to Education with subsequent
+        # referral to Ways and Means.", "Referred to Health Care, then Ways and Means."; the presiding officer's referral,
+        # states/or/NOTES.md "The money step"), in each house: [house, "Ways and Means", day named, reached it, still named]
+        # (a referral "rescinded by order of the Speaker" or in a committee's recommendation no longer counts), as Florida's
+        # and Hawaii's rec["moneyRef"]; and the Ways and Means subcommittee a bill was last assigned to ("Assigned to
+        # Subcommittee On Education."), [name, day] (states/or/money.py).
+        named, wm_sub = {}, None
+        for dd, hh, t, a, _ in steps:
+            if hh not in named and re.match(r"Referred to .+(?:with subsequent referral to|,\s*then) Ways and Means\b", a, re.I):
+                named[hh] = [dd, False, True]
+            # (The Senate's line names no committee: "Subsequent referral rescinded by order of the President.")
+            elif hh in named and re.search(r"referral to Ways and Means (?:be |was )?rescinded|^Subsequent referral rescinded", a, re.I):
+                named[hh][2] = False
+            elif hh in named and t == "REFERRED TO WAYS AND MEANS":
+                named[hh][1] = True
+            m_ = re.match(r"Assigned to Subcommittee On (.+?)\.?$", a, re.I)
+            if m_:
+                wm_sub = [m_.group(1), dd]
+        money_ref = [[h_, "Ways and Means", d_, got, still and not got] for h_, (d_, got, still) in named.items()]
         comm_list = sorted({f"{h} · {n}" for h, n, _ in refs})
         codes = {c for _, _, c in refs}
         title = (amendment_title(m.get("RelatingTo")) if amend else titled(m.get("RelatingTo"))) or text(m.get("CatchLine"))
@@ -459,6 +478,7 @@ def load_session(session):
                 dates(lambda h, t, a: t == "VETOED"),
             ],
             "votes": out_votes, "firstComms": first_comms, "vers": [ver],
+            **({"moneyRef": money_ref} if money_ref else {}), **({"wmSub": wm_sub} if wm_sub else {}),
         }
         index[p] = len(recs)
         recs.append(rec)

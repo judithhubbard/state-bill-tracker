@@ -220,4 +220,24 @@ const STATE = {
   },
   moneyCommittees: { S: "Finance", H: "Appropriations" },
   secondCommittee: "In the House, bills a committee approves go next to the Calendars Committee, which decides which reach the floor; in the Senate, the Lieutenant Governor decides which bills come up.",
+  // The money step's funding asks for a bill in House Appropriations or Senate Finance (tracker.html's fundStep(),
+  // 2026-12-02; states/tx/money.py): one budget every two years, in odd years; the session's budget bills are the
+  // Legislative Budget Board's (HB 1 and SB 1, filed January 22, 2025); each house's money committee writes its version and
+  // each house passes one (March-April), then a conference committee settles it in the last week (DATA.moneyFacts.budget,
+  // from the General Appropriations Act's history).
+  fundCal: {
+    prepFrom: "09-01",
+    oddYears: true,
+    govDue: (y) => { const [a, m, d] = STATE.opens(y).split("-").map(Number), t = new Date(a, m - 1, d + 14); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; },
+    govWhen: "in the session's first weeks",
+    govLabel: "The Legislative Budget Board's budget bills",
+    prep: (y) => ({ note: `The ${y} budget bills are filed in the session's first weeks; the Legislative Budget Board writes them.`, rows: [
+      { who: "reps", k: "f:reps", ask: ["urge the budget writers to include money for it", "urge the budget writers to leave it out"], role: "Represent you." },
+    ] }),
+    houses: {
+      note: "House Appropriations and Senate Finance each write their house's budget; each house passes one in March or April.",
+      reps: ["put money for it in your house's budget", "keep it out of your house's budget"],
+    },
+    final: "A conference committee of the two houses settles the final budget in the session's last week.",
+  },
 };

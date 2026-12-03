@@ -40,12 +40,16 @@ def build(year):
         ms = members.get(c["CommitteeCode"], [])
         if not ms or c.get("ParentCommitteeCode"):
             continue  # subcommittees (Ways and Means' are listed under it) and empty committees
-        chairs = [names.get(m["LegislatorCode"]) for m in ms if m.get("Title") in ("Chair", "Co-Chair") and m["LegislatorCode"] in names]
-        entry = {"name": c["CommitteeName"], "chair": " and ".join(chairs) or None, "meets": None,
+        chairs = [m["LegislatorCode"] for m in ms if m.get("Title") in ("Chair", "Co-Chair") and m["LegislatorCode"] in names]
+        entry = {"name": c["CommitteeName"], "chair": " and ".join(names[x] for x in chairs) or None, "meets": None,
                  "members": sorted({names[m["LegislatorCode"]] for m in ms if m["LegislatorCode"] in names and m.get("Title") != "Alternate"})}
         for h, out in (("S", s_comms), ("H", h_comms)):
             if c.get("HouseOfAction") in (h, "J"):
-                out[committee_key(c["CommitteeName"])] = entry
+                # A joint committee's co-chairs, one from each house (Ways and Means: Sen. Lieber, Rep. Sanchez): each
+                # house's listing names its own ("Sen Lieber", "Rep Sanchez": the code's prefix is the house), so a
+                # chair row is one person whose details the site knows (2026-12-02, the money step's asks).
+                own = [names[x] for x in chairs if x.startswith("Sen " if h == "S" else "Rep ")]
+                out[committee_key(c["CommitteeName"])] = {**entry, "chair": own[0]} if c.get("HouseOfAction") == "J" and len(own) == 1 else entry
     leaders = {}
     for h, (name, role, _) in P.LEADERS.items():
         hit = next((p for sid, p in people.items() if sid[0] == h and p["key"] == name_key(name)), None)
