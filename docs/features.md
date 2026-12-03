@@ -673,7 +673,20 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   top line counts them ("3 to follow up on") in place of "Nothing new". Marking an action: "I did this" under every row's
   "Draft ›" (`taDidBox()`): Emailed, Called, Met or Other, logged for today with whom (`taWho()`) and the bill, then
   "✓ Noted ... · Undo"; "Did you send it?" after a draft sits in a gold box (`taDidAsk()`); an empty "Your actions" says
-  "Actions you mark with “I did this” show up here."
+  "Actions you mark with “I did this” show up here." Third look (2026-12-03, approved to take forward): "Your actions"
+  shows the current session's and the last three months' actions, older ones under "Earlier (N) ›" by session (rows'
+  `cur`, `sess`); each bill's own actions fold "Your actions (N)" just under its rows, in the panel and the card
+  (`billActs()`); a logged email keeps the message as written here (`msg`: To, subject and text, `taMsg()`), shown with
+  "Show message" ("The message as you wrote it here") and in "Copy as text" only with its "with messages" box; past
+  about 150,000 characters per state the oldest lose theirs (`capMsgs()`, `msgGone`: "(message no longer kept)").
+- **Action rows name the committee, fewer at once, and "approved, now in" (2026-12-03, the owner; live, not behind a
+  flag):** a committee's rows say which: "Assembly Appropriations chair, Asm. Lisa Swain", "Senate Military and Veterans'
+  Affairs members who don't sponsor it" (taGroupsOf()'s `cn`: the committee's short name, the house once). The members'
+  rows fold under "More people to ask (N) ›" where the first of them would be (taList(); open while one's draft is), so
+  the chair, the sponsor and your own legislators show first; testimony and funding rows are as before. A bill one
+  committee approved and sent to another says so first under "Next" (`movedOf()`: "Approved by the Assembly Military and
+  Veterans' Affairs Committee Oct 22; now in Appropriations"), New Jersey's with its money line ("... for a look at its
+  cost", said once). A bill that died when its session ended gets no committee rows (nobody can put it on an agenda).
 - **"Hearing" explained (2026-12-03, the owner):** the word is a dotted term (TERM()) with the tip "A committee meeting
   where a bill is taken up. Members discuss it and often hear from the public. Most bills never get one." where it first
   shows: the bill row's agenda tag ("Hearing: House Housing, ..."), the meetings list's "(hearing)", a bill panel's "Next:"

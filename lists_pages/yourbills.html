@@ -914,7 +914,7 @@ async function drawActs() {
   ACTS = logs.map(({ st, session, num, e }) => {
     const x = by.get(crossKey(st, session, num));
     return { id: `act-${st}-${e.id}`, st, session, bill: crossKey(st, session, num), d: e.d, eid: e.id || 0, how: e.how || "", who: e.who || "", note: e.note || "",
-      num: WatchRows.numText(st, x?.full || num), title: x?.title || "", now: x?.found ? x.label : "", x };
+      num: WatchRows.numText(st, x?.full || num), title: x?.title || "", now: x?.found ? x.label : "", x, cur: !!x?.current, sess: x?.sessionLabel || String(session), msg: e.msg || "" };
   }).sort((p, q) => q.d.localeCompare(p.d) || q.eid - p.eid);
   if (ACT_ONLY && !ACTS.some((r) => r.st === ACT_ONLY)) ACT_ONLY = "";
   drawActList();
@@ -936,7 +936,7 @@ $("acts").addEventListener("change", (e) => {
 $("acts").addEventListener("click", async (e) => {
   const b = e.target.closest("[data-actcopy]");
   if (!b) return;
-  const text = WatchRows.actionsText(ACTS, { only: ACT_ONLY });
+  const text = WatchRows.actionsText(ACTS, { only: ACT_ONLY, msgs: !!$("acts").querySelector("[data-actmsgs]")?.checked });
   countUse("your-bills/actions copied");
   try { await navigator.clipboard.writeText(text); b.textContent = "Copied"; }
   catch (err) { const t = document.createElement("textarea"); t.className = "draft"; t.rows = 9; t.readOnly = true; t.value = text; b.closest(".wa-sum").after(t); }

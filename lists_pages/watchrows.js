@@ -256,6 +256,8 @@ const WatchRows = (() => {
   // "Copy as text" (button[data-actcopy]: actionsText()).
   const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
   const lc = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+  // (The day column: month and day only, the year in its tip and in "Earlier"'s session headings.)
+  const md = (d) => new Date(`${d}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
   function actionsHtml(all, opt = {}) {
     // (None yet: one line saying where they come from.)
     if (!all.length) return `<section class="wacts"><h2 class="wa-h">Your actions</h2><p class="wa-none">Actions you mark with “I did this” show up here.</p></section>`;
@@ -269,16 +271,28 @@ const WatchRows = (() => {
     const line = (r) => {
       const badge = opt.oneState ? "" : `<span class="wr-st">${h(r.st.toUpperCase())}</span>`;
       return `<li class="wa-row"><button type="button" class="wa-btn rowbtn" data-open="${h(r.id)}" aria-controls="emb-${h(r.id)}" aria-expanded="false">`
-        + `<span class="wa-d">${h(day(r.d))}</span><span class="wa-t"><span class="wa-did">${h(didOf(r, 0))} ${h(r.who)}${r.note ? `<span class="wa-note"> · ${h(r.note)}</span>` : ""}</span>`
+        + `<span class="wa-d" title="${h(fullDay(r.d))}">${h(md(r.d))}</span><span class="wa-t"><span class="wa-did">${h(didOf(r, 0))} ${h(r.who)}${r.note ? `<span class="wa-note"> · ${h(r.note)}</span>` : ""}</span>`
         + `<span class="wa-bill">${badge}<b class="wa-num">${h(r.num)}</b> ${h(r.title)}${r.now ? `<span class="wa-now"> — now: ${h(lc(r.now))}</span>` : ""}</span></span></button>`
         + `<div class="wa-emb" id="emb-${h(r.id)}" hidden></div></li>`;
     };
-    return `<section class="wacts"><h2 class="wa-h">Your actions</h2><p class="wa-sum"><span>${h(sum)}</span>${filter}<button type="button" class="linkish" data-actcopy>Copy as text</button></p>`
-      + `<ol class="wa-list">${rows.map(line).join("")}</ol></section>`;
+    // The current session's and the last three months' in view; older ones under "Earlier (N) ›", by session (r.cur: its
+    // session is the state's current one; r.sess: the session's name).
+    const t = new Date(`${today()}T12:00`);
+    t.setMonth(t.getMonth() - 3);
+    const since = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+    const now = rows.filter((r) => r.cur || r.d >= since), old = rows.filter((r) => !now.includes(r));
+    const groups = [];
+    for (const r of old) { const k = `${r.st}:${r.sess || ""}`; let g = groups.find((x) => x.k === k); if (!g) groups.push((g = { k, r, xs: [] })); g.xs.push(r); }
+    const earlier = old.length ? `<details class="wa-earlier"${opt.earlier ? " open" : ""}><summary>Earlier (${old.length}) ›</summary>${groups.map((g) => `<h3 class="wa-sess">${h(`${opt.oneState ? "" : `${name(g.r.st)} `}${g.r.sess || ""}`.trim())}</h3><ol class="wa-list">${g.xs.map(line).join("")}</ol>`).join("")}</details>` : "";
+    // (With the emails' text too, only when they ask: the box beside "Copy as text", when any has it.)
+    const msgs = rows.some((r) => r.msg) ? `<label class="wa-msgs"><input type="checkbox" data-actmsgs${opt.msgs ? " checked" : ""}> with messages</label>` : "";
+    return `<section class="wacts"><h2 class="wa-h">Your actions</h2><p class="wa-sum"><span>${h(sum)}</span>${filter}<span class="wa-copy"><button type="button" class="linkish" data-actcopy>Copy as text</button>${msgs}</span></p>`
+      + `${now.length ? `<ol class="wa-list">${now.map(line).join("")}</ol>` : ""}${earlier}</section>`;
   }
   // The same as plain text, to pass on to a group: "Dec 3, 2026 · Emailed Sen. Diegnan · NJ S2431, Defibrillators on
   // trains (now: in committee)".
   const actionsText = (rows, opt = {}) => rows.filter((r) => !opt.only || r.st === opt.only)
-    .map((r) => `${fullDay(r.d)} · ${didOf(r, 0)} ${r.who}${r.note ? ` (${r.note})` : ""} · ${opt.oneState ? "" : `${r.st.toUpperCase()} `}${r.num}, ${r.title}${r.now ? ` (now: ${lc(r.now)})` : ""}`).join("\n");
+    .map((r) => `${fullDay(r.d)} · ${didOf(r, 0)} ${r.who}${r.note ? ` (${r.note})` : ""} · ${opt.oneState ? "" : `${r.st.toUpperCase()} `}${r.num}, ${r.title}${r.now ? ` (now: ${lc(r.now)})` : ""}`
+      + (opt.msgs && r.msg ? `\n\n${r.msg.replace(/^/gm, "    ")}\n` : "")).join("\n");
   return { ORDER, NAMES, place, ordered, sortIn, rowHtml, draw, newsHtml, numText, day, fullDay, idOf, ACT_ON, follow, seenOf, setSeen, actionsHtml, actionsText };
 })();
