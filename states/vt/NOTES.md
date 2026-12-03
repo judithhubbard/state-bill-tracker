@@ -75,6 +75,7 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   day, the Act number from the API's "enacted" document or ActNo (`act_of()`), and adds bills only the API has yet
   (sponsors matched to LegiScan's people by name and house). texts.py asks only for the PDFs the API lists (`documents()`),
   so a summary not yet written costs no request. Still from LegiScan: roll calls with names, hearings (`calendar`), people.
+  **The first copy, finished 2026-12-01** (GitHub's LegiScan job, about 6 runs, 0 failed): every bill the API lists, 2023-24's 1,207 and 2025-26's 1,288, saved with its record; since then each run reads 0. The next biennium's list ("2028", asked from November of an even year) answers HTTP 500 until its bills are numbered (prefiling): expected, and skipped.
   **Compared 2026-11-30** (every bill, with and without the API): the same records, laws (213 and 191) and vetoes; it
   corrects H.890 of 2023-24, whose LegiScan history is another bill's (a commerce bill whose veto was sustained): the API's
   is the health insurance claims bill introduced, passed and delivered on June 17, 2024 in the veto session and signed June

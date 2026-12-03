@@ -304,7 +304,34 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   pages list meetings only, so there are still no chairs. Tested 2026-12-02 on five 2026 bills (five requests): HB 2090
   (Ways & Means 8-1, Neal Carter no; Rules 7-0, Christopher Mathis absent; Senate Finance 6-0, Jake Hoffman not voting),
   HB 2024 (Natural Resources 6-4, the four Democrats no), SB 1001, SB 1002, HB 2030: each matches the roll call. 2023-24
-  stay Open States' (their records have no committee votes). `python3 test/data_check.py az`: 0 FAIL.
+  stay Open States' (their records have no committee votes): next paragraph. `python3 test/data_check.py az`: 0 FAIL.
+- **Committee votes by member for 2023-24 (2026-12-02):** apps.azleg.gov keeps the earlier sessions' committee roll calls
+  too (SessionId 127 = 2023, 128 = 2024), so the Open States records get them from there, merged by bill number. No
+  status record is read: the BillId comes from the session's bill list, which `chapter_lists()` already reads monthly
+  (now keeping "ids"; a copy without them read again once), and one request a bill,
+  BillStatusStandingAction/?billStatusId=<BillId>&includeVotes=true, gives every committee action with its code, tally,
+  day and each member's vote; each row is both the action and its roll call. Asked only for bills the site shows whose
+  Open States record has more than readings, prefiling and consent-calendar lines (`heard()`: in 2025's copies every one
+  of the 932 bills with a committee tally on apps.azleg.gov passes that test, and 19 without one): 2023 about 780, 2024
+  about 900, some 1,650 requests, 4.6 hours at the terms' 10 seconds. fetch_azleg.py's `older_committee_votes()` runs last
+  in its run (after 2025-26's changed bills and their committee backfill), 2024 first, laws and vetoes first, at most 300
+  bills a run (AZ_OLD_COMMITTEE) and within the run's minutes; each answer kept in azleg_api/<year>/committee/<HB2001>.json
+  and never asked again (a failure a week later), so it resumes where it stopped: about six of the az job's runs once
+  2025-26's backfill is done. azleg_source.py's `older_cvotes()` turns the rows into votes with the same rules as 2025-26
+  (`_cvote()`: only a recommendation or "FAILED", never a "W/D"; names only when they add up to the tally) and
+  convert.py's `records()` puts them on each Open States record as "_cvotes"; names are tied to members by convert.py's
+  `voter()`, as the floor votes are (the 2023-24 roster by name, a seat only for members who hold one now). Open States'
+  2023-24 records carry no committee votes (their "do pass" votes are the Committee of the Whole's, without counts), so
+  nothing is counted twice. Rules' "C&P" votes have no line in Open States' history (Open States leaves them out); the
+  standing committees' votes fall on the day of Open States' "DP"/"DPA" line in every bill checked. Tested 2026-12-02
+  from this computer with 14 requests (both bill lists, one answering 500 once; eight 2024 laws; two status records and
+  SB 1001 of 2023 to check): 25 votes from the eight laws; 10 checked by hand against the status records' tallies and
+  Open States' history (HB 2003: House Natural Resources DPA 6-3, De Los Santos, Travers, Villegas no; Rules C&P 8-0,
+  Kolodin absent; Senate Natural Resources DP 4-3, Fernandez, Mendez, Sundareshan no; HB 2376: Land, Agriculture & Rural
+  Affairs DP 5-4, Rules C&P 5-3, Senate Natural Resources DP 3-2, Senate Rules PFC 4-3; HB 2034's House Military Affairs
+  DP 14-0 and HB 2168's House Government DPA/SE 7-0 and Senate Government DPA 4-2), all matching; SB 1001 of 2023 as the
+  survey recorded it (Senate Education DPA 4-3, Rules PFC 4-3, House Appropriations DP 9-6, Rules C&P 5-3; House
+  Education's W/D not a vote).
 
 ## Amendments shown as going to the voters (2026-12-02 audit)
 

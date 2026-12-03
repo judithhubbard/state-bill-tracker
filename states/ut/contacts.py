@@ -15,6 +15,10 @@ from fetch_contacts import committee_key, name_key
 from states.ut import profile as P
 
 PARTY = {"D": "Democratic", "R": "Republican", "F": "Forward"}
+# Members who list no phone in the API or on their House page (6 representatives, 2026-12-02) get the House's own line,
+# from the foot of house.utleg.gov's pages ("350 State Capitol Salt Lake City, UT 84114 | 801-538-1408"); the
+# contacts audit counts a "main line" as shared, not the member's own. Every senator lists a number.
+MAIN_LINE = {"H": ("Capitol (House main line)", "801-538-1408")}
 
 
 def items(path, key):
@@ -42,6 +46,8 @@ def build(year):
         sid = f"{m['house']}:{int(m['district'])}"
         phones = [[label, m[k]] for k, label in (("workPhone", "Work"), ("cell", "Cell"), ("homePhone", "Home")) if m.get(k)]
         phones = [p for i, p in enumerate(phones) if p[1] not in [q[1] for q in phones[:i]]]  # the same number once
+        if not phones and m["house"] in MAIN_LINE:
+            phones = [list(MAIN_LINE[m["house"]])]  # (no number of the member's own: the house's office line)
         people[sid] = {
             "name": m["formatName"], "key": name_key(m["formatName"]), "id": m["id"],
             "party": PARTY.get(m.get("party"), m.get("party") or ""), "email": m.get("email") or None, "form": None,

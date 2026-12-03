@@ -380,3 +380,14 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
     law (six files: HB 2081, 2109, 2111, 2113, 2117, 2124). `read_bill()` in states/wa/convert.py drops initiatives. Found by
     pairing companions: check_twins' converter line LOOKs at paired bills whose titles and summaries share almost no words
     ("unlike").
+  - (2026-12-02) A clerk's test entry kept as a bill: LegiScan's Rhode Island copy has H 9999 of 2023-25 ("Test Test
+    Test", "Test Bill", "JUST A TEST") and H 6534 of 2025 ("TEST 2222222"), all shown on the site; Open States' Oklahoma
+    2019 has "Test HB9000" to "Test HB9009" in its light file. states/legiscan_convert.py's `test_bill()` and
+    build_data.py's `TEST_TITLE` (light records) leave out a record whose title is only "test" (with "bill", a number or
+    more "test"); data_check FAILs on one in a full session and LOOKs at one in a light file.
+
+- **A failed command stops the rest of a GitHub step (2026-12-03).** Steps run under `bash -e`, so a job line written
+  `python3 states/al/fetch.py; al=$?; python3 states/al/contacts.py && exit $al` stopped at fetch.py's failure (alaleg.gov
+  refusing since 2026-12-02) and contacts.py never wrote Alabama's newly seated members; New Jersey's line skipped
+  Virginia's download the same way whenever New Jersey's failed. Write `x=0; a.py || x=$?; b.py && exit $x`.
+  test/check.sh fails on the old form in .github/states.json and the workflows.

@@ -32,6 +32,8 @@ ROSTER_FILL = {
     "yates": {"phones": [["Business", "(601) 487-6997"]]},
 }
 
+SWITCHBOARD = "(601) 359-3770"
+
 # Committees that aren't standing committees bills go to.
 NOT_STANDING = re.compile(r"committee of the whole|joint|legislative budget|PEER|subcommittee", re.I)
 
@@ -55,6 +57,12 @@ def build(year):
             p["email"] = fill["email"]
         if fill and not p["phones"] and fill.get("phones"):
             p["phones"], p["phone"] = fill["phones"], fill["phones"][0][1]
+        if not p["phones"]:
+            # No number of the member's own anywhere official (member file, House roster): the Legislature's contact
+            # page (legislature.ms.gov/contact/, read 2026-12-02) sends callers for senators and representatives during
+            # the session to the Capitol switchboard. The contacts audit counts it as a shared line, not the member's own.
+            p["phones"] = [["Capitol (switchboard, during session)", SWITCHBOARD]]
+            p["phone"] = SWITCHBOARD
         if sid in people:  # two files claiming one seat (see C.DISTRICT_FIX): keep the first, and say so
             print(f"{sid} is claimed by {people[sid]['name']} and {p['name']}; kept {people[sid]['name']}", file=sys.stderr)
             continue

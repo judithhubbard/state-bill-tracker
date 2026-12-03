@@ -95,6 +95,14 @@ yet; record any answer's terms here and in notes/data-requests.md before changin
   LegiScan job, at most 5 minutes a run (about 240 bills); 4,621 bills of 2023-26 to read at first, about 20 runs. Kept in
   data/ri/texts_raw.json; a bill with no explanation (local acts, solemnizations) is "" and not asked again. Label "From the
   Legislative Council's explanation of the bill as introduced."; LegiScan's one-line description where there's none.
+  **Finished 2026-12-02** (about 10 runs, 0 failed): 2023 1,520 of 1,566 bills with an explanation, 2024 1,389 of 1,431,
+  2025 1,477 of 1,491, 2026 1,681 of 1,732 (the rest have none: solemnizations, local acts). Asked again weekly: 2026's
+  H 4942 (no text in LegiScan's copy yet) and the test entries below.
+- **Test entries (2026-12-02):** LegiScan's copy has the clerk's test bills as bills: H 9999 of 2023 ("Test Test Test"),
+  2024 ("Test Bill") and 2025 ("JUST A TEST"), and H 6534 of 2025 ("TEST 2222222"); they were on the site. states/
+  legiscan_convert.py's `test_bill()` leaves out a bill whose title and description are only "test" (with "bill", a
+  number or more "test"), for every LegiScan state (Oklahoma's SCR/SJR/SR 9999 of 2025 too, not shown anyway); data_check
+  fails on one.
 
 - **Bills about one place (2026-12-01, states/places.py):** "the Union Fire District of South Kingstown", "the Warwick schools district", the Chariho Regional School District (Charlestown, Richmond, Hopkinton: Washington County): 4 more, all read. Left 13: districts named for villages (Harrisville, Bonnet Shores, Kingston), the casino contracts.
 - **Veto messages (2026-12-02): no allowed source with the text.** About 11 vetoes in 2023-26 (House and Senate pairs). The

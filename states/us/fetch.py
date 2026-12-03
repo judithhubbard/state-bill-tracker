@@ -376,35 +376,40 @@ def committee_reports(deadline):
     only /core/, /profiles/ ...), each once, into data/us/<congress>/committee_votes/srpt<n>.htm, one a second. Senate Rule
     XXVI(7) has a report print each roll call taken on ordering the bill reported, member by member (most say "by voice
     vote"); convert.py's report_votes() reads them. About 150 a Congress; a report not yet posted (404) is tried again
-    after a week. Never holds the run back."""
+    after a week. Never holds the run back.
+    The House committees' reports too (2026-12-02; H. Rept. 119-7, a part CRPT-119hrpt108-pt1, into hrpt<key>.htm): House
+    Rule XIII clause 3(b) has them print each record vote on reporting the bill with the members' names, which
+    convert.py's house_report_votes() reads where a committee prints them as a text table. About 800 a Congress; some
+    answer 502 for weeks (tried again after a week, as a 404)."""
     n = left = 0
     for congress in CONGRESSES:
         if congress < 118:
             continue
-        reports = C.senate_reports(congress)
-        n = 0
         st = state(congress)
-        absent = st.setdefault("absentReports", {})
         today = NOW.date().isoformat()
-        for num in sorted(reports):
-            path = C.report_file(congress, num)
-            if os.path.exists(path) or (absent.get(str(num), "") > (NOW.date() - timedelta(days=7)).isoformat()):
-                continue
-            if time.time() > deadline:
-                left += 1
-                continue
-            pkg = f"CRPT-{congress}srpt{num}"
-            data, _ = get(f"https://www.govinfo.gov/content/pkg/{pkg}/html/{pkg}.htm", tries=2)
-            time.sleep(1)
-            if data and b"Senate" in data[:3000] and b"<pre>" in data.lower()[:5000]:
-                os.makedirs(os.path.dirname(path), exist_ok=True)
-                save(path, data)
-                absent.pop(str(num), None)
-                n += 1
-            else:
-                absent[str(num)] = today
+        for house, reports, absent, path_of in (
+                ("Senate", C.senate_reports(congress), st.setdefault("absentReports", {}), C.report_file),
+                ("House", C.house_reports(congress), st.setdefault("absentHouseReports", {}), C.house_report_file)):
+            n = 0
+            for num in sorted(reports, key=lambda k: [int(x) if x.isdigit() else x for x in re.split(r"-pt", str(k))]):
+                path = path_of(congress, num)
+                if os.path.exists(path) or (absent.get(str(num), "") > (NOW.date() - timedelta(days=7)).isoformat()):
+                    continue
+                if time.time() > deadline:
+                    left += 1
+                    continue
+                pkg = f"CRPT-{congress}{house[0].lower()}rpt{num}"
+                data, _ = get(f"https://www.govinfo.gov/content/pkg/{pkg}/html/{pkg}.htm", tries=2)
+                time.sleep(1)
+                if data and house.encode() in data[:3000] and b"<pre>" in data.lower()[:5000]:
+                    os.makedirs(os.path.dirname(path), exist_ok=True)
+                    save(path, data)
+                    absent.pop(str(num), None)
+                    n += 1
+                else:
+                    absent[str(num)] = today
+            print(f"{congress}: {len(reports)} {house} committee reports on bills, {n} read this run")
         save_state(congress, st)
-        print(f"{congress}: {len(reports)} Senate committee reports on bills, {n} read this run")
     if left:
         print(f"committee reports: {left} left for later runs")
 
@@ -559,7 +564,7 @@ def main():
     except Exception as e:  # noqa: BLE001
         print(f"Senate orders: failed ({type(e).__name__}: {e})")
     try:  # never holds the run back
-        committee_reports(time.time() + 8 * 60)  # (the first copy, about 450 reports, over a run or two)
+        committee_reports(time.time() + 8 * 60)  # (the first copy: about 450 Senate reports, then 1,630 House ones over about six runs)
     except Exception as e:  # noqa: BLE001
         print(f"committee reports: failed ({type(e).__name__}: {e})")
     votes(start + VOTE_MINUTES * 60 + (time.time() - start))

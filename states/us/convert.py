@@ -419,6 +419,32 @@ def report_file(congress, n):
     return os.path.join(folder(congress), "committee_votes", f"srpt{n}.htm")
 
 
+HRPT = re.compile(r"^H\. Rept\. (\d+)-(\d+)(?:,Part (\d+))?$")
+
+
+def house_report_key(citation, congress):
+    """"H. Rept. 119-108,Part 1" -> "108-pt1" (GovInfo's CRPT-119hrpt108-pt1), "H. Rept. 119-7" -> "7"; else None."""
+    m = HRPT.match(citation.strip())
+    if not m or int(m.group(1)) != congress:
+        return None
+    return m.group(2) + (f"-pt{m.group(3)}" if m.group(3) else "")
+
+
+def house_reports(congress):
+    """{report key: [bill, ...]} for each House committee report on a bill ("H. Rept. 119-7", a part "108-pt1")."""
+    out = {}
+    for p, b in raw_bills(congress):
+        for r in b.findall("committeeReports/committeeReport"):
+            k = house_report_key(r.findtext("citation") or "", congress)
+            if k:
+                out.setdefault(k, []).append(p)
+    return out
+
+
+def house_report_file(congress, key):
+    return os.path.join(folder(congress), "committee_votes", f"hrpt{key}.htm")
+
+
 def _one_off(a, b):
     """Whether two words differ by one letter left out, added or changed."""
     if abs(len(a) - len(b)) > 1 or a == b:
@@ -542,6 +568,109 @@ def report_votes(congress, b, lines):
             stats["report votes named"] += bool(ok and v["names"])
             out.append(["S", "C", comm, day, v["yes"], v["no"], listed, "P"])
     return out
+
+
+def house_roster(committee):
+    """The current Congress's members of a House committee (congress-legislators' committee-membership-current), as
+    bioguide ids, or None."""
+    if "hroster" not in _MEMBERS:
+        ids, out = {}, {}
+        try:
+            for c in json.load(open(os.path.join(P.DATA, "members", "committees-current.json"))):
+                if c.get("type") == "house":
+                    ids[c["thomas_id"]] = committee_name(re.sub(r"^House (?:Permanent Select |Select )?Committee on (?:the )?", "", c["name"]))
+            for tid, ms in json.load(open(os.path.join(P.DATA, "members", "committee-membership-current.json"))).items():
+                if tid in ids:
+                    out[ids[tid]] = {m["bioguide"] for m in ms if m.get("bioguide")}
+        except (OSError, ValueError, KeyError):
+            pass
+        _MEMBERS["hroster"] = out
+    return _MEMBERS["hroster"].get(committee)
+
+
+def representative_named(congress, printed, day, roster=None, side=None):
+    """A Representative's bioguide id from a House report's table ("Mr. Smith (MO)", "Mr. Graves of MO", "Ms. Foxx,
+    Chairwoman", "Mr. Austin Scott"), serving on `day`, or None. Two of one surname: the state hint, then the committee's
+    members (`roster`; the current Congress's, used for the last one too when it leaves one), the table's half (`side`:
+    "majority" on the left, Republicans in the 118th and 119th), then "Mr." or "Ms."/"Mrs." (congress-legislators'
+    gender)."""
+    printed = re.sub(r"(\S)\((\w\w)\)$", r"\1 (\2)", printed.strip())  # ("Mr. Smith(NE)")
+    title = re.match(r"(Mr|Mrs|Ms|Miss)\.", printed)
+    n, hint, _ = CR.clean(re.sub(r",\s*(?:Chair(?:man|woman)?|Ranking Member|Vice Chair(?:man|woman)?)\s*$", "", printed))
+    words = _fold(n)
+    if not words:
+        return None
+    cands = []
+    for bid, m in members(congress).items():
+        if "H" not in m["seats"]:
+            continue
+        terms = [t for t in m["terms"] if t["type"] == "rep" and t["start"] <= day <= t["end"]]
+        if not terms:
+            continue
+        last = _fold(m["last"])
+        first = _fold(m["bio"]["name"].get("first", ""))
+        nick = _fold(m["bio"]["name"].get("nickname", ""))
+        if words == last or words.endswith(" " + last) and (first in words or nick and nick in words):
+            if hint:
+                st = terms[-1]["state"]
+                if not (hint.upper() == st or _fold(hint) == _fold(P.STATES.get(st, ("",))[0])):
+                    continue
+            cands.append(bid)
+    if len(cands) > 1 and side:
+        maj = "Republican" if congress >= 118 else "Democratic"
+        cands = [b for b in cands if (members(congress)[b]["party"] == maj) == (side == "majority")] or cands
+    if len(cands) > 1 and title:
+        g = "M" if title.group(1) == "Mr" else "F"
+        cands = [b for b in cands if (members(congress)[b]["bio"].get("bio") or {}).get("gender") == g] or cands
+    if len(cands) > 1 and roster:
+        cands = [b for b in cands if b in roster] or cands
+    if len(cands) > 1 and title:
+        g = "M" if title.group(1) == "Mr" else "F"
+        cands = [b for b in cands if (members(congress)[b]["bio"].get("bio") or {}).get("gender") == g] or cands
+    return cands[0] if len(cands) == 1 else None
+
+
+def house_report_votes(congress, b, comm_votes):
+    """Names for the House committees' tallies from their written reports (2026-12-02; committee_reports.house_votes()):
+    each House committee vote whose committee and yeas-nays match a roll call the report prints as a table on reporting
+    the bill gets its members not voting yes ("N", "B" present, "A" not voting). A name that can't be tied to a
+    Representative leaves the tally alone."""
+    stats = STATS[congress]
+    for r in b.findall("committeeReports/committeeReport"):
+        key = house_report_key(r.findtext("citation") or "", congress)
+        path = house_report_file(congress, key) if key else None
+        if not path or not os.path.exists(path):
+            continue
+        page = open(path, encoding="utf-8", errors="replace").read()
+        comm = committee_name(CR.house_committee(page))
+        for v in CR.house_votes(page):
+            stats["house report votes"] += 1
+            at = [cv for cv in comm_votes if cv[0] == "H" and cv[1] == "C" and cv[2] == comm and (cv[4], cv[5]) ==
+                  (v["yes"], v["no"]) and not cv[6]]
+            if not at:
+                stats["house report votes matching no tally"] += 1
+                continue
+            if v["names"] is None:
+                stats["house report votes not adding up"] += 1
+                continue
+            cv = at[-1]
+            listed, ok = [], True
+            # (The current Congress's committee list, used for the one before too: it only breaks a tie between
+            # Representatives of one surname, side and sex, as Mike and Trent Kelly in the 118th's Ways and Means.)
+            roster = house_roster(comm) if congress >= max(CONGRESSES) - 1 else None
+            for printed, code, side in v["names"]:
+                bid = representative_named(congress, printed, cv[3], roster, side)
+                sid = seat_of(congress, bid, "H") if bid else None
+                if not sid:
+                    stats["house report names not matched"] += 1
+                    ok = False
+                    break
+                if code != "Y":
+                    listed.append([sid, code])
+            if ok:
+                cv[6] = listed
+                stats["house report votes named"] += 1
+    return comm_votes
 
 
 PASS_CODES = {"8000", "9000", "17000", "18000", "19500", "20500", "21000", "23000", "32000", "33000", "34000", "35000"}
@@ -1277,6 +1406,8 @@ def record(congress, p, b):
     # actions gave for the same committee and day.
     for rv in report_votes(congress, b, lines):
         comm_votes = [v for v in comm_votes if (v[0], v[2], v[3]) != (rv[0], rv[2], rv[3])] + [rv]
+    # The House committee's roll call on reporting it, named from its written report's table (2026-12-02).
+    comm_votes = house_report_votes(congress, b, comm_votes)
     what = crs_summary(b)
     # An official title older than the CRS summary shown in "What it does" is dropped (2026-11-29, the owner): HR 2347 of the
     # 119th kept the House's "To amend the Internal Revenue Code of 1986 to exclude from gross income any damages ..." while
@@ -1401,7 +1532,11 @@ def load_session(session):
         print(f"  {congress}th Congress: Senate committee roll calls from reports: {st['report votes']} "
               f"({st['report votes named']} named; {st['report names not matched']} names not matched, "
               f"{st['report votes on another day']} tallies of another day left out)")
-    out = (recs, index, fetched, {"SENATE": [], "ASSEMBLY": []})
+        print(f"  {congress}th Congress: House committee roll calls in reports' tables: {st['house report votes']} "
+              f"({st['house report votes named']} named; {st['house report votes matching no tally']} matching no tally, "
+              f"{st['house report votes not adding up']} whose marks don't add up, "
+              f"{st['house report names not matched']} with a name not matched)")
+    out =(recs, index, fetched, {"SENATE": [], "ASSEMBLY": []})
     _CACHE[session] = out
     return out
 

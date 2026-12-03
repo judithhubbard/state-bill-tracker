@@ -114,7 +114,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   (`STATE.lookupDistricts`). The 119th's districts are those elected in 2024: several states drew new maps for 2026, so run
   towns.py again with the 120th Congress's files when the Census Bureau publishes them. Contacts: no member publishes an
   email; senators' contact forms are in the data, representatives' aren't, so their website (whose contact page is the
-  form) is the `form`, as it is for a senator the data has no form for yet (14 of 100 on 2026-11-30, mostly newer senators). An appointed senator's term ends on the special election's day (Husted, Moody: 2026-11-03); they
+  form) is the `form`, as it is for a senator the data has no form for yet (14 of 100 on 2026-11-30, mostly newer senators). A member sworn in before the data lists their website (Mark Tedford, OK-1, sworn in 2026-11-28 after Kevin Hern resigned: no page or form on 2026-12-02) takes it from contacts.py's `WEBSITES` (checked by hand, used only while the data has none), else a sitting representative's page is the House Clerk's page for them (clerk.house.gov/members/<bioguide>; a former member's is blank there, so not for past Congresses). An appointed senator's term ends on the special election's day (Husted, Moody: 2026-11-03); they
   keep the seat until a successor's term starts. Committees: the current Congress's only (the data has no past
   committees); chairs from the "Chairman"/"Chair" title. Leaders: Speaker Mike Johnson; the Senate's Majority Leader, John
   Thune, stands for the Senate (the Vice President presides); the 120th Congress chooses its own on January 3, 2027
@@ -233,3 +233,35 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   load prints "Senate committee roll calls from reports: N (N named; ...)". The House's "Committee Recorded Vote" documents (Congress.gov's
   meeting details, some "To Report H.R. 4335 as amended") are all PDFs (24 of 24 in a sample of 40 meetings, 2026-12-02;
   Judiciary's scans): not read.
+- **House committee roll calls from the committees' reports (2026-12-02).** House Rule XIII clause 3(b) has a committee's
+  report (H. Rept.) give each record vote on reporting the measure and on amendments, with the names for and against.
+  fetch.py's `committee_reports()` now also saves each House report BILLSTATUS names on a bill ("H. Rept. 119-7"; a part,
+  "H. Rept. 119-108,Part 1", is GovInfo's CRPT-119hrpt108-pt1) into committee_votes/hrpt<key>.htm, the same way (a
+  second apart, each once, one that isn't posted or answers 502 tried again after a week): about 860 in the 118th and
+  800 in the 119th, at 8 minutes a run shared with the Senate's, about six runs for the first copy.
+  `committee_reports.house_votes()` reads the tables printed as text between dashed rules, two halves to a line: Ways and
+  Means ("Representative  Yea  Nay  Present", an "X" under the column), Transportation and Infrastructure ("Member
+  Vote", "Y"/"N"), Rules ("Majority Members  Vote", "Yea"/"Nay"); a member with no mark didn't vote ("A"). Only a table
+  after a sentence about reporting the bill counts ("was ordered favorably reported ... by a roll call vote of 41 yeas to
+  0 nays", "Final passage: H.R. 1720, as amended. Yea 57; Nay 7."), never one after an amendment's ("The vote on the
+  amendment offered by Mr. Beyer ... was not agreed to"), and only when its marks add up to the tally the text gives (two
+  Ways and Means reports of 2025, H. Rept. 119-44 and 119-45, print 45 and 42 marks for tallies of 42 and 41: left
+  out). convert.py's `house_report_votes()` puts the names on the markup's own tally (the actions' "Ordered to be
+  Reported ... by the Yeas and Nays: 41 - 0.") of the same committee and count; the report's committee is its "from the
+  Committee on ..., submitted the following" line. Names ("Mr. Smith (MO)", "Mr. Graves of MO", "Ms. Foxx,
+  Chairwoman") are matched by surname among the Representatives and Delegates serving that day, then by the state hint,
+  the committee's current members (the current Congress) and "Mr." or "Ms."/"Mrs." (congress-legislators' gender); one
+  name not matched leaves the tally alone. Many committees print the vote table as a picture ("[GRAPHIC(S) NOT AVAILABLE
+  IN TIFF FORMAT]": Energy and Commerce, Financial Services, Veterans' Affairs, Small Business, Education and Workforce):
+  not read (the PDFs' scans OCR too poorly to add up: Financial Services' H. Rept. 119-792 tried). Natural Resources and
+  Veterans' Affairs mostly report by unanimous consent or voice. Two of one surname in a table: the half it's printed in
+  (the left is the majority's) settles Mr. Thompson, Mr. Davis and Mr. Higgins of Ways and Means; the current
+  committee list is used for the 118th too, only to break a tie of surname, party and sex (Mike and Trent Kelly).
+  Measured 2026-12-02 on all 1,568 reports GovInfo served (61 answered 502; files read into a scratch folder on the
+  owner's computer, the same requests the job makes): 721 print their vote tables as pictures; 117 text tables on
+  reporting a bill (Ways and Means 89 reports, Transportation and Infrastructure 21, Homeland Security 1); named: 118th
+  53 of 64 (3 match no tally, 5 marks not adding up, 3 with a name not matched), 119th 47 of 53. House committee votes
+  named: 118th 52 of 748 (38 of 414 split ones), 119th 47 of 797 (17 of 479). Ten checked by hand against the reports'
+  tables, seat by seat: H.R. 1720, 187, 1516, 1843 of the 118th (Thompson of MS, Jackson Lee, D'Esposito not voting ...),
+  H.R. 6431, 1156, 3427, 7084, 6500, 5284 of the 119th: all right. `python3 test/data_check.py us`: 0 problems. The
+  load prints "House committee roll calls in reports' tables: N (N named; ...)".

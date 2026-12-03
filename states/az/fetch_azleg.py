@@ -26,7 +26,9 @@ reads the list and the few bills it shows changed. A session's copy is whole (da
 every bill on its list has been read; convert.py uses this source for that session only then.
 
 For the sessions before FIRST (Open States'), only the bill list, once a month, for the laws' chapter numbers and
-each bill's final disposition (chapter_lists(): azleg_api/<year>/chapters.json; `--chapters` does only that).
+each bill's final disposition (chapter_lists(): azleg_api/<year>/chapters.json; `--chapters` does only that); and, last
+in a run, their committee roll calls, a few hundred bills a run (older_committee_votes(): azleg_api/<year>/committee/;
+`--older` does only that).
 
 Into data/az/azleg_api/: sessions.json, <year>/list.json (the list's fields, positions dropped), <year>/bills/<HB2001>.json
 ({"detail", "sponsors", "votes": {actionId: [...]}, "sig", "read"}), <year>/state.json, <year>/complete.
@@ -208,6 +210,12 @@ def committee_votes(detail):
     got = call(f"BillStatusStandingAction/?billStatusId={detail['BillId']}&includeVotes=true")
     if not isinstance(got, list):
         return None
+    return stand_rows(got)
+
+
+def stand_rows(got):
+    """BillStatusStandingAction's answer, trimmed to what the site reads: each committee action with its tally and each
+    member's vote (name, LegislatorId)."""
     keep = ("CommitteeId", "ReferralNumber", "DisplayOrder", "Action", "Ayes", "Nays", "Excused", "NotVoting", "Absent",
             "Present", "Vacant", "ReportDate", "VoteRecon")
     return [{**{k: a.get(k) for k in keep},
@@ -218,6 +226,67 @@ def committee_votes(detail):
             for a in got]
 
 
+# The older sessions' committee roll calls (2023-24, about 1,700 bills): at most this many requests a run.
+OLD_PER_RUN = int(os.environ.get("AZ_OLD_COMMITTEE") or 300)
+# Open States actions that say nothing about a committee: a bill with any other one may have had a committee vote (2025's
+# copies, 2026-12-02: each of the 932 bills with a committee tally on apps.azleg.gov has another action in Open States'
+# record, and 19 more have one without a tally).
+QUIET = {"reading-1", "reading-2", "filing"}
+
+
+def heard(b):
+    return any(not set(a.get("classification") or []) <= QUIET and not re.match(r"(House|Senate) Placed", a.get("description") or "")
+               for a in b.get("actions") or [])
+
+
+def older_committee_votes():
+    """Committee roll calls by name for the sessions before FIRST, which stay Open States' (their records have no committee
+    votes; 2026-12-02): for each bill the site shows whose Open States record has more than its readings, GET
+    /api/BillStatusStandingAction/?billStatusId=<BillId>&includeVotes=true (the BillId from the session's bill list,
+    chapter_lists()'s "ids"), kept as azleg_api/<year>/committee/<HB2001>.json ({"read", "id", "rows"}) and read once
+    (the sessions are over; a failure is asked again a week later). The newest session first; laws and vetoes, then bills
+    that passed a house, then the rest; at most OLD_PER_RUN requests a run, within the run's minutes. convert.py adds them
+    to the Open States records by bill number (azleg_source.py's older_cvotes())."""
+    from states import window as W
+    todo = []
+    for year in sorted(sessions(W.first_year()), reverse=True):
+        if year >= FIRST:
+            continue
+        ids = load(os.path.join(ROOT, str(year), "chapters.json"), {}).get("ids") or {}
+        kind = kinds(year)
+        base = os.path.join(P.DATA, str(year), "bills")
+        for f in sorted(os.listdir(base)) if os.path.isdir(base) else []:
+            num = f[:-5]
+            if num not in ids or not (num[:2] in ("HB", "SB") or kind.get(num) in (None, "amendment")):
+                continue
+            path = os.path.join(ROOT, str(year), "committee", f)
+            saved = load(path, {}) if os.path.exists(path) else {}
+            if "rows" in saved or age(saved.get("tried")) < 7 * 86400:
+                continue
+            b = load(os.path.join(base, f), {})
+            if not heard(b):
+                continue
+            cls = {c for a in b.get("actions") or [] for c in a.get("classification") or []}
+            order = 0 if cls & {"executive-signature", "executive-veto"} else 1 if "reading-3" in cls else 2
+            last = max((a.get("date") or "" for a in b.get("actions") or []), default="")
+            todo.append((-year, order, last, ids[num], path))
+    todo.sort(key=lambda t: t[2], reverse=True)
+    todo.sort(key=lambda t: (t[0], t[1]))
+    asked = read = 0
+    for _, _, _, bid, path in todo:
+        if out_of_time() or asked >= OLD_PER_RUN:
+            break
+        asked += 1
+        got = call(f"BillStatusStandingAction/?billStatusId={bid}&includeVotes=true")
+        if isinstance(got, list):
+            save(path, {"read": now(), "id": bid, "rows": stand_rows(got)})
+            read += 1
+        else:
+            save(path, {"tried": now(), "id": bid})
+    if todo:
+        print(f"older sessions' committee roll calls: {read} bills read, {len(todo) - read} left", flush=True)
+
+
 def chapter_lists():
     """The laws' chapter numbers for the sessions before FIRST, which stay Open States' (Open States has no chapters,
     2026-11-30): each one's bill list, once a month (the list only: no bill is read), kept as azleg_api/<year>/chapters.json,
@@ -226,7 +295,8 @@ def chapter_lists():
     conference lines, and convert.py's `settle_differ()` reads from these which bills ended passed by both houses in
     different versions. A copy read before then, without them, is read again.) And each bill's substitution partner
     ("subst", 2026-12-02: the list's SubstBill and SubstBill2, the identical bill of the other house substituted for it on
-    third reading), for convert.py's twins(); a copy without them is read again once.)"""
+    third reading), for convert.py's twins(); a copy without them is read again once.) And each bill's BillId ("ids",
+    2026-12-02), for older_committee_votes(); a copy without them is read again once."""
     from states import window as W
     for year, sid in sorted(sessions(W.first_year()).items()):
         if year >= FIRST:
@@ -234,7 +304,7 @@ def chapter_lists():
         path = os.path.join(ROOT, str(year), "chapters.json")
         saved = load(path, {})
         # (2023's list answered 500 three times on 2026-11-30: a failure is tried again a day later, not every run.)
-        if (age(saved.get("read")) < 30 * 86400 and "disposition" in saved and "subst" in saved) or age(saved.get("tried")) < 86400:
+        if (age(saved.get("read")) < 30 * 86400 and "disposition" in saved and "subst" in saved and "ids" in saved) or age(saved.get("tried")) < 86400:
             continue
         got = call(f"Bill/?sessionId={sid}")
         if isinstance(got, dict) and got.get("ListItems"):
@@ -244,7 +314,8 @@ def chapter_lists():
                     if KEEP.match(x.get("Number") or "") and (x.get("FinalDisposition") or "").strip()}
             subst = {x["Number"]: sorted({x.get("SubstBill") or "", x.get("SubstBill2") or ""} - {"", x["Number"]})
                      for x in got["ListItems"] if KEEP.match(x.get("Number") or "")}
-            save(path, {"read": now(), "chapters": ch, "disposition": disp, "subst": {k: v for k, v in subst.items() if v}})
+            ids = {x["Number"]: x["BillId"] for x in got["ListItems"] if KEEP.match(x.get("Number") or "") and x.get("BillId")}
+            save(path, {"read": now(), "chapters": ch, "disposition": disp, "subst": {k: v for k, v in subst.items() if v}, "ids": ids})
             print(f"{year}: {len(ch)} chapter numbers and {len(disp)} final dispositions from the bill list", flush=True)
         else:
             save(path, {**saved, "tried": now()})
@@ -253,6 +324,9 @@ def chapter_lists():
 def main():
     chapter_lists()
     if "--chapters" in _args:
+        return
+    if "--older" in _args:
+        older_committee_votes()  # (only the older sessions' committee roll calls)
         return
     years = sessions()
     # (For tests: --year 2025 reads one session; --bills HB2001,SB1002 only those bills.)
@@ -323,6 +397,9 @@ def main():
             filled += 1
     if backfill:
         print(f"committee roll calls: {filled} of {len(backfill)} bills read before them filled in", flush=True)
+    # Then the older sessions' (2023-24: Open States' records) committee roll calls, a few hundred a run.
+    if "--no-committee" not in _args and only is None and "--year" not in _args:
+        older_committee_votes()
     for year in years:
         folder = os.path.join(ROOT, str(year))
         kind = kinds(year)

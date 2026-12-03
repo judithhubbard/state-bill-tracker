@@ -10,7 +10,7 @@
     "data/va"
    ],
    "minutes": 30,
-   "run": "(command -v pdftotext >/dev/null || sudo apt-get install -y -qq poppler-utils >/dev/null); python3 states/nj/fetch.py; nj=$?; python3 states/va/fetch.py && exit $nj",
+   "run": "(command -v pdftotext >/dev/null || sudo apt-get install -y -qq poppler-utils >/dev/null); nj=0; python3 states/nj/fetch.py || nj=$?; python3 states/va/fetch.py && exit $nj",
    "note": "v2: started fresh when the filled-in 2022-23 file went into git (states/nj/fill2022.py)."
   },
   {
@@ -52,7 +52,7 @@
     "data/wa"
    ],
    "minutes": 40,
-   "run": "(command -v pdftotext >/dev/null || sudo apt-get install -y -qq poppler-utils >/dev/null); python3 states/wa/fetch.py"
+   "run": "(command -v tesseract >/dev/null && command -v pdftotext >/dev/null || sudo apt-get install -y -qq poppler-utils tesseract-ocr >/dev/null); python3 states/wa/fetch.py"
   },
   {
    "name": "Connecticut",
@@ -146,7 +146,7 @@
    ],
    "minutes": 110,
    "run": "(command -v tesseract >/dev/null && command -v pdftotext >/dev/null || sudo apt-get install -y -qq poppler-utils tesseract-ocr >/dev/null); python3 states/openstates_bulk.py az; python3 states/az/fetch.py; python3 states/az/azleg.py && python3 states/az/contacts.py; m=$(( (${FETCH_MINUTES:-110} * 60 - SECONDS) / 60 - 8 )); if [ $m -gt 3 ]; then python3 states/az/fetch_azleg.py --minutes $m || true; fi",
-   "note": "Open States (the free tier's daily quota), then azleg.gov at its two-minute crawl delay (committee agendas first, at most 14 minutes of PDFs: pdftotext; last, the research staffs' bill summaries and fact sheets until 24 minutes into the run, states/az/summaries.py; then, in the same window, bills' introduced texts for bills no summary covers, states/az/billtext.py)."
+   "note": "Open States (the free tier's daily quota), then azleg.gov at its two-minute crawl delay (committee agendas first, at most 14 minutes of PDFs: pdftotext; last, the research staffs' bill summaries and fact sheets until 24 minutes into the run, states/az/summaries.py; then, in the same window, bills' introduced texts for bills no summary covers, states/az/billtext.py); then apps.azleg.gov in the time left (10 seconds a request, the webmaster's terms): 2025-26's changed bills and committee roll calls, then 2023-24's committee roll calls, at most 300 bills a run (states/az/fetch_azleg.py)."
   },
   {
    "name": "North Carolina",
@@ -256,8 +256,8 @@
     "data/dc"
    ],
    "minutes": 60,
-    "run": "(command -v pdftotext >/dev/null || sudo apt-get install -y -qq poppler-utils >/dev/null); (python3 states/vt/fetch_api.py --minutes 10 || true); python3 legiscan.py tn ok me ri vt && (python3 states/dc/fetch_lims.py --minutes 20 || true) && python3 states/tn/contacts.py 2023 && python3 states/tn/contacts.py && python3 states/ok/contacts.py && python3 states/me/contacts.py && python3 states/ri/contacts.py && (python3 states/ri/texts.py --minutes 5 || true) && python3 states/vt/contacts.py && ((command -v pdftotext >/dev/null || sudo apt-get install -y -qq poppler-utils >/dev/null); python3 states/me/laws.py --minutes 8 || true; python3 states/me/texts.py --minutes 8 || true; python3 states/vt/texts.py --minutes 8 || true) && (python3 states/me/reports.py --minutes 6 || true) && (python3 states/ok/vetoes.py || true) && (python3 states/ok/floor.py || true) && (python3 states/me/vetoes.py --minutes 4 || true) && (python3 states/vt/vetoes.py --minutes 4 || true) && (if [ $SECONDS -lt $(( (${FETCH_MINUTES:-60} - 12) * 60 )) ]; then python3 states/vt/calendars.py --minutes 4 || true; fi); (python3 states/dc/laws.py && python3 states/dc/contacts.py) || true",
-    "note": "Vermont's bills from the Legislature's own API first (states/vt/fetch_api.py, VT_API_KEY, one request a second, at most 10 minutes a run; since 2026-11-30), its roll calls and hearings still from LegiScan. Tennessee, Oklahoma, Maine, Rhode Island and Vermont from LegiScan (LEGISCAN_API_KEY), in one job so they share one count of the month's queries (data/legiscan/usage.json; stops at 9,000 of the free 10,000). The District of Columbia's bills from the Council's own LIMS API (states/dc/fetch_lims.py, DC_LIMS_KEY, one request every 3 s, at most 20 minutes a run); it was a LegiScan state 2026-11-22 to 2026-11-30, and its last LegiScan copy (data/dc/legiscan) stays as the fallback (DC_SOURCE=legiscan). Then Maine's laws' signing dates and chapters (states/me/laws.py, at most 8 minutes a run), Maine's bill and amendment summaries (states/me/texts.py, at most 8 minutes a run), Vermont's Legislative Counsel summaries and statements of purpose (states/vt/texts.py, one PDF every 30 s, at most 8 minutes a run), Oklahoma's governor's veto pages (states/ok/vetoes.py: the vetoes index and 2026's page, weekly), Oklahoma's Senate floor agenda (states/ok/floor.py: accessible.oksenate.gov/floor-agenda, February to May, at most every 2 hours), Maine's governor's veto letters from the House's Legislative Record and the Senate's calendars (states/me/vetoes.py, each file once, at most 4 minutes a run), Vermont's governor's veto letters from the House and Senate Calendars that print them (states/vt/vetoes.py, one PDF every 30 s, each once, at most 4 minutes a run), Vermont's committee tallies from the Notice Calendars that print committee reports (states/vt/calendars.py, one PDF every 30 s, each once, at most 4 minutes a run, only when the job has 12 minutes left), the District's acts and laws from the Council's law library on GitHub (states/dc/laws.py, daily) and its Councilmembers from dccouncil.gov (states/dc/contacts.py, daily)."
+    "run": "(command -v pdftotext >/dev/null || sudo apt-get install -y -qq poppler-utils >/dev/null); (python3 states/vt/fetch_api.py --minutes 10 || true); python3 legiscan.py tn ok me ri vt && (python3 states/dc/fetch_lims.py --minutes 20 || true) && (if [ $SECONDS -lt $(( (${FETCH_MINUTES:-60} - 20) * 60 )) ]; then python3 states/dc/reports.py --minutes 6 || true; fi) && python3 states/tn/contacts.py 2023 && python3 states/tn/contacts.py && python3 states/ok/contacts.py && python3 states/me/contacts.py && python3 states/ri/contacts.py && (python3 states/ri/texts.py --minutes 5 || true) && python3 states/vt/contacts.py && ((command -v pdftotext >/dev/null || sudo apt-get install -y -qq poppler-utils >/dev/null); python3 states/me/laws.py --minutes 8 || true; python3 states/me/texts.py --minutes 8 || true; python3 states/vt/texts.py --minutes 8 || true) && (python3 states/me/reports.py --minutes 6 || true) && (python3 states/ok/vetoes.py || true) && (python3 states/ok/floor.py || true) && (python3 states/me/vetoes.py --minutes 4 || true) && (python3 states/vt/vetoes.py --minutes 4 || true) && (if [ $SECONDS -lt $(( (${FETCH_MINUTES:-60} - 12) * 60 )) ]; then python3 states/vt/calendars.py --minutes 4 || true; fi); (python3 states/dc/laws.py && python3 states/dc/contacts.py) || true",
+    "note": "Vermont's bills from the Legislature's own API first (states/vt/fetch_api.py, VT_API_KEY, one request a second, at most 10 minutes a run; since 2026-11-30), its roll calls and hearings still from LegiScan. Tennessee, Oklahoma, Maine, Rhode Island and Vermont from LegiScan (LEGISCAN_API_KEY), in one job so they share one count of the month's queries (data/legiscan/usage.json; stops at 9,000 of the free 10,000). The District of Columbia's bills from the Council's own LIMS API (states/dc/fetch_lims.py, DC_LIMS_KEY, one request every 3 s, at most 20 minutes a run); it was a LegiScan state 2026-11-22 to 2026-11-30, and its last LegiScan copy (data/dc/legiscan) stays as the fallback (DC_SOURCE=legiscan). Then Maine's laws' signing dates and chapters (states/me/laws.py, at most 8 minutes a run), Maine's bill and amendment summaries (states/me/texts.py, at most 8 minutes a run), Vermont's Legislative Counsel summaries and statements of purpose (states/vt/texts.py, one PDF every 30 s, at most 8 minutes a run), Oklahoma's governor's veto pages (states/ok/vetoes.py: the vetoes index and 2026's page, weekly), Oklahoma's Senate floor agenda (states/ok/floor.py: accessible.oksenate.gov/floor-agenda, February to May, at most every 2 hours), Maine's governor's veto letters from the House's Legislative Record and the Senate's calendars (states/me/vetoes.py, each file once, at most 4 minutes a run), Vermont's governor's veto letters from the House and Senate Calendars that print them (states/vt/vetoes.py, one PDF every 30 s, each once, at most 4 minutes a run), Vermont's committee tallies from the Notice Calendars that print committee reports (states/vt/calendars.py, one PDF every 30 s, each once, at most 4 minutes a run, only when the job has 12 minutes left), the District's committee votes from the committee reports the LIMS API links (states/dc/reports.py: lims.dccouncil.gov/downloads/, the owner's decision of 2026-12-02; one PDF every 4 s, each once, at most 6 minutes a run, only when the job has 20 minutes left), the District's acts and laws from the Council's law library on GitHub (states/dc/laws.py, daily) and its Councilmembers from dccouncil.gov (states/dc/contacts.py, daily)."
   },
   {
    "name": "New Hampshire",
@@ -318,7 +318,7 @@
     "data/mn"
    ],
    "minutes": 110,
-   "run": "(command -v pdftotext >/dev/null || sudo apt-get install -y -qq poppler-utils >/dev/null) && python3 states/mn/fetch.py && python3 states/mn/contacts.py"
+   "run": "(command -v pdftotext >/dev/null || sudo apt-get install -y -qq poppler-utils >/dev/null) && python3 states/mn/fetch.py && python3 states/mn/contacts.py; m=$(( (${FETCH_MINUTES:-110} * 60 - SECONDS) / 60 - 6 )); if [ $m -gt 3 ]; then python3 states/mn/minutes.py --minutes $(( m < 20 ? m : 20 )) || true; fi"
   },
   {
    "name": "Delaware",
@@ -338,7 +338,7 @@
     "data/al"
    ],
    "minutes": 60,
-   "run": "(command -v pdftotext >/dev/null || sudo apt-get install -y -qq poppler-utils >/dev/null); python3 states/al/fetch.py; al=$?; python3 states/al/contacts.py && exit $al",
+   "run": "(command -v pdftotext >/dev/null || sudo apt-get install -y -qq poppler-utils >/dev/null); al=0; python3 states/al/fetch.py || al=$?; python3 states/al/contacts.py && exit $al",
    "note": "contacts.py runs even when fetch.py is refused (the alaleg.gov API's 403 since 2026-12-02), so the members elected in November (states/al/elected_2026.json) are written as contacts_2027.json; the job still fails when the download did."
   },
   {
@@ -490,7 +490,7 @@
    ],
    "minutes": 60,
    "run": "python3 states/us/fetch.py --votes-minutes 30 && python3 states/us/contacts.py && (python3 states/us/meetings.py || true)",
-   "note": "GovInfo's bill status zips (about 150 MB for three Congresses, read again when the server's copy is a week newer), the files changed since (from the sitemap), actions newer than those files from the Congress.gov API (CONGRESS_API_KEY), roll calls from the House Clerk and the Senate a second apart (the first copy, about 1,600, fills in over a run or two), the Senate committees' written reports from GovInfo (their roll calls on reporting a bill; at most 8 minutes a run), and the congress-legislators member data; contacts.py builds the contacts after it; meetings.py reads the upcoming committee meetings from the Congress.gov API (it needs the CONGRESS_API_KEY secret, and is skipped without it)."
+   "note": "GovInfo's bill status zips (about 150 MB for three Congresses, read again when the server's copy is a week newer), the files changed since (from the sitemap), actions newer than those files from the Congress.gov API (CONGRESS_API_KEY), roll calls from the House Clerk and the Senate a second apart (the first copy, about 1,600, fills in over a run or two), the Senate's and the House's committee reports from GovInfo (their roll calls on reporting a bill; at most 8 minutes a run), and the congress-legislators member data; contacts.py builds the contacts after it; meetings.py reads the upcoming committee meetings from the Congress.gov API (it needs the CONGRESS_API_KEY secret, and is skipped without it)."
   }
  ]
 }

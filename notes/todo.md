@@ -44,16 +44,28 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     email, phones for the 17 new members).
   - Maine: Senate Districts 21 and 30 are left out until a page names Shanna Cox and Sophie Warren (on the email list).
   - Hawaii: Brenton Awa (S:23) shows as Republican (he left the party Nov 6; no official list read gives party).
-  - Oklahoma's Senate: still Open States' (oksenate.gov firewall, results.okelections.us 403): check weekly whether
-    Open States has switched, or ask the Senate or the Election Board for access.
+  - Oklahoma's Senate: seated 2026-12-02 from the results read once by hand (states/ok/elected.py: Wikipedia and
+    NonDoc, every seat in both; 40-8). The 7 new senators (Wood, Herring, Painter, Winegeart, Erwin, Forst, Vernon) have
+    no email, phone or page until Open States lists them (contacts.py switches back by itself, `stale()`): check weekly.
   - Tennessee (Nov 3): seated 2026-12-02 from the November results read once by hand (states/tn/elected.py:
     Wikipedia and Tennessee Firefly, Shelby County's write-in report for House 93; 27-6 / 69-30). The 22 new members
     have no email, phone or page until Open States or LegiScan's 2027 people list them (contacts.py switches back by
     itself, `stale()`). Check the live party line and a new member's page after the next run. Senate leader: McNally
     left the Senate on Nov 3 (LEADERS still names him; Jack Johnson from Jan 12, LEADERS_NEXT).
   - Alabama: new members have no email or phone until the alaleg.gov access request is answered.
-  - West Virginia and New Hampshire switch by themselves when their rosters / legislators file list the new members
-    (WV read daily now); California on December 7 when the houses' sites do: confirm each.
+  - West Virginia (Dec 1): seated 2026-12-02 from the November results read once by hand (states/wv/elected.py:
+    Wikipedia and WV MetroNews's returns; 30-4 / 79-21; House 69 Hamrick (R), where Wikipedia's table ticks the
+    Democrat). The 43 new members have no email, phone or page until the rosters (read daily) list them; contacts.py
+    then removes the results file by itself (`seat_elected()`). Check the live party line after the next run.
+  - New Hampshire (Dec 2): seated 2026-12-02 from the November results (states/nh/elected.py: the House Record's
+    members-elect and Wikipedia; Wikipedia and Citizens Count for the Senate; 15-9 / 293-106-1). The 211 new members
+    have no email, phone or page until the General Court's 2027 legislators file and Members.txt list them
+    (contacts.py switches back by itself, next_court()). Check the live party line and a new member's page after the
+    next run.
+  - California on December 7 when the houses' sites do: confirm.
+  - states/seated.py's merge() ties a seat's newcomer to the outgoing member by last name alone (New Hampshire's
+    Cheshire 8: Christine Parshall after Lucius Parshall); NH's sitting() works around it. Checked OK, WV and TN's
+    results: every same-last-name match there is the same person (nicknames). Worth tightening merge() itself.
 
 ### Can be done now (ranked by value: people affected, then how soon sessions need it)
 1. **Congress: the Senate Democrats' leader.** Done 2026-12-02 (Schumer from 2027-01-03, LEADERS_NEXT).
@@ -62,34 +74,48 @@ Each item says what's left, who it waits on, and when to look again. Detail live
    New Hampshire switch by themselves when their rosters list the new members; California on December 7 (below). Which
    members a page lists between the election and January was "decided by the owner 2026-12-01, the members in office
    now; January's update switches them (no need to show both)".
-3. **"Waiting on money" lines for Oregon, Nebraska, Utah and Texas** (the owner's order of 2026-12-01: Virginia first,
-   done; then these "for January-March"; Hawaii and Washington came with the money step on 2026-12-02): who decides and
-   when, where bills with costs go to a money committee and are decided in the session's last weeks (Oregon's Ways and
-   Means referrals, Nebraska's "A" bills, Texas's fiscal notes). notes/budget-and-bills.md; rows marked "(K)" there are
-   from general knowledge and must be checked against each state's own sources first.
+3. **"Waiting on money" lines for Oregon, Nebraska, Utah and Texas:** built 2026-12-02 (docs/features.md, each NOTES.md
+   "The money step"). Left: (a) Oregon's contacts: contacts.py now names each house's Ways and Means co-chair; check the
+   chair rows after the next download run; (b) Utah's fiscal notes' amounts (le.utah.gov/lfa allowed by robots.txt), so a
+   bill gets the line before it's held; (c) Texas's LBB fiscal notes and the General Appropriations Act's Article IX
+   contingency sections ("due to enactment of SB 14"), read by a download run (the FTP and capitol.texas.gov don't answer
+   the owner's computer; house.texas.gov's robots.txt bars Claude's crawlers): then a Washington-style "the House's budget
+   includes money for it" line; (d) in January, read the lines on a few live bills in each state.
 4. **2027 calendars:** done 2026-12-02 (KY Mar 30, MT May 1 draft; notes/sessions-2027.md).
 5. **Live checks after today's publishes:** New York's bills updated since Dec 1; California; Virginia's "left in
    committee" bills and its list part's size (111 KB before); Missouri's committee votes; the odds chart; Michigan's
    journals; the front page's topic filter ("ICE" finds Immigration); New Mexico 2019's three laws and New Mexico's
    Trends section; the money step and testimony rows on a few bills. (New York 2015-16 confirmed live: `nodata` no longer
    lists ny.)
-6. **First GitHub results to read:** Nebraska's veto reader, written untested (`python3 states/ne/vetoes.py`); Washington's
-   veto archive (14 whole vetoes for 2021-22 against the site's 8: look); Hawaii's 36 veto messages; Colorado's
-   amendments (the 21 resolutions of 2024-26: 9, 5, 7); Vermont's API copy filling (fetch_api.py's log); Michigan's joint
-   resolutions' analyses ("SJRF"/"000F"); Kansas 2023-24 members' votes; Rhode Island's full-session texts (the
-   LegiScan job's "ri texts:" lines, about 20 runs). Twin counts in a week (below).
+6. **First GitHub results to read:** twin counts in a week (below). (Read 2026-12-02 night and fixed where wrong: NE's
+   veto letters, WA's veto archive, HI's veto messages, CO's amendments, VT's API copy, MI's joint resolutions'
+   analyses, KS 2023-24 votes, RI's texts; each state's NOTES.md.) Next GitHub runs to look at: Washington's ESSB 5693
+   of 2022 veto letter read by OCR (`veto messages:` line; data/wa/vetoes/2022/2022-veto-5693.txt starts "[read from a
+   scan by OCR]"); Nebraska's 11 letters on the bill pages.
 7. **The daily contacts audit** (tools/contacts_audit.py, in publish.yml's checks): work through its table, GitHub's copy
-   first. Baseline 2026-12-01: DE 16 without phone and 15 without email, ND 22, MS 19, HI 9, UT 6 without phone; IL 177
-   with no email, page or office; WY 93 with no page; no email or form in NV 14, US 14, MS 6, DE 5, MN 5.
+   first (`gh workflow run copy-data.yml -f state=<st>`: a local data/ copy can be weeks old, and the first list here,
+   "IL 177 with no email or page, US 14, MN 5", came from one). **Worked through 2026-12-02** against GitHub's copies
+   (fixes on their way with the next download and publish): Delaware's 154th from the caucuses' own member pages (no
+   phone 10 -> 0, no email 9 -> 0); Mississippi's 19 and Utah's 6 with no number of their own get the official shared
+   line (Capitol switchboard; House main line); Illinois's offices from the member files (177 -> 0); Congress's Mark
+   Tedford (sworn in 2026-11-28) a page and form. **Left:** North Dakota's 20 list no phone anywhere official (states/nd/
+   NOTES.md); Nevada's 15 members-elect have no email in Open States yet and leg.state.nv.us hides them behind
+   Cloudflare's email protection (decoding it is the owner's call; else wait for Open States); Hawaii's 2027 file (in
+   since 2026-12-02 evening) gives all 76 a phone, 8 new members no page until January; "No office" in WY, ND, HI, TX
+   and others is what their sources don't have. Not looked at here: MO (155 lost on its 2027 file) and PA (29).
 8. **D.C.'s and Vermont's "Where the data comes from"** (how.html) still say LegiScan: D.C. is from the Council's LIMS
    and Vermont from its own API since 2026-11-30 (Vermont's roll calls still through LegiScan: states/vt/NOTES.md).
 9. **Budget calendars for Wisconsin and Ohio, by early February** when their governors propose (the owner's order of
    2026-12-01: after "waiting on money"), with asks by season as New York's.
 10. **Older years' runs to start again on GitHub** (states/LIGHT.md, "The per-bill `what` runs, checked 2026-12-02
     evening"): Wisconsin 2021 (still missing on the live issue pages: `nodata` lists wi for 2021-22), Wisconsin 2017 and
-    2019 (`what=true`), Michigan 2021 (`-f state=mi -f sessions=2021 -f what=true`), New Hampshire 2016 and 2018-22
+    2019 (`what=true`), New Hampshire 2016 and 2018-22
     (`-f state=nh -f what=true`, about a year a run). Then `python3 test/issues/light_recall.py <.issues-cache> --write`
-    and commit issues_recall.json. Also the twins in the light files: `light-history.yml` with `redo` for Indiana, and for
+    and commit issues_recall.json. (2026-12-03: MI 2021 done, run 47022892254, 1,523 bills with "What it does". The WI and NH runs started at
+    01:36 restored an empty cache saved by two cancelled runs and began again from nothing (states/LIGHT.md, "Why those
+    two ended"; light-history.yml fixed): delete light-keep-wi-47012967025 and light-keep-nh-47012971042 with `gh cache
+    delete`, and if those runs end unfinished, compare their saved copies' sizes with light-keep-wi-46761949011 and
+    light-keep-nh-46647838225 before the next run.) Also the twins in the light files: `light-history.yml` with `redo` for Indiana, and for
     Kentucky after its `what` runs finish (too slow from the owner's computer; states/LIGHT.md "Identical House and Senate
     bills in the older years").
 11. **Older years on the owner's computer:** Massachusetts 2021-22's veto sweep (`python3 states/light.py --settle ma
@@ -127,6 +153,11 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     routes drawn as one passage."
 
 ### Waiting on a date
+- **DC's committee votes (built 2026-12-02, states/dc/reports.py; not yet on main when written):** after the branch is
+  merged and a few download runs have read the reports (about 6 minutes a run, newest first; a few hundred reports a
+  period), run `PYTHONPATH=. python3 states/dc/convert.py` on a copy of the job's data and read the "reports' votes" counts: reports
+  with no vote read (a committee writing its own way: add the wording to reports.py's `votes()`), names not matched to
+  one member, votes of another committee or day. Hand-check a few new committees' wordings.
 - **The dated list for January is notes/sessions-2027.md's "January 2027 checks" table** (2026-12-02 late: KY's last day
   Mar 30 and MT's May 1 entered; Congress's Jan 3 confirmed; Schumer (US Senate Majority Leader from Jan 3) and Todd
   Johnson (NC Senate pro tem from Jan 13) entered; NH's POSITIONS fixed; all 36 governors' races checked, 21 new
@@ -148,6 +179,9 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     act records (arc-sos.state.al.us, down on 2026-12-01) again: Act 2022-374 (SB 323 may be it) and 2018's acts for
     Colbert County. Tried already: states/al/NOTES.md. Until then both stay at the desk (never a law by default).
 - **About 2026-12-09:** the twin-bill counts of the states joined 2026-12-02 (most fill in as GitHub reads the texts).
+- **About 2026-12-09:** Arizona 2023-24's committee roll calls read in full (the az job's "older sessions' committee
+  roll calls: N bills read, M left" line; about 1,650 bills, 300 a run after 2025-26's backfill); then run
+  `python3 test/data_check.py az` on GitHub's copy and read a few against apps.azleg.gov (states/az/NOTES.md).
 - **Mid-December:** Arizona's staff summaries backlog done (the az job's "bill summaries: N read now, M left" line; read a
   few against the documents); D.C.'s LIMS runs read changed bills (the LegiScan job's log: "period 26 ... N details read").
 - **2026-12-15:** New York's scheduled last day into data/session_calendar.json (the Assembly calendar; again Jan 6); US
@@ -275,6 +309,13 @@ to use (launched 2026-11-21): redo the weighting with real visits in February.
 
 - **Twin bills:** every bicameral state now paired or measured and left apart; Arkansas paired 2026-12-02 (a4cb52f: 33 pairs
   2023-26, 20 of 20 checked). Check the counts in a week.
+
+- **Committee votes, second pass (2026-12-02 late; notes/committee-votes-survey.md "Second pass"):** built Congress's
+  House side (names from House reports printed as text: 52 of 748 votes in the 118th, 47 of 797 in the 119th) and
+  Minnesota's House (minutes). Not possible now: Georgia (no tallies published), Minnesota's Senate (tallies only).
+  Left: Connecticut (test from a GitHub run: scratchpad probe ct_probe_cv.py; the tally sheets' only index is the
+  barred bill status page), Arizona 2023 (apps.azleg.gov has them: about 4,000 requests at 10 s). DC: built 2026-12-02
+  (below).
 - **Ways to pay for the site, possibly including ads** (owner: to-do, 2026-11-28; 2026-12-01: group invite codes (named
   address, introduction, notes per bill, view counts) stay for now, but the direction is paid accounts for people who want
   to add commentary; anyone can share a plain list without a code; her views so far, 2026-11-24/25: accounts are
@@ -328,6 +369,9 @@ to use (launched 2026-11-21): redo the weighting with real visits in February.
 
 ## Done recently (moved out of "Open now"; details in the notes each names)
 
+- 2026-12-02: DC's committee votes by name from the committee reports the LIMS API links (the owner's decision that day;
+  states/dc/reports.py, states/dc/NOTES.md).
+
 - 2026-12-02: the money step ahead, "To pass it" / "To fund it" (NY, FL, NV, HI, WA), live by default after the owner's mock and fixes (4f68cd4; docs/features.md).
 - 2026-12-02: testimony and comment links at a posted hearing in 12 states, tips cut to about 40 words, Washington for public hearings only, phone scripts in drafts (7866835).
 - 2026-12-02: your legislators at the governor's or President's step, override odds, quiet thank-yous (5fbda78, 8cc0dbb, f41a6bc; notes/override-odds.md); issue lists show the passage that matched (1247eee); the front page's topic filter (d01ba91); committee sponsors' wording (a776f2c).
@@ -341,6 +385,7 @@ to use (launched 2026-11-21): redo the weighting with real visits in February.
 - 2026-12-02: identical House and Senate bills joined in MA, MI, NC, AK, OH, AZ, CA, VT, GA, NM, WY, OR; every other bicameral state measured (a587830; docs/features.md). Wisconsin and Illinois 2026-12-01 (3314983, 1239587); Mississippi's older years (46eaca4).
 - 2026-12-02: California's bills whose text became law inside another bill (c4b7e8d); a bill that became law inside a larger one shows that outcome (749247d).
 - 2026-12-02: legislators now in office seated (`seated()`): North Dakota's 70th, Delaware, Indiana, South Carolina, Florida, Nevada, Pennsylvania (f149ef2, f3b704e). The live check is under "Can be done now".
+- 2026-12-02: Arizona 2023-24's committee roll calls by name from apps.azleg.gov, merged into the Open States records (states/az/NOTES.md); fills in on GitHub, 300 bills a run.
 - 2026-12-02: Arizona 2023-24's final dispositions now read on GitHub (the az job's "final dispositions from the bill list"), so its "passed in different versions" marks use them.
 - 2026-12-02: older years' "What it does" beside a summary: TX 2015-19, NV, IN, DE, ID, LA 2015-21, MO, KY 2015-16 (4c6c521; states/LIGHT.md); UT 2016/2021/2022, MI 2015/2019, MN 2015, WA 2015 on 2026-12-01.
 - 2026-12-01: older years' "became law inside a larger bill" for Connecticut (0 in every session) and D.C. (2017's B317, 6 bills; db7e666); NE, VA, MI, MN earlier the same day (1aa7778, ba21374).

@@ -386,6 +386,21 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   "Notice of eligibility for exemption" (convert.py's `fiscal`). Washington: the governor's, each house's and the final
   budget's provisos naming a bill (states/wa/budget.py, a few PDFs a year from fiscal.wa.gov and lawfilesext). Each
   state's calendar: `STATE.fundCal`; days from its budget bills (states/money_common.py's budget_days()).
+  **Oregon, Nebraska, Utah, Texas (2026-12-02, the owner's order for the January-March sessions; the same shape: one grey
+  line from moneyAhead() with the rule in a tip, plus fundStep()'s season note; rates measured by each money.py on finished
+  sessions; each state's NOTES.md "The money step"):** Oregon: the Joint Committee on Ways and Means named behind the policy
+  committee (convert.py's `moneyRef`, as Florida's) with what became of bills sent there in sessions of the same kind ("2 in
+  10 became law, most in the session's last month"), or, once assigned to a Ways and Means subcommittee (`wmSub`), that
+  nearly all such bills became law; asks to each house's co-chair (contacts.py now gives a joint committee's own co-chair
+  in each house). Nebraska: the bill's A bill ("Its A bill, LB13A, carries the money it needs") with the share of bills
+  with one that became law; asks to the Appropriations chair until the mainline budget passes, then `fundCal.afterNote`.
+  Utah: a "fiscal note bill" held by the other house (Joint Rule JR4-4-101; convert.py's `fiscalHold`) with the share that
+  became law, most in the last three days; asks to your legislators (rank it) and the leaders (`fundCal.leadRole`).
+  Texas: a bill in House Appropriations or Senate Finance, with what became of such bills (nearly all laws passed in May);
+  asks from the General Appropriations Act's calendar (`fundCal.prep`, `govLabel`: the Legislative Budget Board's bills, not
+  the governor's). fundStep()'s new hooks: `govWhen` and `houses.note` may be functions of the budget year, `houses.role`,
+  `leadRole`, `chairLabel` (moneyRows()' chair row), `afterNote`, `prep`, `govLabel`. Not yet: Utah's and Texas's fiscal
+  notes (amounts) and Texas's Article IX contingency riders (notes/todo.md).
 - **Acting on omnibus bills (2026-11-30, the owner):** where bills become law inside a committee's omnibus bill, the panel
   says so and asks for it, for both sides. Measured from laws only (build_data.py's `omnibus_comms()`, in the stats part as
   `insights.omnibus`): a committee counts when 5 or more bills waiting in it became law inside a law that went through it in
@@ -679,7 +694,8 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   record's committee votes are `[house, "C", committee, day, yes, no, [[member, code], ...], result]`; only votes on the
   bill's own question (a recommendation, or a motion against the bill turned round), never amendments, with the result
   (vote[7]) where the count says otherwise. Added: **Arizona** (apps.azleg.gov's BillStatusStandingAction, one request a
-  bill within the webmaster's terms; committee members from each committee's latest roll call: states/az/NOTES.md).
+  bill within the webmaster's terms; committee members from each committee's latest roll call; 2023-24's merged into
+  the Open States records by bill number, about 1,650 requests filling in at 300 a run: states/az/NOTES.md).
   **Louisiana** 2026: failed motions to report and involuntary deferrals kept with their result (states/la/NOTES.md).
   **Idaho**: roll calls read from the committees' minutes PDFs (states/id/minutes.py, states/id/NOTES.md).
   **New Hampshire**: the Docket's committee report tallies, no names (states/nh/NOTES.md).
@@ -690,6 +706,19 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   **Texas** House: every record vote to report a bill, by name, from the House committees' minutes on capitol.texas.gov
   (states/tx/minutes.py, the owner's approval of 2026-12-02; failed motions to report kept with vote[7] "F"); the Senate's
   minutes give tallies only (states/tx/NOTES.md).
+  **Congress, the House** (2026-12-02): the roll call on reporting a bill that a House committee's written report (H.
+  Rept.) prints as a text table (House Rule XIII clause 3(b); Ways and Means, Transportation and Infrastructure, Rules),
+  put on the markup's tally of the same committee and count (committee_reports.py's `house_votes()`, convert.py's
+  `house_report_votes()`); many committees print the table as a picture, which isn't read (states/us/NOTES.md).
+  **Minnesota** House: roll calls from the committees' minutes, taken only when a member asks, failed motions kept
+  (states/mn/minutes.py, states/mn/NOTES.md). **D.C.** (2026-12-02, the owner's decision to read the committee reports
+  the LIMS API links, though lims.dccouncil.gov's robots.txt bars /downloads/): each report's "Committee Action" section,
+  every member's vote on the committee print and report, read once on GitHub (states/dc/reports.py; a report of a
+  committee "with comments", like the budget acts', isn't the bill's own vote: states/dc/NOTES.md). Checked and not
+  possible now: Georgia (the Daily Report's "Committee
+  Actions" carry no tallies), Connecticut (unreachable from the owner's computer; the tally sheets' only index is the
+  barred bill status page), Minnesota's
+  Senate (names only in a few Rule 12.10 reports a year).
 - **What changed since a bill was introduced (New York, 2026-12-02, the owner; notes/version-diffs.md):** a bill with an
   amended print (S620 -> S620A -> ...) gets a fold under History, "What changed since it was introduced · 3 amendments,
   the last Jan 21, 2026" (· "Largely rewritten in S8852B" when one print changed more than half the words). Inside: a

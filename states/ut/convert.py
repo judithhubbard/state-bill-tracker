@@ -429,6 +429,11 @@ def load_session(session):
                       "statusDesc": desc, "committee": comm if place == "committee" and stage in (0, 2) else None,
                       "actions": [[s[0], s[2] if s[2].isupper() or s[2].startswith("Committee") else s[3]] for s in steps],
                       "link": f"https://le.utah.gov/~{session}/bills/static/{num_padded}.html"}],
+            # Held as a "fiscal note bill" in the other house (Joint Rule JR4-4-101: a fiscal note showing $20,000 or more
+            # to the General Fund, Income Tax Fund or Uniform School Fund; the House sends the Senate's to its Rules
+            # Committee, "House/ return to Rules due to fiscal impact", HRETRULFIS; the Senate tables the House's on third
+            # reading, "Senate/ placed on 3rd Reading Calendar table", SON3TBL): [house, day] (states/ut/money.py).
+            **({"fiscalHold": hold} if (hold := next(([s[4][0], s[0]] for s in steps if s[4] in ("HRETRULFIS", "SON3TBL")), None)) else {}),
         }
         index[p] = len(recs)
         recs.append(rec)

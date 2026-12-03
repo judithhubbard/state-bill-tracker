@@ -162,3 +162,17 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   oklahoma.gov's results page only links to it, and its officer roster for 2026 isn't posted (2024's is). Half the Senate
   held over and no seat changed party, but a senator new in 2026 isn't shown until Open States lists them (check weekly).
   The leaders: the House's Speaker from okhouse.gov (Kyle Hilbert), the Senate's from P.LEADERS.
+  **The Senate seated from the results (2026-12-02, later):** `states/ok/elected.py` (run once by hand, not on GitHub)
+  reads Wikipedia's "2026 Oklahoma Senate election" (its Summary table of the 24 even-numbered seats and its Special
+  elections table: District 17's unexpired term, Shane Jett's) and NonDoc's stories (nondoc.com, robots.txt allows):
+  November 4's results (a "SD n: <winner>" heading for each contested seat), June 17's primary (SD 20 and SD 38 settled
+  there; the seven senators "effectively reelected by default", no one filed against them) and August 25's runoff (SD
+  26, Winegeart, no general-election opponent). Every seat's winner is in both, the same person; Oklahoma Voice's
+  November 11 story gives the Senate after the election as 40 R, 8 D (no change; six of the eight Democrats unopposed),
+  and its November 16 story (the oath) names Forst, Erwin and Winegeart. It writes `elected_2026.json` (25 seats, 19 R,
+  6 D). Seven new senators: 17 Justin Wood (Wikipedia: "Justin Freeland Wood"), 18 Tyler Herring, 24 Jon Painter (NonDoc's
+  heading and Wikipedia; its text says "Dr. John Painter"), 26 Jessica Winegeart, 32 Curtis Erwin, 34 Aaron Forst, 38
+  Rick Vernon (all R). `sitting()`: while Open States' senators hold fewer than 9 in 10 of the elected seats (`stale()`),
+  the elected seats come from the file and the 23 holdover senators from build(), through seated.merge() (returning
+  senators keep their LegiScan id, email, phone, page); the new senators have a name, seat and party only until Open
+  States lists them, when its own list takes over again by itself. Result: Senate 40 R, 8 D; House 75 R, 26 D.

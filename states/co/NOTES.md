@@ -92,7 +92,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   electors of the state of Colorado an amendment to the Colorado constitution ..." (every one of 2024-26), tagged
   "const", titled "Constitutional amendment: <short title>"; stage 3 once both presiding officers sign it (status
   "Adopted"), never the governor's stages and not `ballot`. Floor votes: motion "Concurrent resolution" / "Cncrnt res"
-  on third reading. Counts (read 2026-12-02): 2024 9 (3 adopted: HCR24-1002 Amendment I, SCR24-002 Amendment K,
+  on third reading. Counts (read 2026-12-02; checked on GitHub's copy the same night: 9, 5 and 7 files, each status the Legislature's, "Adopted" or "Lost"; SCR24-001 and SCR25-002 passed the Senate 23-12, short of the two-thirds, 24, and are Lost): 2024 9 (3 adopted: HCR24-1002 Amendment I, SCR24-002 Amendment K,
   SCR24-003 Amendment J), 2025 5 (none adopted), 2026 7 (none adopted). 2024's Amendments G and H came from the 2023
   session (on GitHub's copy and the live 2023 page: HCR23-1001 to 1005, two adopted; E and F were 2022's ballot, not
   2024's). Rules (profile.js): two-thirds of each house's members, the next even-year general

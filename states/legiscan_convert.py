@@ -83,6 +83,15 @@ def shape(action):
     return re.sub(r"\d+", "#", text(action).lower())
 
 
+# A clerk's test entry, not a bill (Rhode Island's H 9999 of 2023-25, "Test Test Test", "Test Bill", "JUST A TEST", and
+# H 6534 of 2025, "TEST 2222222", all in LegiScan's copy; found 2026-12-02): left out everywhere.
+_TEST = re.compile(r"\s*(?:just a )?test(?:\s+(?:test|bill|[A-Z]{1,4} ?\d+|\d+))*\s*", re.I)
+
+
+def test_bill(b):
+    return bool(_TEST.fullmatch(text(b.get("title")) or "")) and bool(_TEST.fullmatch(text(b.get("description")) or ""))
+
+
 def bills(folder):
     """The folder's bills, each brought up to date from the last master list where the full copy is older (legiscan.py
     reads the master list every run, but each bill's full record only within a daily allowance or with Sunday's
@@ -94,7 +103,7 @@ def bills(folder):
     out = []
     for f in sorted(glob.glob(os.path.join(folder, "bill", "*.json"))):
         b = (read_json(f) or {}).get("bill")
-        if b:
+        if b and not test_bill(b):
             out.append(b)
     ml = {k: v["ml"] for k, v in ((read_json(os.path.join(folder, "meta.json"), {}) or {}).get("bills") or {}).items()
           if isinstance(v, dict) and v.get("ml")}

@@ -42,7 +42,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   (`senate_rolls()`: roll calls after "The question was taken on the (re)passage of the bill"; 190 of 190 and 202 of 202, every
   name list adding up to its tally); House names ("Anderson, P. E.") are tied to members through the authors lists'
   LEGISLATOR_KEY, Senate names by last name; members voting that day but not on the bill show as not voting. Only current
-  members are listed (2023-24: 81% of House and 92% of Senate names tied to a seat; 2025-26 99%). No committee votes.
+  members are listed (2023-24: 81% of House and 92% of Senate names tied to a seat; 2025-26 99%). Committee votes: the
+  House committees' roll calls from their minutes (2026-12-02, below); the Senate's committees publish names only rarely.
   "What it does": the newest House Research or Senate Counsel, Research and Fiscal Analysis summary of either number (PDF text:
   page furniture dropped, lines rejoined, lost "ti"/"fi" ligatures (U+FFFD) put back from the summaries' own words; House
   Research's section tables cut to each section's heading and first sentence; 4,000 characters at most), about a third of
@@ -59,6 +60,29 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   knowledge: mn.gov's contact page doesn't answer automated readers; not checked by the owner. If a new governor takes office
   January 4, 2027, add them to `GOVERNORS` and legislatures.json.
 
+- **Committee votes by member (2026-12-02; notes/committee-votes-survey.md): the House committees' roll calls from their
+  minutes** (`states/mn/minutes.py`, run after contacts.py in the job, at most 20 minutes a run). House committees vote
+  by voice unless a member asks for a roll call; the minutes (www.house.mn.gov/Committees/minutes/<committee id>/<meeting
+  id>, HTML; robots.txt bars only /Fiscal2/) then print it by name: "AYES:" and "NAYS:" lists ("TORKELSON, Paul, GOP
+  Chair", "ANDERSON, Paul (GOP Co-Chair)", "COULTER, Nathan (ABSENT)", a surname alone, or a whole list on one line) and
+  the count ("On a vote of 14 ayes and 13 nays, THE MOTION PREVAILED.", "There being 15 ayes and 13 nays", "With seven
+  ayes and seven nays, the MOTION DOES NOT PREVAIL.", "11 Nays and 12 Ayes"). Each committee's list
+  (/Committees/minutes/<id>, the ids in committees_house.json) is read once a day for the current Legislature (a past
+  one's once), each meeting's minutes once, saved as text in <first year>/minutes/ with minutes.json. Only a roll call on
+  the bill's own motion counts: that it be placed on the General Register (or Consent Calendar), re-referred, or
+  recommended to pass; never an amendment, a lay-over, or a competing motion (one sending the bill somewhere other than
+  where its own motion, the one renewed at the end, sends it: "Representative Acomb moved that HF1218 ... be re-referred
+  to the Environment ... Committee" while the chair's motion was the General Register). The names must number the
+  count. convert.py's `committee_votes()` adds each as `["H", "C", committee, meeting day, ayes, nays, listed, "P"/"F"]`:
+  nays "N", pass "B", absent or excused "A", and members listed at the meeting's start but in neither list "A"; names
+  tied to seats through the committee's member list (a past Legislature's has none, so 2023-24's stay "H?Name").
+  Measured 2026-12-02 on the owner's computer (the same requests the job makes): 2025-26, 775 of 815 meetings read, 331
+  roll calls asked for (most on amendments), 69 on a bill's own motion, 48 of them failed (the tied House of 2025-26:
+  7-7 in many committees; a motion needs a majority of the members); 2023-24, 854 of 1,075 read, 20. Ten checked by hand
+  against the minutes, member by member: HF3454, HF3822, HF3547, SF856 (twice), HF3441, SF3832, HF3393, HF5, HF100: all
+  right. `python3 test/data_check.py mn`: 0 problems (a LOOK: one Taxes vote counts 25 members for its usual 23).
+  The Senate's minutes (www.mnsenate.gov) give only tallies; its names appear only in a few Rule 12.10 "Report of vote
+  in committee" PDFs a year at the Legislative Reference Library: not read.
 - **Committee agendas (2026-11-22):** `agendas()` in states/mn/fetch.py (the current Legislature, every run, two requests)
   reads the House's schedule page, www.house.mn.gov/Schedules/All (HTML, every posted meeting of House committees and
   the joint commissions; each card's "Bills Added" links name the bills, `ssn=` the special session; else the HF/SF

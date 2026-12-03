@@ -250,4 +250,22 @@ const STATE = {
   omnibusHow: `<p>Nebraska's committees often combine bills: after the hearings, a committee amends several bills it has heard into one that is already moving, often one of its two priority bills, so many bills become law without a vote of their own. The budget bills, from the Appropriations Committee, take in the most.</p>
     <p><b>Who decides what goes in:</b> the committee, when it votes to send the bill to the floor; then the senators, who can add or strike parts by amendment in the first two rounds of floor debate. The governor signs or vetoes the whole bill, but can veto items that spend money one by one.</p>`,
   secondCommittee: "Bills that spend money get a separate appropriation bill, an “A bill” (LB 304A for LB 304), which the Appropriations Committee's budget work and the floor take up with it.",
+  // The money step's funding asks for a bill with an A bill (tracker.html's fundStep(), 2026-12-02; states/ne/money.py):
+  // the governor's budget on or before January 15 of each odd year (Neb. Rev. Stat. 81-125); the Appropriations Committee
+  // puts the budget bills on General File by the 70th day and they're to pass by the 80th (40th and 50th in a 60-day
+  // session: Rule 8, Sec. 5); A bills that cost the General Fund wait for the budget in a 90-day session (same section).
+  fundCal: {
+    prepFrom: "10-01",
+    govDue: (y) => (y % 2 ? `${y}-01-15` : STATE.opens(y)),
+    govWhen: (y) => (y % 2 ? "by January 15" : ""),
+    houses: {
+      note: (y) => (y % 2 ? "The Appropriations Committee writes the budget bills; they're due to pass by the session's 80th day, usually in May."
+        : "The Appropriations Committee adjusts the two-year budget; the bills are due to pass by the session's 50th day."),
+      reps: ["urge the Appropriations Committee to include money for it", "urge the Appropriations Committee to leave it out"],
+      chair: ["include money for it in the budget", "leave it out of the budget"],
+      role: () => "Chairs the Appropriations Committee, which writes the budget.",
+    },
+    chairLabel: () => "The Appropriations Committee's chair",
+    afterNote: "Bills whose A bills cost the General Fund money can now come up for their final votes.",
+  },
 };

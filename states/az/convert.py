@@ -170,9 +170,14 @@ def records(session):
     if azleg(session):
         return A.bills(session)
     out = []
+    # Open States' records have no committee votes: apps.azleg.gov's committee roll calls for these sessions
+    # (fetch_azleg.py's older_committee_votes(), 2026-12-02), by bill number.
+    rolls = A.older_cvotes(session)
     for f in glob.glob(os.path.join(folder(session), "bills", "*.json")):
         with open(f, encoding="utf-8") as fh:
-            out.append(json.load(fh))
+            b = json.load(fh)
+        b["_cvotes"] = rolls.get(b.get("identifier", "").replace(" ", "")) or []
+        out.append(b)
     return out
 
 

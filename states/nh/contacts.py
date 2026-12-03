@@ -12,7 +12,9 @@
   "Clerk"), joined by PersonID.
 - Pages: gc.nh.gov's member page (House, by PersonID) or the senator's district page.
 - Leaders: P.LEADERS and P.POSITIONS (the files name none), for the current General Court only.
-- The next General Court (contacts_2027.json) once its legislators file lists new members: next_court().
+- The next General Court (contacts_2027.json) once its legislators file lists new members: next_court(); until then,
+  from its first day (the first Wednesday of December), the November results (elected_<year>.json, states/nh/elected.py):
+  sitting().
 Usage: python3 states/nh/contacts.py [year]
 """
 import json, os, re, sys
@@ -132,10 +134,95 @@ def next_court(year):
     return out
 
 
+ELECTED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "elected_{}.json")
+
+
+def elected(year):
+    """The November results before a General Court's first year (states/nh/elected.py writes elected_2026.json), or {}."""
+    try:
+        return json.load(open(ELECTED.format(year - 1), encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def sitting(year):
+    """The General Court elected in November, in office from the first Wednesday of December (balance.py's
+    TAKE_OFFICE_EARLY), while the General Court's legislators file still lists the last one's members (next_court()
+    returns None): elected_<year - 1>.json's winners. Seat ids as build()'s: "S:12"; a House district's members
+    "H:612a", "H:612b" ..., a returning member keeping their letter and new members taking the free ones in the House
+    Record's order. Returning members keep the last contacts' name, PersonID, email, phone and page (seated.merge());
+    new members have a name, seat and party only. Written as contacts_<year>.json, which build_data.py's seated() makes
+    the members in office. None when no results file covers the year."""
+    from states import seated
+    import governors
+    results = elected(year)
+    if not results:
+        return None
+    cur = P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)
+    before = seated.load_people(os.path.join(P.DATA, f"contacts_{cur}.json"))
+    def names(m):
+        return [m["name"]] + [m[k] for k in ("wikipedia", "houseRecord", "citizensCount") if m.get(k)]
+
+    def same(old, m, exact):
+        # The same name, else (a second pass) the same last name and first initial ("Mike Bordes", "Michael Bordes"):
+        # not merely the same last name, as Hillsborough 1 had Tom and Tim Mannion and Cheshire 8's Lucius Parshall
+        # was followed by Christine Parshall.
+        return any(name_key(old) == name_key(n) if exact else
+                   seated.same_person(old, n) and name_key(old)[:1] == name_key(n)[:1] for n in names(m))
+
+    seats, kept = {}, set()
+    for code, d in results["seats"].items():
+        old = {sid: p for sid, p in before.items() if re.fullmatch(rf"H:{code}[a-z]", sid)}
+        free = [f"H:{code}{chr(97 + i)}" for i in range(d["seats"])]
+        place = list(d["members"])
+        for exact in (True, False):
+            for m in list(place):
+                hit = next((sid for sid, p in old.items() if sid in free and same(p["name"], m, exact)), None)
+                if hit:
+                    free.remove(hit)
+                    old.pop(hit)
+                    place.remove(m)
+                    kept.add(hit)
+                    seats[hit] = {"name": before[hit]["name"], "party": m["party"]}  # (the spelling merge() ties to)
+        for m in place:
+            seats[free.pop(0)] = {"name": m["name"], "party": m["party"]}
+    for sid, m in results["senate"].items():
+        old = before.get(sid)
+        if old and (same(old["name"], m, True) or same(old["name"], m, False)):
+            kept.add(sid)
+            seats[sid] = {"name": old["name"], "party": m["party"]}
+        else:
+            seats[sid] = {"name": m["name"], "party": m["party"]}
+    if len(seats) < 420:
+        raise SystemExit(f"{year}: only {len(seats)} members from the election results; kept the last contacts")
+    # An outgoing member's seat is given to merge() under another key, so a newcomer in it isn't taken for them (merge()
+    # ties a seat by last name alone), while a member who moved seats or houses is still found by name.
+    people = seated.merge(seats, {(sid if sid in kept else "was " + sid): p for sid, p in before.items()})
+    for (h, name), role in P.POSITIONS.items():
+        hit = next((p for sid, p in people.items() if sid[0] == h and p["key"] == name_key(name)), None)
+        if hit:
+            hit["position"] = role
+    governors.apply_leaders(P)  # (the leaders the new General Court elected on its first day: LEADERS_NEXT)
+    leaders = {}
+    for h, (name, role, _) in P.LEADERS.items():
+        hit = next((p for sid, p in people.items() if sid[0] == h and p["key"] == name_key(name)), None)
+        if hit:
+            hit["position"] = role
+            leaders[h] = {"name": hit["name"], "role": role}
+    return seated.write(os.path.join(P.DATA, f"contacts_{year}.json"), year, people, P.TIMEZONE, leaders,
+                        "the November 2026 results (the House Record's members-elect and Wikipedia; Wikipedia and "
+                        "Citizens Count for the Senate; states/nh/elected.py)")
+
+
 def main(year):
+    import balance
+    from datetime import date
     nxt = P.first_year(year) > P.first_year(P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year))
-    out = next_court(year) if nxt else build(year)
+    listed = os.path.exists(os.path.join(P.DATA, str(P.first_year(year)), "legislators.txt"))
+    out = (next_court(year) if listed else None) if nxt else build(year)
     if out is None:
+        if nxt and elected(year) and balance.in_office_from("nh", year) <= date.today():
+            sitting(year)  # the new General Court sits while the legislators file still lists the last one's members
         return
     if len(out["people"]) < 350:
         raise SystemExit(f"only {len(out['people'])} legislators; kept the last contacts")
@@ -155,6 +242,7 @@ if __name__ == "__main__":
     else:
         main(P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year))
         # The next General Court, once fetch.py has its legislators file (from November of an election year): next_court().
+        # (or, from its first day, the November results while that file still lists the last court's members: sitting())
         nxt = P.first_year(P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)) + 2
-        if os.path.exists(os.path.join(P.DATA, str(nxt), "legislators.txt")):
+        if os.path.exists(os.path.join(P.DATA, str(nxt), "legislators.txt")) or os.path.exists(ELECTED.format(nxt - 1)):
             main(nxt)

@@ -38,6 +38,8 @@ FIRST_GA on, and the next one once it has bills: the site lists the 154th from t
 - data/de/people.json: each member's page (/LegislatorDetail?personId=N, which redirects to the member's latest
   Assembly): heading ("Former Representative ..."), district, Legislative Hall address, phones ("Leghall Phone"), email
   and years of service; for the members of the newest two Assemblies, again weekly while one is live.
+- data/de/caucus.json (`caucus_pages()`): today's members' pages on the four caucuses' sites (housedems, housegop,
+  senatedems, senategop .delaware.gov), with the member's email and the number listed for them; weekly.
 - state.json: what's been read (each bill's status and status date when last read; the day its page was read).
 An Assembly is live from its first January to the January after it ends (the governor's last actions and chapter
 numbers come after the last session day, June 30). A live Assembly's list (about 50 pages), members and committees
@@ -418,6 +420,76 @@ def people(gas):
     print(f"people: {got} pages read, {len(have)} on file", flush=True)
 
 
+# The four caucuses' own sites (delaware.gov; robots.txt bars only /wp-admin): each member's page there,
+# /members/<house|senate>-district-N/, gives the member's state email ("Send me a Message") and the number the caucus
+# lists for them ("Call this representative": the Senate's own lines, the House caucuses' shared office), filled in
+# weeks before legis.delaware.gov's pages are (2026-12-02: 8 of the 154th's members had none there yet).
+CAUCUSES = {"housedems": "H", "housegop": "H", "senatedems": "S", "senategop": "S"}
+
+
+def caucus_get(url):
+    """The page's text, or None (a failure, or a page the site refuses: "Request Rejected" is left alone, not retried)."""
+    wait = LAST[0] + DELAY - time.time()
+    if wait > 0:
+        time.sleep(wait)
+    LAST[0] = time.time()
+    STATS["requests"] += 1
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": AGENT, "Accept": "text/html"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            page = r.read().decode("utf-8", "replace")
+    except Exception as e:
+        FAILS[f"caucus {type(e).__name__}"] += 1
+        return None
+    if "<title>Request Rejected" in page:
+        FAILS["caucus rejected"] += 1
+        return None
+    return page
+
+
+def caucus_page(page):
+    title = re.search(r"<title>(.*?)\s+-\s+([^<]*)</title>", page, re.S)
+    tel = re.search(r'href="tel:([^"]+)"[^>]*title="Call this (?:representative|senator|member)"', page, re.I)
+    mail = re.search(r'href="mailto:\s*([^"?\s]+@delaware\.gov)"[^>]*>(?:\s|<[^>]+>)*Send me a Message', page, re.I) \
+        or re.search(r'href="mailto:\s*([^"?\s]+@delaware\.gov)"', page.split("<footer", 1)[0])
+    return {"name": text(title.group(1)) if title else None, "caucus": text(title.group(2)) if title else None,
+            "phone": tel.group(1).strip() if tel else None, "email": mail.group(1) if mail else None}
+
+
+def caucus_pages():
+    """data/de/caucus.json: {"H:11": {"url", "name", "caucus", "phone", "email", "read"}} from the caucuses' member pages,
+    each read again weekly (PEOPLE_DAYS). A page that fails keeps the last copy; a seat no caucus lists any more is
+    dropped once its caucus's list was read."""
+    path = os.path.join(DATA, "caucus.json")
+    have = load(path, {})
+    stale = (TODAY - timedelta(days=PEOPLE_DAYS)).isoformat()
+    got = 0
+    for site, h in CAUCUSES.items():
+        base = f"https://{site}.delaware.gov"
+        listing = caucus_get(f"{base}/members/")
+        if not listing:
+            continue
+        seats = sorted({int(d) for d in re.findall(rf"{base}/members/(?:house|senate)-district-(\d+)/", listing)})
+        for d in seats:
+            if out_of_time():
+                break
+            sid, url = f"{h}:{d}", f"{base}/members/{'house' if h == 'H' else 'senate'}-district-{d}/"
+            if (have.get(sid) or {}).get("url") == url and have[sid].get("read", "") >= stale:
+                continue
+            page = caucus_get(url)
+            if not page:
+                continue
+            got_page = caucus_page(page)
+            if got_page["name"]:
+                have[sid] = {"url": url, **got_page, "read": TODAY.isoformat()}
+                got += 1
+        listed = {f"{h}:{d}" for d in seats}
+        for sid in [s for s, v in have.items() if v.get("url", "").startswith(base) and s not in listed]:
+            del have[sid]
+    save(have, path)
+    print(f"caucus pages: {got} read, {len(have)} on file", flush=True)
+
+
 def signature(row):
     return [row.get("StatusName"), row.get("LegislationStatusDateTime"), row.get("LegislationDisplayCode")]
 
@@ -654,6 +726,10 @@ def main():
             assembly_lists(ga)
         people([ga for ga in gas if os.path.exists(os.path.join(DATA, str(first_year(ga)), "members.json"))])
         if not ONLY:
+            try:
+                caucus_pages()
+            except Exception as e:  # another site's pages never hold Delaware back
+                print(f"caucus pages: failed ({type(e).__name__}: {e}); the last copy is kept", flush=True)
             try:
                 agendas()
             except Refused:

@@ -180,7 +180,10 @@ Record any answer in notes/data-requests.md.
   veto's on the vetoed bill (and SB 921 of 2023, overridden), a line-item veto's on the law (kind "line-item"). Every
   veto line of 2023-26 names a message: 36 messages (2023 13, 2024 11, 2025 10, 2026 2), so all 18 + 9 vetoes and the 7
   line-item laws should have theirs after GitHub's next run; read locally as a test: GM 1128 and 1371 of 2023, 1358 of
-  2024, 1345 and 1413 of 2025 (all parsed).
+  2024, 1345 and 1413 of 2025 (all parsed). **Checked on GitHub's copy (2026-12-02):** all 36 saved; each message's own
+  "STATEMENT OF OBJECTIONS TO ... BILL NO." names the bill whose veto line cites it (36 of 36; GM 1406 of 2025, SB 1102,
+  is replaced by its correction No. 1413). Two openings were left in (an OCR'd "Article 111" in SB 1511 of 2024, "Under
+  Section 16 of Article Ill" in SB 2557 of 2024): `_OPENING` now takes both.
 - **Floor calendars (2026-12-02; convert.py's `floor_lines()`, read by `agendas()` through states/floorcal.py's
   `named()`).** The Open States histories already downloaded carry each house's floor notices for third and final
   readings, naming the day: the House "Forty-eight (48) hours notice Tuesday, 04-08-25.", the Senate "48 Hrs. Notice

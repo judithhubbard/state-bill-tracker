@@ -22,6 +22,11 @@ node --check "$TMP/main.js" && for f in states/*/profile.js; do node --check "$f
 DUPES=$(grep -oE '^(async )?function [A-Za-z0-9_]+' tracker.html | awk '{print $NF}' | sort | uniq -d)
 if [ -n "$DUPES" ]; then echo "Functions declared twice: $DUPES"; exit 1; fi
 
+# GitHub runs each job's commands under "bash -e", so "a.py; x=$?; b.py" stops at a.py's failure and b.py never runs
+# (Alabama's contacts.py, 2026-12-03): write "x=0; a.py || x=$?; b.py".
+BADRUN=$(grep -nE '; *[A-Za-z_]+=\$\?' .github/states.json .github/workflows/*.yml | grep -vE '\|\| *[A-Za-z_]+=\$\?' || true)
+if [ -n "$BADRUN" ]; then echo "A command's failure would stop the step under bash -e (use 'x=0; cmd || x=\$?'):"; echo "$BADRUN"; exit 1; fi
+
 # Each state's governor's deadline against its constitution's rule (test/deadlines.js; under a second).
 node test/deadlines.js > "$TMP/deadlines.txt" || { grep -v '^KNOWN' "$TMP/deadlines.txt"; exit 1; }
 tail -1 "$TMP/deadlines.txt"
