@@ -160,3 +160,11 @@ The bill panel links the committee page's Testimony Registration tab (#hcode-tab
 Finance-Appropriations Committee writes one bill per agency ("Appropriation, Health and Welfare, medicaid, additional"),
 its "maintenance" bill for a few large agencies and trailers ("Appropriation, OITS, trailer"), and policy bills aren't
 bundled. So states/omnibus.py marks none, on purpose, and no bill is marked as having become law inside another.
+
+- **2023's override shown as a veto (2026-12-03, docs/data-traps.md "A veto overridden later").** H 292 of 2023 (property
+  tax relief) was vetoed March 27, 2023 and overridden by both houses (House 58-12, Senate 28-7; chapter 200), but showed
+  vetoed: 2023's pages put the override's tally on the vote line itself ("House vote to override veto - PASSED - 58-12-0"),
+  and `record()` read an override's tally only from the next line, as 2024-26's pages give it. The vote line's own tally
+  now counts. 2023: 314 laws, 3 vetoes (was 313 / 4). The light years (2015-22) checked the same way from each vetoed
+  bill's page (34 pages): every veto stood (S 1011 of 2015, S 1057 of 2017, H 135, H 214 and S 1136 of 2021, S 1381 of
+  2022 failed in the Senate; H 501 of 2018 in the House).

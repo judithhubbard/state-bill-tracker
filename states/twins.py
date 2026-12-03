@@ -73,7 +73,9 @@ def left_behind(a, b):
     step; Alabama's HB 210 of 2026, Act 2026-32, approved by Fayette County's voters, "Carried over to the call of the
     chair", SB 212's line of March 19, after SB 212 had passed the Senate on February 12)."""
     # (Light records, states/LIGHT.md, have no actions: left as they are.)
-    if not (a["stage"] >= 3 and b["stage"] < 3) or not all("actions" in v for v in b.get("vers") or [{}]):
+    # (Nor do Florida's light records, whose actions are only counted, [None] * n, for the lead's choice: states/fl/light.py.)
+    if not (a["stage"] >= 3 and b["stage"] < 3) or not all("actions" in v for v in b.get("vers") or [{}]) \
+            or any(x is None for v in b.get("vers") or [] for x in v.get("actions") or []):
         return b
     end = (a["last"] or "")[:10]
     late = lambda d: bool(end) and str(d or "")[:10] > end

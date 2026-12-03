@@ -730,3 +730,32 @@ Not done, and why:
   provisions of H. B. 2816", worded unlike part_of.py's (`INCLUDES` needs "amendment ... adopted"): left out. The full
   sessions' come from the Legislature's own status list.
 - Kansas's and the other states' supplemental-note wording: not in the light sources (titles and short descriptions only).
+
+## Vetoes overridden later (2026-12-03)
+
+Massachusetts 2021-22's sweep found 17 "vetoes" that were laws (overridden or re-enacted). Every light file's vetoes were
+then read against their source's histories: `python3 states/light.py --overrides ST [SESSION ...]` (LegiScan's kept zips,
+no query; Open States' files downloaded again; the converter's own path for Hawaii, Arizona and Iowa), which notes each
+session checked in states/<st>/light_overrides.json; legiscan_records.py and openstates_records.py now read override
+lines themselves (states/overrides.py), so a rewrite gets them right. Found (laws / vetoes, before -> after):
+
+| state | session | before | after | the bills |
+|---|---|---|---|---|
+| Kansas | 2015-16 (LegiScan) | 215 / 4 | 217 / 2 | SB 117 (May 5, 2015) and SB 280 (June 1, 2016): "Motion to override veto prevailed" in each house, no override event in LegiScan's progress; the official 219 laws "two over a veto" and 4 vetoes count these two twice, so 2 laws are still short |
+| Kansas | 2017-18 (Open States) | 221 / 4 | 222 / 3 | SB 30 (the 2017 income tax bill, overridden June 6, 2017) |
+| Kansas | 2021-22 (Open States) | 207 / 21 | 216 / 12 | SB 50, HB 2183, HB 2332, HB 2166, HB 2058 (May 3, 2021), SB 355 (February 2022, after reconsideration), HB 2448, HB 2252, HB 2387 (2022) |
+| Hawaii | 2015-16 (LegiScan) | 506 / 16 | 507 / 15 | SB 2077, overridden July 20, 2016 |
+| Hawaii | 2019-20 (Open States, converter) | 359 / 26 | 360 / 25 | SB 126, Act 9 of 2020 (signed the day after its item vetoes) |
+| Hawaii | 2021-22 (Open States, converter) | 562 / 46 | 565 / 43 | HB 54, HB 1299, SB 589: vetoed July 6, 2021, passed again in the special session, Acts 6, 9 and 8 of the 2021 Special Session (states/hi/convert.py let a veto stand over any Act without two override votes) |
+| Maryland | 2017 (Open States) | 848 / 86 | 849 / 85 | HB 978, overridden April 6, 2017 (chapter 29) |
+| Utah | 2018 (Open States) | 472 / 3 | 474 / 1 | HB 198 and SB 171, overridden in the veto override session of April 18, 2018 (Open States' "override Governor's veto" lines name no house) |
+| Utah | 2022 (Open States) | 477 / 1 | 478 / 0 | HB 11, overridden March 25, 2022 |
+
+Checked, no change: Arkansas, Arizona, Colorado, Florida, Iowa, Illinois, Massachusetts, Michigan, Minnesota, Nebraska,
+Pennsylvania, South Carolina, Texas, Virginia, Washington and West Virginia's LegiScan and Open States sessions (vetoes
+with a later override line in one house only: Virginia 2015-19's House overrides the Senate didn't join, Kansas 2021's
+SB 58, SB 160, SB 199, SB 493, Arkansas 2021's SB 301). Not checked from here: the converter's LegiScan states (Maine,
+Tennessee, Rhode Island, Oklahoma, Vermont, the District with vetoes), whose zips GitHub keeps: `gh workflow run
+light-history.yml -f state=<st> -f overrides=true` for each (their converter reads override lines, and Maine's were
+corrected from the bill pages). The official converters' light years (Idaho's 34 vetoes read from each bill's page:
+all stood) read the same way as their full sessions, which test/data_check.py now checks.

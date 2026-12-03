@@ -180,3 +180,8 @@ HB 2614 -> HB 2613, HB 2426 -> SB 244, HB 2243 -> SB 408, HB 2270 -> SB 51: all 
 copy only (not checked here). Left: the laws that went to conference (most: 26 more bills named in their notes, e.g.
 SB 428 -> HB 2004), which need the conference committee report briefs (the CCR PDFs, ccr_<year>_<bill>_<s>_<n>.pdf in
 bill_status.json, are behind the document viewer's Cloudflare check from the owner's computer: try from GitHub).
+
+- **Vetoes overridden later (2026-12-03, states/LIGHT.md "Vetoes overridden later").** The light files showed overridden
+  bills as vetoes: 2015-16 SB 117 and SB 280 (LegiScan: no override event), 2017-18 SB 30, 2021-22 SB 50, HB 2183,
+  HB 2332, HB 2166, HB 2058, SB 355, HB 2448, HB 2252 and HB 2387 (Open States). Laws / vetoes now 2015-16 217 / 2,
+  2017-18 222 / 3, 2021-22 216 / 12. The full sessions (2023-26) read override votes in each house already.

@@ -19,6 +19,7 @@ import io, json, os, re, zipfile
 
 from states import openstates_bulk as B
 from stages import STAGE_LABEL
+from states import overrides as OV
 
 SOURCE = "Open States bulk session files (open.pluralpolicy.com/data/session-json/, public domain)"
 
@@ -195,6 +196,12 @@ def records(st, session, data, P):
             both_dates = passed[P.LOWER] or passed["S"]
             passed = {"S": both_dates, P.LOWER: both_dates}
         override = {h: days(lambda s, h=h: s[2] == h and "veto-override-passage" in s[1]) for h in ("S", P.LOWER)}
+        # (An override the record's words give but its classifications don't: states/overrides.py, 2026-12-03.)
+        # (Massachusetts's, Kansas's 2021-22 SB 355 and HB 2448, Utah's HB 11 of 2022, whose lines name no house.)
+        day = OV.overridden([(s[0], s[4], s[2]) for s in steps], both=not uni)
+        if day:
+            for h in ("S", P.LOWER):
+                override[h] = override[h] or [day]
         signed = days(lambda s: "executive-signature" in s[1])
         became = days(lambda s: "became-law" in s[1])
         veto = days(lambda s: "executive-veto" in s[1])
