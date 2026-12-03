@@ -17,7 +17,7 @@ const STATE = {
   // email, phone, the bill, in favor or opposed, and whether you wish to testify; no account.
   testify: {
     head: (day, meet) => (meet.reg ? `Or sign up for the ${day} meeting` : `Or email the committee before the ${day} meeting`),
-    desc: (meet) => (meet.reg ? "Register for or against it, and say whether you want to speak." : `Send written testimony to ${meet.email}.`),
+    desc: (meet) => (meet.reg ? "Register for or against it, and say whether you want to speak." : "Send written testimony to the committee."),
     button: (meet) => (meet.reg ? "Register" : "Email"),
     url: (b, v, meet) => meet.reg || (meet.email ? `mailto:${meet.email}?subject=${encodeURIComponent(`Testimony on ${v.p}`)}` : null),
     tip: (meet) => (meet.reg

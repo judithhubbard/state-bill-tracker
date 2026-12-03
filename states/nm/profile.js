@@ -105,7 +105,7 @@ const STATE = {
   // (2026-12-03).
   testify: {
     head: (day) => `Or email the committee before the ${day} hearing`,
-    desc: (meet) => `Send written comments to ${meet.email}.`,
+    desc: (meet) => "Send written comments to the committee.",
     button: "Email",
     url: (b, v, meet) => (meet.email ? `mailto:${meet.email}?subject=${encodeURIComponent(`Comments on ${v.p}`)}` : null),
     tip: "You don't have to speak. Say whether you support or oppose it and why. Comments may be posted online. The same address signs you up to speak on Zoom. Writing to the chair or your legislators, above, is separate and still worth doing.",

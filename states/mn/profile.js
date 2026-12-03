@@ -142,7 +142,7 @@ const STATE = {
   testify: {
     houses: ["H"],
     head: (day) => `Or email the committee before the ${day} hearing`,
-    desc: (meet) => `Send written testimony, or ask to testify: ${meet.email.split(",").join(" and ")}.`,
+    desc: (meet) => "Send written testimony to the committee staff, or ask them to let you speak.",
     button: "Email",
     url: (b, v, meet) => (meet.email ? `mailto:${meet.email}?subject=${encodeURIComponent(`Testimony on ${v.p}`)}` : null),
     tip: "You don't have to speak. Say whether you support or oppose it and why. The notice gives the deadline, often noon the day before. Written testimony is public, part of the committee's record. Writing to the chair or your legislators, above, is separate and still worth doing.",

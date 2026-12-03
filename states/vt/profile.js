@@ -97,7 +97,7 @@ const STATE = {
   // committee; speaking is by the committee's invitation.
   testify: {
     head: (day) => `Or email the committee before the ${day} meeting`,
-    desc: (meet) => `Send written comments to ${meet.email}, a day ahead.`,
+    desc: (meet) => "Send written comments to the committee, a day ahead.",
     button: "Email",
     url: (b, v, meet) => (meet.email ? `mailto:${meet.email}?subject=${encodeURIComponent(`Testimony on ${v.p}`)}` : null),
     closes: (w) => new Date(new Date(w).getTime() - 24 * 3600e3).toISOString(),

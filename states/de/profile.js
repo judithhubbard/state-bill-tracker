@@ -109,7 +109,7 @@ const STATE = {
   // (House); in person or by Zoom with advance registration.
   testify: {
     head: (day) => `Or email the committee about the ${day} meeting`,
-    desc: (meet) => `Send written comments to ${meet.email}.`,
+    desc: (meet) => "Send written comments to the committee.",
     button: "Email",
     url: (b, v, meet) => (meet.email ? `mailto:${meet.email}?subject=${encodeURIComponent(`Comments on ${v.p}`)}` : null),
     closes: (w) => new Date(new Date(w).getTime() + 24 * 3600e3).toISOString(),
