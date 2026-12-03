@@ -139,3 +139,21 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   BASIS shows a journal's lines is unverified (check in January 2027).
 
 **Hearing video (2026-12-03; notes/hearing-video-survey.md):** AllMeetings' HasVideo with the meeting's BASIS page (Url), for meetings that took the bill up. Unverified: akleg.gov challenges our requests, so the owner should click one once live (notes/todo.md); rooms from Location.
+
+**Fiscal notes (2026-12-03).** `states/ak/fiscal.py` links each bill with notes to its BASIS page's Fiscal Notes tab
+(`https://www.akleg.gov/basis/Bill/Detail/34?Root=HB%20133#tab2_4`, the anchor read from a bill page on GitHub), "State
+agencies · Fiscal notes ›": 2023-24 402 of 684 bills, 2025-26 420 of 707. The records fetch.py keeps list every note
+(FiscalNotes: Preparer, PublishedDate, FiscalImpact "N"/"Y", Url ending in the same flag, ...-ADM-N.PDF), one per
+agency or budget component for each version. Headline "No cost to the state" only when every note the bill has had is
+"N" (which notes are the current version's can't be told from the list, so an older "Y" note also means the link alone:
+162 bills of 2023-24 and 194 of 2025-26 have only "N" notes) AND each of those notes' Analysis section has been read and
+doesn't call the cost uncertain (`UNSURE`: indeterminate, unknown, cannot be estimated, could, up to $, at least $,
+partial: HB 324 of 2025's CED note is "N" but says "The fiscal impact of this legislation is indeterminate"). The
+analyses are those states/ak/analysis.py keeps (data/ak/<year>/analyses.json, same reader, same file, each note read once
+for both): fetch.py's `fiscal.main()` reads the all-"N" bills' notes not yet read, 5 minutes a run, 3 s apart, on GitHub
+only (akleg.gov answers 403 to the owner's computer; robots.txt allows /PDF/ and /basis/). Hand-check: a probe run on
+GitHub read 54 notes (22 all-"N" bills, every note): all 52 "N" notes had every total 0.0 or were OMB's "Statement of
+Zero Fiscal Impact"; 18 bills got the headline, each note's analysis saying zero ("submits a zero fiscal note", "does not
+anticipate a fiscal impact"), 4 were dropped by `UNSURE` (HB 324 rightly; SB 9's DPS note "future costs could arise").
+A branch run of the download (91 notes of 2025 read): 82 headlines of the 91 bills fully read, 12 more read by hand, all
+zero notes. 30 of 30 right. The headlines fill in over the first runs (about 280 notes of 2025-26 and 330 of 2023-24).
