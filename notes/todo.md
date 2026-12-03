@@ -248,8 +248,8 @@ Each item says what's left, who it waits on, and when to look again. Detail live
 - **Albany leftovers in Cloudflare** (2026-12-02): switch off `albany-cron`'s timer (Workers > albany-cron > Triggers; it
   calls a workflow that ignores it). Later, once she is sure, delete the `albany-lists` Worker and its KV `LISTS` (copied
   to state-lists 2026-11-22). Keep albanybilltracker.org's forwarding pages and /welcome/ny/.
-- **Launch checklist items 7 and 8** (docs/hosting.md): Stripe's website address (pages.dev to statebilltracker.org) and
-  the uptime alerts (UptimeRobot) aren't recorded as done anywhere: confirm.
+- **Uptime alerts (launch checklist item 8, docs/hosting.md):** the owner, 2026-12-02: "I think we can wait on this."
+  Offer again later (no date set). (Item 7, Stripe's website address, was done 2026-11-22.)
 - **SEO** (notes/seo-plan.md; done 2026-11-28: bill addresses serve the tracker with the bill's text, bill sitemaps,
   Legislation markup, issue-page openings, legislator h1s, preview titles). Left: her Search Console export
   (Performance: queries and pages), measure in a month; links from groups and the press; statebilltracker.com 301.
