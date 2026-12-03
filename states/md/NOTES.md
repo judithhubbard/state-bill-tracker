@@ -171,3 +171,23 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   three then (states/md/ballot_results.json, keys "2026:HB604", "2026:SB933", "2026:HB2100"). The 2024 ballot's
   Question 1 (reproductive freedom) came from the 2023 session, which the site doesn't show.
 **Hearing video (2026-12-03; notes/hearing-video-survey.md):** the hearing schedule's "Stream Recording" link per meeting (agendas entries' "live"; past meetings' into videos_<year>.json) and the room.
+
+- **Fiscal notes (2026-12-03):** states/md/fiscal.py links each bill's Fiscal and Policy Note from the Department of
+  Legislative Services, https://mgaleg.maryland.gov/<year>RS/fnotes/bil_000<last digit>/hb0484.pdf (no robots.txt: 404).
+  The bill list has no flag for a note, so fetch.py (before the roll calls; 6 minutes a run, 2 s apart, this year's bills
+  first; MD_FISCAL_MINUTES) asks for each HB and SB's note on GitHub and keeps data/md/fiscalnotes_<year>.json (status,
+  Last-Modified, the note's version line, its "State Effect:" paragraph, the bill's BillVersion when read); only notes
+  read are linked. **Revised notes:** DLS rewrites a note at the same address ("First Reader", "Third Reader - Revised",
+  "Enrolled - Revised"), so a note is asked for again with If-Modified-Since (304 when unchanged) when the bill list's
+  BillVersion moves on (F, T, E) and 3, 10 and 30 days after; a bill with no note yet (404) every 2 days January to May,
+  weekly otherwise; once a session's year is over (from July) each note is read once (a missing one up to 3 times, 30
+  days apart). Headline from the Fiscal Summary's State Effect paragraph only: "None." (alone, or followed only by why,
+  with no figure or hedge: "The bill affects only Calvert County.") or "The bill does not affect State finances." ->
+  "No cost to the state"; "The bill does not materially affect / is not anticipated (expected) to materially affect State
+  operations or finances", "State finances are not anticipated to be materially affected" -> "No significant cost to the
+  state"; anything else (a second sentence, "likely", a fund or agency, a figure) the link alone; no dollar lines (the
+  figures come with ranges, minimums and fiscal-year spreads). The version shows as "as introduced", "as passed by the
+  House/Senate" (Third Reader), "as passed by the General Assembly" (Enrolled). First branch run (20 minutes): 573 of
+  2026's bills asked, 552 notes (21 none), 139 headlines (25%; 98 before "None." with a reason was allowed); about 10,300
+  bills for 2023-26 take about 60 runs (5 days). Hand-checked 2026-12-03: 20 headlines against the notes themselves
+  (fetched from here), 20 right; and 20 notes of 2025 read here, 5 headlines and 15 link-only, all right.

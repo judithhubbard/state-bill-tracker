@@ -19,6 +19,7 @@ session's year is over (from July), its notes are read once and left alone.
 The headline is read from the note's Fiscal Summary, its "State Effect:" paragraph, only when that paragraph is all one
 plain statement:
   "None." / "The bill does not affect State finances."                    -> "No cost to the state"
+  ("None." followed only by why: "The bill affects only Calvert County.", "Revenues are not affected.", nothing hedged)
   "The bill does not materially affect State finances." (or "operations or finances", "is not anticipated/expected to
   materially affect ...", "State finances are not anticipated to be materially affected.") -> "No significant cost to the state"
 Anything more (a second sentence, "likely", a fund or agency named, a dollar figure) gets the link alone: the notes'
@@ -42,7 +43,11 @@ AGAIN = (0, 3, 10, 30)  # days after the bill's version changes that its note is
 FIN = r"State (?:operations or finances|finances or operations|finances)"
 NONE = re.compile(rf"(?:None|The bill does not affect {FIN})\.", re.I)
 MINIMAL = re.compile(rf"(?:The bill (?:is not (?:anticipated|expected) to materially affect|does not materially affect) {FIN}|"
-                     r"State finances are not (?:anticipated|expected) to be materially affected)\.", re.I)
+                     r"State (?:finances|operations and finances) are not (?:(?:anticipated|expected) to be )?materially affected)\.", re.I)
+# "None." then only a word on why ("The bill affects only Calvert County.", "MSDE can meet the bill's reporting requirements
+# using existing resources. Revenues are not affected."): no figure, no hedge, no change in spending or revenue.
+NONE_THEN = re.compile(r"None\.\s+(?![^.]*\d)(?!.*\b(?:could|may|might|potential|potentially|likely|increase|decrease|"
+                       r"indeterminate|minimal|minimally|significant|cost|costs|special fund|federal)\b).*", re.I)
 
 
 def url(year, bill):
@@ -66,7 +71,7 @@ def read(text):
 
 def headline(se):
     se = (se or "").strip()
-    if NONE.fullmatch(se):
+    if NONE.fullmatch(se) or NONE_THEN.fullmatch(se):
         return F.line("none")
     if MINIMAL.fullmatch(se):
         return F.line("minimal")
