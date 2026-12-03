@@ -1,0 +1,143 @@
+{
+ "_about": "Winners of Oklahoma's 24 even-numbered Senate seats and District 17's unexpired term, 2026 (states/ok/elected.py): Wikipedia's 2026 Oklahoma Senate election tables and NonDoc's results stories (November 4; the June 17 primary and August 25 runoff for seats decided there), which agree on every seat; Oklahoma Voice for the Senate's 40-8 split. The other odd-numbered seats weren't up.",
+ "sources": [
+  "https://en.wikipedia.org/wiki/2026_Oklahoma_Senate_election",
+  "https://nondoc.com/2026/11/04/oklahoma-legislative-results-5-house-republicans-ousted-danny-williams-survives/",
+  "https://nondoc.com/2026/06/17/legislature-elections-swamp-7-sweep-hardline-challengers-some-incumbents-win-outright/",
+  "https://nondoc.com/2026/08/25/oklahoma-senate-runoffs-freedom-caucus-cofounder-prieto-ousted-incumbent-stewart-loses-seat/",
+  "https://oklahomavoice.com/2026/11/11/oklahoma-lawmakers-to-be-sworn-in-next-week/",
+  "https://oklahomavoice.com/2026/11/16/newly-elected-oklahoma-senators-take-oath-of-office-ahead-of-start-of-senate-term/"
+ ],
+ "read": "2026-12-02",
+ "split": {
+  "Republican": 40,
+  "Democratic": 8
+ },
+ "seats": {
+  "S:2": {
+   "name": "Ally Seifried",
+   "party": "Republican",
+   "news": "https://nondoc.com/2026/11/04/oklahoma-legislative-results-5-house-republicans-ousted-danny-williams-survives/"
+  },
+  "S:4": {
+   "name": "Tom Woods",
+   "party": "Republican",
+   "news": "https://nondoc.com/2026/11/04/oklahoma-legislative-results-5-house-republicans-ousted-danny-williams-survives/"
+  },
+  "S:6": {
+   "name": "David Bullard",
+   "party": "Republican",
+   "news": "https://nondoc.com/2026/11/04/oklahoma-legislative-results-5-house-republicans-ousted-danny-williams-survives/"
+  },
+  "S:8": {
+   "name": "Bryan Logan",
+   "party": "Republican",
+   "news": "https://nondoc.com/2026/11/04/oklahoma-legislative-results-5-house-republicans-ousted-danny-williams-survives/"
+  },
+  "S:10": {
+   "name": "Bill Coleman",
+   "party": "Republican",
+   "news": "https://nondoc.com/2026/11/04/oklahoma-legislative-results-5-house-republicans-ousted-danny-williams-survives/"
+  },
+  "S:12": {
+   "name": "Todd Gollihare",
+   "party": "Republican",
+   "news": "https://nondoc.com/2026/11/04/oklahoma-legislative-results-5-house-republicans-ousted-danny-williams-survives/"
+  },
+  "S:14": {
+   "name": "Jerry Alvord",
+   "party": "Republican",
+   "news": "https://nondoc.com/2026/06/17/legislature-elections-swamp-7-sweep-hardline-challengers-some-incumbents-win-outright/"
+  },
+  "S:16": {
+   "name": "Mary B. Boren",
+   "party": "Democratic",
+   "news": "https://nondoc.com/2026/06/17/legislature-elections-swamp-7-sweep-hardline-challengers-some-incumbents-win-outright/"
+  },
+  "S:17": {
+   "name": "Justin Wood",
+   "party": "Republican",
+   "news": "https://nondoc.com/2026/11/04/oklahoma-legislative-results-5-house-republicans-ousted-danny-williams-survives/"
+  },
+  "S:18": {
+   "name": "Tyler Herring",
+   "party": "Republican",
+   "news": "https://nondoc.com/2026/11/04/oklahoma-legislative-results-5-house-republicans-ousted-danny-williams-survives/"
+  },
+  "S:20": {
+   "name": "Chuck Hall",
+   "party": "Republican",
+   "news": "https://nondoc.com/2026/06/17/legislature-elections-swamp-7-sweep-hardline-challengers-some-incumbents-win-outright/"
+  },
+  "S:22": {
+   "name": "Kristen Thompson",
+   "party": "Republican",
+   "news": "https://nondoc.com/2026/11/04/oklahoma-legislative-results-5-house-republicans-ousted-danny-williams-survives/"
+  },
+  "S:24": {
+   "name": "Jon Painter",
+   "party": "Republican",
+   "news": "https://nondoc.com/2026/11/04/oklahoma-legislative-results-5-house-republicans-ousted-danny-williams-survives/"
+  },
+  "S:26": {
+   "name": "Jessica Winegeart",
+   "party": "Republican",
+   "news": "https://nondoc.com/2026/08/25/oklahoma-senate-runoffs-freedom-caucus-cofounder-prieto-ousted-incumbent-stewart-loses-seat/"
+  },
+  "S:28": {
+   "name": "Grant Green",
+   "party": "Republican",
+   "news": "https://nondoc.com/2026/11/04/oklahoma-legislative-results-5-house-republicans-ousted-danny-williams-survives/"
+  },
+  "S:30": {
+   "name": "Julia Kirt",
+   "party": "Democratic",
+   "news": "https://nondoc.com/2026/06/17/legislature-elections-swamp-7-sweep-hardline-challengers-some-incumbents-win-outright/"
+  },
+  "S:32": {
+   "name": "Curtis Erwin",
+   "party": "Republican",
+   "news": "https://oklahomavoice.com/2026/11/11/oklahoma-lawmakers-to-be-sworn-in-next-week/"
+  },
+  "S:34": {
+   "name": "Aaron Forst",
+   "party": "Republican",
+   "news": "https://nondoc.com/2026/11/04/oklahoma-legislative-results-5-house-republicans-ousted-danny-williams-survives/"
+  },
+  "S:36": {
+   "name": "John Haste",
+   "party": "Republican",
+   "news": "https://nondoc.com/2026/11/04/oklahoma-legislative-results-5-house-republicans-ousted-danny-williams-survives/"
+  },
+  "S:38": {
+   "name": "Rick Vernon",
+   "party": "Republican",
+   "news": "https://nondoc.com/2026/06/17/legislature-elections-swamp-7-sweep-hardline-challengers-some-incumbents-win-outright/"
+  },
+  "S:40": {
+   "name": "Carri Hicks",
+   "party": "Democratic",
+   "news": "https://nondoc.com/2026/06/17/legislature-elections-swamp-7-sweep-hardline-challengers-some-incumbents-win-outright/"
+  },
+  "S:42": {
+   "name": "Brenda Stanley",
+   "party": "Republican",
+   "news": "https://nondoc.com/2026/11/04/oklahoma-legislative-results-5-house-republicans-ousted-danny-williams-survives/"
+  },
+  "S:44": {
+   "name": "Michael Brooks-Jimenez",
+   "party": "Democratic",
+   "news": "https://nondoc.com/2026/06/17/legislature-elections-swamp-7-sweep-hardline-challengers-some-incumbents-win-outright/"
+  },
+  "S:46": {
+   "name": "Mark Mann",
+   "party": "Democratic",
+   "news": "https://nondoc.com/2026/06/17/legislature-elections-swamp-7-sweep-hardline-challengers-some-incumbents-win-outright/"
+  },
+  "S:48": {
+   "name": "Nikki Nice",
+   "party": "Democratic",
+   "news": "https://nondoc.com/2026/06/17/legislature-elections-swamp-7-sweep-hardline-challengers-some-incumbents-win-outright/"
+  }
+ }
+}
