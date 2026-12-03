@@ -5374,7 +5374,9 @@ function nextHead(b, now) {
   // (The meeting's date only when it's this committee's: "Senate Transportation" for the Transportation Committee.)
   const m = nextAgenda(b), name = now.v?.committee ? commWord(commPlain(now.v.committee)) : "a committee vote";
   const meet = m && now.v?.committee && commKey(m.committee.replace(/^(?:Senate|House|Assembly)\s+/i, "").replace(/ Committee$/i, "")) === commKey(commPlain(now.v.committee)) ? m : null;
-  return `Next: ${now.v?.committee ? `${UNI ? "the " : `${HOUSE[now.h]} `}${esc(name)}` : name}${meet ? ` · ${fmtMeet(meet.when)}` : ""}`;
+  // (A committee whose own name starts with its house, Massachusetts's "House Ways and Means", isn't "House House ...".)
+  const own = now.v?.committee && new RegExp(`^${HOUSE[now.h]}\\b`, "i").test(name);
+  return `Next: ${now.v?.committee ? `${UNI ? "the " : own ? "" : `${HOUSE[now.h]} `}${esc(name)}` : name}${meet ? ` · ${fmtMeet(meet.when)}` : ""}`;
 }
 // bare: the steps and the "Next:" block only, without "Your side" and the people to write to (a watchlist card draws
 // its own: 2026-11-28, the clutter audit found cards without the panel's "Next:" line).
