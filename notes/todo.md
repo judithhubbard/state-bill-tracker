@@ -12,8 +12,8 @@ Each item says what's left, who it waits on, and when to look again. Detail live
 - Seating the legislators elected in November in Idaho, Hawaii, Maine, Oklahoma, Tennessee and Alabama (the table is in
   notes/sessions-2027.md). Where they stood: Idaho's /house/membership/ and /senate/membership/ answer 404 on GitHub;
   Hawaii's 34th Legislature is in the PAR's 2027 directory (lrb.hawaii.gov: names, emails, phones; no districts or
-  parties) while Open States' people file is old; Maine (sworn in Dec 2), Oklahoma (Nov 18), Tennessee (Nov 3): Open
-  States and LegiScan still list the outgoing members (Tennessee's sites robots-barred, oksenate.gov a challenge);
+  parties) while Open States' people file is old; Maine (sworn in Dec 2), Oklahoma (Nov 18): Open
+  States and LegiScan still list the outgoing members (oksenate.gov a challenge; Tennessee seated from the results);
   Alabama's member list is the same alaleg.gov API as its bills (waits on the access request, below).
 - "What changed in this version" for New York (notes/version-diffs.md; tools/version_diff.py): the owner asked for a
   plain list of changes first, a "Changes marked" / "Clean" switch, everything since introduction first with each
@@ -46,8 +46,11 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   - Hawaii: Brenton Awa (S:23) shows as Republican (he left the party Nov 6; no official list read gives party).
   - Oklahoma's Senate: still Open States' (oksenate.gov firewall, results.okelections.us 403): check weekly whether
     Open States has switched, or ask the Senate or the Election Board for access.
-  - Tennessee (Nov 3): still the outgoing members, no allowed source (capitol.tn.gov robots-barred; sos.tn.gov and
-    elections.tn.gov 403 even for robots.txt): ask the owner (an access request, or wait for Open States/LegiScan 2027).
+  - Tennessee (Nov 3): seated 2026-12-02 from the November results read once by hand (states/tn/elected.py:
+    Wikipedia and Tennessee Firefly, Shelby County's write-in report for House 93; 27-6 / 69-30). The 22 new members
+    have no email, phone or page until Open States or LegiScan's 2027 people list them (contacts.py switches back by
+    itself, `stale()`). Check the live party line and a new member's page after the next run. Senate leader: McNally
+    left the Senate on Nov 3 (LEADERS still names him; Jack Johnson from Jan 12, LEADERS_NEXT).
   - Alabama: new members have no email or phone until the alaleg.gov access request is answered.
   - West Virginia and New Hampshire switch by themselves when their rosters / legislators file list the new members
     (WV read daily now); California on December 7 when the houses' sites do: confirm each.
