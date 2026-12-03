@@ -1,0 +1,44 @@
+{
+ "2018:SCR110": {
+  "election": "2019-11-05",
+  "result": "approved",
+  "yes": 75.96,
+  "source": "https://www.nj.gov/state/elections/assets/pdf/election-results/2019/2019-official-general-results-public-question.pdf",
+  "note": "Public Question 1 (2019), veterans' benefits for residents of continuing care retirement communities: yes 918,077, no 290,529 (the Division of Elections' official list); entered 2026-12-03"
+ },
+ "2018:ACR253": {
+  "election": "2020-11-03",
+  "result": "approved",
+  "yes": 76.48,
+  "source": "https://www.nj.gov/state/elections/assets/pdf/election-results/2020/2020-official-general-results-public-question-2.pdf",
+  "note": "Public Question 2 (2020), the veterans' property tax deduction and exemption for peacetime veterans: yes 3,064,810, no 942,612 (the Division of Elections' official list); entered 2026-12-03"
+ },
+ "2018:SCR183": {
+  "election": "2020-11-03",
+  "result": "approved",
+  "yes": 67.08,
+  "source": "https://www.nj.gov/state/elections/assets/pdf/election-results/2020/2020-official-general-results-public-question-1.pdf",
+  "note": "Public Question 1 (2020), legalizing cannabis for adults 21 and older: yes 2,737,746, no 1,343,637 (the Division of Elections' official list); entered 2026-12-03"
+ },
+ "2020:ACR188": {
+  "election": "2020-11-03",
+  "result": "approved",
+  "yes": 57.79,
+  "source": "https://www.nj.gov/state/elections/assets/pdf/election-results/2020/2020-official-general-results-public-question-3.pdf",
+  "note": "Public Question 3 (2020), changing the legislative redistricting schedule if census data is delayed: yes 2,225,136, no 1,625,382 (the Division of Elections' official list); entered 2026-12-03"
+ },
+ "2020:SCR133": {
+  "election": "2021-11-02",
+  "result": "rejected",
+  "yes": 42.99,
+  "source": "https://www.nj.gov/state/elections/assets/pdf/election-results/2021/2021-official-general-results-public-question-1.pdf",
+  "note": "Public Question 1 (2021), wagering on all college sports events held in New Jersey or involving its colleges: yes 909,467, no 1,206,011 (the Division of Elections' official list); entered 2026-12-03"
+ },
+ "2020:SCR91": {
+  "election": "2021-11-02",
+  "result": "approved",
+  "yes": 64.12,
+  "source": "https://www.nj.gov/state/elections/assets/pdf/election-results/2021/2021-official-general-results-public-question-2.pdf",
+  "note": "Public Question 2 (2021), letting organizations that run games of chance use the proceeds for their own support: yes 1,335,543, no 747,499 (the Division of Elections' official list); entered 2026-12-03"
+ }
+}

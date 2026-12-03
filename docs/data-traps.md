@@ -401,3 +401,11 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   test/data_check.py FAILs on an added section of a bill not yet law shown with a heading, and LOOKs at how many reuse a
   number, how many law codes read whole (FAIL under 80%) and how many amended sections have a heading (FAIL under 95%
   once the headings are downloaded).
+
+- **An amendment the Governor signs (Maryland, 2026-12-03).** A constitutional amendment that also changes statutes is
+  signed like a law, its status "Approved by the Governor, assigned a chapter number, enactment subject to constitutional
+  referendum": HB 604 / SB 28 (state employees' arbitration) and HB 2100 (election districts) of 2026, Questions 1 and 3
+  of November 2026, read as laws because states/md/convert.py took any signed bill for a law. Rule: a ConstitutionalAmendment
+  bill whose status says "subject to constitutional referendum" goes to the voters (stage 3, "const"). The converter's
+  `source_checks()` (run by test/data_check.py) FAILs on a chaptered amendment shown otherwise. Other states' sources
+  carry no such flag; where an amendment is a bill (Pennsylvania, Maryland) the converter decides it.

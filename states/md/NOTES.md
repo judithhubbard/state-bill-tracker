@@ -156,3 +156,17 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   repealing a certain (duplicate) proposed Constitutional amendment", whose statutes name the Acts of the amendment's year and
   whose title is the amendment's marks that amendment `offBallot` ("Withdrawn by the Legislature (March 2026, by SB933 of
   2026)"). HB 2101 of 2026, which withdrew a duplicate collective-bargaining amendment, names a title no 2026 amendment has.
+
+- **Voters' results, November 2026 (2026-12-03):** three amendments went to the November 3, 2026 ballot (the State
+  Board of Elections' 2026 ballot questions page): Question 1, the Arbitration Reform for State Employees Act of 2026
+  (HB 604, Chapter 155; its twin SB 28, Chapter 156, was withdrawn as a duplicate by HB 2101, Chapter 882), Question 2,
+  temporary appointments to the Commission on Judicial Disabilities (SB 933, Chapter 878), and Question 3, election
+  districts (HB 2100, Chapter 881, from the August 2026 special session). HB 604 / SB 28 and HB 2100 change statutes
+  too, so the Governor signed them ("Approved by the Governor, assigned a chapter number, enactment subject to
+  constitutional referendum"), and convert.py read them as laws; since 2026-12-03 a ConstitutionalAmendment bill whose
+  status says "subject to constitutional referendum" is an amendment going to the voters (stage 3, "const"), and
+  `source_checks()` FAILs on an amendment with a chapter shown otherwise. No result entered yet: on 2026-12-03 the
+  Board's results pages still read "Unofficial" (Question 1: 1,608,115 for, 500,180 against). The State Board of
+  Canvassers certifies within 35 days of the election (about December 8, 2026; 2022's was December 7): enter the
+  three then (states/md/ballot_results.json, keys "2026:HB604", "2026:SB933", "2026:HB2100"). The 2024 ballot's
+  Question 1 (reproductive freedom) came from the 2023 session, which the site doesn't show.
