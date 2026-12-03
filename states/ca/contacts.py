@@ -7,7 +7,12 @@ data/ca/contacts_<session>.json in the shape build_data.py reads (as states/va/c
 - Assembly: the member list (the Assembly's member-data API: name, district, party), each member's page (phones,
   website, contact form) and committees (the same API), and the leadership page.
 Each member is tied to the name the Legislature's database uses for them (LEGISLATOR_TBL, by district), so bills
-and votes find their seat. Seat ids are "S:21" and "A:30". Usage: python3 states/ca/contacts.py [session]
+and votes find their seat. Seat ids are "S:21" and "A:30".
+A Legislature elected in November takes office the first Monday of December (2027-28's on December 7, 2026): once the
+results are in (elected_<year>.json, states/ca/elected.py), main() writes the next session's file (contacts_2027.json)
+instead, so the last session's file keeps the members who sponsored and voted on its bills: from the houses' sites
+when they list the new members, else from the results and the holdover senators (sitting()) from that day on.
+Usage: python3 states/ca/contacts.py [session]
 """
 import html, json, os, re, subprocess, sys, time
 from datetime import datetime
@@ -192,7 +197,7 @@ def build(session):
         p["dataName"] = names.get(sid)
     # The committees the bills name (LOCATION_CODE_TBL) should match the sites' names.
     known = {committee_key(n) for h, n in committees(session).values()}
-    for c in list(s_comms) + list(a_comms):
+    for c in list(s_comms) + list(a_comms) if known else ():  # (a session with no tables yet: nothing to compare)
         if c not in known:
             print(f"  committee not in the bill data: {(s_comms.get(c) or a_comms.get(c))['name']}", file=sys.stderr)
     return {
@@ -204,8 +209,130 @@ def build(session):
     }
 
 
+ELECTED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "elected_{}.json")
+FROM_RESULTS = "the November 2026 results (Wikipedia and a client alert; states/ca/elected.py) and the holdover senators"
+
+
+def elected(session):
+    """The winners of the November election before a session (states/ca/elected.py writes elected_2026.json for
+    2027-28), {} when there's no file."""
+    try:
+        return json.load(open(ELECTED.format(session - 1), encoding="utf-8"))["seats"]
+    except (OSError, ValueError, KeyError):
+        return {}
+
+
+def listed():
+    """{seat: name} on the two houses' member lists now (two pages: the senators page and the Assembly's list)."""
+    names = {}
+    for card in re.split(r'<div class="page-members__member"', get(f"{SENATE}/senators"))[1:]:
+        d = re.search(r'data-district="(\d+)"', card)
+        name = re.search(r'<h3 class="member__name"[^>]*>([^<]+)</h3>', card)
+        if d and name and "Vacant" not in name.group(1):
+            names[f"S:{int(d.group(1))}"] = html.unescape(name.group(1)).strip()
+    for card in re.split(r'<li class="members-list__member"', get(API))[1:]:
+        name = re.search(r'data-name="([^"]+)"', card)
+        d = re.search(r'data-district="(\d+)"', card)
+        if name and d and "Vacant" not in name.group(1):
+            names[f"A:{int(d.group(1))}"] = flip(html.unescape(name.group(1)))
+    return names
+
+
+def stale(session, names):
+    """Whether either house's list still lacks the members elected for the session: fewer than 9 in 10 of that house's
+    elected seats held by someone of the same name."""
+    from states import seated
+    results = elected(session)
+    for h in ("A", "S"):
+        up = [sid for sid in results if sid[0] == h]
+        same = sum(1 for sid in up if seated.same_person(names.get(sid, ""), results[sid]["name"]))
+        if same < 0.9 * len(up):
+            return True
+    return False
+
+
+def last_people(session):
+    from states import seated
+    return seated.load_people(os.path.join(P.DATA, f"contacts_{session - 2}.json"))
+
+
+def tie_names(people, session, before):
+    """dataName for a session's file: the session's own tables (LEGISLATOR_TBL) once it has them, else the last file's
+    for the same person (a member who moved house too: Connolly, Soria, Valencia in 2026); None for a new member until
+    the tables name them."""
+    from states import seated
+    names = data_names(session)
+    by_key = {p.get("key"): p for p in before.values()}
+    for sid, p in people.items():
+        old = before.get(sid) if seated.same_person((before.get(sid) or {}).get("name", ""), p["name"]) else None
+        old = old or by_key.get(p.get("key")) or {}
+        p["dataName"] = names.get(sid) if names else old.get("dataName")
+
+
+def sitting(session):
+    """The members elected in November, in office from the first Monday of December (balance.py's TAKE_OFFICE_EARLY),
+    while the houses' sites still list the last Legislature's: elected_<year>.json's winners and the senators whose
+    seats weren't up (the odd-numbered seats in 2026) from the last contacts file. Returning members keep that file's
+    name, dataName, phones, offices and post (seated.merge()); new members have a name, seat and party only."""
+    from states import seated
+    before = last_people(session)
+    results = elected(session)
+    seats = {}
+    for sid, r in results.items():
+        old = before.get(sid) or {}
+        seats[sid] = {"name": r["name"], "party": r["party"],
+                      "position": old.get("position") if seated.same_person(old.get("name", ""), r["name"]) else None}
+    for sid, p in before.items():
+        if sid[0] == "S" and sid not in seats:  # the holdover senators
+            seats[sid] = {"name": p["name"], "party": p.get("party"), "position": p.get("position")}
+    if len(seats) < 115:
+        raise SystemExit(f"{session}: only {len(seats)} members from the election results; kept the last contacts")
+    people = seated.merge(seats, before)
+    for sid, p in people.items():
+        # Each seat's id and contact form go with the seat (a new member's form reaches their office); a member who
+        # moved house (an Assemblymember elected to the Senate) keeps nothing of the old office's.
+        seat = f"{'SD' if sid[0] == 'S' else 'AD'}{int(sid[2:]):02d}"
+        if p.get("id") and p["id"] != seat:
+            p.update(phone=None, phones=[], url=None, office=None, image=None)
+        p["id"], p["form"] = seat, FORM.format(seat)
+    tie_names(people, session, before)
+    leaders = {}
+    for sid, p in people.items():
+        if p.get("position") in ("Assembly Speaker", "Senate President pro Tempore"):
+            leaders[sid[0]] = {"name": p["name"], "role": p["position"]}
+    return seated.write(os.path.join(P.DATA, f"contacts_{session}.json"), session, people, P.TIMEZONE, leaders,
+                        FROM_RESULTS)
+
+
 def main(session):
-    out = build(session)
+    nxt = session + 2
+    if elected(nxt):
+        # A Legislature elected in November: its own file from the day the sites list it, or from the day it takes
+        # office (from the results while the sites still list the outgoing members); the last session's file keeps
+        # who sponsored and voted on its bills.
+        import balance
+        today = datetime.now(ZoneInfo(P.TIMEZONE)).date()
+        names = listed()
+        if not stale(nxt, names):
+            out = build(nxt)
+            tie_names(out["people"], nxt, last_people(nxt))
+            session = nxt
+        elif balance.in_office_from("ca", nxt) <= today:
+            path = os.path.join(P.DATA, f"contacts_{nxt}.json")
+            try:
+                done = json.load(open(path))
+                if done.get("source") == FROM_RESULTS and done.get("fetched", "").startswith(today.isoformat()):
+                    print(f"contacts_{nxt}.json: the houses' lists still name the outgoing members; written from the "
+                          f"results today already")
+                    return
+            except (OSError, ValueError):
+                pass
+            sitting(nxt)
+            return
+        else:
+            out = build(session)
+    else:
+        out = build(session)
     path = os.path.join(P.DATA, f"contacts_{session}.json")
     with open(path, "w") as f:
         json.dump(out, f, indent=1, ensure_ascii=False)

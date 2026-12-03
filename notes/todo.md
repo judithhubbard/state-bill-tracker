@@ -62,10 +62,15 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     have no email, phone or page until the General Court's 2027 legislators file and Members.txt list them
     (contacts.py switches back by itself, next_court()). Check the live party line and a new member's page after the
     next run.
-  - California on December 7 when the houses' sites do: confirm.
-  - states/seated.py's merge() ties a seat's newcomer to the outgoing member by last name alone (New Hampshire's
-    Cheshire 8: Christine Parshall after Lucius Parshall); NH's sitting() works around it. Checked OK, WV and TN's
-    results: every same-last-name match there is the same person (nicknames). Worth tightening merge() itself.
+  - California (Dec 7): contacts.py now writes contacts_2027.json (not 2025's) once the houses' lists name the new
+    members, and from December 7, if they still don't, from the results (states/ca/elected.py: Wikipedia and a law
+    firm's client alert, nine seats settled by later reports; 32-8 / 68-12; 30 new members with a seat contact form
+    only). On Dec 7-8 check the live party line and a new member's page; on Dec 12 check A:72 (Kluwe, 924 votes) and
+    the rest against the certified Statement of Vote (sos.ca.gov) and re-run elected.py if anything differs.
+  - states/seated.py's merge() (2026-12-03): a seat's newcomer no longer inherits the outgoing member's contacts for a
+    shared last name; given names must agree (same_member(): nicknames, initials, a quoted nickname) or the email
+    must be the same. Re-run on OK, WV, NH, TN, ID, AL, HI, ME, CA: two newcomers no longer inherit (NH Cheshire 8
+    Christine Parshall, ID 1A Jane Sauter after Mark Sauter); no returning member lost contacts. NH's workaround removed.
 
 - **In progress 2026-12-03:** New York's "Laws it changes" going live (the owner: "yes"); California's December 7
   switch and seated.merge()'s same-surname fix; Wisconsin's older-years "what" run (47096425527; restarted after the

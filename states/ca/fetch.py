@@ -135,15 +135,17 @@ def main():
 def legislators():
     """The current legislators and committees, once a day (about 200 pages)."""
     from states.ca import contacts
-    path = os.path.join(P.DATA, f"contacts_{CURRENT}.json")
     today = datetime.now(ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d")
-    try:
-        fresh = json.load(open(path)).get("fetched", "").startswith(today)
-    except (OSError, ValueError):
-        fresh = False
-    if fresh:
-        print(f"contacts_{CURRENT}.json: already refreshed today")
-        return
+    # (From December of an election year contacts.main() writes the next session's file instead: contacts.py's
+    # docstring. One written from the election results isn't fresh: the next run looks again at the houses' lists.)
+    for session in (CURRENT + 2, CURRENT):
+        try:
+            done = json.load(open(os.path.join(P.DATA, f"contacts_{session}.json")))
+        except (OSError, ValueError):
+            continue
+        if done.get("fetched", "").startswith(today) and done.get("source") != contacts.FROM_RESULTS:
+            print(f"contacts_{session}.json: already refreshed today")
+            return
     try:
         contacts.main(CURRENT)
     except Exception as e:  # a site down for the day: keep yesterday's file
