@@ -35,6 +35,18 @@ const STATE = {
     const bien = `${DATA.session}-${String(DATA.session + 1).slice(2)}`;
     return b.vers.map((v) => `${link(STATE.billUrl(v.p), `${esc(v.p)}: status and history`)} · ${link(`https://lawfilesext.leg.wa.gov/biennium/${bien}/Htm/Bills/${v.p[0] === "H" ? "House" : "Senate"} ${v.p.includes("JR") ? "Joint Resolutions" : "Bills"}/${v.p.replace(/^\D+/, "")}.htm`, "text as introduced")}`).join("<br>");
   },
+  // "What changed since it was introduced" (states/wa/version_diffs.py): the versions are the Legislature's ("S" the
+  // substitute, "S2" the second, ".E" engrossed: amended on the floor, "PL" as passed by the Legislature).
+  versionUrl(n) {
+    return STATE.billUrl(n);
+  },
+  vdNames(n, v, d) {
+    const sub = (v.match(/^S(\d?)/) || [])[1];
+    const which = sub === undefined ? "" : ["Substitute", "Substitute", "Second substitute", "Third substitute", "Fourth substitute"][+sub || 0];
+    const step = /PL$/.test(v) ? "As passed by the Legislature" : /E\d?$/.test(v) ? (which ? `${which}, amended on the floor` : "Amended on the floor") : which || v;
+    return { hint: `Largely rewritten ${fmtDate(d)}`, big: `Largely rewritten (${step.toLowerCase()}), ${fmtDate(d)}`,
+      full: `Every version of ${n} on the Legislature's site`, step };
+  },
 
   // Each year's session starts the second Monday of January: 105 days in the first year, 60 in the second
   // (Washington Constitution, Art. II, sec. 12). The biennium runs until the next one starts.

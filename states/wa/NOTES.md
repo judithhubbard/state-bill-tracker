@@ -165,3 +165,16 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   (the cigarette tax's line, wrong before the sign rule, now the link alone); and the branch run's first 22 headlines
   against the words it kept (BRANCH_RUN saves each note's first-page text in the cache): 22 of 22 right. About 60% of
   notes get a headline (48 of the run's 77; 24 of the 48 sampled).
+
+- **What changed since it was introduced (2026-12-03; states/wa/version_diffs.py, version_diff.py, states/version_common.py;
+  notes/version-diffs.md section 7):** the web services' "Bills" documents list every version (1015, 1015-S, 1015-S2,
+  1015-S.E, 1015-S.PL; session laws ".SL" left out: the same words); each read once from lawfilesext (addresses with
+  their spaces escaped: unescaped, urllib fails each one after three retries), three at a time, 8 minutes a run, laws
+  first. Compared word by word (Washington marks only new law and struck current law, "((...))"). Titles compared by
+  their subject only ("Relating to ..."; the RCW list after it changes with every section). No effective-date sentence
+  means 90 days after the session ends; an emergency clause, right away. The bill's own house's committee reports say
+  what a substitute changed: the House's "Compared to Original Bill:" ("Compared to Substitute Bill:" is the second
+  substitute's), the Senate's "EFFECT OF CHANGES MADE BY ... COMMITTEE (First Substitute):" (older: "(Recommended
+  Substitute)"); kept as text from that heading on, so a change in the rules needs no reading. 2025-26: 1,322 bills with
+  more than their original; 21 read by hand, 20 with a report's account. The lists are kept with the texts
+  (`list`), so `--recompute` asks nothing.

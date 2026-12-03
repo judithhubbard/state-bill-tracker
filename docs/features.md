@@ -933,6 +933,28 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
     states/ca/version_diffs.py in the California download (fetch.py, after the text match, until 22 minutes into the
     run; data/ca/<session>/version_texts.json.gz and data/ca/version_diffs_<session>.json.gz in the Actions cache);
     pieces of 80 KB (`DIFF_GZ` in states/ca/profile.py, build_data.py's `diff_pieces()`), about 95 files for 2025-26.
+  - **Texas, Washington and New Jersey (2026-12-03; notes/version-diffs.md section 7, each state's NOTES.md):** chosen
+    from ten states measured (population, how often bills are amended, each version's text from an allowed source).
+    Shared code in states/version_common.py (New York's comparing and plain list with each state's effective-date
+    sentence and section names; `record()` leaves out a version with the same text as the one before; `work_out()`,
+    `for_page()`); each state's reader in its version_diff.py, its fetching in its version_diffs.py (run by fetch.py,
+    a time budget a run, each file read once; texts and records in the state's Actions cache). The legislature's own
+    account of an amendment leads that amendment's list and the whole history's (`memo`/`mf` in a step, `memos` when
+    several have one; tracker.html's `vdMemos()`): Texas's House committee bill analysis of a substitute ("Comparison of
+    introduced and substitute", "From the House committee's bill analysis ..."), Washington's bill reports ("Compared
+    to Original Bill:", the Senate's "Effect of changes made by ... (First Substitute):"), New Jersey's committee and
+    floor statements ("Committee amendments:", "From the Assembly Health Committee's statement."). Versions named by
+    each profile's `vdNames()`: Texas "House committee version", "As the House passed it", "Final version"; Washington
+    "Substitute", "Second substitute, amended on the floor", "As passed by the Legislature"; New Jersey "Amended in an
+    Assembly committee", "Amended on the Senate floor", "Senate committee substitute" (record codes "R2.SF", "U1.S").
+    "Full text" links go to each bill's page on the Legislature's site. Pieces of 80 KB. Texas and Washington from
+    2025, New Jersey from 2024 (its current and last session's pages). After the coordinator's review (2026-12-03,
+    every state): the bill's own marks against current law ("[words it deletes]") are muted in "Changes marked" and
+    left out of "Clean" (`vdLaw()`, `.vd-law`); a passage longer than about 90 words shows about eight lines and "Show
+    more" (`vdCut()`; it replaced the 60-word clip); the amending clause a section's line already names ("RCW
+    49.12.390 and 2017 c 303 s 3 are each amended to read as follows:") is left out of the passages (version_common's
+    `trim()`); a section that amends existing law, added to or taken out of the bill, says "amends RCW 39.04.350" /
+    "it amended ..." (`amending()`); a number whose only change is its paragraph's label isn't a line.
 - **Laws it changes (New York, 2026-12-03, the owner; notes/statute-links.md):** a fold under "What changed", "Laws it
   changes · Insurance Law and 2 other laws" (or "· Education Law § 7209", "· Tax Law, 3 sections"). Inside: the sections
   grouped under each law, one line each, the number linked to the Senate's page for it

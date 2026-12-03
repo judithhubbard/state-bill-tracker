@@ -104,6 +104,14 @@ def main():
     texts.main(CURRENT)
     # Past sessions' too, once each, for at most 15 minutes a run (texts.backfill()).
     texts.backfill([s for s in range(FIRST, CURRENT, 2)], 15)
+    # What each amendment changed (2026-12-03; states/nj/version_diffs.py): each reprint and its statement read once,
+    # the current session and the one before (both pages show it).
+    from states.nj import version_diffs
+    for session in (CURRENT, CURRENT - 2):
+        try:
+            version_diffs.run(session, minutes=6 if session == CURRENT else 4)
+        except Exception as e:  # noqa: BLE001  (never holds the run back)
+            print(f"version diffs {session}: failed ({type(e).__name__}: {e})")
     # Which committee meetings have a recording, once a day (states/nj/videos.py; the bills' "Video" links).
     from states.nj import videos
     try:
