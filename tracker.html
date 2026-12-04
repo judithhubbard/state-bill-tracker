@@ -1370,6 +1370,7 @@ details.pfold > .pfb { padding: 0 0 10px; }
 .pg.stale { border-left-color: var(--rule); padding-top: 6px; }
 .pg.stale .pg-h { color: var(--ink-2); }
 .pnote { font-size: 12.5px; color: var(--ink-2); margin: 0 0 8px; line-height: 1.35; }
+#pipeH .psess { font-weight: 400; color: var(--ink-2); text-transform: none; letter-spacing: 0; }
 .pnote .ftag { display: inline-block; padding: 1px 7px; border-radius: 9px; background: var(--chip); color: var(--ink-2); font-weight: 600; font-size: 12px; cursor: help; }
 .pg.stale .pg-h span:not(.tip):not(.pga) { display: block; font-weight: 400; font-size: 11.5px; }
 .pg.stale .srow:not([aria-pressed="true"]) { color: var(--ink-2); }
@@ -1602,7 +1603,7 @@ html.embed #notice { display: none !important; }
           <label class="inline hidebox"><input type="checkbox" id="nearby"> <span>Hide bills about <span class="term" role="button" tabindex="0" data-tip="Hides bills only about other counties, bills for one named person or group (such as a pension or a tax exemption), and road and bridge namings. Statewide bills and bills about your county stay." aria-description="Hides bills only about other counties, bills for one named person or group (such as a pension or a tax exemption), and road and bridge namings. Statewide bills and bills about your county stay.">other places</span> <span class="hc" id="nearbyN"></span></span></label>
         </div>
         <div class="group">
-          <div class="group-h">Where it is now</div>
+          <div class="group-h" id="pipeH">Where it is now</div>
           <div id="pipeline" role="group" aria-label="Filter by where bills are now"></div>
         </div>
         <div class="group issuefield" id="issueField" hidden>
@@ -2534,6 +2535,9 @@ function renderPipeline() {
   // elsewhere on the page (the notice counts every bill).
   const by = activeFilters().filter(([k]) => k !== "stage" && k !== "one" && !(PRESET?.who && k === "who") && !(state.amend === "1" && (k === "amend" || k === "astep")));
   const note = !by.length ? "" : `<p class="pnote"><span class="ftag" title="${by.length === 1 && by[0][0] === "nearby" ? `Counting only ${esc(by[0][3])}.` : "Counting only the bills your filters show."}">Filtered</span></p>`;
+  // The heading says which session the counts are (2026-12-04, the owner): "Where it is now · 2025–26 session".
+  const ph = $("pipeH");
+  if (ph) ph.innerHTML = `Where it is now <span class="psess">· ${esc(span(DATA.session))} session</span>`;
   // Only amendments: their own steps (renderAmendSteps()).
   if (state.amend === "1" && BILLS.some((b) => isAmendment(b))) return renderAmendSteps(note);
   // Prefiled bills, before the session opens: only the stages some bills are at.
