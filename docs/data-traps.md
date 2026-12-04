@@ -513,3 +513,12 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   day of floor action (states/ne/NOTES.md). The data check FAILs when over a tenth of a state's bills with videos have
   hearings in four or more committees of one house (Nebraska's old lists: 64 of 300; Alaska's and Nevada's bills see
   three across two houses).
+- **Titles written in capitals (2026-12-04).** Some sources and years write titles in capitals (Illinois's short titles
+  before 2021, Arkansas's before 2023, South Carolina's 2017 light titles and 2019-21 summaries, Mississippi's long
+  titles with one lower-case "and"): the build shows them in sentence case (states/allcaps.py, docs/features.md). The
+  data check runs each session's titles through the same Fixer and FAILs when one would still be shown in capitals; the
+  original is kept as `titleCaps`. Known and left for now (2026-12-04): names with no mixed-case source anywhere stay in
+  lower case: Rhode Island's "roger williams medical center", "our lady of fatima", "claiborne pell elementary school";
+  Arkansas's "aspire scholarship program", "compact of free association islands"; South Carolina's "supplemental
+  nutrition assistance program"; partial names from another bill's phrase ("the alcoholic beverage Control Board",
+  "an all Terrain Vehicle").
