@@ -365,10 +365,17 @@ ul.bills a:not([href]) { color: var(--ink); text-decoration: none; }
    pointing at states moves nothing. */
 /* The issue pages' map is small (2026-12-04, the owner: "a mini-map"): about a third of the old size, beside the counts,
    the sponsors' bar and the notes, so the bills start on the first screen. */
-@media (min-width: 700px) {
-  .mapwrap { grid-template-columns: 330px minmax(0, 1fr); align-items: start; }
-  .panel { max-height: 300px; }
-}
+/* Under the mini-map, one line of counts at the body's size: no card, no sponsors' bar (2026-12-04, the owner: "really
+   big", "doesn't help much"; the party menu is in the bar); beside the map on a wide screen. Pointing at a tile names its state in the tile's tip; a
+   click sets the State choice, and that state's bills by year show here instead. */
+.mapwrap { grid-template-columns: minmax(0, 330px); gap: 6px 24px; align-items: start; }
+@media (min-width: 700px) { .mapwrap { grid-template-columns: 330px minmax(0, 420px); } }
+.mapwrap .panel { background: none; border: 0; border-radius: 0; padding: 0; max-height: none; height: auto; contain: none; overflow: visible; }
+.mapwrap .panel #lede { font-size: 15px; margin: 0; color: var(--ink); }
+.mapwrap .panel #pall, .mapwrap .panel .note, .mapwrap #pstate { display: none !important; }
+.mapwrap .panel > #pdefault[hidden] { display: flex !important; }
+.mapwrap .vone h3 { font: 600 15px/1.3 var(--body); color: var(--ink); }
+.mapwrap .vone p { font-size: 14px; }
 .mapwrap .tiles { gap: 2px; }
 .mapwrap .tiles a, .mapwrap .tiles span.off { font-size: 10px; border-radius: 3px; padding-top: 0; justify-content: center; }
 .mapwrap .tiles .lawn { min-width: 0; width: 5px; height: 5px; padding: 0; font-size: 0; bottom: 8%; box-shadow: 0 0 0 1px var(--sheet); }
@@ -1700,7 +1707,7 @@ pst.addEventListener("click", (e) => {{
   pst.querySelector(`button.star[data-k="${{CSS.escape(b.dataset.k)}}"]`)?.focus();
 }});
 // The year menu opens that year's page (or "All years", the issue's main page), keeping ?view=chart.
-document.getElementById("yearSel").addEventListener("change", (e) => {{ countOnce(`issue/year/${{e.target.value === "./" ? "all" : e.target.value.slice(0, 4)}}`); location.href = e.target.value + location.search; }});
+document.getElementById("yearSel").addEventListener("change", (e) => {{ countOnce(`issue/year/${{e.target.value === "./" ? "all" : e.target.value.slice(0, 4)}}`); location.href = e.target.value + location.search + (e.target.value === "./" ? "#all" : ""); }});
 document.getElementById("outcome").addEventListener("change", (e) => {{ countOnce(`issue/outcome/${{e.target.value || "all"}}`); apply(); }});
 document.getElementById("party").addEventListener("change", (e) => {{ countOnce(`issue/party filter/${{e.target.value || "all"}}`); apply(); }});
 document.getElementById("stsel").addEventListener("change", (e) => {{ countOnce("issue/state chosen"); apply(); }});
@@ -1727,7 +1734,10 @@ document.addEventListener("click", (e) => {{
 // apply() also draws the panel's party bar (and keeps the menus' choices after a reload or Back).
 // (Each menu on its default, whatever the browser kept from an earlier visit: the page's own year, every state, any.)
 for (const id of ["stsel", "outcome", "party"]) document.getElementById(id).value = "";
-{{ const ys = document.getElementById("yearSel"); ys.value = [...ys.options].find((o) => o.defaultSelected)?.value ?? ys.value; }}
+const yearBack = () => {{ const ys = document.getElementById("yearSel"); ys.value = [...ys.options].find((o) => o.defaultSelected)?.value ?? ys.value; }};
+yearBack();
+// (Back to this page from the year it opened: the menu shows this page's year again.)
+addEventListener("pageshow", (e) => {{ if (e.persisted) yearBack(); }});
 apply();
 setChart();
 </script>
