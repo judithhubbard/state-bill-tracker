@@ -666,7 +666,9 @@ def row_id(st, f, b):
 # How each issue's older bills' facts are kept (write_light()): "one" file, "split" by state, or "" (none).
 LIGHT_MODE = {}
 # Above this, one file per state (2026-12-04, the owner: Firearms' was 3.5 MB, 650 KB compressed, for one older bill).
-LIGHT_SPLIT = 300_000
+# (Raised from 300 KB the same day: splitting most issues by state added about 1,200 files and took the deployment over
+# build_site.sh's 19,500-file stop, under Cloudflare Pages' 20,000; now only the few biggest issues split.)
+LIGHT_SPLIT = 2_500_000
 
 
 def write_light(site, iid, states):
