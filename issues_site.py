@@ -155,6 +155,18 @@ h2 { font: 700 15px/1.2 var(--display); letter-spacing: .06em; text-transform: u
 h3 { font: 700 19px/1.2 var(--display); margin: 24px 0 8px; color: var(--navy); }
 p.lede { color: var(--ink-2); margin: 0 0 20px; font-size: 17px; max-width: 760px; }
 p.lede .facts { display: block; margin-top: 6px; font-size: 15px; }
+/* The issue's head (2026-12-04, the owner): the description and This session's bar on the left, a small tile map on
+   the right in every view (issueviews.js moves the map there, or under the session bar on a phone). */
+.ihead { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 28px; align-items: start; }
+@media (min-width: 700px) { .ihead { grid-template-columns: minmax(0, 1fr) 290px; } .ihead .ihr { grid-column: 2; grid-row: 1 / span 4; } }
+.ihead .ihr:empty { display: none; }
+.ihr .mapwrap, .ibar + .mapwrap { grid-template-columns: minmax(0, 1fr) !important; margin: 0 0 8px; }
+.ihr .mapwrap .tiles a, .ihr .mapwrap .tiles span.off { font-size: 9px; }
+/* No key and no law dots on the small map (the owner: a tile's tip says the numbers). */
+.ihr .mapwrap .legend, .ibar + .mapwrap .legend, .ihr .mapwrap .tiles .lawn, .ibar + .mapwrap .tiles .lawn { display: none !important; }
+.ibar + .mapwrap { max-width: 330px; margin: 10px 0 4px; }
+h1 .h1st { color: var(--ink-2); font-weight: 700; }
+h1 .h1x { font: 600 14px/1 var(--body); color: var(--navy); background: none; border: 0; padding: 0 0 0 10px; text-decoration: underline; cursor: pointer; vertical-align: middle; }
 .note { color: var(--ink-2); font-size: 14px; }
 .note abbr { text-decoration: none; cursor: help; }
 /* The issues index (2026-12-03, the owner's choice, "option 4"): each group a soft tinted tile (three across on a wide
@@ -810,6 +822,17 @@ SHORT_TOPIC = {
     'Meal debt and lunch shaming': 'Meal debt',
     'Bag and foam bans': 'Bag bans',
 }
+
+
+def current_spans(states, congress):
+    """{state: its current session's label ("2025–26", "2026")}: This session's counts say which years they cover (the
+    tip on "Current sessions", lists_pages/issueviews.js; 2026-12-04, the owner)."""
+    out = {}
+    for st, d in {**states, **(congress or {})}.items():
+        for f in d["files"]:
+            if f.get("page") == "./" and not f.get("light"):
+                out[st] = f.get("label") or str(f["session"])
+    return out
 
 
 def issue_bar(issue, year_menu, year, by, names, has_us):
@@ -1472,8 +1495,8 @@ def issue_page(issue, states, year, years, default, upcoming, congress=None, thi
     body = HEAD.format(title=e(f"{page_title} · State Bill Tracker"), desc=e(page_desc), meta=meta, css=css() + FOLLOW_CSS) + f"""
 <p class="crumbs"><a href="{up}">State Bill Tracker</a> / <a href="../">Issues</a></p>
 <div class="titlerow"><h1>{e(issue['name'])}</h1><div id="ifollow" data-issue="{iid}" data-name="{e(issue['name'])}"></div></div>
-<p class="lede">{e(DESC.get(iid, ""))} <span class="facts">{e(facts)}</span></p>
-<div id="idata" hidden data-light="{LIGHT_MODE.get(iid, "")}" data-year="{year}" data-names="{e(json.dumps({**names, **({"us": "Congress"} if congress else {})}, separators=(",", ":")))}"></div>
+<div class="ihead"><p class="lede">{e(DESC.get(iid, ""))} <span class="facts">{e(facts)}</span></p><div class="ihr" id="ihr"></div></div>
+<div id="idata" hidden data-light="{LIGHT_MODE.get(iid, "")}" data-year="{year}" data-names="{e(json.dumps({**names, **({"us": "Congress"} if congress else {})}, separators=(",", ":")))}" data-spans="{e(json.dumps(current_spans(states, congress), separators=(",", ":"), ensure_ascii=False))}"></div>
 {issue_bar(issue, year_menu, year, by, names, us_n > 0)}
 <div id="v-session" class="iview" hidden></div>
 <div id="v-laws" class="iview" hidden></div>

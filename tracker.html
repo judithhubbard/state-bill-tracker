@@ -220,6 +220,9 @@ html.solo .solofoot a { color: var(--navy); text-decoration: none; }
 html.solo .solofoot a:hover { text-decoration: underline; }
 html.embed .mast, html.embed .views, html.embed .sitefoot, html.embed #wl, html.embed #wlActions, html.embed .frameload { display: none !important; }
 html.embed .wrap { display: block; max-width: none; }
+/* An opened card's link to the legislature's own page for the bill: small, at the top right (embedCard()). */
+html.embed #wlList > .offl { float: right; margin: 8px 12px 0 12px; font-size: 13.5px; }
+html.embed #wlList > .offl a { color: var(--navy); }
 html.embed:not(.embedlist) .wcard { border: 0; border-radius: 0; box-shadow: none; background: none; padding: 2px 12px 12px; }
 /* A list's bills (#embed=2026.list..., 2026.mine): the watchlist's sections and cards, each card bounded as on the Watchlist tab. */
 html.embedlist body { padding: 10px 12px 12px; }
@@ -1367,6 +1370,7 @@ details.pfold > .pfb { padding: 0 0 10px; }
 .pg.stale { border-left-color: var(--rule); padding-top: 6px; }
 .pg.stale .pg-h { color: var(--ink-2); }
 .pnote { font-size: 12.5px; color: var(--ink-2); margin: 0 0 8px; line-height: 1.35; }
+#pipeH .psess { font-weight: 400; color: var(--ink-2); text-transform: none; letter-spacing: 0; }
 .pnote .ftag { display: inline-block; padding: 1px 7px; border-radius: 9px; background: var(--chip); color: var(--ink-2); font-weight: 600; font-size: 12px; cursor: help; }
 .pg.stale .pg-h span:not(.tip):not(.pga) { display: block; font-weight: 400; font-size: 11.5px; }
 .pg.stale .srow:not([aria-pressed="true"]) { color: var(--ink-2); }
@@ -1599,7 +1603,7 @@ html.embed #notice { display: none !important; }
           <label class="inline hidebox"><input type="checkbox" id="nearby"> <span>Hide bills about <span class="term" role="button" tabindex="0" data-tip="Hides bills only about other counties, bills for one named person or group (such as a pension or a tax exemption), and road and bridge namings. Statewide bills and bills about your county stay." aria-description="Hides bills only about other counties, bills for one named person or group (such as a pension or a tax exemption), and road and bridge namings. Statewide bills and bills about your county stay.">other places</span> <span class="hc" id="nearbyN"></span></span></label>
         </div>
         <div class="group">
-          <div class="group-h">Where it is now</div>
+          <div class="group-h" id="pipeH">Where it is now</div>
           <div id="pipeline" role="group" aria-label="Filter by where bills are now"></div>
         </div>
         <div class="group issuefield" id="issueField" hidden>
@@ -2531,6 +2535,9 @@ function renderPipeline() {
   // elsewhere on the page (the notice counts every bill).
   const by = activeFilters().filter(([k]) => k !== "stage" && k !== "one" && !(PRESET?.who && k === "who") && !(state.amend === "1" && (k === "amend" || k === "astep")));
   const note = !by.length ? "" : `<p class="pnote"><span class="ftag" title="${by.length === 1 && by[0][0] === "nearby" ? `Counting only ${esc(by[0][3])}.` : "Counting only the bills your filters show."}">Filtered</span></p>`;
+  // The heading says which session the counts are (2026-12-04, the owner): "Where it is now · 2025–26 session".
+  const ph = $("pipeH");
+  if (ph) ph.innerHTML = `Where it is now <span class="psess">· ${esc(span(DATA.session))} session</span>`;
   // Only amendments: their own steps (renderAmendSteps()).
   if (state.amend === "1" && BILLS.some((b) => isAmendment(b))) return renderAmendSteps(note);
   // Prefiled bills, before the session opens: only the stages some bills are at.
@@ -8513,7 +8520,11 @@ const ONE_CARD = () => !!EMBED && !EMBED.list && !EMBED.mine;
 // page's height sent to the list's page whenever it changes, so the frame fits.
 function embedCard(x, cardFor) {
   $("wl").innerHTML = "";
-  $("wlList").innerHTML = x ? cardFor(x) : `<p class="muted">This bill isn't in the ${span(DATA.session)} session's data.</p>`;
+  // The legislature's own page for the bill, at the card's top (2026-12-04, the owner: in an opened card it was only in
+  // "More about this bill", and the footer's link to this site's page was taken for it).
+  const off = x ? officialLinks(x.b, x.b.vers[0]).main || STATE.billUrl(x.b.nums[0]) : "";
+  const offl = off ? `<p class="offl"><a href="${esc(off)}" target="_blank" rel="noopener" data-out="bill-page">The bill on ${esc(BODY)}&rsquo;s site ↗</a></p>` : "";
+  $("wlList").innerHTML = x ? offl + cardFor(x) : `<p class="muted">This bill isn't in the ${span(DATA.session)} session's data.</p>`;
   const d = $("wlList").querySelector(".morebill");
   if (d) fillDetail(d);
   embedSize();

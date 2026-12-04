@@ -229,7 +229,11 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   from [any party]" (menus with a dotted underline, as wide as their words; the year before it in All years), and the
   topics as a line of words with counts, by their short names (`SHORT_TOPIC`; the full name is the tip). This session
   leads with one bar of its bills by outcome (became law, moving, waiting in committee, didn't pass), each part and
-  its key a link to its group (`summary()`). Without scripts the bar stays hidden
+  its key a link to its group (`summary()`).
+  The map (the owner, 2026-12-04) sits at the top right in every view (under the bar on a phone; issueviews.js moves
+  it there), shaded by the view's count with its choices: This session's bills, Laws passed's laws, All years' year
+  (`recolor()`); a tile sets the State choice, and the heading and the page's title then name the state ("Earthquakes ·
+  California", with "All states" to go back: `heading()`). One map, so no Map|Chart switch any more. Without scripts the bar stays hidden
   and All years shows. A "This bill would ..." excerpt (issues.py's `_bill_would()`: in a digest's numbered part,
   when the match is in what existing law does, the part's "This bill would" sentence naming the issue, else its first)
   leads the row as "Would ...", with "Official title: ..." under it. An opened bill is the person's own card
