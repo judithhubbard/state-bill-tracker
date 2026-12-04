@@ -9,33 +9,34 @@
 //                 looked), known: [keys "st:session:num" on the issue then], laws: [those of them that were law]}}
 // "New" is newly on the issue: a key not in `known` (a bill introduced since, a bill amended into the issue, or one a
 // state's late download brought in), not a date, so nothing is missed when a download runs late.
-// Data: /issues/<id>/recent.json (issues_site.py's write_recent()): {st: [[session, number, introduced, became law]]}, the
+// Data: /issues/<id>/recent.json (issues_site.py's write_recent()): {st: [[session, number, introduced, became law, last
+// action, stage]]}, the
 // bills of each state's current and next sessions; the rows Your bills draws come from the status pieces (onelist.js).
 const IssueFollow = (() => {
   const KEY = "abt:issuefollows";
   const read = () => { try { const o = JSON.parse(localStorage.getItem(KEY) || "{}"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } };
   const write = (o) => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} };
   const day = () => new Date().toISOString().slice(0, 10);
-  // The issue's bills in the follow's scope: [{st, session, num, key, first, law}].
+  // The issue's bills in the follow's scope: [{st, session, num, key, first, law, lawDay, last, stage}].
   function current(data, st) {
     const out = [];
     for (const [s, rows] of Object.entries(data || {})) {
       if (st && s !== st) continue;
-      for (const [session, num, first, law] of rows) out.push({ st: s, session, num, key: `${s}:${session}:${num}`, first, law: !!law });
+      for (const [session, num, first, law, last, stage] of rows) out.push({ st: s, session, num, key: `${s}:${session}:${num}`, first, law: !!law, lawDay: typeof law === "string" ? law : "", last: last || "", stage });
     }
     return out;
   }
   const CACHE = {};
   const recent = (id) => (CACHE[id] ||= fetch(`/issues/${id}/recent.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null));
   // What's new on a followed issue: {fresh (bills new on it), laws (bills that became law since), all (how many there are
-  // now)}, or null when the file can't be read.
+  // now), bills (all of them: Your bills lists them in place)}, or null when the file can't be read.
   async function news(id) {
     const f = read()[id], data = f && (await recent(id));
     if (!data) return null;
     // (Followed while the file couldn't be read: what's there now is where it starts.)
-    if (!Array.isArray(f.known)) { await see(id); return { fresh: [], laws: [], all: current(data, f.st).length }; }
+    if (!Array.isArray(f.known)) { await see(id); const now = current(data, f.st); return { fresh: [], laws: [], all: now.length, bills: now }; }
     const now = current(data, f.st), known = new Set(f.known), laws = new Set(f.laws || []);
-    return { fresh: now.filter((b) => !known.has(b.key)), laws: now.filter((b) => known.has(b.key) && b.law && !laws.has(b.key)), all: now.length };
+    return { fresh: now.filter((b) => !known.has(b.key)), laws: now.filter((b) => known.has(b.key) && b.law && !laws.has(b.key)), all: now.length, bills: now };
   }
   // Looked at: everything there now is known (unless the file can't be read: then nothing changes).
   async function see(id) {

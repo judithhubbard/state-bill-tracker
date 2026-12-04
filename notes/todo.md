@@ -105,6 +105,32 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   worktree-agent-a46771ca073aca745 (deleting was refused to the agents).
 
 ### Can be done now (ranked by value: people affected, then how soon sessions need it)
+0. **Issue pages, from the owner's walk-through of /issues/earthquakes/ (2026-12-04).** Branches in progress (each
+   agent reports before merging; mocks go to the owner first): worktree-agent-a0b76fb3bf9a69348 (issue page layout),
+   worktree-agent-a1bc166aaf86ae28e (followed issues in Your bills), worktree-agent-af4bc6e36eca9acb5 (all-caps titles).
+   If a branch stalls, the items it covers:
+   - Remove the ⓘ beside "Sponsor's party" (put its text on "Sponsors" in the party legend as a dotted word) and drop
+     its exception from test/no_info_icons.py.
+   - Bills open in place on issue pages, never leaving the site; older (2015-22) bills open a short panel from the
+     light record with the legislature's link inside.
+   - The bill list is easy to miss under the map: new layout (owner picks from mocks), a slim sticky bar with the
+     issue's name, and ONE control bar (year, the issue's topics, outcome, party, state) that drives map and list.
+   - Each row: fixed columns on the right (party badge slot, stage bar, status, date) so they line up.
+   - Vague titles ("State government.", "Housing."): a first line from the official summary and the matched passage,
+     "Part of a larger bill" for omnibus ones; maybe the chapter/act number on laws.
+   - Summary line says "In 2015–2027" (prefiled bills): say "since 2015".
+   - Older companion bills (WA SB 5088 / HB 1182 of 2019) show as two rows: pair them where the light records allow.
+   - Your bills → Issues: "See all 27 bills" opens All years (more bills); make count and link agree, and list a
+     followed issue's bills on Your bills, opening in place.
+   - All-caps titles (IL, AR, SC) in sentence case site-wide, names kept.
+   - A row's latest-action line can be a long procedural note (Congress HR 1849: "ASSUMING FIRST SPONSORSHIP - Mr.
+     Murphy asked unanimous consent…"): prefer the last meaningful action or cut it short (seen on Your bills' issue
+     list, 2026-12-04).
+   - Your bills → Issues list: each bill also shows the "why it's here" line (the matched passage, "Part of a larger
+     bill") once the issue pages have it (the owner, 2026-12-04: yes); sort choice Latest action / Furthest along /
+     By state (worktree-agent-a1bc166aaf86ae28e).
+   - test/issues/light_recall.py --write for the new issues (earthquakes, volcanoes, landslides, ccs, oilgas and the
+     eight tax issues fall back to the site-wide estimate until then).
 1. **Congress: the Senate Democrats' leader.** Done 2026-12-02 (Schumer from 2027-01-03, LEADERS_NEXT).
 2. **Legislators now sitting:** checked live 2026-12-03 morning: ND (80-14 / 41-6), DE, IN, SC, FL, NV, PA, ID, HI, ME,
    TN (69-30 / 27-6), OK House all right. Alabama wasn't (its job stopped at fetch.py's refusal under bash -e: fixed

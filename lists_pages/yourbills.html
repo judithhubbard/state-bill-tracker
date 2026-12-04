@@ -48,11 +48,20 @@
 .fi-body .wrows .wr-list { margin-bottom: 0; }
 .fi-h { font: 600 14px/1.3 var(--body); color: var(--ink-2); margin: 16px 0 6px; }
 .fi-h:first-child { margin-top: 2px; }
+.fi-quiet { margin: 2px 0 12px; }
+.fi-bar { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin: 2px 0 6px; }
+.fi-bar .fi-h { margin: 0; }
+.fi-sort { font: inherit; font-size: 13.5px; padding: 2px 4px; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 5px; }
+.fi-st h4 { font: 600 14.5px/1.3 var(--body); color: var(--navy); margin: 14px 0 6px; }
+.fi-st:first-child h4 { margin-top: 4px; }
+.fi-show { margin: 6px 0 0; font-size: 14.5px; }
 .fi-foot { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 12px 0 0; font-size: 14.5px; }
 .fi-foot .linkish { color: var(--ink-2); }
 body.on-issues .bystate { display: none; }
 .fi-more { margin: 14px 0 0; font-size: 14.5px; }
-@media (max-width: 640px) { .fi-body { padding: 0 8px 12px; } .fi-head { padding: 12px 10px; } }
+@media (max-width: 640px) { .fi-body { padding: 0 8px 12px; } .fi-head { padding: 12px 10px; }
+  /* (An open bill's card takes the row's whole width inside the issue's box: the box is already indented.) */
+  .fi-body .wrows .wr-emb { margin: 0 0 14px 4px; padding-left: 10px; } }
 </style>
 </head>
 <body>
@@ -749,7 +758,8 @@ const placeName = (st) => (!st ? "Every state" : st === "us" ? "Congress" : stNa
 function fiHead(id, f) {
   // (Unseen: a badge; once opened, the same words, quiet, while they stay in view.)
   const n = FI[id]?.news;
-  const words = !n ? "" : [n.fresh.length ? `${n.fresh.length} new` : "", n.laws.length ? `${n.laws.length} became law` : ""].filter(Boolean).join(" · ");
+  // (One count, "3 new": the bills that became law since are marked New in the list too, their news line saying so.)
+  const words = !n || !(n.fresh.length + n.laws.length) ? "" : `${n.fresh.length + n.laws.length} new`;
   const count = !n ? "" : !words ? "Nothing new" : FI[id].seen ? words : `<span class="new">${words}</span>`;
   return `<span class="fi-tw"><span class="fi-name">${esc(f.name)}</span><span class="fi-where">${esc(placeName(f.st))}</span></span><span class="fi-n">${count}</span>`;
 }
@@ -765,26 +775,88 @@ async function drawIssues() {
   const t = TABS.get("issues");
   if (t) { t.fresh = ids.reduce((n, id) => n + k(id), 0); drawStrip(); }
 }
+// (Rows drawn with mine: the cards are this browser's own, as Starred's: "Lists" to add the bill to a list made here, the
+// person's own action log; not a shared list's, whose maker's side the card would show, and no "Lists".)
+// Opened: the issue's bills in each place's current and next sessions (recent.json, the same bills the head counts), as
+// Starred's rows, each opening in place (2026-12-04, the owner: "see the bills in my regular Your bills instead of being
+// jumped out of it"), in one of three orders (the owner, the same day): Latest action (the bills new on it or that became
+// law since it was last opened first, marked New, then by the day of each one's last action), Furthest along (stage, then
+// last action), By state (a heading for each state, then last action). recent.json has each bill's stage and last action's
+// day, so any order needs no downloads: only the rows shown load their status (a piece each, about 11 KB), FI_PAGE at a
+// time ("Show more"), however many states the issue has. The issue page keeps the map and the older years.
+const FI_PAGE = 10;
+const FI_SORTS = [["latest", "Latest action"], ["stage", "Furthest along"], ["state", "By state"]];
 async function openIssue(id, li) {
   const f = IssueFollow.read()[id], n = FI[id]?.news, body = li.querySelector(".fi-body");
   if (!f) return;
   if (!n) { body.innerHTML = '<p class="muted">Couldn&rsquo;t load it just now.</p>'; return; }
   countUse("your-bills/opened an issue");
-  const asRow = (b) => ({ st: b.st, session: b.session, num: b.num });
-  const one = !!f.st;
   const since = new Date(`${f.seen}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
-  body.innerHTML = (n.fresh.length ? `<h3 class="fi-h">New since ${since}</h3><div class="fi-new"></div>` : `<p class="muted">Nothing new since ${since}.</p>`)
-    + (n.laws.length ? `<h3 class="fi-h">Became law since ${since}</h3><div class="fi-laws"></div>` : "")
-    + `<p class="fi-foot"><a href="/issues/${esc(id)}/${f.st ? `#${esc(f.st)}` : ""}">See all ${n.all} bills</a><button type="button" class="linkish" data-unfi="${esc(id)}">Unfollow</button></p>`;
-  // (One list, newest first: every row is new, so no groups.)
-  const flat = (xs) => xs.map((x) => ({ ...x, group: "later", date: "" })).sort((a, b) => String(b.last).localeCompare(String(a.last)));
-  const opt = (tab) => ({ tab, oneState: one, isNew: () => false });
-  if (n.fresh.length) OneList.draw(body.querySelector(".fi-new"), flat(await OneList.items(n.fresh.map(asRow))), opt(`i${id}`));
-  if (n.laws.length) OneList.draw(body.querySelector(".fi-laws"), flat(await OneList.items(n.laws.map(asRow))), opt(`il${id}`));
+  const news = new Set([...n.fresh, ...n.laws].map((b) => crossKey(b.st, b.session, b.num)));
+  const all = (n.bills || [...n.fresh, ...n.laws]).map((b) => ({ ...b, key: crossKey(b.st, b.session, b.num) }));
+  const link = `<a href="/issues/${esc(id)}/${f.st ? `#${esc(f.st)}` : ""}">Map and older years</a>`;
+  const sort = all.length > 1 ? `<select class="fi-sort" aria-label="Order">${FI_SORTS.map(([v, t]) => `<option value="${v}">${t}</option>`).join("")}</select>` : "";
+  body.innerHTML = (news.size ? "" : `<p class="muted fi-quiet">Nothing new since ${since}.</p>`)
+    + (all.length ? `<div class="fi-bar"><h3 class="fi-h">${all.length} bill${all.length === 1 ? "" : "s"} in ${new Set(all.map((b) => `${b.st}${b.session}`)).size > 1 ? "current sessions" : "the current session"}</h3>${sort}</div>`
+      + `<div class="fi-all"></div><p class="fi-show" hidden><button type="button" class="linkish" data-fimore></button></p>` : "")
+    + `<p class="fi-foot">${link}<button type="button" class="linkish" data-unfi="${esc(id)}">Unfollow</button></p>`;
+  Object.assign(FI[id], { all, newKeys: news, sort: "latest", each: {}, shown: Math.max(FI_PAGE, news.size), isNew: (x) => news.has(x.key) });
+  await drawIssueBills(id, li);
   if (!FI[id].seen) { FI[id].seen = true; await IssueFollow.see(id); li.querySelector(".fi-head").innerHTML = fiHead(id, f); }
   const t = TABS.get("issues");
   if (t) { t.fresh = Math.max(0, (t.fresh || 0) - n.fresh.length - n.laws.length); drawStrip(); }
 }
+// The issue's bills in the order picked. (Before a state's next build, recent.json has no last action's day or stage:
+// the later of the day it was introduced and the day it became law stands in.)
+function issueOrder(s) {
+  const last = (b) => b.last || [b.first || "", b.lawDay || ""].sort().pop(), stage = (b) => (b.stage ?? (b.law ? 5 : -1));
+  const byLast = (a, b) => last(b).localeCompare(last(a));
+  const cmp = { latest: (a, b) => s.newKeys.has(b.key) - s.newKeys.has(a.key) || byLast(a, b),
+    stage: (a, b) => stage(b) - stage(a) || byLast(a, b),
+    state: (a, b) => placeName(a.st).localeCompare(placeName(b.st)) || byLast(a, b) }[s.sort];
+  return s.all.slice().sort(cmp);
+}
+// The first FI[id].shown of them, in that order (the rows' date field carries it; group "flat", drawn as one list with no
+// group heading, and not asked about in onelist.js's multi(), which would load each state's page in a frame). By state:
+// a list under each state's name, its first FI_EACH and "Show N more" there (so one big state doesn't fill the page).
+// (Each list is drawn into a new element: onelist.js's draw() wires its box to open rows, and a box wired twice, one
+// inside the other, would open a row and close it again.)
+const FI_EACH = 3;
+async function drawIssueBills(id, li) {
+  const s = FI[id], box = li.querySelector(".fi-all"), more = li.querySelector(".fi-show");
+  if (!box) return;
+  const all = issueOrder(s), byState = s.sort === "state", draw = (s.drawn = {});
+  const sts = byState ? [...new Set(all.map((b) => b.st))] : [];
+  const each = (st) => all.filter((b) => b.st === st);
+  const part = byState ? sts.flatMap((st) => each(st).slice(0, s.each[st] || FI_EACH)) : all.slice(0, s.shown);
+  const rows = await OneList.items(part.map((b) => ({ st: b.st, session: b.session, num: b.num })));
+  if (s.drawn !== draw) return;   // (the order changed meanwhile)
+  const flat = (xs) => xs.map((x, i) => ({ ...x, group: "flat", out: x.out || x.group === "done", date: String(i).padStart(5, "0") }));
+  const opt = { tab: `i${id}`, oneState: !!IssueFollow.read()[id]?.st, isNew: s.isNew, mine: true };
+  if (byState) {
+    box.innerHTML = sts.map((st) => {
+      const left = each(st).length - (s.each[st] || FI_EACH);
+      return `<section class="fi-st"><h4>${esc(placeName(st))}</h4><div data-fist="${esc(st)}"></div>`
+        + (left > 0 ? `<p class="fi-show"><button type="button" class="linkish" data-fistmore="${esc(st)}">Show ${left} more</button></p>` : "") + "</section>";
+    }).join("");
+    for (const st of sts) OneList.draw(box.querySelector(`[data-fist="${st}"]`), flat(rows.filter((x) => x.st === st)), { ...opt, oneState: true });
+    more.hidden = true;
+    return;
+  }
+  box.innerHTML = "<div></div>";
+  OneList.draw(box.firstElementChild, flat(rows), opt);
+  const left = all.length - part.length;
+  more.hidden = !left;
+  if (left) more.firstElementChild.textContent = `Show ${Math.min(left, FI_PAGE)} more`;
+}
+document.addEventListener("change", (e) => {
+  const sel = e.target.closest?.(".fi-sort");
+  if (!sel) return;
+  const li = sel.closest(".fi"), s = FI[li.dataset.fi];
+  s.sort = sel.value;
+  countUse(`your-bills/issue order/${sel.value}`);
+  drawIssueBills(li.dataset.fi, li);
+});
 document.addEventListener("click", async (e) => {
   const h = e.target.closest(".fi-head");
   if (h) {
@@ -793,6 +865,10 @@ document.addEventListener("click", async (e) => {
     if (on && !body.childElementCount) await openIssue(li.dataset.fi, li);
     return;
   }
+  const sm = e.target.closest("[data-fistmore]");
+  if (sm) { const li = sm.closest(".fi"), st = sm.dataset.fistmore; FI[li.dataset.fi].each[st] = 1e9; sm.disabled = true; await drawIssueBills(li.dataset.fi, li); return; }
+  const m = e.target.closest("[data-fimore]");
+  if (m) { const li = m.closest(".fi"); FI[li.dataset.fi].shown += FI_PAGE; m.disabled = true; await drawIssueBills(li.dataset.fi, li); m.disabled = false; return; }
   const u = e.target.closest("[data-unfi]");
   if (u) { IssueFollow.unfollow(u.dataset.unfi); countUse("your-bills/unfollowed an issue"); delete FI[u.dataset.unfi]; syncTabs(); if (TABS.has("issues")) drawIssues(); else select("starred", { user: true }); }
 });

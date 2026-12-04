@@ -215,6 +215,22 @@ const Opener = (() => {
     place();
   }
   const toggle = (id) => (btnOf(id)?.getAttribute("aria-expanded") === "true" ? close(id) : open(id));
+  // The frame's own size messages can stall (Chrome holds back a frame's resize callbacks for a while after it was hidden,
+  // seen 2026-12-04: a card cut short, or a tall blank under it after its "What it does" folded): while a bill is open, its
+  // height is also read from the frame itself (the same site, so its page can be read) twice a second.
+  let FIT = 0;
+  function fit() {
+    let any = false;
+    for (const F of Object.values(FRAMES)) {
+      if (F.row == null || F.f.classList.contains("stale")) continue;
+      any = true;
+      let h = 0;
+      try { h = Math.ceil(F.f.contentDocument?.documentElement.getBoundingClientRect().height || 0); } catch (e) {}
+      if (h >= 40 && Math.abs(h - F.h) > 1) { F.h = Math.min(h, 20000); F.f.style.height = `${F.h}px`; place(); }
+    }
+    if (!any) { clearInterval(FIT); FIT = 0; }
+  }
+  const fitting = () => { if (!FIT) FIT = setInterval(fit, 500); };
   // Without moveBefore the frames stay in their holder, laid over their row's slot.
   function place() {
     if (MOVES || !HOLD) return;
@@ -247,6 +263,7 @@ const Opener = (() => {
     F.h = Math.max(40, Math.min(e.data.sbtEmbed, 20000));
     F.f.style.height = `${F.h}px`;
     F.f.classList.remove("stale");
+    fitting();
     const wait = boxOf(F.row)?.querySelector(".eload");
     if (wait) wait.hidden = true;
     place();

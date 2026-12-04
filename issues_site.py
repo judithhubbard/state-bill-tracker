@@ -79,7 +79,7 @@ DESC = {
     "fluoride": "Bills about adding fluoride to public drinking water: bans, local choice, and the levels allowed.",
     "nuclear": "Bills about nuclear power: new reactors and small modular reactors, lifting moratoriums, fusion, plants and their costs.",
     "wildfire": "Bills about wildfires: prevention and prescribed burns, utilities’ wildfire plans and liability, insurance, firefighting.",
-    "earthquakes": "Bills about earthquakes and tsunamis: making buildings, schools, hospitals and bridges safer in a quake, early warning, earthquake insurance, fault maps, and quakes set off by wells.",
+    "earthquakes": "Bills about earthquakes and tsunamis: making buildings, schools, hospitals and bridges safer in an earthquake, early warning, earthquake insurance, fault maps, and earthquakes caused by wells.",
     "volcanoes": "Bills about volcanoes: eruptions and lava flows, insurance and relief in Hawaii’s lava zones, vog and ash, and volcano monitoring and warning.",
     "landslides": "Bills about landslides, mudslides and debris flows, including those after wildfires: mapping and warning, insurance, liability and repairs.",
     "ccs": "Bills about capturing carbon dioxide and storing it underground: CO2 pipelines, injection wells and state permits, who owns the pore space, long-term liability, direct air capture.",
@@ -769,8 +769,8 @@ def feeds(site, issue, states, congress):
 
 def write_recent(site, issue, states, congress):
     """/issues/<id>/recent.json, for "Follow this issue" (lists_pages/issuefollow.js; 2026-12-01, the owner): the bills on
-    the issue in each state's current and next sessions (as the feeds), {st: [[session, number, introduced, became law],
-    ...]} (days "" when the record has none). The page tells what's new by the keys (state, session, number) it hasn't
+    the issue in each state's current and next sessions (as the feeds), {st: [[session, number, introduced, became law,
+    last action, stage], ...]} (days "" when the record has none; the last two order the list on Your bills). The page tells what's new by the keys (state, session, number) it hasn't
     seen; the rows themselves come from the status pieces, as on the rest of Your bills. Much smaller than bills.json
     (every year, titles and all)."""
     iid, out = issue["id"], {}
@@ -783,7 +783,7 @@ def write_recent(site, issue, states, congress):
             for b in f["bills"]:
                 if iid in b[0]:
                     law = (b[8] if len(b) > 8 else "") if b[4] == 5 else ""
-                    rows.append([f["session"], b[2], (first.get(b[2]) or "")[:10], (law or "")[:10] or (1 if b[4] == 5 else "")])
+                    rows.append([f["session"], b[2], (first.get(b[2]) or "")[:10], (law or "")[:10] or (1 if b[4] == 5 else ""), (b[5] or "")[:10], b[4]])
         if rows:
             out[st] = rows
     json.dump(out, open(os.path.join(site, "issues", iid, "recent.json"), "w"), separators=(",", ":"))
