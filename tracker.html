@@ -4982,12 +4982,12 @@ function repVotes(b, p) {
 }
 // Their votes as the row's grey line says them: "Voted yes when the Senate passed it, Nov 19, 2026." (several people:
 // each by name).
-function votesLine(b, ps) {
+function votesLine(b, ps, named = ps.length > 1) {
   const each = ps.map((p) => [p, repVotes(b, p).map((x) => x.line).join("; ")]).filter(([, l]) => l);
   if (!each.length) return "";
   // (People who voted alike share one sentence: "Sens. Gillibrand and Schumer voted yes on the Senate's version, Aug 1, 2025.")
   const lines = [...new Set(each.map(([, l]) => l))];
-  const t = lines.map((l) => { const who = each.filter(([, x]) => x === l).map(([p]) => p); return `${ps.length === 1 ? "" : `${titledList(who)} `}${l}`; }).join(". ");
+  const t = lines.map((l) => { const who = each.filter(([, x]) => x === l).map(([p]) => p); return `${named ? `${titledList(who)} ` : ""}${l}`; }).join(". ");
   return `${t.charAt(0).toUpperCase()}${t.slice(1)}.`;
 }
 // The draft's sentence about it, for one person (or several who all voted alike): "You voted for it when the House passed
@@ -5239,7 +5239,7 @@ function taGroupsOf(b, stance) {
     const same = yours.filter((x) => x.ask === g.ask && !x.merged);
     if (same.length < 2 || same[0] !== g) continue;
     const ps = same.flatMap((x) => x.people);
-    Object.assign(g, { k: "yours", label: `Your legislators, ${titledList(ps)}`, people: ps, role: (g.role || "").replace(/^Represents you, and votes/, "Represent you, and vote").replace(/^Represents you/, "Represent you") });
+    Object.assign(g, { k: "yours", label: `Your legislators, ${titledList(ps)}`, people: ps, desc: `Ask ${andList(ps.map((p) => nameRef(p.name, p.house)))} to ${g.ask}.`, role: (g.role || "").replace(/^Represents you, and votes/, "Represent you, and vote").replace(/^Represents you/, "Represent you") });
     for (const x of same.slice(1)) x.merged = true;
   }
   let rows = out.filter((g) => !g.merged);
@@ -5262,7 +5262,12 @@ function taGroupsOf(b, stance) {
   // (The override's numbers once, on the first row that has them: 2026-12-02, the owner. Drafts keep their own words.)
   const factSaid = new Set();
   for (const g of rows) {
-    const vl = g.people.length && (g.k === "mine" || g.k === "mine2" || g.k === "yours" || /^Your /.test(g.label)) ? votesLine(b, g.people) : "";
+    const mineRow = g.people.length && (g.k === "mine" || g.k === "mine2" || g.k === "yours" || /^Your /.test(g.label));
+    // (Your legislators who sponsor it, either version: said first, instead of how they voted; 2026-12-04, the owner:
+    // "sponsorship matters more than a yes vote". The others' votes as before.)
+    const spons = mineRow ? g.people.filter((p) => b.vers.some((v) => v.p[0] === p.house && lastName(v.sponsor || "") === lastName(p.name))) : [];
+    const rest = mineRow ? g.people.filter((p) => !spons.includes(p)) : [];
+    const vl = rest.length ? votesLine(b, rest, g.people.length > 1) : "";
     // At the executive's step: the override row's own words (and its draft's sentence), or why they're asked to urge.
     const notes = [...new Set(g.people.map((p) => EXEC_ASK.get(`${p.house}:${lastName(p.name)}`)?.note).filter(Boolean))];
     const facts = [...new Set(g.people.map((p) => EXEC_ASK.get(`${p.house}:${lastName(p.name)}`)?.fact).filter(Boolean))];
@@ -5272,7 +5277,14 @@ function taGroupsOf(b, stance) {
     // (At the executive's step, where the record doesn't give their passage vote: what it does say, 2026-12-02, the owner.)
     const unknown = ea && !neutral ? [...new Set(g.people.filter((p) => !repVotes(b, p).some((x) => x.kind === "F")).map((p) => passVoteGap(b, p)).filter(Boolean))].join(" ") : "";
     if (vl || unknown) g.desc = `${[vl, unknown].filter(Boolean).join(" ")} ${g.desc}`;
-    if (ea?.note) g.desc = `${g.desc} ${ea.note}`;
+    if (spons.length) {
+      const all = spons.length === g.people.length, them = all && spons.length > 1 ? "them" : null, many = spons.length > 1;
+      // (With no side chosen, the row says who they are: "Sen. Webb and Asm. Kelles sponsor this bill and represent you.")
+      const said = `${titledList(spons)} ${many ? "sponsor" : "sponsors"} this bill${neutral && all ? ` and ${many ? "represent" : "represents"} you` : ""}.`;
+      const after = neutral && all ? "" : ` ${them ? g.desc.replace(/\bAsk .+? to /, "Ask them to ") : g.desc}`;
+      g.desc = `${said.charAt(0).toUpperCase()}${said.slice(1)}${after}`;
+    }
+    if (ea?.note && spons.length < g.people.length) g.desc = `${g.desc} ${ea.note}`;
     if (ea?.fact && !factSaid.has(ea.fact)) { g.desc = `${g.desc} ${ea.fact}`; factSaid.add(ea.fact); }
   }
   if (stance && EXEC_SKIP && plan.actionable && plan.gov) rows.push({ k: "note", kind: "note", label: "", desc: EXEC_SKIP, people: [] });
@@ -5389,7 +5401,8 @@ function execAsks(b, book, opp) {
     if (party && p === ep) {
       // In the executive's party; where this legislature overrides its own party's governor often, the override too.
       const also = ov?.possible && (ov.rate?.[1] || 0) / (ov.rate?.[0] || 1) >= 0.2;
-      book.person(r.name, r.house, `your ${MEMBER[r.house]}`, `urge ${EXEC.the} to ${opp ? "veto" : "sign"} it${also ? `, and ${opp ? "vote against an override" : "vote to override"} if ${EXEC.the} vetoes it` : ""}`);
+      const req = STATE.requestsBills && b.stage === 3 && !opp ? "request and " : "";
+      book.person(r.name, r.house, `your ${MEMBER[r.house]}`, `urge ${EXEC.the} to ${req}${opp ? "veto" : "sign"} it${also ? `, and ${opp ? "vote against an override" : "vote to override"} if ${EXEC.the} vetoes it` : ""}`);
       const like = legParty(L) === ep ? `A ${PARTY_WORD[ep]}, like ${EXEC.the}.` : `Caucuses with the ${PARTY_WORD[ep]}s, ${EXEC.the}'s party.`;
       EXEC_ASK.set(key, { note: like, fact: also ? ov.fact : "" });
     } else if (ov?.possible) {
