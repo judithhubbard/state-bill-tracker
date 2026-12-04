@@ -197,7 +197,7 @@ const Opener = (() => {
     box.hidden = false;
     if (!box.firstChild) {
       box.innerHTML = `<p class="eload">Loading…</p><div class="slot"></div>`
-        + `<p class="efoot"><a href="${esc(x.href)}">Open ${esc(x.name)} on ${x.st === "us" ? "the Congress page" : `${esc(stName(x.st))}'s page`}</a></p>`;
+        + `<p class="efoot"><a href="${esc(x.href)}">Open on this site's ${x.st === "us" ? "Congress" : esc(stName(x.st))} page</a></p>`;
     }
     box.querySelector(".eload").hidden = false;
     const slot = box.querySelector(".slot");

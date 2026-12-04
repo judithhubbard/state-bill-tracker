@@ -162,7 +162,8 @@ p.lede .facts { display: block; margin-top: 6px; font-size: 15px; }
 .ihead .ihr:empty { display: none; }
 .ihr .mapwrap, .ibar + .mapwrap { grid-template-columns: minmax(0, 1fr) !important; margin: 0 0 8px; }
 .ihr .mapwrap .tiles a, .ihr .mapwrap .tiles span.off { font-size: 9px; }
-.ihr .mapwrap .legend { font-size: 11.5px; margin: 4px 0 0; }
+/* No key and no law dots on the small map (the owner: a tile's tip says the numbers). */
+.ihr .mapwrap .legend, .ibar + .mapwrap .legend, .ihr .mapwrap .tiles .lawn, .ibar + .mapwrap .tiles .lawn { display: none !important; }
 .ibar + .mapwrap { max-width: 330px; margin: 10px 0 4px; }
 h1 .h1st { color: var(--ink-2); font-weight: 700; }
 h1 .h1x { font: 600 14px/1 var(--body); color: var(--navy); background: none; border: 0; padding: 0 0 0 10px; text-decoration: underline; cursor: pointer; vertical-align: middle; }

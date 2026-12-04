@@ -224,9 +224,7 @@ const IV = (() => {
   // The map at the top right in every view (2026-12-04, the owner): shaded by the view's own count, its choices applied
   // but the state's (the chosen state is outlined): This session's bills, Laws passed's laws; All years keeps apply()'s
   // (the page's year). A click sets the State choice (the page's own script).
-  const LEG = $(".legend .mk .key:nth-child(2)"), LEG0 = LEG?.innerHTML || "";
   function recolor() {
-    if (LEG) LEG.innerHTML = VIEW === "laws" ? LEG0.replace("bills", "laws") : LEG0;
     if (VIEW === "all") return;
     const q = $("#stsel").value, by = {};
     for (const li of rows()) {
@@ -240,8 +238,7 @@ const IV = (() => {
       const [n, l] = by[a.dataset.st] || [0, 0];
       a.className = `h${step(n)}` + (a.dataset.st === q ? " on" : "");
       for (const old of a.querySelectorAll(".lawn, .pbar")) old.remove();
-      if (l && VIEW === "session") a.insertAdjacentHTML("beforeend", `<span class="lawn" aria-hidden="true">${l}</span>`);
-      const w = VIEW === "laws" ? `${pl(n, "law")} on this issue` : `${pl(n, "bill")} this session${l ? `, ${l} became law` : ""}`;
+      const w = VIEW === "laws" ? pl(n, "law") : `${pl(n, "bill")}${l ? `, ${l} became law` : ""}`;
       a.title = `${a.dataset.name}: ${w}`;
       a.setAttribute("aria-label", `${a.dataset.st.toUpperCase()}, ${a.dataset.name}: ${w}`);
     }
