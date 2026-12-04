@@ -19,6 +19,7 @@ import html, json, os, re, sys
 
 import issues
 import site_fonts, site_meta
+from states import window as W
 
 # How many of an issue's bills the older records (the light history, 2015-2022: titles and short summaries) keep, as
 # measured on the full records since 2023 (test/issues/light_recall.py --write, refreshed by hand): {"all": {...},
@@ -147,15 +148,32 @@ p.lede { color: var(--ink-2); margin: 0 0 20px; font-size: 17px; max-width: 760p
 p.lede .facts { display: block; margin-top: 6px; font-size: 15px; }
 .note { color: var(--ink-2); font-size: 14px; }
 .note abbr { text-decoration: none; cursor: help; }
-/* The issues index: equal cards, each with its name and a two-line count (bills and states; laws in green). */
-.cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); grid-auto-rows: 1fr; }
-.cards li { display: flex; }
-.cards a { display: flex; flex-direction: column; gap: 8px; flex: 1 1 auto; background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px;
-  padding: 12px 14px; color: var(--ink); text-decoration: none; }
-.cards a:hover, .cards a:focus-visible { border-color: var(--navy); }
-.cards b { display: block; font: 700 18px/1.2 var(--display); color: var(--navy); }
-.cards .nums { margin-top: auto; display: flex; flex-direction: column; font-size: 14px; color: var(--ink-2); line-height: 1.4; font-variant-numeric: tabular-nums; }
-.cards .nums .l { color: var(--lawn); font-weight: 600; }
+/* The issues index (2026-12-03, the owner's approved mock): the groups in columns (three on a wide screen, one on a phone),
+   each issue one row, its name and, to the right, its bills and laws for the year chosen; hairlines, no boxes. */
+.itools { display: none; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin: 0 0 24px; }
+.js .itools { display: flex; }
+.itools input { font: inherit; padding: 6px 10px; border: 1px solid var(--rule); border-radius: 8px; background: var(--sheet); color: var(--ink);
+  width: 280px; max-width: 100%; }
+.itools .when { margin: 0; }
+.when button { font: inherit; color: var(--ink-2); background: var(--sheet); padding: 6px 12px; border: 0; cursor: pointer; font-variant-numeric: tabular-nums; }
+.when button + button { border-left: 1px solid var(--rule); }
+.when button[aria-pressed="true"] { background: var(--navy); color: var(--sheet); font-weight: 600; }
+.when button:hover { color: var(--ink); }
+.when button[aria-pressed="true"]:hover { color: var(--sheet); }
+.when button:focus-visible { outline: 3px solid var(--hover); outline-offset: -3px; }
+@media (max-width: 479.98px) { .when button { padding: 6px 9px; } }
+.groups { columns: 3 280px; column-gap: 40px; }
+.groups section { break-inside: avoid; margin: 0 0 28px; }
+.groups h2 { margin: 0 0 4px; }
+.ilist { list-style: none; margin: 0; padding: 0; }
+.ilist a { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--rule);
+  text-decoration: none; color: var(--ink); }
+.ilist a:hover .n { color: var(--navy); text-decoration: underline; }
+.ilist .n { font-weight: 600; font-size: 15px; line-height: 1.35; }
+.ilist .c { color: var(--ink-2); font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ilist .c i { font-style: normal; }
+.ilist .c i.l { color: var(--lawn); }
+.inone { color: var(--ink-2); margin: 0 0 24px; }
 .tablewrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; font-size: 15px; }
 th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--rule); }
@@ -1511,7 +1529,9 @@ def main(site):
     # The states with fewer years than that ("All years": the panel's note and each tile's tip).
     spans = year_spans(states, years, default)
     os.makedirs(os.path.join(site, "issues"), exist_ok=True)
-    summary, opened, thin_y, feed_n = [], {}, {}, 0
+    summary, opened, thin_y, feed_n, win_n = [], {}, {}, 0, {}
+    # The index's years: the window every state keeps in full (this year and the four before, never before 2023).
+    win = [y for y in W.years() if y in years and y <= default]
     # The legislatures that met each year but whose data for it isn't on the site (the front page's map marks them "no
     # data", apart from "no session").
     nodata = {str(y): sorted(no_data(states, y)) for y in years if y <= default}
@@ -1551,6 +1571,10 @@ def main(site):
             '<title>All years</title></head><body><script>location.replace("./" + location.search + location.hash)</script>'
             '<a href="./">All years</a></body></html>\n')
         all_by, _, _ = year_view(iid, states, years[0], years[-1])
+        # The index's range, the years every state keeps in full (states/window.py: 2023 to this year): its own totals,
+        # since "All years" reaches back to 2015's older records.
+        wby = year_view(iid, states, win[0], default)[0]
+        win_n[iid] = [sum(v[0] for v in wby.values()), sum(v[1] for v in wby.values())]
         us_by = year_view(iid, congress, years[0], years[-1])[0] if congress else {}
         if us_by:
             info["by"]["us"] = by_entry(us_by["us"], True)
@@ -1571,18 +1595,26 @@ def main(site):
         summary.append({"id": iid, "name": issue["name"], "group": issue.get("group", ""),
                         "short": SHORT.get(iid, issue["name"]), "miss": miss_words(iid), "y": {k: v for k, v in per_year.items() if k == "all" or int(k) not in thin_years}})
         thin_y[iid] = {k: v for k, v in per_year.items() if k != "all" and int(k) in thin_years}
-    # The issues by group (issues.GROUPS), as in the front page's menu.
-    def card(s):
-        y = s["y"][str(default)]
-        # (This year's counts, so the card opens this year's page; the issue's main page is every year.)
-        return (f'<li><a href="{s["id"]}/{default}.html"><b>{e(s["name"])}</b><span class="nums"><span>{y["bills"]:,} bill{"" if y["bills"] == 1 else "s"} in '
-                f'{y["states"]} state{"" if y["states"] == 1 else "s"}</span><span class="l">{y["laws"]:,} became law</span></span></a></li>')
+    # The issues by group (issues.GROUPS), as in the front page's menu, one row each: its name, then its bills and laws for
+    # the year chosen in the row of years (this calendar year at first, plainly: on January 1 it's the new year), linked
+    # to that year's page; the range (2023 to this year) links to the issue's main page. The page carries every year's
+    # counts (idx below) and its script swaps them in place; without the script, this year's list.
+    rng = f"{win[0]}–{default}"
+    counts = {s["id"]: {**{str(y): [s["y"][str(y)]["bills"], s["y"][str(y)]["laws"]] for y in win if str(y) in s["y"]}, rng: win_n[s["id"]]}
+              for s in summary}
+    plural = lambda n, w: f'{n:,} {w}{"" if n == 1 else "s"}'
+    def row(s):
+        b, l = counts[s["id"]].get(str(default), [0, 0])
+        q = f'{s["name"]} {SHORT.get(s["id"], "")}'.lower()
+        return (f'<li data-id="{s["id"]}" data-q="{e(q)}"><a href="{s["id"]}/{default}.html"><span class="n">{e(s["name"])}</span>'
+                f'<span class="c"><i>{plural(b, "bill")}</i> · <i class="{"l" if l else ""}">{plural(l, "law")}</i></span></a></li>')
     # Alphabetical within each group.
     abc = sorted(summary, key=lambda s: s["name"].lower())
-    cards = "".join(f'<h2>{e(g)}</h2><ul class="cards">{"".join(card(s) for s in abc if s["group"] == g)}</ul>'
-                    for g in issues.GROUPS if any(s["group"] == g for s in summary))
-    cards += "".join(card(s) for s in abc if s["group"] not in issues.GROUPS) and \
-        f'<h2>Other</h2><ul class="cards">{"".join(card(s) for s in abc if s["group"] not in issues.GROUPS)}</ul>'
+    named = [(g, [s for s in abc if s["group"] == g]) for g in issues.GROUPS] + [("Other", [s for s in abc if s["group"] not in issues.GROUPS])]
+    cards = "".join(f'<section><h2>{e(g)}</h2><ul class="ilist">{"".join(row(s) for s in ss)}</ul></section>' for g, ss in named if ss)
+    ybtn = "".join(f'<button type="button" data-y="{y}" aria-pressed="{"true" if y == str(default) else "false"}">{y}</button>'
+                   for y in [str(y) for y in reversed(win)] + [rng])
+    idx = json.dumps({"rng": rng, "c": counts}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     lede = "Bills on the same issue in every state, and which ones became law."
     # (A sentence of counts for search engines only, 2026-11-28; off the page since 2026-12-03, the owner: "terrible".)
     top_b = sorted(summary, key=lambda s: -s["y"][str(default)]["bills"])[:3]
@@ -1597,9 +1629,51 @@ def main(site):
 <p class="crumbs"><a href="../">State Bill Tracker</a></p>
 <h1>Issues across the states</h1>
 <p class="lede">{e(lede).replace("the same issue", iterm("the same issue", "Found by words in bills' titles and summaries. Congress is on each issue's page."), 1)}</p>
-{cards}
+<script>document.documentElement.classList.add("js")</script>
+<div class="itools"><input id="find" type="search" placeholder="Find an issue" aria-label="Find an issue" autocomplete="off">
+<div class="when" role="group" aria-label="Year">{ybtn}</div></div>
+<p class="inone" id="none" hidden>No issue by that name.</p>
+<div class="groups">{cards}</div>
 <footer><a href="/about/">About</a> &middot; <a href="{site_meta.SUPPORT}">Support this site</a></footer>
 </main>
+<script type="application/json" id="idx">{idx}</script>
+<script>
+(() => {{
+  const D = JSON.parse(document.getElementById("idx").textContent), find = document.getElementById("find");
+  const word = (n, w) => `${{n.toLocaleString("en-US")}} ${{w}}${{n === 1 ? "" : "s"}}`;
+  // A year: each row's counts and link (that year's page; the range, the issue's main page).
+  document.querySelector(".itools .when").addEventListener("click", (ev) => {{
+    const btn = ev.target.closest("button[data-y]");
+    if (!btn) return;
+    const y = btn.dataset.y;
+    for (const b of btn.parentNode.children) b.setAttribute("aria-pressed", String(b === btn));
+    for (const li of document.querySelectorAll(".ilist li")) {{
+      const [b, l] = D.c[li.dataset.id]?.[y] || [0, 0];
+      li.querySelector("a").setAttribute("href", `${{li.dataset.id}}/${{y === D.rng ? "" : y + ".html"}}`);
+      li.querySelector(".c").innerHTML = `<i>${{word(b, "bill")}}</i> · <i class="${{l ? "l" : ""}}">${{word(l, "law")}}</i>`;
+    }}
+  }});
+  // Find an issue: the rows whose names hold every word typed; groups left empty are hidden.
+  const narrow = () => {{
+    const words = find.value.toLowerCase().trim().split(/ +/).filter(Boolean);
+    let any = false;
+    for (const sec of document.querySelectorAll(".groups section")) {{
+      let shown = 0;
+      for (const li of sec.querySelectorAll("li")) {{
+        const ok = words.every((w) => li.dataset.q.includes(w));
+        li.hidden = !ok;
+        shown += ok;
+      }}
+      sec.hidden = !shown;
+      any ||= shown > 0;
+    }}
+    document.getElementById("none").hidden = any;
+  }};
+  find.addEventListener("input", narrow);
+  // (A browser that keeps the box's text after Back.)
+  if (find.value) narrow();
+}})();
+</script>
 </body>
 </html>
 """

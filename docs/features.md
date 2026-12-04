@@ -138,7 +138,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   party, for the stripes) and the recent years; the thin years one at a time are in issues/summary-early.json (about 35 KB
   gzipped), fetched when one is chosen. Each issue's bills.json is {state: [rows]}, each bill once with the years it counts
   in and its law's year (`panel_row()`), fetched when the panel needs it (a state pointed at, the party menu, or starred
-  bills in this browser). The issues index's cards keep this year's counts and open this year's page. The front page's controls (2026-11-15, the owner's
+  bills in this browser). The issues index (2026-12-03, the owner's approved mock): the groups in columns, one row per issue (its bills and laws, laws in green), no boxes; a "Find an issue" box narrows the rows; a row of years, the window every state keeps in full (states/window.py: 2023 to this year, newest first, then the range), swaps the counts in place and points each row at that year's page (the range: the issue's main page, though that page counts from 2015; the range's own totals are computed at build). It opens on this calendar year, plainly (no threshold date: the owner), and remembers nothing; without the script, this year's list. The front page's controls (2026-11-15, the owner's
   choices): the year menu first (for party control, this year is now, next year the reported 2026 election results, and
   earlier years states/party_history.json's, 2015-2025: NCSL's yearly partisan composition tables, one near each year's
   March 1, cross-checked with Ballotpedia's trifecta table (1,615 of 1,617 agree); coalitions shown by who ran the chamber;
