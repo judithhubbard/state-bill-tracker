@@ -105,6 +105,13 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   worktree-agent-a46771ca073aca745 (deleting was refused to the agents).
 
 ### Can be done now (ranked by value: people affected, then how soon sessions need it)
+0a. **File count near Cloudflare's 20,000 (2026-12-04):** publish 47341430836 built 20,565 files and stopped
+   (build_site.sh's 19,500 stop): the issue pages' per-state older-bill files (LIGHT_SPLIT 300 KB) added ~1,200; raised to
+   2.5 MB. Headroom stays thin (18,933 before today): replace each issue's ~13 year pages (<year>.html, ~1,000 files)
+   with the All years view choosing the year on one page; else the owner decides on a paid plan. Also from that run's
+   checks: hearing videos not in the expected form (one state, 2023-26: SB330, SB21, SB151 … "JBC" committee names),
+   25 bills with dates in the future (2025: HB6493…), 51 video records on resolution numbers (HCR3001…): find the states
+   and fix.
 0. **Issue pages, from the owner's walk-through of /issues/earthquakes/ (2026-12-04).** Branches in progress (each
    agent reports before merging; mocks go to the owner first): worktree-agent-a0b76fb3bf9a69348 (issue page layout),
    worktree-agent-a1bc166aaf86ae28e (followed issues in Your bills), worktree-agent-af4bc6e36eca9acb5 (all-caps titles).
