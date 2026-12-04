@@ -99,14 +99,17 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   **Following an issue (2026-12-01, the owner approved the mock):** "Follow this issue in [place ▾]" beside each issue
   page's title (lists_pages/issuefollow.js and .css, put in by issues_site.py; the place defaults to the state picked on
   the map, else abt:laststate, else "every state"; Congress is a place), and Your bills' **Issues** tab (/your-bills/#issues,
-  shown once an issue is followed): a row per issue ("3 new · 1 became law" as a badge until opened), opening in place to
-  "N bills in current sessions": every bill recent.json lists for the place followed (the same N as the head counts; it
-  was "See all N bills", which went to the issue page's All years, many more: the owner, 2026-12-04), as the Starred
-  tab's rows (onelist.js, one list, no groups, each with its star, each opening in place with the full card). Bills new on
-  it or that became law since it was last opened come first, marked New; then newest first by the later of the day it
-  was introduced and the day it became law (both in recent.json, so the order needs no downloads); 10 at a time ("Show
-  10 more"), and only the rows shown load their status pieces (about 11 KB each), so a 400-bill issue costs no more than
-  a small one. Then "Map and older years" (the issue page) and Unfollow. "New" = newly on the issue: keys (st:session:num) not seen
+  shown once an issue is followed): a row per issue ("3 new" as a badge until opened: bills new on it and bills that
+  became law since, one count, each marked New in the list), opening in place to "N bills in current sessions": every
+  bill recent.json lists for the place followed (the same N; it was "See all N bills", which went to the issue page's All
+  years, many more: the owner, 2026-12-04), as the Starred tab's rows (onelist.js, each with its star, each opening in
+  place with the full card drawn as the person's own, `mine`, so it has "Lists" and the action log as Starred's). One menu
+  orders it: Latest action (default; the New bills first, then by last action), Furthest along (stage, then last
+  action), By state (a heading per state, its first 3 and "Show N more" under each). New stays first only in Latest
+  action. recent.json carries each bill's last action's day and stage (write_recent()), so ordering needs no downloads;
+  only the rows shown load their status pieces (about 11 KB each), 10 at a time ("Show 10 more"). Then "Map and older
+  years" (the issue page) and Unfollow. (embed.js also reads an open card's height from its frame twice a second: the
+  frame's own size messages could stall, leaving a card cut short or a tall blank under it.) "New" = newly on the issue: keys (st:session:num) not seen
   when it was last opened, so bills amended into it or brought by a late download count. No "Not for me" (the list empties
   itself), no sync between devices. Kept in localStorage `abt:issuefollows` ({id: {name, st, since, seen, known, laws}};
   not abt:follows, the followed shared lists). Data: /issues/<id>/recent.json (issues_site.py's `write_recent()`: {st:
