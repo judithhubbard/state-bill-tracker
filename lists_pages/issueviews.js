@@ -31,8 +31,8 @@ const IV = (() => {
   }
   const rows = () => $$("#v-all section.st li[data-stage]");
   // The bar's choices, as apply() reads them (TOPIC is the page's).
-  function passes(li, topic = TOPIC) {
-    const o = $("#outcome").value, q = $("#stsel").value, pv = $("#party").value, s = +li.dataset.stage;
+  function passes(li, topic = TOPIC, anyState = false) {
+    const o = $("#outcome").value, q = anyState ? "" : $("#stsel").value, pv = $("#party").value, s = +li.dataset.stage;
     return (!topic || li.dataset.f.split(" ").includes(topic.slice(2))) && (!o || (o === "law" && s === 5) || (o === "moving" && s >= 1 && s <= 4))
       && (!q || li.dataset.st === q) && (!pv || li.dataset.p === pv);
   }
@@ -215,8 +215,45 @@ const IV = (() => {
     if (VIEW === "session") session($("#v-session"), rows().filter((li) => li.dataset.g && passes(li)), me);
     if (VIEW === "laws") laws($("#v-laws"), rows().filter((li) => li.dataset.stage === "5" && passes(li)), me);
     if (VIEW === "all") oneState();
+    else { const pn = $("#panel"), vo = $("#vone"); if (pn) pn.hidden = true; if (vo) vo.hidden = true; }
     chips();
     sentence(me);
+    recolor();
+    heading();
+  }
+  // The map at the top right in every view (2026-12-04, the owner): shaded by the view's own count, its choices applied
+  // but the state's (the chosen state is outlined): This session's bills, Laws passed's laws; All years keeps apply()'s
+  // (the page's year). A click sets the State choice (the page's own script).
+  const LEG = $(".legend .mk .key:nth-child(2)"), LEG0 = LEG?.innerHTML || "";
+  function recolor() {
+    if (LEG) LEG.innerHTML = VIEW === "laws" ? LEG0.replace("bills", "laws") : LEG0;
+    if (VIEW === "all") return;
+    const q = $("#stsel").value, by = {};
+    for (const li of rows()) {
+      if (VIEW === "session" ? !li.dataset.g : li.dataset.stage !== "5") continue;
+      if (!passes(li, TOPIC, true)) continue;
+      const x = (by[li.dataset.st] ||= [0, 0]);
+      x[0]++;
+      if (li.dataset.stage === "5") x[1]++;
+    }
+    for (const a of $$(".tiles a[data-st]")) {
+      const [n, l] = by[a.dataset.st] || [0, 0];
+      a.className = `h${step(n)}` + (a.dataset.st === q ? " on" : "");
+      for (const old of a.querySelectorAll(".lawn, .pbar")) old.remove();
+      if (l && VIEW === "session") a.insertAdjacentHTML("beforeend", `<span class="lawn" aria-hidden="true">${l}</span>`);
+      const w = VIEW === "laws" ? `${pl(n, "law")} on this issue` : `${pl(n, "bill")} this session${l ? `, ${l} became law` : ""}`;
+      a.title = `${a.dataset.name}: ${w}`;
+      a.setAttribute("aria-label", `${a.dataset.st.toUpperCase()}, ${a.dataset.name}: ${w}`);
+    }
+  }
+  // With one state chosen, the page's heading and title name it ("Earthquakes · California"), with a way back.
+  const H1 = $("h1"), H1T = H1?.textContent || "", TITLE = document.title;
+  function heading() {
+    const q = $("#stsel").value;
+    if (!H1) return;
+    H1.innerHTML = q ? `${esc(H1T)} <span class="h1st">· ${esc(name(q))}</span><button type="button" class="h1x">All states</button>` : esc(H1T);
+    document.title = q ? `${H1T} · ${name(q)} · State Bill Tracker` : TITLE;
+    fitAll();
   }
   bar.hidden = false;
   addEventListener("hashchange", () => { draw(); countOnce(`issue/view/${VIEW}`); });
@@ -234,7 +271,7 @@ const IV = (() => {
     draw();
   });
   document.addEventListener("click", (e) => {
-    if (e.target.closest("button.vall")) { $("#stsel").value = ""; apply(); return; }
+    if (e.target.closest("button.vall, button.h1x")) { $("#stsel").value = ""; fitAll(); apply(); return; }
     const m = e.target.closest("button.vmore");
     if (m) { OPENED.add(m.dataset.g); draw(); return; }
     if (e.target.closest(".ivw a[data-v]") && e.target.closest("a").getAttribute("href") === location.hash) e.preventDefault();
@@ -248,7 +285,7 @@ const IV = (() => {
     sel.style.width = `${Math.ceil(m.getBoundingClientRect().width) + 20}px`;
     m.remove();
   }
-  const fitAll = () => $$(".fsent select").forEach(fit);
+  function fitAll() { for (const s of document.querySelectorAll(".fsent select")) fit(s); }
   bar.addEventListener("change", (e) => { if (e.target.matches(".fsent select")) fit(e.target); });
   // (Each group's link in This session's bar: a part or its key scrolls to the group, and opens "Didn't pass".)
   document.addEventListener("click", (e) => {
@@ -265,6 +302,13 @@ const IV = (() => {
   const stuck = () => bar.classList.toggle("stuck", bar.getBoundingClientRect().top <= 0.5 && scrollY > 40);
   addEventListener("scroll", stuck, { passive: true });
   stuck();
+  // The map moves to the top right (or under the bar on a phone); one map for every view, so no Map|Chart switch.
+  const mw = $(".mapwrap"), ihr = $("#ihr"), narrow = matchMedia("(max-width: 699.98px)");
+  const placeMap = () => { if (mw && ihr) { if (narrow.matches) bar.after(mw); else ihr.append(mw); } };
+  placeMap();
+  narrow.addEventListener?.("change", placeMap);
+  if ($(".views")) $(".views").hidden = true;
+  if (typeof CHART !== "undefined" && CHART) { CHART = false; setChart(); }
   draw();
   fitAll();
   addEventListener("pageshow", fitAll);
