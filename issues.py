@@ -1353,6 +1353,8 @@ _LEAD_JUNK = re.compile(r"^(?:[\s•·:;,.\-–—]+|\((?:\d{1,3}|[a-z]|[ivx]{1,
 
 _PART = re.compile(r"\(\d{1,3}\)(?=[A-Z])")
 _WOULD = re.compile(r"\b(?:This|The) bill would\b")
+_WOULD_SKIP = re.compile(r"bill would (?:make (?:related |legislative )?findings|provide that (?:[^.]{0,60})?no reimbursement|declare that it is to take "
+                         r"effect|incorporate additional changes|make (?:technical|nonsubstantive|conforming)|impose a state-mandated)")
 
 
 def _bill_would(issue, text, i, a, b):
@@ -1370,10 +1372,15 @@ def _bill_would(issue, text, i, a, b):
     found = []
     for m in _WOULD.finditer(part):
         end = _stop_after(part, m.start())
-        found.append(part[m.start():end if end >= 0 else len(part)].rstrip(". "))
+        nxt = re.search(r"\.\s+(?=[A-Z(])", part[m.start():])
+        end = min(x for x in (end if end >= 0 else len(part), m.start() + nxt.start() if nxt else len(part)))
+        x = part[m.start():end].rstrip(". ")
+        # (Not the digest's boilerplate: findings, "no reimbursement is required", an urgency clause, technical changes.)
+        if not _WOULD_SKIP.search(x):
+            found.append(x)
     if not found:
         return None
-    return next((x for x in found if _find(issue, x)), found[0])
+    return next((x for x in found if _find(issue, x)), next((x for x in found if x.startswith("This")), found[0]))
 
 
 def _clause(text, i, j):
