@@ -335,6 +335,10 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   `python3 tools/goatcounter.py --days 30` prints the counts.
 
 ### Waiting on a date
+- **About 2026-12-05: Google Search Console** (the owner set it up; traffic strategy 2026-12-03): the sitemap
+  (https://statebilltracker.org/sitemap.xml, 175 child sitemaps) showed "Couldn't fetch" since Nov 28; resubmitted
+  2026-12-03 and Google's live test says "URL is available to Google". Ask the owner whether Sitemaps now shows
+  "Success" and a page count, and the Pages report's indexed count; the 2 "403" pages: get their addresses.
 - **About 2026-12-08: Maryland's and Tennessee's November 2026 amendments, certified.** Maryland: the State Board of
   Canvassers certifies within 35 days (elections.maryland.gov's results pages read "Unofficial" until then): enter
   Questions 1-3 as "2026:HB604", "2026:SB933", "2026:HB2100" in states/md/ballot_results.json. Tennessee: the
