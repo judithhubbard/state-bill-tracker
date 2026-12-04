@@ -25,6 +25,12 @@ def main(out):
     src = open(os.path.join(HERE, "..", "lists_pages", "bill_worker.js"), encoding="utf-8").read()
     src = src.replace("const ROOT = __ROOT__;", f"const ROOT = {json.dumps(site_meta.root())};", 1) \
              .replace("const NAMES = __NAMES__;", f"const NAMES = {json.dumps(NAMES)};", 1)
+    # The shared page script's name (its hash changes with tracker.html): part of each cached page's key, so a change to
+    # the page alone reaches the bill pages too (2026-12-04: they kept the old script for a day, until the state's data
+    # changed).
+    import glob
+    build = ",".join(sorted(os.path.basename(f) for f in glob.glob(os.path.join(out, "assets", "app.*.js"))))
+    src = src.replace("const BUILD = __BUILD__;", f"const BUILD = {json.dumps(build)};", 1)
     assert "= __" not in src, "bill_worker.js: a placeholder wasn't filled in"
     open(os.path.join(out, "_worker.js"), "w", encoding="utf-8").write(src)
     with open(os.path.join(out, "_routes.json"), "w") as f:

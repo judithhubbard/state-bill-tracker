@@ -18,6 +18,8 @@
 // new publish makes new pages and a page is never older than the site.
 const ROOT = __ROOT__;
 const NAMES = __NAMES__;
+// The shared page script's name(s), so a new script makes new cached pages (tools/bill_worker.py).
+const BUILD = __BUILD__;
 const NUM = /^\/([a-z]{2})\/bill\/(?:(\d{4})\/)?([A-Za-z]{1,7}\d{1,6}[A-Za-z]?)\/?$/;
 // (Browsers: a few minutes. Cloudflare's cache: a day, under a key that changes with each publish.)
 const CACHE = "public, max-age=300";
@@ -303,7 +305,7 @@ export default {
     const idxText = idxRes.ok ? await idxRes.text() : "";
     const ix = idxText ? JSON.parse(idxText) : null;
     const cache = caches.default;
-    const key = new Request(`${url.origin}${url.pathname}?v=${fnv(idxText).toString(36)}${issue ? `&issue=${issue}` : ""}`);
+    const key = new Request(`${url.origin}${url.pathname}?v=${fnv(idxText + BUILD).toString(36)}${issue ? `&issue=${issue}` : ""}`);
     const hit = await cache.match(key);
     if (hit) return hit;
     const bill = ix ? await find(env, url.origin, st, ix, session, num).catch(() => null) : null;
