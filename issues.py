@@ -493,7 +493,7 @@ ISSUES = [
                                              r"\bseismic\w* (?:\w+ ){0,4}?(?:buildings?|schools?|hospitals?|bridges?|dams?|structures?|facilit\w*|homes?|housing)\b"],
                  "Early warning and monitoring": [r"\b(?:earthquake|seismic|tsunami) (?:early )?warning\b", r"\bShakeAlert\b", r"\bseismic (?:monitoring|networks?|stations?)\b", r"\bseismometers?\b", r"\bearthquake (?:alerts?|warning|notification)"],
                  "Insurance": [r"\bearthquake (?:insurance|coverage|policies|policy)\b", r"\bEarthquake Authority\b", r"\bearthquake loss\b", r"\bseismic insurance\b", r"\binsurance\W+(?:\w+\W+){0,6}?earthquakes?\b"],
-                 "Quakes set off by wells": [r"\binduced (?:seismic\w*|earthquakes?)\b", r"\b(?:injection|disposal) wells?\b", r"\bsaltwater disposal\b", r"\bhydraulic(?:ally)? fractur", r"\bfracking\b",
+                 "Earthquakes caused by wells": [r"\binduced (?:seismic\w*|earthquakes?)\b", r"\b(?:injection|disposal) wells?\b", r"\bsaltwater disposal\b", r"\bhydraulic(?:ally)? fractur", r"\bfracking\b",
                                               r"\bgeothermal\b", r"\b(?:carbon|CO2|carbon dioxide) (?:storage|sequestration|capture)\b", r"\bClass VI\b"],
                  "Tsunamis": [r"\btsunamis?\b"],
                  "Faults and hazard maps": [r"\bfault (?:zones?|traces?|ruptures?|lines?)\b", r"\bAlquist[- ]Priolo\b", r"\bliquefaction\b", r"\bgeolog\w* (?:hazards?|surveys?)\b", r"\bhazard maps?\b", r"\bsubduction\b"]}},

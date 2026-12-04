@@ -79,7 +79,7 @@ DESC = {
     "fluoride": "Bills about adding fluoride to public drinking water: bans, local choice, and the levels allowed.",
     "nuclear": "Bills about nuclear power: new reactors and small modular reactors, lifting moratoriums, fusion, plants and their costs.",
     "wildfire": "Bills about wildfires: prevention and prescribed burns, utilities’ wildfire plans and liability, insurance, firefighting.",
-    "earthquakes": "Bills about earthquakes and tsunamis: making buildings, schools, hospitals and bridges safer in a quake, early warning, earthquake insurance, fault maps, and quakes set off by wells.",
+    "earthquakes": "Bills about earthquakes and tsunamis: making buildings, schools, hospitals and bridges safer in an earthquake, early warning, earthquake insurance, fault maps, and earthquakes caused by wells.",
     "volcanoes": "Bills about volcanoes: eruptions and lava flows, insurance and relief in Hawaii’s lava zones, vog and ash, and volcano monitoring and warning.",
     "landslides": "Bills about landslides, mudslides and debris flows, including those after wildfires: mapping and warning, insurance, liability and repairs.",
     "ccs": "Bills about capturing carbon dioxide and storing it underground: CO2 pipelines, injection wells and state permits, who owns the pore space, long-term liability, direct air capture.",
