@@ -9,6 +9,10 @@
 const stName = (st) => (document.getElementById(st)?.firstChild?.textContent || st.toUpperCase()).trim();
 (() => {
   const known = new Set();
+  // (A row's bill number, without the state's name the views put before it: issueviews.js's copy().)
+  const numText = (btn) => [...btn.childNodes].filter((n) => !n.classList?.contains("rst")).map((n) => n.textContent).join("").trim();
+  // (The row's id in the list; a view's copy has its own, "s~...", "l~...", for its box.)
+  const baseId = (id) => id.replace(/^[a-z]+~/, "");
   // The row's box (an <li class="emb"> after it, made the first time) and what Opener needs to open it.
   function prep(btn) {
     const li = btn.closest("li"), id = btn.dataset.open;
@@ -19,24 +23,27 @@ const stName = (st) => (document.getElementById(st)?.firstChild?.textContent || 
     }
     if (li.dataset.x || known.has(id)) return li;
     known.add(id);
-    const st = li.closest("section.st").querySelector("h3[id]").id, [session, num] = li.dataset.k.split("|");
+    const st = li.dataset.st, [session, num] = li.dataset.k.split("|");
     const href = new URL(btn.dataset.h, location.href), page = href.pathname;
-    Opener.row(id, { st, session, page, full: num, href: href.pathname + href.hash, name: `${stName(st)} ${btn.textContent}` });
+    // (mine: the card as Your bills shows it, with the visitor's side, their lists and their log: 2026-12-04, the owner.)
+    Opener.row(id, { st, session, page, full: num, href: href.pathname + href.hash, name: `${stName(st)} ${numText(btn)}`, mine: true });
     return li;
   }
   // A bill from the older records (2026-12-04, the owner: it opens here too, never straight to the legislature's site):
   // a short panel from its light record (build_data.py's light_facts(), in this issue's light.json, read once): what it
   // does, its sponsor and party, its first committees, its steps with their days and its chapter, then the legislature's
   // page. Its title, status and the line that matched are already in the row above.
-  let FACTS = null;
-  const facts = () => (FACTS ||= fetch("light.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
+  // (A big issue's facts are one file per state, light/<st>.json: issues_site.py's write_light(), #idata's data-light.)
+  const FACTS = {};
+  const split = document.getElementById("idata")?.dataset.light === "split";
+  const facts = (st) => (FACTS[split ? st : ""] ||= fetch(split ? `light/${st}.json` : "light.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const day = (d) => (d && /^\d{4}-\d\d-\d\d/.test(d) ? `${MON[+d.slice(5, 7) - 1]} ${+d.slice(8, 10)}, ${d.slice(0, 4)}` : "");
   // (Where the lower house is the Assembly.)
   const ASSEMBLY = new Set(["ca", "ny", "nv", "wi", "nj"]);
   const PARTY = { D: "Democrat", R: "Republican", B: "both parties" };
   function litePanel(btn, li, x) {
-    const st = li.closest("section.st").querySelector("h3[id]").id, lower = ASSEMBLY.has(st) ? "Assembly" : "House";
+    const st = li.dataset.st, lower = ASSEMBLY.has(st) ? "Assembly" : "House";
     const h = btn.dataset.h, p = li.dataset.p, out = [];
     if (x.w) out.push(`<p class="lw">${esc(x.w)}${x.w.length >= 600 ? "…" : ""}</p>`);
     const facts = [];
@@ -62,7 +69,7 @@ const stName = (st) => (document.getElementById(st)?.firstChild?.textContent || 
     if (!open || box.firstChild) return;
     countUse("issue/older bill opened");
     box.innerHTML = `<p class="eload">Loading…</p>`;
-    box.innerHTML = litePanel(btn, li, (await facts())[btn.dataset.open] || {});
+    box.innerHTML = litePanel(btn, li, (await facts(li.dataset.st))[baseId(btn.dataset.open)] || {});
   }
   function toggle(btn) {
     const li = prep(btn);

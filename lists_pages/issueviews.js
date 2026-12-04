@@ -1,0 +1,178 @@
+// The issue pages' three views and their bar (2026-12-04, the owner's structure), put inside each issue page by
+// issues_site.py after issueopen.js. The bar (issue_bar()) stays in view as the page scrolls: This session | Laws
+// passed | All years, then the choices every view follows (the outcome, the state, the sponsors' party; the year only in
+// All years) and the issue's topics as buttons with counts. The page's own script, apply(), filters the All years list,
+// the map and the table, and calls IV.draw(), which draws the other two views from the same list's rows:
+// - This session: the bills of each state's current session (and next session's prefiled ones), data-g (issues_site.py's
+//   now_group()): Moving, Waiting in committee, Became law this session; the visitor's state first, then the furthest
+//   along, then the latest action. A group shows its first few; "Show all" lists the rest by state.
+// - Laws passed: every law on the issue, by state, the states with the newest law first, each state's laws newest first.
+// Congress is in the same lists, by its name. The visitor's state is the one chosen here ("Show my state first"), else
+// the one they last used on the site (abt:laststate); "No state" turns it off (abt:issuefirst = "-").
+// Without scripts the bar stays hidden and All years (the map, the table and every bill by state) shows.
+const IV = (() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const bar = $("#ibar"), data = $("#idata");
+  if (!bar || !data) return null;
+  const ALLPAGE = data.dataset.year === "all";
+  const FEW = 5;
+  const NAMES = Object.fromEntries($$("section.st h3[id]").map((h) => [h.id, h.firstChild.textContent.trim()]));
+  const name = (st) => NAMES[st] || st.toUpperCase();
+  const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; };
+  // The visitor's state: chosen here, else the last one used on the site; "-" for none.
+  function mine() {
+    const c = store("abt:issuefirst");
+    if (c === "-") return "";
+    const st = c || store("abt:laststate") || "";
+    return NAMES[st] && st !== "us" ? st : "";
+  }
+  const rows = () => $$("#v-all section.st li[data-stage]");
+  // The bar's choices, as apply() reads them (TOPIC is the page's).
+  function passes(li, topic = TOPIC) {
+    const o = $("#outcome").value, q = $("#stsel").value, pv = $("#party").value, s = +li.dataset.stage;
+    return (!topic || li.dataset.f.split(" ").includes(topic.slice(2))) && (!o || (o === "law" && s === 5) || (o === "moving" && s >= 1 && s <= 4))
+      && (!q || li.dataset.st === q) && (!pv || li.dataset.p === pv);
+  }
+  let VIEW = "";
+  function view() {
+    const h = location.hash.slice(1);
+    if (!ALLPAGE) return "all";
+    return h === "laws" || h === "all" ? h : "session";
+  }
+  // A row for a view: the list's own row, copied, its ids its own (prefix "s~", "l~"), the state named before its number.
+  function copy(li, pre, label) {
+    const c = li.cloneNode(true);
+    c.classList.remove("hidden");
+    const b = c.querySelector("button.rowbtn");
+    if (b) {
+      b.dataset.open = `${pre}~${b.dataset.open}`;
+      b.setAttribute("aria-controls", `emb-${b.dataset.open}`);
+      b.setAttribute("aria-expanded", "false");
+      if (label) b.insertAdjacentHTML("afterbegin", `<span class="rst${li.dataset.st === "us" ? " us" : ""}">${esc(name(li.dataset.st))}</span>`);
+    }
+    return c;
+  }
+  const date = (li) => li.dataset.d || "";
+  function list(lis, pre, label) {
+    const ul = document.createElement("ul");
+    ul.className = "bills";
+    for (const li of lis) ul.append(copy(li, pre, label));
+    return ul;
+  }
+  function byState(lis, pre, me) {
+    const by = new Map();
+    for (const li of lis) { if (!by.has(li.dataset.st)) by.set(li.dataset.st, []); by.get(li.dataset.st).push(li); }
+    const order = [...by.keys()].sort((a, b) => (b === me) - (a === me) || name(a).localeCompare(name(b)));
+    const box = document.createElement("div");
+    for (const st of order) {
+      box.insertAdjacentHTML("beforeend", `<h3 class="vst">${esc(name(st))} <small>${by.get(st).length}</small></h3>`);
+      box.append(list(by.get(st), pre, false));
+    }
+    return box;
+  }
+  const OPENED = new Set();
+  function session(box, lis, me) {
+    const order = (a, b) => (b.dataset.st === me) - (a.dataset.st === me) || +b.dataset.stage - +a.dataset.stage || date(b).localeCompare(date(a));
+    const groups = [["m", "Moving", "Out of a committee and still alive"], ["w", "Waiting in committee", ""], ["l", "Became law this session", ""]];
+    const n = lis.length;
+    box.innerHTML = "";
+    box.append(firstLine(me, lis.some((li) => li.dataset.st === me)));
+    if (!n) { box.insertAdjacentHTML("beforeend", `<p class="vnone">No bills ${filtered() ? "match these choices" : "on this issue"} this session.</p>`); return; }
+    for (const [g, head] of groups) {
+      const these = lis.filter((li) => li.dataset.g === g).sort(order);
+      if (!these.length) continue;
+      const sec = document.createElement("section");
+      sec.className = "vgrp";
+      sec.innerHTML = `<h2>${head} <small>${these.length}</small></h2>`;
+      const all = OPENED.has(g) || these.length <= FEW + 1;
+      sec.append(all && these.length > FEW + 1 ? byState(these, `s${g}`, me) : list(all ? these : these.slice(0, FEW), `s${g}`, true));
+      if (!all) sec.insertAdjacentHTML("beforeend", `<button type="button" class="vmore" data-g="${g}">Show all ${these.length}, by state</button>`);
+      box.append(sec);
+    }
+  }
+  function laws(box, lis, me) {
+    box.innerHTML = "";
+    const by = new Map();
+    for (const li of lis) { if (!by.has(li.dataset.st)) by.set(li.dataset.st, []); by.get(li.dataset.st).push(li); }
+    for (const v of by.values()) v.sort((a, b) => date(b).localeCompare(date(a)));
+    const order = [...by.keys()].sort((a, b) => (b === me) - (a === me) || date(by.get(b)[0]).localeCompare(date(by.get(a)[0])));
+    box.append(firstLine(me, by.has(me)));
+    if (!order.length) { box.insertAdjacentHTML("beforeend", `<p class="vnone">No laws ${filtered() ? "match these choices" : "on this issue yet"}.</p>`); return; }
+    const total = lis.length;
+    box.insertAdjacentHTML("beforeend", `<p class="vlede">${total} law${total === 1 ? "" : "s"} in ${order.filter((s) => s !== "us").length} state${order.filter((s) => s !== "us").length === 1 ? "" : "s"}${by.has("us") ? " and Congress" : ""}, newest first.</p>`);
+    for (const st of order) {
+      box.insertAdjacentHTML("beforeend", `<h3 class="vst">${esc(name(st))} <small>${by.get(st).length}</small></h3>`);
+      box.append(list(by.get(st), "l", false));
+    }
+  }
+  const filtered = () => !!(TOPIC || $("#outcome").value || $("#stsel").value || $("#party").value);
+  // "Showing Oregon first · change", or, with no state known, a quiet offer to choose one.
+  function firstLine(me, has) {
+    const p = document.createElement("p");
+    p.className = "vfirst";
+    const opts = Object.keys(NAMES).filter((s) => s !== "us").sort((a, b) => name(a).localeCompare(name(b)))
+      .map((s) => `<option value="${s}"${s === me ? " selected" : ""}>${esc(name(s))}</option>`).join("");
+    p.innerHTML = (me ? `${has ? `Showing ${esc(name(me))} first` : `Nothing from ${esc(name(me))} here`} · ` : "")
+      + `<label><span class="vlink">${me ? "change" : "Show my state first"}</span><select class="vpick" aria-label="Your state, shown first"><option value="-">No state</option>${opts}</select></label>`;
+    if (!me) p.querySelector(".vpick").value = "";
+    return p;
+  }
+  function chips() {
+    const box = $("#chips");
+    if (!box) return;
+    const base = VIEW === "session" ? rows().filter((li) => li.dataset.g) : VIEW === "laws" ? rows().filter((li) => li.dataset.stage === "5") : rows();
+    for (const b of $$("button", box)) {
+      const k = base.filter((li) => passes(li, b.dataset.t)).length;
+      b.querySelector("small").textContent = k;
+      b.setAttribute("aria-pressed", String(b.dataset.t === TOPIC));
+      b.classList.toggle("z", !k && b.dataset.t !== TOPIC);
+    }
+  }
+  function draw() {
+    VIEW = view();
+    for (const a of $$(".ivw a")) {
+      const on = (a.dataset.v || "session") === VIEW && (a.dataset.v || ALLPAGE);
+      if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    }
+    $("#v-session").hidden = VIEW !== "session";
+    $("#v-laws").hidden = VIEW !== "laws";
+    $("#v-all").hidden = VIEW !== "all";
+    $(".yrw").hidden = VIEW !== "all";
+    const me = mine();
+    if (VIEW === "session") session($("#v-session"), rows().filter((li) => li.dataset.g && passes(li)), me);
+    if (VIEW === "laws") laws($("#v-laws"), rows().filter((li) => li.dataset.stage === "5" && passes(li)), me);
+    chips();
+  }
+  bar.hidden = false;
+  addEventListener("hashchange", () => { draw(); countOnce(`issue/view/${VIEW}`); });
+  $("#chips")?.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-t]");
+    if (!b) return;
+    TOPIC = TOPIC === b.dataset.t ? "" : b.dataset.t;
+    countOnce(`issue/topic/${TOPIC || "all"}`);
+    apply();
+  });
+  document.addEventListener("change", (e) => {
+    if (!e.target.matches(".vpick")) return;
+    store("abt:issuefirst", e.target.value || "-");
+    countOnce("issue/my state chosen");
+    draw();
+  });
+  document.addEventListener("click", (e) => {
+    const m = e.target.closest("button.vmore");
+    if (m) { OPENED.add(m.dataset.g); draw(); return; }
+    if (e.target.closest(".ivw a[data-v]") && e.target.closest("a").getAttribute("href") === location.hash) e.preventDefault();
+  });
+  // On a phone the choices fold under "Filters".
+  $(".ibf").addEventListener("click", (e) => {
+    const open = bar.classList.toggle("fopen");
+    e.currentTarget.setAttribute("aria-expanded", String(open));
+  });
+  // The bar's Follow: the button beside the title (lists_pages/issuefollow.js), shown here once the title is out of view.
+  $(".ibfol").addEventListener("click", () => $("#ifollow button.fb")?.click());
+  const stuck = () => bar.classList.toggle("stuck", bar.getBoundingClientRect().top <= 0.5 && scrollY > 40);
+  addEventListener("scroll", stuck, { passive: true });
+  stuck();
+  draw();
+  return { draw };
+})();

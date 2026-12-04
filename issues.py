@@ -1351,6 +1351,31 @@ def _stop_after(text, i):
 _LEAD_JUNK = re.compile(r"^(?:[\s•·:;,.\-–—]+|\((?:\d{1,3}|[a-z]|[ivx]{1,5})\)\s+|\d{1,3}[.)]\s+)+")
 
 
+_PART = re.compile(r"\(\d{1,3}\)(?=[A-Z])")
+_WOULD = re.compile(r"\b(?:This|The) bill would\b")
+
+
+def _bill_would(issue, text, i, a, b):
+    """For excerpt(): when text[a:b], the clause holding the match at i, is about existing law (no "this bill would" in
+    it) and the numbered part around it has one or more "This bill would ..." sentences, the one that names the issue
+    (else the first), without its closing period; else None."""
+    if _WOULD.search(text[a:b]):
+        return None
+    marks = [m.start() for m in _PART.finditer(text)]
+    lo = max([m for m in marks if m <= i], default=0)
+    hi = min([m for m in marks if m > i], default=len(text))
+    part = text[lo:hi]
+    if not re.search(r"\b[Ee]xisting law\b", part[:max(0, i - lo) + 1]):
+        return None
+    found = []
+    for m in _WOULD.finditer(part):
+        end = _stop_after(part, m.start())
+        found.append(part[m.start():end if end >= 0 else len(part)].rstrip(". "))
+    if not found:
+        return None
+    return next((x for x in found if _find(issue, x)), found[0])
+
+
 def _clause(text, i, j):
     """The sentence (or clause between semicolons, or list item, or paragraph) holding text[i:j]: its (start, end), the
     end before its closing period. Paragraphs in "What it does" are lines (Louisiana's digests: "...in office.\n(5)
@@ -1378,6 +1403,14 @@ def excerpt(issue_id, head, body="", limit=240, long=False):
         return ""
     text, i, j = found
     a, b = _clause(text, i, j)
+    # A digest that says what existing law does, then what "this bill would" do (California's Legislative Counsel's
+    # Digest, in numbered parts): a match in the existing law gives instead the part's "This bill would ..." sentence,
+    # the one naming the issue if one does (2026-12-04, the owner: Housing., State government. and other budget bills
+    # said nothing about why they were on the issue).
+    would = _bill_would(BY_ID[issue_id], text, i, a, b)
+    if would:
+        text, i, j = would, 0, 0
+        a, b = 0, len(would)
     # (\x01 and \x02 mark the match while the clause is tidied, so a long one can be cut around it.)
     s = text[a:i] + "\x01" + text[i:j] + "\x02" + text[j:b]
     s = re.sub(r"\s+", " ", s).strip()

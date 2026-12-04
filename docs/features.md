@@ -195,6 +195,25 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   TX, VA and Congress (2026-11-17): transgender 65% D, 28% R, under 1% both, 7% none; abortion 57/28/2/13; firearms
   57/30/6/7. Check a rule change with test/issues/get.py and check.py (30
   random matches and possible misses per issue; notes/issues-check.md has both checks: 26-30 of 30 right).
+- **Issue pages' structure (2026-12-04, the owner's decisions).** Under the description, a bar that stays at the top
+  as the page scrolls (issues_site.py's `issue_bar()`; it then names the issue and offers Follow): three views, **This
+  session** (the default on the issue's main page), **Laws passed** and **All years**; one set of choices every view
+  follows: the issue's topics as buttons with counts (`TOPIC`), the outcome (`#outcome`), the state (`#stsel`), the
+  sponsors' party (`#party`), and the year only in All years (`#yearSel`, which opens the year's page). On a phone the
+  choices fold under "Filters" and the topics scroll sideways. lists_pages/issueviews.js (`IV`) draws This session and
+  Laws passed from the All years list's own rows (copies with their own ids, "s~", "l~"); apply() filters the list,
+  the map and the table and calls `IV.draw()`. This session: the bills of each state's current session and next
+  session's prefiled ones, by `now_group()` (`data-g`: Moving, Waiting in committee, Became law this session; `OVER`
+  lists the statuses that say a bill is over); the visitor's state first ("Showing Oregon first · change": chosen
+  here, abt:issuefirst, "-" for none; else abt:laststate; unknown: none first), then the furthest along, then the latest
+  action (`data-d`); a group of more than six shows five and "Show all N, by state". Laws passed: every law, by state,
+  the state with the newest first. Congress is in every list by its name (in All years too, in alphabetical place).
+  The map, the table, the sponsors' party bar and the older years are All years'. Without scripts the bar stays hidden
+  and All years shows. A "This bill would ..." excerpt (issues.py's `_bill_would()`: in a digest's numbered part,
+  when the match is in what existing law does, the part's "This bill would" sentence naming the issue, else its first)
+  leads the row as "Would ...", with "Official title: ..." under it. An opened bill is the person's own card
+  (`mine: true`: their side, lists and log). Older bills' facts are one file per state (issues/<id>/light/<st>.json)
+  when an issue's are over 300 KB (`LIGHT_SPLIT`; `#idata`'s data-light).
 - **Issue pages' bills open in place (2026-12-04, the owner: as on Your bills; no row leaves the site).** Each row's
   number is a button (issues_site.py's `num_button()`, the whole row its target). A bill from a session on this site
   opens the state's own panel below the row, drawn by the state's page in a frame: embed.js's `Opener` (one frame per
