@@ -288,5 +288,5 @@ const Opener = (() => {
     tell(frameFor(x), { sbtMulti: id, code, ...(mine ? { mine: true } : {}) });
     return p;
   }
-  return { wire, row, open, close, parkAll, reopen, place, multi };
+  return { wire, row, open, close, parkAll, reopen, place, multi, warm };
 })();

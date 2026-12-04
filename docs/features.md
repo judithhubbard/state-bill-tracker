@@ -178,7 +178,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   co-sponsors isn't bipartisan; a Republican and a Democrat alone are); "" for committee bills, bills by request, unknown
   parties and Nebraska. Only Democrats and Republicans count (independents don't make a bill bipartisan). On an issue
   page both menus now drive the map's shading, the counts line and the table (counted in the browser from the list's
-  items); a ⓘ note explains. The front page's panel has the same menu (`#pparty`, `PARTY`, `#...&party=R` in the
+  items); "Sponsors" in the panel's party key is an explained word (iterm(), 2026-12-04; the menu's ⓘ is gone). The front page's panel has the same menu (`#pparty`, `PARTY`, `#...&party=R` in the
   address); the map follows it, counted from bills.json (rows carry the class and whether they count in the year's bills
   and laws), so summary.json stays small. Each bill in the panel and on the issue pages carries a small badge before its
   stage, "D", "R" or "Both" (none for committee bills), in the map's muted party colors (`--ctl-d1`, `--ctl-r1`). Past
@@ -187,6 +187,22 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   TX, VA and Congress (2026-11-17): transgender 65% D, 28% R, under 1% both, 7% none; abortion 57/28/2/13; firearms
   57/30/6/7. Check a rule change with test/issues/get.py and check.py (30
   random matches and possible misses per issue; notes/issues-check.md has both checks: 26-30 of 30 right).
+- **Issue pages' bills open in place (2026-12-04, the owner: as on Your bills; no row leaves the site).** Each row's
+  number is a button (issues_site.py's `num_button()`, the whole row its target). A bill from a session on this site
+  opens the state's own panel below the row, drawn by the state's page in a frame: embed.js's `Opener` (one frame per
+  session page at `#embed=<session>`, loaded when one of its rows is first pointed at or opened), wired by
+  lists_pages/issueopen.js; both go inside each issue page (`OPEN_JS`, about 10 KB). No new files. Cost of a first bill
+  from a state (measured on CA 2025, compressed): the page 16 KB, its list part 128 KB, stats 36 KB, the bill's shard 39
+  KB, its text shard (2025-text/S1.json) 315 KB, plus the shared app script and styles (310 KB, once for the whole
+  site, cached); another bill of the same state: its shard and text shard only. An older bill (the light history,
+  2015-2022) opens a short panel from its light record: what it does, its sponsor and party, first committees, its days,
+  its chapter, and the legislature's page as a link inside it (`litePanel()`); the facts are build_data.py's
+  `light_facts()`, the light issue rows' 16th field, moved by issues_site.py's `write_light()` into
+  issues/<id>/light.json (one file per issue, read on the first older bill opened), not the pages. A bill in the panel
+  beside the map scrolls to its row and opens it there. The rows' right side is four fixed columns (party, an empty slot
+  for committee bills; pips; the label, wrapping in its slot; the date, right-aligned), so they line up down the list;
+  on a phone the date joins the number's line and the rest go on the next. The counts say "Since 2015" on the All
+  years page, not "In 2015–2027" (its last year is next year's prefiled bills).
 - **Calendar files and hearing video (2026-12-03, approved by the owner; live the same day after a mock):** "Add to
   calendar" after a bill's next meeting in its panel (with the room where the data gives one) downloads one event; the
   watchlist's "Coming up: 2 committee meetings, 1 floor vote · Add to calendar" downloads every meeting still to come

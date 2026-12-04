@@ -188,8 +188,6 @@ tbody tr:last-child td { border-bottom: 0; }
 .tools input { font: inherit; padding: 6px 10px; border: 1px solid var(--rule); border-radius: 8px; background: var(--sheet); color: var(--ink);
   min-width: 0; flex: 1 1 180px; }
 .tools select { font: inherit; font-size: 15px; padding: 6px 10px; border: 1px solid var(--rule); border-radius: 8px; background: var(--sheet); color: var(--ink); max-width: 100%; }
-.tools button.info { font: inherit; border: 0; background: none; color: var(--ink-2); padding: 2px 4px; font-size: 17px; line-height: 1; border-radius: 6px; margin-left: -4px; cursor: pointer; }
-.tools button.info[aria-expanded="true"] { color: var(--navy); }
 ul.bills { list-style: none; margin: 0; padding: 0; background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; }
 ul.bills li { padding: 8px 12px; border-bottom: 1px solid var(--rule); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; }
 ul.bills li:last-child { border-bottom: 0; }
@@ -200,6 +198,33 @@ ul.bills li[data-stage="5"] { border-left: 4px solid var(--lawn); padding-left: 
 .panel li:has(.stg.s5) .tags .pips { display: none; }
 ul.bills a { font-weight: 600; text-decoration: none; }
 ul.bills a:hover { text-decoration: underline; }
+/* A bill opens in place (2026-12-04, the owner: as on Your bills): its number is the button, and the whole row its target. */
+ul.bills li { position: relative; }
+ul.bills .rowbtn { justify-self: start; font: inherit; font-weight: 600; color: var(--navy); background: none; border: 0; padding: 0; margin: 0;
+  text-align: left; cursor: pointer; }
+ul.bills .rowbtn::after { content: ""; position: absolute; inset: 0; }
+ul.bills .rowbtn:focus-visible { outline: none; }
+ul.bills .rowbtn:focus-visible::after { outline: 3px solid var(--hover); outline-offset: -3px; }
+ul.bills li:has(> .rowbtn):hover .rowbtn { text-decoration: underline; }
+ul.bills li:has(> .rowbtn[aria-expanded="true"]) { border-bottom-color: transparent; }
+ul.bills li.emb { display: block; padding: 0 12px 10px; }
+ul.bills li.hidden + li.emb { display: none; }
+ul.bills li.emb .eload { margin: 0; padding: 8px 0; color: var(--ink-2); font-size: 14px; }
+ul.bills li.emb .efoot { margin: 0; padding: 4px 0 0; font-size: 13.5px; }
+/* An older bill's short panel (issueopen.js's litePanel()): what it does, a few facts, then where it's from. */
+ul.bills li.emb .lite { margin: 0; padding: 4px 0 4px 14px; border-left: 3px solid var(--rule); font-size: 14.5px; color: var(--ink); }
+ul.bills li.emb .lite p { margin: 0 0 10px; }
+ul.bills li.emb .lite p.lw { line-height: 1.5; }
+ul.bills li.emb .lite dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 14px; margin: 0 0 10px; font-size: 14px; }
+ul.bills li.emb .lite dt { color: var(--ink-2); font-weight: 600; }
+ul.bills li.emb .lite dd { margin: 0; overflow-wrap: anywhere; }
+ul.bills li.emb .lite p.lnote { margin: 0; font-size: 13px; color: var(--ink-2); }
+@media (max-width: 479.98px) { ul.bills li.emb .lite dl { grid-template-columns: minmax(0, 1fr); gap: 0; } ul.bills li.emb .lite dd { margin-bottom: 6px; } }
+.sframe { display: block; width: 100%; height: 0; border: 0; background: var(--sheet); }
+.sframe.stale { visibility: hidden; height: 0 !important; }
+#frames > .sframe { position: absolute; left: 0; top: 0; visibility: hidden; }
+#frames > .sframe.over { visibility: visible; }
+#frames > .sframe.over.stale { visibility: hidden; }
 .t { grid-column: 1 / -1; overflow-wrap: anywhere; }
 .why { grid-column: 1 / -1; color: var(--ink-2); font-size: 14px; overflow-wrap: anywhere; }
 /* A budget or omnibus bill on the issue through one of its sections (write_issues()'s last column). */
@@ -209,9 +234,25 @@ ul.bills a:hover { text-decoration: underline; }
    colored label, then the date. Before them, the sponsors' party: D, R or Both (none for committee bills). */
 .tags { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 6px; align-items: center; align-self: start; justify-self: end; }
 .panel .stg { white-space: nowrap; }
-/* (A long status, "Passed the Senate; voted down in the House", wraps rather than widening the page on a phone.) */
-ul.bills .tags { max-width: 34em; }
-ul.bills .stg { white-space: normal; text-align: left; }
+/* In the bill lists the right side is four fixed columns, so the badges, pips, labels and dates line up down the list
+   (2026-12-04, the owner: they shifted with the length of the date): the party (an empty slot for committee bills), the
+   pips, the label (left in its slot; a long one, "Died in the State Government, Wagering, Tourism & Historic
+   Preservation Committee", wraps within it) and the date (right, tabular figures). On a phone the date goes on the
+   number's line and the other three on a line of their own under it, the label taking the room left. */
+ul.bills .tags { display: grid; grid-template-columns: 2.6em 40px 14em 6.6em; gap: 0 8px; align-items: start; justify-content: end; }
+ul.bills .tags > .pty { justify-self: start; margin-top: 1px; }
+ul.bills .tags > .pips { margin-top: 8px; }
+ul.bills .stg { white-space: normal; text-align: left; justify-self: start; }
+ul.bills .tags > .stw { justify-self: end; text-align: right; white-space: nowrap; line-height: 20px; }
+@media (max-width: 599.98px) {
+  ul.bills li { grid-template-columns: 2.2em 40px minmax(0, 1fr) 6.6em; gap: 4px 8px; }
+  ul.bills .tags { display: contents; }
+  ul.bills li > .num { grid-row: 1; grid-column: 1 / 4; }
+  ul.bills .tags > .stw { grid-row: 1; grid-column: 4; }
+  ul.bills .tags > .pty { grid-row: 2; grid-column: 1; }
+  ul.bills .tags > .pips { grid-row: 2; grid-column: 2; }
+  ul.bills .tags > .stg { grid-row: 2; grid-column: 3 / -1; }
+}
 .pty { display: inline-block; font: 700 11px/1.6 var(--body); padding: 0 5px; border-radius: 4px; white-space: nowrap; }
 .pty.D { background: var(--ctl-d1); color: var(--ctl-d1-ink); }
 .pty.R { background: var(--ctl-r1); color: var(--ctl-r1-ink); }
@@ -558,6 +599,37 @@ def num_link(href, text):
     return f'<a class="num" href="{e(href)}"{away}>{e(text)}</a>'
 
 
+def row_id(st, f, b):
+    """A bill row's id on the issue pages ("ca-2025-SB607"): its button's data-open, its box's id (emb-...), and its key in
+    issues/<id>/light.json."""
+    return re.sub(r"[^A-Za-z0-9]+", "-", f"{st}-{f['session']}-{re.sub(r'(?<=[0-9])[A-Z]$', '', b[2])}")
+
+
+def write_light(site, iid, states):
+    """issues/<id>/light.json: the older bills' facts for their short panels ({row id: build_data.py's light_facts()}),
+    read by lists_pages/issueopen.js when one is first opened, so the pages don't carry them. Answers its size in bytes."""
+    out = {row_id(st, f, b): b[15] for st, d in states.items() for f in d["files"] if f.get("light")
+           for b in f["bills"] if iid in b[0] and len(b) > 15 and b[15]}
+    path = os.path.join(site, "issues", iid, "light.json")
+    if not out:
+        if os.path.exists(path):
+            os.remove(path)
+        return 0
+    text = json.dumps(out, separators=(",", ":"), ensure_ascii=False)
+    open(path, "w", encoding="utf-8").write(text)
+    return len(text.encode("utf-8"))
+
+
+def num_button(st, f, b, href, text):
+    """A bill's number, as the button that opens the bill in place below its row (the whole row is its target): the
+    state's own bill panel, drawn by the state's page in a frame (lists_pages/embed.js's Opener, as on Your bills and
+    shared lists), or for a bill from the older records (no page on this site) a short panel from the row with the
+    legislature's link. data-h: the state's page for the bill, or the legislature's (else empty)."""
+    rid = row_id(st, f, b)
+    return (f'<button type="button" class="num rowbtn" data-open="{rid}" data-h="{e(href)}" aria-expanded="false" '
+            f'aria-controls="emb-{rid}">{e(text)}</button>')
+
+
 # The issue pages' first year (2026-11-29, the owner: back to 2015, from each state's light history).
 EARLIEST = 2015
 
@@ -835,7 +907,7 @@ def year_view(iid, states, year, hi=None):
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 
 
-def facts_line(iid, by, names, ytext, upcoming, us_n=0, us_l=0):
+def facts_line(iid, by, names, ytext, upcoming, us_n=0, us_l=0, yin=None):
     """The issue page's sentence of counts, written into the page for readers and search engines (2026-11-28, the
     owner: SEO item 5): "In 2026, 31 states considered 412 bills on data centers; 27 became law in 14 states (most
     recent: Virginia HB 2084, October 2026). Congress: 9 bills, none became law." Plain text."""
@@ -845,13 +917,15 @@ def facts_line(iid, by, names, ytext, upcoming, us_n=0, us_l=0):
     n_bills = sum(v[0] for v in by.values())
     n_states = sum(1 for v in by.values() if v[0])
     nw = lambda n, w: f"{n:,} {w}{'' if n == 1 else 's'}"
+    # ("Since 2015" on the All years page, not "In 2015–2027": the last year is next year's prefiled bills; 2026-12-04, the owner.)
+    yin = yin or f"In {ytext}"
     if upcoming:
         out = (f"So far, {nw(n_states, 'state')} {'has' if n_states == 1 else 'have'} prefiled {nw(n_bills, 'bill')} on {short} for {ytext}."
                if n_bills else f"No bills on {short} have been prefiled for {ytext} yet.")
     elif not n_bills:
-        out = f"In {ytext}, no state considered a bill on {short}."
+        out = f"{yin}, no state considered a bill on {short}."
     else:
-        out = f"In {ytext}, {nw(n_states, 'state')} considered {nw(n_bills, 'bill')} on {short}"
+        out = f"{yin}, {nw(n_states, 'state')} considered {nw(n_bills, 'bill')} on {short}"
         laws = [(b[8] or "", st, b) for st, (_, _, rows) in by.items() for f, b, new, passed in rows if passed and b[4] == 5]
         law_states = len({st for _, st, _ in laws})
         if laws:
@@ -977,6 +1051,11 @@ def thin_words(thin, iid=None):
     return f"{when}fewer states, and only titles and short summaries, so {w}{' the' if 'half' in w else ''} bills are missing"
 
 
+# A bill row's party slot when its sponsors have no party (committee bills): kept, empty, so the pips, the status and the
+# date line up down the list (2026-12-04, the owner).
+EMPTY_PARTY = '<span class="pty none" aria-hidden="true"></span>'
+
+
 def bill_items(iid, st, mine):
     """A state's (or Congress's) bills on the issue, one line each: laws first, then the furthest along; within a stage,
     the latest action first."""
@@ -988,9 +1067,9 @@ def bill_items(iid, st, mine):
         part = '<span class="part">One part of a larger bill</span>' if iid in (b[13] if len(b) > 13 else []) else ""
         # (A bill from the older records, titles and short summaries only: data-x, its part of a chart bar striped.)
         k = ' data-x="1"' if f.get("light") else f' data-k="{f["session"]}|{e(b[2])}|{e(b[5] or "")}"'
-        items.append(f'<li data-stage="{b[4]}" data-f="{e(fl)}" data-p="{party(b) or "-"}" data-n="{int(new)}" data-l="{int(passed)}"{k}>{num_link(link(f, b, iid if is_part(iid, b) else None), shown(b[2], b[10] if len(b) > 10 else (), st))}'
-                     f'<span class="tags">{party_tag(party(b))}{pips(b[4], st, stage_text(b) + (f" in {b[8][:4]}" if b[4] == 5 and not passed and b[8] else ""))}<span class="stg s{b[4]}">{e(stage_text(b) + (f" in {b[8][:4]}" if b[4] == 5 and not passed and b[8] else ""))}</span>'
-                     + (f'<span class="stw">{day(b[5])}</span>' if b[5] else "") + '</span>'
+        items.append(f'<li data-stage="{b[4]}" data-f="{e(fl)}" data-p="{party(b) or "-"}" data-n="{int(new)}" data-l="{int(passed)}"{k}>{num_button(st, f, b, link(f, b, iid if is_part(iid, b) else None), shown(b[2], b[10] if len(b) > 10 else (), st))}'
+                     f'<span class="tags">{party_tag(party(b)) or EMPTY_PARTY}{pips(b[4], st, stage_text(b) + (f" in {b[8][:4]}" if b[4] == 5 and not passed and b[8] else ""))}<span class="stg s{b[4]}">{e(stage_text(b) + (f" in {b[8][:4]}" if b[4] == 5 and not passed and b[8] else ""))}</span>'
+                     + f'<span class="stw">{day(b[5]) if b[5] else ""}</span></span>'
                      f'<span class="t">{e(b[3])}</span>' + part
                      + (f'<span class="why">{e(why)}</span>' if why and why.lower() not in b[3].lower() else "")
                      + '</li>')
@@ -1031,6 +1110,9 @@ def issue_page(issue, states, year, years, default, upcoming, congress=None, thi
     # year "all": every year the pages cover, each bill once ("All years", index.html).
     span = (years[0], years[-1]) if year == "all" else (year, year)
     ytext = f"{span[0]}–{span[1]}" if year == "all" else str(year)
+    # (How the counts' sentences say the years: "Since 2015" for All years, whose last year may be next year's prefiled
+    # bills; "In 2025" for one.)
+    yin = f"Since {span[0]}" if year == "all" else f"In {year}"
     by, open_, info = year_view(iid, states, *span)
     nodata = set() if upcoming or year == "all" else no_data(states, year)
     rows, blocks, intro_n, laws_n, moving = [], [], 0, 0, 0
@@ -1058,7 +1140,7 @@ def issue_page(issue, states, year, years, default, upcoming, congress=None, thi
             us_n, us_l, mine = us_by["us"]
             fed_block = (f'<section class="st fed" data-name="congress"><h3 id="us">Congress <small>(not in the states&rsquo; counts)</small> '
                          f'<span class="note">(<span class="cnt">{us_n}</span>)</span></h3><ul class="bills">{bill_items(iid, "us", mine)}</ul></section>')
-        fed_line = (f'<p class="note" id="fedLine">Congress, not counted above: <b id="usN">{us_n}</b> bill{"" if us_n == 1 else "s"}{" prefiled" if upcoming else ""} in {ytext}'
+        fed_line = (f'<p class="note" id="fedLine">Congress, not counted above: <b id="usN">{us_n}</b> bill{"" if us_n == 1 else "s"}{" prefiled" if upcoming else ""} {yin.lower()}'
                     + ("" if upcoming else f', <b id="usL">{us_l}</b> became law')
                     + (f'. <a href="#us">See Congress&rsquo;s bills</a>.' if fed_block else ".") + "</p>")
     in_states = len([1 for st in by if by[st][0]])
@@ -1076,7 +1158,7 @@ def issue_page(issue, states, year, years, default, upcoming, congress=None, thi
                  + "</select>")
     fopts = "".join(f'<option value="f:{e(re.sub(r"[^a-z]+", "-", k.lower()))}">{e(k)}</option>' for k in issue.get("filters", {}))
     up = "../../"
-    lede_counts = (f'In {ytext}: <b id="nBills">{intro_n:,}</b> <span id="wBills">bill{"" if intro_n == 1 else "s"}</span>{" prefiled" if upcoming else ""} in <b id="nStates">{in_states}</b> <span id="wStates">state{"" if in_states == 1 else "s"}</span>'
+    lede_counts = (f'{yin}: <b id="nBills">{intro_n:,}</b> <span id="wBills">bill{"" if intro_n == 1 else "s"}</span>{" prefiled" if upcoming else ""} in <b id="nStates">{in_states}</b> <span id="wStates">state{"" if in_states == 1 else "s"}</span>'
                    + ("" if upcoming else f'; <b id="nLaws">{laws_n:,}</b> became law') + ".")
     keys = ['<span class="key"><i class="sq h0"></i>None</span>', '<span class="key"><i class="sq h1"></i>1&ndash;4 bills</span>',
             '<span class="key"><i class="sq h2"></i>5&ndash;14</span>', '<span class="key"><i class="sq h3"></i>15 or more</span>']
@@ -1119,7 +1201,7 @@ def issue_page(issue, states, year, years, default, upcoming, congress=None, thi
             + ([f"For {thin[0]}{'–' + str(thin[-1]) if len(thin) > 1 else ''} we have only each bill&rsquo;s title and a short summary, {missing(iid)}."] if thin else [])))
     note_html = "".join(f'<p class="note">{x}</p>' for x in notes)
     # Link previews and the canonical link (site_meta.py): the default year's page is the issue's folder.
-    facts = facts_line(iid, by, names, ytext, upcoming, us_n, us_l)
+    facts = facts_line(iid, by, names, ytext, upcoming, us_n, us_l, yin)
     page_desc = f"{DESC.get(iid, '')} {facts}".strip()
     # (The default year's page is the issue's address: its title names no year.)
     page_title = f"{issue['name']}: bills in every state{'' if year == 'all' else ', ' + ytext}"
@@ -1161,10 +1243,9 @@ def issue_page(issue, states, year, years, default, upcoming, congress=None, thi
 <label for="filter" class="vh">Show</label>
 <select id="filter"><option value="">All bills</option><option value="law">Became law</option><option value="moving">Still moving</option>{fopts}</select>
 <label for="party" class="vh">Sponsor's party</label>
-<select id="party"><option value="">Sponsor&rsquo;s party: all</option><option value="D">Democrats</option><option value="B">Both parties</option><option value="R">Republicans</option><option value="-">Committee or none</option></select><button type="button" class="info" id="partyInfo" aria-expanded="false" aria-controls="partyNote" aria-label="About sponsor&rsquo;s party">&#9432;</button>
+<select id="party"><option value="">Sponsor&rsquo;s party: all</option><option value="D">Democrats</option><option value="B">Both parties</option><option value="R">Republicans</option><option value="-">Committee or none</option></select>
 <input type="search" id="find" placeholder="Find a state" aria-label="Find a state">
 </div>
-<p class="note hidden" id="partyNote">{PARTY_NOTE}</p>
 <p class="note" id="count" aria-live="polite"></p>
 {"".join(blocks)}{fed_block}
 <footer>Bills are found by the words in their titles and summaries, so a few are missed and a few are only partly about the issue. Bills for one city or county are left out. Open a bill for its status, votes and who to contact. &middot; <a href="/about/">About</a> &middot; <a href="{site_meta.SUPPORT}">Support this site</a></footer>
@@ -1173,7 +1254,7 @@ def issue_page(issue, states, year, years, default, upcoming, congress=None, thi
 // Both menus filter the bills, and the map, the counts line and the table follow them (counted from the list's own
 // items: data-n, alive that year; data-l, became law that year; data-p, the sponsors' party). "Find a state" only
 // hides states' lists. Congress's list (section.fed) is filtered too, and counted on its own line.
-const UPCOMING = {"true" if upcoming else "false"}, YEAR = "{ytext}";
+const UPCOMING = {"true" if upcoming else "false"}, YEAR = "{ytext}", YIN = "{yin.lower()}";
 const step = (n) => (n >= 15 ? 3 : n >= 5 ? 2 : n ? 1 : 0);
 // Sponsors' party: each state's bills that year (as the Show menu filters them) split D, B, R and none, drawn as a thin
 // bar on its tile (hidden when one party is chosen) and a bigger one in the panel, whose parts set the party menu.
@@ -1181,6 +1262,8 @@ const PARTS = [["D", "Democrats"], ["B", "Both parties"], ["R", "Republicans"], 
 // The panel's key, short enough for one line: "43 Dem · 1 both · 41 Rep".
 const PSHORT = {{ D: "Dem", B: "both", R: "Rep", "-": "committee" }};
 const PCLASS = {{ D: "pD", B: "pB", R: "pR", "-": "pN" }};
+// "Sponsors" in the panel's key is an explained word (iterm()): what sponsor's party means.
+const PNOTE = {json.dumps(iterm("Sponsors", html.unescape(PARTY_NOTE)))};
 const PWORDS = {{ D: "Democratic sponsors", B: "sponsors from both parties", R: "Republican sponsors", "-": "no party sponsor (committee bills)" }};
 let SPLIT = {{}}, PP_FOCUS = null;
 // Of those, the bills from the older records (data-x: titles and short summaries only), by party: their part of each
@@ -1201,7 +1284,7 @@ function pbig(sp) {{
   if (!sp || !sp.some(Boolean)) return "";
   const pv = document.getElementById("party").value, f = pv ? " f" : "", on = (c) => String(pv === c);
   return `<div class="pbig${{f}}">${{PARTS.map(([c], i) => (sp[i] ? `<button type="button" class="${{PCLASS[c]}}" style="flex-grow:${{sp[i]}}" data-pp="${{c}}" aria-pressed="${{on(c)}}" tabindex="-1" aria-hidden="true" title="${{esc(`${{sp[i]}} with ${{PWORDS[c]}}`)}}"></button>` : "")).join("")}}</div>`
-    + `<p class="pkey${{f}}"><span>Sponsors:</span>${{PARTS.map(([c, w], i) => (sp[i] ? `<button type="button" data-pp="${{c}}"${{c === "-" ? ` title="Introduced by a committee, or no sponsor&rsquo;s party is recorded"` : ""}} aria-pressed="${{on(c)}}" aria-label="${{esc(`${{sp[i]}} with ${{PWORDS[c]}}: ${{pv === c ? "show all bills" : "show only these"}}`)}}"><i class="${{PCLASS[c]}}"></i>${{sp[i]}} ${{PSHORT[c]}}</button>` : "")).join("")}}</p>`;
+    + `<p class="pkey${{f}}"><span>${{PNOTE}}:</span>${{PARTS.map(([c, w], i) => (sp[i] ? `<button type="button" data-pp="${{c}}"${{c === "-" ? ` title="Introduced by a committee, or no sponsor&rsquo;s party is recorded"` : ""}} aria-pressed="${{on(c)}}" aria-label="${{esc(`${{sp[i]}} with ${{PWORDS[c]}}: ${{pv === c ? "show all bills" : "show only these"}}`)}}"><i class="${{PCLASS[c]}}"></i>${{sp[i]}} ${{PSHORT[c]}}</button>` : "")).join("")}}</p>`;
 }}
 function ppClick(e) {{
   const b = e.target.closest("[data-pp]");
@@ -1224,7 +1307,7 @@ function apply() {{
   for (const sec of document.querySelectorAll("section.st")) {{
     let any = 0, n = 0, l = 0, mv = 0, nx = 0;
     const sp = [0, 0, 0, 0], xs = [0, 0, 0, 0];
-    for (const li of sec.querySelectorAll("li")) {{
+    for (const li of sec.querySelectorAll("li[data-stage]")) {{
       const s = +li.dataset.stage, f = li.dataset.f.split(" ");
       const shows = !v || (v === "law" && s === 5) || (v === "moving" && s >= 1 && s <= 4) || (v.startsWith("f:") && f.includes(v.slice(2)));
       if (shows && li.dataset.n === "1") {{
@@ -1273,7 +1356,7 @@ function apply() {{
     if (l) a.insertAdjacentHTML("beforeend", `<span class="lawn" aria-hidden="true">${{l}}</span>`);
     const sp = !pv && n ? SPLIT[a.dataset.st] : null;
     if (sp) a.insertAdjacentHTML("beforeend", pbar(sp));
-    const label = (n ? `${{a.dataset.name}}: ${{n}} bill${{n === 1 ? "" : "s"}}${{UPCOMING ? " prefiled" : ""}} in ${{YEAR}}` : `${{a.dataset.name}}: none in ${{YEAR}}`)
+    const label = (n ? `${{a.dataset.name}}: ${{n}} bill${{n === 1 ? "" : "s"}}${{UPCOMING ? " prefiled" : ""}} ${{YIN}}` : `${{a.dataset.name}}: none ${{YIN}}`)
       + (l ? `, ${{l}} became law` : "") + (a.dataset.span ? ` (data for ${{a.dataset.span}})` : "") + (sp ? `; sponsors: ${{splitWords(sp)}}` : "");
     a.title = label;
     a.setAttribute("aria-label", `${{code}}, ${{label}}`);
@@ -1313,15 +1396,16 @@ function showState(st) {{
   if (!st) return;
   const tile = tiles.querySelector(`a[data-st="${{st}}"]`), name = tile ? tile.dataset.name : st === "us" ? "Congress" : st.toUpperCase();
   const h = document.getElementById(st), sec = h && h.closest("section.st");
-  const items = sec ? [...sec.querySelectorAll("li:not(.hidden)")] : [];
+  const items = sec ? [...sec.querySelectorAll("li[data-stage]:not(.hidden)")] : [];
   const n = items.filter((li) => li.dataset.n === "1").length, l = items.filter((li) => li.dataset.l === "1").length;
   const fw = FILTER_WORDS(), only = fw ? ` (${{fw}})` : "";
   const links = st === pinned ? ` ${{items.length ? `<a href="#${{st}}" data-jump>Jump to its bills below</a> · ` : ""}}<a href="#" data-close>Close</a>` : "";
-  pst.innerHTML = `<h3>${{esc(name)}}</h3><p>${{n ? `${{n}} bill${{n === 1 ? "" : "s"}}${{UPCOMING ? " prefiled" : ""}} in ${{YEAR}}` : `No bills in ${{YEAR}}`}}${{only}}${{l ? `, ${{l}} became law` : ""}}.${{links}}</p>`
+  pst.innerHTML = `<h3>${{esc(name)}}</h3><p>${{n ? `${{n}} bill${{n === 1 ? "" : "s"}}${{UPCOMING ? " prefiled" : ""}} ${{YIN}}` : `No bills ${{YIN}}`}}${{only}}${{l ? `, ${{l}} became law` : ""}}.${{links}}</p>`
     + pbig(SPLIT[st])
     + (items.length ? `<ul>${{items.map((li) => {{
-      const a = li.querySelector("a.num"), why = li.querySelector(".why"), t = li.querySelector(".t").textContent, part = li.querySelector(".part");
-      const href = a.getAttribute("href"), to = href ? ` href="${{esc(href)}}"${{a.target ? ' target="_blank" rel="noopener"' : ""}}` : "";
+      const a = li.querySelector(".num"), why = li.querySelector(".why"), t = li.querySelector(".t").textContent, part = li.querySelector(".part");
+      // (A bill here opens in the list below, in place: lists_pages/issueopen.js.)
+      const to = ` href="#emb-${{esc(a.dataset.open)}}" data-go="${{esc(a.dataset.open)}}"`;
       return `<li><a${{to}} title="${{esc(t)}}"><b>${{esc(a.textContent)}}</b>${{li.querySelector(".tags").outerHTML}}`
         + `<span class="tt">${{esc(why ? t.replace(/[.\\s]+$/, "") : t)}}${{part ? `<span class="part"><i>${{esc(part.textContent)}}</i>${{why ? `: ${{esc(why.textContent)}}` : ""}}</span>`
           : why ? `<span class="why">: ${{esc(why.textContent)}}</span>` : ""}}</span></a>`
@@ -1344,7 +1428,7 @@ try {{ CHART = localStorage.getItem("abt:issueview") === "chart"; }} catch (e) {
 function chartRow(st, name, n, l, sp, pv, max, xs, nx) {{
   const cut = n > max, frac = Math.min(n, max) / (max || 1);
   const parts = barParts(sp, xs, pv, n, nx || 0);
-  const fw = FILTER_WORDS(), words = `${{name}}: ${{n ? `${{n}} bill${{n === 1 ? "" : "s"}}${{UPCOMING ? " prefiled" : ""}} in ${{YEAR}}` : `none in ${{YEAR}}`}}${{fw ? ` (${{fw}})` : ""}}`
+  const fw = FILTER_WORDS(), words = `${{name}}: ${{n ? `${{n}} bill${{n === 1 ? "" : "s"}}${{UPCOMING ? " prefiled" : ""}} ${{YIN}}` : `none ${{YIN}}`}}${{fw ? ` (${{fw}})` : ""}}`
     + (l ? `, ${{l}} became law` : "") + (sp && !pv && n ? `; sponsors: ${{splitWords(sp)}}` : "");
   return `<button type="button" class="crow${{st === pinned ? " sel" : ""}}" data-st="${{st}}" title="${{esc(words)}}" aria-label="${{esc(words)}}" aria-pressed="${{st === pinned}}" aria-controls="panel">`
     + `<span class="cn"><span class="full">${{esc(name)}}</span><span class="ab">${{st === "us" ? "U.S." : st.toUpperCase()}}</span></span>`
@@ -1452,15 +1536,12 @@ document.addEventListener("click", (e) => {{
   const from = a.closest("#pstate") ? "panel" : a.closest("details.table") ? "table" : "";
   if (from) countUse(`issue/to a state/${{from}}`);
 }});
-document.getElementById("partyInfo").addEventListener("click", (ev) => {{
-  const note = document.getElementById("partyNote"), open = note.classList.toggle("hidden") === false;
-  ev.currentTarget.setAttribute("aria-expanded", String(open));
-}});
 // Firefox and Safari keep a menu's choice when the page is reloaded or reached with Back.
 // apply() also draws the panel's party bar (and keeps the menus' choices after a reload or Back).
 apply();
 setChart();
 </script>
+<script>{OPEN_JS}</script>
 <script>{FOLLOW_JS}</script>
 </body>
 </html>
@@ -1470,6 +1551,11 @@ setChart();
 
 # Following an issue (2026-12-01, the owner): "Follow this issue in [place]" beside the title, lists_pages/issuefollow.js
 # and issuefollow.css, put inside each issue page; Your bills (/your-bills/#issues) reads recent.json (write_recent()).
+# Bills opened in place (2026-12-04): embed.js's Opener (the part for single bills, as on Your bills) and
+# lists_pages/issueopen.js, which wires the rows to it.
+_EMBED = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lists_pages", "embed.js")).read()
+OPEN_JS = (_EMBED[_EMBED.index("// One bill opened in place"):] + "\n"
+           + open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lists_pages", "issueopen.js")).read()).replace("</", "<\\/")
 FOLLOW_JS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lists_pages", "issuefollow.js")).read().replace("</", "<\\/")
 FOLLOW_CSS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lists_pages", "issuefollow.css")).read()
 
@@ -1541,6 +1627,7 @@ def main(site):
         # The issue's feeds (feed.xml, and by-state.txt for the per-state ones) and the pages' box offering them.
         fed = feeds(site, issue, states, congress)
         write_recent(site, issue, states, congress)
+        write_light(site, iid, {**states, **congress})
         feed_n += sum(1 for st, n in fed.items() if n and st != "us")
         fbox = feed_box(iid, {**{st: d["name"] for st, d in states.items()}, **{st: d["name"] for st, d in congress.items()}})
         for y in years:

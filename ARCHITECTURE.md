@@ -260,7 +260,7 @@ opened (`later()`, `STALE`, `showView()`).
 | Page | Source | Main functions |
 |---|---|---|
 | Front page `/` | `home.html` (+ `named.js`) | map `drawMap()`, `control()`, `partyPanel()`; Show menu `render()`; issue view `drawIssue()`, `showPanel()` (reads `issues/<id>/bills.json`), `drawChart()`; "Bills that became law" `lawsView()`; Your bills panel `drawMine()`, `starClick()`, `markSeen()`, `mineView()`; search `prep()`, `load()`, `parse()`, `numScore()`, `run()`, `searchView()` (reads `search/<st>.json`) |
-| `/issues/`, `/issues/<id>/` | `issues_site.py` | `main()`, `issue_page()`, `tile_map()`, `bill_items()`, `stage_text()` (the build's words, from the issues file) |
+| `/issues/`, `/issues/<id>/` | `issues_site.py` | `main()`, `issue_page()`, `tile_map()`, `bill_items()`, `stage_text()` (the build's words, from the issues file); a row opens in place (`num_button()`; `lists_pages/issueopen.js` with embed.js's `Opener`; older bills' `litePanel()` from `issues/<id>/light.json`, `write_light()`) |
 | `/compare/` | `compare_site.py` | `page()`, `latest()`; chart from `sankey.js` |
 | `/your-bills/` | `lists_pages/yourbills.html` | tabs `syncTabs()`, `drawStrip()`; `drawStarred()`, `drawLists()`, `drawFollows()`; rows via `OneList.items()`/`.draw()` (`onelist.js`); a row opens the state's card in a frame (`embed.js`'s `Opener`) |
 | `/list/#<slug>` | `lists_pages/list.html` | `load()`, `redraw()`, `drawButtons()`; `Frames.show()` with `listGroups()` (embed.js): each state's page draws its bills |
@@ -286,7 +286,7 @@ opened (`later()`, `STALE`, `showView()`).
 - `lists_pages/watchrows.js` (`WatchRows`): the watchlist's rows and groups, news box; `rows.css` styles them (classes
   `wr-*`).
 - `lists_pages/onelist.js` (`OneList`): /your-bills/'s list across states; runs each state's `profile.<hash>.js`.
-- `lists_pages/embed.js` (`Frames`, `Opener`, `listCodes`, `listGroups`): state pages in frames at `#embed=...`.
+- `lists_pages/embed.js` (`Frames`, `Opener`, `listCodes`, `listGroups`): state pages in frames at `#embed=...`. The issue pages carry its `Opener` part with `issueopen.js`.
 - `lists_pages/named.js` (`NamedLists`): the list button beside each star; on state pages, the front page, the editor.
 - `lists_pages/sankey.js` (`drawSankey`): the odds chart, for the Statistics tab and /compare/.
 - `lists_pages/common.css`: styles for the three list pages.

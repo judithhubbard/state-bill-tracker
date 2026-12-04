@@ -2353,8 +2353,8 @@ def write_issues(session, inputs, page, current, labels=None, light=None):
     the lists say "One part of a larger bill")], ...]}. Local bills for one
     place and placeholder bills are left out, as in the statistics. labels may be a function of the matched records'
     indices, giving {index: label}. With light (a light session's, write_light_issues()): a function of the same giving
-    {"urls": {index: the legislature's own page for the bill, or ""}, "titles": whether the file has titles only}; each
-    bill's link is then its 15th field, and the file says "light" (no page on this site) and "titles"."""
+    {"urls": {index: the legislature's own page for the bill, or ""}, "titles": whether the file has titles only, "facts":
+    {index: light_facts()}}; each bill's link is then its 15th field, its facts the 16th, and the file says "light" (no page on this site) and "titles"."""
     import issues
     # Matching is most of a state's build time, and a bill's matches depend only on its text and issues.py's rules: each
     # bill's are kept (cached_json(), keyed by its title, summary and "What it does"), so only new or changed texts
@@ -2413,6 +2413,9 @@ def write_issues(session, inputs, page, current, labels=None, light=None):
         b[12] = labels[i][0] if labels else ""
         if extra_:
             b.append(extra_["urls"].get(i) or "")
+            # (And what the issue pages' short panel shows for it: light_facts(), in issues/<id>/light.json.)
+            if extra_.get("facts"):
+                b.append(extra_["facts"].get(i) or {})
     # The day each bill was introduced (or prefiled), for the main page's and the next session's bills: the issue feeds
     # (/issues/<id>/feed.xml, issues_site.py's feeds()) list the newest first. (A data bundle kept from before 2026-12-01
     # has none: the feeds then use the last action's day.)
@@ -2450,6 +2453,25 @@ def light_label_inputs(recs):
     return out
 
 
+def light_facts(r):
+    """A light record's facts for the issue pages' short panel on an older bill (2026-12-04, the owner: an older bill opens
+    in place too, never straight to the legislature's site): its sponsor ("s"; "p" prime sponsors, "co" co-sponsors), first
+    committees ("c": [house letter, name]), its days ("d": introduced, passed the Senate, passed the House or Assembly,
+    sent to the governor, signed, vetoed; "" where none), its chapter ("ch"; 0 for none) and what it does ("w": the
+    summary, else "What it does", cut at 600 characters as the file keeps them). issues_site.py moves them out of the page
+    into issues/<id>/light.json, read when an older bill is first opened."""
+    kd = [r.get("first") or ""] + list(r.get("keyDates") or [])
+    day = lambda j: ((kd[j] if j < len(kd) else "") or "").split(";")[-1][:10]
+    v = (r.get("vers") or [{}])[0]
+    comms = [[c[0], c[1]] for c in (r.get("firstComms") or []) if len(c) > 1 and c[1]]
+    if not comms:
+        comms = [list(c.split(" · ", 1)) for c in (r.get("comms") or [])[:2] if " · " in c]
+    out = {"s": v.get("sponsor") or "", "p": v.get("primes") or 0, "co": r.get("cosp") or 0, "c": comms[:3],
+           "d": [day(0), day(2), day(3), day(5), day(6), day(7)], "ch": r.get("chapter") or 0,
+           "w": r.get("summary") or r.get("what") or ""}
+    return {k: x for k, x in out.items() if x}
+
+
 def light_urls(session, nums, current, profile_js):
     """Each bill's page on the legislature's own site, from the profile's STATE.billUrl(number, session), or "" where the
     profile has none for an older session (lists_pages/billurls.js: an address that's the same for another bill, or for
@@ -2482,7 +2504,7 @@ def write_light_issues(light, current):
         def extra(idx, L=L, s=s):
             urls = light_urls(s, [L["nums"][i] for i in idx], current, prof_js)
             linked.append(sum(1 for u in urls if u))
-            return {"urls": dict(zip(idx, urls)), "titles": L["titles"]}
+            return {"urls": dict(zip(idx, urls)), "titles": L["titles"], "facts": {i: light_facts(L["recs"][i]) for i in idx}}
         write_issues(s, L["issues"], "", current, labels, extra)
     print(f"   light history: issues files for {len(light)} older sessions ({', '.join(map(str, sorted(light)))}); "
           f"{sum(linked)} bills linked to the legislature's pages")
@@ -3414,6 +3436,7 @@ def compute(prev=None):
     light_issues = {s: {"issues": issue_inputs(s, iwhat[s], itexts[s], {**other_party, **LIGHT_PARTIES.get(s, {})}, long=long_what),
                         "labels": light_label_inputs(ilight[s][0]),
                         "nums": [r["nums"][0] for r in ilight[s][0]],
+                        "recs": ilight[s][0],
                         "titles": sum(1 for r in iwhat[s] if r["summary"] or r.get("what")) < len(iwhat[s]) / 2}
                     for s in ilight}
 
