@@ -19,6 +19,8 @@ WIDE = {  # words in a title: bills with these that the issue missed are read ov
     "earthquakes": [r"\b(?:earthquake|seismic|tsunami|quake|fault|retrofit|liquefaction|volcan|landslide|geolog|injection well|disposal well)"],
     "volcanoes": [r"\b(?:volcan|lava|lahar|eruption|kilauea|vog\b|ash ?fall)"],
     "landslides": [r"\b(?:landslide|mud ?slide|mudflow|debris|rock ?fall|rock ?slide|slope)"],
+    "ccs": [r"\b(?:carbon|co2|pore space|class vi|sequestration)"],
+    "oilgas": [r"\b(?:oil|gas well|drilling|frack|fractur|orphan|plugging|produced water|disposal well|injection well|flaring)"],
     "popularvote": [r"\b(?:popular vote|electoral (?:college|votes?)|presidential electors?|elect\w* (?:the )?president)"]}
 def bills():
     for path in sorted(glob.glob(os.path.join(HERE, "..", "..", ".issues-cache", "*.json"))):
