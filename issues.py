@@ -60,6 +60,20 @@ NOT_PASSING = r"!\b(?:custody|parenting (?:time|plans?)|visitation|divorce|disso
 # Shared exclusions for the seventh batch's rules.
 # A tax break for one kind of income or person ("eliminates the income tax on tips"), not the rates.
 NOT_TAXITEM = r"!\b(?:income tax(?:es)? (?:on|for) (?:tips|overtime|social security|retirement|pensions?|military|veterans?|seniors?|unemployment|annuit\w*|capital gains|interest)|tip(?:ped)? (?:income|workers?|wages)|(?:be )?(?:deducted and )?withheld|endowments?)\b"
+# Shared words for the Taxes group's issues (2026-12-03).
+TAXWORD = r"(?:income tax(?:es|ation)?|taxable income|taxation|tax(?:es|ed)?|tax-free|non-?taxable|adjusted gross income|gross income)\b"
+RETIRE = (r"(?:social security(?! (?:numbers?|administration|card|Act|wage (?:limit|base)|program|trust funds?))(?: benefits?| income| payments?)?|retirement (?:income|benefits?|pay|annuit\w*|distributions?|plan distributions?|account distributions?|compensation)|"
+          r"military (?:retired|retirement) pay|military (?:retirement|pensions?)|pensions?(?: income| benefits?| payments?)?|annuit(?:y|ies)(?: income)?|IRA distributions?|"
+          r"(?:minimum required )?distributions? from (?:\w+ ){0,3}?(?:retirement|pension|IRA)\w*(?: plans?| accounts?)?|income (?:received )?from (?:a |the |certain )?(?:[\w']+ ){0,2}?retirement (?:savings )?(?:plans?|systems?)|retirement accounts? (?:qualified )?distributions?)")
+NOT_FOOD = r"!\b(?:restaurants?|food (?:services?|establishments?|trucks?|banks?|pantr\w*|deserts?|safety|and beverage tax\w*)|donat\w*|vending machines?|meals tax\w*|(?:retail )?food stores?|duties|tariffs?|inventory|license tax|mutual aid|cafeterias?|admissions and amusement|charit\w*|food (?:distribution|lines?)|animal (?:food|feed)|pet food|feed|livestock|hemp|cannabis|marijuana)\b"
+NOT_TIPS = r"!\b(?:interchange (?:\(swipe\) )?fees?|payment card networks?|credit card (?:transaction )?fees?|swipe fees?|excluding tips|employer-paid|tip lines?|anonymous tips?|tip credits?|tips? (?:from|regarding|about) (?:the public|citizens)|sales (?:and use )?tax\w*|exempt\w* from (?:the )?overtime|exemptions? (?:to|from) overtime|overtime (?:exemption|requirements?|rules?)|(?:farm )?employer (?:overtime )?tax credits?|overtime tax credits?|support orders?|child support|Medicaid|nursing (?:facilit\w*|homes?)|CNA)\b"
+NOT_RETIRE = r"!\b(?:tax-sheltered|creditors?|money judgments?|bankruptcy|Federal Unemployment Tax|Federal Insurance Contributions?|pre-tax contributions?|alimony|occupation tax|blind pensions?|tax levy|pension[- ]funding|relief funds?|insurance premium tax\w*|tax-exempt (?:pension|retirement) (?:plans?|arrangements?)|auto(?:matic)?[- ]?(?:re)?enroll\w*|(?:real )?property tax(?:es)? (?:relief|refunds?|rebates?|exemptions?|credits?|freez\w*|deferr\w*|abatements?)|(?:partial )?exemption from real property tax\w*|homestead (?:exemptions?|credits?|refunds?)|household income|ad valorem|rent rebates?|circuit breakers?|payroll tax\w*|FICA|self-employment tax\w*|Social Security and Medicare taxes|contribution and benefit base|wage base|pension (?:obligation|funding|debt|liabilit\w*|bonds?)|unfunded|employer contributions?|contributions? to (?:\w+ ){0,3}?(?:plans?|accounts?)|windfall elimination|government pension offset|child support|support orders?|annuity contracts?|insurance policies|down payments?|homebuyers?|Social Security (?:payroll )?tax(?:es)?\b(?! (?:on|of)))\b"
+NOT_EITC = r"!\b(?:stillb\w*|(?:not|shall not|may not) be (?:counted|considered|included|treated) as (?:income|resources)|disregard\w*|outreach|educational improvement|opportunity scholarship\w*|scholarship organi[sz]ations?|Public School Code|Champion for Children|child (?:and dependent )?care)\b"
+NOT_FUEL = r"!\b(?:aviation|jet fuel|aircraft|airports?|marine|watercraft|boats?|vessels?|biodiesel|ethanol|sustainable aviation|hydrogen|renewable (?:fuels?|diesel)|clean fuels?|low[- ]carbon fuels?)\b"
+NOT_EVFEE = r"!\b(?:credits? (?:under|against|for)|tax credits?|property tax\w*|rebates?|charging (?:station|equipment|infrastructure) (?:fees?|rebates?|grants?)|price per kilowatt|itemiz\w*|parking|toll\w*|HOV|high[- ]occupancy)\b"
+SIN = (r"(?<!non-)(?:e-liquids?|liquid nicotine|cigarettes?|tobacco(?: products)?|cigars?|vap(?:e|es|ing|or products?)|e-cigarettes?|electronic (?:smoking|nicotine|cigarettes?)(?: devices?| delivery systems?| products?)?|nicotine(?: products?)?|"
+       r"alcoholic (?:beverages?|liquors?)|alcohol|liquors?|beer|wines?|distilled spirits|spirits|malt beverages?|ciders?)")
+NOT_SIN = r"!\b(?:Department of Taxation|escrow\w*|units sold|Alcohol and Tobacco Tax and Trade Bureau|tobacco settlement|master settlement|Tax Law, (?:the )?[A-Z]\w+|Use Fuel Tax Law|liquor profit tax|motor fuel, sales and use|sales and use, tobacco|except\w* for alcohol\w*)\b"
 # Cannabis, psychedelics and kratom have their own issues.
 NOT_OTHERDRUGS = r"!\b(?:cannabis|marijuana|marihuana|hemp|THC|psilocybin|psychedelic\w*|hallucinogen\w*|kratom|mitragyn\w*|tobacco|nicotine|alcohol\w*)\b"
 # Wildlife fertility control.
@@ -802,6 +816,76 @@ ISSUES = [
                [r"\b(?:reduc\w*|eliminat\w*|lower\w*|decreas\w*|phase\w*-in a reduction in)\b (?:\w+ ){0,5}?(?:tax )?rates?\b|\brate reductions?\b", r"\b(?:individual|personal) income tax", NOT_TAXITEM, r"!\b(?:corporat\w* (?:net )?(?:income |franchise )?tax rates?|county income tax|incentiv\w*|sales and use tax rates?)\b"]],
      "filters": {"Elimination": [r"\beliminat", r"\brepeal", r"\babolish", r"\bphas\w*[- ]out\b", r"\bno (?:state )?income tax\b"],
                  "Flat tax": [r"\bflat\b", r"\bsingle (?:income )?tax rate\b"]}},
+    {"id": "grocerytax", "group": "Taxes", "name": "Sales tax on groceries", "words": ["grocery tax", "food tax", "sales tax on food"],
+     # (2026-12-03) State and local sales tax on food bought to eat at home: exempting it, cutting or phasing out its
+     # rate, letting towns drop theirs, grocery tax credits and holidays (Hawaii's general excise tax counts). Not prepared
+     # food and restaurant meals, food donations and charities, pet food, or food stores' other taxes.
+     "rules": [[r"\b(?:sales (?:and use )?tax(?:es|ation)?|use tax|general excise tax|tax(?:es)?)\W+(?:\w+\W+){0,6}?(?<![\s(]prepared )(?<!^prepared )(?:groceries|grocery|food)\b(?! and beverage establishments)|\b(?<![\s(]prepared )(?<!^prepared )(?:groceries|grocery|food)\W+(?:\w+\W+){0,6}?(?:sales (?:and use )?tax(?:es|ation)?|use tax|general excise tax|tax(?:es)?)\b",
+                r"\b(?:sales|use tax|retail|general excise)\b", NOT_FOOD],
+               [r"\bexempt\w* (?:the )?(?:retail )?sales? of (?:\w+ ){0,3}?(?:food|groceries)\b", r"\b(?:sales|use) tax", NOT_FOOD],
+               [r"\b(?:grocery|food) (?:sales )?tax (?:credits?|rebates?|refunds?|relief)\b|\bgrocery (?:tax|credit)\b|(?<![\s(]prepared )(?<!^prepared )\bfood tax\b"]]},
+    {"id": "tipstax", "group": "Taxes", "name": "Taxes on tips and overtime", "words": ["no tax on tips", "no tax on overtime", "tips", "overtime"],
+     # (2026-12-03) Income tax exemptions, deductions and subtractions for tips and overtime pay, state and federal
+     # ("No Tax on Tips"). Not overtime rules themselves (who is exempt from overtime pay: Jobs and workers), the tip
+     # credit against the minimum wage, employers' credits for overtime they pay (New York's farm employer overtime
+     # credit), sales tax on restaurant gratuities, or overtime counted in child support or Medicaid staffing formulas.
+     "rules": [[r"\bno tax on (?:tips|overtime)\b"],
+               [r"\b(?:tips|tip income|tipped (?:wages|income|compensation)|cash tips|gratuities|overtime(?: pay| compensation| wages| income)?)\W+(?:\w+\W+){0,8}?" + TAXWORD
+                + r"|" + TAXWORD + r"\W+(?:\w+\W+){0,8}?(?:tips|tip income|tipped (?:wages|income|compensation)|gratuities|overtime)\b", NOT_TIPS],
+               [r"\b(?:deduct\w*|subtract\w*|exclu\w*|exempt\w*|modification) (?:\w+ ){0,4}?(?:qualified )?(?:tips|tip income|tipped (?:wages|income)|cash tips|gratuities|overtime (?:pay|compensation|wages|income))\b", r"\b(?:income tax\w*|taxable income|taxation|adjusted gross income)\b", NOT_TIPS],
+               [r"\bdeductions? for (?:\w+ ){0,3}?(?:qualified )?(?:overtime (?:pay|compensation|wages|income)|tip(?:ped)? income|cash tips|tips received)\b|\b(?:wage )?income earned from overtime\b", NOT_TIPS]]},
+    {"id": "retiretax", "group": "Taxes", "name": "Taxes on Social Security and retirement income", "words": ["social security", "pension", "retirement income", "military retirement"],
+     # (2026-12-03) State and federal income tax on Social Security benefits, pensions, annuities, IRA and 401(k)
+     # payouts and military retired pay: exemptions, deductions, subtractions, their income limits, withholding on them.
+     # Not property tax relief for seniors (whose income tests count Social Security), payroll taxes that fund Social
+     # Security, public pension systems' funding and service credit, retirement savings (contributions, auto-IRAs), or
+     # Social Security in child support formulas.
+     "rules": [[r"\b" + RETIRE + r"\W+(?:\w+\W+){0,8}?" + TAXWORD + r"|" + TAXWORD + r"\W+(?:\w+\W+){0,8}?" + RETIRE + r"\b", NOT_RETIRE],
+               [r"\b(?:deduct\w*|subtract\w*|exclu\w*|exempt\w*) (?:\w+ ){0,4}?" + RETIRE + r"\b", r"\b(?:income tax\w*|taxable income|taxation|adjusted gross income)\b", NOT_RETIRE],
+               [r"\b(?:exempt\w*|exclu\w*|deduct\w*|subtract\w*) (?:\w+ ){0,4}?(?:social security (?:benefits|income)|retirement income|military (?:\w+ )?retire(?:ment|d)(?: pay| benefits?| income)?|pension income)\b", NOT_RETIRE],
+               [r"\bincome tax\w*\W+(?:\w+\W+){0,4}?(?:exclusions?|deductions?|exemptions?|subtractions?)\W+(?:\w+\W+){0,3}?(?:retire\w*|pensions?)\b|\btax(?:es)? on (?:\w+ ){0,3}?retirees\b", NOT_RETIRE],
+               [r"\b" + RETIRE + r"\W+(?:\w+\W+){0,3}?(?:subtractions?|exclusions?|deductions?)\b|\b(?:social security|pension and retirement income|retirement income|pension) (?:benefits? )?(?:subtractions?|exclusions?|deductions?)\b|"
+                r"\b(?:exemptions?|exclusions?) for (?:\w+ ){0,2}?(?:pensions?|annuit\w*|retirement (?:income|benefits?|pay))\b", NOT_RETIRE]]},
+    {"id": "familycredits", "group": "Taxes", "name": "Child and earned income tax credits", "words": ["child tax credit", "earned income tax credit", "eitc", "ctc", "working families tax credit"],
+     # (2026-12-03) Child tax credits (state and federal, young child credits, baby bonuses) and earned income tax
+     # credits (Washington's Working Families Tax Credit): new credits, amounts, refundability, who qualifies. Not child
+     # and dependent care credits (Child care), credits named for children's charities ("Champion for Children"),
+     # Pennsylvania's EITC (its Educational Improvement Tax Credit, a scholarship credit: School vouchers), or rules that
+     # don't count the credit as income for benefits.
+     "rules": [[r"\bchild tax credits?\b|\b(?:young |refundable |dependent )?child(?:'s)? (?:income )?tax credits?\b|\b(?:refundable |young |state |Minnesota |Kentucky |Colorado |\w+ )?child credits?\b|\bempire state child (?:tax )?credit\b|\bchild and dependent tax credits?\b|\bbaby bonus\b", NOT_EITC],
+               [r"\bearned income (?:tax )?credits?\b|\bworking famil(?:y|ies)'? (?:income )?(?:tax )?credits?\b|\b(?:child and|thriving) famil(?:y|ies)'? tax credits?\b", NOT_EITC],
+               [r"(?-i)\b(?:EITC|CalEITC|YCTC|CTC)\b", r"\bcredits?\b", NOT_EITC]]},
+    {"id": "gastax", "group": "Taxes", "name": "Gas taxes and electric vehicle fees", "words": ["gas tax", "fuel tax", "ev fee", "road usage charge", "mileage tax", "diesel tax"],
+     # (2026-12-03) Taxes on gasoline and diesel (rates, indexing, holidays and suspensions, refunds and exemptions,
+     # how the money is shared with roads and towns), and what electric and hybrid cars pay instead: registration fees,
+     # taxes on charging, mileage-based road usage charges. Not aviation, marine or renewable fuels' taxes and credits,
+     # natural gas severance taxes, or electric vehicle rebates and charging prices.
+     "rules": [[r"\b(?:motor (?:vehicle )?fuels?|gasoline|(?<!natural )(?<!oil and )(?<!oil & )gas(?= tax)|diesel(?: fuel)?|special fuels?|liquid fuels?|fuel) (?:excise |use |license |road )?tax(?:es|ation)?\b", NOT_FUEL],
+               [r"\b(?:gasoline|diesel(?: fuel)?|motor fuels?)\W+(?:\w+\W+){0,5}?(?:rates? of )?tax(?:es)?\b|\btax(?:es)? (?:levied |imposed )?(?:on|upon) (?:\w+ ){0,3}?(?:motor (?:vehicle )?fuels?|gasoline|diesel)\b", NOT_FUEL],
+               [r"\bgas tax holiday\b|\bfuel tax (?:holiday|suspension)\b"],
+               [r"\b(?:electric|hybrid|plug-in|zero[- ]emission|alternative[- ]fuel)\w* (?:\w+ ){0,3}?vehicles?\W+(?:\w+\W+){0,6}?(?:registration )?(?:fees?|surcharges?|taxes|excise)\b|"
+                r"\b(?:fees?|surcharges?|tax(?:es)?) (?:on|for) (?:\w+ ){0,3}?(?:electric|hybrid|plug-in|zero[- ]emission|alternative[- ]fuel)\w* (?:\w+ ){0,2}?vehicles?\b", NOT_EVFEE],
+               [r"\b(?:electric vehicle charging|charging stations?)\W+(?:\w+\W+){0,6}?(?:excise |road (?:repair )?)?tax(?:es|ation)?\b", r"!\btax credits?\b", NOT_EVFEE],
+               [r"\b(?:road|highway) (?:usage|user|use) (?:charges?|fees?|tax\w*)\b(?! (?:distribution|fund|account))|\bmileage[- ]based (?:user )?(?:fees?|charges?|tax\w*)|\bvehicle[- ]miles?[- ]traveled (?:fees?|charges?|tax\w*)|\bvehicle mileage (?:user )?(?:fees?|charges?|tax\w*)|\b(?:VMT|per[- ]mile) (?:fees?|charges?|tax\w*)"]],
+     "filters": {"Gas and diesel taxes": [r"\b(?:fuels?|gas(?:oline)?|diesel) (?:excise |use |license |road )?tax", r"\btax(?:es)? on (?:\w+ ){0,3}?(?:motor fuels?|gasoline|diesel)"],
+                 "Electric vehicle fees and mileage charges": [r"\b(?:electric|hybrid|plug-in|zero[- ]emission)\w* (?:\w+ ){0,3}?vehicles?\b", r"\bmileage\b", r"\b(?:road|highway) (?:usage|user|use) (?:charges?|fees?)", r"\bper[- ]mile\b"]}},
+    {"id": "filmtax", "group": "Taxes", "name": "Film and TV tax credits", "words": ["film tax credit", "film incentive", "movie", "television production", "motion picture"],
+     # (2026-12-03) Tax credits, rebates and incentive programs for film, TV, digital media and stage productions and
+     # studios. Other business incentives are left out: too many kinds to read as one subject (enterprise zones, jobs
+     # credits, data centers' exemptions, which are on Data centers).
+     "rules": [[r"\b(?:film|motion pictures?|television|movies?|entertainment industry|digital media|audiovisual|theatrical|musical|post-production)\w* (?:\w+ ){0,4}?(?:tax credits?|tax incentives?|(?:production|investment) (?:tax )?(?:credits?|incentives?|rebates?|grants?)|incentive programs?|rebate programs?)\b"],
+               [r"\bfilm (?:\w+ ){0,2}?incentives?\b|\b(?:motion picture|film|live theat(?:er|re)|theatrical) (?:production )?(?:tax )?credits?\b|\b(?:motion picture|film|television(?: series)?|movie)\w* productions?\W+(?:\w+\W+){0,3}?(?:incentives?|credits?)\b"]]},
+    {"id": "estatetax", "group": "Taxes", "name": "Estate and inheritance taxes", "words": ["estate tax", "inheritance tax", "death tax"],
+     # (2026-12-03) State and federal estate, inheritance and generation-skipping taxes: rates, exemption amounts,
+     # repeal, farms and family businesses. Not real estate taxes (property tax) or real estate transfer taxes.
+     "rules": [[r"(?<!\breal )(?<!\breal-)(?<!\breal property )\bestate (?:and (?:inheritance|gift) )?tax(?:es|ation)?\b|\binheritance (?:and estate )?tax(?:es)?\b|\bdeath tax(?:es)?\b(?! credits?)|\bgeneration[- ]skipping transfer tax\b|\b(?:net )?taxable estate exemptions?\b"]]},
+    {"id": "sintax", "group": "Taxes", "name": "Tobacco, vaping and alcohol taxes", "words": ["cigarette tax", "vape tax", "alcohol tax", "liquor tax", "beer tax", "sin tax"],
+     # (2026-12-03) Taxes on cigarettes, other tobacco, vapor products and nicotine, and on beer, wine and liquor:
+     # rates, new taxes on vapes, what the money pays for. Not cannabis taxes (Cannabis), licenses and fees alone, or
+     # the tobacco settlement; not a tax law named in a list of the state's tax laws.
+     "rules": [[r"\b" + SIN + r"\W+(?:\w+\W+){0,4}?(?:excise |gross receipts |sales )?tax(?:es|ation)?\b|\btax(?:es|ation|ing)? (?:rates? )?(?:imposed |levied )?(?:on|upon|of) (?:\w+ ){0,3}?" + SIN + r"\b", NOT_SIN]],
+     "filters": {"Tobacco and vaping": [r"\bcigar", r"\btobacco\b", r"\bvap", r"\bnicotine\b", r"\be-cig"],
+                 "Alcohol": [r"\balcohol", r"\bliquor", r"\bbeer\b", r"\bwines?\b", r"\bspirits\b", r"\bmalt beverage", r"\bcider\b"]}},
     {"id": "homeinsurance", "group": "Housing", "name": "Homeowners insurance", "words": ["home insurance", "property insurance", "fair plan", "citizens", "insurance rates"],
      # Homeowners and property insurance: rates, insurers leaving or not renewing, insurers of last resort (Citizens, FAIR
      # plans), discounts for fortified roofs and wildfire or hurricane mitigation, flood insurance. Not auto or title

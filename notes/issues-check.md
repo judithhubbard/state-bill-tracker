@@ -871,3 +871,76 @@ mudslides, landslides") is doubtful. Recall: every bill since 2021 whose text na
 rockfall or unstable slope was read (48): missed are Oregon's SB 1501 of 2022 (forestland agreement; "landslide
 modeling" once in a long summary), New Mexico's SB 6 of 2023 (Hermits Peak fire recovery, "flooding, or debris flows" in
 a list) and Kentucky's HB 544 of 2025 (relief after storms, floods and landslides), each named in passing.
+
+## Taxes: eight more issues (2026-12-03, the owner)
+
+The Taxes group had two issues (Income tax cuts, Property tax relief); the owner asked for more. Each candidate was
+measured over the published bills in .issues-cache (459,651 bills, all sessions; counts below are sessions starting
+2023-2026, and "current" is each state's current page), then 40 matches drawn at random were read (title and the matched
+passage), the rules fixed, and a fresh 40 read again (four rounds; the wrong ones in the last round were mostly passing
+mentions: an omnibus that lists the tax, a credit card fee bill that names tips, a captioning bill that uses the film fund). Recall: every bill in a few big states since
+2023 whose title or summary names the subject loosely was read, matched or not.
+
+| Issue | Bills 2023-26 (current) | States 2023-26 | Right of 40, last round | Recall in big states |
+|---|---|---|---|---|
+| Sales tax on groceries (`grocerytax`) | 236 (80) | 29 | 36 | all grocery bills in MO, TN, MS, KS, NY, CA, TX, IL |
+| Taxes on tips and overtime (`tipstax`) | 196 (135) | 37 | 37 | 63 of 63 in NY, CA, TX, IL, NJ, PA, CT, MN, Congress |
+| Taxes on Social Security and retirement income (`retiretax`) | 584 (177) | 42 | 38 | about 95% in NY, CA, TX, IL, NJ, PA, CT, MN |
+| Child and earned income tax credits (`familycredits`) | 466 (179) | 43 | 38 | about 98% (same states) |
+| Gas taxes and electric vehicle fees (`gastax`) | 653 (281) | 52 | 35 | about 95% in NY, CA, TX, IL, NJ, PA, FL |
+| Film and TV tax credits (`filmtax`) | 208 (84) | 34 | 37 | 86 of 86 film and theater credits in NY, CA, IL, NJ, GA, LA, HI, TX |
+| Estate and inheritance taxes (`estatetax`) | 308 (122) | 24 | 38 | all in IL, OR, PA, NY, NJ, MA, MD, WA |
+| Tobacco, vaping and alcohol taxes (`sintax`) | 586 (245) | 50 | 36 | 93 of 96 in NY, CA, TX, IL, NJ, PA, FL |
+
+Most counts lean on a few states: groceries on the states that still tax food (MO, MS, HI, TN, KS, AL), estate taxes on
+the states that have one (IL, OR, NJ, MD, PA, MA, HI, RI, WA) and Congress, retirement income on CT, MN, WV, MD, RI.
+
+Scope and what the rounds changed:
+- Groceries: state and local sales tax on food for home (exempting, cutting or phasing out the rate, local options,
+  grocery credits and holidays; Hawaii's general excise tax counts). Not prepared food (a lookbehind on "prepared" before
+  "food"; Washington's "Prepared food sales tax", North Carolina's "Prepared Food Tax"), restaurants and food and beverage
+  establishments, food donations and charities, pet and animal food, vending machines, school cafeterias, Maryland's
+  admissions and amusement tax on food, food stores' other taxes, tariffs on baby food, wine sales at grocery stores.
+  "Food stamps" stays in: Mississippi defines the exempt food as what food stamps can buy (SB 3095 of 2023).
+- Tips and overtime: income tax exemptions, deductions and subtractions, state and federal. Not overtime rules (who is
+  exempt from overtime pay: the first draft's "exempt ... overtime pay" caught them), the tip credit against the minimum
+  wage, employers' credits (New York's farm employer overtime credit, the federal FICA tip credit), swipe and interchange
+  fees on tips, overtime in child support or Medicaid staffing formulas.
+- Retirement income: Social Security, pensions, annuities, IRA and plan distributions, military retired pay. Not senior
+  property tax relief whose income test counts Social Security, payroll taxes and the Social Security Act's other titles,
+  pension funds' funding and service credit, contributions to retirement savings, alimony and child support, the
+  insurance premium tax on annuities. Minnesota's omnibus titles that name property tax provisions beside an unlimited
+  Social Security subtraction are partly missed (HF 493 of 2023); the exclusion is now property tax relief words, not
+  "property tax" alone, which had kept out HF 3045 and SF 12 of 2023.
+- Child and earned income credits: child tax credits (young child, baby bonus, Minnesota's and Kentucky's "child
+  credit"), earned income credits (Washington's Working Families Tax Credit, Pennsylvania's proposed Working Family Income
+  Tax Credit, Ohio's thriving families credit). Not child and dependent care credits (Child care), Pennsylvania's EITC
+  (the Educational Improvement Tax Credit, a scholarship credit), Missouri's Champion for Children credit, stillbirth
+  credits, rules that the credit isn't counted as income for benefits. California's digests that name the credit as
+  existing law in an unrelated bill (SB 333 of 2023, homeless pupils) are left as they are.
+- Gas taxes and EV fees: gasoline and diesel taxes (rates, indexing, holidays, refunds, sharing with roads and towns,
+  Connecticut's highway use tax on trucks), electric and hybrid vehicle fees, taxes on charging, road usage and
+  mileage charges. Not natural gas or "oil and gas" severance taxes (a lookbehind), aviation, marine and renewable fuels,
+  EV rebates and charger tax credits, charging prices, Minnesota's Highway User Tax Distribution Fund named in passing.
+- Film and TV: credits, rebates and incentive programs for film, TV, digital media and live theater productions and
+  studios. Business incentives in general were left out: too many kinds (enterprise zones, jobs credits, R&D) to read as
+  one subject, and data centers' exemptions are on Data centers.
+- Estate and inheritance: not real estate taxes or real estate transfer taxes (lookbehinds on "real"), Pennsylvania's
+  "Line of Duty Death Tax Credit", the gift tax exclusion for 529 plans.
+- Tobacco, vaping and alcohol: excise, sales and wholesale taxes on cigarettes, other tobacco, vapes, e-liquid and
+  nicotine, and on beer, wine and liquor. Not the tobacco settlement and its escrow, a tax law named in a list of the
+  state's tax laws (California's "Cigarette and Tobacco Products Tax Law, Alcoholic Beverage Tax Law"), Virginia's move
+  of tobacco licensing from the Department of Taxation, "non-alcoholic".
+
+Dropped, and why:
+- Tax rebate checks: about 120 bills since 2023 name a rebate, but most are property tax rebates (on Property tax
+  relief), business and film rebates; the surplus rebate checks themselves (Minnesota, Montana, New Mexico, Colorado's
+  TABOR refunds) are a few dozen.
+- Sales tax in general: about 200 bills on rates and holidays, but exemptions run to hundreds of unrelated things
+  (diapers, school supplies, farm equipment, nonprofits); a page for "sales tax" would be a list, not a subject.
+
+Income tax cuts: its rules count only cuts (rates lowered, flat tax, phase-outs, elimination) and leave out bills that
+restore or raise rates (`restor\w* the rates`, `higher rates permanent`). Raises are few: about 25 bills since 2023 in
+6 places (Massachusetts's Fair Share Amendment bills, Hawaii's and Vermont's surtaxes on high earners, Oregon's
+surtax, Congress's millionaires' and ultra-millionaire taxes). Renaming it "Income tax rates" and adding them would be a
+small, clean change, but it changes what the page is; left for the owner.

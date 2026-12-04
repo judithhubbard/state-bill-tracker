@@ -69,6 +69,15 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   penalties and overdoses, contraception, mental health and 988, food additives and dyes, school meals, plastics and
   packaging, heat protections for workers, same-sex marriage (the seventh batch, the same day), and the National Popular Vote compact (2026-11-26, the owner: joining, leaving or repealing it, and amendments adopting it; presidential electors in general stay in Voting's filter; Minnesota's 2023 omnibus, HF 1830, is in `OVERRIDES`). **Earthquakes** (2026-12-03, the owner's watchlist for her earthquake readers): seismic safety and retrofits, building codes' seismic rules, early warning, earthquake insurance and mitigation, tsunamis, fault zones and hazard maps, and quakes set off by injection wells, fracking, geothermal and carbon storage (only where the bill names the quakes); filters "Buildings and retrofits", "Early warning and monitoring", "Insurance", "Quakes set off by wells", "Tsunamis", "Faults and hazard maps". **Volcanoes** and **Landslides** are their own issues (the owner's choice the same day: eruptions, lava-zone insurance and relief, vog and ash, volcano monitoring; landslides, mudslides and debris flows, rockfall, unstable slopes), both small (mostly Hawaii and Congress; Pennsylvania, California, Tennessee, New Jersey and Congress). Left out of Earthquakes: oil and gas "seismic surveys" and offshore seismic testing, "a seismic shift", and earthquakes named in a list of disasters (issues.py's `QUAKE` and `SLIDE`); the checks are in notes/issues-check.md. Groups (`GROUPS`) include
   "Drugs" (cannabis, psychedelics, kratom, overdoses). Each issue may have `words`, a few extra terms for the front page's search (not used for matching).
+  **Taxes** (2026-12-03, the owner: the group had only income tax cuts and property tax relief): eight more, **Sales tax
+  on groceries**, **Taxes on tips and overtime**, **Taxes on Social Security and retirement income**, **Child and earned
+  income tax credits**, **Gas taxes and electric vehicle fees** (filters "Gas and diesel taxes", "Electric vehicle fees
+  and mileage charges"), **Film and TV tax credits**, **Estate and inheritance taxes**, and **Tobacco, vaping and
+  alcohol taxes** (filters "Tobacco and vaping", "Alcohol"). Left out: other business incentives (too many kinds to read
+  as one subject; data centers' exemptions stay on Data centers), sales tax in general (exemptions for hundreds of
+  things), and tax rebate checks (few, and mostly property tax rebates, already on Property tax relief). Child and
+  dependent care credits stay on Child care; tips and retirement income stay off Income tax cuts (`NOT_TAXITEM`). The
+  checks are in notes/issues-check.md.
   **Feeds (2026-12-01, the owner: issues only, not free-text searches; the full "follow" design waits on a mock):** RSS
   per issue, /issues/<id>/feed.xml (a file: the newest 200 bills of the states' current and next sessions, Congress left
   out) and /issues/<id>/<st>.xml (us.xml for Congress; made on request by the Function, lists_pages/bill_worker.js's
