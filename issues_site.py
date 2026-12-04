@@ -1100,12 +1100,8 @@ def issue_page(issue, states, year, years, default, upcoming, congress=None, thi
     notes = []
     if upcoming:
         notes.append("Most legislatures start taking bills in January; these are the bills prefiled so far.")
-    if none:
-        notes.append(f"None in {ytext}: {e(', '.join(none))}.")
-    if upcoming and quiet:
-        notes.append(f"No bills filed yet for {ytext}: {e(', '.join(sorted(names[st] for st in quiet)))}.")
-    if not upcoming and nosession:
-        notes.append(f"No session in {ytext}: {e(', '.join(nosession))}.")
+    # (No lists of the states with none, no session or no bills yet: the map shows them; the owner, 2026-12-04:
+    # "unnecessary".)
     if gaps:
         notes.append(f"No data on this site for {ytext}" + ("" if year in thin else " (the legislature met; this site&rsquo;s data for it begins later)") + f": {e(', '.join(gaps))}.")
     # Older years: what the light history has, and where its bills link (2026-11-29).
