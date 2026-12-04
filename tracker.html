@@ -220,6 +220,9 @@ html.solo .solofoot a { color: var(--navy); text-decoration: none; }
 html.solo .solofoot a:hover { text-decoration: underline; }
 html.embed .mast, html.embed .views, html.embed .sitefoot, html.embed #wl, html.embed #wlActions, html.embed .frameload { display: none !important; }
 html.embed .wrap { display: block; max-width: none; }
+/* An opened card's link to the legislature's own page for the bill: small, at the top right (embedCard()). */
+html.embed #wlList > .offl { float: right; margin: 8px 12px 0 12px; font-size: 13.5px; }
+html.embed #wlList > .offl a { color: var(--navy); }
 html.embed:not(.embedlist) .wcard { border: 0; border-radius: 0; box-shadow: none; background: none; padding: 2px 12px 12px; }
 /* A list's bills (#embed=2026.list..., 2026.mine): the watchlist's sections and cards, each card bounded as on the Watchlist tab. */
 html.embedlist body { padding: 10px 12px 12px; }
@@ -8490,7 +8493,11 @@ const ONE_CARD = () => !!EMBED && !EMBED.list && !EMBED.mine;
 // page's height sent to the list's page whenever it changes, so the frame fits.
 function embedCard(x, cardFor) {
   $("wl").innerHTML = "";
-  $("wlList").innerHTML = x ? cardFor(x) : `<p class="muted">This bill isn't in the ${span(DATA.session)} session's data.</p>`;
+  // The legislature's own page for the bill, at the card's top (2026-12-04, the owner: in an opened card it was only in
+  // "More about this bill", and the footer's link to this site's page was taken for it).
+  const off = x ? officialLinks(x.b, x.b.vers[0]).main || STATE.billUrl(x.b.nums[0]) : "";
+  const offl = off ? `<p class="offl"><a href="${esc(off)}" target="_blank" rel="noopener" data-out="bill-page">The bill on ${esc(BODY)}&rsquo;s site ↗</a></p>` : "";
+  $("wlList").innerHTML = x ? offl + cardFor(x) : `<p class="muted">This bill isn't in the ${span(DATA.session)} session's data.</p>`;
   const d = $("wlList").querySelector(".morebill");
   if (d) fillDetail(d);
   embedSize();

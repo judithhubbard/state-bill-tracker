@@ -154,12 +154,28 @@ const IV = (() => {
   }
   // This session's bills by outcome as one bar (the owner's "Counts 1", 2026-12-04), its parts and key links to the groups.
   const SUMK = [["l", "became law"], ["m", "passed a committee"], ["w", "in committee"], ["x", "didn't pass"]];
+  // "Current sessions", an explained word naming the years each place's session covers: "California and Washington
+  // 2025–26, Tennessee 2026, Congress 2025–26" (#idata's data-spans; 2026-12-04, the owner).
+  let SPANS = {};
+  try { SPANS = JSON.parse(data.dataset.spans || "{}"); } catch (e) {}
+  function spansTerm(lis) {
+    const by = new Map();
+    for (const st of new Set(lis.map((li) => li.dataset.st))) {
+      const sp = SPANS[st] || "";
+      if (!by.has(sp)) by.set(sp, []);
+      by.get(sp).push(st);
+    }
+    const and = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}` : xs[0]);
+    const tip = [...by.entries()].sort((a, b) => b[1].length - a[1].length)
+      .map(([sp, sts]) => `${and(sts.sort((a, b) => (a === "us") - (b === "us") || name(a).localeCompare(name(b))).map(name))} ${sp}`.trim()).join(", ") + ".";
+    return `<span class="iterm" tabindex="0" aria-description="${esc(tip)}">Current sessions<span class="itip-t" aria-hidden="true">${esc(tip)}</span></span>`;
+  }
   function summary(lis, k) {
     let box = $("#isum");
     if (!box) { box = document.createElement("div"); box.id = "isum"; box.className = "isum"; $(".lede").after(box); }
     box.hidden = VIEW !== "session" || !lis.length;
     if (box.hidden) return;
-    box.innerHTML = `<p class="sh">This session: <b>${pl(lis.length, "bill")}</b> ${where(lis)}</p>`
+    box.innerHTML = `<p class="sh">${spansTerm(lis)}: <b>${pl(lis.length, "bill")}</b> ${where(lis)}</p>`
       + `<div class="sbar" role="img" aria-label="${SUMK.map(([g, w]) => `${k(g)} ${w}`).join(", ")}">${SUMK.filter(([g]) => k(g)).map(([g, w]) => `<a href="#" data-g="${g}" class="k-${g}" style="flex-grow:${k(g)}" title="${k(g).toLocaleString()} ${w}" tabindex="-1" aria-hidden="true"></a>`).join("")}</div>`
       + `<p class="skey">${SUMK.filter(([g]) => k(g)).map(([g, w]) => `<a href="#" data-g="${g}"><i class="k-${g}"></i><b>${k(g).toLocaleString()}</b> ${w}</a>`).join("")}</p>`;
   }

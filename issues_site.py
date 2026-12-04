@@ -824,6 +824,17 @@ SHORT_TOPIC = {
 }
 
 
+def current_spans(states, congress):
+    """{state: its current session's label ("2025–26", "2026")}: This session's counts say which years they cover (the
+    tip on "Current sessions", lists_pages/issueviews.js; 2026-12-04, the owner)."""
+    out = {}
+    for st, d in {**states, **(congress or {})}.items():
+        for f in d["files"]:
+            if f.get("page") == "./" and not f.get("light"):
+                out[st] = f.get("label") or str(f["session"])
+    return out
+
+
 def issue_bar(issue, year_menu, year, by, names, has_us):
     """The bar under the issue's description (2026-12-04, the owner's structure), kept in view as the page scrolls: the
     three views (This session, Laws passed, All years), then one set of choices that every view follows (the year only
@@ -1485,7 +1496,7 @@ def issue_page(issue, states, year, years, default, upcoming, congress=None, thi
 <p class="crumbs"><a href="{up}">State Bill Tracker</a> / <a href="../">Issues</a></p>
 <div class="titlerow"><h1>{e(issue['name'])}</h1><div id="ifollow" data-issue="{iid}" data-name="{e(issue['name'])}"></div></div>
 <div class="ihead"><p class="lede">{e(DESC.get(iid, ""))} <span class="facts">{e(facts)}</span></p><div class="ihr" id="ihr"></div></div>
-<div id="idata" hidden data-light="{LIGHT_MODE.get(iid, "")}" data-year="{year}" data-names="{e(json.dumps({**names, **({"us": "Congress"} if congress else {})}, separators=(",", ":")))}"></div>
+<div id="idata" hidden data-light="{LIGHT_MODE.get(iid, "")}" data-year="{year}" data-names="{e(json.dumps({**names, **({"us": "Congress"} if congress else {})}, separators=(",", ":")))}" data-spans="{e(json.dumps(current_spans(states, congress), separators=(",", ":"), ensure_ascii=False))}"></div>
 {issue_bar(issue, year_menu, year, by, names, us_n > 0)}
 <div id="v-session" class="iview" hidden></div>
 <div id="v-laws" class="iview" hidden></div>
