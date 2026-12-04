@@ -303,6 +303,27 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   billtext.py's write_texts() adds them to texts_<year>.json where a bill's own text gave no lead.
   States cache sections (not leads) in data/<st>/<session>/leads.json, so a rule change needs no download. data_check
   fails (over 1%) on leads that are boilerplate, over 1,200 characters, or the title's words again.
+- **Titles in capitals shown in sentence case (2026-12-04, the owner):** a title, summary or "What it does" written
+  (nearly) all in capitals (`is_caps()`: at least 12 letters, 90% of them capitals) is shown in sentence case
+  everywhere: state pages, bill panels and pages, issue pages, Your bills, shared lists, feeds, previews and search.
+  It's done once, in the build, by `states/allcaps.py` (build_data.py's `caps_fix()`: every full session's records in
+  compute() just after they're loaded, the light records in load_light() after twins are paired, and `caps_text()` for
+  "What it does" paragraphs in bill_texts()); the page script never does it, and mixed-case text is left as written. The
+  original stays on the record as `titleCaps` (`summaryCaps`, `whatCaps`), and everything that compares titles (twins,
+  places, cross-session links) runs before it. Kept in capitals: words with a digit (CO2, 48-43-400), roman numerals,
+  a list of acronyms (with those issues.py's rules match only in capitals, "(?-i)\bEITC\b", so a bill stays on its
+  issue), words with no vowel (DWI) and the abbreviations a state's own mixed-case titles write in capitals
+  (Illinois's "CRIM CD", "SCH CD", "DCFS"). Names come back from the bill's own mixed-case summary or "What it does"
+  ("Oil and Gas Act"), the converter's `CAPS_NAMES` (South Carolina's name list), the states, months and a few others,
+  the state's counties and places (its TOWNS_PATH table: "Pulaski County", "Abbeville, Greenwood, and Laurens counties",
+  "the towns of Charlestown, Richmond and Hopkinton"), "the House Committee on Education", and names its other bills write with capitals at least three
+  times; a law's name in quotes or after "the" ("the Public Water System Service Act") gets title case. Where it applies
+  (2026-12-04): Illinois's light 2015-19 short titles (about 26,000) and a few dozen since, Arkansas's light 2019-22
+  titles (about 3,900), South Carolina's light 2017 titles and 2019-21 summaries (about 5,800), Mississippi's long
+  titles with a stray lower-case word (about 100), and a few budget bills in New York, Rhode Island, Missouri and
+  Massachusetts. Congress's short titles in capitals ("STOP TRUMP ACT") are acronyms: left alone under 12 letters, and a
+  longer one of five words or fewer only gets "Act". test/data_check.py's `check_caps()` FAILs when a title would still
+  be shown in capitals.
 - **Bills about one place, every state (2026-11-29):** `states/places.py` (`fill()`, called once in build_data.py's
   compute() and in data_check) ties a bill to the counties its title names as places ("X County", "County of X", "City
   of X", "Atlanta, City of", "X Township", "X Independent School District"; a local bill's leading "Clearbrook;"), each

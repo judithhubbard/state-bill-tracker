@@ -333,6 +333,8 @@ for _n in ["Department of Transportation", "Department of Revenue", "Department 
            "Public Employee Benefit Authority", "Statehouse", "State House", "Capital Reserve Fund", "General Fund"]:
     ALWAYS[_n.lower()] = _n
 _PHRASES = sorted((k for k in ALWAYS if " " in k or "." in k or "-" in k), key=len, reverse=True)
+# (The same names for the light records' titles and summaries in capitals: states/allcaps.py, build_data.py's caps_fix().)
+CAPS_NAMES = list(ALWAYS.values())
 _WORDS = {k: v for k, v in ALWAYS.items() if k not in _PHRASES}
 # Agencies and offices, after the general rules: "the Department of Health and Human Services".
 _OFFICE = re.compile(r"\b(department|commission|board|office|division|council|authority|agency|institute|bureau|university|college|"

@@ -210,6 +210,7 @@ def check(state):
         if short:
             say(state, "FAIL", f"{s}: referred laws in ballot_results.json that never passed both houses: {short[:4]}")
     wording(state, loaded)
+    check_caps(state, P, C, loaded)
     # A clerk's test entry kept as a bill (Rhode Island's H 9999 of 2023-25 in LegiScan's copy, "JUST A TEST"; 2026-12-02):
     # states/legiscan_convert.py's test_bill() leaves them out.
     for s, recs in loaded.items():
@@ -1335,6 +1336,35 @@ def check(state):
         hits = sorted(set(re.findall(words, html)))
         if hits:
             say(state, "FAIL", f"{os.path.basename(page)}: New York's names on the page: {hits}")
+
+
+def check_caps(state, P, C, loaded):
+    """Titles written in capitals are shown in sentence case (states/allcaps.py, the owner's 2026-12-04 decision): each
+    full session's and light session's titles put through the build's own Fixer; FAIL when a title would still be shown in
+    capitals (a new kind the rules miss), LOOK at how many are changed and a few of them."""
+    import copy
+    import states.allcaps as AC
+    import states.light as LH
+    sessions = [(s, recs) for s, recs in loaded.items()]
+    for s in LH.sessions_on_disk(P.DATA):
+        b = LH.read(P.DATA, s)
+        if b and b.get("bills"):
+            sessions.append((f"light {s}", b["bills"]))
+    if not any(AC.needs_fix(r.get(k)) for _, recs in sessions for r in recs for k in ("title", "summary")):
+        return
+    fx = AC.state_fixer(state, P, C, [r for recs in loaded.values() for r in recs])
+    for s, recs in sessions:
+        recs = [copy.copy(r) for r in recs if AC.needs_fix(r.get("title")) or AC.needs_fix(r.get("summary"))]
+        if not recs:
+            continue
+        n = AC.fix_records(fx, recs)
+        left = [f"{r['nums'][0]} {r['title'][:60]!r}" for r in recs if AC.still_caps(r.get("title"), fx.upper)]
+        if left:
+            say(state, "FAIL", f"{s}: {len(left)} titles would still be shown in capitals, e.g. {left[:3]}")
+        summ = sum("summaryCaps" in r for r in recs)
+        ex = [f"{r['titleCaps'][:40]!r} -> {r['title'][:40]!r}" for r in recs if "titleCaps" in r][:2]
+        if n or summ:
+            say(state, "LOOK", f"{s}: {n} titles and {summ} summaries in capitals shown in sentence case" + (f", e.g. {'; '.join(ex)}" if ex else ""))
 
 
 def check_balance(state):
