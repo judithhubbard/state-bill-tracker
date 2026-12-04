@@ -1583,8 +1583,8 @@ def main(site):
                     for g in issues.GROUPS if any(s["group"] == g for s in summary))
     cards += "".join(card(s) for s in abc if s["group"] not in issues.GROUPS) and \
         f'<h2>Other</h2><ul class="cards">{"".join(card(s) for s in abc if s["group"] not in issues.GROUPS)}</ul>'
-    lede = f"In {default}: bills on the same subjects in all 50 legislatures, and which became law."
-    # (A sentence of counts for readers and search engines, 2026-11-28: the busiest issues by bills and by laws.)
+    lede = "Bills on the same issue in every state, and which ones became law."
+    # (A sentence of counts for search engines only, 2026-11-28; off the page since 2026-12-03, the owner: "terrible".)
     top_b = sorted(summary, key=lambda s: -s["y"][str(default)]["bills"])[:3]
     top_l = sorted(summary, key=lambda s: -s["y"][str(default)]["laws"])[:3]
     idx_facts = (f"{len(summary)} issues, from data centers to school meals. The most bills in {default}: "
@@ -1596,7 +1596,7 @@ def main(site):
                         meta=site_meta.tags("Issues across the states · State Bill Tracker", f"{lede} {idx_facts}", site_meta.root() + "issues/") + site_meta.analytics()) + f"""
 <p class="crumbs"><a href="../">State Bill Tracker</a></p>
 <h1>Issues across the states</h1>
-<p class="lede">{e(lede).replace("bills on the same subjects", iterm("bills on the same subjects", "Found by words in titles and summaries. Congress is counted separately, on each issue's page."), 1)} <span class="facts">{e(idx_facts)}</span></p>
+<p class="lede">{e(lede).replace("the same issue", iterm("the same issue", "Found by words in bills' titles and summaries. Congress is on each issue's page."), 1)}</p>
 {cards}
 <footer><a href="/about/">About</a> &middot; <a href="{site_meta.SUPPORT}">Support this site</a></footer>
 </main>
