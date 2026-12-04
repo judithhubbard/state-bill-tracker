@@ -65,6 +65,21 @@ NOT_OTHERDRUGS = r"!\b(?:cannabis|marijuana|marihuana|hemp|THC|psilocybin|psyche
 # Wildlife fertility control.
 NOT_WILDLIFE = r"!\b(?:wild horses?|burros?|deer|wildlife|feral|animals?|pets?|circus\w*|elephants?)\b"
 
+# Earthquakes, but not one named in a list of disasters ("fire, flood, earthquake or other act of God", "a natural disaster
+# such as an earthquake"): price gouging, tax deadlines, insurance and emergency powers bills name them in passing.
+QUAKE = (r"(?<!, )(?<!\bor )(?<!\band )(?<!such as )(?<!such as an )(?<!\bany )"
+         r"\bearthquakes?\b(?!,? (?:or |and )?(?:floods?|flooding|fires?|hurricanes?|tornado\w*|storms?|wars?|riots?|acts? of God|explosions?|"
+         r"landslides?|mudslides?|epidemics?|pandemics?|windstorms?|blizzards?|droughts?|volcan\w*|wildfires?|"
+         r"(?:an)?other (?:natural |similar )?(?:disasters?|catastroph\w*|calamit\w*|acts?|emergenc\w*|events?|causes?)))(?!, \w+(?: \w+)?,)")
+
+# Landslides, but not one named in a list of disasters ("severe storms, straight-line winds, flooding, landslides, and
+# mudslides": disaster relief and highway aid bills), as QUAKE; a pair still counts ("Post-Fire Flooding and Debris Flow
+# Act", Tennessee's maps of "landslides and floods").
+SLIDE = (r"(?<!, )(?<!, or )(?<!, and )(?<!such as )(?<!\bany )"
+         r"\b(?:land ?slides?|mud ?slides?|mud ?flows?|debris flows?|rock ?slides?|rock ?falls?|land ?slips?)\b"
+         r"(?!(?:, (?:or |and )?| or )(?:floods?|flooding|fires?|hurricanes?|tornado\w*|storms?|earthquakes?|wildfires?|droughts?|"
+         r"(?:an)?other (?:natural |similar )?(?:disasters?|events?|hazards?|emergenc\w*)))")
+
 ISSUES = [
     {"id": "datacenters", "group": "Technology", "name": "Data centers", "words": ["data center", "hyperscale", "large load"],
      "rules": [[r"\bdata ?cent(?:er|re)s?\b"], [r"\bhyperscale"], [r"\bhigh[- ]performance computing\b"],
@@ -429,6 +444,55 @@ ISSUES = [
                [r"\bfuels? (?:reduction|breaks?|treatments?|management)\b", r"\bfires?\b"]],
      # California's 2024 bond act is named for wildfire prevention among other things; forest rangers' retirement titles.
      "none": [r"\bWildfire Prevention, Drought Preparedness, and Clean Air Bond Act\b", r"\bforest rangers?\b"]},
+    {"id": "earthquakes", "group": "Environment and energy", "name": "Earthquakes", "words": ["earthquake", "quake", "seismic", "tsunami", "shakealert", "seismic retrofit", "fault zone", "induced seismicity"],
+     # (2026-12-03, the owner's watchlist for earthquake topics.) Earthquakes and tsunamis: seismic safety and retrofits
+     # of buildings, schools, hospitals, bridges and dams, building codes' seismic rules, early warning (ShakeAlert),
+     # earthquake insurance and mitigation grants, earthquakes caused by injection wells, fracking, geothermal and carbon
+     # storage, fault zones and hazard maps, geological surveys' hazard work. Not volcanoes or landslides alone (their own
+     # issues, the owner's choice the same day), oil and gas "seismic surveys" (airgun blasting to find oil, a question
+     # of ocean life, not earthquakes), "a seismic shift", or earthquakes named in a list of disasters ("fire, flood, earthquake or other act
+     # of God": price gouging, tax deadlines, insurance and emergency powers bills; QUAKE above). "Seismic" in a list
+     # ("an act of terrorism, seismic activity, or weather conditions") doesn't count either, unless it's "seismic retrofit".
+     "rules": [[QUAKE], [r"(?:(?<!, )(?<!\bor )\bseismic(?:ally)?\b|\bseismic(?= retrofit))(?! (?:shifts?|changes?|surveys?|testing|tests|exploration|data|airguns?|blasting|operations?|acquisition|imaging|vessels?|permits?))",
+                         r"!\b(?:airguns?|air guns?|geophysical (?:surveys?|exploration|testing|data)|seismic (?:surveys?|testing|exploration|data|imaging|blasting|acquisition|vessels?|permits?)|oil and gas exploration|Seismic Moratorium|blasting)\b"],
+               # Paying to make homes stand up to quakes, even in a list ("reducing the damage that would be done to such
+               # residence by a windstorm, earthquake, or wildfire": the Disaster Mitigation and Tax Parity Act).
+               [r"\bearthquakes?\b", r"\b(?:catastrophe loss mitigation|reduc\w* (?:the )?(?:damage|losses?) (?:that would be done |caused )?(?:to \w+ \w+ )?by)\b"],
+               [r"\bseismicity\b"], [r"\btsunamis?\b"], [r"\bShakeAlert\b"], [r"\bAlquist[- ]Priolo\b"], [r"\bsubduction zones?\b"],
+               [r"\b(?:active )?fault (?:zones?|traces?|ruptures?|lines?)\b", r"\b(?:geolog\w*|surface rupture|faults?|ground|hazards?|maps?|building|construction|seismic\w*|earthquakes?)\b", r"!\b(?:political|partisan|no[- ]fault)\b"],
+               [r"\bunreinforced masonry\b"], [r"\bsoft[- ]stor(?:y|ey)\b"], [r"\bnon-?ductile concrete\b"], [r"\bbrace (?:and|&) bolt\b"],
+               [r"\bliquefaction\b", r"\b(?:soils?|ground|zones?|hazards?|maps?)\b", r"!\b(?:natural gas|LNG|liquefied|hydrogen|propane|methane)\b"],
+               [r"\bgeolog\w* hazards?\b"], [r"\bgeolog\w* surveys?\b", r"\b(?:earthquakes?|seismic\w*|geolog\w* hazards?|tsunamis?|faults?)\b"]],
+     # The San Jose Earthquakes (a soccer team); earthquakes abroad (Haiti's of 2010, Syria's and Turkey's of 2023:
+     # migrants, sanctions, aid); a fund named for earthquakes that pays for every disaster (California's Earthquake
+     # Emergency Investigations Account); a quake left out of an insurance rule; the seismic principles on an engineers'
+     # exam; "non-seismic" work; vibration from mines and kilns.
+     "none": [r"\bSan Jos[eé] Earthquakes\b", r"(?-i)\b(?:Haiti\w*|Syria\w*|Turkey|T\u00fcrkiye|Nepal\w*|Morocc\w*)\b", r"\bEarthquake Emergency Investigations Account\b",
+              r"\bother than (?:a |an )?loss(?:es)? (?:due to|caused by|from) (?:an? )?earthquakes?\b", r"\bseismic principles\b", r"\bnon-?seismic\b", r"\bseismic or vibrational\b"],
+     "filters": {"Buildings and retrofits": [r"\bretrofit", r"\bbuilding codes?\b", r"\bunreinforced masonry\b", r"\bsoft[- ]stor", r"\bnon-?ductile\b", r"\bbrace (?:and|&) bolt\b",
+                                             r"\bseismic (?:safety|standards?|design|upgrades?|strengthening|evaluations?|requirements?|performance|improvements?|rehabilitation|mitigation|resilien\w*|retrofit\w*)\b",
+                                             r"\bseismic\w* (?:\w+ ){0,4}?(?:buildings?|schools?|hospitals?|bridges?|dams?|structures?|facilit\w*|homes?|housing)\b"],
+                 "Early warning and monitoring": [r"\b(?:earthquake|seismic|tsunami) (?:early )?warning\b", r"\bShakeAlert\b", r"\bseismic (?:monitoring|networks?|stations?)\b", r"\bseismometers?\b", r"\bearthquake (?:alerts?|warning|notification)"],
+                 "Insurance": [r"\bearthquake (?:insurance|coverage|policies|policy)\b", r"\bEarthquake Authority\b", r"\bearthquake loss\b", r"\bseismic insurance\b", r"\binsurance\W+(?:\w+\W+){0,6}?earthquakes?\b"],
+                 "Quakes set off by wells": [r"\binduced (?:seismic\w*|earthquakes?)\b", r"\b(?:injection|disposal) wells?\b", r"\bsaltwater disposal\b", r"\bhydraulic(?:ally)? fractur", r"\bfracking\b",
+                                              r"\bgeothermal\b", r"\b(?:carbon|CO2|carbon dioxide) (?:storage|sequestration|capture)\b", r"\bClass VI\b"],
+                 "Tsunamis": [r"\btsunamis?\b"],
+                 "Faults and hazard maps": [r"\bfault (?:zones?|traces?|ruptures?|lines?)\b", r"\bAlquist[- ]Priolo\b", r"\bliquefaction\b", r"\bgeolog\w* (?:hazards?|surveys?)\b", r"\bhazard maps?\b", r"\bsubduction\b"]}},
+    {"id": "volcanoes", "group": "Environment and energy", "name": "Volcanoes", "words": ["volcano", "lava", "lava zone", "eruption", "vog", "lahar", "kilauea"],
+     # (2026-12-03, the owner.) Volcanic hazards: eruptions and lava flows, lava-zone insurance and relief (Hawaii), vog
+     # and ash, lahars, monitoring and warning (the National Volcano Early Warning and Monitoring System). Not names:
+     # Hawaii Volcanoes National Park's license plates, Sunset Crater Volcano National Monument's boundary, Idaho's Lava
+     # Hot Springs, Kauai's Kilauea water system, Maryland's Mount Rainier (a town).
+     "rules": [[r"\bvolcan\w*", r"!\b(?:Volcanoes National Park|Volcano National Monument|volcanic peak known as)\b"],
+               [r"\blava\b", r"!\bLava Hot Springs\b"], [r"\blahars?\b"], [r"(?-i)\b[Vv]og\b"], [r"\b(?:volcanic )?ash ?fall\b"],
+               [r"\b(?:Kilauea|Kīlauea|Mauna Loa)\b", r"\b(?:eruptions?|erupt\w*|lava|volcan\w*|fissures?)\b"]]},
+    {"id": "landslides", "group": "Environment and energy", "name": "Landslides", "words": ["landslide", "mudslide", "debris flow", "rockfall", "slope stability"],
+     # (2026-12-03, the owner.) Landslides, mudslides and debris flows (after wildfires too), rockfall, unstable slopes:
+     # mapping and warning, insurance, liability, relief and repairs. Not slides named in a list of disasters (SLIDE above).
+     "rules": [[SLIDE], [r"\b(?:unstable slopes?|slope (?:instability|stability))\b"]],
+     # Compost for slope stabilization (California's AB 2411 of 2017); atmospheric river forecasting, whose digests list
+     # "flooding, post-wildfire debris flows" among the storms' impacts.
+     "none": [r"\bcompost\b", r"\batmospheric rivers?\b"]},
     {"id": "noncompete", "group": "Jobs and workers", "name": "Noncompete agreements", "words": ["non-compete", "noncompete", "no-poach"],
      # Noncompete agreements and other restraints on workers changing jobs ("non-solicitation", "no-poach"). Not
      # "noncompetitive" bidding or positions.

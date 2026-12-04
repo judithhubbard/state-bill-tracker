@@ -800,3 +800,74 @@ Of 111 bills whose titles name presidential electors or the popular vote and did
 electors in general (faithful electors, district allocation, the electors' meeting day), as intended. Light history
 (2015-22, titles and summaries only) would find Connecticut 2018, Delaware 2019 and Oregon 2019 as laws; Colorado has no
 light history and New Mexico's 2019-20 is missing.
+
+## Earthquakes (2026-12-03, the owner)
+
+The owner's watchlist for her earthquake readers (`earthquakes`, group Environment and energy, named "Earthquakes": short
+and plain; tsunamis are in its description and a filter). Scope: earthquakes and tsunamis; seismic safety and retrofits
+of buildings, schools, hospitals, bridges and dams (soft-story, unreinforced masonry, non-ductile concrete, Brace and
+Bolt); building codes' seismic rules (functional recovery); early warning and seismic networks (ShakeAlert, TexNet);
+earthquake insurance (the California Earthquake Authority, mandatory offers, condo associations) and mitigation grants
+and tax breaks; fault zones and hazard maps (Alquist-Priolo, liquefaction, "geologic hazards", a geological survey's
+seismic work); quakes set off by wastewater injection, fracking, geothermal and carbon storage when the bill names the
+quakes ("induced seismicity", "seismic risk analysis ... upon class II disposal wells": Kansas HB 2240 of 2019).
+
+Decided (each can be changed):
+- Volcanoes and landslides are their own issues (below; the owner's choice the same day). A bill naming quakes too is on
+  both.
+- Class VI (carbon storage) and Class II (disposal) well bills that don't mention quakes are left out: most are about
+  pore space, permits and fees, and would swamp the page.
+- Oil and gas "seismic surveys" and offshore "seismic testing" (airgun blasting to find oil: Alaska's Cook Inlet data,
+  South Carolina's marine seismic testing permits, Congress's Seismic Moratorium Act) are not about earthquakes.
+- An earthquake named in a list of disasters ("fire, flood, earthquake, or other disaster", "a natural disaster such as
+  an earthquake"): price gouging, tax deadlines, insurance definitions, utility outage and force majeure bills, New
+  Jersey's dozens. `QUAKE` skips a mention with a disaster before it (", " "or " "and " "such as ") or after it. Except
+  paying to make homes stand up to quakes (the Disaster Mitigation and Tax Parity Act's "reducing the damage that would be
+  done to such residence by a windstorm, earthquake, or wildfire").
+- Earthquakes abroad (Haiti's of 2010, Syria's and Turkey's of 2023: migrant programs, sanctions), California's Earthquake
+  Emergency Investigations Account (pays for any disaster), "seismic principles" on an exam, "non-seismic" work, blasting
+  and kiln vibration.
+
+Check (2026-12-03, the published bills of 2026-12-03 in .issues-cache, and the light files for 2015-2022): 100 bills in
+the full records (CA 50, Congress 21, OR 15, WA 4, SC 3, UT 3, HI, IN, TN, TX 1) and 126 in the older records (CA 40, OR
+29, Congress 22, WA 7, OK 6, SC 5, AK 4, TN 4, UT 3, IN, KS, PA 2, AR, MO, TX 1); this session: CA 16, Congress 5, WA 2,
+SC 1, TN 1. Precision: 40 matches drawn at random from all 226 and read: 38 right; wrong were California's AB 66 of 2021
+(a coastal landslide warning system whose digest cites the earthquake early warning law) and H.R. 34 of 2015 (the Cures
+Act, whose short summary is its first text's, the tsunami warning bill). Recall: every bill in CA, WA, OR, AK, UT, OK, TX,
+MO, SC, HI and Congress since 2021 whose title, summary or "What it does" says earthquake, seismic, tsunami, ShakeAlert,
+fault zone, liquefaction, unreinforced masonry or soft story was read (156): of those about earthquakes, the rule finds all
+but 4 (California SB 539 of 2025, school facilities unsafe in a seismic event, named once in a long digest; Oregon HB 2902
+of 2023, earthquake lessons in schools, in a list; Congress's H.R. 1849 and S. 336 of 2025, the Disaster Mitigation and
+Tax Parity Act, named once in a long summary), about 96%. Alaska, Oklahoma and Missouri have titles only since 2023 and
+none of them names an earthquake.
+
+## Volcanoes and Landslides (2026-12-03, the owner)
+
+Split off from Earthquakes the same day, as their own issues (group Environment and energy). Both are small: say so on
+the page rather than widen the rules.
+
+**Volcanoes** (`volcanoes`): "volcan-", "lava" (not Idaho's Lava Hot Springs), lahars, vog, ashfall, and Kilauea or Mauna
+Loa with an eruption, lava or fissure (not Kauai's Kilauea water system). Not names: Hawaii Volcanoes National Park's
+license plates, Sunset Crater Volcano National Monument's boundary, the "volcanic peak known as Mount Cerberus" (Don
+Young Recognition Act), Mount St. Helens license plates, Maryland's town of Mount Rainier. Found: 14 bills in the full
+records (Hawaii 10, all 2023-26 lava-zone insurance, foreclosure and rent-help bills; Congress 4: the National Volcano
+Early Warning and Monitoring System's reauthorization and the Volcanic Ash and Fumes Act), 19 in the older records
+(Hawaii 15: the 2014-15 Puna lava flow and 2018 Kilauea eruption, Congress 3, Washington 1). Washington, Oregon, Alaska
+and California have none since 2023 that name a volcano. Every match read (33): 31 right; doubtful were Hawaii's SB 2242
+of 2023 (insurers' loss-control programs for fire "including fire caused by wildfire, lava, or both") and SB 3234 of 2023
+(the hurricane relief fund, with lava zones as one change).
+
+**Landslides** (`landslides`): landslides, mudslides, mudflows, debris flows, rockslides and rockfall, land slips,
+unstable slopes and slope stability; `SLIDE` skips one named in a list of disasters ("severe storms, straight-line winds,
+flooding, landslides, and mudslides", Kentucky's HB 544 of 2025), but a pair counts ("Post-Fire Flooding and Debris Flow
+Act", Tennessee's "landslides and floods"). Not compost for slope stabilization or atmospheric river forecasting
+(California, whose digests list "post-wildfire debris flows" among the storms' impacts). Found: 28 bills in the full
+records (Congress 8: the National Landslide Preparedness Act's reauthorization, the Mudslide Recovery Act, post-fire debris
+flows; California 6; New Jersey 4, one rockfall bill each session; Arizona 3, a rockfall project; Pennsylvania 3, landslide
+insurance; Tennessee 3, landslide and flood maps; Hawaii 1), 22 in the older records (Pennsylvania 8, Congress 6, Hawaii 3,
+California 2, Washington 2, Oregon 1). Precision: 40 of the 50 drawn at random and read, all right; of the other 10,
+California's AB 1895 of 2025 (surplus land unsuitable for housing for "slope instability that increases risk of
+mudslides, landslides") is doubtful. Recall: every bill since 2021 whose text names a landslide, mudslide, debris flow,
+rockfall or unstable slope was read (48): missed are Oregon's SB 1501 of 2022 (forestland agreement; "landslide
+modeling" once in a long summary), New Mexico's SB 6 of 2023 (Hermits Peak fire recovery, "flooding, or debris flows" in
+a list) and Kentucky's HB 544 of 2025 (relief after storms, floods and landslides), each named in passing.
