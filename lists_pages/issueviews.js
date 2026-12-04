@@ -141,8 +141,9 @@ const IV = (() => {
       b.classList.toggle("z", !k && b.dataset.t !== TOPIC);
     }
   }
-  // The counts sentence under the description says what the view shows (2026-12-04, the owner); All years keeps the
-  // page's own ("Since 2015, 15 states considered 193 bills ...", also the link previews' description).
+  // The counts sentence under the description says what the view shows (2026-12-04, the owner); in All years the panel
+  // beside the map says it, so the description stands alone (the page's own sentence, "Since 2015, 15 states considered
+  // 193 bills ...", is still in the page without scripts and in the link previews' description).
   const facts = $(".lede .facts"), FACTS = facts?.textContent || "";
   const pl = (n, w) => `${n.toLocaleString()} ${w}${n === 1 ? "" : "s"}`;
   function where(lis) {
@@ -161,10 +162,7 @@ const IV = (() => {
     } else if (VIEW === "laws") {
       const lis = rows().filter((li) => li.dataset.stage === "5" && passes(li));
       facts.textContent = lis.length ? `Since ${$("#yearSel option[value]:last-child")?.textContent || "2015"}, ${pl(lis.length, "law")} ${where(lis)}, newest first.` : "No laws yet.";
-    } else if ($("#stsel").value) {
-      const lis = rows().filter((li) => passes(li)), l = lis.filter((li) => li.dataset.stage === "5").length;
-      facts.textContent = `${name($("#stsel").value)}, ${data.dataset.year === "all" ? `since ${$("#yearSel option:last-child")?.textContent || "2015"}` : `in ${data.dataset.year}`}: ${pl(lis.length, "bill")}, ${l.toLocaleString()} became law.`;
-    } else facts.textContent = FACTS;
+    } else facts.textContent = "";  // (All years: the panel beside the map says it; the page's own sentence stays for link previews.)
   }
   // All years with one state chosen: that state's bills by the year each was introduced, beside the map (instead of the
   // country's counts), laws in green (2026-12-04, the owner).

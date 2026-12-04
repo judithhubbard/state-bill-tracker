@@ -1174,14 +1174,6 @@ def year_spans(states, years, default):
     return out
 
 
-def fewer_text(spans, names):
-    """The tip on "N states have fewer years": the states grouped by their years, "2017–2026: Arizona, Colorado. ..."."""
-    by = {}
-    for st, s in spans.items():
-        by.setdefault(s, []).append(names.get(st, st.upper()))
-    return " ".join(f"{s}: {', '.join(sorted(ns))}." for s, ns in sorted(by.items(), key=lambda x: (x[0][:4], x[0])))
-
-
 def thin_words(thin, iid=None):
     """The chart's key for its striped parts, naming the years most states have only from the older records, and about
     how many of the issue's bills those records miss."""
@@ -1341,7 +1333,15 @@ def issue_page(issue, states, year, years, default, upcoming, congress=None, thi
                  + "".join(f'<option value="{page_name(y)}"{sel(y)}>{y}{" (prefiled)" if y > default else ""}</option>' for y in reversed(years))
                  + "</select>")
     up = "../../"
-    lede_counts = (f'{yin}: <b id="nBills">{intro_n:,}</b> <span id="wBills">bill{"" if intro_n == 1 else "s"}</span>{" prefiled" if upcoming else ""} in <b id="nStates">{in_states}</b> <span id="wStates">state{"" if in_states == 1 else "s"}</span><span id="wUs"></span>'
+    # All years: "Since 2015" explains the older years in its tip, briefly (2026-12-04, the owner: "a lot of words"):
+    # what the records before the full years keep, about how many bills they miss, and the states with fewer years.
+    ylab = yin
+    if year == "all" and (spans or thin):
+        w = miss_words(iid)
+        tip = ((f"Before {thin[-1] + 1} we have only titles and short summaries, so {w} bills on this issue are missed. " if thin else "")
+               + " ".join(f"{names.get(st, st.upper())}&rsquo;s data covers {sp}." for st, sp in sorted(spans.items(), key=lambda x: names.get(x[0], x[0]))))
+        ylab = iterm(yin, html.unescape(tip.strip()))
+    lede_counts = (f'{ylab}: <b id="nBills">{intro_n:,}</b> <span id="wBills">bill{"" if intro_n == 1 else "s"}</span>{" prefiled" if upcoming else ""} in <b id="nStates">{in_states}</b> <span id="wStates">state{"" if in_states == 1 else "s"}</span><span id="wUs"></span>'
                    + ("" if upcoming else f'; <b id="nLaws">{laws_n:,}</b> became law') + ".")
     keys = ['<span class="key"><i class="sq h0"></i>None</span>', '<span class="key"><i class="sq h1"></i>1&ndash;4 bills</span>',
             '<span class="key"><i class="sq h2"></i>5&ndash;14</span>', '<span class="key"><i class="sq h3"></i>15 or more</span>']
@@ -1376,12 +1376,6 @@ def issue_page(issue, states, year, years, default, upcoming, congress=None, thi
         notes.append(f"For {ytext} we have only each bill&rsquo;s title and a short summary in "
                      f"{'most' if len(light_st) * 2 > n_data else len(light_st)} of the {n_data} states with data here, "
                      f"{missing(iid)}. Their bill numbers link to the legislature&rsquo;s own site, where it has a page for them.")
-    # All years: which states have fewer of them (words that explain themselves: the states and their years), and about
-    # how many of the issue's bills the older years' records miss (RECALL).
-    if year == "all" and (spans or thin):
-        notes.append(" ".join(
-            ([iterm(f"{len(spans)} state{' has' if len(spans) == 1 else 's have'} fewer years", fewer_text(spans, names)) + " of data here."] if spans else [])
-            + ([f"For {thin[0]}{'–' + str(thin[-1]) if len(thin) > 1 else ''} we have only each bill&rsquo;s title and a short summary, {missing(iid)}."] if thin else [])))
     note_html = "".join(f'<p class="note">{x}</p>' for x in notes)
     # Link previews and the canonical link (site_meta.py): the default year's page is the issue's folder.
     facts = facts_line(iid, by, names, ytext, upcoming, us_n, us_l, yin)

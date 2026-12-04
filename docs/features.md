@@ -218,7 +218,10 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   session folds the session's bills that didn't pass (`data-g="x"`) under "Didn't pass" and says "none still moving"
   when that's so; All years is a mini-map (small tiles, law dots) beside the counts ("193 bills in 15 states, and 32 in
   Congress", so they add up to the topics' All), the bills right below, the table and feed after them; a tile sets the
-  State choice, and with one state chosen its bills by year (`data-y`) replace the country's counts (`oneState()`). Without scripts the bar stays hidden
+  State choice, and with one state chosen its bills by year (`data-y`) replace the country's counts (`oneState()`).
+  Fewer words (the owner): the panel keeps the counts line and the sponsors' bar; "Since 2015" in it is an explained
+  word saying what the older years miss and which states have fewer years (no notes paragraph); in All years the
+  since-2015 sentence under the description is hidden (still in the page without scripts and in link previews). Without scripts the bar stays hidden
   and All years shows. A "This bill would ..." excerpt (issues.py's `_bill_would()`: in a digest's numbered part,
   when the match is in what existing law does, the part's "This bill would" sentence naming the issue, else its first)
   leads the row as "Would ...", with "Official title: ..." under it. An opened bill is the person's own card
