@@ -123,6 +123,9 @@ Each item says what's left, who it waits on, and when to look again. Detail live
    - Your bills → Issues: "See all 27 bills" opens All years (more bills); make count and link agree, and list a
      followed issue's bills on Your bills, opening in place.
    - All-caps titles (IL, AR, SC) in sentence case site-wide, names kept.
+   - A row's latest-action line can be a long procedural note (Congress HR 1849: "ASSUMING FIRST SPONSORSHIP - Mr.
+     Murphy asked unanimous consent…"): prefer the last meaningful action or cut it short (seen on Your bills' issue
+     list, 2026-12-04).
    - Your bills → Issues list: each bill also shows the "why it's here" line (the matched passage, "Part of a larger
      bill") once the issue pages have it (the owner, 2026-12-04: yes); sort choice Latest action / Furthest along /
      By state (worktree-agent-a1bc166aaf86ae28e).
