@@ -385,6 +385,36 @@ _CALENDAR = os.path.join(P.DATA, "session_calendar.json")
 SESSION_END = json.load(open(_CALENDAR))["end"] if os.path.exists(_CALENDAR) else {}
 
 
+_OFFICE_PLACES = None
+
+
+def office_counties(phones):
+    """A legislator's phones ([office town, number]) with the counties each office's town is in, as a third field
+    ([town, number, [county, ...]]), so the page can give the visitor the office nearest them (2026-12-04, the owner:
+    Sen. Webb's Ithaca office for a Tompkins County visitor, not her first-listed Binghamton one). Towns from the state's
+    places list (New York's P.PLACE_COUNTIES) or its towns list ([name, county, ...]); a town not found keeps two fields."""
+    global _OFFICE_PLACES
+    if not phones:
+        return phones
+    if _OFFICE_PLACES is None:
+        _OFFICE_PLACES = {}
+        if getattr(P, "PLACE_COUNTIES", None):
+            _OFFICE_PLACES = {k.lower(): list(v) for k, v in P.PLACE_COUNTIES.items()}
+        elif os.path.exists(getattr(P, "TOWNS_PATH", "") or ""):
+            try:
+                for t in json.load(open(P.TOWNS_PATH)):
+                    if isinstance(t, list) and len(t) > 1 and isinstance(t[1], str) and t[1]:
+                        _OFFICE_PLACES.setdefault(str(t[0]).lower(), []).append(t[1])
+            except (OSError, ValueError):
+                pass
+    out = []
+    for ph in phones:
+        town = re.sub(r"\s*\(.*?\)|\b(?:district|satellite|main|legislative)?\s*office\b", "", str(ph[0]), flags=re.I).strip(" ,-").lower()
+        cs = _OFFICE_PLACES.get(town)
+        out.append([ph[0], ph[1], cs] if cs and len(ph) == 2 else list(ph))
+    return out
+
+
 def town_counties():
     """For each town in the state's towns list, its counties as indexes into P.COUNTIES ([] when not known)."""
     towns = json.load(open(P.TOWNS_PATH))
@@ -733,7 +763,7 @@ def legislators(session):
         house, district = seat[0], re.match(r"\d+", seat[2:]).group()
         slug = last(p) if counts[last(p)] == 1 else p["key"].replace(" ", "-")
         out.append({"id": seat, "slug": slug, "name": p["name"], "title": TITLES[house],
-                    "house": house, "district": int(district), "email": p.get("email"), "phone": p.get("phone"), "phones": p.get("phones"),
+                    "house": house, "district": int(district), "email": p.get("email"), "phone": p.get("phone"), "phones": office_counties(p.get("phones")),
                     "form": p.get("form"), "url": p.get("url"), "party": p.get("party"),
                     # (An independent's caucus where the record names one, Congress's: the asks at the executive's step.)
                     **({"caucus": p["caucus"]} if p.get("caucus") else {}),
@@ -775,7 +805,7 @@ def contacts_for(session, recs, delegation_names):
                 hits = [v for k, v in seats.items() if k[0] == house and v["key"].split()[-1] == key.split()[-1]]
             p = hits[0] if len(hits) == 1 else None
         if p:
-            return {"url": p["url"], "email": p["email"], "phone": p["phone"], "phones": p.get("phones"), "form": p.get("form")}
+            return {"url": p["url"], "email": p["email"], "phone": p["phone"], "phones": office_counties(p.get("phones")), "form": p.get("form")}
         if house == "S" and getattr(P, "SENATOR_URLS", False):
             return {"url": senate_url(name)}
         m = asm_members.get(key) or {}

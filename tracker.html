@@ -1992,7 +1992,19 @@ const telOf = (n) => { const d = String(n).replace(/\D/g, ""); return d.length =
 // A legislator's online contact form (New Jersey's), for those who'd rather not email.
 const formHtml = (f, role = "legislator") => f ? `<a href="${esc(f)}" target="_blank" rel="noopener" data-contact="form|${role}">Contact form</a>` : "";
 const emailHtml = (e, role = "legislator") => e ? `<a class="phone" href="mailto:${esc(e)}" data-contact="email|${role}">${esc(e)}</a>` : "";
-const phonesHtml = (p, role = "legislator") => (p.phones && p.phones.length ? p.phones : p.phone ? [["", p.phone]] : [])
+// The visitor's county: the one chosen on the page, else their town's ("Ithaca|Tompkins").
+const visitorCounty = () => (HOME || (chosenReps()?.town || "").split("|")[1] || "").replace(/ County$/, "");
+// A legislator's offices nearest first: those in the visitor's county (the build's third field: the counties an office's
+// town is in, build_data.py's office_counties()), then the rest as listed (2026-12-04, the owner).
+function nearPhones(p) {
+  const all = p.phones && p.phones.length ? p.phones : p.phone ? [["", p.phone]] : [], c = visitorCounty();
+  if (!c) return all;
+  const here = (x) => (x[2] || []).some((k) => k.replace(/ County$/, "") === c);
+  return [...all.filter(here), ...all.filter((x) => !here(x))];
+}
+// The number to call: the office nearest the visitor, else the first.
+const nearPhone = (p) => nearPhones(p)[0]?.[1] || p.phone || "";
+const phonesHtml = (p, role = "legislator") => nearPhones(p)
   .map(([town, n]) => `${town ? `${esc(town)} ` : ""}<a class="phone" href="tel:${telOf(n)}" data-contact="call|${role}">${esc(n)}</a>`).join(" · ");
 // Who someone is to a bill, in a word, for the contact counts.
 const roleKind = (roles = []) => roles.some((r) => /^chair/.test(r)) ? "chair" : roles.some((r) => /floor/.test(r)) ? "leader"
@@ -4964,6 +4976,8 @@ const titledList = (ps) => {
   const t = TITLE[ps[0].house] || "", same = ps.every((p) => p.house === ps[0].house && !isBody(p.name));
   return same && /\.$/.test(t) ? `${t.replace(/\.$/, "s.")} ${andList(ps.map((p) => shortName(p.name)))}` : andList(ps.map((p) => one(p, shortName)));
 };
+// Whether a legislator is a main sponsor of the bill (either version, in their own house).
+const sponsorsIt = (b, p) => b.vers.some((v) => v.p[0] === p.house && lastName(v.sponsor || "") === lastName(p.name));
 // How one of the visitor's legislators voted on this bill, from the roll calls that name them (2026-11-29, the owner): their
 // house's latest passage vote and, when they sit on it, the committee's latest vote. Voice votes name nobody: nothing.
 // [{v, how: "yes" | "no" | "", line}], line: "voted yes when the House passed it, Apr 27, 2026".
@@ -5272,7 +5286,7 @@ function taGroupsOf(b, stance) {
     const mineRow = g.people.length && (g.k === "mine" || g.k === "mine2" || g.k === "yours" || /^Your /.test(g.label));
     // (Your legislators who sponsor it, either version: said first, instead of how they voted; 2026-12-04, the owner:
     // "sponsorship matters more than a yes vote". The others' votes as before.)
-    const spons = mineRow ? g.people.filter((p) => b.vers.some((v) => v.p[0] === p.house && lastName(v.sponsor || "") === lastName(p.name))) : [];
+    const spons = mineRow ? g.people.filter((p) => sponsorsIt(b, p)) : [];
     const rest = mineRow ? g.people.filter((p) => !spons.includes(p)) : [];
     const vl = rest.length ? votesLine(b, rest, g.people.length > 1) : "";
     // At the executive's step: the override row's own words (and its draft's sentence), or why they're asked to urge.
@@ -5527,8 +5541,10 @@ function taDraft(b, g, stance, all) {
   else if (g.kind === "tell") { subject = `${n}: I ${opp ? "oppose" : "support"} it`; line = `I'm writing ${opp ? "in opposition to" : "in support of"} ${what}${g.meet ? `, which is on the committee's agenda for ${long(g.meet.when)}` : ""}.`; }
   else { subject = g.subject || `${n}: please ${g.ask}`; line = `${g.intro ? `${g.intro} ` : ""}I'm writing ${opp ? "in opposition to" : "in support of"} ${what}. Please ${g.ask}.`; }
   // How they voted on it so far, said plainly (2026-11-29, the owner): "You voted for it when the House passed it in April."
-  const said = ps.length && !g.gov && g.kind !== "thanks" && !g.please ? votesSentence(b, ps) : "";
+  const allSpons = ps.length && !g.gov && ps.every((p) => sponsorsIt(b, p));
+  const said = ps.length && !g.gov && g.kind !== "thanks" && !g.please && !allSpons ? votesSentence(b, ps) : "";
   if (said) line += ` ${said}`;
+  if (allSpons && g.kind !== "thanks" && !g.sponsorAsk) line += ` Thank you for sponsoring it.`;
   return { subject, greet, line, to: ps.filter((p) => p.info.email).map((p) => p.info.email), form: ps.filter((p) => !p.info.email && (p.info.form || p.info.url)), ps };
 }
 // What to say on the phone, under the draft's "To:" line where a number is shown (2026-12-02, the owner): who
@@ -5536,14 +5552,18 @@ function taDraft(b, g, stance, all) {
 // is put to them: "Please ask Senator Smith to vote yes on it."
 function phoneScript(b, g, stance, d, phone, sign) {
   if (g.kind === "thanks") return "";
-  const opp = stance === "oppose", n = b.nums[0], p = d.ps.find((x) => x.info.phone === phone) || d.ps[0];
-  const who = p ? `${GREET[p.house]} ${shortName(p.name)}` : "them";
+  const opp = stance === "oppose", n = b.nums[0], p = d.ps.find((x) => nearPhone(x.info) === phone) || d.ps[0];
+  // (Staff of either office answer: with two people, both named, so it reads right to each office. Sponsors: said so.)
+  const one = (x) => `${GREET[x.house]} ${shortName(x.name)}`;
+  const many = d.ps.length > 1, spons = d.ps.length && d.ps.every((x) => sponsorsIt(b, x));
+  const who = many ? andList(d.ps.map(one)) : p ? one(p) : "them";
   const md = g.meet ? ` at the ${new Date(g.meet.when).toLocaleDateString("en-US", { month: "short", day: "numeric" })} meeting` : "";
   const ask = g.please ? (opp ? `vote to sustain the veto if ${EXEC.the} vetoes it` : `vote to override if ${EXEC.the} vetoes it`)
     : g.kind === "vote" ? `vote ${opp ? "no" : "yes"} on ${g.what || "it"}${md || (g.cw ? " when it comes up in committee" : "")}`
     : g.kind === "tell" ? "" : (g.ask || "").replace(/\s*\(.*?\)\s*$/, "");
   const me = sign.trim() ? `Hi, I'm ${sign.trim()}.` : "Hi, I'm [your name], from [your town].";
-  return `<p class="ta2-call"><b>If you call:</b> “${esc(me)} I'm calling about ${esc(n)}, which I ${opp ? "oppose" : "support"}.${ask ? ` Please ask ${esc(who)} to ${esc(ask)}.` : ""}”</p>`;
+  const asking = !ask ? "" : many ? ` I'm asking ${esc(who)}${spons ? ", its sponsors," : ""} to ${esc(ask)}.` : ` Please ask ${esc(who)}${spons ? ", its sponsor," : ""} to ${esc(ask)}.`;
+  return `<p class="ta2-call"><b>If you call:</b> “${esc(me)} I'm calling about ${esc(n)}, which I ${opp ? "oppose" : "support"}.${asking}”</p>`;
 }
 // The email as sent: greeting, ask, the person's reason, sign-off.
 function taText(b, g, stance, all) {
@@ -5613,14 +5633,17 @@ function taList(b, stance) {
     if (on && !stance && !g.fu) draft = `<div class="ta2-draft ta2-pick"><p>Are you for it or against it? The message asks for what you want.</p><p class="seg">${["support", "oppose"].map((x) => `<button type="button" data-panelstance="${x}" data-idx="${b.idx}">${x === "support" ? "I support it" : "I oppose it"}</button>`).join("")}</p></div>`;
     else if (on) {
       const d = taDraft(b, g, stance, st.all);
-      const phone = d.ps.map((p) => p.info.phone).find(Boolean);
+      const phone = d.ps.map((p) => nearPhone(p.info)).find(Boolean);
+      const phones = g.gov ? [] : d.ps.map((p) => [p, nearPhone(p.info)]).filter(([, n], i, all) => n && all.findIndex((x) => x[1] === n) === i);
       // (The label of that number when it's a line many members share: Arkansas's "House main line, in session" for members
       // with no number of their own, Kentucky's "LRC message line", a caucus office; so the draft doesn't pass it off as theirs.)
       const phoneWhose = d.ps.map((p) => (p.info.phones || []).find(([, n]) => n === phone)?.[0]).find((t) => t && /main line|message line|caucus office/i.test(t))?.replace(/^.*\((.*)\)$/, "$1") || "";
       const to = g.gov && GOV_REACH ? GOV_REACH
         : [d.to.length ? d.to.map((e) => `<a href="mailto:${esc(e)}" data-contact="email|ta">${esc(e)}</a>`).join(", ") : "",
            d.form.map((p) => `<a href="${esc(p.info.form || p.info.url)}" target="_blank" rel="noopener">${esc(shortName(p.name))}'s web form</a>`).join(", "),
-           phone ? `or call <a class="phone" href="tel:${esc(phone.replace(/[^\d+]/g, ""))}" data-contact="call|ta">${esc(phone)}</a>${phoneWhose ? ` (${esc(phoneWhose)})` : ""}` : ""].filter(Boolean).join(" · ");
+           // (Two people: each one's number, named, their office nearest the visitor; 2026-12-04, the owner.)
+           phones.length > 1 ? `or call ${phones.map(([p, n]) => `${esc(nameRef(p.name, p.house))} <a class="phone" href="tel:${esc(n.replace(/[^\d+]/g, ""))}" data-contact="call|ta">${esc(n)}</a>`).join(", ")}`
+           : phone ? `or call <a class="phone" href="tel:${esc(phone.replace(/[^\d+]/g, ""))}" data-contact="call|ta">${esc(phone)}</a>${phoneWhose ? ` (${esc(phoneWhose)})` : ""}` : ""].filter(Boolean).join(" · ");
       const n = g.extra?.length || 0;
       const more = n ? `<button type="button" class="linkish ta-all" data-ta-all="${b.idx}">${st.all ? `Leave out the ${n} sponsor${n > 1 ? "s" : ""}` : `Also write to the ${n} sponsor${n > 1 ? "s" : ""} on the committee`}</button>` : "";
       draft = `<div class="ta2-draft">
