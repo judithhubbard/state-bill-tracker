@@ -178,7 +178,7 @@ document.addEventListener("keydown", (e) => {
   if (open) { closePops(); open.focus(); }
 });
 async function copy(btn, text) {
-  try { await navigator.clipboard.writeText(text); btn.textContent = "Copied"; } catch (e) { btn.previousElementSibling?.select?.(); btn.textContent = "Select and copy it"; }
+  try { await navigator.clipboard.writeText(text); (()=>{const w=btn.textContent;btn.textContent="Copied";setTimeout(()=>{btn.textContent=w;},2000);})(); } catch (e) { btn.previousElementSibling?.select?.(); btn.textContent = "Select and copy it"; }
 }
 
 // Lists made in this browser with the list editor (/lists/edit/#<slug>), apart from the one "Your bills" shares:

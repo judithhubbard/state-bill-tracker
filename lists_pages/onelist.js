@@ -198,7 +198,7 @@ const OneList = (() => {
         if (!b) return;
         const text = TEXTS.get(b.dataset.multicopy) || "";
         countUse("list/email-copied-several");
-        try { await navigator.clipboard.writeText(text); b.textContent = "Copied"; }
+        try { await navigator.clipboard.writeText(text); (()=>{const w=b.textContent;b.textContent="Copied";setTimeout(()=>{b.textContent=w;},2000);})(); }
         catch (err) { const t = document.createElement("textarea"); t.className = "draft"; t.rows = 9; t.readOnly = true; t.value = text; b.replaceWith(t); }
       });
     }
