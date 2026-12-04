@@ -871,3 +871,49 @@ mudslides, landslides") is doubtful. Recall: every bill since 2021 whose text na
 rockfall or unstable slope was read (48): missed are Oregon's SB 1501 of 2022 (forestland agreement; "landslide
 modeling" once in a long summary), New Mexico's SB 6 of 2023 (Hermits Peak fire recovery, "flooding, or debris flows" in
 a list) and Kentucky's HB 544 of 2025 (relief after storms, floods and landslides), each named in passing.
+
+## Carbon capture and storage, and Oil and gas drilling and fracking (2026-12-03, the owner)
+
+Asked for after the owner decided that well and carbon storage bills which don't mention quakes stay off Earthquakes.
+Both in group Environment and energy. Checked on the published bills of 2026-12-03 (.issues-cache) and the light files.
+
+**Carbon capture and storage** (`ccs`): carbon capture, storage, transport, injection, sequestration or removal (but not
+next to soil, forests, timber, farms, wetlands, blue carbon, natural and working lands, carbon offsets or conservation
+programs: `NOT_NATURE`; decided: carbon kept in plants and soil is a different subject, though a bare "Carbon
+sequestration" title counts, since in Indiana, Michigan, Louisiana and Iowa it is the underground kind); CCS/CCUS; CO2
+pipelines, storage and injection, "liquefied carbon dioxide", "carbon oxide pipelines"; geologic storage; pore space;
+Class VI wells; direct air capture; Summit, Navigator; 45Q. Iowa's titles call the CO2 lines "hazardous liquid
+pipelines": those count with eminent domain, easements, landowners, surveys or setbacks nearby (the fights of 2023-26).
+Found: 376 bills in the full records (LA 72, Congress 53, IL 38, CA 24, IA 23, MI 18, WV 14, HI 13, IN 12, ND 12, TX 12,
+MN 9, WY 9, OK 6, and 1-5 in 21 more) and 108 in the older records. Precision: three rounds of 40 read; the last, drawn
+from all 484: 37-38 right (wrong: Congress's Wildfire Response Improvement Act naming carbon sequestration among
+mitigation benefits; doubtful: Minnesota's 2019 carbon sequestration report, Florida's Carbon Sequestration Task
+Force bills, whose summaries don't say which kind). Recall, read in Iowa, Minnesota, Illinois, North and South Dakota,
+Nebraska, Louisiana, Texas and Wyoming (every title naming a pipeline, eminent domain, carbon or CO2): the CO2 pipeline,
+pore space and Class VI bills are found; missed are eminent domain bills that never name CO2 (North Dakota's "Common
+carrier use of eminent domain" and surveying bills of 2023-25, South Dakota's, Nebraska's), which the rules can't tell
+from other eminent domain bills.
+
+**Oil and gas drilling and fracking** (`oilgas`): hydraulic fracturing and fracking; oil, petroleum or oil and gas wells,
+drilling, exploration, production, extraction, operations, leases and leasing, development, fields, sites, pooling and
+spacing, and the oil and gas commission (not olive oil); titles opening "Oil and gas" (Oklahoma's "Oil and gas; ...",
+Pennsylvania's "Oil and Gas: in development, ...", New Mexico's), except tax and fund titles; oil and gas waste,
+wastewater and pits; flaring; oilfield site restoration; horizontal and unconventional wells; enhanced oil recovery;
+drilling permits; orphaned, abandoned, idle and stripper wells and plugging; produced water, saltwater disposal, Class II
+and disposal wells; setbacks, methane and venting near oil and gas wells; offshore drilling and the Outer Continental
+Shelf (not offshore wind or revenue sharing); induced seismicity. Decided: not taxes on oil and gas (severance,
+production, extraction, property, sales) or their revenue and funds, except tax breaks for stripper, marginal and idle
+wells and money for plugging; not pipelines (CO2 lines are under Carbon capture and storage), royalty payments,
+equipment theft, gas utility rates, gas stoves or gasoline. Found: 818 bills in the full records (Congress 237, TX 122,
+NY 92, mostly 2017-22 fracking bills, CA 59, PA 46, LA 31, WV 31, NM 30, OK 24, OH 17, and 1-13 in 25 more) and about
+1,086 in the older records (OK 130, Congress 124, WV 92, PA 86, TX 84). Precision: five rounds of 40; the last two, on
+the rules as committed less one fix each: 36 of 40 in the full records and 34 of 40 drawn from all (wrong: a Washington
+hazardous materials bill naming well condensate, California's SB 438 of 2023 on carbon storage, a Texas olive oil board
+and New Mexico's oil and gas fund distribution, both since fixed, Congress's RISEE Act on offshore revenue sharing, since
+fixed, and a Utah sales tax refund). Recall, read in TX, OK, ND, PA, CO, NM, WY, WV, AK and LA (every title naming oil,
+gas wells, drilling, fracking, plugging, brine, disposal or injection wells): about 330 found; missed are mostly by
+decision (Alaska's and North Dakota's oil and gas tax and revenue bills, pipelines, oilfield theft, royalties) and about
+8 that belong: Texas's severance tax credits for restimulated and flare-mitigating wells (HB 2056, SB 1564 of 2023), its
+HJR 107 of 2025 (a right to explore for and produce oil and gas), Pennsylvania's HB 347 and HB 514 of 2025, West
+Virginia's SB 13 of 2023 (a fee on producing wells), Colorado's HB 1112 of 2026 (underground injection control wells), and
+Pennsylvania's and West Virginia's lease contract bills (plain language, standard contracts).
