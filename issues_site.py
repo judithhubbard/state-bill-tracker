@@ -233,32 +233,50 @@ ul.bills li.emb .lite p.lnote { margin: 0; font-size: 13px; color: var(--ink-2);
 .ivw a:hover { color: var(--ink); }
 .ivw a[aria-current] { color: var(--ink); border-bottom-color: var(--navy); }
 .ivw a:focus-visible { outline: 3px solid var(--hover); outline-offset: -3px; }
-.ibsel { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; padding: 6px 0; }
-.ibsel select { font: inherit; font-size: 14px; padding: 5px 8px; border: 1px solid var(--rule); border-radius: 8px; background: var(--sheet); color: var(--ink); max-width: 100%; }
-.ibsel .yrw select { font-weight: 600; }
+/* The choices as one sentence (2026-12-04, the owner's "Bar A"): "Showing [all bills] in [All states] from [any party]",
+   each menu a word with a dotted underline and a small caret, no boxes; the year (All years only) before it. */
+.fsent { margin: 0 0 0 auto; padding: 6px 0; font-size: 15px; line-height: 1.9; color: var(--ink-2); }
+.fsent select { appearance: none; -webkit-appearance: none; font: inherit; font-weight: 600; color: var(--ink); cursor: pointer;
+  background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23678' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 2px center;
+  border: 0; border-bottom: 1.5px dotted var(--ink-2); border-radius: 0; padding: 0 16px 0 0; margin: 0 2px; max-width: 100%; }
+.fsent select:focus-visible { outline: 3px solid var(--hover); outline-offset: 2px; }
+.fsent select option { background: var(--sheet); color: var(--ink); font-weight: 400; }
+.fsent .sep { color: var(--ink-2); }
 .ibfol { display: none; font: 600 13.5px/1 var(--body); color: var(--navy); background: none; border: 1px solid var(--navy); border-radius: 999px; padding: 6px 12px; cursor: pointer; white-space: nowrap; }
 .ibar.stuck .ibfol { display: inline-block; }
-.ibf { display: none; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 0 10px; }
-.chips button { font: 500 14px/1 var(--body); color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 999px; padding: 7px 12px; white-space: nowrap; cursor: pointer; }
-.chips button small { color: var(--ink-2); margin-left: 5px; font-size: 13px; }
-.chips button[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: var(--sheet); }
-.chips button[aria-pressed="true"] small { color: inherit; opacity: .85; }
-.chips button.z { color: var(--ink-2); border-style: dashed; }
-.chips button:focus-visible, .ibf:focus-visible, .ibfol:focus-visible { outline: 3px solid var(--hover); outline-offset: 1px; }
+/* The issue's topics as a line of words with counts: the chosen one bold and underlined, empty ones grey. */
+.chips { display: flex; flex-wrap: wrap; gap: 2px 18px; padding: 2px 0 8px; }
+.chips button { font: 400 14.5px/1.3 var(--body); color: var(--ink-2); background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0;
+  padding: 4px 0; white-space: nowrap; cursor: pointer; }
+.chips button small { margin-left: 4px; font-size: 12.5px; color: var(--ink-2); }
+.chips button:hover { color: var(--ink); }
+.chips button[aria-pressed="true"] { color: var(--ink); font-weight: 600; border-bottom-color: var(--ink); }
+.chips button.z { color: color-mix(in srgb, var(--ink-2) 55%, transparent); }
+.chips button:focus-visible, .ibfol:focus-visible { outline: 3px solid var(--hover); outline-offset: 1px; }
 @media (max-width: 599.98px) {
-  .ib1 { flex-wrap: nowrap; gap: 0 6px; }
-  .ivw { flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
   .ivw a { font-size: 14px; padding: 11px 7px 9px; }
   .ibar.stuck .ibn, .ibar.stuck .ibfol { display: none; }
-  .ibf { display: inline-block; flex: none; font: 600 13.5px/1 var(--body); color: var(--navy); background: none; border: 1px solid var(--rule); border-radius: 999px; padding: 6px 10px; cursor: pointer; }
-  .ibf[aria-expanded="true"] { background: var(--navy); color: var(--sheet); border-color: var(--navy); }
-  .ibsel { display: none; }
-  .ibar.fopen .ib1 { flex-wrap: wrap; }
-  .ibar.fopen .ibsel { display: flex; flex: 1 1 100%; margin: 0; }
-  .ibar.fopen .ibsel select { flex: 1 1 140px; }
+  .fsent { margin: 0; flex: 1 1 100%; padding: 0 0 4px; font-size: 14px; line-height: 1.8; }
   .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
 }
+/* This session's counts as one bar (the owner's "Counts 1"): its bills by outcome in the rows' stage colors, each part
+   and its key a link to its group. */
+.isum { margin: 4px 0 8px; max-width: 760px; }
+.isum .sh { font-size: 15px; color: var(--ink); margin: 0 0 6px; }
+.isum .sbar { display: flex; height: 14px; border-radius: 3px; overflow: hidden; gap: 2px; }
+.isum .sbar a { display: block; height: 100%; }
+.isum .k-l { background: #1fa652; }
+.isum .k-m { background: var(--st-1-ink); }
+.isum .k-w { background: color-mix(in srgb, var(--st-1-ink) 35%, var(--st-1)); }
+.isum .k-x { background: var(--st-0); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink-2) 45%, transparent);
+  background-image: repeating-linear-gradient(135deg, transparent 0 3px, color-mix(in srgb, var(--ink-2) 35%, transparent) 3px 4px); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .isum .k-l { background: #34d36b; } }
+:root[data-theme="dark"] .isum .k-l { background: #34d36b; }
+.isum .skey { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 7px 0 0; font-size: 14px; color: var(--ink-2); }
+.isum .skey a { color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.isum .skey a:hover { color: var(--ink); text-decoration: underline; }
+.isum .skey i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; }
+.isum .skey b { color: var(--ink); font-weight: 700; }
 /* The views: This session's groups and Laws passed's states, from the list's rows (issueviews.js). */
 .iview { margin-top: 14px; }
 .vfirst { font-size: 14px; color: var(--ink-2); margin: 0 0 4px; }
@@ -738,6 +756,62 @@ def write_light(site, iid, states):
     return size
 
 
+# The topics' short names in the bar (2026-12-04, the owner: one or two words; the full name is the tip). A topic not
+# here shows its full name. (Topics are keyed by their full names, which the data's filters carry.)
+SHORT_TOPIC = {
+    'Sludge on farmland': 'Farm sludge',
+    'Deepfakes and elections': 'Election deepfakes',
+    'Hiring, insurance and decisions': 'Hiring and decisions',
+    'Age checks for adult websites': 'Age checks',
+    'Design and privacy codes': 'Design codes',
+    'Bans and limits': 'Bans',
+    'Access and protections': 'Protections',
+    'Medication abortion': 'Abortion pills',
+    'Background checks and purchase rules': 'Background checks',
+    'Ghost guns and devices': 'Ghost guns',
+    'Firearms in schools': 'Guns in schools',
+    'Mail and absentee voting': 'Mail voting',
+    'Voter registration': 'Registration',
+    'Election administration and security': 'Election security',
+    'Presidential electors and popular vote': 'Electors',
+    'Birth certificates and IDs': 'IDs',
+    'Bathrooms and locker rooms': 'Bathrooms',
+    'Discrimination protections': 'Protections',
+    'Medical cannabis': 'Medical',
+    'Hemp-derived THC': 'Hemp THC',
+    'Buildings and retrofits': 'Buildings',
+    'Early warning and monitoring': 'Early warning',
+    'Earthquakes caused by wells': 'Wells',
+    'Faults and hazard maps': 'Fault maps',
+    'Pore space and liability': 'Pore space',
+    'Class VI wells and primacy': 'Class VI wells',
+    'Direct air capture': 'Air capture',
+    'Setbacks and bans': 'Setbacks',
+    'Orphan wells and plugging': 'Orphan wells',
+    'Wastewater and disposal wells': 'Wastewater',
+    'Methane and flaring': 'Methane',
+    'Offshore drilling': 'Offshore',
+    'Single payer and universal coverage': 'Single payer',
+    'Marketplaces and the ACA': 'ACA marketplaces',
+    'Domestic violence and stalking': 'Domestic violence',
+    'Child sexual abuse': 'Child abuse',
+    'Camping and sleeping bans': 'Camping bans',
+    'Housing first and services': 'Housing first',
+    'Gas and diesel taxes': 'Fuel taxes',
+    'Electric vehicle fees and mileage charges': 'EV fees',
+    'Naloxone and test strips': 'Naloxone',
+    'Overdose prevention sites and harm reduction': 'Harm reduction',
+    'Insurance coverage': 'Insurance',
+    'Emergency contraception': 'Emergency',
+    '988 and crisis response': '988 and crisis',
+    'Labels and warnings': 'Labels',
+    'Ultra-processed food': 'Ultra-processed',
+    'Free meals for all': 'Free meals',
+    'Meal debt and lunch shaming': 'Meal debt',
+    'Bag and foam bans': 'Bag bans',
+}
+
+
 def issue_bar(issue, year_menu, year, by, names, has_us):
     """The bar under the issue's description (2026-12-04, the owner's structure), kept in view as the page scrolls: the
     three views (This session, Laws passed, All years), then one set of choices that every view follows (the year only
@@ -751,19 +825,20 @@ def issue_bar(issue, year_menu, year, by, names, has_us):
     states = "".join(f'<option value="{st}">{e(names[st])}</option>' for st in sorted(by, key=lambda s: names[s]) if by[st][0])
     if has_us:
         states += '<option value="us">Congress</option>'
-    topics = "".join(f'<button type="button" data-t="f:{e(re.sub(r"[^a-z]+", "-", k.lower()))}" data-name="{e(k)}" aria-pressed="false">{e(k)}<small></small></button>'
+    topics = "".join(f'<button type="button" data-t="f:{e(re.sub(r"[^a-z]+", "-", k.lower()))}" data-name="{e(k)}" title="{e(k)}" aria-pressed="false">{e(SHORT_TOPIC.get(k, k))}<small></small></button>'
                      for k in issue.get("filters", {}))
     chips = (f'<div class="chips" id="chips" role="group" aria-label="Topics"><button type="button" data-t="" data-name="All" aria-pressed="true">All<small></small></button>{topics}</div>'
              if topics else "")
+    # (The choices as one sentence of words, no boxes: 2026-12-04, the owner's pick, "Bar A".)
+    every = "Every state and Congress" if has_us else "Every state"
     return (f'<div class="ibar" id="ibar" hidden>\n<div class="ib1"><span class="ibn" aria-hidden="true">{e(issue["name"])}</span>'
             f'<nav class="ivw" aria-label="Views">{tabs}</nav>'
-            '<button type="button" class="ibf" aria-expanded="false" aria-controls="ibsel">Filters</button>\n'
-            f'<div class="ibsel" id="ibsel"><span class="yrw">{year_menu}</span>'
-            '<select id="outcome" aria-label="Outcome" autocomplete="off"><option value="">Any outcome</option><option value="law">Became law</option><option value="moving">Still moving</option></select>'
-            f'<select id="stsel" aria-label="State" autocomplete="off"><option value="">Every state{" and Congress" if has_us else ""}</option>{states}</select>'
-            '<select id="party" aria-label="Sponsors&rsquo; party" autocomplete="off"><option value="">Any party</option><option value="D">Democrats</option><option value="B">Both parties</option>'
-            '<option value="R">Republicans</option><option value="-">Committee or none</option></select>'
-            f'<button type="button" class="ibfol">Follow</button></div></div>\n{chips}</div>')
+            f'<p class="fsent" id="ibsel"><span class="yrw">{year_menu}<span class="sep"> · </span></span>Showing '
+            '<select id="outcome" aria-label="Outcome" autocomplete="off"><option value="">all bills</option><option value="law">bills that became law</option><option value="moving">bills still moving</option></select>'
+            f' in <select id="stsel" aria-label="State" title="{every}" autocomplete="off"><option value="">All states</option>{states}</select>'
+            ' from <select id="party" aria-label="Sponsors&rsquo; party" autocomplete="off"><option value="">any party</option><option value="D">Democrats</option><option value="B">both parties</option>'
+            '<option value="R">Republicans</option><option value="-">committees</option></select></p>'
+            f'<button type="button" class="ibfol">Follow</button></div>\n{chips}</div>')
 
 
 def num_button(st, f, b, href, text):

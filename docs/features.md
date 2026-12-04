@@ -224,7 +224,12 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   since-2015 sentence under the description is hidden (still in the page without scripts and in link previews).
   Then (the owner, "really big"): no card and no sponsors' bar beside the mini-map, only the counts line at the body's
   size (beside the map on a wide screen, under it on a phone); "All years" in the year menu opens the issue's page on
-  All years (`#all`), and Back shows the page's own year again. Without scripts the bar stays hidden
+  All years (`#all`), and Back shows the page's own year again.
+  The bar (the owner's picks, 2026-12-04): the choices as one sentence of words, "Showing [all bills] in [All states]
+  from [any party]" (menus with a dotted underline, as wide as their words; the year before it in All years), and the
+  topics as a line of words with counts, by their short names (`SHORT_TOPIC`; the full name is the tip). This session
+  leads with one bar of its bills by outcome (became law, moving, waiting in committee, didn't pass), each part and
+  its key a link to its group (`summary()`). Without scripts the bar stays hidden
   and All years shows. A "This bill would ..." excerpt (issues.py's `_bill_would()`: in a digest's numbered part,
   when the match is in what existing law does, the part's "This bill would" sentence naming the issue, else its first)
   leads the row as "Would ...", with "Official title: ..." under it. An opened bill is the person's own card

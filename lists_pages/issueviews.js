@@ -87,6 +87,7 @@ const IV = (() => {
       if (!these.length) continue;
       const sec = document.createElement("section");
       sec.className = "vgrp";
+      sec.id = `vg-${g}`;
       sec.innerHTML = `<h2>${head} <small>${these.length}</small></h2>`;
       const all = OPENED.has(g) || these.length <= FEW + 1;
       sec.append(all && these.length > FEW + 1 ? byState(these, `s${g}`, me) : list(all ? these : these.slice(0, FEW), `s${g}`, true));
@@ -97,6 +98,7 @@ const IV = (() => {
     if (out.length) {
       const d = document.createElement("details");
       d.className = "vgrp vout";
+      d.id = "vg-x";
       d.open = OPENED.has("x");
       d.innerHTML = `<summary><h2>Didn't pass <small>${out.length}</small></h2></summary>`;
       d.append(out.length > FEW + 1 ? byState(out, "sx", me) : list(out, "sx", true));
@@ -136,7 +138,7 @@ const IV = (() => {
     const base = VIEW === "session" ? rows().filter((li) => li.dataset.g) : VIEW === "laws" ? rows().filter((li) => li.dataset.stage === "5") : rows();
     for (const b of $$("button", box)) {
       const k = base.filter((li) => passes(li, b.dataset.t)).length;
-      b.querySelector("small").textContent = k;
+      b.querySelector("small").textContent = k.toLocaleString();
       b.setAttribute("aria-pressed", String(b.dataset.t === TOPIC));
       b.classList.toggle("z", !k && b.dataset.t !== TOPIC);
     }
@@ -150,13 +152,26 @@ const IV = (() => {
     const sts = new Set(lis.map((li) => li.dataset.st)), n = [...sts].filter((s) => s !== "us").length;
     return `in ${pl(n, "state")}${sts.has("us") ? " and Congress" : ""}`;
   }
+  // This session's bills by outcome as one bar (the owner's "Counts 1", 2026-12-04), its parts and key links to the groups.
+  const SUMK = [["l", "became law"], ["m", "moving"], ["w", "waiting in committee"], ["x", "didn't pass"]];
+  function summary(lis, k) {
+    let box = $("#isum");
+    if (!box) { box = document.createElement("div"); box.id = "isum"; box.className = "isum"; $(".lede").after(box); }
+    box.hidden = VIEW !== "session" || !lis.length;
+    if (box.hidden) return;
+    box.innerHTML = `<p class="sh">This session: <b>${pl(lis.length, "bill")}</b> ${where(lis)}</p>`
+      + `<div class="sbar" role="img" aria-label="${SUMK.map(([g, w]) => `${k(g)} ${w}`).join(", ")}">${SUMK.filter(([g]) => k(g)).map(([g, w]) => `<a href="#" data-g="${g}" class="k-${g}" style="flex-grow:${k(g)}" title="${k(g).toLocaleString()} ${w}" tabindex="-1" aria-hidden="true"></a>`).join("")}</div>`
+      + `<p class="skey">${SUMK.filter(([g]) => k(g)).map(([g, w]) => `<a href="#" data-g="${g}"><i class="k-${g}"></i><b>${k(g).toLocaleString()}</b> ${w}</a>`).join("")}</p>`;
+  }
   function sentence(me) {
     if (!facts) return;
+    if (VIEW !== "session" && $("#isum")) $("#isum").hidden = true;
     if (VIEW === "session") {
       const lis = rows().filter((li) => li.dataset.g && passes(li)), k = (g) => lis.filter((li) => li.dataset.g === g).length;
       const alive = k("m") + k("w"), law = k("l"), out = k("x");
       const one = $("#stsel").value;
-      facts.textContent = !lis.length ? (one ? `This session: no bills from ${name(one)}${filtered() && (TOPIC || $("#outcome").value || $("#party").value) ? " that match" : ""}.` : `This session: no bills${filtered() ? " that match" : " on this issue"} yet.`)
+      summary(lis, k);
+      facts.textContent = lis.length ? "" : !lis.length ? (one ? `This session: no bills from ${name(one)}${filtered() && (TOPIC || $("#outcome").value || $("#party").value) ? " that match" : ""}.` : `This session: no bills${filtered() ? " that match" : " on this issue"} yet.`)
         : alive ? `This session: ${k("m").toLocaleString()} moving, ${k("w").toLocaleString()} waiting in committee, ${law.toLocaleString()} became law${out ? `, ${out.toLocaleString()} didn't pass` : ""}, ${where(lis)}.`
         : `This session: ${pl(lis.length, "bill")} ${where(lis)}, none still moving${law ? `; ${law.toLocaleString()} became law` : ""}.`;
     } else if (VIEW === "laws") {
@@ -224,10 +239,26 @@ const IV = (() => {
     if (m) { OPENED.add(m.dataset.g); draw(); return; }
     if (e.target.closest(".ivw a[data-v]") && e.target.closest("a").getAttribute("href") === location.hash) e.preventDefault();
   });
-  // On a phone the choices fold under "Filters".
-  $(".ibf").addEventListener("click", (e) => {
-    const open = bar.classList.toggle("fopen");
-    e.currentTarget.setAttribute("aria-expanded", String(open));
+  // The sentence's menus are as wide as their chosen words.
+  function fit(sel) {
+    const m = document.createElement("span");
+    m.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;font:${getComputedStyle(sel).font}`;
+    m.textContent = sel.options[sel.selectedIndex]?.text || "";
+    document.body.append(m);
+    sel.style.width = `${Math.ceil(m.getBoundingClientRect().width) + 20}px`;
+    m.remove();
+  }
+  const fitAll = () => $$(".fsent select").forEach(fit);
+  bar.addEventListener("change", (e) => { if (e.target.matches(".fsent select")) fit(e.target); });
+  // (Each group's link in This session's bar: a part or its key scrolls to the group, and opens "Didn't pass".)
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest(".isum a[data-g]");
+    if (!a) return;
+    e.preventDefault();
+    const g = $(`#vg-${a.dataset.g}`);
+    if (!g) return;
+    if (g.tagName === "DETAILS") { g.open = true; OPENED.add("x"); }
+    g.scrollIntoView({ behavior: "smooth", block: "start" });
   });
   // The bar's Follow: the button beside the title (lists_pages/issuefollow.js), shown here once the title is out of view.
   $(".ibfol").addEventListener("click", () => $("#ifollow button.fb")?.click());
@@ -235,5 +266,7 @@ const IV = (() => {
   addEventListener("scroll", stuck, { passive: true });
   stuck();
   draw();
+  fitAll();
+  addEventListener("pageshow", fitAll);
   return { draw };
 })();
