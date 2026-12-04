@@ -4874,8 +4874,18 @@ function stepOdds(b, now) {
   const S = DATA.insights?.steps, pc = (o, n) => Math.round((100 * o) / n);
   if (!now || now.step === "agree") return "";
   if (now.step === "gov") {
-    const both = DATA.insights?.odds?.all?.both;
-    return both && both[0] >= 40 && !isAmendment(b) && !toVoters(b) ? `${pc(both[1], both[0])}% of bills that pass ${UNI ? `the ${HOUSE[LOW]}` : "both houses"} become law.` : "";
+    // A bill about one place, person or group is compared with its own kind ("all|n"), others with "all|g" (2026-12-04).
+    if (isAmendment(b) || toVoters(b)) return "";
+    const kind = isNarrow(b) ? "n" : "g", like = kind === "n" ? "bills about one place, person or group" : "bills";
+    // New York's governor calls bills in through December: compared with past bills still waiting on this date.
+    const w = DATA.insights?.waiting, x = STATE.requestsBills && b.stage === 3 && w?.date && w.kinds?.[kind];
+    if (x && x[0] >= 30) {
+      const [mm, dd] = w.date.split("-").map(Number);
+      const day = new Date(2000, mm - 1, dd).toLocaleDateString("en-US", { month: "long", day: "numeric" });
+      return `Of past ${like} still waiting for ${EXEC.the} on ${day}, ${pc(x[1], x[0])}% became law.`;
+    }
+    const both = DATA.insights?.odds?.[`all|${kind}`]?.both;
+    return both && both[0] >= 40 ? `${pc(both[1], both[0])}% of ${like} that pass ${UNI ? `the ${HOUSE[LOW]}` : "both houses"} become law.` : "";
   }
   if (!S) return "";
   const h = now.h, other = UNI ? "" : h === "S" ? LOW : "S";
