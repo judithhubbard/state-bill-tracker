@@ -322,6 +322,9 @@ function tabFromHash() {
   const m = /^tab=(.+)$/.exec(h);
   if (!m) return "";
   const slug = m[1].trim();
+  // A link to a list this browser doesn't have (someone shared their Your bills address, 2026-12-04): open the list's
+  // own page, which is what they meant to share.
+  if (!TABS.has(`list:${slug}`) && !TABS.has(`follow:${slug}`) && /^[a-z0-9]{6,16}$/.test(slug)) { location.replace(`/list/#${slug}`); return "starred"; }
   return TABS.has(`list:${slug}`) ? `list:${slug}` : TABS.has(`follow:${slug}`) ? `follow:${slug}` : "starred";
 }
 addEventListener("hashchange", () => { const id = tabFromHash(); if (id && id !== CUR) select(id); });
@@ -1013,7 +1016,7 @@ $("acts").addEventListener("click", async (e) => {
   if (!b) return;
   const text = WatchRows.actionsText(ACTS, { only: ACT_ONLY, msgs: !!$("acts").querySelector("[data-actmsgs]")?.checked });
   countUse("your-bills/actions copied");
-  try { await navigator.clipboard.writeText(text); b.textContent = "Copied"; }
+  try { await navigator.clipboard.writeText(text); (()=>{const w=b.textContent;b.textContent="Copied";setTimeout(()=>{b.textContent=w;},2000);})(); }
   catch (err) { const t = document.createElement("textarea"); t.className = "draft"; t.rows = 9; t.readOnly = true; t.value = text; b.closest(".wa-sum").after(t); }
 });
 // A change in another tab (a star on a state's page, a list edited or followed): redraw, and keep the shared list in step.
