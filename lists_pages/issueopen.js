@@ -46,6 +46,8 @@ const stName = (st) => (document.getElementById(st)?.firstChild?.textContent || 
     const st = li.dataset.st, lower = ASSEMBLY.has(st) ? "Assembly" : "House";
     const h = btn.dataset.h, p = li.dataset.p, out = [];
     if (x.w) out.push(`<p class="lw">${esc(x.w)}${x.w.length >= 600 ? "…" : ""}</p>`);
+    // (The official title, when the row leads with what the bill would do instead: issues_site.py's data-title.)
+    if (li.dataset.title) out.push(`<p class="lnote">Official title: ${esc(li.dataset.title)}</p>`);
     const facts = [];
     if (x.s) {
       const more = (x.p > 1 ? x.p - 1 : 0) + (x.co || 0);

@@ -323,7 +323,6 @@ ul.bills .rowbtn .rst { font: 600 12px/1.2 var(--body); letter-spacing: .03em; t
 ul.bills .rowbtn .rst.us { color: var(--navy); }
 /* A "This bill would ..." excerpt as the row's first line, the official title under it. */
 ul.bills .t.lead { font-weight: 400; }
-ul.bills .ttl { grid-column: 1 / -1; color: var(--ink-2); font-size: 13px; overflow-wrap: anywhere; }
 .sframe { display: block; width: 100%; height: 0; border: 0; background: var(--sheet); }
 .sframe.stale { visibility: hidden; height: 0 !important; }
 #frames > .sframe { position: absolute; left: 0; top: 0; visibility: hidden; }
@@ -331,6 +330,8 @@ ul.bills .ttl { grid-column: 1 / -1; color: var(--ink-2); font-size: 13px; overf
 #frames > .sframe.over.stale { visibility: hidden; }
 .t { grid-column: 1 / -1; overflow-wrap: anywhere; }
 .why { grid-column: 1 / -1; color: var(--ink-2); font-size: 14px; overflow-wrap: anywhere; }
+/* Each line two lines at most, "…" after (2026-12-04, the owner); the opened bill has it all. */
+ul.bills .t, ul.bills .why { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 /* A budget or omnibus bill on the issue through one of its sections (write_issues()'s last column). */
 .part { grid-column: 1 / -1; color: var(--ink-2); font-size: 12.5px; font-style: italic; }
 .panel .tt .part { display: block; color: var(--ink-2); }
@@ -1340,13 +1341,19 @@ def bill_items(iid, st, mine):
         # A "This bill would ..." excerpt (issues.excerpt(): California's digests) leads, as "Would ...", the official title
         # under it (2026-12-04, the owner: titles such as "Housing." say nothing about why the bill is here).
         would = re.match(r"(?:\u2026 )?(?:This|The) bill (would\b.*)", why or "")
+        # One plain line a row (2026-12-04, the owner: rows were dense): the "Would ..." sentence or the title, two lines
+        # at most; the official title under a "Would ..." line goes into the opened bill (data-title: the older bills'
+        # short panel; a state's own card shows it); the passage that matched only where the title doesn't already name
+        # the issue ("State government." needs it, "Hospitals: seismic safety." doesn't).
+        named = issues.matches(issues.BY_ID[iid], b[3]) if iid in issues.BY_ID else False
+        if would:
+            k += f' data-title="{e(b[3])}"'
         items.append(f'<li data-stage="{b[4]}" data-f="{e(fl)}" data-p="{party(b) or "-"}" data-n="{int(new)}" data-l="{int(passed)}"{k}>{num_button(st, f, b, link(f, b, iid if is_part(iid, b) else None), shown(b[2], b[10] if len(b) > 10 else (), st))}'
                      f'<span class="tags">{party_tag(party(b)) or EMPTY_PARTY}{pips(b[4], st, stage_text(b) + (f" in {b[8][:4]}" if b[4] == 5 and not passed and b[8] else ""))}<span class="stg s{b[4]}">{e(stage_text(b) + (f" in {b[8][:4]}" if b[4] == 5 and not passed and b[8] else ""))}</span>'
                      + f'<span class="stw">{day(b[5]) if b[5] else ""}</span></span>'
-                     + (f'<span class="t lead">{e(would.group(1)[:1].upper() + would.group(1)[1:])}</span>{part}'
-                        f'<span class="ttl">Official title: {e(b[3])}</span>' if would else
+                     + (f'<span class="t lead" title="Official title: {e(b[3])}">{e(would.group(1)[:1].upper() + would.group(1)[1:])}</span>{part}' if would else
                         f'<span class="t">{e(b[3])}</span>' + part
-                        + (f'<span class="why">{e(why)}</span>' if why and why.lower() not in b[3].lower() else ""))
+                        + (f'<span class="why">{e(why)}</span>' if why and not named and why.lower() not in b[3].lower() else ""))
                      + '</li>')
     return "".join(items)
 
