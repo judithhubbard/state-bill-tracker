@@ -146,6 +146,11 @@ Each item says what's left, who it waits on, and when to look again. Detail live
    `budget()` once introduced (Wisconsin's "constituting the executive budget act", Ohio's main operating bill's title,
    money.py's `MAIN`), that Wisconsin's 2025-26 joins the measured sessions, and that contacts name the new Finance
    chairs (Wisconsin's Assembly co-chair comes from contacts.py's "Co-Chair" since 2026-12-03).
+10a. **The /issues/ overview's year row back before 2023** (the owner, 2026-12-03): the redesigned index page's years run
+    2023 to this year (every state full). Once the remaining older-summary runs finish (Kentucky 2017-22, Missouri
+    2015-18's redo and Senate summaries, Nebraska, DC, Wisconsin, New Hampshire; notes/older-summaries-survey.md), rerun
+    `test/issues/light_recall.py` and, if the older years' estimated recall is near the recent years', add 2019-2022 to
+    the row (and the range), marked as partly counted where a state is.
 10. **Older years' runs to start again on GitHub** (states/LIGHT.md, "The per-bill `what` runs, checked 2026-12-02
     evening"): Wisconsin 2021 (still missing on the live issue pages: `nodata` lists wi for 2021-22), Wisconsin 2017 and
     2019 (`what=true`), New Hampshire 2016 and 2018-22
