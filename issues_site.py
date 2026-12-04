@@ -1529,7 +1529,7 @@ def main(site):
     # The states with fewer years than that ("All years": the panel's note and each tile's tip).
     spans = year_spans(states, years, default)
     os.makedirs(os.path.join(site, "issues"), exist_ok=True)
-    summary, opened, thin_y, feed_n, win_n = [], {}, {}, 0, {}
+    summary, opened, thin_y, feed_n = [], {}, {}, 0
     # The index's years: the window every state keeps in full (this year and the four before, never before 2023).
     win = [y for y in W.years() if y in years and y <= default]
     # The legislatures that met each year but whose data for it isn't on the site (the front page's map marks them "no
@@ -1571,10 +1571,6 @@ def main(site):
             '<title>All years</title></head><body><script>location.replace("./" + location.search + location.hash)</script>'
             '<a href="./">All years</a></body></html>\n')
         all_by, _, _ = year_view(iid, states, years[0], years[-1])
-        # The index's range, the years every state keeps in full (states/window.py: 2023 to this year): its own totals,
-        # since "All years" reaches back to 2015's older records.
-        wby = year_view(iid, states, win[0], default)[0]
-        win_n[iid] = [sum(v[0] for v in wby.values()), sum(v[1] for v in wby.values())]
         us_by = year_view(iid, congress, years[0], years[-1])[0] if congress else {}
         if us_by:
             info["by"]["us"] = by_entry(us_by["us"], True)
@@ -1597,10 +1593,10 @@ def main(site):
         thin_y[iid] = {k: v for k, v in per_year.items() if k != "all" and int(k) in thin_years}
     # The issues by group (issues.GROUPS), as in the front page's menu, one row each: its name, then its bills and laws for
     # the year chosen in the row of years (this calendar year at first, plainly: on January 1 it's the new year), linked
-    # to that year's page; the range (2023 to this year) links to the issue's main page. The page carries every year's
-    # counts (idx below) and its script swaps them in place; without the script, this year's list.
-    rng = f"{win[0]}–{default}"
-    counts = {s["id"]: {**{str(y): [s["y"][str(y)]["bills"], s["y"][str(y)]["laws"]] for y in win if str(y) in s["y"]}, rng: win_n[s["id"]]}
+    # to that year's page. The page carries every year's counts (idx below) and its script swaps them in place; without
+    # the script, this year's list. (No range for now, 2026-12-03: "All years" returns when older years are added,
+    # notes/todo.md 10a; a 2023-to-now total wouldn't match the issue's main page, which counts from 2015.)
+    counts = {s["id"]: {str(y): [s["y"][str(y)]["bills"], s["y"][str(y)]["laws"]] for y in win if str(y) in s["y"]}
               for s in summary}
     plural = lambda n, w: f'{n:,} {w}{"" if n == 1 else "s"}'
     def row(s):
@@ -1613,8 +1609,8 @@ def main(site):
     named = [(g, [s for s in abc if s["group"] == g]) for g in issues.GROUPS] + [("Other", [s for s in abc if s["group"] not in issues.GROUPS])]
     cards = "".join(f'<section><h2>{e(g)}</h2><ul class="ilist">{"".join(row(s) for s in ss)}</ul></section>' for g, ss in named if ss)
     ybtn = "".join(f'<button type="button" data-y="{y}" aria-pressed="{"true" if y == str(default) else "false"}">{y}</button>'
-                   for y in [str(y) for y in reversed(win)] + [rng])
-    idx = json.dumps({"rng": rng, "c": counts}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+                   for y in [str(y) for y in reversed(win)])
+    idx = json.dumps({"c": counts}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     lede = "Bills on the same issue in every state, and which ones became law."
     # (A sentence of counts for search engines only, 2026-11-28; off the page since 2026-12-03, the owner: "terrible".)
     top_b = sorted(summary, key=lambda s: -s["y"][str(default)]["bills"])[:3]
@@ -1649,7 +1645,7 @@ def main(site):
     for (const b of btn.parentNode.children) b.setAttribute("aria-pressed", String(b === btn));
     for (const li of document.querySelectorAll(".ilist li")) {{
       const [b, l] = D.c[li.dataset.id]?.[y] || [0, 0];
-      li.querySelector("a").setAttribute("href", `${{li.dataset.id}}/${{y === D.rng ? "" : y + ".html"}}`);
+      li.querySelector("a").setAttribute("href", `${{li.dataset.id}}/${{y}}.html`);
       li.querySelector(".c").innerHTML = `<i>${{word(b, "bill")}}</i> · <i class="${{l ? "l" : ""}}">${{word(l, "law")}}</i>`;
     }}
   }});
