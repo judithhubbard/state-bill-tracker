@@ -32,8 +32,9 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   laid on the table", "Message on Senate action sent to the House" and the like are left out (`NOISE`, `NOISE_CODES`);
   the Speaker's conferee appointments are one line a day; "(text: CR H1126)" references are dropped. Committees: from the
   bill's committee list (referred, reported, discharged, markup; not one named only in a motion to commit); the House
-  refers many bills to several committees, and a bill is on the floor when each has reported or been discharged, or it's
-  placed on a calendar. Committee votes are tallies from the House's markup lines ("Ordered to be Reported (Amended) by
+  refers many bills to several committees, and a bill is on the floor when each has reported, ordered it reported (the
+  markup's vote; the written report can come months later or never: since 2026-12-04, 309 bills of the 119th moved from
+  stage 0 to 1) or been discharged, or it's placed on a calendar. Committee votes are tallies from the House's markup lines ("Ordered to be Reported (Amended) by
   the Yeas and Nays: 29 - 20."), no names; the Senate's, member by member, from its committees' written reports (below). Passed both houses: presented, a law or a veto, or the second house passed it
   unchanged, the first agreed to the second's amendment (not "with an amendment", which sends it back), or both adopted a
   conference report. Trap: the House's passage line doesn't always say it amended a Senate bill (S. 1383 of the 119th:

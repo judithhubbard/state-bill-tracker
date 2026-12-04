@@ -203,12 +203,12 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   choices fold under "Filters" and the topics scroll sideways. lists_pages/issueviews.js (`IV`) draws This session and
   Laws passed from the All years list's own rows (copies with their own ids, "s~", "l~"); apply() filters the list,
   the map and the table and calls `IV.draw()`. This session: the bills of each state's current session and next
-  session's prefiled ones, by `now_group()` (`data-g`: Moving, Waiting in committee, Became law this session; `OVER`
+  session's prefiled ones, by `now_group()` (`data-g`: Passed a committee, In committee, Became law this session, Didn't pass; `OVER`
   lists the statuses that say a bill is over); the visitor's state first ("Showing Oregon first · change": chosen
   here, abt:issuefirst, "-" for none; else abt:laststate; unknown: none first), then the furthest along, then the latest
   action (`data-d`); a group of more than six shows five and "Show all N, by state". Laws passed: every law, by state,
   the state with the newest first. Congress is in every list by its name (in All years too, in alphabetical place).
-  The counts sentence under the description follows the view ("This session: 1 moving, 7 waiting in committee, 7 became
+  The counts sentence under the description follows the view ("This session: 1 passed a committee, 7 in committee, 7 became
   law, in 2 states and Congress."; Laws passed: the laws since 2015; All years and the link previews: the since-2015
   sentence). The "your state first" choice lists every state on the site, DC and Congress. A budget or omnibus bill
   (`is_omnibus()`: "omnibus", "trailer bill", "Budget Act", California's one-word titles) says "One part of a larger

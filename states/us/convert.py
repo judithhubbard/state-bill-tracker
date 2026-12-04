@@ -1124,6 +1124,19 @@ def record(congress, p, b):
         m = re.search(r"Ordered to be Reported.*?(?:Yeas and Nays|recorded vote)[:.]?\s*:?\s*(\d+)\s*-\s*(\d+)", t, re.I)
         if m and a["comm"]:
             comm_votes.append([h, "C", committee_name(a["comm"][0]), d, int(m.group(1)), int(m.group(2)), []])
+        # A committee that voted to report the bill ("Ordered to be Reported", the markup's last step) is done with it,
+        # though its written report may come months later or never (2026-12-04, the owner: H.R. 3168 of the 119th read
+        # "In committee" on the issue pages while its status said "Committee voted to approve it"; 163 such bills in the
+        # 119th). The bill leaves that committee here; the report line, when it comes, changes nothing more.
+        if re.match(r"Ordered to be Reported", t, re.I):
+            names = [committee_name(c) for c in a["comm"] or [] if not re.search(r"Subcommittee", c)]
+            for c in names:
+                pending[h].discard(c)
+                topic_comms.add(c)
+            if names:
+                reported = True
+                if not pending[h] and place == "committee" and where_h == h:
+                    place, where_h = "floor", h
         if codes & {"5000", "14000", "14900", "H12200", "H12300"} or re.match(r"(?:Reported (?:\(Amended\) |with amendments? |without amendment )?by|Committee on .*\. Reported by)", t):
             reported = True
             for c in a["comm"] or []:

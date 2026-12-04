@@ -834,7 +834,7 @@ def issue_bar(issue, year_menu, year, by, names, has_us):
     return (f'<div class="ibar" id="ibar" hidden>\n<div class="ib1"><span class="ibn" aria-hidden="true">{e(issue["name"])}</span>'
             f'<nav class="ivw" aria-label="Views">{tabs}</nav>'
             f'<p class="fsent" id="ibsel"><span class="yrw">{year_menu}<span class="sep"> · </span></span>Showing '
-            '<select id="outcome" aria-label="Outcome" autocomplete="off"><option value="">all bills</option><option value="law">bills that became law</option><option value="moving">bills still moving</option></select>'
+            '<select id="outcome" aria-label="Outcome" autocomplete="off"><option value="">all bills</option><option value="law">bills that became law</option><option value="moving">bills that passed a committee</option></select>'
             f' in <select id="stsel" aria-label="State" title="{every}" autocomplete="off"><option value="">All states</option>{states}</select>'
             ' from <select id="party" aria-label="Sponsors&rsquo; party" autocomplete="off"><option value="">any party</option><option value="D">Democrats</option><option value="B">both parties</option>'
             '<option value="R">Republicans</option><option value="-">committees</option></select></p>'
@@ -1277,7 +1277,7 @@ OVER = re.compile(r"^(?:Passed both houses, never|Died|Vetoed|Failed|Passed one 
 
 def now_group(f, b):
     """A bill's group in "This session" (2026-12-04, the owner): "l" became law, "m" moving (out of a committee, not
-    over), "w" waiting in committee, "x" over without becoming law; "" for a bill not from a state's current (or next,
+    over: "Passed a committee"), "w" waiting in committee ("In committee"), "x" over without becoming law; "" for a bill not from a state's current (or next,
     prefiled) session."""
     if f.get("light") or not (f.get("page") == "./" or f.get("upcoming")):
         return ""
@@ -1500,9 +1500,9 @@ def issue_page(issue, states, year, years, default, upcoming, congress=None, thi
 {"".join(blocks)}
 <details class="table"><summary>Show as a table</summary>
 <div class="tablewrap"><table>
-<thead><tr><th scope="col">State</th><th scope="col" class="n">{"Prefiled" if upcoming else "Bills"}</th><th scope="col" class="n">Became law</th><th scope="col" class="n">Moving</th><th scope="col" class="n">All bills</th><th scope="col">{"Years" if year == "all" else "Session"}</th></tr></thead>
+<thead><tr><th scope="col">State</th><th scope="col" class="n">{"Prefiled" if upcoming else "Bills"}</th><th scope="col" class="n">Became law</th><th scope="col" class="n">Passed a committee</th><th scope="col" class="n">All bills</th><th scope="col">{"Years" if year == "all" else "Session"}</th></tr></thead>
 <tbody>{"".join(r for _, r in rows)}</tbody></table></div>
-<p class="note">{"Each bill counts once, whichever years it was active in." if year == "all" else "A bill counts in each year from its introduction to its last action in its session (in a two-year legislature, most are filed in the first year and keep moving in the second); &ldquo;Became law&rdquo; counts the year it did, and the bill counts that year too."} &ldquo;Moving&rdquo;: out of committee, not yet law or vetoed. &ldquo;All bills&rdquo;: every bill in the state's {"sessions" if year == "all" else "session"}, for scale.</p>
+<p class="note">{"Each bill counts once, whichever years it was active in." if year == "all" else "A bill counts in each year from its introduction to its last action in its session (in a two-year legislature, most are filed in the first year and keep moving in the second); &ldquo;Became law&rdquo; counts the year it did, and the bill counts that year too."} &ldquo;Passed a committee&rdquo;: out of committee, not yet law or vetoed. &ldquo;All bills&rdquo;: every bill in the state's {"sessions" if year == "all" else "session"}, for scale.</p>
 </details>
 {feed}
 </div>

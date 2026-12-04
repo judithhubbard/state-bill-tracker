@@ -522,3 +522,10 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   Arkansas's "aspire scholarship program", "compact of free association islands"; South Carolina's "supplemental
   nutrition assistance program"; partial names from another bill's phrase ("the alcoholic beverage Control Board",
   "an all Terrain Vehicle").
+- **A committee's vote to report, before its written report (2026-12-04).** Congress's House committees mark up a bill
+  and vote it "Ordered to be Reported"; the written report (code 5000/14000) can come months later or never. The
+  converter treated the bill as still in committee until the report, so 163 bills of the 119th that their committee had
+  approved read "In committee" on the issue pages (H.R. 3168, ordered reported Jul 21, 2026) while their status said
+  "Committee voted to approve it". states/us/convert.py now takes the bill out of that committee at the order (the floor
+  once no other committee has it; `commFate` "passed"). test/data_check.py FAILs on a bill whose history has an
+  "Ordered to be Reported" line and whose record still says it never left committee.

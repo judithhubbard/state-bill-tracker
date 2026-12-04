@@ -713,6 +713,12 @@ def check(state):
             say(state, "FAIL" if len(upside) > 0.01 * max(1, with_c) else "LOOK",
                 f"{s}: {len(upside)} bills whose first committee's votes say the opposite of its report (an unfavorable "
                 f"report's yeas read as approval?), e.g. {upside[:4]}")
+        # A committee voted to report the bill but the record still has it in committee (Congress's "Ordered to be
+        # Reported", the markup's last step, whose written report can come months later or never: H.R. 3168 of the 119th
+        # read "In committee" on the issue pages; docs/data-traps.md).
+        ordered = [r["nums"][0] for r in recs if r["commFate"] == "none" and any(re.search(r"\bOrdered to be Reported", a, re.I) for v in r["vers"] for _, a in v["actions"])]
+        if ordered:
+            say(state, "FAIL", f"{s}: {len(ordered)} bills a committee ordered reported still count as never out of committee, e.g. {ordered[:4]}")
         # Votes on a day the bill's history has no line for: a roll call matched to the wrong bill or day (KS's override
         # votes filed under HB 2315; a PDF's date read wrongly). Each floor vote should fall on a day of the bill's history.
         fl_all = [(r, v) for r in recs for v in r["votes"] if v[1] == "F" and v[3]]

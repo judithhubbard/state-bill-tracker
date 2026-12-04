@@ -4,7 +4,7 @@
 // All years) and the issue's topics as buttons with counts. The page's own script, apply(), filters the All years list,
 // the map and the table, and calls IV.draw(), which draws the other two views from the same list's rows:
 // - This session: the bills of each state's current session (and next session's prefiled ones), data-g (issues_site.py's
-//   now_group()): Moving, Waiting in committee, Became law this session; the visitor's state first, then the furthest
+//   now_group()): Passed a committee, In committee, Became law this session (the owner's names, 2026-12-04); the visitor's state first, then the furthest
 //   along, then the latest action. A group shows its first few; "Show all" lists the rest by state.
 // - Laws passed: every law on the issue, by state, the states with the newest law first, each state's laws newest first.
 // Congress is in the same lists, by its name. The visitor's state is the one chosen here ("Show my state first"), else
@@ -76,7 +76,7 @@ const IV = (() => {
   const OPENED = new Set();
   function session(box, lis, me) {
     const order = (a, b) => (b.dataset.st === me) - (a.dataset.st === me) || +b.dataset.stage - +a.dataset.stage || date(b).localeCompare(date(a));
-    const groups = [["m", "Moving", "Out of a committee and still alive"], ["w", "Waiting in committee", ""], ["l", "Became law this session", ""]];
+    const groups = [["m", "Passed a committee", "Out of a committee and still alive"], ["w", "In committee", ""], ["l", "Became law this session", ""]];
     const n = lis.length;
     box.innerHTML = "";
     box.append(firstLine(me, lis.some((li) => li.dataset.st === me)));
@@ -153,7 +153,7 @@ const IV = (() => {
     return `in ${pl(n, "state")}${sts.has("us") ? " and Congress" : ""}`;
   }
   // This session's bills by outcome as one bar (the owner's "Counts 1", 2026-12-04), its parts and key links to the groups.
-  const SUMK = [["l", "became law"], ["m", "moving"], ["w", "waiting in committee"], ["x", "didn't pass"]];
+  const SUMK = [["l", "became law"], ["m", "passed a committee"], ["w", "in committee"], ["x", "didn't pass"]];
   function summary(lis, k) {
     let box = $("#isum");
     if (!box) { box = document.createElement("div"); box.id = "isum"; box.className = "isum"; $(".lede").after(box); }
@@ -172,8 +172,8 @@ const IV = (() => {
       const one = $("#stsel").value;
       summary(lis, k);
       facts.textContent = lis.length ? "" : !lis.length ? (one ? `This session: no bills from ${name(one)}${filtered() && (TOPIC || $("#outcome").value || $("#party").value) ? " that match" : ""}.` : `This session: no bills${filtered() ? " that match" : " on this issue"} yet.`)
-        : alive ? `This session: ${k("m").toLocaleString()} moving, ${k("w").toLocaleString()} waiting in committee, ${law.toLocaleString()} became law${out ? `, ${out.toLocaleString()} didn't pass` : ""}, ${where(lis)}.`
-        : `This session: ${pl(lis.length, "bill")} ${where(lis)}, none still moving${law ? `; ${law.toLocaleString()} became law` : ""}.`;
+        : alive ? `This session: ${k("m").toLocaleString()} passed a committee, ${k("w").toLocaleString()} in committee, ${law.toLocaleString()} became law${out ? `, ${out.toLocaleString()} didn't pass` : ""}, ${where(lis)}.`
+        : `This session: ${pl(lis.length, "bill")} ${where(lis)}, none still alive${law ? `; ${law.toLocaleString()} became law` : ""}.`;
     } else if (VIEW === "laws") {
       const lis = rows().filter((li) => li.dataset.stage === "5" && passes(li));
       facts.textContent = lis.length ? `Since ${$("#yearSel option[value]:last-child")?.textContent || "2015"}, ${pl(lis.length, "law")} ${where(lis)}, newest first.` : "No laws yet.";
