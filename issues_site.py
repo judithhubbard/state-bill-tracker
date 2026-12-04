@@ -147,15 +147,26 @@ p.lede { color: var(--ink-2); margin: 0 0 20px; font-size: 17px; max-width: 760p
 p.lede .facts { display: block; margin-top: 6px; font-size: 15px; }
 .note { color: var(--ink-2); font-size: 14px; }
 .note abbr { text-decoration: none; cursor: help; }
-/* The issues index: equal cards, each with its name and a two-line count (bills and states; laws in green). */
-.cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); grid-auto-rows: 1fr; }
-.cards li { display: flex; }
-.cards a { display: flex; flex-direction: column; gap: 8px; flex: 1 1 auto; background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px;
-  padding: 12px 14px; color: var(--ink); text-decoration: none; }
-.cards a:hover, .cards a:focus-visible { border-color: var(--navy); }
-.cards b { display: block; font: 700 18px/1.2 var(--display); color: var(--navy); }
-.cards .nums { margin-top: auto; display: flex; flex-direction: column; font-size: 14px; color: var(--ink-2); line-height: 1.4; font-variant-numeric: tabular-nums; }
-.cards .nums .l { color: var(--lawn); font-weight: 600; }
+/* The issues index (2026-12-03, the owner's choice, "option 4"): each group a soft tinted tile (three across on a wide
+   screen, one on a phone), its name a heading, its issues plain links. An issue's counts this year show quietly on
+   hover or keyboard focus as a small card just above the name, like the site's tips (over the row above, never the
+   name; nothing moves). A touch just opens the page. */
+.itools { display: none; margin: 0 0 24px; }
+.js .itools { display: block; }
+.itools input { font: inherit; padding: 6px 10px; border: 1px solid var(--rule); border-radius: 8px; background: var(--sheet); color: var(--ink);
+  width: 280px; max-width: 100%; }
+.groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 16px; }
+.groups section { --tint: color-mix(in srgb, var(--navy) 6%, var(--sheet)); background: var(--tint); border-radius: 14px; padding: 18px 20px 14px; min-width: 0; }
+.groups h2 { font: 700 20px/1.2 var(--display); letter-spacing: 0; text-transform: none; color: var(--ink); margin: 0 0 8px; }
+.ilist { list-style: none; margin: 0; padding: 0; }
+.ilist a { position: relative; display: block; padding: 4px 0; color: var(--navy); text-decoration: none; font-size: 16px; line-height: 1.4; }
+.ilist a:hover .n { text-decoration: underline; }
+.ilist .c { display: none; position: absolute; z-index: 40; left: -8px; bottom: calc(100% - 2px); width: max-content; max-width: min(300px, 80vw);
+  padding: 4px 9px; border-radius: 6px; background: var(--sheet); color: var(--ink-2); border: 1px solid var(--rule); box-shadow: 0 4px 12px rgba(0,0,0,.12);
+  font: 400 12.5px/1.4 var(--body); white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none; }
+@media (hover: hover) { .ilist a:hover .c { display: block; } }
+.ilist a:focus-visible .c { display: block; }
+.inone { color: var(--ink-2); margin: 0 0 24px; }
 .tablewrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; font-size: 15px; }
 th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--rule); }
@@ -1571,18 +1582,18 @@ def main(site):
         summary.append({"id": iid, "name": issue["name"], "group": issue.get("group", ""),
                         "short": SHORT.get(iid, issue["name"]), "miss": miss_words(iid), "y": {k: v for k, v in per_year.items() if k == "all" or int(k) not in thin_years}})
         thin_y[iid] = {k: v for k, v in per_year.items() if k != "all" and int(k) in thin_years}
-    # The issues by group (issues.GROUPS), as in the front page's menu.
-    def card(s):
-        y = s["y"][str(default)]
-        # (This year's counts, so the card opens this year's page; the issue's main page is every year.)
-        return (f'<li><a href="{s["id"]}/{default}.html"><b>{e(s["name"])}</b><span class="nums"><span>{y["bills"]:,} bill{"" if y["bills"] == 1 else "s"} in '
-                f'{y["states"]} state{"" if y["states"] == 1 else "s"}</span><span class="l">{y["laws"]:,} became law</span></span></a></li>')
+    # The issues by group (issues.GROUPS), as in the front page's menu: each issue's name, linked to this year's page, with
+    # its counts this year (shown on hover or focus; this calendar year, plainly: on January 1 it's the new year).
+    plural = lambda n, w: f'{n:,} {w}{"" if n == 1 else "s"}'
+    def row(s):
+        y = s["y"].get(str(default)) or {"bills": 0, "laws": 0}
+        q = f'{s["name"]} {SHORT.get(s["id"], "")}'.lower()
+        return (f'<li data-q="{e(q)}"><a href="{s["id"]}/{default}.html"><span class="n">{e(s["name"])}</span>'
+                f'<span class="c">{default}: {plural(y["bills"], "bill")} · {plural(y["laws"], "law")}</span></a></li>')
     # Alphabetical within each group.
     abc = sorted(summary, key=lambda s: s["name"].lower())
-    cards = "".join(f'<h2>{e(g)}</h2><ul class="cards">{"".join(card(s) for s in abc if s["group"] == g)}</ul>'
-                    for g in issues.GROUPS if any(s["group"] == g for s in summary))
-    cards += "".join(card(s) for s in abc if s["group"] not in issues.GROUPS) and \
-        f'<h2>Other</h2><ul class="cards">{"".join(card(s) for s in abc if s["group"] not in issues.GROUPS)}</ul>'
+    named = [(g, [s for s in abc if s["group"] == g]) for g in issues.GROUPS] + [("Other", [s for s in abc if s["group"] not in issues.GROUPS])]
+    cards = "".join(f'<section><h2>{e(g)}</h2><ul class="ilist">{"".join(row(s) for s in ss)}</ul></section>' for g, ss in named if ss)
     lede = "Bills on the same issue in every state, and which ones became law."
     # (A sentence of counts for search engines only, 2026-11-28; off the page since 2026-12-03, the owner: "terrible".)
     top_b = sorted(summary, key=lambda s: -s["y"][str(default)]["bills"])[:3]
@@ -1597,9 +1608,36 @@ def main(site):
 <p class="crumbs"><a href="../">State Bill Tracker</a></p>
 <h1>Issues across the states</h1>
 <p class="lede">{e(lede).replace("the same issue", iterm("the same issue", "Found by words in bills' titles and summaries. Congress is on each issue's page."), 1)}</p>
-{cards}
+<script>document.documentElement.classList.add("js")</script>
+<div class="itools"><input id="find" type="search" placeholder="Find an issue" aria-label="Find an issue" autocomplete="off"></div>
+<p class="inone" id="none" hidden>No issue by that name.</p>
+<div class="groups">{cards}</div>
 <footer><a href="/about/">About</a> &middot; <a href="{site_meta.SUPPORT}">Support this site</a></footer>
 </main>
+<script>
+(() => {{
+  const find = document.getElementById("find");
+  // Find an issue: the rows whose names hold every word typed; groups left empty are hidden.
+  const narrow = () => {{
+    const words = find.value.toLowerCase().trim().split(/ +/).filter(Boolean);
+    let any = false;
+    for (const sec of document.querySelectorAll(".groups section")) {{
+      let shown = 0;
+      for (const li of sec.querySelectorAll("li")) {{
+        const ok = words.every((w) => li.dataset.q.includes(w));
+        li.hidden = !ok;
+        shown += ok;
+      }}
+      sec.hidden = !shown;
+      any ||= shown > 0;
+    }}
+    document.getElementById("none").hidden = any;
+  }};
+  find.addEventListener("input", narrow);
+  // (A browser that keeps the box's text after Back.)
+  if (find.value) narrow();
+}})();
+</script>
 </body>
 </html>
 """
