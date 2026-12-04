@@ -53,9 +53,13 @@ DELEGATION_NAMES = {"Webb", "Kelles"}
 # for them. Check after leadership votes in January of odd years; a leader is shown only while the
 # named person still holds a seat.
 # Andrea Stewart-Cousins, Senate Majority Leader since 2019, died 2026-11-27; the post is empty here (None: no leader
-# named, and the contacts file's copy isn't used) until Senate Democrats choose a successor (expected January 2027).
+# named, and the contacts file's copy isn't used) until the new session; Senate Democrats chose Shelley Mayer (LEADERS_NEXT).
 LEADERS = {"S": None,
            "A": ("Carl Heastie", "Assembly Speaker", "him")}
+# Chosen by Senate Democrats in December 2026 for 2027-28 (WNYT, "Sen. Shelley Mayer named NY Senate Majority Leader"):
+# Shelley Mayer (District 37) as Majority Leader and Temporary President, from the session's first day (governors.py's
+# apply_leaders()).
+LEADERS_NEXT = {"S": ("Shelley Mayer", "Senate Majority Leader", "them", "2027-01-06")}
 # Seats whose member died or resigned, until the Senate's or Assembly's own list drops them (build_data.py's vacate()):
 # Senate District 35, Andrea Stewart-Cousins (died 2026-11-27).
 VACANT = {"S:35": "2026-11-27"}
