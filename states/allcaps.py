@@ -80,6 +80,7 @@ Atlantic Pacific Mississippi_River Missouri_River Ohio_River Great_Lakes Lake_Mi
 Federal_Communications_Commission Federal_Emergency_Management_Agency Environmental_Protection_Agency
 Food_and_Drug_Administration Social_Security_Administration Holocaust Purple_Heart Gold_Star Vietnam Korea Korean Iraq Afghanistan Israel Israeli Ukraine China Chinese
 Mexico Mexican Canada Canadian Cuba Cuban Taiwan Russia Russian Iran""".split()]
+TITLE_STYLE_LEN = 60  # (a short title: Illinois's are at most 30 characters)
 CONNECT = {"of", "and", "for", "the", "on", "in", "de", "la", "&"}
 MONTHS_BEFORE_DAY = {"may": "May", "march": "March", "august": "August"}
 ABBREV = {"no", "nos", "sec", "secs", "inc", "co", "corp", "st", "vs", "v", "ch", "art", "mr", "mrs", "ms", "dr", "jr",
@@ -110,7 +111,7 @@ def needs_fix(text):
 
 def still_caps(text, keep=()):
     """A text shown in capitals that sentence case would have changed: nearly all capitals with two words of four letters
-    or more (or one of six) that have a vowel and aren't acronyms or the state's own abbreviations (keep: a Fixer's `upper`).
+    or more (or one of six) that have a vowel and aren't acronyms or the state's own abbreviations (keep: a Fixer's `keep`).
     ("NCCCS LMS/NCLDS" and Illinois's "$SUPP-DEPT AGR-SWCD", runs of abbreviations, aren't.)"""
     if re.fullmatch(r"(?:[A-Z0-9'’&-]+ ){1,4}Act", text or ""):
         return False  # (Congress's acronym names, kept: "CLINICAL TREATMENT Act")
@@ -211,15 +212,28 @@ class Fixer:
         self.towns = {}  # a city's, town's or village's ("charlestown" -> "Charlestown")
         # Words the state's mixed-case titles write in capitals (Illinois's "CRIM CD-Mob Action").
         up, other = Counter(), Counter()
+        # A state whose short titles are in Title Case (Illinois's "SCH CD-Block Grants-Chicago": abbreviations in
+        # capitals, other words capitalized) has its short titles in capitals written the same way, each word as its
+        # mixed-case titles write it most often (TITLE_STYLE, the coordinator's 2026-12-04 decision), not sentence case.
+        self.forms, short, titled = defaultdict(Counter), 0, 0
         for t in titles:
             if not t or is_caps(t, 6):
                 continue
+            if len(t) <= TITLE_STYLE_LEN:
+                short += 1
+                titled += _title_case(t)
+            for w in WORD.findall(t):
+                self.forms[w.lower()][w] += 1
             for w in WORD.findall(t):
                 if len(w) < 2 or not w.isalpha():
                     continue
                 (up if w.isupper() else other)[w.lower()] += 1
+        self.title_style = short >= 100 and titled >= 0.95 * short
+        # (What still_caps() lets stand: the state's own abbreviations, "$FY22 EXEC INSP GEN OCE".)
+        self.keep = {k.upper() for k, c in self.forms.items() if c.most_common(1)[0][0].isupper()} if self.title_style else set()
         self.upper = {w.upper() for w, n in up.items() if n >= 2 and n >= 4 * other[w] and w not in SMALL
                       and w not in GENERIC and w not in ("an", "act", "bill", "relating", "concerning", "amend")}
+        self.keep |= self.upper
         # Phrases and words written with capitals in the state's other mixed-case text.
         pc, forms, cap, alone, low = Counter(), defaultdict(Counter), Counter(), Counter(), Counter()
         for t in corpus:
@@ -290,8 +304,35 @@ class Fixer:
                 self.phrases[k].sort(key=lambda x: (-len(x[0]), x[3]))
             self._ready = True
 
-    def fix(self, text, hints=()):
-        """text in sentence case if it's in capitals, else as it is. hints: the record's own mixed-case texts."""
+    def title_form(self, text):
+        """A short title in capitals as the state's Title Case titles write it: "MENTAL HLTH MODERNIZATION ACT" ->
+        "Mental HLTH Modernization Act", "INC TX-EITC AND PROP TX" -> "INC TX-EITC and PROP TX"."""
+        out, last = [], 0
+        for n, m in enumerate(WORD.finditer(text)):
+            w = m.group(0)
+            out.append(text[last:m.start()])
+            last = m.end()
+            forms = self.forms.get(w.lower())
+            if not w.isupper() or re.search(r"\d", w) or w in ACRONYMS:
+                pass
+            elif forms:
+                w = forms.most_common(1)[0][0]
+            elif not re.search(r"[AEIOUY]", w) or len(w) >= 2 and ROMAN.fullmatch(w):
+                pass
+            elif w.lower() in SMALL:
+                w = w.lower()
+            else:
+                w = w[:1] + w[1:].lower()
+            if n == 0 or re.search(r"[-;:/(]\s*$", out[-1]):
+                w = w[:1].upper() + w[1:]
+            out.append(w)
+        return "".join(out) + text[last:]
+
+    def fix(self, text, hints=(), title=False):
+        """text in sentence case if it's in capitals, else as it is. hints: the record's own mixed-case texts. title: a
+        bill's title (in a Title Case state, a short one is written as its titles are: title_form())."""
+        if title and self.title_style and is_caps(text) and len(text) <= TITLE_STYLE_LEN:
+            return self.title_form(text)
         if not is_caps(text):
             m = LABELLED.match(text or "")
             if m and not is_caps(m.group(1)) and is_caps(m.group(2)):
@@ -593,7 +634,7 @@ def fix_records(fixer, recs):
             v = r.get(k)
             if isinstance(v, str) and needs_fix(v):
                 hints = hints if hints is not None else hints_of(r)
-                new = fixer.fix(v, hints)
+                new = fixer.fix(v, hints, title=k == "title")
                 if new != v:
                     r[k + "Caps"] = v
                     r[k] = new

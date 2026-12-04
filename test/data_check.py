@@ -1358,13 +1358,13 @@ def check_caps(state, P, C, loaded):
         if not recs:
             continue
         n = AC.fix_records(fx, recs)
-        left = [f"{r['nums'][0]} {r['title'][:60]!r}" for r in recs if AC.still_caps(r.get("title"), fx.upper)]
+        left = [f"{r['nums'][0]} {r['title'][:60]!r}" for r in recs if AC.still_caps(r.get("title"), fx.keep)]
         if left:
             say(state, "FAIL", f"{s}: {len(left)} titles would still be shown in capitals, e.g. {left[:3]}")
         summ = sum("summaryCaps" in r for r in recs)
         ex = [f"{r['titleCaps'][:40]!r} -> {r['title'][:40]!r}" for r in recs if "titleCaps" in r][:2]
         if n or summ:
-            say(state, "LOOK", f"{s}: {n} titles and {summ} summaries in capitals shown in sentence case" + (f", e.g. {'; '.join(ex)}" if ex else ""))
+            say(state, "LOOK", f"{s}: {n} titles and {summ} summaries in capitals rewritten (sentence case, or the state's own Title Case)" + (f", e.g. {'; '.join(ex)}" if ex else ""))
 
 
 def check_balance(state):

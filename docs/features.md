@@ -321,7 +321,11 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   (2026-12-04): Illinois's light 2015-19 short titles (about 26,000) and a few dozen since, Arkansas's light 2019-22
   titles (about 3,900), South Carolina's light 2017 titles and 2019-21 summaries (about 5,800), Mississippi's long
   titles with a stray lower-case word (about 100), and a few budget bills in New York, Rhode Island, Missouri and
-  Massachusetts. Congress's short titles in capitals ("STOP TRUMP ACT") are acronyms: left alone under 12 letters, and a
+  Massachusetts. A state whose short titles are in Title Case (95% of its mixed-case titles of 60 characters or less:
+  Illinois, Utah, Maine) has its short titles in capitals written its own way instead, each word as its mixed-case
+  titles write it most often, else capitalized (`title_form()`): Illinois's "MENTAL HLTH MODERNIZATION ACT" -> "Mental
+  HLTH Modernization Act", "SCH CD-BLOCK GRANTS-CHICAGO" -> "SCH CD-Block Grants-Chicago" (Illinois writes HLTH, SCH,
+  CD, TX, INC in capitals in its current titles; "Pen" more often than "PEN"). Congress's short titles in capitals ("STOP TRUMP ACT") are acronyms: left alone under 12 letters, and a
   longer one of five words or fewer only gets "Act". test/data_check.py's `check_caps()` FAILs when a title would still
   be shown in capitals.
 - **Bills about one place, every state (2026-11-29):** `states/places.py` (`fill()`, called once in build_data.py's
