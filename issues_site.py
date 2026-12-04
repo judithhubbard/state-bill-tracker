@@ -149,7 +149,8 @@ p.lede .facts { display: block; margin-top: 6px; font-size: 15px; }
 .note abbr { text-decoration: none; cursor: help; }
 /* The issues index (2026-12-03, the owner's choice, "option 4"): each group a soft tinted tile (three across on a wide
    screen, one on a phone), its name a heading, its issues plain links. An issue's counts this year show quietly on
-   hover or focus, laid over the row's right end on the tile's tint, so nothing moves. */
+   hover or keyboard focus as a small card just above the name, like the site's tips (over the row above, never the
+   name; nothing moves). A touch just opens the page. */
 .itools { display: none; margin: 0 0 24px; }
 .js .itools { display: block; }
 .itools input { font: inherit; padding: 6px 10px; border: 1px solid var(--rule); border-radius: 8px; background: var(--sheet); color: var(--ink);
@@ -160,9 +161,11 @@ p.lede .facts { display: block; margin-top: 6px; font-size: 15px; }
 .ilist { list-style: none; margin: 0; padding: 0; }
 .ilist a { position: relative; display: block; padding: 4px 0; color: var(--navy); text-decoration: none; font-size: 16px; line-height: 1.4; }
 .ilist a:hover .n { text-decoration: underline; }
-.ilist .c { position: absolute; right: 0; top: 4px; padding-left: 16px; font-size: 12.5px; line-height: 22px; color: var(--ink-2); white-space: nowrap;
-  font-variant-numeric: tabular-nums; background: linear-gradient(to right, transparent, var(--tint) 14px); opacity: 0; pointer-events: none; }
-.ilist a:hover .c, .ilist a:focus-visible .c { opacity: 1; }
+.ilist .c { display: none; position: absolute; z-index: 40; left: -8px; bottom: calc(100% - 2px); width: max-content; max-width: min(300px, 80vw);
+  padding: 4px 9px; border-radius: 6px; background: var(--sheet); color: var(--ink-2); border: 1px solid var(--rule); box-shadow: 0 4px 12px rgba(0,0,0,.12);
+  font: 400 12.5px/1.4 var(--body); white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none; }
+@media (hover: hover) { .ilist a:hover .c { display: block; } }
+.ilist a:focus-visible .c { display: block; }
 .inone { color: var(--ink-2); margin: 0 0 24px; }
 .tablewrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; font-size: 15px; }
