@@ -273,6 +273,22 @@ ul.bills li.emb .lite p.lnote { margin: 0; font-size: 13px; color: var(--ink-2);
 .vmore { display: inline-block; margin: 8px 0 0; font: 600 14px/1.2 var(--body); color: var(--navy); background: none; border: 0; padding: 4px 0; cursor: pointer; text-decoration: underline; }
 .vlede { font-size: 15px; color: var(--ink); margin: 8px 0 0; }
 .vnone { color: var(--ink-2); margin: 16px 0; }
+/* This session's bills that didn't pass, folded at the end. */
+.vout > summary { cursor: pointer; list-style: none; }
+.vout > summary::-webkit-details-marker { display: none; }
+.vout > summary h2 { display: inline-flex; align-items: baseline; gap: 4px; }
+.vout > summary h2::before { content: "▸"; font-size: 14px; color: var(--ink-2); margin-right: 4px; }
+.vout[open] > summary h2::before { content: "▾"; }
+.vout > summary:focus-visible { outline: 3px solid var(--hover); outline-offset: 2px; border-radius: 4px; }
+/* All years with one state chosen: its bills by year beside the map. */
+.vone h3 { margin: 0 0 4px; }
+.vone .linkish { font: inherit; color: var(--navy); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+.yb { display: grid; gap: 3px; margin: 4px 0 8px; overflow-y: auto; }
+.ybr { display: grid; grid-template-columns: 3em minmax(0, 1fr) 6.5em; gap: 8px; align-items: center; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.ybt { display: flex; height: 10px; }
+.ybt i { display: block; height: 100%; background: var(--heat-2); }
+.ybt i.l { background: var(--lawn); }
+.ybn { white-space: nowrap; }
 ul.bills .rowbtn .rst { font: 600 12px/1.2 var(--body); letter-spacing: .03em; text-transform: uppercase; color: var(--ink-2); margin-right: 8px; }
 ul.bills .rowbtn .rst.us { color: var(--navy); }
 /* A "This bill would ..." excerpt as the row's first line, the official title under it. */
@@ -347,11 +363,20 @@ ul.bills a:not([href]) { color: var(--ink); text-decoration: none; }
 /* The panel beside the map (below it on narrow screens), as on the front page: the counts and notes, or the bills of the
    state pointed at or clicked (pinned). It keeps the map column's height (contain: size), and its list scrolls, so
    pointing at states moves nothing. */
-@media (min-width: 900px) {
-  .mapwrap { grid-template-columns: minmax(0, 600px) minmax(300px, 1fr); align-items: stretch; }
-  .panel { contain: size; }
+/* The issue pages' map is small (2026-12-04, the owner: "a mini-map"): about a third of the old size, beside the counts,
+   the sponsors' bar and the notes, so the bills start on the first screen. */
+@media (min-width: 700px) {
+  .mapwrap { grid-template-columns: 330px minmax(0, 1fr); align-items: start; }
+  .panel { max-height: 300px; }
 }
-@media (max-width: 899.98px) { .panel { height: 360px; } }
+.mapwrap .tiles { gap: 2px; }
+.mapwrap .tiles a, .mapwrap .tiles span.off { font-size: 10px; border-radius: 3px; padding-top: 0; justify-content: center; }
+.mapwrap .tiles .lawn { min-width: 0; width: 5px; height: 5px; padding: 0; font-size: 0; bottom: 8%; box-shadow: 0 0 0 1px var(--sheet); }
+.mapwrap .legend { font-size: 12px; }
+.mapwrap .legend .lawk .lawn { min-width: 0; width: 7px; height: 7px; padding: 0; font-size: 0; }
+.mapwrap .legend .lw-d { display: none; }
+.mapwrap .tiles a.on { outline: 2px solid var(--ink); outline-offset: 1px; }
+@media (max-width: 699.98px) { .panel { max-height: 260px; } .mapwrap .tiles a, .mapwrap .tiles span.off { aspect-ratio: 1.6; font-size: 9px; justify-content: flex-start; padding-top: 2px; } .mapwrap .tiles .lawn { width: 4px; height: 4px; bottom: 3px; } }
 .panel { background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 12px 4px; min-width: 0;
   display: flex; flex-direction: column; overflow: hidden; }
 .panel > div { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
@@ -727,9 +752,9 @@ def issue_bar(issue, year_menu, year, by, names, has_us):
             f'<nav class="ivw" aria-label="Views">{tabs}</nav>'
             '<button type="button" class="ibf" aria-expanded="false" aria-controls="ibsel">Filters</button>\n'
             f'<div class="ibsel" id="ibsel"><span class="yrw">{year_menu}</span>'
-            '<select id="outcome" aria-label="Outcome"><option value="">Any outcome</option><option value="law">Became law</option><option value="moving">Still moving</option></select>'
-            f'<select id="stsel" aria-label="State"><option value="">Every state{" and Congress" if has_us else ""}</option>{states}</select>'
-            '<select id="party" aria-label="Sponsors&rsquo; party"><option value="">Any party</option><option value="D">Democrats</option><option value="B">Both parties</option>'
+            '<select id="outcome" aria-label="Outcome" autocomplete="off"><option value="">Any outcome</option><option value="law">Became law</option><option value="moving">Still moving</option></select>'
+            f'<select id="stsel" aria-label="State" autocomplete="off"><option value="">Every state{" and Congress" if has_us else ""}</option>{states}</select>'
+            '<select id="party" aria-label="Sponsors&rsquo; party" autocomplete="off"><option value="">Any party</option><option value="D">Democrats</option><option value="B">Both parties</option>'
             '<option value="R">Republicans</option><option value="-">Committee or none</option></select>'
             f'<button type="button" class="ibfol">Follow</button></div></div>\n{chips}</div>')
 
@@ -1171,22 +1196,23 @@ EMPTY_PARTY = '<span class="pty none" aria-hidden="true"></span>'
 
 
 # A status that says the bill is over (its session's "This session" groups leave it out): billfacts.js's words.
-OVER = re.compile(r"^(?:Died|Vetoed|Failed|Passed one house only|Set aside|Sent to study|Voided|Withdrawn|Lost|Indefinitely|"
+OVER = re.compile(r"^(?:Passed both houses, never|Died|Vetoed|Failed|Passed one house only|Set aside|Sent to study|Voided|Withdrawn|Lost|Indefinitely|"
                   r"Held|Deferred|Tabled|Not passed|Carried over|Out of time|Ended|Vote failed|Defeated|Rejected|Killed|"
                   r"Voted down|Missed|Left in|Passed as part|Now part)")
 
 
 def now_group(f, b):
     """A bill's group in "This session" (2026-12-04, the owner): "l" became law, "m" moving (out of a committee, not
-    over), "w" waiting in committee; "" for a bill that's over or not from a state's current (or next, prefiled) session."""
+    over), "w" waiting in committee, "x" over without becoming law; "" for a bill not from a state's current (or next,
+    prefiled) session."""
     if f.get("light") or not (f.get("page") == "./" or f.get("upcoming")):
         return ""
     words = stage_text(b)
     if b[4] == 5:
         return "l"
     if OVER.match(words) or b[4] == 6:
-        return ""
-    return "m" if 1 <= b[4] <= 4 else "w" if b[4] == 0 else ""
+        return "x"
+    return "m" if 1 <= b[4] <= 4 else "w" if b[4] == 0 else "x"
 
 
 # A bill whose title says it's a budget or omnibus bill (2026-12-04, the owner: California's SB 1206, "Insurance:
@@ -1213,7 +1239,7 @@ def bill_items(iid, st, mine):
         # (A bill from the older records, titles and short summaries only: data-x, its part of a chart bar striped.)
         k = ' data-x="1"' if f.get("light") else f' data-k="{f["session"]}|{e(b[2])}|{e(b[5] or "")}"'
         g = now_group(f, b)
-        k += f' data-st="{st}" data-d="{e(b[5] or "")}"' + (f' data-g="{g}"' if g else "")
+        k += f' data-st="{st}" data-d="{e(b[5] or "")}" data-y="{b[7] or ""}"' + (f' data-g="{g}"' if g else "")
         # A "This bill would ..." excerpt (issues.excerpt(): California's digests) leads, as "Would ...", the official title
         # under it (2026-12-04, the owner: titles such as "Housing." say nothing about why the bill is here).
         would = re.match(r"(?:\u2026 )?(?:This|The) bill (would\b.*)", why or "")
@@ -1311,11 +1337,11 @@ def issue_page(issue, states, year, years, default, upcoming, congress=None, thi
     # The year: one menu (2026-11-29, the owner: every year from 2015 as one range, no split between older and newer
     # years), "All years" first, then each year, newest first; the choice opens that year's page.
     sel = lambda y: " selected" if y == year else ""
-    year_menu = (f'<select id="yearSel" aria-label="Year"><option value="./"{sel("all")}>All years</option>'
+    year_menu = (f'<select id="yearSel" aria-label="Year" autocomplete="off"><option value="./"{sel("all")}>All years</option>'
                  + "".join(f'<option value="{page_name(y)}"{sel(y)}>{y}{" (prefiled)" if y > default else ""}</option>' for y in reversed(years))
                  + "</select>")
     up = "../../"
-    lede_counts = (f'{yin}: <b id="nBills">{intro_n:,}</b> <span id="wBills">bill{"" if intro_n == 1 else "s"}</span>{" prefiled" if upcoming else ""} in <b id="nStates">{in_states}</b> <span id="wStates">state{"" if in_states == 1 else "s"}</span>'
+    lede_counts = (f'{yin}: <b id="nBills">{intro_n:,}</b> <span id="wBills">bill{"" if intro_n == 1 else "s"}</span>{" prefiled" if upcoming else ""} in <b id="nStates">{in_states}</b> <span id="wStates">state{"" if in_states == 1 else "s"}</span><span id="wUs"></span>'
                    + ("" if upcoming else f'; <b id="nLaws">{laws_n:,}</b> became law') + ".")
     keys = ['<span class="key"><i class="sq h0"></i>None</span>', '<span class="key"><i class="sq h1"></i>1&ndash;4 bills</span>',
             '<span class="key"><i class="sq h2"></i>5&ndash;14</span>', '<span class="key"><i class="sq h3"></i>15 or more</span>']
@@ -1387,12 +1413,15 @@ def issue_page(issue, states, year, years, default, upcoming, congress=None, thi
 <div id="pdefault">
 <p id="lede">{lede_counts}</p>
 <div id="pall"></div>
-{note_html}{fed_line}
+{note_html}
 
 </div>
 <div id="pstate" aria-live="polite" hidden></div>
 </aside>
 </div>
+<h2 id="bills">Every bill, by state</h2>
+<p class="note" id="count" aria-live="polite"></p>
+{"".join(blocks)}
 <details class="table"><summary>Show as a table</summary>
 <div class="tablewrap"><table>
 <thead><tr><th scope="col">State</th><th scope="col" class="n">{"Prefiled" if upcoming else "Bills"}</th><th scope="col" class="n">Became law</th><th scope="col" class="n">Moving</th><th scope="col" class="n">All bills</th><th scope="col">{"Years" if year == "all" else "Session"}</th></tr></thead>
@@ -1400,9 +1429,6 @@ def issue_page(issue, states, year, years, default, upcoming, congress=None, thi
 <p class="note">{"Each bill counts once, whichever years it was active in." if year == "all" else "A bill counts in each year from its introduction to its last action in its session (in a two-year legislature, most are filed in the first year and keep moving in the second); &ldquo;Became law&rdquo; counts the year it did, and the bill counts that year too."} &ldquo;Moving&rdquo;: out of committee, not yet law or vetoed. &ldquo;All bills&rdquo;: every bill in the state's {"sessions" if year == "all" else "session"}, for scale.</p>
 </details>
 {feed}
-<h2 id="bills">Every bill, by state</h2>
-<p class="note" id="count" aria-live="polite"></p>
-{"".join(blocks)}
 </div>
 <footer>Bills are found by the words in their titles and summaries, so a few are missed and a few are only partly about the issue. Bills for one city or county are left out. Open a bill for its status, votes and who to contact. &middot; <a href="/about/">About</a> &middot; <a href="{site_meta.SUPPORT}">Support this site</a></footer>
 </main>
@@ -1490,6 +1516,8 @@ function apply() {{
       if (un) un.textContent = n;
       if (ul) ul.textContent = l;
       usBy = [n, l, 0, nx];
+      const wu = document.getElementById("wUs");
+      if (wu) wu.textContent = n ? `, and ${{n.toLocaleString()}} in Congress` : "";
       continue;
     }}
     by[sec.querySelector("h3").id] = [n, l, mv, nx];
@@ -1509,7 +1537,7 @@ function apply() {{
   document.getElementById("pall").innerHTML = pbig(all);
   for (const a of document.querySelectorAll(".tiles a[data-st]")) {{
     const [n, l] = by[a.dataset.st] || [0, 0], code = a.dataset.st.toUpperCase();
-    a.className = `h${{step(n)}}` + (a.dataset.st === pinned ? " sel" : "");
+    a.className = `h${{step(n)}}` + (a.dataset.st === pinned ? " sel" : "") + (a.dataset.st === q ? " on" : "");
     for (const old of a.querySelectorAll(".lawn, .pbar")) old.remove();
     if (l) a.insertAdjacentHTML("beforeend", `<span class="lawn" aria-hidden="true">${{l}}</span>`);
     const sp = !pv && n ? SPLIT[a.dataset.st] : null;
@@ -1656,8 +1684,13 @@ tiles.addEventListener("click", (e) => {{
   const a = e.target.closest("a[data-st]");
   if (!a) return;
   e.preventDefault();
-  pin(pinned === a.dataset.st ? null : a.dataset.st);
-  if (!pinned && canHover) showState(a.dataset.st);
+  // (The State choice in the bar: the views then show that state's bills; a state with none shows "No bills".)
+  const sel = document.getElementById("stsel");
+  if (![...sel.options].some((o) => o.value === a.dataset.st)) {{ pin(pinned === a.dataset.st ? null : a.dataset.st); return; }}
+  sel.value = sel.value === a.dataset.st ? "" : a.dataset.st;
+  countOnce("issue/state chosen on the map");
+  pin(null);
+  apply();
 }});
 document.getElementById("pall").addEventListener("click", ppClick);
 pst.addEventListener("click", (e) => {{
@@ -1698,6 +1731,9 @@ document.addEventListener("click", (e) => {{
 }});
 // Firefox and Safari keep a menu's choice when the page is reloaded or reached with Back.
 // apply() also draws the panel's party bar (and keeps the menus' choices after a reload or Back).
+// (Each menu on its default, whatever the browser kept from an earlier visit: the page's own year, every state, any.)
+for (const id of ["stsel", "outcome", "party"]) document.getElementById(id).value = "";
+{{ const ys = document.getElementById("yearSel"); ys.value = [...ys.options].find((o) => o.defaultSelected)?.value ?? ys.value; }}
 apply();
 setChart();
 </script>

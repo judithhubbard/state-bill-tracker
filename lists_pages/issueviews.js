@@ -81,6 +81,7 @@ const IV = (() => {
     box.innerHTML = "";
     box.append(firstLine(me, lis.some((li) => li.dataset.st === me)));
     if (!n) { box.insertAdjacentHTML("beforeend", `<p class="vnone">No bills ${filtered() ? "match these choices" : "on this issue"} this session.</p>`); return; }
+    if (!lis.some((li) => li.dataset.g !== "x")) box.insertAdjacentHTML("beforeend", `<p class="vnone">None of this session's bills on this issue is still moving.</p>`);
     for (const [g, head] of groups) {
       const these = lis.filter((li) => li.dataset.g === g).sort(order);
       if (!these.length) continue;
@@ -91,6 +92,16 @@ const IV = (() => {
       sec.append(all && these.length > FEW + 1 ? byState(these, `s${g}`, me) : list(all ? these : these.slice(0, FEW), `s${g}`, true));
       if (!all) sec.insertAdjacentHTML("beforeend", `<button type="button" class="vmore" data-g="${g}">Show all ${these.length}, by state</button>`);
       box.append(sec);
+    }
+    const out = lis.filter((li) => li.dataset.g === "x").sort((a, b) => date(b).localeCompare(date(a)));
+    if (out.length) {
+      const d = document.createElement("details");
+      d.className = "vgrp vout";
+      d.open = OPENED.has("x");
+      d.innerHTML = `<summary><h2>Didn't pass <small>${out.length}</small></h2></summary>`;
+      d.append(out.length > FEW + 1 ? byState(out, "sx", me) : list(out, "sx", true));
+      d.addEventListener("toggle", () => { if (d.open) OPENED.add("x"); else OPENED.delete("x"); });
+      box.append(d);
     }
   }
   function laws(box, lis, me) {
@@ -110,6 +121,7 @@ const IV = (() => {
   // "Showing Oregon first · change", or, with no state known, a quiet offer to choose one.
   function firstLine(me, has) {
     const p = document.createElement("p");
+    if ($("#stsel").value) return p;
     p.className = "vfirst";
     const opts = Object.keys(NAMES).sort((a, b) => name(a).localeCompare(name(b)))
       .map((s) => `<option value="${s}"${s === me ? " selected" : ""}>${esc(name(s))}</option>`).join("");
@@ -141,12 +153,40 @@ const IV = (() => {
     if (!facts) return;
     if (VIEW === "session") {
       const lis = rows().filter((li) => li.dataset.g && passes(li)), k = (g) => lis.filter((li) => li.dataset.g === g).length;
-      facts.textContent = lis.length ? `This session: ${k("m").toLocaleString()} moving, ${k("w").toLocaleString()} waiting in committee, ${k("l").toLocaleString()} became law, ${where(lis)}.`
-        : "This session: no bills yet.";
+      const alive = k("m") + k("w"), law = k("l"), out = k("x");
+      const one = $("#stsel").value;
+      facts.textContent = !lis.length ? (one ? `This session: no bills from ${name(one)}${filtered() && (TOPIC || $("#outcome").value || $("#party").value) ? " that match" : ""}.` : `This session: no bills${filtered() ? " that match" : " on this issue"} yet.`)
+        : alive ? `This session: ${k("m").toLocaleString()} moving, ${k("w").toLocaleString()} waiting in committee, ${law.toLocaleString()} became law${out ? `, ${out.toLocaleString()} didn't pass` : ""}, ${where(lis)}.`
+        : `This session: ${pl(lis.length, "bill")} ${where(lis)}, none still moving${law ? `; ${law.toLocaleString()} became law` : ""}.`;
     } else if (VIEW === "laws") {
       const lis = rows().filter((li) => li.dataset.stage === "5" && passes(li));
       facts.textContent = lis.length ? `Since ${$("#yearSel option[value]:last-child")?.textContent || "2015"}, ${pl(lis.length, "law")} ${where(lis)}, newest first.` : "No laws yet.";
+    } else if ($("#stsel").value) {
+      const lis = rows().filter((li) => passes(li)), l = lis.filter((li) => li.dataset.stage === "5").length;
+      facts.textContent = `${name($("#stsel").value)}, ${data.dataset.year === "all" ? `since ${$("#yearSel option:last-child")?.textContent || "2015"}` : `in ${data.dataset.year}`}: ${pl(lis.length, "bill")}, ${l.toLocaleString()} became law.`;
     } else facts.textContent = FACTS;
+  }
+  // All years with one state chosen: that state's bills by the year each was introduced, beside the map (instead of the
+  // country's counts), laws in green (2026-12-04, the owner).
+  function oneState() {
+    const st = $("#stsel").value, panel = $("#panel");
+    let box = $("#vone");
+    if (!box && panel) { box = document.createElement("div"); box.id = "vone"; box.className = "panel vone"; panel.after(box); }
+    if (!box) return;
+    box.hidden = !st;
+    if (panel) panel.hidden = !!st;
+    if (!st) return;
+    const lis = rows().filter((li) => passes(li)), by = {};
+    for (const li of lis) {
+      const y = li.dataset.y || (li.dataset.d || "").slice(0, 4);
+      if (!y) continue;
+      by[y] ||= [0, 0];
+      by[y][0]++;
+      if (li.dataset.stage === "5") by[y][1]++;
+    }
+    const years = Object.keys(by).sort(), max = Math.max(1, ...Object.values(by).map((x) => x[0]));
+    box.innerHTML = `<h3>${esc(name(st))}</h3><p>${pl(lis.length, "bill")} on this issue, ${lis.filter((li) => li.dataset.stage === "5").length} became law. <button type="button" class="linkish vall">Every state</button></p>`
+      + (years.length ? `<div class="yb">${years.map((y) => `<div class="ybr"><span class="ybl">${y}</span><span class="ybt"><i style="width:${(100 * (by[y][0] - by[y][1])) / max}%"></i><i class="l" style="width:${(100 * by[y][1]) / max}%"></i></span><span class="ybn">${by[y][0]}${by[y][1] ? ` · ${by[y][1]} law${by[y][1] === 1 ? "" : "s"}` : ""}</span></div>`).join("")}</div>` : "");
   }
   function draw() {
     VIEW = view();
@@ -161,6 +201,7 @@ const IV = (() => {
     const me = mine();
     if (VIEW === "session") session($("#v-session"), rows().filter((li) => li.dataset.g && passes(li)), me);
     if (VIEW === "laws") laws($("#v-laws"), rows().filter((li) => li.dataset.stage === "5" && passes(li)), me);
+    if (VIEW === "all") oneState();
     chips();
     sentence(me);
   }
@@ -180,6 +221,7 @@ const IV = (() => {
     draw();
   });
   document.addEventListener("click", (e) => {
+    if (e.target.closest("button.vall")) { $("#stsel").value = ""; apply(); return; }
     const m = e.target.closest("button.vmore");
     if (m) { OPENED.add(m.dataset.g); draw(); return; }
     if (e.target.closest(".ivw a[data-v]") && e.target.closest("a").getAttribute("href") === location.hash) e.preventDefault();
