@@ -1187,6 +1187,17 @@ def now_group(f, b):
     return "m" if 1 <= b[4] <= 4 else "w" if b[4] == 0 else ""
 
 
+# A bill whose title says it's a budget or omnibus bill (2026-12-04, the owner: California's SB 1206, "Insurance:
+# omnibus.", is on Earthquakes for one of its parts): "omnibus", "trailer bill", "Budget Act", or California's one-word
+# budget trailer titles ("Housing.", "State government.").
+OMNIBUS = re.compile(r"\bomnibus\b|\btrailer bill\b|\bBudget Act\b|\bbudget bill\b", re.I)
+
+
+def is_omnibus(st, b):
+    """Whether a row's bill is a budget or omnibus bill (OMNIBUS), so its line says "One part of a larger bill"."""
+    return bool(OMNIBUS.search(b[3]) or (st == "ca" and re.fullmatch(r"[A-Z][a-z]+(?: [a-z]+)?\.", b[3] or "")))
+
+
 def bill_items(iid, st, mine):
     """A state's (or Congress's) bills on the issue, one line each: laws first, then the furthest along; within a stage,
     the latest action first. data-st: the state; data-g: its group in "This session" (now_group()); data-d: the last
@@ -1196,7 +1207,7 @@ def bill_items(iid, st, mine):
         fl = " ".join(re.sub(r"[^a-z]+", "-", x.lower()) for x in (b[1].get(iid) or []))
         why = (b[9].get(iid) if len(b) > 9 else "") or ""
         # On the issue through one of its sections (build_data.py's write_issues(), issues.part_issues()).
-        part = '<span class="part">One part of a larger bill</span>' if iid in (b[13] if len(b) > 13 else []) else ""
+        part = '<span class="part">One part of a larger bill</span>' if iid in (b[13] if len(b) > 13 else []) or is_omnibus(st, b) else ""
         # (A bill from the older records, titles and short summaries only: data-x, its part of a chart bar striped.)
         k = ' data-x="1"' if f.get("light") else f' data-k="{f["session"]}|{e(b[2])}|{e(b[5] or "")}"'
         g = now_group(f, b)
@@ -1358,7 +1369,7 @@ def issue_page(issue, states, year, years, default, upcoming, congress=None, thi
 <p class="crumbs"><a href="{up}">State Bill Tracker</a> / <a href="../">Issues</a></p>
 <div class="titlerow"><h1>{e(issue['name'])}</h1><div id="ifollow" data-issue="{iid}" data-name="{e(issue['name'])}"></div></div>
 <p class="lede">{e(DESC.get(iid, ""))} <span class="facts">{e(facts)}</span></p>
-<div id="idata" hidden data-light="{LIGHT_MODE.get(iid, "")}" data-year="{year}"></div>
+<div id="idata" hidden data-light="{LIGHT_MODE.get(iid, "")}" data-year="{year}" data-names="{e(json.dumps({**names, **({"us": "Congress"} if congress else {})}, separators=(",", ":")))}"></div>
 {issue_bar(issue, year_menu, year, by, names, us_n > 0)}
 <div id="v-session" class="iview" hidden></div>
 <div id="v-laws" class="iview" hidden></div>

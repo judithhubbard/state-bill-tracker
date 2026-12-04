@@ -208,7 +208,11 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   here, abt:issuefirst, "-" for none; else abt:laststate; unknown: none first), then the furthest along, then the latest
   action (`data-d`); a group of more than six shows five and "Show all N, by state". Laws passed: every law, by state,
   the state with the newest first. Congress is in every list by its name (in All years too, in alphabetical place).
-  The map, the table, the sponsors' party bar and the older years are All years'. Without scripts the bar stays hidden
+  The counts sentence under the description follows the view ("This session: 1 moving, 7 waiting in committee, 7 became
+  law, in 2 states and Congress."; Laws passed: the laws since 2015; All years and the link previews: the since-2015
+  sentence). The "your state first" choice lists every state on the site, DC and Congress. A budget or omnibus bill
+  (`is_omnibus()`: "omnibus", "trailer bill", "Budget Act", California's one-word titles) says "One part of a larger
+  bill" as a part bill does. The map, the table, the sponsors' party bar and the older years are All years'. Without scripts the bar stays hidden
   and All years shows. A "This bill would ..." excerpt (issues.py's `_bill_would()`: in a digest's numbered part,
   when the match is in what existing law does, the part's "This bill would" sentence naming the issue, else its first)
   leads the row as "Would ...", with "Official title: ..." under it. An opened bill is the person's own card

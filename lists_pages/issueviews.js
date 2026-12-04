@@ -16,7 +16,10 @@ const IV = (() => {
   if (!bar || !data) return null;
   const ALLPAGE = data.dataset.year === "all";
   const FEW = 5;
-  const NAMES = Object.fromEntries($$("section.st h3[id]").map((h) => [h.id, h.firstChild.textContent.trim()]));
+  // (Every state on the site, DC and Congress, for the "your state first" choice; #idata's data-names.)
+  let ALLN = {};
+  try { ALLN = JSON.parse(data.dataset.names || "{}"); } catch (e) {}
+  const NAMES = { ...ALLN, ...Object.fromEntries($$("section.st h3[id]").map((h) => [h.id, h.firstChild.textContent.trim()])) };
   const name = (st) => NAMES[st] || st.toUpperCase();
   const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; };
   // The visitor's state: chosen here, else the last one used on the site; "-" for none.
@@ -24,7 +27,7 @@ const IV = (() => {
     const c = store("abt:issuefirst");
     if (c === "-") return "";
     const st = c || store("abt:laststate") || "";
-    return NAMES[st] && st !== "us" ? st : "";
+    return NAMES[st] ? st : "";
   }
   const rows = () => $$("#v-all section.st li[data-stage]");
   // The bar's choices, as apply() reads them (TOPIC is the page's).
@@ -98,8 +101,6 @@ const IV = (() => {
     const order = [...by.keys()].sort((a, b) => (b === me) - (a === me) || date(by.get(b)[0]).localeCompare(date(by.get(a)[0])));
     box.append(firstLine(me, by.has(me)));
     if (!order.length) { box.insertAdjacentHTML("beforeend", `<p class="vnone">No laws ${filtered() ? "match these choices" : "on this issue yet"}.</p>`); return; }
-    const total = lis.length;
-    box.insertAdjacentHTML("beforeend", `<p class="vlede">${total} law${total === 1 ? "" : "s"} in ${order.filter((s) => s !== "us").length} state${order.filter((s) => s !== "us").length === 1 ? "" : "s"}${by.has("us") ? " and Congress" : ""}, newest first.</p>`);
     for (const st of order) {
       box.insertAdjacentHTML("beforeend", `<h3 class="vst">${esc(name(st))} <small>${by.get(st).length}</small></h3>`);
       box.append(list(by.get(st), "l", false));
@@ -110,7 +111,7 @@ const IV = (() => {
   function firstLine(me, has) {
     const p = document.createElement("p");
     p.className = "vfirst";
-    const opts = Object.keys(NAMES).filter((s) => s !== "us").sort((a, b) => name(a).localeCompare(name(b)))
+    const opts = Object.keys(NAMES).sort((a, b) => name(a).localeCompare(name(b)))
       .map((s) => `<option value="${s}"${s === me ? " selected" : ""}>${esc(name(s))}</option>`).join("");
     p.innerHTML = (me ? `${has ? `Showing ${esc(name(me))} first` : `Nothing from ${esc(name(me))} here`} · ` : "")
       + `<label><span class="vlink">${me ? "change" : "Show my state first"}</span><select class="vpick" aria-label="Your state, shown first"><option value="-">No state</option>${opts}</select></label>`;
@@ -128,6 +129,25 @@ const IV = (() => {
       b.classList.toggle("z", !k && b.dataset.t !== TOPIC);
     }
   }
+  // The counts sentence under the description says what the view shows (2026-12-04, the owner); All years keeps the
+  // page's own ("Since 2015, 15 states considered 193 bills ...", also the link previews' description).
+  const facts = $(".lede .facts"), FACTS = facts?.textContent || "";
+  const pl = (n, w) => `${n.toLocaleString()} ${w}${n === 1 ? "" : "s"}`;
+  function where(lis) {
+    const sts = new Set(lis.map((li) => li.dataset.st)), n = [...sts].filter((s) => s !== "us").length;
+    return `in ${pl(n, "state")}${sts.has("us") ? " and Congress" : ""}`;
+  }
+  function sentence(me) {
+    if (!facts) return;
+    if (VIEW === "session") {
+      const lis = rows().filter((li) => li.dataset.g && passes(li)), k = (g) => lis.filter((li) => li.dataset.g === g).length;
+      facts.textContent = lis.length ? `This session: ${k("m").toLocaleString()} moving, ${k("w").toLocaleString()} waiting in committee, ${k("l").toLocaleString()} became law, ${where(lis)}.`
+        : "This session: no bills yet.";
+    } else if (VIEW === "laws") {
+      const lis = rows().filter((li) => li.dataset.stage === "5" && passes(li));
+      facts.textContent = lis.length ? `Since ${$("#yearSel option[value]:last-child")?.textContent || "2015"}, ${pl(lis.length, "law")} ${where(lis)}, newest first.` : "No laws yet.";
+    } else facts.textContent = FACTS;
+  }
   function draw() {
     VIEW = view();
     for (const a of $$(".ivw a")) {
@@ -142,6 +162,7 @@ const IV = (() => {
     if (VIEW === "session") session($("#v-session"), rows().filter((li) => li.dataset.g && passes(li)), me);
     if (VIEW === "laws") laws($("#v-laws"), rows().filter((li) => li.dataset.stage === "5" && passes(li)), me);
     chips();
+    sentence(me);
   }
   bar.hidden = false;
   addEventListener("hashchange", () => { draw(); countOnce(`issue/view/${VIEW}`); });
