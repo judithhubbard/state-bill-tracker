@@ -19,6 +19,14 @@ WIDE = {  # words in a title: bills with these that the issue missed are read ov
     "earthquakes": [r"\b(?:earthquake|seismic|tsunami|quake|fault|retrofit|liquefaction|volcan|landslide|geolog|injection well|disposal well)"],
     "volcanoes": [r"\b(?:volcan|lava|lahar|eruption|kilauea|vog\b|ash ?fall)"],
     "landslides": [r"\b(?:landslide|mud ?slide|mudflow|debris|rock ?fall|rock ?slide|slope)"],
+    "ccs": [r"\b(?:carbon|co2|pore space|class vi|sequestration)"],
+    "oilgas": [r"\b(?:oil|gas well|drilling|frack|fractur|orphan|plugging|produced water|disposal well|injection well|flaring)"],
+    "incometax": [r"\bincome tax", r"\b(?:rate|bracket|flat|surtax|surcharge|eliminat|repeal|reduc|cut)"],
+    "grocerytax": [r"\b(?:food|grocer)", r"\b(?:tax|exempt)"], "tipstax": [r"\b(?:tips|tipped|gratuit|overtime)\b", r"\btax"],
+    "retiretax": [r"\b(?:social security|retire|pension|annuit)", r"\b(?:tax|subtraction|deduction|exclusion)"],
+    "familycredits": [r"\b(?:child|earned income|famil)", r"\bcredit"], "gastax": [r"\b(?:fuel|gasoline|gas tax|electric vehicle|mileage|road usage)", r"\b(?:tax|fee|charge)"],
+    "filmtax": [r"\b(?:film|motion picture|movie|television|theat)", r"\b(?:credit|incentive|rebate)"], "estatetax": [r"\b(?:estate|inheritance|death)\b", r"\btax"],
+    "sintax": [r"\b(?:cigar|tobacco|vap|nicotine|alcohol|liquor|beer|wine|spirits)", r"\b(?:tax|excise)"],
     "popularvote": [r"\b(?:popular vote|electoral (?:college|votes?)|presidential electors?|elect\w* (?:the )?president)"]}
 def bills():
     for path in sorted(glob.glob(os.path.join(HERE, "..", "..", ".issues-cache", "*.json"))):

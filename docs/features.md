@@ -50,7 +50,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   Its sponsors (2026-12-01, the owner): the party count and badge count only the new text's versions (build_data.py's
   `current_vers()`, tracker.html's `nowVers()`); "Who sponsors it" labels each version "(the Senate's new text)" / "(the
   House's original text)", new text first (H.R. 2347's co-sponsors Moore and Meeks backed the small tax bill, not the package).
-- **National issues (built 2026-11-15):** the same subjects across states, sixty-nine of them: data centers, PFAS, AI, children
+- **National issues (built 2026-11-15):** the same subjects across states, seventy-one of them: data centers, PFAS, AI, children
   online, phones in schools, housing supply, minimum wage, right to repair, sports betting, prescription drug costs (the
   first ten, chosen in notes/issues-draft.md with the owner's answers), and abortion, firearms, school vouchers and
   education savings accounts, voting and elections, immigration (named "Immigration enforcement" until 2026-11-17; the id
@@ -65,9 +65,16 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   rates, climate and clean energy, ESG investing and boycott laws, religion in public schools, child labor, protest and
   assembly laws, and kratom (the fifth ten plus one, the same day), and health insurance coverage, sexual assault and
   domestic violence (the sixth batch, with PFAS's "Sludge on farmland" filter and Voting's "Presidential electors and
-  popular vote"), and homelessness and camping bans, income tax cuts, homeowners insurance, bail and pretrial release, drug
+  popular vote"), and homelessness and camping bans, income tax cuts (now income tax rates), homeowners insurance, bail and pretrial release, drug
   penalties and overdoses, contraception, mental health and 988, food additives and dyes, school meals, plastics and
-  packaging, heat protections for workers, same-sex marriage (the seventh batch, the same day), and the National Popular Vote compact (2026-11-26, the owner: joining, leaving or repealing it, and amendments adopting it; presidential electors in general stay in Voting's filter; Minnesota's 2023 omnibus, HF 1830, is in `OVERRIDES`). **Earthquakes** (2026-12-03, the owner's watchlist for her earthquake readers): seismic safety and retrofits, building codes' seismic rules, early warning, earthquake insurance and mitigation, tsunamis, fault zones and hazard maps, and quakes set off by injection wells, fracking, geothermal and carbon storage (only where the bill names the quakes); filters "Buildings and retrofits", "Early warning and monitoring", "Insurance", "Quakes set off by wells", "Tsunamis", "Faults and hazard maps". **Volcanoes** and **Landslides** are their own issues (the owner's choice the same day: eruptions, lava-zone insurance and relief, vog and ash, volcano monitoring; landslides, mudslides and debris flows, rockfall, unstable slopes), both small (mostly Hawaii and Congress; Pennsylvania, California, Tennessee, New Jersey and Congress). Left out of Earthquakes: oil and gas "seismic surveys" and offshore seismic testing, "a seismic shift", and earthquakes named in a list of disasters (issues.py's `QUAKE` and `SLIDE`); the checks are in notes/issues-check.md. Groups (`GROUPS`) include
+  packaging, heat protections for workers, same-sex marriage (the seventh batch, the same day), and the National Popular Vote compact (2026-11-26, the owner: joining, leaving or repealing it, and amendments adopting it; presidential electors in general stay in Voting's filter; Minnesota's 2023 omnibus, HF 1830, is in `OVERRIDES`). **Earthquakes** (2026-12-03, the owner's watchlist for her earthquake readers): seismic safety and retrofits, building codes' seismic rules, early warning, earthquake insurance and mitigation, tsunamis, fault zones and hazard maps, and quakes set off by injection wells, fracking, geothermal and carbon storage (only where the bill names the quakes); filters "Buildings and retrofits", "Early warning and monitoring", "Insurance", "Quakes set off by wells", "Tsunamis", "Faults and hazard maps". **Volcanoes** and **Landslides** are their own issues (the owner's choice the same day: eruptions, lava-zone insurance and relief, vog and ash, volcano monitoring; landslides, mudslides and debris flows, rockfall, unstable slopes), both small (mostly Hawaii and Congress; Pennsylvania, California, Tennessee, New Jersey and Congress). Left out of Earthquakes: oil and gas "seismic surveys" and offshore seismic testing, "a seismic shift", and earthquakes named in a list of disasters (issues.py's `QUAKE` and `SLIDE`); the checks are in notes/issues-check.md. **Natural hazards** (2026-12-03, the owner): a group of its own after
+  Environment and energy, holding Earthquakes, Volcanoes, Landslides and Wildfire. **Carbon capture and storage** and **Oil
+  and gas drilling and fracking** (2026-12-03, the owner, after deciding wells and carbon storage bills that don't mention
+  quakes stay off Earthquakes): CO2 capture, CO2 pipelines (Iowa's "hazardous liquid pipelines" with eminent domain),
+  Class VI wells and primacy, pore space, liability and stewardship, direct air capture, but not carbon kept in soil,
+  forests or farms (`NOT_NATURE`); and fracking, setbacks and bans, permits, spacing and pooling, wastewater and disposal
+  wells, orphaned wells and plugging, methane and flaring, offshore drilling and induced quakes, but not oil and gas taxes
+  and their revenue (except breaks for stripper and idle wells), pipelines, royalties or gas utility rates. Groups (`GROUPS`) include
   "Drugs" (cannabis, psychedelics, kratom, overdoses). Each issue may have `words`, a few extra terms for the front page's search (not used for matching).
   **Taxes** (2026-12-03, the owner: the group had only income tax cuts and property tax relief): eight more, **Sales tax
   on groceries**, **Taxes on tips and overtime**, **Taxes on Social Security and retirement income**, **Child and earned
@@ -76,8 +83,11 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   alcohol taxes** (filters "Tobacco and vaping", "Alcohol"). Left out: other business incentives (too many kinds to read
   as one subject; data centers' exemptions stay on Data centers), sales tax in general (exemptions for hundreds of
   things), and tax rebate checks (few, and mostly property tax rebates, already on Property tax relief). Child and
-  dependent care credits stay on Child care; tips and retirement income stay off Income tax cuts (`NOT_TAXITEM`). The
-  checks are in notes/issues-check.md.
+  dependent care credits stay on Child care; tips and retirement income stay off Income tax rates (`NOT_TAXITEM`). **Income
+  tax rates** (id `incometax`, named "Income tax cuts" until 2026-12-04, the owner): bills that raise rates too, new top
+  brackets and surtaxes on high incomes (Massachusetts's Fair Share tax, Hawaii's, Vermont's and Virginia's new brackets,
+  Congress's millionaires' surtax), with filters "Cuts", "Increases", "Elimination" and "Flat tax"; wealth taxes on net
+  worth and local income tax surcharges are left out. The checks are in notes/issues-check.md.
   **Feeds (2026-12-01, the owner: issues only, not free-text searches; the full "follow" design waits on a mock):** RSS
   per issue, /issues/<id>/feed.xml (a file: the newest 200 bills of the states' current and next sessions, Congress left
   out) and /issues/<id>/<st>.xml (us.xml for Congress; made on request by the Function, lists_pages/bill_worker.js's
@@ -101,7 +111,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   and open questions are in notes/issues-check.md. `issues.py` holds each issue's rules (patterns that must appear within
   400 characters of each other, exclusions, filters such as AI's "Chatbots"); a match in the title or summary counts, one
   only in a long "What it does" needs two mentions (budget bills name subjects in passing), or as many as the issue's
-  `"body"` says (`0`: the title or summary must name it; homelessness, income tax cuts, bail, assault, plastics); for those
+  `"body"` says (`0`: the title or summary must name it; homelessness, income tax rates, bail, assault, plastics); for those
   issues the opening of "What it does" (`lead()`) counts like the summary, except school meals (`"lead": False`). A large
   bill (budget, omnibus) also counts when one of its sections creates or changes the issue's program (2026-11-25, the
   owner: H.R. 1 of 2025's tax-credit scholarships, Sec. 70411, on School vouchers): `part_issues()`, a section's opening
@@ -147,7 +157,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   party, for the stripes) and the recent years; the thin years one at a time are in issues/summary-early.json (about 35 KB
   gzipped), fetched when one is chosen. Each issue's bills.json is {state: [rows]}, each bill once with the years it counts
   in and its law's year (`panel_row()`), fetched when the panel needs it (a state pointed at, the party menu, or starred
-  bills in this browser). The issues index's cards keep this year's counts and open this year's page. The front page's controls (2026-11-15, the owner's
+  bills in this browser). The issues index (2026-12-03, the owner's choice, "option 4"): each group a soft tinted tile with its name as a heading (three across, one on a phone), its issues plain links to this year's page, no counts on the page; an issue's counts this year ("2026: 216 bills · 20 laws") show on hover or keyboard focus in a small tip card just above its name, over the row above, never the name, so nothing moves; a touch just opens the page. "Find an issue" narrows the names and hides empty tiles. No year row for now ("All years" may return when older years are added, notes/todo.md 10a). The front page's controls (2026-11-15, the owner's
   choices): the year menu first (for party control, this year is now, next year the reported 2026 election results, and
   earlier years states/party_history.json's, 2015-2025: NCSL's yearly partisan composition tables, one near each year's
   March 1, cross-checked with Ballotpedia's trifecta table (1,615 of 1,617 agree); coalitions shown by who ran the chamber;

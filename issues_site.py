@@ -82,6 +82,8 @@ DESC = {
     "earthquakes": "Bills about earthquakes and tsunamis: making buildings, schools, hospitals and bridges safer in a quake, early warning, earthquake insurance, fault maps, and quakes set off by wells.",
     "volcanoes": "Bills about volcanoes: eruptions and lava flows, insurance and relief in Hawaii’s lava zones, vog and ash, and volcano monitoring and warning.",
     "landslides": "Bills about landslides, mudslides and debris flows, including those after wildfires: mapping and warning, insurance, liability and repairs.",
+    "ccs": "Bills about capturing carbon dioxide and storing it underground: CO2 pipelines, injection wells and state permits, who owns the pore space, long-term liability, direct air capture.",
+    "oilgas": "Bills about drilling for oil and gas: fracking, setbacks and bans, wastewater and disposal wells, orphaned wells and plugging, methane and flaring, offshore drilling.",
     "noncompete": "Bills about noncompete agreements and other limits on workers taking a new job, for all workers or for doctors and others.",
     "strentals": "Bills about short-term rentals such as Airbnb: local rules, registration, taxes and booking platforms.",
     "water": "Bills about who gets water: water rights, groundwater, drought, conservation and interstate river compacts.",
@@ -108,7 +110,15 @@ DESC = {
     "coverage": "Bills about who has health insurance: single-payer and universal coverage, public options, Medicaid expansion and eligibility, state marketplaces and the Affordable Care Act's protections.",
     "assault": "Bills about sexual assault and domestic violence: rape kits, time limits for abuse cases, protective orders, stalking, sex trafficking, child sexual abuse and survivors' rights.",
     "homeless": "Bills about homelessness: bans on camping and sleeping in public, encampments, housing first, shelters and services.",
-    "incometax": "Bills that cut personal income tax rates: lower rates, a flat tax, triggers, phasing out or ending the income tax.",
+    "incometax": "Bills that change personal income tax rates, up or down: rate cuts, a flat tax, phasing out or ending the income tax, new top brackets and surtaxes on high incomes.",
+    "grocerytax": "Bills about sales tax on groceries: exempting food, cutting the rate, letting towns drop their tax, grocery tax credits.",
+    "tipstax": "Bills about income tax on tips and overtime pay: exemptions, deductions and subtractions, state and federal.",
+    "retiretax": "Bills about income tax on Social Security, pensions, IRA payouts and military retired pay: exemptions, deductions and their income limits.",
+    "familycredits": "Bills about child tax credits and earned income tax credits: new credits, amounts, refunds and who qualifies.",
+    "gastax": "Bills about gas and diesel taxes and what electric cars pay instead: rates, holidays, registration fees, mileage-based road charges.",
+    "filmtax": "Bills about tax credits and incentives for film, TV, digital media and live theater productions.",
+    "estatetax": "Bills about estate and inheritance taxes: exemption amounts, rates, family farms and businesses, repeal.",
+    "sintax": "Bills about taxes on cigarettes, vapes and other nicotine products, and on beer, wine and liquor.",
     "homeinsurance": "Bills about homeowners insurance: rates and cancellations, state insurers of last resort (Citizens, FAIR plans), fortified roofs and flood insurance.",
     "bail": "Bills about bail and pretrial release: cash bail, pretrial detention, release conditions, bail bond agents.",
     "overdose": "Bills about drug crimes and overdoses: fentanyl penalties, drug-induced homicide, naloxone, test strips, overdose prevention sites.",
@@ -147,15 +157,26 @@ p.lede { color: var(--ink-2); margin: 0 0 20px; font-size: 17px; max-width: 760p
 p.lede .facts { display: block; margin-top: 6px; font-size: 15px; }
 .note { color: var(--ink-2); font-size: 14px; }
 .note abbr { text-decoration: none; cursor: help; }
-/* The issues index: equal cards, each with its name and a two-line count (bills and states; laws in green). */
-.cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); grid-auto-rows: 1fr; }
-.cards li { display: flex; }
-.cards a { display: flex; flex-direction: column; gap: 8px; flex: 1 1 auto; background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px;
-  padding: 12px 14px; color: var(--ink); text-decoration: none; }
-.cards a:hover, .cards a:focus-visible { border-color: var(--navy); }
-.cards b { display: block; font: 700 18px/1.2 var(--display); color: var(--navy); }
-.cards .nums { margin-top: auto; display: flex; flex-direction: column; font-size: 14px; color: var(--ink-2); line-height: 1.4; font-variant-numeric: tabular-nums; }
-.cards .nums .l { color: var(--lawn); font-weight: 600; }
+/* The issues index (2026-12-03, the owner's choice, "option 4"): each group a soft tinted tile (three across on a wide
+   screen, one on a phone), its name a heading, its issues plain links. An issue's counts this year show quietly on
+   hover or keyboard focus as a small card just above the name, like the site's tips (over the row above, never the
+   name; nothing moves). A touch just opens the page. */
+.itools { display: none; margin: 0 0 24px; }
+.js .itools { display: block; }
+.itools input { font: inherit; padding: 6px 10px; border: 1px solid var(--rule); border-radius: 8px; background: var(--sheet); color: var(--ink);
+  width: 280px; max-width: 100%; }
+.groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 16px; }
+.groups section { --tint: color-mix(in srgb, var(--navy) 6%, var(--sheet)); background: var(--tint); border-radius: 14px; padding: 18px 20px 14px; min-width: 0; }
+.groups h2 { font: 700 20px/1.2 var(--display); letter-spacing: 0; text-transform: none; color: var(--ink); margin: 0 0 8px; }
+.ilist { list-style: none; margin: 0; padding: 0; }
+.ilist a { position: relative; display: block; padding: 4px 0; color: var(--navy); text-decoration: none; font-size: 16px; line-height: 1.4; }
+.ilist a:hover .n { text-decoration: underline; }
+.ilist .c { display: none; position: absolute; z-index: 40; left: -8px; bottom: calc(100% - 2px); width: max-content; max-width: min(300px, 80vw);
+  padding: 4px 9px; border-radius: 6px; background: var(--sheet); color: var(--ink-2); border: 1px solid var(--rule); box-shadow: 0 4px 12px rgba(0,0,0,.12);
+  font: 400 12.5px/1.4 var(--body); white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none; }
+@media (hover: hover) { .ilist a:hover .c { display: block; } }
+.ilist a:focus-visible .c { display: block; }
+.inone { color: var(--ink-2); margin: 0 0 24px; }
 .tablewrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; font-size: 15px; }
 th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--rule); }
@@ -739,7 +760,7 @@ SHORT = {"datacenters": "data centers", "pfas": "PFAS", "ai": "artificial intell
          "tenants": "rent and tenants", "proptax": "property tax relief", "transgender": "transgender people", "dei": "DEI",
          "cannabis": "cannabis", "privacy": "data privacy", "campaignfinance": "campaign finance",
          "redistricting": "redistricting", "paidleave": "paid leave", "childcare": "child care", "ivf": "IVF and fertility",
-         "fluoride": "fluoride", "nuclear": "nuclear energy", "wildfire": "wildfire", "earthquakes": "earthquakes", "volcanoes": "volcanoes", "landslides": "landslides", "noncompete": "noncompetes",
+         "fluoride": "fluoride", "nuclear": "nuclear energy", "wildfire": "wildfire", "earthquakes": "earthquakes", "volcanoes": "volcanoes", "landslides": "landslides", "ccs": "carbon capture", "oilgas": "oil and gas drilling", "noncompete": "noncompetes",
          "strentals": "short-term rentals", "water": "water rights", "psychedelics": "psychedelics", "cryptoatm": "crypto ATMs",
          "medicaidwork": "Medicaid work requirements", "dst": "daylight saving time", "books": "book bans",
          "medicaldebt": "medical debt", "police": "police accountability", "deathpenalty": "death penalty",
@@ -747,7 +768,9 @@ SHORT = {"datacenters": "data centers", "pfas": "PFAS", "ai": "artificial intell
          "utilityrates": "utility rates", "climate": "climate and clean energy", "esg": "investing and boycotts",
          "religion": "religion in schools", "childlabor": "child labor", "protest": "protest laws", "kratom": "kratom",
          "coverage": "health coverage", "assault": "sexual & domestic abuse",
-         "homeless": "homelessness", "incometax": "income tax cuts", "homeinsurance": "homeowners insurance",
+         "homeless": "homelessness", "incometax": "income tax rates", "grocerytax": "grocery taxes", "tipstax": "taxes on tips and overtime",
+         "retiretax": "taxes on retirement income", "familycredits": "child and earned income credits", "gastax": "gas taxes and EV fees",
+         "filmtax": "film tax credits", "estatetax": "estate taxes", "sintax": "tobacco and alcohol taxes", "homeinsurance": "homeowners insurance",
          "bail": "bail and pretrial", "overdose": "drugs and overdoses", "contraception": "contraception",
          "mentalhealth": "mental health and 988", "foodadditives": "food additives", "schoolmeals": "school meals",
          "plastics": "plastics and packaging", "heat": "workplace heat", "samesex": "same-sex marriage"}
@@ -1571,18 +1594,18 @@ def main(site):
         summary.append({"id": iid, "name": issue["name"], "group": issue.get("group", ""),
                         "short": SHORT.get(iid, issue["name"]), "miss": miss_words(iid), "y": {k: v for k, v in per_year.items() if k == "all" or int(k) not in thin_years}})
         thin_y[iid] = {k: v for k, v in per_year.items() if k != "all" and int(k) in thin_years}
-    # The issues by group (issues.GROUPS), as in the front page's menu.
-    def card(s):
-        y = s["y"][str(default)]
-        # (This year's counts, so the card opens this year's page; the issue's main page is every year.)
-        return (f'<li><a href="{s["id"]}/{default}.html"><b>{e(s["name"])}</b><span class="nums"><span>{y["bills"]:,} bill{"" if y["bills"] == 1 else "s"} in '
-                f'{y["states"]} state{"" if y["states"] == 1 else "s"}</span><span class="l">{y["laws"]:,} became law</span></span></a></li>')
+    # The issues by group (issues.GROUPS), as in the front page's menu: each issue's name, linked to this year's page, with
+    # its counts this year (shown on hover or focus; this calendar year, plainly: on January 1 it's the new year).
+    plural = lambda n, w: f'{n:,} {w}{"" if n == 1 else "s"}'
+    def row(s):
+        y = s["y"].get(str(default)) or {"bills": 0, "laws": 0}
+        q = f'{s["name"]} {SHORT.get(s["id"], "")}'.lower()
+        return (f'<li data-q="{e(q)}"><a href="{s["id"]}/{default}.html"><span class="n">{e(s["name"])}</span>'
+                f'<span class="c">{default}: {plural(y["bills"], "bill")} · {plural(y["laws"], "law")}</span></a></li>')
     # Alphabetical within each group.
     abc = sorted(summary, key=lambda s: s["name"].lower())
-    cards = "".join(f'<h2>{e(g)}</h2><ul class="cards">{"".join(card(s) for s in abc if s["group"] == g)}</ul>'
-                    for g in issues.GROUPS if any(s["group"] == g for s in summary))
-    cards += "".join(card(s) for s in abc if s["group"] not in issues.GROUPS) and \
-        f'<h2>Other</h2><ul class="cards">{"".join(card(s) for s in abc if s["group"] not in issues.GROUPS)}</ul>'
+    named = [(g, [s for s in abc if s["group"] == g]) for g in issues.GROUPS] + [("Other", [s for s in abc if s["group"] not in issues.GROUPS])]
+    cards = "".join(f'<section><h2>{e(g)}</h2><ul class="ilist">{"".join(row(s) for s in ss)}</ul></section>' for g, ss in named if ss)
     lede = "Bills on the same issue in every state, and which ones became law."
     # (A sentence of counts for search engines only, 2026-11-28; off the page since 2026-12-03, the owner: "terrible".)
     top_b = sorted(summary, key=lambda s: -s["y"][str(default)]["bills"])[:3]
@@ -1597,9 +1620,36 @@ def main(site):
 <p class="crumbs"><a href="../">State Bill Tracker</a></p>
 <h1>Issues across the states</h1>
 <p class="lede">{e(lede).replace("the same issue", iterm("the same issue", "Found by words in bills' titles and summaries. Congress is on each issue's page."), 1)}</p>
-{cards}
+<script>document.documentElement.classList.add("js")</script>
+<div class="itools"><input id="find" type="search" placeholder="Find an issue" aria-label="Find an issue" autocomplete="off"></div>
+<p class="inone" id="none" hidden>No issue by that name.</p>
+<div class="groups">{cards}</div>
 <footer><a href="/about/">About</a> &middot; <a href="{site_meta.SUPPORT}">Support this site</a></footer>
 </main>
+<script>
+(() => {{
+  const find = document.getElementById("find");
+  // Find an issue: the rows whose names hold every word typed; groups left empty are hidden.
+  const narrow = () => {{
+    const words = find.value.toLowerCase().trim().split(/ +/).filter(Boolean);
+    let any = false;
+    for (const sec of document.querySelectorAll(".groups section")) {{
+      let shown = 0;
+      for (const li of sec.querySelectorAll("li")) {{
+        const ok = words.every((w) => li.dataset.q.includes(w));
+        li.hidden = !ok;
+        shown += ok;
+      }}
+      sec.hidden = !shown;
+      any ||= shown > 0;
+    }}
+    document.getElementById("none").hidden = any;
+  }};
+  find.addEventListener("input", narrow);
+  // (A browser that keeps the box's text after Back.)
+  if (find.value) narrow();
+}})();
+</script>
 </body>
 </html>
 """

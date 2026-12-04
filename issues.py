@@ -20,7 +20,7 @@ import re
 
 WINDOW = 400
 # The menu's groups, in order (the owner's choice 2026-11-15); each issue is in one.
-GROUPS = ["Education", "Environment and energy", "Health", "Housing", "Taxes", "Jobs and workers", "Business and consumers", "Technology", "Social services", "Public safety and courts", "Rights", "Elections and government"]
+GROUPS = ["Education", "Environment and energy", "Natural hazards", "Health", "Housing", "Taxes", "Jobs and workers", "Business and consumers", "Technology", "Social services", "Public safety and courts", "Rights", "Elections and government"]
 SHORT = 1500
 
 # Shared exclusions for the second ten's rules.
@@ -93,6 +93,11 @@ SLIDE = (r"(?<!, )(?<!, or )(?<!, and )(?<!such as )(?<!\bany )"
          r"\b(?:land ?slides?|mud ?slides?|mud ?flows?|debris flows?|rock ?slides?|rock ?falls?|land ?slips?)\b"
          r"(?!(?:, (?:or |and )?| or )(?:floods?|flooding|fires?|hurricanes?|tornado\w*|storms?|earthquakes?|wildfires?|droughts?|"
          r"(?:an)?other (?:natural |similar )?(?:disasters?|events?|hazards?|emergenc\w*)))")
+
+# Carbon kept in soil, forests, wetlands and farms (natural carbon sequestration): not carbon capture and storage.
+NOT_NATURE = (r"!\b(?:soils?|forests?|forestry|trees|timber\w*|vegetation|agricultur\w*|farm\w*|crops?|wetlands?|blue carbon|teal carbon|"
+              r"natural (?:and|&) working lands|natural carbon|nature-based|grasslands?|rangelands?|biochar|regenerative|land management|"
+              r"carbon smart|carbon offsets?|conservation (?:programs?|use|easements?)|enrolled|solar)\b")
 
 ISSUES = [
     {"id": "datacenters", "group": "Technology", "name": "Data centers", "words": ["data center", "hyperscale", "large load"],
@@ -450,7 +455,7 @@ ISSUES = [
                [r"\bfusion (?:energy|power|technology|science|industry|reactors?)\b"], [r"\baneutronic\b"],
                [r"\bfusion\b", r"\b(?:renewable|clean) energ\w*\b", r"!\bfusion (?:voting|centers?)\b"]],
      "none": [r"\bnuclear medicine\b", r"\bnuclear pharmac\w*\b"]},
-    {"id": "wildfire", "group": "Environment and energy", "name": "Wildfire", "words": ["wildfires", "prescribed burn", "forest fire"],
+    {"id": "wildfire", "group": "Natural hazards", "name": "Wildfire", "words": ["wildfires", "prescribed burn", "forest fire"],
      # Prevention, utilities' wildfire liability and mitigation plans, insurance and rebuilding, firefighting. Not
      # ordinary fire codes.
      "rules": [[r"\bwild ?fires?\b"], [r"\bwildland[- ](?:fires?|firefight\w*|urban interface|fire ?fighters?)\b"], [r"\b(?:forest|brush|grass|range) ?fires?\b"], [r"\bprescribed (?:fires?|burn\w*)\b"], [r"\bcontrolled burn\w*\b"],
@@ -458,7 +463,7 @@ ISSUES = [
                [r"\bfuels? (?:reduction|breaks?|treatments?|management)\b", r"\bfires?\b"]],
      # California's 2024 bond act is named for wildfire prevention among other things; forest rangers' retirement titles.
      "none": [r"\bWildfire Prevention, Drought Preparedness, and Clean Air Bond Act\b", r"\bforest rangers?\b"]},
-    {"id": "earthquakes", "group": "Environment and energy", "name": "Earthquakes", "words": ["earthquake", "quake", "seismic", "tsunami", "shakealert", "seismic retrofit", "fault zone", "induced seismicity"],
+    {"id": "earthquakes", "group": "Natural hazards", "name": "Earthquakes", "words": ["earthquake", "quake", "seismic", "tsunami", "shakealert", "seismic retrofit", "fault zone", "induced seismicity"],
      # (2026-12-03, the owner's watchlist for earthquake topics.) Earthquakes and tsunamis: seismic safety and retrofits
      # of buildings, schools, hospitals, bridges and dams, building codes' seismic rules, early warning (ShakeAlert),
      # earthquake insurance and mitigation grants, earthquakes caused by injection wells, fracking, geothermal and carbon
@@ -492,7 +497,7 @@ ISSUES = [
                                               r"\bgeothermal\b", r"\b(?:carbon|CO2|carbon dioxide) (?:storage|sequestration|capture)\b", r"\bClass VI\b"],
                  "Tsunamis": [r"\btsunamis?\b"],
                  "Faults and hazard maps": [r"\bfault (?:zones?|traces?|ruptures?|lines?)\b", r"\bAlquist[- ]Priolo\b", r"\bliquefaction\b", r"\bgeolog\w* (?:hazards?|surveys?)\b", r"\bhazard maps?\b", r"\bsubduction\b"]}},
-    {"id": "volcanoes", "group": "Environment and energy", "name": "Volcanoes", "words": ["volcano", "lava", "lava zone", "eruption", "vog", "lahar", "kilauea"],
+    {"id": "volcanoes", "group": "Natural hazards", "name": "Volcanoes", "words": ["volcano", "lava", "lava zone", "eruption", "vog", "lahar", "kilauea"],
      # (2026-12-03, the owner.) Volcanic hazards: eruptions and lava flows, lava-zone insurance and relief (Hawaii), vog
      # and ash, lahars, monitoring and warning (the National Volcano Early Warning and Monitoring System). Not names:
      # Hawaii Volcanoes National Park's license plates, Sunset Crater Volcano National Monument's boundary, Idaho's Lava
@@ -500,13 +505,69 @@ ISSUES = [
      "rules": [[r"\bvolcan\w*", r"!\b(?:Volcanoes National Park|Volcano National Monument|volcanic peak known as)\b"],
                [r"\blava\b", r"!\bLava Hot Springs\b"], [r"\blahars?\b"], [r"(?-i)\b[Vv]og\b"], [r"\b(?:volcanic )?ash ?fall\b"],
                [r"\b(?:Kilauea|Kīlauea|Mauna Loa)\b", r"\b(?:eruptions?|erupt\w*|lava|volcan\w*|fissures?)\b"]]},
-    {"id": "landslides", "group": "Environment and energy", "name": "Landslides", "words": ["landslide", "mudslide", "debris flow", "rockfall", "slope stability"],
+    {"id": "landslides", "group": "Natural hazards", "name": "Landslides", "words": ["landslide", "mudslide", "debris flow", "rockfall", "slope stability"],
      # (2026-12-03, the owner.) Landslides, mudslides and debris flows (after wildfires too), rockfall, unstable slopes:
      # mapping and warning, insurance, liability, relief and repairs. Not slides named in a list of disasters (SLIDE above).
      "rules": [[SLIDE], [r"\b(?:unstable slopes?|slope (?:instability|stability))\b"]],
      # Compost for slope stabilization (California's AB 2411 of 2017); atmospheric river forecasting, whose digests list
      # "flooding, post-wildfire debris flows" among the storms' impacts.
      "none": [r"\bcompost\b", r"\batmospheric rivers?\b"]},
+    {"id": "ccs", "group": "Environment and energy", "name": "Carbon capture and storage", "words": ["carbon capture", "ccs", "co2 pipeline", "carbon pipeline", "pore space", "class vi", "direct air capture", "summit carbon"],
+     # (2026-12-03, the owner.) Capturing CO2 and storing it underground: capture projects and credits, CO2 pipelines
+     # (Summit, Navigator) and eminent domain for them, Class VI injection wells and a state's primacy, who owns the pore
+     # space, long-term liability and stewardship funds, direct air capture. Not soil, forest or farm carbon (carbon kept
+     # in plants and soil: a different subject), nor "carbon" alone.
+     # (New Hampshire's HB 123 of 2025, timber carbon contracts; Rhode Island's H 5852 of 2023, forests lost to solar;
+     # California's natural and working lands and blue carbon bills.) A bare "Carbon sequestration" title counts: in
+     # Indiana, Michigan, Louisiana and Iowa it is the underground kind.
+     "rules": [[r"\bcarbon (?:dioxide )?(?:capture|storage|transport(?:ation)?|injection|sequestration|removal)\b", NOT_NATURE],
+               [r"(?-i)\bCCUS?\b"], [r"\b(?:CO2|CO₂|carbon dioxide) (?:pipelines?|storage|sequestration|capture|injection|transmission|plumes?|hubs?)\b"],
+               [r"\bcarbon (?:dioxide )?pipelines?\b"], [r"\bCO2 pipe\b"], [r"\bdioxide pipelines?\b"], [r"\bcaptured carbon dioxide\b"], [r"\bpipelines? (?:that )?(?:carry|carrying|transport\w*) (?:liquefied |supercritical )?carbon dioxide\b"], [r"\b(?:liquefied|supercritical|compressed) carbon dioxide\b"], [r"\bcarbon oxides? pipelines?\b"],
+               # Iowa's titles name Summit's and Navigator's CO2 lines "hazardous liquid pipelines" ("Repealing eminent domain
+               # authority for hazardous liquid pipelines", 2023-26); oil lines are hazardous liquid pipelines too, but the
+               # eminent domain and landowner fights of these years are over the CO2 lines.
+               [r"\bhazardous liquid pipelines?\b", r"\b(?:eminent domain|easements?|landowners?|land surveys?|setbacks?|investor disclosures?|carbon|CO2)\b"], [r"\bgeolog\w* (?:storage|sequestration)\b"], [r"\bpore spaces?\b"],
+               [r"\bClass VI\b", r"\b(?:wells?|injection|primacy|carbon|CO2|underground injection)\b"], [r"\bdirect air capture\b"],
+               [r"\b(?:Summit Carbon|Navigator CO2|Midwest Carbon Express|Heartland Greenway)\b"], [r"\b45Q\b"]],
+     "filters": {"Pipelines": [r"\bpipelines?\b"], "Pore space and liability": [r"\bpore spaces?\b", r"\bliabilit", r"\bstewardship\b", r"\bpost-?closure\b"],
+                 "Class VI wells and primacy": [r"\bClass VI\b", r"\bprimacy\b", r"\bunderground injection control\b"], "Direct air capture": [r"\bdirect air capture\b"]}},
+    {"id": "oilgas", "group": "Environment and energy", "name": "Oil and gas drilling and fracking", "words": ["fracking", "drilling", "oil and gas", "orphan wells", "setbacks", "produced water", "flaring", "offshore drilling"],
+     # (2026-12-03, the owner.) Drilling and producing oil and gas: fracking, setbacks from homes and schools, bans and
+     # moratoria, permits, spacing and pooling, wastewater (produced water, disposal wells), orphaned and abandoned wells
+     # and plugging them, methane leaks and flaring at wells, offshore drilling, and quakes set off by injection. Not gas
+     # utility rates, gas stoves or gasoline prices, nor water wells. Not taxes on oil and gas (severance, production,
+     # property) or how their revenue is shared, except tax breaks for stripper, marginal and idle wells and money for
+     # plugging. Not pipelines (only CO2 lines, under Carbon capture and storage), royalty payments or equipment theft.
+     "rules": [[r"\bhydraulic(?:ally)? fractur\w*\b", r"!\bHydraulic Fracturing Tax Act\b"], [r"\bfrack(?:ing|ed)?\b"],
+               # (Not a tax on what's produced, alone, nor a regulator's yearly budget: Alaska's HB 206 of 2025, production tax
+               # records; Arkansas's "Oil and Gas Commission appropriation for the 2025-2026 fiscal year".)
+               [r"\b(?:(?:oil|petroleum|crude oil|oil (?:and|or|&) (?:natural )?gas|oil/gas)(?: and gas)? (?:wells?|drilling|exploration|production|producers?|extraction|operations?|operators?|leases?|leasing|development|fields?|activit\w*|sites?|locations?|pads?|pooling|spacing|units?)|oil (?:and|&) gas (?:conservation|commission|board|division))\b",
+                r"!\b(?:(?:production|extraction|severance|gross receipts|ad valorem|sales and use) tax\w*|olive|appropriations?|general improvement|property tax\w*|valuation|value of production|constitutional transfers?|imports?|sanctions?|Russian Federation|controlled foreign|revenues? (?:received|generated)|scholarships?|education credit|child care|funded by)\b"],
+               # Titles that open with the subject: Oklahoma's "Oil and gas; modifying surety amount", Pennsylvania's "Oil and
+               # Gas: in development, further providing for bonding", New Mexico's "Oil and Gas Permit Applications".
+               [r"(?-i)^Oil and [Gg]as\b", r"!\b(?:tax\w*|revenues?|dividends?|allocations?|funds?|distribution|equalization|excise|retirement|hedging)\b"],
+               [r"\b(?:oil (?:and|or) (?:natural )?gas (?:wastes?|wastewater|pits?|facilit(?:y|ies))|(?:oil|gas) (?:wastes?|wastewater|pits?))\b", r"!\b(?:(?:production|severance|ad valorem) tax\w*|refiner\w*|pipelines?|heating oil|cooking oil|used oil)\b"],
+               [r"\bproduc\w* (?:of )?oil (?:and|or) (?:natural )?gas\b", r"!\b(?:(?:production|severance|gross receipts|ad valorem) tax\w*|revenues?|imports?|sanctions?)\b"],
+               [r"\bflaring\b", r"!\blandfills?\b"], [r"\boil ?field (?:sites?|remediation|and exploration)\b|\bexploration and production sites?\b"],
+               [r"\bhorizontal (?:wells?|drilling)\b", r"!\bwater wells?\b"], [r"\benhanced oil recovery\b"], [r"\bdrilling permits?\b", r"!\b(?:water wells?|geothermal)\b"], [r"\bunconventional (?:gas |oil )?(?:wells?|development|drilling|formations?)\b"], [r"\bforced pooling\b"],
+               [r"\bwell plugging\b|\bplugging (?:fund|and abandon\w*)\b", r"!\bwater wells?\b"],
+               [r"\b(?:natural )?gas (?:wells?|drilling|extraction|exploration)\b"], [r"\bdrilling (?:units?|permits?|rigs?|operations?|bans?|moratori\w*|sites?|pads?)\b", r"\b(?:oil|gas|petroleum)\b"],
+               [r"\b(?:orphan(?:ed)?|abandoned|idle|inactive|deserted|unplugged|marginal|stripper|low[- ]producing|improperly plugged) (?:oil |gas |oil and gas |oil or gas )?wells?\b", r"\b(?:oil|gas|petroleum|plug\w*)\b", r"!\bwater wells?\b"],
+               [r"\bplugg(?:ing|ed)\b", r"\b(?:oil|gas)\b", r"\bwells?\b"],
+               [r"\b(?:produced water|saltwater disposal|salt water disposal|oil ?field (?:waste\w*|brine|fluids?)|drilling (?:waste\w*|fluids?|mud))\b"],
+               [r"\b(?:injection|disposal) wells?\b", r"\b(?:oil|gas|produced water|saltwater|salt water|brine|Class II)\b"], [r"\bClass II\b", r"\b(?:injection|disposal) wells?\b"],
+               [r"\bsetbacks?\b", r"\b(?:oil|gas) (?:and gas )?(?:wells?|drilling|operations?|facilit\w*|development|locations?)\b"],
+               [r"\b(?:methane|flaring|venting)\b", r"\b(?:oil|gas) (?:and gas )?(?:wells?|operations?|production|operators?|facilit\w*|sites?|fields?)\b", r"!\b(?:landfills?|dairy|dairies|manure|livestock|digesters?|biogas|rice)\b"],
+               [r"\boffshore (?:oil|drilling|leasing|gas|wells?|platforms?)\b", r"!\b(?:vote|voting|absentee|revenues? (?:received|generated|sharing|shared)|shared with states)\b"], [r"\bOuter Continental Shelf\b", r"\b(?:drill\w*|oil|gas)\b", r"!\b(?:wind|alternative or renewable|revenues? (?:received|generated|sharing))\b"],
+               [r"\b(?:induced seismic\w*|seismicity)\b", r"\b(?:inject\w*|disposal|wells?|fracking|fractur\w*|oil|gas)\b"]],
+     # Water wells; gasoline, heating oil and gas utility service; cooking oil; oil changes and oil spills from ships or
+     # pipelines alone aren't drilling.
+     "none": [r"\bcooking oil\b", r"\bused (?:motor )?oil\b"],
+     "filters": {"Fracking": [r"\bfrack", r"\bhydraulic(?:ally)? fractur"], "Setbacks and bans": [r"\bsetbacks?\b", r"\bban\b", r"\bbans\b", r"\bprohibit\w* (?:\w+ ){0,4}?(?:drilling|fracking|fracturing)\b", r"\bmoratori"],
+                 "Orphan wells and plugging": [r"\borphan", r"\babandoned (?:oil |gas )?wells?\b", r"\bplugg(?:ing|ed)\b", r"\bidle (?:oil |gas )?wells?\b"],
+                 "Wastewater and disposal wells": [r"\bproduced water\b", r"\b(?:saltwater|salt water|brine)\b", r"\b(?:injection|disposal) wells?\b", r"\bClass II\b", r"\bwastewater\b"],
+                 "Methane and flaring": [r"\bmethane\b", r"\bflaring\b", r"\bventing\b"], "Offshore drilling": [r"\boffshore\b", r"\bOuter Continental Shelf\b"],
+                 "Induced earthquakes": [r"\binduced seismic", r"\bseismicity\b", r"\bearthquakes?\b"]}},
     {"id": "noncompete", "group": "Jobs and workers", "name": "Noncompete agreements", "words": ["non-compete", "noncompete", "no-poach"],
      # Noncompete agreements and other restraints on workers changing jobs ("non-solicitation", "no-poach"). Not
      # "noncompetitive" bidding or positions.
@@ -803,18 +864,32 @@ ISSUES = [
      "filters": {"Camping and sleeping bans": [r"\bcamping\b", r"\bencampments?\b", r"\bsleep(?:ing)?\b", r"\bsit[- ]lie\b"],
                  "Housing first and services": [r"\bhousing first\b", r"\bsupportive housing\b", r"\bshelters?\b", r"\bservices\b", r"\bgrants?\b", r"\bfunding\b"],
                  "Students": [r"\bstudents?\b", r"\bschools?\b", r"\byouth\b"]}},
-    {"id": "incometax", "group": "Taxes", "name": "Income tax cuts", "words": ["income tax", "flat tax", "tax cut", "tax rates"], "body": 0,
-     # Personal income tax rates: cuts, a flat rate, phase-outs and elimination, triggers that lower the rate. Not a
-     # credit, deduction or exemption for one kind of income or person, and not corporate rates alone.
+    {"id": "incometax", "group": "Taxes", "name": "Income tax rates", "words": ["income tax", "flat tax", "tax cut", "tax rates", "millionaires tax", "surtax"], "body": 0,
+     # Personal income tax rates, cut or raised: lower rates, a flat rate, phase-outs and elimination, triggers that lower
+     # the rate; and higher rates, new top brackets, surtaxes on high incomes (named "Income tax cuts" until 2026-12-04,
+     # when the owner widened it to increases; the id stays). Not a credit, deduction or exemption for one kind of income
+     # or person, and not corporate rates alone.
      "rules": [[r"\b(?:income tax(?:es)? (?:rates?|brackets?)|rates? of (?:the )?(?:\w+ )?income tax|tax rates? (?:on|for|of) (?:individual|personal|taxable) income|rates? of tax (?:on|for|imposed on) (?:individuals|residents|taxable income))\b",
                 r"\b(?:reduc\w*|cut|cuts|lower\w*|decreas\w*|phas\w*[- ](?:out|down)|eliminat\w*|repeal\w*|abolish\w*|flat|single rate|triggers?|accelerat\w*)\b",
-                r"!\b(?:corporat\w* (?:net )?(?:income |franchise )?tax rates?|pass-through|incentiv\w*|investment accounts?|foreign jurisdictions?|reincorporat\w*|carried interest|outsourc\w*|inversions?|foreign subsidiar\w*|(?:electrical|public utility|utility) corporations?|extend\w* (?:the )?(?:existing|current|top) (?:\w+ )?rates?|restor\w* the (?:\w+ )?(?:income tax )?rates?|higher (?:\w+ ){0,3}?rates? permanent)\b", NOT_TAXITEM],
+                r"!\b(?:corporat\w* (?:net )?(?:income |franchise )?tax rates?|pass-through|incentiv\w*|investment accounts?|foreign jurisdictions?|reincorporat\w*|carried interest|outsourc\w*|inversions?|foreign subsidiar\w*|(?:electrical|public utility|utility) corporations?)\b", NOT_TAXITEM],
+               # Increases: a higher rate or a new top bracket, surtaxes and surcharges on high incomes (Massachusetts's
+               # Fair Share tax, Hawaii's and Vermont's surtaxes, Congress's millionaires' taxes).
+               [r"\b(?:increas\w*|rais\w*|higher)\b (?:\w+ ){0,4}?(?:personal |individual )?income tax (?:rates?|brackets?)\b|\bincome tax (?:rates?|brackets?) (?:\w+ ){0,4}?(?:increas\w*|higher)\b|"
+                r"\bnew (?:top |highest )?(?:income )?tax brackets?\b|\b(?:income )?tax rates? (?:on|for) (?:the )?(?:highest|high|top)[- ](?:income )?earners\b|"
+                r"\b(?<!ultra-)(?:millionaires?'?|high[- ]earners?'?|high[- ]income) (?:sur)?tax(?:es)?\b|\bsurtax(?:es)? on (?:\w+ ){0,3}?(?:income|taxable income|earners|individuals)\b|"
+                r"\b(?:personal |individual )?income tax (?:surtax|surcharge)\b|\bfair share tax\b",
+                r"!\b(?:corporat\w* (?:net )?(?:income |franchise )?tax rates?|county|city of|municipal\w*|school district|standard deduction|sales tax|property tax\w*|net value of assets|wealth tax)\b", NOT_TAXITEM],
                [r"\bflat (?:income )?tax\b|\bsingle (?:income )?tax rate\b", r"\bincome\b", NOT_TAXITEM, r"!\b(?:gambling|wager\w*|lottery)\b"],
-               [r"\b(?:eliminat\w*|repeal\w*|abolish\w*|phas\w*[- ]out|end\w*)\b\W+(?:\w+ ){0,4}?(?:the )?(?:state |personal |individual )?income tax(?:es)?\b(?! (?:\w+ )?(?:on|for|credits?|deductions?|exemptions?|exclusions?|liability|incentives?|reciprocity|withholding|returns?|refunds?|modifications?|subtractions?|additions?|assessments?))", NOT_TAXITEM, r"!\b(?:(?<!individual and )(?<!personal and )(?:corporat\w*|pass-through|franchise) (?:net )?income tax\w*|school district (?:\w+ )?(?:and )?income tax\w*|defunct)\b"],
+               [r"\b(?:eliminat\w*|repeal\w*|abolish\w*|phas\w*[- ]out|end\w*)\b\W+(?:\w+ ){0,4}?(?:the )?(?:state |personal |individual )?income tax(?:es)?\b(?! (?:\w+ )?(?:on|for|credits?|deductions?|exemptions?|exclusions?|liability|incentives?|reciprocity|withholding|returns?|refunds?|modifications?|subtractions?|additions?|assessments?))", NOT_TAXITEM, r"!\b(?:(?<!individual and )(?<!personal and )(?:corporat\w*|pass-through|franchise) (?:net )?income tax\w*|school district (?:\w+ )?(?:and )?income tax\w*|local income tax\w*|county income tax\w*|defunct)\b"],
                [r"\b(?:personal|individual|state) income tax (?:rate )?(?:reductions?|cuts?|relief)\b|\bincome tax rates? (?:amendments|reductions?)\b|\b(?:reduc\w*|lower\w*) (?:the )?(?:personal |individual )?income tax (?:rate )?to zero\b", NOT_TAXITEM, r"!\b(?:incentiv\w*|investment accounts?|data centers?)\b"],
-               [r"\bno (?:state )?income tax\b(?! on corporat)"],
+               [r"\bno (?:state )?income tax\b(?! (?:on corporat|credits?))", NOT_TAXITEM, r"!\b(?:pensions?|annuit\w*|retire\w*|foster|guardians?|military|veterans?)\b"],
                [r"\b(?:reduc\w*|eliminat\w*|lower\w*|decreas\w*|phase\w*-in a reduction in)\b (?:\w+ ){0,5}?(?:tax )?rates?\b|\brate reductions?\b", r"\b(?:individual|personal) income tax", NOT_TAXITEM, r"!\b(?:corporat\w* (?:net )?(?:income |franchise )?tax rates?|county income tax|incentiv\w*|sales and use tax rates?)\b"]],
-     "filters": {"Elimination": [r"\beliminat", r"\brepeal", r"\babolish", r"\bphas\w*[- ]out\b", r"\bno (?:state )?income tax\b"],
+     "filters": {"Cuts": [r"\b(?:reduc\w*|cut|cuts|lower\w*|decreas\w*)\b (?:\w+ ){0,5}?(?:tax )?(?:rates?|brackets?|income tax)\b", r"\brate reductions?\b", r"\bflat\b", r"\bsingle (?:income )?tax rate\b",
+                          r"\beliminat", r"\brepeal", r"\babolish", r"\bphas\w*[- ]out\b", r"\bno (?:state )?income tax\b", r"\btax cuts?\b"],
+                 "Increases": [r"\b(?:increas\w*|rais\w*|higher)\b (?:\w+ ){0,4}?(?:personal |individual )?income tax (?:rates?|brackets?)\b", r"\bnew (?:\w+ ){0,3}?(?:tax )?brackets?\b",
+                               r"\bhigher (?:\w+ ){0,3}?rates?\b", r"\brate increases?\b", r"\bfair share\b",
+                               r"\bsurtax", r"\bsurcharge\b", r"\bmillionaire", r"\bhigh[- ]earners?\b", r"\bfair share tax\b"],
+                 "Elimination": [r"\beliminat", r"\brepeal", r"\babolish", r"\bphas\w*[- ]out\b", r"\bno (?:state )?income tax\b"],
                  "Flat tax": [r"\bflat\b", r"\bsingle (?:income )?tax rate\b"]}},
     {"id": "grocerytax", "group": "Taxes", "name": "Sales tax on groceries", "words": ["grocery tax", "food tax", "sales tax on food"],
      # (2026-12-03) State and local sales tax on food bought to eat at home: exempting it, cutting or phasing out its
@@ -1230,7 +1305,7 @@ def lead(text, size=250):
 def body_need(issue, body, long=False):
     """Mentions a "What it does" needs: one when it's short, else two, or the issue's own "body" (more for subjects that
     omnibus and budget bills name in passing again and again: homelessness, school meals). "body": 0 means "What it
-    does" never counts alone (income tax cuts: tax bills describe the rates they leave alone). "short" is what a short
+    does" never counts alone (income tax rates: tax bills describe the rates they leave alone). "short" is what a short
     "What it does" needs (two for school meals, whose one-line summaries name the lunch program in passing)."""
     if issue.get("body") == 0:
         return 0
