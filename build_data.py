@@ -62,6 +62,7 @@ C = importlib.import_module(f"states.{STATE}.convert")
 from states import places as PLACES
 from states import lead_first as LF  # (drop_repeats(): bill_texts())
 from states import referred as REFERRED  # (laws referred to the voters: compute())
+from states import allcaps as ALLCAPS  # (titles in capitals shown in sentence case: caps_fix())
 if STATE not in ("ny", "us", "dc") and PLACES.table(STATE)[0]:  # (New Jersey's own list, bare names, is for its towns.py)
     P.COUNTIES = PLACES.table(STATE)[0]
 
@@ -166,6 +167,35 @@ def light_plausible(path):
     return True
 
 
+# Titles, summaries and "What it does" written in capitals, shown in sentence case (the owner, 2026-12-04;
+# states/allcaps.py): every full session's records in compute(), the light records in load_light(). The fixer learns the
+# state's names from its full sessions' mixed-case text (CAPS_FROM, set by compute()), so it's made once, when first
+# needed.
+CAPS_FROM, _CAPS = {}, []
+
+
+def caps_fix(recs):
+    """recs' text in capitals put in sentence case in place (the originals kept as titleCaps ...); titles changed."""
+    if not any(ALLCAPS.needs_fix(r.get(k)) for r in recs for k in ("title", "summary", "what", "aka")):
+        return 0
+    _caps_ready(recs)
+    return ALLCAPS.fix_records(_CAPS[0], recs)
+
+
+def caps_text(text, r):
+    """A text shown with record r ("What it does") with each paragraph in capitals put in sentence case."""
+    if not ALLCAPS.is_caps(text, 6) and not any(ALLCAPS.is_caps(x) for x in text.split("\n")):
+        return text
+    _caps_ready([r])
+    hints = ALLCAPS.hints_of(r)
+    return "\n".join(_CAPS[0].fix(x, hints) for x in text.split("\n"))
+
+
+def _caps_ready(recs):
+    if not _CAPS:
+        _CAPS.append(ALLCAPS.state_fixer(STATE, P, C, [r for s in sorted(CAPS_FROM) for r in CAPS_FROM[s][0]] or recs))
+
+
 def light_hook():
     """The state's light-history hook (states/<st>/light.py), or None."""
     try:
@@ -213,6 +243,9 @@ def load_light(skip=None):
         # (A state that makes identical bills one record pairs its light history the same way: Virginia's.)
         if hasattr(C, "light_twins"):
             recs = C.light_twins(s, recs)
+        fixed = caps_fix(recs)
+        if fixed:
+            print(f"   light {s}: {fixed} titles in capitals shown in sentence case")
         out[s] = (recs, {n: i for i, r in enumerate(recs) for n in r["nums"]}, d.get("fetched", ""), {})
         if skip is None:
             LIGHT.add(s)
@@ -2296,6 +2329,7 @@ def bill_texts(session, recs):
         stmt = next((t["statement"] for t in ts if t.get("statement")), "")
         # (A paragraph said twice in a row is said once: states/lead_first.py's drop_repeats(), 2026-12-03.)
         stmt = "\n".join(LF.drop_repeats(stmt.split("\n"))) if "\n" in stmt else stmt
+        stmt = caps_text(stmt, r)  # (New York's memos in capitals: states/allcaps.py)
         comm = max((t["committee"] for t in ts if t.get("committee")), key=lambda c: c[1], default=["", "", ""])
         fisc = next((t["fiscal"] for t in ts if t.get("fiscal")), "")
         label = next((t["label"] for t in ts if t.get("label")), "")
@@ -3330,6 +3364,12 @@ def compute(prev=None):
         # Laws the Legislature referred to the voters (states/<st>/ballot_results.json's "referred" entries): at the
         # voters' step, as Colorado's (states/referred.py, 2026-12-03).
         REFERRED.mark(STATE, s, recs)
+    CAPS_FROM.clear()
+    CAPS_FROM.update(loaded)
+    for s in SESSIONS:
+        fixed = caps_fix(loaded[s][0])
+        if fixed:
+            print(f"   {s}: {fixed} titles in capitals shown in sentence case")
     dropped = empty_new(loaded)
     if dropped:
         print(f"   no bills yet in {', '.join(map(str, dropped))}: left out; {max(s for s in SESSIONS if s not in dropped)} stays the main page")
