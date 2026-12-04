@@ -528,4 +528,6 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   approved read "In committee" on the issue pages (H.R. 3168, ordered reported Jul 21, 2026) while their status said
   "Committee voted to approve it". states/us/convert.py now takes the bill out of that committee at the order (the floor
   once no other committee has it; `commFate` "passed"). test/data_check.py FAILs on a bill whose history has an
-  "Ordered to be Reported" line and whose record still says it never left committee.
+  "Ordered to be Reported" line and whose record still says it never left committee. (Its first run caught the fix's
+  own miss: the Senate writes "Committee on Indian Affairs. Ordered to be reported without amendment favorably.", the
+  order mid-line; 37, 6 and 62 bills in the 117th-119th. The converter now finds the order anywhere in the line.)
