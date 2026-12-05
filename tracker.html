@@ -380,7 +380,6 @@ footer p { margin: 0; max-width: 90ch; }
 .keydates ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 13px; }
 .keydates li { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 10px; }
 .keydates time { font-family: var(--body); font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-.keydates .est { color: var(--gold-ink); font-weight: 600; }
 .votes .theirs { font-size: 12.5px; color: var(--ink-2); }
 .votes .vy { color: var(--signed); } .votes .vn { color: var(--veto); } .votes .vo { color: var(--ink-2); }
 .votes .muted { color: var(--ink-2); font-size: 12px; }
@@ -4753,7 +4752,7 @@ function planFor(b, stance = "support") {
     else book.reps(n.leaders || BOTH, A(...n.reps), false, !n.leaders && !!n.gov);  // (urging the governor: sponsors too)
   } else if (b.stage === 4) {
     due = b.due;
-    what = `<p class="when">Next: ${EXEC.the} signs or vetoes it${b.due ? `, by about ${fmtDate(b.due)}` : ""}.</p>`;
+    what = `<p class="when">Next: ${EXEC.the} signs or vetoes it${b.due ? `, ${TERM(`by about ${fmtDate(b.due)}`, dueTip(b.due))}` : ""}.</p>`;
     gov = A("sign it", "veto it") + (b.due ? ` by ${fmtDate(b.due)}` : "");
     execAsks(b, book, opp);
   } else if (b.stage === 5) {
@@ -5919,13 +5918,17 @@ function bothComms(b, R) {
 }
 // The block's first line: "Next: Senate Transportation Committee · Mon, Nov 30", "Next: a vote of the full Senate",
 // "Next: the governor decides · by Jan 13".
+// How the governor's due date is estimated, from the state's dueLabel(): "Governor's decision due (5 days during the
+// session, Sundays excepted; 20 days after it adjourns)" → "5 days during the session, Sundays excepted; 20 days after it
+// adjourns." (It was History's last line until 2026-12-05.)
+const dueTip = (due) => (STATE.dueLabel?.(due) || "").replace(/^.*?decision due \((.*)\)$/, (m, x) => `${x[0].toUpperCase()}${x.slice(1)}.`);
 function nextHead(b, now) {
   if (!now) return DATA.upcoming && b.stage === 0 && b.vers[0] ? `Next: sent to a ${UNI ? "" : `${HOUSE[b.vers[0].p[0]]} `}committee` : "";
   if (now.step === "agree") {
     const fl = nextFloor(b), sure = fl && floorSure(fl) && floorCode(fl) === now.h;
     return now.conf ? "Next: a conference committee writes one version" : `Next: the ${HOUSE[now.h]} votes on the ${HOUSE[now.h === "S" ? LOW : "S"]}'s ${rewriteNew(b, now.h) ? "new text" : "changes"}${sure ? ` · ${fmtMeet(fl.when)}` : ""}`;
   }
-  if (now.step === "gov") return b.stage === 4 ? `Next: ${EXEC.the} decides${b.due ? ` · by about ${fmtDate(b.due)}` : ""}` : "";
+  if (now.step === "gov") return b.stage === 4 ? `Next: ${EXEC.the} decides${b.due ? ` · ${TERM(`by about ${fmtDate(b.due)}`, dueTip(b.due))}` : ""}` : "";
   if (now.step === "floor") {
     const fl = nextFloor(b), sure = fl && floorSure(fl) && floorCode(fl) === now.h;
     return `Next: a vote of the full ${HOUSE[now.h]}${sure ? ` · ${fmtMeet(fl.when)}` : ""}`;
@@ -7311,8 +7314,8 @@ function voicePass(b, h, d) {
 }
 // "History": the bill's main steps and its recorded votes in one dated list. A floor vote that passed goes on the line of
 // the passage it records ("Passed the Senate · 26–11"); other votes (committees, votes that failed) keep a line of their
-// own, worded as in the old Votes list. Your legislators' votes are under the vote. While the bill waits on the governor,
-// the decision's due date is last, in gold.
+// own, worded as in the old Votes list. Your legislators' votes are under the vote. Only what happened:
+// nothing scheduled (a due date, a meeting) and nothing after today (test/wording_check.js).
 function historyBlock(b) {
   const D = b.dates, people = votePeople();
   // [day, words, the house a passage was in, rank]. Within a day, rank orders the lines: introduced (0), committee votes
@@ -7387,9 +7390,11 @@ function historyBlock(b) {
     items.push({ d: v.day, html: `Taken up by the ${esc(meetComm(v))} <span class="tally">· ${videoLink(v.url, v.audio ? "Audio" : "Video")}</span>`, rank: 1, seq: 900, video: true, only: true });
   }
   items.sort((x, y) => x.d.localeCompare(y.d) || x.rank - y.rank || x.seq - y.seq);
-  if (DATA.current && b.stage === 4 && b.due) items.push({ d: b.due, html: esc(STATE.dueLabel(b.due)), est: true });
+  // (Only what happened: the governor's due date was a last line here, in gold, and the fold counted it as a step: NY's
+  // A563A, sent Dec 4, read "9 steps, last Dec 16, 2026" on Dec 5, as did every bill on a desk. It's in the Next block's
+  // head, "the governor decides · by about Dec 16", its estimate on the date: dueTip(). 2026-12-05.)
   return `<div class="keydates votes history"><h4>History</h4><ol>${items.map((x) =>
-    `<li${x.only ? " data-v" : ""}><time>${fmtDate(x.d)}</time><span${x.est ? ' class="est"' : ""}>${x.html}</span></li>`).join("")}</ol></div>`;
+    `<li${x.only ? " data-v" : ""}><time>${fmtDate(x.d)}</time><span>${x.html}</span></li>`).join("")}</ol></div>`;
 }
 
 const earlierSessions = (b) => new Set(b.earlier.map((e) => e[0])).size;

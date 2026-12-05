@@ -90,7 +90,7 @@ def wording(state, loaded):
             k = lambda i: [x for x in (kd[i] or "").split(";") if x] if i < len(kd) and kd[i] else []
             last = lambda i: day(k(i)[-1]) if k(i) else None
             bills.append({"n": r["nums"], "stage": r["stage"],
-                          "dates": {"floor": last(1), "died": last(4), "passSAll": [day(x) for x in k(2)], "passAAll": [day(x) for x in k(3)],
+                          "dates": {"intro": day(kd[0]), "floor": last(1), "died": last(4), "passSAll": [day(x) for x in k(2)], "passAAll": [day(x) for x in k(3)],
                                     "deliv": last(5), "signed": last(6), "vetoed": last(7)},
                           "vers": [{"p": v["p"], "actions": [[day(a[0]), a[1]] for a in v["actions"]]} for v in r["vers"]],
                           "votes": [[v[0], v[1], v[2], day(v[3]), v[4], v[5], v[7] if len(v) > 7 else ""] for v in r.get("votes") or []],
