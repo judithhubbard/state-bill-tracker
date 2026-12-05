@@ -3360,6 +3360,18 @@ def _restore(delta):
             v.update(d)
 
 
+def one_committee(r):
+    """The committee a bill in committee waits in, for its status words ("In the Health Committee"); none ("In
+    committee") when its versions wait in different committees (2026-12-05, the owner: NY S10685 in the Senate's Rules
+    Committee and A11669 in the Assembly's Education Committee read "In the Rules Committee" over "Referred to the
+    Education Committee"). Its committees are on the bill's road picture."""
+    if r.get("stage") != 0 or not r.get("comm"):
+        return r.get("comm")
+    names = {re.sub(r"^(?:senate|house|assembly)\s+|\s+committee$", "", v["committee"].strip().lower())
+             for v in r.get("vers") or [] if v.get("committee") and re.search("committee", v.get("statusDesc") or "", re.I)}
+    return None if len(names) > 1 else r["comm"]
+
+
 def load_session_kept(s, code_key):
     """C.load_session(s), from the cache when s is a finished session whose files are unchanged."""
     global _READS
@@ -3419,6 +3431,8 @@ def compute(prev=None):
         for r in recs:
             if not (r.get("title") or "").strip():
                 r["title"] = "(No title in the Legislature's records yet)"  # OH SB 342 of 2023: introduced, never titled
+        for r in recs:
+            r["comm"] = one_committee(r)
         if P.COUNTIES and STATE != "ny":
             PLACES.fill(STATE, recs)
         # Laws the Legislature referred to the voters (states/<st>/ballot_results.json's "referred" entries): at the
