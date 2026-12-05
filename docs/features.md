@@ -242,6 +242,18 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   leads the row as "Would ...", with "Official title: ..." under it. An opened bill is the person's own card
   (`mine: true`: their side, lists and log). Older bills' facts are one file per state (issues/<id>/light/<st>.json)
   when an issue's are over 300 KB (`LIGHT_SPLIT`; `#idata`'s data-light).
+- **Related issues (2026-12-05, the owner).** A quiet line under an issue's description, "Related: Data privacy ·
+  Children online and social media · Data centers", plain links to the other issues' pages (issues_site.py's
+  `related_line()`), from a hand-made list in issues.py (`RELATED`: a few each, closest first; subjects that share bills
+  or readers, never a pairing that reads as taking a side; issues without a clear neighbour have none). No new files.
+- **AI: algorithms and automated decisions (2026-12-05, the owner).** Artificial intelligence also takes bills that
+  themselves say "algorithm"/"algorithmic", "automated (employment) decision(-making) tool/system/technology", "machine
+  learning", "facial recognition" or "large language model" (rent-setting and pricing algorithms, algorithmic feeds,
+  clinical and insurance algorithms, hiring tools, facial recognition by police and stores), with the filters
+  "Algorithms and automated decisions" and "Facial recognition". Not bills only near the subject (surveillance pricing
+  that never names an algorithm stays on Data privacy), license plate readers' definition, encryption, hashing or
+  distributed ledgers, nor privacy acts' "profiling in furtherance of automated decisions" boilerplate. The check is in
+  notes/issues-check.md.
 - **Issue pages' bills open in place (2026-12-04, the owner: as on Your bills; no row leaves the site).** Each row's
   number is a button (issues_site.py's `num_button()`, the whole row its target). A bill from a session on this site
   opens the state's own panel below the row, drawn by the state's page in a frame: embed.js's `Opener` (one frame per
