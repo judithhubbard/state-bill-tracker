@@ -144,6 +144,8 @@ Each item says what's left, who it waits on, and when to look again. Detail live
      Arizona documents index from the service (plan step 4; step 5 bills/votes later, compared bill for bill).
    - Congress "different versions": 10 differ bills had no level locally (texts download only on GitHub) — confirm
      after the next us download that data_check us has no "no level" FAILs.
+   - Bug seen 2026-12-06: NY A563A's History reads "9 steps, last Dec 16, 2026" — a future date (the governor's
+     deadline counted as a step?). Find and fix; add a check (no history step after today).
    - Maine contacts: 5 senators' home/cell numbers removed by the Legislature; accept with contacts_accept=me or
      wait for the 7-day auto-accept (from 2026-12-03). District 29 empty in the new email list.
    - Arizona: the service shows Rep. Stephanie Stahl Hamilton's seat (House 21) vacant since 2026-11-28; confirm and
