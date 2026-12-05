@@ -35,6 +35,11 @@ const OneList = (() => {
       return { S, WR, F };
     })());
   }
+  function extUrl(R, s, num, session) {
+    const pre = String(num).match(/^([A-Z]+)\d{1,5}[A-Z]?$/)?.[1];
+    if (!pre || !R?.S?.billUrl || !Object.keys(s.bills).some((k) => k.match(/^[A-Z]+/)?.[0] === pre)) return "";
+    try { return R.S.billUrl(num, +session) || ""; } catch (e) { return ""; }
+  }
   const sessionText = (R, session) => { try { return R?.S?.sessionLabel ? R.S.sessionLabel(+session) : String(session); } catch (e) { return String(session); } };
   // Each bill with what its row shows: {key, id, found, gone (its session isn't on the site any more), full, title, stage,
   // label, last, action, group, date (its deadline, for sorting), due (the deadline as words), out (it can't move this
@@ -49,7 +54,9 @@ const OneList = (() => {
     if (named && !ix) return { ...x, found: false, gone: true, group: "done", full: x.num, title: "" };
     const s = await statusOf(b.st, b.session, x.num);
     const lead = s ? (s.bills[x.num] ? x.num : s.alias?.[x.num]) : null, r = lead && s.bills[lead];
-    if (!r) return { ...x, found: false, gone: !s, group: "done", full: x.num, title: "", href: `/${b.st}/` };
+    // (Not in the session's bills: renumbered, withdrawn or mistyped. When the number has the shape of the session's
+    // numbers, the row links the legislature's own page for it: ext.)
+    if (!r) return { ...x, found: false, gone: !s, group: "done", full: x.num, title: "", href: `/${b.st}/`, ext: s ? extUrl(R, s, x.num, b.session) : "" };
     const { full, title, stage, last, action, comm, kind, deliv, meets, flags, later, label, news, other, into } = rowOf(r);
     const page = `/${b.st}/${s.page && s.page !== "./" ? s.page : ""}`, up = !!(ix?.f?.u ?? +b.session > THIS_YEAR);
     // (The status words and the day of the latest news, as the state's page has them: the build wrote them.)
@@ -102,7 +109,7 @@ const OneList = (() => {
     return out;
   }
   // ---- Kept in this browser, to show the rows at once next time ----
-  const FIELDS = ["key", "st", "session", "num", "found", "gone", "full", "title", "stage", "label", "last", "action", "group", "date", "due", "out", "later", "sessionLabel", "old", "upcoming", "href", "page", "yearGroup", "news", "other", "lapsed", "via"];
+  const FIELDS = ["key", "st", "session", "num", "found", "gone", "full", "title", "stage", "label", "last", "action", "group", "date", "due", "out", "later", "sessionLabel", "old", "upcoming", "href", "ext", "page", "yearGroup", "news", "other", "lapsed", "via"];
   function keep(list) {
     try {
       const o = JSON.parse(localStorage.getItem(CACHE) || "{}");
