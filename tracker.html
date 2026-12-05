@@ -1209,6 +1209,24 @@ ul.impact { margin: 0; padding-left: 20px; display: grid; gap: 8px; max-width: 7
 .road .rp.mid.two { height: auto; min-height: 28px; padding: 4px 8px; white-space: normal; line-height: 1.15; text-align: center; }
 .road.rw.agree { grid-template-columns: auto 116px 14px 80px 26px 112px 14px 94px; }
 .next .rwnote { margin: 4px 0 10px; line-height: 1.45; }
+/* Passed both houses in different versions, the waiting house's turn (roadPic()'s asym, 2026-12-05): its lane is taller,
+   for its two-line step, and the other lane's curve meets that step. */
+.road.asym { grid-template-rows: 38px 28px; grid-template-columns: auto 116px 14px 80px 26px 140px 14px 94px; }
+.road.asym.low { grid-template-rows: 28px 38px; }
+.road.asym .rj { height: 74px; }
+.road .rp.two:not(.mid) { height: auto; min-height: 28px; padding: 3px 8px; white-space: normal; line-height: 1.12; text-align: center; }
+.road .rp.mid small { display: block; font-size: 11px; font-weight: 500; margin-top: 1px; }
+.road .rp.mid.two { flex-direction: column; }
+/* "What the Senate changed" under the road (differNote()). */
+.next .dfnote { margin: 6px 0 12px; font-size: 14px; line-height: 1.45; }
+.next .dfnote p { margin: 0 0 4px; }
+.next .dfnote .dfh b { font-weight: 600; }
+.next .dfnote .dfh { color: var(--ink-2); }
+.next .dfnote .dfh b { color: var(--ink); }
+.next .dfnote .dfl { display: grid; grid-template-columns: 76px 1fr; column-gap: 8px; }
+.next .dfnote .dfk { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); padding-top: 2px; }
+.next .dfnote ul { margin: 2px 0 4px; padding-left: 18px; }
+.next .dfnote .dfsrc { font-size: 12.5px; color: var(--ink-2); }
 @media (max-width: 560px) {
   .road.rw.agree { grid-template-columns: auto 74px 2px 46px 8px 76px 2px 58px; }
   .road.rw .rp { padding: 0 2px; }
@@ -1217,6 +1235,14 @@ ul.impact { margin: 0; padding-left: 20px; display: grid; gap: 8px; max-width: 7
   .road.one { grid-template-columns: auto 82px 6px 54px 6px 70px; grid-template-rows: 26px; }
   /* ("Final version" since 2026-11-29: narrower lanes, so the road fits a 375px phone with the panel's indent.) */
   .road.agree { grid-template-columns: auto 68px 3px 46px 6px 80px 3px 54px; }
+  .road.asym { grid-template-rows: 36px 26px; grid-template-columns: auto 68px 2px 44px 8px 74px 2px 52px; }
+  .road.asym .rp { font-size: 10px; padding: 0 2px; }
+  .next .dfnote .dfl { display: block; }
+  .next .dfnote .dfk { display: block; padding: 0; }
+  .road.asym.low { grid-template-rows: 26px 36px; }
+  .road.asym .rj { height: 70px; }
+  .road .rp.two:not(.mid) { padding: 2px 3px; font-size: 10px; line-height: 1.1; }
+  .road .rp.mid small { font-size: 9.5px; }
   .road.agree .rp { font-size: 10.5px; }
   .road .rp { height: 26px; font-size: 11.5px; }
   .road .rh { font-size: 9.5px; letter-spacing: .05em; padding-right: 6px; }
@@ -2699,7 +2725,7 @@ function statusParts(b) {
     if (g) small = `Approved by committee ${fmtDate(g.ok[0])}; missed a deadline ${fmtDate(g.back[0])}`;
   } else if (b.stage === 2 && b.differ && !f.ended) {
     const first = b.differ === "S" ? LOW : "S";
-    small = `${HOUSE[first]} ${fmtDate(first === "S" ? D.passS : D.passA)} · ${HOUSE[b.differ]}'s ${b.rewrite && b.rewrite.h === b.differ ? "new text" : "changes"} ${fmtDate(b.differ === "S" ? D.passS : D.passA)}`;
+    small = `${HOUSE[first]} ${fmtDate(first === "S" ? D.passS : D.passA)} · ${differWords(b)} ${fmtDate(b.differ === "S" ? D.passS : D.passA)}`;
   } else if (b.stage === 2 && b.passedIn && !f.ended) {
     small = fmtDate(b.passedIn === "Senate" ? D.passS : D.passA);
   } else if (b.stage === 3 && f.voted) {
@@ -4606,8 +4632,12 @@ function planFor(b, stance = "support") {
     what = `<p class="when">${ended ? ended.when : stopped || `Next: ${b.conf ? "a conference committee of both houses writes one version, and both vote on it." : `the ${HOUSE[first]} votes on the ${HOUSE[b.differ]}'s ${fresh ? "new text" : "changes"}.`}`}</p>${stalled ? `<p>${stalled}</p>` : ""}`;
     const fl = live && nextFloor(b), flC = fl && floorCode(fl), onFloor = !!fl && hs.includes(flC);
     const their = agreeWhat(b, first);
+    // (How different the versions are, b.dh, 2026-12-05, the owner: a rewrite, or parts the first house never voted on,
+    // is the first house's to accept or reject; small changes keep the routine ask.)
+    const big = !b.conf && !ended && !stopped && b.dh && b.dh.lv !== "small", adds = big && differAdds(b);
+    if (big) what += `<p class="when">${adds ? `The ${HOUSE[b.differ]}'s version adds ${esc(adds)}, which the ${HOUSE[first]} has never voted on.` : b.dh.lv === "rewrote" ? `The ${HOUSE[b.differ]} rewrote it: the ${HOUSE[first]} has never voted on its version.` : `The ${HOUSE[b.differ]} made substantial changes the ${HOUSE[first]} has never voted on.`}</p>`;
     if (!(onFloor && floorSure(fl))) hs.forEach((h) => floorLeader(h, fresh ? A("bring it to a vote", "keep it from coming to a vote") : A(`bring ${their} to a vote`, `keep ${their} from coming to a vote`)));
-    book.reps(hs, L(A(`vote yes on ${their}`, `vote no on ${their}`)), onFloor);
+    book.reps(hs, L(big ? A(`accept ${their}`, `reject ${their}`) : A(`vote yes on ${their}`, `vote no on ${their}`)), onFloor);
     if (!live && !continuedTo(b)) b.vers.forEach(again);
   } else if (b.stage === 2) {
     const other = b.passedIn === HOUSE.S ? LOW : "S";
@@ -4785,6 +4815,33 @@ function floorAsk(fl, on) {
 // on the first house's own further changes, nor in conference). agreeWhat(b, h): what house h votes on ("the Senate's new
 // text", "the conference version", "the House's version").
 const rewriteNew = (b, h) => !!(b.rewrite && b.stage === 2 && b.differ === b.rewrite.h && h !== b.rewrite.h && !b.conf);
+// How different the two houses' versions are (b.dh, 2026-12-05, the owner), in the row's line: "Senate rewrote it",
+// "Senate's small changes", "Senate's substantial changes"; "Senate's changes" (or "new text") where it isn't known.
+const differWords = (b) => {
+  const H = HOUSE[b.differ], lv = b.dh?.lv;
+  return lv === "rewrote" ? `${H} rewrote it` : lv ? `${H}'s ${lv} changes` : `${H}'s ${b.rewrite && b.rewrite.h === b.differ ? "new text" : "changes"}`;
+};
+// The parts the other house added that the waiting house has never voted on, as a phrase: "the Truckee Meadows public lands
+// management and conservation title and 8 other parts" -> "Truckee Meadows public lands management and conservation and 8
+// other parts"; "" where none are known.
+const differAdds = (b) => {
+  const a = b.dh?.add || [], n = a.length + (b.dh?.more?.[0] || 0);
+  return a.length ? `${a[0]}${n > 1 ? ` and ${n - 1} other part${n > 2 ? "s" : ""}` : ""}` : "";
+};
+// "What the Senate changed" under the road while the houses differ: the parts it added and dropped (Congress, from the two
+// texts: states/us/differ.py), or its amendments' own lines (a state whose texts are read: states/differ_level.py).
+function differNote(b) {
+  const d = b.dh;
+  if (!(b.stage === 2 && b.differ && d && (d.add.length || d.drop.length || d.lines.length))) return "";
+  const H = HOUSE[b.differ], first = HOUSE[b.differ === "S" ? LOW : "S"];
+  // (The five biggest parts each way; the rest counted.)
+  const list = (xs, more) => { const n = xs.length + (more || 0), top = xs.slice(0, 5); return `${top.map(esc).join("; ")}${n > top.length ? `; and ${n - top.length} more` : ""}`; };
+  const rows = d.add.length || d.drop.length
+    ? `${d.add.length ? `<p class="dfl"><span class="dfk">Added</span><span>${list(d.add, d.more[0])}</span></p>` : ""}${d.drop.length ? `<p class="dfl"><span class="dfk">Dropped</span><span>${list(d.drop, d.more[1])}</span></p>` : ""}`
+    : `<ul>${d.lines.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
+  const lv = d.lv === "rewrote" ? "rewritten" : `${d.lv} changes`;
+  return `<div class="dfnote"><p class="dfh"><b>What the ${esc(H)} changed</b> · ${lv}</p>${rows}<p class="dfsrc">${d.add.length || d.drop.length ? `From the ${esc(first)}'s and the ${esc(H)}'s texts, by their section headings.` : "From the texts of each version."}</p></div>`;
+}
 const agreeWhat = (b, h) => (b.conf ? "the conference version" : rewriteNew(b, h) ? `the ${HOUSE[b.rewrite.h]}'s new text` : `the ${HOUSE[h === "S" ? LOW : "S"]}'s version`);
 // When the first house passed it, as "April" (or "April 2025" in another year than the rewrite).
 const rewriteWhen = (b) => {
@@ -4875,7 +4932,24 @@ function roadPic(b, dead = false) {
     : D.deliv ? `Sent to ${EXEC.the} ${fmtDate(D.deliv)}` : "";
   const govLabel = R.gov === "veto" ? "Vetoed" : R.final;
   const rows = R.lanes.length;
-  if (rows === 2) {
+  // Passed both houses in different versions, the waiting house's turn (2026-12-05, the owner: "if the house has to vote
+  // next there is asymmetry"): its vote on the other's version is a step in its own lane, after its floor, and the other
+  // house's floor ("changed it", under its name) curves into it; then the governor in the same lane. Its lane is a little
+  // taller, for the step's two lines (the curve's ends: y 19 and 60 of 74 when it's the top lane).
+  const asym = rows === 2 && R.now?.step === "agree" && !R.now.conf && (R.agree === "now" || R.agree === "stop");
+  if (asym) {
+    const wi = R.lanes.findIndex((l) => l.h === R.now.h), row = wi + 1, changer = R.now.h === "S" ? LOW : "S";
+    const yW = wi === 0 ? 19 : 55, yO = wi === 0 ? 60 : 14;
+    out.push(`<svg class="rj" style="grid-area:1/5/3/6" viewBox="0 0 26 74" preserveAspectRatio="none" aria-hidden="true"><path class="on" d="M0 ${yW}L26 ${yW}"/><path class="on" d="M0 ${yO}C13 ${yO} 13 ${yW} 26 ${yW}"/></svg>`);
+    const label = rw && rw.h === changer ? "Vote on the new text" : `Vote on the ${short(changer)}'s version`;
+    const tip = rw && rw.h === changer ? `The ${HOUSE[rw.h]} replaced its text ${fmtDate(rw.day)}; the ${HOUSE[R.now.h]} votes on the new text next`
+      : `The ${HOUSE[changer]} changed it ${fmtDate(changer === "S" ? D.passS : D.passA)}; the ${HOUSE[R.now.h]} votes on its version next: if it agrees, the bill goes to ${EXEC.the}`;
+    out.push(pill(R.agree, label, tip, `${row}/6`, " two"), `<span class="rl" style="grid-area:${row}/7"></span>`, pill(R.gov, govLabel, govTip, `${row}/8`));
+    // (Under the changing house's name: what it did, as the row says: "changed it", "rewrote it".)
+    const cap = b.dh?.lv === "rewrote" ? "rewrote it" : b.dh?.lv === "small" ? "small changes" : "changed it";
+    const ci = out.findIndex((x) => x.startsWith(`<span class="rh`) && x.includes(`grid-area:${3 - row}/1`));
+    if (ci >= 0 && !rw) out[ci] = out[ci].replace('class="rh"', 'class="rh cap"').replace("</span>", `<small>${cap}</small></span>`);
+  } else if (rows === 2) {
     const on = (l) => l.floor === "done";
     out.push(`<svg class="rj" style="grid-area:1/5/3/6" viewBox="0 0 26 64" preserveAspectRatio="none" aria-hidden="true"><path class="${on(R.lanes[0]) ? "on" : ""}" d="M0 14C13 14 13 32 26 32"/><path class="${on(R.lanes[1]) ? "on" : ""}" d="M0 50C13 50 13 32 26 32"/></svg>`);
     if (R.agree) {
@@ -4891,15 +4965,18 @@ function roadPic(b, dead = false) {
           : h !== rw.h ? `The ${HOUSE[rw.h]} replaced its text ${fmtDate(rw.day)}; the ${HOUSE[h]} votes on the new text next`
           : `The ${HOUSE[changer]} changed the ${HOUSE[h]}'s new text; the ${HOUSE[h]} has to agree to the changes`;
       }
-      out.push(pill(R.agree, label, tip, "1/6/3/7", ` mid${rw && !R.now?.conf ? " two" : ""}`), `<span class="rl mid${R.agree === "done" ? " on" : ""}" style="grid-area:1/7/3/8"></span>`);
+      if (R.now?.conf) label = "Conference committee";
+      out.push(pill(R.agree, label, tip, "1/6/3/7", ` mid${rw || R.now?.conf ? " two" : ""}`).replace(/<\/span>$/, R.now?.conf ? "<small>then both houses vote on its version</small></span>" : "</span>"), `<span class="rl mid${R.agree === "done" ? " on" : ""}" style="grid-area:1/7/3/8"></span>`);
     }
     out.push(pill(R.gov === "veto" ? "veto" : R.gov, govLabel, govTip, R.agree ? "1/8/3/9" : "1/6/3/7", " mid"));
   } else {
     out.push(`<span class="rl${R.lanes[0].floor === "done" ? " on" : ""}" style="grid-area:1/5"></span>`, pill(R.gov === "veto" ? "veto" : R.gov, govLabel, govTip, "1/6"));
   }
   const said = R.lanes.map((l) => `${HOUSE[l.h]}: ${l.floor === "done" ? "passed" : l.comm === "now" ? "in committee now" : l.floor === "now" ? "waiting for a floor vote" : l.comm === "stop" || l.floor === "stop" ? "stopped here" : "not yet"}`).join("; ");
-  const agreeSaid = !R.agree ? "" : rw ? `; ${R.agree === "done" ? "the houses agreed on the new text" : "a vote on the new text: next"}` : "; final version: next";
-  return `<div class="road${rows === 1 ? " one" : ""}${R.agree ? " agree" : ""}${rw ? " rw" : ""}${b.stage === 5 ? " law" : ""}" role="img" aria-label="${esc(`${rw ? `${HOUSE[rw.h === "S" ? LOW : "S"]}: passed an earlier text; ${HOUSE[rw.h]}: passed its new text` : said}${agreeSaid}; ${R.final}: ${R.gov === "done" ? "done" : R.gov === "veto" ? "vetoed" : R.gov === "now" ? "next" : "not yet"}.`)}">${out.join("")}</div>${rewriteNote(b)}`;
+  const agreeSaid = !R.agree ? "" : asym ? `; ${HOUSE[R.now.h]}: a vote on the ${HOUSE[R.now.h === "S" ? LOW : "S"]}'s ${rw ? "new text" : "version"}, next`
+    : R.now?.conf ? "; a conference committee, then both houses vote on its version: next"
+    : rw ? `; ${R.agree === "done" ? "the houses agreed on the new text" : "a vote on the new text: next"}` : "; final version: next";
+  return `<div class="road${rows === 1 ? " one" : ""}${R.agree ? " agree" : ""}${asym ? ` asym${R.lanes[0].h === R.now.h ? "" : " low"}` : ""}${rw ? " rw" : ""}${b.stage === 5 ? " law" : ""}" role="img" aria-label="${esc(`${rw ? `${HOUSE[rw.h === "S" ? LOW : "S"]}: passed an earlier text; ${HOUSE[rw.h]}: passed its new text` : said}${agreeSaid}; ${R.final}: ${R.gov === "done" ? "done" : R.gov === "veto" ? "vetoed" : R.gov === "now" ? "next" : "not yet"}.`)}">${out.join("")}</div>${rewriteNote(b)}`;
 }
 // The share of past sessions' bills that got through the step the bill is on (build_data.py's insights.steps, and the
 // odds for the governor), as a sentence; "" when too few bills went through it to say.
@@ -5770,7 +5847,7 @@ function nextSteps(b, bare = false) {
   if (!plan) {
     const lap = lapsedAmend(b), ph = partHead(b);
     const om = omniStuckLine(b);
-    return `<div class="next nx done">${roadPic(b, (!DATA.current && b.stage <= 2) || !!lap)}${lap ? `<div class="nxb"><p class="t">${esc(lap)}</p></div>` : ph || om ? `<div class="nxb">${ph}${om}</div>` : ""}</div>`;
+    return `<div class="next nx done">${roadPic(b, (!DATA.current && b.stage <= 2) || !!lap)}${bare ? "" : differNote(b)}${lap ? `<div class="nxb"><p class="t">${esc(lap)}</p></div>` : ph || om ? `<div class="nxb">${ph}${om}</div>` : ""}</div>`;
   }
   plan.book.ifSupport = !side;
   // (Its contents in an omnibus bill still moving, plan.via: its own road stopped; where it went, then that bill's step.)
@@ -5836,7 +5913,7 @@ function nextSteps(b, bare = false) {
     what += omniStuckLine(b);
     if (bare) return `<div class="next nx done">${roadPic(b, b.stage <= 2)}${head || what ? `<div class="nxb">${head}${what}</div>` : ""}</div>`;
     const thxSide = !tl && thankRows(b, "support", []).concat(thankRows(b, "oppose", [])).length;
-    return `<div class="next nx done">${roadPic(b, b.stage <= 2)}<div class="nxb">${head}${what}${tl ? "" : contacts}</div>${tl || thxSide ? sideLine(b, side, sug) + tl + billActs(b) : ""}</div>`;
+    return `<div class="next nx done">${roadPic(b, b.stage <= 2)}${differNote(b)}<div class="nxb">${head}${what}${tl ? "" : contacts}</div>${tl || thxSide ? sideLine(b, side, sug) + tl + billActs(b) : ""}</div>`;
   }
   // Inside the gold rule: the step (bold), its context in grey. Then "Your side" once, and one row per person to write to,
   // each with "Draft ›" (taList(): 2026-11-25, the owner's layout B); where nobody can be written to, the asks as lines.
@@ -5844,7 +5921,7 @@ function nextSteps(b, bare = false) {
   { const t = hearingTerm(what); HEARING_SAID.set(b.idx, t !== what); what = t; }
   const tl = taList(b, side), wrote = taWrote(b);
   if (bare) return `<div class="next nx">${roadPic(b, !!plan.via)}<div class="nxb">${viaHead}${head ? `<p class="t">${head}</p>` : ""}${what}</div></div>`;  // (the row above gives the odds)
-  return `<div class="next nx">${roadPic(b, !!plan.via)}<div class="nxb">${viaHead}${head ? `<p class="t">${head}</p>` : ""}${what}${plan.noOdds && !why.length ? "" : odds}${plan.ahead || ""}${tl ? "" : lines.join("")}${wrote ? `<p class="ta-wrote">${esc(wrote)}</p>` : ""}</div>${tl ? sideLine(b, side, sug) : ""}${tl}${tl ? billActs(b) : contacts}</div>`;
+  return `<div class="next nx">${roadPic(b, !!plan.via)}${differNote(b)}<div class="nxb">${viaHead}${head ? `<p class="t">${head}</p>` : ""}${what}${plan.noOdds && !why.length ? "" : odds}${plan.ahead || ""}${tl ? "" : lines.join("")}${wrote ? `<p class="ta-wrote">${esc(wrote)}</p>` : ""}</div>${tl ? sideLine(b, side, sug) : ""}${tl}${tl ? billActs(b) : contacts}</div>`;
 }
 // A bill whose contents became law inside a larger bill (b.partOf): "Became law as part of HF1830 · Chapter 62 · May 24,
 // 2023", the law's title under it.
@@ -10815,7 +10892,7 @@ function decode(raw) {
   // (On the public site, the bills whose titles and histories came in the list part; the rest come next.)
   const rowsIn = raw.rowsIn ? new Set(raw.rowsIn) : null;
   raw.bills = rows.map((r, i) => {
-    let [title, summary, laws, comms, topics, flags, stage, passedIn, chapter, veto, comm, last, cosp, act, lawCode, program, law, vers, intro, hist, kd, parties, votes, agenda, places, mainTopic, similar, memo, vetoNote, partOf, news, rewrite, into, videos] = r;
+    let [title, summary, laws, comms, topics, flags, stage, passedIn, chapter, veto, comm, last, cosp, act, lawCode, program, law, vers, intro, hist, kd, parties, votes, agenda, places, mainTopic, similar, memo, vetoNote, partOf, news, rewrite, into, videos, differHow] = r;
     summary = decodeSummary(summary, title);
     const dates = Object.fromEntries(KEY_DATES.map((k, i) => [k, kd[i] ? day(kd[i].split(";").pop()) : null]));
     // Every date each house passed it (a bill sent back in year two may pass twice).
@@ -10865,6 +10942,10 @@ function decode(raw) {
       // Its text replaced by the second house (Congress's "vehicle" bills, states/us/convert.py's rewrite_of()): {h, the
       // house; day; was, the earlier version in a few words}.
       rewrite: Array.isArray(rewrite) ? { h: rewrite[0], day: day(rewrite[1]), was: rewrite[2] || "" } : null,
+      // Passed both houses in different versions, how different (build_data.py's differ_how(), 2026-12-05): {lv: "small",
+      // "substantial" or "rewrote"; add, drop: the parts the other house added and dropped (Congress, from the two
+      // texts); more: [added, dropped] left unnamed; lines: the amendments' own lines (a state whose texts are read)}.
+      dh: Array.isArray(differHow) ? { lv: ["", "small", "substantial", "rewrote"][differHow[0]] || "", add: differHow[1] || [], drop: differHow[2] || [], more: differHow[3] || [0, 0], lines: differHow[4] || [] } : null,
       memo: memo || "",
       vetoNote: decodeVeto(vetoNote),
       // Its contents became law inside a larger bill: [that law's number, its chapter, the day] (build_data.py's part_of()).

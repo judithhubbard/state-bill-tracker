@@ -939,6 +939,20 @@ def rewrite_of(b, origin):
     return yes, desc, why
 
 
+def differ_how(congress, b, differ, origin, rewrite):
+    """states/us/differ.py's comparison of the two houses' versions, for a bill passed in different versions, or None."""
+    if not differ:
+        return None
+    from states.us import differ as DF
+    how = DF.of_bill(congress, b, differ, origin)
+    if how is None:
+        return None
+    how = {k: v for k, v in how.items() if k != "keep"}
+    if rewrite and rewrite[0] == differ:
+        how["lv"] = "rewrote"
+    return how
+
+
 def earlier_words(b, summ, old_short):
     """The earlier version in a few plain words: its short title and what its CRS summary's first sentence says it does
     ("the Survivor Justice Tax Prevention Act, which excludes from gross income certain damages ..."), else its title."""
@@ -1467,6 +1481,9 @@ def record(congress, p, b):
                   "statusDesc": desc, "committee": comm_now, "link": url,
                   "actions": [[s[0], s[2]] for s in steps]}],
         "differ": differ, "conf": in_conf, "rewrite": rewrite,
+        # How different the two houses' versions are (states/us/differ.py, 2026-12-05): from the two texts, once fetch.py
+        # has read them; a bill whose text the second house replaced (rewrite) "rewrote" whatever the words say.
+        "differHow": differ_how(congress, b, differ, origin, rewrite),
         "_sponsor": sp_id, "_official": official, "_into": into, "_ident": identical(congress, b),
     }
     if law_kind == "Private" and not narrow:

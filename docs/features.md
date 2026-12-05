@@ -50,6 +50,26 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   Its sponsors (2026-12-01, the owner): the party count and badge count only the new text's versions (build_data.py's
   `current_vers()`, tracker.html's `nowVers()`); "Who sponsors it" labels each version "(the Senate's new text)" / "(the
   House's original text)", new text first (H.R. 2347's co-sponsors Moore and Meeks backed the small tax bill, not the package).
+- **How different the two houses' versions are (2026-12-05, the owner; Congress first, then the states):** a bill passed
+  in different versions (`differ`) carries `differHow` ({lv: "small" | "substantial" | "rewrote", add, drop, more, lines};
+  build_data.py's `differ_how()`, row column 34 in the list part, tracker.html's `b.dh`). Congress compares the two texts
+  (states/us/differ.py: the waiting house's engrossed text against the other's engrossed amendment, from GovInfo, read by
+  fetch.py's `differ_texts()`; section by section, parts added and dropped named by their headings, the biggest first;
+  H.R. 2317 of the 119th: "substantial", added the Truckee Meadows title, the Federal Land Commission, Washington County,
+  Utah, water infrastructure, the Clark County and North Las Vegas conveyances ...; dropped Greenlink West, Incline Village
+  fire protection, northern Nevada flood protection, the Sparks conveyances). States (states/differ_level.py, applied in
+  build_data.py's `compute()` and data_check): New York, California, Texas, Washington and New Jersey from their version
+  records (the amendments made between the two passages: one "largely rewritten" is "rewrote", under a tenth of the words
+  and no section added or dropped "small"), with those amendments' lines; elsewhere "rewrote" when the history between
+  the passages names "an amendment in the nature of a substitute", "strike everything" or a substitute; otherwise no
+  level. The page: the row's line "House Sep 14 · Senate's substantial changes Dec 3" ("Senate rewrote it", "Senate's
+  small changes"; `differWords()`); "What the Senate changed" under the road with Added / Dropped (`differNote()`); for a
+  rewrite or substantial changes, "The Senate's version adds X and 8 other parts, which the House has never voted on." and
+  the members asked to accept or reject it (small changes keep the routine "vote yes on the Senate's version"); the road
+  (`roadPic()`'s `asym`): the waiting house's lane goes on to its own "Vote on the Senate's version" step (now, gold) and
+  the governor, the other lane's floor curves into it, its name captioned "changed it" / "rewrote it" / "small changes";
+  in conference the middle step is "Conference committee, then both houses vote on its version". data_check FAILs on a
+  Congress differ bill with no level and LOOKs at each state's levels.
 - **National issues (built 2026-11-15):** the same subjects across states, seventy-one of them: data centers, PFAS, AI, children
   online, phones in schools, housing supply, minimum wage, right to repair, sports betting, prescription drug costs (the
   first ten, chosen in notes/issues-draft.md with the owner's answers), and abortion, firearms, school vouchers and

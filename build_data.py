@@ -3360,6 +3360,16 @@ def _restore(delta):
             v.update(d)
 
 
+def differ_how(r):
+    """Row column 34: [level 1 small, 2 substantial, 3 rewrote, [added], [dropped], [more added, more dropped], [lines]],
+    or 0 (states/differ_level.py's and states/us/differ.py's r["differHow"])."""
+    h = r.get("differHow") if r.get("differ") else None
+    if not h or h.get("lv") not in ("small", "substantial", "rewrote"):
+        return 0
+    return [["small", "substantial", "rewrote"].index(h["lv"]) + 1, h.get("add") or [], h.get("drop") or [],
+            h.get("more") or [0, 0], h.get("lines") or []]
+
+
 def load_session_kept(s, code_key):
     """C.load_session(s), from the cache when s is a finished session whose files are unchanged."""
     global _READS
@@ -3421,6 +3431,11 @@ def compute(prev=None):
                 r["title"] = "(No title in the Legislature's records yet)"  # OH SB 342 of 2023: introduced, never titled
         if P.COUNTIES and STATE != "ny":
             PLACES.fill(STATE, recs)
+        # Passed both houses in different versions: how different (states/differ_level.py, 2026-12-05; Congress's
+        # converter compares the texts itself).
+        from states import differ_level as DL
+        for r in recs:
+            DL.of_record(r, STATE, s)
         # Laws the Legislature referred to the voters (states/<st>/ballot_results.json's "referred" entries): at the
         # voters' step, as Colorado's (states/referred.py, 2026-12-03).
         REFERRED.mark(STATE, s, recs)
@@ -3745,7 +3760,11 @@ def compute(prev=None):
                          # number, the day] ("Folded into HB148"; a law's is column 29).
                          pin.get(i, 0),
                          # Recordings of its past hearings: [[day, committee, address]] (videos_of(); a ROW_COLS column).
-                         videos_of(r)])
+                         videos_of(r),
+                         # Passed both houses in different versions, how different (states/differ_level.py, Congress's
+                         # states/us/differ.py; 2026-12-05): [level, [parts added], [parts dropped], [more added, more
+                         # dropped], [the amendments' own lines]]; in the list part, as the row says the level.
+                         differ_how(r)])
 
         data = {
             "session": session,

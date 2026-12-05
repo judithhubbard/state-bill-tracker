@@ -60,7 +60,17 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   (H.R. 3684, 4346 CHIPS, 4373, 4521, 6833, S. 1605, 3373 PACT Act, 610), 2 in the 118th (H.R. 2872, 815), 6 in the 119th
   (H.R. 2347, 5334, 6500, S. 1071 NDAA, 1318, 1383 SAVE America). Missed on purpose: substitutes on the same subject under the
   same title (H.R. 8404, the Respect for Marriage Act; H.R. 1, the One Big Beautiful Bill Act) and records with no title
-  for the second house's version (H.R. 5376, the Inflation Reduction Act). The page: "Rewritten by the Senate · House votes
+  for the second house's version (H.R. 5376, the Inflation Reduction Act). **How different (2026-12-05, the owner):** each differ bill's two
+  versions (the waiting house's engrossed text, "Engrossed in House" or its own engrossed amendment, and the other house's
+  "Engrossed Amendment Senate"/"House", at BILLSTATUS's textVersions addresses on GovInfo) are read once by fetch.py's
+  `differ_texts()` (a second apart, at most 3 minutes a run; only bills with an engrossed amendment and no enrolled bill:
+  4 in the 117th, 3 in the 118th, 11 in the 119th, the same as the differ records) into data/us/<congress>/differ/, and
+  compared on every build (states/us/differ.py, convert.py's `differ_how()`): an amendment striking all after the enacting
+  clause section by section (4-word runs, those many sections share left out; a section with the same heading in a title
+  of the same name is the same provision revised), an amendment of a few lines by its size. Rewrote: under 40% of the
+  first text's runs kept, or a `rewrite`; small: 85% or more both ways and nothing named. On 2026-12-05: rewrote 4
+  (H.R. 4521 of the 117th, H.R. 1520, S. 1318, S. 1383), small 4, substantial 10 (H.R. 2317: 63% of the House's text
+  kept). The page: "Rewritten by the Senate · House votes
   next", the House's steps dashed as "earlier text", "House vote on new text" as the join step, a line under the road ("The
   Senate replaced most of this bill's text on Nov 19, 2026. The House had passed it in April as ..."), the House asked to
   vote on "the Senate's new text", and "The Senate replaced its text" as the top news for anyone watching it. Trap:

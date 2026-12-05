@@ -409,6 +409,23 @@ def check(state):
                                + ", ".join(f"{r['nums'][0]} by the {'Senate' if r['rewrite'][0] == 'S' else 'House'} {r['rewrite'][1]}"
                                            for r in rw[:8]) + ("..." if len(rw) > 8 else "") + "); "
                                + f"{sum(1 for r in rw if not r['rewrite'][2])} with no words for the earlier version")
+        # How different the two houses' versions are (2026-12-05, the owner): Congress compares the two texts
+        # (states/us/differ.py, read by fetch.py), so every bill passed in different versions has a level; a state has
+        # one from its texts or the amendment's label where it can (states/differ_level.py, applied by build_data.py).
+        from states import differ_level as DL
+        for r in differ:
+            DL.of_record(r, state, s)
+        levels = collections.Counter((r.get("differHow") or {}).get("lv") or "unknown" for r in differ)
+        if differ:
+            say(state, "LOOK", f"{s}: how different the versions are: " + ", ".join(f"{k} {n}" for k, n in sorted(levels.items()))
+                + "; e.g. " + "; ".join(f"{r['nums'][0]} {(r.get('differHow') or {}).get('lv', '?')}"
+                                        + (f" (adds {', '.join(r['differHow']['add'][:2])})" if (r.get('differHow') or {}).get('add') else "")
+                                        for r in differ[:4]))
+        if state == "us":
+            bad = [r["nums"][0] for r in differ if (r.get("differHow") or {}).get("lv") not in ("small", "substantial", "rewrote")]
+            if bad:
+                say(state, "FAIL", f"{s}: {len(bad)} bills passed in different versions with no level (their texts not read? "
+                                   f"fetch.py's differ_texts()), e.g. {bad[:4]}")
         unmarked = [r["nums"][0] for r in recs if r["stage"] == 2 and "const" not in r["topics"] and not r.get("differ")
                     and r["passedS"] and r["passedA"] and not (len(r["keyDates"]) > 3 and r["keyDates"][3])]
         if differ or unmarked:
