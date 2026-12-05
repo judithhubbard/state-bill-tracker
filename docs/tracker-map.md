@@ -40,7 +40,7 @@ Read README.md for what each script downloads. This file covers how to change th
       visitor reaches for the filters, the search box, the sort or "Show more", or when something needs it, else 4
       seconds after the list is drawn once no shard is downloading.
     - The **shards** (`.s<k>.json`) hold everything an opened bill shows: summary, history, co-sponsors, votes, its
-      versions in other sessions with their numbers, similar bills, the governor's veto message, and the titles of the
+      versions in other sessions with their numbers, similar bills, the governor's veto message, the national issues it's on (15th field, `issue_ids()`; names in the stats part), and the titles of the
       similar bills it names (with their histories where the state's `endedNote`/`heldAction` reads them: the build
       checks profile.js for those names). A bill's shard is FNV-1a of its first number without the version letter,
       modulo the number of shards (`shard_of()` = tracker.html's `shardOf()`), so a page can fetch it before the list
