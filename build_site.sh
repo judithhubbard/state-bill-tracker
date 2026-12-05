@@ -257,6 +257,13 @@ printf '/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n' >> "$
 # Each issue's feed (issues_site.py's feeds(), 2026-12-01): checked on each read, as RSS. (A state's feed for an issue,
 # /issues/<id>/<st>.xml, is the Function's, with its own headers.)
 printf '/issues/:id/feed.xml\n  Cache-Control: public, max-age=0, must-revalidate\n  Content-Type: application/rss+xml; charset=utf-8\n  Access-Control-Allow-Origin: *\n' >> "$OUT/_headers"
+# An issue's old addresses (2026-12-05): its years' own pages (/issues/<id>/2025.html) became All years showing the year
+# on the issue's page (#all-2025, lists_pages/issueyear.js), about 1,100 fewer files under Cloudflare Pages' 20,000; and
+# all.html, All years until 2026-11-29. Each with and without ".html" (Pages served /issues/ai/2025, as the sitemap
+# listed it). "20:y", not ":y", so the issue's other files (feed.xml, bills.json ...) aren't taken for a year. Four
+# dynamic rules (Pages allows 100); Pages applies them to every address the Function (_routes.json) doesn't take. Checked
+# with `wrangler pages dev` (2026-12-05).
+printf '/issues/:id/all.html /issues/:id/#all 301\n/issues/:id/all /issues/:id/#all 301\n/issues/:id/20:y.html /issues/:id/#all-20:y 301\n/issues/:id/20:y /issues/:id/#all-20:y 301\n' > "$OUT/_redirects"
 if [ "${LAUNCHED:-0}" = 1 ]; then
   # (New York was kept out of search engines until it moved here from albanybilltracker.org, 2026-11-22.)
   # The sitemap (tools/sitemap.py): every page search engines should find, at the public address.
