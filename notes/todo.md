@@ -107,8 +107,10 @@ Each item says what's left, who it waits on, and when to look again. Detail live
 ### Can be done now (ranked by value: people affected, then how soon sessions need it)
 0a. **File count near Cloudflare's 20,000 (2026-12-04):** publish 47341430836 built 20,565 files and stopped
    (build_site.sh's 19,500 stop): the issue pages' per-state older-bill files (LIGHT_SPLIT 300 KB) added ~1,200; raised to
-   2.5 MB. Headroom stays thin (18,933 before today): replace each issue's ~13 year pages (<year>.html, ~1,000 files)
-   with the All years view choosing the year on one page; else the owner decides on a paid plan. Also from that run's
+   2.5 MB. Headroom stays thin (18,933 before today): done 2026-12-05 (branch
+   worktree-agent-ae8818d5cf6d74cf0, not merged): the issues' year pages and all.html are gone (79 issues x 14 = 1,106
+   files; the issues folder 1,814 -> 708 in a local build from the published data), All years shows the year on the one
+   page (#all-2025) and _redirects sends the old addresses there; the site should build at about 18,100 (from ~19,190). Also from that run's
    checks: hearing videos not in the expected form (one state, 2023-26: SB330, SB21, SB151 … "JBC" committee names),
    25 bills with dates in the future (2025: HB6493…), 51 video records on resolution numbers (HCR3001…): find the states
    and fix.
