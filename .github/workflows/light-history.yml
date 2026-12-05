@@ -10,6 +10,7 @@ name: Light history
 #   gh workflow run light-history.yml -f state=dc -f partof=true   (only "became law inside a larger bill", states/light.py --partof)
 #   gh workflow run light-history.yml -f state=tx -f sessions=2019 -f settle=true   (only states/light.py --settle)
 #   gh workflow run light-history.yml -f state=ok -f overrides=true   (only vetoes checked for overrides, states/light.py --overrides)
+#   gh workflow run light-history.yml -f state=wa -f twins=true   (only companions made one record, states/light.py --twins)
 # The state needs a hook, states/<st>/light.py (its SESSIONS and how to download one). The downloads happen here, never
 # on the owner's computer; each hook keeps its source's pace (Montana: ten seconds between requests). A run stopped by
 # the time limit keeps the sessions it committed: run it again for the rest (states/LIGHT.md lists each state's pace).
@@ -41,6 +42,11 @@ on:
         default: false
       overrides:
         description: "Only check vetoes against the source's histories for overrides in sessions already written (states/light.py --overrides; LegiScan's from the kept zips; 2026-12-03)"
+        type: boolean
+        required: false
+        default: false
+      twins:
+        description: "Only make identical House and Senate bills one record in sessions already written (states/light.py --twins, the hook's twins(); Washington's reads the Legislature's Companions field again; 2026-12-05)"
         type: boolean
         required: false
         default: false
@@ -94,6 +100,7 @@ jobs:
           PARTOF: ${{ inputs.partof }}
           OVERRIDES: ${{ inputs.overrides }}
           SETTLE: ${{ inputs.settle }}
+          TWINS: ${{ inputs.twins }}
           # Only the sources that need a key: Indiana's API, and LegiScan (tn, ok, ri, vt, dc). Hooks never print them.
           INDIANA_API_KEY: ${{ secrets.INDIANA_API_KEY }}
           LEGISCAN_API_KEY: ${{ secrets.LEGISCAN_API_KEY }}
@@ -132,6 +139,23 @@ jobs:
                 for i in 1 2 3; do git pull -q --rebase --autostash && git push -q && break; sleep 5; done
               fi
               if [ "$rc" = 124 ]; then break; fi
+            done
+            exit 0
+          fi
+          if [ "$TWINS" = true ]; then
+            # (--twins: companions made one record in the written files; a hook reading one page a bill (Washington's)
+            # keeps what it read in LIGHT_KEEP, so a stopped run resumes; each file committed when done.)
+            for s in $SESSIONS; do
+              F="data/$ST/light_$s.json.gz"
+              [ -f "$F" ] || { echo "$ST $s: no light file"; continue; }
+              rc=0; run python3 states/light.py --twins "$ST" "$s" || rc=$?
+              if [ "$rc" = 124 ]; then echo "$ST $s: time's up; what was read is kept, the rest on the next run"; git checkout -- "$F"; break; fi
+              [ "$rc" = 0 ] || { echo "$ST $s: failed"; git checkout -- "$F"; continue; }
+              git add "$F"
+              if ! git diff --cached --quiet; then
+                git commit -q -m "Light history: $ST $s, identical House and Senate bills as one record"
+                for i in 1 2 3; do git pull -q --rebase --autostash && git push -q && break; sleep 5; done
+              fi
             done
             exit 0
           fi

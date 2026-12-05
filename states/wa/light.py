@@ -65,3 +65,48 @@ def what(session, scratch, only=None):
         return None
     cache = {n: {"date": items[n][1], "text": t} for n, t in got.items() if t}
     return {k: v["statement"] for k, v in T.statements(cache, pick).items()}
+
+
+def twins(session, recs, scratch=None):
+    """Companions as one record (2026-12-05, as the full sessions: states/wa/convert.py's companions(), states/twins.py's
+    pair_up()). Neither Open States' records nor LegiScan's carry the Legislature's "Companions" field, and long titles
+    alike find its pairs at only 78-88% precision (states/wa/NOTES.md), so it's read from the web services again: each
+    bill's versions (GetLegislation, one request a bill number, three at a time as fetch.py). Each bill's companions are
+    kept as read (states/light_cache.py), so a stopped run resumes; None until all are read.
+        python3 states/light.py --twins wa 2015 2017 2019   (light-history.yml with twins=true; never from the owner's
+        computer: about 3,700 requests a biennium)"""
+    import re
+    from states import light_cache
+    from states import twins as TW
+    saved = sys.argv
+    sys.argv = [saved[0]]  # (fetch.py reads its first year from the command line when loaded)
+    try:
+        from states.wa import fetch as F
+        from states.wa import profile as P
+        from states.wa import convert as C
+    finally:
+        sys.argv = saved
+    bien = P.biennium(session)
+
+    def one(p):
+        el = F.call("LegislationService", "GetLegislation", biennium=bien, billNumber=re.sub(r"\D", "", p))
+        if el is None:
+            return None
+        # (The service answers a number with every measure that has it: HB 2081's with Initiative 2081, a joint memorial
+        # with a bill of the same number; only this bill's own versions, "E2SHB 1003" being HB 1003's.)
+        vers = []
+        for v in F.rows(el):
+            m = F.BILL_ID.match(v.get("BillId") or "")
+            if m and m.group(1) + m.group(2) == p and v.get("Biennium", bien) == bien:
+                vers.append(v)
+        return sorted(C.companions({"versions": vers}))
+
+    nums = {r["nums"][0]: r["nums"][0] for r in recs}
+    got = light_cache.read(scratch or ".", f"wa-{session}-companions", nums, one, threads=3, label=f"wa {session} companions")
+    if got is None:
+        return None
+    index = {n: i for i, r in enumerate(recs) for n in r["nums"]}
+    links = {p: set(qs) for p, qs in got.items() if qs}
+    out, _ = TW.pair_up("wa", f"light {session}", links, recs, index)
+    print(f"wa {session}: {len(links)} bills name a companion; {TW.STATS.get(('wa', f'light {session}'))}", flush=True)
+    return out
