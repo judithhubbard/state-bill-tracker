@@ -35,6 +35,9 @@ data/us/members/. contacts.py builds each Congress's contacts from them.
 Senate committee reports: each S. Rept. on a bill, from GovInfo, for the roll call on reporting it
 (`committee_reports()`, read by convert.py's report_votes()).
 
+The houses' versions of a bill both passed in different versions (states/us/differ.py, 2026-12-05): the engrossed bill
+and the engrossed amendments from GovInfo (`differ_texts()`), each once, a second apart, at most 3 minutes a run.
+
 Veto messages: the House documents the President's messages are printed as, from GovInfo (`vetoes()`; a Senate bill's
 message is printed only in the Congressional Record, not read).
 
@@ -414,6 +417,36 @@ def committee_reports(deadline):
         print(f"committee reports: {left} left for later runs")
 
 
+def differ_texts(deadline):
+    """The two houses' versions of each bill both passed in different versions (states/us/differ.py, 2026-12-05): the
+    engrossed bill and the engrossed amendments from GovInfo, each once, a second apart, into data/us/<congress>/differ/;
+    only bills with an engrossed amendment and no enrolled bill (17 in 2021-26). Never holds the run back."""
+    from states.us import differ as DF
+    n = left = 0
+    for congress in CONGRESSES:
+        os.makedirs(DF.folder(congress), exist_ok=True)
+        for p, b in C.raw_bills(congress):
+            if not DF.wanted(b):
+                continue
+            for t in b.findall("textVersions/item"):
+                kind = t.findtext("type") or ""
+                url = next((u.findtext("url") for u in t.findall("formats/item") if (u.findtext("url") or "").endswith(".xml")), "")
+                if not url or not kind.startswith("Engrossed"):  # (the engrossed bill and each engrossed amendment)
+                    continue
+                path = DF.path_of(congress, url)
+                if os.path.exists(path):
+                    continue
+                if time.time() > deadline:
+                    left += 1
+                    continue
+                data, _ = get(url, tries=2)
+                time.sleep(1)
+                if data and data.lstrip().startswith(b"<?xml"):
+                    save(path, __import__("gzip").compress(data))
+                    n += 1
+    print(f"the houses' versions of bills passed in different versions: {n} read this run" + (f", {left} left for later" if left else ""))
+
+
 def members():
     os.makedirs(os.path.join(DATA, "members"), exist_ok=True)
     for name, days in (("legislators-current", 0), ("committees-current", 0), ("committee-membership-current", 0),
@@ -567,6 +600,10 @@ def main():
         committee_reports(time.time() + 8 * 60)  # (the first copy: about 450 Senate reports, then 1,630 House ones over about six runs)
     except Exception as e:  # noqa: BLE001
         print(f"committee reports: failed ({type(e).__name__}: {e})")
+    try:  # never holds the run back
+        differ_texts(time.time() + 3 * 60)
+    except Exception as e:  # noqa: BLE001
+        print(f"the houses' versions: failed ({type(e).__name__}: {e})")
     votes(start + VOTE_MINUTES * 60 + (time.time() - start))
     marker = os.path.join(DATA, "incomplete")
     if missing:
