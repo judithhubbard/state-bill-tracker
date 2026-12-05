@@ -300,7 +300,15 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   beside the map scrolls to its row and opens it there. The rows' right side is four fixed columns (party, an empty slot
   for committee bills; pips; the label, wrapping in its slot; the date, right-aligned), so they line up down the list;
   on a phone the date joins the number's line and the rest go on the next. The counts say "Since 2015" on the All
-  years page, not "In 2015–2027" (its last year is next year's prefiled bills).
+  years page, not "In 2015–2027" (its last year is next year's prefiled bills). **A law's number (2026-12-05, the
+  owner):** a law's label says its chapter or act number in the state's own word (profile.js's `lawWord`, else
+  "Chapter"): "Became law · Chapter 412, 2025", "Act 45, 2025", "Session Law 2025-13" (North Carolina), "Chapter
+  2023-16" (Florida's carry the year), "Public Law 119-21" (Congress), "Act 176, 2023" (Hawaii's "176 of 2023");
+  Laws passed shows the number alone in the label. issues_site.py's `law_no()`, from the issues files' "ch"
+  ({number: chapter}, build_data.py's `issue_inputs()`/`write_issues()`; an older bill's from its light facts); "in
+  2024" after a law from another year is left off when the number says the year (issueyear.js too). No chapter in the
+  records (2026-12-05): DC, Missouri, Nebraska, Ohio, Oklahoma and Rhode Island; some laws in Maine, Minnesota and
+  Vermont.
 - **A long "What it does" in parts, as a list (2026-12-04, the owner: California's AB 130 of 2025, "Housing.", a
   33-part digest, was a wall of text):** tracker.html's `digestSplit()` finds the parts (paragraphs starting "(1)",
   "(2)" ... in order, each opening with a long sentence of its own, so a list's items "(1) requires ...;" stay as

@@ -351,6 +351,12 @@ ul.bills .tags { display: grid; grid-template-columns: 2.6em 40px 14em 6.6em; ga
 ul.bills .tags > .pty { justify-self: start; margin-top: 1px; }
 ul.bills .tags > .pips { margin-top: 8px; }
 ul.bills .stg { white-space: normal; text-align: left; justify-self: start; }
+/* A law's chapter or act number after its status, "Became law · Chapter 412, 2025" (2026-12-05, the owner; law_no()); in
+   Laws passed, where every row is a law, the number alone. A narrow label breaks before the number, not inside it. */
+.stg .chn { display: inline-block; }
+.stg .chn::before { content: "\\00b7  "; }
+#v-laws .stg:has(.chn) .sw { display: none; }
+#v-laws .stg .chn::before { content: none; }
 ul.bills .tags > .stw { justify-self: end; text-align: right; white-space: nowrap; line-height: 20px; }
 @media (max-width: 599.98px) {
   ul.bills li { grid-template-columns: 2.2em 40px minmax(0, 1fr) 6.6em; gap: 4px 8px; }
@@ -683,6 +689,46 @@ def party_tag(c):
         return ""
     short, words = PARTY_TAGS[c]
     return f'<span class="pty {c}" role="img" title="{words}" aria-label="{words}">{short}</span>'
+
+
+_LAW_WORDS = {}
+
+
+def law_word(st):
+    """What the state calls a law's number, as its pages say it (profile.js's lawWord: "Act", "Public Law", "Session
+    Law"; "Chapter" where it has none, as tracker.html's LAW_WORD)."""
+    if st not in _LAW_WORDS:
+        try:
+            js = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "states", st, "profile.js"), encoding="utf-8").read()
+        except OSError:
+            js = ""
+        m = re.search(r'^\s*lawWord:\s*"([^"]+)"', js, re.M)
+        _LAW_WORDS[st] = m.group(1) if m else "Chapter"
+    return _LAW_WORDS[st]
+
+
+def law_no(st, f, b):
+    """A law's chapter or act number with its year, in the state's own words (2026-12-05, the owner): "Chapter 412, 2025",
+    "Act 45, 2025", "Session Law 2025-13" (North Carolina), "Chapter 2023-16" (Florida's numbers carry the year), "Public
+    Law 119-21" (Congress), "Chapters 715 and 716, 2024" (Virginia's identical bills); "" for a bill that isn't a law or
+    whose record has no number. From the issues file's "ch" (build_data.py's write_issues()), or an older bill's facts."""
+    if b[4] != 5:
+        return ""
+    ch = str((f.get("ch") or {}).get(b[2]) or "")
+    if not ch and f.get("light") and len(b) > 15 and isinstance(b[15], dict):
+        ch = str(b[15].get("ch") or "")
+    if not ch or ch == "0":
+        return ""
+    year = (b[8] or "")[:4] if len(b) > 8 else ""
+    word = law_word(st)
+    m = re.fullmatch(r"(\d+) of (\d{4})", ch)  # (Hawaii's and Iowa's "176 of 2023")
+    if m:
+        ch, year = m.group(1), m.group(2)
+    if st == "us" or re.fullmatch(r"\d{4}-\d+", ch):
+        return f"{word} {ch}"
+    if st == "nc" and year and ch.isdigit():
+        return f"{word} {year}-{ch}"
+    return f"{word}{'s' if ' and ' in ch else ''} {ch}" + (f", {year}" if year else "")
 
 
 def stage_text(b):
@@ -1380,8 +1426,14 @@ def bill_items(iid, st, mine):
         at = (f.get("at") or {}).get(b[2], {}).get(iid)
         if at:
             k += f' data-at="{e(at)}"'
+        # A law's chapter or act number after its status, "Became law · Chapter 412, 2025" (law_no()); "in 2024", for a law
+        # from another year than the one shown, only where the number doesn't already say the year.
+        lawn = law_no(st, f, b)
+        words = stage_text(b) + (f" in {b[8][:4]}" if b[4] == 5 and not passed and b[8] and b[8][:4] not in lawn else "")
+        # (Laws passed shows the number alone, the status words hidden: CSS_PARTS.)
+        stg = f'<span class="sw">{e(words)}</span> <span class="chn">{e(lawn)}</span>' if lawn else e(words)
         items.append(f'<li data-stage="{b[4]}" data-f="{e(fl)}" data-p="{party(b) or "-"}" data-n="{int(new)}" data-l="{int(passed)}"{k}>{num_button(st, f, b, link(f, b, iid if is_part(iid, b) else None), shown(b[2], b[10] if len(b) > 10 else (), st))}'
-                     f'<span class="tags">{party_tag(party(b)) or EMPTY_PARTY}{pips(b[4], st, stage_text(b) + (f" in {b[8][:4]}" if b[4] == 5 and not passed and b[8] else ""))}<span class="stg s{b[4]}">{e(stage_text(b) + (f" in {b[8][:4]}" if b[4] == 5 and not passed and b[8] else ""))}</span>'
+                     f'<span class="tags">{party_tag(party(b)) or EMPTY_PARTY}{pips(b[4], st, words)}<span class="stg s{b[4]}">{stg}</span>'
                      + f'<span class="stw">{day(b[5]) if b[5] else ""}</span></span>'
                      + (f'<span class="t lead" title="Official title: {e(b[3])}">{e(would.group(1)[:1].upper() + would.group(1)[1:])}</span>{part}' if would else
                         f'<span class="t">{e(b[3])}</span>' + part
