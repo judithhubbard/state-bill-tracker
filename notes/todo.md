@@ -131,6 +131,18 @@ Each item says what's left, who it waits on, and when to look again. Detail live
      "ordered reported" stage fix, Your bills sidebar with drag order, "Have a list's key?" in the sidebar, pasting a
      key brings the list (no Starred choice), Share on followed lists, Copy link on list cards, front page Follow line,
      Shelley Mayer as NY Senate leader from 2027-01-06.
+   - Also in progress (2026-12-05 night): bill-view drift fixes + "Issues/Topics" line on every bill (review:
+     notes/bill-views-review.md once merged; step 3, one shared action-area renderer + test/card_parity.js, after);
+     small bugs (missing-bill rows, A9349B self-naming, History twins, Congress procedural lines, Congress CRA
+     resolutions: petition discharge isn't committee approval, a rejected motion to proceed stops it, built-in "What it
+     does" for CRA disapprovals — S.J.Res. 204); bill page solo view broken with #NUM&share (/us/bill/SJRES204);
+     publish-check FAILs (CO hearing videos "JBC", 25 future dates, 51 videos on resolution numbers, contacts audit);
+     issue year pages → one page (~1,000 files freed; old links by _redirects); light_recall --write for new issues;
+     Arizona web service steps 1–2 (agendas, members, chairs; GitHub secrets AZLEG_USER/AZLEG_PASSWORD set 2026-12-05;
+     plan steps 3–4 later: documents index, then bills/votes compared bill for bill); "different versions" Next line.
+   - Engagement: tools/engagement.py (python3 tools/engagement.py OUT.html). First reading 2026-12-05: Facebook 52,
+     Bluesky 21, LinkedIn 18 visits a week; 27 bills opened, no drafts/stars/follows yet → "First steps for visitors"
+     matters. Add a countUse when a side is picked (not counted today).
    - Left from the issue-page walk-through: older companion bills (WA SB 5088 / HB 1182 of 2019) as one row (light
      records lack companions: a WA light redo reading the API's Companions); a long procedural latest-action line
      (Congress HR 1849 "ASSUMING FIRST SPONSORSHIP…"): show the last meaningful action; the "why it's here" line on Your
