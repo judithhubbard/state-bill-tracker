@@ -25,9 +25,23 @@ window.NamedLists = (() => {
   // A bill's code: state, session, number without its version letter.
   const code = (st, session, num) => `${st}:${session}:${String(num).replace(/(\d)[A-Z]$/, "$1")}`;
   const bare = (c) => c.replace(/^-/, "");
-  // The lists this browser can change, newest first.
-  const lists = () => Object.values(read()).filter((l) => l && l.slug && l.editKey && Array.isArray(l.bills))
-    .sort((a, b) => String(b.updated || "").localeCompare(String(a.updated || "")));
+  // The order the person gave their lists (made here or followed) by dragging them on Your bills: localStorage
+  // "abt:yourbills:order" = [slug, ...]. Everywhere lists are named (Your bills' column, this menu, a state's "Your lists
+  // with ... bills" line) they come in this order; a list not placed yet comes after, in the order given.
+  const ORDER = "abt:yourbills:order";
+  function order() { try { const a = JSON.parse(localStorage.getItem(ORDER) || "[]"); return Array.isArray(a) ? a.filter((x) => typeof x === "string") : []; } catch (e) { return []; } }
+  function setOrder(slugs) { try { localStorage.setItem(ORDER, JSON.stringify(slugs)); } catch (e) {} }
+  function ordered(slugs) {
+    const at = new Map(order().map((s, i) => [s, i])), pos = (s, i) => (at.has(s) ? at.get(s) : 1e6 + i);
+    return slugs.map((s, i) => [s, pos(s, i)]).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
+  }
+  // The lists this browser can change, in the person's order (newest change first among those not placed yet).
+  const lists = () => {
+    const all = Object.values(read()).filter((l) => l && l.slug && l.editKey && Array.isArray(l.bills))
+      .sort((a, b) => String(b.updated || "").localeCompare(String(a.updated || "")));
+    const by = new Map(all.map((l) => [l.slug, l]));
+    return ordered(all.map((l) => l.slug)).map((s) => by.get(s));
+  };
   const onLists = (c) => lists().filter((l) => l.bills.some((x) => bare(x) === c));
   const ready = () => !!API && lists().length > 0;
 
@@ -212,5 +226,5 @@ window.NamedLists = (() => {
     // Another tab changed the lists.
     addEventListener("storage", (e) => { if (e.key === KEY) refresh(); });
   }
-  return { setApi, wire, ready, button, refresh, code, payload, sig, read, write, lists, edit };
+  return { setApi, wire, ready, button, refresh, code, payload, sig, read, write, lists, edit, ORDER, order, setOrder, ordered };
 })();
