@@ -310,6 +310,18 @@ class VoteTies:
         return out
 
 
+def day_of(h, today):
+    """A history line's day. historydate is the day of the journal that prints the line, so a line written between
+    session days carries the next session day's date, still to come: on 2026-12-04, 26 bills of 2025-26 had "bill
+    electronically reproduced 12/03/2026" dated 2026-12-15. Such a line takes the day it names, if any."""
+    d = (h.findtext("historydate") or "")[:10]
+    if d > today:
+        m = re.search(r"\b(\d\d)/(\d\d)/(\d{4})\b", h.findtext("historyaction") or "")
+        if m and f"{m[3]}-{m[1]}-{m[2]}" <= today:
+            return f"{m[3]}-{m[1]}-{m[2]}"
+    return d
+
+
 def load_session(session):
     """Read one session's bills and return (records, bill number -> record index, fetched time, delegation)."""
     path = os.path.join(P.DATA, f"contacts_{session}.json")
@@ -336,6 +348,7 @@ def load_session(session):
 
     files = sorted(glob.glob(os.path.join(session_dir(session), "*", "*.xml")))
     served = {}
+    today = datetime.now(ZoneInfo(P.TIMEZONE)).date().isoformat()
     fetched = datetime.fromtimestamp(max(os.path.getmtime(f) for f in files), ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M")
     recs, index, meta = [], {}, {}
     for f in sorted(files, key=order):
@@ -355,7 +368,7 @@ def load_session(session):
             meta.pop(p, None)
         origin = p[0]
         items = sorted(kids(r, "HistoryItem", "historyitems"), key=lambda h: ((h.findtext("historydate") or "")[:10], int(h.findtext("sequence") or 0)))
-        steps = [((h.findtext("historydate") or "")[:10],) + decode(h) + (text(h.findtext("historyaction")),) for h in items]
+        steps = [(day_of(h, today),) + decode(h) + (text(h.findtext("historyaction")),) for h in items]
         passed, asked = set(), None
         for i, (d, h, t, a) in enumerate(steps):
             if t in PASSAGES:
