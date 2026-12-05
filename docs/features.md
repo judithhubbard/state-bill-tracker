@@ -1093,6 +1093,25 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   newest-change-first order; a list made or followed later goes at the end. The same order is used by the "Lists" menu
   beside a bill's star (`NamedLists.lists()`) and a state Watchlist's "Your lists with … bills" line (`followedHere()`).
   The row of tabs, its "More lists" menu and abt:yourbills:recent are gone.
+- **One opened bill in every view (2026-12-05, the owner approved steps 1 and 2 of notes/bill-views-review.md):** the
+  Bills tab's panel and the bill's own page (`fillDetail()` + `nextSteps(b)`) and the watchlist card in every frame
+  (`watchCard(x, true)`: the Watchlist tab, Your bills, /list/, issue pages) now offer the same things. **Your side** is
+  the panel's widget (`sideLine()`, `data-panelstance`) in every card, starred or not, so a draft never assumes support;
+  an unstarred bill's side is kept in `abt:<st>:stance` and choosing it doesn't star the bill; on someone else's list
+  the list's side is pressed as a suggestion ("from the list; pick one to keep it"). The card's "Next:" block keeps the
+  step's **odds** (the bare `nextSteps()`). **"The bill on the Legislature's site ↗ · Open on its own page"** is one line
+  at the top right of every opened bill (`topLinks()`; the own-page link only on the public site, hidden on that page;
+  embed.js's footer "Open on this site's … page" is gone). **"+ Log an action"** is in the panel's footer too, and on
+  someone else's list the visitor's own "Your actions", log and legislators show (the log handlers are the document's).
+  A shared "I oppose" link keeps `?side=` when the address is rewritten (`soloAddress()`). The front page's star tips say
+  "Add to your watchlist" / "On your watchlist" like every other star. **Issues and Topics on the bill:** at the foot of
+  "What it does" (`topicLine()` in `whatBox()`), "Issues: Earthquakes · Data privacy" (each to /issues/<id>/#<st>; public
+  site only; "(one part)" for an issue it's on through one section; in an issue page's frame that issue first, "(this
+  page)", not a link; a large bill whose main parts name their issues lists only "Other issues") and "Topics: Labor ·
+  Housing" (each to the state's Bills list with that topic, `#v&topics=labor`, handled in place on the state's page). The
+  topic tags left the "Who sponsors it" fold. The ids are each bill's shard's 15th field (build_data.py's `issue_ids()`,
+  from the same cached matches as write_issues(): `issue_matches()`, run before the split), the names `issueNames` in
+  the stats part.
 - **Amendments' own steps, explainer and results (2026-11-28, the owner):** with "Only constitutional amendments" the
   sidebar shows amendment steps, not bill stages (tracker.html's amendStep()/renderAmendSteps(), the filter state.astep):
   In committee, Passed one house, Passed the first round (two-Legislature states: "Must pass again in 2027–28"), Going to the

@@ -1594,7 +1594,7 @@ function pastYears(xs) {
 function starBtn(st, session, num, last, label) {
   const on = `${session}:${baseNum(num)}` in readWatch(st);
   return `<button type="button" class="star" data-star="${esc(st)}|${session}|${esc(num)}|${esc(last || "")}" aria-pressed="${on}"`
-    + ` aria-label="${esc(`${on ? "Remove" : "Star"} ${label || spaced(num)}${on ? " from your bills" : ": follow it in Your bills"}`)}" title="${on ? "Remove from your bills" : "Star: follow it in Your bills"}">${on ? "★" : "☆"}</button>`;
+    + ` aria-label="${esc(`${on ? "On your watchlist" : "Add to your watchlist"}: ${label || spaced(num)}`)}" title="${on ? "On your watchlist" : "Add to your watchlist"}">${on ? "★" : "☆"}</button>`;
 }
 // Beside the star, when this browser has lists made with the list editor: a button that adds the bill to them (named.js's
 // menu, which saves the lists to the Worker). The star stays "Your bills".
@@ -1612,7 +1612,7 @@ function starClick(e) {
   if (k in w) { delete w[k]; countUse(`unstarred/${st}/${baseNum(num)}`); }
   else { w[k] = { seen: last || new Date().toLocaleDateString("en-CA"), stance: side }; countUse(`home/starred/${b.closest(".found") ? "search" : b.closest("#mine") ? "your bills" : "panel"}`); countUse(`starred/${st}/${baseNum(num)}`); }
   writeWatch(st, w);
-  b.outerHTML = starBtn(st, +session, num, last, b.getAttribute("aria-label").replace(/^(Star|Remove) /, "").replace(/(: follow it in Your bills| from your bills)$/, ""));
+  b.outerHTML = starBtn(st, +session, num, last, b.getAttribute("aria-label").replace(/^(On|Add to) your watchlist: /, ""));
   drawMine();
   return true;
 }

@@ -202,8 +202,11 @@ html.onebill #active { margin-top: 4px; }
 .pinhead .pc { flex: none; font-size: 12.5px; color: var(--navy); font-weight: 600; }
 .pinhead:hover .pc { text-decoration: underline; }
 @media (max-width: 600px) { .pinhead .ps { display: none; } }
-.detail .ownpage { display: block; width: fit-content; margin: 0 0 6px auto; font-size: 13px; color: var(--navy); }
-html.solo .detail .ownpage { display: none; }
+/* An opened bill's own links, at its top right in every view (topLinks()). */
+.toplinks { margin: 0 0 6px; text-align: right; font-size: 13px; }
+.toplinks a { color: var(--navy); white-space: nowrap; }
+.toplinks .sep { margin: 0 6px; color: var(--ink-2); }
+html.solo .toplinks .ownpage { display: none; }
 .pinhead .ps .lbl, pinhead .ps .tag { font-size: 12.5px; }
 
 /* A shared bill on its own (soloOn()): the site's home link (a newcomer learns what site this is), the state's name, the bill,
@@ -222,9 +225,6 @@ html.solo .solofoot a { color: var(--navy); text-decoration: none; }
 html.solo .solofoot a:hover { text-decoration: underline; }
 html.embed .mast, html.embed .views, html.embed .sitefoot, html.embed #wl, html.embed #wlActions, html.embed .frameload { display: none !important; }
 html.embed .wrap { display: block; max-width: none; }
-/* An opened card's link to the legislature's own page for the bill: small, at the top right (embedCard()). */
-html.embed #wlList > .offl { float: right; margin: 8px 12px 0 12px; font-size: 13.5px; }
-html.embed #wlList > .offl a { color: var(--navy); }
 html.embed:not(.embedlist) .wcard { border: 0; border-radius: 0; box-shadow: none; background: none; padding: 2px 12px 12px; }
 /* A list's bills (#embed=2026.list..., 2026.mine): the watchlist's sections and cards, each card bounded as on the Watchlist tab. */
 html.embedlist body { padding: 10px 12px 12px; }
@@ -1293,6 +1293,13 @@ textarea.ta-fld { resize: vertical; min-height: 4.6em; }
 .whatbox .wb-body p { margin: 0 0 8px; }
 .whatbox .wb-body.clamp { max-height: 7.8em; overflow: hidden; -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
 .whatbox .wb-more { font-size: 14px; }
+/* "Issues: ... Topics: ..." at the foot of "What it does" (topicLine()). */
+.whatbox .wb-tags { margin-top: 10px; font-size: 14px; color: var(--ink-2); }
+.whatbox .wb-tags p { margin: 0 0 3px; }
+.whatbox .wb-tags b { color: var(--ink); font-weight: 600; }
+.whatbox .wb-tags a { color: var(--navy); }
+.whatbox .wb-tags .sep { margin: 0 3px; }
+.whatbox.wb-only .wb-tags { margin-top: 0; }
 /* The fiscal note (fiscalNote()): its headline, then who wrote it and the link, quieter. */
 .fnbox .fn-c { margin: 0 0 2px; }
 .fnbox .fn-v { color: var(--ink-2); font-size: 14px; }
@@ -2308,9 +2315,9 @@ function readIssue(id, b) {
 }
 // A shared bill link ("Copy link to share this bill": #S7421&share, 2026-11-24, the owner) opens the bill on its own: a slim
 // title line, the bill and its panel, and "See all New York bills" (html.solo); a plain #S7421 opens it in the tracker.
-const SOLO_RE = /^#([A-Z]{1,3}\d{1,5})&share(?:&issue=[a-z0-9-]+)?(?:&side=(?:support|oppose))?$/i;
+const SOLO_RE = /^#([A-Z]{1,7}\d{1,6})&share(?:&issue=[a-z0-9-]+)?(?:&side=(?:support|oppose))?$/i;
 function openFromHash() {
-  const m = location.hash.match(/^#([A-Z]{1,3}\d{1,5})(?:&share)?(?:&issue=([a-z0-9-]+))?(?:&side=(?:support|oppose))?$/i);
+  const m = location.hash.match(/^#([A-Z]{1,7}\d{1,6})(?:&share)?(?:&issue=([a-z0-9-]+))?(?:&side=(?:support|oppose))?$/i);
   if (!m) return false;
   readLinkSide(m[1]);
   const solo = SOLO_RE.test(location.hash);
@@ -2330,7 +2337,8 @@ function soloAddress(b) {
       base.href = new URL("./", location.href).href;
       document.head.prepend(base);
     }
-    const u = new URL(billLink(b));
+    // (A shared "I oppose" link keeps its ?side= through a reload: 2026-12-05.)
+    const u = new URL(billLink(b, linkSide(b)));
     history.replaceState(history.state, "", u.pathname + u.search);
   } catch (e) {}
 }
@@ -5892,7 +5900,8 @@ function nextSteps(b, bare = false) {
   what = what.replace(/<p class="when">/g, '<p class="when m">').replace(/<p>/g, '<p class="m">');
   { const t = hearingTerm(what); HEARING_SAID.set(b.idx, t !== what); what = t; }
   const tl = taList(b, side), wrote = taWrote(b);
-  if (bare) return `<div class="next nx">${roadPic(b, !!plan.via)}<div class="nxb">${viaHead}${head ? `<p class="t">${head}</p>` : ""}${what}</div></div>`;  // (the row above gives the odds)
+  // (A card keeps the step's odds too: frames' rows have none, 2026-12-05.)
+  if (bare) return `<div class="next nx">${roadPic(b, !!plan.via)}<div class="nxb">${viaHead}${head ? `<p class="t">${head}</p>` : ""}${what}${plan.noOdds && !why.length ? "" : odds}</div></div>`;
   return `<div class="next nx">${roadPic(b, !!plan.via)}<div class="nxb">${viaHead}${head ? `<p class="t">${head}</p>` : ""}${what}${plan.noOdds && !why.length ? "" : odds}${plan.ahead || ""}${tl ? "" : lines.join("")}${wrote ? `<p class="ta-wrote">${esc(wrote)}</p>` : ""}</div>${tl ? sideLine(b, side, sug) : ""}${tl}${tl ? billActs(b) : contacts}</div>`;
 }
 // A bill whose contents became law inside a larger bill (b.partOf): "Became law as part of HF1830 · Chapter 62 · May 24,
@@ -5921,8 +5930,9 @@ function foldedBlock(b) {
     html: list(rows.slice(0, 10)) + (rows.length > 10 ? `<details class="memo"><summary>${num(rows.length - 10)} more</summary>${list(rows.slice(10))}</details>` : "") };
 }
 // "Your side", once, above the people to write to.
-// (sug: the side a shared link suggests, pressed but not saved: "from the link" says so until the visitor picks one.)
-const sideLine = (b, side, sug = false) => `<p class="ta2-side">Your side <span class="seg${sug ? " sug" : ""}">${["support", "oppose"].map((s) => `<button type="button" data-panelstance="${s}" data-idx="${b.idx}" aria-pressed="${side === s}">${s[0].toUpperCase() + s.slice(1)}</button>`).join("")}</span>${sug ? ` <small class="sugnote">from the link; pick one to keep it</small>` : ""}</p>`;
+// (sug: the side a shared link suggests, pressed but not saved: "from the link" says so until the visitor picks one; or
+// the words for another source, a list's side: "from the list; ...".)
+const sideLine = (b, side, sug = false) => `<p class="ta2-side">Your side <span class="seg${sug ? " sug" : ""}">${["support", "oppose"].map((s) => `<button type="button" data-panelstance="${s}" data-idx="${b.idx}" aria-pressed="${side === s}">${s[0].toUpperCase() + s.slice(1)}</button>`).join("")}</span>${sug ? ` <small class="sugnote">${sug === true ? "from the link; pick one to keep it" : esc(sug)}</small>` : ""}</p>`;
 
 // Bills still open for comment, listed right here (filters on the Bills tab don't apply).
 let openShown = 25;
@@ -7694,7 +7704,7 @@ function panelTags(b, inCard = false) {
   const tags = (b.shell ? `<span class="tag narrow">${TERM(STATE.shellTag || "Shell bill", SHELL_TIP)}</span>` : "") + (STATE.rowTags?.(b) || "")
     + (NARROW_TAG[b.narrow] ? `<span class="tag narrow">${NARROW_TAG[b.narrow]}</span>` : "") + chapTag(b)
     + noes.map((L) => `<span class="tag vno">${esc(shortName(L.name))} voted no</span>`).join("")
-    + b.topics.map((t) => `<span class="tag">${esc(TOPICS[t])}</span>`).join("") + historyTags(b);
+    + historyTags(b);  // (The topics are at the foot of "What it does": topicLine().)
   const party = NOPARTY || inCard ? "" : partyTag(b);
   if (!tags && !party && !facts.length) return "";
   return `<div class="ptags">${party}${facts.length ? `<span class="pfacts">${facts.join(" · ")}</span>` : ""}${tags ? `<span class="tags">${tags}</span>` : ""}</div>`;
@@ -8399,13 +8409,14 @@ function logLine(e, del) {
     + `${msg && e.msg ? `<div class="logmsg" data-logmsgbox="${e.id}" hidden><p class="lm-h">The message as you wrote it here</p><pre>${esc(e.msg)}</pre></div>` : ""}</li>`;
 }
 // A bill's own actions, folded, just under whom to write to: "Your actions (2)".
-const billActs = (b, del) => { const es = !SHARED ? logOf(b) : []; return es.length ? `<details class="billacts"><summary>Your actions (${num(es.length)})</summary><ul class="logged">${es.map((e) => logLine(e, del)).join("")}</ul></details>` : ""; };
+// (On someone else's list too: it's the visitor's own log, 2026-12-05.)
+const billActs = (b, del) => { const es = logOf(b); return es.length ? `<details class="billacts"><summary>Your actions (${num(es.length)})</summary><ul class="logged">${es.map((e) => logLine(e, del)).join("")}</ul></details>` : ""; };
 function removeLog(id) { for (const k of Object.keys(LOG)) { LOG[k] = LOG[k].filter((e) => e.id !== id); if (!LOG[k].length) delete LOG[k]; } saveLog(); }
 
 // (reps: "Your legislators: ... change" joins the quiet row, as at the foot of a bill's own panel.)
-function logBlock(x, reps = "") {
+// (acts: "Your actions" above the row; the bill panel has them under whom to write to, where there are rows.)
+function logBlock(x, reps = "", acts = true, card = true) {
   const { b } = x;
-  const entries = logOf(b);
   const who = [];
   if (x.key) who.push(titleOf(x.key));
   for (const r of x.reps) who.push(titleOf(r));
@@ -8413,8 +8424,8 @@ function logBlock(x, reps = "") {
   if (!who.includes(EXEC.office)) who.push(EXEC.office);
   who.push("Someone else");
   return `<div class="log">
-    ${billActs(b, true)}
-    <div class="billfoot"><button class="linkish" type="button" data-logopen="${b.idx}">+ Log an action</button>${copyLinks(b, true)}${reps}</div>
+    ${acts ? billActs(b, true) : ""}
+    <div class="billfoot"><button class="linkish" type="button" data-logopen="${b.idx}">+ Log an action</button>${copyLinks(b, card)}${reps}</div>
     <form class="logform" data-logform="${b.idx}" hidden>
       <label>Date <input type="date" name="d" value="${isoToday()}" required></label>
       <label>Who <select name="who">${who.map((w) => `<option>${esc(w)}</option>`).join("")}</select></label>
@@ -8691,26 +8702,33 @@ function watchCard(x, bodyOnly) {
     // this list"), at the end of the card's top line (2026-12-05, the owner).
     const rmWords = EMBED?.ownList ? "Remove from this list" : !e ? "" : EMBED ? "Remove from Starred" : "Remove from your watchlist";
     const rmBtn = bodyOnly && rmWords ? `<button type="button" class="linkish wcardrm" data-cardrm="${b.idx}">${rmWords}</button>` : "";
-    const top = bodyOnly && (showStance(b, e) || rmBtn) ? `<p class="wside">${showStance(b, e) ? `Your side: ${sideButtons(b, e.stance, `data-stance="${b.idx}"`)}` : ""}${rmBtn}</p>` : "";
+    // Your side: the bill panel's own buttons (sideLine()), starred or not, so a draft never assumes support (2026-12-05).
+    // On someone else's list its side is suggested until the visitor picks their own.
+    const ownSide = panelStance(b), seed = SHARED ? sharedStance(b) : null, side = ownSide || seed;
+    const top = bodyOnly && rmBtn ? `<p class="wside">${rmBtn}</p>` : "";
     const odds = "";  // (the row and the next step carry the step's odds; the old whole-path line said a different number)
     const why = `${!x.key && x.plan?.reason ? `<p class="why">${esc(x.plan.reason)}</p>` : ""}${!x.key ? reintroAsk(b, x.stance) : ""}`;
     const note = !SHARED && myPublished()?.group ? `<details class="noteedit"${pubText().notes[baseNum(b.nums[0])] ? " open" : ""}><summary>Add a note</summary><textarea data-pubnote="${esc(baseNum(b.nums[0]))}" rows="2" maxlength="1000" placeholder="Why this bill matters or what to say about it">${esc(pubText().notes[baseNum(b.nums[0])] || "")}</textarea></details>` : "";
     // (A list's card that isn't the visitor's own still gets "Copy link to share": 2026-12-05, the owner couldn't copy a
     // bill's link from a list on Your bills.)
-    const log = SHARED ? `<div class="log"><div class="billfoot">${copyLinks(b, true)}</div></div>` : logBlock(x, bodyOnly && taList(b, SHARED ? x.stance : watchStance(b) || null) ? repsLine() : "");
+    // (On someone else's list too: Log an action, the visitor's own actions and their legislators, 2026-12-05.)
+    const log = logBlock(x, bodyOnly && taList(b, side) ? repsLine() : "");
     // Opened below its row (or in a list page's frame), the card is the bill's panel, as on the Bills list: what you can
     // do first (your side, whom to ask, the odds, your actions), then everything else (fillDetail(), "inplace").
     if (bodyOnly) {
       // Whom to write to as in the bill's own panel (taList(): one row per person, "Draft ›"; 2026-11-25, the owner's
       // layout B), the sponsors of a decided or out-of-time bill too ("reintroduce it next session"); no headings.
       // (The "Next:" block first, so the testimony row knows whether it already explains "hearing": HEARING_SAID.)
-      const ns = nextSteps(b, true), tl = taList(b, SHARED ? x.stance : watchStance(b) || null), wrote = taWrote(b);
+      const ns = nextSteps(b, true), tl = taList(b, side), wrote = taWrote(b);
+      // (As in the panel: "Your side" above the rows, and on a decided bill where there's someone to thank.)
+      const thx = !tl && !x.plan?.actionable && thankRows(b, "support", []).concat(thankRows(b, "oppose", [])).length;
+      const sl = tl || thx ? sideLine(b, side, !ownSide && seed ? "from the list; pick one to keep it" : false) : "";
       // (The "Next:" block above says the step, its odds and why it waits: the card's own reason line would repeat it.)
       const whyNow = "";
-      const can = `${top}${wrote ? `<p class="ta-wrote">${esc(wrote)}</p>` : ""}${odds}${whyNow}${tl || action}${note}${log || (tl ? `<div class="billfoot">${repsLine()}</div>` : "")}`;
+      const can = `${top}${sl}${wrote ? `<p class="ta-wrote">${esc(wrote)}</p>` : ""}${odds}${whyNow}${tl || action}${note}${log}`;
       // The bill's steps first, as in its own panel (roadPic(): 2026-11-24, the owner missed it on watchlist cards).
       return `<article class="wcard open${ONE_CARD() ? "" : " inplace"}" data-idx="${b.idx}"><div class="wbody">
-        ${ns}
+        ${topLinks(b)}${ns}
         ${can.trim() ? `<div class="wcan">${can}</div>` : ""}
         <details class="bill morebill inplace" data-idx="${b.idx}" open><summary>More about this bill</summary><div class="detail"></div></details>
       </div></article>`;
@@ -8768,11 +8786,8 @@ const ONE_CARD = () => !!EMBED && !EMBED.list && !EMBED.mine;
 // page's height sent to the list's page whenever it changes, so the frame fits.
 function embedCard(x, cardFor) {
   $("wl").innerHTML = "";
-  // The legislature's own page for the bill, at the card's top (2026-12-04, the owner: in an opened card it was only in
-  // "More about this bill", and the footer's link to this site's page was taken for it).
-  const off = x ? officialLinks(x.b, x.b.vers[0]).main || STATE.billUrl(x.b.nums[0]) : "";
-  const offl = off ? `<p class="offl"><a href="${esc(off)}" target="_blank" rel="noopener" data-out="bill-page">The bill on ${esc(BODY)}&rsquo;s site ↗</a></p>` : "";
-  $("wlList").innerHTML = x ? offl + cardFor(x) : `<p class="muted">This bill isn't in the ${span(DATA.session)} session's data.</p>`;
+  // (The legislature's page and this site's page for the bill are at the card's top: topLinks(), in watchCard().)
+  $("wlList").innerHTML = x ? cardFor(x) : `<p class="muted">This bill isn't in the ${span(DATA.session)} session's data.</p>`;
   const d = $("wlList").querySelector(".morebill");
   if (d) fillDetail(d);
   embedSize();
@@ -9002,15 +9017,38 @@ function drawAll() {
 // heading) inside.
 // "What it does", open (2026-11-25, the owner: a folded line cut mid-sentence wasted two lines on a fragment): the first
 // few lines of the summary, with "Read more" when there's more.
-function whatBox(body) {
-  if (!body || !body.trim()) return "";
+// (foot: the "Issues:" and "Topics:" lines, topicLine(); alone when there's no "What it does".)
+function whatBox(body, foot = "") {
+  if (!body || !body.trim()) return foot ? `<section class="whatbox wb-only">${foot}</section>` : "";
   // (The summary's own "Read the rest" fold is opened up: "Read more" here shows all of it in one click.)
   // (Not a summary in parts: its list shows a line a part, the rest folded, digestHtml().)
   const inner = body.replace(/<h4>[^<]*<\/h4>/, "").replace(/<details class="memo"><summary>Read the rest<\/summary>([\s\S]*?)<\/details>/, "$1"),
     long = !inner.includes('class="dg-list"') && inner.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").length > 330;
   return `<section class="whatbox"><h4 class="wb-h">What it does</h4><div class="wb-body${long ? " clamp" : ""}">${inner}</div>`
-    + (long ? `<button type="button" class="linkish wb-more" aria-expanded="false">Read more</button>` : "") + `</section>`;
+    + (long ? `<button type="button" class="linkish wb-more" aria-expanded="false">Read more</button>` : "") + foot + `</section>`;
 }
+// "Issues: Earthquakes · Data privacy" and "Topics: Labor · Housing" at the foot of "What it does", in every view that opens
+// a bill (2026-12-05, the owner: a bill's topics could be picked in the filters but not seen on the bill). Issues: the
+// national issues it's on (its shard's ids, build_data.py's issue_ids(); public site only), each linked to the issue's page
+// at this state; inside an issue's page, that issue first and not a link. A large bill whose main parts already name their
+// issues lists only the others. Topics: the 14 shared ones, each linked to this state's Bills list with that topic.
+function topicLine(b) {
+  const names = DATA.issueNames || {}, top = ROOT ? new URL("../", ROOT).href : "";
+  let here = "";
+  try { if (parent !== window) here = parent.location.pathname.match(/\/issues\/([a-z0-9-]+)\/?$/)?.[1] || ""; } catch (e) {}
+  const main = new Set((mainParts(b)?.main || []).map((x) => x[0]));
+  const ids = top ? (b.iss || []).map((k) => [k.replace(/^~/, ""), k[0] === "~"]).filter(([k]) => names[k] && !main.has(k)) : [];
+  ids.sort((x, y) => (y[0] === here) - (x[0] === here));
+  const iss = ids.map(([k, part]) => (k === here ? `${esc(names[k])} (this page)`
+    : `<a href="${esc(`${top}issues/${k}/#${STATE.code}`)}">${esc(names[k])}</a>${part ? " (one part)" : ""}`));
+  const tops = (b.topics || []).filter((t) => TOPICS[t]).map((t) => `<a href="${esc(viewHref(`topics=${t}`))}" data-topiclink="${esc(t)}">${esc(TOPICS[t])}</a>`);
+  const line = (head, xs) => (xs.length ? `<p><b>${head}:</b> ${xs.join(' <span class="sep" aria-hidden="true">·</span> ')}</p>` : "");
+  const out = line(main.size ? "Other issues" : `Issue${iss.length > 1 ? "s" : ""}`, iss) + line(`Topic${tops.length > 1 ? "s" : ""}`, tops);
+  return out ? `<div class="wb-tags">${out}</div>` : "";
+}
+// This session's Bills list with a view link's filters (#v&topics=env): its page from a frame or a bill's own page (whose
+// <base> is the state's folder), handled in place on the page itself (the click handler in wire()).
+const viewHref = (q) => `${DATA.session === LATEST ? "./" : DATA.sessions.find((x) => x.session === DATA.session)?.url || "./"}#v&${q}`;
 // The bill's official fiscal note (2026-12-03, the owner approved it after a mock; notes/fiscal-notes-survey.md): who
 // wrote it and a link, and its headline where the note states one plainly (moneyOf(b).fn from states/<st>/fiscal.py:
 // {u: address, by: the office, c: "No cost to the state" or "", v: which version, t: a tip, k: the link's words when the
@@ -9215,6 +9253,13 @@ function sponsHint(b) {
 // A large bill's fold says what's in it: "Its main parts: school vouchers, firearms, …" (in place of its formal title).
 const mainHint = (b) => { const p = mainParts(b); return p && p.main.length ? clipText(`Its main parts: ${p.main.map((x) => x[2]).join(", ")}`, 90) : ""; };
 const simHint = (b) => { const k = b.similar.filter((x) => x.s >= 70).length; return b.similar.length ? `${b.similar.length}${k ? `, ${k} nearly the same` : ""}` : ""; };
+// An opened bill's own links, at its top right in every view (2026-12-05, the owner: one place and one wording): the bill on
+// the legislature's site, and on the public site the bill's own page here (hidden on that page itself: html.solo).
+function topLinks(b) {
+  const off = officialLinks(b, b.vers[0]).main || STATE.billUrl?.(b.nums[0]) || "";
+  const own = ROOT ? `<span class="ownpage">${off ? '<span class="sep" aria-hidden="true">·</span>' : ""}<a href="${esc(billLink(b))}">Open on its own page</a></span>` : "";
+  return off || own ? `<p class="toplinks">${off ? `<a href="${esc(off)}" target="_blank" rel="noopener" data-out="bill-page">The bill on ${esc(BODY)}&rsquo;s site ↗</a>` : ""}${own}</p>` : "";
+}
 function fillDetail(el) {
   const d = el.querySelector(".detail");
   if (d.dataset.done) return;
@@ -9246,10 +9291,13 @@ function fillDetail(el) {
   // each fold's line saying a little of what's in it; a watchlist card folds the same way (2026-11-24, the owner).
   const hist = historyBlock(b), spons = sponsorsBlock(b), sim = similarBlock(b), fin = foldedBlock(b);
   // (On the public site, a link to the bill on its own page, /ny/bill/S9276: 2026-11-27, the owner.)
-  const own = !inCard && ROOT && !EMBED ? `<a class="ownpage" href="${esc(billLink(b))}">Open on its own page ↗</a>` : "";
-  const html = `${own}${inCard ? "" : issueBox(b)}${inCard ? "" : linkSideLine(b)}${inCard ? "" : nextSteps(b)}
+  const own = inCard ? "" : topLinks(b);
+  const ns = inCard ? "" : nextSteps(b);
+  // (The footer: "+ Log an action", as on every card (2026-12-05); "Your actions" here when the block above has none.)
+  const foot = inCard ? "" : logBlock({ b, ...keyAction(b, panelStance(b) || "support") }, myReps().length || !taGroups(b, panelStance(b)).some((g) => g.kind === "where") ? repsLine() : "", !ns.includes('class="billacts"'), false);
+  const html = `${own}${inCard ? "" : issueBox(b)}${inCard ? "" : linkSideLine(b)}${ns}
     ${STATE.resetNote?.(b) ? `<p class="reset">${esc(STATE.resetNote(b))}</p>` : ""}
-    ${whatBox(what)}${fiscalNote(b)}
+    ${whatBox(what, topicLine(b))}${fiscalNote(b)}
     ${fin ? pfold(b.stage === 5 ? "Bills that became law inside it" : "Bills now part of it", fin.hint, fin.html) : ""}
     ${pfold("History", histHint(hist), hearingTerm(hist + `<div class="allacts"><h5 class="aa-h">Every action</h5><div class="versions">${b.vers.map((v) => verBlock(v, b).replace('<details class="acts">', '<details class="acts" open>')).join("")}</div></div>`))}
     ${vdiffFold(b)}
@@ -9260,7 +9308,7 @@ function fillDetail(el) {
     ${folded ? "" : twinLine(b)}
     ${pfold("This bill in other sessions", [...new Set(b.hist.map((e) => e[0]))].sort().map(span).join(", "), lineage(b))}
     ${pfold("Similar bills", simHint(b), sim)}
-    ${inCard ? "" : `<div class="billfoot">${copyLinks(b)}${myReps().length || !taGroups(b, panelStance(b)).some((g) => g.kind === "where") ? repsLine() : ""}</div>`}
+    ${foot}
     ${officialMore(b)}`;
   // (Who decides can depend on every bill's history: meetings().)
   if (MISSING.size) return waitIn(d, Promise.all([...MISSING].map((k) => need(k))), again);
@@ -9514,7 +9562,7 @@ function wire() {
   });
   $("active").addEventListener("click", (e) => {
     const chip = e.target.closest("button"); if (!chip) return;
-    if (chip.dataset.clear === "all") { ONE = null; if (/^#[A-Z]{1,3}\d/i.test(location.hash)) clearHash(location.pathname + location.search); }
+    if (chip.dataset.clear === "all") { ONE = null; if (/^#[A-Z]{1,7}\d/i.test(location.hash)) clearHash(location.pathname + location.search); }
     if (chip.dataset.clear === "all") { Object.assign(state, blank(), { sort: state.sort }, PRESET?.who ? { who: PRESET.who, whoCos: state.whoCos } : {}); syncControls(); render(); return; }
     clearFilter(chip.dataset.k, chip.dataset.v);
   });
@@ -9537,6 +9585,8 @@ function wire() {
       if (box) box.outerHTML = nextSteps(b);
       // (Rows with no side yet elsewhere, a watchlist card's: drawn again with it.)
       for (const el of document.querySelectorAll(`.ta[data-ta="${b.idx}"][data-tastance=""]`)) el.outerHTML = taList(b, ps.dataset.panelstance);
+      // (Picked in a card, the bill not starred: the card drawn again, its side pressed; a starred one is by setWatch.)
+      if (ps.closest(".wcard") && !isWatched(b)) renderWatchView();
       return;
     }
     const s = e.target.closest(".sidebtn[data-stance]");
@@ -9802,6 +9852,21 @@ function wire() {
   };
   // Browsers fire popstate for Back, Forward and any change to the #part of the address.
   window.addEventListener("popstate", syncFromUrl);
+  // A topic picked at the foot of an opened bill's "What it does" (topicLine()): on the state's own page, the Bills list with
+  // that topic and no other filters, as its view link would open it; from a frame or a bill's own page, the link loads it.
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest?.("a[data-topiclink]");
+    if (!a || EMBED || document.documentElement.classList.contains("solo") || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    if (ONE != null) { ONE = null; ONE_SAVED = null; }
+    clearHash();  // (then syncViewHash() writes the view's #v&topics=...)
+    Object.assign(state, blank(), { topics: new Set([a.dataset.topiclink]) });
+    syncControls();
+    showView("bills");
+    render();
+    countUse("topic-from-bill");
+    scrollTo({ top: 0 });
+  });
   // Copy an email: one bill (button on its card) or several bills for the same person.
   const copyText = async (btn, text, helped = false) => {
     try { await navigator.clipboard.writeText(text); (()=>{const w=btn.textContent;btn.textContent="Copied";setTimeout(()=>{btn.textContent=w;},2000);})(); }
@@ -9835,15 +9900,33 @@ function wire() {
     (near.closest("form, .act, .wcard .wbody, li, p, div") || near).after(box);
     countUse("support/shown");
   };
-  $("wlList").addEventListener("submit", (e) => {
-    const f = e.target.closest("[data-logform]"); if (!f) return;
+  // "+ Log an action": on a card and in a bill's panel (2026-12-05).
+  document.addEventListener("submit", (e) => {
+    const f = e.target.closest?.("[data-logform]"); if (!f) return;
     e.preventDefault();
-    const data = new FormData(f);
+    const data = new FormData(f), host = f.closest("#wlList, #list, #openNow, #govRec") || document, b = BILLS[+f.dataset.logform];
     countUse(`action-logged/${(new FormData(f).get("how") || "other").toLowerCase()}`);
     step("logged an action");
-    addLog(BILLS[+f.dataset.logform], { d: data.get("d") || isoToday(), who: data.get("who"), how: data.get("how"), note: (data.get("note") || "").trim() });
-    renderWatchView();
-    supportNote($("wlList").querySelector(`[data-logform="${f.dataset.logform}"]`));
+    addLog(b, { d: data.get("d") || isoToday(), who: data.get("who"), how: data.get("how"), note: (data.get("note") || "").trim() });
+    redrawWatchButtons(b);
+    supportNote(host.querySelector(`[data-logform="${f.dataset.logform}"]`));
+  });
+  document.addEventListener("click", (e) => {
+    const open = e.target.closest?.("[data-logopen]");
+    if (open) { const f = open.closest(".log")?.querySelector("[data-logform]"); if (f) { f.hidden = false; open.hidden = true; } return; }
+    const cancel = e.target.closest?.("[data-logcancel]");
+    if (cancel) { const f = cancel.closest("form"); f.hidden = true; f.closest(".log")?.querySelector("[data-logopen]")?.removeAttribute("hidden"); return; }
+    const del = e.target.closest?.("[data-unlog]");
+    if (del) {
+      removeLog(+del.dataset.unlog);
+      for (const d of document.querySelectorAll("#list .bill .detail, #openNow .bill .detail, #govRec .bill .detail")) {
+        if (!d.dataset.done) continue;
+        delete d.dataset.done;
+        const el = d.closest(".bill");
+        if (el.open) fillDetail(el);
+      }
+      renderWatchView();
+    }
   });
   $("wlList").addEventListener("click", (e) => {
     const btn = e.target.closest("[data-multi]"); if (!btn) return;
@@ -9936,12 +10019,8 @@ function wire() {
     // The title is the card's toggle (a button); a click anywhere else on the head that isn't a control does the same.
     const head = e.target.closest("[data-wtoggle]");
     if (head && (e.target.closest("[data-wtitle]") || !e.target.closest("button, a, input, select, textarea, [data-tip]"))) { toggleCard(head); return; }
-    const open = e.target.closest("[data-logopen]");
-    if (open) { const f = $("wlList").querySelector(`[data-logform="${open.dataset.logopen}"]`); f.hidden = false; open.hidden = true; return; }
-    const cancel = e.target.closest("[data-logcancel]");
-    if (cancel) { const f = cancel.closest("form"); f.hidden = true; f.previousElementSibling.hidden = false; return; }
-    const del = e.target.closest("[data-unlog]");
-    if (del) { removeLog(+del.dataset.unlog); renderWatchView(); return; }
+    // ("+ Log an action", Cancel and × are the document's: above.)
+    if (e.target.closest("[data-logopen], [data-logcancel], [data-unlog]")) return;
     const link = e.target.closest("[data-cardlink]");
     if (link) { countUse(/[?&]side=/.test(link.dataset.link || "") ? "bill-link-copied/side" : "bill-link-copied"); copyText(link, link.dataset.link || billLink(BILLS[+link.dataset.cardlink])); return; }
     const btn = e.target.closest("[data-email]"); if (!btn) return;
@@ -10805,7 +10884,7 @@ function mergeShard(p, only) {
   const T = p.strings;
   // (Bills are found by index, or by number when the shard comes from a newer build than the list.)
   const find = (j, num) => (BILLS[j]?.nums[0] === num ? BILLS[j] : BILLS.find((x) => x.nums[0] === num));
-  for (const [j, num, title, acts, summary, hist, votes, similar, veto, cos, more, money, vdiff, lawSecs] of p.b) {
+  for (const [j, num, title, acts, summary, hist, votes, similar, veto, cos, more, money, vdiff, lawSecs, iss] of p.b) {
     if (only && !only.has(baseNum(num))) continue;
     const b = find(j, num);
     if (!b || (only && b.full)) continue;
@@ -10820,6 +10899,7 @@ function mergeShard(p, only) {
     b.money = money || null;  // (its budget matches: moneyOf())
     b.vdiff = vdiff || null;  // (what its amendments changed: vdOf())
     b.lawSecs = lawSecs || null;  // (the line of the law sections it changes: lawsFold())
+    b.iss = iss || null;  // (the issues it's on, "~" through one part: topicLine())
     b._hay = null; b.full = true;
   }
   // The similar bills they name: titles, and histories where the panel's word for how far one got reads it (endedOf()).
@@ -11391,7 +11471,7 @@ wire();
 // downloading at once, while the list part is still on its way.
 function prefetchFromAddress() {
   const h = location.hash, nums = [];
-  const one = h.match(/^#([A-Z]{1,3}\d{1,5})(?:&share)?(?:&issue=[a-z0-9-]+)?(?:&side=(?:support|oppose))?$/i);
+  const one = h.match(/^#([A-Z]{1,7}\d{1,6})(?:&share)?(?:&issue=[a-z0-9-]+)?(?:&side=(?:support|oppose))?$/i);
   if (one) nums.push(one[1].toUpperCase());
   const w = h.match(/^#(?:w|embed)=(\d{4})\.([A-Z0-9.-]+)$/);
   if (w && w[1] === SPLIT.session) nums.push(...w[2].split(".").filter(Boolean).map((n) => n.replace(/^-/, "")));
