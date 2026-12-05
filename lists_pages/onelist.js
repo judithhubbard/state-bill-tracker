@@ -126,7 +126,7 @@ const OneList = (() => {
   // A star: in this browser's watchlist or not (data-star "st|session|number"; the page handles the click).
   function star(st, session, num, name) {
     const on = `${session}:${baseNum(num)}` in readWatch(st);
-    return `<button type="button" class="star" data-star="${esc(`${st}|${session}|${baseNum(num)}`)}" aria-pressed="${on}" aria-label="${esc(`${on ? "Remove" : "Add"} ${name} ${on ? "from" : "to"} your watchlist`)}" title="${on ? "Remove from your watchlist" : "Add to your watchlist"}">${on ? "★" : "☆"}</button>`;
+    return `<button type="button" class="star" data-star="${esc(`${st}|${session}|${baseNum(num)}`)}" aria-pressed="${on}" aria-label="${esc(`${on ? "On your watchlist" : "Add to your watchlist"}: ${name}`)}" title="${on ? "On your watchlist" : "Add to your watchlist"}">${on ? "★" : "☆"}</button>`;
   }
   // The last email this browser noted about a bill, from its state's action log (tracker.html's "Take action" writes it):
   // "✓ You wrote to Sens. Amato and Schepisi · Nov 26".
@@ -153,7 +153,9 @@ const OneList = (() => {
     const rows = list.map((x) => (x.later && x.later[0] > x.session
       ? { ...x, laterStar: star(x.st, x.later[0], x.later[1], `${nameOf({ ...x, full: x.later[1] })} (${x.later[2]})`).replace('class="star"', 'class="star inline"') } : x));
     WatchRows.draw(box, rows, { ...opt, stName, newText: (x) => `${x.action || ""}${x.news ? ` · ${fmtDay(x.news)}` : ""}`, wroteOf: opt.mine ? wrote : undefined,
-      buttons: (x) => star(x.st, x.session, x.full || x.num, nameOf(x)),  // (the list button is in the opened card)
+      // The star, then the list button (named.js, where the page has it: Your bills, shared lists).
+      buttons: (x) => star(x.st, x.session, x.full || x.num, nameOf(x))
+        + (window.NamedLists?.ready() ? NamedLists.button(NamedLists.code(x.st, x.session, x.full || x.num), nameOf(x)) : ""),
       onRow: (id, x) => { byId.set(id, x); Opener.row(id, { st: x.st, session: x.session, page: x.page, full: x.full, stance: x.stance, href: x.href, name: nameOf(x), mine: !!opt.mine,
         issue: opt.issue && x.at ? { ...opt.issue, at: x.at } : null }); } });
     box._rows = byId;

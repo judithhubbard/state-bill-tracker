@@ -276,6 +276,12 @@ input[type="search"], select { width: 100%; min-width: 0; font: inherit; font-si
 .billrow > .rowstar { position: absolute; left: 4px; top: calc(12px + 19.55px); display: grid; justify-items: start; }
 .rowstar .nlbtn { margin-top: -3px; }
 .billrow > .rowstar.two { top: calc(12px + 2 * 19.55px); }
+/* Phones: the star and the list button under the number, 40px each to tap (the invisible copies keep their room). */
+@media (max-width: 640px) {
+  .billrow > .rowstar { left: 0; }
+  .rowstar .watchbtn, .rowstar .nlbtn, .starspace .watchbtn, .starspace .nlbtn { width: 40px; height: 40px; margin: 0; padding: 0; display: inline-grid; place-items: center; }
+  .wrows .wr-btns .watchbtn { width: 40px; height: 40px; }
+}
 .bill > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 116px minmax(0, 1fr) 190px; gap: 14px; padding: 12px 4px; align-items: start; }
 .bill > summary::-webkit-details-marker { display: none; }
 .bill > summary:hover { background: var(--sheet); }
@@ -5873,7 +5879,7 @@ function foldedBlock(b) {
 }
 // "Your side", once, above the people to write to.
 // (sug: the side a shared link suggests, pressed but not saved: "from the link" says so until the visitor picks one.)
-const sideLine = (b, side, sug = false) => `<p class="ta2-side">Your side <span class="seg${sug ? " sug" : ""}">${["support", "oppose"].map((s) => `<button type="button" data-panelstance="${s}" data-idx="${b.idx}" aria-pressed="${side === s}">${s[0].toUpperCase() + s.slice(1)}</button>`).join("")}</span>${sug ? ` <small class="sugnote">from the link; pick one to keep it</small>` : ""}${listButton(b) ? `<span class="wlists">Lists ${listButton(b)}</span>` : ""}</p>`;
+const sideLine = (b, side, sug = false) => `<p class="ta2-side">Your side <span class="seg${sug ? " sug" : ""}">${["support", "oppose"].map((s) => `<button type="button" data-panelstance="${s}" data-idx="${b.idx}" aria-pressed="${side === s}">${s[0].toUpperCase() + s.slice(1)}</button>`).join("")}</span>${sug ? ` <small class="sugnote">from the link; pick one to keep it</small>` : ""}</p>`;
 
 // Bills still open for comment, listed right here (filters on the Bills tab don't apply).
 let openShown = 25;
@@ -7672,7 +7678,7 @@ function billRow(b) {
           <div class="status bstat">${track(b)}${statusText(b)}</div>
         </summary>
         <div class="detail"></div>
-      </details><div class="rowstar${second ? " two" : ""}">${watchButton(b)}</div></div>`.replace(/ role="button" tabindex="0" aria-label="What this means"/g, ' aria-hidden="true"')
+      </details><div class="rowstar${second ? " two" : ""}">${watchButton(b, true, true)}</div></div>`.replace(/ role="button" tabindex="0" aria-label="What this means"/g, ' aria-hidden="true"')
         // (A term's tip inside the row's summary isn't a control of its own: the summary is (axe's nested-interactive,
         // OK's "Shell bill" tag, 2026-11-29); it still shows on pointing.)
         .replace(/<span class="term" role="button" tabindex="0" /g, '<span class="term" ');
@@ -7984,14 +7990,14 @@ const SIDES = [["support", "Support"], ["oppose", "Oppose"]];
 const sideButtons = (b, on, attr) => `<span class="sides" role="group" aria-label="Your side on ${esc(b.nums[0])}">${SIDES.map(([k, w]) => `<button type="button" class="sidebtn ${k}" ${attr} data-side="${k}" aria-pressed="${on === k}">${w}</button>`).join("")}</span>`;
 function starSpace(b) {
   const e = watchEntry(b);
-  return `<span class="watchbtn">${e ? "★" : "☆"}</span>` + (showStance(b, e) ? `<span class="sides">${SIDES.map(([k, w]) => `<span class="sidebtn ${k}">${w}</span>`).join("")}</span>` : "");
+  return `<span class="watchbtn">${e ? "★" : "☆"}</span>${listButton(b) ? '<span class="nlbtn"></span>' : ""}` + (showStance(b, e) ? `<span class="sides">${SIDES.map(([k, w]) => `<span class="sidebtn ${k}">${w}</span>`).join("")}</span>` : "");
 }
 // Beside the star, on the public site when this browser has lists made with the list editor: a button that adds the bill
 // to them (lists_pages/named.js's menu). The star stays the watchlist.
 const listButton = (b) => (ROOT && window.NamedLists?.ready() ? NamedLists.button(NamedLists.code(STATE.code, DATA.session, b.nums[0]), b.nums[0]) : "");
 function watchButton(b, withStance = true, withList = false) {
   const e = watchEntry(b);
-  return `<button class="watchbtn" type="button" data-watch="${b.idx}" aria-pressed="${!!e}" aria-label="${e ? "Remove" : "Add"} ${esc(b.nums[0])} ${e ? "from" : "to"} your watchlist" title="${e ? "Remove from" : "Add to"} your watchlist">${e ? "★" : "☆"}</button>${withList ? listButton(b) : ""}`
+  return `<button class="watchbtn" type="button" data-watch="${b.idx}" aria-pressed="${!!e}" aria-label="${e ? "On your watchlist" : "Add to your watchlist"}: ${esc(b.nums[0])}" title="${e ? "On your watchlist" : "Add to your watchlist"}">${e ? "★" : "☆"}</button>${withList ? listButton(b) : ""}`
     + (withStance && showStance(b, e) ? sideButtons(b, e.stance, `data-stance="${b.idx}"`) : "");
 }
 // ---- Shared lists (public site only): one link, /list/<slug>, that shows this watchlist. The lists Worker
@@ -8519,7 +8525,7 @@ function renderWatchView() {
       isNew: (r) => isWatched(r.b) && hasNews(r.b),
       newText: (r) => { const [d, t] = newActions(r.b)[0]; return `${newsWhat(t, d, r.b)} · ${fmtDate(d)}`; },
       oddsOf: (r) => (r.b.stage >= 5 || BF.foldOf(r.b) ? "" :stepOdds(r.b, roadOf(r.b, false).now)), wroteOf: (r) => fuLine(r.b) || taWrote(r.b),
-      buttons: (r) => watchButton(r.b, false),
+      buttons: (r) => watchButton(r.b, false, true),
       card: (r) => (W_OPEN.has(billKey(r.b)) && r.w ? watchCard(r.w, true) : null),
       onRow: (id, r) => rowMap.set(id, r),
       groupExtra: (g, xs) => (g === "done" || g === "idle" ? "" : multiFor(g, xs.map((r) => r.w).filter((x) => x?.key))) });
@@ -8608,8 +8614,8 @@ function watchCard(x, bodyOnly) {
     const due = WR.dueText(b, dl, fmtDate);
     // Opened below its row, the card has no heading: the side you take goes at its top.
     const e = !SHARED && watchEntry(b);
-    const lb = SHARED ? "" : listButton(b);
-    const top = bodyOnly && (showStance(b, e) || lb) ? `<p class="wside">${showStance(b, e) ? `Your side: ${sideButtons(b, e.stance, `data-stance="${b.idx}"`)}` : ""}${lb ? `<span class="wlists">Lists ${lb}</span>` : ""}</p>` : "";
+    // (The bill's lists are beside its star on the row above, not here: 2026-12-05 mock.)
+    const top = bodyOnly && showStance(b, e) ? `<p class="wside">Your side: ${sideButtons(b, e.stance, `data-stance="${b.idx}"`)}</p>` : "";
     const odds = "";  // (the row and the next step carry the step's odds; the old whole-path line said a different number)
     const why = `${!x.key && x.plan?.reason ? `<p class="why">${esc(x.plan.reason)}</p>` : ""}${!x.key ? reintroAsk(b, x.stance) : ""}`;
     const note = !SHARED && myPublished()?.group ? `<details class="noteedit"${pubText().notes[baseNum(b.nums[0])] ? " open" : ""}><summary>Add a note</summary><textarea data-pubnote="${esc(baseNum(b.nums[0]))}" rows="2" maxlength="1000" placeholder="Why this bill matters or what to say about it">${esc(pubText().notes[baseNum(b.nums[0])] || "")}</textarea></details>` : "";
@@ -8787,7 +8793,7 @@ function redrawWatchButtons(b) {
   }
   for (const d of document.querySelectorAll(`.bill[data-idx="${b.idx}"]`)) {
     const star = d.parentElement.querySelector(":scope > .rowstar"), space = d.querySelector(":scope > summary .starspace");
-    if (star) star.innerHTML = watchButton(b);
+    if (star) star.innerHTML = watchButton(b, true, true);
     if (space) space.innerHTML = starSpace(b);
   }
   for (const d of document.querySelectorAll(`.bill[data-idx="${b.idx}"] .detail`)) {

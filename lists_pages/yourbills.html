@@ -484,8 +484,8 @@ document.addEventListener("click", (e) => {
   for (const s2 of document.querySelectorAll(`button[data-star="${CSS.escape(b.dataset.star)}"]`)) {
     s2.setAttribute("aria-pressed", String(on));
     s2.textContent = on ? "★" : "☆";
-    s2.title = on ? "Remove from your watchlist" : "Add to your watchlist";
-    s2.setAttribute("aria-label", s2.getAttribute("aria-label").replace(/^(Remove|Add) /, on ? "Remove " : "Add ").replace(/ (from|to) your watchlist$/, on ? " from your watchlist" : " to your watchlist"));
+    s2.title = on ? "On your watchlist" : "Add to your watchlist";
+    s2.setAttribute("aria-label", s2.getAttribute("aria-label").replace(/^(On|Add to) your watchlist: /, on ? "On your watchlist: " : "Add to your watchlist: "));
   }
   starSum();
   schedule();

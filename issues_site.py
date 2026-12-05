@@ -439,6 +439,9 @@ ul.bills a:not([href]) { color: var(--ink); text-decoration: none; }
   font-size: 19px; line-height: 1; color: var(--ink-2); border-radius: 6px; padding: 0; }
 .star[aria-pressed="true"] { color: var(--star, var(--law-mark)); }
 .star:hover { background: var(--paper); }
+/* The list button (lists_pages/named.js) just left of the star. */
+.panel li:has(.nlbtn) a { padding-right: 78px; }
+.panel li .nlbtn { position: absolute; right: 40px; top: 50%; margin-top: -16px; width: 32px; height: 32px; border-radius: 6px; }
 .tiles a.sel { outline: 3px solid var(--ink); outline-offset: 1px; }
 @media (hover: hover) { .panel .tap { display: none; } }
 @media (hover: none) { .panel .hov { display: none; } }
@@ -1682,7 +1685,12 @@ function writeWatch(st, o) {{ try {{ localStorage.setItem(WKEY(st), JSON.stringi
 const baseNum = (n) => n.replace(/(\\d)[A-Z]$/, "$1");
 function starBtn(st, k, label) {{
   const [session, num] = k.split("|"), on = `${{session}}:${{baseNum(num)}}` in readWatch(st);
-  return `<button type="button" class="star" data-st="${{st}}" data-k="${{esc(k)}}" aria-pressed="${{on}}" aria-label="${{esc(`${{on ? "Remove" : "Star"}} ${{label}}${{on ? " from your bills" : ": follow it in Your bills"}}`)}}" title="${{on ? "Remove from your bills" : "Star: follow it in Your bills"}}">${{on ? "★" : "☆"}}</button>`;
+  return `<button type="button" class="star" data-st="${{st}}" data-k="${{esc(k)}}" aria-pressed="${{on}}" aria-label="${{esc(`${{on ? "On your watchlist" : "Add to your watchlist"}}: ${{label}}`)}}" title="${{on ? "On your watchlist" : "Add to your watchlist"}}">${{on ? "★" : "☆"}}</button>`;
+}}
+// Beside the star: the bill on the visitor's own lists (lists_pages/named.js).
+function listBtn(st, k, label) {{
+  const [session, num] = k.split("|");
+  return window.NamedLists?.ready() ? NamedLists.button(NamedLists.code(st, session, num), label) : "";
 }}
 const FILTER_WORDS = () => {{
   const o = document.getElementById("outcome"), p = document.getElementById("party");
@@ -1708,7 +1716,7 @@ function showState(st) {{
       return `<li><a${{to}} title="${{esc(t)}}"><b>${{esc(a.textContent)}}</b>${{li.querySelector(".tags").outerHTML}}`
         + `<span class="tt">${{esc(why ? t.replace(/[.\\s]+$/, "") : t)}}${{part ? `<span class="part"><i>${{esc(part.textContent)}}</i>${{why ? `: ${{esc(why.textContent)}}` : ""}}</span>`
           : why ? `<span class="why">: ${{esc(why.textContent)}}</span>` : ""}}</span></a>`
-        + `${{li.dataset.k ? starBtn(st, li.dataset.k, a.textContent) : ""}}</li>`;
+        + `${{li.dataset.k ? listBtn(st, li.dataset.k, a.textContent) + starBtn(st, li.dataset.k, a.textContent) : ""}}</li>`;
     }}).join("")}}</ul>` : "");
 }}
 function pin(st) {{
@@ -1812,7 +1820,7 @@ pst.addEventListener("click", (e) => {{
   const [session, num, last] = b.dataset.k.split("|"), w = readWatch(b.dataset.st), k = `${{session}}:${{baseNum(num)}}`;
   if (k in w) delete w[k]; else {{ w[k] = {{ seen: last, stance: null }}; countUse("issue/starred"); }}
   writeWatch(b.dataset.st, w);
-  const label = b.getAttribute("aria-label").replace(/^(Star|Remove) /, "").replace(/(: follow it in Your bills| from your bills)$/, "");
+  const label = b.getAttribute("aria-label").replace(/^(On|Add to) your watchlist: /, "");
   b.outerHTML = starBtn(b.dataset.st, b.dataset.k, label);
   pst.querySelector(`button.star[data-k="${{CSS.escape(b.dataset.k)}}"]`)?.focus();
 }});
@@ -1852,6 +1860,7 @@ apply();
 setChart();
 </script>
 <script>{OPEN_JS}</script>
+<script>{NAMED_JS}</script>
 <script>{VIEWS_JS}</script>
 <script>{FOLLOW_JS}</script>
 </body>
@@ -1870,6 +1879,9 @@ _RELAY_AT = _EMBED.index("// The state pages in these frames can't count")
 _RELAY = _EMBED[_RELAY_AT:_EMBED.index("\n}\n", _RELAY_AT) + 3]
 OPEN_JS = (_RELAY + _EMBED[_EMBED.index("// One bill opened in place"):] + "\n"
            + open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lists_pages", "issueopen.js")).read()).replace("</", "<\\/")
+# The list button beside each star (lists_pages/named.js), saving to the lists Worker (LISTS_API, as build_site.sh).
+NAMED_JS = (open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lists_pages", "named.js")).read()
+            + "\nNamedLists.setApi(" + json.dumps(os.environ.get("LISTS_API", "https://state-lists.lists-worker.workers.dev")) + "); NamedLists.wire();\n").replace("</", "<\\/")
 # The views (This session, Laws passed, All years), the bar's topics and the visitor's state first: lists_pages/issueviews.js.
 VIEWS_JS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lists_pages", "issueviews.js")).read().replace("</", "<\\/")
 FOLLOW_JS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lists_pages", "issuefollow.js")).read().replace("</", "<\\/")

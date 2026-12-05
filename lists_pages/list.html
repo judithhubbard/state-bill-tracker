@@ -45,6 +45,7 @@ h1#title { position: relative; }
 /*embed.js*/
 /*watchrules.js*/
 /*onelist.js*/
+/*named.js*/
 </script>
 <script>
 const today = () => new Date().toISOString().slice(0, 10);
@@ -180,8 +181,8 @@ $("bills").addEventListener("click", (e) => {
   for (const s2 of document.querySelectorAll(`button[data-star="${CSS.escape(b.dataset.star)}"]`)) {
     s2.setAttribute("aria-pressed", String(on));
     s2.textContent = on ? "★" : "☆";
-    s2.title = on ? "Remove from your watchlist" : "Add to your watchlist";
-    s2.setAttribute("aria-label", s2.getAttribute("aria-label").replace(/^(Remove|Add) /, on ? "Remove " : "Add ").replace(/ (from|to) your watchlist$/, on ? " from your watchlist" : " to your watchlist"));
+    s2.title = on ? "On your watchlist" : "Add to your watchlist";
+    s2.setAttribute("aria-label", s2.getAttribute("aria-label").replace(/^(On|Add to) your watchlist: /, on ? "On your watchlist: " : "Add to your watchlist: "));
   }
   drawButtons();
 });
@@ -193,6 +194,8 @@ async function redraw() {
   drawButtons();
 }
 addEventListener("hashchange", load);
+// The list button beside each star (named.js): the visitor's own lists.
+if (window.NamedLists) { NamedLists.setApi(LISTS_API); NamedLists.wire(); }
 load();
 </script>
 </body>
