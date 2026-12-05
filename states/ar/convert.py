@@ -631,6 +631,39 @@ def parties(session, recs):
     return {k: v for k, v in _PARTIES.get(session, {}).items() if v in ("D", "R")}
 
 
+def meeting_label(name, day, b):
+    """A bill page's meeting name -> "House Judiciary", "Senate floor", "Joint Budget - Personnel", or "" when
+    no house can be told. The pages write most names "House Judiciary Committee", but some as the meeting list does
+    (2026-12-04's check: "JBC - Special Language", "Public Retirement - Social Security Programs - Joint", "CITY, COUNTY
+    - LOCAL AFFAIRS COMMITTEE- HOUSE", "Education Committee House and Senate", "Advanced Communications - Information
+    Technology Commitee"). A name with no house takes the one of that day's meeting of the same committee in
+    ScheduledMeetings.txt; none ("Members Own", a bare "House Committee Meeting") and the video is left out."""
+    n = text(name)
+    h = re.match(r"(House|Senate) (?:Meeting|Floor Session)$", n)
+    if h:
+        return f"{h[1]} floor"
+    n = re.sub(r"\s*(?:Commit+ee\s*)?Meeting$", "", n, flags=re.I)
+    n = re.sub(r"\s*Commit+ee$", "", n, flags=re.I)
+    jbc = re.match(r"JBC\b\s*-?\s*(.+)$", n, re.I)
+    if jbc:
+        return f"Joint Budget - {committee(jbc[1])}"
+    if re.match(r"(?:House|Senate|Joint) \S", n):
+        return n
+    both = re.match(r"(.+?)\s+(?:Committee\s+)?House and Senate$", n, re.I)
+    if both:
+        return f"Joint {committee(both[1])}"
+    side = re.match(r"(.+?)\s*-?\s*\b(House|Senate|Joint)$", n, re.I)
+    if side:
+        return f"{side[2].capitalize()} {committee(side[1])}"
+    c = committee(n)
+    if not c:
+        return ""
+    houses = {re.search(r"-\s*(HOUSE|SENATE|JOINT)$", r[5], re.I)[1].capitalize()
+              for r in rows(b, "ScheduledMeetings.txt") if len(r) > 5 and r[2][:10] == day
+              and re.search(r"-\s*(?:HOUSE|SENATE|JOINT)$", r[5], re.I) and committee(r[5]).split(" ")[0] == c.split(" ")[0]}
+    return f"{houses.pop()} {c}" if len(houses) == 1 else ""
+
+
 def videos(session):
     """Recordings of the meetings that took a bill up (its History's "Video"), from the "Meetings" list of the bill's own
     page (states/ar/videos.py: videos_<2025R>.json): bill -> [["2025-01-28", "Senate City, County - Local Affairs",
@@ -651,8 +684,9 @@ def videos(session):
         for when, name, url in g.get("m") or []:
             if not url or not when[:10] < today:
                 continue
-            h = re.match(r"(House|Senate) (?:Meeting|Floor Session)$", name)
-            label = f"{h[1]} floor" if h else re.sub(r"\s+(?:Committee )?Meeting$", "", name)
+            label = meeting_label(name, when[:10], biennium(session))
+            if not label:
+                continue
             e = [when[:10], label, url]
             if e not in out.setdefault(key, []):
                 out[key].append(e)

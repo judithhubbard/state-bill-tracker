@@ -45,6 +45,12 @@ LEADERS_NEXT = {
     "S": ("Priya Sundareshan", "President of the Senate", "them", "2027-01-11"),
     "H": ("Oscar De Los Santos", "Speaker of the House", "them", "2027-01-11"),
 }
+# Seats whose member died or resigned, until Open States' list drops them (build_data.py's vacate()). House seats are
+# "H:<district><a|b>", a and b in the alphabetical order of the district's two members' names (contacts.py's build()):
+# re-check the letter if a district's names change. House District 21, Stephanie Stahl Hamilton (resigned 2026-11-28,
+# no reason given, per azleg.gov's House member roster and the Legislature's MembersBySessionID; Consuelo Hernandez is
+# H:21a). Checked 2026-12-05: no successor appointed yet (Pima County's Board of Supervisors picks a Democrat).
+VACANT = {"H:21b": "2026-11-28"}
 
 
 def delegation(session):

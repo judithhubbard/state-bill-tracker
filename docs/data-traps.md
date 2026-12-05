@@ -531,3 +531,44 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   "Ordered to be Reported" line and whose record still says it never left committee. (Its first run caught the fix's
   own miss: the Senate writes "Committee on Indian Affairs. Ordered to be reported without amendment favorably.", the
   order mid-line; 37, 6 and 62 bills in the 117th-119th. The converter now finds the order anywhere in the line.)
+- **A row's latest step naming the bill itself, or a procedural note (2026-12-05, the owner).** (a) New York's twins as
+  one record: A9349B of 2025 took S8623B's place in the Senate, and S8623B's own "SUBSTITUTED BY A9349B" (a day later
+  than A9349B's "SUBSTITUTED FOR S8623B") was the latest action, worded "Replaced by the other house's version, A9349B"
+  on the row A9349B leads. billfacts.js's plainAction() now words it from the record's "SUBSTITUTED FOR" line: "Took the
+  place of the other house's version, S8623B". (b) Congress's House floor notes are actions: HR 1849 of 2025's row read
+  "ASSUMING FIRST SPONSORSHIP - Mr. Murphy asked unanimous consent ..."; they're in states/us/profile.js's `routine` now
+  (ASSUMING FIRST SPONSORSHIP, UNANIMOUS CONSENT REQUEST, ORDER OF PROCEDURE, CORRECTION TO ENGROSSMENT, CHAIR
+  ANNOUNCEMENT, ...), so the row names the step before, and the status rows' news is cut to a row's line (newsWhat()'s
+  cutStep(), as tracker.html's shortStep()). test/wording_check.js (in data_check) FAILs on a record whose line names its
+  own number as the one that replaced it, on a row's latest step or news that is such a note, and on news over 81
+  characters.
+- **Congress: a discharge by petition read as committee approval, and a rejected motion to proceed read as "Awaiting a
+  floor vote" (2026-12-05, the owner).** S.J.Res. 204 of the 119th, a Congressional Review Act resolution: "Senate
+  Committee on Environment and Public Works discharged, by petition, pursuant to 5 U.S.C. 802(c)" (Sep 15) put it on the
+  calendar, and the road showed "✓ Committee"; then "Motion to proceed to consideration of measure rejected in Senate by
+  Yea-Nay Vote. 36 - 51" (Dec 3), and it still read "Awaiting a floor vote" with "63% of bills that reach the Senate
+  floor pass it". Now the line reads "Discharged from the Senate ... Committee by petition", the road marks that
+  committee "↷ Committee" (skipped, tracker.html's dischargedByPetition()), and states/us/profile.js's endedNote() stops
+  a bill whose motion to proceed was rejected with nothing after it on the floor: "The Senate voted not to take it up"
+  ("The Senate voted 36–51 not to take it up, Dec 3, 2026."), no floor odds, with a line on the Review Act's fast track
+  for those resolutions. test/wording_check.js FAILs on a bill at stage 0-1 whose last floor step is such a rejected
+  motion and that no endedNote stops.
+- **Meeting names that name no house, history lines dated by a journal still to come, videos for measures that aren't
+  records (2026-12-04's checked publish).** Arkansas's bill pages write some meetings as its meeting list does ("JBC -
+  Special Language", "Public Retirement - Social Security Programs - Joint", "CITY, COUNTY - LOCAL AFFAIRS COMMITTEE-
+  HOUSE", "Education Committee House and Senate", "Advanced Communications - Information Technology Commitee"): 144 video
+  entries of 2023-26 failed the video check's "House Committee" form. states/ar/convert.py's `meeting_label()` puts the
+  house first, takes a missing one from that day's meeting of the same committee in ScheduledMeetings.txt, and leaves
+  out the two it can't place ("Members Own", a bare "House Committee Meeting"). Michigan's `historydate` is the day of
+  the journal that prints the line, so a line written between session days carries the next one: 26 bills of 2025-26
+  had "bill electronically reproduced 12/03/2026" dated 2026-12-15; states/mi/convert.py's `day_of()` gives a line
+  dated after today the day it names. North Dakota's fetch reads every measure's video page, so 51 of 2025's 1,071
+  video lists were concurrent resolutions that aren't records (HCR3001 ...); states/nd/convert.py's videos() keeps only
+  the records' numbers. All three were caught by existing checks (the video form, future dates, video strays).
+- **A change log read as a list (Arizona's web service, 2026-12-05).** The service's documents answers
+  (DocumentsByDocType, DocumentsFromDate) are a log: a re-posted file is a "D" row then an "A" row, updates are "U" rows,
+  and the same document appears several times (2026: 5,468 rows for 4,774 documents). Read as a list, a bill would show
+  each document twice and deleted ones would stay. states/az/summaries.py keeps the latest row per bill and address (by
+  Item) and drops deletions; data_check fails on an address twice in a bill or under two bills, a document whose latest
+  row is a deletion or that isn't in the log, an undated note or an address off /legtext/. The notes also vary ("2/24/2026"
+  with one digit, a few with no date): padded, or given the day posted.

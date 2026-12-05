@@ -1202,6 +1202,8 @@ ul.impact { margin: 0; padding-left: 20px; display: grid; gap: 8px; max-width: 7
 /* Steps not reached: a dashed border (no opacity: faded text failed contrast, 2.8:1). The step where a bill stopped
    stands out most (2026-11-26, the owner): a solid grey pill with "✕". */
 .road .rp.ahead { border-style: dashed; }
+/* (A committee discharged by petition: passed by, not approved.) */
+.road .rp.skip { border-style: dashed; color: var(--ink-2); }
 .road .rp.stop { background: color-mix(in srgb, var(--ink-2) 22%, transparent); border-color: transparent; color: var(--ink); }
 .road .rp.veto { background: var(--veto-soft); border-color: transparent; color: var(--veto-ink, var(--veto)); }
 .road .rp.mid { grid-row: 1 / 3; align-self: center; }
@@ -2348,9 +2350,9 @@ function readIssue(id, b) {
 }
 // A shared bill link ("Copy link to share this bill": #S7421&share, 2026-11-24, the owner) opens the bill on its own: a slim
 // title line, the bill and its panel, and "See all New York bills" (html.solo); a plain #S7421 opens it in the tracker.
-const SOLO_RE = /^#([A-Z]{1,3}\d{1,5})&share(?:&issue=[a-z0-9-]+)?(?:&side=(?:support|oppose))?$/i;
+const SOLO_RE = /^#([A-Z]{1,5}\d{1,5})&share(?:&issue=[a-z0-9-]+)?(?:&side=(?:support|oppose))?$/i;
 function openFromHash() {
-  const m = location.hash.match(/^#([A-Z]{1,3}\d{1,5})(?:&share)?(?:&issue=([a-z0-9-]+))?(?:&side=(?:support|oppose))?$/i);
+  const m = location.hash.match(/^#([A-Z]{1,5}\d{1,5})(?:&share)?(?:&issue=([a-z0-9-]+))?(?:&side=(?:support|oppose))?$/i);
   if (!m) return false;
   readLinkSide(m[1]);
   const solo = SOLO_RE.test(location.hash);
@@ -2722,7 +2724,7 @@ function latestStep(b) {
 // (A bill's own row: the line saying its contents went into another bill reads "Now part of HB148", as its news.)
 const rowStep = (b, t, d, all) => (BF.foldLine(b, d, t) ? BF.newsWhat(t, d, b) : shortStep(t, d, all));
 function shortStep(t, d, all) {
-  let s = plainAction(t, d, all, true).replace(/; back to .*$/, "").replace(/ \((?:calendar|chapter|memo) \d+\)$/, "");
+  let s = plainAction(t, d, all, true).replace(/; back to .*$/, "").replace(/ \((?:calendar|chapter|memo) \d+\)$/, "").replace(/ \(Sponsor introductory remarks on measure[^)]*\)/, "");
   if (s.length > 70) { const first = s.split(/(?<=[a-z0-9)])\. (?=[A-Z])/)[0]; if (first.length >= 12) s = first.replace(/\.$/, ""); }
   if (s.length > 80) s = s.slice(0, 76).replace(/[\s,;:]+\S*$/, "") + "…";
   return s;
@@ -4920,6 +4922,14 @@ function rewriteNote(b) {
   const first = r.h === "S" ? LOW : "S", when = rewriteWhen(b);
   return `<p class="rwnote"><b>The ${esc(HOUSE[r.h])} replaced most of this bill's text</b> on ${fmtDate(r.day)}.${r.was ? ` The ${esc(HOUSE[first])} had passed it${when ? ` in ${esc(when)}` : ""} as ${esc(r.was)}.` : ""}</p>`;
 }
+// Taken out of house h's committee by a petition, with no committee report that house ("Senate Committee on X discharged,
+// by petition, pursuant to 5 U.S.C. 802(c).": Congress's Congressional Review Act resolutions).
+function dischargedByPetition(b, h) {
+  const acts = b.vers.flatMap((v) => v.actions), H = (HOUSE[h] || "").toLowerCase();
+  const mine = (t) => new RegExp(`^${H} committee`, "i").test(t);
+  return acts.some(([, t]) => /discharged,? by petition/i.test(t) && mine(t))
+    && !acts.some(([, t]) => /^(?:Reported|Committee on .*\. (?:Reported|Ordered to be reported))|Ordered to be Reported/i.test(t));
+}
 function roadOf(b, dead = false) {
   const D = b.dates, origin = b.vers[0]?.p[0];
   const houses = UNI ? [LOW] : origin === LOW ? [LOW, "S"] : ["S", LOW];
@@ -4961,6 +4971,9 @@ function roadOf(b, dead = false) {
     lanes.forEach((l) => { l.comm = l.floor = "done"; });
     if (b.stage === 3 || b.stage === 4) now = { step: "gov" };
   }
+  // A committee discharged by petition didn't approve it: its step is "skip", not ✓ (Congress's S.J.Res. 204 of the
+  // 119th, taken out of the Environment and Public Works Committee under the Congressional Review Act; 2026-12-05).
+  for (const l of lanes) if (l.comm === "done" && !l.date && dischargedByPetition(b, l.h)) l.comm = "skip";
   // A bill that can't move any more stops where it was.
   if (dead && now && now.step !== "gov") for (const l of lanes) for (const k of ["comm", "floor"]) if (l[k] === "now") l[k] = "stop";
   const final = isAmendment(b) || toVoters(b) ? "Voters" : EXEC.title;
@@ -4974,7 +4987,7 @@ function roadOf(b, dead = false) {
 function roadPic(b, dead = false) {
   const R = roadOf(b, dead), D = b.dates;
   const short = (h) => { const n = HOUSE[h] || ""; return n.length > 10 ? n.split(" ")[0] : n; };
-  const pill = (state, label, tip, area, cls = "") => `<span class="rp ${state || "ahead"}${cls}" style="grid-area:${area}"${tip ? ` title="${esc(tip)}"` : ""}>${state === "done" ? "✓ " : state === "stop" ? "✕ " : ""}${esc(label)}</span>`;
+  const pill = (state, label, tip, area, cls = "") => `<span class="rp ${state || "ahead"}${cls}" style="grid-area:${area}"${tip ? ` title="${esc(tip)}"` : ""}>${state === "done" ? "✓ " : state === "stop" ? "✕ " : state === "skip" ? "↷ " : ""}${esc(label)}</span>`;
   const out = [];
   // Its text replaced by the second house (b.rewrite): the first house's steps were on the earlier text (faded, dashed),
   // the second house's on the new text.
@@ -4983,11 +4996,11 @@ function roadPic(b, dead = false) {
   R.lanes.forEach((l, i) => {
     const row = i + 1, comm = l.v?.committee ? commWord(commPlain(l.v.committee)) : "Committee";
     const old = rw && l.h !== rw.h;
-    const commTip = old ? oldTip : l.comm === "now" ? `In the ${HOUSE[l.h]} ${comm}` : l.comm === "done" ? `Through committee in the ${HOUSE[l.h]}` : "";
+    const commTip = old ? oldTip : l.comm === "now" ? `In the ${HOUSE[l.h]} ${comm}` : l.comm === "done" ? `Through committee in the ${HOUSE[l.h]}` : l.comm === "skip" ? `Discharged from committee by petition: the ${HOUSE[l.h]} ${comm} didn't vote on it` : "";
     const floorTip = old ? oldTip : l.floor === "done" && l.date ? `Passed the ${HOUSE[l.h]} ${fmtDate(l.date.split(";")[0])}${rw ? ", with its new text" : ""}` : l.floor === "now" ? `Waiting for a vote of the full ${HOUSE[l.h]}` : "";
     const cap = rw ? `<small>${old ? "earlier text" : "new text"}</small>` : "";
     out.push(`<span class="rh${cap ? " cap" : ""}" style="grid-area:${row}/1"${old ? ` title="${esc(oldTip)}"` : ""}>${esc(UNI ? HOUSE[l.h] : short(l.h))}${cap}</span>`,
-      pill(l.comm, "Committee", commTip, `${row}/2`, old && l.comm === "done" ? " old" : ""), `<span class="rl${l.comm === "done" ? " on" : ""}${old ? " old" : ""}" style="grid-area:${row}/3"></span>`,
+      pill(l.comm, "Committee", commTip, `${row}/2`, old && l.comm === "done" ? " old" : ""), `<span class="rl${l.comm === "done" || l.comm === "skip" ? " on" : ""}${old ? " old" : ""}" style="grid-area:${row}/3"></span>`,
       pill(l.floor, "Floor", floorTip, `${row}/4`, old && l.floor === "done" ? " old" : ""));
   });
   const govTip = R.gov === "done" ? `${lawLine(b)}${D.signed ? ` ${fmtDate(D.signed)}` : ""}` : R.gov === "veto" ? `Vetoed${D.vetoed ? ` ${fmtDate(D.vetoed)}` : ""}`
@@ -7296,6 +7309,10 @@ function historyBlock(b) {
     // (A law referred to the voters, signed first: not a law until they approve it. states/referred.py.)
     [D.signed, `${b.ballot && b.stage === 3 ? `${referredWord(b, true)}; sent to the voters` : lawLine(b)}${b.chapter ? `, ${lawNo(b.chapter)}` : ""}`, null, after(D.signed) ? 5 : 4],
     [D.vetoed, `Vetoed${b.veto ? `, Memo ${b.veto}` : ""}`, null, 4],
+    // (The other house's version introduced later, its own first step: NY's A11669 of 2025, Sep 2, under S10685's Aug 21.
+    // Without it the fold said "1 step, last Aug 21, 2026" for a bill whose twin moved on Sep 2. 2026-12-05.)
+    ...(b.vers.length > 1 ? b.vers : []).map((v) => [(v.actions || []).map((a) => a[0]).filter(Boolean).sort()[0], HOUSE[v.p[0]] && !UNI ? `Introduced in the ${HOUSE[v.p[0]]} as ${v.p}` : `${v.p} introduced`, null, 0])
+      .filter(([d]) => d && D.intro && d > D.intro),
   ].filter(([d]) => d).map(([d, l, house, rank = 2], i) => ({ d, html: esc(l), house, rank, seq: 1000 + i }));
   b.votes.forEach((v, seq) => {
     if (v.kind === "R") { items.push({ d: v.date || "", html: reportLine(v, people), seq, rank: 1 }); return; }
@@ -8759,7 +8776,7 @@ function renderWatchView() {
     WatchRows.draw($("wlRows"), rows, { tab: "w", oneState: true, stName: stateName,
       isNew: (r) => isWatched(r.b) && hasNews(r.b),
       newText: (r) => { const [d, t] = newActions(r.b)[0]; return `${newsWhat(t, d, r.b)} · ${fmtDate(d)}`; },
-      oddsOf: (r) => (r.b.stage >= 5 || BF.foldOf(r.b) ? "" :stepOdds(r.b, roadOf(r.b, false).now)), wroteOf: (r) => fuLine(r.b) || taWrote(r.b),
+      oddsOf: (r) => (r.b.stage >= 5 || BF.foldOf(r.b) || (r.b.stage <= 2 && endedOf(r.b)) ? "" :stepOdds(r.b, roadOf(r.b, false).now)), wroteOf: (r) => fuLine(r.b) || taWrote(r.b),
       buttons: (r) => listButton(r.b), groupBy: gb, isOff: (r) => !isWatched(r.b), after: (r) => removeBit(r.b),
       card: (r) => (W_OPEN.has(billKey(r.b)) && r.w ? watchCard(r.w, true) : null),
       onRow: (id, r) => rowMap.set(id, r),
@@ -9679,7 +9696,7 @@ function wire() {
   });
   $("active").addEventListener("click", (e) => {
     const chip = e.target.closest("button"); if (!chip) return;
-    if (chip.dataset.clear === "all") { ONE = null; if (/^#[A-Z]{1,3}\d/i.test(location.hash)) clearHash(location.pathname + location.search); }
+    if (chip.dataset.clear === "all") { ONE = null; if (/^#[A-Z]{1,5}\d/i.test(location.hash)) clearHash(location.pathname + location.search); }
     if (chip.dataset.clear === "all") { Object.assign(state, blank(), { sort: state.sort }, PRESET?.who ? { who: PRESET.who, whoCos: state.whoCos } : {}); syncControls(); render(); return; }
     clearFilter(chip.dataset.k, chip.dataset.v);
   });
@@ -11394,7 +11411,8 @@ function hydrate(raw) {
     return b;
   });
 
-  document.title = raw.current ? SITE_TITLE : `${SITE_TITLE} ${span(raw.session)}`;
+  // (A bill's own page, /ny/bill/S9408, keeps the title the bill-page Function gave it: lists_pages/bill_worker.js.)
+  if (!document.documentElement.hasAttribute("data-bill-page")) document.title = raw.current ? SITE_TITLE : `${SITE_TITLE} ${span(raw.session)}`;
   $("sessionLabel").textContent = `${LEGISLATURE_NAME} · ${span(raw.session)} session${raw.upcoming ? ` · prefiled bills · updated ${fmtUpdated(raw.fetched)}` : raw.current ? ` · updated ${fmtUpdated(raw.fetched)}` : " (final)"}`;
   $("fetched").textContent = `Data as of ${raw.fetched}`;
   const embedded = document.documentElement.classList.contains("embed");  // (#embed=: only a card is shown)
@@ -11560,7 +11578,7 @@ wire();
 // downloading at once, while the list part is still on its way.
 function prefetchFromAddress() {
   const h = location.hash, nums = [];
-  const one = h.match(/^#([A-Z]{1,3}\d{1,5})(?:&share)?(?:&issue=[a-z0-9-]+)?(?:&side=(?:support|oppose))?$/i);
+  const one = h.match(/^#([A-Z]{1,5}\d{1,5})(?:&share)?(?:&issue=[a-z0-9-]+)?(?:&side=(?:support|oppose))?$/i);
   if (one) nums.push(one[1].toUpperCase());
   const w = h.match(/^#(?:w|embed)=(\d{4})\.([A-Z0-9.-]+)$/);
   if (w && w[1] === SPLIT.session) nums.push(...w[2].split(".").filter(Boolean).map((n) => n.replace(/^-/, "")));

@@ -98,7 +98,11 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   119th; now 92, 40 and 17 (local data of 2026-11-16 plus H.R. 2347's current record).
   "What it does" is the latest Congressional Research Service summary in the file,
   labelled by version ("From the Congressional Research Service's summary of the law as enacted."), cut near 4,000
-  characters with a note. Topics: the CRS policy area (`POLICY_TOPICS`) and words in the titles and subject terms (an
+  characters with a note. A Congressional Review Act resolution ("providing for congressional disapproval under chapter
+  8 of title 5") the CRS hasn't summarized yet gets the site's own line (`CRA_LINE`), labelled as the site's (2026-12-05,
+  the owner: S.J.Res. 204 of the 119th; 168 such resolutions in the 119th). A committee discharged by petition (the
+  Review Act's 5 U.S.C. 802(c)) is shown as skipped, not approved, and a rejected motion to proceed with nothing after it
+  stops the bill ("The Senate voted not to take it up": profile.js's endedNote(); docs/data-traps.md). Topics: the CRS policy area (`POLICY_TOPICS`) and words in the titles and subject terms (an
   omnibus bill's dozens of terms count only three to a topic); Congress has two topics the states don't, "defense" and
   "foreign" (with trade and immigration), and calls "gov" "Elections & government" (`EXTRA_TOPICS`, `TOPIC_NAMES`, which
   test/data_check.py accepts). Narrow: "naming" for post offices, buildings and landmarks, commemorative coins and

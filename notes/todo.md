@@ -133,15 +133,21 @@ Each item says what's left, who it waits on, and when to look again. Detail live
      "ordered reported" stage fix, Your bills sidebar with drag order, "Have a list's key?" in the sidebar, pasting a
      key brings the list (no Starred choice), Share on followed lists, Copy link on list cards, front page Follow line,
      Shelley Mayer as NY Senate leader from 2027-01-06.
-   - Also in progress (2026-12-05 night): bill-view drift fixes + "Issues/Topics" line on every bill (review:
-     notes/bill-views-review.md once merged; step 3, one shared action-area renderer + test/card_parity.js, after);
-     small bugs (missing-bill rows, A9349B self-naming, History twins, Congress procedural lines, Congress CRA
-     resolutions: petition discharge isn't committee approval, a rejected motion to proceed stops it, built-in "What it
-     does" for CRA disapprovals — S.J.Res. 204); bill page solo view broken with #NUM&share (/us/bill/SJRES204);
-     publish-check FAILs (CO hearing videos "JBC", 25 future dates, 51 videos on resolution numbers, contacts audit);
-     issue year pages → one page (~1,000 files freed; old links by _redirects); light_recall --write for new issues;
-     Arizona web service steps 1–2 (agendas, members, chairs; GitHub secrets AZLEG_USER/AZLEG_PASSWORD set 2026-12-05;
-     plan steps 3–4 later: documents index, then bills/votes compared bill for bill); "different versions" Next line.
+   - Done and published 2026-12-05 night: "different versions" (Congress texts compared; states from texts/labels;
+     road shows which house acts; "What the Senate changed"), Arizona web service steps 1–3 (agendas, members,
+     chairs; secrets set), issue year pages → one page (1,106 files freed), small bugs (not-found rows, A9349B
+     self-naming, History twins, Congress procedural lines, CRA resolutions S.J.Res. 204), publish-check FAILs (AR
+     hearing videos, MI future dates, ND videos on resolutions, ME Senate email list), bill-page search titles +
+     Legislation JSON-LD + canonical, new issues' recall estimates, wider AI issue + "Related" line.
+   - In progress (2026-12-06): bill-view drift fixes + Issues/Topics line on every bill (branch a514b31b, tidying the
+     doubled odds and the phone road clipping; then publish); "first steps for visitors" mocks (owner picks);
+     Arizona documents index from the service (plan step 4; step 5 bills/votes later, compared bill for bill).
+   - Congress "different versions": 10 differ bills had no level locally (texts download only on GitHub) — confirm
+     after the next us download that data_check us has no "no level" FAILs.
+   - Maine contacts: 5 senators' home/cell numbers removed by the Legislature; accept with contacts_accept=me or
+     wait for the 7-day auto-accept (from 2026-12-03). District 29 empty in the new email list.
+   - Arizona: the service shows Rep. Stephanie Stahl Hamilton's seat (House 21) vacant since 2026-11-28; confirm and
+     add to VACANT if so.
    - Engagement: tools/engagement.py (python3 tools/engagement.py OUT.html). First reading 2026-12-05: Facebook 52,
      Bluesky 21, LinkedIn 18 visits a week; 27 bills opened, no drafts/stars/follows yet → "First steps for visitors"
      matters. Add a countUse when a side is picked (not counted today).

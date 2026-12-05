@@ -165,11 +165,16 @@ const WatchRows = (() => {
     const when = [x.found && lastDay && !sameDay ? `<span>${act}${fullDay(lastDay).replace(/ /g, "\u00a0")}</span>` : "",
       due ? `<span class="wr-dl">${h(due).replace(/\b([A-Z][a-z]{2}) (\d)/g, "$1 $2")}</span>` : x.out && (opt.byState || opt.groupBy === "side") ? '<span class="wr-dl">Out of time this session</span>' : ""].filter(Boolean).join("");
     const where = `<span class="wr-where bstat">${x.found ? BillFacts.pips(x.stage, uni, over.trim(), x.label, x.st) + `<span class="stg s${x.stage}${over}">${h(x.label)}</span>` : ""}`
-      + `${when ? `<span class="stw">${when}</span>` : ""}${x.found ? "" : '<span class="wr-todo">Open</span>'}</span>`;
+      + `${when ? `<span class="stw">${when}</span>` : ""}</span>`;
     const back = x.later && x.later[0] > x.session ? `<p class="wr-again">Back in ${h(x.later[2])} as <a href="${h(x.later[3])}#${h(x.later[1])}">${h(numText(x.st, x.later[1]))}</a>${x.laterStar || ""}</p>` : "";
+    // A bill the session's data doesn't have: said plainly, with the legislature's own page for the number when it has
+    // the shape of the session's numbers (onelist.js's ext). Nothing on this site to open.
     if (!x.found) {
-      return `<li class="wr-row${yr ? " wr-yr" : ""}${two ? " wr-two" : ""}" data-key="${h(x.key)}"><a class="wr-btn rowbtn" href="${h(x.href || `/${x.st}/`)}"><span class="wr-num">${st}${shown}${yr}</span>`
-        + `<span class="wr-tt">Not in ${h(x.sessionLabel || x.session)}'s data</span>${where}</a>${btns}</li>`;
+      let ext = "";
+      try { ext = x.ext ? `<a href="${h(x.ext)}" target="_blank" rel="noopener">${h(numText(x.st, x.num))} on ${h(new URL(x.ext).hostname.replace(/^www\./, ""))} ↗</a>` : ""; } catch (e) { ext = ""; }
+      return `<li class="wr-row${yr ? " wr-yr" : ""}${two ? " wr-two" : ""}" data-key="${h(x.key)}"><div class="wr-btn wr-miss"><span class="wr-num">${st}${shown}${yr}</span>`
+        + `<span class="wr-tt">Not found in ${h(name(x.st))}'s ${h(x.sessionLabel || x.session)} bills. It may have been renumbered or withdrawn.</span>`
+        + `<span class="wr-where bstat">${ext}</span></div>${btns}</li>`;
     }
     opt.onRow?.(id, x);
     const card = opt.card ? opt.card(x) : null;

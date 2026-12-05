@@ -9,11 +9,20 @@ amendments, the votes). robots.txt allows /legtext/ (Crawl-delay: 120), but its 
 /DocumentsForBill.asp is disallowed, so the file names come from Open States' records, whose "documents" list them
 ("HOUSE SUMMARY: 02/21/2024 House Engrossed", "SENATE FACT SHEET: 02/05/2024 GOV As Passed COW"):
 - 2023 and 2024 from Open States' bulk files (BULK, the same files states/openstates_bulk.py reads; no API request);
-- 2025 on from the Open States API (v3 /bills with include=documents, 20 bills a request, about 100 requests a session),
-  called from states/az/fetch.py after its own requests, at most DAILY_MAX a day (the free tier's 250 are shared with
-  Arizona's bill updates, Hawaii and Iowa). A first pass resumes from its page; then the current year's session asks only
-  for bills updated since (once a day). apps.azleg.gov isn't used for documents (outside the webmaster's terms).
-  The index: data/az/<year>/summary_docs.json, {"bills": {"HB2001": [[note, url], ...]}, "complete", "page", "since"}.
+- 2025 on from the Legislature's web service (states/az/legservice.py, since 2026-12-05; `service_index()`, called from
+  states/az/fetch.py before Open States): a session's whole list once with DocumentsByDocType(session, "S") (one request,
+  about 1.5 MB), then DocumentsFromDate(session, the day before the last row seen) every run for the current session and
+  once a day for older ones. The answers are a log of changes (Transaction_Type A added, U updated, D deleted; a re-posted
+  file is D then A): kept in the index as the latest row per bill and address ("service"), deleted ones dropped from
+  "bills". Notes as the service writes them, with a one-digit month or day padded ("2/24/2026" -> "02/24/2026") and an
+  undated one given the day it was posted; addresses written https:// as Open States' were (saved summaries compare by
+  address).
+- Else (no credentials, or the service refused or failed this run) from the Open States API as before (v3 /bills with
+  include=documents, 20 bills a request, about 100 requests a session), called from states/az/fetch.py after its own
+  requests, at most DAILY_MAX a day (the free tier's 250 are shared with Arizona's bill updates, Hawaii and Iowa). A
+  first pass resumes from its page; then the current year's session asks only for bills updated since (once a day).
+  The index: data/az/<year>/summary_docs.json, {"bills": {"HB2001": [[note, url], ...]}, "complete", "page", "since",
+  and from the service "source": "service", "service": {"HB2001 https://...": [note, item, type, posted]}, "log_until"}.
 
 azleg.py's `summaries_step()` (last in its run, after the agendas and everything else, at the crawl delay) reads, per bill
 without a Summary of Legislation entry, the latest document (`pick()`: the note's date, then the later version), the
@@ -24,10 +33,12 @@ does: the House's Overview or the Senate's Purpose, then each of the Provisions 
 history/background, fiscal notes, amendments, votes and the staff's initials; "Makes technical (and conforming) changes."
 and the general effective date are left out.
 """
-import glob, html, io, json, os, re, time, zipfile
+import glob, html, io, json, os, re, sys, time, zipfile
 from datetime import date, datetime, timedelta, timezone
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+sys.path.insert(0, ROOT)
+from states.az import legservice as LS
 DATA = os.path.join(ROOT, "data", "az")
 SAVED = os.path.join(DATA, "azleg", "summaries")
 MISSING = os.path.join(DATA, "azleg", "summaries_missing.json")
@@ -106,12 +117,12 @@ def count():
     _save({"day": date.today().isoformat(), "used": used_today() + 1}, QUOTA)
 
 
-def api_index(get, sessions):
+def api_index(get, sessions, skip=()):
     """The API years' documents (get: fetch.py's get(), which waits 6 seconds and raises QuotaUsed at the daily limit;
     sessions: {year: Open States session id}). The current session first. Stops at DAILY_MAX requests a day."""
     today = date.today()
     for year, sid in sorted(sessions.items(), reverse=True):
-        if year in BULK or (year > today.year and not os.path.isdir(os.path.join(DATA, str(year), "bills"))):
+        if year in BULK or year in skip or (year > today.year and not os.path.isdir(os.path.join(DATA, str(year), "bills"))):
             continue
         path = index_path(year)
         st = _load(path, {})
@@ -146,6 +157,98 @@ def api_index(get, sessions):
             _save(st, path)
             page += 1
         print(f"az summaries: {year}: {got} bills' documents listed" + ("" if st.get("complete") else f", page {st.get('page')} next"), flush=True)
+
+
+SERVICE_FROM = 2025  # (2023 and 2024 come whole from the bulk files)
+LOOSE = re.compile(r"^(HOUSE SUMMARY|SENATE FACT SHEET):\s*(?:(\d{1,2})/(\d{1,2})/(\d{4}))?\s*(.*)$")
+
+
+def service_note(desc, posted):
+    """The service's Description -> the note Open States wrote: "SENATE FACT SHEET: 2/24/2026 HHS As Vetoed" padded to
+    "02/24/2026", an undated one ("HOUSE SUMMARY: Natural Resources, Energy & Water") given the day it was posted."""
+    note = re.sub(r"\s+", " ", desc or "").strip()
+    m = LOOSE.match(note)
+    if not m:
+        return note
+    if m[4]:
+        mo, d, y = int(m[2]), int(m[3]), m[4]
+    elif re.match(r"\d{4}-\d\d-\d\d", posted or ""):
+        y, mo, d = posted[:4], int(posted[5:7]), int(posted[8:10])
+    else:
+        return note
+    return f"{m[1]}: {mo:02d}/{d:02d}/{y} {m[5]}".strip()
+
+
+def apply_log(log, rows):
+    """Reduces the service's change log into log ({"HB2001 https://...": [note, item, type, posted]}): the latest row
+    (highest Item) per bill and address wins; staff summaries and fact sheets (Document_Type "S") only. Returns the
+    number of rows that changed something."""
+    changed = 0
+    for r in sorted(rows, key=lambda r: int(r.get("Item") or 0)):
+        if r.get("Document_Type") != "S" or not r.get("Bill_Number") or not r.get("URL"):
+            continue
+        url = re.sub(r"^http://", "https://", r["URL"].strip())
+        k = f"{r['Bill_Number'].replace(' ', '')} {url}"
+        item = int(r.get("Item") or 0)
+        if k in log and log[k][1] >= item:
+            continue
+        posted = r.get("Transaction_Date") or ""
+        log[k] = [service_note(r.get("Description"), posted), item, r.get("Transaction_Type") or "A", posted]
+        changed += 1
+    return changed
+
+
+def bills_of(log):
+    """The reduced log -> {"HB2001": [[note, url], ...]} in the order posted, deleted documents left out."""
+    out = {}
+    for k, (note, item, typ, _) in sorted(log.items(), key=lambda kv: kv[1][1]):
+        num, url = k.split(" ", 1)
+        if typ == "D" or not KEEP.match(num) or not NOTE.match(note):
+            continue
+        if [note, url] not in out.setdefault(num, []):
+            out[num].append([note, url])
+    return out
+
+
+def service_index(years, call=None, partial=None):
+    """The documents index of 2025 on from the Legislature's web service. years: the sessions to keep (fetch.py's list,
+    plus any year with a bills folder). Returns the years brought up to date this run (Open States' api_index() then
+    skips them; partial: a set filled as it goes, so the years done before a failure are known); raises LS.Stop when the
+    service refuses or fails (the years left go to Open States)."""
+    call = call or LS.call
+    today = date.today()
+    done = partial if partial is not None else set()
+    for year in sorted(years, reverse=True):
+        if year < SERVICE_FROM or year in BULK or (year > today.year and not os.path.isdir(os.path.join(DATA, str(year), "bills"))):
+            continue
+        path = index_path(year)
+        st = _load(path, {})
+        sid = LS.session_id(year)
+        started = datetime.now(timezone.utc).replace(tzinfo=None).isoformat(timespec="seconds")
+        whole = st.get("source") != "service" or not isinstance(st.get("service"), dict) or not st.get("log_until")
+        if not whole and year < today.year and st.get("checked") == today.isoformat():
+            done.add(year)
+            continue  # (an older session's documents rarely change: once a day)
+        if whole:
+            el = call("DocumentsByDocType", SessionID=sid, DocType="S")
+            log = {}
+        else:
+            start = (date.fromisoformat(st["log_until"][:10]) - timedelta(days=1)).isoformat()
+            el = call("DocumentsFromDate", SessionID=sid, StartDate=start)
+            log = st["service"]
+        rows = [d.attrib for d in el] if el is not None else []
+        changed = apply_log(log, rows)
+        bills = bills_of(log)
+        if whole and year < today.year and not bills:
+            raise LS.Stop(f"documents of {year}: the service listed none")  # (a past session has hundreds: keep the last copy)
+        until = max([st.get("log_until") or ""] + [r.get("Transaction_Date") or "" for r in rows])
+        st = {"bills": bills, "complete": True, "source": "service", "service": log, "log_until": until or started,
+              "since": started, "page": 1, "checked": today.isoformat()}
+        _save(st, path)
+        done.add(year)
+        print(f"az summaries: {year}: web service, {len(rows)} log rows ({changed} changes), "
+              f"{sum(len(v) for v in bills.values())} documents for {len(bills)} bills" + (" (whole list)" if whole else ""), flush=True)
+    return done
 
 
 # The versions, latest last: a committee's, the floor's, a house's engrossed bill, the bill sent on or decided.

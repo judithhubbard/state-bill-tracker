@@ -2544,17 +2544,18 @@ def light_facts(r):
     return {k: x for k, x in out.items() if x}
 
 
-def light_urls(session, nums, current, profile_js):
+def light_urls(session, nums, current, profile_js, own=False):
     """Each bill's page on the legislature's own site, from the profile's STATE.billUrl(number, session), or "" where the
     profile has none for an older session (lists_pages/billurls.js: an address that's the same for another bill, or for
     this bill in the current session, or an aggregator's). Numbers written another way in older files ("HB19-1204",
-    "H.B.109") are asked for as today's ("HB1204", "HB109")."""
+    "H.B.109") are asked for as today's ("HB1204", "HB109"). own: a session's own bills (their bill pages' sameAs,
+    write_status()): the profile's billUrl as that session's page runs it, kept even where it's the current session's."""
     import subprocess
     if not nums:
         return []
     asked = [re.sub(r"^([A-Z]+)\d{2}-(?=\d)", r"\1", n.replace(".", "")) for n in nums]
     run = subprocess.run(["node", os.path.join(HERE, "lists_pages", "billurls.js")], capture_output=True, text=True,
-                         input=json.dumps({"profile": profile_js, "session": session, "current": current, "nums": asked}))
+                         input=json.dumps({"profile": profile_js, "session": session, "current": current, "nums": asked, "own": own}))
     if run.returncode:
         print(f"  lists_pages/billurls.js failed: {run.stderr.strip()[-300:]}")
         return [""] * len(nums)
@@ -2722,7 +2723,8 @@ def seo_record(r, text=None):
     [its title when the row's is cut (over 140 characters), "What it does" (its first paragraphs, up to about 900
     characters, cut at a sentence), its prime sponsors, its co-sponsors' count, the main steps [[day, words]]]. Written in
     pieces beside the status pieces (write_status_shards()'s .p<k>.json), read only by the Function. text: the bill's
-    bill_texts() entry, whose statement is "What it does" where the record has no summary (Virginia, New Jersey ...)."""
+    bill_texts() entry, whose statement is "What it does" where the record has no summary (Virginia, New Jersey ...).
+    write_status() adds a sixth item: the bill's page on the legislature's own site, when the profile has one."""
     lower = getattr(P, "LOWER_NAME", "Assembly")
     one = lower in ("Legislature", "Council")
     summ = re.sub(r"<[^>]+>", " ", r.get("summary") or (text[0] if text and isinstance(text[0], str) else "")).lstrip("\x01")
@@ -2758,7 +2760,7 @@ def seo_record(r, text=None):
     return [r["title"] if len(r["title"]) > 140 else "", "\n".join(out), spons[:4], r.get("cosp") or 0, steps]
 
 
-def write_status(session, inputs, page, live, facts=None, labels=None):
+def write_status(session, inputs, page, live, facts=None, labels=None, current=None):
     """Where each bill is, for the front page's "Your bills" (home.html) and /your-bills/, which show the bills a visitor
     starred on any state's page or on the front page: data/status_<session>.json, {"page", "live" (the session isn't
     over), "bills": {number without its amendment letter: [number, title, stage, last action's date, the latest news in
@@ -2793,7 +2795,14 @@ def write_status(session, inputs, page, live, facts=None, labels=None):
     with open(os.path.join(GITHUB, "data", f"status_{session}.json"), "w", encoding="utf-8") as f:
         json.dump({"session": session, "page": page, "live": live, "bills": bills, "alias": alias, **({"facts": facts} if facts else {})},
                   f, separators=(",", ":"), ensure_ascii=False)
-    write_status_shards(session, bills, alias, page, live, facts, inputs.get("seo"))
+    # Each bill page's link to the legislature's own page for the bill (its schema.org sameAs, 2026-12-05): the profile's
+    # billUrl, added to the bill page's record as its sixth item ("" where the profile has none of its own).
+    seo = inputs.get("seo")
+    if seo and current:
+        leads = [k for k in seo if k in bills]
+        urls = dict(zip(leads, light_urls(session, [bills[k][0] for k in leads], current, state_profile_js(P), own=True)))
+        seo = {k: rec + [urls[k]] if urls.get(k) else rec for k, rec in seo.items()}
+    write_status_shards(session, bills, alias, page, live, facts, seo)
 
 
 # The status file in pieces, for the pages that show a few bills from it (/list/, /your-bills/, the list editor, the
@@ -2851,7 +2860,8 @@ def write_status_shards(session, bills, alias, page, live, facts=None, seo=None)
             seo_h += h
             with open(os.path.join(GITHUB, "data", "v", f"{session}.{h}.p{k}.json"), "w", encoding="utf-8") as f:
                 f.write(t)
-    index[str(session)] = {"p": page, "l": live, "h": "".join(hashes), **({"s": seo_h} if seo_h else {}),
+    # ("y": the session as the state's pages write it, "2025–26", for the bill pages' titles: lists_pages/bill_worker.js.)
+    index[str(session)] = {"p": page, "l": live, "h": "".join(hashes), **({"s": seo_h} if seo_h else {}), "y": P.session_label(session),
                            **({"f": facts} if facts else {})}
     with open(path, "w", encoding="utf-8") as f:
         json.dump(dict(sorted(index.items())), f, separators=(",", ":"), ensure_ascii=False)
@@ -4163,7 +4173,7 @@ def finish(session, core, current, urls):
         # views that show it without the page.
         labels = bill_labels(session, core["labels"], prof_js, facts)
         write_issues(session, core["issues"], urls.get(str(session)) or "./", current, labels)
-        write_status(session, core["status"], urls.get(str(session)) or "./", session >= current, facts, labels)
+        write_status(session, core["status"], urls.get(str(session)) or "./", session >= current, facts, labels, current)
     # The template is written with New York's names (title, header and the script that updates them).
     template = open(TEMPLATE).read().replace("Albany Bill Tracker", P.SITE_NAME).replace("New York State Legislature", P.LEGISLATURE)
     template = template.replace("How a bill becomes law in New York", f"How a bill becomes law in {getattr(P, 'STATE_NAME_IN', P.STATE_NAME)}")

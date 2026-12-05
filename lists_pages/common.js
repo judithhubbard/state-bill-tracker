@@ -86,6 +86,14 @@ const THIS_YEAR = new Date().getFullYear();
 // the state's page. x: lookUp()'s answer plus {st, session, stance, note, star (the star's HTML), seen (data-seen value)}.
 function billRow(x) {
   const yr = x.session < THIS_YEAR - 1 || x.session > THIS_YEAR ? ` <small>(${x.session})</small>` : "";
+  // (Not in the session's bills: said plainly, with the legislature's own page for it when onelist.js found one (ext);
+  // no link to the state's page, where it isn't either. 2026-12-05, the owner.)
+  if (!x.found) {
+    const ext = x.ext ? ` <a href="${esc(x.ext)}" target="_blank" rel="noopener">${esc(numText(x.st, x.full))} on ${esc(x.ext.replace(/^https?:\/\/(?:www\.)?([^/]+).*$/, "$1"))} ↗</a>` : "";
+    return `<li${x.star ? "" : ' class="nostar"'}><span class="num">${esc(numText(x.st, x.full))}${yr}</span>`
+      + `<span class="tt">Not found in ${esc(stName(x.st))}'s ${esc(x.sessionLabel || String(x.session))} bills. It may have been renumbered or withdrawn.${ext}</span>`
+      + `${x.star || ""}</li>`;
+  }
   return `<li${x.star ? "" : ' class="nostar"'}><a href="${esc(x.href)}"${x.seen ? ` data-seen="${esc(x.seen)}"` : ""}>`
     + `<span class="num">${esc(numText(x.st, x.full))}${yr}</span><span class="tt">${esc(x.title)}</span>`
     + (x.note ? `<span class="note">${esc(x.note)}</span>` : "")
