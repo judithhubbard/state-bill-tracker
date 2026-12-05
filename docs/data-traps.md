@@ -565,3 +565,10 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   dated after today the day it names. North Dakota's fetch reads every measure's video page, so 51 of 2025's 1,071
   video lists were concurrent resolutions that aren't records (HCR3001 ...); states/nd/convert.py's videos() keeps only
   the records' numbers. All three were caught by existing checks (the video form, future dates, video strays).
+- **A change log read as a list (Arizona's web service, 2026-12-05).** The service's documents answers
+  (DocumentsByDocType, DocumentsFromDate) are a log: a re-posted file is a "D" row then an "A" row, updates are "U" rows,
+  and the same document appears several times (2026: 5,468 rows for 4,774 documents). Read as a list, a bill would show
+  each document twice and deleted ones would stay. states/az/summaries.py keeps the latest row per bill and address (by
+  Item) and drops deletions; data_check fails on an address twice in a bill or under two bills, a document whose latest
+  row is a deletion or that isn't in the log, an undated note or an address off /legtext/. The notes also vary ("2/24/2026"
+  with one digit, a few with no date): padded, or given the day posted.

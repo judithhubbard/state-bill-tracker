@@ -1334,6 +1334,46 @@ def check(state):
             say(state, "LOOK", f"web service agendas (read {kept.get('read', '?')}): {len(ahead)} meetings ahead, "
                                f"{sum(1 for m in ahead if off(m))} cancelled; agendas.json matches")
 
+    # Arizona's documents index from the web service (2026-12-05; states/az/summaries.py's service_index()): the service
+    # answers with a log of changes (a re-posted file is a "D" row then an "A" row; rows repeat), reduced to the latest
+    # row per bill and address. In "bills": no address twice in a bill or under two bills, none whose latest row is a
+    # deletion, every note dated ("HOUSE SUMMARY: 02/04/2026 ...") and every address https://www.azleg.gov/legtext/.
+    if state == "az" and loaded:
+        dated = re.compile(r"(HOUSE SUMMARY|SENATE FACT SHEET):\s*\d\d/\d\d/\d{4}")
+        for s in sorted(loaded):
+            idx_path = os.path.join(P.DATA, str(s), "summary_docs.json")
+            if not os.path.exists(idx_path):
+                continue
+            try:
+                idx = json.load(open(idx_path))
+            except Exception as e:
+                say(state, "FAIL", f"{s}: summary_docs.json unreadable: {e!r}")
+                continue
+            if idx.get("source") != "service":
+                continue
+            log = idx.get("service") or {}
+            gone = {k for k, v in log.items() if v[2] == "D"}
+            seen, bad = {}, []
+            for b, docs in (idx.get("bills") or {}).items():
+                urls = [u for _, u in docs]
+                if len(urls) != len(set(urls)):
+                    bad.append(f"{b}: an address twice")
+                for note, u in docs:
+                    if u in seen and seen[u] != b:
+                        bad.append(f"{u} under {seen[u]} and {b}")
+                    seen[u] = b
+                    if f"{b} {u}" in gone:
+                        bad.append(f"{b}: deleted {u}")
+                    if f"{b} {u}" not in log:
+                        bad.append(f"{b}: {u} not in the log")
+                    if not dated.match(note) or not u.startswith("https://www.azleg.gov/legtext/"):
+                        bad.append(f"{b}: {note!r} {u}")
+            if bad:
+                say(state, "FAIL", f"{s}: documents index from the web service: {len(bad)} problems {bad[:5]}")
+            else:
+                say(state, "LOOK", f"{s}: documents index from the web service (log to {idx.get('log_until', '?')[:10]}): "
+                                   f"{len(seen)} documents for {len(idx.get('bills') or {})} bills, {len(gone)} deleted")
+
     # Recordings of past hearings (a converter's videos(), 2026-12-03: "Video" in a bill's history): every bill named a
     # record's number, each entry ["YYYY-MM-DD", "House Committee", "https://..."], none in the future (a committee may be
     # "Special Joint Committee on Initiative Petitions", MA). LOOK at the count.

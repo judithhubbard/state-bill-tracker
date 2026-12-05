@@ -78,7 +78,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   830 of 1,656 and 955 of 1,772 bills have one: bills no committee heard have none), 2025 on from the API (include=documents,
   20 bills a request: about 93 and 110 requests for 2025 and 2026; at most 50 a day, `DAILY_MAX`, counted in
   data/az/openstates_docs_quota.json, after fetch.py's own requests; then the current year's session once a day with
-  updated_since). Index: data/az/<year>/summary_docs.json. apps.azleg.gov isn't used (documents are outside the
+  updated_since; since 2026-12-05 2025 on come from the Legislature's web service instead, Open States only when it
+  fails: "The Legislature's web service", Documents index). Index: data/az/<year>/summary_docs.json. apps.azleg.gov isn't used (documents are outside the
   webmaster's terms). `summaries_step()`, last in azleg.py's run (after the agendas, which stay first), reads at the crawl
   delay until 24 minutes after the run began (`SUMMARY_UNTIL`, AZ_SUMMARY_MINUTES; so the job stays under the quick lane's 30
   minutes: about 11 a run with nothing else to read), per bill without a Summary of Legislation entry (and not a resolution
@@ -430,7 +431,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   at 120 s, pdftotext), the documents index for staff summaries and fact sheets (now from Open States' "documents"),
   floor calendars, COW amendment roll calls, keywords and statute sections, and 2027's prefiled bills (Open States had
   none on 2026-11-22).
-- **Plan for switching (steps 1-3 done 2026-12-05, next paragraph; the owner decides each later step):**
+- **Plan for switching (steps 1-4 done 2026-12-05, next paragraph; the owner decides each later step):**
   1. The owner sets the GitHub secrets AZLEG_USER and AZLEG_PASSWORD; the az job passes them as environment variables
      to one shared client (a `legservice.py` beside azleg.py: the header, 10 s between requests, the User-Agent naming
      statebilltracker.org, a 401/403/429 or SOAP fault stops the step, never printing the request).
@@ -441,7 +442,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   3. Members and chairs: MembersBySessionID for contacts.py, CommitteeMembers per standing committee (about 40
      requests, weekly) for chairs, vice-chairs and members.
   4. Documents index: DocumentsFromDate(session, last run) for summary_docs.json for 2025 on, instead of Open States'
-     "documents"; the summaries and texts are still read from /legtext/ at 120 s.
+     "documents"; the summaries and texts are still read from /legtext/ at 120 s. (Done 2026-12-05, below.)
   5. Bills and votes: fetch_azleg.py from the service: BillsUpdated for what changed, StandingBySessionID,
      StandingVoteFromDate and FloorVotesFromDate from the last run (reduced as above), BillInfo and FloorActionsByBill
      per changed bill (2 requests a bill instead of about 3.5 and one per roll call); apps.azleg.gov's bill list stays for
@@ -449,7 +450,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
      switching, and add a data_check test for repeated or deleted log rows. 2027 from the service from its first bill.
   6. If the webmaster hasn't answered the pace question, tell them which calls a run makes (about ten bulk calls and the changed bills, 10 s apart) when thanking
      them, and ask whether bulk calls (up to 30 s and 6 MB) are welcome during session hours.
-- **In use (2026-12-05): the client, agendas, members and committee chairs.**
+- **In use (2026-12-05): the client, agendas, members and committee chairs, the documents index.**
   - *The client,* states/az/legservice.py: `call(op, **params)` sends the SOAPLegServiceHeader (AZLEG_USER /
     AZLEG_PASSWORD from the environment, else ~/.azleg_service), 10 s after the last request, User-Agent
     "statebilltracker.org (a free, nonpartisan bill tracker)", gzip; returns the element inside `<OpResult>`. A 401, 403,
@@ -503,3 +504,26 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
     Joseph Chaplik 2026-03-02, David Marshall 2026-04-17), each with a Vacant date. Names differ from Open States' for
     seven (Alexander/Alex Kolodin, Christopher/Chris Mathis, "Denise “Mitzi” Epstein", Timothy "Tim" Dunn...): matched
     by house, district and last name.
+  - *Documents index* (summaries.py's `service_index()`, called from fetch.py before Open States, 2026-12-05): for 2025
+    on (2023-24 stay from the bulk files), a session's whole list once with DocumentsByDocType(session, "S") (one request,
+    about 1.5 MB, 4-14 s), then DocumentsFromDate(session, the day before the last row seen) each run for the current
+    session (and next year's once it has bills), once a day for older ones: one request a session. The log (A added, U
+    updated, D deleted; a re-posted file is D then A: 282 D and 130 U rows of 5,468 for 2026) is kept in the index
+    ("service": the latest row per bill and address, by Item) and "bills" rebuilt from it, deleted documents left out.
+    Same fields as before: [note, url], the note as the service writes it with a one-digit month or day padded
+    ("SENATE FACT SHEET: 2/24/2026 HHS As Vetoed") and an undated one ("SENATE FACT SHEET: 1082 MABS As Passed House",
+    3 in 2025) given the day it was posted; addresses written https:// (the service says http://) so saved summaries,
+    compared by address, aren't read again. Resolutions other than HCR/SCR (memorials, simple resolutions) left out as
+    before. When the service refuses or fails, Open States' "documents" (api_index()) fill the years it didn't do that
+    run. data_check fails on an address twice in a bill or under two bills, a deleted or unlogged document, an undated
+    note or an address off /legtext/.
+    **Compared 2026-12-05 with Open States' index (GitHub's copy that day), bill for bill:** 2025: the same 1,017 bills
+    with a document, 4,457 documents in both, none only in Open States', 8 only in the service's (3 undated notes Open
+    States dropped, SB 1105's "2/20/2025", HB 2298's, SB 1164's and SB 1507's, and HB 2076's fact sheet dated 11/25/2025);
+    one note reads differently (SCR 1003: Open States "As Passed ADD COW", the service "As Passed COW", same file).
+    2026: the same 1,154 bills, 4,689 in both, 1 only in Open States' (HB 2082's "01/23/2026 Caucus & COW": not in the
+    service's log at all, its later documents are), 5 only in the service's (the Senate's three "As Vetoed" fact sheets
+    of HB 2442, 2448 and 2689, dated "2/24/2026", which Open States' notes didn't match, and two strike-everything
+    summaries, HB 2257 and SB 1172, listed beside the bill's own summary of the same day). No duplicate addresses and no
+    document whose latest row is a deletion. Effect: 3 more summaries to read (the "As Vetoed" fact sheets), no saved one
+    read again; `pick()` changes also for SB 1082 and HB 2076 of 2025, both in the Summary of Legislation, so unused.
