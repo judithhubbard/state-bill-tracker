@@ -206,7 +206,7 @@ jobs:
           VT_API_KEY: ${{ secrets.VT_API_KEY }}
           CONGRESS_API_KEY: ${{ secrets.CONGRESS_API_KEY }}
           KANSAS_API_KEY: ${{ secrets.KANSAS_API_KEY }}
-          # Arizona's web service (states/az/legservice.py: agendas, members, committee chairs), credentials from the
+          # Arizona's web service (states/az/legservice.py: agendas, members, committee chairs, documents index), credentials from the
           # Legislature's webmaster.
           AZLEG_USER: ${{ secrets.AZLEG_USER }}
           AZLEG_PASSWORD: ${{ secrets.AZLEG_PASSWORD }}
