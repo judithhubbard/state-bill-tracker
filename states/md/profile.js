@@ -189,4 +189,38 @@ const STATE = {
   commNotes: {},
   moneyCommittees: { S: "Budget and Taxation", H: "Appropriations" },
   secondCommittee: "Bills that cost money may also go to Budget and Taxation (Senate) or Appropriations (House of Delegates).",
+  // The money step (2026-12-05; states/md/money.py, states/md/NOTES.md "The money step"). Maryland's committees are by
+  // subject, so being in Budget and Taxation or Appropriations isn't a sign of cost; the synopsis is: a bill that requires
+  // the governor to put an amount in the budget (a mandated appropriation), changes one, or allows one (moneyOf(b).md).
+  // Funding asks for the first and last: the governor writes the budget, and the General Assembly can cut it and move money
+  // within it but not raise its total (Md. Const. art. III, sec. 52(6b)).
+  moneyLine: (b, M) => {
+    const k = M.md;
+    // (No such clause: no line and no funding asks, though the bill is in Budget and Taxation or Appropriations; SB 117 of
+    // 2026, a property tax credit.)
+    if (!k) return { likely: false };
+    const rule = "The governor writes Maryland’s budget. The General Assembly can cut it and, since 2023, move money within it, but can’t raise its total; the governor can add money in a supplemental budget before it passes, including for bills about to pass (Md. Const. art. III, sec. 52).";
+    if (k === "req") return { likely: true, lines: [`It would ${TERM("require the governor to put money for it in the budget", `A “mandated appropriation”: once it’s law, the governor’s budget for the years it names must include that amount (Md. Const. art. III, sec. 52(11)–(12)). ${rule}`)}.`] };
+    if (k === "auth") return { likely: true, lines: [`It would let the governor put money for it in the budget, ${TERM("but wouldn't require it", `Whether it gets the money is up to the governor’s budget. ${rule}`)}.`] };
+    return { likely: false, lines: [`It would change ${TERM("money the law requires in the governor's budget", `A “mandated appropriation”: an amount a law requires the governor’s budget to include (Md. Const. art. III, sec. 52(11)–(12)). ${rule}`)}.`] };
+  },
+  // The budget calendar (fundStep()): the governor's budget on the third Wednesday of January (a newly elected governor's
+  // within ten days of the session's start: by hand, next possible 2031), one Budget Bill passed by one house and then
+  // the other, a conference report by both (DATA.moneyFacts.budget, calendar days: money.py).
+  fundCal: {
+    oneBill: true,
+    govDue: (y) => DATA.moneyFacts?.budget?.[y]?.gov || (() => { const d = new Date(Date.UTC(y, 0, 1)); const w = (3 - d.getUTCDay() + 7) % 7; return `${y}-01-${String(1 + w + 14).padStart(2, "0")}`; })(),
+    govWhen: (y) => { const d = DATA.moneyFacts?.budget?.[y]?.gov; return d ? fmtDate(d).replace(/, \d{4}$/, "") : "on the third Wednesday in January"; },
+    prep: (y) => ({ note: `The governor's ${y} budget is due the third Wednesday in January. The General Assembly can cut it and move money within it, but can't raise its total, so what the governor includes matters most.`, rows: [
+      { who: "gov", k: "f:gov", ask: ["include money for it in the governor's budget", "keep it out of the governor's budget"], role: "Writes the budget; the General Assembly can't raise its total." },
+    ] }),
+    houses: {
+      note: "Each house's budget committee goes through it. They can cut it and move money within it, but can't raise its total; the governor can add money in a supplemental budget.",
+      reps: ["urge the budget committees to move money to it", "urge the budget committees to leave it out"],
+      chair: ["move money to it within the budget", "leave it out of the budget"],
+      role: (h) => `Chairs the ${h === "S" ? "Senate Budget and Taxation" : "House Appropriations"} Committee, which goes through the budget.`,
+    },
+    final: "A conference committee settles the final budget. It must pass a week before the session ends in April, or the governor extends the session for it.",
+    afterNote: "If this bill passes, the money for it would come in a later year's budget.",
+  },
 };

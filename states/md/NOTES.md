@@ -193,3 +193,31 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   (fetched from here), 20 right; and 20 notes of 2025 read here, 5 headlines and 15 link-only, all right.
 - **A veto overridden, shown vetoed (2026-12-03, states/LIGHT.md "Vetoes overridden later").** The 2017 light file (Open
   States) had HB 978 vetoed; both houses overrode it April 6, 2017 (chapter 29). 2017: 849 laws, 85 vetoes.
+- **The money step (2026-12-05, notes/todo.md item 19(a); states/md/money.py, profile.js's `moneyLine` and `fundCal`).**
+  The rules (Md. Const. art. III, sec. 52, read on the Maryland Manual's copy): the governor submits the budget the third
+  Wednesday in January (a newly elected governor within ten days of the session's start: `fundCal.govDue` doesn't know
+  this; next possible 2031); since fiscal 2024 the General Assembly can cut, add or move executive items but not raise
+  their total (52(6b)), and the Budget Bill is law once both houses pass it; the governor's supplemental budgets can fund
+  pending bills (52(5)); a law that prescribes a program's funding binds later budgets (52(11)-(12)); a bill appropriating
+  money outside the budget needs its own tax and waits for the budget (52(8)); not passed a week before the session ends,
+  the session is extended for it (52(10)). **Which bills:** the committees are by subject (Budget and Taxation takes the
+  Senate's tax bills; Appropriations pensions, higher education, personnel), so a referral there isn't a sign of cost
+  (2024-25, sent first to House Appropriations: 170 bills, 50 laws; Senate Budget and Taxation 281, 116; about 4 in 10 of
+  all bills became law). The sign is the DLS synopsis's clause naming the Governor and the budget (`kind()`): "req"
+  ("requiring the Governor to include in the annual budget bill an appropriation of $50,000 ..."), "chg" (altering,
+  extending or repealing such a requirement), "auth" ("authorizing the Governor to include ...", "may include", "it is the
+  intent ... that the Governor include"). Every such clause of 2025 and 2026 read (48 and 39 bills): all sorted right; left
+  out on purpose SB 1034 of 2025 (the item veto), HB 865 of 2025 (a budget amendment transfer), SB 764 of 2024 (a report to
+  the Governor). 2024-25: req 65 bills, 20 laws; auth 30, 21; chg 9, 3. No rate on the page: the synopsis is the last
+  version's, and a requirement amended into an allowance counts as "auth", so the shares mix first and last forms.
+  **The panel** (a bill at stage 0-2 in a live session): "It would require the governor to put money for it in the budget."
+  (the mandate rule in the tip), "It would let the governor put money for it in the budget, but wouldn't require it.", or
+  "It would change money the law requires in the governor's budget." (no asks: it may cut). Asks for req and auth:
+  October to the budget's day, the governor; then each house's budget committee chair ("move money to it within the
+  budget") and your legislators; once one house has passed the Budget Bill, the other house's chair (`oneBill`); then the
+  conference; after the final vote, "If this bill passes, the money for it would come in a later year's budget." **The
+  budget's days** are calendar days: the bill list dates readings by the legislative day (HB 350 of 2025 passed the House
+  March 26, listed March 11), so money.py reads the Budget Bill's roll calls' "Calendar Date" (data/md/votes/<year>/,
+  GitHub's copy), else `KNOWN` (read off the bills' pages: 2024 Jan 17, Senate Mar 14, House Mar 21, final Apr 5; 2025 Jan
+  15, House Mar 26, Senate Apr 1, Apr 7; 2026 Jan 21, Senate Mar 18, House Mar 26, Mar 30), else the bill list (weeks
+  early). Check in March 2027 that the roll calls give 2027's days.

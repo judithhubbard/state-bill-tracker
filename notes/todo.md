@@ -313,8 +313,11 @@ Each item says what's left, who it waits on, and when to look again. Detail live
 19. **From the coverage chart's gaps (remeasured 2026-12-03, claude.ai/artifact/2zaBRMjgXLDch13k6ghsWR), not yet
     planned elsewhere:** (a) **Money step in more states** (WI and OH built 2026-12-03; Pennsylvania, Illinois and Georgia
     built 2026-12-03; North Carolina, Michigan, New Jersey and Massachusetts built 2026-12-03, each NOTES.md "The money
-    step"): next by population and how much a budget decides bills' fates: Arizona, Tennessee, Maryland, Minnesota,
-    Colorado; measure each state's money-committee routing first. Left for later: Michigan's fiscal agency analyses
+    step"); Arizona, Tennessee, Maryland, Minnesota and Colorado built 2026-12-05 (profile `moneyLine`). Left from them:
+    Arizona's "also referred to Appropriations" line needs convert.py to keep pending assignments (GitHub's cache only) and
+    the Senate money committee's name each January; Minnesota's `fundCal.newGov` (2031) and Maryland's new-governor rule
+    (2031) by hand; Maryland's 2027 budget days from the roll calls in March; Tennessee's and Arizona's chairs aren't in
+    the contacts (asks go to the leaders); a data_check check for Tennessee's "Re-ref." trap (docs/data-traps.md). Left for later: Michigan's fiscal agency analyses
     ("FISCAL IMPACT", MCL 4.1502/4.1602) would say which bills cost money (only "What it does" is kept); North Carolina's
     governor's release days (`fundCal.released`) and New Jersey's later budget message for a new governor
     (`fundCal.later`, next 2030) and Michigan's `fundCal.newGovernor` (2031 if one is elected in 2030) are by hand;

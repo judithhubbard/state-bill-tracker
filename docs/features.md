@@ -690,6 +690,34 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   fundStep()'s new hook: `budgetComms` (the committee that writes a house's budget, by its contacts
   name, when it isn't STATE.moneyCommittees: New Jersey's Assembly Budget Committee, Massachusetts's "Ways and Means"; its
   row's label from `chairLabel`).
+  **Arizona, Tennessee, Maryland, Minnesota, Colorado (2026-12-05, notes/todo.md item 19(a); each NOTES.md "The money
+  step"):** the line is written in each profile, `STATE.moneyLine(b, M, R, inComm)` -> {lines, likely, comms}, through one
+  hook at the end of moneyAhead() (the words stay in the page). Arizona: a bill whose short title says it makes an
+  appropriation: "Of bills like that in 2024–25, almost none became law on their own" (5 of 285), else a bill in an
+  Appropriations Committee with what became of such bills (2025: House 10 of 186, Senate 24 of 149; only apps.azleg.gov's
+  records name committees, so 2025 on); no asks for tax bills; the governor until five days after the session opens (A.R.S.
+  35-111), then your legislators and each Appropriations chair (else the leader) until the general appropriations act
+  passes. Tennessee: a bill "placed behind the budget" and still waiting (moneyOf(b).bb): "Of bills placed there in
+  2023–24, 5 in 10 became law, nearly all in the session's last days, after the budget passed" (130 of 272), else a
+  version in Finance, Ways and Means with its rate; the calendar from the appropriations bill's own history; asks to the
+  governor, then your legislators and the leaders (no chairs in the contacts); no rule cited (capitol.tn.gov bars robots);
+  states/tn/convert.py now reads "Re-ref. Finance, Ways, and Means Committee" as a referral. Maryland: committees are by
+  subject (B&T and Appropriations bills became law at the state's usual rate), so the sign is the DLS synopsis's clause
+  naming the Governor and the budget bill (money.py's `kind()`): "It would require the governor to put money for it in the
+  budget." (mandated appropriation), "... let the governor ..., but wouldn't require it.", or "... change money the law
+  requires ..." (no asks); no rate; asks follow the executive budget (the governor until the third Wednesday of January;
+  the General Assembly may cut and move money but not raise the total, art. III sec. 52), then each budget chair and your
+  legislators, the other house once one has passed it (`oneBill`); the budget's days from the roll calls' calendar dates
+  (the bill list's are legislative days, weeks late), else money.py's `KNOWN`. Minnesota: nearly every committee is a
+  finance committee, so the sign is the Revisor's title: "and money appropriated" ("Few bills like this pass on their own
+  (17 of 1,268 in 2023–24): the finance committees usually hold them for possible inclusion in their omnibus budget
+  bills.") or "bonds issued" (the bonding bill, 1 of 591); asks to the chair of the committee writing the omnibus bill for
+  the bill's area in each house; the governor's budget due the fourth Tuesday in January, the third Tuesday in February
+  after a new governor's election (16A.11; `fundCal.newGov` by hand). Colorado: a bill in a house's Appropriations
+  Committee: "8 in 10 became law, about half of them after the budget passed" (Senate 9 in 10; House Rule 25(e)(1)(E.3) and
+  the Long Bill in the tip; Colorado passes about 3 in 4 of all bills); until the Long Bill passes, your legislators and
+  each Appropriations chair asked to "fund it from the money the budget leaves for new laws", then `afterNote` only
+  (money.py gives no house days: bills there carry their own appropriation, not money in the final budget).
 - **Acting on omnibus bills (2026-11-30, the owner):** where bills become law inside a committee's omnibus bill, the panel
   says so and asks for it, for both sides. Measured from laws only (build_data.py's `omnibus_comms()`, in the stats part as
   `insights.omnibus`): a committee counts when 5 or more bills waiting in it became law inside a law that went through it in
