@@ -178,7 +178,7 @@ const Opener = (() => {
   const boxOf = (id) => document.getElementById(`emb-${id}`);
   // (mine: one of this browser's own stars, shown as the person's own card, with their side and their action log.)
   // (issue: opened from an issue's lists, {id, name, at}: the part of a long "What it does" on it comes first.)
-  const ask = (x) => ({ sbtShow: `${x.session}.${x.stance === "oppose" ? "-" : ""}${baseNum(x.full)}`, ...(x.mine ? { mine: true } : {}), ...(x.issue ? { issue: x.issue } : {}) });
+  const ask = (x) => ({ sbtShow: `${x.session}.${x.stance === "oppose" ? "-" : ""}${baseNum(x.full)}`, ...(x.mine ? { mine: true } : {}), ...(x.issue ? { issue: x.issue } : {}), ...(x.own ? { ownList: x.own } : {}) });
   function park(F) {
     F.row = null;
     F.f.classList.remove("over");

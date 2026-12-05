@@ -37,7 +37,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   Your bills). `adoptShared()` takes a state's own bills, once, from the watchlist, log and stances saved under the plain
   names before this; New York's page moves its own once (`moveNewYork()`: odd-year A and S bills, odd-year sessions'
   settings). Every watchlist scan (`/^abt:([a-z]{2}):watch$/`) needs the state in the name. Site-wide names stay plain:
-  abt:follows, abt:lists, abt:all:published, abt:yourbills:*, abt:tabseen, abt:issueview, abt:supportnote, abt:laststate (the
+  abt:follows, abt:lists, abt:all:published, abt:yourbills:*, abt:tabseen, abt:billseen, abt:groupby, abt:issueview, abt:supportnote, abt:laststate (the
   front page's "Your state" menu: the last state page visited, set by tracker.html and the front page's links),
   abt:signoff (Take action's "Your name and town", for every state) and abt:sendwith (how its emails are sent: gmail,
   outlook, yahoo, app). Per state, STORE + "why": Take action's "Why it matters to you", one per bill; never published.
@@ -1055,6 +1055,26 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   editor's. The side taken is one coloured word under the icons ("Support" green, "Oppose" red; nothing when none); the
   Support/Oppose buttons left the rows, so the side is chosen in the opened bill's "Your side". "Lists" left the card.
   The owner had moved the list button off rows into the card on 2026-11-19; it came back quiet, for everyone.
+- **The watchlist's rows: news, the side's colour, Edit, Group by (2026-12-05, the owner):** the same on Your bills
+  and every state's Watchlist tab (lists_pages/watchrows.js, rows.css). "N with news since you last looked" folds open
+  (closed at first) to one line per bill: its number (with its state on Your bills), what happened, the day; a line
+  opens that bill's row and goes to it; "Mark all as seen" stays. **New is one idea per bill:** a bill is new when it
+  has an action (not paperwork) after the day this browser last saw it, wherever that was (`WatchRows.news`: a starred
+  bill's day is its star's `seen` in abt:<st>:watch, which the state's pages keep; any other bill's, abt:billseen,
+  `{"ny:2025:A7620": day}`; a bill shown the first time, not starred, starts as seen; `see()` writes both). It shows on
+  every row where the bill is (Starred, the person's lists, followed lists, the state's Watchlist tab), each list in the
+  column counts its own, and opening the bill (in any list, or on its state's page: `markSeen()`) or "Mark all as seen"
+  clears it everywhere. Looking at a list's tab no longer clears its news (only a followed list's "added since" mark,
+  abt:tabseen, which was moved into abt:billseen once: abt:billseen:moved). The side's bar down a row's left edge is its
+  own element with a tip ("Support", "Oppose", "Supported, now law"), and a quiet key above the list names the colours
+  the list has. **No star on the person's own rows** (Starred, the state's Watchlist tab, lists made here; `noStar`):
+  "Edit" beside "Group by" shows Remove under each row's number (40px on a phone); a removed bill stays greyed with
+  "Removed · Undo" until the page is loaded again (Undo puts a list's bill back in its place: `NamedLists.insert()`); an
+  opened bill's card has "Remove from your watchlist" (on Your bills "Remove from Starred", or for a bill of a list made
+  here "Remove from this list": embed.js passes `ownList`). Stars stay on the Bills tab, search results, other people's
+  lists and issue lists. **"Group by: Deadline · State · Your side"** replaces "Group by state" (abt:groupby, shared with
+  the state's Watchlist tab, which offers Deadline and Your side); Your side is Support, Oppose, No side yet, each in
+  the deadline order. A list's "Edit" link to the editor is now "Rename or add bills".
 - **Your bills' lists as a column, in the person's order (2026-12-05, the owner chose it over three rows of tabs after
   mocks):** on /your-bills/ the lists are a column beside the bills, like email folders (lists_pages/yourbills.html,
   900px and wider; the page widens to 1010px so the bills keep 760): Starred and Issues, a thin line, then every list

@@ -1540,6 +1540,8 @@ details.morefilters #moreCount { margin-left: 6px; color: var(--gold); text-tran
 :root .wcan > :is(h2, h3, h4, h5, h6) { margin: 0; font: 600 12px var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
 .wcard .wside { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--ink-2); }
 .wcard .wside .sides { margin: 0; padding: 0; }
+.wcard .wside .wcardrm { margin-left: auto; font-size: 13.5px; color: var(--ink-2); }
+.wcard .wside .wcardrm:hover { color: var(--veto-ink); }
 .wcard .wside .wlists { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
 #wlList > .wrows { margin-top: 14px; }
 /* The header (2026-11-26, the owner's choice of a compact header): the session menu beside the title; the party line with
@@ -7948,13 +7950,19 @@ const W_SEC_OPEN = () => recall("wsec") || {};
 const newsWhat = (t, d, b) => BF.newsWhat(t, d, b);
 // Top of the watchlist: every bill with news, the biggest news first (watchrows.js's box, as on /your-bills/; rows:
 // watchRow()'s, each row's button data-wnews="<its key>").
+// Under a row's number on the Watchlist tab: Remove (while Edit is on), or, once removed, "Removed · Undo".
+let W_EDIT = false;
+function removeBit(b) {
+  if (!isWatched(b)) return `<span class="wr-rm">Removed <span aria-hidden="true">·</span> <button type="button" class="linkish" data-wrundo="${b.idx}" aria-label="Undo: put ${esc(b.nums[0])} back on your watchlist">Undo</button></span>`;
+  return W_EDIT ? `<button type="button" class="wr-rmbtn" data-wrm="${b.idx}" aria-label="Remove ${esc(b.nums[0])} from your watchlist">Remove</button>` : "";
+}
 function newsBox(rows) {
   const items = rows.map((r) => ({ r, acts: newActions(r.b) })).filter((x) => x.acts.length)
     .sort((x, y) => BF.newsWeight(x.r.b, x.acts[0]) - BF.newsWeight(y.r.b, y.acts[0]) || y.acts[0][0].localeCompare(x.acts[0][0]));
   return WatchRows.newsHtml(items.map(({ r, acts }) => {
     const [d, t] = acts[0], kind = /^SIGNED/.test(t) ? "ok" : /^VETOED/.test(t) ? "no" : "";
     return { key: r.key, kind, what: newsWhat(t, d, r.b), num: WatchRows.numText(STATE.code, r.full), title: r.b.title, date: fmtDate(d), more: acts.length > 1 && !kind ? acts.length - 1 : 0 };
-  }));
+  }), $("wlList"));
 }
 // A new star has no side yet: the person picks support or oppose (a decided bill has none to pick).
 // (Starring keeps the side already picked in the bill panel, 2026-11-25, the owner: "I already selected support".)
@@ -7964,7 +7972,15 @@ function toggleWatch(b) {
   if (isWatched(b) && watchStance(b)) { const all = panelStances(); all[billKey(b)] = watchStance(b); try { localStorage.setItem(STANCE_STORE, JSON.stringify(all)); } catch (e) {} }  // (and unstarring keeps it)
   setWatch(b, isWatched(b) ? null : { seen: b.last || "", stance: panelStances()[billKey(b)] || null });
 }
-function markSeen(b) { const e = watchEntry(b); if (e && e.seen !== (b.last || "")) { setWatch(b, { ...e, seen: b.last || "" }); updateWatchTab(); } }
+function markSeen(b) {
+  const e = watchEntry(b);
+  if (e && e.seen !== (b.last || "")) { setWatch(b, { ...e, seen: b.last || "" }); updateWatchTab(); }
+  // (A bill also on a list on Your bills, abt:billseen: seen here, it's seen there too. WatchRows.news, 2026-12-05.)
+  if (window.WatchRows?.news) try {
+    const k = `${STATE.code}:${DATA.session}:${baseNum(b.nums[0])}`, o = JSON.parse(localStorage.getItem(WatchRows.news.KEY) || "{}");
+    if (k in o && (o[k] || "") < (b.last || "")) { o[k] = b.last; localStorage.setItem(WatchRows.news.KEY, JSON.stringify(o)); }
+  } catch (err) {}
+}
 // The Watchlist tab: how many bills, and a badge for how many have news.
 let TAB_LATER = false;
 function updateWatchTab() {
@@ -8528,14 +8544,17 @@ function renderWatchView() {
     const byIdx = new Map(every.map((x) => [x.b.idx, x])), rows = list.map((b) => watchRow(b, byIdx.get(b.idx))), rowMap = new Map();
     // ("Your actions", one line per action: actionList().)
     const acts = actionList(byIdx);
-    $("wlList").innerHTML = !list.length ? "" : `${newsBox(rows.filter((r) => isWatched(r.b)))}<div class="wrows" id="wlRows"></div>${acts ? acts.html : actionRecord(here)}`;
+    // "Group by: Deadline · Your side" (the same choice as on Your bills) and Edit, which shows Remove on each row; no
+    // star on the rows (2026-12-05, the owner: every row here is starred). A bill removed stays, greyed, to undo.
+    const gb = WatchRows.groupBy() === "side" ? "side" : "deadline";
+    $("wlList").innerHTML = !list.length ? "" : `${newsBox(rows.filter((r) => isWatched(r.b)))}${WatchRows.groupBar(gb, { states: false, edit: true, editing: W_EDIT })}<div class="wrows" id="wlRows"></div>${acts ? acts.html : actionRecord(here)}`;
     if (!list.length) { $("wlList")._rows = rowMap; return; }
     if (acts) { for (const [id, r] of acts.map) rowMap.set(id, r); $("wlList")._acts = acts.rows; }
     WatchRows.draw($("wlRows"), rows, { tab: "w", oneState: true, stName: stateName,
       isNew: (r) => isWatched(r.b) && hasNews(r.b),
       newText: (r) => { const [d, t] = newActions(r.b)[0]; return `${newsWhat(t, d, r.b)} · ${fmtDate(d)}`; },
       oddsOf: (r) => (r.b.stage >= 5 || BF.foldOf(r.b) ? "" :stepOdds(r.b, roadOf(r.b, false).now)), wroteOf: (r) => fuLine(r.b) || taWrote(r.b),
-      buttons: (r) => watchButton(r.b, false, true),
+      buttons: (r) => listButton(r.b), groupBy: gb, isOff: (r) => !isWatched(r.b), after: (r) => removeBit(r.b),
       card: (r) => (W_OPEN.has(billKey(r.b)) && r.w ? watchCard(r.w, true) : null),
       onRow: (id, r) => rowMap.set(id, r),
       groupExtra: (g, xs) => (g === "done" || g === "idle" ? "" : multiFor(g, xs.map((r) => r.w).filter((x) => x?.key))) });
@@ -8625,7 +8644,11 @@ function watchCard(x, bodyOnly) {
     // Opened below its row, the card has no heading: the side you take goes at its top.
     const e = !SHARED && watchEntry(b);
     // (The bill's lists are beside its star on the row above, not here: 2026-12-05 mock.)
-    const top = bodyOnly && showStance(b, e) ? `<p class="wside">Your side: ${sideButtons(b, e.stance, `data-stance="${b.idx}"`)}</p>` : "";
+    // "Remove from your watchlist" (on Your bills: "Remove from Starred", or for a bill of a list made here, "Remove from
+    // this list"), at the end of the card's top line (2026-12-05, the owner).
+    const rmWords = EMBED?.ownList ? "Remove from this list" : !e ? "" : EMBED ? "Remove from Starred" : "Remove from your watchlist";
+    const rmBtn = bodyOnly && rmWords ? `<button type="button" class="linkish wcardrm" data-cardrm="${b.idx}">${rmWords}</button>` : "";
+    const top = bodyOnly && (showStance(b, e) || rmBtn) ? `<p class="wside">${showStance(b, e) ? `Your side: ${sideButtons(b, e.stance, `data-stance="${b.idx}"`)}` : ""}${rmBtn}</p>` : "";
     const odds = "";  // (the row and the next step carry the step's odds; the old whole-path line said a different number)
     const why = `${!x.key && x.plan?.reason ? `<p class="why">${esc(x.plan.reason)}</p>` : ""}${!x.key ? reintroAsk(b, x.stance) : ""}`;
     const note = !SHARED && myPublished()?.group ? `<details class="noteedit"${pubText().notes[baseNum(b.nums[0])] ? " open" : ""}><summary>Add a note</summary><textarea data-pubnote="${esc(baseNum(b.nums[0]))}" rows="2" maxlength="1000" placeholder="Why this bill matters or what to say about it">${esc(pubText().notes[baseNum(b.nums[0])] || "")}</textarea></details>` : "";
@@ -8685,6 +8708,14 @@ function embedListEdit(b, remove) {
   EMBED.code = `${DATA.session}.list${[...SHARED].map(([n, st]) => `.${st === "oppose" ? "-" : ""}${n}`).join("")}`;
   renderWatchView();
 }
+// A bill of a list made in this browser, opened on Your bills ({ownList}): off the list (Your bills shows it greyed, to
+// undo).
+function embedRemoveOwn(b) {
+  if (!window.NamedLists) return;
+  const c = NamedLists.code(STATE.code, DATA.session, b.nums[0]);
+  // (Your bills hears of it from the change to abt:lists: its storage event.)
+  if (NamedLists.edit(EMBED.ownList, c, null)) countUse("your-bills/removed from a list in a card");
+}
 // Inside a list page's frame showing one bill: only its card's body.
 const ONE_CARD = () => !!EMBED && !EMBED.list && !EMBED.mine;
 
@@ -8725,6 +8756,8 @@ function embedShow(code, extra) {
   document.documentElement.classList.toggle("embedlist", !!(e.list || e.mine));
   SHARED_META = extra?.notes && Object.keys(extra.notes).length ? { title: "", group: extra.group || "the list's maker", notes: extra.notes, updated: new Date().toISOString() } : null;
   if (e.list && typeof extra?.own === "string") e.own = extra.own;
+  // (One bill of a list made in this browser, opened on Your bills: its card can take it off the list.)
+  if (e.num && typeof extra?.ownList === "string") e.ownList = extra.ownList;
   // (Opened from an issue's lists, {issue: {id, name, at}}: the part of its "What it does" on that issue comes first.)
   const iss = extra?.issue;
   ISSUE_AT = e.num && iss && typeof iss.name === "string" && /^\d+\|./.test(iss.at || "") ? { num: e.num, name: iss.name.slice(0, 80), at: iss.at } : null;
@@ -9813,6 +9846,29 @@ function wire() {
       embedListEdit(BILLS[+(ls.dataset.lstance ?? ls.dataset.lremove)], ls.dataset.lremove != null); return;
     }
     if (e.target.closest("[data-wseenall]")) { for (const b of BILLS) if (isWatched(b) && hasNews(b)) markSeen(b); renderWatchView(); return; }
+    const gby = e.target.closest("[data-groupby]");
+    if (gby) { WatchRows.setGroupBy(gby.dataset.groupby); countUse(`watchlist/group by ${gby.dataset.groupby}`); renderWatchView(); $("wlList").querySelector(`[data-groupby="${gby.dataset.groupby}"]`)?.focus(); return; }
+    if (e.target.closest("[data-wedit]")) { W_EDIT = !W_EDIT; renderWatchView(); $("wlList").querySelector("[data-wedit]")?.focus(); return; }
+    const rm = e.target.closest("[data-wrm], [data-wrundo]");
+    if (rm) {
+      e.stopPropagation();
+      const b = BILLS[+(rm.dataset.wrm ?? rm.dataset.wrundo)];
+      if (rm.dataset.wrm != null ? isWatched(b) : !isWatched(b)) { toggleWatch(b); W_GONE.add(b.idx); }
+      countUse(rm.dataset.wrm != null ? "watchlist/removed" : "watchlist/undo remove");
+      renderWatchView();
+      // (The focus stays on the row: its Undo, or its Remove again.)
+      $("wlList").querySelector(`[data-wrundo="${b.idx}"], [data-wrm="${b.idx}"]`)?.focus();
+      return;
+    }
+    const crm = e.target.closest("[data-cardrm]");
+    if (crm) {
+      e.stopPropagation();
+      const b = BILLS[+crm.dataset.cardrm];
+      if (EMBED?.ownList) { embedRemoveOwn(b); return; }
+      if (isWatched(b)) { toggleWatch(b); W_GONE.add(b.idx); }
+      renderWatchView();
+      return;
+    }
     // A bill in "New since you last looked": its row opens, and the page goes to it.
     const nw = e.target.closest("[data-wnews]");
     if (nw) {

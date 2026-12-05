@@ -110,6 +110,18 @@ window.NamedLists = (() => {
     return true;
   }
 
+  // A bill put back on a list where it was (Undo after Remove, on Your bills): c with "-" in front to oppose, at index i.
+  function insert(slug, c, i) {
+    const all = read(), l = all[slug];
+    if (!l || l.bills.some((x) => bare(x) === bare(c)) || l.bills.length >= MAX) return false;
+    l.bills.splice(Math.max(0, Math.min(i, l.bills.length)), 0, c);
+    l.updated = new Date().toISOString();
+    write(all);
+    schedule(slug);
+    refresh(bare(c));
+    return true;
+  }
+
   // ---- The button and its menu ----
   const ICON = '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><rect class="nlbg" x="2" y="2.5" width="16" height="15" rx="3"/>'
     + '<path class="nlln" d="M6 7h8M6 10h8M6 13h5"/></svg>';
@@ -271,5 +283,5 @@ window.NamedLists = (() => {
     // Another tab changed the lists.
     addEventListener("storage", (e) => { if (e.key === KEY) refresh(); });
   }
-  return { setApi, wire, ready, button, refresh, code, payload, sig, read, write, lists, edit, ORDER, order, setOrder, ordered };
+  return { setApi, wire, ready, button, refresh, code, payload, sig, read, write, lists, edit, insert, ORDER, order, setOrder, ordered };
 })();

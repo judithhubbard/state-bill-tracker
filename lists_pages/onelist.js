@@ -154,9 +154,10 @@ const OneList = (() => {
       ? { ...x, laterStar: star(x.st, x.later[0], x.later[1], `${nameOf({ ...x, full: x.later[1] })} (${x.later[2]})`).replace('class="star"', 'class="star inline"') } : x));
     WatchRows.draw(box, rows, { ...opt, stName, newText: (x) => `${x.action || ""}${x.news ? ` · ${fmtDay(x.news)}` : ""}`, wroteOf: opt.mine ? wrote : undefined,
       // The star, then the list button (named.js, where the page has it: Your bills, shared lists).
-      buttons: (x) => star(x.st, x.session, x.full || x.num, nameOf(x))
+      // (No star where every bill is the person's own, opt.noStar: Starred and their own lists, 2026-12-05, the owner.)
+      buttons: (x) => (opt.noStar ? "" : star(x.st, x.session, x.full || x.num, nameOf(x)))
         + (window.NamedLists?.ready() ? NamedLists.button(NamedLists.code(x.st, x.session, x.full || x.num), nameOf(x)) : ""),
-      onRow: (id, x) => { byId.set(id, x); Opener.row(id, { st: x.st, session: x.session, page: x.page, full: x.full, stance: x.stance, href: x.href, name: nameOf(x), mine: !!opt.mine,
+      onRow: (id, x) => { byId.set(id, x); Opener.row(id, { st: x.st, session: x.session, page: x.page, full: x.full, stance: x.stance, href: x.href, name: nameOf(x), mine: !!opt.mine, own: opt.ownList || "",
         issue: opt.issue && x.at ? { ...opt.issue, at: x.at } : null }); } });
     box._rows = byId;
     Opener.reopen(open);
