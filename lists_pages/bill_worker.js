@@ -47,6 +47,71 @@ const commas = (n) => Number.isInteger(n) ? String(n).replace(/\B(?=(\d{3})+(?!\
 // "S7421" -> "S 7421" (as the site's other lists write numbers).
 const spaced = (n) => String(n || "").replace(/^([A-Z]+)(\d)/, "$1 $2");
 
+// The bill named as people search for it (2026-12-05, the owner: "New York S9408 (2025–26)", "U.S. Congress H.R. 2317
+// (119th Congress)"): the state's name, the number without its amendment letter (Congress's in its official style), and
+// the session as the state's pages write it (status.json's "y", P.session_label(); the year where a state's file is
+// older than that).
+const US_TYPES = { HR: ["H.R.", "Bill"], S: ["S.", "Bill"], HRES: ["H.Res.", "Resolution"], SRES: ["S.Res.", "Resolution"],
+  HJRES: ["H.J.Res.", "Joint resolution"], SJRES: ["S.J.Res.", "Joint resolution"],
+  HCONRES: ["H.Con.Res.", "Concurrent resolution"], SCONRES: ["S.Con.Res.", "Concurrent resolution"] };
+const usType = (n) => { const m = /^([A-Z]+)(\d+)$/.exec(baseNum(String(n || ""))); return m && US_TYPES[m[1]] ? [US_TYPES[m[1]][0], m[2], US_TYPES[m[1]][1]] : null; };
+const billName = (st, n) => { const u = st === "us" && usType(n); return u ? `${u[0]} ${u[1]}` : baseNum(String(n || "")); };
+const placeOf = (st, name) => (st === "us" ? "U.S. Congress" : name);
+const ordinal = (n) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th"}`;
+const spanOf = (st, bill) => (st === "us" ? `${ordinal(Math.floor((+bill.session - 1789) / 2) + 1)} Congress` : String(bill.one.y || bill.session));
+// The title without the words that start most of them ("Relates to a prohibition on chatbot toys" -> "Prohibition on
+// chatbot toys"), for the page's <title> only.
+const plainTitle = (t) => {
+  const s = String(t || "").trim().replace(/\.$/, "");
+  const r = s.replace(/^(?:an act |a bill )?(?:relat(?:es|ing) to|concerning|regarding|in relation to)\s+(?:the |an? )?/i, "")
+    .replace(/^an? (?:joint |concurrent )?resolution\s+/i, "");
+  return r.length >= 12 && r !== s ? r[0].toUpperCase() + r.slice(1) : s;
+};
+// The title cut to fit about 80 characters before " · State Bill Tracker" (a name only a little longer is kept whole).
+const fitTitle = (t, head) => { const room = Math.max(55, 80 - head.length); return t.length <= room + 12 ? t : cut(t, room); };
+// The first sentence of "What it does", for the description.
+const firstSentence = (w) => { const s = String(w || "").replace(/^[\s•\-–]+/, "").trim(); const m = /^.{30,}?[.;](?=\s+[A-Z(]|$)/.exec(s); return m ? m[0].replace(/;$/, ".") : s; };
+// The bill's names, title and description for its page (bill page and fallback alike).
+function naming(st, name, bill, det) {
+  const [full, short, , last, news, , , , , , , label, , other] = bill.row;
+  const title = (det && det[0]) || short;
+  const lead = `${placeOf(st, name)} ${billName(st, full)}`;
+  const head = `${lead} (${spanOf(st, bill)})`;
+  const twin = other ? (st === "us" ? billName(st, other) : other) : "";
+  const pageTitle = `${head}: ${fitTitle(plainTitle(title), head)} · State Bill Tracker`;
+  const where = String(label || news || "").replace(/\.$/, "");
+  const what = det && det[1] ? firstSentence(String(det[1]).split("\n")[0]) : "";
+  const desc = `${where || "In the legislature"}${last ? ` (last action ${fmtDay(last)})` : ""}.${twin ? ` Also ${twin}.` : ""} `
+    + (what ? cut(what, 170) : "See where it is, who decides next, and what to ask them.");
+  return { lead, head, twin, title, pageTitle, desc };
+}
+
+// schema.org's Legislation for the bill (2026-12-05; Google shows nothing special for it, so it says only what the record
+// shows): its number and title, the state, its status words, its dates (legislationDate only once it's law: the day it
+// became law), its prime sponsors, "What it does" and the legislature's own page for it (sameAs: build_data.py's
+// write_status(), the profile's billUrl).
+function legislation({ st, name, bill, det, canon, n }) {
+  const [full, , stage, last, , , kind] = bill.row;
+  const steps = (det && det[4]) || [];
+  const intro = (steps.find((x) => x[1] === "Introduced") || [])[0] || "";
+  const law = stage === 5 ? (steps.filter((x) => /^Became law/.test(x[1])).pop() || [])[0] || "" : "";
+  const u = st === "us" && usType(full);
+  const what = det && det[1] ? String(det[1]).split("\n")[0] : "";
+  return { "@context": "https://schema.org", "@type": "Legislation", "@id": canon, url: canon,
+    name: n.title, alternateName: [n.lead, ...(n.twin ? [`${placeOf(st, name)} ${n.twin}`] : [])],
+    legislationIdentifier: billName(st, full),
+    legislationType: kind === "const" ? "Constitutional amendment" : u ? u[2] : "Bill",
+    legislationJurisdiction: st === "us" ? { "@type": "Country", name: "United States" }
+      : { "@type": st === "dc" ? "AdministrativeArea" : "State", name },
+    ...(bill.row[11] || bill.row[4] ? { creativeWorkStatus: String(bill.row[11] || bill.row[4]) } : {}),
+    ...(intro ? { dateCreated: intro } : {}), ...(law ? { legislationDate: law } : {}),
+    ...(last ? { legislationDateVersion: last, dateModified: last } : {}),
+    ...(det && det[2] && det[2].length ? { sponsor: det[2].map((p) => ({ "@type": "Person", name: p })) } : {}),
+    ...(what ? { abstract: cut(what, 500) } : {}),
+    ...(det && det[5] ? { sameAs: det[5] } : {}),
+    inLanguage: "en" };
+}
+
 async function json(env, origin, path) {
   const r = await env.ASSETS.fetch(new Request(origin + path));
   return r.ok ? r.json() : null;
@@ -111,7 +176,7 @@ ol time { color: var(--ink2); font-variant-numeric: tabular-nums; }
 footer { margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--rule); font-size: 14px; color: var(--ink2); }
 @media (max-width: 480px) { h1 { font-size: 23px; } ol li { grid-template-columns: 7.2em minmax(0, 1fr); } }`;
 
-function head({ title, desc, url, image, name, robots = "" }) {
+function head({ title, desc, url, canonical = "", image, name, robots = "" }) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -119,7 +184,7 @@ function head({ title, desc, url, image, name, robots = "" }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-${robots}<link rel="canonical" href="${esc(url)}">
+${robots}<link rel="canonical" href="${esc(canonical || url)}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="State Bill Tracker">
 <meta property="og:title" content="${esc(title)}">
@@ -153,9 +218,10 @@ function billParts({ st, name, bill, det }) {
   const where = label || news || "";
   const sponsLine = spons.length
     ? `${esc(spons.join(", "))}${cos > 0 ? `, with ${commas(cos)} co-sponsor${cos === 1 ? "" : "s"}` : ""}.` : "";
-  const past = bill.one.p !== "./";
-  const top = `<p class="where"><a href="/${st}/" style="color: inherit; text-decoration: none">${esc(name)}</a>${past ? ` · ${esc(String(bill.session))} session` : ""}</p>
-<h1><span class="num">${esc(nums)}</span>${esc(title)}</h1>
+  // (The heading names the bill as the page's title does: "New York S9408 (2025–26) · also A11144B".)
+  const n = naming(st, name, bill, det);
+  const top = `<p class="where"><a href="/${st}/" style="color: inherit; text-decoration: none">${esc(placeOf(st, name))}</a></p>
+<h1><span class="num">${esc(n.head)}${n.twin ? ` · also ${esc(n.twin)}` : ""}</span>${esc(title)}</h1>
 <p class="status">${where ? `<b>${esc(where)}</b>` : ""}${last ? `${where ? " · " : ""}last action ${esc(fmtDay(last))}` : ""}</p>`;
   const rest = `${what ? `<section><h2>What it does</h2>${what}</section>` : ""}
 ${sponsLine ? `<section><h2>Sponsors</h2><p>${sponsLine}</p></section>` : ""}
@@ -193,10 +259,8 @@ async function trackerPage(env, origin, { st, name, bill, det, issue, issueLine,
   if (res.status >= 300 && res.status < 400 && loc) res = await env.ASSETS.fetch(new Request(new URL(loc, `${origin}/${st}/`).href));
   if (!res.ok || !/text\/html/.test(res.headers.get("content-type") || "")) return null;
   const parts = billParts({ st, name, bill, det });
-  const first = parts.steps.length ? parts.steps[0][0] : "";
-  const ld = { "@context": "https://schema.org", "@type": "Legislation", name: parts.title, legislationIdentifier: parts.nums,
-    legislationJurisdiction: name, url: canon, ...(parts.what ? { abstract: cut(parts.what, 500) } : {}),
-    ...(first ? { legislationDate: first } : {}), ...(bill.row[3] ? { dateModified: bill.row[3] } : {}) };
+  const self = canon.replace(/\?.*$/, "");  // (canonical: the bill's own address, without ?issue=)
+  const ld = legislation({ st, name, bill, det, canon: self, n: naming(st, name, bill, det) });
   const want = `#${bill.num}&share${issue ? `&issue=${issue}` : ""}`;
   const early = `<base href="/${st}/"><script>if(!location.hash)try{history.replaceState(null,"",location.pathname+location.search+${JSON.stringify(want)})}catch(e){}</script>`;
   const frame = `<article class="ssr">${parts.top}\n${issueLine}<p class="loadnote">Opening it in the tracker&hellip;</p>${parts.rest}</article>`;
@@ -204,16 +268,17 @@ async function trackerPage(env, origin, { st, name, bill, det, issue, issueLine,
   const set = (attr, v) => ({ element(e) { e.setAttribute(attr, v); } });
   const gone = { element(e) { e.remove(); } };
   return new HTMLRewriter()
-    .on("html", { element(e) { e.setAttribute("class", `${e.getAttribute("class") || ""} solo`.trim()); } })
+    // (data-bill-page: the tracker keeps this page's title, tracker.html's start.)
+    .on("html", { element(e) { e.setAttribute("class", `${e.getAttribute("class") || ""} solo`.trim()); e.setAttribute("data-bill-page", ""); } })
     .on("head", { element(e) {
       e.prepend(early, { html: true });
       e.onEndTag((end) => {
-        end.before(`${canonSeen ? "" : `<link rel="canonical" href="${esc(canon)}">`}<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script><style>${FRAME_STYLE}</style>`, { html: true });
+        end.before(`${canonSeen ? "" : `<link rel="canonical" href="${esc(self)}">`}<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script><style>${FRAME_STYLE}</style>`, { html: true });
       });
     } })
     .on("title", { element(e) { e.setInnerContent(ogTitle); } })
     .on('meta[name="description"]', set("content", desc))
-    .on('link[rel="canonical"]', { element(e) { canonSeen = true; e.setAttribute("href", canon); } })
+    .on('link[rel="canonical"]', { element(e) { canonSeen = true; e.setAttribute("href", self); } })
     .on('meta[property="og:title"]', set("content", ogTitle))
     .on('meta[property="og:description"]', set("content", desc))
     .on('meta[property="og:url"]', set("content", canon))
@@ -229,27 +294,14 @@ async function trackerPage(env, origin, { st, name, bill, det, issue, issueLine,
 
 // The fallback: a small page of the bill's own, when the state's page can't be read.
 function billPage({ st, name, bill, det, issueLine, canon, to, title: ogTitle, desc }) {
-  const [full, short, , last, news, , , , , , , label, , other] = bill.row;
-  const title = (det && det[0]) || short;
-  const what = det && det[1] ? det[1].split("\n").map((p) => `<p>${esc(p)}</p>`).join("") : "";
-  const spons = det && det[2] && det[2].length ? det[2] : [];
-  const cos = (det && det[3]) || 0;
-  const steps = (det && det[4]) || [];
-  const nums = [full, other].filter(Boolean).map(spaced).join(" / ");
-  const where = label || news || "";
-  const sponsLine = spons.length
-    ? `${esc(spons.join(", "))}${cos > 0 ? `, with ${commas(cos)} co-sponsor${cos === 1 ? "" : "s"}` : ""}.` : "";
-  const past = bill.one.p !== "./";
-  return `${head({ title: ogTitle, desc, url: canon, image: "", name })}
-<p class="where"><a href="/${st}/" style="color: inherit; text-decoration: none">${esc(name)}</a>${past ? ` · ${esc(String(bill.session))} session` : ""}</p>
-<h1><span class="num">${esc(nums)}</span>${esc(title)}</h1>
-<p class="status">${where ? `<b>${esc(where)}</b>` : ""}${last ? `${where ? " · " : ""}last action ${esc(fmtDay(last))}` : ""}</p>
+  const parts = billParts({ st, name, bill, det });
+  const ld = legislation({ st, name, bill, det, canon: canon.replace(/\?.*$/, ""), n: naming(st, name, bill, det) });
+  return `${head({ title: ogTitle, desc, url: canon, canonical: canon.replace(/\?.*$/, ""), image: "", name }).replace("</head>", `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>\n</head>`)}
+${parts.top}
 ${issueLine}<p class="btnline"><a class="btn" href="${esc(to)}">Open in the tracker &rsaquo;</a></p>
 <script>try{var s=new URLSearchParams(location.search).get("side");if(/^(support|oppose)$/.test(s||""))document.querySelector(".btnline a").href+="&side="+s}catch(e){}</script>
 <p class="btnwhy">Follow it, see who decides next, and write to them.</p>
-${what ? `<section><h2>What it does</h2>${what}</section>` : ""}
-${sponsLine ? `<section><h2>Sponsors</h2><p>${sponsLine}</p></section>` : ""}
-${steps.length ? `<section><h2>Steps so far</h2><ol>${steps.map(([d, t]) => `<li><time datetime="${esc(d)}">${esc(fmtDay(d))}</time><span>${esc(t)}</span></li>`).join("")}</ol></section>` : ""}
+${parts.rest}
 <footer><a href="/${st}/">All ${esc(name)} bills</a> · From the legislature's own records, as State Bill Tracker publishes them.</footer>
 </div>
 </body>
@@ -376,11 +428,13 @@ export default {
     let html;
     if (bill) {
       const det = await details(env, url.origin, st, bill).catch(() => null);
-      const [full, short, , last, news, , , , , , , label] = bill.row;
-      const title = (det && det[0]) || short;
-      const where = label || news || "";
-      let t = `${full}: ${cut(title, 110)} · ${name}`;
-      let d = [where, last && `last action ${fmtDay(last)}`].filter(Boolean).join(" · ") + ". See where it is, who decides next, and what to ask them.";
+      const [, , , , news, , , , , , , label] = bill.row;
+      const n = naming(st, name, bill, det);
+      const title = n.title, where = label || news || "";
+      // ("New York S9408 (2025–26): Prohibition on chatbot toys · State Bill Tracker"; "Became law (last action Nov 24,
+      // 2026). Also A11144B. Prohibits the manufacture ...": the form people search for, 2026-12-05.)
+      let t = n.pageTitle;
+      let d = n.desc;
       // The bill's own address: its session in it unless it's the state's main page's.
       let canon = `${ROOT}${st}/bill/${bill.one.p === "./" ? "" : `${bill.session}/`}${bill.num}`;
       let to = `/${st}/${bill.one.p === "./" ? "" : bill.one.p}#${bill.num}&share`;
@@ -389,7 +443,7 @@ export default {
       const sec = part && part.bills && part.bills[`${st}:${bill.session}:${bill.num}`];
       if (sec) {
         const shortName = String(part.short || part.name || issue);
-        t = `${full} · ${shortName[0].toUpperCase()}${shortName.slice(1)} section: ${cut(sec, 140)}`;
+        t = `${n.head} · ${shortName[0].toUpperCase()}${shortName.slice(1)} section: ${cut(sec, 120)}`;
         d = `${where || "On the issue"}. One part of a larger bill: ${cut(title, 160)}.`;
         canon += `?issue=${issue}`;
         to += `&issue=${issue}`;

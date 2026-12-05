@@ -4,6 +4,8 @@
 // An address is left out (""), so the bill shows as plain text, when it can't be the bill's own page for that session:
 // the same address for another bill (a search page: Arizona, Georgia, Michigan), the same as the bill's in the current
 // session (a profile that ignores the session), not a web address, or an aggregator's (LegiScan), not the legislature's.
+// With "own": true (a session's own bills, for their bill pages' schema.org sameAs: build_data.py's bill_urls()), the
+// current-session comparison is skipped and no aggregator's address is asked for in its place (oldBillUrl).
 "use strict";
 const fs = require("fs");
 const path = require("path");
@@ -15,14 +17,15 @@ const { BillFacts } = ctx;
 
 const input = JSON.parse(fs.readFileSync(0, "utf8"));
 const session = +input.session, current = +input.current;
-const S = BillFacts.runProfile(input.profile, session, { c: false, u: false });
+const own = !!input.own;
+const S = BillFacts.runProfile(input.profile, session, { c: own && session >= current, u: own && session > current });
 const C = BillFacts.runProfile(input.profile, current, { c: true, u: false });
 if (!S || !C) { console.error("billurls.js: the profile didn't run"); process.exit(1); }
 // (A profile whose billUrl is an aggregator's may name the legislature's own document for an older bill as oldBillUrl:
 // Rhode Island's bill text as introduced, 2026-11-29.)
 const url = (X, p, s) => {
   try {
-    const f = typeof X.oldBillUrl === "function" ? X.oldBillUrl : X.billUrl;
+    const f = !own && typeof X.oldBillUrl === "function" ? X.oldBillUrl : X.billUrl;
     return typeof f === "function" ? String(f(p, s) || "") : "";
   } catch (e) { return ""; }
 };
@@ -31,7 +34,7 @@ const other = (p) => p.replace(/(\d+)(?!.*\d)/, (d) => String(+d + 1).padStart(d
 const out = (input.nums || []).map((p) => {
   const u = url(S, p, session);
   if (!/^https?:\/\//.test(u) || /legiscan\.com/i.test(u)) return "";
-  if (u === url(S, other(p), session) || u === url(C, p, current)) return "";
+  if (u === url(S, other(p), session) || (!own && u === url(C, p, current))) return "";
   return u;
 });
 process.stdout.write(JSON.stringify(out));

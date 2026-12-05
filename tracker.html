@@ -11225,7 +11225,8 @@ function hydrate(raw) {
     return b;
   });
 
-  document.title = raw.current ? SITE_TITLE : `${SITE_TITLE} ${span(raw.session)}`;
+  // (A bill's own page, /ny/bill/S9408, keeps the title the bill-page Function gave it: lists_pages/bill_worker.js.)
+  if (!document.documentElement.hasAttribute("data-bill-page")) document.title = raw.current ? SITE_TITLE : `${SITE_TITLE} ${span(raw.session)}`;
   $("sessionLabel").textContent = `${LEGISLATURE_NAME} · ${span(raw.session)} session${raw.upcoming ? ` · prefiled bills · updated ${fmtUpdated(raw.fetched)}` : raw.current ? ` · updated ${fmtUpdated(raw.fetched)}` : " (final)"}`;
   $("fetched").textContent = `Data as of ${raw.fetched}`;
   const embedded = document.documentElement.classList.contains("embed");  // (#embed=: only a card is shown)
