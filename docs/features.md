@@ -177,7 +177,10 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   each state: red or blue when one party holds the governor and both houses (darker with a supermajority in both),
   purple when split, grey for Nebraska; states not on the site are outlined. With an issue shown, a panel beside the
   map (below it on a phone) lists the bills of the state pointed at, or clicked to keep it open
-  (issues/<id>/bills.json, from issues_site.py). Each issue page leads with the same map, the table under "Show as a
+  (issues/<id>/bills.json, from issues_site.py). The panel's top line is the issue's own (2026-12-05, the owner):
+  its name, a Follow button (issuefollow.js's `IssueFollow`, every state, the same follow as the issue page's and Your
+  bills' Issues tab; "✓ Following" unfollows) and "Open its page ›"; home.html's `issueLine()`, drawn only when the
+  issue changes so pointing at states keeps the button's focus. Each issue page leads with the same map, the table under "Show as a
   table", and one menu (all bills, became law, still moving, the issue's filters). A second menu, "Sponsor's party"
   (approved by the owner 2026-11-17, to tell apart, say, transgender bills that restrict from those that protect, with
   party as an honest stand-in), filters by `sponsor_class()` in build_data.py (each issues row's last field): "D"/"R" when

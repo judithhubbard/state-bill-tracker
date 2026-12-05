@@ -357,9 +357,9 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
   .panel { contain: size; display: flex; flex-direction: column; }
   body.issue-on .panel ul { flex: 1 1 auto; min-height: 0; max-height: none; }
 }
-/* Below the map (narrow windows), the panel has a fixed height too, so pointing at states doesn't move the page. */
+/* Below the map (narrow windows), the panel has a fixed height too, so pointing at states doesn't move the page (400px with the issue's own line at its top). */
 @media (max-width: 899.98px) {
-  body.issue-on .panel { height: 340px; display: flex; flex-direction: column; }
+  body.issue-on .panel { height: 400px; display: flex; flex-direction: column; }
   body.issue-on .panel ul { flex: 1 1 auto; min-height: 0; max-height: none; }
 }
 .tiles button.tile { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12%;
@@ -385,6 +385,19 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
 #pparty.on { color: var(--navy); border-color: var(--navy); font-weight: 600; }
 #pparty:focus-visible { outline: 3px solid var(--hover); outline-offset: 1px; }
 #pbody { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+/* The issue's own line at the panel's top (2026-12-05, the owner): its name, Follow (issuefollow.js, every state) and its
+   page; the state's details follow below. */
+.pissue { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: -2px -12px 10px; padding: 0 12px 10px;
+  border-bottom: 1px solid var(--rule); }
+.pissue h2 { flex: 1 1 10em; min-width: 0; margin: 0; font: 700 18px/1.2 var(--display); letter-spacing: 0; text-transform: none; color: var(--ink); }
+.pissue .ifb { font: 600 13.5px/1 var(--body); color: var(--navy); background: var(--sheet); border: 1.5px solid var(--navy);
+  border-radius: 999px; padding: 6px 13px; cursor: pointer; }
+.pissue .ifb:hover, .pissue .ifb[aria-pressed="true"] { background: var(--navy); color: var(--sheet); }
+.pissue .ifb[aria-pressed="true"]:hover { background: var(--sheet); color: var(--navy); }
+.pissue .ifb:focus-visible, .pissue a:focus-visible { outline: 3px solid var(--hover); outline-offset: 2px; }
+.pissue .acts { flex: none; display: flex; align-items: center; gap: 14px; }
+.pissue a { font-size: 14px; font-weight: 600; color: var(--navy); white-space: nowrap; }
+.pissue a:hover { color: var(--hover); }
 .panel p { margin: 0 0 8px; font-size: 14px; color: var(--ink-2); }
 .panel p a { color: var(--navy); }
 .panel p.asof { font-size: 13px; margin-top: -4px; }
@@ -653,6 +666,7 @@ footer { margin-top: 18px; color: var(--ink-2); font-size: 12.5px; opacity: .85;
   </p>
   </div>
     <aside class="panel" id="panel" hidden>
+      <div class="pissue" id="pissue" hidden></div>
       <select id="pparty" aria-label="Sponsor's party" title="Who sponsored it, not what it does. Both parties: sponsors from each.">
         <option value="">Sponsor&rsquo;s party: all</option><option value="D">Democrats</option><option value="B">Both parties</option><option value="R">Republicans</option><option value="-">Committee or none</option>
       </select>
@@ -673,6 +687,10 @@ footer { margin-top: 18px; color: var(--ink-2); font-size: 12.5px; opacity: .85;
 <script type="application/json" id="upcoming">{}</script>
 <script>
 /*named.js*/
+</script>
+<script>
+// Following an issue (the panel's Follow): the same follows as the issue pages' and Your bills' Issues tab.
+/*issuefollow.js*/
 </script>
 <script>
 // Grid positions (row, column) of a common tile-map layout.
@@ -978,8 +996,38 @@ function panelData() {
   const id = issue.id;
   return (PANEL[id] ||= fetch(`issues/${id}/bills.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
 }
+// The issue's own line at the panel's top: its name, Follow (every state, as an issue page's default) and its page. Drawn
+// only when the issue changes, so pointing at states doesn't take the focus off its button.
+function issueLine() {
+  const box = document.getElementById("pissue"), on = !!issue && !CUSTOM;
+  box.hidden = !on;
+  if (!on) { box.dataset.id = ""; return; }
+  if (box.dataset.id === issue.id) return;
+  box.dataset.id = issue.id;
+  box.innerHTML = `<h2>${esc(issue.name)}</h2><span class="acts"><button type="button" class="ifb" aria-pressed="false">Follow</button><a href="issues/${esc(issue.id)}/">Open its page &rsaquo;</a></span>`;
+  markFollow();
+}
+function markFollow() {
+  const box = document.getElementById("pissue"), b = box.querySelector(".ifb");
+  if (!b) return;
+  const f = !!IssueFollow.read()[box.dataset.id];
+  b.setAttribute("aria-pressed", String(f));
+  b.textContent = f ? "\u2713 Following" : "Follow";
+  b.title = f ? "New bills on it show in Your bills" : "";
+}
+document.getElementById("pissue").addEventListener("click", async (e) => {
+  const b = e.target.closest("button.ifb");
+  if (!b || !issue) return;
+  const id = issue.id;
+  if (IssueFollow.read()[id]) { IssueFollow.unfollow(id); countUse("home/issue unfollowed"); }
+  else { await IssueFollow.follow(id, issue.name, ""); countUse("home/issue followed"); }
+  markFollow();
+});
+// Followed or unfollowed in another tab.
+addEventListener("storage", (e) => { if (e.key === IssueFollow.KEY) markFollow(); });
 function showPanel(st) {
   const panel = document.getElementById("panel"), body = document.getElementById("pbody");
+  issueLine();
   if (CUSTOM) return customPanel(st);
   if (!issue) { panel.hidden = true; return; }
   panel.hidden = false;
@@ -991,7 +1039,7 @@ function showPanel(st) {
   const page = year === "all" ? "" : `${year}.html`;
   if (!st) {
     const y = yView(), upcoming = year !== "all" && year > issues.default;
-    body.innerHTML = `<h3>${esc(issue.name)}, ${YT()}</h3>`
+    body.innerHTML = `<h3>All states, ${YT()}</h3>`
       + `<p>${infoTerm(`${y.bills.toLocaleString()} bill${y.bills === 1 ? "" : "s"}${pw}${upcoming ? " prefiled" : ""}`, upcoming ? `Bills prefiled for ${YT()} so far.` : `Bills introduced or acted on in ${YT()}.`)} in ${y.states} state${y.states === 1 ? "" : "s"}`
       + (upcoming ? ". Most legislatures start taking bills in January." : `; ${y.laws.toLocaleString()} became law.`) + "</p>"
       + pbig(allSplit())
@@ -1111,6 +1159,7 @@ function partyPanel(a) {
   const panel = document.getElementById("panel"), body = document.getElementById("pbody");
   panel.hidden = false;
   partyShown = a ? a.dataset.st : null;
+  issueLine();
   for (const t of tiles.querySelectorAll("a[data-st]")) t.classList.toggle("sel", !canHover && t === a);
   document.getElementById("pparty").hidden = true;  // "Sponsor's party" is for an issue's bills
   if (!a) {
