@@ -139,8 +139,8 @@ async function listGroups(key, bills, rows, opt = {}) {
 // slot). Pointing at a row also starts that bill's details downloading ({sbtWarm}). The frame says how tall it is and which
 // bill it shows ({sbtEmbed, bill}); it's shown once it shows the bill asked for. One bill per session page is open at a time.
 // Opener.wire(box): rows in box are <button class="rowbtn" data-open="<id>" aria-controls="emb-<id>" aria-expanded="false">
-// with a <div class="emb" id="emb-<id>" hidden> after them; Opener.row(id, {st, session, page, full, stance, href, name})
-// says what each opens. Before a box is drawn again, Opener.parkAll() puts the frames away and answers the open rows' ids;
+// with a <div class="emb" id="emb-<id>" hidden> after them; Opener.row(id, {st, session, page, full, stance, href, name, mine,
+// issue}) says what each opens. Before a box is drawn again, Opener.parkAll() puts the frames away and answers the open rows' ids;
 // Opener.reopen(ids) opens them again once it's drawn.
 const Opener = (() => {
   const FRAMES = {};   // a session's page ("/nj/") -> {f (the frame), ready, q (messages until it's ready), row (open row's id), bill, h}
@@ -166,7 +166,8 @@ const Opener = (() => {
   const btnOf = (id) => document.querySelector(`button.rowbtn[data-open="${CSS.escape(id)}"]`);
   const boxOf = (id) => document.getElementById(`emb-${id}`);
   // (mine: one of this browser's own stars, shown as the person's own card, with their side and their action log.)
-  const ask = (x) => ({ sbtShow: `${x.session}.${x.stance === "oppose" ? "-" : ""}${baseNum(x.full)}`, ...(x.mine ? { mine: true } : {}) });
+  // (issue: opened from an issue's lists, {id, name, at}: the part of a long "What it does" on it comes first.)
+  const ask = (x) => ({ sbtShow: `${x.session}.${x.stance === "oppose" ? "-" : ""}${baseNum(x.full)}`, ...(x.mine ? { mine: true } : {}), ...(x.issue ? { issue: x.issue } : {}) });
   function park(F) {
     F.row = null;
     F.f.classList.remove("over");

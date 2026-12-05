@@ -834,8 +834,10 @@ async function drawIssueBills(id, li) {
   const part = byState ? sts.flatMap((st) => each(st).slice(0, s.each[st] || FI_EACH)) : all.slice(0, s.shown);
   const rows = await OneList.items(part.map((b) => ({ st: b.st, session: b.session, num: b.num })));
   if (s.drawn !== draw) return;   // (the order changed meanwhile)
-  const flat = (xs) => xs.map((x, i) => ({ ...x, group: "flat", out: x.out || x.group === "done", date: String(i).padStart(5, "0") }));
-  const opt = { tab: `i${id}`, oneState: !!IssueFollow.read()[id]?.st, isNew: s.isNew, mine: true };
+  // (at: where in a long "What it does" in parts the bill matched the issue, from recent.json: its card puts that part first.)
+  const ats = new Map(part.map((b) => [crossKey(b.st, b.session, b.num), b.at]));
+  const flat = (xs) => xs.map((x, i) => ({ ...x, group: "flat", out: x.out || x.group === "done", date: String(i).padStart(5, "0"), at: ats.get(crossKey(x.st, x.session, x.num)) || "" }));
+  const opt = { tab: `i${id}`, oneState: !!IssueFollow.read()[id]?.st, isNew: s.isNew, mine: true, issue: { id, name: IssueFollow.read()[id]?.name || "" } };
   if (byState) {
     box.innerHTML = sts.map((st) => {
       const left = each(st).length - (s.each[st] || FI_EACH);

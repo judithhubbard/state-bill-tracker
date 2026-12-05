@@ -10,7 +10,7 @@
 // "New" is newly on the issue: a key not in `known` (a bill introduced since, a bill amended into the issue, or one a
 // state's late download brought in), not a date, so nothing is missed when a download runs late.
 // Data: /issues/<id>/recent.json (issues_site.py's write_recent()): {st: [[session, number, introduced, became law, last
-// action, stage]]}, the
+// action, stage, and where in a long "What it does" in parts it matched when known: "offset|words"]]}, the
 // bills of each state's current and next sessions; the rows Your bills draws come from the status pieces (onelist.js).
 const IssueFollow = (() => {
   const KEY = "abt:issuefollows";
@@ -22,7 +22,7 @@ const IssueFollow = (() => {
     const out = [];
     for (const [s, rows] of Object.entries(data || {})) {
       if (st && s !== st) continue;
-      for (const [session, num, first, law, last, stage] of rows) out.push({ st: s, session, num, key: `${s}:${session}:${num}`, first, law: !!law, lawDay: typeof law === "string" ? law : "", last: last || "", stage });
+      for (const [session, num, first, law, last, stage, at] of rows) out.push({ st: s, session, num, key: `${s}:${session}:${num}`, first, law: !!law, lawDay: typeof law === "string" ? law : "", last: last || "", stage, at: at || "" });
     }
     return out;
   }

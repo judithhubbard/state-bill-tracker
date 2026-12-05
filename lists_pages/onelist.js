@@ -142,7 +142,8 @@ const OneList = (() => {
       return e ? `✓ You wrote to ${e.who} · ${new Date(`${e.d}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : "";
     } catch (err) { return ""; }
   }
-  // opt: watchrows.js's (tab, byState, stance, isNew, noteOf, remove), onOpen(id, x), and mine (the bills are this
+  // opt: watchrows.js's (tab, byState, stance, isNew, noteOf, remove), onOpen(id, x), issue ({id, name}: a followed issue's
+  // bills, whose rows' at, "offset|words", puts the part of a long "What it does" on it first), and mine (the bills are this
   // browser's own stars: their cards are its own, with its side and its action log).
   function draw(box, list, opt) {
     const open = Opener.parkAll();
@@ -153,7 +154,8 @@ const OneList = (() => {
       ? { ...x, laterStar: star(x.st, x.later[0], x.later[1], `${nameOf({ ...x, full: x.later[1] })} (${x.later[2]})`).replace('class="star"', 'class="star inline"') } : x));
     WatchRows.draw(box, rows, { ...opt, stName, newText: (x) => `${x.action || ""}${x.news ? ` · ${fmtDay(x.news)}` : ""}`, wroteOf: opt.mine ? wrote : undefined,
       buttons: (x) => star(x.st, x.session, x.full || x.num, nameOf(x)),  // (the list button is in the opened card)
-      onRow: (id, x) => { byId.set(id, x); Opener.row(id, { st: x.st, session: x.session, page: x.page, full: x.full, stance: x.stance, href: x.href, name: nameOf(x), mine: !!opt.mine }); } });
+      onRow: (id, x) => { byId.set(id, x); Opener.row(id, { st: x.st, session: x.session, page: x.page, full: x.full, stance: x.stance, href: x.href, name: nameOf(x), mine: !!opt.mine,
+        issue: opt.issue && x.at ? { ...opt.issue, at: x.at } : null }); } });
     box._rows = byId;
     Opener.reopen(open);
     multi(box, list, opt);
