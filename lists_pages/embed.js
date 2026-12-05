@@ -9,6 +9,17 @@
 // group list's notes; {own: slug}: a list made in this browser, whose cards then set its stances and remove its bills),
 // rest (HTML below the frame: bills not in the state's data), title (the frame's name)}. Cards already drawn are kept with
 // their frames (drawn again with the same key, they aren't loaded again).
+// The state pages in these frames can't count their own events: GoatCounter's counter skips framed pages. A frame sends
+// each event here instead ({sbtCount: name}, tracker.html's countUse()), and this page counts it (2026-12-05: drafts
+// opened from Your bills, lists and issue pages went uncounted).
+if (!window.__sbtCountRelay) {
+  window.__sbtCountRelay = true;
+  const relay = (name, tries = 0) => {
+    if (window.goatcounter?.count) { try { window.goatcounter.count({ path: name, title: name, event: true }); } catch (e) {} return; }
+    if (tries < 6) setTimeout(() => relay(name, tries + 1), 2000);
+  };
+  addEventListener("message", (e) => { if (e.origin === location.origin && typeof e.data?.sbtCount === "string") relay(e.data.sbtCount.slice(0, 200)); });
+}
 const Frames = (() => {
   const ALL = new Set();   // the groups' elements with a frame
   const MOVES = !!Element.prototype.moveBefore;   // (a frame moved with insertBefore would load again)

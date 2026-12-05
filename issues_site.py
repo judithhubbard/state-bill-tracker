@@ -1865,7 +1865,10 @@ setChart();
 # Bills opened in place (2026-12-04): embed.js's Opener (the part for single bills, as on Your bills) and
 # lists_pages/issueopen.js, which wires the rows to it.
 _EMBED = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lists_pages", "embed.js")).read()
-OPEN_JS = (_EMBED[_EMBED.index("// One bill opened in place"):] + "\n"
+# (With embed.js's relay of the frames' events to GoatCounter, which skips framed pages: 2026-12-05.)
+_RELAY_AT = _EMBED.index("// The state pages in these frames can't count")
+_RELAY = _EMBED[_RELAY_AT:_EMBED.index("\n}\n", _RELAY_AT) + 3]
+OPEN_JS = (_RELAY + _EMBED[_EMBED.index("// One bill opened in place"):] + "\n"
            + open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lists_pages", "issueopen.js")).read()).replace("</", "<\\/")
 # The views (This session, Laws passed, All years), the bar's topics and the visitor's state first: lists_pages/issueviews.js.
 VIEWS_JS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lists_pages", "issueviews.js")).read().replace("</", "<\\/")

@@ -8021,6 +8021,8 @@ function staleNotice(raw) {
   return days >= 2 ? `Last updated ${fmtDate(day)}, ${days} days ago. The daily update is behind, so recent actions may be missing.` : "";
 }
 function countUse(name, tries = 0) {
+  // In a frame (a card on Your bills, a list or an issue page), the page around it counts it: GoatCounter skips frames.
+  if (window.top !== window.self) { try { parent.postMessage({ sbtCount: name }, location.origin); } catch (e) {} return; }
   if (window.goatcounter?.count) { try { window.goatcounter.count({ path: name, title: name, event: true }); } catch (e) {} return; }
   if (ROOT && tries < 6) setTimeout(() => countUse(name, tries + 1), 2000);
 }
