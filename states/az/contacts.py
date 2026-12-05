@@ -7,6 +7,11 @@ minutes, its robots.txt crawl delay).
 Arizona has 30 districts, each electing one senator and two representatives. As in New Jersey, a district's senator and
 both representatives are its legislators: seat ids "S:12", "H:12a", "H:12b". "id" is the Open States person id the
 votes use. Usage: python3 states/az/contacts.py [session]
+
+From 2026-12-05 the Legislature's web service (states/az/azleg.py's service_members(), weekly) adds the official
+record of each member (data/az/azleg/members_service.json: email, phone, room, party, leader and whip posts) and each
+standing committee's members with its chair and vice-chair (committees_service.json); `official()` and `committees()`
+below say which wins where.
 """
 import csv, json, os, re, sys
 from collections import defaultdict
@@ -63,6 +68,104 @@ def rolls(session, by_name):
     return comms
 
 
+def _service(name):
+    try:
+        return json.load(open(os.path.join(P.DATA, "azleg", name), encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+POSTS = (("Maj_Leader", "Majority Leader"), ("Min_Leader", "Minority Leader"), ("Maj_Whip", "Majority Whip"),
+         ("Min_Whip", "Minority Whip"))
+
+
+def official(people, today):
+    """The web service's member records (members_service.json) over Open States' and the roster pages' where they have a
+    value: the email (the Legislature's own address), the Capitol phone and room, the party; the floor leaders and whips
+    as `position` (the Speaker and President stay the profile's LEADERS). Matched by house, district and name (else the
+    one member of that house and district with the same last name). Members the service shows as gone (a Vacant date
+    up to today) are listed, not dropped: whether a seat is empty is the profile's VACANT, by hand. Returns notes."""
+    got = _service("members_service.json").get("members") or []
+    by = defaultdict(list)
+    for m in got:
+        if m.get("Body") in ("H", "S") and (m.get("District") or "").isdigit():
+            by[(m["Body"], int(m["District"]))].append(m)
+    notes, filled = [], defaultdict(int)
+    last = lambda name: name_key(name).split()[-1:]
+    for sid, p in people.items():
+        h, d = sid[0], int(re.sub(r"\D", "", sid))
+        cands = by.get((h, d), [])
+        m = next((m for m in cands if name_key(m.get("Full_Name")) == p["key"]), None)
+        if m is None:
+            same = [m for m in cands if last(m.get("Full_Name")) == p["key"].split()[-1:]]
+            m = same[0] if len(same) == 1 else None
+        if m is None:
+            if got:
+                notes.append(f"{sid} {p['name']}: not in the service's members")
+            continue
+        gone = (m.get("Vacant") or "")[:10]
+        if gone and gone <= today:
+            notes.append(f"{sid} {p['name']}: the service shows the seat vacant since {gone}")
+        email = (m.get("Email") or "").strip().lower()
+        if re.fullmatch(r"[a-z0-9._+-]+@azleg\.gov", email) and email != (p.get("email") or "").lower():
+            p["email"] = email
+            filled["email"] += 1
+        ph = phone(m.get("Phone"))
+        if ph and ph != p.get("phone"):
+            p["phone"], p["phones"] = ph, [["Phoenix", ph]]
+            filled["phone"] += 1
+        room = (m.get("Room") or "").strip()
+        room = f"Room {room}" if re.fullmatch(r"\d+\w?", room) else room
+        if room and room != p.get("office"):
+            p["office"] = room
+            filled["office"] += 1
+        party = {"D": "Democratic", "R": "Republican"}.get(m.get("Party"))
+        if party and party != p.get("party"):
+            p["party"] = party
+            filled["party"] += 1
+        post = next((role for k, role in POSTS if m.get(k) == "1"), None)
+        if post and not p.get("position"):
+            p["position"] = post
+            filled["position"] += 1
+    seats = {(sid[0], int(re.sub(r"\D", "", sid))): [] for sid in people}
+    for sid, p in people.items():
+        seats[(sid[0], int(re.sub(r"\D", "", sid)))].append(p["key"])
+    for (h, d), ms in sorted(by.items()):
+        for m in ms:
+            keys = seats.get((h, d), [])
+            if not (m.get("Vacant") or "")[:10] and name_key(m.get("Full_Name")) not in keys and \
+                    not any(k.split()[-1:] == last(m.get("Full_Name")) for k in keys):
+                notes.append(f"{h}:{d} {m.get('Full_Name')}: in the service's members, not in the contacts")
+    if got:
+        notes.insert(0, "fields taken from the service: " + (", ".join(f"{k} {v}" for k, v in sorted(filled.items())) or "none"))
+    return notes
+
+
+def committees(people, today):
+    """Each standing committee from the web service (committees_service.json): its members today (those with no
+    Inactive_Date, or one still ahead), the chair ("Chairman") and vice-chair ("Vice-Chairman"), each named as in the
+    contacts (by name, else the one member of that house with the same last name: the service's "David C. Farnsworth",
+    "Denise “Mitzi” Epstein" are "Dave Farnsworth", "Mitzi Epstein"). Empty when not read."""
+    comms = {"S": {}, "H": {}}
+    for c in _service("committees_service.json").get("committees") or []:
+        h = c.get("house")
+        now = [m for m in c.get("members") or [] if not m.get("left") or m["left"] > today]
+        if h not in ("H", "S") or not now:
+            continue
+        mine = [p for sid, p in people.items() if sid[0] == h]
+
+        def named(name):
+            hit = [p for p in mine if p["key"] == name_key(name)] or \
+                  [p for p in mine if p["key"].split()[-1:] == name_key(name).split()[-1:]]
+            return hit[0]["name"] if len(hit) == 1 else name
+
+        who = lambda post: next((named(m["name"]) for m in now if m.get("post") == post), None)
+        comms[h][committee_key(c["name"])] = {
+            "name": c["name"], "chair": who("Chairman"), "viceChair": who("Vice-Chairman"), "meets": None,
+            "members": sorted({named(m["name"]) for m in now})}
+    return comms
+
+
 def build(session):
     rows = list(csv.DictReader(open(os.path.join(P.DATA, "openstates_people.csv"))))
     by_district = defaultdict(list)
@@ -86,6 +189,8 @@ def build(session):
                 "url": links[0] if links else None, "image": r.get("image") or None, "office": room, "position": None,
                 "places": f"District {d}", "dataName": r["name"],
             }
+    today = datetime.now(ZoneInfo(P.TIMEZONE)).date().isoformat()
+    notes = official(people, today)
     by_name = {p["key"]: p["name"] for p in people.values()}
     comms = {"S": {}, "H": {}}
     try:
@@ -97,13 +202,22 @@ def build(session):
     except (OSError, ValueError):
         pass
     if not comms["S"] and not comms["H"]:
-        comms = rolls(session, by_name)
+        # The web service's committees, with chairs and vice-chairs; any its answer lacks (House Appropriations, whose id
+        # the service refuses) from the committees' latest roll calls, without a chair.
+        comms = committees(people, today)
+        for h, cs in rolls(session, by_name).items():
+            for k, c in cs.items():
+                comms[h].setdefault(k, c)
     leaders = {}
     for h, (name, role, _) in P.LEADERS.items():
         hit = next((p for sid, p in people.items() if sid[0] == h and p["key"] == name_key(name)), None)
         if hit:
             hit["position"] = role
             leaders[h] = {"name": hit["name"], "role": role}
+    for n in notes[:12]:
+        print(f"legservice: {n}", flush=True)
+    if len(notes) > 12:
+        print(f"legservice: ... {len(notes) - 12} more", flush=True)
     return {"session": session, "fetched": datetime.now(ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M"),
             "people": people, "since": {}, "senateCommittees": comms["S"], "assemblyCommittees": comms["H"],
             "leaders": leaders, "assemblyMembers": {}, "kept": []}

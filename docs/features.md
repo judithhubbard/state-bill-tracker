@@ -407,8 +407,9 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   Legislation entry nor a staff bill summary or fact sheet (states/az/billtext.py: the introduced text,
   /legtext/<56>leg/<1R>/bills/<HB2001>P.htm, at www.azleg.gov's 120-second crawl delay, after the agendas and the staff
   summaries in azleg.py's existing 24-minute window; about 3,400 bills of 2023-27, done about mid-January 2027 at
-  December's pace, later once the session's agendas come first; to move to the Legislature's web service when its
-  credentials arrive; states/az/NOTES.md); and (2026-12-02) Arkansas, for bills the BLR's Summary of General Legislation
+  December's pace; since 2026-12-05 the agendas come from the Legislature's web service, one request a run, so the
+  window is the summaries' and texts' alone; the texts stay at 120 s until the webmaster answers about pace;
+  states/az/NOTES.md); and (2026-12-02) Arkansas, for bills the BLR's Summary of General Legislation
   doesn't cover, appropriations left out (states/ar/billtext.py: each bill's current PDF from the BLR's file server,
   re-read when it changes; its text layer has no underlining, so only sections that add law and uncodified ones are
   quoted, never an amended section; about 59% of those bills get one; states/ar/NOTES.md); and (2026-12-03) Georgia, for
