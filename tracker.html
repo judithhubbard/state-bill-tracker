@@ -4332,6 +4332,14 @@ function moneyAhead(b, inComm) {
       const rule = h === "S" ? "Senate Rule 27: bills involving public money or a grant of public property go to the Senate Committee on Ways and Means, which reviews what they’d do to the state’s finances." : "House Rule 33: bills that spend public money, grant public property or otherwise affect the state’s finances go to the House Committee on Ways and Means for a report on their cost.";
       lines.push(`Of bills sent to ${TERM(`${HOUSE[h]} Ways and Means`, `${rule} The governor files the budget in January (by March in a new governor’s first year); the House passes its version in April, the Senate in May, and a conference committee settles it, usually in July. Until then no other bill spending money may be enacted unless the governor recommends it (Amendment art. 63).`)} in ${yearsSpan(R.years[0], R.years[1])}, ${tenths(x[1] / x[0])} became law.`);
     }
+  } else if (STATE.moneyLine) {
+    // A state whose line is written in its profile (2026-12-05: Arizona, Tennessee, Maryland, Minnesota, Colorado; each
+    // states/<st>/money.py and NOTES.md "The money step"): STATE.moneyLine(b, M, R, inComm) -> {lines (html), likely (the
+    // funding asks), comms ({house: the money committee the bill is in or named for})} or null. The words stay in the page.
+    const o = STATE.moneyLine(b, M, R, inComm) || {};
+    lines.push(...(o.lines || []));
+    if ("likely" in o) likely = !!o.likely;
+    Object.assign(comms, o.comms || {});
   }
   if (!lines.length && !likely && !moved) return null;
   return { html: lines.map((l) => `<p class="m">${l}</p>`).join(""), likely, has, comms, moved };
