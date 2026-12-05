@@ -266,3 +266,10 @@ companion); plus 22 documents' sections read for the reader, all right.
   No. 9" on the next (192 of 2025's Senate roll calls, against 15 in 2026's), so `rolls()`, which wanted "Roll Call No."
   on one line, found few: 2025-26's Senate split floor votes named members 65% of 342 (the data check's "split floor
   votes naming members" LOOK), the House 98%. Now "Roll\s+Call\s+No." : Senate 338 of 342, 2023-24's 795 of 803.
+
+## History dates still to come (2026-12-04)
+
+A history line's `historydate` is the day of the journal that prints it, so a line written between session days carries
+the next session day: on December 4, 26 bills of 2025-26 had "bill electronically reproduced 12/03/2026" dated December
+15. convert.py's `day_of()` gives a line dated after today the day the line itself names (past lines keep the journal's
+day, as before).

@@ -103,8 +103,9 @@ import json, os, sys
 out, index = sys.argv[1], {}
 for s in sorted(os.listdir(out)):
     try:
-        # (Without the bill pages' piece hashes, "s": only the bill-page Function reads them, from the state's own file.)
-        index[s] = {k: {f: v for f, v in x.items() if f != "s"} for k, x in json.load(open(os.path.join(out, s, "data", "status.json"))).items()}
+        # (Without the bill pages' piece hashes, "s", and the session's name, "y": only the bill-page Function reads them,
+        # from the state's own file.)
+        index[s] = {k: {f: v for f, v in x.items() if f not in ("s", "y")} for k, x in json.load(open(os.path.join(out, s, "data", "status.json"))).items()}
     except (OSError, ValueError):
         pass
 json.dump(index, open(os.path.join(out, "status.json"), "w"), separators=(",", ":"), ensure_ascii=False)

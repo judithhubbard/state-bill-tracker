@@ -232,4 +232,43 @@ if (S.amendments) {
   // states/referred.py) likewise.
   if (laws.length) looks.push(`${s}: ${laws.length} laws referred to the voters with no result entered, election over 60 days past (states/<st>/ballot_results.json, "referred"): ${laws.slice(0, 8).join(", ")}${laws.length > 8 ? ", ..." : ""}`);
 }
+// 7. A row's latest step (2026-12-05, the owner). (a) A record holding both houses' versions whose line names the record's
+// own bill as the one that replaced it: NY's A9349B of 2025 read "Replaced by the other house's version, A9349B"
+// (S8623B's "SUBSTITUTED BY A9349B", worded for the record A9349B leads). (b) The step a row names (realStep(), and the
+// news the status rows carry, latestNews()) is a procedural note: Congress's HR 1849 of 2025 showed "ASSUMING FIRST
+// SPONSORSHIP - Mr. Murphy asked unanimous consent ..." (now S.routine). (c) That news longer than a row's line (cut
+// to 80 characters by newsWhat()).
+const own = (b) => new Set(b.n.flatMap((n) => [n, n.replace(/(\d)[A-Z]$/, "$1")]));
+const selfNamed = bills.filter((b) => {
+  const all = b.vers.flatMap((v) => v.actions), mine = own(b);
+  return all.some(([d, t]) => {
+    if (!/^SUBSTITUTED BY /i.test(t || "")) return false;
+    let w = "";
+    try { w = BF.plainAction(t, d, all, true); } catch (e) { return false; }
+    const m = /version, ([A-Z]+\d\w*)$/.exec(w);
+    return m && /^Replaced by/.test(w) && (mine.has(m[1]) || mine.has(m[1].replace(/(\d)[A-Z]$/, "$1")));
+  });
+}).map((b) => b.n.join("/"));
+say(selfNamed, bills.length, 0, "records whose history says they were replaced by their own bill (\"Replaced by the other house's version, <its own number>\")");
+const PROCEDURAL = /^(?:ASSUMING FIRST SPONSOR|[A-Z][A-Z ]{4,} - .*\basked unanimous consent\b|Motion to reconsider laid on the table|Sponsor introductory remarks)/;
+const procStep = [], longNews = [];
+for (const b of bills) {
+  let step = null, news = "";
+  try { step = BF.realStep(b)[1]; } catch (e) {}
+  try { news = BF.latestNews(b); } catch (e) {}
+  if (PROCEDURAL.test(step || "") || PROCEDURAL.test(news || "")) procStep.push(b.n[0]);
+  if ((news || "").length > 81) longNews.push(`${b.n[0]} (${news.length})`);
+}
+say(procStep, bills.length, 0, "rows whose latest step is a procedural note (a sponsorship request, a motion laid on the table: add it to the profile's routine)");
+say(longNews, bills.length, 0, "rows whose latest news is longer than a row's line");
+// 8. A bill the Senate voted not to take up (a motion to proceed rejected, nothing after it on the floor) shown as still
+// waiting for a floor vote (2026-12-05, the owner: Congress's S.J.Res. 204 of the 119th, "Awaiting a floor vote" with
+// floor odds after the Senate voted 36-51 not to take it up). The state's endedNote must stop it.
+const NOT_UP = /^Motion to proceed to (?:consideration of )?(?:the )?measure (?:rejected|not agreed to) in Senate/;
+const notUp = bills.filter((b) => b.stage <= 1).filter((b) => {
+  const texts = b.vers.flatMap((v) => v.actions).map(([, t]) => t), i = texts.findLastIndex((t) => NOT_UP.test(t));
+  if (i < 0 || texts.slice(i + 1).some((t) => /^PASSED |^Motion to proceed .*\bagreed to in Senate|^Cloture .* invoked in Senate/.test(t) && !/not invoked/.test(t))) return false;
+  try { return !BF.endedOf(b); } catch (e) { return true; }
+}).map((b) => b.n[0]);
+say(notUp, bills.length, 0, "bills the Senate voted not to take up still shown as waiting for a floor vote (no endedNote)");
 console.log(JSON.stringify({ fails, looks }));

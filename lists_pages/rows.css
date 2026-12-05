@@ -109,6 +109,9 @@
 .wrows .wr-again { margin: -6px 0 0; padding: 0 12px 10px 122px; font-size: 13.5px; color: var(--ink-2); display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; }
 .wrows .wr-gone .wr-grow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 8px 12px; font-size: 14.5px; color: var(--ink-2); }
 .wrows .wr-gone .wr-tt { flex: 1 1 200px; font-weight: 400; }
+/* (A bill the session's data doesn't have: not a button, no hover; its words in grey.) */
+.wrows .wr-miss:hover { background: none; }
+.wrows .wr-miss .wr-tt { font-weight: 400; color: var(--ink-2); }
 .wrows .wr-emb { margin: 0 12px 16px 122px; padding: 4px 0 2px 18px; border-left: 3px solid var(--navy); }
 .wrows .wr-emb .eload { margin: 0; padding: 10px 0; color: var(--ink-2); font-size: 14px; }
 .wrows .wr-emb .efoot { margin: 0; padding: 4px 0 10px; font-size: 13.5px; }
@@ -161,6 +164,8 @@
 .wrows .wr-news { display: grid; gap: 1px; margin-top: 2px; }
 .wrows .wr-what { font-weight: 700; font-size: 15px; color: var(--ink); }
 .wrows .wr-odds { color: var(--ink-2); font-size: 14px; }
+/* (The row opened, its card's "Next:" block says the odds: not twice, 2026-12-05.) */
+.wrows .wr-row:has(> .wr-emb:not([hidden])) .wr-odds { display: none; }
 .wrows .wr-wrote { font-size: 13.5px; font-weight: 600; color: var(--st-5-ink); }
 .wnews-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 14px; margin: 0 0 10px; font-size: 14.5px; color: var(--ink-2); }
 .wnews-line .linkish { font-size: 14px; }

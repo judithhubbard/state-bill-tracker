@@ -1078,6 +1078,19 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   tools/sitemap.py writes sitemap-bills-<st>-<session>.xml (the state's main page's session at /<st>/bill/<NUM>, others
   at /<st>/bill/<session>/<NUM>), with sitemap.xml their index. Legislator and governor pages' h1 is the person's name
   (the site's name in their header is a div.h1).
+  **Titles in the form people search (2026-12-05, the owner):** `naming()`: "<State> <NUM> (<session>): <title> · State
+  Bill Tracker" ("New York S9408 (2025–26): Prohibition on chatbot toys"; Congress "U.S. Congress H.R. 2317 (119th
+  Congress)", its numbers in the official H.R./S.J.Res. style), the number without its amendment letter, the session as
+  the state's pages write it (status.json's "y", `P.session_label()`; build_site.sh leaves it out of /status.json), the
+  title without "Relates to"/"A joint resolution" and cut near 80 characters (`plainTitle()`, `fitTitle()`). The same
+  name heads the h1 ("New York S9408 (2025–26) · also A11144B"). Description: status words, last action, "Also <twin>.",
+  then the first sentence of "What it does". The tracker leaves the title alone on these pages (html[data-bill-page]).
+  The canonical is always the bill's own short address (?issue= and ?side= left out; og:url keeps ?issue=). JSON-LD
+  (`legislation()`): Legislation with legislationIdentifier, name, alternateName, legislationType, legislationJurisdiction
+  (State; Country for Congress), creativeWorkStatus, dateCreated (introduced), legislationDate only once it's law,
+  legislationDateVersion/dateModified (last action), sponsor (Person), abstract, and sameAs: the legislature's page for
+  the bill (the profile's billUrl, run by lists_pages/billurls.js with "own" in write_status(), the .p record's sixth
+  item; none where the profile only has an aggregator's). Google has no rich result for Legislation, so it stays plain.
 - **Shared lists' own addresses and previews (2026-12-05, the owner):** a list's link is /list/<slug> (common.js's
   `listPath()`/`listLink()`, tracker.html's `listUrl()`, the lists Worker's feed and admin links), not /list/#<slug>,
   which previews can't read. The same Function (`_routes.json` includes /list/*; bill_worker.js's `listPage()`) reads the
@@ -1143,7 +1156,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   the panel's widget (`sideLine()`, `data-panelstance`) in every card, starred or not, so a draft never assumes support;
   an unstarred bill's side is kept in `abt:<st>:stance` and choosing it doesn't star the bill; on someone else's list
   the list's side is pressed as a suggestion ("from the list; pick one to keep it"). The card's "Next:" block keeps the
-  step's **odds** (the bare `nextSteps()`). **"The bill on the Legislature's site ↗ · Open on its own page"** is one line
+  step's **odds** (the bare `nextSteps()`; the Watchlist row's own odds line hides while its card is open, rows.css). In a narrow card the road scales down a step at a time (`.next` is a container, `zoom`) so the governor's step fits at 375px. **"The bill on the Legislature's site ↗ · Open on its own page"** is one line
   at the top right of every opened bill (`topLinks()`; the own-page link only on the public site, hidden on that page;
   embed.js's footer "Open on this site's … page" is gone). **"+ Log an action"** is in the panel's footer too, and on
   someone else's list the visitor's own "Your actions", log and legislators show (the log handlers are the document's).

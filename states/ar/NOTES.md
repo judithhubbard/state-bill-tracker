@@ -148,7 +148,11 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   convert.py's `videos()` gives each past meeting with a video ("House floor" / "Senate floor" for the sessions). The
   video service (sg001-harmony.sliq.net) bars robots: only linked, never read. Tested 2026-12-03 on 87 bills of 2025R
   (3 minutes): 26 had videos, 51 links (Senate Judiciary 13, Senate floor 8, House floor 7 ...). A regular session's
-  ~1,700 bills take about 8 runs; then a run reads only the changed ones.
+  ~1,700 bills take about 8 runs; then a run reads only the changed ones. Some pages name a meeting as the meeting list
+  does ("JBC - Special Language", "Energy - Joint", "CITY, COUNTY - LOCAL AFFAIRS COMMITTEE- HOUSE"): `meeting_label()`
+  puts the house first ("Joint Budget - Special Language", "Joint Energy"), takes a missing house from that day's meeting
+  of the same committee in ScheduledMeetings.txt, and leaves out what it can't place ("Members Own", a bare "House
+  Committee Meeting": one video each in 2025-26).
 - **Fiscal notes (2026-12-03; states/ar/fiscal.py, link only): actuarial cost studies.** Arkansas's cost notes have
   three writers: for a retirement bill, an actuarial cost study by the Joint Committee on Public Retirement and Social
   Security Programs' actuary (Osborn, Carreiro & Associates; files <bill>-C<n>.pdf, "Committee Actuary" on the bill

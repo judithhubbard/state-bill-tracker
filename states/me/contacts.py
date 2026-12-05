@@ -114,6 +114,7 @@ HOUSE_LIST = "https://legislature.maine.gov/house/MemberProfiles/List?sort=distr
 SENATOR_PAGE = "https://legislature.maine.gov/District{}"
 FIND_SENATOR = "https://legislature.maine.gov/senate-home-page/find-your-state-senator"
 EMAIL_LIST = "https://legislature.maine.gov/uploads/visual_edit/senator-email-list-1.xlsx"
+EMAIL_PAGE = "https://legislature.maine.gov/senate/senators/9536"
 
 
 def official():
@@ -153,7 +154,11 @@ def email_roster():
     senators on December 2, 2026, while its district pages and municipality list were still partly the 132nd's): one
     address each, "Lucien.Daigle@legislature.maine.gov"."""
     import io, zipfile
-    body = get(EMAIL_LIST)
+    # The page's link, not a fixed address: on 2026-12-05 it linked senator-email-list-1-1.xlsx (34 senators), while
+    # senator-email-list-1.xlsx still answered with an older list (Anne Carney, who had left; "Sophie.Warrn").
+    page = (get(EMAIL_PAGE) or b"").decode("utf-8", "replace")
+    link = re.search(r'href="(/uploads/visual_edit/senator-email-list[^"]*\.xlsx)"', page)
+    body = get(f"https://legislature.maine.gov{link.group(1)}" if link else EMAIL_LIST)
     try:
         z = zipfile.ZipFile(io.BytesIO(body))
         strings = [re.sub(r"<[^>]+>", "", x) for x in
