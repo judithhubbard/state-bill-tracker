@@ -10,8 +10,9 @@ const STATE = {
   // The President signs or vetoes bills, not a governor. The White House's contact page and comments line are from
   // general knowledge (whitehouse.gov wasn't read by program); not checked by the owner.
   executive: { the: "the President", The: "The President", office: "The White House", title: "President", dear: "Dear Mr. President," },
-  // Steps that aren't news on a watchlist card.
-  routine: /^(Introduced in the|Received in the|Referred to the Subcommittee|Read the (first|second) time|Read twice|Held at the desk|Placed on|(Sub)?[Cc]ommittee Consideration and Mark-up|Forwarded by Subcommittee|.*Hearings held|The Clerk was authorized|Rule H\. Res\. \d+ passed|See also|Senate ordered measure printed|By Senator .* filed written report|The Speaker named|Conference held|Conferees agreed|Presented to the President$|Became (Public|Private) Law \d+-\d+$)/,
+  // Steps that aren't news on a watchlist card, nor a row's latest step (billfacts.js's realStep(), latestNews()): with
+  // the House floor's procedural notes ("ASSUMING FIRST SPONSORSHIP - Mr. Murphy asked unanimous consent ...", HR 1849 of 2025).
+  routine: /^(Introduced in the|Received in the|Referred to the Subcommittee|Read the (first|second) time|Read twice|Held at the desk|Placed on|(Sub)?[Cc]ommittee Consideration and Mark-up|Forwarded by Subcommittee|.*Hearings held|The Clerk was authorized|Rule H\. Res\. \d+ passed|See also|Senate ordered measure printed|By Senator .* filed written report|The Speaker named|Conference held|Conferees agreed|Presented to the President$|Became (Public|Private) Law \d+-\d+$|ASSUMING FIRST SPONS|UNANIMOUS CONSENT REQUEST|POSTPONED PROCE|ORDER OF PROCEDURE|CORRECTION TO ENGROSSMENT|CHAIR ANNOUNCEMENT|Motion to reconsider laid on the table|The title of the measure was amended)/,
   // The converter writes the steps the shared code reads in capitals ("PASSED HOUSE: On motion to suspend the rules
   // ...", "FAILED IN THE SENATE: ...", "SIGNED BY THE PRESIDENT"); the page says them plainly.
   actionWords(t, d, acts, short) {
@@ -21,6 +22,14 @@ const STATE = {
     if (m) return `Failed in the ${m[1][0] + m[1].slice(1).toLowerCase()}` + (short || !m[2] ? "" : `: ${m[2]}`);
     if (t === "SIGNED BY THE PRESIDENT") return "Signed by the President";
     if (/^VETOED by the President/.test(t)) return t.replace(/^VETOED/, "Vetoed");
+    // (A committee discharged by petition didn't approve the bill: senators' petition took it out, as the Congressional
+    // Review Act allows. S.J.Res. 204 of the 119th, 2026-12-05.)
+    m = t.match(/^(Senate|House) Committee on (.+?) discharged,? by petition(?:,? pursuant to (.+?))?\.?$/);
+    if (m) return `Discharged from the ${m[1]} ${m[2]} Committee by petition` + (short || !m[3] ? "" : ` (${m[3]})`);
+    // (The Senate voting not to take a bill up: "Motion to proceed to consideration of measure rejected in Senate by
+    // Yea-Nay Vote. 36 - 51.")
+    m = t.match(/^Motion to proceed to (?:consideration of )?(?:the )?measure (?:rejected|not agreed to) in Senate by Yea-Nay Vote\. (\d+) - (\d+)/);
+    if (m) return `The Senate voted ${m[1]}–${m[2]} not to take it up`;
     // In a bill's row, a committee's report in a few words ("Approved by the Commerce Committee, with changes"); the
     // full line ("... Reported by Senator Cruz with an amendment in the nature of a substitute. With written report No.
     // 119-161.") is under "Every action".
@@ -156,6 +165,18 @@ const STATE = {
     if (into >= 0 && b.stage < 3) {
       const host = texts[into].match(/went into (\S+?),/)[1];
       return { status: `Passed as part of ${host}`, when: `${texts[into]}.`, tail: "" };
+    }
+    // The Senate voted not to take it up (a motion to proceed rejected) and hasn't since: stopped, with no floor odds.
+    // (S.J.Res. 204 of the 119th, a Congressional Review Act resolution: "Awaiting a floor vote" after the Senate voted
+    // 36-51 not to take it up, Dec 3, 2026. The owner, 2026-12-05.)
+    const np = texts.findLastIndex((t) => /^Motion to proceed to (?:consideration of )?(?:the )?measure (?:rejected|not agreed to) in Senate/.test(t));
+    if (np >= 0 && b.stage <= 1 && !texts.slice(np + 1).some((t) => /^PASSED |^Motion to proceed .*\bagreed to in Senate|^Cloture .* invoked in Senate|^Measure laid before Senate|^Considered by Senate/.test(t) && !/not invoked/.test(t))) {
+      const m = texts[np].match(/(\d+) - (\d+)/), cra = /congressional disapproval under chapter 8 of title 5/i.test(`${b.title} ${b.summary || ""}`);
+      return {
+        status: "The Senate voted not to take it up",
+        when: `The Senate voted ${m ? `${m[1]}–${m[2]} ` : ""}not to take it up, ${fmtDate(acts[np][0])}.`,
+        tail: cra ? "The Senate can take it up again on the Congressional Review Act's fast track only within 60 days in session after the rule reached Congress; after that it would need 60 votes to end debate, like most bills." : "",
+      };
     }
     const i = texts.findLastIndex((t) => /^FAILED IN THE (HOUSE|SENATE)/.test(t));
     if (i < 0 || texts.slice(i + 1).some((t) => /^PASSED |agreed to/.test(t))) return null;

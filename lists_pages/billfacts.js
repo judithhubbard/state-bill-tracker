@@ -242,6 +242,12 @@ const BillFacts = (() => {
         [/^approval memo (\d+)$/, (m, n) => `Governor's signing memo (memo ${n})`],
         [/^(?:recommit, )?enacting clause stricken$/, () => "Withdrawn by the sponsor"],
       ];
+      // (A record holding both houses' versions, led by the bill that took the other's place: New York's A9349B of 2025
+      // took S8623B's place, and S8623B's own "SUBSTITUTED BY A9349B" read "Replaced by the other house's version,
+      // A9349B" on A9349B's row, naming itself. With the record's "SUBSTITUTED FOR" line beside it, it names the bill
+      // set aside. test/wording_check.js FAILs on a line naming the record's own number.)
+      const subFor = /^substituted by /.test(s) && (acts || []).map((a) => /^SUBSTITUTED FOR ([A-Z]+\d\w*)$/i.exec((a && a[1]) || "")).find(Boolean);
+      if (subFor) return `Took the place of the other house's version, ${subFor[1].toUpperCase()}`;
       let ruled = false;
       for (const [re, fn] of PLAIN) if (re.test(s)) { s = s.replace(re, fn); ruled = true; break; }
       if (written && !ruled && !/^(?:re-)?referred to /.test(s)) return t;
@@ -255,7 +261,16 @@ const BillFacts = (() => {
     const newsWhat = (t, d, b) => (rewriteStep(b, d, t) ? `The ${(S.houses || {})[b.rewrite.h] || b.rewrite.h} replaced its text`
       : foldLine(b, d, t) ? `Now part of ${foldOf(b).num}`
       : b && b.stage >= 3 && /^(?:RE)?PASSED\b/.test(t) && d === [b.dates.passS, b.dates.passA].sort().pop() ? PB
-      : plainAction(t, d, b ? acts(b) : [], true).replace(/; back to .*$/, "").replace(/ \((?:calendar|chapter|memo) \d+\)$/, ""));
+      : cutStep(plainAction(t, d, b ? acts(b) : [], true).replace(/; back to .*$/, "").replace(/ \((?:calendar|chapter|memo) \d+\)$/, "")));
+    // (A long line from the legislature keeps its first sentence, cut short, as a bill's row on its state's page does,
+    // tracker.html's shortStep(): Congress's "Referred to the Committee on X, and in addition to ... for a period to be
+    // subsequently determined ..." on /your-bills/. 2026-12-05.)
+    function cutStep(s) {
+      s = s.replace(/ \(Sponsor introductory remarks on measure[^)]*\)/, "");
+      if (s.length > 70) { const first = s.split(/(?<=[a-z0-9)])\. (?=[A-Z])/)[0]; if (first.length >= 12) s = first.replace(/\.$/, ""); }
+      if (s.length > 80) s = s.slice(0, 76).replace(/[\s,;:]+\S*$/, "") + "…";
+      return s;
+    }
     // A bill's latest news in those words: of the actions on its latest day with news (newsDay()), the most important
     // (WEIGHT), as the state's Watchlist tab names a bill's news; "" when there's none. (What the views without the
     // page show after "New:": the build writes it into the status row.)

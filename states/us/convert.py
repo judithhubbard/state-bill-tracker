@@ -33,7 +33,8 @@ tally from the action's wording. Committee votes are tallies from the House comm
 Reported (Amended) by the Yeas and Nays: 29 - 20."), no names.
 
 "What it does" is the Congressional Research Service's latest summary (in the BILLSTATUS file), labelled with the
-version it describes.
+version it describes; a Congressional Review Act resolution the CRS hasn't summarized yet gets the site's own line on
+what such resolutions do (CRA_LINE), labelled as the site's.
 """
 import glob, html, io, json, os, re, unicodedata, xml.etree.ElementTree as ET, zipfile
 from collections import Counter, defaultdict
@@ -1516,6 +1517,12 @@ def _vote(a, h, votes, congress, label):
 ORDER = {"HR": 0, "HJRES": 1, "S": 2, "SJRES": 3}
 
 
+# Congressional Review Act resolutions: "providing for congressional disapproval under chapter 8 of title 5".
+CRA = re.compile(r"congressional disapproval under chapter 8 of title 5", re.I)
+CRA_LINE = ("A Congressional Review Act resolution: if both houses pass it and the President signs it, the rule named in its "
+            "title is voided, and the agency can't issue a substantially similar rule without new authority from Congress.")
+
+
 def load_session(session):
     """One Congress's bills: (records, number -> index, fetched time, delegation)."""
     if session in _CACHE:
@@ -1527,6 +1534,10 @@ def load_session(session):
         recs.append(rec)
         if what and what[0]:
             texts[p] = {"statement": what[0], "label": what[1]}
+        elif CRA.search(f"{rec['title']} {rec.get('_official') or ''}"):
+            # (A Congressional Review Act resolution the CRS hasn't summarized yet: what any such resolution does, in the
+            # site's own words. 2026-12-05, the owner: S.J.Res. 204 of the 119th had no "What it does".)
+            texts[p] = {"statement": CRA_LINE, "label": "From the site's own explanation of Congressional Review Act resolutions (the Congressional Research Service hasn't summarized this one yet)."}
     recs.sort(key=lambda r: (ORDER[re.match(r"[A-Z]+", r["nums"][0]).group()], int(re.sub(r"\D", "", r["nums"][0]))))
     index = {r["nums"][0]: i for i, r in enumerate(recs)}
     link_into(recs, index)
