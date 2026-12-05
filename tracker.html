@@ -112,6 +112,10 @@ html.embed body { padding: 0; background: var(--sheet); }
    click; "Your side" once; the bill's extras in one quiet row (.billfoot); the open bill's header pinned (.pinhead). */
 .ta2-side { display: flex; align-items: center; gap: 10px; margin: 14px 0 6px; font-size: 14px; color: var(--ink-2); }
 .ta2-side .seg button { text-transform: none; }
+/* The bill's lists beside "Your side" on a state page's card (2026-12-05, the owner couldn't find them); a watchlist
+   card has them in its own top line (.wside), so not twice. */
+.ta2-side .wlists { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
+.wcard .ta2-side .wlists { display: none; }
 /* A link shared with a side (linkSideLine()): the sharer's, one plain line; "Your side" starts there, pressed in outline
    (.sug) until the visitor picks one. */
 .sharedside { margin: 0 0 8px; font-size: 14px; color: var(--ink-2); }
@@ -5869,7 +5873,7 @@ function foldedBlock(b) {
 }
 // "Your side", once, above the people to write to.
 // (sug: the side a shared link suggests, pressed but not saved: "from the link" says so until the visitor picks one.)
-const sideLine = (b, side, sug = false) => `<p class="ta2-side">Your side <span class="seg${sug ? " sug" : ""}">${["support", "oppose"].map((s) => `<button type="button" data-panelstance="${s}" data-idx="${b.idx}" aria-pressed="${side === s}">${s[0].toUpperCase() + s.slice(1)}</button>`).join("")}</span>${sug ? ` <small class="sugnote">from the link; pick one to keep it</small>` : ""}</p>`;
+const sideLine = (b, side, sug = false) => `<p class="ta2-side">Your side <span class="seg${sug ? " sug" : ""}">${["support", "oppose"].map((s) => `<button type="button" data-panelstance="${s}" data-idx="${b.idx}" aria-pressed="${side === s}">${s[0].toUpperCase() + s.slice(1)}</button>`).join("")}</span>${sug ? ` <small class="sugnote">from the link; pick one to keep it</small>` : ""}${listButton(b) ? `<span class="wlists">Lists ${listButton(b)}</span>` : ""}</p>`;
 
 // Bills still open for comment, listed right here (filters on the Bills tab don't apply).
 let openShown = 25;

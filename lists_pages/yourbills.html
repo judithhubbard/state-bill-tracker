@@ -948,7 +948,9 @@ $("listConnect").addEventListener("click", async () => {
     const w = await api(`/lists/${encodeURIComponent(slug)}`, { headers: { "X-Edit-Key": key } });
     if (w.state !== "all") return (msg.textContent = `That key is for a list shared from ${stName(w.state)}'s watchlist; use it there.`);
     if (myList()?.slug === slug || (!readNamed()[slug] && w.title === DEFAULT_TITLE)) return await connectStarred(slug, key, w);
-    if (readNamed()[slug]) return await connectNamed(slug, key, w);
+    // (A list followed here and now claimed with its key: it becomes one's own list, not stars; 2026-12-05, the owner's
+    // "New York AI bills" stayed a followed list after its key went into Starred.)
+    if (readNamed()[slug] || readFollows()[slug]) return await connectNamed(slug, key, w);
     PENDING = { slug, key, w };
     msg.textContent = `“${w.title || "Untitled list"}”, ${w.bills.length} bill${w.bills.length === 1 ? "" : "s"}:`;
     msg.classList.remove("err");
