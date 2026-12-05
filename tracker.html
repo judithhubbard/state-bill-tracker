@@ -8656,7 +8656,9 @@ function watchCard(x, bodyOnly) {
     const odds = "";  // (the row and the next step carry the step's odds; the old whole-path line said a different number)
     const why = `${!x.key && x.plan?.reason ? `<p class="why">${esc(x.plan.reason)}</p>` : ""}${!x.key ? reintroAsk(b, x.stance) : ""}`;
     const note = !SHARED && myPublished()?.group ? `<details class="noteedit"${pubText().notes[baseNum(b.nums[0])] ? " open" : ""}><summary>Add a note</summary><textarea data-pubnote="${esc(baseNum(b.nums[0]))}" rows="2" maxlength="1000" placeholder="Why this bill matters or what to say about it">${esc(pubText().notes[baseNum(b.nums[0])] || "")}</textarea></details>` : "";
-    const log = SHARED ? "" : logBlock(x, bodyOnly && taList(b, SHARED ? x.stance : watchStance(b) || null) ? repsLine() : "");
+    // (A list's card that isn't the visitor's own still gets "Copy link to share": 2026-12-05, the owner couldn't copy a
+    // bill's link from a list on Your bills.)
+    const log = SHARED ? `<div class="log"><div class="billfoot">${copyLinks(b, true)}</div></div>` : logBlock(x, bodyOnly && taList(b, SHARED ? x.stance : watchStance(b) || null) ? repsLine() : "");
     // Opened below its row (or in a list page's frame), the card is the bill's panel, as on the Bills list: what you can
     // do first (your side, whom to ask, the odds, your actions), then everything else (fillDetail(), "inplace").
     if (bodyOnly) {
