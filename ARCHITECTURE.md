@@ -263,7 +263,7 @@ opened (`later()`, `STALE`, `showView()`).
 | `/issues/`, `/issues/<id>/` | `issues_site.py` | `main()`, `issue_page()`, `tile_map()`, `bill_items()`, `stage_text()` (the build's words, from the issues file); the bar and views (`issue_bar()`, `now_group()`; `lists_pages/issueviews.js`'s `IV`); a row opens in place (`num_button()`; `lists_pages/issueopen.js` with embed.js's `Opener`; older bills' `litePanel()` from `issues/<id>/light.json`, `write_light()`) |
 | `/compare/` | `compare_site.py` | `page()`, `latest()`; chart from `sankey.js` |
 | `/your-bills/` | `lists_pages/yourbills.html` | tabs `syncTabs()`, `drawStrip()`; `drawStarred()`, `drawLists()`, `drawFollows()`; rows via `OneList.items()`/`.draw()` (`onelist.js`); a row opens the state's card in a frame (`embed.js`'s `Opener`) |
-| `/list/#<slug>` | `lists_pages/list.html` | `load()`, `redraw()`, `drawButtons()`; `Frames.show()` with `listGroups()` (embed.js): each state's page draws its bills |
+| `/list/<slug>` (older `/list/#<slug>`) | `lists_pages/list.html` | `load()`, `redraw()`, `drawButtons()`; `Frames.show()` with `listGroups()` (embed.js): each state's page draws its bills |
 | `/lists/edit/` | `lists_pages/edit.html` | `openList()`, `drawBills()`, `addBill()`, `search()`, `save()` |
 | `/about/`, 404 | `about.html`, `notfound.html` | static |
 | `/welcome/ny/` | `lists_pages/welcome-ny.html` | takes New York visitors' saved data from albanybilltracker.org's forwarding pages |

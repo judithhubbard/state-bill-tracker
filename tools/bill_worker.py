@@ -1,5 +1,5 @@
 """Writes the bill links' (and issue feeds') Pages Function into the built site (build_site.sh): DIR/_worker.js from lists_pages/bill_worker.js
-with the site's address and each folder's name filled in, DIR/_routes.json giving it only /*/bill/* and /issues/*.xml, and each state's
+with the site's address and each folder's name filled in, DIR/_routes.json giving it only /*/bill/*, /issues/*.xml and /list/*, and each state's
 link preview card (tools/cards/<st>.png, made by tools/state_cards.sh) at DIR/cards/. Usage: python3 tools/bill_worker.py DIR"""
 import json
 import os
@@ -31,12 +31,16 @@ def main(out):
     import glob
     build = ",".join(sorted(os.path.basename(f) for f in glob.glob(os.path.join(out, "assets", "app.*.js"))))
     src = src.replace("const BUILD = __BUILD__;", f"const BUILD = {json.dumps(build)};", 1)
+    # The lists Worker, for shared lists' own addresses (/list/<slug>) and their previews.
+    api = os.environ.get("LISTS_API", "https://state-lists.lists-worker.workers.dev").rstrip("/")
+    src = src.replace("const LISTS = __LISTS__;", f"const LISTS = {json.dumps(api)};", 1)
     assert "= __" not in src, "bill_worker.js: a placeholder wasn't filled in"
     open(os.path.join(out, "_worker.js"), "w", encoding="utf-8").write(src)
     with open(os.path.join(out, "_routes.json"), "w") as f:
         # (And each issue's feed for one state, /issues/<id>/<st>.xml, made from the issue's by-state.txt; the issue's own
         # feed.xml is a file: 2026-12-01, issues_site.py's feeds().)
-        json.dump({"version": 1, "include": ["/*/bill/*", "/issues/*.xml"], "exclude": ["/issues/*/feed.xml"]}, f)
+        # (And each shared list's own address, /list/<slug>, with its preview: listPage(), 2026-12-05.)
+        json.dump({"version": 1, "include": ["/*/bill/*", "/issues/*.xml", "/list/*"], "exclude": ["/issues/*/feed.xml"]}, f)
     os.makedirs(os.path.join(out, "cards"), exist_ok=True)
     for st in NAMES:
         card = os.path.join(HERE, "cards", f"{st}.png")

@@ -7990,7 +7990,7 @@ function watchButton(b, withStance = true, withList = false) {
   return `<button class="watchbtn" type="button" data-watch="${b.idx}" aria-pressed="${!!e}" aria-label="${e ? "Remove" : "Add"} ${esc(b.nums[0])} ${e ? "from" : "to"} your watchlist" title="${e ? "Remove from" : "Add to"} your watchlist">${e ? "★" : "☆"}</button>${withList ? listButton(b) : ""}`
     + (withStance && showStance(b, e) ? sideButtons(b, e.stance, `data-stance="${b.idx}"`) : "");
 }
-// ---- Shared lists (public site only): one link, /list/#<slug>, that shows this watchlist. The lists Worker
+// ---- Shared lists (public site only): one link, /list/<slug>, that shows this watchlist. The lists Worker
 // (lists_worker/) keeps it; this page keeps it in step with the stars and stances, a minute after they change. Anyone
 // can share; a group code from the site's owner adds an introduction and notes on each bill.
 const LISTS_API = (STATE.listsApi || "").replace(/\/$/, "");
@@ -8009,7 +8009,8 @@ const watchCodes = () => WatchRows.ordered(BILLS.filter(isWatched).map((b) => wa
   .map((r) => (r.stance === "oppose" ? "-" : "") + r.num).filter((c) => /^-?[A-Z]{1,7}\d{1,6}$/.test(c)).slice(0, 500);
 // The site's top (the folder above the state's), where /list/ and /your-bills/ are.
 const siteTop = () => (ROOT ? new URL("../", ROOT).href : "");
-const listUrl = (slug) => `${siteTop()}list/#${slug}`;
+// (/list/<slug>, whose link previews show the list: lists_pages/bill_worker.js's listPage(), 2026-12-05.)
+const listUrl = (slug) => `${siteTop()}list/${ROOT ? "" : "#"}${slug}`;
 // Counts a use of a feature ("copied an email", "starred S1234") on the public site, when its
 // counter is loaded. Only totals are kept; nothing identifies who did it.
 // On the public site, a warning when the daily update has fallen behind.

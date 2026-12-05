@@ -131,7 +131,7 @@ export async function feed(req, env, ctx, l) {
   }
   items.sort((a, b) => (a.when < b.when ? 1 : a.when > b.when ? -1 : 0));
 
-  const listLink = `${site}/list/#${l.slug}`;
+  const listLink = `${site}/list/${l.slug}`;
   const channelTitle = `${l.title || "Shared list of bills"} · State Bill Tracker`;
   // (A list past the free plan's subrequests, MAX_PIECES, shows the bills its first pieces hold: said, not hidden.)
   const cut = items.length < bills.length && pieces.size >= MAX_PIECES ? ` This feed shows ${items.length} of the list's ${bills.length} bills.` : "";

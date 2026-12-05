@@ -20,6 +20,8 @@ const ROOT = __ROOT__;
 const NAMES = __NAMES__;
 // The shared page script's name(s), so a new script makes new cached pages (tools/bill_worker.py).
 const BUILD = __BUILD__;
+// The lists Worker's address (state-lists), for shared lists' previews (listPage()).
+const LISTS = __LISTS__;
 const NUM = /^\/([a-z]{2})\/bill\/(?:(\d{4})\/)?([A-Za-z]{1,7}\d{1,6}[A-Za-z]?)\/?$/;
 // (Browsers: a few minutes. Cloudflare's cache: a day, under a key that changes with each publish.)
 const CACHE = "public, max-age=300";
@@ -285,11 +287,73 @@ async function stateFeed(env, url, id, st) {
   return new Response(body, { headers: { "content-type": "application/rss+xml; charset=utf-8", "cache-control": "public, max-age=600", "access-control-allow-origin": "*" } });
 }
 
+// A shared list's own address, /list/<slug> (2026-12-05, the owner: its link previews show the list, as /list/#<slug>
+// can't: what follows "#" never reaches a server). The list page (list/index.html, lists_pages/list.html, which reads the
+// slug from the address either way) with the list's title, how many bills and where, and its state's card (one state's
+// bills; else the site's card) in its preview tags. The list is read from the lists Worker (its public view; the
+// X-Link-Preview header keeps it out of a group list's view count) and kept a few minutes in Cloudflare's cache, as lists
+// change. A list that isn't there (or is hidden): the same page, which says so, with status 404 and the site's own tags.
+// (_routes.json sends /list/* here; /list/ itself, the old /list/#<slug> links, is passed on to the file.)
+const LIST = /^\/list\/([a-z0-9][a-z0-9-]{0,60})\/?$/;
+const LIST_CACHE = "public, max-age=300";
+async function listData(slug) {
+  const cache = caches.default;
+  const key = new Request(`https://list-preview.invalid/${slug}`);
+  const hit = await cache.match(key).catch(() => null);
+  if (hit) return hit.json();
+  let r;
+  try { r = await fetch(`${LISTS}/lists/${encodeURIComponent(slug)}`, { headers: { "X-Link-Preview": "1" } }); } catch (e) { return { error: true }; }
+  const out = r.ok ? await r.json().catch(() => ({ error: true })) : r.status === 404 ? { missing: true } : { error: true };
+  if (!out.error) await cache.put(key, new Response(JSON.stringify(out), { headers: { "content-type": "application/json", "cache-control": LIST_CACHE } })).catch(() => {});
+  return out;
+}
+// "New York", "New York and Congress", "New York, Ohio and Texas", "5 states".
+function places(sts) {
+  const n = sts.map((s) => NAMES[s] || s.toUpperCase());
+  if (n.length > 3) return `${sts.length} states`;
+  return n.length < 2 ? n.join("") : `${n.slice(0, -1).join(", ")} and ${n[n.length - 1]}`;
+}
+function listTags(l, slug) {
+  const codes = Array.isArray(l.bills) ? l.bills : [];
+  const sts = l.state === "all"
+    ? [...new Set(codes.map((b) => String(b).replace(/^-/, "").split(":")[0]).filter((s) => /^[a-z]{2}$/.test(s)))].sort()
+    : [l.state];
+  const n = codes.length, title = String(l.title || "").trim() || "A shared list of bills";
+  const where = sts.length ? ` in ${places(sts)}` : "";
+  const group = String(l.group || "").trim();
+  const intro = String(l.intro || "").trim();
+  const desc = `${commas(n)} bill${n === 1 ? "" : "s"}${where}${group ? `, from ${group}` : ""}. `
+    + (intro ? cut(intro, 180) : "See where each one is and what's next.");
+  const one = sts.length === 1 && NAMES[sts[0]] ? sts[0] : "";
+  return { title, desc, url: `${ROOT}list/${slug}`, image: one ? `${ROOT}cards/${one}.png` : "", alt: `${one ? NAMES[one] : "Shared list"} · State Bill Tracker` };
+}
+async function listPage(env, url, slug) {
+  const page = await env.ASSETS.fetch(new Request(`${url.origin}/list/`));
+  if (!page.ok) return page;
+  const l = await listData(slug);
+  const headers = { "content-type": "text/html; charset=utf-8", "cache-control": l.error ? "no-store" : LIST_CACHE };
+  if (l.missing || l.error) return new Response(page.body, { status: l.missing ? 404 : 200, headers });
+  const t = listTags(l, slug);
+  const set = (v) => ({ element(e) { e.setAttribute("content", v); } });
+  let rw = new HTMLRewriter()
+    .on("title", { element(e) { e.setInnerContent(`${t.title} · State Bill Tracker`); } })
+    .on('meta[name="description"]', set(t.desc))
+    .on('meta[property="og:title"]', set(t.title))
+    .on('meta[property="og:description"]', set(t.desc))
+    .on('meta[property="og:url"]', set(t.url))
+    .on('meta[name="twitter:title"]', set(t.title))
+    .on('meta[name="twitter:description"]', set(t.desc));
+  if (t.image) rw = rw.on('meta[property="og:image"]', set(t.image)).on('meta[name="twitter:image"]', set(t.image)).on('meta[property="og:image:alt"]', set(t.alt));
+  return rw.transform(new Response(page.body, { status: 200, headers }));
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const fm = FEED.exec(url.pathname);
     if (fm) return NAMES[fm[2]] ? stateFeed(env, url, fm[1], fm[2]) : env.ASSETS.fetch(request);
+    const lm = LIST.exec(url.pathname);
+    if (lm && LISTS) return listPage(env, url, lm[1]);
     const m = NUM.exec(url.pathname);
     if (!m || !NAMES[m[1]]) return env.ASSETS.fetch(request);
     // (?side=oppose, a link shared with the sharer's side (tracker.html's billLink(b, side)): left out of the cache key, the

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- A shared list (/list/#<slug>): the page share links lead to, for lists from one state's watchlist and lists across
+<!-- A shared list (/list/<slug>, or the older /list/#<slug>): the page share links lead to, for lists from one state's watchlist and lists across
      states (lists_worker/). Shows each bill's status, the group's introduction and notes, and lets a visitor follow the list
      (it then shows in Your bills) or add its bills to their own watchlists. Its bills are drawn as on Your bills (onelist.js,
      watchrows.js), each opening its card in place. build_site.sh writes it to list/index.html, as
@@ -49,7 +49,17 @@ h1#title { position: relative; }
 <script>
 const today = () => new Date().toISOString().slice(0, 10);
 let LIST = null, ROWS = [];   // ROWS: the list's bills, as OneList.items() answers them once known
-const slugNow = () => decodeURIComponent(location.hash.replace(/^#(?:list=)?/, "")).trim();
+// The list's name: /list/<slug> (served by the site's Function with the list's preview tags, 2026-12-05), or after "#"
+// (/list/#<slug>, the older links; #list=<slug>). An older link opened on the public site shows the newer address, so a
+// link copied from the address bar has the preview too.
+const slugNow = () => {
+  const h = decodeURIComponent(location.hash.replace(/^#(?:list=)?/, "")).trim();
+  if (h) {
+    if (LIST_PATHS && location.pathname === "/list/" && /^[a-z0-9][a-z0-9-]{0,60}$/.test(h)) try { history.replaceState(null, "", `/list/${h}`); } catch (e) {}
+    return h;
+  }
+  return decodeURIComponent((/^\/list\/([^/]+)\/?$/.exec(location.pathname) || [])[1] || "").trim();
+};
 function gone(text) {
   document.title = "Shared list · State Bill Tracker";
   $("title").textContent = "List not found";

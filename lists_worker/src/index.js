@@ -233,7 +233,8 @@ export default {
         const l = await getJSON(env, `list:${slug}`);
         if (!(await visible(env, l))) return fail(req, 404, "This list isn't available.");
         const editor = same(await sha256(req.headers.get("X-Edit-Key") || ""), l.editHash);
-        if (l.code && !editor) ctx.waitUntil(countView(env, slug).catch(() => {}));
+        // (The site's link previews read it too, for /list/<slug>'s preview tags (lists_pages/bill_worker.js): not an opening.)
+        if (l.code && !editor && !req.headers.get("X-Link-Preview")) ctx.waitUntil(countView(env, slug).catch(() => {}));
         return reply(req, publicView(l));
       }
 
@@ -345,7 +346,7 @@ async function load() {
   document.getElementById("rows").innerHTML = lists.length ? lists.map((l) => '<tr class="' + (l.hidden ? "hid" : "") + '"><td><b>' + esc(l.title || "(no title)") + "</b>"
     + (l.group ? '<br><span class="muted">' + esc(l.group) + "</span>" : "") + (l.views ? '<br><span class="muted">opened ' + l.views.total + " times, " + l.views.week + " this week</span>" : "")
     + (l.hidden ? '<br><span class="muted">Hidden</span>' : "") + "</td><td>" + (l.state === "all" ? ((l.states || []).length === 1 ? esc(l.states[0].toUpperCase()) : (l.states || []).length ? esc(l.states.map((x) => x.toUpperCase()).join(", ")) : "Several") : esc((l.state || "").toUpperCase())) + "</td><td>" + l.bills + "</td><td>" + esc((l.updated || "").slice(0, 10)) + '</td><td class="acts">'
-    + '<a href="' + SITE + "list/#" + esc(l.slug) + '" target="_blank" rel="noopener">View</a> '
+    + '<a href="' + SITE + "list/" + esc(l.slug) + '" target="_blank" rel="noopener">View</a> '
     + '<button type="button" data-hide="' + esc(l.slug) + '" data-to="' + (l.hidden ? "0" : "1") + '">' + (l.hidden ? "Show" : "Hide") + "</button>"
     + '<button type="button" class="del" data-del="' + esc(l.slug) + '" data-title="' + esc(l.title) + '">Delete</button></td></tr>').join("")
     : '<tr><td colspan="5" class="muted">No shared lists yet.</td></tr>';

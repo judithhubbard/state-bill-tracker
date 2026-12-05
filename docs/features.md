@@ -1031,6 +1031,16 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   tools/sitemap.py writes sitemap-bills-<st>-<session>.xml (the state's main page's session at /<st>/bill/<NUM>, others
   at /<st>/bill/<session>/<NUM>), with sitemap.xml their index. Legislator and governor pages' h1 is the person's name
   (the site's name in their header is a div.h1).
+- **Shared lists' own addresses and previews (2026-12-05, the owner):** a list's link is /list/<slug> (common.js's
+  `listPath()`/`listLink()`, tracker.html's `listUrl()`, the lists Worker's feed and admin links), not /list/#<slug>,
+  which previews can't read. The same Function (`_routes.json` includes /list/*; bill_worker.js's `listPage()`) reads the
+  list from the lists Worker (public view, header `X-Link-Preview` so a group list's views aren't counted; kept 5 minutes
+  in Cloudflare's cache) and serves list/index.html with og:/twitter: tags: the title, "9 bills in New York[, from
+  <group>]. " plus the introduction (else "See where each one is and what's next."), og:url, and /cards/<st>.png when all
+  the bills are one state's (else the site's card). A missing or hidden list: the plain page with status 404 (the page
+  says "List not found"); the Worker unreachable: the plain page, 200, not cached. list.html reads the slug from the path
+  or, for older links, after "#" (on the public site it then shows /list/<slug> in the address bar). Local copies
+  (http/localhost, no Function) keep making /list/#<slug> links.
 - **Amendments' own steps, explainer and results (2026-11-28, the owner):** with "Only constitutional amendments" the
   sidebar shows amendment steps, not bill stages (tracker.html's amendStep()/renderAmendSteps(), the filter state.astep):
   In committee, Passed one house, Passed the first round (two-Legislature states: "Must pass again in 2027–28"), Going to the
