@@ -52,7 +52,7 @@ TITLES_ONLY = {"ak", "ar", "ma", "me", "ms", "mt", "nd", "ne", "nh", "ok", "vt"}
 DESC = {
     "datacenters": "Bills about data centers and other very large electricity users: siting, power and water use, rates, tax breaks.",
     "pfas": "Bills about PFAS, the “forever chemicals”: bans in products, drinking water limits, firefighting foam, cleanup, and sewage sludge spread on farmland.",
-    "ai": "Bills about artificial intelligence: deepfakes, chatbots, AI in hiring, insurance and health care, and government use.",
+    "ai": "Bills about artificial intelligence and algorithms: deepfakes, chatbots, automated decisions in hiring, insurance and health care, pricing and rent algorithms, facial recognition, and government use.",
     "kidsonline": "Bills about children online: social media rules for minors, age checks, app stores, design codes.",
     "phones": "Bills about students’ phones and other devices in schools: bans, policies, phone-free days.",
     "housing": "Bills about building more homes: zoning, accessory dwelling units, lot sizes, parking rules, housing plans.",
@@ -155,6 +155,8 @@ h2 { font: 700 15px/1.2 var(--display); letter-spacing: .06em; text-transform: u
 h3 { font: 700 19px/1.2 var(--display); margin: 24px 0 8px; color: var(--navy); }
 p.lede { color: var(--ink-2); margin: 0 0 20px; font-size: 17px; max-width: 760px; }
 p.lede .facts { display: block; margin-top: 6px; font-size: 15px; }
+p.lede .rel { display: block; margin-top: 6px; font-size: 14px; }
+p.lede .rel a { color: var(--navy); }
 /* The issue's head (2026-12-04, the owner): the description and This session's bar on the left, a small tile map on
    the right in every view (issueviews.js moves the map there, or under the session bar on a phone). */
 .ihead { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 28px; align-items: start; }
@@ -1387,6 +1389,12 @@ def iterm(words, text, cls="", focus=True):
             f'<span class="itip-t" aria-hidden="true">{e(text)}</span></span>')
 
 
+def related_line(iid):
+    """The issue's related issues (issues.RELATED), a quiet line of plain links under its description, or ""."""
+    links = [f'<a href="../{r}/">{e(issues.BY_ID[r]["name"])}</a>' for r in issues.RELATED.get(iid, [])]
+    return f'<span class="rel">Related: {" &middot; ".join(links)}</span>' if links else ""
+
+
 def issue_page(issue, states, year, years, default, upcoming, congress=None, thin=(), spans=None, feed=""):
     """One issue's page for a year, or for "all": every year the pages cover (2015 on), each bill once, the issue's main
     page (index.html). thin: the years most states have only from the older records (titles and short summaries);
@@ -1507,7 +1515,7 @@ def issue_page(issue, states, year, years, default, upcoming, congress=None, thi
     body = HEAD.format(title=e(f"{page_title} · State Bill Tracker"), desc=e(page_desc), meta=meta, css=css() + FOLLOW_CSS) + f"""
 <p class="crumbs"><a href="{up}">State Bill Tracker</a> / <a href="../">Issues</a></p>
 <div class="titlerow"><h1>{e(issue['name'])}</h1><div id="ifollow" data-issue="{iid}" data-name="{e(issue['name'])}"></div></div>
-<div class="ihead"><p class="lede">{e(DESC.get(iid, ""))} <span class="facts">{e(facts)}</span></p><div class="ihr" id="ihr"></div></div>
+<div class="ihead"><p class="lede">{e(DESC.get(iid, ""))} <span class="facts">{e(facts)}</span>{related_line(iid)}</p><div class="ihr" id="ihr"></div></div>
 <div id="idata" hidden data-light="{LIGHT_MODE.get(iid, "")}" data-year="{year}" data-names="{e(json.dumps({**names, **({"us": "Congress"} if congress else {})}, separators=(",", ":")))}" data-spans="{e(json.dumps(current_spans(states, congress), separators=(",", ":"), ensure_ascii=False))}"></div>
 {issue_bar(issue, year_menu, year, by, names, us_n > 0)}
 <div id="v-session" class="iview" hidden></div>
