@@ -2705,6 +2705,10 @@ function statusParts(b) {
     // Illinois: back in Rules or Assignments after a committee approved it means it missed a deadline.
     const g = f.gate && BF.gateBack(b);
     if (g) small = `Approved by committee ${fmtDate(g.ok[0])}; missed a deadline ${fmtDate(g.back[0])}`;
+    // Its versions wait in different committees, one in each house (the label then says just "In committee": build_data.py's
+    // one_committee()): where each is, and since when (2026-12-05, the owner: NY S10685 read "In the Rules Committee" over
+    // "Referred to the Education Committee", its Assembly version's step).
+    else if (!passed) { const w = commWhere(b); if (w) small = w; }
   } else if (b.stage === 2 && b.differ && !f.ended) {
     const first = b.differ === "S" ? LOW : "S";
     small = `${HOUSE[first]} ${fmtDate(first === "S" ? D.passS : D.passA)} · ${HOUSE[b.differ]}'s ${b.rewrite && b.rewrite.h === b.differ ? "new text" : "changes"} ${fmtDate(b.differ === "S" ? D.passS : D.passA)}`;
@@ -2740,6 +2744,22 @@ function statusParts(b) {
   return [t, small, over];
 }
 const statusLabel = (b) => statusParts(b)[0];
+// A bill whose versions wait in different committees in the two houses: "Senate Rules since Aug 21, 2026 · Assembly
+// Education since Sep 2, 2026" (each version's referral to its committee, else its latest step); "" otherwise.
+function commWhere(b) {
+  if (UNI || b.stage !== 0 || b.comm) return "";
+  const vs = b.vers.filter((v) => v.committee && /committee/i.test(v.statusDesc || ""));
+  const key = (n) => commKey(String(n).replace(/^(?:Senate|House|Assembly)\s+/i, ""));
+  if (new Set(vs.map((v) => v.p[0])).size < 2 || new Set(vs.map((v) => key(v.committee))).size < 2) return "";
+  const since = (v) => {
+    const ref = v.actions.filter(([, t]) => /refer|committed/i.test(t) && new RegExp(String(v.committee).split(/\s+/)[0], "i").test(t)).pop();
+    return (ref || v.actions[v.actions.length - 1] || [])[0];
+  };
+  return vs.slice().sort((x, y) => (x.p[0] === "S" ? -1 : 1) - (y.p[0] === "S" ? -1 : 1)).map((v) => {
+    const c = commPlain(v.committee).replace(new RegExp(`^${HOUSE[v.p[0]]}\\s+`, "i"), ""), d = since(v);
+    return `${HOUSE[v.p[0]]} ${c}${d ? ` since ${fmtDate(d)}` : ""}`;
+  }).join(" · ");
+}
 // The status label (colored by stage, lists_pages/rows.css's .stg) and the grey line under it.
 function statusText(b) {
   const [t, small, over] = statusParts(b);
@@ -2889,7 +2909,9 @@ function interimNote(b) {
   const over = floorVotesOver(), cont = over && continuedTo(b), after = (b.last || "") > lv;
   const opening = (y) => { const d = STATE.opens?.(y); return d && d > today ? fmtDate(d) : `January ${y}`; };
   const carry = (y) => (STATE.interimCarry ? STATE.interimCarry(opening(y)) : `${BODY_CAP} isn't meeting until ${opening(y)}; it can be taken up again then.`);
-  const step = !after ? "" : STATE.interimStep ? STATE.interimStep(fmtDate(b.last))
+  // (Not for a bill introduced after the last floor votes, NY S10685 on Sep 2, 2026: all its steps came then, and "its
+  // step came between sessions" read as nonsense; 2026-12-05, the owner.)
+  const step = !after || (b.dates.intro || "") > lv ? "" : STATE.interimStep ? STATE.interimStep(fmtDate(b.last))
     : `Its ${fmtDate(b.last)} step came between sessions; it doesn't move the bill toward a vote.`;
   if (cont) return { row: carry(cont), step };
   if (!after) return null;
@@ -4545,6 +4567,11 @@ function planFor(b, stance = "support") {
     ? overLine
     : recess ? `Nothing is scheduled before ${BODY_CAP.replace(/^The /, "the ")} returns in ${STATE.opens ? fmtDate(STATE.opens(y2)) : `January ${y2}`}.` : "";
   const live = WR.live(standing, ended); // can anything move before the session ends?
+  // The head of the next-step block: "Next: ..." while the bill can move (or carries over to the next session); once it
+  // can't (floor votes over, a deadline missed), no next step: the line saying why leads (2026-12-05, the owner: NY S10685
+  // read "Next: a committee vote." over "Floor votes are over for this session.").
+  const goes = live || !stalled || !!continuedTo(b);
+  const headOf = (next) => `<p class="when">${ended ? ended.when : stopped || (goes ? `Next: ${next}` : stalled)}</p>${stalled && (ended || stopped || goes) ? `<p>${stalled}</p>` : ""}`;
   // Once the session is over and its bills have died (not New York's, which can move until December 31), a bill
   // still at stage 0-2 has no next step: say where it stopped instead.
   const other_ = b.passedIn === HOUSE.S ? HOUSE[LOW] : HOUSE.S;
@@ -4580,13 +4607,16 @@ function planFor(b, stance = "support") {
     const lb = book.leader(h, L(ask), live);
     if (lb && live) notes.push(`The ${leaderTitle(lb)}, ${lb.name}, is a sponsor but hasn't brought it to a floor vote.`);
   };
+  // (Out of time: the sponsors asked to reintroduce it, first among the rows; 2026-12-05.)
+  if (!live && !continuedTo(b) && b.stage <= 2) b.vers.forEach(again);
   if (b.stage === 0) {
     // A state can word the next step for committees that schedule floor votes (Texas's House Calendars Committee).
     const nextText = inComm.map((v) => STATE.committeeNext?.[v.committee]).find(Boolean) || "a committee vote.";
-    what = `<p class="when">${ended ? ended.when : stopped || `Next: ${nextText}`}</p>${stalled ? `<p>${stalled}</p>` : ""}`;
-    inComm.forEach((v) => book.chair(v.p[0], v.committee, L(chairAsk(v, opp)), live));
+    what = headOf(nextText);
+    // (Not once it can't move: a chair who sponsors it was labeled "The chair" on the sponsor's "reintroduce it" row, and your
+    // legislator on the committee "A committee member"; NY S11/A44, 2026-12-05.)
+    if (live || continuedTo(b)) inComm.forEach((v) => book.chair(v.p[0], v.committee, L(chairAsk(v, opp)), live));
     inComm.forEach(stuck);
-    if (!live && !continuedTo(b)) b.vers.forEach(again);
     book.reps(BOTH, L(A("", "oppose it")));
   } else if (b.stage === 1) {
     // The house whose floor it's on: a version marked as on the floor, else one out of committee, else the bill's own.
@@ -4597,11 +4627,10 @@ function planFor(b, stance = "support") {
     // the leader has already brought it to the floor.
     const fl = live && nextFloor(b), flH = fl && floorCode(fl);
     if (flH) houses = [flH];
-    what = `<p class="when">${ended ? ended.when : stopped || `Next: a vote of the full ${houses.map((h) => HOUSE[h]).join(" and ")}.`}</p>${stalled ? `<p>${stalled}</p>` : ""}`;
+    what = headOf(`a vote of the full ${houses.map((h) => HOUSE[h]).join(" and ")}.`);
     if (!(flH && floorSure(fl))) houses.forEach((h) => floorLeader(h));
     // Its version in the other house still has to get out of committee there.
     if (live) inComm.filter((v) => !houses.includes(v.p[0])).forEach((v) => book.chair(v.p[0], v.committee, chairAsk(v, opp), !flH));
-    if (!live && !continuedTo(b)) b.vers.forEach(again);
     book.reps(houses.length ? houses : BOTH, L(A(...floorAsk(fl, flH))), !!flH);
   } else if (b.stage === 2 && b.differ) {
     // Both houses passed it, in different versions (2026-11-29, Congress's HR 2347: the Senate rewrote the House's bill).
@@ -4611,12 +4640,11 @@ function planFor(b, stance = "support") {
     const first = b.differ === "S" ? LOW : "S", hs = b.conf ? BOTH : [first];
     // (Its text replaced by the other house: "the Senate's new text", rewriteNew().)
     const fresh = !b.conf && rewriteNew(b, first);
-    what = `<p class="when">${ended ? ended.when : stopped || `Next: ${b.conf ? "a conference committee of both houses writes one version, and both vote on it." : `the ${HOUSE[first]} votes on the ${HOUSE[b.differ]}'s ${fresh ? "new text" : "changes"}.`}`}</p>${stalled ? `<p>${stalled}</p>` : ""}`;
+    what = headOf(b.conf ? "a conference committee of both houses writes one version, and both vote on it." : `the ${HOUSE[first]} votes on the ${HOUSE[b.differ]}'s ${fresh ? "new text" : "changes"}.`);
     const fl = live && nextFloor(b), flC = fl && floorCode(fl), onFloor = !!fl && hs.includes(flC);
     const their = agreeWhat(b, first);
     if (!(onFloor && floorSure(fl))) hs.forEach((h) => floorLeader(h, fresh ? A("bring it to a vote", "keep it from coming to a vote") : A(`bring ${their} to a vote`, `keep ${their} from coming to a vote`)));
     book.reps(hs, L(A(`vote yes on ${their}`, `vote no on ${their}`)), onFloor);
-    if (!live && !continuedTo(b)) b.vers.forEach(again);
   } else if (b.stage === 2) {
     const other = b.passedIn === HOUSE.S ? LOW : "S";
     // Where each house numbers its own version (New York, New Jersey), the other house's version; where a bill
@@ -4624,7 +4652,7 @@ function planFor(b, stance = "support") {
     const twin = STATE.oneNumber ? { ...b.vers[0], p: other + b.vers[0].p.slice(1) } : b.vers.find((v) => v.p[0] === other);
     // Back in the first house to agree to the second house's amendments (New Jersey's "2RSC").
     const agree = twin && /to agree to the/.test(twin.statusDesc || "");
-    what = `<p class="when">${ended ? ended.when : stopped || `Next: ${agree ? `the ${HOUSE[other]} votes on the ${b.passedIn}'s changes.` : `the ${HOUSE[other]} has to pass it.${twin ? "" : ` It has no ${HOUSE[other]} version.`}`}`}</p>${stalled ? `<p>${stalled}</p>` : ""}`;
+    what = headOf(agree ? `the ${HOUSE[other]} votes on the ${b.passedIn}'s changes.` : `the ${HOUSE[other]} has to pass it.${twin ? "" : ` It has no ${HOUSE[other]} version.`}`);
     // On the other house's floor calendar: its members (your own legislators) decide.
     // ... or, when it's back for agreement to the other house's changes, the first house's (a concurrence vote).
     const first = other === "S" ? LOW : "S";
@@ -4635,11 +4663,10 @@ function planFor(b, stance = "support") {
       book.reps([first], L(A(...floorAsk(fl, true))), true);
     } else if (onFloor) { if (!floorSure(fl)) floorLeader(other); }
     else if (twin && twin.committee) {
-      book.chair(other, twin.committee, L(chairAsk(twin, opp)), live); stuck(twin);
+      if (live || continuedTo(b)) book.chair(other, twin.committee, L(chairAsk(twin, opp)), live); stuck(twin);
     }
     else floorLeader(other);
     if (!(onFloor && flC === first)) book.reps([other], L(A(...floorAsk(onFloor && fl, onFloor))), !!onFloor);
-    if (!live && !continuedTo(b)) b.vers.forEach(again);
   } else if (b.stage === 3 && toVoters(b)) {
     what = `<p class="when">It doesn't go to ${EXEC.the}. ${ballotText(b)}</p>`;
   } else if (b.stage === 3 && isAmendment(b) && lapsedAmend(b)) {
@@ -4735,6 +4762,17 @@ function planFor(b, stance = "support") {
     if (s && s.money.season !== "after") {
       what += `<p class="when">Laws that set up a program need money in the budget to start. To fund it, ask your legislators to put it in the ${y} budget.</p>`;
       fund = { season: s.money.season, note: "", rows: s.money.rows.filter((r) => r.who === "reps" || r.who === "gov") };
+    }
+  }
+  // Out of time this session (floor votes over, not carried over): besides the sponsors' "reintroduce it next session",
+  // your own legislators asked to co-sponsor it then (2026-12-05, the owner); not one who sponsors a version (their
+  // sponsor's row asks), and in other words to one already co-sponsoring it.
+  if (!opp && !live && !twinLaw && b.stage <= 2 && !continuedTo(b) && floorVotesOver()) {
+    const when = reintroWhen();
+    for (const r of myReps()) {
+      if (b.vers.some((v) => v.p[0] === r.house && lastName(v.sponsor) === r.last) || !sittingMember(r.name, r.house)) continue;
+      const signed = b.vers.some((v) => v.p[0] === r.house && v.cosponsors.some((n) => lastName(n) === r.last));
+      book.person(r.name, r.house, `your ${MEMBER[r.house]}`, `${signed ? "co-sponsor it again" : "co-sponsor it"} when it's reintroduced in ${when}`);
     }
   }
   // A step taken while the Legislature wasn't meeting isn't progress (interimNote()); and what the break means for it.
@@ -5180,8 +5218,10 @@ function taGroupsOf(b, stance) {
   const isMoney = (st) => mon.length > 0 && !["inBudgetSupport", "amend"].includes(plan.money.season) && commKey(st.v.committee) === commKey(STATE.moneyCommittees?.[st.h]);
   // In committee in each house at once (a record joining both houses' bills, 2026-11-30, the owner: "Why is the House
   // committee next but not the Senate? Weird to have two 'the chair's"): each house's committee rows, labeled with the house.
-  // (Not for a bill that died when its session ended: nobody can put it on an agenda now; its sponsors' rows say what's left.)
-  const allComms = now?.step === "comm" && now.v && !plan.gov && !(b.stage <= 2 && endedOf(b)) && plan.money?.season !== "inBudget" ? bothComms(b, R).map((l) => ({ h: l.h, v: l.v })) : [];
+  // (Not for a bill that died when its session ended, or one that can't move now that floor votes are over, NY S10685 on
+  // 2026-12-05: nobody can put it on an agenda now; its sponsors' rows say what's left. A bill carried over to the next
+  // session still can be.)
+  const allComms = now?.step === "comm" && now.v && !plan.gov && !(b.stage <= 2 && endedOf(b)) && (plan.actionable || !!continuedTo(b)) && plan.money?.season !== "inBudget" ? bothComms(b, R).map((l) => ({ h: l.h, v: l.v })) : [];
   const commSteps = allComms.filter((st) => !isMoney(st)), twoComms = allComms.length > 1;
   for (const [ci, st] of commSteps.entries()) {
     const at = out.length, hp = twoComms ? `${HOUSE[st.h]} ` : "";
@@ -5538,7 +5578,8 @@ function billPhrase(b) {
   if (!/^[A-Z][a-z]+s\b/.test(t) || /^(?:Relates|Relating)\b/.test(t)) return `${n} ("${t}")`;
   const parts = t.split(/;\s*/).map((x, i) => (i === 0 ? x[0].toLowerCase() + x.slice(1) : /^[A-Z][a-z]+s\b/.test(x) ? x[0].toLowerCase() + x.slice(1) : x));
   const said = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0];
-  return `${n}, which ${said.replace(/"([^"]+)"/g, "the $1")}`;
+  // (Not "the the": NY S10685's "Enacts the "Fostering ... (FOCUS) act"", 2026-12-05.)
+  return `${n}, which ${said.replace(/(\bthe )?"([^"]+)"/gi, (m, the, q) => `${the || "the "}${q}`)}`;
 }
 // The drafted email for one choice: {subject, greet, line (the ask), to, form (people with only a web form), ps}.
 function taDraft(b, g, stance, all) {
@@ -8415,6 +8456,8 @@ function keyAction(b, stance) {
 // bill. Unknown (true) without a member list.
 const sittingMember = (name, house) => !LEGS.length || !DATA.current || LEGS.some((L) => L.house === house && lastName(L.name) === lastName(name));
 const titleOf = (p) => (p.gov ? EXEC.office : /\b(?:Committee|Board)\b/.test(p.name) ? p.name : `${TITLE[p.house]} ${p.name}`);
+// When the next session opens, for "reintroduce it in January 2027".
+const reintroWhen = () => `${STATE.opens ? new Date(`${STATE.opens(DATA.session + YEARS)}T12:00`).toLocaleString("en-US", { month: "long" }) : "January"} ${DATA.session + YEARS}`;
 // A bill that's out of time this session can come back next session only if its sponsors reintroduce it.
 function reintroAsk(b, stance, brief = false) {
   if (stance === "oppose" || !floorVotesOver() || b.stage >= 3 || continuedTo(b) || lawTwin(b) || foldTarget(b)) return "";
@@ -8429,7 +8472,7 @@ function reintroAsk(b, stance, brief = false) {
   const rep = missing && votePeople().find((L) => L.house === missing && !sponsors.some((p) => p.house === missing));
   const carry = rep ? `<p class="who">It has no ${HOUSE[missing]} version. Ask ${esc(titleOf({ house: rep.house, name: rep.name }))} to sponsor one.</p>
     <p class="reach">${reachOf({ house: rep.house, name: rep.name, info: infoFor(rep.apiName || rep.name), role: "your-legislator" })}</p>` : "";
-  return `<div class="do reintro"><p class="who"><b>Next session</b> Ask the sponsor${sponsors.length > 1 ? "s" : ""} to reintroduce it in ${STATE.opens ? new Date(`${STATE.opens(DATA.session + YEARS)}T12:00`).toLocaleString("en-US", { month: "long" }) : "January"} ${DATA.session + YEARS}.</p>
+  return `<div class="do reintro"><p class="who"><b>Next session</b> Ask the sponsor${sponsors.length > 1 ? "s" : ""} to reintroduce it in ${reintroWhen()}.</p>
     ${brief ? "" : sponsors.map((p) => `<p class="reach"><b>${esc(titleOf(p))}</b> ${reachOf(p)}</p>`).join("")}${carry}</div>`;
 }
 function reachOf(p) {
@@ -8652,7 +8695,9 @@ function watchCard(x, bodyOnly) {
     const odds = "";  // (the row and the next step carry the step's odds; the old whole-path line said a different number)
     const why = `${!x.key && x.plan?.reason ? `<p class="why">${esc(x.plan.reason)}</p>` : ""}${!x.key ? reintroAsk(b, x.stance) : ""}`;
     const note = !SHARED && myPublished()?.group ? `<details class="noteedit"${pubText().notes[baseNum(b.nums[0])] ? " open" : ""}><summary>Add a note</summary><textarea data-pubnote="${esc(baseNum(b.nums[0]))}" rows="2" maxlength="1000" placeholder="Why this bill matters or what to say about it">${esc(pubText().notes[baseNum(b.nums[0])] || "")}</textarea></details>` : "";
-    const log = SHARED ? "" : logBlock(x, bodyOnly && taList(b, SHARED ? x.stance : watchStance(b) || null) ? repsLine() : "");
+    // (A list's card that isn't the visitor's own still gets "Copy link to share": 2026-12-05, the owner couldn't copy a
+    // bill's link from a list on Your bills.)
+    const log = SHARED ? `<div class="log"><div class="billfoot">${copyLinks(b, true)}</div></div>` : logBlock(x, bodyOnly && taList(b, SHARED ? x.stance : watchStance(b) || null) ? repsLine() : "");
     // Opened below its row (or in a list page's frame), the card is the bill's panel, as on the Bills list: what you can
     // do first (your side, whom to ask, the odds, your actions), then everything else (fillDetail(), "inplace").
     if (bodyOnly) {
