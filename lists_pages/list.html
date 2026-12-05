@@ -159,7 +159,8 @@ $("by").addEventListener("click", (e) => {
     for (const x of ROWS) {
       const w = readWatch(x.st), k = `${x.session}:${x.num}`;
       if (k in w) continue;
-      w[k] = { seen: x.last || today(), stance: x.stance };
+      // (The list's own side comes along only where the list states sides: a group's list, or one with a bill opposed.)
+      w[k] = { seen: x.last || today(), stance: showStance(LIST) ? x.stance : null };
       writeWatch(x.st, w);
       n++;
     }
@@ -176,7 +177,8 @@ $("bills").addEventListener("click", (e) => {
   const [st, session, num] = b.dataset.star.split("|"), w = readWatch(st), k = `${session}:${num}`;
   const x = ROWS.find((r) => r.st === st && +r.session === +session && baseNum(r.full || r.num) === num);
   const on = !(k in w);
-  if (on) { w[k] = { seen: x?.last || today(), stance: x?.stance || "support" }; countUse("list/starred"); } else { delete w[k]; countUse("list/unstarred"); }
+  // (A star never picks a side, 2026-12-05, the owner: "no side yet" until the person picks one in the bill's card.)
+  if (on) { w[k] = { seen: x?.last || today(), stance: null }; countUse("list/starred"); } else { delete w[k]; countUse("list/unstarred"); }
   writeWatch(st, w);
   for (const s2 of document.querySelectorAll(`button[data-star="${CSS.escape(b.dataset.star)}"]`)) {
     s2.setAttribute("aria-pressed", String(on));

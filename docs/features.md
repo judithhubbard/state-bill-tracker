@@ -1075,6 +1075,10 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   lists and issue lists. **"Group by: Deadline · State · Your side"** replaces "Group by state" (abt:groupby, shared with
   the state's Watchlist tab, which offers Deadline and Your side); Your side is Support, Oppose, No side yet, each in
   the deadline order. A list's "Edit" link to the editor is now "Rename or add bills".
+  **A star never picks a side** (2026-12-05, the owner): a bill starred anywhere (a shared list, Your bills, the front
+  page) has "no side yet" until the person picks one in its card. "Add all to my watchlist" (/list/, a followed list on
+  Your bills, a shared watchlist link) copies the list's own side only where the list states sides (a group's list, or
+  one with a bill opposed: `showStance()`); otherwise no side yet.
 - **Your bills' lists as a column, in the person's order (2026-12-05, the owner chose it over three rows of tabs after
   mocks):** on /your-bills/ the lists are a column beside the bills, like email folders (lists_pages/yourbills.html,
   900px and wider; the page widens to 1010px so the bills keep 760): Starred and Issues, a thin line, then every list

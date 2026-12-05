@@ -640,7 +640,7 @@ function toggleStar(st, session, num) {
   const on = !(k in w);
   // (Also by bill, as the state pages and the front page count them, for a "Most watched" list later: 2026-11-30.)
   if (!on) { delete w[k]; if (x) REMOVED.set(key, x); countUse("your-bills/unstarred"); countUse(`unstarred/${st}/${baseNum(num)}`); }
-  else { w[k] = { ...(x?.entry || {}), seen: x?.entry?.seen || x?.last || today(), stance: x ? x.entry?.stance ?? null : "support" }; REMOVED.delete(key); countUse("your-bills/starred"); countUse(`starred/${st}/${baseNum(num)}`); }
+  else { w[k] = { ...(x?.entry || {}), seen: x?.entry?.seen || x?.last || today(), stance: x?.entry?.stance ?? null }; REMOVED.delete(key); countUse("your-bills/starred"); countUse(`starred/${st}/${baseNum(num)}`); }
   writeWatch(st, w);
   if (x) x.on = on;
   // (Only the star changes; a bill starred that wasn't on the tab joins it.)
@@ -939,6 +939,7 @@ async function refreshLists() {
 // New on its tab: a bill added to the list, or with an action, since the tab was last viewed (before this page kept
 // that: a bill added since it was followed).
 const FOLLOWED = {};        // slug -> the followed list's rows as drawn
+const FOLLOWSIDES = {};     // slug -> whether the list states sides (showStance())
 async function drawFollow(slug) {
   const id = `follow:${slug}`, p = panelOf(id);
   if (!p) return;
@@ -976,7 +977,7 @@ async function drawFollow(slug) {
   const rows = await OneList.items(bills);
   if (t) Object.assign(t, { items: rows, opt });
   OneList.draw(sb, rows, opt);
-  FOLLOWED[slug] = rows;
+  FOLLOWED[slug] = rows; FOLLOWSIDES[slug] = showStance(l);
   listNews(id);
   loaded(id, rows.map((x) => ({ key: x.key, last: x.last })), rows.filter(opt.isNew).map((x) => x.key));
   if (id === CUR) drawGbar();
@@ -1133,7 +1134,8 @@ $("panels").addEventListener("click", (e) => {
     for (const x of FOLLOWED[a.dataset.addall] || []) {
       const w = readWatch(x.st), k2 = `${x.session}:${x.num}`;
       if (k2 in w) continue;
-      w[k2] = { seen: x.last || today(), stance: x.stance || "support" };
+      // (The list's own side only where the list states sides; otherwise no side yet, as any star.)
+      w[k2] = { seen: x.last || today(), stance: FOLLOWSIDES[a.dataset.addall] ? x.stance || null : null };
       writeWatch(x.st, w);
       n++;
     }

@@ -9958,9 +9958,12 @@ function wire() {
     if (btn.dataset.wl === "share") { W_SHARE_OPEN = !W_SHARE_OPEN; renderWatchView(); return; }
     if (btn.dataset.wl === "import") {
       countUse("shared-list-added");
+      // (The list's own side comes along only where it states sides: a group's list, or one with a bill opposed;
+      // otherwise "no side yet", as any star. 2026-12-05, the owner.)
+      const sides = !!SHARED_META?.group || [...SHARED.values()].includes("oppose");
       for (const b of BILLS.filter(sharedStance)) {
         const st = sharedStance(b);
-        if (!isWatched(b)) WATCH.set(billKey(b), { seen: b.last || "", stance: st });
+        if (!isWatched(b)) WATCH.set(billKey(b), { seen: b.last || "", stance: sides ? st : null });
       }
       saveWatch(); SHARED = null; SHARED_META = null; clearHash(location.pathname); render();
     } else if (btn.dataset.wl === "carry" || btn.dataset.wl === "nocarry") {
