@@ -4978,6 +4978,8 @@ const titledList = (ps) => {
 };
 // Whether a legislator is a main sponsor of the bill (either version, in their own house).
 const sponsorsIt = (b, p) => b.vers.some((v) => v.p[0] === p.house && lastName(v.sponsor || "") === lastName(p.name));
+// A co-sponsor of the version in their own house (2026-12-04, the owner: Sen. Webb co-sponsors S1847A; "voted yes" undersold it).
+const cosponsorsIt = (b, p) => !sponsorsIt(b, p) && b.vers.some((v) => v.p[0] === p.house && (v.cosponsors || []).some((n) => lastName(n) === lastName(p.name)));
 // How one of the visitor's legislators voted on this bill, from the roll calls that name them (2026-11-29, the owner): their
 // house's latest passage vote and, when they sit on it, the committee's latest vote. Voice votes name nobody: nothing.
 // [{v, how: "yes" | "no" | "", line}], line: "voted yes when the House passed it, Apr 27, 2026".
@@ -5287,7 +5289,8 @@ function taGroupsOf(b, stance) {
     // (Your legislators who sponsor it, either version: said first, instead of how they voted; 2026-12-04, the owner:
     // "sponsorship matters more than a yes vote". The others' votes as before.)
     const spons = mineRow ? g.people.filter((p) => sponsorsIt(b, p)) : [];
-    const rest = mineRow ? g.people.filter((p) => !spons.includes(p)) : [];
+    const cosp = mineRow ? g.people.filter((p) => cosponsorsIt(b, p)) : [];
+    const rest = mineRow ? g.people.filter((p) => !spons.includes(p) && !cosp.includes(p)) : [];
     const vl = rest.length ? votesLine(b, rest, g.people.length > 1) : "";
     // At the executive's step: the override row's own words (and its draft's sentence), or why they're asked to urge.
     const notes = [...new Set(g.people.map((p) => EXEC_ASK.get(`${p.house}:${lastName(p.name)}`)?.note).filter(Boolean))];
@@ -5298,14 +5301,17 @@ function taGroupsOf(b, stance) {
     // (At the executive's step, where the record doesn't give their passage vote: what it does say, 2026-12-02, the owner.)
     const unknown = ea && !neutral ? [...new Set(g.people.filter((p) => !repVotes(b, p).some((x) => x.kind === "F")).map((p) => passVoteGap(b, p)).filter(Boolean))].join(" ") : "";
     if (vl || unknown) g.desc = `${[vl, unknown].filter(Boolean).join(" ")} ${g.desc}`;
-    if (spons.length) {
-      const all = spons.length === g.people.length, them = all && spons.length > 1 ? "them" : null, many = spons.length > 1;
+    if (spons.length || cosp.length) {
+      const backers = spons.length + cosp.length, all = backers === g.people.length, them = all && backers > 1 ? "them" : null;
       // (With no side chosen, the row says who they are: "Sen. Webb and Asm. Kelles sponsor this bill and represent you.")
-      const said = `${titledList(spons)} ${many ? "sponsor" : "sponsors"} this bill${neutral && all ? ` and ${many ? "represent" : "represents"} you` : ""}.`;
+      // Co-sponsors are said the same way: "Sen. Webb co-sponsors this bill" (sponsors first when both).
+      const phrase = (ps, verb) => ps.length ? `${titledList(ps)} ${ps.length > 1 ? verb : `${verb}s`} this bill` : "";
+      const both = [phrase(spons, "sponsor"), phrase(cosp, "co-sponsor")].filter(Boolean).join(", and ");
+      const said = `${both}${neutral && all ? ` and ${backers > 1 ? "represent" : "represents"} you` : ""}.`;
       const after = neutral && all ? "" : ` ${them ? g.desc.replace(/\bAsk .+? to /, "Ask them to ") : g.desc}`;
       g.desc = `${said.charAt(0).toUpperCase()}${said.slice(1)}${after}`;
     }
-    if (ea?.note && spons.length < g.people.length) g.desc = `${g.desc} ${ea.note}`;
+    if (ea?.note && spons.length + cosp.length < g.people.length) g.desc = `${g.desc} ${ea.note}`;
     if (ea?.fact && !factSaid.has(ea.fact)) { g.desc = `${g.desc} ${ea.fact}`; factSaid.add(ea.fact); }
   }
   if (stance && EXEC_SKIP && plan.actionable && plan.gov) rows.push({ k: "note", kind: "note", label: "", desc: EXEC_SKIP, people: [] });
