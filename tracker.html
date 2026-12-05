@@ -1241,8 +1241,8 @@ ul.impact { margin: 0; padding-left: 20px; display: grid; gap: 8px; max-width: 7
   .road.one { grid-template-columns: auto 82px 6px 54px 6px 70px; grid-template-rows: 26px; }
   /* ("Final version" since 2026-11-29: narrower lanes, so the road fits a 375px phone with the panel's indent.) */
   .road.agree { grid-template-columns: auto 68px 3px 46px 6px 80px 3px 54px; }
-  .road.asym { grid-template-rows: 36px 26px; grid-template-columns: auto 68px 2px 44px 8px 74px 2px 52px; }
-  .road.asym .rp { font-size: 10px; padding: 0 2px; }
+  .road.asym { grid-template-rows: 36px 26px; grid-template-columns: auto 72px 2px 42px 6px 72px 2px 52px; }
+  .road.asym .rp { font-size: 10px; padding: 0 1px; letter-spacing: -.01em; }
   .next .dfnote .dfl { display: block; }
   .next .dfnote .dfk { display: block; padding: 0; }
   .road.asym.low { grid-template-rows: 26px 36px; }
@@ -4872,7 +4872,9 @@ const differWords = (b) => {
 // other parts"; "" where none are known.
 const differAdds = (b) => {
   const a = b.dh?.add || [], n = a.length + (b.dh?.more?.[0] || 0);
-  return a.length ? `${a[0]}${n > 1 ? ` and ${n - 1} other part${n > 2 ? "s" : ""}` : ""}` : "";
+  // (2026-12-05, the owner: not the first part alone, which hid H.R. 2317's Federal Land Commission: the count, the
+  // parts being listed above the line.)
+  return !a.length ? "" : n === 1 ? a[0] : `${n} parts (listed above)`;
 };
 // "What the Senate changed" under the road while the houses differ: the parts it added and dropped (Congress, from the two
 // texts: states/us/differ.py), or its amendments' own lines (a state whose texts are read: states/differ_level.py).

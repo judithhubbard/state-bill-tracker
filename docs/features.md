@@ -64,7 +64,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   the passages names "an amendment in the nature of a substitute", "strike everything" or a substitute; otherwise no
   level. The page: the row's line "House Sep 14 · Senate's substantial changes Dec 3" ("Senate rewrote it", "Senate's
   small changes"; `differWords()`); "What the Senate changed" under the road with Added / Dropped (`differNote()`); for a
-  rewrite or substantial changes, "The Senate's version adds X and 8 other parts, which the House has never voted on." and
+  rewrite or substantial changes, "The Senate's version adds 9 parts (listed above), which the House has never voted on." and
   the members asked to accept or reject it (small changes keep the routine "vote yes on the Senate's version"); the road
   (`roadPic()`'s `asym`): the waiting house's lane goes on to its own "Vote on the Senate's version" step (now, gold) and
   the governor, the other lane's floor curves into it, its name captioned "changed it" / "rewrote it" / "small changes";
