@@ -3363,7 +3363,6 @@ def _restore(delta):
             v.update(d)
 
 
-<<<<<<< HEAD
 def differ_words(r):
     """A bill passed in different versions, how different, as tracker.html's differWords() words it for the row: "Senate
     rewrote it", "House's small changes"; "" otherwise (or where it isn't known)."""
@@ -3382,7 +3381,8 @@ def differ_how(r):
         return 0
     return [["small", "substantial", "rewrote"].index(h["lv"]) + 1, h.get("add") or [], h.get("drop") or [],
             h.get("more") or [0, 0], h.get("lines") or []]
-=======
+
+
 def one_committee(r):
     """The committee a bill in committee waits in, for its status words ("In the Health Committee"); none ("In
     committee") when its versions wait in different committees (2026-12-05, the owner: NY S10685 in the Senate's Rules
@@ -3393,7 +3393,6 @@ def one_committee(r):
     names = {re.sub(r"^(?:senate|house|assembly)\s+|\s+committee$", "", v["committee"].strip().lower())
              for v in r.get("vers") or [] if v.get("committee") and re.search("committee", v.get("statusDesc") or "", re.I)}
     return None if len(names) > 1 else r["comm"]
->>>>>>> origin/main
 
 
 def load_session_kept(s, code_key):
