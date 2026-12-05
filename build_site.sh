@@ -126,6 +126,9 @@ page = page.replace("SUPPORT_URL", site_meta.SUPPORT)
 page = page.replace("/*named.js*/", open("lists_pages/named.js").read(), 1)
 # The status words and "New" (billfacts.js), starred bills and where each bill is (status.js): the same copies as the list pages'.
 page = page.replace("/*billfacts.js*/", open("lists_pages/billfacts.js").read(), 1).replace("/*status.js*/", open("lists_pages/status.js").read(), 1)
+# Following an issue from the panel (its Follow button): the same follows as the issue pages' (lists_pages/issuefollow.js).
+assert "/*issuefollow.js*/" in page, "home.html lost the /*issuefollow.js*/ marker"
+page = page.replace("/*issuefollow.js*/", open("lists_pages/issuefollow.js").read(), 1)
 # A bill row's parts (the pips and the status label), the same styles as every other page's bill rows.
 assert "/*rows.css*/" in page, "home.html's styles lost the /*rows.css*/ marker"
 page = page.replace("/*rows.css*/", open("lists_pages/rows.css").read(), 1)
