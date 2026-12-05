@@ -80,15 +80,24 @@
 .wrows .wr-stance { display: inline-block; font: 600 12px/1.5 var(--body); padding: 0 7px; border-radius: 999px; border: 1px solid var(--rule); color: var(--ink-2); }
 .wrows .wr-stance.oppose { border-color: var(--veto-ink); color: var(--veto-ink); }
 .wrows .wr-st { display: inline-block; margin-right: 6px; padding: 0 5px; border-radius: 4px; background: var(--paper); border: 1px solid var(--rule); color: var(--ink-2); font: 700 11.5px/1.5 var(--body); vertical-align: 1px; }
-.wrows .wr-btns { position: absolute; left: 6px; top: 34px; display: flex; align-items: center; gap: 2px; }
+.wrows .wr-btns { position: absolute; left: 6px; top: 34px; display: grid; justify-items: start; }
+/* The star and the list button side by side, always in the same place; the side taken, one coloured word, under them. */
+.wrows .wr-icons { display: flex; align-items: center; gap: 4px; }
+.wrows .wr-btns .wr-stance { border: 0; padding: 0; margin: -2px 0 0 4px; border-radius: 0; font: 600 11.5px/1.4 var(--body); }
+.wrows .wr-btns .wr-stance.support { color: var(--signed-ink, var(--st-5-ink)); }
+.wrows .wr-btns .wr-stance.oppose { color: var(--veto-ink); }
+.wrows .wr-row:has(.wr-btns .wr-stance) .wr-num { padding-bottom: 48px; }
 .wrows .wr-row.wr-yr > .wr-btns, .wrows .wr-row.wr-two > .wr-btns { top: 52px; }
 .wrows .wr-row.wr-yr.wr-two > .wr-btns { top: 69px; }
 /* The star and the list button (named.js) side by side under the number, the same size; 40px to tap on a phone. */
 .wrows .wr-btns .nlbtn { width: 34px; height: 34px; border-radius: 6px; }
 @media (max-width: 640px) {
   .wrows .wr-num { padding-bottom: 44px; }
-  .wrows .wr-btns { left: 2px; gap: 0; }
-  .wrows .wr-btns > button, .wrows .wr-btns > .nlbtn { width: 40px; height: 40px; display: inline-grid; place-items: center; padding: 0; }
+  .wrows .wr-row:has(.wr-btns .wr-stance) .wr-num { padding-bottom: 58px; }
+  .wrows .wr-btns { left: 2px; }
+  .wrows .wr-icons { gap: 0; }
+  .wrows .wr-icons > button, .wrows .wr-icons > .nlbtn { width: 40px; height: 40px; display: inline-grid; place-items: center; padding: 0; }
+  .wrows .wr-btns .wr-stance { margin: -4px 0 0 10px; }
 }
 /* Several of a group's bills that need the same person: one email about all of them (onelist.js's multi()). */
 .wrows .wr-multi { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 10px; font-size: 14px; color: var(--ink); }
@@ -128,8 +137,7 @@
 .wnews-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 14px; margin: 0 0 10px; font-size: 14.5px; color: var(--ink-2); }
 .wnews-line .linkish { font-size: 14px; }
 
-/* The side shows as the row's left stripe (wr-opp, wr-sup, wr-won): no tag beside it as well. */
-.wrows .wr-row.wr-opp .wr-stance, .wrows .wr-row.wr-sup .wr-stance, .wrows .wr-row.wr-won .wr-stance { display: none; }
+/* (The side also shows as the row's left stripe, wr-opp, wr-sup, wr-won; its word is under the star, 2026-12-05.) */
 
 /* Your actions (watchrows.js's actionsHtml(), the owner, 2026-12-03): one line per action logged, newest
    first, each opening its bill in place; a count and "Copy as text" above. A follow-up in a watchlist row (.wr-fu: "You

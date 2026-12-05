@@ -1044,6 +1044,17 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   says "List not found"); the Worker unreachable: the plain page, 200, not cached. list.html reads the slug from the path
   or, for older links, after "#" (on the public site it then shows /list/<slug> in the address bar). Local copies
   (http/localhost, no Function) keep making /list/#<slug> links.
+- **The star and the list button on every bill row (2026-12-05, the owner, after a mock):** every row (a state's Bills
+  and Watchlist, Your bills, shared lists, issue pages' lists and map panel, the front page) has the star (the
+  watchlist) and beside it, for everyone, the list button (lists_pages/named.js), side by side in the same place whatever
+  is under them (tracker.html's `rowStar()`/`.rowicons`, watchrows.js's `.wr-icons`, issues_site.py's `rowButtons()`;
+  40px each to tap on a phone). Tips: "Add to your watchlist" / "On your watchlist"; "Add to a list" / "On one of your
+  lists" / "On 2 of your lists" (spoken names add the bill's number). On a list, the icon is a teal outline with a light
+  teal fill, quieter than the gold star. Its menu lists the browser's lists with checks and ends with "New list…": a name
+  box and "Make", which makes the list with the bill on it (POST /lists, as the editor), kept in `abt:lists` like the
+  editor's. The side taken is one coloured word under the icons ("Support" green, "Oppose" red; nothing when none); the
+  Support/Oppose buttons left the rows, so the side is chosen in the opened bill's "Your side". "Lists" left the card.
+  The owner had moved the list button off rows into the card on 2026-11-19; it came back quiet, for everyone.
 - **Amendments' own steps, explainer and results (2026-11-28, the owner):** with "Only constitutional amendments" the
   sidebar shows amendment steps, not bill stages (tracker.html's amendStep()/renderAmendSteps(), the filter state.astep):
   In committee, Passed one house, Passed the first round (two-Legislature states: "Must pass again in 2027–28"), Going to the

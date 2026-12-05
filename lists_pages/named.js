@@ -216,8 +216,8 @@ window.NamedLists = (() => {
 .nlbtn svg .nlbg { fill: none; stroke: currentColor; stroke-width: 1.6; }
 .nlbtn svg .nlln { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
 .nlbtn.on { color: var(--navy); }
-.nlbtn.on svg .nlbg { fill: currentColor; }
-.nlbtn.on svg .nlln { stroke: var(--sheet); }
+/* (On a list: a teal outline with a light teal fill, quieter than the gold star.) */
+.nlbtn.on svg .nlbg { fill: color-mix(in srgb, currentColor 22%, transparent); }
 .nlbtn:hover { color: var(--navy); background: var(--paper); }
 .nlbtn:focus-visible { outline: 3px solid var(--hover, var(--focus, #3a6fd8)); outline-offset: 0; }
 .nlmenu { position: fixed; z-index: 50; min-width: 200px; max-width: min(320px, calc(100vw - 16px)); max-height: min(360px, calc(100vh - 16px)); overflow-y: auto;

@@ -439,6 +439,22 @@ ul.bills a:not([href]) { color: var(--ink); text-decoration: none; }
   font-size: 19px; line-height: 1; color: var(--ink-2); border-radius: 6px; padding: 0; }
 .star[aria-pressed="true"] { color: var(--star, var(--law-mark)); }
 .star:hover { background: var(--paper); }
+/* A row's star and list button (rowButtons()), just after its number, above the row's own button (its ::after). */
+ul.bills li:has(> .rbtns) { grid-template-columns: auto auto minmax(0, 1fr) auto; }
+ul.bills li:has(> .rbtns) > .num { grid-row: 1; grid-column: 1; }
+ul.bills li:has(> .rbtns) > .tags { grid-row: 1; grid-column: 4; }
+ul.bills .rbtns { grid-row: 1; grid-column: 2; position: relative; z-index: 1; display: flex; align-items: center; gap: 4px; margin: -4px 0; align-self: start; }
+ul.bills .rbtns .star { position: static; margin: 0; width: 28px; height: 28px; font-size: 18px; }
+ul.bills .rbtns .nlbtn { width: 28px; height: 28px; border-radius: 6px; }
+@media (max-width: 599.98px) {
+  ul.bills li:has(> .rbtns) { grid-template-columns: 2.2em 40px minmax(0, 1fr) 6.6em; }
+  ul.bills li:has(> .rbtns) > .num { grid-column: 1 / 4; }
+  ul.bills li:has(> .rbtns) > .tags { grid-column: auto; }
+  ul.bills li:has(> .rbtns) .tags > .stg { grid-column: 3; }
+  ul.bills li:has(> .rbtns) .tags > :is(.pty, .pips, .stg) { align-self: center; margin-top: 0; }
+  ul.bills .rbtns { grid-row: 2; grid-column: 4; justify-self: end; margin: -10px -8px -10px 0; gap: 0; }
+  ul.bills .rbtns .star, ul.bills .rbtns .nlbtn { width: 40px; height: 40px; }
+}
 /* The list button (lists_pages/named.js) just left of the star. */
 .panel li:has(.nlbtn) a { padding-right: 78px; }
 .panel li .nlbtn { position: absolute; right: 40px; top: 50%; margin-top: -16px; width: 32px; height: 32px; border-radius: 6px; }
@@ -1816,14 +1832,38 @@ pst.addEventListener("click", (e) => {{
   if (ppClick(e)) return;
   if (e.target.closest("[data-close]")) {{ e.preventDefault(); const was = pinned; pin(null); (CHART ? chartEl.querySelector(`button.crow[data-st="${{was}}"]`) : tiles.querySelector(`a[data-st="${{was}}"]`))?.focus(); return; }}
   const b = e.target.closest("button.star");
-  if (!b) return;
+  if (b) toggleStar(b);
+}});
+// A star (in the panel or a row of the list): the bill on this browser's watchlist or off it; every star of the bill on
+// the page shown again, the one clicked keeping the focus.
+function toggleStar(b) {{
   const [session, num, last] = b.dataset.k.split("|"), w = readWatch(b.dataset.st), k = `${{session}}:${{baseNum(num)}}`;
   if (k in w) delete w[k]; else {{ w[k] = {{ seen: last, stance: null }}; countUse("issue/starred"); }}
   writeWatch(b.dataset.st, w);
-  const label = b.getAttribute("aria-label").replace(/^(On|Add to) your watchlist: /, "");
-  b.outerHTML = starBtn(b.dataset.st, b.dataset.k, label);
-  pst.querySelector(`button.star[data-k="${{CSS.escape(b.dataset.k)}}"]`)?.focus();
+  const label = b.getAttribute("aria-label").replace(/^(On|Add to) your watchlist: /, ""), inRow = !!b.closest("ul.bills");
+  for (const s of document.querySelectorAll(`button.star[data-st="${{b.dataset.st}}"][data-k="${{CSS.escape(b.dataset.k)}}"]`)) s.outerHTML = starBtn(b.dataset.st, b.dataset.k, label);
+  (inRow ? document.querySelector(`ul.bills li[data-st="${{b.dataset.st}}"][data-k="${{CSS.escape(b.dataset.k)}}"] button.star`) : pst.querySelector(`button.star[data-k="${{CSS.escape(b.dataset.k)}}"]`))?.focus();
+}}
+// Each bill of this session in the list: its star and list button beside its number (2026-12-05, the owner: as on every
+// bill row), added once the page is read (named.js comes after this script), a few hundred rows at a time.
+function rowButtons() {{
+  const lis = [...document.querySelectorAll("ul.bills li[data-k]")];
+  const step = () => {{
+    for (const li of lis.splice(0, 400)) {{
+      const n = li.querySelector(".num");
+      if (!n || li.querySelector(":scope > .rbtns")) continue;
+      const label = [...n.childNodes].map((c) => c.textContent.trim()).filter(Boolean).join(" ");
+      n.insertAdjacentHTML("afterend", `<span class="rbtns">${{starBtn(li.dataset.st, li.dataset.k, label)}}${{listBtn(li.dataset.st, li.dataset.k, label)}}</span>`);
+    }}
+    if (lis.length) setTimeout(step, 0);
+  }};
+  step();
+}}
+document.addEventListener("click", (e) => {{
+  const b = e.target.closest("ul.bills .rbtns button.star");
+  if (b) toggleStar(b);
 }});
+addEventListener("DOMContentLoaded", rowButtons);
 // The year menu opens that year's page (or "All years", the issue's main page), keeping ?view=chart.
 document.getElementById("yearSel").addEventListener("change", (e) => {{ countOnce(`issue/year/${{e.target.value === "./" ? "all" : e.target.value.slice(0, 4)}}`); location.href = e.target.value + location.search + (e.target.value === "./" ? "#all" : ""); }});
 document.getElementById("outcome").addEventListener("change", (e) => {{ countOnce(`issue/outcome/${{e.target.value || "all"}}`); apply(); }});

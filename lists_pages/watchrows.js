@@ -85,7 +85,6 @@ const WatchRows = (() => {
     const id = idOf(opt, x), name = opt.stName || ((s) => s.toUpperCase());
     const st = opt.byState || opt.oneState ? "" : `<span class="wr-st" title="${h(name(x.st))}">${x.st === "us" ? "US" : x.st.toUpperCase()}</span>`;
     const yr = x.old || x.upcoming ? ` <small>${h(x.sessionLabel || x.session)}</small>` : "";
-    const btns = `<span class="wr-btns">${opt.buttons ? opt.buttons(x) : ""}</span>`;
     if (x.gone) {
       return `<li class="wr-row wr-gone" data-key="${h(x.key)}"><div class="wr-grow"><span class="wr-num">${st}${h(numText(x.st, x.num))}</span>`
         + `<span class="wr-tt">${h(x.sessionLabel || x.session)}: no longer on this site</span>`
@@ -95,7 +94,9 @@ const WatchRows = (() => {
     const shown = `<span class="wr-n1">${h(numText(x.st, x.full || x.num))}</span>${two}`, note = opt.noteOf?.(x);
     // The side, when one is chosen (stars start with none, so a missing tag means none chosen, not "support").
     // (A shared or named list marks every bill with a side: Support shows there only when the list uses sides, opt.stance.)
+    // (One coloured word under the star and list button, 2026-12-05, the owner; the side is chosen in the opened card.)
     const stance = x.stance === "oppose" || (x.stance === "support" && opt.stance !== false) ? `<span class="wr-stance ${x.stance}">${x.stance === "oppose" ? "Oppose" : "Support"}</span>` : "";
+    const btns = `<span class="wr-btns"><span class="wr-icons">${opt.buttons ? opt.buttons(x) : ""}</span>${stance}</span>`;
     // What's new, inside the row (2026-11-24, the owner's design: no separate box above the list): what happened and its
     // day in bold (newText(x)), then the step's odds in grey (oddsOf(x), the state's page only). And what the person did
     // about it ("✓ You wrote to Sens. Amato and Schepisi · Nov 26": wroteOf(x)).
@@ -126,7 +127,7 @@ const WatchRows = (() => {
     const when = [x.found && lastDay && !sameDay ? `<span>${act}${fullDay(lastDay).replace(/ /g, "\u00a0")}</span>` : "",
       due ? `<span class="wr-dl">${h(due).replace(/\b([A-Z][a-z]{2}) (\d)/g, "$1 $2")}</span>` : x.out && opt.byState ? '<span class="wr-dl">Out of time this session</span>' : ""].filter(Boolean).join("");
     const where = `<span class="wr-where bstat">${x.found ? BillFacts.pips(x.stage, uni, over.trim(), x.label, x.st) + `<span class="stg s${x.stage}${over}">${h(x.label)}</span>` : ""}`
-      + `${when ? `<span class="stw">${when}</span>` : ""}${stance}${x.found ? "" : '<span class="wr-todo">Open</span>'}</span>`;
+      + `${when ? `<span class="stw">${when}</span>` : ""}${x.found ? "" : '<span class="wr-todo">Open</span>'}</span>`;
     const back = x.later && x.later[0] > x.session ? `<p class="wr-again">Back in ${h(x.later[2])} as <a href="${h(x.later[3])}#${h(x.later[1])}">${h(numText(x.st, x.later[1]))}</a>${x.laterStar || ""}</p>` : "";
     if (!x.found) {
       return `<li class="wr-row${yr ? " wr-yr" : ""}${two ? " wr-two" : ""}" data-key="${h(x.key)}"><a class="wr-btn rowbtn" href="${h(x.href || `/${x.st}/`)}"><span class="wr-num">${st}${shown}${yr}</span>`
