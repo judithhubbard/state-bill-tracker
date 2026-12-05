@@ -1234,6 +1234,23 @@ ul.impact { margin: 0; padding-left: 20px; display: grid; gap: 8px; max-width: 7
 .wd-list.wd-marked { list-style: none; padding-left: 2.2em; }
 .wd-list.wd-marked li { text-indent: -2.2em; padding-left: 0; }
 .wd-more { white-space: nowrap; }
+/* A long "What it does" in parts (digestHtml()): a line a part, each opening to its text; the part on an issue first, marked. */
+.dg-list { list-style: none; margin: 0 0 6px; padding: 0; }
+details.dg > summary { cursor: pointer; list-style: none; position: relative; padding: 3px 0 3px 16px; line-height: 1.45; }
+details.dg > summary::-webkit-details-marker { display: none; }
+details.dg > summary::before { content: ""; position: absolute; left: 2px; top: calc(3px + .725em - 4px); width: 0; height: 0;
+  border-style: solid; border-width: 4px 0 4px 6px; border-color: transparent transparent transparent var(--ink-2); transition: transform .15s; }
+details.dg[open] > summary::before { transform: rotate(90deg); }
+details.dg[open] > summary { font-weight: 600; }
+details.dg > summary:hover { color: var(--navy); }
+.dg-one { padding: 3px 0 3px 16px; line-height: 1.45; }
+.dg-t { padding: 2px 0 6px 16px; font-size: 14.5px; }
+.whatbox .wb-body .dg-t p { margin: 0 0 6px; }
+details.dg-rest > summary { cursor: pointer; color: var(--navy); text-decoration: underline; font-size: 14.5px; margin: 2px 0 4px; list-style: none; width: fit-content; }
+details.dg-rest > summary::-webkit-details-marker { display: none; }
+.dg-hit { margin: 0 0 10px; padding: 7px 12px 4px; border: 1px solid var(--rule); border-left: 3px solid var(--navy); border-radius: 0 8px 8px 0; background: var(--sheet); }
+.whatbox .wb-body .dg-on { margin: 0 0 2px; font: 700 12px/1.3 var(--body); letter-spacing: .05em; text-transform: uppercase; color: var(--navy); }
+.dg-hit .dg-list { margin: 0; }
 /* "Your representative and senators": the header's lookup, moved into the row (hostWhere()). */
 .ta2-whereslot:empty { display: none; }
 .ta2-whereslot { margin: 8px 0 2px; }
@@ -7242,6 +7259,104 @@ function paras(t) {
   }
   return out.join("");
 }
+// A long "What it does" in parts, as a list (2026-12-04, the owner: California's budget trailer bills' digests, "(1) ...
+// (33) ...", were a wall of text): a line a part, its "This bill would ..." sentence as "Would ..." (as the issue lists'
+// rows: issues.py's _bill_would()), else its first sentence; each opens to the part's whole text. Parts are paragraphs
+// starting "(1)", "(2)" ... in order, each a few paragraphs (a list of one-line items, "(1) is attributable to ...", stays
+// as paras() draws it), or "Section N" / "Article N" paragraphs (Minnesota's House Research, Nevada's digests). Each
+// paragraph keeps its offset in the text, so the place a bill matched an issue (issues.anchor(): "offset|words", passed
+// from the issue's lists) finds its part. null when the text isn't in parts. skip(paragraph): one left out.
+const DG_NUM = /^\((\d{1,3})\)\s*/, DG_SEC = /^(?:Sections? \d|SECTION \d|Sec\. \d|Article \d)/;
+const DG_WOULD = /^(?:This|The) (?:bill|measure) (?:instead )?would\s+/;
+function digestSplit(full, skip) {
+  if (!full || full.length < 2000) return null;
+  const ps = [];
+  let at = 0;
+  for (const line of full.split("\n")) { if (line.trim() && !skip?.(line)) ps.push({ t: line, at }); at += line.length + 1; }
+  const split = (isHead) => {
+    const parts = [], pre = [];
+    let want = 1;
+    for (const p of ps) {
+      if (isHead(p.t, want)) { parts.push([p]); want++; } else if (parts.length) parts[parts.length - 1].push(p); else pre.push(p);
+    }
+    return { parts, pre };
+  };
+  let d = split((t, want) => +(DG_NUM.exec(t)?.[1]) === want);
+  // (Parts, not a list's items, "(1) requires ...;", "(2) A party may ...;": most open with a long paragraph, each a
+  // sentence of its own.)
+  const firsts = d.parts.map((x) => x[0].t.length).sort((p, q) => p - q);
+  const own = d.parts.filter((x) => /^[A-Z]/.test(x[0].t.replace(DG_NUM, "")) && !/(?:[;,]|\b(?:and|or))\s*$/.test(x[0].t)).length;
+  if (d.parts.length >= 3 && firsts[firsts.length >> 1] >= 200 && own >= d.parts.length * 0.8 && d.parts.slice(0, -1).some((x) => x.length > 1)) {
+    // (California's converter puts the digest's first "This bill would ..." paragraph at the top, states/ca/texts.py: it
+    // goes back into its part, before part 1's first such paragraph, else at the end of part 1.)
+    if (d.pre.length === 1 && DG_WOULD.test(d.pre[0].t)) {
+      const p1 = d.parts[0], k = p1.findIndex((p) => DG_WOULD.test(p.t));
+      p1.splice(k < 0 ? p1.length : k, 0, d.pre.pop());
+    }
+    return d;
+  }
+  d = split((t) => DG_SEC.test(t));
+  // (Most paragraphs after the first marked: Colorado's summaries describe some sections in paragraphs of their own.)
+  return d.parts.length >= 5 && d.parts.length >= (ps.length - d.pre.length) * 0.75 && full.length >= 2500 ? d : null;
+}
+// A text's sentences: split after ". " before a capital or "(", not after an abbreviation ("Sec.", "U.S.", "No.", an initial).
+function digestSentences(t) {
+  const out = [], re = /[.?!]["”)]?\s+(?=[A-Z(“"])/g;
+  let from = 0, m;
+  while ((m = re.exec(t))) {
+    if (/(?:\b(?:[A-Za-z]\.){2,}|\b(?:Secs?|Nos?|Arts?|Chs?|Stat|Inc|Co|Corp|Jr|Sr|Mr|Mrs|Ms|Dr|St|vs|v|al|Dept|Div|Gov|Sen|Rep|seq|Subd|Ann|[A-Z])\.)$/.test(t.slice(Math.max(from, m.index - 12), m.index + 1))) continue;
+    out.push(t.slice(from, m.index + 1).trim());
+    from = m.index + m[0].length;
+  }
+  if (from < t.length) out.push(t.slice(from).trim());
+  return out.filter(Boolean);
+}
+// A part's line: its "This bill would ..." sentence as "Would ...", the one that reads best on its own (fewest words
+// leaning on what came before: "above-described", "instead", "also", "these"; not the digest's boilerplate, findings, "no
+// reimbursement", "take effect immediately", technical changes, unless that's all there is), else its first sentence;
+// without the part's number or the closing period.
+const DG_SKIP = /would (?:also )?(?:(?:make|provide|include) (?:related |legislative )?findings|provide that (?:[^.]{0,60})?no reimbursement|declare that it is to take effect|incorporate additional changes|make (?:technical|nonsubstantive|conforming)|impose a state-mandated)/;
+const DG_BACK = /\b(?:above|aforementioned|instead|also|these|those|th(?:is|at) (?:provision|requirement|program|law)|said)\b/g;
+function digestLine(part) {
+  const ss = digestSentences(part.map((p) => p.t).join(" ").replace(DG_NUM, ""));
+  const would = ss.filter((s) => DG_WOULD.test(s)), good = would.filter((s) => !DG_SKIP.test(s));
+  const score = (x) => (x.match(DG_BACK) || []).length;
+  const s = good.reduce((best, x) => (best == null || score(x) < score(best) ? x : best), null) || would[0];
+  const line = s ? `Would ${s.replace(DG_WOULD, "")}` : ss[0] || "";
+  return line.replace(/\.$/, "");
+}
+// The part holding the place a bill opened from an issue matched it (ISSUE_AT): its index, or -1. The offset is checked
+// against the words (this page's text can be newer than the issue's lists); else their first place in the text.
+let ISSUE_AT = null;   // {num, name, at: "offset|words"}, from an issue's lists (embedShow())
+function digestHit(b, full, d) {
+  const x = ISSUE_AT;
+  if (!x || x.num !== baseNum(b.nums[0])) return -1;
+  const bar = x.at.indexOf("|"), o = +x.at.slice(0, bar), w = x.at.slice(bar + 1);
+  const k = full.substr(o, w.length) === w ? o : full.indexOf(w);
+  return k < 0 ? -1 : d.parts.findIndex((part) => part.some((p) => k >= p.at && k < p.at + p.t.length));
+}
+// The list: a line a part, each opening to its whole text; the first DG_SHOW, the rest under "N more parts". Opened from
+// an issue: the part on it first, open and marked, then any opening paragraphs, then "and N other parts".
+const DG_SHOW = 6;
+function digestHtml(b, full, d) {
+  // (A part that is its line alone: nothing to open.)
+  const item = (part, open) => {
+    const line = shortLine(digestLine(part), 170), text = part.map((p, i) => (i ? p.t : p.t.replace(DG_NUM, ""))).join("\n");
+    return line === text.trim().replace(/\.$/, "") ? `<li class="dg-one">${esc(text)}</li>`
+      : `<li><details class="dg"${open ? " open" : ""}><summary>${esc(line)}</summary><div class="dg-t">${paras(text)}</div></details></li>`;
+  };
+  const list = (parts) => `<ul class="dg-list">${parts.map((x) => item(x)).join("")}</ul>`;
+  const rest = (parts, words) => (parts.length ? `<details class="dg-rest"><summary>${words}</summary>${list(parts)}</details>` : "");
+  const pre = d.pre.length ? paras(d.pre.map((p) => p.t).join("\n")) : "";
+  const hit = digestHit(b, full, d);
+  if (hit >= 0) {
+    const others = d.parts.filter((_, i) => i !== hit);
+    return `<div class="dg-hit"><p class="dg-on">On ${esc(ISSUE_AT.name)}</p><ul class="dg-list">${item(d.parts[hit], true)}</ul></div>${pre}`
+      + rest(others, `and ${num(others.length)} other part${others.length === 1 ? "" : "s"}`);
+  }
+  const more = d.parts.length > DG_SHOW + 1 ? d.parts.slice(DG_SHOW) : [];
+  return `${pre}${list(d.parts.slice(0, d.parts.length - more.length))}${rest(more, `${num(more.length)} more parts`)}`;
+}
 // head: with its own "What it does" heading (false: under the summary's, in the same section).
 // A paragraph's words for comparing: lowercase, no punctuation, no leading "This bill" ("" when under 20 characters);
 // states/lead_first.py's para_key(), the same rule.
@@ -7260,7 +7375,9 @@ function whatItDoesHtml(b, head = true) {
   // (The first paragraph, and its list when it leads into one.)
   let k = 1;
   while (k < ps.length && LI_DASH.test(ps[k])) k++;
-  const lead = ps.length > k && ps.join(" ").length > 700 ? `${paras(ps.slice(0, k).join("\n"))}<details class="memo"><summary>Read the rest</summary>${paras(ps.slice(k).join("\n"))}</details>` : paras(stmt);
+  // (A long one in parts: a line a part, digestHtml().)
+  const dg = digestSplit(full, sumKey ? (p) => paraKey(p) === sumKey : null);
+  const lead = dg ? digestHtml(b, full, dg) : ps.length > k && ps.join(" ").length > 700 ? `${paras(ps.slice(0, k).join("\n"))}<details class="memo"><summary>Read the rest</summary>${paras(ps.slice(k).join("\n"))}</details>` : paras(stmt);
   // A large bill (sections): its main parts, each issue linked to its page, then every section folded (2026-11-25, the owner).
   const top = ROOT ? new URL("../", ROOT).href : "../";
   // (Issues one section puts the bill on share its line: "Abortion · Contraception: Sec. 71113 ...".)
@@ -8582,6 +8699,9 @@ function embedShow(code, extra) {
   document.documentElement.classList.toggle("embedlist", !!(e.list || e.mine));
   SHARED_META = extra?.notes && Object.keys(extra.notes).length ? { title: "", group: extra.group || "the list's maker", notes: extra.notes, updated: new Date().toISOString() } : null;
   if (e.list && typeof extra?.own === "string") e.own = extra.own;
+  // (Opened from an issue's lists, {issue: {id, name, at}}: the part of its "What it does" on that issue comes first.)
+  const iss = extra?.issue;
+  ISSUE_AT = e.num && iss && typeof iss.name === "string" && /^\d+\|./.test(iss.at || "") ? { num: e.num, name: iss.name.slice(0, 80), at: iss.at } : null;
   if (e.num) { W_OPEN.clear(); W_OPEN.add(`${DATA.session}:${e.num}`); $("wlList").innerHTML = ""; }
   // (The watchlist may have changed in another frame or page: its stars, and the "mine" list.)
   loadWatch();
@@ -8781,7 +8901,9 @@ function drawAll() {
 function whatBox(body) {
   if (!body || !body.trim()) return "";
   // (The summary's own "Read the rest" fold is opened up: "Read more" here shows all of it in one click.)
-  const inner = body.replace(/<h4>[^<]*<\/h4>/, "").replace(/<details class="memo"><summary>Read the rest<\/summary>([\s\S]*?)<\/details>/, "$1"), long = inner.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").length > 330;
+  // (Not a summary in parts: its list shows a line a part, the rest folded, digestHtml().)
+  const inner = body.replace(/<h4>[^<]*<\/h4>/, "").replace(/<details class="memo"><summary>Read the rest<\/summary>([\s\S]*?)<\/details>/, "$1"),
+    long = !inner.includes('class="dg-list"') && inner.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").length > 330;
   return `<section class="whatbox"><h4 class="wb-h">What it does</h4><div class="wb-body${long ? " clamp" : ""}">${inner}</div>`
     + (long ? `<button type="button" class="linkish wb-more" aria-expanded="false">Read more</button>` : "") + `</section>`;
 }

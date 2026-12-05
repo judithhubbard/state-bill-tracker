@@ -1440,3 +1440,28 @@ def excerpt(issue_id, head, body="", limit=240, long=False):
         s = s[start:end].strip(" ,;:")
     s = pre + s + post
     return s[:1].upper() + s[1:]
+
+
+# A long "What it does" in parts (California's digests "(1) ... (2) ...", "Section N." paragraphs): tracker.html shows it
+# as a list, a line a part (partsList()); a bill opened from an issue's lists puts the part that holds its match first
+# (2026-12-04, the owner).
+PARTS_MARK = re.compile(r"\n(?:\(\d{1,3}\)|(?:Sections?|SECTION|Sec\.|Article) \d)")
+
+
+def anchor(issue_id, head, body="", long=False, part=""):
+    """Where in "What it does" (body) the bill matched the issue, for the part that holds it: "offset|words matched" (the
+    words let the page check the offset against its own copy, which may be newer), or "" when the match is in the title
+    or summary, or when body isn't marked off in parts. part: the section that put a large bill on the issue
+    (part_section()), found by its opening words."""
+    if not body or len(PARTS_MARK.findall(body)) < 3:
+        return ""
+    if part:
+        words = re.sub(r"\s+", " ", part).strip()[:40]
+        k = re.sub(r"\s+", " ", body).find(words) if words else -1
+        # (Only where the body has no runs of spaces before it, so the offset holds: else nothing.)
+        return f"{k}|{words}" if k >= 0 and body[k:k + len(words)] == words else ""
+    found = where(BY_ID[issue_id], head, body, long)
+    if not found or found[0] is not body:
+        return ""
+    text, i, j = found
+    return f"{i}|{text[i:j]}"

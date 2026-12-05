@@ -255,6 +255,20 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   for committee bills; pips; the label, wrapping in its slot; the date, right-aligned), so they line up down the list;
   on a phone the date joins the number's line and the rest go on the next. The counts say "Since 2015" on the All
   years page, not "In 2015–2027" (its last year is next year's prefiled bills).
+- **A long "What it does" in parts, as a list (2026-12-04, the owner: California's AB 130 of 2025, "Housing.", a
+  33-part digest, was a wall of text):** tracker.html's `digestSplit()` finds the parts (paragraphs starting "(1)",
+  "(2)" ... in order, each opening with a long sentence of its own, so a list's items "(1) requires ...;" stay as
+  `paras()` draws them; or "Section N" / "Article N" paragraphs, three in four of them marked: Minnesota, Nevada,
+  Georgia, Delaware, New Mexico), only in a text of 2,000 characters or more; `digestHtml()` shows a line a part (its
+  "This bill would ..." sentence as "Would ...", the one leaning least on what came before, not the findings and other
+  boilerplate: `digestLine()`), each opening to its whole text, the first six and "N more parts". California's
+  converter puts the digest's first "This bill would" paragraph at the top; the list puts it back into part 1. About
+  400 California bills a session, 160 Minnesota, 220 Nevada, a few dozen elsewhere. Opened from an issue (its rows, and
+  Your bills' followed issues), the part that matched comes first, open and marked "On Earthquakes", then "and 32 other
+  parts": build_data.py keeps where in "What it does" each bill matched (`issues.anchor()`: "offset|words", only for
+  texts marked off in parts) as the issues file's `at`; issues_site.py puts it on the row (`data-at`) and in
+  recent.json (7th field); issueopen.js and Your bills pass `{issue: {id, name, at}}` through Opener to the state's
+  frame (`ISSUE_AT`), which checks the words at the offset (its text may be newer) and else looks for them.
 - **Calendar files and hearing video (2026-12-03, approved by the owner; live the same day after a mock):** "Add to
   calendar" after a bill's next meeting in its panel (with the room where the data gives one) downloads one event; the
   watchlist's "Coming up: 2 committee meetings, 1 floor vote · Add to calendar" downloads every meeting still to come

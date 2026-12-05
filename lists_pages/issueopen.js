@@ -26,7 +26,10 @@ const stName = (st) => (document.getElementById(st)?.firstChild?.textContent || 
     const st = li.dataset.st, [session, num] = li.dataset.k.split("|");
     const href = new URL(btn.dataset.h, location.href), page = href.pathname;
     // (mine: the card as Your bills shows it, with the visitor's side, their lists and their log: 2026-12-04, the owner.)
-    Opener.row(id, { st, session, page, full: num, href: href.pathname + href.hash, name: `${stName(st)} ${numText(btn)}`, mine: true });
+    // (issue: a long "What it does" in parts puts the part on this issue first, where the row knows it: data-at, "offset|words".)
+    const fol = document.getElementById("ifollow"), at = li.dataset.at;
+    const issue = at && fol ? { id: fol.dataset.issue, name: fol.dataset.name, at } : null;
+    Opener.row(id, { st, session, page, full: num, href: href.pathname + href.hash, name: `${stName(st)} ${numText(btn)}`, mine: true, issue });
     return li;
   }
   // A bill from the older records (2026-12-04, the owner: it opens here too, never straight to the legislature's site):

@@ -1015,7 +1015,7 @@ def feeds(site, issue, states, congress):
 def write_recent(site, issue, states, congress):
     """/issues/<id>/recent.json, for "Follow this issue" (lists_pages/issuefollow.js; 2026-12-01, the owner): the bills on
     the issue in each state's current and next sessions (as the feeds), {st: [[session, number, introduced, became law,
-    last action, stage], ...]} (days "" when the record has none; the last two order the list on Your bills). The page tells what's new by the keys (state, session, number) it hasn't
+    last action, stage, and, when known, where in a long "What it does" in parts it matched: "offset|words"], ...]} (days "" when the record has none; the last two order the list on Your bills). The page tells what's new by the keys (state, session, number) it hasn't
     seen; the rows themselves come from the status pieces, as on the rest of Your bills. Much smaller than bills.json
     (every year, titles and all)."""
     iid, out = issue["id"], {}
@@ -1028,7 +1028,8 @@ def write_recent(site, issue, states, congress):
             for b in f["bills"]:
                 if iid in b[0]:
                     law = (b[8] if len(b) > 8 else "") if b[4] == 5 else ""
-                    rows.append([f["session"], b[2], (first.get(b[2]) or "")[:10], (law or "")[:10] or (1 if b[4] == 5 else ""), (b[5] or "")[:10], b[4]])
+                    at = (f.get("at") or {}).get(b[2], {}).get(iid)
+                    rows.append([f["session"], b[2], (first.get(b[2]) or "")[:10], (law or "")[:10] or (1 if b[4] == 5 else ""), (b[5] or "")[:10], b[4]] + ([at] if at else []))
         if rows:
             out[st] = rows
     json.dump(out, open(os.path.join(site, "issues", iid, "recent.json"), "w"), separators=(",", ":"))
@@ -1348,6 +1349,10 @@ def bill_items(iid, st, mine):
         named = issues.matches(issues.BY_ID[iid], b[3]) if iid in issues.BY_ID else False
         if would:
             k += f' data-title="{e(b[3])}"'
+        # (Where in a long "What it does" in parts it matched: its card, opened here, puts that part first.)
+        at = (f.get("at") or {}).get(b[2], {}).get(iid)
+        if at:
+            k += f' data-at="{e(at)}"'
         items.append(f'<li data-stage="{b[4]}" data-f="{e(fl)}" data-p="{party(b) or "-"}" data-n="{int(new)}" data-l="{int(passed)}"{k}>{num_button(st, f, b, link(f, b, iid if is_part(iid, b) else None), shown(b[2], b[10] if len(b) > 10 else (), st))}'
                      f'<span class="tags">{party_tag(party(b)) or EMPTY_PARTY}{pips(b[4], st, stage_text(b) + (f" in {b[8][:4]}" if b[4] == 5 and not passed and b[8] else ""))}<span class="stg s{b[4]}">{e(stage_text(b) + (f" in {b[8][:4]}" if b[4] == 5 and not passed and b[8] else ""))}</span>'
                      + f'<span class="stw">{day(b[5]) if b[5] else ""}</span></span>'

@@ -2438,13 +2438,17 @@ def write_issues(session, inputs, page, current, labels=None, light=None):
             # ("(Sec. 70411) This section establishes ..." -> "Sec. 70411 establishes ...": the section's number stays, so the
             # issue's box on the bill says where in the law it is; 2026-11-25, the owner.)
             psec = {i: sec_line(issues.part_section(i, secs or issues.sections(body))) for i in parts}
+            # (And where in a long "What it does" in parts the match is, so the bill's card opened from the issue puts that
+            # part first: issues.anchor(), "offset|words".)
+            at = {i: issues.anchor(i, head, body, long, issues.part_section(i, secs or issues.sections(body)) if i in parts else "") for i in found}
             memo[k] = [found, {i: issues.filters_of(i, both) for i in found if issues.BY_ID[i].get("filters")},
-                       {i: (psec[i][:1].upper() + psec[i][1:]) if i in psec else issues.excerpt(i, head, body, long=long) for i in found}, parts]
+                       {i: (psec[i][:1].upper() + psec[i][1:]) if i in psec else issues.excerpt(i, head, body, long=long) for i in found}, parts,
+                       {i: x for i, x in at.items() if x}]
         seen[k] = memo[k]
         return memo[k]
-    bills, idx = [], []
+    bills, idx, ats = [], [], {}
     for i, head, body, num, title, stage, last, const, intro, law, short, others, party, *more in inputs["rows"]:
-        found, filters, excerpts, parts = match(head, body, more[0] if more else [], len(more) > 1 and more[1])
+        found, filters, excerpts, parts, at = match(head, body, more[0] if more else [], len(more) > 1 and more[1])
         # A bill the rules miss, put on an issue by hand with its reason (issues.OVERRIDES; empty since 2026-11-25).
         ov = issues.OVERRIDES.get(f"{STATE}:{session}:{re.sub(r'(?<=\d)[A-Z]$', '', num)}", {})
         extra = [k for k in ov if k not in found]
@@ -2469,6 +2473,8 @@ def write_issues(session, inputs, page, current, labels=None, light=None):
                       # The issues it's on through one of its sections ("One part of a larger bill").
                       parts])
         idx.append(i)
+        if at.keys() & set(found):
+            ats[num] = {k: x for k, x in at.items() if k in found}
     # (Status words, and a light session's links, are worked out for the matched bills alone when they're functions.)
     if callable(labels):
         labels = labels(idx)
@@ -2488,7 +2494,9 @@ def write_issues(session, inputs, page, current, labels=None, light=None):
     out = {"state": STATE, "name": P.STATE_NAME, "session": session, "years": getattr(P, "YEARS", 2),
            "upcoming": session > current,
            "label": P.session_label(session), "page": page, "total": inputs["total"], "active": inputs["active"], "bills": bills,
-           **({"light": True, "titles": extra_["titles"]} if extra_ else {}), **({"first": firsts} if firsts else {})}
+           **({"light": True, "titles": extra_["titles"]} if extra_ else {}), **({"first": firsts} if firsts else {}),
+           # ({number: {issue: "offset|words"}}: where in a long "What it does" in parts the bill matched, issues.anchor().)
+           **({"at": ats} if ats and not extra_ else {})}
     with open(os.path.join(GITHUB, "data", f"issues_{session}.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, separators=(",", ":"), ensure_ascii=False)
     # Only this build's bills are kept, so the cache doesn't grow.
