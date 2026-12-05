@@ -9690,6 +9690,7 @@ function wire() {
       const b = BILLS[+ps.dataset.idx];
       if (WHERE_AT === b.idx) homeWhere();
       setPanelStance(b, ps.dataset.panelstance);
+      countOnce(`side/${ps.dataset.panelstance}`);  // (picking a side, for the engagement page: 2026-12-06)
       const box = ps.closest(".next");
       if (box) box.outerHTML = nextSteps(b);
       // (Rows with no side yet elsewhere, a watchlist card's: drawn again with it.)
