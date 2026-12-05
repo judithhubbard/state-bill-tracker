@@ -134,7 +134,12 @@ ARCHITECTURE.md (repo root) is the map of the whole site: the pipeline from down
   line; "Why it matters" two lines, growing as typed); no "What you can do"/"Who to write to" headings or "Take action" step;
   "Copy link to share" and "Your legislators: ... change" in one quiet `.billfoot` row at the bottom (on watchlist cards
   with "+ Log an action"); a decided bill's decision line, then the same rows for whoever is asked something (a vetoed or
-  dead bill's sponsors: "reintroduce it next session"), a law with nobody to ask its line alone. While the visitor scrolls
+  dead bill's sponsors: "reintroduce it next session"), a law with nobody to ask its line alone. A bill out of time this
+  session (floor votes over, not carried over; New York's die December 31) has no "Next:" step (`planFor()`'s `headOf()`:
+  the line saying why leads), no committee rows (chair, members), and asks the sponsors to reintroduce it and your own
+  legislators, unless they sponsor it, to co-sponsor it when it's reintroduced (2026-12-05, the owner, NY S10685). A record
+  whose versions wait in different committees in the two houses says "In committee" with "Senate Rules since Aug 21, 2026 ·
+  Assembly Education since Sep 2, 2026" under it (build_data.py's `one_committee()`, `commWhere()`). While the visitor scrolls
   inside an open bill, `pinBill()` pins "number · title · status" (`.pinhead`) under the list's bar. Your legislators who
   sponsor a bill are still asked to urge the governor on a bill before the governor (`book.reps(..., sponsorsToo)`).
   Watchlist cards open in the same way; a row's pips, label and date are lists_pages/rows.css's,

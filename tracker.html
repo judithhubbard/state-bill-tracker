@@ -186,8 +186,6 @@ a.act-btn { display: inline-block; text-align: center; text-decoration: none; }
 .billfoot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; font-size: 13.5px; color: var(--ink-2); padding-top: 10px; border-top: 1px solid var(--rule); }
 .billfoot .yourreps { margin: 0; font-size: 13.5px; min-width: 0; max-width: 100%; }  /* (a long place list's menu wraps, not the page) */
 .wcan .billfoot { border-top: 0; padding-top: 4px; }  /* (on a card it follows the rows' own last line) */
-/* An open bill's side is chosen once, in its panel (.ta2-side): the row's own buttons under the star hide meanwhile. */
-#list .bill[open] > summary .sides, #list details.bill[open] + .rowstar .sides { display: none; }
 /* One bill shown (drawAll(): html.onebill): the bill and its "Showing one bill · Clear all" chip, nothing of the list's. */
 html.onebill #filtered:has(> #view-bills:not([hidden])) > #side, html.onebill .resultbar, html.onebill #more { display: none !important; }
 html.onebill #filtered:has(> #view-bills:not([hidden])) { display: block; }
@@ -267,15 +265,25 @@ input[type="search"], select { width: 100%; min-width: 0; font: inherit; font-si
    buttons, and a closed <details> hides everything but its summary, so they sit just after the row, in its wrapper. */
 .billrow { position: relative; }
 .starspace { display: grid; gap: 1px; visibility: hidden; }
-/* With the list button beside the star (named.js): the two side by side, the stance below them. */
-.starspace:has(.nlbtn), .billrow > .rowstar:has(.nlbtn) { grid-template-columns: auto auto; justify-content: start; column-gap: 2px; }
-.starspace:has(.nlbtn) .sides, .rowstar:has(.nlbtn) .sides { grid-column: 1 / -1; }
-.starspace .nlbtn { width: 26px; }
-.starspace .watchbtn { display: inline-block; }
-.starspace .sides { display: inline-flex; }
-.billrow > .rowstar { position: absolute; left: 4px; top: calc(12px + 19.55px); display: grid; justify-items: start; }
-.rowstar .nlbtn { margin-top: -3px; }
-.billrow > .rowstar.two { top: calc(12px + 2 * 19.55px); }
+/* The star and the list button (named.js) side by side, always in the same place (.rowicons), and under them the side
+   taken, one coloured word (.rowside); the side is chosen in the opened bill's "Your side" (2026-12-05, the owner). */
+.billrow > .rowstar { position: absolute; left: 4px; top: calc(12px + 19.55px + 2px); display: grid; justify-items: start; }
+.billrow > .rowstar.two { top: calc(12px + 2 * 19.55px + 2px); }
+.rowicons { display: flex; align-items: center; gap: 6px; }
+.rowicons .watchbtn, .rowicons .nlbtn { width: 26px; height: 26px; margin: 0; padding: 0; display: inline-grid; place-items: center; border-radius: 5px; }
+.starspace .rowicons > span { display: inline-block; }
+.rowside { font: 600 11.5px/1.4 var(--body); margin: 1px 0 0 2px; }
+.rowside.support { color: var(--signed-ink); }
+.rowside.oppose { color: var(--veto-ink); }
+/* Phones: 40px each to tap (the invisible copies keep their room). */
+@media (max-width: 640px) {
+  .billrow > .rowstar { left: 0; top: calc(12px + 19.55px - 4px); }
+  .billrow > .rowstar.two { top: calc(12px + 2 * 19.55px - 4px); }
+  .rowicons { gap: 2px; }
+  .rowicons .watchbtn, .rowicons .nlbtn { width: 40px; height: 40px; }
+  .rowside { margin: -4px 0 0 8px; }
+  .wrows .wr-btns .watchbtn { width: 40px; height: 40px; }
+}
 .bill > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 116px minmax(0, 1fr) 190px; gap: 14px; padding: 12px 4px; align-items: start; }
 .bill > summary::-webkit-details-marker { display: none; }
 .bill > summary:hover { background: var(--sheet); }
@@ -442,8 +450,6 @@ table.oc th { vertical-align: bottom; }
 }
 @media (max-width: 640px) {
   .bill > summary { grid-template-columns: 86px minmax(0, 1fr); }
-  /* Support / Oppose stacked, so they fit the number column instead of running into the title. */
-  .starspace .sides, .rowstar .sides { flex-direction: column; align-items: stretch; }
   .bill > summary .status { grid-column: 2; }
   .bill > summary .status .pips { max-width: 170px; }
   /* (A phone's open bill uses the width: a small indent, and the Draft button only as wide as its word. 2026-11-28.) */
@@ -1560,6 +1566,8 @@ details.morefilters #moreCount { margin-left: 6px; color: var(--gold); text-tran
 :root .wcan > :is(h2, h3, h4, h5, h6) { margin: 0; font: 600 12px var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
 .wcard .wside { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--ink-2); }
 .wcard .wside .sides { margin: 0; padding: 0; }
+.wcard .wside .wcardrm { margin-left: auto; font-size: 13.5px; color: var(--ink-2); }
+.wcard .wside .wcardrm:hover { color: var(--veto-ink); }
 .wcard .wside .wlists { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
 #wlList > .wrows { margin-top: 14px; }
 /* The header (2026-11-26, the owner's choice of a compact header): the session menu beside the title; the party line with
@@ -2723,6 +2731,10 @@ function statusParts(b) {
     // Illinois: back in Rules or Assignments after a committee approved it means it missed a deadline.
     const g = f.gate && BF.gateBack(b);
     if (g) small = `Approved by committee ${fmtDate(g.ok[0])}; missed a deadline ${fmtDate(g.back[0])}`;
+    // Its versions wait in different committees, one in each house (the label then says just "In committee": build_data.py's
+    // one_committee()): where each is, and since when (2026-12-05, the owner: NY S10685 read "In the Rules Committee" over
+    // "Referred to the Education Committee", its Assembly version's step).
+    else if (!passed) { const w = commWhere(b); if (w) small = w; }
   } else if (b.stage === 2 && b.differ && !f.ended) {
     const first = b.differ === "S" ? LOW : "S";
     small = `${HOUSE[first]} ${fmtDate(first === "S" ? D.passS : D.passA)} · ${differWords(b)} ${fmtDate(b.differ === "S" ? D.passS : D.passA)}`;
@@ -2758,6 +2770,22 @@ function statusParts(b) {
   return [t, small, over];
 }
 const statusLabel = (b) => statusParts(b)[0];
+// A bill whose versions wait in different committees in the two houses: "Senate Rules since Aug 21, 2026 · Assembly
+// Education since Sep 2, 2026" (each version's referral to its committee, else its latest step); "" otherwise.
+function commWhere(b) {
+  if (UNI || b.stage !== 0 || b.comm) return "";
+  const vs = b.vers.filter((v) => v.committee && /committee/i.test(v.statusDesc || ""));
+  const key = (n) => commKey(String(n).replace(/^(?:Senate|House|Assembly)\s+/i, ""));
+  if (new Set(vs.map((v) => v.p[0])).size < 2 || new Set(vs.map((v) => key(v.committee))).size < 2) return "";
+  const since = (v) => {
+    const ref = v.actions.filter(([, t]) => /refer|committed/i.test(t) && new RegExp(String(v.committee).split(/\s+/)[0], "i").test(t)).pop();
+    return (ref || v.actions[v.actions.length - 1] || [])[0];
+  };
+  return vs.slice().sort((x, y) => (x.p[0] === "S" ? -1 : 1) - (y.p[0] === "S" ? -1 : 1)).map((v) => {
+    const c = commPlain(v.committee).replace(new RegExp(`^${HOUSE[v.p[0]]}\\s+`, "i"), ""), d = since(v);
+    return `${HOUSE[v.p[0]]} ${c}${d ? ` since ${fmtDate(d)}` : ""}`;
+  }).join(" · ");
+}
 // The status label (colored by stage, lists_pages/rows.css's .stg) and the grey line under it.
 function statusText(b) {
   const [t, small, over] = statusParts(b);
@@ -2907,7 +2935,9 @@ function interimNote(b) {
   const over = floorVotesOver(), cont = over && continuedTo(b), after = (b.last || "") > lv;
   const opening = (y) => { const d = STATE.opens?.(y); return d && d > today ? fmtDate(d) : `January ${y}`; };
   const carry = (y) => (STATE.interimCarry ? STATE.interimCarry(opening(y)) : `${BODY_CAP} isn't meeting until ${opening(y)}; it can be taken up again then.`);
-  const step = !after ? "" : STATE.interimStep ? STATE.interimStep(fmtDate(b.last))
+  // (Not for a bill introduced after the last floor votes, NY S10685 on Sep 2, 2026: all its steps came then, and "its
+  // step came between sessions" read as nonsense; 2026-12-05, the owner.)
+  const step = !after || (b.dates.intro || "") > lv ? "" : STATE.interimStep ? STATE.interimStep(fmtDate(b.last))
     : `Its ${fmtDate(b.last)} step came between sessions; it doesn't move the bill toward a vote.`;
   if (cont) return { row: carry(cont), step };
   if (!after) return null;
@@ -4563,6 +4593,11 @@ function planFor(b, stance = "support") {
     ? overLine
     : recess ? `Nothing is scheduled before ${BODY_CAP.replace(/^The /, "the ")} returns in ${STATE.opens ? fmtDate(STATE.opens(y2)) : `January ${y2}`}.` : "";
   const live = WR.live(standing, ended); // can anything move before the session ends?
+  // The head of the next-step block: "Next: ..." while the bill can move (or carries over to the next session); once it
+  // can't (floor votes over, a deadline missed), no next step: the line saying why leads (2026-12-05, the owner: NY S10685
+  // read "Next: a committee vote." over "Floor votes are over for this session.").
+  const goes = live || !stalled || !!continuedTo(b);
+  const headOf = (next) => `<p class="when">${ended ? ended.when : stopped || (goes ? `Next: ${next}` : stalled)}</p>${stalled && (ended || stopped || goes) ? `<p>${stalled}</p>` : ""}`;
   // Once the session is over and its bills have died (not New York's, which can move until December 31), a bill
   // still at stage 0-2 has no next step: say where it stopped instead.
   const other_ = b.passedIn === HOUSE.S ? HOUSE[LOW] : HOUSE.S;
@@ -4598,13 +4633,16 @@ function planFor(b, stance = "support") {
     const lb = book.leader(h, L(ask), live);
     if (lb && live) notes.push(`The ${leaderTitle(lb)}, ${lb.name}, is a sponsor but hasn't brought it to a floor vote.`);
   };
+  // (Out of time: the sponsors asked to reintroduce it, first among the rows; 2026-12-05.)
+  if (!live && !continuedTo(b) && b.stage <= 2) b.vers.forEach(again);
   if (b.stage === 0) {
     // A state can word the next step for committees that schedule floor votes (Texas's House Calendars Committee).
     const nextText = inComm.map((v) => STATE.committeeNext?.[v.committee]).find(Boolean) || "a committee vote.";
-    what = `<p class="when">${ended ? ended.when : stopped || `Next: ${nextText}`}</p>${stalled ? `<p>${stalled}</p>` : ""}`;
-    inComm.forEach((v) => book.chair(v.p[0], v.committee, L(chairAsk(v, opp)), live));
+    what = headOf(nextText);
+    // (Not once it can't move: a chair who sponsors it was labeled "The chair" on the sponsor's "reintroduce it" row, and your
+    // legislator on the committee "A committee member"; NY S11/A44, 2026-12-05.)
+    if (live || continuedTo(b)) inComm.forEach((v) => book.chair(v.p[0], v.committee, L(chairAsk(v, opp)), live));
     inComm.forEach(stuck);
-    if (!live && !continuedTo(b)) b.vers.forEach(again);
     book.reps(BOTH, L(A("", "oppose it")));
   } else if (b.stage === 1) {
     // The house whose floor it's on: a version marked as on the floor, else one out of committee, else the bill's own.
@@ -4615,11 +4653,10 @@ function planFor(b, stance = "support") {
     // the leader has already brought it to the floor.
     const fl = live && nextFloor(b), flH = fl && floorCode(fl);
     if (flH) houses = [flH];
-    what = `<p class="when">${ended ? ended.when : stopped || `Next: a vote of the full ${houses.map((h) => HOUSE[h]).join(" and ")}.`}</p>${stalled ? `<p>${stalled}</p>` : ""}`;
+    what = headOf(`a vote of the full ${houses.map((h) => HOUSE[h]).join(" and ")}.`);
     if (!(flH && floorSure(fl))) houses.forEach((h) => floorLeader(h));
     // Its version in the other house still has to get out of committee there.
     if (live) inComm.filter((v) => !houses.includes(v.p[0])).forEach((v) => book.chair(v.p[0], v.committee, chairAsk(v, opp), !flH));
-    if (!live && !continuedTo(b)) b.vers.forEach(again);
     book.reps(houses.length ? houses : BOTH, L(A(...floorAsk(fl, flH))), !!flH);
   } else if (b.stage === 2 && b.differ) {
     // Both houses passed it, in different versions (2026-11-29, Congress's HR 2347: the Senate rewrote the House's bill).
@@ -4629,7 +4666,7 @@ function planFor(b, stance = "support") {
     const first = b.differ === "S" ? LOW : "S", hs = b.conf ? BOTH : [first];
     // (Its text replaced by the other house: "the Senate's new text", rewriteNew().)
     const fresh = !b.conf && rewriteNew(b, first);
-    what = `<p class="when">${ended ? ended.when : stopped || `Next: ${b.conf ? "a conference committee of both houses writes one version, and both vote on it." : `the ${HOUSE[first]} votes on the ${HOUSE[b.differ]}'s ${fresh ? "new text" : "changes"}.`}`}</p>${stalled ? `<p>${stalled}</p>` : ""}`;
+    what = headOf(b.conf ? "a conference committee of both houses writes one version, and both vote on it." : `the ${HOUSE[first]} votes on the ${HOUSE[b.differ]}'s ${fresh ? "new text" : "changes"}.`);
     const fl = live && nextFloor(b), flC = fl && floorCode(fl), onFloor = !!fl && hs.includes(flC);
     const their = agreeWhat(b, first);
     // (How different the versions are, b.dh, 2026-12-05, the owner: a rewrite, or parts the first house never voted on,
@@ -4638,7 +4675,6 @@ function planFor(b, stance = "support") {
     if (big) what += `<p class="when">${adds ? `The ${HOUSE[b.differ]}'s version adds ${esc(adds)}, which the ${HOUSE[first]} has never voted on.` : b.dh.lv === "rewrote" ? `The ${HOUSE[b.differ]} rewrote it: the ${HOUSE[first]} has never voted on its version.` : `The ${HOUSE[b.differ]} made substantial changes the ${HOUSE[first]} has never voted on.`}</p>`;
     if (!(onFloor && floorSure(fl))) hs.forEach((h) => floorLeader(h, fresh ? A("bring it to a vote", "keep it from coming to a vote") : A(`bring ${their} to a vote`, `keep ${their} from coming to a vote`)));
     book.reps(hs, L(big ? A(`accept ${their}`, `reject ${their}`) : A(`vote yes on ${their}`, `vote no on ${their}`)), onFloor);
-    if (!live && !continuedTo(b)) b.vers.forEach(again);
   } else if (b.stage === 2) {
     const other = b.passedIn === HOUSE.S ? LOW : "S";
     // Where each house numbers its own version (New York, New Jersey), the other house's version; where a bill
@@ -4646,7 +4682,7 @@ function planFor(b, stance = "support") {
     const twin = STATE.oneNumber ? { ...b.vers[0], p: other + b.vers[0].p.slice(1) } : b.vers.find((v) => v.p[0] === other);
     // Back in the first house to agree to the second house's amendments (New Jersey's "2RSC").
     const agree = twin && /to agree to the/.test(twin.statusDesc || "");
-    what = `<p class="when">${ended ? ended.when : stopped || `Next: ${agree ? `the ${HOUSE[other]} votes on the ${b.passedIn}'s changes.` : `the ${HOUSE[other]} has to pass it.${twin ? "" : ` It has no ${HOUSE[other]} version.`}`}`}</p>${stalled ? `<p>${stalled}</p>` : ""}`;
+    what = headOf(agree ? `the ${HOUSE[other]} votes on the ${b.passedIn}'s changes.` : `the ${HOUSE[other]} has to pass it.${twin ? "" : ` It has no ${HOUSE[other]} version.`}`);
     // On the other house's floor calendar: its members (your own legislators) decide.
     // ... or, when it's back for agreement to the other house's changes, the first house's (a concurrence vote).
     const first = other === "S" ? LOW : "S";
@@ -4657,11 +4693,10 @@ function planFor(b, stance = "support") {
       book.reps([first], L(A(...floorAsk(fl, true))), true);
     } else if (onFloor) { if (!floorSure(fl)) floorLeader(other); }
     else if (twin && twin.committee) {
-      book.chair(other, twin.committee, L(chairAsk(twin, opp)), live); stuck(twin);
+      if (live || continuedTo(b)) book.chair(other, twin.committee, L(chairAsk(twin, opp)), live); stuck(twin);
     }
     else floorLeader(other);
     if (!(onFloor && flC === first)) book.reps([other], L(A(...floorAsk(onFloor && fl, onFloor))), !!onFloor);
-    if (!live && !continuedTo(b)) b.vers.forEach(again);
   } else if (b.stage === 3 && toVoters(b)) {
     what = `<p class="when">It doesn't go to ${EXEC.the}. ${ballotText(b)}</p>`;
   } else if (b.stage === 3 && isAmendment(b) && lapsedAmend(b)) {
@@ -4757,6 +4792,17 @@ function planFor(b, stance = "support") {
     if (s && s.money.season !== "after") {
       what += `<p class="when">Laws that set up a program need money in the budget to start. To fund it, ask your legislators to put it in the ${y} budget.</p>`;
       fund = { season: s.money.season, note: "", rows: s.money.rows.filter((r) => r.who === "reps" || r.who === "gov") };
+    }
+  }
+  // Out of time this session (floor votes over, not carried over): besides the sponsors' "reintroduce it next session",
+  // your own legislators asked to co-sponsor it then (2026-12-05, the owner); not one who sponsors a version (their
+  // sponsor's row asks), and in other words to one already co-sponsoring it.
+  if (!opp && !live && !twinLaw && b.stage <= 2 && !continuedTo(b) && floorVotesOver()) {
+    const when = reintroWhen();
+    for (const r of myReps()) {
+      if (b.vers.some((v) => v.p[0] === r.house && lastName(v.sponsor) === r.last) || !sittingMember(r.name, r.house)) continue;
+      const signed = b.vers.some((v) => v.p[0] === r.house && v.cosponsors.some((n) => lastName(n) === r.last));
+      book.person(r.name, r.house, `your ${MEMBER[r.house]}`, `${signed ? "co-sponsor it again" : "co-sponsor it"} when it's reintroduced in ${when}`);
     }
   }
   // A step taken while the Legislature wasn't meeting isn't progress (interimNote()); and what the break means for it.
@@ -5249,8 +5295,10 @@ function taGroupsOf(b, stance) {
   const isMoney = (st) => mon.length > 0 && !["inBudgetSupport", "amend"].includes(plan.money.season) && commKey(st.v.committee) === commKey(STATE.moneyCommittees?.[st.h]);
   // In committee in each house at once (a record joining both houses' bills, 2026-11-30, the owner: "Why is the House
   // committee next but not the Senate? Weird to have two 'the chair's"): each house's committee rows, labeled with the house.
-  // (Not for a bill that died when its session ended: nobody can put it on an agenda now; its sponsors' rows say what's left.)
-  const allComms = now?.step === "comm" && now.v && !plan.gov && !(b.stage <= 2 && endedOf(b)) && plan.money?.season !== "inBudget" ? bothComms(b, R).map((l) => ({ h: l.h, v: l.v })) : [];
+  // (Not for a bill that died when its session ended, or one that can't move now that floor votes are over, NY S10685 on
+  // 2026-12-05: nobody can put it on an agenda now; its sponsors' rows say what's left. A bill carried over to the next
+  // session still can be.)
+  const allComms = now?.step === "comm" && now.v && !plan.gov && !(b.stage <= 2 && endedOf(b)) && (plan.actionable || !!continuedTo(b)) && plan.money?.season !== "inBudget" ? bothComms(b, R).map((l) => ({ h: l.h, v: l.v })) : [];
   const commSteps = allComms.filter((st) => !isMoney(st)), twoComms = allComms.length > 1;
   for (const [ci, st] of commSteps.entries()) {
     const at = out.length, hp = twoComms ? `${HOUSE[st.h]} ` : "";
@@ -5607,7 +5655,8 @@ function billPhrase(b) {
   if (!/^[A-Z][a-z]+s\b/.test(t) || /^(?:Relates|Relating)\b/.test(t)) return `${n} ("${t}")`;
   const parts = t.split(/;\s*/).map((x, i) => (i === 0 ? x[0].toLowerCase() + x.slice(1) : /^[A-Z][a-z]+s\b/.test(x) ? x[0].toLowerCase() + x.slice(1) : x));
   const said = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0];
-  return `${n}, which ${said.replace(/"([^"]+)"/g, "the $1")}`;
+  // (Not "the the": NY S10685's "Enacts the "Fostering ... (FOCUS) act"", 2026-12-05.)
+  return `${n}, which ${said.replace(/(\bthe )?"([^"]+)"/gi, (m, the, q) => `${the || "the "}${q}`)}`;
 }
 // The drafted email for one choice: {subject, greet, line (the ask), to, form (people with only a web form), ps}.
 function taDraft(b, g, stance, all) {
@@ -5847,7 +5896,7 @@ function nextSteps(b, bare = false) {
   if (!plan) {
     const lap = lapsedAmend(b), ph = partHead(b);
     const om = omniStuckLine(b);
-    return `<div class="next nx done">${roadPic(b, (!DATA.current && b.stage <= 2) || !!lap)}${bare ? "" : differNote(b)}${lap ? `<div class="nxb"><p class="t">${esc(lap)}</p></div>` : ph || om ? `<div class="nxb">${ph}${om}</div>` : ""}</div>`;
+    return `<div class="next nx done">${roadPic(b, (!DATA.current && b.stage <= 2) || !!lap)}${differNote(b)}${lap ? `<div class="nxb"><p class="t">${esc(lap)}</p></div>` : ph || om ? `<div class="nxb">${ph}${om}</div>` : ""}</div>`;
   }
   plan.book.ifSupport = !side;
   // (Its contents in an omnibus bill still moving, plan.via: its own road stopped; where it went, then that bill's step.)
@@ -5911,7 +5960,7 @@ function nextSteps(b, bare = false) {
     // (Its contents became law inside a larger bill: that, and a link to it, is the outcome.)
     const head = partHead(b) || (outcome ? `<p class="t">${esc(outcome)}</p>` : "");
     what += omniStuckLine(b);
-    if (bare) return `<div class="next nx done">${roadPic(b, b.stage <= 2)}${head || what ? `<div class="nxb">${head}${what}</div>` : ""}</div>`;
+    if (bare) return `<div class="next nx done">${roadPic(b, b.stage <= 2)}${differNote(b)}${head || what ? `<div class="nxb">${head}${what}</div>` : ""}</div>`;
     const thxSide = !tl && thankRows(b, "support", []).concat(thankRows(b, "oppose", [])).length;
     return `<div class="next nx done">${roadPic(b, b.stage <= 2)}${differNote(b)}<div class="nxb">${head}${what}${tl ? "" : contacts}</div>${tl || thxSide ? sideLine(b, side, sug) + tl + billActs(b) : ""}</div>`;
   }
@@ -5920,7 +5969,7 @@ function nextSteps(b, bare = false) {
   what = what.replace(/<p class="when">/g, '<p class="when m">').replace(/<p>/g, '<p class="m">');
   { const t = hearingTerm(what); HEARING_SAID.set(b.idx, t !== what); what = t; }
   const tl = taList(b, side), wrote = taWrote(b);
-  if (bare) return `<div class="next nx">${roadPic(b, !!plan.via)}<div class="nxb">${viaHead}${head ? `<p class="t">${head}</p>` : ""}${what}</div></div>`;  // (the row above gives the odds)
+  if (bare) return `<div class="next nx">${roadPic(b, !!plan.via)}${differNote(b)}<div class="nxb">${viaHead}${head ? `<p class="t">${head}</p>` : ""}${what}</div></div>`;  // (the row above gives the odds)
   return `<div class="next nx">${roadPic(b, !!plan.via)}${differNote(b)}<div class="nxb">${viaHead}${head ? `<p class="t">${head}</p>` : ""}${what}${plan.noOdds && !why.length ? "" : odds}${plan.ahead || ""}${tl ? "" : lines.join("")}${wrote ? `<p class="ta-wrote">${esc(wrote)}</p>` : ""}</div>${tl ? sideLine(b, side, sug) : ""}${tl}${tl ? billActs(b) : contacts}</div>`;
 }
 // A bill whose contents became law inside a larger bill (b.partOf): "Became law as part of HF1830 · Chapter 62 · May 24,
@@ -5950,7 +5999,7 @@ function foldedBlock(b) {
 }
 // "Your side", once, above the people to write to.
 // (sug: the side a shared link suggests, pressed but not saved: "from the link" says so until the visitor picks one.)
-const sideLine = (b, side, sug = false) => `<p class="ta2-side">Your side <span class="seg${sug ? " sug" : ""}">${["support", "oppose"].map((s) => `<button type="button" data-panelstance="${s}" data-idx="${b.idx}" aria-pressed="${side === s}">${s[0].toUpperCase() + s.slice(1)}</button>`).join("")}</span>${sug ? ` <small class="sugnote">from the link; pick one to keep it</small>` : ""}${listButton(b) ? `<span class="wlists">Lists ${listButton(b)}</span>` : ""}</p>`;
+const sideLine = (b, side, sug = false) => `<p class="ta2-side">Your side <span class="seg${sug ? " sug" : ""}">${["support", "oppose"].map((s) => `<button type="button" data-panelstance="${s}" data-idx="${b.idx}" aria-pressed="${side === s}">${s[0].toUpperCase() + s.slice(1)}</button>`).join("")}</span>${sug ? ` <small class="sugnote">from the link; pick one to keep it</small>` : ""}</p>`;
 
 // Bills still open for comment, listed right here (filters on the Bills tab don't apply).
 let openShown = 25;
@@ -7749,7 +7798,7 @@ function billRow(b) {
           <div class="status bstat">${track(b)}${statusText(b)}</div>
         </summary>
         <div class="detail"></div>
-      </details><div class="rowstar${second ? " two" : ""}">${watchButton(b)}</div></div>`.replace(/ role="button" tabindex="0" aria-label="What this means"/g, ' aria-hidden="true"')
+      </details><div class="rowstar${second ? " two" : ""}">${rowStar(b)}</div></div>`.replace(/ role="button" tabindex="0" aria-label="What this means"/g, ' aria-hidden="true"')
         // (A term's tip inside the row's summary isn't a control of its own: the summary is (axe's nested-interactive,
         // OK's "Shell bill" tag, 2026-11-29); it still shows on pointing.)
         .replace(/<span class="term" role="button" tabindex="0" /g, '<span class="term" ');
@@ -7999,7 +8048,8 @@ function watchRow(b, x) {
   const n = baseNum(b.nums[0]), to = followOf(b), pb = to || b;
   return { key: `${STATE.code}:${DATA.session}:${n}`, st: STATE.code, session: DATA.session, num: n, full: b.nums[0], other: b.nums[1] || "", found: true, b, w: x,
     title: b.title, stage: b.stage, last: b.last || "", stance: watchStance(b) || "", rules: WROW_RULES, lapsed: !!lapsedAmend(b),
-    label: statusLabel(b), action: (() => { const [d, t, all] = latestStep(b); return t ? rowStep(b, t, d, all) : ""; })(),
+    // (Passed in different versions, how different: "Senate rewrote it", as the Bills list's line says it; differWords().)
+    label: statusLabel(b), action: b.stage === 2 && b.differ && b.dh?.lv && !BF.factsOf(b).ended ? differWords(b) : (() => { const [d, t, all] = latestStep(b); return t ? rowStep(b, t, d, all) : ""; })(),
     ...(to ? { via: { num: to.nums[0], label: statusLabel(to), stage: to.stage, last: to.last || "" } } : {}),
     ...WatchRows.place(pb, { S: STATE, WR, current: !!DATA.current, upcoming: !!DATA.upcoming, act: !!DATA.current && !DATA.upcoming && canActNow(pb), exec: EXEC.title,
       session: DATA.session, law: !!BF.foldOf(b)?.law, next: (x) => BillFacts.nextStep(STATE, BF.factsOf(x)) }) };
@@ -8019,13 +8069,19 @@ const W_SEC_OPEN = () => recall("wsec") || {};
 const newsWhat = (t, d, b) => BF.newsWhat(t, d, b);
 // Top of the watchlist: every bill with news, the biggest news first (watchrows.js's box, as on /your-bills/; rows:
 // watchRow()'s, each row's button data-wnews="<its key>").
+// Under a row's number on the Watchlist tab: Remove (while Edit is on), or, once removed, "Removed · Undo".
+let W_EDIT = false;
+function removeBit(b) {
+  if (!isWatched(b)) return `<span class="wr-rm">Removed <span aria-hidden="true">·</span> <button type="button" class="linkish" data-wrundo="${b.idx}" aria-label="Undo: put ${esc(b.nums[0])} back on your watchlist">Undo</button></span>`;
+  return W_EDIT ? `<button type="button" class="wr-rmbtn" data-wrm="${b.idx}" aria-label="Remove ${esc(b.nums[0])} from your watchlist">Remove</button>` : "";
+}
 function newsBox(rows) {
   const items = rows.map((r) => ({ r, acts: newActions(r.b) })).filter((x) => x.acts.length)
     .sort((x, y) => BF.newsWeight(x.r.b, x.acts[0]) - BF.newsWeight(y.r.b, y.acts[0]) || y.acts[0][0].localeCompare(x.acts[0][0]));
   return WatchRows.newsHtml(items.map(({ r, acts }) => {
     const [d, t] = acts[0], kind = /^SIGNED/.test(t) ? "ok" : /^VETOED/.test(t) ? "no" : "";
     return { key: r.key, kind, what: newsWhat(t, d, r.b), num: WatchRows.numText(STATE.code, r.full), title: r.b.title, date: fmtDate(d), more: acts.length > 1 && !kind ? acts.length - 1 : 0 };
-  }));
+  }), $("wlList"));
 }
 // A new star has no side yet: the person picks support or oppose (a decided bill has none to pick).
 // (Starring keeps the side already picked in the bill panel, 2026-11-25, the owner: "I already selected support".)
@@ -8035,7 +8091,15 @@ function toggleWatch(b) {
   if (isWatched(b) && watchStance(b)) { const all = panelStances(); all[billKey(b)] = watchStance(b); try { localStorage.setItem(STANCE_STORE, JSON.stringify(all)); } catch (e) {} }  // (and unstarring keeps it)
   setWatch(b, isWatched(b) ? null : { seen: b.last || "", stance: panelStances()[billKey(b)] || null });
 }
-function markSeen(b) { const e = watchEntry(b); if (e && e.seen !== (b.last || "")) { setWatch(b, { ...e, seen: b.last || "" }); updateWatchTab(); } }
+function markSeen(b) {
+  const e = watchEntry(b);
+  if (e && e.seen !== (b.last || "")) { setWatch(b, { ...e, seen: b.last || "" }); updateWatchTab(); }
+  // (A bill also on a list on Your bills, abt:billseen: seen here, it's seen there too. WatchRows.news, 2026-12-05.)
+  if (window.WatchRows?.news) try {
+    const k = `${STATE.code}:${DATA.session}:${baseNum(b.nums[0])}`, o = JSON.parse(localStorage.getItem(WatchRows.news.KEY) || "{}");
+    if (k in o && (o[k] || "") < (b.last || "")) { o[k] = b.last; localStorage.setItem(WatchRows.news.KEY, JSON.stringify(o)); }
+  } catch (err) {}
+}
 // The Watchlist tab: how many bills, and a badge for how many have news.
 let TAB_LATER = false;
 function updateWatchTab() {
@@ -8060,16 +8124,23 @@ const SIDES = [["support", "Support"], ["oppose", "Oppose"]];
 // (attr: the buttons' data attribute and value; on, the side pressed.)
 const sideButtons = (b, on, attr) => `<span class="sides" role="group" aria-label="Your side on ${esc(b.nums[0])}">${SIDES.map(([k, w]) => `<button type="button" class="sidebtn ${k}" ${attr} data-side="${k}" aria-pressed="${on === k}">${w}</button>`).join("")}</span>`;
 function starSpace(b) {
-  const e = watchEntry(b);
-  return `<span class="watchbtn">${e ? "★" : "☆"}</span>` + (showStance(b, e) ? `<span class="sides">${SIDES.map(([k, w]) => `<span class="sidebtn ${k}">${w}</span>`).join("")}</span>` : "");
+  return `<span class="rowicons"><span class="watchbtn">★</span>${listButton(b) ? '<span class="nlbtn"></span>' : ""}</span>${sideWord(b)}`;
 }
+// The side taken on a watched bill, as one coloured word under its star ("Support", "Oppose"), nothing when none is
+// chosen; it's chosen in the opened bill (sideLine(), the card's "Your side").
+function sideWord(b) {
+  const e = watchEntry(b);
+  return showStance(b, e) && (e.stance === "support" || e.stance === "oppose") ? `<span class="rowside ${e.stance}">${e.stance === "oppose" ? "Oppose" : "Support"}</span>` : "";
+}
+// A bill row's star and list button, and the side under them.
+const rowStar = (b) => `<span class="rowicons">${watchButton(b, false, true)}</span>${sideWord(b)}`;
 // Beside the star, on the public site when this browser has lists made with the list editor: a button that adds the bill
 // to them (lists_pages/named.js's menu). The star stays the watchlist.
 const listButton = (b) => (ROOT && window.NamedLists?.ready() ? NamedLists.button(NamedLists.code(STATE.code, DATA.session, b.nums[0]), b.nums[0]) : "");
 function watchButton(b, withStance = true, withList = false) {
   const e = watchEntry(b);
-  return `<button class="watchbtn" type="button" data-watch="${b.idx}" aria-pressed="${!!e}" aria-label="${e ? "Remove" : "Add"} ${esc(b.nums[0])} ${e ? "from" : "to"} your watchlist" title="${e ? "Remove from" : "Add to"} your watchlist">${e ? "★" : "☆"}</button>${withList ? listButton(b) : ""}`
-    + (withStance && showStance(b, e) ? sideButtons(b, e.stance, `data-stance="${b.idx}"`) : "");
+  return `<button class="watchbtn" type="button" data-watch="${b.idx}" aria-pressed="${!!e}" aria-label="${e ? "On your watchlist" : "Add to your watchlist"}: ${esc(b.nums[0])}" title="${e ? "On your watchlist" : "Add to your watchlist"}">${e ? "★" : "☆"}</button>${withList ? listButton(b) : ""}`
+    + (withStance ? sideWord(b) : "");
 }
 // ---- Shared lists (public site only): one link, /list/<slug>, that shows this watchlist. The lists Worker
 // (lists_worker/) keeps it; this page keeps it in step with the stars and stances, a minute after they change. Anyone
@@ -8351,7 +8422,8 @@ async function publishAction(btn) {
 }
 // Lists this browser made in the list maker (lists_pages/named.js keeps them under "abt:lists": {slug: {title, bills:
 // ["ny:2025:A1234", ...]}}) and lists it follows (Follow on /list/; common.js keeps them under "abt:follows": {slug:
-// {title, known: [...]}}) that have this state's bills: one line, each linking to its tab on Your bills (#tab=<slug>).
+// {title, known: [...]}}) that have this state's bills: one line, each linking to its tab on Your bills (#tab=<slug>), in
+// the order the person gave the lists there (abt:yourbills:order).
 function followedHere() {
   if (!ROOT) return "";
   const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch (e) { return {}; } };
@@ -8359,6 +8431,8 @@ function followedHere() {
   const link = ([slug, title, n]) => `<a href="${esc(siteTop())}your-bills/#tab=${encodeURIComponent(slug)}">${esc(title || "A shared list")}</a> (${num(n)})`;
   const made = Object.entries(read("abt:lists")).map(([slug, v]) => [slug, v?.title, count(v?.bills)]).filter((x) => x[2]);
   const follow = Object.entries(read("abt:follows")).map(([slug, v]) => [slug, v?.title, count(v?.known)]).filter((x) => x[2] && !made.some((m) => m[0] === x[0]));
+  // (In the order the person gave them on Your bills: named.js's NamedLists.ordered().)
+  for (const xs of [made, follow]) if (window.NamedLists?.ordered) { const o = NamedLists.ordered(xs.map((x) => x[0])); xs.sort((a, b) => o.indexOf(a[0]) - o.indexOf(b[0])); }
   const parts = [made.length ? `Your lists with ${esc(stateName())} bills: ${made.map(link).join(" · ")}` : "",
     follow.length ? `Lists you follow: ${follow.map(link).join(" · ")}` : ""].filter(Boolean);
   return parts.length ? `<p class="muted wfollow">${parts.join(" · ")} ›</p>` : "";
@@ -8460,6 +8534,8 @@ function keyAction(b, stance) {
 // bill. Unknown (true) without a member list.
 const sittingMember = (name, house) => !LEGS.length || !DATA.current || LEGS.some((L) => L.house === house && lastName(L.name) === lastName(name));
 const titleOf = (p) => (p.gov ? EXEC.office : /\b(?:Committee|Board)\b/.test(p.name) ? p.name : `${TITLE[p.house]} ${p.name}`);
+// When the next session opens, for "reintroduce it in January 2027".
+const reintroWhen = () => `${STATE.opens ? new Date(`${STATE.opens(DATA.session + YEARS)}T12:00`).toLocaleString("en-US", { month: "long" }) : "January"} ${DATA.session + YEARS}`;
 // A bill that's out of time this session can come back next session only if its sponsors reintroduce it.
 function reintroAsk(b, stance, brief = false) {
   if (stance === "oppose" || !floorVotesOver() || b.stage >= 3 || continuedTo(b) || lawTwin(b) || foldTarget(b)) return "";
@@ -8474,7 +8550,7 @@ function reintroAsk(b, stance, brief = false) {
   const rep = missing && votePeople().find((L) => L.house === missing && !sponsors.some((p) => p.house === missing));
   const carry = rep ? `<p class="who">It has no ${HOUSE[missing]} version. Ask ${esc(titleOf({ house: rep.house, name: rep.name }))} to sponsor one.</p>
     <p class="reach">${reachOf({ house: rep.house, name: rep.name, info: infoFor(rep.apiName || rep.name), role: "your-legislator" })}</p>` : "";
-  return `<div class="do reintro"><p class="who"><b>Next session</b> Ask the sponsor${sponsors.length > 1 ? "s" : ""} to reintroduce it in ${STATE.opens ? new Date(`${STATE.opens(DATA.session + YEARS)}T12:00`).toLocaleString("en-US", { month: "long" }) : "January"} ${DATA.session + YEARS}.</p>
+  return `<div class="do reintro"><p class="who"><b>Next session</b> Ask the sponsor${sponsors.length > 1 ? "s" : ""} to reintroduce it in ${reintroWhen()}.</p>
     ${brief ? "" : sponsors.map((p) => `<p class="reach"><b>${esc(titleOf(p))}</b> ${reachOf(p)}</p>`).join("")}${carry}</div>`;
 }
 function reachOf(p) {
@@ -8589,14 +8665,17 @@ function renderWatchView() {
     const byIdx = new Map(every.map((x) => [x.b.idx, x])), rows = list.map((b) => watchRow(b, byIdx.get(b.idx))), rowMap = new Map();
     // ("Your actions", one line per action: actionList().)
     const acts = actionList(byIdx);
-    $("wlList").innerHTML = !list.length ? "" : `${newsBox(rows.filter((r) => isWatched(r.b)))}<div class="wrows" id="wlRows"></div>${acts ? acts.html : actionRecord(here)}`;
+    // "Group by: Deadline · Your side" (the same choice as on Your bills) and Edit, which shows Remove on each row; no
+    // star on the rows (2026-12-05, the owner: every row here is starred). A bill removed stays, greyed, to undo.
+    const gb = WatchRows.groupBy() === "side" ? "side" : "deadline";
+    $("wlList").innerHTML = !list.length ? "" : `${newsBox(rows.filter((r) => isWatched(r.b)))}${WatchRows.groupBar(gb, { states: false, edit: true, editing: W_EDIT })}<div class="wrows" id="wlRows"></div>${acts ? acts.html : actionRecord(here)}`;
     if (!list.length) { $("wlList")._rows = rowMap; return; }
     if (acts) { for (const [id, r] of acts.map) rowMap.set(id, r); $("wlList")._acts = acts.rows; }
     WatchRows.draw($("wlRows"), rows, { tab: "w", oneState: true, stName: stateName,
       isNew: (r) => isWatched(r.b) && hasNews(r.b),
       newText: (r) => { const [d, t] = newActions(r.b)[0]; return `${newsWhat(t, d, r.b)} · ${fmtDate(d)}`; },
       oddsOf: (r) => (r.b.stage >= 5 || BF.foldOf(r.b) ? "" :stepOdds(r.b, roadOf(r.b, false).now)), wroteOf: (r) => fuLine(r.b) || taWrote(r.b),
-      buttons: (r) => watchButton(r.b, false),
+      buttons: (r) => listButton(r.b), groupBy: gb, isOff: (r) => !isWatched(r.b), after: (r) => removeBit(r.b),
       card: (r) => (W_OPEN.has(billKey(r.b)) && r.w ? watchCard(r.w, true) : null),
       onRow: (id, r) => rowMap.set(id, r),
       groupExtra: (g, xs) => (g === "done" || g === "idle" ? "" : multiFor(g, xs.map((r) => r.w).filter((x) => x?.key))) });
@@ -8685,12 +8764,18 @@ function watchCard(x, bodyOnly) {
     const due = WR.dueText(b, dl, fmtDate);
     // Opened below its row, the card has no heading: the side you take goes at its top.
     const e = !SHARED && watchEntry(b);
-    const lb = SHARED ? "" : listButton(b);
-    const top = bodyOnly && (showStance(b, e) || lb) ? `<p class="wside">${showStance(b, e) ? `Your side: ${sideButtons(b, e.stance, `data-stance="${b.idx}"`)}` : ""}${lb ? `<span class="wlists">Lists ${lb}</span>` : ""}</p>` : "";
+    // (The bill's lists are beside its star on the row above, not here: 2026-12-05 mock.)
+    // "Remove from your watchlist" (on Your bills: "Remove from Starred", or for a bill of a list made here, "Remove from
+    // this list"), at the end of the card's top line (2026-12-05, the owner).
+    const rmWords = EMBED?.ownList ? "Remove from this list" : !e ? "" : EMBED ? "Remove from Starred" : "Remove from your watchlist";
+    const rmBtn = bodyOnly && rmWords ? `<button type="button" class="linkish wcardrm" data-cardrm="${b.idx}">${rmWords}</button>` : "";
+    const top = bodyOnly && (showStance(b, e) || rmBtn) ? `<p class="wside">${showStance(b, e) ? `Your side: ${sideButtons(b, e.stance, `data-stance="${b.idx}"`)}` : ""}${rmBtn}</p>` : "";
     const odds = "";  // (the row and the next step carry the step's odds; the old whole-path line said a different number)
     const why = `${!x.key && x.plan?.reason ? `<p class="why">${esc(x.plan.reason)}</p>` : ""}${!x.key ? reintroAsk(b, x.stance) : ""}`;
     const note = !SHARED && myPublished()?.group ? `<details class="noteedit"${pubText().notes[baseNum(b.nums[0])] ? " open" : ""}><summary>Add a note</summary><textarea data-pubnote="${esc(baseNum(b.nums[0]))}" rows="2" maxlength="1000" placeholder="Why this bill matters or what to say about it">${esc(pubText().notes[baseNum(b.nums[0])] || "")}</textarea></details>` : "";
-    const log = SHARED ? "" : logBlock(x, bodyOnly && taList(b, SHARED ? x.stance : watchStance(b) || null) ? repsLine() : "");
+    // (A list's card that isn't the visitor's own still gets "Copy link to share": 2026-12-05, the owner couldn't copy a
+    // bill's link from a list on Your bills.)
+    const log = SHARED ? `<div class="log"><div class="billfoot">${copyLinks(b, true)}</div></div>` : logBlock(x, bodyOnly && taList(b, SHARED ? x.stance : watchStance(b) || null) ? repsLine() : "");
     // Opened below its row (or in a list page's frame), the card is the bill's panel, as on the Bills list: what you can
     // do first (your side, whom to ask, the odds, your actions), then everything else (fillDetail(), "inplace").
     if (bodyOnly) {
@@ -8746,6 +8831,14 @@ function embedListEdit(b, remove) {
   EMBED.code = `${DATA.session}.list${[...SHARED].map(([n, st]) => `.${st === "oppose" ? "-" : ""}${n}`).join("")}`;
   renderWatchView();
 }
+// A bill of a list made in this browser, opened on Your bills ({ownList}): off the list (Your bills shows it greyed, to
+// undo).
+function embedRemoveOwn(b) {
+  if (!window.NamedLists) return;
+  const c = NamedLists.code(STATE.code, DATA.session, b.nums[0]);
+  // (Your bills hears of it from the change to abt:lists: its storage event.)
+  if (NamedLists.edit(EMBED.ownList, c, null)) countUse("your-bills/removed from a list in a card");
+}
 // Inside a list page's frame showing one bill: only its card's body.
 const ONE_CARD = () => !!EMBED && !EMBED.list && !EMBED.mine;
 
@@ -8786,6 +8879,8 @@ function embedShow(code, extra) {
   document.documentElement.classList.toggle("embedlist", !!(e.list || e.mine));
   SHARED_META = extra?.notes && Object.keys(extra.notes).length ? { title: "", group: extra.group || "the list's maker", notes: extra.notes, updated: new Date().toISOString() } : null;
   if (e.list && typeof extra?.own === "string") e.own = extra.own;
+  // (One bill of a list made in this browser, opened on Your bills: its card can take it off the list.)
+  if (e.num && typeof extra?.ownList === "string") e.ownList = extra.ownList;
   // (Opened from an issue's lists, {issue: {id, name, at}}: the part of its "What it does" on that issue comes first.)
   const iss = extra?.issue;
   ISSUE_AT = e.num && iss && typeof iss.name === "string" && /^\d+\|./.test(iss.at || "") ? { num: e.num, name: iss.name.slice(0, 80), at: iss.at } : null;
@@ -8859,12 +8954,12 @@ function redrawWatchButtons(b) {
   if (SHARED && !$("view-watch").hidden) { renderWatchView(); return; }
   for (const el of document.querySelectorAll(`.nums [data-watch="${b.idx}"]`)) {
     const box = el.parentElement;
-    box.querySelectorAll(".watchbtn, .stance, .sides, .nlbtn").forEach((x) => x.remove());
+    box.querySelectorAll(".watchbtn, .stance, .sides, .nlbtn, .rowside").forEach((x) => x.remove());
     box.insertAdjacentHTML("beforeend", watchButton(b, true, true));
   }
   for (const d of document.querySelectorAll(`.bill[data-idx="${b.idx}"]`)) {
     const star = d.parentElement.querySelector(":scope > .rowstar"), space = d.querySelector(":scope > summary .starspace");
-    if (star) star.innerHTML = watchButton(b);
+    if (star) star.innerHTML = rowStar(b);
     if (space) space.innerHTML = starSpace(b);
   }
   for (const d of document.querySelectorAll(`.bill[data-idx="${b.idx}"] .detail`)) {
@@ -9874,6 +9969,29 @@ function wire() {
       embedListEdit(BILLS[+(ls.dataset.lstance ?? ls.dataset.lremove)], ls.dataset.lremove != null); return;
     }
     if (e.target.closest("[data-wseenall]")) { for (const b of BILLS) if (isWatched(b) && hasNews(b)) markSeen(b); renderWatchView(); return; }
+    const gby = e.target.closest("[data-groupby]");
+    if (gby) { WatchRows.setGroupBy(gby.dataset.groupby); countUse(`watchlist/group by ${gby.dataset.groupby}`); renderWatchView(); $("wlList").querySelector(`[data-groupby="${gby.dataset.groupby}"]`)?.focus(); return; }
+    if (e.target.closest("[data-wedit]")) { W_EDIT = !W_EDIT; renderWatchView(); $("wlList").querySelector("[data-wedit]")?.focus(); return; }
+    const rm = e.target.closest("[data-wrm], [data-wrundo]");
+    if (rm) {
+      e.stopPropagation();
+      const b = BILLS[+(rm.dataset.wrm ?? rm.dataset.wrundo)];
+      if (rm.dataset.wrm != null ? isWatched(b) : !isWatched(b)) { toggleWatch(b); W_GONE.add(b.idx); }
+      countUse(rm.dataset.wrm != null ? "watchlist/removed" : "watchlist/undo remove");
+      renderWatchView();
+      // (The focus stays on the row: its Undo, or its Remove again.)
+      $("wlList").querySelector(`[data-wrundo="${b.idx}"], [data-wrm="${b.idx}"]`)?.focus();
+      return;
+    }
+    const crm = e.target.closest("[data-cardrm]");
+    if (crm) {
+      e.stopPropagation();
+      const b = BILLS[+crm.dataset.cardrm];
+      if (EMBED?.ownList) { embedRemoveOwn(b); return; }
+      if (isWatched(b)) { toggleWatch(b); W_GONE.add(b.idx); }
+      renderWatchView();
+      return;
+    }
     // A bill in "New since you last looked": its row opens, and the page goes to it.
     const nw = e.target.closest("[data-wnews]");
     if (nw) {
@@ -9918,9 +10036,12 @@ function wire() {
     if (btn.dataset.wl === "share") { W_SHARE_OPEN = !W_SHARE_OPEN; renderWatchView(); return; }
     if (btn.dataset.wl === "import") {
       countUse("shared-list-added");
+      // (The list's own side comes along only where it states sides: a group's list, or one with a bill opposed;
+      // otherwise "no side yet", as any star. 2026-12-05, the owner.)
+      const sides = !!SHARED_META?.group || [...SHARED.values()].includes("oppose");
       for (const b of BILLS.filter(sharedStance)) {
         const st = sharedStance(b);
-        if (!isWatched(b)) WATCH.set(billKey(b), { seen: b.last || "", stance: st });
+        if (!isWatched(b)) WATCH.set(billKey(b), { seen: b.last || "", stance: sides ? st : null });
       }
       saveWatch(); SHARED = null; SHARED_META = null; clearHash(location.pathname); render();
     } else if (btn.dataset.wl === "carry" || btn.dataset.wl === "nocarry") {

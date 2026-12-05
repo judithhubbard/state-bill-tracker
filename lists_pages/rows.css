@@ -80,9 +80,25 @@
 .wrows .wr-stance { display: inline-block; font: 600 12px/1.5 var(--body); padding: 0 7px; border-radius: 999px; border: 1px solid var(--rule); color: var(--ink-2); }
 .wrows .wr-stance.oppose { border-color: var(--veto-ink); color: var(--veto-ink); }
 .wrows .wr-st { display: inline-block; margin-right: 6px; padding: 0 5px; border-radius: 4px; background: var(--paper); border: 1px solid var(--rule); color: var(--ink-2); font: 700 11.5px/1.5 var(--body); vertical-align: 1px; }
-.wrows .wr-btns { position: absolute; left: 6px; top: 34px; display: flex; align-items: center; gap: 2px; }
+.wrows .wr-btns { position: absolute; left: 6px; top: 34px; display: grid; justify-items: start; }
+/* The star and the list button side by side, always in the same place; the side taken, one coloured word, under them. */
+.wrows .wr-icons { display: flex; align-items: center; gap: 4px; }
+.wrows .wr-btns .wr-stance { border: 0; padding: 0; margin: -2px 0 0 4px; border-radius: 0; font: 600 11.5px/1.4 var(--body); }
+.wrows .wr-btns .wr-stance.support { color: var(--signed-ink, var(--st-5-ink)); }
+.wrows .wr-btns .wr-stance.oppose { color: var(--veto-ink); }
+.wrows .wr-row:has(.wr-btns .wr-stance) .wr-num { padding-bottom: 48px; }
 .wrows .wr-row.wr-yr > .wr-btns, .wrows .wr-row.wr-two > .wr-btns { top: 52px; }
 .wrows .wr-row.wr-yr.wr-two > .wr-btns { top: 69px; }
+/* The star and the list button (named.js) side by side under the number, the same size; 40px to tap on a phone. */
+.wrows .wr-btns .nlbtn { width: 34px; height: 34px; border-radius: 6px; }
+@media (max-width: 640px) {
+  .wrows .wr-num { padding-bottom: 44px; }
+  .wrows .wr-row:has(.wr-btns .wr-stance) .wr-num { padding-bottom: 58px; }
+  .wrows .wr-btns { left: 2px; }
+  .wrows .wr-icons { gap: 0; }
+  .wrows .wr-icons > button, .wrows .wr-icons > .nlbtn { width: 40px; height: 40px; display: inline-grid; place-items: center; padding: 0; }
+  .wrows .wr-btns .wr-stance { margin: -4px 0 0 10px; }
+}
 /* Several of a group's bills that need the same person: one email about all of them (onelist.js's multi()). */
 .wrows .wr-multi { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 10px; font-size: 14px; color: var(--ink); }
 .wrows textarea.draft { width: 100%; font: 13px/1.4 var(--body); }
@@ -107,11 +123,39 @@
 /* What's new, inside its row (2026-11-24): "New" by the number; what happened in bold, the step's odds in grey; what you
    did about it; "Take action" (the row opens its card, with whom to write to). The side down the row's left edge: teal
    support, red oppose, green a law you supported. Above the list, one line: "3 with news since you last looked". */
-.wrows .wr-row.wr-sup::before, .wrows .wr-row.wr-opp::before, .wrows .wr-row.wr-won::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 4px; border-radius: 0 2px 2px 0; background: var(--navy); }
-.wrows .wr-row.wr-opp::before { background: var(--veto-ink); }
-.wrows .wr-row.wr-won::before { background: #1fa652; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .wrows .wr-row.wr-won::before { background: #34d36b; } }
-:root[data-theme="dark"] .wrows .wr-row.wr-won::before { background: #34d36b; }
+.wrows .wr-row { position: relative; }
+/* (The bar is its own element, .wr-bar, so it has a tip, "Support": 4px of colour in a 10px strip, easier to point at.
+   The key above the list, .wr-key, shows the same colours, only those the list has: 2026-12-05.) */
+.wrows .wr-row > .wr-bar { position: absolute; left: 0; top: 10px; bottom: 10px; width: 10px; z-index: 1; border-left: 4px solid var(--navy); border-radius: 0 2px 2px 0; }
+.wrows .wr-row.wr-opp > .wr-bar, .wrows .wr-k.wr-opp::before { border-color: var(--veto-ink); }
+.wrows .wr-row.wr-won > .wr-bar, .wrows .wr-k.wr-won::before { border-color: #1fa652; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .wrows .wr-row.wr-won > .wr-bar, :root:not([data-theme="light"]) .wrows .wr-k.wr-won::before { border-color: #34d36b; } }
+:root[data-theme="dark"] .wrows .wr-row.wr-won > .wr-bar, :root[data-theme="dark"] .wrows .wr-k.wr-won::before { border-color: #34d36b; }
+.wrows .wr-key { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px 14px; margin: 0 0 6px; font-size: 12.5px; color: var(--ink-2); }
+.wrows .wr-k::before { content: ""; display: inline-block; width: 0; height: 11px; margin-right: 5px; vertical-align: -1px; border-left: 4px solid var(--navy); border-radius: 0 2px 2px 0; }
+/* A bill taken off the list this visit (Edit's Remove, or the card's): greyed, "Removed · Undo" under its number. Edit
+   shows Remove on each row (.wr-rmbtn). */
+.wrows .wr-row.wr-off > .wr-btn { opacity: .5; }
+.wrows .wr-row.wr-off > .wr-bar { opacity: .4; }
+.wrows .wr-btns .wr-rm { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 4px; max-width: 86px; margin-top: 2px; font-size: 12.5px; line-height: 1.35; color: var(--ink-2); }
+.wrows .wr-btns .wr-rm .linkish { font-size: 12.5px; }
+.wrows .wr-btns .wr-rmbtn { appearance: none; margin-top: 4px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); font: 600 12.5px/1.4 var(--body); border-radius: 5px; padding: 2px 10px; min-height: 30px; cursor: pointer; }
+.wrows .wr-btns .wr-rmbtn:hover { color: var(--veto-ink); border-color: var(--veto-ink); }
+.wrows .wr-row:has(.wr-btns .wr-rmbtn, .wr-btns .wr-rm) .wr-num { padding-bottom: 72px; }
+.wrows .wr-row:has(.wr-btns .wr-stance):has(.wr-btns .wr-rmbtn, .wr-btns .wr-rm) .wr-num { padding-bottom: 92px; }
+@media (max-width: 640px) {
+  .wrows .wr-btns .wr-rmbtn { min-height: 40px; padding: 2px 12px; }
+  .wrows .wr-row:has(.wr-btns .wr-rmbtn, .wr-btns .wr-rm) .wr-num { padding-bottom: 92px; }
+  .wrows .wr-row:has(.wr-btns .wr-stance):has(.wr-btns .wr-rmbtn, .wr-btns .wr-rm) .wr-num { padding-bottom: 110px; }
+}
+/* "Group by: Deadline · State · Your side", and Edit, above the list (WatchRows.groupBar()). */
+.wr-bar-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; margin: 0 0 10px; font-size: 14px; color: var(--ink-2); }
+.wr-bar-top .wr-gby .linkish { font-size: 14px; color: var(--navy); }
+.wr-bar-top .wr-gby .linkish[aria-pressed="true"] { color: var(--ink); font-weight: 700; text-decoration: none; cursor: default; }
+.wr-bar-top .wr-dot { margin: 0 6px; }
+.wr-bar-top .wr-edit { margin-left: auto; font: 600 13.5px/1.3 var(--body); color: var(--navy); background: var(--sheet); border: 1px solid var(--navy); border-radius: 8px; padding: 4px 14px; cursor: pointer; }
+.wr-bar-top .wr-edit[aria-pressed="true"] { background: var(--navy); color: var(--sheet); border-color: var(--navy); }
+@media (max-width: 640px) { .wr-bar-top .wr-gby .linkish { padding: 8px 0; } .wr-bar-top .wr-edit { min-height: 40px; } }
 .wrows .wr-newmark { display: table; margin-top: 4px; font: 700 11.5px/1.5 var(--body); color: #fff; background: var(--new-ink); border-radius: 9px; padding: 0 7px; }
 .wrows .wr-news, .wrows .wr-wrote { grid-column: 2; }
 .wrows .wr-news { display: grid; gap: 1px; margin-top: 2px; }
@@ -120,9 +164,20 @@
 .wrows .wr-wrote { font-size: 13.5px; font-weight: 600; color: var(--st-5-ink); }
 .wnews-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 14px; margin: 0 0 10px; font-size: 14.5px; color: var(--ink-2); }
 .wnews-line .linkish { font-size: 14px; }
+/* (The count folds open to one line per bill with news: 2026-12-05.) */
+.wnews-line .wnews-d { flex: 1 1 240px; min-width: 0; }
+.wnews-line .wnews-d > summary { cursor: pointer; color: var(--new-ink); font-weight: 600; list-style: none; }
+.wnews-line .wnews-d > summary::-webkit-details-marker { display: none; }
+.wnews-line .wnews-d > summary::after { content: " ▸"; }
+.wnews-line .wnews-d[open] > summary::after { content: " ▾"; }
+.wnews-line .wnews-list { list-style: none; margin: 6px 0 2px; padding: 4px 0; background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; }
+.wnews-line .wnews-it { display: block; width: 100%; margin: 0; padding: 6px 12px; border: 0; background: none; text-align: left; font: inherit; font-size: 14px; line-height: 1.4; color: var(--ink); cursor: pointer; overflow-wrap: anywhere; }
+.wnews-line .wnews-it b { margin-right: 4px; color: var(--navy); white-space: nowrap; }
+.wnews-line .wnews-it:hover { background: var(--paper); }
+.wnews-line .wnews-it:focus-visible { outline: 3px solid var(--hover); outline-offset: -3px; }
+.wnews-line .wnews-it.read { color: var(--ink-2); }
 
-/* The side shows as the row's left stripe (wr-opp, wr-sup, wr-won): no tag beside it as well. */
-.wrows .wr-row.wr-opp .wr-stance, .wrows .wr-row.wr-sup .wr-stance, .wrows .wr-row.wr-won .wr-stance { display: none; }
+/* (The side also shows as the row's left stripe, wr-opp, wr-sup, wr-won; its word is under the star, 2026-12-05.) */
 
 /* Your actions (watchrows.js's actionsHtml(), the owner, 2026-12-03): one line per action logged, newest
    first, each opening its bill in place; a count and "Copy as text" above. A follow-up in a watchlist row (.wr-fu: "You

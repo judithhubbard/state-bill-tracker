@@ -1,5 +1,6 @@
-// Named lists from any bill row (public site only): a small list button beside a bill's star opens a menu of the lists
-// made in this browser with the list editor (/lists/edit/), checked where the bill is on them, and "New list…". Shared by
+// Named lists from any bill row (public site only): a small list button beside every bill's star, for everyone, opens a
+// menu of the lists made in this browser, checked where the bill is on them, and "New list…", which asks for a name and
+// makes the list with the bill on it, right there (the list editor, /lists/edit/, does the rest). Shared by
 // the states' pages (build_data.py puts it in each public page), the front page and the list editor (build_site.sh), so
 // the list format and the saving rules live in one place. One global name, NamedLists.
 // The lists are common.js's NAMED: localStorage "abt:lists" = {slug: {slug, editKey, title, group, intro, notes, bills
@@ -25,11 +26,25 @@ window.NamedLists = (() => {
   // A bill's code: state, session, number without its version letter.
   const code = (st, session, num) => `${st}:${session}:${String(num).replace(/(\d)[A-Z]$/, "$1")}`;
   const bare = (c) => c.replace(/^-/, "");
-  // The lists this browser can change, newest first.
-  const lists = () => Object.values(read()).filter((l) => l && l.slug && l.editKey && Array.isArray(l.bills))
-    .sort((a, b) => String(b.updated || "").localeCompare(String(a.updated || "")));
+  // The order the person gave their lists (made here or followed) by dragging them on Your bills: localStorage
+  // "abt:yourbills:order" = [slug, ...]. Everywhere lists are named (Your bills' column, this menu, a state's "Your lists
+  // with ... bills" line) they come in this order; a list not placed yet comes after, in the order given.
+  const ORDER = "abt:yourbills:order";
+  function order() { try { const a = JSON.parse(localStorage.getItem(ORDER) || "[]"); return Array.isArray(a) ? a.filter((x) => typeof x === "string") : []; } catch (e) { return []; } }
+  function setOrder(slugs) { try { localStorage.setItem(ORDER, JSON.stringify(slugs)); } catch (e) {} }
+  function ordered(slugs) {
+    const at = new Map(order().map((s, i) => [s, i])), pos = (s, i) => (at.has(s) ? at.get(s) : 1e6 + i);
+    return slugs.map((s, i) => [s, pos(s, i)]).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
+  }
+  // The lists this browser can change, in the person's order (newest change first among those not placed yet).
+  const lists = () => {
+    const all = Object.values(read()).filter((l) => l && l.slug && l.editKey && Array.isArray(l.bills))
+      .sort((a, b) => String(b.updated || "").localeCompare(String(a.updated || "")));
+    const by = new Map(all.map((l) => [l.slug, l]));
+    return ordered(all.map((l) => l.slug)).map((s) => by.get(s));
+  };
   const onLists = (c) => lists().filter((l) => l.bills.some((x) => bare(x) === c));
-  const ready = () => !!API && lists().length > 0;
+  const ready = () => !!API;
 
   // ---- Saving ----
   const TIMERS = {};
@@ -95,16 +110,30 @@ window.NamedLists = (() => {
     return true;
   }
 
+  // A bill put back on a list where it was (Undo after Remove, on Your bills): c with "-" in front to oppose, at index i.
+  function insert(slug, c, i) {
+    const all = read(), l = all[slug];
+    if (!l || l.bills.some((x) => bare(x) === bare(c)) || l.bills.length >= MAX) return false;
+    l.bills.splice(Math.max(0, Math.min(i, l.bills.length)), 0, c);
+    l.updated = new Date().toISOString();
+    write(all);
+    schedule(slug);
+    refresh(bare(c));
+    return true;
+  }
+
   // ---- The button and its menu ----
-  const ICON = '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><rect class="nlbg" x="2" y="2.5" width="16" height="15" rx="3"/>'
+  const ICON = '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><rect class="nlbg" x="2" y="2.5" width="16" height="15" rx="3"/>'
     + '<path class="nlln" d="M6 7h8M6 10h8M6 13h5"/></svg>';
-  function label(c, name, n) { return n ? `${name}: on ${n === 1 ? "one of your lists" : `${n} of your lists`}` : `Add ${name} to a list`; }
+  // The button's tip and spoken name: "Add to a list", "On one of your lists", "On 2 of your lists".
+  const tip = (n) => (n ? `On ${n === 1 ? "one" : n} of your lists` : "Add to a list");
+  function label(c, name, n) { return `${tip(n)}: ${name}`; }
   // name: the bill as people read it ("NJ A 1234"), for the button's spoken name.
   function button(c, name) {
     if (!ready() || !CROSS.test(c)) return "";
     const n = onLists(c).length;
     return `<button type="button" class="nlbtn${n ? " on" : ""}" data-nl="${esc(c)}" data-nlname="${esc(name)}" aria-haspopup="true" aria-expanded="false"`
-      + ` aria-label="${esc(label(c, name, n))}" title="${n ? "On your lists" : "Add to a list"}">${ICON}</button>`;
+      + ` aria-label="${esc(label(c, name, n))}" title="${tip(n)}">${ICON}</button>`;
   }
   // Every button for a bill (or every bill) shown again with what the lists hold now.
   function refresh(c) {
@@ -112,7 +141,7 @@ window.NamedLists = (() => {
       const n = onLists(b.dataset.nl).length;
       b.classList.toggle("on", n > 0);
       b.setAttribute("aria-label", label(b.dataset.nl, b.dataset.nlname, n));
-      b.title = n ? "On your lists" : "Add to a list";
+      b.title = tip(n);
     }
   }
   let MENU = null, FROM = null;
@@ -125,14 +154,47 @@ window.NamedLists = (() => {
   function items() { return [...MENU.querySelectorAll('[role^="menuitem"]')]; }
   function draw(c) {
     const ls = lists();
-    MENU.innerHTML = `<p class="nlhead">Your lists</p>` + ls.map((l) => {
+    MENU.innerHTML = (ls.length ? `<p class="nlhead">Your lists</p>` : "") + ls.map((l) => {
       const on = l.bills.some((x) => bare(x) === c);
       return `<button type="button" role="menuitemcheckbox" aria-checked="${on}" data-nlslug="${esc(l.slug)}" tabindex="-1"><span class="nlck" aria-hidden="true">${on ? "✓" : ""}</span><span class="nlt">${esc((l.title || "").trim() || "Untitled list")}</span><span class="nln">${l.bills.length}</span></button>`;
-    }).join("") + `<a role="menuitem" tabindex="-1" href="/lists/edit/#new&amp;add=${encodeURIComponent(c)}">New list…</a>`;
+    }).join("") + `<button type="button" role="menuitem" tabindex="-1" class="nlnew${ls.length ? "" : " first"}" data-nlnew>New list…</button>`;
+  }
+  // "New list…": a name, then the list is made with the bill on it (as the editor makes one: POST /lists).
+  function ask() {
+    const it = MENU.querySelector("[data-nlnew]");
+    if (!it) return;
+    const f = document.createElement("form");
+    f.className = "nlform" + (it.classList.contains("first") ? " first" : "");
+    f.innerHTML = `<input type="text" maxlength="100" placeholder="Name the list" aria-label="New list's name" autocomplete="off"><button type="submit">Make</button><p class="nlmsg" role="status"></p>`;
+    it.replaceWith(f);
+    f.querySelector("input").focus();
+    place();
+  }
+  async function make(f) {
+    const title = f.querySelector("input").value.trim().replace(/\s+/g, " "), c = FROM?.dataset.nl, msg = f.querySelector(".nlmsg");
+    if (!title) return void f.querySelector("input").focus();
+    if (!c || f.dataset.busy) return;
+    f.dataset.busy = "1"; msg.textContent = "Making the list…";
+    const l = { title, group: "", intro: "", notes: {}, bills: [c] }, p = payload(l);
+    try {
+      const r = await fetch(`${API}/lists`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(p) });
+      const body = await r.json().catch(() => ({}));
+      if (!r.ok || !body.slug) throw new Error(body.error || "The list couldn't be made. Try again in a moment.");
+      const all = read(), now = new Date().toISOString();
+      all[body.slug] = { ...l, slug: body.slug, editKey: body.editKey, group: body.group || "", saved: sig(p), savedAt: Date.now(), updated: now };
+      write(all);
+      try { window.countUse?.("lists/new list from a bill row"); } catch (e) {}
+      refresh(c);
+      if (MENU && FROM?.dataset.nl === c) { draw(c); place(); MENU.querySelector(`[data-nlslug="${CSS.escape(body.slug)}"]`)?.focus(); }
+    } catch (e) {
+      delete f.dataset.busy;
+      msg.textContent = e.message || "The list couldn't be made.";
+    }
   }
   function place() {
     const r = FROM.getBoundingClientRect(), w = MENU.offsetWidth, h = MENU.offsetHeight, vw = document.documentElement.clientWidth;
-    let x = Math.min(Math.max(8, r.right - w), vw - w - 8), y = r.bottom + 4;
+    // (Under the button, opening toward the middle of the page: rightward from a row's left edge, leftward from its right.)
+    let x = Math.min(Math.max(8, r.left + r.width / 2 < vw / 2 ? r.left : r.right - w), vw - w - 8), y = r.bottom + 4;
     if (y + h > innerHeight - 8 && r.top - h - 4 > 8) y = r.top - h - 4;
     MENU.style.left = `${Math.max(8, x)}px`; MENU.style.top = `${Math.max(8, y)}px`;
   }
@@ -151,6 +213,7 @@ window.NamedLists = (() => {
     const btn = e.target.closest?.(".nlbtn[data-nl]");
     if (btn) { e.preventDefault(); e.stopPropagation(); return MENU && FROM === btn ? close(true) : open(btn); }
     if (!MENU) return;
+    if (e.target.closest?.("[data-nlnew]") && MENU.contains(e.target)) { e.preventDefault(); return ask(); }
     const it = e.target.closest?.("[data-nlslug]");
     if (it && MENU.contains(it)) {
       const c = FROM.dataset.nl;
@@ -169,6 +232,7 @@ window.NamedLists = (() => {
     if (!MENU) return;
     const all = items(), i = all.indexOf(document.activeElement);
     if (e.key === "Escape") { e.preventDefault(); close(true); }
+    else if (e.target.closest?.(".nlform")) { if (e.key === "ArrowUp" && e.target.tagName === "INPUT") { e.preventDefault(); all[all.length - 1]?.focus(); } }
     else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); all[(i + (e.key === "ArrowDown" ? 1 : all.length - 1)) % all.length]?.focus(); }
     else if (e.key === "Home" || e.key === "End") { e.preventDefault(); all[e.key === "Home" ? 0 : all.length - 1]?.focus(); }
     else if (e.key === "Tab") close(false);
@@ -178,17 +242,23 @@ window.NamedLists = (() => {
 .nlbtn svg .nlbg { fill: none; stroke: currentColor; stroke-width: 1.6; }
 .nlbtn svg .nlln { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
 .nlbtn.on { color: var(--navy); }
-.nlbtn.on svg .nlbg { fill: currentColor; }
-.nlbtn.on svg .nlln { stroke: var(--sheet); }
+/* (On a list: a teal outline with a light teal fill, quieter than the gold star.) */
+.nlbtn.on svg .nlbg { fill: color-mix(in srgb, currentColor 22%, transparent); }
 .nlbtn:hover { color: var(--navy); background: var(--paper); }
 .nlbtn:focus-visible { outline: 3px solid var(--hover, var(--focus, #3a6fd8)); outline-offset: 0; }
 .nlmenu { position: fixed; z-index: 50; min-width: 200px; max-width: min(320px, calc(100vw - 16px)); max-height: min(360px, calc(100vh - 16px)); overflow-y: auto;
   background: var(--sheet); color: var(--ink); border: 1px solid var(--rule); border-radius: 8px; box-shadow: 0 6px 24px rgba(20, 33, 61, .18); padding: 4px 0; font: 14px/1.35 var(--body); }
 .nlmenu .nlhead { margin: 0; padding: 6px 12px 4px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
-.nlmenu > button, .nlmenu > a { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 8px; align-items: baseline; width: 100%; padding: 7px 12px;
+.nlmenu > button { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 8px; align-items: baseline; width: 100%; padding: 7px 12px;
   border: 0; background: none; color: var(--ink); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
-.nlmenu > a { display: block; padding-left: 36px; color: var(--navy); font-weight: 600; border-top: 1px solid var(--rule); margin-top: 4px; }
-.nlmenu > button:hover, .nlmenu > a:hover, .nlmenu > button:focus-visible, .nlmenu > a:focus-visible { background: var(--paper); outline: none; }
+.nlmenu > .nlnew, .nlmenu > .nlform { display: block; padding-left: 36px; color: var(--navy); font-weight: 600; border-top: 1px solid var(--rule); margin-top: 4px; }
+.nlmenu > .nlnew.first, .nlmenu > .nlform.first { border-top: 0; margin-top: 0; }
+.nlmenu > button:hover, .nlmenu > button:focus-visible { background: var(--paper); outline: none; }
+.nlmenu .nlform { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; }
+.nlmenu .nlform input { flex: 1 1 140px; min-width: 0; font: 14px var(--body); color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 5px; padding: 6px 8px; }
+.nlmenu .nlform button { font: 600 14px var(--body); color: var(--sheet); background: var(--navy); border: 0; border-radius: 5px; padding: 6px 12px; cursor: pointer; }
+.nlmenu .nlform .nlmsg { flex-basis: 100%; margin: 0; font: 400 12.5px/1.35 var(--body); color: var(--ink-2); }
+.nlmenu .nlform .nlmsg:empty { display: none; }
 .nlmenu .nlck { color: var(--navy); font-weight: 700; }
 .nlmenu .nlt { overflow-wrap: anywhere; }
 .nlmenu .nln { color: var(--ink-2); font-size: 12.5px; font-variant-numeric: tabular-nums; }`;
@@ -206,11 +276,12 @@ window.NamedLists = (() => {
     document.head.appendChild(st);
     document.addEventListener("click", onClick, true);
     document.addEventListener("keydown", onKey);
+    document.addEventListener("submit", (e) => { const f = e.target.closest?.(".nlform"); if (f && MENU?.contains(f)) { e.preventDefault(); make(f); } }, true);
     addEventListener("resize", () => close(false));
     addEventListener("scroll", (e) => { if (MENU && !MENU.contains(e.target)) close(false); }, true);
     addEventListener("pagehide", flush);
     // Another tab changed the lists.
     addEventListener("storage", (e) => { if (e.key === KEY) refresh(); });
   }
-  return { setApi, wire, ready, button, refresh, code, payload, sig, read, write, lists, edit };
+  return { setApi, wire, ready, button, refresh, code, payload, sig, read, write, lists, edit, insert, ORDER, order, setOrder, ordered };
 })();
