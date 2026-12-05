@@ -498,8 +498,12 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
     (Majority Leaders Carbone and Kavanagh, Minority Leaders De Los Santos and Sundareshan, Majority Whips
     Willoughby and Carroll, Minority Whips Travers, Crews and Gabaldón) and the chairs and vice-chairs (House Education
     Gress and Peña, House Ways & Means Olson and Kupper, Senate Appropriations Farnsworth and Kavanagh; only three
-    committees read in the local test). LOOK: the service shows Stephanie Stahl Hamilton's seat (House 21) vacant
-    since 2026-11-28 (Open States still lists her; the site shows her until the profile's VACANT says otherwise). The
+    committees read in the local test). The service shows Stephanie Stahl Hamilton's seat (House 21) vacant
+    since 2026-11-28 while Open States still lists her: confirmed 2026-12-05 on azleg.gov's House member roster
+    (/memberroster/?body=H, one request after robots.txt's 120 seconds: "Resigned on 11/28/26 with no reason given"),
+    so the profile's VACANT has "H:21b" from that day. She had lost the 2026 Democratic primary to Miranda Lopez, who takes the
+    seat on 2027-01-11; no successor appointed by then (Pima County's Board of Supervisors would pick a Democrat from
+    three the district's party names; none reported in the news on 2026-12-05). The
     service lists 93 members: the 90 seated and three who left during the 57th Legislature (Eva Burch 2025-03-14,
     Joseph Chaplik 2026-03-02, David Marshall 2026-04-17), each with a Vacant date. Names differ from Open States' for
     seven (Alexander/Alex Kolodin, Christopher/Chris Mathis, "Denise “Mitzi” Epstein", Timothy "Tim" Dunn...): matched
