@@ -730,6 +730,8 @@ async function drawFollow(slug) {
   if (t) { t.label = l.title || "A shared list"; t.maker = l.group || ""; t.count = bills.length; drawStrip(); }
   const meta = (missing) => [l.group ? `<span class="grp">${esc(l.group)}</span>` : "", `<span>${billsText(bills.length)}</span>`,
     l.updated ? `<span>updated ${fmtDay(l.updated.slice(0, 10))}</span>` : "", `<button type="button" class="linkish" data-unfollow="${esc(slug)}">Unfollow</button>`,
+    // (A list followed can be passed on too: the same Share menu as one's own, 2026-12-05, the owner.)
+    sharePop(slug, l.title || "A shared list"),
     bills.length ? `<button type="button" class="linkish" data-addall="${esc(slug)}"${missing ? "" : " disabled"}>${missing ? "Add all to my watchlist" : "All on your watchlist"}</button>` : "",
     `<span class="lmsg muted" data-msg="${esc(slug)}"></span>`].filter(Boolean).join("");
   const missing = () => bills.filter((x) => !(`${x.session}:${x.num}` in readWatch(x.st))).length;
