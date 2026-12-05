@@ -951,10 +951,9 @@ $("listConnect").addEventListener("click", async () => {
     // (A list followed here and now claimed with its key: it becomes one's own list, not stars; 2026-12-05, the owner's
     // "New York AI bills" stayed a followed list after its key went into Starred.)
     if (readNamed()[slug] || readFollows()[slug]) return await connectNamed(slug, key, w);
-    PENDING = { slug, key, w };
-    msg.textContent = `“${w.title || "Untitled list"}”, ${w.bills.length} bill${w.bills.length === 1 ? "" : "s"}:`;
-    msg.classList.remove("err");
-    $("listWhich").hidden = false;
+    // (No "Add to Starred or keep as its own list?" step: a list's key brings the list, as its own tab; "Add all to my
+    // watchlist" is on it for anyone who wants its bills starred. 2026-12-05, the owner: the choice was confusing.)
+    return await connectNamed(slug, key, w);
   } catch (err) { msg.classList.add("err"); msg.textContent = err.message; }
 });
 async function connectNamed(slug, key, w) {
