@@ -112,32 +112,39 @@ Each item says what's left, who it waits on, and when to look again. Detail live
    checks: hearing videos not in the expected form (one state, 2023-26: SB330, SB21, SB151 … "JBC" committee names),
    25 bills with dates in the future (2025: HB6493…), 51 video records on resolution numbers (HCR3001…): find the states
    and fix.
-0. **Issue pages, from the owner's walk-through of /issues/earthquakes/ (2026-12-04).** Branches in progress (each
-   agent reports before merging; mocks go to the owner first): worktree-agent-a0b76fb3bf9a69348 (issue page layout),
-   worktree-agent-a1bc166aaf86ae28e (followed issues in Your bills), worktree-agent-af4bc6e36eca9acb5 (all-caps titles).
-   If a branch stalls, the items it covers:
-   - Remove the ⓘ beside "Sponsor's party" (put its text on "Sponsors" in the party legend as a dotted word) and drop
-     its exception from test/no_info_icons.py.
-   - Bills open in place on issue pages, never leaving the site; older (2015-22) bills open a short panel from the
-     light record with the legislature's link inside.
-   - The bill list is easy to miss under the map: new layout (owner picks from mocks), a slim sticky bar with the
-     issue's name, and ONE control bar (year, the issue's topics, outcome, party, state) that drives map and list.
-   - Each row: fixed columns on the right (party badge slot, stage bar, status, date) so they line up.
-   - Vague titles ("State government.", "Housing."): a first line from the official summary and the matched passage,
-     "Part of a larger bill" for omnibus ones; maybe the chapter/act number on laws.
-   - Summary line says "In 2015–2027" (prefiled bills): say "since 2015".
-   - Older companion bills (WA SB 5088 / HB 1182 of 2019) show as two rows: pair them where the light records allow.
-   - Your bills → Issues: "See all 27 bills" opens All years (more bills); make count and link agree, and list a
-     followed issue's bills on Your bills, opening in place.
-   - All-caps titles (IL, AR, SC) in sentence case site-wide, names kept.
-   - A row's latest-action line can be a long procedural note (Congress HR 1849: "ASSUMING FIRST SPONSORSHIP - Mr.
-     Murphy asked unanimous consent…"): prefer the last meaningful action or cut it short (seen on Your bills' issue
-     list, 2026-12-04).
-   - Your bills → Issues list: each bill also shows the "why it's here" line (the matched passage, "Part of a larger
-     bill") once the issue pages have it (the owner, 2026-12-04: yes); sort choice Latest action / Furthest along /
-     By state (worktree-agent-a1bc166aaf86ae28e).
-   - test/issues/light_recall.py --write for the new issues (earthquakes, volcanoes, landslides, ccs, oilgas and the
-     eight tax issues fall back to the site-wide estimate until then).
+0. **In progress or waiting on the owner (2026-12-05 evening).**
+   - Watchlist / Your bills (branch worktree-agent-af7a9be7f7ef04c8c; owner approved going live once "starring never
+     picks a side" is in): list icon beside the star on every row; no Support/Oppose buttons on rows (bar + word kept,
+     the owner: the stripe alone was confusing); "N with news" expandable; colour key; no stars on own lists, Edit →
+     Remove · Undo; "Group by: Deadline · State · Your side"; one "new" per bill across lists (abt:billseen).
+   - "Passed both houses in different versions" (branch worktree-agent-a2b51bff14fee9cea, Congress first): how
+     different (small / substantial / rewrote it), "What the Senate changed" (added/dropped parts; H.R. 2317 of the
+     119th is the test), asks that fit, and the road picture showing which house acts next. Then states (texts in
+     NY/CA/TX/WA/NJ; "substitute"/"strike everything" labels elsewhere).
+   - Done 2026-12-04/05 (live or publishing): issue pages (This session / Laws passed / All years, one control bar,
+     mini-map at top right with hover counts, short topic names, bills open in place, older bills' short panel, plain
+     first lines, "One part of a larger bill"), Earthquakes/Volcanoes/Landslides/CCS/oil and gas/8 tax issues/Income
+     tax rates, Natural hazards group, the /issues/ index tiles, all-caps titles, followed issues listed on Your bills,
+     long summaries as parts with the issue's part first, list link previews (/list/<slug>), bill pages' cache tied to
+     the page script, frames' GoatCounter events relayed, sponsor/co-sponsor wording, nearest district office, call
+     script, out-of-session bills (no committee asks; sponsors reintroduce, own legislators co-sponsor), Congress
+     "ordered reported" stage fix, Your bills sidebar with drag order, "Have a list's key?" in the sidebar, pasting a
+     key brings the list (no Starred choice), Share on followed lists, Copy link on list cards, front page Follow line,
+     Shelley Mayer as NY Senate leader from 2027-01-06.
+   - Left from the issue-page walk-through: older companion bills (WA SB 5088 / HB 1182 of 2019) as one row (light
+     records lack companions: a WA light redo reading the API's Companions); a long procedural latest-action line
+     (Congress HR 1849 "ASSUMING FIRST SPONSORSHIP…"): show the last meaningful action; the "why it's here" line on Your
+     bills' issue lists; test/issues/light_recall.py --write for the new issues; chapter/act numbers on laws in issue
+     rows (cheap, the data has them).
+   - Small bugs seen 2026-12-05: a list row for a bill not in the session's data ("Not in 2025–26's data · Open")
+     needs a plain message and no dead link; A9349B's row says "Replaced by the other house's version, A9349B" (names
+     itself); the site's AI issue misses AI-adjacent bills whose summaries don't say "AI" (surveillance pricing A9349,
+     stealth crawlers S9934 — consider words like "algorithm", "automated", "crawler", "surveillance pricing"); a
+     bill's folded History counts only one twin's steps (S10685: "1 step").
+   - About 2026-12-10: Google Search Console — Sitemaps "Last read" still blank? (sitemap valid, live test OK); the
+     Pages report's indexed count. If still blank, check Cloudflare's bot settings for Google's sitemap fetcher.
+   - Traffic: the owner posts on Bluesky/LinkedIn (NY AI list /list/muaby8j34g, issues/ai); GoatCounter now counts
+     drafts opened inside frames (from 2026-12-05) — read act/write, act/copied, act/sent after a week.
 1. **Congress: the Senate Democrats' leader.** Done 2026-12-02 (Schumer from 2027-01-03, LEADERS_NEXT).
 2. **Legislators now sitting:** checked live 2026-12-03 morning: ND (80-14 / 41-6), DE, IN, SC, FL, NV, PA, ID, HI, ME,
    TN (69-30 / 27-6), OK House all right. Alabama wasn't (its job stopped at fetch.py's refusal under bash -e: fixed
