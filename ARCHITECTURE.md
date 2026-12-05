@@ -226,7 +226,7 @@ opened (`later()`, `STALE`, `showView()`).
 - **The opened panel:** `fillDetail()`, indented under the title with a rule down its left, in this order: "What you can
   do" (`nextSteps()` / `planFor()` / `contactBook()` / `holdUp()`, `oddsLine()`; `draftFor()` writes the email), "What
   it does" (the summary, `whatItDoes()`/`loadBillText()`), "History" (`historyBlock()`: the main steps with each passing
-  floor vote's tally on its line, other votes on their own, committee reports' signatures (`reportLine()`), the governor's due date last), "Who sponsors it"
+  floor vote's tally on its line, other votes on their own, committee reports' signatures (`reportLine()`); only what happened: the governor's due date is in the Next block's head), "Who sponsors it"
   (`sponsorsBlock()`, `panelTags()`), `chapterAmendment()`, `signingMemo()`, `vetoMemo()`, `twinLine()`, `lineage()`,
   `similarBlock()`, `verBlock()` (each version's "Every action"), then the official links (`STATE.textLinks()`) and "Copy
   link to this bill". `vetoMemo()` shows a record's `vetoMemo` (build_data.py's `veto_note()`); a message read from a

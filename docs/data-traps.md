@@ -572,3 +572,9 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   Item) and drops deletions; data_check fails on an address twice in a bill or under two bills, a document whose latest
   row is a deletion or that isn't in the log, an undated note or an address off /legtext/. The notes also vary ("2/24/2026"
   with one digit, a few with no date): padded, or given the day posted.
+- **A scheduled date in History (New York, 2026-12-05).** History's last line, for a bill on the governor's desk, was
+  the estimated due date (`STATE.dueLabel`, in gold), and the fold counted it as a step: A563A, sent Dec 4, read "9 steps,
+  last Dec 16, 2026" on Dec 5, as did all 123 New York bills on the desk (and every current desk bill in states with a
+  `govDeadline`). History now holds only what happened; the due date is in the Next block's head ("the governor decides ·
+  by about Dec 16", its estimate a dotted word: `dueTip()`). test/wording_check.js (via data_check) fails when
+  historyBlock() reads `b.due` or `dueLabel`, and when a record has a step, key date or vote dated after today.
