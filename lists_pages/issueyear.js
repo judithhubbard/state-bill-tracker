@@ -56,11 +56,12 @@ const IY = (() => {
       delete li.dataset.out;
       li.dataset.l = passed ? "1" : "0";
       has[li.dataset.st] = 1;
-      // (A law from another year says which: "Became law in 2026".)
-      const s = li.querySelector(".stg");
-      if (s && li.dataset.stage === "5" && law) {
-        const base = s.textContent.replace(new RegExp(` in ${law}$`), "");
-        s.textContent = passed ? base : `${base} in ${law}`;
+      // (A law from another year says which: "Became law in 2026", unless its chapter number after it says the year,
+      // "Became law · Chapter 412, 2026": only the status words (.sw beside a number) change.)
+      const s = li.querySelector(".stg"), t = s && (s.querySelector(".sw") || s), chn = s?.querySelector(".chn");
+      if (t && li.dataset.stage === "5" && law && !(chn && chn.textContent.includes(String(law)))) {
+        const base = t.textContent.replace(new RegExp(` in ${law}$`), "");
+        t.textContent = passed ? base : `${base} in ${law}`;
       }
     }
     // The map: a state with no bills that year whose legislature didn't meet, or has no data here, or (next year) hasn't

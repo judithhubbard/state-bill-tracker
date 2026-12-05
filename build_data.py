@@ -2403,7 +2403,14 @@ def issue_inputs(session, recs, texts, party_of=None, long=False):
                      r.get("sections") or []] + ([True] if long else []))
     # (Each bill's first day, its introduction or prefiling: the issue feeds' order and dates, issues_site.py's feeds().)
     first = {row[0]: (recs[row[0]]["first"] or "")[:10] for row in rows}
-    return {"total": total, "active": active, "rows": rows, "first": first}
+    # (Each law's chapter or act number as the record has it: "412", "2023-16", "176 of 2023", "715 and 716" (Virginia's
+    # identical House and Senate bills). The issue pages' rows say "Became law · Chapter 412, 2025": issues_site.py's law_no().)
+    chapter = {}
+    for row in rows:
+        r = recs[row[0]]
+        if row[5] == 5 and r.get("chapter"):
+            chapter[row[0]] = f'{r["chapter"]} and {r["chapter2"]}' if r.get("chapter2") else str(r["chapter"])
+    return {"total": total, "active": active, "rows": rows, "first": first, "chapter": chapter}
 
 
 def issue_matches(session, inputs):
@@ -2517,10 +2524,15 @@ def write_issues(session, inputs, page, current, labels=None, light=None):
     # has none: the feeds then use the last action's day.)
     first = inputs.get("first") or {}
     firsts = {b[2]: first[i] for b, i in zip(bills, idx) if first.get(i)} if not extra_ and (page == "./" or session > current) else {}
+    # ({number: its chapter or act number}, the laws': issue_inputs()'s "chapter"; none from a data bundle kept from before
+    # 2026-12-05.)
+    chapter = inputs.get("chapter") or {}
+    chs = {b[2]: chapter[i] for b, i in zip(bills, idx) if b[4] == 5 and chapter.get(i)}
     out = {"state": STATE, "name": P.STATE_NAME, "session": session, "years": getattr(P, "YEARS", 2),
            "upcoming": session > current,
            "label": P.session_label(session), "page": page, "total": inputs["total"], "active": inputs["active"], "bills": bills,
            **({"light": True, "titles": extra_["titles"]} if extra_ else {}), **({"first": firsts} if firsts else {}),
+           **({"ch": chs} if chs else {}),
            # ({number: {issue: "offset|words"}}: where in a long "What it does" in parts the bill matched, issues.anchor().)
            **({"at": ats} if ats and not extra_ else {})}
     with open(os.path.join(GITHUB, "data", f"issues_{session}.json"), "w", encoding="utf-8") as f:
