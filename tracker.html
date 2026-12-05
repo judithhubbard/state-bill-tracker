@@ -119,6 +119,20 @@ html.embed body { padding: 0; background: var(--sheet); }
 /* A link shared with a side (linkSideLine()): the sharer's, one plain line; "Your side" starts there, pressed in outline
    (.sug) until the visitor picks one. */
 .sharedside { margin: 0 0 8px; font-size: 14px; color: var(--ink-2); }
+/* First steps for visitors (MOCK, ?first=1): one line, one button, a quiet ×. */
+.nudge { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 14px; padding: 8px 8px 8px 10px; background: var(--gold-soft); border-radius: 8px; font-size: 14px; color: var(--ink); }
+.nudge .nudge-t { flex: 1 1 200px; min-width: 0; }
+.nudge-x { appearance: none; border: 0; background: none; padding: 2px 6px; margin-left: auto; font-size: 18px; line-height: 1; color: var(--ink-2); cursor: pointer; border-radius: 4px; }
+.nudge > .nudge-x { align-self: flex-start; }
+@media (max-width: 520px) { .nudge { display: grid; grid-template-columns: 1fr auto; gap: 6px 8px; } .nudge > .act-btn, .nudge > .go { justify-self: start; } .nudge .nudge-t { grid-column: 1; grid-row: 2; } .nudge > .nudge-x { grid-column: 2; grid-row: 1; } }
+.nudge-x:hover { color: var(--ink); background: rgba(0,0,0,.06); }
+.nudged .watchbtn { color: var(--star, var(--gold)); text-shadow: 0 0 0 currentColor; animation: nudgestar 1.6s ease-in-out 2; }
+@keyframes nudgestar { 50% { transform: scale(1.35); } }
+@media (prefers-reduced-motion: reduce) { .nudged .watchbtn { animation: none; } }
+.ta2-row.near { background: var(--gold-soft); border: 1px solid var(--gold); border-radius: 8px; padding: 10px 12px; margin: 4px 0; }
+.ta2-row.near .d b { color: var(--ink); }
+.ta2-row.near { position: relative; padding-right: 34px; }
+.ta2-row.near .nudge-x { position: absolute; top: 4px; right: 4px; margin: 0; }
 .ta2-side { flex-wrap: wrap; }
 .ta2-side .seg.sug button[aria-pressed="true"] { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
 .ta2-side .sugnote { font-size: 12.5px; color: var(--ink-2); }
@@ -5768,6 +5782,10 @@ function taList(b, stance) {
   let sign = "", how = "";
   try { sign = localStorage.getItem("abt:signoff") || ""; how = localStorage.getItem("abt:sendwith") || ""; } catch (e) {}
   const why = TA_WHY()[k] || "", name = (SEND_WITH.find(([v]) => v === how) || [])[1];
+  // (b) A decision close at hand (nearOf(), MOCK behind ?first=1): the decider's row lit, the date first, "Write now ›".
+  const near = !st.m && !groups.some((g) => g.fu) ? nearOf(b) : null;
+  const nearG = near && groups.find((g) => (near.kind === "gov" ? g.gov : g.kind === "ask" && g.people?.length));
+  if (nearG) countOnce(`nudge/near/shown/${near.kind}`);
   const row = (g) => {
     // "Your representative and senators": where the visitor lives, asked in place (the header's lookup, #whereBox, moves
     // into the row: hostWhere()).
@@ -5785,7 +5803,7 @@ function taList(b, stance) {
     // "I did this" under "Draft ›": one tap, then how (Emailed, Called, Met, Other), logged for today with whom
     // and the bill; "Noted ... Undo" after (taDidBox()).
     const did = !g.fu ? `<button type="button" class="linkish ta-didit" data-ta-did="${esc(g.k)}" data-idx="${b.idx}" aria-expanded="${st.did === g.k}">I did this</button>` : "";
-    const btn = `${g.fu ? '<span class="fu-btns">' : did ? '<span class="ta2-btns">' : ""}<button type="button" class="act-btn ${on || thx ? "" : "primary "}ta2-go" data-ta-write="${esc(g.k)}" data-idx="${b.idx}" aria-expanded="${on}">${on ? "Hide draft" : thx ? "Thank ›" : "Draft ›"}</button>${g.fu ? `${fuBtns}</span>` : did ? `${did}</span>` : ""}`;
+    const btn = `${g.fu ? '<span class="fu-btns">' : did ? '<span class="ta2-btns">' : ""}<button type="button" class="act-btn ${on || thx ? "" : "primary "}ta2-go" data-ta-write="${esc(g.k)}" data-idx="${b.idx}" aria-expanded="${on}">${on ? "Hide draft" : thx ? "Thank ›" : g === nearG ? "Write now ›" : "Draft ›"}</button>${g.fu ? `${fuBtns}</span>` : did ? `${did}</span>` : ""}`;
     let draft = "";
     // No side yet: the draft asks for one first (the same buttons as "Your side"). (A thank-you needs none.)
     if (on && !stance && !g.fu) draft = `<div class="ta2-draft ta2-pick"><p>Are you for it or against it? The message asks for what you want.</p><p class="seg">${["support", "oppose"].map((x) => `<button type="button" data-panelstance="${x}" data-idx="${b.idx}">${x === "support" ? "I support it" : "I oppose it"}</button>`).join("")}</p></div>`;
@@ -5821,7 +5839,10 @@ function taList(b, stance) {
     // wrong place should see how to fix it where they look at their legislators): "change" opens the same lookup in place.
     const mine = /^(mine|yours)/.test(g.k);
     const change = mine ? ` <button type="button" class="linkish" data-findreps="${b.idx}" data-closed="Not yours? Change where you live">Not yours? Change where you live</button>` : "";
-    return `<li class="ta2-row${g.kind === "testify" ? " ta2-testify" : ""}${g.fu ? " fu" : ""}${on ? " sel" : ""}">${on ? `<span hidden data-ta-pick="${esc(g.k)}"></span>` : ""}<div class="ta2-head"><div class="ta2-w"><span class="w">${tipWords(g.kind === "testify" && !HEARING_SAID.get(b.idx) ? hearingTerm(esc(g.label)) : esc(g.label), g.tip)}</span><span class="d">${esc(g.desc)}${change}</span></div>${btn}</div>${did ? taDidBox(b, g, st) : ""}${mine ? `<div class="ta2-whereslot" data-whereslot="${b.idx}"></div>` : ""}${draft}</li>`;
+    const isNear = g === nearG;
+    const nearD = isNear ? `<b>${esc(near.when)}.</b> ${near.kind === "gov" ? "Write before then." : esc(g.desc)}` : esc(g.desc);
+    const nearX = isNear ? `<button type="button" class="nudge-x" data-nudge="no" data-which="near" data-idx="${b.idx}" aria-label="Don't point this out" title="Don't point this out">×</button>` : "";
+    return `<li class="ta2-row${g.kind === "testify" ? " ta2-testify" : ""}${g.fu ? " fu" : ""}${on ? " sel" : ""}${isNear ? ` near" data-near="${near.kind}` : ""}">${on ? `<span hidden data-ta-pick="${esc(g.k)}"></span>` : ""}<div class="ta2-head"><div class="ta2-w"><span class="w">${tipWords(g.kind === "testify" && !HEARING_SAID.get(b.idx) ? hearingTerm(esc(g.label)) : esc(g.label), g.tip)}</span><span class="d">${nearD}${change}</span></div>${btn}${nearX}</div>${did ? taDidBox(b, g, st) : ""}${mine ? `<div class="ta2-whereslot" data-whereslot="${b.idx}"></div>` : ""}${draft}</li>`;
   };
   // (Thank-yous after the asks, apart and quieter, so they never crowd them.)
   // (The follow-up first, on its own.)
@@ -8088,7 +8109,7 @@ function newsBox(rows) {
 // A new star has no side yet: the person picks support or oppose (a decided bill has none to pick).
 // (Starring keeps the side already picked in the bill panel, 2026-11-25, the owner: "I already selected support".)
 function toggleWatch(b) {
-  if (!isWatched(b)) { countUse(`starred/${STATE.code}/${baseNum(b.nums[0])}`); step("starred"); }
+  if (!isWatched(b)) { countUse(`starred/${STATE.code}/${baseNum(b.nums[0])}`); step("starred"); if (FOLLOW_SHOWN && !nudgeGet("follow")) { nudgeSet("follow", "done"); countUse("nudge/follow/starred"); } }
   else countUse(`unstarred/${STATE.code}/${baseNum(b.nums[0])}`);  // (for a "Most watched" list later, 2026-11-29)
   if (isWatched(b) && watchStance(b)) { const all = panelStances(); all[billKey(b)] = watchStance(b); try { localStorage.setItem(STANCE_STORE, JSON.stringify(all)); } catch (e) {} }  // (and unstarring keeps it)
   setWatch(b, isWatched(b) ? null : { seen: b.last || "", stance: panelStances()[billKey(b)] || null });
@@ -8191,6 +8212,68 @@ function step(name) {
 // Moves between tabs and sections, counted once each per visit.
 const MOVED = new Set();
 function countOnce(name) { if (MOVED.has(name) || MOVED.size > 40) return; MOVED.add(name); countUse(name); }
+// First steps for visitors (MOCK, 2026-12-05, behind ?first=1): one quiet line at the moment a first action fits, never
+// again once taken or dismissed. One site-wide name, abt:nudge ({ follow, near, list }: "done" or "no"), shared with the
+// list page (common.js's nudgeGet()/nudgeSet()).
+const NUDGE_ON = /[?&]first=1\b/.test(location.search) || (() => { try { return sessionStorage.getItem("abt:first") === "1"; } catch (e) { return false; } })();
+if (NUDGE_ON) try { sessionStorage.setItem("abt:first", "1"); } catch (e) {}
+const nudgeGet = (k) => { try { return (JSON.parse(localStorage.getItem("abt:nudge") || "{}") || {})[k] || ""; } catch (e) { return "no"; } };
+const nudgeSet = (k, v) => { try { const o = JSON.parse(localStorage.getItem("abt:nudge") || "{}") || {}; o[k] = v; localStorage.setItem("abt:nudge", JSON.stringify(o)); } catch (e) {} };
+// Any bill starred in any state (every watchlist name has its state: abt:<st>:watch).
+function anyStars() {
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i) || "";
+      if (/^abt:([a-z]{2}):watch$/.test(k) && Object.keys(JSON.parse(localStorage.getItem(k) || "{}") || {}).length) return true;
+    }
+  } catch (e) {}
+  return false;
+}
+// (a) A bill opened, nothing starred yet anywhere: a line under the bill's row, its star lit. Its first three bills only.
+let FOLLOW_SHOWN = 0;
+function followNudge(b) {
+  if (!NUDGE_ON || nudgeGet("follow") || isWatched(b) || anyStars() || !DATA.current || b.stage >= 5) return "";
+  if (!FOLLOW_SHOWN_AT.has(b.idx)) { if (FOLLOW_SHOWN >= 3) return ""; FOLLOW_SHOWN++; FOLLOW_SHOWN_AT.add(b.idx); countOnce("nudge/follow/shown"); }
+  return `<p class="nudge" data-nudgebox="follow"><button type="button" class="act-btn primary small" data-nudge="star" data-idx="${b.idx}">☆ Star this bill</button><span class="nudge-t">See it on your Watchlist when it moves.</span><button type="button" class="nudge-x" data-nudge="no" data-which="follow" aria-label="No thanks" title="No thanks">×</button></p>`;
+}
+const FOLLOW_SHOWN_AT = new Set();
+// (b) A decision close at hand: the person who decides, their row lit with the date. The governor's desk with a deadline, a
+// floor vote set for the next week, or the bill on a committee's agenda in the next week.
+function nearOf(b) {
+  if (!NUDGE_ON || nudgeGet("near") || !DATA.current || b.stage >= 5 || logOf(b).length) return null;
+  const days = (d) => (Date.parse(d.slice(0, 10)) - Date.parse(isoToday())) / 864e5;
+  const now = roadOf(b, false).now;
+  if (now?.step === "gov" && b.due && days(b.due) >= 0 && days(b.due) <= 30) return { kind: "gov", when: `Decides by about ${fmtDate(b.due)}` };
+  const fl = nextFloor(b);
+  if (now?.step === "floor" && fl && floorSure(fl) && days(fl.when) >= 0 && days(fl.when) <= 7) return { kind: "floor", when: `Votes ${fmtMeet(fl.when)}` };
+  const m = nextAgenda(b);
+  if (now?.step === "comm" && m && days(m.when) >= 0 && days(m.when) <= 7) return { kind: "comm", when: `Meets ${fmtMeet(m.when)}; this bill is on the agenda` };
+  return null;
+}
+// One handler for the nudges' buttons, wherever a bill panel is drawn.
+function wireNudges() {
+  document.addEventListener("click", (e) => {
+    const nr = e.target.closest(".ta2-row.near [data-ta-write]");
+    if (nr) countUse(`nudge/near/clicked/${nr.closest(".near").dataset.near}`);
+    const n = e.target.closest("[data-nudge]");
+    if (!n) return;
+    e.preventDefault(); e.stopPropagation();
+    if (n.dataset.nudge === "no") {
+      const which = n.dataset.which;
+      nudgeSet(which, "no"); countUse(`nudge/${which}/dismissed`);
+      if (which === "follow") { document.querySelectorAll('[data-nudgebox="follow"]').forEach((x) => x.remove()); document.querySelectorAll(".nudged").forEach((x) => x.classList.remove("nudged")); }
+      else { const b = BILLS[+n.dataset.idx]; if (b) taRedraw(b); }
+      return;
+    }
+    if (n.dataset.nudge === "star") {
+      const b = BILLS[+n.dataset.idx];
+      nudgeSet("follow", "done");
+      if (!isWatched(b)) toggleWatch(b);
+      countUse("nudge/follow/starred");
+      refreshWatchButtons(b);
+    }
+  }, true);
+}
 // Script errors, so a bug that breaks the site on some browser shows up in the counts. Only the
 // error message and the kind of browser are sent, at most three per visit.
 let ERRORS_SENT = 0;
@@ -9327,7 +9410,7 @@ function fillDetail(el) {
   const hist = historyBlock(b), spons = sponsorsBlock(b), sim = similarBlock(b), fin = foldedBlock(b);
   // (On the public site, a link to the bill on its own page, /ny/bill/S9276: 2026-11-27, the owner.)
   const own = !inCard && ROOT && !EMBED ? `<a class="ownpage" href="${esc(billLink(b))}">Open on its own page ↗</a>` : "";
-  const html = `${own}${inCard ? "" : issueBox(b)}${inCard ? "" : linkSideLine(b)}${inCard ? "" : nextSteps(b)}
+  const html = `${inCard || EMBED ? "" : followNudge(b)}${own}${inCard ? "" : issueBox(b)}${inCard ? "" : linkSideLine(b)}${inCard ? "" : nextSteps(b)}
     ${STATE.resetNote?.(b) ? `<p class="reset">${esc(STATE.resetNote(b))}</p>` : ""}
     ${whatBox(what)}${fiscalNote(b)}
     ${fin ? pfold(b.stage === 5 ? "Bills that became law inside it" : "Bills now part of it", fin.hint, fin.html) : ""}
@@ -9351,6 +9434,7 @@ function fillDetail(el) {
   d.dataset.hl = lv;
   d.innerHTML = html.replace(/<(\/?)h[34]\b/g, `<$1h${lv}`);
   if (!inCard) pinBill(el, b);
+  el.parentElement?.querySelector(":scope > .rowstar")?.classList.toggle("nudged", !!d.querySelector('[data-nudgebox="follow"]'));
 }
 // The open bill's number, title and status kept in sight: pinned to the top of the window once the bill's own row has
 // scrolled away (2026-11-25, the owner: scrolling an open bill lost which bill it was).
@@ -9491,6 +9575,7 @@ function syncControls() {
 }
 
 function wire() {
+  wireNudges();
   // (Not "if (ROOT)": wire() runs before the data tag sets ROOT. loadIssues() does nothing on Claude copies, and the
   // menu stays hidden there: syncIssue().)
   {
