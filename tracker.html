@@ -8915,7 +8915,8 @@ function watchCard(x, bodyOnly) {
     // (A list's card that isn't the visitor's own still gets "Copy link to share": 2026-12-05, the owner couldn't copy a
     // bill's link from a list on Your bills.)
     // (On someone else's list too: Log an action, the visitor's own actions and their legislators, 2026-12-05.)
-    const log = logBlock(x, bodyOnly && taList(b, side) ? repsLine() : "");
+    // ("Your legislators" by the panel's rule, fillDetail(): not when a row above already asks for the town.)
+    const log = logBlock(x, bodyOnly && taList(b, side) && (myReps().length || !taGroups(b, side).some((g) => g.kind === "where")) ? repsLine() : "");
     // Opened below its row (or in a list page's frame), the card is the bill's panel, as on the Bills list: what you can
     // do first (your side, whom to ask, the odds, your actions), then everything else (fillDetail(), "inplace").
     if (bodyOnly) {
