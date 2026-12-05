@@ -29,7 +29,7 @@
 h1#title { position: relative; }
 /* "Made this list?" sits in the heading but reads as a small note (2026-12-04, the owner: too big). */
 #title .maker { display: block; margin-top: 6px; font: 400 14px/1.4 var(--body); color: var(--ink-2); letter-spacing: 0; }
-/* First steps for visitors (MOCK, ?first=1): one line, one button, a quiet ×. */
+/* First steps for visitors (2026-12-05): one line, one button, a quiet ×. */
 .nudge { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 18px; padding: 8px 8px 8px 10px; background: var(--st-3); border-radius: 8px; font-size: 14px; }
 .nudge .nudge-t { flex: 1 1 200px; min-width: 0; }
 .nudge .go { appearance: none; border: 1px solid var(--navy); background: var(--navy); color: var(--sheet); border-radius: 5px; padding: 4px 11px; font: 600 13px var(--body); cursor: pointer; }
@@ -134,14 +134,12 @@ function makerTip(l) {
 }
 // The summary line: the group, how many bills, when it changed, and the list's links: Edit · Share ▾ for its maker,
 // Follow (Unfollow) · Add all to my watchlist for anyone else.
-// (c) First steps for visitors (MOCK, behind ?first=1): someone who landed on a list they didn't make and don't follow sees
+// (c) First steps for visitors (2026-12-05, the owner): someone who landed on a list they didn't make and don't follow sees
 // one line above its bills, "Follow this list", until they follow it or close the line (abt:nudge's "list", site-wide, the
 // same name the state pages use for theirs).
-const NUDGE_ON = /[?&]first=1\b/.test(location.search) || (() => { try { return sessionStorage.getItem("abt:first") === "1"; } catch (e) { return false; } })();
-if (NUDGE_ON) try { sessionStorage.setItem("abt:first", "1"); } catch (e) {}
 const nudgeGet = (k) => { try { return (JSON.parse(localStorage.getItem("abt:nudge") || "{}") || {})[k] || ""; } catch (e) { return "no"; } };
 const nudgeSet = (k, v) => { try { const o = JSON.parse(localStorage.getItem("abt:nudge") || "{}") || {}; o[k] = v; localStorage.setItem("abt:nudge", JSON.stringify(o)); } catch (e) {} };
-const listNudge = () => NUDGE_ON && LIST && !OWN && ROWS.length > 1 && !(LIST.slug in readFollows()) && !nudgeGet("list");
+const listNudge = () => LIST && !OWN && ROWS.length > 1 && !(LIST.slug in readFollows()) && !nudgeGet("list");
 function drawNudge() {
   if (!listNudge()) { $("nudge").innerHTML = ""; return; }
   if (!$("nudge").innerHTML) countOnce("nudge/list/shown");

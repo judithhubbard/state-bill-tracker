@@ -39,8 +39,23 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   settings). Every watchlist scan (`/^abt:([a-z]{2}):watch$/`) needs the state in the name. Site-wide names stay plain:
   abt:follows, abt:lists, abt:all:published, abt:yourbills:*, abt:tabseen, abt:billseen, abt:groupby, abt:issueview, abt:supportnote, abt:laststate (the
   front page's "Your state" menu: the last state page visited, set by tracker.html and the front page's links),
-  abt:signoff (Take action's "Your name and town", for every state) and abt:sendwith (how its emails are sent: gmail,
+  abt:signoff (Take action's "Your name and town", for every state), abt:nudge (the first-step prompts' state, below) and abt:sendwith (how its emails are sent: gmail,
   outlook, yahoo, app). Per state, STORE + "why": Take action's "Why it matters to you", one per bill; never published.
+- **First steps for visitors (2026-12-05, the owner approved after a mock; engagement: ~135 visits and 27 bills opened a
+  week, but no stars, drafts or follows).** Three quiet prompts, each at the moment it fits, each with a ×, never again
+  once acted on or closed (abt:nudge, site-wide: { follow, near, list }: "done" or "no"). (a) `followNudge()`: on the first
+  3 bills opened (not in cards or frames) while nothing is starred in any state, a line under the row, "☆ Star this bill
+  · See it on your Watchlist when it moves", the row's star lit; any star ends it. (b) `nearOf()` in `taList()`: the
+  decider's own row lit (no extra button), "Write now ›" opening its draft: the governor's desk with a deadline within
+  30 days ("She could decide any day. Deadline: about Dec 16."; the owner: a date alone suggests there's time; the
+  pronoun is the profile's `govPronoun`, else "The governor could ..."), New York's bills waiting to be called for ("She
+  could call for it and decide any day."), a floor vote set within 7
+  days ("Vote set for Tue, Dec 9."), a committee agenda within 7 days ("Hearing …", "Committee vote set for …", else "On
+  the committee's agenda …"); not once the person has logged an action on the bill. (c) lists_pages/list.html: a
+  visitor who didn't make the list and doesn't follow it sees "Follow this list · See when any of these N bills move, in
+  Your bills" above its bills (the small Follow link hides meanwhile). GoatCounter: nudge/follow/shown|starred|dismissed,
+  nudge/near/shown/<gov|floor|comm>, nudge/near/clicked/<kind>, nudge/near/dismissed, nudge/list/shown|followed|dismissed;
+  compare acted ÷ shown, then act/sent and act/copied.
 - **Congress (/us/, built 2026-11-16; on the front page's list, not its map)**: see states/us/NOTES.md.
   Vehicle bills (2026-11-29, the owner): a record's `rewrite` ([house, day, the earlier version in words]; build_data.py's
   row column 31, tracker.html's `b.rewrite`) marks a bill whose text the second house replaced (H.R. 2347 of the 119th):

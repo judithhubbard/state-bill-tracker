@@ -5,6 +5,9 @@ const STATE = {
   name: "New York",
   // The governor's office asks for ("requests") bills that passed both houses, in batches, through December.
   requestsBills: true,
+  // The governor's pronoun, for "She could decide any day." (the bill panel's lit row, nearOf()); change it with the governor
+  // (GOVERNORS in profile.py). A state without it says "The governor could ...".
+  govPronoun: "She",
   // The public site, and the Worker that keeps published watchlists.
   publicSite: "https://statebilltracker.org/ny/",
   listsApi: "https://state-lists.lists-worker.workers.dev",
