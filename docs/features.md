@@ -1055,6 +1055,20 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   editor's. The side taken is one coloured word under the icons ("Support" green, "Oppose" red; nothing when none); the
   Support/Oppose buttons left the rows, so the side is chosen in the opened bill's "Your side". "Lists" left the card.
   The owner had moved the list button off rows into the card on 2026-11-19; it came back quiet, for everyone.
+- **Your bills' lists as a column, in the person's order (2026-12-05, the owner chose it over three rows of tabs after
+  mocks):** on /your-bills/ the lists are a column beside the bills, like email folders (lists_pages/yourbills.html,
+  900px and wider; the page widens to 1010px so the bills keep 760): Starred and Issues, a thin line, then every list
+  made here or followed, mixed, each name in full (two lines at most, the whole name on hover), its count in a quiet
+  column, an amber dot when something on it is new, and "+ New list" last. Followed lists carry no mark (hover says
+  "Followed list from …", as the list's summary line does). Narrower, one button at the top names the list in view
+  ("Your lists · 7" above it, with an amber dot when another list has something new, and a round arrow) and opens the
+  same column as a menu. The order is the person's: drag a list (mouse: past 5px, a line marks where it lands, Esc
+  cancels; touch: the ⋮⋮ handle at once, or a 350 ms long press, so a swipe still scrolls), or Alt+↑/↓ on a focused list
+  (announced, "School funding, 2 of 5"); ↑/↓ move between lists. Starred and Issues stay first. Kept in localStorage
+  `abt:yourbills:order` (slugs; named.js's `NamedLists.order()/setOrder()/ordered()`), the first time frozen from the old
+  newest-change-first order; a list made or followed later goes at the end. The same order is used by the "Lists" menu
+  beside a bill's star (`NamedLists.lists()`) and a state Watchlist's "Your lists with … bills" line (`followedHere()`).
+  The row of tabs, its "More lists" menu and abt:yourbills:recent are gone.
 - **Amendments' own steps, explainer and results (2026-11-28, the owner):** with "Only constitutional amendments" the
   sidebar shows amendment steps, not bill stages (tracker.html's amendStep()/renderAmendSteps(), the filter state.astep):
   In committee, Passed one house, Passed the first round (two-Legislature states: "Must pass again in 2027–28"), Going to the

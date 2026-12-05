@@ -102,42 +102,6 @@ details[open] > summary { margin-bottom: 8px; }
 .lname a:hover { text-decoration: underline; }
 .lact { display: flex; gap: 8px; }
 a.btn { display: inline-block; text-decoration: none; }
-/* The tabs on /your-bills/: one row, scrolled sideways when they don't fit. */
-.tabbar { display: flex; align-items: stretch; gap: 4px; margin: 12px 0 18px; border-bottom: 1px solid var(--rule); }
-[role="tablist"] { display: flex; gap: 2px; flex: 0 1 auto; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
-  -webkit-overflow-scrolling: touch; }
-[role="tablist"]::-webkit-scrollbar { display: none; }
-/* Wider screens: tabs that don't fit go onto a second row, so every list's name shows (2026-12-05, the owner). */
-@media (min-width: 600px) {
-  [role="tablist"] { flex-wrap: wrap; overflow: visible; }
-  [role="tablist"].more-l, [role="tablist"].more-r { -webkit-mask-image: none; mask-image: none; }
-}
-/* A fade at an edge where more tabs are scrolled out of sight. */
-[role="tablist"].more-r { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
-[role="tablist"].more-l { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent); }
-[role="tablist"].more-l.more-r { -webkit-mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); }
-.tab { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; font: 600 14.5px/1.2 var(--body); color: var(--ink-2);
-  background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; padding: 10px 11px 8px; cursor: pointer; text-decoration: none; }
-.tab:hover { color: var(--hover); }
-.tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--navy); }
-.tab:focus-visible { outline-offset: -3px; }
-.tab .tl { display: inline-block; vertical-align: bottom; }
-.tab .fmark { color: var(--ink-2); font-weight: 400; }
-/* More than five lists: "More lists (N) ▾" and its menu of every list. */
-.morewrap { position: relative; flex: 0 0 auto; display: flex; }
-.lmenu { position: absolute; z-index: 6; right: 0; top: 100%; width: min(340px, calc(100vw - 32px)); max-height: 60vh; overflow: auto;
-  background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 6px 0; box-shadow: 0 6px 20px rgba(0, 0, 0, .15); }
-.lmenu input { display: block; width: calc(100% - 20px); margin: 4px 10px 6px; }
-.lmenu h4 { margin: 8px 12px 2px; font: 700 12px/1.3 var(--body); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
-.lmenu [role="option"] { display: flex; gap: 8px; align-items: baseline; width: 100%; padding: 7px 12px; border: 0; background: none; color: var(--ink);
-  font: inherit; font-size: 14.5px; text-align: left; cursor: pointer; }
-.lmenu [role="option"]:hover, .lmenu [role="option"]:focus-visible, .lmenu [role="option"].act { background: var(--paper); outline: none; }
-.lmenu [role="option"][aria-selected="true"] { font-weight: 600; }
-.lmenu .ln { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
-.lmenu .none { margin: 6px 12px; color: var(--ink-2); font-size: 14px; }
-.tab .tc { color: var(--ink-2); font-weight: 400; }
-.tab .new { margin-left: 2px; }
-.tab.add { color: var(--navy); font-weight: 600; margin-left: auto; padding-left: 8px; padding-right: 4px; }
 [role="tabpanel"] .icons { margin-left: 4px; }
 .quietbox { margin: 16px 0 10px; }
 .quietbox .muted, .quietbox p { margin: 0 0 8px; }
