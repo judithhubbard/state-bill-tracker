@@ -28,8 +28,7 @@
 <style>
 /*common.css*/
 .grp { font-weight: 600; color: var(--ink); }
-.bystate { display: flex; justify-content: flex-end; margin: -8px 0 8px; font-size: 14px; color: var(--ink-2); }
-.bystate label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.bystate:empty { display: none; }
 /* The Issues tab (issues followed, lists_pages/issuefollow.js): one row per issue followed, opening in place to its new bills (the same rows as Starred). */
 .fi-list { list-style: none; margin: 0; padding: 0; background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; }
 .fi { border-bottom: 1px solid var(--rule); }
@@ -148,7 +147,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
       </nav>
     </div>
     <div class="ymain">
-      <p class="bystate"><label><input type="checkbox" id="byState"> Group by state</label></p>
+      <div class="bystate" id="gbar"></div>
       <div id="panels">
         <section role="tabpanel" id="p-starred" data-tab="starred" aria-labelledby="t-starred">
           <p class="sub" id="sum">&nbsp;</p>
@@ -215,7 +214,7 @@ function tabOrder() {
 }
 // A list tab's panel: its summary line, its introduction, its bills (each state's card, drawn by the state's page:
 // embed.js) and, for a list made here, the key for another device.
-const LIST_PANEL = '<p class="sub lmeta">Loading…</p><div class="lintro"></div><div class="sbills"></div><div class="lfoot"></div>';
+const LIST_PANEL = '<p class="sub lmeta">Loading…</p><div class="lintro"></div><div class="lnews"></div><div class="sbills"></div><div class="lfoot"></div>';
 // Makes a tab and an empty panel for each list, and drops those no longer kept.
 function syncTabs() {
   dropOwnFollows();
@@ -282,13 +281,18 @@ $("ycol").addEventListener("keydown", (e) => { if (e.key === "Escape" && documen
 WIDE.addEventListener?.("change", () => openPick(false));
 function select(id, how = {}) {
   if (!TABS.has(id)) id = "starred";
+  if (id !== CUR) EDIT = false;
   CUR = id;
   try { localStorage.setItem(TAB_KEY, id); } catch (e) {}
+  const t0 = TABS.get(id);
+  if (t0?.stale && t0.items && panelOf(id)) { t0.stale = false; OneList.draw(panelOf(id).querySelector(".sbills"), t0.items, t0.opt); listNews(id); }
+  if (id === "starred" && ITEMS.length) { drawStarred(ITEMS); drawNews(); }
   if (how.user) history.replaceState(null, "", id === "starred" || id === "issues" ? `#${id}` : `#tab=${encodeURIComponent(slugOf(id))}`);
   drawStrip();
   const tab = $(`t-${domId(id)}`);
   if (how.focus) tab?.focus();
   markSeen(id);
+  if (typeof drawGbar === "function") drawGbar();
   if (how.user) countUse(`your-bills/tab ${id === "starred" ? "starred" : id.split(":")[0]}`);
 }
 // A tab's bills, once drawn: which are new, and seen now if it's the tab in view.
@@ -307,6 +311,9 @@ function markSeen(id) {
   // (An issue's new bills are seen when its row is opened: drawIssues().)
   if (id === "issues") return drawStrip();
   if (!t || !t.rows || document.visibilityState === "hidden") return drawStrip();
+  // (A bill's news stays until the bill is opened or marked seen, in any list: WatchRows.news. Looking at a followed
+  // list's tab only makes the bills added to it known.)
+  if (!id.startsWith("follow:")) return recount();
   const s = readSeen();
   s[id] = Object.fromEntries(t.rows.map((r) => [r.key, r.last || today()]));
   writeSeen(s);
@@ -314,8 +321,7 @@ function markSeen(id) {
     const f = readFollows(), slug = slugOf(id);
     if (f[slug]) { f[slug] = { ...f[slug], known: t.rows.map((r) => r.key) }; writeFollows(f); }
   }
-  t.newKeys = []; t.fresh = 0;
-  drawStrip();
+  recount();
 }
 // Shown later: a tab opened in the background counts as seen when it's looked at.
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") markSeen(CUR); });
@@ -436,17 +442,35 @@ addEventListener("hashchange", () => { const id = tabFromHash(); if (id && id !=
 const NO_BILLS = '<p class="muted">No bills on it yet.</p>';
 
 // ---- Starred bills: one list across states, what's due first (onelist.js) ----
-// "Group by state" (kept in this browser) shows each state's bills together instead.
-const BYSTATE = "abt:yourbills:bystate";
-let BY_STATE = false;
-try { BY_STATE = localStorage.getItem(BYSTATE) === "1"; } catch (e) {}
-$("byState").checked = BY_STATE;
-$("byState").addEventListener("change", () => {
-  BY_STATE = $("byState").checked;
-  try { localStorage.setItem(BYSTATE, BY_STATE ? "1" : "0"); } catch (e) {}
-  countUse(`your-bills/by state ${BY_STATE ? "on" : "off"}`);
-  redrawAll();
+// "Group by: Deadline · State · Your side" (2026-12-05, the owner; it was a "Group by state" box), kept in this browser
+// and the same on every state's Watchlist tab (watchrows.js's groupBy()). Edit (the person's own: Starred and the lists
+// made here) shows Remove on each row; a bill removed stays, greyed, with Undo, until the page is loaded again.
+let GROUP = WatchRows.groupBy(), BY_STATE = GROUP === "state", EDIT = false;
+const canEdit = (id) => id === "starred" || id.startsWith("list:");
+// (State only where the tab in view has bills of more than one state.)
+function drawGbar() {
+  const t = TABS.get(CUR), xs = CUR === "starred" ? ITEMS : t?.items || [];
+  const many = new Set(xs.map((x) => x.st)).size > 1;
+  $("gbar").innerHTML = CUR === "issues" || !xs.length ? "" : WatchRows.groupBar(GROUP, { states: many, edit: canEdit(CUR), editing: EDIT });
+}
+$("gbar").addEventListener("click", (e) => {
+  const g = e.target.closest("[data-groupby]");
+  if (g) {
+    GROUP = g.dataset.groupby; BY_STATE = GROUP === "state";
+    WatchRows.setGroupBy(GROUP);
+    countUse(`your-bills/group by ${GROUP}`);
+    redrawAll(); drawGbar();
+    $("gbar").querySelector(`[data-groupby="${GROUP}"]`)?.focus();
+    return;
+  }
+  if (e.target.closest("[data-wedit]")) { EDIT = !EDIT; countUse(`your-bills/edit ${EDIT ? "on" : "off"}`); redrawAll(); drawGbar(); $("gbar").querySelector("[data-wedit]")?.focus(); }
 });
+// How a tab's rows group: "state" only with more than one state.
+const groupFor = (list) => (GROUP === "state" && new Set(list.map((x) => x.st)).size <= 1 ? "deadline" : GROUP);
+// Under a row's number: Remove (while Edit is on), or once removed, "Removed · Undo" (rm, undo: the buttons' data).
+const rmBit = (off, name, rm, undo) => (off ? `<span class="wr-rm">Removed <span aria-hidden="true">·</span> <button type="button" class="linkish" ${undo} aria-label="Undo: put ${esc(name)} back">Undo</button></span>`
+  : EDIT ? `<button type="button" class="wr-rmbtn" ${rm} aria-label="Remove ${esc(name)}">Remove</button>` : "");
+const rowName = (x) => `${x.st === "us" ? "" : `${stName(x.st)} `}${WatchRows.numText(x.st, x.full || x.num)}`;
 if (window.NamedLists) { NamedLists.setApi(LISTS_API); NamedLists.wire(); }
 // The day of the last visit to the starred bills' states before today (each state's page keeps it: abt:<st>:visit, and
 // abt:<st>:visitPrev once the day changes), the latest of them.
@@ -473,30 +497,44 @@ function starSum() {
 // its state's page. That's one record, the watch entry's `seen` (abt:<st>:watch), which opening the bill anywhere sets.
 const entryNow = (x) => entryOf(readWatch(x.st)[`${x.session}:${x.num}`]);
 // ("New": an action since the day last seen that isn't paperwork, decided as on every page: BillFacts.isNew().)
-const freshStar = (x) => !!(x.on !== false && x.found && BillFacts.isNew(entryNow(x).seen, x.news ?? x.last));
+// (One record per bill, wherever it's seen, 2026-12-05: WatchRows.news, the star's own `seen` for a starred bill.)
+const freshStar = (x) => !!(x.on !== false && WatchRows.news.isNew(x));
 // A starred bill opened, or "Mark all as seen": its entry's `seen` becomes its last action's day.
-function seeStar(x) {
-  const w = readWatch(x.st), k = `${x.session}:${x.num}`;
-  if (!w[k] || !x.last) return;
-  const e = entryOf(w[k]);
-  if ((e.seen || "") >= x.last) return;
-  w[k] = { ...e, seen: x.last };
-  writeWatch(x.st, w);
+function seeStar(x) { WatchRows.news.see(x); }
+// Once (2026-12-05): what each list's tab last showed (abt:tabseen) becomes its bills' own record, the latest day kept.
+(function moveTabSeen() {
+  try {
+    if (localStorage.getItem("abt:billseen:moved")) return;
+    const o = JSON.parse(localStorage.getItem(WatchRows.news.KEY) || "{}");
+    for (const rec of Object.values(readSeen())) for (const [k, d] of Object.entries(rec || {})) if (typeof d === "string" && (o[k] == null || o[k] < d)) o[k] = d;
+    localStorage.setItem(WatchRows.news.KEY, JSON.stringify(o));
+    localStorage.setItem("abt:billseen:moved", "1");
+  } catch (e) {}
+})();
+// Every tab's count of bills with news, again (a bill seen in one list is seen in all); the tabs not in view are drawn
+// again when they're shown (t.stale).
+function recount() {
+  for (const [id, t] of TABS) {
+    if (id === "starred") { if (t.rows) t.fresh = ITEMS.filter(freshStar).length; continue; }
+    if (t.items && t.opt?.isNew) { t.fresh = t.items.filter((x) => !t.opt.isOff?.(x) && t.opt.isNew(x)).length; if (id !== CUR) t.stale = true; }
+  }
+  drawStrip();
 }
+// One line of "N with news since you last looked", opened: the bill (its state too), what happened, the day.
+const newsEntry = (x) => ({ key: x.key, kind: x.stage === 5 ? "ok" : x.stage === 6 ? "no" : "", what: x.action || "", num: rowName(x), title: x.title, date: fmtDay(x.news || x.last) });
 // "New since you last looked", at the top (watchrows.js's box, as on each state's Watchlist tab).
 function drawNews() {
   const fresh = ITEMS.filter(freshStar).sort((a, b) => String(b.last).localeCompare(String(a.last)));
-  $("news").innerHTML = WatchRows.newsHtml(fresh.map((x) => ({ key: x.key, kind: x.stage === 5 ? "ok" : x.stage === 6 ? "no" : "", what: x.action || "",
-    num: `${x.st === "us" ? "" : `${stName(x.st)} `}${WatchRows.numText(x.st, x.full || x.num)}`, title: x.title, date: fmtDay(x.news || x.last) })));
+  $("news").innerHTML = WatchRows.newsHtml(fresh.map(newsEntry), $("news"));
   const t = TABS.get("starred");
   if (t) { t.fresh = fresh.length; drawStrip(); }
 }
 $("news").addEventListener("click", (e) => {
-  if (e.target.closest("[data-wseenall]")) { for (const x of ITEMS.filter(freshStar)) seeStar(x); countUse("your-bills/marked all seen"); drawStarred(ITEMS); drawNews(); return; }
+  if (e.target.closest("[data-wseenall]")) { for (const x of ITEMS.filter(freshStar)) seeStar(x); countUse("your-bills/marked all seen"); drawStarred(ITEMS); drawNews(); recount(); return; }
   const n = e.target.closest("[data-wnews]");
   if (!n) return;
   const id = WatchRows.idOf({ tab: "s" }, { key: n.dataset.wnews });
-  if (BY_STATE || !document.querySelector(`button.rowbtn[data-open="${CSS.escape(id)}"]`)) return;
+  if (!document.querySelector(`button.rowbtn[data-open="${CSS.escape(id)}"]`)) return;
   if (document.querySelector(`button.rowbtn[data-open="${CSS.escape(id)}"]`).getAttribute("aria-expanded") !== "true") { Opener.open(id); opened(id); }
   n.classList.add("read");
   document.querySelector(`button.rowbtn[data-open="${CSS.escape(id)}"]`).closest("li").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -507,20 +545,24 @@ function opened(id) {
   if (!x) return;
   seeStar(x);
   document.querySelector(`button.rowbtn[data-open="${CSS.escape(id)}"] .wr-new`)?.remove();
+  recount();
   $("news").querySelector(`[data-wnews="${CSS.escape(x.key)}"]`)?.classList.add("read");
   const t = TABS.get("starred");
   if (t) { t.fresh = ITEMS.filter(freshStar).length; drawStrip(); }
 }
 // Bills from one state only (2026-11-26, the owner): no "Group by state" and no state badge on each row.
 function drawStarred(list) {
-  const one = new Set(list.map((x) => x.st)).size <= 1;
-  $("byState").closest(".bystate").hidden = one;
-  OneList.draw($("bills"), list, { tab: "s", byState: BY_STATE && !one, oneState: one, isNew: freshStar, remove: true, mine: true, onOpen: (id) => opened(id) });
+  const one = new Set(list.map((x) => x.st)).size <= 1, g = groupFor(list);
+  OneList.draw($("bills"), list, { tab: "s", byState: g === "state", groupBy: g, oneState: one, isNew: freshStar, remove: true, mine: true, onOpen: (id) => opened(id),
+    noStar: true, isOff: (x) => x.on === false, after: (x) => rmBit(x.on === false, rowName(x), `data-ybrm="${esc(x.key)}"`, `data-ybundo="${esc(x.key)}"`) });
+  if (CUR === "starred") drawGbar();
 }
 async function draw() {
   syncTabs();
   const starred = allStarred().map((b) => ({ ...b, key: crossKey(b.st, b.session, b.num), stance: ["oppose", "support"].includes(b.entry.stance) ? b.entry.stance : "" }));
   const keys = new Set(starred.map((b) => b.key));
+  // (A bill taken off in its card, or on another page, while this page is open: greyed here too, to undo.)
+  for (const x of ITEMS) if (x.on !== false && !keys.has(x.key)) REMOVED.set(x.key, x);
   for (const [k, b] of REMOVED) if (!keys.has(k)) starred.push(b); else REMOVED.delete(k);
   // At once from what this browser kept last time; then from the bills' statuses.
   if (!ITEMS.length && starred.length) {
@@ -569,33 +611,49 @@ $("cal").addEventListener("click", (e) => {
 // Every tab drawn again (the switch, or a star changed).
 function redrawAll() {
   if (ITEMS.length) drawStarred(ITEMS);
-  for (const [id, t] of TABS) if (t.items && panelOf(id)) OneList.draw(panelOf(id).querySelector(".sbills"), t.items, t.opt);
+  for (const [id, t] of TABS) if (t.items && panelOf(id)) { OneList.draw(panelOf(id).querySelector(".sbills"), t.items, t.opt); listNews(id); }
 }
 // A star (a bill, or where it's back in a later session), in any tab. A bill unstarred in the Starred tab stays in view
 // until the page is reloaded, to star it again.
+// Remove (Edit) and Undo on a starred bill's row: its star off and on again.
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-ybrm], button[data-ybundo]");
+  if (!b || !$("panels").contains(b)) return;
+  e.preventDefault(); e.stopPropagation();
+  const key = b.dataset.ybrm ?? b.dataset.ybundo, x = ITEMS.find((i) => i.key === key);
+  if (!x) return;
+  if ((b.dataset.ybrm != null) !== (x.on !== false)) return;
+  toggleStar(x.st, x.session, baseNum(x.num));
+  drawStarred(ITEMS);
+  $("bills").querySelector(`[data-ybundo="${CSS.escape(key)}"], [data-ybrm="${CSS.escape(key)}"]`)?.focus();
+}, true);
 document.addEventListener("click", (e) => {
   const b = e.target.closest("button[data-star]");
   if (!b || !$("panels").contains(b)) return;
   e.preventDefault();
-  const [st, session, num] = b.dataset.star.split("|"), key = crossKey(st, +session, num);
+  const [st, session, num] = b.dataset.star.split("|");
+  toggleStar(st, session, num);
+});
+function toggleStar(st, session, num) {
+  const key = crossKey(st, +session, num), star = `${st}|${session}|${num}`;
   const x = ITEMS.find((i) => i.key === key), w = readWatch(st), k = `${session}:${num}`;
   const on = !(k in w);
   // (Also by bill, as the state pages and the front page count them, for a "Most watched" list later: 2026-11-30.)
   if (!on) { delete w[k]; if (x) REMOVED.set(key, x); countUse("your-bills/unstarred"); countUse(`unstarred/${st}/${baseNum(num)}`); }
-  else { w[k] = { ...(x?.entry || {}), seen: x?.entry?.seen || x?.last || today(), stance: x?.entry?.stance || "support" }; REMOVED.delete(key); countUse("your-bills/starred"); countUse(`starred/${st}/${baseNum(num)}`); }
+  else { w[k] = { ...(x?.entry || {}), seen: x?.entry?.seen || x?.last || today(), stance: x?.entry?.stance ?? null }; REMOVED.delete(key); countUse("your-bills/starred"); countUse(`starred/${st}/${baseNum(num)}`); }
   writeWatch(st, w);
   if (x) x.on = on;
   // (Only the star changes; a bill starred that wasn't on the tab joins it.)
-  for (const s2 of document.querySelectorAll(`button[data-star="${CSS.escape(b.dataset.star)}"]`)) {
+  for (const s2 of document.querySelectorAll(`button[data-star="${CSS.escape(star)}"]`)) {
     s2.setAttribute("aria-pressed", String(on));
     s2.textContent = on ? "★" : "☆";
-    s2.title = on ? "Remove from your watchlist" : "Add to your watchlist";
-    s2.setAttribute("aria-label", s2.getAttribute("aria-label").replace(/^(Remove|Add) /, on ? "Remove " : "Add ").replace(/ (from|to) your watchlist$/, on ? " from your watchlist" : " to your watchlist"));
+    s2.title = on ? "On your watchlist" : "Add to your watchlist";
+    s2.setAttribute("aria-label", s2.getAttribute("aria-label").replace(/^(On|Add to) your watchlist: /, on ? "On your watchlist: " : "Add to your watchlist: "));
   }
   starSum();
   schedule();
   if (on && !x) draw();
-});
+}
 // A bill from a session this site no longer has: off the watchlist.
 $("bills").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-remove]");
@@ -769,29 +827,92 @@ async function drawList(l) {
   }
   const bills = (l.bills || []).map(parseCross).filter(Boolean);
   const meta = () => [l.group ? `<span class="grp">${esc(l.group)}</span>` : "", `<span>${billsText(bills.length)}</span>`,
-    l.updated ? `<span>changed ${fmtDay(l.updated.slice(0, 10))}</span>` : "", `<a href="/lists/edit/#${esc(l.slug)}">Edit</a>`, sharePop(l.slug, title)].filter(Boolean).join("");
+    l.updated ? `<span>changed ${fmtDay(l.updated.slice(0, 10))}</span>` : "", `<a href="/lists/edit/#${esc(l.slug)}">Rename or add bills</a>`, sharePop(l.slug, title)].filter(Boolean).join("");
   const box = p.querySelector(".lmeta");
   if (!box.querySelector('[aria-expanded="true"]')) box.innerHTML = meta();
   p.querySelector(".lfoot").innerHTML = `<details class="quietbox"><summary>Use this list on another device</summary><p class="muted">Paste this key into Your bills on the other device. Anyone with it can change the list.</p>`
     + `<div class="row"><input type="text" readonly value="${esc(`${l.slug} ${l.editKey}`)}" aria-label="The list's key"><button type="button" class="btn" data-copykey="${esc(l.slug)}">Copy</button></div></details>`;
   const sb = p.querySelector(".sbills"), t = TABS.get(id);
   if (!bills.length) { if (t) t.items = null; sb.innerHTML = NO_BILLS; return loaded(id, [], []); }
-  const rec = readSeen()[id] || {};
-  const opt = { tab: `l${domId(l.slug)}`, get byState() { return BY_STATE; }, stance: showStance(l), noteOf: (x) => noteOf(l, x),
-    isNew: (x) => !!(rec[x.key] && x.last && x.last > rec[x.key]) };
-  const kept = OneList.cached(bills);
-  if (kept.length === bills.length && !t?.items) OneList.draw(sb, kept, opt);
-  const rows = await OneList.items(bills);
+  // (A bill taken off the list while this page is open, here or in its card: still shown, greyed, to undo.)
+  const off = LREM.get(l.slug) || new Map(), prev = LPREV.get(l.slug);
+  if (prev) prev.forEach((c, i) => { const k = c.replace(/^-/, ""); if (!l.bills.some((y) => y.replace(/^-/, "") === k) && !off.has(k)) off.set(k, { c, i }); });
+  for (const k of [...off.keys()]) if (l.bills.some((y) => y.replace(/^-/, "") === k)) off.delete(k);
+  LREM.set(l.slug, off); LPREV.set(l.slug, [...l.bills]);
+  const all = [...bills, ...[...off.values()].map((r) => parseCross(r.c)).filter(Boolean)];
+  const g = () => groupFor(t?.items || all), isOff = (x) => off.has(x.key);
+  const opt = { tab: `l${domId(l.slug)}`, get byState() { return g() === "state"; }, get groupBy() { return g(); }, stance: showStance(l), noteOf: (x) => noteOf(l, x),
+    isNew: (x) => !isOff(x) && WatchRows.news.isNew(x), noStar: true, ownList: l.slug, isOff,
+    after: (x) => rmBit(isOff(x), rowName(x), `data-lrm="${esc(l.slug)}|${esc(x.key)}"`, `data-lundo="${esc(l.slug)}|${esc(x.key)}"`),
+    onOpen: (oid, x) => seenIn(id, x) };
+  const kept = OneList.cached(all);
+  if (kept.length === all.length && !t?.items) OneList.draw(sb, kept, opt);
+  const rows = await OneList.items(all);
   if (t) Object.assign(t, { items: rows, opt });
   OneList.draw(sb, rows, opt);
-  // Bills not seen on this tab before start from where they are now.
-  if (rows.some((x) => !(x.key in rec))) {
-    const now = readSeen();
-    now[id] = { ...(now[id] || {}), ...Object.fromEntries(rows.filter((x) => !(x.key in rec)).map((x) => [x.key, x.last || today()])) };
-    writeSeen(now);
-  }
-  loaded(id, rows.map((x) => ({ key: x.key, last: x.last })), rows.filter((x) => rec[x.key] && x.last && x.last > rec[x.key]).map((x) => x.key));
+  listNews(id);
+  loaded(id, rows.map((x) => ({ key: x.key, last: x.last })), rows.filter(opt.isNew).map((x) => x.key));
+  if (id === CUR) drawGbar();
 }
+const LREM = new Map(), LPREV = new Map();   // slug -> bills taken off this visit {key: {c (as kept), i (its place)}}; its bills as last drawn
+// Remove (Edit) and Undo on a row of a list made here.
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-lrm], button[data-lundo]");
+  if (!b || !$("panels").contains(b)) return;
+  e.preventDefault(); e.stopPropagation();
+  const [slug, key] = (b.dataset.lrm ?? b.dataset.lundo).split("|"), l = readNamed()[slug];
+  if (!l) return;
+  const off = LREM.get(slug) || new Map();
+  if (b.dataset.lrm != null) {
+    const i = l.bills.findIndex((c) => c.replace(/^-/, "") === key);
+    if (i < 0) return;
+    off.set(key, { c: l.bills[i], i });
+    NamedLists.edit(slug, key, null);
+    countUse("your-bills/removed from a list");
+  } else {
+    const r = off.get(key);
+    if (!r || !NamedLists.insert(slug, r.c, r.i)) return;
+    off.delete(key);
+    countUse("your-bills/undo remove from a list");
+  }
+  LREM.set(slug, off);
+  syncTabs();
+  drawList(readNamed()[slug]).then(() => panelOf(`list:${slug}`)?.querySelector(`[data-lundo="${CSS.escape(`${slug}|${key}`)}"], [data-lrm="${CSS.escape(`${slug}|${key}`)}"]`)?.focus());
+}, true);
+// A bill opened in a list's tab: seen, in every list (and its star); the counts again.
+function seenIn(id, x) {
+  if (!x) return;
+  WatchRows.news.see(x);
+  const p = panelOf(id);
+  p?.querySelector(`button.rowbtn[data-open="${CSS.escape(WatchRows.idOf(TABS.get(id)?.opt || { tab: "" }, x))}"] .wr-new`)?.remove();
+  p?.querySelector(`.lnews [data-wnews="${CSS.escape(x.key)}"]`)?.classList.add("read");
+  recount();
+}
+// A list's "N with news since you last looked" (as Starred's), above its bills.
+function listNews(id) {
+  const t = TABS.get(id), box = panelOf(id)?.querySelector(".lnews");
+  if (!t || !box) return;
+  const fresh = (t.items || []).filter((x) => t.opt.isNew(x)).sort((a, b) => String(b.last).localeCompare(String(a.last)));
+  box.innerHTML = WatchRows.newsHtml(fresh.map(newsEntry), box);
+}
+$("panels").addEventListener("click", (e) => {
+  const box = e.target.closest(".lnews");
+  if (!box) return;
+  const id = box.closest("[data-tab]")?.dataset.tab, t = TABS.get(id);
+  if (!t?.items) return;
+  if (e.target.closest("[data-wseenall]")) {
+    for (const x of t.items.filter((y) => t.opt.isNew(y))) WatchRows.news.see(x);
+    countUse("your-bills/marked a list seen");
+    OneList.draw(panelOf(id).querySelector(".sbills"), t.items, t.opt); listNews(id); recount(); return;
+  }
+  const n = e.target.closest("[data-wnews]");
+  if (!n) return;
+  const rid = WatchRows.idOf(t.opt, { key: n.dataset.wnews }), btn = panelOf(id).querySelector(`button.rowbtn[data-open="${CSS.escape(rid)}"]`);
+  if (!btn) return;
+  if (btn.getAttribute("aria-expanded") !== "true") { Opener.open(rid); seenIn(id, t.items.find((x) => x.key === n.dataset.wnews)); }
+  n.classList.add("read");
+  btn.closest("li").scrollIntoView({ behavior: "smooth", block: "start" });
+});
 function drawLists() { return Promise.all(Object.values(readNamed()).map(drawList)); }
 // The Worker's copy may be newer (changed on another device): take its bills and name, unless this browser has changes
 // still to save (the editor sends them next time it's opened).
@@ -818,6 +939,7 @@ async function refreshLists() {
 // New on its tab: a bill added to the list, or with an action, since the tab was last viewed (before this page kept
 // that: a bill added since it was followed).
 const FOLLOWED = {};        // slug -> the followed list's rows as drawn
+const FOLLOWSIDES = {};     // slug -> whether the list states sides (showStance())
 async function drawFollow(slug) {
   const id = `follow:${slug}`, p = panelOf(id);
   if (!p) return;
@@ -844,16 +966,21 @@ async function drawFollow(slug) {
   p.querySelector(".lintro").innerHTML = l.intro ? `<details class="quietbox intro"><summary>About this list</summary>${paras(l.intro)}</details>` : "";
   const sb = p.querySelector(".sbills");
   if (!bills.length) { if (t) t.items = null; sb.innerHTML = NO_BILLS; return; }
-  const known = new Set(was.known || []), rec = readSeen()[id];
-  const added = (x) => (rec ? !(x.key in rec) : !known.has(x.key)), isNew = (x) => !added(x) && !!(rec && x.last && rec[x.key] && x.last > rec[x.key]);
-  const opt = { tab: `f${domId(slug)}`, get byState() { return BY_STATE; }, stance: showStance(l), noteOf: (x) => noteOf(l, x), isNew: (x) => added(x) || isNew(x) };
+  // (A bill added to the list since it was last viewed is new on it; any bill's news is the bill's own, WatchRows.news.)
+  const known = new Set(was.known || []);
+  const added = (x) => { const rec = readSeen()[id]; return rec ? !(x.key in rec) : !known.has(x.key); };
+  const g = () => groupFor(t?.items || []);
+  const opt = { tab: `f${domId(slug)}`, get byState() { return g() === "state"; }, get groupBy() { return g(); }, stance: showStance(l), noteOf: (x) => noteOf(l, x),
+    isNew: (x) => added(x) || WatchRows.news.isNew(x), onOpen: (oid, x) => seenIn(id, x) };
   const kept = OneList.cached(bills);
   if (kept.length === bills.length && !t?.items) OneList.draw(sb, kept, opt);
   const rows = await OneList.items(bills);
   if (t) Object.assign(t, { items: rows, opt });
   OneList.draw(sb, rows, opt);
-  FOLLOWED[slug] = rows;
-  loaded(id, rows.map((x) => ({ key: x.key, last: x.last })), rows.filter((x) => added(x) || isNew(x)).map((x) => x.key));
+  FOLLOWED[slug] = rows; FOLLOWSIDES[slug] = showStance(l);
+  listNews(id);
+  loaded(id, rows.map((x) => ({ key: x.key, last: x.last })), rows.filter(opt.isNew).map((x) => x.key));
+  if (id === CUR) drawGbar();
 }
 function drawFollows() { return Promise.all(Object.keys(readFollows()).filter((s) => !editKeyFor(s)).map(drawFollow)); }
 
@@ -1007,7 +1134,8 @@ $("panels").addEventListener("click", (e) => {
     for (const x of FOLLOWED[a.dataset.addall] || []) {
       const w = readWatch(x.st), k2 = `${x.session}:${x.num}`;
       if (k2 in w) continue;
-      w[k2] = { seen: x.last || today(), stance: x.stance || "support" };
+      // (The list's own side only where the list states sides; otherwise no side yet, as any star.)
+      w[k2] = { seen: x.last || today(), stance: FOLLOWSIDES[a.dataset.addall] ? x.stance || null : null };
       writeWatch(x.st, w);
       n++;
     }
@@ -1131,7 +1259,8 @@ $("acts").addEventListener("click", async (e) => {
 });
 // A change in another tab (a star on a state's page, a list edited or followed): redraw, and keep the shared list in step.
 addEventListener("storage", (e) => {
-  if (/^abt:([a-z]{2}):watch$/.test(e.key || "")) { draw(); redrawAll(); }
+  if (/^abt:([a-z]{2}):watch$/.test(e.key || "")) { draw(); redrawAll(); recount(); }
+  if (e.key === WatchRows.news.KEY) { redrawAll(); recount(); if (ITEMS.length) drawNews(); }
   // (An action logged or a follow-up answered, here in a bill's card or on a state's page: the list, and the rows' lines.)
   if (/^abt:[a-z]{2}:(?:log|followups)$/.test(e.key || "")) { drawActs(); if (ITEMS.length) { drawStarred(ITEMS); starSum(); } }
   if (e.key === NAMED || e.key === PUB) { syncTabs(); drawLists(); }

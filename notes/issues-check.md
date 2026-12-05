@@ -1002,3 +1002,35 @@ decision (Alaska's and North Dakota's oil and gas tax and revenue bills, pipelin
 HJR 107 of 2025 (a right to explore for and produce oil and gas), Pennsylvania's HB 347 and HB 514 of 2025, West
 Virginia's SB 13 of 2023 (a fee on producing wells), Colorado's HB 1112 of 2026 (underground injection control wells), and
 Pennsylvania's and West Virginia's lease contract bills (plain language, standard contracts).
+
+# Artificial intelligence: algorithms and automated decisions (2026-12-05)
+
+The owner's decision: AI also takes bills that themselves name algorithms ("algorithm", "algorithmic"), automated
+decision tools ("automated (employment|lending) decision(-making) tool/system/technology", "automated decision support
+tools"), "machine learning", "facial recognition" and "large language models"; not bills that are only near the subject
+(surveillance pricing that never names an algorithm stays on Data privacy; crawlers that don't mention AI stay out).
+Filters "Algorithms and automated decisions" and "Facial recognition" were added. The old rules "pricing algorithms",
+"algorithmic discrimination" and the narrower automated-decision one were folded into the new ones (the same match must
+not count twice in a long "What it does"; for the same reason a term right after "artificial intelligence", "AI" or
+"machine learning" isn't a second mention: `AFTER_AI`).
+
+Run over the issues cache (459,651 bills, cached 2026-11-19 to 12-02): 2,067 AI bills before, 2,410 after (343 added,
+none lost); in the current sessions 1,311 before, 166 added (NY 31, Congress 26, NJ 18, IL 11, MD 8, MN 8, HI 7, WI 7,
+MA 6, RI 4, VA 4, and 1-3 in 21 more). Over all sessions: Congress 81, NY 64, NJ 37, IL 21, MD 21, MN 12.
+
+Left out after reading: privacy acts' "profiling in furtherance of (solely) automated decisions" (Virginia-model
+boilerplate: the rule needs "tool", "system" or "technology"), plain "automated systems" (phone lines, permits),
+"predictive models" (meter estimates, wildfire modelling), and algorithms that decide nothing about people: license plate
+readers' definition ("computer algorithms to convert images of license plates"), encryption, authentication and hashing,
+distributed ledgers and smart contracts (Wyoming's DAO law, Alabama's decentralized associations), computer science
+courses ("the study of computers and algorithmic processes": New Jersey's A5777), school aid formulas (New Jersey's
+A6029 of 2018). Kept as the rule says: rent-setting and personalized-pricing algorithms, social media "design,
+algorithm or feature" and recommender-system bills (they also stay on Children online), clinical and insurance
+algorithms (discrimination, prior authorization), Section 230 bills about algorithmic promotion, and facial recognition
+anywhere (police, schools, landlords, airports, betting apps' age checks, driver's licenses).
+
+Precision, 40 random new matches read in each of two rounds: first round 37 of 40 (wrong: Wyoming SF 75 of 2023 on
+DAOs, New Jersey A6029 of 2018 on school aid software, New Jersey A5777 on computer science courses; all three fixed);
+second round, on the rules as committed, 40 of 40 naming the subject, two only partly about it (Hawaii HB 1231 of 2025,
+a safe-routes surcharge that also bans facial recognition in red-light cameras; Wisconsin AB 507 of 2023, prior
+authorization rules including insurers' coverage algorithms).

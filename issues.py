@@ -98,6 +98,8 @@ SLIDE = (r"(?<!, )(?<!, or )(?<!, and )(?<!such as )(?<!\bany )"
 NOT_NATURE = (r"!\b(?:soils?|forests?|forestry|trees|timber\w*|vegetation|agricultur\w*|farm\w*|crops?|wetlands?|blue carbon|teal carbon|"
               r"natural (?:and|&) working lands|natural carbon|nature-based|grasslands?|rangelands?|biochar|regenerative|land management|"
               r"carbon smart|carbon offsets?|conservation (?:programs?|use|easements?)|enrolled|solar)\b")
+# Not right after "artificial intelligence", "AI" or "machine learning" (AI's algorithm rules: one mention, not two).
+AFTER_AI = "".join(f"(?<!\\b{w}{s})" for w in ("intelligence", "AI", "learning") for s in (" ", ", ", " and ", " or ", "/"))
 
 ISSUES = [
     {"id": "datacenters", "group": "Technology", "name": "Data centers", "words": ["data center", "hyperscale", "large load"],
@@ -124,12 +126,27 @@ ISSUES = [
                [r"(?-i)\bAI\b"], [r"\bdeep ?fakes?\b"], [r"\bsynthetic media\b"],
                [r"\bdigitally (?:altered|fabricated|manipulated|created)\b", r"\b(?:image|video|audio|likeness|depiction|recording)s?\b"],
                [r"\bdigital (?:replicas?|likeness(?:es)?)\b"], [r"\bsynthetic (?:sexual |intimate |explicit )?(?:images?|imagery|videos?)\b"],
-               [r"\bpricing algorithms?\b"], [r"\bchat ?bots?\b"], [r"\bautomated decision(?:[- ]making)? (?:tools?|systems?)\b"],
-               [r"\balgorithmic discrimination\b"]],
+               [r"\bchat ?bots?\b"],
+               # Algorithms and automated decisions (2026-12-05, the owner): bills that themselves name algorithms,
+               # automated decision tools, machine learning, facial recognition or large language models (rent-setting
+               # and pricing algorithms, algorithmic feeds, clinical and insurance algorithms, hiring tools). Not bills
+               # only near the subject that never say so (surveillance pricing stays on Data privacy), nor algorithms
+               # that aren't deciding anything about people: license plate readers' definition ("computer algorithms to
+               # convert images of license plates"), encryption and hashing, distributed ledgers and smart contracts, computer
+               # science courses ("the study of computers and algorithmic processes"), school aid formulas. A term right after "AI"
+               # or "artificial intelligence" ("artificial intelligence and machine learning") is the same mention, not a
+               # second one (a long "What it does" needs two).
+               [AFTER_AI + r"\balgorithm(?:s|ic|ics|ically)?\b",
+                r"!\b(?:license plates?|encrypt\w*|cryptograph\w*|authentication algorithms?|hash(?:ing|es)?|distributed ledgers?|blockchains?|smart contracts?|decentralized autonomous|computer science|(?:school|state) aid)\b"],
+               [r"\bautomated[- ](?:employment |lending )?decisions?(?:[- ]making)?(?: support)? (?:tools?|systems?|technolog(?:y|ies))\b"],
+               [AFTER_AI + r"\bmachine[- ]learning\b"], [AFTER_AI + r"\bfac(?:ial|e) recognition\b"],
+               [r"\blarge language models?\b"]],
      "none": [r"\binsemination\b"],
      "filters": {"Deepfakes and elections": [r"\bdeep ?fake", r"\bsynthetic media\b", r"\bdigitally (?:altered|fabricated|manipulated|created)\b", r"\belection"],
                  "Chatbots": [r"\bchat ?bots?\b", r"\bcompanion\b"],
                  "Hiring, insurance and decisions": [r"\bautomated decision", r"\balgorithmic discrimination\b", r"\bemploy", r"\bhiring\b", r"\binsur"],
+                 "Algorithms and automated decisions": [r"\balgorithm", r"\bautomated[- ](?:employment |lending )?decision", r"\bmachine[- ]learning\b"],
+                 "Facial recognition": [r"\bfac(?:ial|e) recognition\b", r"\bbiometric surveillance\b"],
                  "Government use": [r"\bstate agenc", r"\bgovernmental? (?:entit|agenc|bod|unit)", r"\bpublic (?:bod|entit|agenc)"]}},
     {"id": "kidsonline", "group": "Technology", "name": "Children online and social media", "words": ["social media", "age verification", "app store", "kids online"],
      "filters": {"Age checks for adult websites": [r"\bpornograph", r"\bharmful (?:to minors|material)\b", r"\badult[- ](?:only )?(?:websites?|content|material)\b", r"\bsexual material\b"],
@@ -1102,6 +1119,39 @@ for _issue in ISSUES:
     _issue["_none"] = [_compile(p) for p in _issue.get("none", [])] + ([_NotBoycott()] if _issue["id"] in BOYCOTT_SKIP else [])
     _issue["_filters"] = {k: [_compile(p) for p in v] for k, v in _issue.get("filters", {}).items()}
 BY_ID = {i["id"]: i for i in ISSUES}
+
+# "Related issues" on an issue's page (2026-12-05, the owner): plain links under its description, chosen by hand, a few
+# each, closest first. Only subjects that share bills or readers (AI and data privacy; the natural hazards), never a
+# pairing that reads as a side in a debate; issues with no clear neighbour have none.
+RELATED = {
+    "datacenters": ["utilityrates", "ai", "water"], "pfas": ["water", "plastics", "fluoride"],
+    "ai": ["privacy", "kidsonline", "datacenters"], "kidsonline": ["privacy", "phones", "ai"], "phones": ["kidsonline"],
+    "privacy": ["ai", "kidsonline"],
+    "housing": ["tenants", "strentals", "homeless"], "tenants": ["housing", "homeless", "strentals"],
+    "strentals": ["housing", "tenants"], "homeless": ["housing", "tenants"], "homeinsurance": ["wildfire", "earthquakes"],
+    "minwage": ["paidleave", "unions", "childlabor"], "paidleave": ["childcare", "minwage"], "unions": ["minwage", "paidleave"],
+    "childlabor": ["minwage"], "childcare": ["paidleave", "familycredits"],
+    "drugcosts": ["coverage", "medicaldebt"], "coverage": ["drugcosts", "medicaidwork", "mentalhealth"],
+    "medicaidwork": ["coverage"], "medicaldebt": ["drugcosts", "coverage"], "mentalhealth": ["coverage", "overdose"],
+    "abortion": ["contraception", "ivf"], "contraception": ["abortion", "ivf"], "ivf": ["abortion", "contraception"],
+    "fluoride": ["vaccines", "water"], "vaccines": ["fluoride"],
+    "foodadditives": ["schoolmeals"], "schoolmeals": ["foodadditives"],
+    "cannabis": ["psychedelics", "kratom", "overdose"], "psychedelics": ["cannabis", "kratom", "mentalhealth"],
+    "kratom": ["cannabis", "psychedelics"], "overdose": ["cannabis", "mentalhealth"],
+    "police": ["bail", "protest"], "bail": ["police"],
+    "voting": ["redistricting", "rcv", "popularvote", "campaignfinance"], "redistricting": ["voting"],
+    "campaignfinance": ["voting", "initiatives"], "initiatives": ["voting", "rcv"], "rcv": ["voting", "initiatives"],
+    "popularvote": ["voting"],
+    "wildfire": ["earthquakes", "landslides", "homeinsurance"], "earthquakes": ["volcanoes", "landslides", "wildfire"],
+    "volcanoes": ["earthquakes", "landslides"], "landslides": ["earthquakes", "wildfire", "volcanoes"],
+    "nuclear": ["climate", "utilityrates"], "climate": ["utilityrates", "nuclear", "ccs"],
+    "utilityrates": ["datacenters", "climate", "nuclear"], "ccs": ["oilgas", "climate"], "oilgas": ["ccs", "earthquakes", "climate"],
+    "water": ["datacenters", "pfas"], "plastics": ["pfas"],
+    "incometax": ["proptax", "tipstax", "retiretax"], "proptax": ["incometax", "retiretax"], "tipstax": ["incometax", "minwage"],
+    "retiretax": ["incometax", "proptax"], "familycredits": ["childcare", "incometax"], "grocerytax": ["familycredits", "incometax"],
+    "estatetax": ["incometax"],
+}
+assert all(i in BY_ID and all(j in BY_ID and j != i for j in js) for i, js in RELATED.items()), "RELATED: unknown issue"
 
 
 def _find(issue, text):

@@ -13,7 +13,14 @@
 //   date, due, out, later, sessionLabel, old, found, gone, stance, rules, yearGroup, other (the second number, New York's
 //   same-as bill, shown under the first as on the state's Bills list)}; label: the status words, from
 //   billfacts.js: the state's page works them out, the other pages read them from the status rows).
-// WatchRows.newsHtml(entries): "3 with news since you last looked · Mark all as seen", above the list.
+// WatchRows.newsHtml(entries): "3 with news since you last looked · Mark all as seen", above the list; the count folds open
+//   to one line per bill (2026-12-05).
+// opt.groupBy: "deadline" (the groups above), "state" (opt.byState too) or "side" (Support, Oppose, No side yet; 2026-12-05);
+//   WatchRows.groupBy()/setGroupBy() keep the person's choice, the same on Your bills and every state's Watchlist tab.
+// opt.isOff(x): a bill taken off the list this visit (Edit's Remove, or the card's): greyed; the page's buttons(x) says
+//   "Removed · Undo".
+// WatchRows.news: one record of what's new, per bill, whichever list it's seen in (2026-12-05, the owner): news.isNew(x),
+//   news.see(x); see below.
 const WatchRows = (() => {
   const ORDER = ["soon", "session", "year", "later", "idle", "done"];
   const NAMES = { soon: "Due soon", session: "In the legislature", later: "Later", idle: "Out of time this session", done: "Decided or ended" };
@@ -77,6 +84,37 @@ const WatchRows = (() => {
   // The bills in the order the list shows them (a shared list's bills are saved in it too).
   const ordered = (list, name) => { const o = orderOf(list); return [...list].sort((a, b) => o.indexOf(groupOf(a)) - o.indexOf(groupOf(b)) || sortIn(a, b, name)); };
   const idOf = (opt, x) => `${opt.tab}-${x.key.replace(/[^\w]/g, "_")}`;
+  // The side down a row's left edge: teal support, red oppose, green a law that was supported; none, no side picked. The
+  // bar has its words as a tip, and a quiet key above the list says what each colour means (only those the list has).
+  const SIDE_WORDS = { "wr-sup": "Support", "wr-opp": "Oppose", "wr-won": "Supported, now law" };
+  const sideClass = (x) => (!x.found || x.gone ? "" : x.stance === "oppose" ? " wr-opp" : x.stance === "support" ? (x.stage === 5 ? " wr-won" : " wr-sup") : "");
+  function sideKey(list) {
+    const on = new Set(list.map((x) => sideClass(x).trim()).filter(Boolean));
+    if (!on.size) return "";
+    return `<p class="wr-key" aria-hidden="true">${Object.keys(SIDE_WORDS).filter((k) => on.has(k)).map((k) => `<span class="wr-k ${k}">${SIDE_WORDS[k]}</span>`).join("")}</p>`;
+  }
+  // Grouped by the side taken: Support, Oppose, No side yet, each in the list's usual order (what's due first).
+  const SIDE_GROUPS = [["support", "Support"], ["oppose", "Oppose"], ["", "No side yet"]];
+  const sideGroupOf = (x) => (x.stance === "oppose" || x.stance === "support" ? x.stance : "");
+  // How the lists are grouped, kept in this browser for Your bills and every state's Watchlist tab alike ("Group by
+  // state" before: abt:yourbills:bystate).
+  const GROUP_KEY = "abt:groupby";
+  function groupBy() {
+    try {
+      const v = localStorage.getItem(GROUP_KEY);
+      if (v === "deadline" || v === "state" || v === "side") return v;
+      return localStorage.getItem("abt:yourbills:bystate") === "1" ? "state" : "deadline";
+    } catch (e) { return "deadline"; }
+  }
+  function setGroupBy(v) { try { localStorage.setItem(GROUP_KEY, v); } catch (e) {} }
+  // "Group by: Deadline · State · Your side", and Edit (which shows Remove on each row) on the right. states: whether
+  // State is offered (not on one state's page, nor a list of one state's bills); edit: whether the list can be edited.
+  function groupBar(cur, { states = true, edit = false, editing = false } = {}) {
+    const opts = [["deadline", "Deadline"], ...(states ? [["state", "State"]] : []), ["side", "Your side"]];
+    const now = !states && cur === "state" ? "deadline" : cur;
+    return `<div class="wr-bar-top"><span class="wr-gby" role="group" aria-label="Group by">Group by: ${opts.map(([k, w]) => `<button type="button" class="linkish" data-groupby="${k}" aria-pressed="${now === k}">${w}</button>`).join('<span class="wr-dot" aria-hidden="true">·</span>')}</span>`
+      + (edit ? `<button type="button" class="wr-edit" data-wedit aria-pressed="${editing}">${editing ? "Done" : "Edit"}</button>` : "") + "</div>";
+  }
   // One row. opt: {tab (an id for the rows' ids), byState, oneState (no state badge), stance (show Support too), stName,
   // isNew(x), newText(x), noteOf(x), remove (a Remove button on bills from sessions no longer on the site), buttons(x) (the
   // star and the list button), card(x) (an open bill's card, drawn by the page itself; else the box is filled by someone
@@ -85,7 +123,6 @@ const WatchRows = (() => {
     const id = idOf(opt, x), name = opt.stName || ((s) => s.toUpperCase());
     const st = opt.byState || opt.oneState ? "" : `<span class="wr-st" title="${h(name(x.st))}">${x.st === "us" ? "US" : x.st.toUpperCase()}</span>`;
     const yr = x.old || x.upcoming ? ` <small>${h(x.sessionLabel || x.session)}</small>` : "";
-    const btns = `<span class="wr-btns">${opt.buttons ? opt.buttons(x) : ""}</span>`;
     if (x.gone) {
       return `<li class="wr-row wr-gone" data-key="${h(x.key)}"><div class="wr-grow"><span class="wr-num">${st}${h(numText(x.st, x.num))}</span>`
         + `<span class="wr-tt">${h(x.sessionLabel || x.session)}: no longer on this site</span>`
@@ -95,7 +132,9 @@ const WatchRows = (() => {
     const shown = `<span class="wr-n1">${h(numText(x.st, x.full || x.num))}</span>${two}`, note = opt.noteOf?.(x);
     // The side, when one is chosen (stars start with none, so a missing tag means none chosen, not "support").
     // (A shared or named list marks every bill with a side: Support shows there only when the list uses sides, opt.stance.)
+    // (One coloured word under the star and list button, 2026-12-05, the owner; the side is chosen in the opened card.)
     const stance = x.stance === "oppose" || (x.stance === "support" && opt.stance !== false) ? `<span class="wr-stance ${x.stance}">${x.stance === "oppose" ? "Oppose" : "Support"}</span>` : "";
+    const btns = `<span class="wr-btns"><span class="wr-icons">${opt.buttons ? opt.buttons(x) : ""}</span>${stance}${opt.after ? opt.after(x) : ""}</span>`;
     // What's new, inside the row (2026-11-24, the owner's design: no separate box above the list): what happened and its
     // day in bold (newText(x)), then the step's odds in grey (oddsOf(x), the state's page only). And what the person did
     // about it ("✓ You wrote to Sens. Amato and Schepisi · Nov 26": wroteOf(x)).
@@ -124,9 +163,9 @@ const WatchRows = (() => {
     const told = plain(x.action) && plain(x.label).includes(plain(x.action));
     const act = x.via ? `${h(x.via.num)}: ${h(x.via.label)} · ` : x.action && !told && !fresh ? `${h(x.action)} · ` : "";
     const when = [x.found && lastDay && !sameDay ? `<span>${act}${fullDay(lastDay).replace(/ /g, "\u00a0")}</span>` : "",
-      due ? `<span class="wr-dl">${h(due).replace(/\b([A-Z][a-z]{2}) (\d)/g, "$1 $2")}</span>` : x.out && opt.byState ? '<span class="wr-dl">Out of time this session</span>' : ""].filter(Boolean).join("");
+      due ? `<span class="wr-dl">${h(due).replace(/\b([A-Z][a-z]{2}) (\d)/g, "$1 $2")}</span>` : x.out && (opt.byState || opt.groupBy === "side") ? '<span class="wr-dl">Out of time this session</span>' : ""].filter(Boolean).join("");
     const where = `<span class="wr-where bstat">${x.found ? BillFacts.pips(x.stage, uni, over.trim(), x.label, x.st) + `<span class="stg s${x.stage}${over}">${h(x.label)}</span>` : ""}`
-      + `${when ? `<span class="stw">${when}</span>` : ""}${stance}</span>`;
+      + `${when ? `<span class="stw">${when}</span>` : ""}</span>`;
     const back = x.later && x.later[0] > x.session ? `<p class="wr-again">Back in ${h(x.later[2])} as <a href="${h(x.later[3])}#${h(x.later[1])}">${h(numText(x.st, x.later[1]))}</a>${x.laterStar || ""}</p>` : "";
     // A bill the session's data doesn't have: said plainly, with the legislature's own page for the number when it has
     // the shape of the session's numbers (onelist.js's ext). Nothing on this site to open.
@@ -135,14 +174,15 @@ const WatchRows = (() => {
       try { ext = x.ext ? `<a href="${h(x.ext)}" target="_blank" rel="noopener">${h(numText(x.st, x.num))} on ${h(new URL(x.ext).hostname.replace(/^www\./, ""))} ↗</a>` : ""; } catch (e) { ext = ""; }
       return `<li class="wr-row${yr ? " wr-yr" : ""}${two ? " wr-two" : ""}" data-key="${h(x.key)}"><div class="wr-btn wr-miss"><span class="wr-num">${st}${shown}${yr}</span>`
         + `<span class="wr-tt">Not found in ${h(name(x.st))}'s ${h(x.sessionLabel || x.session)} bills. It may have been renumbered or withdrawn.</span>`
-        + `<span class="wr-where bstat">${stance}${ext}</span></div>${btns}</li>`;
+        + `<span class="wr-where bstat">${ext}</span></div>${btns}</li>`;
     }
     opt.onRow?.(id, x);
     const card = opt.card ? opt.card(x) : null;
     // (The side down the row's left edge: red for a bill the person opposes, teal for one they support, green for a law
     // they wanted.)
-    const side = x.stance === "oppose" ? " wr-opp" : x.stance === "support" ? (x.stage === 5 ? " wr-won" : " wr-sup") : "";
-    return `<li class="wr-row${yr ? " wr-yr" : ""}${two ? " wr-two" : ""}${side}${fresh ? " wr-fresh" : ""}" data-key="${h(x.key)}"><button type="button" class="wr-btn rowbtn" data-open="${h(id)}" aria-controls="emb-${h(id)}" aria-expanded="${card != null}">`
+    const side = sideClass(x), off = opt.isOff?.(x) ? " wr-off" : "";
+    const bar = side ? `<span class="wr-bar" title="${h(SIDE_WORDS[side.trim()])}"></span>` : "";
+    return `<li class="wr-row${yr ? " wr-yr" : ""}${two ? " wr-two" : ""}${side}${off}${fresh ? " wr-fresh" : ""}" data-key="${h(x.key)}">${bar}<button type="button" class="wr-btn rowbtn" data-open="${h(id)}" aria-controls="emb-${h(id)}" aria-expanded="${card != null}">`
       + `<span class="wr-num">${st}${shown}${yr}${fresh ? '<span class="wr-newmark">New</span>' : ""}</span><span class="wr-tt">${h(x.title)}</span>${note ? `<span class="wr-note">${h(note)}</span>` : ""}${news}${did}${where}</button>`
       + `${btns}${back}<div class="wr-emb" id="emb-${h(id)}"${card != null ? "" : " hidden"}>${card || ""}</div></li>`;
   }
@@ -184,7 +224,12 @@ const WatchRows = (() => {
       });
     }
     let html = "";
-    if (opt.byState) {
+    if (opt.groupBy === "side") {
+      html = SIDE_GROUPS.map(([k, name]) => {
+        const xs = ordered(list.filter((x) => sideGroupOf(x) === k), opt.stName);
+        return xs.length ? `<section class="wr-grp wr-side" data-side="${k || "none"}"><h2 class="wr-ghd">${name} <span class="wr-n">· ${xs.length} bill${xs.length === 1 ? "" : "s"}</span></h2><ol class="wr-list">${xs.map((x) => rowHtml(x, opt)).join("")}</ol></section>` : "";
+      }).join("");
+    } else if (opt.byState) {
       const name = opt.stName || ((s) => s), by = new Map();
       for (const x of list) (by.get(x.st) || by.set(x.st, []).get(x.st)).push(x);
       html = [...by.keys()].sort((a, b) => name(a).localeCompare(name(b))).map((st) => {
@@ -198,7 +243,7 @@ const WatchRows = (() => {
         return xs.length ? `<section class="wr-grp" data-g="${g}">${groupHead(g, xs, opt)}<ol class="wr-list">${xs.map((x) => rowHtml(x, { ...opt, groupDay: gd })).join("")}</ol></section>` : "";
       }).join("");
     }
-    box.innerHTML = html;
+    box.innerHTML = sideKey(list) + html;
     for (const n of box.querySelectorAll(".wr-num")) { RO?.observe(n); placeBtns(n); }
   }
   // The star and list button sit under the number, however many lines it takes (a state's badge on its own line at phone
@@ -212,10 +257,50 @@ const WatchRows = (() => {
   const RO = typeof ResizeObserver === "function" ? new ResizeObserver((es) => { for (const e of es) placeBtns(e.target); }) : null;
   // Above the list, one line: "3 with news since you last looked · Mark all as seen" (the news itself is in the rows,
   // 2026-11-24; this was a box listing it). entries: the bills with news. "Mark all as seen" is data-wseenall.
-  function newsHtml(entries) {
+  // The count folds open (closed at first, 2026-12-05, the owner) to one line per bill: its number (with its state on Your
+  // bills), what happened, the day; a line (data-wnews, its row's key) opens the bill's row and goes to it (the page's own
+  // listener). It stays open or closed as it was when drawn again (box: where it goes).
+  function newsHtml(entries, box) {
     if (!entries.length) return "";
-    return `<p class="wnews-line"><span>${entries.length} with news since you last looked</span><button type="button" class="linkish" data-wseenall>Mark all as seen</button></p>`;
+    const open = !!box?.querySelector?.("details.wnews-d")?.open;
+    const items = entries.map((e) => `<li><button type="button" class="wnews-it" data-wnews="${h(e.key)}"><b>${h(e.num)}</b> ${h(e.what)}${e.date ? ` · ${h(e.date).replace(/ /g, "\u00a0")}` : ""}</button></li>`).join("");
+    return `<div class="wnews-line"><details class="wnews-d"${open ? " open" : ""}><summary>${entries.length} with news since you last looked</summary><ul class="wnews-list">${items}</ul></details>`
+      + `<button type="button" class="linkish" data-wseenall>Mark all as seen</button></div>`;
   }
+  // ---- What's new, one record per bill (2026-12-05, the owner: a bill new on Starred was not new on her own list) ----
+  // A bill is new when it has an action (not paperwork) after the day this browser last saw it, wherever that was: opened
+  // on its state's page, on Your bills in any list, or "Mark all as seen". A starred bill's day seen is its star's own
+  // (abt:<st>:watch, `seen`, which the state's pages keep); any other bill's, abt:billseen ({"ny:2025:A7620": "2026-12-04"},
+  // for the bills on Your bills' lists; see() writes both). A bill shown for the first time, not starred, starts as seen
+  // where it is now.
+  const BSEEN = "abt:billseen";
+  const readJ = (k) => { try { const o = JSON.parse(localStorage.getItem(k) || "{}"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } };
+  const writeJ = (k, o) => { try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) {} };
+  const bnum = (x) => String(x.num).replace(/(\d)[A-Z]$/, "$1");
+  const starOf = (x) => { const e = readJ(`abt:${x.st}:watch`)[`${x.session}:${bnum(x)}`]; return e == null ? null : typeof e === "object" ? e : { seen: typeof e === "string" ? e : "" }; };
+  const dayOf = (x) => x.news ?? x.last ?? "";
+  const news = {
+    seenDay(x) {
+      const s = starOf(x), b = readJ(BSEEN)[x.key];
+      if (s) return s.seen || "";
+      return b == null ? null : b;
+    },
+    isNew(x) {
+      if (!x || !x.found || x.gone) return false;
+      let d = news.seenDay(x);
+      if (d == null) { const o = readJ(BSEEN); o[x.key] = dayOf(x) || ""; writeJ(BSEEN, o); return false; }
+      return !!dayOf(x) && dayOf(x) > d;
+    },
+    // Seen now: the day of its latest action, in both records (a star's too, so its state's pages agree).
+    see(x) {
+      const d = x.last || dayOf(x) || "";
+      const o = readJ(BSEEN);
+      if ((o[x.key] || "") < d) { o[x.key] = d; writeJ(BSEEN, o); }
+      const k = `abt:${x.st}:watch`, w = readJ(k), wk = `${x.session}:${bnum(x)}`;
+      if (w[wk] != null) { const e = typeof w[wk] === "object" ? w[wk] : { seen: "" }; if ((e.seen || "") < d) { w[wk] = { ...e, seen: d }; writeJ(k, w); } }
+    },
+    KEY: BSEEN,
+  };
   // ---- Your actions, and a nudge when a bill moved after you acted (2026-12-03, the owner;
   // live the same day after three looks at a mock-up) ----
   // The action log is each state's, kept in this browser (abt:<st>:log, tracker.html's LOG: "2025:S1234" -> [{id, d, who,
@@ -298,5 +383,6 @@ const WatchRows = (() => {
   const actionsText = (rows, opt = {}) => rows.filter((r) => !opt.only || r.st === opt.only)
     .map((r) => `${fullDay(r.d)} · ${didOf(r, 0)} ${r.who}${r.note ? ` (${r.note})` : ""} · ${opt.oneState ? "" : `${r.st.toUpperCase()} `}${r.num}, ${r.title}${r.now ? ` (now: ${lc(r.now)})` : ""}`
       + (opt.msgs && r.msg ? `\n\n${r.msg.replace(/^/gm, "    ")}\n` : "")).join("\n");
-  return { ORDER, NAMES, place, ordered, sortIn, rowHtml, draw, newsHtml, numText, day, fullDay, idOf, follow, seenOf, setSeen, actionsHtml, actionsText };
+  return { ORDER, NAMES, place, ordered, sortIn, rowHtml, draw, newsHtml, numText, day, fullDay, idOf, follow, seenOf, setSeen, actionsHtml, actionsText,
+    groupBy, setGroupBy, groupBar, news };
 })();

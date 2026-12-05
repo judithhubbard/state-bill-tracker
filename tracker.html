@@ -186,8 +186,6 @@ a.act-btn { display: inline-block; text-align: center; text-decoration: none; }
 .billfoot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; font-size: 13.5px; color: var(--ink-2); padding-top: 10px; border-top: 1px solid var(--rule); }
 .billfoot .yourreps { margin: 0; font-size: 13.5px; min-width: 0; max-width: 100%; }  /* (a long place list's menu wraps, not the page) */
 .wcan .billfoot { border-top: 0; padding-top: 4px; }  /* (on a card it follows the rows' own last line) */
-/* An open bill's side is chosen once, in its panel (.ta2-side): the row's own buttons under the star hide meanwhile. */
-#list .bill[open] > summary .sides, #list details.bill[open] + .rowstar .sides { display: none; }
 /* One bill shown (drawAll(): html.onebill): the bill and its "Showing one bill · Clear all" chip, nothing of the list's. */
 html.onebill #filtered:has(> #view-bills:not([hidden])) > #side, html.onebill .resultbar, html.onebill #more { display: none !important; }
 html.onebill #filtered:has(> #view-bills:not([hidden])) { display: block; }
@@ -267,15 +265,25 @@ input[type="search"], select { width: 100%; min-width: 0; font: inherit; font-si
    buttons, and a closed <details> hides everything but its summary, so they sit just after the row, in its wrapper. */
 .billrow { position: relative; }
 .starspace { display: grid; gap: 1px; visibility: hidden; }
-/* With the list button beside the star (named.js): the two side by side, the stance below them. */
-.starspace:has(.nlbtn), .billrow > .rowstar:has(.nlbtn) { grid-template-columns: auto auto; justify-content: start; column-gap: 2px; }
-.starspace:has(.nlbtn) .sides, .rowstar:has(.nlbtn) .sides { grid-column: 1 / -1; }
-.starspace .nlbtn { width: 26px; }
-.starspace .watchbtn { display: inline-block; }
-.starspace .sides { display: inline-flex; }
-.billrow > .rowstar { position: absolute; left: 4px; top: calc(12px + 19.55px); display: grid; justify-items: start; }
-.rowstar .nlbtn { margin-top: -3px; }
-.billrow > .rowstar.two { top: calc(12px + 2 * 19.55px); }
+/* The star and the list button (named.js) side by side, always in the same place (.rowicons), and under them the side
+   taken, one coloured word (.rowside); the side is chosen in the opened bill's "Your side" (2026-12-05, the owner). */
+.billrow > .rowstar { position: absolute; left: 4px; top: calc(12px + 19.55px + 2px); display: grid; justify-items: start; }
+.billrow > .rowstar.two { top: calc(12px + 2 * 19.55px + 2px); }
+.rowicons { display: flex; align-items: center; gap: 6px; }
+.rowicons .watchbtn, .rowicons .nlbtn { width: 26px; height: 26px; margin: 0; padding: 0; display: inline-grid; place-items: center; border-radius: 5px; }
+.starspace .rowicons > span { display: inline-block; }
+.rowside { font: 600 11.5px/1.4 var(--body); margin: 1px 0 0 2px; }
+.rowside.support { color: var(--signed-ink); }
+.rowside.oppose { color: var(--veto-ink); }
+/* Phones: 40px each to tap (the invisible copies keep their room). */
+@media (max-width: 640px) {
+  .billrow > .rowstar { left: 0; top: calc(12px + 19.55px - 4px); }
+  .billrow > .rowstar.two { top: calc(12px + 2 * 19.55px - 4px); }
+  .rowicons { gap: 2px; }
+  .rowicons .watchbtn, .rowicons .nlbtn { width: 40px; height: 40px; }
+  .rowside { margin: -4px 0 0 8px; }
+  .wrows .wr-btns .watchbtn { width: 40px; height: 40px; }
+}
 .bill > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 116px minmax(0, 1fr) 190px; gap: 14px; padding: 12px 4px; align-items: start; }
 .bill > summary::-webkit-details-marker { display: none; }
 .bill > summary:hover { background: var(--sheet); }
@@ -442,8 +450,6 @@ table.oc th { vertical-align: bottom; }
 }
 @media (max-width: 640px) {
   .bill > summary { grid-template-columns: 86px minmax(0, 1fr); }
-  /* Support / Oppose stacked, so they fit the number column instead of running into the title. */
-  .starspace .sides, .rowstar .sides { flex-direction: column; align-items: stretch; }
   .bill > summary .status { grid-column: 2; }
   .bill > summary .status .pips { max-width: 170px; }
   /* (A phone's open bill uses the width: a small indent, and the Draft button only as wide as its word. 2026-11-28.) */
@@ -1536,6 +1542,8 @@ details.morefilters #moreCount { margin-left: 6px; color: var(--gold); text-tran
 :root .wcan > :is(h2, h3, h4, h5, h6) { margin: 0; font: 600 12px var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
 .wcard .wside { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--ink-2); }
 .wcard .wside .sides { margin: 0; padding: 0; }
+.wcard .wside .wcardrm { margin-left: auto; font-size: 13.5px; color: var(--ink-2); }
+.wcard .wside .wcardrm:hover { color: var(--veto-ink); }
 .wcard .wside .wlists { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
 #wlList > .wrows { margin-top: 14px; }
 /* The header (2026-11-26, the owner's choice of a compact header): the session menu beside the title; the party line with
@@ -5927,7 +5935,7 @@ function foldedBlock(b) {
 }
 // "Your side", once, above the people to write to.
 // (sug: the side a shared link suggests, pressed but not saved: "from the link" says so until the visitor picks one.)
-const sideLine = (b, side, sug = false) => `<p class="ta2-side">Your side <span class="seg${sug ? " sug" : ""}">${["support", "oppose"].map((s) => `<button type="button" data-panelstance="${s}" data-idx="${b.idx}" aria-pressed="${side === s}">${s[0].toUpperCase() + s.slice(1)}</button>`).join("")}</span>${sug ? ` <small class="sugnote">from the link; pick one to keep it</small>` : ""}${listButton(b) ? `<span class="wlists">Lists ${listButton(b)}</span>` : ""}</p>`;
+const sideLine = (b, side, sug = false) => `<p class="ta2-side">Your side <span class="seg${sug ? " sug" : ""}">${["support", "oppose"].map((s) => `<button type="button" data-panelstance="${s}" data-idx="${b.idx}" aria-pressed="${side === s}">${s[0].toUpperCase() + s.slice(1)}</button>`).join("")}</span>${sug ? ` <small class="sugnote">from the link; pick one to keep it</small>` : ""}</p>`;
 
 // Bills still open for comment, listed right here (filters on the Bills tab don't apply).
 let openShown = 25;
@@ -7730,7 +7738,7 @@ function billRow(b) {
           <div class="status bstat">${track(b)}${statusText(b)}</div>
         </summary>
         <div class="detail"></div>
-      </details><div class="rowstar${second ? " two" : ""}">${watchButton(b)}</div></div>`.replace(/ role="button" tabindex="0" aria-label="What this means"/g, ' aria-hidden="true"')
+      </details><div class="rowstar${second ? " two" : ""}">${rowStar(b)}</div></div>`.replace(/ role="button" tabindex="0" aria-label="What this means"/g, ' aria-hidden="true"')
         // (A term's tip inside the row's summary isn't a control of its own: the summary is (axe's nested-interactive,
         // OK's "Shell bill" tag, 2026-11-29); it still shows on pointing.)
         .replace(/<span class="term" role="button" tabindex="0" /g, '<span class="term" ');
@@ -8000,13 +8008,19 @@ const W_SEC_OPEN = () => recall("wsec") || {};
 const newsWhat = (t, d, b) => BF.newsWhat(t, d, b);
 // Top of the watchlist: every bill with news, the biggest news first (watchrows.js's box, as on /your-bills/; rows:
 // watchRow()'s, each row's button data-wnews="<its key>").
+// Under a row's number on the Watchlist tab: Remove (while Edit is on), or, once removed, "Removed · Undo".
+let W_EDIT = false;
+function removeBit(b) {
+  if (!isWatched(b)) return `<span class="wr-rm">Removed <span aria-hidden="true">·</span> <button type="button" class="linkish" data-wrundo="${b.idx}" aria-label="Undo: put ${esc(b.nums[0])} back on your watchlist">Undo</button></span>`;
+  return W_EDIT ? `<button type="button" class="wr-rmbtn" data-wrm="${b.idx}" aria-label="Remove ${esc(b.nums[0])} from your watchlist">Remove</button>` : "";
+}
 function newsBox(rows) {
   const items = rows.map((r) => ({ r, acts: newActions(r.b) })).filter((x) => x.acts.length)
     .sort((x, y) => BF.newsWeight(x.r.b, x.acts[0]) - BF.newsWeight(y.r.b, y.acts[0]) || y.acts[0][0].localeCompare(x.acts[0][0]));
   return WatchRows.newsHtml(items.map(({ r, acts }) => {
     const [d, t] = acts[0], kind = /^SIGNED/.test(t) ? "ok" : /^VETOED/.test(t) ? "no" : "";
     return { key: r.key, kind, what: newsWhat(t, d, r.b), num: WatchRows.numText(STATE.code, r.full), title: r.b.title, date: fmtDate(d), more: acts.length > 1 && !kind ? acts.length - 1 : 0 };
-  }));
+  }), $("wlList"));
 }
 // A new star has no side yet: the person picks support or oppose (a decided bill has none to pick).
 // (Starring keeps the side already picked in the bill panel, 2026-11-25, the owner: "I already selected support".)
@@ -8016,7 +8030,15 @@ function toggleWatch(b) {
   if (isWatched(b) && watchStance(b)) { const all = panelStances(); all[billKey(b)] = watchStance(b); try { localStorage.setItem(STANCE_STORE, JSON.stringify(all)); } catch (e) {} }  // (and unstarring keeps it)
   setWatch(b, isWatched(b) ? null : { seen: b.last || "", stance: panelStances()[billKey(b)] || null });
 }
-function markSeen(b) { const e = watchEntry(b); if (e && e.seen !== (b.last || "")) { setWatch(b, { ...e, seen: b.last || "" }); updateWatchTab(); } }
+function markSeen(b) {
+  const e = watchEntry(b);
+  if (e && e.seen !== (b.last || "")) { setWatch(b, { ...e, seen: b.last || "" }); updateWatchTab(); }
+  // (A bill also on a list on Your bills, abt:billseen: seen here, it's seen there too. WatchRows.news, 2026-12-05.)
+  if (window.WatchRows?.news) try {
+    const k = `${STATE.code}:${DATA.session}:${baseNum(b.nums[0])}`, o = JSON.parse(localStorage.getItem(WatchRows.news.KEY) || "{}");
+    if (k in o && (o[k] || "") < (b.last || "")) { o[k] = b.last; localStorage.setItem(WatchRows.news.KEY, JSON.stringify(o)); }
+  } catch (err) {}
+}
 // The Watchlist tab: how many bills, and a badge for how many have news.
 let TAB_LATER = false;
 function updateWatchTab() {
@@ -8041,16 +8063,23 @@ const SIDES = [["support", "Support"], ["oppose", "Oppose"]];
 // (attr: the buttons' data attribute and value; on, the side pressed.)
 const sideButtons = (b, on, attr) => `<span class="sides" role="group" aria-label="Your side on ${esc(b.nums[0])}">${SIDES.map(([k, w]) => `<button type="button" class="sidebtn ${k}" ${attr} data-side="${k}" aria-pressed="${on === k}">${w}</button>`).join("")}</span>`;
 function starSpace(b) {
-  const e = watchEntry(b);
-  return `<span class="watchbtn">${e ? "★" : "☆"}</span>` + (showStance(b, e) ? `<span class="sides">${SIDES.map(([k, w]) => `<span class="sidebtn ${k}">${w}</span>`).join("")}</span>` : "");
+  return `<span class="rowicons"><span class="watchbtn">★</span>${listButton(b) ? '<span class="nlbtn"></span>' : ""}</span>${sideWord(b)}`;
 }
+// The side taken on a watched bill, as one coloured word under its star ("Support", "Oppose"), nothing when none is
+// chosen; it's chosen in the opened bill (sideLine(), the card's "Your side").
+function sideWord(b) {
+  const e = watchEntry(b);
+  return showStance(b, e) && (e.stance === "support" || e.stance === "oppose") ? `<span class="rowside ${e.stance}">${e.stance === "oppose" ? "Oppose" : "Support"}</span>` : "";
+}
+// A bill row's star and list button, and the side under them.
+const rowStar = (b) => `<span class="rowicons">${watchButton(b, false, true)}</span>${sideWord(b)}`;
 // Beside the star, on the public site when this browser has lists made with the list editor: a button that adds the bill
 // to them (lists_pages/named.js's menu). The star stays the watchlist.
 const listButton = (b) => (ROOT && window.NamedLists?.ready() ? NamedLists.button(NamedLists.code(STATE.code, DATA.session, b.nums[0]), b.nums[0]) : "");
 function watchButton(b, withStance = true, withList = false) {
   const e = watchEntry(b);
-  return `<button class="watchbtn" type="button" data-watch="${b.idx}" aria-pressed="${!!e}" aria-label="${e ? "Remove" : "Add"} ${esc(b.nums[0])} ${e ? "from" : "to"} your watchlist" title="${e ? "Remove from" : "Add to"} your watchlist">${e ? "★" : "☆"}</button>${withList ? listButton(b) : ""}`
-    + (withStance && showStance(b, e) ? sideButtons(b, e.stance, `data-stance="${b.idx}"`) : "");
+  return `<button class="watchbtn" type="button" data-watch="${b.idx}" aria-pressed="${!!e}" aria-label="${e ? "On your watchlist" : "Add to your watchlist"}: ${esc(b.nums[0])}" title="${e ? "On your watchlist" : "Add to your watchlist"}">${e ? "★" : "☆"}</button>${withList ? listButton(b) : ""}`
+    + (withStance ? sideWord(b) : "");
 }
 // ---- Shared lists (public site only): one link, /list/<slug>, that shows this watchlist. The lists Worker
 // (lists_worker/) keeps it; this page keeps it in step with the stars and stances, a minute after they change. Anyone
@@ -8575,14 +8604,17 @@ function renderWatchView() {
     const byIdx = new Map(every.map((x) => [x.b.idx, x])), rows = list.map((b) => watchRow(b, byIdx.get(b.idx))), rowMap = new Map();
     // ("Your actions", one line per action: actionList().)
     const acts = actionList(byIdx);
-    $("wlList").innerHTML = !list.length ? "" : `${newsBox(rows.filter((r) => isWatched(r.b)))}<div class="wrows" id="wlRows"></div>${acts ? acts.html : actionRecord(here)}`;
+    // "Group by: Deadline · Your side" (the same choice as on Your bills) and Edit, which shows Remove on each row; no
+    // star on the rows (2026-12-05, the owner: every row here is starred). A bill removed stays, greyed, to undo.
+    const gb = WatchRows.groupBy() === "side" ? "side" : "deadline";
+    $("wlList").innerHTML = !list.length ? "" : `${newsBox(rows.filter((r) => isWatched(r.b)))}${WatchRows.groupBar(gb, { states: false, edit: true, editing: W_EDIT })}<div class="wrows" id="wlRows"></div>${acts ? acts.html : actionRecord(here)}`;
     if (!list.length) { $("wlList")._rows = rowMap; return; }
     if (acts) { for (const [id, r] of acts.map) rowMap.set(id, r); $("wlList")._acts = acts.rows; }
     WatchRows.draw($("wlRows"), rows, { tab: "w", oneState: true, stName: stateName,
       isNew: (r) => isWatched(r.b) && hasNews(r.b),
       newText: (r) => { const [d, t] = newActions(r.b)[0]; return `${newsWhat(t, d, r.b)} · ${fmtDate(d)}`; },
       oddsOf: (r) => (r.b.stage >= 5 || BF.foldOf(r.b) || (r.b.stage <= 2 && endedOf(r.b)) ? "" :stepOdds(r.b, roadOf(r.b, false).now)), wroteOf: (r) => fuLine(r.b) || taWrote(r.b),
-      buttons: (r) => watchButton(r.b, false),
+      buttons: (r) => listButton(r.b), groupBy: gb, isOff: (r) => !isWatched(r.b), after: (r) => removeBit(r.b),
       card: (r) => (W_OPEN.has(billKey(r.b)) && r.w ? watchCard(r.w, true) : null),
       onRow: (id, r) => rowMap.set(id, r),
       groupExtra: (g, xs) => (g === "done" || g === "idle" ? "" : multiFor(g, xs.map((r) => r.w).filter((x) => x?.key))) });
@@ -8671,8 +8703,12 @@ function watchCard(x, bodyOnly) {
     const due = WR.dueText(b, dl, fmtDate);
     // Opened below its row, the card has no heading: the side you take goes at its top.
     const e = !SHARED && watchEntry(b);
-    const lb = SHARED ? "" : listButton(b);
-    const top = bodyOnly && (showStance(b, e) || lb) ? `<p class="wside">${showStance(b, e) ? `Your side: ${sideButtons(b, e.stance, `data-stance="${b.idx}"`)}` : ""}${lb ? `<span class="wlists">Lists ${lb}</span>` : ""}</p>` : "";
+    // (The bill's lists are beside its star on the row above, not here: 2026-12-05 mock.)
+    // "Remove from your watchlist" (on Your bills: "Remove from Starred", or for a bill of a list made here, "Remove from
+    // this list"), at the end of the card's top line (2026-12-05, the owner).
+    const rmWords = EMBED?.ownList ? "Remove from this list" : !e ? "" : EMBED ? "Remove from Starred" : "Remove from your watchlist";
+    const rmBtn = bodyOnly && rmWords ? `<button type="button" class="linkish wcardrm" data-cardrm="${b.idx}">${rmWords}</button>` : "";
+    const top = bodyOnly && (showStance(b, e) || rmBtn) ? `<p class="wside">${showStance(b, e) ? `Your side: ${sideButtons(b, e.stance, `data-stance="${b.idx}"`)}` : ""}${rmBtn}</p>` : "";
     const odds = "";  // (the row and the next step carry the step's odds; the old whole-path line said a different number)
     const why = `${!x.key && x.plan?.reason ? `<p class="why">${esc(x.plan.reason)}</p>` : ""}${!x.key ? reintroAsk(b, x.stance) : ""}`;
     const note = !SHARED && myPublished()?.group ? `<details class="noteedit"${pubText().notes[baseNum(b.nums[0])] ? " open" : ""}><summary>Add a note</summary><textarea data-pubnote="${esc(baseNum(b.nums[0]))}" rows="2" maxlength="1000" placeholder="Why this bill matters or what to say about it">${esc(pubText().notes[baseNum(b.nums[0])] || "")}</textarea></details>` : "";
@@ -8734,6 +8770,14 @@ function embedListEdit(b, remove) {
   EMBED.code = `${DATA.session}.list${[...SHARED].map(([n, st]) => `.${st === "oppose" ? "-" : ""}${n}`).join("")}`;
   renderWatchView();
 }
+// A bill of a list made in this browser, opened on Your bills ({ownList}): off the list (Your bills shows it greyed, to
+// undo).
+function embedRemoveOwn(b) {
+  if (!window.NamedLists) return;
+  const c = NamedLists.code(STATE.code, DATA.session, b.nums[0]);
+  // (Your bills hears of it from the change to abt:lists: its storage event.)
+  if (NamedLists.edit(EMBED.ownList, c, null)) countUse("your-bills/removed from a list in a card");
+}
 // Inside a list page's frame showing one bill: only its card's body.
 const ONE_CARD = () => !!EMBED && !EMBED.list && !EMBED.mine;
 
@@ -8774,6 +8818,8 @@ function embedShow(code, extra) {
   document.documentElement.classList.toggle("embedlist", !!(e.list || e.mine));
   SHARED_META = extra?.notes && Object.keys(extra.notes).length ? { title: "", group: extra.group || "the list's maker", notes: extra.notes, updated: new Date().toISOString() } : null;
   if (e.list && typeof extra?.own === "string") e.own = extra.own;
+  // (One bill of a list made in this browser, opened on Your bills: its card can take it off the list.)
+  if (e.num && typeof extra?.ownList === "string") e.ownList = extra.ownList;
   // (Opened from an issue's lists, {issue: {id, name, at}}: the part of its "What it does" on that issue comes first.)
   const iss = extra?.issue;
   ISSUE_AT = e.num && iss && typeof iss.name === "string" && /^\d+\|./.test(iss.at || "") ? { num: e.num, name: iss.name.slice(0, 80), at: iss.at } : null;
@@ -8847,12 +8893,12 @@ function redrawWatchButtons(b) {
   if (SHARED && !$("view-watch").hidden) { renderWatchView(); return; }
   for (const el of document.querySelectorAll(`.nums [data-watch="${b.idx}"]`)) {
     const box = el.parentElement;
-    box.querySelectorAll(".watchbtn, .stance, .sides, .nlbtn").forEach((x) => x.remove());
+    box.querySelectorAll(".watchbtn, .stance, .sides, .nlbtn, .rowside").forEach((x) => x.remove());
     box.insertAdjacentHTML("beforeend", watchButton(b, true, true));
   }
   for (const d of document.querySelectorAll(`.bill[data-idx="${b.idx}"]`)) {
     const star = d.parentElement.querySelector(":scope > .rowstar"), space = d.querySelector(":scope > summary .starspace");
-    if (star) star.innerHTML = watchButton(b);
+    if (star) star.innerHTML = rowStar(b);
     if (space) space.innerHTML = starSpace(b);
   }
   for (const d of document.querySelectorAll(`.bill[data-idx="${b.idx}"] .detail`)) {
@@ -9862,6 +9908,29 @@ function wire() {
       embedListEdit(BILLS[+(ls.dataset.lstance ?? ls.dataset.lremove)], ls.dataset.lremove != null); return;
     }
     if (e.target.closest("[data-wseenall]")) { for (const b of BILLS) if (isWatched(b) && hasNews(b)) markSeen(b); renderWatchView(); return; }
+    const gby = e.target.closest("[data-groupby]");
+    if (gby) { WatchRows.setGroupBy(gby.dataset.groupby); countUse(`watchlist/group by ${gby.dataset.groupby}`); renderWatchView(); $("wlList").querySelector(`[data-groupby="${gby.dataset.groupby}"]`)?.focus(); return; }
+    if (e.target.closest("[data-wedit]")) { W_EDIT = !W_EDIT; renderWatchView(); $("wlList").querySelector("[data-wedit]")?.focus(); return; }
+    const rm = e.target.closest("[data-wrm], [data-wrundo]");
+    if (rm) {
+      e.stopPropagation();
+      const b = BILLS[+(rm.dataset.wrm ?? rm.dataset.wrundo)];
+      if (rm.dataset.wrm != null ? isWatched(b) : !isWatched(b)) { toggleWatch(b); W_GONE.add(b.idx); }
+      countUse(rm.dataset.wrm != null ? "watchlist/removed" : "watchlist/undo remove");
+      renderWatchView();
+      // (The focus stays on the row: its Undo, or its Remove again.)
+      $("wlList").querySelector(`[data-wrundo="${b.idx}"], [data-wrm="${b.idx}"]`)?.focus();
+      return;
+    }
+    const crm = e.target.closest("[data-cardrm]");
+    if (crm) {
+      e.stopPropagation();
+      const b = BILLS[+crm.dataset.cardrm];
+      if (EMBED?.ownList) { embedRemoveOwn(b); return; }
+      if (isWatched(b)) { toggleWatch(b); W_GONE.add(b.idx); }
+      renderWatchView();
+      return;
+    }
     // A bill in "New since you last looked": its row opens, and the page goes to it.
     const nw = e.target.closest("[data-wnews]");
     if (nw) {
@@ -9906,9 +9975,12 @@ function wire() {
     if (btn.dataset.wl === "share") { W_SHARE_OPEN = !W_SHARE_OPEN; renderWatchView(); return; }
     if (btn.dataset.wl === "import") {
       countUse("shared-list-added");
+      // (The list's own side comes along only where it states sides: a group's list, or one with a bill opposed;
+      // otherwise "no side yet", as any star. 2026-12-05, the owner.)
+      const sides = !!SHARED_META?.group || [...SHARED.values()].includes("oppose");
       for (const b of BILLS.filter(sharedStance)) {
         const st = sharedStance(b);
-        if (!isWatched(b)) WATCH.set(billKey(b), { seen: b.last || "", stance: st });
+        if (!isWatched(b)) WATCH.set(billKey(b), { seen: b.last || "", stance: sides ? st : null });
       }
       saveWatch(); SHARED = null; SHARED_META = null; clearHash(location.pathname); render();
     } else if (btn.dataset.wl === "carry" || btn.dataset.wl === "nocarry") {

@@ -33,14 +33,16 @@ const IV = (() => {
   // The bar's choices, as apply() reads them (TOPIC is the page's).
   function passes(li, topic = TOPIC, anyState = false) {
     const o = $("#outcome").value, q = anyState ? "" : $("#stsel").value, pv = $("#party").value, s = +li.dataset.stage;
-    return (!topic || li.dataset.f.split(" ").includes(topic.slice(2))) && (!o || (o === "law" && s === 5) || (o === "moving" && s >= 1 && s <= 4))
+    // (data-out: not in the year All years shows, issueyear.js; set only in All years.)
+    return !li.dataset.out && (!topic || li.dataset.f.split(" ").includes(topic.slice(2))) && (!o || (o === "law" && s === 5) || (o === "moving" && s >= 1 && s <= 4))
       && (!q || li.dataset.st === q) && (!pv || li.dataset.p === pv);
   }
   let VIEW = "";
   function view() {
     const h = location.hash.slice(1);
     if (!ALLPAGE) return "all";
-    return h === "laws" || h === "all" ? h : "session";
+    // (#all-2025: All years showing one year, lists_pages/issueyear.js; #all-2025-ca, at California's bills.)
+    return h === "laws" ? h : /^all(-\d{4}(-[a-z]{2})?)?$/.test(h) ? "all" : "session";
   }
   // A row for a view: the list's own row, copied, its ids its own (prefix "s~", "l~"), the state named before its number.
   function copy(li, pre, label) {
@@ -265,7 +267,7 @@ const IV = (() => {
     const q = $("#stsel").value;
     if (!H1) return;
     H1.innerHTML = q ? `${esc(H1T)} <span class="h1st">· ${esc(name(q))}</span><button type="button" class="h1x">All states</button>` : esc(H1T);
-    document.title = q ? `${H1T} · ${name(q)} · State Bill Tracker` : TITLE;
+    document.title = q ? `${H1T} · ${name(q)} · State Bill Tracker` : typeof IY !== "undefined" && IY ? IY.title() : TITLE;
     fitAll();
   }
   bar.hidden = false;
