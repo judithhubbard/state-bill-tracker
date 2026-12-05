@@ -355,3 +355,95 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   compared with "&" as "and"). From 2026-12-03 on only: nothing for 2025-26's meetings. Floor sessions ("Senate Floor
   Session") are in the archive too but not linked (no list here of what a floor day took up). Check after the first
   session days of January 2027 that 50 rows cover a day (the log says when all 50 were new).
+
+## The Legislature's web service (credentials from the webmaster, 2026-12-05)
+
+- **What it is.** www.azleg.gov/xml/legservice.asmx ("LegService", ASP.NET SOAP 1.1/1.2, namespace
+  http://azleg.gov/webservices/; the page lists 70 operations, the description is ?WSDL). robots.txt disallows /xml/
+  for every program: the webmaster's offer (2026-12-01, in answer to the request for agendas, staff summaries and texts
+  at 10 s; notes/data-requests.md) is the permission. Credentials: ~/.azleg_service (line 1 user, line 2 password, mode
+  600), GitHub secrets AZLEG_USER / AZLEG_PASSWORD once the owner sets them; read in code only, never printed or saved.
+  The earlier paragraph ("found 2026-12-01") has the owner's questions about pace and the document files: record the
+  webmaster's answer here when it comes; until then 10 s a request for the service and 120 s for /legtext/ and /agendas/.
+- **Authentication:** a SOAP header, `<SOAPLegServiceHeader xmlns="http://azleg.gov/webservices/"><UserName>…
+  </UserName><Password>…</Password></SOAPLegServiceHeader>`, on a POST with `SOAPAction: "http://azleg.gov/webservices/<Op>"`.
+  On 2026-12-05 every operation tried (Sessions, BillInfo, MembersBySessionID) answered byte for byte the same without
+  it: send it anyway, as given. No answer echoed the credentials. Every answer is XML inside the SOAP body
+  (`<OpResult>`, attribute-heavy, titles in CDATA); errors not yet seen. The service states no rate limit; keep the
+  webmaster's 10 seconds a request (answers took 0.4 s, the session-wide ones 15-30 s).
+- **Session ids are apps.azleg.gov's** (Sessions: 127 = 2023, 128 = 2024, 129 = 2025, 130 = 2026, 131 = 2027, which
+  starts 2027-01-11 and already lists 35 prefiled measures on 2026-12-05: HB 2001-2013, SB 1001-1016, HR, SR, SCR, SCM).
+  Committee ids are www.azleg.gov's (2139 House Appropriations, as in data/az/azleg/committee_2139.html); floor
+  "committees" have their own (House 17 COW, 26 THIRD, 18 FINAL...; Senate 63 THIRD...: CommitteeByLegislature).
+- **Operations, by what they give (tried 2026-12-05 for 2026 and HB 2090 / HB 2001, 26 requests 10 s apart; raw answers
+  were kept in the session's scratchpad, not the repo):**
+  - *Bills:* BillsBySessionID (one call, 470 KB for 2026's 2,199 measures: number, initial and current title only);
+    BillsUpdated(SessionID, UpdatedDate) (same fields plus LastUpdated: the change list; 68 bills of 2026 were touched
+    2026-10-21, an office edit, none since 2026-11-01); BillInfo(SessionID, BillNum) (short title, introduced date,
+    each house's first and second readings, consent-calendar and caucus dates, Governor_Action ("S") and its date,
+    Chapter_Number, Now_Part_Of ("See HBs 2221, ..."), sponsors with Member_ID and type P/C, every document with its
+    address, and TRANSMIT_TO (each house and the governor, with dates); no actions, no final disposition seen);
+    SponsoredBills(member); GetKeywordsBySessionId (900 KB of keyword phrases) and GetKeywordByPhrase (bills per
+    keyword); SectionsAffectedBySessionId(+BillNumber) (A.R.S. sections each version amends, "may not be 100% accurate
+    until after session").
+  - *Committee actions and votes:* StandingBySessionID (one call, 3.6 MB, 6,343 rows for 2026: every referral of every
+    bill, committee id/name/short name, assigned date, action ("DP", "None"...), tally (ayes, nays, excused, not voting,
+    present, absent, vacant), report date); also by bill, by committee, from a date. StandingVoteForBillNum /
+    ...ForCommID / ...FromDate / ...FromDateToDate: each committee roll call with every member's vote (MemID, name,
+    Y/N/NV/AB/E). HB 2090's match the 2026-12-02 check above (Ways & Means 8-1, Neal Carter no; Rules, Mathis AB).
+  - *Floor actions and votes:* FloorVotesFromDate(SessionID, 2026-01-01) gives the whole session's floor roll calls in
+    one call (5.9 MB, 29 s: 1,720 roll calls on 937 bills: 1,493 THIRD, 168 FINAL, 41 MOTION (COW motions to amend),
+    9 MISC, 5 RECON_3RD, 4 COW); also by bill, by committee, between dates. FloorActionsByBill adds the unrecorded
+    actions (COW "DP" with no roll call), in order. Members' parties aren't on the votes (MembersBySessionID has them).
+  - *Agendas:* AgendaBySessionIDFromDate(SessionID, date) (one call: every meeting from that date with its id, day,
+    Time as written ("CANCELLED" when cancelled; "6:30 P.M. or upon recess of Floor*"), room, committee id and name,
+    house (H/S/B for joint), Revised flag, the agenda's HTML (/agendas/0610012139130.docx.htm), each bill with its
+    order and a strike-everything subject ("HCR2048", "military families"), executive nominees, other items);
+    also by committee, by id; InterimAgenda* for interim committees. The 2027 session has none yet.
+  - *Floor calendars:* CalendarsFromDate / BySessionID / ByBody / ByCommittee: each calendar (COW, third reading,
+    caucus, consent) with its bills, number, time and HTML address. Nothing on the site uses floor calendars yet.
+  - *Documents:* DocumentsByBillNum, DocumentsFromDate(SessionID, date), DocumentsByDocType (A adopted amendment,
+    B bill version, F fiscal note, P proposed amendment, S staff summary or fact sheet): every document's description
+    ("HOUSE SUMMARY: 02/04/2026 Caucus & COW", "SENATE FACT SHEET: 03/05/2026 FIN", "Chaptered Version") and full
+    address under /legtext/, as a log (Transaction_Type A added, D deleted; re-posted files appear as D then A).
+    The documents themselves stay on www.azleg.gov (robots.txt's 120 seconds; the credentials don't cover them).
+  - *Members and committees:* MembersBySessionID (one call, 27 KB: member id, name, house, district, party, Status A/I
+    with the Vacant date (Chaplik 2026-03-02, Marshall 2026-04-17), email, phone, room, majority/minority leader and
+    whip flags); MemberByID; MemberCommittees; CommitteeMembers(SessionID, CommitteeID) (members in order with
+    Member_Position "Chairman" / "Vice-Chairman" / "Member" and an Inactive_Date for those who left the committee);
+    CommitteeBy* (committee lists by legislature, house, type S/F); CommitteeActions (the action codes).
+  - *Not for this site:* RequestToSpeak* and ForAgainstNeutral* (the public's positions, with people's names: never read,
+    as with apps.azleg.gov's list), ExeNom* (executive nominations), Videos*, ARS.
+- **Traps seen:** the vote and document answers are transaction logs, not records: a roll call can appear several times
+  (HB 2090's Ways & Means vote three times, ids 226041, 226170, 226924, Type "U", same votes), and "A"/"U"/"D" rows
+  must be reduced to the latest row per (bill, committee, referral) with deletions dropped. "FromDate" filters on when
+  a row was written, not the action's day (StandingVoteFromDate from 2026-06-01 returned 1,225 rows of votes taken
+  January to June, rewritten in June). Joint meetings are Post_Body "B". BillInfo carries no final disposition.
+- **Against what Arizona has now:** apps.azleg.gov (fetch_azleg.py) already gives sponsors, actions, floor and committee
+  votes by member at about 3.5 requests a bill (some 10,700 for 2025-26) plus each committee roll call by bill. The
+  service gives the same official data (the same ids and codes) in bulk: a whole session's committee actions, committee
+  roll calls, floor roll calls and members in four or five requests, then a changed-bill list a run. New to the site:
+  committee chairs and vice-chairs (azleg.gov's committee pages have none), members' emails/phones/rooms/leader roles in
+  one request (azleg.py's roster pages at 120 s), agendas as data (the /standing-committee page and about seven PDFs a run
+  at 120 s, pdftotext), the documents index for staff summaries and fact sheets (now from Open States' "documents"),
+  floor calendars, COW amendment roll calls, keywords and statute sections, and 2027's prefiled bills (Open States had
+  none on 2026-11-22).
+- **Plan for switching (not started; the owner decides each step):**
+  1. The owner sets the GitHub secrets AZLEG_USER and AZLEG_PASSWORD; the az job passes them as environment variables
+     to one shared client (a `legservice.py` beside azleg.py: the header, 10 s between requests, the User-Agent naming
+     statebilltracker.org, a 401/403/429 or SOAP fault stops the step, never printing the request).
+  2. Agendas first (largest gain): `agendas()` asks AgendaBySessionIDFromDate(session, yesterday) once a run instead of
+     /standing-committee and the PDFs, dropping "CANCELLED" meetings and keeping the same agendas.json; the 14 minutes
+     of 120-second reads go to staff summaries and texts. Keep the PDF reader as the fallback when the service fails.
+     Check on the first January 2027 hearings that every meeting on /standing-committee is in the service's answer.
+  3. Members and chairs: MembersBySessionID for contacts.py, CommitteeMembers per standing committee (about 40
+     requests, weekly) for chairs, vice-chairs and members.
+  4. Documents index: DocumentsFromDate(session, last run) for summary_docs.json for 2025 on, instead of Open States'
+     "documents"; the summaries and texts are still read from /legtext/ at 120 s.
+  5. Bills and votes: fetch_azleg.py from the service: BillsUpdated for what changed, StandingBySessionID,
+     StandingVoteFromDate and FloorVotesFromDate from the last run (reduced as above), BillInfo and FloorActionsByBill
+     per changed bill (2 requests a bill instead of about 3.5 and one per roll call); apps.azleg.gov's bill list stays for
+     final dispositions and substitutions. Build both, compare bill for bill (test/same.sh, data_check az) before
+     switching, and add a data_check test for repeated or deleted log rows. 2027 from the service from its first bill.
+  6. If the webmaster hasn't answered the pace question, tell them which calls a run makes (about ten bulk calls and the changed bills, 10 s apart) when thanking
+     them, and ask whether bulk calls (up to 30 s and 6 MB) are welcome during session hours.
