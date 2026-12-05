@@ -50,6 +50,26 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   Its sponsors (2026-12-01, the owner): the party count and badge count only the new text's versions (build_data.py's
   `current_vers()`, tracker.html's `nowVers()`); "Who sponsors it" labels each version "(the Senate's new text)" / "(the
   House's original text)", new text first (H.R. 2347's co-sponsors Moore and Meeks backed the small tax bill, not the package).
+- **How different the two houses' versions are (2026-12-05, the owner; Congress first, then the states):** a bill passed
+  in different versions (`differ`) carries `differHow` ({lv: "small" | "substantial" | "rewrote", add, drop, more, lines};
+  build_data.py's `differ_how()`, row column 34 in the list part, tracker.html's `b.dh`). Congress compares the two texts
+  (states/us/differ.py: the waiting house's engrossed text against the other's engrossed amendment, from GovInfo, read by
+  fetch.py's `differ_texts()`; section by section, parts added and dropped named by their headings, the biggest first;
+  H.R. 2317 of the 119th: "substantial", added the Truckee Meadows title, the Federal Land Commission, Washington County,
+  Utah, water infrastructure, the Clark County and North Las Vegas conveyances ...; dropped Greenlink West, Incline Village
+  fire protection, northern Nevada flood protection, the Sparks conveyances). States (states/differ_level.py, applied in
+  build_data.py's `compute()` and data_check): New York, California, Texas, Washington and New Jersey from their version
+  records (the amendments made between the two passages: one "largely rewritten" is "rewrote", under a tenth of the words
+  and no section added or dropped "small"), with those amendments' lines; elsewhere "rewrote" when the history between
+  the passages names "an amendment in the nature of a substitute", "strike everything" or a substitute; otherwise no
+  level. The page: the row's line "House Sep 14 · Senate's substantial changes Dec 3" ("Senate rewrote it", "Senate's
+  small changes"; `differWords()`); "What the Senate changed" under the road with Added / Dropped (`differNote()`); for a
+  rewrite or substantial changes, "The Senate's version adds 9 parts (listed above), which the House has never voted on." and
+  the members asked to accept or reject it (small changes keep the routine "vote yes on the Senate's version"); the road
+  (`roadPic()`'s `asym`): the waiting house's lane goes on to its own "Vote on the Senate's version" step (now, gold) and
+  the governor, the other lane's floor curves into it, its name captioned "changed it" / "rewrote it" / "small changes";
+  in conference the middle step is "Conference committee, then both houses vote on its version". data_check FAILs on a
+  Congress differ bill with no level and LOOKs at each state's levels.
 - **National issues (built 2026-11-15):** the same subjects across states, seventy-one of them: data centers, PFAS, AI, children
   online, phones in schools, housing supply, minimum wage, right to repair, sports betting, prescription drug costs (the
   first ten, chosen in notes/issues-draft.md with the owner's answers), and abortion, firearms, school vouchers and
@@ -149,8 +169,8 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   isn't the bill's page for that session), no star. **One range (2026-11-29, the owner, replacing that day's "Earlier"
   menu and "Since 2023" button):** every year from 2015 (issues_site.py's `EARLIEST`) through next year's prefiled bills is
   one list, `years`; the default is "All years" (each bill once, counted together on the map, the counts line "In
-  2015–2027, ...", the panel and the table), the issue's main page (index.html; <year>.html for each year, this year's too;
-  all.html is a noindex redirect to it), and one year menu picks it or a year, newest first ("All years ▾", the same on the
+  2015–2027, ...", the panel and the table), the issue's main page (index.html; one year is All years showing it on the same page, #all-2025, since 2026-12-05,
+  below), and one year menu picks it or a year, newest first ("All years ▾", the same on the
   issue pages and the front page, one line at 375px; since 2026-11-29 party control uses the same menu, its years newest
   first, this year the default). An issue
   picked from party control opens on All years; `#issue=ai` is All years, `#issue=ai&year=2017` one year. The years most
@@ -202,7 +222,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   as the page scrolls (issues_site.py's `issue_bar()`; it then names the issue and offers Follow): three views, **This
   session** (the default on the issue's main page), **Laws passed** and **All years**; one set of choices every view
   follows: the issue's topics as buttons with counts (`TOPIC`), the outcome (`#outcome`), the state (`#stsel`), the
-  sponsors' party (`#party`), and the year only in All years (`#yearSel`, which opens the year's page). On a phone the
+  sponsors' party (`#party`), and the year only in All years (`#yearSel`, which shows the year on the same page, #all-2025). On a phone the
   choices fold under "Filters" and the topics scroll sideways. lists_pages/issueviews.js (`IV`) draws This session and
   Laws passed from the All years list's own rows (copies with their own ids, "s~", "l~"); apply() filters the list,
   the map and the table and calls `IV.draw()`. This session: the bills of each state's current session and next
@@ -226,8 +246,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   word saying what the older years miss and which states have fewer years (no notes paragraph); in All years the
   since-2015 sentence under the description is hidden (still in the page without scripts and in link previews).
   Then (the owner, "really big"): no card and no sponsors' bar beside the mini-map, only the counts line at the body's
-  size (beside the map on a wide screen, under it on a phone); "All years" in the year menu opens the issue's page on
-  All years (`#all`), and Back shows the page's own year again.
+  size (beside the map on a wide screen, under it on a phone); "All years" in the year menu shows every year (`#all`).
   The bar (the owner's picks, 2026-12-04): the choices as one sentence of words, "Showing [all bills] in [All states]
   from [any party]" (menus with a dotted underline, as wide as their words; the year before it in All years), and the
   topics as a line of words with counts, by their short names (`SHORT_TOPIC`; the full name is the tip). This session
@@ -242,6 +261,30 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   leads the row as "Would ...", with "Official title: ..." under it. An opened bill is the person's own card
   (`mine: true`: their side, lists and log). Older bills' facts are one file per state (issues/<id>/light/<st>.json)
   when an issue's are over 300 KB (`LIGHT_SPLIT`; `#idata`'s data-light).
+- **One page per issue, the years on it (2026-12-05, the owner: notes/todo.md 0a, Cloudflare Pages' 20,000 files).** The
+  issue pages' own page for each year (<year>.html, 13 an issue) and all.html are gone, about 1,100 files: All years
+  shows one year on the same page, chosen in the year menu, the year in the address (`#all-2025`, so Back and Forward
+  step through the years chosen; `#all-2025-ca` scrolls to a state's bills, the front page's map links). The counts, the
+  map (no session, no data, nothing prefiled yet), the key, the notes, the table (that year's sessions and bill totals)
+  and the titles-only marks are the year's as its page had them: each bill row carries its years (`data-a`:
+  introduced, last year alive, became law; issues_site.py's `row_years()`, the same as `year_view()`), and `#iyears`
+  (`year_data()`) the rest; lists_pages/issueyear.js (`IY`) draws it. The old addresses go there through _redirects
+  (build_site.sh: /issues/<id>/2025.html and /issues/<id>/2025 to #all-2025, all.html and /all to #all; four dynamic
+  rules, "20:y" so feed.xml and the other files aren't caught; checked with `wrangler pages dev`). The issues index links
+  each issue to this year (`#all-2026`). summary.json is unchanged; link previews are the issue page's; the sitemap no
+  longer lists the year pages. Without scripts the page shows every year.
+- **Related issues (2026-12-05, the owner).** A quiet line under an issue's description, "Related: Data privacy ·
+  Children online and social media · Data centers", plain links to the other issues' pages (issues_site.py's
+  `related_line()`), from a hand-made list in issues.py (`RELATED`: a few each, closest first; subjects that share bills
+  or readers, never a pairing that reads as taking a side; issues without a clear neighbour have none). No new files.
+- **AI: algorithms and automated decisions (2026-12-05, the owner).** Artificial intelligence also takes bills that
+  themselves say "algorithm"/"algorithmic", "automated (employment) decision(-making) tool/system/technology", "machine
+  learning", "facial recognition" or "large language model" (rent-setting and pricing algorithms, algorithmic feeds,
+  clinical and insurance algorithms, hiring tools, facial recognition by police and stores), with the filters
+  "Algorithms and automated decisions" and "Facial recognition". Not bills only near the subject (surveillance pricing
+  that never names an algorithm stays on Data privacy), license plate readers' definition, encryption, hashing or
+  distributed ledgers, nor privacy acts' "profiling in furtherance of automated decisions" boilerplate. The check is in
+  notes/issues-check.md.
 - **Issue pages' bills open in place (2026-12-04, the owner: as on Your bills; no row leaves the site).** Each row's
   number is a button (issues_site.py's `num_button()`, the whole row its target). A bill from a session on this site
   opens the state's own panel below the row, drawn by the state's page in a frame: embed.js's `Opener` (one frame per
@@ -364,8 +407,9 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   Legislation entry nor a staff bill summary or fact sheet (states/az/billtext.py: the introduced text,
   /legtext/<56>leg/<1R>/bills/<HB2001>P.htm, at www.azleg.gov's 120-second crawl delay, after the agendas and the staff
   summaries in azleg.py's existing 24-minute window; about 3,400 bills of 2023-27, done about mid-January 2027 at
-  December's pace, later once the session's agendas come first; to move to the Legislature's web service when its
-  credentials arrive; states/az/NOTES.md); and (2026-12-02) Arkansas, for bills the BLR's Summary of General Legislation
+  December's pace; since 2026-12-05 the agendas come from the Legislature's web service, one request a run, so the
+  window is the summaries' and texts' alone; the texts stay at 120 s until the webmaster answers about pace;
+  states/az/NOTES.md); and (2026-12-02) Arkansas, for bills the BLR's Summary of General Legislation
   doesn't cover, appropriations left out (states/ar/billtext.py: each bill's current PDF from the BLR's file server,
   re-read when it changes; its text layer has no underlining, so only sections that add law and uncodified ones are
   quoted, never an amended section; about 59% of those bills get one; states/ar/NOTES.md); and (2026-12-03) Georgia, for

@@ -409,6 +409,23 @@ def check(state):
                                + ", ".join(f"{r['nums'][0]} by the {'Senate' if r['rewrite'][0] == 'S' else 'House'} {r['rewrite'][1]}"
                                            for r in rw[:8]) + ("..." if len(rw) > 8 else "") + "); "
                                + f"{sum(1 for r in rw if not r['rewrite'][2])} with no words for the earlier version")
+        # How different the two houses' versions are (2026-12-05, the owner): Congress compares the two texts
+        # (states/us/differ.py, read by fetch.py), so every bill passed in different versions has a level; a state has
+        # one from its texts or the amendment's label where it can (states/differ_level.py, applied by build_data.py).
+        from states import differ_level as DL
+        for r in differ:
+            DL.of_record(r, state, s)
+        levels = collections.Counter((r.get("differHow") or {}).get("lv") or "unknown" for r in differ)
+        if differ:
+            say(state, "LOOK", f"{s}: how different the versions are: " + ", ".join(f"{k} {n}" for k, n in sorted(levels.items()))
+                + "; e.g. " + "; ".join(f"{r['nums'][0]} {(r.get('differHow') or {}).get('lv', '?')}"
+                                        + (f" (adds {', '.join(r['differHow']['add'][:2])})" if (r.get('differHow') or {}).get('add') else "")
+                                        for r in differ[:4]))
+        if state == "us":
+            bad = [r["nums"][0] for r in differ if (r.get("differHow") or {}).get("lv") not in ("small", "substantial", "rewrote")]
+            if bad:
+                say(state, "FAIL", f"{s}: {len(bad)} bills passed in different versions with no level (their texts not read? "
+                                   f"fetch.py's differ_texts()), e.g. {bad[:4]}")
         unmarked = [r["nums"][0] for r in recs if r["stage"] == 2 and "const" not in r["topics"] and not r.get("differ")
                     and r["passedS"] and r["passedA"] and not (len(r["keyDates"]) > 3 and r["keyDates"][3])]
         if differ or unmarked:
@@ -1289,6 +1306,33 @@ def check(state):
             say(state, "LOOK", f"{s}: {sum(1 for es in named.values() if es)} bills on {len(meets)} upcoming committee meetings' agendas"
                 + (f"; {sum(1 for es in ag.values() if any(len(e) > 2 and e[2] == 'meets' for e in es))} bills in committees with"
                    f" {len(only)} meetings that name no bills" if only else ""))
+
+    # Arizona's agendas from the Legislature's web service (2026-12-05; states/az/azleg.py's service_agendas()): the
+    # service's answer is kept whole (data/az/azleg/agendas_service.json), so agendas.json must hold every bill of every
+    # meeting still ahead that isn't cancelled ("CANCELLED", "NOT MEETING"), at that meeting's day, and nothing from a
+    # cancelled one. A slip in the conversion (a renamed committee, a joint meeting, a time read wrong) shows here.
+    svc = os.path.join(P.DATA, "azleg", "agendas_service.json")
+    if state == "az" and loaded and os.path.exists(svc) and hasattr(C, "agendas"):
+        try:
+            kept = json.load(open(svc))
+            ag = C.agendas(max(loaded)) or {}
+        except Exception as e:
+            kept, ag = {}, {}
+            say(state, "FAIL", f"agendas_service.json or agendas() unreadable: {e!r}")
+        today = date.today().isoformat()
+        days = lambda b: {e[1][:10] for e in ag.get(b, [])}
+        off = lambda m: m["cancelled"] or m["time"].upper().startswith("NOT MEETING")
+        ahead = [m for m in kept.get("meetings") or [] if m["day"] >= today and m["day"][:4] == str(max(loaded))]
+        missing = sorted({f"{b} {m['day']}" for m in ahead if not off(m) for b, _ in m["bills"] if m["day"] not in days(b)})
+        open_days = {(b, m["day"]) for m in ahead if not off(m) for b, _ in m["bills"]}
+        stale = sorted({f"{b} {m['day']}" for m in ahead if off(m) for b, _ in m["bills"]
+                        if m["day"] in days(b) and (b, m["day"]) not in open_days})
+        if missing or stale:
+            say(state, "FAIL", f"agendas.json doesn't match the web service's agendas: {len(missing)} bills missing "
+                               f"{missing[:5]}, {len(stale)} from cancelled meetings {stale[:5]}")
+        else:
+            say(state, "LOOK", f"web service agendas (read {kept.get('read', '?')}): {len(ahead)} meetings ahead, "
+                               f"{sum(1 for m in ahead if off(m))} cancelled; agendas.json matches")
 
     # Recordings of past hearings (a converter's videos(), 2026-12-03: "Video" in a bill's history): every bill named a
     # record's number, each entry ["YYYY-MM-DD", "House Committee", "https://..."], none in the future (a committee may be

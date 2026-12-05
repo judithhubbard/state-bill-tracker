@@ -355,3 +355,151 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   compared with "&" as "and"). From 2026-12-03 on only: nothing for 2025-26's meetings. Floor sessions ("Senate Floor
   Session") are in the archive too but not linked (no list here of what a floor day took up). Check after the first
   session days of January 2027 that 50 rows cover a day (the log says when all 50 were new).
+
+## The Legislature's web service (credentials from the webmaster, 2026-12-05)
+
+- **What it is.** www.azleg.gov/xml/legservice.asmx ("LegService", ASP.NET SOAP 1.1/1.2, namespace
+  http://azleg.gov/webservices/; the page lists 70 operations, the description is ?WSDL). robots.txt disallows /xml/
+  for every program: the webmaster's offer (2026-12-01, in answer to the request for agendas, staff summaries and texts
+  at 10 s; notes/data-requests.md) is the permission. Credentials: ~/.azleg_service (line 1 user, line 2 password, mode
+  600), GitHub secrets AZLEG_USER / AZLEG_PASSWORD (set 2026-12-05; download.yml's Download step passes them to every
+  state's job as environment variables, and only states/az/legservice.py reads them); read in code only, never printed
+  or saved.
+  The earlier paragraph ("found 2026-12-01") has the owner's questions about pace and the document files: record the
+  webmaster's answer here when it comes; until then 10 s a request for the service and 120 s for /legtext/ and /agendas/.
+- **Authentication:** a SOAP header, `<SOAPLegServiceHeader xmlns="http://azleg.gov/webservices/"><UserName>…
+  </UserName><Password>…</Password></SOAPLegServiceHeader>`, on a POST with `SOAPAction: "http://azleg.gov/webservices/<Op>"`.
+  On 2026-12-05 every operation tried (Sessions, BillInfo, MembersBySessionID) answered byte for byte the same without
+  it: send it anyway, as given. No answer echoed the credentials. Every answer is XML inside the SOAP body
+  (`<OpResult>`, attribute-heavy, titles in CDATA); errors not yet seen. The service states no rate limit; keep the
+  webmaster's 10 seconds a request (answers took 0.4 s, the session-wide ones 15-30 s).
+- **Session ids are apps.azleg.gov's** (Sessions: 127 = 2023, 128 = 2024, 129 = 2025, 130 = 2026, 131 = 2027, which
+  starts 2027-01-11 and already lists 35 prefiled measures on 2026-12-05: HB 2001-2013, SB 1001-1016, HR, SR, SCR, SCM).
+  Committee ids are www.azleg.gov's (2139 House Appropriations, as in data/az/azleg/committee_2139.html); floor
+  "committees" have their own (House 17 COW, 26 THIRD, 18 FINAL...; Senate 63 THIRD...: CommitteeByLegislature).
+- **Operations, by what they give (tried 2026-12-05 for 2026 and HB 2090 / HB 2001, 26 requests 10 s apart; raw answers
+  were kept in the session's scratchpad, not the repo):**
+  - *Bills:* BillsBySessionID (one call, 470 KB for 2026's 2,199 measures: number, initial and current title only);
+    BillsUpdated(SessionID, UpdatedDate) (same fields plus LastUpdated: the change list; 68 bills of 2026 were touched
+    2026-10-21, an office edit, none since 2026-11-01); BillInfo(SessionID, BillNum) (short title, introduced date,
+    each house's first and second readings, consent-calendar and caucus dates, Governor_Action ("S") and its date,
+    Chapter_Number, Now_Part_Of ("See HBs 2221, ..."), sponsors with Member_ID and type P/C, every document with its
+    address, and TRANSMIT_TO (each house and the governor, with dates); no actions, no final disposition seen);
+    SponsoredBills(member); GetKeywordsBySessionId (900 KB of keyword phrases) and GetKeywordByPhrase (bills per
+    keyword); SectionsAffectedBySessionId(+BillNumber) (A.R.S. sections each version amends, "may not be 100% accurate
+    until after session").
+  - *Committee actions and votes:* StandingBySessionID (one call, 3.6 MB, 6,343 rows for 2026: every referral of every
+    bill, committee id/name/short name, assigned date, action ("DP", "None"...), tally (ayes, nays, excused, not voting,
+    present, absent, vacant), report date); also by bill, by committee, from a date. StandingVoteForBillNum /
+    ...ForCommID / ...FromDate / ...FromDateToDate: each committee roll call with every member's vote (MemID, name,
+    Y/N/NV/AB/E). HB 2090's match the 2026-12-02 check above (Ways & Means 8-1, Neal Carter no; Rules, Mathis AB).
+  - *Floor actions and votes:* FloorVotesFromDate(SessionID, 2026-01-01) gives the whole session's floor roll calls in
+    one call (5.9 MB, 29 s: 1,720 roll calls on 937 bills: 1,493 THIRD, 168 FINAL, 41 MOTION (COW motions to amend),
+    9 MISC, 5 RECON_3RD, 4 COW); also by bill, by committee, between dates. FloorActionsByBill adds the unrecorded
+    actions (COW "DP" with no roll call), in order. Members' parties aren't on the votes (MembersBySessionID has them).
+  - *Agendas:* AgendaBySessionIDFromDate(SessionID, date) (one call: every meeting from that date with its id, day,
+    Time as written ("CANCELLED" when cancelled; "6:30 P.M. or upon recess of Floor*"), room, committee id and name,
+    house (H/S/B for joint), Revised flag, the agenda's HTML (/agendas/0610012139130.docx.htm), each bill with its
+    order and a strike-everything subject ("HCR2048", "military families"), executive nominees, other items);
+    also by committee, by id; InterimAgenda* for interim committees. The 2027 session has none yet.
+  - *Floor calendars:* CalendarsFromDate / BySessionID / ByBody / ByCommittee: each calendar (COW, third reading,
+    caucus, consent) with its bills, number, time and HTML address. Nothing on the site uses floor calendars yet.
+  - *Documents:* DocumentsByBillNum, DocumentsFromDate(SessionID, date), DocumentsByDocType (A adopted amendment,
+    B bill version, F fiscal note, P proposed amendment, S staff summary or fact sheet): every document's description
+    ("HOUSE SUMMARY: 02/04/2026 Caucus & COW", "SENATE FACT SHEET: 03/05/2026 FIN", "Chaptered Version") and full
+    address under /legtext/, as a log (Transaction_Type A added, D deleted; re-posted files appear as D then A).
+    The documents themselves stay on www.azleg.gov (robots.txt's 120 seconds; the credentials don't cover them).
+  - *Members and committees:* MembersBySessionID (one call, 27 KB: member id, name, house, district, party, Status A/I
+    with the Vacant date (Chaplik 2026-03-02, Marshall 2026-04-17), email, phone, room, majority/minority leader and
+    whip flags); MemberByID; MemberCommittees; CommitteeMembers(SessionID, CommitteeID) (members in order with
+    Member_Position "Chairman" / "Vice-Chairman" / "Member" and an Inactive_Date for those who left the committee);
+    CommitteeBy* (committee lists by legislature, house, type S/F); CommitteeActions (the action codes).
+  - *Not for this site:* RequestToSpeak* and ForAgainstNeutral* (the public's positions, with people's names: never read,
+    as with apps.azleg.gov's list), ExeNom* (executive nominations), Videos*, ARS.
+- **Traps seen:** the vote and document answers are transaction logs, not records: a roll call can appear several times
+  (HB 2090's Ways & Means vote three times, ids 226041, 226170, 226924, Type "U", same votes), and "A"/"U"/"D" rows
+  must be reduced to the latest row per (bill, committee, referral) with deletions dropped. "FromDate" filters on when
+  a row was written, not the action's day (StandingVoteFromDate from 2026-06-01 returned 1,225 rows of votes taken
+  January to June, rewritten in June). Joint meetings are Post_Body "B". BillInfo carries no final disposition.
+- **Against what Arizona has now:** apps.azleg.gov (fetch_azleg.py) already gives sponsors, actions, floor and committee
+  votes by member at about 3.5 requests a bill (some 10,700 for 2025-26) plus each committee roll call by bill. The
+  service gives the same official data (the same ids and codes) in bulk: a whole session's committee actions, committee
+  roll calls, floor roll calls and members in four or five requests, then a changed-bill list a run. New to the site:
+  committee chairs and vice-chairs (azleg.gov's committee pages have none), members' emails/phones/rooms/leader roles in
+  one request (azleg.py's roster pages at 120 s), agendas as data (the /standing-committee page and about seven PDFs a run
+  at 120 s, pdftotext), the documents index for staff summaries and fact sheets (now from Open States' "documents"),
+  floor calendars, COW amendment roll calls, keywords and statute sections, and 2027's prefiled bills (Open States had
+  none on 2026-11-22).
+- **Plan for switching (steps 1-3 done 2026-12-05, next paragraph; the owner decides each later step):**
+  1. The owner sets the GitHub secrets AZLEG_USER and AZLEG_PASSWORD; the az job passes them as environment variables
+     to one shared client (a `legservice.py` beside azleg.py: the header, 10 s between requests, the User-Agent naming
+     statebilltracker.org, a 401/403/429 or SOAP fault stops the step, never printing the request).
+  2. Agendas first (largest gain): `agendas()` asks AgendaBySessionIDFromDate(session, yesterday) once a run instead of
+     /standing-committee and the PDFs, dropping "CANCELLED" meetings and keeping the same agendas.json; the 14 minutes
+     of 120-second reads go to staff summaries and texts. Keep the PDF reader as the fallback when the service fails.
+     Check on the first January 2027 hearings that every meeting on /standing-committee is in the service's answer.
+  3. Members and chairs: MembersBySessionID for contacts.py, CommitteeMembers per standing committee (about 40
+     requests, weekly) for chairs, vice-chairs and members.
+  4. Documents index: DocumentsFromDate(session, last run) for summary_docs.json for 2025 on, instead of Open States'
+     "documents"; the summaries and texts are still read from /legtext/ at 120 s.
+  5. Bills and votes: fetch_azleg.py from the service: BillsUpdated for what changed, StandingBySessionID,
+     StandingVoteFromDate and FloorVotesFromDate from the last run (reduced as above), BillInfo and FloorActionsByBill
+     per changed bill (2 requests a bill instead of about 3.5 and one per roll call); apps.azleg.gov's bill list stays for
+     final dispositions and substitutions. Build both, compare bill for bill (test/same.sh, data_check az) before
+     switching, and add a data_check test for repeated or deleted log rows. 2027 from the service from its first bill.
+  6. If the webmaster hasn't answered the pace question, tell them which calls a run makes (about ten bulk calls and the changed bills, 10 s apart) when thanking
+     them, and ask whether bulk calls (up to 30 s and 6 MB) are welcome during session hours.
+- **In use (2026-12-05): the client, agendas, members and committee chairs.**
+  - *The client,* states/az/legservice.py: `call(op, **params)` sends the SOAPLegServiceHeader (AZLEG_USER /
+    AZLEG_PASSWORD from the environment, else ~/.azleg_service), 10 s after the last request, User-Agent
+    "statebilltracker.org (a free, nonpartisan bill tracker)", gzip; returns the element inside `<OpResult>`. A 401, 403,
+    429 or SOAP fault raises `Stop` and leaves the service alone for the rest of the run; any other failure raises
+    `Stop` for that call. Credentials are blanked from anything printed. Parameter names are the WSDL's, and a wrong one
+    is ignored, not refused: `Date=` for AgendaBySessionIDFromDate (its parameter is `StartDate`) returned the whole
+    session's 388 meetings. CommitteeMembers refuses committee 0 (House Appropriations: "Invalid Committee ID value",
+    a SOAP fault) and answers empty for its www.azleg.gov id 2139: House Appropriations is left out of the service's
+    committees (its members still come from its roll calls, without a chair; ask the webmaster when next writing).
+  - *Agendas* (azleg.py's `agendas()` -> `service_agendas()`): AgendaBySessionIDFromDate(session, yesterday) once a run
+    (the next year's session too when three weeks ahead crosses New Year), kept whole in
+    data/az/azleg/agendas_service.json (each meeting's id, day, time as written, cancelled, room, committee id and
+    name, H/S/B, Revised, the agenda's HTML link, bills in order with any strike-everything subject) and written as
+    before to data/az/<year>/agendas.json, now with the room ({"room": "House Hearing Room 1"}: "HHR"/"SHR" spelled
+    out, for the calendar files). Left out: "CANCELLED" (6 in 2026) and "NOT MEETING" (91 in 2026, none with bills)
+    meetings. A committee renamed during the session ("Federalism-Archived and Renamed Federalism and Family Law as of
+    03/10/2026") takes its name before the note. A joint meeting ("B": 4 in 2026, e.g. Senate Finance with House Ways &
+    Means on 2026-01-14, posted by Ways & Means) is named for the posting committee's house (`houses`, each committee
+    id's house from the H/S agendas, kept), else "Joint". The PDF reader (`pdf_agendas()`) runs only when the service
+    fails. Once a day `listing_check()` reads /standing-committee (one request at the 120-second delay) and prints a
+    LOOK line for any meeting from yesterday on that the list shows and the service lacks or shows otherwise, so the
+    first January 2027 hearings get checked without anyone remembering to. test/data_check.py az fails when
+    agendas.json lacks a bill of a meeting still ahead in the kept answer, or keeps one from a cancelled meeting.
+  - *Compared 2026-12-05 against the PDF reader's inputs for the 2026 session:* /standing-committee lists 388 meetings
+    from 2026-01-12 to 06-12, the service's whole-session answer 388, the same agenda files; day, committee id, time,
+    Cancelled and Revised agree on all but one (a doubled space in a time). Bills, four agendas read both ways (4 PDF
+    requests at 120 s): House Government 01-21 the same 7 bills; the joint Appropriations 01-20 the same; Senate
+    Judiciary and Elections 01-14 the PDF reader found none of the service's 13 and the joint Ways & Means 01-14 none of
+    its 2 (HB 2153, SB 1106): those agendas mark bills with an asterisk ("* SB1003"), which `agenda_bills()`' pattern
+    misses, and it called the joint meeting "Senate Ways & Means" from the PDF's first heading. As of 2026-03-02 the
+    service gives 757 bills on 118 meetings ahead.
+  - *Members and committees* (azleg.py's `service_members()`, weekly): MembersBySessionID (one request) into
+    data/az/azleg/members_service.json; CommitteeByLegislature, then CommitteeMembers for each standing committee not
+    marked archived (32 for the 57th Legislature, about six minutes) into committees_service.json; an answer with
+    fewer than 80 members or 20 committees keeps the last copy (a new session before it's entered). contacts.py's
+    `official()` takes the service's email (ASCII only: Elda Luna-Nájera's is written "ELuna-Nájera@azleg.gov" there,
+    so Open States' "eluna-najera@azleg.gov" stays), phone, room and party over Open States' and the roster pages'
+    where it has one, and the leader and whip flags as `position` (the Speaker and President stay LEADERS); and
+    `committees()` gives each committee its members today (no Inactive_Date, or one ahead), chair and `viceChair`,
+    named as in the contacts (by name, else the one member of that house with the same last name: "David C.
+    Farnsworth" is Dave Farnsworth). Committees the service lacks come from the roll calls as before. A member the
+    service shows vacant (Vacant date up to today) is printed, not dropped: an empty seat is the profile's VACANT, by
+    hand. Compared 2026-12-05 (Open States' people file of that day, the roster pages of 2026-10-31): of 90 members,
+    every phone and room the same, every email the same but the accented one, every party the same; new are 9 posts
+    (Majority Leaders Carbone and Kavanagh, Minority Leaders De Los Santos and Sundareshan, Majority Whips
+    Willoughby and Carroll, Minority Whips Travers, Crews and Gabaldón) and the chairs and vice-chairs (House Education
+    Gress and Peña, House Ways & Means Olson and Kupper, Senate Appropriations Farnsworth and Kavanagh; only three
+    committees read in the local test). LOOK: the service shows Stephanie Stahl Hamilton's seat (House 21) vacant
+    since 2026-11-28 (Open States still lists her; the site shows her until the profile's VACANT says otherwise). The
+    service lists 93 members: the 90 seated and three who left during the 57th Legislature (Eva Burch 2025-03-14,
+    Joseph Chaplik 2026-03-02, David Marshall 2026-04-17), each with a Vacant date. Names differ from Open States' for
+    seven (Alexander/Alex Kolodin, Christopher/Chris Mathis, "Denise “Mitzi” Epstein", Timothy "Tim" Dunn...): matched
+    by house, district and last name.

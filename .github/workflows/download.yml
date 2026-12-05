@@ -206,6 +206,10 @@ jobs:
           VT_API_KEY: ${{ secrets.VT_API_KEY }}
           CONGRESS_API_KEY: ${{ secrets.CONGRESS_API_KEY }}
           KANSAS_API_KEY: ${{ secrets.KANSAS_API_KEY }}
+          # Arizona's web service (states/az/legservice.py: agendas, members, committee chairs), credentials from the
+          # Legislature's webmaster.
+          AZLEG_USER: ${{ secrets.AZLEG_USER }}
+          AZLEG_PASSWORD: ${{ secrets.AZLEG_PASSWORD }}
           # Georgia's documents through the state-ga-relay Worker (runners can't reach www.legis.ga.gov): states/ga/daily.py.
           GA_RELAY_URL: ${{ secrets.GA_RELAY_URL }}
           GA_RELAY_KEY: ${{ secrets.GA_RELAY_KEY }}

@@ -2734,7 +2734,7 @@ def status_inputs(session, recs, agenda_of=None, later_of=None, texts=None, into
         later = later_of(i) if later_of else None
         rows.append([i, lead, [r["nums"][0], r["title"][:140], r["stage"], r["last"] or "", (acts[-1][1] if acts else "")[:120],
                                r["comm"] or "", "const" if "const" in (r["topics"] or []) else ""], deliv, meets, flags, later,
-                     r["nums"][1] if len(r["nums"]) > 1 else "", into_of.get(i, "")])
+                     r["nums"][1] if len(r["nums"]) > 1 else "", into_of.get(i, ""), differ_words(r)])
         for n in r["nums"][1:]:
             alias[base(n)] = lead
         seo[lead] = seo_record(r, (texts or {}).get(lead))
@@ -2810,6 +2810,9 @@ def write_status(session, inputs, page, live, facts=None, labels=None):
         # (The latest news in the state page's own words, bill_labels()'s: what "New:" says on the pages without it.)
         if labels:
             row = [*row[:4], lab[3] if len(lab) > 3 else "", *row[5:]]
+        # (Passed in different versions: how different, as the state's Bills list says it, "Senate rewrote it": differ_words().)
+        if len(other) > 2 and other[2]:
+            row = [*row[:4], other[2], *row[5:]]
         bills[lead] = [*row, *extra]
     with open(os.path.join(GITHUB, "data", f"status_{session}.json"), "w", encoding="utf-8") as f:
         json.dump({"session": session, "page": page, "live": live, "bills": bills, "alias": alias, **({"facts": facts} if facts else {})},
@@ -3391,6 +3394,26 @@ def _restore(delta):
             v.update(d)
 
 
+def differ_words(r):
+    """A bill passed in different versions, how different, as tracker.html's differWords() words it for the row: "Senate
+    rewrote it", "House's small changes"; "" otherwise (or where it isn't known)."""
+    h = r.get("differHow") if r.get("differ") and r.get("stage") == 2 else None
+    if not h or h.get("lv") not in ("small", "substantial", "rewrote"):
+        return ""
+    name = "Senate" if r["differ"] == "S" else getattr(P, "LOWER_NAME", "Assembly")
+    return f"{name} rewrote it" if h["lv"] == "rewrote" else f"{name}'s {h['lv']} changes"
+
+
+def differ_how(r):
+    """Row column 34: [level 1 small, 2 substantial, 3 rewrote, [added], [dropped], [more added, more dropped], [lines]],
+    or 0 (states/differ_level.py's and states/us/differ.py's r["differHow"])."""
+    h = r.get("differHow") if r.get("differ") else None
+    if not h or h.get("lv") not in ("small", "substantial", "rewrote"):
+        return 0
+    return [["small", "substantial", "rewrote"].index(h["lv"]) + 1, h.get("add") or [], h.get("drop") or [],
+            h.get("more") or [0, 0], h.get("lines") or []]
+
+
 def one_committee(r):
     """The committee a bill in committee waits in, for its status words ("In the Health Committee"); none ("In
     committee") when its versions wait in different committees (2026-12-05, the owner: NY S10685 in the Senate's Rules
@@ -3466,6 +3489,11 @@ def compute(prev=None):
             r["comm"] = one_committee(r)
         if P.COUNTIES and STATE != "ny":
             PLACES.fill(STATE, recs)
+        # Passed both houses in different versions: how different (states/differ_level.py, 2026-12-05; Congress's
+        # converter compares the texts itself).
+        from states import differ_level as DL
+        for r in recs:
+            DL.of_record(r, STATE, s)
         # Laws the Legislature referred to the voters (states/<st>/ballot_results.json's "referred" entries): at the
         # voters' step, as Colorado's (states/referred.py, 2026-12-03).
         REFERRED.mark(STATE, s, recs)
@@ -3790,7 +3818,11 @@ def compute(prev=None):
                          # number, the day] ("Folded into HB148"; a law's is column 29).
                          pin.get(i, 0),
                          # Recordings of its past hearings: [[day, committee, address]] (videos_of(); a ROW_COLS column).
-                         videos_of(r)])
+                         videos_of(r),
+                         # Passed both houses in different versions, how different (states/differ_level.py, Congress's
+                         # states/us/differ.py; 2026-12-05): [level, [parts added], [parts dropped], [more added, more
+                         # dropped], [the amendments' own lines]]; in the list part, as the row says the level.
+                         differ_how(r)])
 
         data = {
             "session": session,

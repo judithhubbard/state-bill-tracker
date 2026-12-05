@@ -107,8 +107,10 @@ Each item says what's left, who it waits on, and when to look again. Detail live
 ### Can be done now (ranked by value: people affected, then how soon sessions need it)
 0a. **File count near Cloudflare's 20,000 (2026-12-04):** publish 47341430836 built 20,565 files and stopped
    (build_site.sh's 19,500 stop): the issue pages' per-state older-bill files (LIGHT_SPLIT 300 KB) added ~1,200; raised to
-   2.5 MB. Headroom stays thin (18,933 before today): replace each issue's ~13 year pages (<year>.html, ~1,000 files)
-   with the All years view choosing the year on one page; else the owner decides on a paid plan. Also from that run's
+   2.5 MB. Headroom stays thin (18,933 before today): done 2026-12-05 (branch
+   worktree-agent-ae8818d5cf6d74cf0, not merged): the issues' year pages and all.html are gone (79 issues x 14 = 1,106
+   files; the issues folder 1,814 -> 708 in a local build from the published data), All years shows the year on the one
+   page (#all-2025) and _redirects sends the old addresses there; the site should build at about 18,100 (from ~19,190). Also from that run's
    checks: hearing videos not in the expected form (one state, 2023-26: SB330, SB21, SB151 … "JBC" committee names),
    25 bills with dates in the future (2025: HB6493…), 51 video records on resolution numbers (HCR3001…): find the states
    and fix.
@@ -131,6 +133,18 @@ Each item says what's left, who it waits on, and when to look again. Detail live
      "ordered reported" stage fix, Your bills sidebar with drag order, "Have a list's key?" in the sidebar, pasting a
      key brings the list (no Starred choice), Share on followed lists, Copy link on list cards, front page Follow line,
      Shelley Mayer as NY Senate leader from 2027-01-06.
+   - Also in progress (2026-12-05 night): bill-view drift fixes + "Issues/Topics" line on every bill (review:
+     notes/bill-views-review.md once merged; step 3, one shared action-area renderer + test/card_parity.js, after);
+     small bugs (missing-bill rows, A9349B self-naming, History twins, Congress procedural lines, Congress CRA
+     resolutions: petition discharge isn't committee approval, a rejected motion to proceed stops it, built-in "What it
+     does" for CRA disapprovals — S.J.Res. 204); bill page solo view broken with #NUM&share (/us/bill/SJRES204);
+     publish-check FAILs (CO hearing videos "JBC", 25 future dates, 51 videos on resolution numbers, contacts audit);
+     issue year pages → one page (~1,000 files freed; old links by _redirects); light_recall --write for new issues;
+     Arizona web service steps 1–2 (agendas, members, chairs; GitHub secrets AZLEG_USER/AZLEG_PASSWORD set 2026-12-05;
+     plan steps 3–4 later: documents index, then bills/votes compared bill for bill); "different versions" Next line.
+   - Engagement: tools/engagement.py (python3 tools/engagement.py OUT.html). First reading 2026-12-05: Facebook 52,
+     Bluesky 21, LinkedIn 18 visits a week; 27 bills opened, no drafts/stars/follows yet → "First steps for visitors"
+     matters. Add a countUse when a side is picked (not counted today).
    - Left from the issue-page walk-through: older companion bills (WA SB 5088 / HB 1182 of 2019) as one row (light
      records lack companions: a WA light redo reading the API's Companions); a long procedural latest-action line
      (Congress HR 1849 "ASSUMING FIRST SPONSORSHIP…"): show the last meaningful action; the "why it's here" line on Your

@@ -1036,7 +1036,8 @@ function showPanel(st) {
   sel.value = PARTY;
   sel.classList.toggle("on", !!PARTY);
   const pw = PARTY ? ` ${PARTY_WORDS[PARTY]}` : "";
-  const page = year === "all" ? "" : `${year}.html`;
+  // (One year: the issue page's All years showing it, #all-2025; with a state, #all-2025-ca, which scrolls to its bills.)
+  const page = year === "all" ? "" : `#all-${year}`;
   if (!st) {
     const y = yView(), upcoming = year !== "all" && year > issues.default;
     body.innerHTML = `<h3>All states, ${YT()}</h3>`
@@ -1056,7 +1057,7 @@ function showPanel(st) {
     const [n, laws] = yView().by[st] || [0, 0];
     // (The issue pages list the states only: Congress's bills are here and on its own page.)
     const head = `<h3>${esc(nameOf(st))}</h3><p>${n ? `${n} bill${n === 1 ? "" : "s"} on ${esc(issue.short)}${pw} in ${YT()}` : `No bills on ${esc(issue.short)}${pw} in ${YT()}`}`
-      + `${laws ? `, ${laws} became law` : ""}.${n && st !== "us" ? ` <a href="issues/${issue.id}/${page}#${st}">See them on the issue page</a>` : ""}${st === pinned ? ` · <a href="#" data-unpin>Close</a>` : ""}</p>`
+      + `${laws ? `, ${laws} became law` : ""}.${n && st !== "us" ? ` <a href="issues/${issue.id}/${page ? `${page}-${st}` : `#${st}`}">See them on the issue page</a>` : ""}${st === pinned ? ` · <a href="#" data-unpin>Close</a>` : ""}</p>`
       // The state's own page, showing its bills on the issue (its Issue filter), where people can star them and act
       // (2026-11-23: with an issue shown, a click on a state lists its bills here, and there was no way on to its page).
       + (pageOf(st.toUpperCase()) ? `<p class="pgo"><a href="${esc(pageOf(st.toUpperCase()))}#v&amp;issue=${esc(issue.id)}">${st === "us" ? "Go to the Congress page" : `Go to ${esc(nameOf(st))}&rsquo;s page`} &rarr;</a></p>` : "");

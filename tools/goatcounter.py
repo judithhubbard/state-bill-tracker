@@ -3,11 +3,12 @@
 tools/accuracy_check.py (it samples the most-starred bills first) and, later, "Most watched" (notes/todo.md).
 
 The API (v0, read-only token: GOATCOUNTER_TOKEN, else ~/.goatcounter_token):
-  GET https://statebilltracker.goatcounter.com/api/v0/stats/hits?start=…&end=…&limit=100[&exclude_paths=1,2,…]
+  GET https://statebilltracker.goatcounter.com/api/v0/stats/hits?start=…&end=…&limit=100[&include_paths=1,2,…]
   with "Authorization: Bearer <token>". It answers {"hits": [{path_id, path, count, event, stats: [per day]}],
   "more": bool}, most counted first; events (countUse() in tracker.html, home.html, yourbills.html) are paths too.
-  There's no filter on the path (an unknown parameter is a 400), so every path is read: the next page is asked for
-  with exclude_paths= the ids already seen, until "more" is false. `count` is visitors, not clicks: GoatCounter counts
+  There's no filter on the path's text (an unknown parameter is a 400), so every path is read: their ids are listed
+  with GET paths?limit=200&after=<last id>, and their counts asked for a few dozen at a time with include_paths=
+  (asking with exclude_paths= every id already seen grew the address until it failed with a 404). `count` is visitors, not clicks: GoatCounter counts
   one visitor's repeats of a path once per session, which also damps one person starring a bill over and over.
   Rate limit: a few requests a second; PAUSE between pages, and a 429 is waited out.
 
@@ -53,30 +54,63 @@ def get(query, tok, tries=3):
             raise RuntimeError(str(e)) from None
 
 
-def hits(days=30, tok=None, max_pages=200):
-    """{path: count} for every path (pages and events) over the last `days` days, up to now."""
+def span(days, now=None):
+    """(start, end) of the last `days` days up to now, as the API wants them."""
+    now = now or datetime.now(timezone.utc)
+    return ((now - timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ"), now.strftime("%Y-%m-%dT%H:%M:%SZ"))
+
+
+def path_ids(tok):
+    """Every path's id ever counted, read with the API's own pager (GET paths?limit=200&after=<last id>)."""
+    ids, after = [], None
+    while True:
+        d = get("paths?limit=200" + (f"&after={after}" if after else ""), tok)
+        rows = d.get("paths") or []
+        ids += [p["id"] for p in rows]
+        if not d.get("more") or not rows:
+            return ids
+        after = rows[-1]["id"]
+        time.sleep(PAUSE)
+
+
+CHUNK = 40
+
+
+def hit_rows(days=30, tok=None, now=None):
+    """[{path, title, event, count}] for every path (pages and events) counted in the last `days` days.
+
+    The paths are listed first (paths?after=…), then their counts asked for CHUNK ids at a time with include_paths=.
+    The old way (exclude_paths= every id already seen) made the address longer each page until GoatCounter answered
+    404; a chunk that still fails with a 404 is split in two."""
     tok = tok or token()
     if not tok:
         raise RuntimeError("no GOATCOUNTER_TOKEN")
-    now = datetime.now(timezone.utc)
-    start = (now - timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    end = now.strftime("%Y-%m-%dT%H:%M:%SZ")
-    seen, out = [], {}
-    for page in range(max_pages):
-        if page:
-            time.sleep(PAUSE)
-        q = f"stats/hits?start={start}&end={end}&limit=100"
-        if seen:
-            q += "&exclude_paths=" + ",".join(map(str, seen))
-        d = get(q, tok)
-        rows = d.get("hits") or []
-        new = [h for h in rows if h.get("path_id") not in seen]
-        for h in new:
-            seen.append(h["path_id"])
-            out[h.get("path") or ""] = out.get(h.get("path") or "", 0) + (h.get("count") or 0)
-        if not d.get("more") or not new:
-            return out
-    raise RuntimeError(f"more than {max_pages} pages of paths")
+    start, end = span(days, now)
+    out, todo = {}, []
+    ids = path_ids(tok)
+    todo = [ids[i:i + CHUNK] for i in range(0, len(ids), CHUNK)]
+    while todo:
+        part = todo.pop(0)
+        time.sleep(PAUSE)
+        try:
+            d = get(f"stats/hits?start={start}&end={end}&limit=100&include_paths=" + ",".join(map(str, part)), tok)
+        except RuntimeError as e:
+            if str(e).startswith("HTTP 404") and len(part) > 1:
+                todo[:0] = [part[:len(part) // 2], part[len(part) // 2:]]
+                continue
+            raise
+        for h in d.get("hits") or []:
+            out[h["path_id"]] = {"path": h.get("path") or "", "title": h.get("title") or "",
+                                 "event": bool(h.get("event")), "count": h.get("count") or 0}
+    return sorted(out.values(), key=lambda r: -r["count"])
+
+
+def hits(days=30, tok=None, rows=None):
+    """{path: count} for every path (pages and events) over the last `days` days, up to now."""
+    out = {}
+    for h in hit_rows(days, tok) if rows is None else rows:
+        out[h["path"]] = out.get(h["path"], 0) + h["count"]
+    return out
 
 
 def stars(days=30, tok=None, counts=None):

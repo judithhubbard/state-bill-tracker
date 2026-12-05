@@ -6,6 +6,10 @@ Fills what Open States lacks (the owner's decision 2026-10-31): committee chairs
 Saves each page as it was into data/az/azleg/ (the standing committees list, each committee's page, the member rosters),
 re-read weekly; states/az/contacts.py parses them. About 40 pages, so a full pass takes about 80 minutes.
 
+First, from the Legislature's web service (states/az/legservice.py, credentials from the webmaster, 2026-12-05; 10
+seconds a request): the committee agendas, one request a run (agendas(); the agenda PDFs only when the service fails),
+and weekly the members and each standing committee's members with chairs and vice-chairs (service_members()).
+
 Then each concurrent resolution's official title, from its text (/legtext/<57leg>/<1R>/bills/HCR2001P.htm), into
 data/az/azleg/resolutions.json, to tell the ones proposing constitutional amendments ("proposing an amendment to the
 Constitution of Arizona") from referred laws ("enacting and ordering the submission to the people of a measure") and
@@ -27,7 +31,7 @@ Usage: python3 states/az/azleg.py
 import glob, html, json, os, re, shutil, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from states import letters as L
-from states.az import billtext as BT, books as B, summaries as SUM
+from states.az import billtext as BT, books as B, legservice as LS, summaries as SUM
 from datetime import date, timedelta
 
 SITE = "https://www.azleg.gov"
@@ -189,8 +193,9 @@ def clock(when):
     return f"{int(t.group(1)) % 12 + (12 if t.group(3).upper() == 'P' else 0):02d}:{t.group(2)}:00"
 
 
-def agendas():
-    """Bills on standing committee agendas from yesterday to three weeks ahead, into data/az/<year>/agendas.json: bill ->
+def pdf_agendas():
+    """(The fallback when the Legislature's web service fails: agendas() below.) Bills on standing committee agendas from
+    yesterday to three weeks ahead, into data/az/<year>/agendas.json: bill ->
     [["House Education", "2026-02-17T14:00:00"], ...]. The list of every standing committee's agendas
     (/standing-committee, one request a run) names each meeting's day, time, Cancelled box and agenda PDF
     (/agendas/<...>.pdf, on www.azleg.gov, which robots.txt allows; apps.azleg.gov isn't read). Each PDF is read with
@@ -280,6 +285,196 @@ def agendas():
     left = len(todo) - read
     print(f"azleg.gov: agendas: {sum(len(v) for v in by_year.values())} bills on {n} of {len(rows)} meetings ahead; "
           f"{read} PDFs read now" + (f", {left} left for later runs" if left > 0 else ""), flush=True)
+
+
+SERVICE_AGENDAS = os.path.join(DATA, "agendas_service.json")
+# Hearing rooms as the service writes them ("HHR 1", "SHR 109"), in plain words for the calendar files.
+ROOMS = {"HHR": "House Hearing Room", "SHR": "Senate Hearing Room"}
+
+
+def meeting(a):
+    """One <AGENDA> of the service's answer -> a meeting: {"id", "day", "number", "time" (as written: "CANCELLED", "6:30
+    P.M. or upon recess of Floor*"), "cancelled", "room", "cid" (www.azleg.gov's committee id), "body" ("H", "S", or "B"
+    for a joint meeting posted by one house's committee), "committee", "revised", "link" (the agenda's HTML), "bills":
+    [["HB2001", "strike-everything subject" or ""], ...] in the agenda's order}."""
+    bills = sorted(a.findall("BILL"), key=lambda b: int(b.get("Display_Order") or 0))
+    when = " ".join((a.get("Time") or "").split())
+    return {"id": a.get("ID") or "", "day": (a.get("Date") or "")[:10], "number": a.get("Number") or "1", "time": when,
+            "cancelled": when.upper().startswith("CANCEL"), "room": " ".join((a.get("Room") or "").split()),
+            "cid": a.get("Committee_ID") or "", "body": a.get("Post_Body") or "",
+            "committee": " ".join(html.unescape(a.get("Committee_Name") or "").split()), "revised": a.get("Revised") == "1",
+            "link": SITE + a.get("Filename") if (a.get("Filename") or "").startswith("/") else "",
+            "bills": [[b.get("Bill_Number"), (b.get("Strike_Everything") or "").strip()] for b in bills
+                      if re.fullmatch(r"(HB|SB|HCR|SCR|HJR|SJR|HCM|SCM|HR|SR)\d{4}", b.get("Bill_Number") or "")]}
+
+
+def meeting_name(m, houses):
+    """"House Education": the house and the committee's name. A committee renamed during the session keeps its old name
+    with a note ("Federalism-Archived and Renamed Federalism and Family Law as of 03/10/2026"): the name before the note.
+    A joint meeting ("B": Senate Finance and House Ways & Means on 2026-01-14, posted as Ways & Means) takes the posting
+    committee's house (`houses`, its id's house from the other agendas), else "Joint"."""
+    name = re.sub(r"\s*-\s*Archived\b.*$", "", m["committee"]).strip()
+    if name.startswith("Joint"):
+        return name
+    body = m["body"] if m["body"] in ("H", "S") else houses.get(m["cid"], "")
+    return f"{ {'H': 'House', 'S': 'Senate'}.get(body, 'Joint')} {name}"
+
+
+def room_name(room):
+    m = re.fullmatch(r"(HHR|SHR)\s*(\w+)", room or "")
+    return f"{ROOMS[m.group(1)]} {m.group(2)}" if m else room
+
+
+def service_agendas():
+    """Bills on standing committee agendas from yesterday on, from the Legislature's web service (states/az/legservice.py):
+    AgendaBySessionIDFromDate, one request a run (two around New Year: each regular session's agendas are asked for by its
+    id), every meeting from yesterday with its time, room, committee, Revised flag, agenda link and bills in order, the
+    strike-everything subjects too. Kept whole in data/az/azleg/agendas_service.json; written as before into
+    data/az/<year>/agendas.json: bill -> [["House Education", "2026-02-17T14:00:00", {"room": "House Hearing Room 1"}],
+    ...], cancelled meetings left out. Raises LS.Stop when the service fails (agendas() then reads the PDFs)."""
+    today = date.today()
+    first = (today - timedelta(days=1)).isoformat()
+    try:
+        kept = json.load(open(SERVICE_AGENDAS))
+    except (OSError, ValueError):
+        kept = {}
+    houses = dict(kept.get("houses") or {})
+    meetings = []
+    for y in sorted({today.year, (today + timedelta(days=21)).year}):
+        el = LS.call("AgendaBySessionIDFromDate", SessionID=LS.session_id(y), StartDate=first)
+        meetings += [meeting(a) for a in (el.findall("AGENDA") if el is not None else [])]
+    meetings = sorted((m for m in meetings if m["day"] >= first), key=lambda m: (m["day"], m["time"], m["id"]))
+    houses.update({m["cid"]: m["body"] for m in meetings if m["body"] in ("H", "S") and m["cid"]})
+    by_year, n = {}, 0
+    for m in meetings:
+        # (Besides "CANCELLED", "NOT MEETING": 91 of 2026's 388 posted meetings, none with bills.)
+        if m["cancelled"] or not m["bills"] or m["time"].upper().startswith("NOT MEETING"):
+            continue
+        name = meeting_name(m, houses)
+        entry = [name, f"{m['day']}T{clock(m['time'])}"] + ([{"room": room_name(m["room"])}] if m["room"] else [])
+        n += 1
+        out = by_year.setdefault(int(m["day"][:4]), {})
+        for b, _ in m["bills"]:
+            if entry not in out.setdefault(b, []):
+                out[b].append(entry)
+    for y in sorted(set(by_year) | {today.year}):
+        ydir = os.path.join(os.path.dirname(DATA), str(y))
+        os.makedirs(ydir, exist_ok=True)
+        path = os.path.join(ydir, "agendas.json")
+        json.dump(by_year.get(y, {}), open(path + ".tmp", "w"), ensure_ascii=False)
+        os.replace(path + ".tmp", path)
+    kept.update(read=time.strftime("%Y-%m-%dT%H:%M:%S"), meetings=meetings, houses=houses)
+    json.dump(kept, open(SERVICE_AGENDAS + ".tmp", "w"), ensure_ascii=False, indent=0)
+    os.replace(SERVICE_AGENDAS + ".tmp", SERVICE_AGENDAS)
+    print(f"legservice: agendas: {sum(len(v) for v in by_year.values())} bills on {n} meetings from yesterday on "
+          f"({sum(1 for m in meetings if m['cancelled'])} cancelled, {sum(1 for m in meetings if not m['bills'])} with no bills)",
+          flush=True)
+    return kept
+
+
+def listing_check(kept):
+    """Once a day, www.azleg.gov's own list of agendas (/standing-committee, one request at the crawl delay) against the
+    service's answer: a meeting the list shows from yesterday on that the service lacks, or shows otherwise (time,
+    cancelled, revised), is printed as a LOOK line (states/az/NOTES.md asks this checked on 2027's first hearings)."""
+    if (kept.get("listed") or "") >= date.today().isoformat():
+        return
+    listing = get("/standing-committee")
+    if not listing:
+        return
+    first = (date.today() - timedelta(days=1)).isoformat()
+    have = {(m["day"], m["cid"], m["link"].rsplit("/", 1)[-1].split(".")[0]): m for m in kept.get("meetings") or []}
+    rows = [r for r in agenda_rows(listing) if r["day"] >= first]
+    odd = []
+    for r in rows:
+        m = have.get((r["day"], r["id"], os.path.basename(r["pdf"]).split(".")[0]))
+        if not m:
+            odd.append(f"{r['day']} {r['committee']} ({r['pdf']}): not in the service's answer")
+        elif (" ".join(r["time"].split()), r["cancelled"], r["revised"]) != (m["time"], m["cancelled"], m["revised"]):
+            odd.append(f"{r['day']} {r['committee']}: list {r['time']!r} cancelled={r['cancelled']} revised={r['revised']}, "
+                       f"service {m['time']!r} cancelled={m['cancelled']} revised={m['revised']}")
+    for line in odd[:10]:
+        print(f"LOOK legservice: agendas: {line}", flush=True)
+    print(f"legservice: agendas: www.azleg.gov's list has {len(rows)} meetings from yesterday on; "
+          f"{len(odd)} differ from the service", flush=True)
+    kept["listed"] = date.today().isoformat()
+    json.dump(kept, open(SERVICE_AGENDAS + ".tmp", "w"), ensure_ascii=False, indent=0)
+    os.replace(SERVICE_AGENDAS + ".tmp", SERVICE_AGENDAS)
+
+
+def agendas():
+    """The committee agendas: from the Legislature's web service (service_agendas()), else, when it fails or there are
+    no credentials, from www.azleg.gov's agenda PDFs as before 2026-12-05 (pdf_agendas())."""
+    try:
+        kept = service_agendas()
+    except LS.Stop as e:
+        print(f"legservice: agendas not read ({e}); reading the agenda PDFs instead", flush=True)
+        pdf_agendas()
+        return
+    try:
+        listing_check(kept)
+    except Exception as e:  # never breaks the run
+        print(f"legservice: agendas: list check failed ({type(e).__name__})", flush=True)
+
+
+SERVICE_MEMBERS = os.path.join(DATA, "members_service.json")
+SERVICE_COMMITTEES = os.path.join(DATA, "committees_service.json")
+
+
+def service_members():
+    """Weekly, from the Legislature's web service: every member of the session (MembersBySessionID, one request: id,
+    name, house, district, party, Status and the date a seat fell vacant, email, phone, room, leader and whip flags) into
+    data/az/azleg/members_service.json; and each standing committee's members in order with their posts ("Chairman",
+    "Vice-Chairman", "Member") and the day any left it (CommitteeByLegislature, then CommitteeMembers for each committee
+    not marked archived: about 35 requests, six minutes at the service's pace) into committees_service.json. Read by
+    states/az/contacts.py. A failure keeps the last copies; an empty answer (a new session before its members or
+    committees are entered) keeps them too."""
+    today = date.today()
+    sid = LS.session_id(today.year)
+    fresh = lambda p: os.path.exists(p) and time.time() - os.path.getmtime(p) < WEEK
+    if not fresh(SERVICE_MEMBERS):
+        el = LS.call("MembersBySessionID", SessionID=sid)
+        members = [dict(m.attrib) for m in (el.findall("MEMBER") if el is not None else [])]
+        if len(members) >= 80:
+            json.dump({"session": sid, "read": today.isoformat(), "members": members},
+                      open(SERVICE_MEMBERS + ".tmp", "w"), ensure_ascii=False, indent=0)
+            os.replace(SERVICE_MEMBERS + ".tmp", SERVICE_MEMBERS)
+        else:
+            os.utime(SERVICE_MEMBERS) if os.path.exists(SERVICE_MEMBERS) else None
+        print(f"legservice: members of session {sid}: {len(members)}" + ("" if len(members) >= 80 else "; kept the last copy"),
+              flush=True)
+    tried = SERVICE_COMMITTEES + ".tried"  # (a pass that failed part way is tried again the next day, not every run)
+    if fresh(SERVICE_COMMITTEES) or (os.path.exists(tried) and time.time() - os.path.getmtime(tried) < 86400):
+        return
+    open(tried, "w").close()
+    leg = (today.year - 1913) // 2 + 1  # 57 = 2025-26
+    el = LS.call("CommitteeByLegislature", Legislature=leg)
+    comms = []
+    for t in (el.findall("type") if el is not None else []):
+        if t.get("Committee_Type") != "S":
+            continue
+        for body in t.findall("body"):
+            for c in body.findall("committee"):
+                # (House Appropriations is committee 0, which CommitteeMembers refuses with a SOAP fault, "Invalid
+                # Committee ID value", 2026-12-05: left out; contacts.py takes its members from its roll calls.)
+                if ("archived" not in (c.get("Committee_Name") or "").lower() and c.get("Sub_Committee") != "1"
+                        and c.get("Committee_ID") not in ("", "0")):
+                    comms.append({"id": c.get("Committee_ID"), "house": body.get("Body"),
+                                  "name": " ".join(html.unescape(c.get("Committee_Name") or "").split()),
+                                  "short": c.get("Committee_Short_Name") or ""})
+    for c in comms:
+        el = LS.call("CommitteeMembers", SessionID=sid, CommitteeID=c["id"])
+        c["members"] = [{"id": m.get("Member_ID"), "name": " ".join((m.get("Member_Name") or "").split()),
+                         "post": m.get("Member_Position") or "", "left": (m.get("Inactive_Date") or "")[:10]}
+                        for m in (el.iter("MEMBER") if el is not None else [])]
+    filled = [c for c in comms if c["members"]]
+    if len(filled) >= 20:
+        json.dump({"session": sid, "legislature": leg, "read": today.isoformat(), "committees": filled},
+                  open(SERVICE_COMMITTEES + ".tmp", "w"), ensure_ascii=False, indent=0)
+        os.replace(SERVICE_COMMITTEES + ".tmp", SERVICE_COMMITTEES)
+    elif os.path.exists(SERVICE_COMMITTEES):
+        os.utime(SERVICE_COMMITTEES)
+    print(f"legservice: {len(comms)} standing committees of the {leg}th Legislature, {len(filled)} with members"
+          + ("" if len(filled) >= 20 else "; kept the last copy"), flush=True)
 
 
 def archived_rows(page):
@@ -533,6 +728,12 @@ def main():
         videos()
     except Exception as e:  # never breaks the run
         print(f"azleg.gov: archived meetings failed ({type(e).__name__}); kept the last list", flush=True)
+    try:  # members and committee posts from the web service, weekly (contacts.py reads them)
+        service_members()
+    except LS.Stop as e:
+        print(f"legservice: members not read ({e}); kept the last copies", flush=True)
+    except Exception as e:  # never breaks the run
+        print(f"legservice: members failed ({type(e).__name__}); kept the last copies", flush=True)
     for body in ("H", "S"):
         keep(f"roster_{body}", f"/memberroster/?body={body}")
     listing = keep("standing_committees", "/standing-committees/")
