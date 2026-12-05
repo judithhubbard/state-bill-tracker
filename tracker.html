@@ -5314,7 +5314,10 @@ function taGroupsOf(b, stance) {
     const facts = [...new Set(g.people.map((p) => EXEC_ASK.get(`${p.house}:${lastName(p.name)}`)?.fact).filter(Boolean))];
     const ea = !neutral && plan.gov ? execAsk(g) || (notes.length ? { note: notes.join(" "), fact: facts.join(" ") } : null) : null;
     if (ea?.desc) Object.assign(g, { desc: ea.desc, please: ea.please, thankVote: g.people.length === 1 && repVotes(b, g.people[0]).filter((x) => x.kind === "F").pop()?.how === (opp ? "no" : "yes") });
-    if (neutral && g.role != null) g.desc = g.role || g.desc;
+    // ("Represent(s) you, …" alone read as a fragment after the votes, "… Represent you."; 2026-12-05, the owner: say who.)
+    if (neutral && g.role != null) g.desc = (g.role && g.people?.length && /^Represents? you/.test(g.role)
+      ? g.role.replace(/^Represents? you(, and votes?)?/, (m, v) => `${titledList(g.people)} ${g.people.length > 1 ? "represent" : "represents"} you${v ? `, and ${g.people.length > 1 ? "vote" : "votes"}` : ""}`)
+      : g.role) || g.desc;
     // (At the executive's step, where the record doesn't give their passage vote: what it does say, 2026-12-02, the owner.)
     const unknown = ea && !neutral ? [...new Set(g.people.filter((p) => !repVotes(b, p).some((x) => x.kind === "F")).map((p) => passVoteGap(b, p)).filter(Boolean))].join(" ") : "";
     if (vl || unknown) g.desc = `${[vl, unknown].filter(Boolean).join(" ")} ${g.desc}`;
