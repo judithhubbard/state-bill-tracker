@@ -60,6 +60,7 @@ const DELIBERATE = [
   ["*", "remove", "a card's top line has \"Remove from your watchlist\" (\"from Starred\", \"from this list\"; 2026-12-05, the owner); the panel's row has the star"],
   ["list", "side.seed", "someone else's list suggests its own side until the visitor picks one"],
   ["list", "side.pressed", "(only for a bill the visitor has no side on: the list's side, suggested)"],
+  ["list", "people", "the list's suggested side words the rows' asks (\"Ask Sen. … to reintroduce it\"): the list's purpose (2026-12-05, decided)"],
   ["issue", "issues.here", "on an issue's page that issue comes first, '(this page)', not a link"],
 ];
 function deliberate(view, key) {
