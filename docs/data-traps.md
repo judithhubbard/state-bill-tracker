@@ -531,3 +531,15 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   "Ordered to be Reported" line and whose record still says it never left committee. (Its first run caught the fix's
   own miss: the Senate writes "Committee on Indian Affairs. Ordered to be reported without amendment favorably.", the
   order mid-line; 37, 6 and 62 bills in the 117th-119th. The converter now finds the order anywhere in the line.)
+- **Meeting names that name no house, history lines dated by a journal still to come, videos for measures that aren't
+  records (2026-12-04's checked publish).** Arkansas's bill pages write some meetings as its meeting list does ("JBC -
+  Special Language", "Public Retirement - Social Security Programs - Joint", "CITY, COUNTY - LOCAL AFFAIRS COMMITTEE-
+  HOUSE", "Education Committee House and Senate", "Advanced Communications - Information Technology Commitee"): 144 video
+  entries of 2023-26 failed the video check's "House Committee" form. states/ar/convert.py's `meeting_label()` puts the
+  house first, takes a missing one from that day's meeting of the same committee in ScheduledMeetings.txt, and leaves
+  out the two it can't place ("Members Own", a bare "House Committee Meeting"). Michigan's `historydate` is the day of
+  the journal that prints the line, so a line written between session days carries the next one: 26 bills of 2025-26
+  had "bill electronically reproduced 12/03/2026" dated 2026-12-15; states/mi/convert.py's `day_of()` gives a line
+  dated after today the day it names. North Dakota's fetch reads every measure's video page, so 51 of 2025's 1,071
+  video lists were concurrent resolutions that aren't records (HCR3001 ...); states/nd/convert.py's videos() keeps only
+  the records' numbers. All three were caught by existing checks (the video form, future dates, video strays).

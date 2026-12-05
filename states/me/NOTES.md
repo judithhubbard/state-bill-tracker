@@ -208,6 +208,12 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   keeps the last file's name, LegiScan id and phones (states/seated.py's `merge()`, same seat and last name). No leaders
   until the lists name a Speaker or President (the House export gave Ryan Fecteau "Ex Officio"). Through 2027 the
   Legislature's lists say who sits; build() (Open States and LegiScan) takes over in 2028 or when they fail.
+  (2026-12-05) The email list is read from the link on /senate/senators/9536: it moved to senator-email-list-1-1.xlsx (34
+  senators: Anne Carney gone, "Sophie.Warrn" corrected, so District 30 now places Sophie Warren), while the old address
+  still answers with the December 2 list. The district pages now give each senator only the caucus office's line (State
+  House 287-1515 / 287-1505); the home and cell numbers they showed until December 3 are gone, so the contacts audit of
+  December 4 saw five senators lose their own phone (Carney, Haggan, Tepler, Pierce, Nangle): the source's change, to be
+  accepted (`contacts_accept=me`), not a fault here.
 - **Photos (2026-12-03):** the House's member list (legislature.maine.gov/house/MemberProfiles, one page, already the
   133rd's) shows each member's photo with the name as its alt and the district: photos.py's `me_house()`, used only for
   the member of that name. 80 of 184 before, 165 after; the rest are mostly senators (14: the Senate's district pages

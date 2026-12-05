@@ -168,7 +168,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   North Dakota Legislative Assembly, 2026 ND 118, June 25, 2026): ballot_results.json's "removed" entry. SCR 4007 went to the
   June 2026 primary, not November: its entered result carries the date; the profile's ballotLine() still says "by November".
 
-**Hearing video (2026-12-03; notes/hearing-video-survey.md):** fetch.py's bill_videos() reads each bill's video page when its actions changed: a clip per hearing, committee work and floor day, each starting at the bill (video.ndlegis.gov, over http).
+**Hearing video (2026-12-03; notes/hearing-video-survey.md):** fetch.py's bill_videos() reads each bill's video page when its actions changed: a clip per hearing, committee work and floor day, each starting at the bill (video.ndlegis.gov, over http). It reads every measure's page; convert.py's videos() keeps only the records' numbers (51 of 2025's 1,071 lists were concurrent resolutions that aren't records, 2026-12-04).
 
 **Fiscal notes (2026-12-03; states/nd/fiscal.py, notes/fiscal-notes-survey.md).** "What it costs" links each bill's
 newest fiscal note, the one fetch.py's `fiscal_notes()` already finds on the bill's versions page
