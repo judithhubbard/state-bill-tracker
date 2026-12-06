@@ -61,6 +61,22 @@ VOTED = REPORTED | COMMITTEE_NO | HELD | set(PASSED) | set(FINAL) | {"HFAIL", "S
                                                                      "SCOMREPADP", "SPASS2", "HRECONCUR", "SRECONCUR"}
 
 
+def vote_did(code, h, tally):
+    """[result, what the vote did] where the count alone misleads (tracker.html's voteDid()), else []. A committee's vote
+    to hold or table the bill carried but didn't approve it ("H"). A floor vote recorded 0-0 (all members "absent") is a
+    voice vote: HB 123 of 2026's "House/ refuse to concur with Senate amendment 0-0-75" read "House floor: 0-0"."""
+    other = HOUSE["S" if h == "H" else "H"]
+    words = {"HELD": "Held", "TBL": "Tabled"}
+    if code in HELD and code[3:] in words:
+        return ["H", words[code[3:]]]
+    did = {"RECONCUR": f"Refused to agree to the {other}'s changes", "CONCUR": f"Agreed to the {other}'s changes",
+           "COMREPADP": "Adopted the conference committee's report",
+           "COMFINALP": "Passed the conference committee's version"}.get(code[1:], "")
+    if tuple(tally[:2]) == (0, 0) and code[1:3] != "CA":
+        return ["VP", did or "Voice vote"]
+    return ["", did] if did else []
+
+
 def folder(session):
     return os.path.join(P.DATA, str(session))
 
@@ -384,11 +400,10 @@ def load_session(session):
             vh = code[:1] if code[:1] in HOUSE else h
             roll = votes_seen.get(key) or {}
             names_v = []
-            # A committee's vote to hold or table the bill is against it: its tally and names are turned round, so the
-            # page reads "Voted down in the ... Committee", not "Approved by" (HB 79 of 2024, held 11-0; as South
-            # Dakota's and North Dakota's).
-            against = committee and code in HELD
-            for kind_, mark in ((("yeas" if against else "nays"), "N"), ("absent", "A")):
+            # A committee's vote to hold or table the bill is against it: the page says what it did, "Held by the ...
+            # Committee · 11-0" (HB 79 of 2024), from the vote's result "H" and its words (vote[8]); its tally was once
+            # turned round to read "Voted down ... 0-11", which the record never says.
+            for kind_, mark in (("nays", "N"), ("absent", "A")):
                 for name, district in roll.get(kind_) or []:
                     sid = f"{vh}:{int(district)}" if str(district).isdigit() else None
                     if not sid:
@@ -399,10 +414,8 @@ def load_session(session):
             yes, no = tally[0], tally[1]
             if roll.get("ok") and (roll.get("yeas") or roll.get("nays")):  # the vote page's own list wins (SB 141 of 2026: 6-0 vs 5-1)
                 yes, no = len(roll.get("yeas") or []), len(roll.get("nays") or [])
-            if against:
-                yes, no = no, yes
             votes.append([vh, "C" if committee else "F", proper(comm_name(owner_of_vote(steps, code, owner))) if committee else None,
-                          d, yes, no, names_v])
+                          d, yes, no, names_v] + vote_did(code, vh, tally))
         # A committee voting on a substitute, then amendments, then the bill, the same day: only the last vote shows.
         last_of = {(v[0], v[2], v[3]): i for i, v in enumerate(votes) if v[1] == "C"}
         votes = [v for i, v in enumerate(votes) if v[1] != "C" or last_of[(v[0], v[2], v[3])] == i]

@@ -147,3 +147,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   and one Senate bill whose short titles are the only two alike: 6 in 2023, 9 in 2025, and Montana's short titles are
   generic ("Generally revise criminal procedure laws": HB 612 and SB 444 of 2025 both became law, chapters 324 and 404;
   HB 155 / SB 75 of 2023, chapters 97 and 749), so these are different bills. Nothing is paired.
+- **Committee motions voted again, and tabling (2026-12-06).** A committee's motion to recommend that it amended and voted
+  on again that day isn't its vote (HB 174 of 2025: "be concurred in" 8-0, amended, "as amended" 4-4, then tabled; the
+  8-0 read "Approved by"): the last one stands, and a carried motion "to_table" is "Tabled by the ... Committee · 8–0"
+  (vote[7] "H").

@@ -530,6 +530,10 @@ def load_session(session):
         pass
     recs, index = twins(session, bills, lines, recs, index)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
+    # (A vote the record says failed with more yeas than nays, short of what the question needs: states/vote_result.py.)
+    from states import vote_result
+    for r in recs:
+        vote_result.mark(r)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
 
 

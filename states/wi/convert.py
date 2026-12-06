@@ -301,9 +301,17 @@ def committee_votes(session, b, seat, comm_names):
                     k = f"{i.group(2).upper()}, {i.group(1)}" if i else n.upper()
                     sid = seat.get((h, k)) or seat.get((h, k[:14])) or f"{h}?{n}"
                     per.setdefault(h, []).append((sid, code))
+            # A motion to recommend it that failed: the committee didn't recommend it, and the bill goes on all the same
+            # ("Report concurrence by Committee on Universities ..., Ayes 2, Noes 3", then "Available for scheduling": AB 486
+            # of 2025, whose "Voted down in the ... Committee · 2-3" sat beside a road showing it through committee).
+            # (A joint committee's motion fails or carries as a whole, not house by house.)
+            allm = [c for marks in per.values() for _, c in marks]
+            failed = re.search(r"be recommended for (?:passage|concurrence)", mo.get("motion", ""), re.I) and allm.count("Y") <= allm.count("N")
             for h, marks in sorted(per.items()):
-                out.append([h, "C", name or None, day, sum(1 for _, c in marks if c == "Y"),
-                            sum(1 for _, c in marks if c == "N"), [[sid, c] for sid, c in marks if c != "Y"]])
+                y, n = sum(1 for _, c in marks if c == "Y"), sum(1 for _, c in marks if c == "N")
+                out.append([h, "C", name or None, day, y, n, [[sid, c] for sid, c in marks if c != "Y"]]
+                           + (["F", "The {c} voted not to recommend it"] if failed
+                              else ["P"] if y <= n and allm.count("Y") > allm.count("N") else []))
     return out
 
 

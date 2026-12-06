@@ -159,3 +159,5 @@ A branch run of the download (91 notes of 2025 read): 82 headlines of the 91 bil
 zero notes. 30 of 30 right. The headlines fill in over the first runs (about 280 notes of 2025-26 and 330 of 2023-24).
 
 **The law's date (2026-12-06).** A law over a veto is dated by the override (code 040, "GOVERNOR VETO OVERRIDDEN"), not "ASSIGNED CHAPTER" (129) weeks later (HB 314 of 2025-26: Jun 19, not Aug 18); since 2026-12-06 (4 laws of 2025-26).
+- **Failed votes with more yeas than nays (2026-12-06).** A floor vote whose history line says it failed ("Failed to pass the
+  House, 22-18": HJR 7 of 2024, short of two-thirds) carries vote[7] "F" ("House floor (failed): 22–18").

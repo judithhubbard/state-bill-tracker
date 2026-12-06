@@ -7,6 +7,11 @@ const STATE = {
   // Steps that aren't news on a watchlist card.
   routine: /^(Introduced$|Amendment [HS]A .* (filed|withdrawn)|An amendment (filed|withdrawn)|The (House|Senate) vote:|Released by the|On the committee's agenda|Taken (from|off) the table|Laid on the table|Restored to the|CHAPTER \d+|The governor vetoed items)/,
   publicSite: "https://statebilltracker.org/de/",
+  // Committee reports are signatures, not votes ("Reported Out of Committee (Judiciary) in House with 9 On Its Merits"):
+  // tracker.html's reportLine().
+  // (Its committees release bills by signatures, "on its merits" too: not an approval.)
+  committeeSent: "Released by committee and sent to the floor",
+  reportTip: "Committee members sign the bill's report instead of voting: favorable, on its merits (neither for nor against) or unfavorable. A bill leaves committee once most of its members sign.",
   listsApi: "https://state-lists.lists-worker.workers.dev",
   houses: { S: "Senate", H: "House" },
   // The picture at the top of How (tracker.html's renderHowPic()): how bills move ("twins": the same bill filed in

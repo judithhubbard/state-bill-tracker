@@ -177,9 +177,15 @@ ASSEMBLY_CODES = {"No": "N", "ER": "E", "Abs": "A", "Abstain": "B", "NV": "A"}
 def collect_votes(live, avotes):
     """Senate votes (API) and Assembly floor votes (nyassembly.gov) for a bill's versions.
     Each: [house, "F"/"C", committee, date, yes, no, [[member, code], ...]] listing only
-    members who didn't vote yes; members are ("S", district) or ("A", short name)."""
+    members who didn't vote yes; members are ("S", district) or ("A", short name). A vote of the same-as bill, not the
+    record's lead (the Senate's committee votes on S 15 under A 1365A), says whose it is: vote[9], states/twins.py's
+    of_bill() (amended versions, "A1365A", are the lead's own)."""
+    from states import twins as TW
     out, seen = [], set()
+    base = lambda n: re.sub(r"(?<=\d)[A-Z]+$", "", n or "")
+    lead = base(live[0]["printNo"]) if live else ""
     for b in live:
+        start = len(out)
         for v in b.get("votes", []):
             key = ("S", v["type"], v["date"], v.get("committee"))
             if key in seen:
@@ -203,6 +209,8 @@ def collect_votes(live, avotes):
             seen.add(key)
             out.append(["A", "F", None, v["date"], v["yea"], v["nay"],
                         [[("A", n), ASSEMBLY_CODES.get(code, code)] for n, code in v["notYes"]]])
+        if base(b["printNo"]) != lead:
+            out[start:] = [TW.of_bill(v, base(b["printNo"])) for v in out[start:]]
     return sorted(out, key=lambda v: v[3])
 
 

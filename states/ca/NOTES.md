@@ -257,3 +257,8 @@ instead, unless it's older than the daily copy kept (pubinfo_2025.zip of 2026-11
   "Committee analyses" under What it does already links, so a "What it costs" link would show the same page twice (the
   owner's coordinator, 2026-12-03; a link-only fiscal.py was built and dropped). No headline either: leginfo answers
   scripts (even /robots.txt) with a Cloudflare challenge, so the analyses can't be read.
+- **Suspense file votes (2026-12-06).** An Appropriations Committee's "Placed on suspense file" roll call (motion 147718,
+  about 1,700 a session) holds the bill there; it read "Approved by the Senate Appropriations Committee · 7–0" (SB 1200 of
+  2026, approved on May 14 after its May 4 suspense vote). It carries vote[7] "H" and "Placed on the suspense file" (with
+  a short explanation). "Do pass" and "Do pass as amended" are approvals; reconsideration votes (BILL_MOTION's
+  "reconsider") are "RP"/"RF"; a failed motion with more ayes than noes "F" (a majority of the committee's members).

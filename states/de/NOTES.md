@@ -15,8 +15,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   lines are matched by `line_key()` (an amendment's vote "Amendment SA 1 to SS 2 - Passed By Senate ..." isn't the bill's).
   History wording: "Introduced and Assigned to X Committee in House"; "(Re-)Assigned to X" (the second house, or
   Appropriations/Finance); "Reported Out of Committee (X) in House with 7 Favorable, 7 On Its Merits, 1 Unfavorable" (a
-  committee releases a bill when most members sign, any of the three; committee votes are those counts, favorable plus
-  merits as yes, no names); "Tabled in Committee" (`heldAction`); "Motion to Release Failed"; "Passed By House. Votes: 39
+  committee releases a bill when most members sign, any of the three: since 2026-12-06 a report of kind "R", its groups
+  counted, "favorable: 8 members; on its merits: 1 member", not a vote; it read "9-0, all members present voted yes"); "Tabled in Committee" (`heldAction`); "Motion to Release Failed"; "Passed By House. Votes: 39
   YES 1 NO 1 ABSENT" (every passage is a roll call, matched member by member by short name within the house); "Defeated By
   ..." (with "Reason Taken" a motion); "Reconsidered in"/"Roll Call Rescinded in" undo the house's last vote; "Stricken";
   "Signed by Governor", "Enact w/o Sign by Governor", "Vetoed by Governor", "Veto Override Passed in House", "Enacted into
@@ -139,3 +139,6 @@ apart) reads each linked note once into data/de/<year>/fiscalnotes.json ({addres
 the job installs poppler-utils. Hand-check: 61 notes of 2023-26 fetched from here 3 s apart (legis.delaware.gov has no
 robots.txt: the address redirects to its "not found" page): 24 headlines (about 40%), each summed by hand against the
 note's table: 24 of 24 right.
+- **Defeated with more yeas than nays (2026-12-06).** "Defeated By House. Votes: 22 YES 18 NO" (a bill needing three-fifths
+  or two-thirds: HB 121 of 2023) carries vote[7] "F"; it read "House floor: 22–18" as if carried. Committee reports are
+  "Released by committee and sent to the floor" (`STATE.committeeSent`), not "Approved".

@@ -72,8 +72,11 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   the converter leaves out).
 - **Committee votes against the bill (2026-11-23):** "Deferred to the 41st legislative day" (28), "Tabled" (26) and "Do
   Not Pass" (29, 30) carry with their yeas, which are against the bill: they read "Approved by the ... Committee" (HB 1001
-  of 2024, killed 7-2 in Senate Appropriations; 571 votes in 2024-26). Their tallies and names are turned round (as North
-  Dakota's); one that failed decided nothing and isn't shown, nor are recalls (306, 307) and taking from the table (77). A
+  of 2024, killed 7-2 in Senate Appropriations; 571 votes in 2024-26). Since 2026-12-06 they keep the record's tally and
+  say what they did (vote[7] "H", vote[8]: "Tabled by the ...", "Deferred to the 41st day by the ...", "The ... Committee
+  recommended it not pass · 7–2"; their tallies were turned round before, "Voted down · 2–7"), as does a report without
+  a recommendation (35, 36: "Sent on without a recommendation by the ...", HB 1176 of 2026, once "Approved by" beside the
+  failed do-pass); a smoke-out vote, "Placed on calendar pursuant to JR 6F-6" (164), names itself. One that failed decided nothing and isn't shown, nor are recalls (306, 307) and taking from the table (77). A
   "Do Pass" that failed with more yeas than nays (short of a majority of the members) and "Reconsidered" carry their result
   (vote[7]).
 - **Chapters (2026-11-28):** the API's SessionLaws/<sessionId> lists each session law's chapter and bill (its BillNumber is

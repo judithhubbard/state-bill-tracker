@@ -84,6 +84,33 @@ def num_text(p):
     return f"{m.group(1)} {m.group(2)}" if m else p
 
 
+def source_checks(loaded):
+    """For test/data_check.py: every roll call on a bill's own question in the House's export (a passage, the
+    House agreeing to the Senate's changes, "Truly Agreed To and Finally Passed") is one of the record's floor votes
+    that day. HB 1696 of 2026's "House Adopts" (no tally) then "Truly Agreed To and Finally Passed" (139-3) was in no
+    vote, History or line (2026-12-06)."""
+    out = []
+    own = re.compile(r"third read and passed|truly agreed|house adopts|house concurs|passed over veto|adopts conference", re.I)
+    for s, recs in sorted(loaded.items()):
+        lost, n = [], 0
+        for r in recs:
+            # (The export's "Truly Agreed To and Finally Passed" carries the roll call of whichever house voted last.)
+            days = {v[3] for v in r["votes"] if v[1] == "F"}
+            for x in r["vers"]:
+                if not x["p"].startswith("HB"):
+                    continue
+                b = house_bill(s, x["p"])
+                for d, _, desc, _, tally in (b or {}).get("actions") or []:
+                    if tally and own.search(desc) and "(S)" not in desc:
+                        n += 1
+                        if d not in days:
+                            lost.append(f"{x['p']} {d} {desc} {tally[0]}-{tally[1]}")
+        if lost:
+            out.append(("FAIL" if len(lost) > 0.005 * max(1, n) else "LOOK",
+                        f"{s}: {len(lost)} of {n} roll calls on House bills in no floor vote of the record, e.g. {lost[:3]}"))
+    return out
+
+
 # ---- Reading the House's exports ----
 
 def house_bill(session, key):
@@ -1126,6 +1153,13 @@ def walk_house_xml(w, actions):
                 w.passage(d, w.where, tally, conference=any(s[3] == "ccr" for s in w.steps))
             elif tally and any(s[3] == "ccr" for s in last) and not any(s[3] in ("pass", "final") for s in last):
                 w.passage(d, last[-1][1], tally, conference=True)
+            # (A "House Adopts" with no tally of its own, the roll call on this line, unless that house voted again since:
+            # HB 1696 of 2026's 139-3 was in no vote, History or line, the Senate's passage that morning counted as one.)
+            elif tally and (conc := [s for s in last if s[3] == "concur"]) and \
+                    not any(s[3] in ("pass", "final", "ccr") and s[1] == conc[-1][1] for s in last[last.index(conc[-1]):]):
+                w.passage(d, conc[-1][1], tally)
+                if w.fvotes and w.fvotes[-1][0] == conc[-1][1] and w.fvotes[-1][3] == d and len(w.fvotes[-1]) == 7:
+                    w.fvotes[-1] += ["", f"Agreed to the {HOUSE[OTHER[conc[-1][1]]]}'s changes"]  # (tracker.html's voteDid())
             w.tafp_step(d, tally)
             continue
         if re.search(r"failed to pass over veto", bl):

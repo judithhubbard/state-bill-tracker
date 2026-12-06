@@ -193,3 +193,9 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   day both adopted the conference report, "CONCURRED" twice: March 29, 2023; March 28, 2024; April 4, 2025; April 2, 2026).
 
 - **Laws referred to the voters (2026-12-03; states/referred.py, docs/features.md):** HB 808 of 2024 (2024 Statewide Referendum A, the tangible personal property exemption, approved 64.48%) is marked; 2026 had no referendum.
+- **Earlier sessions' members (2026-12-06).** fetch.py writes each earlier session's contacts once
+  (contacts_<year>.json, from its members.json): on the GitHub runner 2023 had none, so its roll calls named former
+  members "H?Jones", two Joneses or Taylors became one, and 126 votes of 2023 named a no or two fewer than their tally.
+  A surname two members share keeps the district ("H?Jones (47th)"). Roll calls count empty seats ("VACANT, 68TH") in
+  "NotVoting": they're code "vacant", shown "(13 not voting, 3 seats empty)" (HB 946 of 2025: NotVoting 7 and Excused 9,
+  three of them empty seats).
