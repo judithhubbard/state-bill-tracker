@@ -5,7 +5,7 @@ const STATE = {
   name: "Alaska",
   abbr: "AK",
   // Steps that aren't news on a watchlist card.
-  routine: /^(Heard and held|Read the first time|Read the second time|Advanced to third reading|The (?:House|Senate) vote:|\S+ gave notice of reconsideration|.* Committee report: |The Rules Committee put it on the calendar)/,
+  routine: /^(Read the first time|Read the second time|Advanced to third reading|The (?:House|Senate) vote:|\S+ gave notice of reconsideration|.* Committee report: |The Rules Committee put it on the calendar)/,
   publicSite: "https://statebilltracker.org/ak/",
   listsApi: "https://state-lists.lists-worker.workers.dev",
   houses: { S: "Senate", H: "House" },

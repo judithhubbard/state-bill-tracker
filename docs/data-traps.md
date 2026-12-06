@@ -605,3 +605,15 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   test/wording_check.js (via data_check) FAILs when a row's step or a status line is a change of sponsors, found by its
   words (a sponsor or author word with added, removed, named, changed, withdrawn, substituted ...), not by AUTHORS, so
   new wording is caught.
+- **Hearings skipped as paperwork (2026-12-06, the owner's decision).** States' `routine` lists (the lines that aren't
+  news) held hearings and committee meetings: Alaska's "Heard and held", Maryland's "Hearing (...)", Connecticut's and
+  Missouri's public hearings, Iowa's subcommittee meetings, recommendations and "Tabled until future meeting",
+  California's hearings set, postponed and canceled, and the like in DC, DE, FL, HI, IL, LA, MA, ME, MT, ND, NE, NH, OR,
+  RI, SD, TN, TX, Congress (hearings, mark-ups), VA, WA and WV. So a bill heard and held read "Referred to the Finance
+  Committee" with the referral's day. The owner: hearings scheduled, held, postponed or canceled are news ("someone who
+  saw 'Hearing Feb 14' needs to know it moved"); only paperwork stays skipped (sponsor changes, reprints, clerical
+  corrections). They're out of every `routine` now; billfacts.js's weightOf() ranks a hearing below any other step of
+  the same day (Missouri's hearing and "voted do pass" of one day name the vote). California's "In committee: Set,
+  first hearing. Hearing canceled at the request of author." was cut to its first sentence in a row; its profile's
+  actionWords() words it "Hearing canceled at the request of author". About 10,400 rows changed (MD 3,278, TX 1,715,
+  CT 917, MO 846, NE 296, IA 695, MA 638, TN 384, AK 375, CA 373, US 398 ...).

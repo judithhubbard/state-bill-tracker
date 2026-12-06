@@ -3,7 +3,18 @@
 const STATE = {
   code: "ca",
   // Steps that aren't news on a watchlist card.
-  routine: /^(INTRODUCED|Read first time|Introduced\.|From printer|May be (heard|acted upon)|Coauthors revised|Authors? revised|Ordered to (third|second) reading|Read second time\.|In (Senate|Assembly)\. Read first time|Joint Rule|Set for hearing|Hearing postponed|In committee: (Set|Hearing postponed|Hearing canceled)|Ordered to (special )?consent calendar|From (special )?consent calendar|Notice of intention|Art\. IV|Enrolled$|Assembly Rule|Senate Rule|Placed on|Withdrawn from committee\.$)/i,
+  routine: /^(INTRODUCED|Read first time|Introduced\.|From printer|May be (heard|acted upon)|Coauthors revised|Authors? revised|Ordered to (third|second) reading|Read second time\.|In (Senate|Assembly)\. Read first time|Joint Rule|Ordered to (special )?consent calendar|From (special )?consent calendar|Notice of intention|Art\. IV|Enrolled$|Assembly Rule|Senate Rule|Placed on|Withdrawn from committee\.$)/i,
+  // A committee's hearing in a row's few words (short): "In committee: Set, first hearing. Hearing canceled at the request
+  // of author." was cut to its first sentence, "In committee: Set, first hearing", hiding what happened (2026-12-06, the
+  // owner: a hearing canceled or postponed is news). The row says what happened: "Hearing canceled at the request of
+  // author", "Failed passage in committee", "Hearing postponed by committee". History keeps the whole line.
+  actionWords(t, d, acts, short) {
+    if (!short) return "";
+    const m = /^In committee: (?:Set, (?:first|second|third|final) hearing\. )?(.+?)\.?$/.exec(t || "");
+    if (!m || /^Set, /.test(m[1])) return "";
+    const w = m[1].replace(/^Failed passage(?=$|\.)/, "Failed passage in committee").replace(/\. Reconsideration granted$/, "; reconsideration granted");
+    return w.charAt(0).toUpperCase() + w.slice(1);
+  },
   publicSite: "https://statebilltracker.org/ca/",
   listsApi: "https://state-lists.lists-worker.workers.dev",
   houses: { S: "Senate", A: "Assembly" },

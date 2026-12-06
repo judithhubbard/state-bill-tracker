@@ -309,7 +309,11 @@ const BillFacts = (() => {
   // Which news matters most, so a "New: ..." names the step that matters.
   const WEIGHT = [/^SIGNED|^ENACTED CHAP/, /^VETOED/, /^DELIVERED TO GOVERNOR/, /^(RE)?PASSED/, /^SUBSTITUTED/, /ENACTING CLAUSE STRICKEN/, /^DIED/,
     /THIRD READING|^REPORTED|RULES REPORT|DISCHARGED/, /^AMEND/, /HELD/, /REFERRED|COMMITTED/];
-  const weightOf = (t) => { const i = WEIGHT.findIndex((re) => re.test(t)); return i < 0 ? WEIGHT.length : i; };
+  // (A hearing or committee meeting, scheduled, held, put off or canceled, is news (the owner, 2026-12-06: someone who
+  // saw "Hearing Feb 14" needs to know it moved), but the least of a day's: Missouri's "Public hearing held by the
+  // Education Committee" and "The Education Committee voted do pass" of the same day name the vote.)
+  const HEARING = /hearing|\bheard\b|subcommittee meeting|work session|executive session|mark-up|agenda|scheduled|postponed|cancell?ed|placed on (?:s\/c )?cal\b|action def|reset on|testimony|discussed it/i;
+  const weightOf = (t) => { const i = WEIGHT.findIndex((re) => re.test(t)); return i >= 0 ? i : HEARING.test(t) ? WEIGHT.length + 1 : WEIGHT.length; };
   // The status words. f: factsOf()'s, or the same fields from a status row.
   function words(S, f) {
     const T = S.stageText || {}, PB = S.passedBothText || "Passed both houses";

@@ -5,7 +5,7 @@ const STATE = {
   name: "Hawaii",
   abbr: "HI",
   // Steps that aren't news on a watchlist card.
-  routine: /^(Filed in the|Introduced in the|Then to:|Heard jointly with|Bill (?:re-)?scheduled to be heard|Bill scheduled for decision making|The committee\(?s?\)? on .* (?:has scheduled|will hold|has rescheduled)|The (?:House|Senate) vote:|Received in the (?:House|Senate)$|Back in the (?:House|Senate)|Second reading; on the calendar|The .* Committee (?:approved it|put off)|The conference committee's .* members approved|Floor [Aa]mendment|A message from the governor|Notice of the proposed amendment)/i,
+  routine: /^(Filed in the|Introduced in the|Then to:|Heard jointly with|The (?:House|Senate) vote:|Received in the (?:House|Senate)$|Back in the (?:House|Senate)|Second reading; on the calendar|The .* Committee (?:approved it|put off)|The conference committee's .* members approved|Floor [Aa]mendment|A message from the governor|Notice of the proposed amendment)/i,
   publicSite: "https://statebilltracker.org/hi/",
   listsApi: "https://state-lists.lists-worker.workers.dev",
   houses: { S: "Senate", H: "House" },

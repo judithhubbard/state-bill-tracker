@@ -5,7 +5,7 @@ const STATE = {
   name: "Maryland",
   abbr: "MD",
   // Steps that aren't news on a watchlist card.
-  routine: /^(Hearing|First reading|Second reading)/i,
+  routine: /^(First reading|Second reading)/i,
   publicSite: "https://statebilltracker.org/md/",
   listsApi: "https://state-lists.lists-worker.workers.dev",
   houses: { S: "Senate", H: "House of Delegates" },
