@@ -273,3 +273,5 @@ A history line's `historydate` is the day of the journal that prints it, so a li
 the next session day: on December 4, 26 bills of 2025-26 had "bill electronically reproduced 12/03/2026" dated December
 15. convert.py's `day_of()` gives a line dated after today the day the line itself names (past lines keep the journal's
 day, as before).
+
+**The law's date (2026-12-06).** historydate is the journal's day, which can be weeks after or even before the governor's action the line names: "APPROVED BY GOVERNOR 11/18/2025 1:32 PM" dated 2025-12-02 (SB 596); "approved by the Governor 04/05/2023" dated 2023-03-23 (HB 4006 of 2023). Since 2026-12-06 presented, approved and vetoed lines take the day they name (states/named_day.py), then the history is re-sorted by day: 574 records of 2023-24 and 164 of 2025-26 changed.

@@ -93,3 +93,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   at. Every one of the 330 pages read here (2026-12-03) had a recording: 2026, 714 videos for 235 bills (all but 3
   meetings); 2025, 434 for 238 so far. The whole window (about 3,100 pages) fills over
   about two weeks of runs. Floor sessions aren't linked.
+
+**The law's date (2026-12-06).** "Chapter 65, (2026 Laws): Effective date ..." is the chapter's own line, days after "Governor signed."; it was read as a second signing and its day shown as the law's (every law). Since 2026-12-06 it is kept as written and the law's day is the signing, or "Filed without Governor's signature." (SB 5535 of 2023; the chapter line only when there's neither).

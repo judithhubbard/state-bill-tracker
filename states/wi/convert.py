@@ -20,6 +20,7 @@ from zoneinfo import ZoneInfo
 from states import letters as L
 from states.wi import profile as P
 from states.undated import settle
+from states.named_day import named_day
 from states.lead_first import lead_first, does
 
 # The LRB's sentences about the bill ("This bill ...", "Under the substitute amendment, ..."); "the act" in an analysis
@@ -339,6 +340,10 @@ def load_session(session):
             continue
         origin = p[0]
         steps = [(h.get("date") or "",) + decode(h) + (text(h.get("action")), h) for h in b.get("history") or []]
+        # The governor's day, not the journal's (2026-12-06): "Report approved by the Governor on 12-9-2025" is a line
+        # dated 12-10-2025 (AB 271 of 2025-26; 148 of 343 governor lines of 2025-26 named another day).
+        steps = [(named_day(s[3], s[0]) if s[1] == "G" and s[2] in ("DELIVERED TO GOVERNOR", "SIGNED", "VETOED") else s[0],) + s[1:]
+                 for s in steps]
         # By day, the page's order kept within a day (2026-12-01): a few pages list a line a day or more after a later
         # one ("Public hearing held" 5-2-2023 after a coauthor added 6-8-2023, AB 11 of 2023-24; Senate lines
         # "Report without recommendation" 3-27-2025 before "Placed on calendar" 3-26, SB 46 of 2025-26).

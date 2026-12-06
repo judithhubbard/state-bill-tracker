@@ -157,3 +157,5 @@ Zero Fiscal Impact"; 18 bills got the headline, each note's analysis saying zero
 anticipate a fiscal impact"), 4 were dropped by `UNSURE` (HB 324 rightly; SB 9's DPS note "future costs could arise").
 A branch run of the download (91 notes of 2025 read): 82 headlines of the 91 bills fully read, 12 more read by hand, all
 zero notes. 30 of 30 right. The headlines fill in over the first runs (about 280 notes of 2025-26 and 330 of 2023-24).
+
+**The law's date (2026-12-06).** A law over a veto is dated by the override (code 040, "GOVERNOR VETO OVERRIDDEN"), not "ASSIGNED CHAPTER" (129) weeks later (HB 314 of 2025-26: Jun 19, not Aug 18); since 2026-12-06 (4 laws of 2025-26).

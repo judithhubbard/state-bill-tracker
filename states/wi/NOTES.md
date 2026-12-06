@@ -135,3 +135,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   Born, Sen. Marklein; also Audit, Employment Relations, Administrative Rules' Assembly co-chairs), then, once one house
   has passed it, the same people; after it passes, "Now bills that cost money can pass on their own." Not measured: the
   policy ideas of standalone bills put into the budget (the budget names no bills; LFB's budget papers itemize it).
+
+**The law's date (2026-12-06).** Governor's lines are dated by the journal entry, a day or more after the governor acted: "Report approved by the Governor on 12-9-2025. 2025 Wisconsin Act 51" is a line of 12-10-2025 (AB 271). Since 2026-12-06 the presented, approved and vetoed lines take the day their words name (states/named_day.py): 189 records of 2023-24 and 148 of 2025-26 changed (docs/data-traps.md).
