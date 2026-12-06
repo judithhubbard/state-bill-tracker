@@ -37,7 +37,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   Your bills). `adoptShared()` takes a state's own bills, once, from the watchlist, log and stances saved under the plain
   names before this; New York's page moves its own once (`moveNewYork()`: odd-year A and S bills, odd-year sessions'
   settings). Every watchlist scan (`/^abt:([a-z]{2}):watch$/`) needs the state in the name. Site-wide names stay plain:
-  abt:follows, abt:lists, abt:all:published, abt:yourbills:*, abt:tabseen, abt:billseen, abt:groupby, abt:listsort, abt:issueview, abt:supportnote, abt:laststate (the
+  abt:follows, abt:lists, abt:all:published, abt:yourbills:*, abt:tabseen, abt:billseen, abt:groupby, abt:listsort, abt:listfold, abt:issueview, abt:supportnote, abt:laststate (the
   front page's "Your state" menu: the last state page visited, set by tracker.html and the front page's links),
   abt:signoff (Take action's "Your name and town", for every state), abt:nudge (the first-step prompts' state, below) and abt:sendwith (how its emails are sent: gmail,
   outlook, yahoo, app). Per state, STORE + "why": Take action's "Why it matters to you", one per bill; never published.
@@ -1147,7 +1147,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   list's `order: "author"`, set by ↑/↓, cleared by the editor's "Order by progress instead"; kept when a save doesn't send
   it). State: Congress first, then states A to Z, full names; on a list with sections it keeps the sections, with a small
   heading for each state inside each one (`subs`). How far along: Sent to the governor (or President), Passed both
-  houses, Passed one house, Not yet through either house (in committee or waiting for a floor vote), Became law, Didn't pass. Under Sections (not in the author's own order) and inside each state, a group with bills of two kinds or more has small grey labels, "Still moving · 3", "Became law · 2", "Didn't pass · 1" (died, out of time, vetoed or voted down: one honest name; `parted()`). Drawn by watchrows.js's `opt.groups` (parts: `.wr-lab`). (4) Every row on /list/ names its state in full above the number ("New Jersey",
+  houses, Passed one house, Not yet through either house (in committee or waiting for a floor vote), Became law, Didn't pass. Under Sections (not in the author's own order) and inside each state, a group with bills of two kinds or more has small grey labels, "Still moving · 3", "Became law · 2", "Didn't pass · 1" (died, out of time, vetoed or voted down: one honest name; `parted()`). Under Sections and State each heading is a button (a chevron, aria-expanded) that folds its group to its name and count, kept per list in `abt:listfold` ({slug: [names]}, the last 200); "Collapse all" / "Expand all" at the right of Sort by where two groups or more fold. Drawn by watchrows.js's `opt.groups` (parts: `.wr-lab`). (4) Every row on /list/ names its state in full above the number ("New Jersey",
   "Congress"; `opt.fullState`), not the grey "NJ" badge; Your bills and Watchlist tabs are unchanged.
 - **Shared lists' own addresses and previews (2026-12-05, the owner):** a list's link is /list/<slug> (common.js's
   `listPath()`/`listLink()`, tracker.html's `listUrl()`, the lists Worker's feed and admin links), not /list/#<slug>,

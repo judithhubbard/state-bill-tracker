@@ -87,6 +87,15 @@
 .wrows .wr-cus:first-child h2.wr-sec { margin-top: 6px; }
 /* Inside a shared list's group, where its bills are of two kinds or more: "STILL MOVING · 3", small grey capitals (2026-12-06). */
 .wrows .wr-lab { margin: 12px 0 5px; font: 700 11.5px/1.3 var(--body); letter-spacing: .07em; text-transform: uppercase; color: var(--ink-2); }
+/* A group that folds to its heading (opt.folded): the whole heading is the button, a chevron before it (2026-12-06). */
+.wrows .wr-fold { appearance: none; display: grid; grid-template-columns: 10px minmax(0, 1fr); align-items: start; gap: 0 9px; width: 100%; margin: 0; padding: 4px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 4px; }
+.wrows .wr-fold:hover { color: var(--navy); }
+.wrows .wr-fold:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+.wrows .wr-fold .wr-n { white-space: nowrap; }
+.wrows .wr-cus:has(> .wr-body[hidden]) h2.wr-sec { margin: 14px 0 0; }
+.wrows .wr-chev { flex: none; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; margin-top: .3em; transform: rotate(45deg); transition: transform .15s; }
+.wrows .wr-fold[aria-expanded="false"] .wr-chev { margin-top: .4em; transform: rotate(-45deg); }
+.wrows .wr-body[hidden] { display: none; }
 .wrows .wr-btns { position: absolute; left: 6px; top: 34px; display: grid; justify-items: start; }
 /* The star and the list button side by side, always in the same place; the side taken, one coloured word, under them. */
 .wrows .wr-icons { display: flex; align-items: center; gap: 4px; }

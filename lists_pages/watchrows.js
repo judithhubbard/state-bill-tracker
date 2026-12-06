@@ -166,7 +166,7 @@ const WatchRows = (() => {
     const told = plain(x.action) && plain(x.label).includes(plain(x.action));
     const act = x.via ? `${h(x.via.num)}: ${h(x.via.label)} · ` : x.action && !told && !fresh ? `${h(x.action)} · ` : "";
     const when = [x.found && lastDay && !sameDay ? `<span>${act}${fullDay(lastDay).replace(/ /g, "\u00a0")}</span>` : "",
-      due ? `<span class="wr-dl">${h(due).replace(/\b([A-Z][a-z]{2}) (\d)/g, "$1 $2")}</span>` : x.out && (opt.byState || opt.groupBy === "side") ? '<span class="wr-dl">Out of time this session</span>' : ""].filter(Boolean).join("");
+      due ? `<span class="wr-dl">${h(due).replace(/\b([A-Z][a-z]{2}) (\d)/g, "$1 $2")}</span>` : x.out && (opt.byState || opt.groupBy === "side") && !/ · floor votes over$/.test(x.label || "") ? '<span class="wr-dl">Out of time this session</span>' : ""].filter(Boolean).join("");
     const where = `<span class="wr-where bstat">${x.found ? BillFacts.pips(x.stage, uni, over.trim(), x.label, x.st) + `<span class="stg s${x.stage}${over}">${h(x.label)}</span>` : ""}`
       + `${when ? `<span class="stw">${when}</span>` : ""}</span>`;
     const back = x.later && x.later[0] > x.session ? `<p class="wr-again">Back in ${h(x.later[2])} as <a href="${h(x.later[3])}#${h(x.later[1])}">${h(numText(x.st, x.later[1]))}</a>${x.laterStar || ""}</p>` : "";
@@ -235,8 +235,16 @@ const WatchRows = (() => {
       // (And parts, [{label, xs}]: small grey labels inside a group or sub, "Still moving · 3", 2026-12-06.)
       const ol = (xs) => `<ol class="wr-list">${xs.map((x) => rowHtml(x, opt)).join("")}</ol>`;
       const body = (g) => (g.parts ? g.parts.map((p) => `<p class="wr-lab">${h(p.label)} · ${p.xs.length}</p>${ol(p.xs)}`).join("") : ol(g.xs));
-      html = opt.groups.filter((g) => g.xs.length).map((g) => `<section class="wr-grp wr-cus">${g.name ? `<h2 class="wr-sec">${h(g.name)} <span class="wr-n">· ${g.xs.length} bill${g.xs.length === 1 ? "" : "s"}</span></h2>` : ""}`
-        + (g.subs ? g.subs.map((s) => `<h3 class="wr-sub">${h(s.name)}</h3>${body(s)}`).join("") : body(g)) + "</section>").join("");
+      // (opt.folded, a Set of group names: the page lets each named group fold to its heading, a button with a chevron,
+      // data-fold its name; the page answers the click. 2026-12-06, the owner.)
+      const n = (g) => `<span class="wr-n">· ${g.xs.length} bill${g.xs.length === 1 ? "" : "s"}</span>`;
+      html = opt.groups.filter((g) => g.xs.length).map((g) => {
+        const shut = !!opt.folded && !!g.name && opt.folded.has(g.name);
+        const head = !g.name ? "" : opt.folded ? `<h2 class="wr-sec"><button type="button" class="wr-fold" data-fold="${h(g.name)}" aria-expanded="${!shut}"><span class="wr-chev" aria-hidden="true"></span><span>${h(g.name)} ${n(g)}</span></button></h2>`
+          : `<h2 class="wr-sec">${h(g.name)} ${n(g)}</h2>`;
+        return `<section class="wr-grp wr-cus">${head}<div class="wr-body"${shut ? " hidden" : ""}>`
+          + (g.subs ? g.subs.map((s) => `<h3 class="wr-sub">${h(s.name)}</h3>${body(s)}`).join("") : body(g)) + "</div></section>";
+      }).join("");
     } else if (opt.groupBy === "side") {
       html = SIDE_GROUPS.map(([k, name]) => {
         const xs = ordered(list.filter((x) => sideGroupOf(x) === k), opt.stName);
