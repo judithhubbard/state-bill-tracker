@@ -1034,3 +1034,90 @@ DAOs, New Jersey A6029 of 2018 on school aid software, New Jersey A5777 on compu
 second round, on the rules as committed, 40 of 40 naming the subject, two only partly about it (Hawaii HB 1231 of 2025,
 a safe-routes surcharge that also bans facial recognition in red-light cameras; Wisconsin AB 507 of 2023, prior
 authorization rules including insurers' coverage algorithms).
+
+## Flooding and sea-level rise (2026-12-06, the owner)
+
+The owner's issue (`flooding`, group Natural hazards). Scope: floods and flood insurance (the NFIP, private flood
+insurance, telling buyers and renters about flood risk); floodplain maps and building in floodplains; levees, dams and dam
+safety; stormwater and green infrastructure; buyouts and relocation (Blue Acres, voluntary acquisition, managed retreat);
+flood warning and stream gauges; sea-level rise, coastal erosion, beach replenishment and storm surge; hurricanes when the
+bill speaks of their flooding; resilience funds aimed at flooding.
+
+Decided (each can be changed):
+- A flood named in a list of disasters or causes of damage ("fire, flood, or other casualty", "destroyed by flood, storm,
+  or other act of God", "natural disasters such as floods") doesn't count (`FLOOD`, as `QUAKE`); a pair with "and" does
+  ("hurricane and flood protection"). Nor a metaphor ("a flood of lawsuits", "flooding the zone"), Floodwood (Minnesota),
+  Mike Flood, sewage-flooded homes, flooding fields for duck hunting, or a flood word in the name of one law in a list of
+  laws a bill amends (Illinois's "the Civic Center Code, the Flood Prevention District Act, the ...").
+- Stormwater counts when it's about managing runoff and drainage: stormwater utilities and districts being created or
+  funded, management plans, infrastructure, green infrastructure, retention ponds. Left out (`NOT_STORMWATER`): stormwater
+  as water pollution (discharge permits, MS4s, construction sites, the Chesapeake Bay's limits, nutrients, sediment,
+  algae), and storm-water fee bills that are only about who pays and how it's billed (waivers and exemptions for churches,
+  farms, airports and the state, shutoffs, liens, discounts, abatements, the fee's tax status), unless the bill names
+  flooding; and stormwater listed among water utilities ("drinking water, wastewater, and stormwater infrastructure
+  grants").
+- "Coastal" counts only in coastal-hazard phrases (coastal erosion, resilience, hazards, protection and restoration,
+  storms, adaptation, land loss); not fisheries, tourism, coastal zone management in general, offshore drilling's "coastal
+  protection" (the Florida Coastal Protection Act) or the coastal authority's oil spill damages. Louisiana's Coastal
+  Protection and Restoration Authority counts (land loss is its flood defense).
+- Dams count for dam safety, high-hazard dams, failures, inspections and rehabilitation; not a dam that is only a name or
+  a power company (the Grand River Dam Authority), nor hydropower or dam removal alone. Levees count (levee districts and
+  boards too), but not Levee Park or hunting on a levee.
+- Bills that only extend the NFIP to a new date are left out, as on Homeowners insurance (the owner, 2026-11-17).
+- "What it does" never puts a bill on the issue alone (`"body": 0`, `"lead": False`): of the bills only "What it does"
+  put on it, about 3 in 10 with one or two mentions were wrong (Texas's utility districts' list of what they may build,
+  New Jersey's highway aid formula counting miles in 100-year flood plains, Florida's DEP omnibus naming the Sea Level
+  Rise Resilience Plan, California's budget trailer bills), and still about 4 in 10 with three or more. 120 bills, most of
+  them right, are lost that way; their titles and summaries don't name flooding.
+- Filters: "Flood insurance and disclosure", "Floodplains and maps", "Levees, dams and stormwater", "Buyouts and
+  relocation", "Sea-level rise and coasts", "Warning and gauges", as the owner suggested, and "Projects, funds and
+  relief" (added: the many flood-control projects, mitigation grants, resilience funds and relief bills fit none of the
+  others).
+
+Check (2026-12-06, the published bills of 2026-11-19 to 12-02 in .issues-cache, and the light files for 2015-2022): 2,825
+bills, 1,235 in the full records and 1,590 in the older records; 390 this session. Full records: Congress 218, NY 148, NJ
+110, HI 77, FL 76, CA 56, VA 51, TX 46, MS 42, PA 40, VT 33, IL 31, MA 30, MD 26, MN 26, WV 20, LA 17, OR 16, RI 16, IA
+15, ME 13, AZ 11, CT 11, AL, ND, OK, WA 8, MI, NC, NM 7, SC, WI 6, NH, TN 5, IN, MO 4, ID, NE 3, AR, CO, GA, KS, MT, WY
+2, AK, DC, DE, OH, UT 1. Older records: MN 194, Congress 177, HI 149, VA 142, LA 87, TX 86, NJ 64, PA 57, MA 49, CA 45, MS
+41, IA 40, MD 40, FL 39, IL 34, and 1-28 in 32 more. This session: Congress 66, HI 33, NJ 31, NY 30, PA 20, VT 19, MA 17,
+IL 15, TX 15, CA 14, MN 14, FL 13, MD 12, VA 10, MS 9, WV 9, IA 8, and 1-6 in 23 more. By filter (all years): Levees, dams
+and stormwater 1,016; Projects, funds and relief 716; Sea-level rise and coasts 583; Flood insurance and disclosure 388;
+Floodplains and maps 346; Buyouts and relocation 92; Warning and gauges 30; none of them 240 (flood relief, flood districts'
+governance, flooded roads). Every legislature has some; Nevada and South Dakota only in the older records.
+
+Precision, read in rounds, each fixing what it found before the next drew a fresh sample:
+1. 70 bills (CA, FL, HI, IL, MA, MD, ME, MN, ND, NJ, NY, PA, TX, VA, WA and 10 more, Congress 11): 67 right; wrong were
+   Virginia's C-PACE loans ("clean energy, resiliency, or stormwater"), the Florida Coastal Protection Act (offshore
+   drilling) and Maryland's municipal stormwater charges (who pays).
+2. 40 bills of this session: 34 right; wrong were five matched by "What it does" alone (Louisiana's CURRENT authority,
+   Florida's coral reefs and DEP bills, Nebraska's noxious weeds, New Jersey's affordable housing approvals) and
+   Pennsylvania's stormwater fees for farms. "What it does" was then made to count only with three mentions.
+3. 70 bills: 66 right (Illinois procurement, South Carolina's DNR bill, Louisiana's oil spill compensation, Florida's
+   blue-green algae bill wrong).
+4. 100 bills: 93 right; wrong were Pennsylvania's capital budget, South Carolina's DNR bill again, North Carolina's
+   taxiway stormwater fees, New York's water infrastructure program (drinking water, storm water and sewer systems),
+   California's AB 203 omnibus, Pennsylvania's pipeline act and Illinois's solar pollinator sites ("reduce storm water
+   runoff"). "What it does" was then made never to count alone.
+5. 100 bills: 95 right; wrong were Caltrans's contaminated runoff, New York's latent disaster damage grants, Wisconsin's
+   housing omnibus, New Hampshire's study of stormwater fees' tax status, Utah's construction site runoff.
+6. 100 bills: 93 right; wrong were "To extend the National Flood Insurance Program." (an extension only), New Jersey's
+   COAH challenge bill twice ("excludes flood-prone land from ... vacant land analysis"), Illinois's DNR data bill (river
+   gauges), Illinois's cannabis bill amending the Flood Prevention District Act among a dozen, Mississippi's primaries
+   bill (levee districts' elections) and its eminent domain bill (exceptions for levee facilities).
+7. On the rules as committed, 100 bills drawn at random from all 2,825 (seed 1234; 28 states and Congress: MN 14, VA 11,
+   HI 9, Congress 8, FL 7, CA, NJ, NY, TX 5, MD 4, LA, MS, PA 3 ...): 96 right, 4 wrong (4%): Iowa's levee districts'
+   easement fee for fiber optic cable, Louisiana's liability for events on the Mississippi River levee, Virginia's tree
+   replacement ordinances (one reason among four is recurrent flooding), West Virginia's trails act ("wildlife, flood, and
+   safety management"). Doubtful but counted right: levee and flood control districts' governance bills (board pay,
+   elections, quorum), Maryland's task force on debris in storm drains, Idaho's penalty for flooding a highway.
+
+Recall: every bill whose title names a flood, levee, sea level, stormwater, dam safety, storm surge, coastal erosion or
+resilience, floodplain or inundation and isn't on the issue was listed (320) and 60 read: nearly all are left out on
+purpose (stormwater permits, fees and utility lists; NFIP extensions; Floodwood; floods in lists of disasters; capital
+budgets). Real misses: Florida's SB 810 of 2025 (inspections of MS4 stormwater systems whose failure "would result in
+flooding": MS4 and permits are left out, and flooding is named once in "What it does"), New York's S 6935 of 2017 (tax
+credits for homeowners' stormwater improvements), Virginia's SB 484 of 2016 (stormwater rules' water quantity design
+criteria), Texas's SB 1496 of 2019 (real-time monitoring of the Rio Grande's inundation), Louisiana's SB 240 of 2017
+(income tax relief for "flood or tornado victims", a pair with "or"), Minnesota's HF 1368 of 2019 (EQB assessment of
+"flooding, drought, land use, and population changes"). Of the titles that say "flood" (about 1,500), 65 are missed, all
+but these few by design.

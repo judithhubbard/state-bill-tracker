@@ -103,7 +103,18 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   popular vote"), and homelessness and camping bans, income tax cuts (now income tax rates), homeowners insurance, bail and pretrial release, drug
   penalties and overdoses, contraception, mental health and 988, food additives and dyes, school meals, plastics and
   packaging, heat protections for workers, same-sex marriage (the seventh batch, the same day), and the National Popular Vote compact (2026-11-26, the owner: joining, leaving or repealing it, and amendments adopting it; presidential electors in general stay in Voting's filter; Minnesota's 2023 omnibus, HF 1830, is in `OVERRIDES`). **Earthquakes** (2026-12-03, the owner's watchlist for her earthquake readers): seismic safety and retrofits, building codes' seismic rules, early warning, earthquake insurance and mitigation, tsunamis, fault zones and hazard maps, and quakes set off by injection wells, fracking, geothermal and carbon storage (only where the bill names the quakes); filters "Buildings and retrofits", "Early warning and monitoring", "Insurance", "Quakes set off by wells", "Tsunamis", "Faults and hazard maps". **Volcanoes** and **Landslides** are their own issues (the owner's choice the same day: eruptions, lava-zone insurance and relief, vog and ash, volcano monitoring; landslides, mudslides and debris flows, rockfall, unstable slopes), both small (mostly Hawaii and Congress; Pennsylvania, California, Tennessee, New Jersey and Congress). Left out of Earthquakes: oil and gas "seismic surveys" and offshore seismic testing, "a seismic shift", and earthquakes named in a list of disasters (issues.py's `QUAKE` and `SLIDE`); the checks are in notes/issues-check.md. **Natural hazards** (2026-12-03, the owner): a group of its own after
-  Environment and energy, holding Earthquakes, Volcanoes, Landslides and Wildfire. **Carbon capture and storage** and **Oil
+  Environment and energy, holding Earthquakes, Volcanoes, Landslides, Wildfire and (2026-12-06) **Flooding and sea-level
+  rise** (the owner): floods and flood insurance (the NFIP, private flood insurance, telling buyers and renters about flood
+  risk), floodplain maps and building in floodplains, levees, dams and dam safety, stormwater and green infrastructure,
+  buyouts and relocation, flood warning and stream gauges, sea-level rise, coastal erosion and storm surge, hurricanes when
+  the bill speaks of their flooding, and resilience funds aimed at flooding; filters "Flood insurance and disclosure",
+  "Floodplains and maps", "Levees, dams and stormwater", "Buyouts and relocation", "Sea-level rise and coasts", "Warning and
+  gauges" and "Projects, funds and relief" (added for the many flood-control projects, funds and relief bills the others
+  missed). Left out: a flood named in a list of disasters or a metaphor (issues.py's `FLOOD`), stormwater as water
+  pollution or only who pays a stormwater fee and how it's billed (`STORMWATER`, `NOT_STORMWATER`), "coastal" outside the
+  coastal-hazard phrases (fisheries, tourism, offshore drilling's "coastal protection"), bills that only extend the NFIP
+  (as on Homeowners insurance); "What it does" never puts a bill on it alone (the title and summary must name the
+  subject: districts, permits and budget bills name flood control among a dozen things). Checks in notes/issues-check.md. **Carbon capture and storage** and **Oil
   and gas drilling and fracking** (2026-12-03, the owner, after deciding wells and carbon storage bills that don't mention
   quakes stay off Earthquakes): CO2 capture, CO2 pipelines (Iowa's "hazardous liquid pipelines" with eminent domain),
   Class VI wells and primacy, pore space, liability and stewardship, direct air capture, but not carbon kept in soil,
