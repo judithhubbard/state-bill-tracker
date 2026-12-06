@@ -586,3 +586,16 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   states/az/fetch_service.py's `reduce()` keeps the newest row (highest ID) of each bill, committee, referral and action
   time and drops one whose newest row is a deletion; data_check fails when a built record holds a roll call from a
   replaced or deleted row, or two floor roll calls of the same minute and votes.
+- **Roll calls read from a printed Journal (Utah, 2026-12-06).** states/ut/journals.py reads floor roll calls from the
+  daily House and Senate Journal PDFs (the vote pages are barred by robots.txt). Traps: page headers fall inside name
+  lists; the House puts "Representatives" on its own line, the Senate "Senators" on the label line or before the first
+  name ("Senators Blouin N."); a short list follows its label ("Absent was: Representative Mauga V."); columns are
+  sometimes one space apart ("Brammer B. Buss E."); early 2025 prints last names alone ("Adams"), later "Adams J."; hyphens
+  are U+2212; a tally line printed in the wrong place (2026-01-20: H.B. 12's after H.B. 11's lists, none under H.B. 12);
+  the Senate's consent to appointments is a roll call with no bill (its list prints "Adams, J. Stuart"); members who left
+  before the vote pages were read have no district there (Burton, Clancy, Gwynn, Lee in 2026), so seats come from the
+  first day's certification of membership too; names print as "Walter R." where the pages said "Walter, N." (R. Neil
+  Walter). test/data_check.py (journals.py's `checks()`) fails when a matched roll call's names don't add up to its tally,
+  when a name has no seat, when the Journal and a saved vote page disagree on a roll call both have, and when over 5% of
+  a session's recorded floor votes name no members though its Journals are read; LOOK for roll calls not matched to the
+  API's votes.

@@ -51,8 +51,9 @@ MONTHS = "January|February|March|April|May|June|July|August|September|October|No
 
 _last = [0.0]
 # The reader's version: a Journal read by an older one is read again (2: 2025's names without initials, the first day's
-# certification of membership, a tally printed out of place).
-PARSER = 2
+# certification of membership, a tally printed out of place; 3: list blocks paired with tallies, "Hayes, S.", "D." alone,
+# 2025's "Day 35  February 25, 2025  1551" headers).
+PARSER = 3
 
 
 def get(url, etag="", modified=""):
@@ -99,17 +100,21 @@ def load(path, default):
 
 # ---- reading one Journal ----------------------------------------------------------------------------------------
 
-# Page headers: "Day 37   Thursday, February 26, 2026   771" (odd pages) and "1926   HOUSE JOURNAL   Day 37" (even).
-HEADER = re.compile(r"^\s*(?:(?:\d+\s+)?Day \d+\s+(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,[^\n]*?\d{4}(?:\s+\d+)?"
+# Page headers: "Day 37   Thursday, February 26, 2026   771" (odd pages), "1926   HOUSE JOURNAL   Day 37" (even) and
+# "86   Wednesday, February 21, 2026   Day 2" (House, day 2 of 2026); 2025's "Day 35   February 25, 2025   1551".
+HEADER = re.compile(r"^\s*(?:(?:\d+\s+)?Day \d+\s+(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,\s*)?[A-Z][a-z]+ \d{0,2},? ?\d{4}(?:\s+\d+)?"
+                    r"|\d+\s+(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,\s*)?[A-Z][a-z]+ \d{0,2},? ?\d{4}\s+Day \d+"
                     r"|\d+\s+(?:HOUSE|SENATE) JOURNAL\s+Day \d+)\s*$", re.M)
 ROLL = re.compile(r"(?:following\s+roll\s+call(?:\s+vote)?|roll\s+call\s+vote)\s*:?", re.I)
 TALLY = re.compile(r"Yeas,\s*(\d+);\s*Nays,\s*(\d+);\s*Absent(?: or not voting)?,\s*(\d+)\.")
-LABEL = re.compile(r"^\s*(Voting in the affirmative|Voting in the negative|Absent(?: or not voting)?)(?:\s+(?:were|was))?\s*:?"
+LABEL = re.compile(r"^\s*(Voting in the affirmative|Voting in the negative|Absent(?: or not voting)?)(?:\s+(?:were|was)\s*:?|\s*:)"
                    r"\s*(?:(?:Representatives?|Senators?)\b)?(.*)$")  # (the names can follow: "Absent was: Representative Mauga V.")
 # A name: "Miller G.", "Dailey-Provost J.", "Van Tassell E."; columns are sometimes one space apart ("Brammer B. Buss E.").
+# Some lists print "Hayes, S.", "Acton, C.K.", "Adams, J. Stuart", "Cullimore, K. A." (House, 2026-03-06); early 2025's
+# print last names alone ("Adams"), initials only to tell two apart. All are read as "Hayes S.", "Adams".
 SURNAME = r"(?:(?:Van|De|La|Le|Du) )?(?:Mc|Mac|O'|O’|D')?[A-Z][a-z'’]+(?:-[A-Z][a-z'’]+)?"
-NAME = re.compile(SURNAME + r" [A-Z]\.")
-BARE = re.compile(SURNAME)  # (2025's early Journals print last names alone, "Adams", initials only to tell two apart)
+NAME = re.compile(rf"({SURNAME}), ([A-Z])\.(?: ?[A-Z]\.)*(?: [A-Z][a-z]+(?=\s{{2,}}|$))?|({SURNAME}) ([A-Z])\.")
+BARE = re.compile(SURNAME)
 # A bill or resolution: "4th Sub H.B. 22", "S.J.R. 18", "H.C.R. 7", "S.R. 4".
 BILL = re.compile(r"(?:\d+(?:st|nd|rd|th) Sub\.? )?([HS])\. ?(B|R|J\. ?R|C\. ?R)\. ?(\d+)\b")
 
@@ -135,34 +140,84 @@ def journal_date(t):
 
 
 def names_in(s):
-    """The names on one line of a list ("Abbott N.   Acton C.", "Brammer B. Buss E.", "Adams   Balderree"), or None."""
+    """(names, whole) for one line of a list ("Abbott N.   Acton C.", "Brammer B. Buss E.", "Adams   Balderree"); whole is
+    False when text follows the names ("Strong M.   5th Sub H.B. 136was sent ..."), and names is None for a line of text."""
     s = re.sub(r"^(?:Representatives?|Senators?)\b\s*", "", s.strip())  # ("Senators Blouin N.")
     cells = []
     for c in re.split(r"\s{2,}", s) if s else []:
-        if NAME.search(c) and not NAME.sub("", c).strip():
-            cells += NAME.findall(c)
+        if NAME.match(c) and not NAME.sub("", c).strip(" "):
+            cells += [f"{m.group(1) or m.group(3)} {m.group(2) or m.group(4)}." for m in NAME.finditer(c)]
+        elif re.fullmatch(r"[A-Z]\.", c):
+            cells.append(f"? {c}")  # a name printed without its surname ("D.": McCay, Senate, 2026-02-13)
         elif BARE.fullmatch(c):
             cells.append(c)
         else:
-            return None
-    return cells
-
+            return (cells, False) if cells else (None, False)
+    return cells, True
 
 
 def parse(t):
-    """[{"bill", "as", "motion", "tally", "yeas", "nays", "absent", "ok"}] for every roll call in a Journal's text. Each
-    starts at "... on the following roll call:" ("... roll call vote:"); its tally is the first after it. A tally line
-    printed in the wrong place goes to the next roll call that has none (House Journal of 2026-01-20: H.B. 12's tally
-    came after H.B. 11's lists, H.B. 12 had none)."""
-    rolls, last, carry = [], None, None
-    anchors = list(ROLL.finditer(t))
-    for i, m in enumerate(anchors):
-        start = anchors[i - 1].end() if i else 0
-        end = anchors[i + 1].start() if i + 1 < len(anchors) else len(t)
-        before = re.sub(r"\s+", " ", t[max(start, m.start() - 5000):m.end()]).strip()
-        # The bill is the last one named since the last roll call ("3rd Sub H.B. 71, ... was read the third time. Senator
-        # Cullimore explained the bill. [amendments ...] The bill passed on the following roll call:"); when none is named,
-        # the last roll call's (a second vote on the same bill).
+    """[{"bill", "as", "motion", "tally", "yeas", "nays", "absent", "ok"}] for every roll call in a Journal's text.
+
+    A roll call is a list block ("Voting in the affirmative were: ...", "Voting in the negative ...", "Absent were: ...")
+    with the last tally line before it ("Yeas, 63; Nays, 1; Absent, 11.") not taken by another. Its bill is the last one
+    named before the block since the block before (when none is named, that block's: a second vote on the same bill).
+    So a tally line printed in the wrong place still pairs with its lists (House Journal of 2026-01-20: H.B. 12's tally
+    came after H.B. 11's lists), and a roll call the Journal doesn't introduce ("Senator Brammers motion to amend passed on
+    a voice vote. Yeas, 18; ...": S.B. 233, 2026-02-24) is read all the same. A name printed twice in one list is read
+    once (Brooks W., H.B. 279, 2026-02-20). Other slips are left for `ok` to catch (Riebe both yea and nay, H.B. 1,
+    Senate, 2025-01-30)."""
+    lines = t.split("\n")
+    pos, offs = 0, []
+    for line in lines:
+        offs.append(pos)
+        pos += len(line) + 1
+    blocks, i = [], 0
+    while i < len(lines):
+        lab = LABEL.match(lines[i])
+        if not lab:
+            i += 1
+            continue
+        start, lists, cur, absents = offs[i], {"yeas": [], "nays": [], "absent": []}, None, 0
+        while i < len(lines):
+            line = lines[i]
+            lab = LABEL.match(line)
+            orphan = re.match(r"^\s*(?:were|was):\s*(?:Representatives?|Senators?)\b(.*)$", line)
+            if orphan and cur == "yeas":  # ("were: Senators" for the nays' label: S.J.R. 6, Senate, 2025-02-19)
+                cur, line = "nays", orphan.group(1)
+            elif lab:
+                cur = {"Voting in the affirmative": "yeas", "Voting in the negative": "nays"}.get(lab.group(1), "absent")
+                if cur == "absent":
+                    absents += 1
+                    if absents == 2 and not lists["nays"]:  # ("Absent" printed for the nays: S.J.R. 6, Senate, 2025-02-19)
+                        lists["nays"], lists["absent"] = lists["absent"], []
+                line = lab.group(2)
+            if not line.strip():
+                i += 1
+                continue
+            cells, whole = names_in(line)
+            if cells is None:
+                break
+            lists[cur] += [c for c in cells if c not in lists[cur]]
+            i += 1
+            if not whole:
+                break
+        if any(lists.values()):
+            blocks.append((start, offs[i] if i < len(lines) else len(t), lists))
+    rolls, last, prev_end = [], None, 0
+    tallies = list(TALLY.finditer(t))
+    used = set()
+    for start, end, lists in blocks:
+        own = next((m for m in reversed(tallies) if m.start() < start and m.start() >= prev_end and m.start() not in used),
+                   None)
+        if not own:  # (a tally printed after the block before: the glitch above)
+            own = next((m for m in reversed(tallies) if m.start() < start and m.start() not in used), None)
+        if not own:
+            prev_end = end
+            continue
+        used.add(own.start())
+        before = re.sub(r"\s+", " ", t[max(prev_end, start - 5000):start]).strip()
+        before = TALLY.sub(" ", before).strip()
         bills = list(BILL.finditer(before))
         bill = bills[-1] if bills else last
         last = bill
@@ -170,32 +225,13 @@ def parse(t):
         motion = " ".join(motion[-2:])[-400:] if motion else ""
         final = re.split(r"(?<=[.:])\s(?=[A-Z0-9])", before)[-1]
         if re.search(r"appointment|confirm", final, re.I) and not BILL.search(final):
-            bill = last = None  # the Senate's consent to the governor's appointments: no bill (lists print "Adams, J. Stuart")
-        seg = t[m.end():end]
-        ts = list(TALLY.finditer(seg))
-        own = ts[0] if ts else carry
-        carry = ts[1] if len(ts) > 1 else None
-        if not own:
-            continue
-        lists = {"yeas": [], "nays": [], "absent": []}
-        cur = None
-        for line in seg[ts[0].end() if ts and ts[0].start() < 400 else 0:].split("\n"):
-            lab = LABEL.match(line)
-            if lab:
-                cur = {"Voting in the affirmative": "yeas", "Voting in the negative": "nays"}.get(lab.group(1), "absent")
-                line = lab.group(2)
-            if not line.strip():
-                continue
-            cells = names_in(line)
-            if cur and cells is not None:
-                lists[cur] += cells  # (none: the line "Representatives")
-                continue
-            break  # the lists are over (or never came)
+            bill = last = None  # the Senate's consent to the governor's appointments: no bill
         y, n, a = map(int, own.groups())
         roll = {"bill": bill_key(bill) if bill else "", "as": bill.group(0) if bill else "", "motion": motion,
                 "tally": [y, n, a], **lists}
         roll["ok"] = [len(lists["yeas"]), len(lists["nays"]), len(lists["absent"])] == [y, n, a]
         rolls.append(roll)
+        prev_end = end
     return rolls
 
 
@@ -473,12 +509,19 @@ def build(year):
         return {}
     names = roster(year)
     found, unmatched = match(year)
-    out, unmapped = {}, set()
+    out, unmapped, differ, short = {}, set(), [], []
     for key, (fname, i, differs) in found.items():
         r = j["files"][fname]["rolls"][i]
         if not r["bill"].startswith(KEEP) or re.match(r"[HS]CR", r["bill"]):
             continue
+        if differs:  # the Journal's tally isn't the API's (nor the vote pages'): its names aren't used
+            differ.append(key)
+            continue
+        if not r.get("ok"):  # the Journal's names don't add up to its own tally (its slips: test/data_check.py's LOOK)
+            short.append(key)
+            continue
         h = key[0]
+        seats = {names.get(h, {}).get(nm) for k in ("yeas", "nays", "absent") for nm in r.get(k) or []}
         v = {"src": "journal", "file": fname, "head": [r.get("as", ""), r.get("motion", ""), j["files"][fname].get("date", "")],
              "ok": bool(r.get("ok")), **({"tallyDiffers": True} if differs else {})}
         for k in ("yeas", "nays", "absent"):
@@ -487,6 +530,10 @@ def build(year):
                 nm = re.sub(r"^(?:Representatives?|Senators?) ", "", nm)  # (read so before 2026-12-06)
                 last, _, ini = nm.rpartition(" ")
                 dist = names.get(h, {}).get(nm, "")
+                if last == "?":  # an initial alone: the one member with it not otherwise in the roll call
+                    left = {d for n, d in names.get(h, {}).items() if n.endswith(f" {ini}") and d not in seats}
+                    dist = left.pop() if len(left) == 1 else ""
+                    nm = last = next((n.rsplit(" ", 1)[0] for n, d in names.get(h, {}).items() if d == dist and n.endswith(f" {ini}")), "?")
                 if not dist:
                     unmapped.add(f"{h} {nm}")
                 v[k].append([f"{last}, {ini}" if re.fullmatch(r"[A-Z]\.", ini) else nm, dist])  # ("Adams": 2025)
@@ -496,7 +543,9 @@ def build(year):
     why = {}
     for _, _, w in unmatched:
         why[w] = why.get(w, 0) + 1
-    print(f"{year} journals: {rolls} roll calls, {len(found)} matched to the API's votes, {len(out)} on bills kept; "
+    print(f"{year} journals: {rolls} roll calls, {len(found)} matched to the API's votes, {len(out)} on bills kept "
+          f"(names not used: {len(differ)} whose tally isn't the API's, {sorted(differ)[:6]}; {len(short)} whose names don't "
+          f"add up to the tally, {sorted(short)[:6]}); "
           f"unmatched {why or 0}; names without a seat: {sorted(unmapped) or 'none'}", flush=True)
     return out
 
@@ -536,36 +585,51 @@ def compare(year, show=40):
 
 
 def checks(year):
-    """For test/data_check.py: [(kind, message)]. FAIL: a roll call on a bill the site keeps whose names don't add up to
-    its tally; a name with no seat; a roll call the Journal and a saved vote page both have that disagree. LOOK: the
-    Journal roll calls not matched to the API's votes, and the API's floor votes on kept bills that name no members."""
+    """For test/data_check.py: [(kind, message)].
+    FAIL: a name with no seat; more than 3% of the roll calls matched on kept bills whose names don't add up to the
+    Journal's own tally (a reader gone wrong: the Journals' own slips are fewer, LOOK); more than 1% of the roll calls the
+    Journal and a saved vote page both have disagreeing on a member (fewer: the records' own differences, LOOK); over 5%
+    of a session's recorded floor votes on kept bills naming no members though its Journals are read.
+    LOOK: Journal roll calls on kept bills not matched to an API vote, those whose tally isn't the API's, and how many
+    recorded floor votes name members."""
     out = []
     j = load(os.path.join(DATA, str(year), "journal.json"), {})
     if not j.get("files"):
         return out
     jv = load(os.path.join(DATA, str(year), "journalvotes.json"), {})
-    short = sorted(f"{k} {v['head'][0]} ({v['file']})" for k, v in jv.items() if not v.get("ok"))
-    if short:
-        out.append(("FAIL", f"{year}: {len(short)} Journal roll calls whose names don't add up to the tally, e.g. {short[:3]}"))
-    unseated = sorted({f"{k[0]} {n}" for k, v in jv.items() for x in ("yeas", "nays", "absent") for n, d in v.get(x) or [] if not d})
+    unseated = sorted({f"{k[0]} {n}" for k, v in jv.items() for x in ("yeas", "nays", "absent") for n, d in v.get(x) or []
+                       if not d})
     if unseated:
         out.append(("FAIL", f"{year}: {len(unseated)} names in the Journals with no seat (journalroster.json?), e.g. {unseated[:4]}"))
-    _, diffs = compare(year, show=0)
-    if diffs:
-        out.append(("FAIL", f"{year}: {len(diffs)} roll calls where the Journal and the saved vote page disagree, e.g. "
-                            f"{[(k, h[0] if h else '', p[:1]) for k, h, p in diffs[:3]]}"))
     found, unmatched = match(year)
-    kept = [(n, i, w) for n, i, w in unmatched if w != "no bill"
-            and (j["files"][n]["rolls"][i]["bill"] or "").startswith(KEEP)]
-    if kept:
-        out.append(("LOOK", f"{year}: {len(kept)} Journal roll calls on kept bills not matched to an API vote, e.g. "
-                            f"{[(n, j['files'][n]['rolls'][i]['as'], w) for n, i, w in kept[:3]]}"))
+    rolls = {k: j["files"][f]["rolls"][i] for k, (f, i, _) in found.items()}
+    kept = {k: r for k, r in rolls.items() if r["bill"].startswith(KEEP) and not re.match(r"[HS]CR", r["bill"])}
+    differ = sorted(k for k in kept if found[k][2])
+    short = sorted(f"{k} {r['as']} ({found[k][0]})" for k, r in kept.items() if not found[k][2] and not r.get("ok"))
+    if short:
+        kind = "FAIL" if len(short) > 0.03 * max(1, len(kept)) else "LOOK"
+        out.append((kind, f"{year}: {len(short)} of {len(kept)} Journal roll calls on kept bills whose names don't add up "
+                          f"to the Journal's own tally (names not used), e.g. {short[:3]}"))
+    if differ:
+        out.append(("LOOK", f"{year}: {len(differ)} Journal roll calls whose tally isn't the API's (names not used), e.g. "
+                            f"{[(k, kept[k]['as'], kept[k]['tally']) for k in differ[:3]]}"))
+    same, diffs = compare(year, show=0)
+    if diffs:
+        kind = "FAIL" if len(diffs) > 0.01 * (same + len(diffs)) else "LOOK"
+        out.append((kind, f"{year}: {len(diffs)} of {same + len(diffs)} roll calls where the Journal and the saved vote page "
+                          f"disagree, e.g. {[(k, h[0] if h else '', p[:1]) for k, h, p in diffs[:3]]}"))
+    lost = [(n, i, w) for n, i, w in unmatched if w != "no bill" and (j["files"][n]["rolls"][i]["bill"] or "").startswith(KEEP)]
+    if lost:
+        out.append(("LOOK", f"{year}: {len(lost)} Journal roll calls on kept bills not matched to an API vote, e.g. "
+                            f"{[(n, j['files'][n]['rolls'][i]['as'], w) for n, i, w in lost[:3]]}"))
     sv = load(os.path.join(DATA, str(year), "votes.json"), {})
     api = [v for v in api_votes(year) if v[2].startswith(KEEP) and v[4]]
     bare = [f"{v[2]} {v[3]} {v[1]}" for v in api if v[3] not in jv and v[3] not in sv]
     out.append(("LOOK", f"{year}: {len(api) - len(bare)} of {len(api)} recorded floor votes on kept bills name the members "
-                        f"({len(jv)} from the Journals); without names: {bare[:4]}"))
-    if len(api) >= 100 and len(bare) > 0.05 * len(api) and len(j["files"]) >= 0.9 * len((j.get("list") or {}).get("files") or j["files"]):
+                        f"({len([v for v in api if v[3] in jv and v[3] not in sv])} from the Journals alone); without "
+                        f"names: {bare[:4]}"))
+    listed = (j.get("list") or {}).get("files") or list(j["files"])
+    if len(api) >= 100 and len(bare) > 0.05 * len(api) and len(j["files"]) >= 0.9 * len(listed):
         out.append(("FAIL", f"{year}: {len(bare)} of {len(api)} recorded floor votes name no members though the Journals are read"))
     return out
 

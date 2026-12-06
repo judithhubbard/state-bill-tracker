@@ -52,9 +52,34 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 - **Floor roll calls stopped (2026-11-24).** le.utah.gov's robots.txt, rewritten 2026-11-23 ("Curated ... for Google organic
   indexing"; "Expensive scrape hot-paths ..."), now disallows `/DynaBill/svotes.jsp`, the page fetch.py read floor roll calls
   from (by name). fetch.py no longer requests it; floor votes saved before stay. Committee votes (mtgvotes.jsp) are still
-  allowed. New floor votes (2027 on) will have tallies only where the API gives them, and no names, unless the owner finds an
-  allowed source (the Legislature's API, or asking le.utah.gov). The data check's "under a fifth of bills that passed a house
-  have a floor vote" may FAIL for 2027.
+  allowed. Since 2026-12-06 floor roll calls come from the Journals (next paragraph). (The data check's "under a fifth of
+  bills that passed a house have a floor vote" counts the API's tallies, which every recorded vote has, so it holds for 2027
+  either way; whether the floor votes name members is journals.py's `checks()`.)
+- **Floor roll calls from the House and Senate Journals (2026-12-06, the owner's approval).** states/ut/journals.py, run in
+  Utah's job after contacts.py in the time left (at most 20 minutes): the list of a session's Journals
+  (/asp/schedule/journal.asp?session=2026GS, daily for this year and next, weekly before) and each day's PDF
+  (/~2026/journal/h0037.pdf, s0037.pdf; robots.txt allows both, Crawl-delay 10, every request 10 s apart; posted the same
+  night). Each file is asked again with If-None-Match/If-Modified-Since daily while its day is under 60 days old, monthly
+  after (corrections); a 304 costs nothing. In session a run is about 1 list + 2 new PDFs + up to ~60 rechecks; between
+  sessions a few. pdftotext -layout; page headers ("Day 37  Thursday, February 26, 2026  771", "1926  HOUSE JOURNAL  Day 37")
+  taken out; U+2212 hyphens made plain. Each roll call starts at "... on the following roll call:"; the bill is the last
+  one named since the roll call before (or that roll call's own); lists "Voting in the affirmative were:", "Voting in the
+  negative was:", "Absent were:" / "Absent:" / "Absent or not voting were:" (the House puts "Representatives" on its own
+  line, the Senate "Senators" on the label line; a short list can follow the label: "Absent was: Representative Mauga V.").
+  Names are "Miller G." (2026), and in early 2025 last names alone ("Adams") with initials only to tell two apart; columns
+  are sometimes one space apart ("Brammer B. Buss E."). A roll call is matched to the API's floor vote on the same bill,
+  house and day with the same tally, in order (a lone leftover pair on a bill and day as "tallyDiffers"), and takes its key
+  ("H875"), so what the vote was (passage, concurrence, a motion) comes from the API's action code as before. Names go to
+  seats by the year's roster: the saved vote pages' names with districts (each initial: "Acton, C.K.", "Walter, N." for R.
+  Neil Walter), the first day's certification of membership in each Journal (every member elected, with district: members
+  who left before the vote pages were read, Burton, Clancy, Gwynn and Lee in 2026, have seats only from it),
+  journalroster.json (the API's members, kept as they were each run of the year), the contacts, then the year before and
+  after. Out: journal.json (every roll call read), journalvotes.json (votes.json's shape; convert.py reads it under
+  votes.json, so a saved vote page wins), journalroster.json. Not matched: the Senate's consent to the governor's
+  appointments (no bill: the 65th Senate roll call of 2026-02-26 against the API's 64) and roll calls on resolutions the
+  site leaves out. Special sessions: the site keeps none, so their Journals aren't read. Traps: a tally line printed in the
+  wrong place (House, 2026-01-20: H.B. 12's tally after H.B. 11's lists, none under H.B. 12) goes to the next roll call that
+  has none. Checked against every saved vote page of 2025 and 2026: COMPARE_RESULTS.
 - **Chapters (2026-11-28):** the API's passedlist has a "chapter" field, always empty; le.utah.gov's passed-bills page
   (/asp/passedbills/passedbills.asp?session=2025GS, allowed by robots.txt, one page a session) lists each law's "Laws of
   Utah Chapter". fetch.py keeps it as <year>/passedbills.html; convert.py's chapters(). 2024-26: every law has one.

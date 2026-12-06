@@ -12,7 +12,8 @@ calendar recommendation reports it; "Held", "Tabled" and "Motion to Recommend Fa
 sent for enrolling" means both houses passed the same text; "to Governor"; "Governor Signed", "Became Law w/o Governor
 Signature", "Governor Vetoed", "Governor Line Item Veto". Joint resolutions go to the Lieutenant Governor for the ballot.
 "Filed" (bills not passed) and "strike enacting clause" end a bill. Members' votes are in votes.json (states/ut/fetch.py
-reads le.utah.gov's vote pages, so recent ones may still be missing; the tallies are always there).
+reads le.utah.gov's vote pages, so recent ones may still be missing; the tallies are always there), and floor votes since
+2026-12-06 in journalvotes.json (states/ut/journals.py, from the House and Senate Journals).
 """
 import glob, html, json, os, re
 from datetime import datetime
