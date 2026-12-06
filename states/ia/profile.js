@@ -13,7 +13,7 @@ const STATE = {
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "relay",
-  unsigned: [{ law: "During the session, not signed in 3 days: becomes law", tip: "Sundays excepted." }, { dies: "Sent in the session's last 3 days or after, not signed 30 days after it ends: dies (pocket veto)", term: "pocket veto", tip: "A bill sent in the session's last 3 days or after it, as most are, dies if not signed within 30 days after the session ends, with no veto to override." }],
+  unsigned: [{ law: "During the session, not signed in 3 days: becomes law", tip: "Not counting Sundays." }, { dies: "Not signed 30 days after the session: dies (pocket veto)", term: "pocket veto", tip: "A bill sent in the session's last 3 days or after it, as most are, dies if not signed within 30 days after the session ends, with no veto to override." }],
   override: { t: "Two-thirds can override", tip: "Two-thirds of each house's members (34 senators, 67 representatives)." },
   titles: { S: "Sen.", H: "Rep." },
   memberWords: { S: "state senator", H: "state representative" },
@@ -67,7 +67,7 @@ const STATE = {
   },
   yearEnds: (year) => STATE.dated[year] || STATE.plusDays(STATE.opens(year), year % 2 ? 109 : 99),
   sessionEnds: (session) => STATE.yearEnds(session + 1),
-  // The governor has 3 days (Sundays excepted) to act on a bill presented while the Legislature is in session; for a bill
+  // The governor has 3 days (not counting Sundays) to act on a bill presented while the Legislature is in session; for a bill
   // presented in its last 3 days or after it (most are), 30 days after adjournment, and a bill not signed by then doesn't
   // become law (a pocket veto). The governor can veto items in an appropriation bill (Constitution, Art. III, sec. 16).
   govDeadline(iso) {
@@ -82,7 +82,7 @@ const STATE = {
   passedBothBy: (session) => STATE.plusDays(STATE.sessionEnds(session), 30),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
   // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 3 days,
-  // Sundays excepted; a bill sent in the session's last 3 days or after it must be signed within 30 days after
+  // not counting Sundays; a bill sent in the session's last 3 days or after it must be signed within 30 days after
   // adjournment, or it dies (Const. Art. III, sec. 16). The date only once the year's last day is recorded in `dated`.
   waitingLine(live) {
     if (!live) return "";
@@ -96,7 +96,9 @@ const STATE = {
   },
   passedBothGroup: ["Not yet sent to the governor", () => "A bill that passed both houses gets its final copy, signed by the Speaker and the Senate President and sent to the governor, usually within days."],
   passedBothNext: () => ({
-    what: "its final copy is prepared and sent to the governor. For a bill sent in the session's last 3 days or after it (most are), the governor has 30 days after the session ends; a bill not signed by then doesn't become law. The governor can veto items in an appropriation bill. Overriding a veto takes two-thirds of each house's members (34 senators, 67 representatives).",
+    what: "it goes to the governor, who has 30 days after the session ends to sign or veto most bills.",
+    term: "30 days",
+    tip: "That's for bills sent in the session's last 3 days or after it, which is most. A bill not signed by then doesn't become law. The governor can veto items in a spending bill. Overriding a veto takes two-thirds of each house's members (34 senators, 67 representatives).",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
@@ -109,8 +111,8 @@ const STATE = {
   outOfTimeLine: "Died when the General Assembly's two years ended",
 
   heldLabel: "Held in committee",
-  heldTip: "The committee never reported it. Iowa's committees rarely vote a bill down; a bill not out of committee by the session's \"funnel\" deadlines is usually done for the year.",
-  heldNote: "the committee never reported it, which usually ends it.",
+  heldTip: "The committee never voted it out. Iowa's committees rarely vote a bill down; a bill not out of committee by the session's \"funnel\" deadlines is usually done for the year.",
+  heldNote: "the committee never voted it out, which usually ends it.",
 
   // Bills that ended before the General Assembly did: replaced by the other house's companion, withdrawn, or voted down.
   endedNote(b) {
@@ -172,7 +174,7 @@ const STATE = {
         [e2, "down", LEG, MDt(e2), "The last session ends. Bills that didn't pass both houses die."],
         [el, "up", LEG, MDt(el), "Election day: every House seat and half the Senate's."],
       ],
-      note: "The governor has 3 days (Sundays excepted) to act on a bill sent during the session, and 30 days after it for the rest.",
+      note: "The governor has 3 days (not counting Sundays) to act on a bill sent during the session, and 30 days after it for the rest.",
     };
   },
   waitingHead: "Waiting for the governor",

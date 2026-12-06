@@ -65,7 +65,7 @@ const STATE = {
   // Bills that didn't pass die when the regular session adjourns; nothing waits for a second year.
   floorVotesEnd: false,
   // The governor has 3 legislative days after a bill is delivered while the Legislative Assembly is in session (taken as
-  // weekdays, its usual week), and 15 days, Saturdays and Sundays excepted, after delivery when it isn't (Constitution,
+  // weekdays, its usual week), and 15 days, not counting Saturdays and Sundays, after delivery when it isn't (Constitution,
   // Art. V, sec. 9; holidays count). A bill whose 3 days outrun the adjournment gets the 15 days, as the Legislative
   // Council's newsletter counts bills after adjournment ("15 days from the date of delivery"). Bills reach the governor a
   // day or two after they pass.
@@ -82,11 +82,13 @@ const STATE = {
   passedBothBy: (session) => STATE.govDeadline(STATE.adjourns(session)),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
   // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 3
-  // legislative days, or 15 days, Saturdays and Sundays excepted, once the session has adjourned (Const. Art. V, sec. 9).
+  // legislative days, or 15 days, not counting Saturdays and Sundays, once the session has adjourned (Const. Art. V, sec. 9).
   waitingLine: (live) => live ? "Once sent, the governor has 3 legislative days, or 15 weekdays after adjournment" : "",
   passedBothGroup: ["Waiting to go to the governor", () => "Bills that pass both houses are signed by the Speaker and the Senate's presiding officer and sent to the governor, usually within a few days."],
   passedBothNext: () => ({
-    what: "the Speaker and the Senate's presiding officer sign it, and it goes to the governor, who has 3 legislative days, or 15 weekdays once the session has adjourned, to sign it or veto it. The governor can veto items in an appropriation bill. A bill the governor doesn't act on becomes law.",
+    what: "it goes to the governor, who has 3 legislative days to sign or veto it.",
+    term: "3 legislative days",
+    tip: "15 weekdays once the session has adjourned. First the Speaker and the Senate's presiding officer sign it. The governor can veto items in a spending bill. A bill the governor doesn't act on becomes law.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),

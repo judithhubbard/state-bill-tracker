@@ -76,7 +76,9 @@ const STATE = {
   waitingLine: (live) => live ? "Once sent, the governor has 10 days to sign or veto" : "",
   passedBothGroup: ["Waiting to go to the governor", () => "Bills that pass both houses are enrolled, signed by the Speaker and the Senate President, and delivered to the governor, sometimes weeks later."],
   passedBothNext: () => ({
-    what: "it's enrolled, signed by the Speaker and the Senate President, and delivered to the governor, who has 10 days to sign it, veto it, or send it back with proposed amendments; the governor can veto items in an appropriation bill. A bill the governor doesn't act on becomes law.",
+    what: "it goes to the governor, who has 10 days to sign or veto it.",
+    term: "10 days",
+    tip: "The governor can also send it back with proposed amendments, or veto items in a spending bill. First the Speaker and the Senate President sign it. A bill the governor doesn't act on becomes law.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),

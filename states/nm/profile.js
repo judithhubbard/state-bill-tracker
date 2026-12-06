@@ -13,7 +13,7 @@ const STATE = {
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "relay",
-  unsigned: [{ law: "During the session, not signed in 3 days: becomes law", tip: "Sundays excepted." }, { dies: "Passed at the session's end, not signed 20 days after it: dies (pocket veto)", term: "pocket veto", tip: "Most bills pass in the session's last days. The governor then has 20 days, and a bill not signed by then dies, with no veto to override." }],
+  unsigned: [{ law: "During the session, not signed in 3 days: becomes law", tip: "Not counting Sundays." }, { dies: "Not signed 20 days after the session: dies (pocket veto)", term: "pocket veto", tip: "Most bills pass in the session's last days. The governor then has 20 days, and a bill not signed by then dies, with no veto to override." }],
   override: "Two-thirds can override",
   titles: { S: "Sen.", H: "Rep." },
   memberWords: { S: "state senator", H: "state representative" },
@@ -62,14 +62,14 @@ const STATE = {
     const [y, m, d] = iso.split("-").map(Number), t = new Date(y, m - 1, d + n);
     return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
   },
-  // Days counted with Sundays excepted.
+  // Days counted without Sundays.
   plusWeekdays(iso, n) {
     const [y, m, d] = iso.split("-").map(Number), t = new Date(y, m - 1, d);
     while (n > 0) { t.setDate(t.getDate() + 1); if (t.getDay() !== 0) n--; }
     return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
   },
   sessionEnds: (year) => STATE.plusDays(STATE.opens(year), year % 2 ? 60 : 30),
-  // The governor has 3 days (Sundays excepted) to sign or veto a bill presented during the session; one not returned
+  // The governor has 3 days (not counting Sundays) to sign or veto a bill presented during the session; one not returned
   // becomes law without a signature. A bill presented in the session's last 3 days, or after it, has 20 days after
   // adjournment, and one not signed by then is vetoed (a pocket veto). The governor can veto items of an appropriation
   // bill (Constitution, Art. IV, sec. 22).
@@ -79,12 +79,12 @@ const STATE = {
     if (iso >= STATE.plusDays(end, -3)) return STATE.plusDays(end, 20);
     return STATE.plusWeekdays(iso, 3);
   },
-  dueLabel: () => "Governor's decision due (3 days, Sundays excepted, during the session; 20 days after it for bills passed at its close, which die unless signed)",
+  dueLabel: () => "Governor's decision due (3 days, not counting Sundays, during the session; 20 days after it for bills passed at its close, which die unless signed)",
 
   passedBothBy: (session) => STATE.plusDays(STATE.sessionEnds(session), 20),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
   // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 3 days,
-  // Sundays excepted; a bill presented in the session's last 3 days must be signed within 20 days after adjournment, or
+  // not counting Sundays; a bill presented in the session's last 3 days must be signed within 20 days after adjournment, or
   // it dies (Const. Art. IV, sec. 22). The session's length is fixed (Art. IV, sec. 5).
   waitingLine(live) {
     if (!live) return "";
@@ -94,7 +94,9 @@ const STATE = {
   },
   passedBothGroup: ["Before the governor's deadline", () => "Bills that pass both houses are signed by the presiding officers and go to the governor; most pass in the session's last days, and the governor has 20 days after it ends to act on them."],
   passedBothNext: () => ({
-    what: "it goes to the governor. During the session the governor has 3 days (Sundays excepted) to sign or veto it, or it becomes law without a signature; for bills passed in the session's last 3 days, which is most of them, the governor has 20 days after it ends, and a bill not signed by then is vetoed (a pocket veto). The governor can veto items in an appropriation bill. Overriding a veto takes two-thirds of each house.",
+    what: "it goes to the governor, who has 20 days after the session ends to sign or veto most bills.",
+    term: "20 days",
+    tip: "That's for bills passed in the session's last 3 days, which is most; a bill not signed by then is vetoed (a pocket veto). Earlier in the session the governor has 3 days, not counting Sundays, or it becomes law without a signature. The governor can veto items in a spending bill. Overriding a veto takes two-thirds of each house.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
@@ -130,8 +132,8 @@ const STATE = {
     "Rules and Order of Business": ["release it to a committee", "leave it"],
   },
   heldLabel: "Held in committee",
-  heldTip: "The committee never reported it before the session ended, which ends it (the record says \"action postponed indefinitely\").",
-  heldNote: "the committee never reported it, which ends it for the session.",
+  heldTip: "The committee never voted it out before the session ended, which ends it (the record says \"action postponed indefinitely\").",
+  heldNote: "the committee never voted it out, which ends it for the session.",
   // A bill a committee recommended not pass, tabled, or voted down on the floor, ends there.
   endedNote(b) {
     const v = b.vers[0], acts = v.actions, texts = acts.map(([, t]) => t);
@@ -164,7 +166,7 @@ const STATE = {
         [due, "down", LEG, MD(due), "The governor's last day on the final bills. A bill not signed by now is vetoed (a pocket veto)."],
         [`${Y}-07-01`, "up", LEG, "July 1", "The budget year starts; laws without an emergency clause take effect 90 days after the session (mid-May or mid-June)."],
       ],
-      note: "The governor has 3 days (Sundays excepted) to act during the session, and 20 days after it ends for bills passed in its last days.",
+      note: "The governor has 3 days (not counting Sundays) to act during the session, and 20 days after it ends for bills passed in its last days.",
     };
   },
   waitingHead: "On the way to the governor",

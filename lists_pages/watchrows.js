@@ -46,7 +46,7 @@ const WatchRows = (() => {
     const dl = c.WR.deadlineOf(b), x = { group: dl.g, date: dl.d || "" };
     const meet = WatchRules.nextMeeting(b.agenda, true, b.stage);
     if (dl.d) {
-      if (b.stage === 4) x.due = `${c.exec || "Governor"} by ${day(dl.d)}`;
+      if (b.stage === 4) x.due = `Deadline: about ${day(dl.d)}`;  // (one wording everywhere: 2026-12-06, the owner)
       else if (dl.origin) x.due = `Must pass its house by ${day(dl.d)}`;
       else if (dl.g === "year") x.due = `Due by ${day(dl.d)}`;
       // (A floor calendar, kind "floor": "Floor vote Mar 2", or "On the Senate calendar Mar 2" for a list of bills that
@@ -196,8 +196,11 @@ const WatchRows = (() => {
     const days = new Set(xs.map((x) => x.date || ""));
     const oneDay = days.size === 1 && [...days][0];
     const long = (d) => new Date(`${d}T12:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
-    if (g === "session") name = `In the legislature${oneDay ? `: session ends ${long(oneDay)}` : ""}`;
-    if (g === "year") name = `Passed both houses${oneDay ? `: deadline ${long(oneDay)}` : ""}`;
+    // (Congress, 2026-12-06: "In Congress: ends January 3, 2027", the body's own name where it has no "the"; and its
+    // passed-both group says the President's 10 days, the profile's passedBothHead, not the end of the Congress.)
+    const body = one?.S?.bodyName && !/^the /i.test(one.S.bodyName) ? one.S.bodyName : "";
+    if (g === "session") name = body ? `In ${body}${oneDay ? `: ends ${long(oneDay)}` : ""}` : `In the legislature${oneDay ? `: session ends ${long(oneDay)}` : ""}`;
+    if (g === "year") name = one?.S?.passedBothHead || `Passed both houses${oneDay ? `: deadline ${long(oneDay)}` : ""}`;
     try { if (one && one.WR.groups[g]) sub = one.WR.groups[g][1]() || ""; } catch (e) {}
     // In a list with several states (Your bills), a state's note says which state ("The New Jersey session ends ...").
     if (sub && !opt.oneState && one) { const nm = (opt.stName || ((x) => x.toUpperCase()))(xs[0].st); sub = /^The session/.test(sub) ? sub.replace(/^The session/, `The ${nm} session`) : `${nm}: ${sub}`; }

@@ -156,6 +156,42 @@ say(undone, bills.length, 1, "bills worded as ended early whose last step sends 
 const allLaws = [/<th>Signed/, /k-law"><\/i>Signed/, /\["s5", "Signed"\]/, /\["signed", "Signed", "l"\]/, /Signed into law or vetoed/];
 for (const re of allLaws) if (re.test(page)) fails.push(`tracker.html labels every law "Signed" (${re})`);
 
+// 6b. Wording the owner approved replacing (2026-12-06, the wording review: scratchpad wording-review.md), so it doesn't
+// come back: in the page, the shared list scripts, the issue pages' build and every profile. Each entry: [where, the old
+// phrase, what to say instead].
+{
+  const read = (f) => { try { return fs.readFileSync(path.join(REPO, f), "utf8"); } catch (e) { return ""; } };
+  const profiles = fs.readdirSync(path.join(REPO, "states")).map((st) => `states/${st}/profile.js`).filter((f) => fs.existsSync(path.join(REPO, f)));
+  const shared = ["tracker.html", "lists_pages/billfacts.js", "lists_pages/watchrows.js", "lists_pages/watchrules.js", "lists_pages/sankey.js", "lists_pages/issueviews.js", "lists_pages/issueyear.js", "issues_site.py"];
+  const OLD = [
+    [/all others voted yes|all members present voted yes/, `a tally's "all others voted yes" ("8–3, every member voted"; a unanimous committee vote is just "13–0")`],
+    [/Sundays excepted/, `"Sundays excepted" ("not counting Sundays")`],
+    [/make it out of (?:this committee|\$\{)/, `"N% of bills make it out of this committee" (commOdds(): "About 1 in 5 bills get out of this committee.")`],
+    [/Approves about \$\{/, `How's committee cards' "Approves about 21%" (commOdds())`],
+    [/step came between sessions; it doesn't move the bill/, `interimNote()'s "Its Jul 29 step came between sessions" ("The Legislature wasn't meeting on July 29, so ...")`],
+    [/\(est\.\)|decision due \$\{fmtDate|by about \$\{fmtDate\(b\.due|\} by \$\{day\(dl\.d\)\}/, `a governor's deadline worded other than "Deadline: about Dec 16" (dueWords())`],
+    [/% of (?:past |\$\{like\})|Of past \$\{like\}/, `stepOdds()'s bare percentages ("About 8 in 10 bills that pass both houses become law": shareOf())`],
+    [/\} signed`|\} signed<\/text>/, `the odds chart's "85% signed" for every law ("became law")`],
+    [/Laws signed in Oct/, `Timing's "Laws signed in Oct.–Dec." for every law ("Became law in October to December")`],
+    [/More co-sponsors, better odds|of the time; Democrats' alone/, `the co-sponsor and party takeaways' old wording`],
+    [/Passed one house\$\{/, `"Passed one house (Senate)" ("Passed the Senate")`],
+    [/enrolled and (?:presented|delivered|sent)|it's enrolled/, `passedBothNext()'s "it's enrolled and presented to" (short, the detail in its tip)`],
+    [/not yet requested by her/, `New York's waitingHead "not yet requested by her" ("by the governor")`],
+    [/No data on this site for/, `the issue pages' "No data on this site for 2023 (the legislature met; ...)" ("No 2023 bills here yet for ...")`],
+    [/<b>Next session<\/b> /, `"Next session Ask the sponsors" ("Next session: ask the sponsors")`],
+    [/for the new year \(has to pass again\)|that vote was" : "those votes were"\} reset/, `New York's reset lines' old wording`],
+    [/\$\{HOUSE\[v\.house\]\} floor`/, `History's "House floor: 78–57" (floorVoteWhat(): "House vote", "Assembly accepted the Senate's changes")`],
+    [/biennium ended|committee never reported it/, `"Died when the biennium ended", "the committee never reported it" ("two-year session", "never voted it out")`],
+    [/, not signed: dies \(pocket veto/,`How's pocket-veto labels "..., not signed: dies (pocket veto)" ("Not signed after ...: dies (pocket veto)")`],
+    [/\nfunction (?:oddsLine|requestLine)\(/, `oddsLine()/requestLine(), unused, deleted 2026-12-06`],
+  ];
+  for (const f of [...shared, ...profiles]) {
+    // (Comment lines left out: they may quote the old wording to say why it changed.)
+    const src = read(f).split("\n").filter((l) => !/^\s*(?:\/\/|#)/.test(l)).join("\n");
+    for (const [re, what] of OLD) if (re.test(src)) fails.push(`${f} has old wording: ${what}`);
+  }
+}
+
 // N. Constitutional amendments' first passages (2026-11-26: Nevada's AJR 6 of 2023 read "Passed the first of two rounds"
 // after the 2025 session let it die). In a state where an amendment passes two Legislatures, a first passage whose next
 // Legislature's time is up reads as died when the record says so (billfacts.js's lapsedOf(): the state's own record of the

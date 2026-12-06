@@ -1349,3 +1349,16 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   "law1" ... in data-parts (`law_pieces()`, LAW_GZ 40 KB, by the number's hash: `lawsPiece()`), fetched when the fold
   opens (`lawsFill()`, `lawsBody()`), and the laws' names in the stats part (`DATA.lawNames`). 2025-26: 12,451 of 13,845
   records have a section; the text in place was left out (about 9 MB a session, stale weekly).
+- **Generated sentences in plain words (2026-12-06, the owner's approval of a wording review):** shares in sentences are
+  "about 8 in 10" (`shareOf()`: aboutIn() from a tenth up, "about 6 in 100" below, "nearly all" from 95%); percentages stay
+  in charts and tables. A committee's pass rate is said one way, `commOdds()`: "About 1 in 5 bills get out of this
+  committee." (the panel, both-houses committees, How's committee cards). The governor's deadline is said one way,
+  `dueWords()`: "Deadline: about Dec 16" (row, panel head, Next line, Your side, Watchlist; no "(est.)", no year when it's
+  this year's). Each profile's `passedBothNext()` is one short sentence ("it goes to the governor, who has 6 days to sign
+  or veto it.") with the legal detail as a TERM tip (`term`, `tip`). History: a tally that names every seat says "every
+  member voted", a unanimous committee vote is only its tally; a floor vote off a passage line says what it was
+  (`floorVoteWhat()`: "House vote", "Assembly accepted the Senate's changes"; Congress's labels in its `voteWhat()`, its
+  passage votes joining "Passed the House"); the first line names house and number when there are two versions
+  (`introLine()`); the committee's floor line names its house (`floorWords()`). Stage 2 reads "Passed the Senate" ("... only"
+  once over). The odds chart and Timing say "became law", not "signed". Congress's Watchlist groups read "In Congress: ends
+  ..." and the profile's `passedBothHead`. test/wording_check.js (6b) FAILs on the old phrases.

@@ -13,7 +13,7 @@ const STATE = {
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "relay",
-  unsigned: [{ law: "Not signed in 10 days: becomes law", tip: "Sundays excepted; for bills that arrive at the end, 10 days after the session ends." }],
+  unsigned: [{ law: "Not signed in 10 days: becomes law", tip: "Not counting Sundays; for bills that arrive at the end, 10 days after the session ends." }],
   override: { t: "A majority can override", tip: "A majority of each house's members (20 senators, 51 representatives). A veto after the session's last day stands." },
   titles: { S: "Sen.", H: "Rep." },
   memberWords: { S: "state senator", H: "state representative" },
@@ -66,16 +66,16 @@ const STATE = {
     const [y, m, d] = iso.split("-").map(Number), t = new Date(y, m - 1, d + n);
     return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
   },
-  // Days counted with Sundays excepted.
+  // Days counted without Sundays.
   plusWeekdays(iso, n) {
     const [y, m, d] = iso.split("-").map(Number), t = new Date(y, m - 1, d);
     while (n > 0) { t.setDate(t.getDate() + 1); if (t.getDay() !== 0) n--; }
     return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
   },
   sessionEnds: (year) => STATE.dated[year] || (year % 2 ? `${year}-03-30` : `${year}-04-15`),
-  // The governor has 10 days (Sundays excepted) after a bill is delivered to sign or veto it; a bill not returned by then
+  // The governor has 10 days (not counting Sundays) after a bill is delivered to sign or veto it; a bill not returned by then
   // becomes law without a signature, also after the session ends (no pocket veto). When the adjournment (sine die) comes
-  // before the 10 days are up, or the bill arrives after it, the 10 days (Sundays excepted, Ky. Court of Appeals, 1956)
+  // before the 10 days are up, or the bill arrives after it, the 10 days (not counting Sundays, Ky. Court of Appeals, 1956)
   // run from the adjournment. A veto after the last day stands (Constitution, sec. 88).
   govDeadline(iso) {
     if (!iso) return null;
@@ -83,12 +83,12 @@ const STATE = {
     // A delivery after those days is a special session's.
     return ten <= end || iso > after ? ten : after;
   },
-  dueLabel: () => "Governor's decision due (10 days, Sundays excepted, or it becomes law without a signature)",
+  dueLabel: () => "Governor's decision due (10 days, not counting Sundays, or it becomes law without a signature)",
 
   passedBothBy: (session) => STATE.govDeadline(STATE.sessionEnds(session)),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
   // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 10 days, or
-  // 10 after the adjournment, Sundays excepted (Const. sec. 88). The date only once the year's last day is recorded in
+  // 10 after the adjournment, not counting Sundays (Const. sec. 88). The date only once the year's last day is recorded in
   // `dated`.
   waitingLine(live) {
     if (!live) return "";
@@ -98,7 +98,9 @@ const STATE = {
   },
   passedBothGroup: ["Before the governor's deadline", () => "Bills that pass both houses are enrolled, signed by the Speaker and the President of the Senate, and delivered to the governor, usually the same day or the next."],
   passedBothNext: () => ({
-    what: "it's enrolled and delivered to the governor, who has 10 days (Sundays excepted) to sign or veto it; a bill the governor doesn't act on becomes law. The governor can veto items in an appropriation bill. A veto is overridden by a majority of each house's members (20 senators, 51 representatives); the General Assembly keeps its last two days, after a break, for overrides.",
+    what: "it goes to the governor, who has 10 days to sign or veto it.",
+    term: "10 days",
+    tip: "Not counting Sundays. A bill the governor doesn't act on becomes law. The governor can veto items in a spending bill. A majority of each house's members (20 senators, 51 representatives) can override a veto; the General Assembly keeps its last two days, after a break, for overrides.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
@@ -115,8 +117,8 @@ const STATE = {
   committeeNext: { "Committees": "the house's Committee on Committees, made up of its leaders, decides whether to assign it to a committee for a hearing." },
   chairAsks: { "Committees": ["assign it to a committee for a hearing", "leave it unassigned"] },
   heldLabel: "Held in committee",
-  heldTip: "The committee never reported it, which ends it for the session.",
-  heldNote: "the committee never reported it, which ends it for the session.",
+  heldTip: "The committee never voted it out, which ends it for the session.",
+  heldNote: "the committee never voted it out, which ends it for the session.",
 
   sessionNotice(raw) {
     const t = isoToday(), y = raw.session, end = STATE.sessionEnds(y);
@@ -141,7 +143,7 @@ const STATE = {
         [due, "up", LEG, MD(due), "The governor's last day on the final bills. A veto now stands."],
         [`${Y}-07-01`, "down", LEG, "July 1", "The budget year starts. Most new laws take effect 90 days after the session ends."],
       ],
-      note: "The governor has 10 days (Sundays excepted) to act on a bill, and 10 days after the session ends for bills that arrive at the end.",
+      note: "The governor has 10 days (not counting Sundays) to act on a bill, and 10 days after the session ends for bills that arrive at the end.",
     };
   },
   waitingHead: "On the way to the governor",
@@ -171,7 +173,7 @@ const STATE = {
     "Reported by its committee; the Rules Committee decides which bills are posted for a vote.",
     "Passed the House or the Senate, but not both. Both houses have to pass the same text.",
     "Passed both houses. It's enrolled, signed by the Speaker and the President of the Senate, and delivered to the governor.",
-    "Delivered to the governor, who has 10 days (Sundays excepted) to sign or veto it; a bill not acted on becomes law.",
+    "Delivered to the governor, who has 10 days (not counting Sundays) to sign or veto it; a bill not acted on becomes law.",
     "Became law, with a chapter number in that year's Acts: signed, law without the governor's signature, or over a veto.",
     "Vetoed by the governor. Overriding a veto takes a majority of each house's members; a veto after the session's last day stands.",
   ],
