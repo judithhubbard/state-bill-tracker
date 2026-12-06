@@ -56,30 +56,49 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   bills that passed a house have a floor vote" counts the API's tallies, which every recorded vote has, so it holds for 2027
   either way; whether the floor votes name members is journals.py's `checks()`.)
 - **Floor roll calls from the House and Senate Journals (2026-12-06, the owner's approval).** states/ut/journals.py, run in
-  Utah's job after contacts.py in the time left (at most 20 minutes): the list of a session's Journals
+  Utah's job after contacts.py in the time left (at most 20 minutes), 2025 on (FIRST): the list of a session's Journals
   (/asp/schedule/journal.asp?session=2026GS, daily for this year and next, weekly before) and each day's PDF
   (/~2026/journal/h0037.pdf, s0037.pdf; robots.txt allows both, Crawl-delay 10, every request 10 s apart; posted the same
   night). Each file is asked again with If-None-Match/If-Modified-Since daily while its day is under 60 days old, monthly
-  after (corrections); a 304 costs nothing. In session a run is about 1 list + 2 new PDFs + up to ~60 rechecks; between
-  sessions a few. pdftotext -layout; page headers ("Day 37  Thursday, February 26, 2026  771", "1926  HOUSE JOURNAL  Day 37")
-  taken out; U+2212 hyphens made plain. Each roll call starts at "... on the following roll call:"; the bill is the last
-  one named since the roll call before (or that roll call's own); lists "Voting in the affirmative were:", "Voting in the
-  negative was:", "Absent were:" / "Absent:" / "Absent or not voting were:" (the House puts "Representatives" on its own
-  line, the Senate "Senators" on the label line; a short list can follow the label: "Absent was: Representative Mauga V.").
-  Names are "Miller G." (2026), and in early 2025 last names alone ("Adams") with initials only to tell two apart; columns
-  are sometimes one space apart ("Brammer B. Buss E."). A roll call is matched to the API's floor vote on the same bill,
-  house and day with the same tally, in order (a lone leftover pair on a bill and day as "tallyDiffers"), and takes its key
-  ("H875"), so what the vote was (passage, concurrence, a motion) comes from the API's action code as before. Names go to
-  seats by the year's roster: the saved vote pages' names with districts (each initial: "Acton, C.K.", "Walter, N." for R.
-  Neil Walter), the first day's certification of membership in each Journal (every member elected, with district: members
-  who left before the vote pages were read, Burton, Clancy, Gwynn and Lee in 2026, have seats only from it),
-  journalroster.json (the API's members, kept as they were each run of the year), the contacts, then the year before and
-  after. Out: journal.json (every roll call read), journalvotes.json (votes.json's shape; convert.py reads it under
+  after (corrections; a 304 costs nothing): in session a run is the list, the night's two new PDFs and its share of the
+  daily rechecks (about 10 requests, 2 minutes); between sessions a few; the first copy of 2025 and 2026 (132 PDFs) about
+  22 minutes. pdftotext -layout; page headers taken out ("Day 37  Thursday, February 26, 2026  771", "1926  HOUSE JOURNAL
+  Day 37", "86  Wednesday, February 21, 2026  Day 2", 2025's "Day 35  February 25, 2025  1551"); U+2212 hyphens made plain.
+  A roll call is a block of lists ("Voting in the affirmative were:", "Voting in the negative was:", "Absent were:",
+  "Absent:", "Absent or not voting were:"; the House puts "Representatives" on its own line, the Senate "Senators" on the
+  label line; a short list can follow its label, "Absent was: Representative Mauga V.") with the last tally line before it
+  ("Yeas, 63; Nays, 1; Absent, 11."); its bill is the last one named before it. Names: "Miller G." (2026), "Hayes, S.",
+  "Acton, C.K." (some lists), last names alone in early 2025 ("Adams", initials only to tell two apart); columns are
+  sometimes one space apart ("Brammer B. Buss E."). Each roll call is matched to the API's floor vote on the same bill, house
+  and day (±1) with the same tally, in order, and takes its key ("H875"), so what the vote was (passage, concurrence, a
+  motion) comes from the API's action code, as with the vote pages. A lone leftover pair on a bill and day whose tallies
+  differ ("tallyDiffers"), and a roll call whose names don't add up to the Journal's own tally or that lists a member twice,
+  are kept in journal.json but their names aren't used (the vote keeps the API's tally). Names go to seats by the year's
+  roster: the saved vote pages' names with districts (each initial: "Acton, C.K."; "Walter, N." is the Journal's "Walter
+  R.", R. Neil Walter), the first day's certification of membership in each house's Journal (members who left before the
+  vote pages were read have seats only from it: Burton, Clancy, Gwynn and Lee in 2026, Thatcher in 2025),
+  journalroster.json (the API's members, kept as they were each run of the year), the contacts, then the nearest year that
+  has the name. Out: journal.json (every roll call read), journalvotes.json (votes.json's shape; convert.py reads it under
   votes.json, so a saved vote page wins), journalroster.json. Not matched: the Senate's consent to the governor's
   appointments (no bill: the 65th Senate roll call of 2026-02-26 against the API's 64) and roll calls on resolutions the
-  site leaves out. Special sessions: the site keeps none, so their Journals aren't read. Traps: a tally line printed in the
-  wrong place (House, 2026-01-20: H.B. 12's tally after H.B. 11's lists, none under H.B. 12) goes to the next roll call that
-  has none. Checked against every saved vote page of 2025 and 2026: COMPARE_RESULTS.
+  site leaves out. Special sessions: the site keeps none, so their Journals aren't read. The House Journal of the last day
+  of 2025 (h0045) isn't posted (not on the list; 404), so that day's House votes have names only from the vote pages.
+  The Journals' own slips, found by the comparison: a tally line printed after the lists before (House, 2026-01-20: H.B.
+  12's after H.B. 11's), a roll call with no "on the following roll call" (S.B. 233, Senate, 2026-02-24), a member listed
+  twice (Brooks, H.B. 279, House, 2026-02-20), in two lists (Kwan, 3rd Sub. H.B. 412, Senate, 2025-03-07; Riebe, H.B. 1,
+  Senate, 2025-01-30), an initial without its surname ("D.": McCay, Senate, 2026-02-13, placed by elimination), the nays
+  labeled "Absent" (S.J.R. 6, Senate, 2025-02-19), headers with the wrong month (House, 2026-01-21: the date is the
+  opening's when it falls on the headers' weekday). Posting gaps: 2025's s0007 is a copy of s0014 and h0012 a copy of
+  h0011 (the Senate's day 7 and the House's day 12 aren't posted), 2026's s0007 (2026-01-26) is an image with no text.
+  **Checked against every saved vote page (2026-12-06), by seat:** 2026, 1,923 roll calls read, 1,899 matched to the API's
+  votes; 1,818 on kept bills used, 1,817 the same as the vote page (99.9%), 1 not (1st Sub. S.B. 192, Senate, 2026-03-06:
+  the Journal has Harper yea and Weiler absent, the page the reverse), plus 13 whose Journal tally isn't the API's or the
+  page's (2nd Sub H.B. 273, House, 2026-03-05: 68-1-6 against 62-6-7; names not used). 2025, 1,841 read, 1,798 matched;
+  1,719 used, 1,705 the same (99.2%), 14 not, all in the Senate, two senators swapped between lists with the tally right
+  (4th Sub. H.B. 202, 3rd Sub. H.B. 412: the Journal's slips), plus 8 tallies not the API's and 34 whose names don't add up
+  to the Journal's own tally (the Senate's 2025 Journals have many slips). Read as if no vote page had been saved (2027 on),
+  the seats came out the same. Floor votes on kept bills with names from neither: 0 (the pages cover them); from the
+  Journals alone, 2026 would have names for 1,818 of 1,839 and 2025 for 1,719 of 1,916 (the missing House day 45 is 126).
 - **Chapters (2026-11-28):** the API's passedlist has a "chapter" field, always empty; le.utah.gov's passed-bills page
   (/asp/passedbills/passedbills.asp?session=2025GS, allowed by robots.txt, one page a session) lists each law's "Laws of
   Utah Chapter". fetch.py keeps it as <year>/passedbills.html; convert.py's chapters(). 2024-26: every law has one.

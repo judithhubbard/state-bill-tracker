@@ -57,7 +57,7 @@ _last = [0.0]
 # certification of membership, a tally printed out of place; 3: list blocks paired with tallies, "Hayes, S.", "D." alone,
 # 2025's "Day 35  February 25, 2025  1551" headers; 4: the date from the opening checked against the headers' weekday).
 PARSER = 4
-MEMBERS = 2  # members()'s version: a first day's Journal read by an older one is read again (2: the Senate's names)
+MEMBERS = 3  # members()'s version: a first day's Journal read by an older one is read again (3: the Senate's names)
 
 
 def get(url, etag="", modified=""):
@@ -300,8 +300,8 @@ def members(t):
     out = {}
     lines = t.split("\n")
     for i, line in enumerate(lines):
-        m = re.match(r"^\s*([A-Z]+(?:-[A-Z]+)?) DISTRICT:(.*)$", line)
-        n = ordinal(m.group(1)) if m else None
+        m = re.match(r"^\s*([A-Z]+(?:[- ][A-Z]+)?) DISTRICT:(.*)$", line)  # ("TWENTY-SECOND", "TWENTY SECOND")
+        n = ordinal(m.group(1).replace(" ", "-").replace("NINTEENTH", "NINETEENTH")) if m else None
         if not n:
             continue
         rest = m.group(2).strip()
@@ -311,7 +311,7 @@ def members(t):
             continue
         after = []
         for nxt in lines[i + 1:i + 5]:
-            if not nxt.strip() or re.match(r"^\s*[A-Z-]+ DISTRICT:|^\s*I Further", nxt):
+            if not nxt.strip() or " DISTRICT:" in nxt or re.match(r"^\s*I Further", nxt):
                 break
             after.append(nxt.strip())
         if after and "," not in after[-1]:
@@ -407,17 +407,23 @@ def journal_name(last, given):
 
 
 def roster(year, _prev=False):
-    """{"H": {"Abbott N.": "26"}, "S": {...}}: every name a Journal can print for the year, with its district. From the
-    vote pages saved that year ("Abbott, N." with its district), the first day's certification of membership in each
-    house's Journal, journalroster.json (the API's members, kept as they were each run of the year, so members who left
-    still count) and the contacts; then the year before and after. A name two members share is left out."""
-    seen = {"H": {}, "S": {}}
+    """{"H": {"Abbott N.": "26"}, "S": {...}}: every name a Journal can print for the year, with its district. From, in this
+    order (the first that has a name gives its seat): the vote pages saved that year ("Abbott, N." with its district),
+    journalroster.json (the API's members, kept as they were each run of the year, so members who left still count), the
+    contacts, the first day's certification of membership in each house's Journal; then the nearest year that has the
+    name. A name two members share in any one of them is left out."""
+    sources = []
 
-    def add(h, name, dist):
-        if h in seen and dist:
-            seen[h].setdefault(name, set()).add(str(int(dist)))
-            seen[h].setdefault(name.rsplit(" ", 1)[0], set()).add(str(int(dist)))  # "Adams" alone (2025)
+    def source():
+        sources.append({"H": {}, "S": {}})
+        return sources[-1]
 
+    def add(src, h, name, dist):
+        if h in src and str(dist).isdigit():
+            src[h].setdefault(name, set()).add(str(int(dist)))
+            src[h].setdefault(name.rsplit(" ", 1)[0], set()).add(str(int(dist)))  # "Adams" alone (2025)
+
+    src = source()
     for key, v in load(os.path.join(DATA, str(year), "votes.json"), {}).items():
         if key[:1] in "HS" and isinstance(v, dict):
             for k in ("yeas", "nays", "absent"):
@@ -425,30 +431,39 @@ def roster(year, _prev=False):
                     # The pages print "Acton, C.K.", "Maloy, A. Cory", "Walter, N." (R. Neil Walter): each initial.
                     last, _, first = name.partition(", ")
                     for given in dict.fromkeys(re.findall(r"[A-Z]", first)):
-                        if str(dist).isdigit():
-                            add(key[0], journal_name(last, given), dist)
+                        add(src, key[0], journal_name(last, given), dist)
+    src = source()
+    for h, names in load(os.path.join(DATA, str(year), "journalroster.json"), {}).items():
+        for name, dist in names.items():
+            add(src, h, name, dist)
+    src = source()
+    for sid, p in (load(os.path.join(DATA, f"contacts_{year}.json"), {}).get("people") or {}).items():
+        last, _, first = (p.get("dataName") or "").partition(", ")
+        for given in dict.fromkeys(w for w in first.split() if w[:1].isalpha()):
+            add(src, sid[0], journal_name(last, given), sid[2:])
+    src = source()
     for fname, f in (load(os.path.join(DATA, str(year), "journal.json"), {}).get("files") or {}).items():
         for dist, full in (f.get("members") or {}).items():  # the first day's certification of membership
             words = [w for w in full.replace(",", " ").split() if not re.match(r"(Jr|Sr|II|III)\.?$", w)]
             for given in dict.fromkeys(w[:1] for w in words[:-1] if w[:1].isupper()):
-                add(fname[0].upper(), journal_name(words[-1], given), dist)
-    kept = load(os.path.join(DATA, str(year), "journalroster.json"), {})
-    for h, names in kept.items():
-        for name, dist in names.items():
-            add(h, name, dist)
-    for sid, p in (load(os.path.join(DATA, f"contacts_{year}.json"), {}).get("people") or {}).items():
-        last, _, first = (p.get("dataName") or "").partition(", ")
-        for given in dict.fromkeys(w for w in first.split() if w[:1].isalpha()):
-            add(sid[0], journal_name(last, given), sid[2:])
-    out = {h: {n: next(iter(d)) for n, d in names.items() if len(d) == 1} for h, names in seen.items()}
+                add(src, fname[0].upper(), journal_name(words[-1], given), dist)
+    out, shared = {"H": {}, "S": {}}, {"H": set(), "S": set()}
+    for src in sources:
+        for h, names in src.items():
+            for n, d in names.items():
+                if len(d) > 1:
+                    shared[h].add(n)
+                else:
+                    out[h].setdefault(n, next(iter(d)))
+    out = {h: {n: d for n, d in names.items() if n not in shared[h]} for h, names in out.items()}
     if not _prev:
-        # A name not found this year: the seat it had in the nearest year that has it (a member serving on, as a senator
-        # elected in 2022 is certified only in 2023's Journal; districts last a decade).
+        # A name not found this year: the seat it had in the nearest year that has it (a member serving on; districts last
+        # a decade).
         for other in sorted((y for y in range(year - 4, year + 2) if y != year), key=lambda y: (abs(y - year), y)):
             if os.path.isdir(os.path.join(DATA, str(other))):
                 for h, names in roster(other, True).items():
                     for n, d in names.items():
-                        if n not in seen[h]:
+                        if n not in shared[h]:
                             out[h].setdefault(n, d)
     return out
 
@@ -629,12 +644,13 @@ def compare(year, show=40):
             diffs.append((key, a.get("head"), problems))
         else:
             same += 1
-    print(f"{year} compare: {same + len(diffs)} roll calls in both, {same} the same, {len(diffs)} differ", flush=True)
-    for key, head, problems in diffs[:show]:
-        print(f"  {key} {head[:1] + head[2:] if head else ''}: {'; '.join(problems)}", flush=True)
-    floor = [k for k in sv if k[:1] in "HS"]
-    print(f"{year} compare: {len(floor)} floor votes saved from the pages, {len([k for k in floor if k not in jv])} "
-          f"without a Journal roll call", flush=True)
+    if show:
+        print(f"{year} compare: {same + len(diffs)} roll calls in both, {same} the same, {len(diffs)} differ", flush=True)
+        for key, head, problems in diffs[:show]:
+            print(f"  {key} {head[:1] + head[2:] if head else ''}: {'; '.join(problems)}", flush=True)
+        floor = [k for k in sv if k[:1] in "HS"]
+        print(f"{year} compare: {len(floor)} floor votes saved from the pages, {len([k for k in floor if k not in jv])} "
+              f"without a Journal roll call", flush=True)
     return same, diffs
 
 
@@ -674,6 +690,9 @@ def checks(year):
         kind = "FAIL" if len(diffs) > 0.01 * (same + len(diffs)) else "LOOK"
         out.append((kind, f"{year}: {len(diffs)} of {same + len(diffs)} roll calls where the Journal and the saved vote page "
                           f"disagree, e.g. {[(k, h[0] if h else '', p[:1]) for k, h, p in diffs[:3]]}"))
+    blank = sorted(n for n, f in j["files"].items() if not f.get("date"))
+    if blank:  # (the Senate's of 2026-01-26, s0007, is an image: no text to read)
+        out.append(("LOOK", f"{year}: {len(blank)} Journals with no text read (scanned?): {blank[:6]}"))
     lost = [(n, i, w) for n, i, w in unmatched if w != "no bill" and (j["files"][n]["rolls"][i]["bill"] or "").startswith(KEEP)]
     if lost:
         out.append(("LOOK", f"{year}: {len(lost)} Journal roll calls on kept bills not matched to an API vote, e.g. "
