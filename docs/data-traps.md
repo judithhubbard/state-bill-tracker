@@ -572,3 +572,11 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   Item) and drops deletions; data_check fails on an address twice in a bill or under two bills, a document whose latest
   row is a deletion or that isn't in the log, an undated note or an address off /legtext/. The notes also vary ("2/24/2026"
   with one digit, a few with no date): padded, or given the day posted.
+- **A re-referral line read as no step (Tennessee's House, 2026-12-05).** The House's "Re-ref. Finance, Ways, and Means
+  Committee" / "Re-ref. to Calendar & Rules Committee" (about 50 lines in 2023-26) matched none of the referral patterns,
+  so HB 16 of 2025, re-referred to Finance, Ways and Means and placed behind the budget there, still showed "now in
+  Calendar and Rules" (states/tn/convert.py's fix is on the money-step branch, worktree-agent-a0c7732245791e0e3, until it
+  merges). data_check's `check_rereferrals()`, on every state (only the abbreviated "Re-ref."; other states' "re-referred" lines mean other things), fails on such a line to a committee (not a
+  subcommittee) that the record never names in that house, or a bill shown in another committee while that re-referral is
+  its latest referral: Tennessee 2023 HB 942, 1376, 1875, 520; 2025 HB 16, 62, 110, 562, 378 before the fix, none
+  after.
