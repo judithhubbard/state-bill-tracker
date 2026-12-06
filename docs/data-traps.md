@@ -607,3 +607,31 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   West Virginia's "... and sent it on to Judiciary" and Louisiana's "RECOMMITTED TO FINANCE" aren't reports out).
   check_stalled_panels() on every pair (2026-12-06): 81 stalled pairs in 2017-26 (NY 38, US 10, TX 8,
   MD 6, HI, RI, WA 3, IL, VA 2, AL, GA, MS, NM, SC, WY 1), none with a claim its history doesn't back.
+- **The road and status words against the bill's own record (2026-12-06, test/panel_check.js's checks 4 and 6, the
+  owner's decisions).** `roadOf()` drew a house's committee ✓ whenever that house passed the bill, a committee that
+  approved a bill as ✕ once it sat in Rules, and Maine's second house ✕ after both engrossed it. Now:
+  - **Held in Rules:** a bill its committee approved and sent toward the floor (`dates.floor`), then sent to or held in a
+    Rules committee (Illinois's Rule 19 re-referrals and Assignments, New York's end-of-session "COMMITTED TO RULES",
+    Washington's X file) or with nothing after it, shows Committee ✓, Floor ✕ ("Held in the Rules Committee; never got
+    a floor vote."), its status "Held in the Rules Committee; never got a floor vote" and its Next line the same
+    (BillFacts' `heldOf()`). Sent from Rules to another policy committee, it's back in committee; approved by Rules
+    since (Missouri's "The Rules - Legislative Committee voted do pass"), "Approved by committee; never got a floor
+    vote"; a policy committee named for rules too (Idaho's "Judiciary, Rules and Administration") isn't a Rules
+    committee. One that passed before the end-of-year reset, or whose passage was reconsidered (New York's S4408A of
+    2025-26), did get a vote: "Held in the Rules Committee", without "never got a floor vote". A passage that still
+    counts isn't held (Utah's HJR 25 of 2026, stage 0 though the House passed it). The other house's own copy of a
+    joined pair, reported and then held in Rules (Wisconsin's AB 229 beside SB 227 of 2025-26, New York's same-as
+    bills), shows the same in that house's lane (`heldVer()`).
+  - **Maine:** both houses' engrossment drawn as both floors ✓ and "Enactment" as the step not taken; status "Engrossed
+    by both houses; never enacted" (`STATE.engrossedBoth`). A bill killed before the Legislature ended ("Placed in
+    Legislative Files (DEAD)" on another day) says when and how (`endedNote()`: HLD532 of 2025-26, Jun 18, 2025).
+  - **A committee that didn't act:** a house that passed the bill with its committee discharged, under suspension of the
+    rules with no report, never referred, or referred only for printing shows the committee skipped (↷), not ✓
+    (states/roadfacts.py's `committee_skips()`: Congress's S195, HR1011, HR1721; Idaho's H931; Michigan's SB596).
+  - **The second house:** referred and not reported, in committee; reported against it ("Inexpedient to Legislate":
+    New Hampshire's SB211), stopped in committee; Kentucky's last-day "taken from the Orders of the Day; recommitted"
+    isn't a new referral (SB124). A record whose companion stopped before the passage (Minnesota's "Replaced by HF
+    3131") reads the other house's steps from the passed bill's own history (HF3131 of 2025-26: referred to the Senate
+    Transportation Committee, not reported). Wyoming's failed introductions read "Failed introduction" (HB110); Vermont's
+    "relieved ... and committed to" names the new committee (S46); Massachusetts's refusal of the other branch's
+    amendment ("NON-concurred") leads to a conference, not the refusing branch's vote.

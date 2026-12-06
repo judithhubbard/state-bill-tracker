@@ -12,12 +12,29 @@ LegiScan's), build_data.py (the shards) and test/data_check.py (check_stalled_pa
 """
 import re
 
+# (Congress's: "Committee on Energy and Natural Resources. Reported by Senator Lee without amendment.", "Reported
+# (Amended) by the Committee on Natural Resources."; never "Ordered to be reported" alone, the committee's vote, which a
+# report follows. A committee discharged didn't report it: DISCHARGED.)
 REPORTED = re.compile(r"^REPORTED(?! REFERRED)\b|^Reported (?:by|favorabl|with|without|out|from)\b|\breported it favorabl|"
-                      r"^(?:Committee report|Favorabl[ey] report)", re.I)
+                      r"^(?:Committee report|Favorabl[ey] report)|\bReported by (?:Senator|Senators|Mr\.|Ms\.|Mrs\.|the Committee)\b|"
+                      r"\bReported \(Amended\) by\b|\bReported (?:with|without) (?:an )?amendments?\b|"
+                      # (Minnesota's "Comm report: To pass", Kentucky's "reported favorably", Utah's "Favorable
+                      # Recommendation", New Hampshire's "Ought to Pass", a "do pass" recommendation.)
+                      r"\bcomm(?:ittee)? report:? to pass\b|\breported favorabl|\bfavorable recommendation\b|\bought to pass\b|"
+                      r"\bdo pass\b|\brecommended? (?:that it |it )?(?:do )?pass\b", re.I)
+# (Michigan's "motion to discharge committee approved", Congress's "Committee on X discharged".)
+DISCHARGED = re.compile(r"\bdischarged\b|\bdischarge (?:the )?committee approved", re.I)
+# A report that kills or holds a bill (New Hampshire's "Committee Report: Inexpedient to Legislate", Maine's "Ought Not
+# to Pass", "do not pass").
+UNFAVORABLE = re.compile(r"\b(?:inexpedient to legislate|ought not to pass|do not pass|unfavorabl)", re.I)
+# (Kentucky's last-day "taken from the Orders of the Day; recommitted to Appropriations & Revenue": the session's end, not
+# a committee taking the bill up again; SB124 of 2026.)
+ENDGAME = re.compile(r"taken from the orders of the day", re.I)
 # (Not out of committee: an unfavorable report, a report sending it to another committee, Texas's "Reported engrossed",
 # Arkansas's "REPORTED CORRECTLY ENGROSSED" (the clerk's), New Hampshire's "Committee Report: Rereferred to Committee",
-# Maine's "Committee report: Ought Not to Pass".)
-NOT_OUT = re.compile(r"\bunfavorabl|engross|enroll|re-?referred|ought not|inexpedient|do not pass|without (?:a )?recommendation.*\bfail|\btabled\b", re.I)
+# Maine's "Committee report: Ought Not to Pass"; Congress's "Ordered to be reported ...", the committee's vote, until the
+# report itself.)
+NOT_OUT = re.compile(r"ordered to be reported|\bunfavorabl|engross|enroll|re-?referred|ought not|inexpedient|do not pass|without (?:a )?recommendation.*\bfail|\btabled\b", re.I)
 REFERRED = re.compile(r"^(?:REPORTED )?(?:RE-?)?REFERRED TO\s+(.+)|^Referred to (?:the )?(.+)", re.I)
 RULES = re.compile(r"\brules\b", re.I)
 HEARING = re.compile(r"\bhearing\b", re.I)
@@ -57,12 +74,21 @@ def second_report(actions, after):
     sending it to another committee there (Hawaii's "Report adopted; Passed Second Reading and referred to WAM")."""
     if not after:
         return None
-    out, referred = None, False
+    out, referred, killed = None, False, None
     for d, t in after_passage(actions, after):
+        if ENDGAME.search(t):
+            continue
+        if referred and not out and UNFAVORABLE.search(t) and re.search(r"report|recommend", t, re.I):
+            # (A report against it: [day, line, "x"], the road's committee stopped there, unless a report for it follows.)
+            killed = killed or [d, t, "x"]
+            continue
         # (Only after a referral there: Maryland's "REPORTED" the day after a passage, weeks before the other house's
         # committee heard the bill (HB 534 of 2026, heard April 1), isn't that committee's report.)
         if referred and REPORTED.search(t) and not NOT_OUT.search(t) and not elsewhere(t):
             out = out or [d, t]
+        elif referred and DISCHARGED.search(t) and not elsewhere(t):
+            # (Taken out of the committee without its report: [day, line, "d"], the road's committee skipped.)
+            out = out or [d, t, "d"]
         elif REFERRED_ANY.search(t):
             referred = True
             if out and elsewhere(t):
@@ -71,6 +97,54 @@ def second_report(actions, after):
             # (A hearing after the report: the committee still has it. Maryland's ReportDate for the second house, March
             # 10, before its hearing on March 24: HB 1263 of 2026.)
             out = None
+    return out or killed
+
+
+SUSPENSION = re.compile(r"\bsuspend(?:ed)? the rules\b|\bunder suspension\b", re.I)
+NO_COMMITTEE = re.compile(r"\(no committee\)|without reference to (?:a )?committee|for printing", re.I)
+
+
+def committee_skips(r, refs_recorded=True):
+    """{house ("S" or "A"): why} for each house that passed the record's lead bill with no committee of its own acting
+    (2026-12-06, the owner: the road drew "Committee ✓" there): "d" its committee discharged without a report (Congress's
+    HR1721, "Senate Committee on Commerce ... discharged by Unanimous Consent"), "n" no committee: passed under suspension
+    of the rules with no report (HR1011), never referred there (S195, "Held at the desk."), or referred only for printing
+    (Idaho's H931, "referred to JRA for Printing"). Only positive evidence counts: a house whose history names a referral
+    and a passage but no report stays ✓ (many states record no report line). refs_recorded: the state's histories name
+    referrals (else "never referred" isn't evidence)."""
+    if not r.get("vers") or r.get("stage", 0) < 2:
+        return {}
+    v = r["vers"][0]
+    acts = [(day(d), str(t or "")) for d, t in v.get("actions") or []]
+    kd = list(r.get("keyDates") or []) + [""] * 7
+    days = {"S": sorted(day(d) for d in str(kd[1] or "").split(";") if d), "A": sorted(day(d) for d in str(kd[2] or "").split(";") if d)}
+    own = own_house(v["p"])
+    other = "A" if own == "S" else "S"
+    if not days[own]:
+        return {}
+    segs = {own: [a for a in acts if a[0] <= days[own][0]]}
+    if days[other] and days[other][0] >= days[own][-1]:
+        segs[other] = [a for a in after_passage(acts, days[own][-1]) if a[0] <= days[other][0]]
+    votes = r.get("votes") or []
+    out = {}
+    for h, seg in segs.items():
+        if not seg:
+            continue
+        lo, hi = seg[0][0], seg[-1][0]
+        rep = any(REPORTED.search(t) and not NOT_OUT.search(t) for _, t in seg) or any(
+            v_[1] not in ("F", "R") and (v_[0] == "S") == (h == "S") and lo <= day(v_[3]) <= hi and (v_[4] or 0) > (v_[5] or 0)
+            for v_ in votes)
+        if rep:
+            continue
+        refs = [t for _, t in seg if REFERRED_ANY.search(t) and not NO_COMMITTEE.search(t)]
+        if any(DISCHARGED.search(t) and not re.search(r"fail|defeat|lost|withdrawn", t, re.I) for _, t in seg) and refs:
+            out[h] = "d"
+        elif any(NO_COMMITTEE.search(t) for _, t in seg) and not refs:
+            out[h] = "n"
+        elif refs_recorded and not refs and any(PASSED.search(t) and not NOT_PASSED.search(t) for _, t in seg):
+            out[h] = "n"
+        elif refs and any(SUSPENSION.search(t) for _, t in seg):
+            out[h] = "n"
     return out
 
 

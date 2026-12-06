@@ -1624,7 +1624,7 @@ def stalled_rows(state, s, recs):
                     bad.append(f"{c[0]}: its reset of {c[3]} isn't in its history")
                 why[f"{c[0]} reset"] = rl
             if c[4]:
-                if c[4] not in [list(a) for a in h]:
+                if c[4][:2] not in [list(a) for a in h]:
                     bad.append(f"{c[0]}: its committee report {c[4]} isn't in its history")
                 why[f"{c[0]} reported in the other house"] = [c[4]]
             if len(c) > 6 and c[6]:
@@ -1660,7 +1660,7 @@ def stalled_rows(state, s, recs):
             counts = bool(last) and not (lead[3] and last <= lead[3])
             if ln["floor"] == "done" and not (mine and counts):
                 bad.append(f"lane {ln['h']}: Floor ✓ without a counting passage of {lead[0]} there")
-            if ln["comm"] == "done" and not mine and not lead[4]:
+            if ln["comm"] == "done" and not mine and not (lead[4] and not lead[4][2:]):
                 bad.append(f"lane {ln['h']}: Committee ✓ without a report of {lead[0]} there")
             if ln["comm"] == "now" and not mine and not (len(lead) > 6 and lead[6]):
                 bad.append(f"lane {ln['h']}: in committee without a referral of {lead[0]} there")

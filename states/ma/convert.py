@@ -455,6 +455,13 @@ def load_session(session):
             if changes and changes[-1][1] in ("S", "H"):
                 differ, in_conf = changes[-1][1], cf < len(own)
                 passed_in = HOUSE[differ]
+                # (The other branch refused the changes since: "House NON-concurred in the Senate amendment". It has voted;
+                # what follows is a conference committee (or the changing branch receding), not its vote. H5346 of
+                # 2025-26: the House refused the Senate's amendment on Nov 30, 2026, and the page still said the House
+                # would vote on it next; 2026-12-06.)
+                last = own.index(changes[-1])
+                if any(re.search(r"\bNON-?concurred\b", x[3], re.I) for x in own[last + 1:]):
+                    in_conf = True
 
         def dates(test, mode="last"):
             ds = sorted({s[0] for s in own if test(s[1], s[2], s[3]) and s[0]})

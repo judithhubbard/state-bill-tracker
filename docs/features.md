@@ -1081,7 +1081,20 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   "Floor ✓" (New York's S27 of 2025-26, passed in February 2025, back in committee since January 2026: `roadOf()`'s
   `passed()`); and a one-number bill one house passed shows "Committee ✓" in the other where that house's committee
   reported it out since (`b.secondReport`, build_data.py's `second_reports()`, the shard's 17th field), though its
-  committee now reads as Rules (Washington's HB 1347 of 2025-26 and others). "twinLaws" (a law
+  committee now reads as Rules (Washington's HB 1347 of 2025-26 and others). That report's kind (the 17th field's third
+  item): "d" discharged (Committee skipped, ↷), "x" reported against it (stopped in committee: New Hampshire's
+  "Inexpedient to Legislate"), "r" only referred there (in committee), "c"/"n" placed on the calendar or never referred.
+  Congress's reports count ("Reported by Senator X", "Reported (Amended) by the Committee on ..."; "Ordered to be
+  reported" only with a later report). **Road and status from the record (2026-12-06, the owner):** a house that passed
+  the bill with no committee acting on it (discharged without a report, passed under suspension with no report, never
+  referred, or referred only for printing) shows its committee skipped, not ✓ (`commSkips`, roadfacts.py's
+  `committee_skips()`, the shard's 18th field); a bill its committee approved and sent toward the floor, then sent to or
+  held in a Rules committee and never voted on, shows Committee ✓, Floor ✕ with the tip, status and Next line "Held in
+  the Rules Committee; never got a floor vote" (billfacts.js's `heldOf()`; sent from Rules to another policy committee,
+  it's back in committee); Maine's bills both houses passed to be engrossed show both floors ✓ and "Enactment" as the
+  step not taken, "Engrossed by both houses; never enacted" (`STATE.engrossedBoth`), and a bill killed before the
+  session ended says when and how (`endedNote()`). Measured with test/panel_check.js (checks 4 and 6) on 18 states;
+  docs/data-traps.md. "twinLaws" (a law
   that is two chapters), "twinVetoes", outcomes()' seventh count (pairs; the odds note says so where no pair both became
   law). Light history: MD and TX paired by title; FL by its Open States actions' substitution lines (states/fl/light.py,
   2026-11-29, checked against 2024-25's converter pairs) and AL by the converter's own field (both files rewritten
