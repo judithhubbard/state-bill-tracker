@@ -600,8 +600,10 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   without the lead's counting passage there, or Committee ✓ in the other house without its report there. The same two
   faults were in every bill's road: a first-year passage reset in January still "Floor ✓" (New York, about 150-700
   bills a session; Washington, 40-80), and a one-number bill reported out of the second house's committee shown still in
-  it while its committee reads "Rules" or the like (2021-26: UT 148, WA 146, TX 76, WV 60, IL 52, NC 41, AK 33, KY 17,
-  LA 16, KS 10, MD 9, and a few in CA, GA, HI, MI, MO, MT, OH, PA, SC). A report counts only after a referral in that
-  house and before any later hearing or referral to another committee there (states/roadfacts.py's second_report():
-  Maryland's second-house "REPORTED" dates come before the hearing; Texas's "Reported engrossed" and New Hampshire's
-  "Committee Report: Rereferred" aren't reports out).
+  it while its committee reads "Rules" or the like (2021-26: UT 148, WA 146, TX 76, IL 52, NC 41, AK 33, KY 17, MD 9,
+  CA 5, PA 4, OH 3, GA 2, MO 2, MI, MT and WV 1). A report counts only after a referral in that house and before any
+  later hearing or referral to another committee there (states/roadfacts.py's second_report(): Maryland's second-house
+  "REPORTED" dates come before the hearing; Texas's "Reported engrossed", New Hampshire's "Committee Report: Rereferred",
+  West Virginia's "... and sent it on to Judiciary" and Louisiana's "RECOMMITTED TO FINANCE" aren't reports out).
+  check_stalled_panels() on every pair (2026-12-06): 81 stalled pairs in 2017-26 (NY 38, US 10, TX 8,
+  MD 6, HI, RI, WA 3, IL, VA 2, AL, GA, MS, NM, SC, WY 1), none with a claim its history doesn't back.
