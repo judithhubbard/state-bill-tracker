@@ -442,6 +442,7 @@ def check(state):
             say(state, "FAIL", f"{s}: {len(tests)} test entries shown as bills, e.g. {tests[:4]}")
     check_twins(state, loaded)
     check_governor_days(state, loaded)
+    check_rereferrals(state, loaded)
     # A veto overridden later, still shown as a veto (states/overrides.py, docs/data-traps.md, 2026-12-03): Massachusetts
     # 2021-22's light H4005-H4018 (chapters of the session laws), Idaho 2023's H 292 ("Veto OVERRIDDEN by both House and
     # Senate", chapter 200), Kansas's SB 117 and Hawaii's SB 2077 of 2015-16. A vetoed record whose history, after its
@@ -1805,6 +1806,54 @@ def check_twins(state, loaded):
         twice = sorted(n for n, c in count.items() if c > 1)
         if twice:
             say(state, "FAIL", f"{s}: {len(twice)} bill numbers in two records, e.g. {twice[:6]}")
+
+
+# A House re-referral line ("Re-ref. Finance, Ways, and Means Committee", "Re-ref. to Calendar & Rules Committee":
+# Tennessee's, 2026-12-05, docs/data-traps.md) read as no step: HB 16 of 2025, re-referred to Finance, Ways and Means and
+# placed behind the budget there, still showed "now in Calendar and Rules". A re-referral to a subcommittee keeps the bill
+# in its committee (as "Assigned to s/c" does), so only a committee's counts.
+# (Only the abbreviated "Re-ref." form: other states' "re-referred" lines mean other things, read by their own converters:
+# California's to Appropriations "pursuant to Joint Rule 10.5", Illinois's to Assignments, Virginia's "Rereferred from",
+# New Hampshire's Senate re-referrals to the same committee.)
+REREF = re.compile(r"Re-ref\.\s+(?:to\s+)?(?:the\s+)?(?!.*\b(?:Subcommittee|s/c)\b)(.+?)\.?$")
+
+
+def check_rereferrals(state, loaded):
+    """FAIL: a bill whose history re-refers it to a committee ("Re-ref. ...") that the record never names among its
+    committees, or that is shown in another committee while that re-referral is its latest referral."""
+    norm = lambda c: re.sub(r"\b(?:and|the|committee|of|on)\b|[^a-z]", "", (c or "").lower().replace("&", " and "))
+    for s, recs in loaded.items():
+        missed, wrong, lines = [], [], 0
+        for r in recs:
+            for v in r["vers"]:
+                # (The bill's own house's committees where the record names houses ("H · Finance, Ways and Means"): HB 16
+                # of 2025, joined to SB 141, which went to the Senate's committee of that name.)
+                # (After the bill passed its own house, the other's: SB 1023 of 2023 re-referred in the House.)
+                cs = r.get("comms") or []
+                houses = lambda h: {norm(c.split("·")[-1]) for c in cs if c.startswith(f"{h} ·") or not all("·" in x for x in cs)}
+                named, crossed = houses(v["p"][0]), False
+                last = None
+                for a in v.get("actions") or []:
+                    t = str(a[1] or "").strip()
+                    if not crossed and re.match(r"passed\b(?! on)", t, re.I):
+                        crossed, named = True, houses("S" if v["p"][0] == "H" else "H")
+                    m = REREF.match(t)
+                    if m:
+                        lines += 1
+                        last = norm(m.group(1))
+                        if last and last not in named:
+                            missed.append(f"{v['p']} ({m.group(1)})")
+                    elif re.match(r"(?:REFERRED TO|Ref\.? to|Refer(?:red)? to|Assigned to s/c|Recalled)\b", t, re.I):
+                        last = None
+                if last and v.get("committee") and norm(v["committee"]) != last:
+                    wrong.append(f"{v['p']} (shown in {v['committee']})")
+        if lines:
+            say(state, "LOOK", f"{s}: {lines} re-referral lines")
+        if missed:
+            say(state, "FAIL", f"{s}: {len(missed)} re-referrals to a committee the record doesn't name (read as no step?), "
+                               f"e.g. {missed[:4]}")
+        if wrong:
+            say(state, "FAIL", f"{s}: {len(wrong)} bills shown in another committee after a re-referral, e.g. {wrong[:4]}")
 
 
 def check_light(state):

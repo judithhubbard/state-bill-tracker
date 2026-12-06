@@ -666,3 +666,11 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   veto's isn't its veto line's, and for the bills read by hand (`LAW_DAYS`); LOOK when a law over a veto with no signing
   line isn't dated on the last override vote. Its limit: a converter that rewrites the governor's line ("SIGNED") leaves
   the check only the step's day, so a converter must read the line's own day where its words give one.
+- **A re-referral line read as no step (Tennessee's House, 2026-12-05).** The House's "Re-ref. Finance, Ways, and Means
+  Committee" / "Re-ref. to Calendar & Rules Committee" (about 50 lines in 2023-26) matched none of the referral patterns,
+  so HB 16 of 2025, re-referred to Finance, Ways and Means and placed behind the budget there, still showed "now in
+  Calendar and Rules" (states/tn/convert.py's fix is on the money-step branch, worktree-agent-a0c7732245791e0e3, until it
+  merges). data_check's `check_rereferrals()`, on every state (only the abbreviated "Re-ref."; other states' "re-referred" lines mean other things), fails on such a line to a committee (not a
+  subcommittee) that the record never names in that house, or a bill shown in another committee while that re-referral is
+  its latest referral: Tennessee 2023 HB 942, 1376, 1875, 520; 2025 HB 16, 62, 110, 562, 378 before the fix, none
+  after.
