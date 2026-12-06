@@ -517,11 +517,10 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   (March-June; peaks near 2,000), of the shared 9,000; other states' minor changes then wait more often for Sunday's
   datasets. To switch off when access returns: `SOURCE = "alison"`, then a full run of 2027 from the API.
 - **South Carolina's roll calls:** robots.txt now bars /votehistory (found 2026-12-01; fetch.py's VOTES_PAUSED, every vote
-  already saved kept). The owner asked the LSA 2026-12-01 through its website form; follow up about **Dec 15**, settle
-  before January. **Workaround if no or no answer:** the House and Senate Journals (not barred) print each roll call
-  with names ("Those who voted in the affirmative are: ..."); read votes from them as Montana's and Michigan's are (check
-  first that every roll call lists every name). "Don't drop this: from January, South Carolina's votes would otherwise
-  show totals only."
+  already saved kept). The owner asked the LSA 2026-12-01 through its website form; follow up about **Dec 15**. Since
+  2026-12-06 (the owner's decision) the House and Senate Journals give the roll calls (states/sc/journals.py; 99.7% of
+  the saved roll calls found, states/sc/NOTES.md). Left for the LSA's answer: excused vs not voting, which the journals
+  don't say. In January: read data_check's SC journal lines after the first session days (new layouts?).
 - **West Virginia:** www.wvlegislature.gov answers the owner's computer but refuses GitHub's runners (since about
   2026-11-23; the last copies are kept). The owner emailed webmaster@wvlegislature.gov (cc the Director of Reference &
   Information) 2026-11-30; follow up around **2026-12-08**; if still down in mid-December, the owner emails the Office of

@@ -387,7 +387,10 @@ def journal_match(session, p, h, x, used):
     from states.sc import journals as J
     lk = J.LINK.match(x.get("journal") or "")
     pages = [f"{lk.group(3)}/{lk.group(4)}"] if lk else []
-    pages.append(f"{'h' if h == 'H' else 's'}j{d[2:4]}/{d.replace('-', '')}")
+    k = f"{'h' if h == 'H' else 's'}j{d[2:4]}/{d.replace('-', '')}"
+    pages.append(k)
+    # (a sitting past midnight: the day before's journal; the House on S. 474, 2023-05-16 into 05-17)
+    pages += [x for x in sorted(journal(session)) if x[:4] == k[:4] and x < k][-1:]
     yes, no = m.group(1), m.group(2)
     for k in dict.fromkeys(pages):
         pg = journal(session).get(k)
@@ -780,7 +783,7 @@ def record(session, p, b, seat, act_row):
             jk = journal_match(session, p, h, x, {k for _, _, k in vote_steps})
             if jk:
                 vote_steps.append((d, h, jk))
-            elif entry and BILL_MOTION.match(text(entry.get("motion"))):
+            elif entry and BILL_MOTION.match(text(entry.get("motion"))) and not JOURNALS_ONLY:
                 vote_steps.append((d, lh or h, x["vote"]))  # (the tally alone)
         if t == "Prefiled":
             steps.append((d, h, "Prefiled", "intro"))
@@ -1399,8 +1402,10 @@ def source_checks(loaded):
             out.append(("LOOK", f"{s}: journals beside the saved /votehistory roll calls: {res['matched']} of "
                                 f"{res['saved']} matched ({res['no_page']} on days not read), {res['same']} the same "
                                 f"member by member, {len(res['differ']) - len(odd)} differing as explained"))
-            if odd or len(res["unmatched"]) - res["no_page"] > J.UNMATCHED_OK.get(s, 0):
+            lost = [x[:5] for x in res["unmatched"] if x[1] not in J.UNMATCHED_OK.get(s, ())
+                    and x[4] != "no journal page"]
+            if odd or lost:
                 out.append(("FAIL", f"{s}: journals and saved roll calls disagree: {len(odd)} unexplained, e.g. "
-                                    f"{[x[:4] + (x[5][:3],) for x in odd[:2]]}; "
-                                    f"{len(res['unmatched']) - res['no_page']} saved roll calls with no journal match"))
+                                    f"{[x[:4] + (x[5][:3],) for x in odd[:2]]}; {len(lost)} saved roll calls with no "
+                                    f"journal match not explained (journals.UNMATCHED_OK), e.g. {lost[:3]}"))
     return out

@@ -10,13 +10,14 @@ pending: notes/data-requests.md). The Journals print the same roll calls with ev
 /votehistory stay and are still built; the Journals fill the rest and everything from now on.
 
 Where. One page a chamber a day: /sess126_2025-2026/hj25/20250212 (House Journal; .htm answers with a redirect to it),
-/sess126_2025-2026/sj26/20260429 (Senate). The days are the ones the bills' histories link ("journal":
-"/sess126_2025-2026/hj25/20250212.htm#p34", fetch.py's bills.json): every day a kept bill did anything, about 230 a
-General Assembly; a few prefiling links fall in the year before (sj24 in the 126th). Pages are 100-500 KB of plain HTML
+/sess126_2025-2026/sj26/20260429 (Senate). The days (`days()`) are the ones the bills' histories link ("journal":
+"/sess126_2025-2026/hj25/20250212.htm#p34", fetch.py's bills.json) and every other day a history has a House or Senate
+line (some days are never linked): about 240 a General Assembly; a few prefiling links fall in the year before (sj24 in
+the 126th) and answer 404. Pages are 100-500 KB of plain HTML
 (ISO-8859-1), served with Last-Modified: journals are corrected after the day (the Senate's of 2026-04-29 was last changed
 2026-07-24), so a page is asked for again with If-Modified-Since, less often as it ages (`due()`): 304 costs nothing.
 DELAY seconds apart (5; the site sets no crawl delay), with fetch.py's User-Agent, a few minutes a run (`MINUTES`), on
-GitHub only. Raw pages are kept gzipped (data/sc/<first year>/journals/<book>/<day>.htm.gz, about 50 KB each) so the
+GitHub only. Raw pages are kept gzipped (data/sc/<first year>/journals/<book>/<day>.htm.gz, about 35 KB each) so the
 parser can change without reading them again; journals/state.json keeps each page's Last-Modified and when it was read
 and checked.
 
@@ -28,23 +29,23 @@ What a roll call looks like.
           as follows: / <center><b>Ayes 42; Nays 1</b></center> / AYES / <pre>...</pre> / Total--42 / NAYS / ... /
           ABSTAIN / ... / "There being no further amendments, the Bill, as amended, was read the second time, passed and
           ordered to a third reading."
-The bill is the last "<a href="/billsearch.php?billnumbers=3020&session=126...">H. 3020</a> (Word version) --" block
-before the roll call (the item taken up). Members are named by surname, with initials where two share it ("G. M.
+The bill is the item last taken up: a "<a href="/billsearch.php?billnumbers=3020&session=126...">H. 3020</a> (Word
+version) --" paragraph, or one of the other forms in `parse()` (states/sc/NOTES.md lists them). Members are named by surname, with initials where two share it ("G. M.
 Smith", "J. L. Johnson", "B. Newton"), in three columns. Members who didn't vote aren't named on the roll call: the
 converter counts them from the members sitting that day (`sitting()`), "E" when the day's journal records a leave of
-absence for them, else "A". What the vote was on comes from the sentence after the names ("So, the amendment was
+absence for them, else "B" (as the PDFs' NOT VOTING was read). What the vote was on comes from the sentence after the names ("So, the amendment was
 tabled.") or the question before them (`motion()`); "own" marks the bill's own votes (second and third readings,
 concurrence, conference reports, vetoes), the ones the site shows.
 
 Into data/sc/<first year>/journal_votes.json (`build()`, run after the fetch and by `python3 -m states.sc.journals
-build`): {"version", "days": {"hj25/20250212": {"date", "house", "leave": [names], "rc": [{"n", "bill", "motion",
-"own", "tally": {"Y", "N", "B"}, "names": {"Y": [...], "N": [...], "B": [...]}, "totals": {...}, "q", "so"}]}}}.
+build`): {"version", "days": {"hj25/20250212": {"date", "house", "mtime", "leave": [names], "abstain": [[bill, district,
+signature]], "rc": [{"n", "bill", "joint", "motion", "own", "tally": {"Y", "N", "B"}, "names": {"Y": [...], "N": [...],
+"B": [...]}, "totals": {...}, "q", "so"}]}}}.
 `python3 -m states.sc.journals compare 2025` compares every journal roll call with the saved /votehistory ones.
 """
 import gzip, html, json, os, re, sys, time, urllib.error, urllib.request
 from collections import Counter
-from datetime import date, datetime, timedelta, timezone
-from email.utils import format_datetime, parsedate_to_datetime
+from datetime import date
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from states.sc import profile as P
@@ -52,7 +53,7 @@ from states.sc import profile as P
 SITE = "https://www.scstatehouse.gov"
 DELAY = 5.0  # seconds between the starts of two requests (robots.txt sets no crawl delay)
 MINUTES = 12  # a run's share
-VERSION = 18  # the parser's: build() parses every saved page again when it changes
+VERSION = 27  # the parser's: build() parses every saved page again when it changes
 TODAY = date.today()
 LINK = re.compile(r"/sess(\d+)_(\d{4})-\d{4}/([hs]j\d\d)/(\d{8})(?:\.htm)?(?:#.*)?$")
 
@@ -220,7 +221,9 @@ BILL = re.compile(r'\s*(?:\(R\. ?\d+, )?<a href="/billsearch(?:\.php)?\?billnumb
                   r'([HS])\.\s*\d+\s*</a>\s*\(<a [^>]*>Word</a> version\)', re.I)
 # The House's heading over each item, which is all the budget has ("H. 4300--GENERAL APPROPRIATION BILL"; "R. 276, H.
 # 5126--ORDERED PRINTED IN THE JOURNAL").
+BILL_TEXT = re.compile(r"\(?(?:R\.? ?\d+,\s*)?([HS])\s*\.?\s*(\d+)\s*\(\s*Word\s+version\s*\)\)?\s*--")
 HEAD = re.compile(r"(?:R\. ?\d+, )?([HS])\. ?(\d+)\s*--")
+SPONSORS = re.compile(r"(?:R\. ?\d+, )?[HS]\. ?\d+\s*--\s*(?:Reps?\.|Senators?|[A-Z][\w ,&]+Committee)")
 TALLY = re.compile(r"^(Yeas|Ayes) (\d+); Nays (\d+)(?:; Abstain (\d+))?(?:; Present (\d+))?$")
 TOTAL = re.compile(r"^Total--?(\d+)$")
 LABEL = {"those who voted in the affirmative are:": "Y", "those who voted in the negative are:": "N", "ayes": "Y",
@@ -250,6 +253,7 @@ MOTIONS = [("Free Conference Powers", False, r"free conference powers"), ("Recon
            ("Concur", True, r"\b(?:non-?)?concur(?!rent)|agree to the (?:senate|house) amendments|"
                             r"(?:senate|house) amendments were agreed"),
            ("Amendment", False, r"amendment|\bproviso"), ("Table", False, r"\btabl"),
+           ("Rejected", True, r"\b(?:bill|joint resolution) was rejected"),
            ("2nd Reading", True, r"read (?:the )?second time|second reading"),
            ("3rd Reading", True, r"read (?:the )?third time|third reading"),
            ("Passage", True, r"\bpassage\b|\bwas passed\b|\bwere passed\b"),
@@ -264,7 +268,7 @@ MOTIONS = [("Free Conference Powers", False, r"free conference powers"), ("Recon
 def classify(text):
     t = (text or "").lower()
     # (not the motion: "There being no further amendments, the Bill, as amended, was read the second time")
-    t = re.sub(r"there being no further amendments,?|,? as amended,?|\bamended,? read\b", " ", t)
+    t = re.sub(r"there being no further amendments,?|,? as amended,?|\bamended,? read\b|\bwith (?:an )?amendments?\b", " ", t)
     return next(((lab, own) for lab, own, pat in MOTIONS if re.search(pat, t)), None)
 
 
@@ -272,6 +276,8 @@ def motion(so, q):
     """(label, own) from the question before the names (`q`: "The question being the second reading of the Bill.",
     "Rep. X moved to table the amendment.") and the result after them (`so`: "So, the Bill was read the second time
     ..."): a question that isn't the bill's own decides; else the result (more exact: "passage" -> second reading)."""
+    if re.search(r"which (?:was|were) (?:not )?(?:agreed to|adopted|rejected)", q or ""):
+        q = ""  # (a motion already settled by voice: "Rep. JOHNSON moved to table the amendment, which was agreed to.")
     kq, ks = classify(q), classify(so)
     if kq and kq[0] == "Amendment" and ks and ks[0] == "Concur":
         return ks  # (the Senate on the House's amendments: "the question then was the adoption of the amendment" ...
@@ -302,6 +308,9 @@ def leaves(t):
 def parse(page):
     """A journal page's roll calls and leaves of absence."""
     page = re.sub(r"<a name=\"?p\d+\"?>\s*<p>\s*</a>", "<p>", page, flags=re.I)  # (the printed page's anchors)
+    # (a <center> holding two lines: "Ayes 44; Nays 0<br>AYES", "Total--17<br>NAYS", "NAYS<br>Total--0")
+    page = re.sub(r"<center>(.*?)</center>", lambda m: "<center>" + re.sub(r"<br\s*/?>", "</center><p><center>", m.group(1),
+                                                                        flags=re.I) + "</center>", page, flags=re.S | re.I)
     page = re.sub(r"(</center>|</pre>)", r"\1<p>", page, flags=re.I)
     page = re.sub(r"(Total--\d+)\s*<br>\s*", r"\1<p>", page, flags=re.I)  # ("<center><b>Total--17<br>NAYS</b></center>")
     page = re.sub(r"<br>\s*(Total--\d+)", r"<p>\1", page, flags=re.I)  # ("<center><b>NAYS<br>Total--0</b></center>")
@@ -310,6 +319,7 @@ def parse(page):
     bill, ctx = None, []  # the item taken up, and the paragraphs since it (or since the last roll call)
     cur = group = None
     after = None  # the roll call still waiting for its result sentence
+    in_pre = False
     in_joint = False  # in a Joint Assembly (both houses electing judges, trustees ...)
     abst, letter = [], None  # members' letters "ABSTENTION FROM VOTING" (S.C. Code 8-13-700): [bill, district, name]
     for raw in paras:
@@ -335,15 +345,20 @@ def parse(page):
         if m and not cur:
             bill, ctx, after = f"{m.group(3).upper()}{int(m.group(1))}", [], None
             continue
-        m = HEAD.match(t) if "<center" in raw.lower() else None
+        m = BILL_TEXT.match(t)  # (the Senate's veto items: "(R112, H.4902 (Word version)) -- Reps. Hiott ...")
         if m and not cur:
             bill, ctx, after = f"{m.group(1)}{int(m.group(2))}", [], None
             continue
-        # An amendment names its bill: the Senate's document names ("amendment (5100R024.JG.SS.DOCX)"), the House's
-        # "Amendment No. 1 to 3432 (LC-3432.SA0001H)". The Senate's budget debate goes back to H. 5100 after a
-        # concurrent resolution with no new heading (2024-04-24).
-        m = None if cur else (re.search(r"\bamendment\s+\((\d{1,4})[A-Z]\d{3}\.", t, re.I)
-                              or re.search(r"\bAmendment No\. \w+ to (?:[HS]\. ?)?(\d{1,4})\b", t))
+        # (or, in the Senate, an item without a link: "H. &nbsp; 3309--Reps. G.M. Smith, Gatch ...: A BILL ...")
+        m = HEAD.match(t) if "<center" in raw.lower() or SPONSORS.match(t) else None
+        if m and not cur:
+            bill, ctx, after = f"{m.group(1)}{int(m.group(2))}", [], None
+            continue
+        # A Senate amendment names its bill in its document name ("proposed the following amendment
+        # (5100R024.JG.SS.DOCX)", "(SR-3309.CEM0012S)"): the Senate's budget debate goes back to H. 5100 after a
+        # concurrent resolution with no new heading (2024-04-24). (Not the House's "Amendment No. 1 to H. 4609": the
+        # House Journal of 2024-03-26 prints that under H. 5023, a slip; the House heads every item.)
+        m = None if cur else re.search(r"\bamendment\s+\((?:[A-Z]{2,3}-)?(\d{1,4})(?:[A-Z]\d{3})?\.", t, re.I)
         if m:
             n = int(m.group(1))
             bill = f"{'H' if n >= 3001 else 'S'}{n}"
@@ -382,9 +397,14 @@ def parse(page):
                 for pre in re.findall(r"<pre>(.*?)</pre>", raw, re.S | re.I):
                     cur["names"][lab] += names_in(pre)
                 continue
+            if group and in_pre and "<pre" not in raw.lower():  # (a <pre> with a <p> in each row: 2026-08-25's House)
+                cur["names"][group] += names_in(raw.split("</pre>")[0].split("</PRE>")[0])
+                in_pre = not re.search(r"</pre>", raw, re.I)
+                continue
             if group and "<pre" in raw.lower():
                 for pre in re.findall(r"<pre>(.*?)(?:</pre>|$)", raw, re.S | re.I):
                     cur["names"][group] += names_in(pre)
+                in_pre = bool(re.search(r"<pre>(?:(?!</pre>).)*$", raw, re.S | re.I))
                 tot = TOTAL.match(plain(re.sub(r"<pre>.*?</pre>", "", raw, flags=re.S | re.I)))
                 if tot:
                     cur["totals"][group] = int(tot.group(1))
@@ -465,7 +485,13 @@ KNOWN = {2023: {24392, 24393, 24394, 24395, 24396, 24397, 24398, 24399, 24400, 2
          2025: {27873}}
 # Journal roll calls whose names don't add up to the tally, the journal's own (the blanks above).
 SHORT_OK = {"hj24/20240409", "hj24/20240410", "hj24/20240416"}
-UNMATCHED_OK = {}
+# Saved roll calls the journals don't give back (`compare()`'s "unmatched", 2026-12-06): 14 of 4,207. The journal
+# puts the vote under another bill (the House's S. 408 of 2024-05-01 and H. 4559 of 2024-03-27, debated after
+# another item with no new heading; Senate roll calls taken on bills read together, S. 1021 / S. 859 ...), prints
+# another tally (S. 581 of 2023: 35-5, the PDF 36-5; H. 4624's cloture: 23-16 against 26-13), or has no such roll call
+# (H. 4247 of 2025-05-07).
+UNMATCHED_OK = {2023: {24291, 24292, 24675, 24676, 24677, 22626, 23879, 24150, 24707},
+                2025: {25108, 26134, 26231, 26726, 27565}}
 NOT_VOTING = (None, "E", "B")
 
 
