@@ -40,7 +40,7 @@
   --law-c: #1f7a4a;
   --move: #3b6f76; --move-2: #18464c; --move-soft: #dcecee;
   /* The watchlist's rows (lists_pages/rows.css), as on /your-bills/ (lists_pages/common.css has the same values). */
-  --hover: #c98500; --law-mark: #f0a00c; --new-ink: #8a5300; --veto-ink: #a3302a;
+  --hover: #c98500; --law-mark: #f0a00c; --new-ink: #8a5300; --veto-ink: #a3302a; --ctl-d1: #c4d4f1; --ctl-d1-ink: #1b3566; --ctl-r1: #f2c6c0; --ctl-r1-ink: #6e1f18; --tile-off: #e8edf0; --tile-off-ink: #55656b;
   --st-0: #e8edf0; --st-0-ink: #46575c; --st-1: #dcecee; --st-1-ink: #18464c; --st-3: #fbefd6; --st-3-ink: #7a4f06;
   --st-5: #dcf1e4; --st-5-ink: #14613a; --st-6: #fae1df; --st-6-ink: #9a2b24;
   /* Words an amendment added (the bill panel's "What changed"): light blue, not gold (gold is "passed both houses"). */
@@ -55,7 +55,7 @@
     --pty-d: #2f4670; --pty-d-ink: #e3eaf7; --pty-d-step: #4a70b5;
     --pty-r: #5c3431; --pty-r-ink: #f8dfdb; --pty-r-step: #93473f;
     --law-c: #5cc28c; --move: #8fb5b8; --move-2: #c6dedf; --move-soft: #1c3234;
-    --hover: #f2b53e; --law-mark: #f2b53e; --new-ink: #f0cd85; --veto-ink: #f08a80;
+    --hover: #f2b53e; --law-mark: #f2b53e; --new-ink: #f0cd85; --veto-ink: #f08a80; --ctl-d1: #2f4670; --ctl-d1-ink: #e3eaf7; --ctl-r1: #5c3431; --ctl-r1-ink: #f8dfdb; --tile-off: #1b2425; --tile-off-ink: #8b9c9e;
     --st-0: #222c2d; --st-0-ink: #a9b8ba; --st-1: #1c3234; --st-1-ink: #9fd8d4; --st-3: #3a2f17; --st-3-ink: #f0cd85;
     --st-5: #183a29; --st-5-ink: #8fdcb0; --st-6: #3d1f1d; --st-6-ink: #f5aaa2;
     --vd-add: #1b3a57; --vd-add-line: #6aa9de;
@@ -70,7 +70,7 @@
   --pty-d: #2f4670; --pty-d-ink: #e3eaf7; --pty-d-step: #4a70b5;
   --pty-r: #5c3431; --pty-r-ink: #f8dfdb; --pty-r-step: #93473f;
   --law-c: #5cc28c; --move: #8fb5b8; --move-2: #c6dedf; --move-soft: #1c3234;
-  --hover: #f2b53e; --law-mark: #f2b53e; --new-ink: #f0cd85; --veto-ink: #f08a80;
+  --hover: #f2b53e; --law-mark: #f2b53e; --new-ink: #f0cd85; --veto-ink: #f08a80; --ctl-d1: #2f4670; --ctl-d1-ink: #e3eaf7; --ctl-r1: #5c3431; --ctl-r1-ink: #f8dfdb; --tile-off: #1b2425; --tile-off-ink: #8b9c9e;
   --st-0: #222c2d; --st-0-ink: #a9b8ba; --st-1: #1c3234; --st-1-ink: #9fd8d4; --st-3: #3a2f17; --st-3-ink: #f0cd85;
   --st-5: #183a29; --st-5-ink: #8fdcb0; --st-6: #3d1f1d; --st-6-ink: #f5aaa2;
   --vd-add: #1b3a57; --vd-add-line: #6aa9de;
@@ -8150,7 +8150,7 @@ const WROW_RULES = { get WR() { return WR; }, S: STATE };  // (S: the group head
 function watchRow(b, x) {
   const n = baseNum(b.nums[0]), to = followOf(b), pb = to || b;
   return { key: `${STATE.code}:${DATA.session}:${n}`, st: STATE.code, session: DATA.session, num: n, full: b.nums[0], other: b.nums[1] || "", found: true, b, w: x,
-    title: b.title, stage: b.stage, last: b.last || "", stance: watchStance(b) || "", rules: WROW_RULES, lapsed: !!lapsedAmend(b),
+    title: b.title, stage: b.stage, last: b.last || "", stance: watchStance(b) || "", party: b.pclass || "", rules: WROW_RULES, lapsed: !!lapsedAmend(b),
     // (Passed in different versions, how different: "Senate rewrote it", as the Bills list's line says it; differWords().)
     label: statusLabel(b), action: b.stage === 2 && b.differ && b.dh?.lv && !BF.factsOf(b).ended ? differWords(b) : (() => { const [d, t, all] = latestStep(b); return t ? rowStep(b, t, d, all) : ""; })(),
     ...(to ? { via: { num: to.nums[0], label: statusLabel(to), stage: to.stage, last: to.last || "" } } : {}),
@@ -11009,9 +11009,9 @@ function setRow(b, title, acts, T, more) {
   b.title = title;
   b.vers.forEach((v, k) => { v.actions = ((acts || [])[k] || []).map(([dt, t]) => [dayOf(dt), T[t]]); });
   if (more) {
-    const [laws, comms, cosp, program, law, parties, mainTopic, vers, memo, comm, videos] = more;
+    const [laws, comms, cosp, program, law, parties, mainTopic, vers, memo, comm, videos, pclass] = more;
     Object.assign(b, { laws: laws.map(s), comms: comms.map(s), cosp, program: s(program), law: s(law), memo: memo || "", comm: s(comm), videos: decodeVideos(videos),
-      partyCount: Array.isArray(parties) ? parties : [0, 0], parties: partiesOf(parties), mainTopic: mainTopic || (b.topics || [])[0] || "" });
+      partyCount: Array.isArray(parties) ? parties : [0, 0], parties: partiesOf(parties), pclass: pclass || "", mainTopic: mainTopic || (b.topics || [])[0] || "" });
     b.vers.forEach((v, k) => { const x = vers[k]; if (x) Object.assign(v, { cosp: x[0], statusDesc: s(x[1]), committee: s(x[2]) }); });
   }
   b.rowIn = true; b._hay = null;
@@ -11266,7 +11266,7 @@ function decode(raw) {
   // (On the public site, the bills whose titles and histories came in the list part; the rest come next.)
   const rowsIn = raw.rowsIn ? new Set(raw.rowsIn) : null;
   raw.bills = rows.map((r, i) => {
-    let [title, summary, laws, comms, topics, flags, stage, passedIn, chapter, veto, comm, last, cosp, act, lawCode, program, law, vers, intro, hist, kd, parties, votes, agenda, places, mainTopic, similar, memo, vetoNote, partOf, news, rewrite, into, videos, differHow] = r;
+    let [title, summary, laws, comms, topics, flags, stage, passedIn, chapter, veto, comm, last, cosp, act, lawCode, program, law, vers, intro, hist, kd, parties, votes, agenda, places, mainTopic, similar, memo, vetoNote, partOf, news, rewrite, into, videos, differHow, pclass] = r;
     summary = decodeSummary(summary, title);
     const dates = Object.fromEntries(KEY_DATES.map((k, i) => [k, kd[i] ? day(kd[i].split(";").pop()) : null]));
     // Every date each house passed it (a bill sent back in year two may pass twice).
@@ -11284,6 +11284,8 @@ function decode(raw) {
     const b = {
       title, summary, act, lawCode, topics, stage, chapter, veto, cosp, intro, dates,
       partyCount: Array.isArray(parties) ? parties : [0, 0],
+      // (Its sponsors' party, "D", "R", "B" or "": build_data.py's sponsor_class(), the watchlist row's badge.)
+      pclass: pclass || "",
       parties: partiesOf(parties),
       // (An entry's last item may be its room and live video page: {room, live}, build_data.py's agenda_of(); and, where a
       // state's testimony form is addressed by the hearing, the hearing's id, or the committee's testimony address from

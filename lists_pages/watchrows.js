@@ -116,6 +116,13 @@ const WatchRows = (() => {
     return `<div class="wr-bar-top"><span class="wr-gby" role="group" aria-label="Group by">Group by: ${opts.map(([k, w]) => `<button type="button" class="linkish" data-groupby="${k}" aria-pressed="${now === k}">${w}</button>`).join('<span class="wr-dot" aria-hidden="true">·</span>')}</span>`
       + (edit ? `<button type="button" class="wr-edit" data-wedit aria-pressed="${editing}">${editing ? "Done" : "Edit"}</button>` : "") + "</div>";
   }
+  // The sponsors' party badge (2026-12-06, the owner): "D", "R" or "Both", in the issue pages' muted party colours, its
+  // meaning in its tip and spoken name, dotted as an explained word. It sits inside the row's button, so it can't be a
+  // button of its own: the tip shows on pointing, and the words are read with the row. "" for no class (committee bills,
+  // by request, unknown parties, Nebraska) or a status row from before the class.
+  const PARTY_TAGS = { D: ["D", "Sponsors' party: every main sponsor is a Democrat"], R: ["R", "Sponsors' party: every main sponsor is a Republican"],
+    B: ["Both", "Sponsors' party: sponsors from both parties"] };
+  const partyTag = (c) => (PARTY_TAGS[c] ? `<span class="wr-pty ${c}" role="img" title="${h(PARTY_TAGS[c][1])}" aria-label="${h(PARTY_TAGS[c][1])}">${PARTY_TAGS[c][0]}</span>` : "");
   // One row. opt: {tab (an id for the rows' ids), byState, oneState (no state badge), stance (show Support too), stName,
   // isNew(x), newText(x), noteOf(x), remove (a Remove button on bills from sessions no longer on the site), buttons(x) (the
   // star and the list button), card(x) (an open bill's card, drawn by the page itself; else the box is filled by someone
@@ -169,7 +176,10 @@ const WatchRows = (() => {
     const act = x.via ? `${h(x.via.num)}: ${h(x.via.label)} · ` : x.action && !told && !fresh ? `${h(x.action)} · ` : "";
     const when = [x.found && lastDay && !sameDay ? `<span>${act}${fullDay(lastDay).replace(/ /g, "\u00a0")}</span>` : "",
       due ? `<span class="wr-dl">${h(due).replace(/\b([A-Z][a-z]{2}) (\d)/g, "$1 $2")}</span>` : x.out && (opt.byState || opt.groupBy === "side") && !/ · floor votes over$/.test(x.label || "") ? '<span class="wr-dl">Out of time this session</span>' : ""].filter(Boolean).join("");
-    const where = `<span class="wr-where bstat">${x.found ? BillFacts.pips(x.stage, uni, over.trim(), x.label, x.st) + `<span class="stg s${x.stage}${over}">${h(x.label)}</span>` : ""}`
+    // The sponsors' party before the status words, "D", "R" or "Both" (x.party: build_data.py's sponsor_class(), as on the
+    // issue pages; none for committee bills; 2026-12-06), its meaning on the dotted word itself (partyTag()).
+    const pty = partyTag(x.party), stg = `<span class="stg s${x.stage}${over}">${h(x.label)}</span>`;
+    const where = `<span class="wr-where bstat">${x.found ? BillFacts.pips(x.stage, uni, over.trim(), x.label, x.st) + (pty ? `<span class="wr-stl">${pty}${stg}</span>` : stg) : ""}`
       + `${when ? `<span class="stw">${when}</span>` : ""}</span>`;
     const back = x.later && x.later[0] > x.session ? `<p class="wr-again">Back in ${h(x.later[2])} as <a href="${h(x.later[3])}#${h(x.later[1])}">${h(numText(x.st, x.later[1]))}</a>${x.laterStar || ""}</p>` : "";
     // A bill the session's data doesn't have: said plainly, with the legislature's own page for the number when it has

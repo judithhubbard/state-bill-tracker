@@ -227,7 +227,12 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   items); "Sponsors" in the panel's party key is an explained word (iterm(), 2026-12-04; the menu's ⓘ is gone). The front page's panel has the same menu (`#pparty`, `PARTY`, `#...&party=R` in the
   address); the map follows it, counted from bills.json (rows carry the class and whether they count in the year's bills
   and laws), so summary.json stays small. Each bill in the panel and on the issue pages carries a small badge before its
-  stage, "D", "R" or "Both" (none for committee bills), in the map's muted party colors (`--ctl-d1`, `--ctl-r1`). Past
+  stage, "D", "R" or "Both" (none for committee bills), in the map's muted party colors (`--ctl-d1`, `--ctl-r1`).
+  **On the watchlist rows too** (2026-12-06, the owner): shared lists, each state's Watchlist tab and Your bills, the same
+  badge beside the status words (watchrows.js's `partyTag()`, `.wr-pty`; the tokens are now in tracker.html and
+  common.css too), from the status rows' 16th field (write_status(); older status files have none) and the state page's
+  ROW_COLS column 35 (`b.pclass`). Its words ("Sponsors' party: every main sponsor is a Democrat", "... sponsors from both
+  parties") are its tip and spoken name, dotted: it sits inside the row's button, so it can't be a tappable term. Past
   sessions with no parties of their own (Virginia's; California's now come from each session's LEGISLATOR table) borrow
   a name's party from the other sessions shown when they all agree (`other_party` in main()). In a build of CA, NE, NY,
   TX, VA and Congress (2026-11-17): transgender 65% D, 28% R, under 1% both, 7% none; abortion 57/28/2/13; firearms

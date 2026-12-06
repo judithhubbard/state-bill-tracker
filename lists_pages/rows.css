@@ -74,6 +74,16 @@
 .wrows .wr-note { font-size: 13.5px; border-left: 3px solid var(--rule); padding-left: 8px; white-space: pre-line; overflow-wrap: anywhere; }
 .wrows .wr-where { grid-column: 3; grid-row: 1 / span 4; margin: 0; }
 .wrows .wr-where .stw > * + *::before { content: " · "; font-weight: 400; color: var(--ink-2); }
+/* The status words with the sponsors' party before them (watchrows.js's partyTag(), 2026-12-06): "D", "R", "Both" in the
+   issue pages' muted party colours, dotted underneath as an explained word; its meaning in its tip. */
+.wrows .wr-stl { display: flex; align-items: flex-start; gap: 6px; min-width: 0; }
+.wrows .wr-stl > .stg { min-width: 0; }
+.wrows .wr-stl > .wr-pty { flex: none; margin-top: 1px; }
+.wrows .wr-pty { display: inline-block; font: 700 11px/1.6 var(--body); padding: 0 5px; border-radius: 4px; white-space: nowrap; cursor: help;
+  text-decoration: underline dotted 1.5px; text-underline-offset: 2px; text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); }
+.wrows .wr-pty.D { background: var(--ctl-d1); color: var(--ctl-d1-ink); }
+.wrows .wr-pty.R { background: var(--ctl-r1); color: var(--ctl-r1-ink); }
+.wrows .wr-pty.B { background: var(--tile-off); color: var(--tile-off-ink); }
 .wrows .wr-todo { color: var(--navy); font-weight: 600; font-size: 13px; white-space: nowrap; }
 .wrows .wr-btn:hover .wr-todo { color: var(--hover); }
 .wrows .wr-dl { font-weight: 600; color: var(--ink); }
