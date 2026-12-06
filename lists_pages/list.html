@@ -165,10 +165,10 @@ function drawRows(rows) {
   drawFoldAll();
 }
 // ---- Sort by (2026-12-06, the owner): Sections (the author's headings, the first choice when the list has them) · State
-// · How far along · Due soon (the watchlist's groups, as before). Kept per list in this browser: abt:listsort {slug: way}.
+// · How far along · Coming up (the watchlist's groups, as before). Kept per list in this browser: abt:listsort {slug: way}.
 const SORT_KEY = "abt:listsort";
 const hasSections = () => Array.isArray(LIST?.sections) && LIST.sections.length > 0;
-const sortWays = () => [...(hasSections() ? [["sections", "Sections"]] : []), ...(LIST.state === "all" ? [["state", "State"]] : []), ["stage", "How far along"], ["due", "Due soon"]];
+const sortWays = () => [...(hasSections() ? [["sections", "Sections"]] : []), ...(LIST.state === "all" ? [["state", "State"]] : []), ["stage", "How far along"], ["due", "Coming up"]];
 function sortWay() {
   let v = "";
   try { v = (JSON.parse(localStorage.getItem(SORT_KEY) || "{}") || {})[LIST.slug] || ""; } catch (e) {}

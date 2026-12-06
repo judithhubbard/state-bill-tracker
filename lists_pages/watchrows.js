@@ -1,6 +1,6 @@
 // The watchlist's rows and groups, in one copy: each state's Watchlist tab (build_data.py puts this file in the page beside
 // watchrules.js) and /your-bills/ (onelist.js; build_site.sh puts it inside the page) draw starred bills with it, so a bill
-// shows in the same group, with the same deadline, in the same order, in both. The groups: Due soon, Before the session
+// shows in the same group, with the same deadline, in the same order, in both. The groups: Coming up, Before the session
 // ends, the state's year-end group (S.passedBothGroup), Later, Out of time this session, Decided or ended; within a
 // group, the soonest deadline first, then the bill furthest along, then the most recent action. Every class name starts
 // with "wr-" (lists_pages/rows.css), since the state's page has its own .num, .where and .todo.
@@ -23,7 +23,7 @@
 //   news.see(x); see below.
 const WatchRows = (() => {
   const ORDER = ["soon", "session", "year", "later", "idle", "done"];
-  const NAMES = { soon: "Due soon", session: "In the legislature", later: "Later", idle: "Out of time this session", done: "Decided or ended" };
+  const NAMES = { soon: "Coming up", session: "In the legislature", later: "Later", idle: "Out of time this session", done: "Decided or ended" };
   // (No general note under a heading: the headings say it. A state's own note on a group, with its dates, still shows.)
   const NOTES = {};
   const h = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -52,7 +52,7 @@ const WatchRows = (() => {
       // (A floor calendar, kind "floor": "Floor vote Mar 2", or "On the Senate calendar Mar 2" for a list of bills that
       // can come up that day, note "listed"; "Likely floor vote Mar 2" for a day guessed from the bill's history, note
       // "likely".)
-      else if (meet && dl.d === meet.when.slice(0, 10)) x.due = meet.kind !== "floor" ? `Committee meets ${day(dl.d)}`
+      else if (meet && dl.d === meet.when.slice(0, 10)) x.due = meet.kind === "meets" ? `Committee meets ${day(dl.d)}` : meet.kind !== "floor" ? `On the committee's agenda ${day(dl.d)}`
         : meet.note === "likely" ? `Likely floor vote ${day(dl.d).replace(" ", "\u00a0")}`
         : meet.note === "listed" ? `On the ${meet.committee.replace(/ floor$/i, "")} calendar ${day(dl.d).replace(" ", "\u00a0")}` : `Floor vote ${day(dl.d).replace(" ", "\u00a0")}`;
       else if (dl.d === c.WR.sessionEnd().date) x.due = c.WR.daysUntil(dl.d) >= 0 ? `Session ends ${day(dl.d)}` : "Session could end any day";
@@ -74,7 +74,7 @@ const WatchRows = (() => {
     if (a.group === "done" && b.group === "done") return String(lst(b) || "").localeCompare(String(lst(a) || "")) || tail();
     return (a.date || "9999").localeCompare(b.date || "9999") || (stg(b) ?? -1) - (stg(a) ?? -1) || String(lst(b) || "").localeCompare(String(lst(a) || "")) || tail();
   }
-  // The groups' order for these bills: Due soon, then the dated groups by their soonest date (with several states, New
+  // The groups' order for these bills: Coming up, then the dated groups by their soonest date (with several states, New
   // York's December 31 can come before New Jersey's session end two years off), then Later, Can't move, Decided.
   function orderOf(list) {
     const first = {};
@@ -414,7 +414,7 @@ const WatchRows = (() => {
   function writeHtml(w) {
     if (!w || !w.n) return "";
     const href = w.to?.length ? `mailto:${w.to.map(encodeURIComponent).join(",")}?subject=${encodeURIComponent(w.subject || "")}&body=${encodeURIComponent(w.text)}` : "";
-    return `<div class="wr-write"><button type="button" class="linkish wr-wbtn" data-wwrite aria-expanded="false">Write to ${h(w.whom)} about the ${w.n} ${h(w.place)} bill${w.n === 1 ? "" : "s"} you support or oppose ›</button>`
+    return `<div class="wr-write"><button type="button" class="linkish wr-wbtn" data-wwrite aria-expanded="false">Write to ${h(w.whom)} about the ${w.n === 1 ? "" : `${w.n} `}${h(w.place)} bill${w.n === 1 ? "" : "s"} you support or oppose ›</button>`
       + `<div class="wr-wbox" hidden><p class="wr-wto">To ${h((w.who || []).join(", "))}</p><textarea class="draft" rows="9" readonly aria-label="The message">${h(w.text)}</textarea>`
       + `<p class="wr-wgo">${href ? `<a class="btn small" href="${h(href)}">Email them</a>` : ""}<button type="button" class="btn small quiet" data-wcopy>Copy</button></p></div></div>`;
   }

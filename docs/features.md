@@ -778,7 +778,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   **In the Watchlist and /your-bills/ (2026-11-30, the owner):** a bill now part of an omnibus bill (tracker.html's
   `followOf()`, which viaOf() uses; build_data.py's `follow_targets()`, the same rule, writes that bill's number as the
   status row's last column, `into`) is grouped and sorted as that bill (watchrows.js's `place()` on it, `sortIn()` by its
-  stage and day; onelist.js reads that bill's own status row), so it follows it: "In the legislature" or "Due soon" while
+  stage and day; onelist.js reads that bill's own status row), so it follows it: "In the legislature" or "Coming up" while
   it moves, "Out of time" if it stops, "Decided or ended" once it's a law (the bill then has partOf: a bill whose contents
   became law inside a larger bill is decided in every state, place()'s `law`, the status flag "l"). Its row says "Now part of
   SF1740", then "SF1740: Passed the House · <that bill's day>" (`via`: {num, label, stage, last}).
@@ -1138,7 +1138,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   so every count and older reader is unchanged. A save from a page that doesn't send `sections` keeps the headings still
   before a bill on the list; a bill taken off moves its heading to the next bill (named.js's `unhead()`). The editor shows
   headings among the bills (rename, "Remove heading", "+ Heading" above a bill; ↑/↓ past a heading moves a bill into the
-  next section). (3) **Sort by** on /list/: Sections (first when the list has any) · State · How far along · Due soon (the
+  next section). (3) **Sort by** on /list/: Sections (first when the list has any) · State · How far along · Coming up (the
   watchlist's groups, the only way before; the first choice for a list without sections), kept per list in
   `abt:listsort` ({slug: way}, the last 200). **The order inside every group (the owner, after the mock):** bills still
   moving first, the furthest along at the top (on the governor's or President's desk, passed both houses, passed one
