@@ -158,6 +158,10 @@ def work_out(path, need, texts, tops, eff_of, about_of, rules, only=None, prune=
     if out.get("complete") != complete:
         out["complete"] = complete
         changed += 1
+    # (How many of the bills with a later version are read: test/data_check.py's LOOK line.)
+    if not only and out.get("read") != [done, len(need)]:
+        out["read"] = [done, len(need)]
+        changed += 1
     if changed:
         save_gz(path, out)
     src = {}
@@ -201,7 +205,11 @@ def amending(kind, what, amends):
 
 
 CLAUSE = re.compile(r"^(?:… )?.{0,400}?\b(?:(?:is|are)(?: each| hereby)? amended(?: and supplemented)?(?: by [^:]{0,200}?)? to read(?: as follows)?|"
-                    r"to read as follows):\s*")
+                    r"to read as follows|"
+                    # (Illinois: "The Board of Higher Education Act is amended by changing Section 7 and by adding Section
+                    # 9.45 as follows: (110 ILCS 205/7) (from Ch. 144, par. 187)")
+                    r"is (?:hereby )?amended by (?:changing|adding|repealing) [^:]{0,200}? as follows):\s*"
+                    r"(?:\(\d+ ILCS [^)]{1,40}\)\s*)?(?:\(from Ch\.[^)]{1,60}\)\s*)?")
 
 
 def trim(x):

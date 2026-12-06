@@ -146,6 +146,42 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   2026: HB 1101 asks the House Appropriations-Higher Education chair (Rep. La Shawn Ford), HB 1541 (no House
   appropriations committee) the Speaker, SB 64 (waiting in Senate Appropriations- Health and Human Services) its chair,
   Sen. Omar Aquino, once, under "To pass it" (before: no chair row at all).
+- **What changed since it was introduced (2026-12-05; notes/version-diffs.md section 7; states/il/version_diff.py,
+  version_diffs.py, the shared states/version_common.py):** the repository keeps each bill's texts in
+  /Legislation/<GA>/<HB|SB>/: as introduced (10400HB1697.htm), engrossed ("eng", as the first house passed it), enrolled
+  ("enr", as both houses passed it) and every amendment ("ham001" House Amendment No. 1, "sam002" Senate No. 2; the number
+  is the one in "House Committee Amendment No. 1"), Word-made pages with one row per printed line, new law underlined and
+  deleted law struck (no marks against the version before, so the versions are compared word by word, as Texas's). The 2025-26
+  folders on 2026-12-05: HB 5,847 introduced, 792 engrossed, 484 enrolled, 1,263 House and 412 Senate amendments (SB
+  similar). Which amendments were adopted, and when, comes from the status files ("House Committee Amendment No. 1
+  Adopted ..."; their synopses are in the synopsis block), so only what's needed is read: for a bill with an adopted
+  amendment, the introduced text; the engrossed text if the first house amended it, the enrolled one if the second did;
+  and before a bill passes (or before both houses agree), the last adopted amendment when it "replaces everything after the
+  enacting clause" (its quoted text is the whole bill; codes "HC1", "SF2"). An amendment of instructions ("on page 3, line
+  7, by replacing ...") isn't a text: a bill whose only later version would be one has no record yet. Each step is led by the
+  Legislative Reference Bureau's synopses of the amendments it took in (from the last one that replaced everything; their
+  stock opening "Replaces everything after the enacting clause. Reinserts the provisions of the introduced bill with the
+  following changes." left out), labelled "From the Legislative Reference Bureau's synopsis of House Committee Amendment
+  No. 1."; the effective date's line stays ("Now takes effect on January 1, 2026, with exceptions (was: on the usual date,
+  most often the January 1 after it passes)": a bill with no date takes effect on the Effective Date of Laws Act's, 5 ILCS
+  75/1). Sections are named by their opening ("section 6.11 of the State Employees Group Insurance Act of 1971", "adds
+  section 5.1030 to the State Finance Act", a new Act's sections by their heading), law sections inside by their "Sec."
+  heading. Read on GitHub only, by fetch.py, at robots.txt's 10 seconds a request like everything else, at most
+  `VD_MINUTES` (40) a run, laws first; what's left keeps the next runs asking (fetch.py's LEFT, so data/il/done_at waits).
+  The folder listings (two requests, about 1 MB each) are read on a first copy and again when a status file calls for a
+  version they don't list (at most every 20 hours). Planned from the status files of 2026-10-30 and the listings of
+  2026-12-05: 980 bills with an adopted amendment and a later text (I+E 599, I+E+F 184, I+amendment 96, I+F 76,
+  I+E+amendment 25), 2,169 files, 307 MB; 12 bills over 3 MB (the budget and its implementation bills: HB 111, HB 1075,
+  HB 2949 ...) aren't compared (`MAX_BYTES`). First copy: about 6 hours of requests, so about 10 runs (about a day) at 40
+  minutes a run; Illinois sits in the slow lane meanwhile. The 2023-24 session isn't read (FIRST = 2025, as Texas): it
+  leaves the site's fold in January 2027, when 2025-26 becomes the session before. Kept in the Actions cache:
+  data/il/104/version_texts.json.gz, version_listing.json, data/il/version_diffs_2025.json.gz (state_hash.py leaves the
+  texts and listings out of the build's key: the build reads only the records). The profile names the versions ("As the
+  House passed it", "As both houses passed it", "Senate Floor Amendment 2"; `vdNames()`) and links each to its file
+  (`versionUrl()`). Read here on 8 bills (14 files fetched by hand, 10 seconds apart): HB 1697 (a 9-1-1 CPR bill rewritten in
+  the Senate into the Prescription Drug Affordability Act: "Largely rewritten in the Senate, May 31, 2025"), HB 1611 (a
+  committee amendment that replaced everything: adds the act's name, changes two definitions), HB 4242, HB 3663, HB 3300.
+  differ_level.py now reads Illinois's records too (how different the two houses' versions are).
 
 
 ## Speaking up at a hearing (2026-12-03)

@@ -42,7 +42,9 @@ def _all(state):
                 # The "last checked" mark changes every download; the date below covers it (the page's "updated" may
                 # lag a quiet day's last check by a few hours, but never by a day). Nor do the download's notes of each
                 # file's last read (file_times.json, Connecticut's), which no build reads.
-                if n not in ("last_checked", "file_times.json"):
+                # (Nor the saved version texts and folder listings behind "What changed", states/<st>/version_diffs.py:
+                # the build reads only the records, version_diffs_<session>.json.gz.)
+                if n not in ("last_checked", "file_times.json", "version_texts.json.gz", "version_listing.json"):
                     yield os.path.join(d, n), False
         # A state's LegiScan fallback kept in the LegiScan job's folder (Alabama's data/legiscan/al/, read only while its
         # switch is on: states/al/legiscan_source.py; absent otherwise).

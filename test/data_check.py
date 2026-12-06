@@ -189,6 +189,53 @@ def check_fiscal(state, loaded):
             say(state, "FAIL", f"{last}: fiscal notes: none linked, though earlier sessions had them (a reader stopped finding them?)")
 
 
+def check_version_diffs(state, loaded):
+    """"What changed since it was introduced" for the states compared word by word with states/version_common.py (Texas,
+    Washington, New Jersey and Illinois, 2026-12-03 to 12-05; notes/version-diffs.md section 7): LOOK, each session's
+    "version diffs: N bills with records, M of K amended bills read" (K: bills with a later version to compare; the first
+    copy is read over several runs); FAIL when a record names no bill of its session, a step has no day or no line, the
+    steps' days go backwards, or the legislature's account of an amendment has no label saying whose it is."""
+    path = os.path.join(HERE, "states", state, "version_diffs.py")
+    if not os.path.exists(path) or "version_common" not in open(path).read():
+        return
+    VD = importlib.import_module(f"states.{state}.version_diffs")
+    from states import version_common as VC
+    for s, recs in sorted(loaded.items()):
+        p = VD.diffs_path(s)
+        if not os.path.exists(p):
+            continue
+        saved = VC.load_gz(p, {})
+        bills = saved.get("bills") or {}
+        done, need = saved.get("read") or [len(saved.get("of") or {}), "?"]
+        src = collections.Counter(r["all"].get("src", "?") for r in bills.values())
+        say(state, "LOOK", f"{s}: version diffs: {len(bills)} bills with records, {done} of {need} amended bills read"
+                           + ("" if saved.get("complete") else " (still reading)")
+                           + (f"; top list from: {', '.join(f'{k} {v}' for k, v in sorted(src.items()))}" if src else ""))
+        nums = {n for r in recs for n in r["nums"]}
+        stray = sorted(b for b in bills if b not in nums)
+        if stray:
+            say(state, "FAIL", f"{s}: version diffs: {len(stray)} records name no bill of the session, e.g. {stray[:4]}")
+        bad, back, unlabeled = [], [], []
+        for b, r in bills.items():
+            steps = r.get("steps") or []
+            if not steps or any(not re.fullmatch(r"\d{4}-\d{2}-\d{2}", (x.get("d") or "")[:10]) or not x.get("l")
+                                or not (x.get("s") or x.get("memo")) for x in steps):
+                bad.append(b)
+            days = [(x.get("d") or "")[:10] for x in steps]
+            if days != sorted(days) or (r["all"].get("f") and days and days[0] < r["all"]["f"][:10]):
+                back.append(b)
+            if any(x.get("memo") and not x.get("mf") for x in steps):
+                unlabeled.append(b)
+        if bad:
+            say(state, "FAIL", f"{s}: version diffs: {len(bad)} records with a step lacking a day or a line, e.g. {bad[:4]}")
+        if back:
+            say(state, "FAIL", f"{s}: version diffs: {len(back)} records whose versions' days go backwards (a day read from "
+                               f"the wrong action?), e.g. {back[:4]}")
+        if unlabeled:
+            say(state, "FAIL", f"{s}: version diffs: {len(unlabeled)} records with an account of an amendment that doesn't "
+                               f"say whose it is, e.g. {unlabeled[:4]}")
+
+
 def check(state):
     P = importlib.import_module(f"states.{state}.profile")
     C = importlib.import_module(f"states.{state}.convert")
@@ -239,6 +286,7 @@ def check(state):
         for level, msg in importlib.import_module(f"states.{state}.law_refs").checks(loaded[s]):
             say(state, level, f"{s}: {msg}")
     check_fiscal(state, loaded)
+    check_version_diffs(state, loaded)
     # A download that reads only what changed (the District's LIMS, states/dc/fetch_lims.py, 2026-12-03: a record's details
     # are read again only when its list entry changes) can fall behind with no error: a converter's freshness() names what's
     # behind (docs/data-traps.md).
