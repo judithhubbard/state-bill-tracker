@@ -46,14 +46,18 @@ SITE = "https://le.utah.gov"
 DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "ut"))
 AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
 PAUSE = 10  # le.utah.gov's robots.txt: Crawl-delay 10
+# The first session read: 2025 and 2026 to check against the vote pages saved before, then 2027 on. (2023 and 2024 have
+# the vote pages, and their Journals print lists another way; not read.)
+FIRST = 2025
 KEEP = ("HB", "SB", "HJR", "SJR")  # the bills the site keeps (and constitutional amendments, which are joint resolutions)
 MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
 
 _last = [0.0]
 # The reader's version: a Journal read by an older one is read again (2: 2025's names without initials, the first day's
 # certification of membership, a tally printed out of place; 3: list blocks paired with tallies, "Hayes, S.", "D." alone,
-# 2025's "Day 35  February 25, 2025  1551" headers).
-PARSER = 3
+# 2025's "Day 35  February 25, 2025  1551" headers; 4: the date from the opening checked against the headers' weekday).
+PARSER = 4
+MEMBERS = 2  # members()'s version: a first day's Journal read by an older one is read again (2: the Senate's names)
 
 
 def get(url, etag="", modified=""):
@@ -125,14 +129,40 @@ def bill_key(m):
 
 
 def text_of(pdf):
-    """The Journal's text (pdftotext -layout), its page headers taken out and its hyphens made plain."""
+    """(text, day): the Journal's text (pdftotext -layout), its page headers taken out and its hyphens made plain, and its
+    date (headers and openings can be wrong: the House's of 2026-01-21 has headers saying "February 21, 2026", the
+    Senate's of 2025-02-03 opens with 2024)."""
     out = subprocess.run(["pdftotext", "-layout", pdf, "-"], capture_output=True, timeout=300)
-    t = out.stdout.decode("utf-8", "replace").replace("−", "-").replace("\f", "\n")
-    return HEADER.sub("", t)
+    raw = out.stdout.decode("utf-8", "replace").replace("−", "-").replace("\f", "\n")
+    dates, days = {}, {}
+    for m in HEADER.finditer(raw):
+        d = re.search(rf"(?:(\w+day), )?\b({MONTHS}) (\d{{1,2}}), (\d{{4}})", m.group(0))
+        if d:
+            key = f"{d.group(4)}-{MONTHS.split('|').index(d.group(2)) + 1:02d}-{int(d.group(3)):02d}"
+            dates[key] = dates.get(key, 0) + 1
+            if d.group(1):
+                days[d.group(1)] = days.get(d.group(1), 0) + 1
+    t = HEADER.sub("", raw)
+    opening = journal_date(t)
+    weekday = max(days, key=days.get) if days else ""
+
+    def named(day):  # the weekday a date falls on
+        try:
+            return date.fromisoformat(day).strftime("%A")
+        except ValueError:
+            return ""
+
+    # The opening's date when it falls on the headers' weekday (or, with none printed, a header has it); else the
+    # commonest header date on that weekday; else the commonest.
+    if opening and (named(opening) == weekday if weekday else (opening in dates or not dates)):
+        return t, opening
+    fits = {d: n for d, n in dates.items() if not weekday or named(d) == weekday}
+    pool = fits or dates
+    return t, max(pool, key=pool.get) if pool else opening
 
 
 def journal_date(t):
-    """The day's date, from the opening ("February 26, 2026" under "THIRTY-SEVENTH DAY", or the Senate's first header)."""
+    """The day's date from the opening ("February 26, 2026" under "THIRTY-SEVENTH DAY"), when no page header gives it."""
     m = re.search(rf"\b({MONTHS}) (\d{{1,2}}), (\d{{4}})", t[:3000])
     if not m:
         return ""
@@ -229,10 +259,18 @@ def parse(t):
         y, n, a = map(int, own.groups())
         roll = {"bill": bill_key(bill) if bill else "", "as": bill.group(0) if bill else "", "motion": motion,
                 "tally": [y, n, a], **lists}
-        roll["ok"] = [len(lists["yeas"]), len(lists["nays"]), len(lists["absent"])] == [y, n, a]
+        roll["ok"] = sound(roll)
         rolls.append(roll)
         prev_end = end
     return rolls
+
+
+def sound(r):
+    """Whether a roll call's names add up to its tally and no one is in two lists (the Journal's slips: Kwan both yea and
+    nay and Harper missing, 3rd Sub. H.B. 412, Senate, 2025-03-07)."""
+    lists = [r.get(k) or [] for k in ("yeas", "nays", "absent")]
+    names = [n for x in lists for n in x]
+    return [len(x) for x in lists] == list(r.get("tally") or []) and len(set(names)) == len(names)
 
 
 UNITS = ["", "FIRST", "SECOND", "THIRD", "FOURTH", "FIFTH", "SIXTH", "SEVENTH", "EIGHTH", "NINTH"]
@@ -254,17 +292,32 @@ def ordinal(word):
 
 
 def members(t):
-    """The first day's certification of membership ("SIXTH DISTRICT: Counties of Box Elder, Weber   Matthew H. Gwynn"):
-    {"6": "Matthew H. Gwynn"}; for a line with no wide gap ("County of Salt Lake Jennifer Dailey-Provost"), its last three
-    words. Every member elected, including those who leave before the vote pages' lists were read."""
+    """The first day's certification of membership: {"6": "Matthew H. Gwynn"}. The House prints the name at the end of
+    the district's line ("SIXTH DISTRICT: Counties of Box Elder, Weber   Matthew H. Gwynn"; with no wide gap, "County of
+    Salt Lake Jennifer Dailey-Provost", its last three words); the Senate on its own line after the counties ("TWENTY-SIXTH
+    DISTRICT: Counties of Carbon, ...", "Kane, San Juan, ...", "David P. Hinkins"). Every member elected or appointed,
+    including those who leave before the vote pages' lists were read."""
     out = {}
-    for m in re.finditer(r"^\s*([A-Z]+(?:-[A-Z]+)?) DISTRICT:(.*)$", t, re.M):
-        n = ordinal(m.group(1))
-        rest = m.group(2).strip()
-        if not n or not rest:
+    lines = t.split("\n")
+    for i, line in enumerate(lines):
+        m = re.match(r"^\s*([A-Z]+(?:-[A-Z]+)?) DISTRICT:(.*)$", line)
+        n = ordinal(m.group(1)) if m else None
+        if not n:
             continue
+        rest = m.group(2).strip()
         cols = re.split(r"\s{2,}", rest)
-        out[str(n)] = cols[-1] if len(cols) > 1 else " ".join(rest.split()[-3:])
+        if len(cols) > 1:
+            out[str(n)] = cols[-1]
+            continue
+        after = []
+        for nxt in lines[i + 1:i + 5]:
+            if not nxt.strip() or re.match(r"^\s*[A-Z-]+ DISTRICT:|^\s*I Further", nxt):
+                break
+            after.append(nxt.strip())
+        if after and "," not in after[-1]:
+            out[str(n)] = after[-1]
+        elif rest:
+            out[str(n)] = " ".join(rest.split()[-3:])
     return out
 
 
@@ -309,7 +362,8 @@ def download(years, minutes):
             break
         names = listing(year, j, today)
         # (A Journal read by an older parse() is read again once, in full: PARSER.)
-        again = [n for n in names if n in files and files[n].get("v") != PARSER]
+        again = [n for n in names if n in files and (files[n].get("v") != PARSER
+                                                     or n.endswith("0001") and files[n].get("mv") != MEMBERS)]
         todo = [n for n in names if n not in files] + again + \
                sorted((n for n in names if n in files and n not in again and stale(files[n], files[n].get("date"), today)),
                       key=lambda n: files[n].get("checked", ""))
@@ -329,10 +383,10 @@ def download(years, minutes):
             with tempfile.NamedTemporaryFile(suffix=".pdf") as f:
                 f.write(body)
                 f.flush()
-                t = text_of(f.name)
+                t, day = text_of(f.name)
             files[name] = {"etag": hdr.get("ETag") or hdr.get("Etag") or "", "modified": hdr.get("Last-Modified") or "",
-                           "checked": now, "date": journal_date(t), "rolls": parse(t), "v": PARSER,
-                           **({"members": members(t)} if name.endswith("0001") else {}),
+                           "checked": now, "date": day, "rolls": parse(t), "v": PARSER,
+                           **({"members": members(t), "mv": MEMBERS} if name.endswith("0001") else {}),
                            **({"changed": now} if name in files else {})}
             got += 1
             if got % 10 == 0:
@@ -388,9 +442,9 @@ def roster(year, _prev=False):
             add(sid[0], journal_name(last, given), sid[2:])
     out = {h: {n: next(iter(d)) for n, d in names.items() if len(d) == 1} for h, names in seen.items()}
     if not _prev:
-        # A name not found this year: the seat it had the year before or after (a member serving on; districts last a
-        # decade).
-        for other in (year - 1, year + 1):
+        # A name not found this year: the seat it had in the nearest year that has it (a member serving on, as a senator
+        # elected in 2022 is certified only in 2023's Journal; districts last a decade).
+        for other in sorted((y for y in range(year - 4, year + 2) if y != year), key=lambda y: (abs(y - year), y)):
             if os.path.isdir(os.path.join(DATA, str(other))):
                 for h, names in roster(other, True).items():
                     for n, d in names.items():
@@ -517,13 +571,13 @@ def build(year):
         if differs:  # the Journal's tally isn't the API's (nor the vote pages'): its names aren't used
             differ.append(key)
             continue
-        if not r.get("ok"):  # the Journal's names don't add up to its own tally (its slips: test/data_check.py's LOOK)
+        if not sound(r):  # the Journal's names don't add up to its own tally (its slips: test/data_check.py's LOOK)
             short.append(key)
             continue
         h = key[0]
         seats = {names.get(h, {}).get(nm) for k in ("yeas", "nays", "absent") for nm in r.get(k) or []}
         v = {"src": "journal", "file": fname, "head": [r.get("as", ""), r.get("motion", ""), j["files"][fname].get("date", "")],
-             "ok": bool(r.get("ok")), **({"tallyDiffers": True} if differs else {})}
+             "ok": True, **({"tallyDiffers": True} if differs else {})}
         for k in ("yeas", "nays", "absent"):
             v[k] = []
             for nm in r.get(k) or []:
@@ -594,18 +648,20 @@ def checks(year):
     recorded floor votes name members."""
     out = []
     j = load(os.path.join(DATA, str(year), "journal.json"), {})
-    if not j.get("files"):
+    if year < FIRST or not j.get("files"):
         return out
     jv = load(os.path.join(DATA, str(year), "journalvotes.json"), {})
-    unseated = sorted({f"{k[0]} {n}" for k, v in jv.items() for x in ("yeas", "nays", "absent") for n, d in v.get(x) or []
-                       if not d})
+    pages = load(os.path.join(DATA, str(year), "votes.json"), {})
+    # (Only where the Journal's names are used: a saved vote page wins.)
+    unseated = sorted({f"{k[0]} {n}" for k, v in jv.items() if k not in pages for x in ("yeas", "nays", "absent")
+                       for n, d in v.get(x) or [] if not d})
     if unseated:
         out.append(("FAIL", f"{year}: {len(unseated)} names in the Journals with no seat (journalroster.json?), e.g. {unseated[:4]}"))
     found, unmatched = match(year)
     rolls = {k: j["files"][f]["rolls"][i] for k, (f, i, _) in found.items()}
     kept = {k: r for k, r in rolls.items() if r["bill"].startswith(KEEP) and not re.match(r"[HS]CR", r["bill"])}
     differ = sorted(k for k in kept if found[k][2])
-    short = sorted(f"{k} {r['as']} ({found[k][0]})" for k, r in kept.items() if not found[k][2] and not r.get("ok"))
+    short = sorted(f"{k} {r['as']} ({found[k][0]})" for k, r in kept.items() if not found[k][2] and not sound(r))
     if short:
         kind = "FAIL" if len(short) > 0.03 * max(1, len(kept)) else "LOOK"
         out.append((kind, f"{year}: {len(short)} of {len(kept)} Journal roll calls on kept bills whose names don't add up "
@@ -640,7 +696,7 @@ def main():
     if "--years" in args:
         years = [int(y) for y in args[args.index("--years") + 1].split(",")]
     else:  # the shared window's sessions, the newest first (and next year's from November, once its folder exists)
-        years = sorted(set(W.years(ahead=1 if date.today().month >= 11 else 0)), reverse=True)
+        years = sorted({y for y in W.years(ahead=1 if date.today().month >= 11 else 0) if y >= FIRST}, reverse=True)
     for y in years:
         keep_roster(y)
     if "--offline" not in args:
