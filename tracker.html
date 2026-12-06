@@ -4944,7 +4944,14 @@ function rewriteNote(b) {
 }
 // A joined pair (twins, same-as, companions) whose copies each passed only their own house (b.stalledPair: the owner,
 // 2026-12-05, counted as passed one house): its history lists both passages, so the line under the road says why.
-const stalledNote = (b) => (b.stalledPair && b.stage < 3 ? `<p class="rwnote">Each house passed its own copy; neither passed the other house.</p>` : "");
+// "Its Senate copy, SB 5012, passed the Senate but not the House. Neither copy passed both houses." (the owner, 2026-12-06:
+// "Each house passed its own copy" read as contradicting the road, which shows only this copy.)
+function stalledNote(b) {
+  if (!(b.stalledPair && b.stage < 3)) return "";
+  const own = b.vers[0]?.p[0], o = b.vers.find((v) => v.p[0] !== own), oh = o && HOUSE[o.p[0]];
+  if (!oh || !HOUSE[own]) return "";
+  return `<p class="rwnote">Its ${esc(oh)} copy, ${esc(o.p)}, passed the ${esc(oh)} but not the ${esc(HOUSE[own])}. Neither copy passed both houses.</p>`;
+}
 // Taken out of house h's committee by a petition, with no committee report that house ("Senate Committee on X discharged,
 // by petition, pursuant to 5 U.S.C. 802(c).": Congress's Congressional Review Act resolutions).
 function dischargedByPetition(b, h) {
