@@ -1349,10 +1349,12 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   "law1" ... in data-parts (`law_pieces()`, LAW_GZ 40 KB, by the number's hash: `lawsPiece()`), fetched when the fold
   opens (`lawsFill()`, `lawsBody()`), and the laws' names in the stats part (`DATA.lawNames`). 2025-26: 12,451 of 13,845
   records have a section; the text in place was left out (about 9 MB a session, stale weekly).
-- **Generated sentences in plain words (2026-12-06, the owner's approval of a wording review):** shares in sentences are
-  "about 8 in 10" (`shareOf()`: aboutIn() from a tenth up, "about 6 in 100" below, "nearly all" from 95%); percentages stay
-  in charts and tables. A committee's pass rate is said one way, `commOdds()`: "About 1 in 5 bills get out of this
-  committee." (the panel, both-houses committees, How's committee cards). The governor's deadline is said one way,
+- **Generated sentences in plain words (2026-12-06, the owner's approval of a wording review):** odds stay percentages
+  (the owner: "keep the percentages"), in plainer sentences: "83% of bills that pass both houses become law", "In past
+  years, 62% of bills still waiting for the governor on December 5 became law"; bills about one place, person or group at
+  95% or more: "Nearly every bill like this one ... becomes law once both houses pass it." A committee's pass rate is said
+  one way, `commOdds()`: "23% of bills get out of this committee." (the panel, both-houses committees, How's committee
+  cards). The governor's deadline is said one way,
   `dueWords()`: "Deadline: about Dec 16" (row, panel head, Next line, Your side, Watchlist; no "(est.)", no year when it's
   this year's). Each profile's `passedBothNext()` is one short sentence ("it goes to the governor, who has 6 days to sign
   or veto it.") with the legal detail as a TERM tip (`term`, `tip`). History: a tally that names every seat says "every

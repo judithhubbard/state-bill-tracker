@@ -166,11 +166,11 @@ for (const re of allLaws) if (re.test(page)) fails.push(`tracker.html labels eve
   const OLD = [
     [/all others voted yes|all members present voted yes/, `a tally's "all others voted yes" ("8–3, every member voted"; a unanimous committee vote is just "13–0")`],
     [/Sundays excepted/, `"Sundays excepted" ("not counting Sundays")`],
-    [/make it out of (?:this committee|\$\{)/, `"N% of bills make it out of this committee" (commOdds(): "About 1 in 5 bills get out of this committee.")`],
+    [/make it out of (?:this committee|\$\{)/, `"N% of bills make it out of this committee" (commOdds(): "23% of bills get out of this committee.")`],
     [/Approves about \$\{/, `How's committee cards' "Approves about 21%" (commOdds())`],
     [/step came between sessions; it doesn't move the bill/, `interimNote()'s "Its Jul 29 step came between sessions" ("The Legislature wasn't meeting on July 29, so ...")`],
     [/\(est\.\)|decision due \$\{fmtDate|by about \$\{fmtDate\(b\.due|\} by \$\{day\(dl\.d\)\}/, `a governor's deadline worded other than "Deadline: about Dec 16" (dueWords())`],
-    [/% of (?:past |\$\{like\})|Of past \$\{like\}/, `stepOdds()'s bare percentages ("About 8 in 10 bills that pass both houses become law": shareOf())`],
+    [/Of past \$\{like\}|% of past \$\{what\}/, `stepOdds()'s "Of past bills still waiting ..., 62% became law" ("In past years, 62% of bills still waiting ... became law")`],
     [/\} signed`|\} signed<\/text>/, `the odds chart's "85% signed" for every law ("became law")`],
     [/Laws signed in Oct/, `Timing's "Laws signed in Oct.–Dec." for every law ("Became law in October to December")`],
     [/More co-sponsors, better odds|of the time; Democrats' alone/, `the co-sponsor and party takeaways' old wording`],

@@ -3758,15 +3758,9 @@ function aboutIn(k, n) {
   const [a, d] = fr.reduce((x, y) => (Math.abs(y[0] / y[1] - r) < Math.abs(x[0] / x[1] - r) ? y : x));
   return `${Math.abs(a / d - r) < 0.02 ? "" : "about "}${a} in ${d}`;
 }
-// A share as people say it, for sentences (2026-12-06, the owner's wording review): "nearly all", "about 8 in 10" (aboutIn),
-// "about 6 in 100", "fewer than 1 in 100". Percentages stay in charts and tables.
-function shareOf(k, n) {
-  const r = n ? k / n : 0;
-  return r >= 0.95 ? "nearly all" : r >= 0.095 ? aboutIn(k, n) : r >= 0.005 ? `about ${Math.round(100 * r)} in 100` : "fewer than 1 in 100";
-}
-const upper1 = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-// A committee's pass rate, worded one way everywhere (2026-12-06): "About 1 in 5 bills get out of this committee."
-const commOdds = (k, n, which = "") => `${upper1(shareOf(k, n))} bills${which} get out of this committee.`;
+// A committee's pass rate, worded one way everywhere (2026-12-06, the owner: plain sentences, percentages kept): "23% of
+// bills get out of this committee."
+const commOdds = (k, n, which = "") => `${pctOf(k, n)}% of bills${which} get out of this committee.`;
 // "mid-May" for a day.
 const monthPart = (d) => `${+d.slice(8, 10) <= 10 ? "early " : +d.slice(8, 10) <= 20 ? "mid-" : "late "}${new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, 1).toLocaleDateString("en-US", { month: "long" })}`;
 const addDays = (d, n) => { const x = new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10) + n); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`; };
@@ -4522,7 +4516,7 @@ function omniComm(v) {
   // (When the committee puts its bills together, for stepOdds()'s line with omniStuck()'s sentence, 2026-12-03.)
   const when = months.length ? `${STATE.omnibusWho || "The chair"} chooses what goes in, in ${andList(months)}.` : "";
   if (sh && sh[1] >= 20 && sh[3] >= 3) {
-    line = `In ${span(sh[0])} this committee approved ${shareOf(sh[2], sh[1])} of its bills, and another ${shareOf(sh[3], sh[1]).replace(/^about /, "")} became law inside ${omni ? "its omnibus bill" : "a larger bill from the committee"}.` + (when ? ` ${when}` : "");
+    line = `In ${span(sh[0])} this committee approved ${pctOf(sh[2], sh[1])}% of its bills, and another ${pctOf(sh[3], sh[1])}% became law inside ${omni ? "its omnibus bill" : "a larger bill from the committee"}.` + (when ? ` ${when}` : "");
   }
   const it = now ? now.nums[0] : omni ? "the committee's omnibus bill" : "";
   return { h, line, when, now, ask: `include it in ${it || "a larger bill from the committee"}`, askNo: `out of ${it || "the committee's other bills"}` };
@@ -5100,18 +5094,18 @@ function stepOdds(b, now) {
     if (x && x[0] >= 30) {
       const [mm, dd] = w.date.split("-").map(Number);
       const day = new Date(2000, mm - 1, dd).toLocaleDateString("en-US", { month: "long", day: "numeric" });
-      return `In past years, ${shareOf(x[1], x[0])} ${like} still waiting for ${EXEC.the} on ${day} became law.`;
+      return `In past years, ${pctOf(x[1], x[0])}% of ${like} still waiting for ${EXEC.the} on ${day} became law.`;
     }
     const both = DATA.insights?.odds?.[`all|${kind}`]?.both;
     if (!both || both[0] < 40) return "";
     if (kind === "n" && both[1] / both[0] >= 0.95) return `Nearly every bill like this one (about one place, person or group) becomes law once ${UNI ? `the ${HOUSE[LOW]} passes` : "both houses pass"} it.`;
-    return `${upper1(shareOf(both[1], both[0]))} ${like} that pass ${UNI ? `the ${HOUSE[LOW]}` : "both houses"} become law.`;
+    return `${pctOf(both[1], both[0])}% of ${like} that pass ${UNI ? `the ${HOUSE[LOW]}` : "both houses"} become law.`;
   }
   if (!S) return "";
   const h = now.h, other = UNI ? "" : h === "S" ? LOW : "S";
   if (now.step === "floor") {
     const f = S.floor?.[h];
-    return f && f[0] >= 40 ? `${upper1(shareOf(f[1], f[0]))} bills that reach the ${UNI ? "floor" : `${HOUSE[h]} floor`} pass it.` : "";
+    return f && f[0] >= 40 ? `${pctOf(f[1], f[0])}% of bills that reach the ${UNI ? "floor" : `${HOUSE[h]} floor`} pass it.` : "";
   }
   // (Where the committee's omnibus bill takes in bills: approved on their own, and inside it: omniComm().)
   // (Or, where bills that stop in this committee often became law inside a larger bill last session, the plain odds and
@@ -5126,7 +5120,7 @@ function stepOdds(b, now) {
   if (!one && om?.line) return om.line;
   if (one) return `${commOdds(...one, passedOther)}${st ?` ${st.rest}${om?.when ? ` ${om.when}` : ""}` : ""}`;
   const house = pick(all, 40);
-  return house ? `${upper1(shareOf(...house))} bills${passedOther} get out of ${UNI ? "" : `${HOUSE[h]} `}committees.` : "";
+  return house ? `${pctOf(...house)}% of bills${passedOther} get out of ${UNI ? "" : `${HOUSE[h]} `}committees.` : "";
 }
 // The people who decide the next step, a line each: "Ask the chair, Sen. Patrick Diegnan (a co-sponsor), to put it on the
 // committee agenda. [Copy email]". The governor's ask (gov) first when it's theirs. Returns the lines and everyone else.
@@ -6880,7 +6874,7 @@ function renderStats() {
   const inOf = (p) => inS.reduce((a, s) => { const c = (ib[s] || {})[p] || [0, 0]; return [a[0] + c[0], a[1] + c[1]]; }, [0, 0]);
   const inYears = andList(inS.map((s) => (CYCLE() ? cycleSpan(s) : span(s))));
   const [inN, inIn] = inOf("intro"), inPer100 = inChart && inN ? Math.round((inIn / inN) * 100) : 0;
-  const inHead = inPer100 < 1 ? "" : inAllYears ? `, and another ${inPer100} in 100 became law inside a larger bill.` : `. In ${inYears}, another ${inPer100} in 100 became law inside a larger bill.`;
+  const inHead = inPer100 < 1 ? "" : inAllYears ? `, and another ${inPer100}% became law inside a larger bill.` : `. In ${inYears}, another ${inPer100}% became law inside a larger bill.`;
   // ("go back only to 2023" when the sessions with them are the latest ones; else which they are: Michigan's 2015–16,
   // 2017–18 and 2023–24.)
   const inTail = inS.every((s) => past_.indexOf(s) >= past_.length - inS.length);
@@ -6897,7 +6891,7 @@ function renderStats() {
   // ("N% of laws had been introduced in an earlier session first" stood alone under the chart; Repeat tries' "Sessions
   // it took laws to pass" says it: dropped 2026-11-28, the clutter audit.)
   $("statOdds").innerHTML = `<h2>Odds of becoming law${ofTopic}</h2>
-    ${nI ? `<p class="takeaway">${per100 >= 1 ? `${upper1(shareOf(lI, nI))} bills introduced became law${inHead || "."}` : "Fewer than 1 in 100 bills introduced became law."}</p>` : ""}
+    ${nI ? `<p class="takeaway">${per100 >= 1 ? `About ${per100}% of bills introduced became law${inHead || "."}` : "Fewer than 1% of bills introduced became law."}</p>` : ""}
     ${sankey(odds, I.fate?.[t], I.commFate?.[t])}
     <p class="note">${lead}${CYCLE() && STATE.cycleNote ? ` ${STATE.cycleNote}` : ""}${STATE.heldNote && (I.commFate?.[t]?.held || [0])[0] > 0 ? ` “${STATE.heldLabel}”: ${STATE.heldNote}` : ""}${shellsOut()}${paired ? ` Identical House and Senate bills count once here: ${num(paired)} laws passed twice, once from each house, and ${stateName()}'s own totals count both.` : pairs ? ` A bill and its companion in the other house count once here (${num(pairs)} pairs).` : ""}${inChart ? inOnly : inside ? ` ${num(inside)} bill${inside === 1 ? "" : "s"} that stopped became law inside a larger bill, such as the budget; ${inside === 1 ? "it counts" : "they count"} where ${inside === 1 ? "it" : "they"} stopped.` : ""}</p>
     <h3 class="sub">Once a bill gets this far</h3>
@@ -10559,7 +10553,7 @@ function omniStuck(v, own) {
   const share = omniShare(inside, waiting);
   const term = TERM(share.charAt(0).toUpperCase() + share.slice(1), `${num(inside)} of the ${num(waiting)} bills still waiting there when the session ended. ${omniAtLeast()}`);
   return {
-    first: `In ${esc(span(s))}, ${esc(where)} approved ${shareOf(approved, sent)} of the bills sent to it.`,
+    first: `In ${esc(span(s))}, ${esc(where)} approved ${pctOf(approved, sent)}% of the bills sent to it.`,
     rest: `${term} of the bills it left waiting${own ? "" : ` in ${esc(span(s))}`} still became law inside a larger bill${laws.length ? `, most of them in ${laws.map(esc).join(" or ")}` : ""}.`,
   };
 }
