@@ -196,6 +196,9 @@ def check_journals(state, loaded):
     if not os.path.exists(os.path.join(HERE, "states", state, "journals.py")):
         return
     J = importlib.import_module(f"states.{state}.journals")
+    # (Other states' journals.py, MI, MT, SC, TX, read journals their own way and check them elsewhere: no checks().)
+    if not hasattr(J, "checks"):
+        return
     for s in sorted(loaded):
         try:
             for kind, msg in J.checks(s):
