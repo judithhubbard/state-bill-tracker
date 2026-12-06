@@ -84,12 +84,16 @@ const STATE = {
   passedBothGroup: ["Before the General Assembly ends", () => "Bills go to the governor within 30 days of passing both houses. A bill sent back with the governor's changes needs both houses to accept them."],
   passedBothNext(b) {
     if (!STATE.amended(b)) return {
-      what: "it goes to the governor within 30 days, who then has 60 days to sign it, veto it, or send it back with changes (an amendatory veto). A bill the governor doesn't act on becomes law.",
+      what: "it goes to the governor within 30 days; the governor then has 60 days to sign or veto it.",
+      term: "60 days",
+      tip: "The governor can also send it back with changes (an amendatory veto). A bill the governor doesn't act on becomes law.",
       gov: ["sign it", "veto it"],
       reps: ["urge the governor to sign it", "urge the governor to veto it"],
     };
     return {
-      what: "both houses vote on whether to accept the governor's changes (usually in the fall veto session). If both accept them, the bill becomes law with the changes; otherwise it fails, unless both houses override the veto by three-fifths.",
+      what: "both houses vote on the governor's changes, usually in the fall veto session.",
+      term: "the governor's changes",
+      tip: "If both houses accept them, the bill becomes law with the changes; otherwise it fails, unless both houses override the veto by three-fifths.",
       leaders: ["H", "S"],
       leaderAsk: ["bring up the motion to accept the governor's changes", "keep the governor's changes from coming up"],
       reps: ["vote to accept the governor's changes", "vote against the governor's changes"],

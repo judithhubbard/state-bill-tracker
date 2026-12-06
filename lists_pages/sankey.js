@@ -212,8 +212,8 @@ function drawSankey(odds, fate, cfate, o) {
       + band(vetoEnd, top + h(signed), top + h(signed) + h(allVetoes), x4, vy, vy + h(allVetoes), "sk-veto");
     g += band(x4 + nodeW, vy, vy + h(over), x5, top + h(signed), top + h(law), "sk-law");
     if (vetoed) g += band(x4 + nodeW, vy + h(over), vy + h(allVetoes), x5, sy, sy + h(vetoed), "sk-veto");
-    if (!NAR) labels += split(xs[L3] + nodeW + 6, h(signed), `${pct(signed, N[L3])} signed`, vetoText);
-    else if (h(signed) >= 13) labels += `<text class="sk-p" x="${xs[L3] + nodeW + 4}" y="${top + h(signed) / 2 + 4}">${pct(signed, N[L3])} signed</text>`;
+    if (!NAR) labels += split(xs[L3] + nodeW + 6, h(signed), `${pct(signed, N[L3])} became law`, vetoText);
+    else if (h(signed) >= 13) labels += `<text class="sk-p" x="${xs[L3] + nodeW + 4}" y="${top + h(signed) / 2 + 4}">${pct(signed, N[L3])} became law</text>`;
     g += `<rect class="sk-veton" x="${x4}" y="${vy}" width="${nodeW}" height="${h(allVetoes)}"/>`;
     // On the veto's two branches: how many the legislature overrode, and how many stood.
     if (over && !NAR) labels += `<text class="sk-p" x="${x4 + nodeW + 6}" y="${vy - 6}">${num(over)} overridden</text>`;

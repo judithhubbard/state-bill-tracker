@@ -13,7 +13,7 @@ const STATE = {
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "relay",
-  unsigned: [{ law: "Not signed in 5 days: becomes law", tip: "Sundays excepted; 10 days after the session adjourns." }],
+  unsigned: [{ law: "Not signed in 5 days: becomes law", tip: "Not counting Sundays; 10 days after the session adjourns." }],
   override: "Two-thirds can override",
   titles: { S: "Sen.", H: "Rep." },
   memberWords: { S: "state senator", H: "state representative" },
@@ -50,7 +50,7 @@ const STATE = {
   },
   dated: { 2023: "2023-07-31", 2024: "2024-06-15", 2025: "2025-06-27", 2026: "2026-06-13" },
   sessionEnds: (year) => STATE.dated[year] || `${year}-06-30`,
-  // The governor has 5 days (Sundays excepted) during the session, and 10 days (Sundays excepted) after it adjourns
+  // The governor has 5 days (not counting Sundays) during the session, and 10 days (not counting Sundays) after it adjourns
   // (Arizona Constitution, Art. V, sec. 7).
   govDeadline(iso) {
     if (!iso) return null;
@@ -62,12 +62,12 @@ const STATE = {
     const after = plus(end, 10);
     return five <= end || iso > after ? five : after;
   },
-  dueLabel: () => "Governor's decision due (5 days during the session, 10 after it, Sundays excepted)",
+  dueLabel: () => "Governor's decision due (5 days during the session, 10 after it, not counting Sundays)",
 
   passedBothBy: (session) => STATE.govDeadline(STATE.sessionEnds(session)),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
   // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 5 days,
-  // or 10 after the final adjournment, Sundays excepted (Const. Art. V, sec. 7). The date only once the year's sine die
+  // or 10 after the final adjournment, not counting Sundays (Const. Art. V, sec. 7). The date only once the year's sine die
   // day is recorded in `dated`.
   waitingLine(live) {
     if (!live) return "";
@@ -77,7 +77,9 @@ const STATE = {
   },
   passedBothGroup: ["Before the governor's deadline", () => "Bills that pass both houses go to the governor."],
   passedBothNext: () => ({
-    what: "it goes to the governor, who can sign it or veto it (or veto items in a spending bill). A bill the governor doesn't act on becomes law.",
+    what: "it goes to the governor, who can sign or veto it.",
+    term: "sign or veto it",
+    tip: "The governor can also veto items in a spending bill. A bill the governor doesn't act on becomes law.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
@@ -110,7 +112,7 @@ const STATE = {
         [open, "up", LEG, MD(open), "The session opens."],
         [adj, "down", LEG, MD(adj), "Sine die: the session adjourns. Bills that didn't pass both houses die."],
       ],
-      note: "The governor has 5 days (Sundays excepted) to act during the session, and 10 days after it adjourns.",
+      note: "The governor has 5 days (not counting Sundays) to act during the session, and 10 days after it adjourns.",
     };
   },
   waitingHead: "On the way to the governor",
@@ -140,7 +142,7 @@ const STATE = {
     "A committee approved it, and it waits for the Rules Committee, the caucuses and the full house.",
     "Passed the Senate or the House, but not both. Both houses have to pass the same text.",
     "Passed both houses. It goes to the governor.",
-    "With the governor, who has 5 days (Sundays excepted) during the session or 10 after it.",
+    "With the governor, who has 5 days (not counting Sundays) during the session or 10 after it.",
     "Signed into law (or became law without the governor's signature), with a chapter number.",
     "Vetoed by the governor. Overriding a veto takes two-thirds of each house.",
   ],

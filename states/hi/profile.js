@@ -127,7 +127,9 @@ const STATE = {
   },
   passedBothGroup: ["Not yet sent to the governor", () => "A bill that passed both houses gets its final copy and goes to the governor within a day or two."],
   passedBothNext: () => ({
-    what: "its final copy is prepared and sent to the governor. For a bill sent in the session's last days or after it (most are), the governor has until the 45th working day after the session ends, and must name by the 35th day any bill to be vetoed (the intent-to-veto list); a bill not acted on becomes law without a signature. Overriding a veto takes two-thirds of each house's members (17 senators, 34 representatives), which the Legislature can do in a special session on the 45th day.",
+    what: "it goes to the governor, who has until the 45th working day after the session to sign or veto most bills.",
+    term: "45th working day",
+    tip: "That's for bills sent in the session's last days or after it, which is most. By the 35th day the governor must name any bill to be vetoed (the intent-to-veto list). A bill not acted on becomes law without a signature. Overriding a veto takes two-thirds of each house's members (17 senators, 34 representatives), which the Legislature can do in a special session on the 45th day.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),

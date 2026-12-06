@@ -184,6 +184,23 @@ const BillFacts = (() => {
     const rewriteStep = (b, d, t) => !!(b && b.rewrite && d === b.rewrite.day && /^PASSED\b/.test(t || ""));
     // (The line saying its contents went into another bill is news as big as a decision: foldLine().)
     const newsWeight = (b, [d, t]) => (rewriteStep(b, d, t) ? -1 : foldLine(b, d, t) ? 0 : weightOf(t));
+    // Lines already in English but in the legislature's own terms, as rows, watchlist cards and /your-bills/ showed them
+    // (2026-12-06, the wording review: California's, Texas's, Wisconsin's and Congress's most common ones). Whole lines,
+    // matched on the record's own text.
+    const WRITTEN = [
+      [/^Failed to pass notwithstanding the objections of the Governor\b.*$/i, "Veto override failed"],
+      [/^Died at Desk\.?$/i, "Died when the session ended"],
+      [/^From committee without further action\.?$/i, "Died in committee"],
+      [/^From committee: Filed with the Chief Clerk pursuant to Joint Rule 56\.?$/i, "Died in committee"],
+      [/^Died pursuant to Art\. IV, Sec\. 10\(c\) of the Constitution\.?$/i, "Died: missed the deadline to pass its house"],
+      [/^Died on inactive file\.?$/i, "Died on the floor calendar"],
+      [/^Placed on intent calendar\.?$/i, "Listed for a possible Senate floor vote"],
+      [/^Read 3rd time\.?$/i, "Final reading on the floor"],
+      [/^Recommendations filed with the Speaker\.?$/i, "Committee report filed"],
+      [/^Committee report sent to Calendars\.?$/i, "Sent to the Calendars Committee"],
+      [/^Subcommittee on (.+?) Discharged\.?$/i, "Taken out of the $1 Subcommittee"],
+      [/^Referred to the Committee on ([^,]+?),? and in addition to .*$/i, "Sent to the $1 Committee (and others)"],
+    ];
     function plainAction(t, d, acts, short) {
       const own = d && S.actionWords?.(t, d, acts || [], short);
       if (own) return own;
@@ -194,6 +211,7 @@ const BillFacts = (() => {
         && !sameDay(/do pass|favorabl|recommend(?:ed|s)? (?:that )?(?:it )?pass/i)) return "Sent on by committee without a recommendation";
       // Actions already written in plain English (Virginia's) are kept as written unless a rule below fits.
       const written = /[a-z]/.test(t || "");
+      if (written) for (const [re, w] of WRITTEN) if (re.test(t)) return t.trim().replace(re, w);
       // A referral written out that already names the committee as one ("Referred to the Committee on Oversight and
       // Government Reform, and in addition to ...", Congress's) is kept as written: the rule below made it "Referred to
       // the The Committee On Oversight ... Committee" (2026-11-22).
@@ -336,7 +354,8 @@ const BillFacts = (() => {
       return `Rewritten by the ${hs[f.rewrite] || f.rewrite} · ${f.conf ? "in conference" : `${hs[other] || "the other house"} votes next`}`;
     }
     if (k === 2 && f.differ) return f.alive || f.carried ? "Passed both houses, in different versions" : "Passed both houses, never in the same version";
-    if (k === 2) return f.passedIn ? `Passed one house${f.alive || f.carried ? "" : " only"} (${f.passedIn})` : long(2);
+    // ("Passed the Senate", "Passed the Senate only" once its session is over: 2026-12-06, the wording review.)
+    if (k === 2) return f.passedIn ? `Passed the ${f.passedIn}${f.alive || f.carried ? "" : " only"}` : long(2);
     if (k === 3) {
       if (f.voted) return f.voted;
       if (f.amend && f.second && S.amendmentDone) return S.amendmentDone;
