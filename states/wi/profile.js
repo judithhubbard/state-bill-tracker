@@ -188,14 +188,14 @@ const STATE = {
     },
     houses: {
       note: "The Joint Committee on Finance holds public hearings on it around the state in the spring, then votes on it item by item in May and June; both houses pass it by early July.",
-      reps: ["urge the Joint Committee on Finance to include money for it", "urge the Joint Committee on Finance to leave it out"],
-      chair: ["include money for it in the budget", "leave it out of the budget"],
+      reps: ["help get it into the budget", "help keep it out of the budget"],
+      chair: ["include it in the budget", "leave it out of the budget"],
       role: () => "Co-chairs the Joint Committee on Finance, which writes the Legislature's budget.",
     },
     chairLabel: (h) => `The ${h === "S" ? "Senate" : "Assembly"} co-chair of Joint Finance`,
     final: "The other house votes on the same bill within days; then the governor signs it and can veto parts of it.",
     finalRole: () => "Co-chairs the Joint Committee on Finance.",
-    finalReps: ["urge their house to keep money for it in the budget", "urge their house to leave it out of the budget"],
+    finalReps: ["help keep it in the budget", "help keep it out of the budget"],
     afterNote: "Now bills that cost money can pass on their own.",
   },
 };

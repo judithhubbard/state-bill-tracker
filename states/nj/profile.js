@@ -248,11 +248,10 @@ const STATE = {
     budgetComms: { S: "Budget and Appropriations", A: "Budget" },
     chairLabel: (h) => `The ${h === "S" ? "Senate Budget and Appropriations" : "Assembly Budget"} Committee chair`,
     houses: {
-      note: (y) => {
-        const past = Object.entries(DATA.moneyFacts?.budget || {}).filter(([k, f]) => +k < y && f.final).slice(-3).map(([, f]) => fmtDate(f.final));
-        return `The Senate Budget and Appropriations Committee and the Assembly Budget Committee hold hearings on it in March and April; both houses pass the budget by June 30.${past.length ? ` The last three passed ${past.join("; ")}.` : ""}`;
-      },
-      chair: ["include money for it in the budget", "leave it out of the budget"],
+      // (Plain, the owner's pattern of 2026-12-05: the last budgets passed June 28-30, 2023-25: DATA.moneyFacts.budget.)
+      note: "The budget committees of both houses hold hearings on it in March and April, and both houses usually pass the budget in the last days of June.",
+      reps: ["help get it into the budget", "help keep it out of the budget"],
+      chair: ["include it in the budget", "leave it out of the budget"],
       role: (h) => `Chairs the ${h === "S" ? "Senate Budget and Appropriations" : "Assembly Budget"} Committee, which writes the ${HOUSE[h]}'s side of the budget.`,
     },
   },

@@ -178,7 +178,7 @@ const STATE = {
     govWhen: (y) => fmtDate(STATE.fundCal.govDue(y)).replace(/, \d{4}$/, ""),
     houses: {
       note: "The House and Senate Appropriations Committees hold hearings on it from late February into March; the budget bills usually come in April or May.",
-      chair: ["include money for it in the budget", "leave it out of the budget"],
+      chair: ["include it in the budget", "leave it out of the budget"],
     },
     final: (y) => {
       const past = Object.entries(DATA.moneyFacts?.budget || {}).filter(([k, f]) => +k < y && f.final).slice(-3).map(([, f]) => fmtDate(f.final));

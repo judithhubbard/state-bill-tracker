@@ -245,11 +245,11 @@ const STATE = {
     govWhen: "in the session's first weeks",
     govLabel: "The Legislative Budget Board's budget bills",
     prep: (y) => ({ note: `The ${y} budget bills are filed in the session's first weeks; the Legislative Budget Board writes them.`, rows: [
-      { who: "reps", k: "f:reps", ask: ["urge the budget writers to include money for it", "urge the budget writers to leave it out"], role: "Represent you." },
+      { who: "reps", k: "f:reps", ask: ["help get it into the budget", "help keep it out of the budget"], role: "Represent you." },
     ] }),
     houses: {
       note: "House Appropriations and Senate Finance each write their house's budget; each house passes one in March or April.",
-      reps: ["put money for it in your house's budget", "keep it out of your house's budget"],
+      reps: ["include it in your house's budget", "keep it out of your house's budget"],
     },
     final: "A conference committee of the two houses settles the final budget in the session's last week.",
   },

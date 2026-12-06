@@ -615,15 +615,21 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   own"); 2025: of the 41 that got out of a first committee other than Appropriations, 40 went on to it. Bills sent to
   Appropriations, 2025: House 186, 10 laws (about 30 vetoed); Senate 149, 24 laws. A referral's house is the version's own
   until that house passes it.
-- **The line (moneyAhead() through `STATE.moneyLine`):** an appropriation bill: "Its title says it makes an appropriation.
-  Of bills like that in 2024–25, almost none became law on their own." (the routing share and the rule in the tip); else
-  a bill in an Appropriations Committee: "Of bills sent to the House Appropriations Committee in 2025, 1 in 10 became
-  law." The funding asks for either, except a bill in Appropriations whose title is about taxes, exemptions, credits or
-  fees ("TPT; exemption; utilities; repeal": the line only).
-- **The asks (`fundCal`):** the governor until five days after the session opens; then your legislators and each house's
-  Appropriations chair (each house's leader while the contacts name no chair: "works out the budget with the other house's
-  leaders and the governor") until the general appropriations act passes, with "recent budgets passed Jun 15, 2024 and
-  Jun 27, 2025"; then fundStep()'s after-note. No separate House and Senate budget seasons.
+- **The line (moneyAhead() through `STATE.moneyLine`; plain words, the owner's pattern of 2026-12-05, docs/features.md):**
+  an appropriation bill: "This bill would spend state money, so it also needs a spot in the budget. Since 2024, almost no
+  bills like it became law." (the routing share and the rule in the tip); else a bill in an Appropriations Committee:
+  "This bill would cost money, so it also goes to the House Appropriations Committee. In 2025, about 1 in 10 bills like it
+  became law." The funding asks for either, except a bill in Appropriations whose title is about taxes, exemptions,
+  credits or fees ("TPT; exemption; utilities; repeal": "It's in the House Appropriations Committee, which weighs what
+  bills cost.", no asks).
+- **The asks (`fundCal`):** the governor ("include it in the budget") until five days after the session opens; then your
+  legislators ("help get it into the budget") and each house's Appropriations chair ("include it in the budget") until
+  the general appropriations act passes, with the note "Arizona's budget is worked out by legislative leaders and the
+  governor, and usually passes in a few days in June."; then fundStep()'s after-note. No separate House and Senate budget
+  seasons. The web service names no House Appropriations chair (its CommitteeMembers refuses the committee), so the asks
+  went to the Speaker: profile.py's `HAND_CHAIRS` now names David Livingston (the committee's agenda, "Representative
+  Livingston, Chairman", read 2026-12-05) until the next Legislature convenes on 2027-01-11; contacts.py fills him in
+  while he's a member and the service names nobody. Add the new chair each January.
 - **Checked (2026-12-05, the live 2026 page with this code injected, dates shifted):** HB 2893 and HB 2285 (appropriations
   for Navajo Nation projects, in House Appropriations): the appropriation line; asks to the governor on Jan 13, legislators
   and leaders in March, the after-note on Jun 12. HB 4054 (veterans' reinvestment fund; appropriation; still in

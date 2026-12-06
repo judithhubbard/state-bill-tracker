@@ -175,8 +175,8 @@ const STATE = {
     houses: {
       note: (y) => (y % 2 ? "Both houses write one budget together, in the Joint Committee on Ways and Means; it passes in the session's last days."
         : "In the short session the Joint Committee on Ways and Means adjusts the two-year budget; it passes in the session's last days."),
-      reps: ["urge Ways and Means to include money for it", "urge Ways and Means to leave it out"],
-      chair: ["include money for it in the budget", "leave it out of the budget"],
+      reps: ["help get it into the budget", "help keep it out of the budget"],
+      chair: ["include it in the budget", "leave it out of the budget"],
       role: (h) => `Co-chairs the Joint Committee on Ways and Means, which writes the budget.`,
     },
     chairLabel: (h) => `The ${h === "S" ? "Senate" : "House"} co-chair of Ways and Means`,

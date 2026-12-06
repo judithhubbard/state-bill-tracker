@@ -184,7 +184,7 @@ const STATE = {
     },
     final: (y) => {
       const past = Object.entries(DATA.moneyFacts?.budget || {}).filter(([k, f]) => +k < y && f.final).slice(-3).map(([, f]) => fmtDate(f.final));
-      return `Conference committees settle the final budget on totals the governor and the leaders agree; by law it's due July 1, before the fiscal year starts October 1.${past.length ? ` Recent budgets passed ${past.join("; ")}.` : ""}`;
+      return `Conference committees settle the final budget, using totals the governor and the leaders agree on; by law it's due July 1.${past.length ? ` Recent budgets passed ${past.join("; ")}.` : ""}`;
     },
   },
 };

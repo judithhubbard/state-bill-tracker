@@ -194,8 +194,8 @@ const STATE = {
     houses: {
       note: "The House Appropriations Committee writes the House's version first; the House usually passes it in early March, then the Senate.",
       houses: ["H"],
-      reps: ["urge the House to include money for it in its budget", "urge the House to leave it out of its budget"],
-      chair: ["include money for it in the House's budget", "leave it out of the House's budget"],
+      reps: ["help get it into the House's budget", "help keep it out of the House's budget"],
+      chair: ["include it in the House's budget", "leave it out of the House's budget"],
       role: () => "Chairs the House Appropriations Committee, which writes the House's version of the budget.",
     },
     final: "A conference committee settles the final version in the session's last days.",

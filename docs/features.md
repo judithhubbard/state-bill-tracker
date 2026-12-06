@@ -741,6 +741,27 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   the Long Bill in the tip; Colorado passes about 3 in 4 of all bills); until the Long Bill passes, your legislators and
   each Appropriations chair asked to "fund it from the money the budget leaves for new laws", then `afterNote` only
   (money.py gives no house days: bills there carry their own appropriation, not money in the final budget).
+  **The money step in plain words (2026-12-05, the owner: the wording read "weirdly robotic and unclear"; she approved this
+  pattern for every state):** (1) one plain sentence of what's going on ("This bill would spend state money, so it also needs
+  a spot in the budget." / "This bill would cost money, so it also goes to the Appropriations Committee." / "This bill would
+  require the governor to fund it in the budget." / "This bill is on hold until the budget passes (since Apr 2)."); (2) how
+  bills like it did, as a person says it, from `likeIt()` ("Since 2023, about 3 in 10 bills like it became law, most after
+  the budget passed in April"; "In 2025, ..." for one year; "almost no", "about half the", "nearly all"); (3) one or two
+  sentences of how the state makes its budget (fundStep()'s note: Arizona's "worked out by legislative leaders and the
+  governor, and usually passes in a few days in June", Maryland's "the governor writes the budget. Legislators can cut it
+  or move money around, but can't add to it", Minnesota's "Bills like this rarely pass on their own. They're usually folded
+  into one of the large budget bills each committee writes in April" (the counts in its tip), Tennessee's "Bills that cost
+  money wait until the last days of the session, when lawmakers decide which ones to pay for", Colorado's "After the budget
+  passes in April, the committee decides which bills to pay for from the money left over"); (4) the asks in plain verbs
+  ("include it in the budget", "help get it into the budget", "fund it" / "not fund it", Maryland's chairs "find room for
+  it", Minnesota's chairs "include it in their budget bill"; a state's chair words for every season in `fundCal.chairAsk`,
+  your legislators' once one budget bill has passed a house in `fundCal.repsAsk`, Minnesota's "The House passed most of
+  its budget bills by May 4" from `fundCal.passedWords`). Legal detail and citations only in the dotted words' tips.
+  test/wording_check.js (via data_check) fails when the money step or a profile's moneyLine/fundCal says one of the old
+  phrases ("push for money for it in the budget", "urge the Appropriations Committee to …", "makes an appropriation",
+  "placed behind the budget", "became law on their own", "Of bills sent to the …, n in 10 became law", "include money for
+  it"). Arizona's House Appropriations chair, which the web service doesn't name, is in profile.py's `HAND_CHAIRS` (from
+  the committee's agenda; until the next Legislature convenes), so the asks go to the chair, not the Speaker.
 - **Acting on omnibus bills (2026-11-30, the owner):** where bills become law inside a committee's omnibus bill, the panel
   says so and asks for it, for both sides. Measured from laws only (build_data.py's `omnibus_comms()`, in the stats part as
   `insights.omnibus`): a committee counts when 5 or more bills waiting in it became law inside a law that went through it in

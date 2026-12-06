@@ -39,6 +39,11 @@ DELEGATION_NAMES = set()
 # Who decides which bills reach each house's floor: the Speaker and the Senate President.
 LEADERS = {"S": ("Warren Petersen", "President of the Senate", "him"),
            "H": ("Steve Montenegro", "Speaker of the House", "him")}
+# Committee chairs the Legislature's web service doesn't name (contacts.py's build()): House Appropriations, which its
+# CommitteeMembers refuses ("Invalid Committee ID value"), so the money step's asks went to the Speaker. From the
+# committee's own agenda ("Representative Livingston, Chairman": www.azleg.gov/agendas/0331012139130.pdf, read 2026-12-05).
+# Each until the next Legislature convenes: add the new chair each January.
+HAND_CHAIRS = {("H", "Appropriations"): ("David Livingston", "2027-01-11")}
 # Leaders already chosen for the next legislature, each in place from the day they take the post (governors.py's
 # apply_leaders()); pronouns only where their own official biography gives them, else "them". Checked 2026-11-19.
 LEADERS_NEXT = {

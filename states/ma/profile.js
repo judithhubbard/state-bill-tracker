@@ -210,13 +210,13 @@ const STATE = {
     chairLabel: (h) => `The ${HOUSE[h]} Ways and Means chair`,
     houses: {
       note: "House Ways and Means writes the House's budget, which the House passes in late April; then Senate Ways and Means and the Senate, in May.",
-      chair: ["include money for it in the budget", "leave it out of the budget"],
+      chair: ["include it in the budget", "leave it out of the budget"],
       role: (h) => `Chairs the ${HOUSE[h]} Committee on Ways and Means, which writes the ${HOUSE[h]}'s budget.`,
     },
     finalRole: (h) => `Chairs the ${HOUSE[h]} Committee on Ways and Means, and leads the ${HOUSE[h]}'s side of the final budget.`,
     final: (y) => {
       const past = Object.entries(DATA.moneyFacts?.budget || {}).filter(([k, f]) => +k < y && f.final).slice(-3).map(([, f]) => fmtDate(f.final));
-      return `A conference committee settles the final budget, with interim budgets after July 1 if needed.${past.length ? ` The last three were enacted ${past.join("; ")}.` : ""}`;
+      return `A conference committee settles the final budget; when it's late, stopgap budgets keep the state running after July 1.${past.length ? ` The last three passed ${past.join("; ")}.` : ""}`;
     },
   },
 };

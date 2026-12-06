@@ -194,33 +194,39 @@ const STATE = {
   // the governor to put an amount in the budget (a mandated appropriation), changes one, or allows one (moneyOf(b).md).
   // Funding asks for the first and last: the governor writes the budget, and the General Assembly can cut it and move money
   // within it but not raise its total (Md. Const. art. III, sec. 52(6b)).
+  // (The owner's plain pattern of 2026-12-05: what the bill does to the budget, then fundStep()'s note on how Maryland's
+  // budget is made; no rate: states/md/NOTES.md says why.)
   moneyLine: (b, M) => {
     const k = M.md;
     // (No such clause: no line and no funding asks, though the bill is in Budget and Taxation or Appropriations; SB 117 of
     // 2026, a property tax credit.)
     if (!k) return { likely: false };
     const rule = "The governor writes Maryland’s budget. The General Assembly can cut it and, since 2023, move money within it, but can’t raise its total; the governor can add money in a supplemental budget before it passes, including for bills about to pass (Md. Const. art. III, sec. 52).";
-    if (k === "req") return { likely: true, lines: [`It would ${TERM("require the governor to put money for it in the budget", `A “mandated appropriation”: once it’s law, the governor’s budget for the years it names must include that amount (Md. Const. art. III, sec. 52(11)–(12)). ${rule}`)}.`] };
-    if (k === "auth") return { likely: true, lines: [`It would let the governor put money for it in the budget, ${TERM("but wouldn't require it", `Whether it gets the money is up to the governor’s budget. ${rule}`)}.`] };
-    return { likely: false, lines: [`It would change ${TERM("money the law requires in the governor's budget", `A “mandated appropriation”: an amount a law requires the governor’s budget to include (Md. Const. art. III, sec. 52(11)–(12)). ${rule}`)}.`] };
+    if (k === "req") return { likely: true, lines: [`This bill would ${TERM("require the governor to fund it in the budget", `A “mandated appropriation”: once it’s law, the governor’s budget for the years it names must include that amount (Md. Const. art. III, sec. 52(11)–(12)). ${rule}`)}.`] };
+    if (k === "auth") return { likely: true, lines: [`This bill would let the governor fund it in the budget, ${TERM("but wouldn't require it", `Whether it gets the money is up to the governor’s budget. ${rule}`)}.`] };
+    return { likely: false, lines: [`This bill would change ${TERM("an amount the law already requires in the budget", `A “mandated appropriation”: an amount a law requires the governor’s budget to include (Md. Const. art. III, sec. 52(11)–(12)). ${rule}`)}.`] };
   },
   // The budget calendar (fundStep()): the governor's budget on the third Wednesday of January (a newly elected governor's
   // within ten days of the session's start: by hand, next possible 2031), one Budget Bill passed by one house and then
-  // the other, a conference report by both (DATA.moneyFacts.budget, calendar days: money.py).
+  // the other, a conference report by both (DATA.moneyFacts.budget, calendar days: money.py). The asks: the governor to
+  // include it, then the budget committees' chairs to find room for it (they can move money, not add it).
   fundCal: {
     oneBill: true,
     govDue: (y) => DATA.moneyFacts?.budget?.[y]?.gov || (() => { const d = new Date(Date.UTC(y, 0, 1)); const w = (3 - d.getUTCDay() + 7) % 7; return `${y}-01-${String(1 + w + 14).padStart(2, "0")}`; })(),
-    govWhen: (y) => { const d = DATA.moneyFacts?.budget?.[y]?.gov; return d ? fmtDate(d).replace(/, \d{4}$/, "") : "on the third Wednesday in January"; },
-    prep: (y) => ({ note: `The governor's ${y} budget is due the third Wednesday in January. The General Assembly can cut it and move money within it, but can't raise its total, so what the governor includes matters most.`, rows: [
-      { who: "gov", k: "f:gov", ask: ["include money for it in the governor's budget", "keep it out of the governor's budget"], role: "Writes the budget; the General Assembly can't raise its total." },
+    // (The day is in the houses' note, not before it.)
+    govWhen: "",
+    prep: (y) => ({ note: "In Maryland the governor writes the budget, due the third Wednesday in January. Legislators can cut it or move money around, but can't add to it.", rows: [
+      { who: "gov", k: "f:gov", ask: ["include it in the budget", "keep it out of the budget"], role: "Writes the budget; legislators can't add to it." },
     ] }),
     houses: {
-      note: "Each house's budget committee goes through it. They can cut it and move money within it, but can't raise its total; the governor can add money in a supplemental budget.",
-      reps: ["urge the budget committees to move money to it", "urge the budget committees to leave it out"],
-      chair: ["move money to it within the budget", "leave it out of the budget"],
+      note: (y) => { const d = DATA.moneyFacts?.budget?.[y]?.gov; return `In Maryland the governor writes the budget${d ? `; this year's came out ${fmtDate(d).replace(/, \d{4}$/, "")}` : ""}. Legislators can cut it or move money around, but can't add to it.`; },
+      reps: ["help find room for it in the budget", "help keep it out of the budget"],
+      chair: ["find room for it", "leave it out of the budget"],
       role: (h) => `Chairs the ${h === "S" ? "Senate Budget and Taxation" : "House Appropriations"} Committee, which goes through the budget.`,
     },
-    final: "A conference committee settles the final budget. It must pass a week before the session ends in April, or the governor extends the session for it.",
+    chairAsk: ["find room for it", "leave it out of the budget"],
+    repsAsk: ["help find room for it in the budget", "help keep it out of the budget"],
+    final: "A conference committee settles the final budget, which must pass at least a week before the session ends in April.",
     afterNote: "If this bill passes, the money for it would come in a later year's budget.",
   },
 };

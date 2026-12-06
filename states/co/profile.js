@@ -189,11 +189,13 @@ const STATE = {
     const st = v.statusDesc || "", h = /^In Senate|Passed the House/i.test(st) ? "S" : /^In House|Passed the Senate/i.test(st) ? "H" : null;
     const x = h && R.sent?.[h];
     if (!h) return null;
-    if (!(x?.[0] >= 40)) return { lines: [], likely: true };
-    const r = x[1] >= 20 ? x[2] / x[1] : 0, after = r >= 0.6 ? ", most after the budget passed" : r >= 0.4 ? ", about half of them after the budget passed" : "";
+    // (The owner's plain pattern of 2026-12-05: what's going on, how bills like it did, then fundStep()'s note.)
     const rule = h === "H" ? " (House Rule 25(e)(1)(E.3))" : "";
     const tip = `A bill that costs the state money carries its own appropriation, so once a committee approves it on its merits it goes to the Appropriations Committee, which weighs its cost${rule}. The Joint Budget Committee writes the budget, the Long Bill, in February and March; it passes in April, and the Appropriations Committees take up many of these bills after that, from the money the budget leaves for new laws. The session ends in early May.`;
-    return { lines: [`Of bills sent to the ${TERM(`${HOUSE[h]} Appropriations Committee`, tip)} in ${yearsSpan(R.years[0], R.years[1])}, ${tenths(x[1] / x[0])} became law${after}.`], likely: true };
+    const what = `This bill would cost money, so it also goes to the ${TERM(`${HOUSE[h]} Appropriations Committee`, tip)}.`;
+    if (!(x?.[0] >= 40)) return { lines: [what], likely: true };
+    const r = x[1] >= 20 ? x[2] / x[1] : 0, after = r >= 0.6 ? ", most after the budget passed in April" : r >= 0.4 ? ", about half of them after the budget passed in April" : "";
+    return { lines: [what, likeIt(x[1] / x[0], R.years[0], R.years[1], { tail: after })], likely: true };
   },
   // The funding asks (fundStep(), 2026-12-05): one budget a year, the Long Bill, written by the Joint Budget Committee from
   // the governor's request of early November and passed in April. Bills that cost money aren't funded in the Long Bill
@@ -206,11 +208,12 @@ const STATE = {
     govWhen: "in November",
     govLabel: "The governor's budget request",
     houses: {
-      note: "The Joint Budget Committee writes the budget, the Long Bill, in February and March; it passes in April. Bills that cost money carry their own appropriation, paid from what the budget leaves for new laws.",
-      reps: ["urge the Appropriations Committee to fund it", "urge the Appropriations Committee not to fund it"],
-      chair: ["fund it from the money the budget leaves for new laws", "don't fund it"],
+      note: "After the budget passes in April, the committee decides which bills to pay for from the money left over.",
+      reps: ["help get it funded", "help keep it from being funded"],
+      chair: ["fund it", "not fund it"],
       role: (h) => `Chairs the ${HOUSE[h]} Appropriations Committee, which weighs what bills cost.`,
     },
-    afterNote: "Now the Appropriations Committees take up most bills that cost money, from what the budget left for new laws, before the session ends in early May.",
+    chairAsk: ["fund it", "not fund it"],
+    afterNote: "Now the committee decides which bills to pay for from the money left over, before the session ends in early May.",
   },
 };

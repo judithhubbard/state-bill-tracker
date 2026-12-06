@@ -283,12 +283,18 @@ const STATE = {
       const h = v.p[0], named = Object.fromEntries((b.comms || []).filter((c) => c[0] === h).map((c) => { const n = c.split(" · ")[1] || ""; return [n.toUpperCase(), n]; }));
       for (const [, t] of v.actions || []) { const n = named[(/REFERRED TO (.+)$/i.exec(t || "")?.[1] || "").trim().toUpperCase()]; if (n && ok(n)) comms[h] = n; }
     }
-    const yrs = yearsSpan(R.years?.[0], R.years?.[1]), n = (v) => v.toLocaleString("en-US");
-    const rate = x?.[0] >= 40 ? ` (${n(x[1])} of ${n(x[0])} in ${yrs})` : "";
+    // (The owner's plain pattern of 2026-12-05: what's going on, then how such bills fare and how they're decided, the
+    // counts in the tip.)
+    const n = (v) => v.toLocaleString("en-US"), few = x?.[0] >= 40 && x[1] / x[0] < 0.15;
+    const count = x?.[0] >= 40 ? `Since ${R.years[0]}, ${n(x[1])} of ${n(x[0])} bills like it passed on their own.` : "";
     if (k === "bond") {
-      return { likely: true, comms, lines: [`It asks for state ${TERM("bonds", "Building projects paid for with state bonds are put together in one bonding bill by each house’s Capital Investment Committee, mostly in even years; it needs three-fifths of each house. The governor recommends projects by January 15 of even years (Minn. Stat. 16A.11).")} for a building project. Few bills like this pass on their own${rate}: projects are decided together in the bonding bill.`] };
+      const how = "Building projects paid for with state bonds are put together in one bonding bill by each house’s Capital Investment Committee, mostly in even years; it needs three-fifths of each house. The governor recommends projects by January 15 of even years (Minn. Stat. 16A.11).";
+      return { likely: true, comms, lines: [`This bill asks for ${TERM("state bonds", how)} for a building project, so it also needs a spot in the bonding bill.`,
+        few ? `Bills like this ${TERM("rarely pass on their own", count)}. Projects are usually chosen together in one bonding bill, mostly in even years.` : x?.[0] >= 40 ? likeIt(x[1] / x[0], R.years[0], R.years[1], { did: "passed on their own" }) : ""].filter(Boolean) };
     }
-    return { likely: true, comms, lines: [`Its title says it ${TERM("appropriates money", "A bill whose title ends “and money appropriated” would spend state money itself. Minnesota passes its budget in a few large omnibus bills, one for each area. Each house sets every finance committee’s spending target in March, after the February forecast; the committee then chooses what goes into its omnibus bill, usually in April, and conference committees settle the final bills in May. The two-year budget must be in place by June 30 of odd years.")}. Few bills like this pass on their own${rate}: the finance committees usually hold them for possible inclusion in their omnibus budget bills.`] };
+    const how = "A bill whose title ends “and money appropriated” would spend state money itself. Minnesota passes its budget in a few large omnibus bills, one for each area. Each house sets every finance committee’s spending target in March, after the February forecast; the committee then chooses what goes into its omnibus bill, usually in April, and conference committees settle the final bills in May. The two-year budget must be in place by June 30 of odd years.";
+    return { likely: true, comms, lines: [`This bill ${TERM("would spend state money", how)}, so it also needs a spot in the budget.`,
+      few ? `Bills like this ${TERM("rarely pass on their own", count)}. They're usually folded into one of the large budget bills each committee writes in April.` : x?.[0] >= 40 ? likeIt(x[1] / x[0], R.years[0], R.years[1], { did: "passed on their own" }) : ""].filter(Boolean) };
   },
   // The funding asks' calendar (tracker.html's fundStep()): a two-year budget in odd years, due the fourth Tuesday in
   // January, or the third Tuesday in February after a new governor's election (Minn. Stat. 16A.11, subd. 1: `newGov`, by
@@ -309,13 +315,16 @@ const STATE = {
       rows: [{ who: "gov", k: "f:gov", ask: ["include it in the governor's budget", "keep it out of the governor's budget"], role: "Proposes the budget the Legislature starts from." }],
     }),
     houses: {
-      note: "Each house sets its finance committees' spending targets in March; then each committee writes its omnibus budget bill, usually in April.",
-      reps: ["urge the finance committee to include it in its omnibus bill", "urge the finance committee to leave it out of its omnibus bill"],
-      chair: ["include it in the committee's omnibus bill", "keep it out of the committee's omnibus bill"],
+      note: "Each house then sets how much each of its committees can spend.",
+      reps: ["help get it into the committee's budget bill", "help keep it out of the committee's budget bill"],
+      chair: ["include it in their budget bill", "keep it out of their budget bill"],
       role: (h) => (h === "S" ? "Chairs the Senate Finance Committee, which reviews the Senate's budget bills." : "Chairs the House Ways and Means Committee, which reviews the House's budget bills."),
     },
-    final: (y) => `Conference committees of the two houses settle each omnibus bill, usually in May, before the session ends${y % 2 ? "; the two-year budget must be in place by June 30" : ""}.`,
-    finalReps: ["urge the conference committee to include it in the final bill", "urge the conference committee to leave it out of the final bill"],
+    // ("The House passed most of its budget bills by May 4 and the Senate by May 6.")
+    passedWords: "passed most of its budget bills by",
+    chairAsk: ["include it in their budget bill", "keep it out of their budget bill"],
+    final: (y) => `Conference committees settle the final budget bills, usually in May${y % 2 ? "; the two-year budget must be in place by June 30" : ""}.`,
+    finalReps: ["help keep it in the final budget bill", "help keep it out of the final budget bill"],
   },
   // The governor can veto items in an appropriation bill (Minn. Const. art. IV, sec. 23): an omnibus bill's part that
   // spends money can be vetoed alone (tracker.html's viaPlan()).
