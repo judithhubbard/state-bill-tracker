@@ -269,6 +269,65 @@ const STATE = {
     "Jobs and Economic Development": "The Senate also has a Labor Committee; in the House, labor bills go to the Workforce, Labor, and Economic Development Committee.",
   },
   moneyCommittees: { S: "Finance", H: "Ways and Means" },
+  // The money step (2026-12-05; states/mn/money.py, states/mn/NOTES.md "The money step"; tracker.html's moneyAhead() reads
+  // it): a bill whose title says it appropriates money or issues bonds (moneyOf(b).t: "app", "bond"), with how few such bills
+  // became law on their own in the finished Legislatures (DATA.moneyRoute). Its funding asks go to the chair of the committee
+  // that writes the omnibus bill for its area in each house (the last one it was sent to there), else Ways and Means /
+  // Finance. (omniComm()'s step line already says how many of a committee's bills became law inside its omnibus bill.)
+  moneyLine: (b, M, R) => {
+    const k = M.t, x = k && R[k];
+    // (An omnibus budget bill itself gets no funding asks: it is the budget.)
+    if (b.budget) return { likely: false };
+    if (!k) return null;
+    // (Each house's version's referrals in order, named as b.comms names them; b.comms itself is sorted by name.)
+    const comms = {}, ok = (n) => (k === "bond" ? n === "Capital Investment" : !/^(?:Rules\b|Ways and Means$|Finance$|Taxes$)/.test(n) && !(/Policy$/.test(n) && !/Finance/.test(n)));
+    for (const v of b.vers || []) {
+      const h = v.p[0], named = Object.fromEntries((b.comms || []).filter((c) => c[0] === h).map((c) => { const n = c.split(" · ")[1] || ""; return [n.toUpperCase(), n]; }));
+      for (const [, t] of v.actions || []) { const n = named[(/REFERRED TO (.+)$/i.exec(t || "")?.[1] || "").trim().toUpperCase()]; if (n && ok(n)) comms[h] = n; }
+    }
+    // (The owner's plain pattern of 2026-12-05: what's going on, then how such bills fare and how they're decided, the
+    // counts in the tip.)
+    const n = (v) => v.toLocaleString("en-US"), few = x?.[0] >= 40 && x[1] / x[0] < 0.15;
+    const count = x?.[0] >= 40 ? `Since ${R.years[0]}, ${n(x[1])} of ${n(x[0])} bills like it passed on their own.` : "";
+    if (k === "bond") {
+      const how = "Building projects paid for with state bonds are put together in one bonding bill by each house’s Capital Investment Committee, mostly in even years; it needs three-fifths of each house. The governor recommends projects by January 15 of even years (Minn. Stat. 16A.11).";
+      return { likely: true, comms, lines: [`This bill asks for ${TERM("state bonds", how)} for a building project, so it also needs a spot in the bonding bill.`,
+        few ? `Bills like this ${TERM("rarely pass on their own", count)}. Projects are usually chosen together in one bonding bill, mostly in even years.` : x?.[0] >= 40 ? likeIt(x[1] / x[0], R.years[0], R.years[1], { did: "passed on their own" }) : ""].filter(Boolean) };
+    }
+    const how = "A bill whose title ends “and money appropriated” would spend state money itself. Minnesota passes its budget in a few large omnibus bills, one for each area. Each house sets every finance committee’s spending target in March, after the February forecast; the committee then chooses what goes into its omnibus bill, usually in April, and conference committees settle the final bills in May. The two-year budget must be in place by June 30 of odd years.";
+    return { likely: true, comms, lines: [`This bill ${TERM("would spend state money", how)}, so it also needs a spot in the budget.`,
+      few ? `Bills like this ${TERM("rarely pass on their own", count)}. They're usually folded into one of the large budget bills each committee writes in April.` : x?.[0] >= 40 ? likeIt(x[1] / x[0], R.years[0], R.years[1], { did: "passed on their own" }) : ""].filter(Boolean) };
+  },
+  // The funding asks' calendar (tracker.html's fundStep()): a two-year budget in odd years, due the fourth Tuesday in
+  // January, or the third Tuesday in February after a new governor's election (Minn. Stat. 16A.11, subd. 1: `newGov`, by
+  // hand: add 2031 if a new governor is elected in 2030); a supplemental budget in even years, after the February forecast
+  // (March 18, 2024; March 17, 2026). Each house's days are when it had passed most of its omnibus budget bills, and the
+  // final one when the last passed both houses (states/mn/money.py's budget(): DATA.moneyFacts.budget).
+  fundCal: {
+    sameSession: true,
+    newGov: [2019, 2027],
+    govDue: (y) => {
+      const tue = (m, nth) => { const d = new Date(Date.UTC(y, m - 1, 1)).getUTCDay(); return `${y}-0${m}-${String(1 + ((9 - d) % 7) + 7 * (nth - 1)).padStart(2, "0")}`; };
+      return y % 2 ? (STATE.fundCal.newGov.includes(y) ? tue(2, 3) : tue(1, 4)) : `${y}-03-17`;
+    },
+    govWhen: (y) => (y % 2 ? (STATE.fundCal.newGov.includes(y) ? "in February" : "in January") : "in March"),
+    prep: (y) => ({
+      note: y % 2 ? `The governor's budget for the two years from July ${y} is due ${fmtDate(STATE.fundCal.govDue(y))}.`
+        : "The governor proposes changes to the two-year budget in March, after the February forecast (March 18, 2024; March 17, 2026).",
+      rows: [{ who: "gov", k: "f:gov", ask: ["include it in the governor's budget", "keep it out of the governor's budget"], role: "Proposes the budget the Legislature starts from." }],
+    }),
+    houses: {
+      note: "Each house then sets how much each of its committees can spend.",
+      reps: ["help get it into the committee's budget bill", "help keep it out of the committee's budget bill"],
+      chair: ["include it in their budget bill", "keep it out of their budget bill"],
+      role: (h) => (h === "S" ? "Chairs the Senate Finance Committee, which reviews the Senate's budget bills." : "Chairs the House Ways and Means Committee, which reviews the House's budget bills."),
+    },
+    // ("The House passed most of its budget bills by May 4 and the Senate by May 6.")
+    passedWords: "passed most of its budget bills by",
+    chairAsk: ["include it in their budget bill", "keep it out of their budget bill"],
+    final: (y) => `Conference committees settle the final budget bills, usually in May${y % 2 ? "; the two-year budget must be in place by June 30" : ""}.`,
+    finalReps: ["help keep it in the final budget bill", "help keep it out of the final budget bill"],
+  },
   // The governor can veto items in an appropriation bill (Minn. Const. art. IV, sec. 23): an omnibus bill's part that
   // spends money can be vetoed alone (tracker.html's viaPlan()).
   itemVeto: true,

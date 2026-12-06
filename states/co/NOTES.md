@@ -131,3 +131,36 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 
 The bill panel links leg.colorado.gov/testimony (sites.coleg.gov/public-testimony): one form for every hearing; the app keeps the chosen bill in the browser, so it can't be linked to a bill. Its API (api.coleg.gov/witness, with a key embedded in the app) isn't used.
 - **Laws referred to the voters (2026-12-03; states/referred.py, docs/features.md):** the TABOR questions the governor signed before they went to the voters are now marked from ballot_results.json's "referred" entries (stage 3, `ballot`, not laws): SB23-303 (Proposition HH, rejected), HB23-1290 (II), HB24-1436 (JJ), HB24-1349 (KK), HB25-1274 (LL and MM, one entry with both results in its words); SB26-135 (NN) is the converter's own ("Adopted", never the governor's). Results from the Secretary of State's abstracts. The "Referred to the voters" step no longer reads "Referred to the The Voters Committee" (billfacts.js's plainAction()).
+
+## The money step (2026-12-05)
+
+- **What the panel says (states/co/money.py; profile.js `moneyLine` and `fundCal`; tracker.html's moneyAhead() hook
+  STATE.moneyLine).** A bill in a house's Appropriations Committee (the version's status says which house: "Passed the
+  Senate" with the committee Appropriations is the House's) gets one line: "Of bills sent to the House Appropriations
+  Committee in 2024–25, 8 in 10 became law, about half of them after the budget passed." The tip: a bill that costs money
+  carries its own appropriation, so once approved on its merits it goes to Appropriations, which weighs its cost (House Rule
+  25(e)(1)(E.3)); the Joint Budget Committee writes the Long Bill in February and March, it passes in April, and many of
+  these bills are taken up after that, from the money the budget leaves for new laws. Nothing is said of a bill still in its
+  policy committee (no fiscal-note flag is downloaded) or of the Long Bill itself.
+- **Rules and calendar (read 2026-12-05 on leg.colorado.gov):** House Rule 25 (Appropriations "as calendared"; (E.3): after
+  another committee has considered a measure on its merits, Appropriations considers its fiscal impact, "the necessity of
+  appropriations to implement the measure and the amount and source of such appropriations"). Legislative Council Staff,
+  "Understanding the State Budget" (R24-1030): the governor's request goes to the JBC in early November (October 31 in
+  2025); briefings and hearings November-January; figure setting February-March; the Long Bill is introduced after the
+  mid-March forecasts and "must be based on current state law"; each house's Appropriations Committee hears it; the JBC is
+  usually its conference committee. LCS publishes "Bills Pending in Appropriations Committees" with each bill's cost during
+  the session (April 22, 2025: 42 in House Appropriations).
+- **Long Bill days (from its history):** 2024 HB 1430: introduced Mar 25, House Apr 1, Senate Apr 5, conference report
+  Apr 12/14; 2025 SB 206: Mar 31, Senate Apr 3, House Apr 10, Apr 21; 2026 HB 1410: Apr 6, House Apr 11, Senate Apr 16,
+  Apr 28. money.py gives fundStep() only `gov` (November 1 of the year before), `intro` and `final`, not each house's day:
+  with them fundStep() would ask for money "in the final budget", which isn't where a Colorado bill's money is.
+- **Measured (bills sent to each house's Appropriations Committee; the Long Bill aside; [sent, laws, laws it reported after
+  the Long Bill passed both houses, never reported]):** 2024 House 373, 312, 173, 47; Senate 336, 306, 188, 16. 2025 House
+  286, 244, 85, 24; Senate 266, 245, 93, 7. 2026 House 241, 209, 66, 17; Senate 227, 203, 69, 8. So in 2024–25: House 8 in
+  10 became law, Senate 9 in 10; about half of those laws were reported by Appropriations after the Long Bill passed.
+  Colorado passes about three in four of all its bills, so the line says less than in a state where money committees hold
+  most bills.
+- **The asks (fundCal):** from the governor's request until the Long Bill passes, your legislators ("urge the Appropriations
+  Committee to fund it") and each Appropriations chair ("fund it from the money the budget leaves for new laws"); after it
+  passes, `afterNote` only ("Now the Appropriations Committees take up most bills that cost money ..."); the bill's own
+  committee row already asks the chair. No JBC row: contacts.py doesn't list the Joint Budget Committee.

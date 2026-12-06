@@ -279,9 +279,9 @@ const STATE = {
     houses: {
       note: (y) => {
         const past = Object.entries(DATA.moneyFacts?.budget || {}).filter(([k, f]) => +k < y && f.final).slice(-3).map(([, f]) => fmtDate(f.final));
-        return `The appropriations committees hold hearings on it in the spring; the General Assembly passes the budget bills by May 31, or later with three-fifths of each house.${past.length ? ` Recent budgets passed ${past.join("; ")}.` : ""}`;
+        return `The appropriations committees hold hearings on it in the spring, and the budget usually passes by May 31.${past.length ? ` Recent budgets passed ${past.join("; ")}.` : ""}`;
       },
-      chair: ["include money for it in the budget", "leave it out of the budget"],
+      chair: ["include it in the budget", "leave it out of the budget"],
       role: (h) => `Chairs the ${HOUSE[h]} Appropriations Committee, which handles the ${HOUSE[h]}'s side of the budget.`,
     },
     leadRole: (h) => `Leads the ${HOUSE[h]}, and with its budget negotiators decides what's in the budget.`,

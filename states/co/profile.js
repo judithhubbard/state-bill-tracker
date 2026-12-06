@@ -181,4 +181,41 @@ const STATE = {
   commNotes: {},
   moneyCommittees: { S: "Appropriations", H: "Appropriations" },
   secondCommittee: "Bills that cost money go on to the Appropriations Committee.",
+  // The money step (2026-12-05; states/co/money.py, states/co/NOTES.md "The money step"; tracker.html's moneyAhead() calls
+  // this): a bill in a house's Appropriations Committee (the version's status says which house: "Passed the Senate" is the
+  // House's), with what became of such bills in the finished sessions (DATA.moneyRoute.sent: [sent, laws, laws reported
+  // after the Long Bill passed, held]). The Long Bill itself gets no line.
+  moneyLine: (b, M, R, inComm) => {
+    const v = b.vers.find((x) => x.committee && commKey(x.committee) === "appropriations");
+    if (!v || /\bLong Appropriations Bill\b/i.test(b.title || "")) return null;
+    const st = v.statusDesc || "", h = /^In Senate|Passed the House/i.test(st) ? "S" : /^In House|Passed the Senate/i.test(st) ? "H" : null;
+    const x = h && R.sent?.[h];
+    if (!h) return null;
+    // (The owner's plain pattern of 2026-12-05: what's going on, how bills like it did, then fundStep()'s note.)
+    const rule = h === "H" ? " (House Rule 25(e)(1)(E.3))" : "";
+    const tip = `A bill that costs the state money carries its own appropriation, so once a committee approves it on its merits it goes to the Appropriations Committee, which weighs its cost${rule}. The Joint Budget Committee writes the budget, the Long Bill, in February and March; it passes in April, and the Appropriations Committees take up many of these bills after that, from the money the budget leaves for new laws. The session ends in early May.`;
+    const what = `This bill would cost money, so it also goes to the ${TERM(`${HOUSE[h]} Appropriations Committee`, tip)}.`;
+    if (!(x?.[0] >= 40)) return { lines: [what], likely: true };
+    const r = x[1] >= 20 ? x[2] / x[1] : 0, after = r >= 0.6 ? ", most after the budget passed in April" : r >= 0.4 ? ", about half of them after the budget passed in April" : "";
+    return { lines: [what, likeIt(x[1] / x[0], R.years[0], R.years[1], { tail: after })], likely: true };
+  },
+  // The funding asks (fundStep(), 2026-12-05): one budget a year, the Long Bill, written by the Joint Budget Committee from
+  // the governor's request of early November and passed in April. Bills that cost money aren't funded in the Long Bill
+  // (it follows current law) but by their own appropriation clauses, so the asks are to the Appropriations Committees and
+  // your legislators until the budget passes (money.py gives no house days, so no "final budget" season), then
+  // afterNote: the committees take up most of these bills in the session's last weeks (the bill's own committee row asks
+  // the chair).
+  fundCal: {
+    govDue: (y) => `${y - 1}-11-01`,
+    govWhen: "in November",
+    govLabel: "The governor's budget request",
+    houses: {
+      note: "After the budget passes in April, the committee decides which bills to pay for from the money left over.",
+      reps: ["help get it funded", "help keep it from being funded"],
+      chair: ["fund it", "not fund it"],
+      role: (h) => `Chairs the ${HOUSE[h]} Appropriations Committee, which weighs what bills cost.`,
+    },
+    chairAsk: ["fund it", "not fund it"],
+    afterNote: "Now the committee decides which bills to pay for from the money left over, before the session ends in early May.",
+  },
 };

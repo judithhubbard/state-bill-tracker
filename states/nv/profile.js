@@ -257,9 +257,9 @@ const STATE = {
     oddYears: true,
     govDue: (y) => STATE.plusDays(STATE.opens(y), -14),
     govWhen: "at least 14 days before the session",
-    houses: { note: "The Assembly Ways and Means and Senate Finance Committees go through the governor's budget together and close it in May.",
-      reps: ["urge the money committees to include money for it", "urge the money committees to leave it out"],
-      chair: ["include money for it in the budget", "leave it out of the budget"] },
+    houses: { note: "The Assembly Ways and Means and Senate Finance Committees go through the governor's budget together and finish it in May.",
+      reps: ["help get it into the budget", "help keep it out of the budget"],
+      chair: ["include it in the budget", "leave it out of the budget"] },
     oneBill: "end",  // (the Appropriations and Authorized Expenditures Acts, each passed by both houses in the last days)
     final: "Both houses pass the budget bills at the session's end.",
   },

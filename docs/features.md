@@ -713,6 +713,58 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   fundStep()'s new hook: `budgetComms` (the committee that writes a house's budget, by its contacts
   name, when it isn't STATE.moneyCommittees: New Jersey's Assembly Budget Committee, Massachusetts's "Ways and Means"; its
   row's label from `chairLabel`).
+  **Arizona, Tennessee, Maryland, Minnesota, Colorado (2026-12-05, notes/todo.md item 19(a); each NOTES.md "The money
+  step"):** the line is written in each profile, `STATE.moneyLine(b, M, R, inComm)` -> {lines, likely, comms}, through one
+  hook at the end of moneyAhead() (the words stay in the page). Arizona: a bill whose short title says it makes an
+  appropriation: "Of bills like that in 2024–25, almost none became law on their own" (5 of 285), else a bill in an
+  Appropriations Committee with what became of such bills (2025: House 10 of 186, Senate 24 of 149; only apps.azleg.gov's
+  records name committees, so 2025 on); no asks for tax bills; the governor until five days after the session opens (A.R.S.
+  35-111), then your legislators and each Appropriations chair (else the leader) until the general appropriations act
+  passes. Tennessee: a bill "placed behind the budget" and still waiting (moneyOf(b).bb): "Of bills placed there in
+  2023–24, 5 in 10 became law, nearly all in the session's last days, after the budget passed" (130 of 272), else a
+  version in Finance, Ways and Means with its rate; the calendar from the appropriations bill's own history; asks to the
+  governor, then your legislators and the leaders (no chairs in the contacts); no rule cited (capitol.tn.gov bars robots);
+  states/tn/convert.py now reads "Re-ref. Finance, Ways, and Means Committee" as a referral. Maryland: committees are by
+  subject (B&T and Appropriations bills became law at the state's usual rate), so the sign is the DLS synopsis's clause
+  naming the Governor and the budget bill (money.py's `kind()`): "It would require the governor to put money for it in the
+  budget." (mandated appropriation), "... let the governor ..., but wouldn't require it.", or "... change money the law
+  requires ..." (no asks); no rate; asks follow the executive budget (the governor until the third Wednesday of January;
+  the General Assembly may cut and move money but not raise the total, art. III sec. 52), then each budget chair and your
+  legislators, the other house once one has passed it (`oneBill`); the budget's days from the roll calls' calendar dates
+  (the bill list's are legislative days, weeks late), else money.py's `KNOWN`. Minnesota: nearly every committee is a
+  finance committee, so the sign is the Revisor's title: "and money appropriated" ("Few bills like this pass on their own
+  (17 of 1,268 in 2023–24): the finance committees usually hold them for possible inclusion in their omnibus budget
+  bills.") or "bonds issued" (the bonding bill, 1 of 591); asks to the chair of the committee writing the omnibus bill for
+  the bill's area in each house; the governor's budget due the fourth Tuesday in January, the third Tuesday in February
+  after a new governor's election (16A.11; `fundCal.newGov` by hand). Colorado: a bill in a house's Appropriations
+  Committee: "8 in 10 became law, about half of them after the budget passed" (Senate 9 in 10; House Rule 25(e)(1)(E.3) and
+  the Long Bill in the tip; Colorado passes about 3 in 4 of all bills); until the Long Bill passes, your legislators and
+  each Appropriations chair asked to "fund it from the money the budget leaves for new laws", then `afterNote` only
+  (money.py gives no house days: bills there carry their own appropriation, not money in the final budget).
+  **The money step in plain words (2026-12-05, the owner: the wording read "weirdly robotic and unclear"; she approved this
+  pattern for every state):** (1) one plain sentence of what's going on ("This bill would spend state money, so it also needs
+  a spot in the budget." / "This bill would cost money, so it also goes to the Appropriations Committee." / "This bill would
+  require the governor to fund it in the budget." / "This bill is on hold until the budget passes (since Apr 2)."); (2) how
+  bills like it did, as a person says it, from `likeIt()` ("Since 2023, 30% of bills like it became law, most after the
+  budget passed in April"; "In 2025, ..." for one year; percentages, as everywhere on the site: the owner, 2026-12-06); (3) one or two
+  sentences of how the state makes its budget (fundStep()'s note: Arizona's "worked out by legislative leaders and the
+  governor, and usually passes in a few days in June", Maryland's "the governor writes the budget. Legislators can cut it
+  or move money around, but can't add to it", Minnesota's "Bills like this rarely pass on their own. They're usually folded
+  into one of the large budget bills each committee writes in April" (the counts in its tip), Tennessee's "Bills that cost
+  money wait until the last days of the session, when lawmakers decide which ones to pay for", Colorado's "After the budget
+  passes in April, the committee decides which bills to pay for from the money left over"); (4) the asks in plain verbs
+  ("include it in the budget", "help get it into the budget", "fund it" / "not fund it", Maryland's chairs "find room for
+  it", Minnesota's chairs "include it in their budget bill"; a state's chair words for every season in `fundCal.chairAsk`,
+  your legislators' once one budget bill has passed a house in `fundCal.repsAsk`, Minnesota's "The House passed most of
+  its budget bills by May 4" from `fundCal.passedWords`). Legal detail and citations only in the dotted words' tips.
+  test/wording_check.js (via data_check) fails when the money step or a profile's moneyLine/fundCal says one of the old
+  phrases ("push for money for it in the budget", "urge the Appropriations Committee to …", "makes an appropriation",
+  "placed behind the budget", "became law on their own", "Of bills sent to the …, n in 10 became law", "include money for
+  it"). Arizona's House Appropriations chair, which the web service doesn't name, is in profile.py's `HAND_CHAIRS` (from
+  the committee's agenda; until the next Legislature convenes), so the asks go to the chair, not the Speaker. The owner approved it for publishing on 2026-12-06 with two changes: no
+  "Approved by the ... Committee Feb 17; now in Appropriations" line in the box, and the reader's legislators listed once:
+  a "To pass it" row of theirs whose people are all in the "To fund it" row joins it ("Ask them to help get it funded and
+  to sign on as a co-sponsor.", taGroupsOf()). Odds stay percentages.
 - **Acting on omnibus bills (2026-11-30, the owner):** where bills become law inside a committee's omnibus bill, the panel
   says so and asks for it, for both sides. Measured from laws only (build_data.py's `omnibus_comms()`, in the stats part as
   `insights.omnibus`): a committee counts when 5 or more bills waiting in it became law inside a law that went through it in
@@ -926,10 +978,10 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   flag):** a committee's rows say which: "Assembly Appropriations chair, Asm. Lisa Swain", "Senate Military and Veterans'
   Affairs members who don't sponsor it" (taGroupsOf()'s `cn`: the committee's short name, the house once). The members'
   rows fold under "More people to ask (N) ›" where the first of them would be (taList(); open while one's draft is), so
-  the chair, the sponsor and your own legislators show first; testimony and funding rows are as before. A bill one
-  committee approved and sent to another says so first under "Next" (`movedOf()`: "Approved by the Assembly Military and
-  Veterans' Affairs Committee Oct 22; now in Appropriations"), New Jersey's with its money line ("... for a look at its
-  cost", said once). A bill that died when its session ended gets no committee rows (nobody can put it on an agenda).
+  the chair, the sponsor and your own legislators show first; testimony and funding rows are as before. (The line "Approved by the
+  Assembly Military and Veterans' Affairs Committee Oct 22; now in Appropriations" first under "Next", `movedOf()`, was
+  dropped on 2026-12-06 by the owner; New Jersey's money line now says "This bill would cost money, so it also goes to
+  the ...".) A bill that died when its session ended gets no committee rows (nobody can put it on an agenda).
   In committee, the "Your Assembly member and state senator" row (whereRow()) says the lookup also shows "whether they
   sit on these committees" ("this committee" for one); once they're known and neither sits on it, one line says so
   ("Neither sits on these committees; you can still ask them to support it.").

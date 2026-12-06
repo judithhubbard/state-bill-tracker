@@ -191,4 +191,45 @@ const STATE = {
   commNotes: {},
   moneyCommittees: { S: "Finance, Ways and Means", H: "Finance, Ways and Means" },
   secondCommittee: "Bills that cost money also go to Finance, Ways and Means in each house (in the House, first its subcommittee, where they often wait \"behind the budget\").",
+  // The money step (2026-12-05; states/tn/money.py, states/tn/NOTES.md "The money step"; tracker.html's moneyAhead() reads
+  // this), in the owner's plain pattern of 2026-12-05: a bill set aside "behind the budget" and still waiting there
+  // (moneyOf(b).bb: [house, day, still]): it's on hold until the budget passes, and what became of such bills in the last
+  // finished General Assembly; else a version in Finance, Ways and Means, and what became of that house's bills sent there.
+  moneyLine: (b, M, R, inComm) => {
+    const x = R.bb, bb = M.bb;
+    const tip = "Bills that would cost the state money go on to each house’s Finance, Ways and Means Committee (in the House, first its subcommittee), which can set one aside “behind the budget” until the budget is settled. The governor’s appropriations bill is filed in February and passes both houses in the session’s last week, in April; then the committee takes up the bills behind the budget once more. Those whose cost the budget covers can move on; the rest are usually taken off notice.";
+    const v = inComm.find((v) => isMoneyComm(v.p[0], v.committee));
+    if (!v) return null;
+    if (bb?.[2]) {
+      const after = x?.[1] >= 20 && x[2] / x[1] >= 0.6 ? `, ${x[2] / x[1] >= 0.9 ? "nearly all" : "most"} after the budget passed in April` : "";
+      const rate = x?.[0] >= 40 ? likeIt(x[1] / x[0], R.years?.[0], R.years?.[1], { tail: after }) : "";
+      const day = fmtDate(bb[1]).replace(/, \d{4}$/, "");
+      // (Once this year's budget has passed, fundStep()'s note says so: "was on hold".)
+      const fin = DATA.moneyFacts?.budget?.[isoToday().slice(0, 4)]?.final, waits = !(fin && isoToday() >= fin);
+      return { likely: true, lines: [`This bill ${waits ? "is" : "was"} ${TERM(waits ? "on hold until the budget passes" : "on hold until the budget passed", tip)} (since ${esc(day)}).`, ...(rate ? [rate] : [])] };
+    }
+    const h = v.p[0], s = R.sent?.[h];
+    return { likely: true, lines: [`This bill would cost money, so it also goes to the ${TERM(`${HOUSE[h]} Finance, Ways and Means Committee`, tip)}.`, ...(s?.[0] >= 40 ? [likeIt(s[1] / s[0], R.years?.[0], R.years?.[1])] : [])] };
+  },
+  // The funding asks (tracker.html's fundStep()): one budget a year, the general appropriations bill. The governor proposes it
+  // in the State of the State address, usually late January or early February (March 4 in 2019, a new governor's first
+  // year), and the bill is filed a week or two later (DATA.moneyFacts.budget[y].gov, from the records); both houses pass it
+  // in the session's last week (April 16 in 2025 and 2026).
+  fundCal: {
+    govDue: (y) => DATA.moneyFacts?.budget?.[y]?.gov || `${y}-${y % 4 === 3 ? "03-31" : "02-20"}`,
+    govWhen: (y) => { const d = DATA.moneyFacts?.budget?.[y]?.gov; return d ? fmtDate(d).replace(/, \d{4}$/, "") : ""; },
+    govLabel: "The governor's budget bill",
+    prep: (y) => ({ note: `The governor proposes the ${y} budget in the State of the State address, usually in late January or early February.`, rows: [
+      { who: "gov", k: "f:gov", ask: ["include it in the budget", "keep it out of the budget"], role: "Writes the budget the General Assembly starts from." },
+    ] }),
+    houses: {
+      note: "Bills that cost money wait until the last days of the session, when lawmakers decide which ones to pay for.",
+      reps: ["help get it funded", "help keep it out of the budget"],
+      chair: ["fund it", "not fund it"],
+      role: (h) => `Chairs the ${HOUSE[h]} Finance, Ways and Means Committee, which goes through the budget.`,
+    },
+    chairAsk: ["fund it", "not fund it"],
+    final: "Both houses pass the budget within a day or so of each other.",
+    afterNote: "Bills whose cost it covers can still pass in the session's last days; the others usually wait for another year.",
+  },
 };

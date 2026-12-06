@@ -131,3 +131,35 @@ yet. Record any answer's terms here and in notes/data-requests.md before changin
   "2025:SJR25") from an official copy read by hand or another official source. 2025's SJR 551 (judicial election day),
   SJR 618 and SJR 624 are first passages (or first passages again): the voters decide in 2030 at the earliest. The
   2022 ballot's four amendments came from sessions the site doesn't show.
+
+## The money step (2026-12-05, notes/todo.md item 19(a))
+
+`states/tn/money.py`, the profile's `moneyLine` (read by tracker.html's moneyAhead() through `STATE.moneyLine`) and
+`fundCal` (fundStep()). No rule could be read at its source: capitol.tn.gov and wapp.capitol.tn.gov (the rules, Fiscal
+Review's notes) bar all robots but named search engines, and sos.tn.gov and www.tn.gov answer 403; so the line says only
+what the histories show, and the calendar is the general appropriations bill's own history.
+- **Behind the budget:** a bill that would cost money goes on to Finance, Ways and Means (in the House, first its
+  subcommittee), which can set it aside: "Placed behind the budget" (House) or "Action deferred in Senate Finance, Ways,
+  and Means Committee / Behind Budget". Once the appropriations bill has passed, the subcommittee's last calendar takes
+  them up; those approved move on in the session's last days, the rest are taken off notice. 2023-24: 272 bills placed
+  there, 130 became law, 121 of them on or after the day the budget passed both houses ("5 in 10 became law, nearly all in
+  the session's last days, after the budget passed"); 2025-26: 317, 160, 152. `money.py`'s `behind()` gives each bill's
+  latest placement and whether it's still waiting (no later approval, report, off-notice or failure): moneyOf(b).bb.
+- **Otherwise in Finance, Ways and Means:** "Of bills sent to the House Finance, Ways and Means Committee in 2023–24, 6 in
+  10 became law" (versions sent there, 2023-24: House 573, 340 laws; Senate 402, 186). Both lines ask for funding (likely).
+- **The calendar:** the general appropriations bill ("Makes appropriations for the fiscal years beginning July 1, ...")
+  filed for the governor after the State of the State: Feb 13, 2023; Feb 8, 2024; Feb 14, 2025; Feb 9, 2026; passed by both
+  houses Apr 19-20, 2023; Apr 18, 2024; Apr 16, 2025; Apr 16, 2026 (`budget()`). Before the bill is filed: ask the governor
+  (`prep`); then your legislators and each house's leader (contacts have no committee chairs for Tennessee, so fundStep()'s
+  chair rows fall back to the leaders); after: `afterNote`. The governor's due day without a filed bill: February 20, or
+  March 31 in a new governor's first year (2027: Bill Lee is term-limited; his first address was March 4, 2019).
+- **Re-referrals (convert.py, found here):** the House's "Re-ref. Finance, Ways, and Means Committee" / "Re-ref. to Calendar &
+  Rules Committee" (about 60 lines in 2023-26) weren't read as referrals, so HB 16 of 2025, re-referred to Finance, Ways and
+  Means and placed behind the budget, still showed "now in Calendar and Rules". Now read as one (a re-referral to a
+  subcommittee keeps the bill in its committee, as "Assigned to s/c" does): 9 records changed in 2023-24, 8 in 2025-26
+  (committee shown; 7 bills back from stage 1 to 0, re-referred from the floor or Calendar and Rules to a committee).
+- The shared LegiScan converter's `budget` flag marks bills whose titles mention a budget, not the appropriations bill;
+  `money.py` finds the appropriations bill by its title (`APPROP`).
+- **When it shows:** only while a session runs (fundStep() and the line need a live bill): nothing until January 2027.
+  Check then that 2027's appropriations bill is found (a new governor may file it in March) and that the 115th's first
+  bills placed behind the budget carry `bb`.

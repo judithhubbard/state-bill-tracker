@@ -3845,7 +3845,7 @@ function suspenseStep(b, v, opp) {
   const note = `It's on the suspense file, decided in one vote-only hearing with no testimony.${when}${E.placed >= 100 ? ` In the last two sessions the committee held ${aboutIn(E.held, E.placed)} of the bills on it.` : ""}`;
   return { note, money: { season: "suspense", rows: [
     { who: "chair", house: h, ask: ["release it from the suspense file", "hold it on the suspense file"], role: "Decides with the leaders which bills on the suspense file are held." },
-    { who: "reps", house: h, ask: ["urge the Appropriations Committee to release it", "urge the Appropriations Committee to hold it"], role: "Represents you, and can press the committee." },
+    { who: "reps", house: h, ask: ["help get it released from the suspense file", "help keep it on the suspense file"], role: "Represents you, and can press the committee." },
   ] } };
 }
 // California: a bill still before a policy committee whose latest version goes to a fiscal committee
@@ -3929,14 +3929,14 @@ function budgetAmendStep(b, opp) {
       const it = ids.length === 1 ? ids[0] : "the amendments for it";
       rows.push({ who: "chair", house: h, k: `m:chair:${h}`, ask: [`include ${it} in the committee's budget`, `leave ${it} out of the committee's budget`], role: `Chairs ${comm(h)}, which writes the ${HOUSE[h]}'s budget.` });
       // (Your legislator there, unless the bill waits in that committee, whose members are asked for their votes already.)
-      if (!b.vers.some((v) => v.p[0] === h && v.committee && commKey(v.committee) === commKey(STATE.moneyCommittees?.[h]))) rows.push({ who: "reps", house: h, k: `m:reps:${h}`, ask: [`urge ${comm(h)} to include ${it}`, `urge ${comm(h)} to leave ${it} out`], role: "Represents you, and can press the committee." });
+      if (!b.vers.some((v) => v.p[0] === h && v.committee && commKey(v.committee) === commKey(STATE.moneyCommittees?.[h]))) rows.push({ who: "reps", house: h, k: `m:reps:${h}`, ask: [`help get ${it} into the committee's budget`, `help keep ${it} out of the committee's budget`], role: "Represents you, and can press the committee." });
       for (const e of filed.filter((x) => x[1] === h && groupOf(budget(x)) === g && /\s/.test(x[4] || ""))) rows.push({ who: "patron", house: h, name: e[4], k: `m:patron:${e[3]}`, ask: [`press ${comm(h)} to include Item ${e[2]} #${e[3]}`, ""], role: "Filed the budget amendment." });
     }
     // Both committees' budgets are out, and the two houses haven't settled the final one: the conference committee does.
     if (!due.length && inIt.length && !inG.some(([, B]) => B.done && t >= B.done)) {
       out.push("A conference committee of both houses settles the final budget before the session ends.");
       for (const h of BOTH) rows.push({ who: "chair", house: h, k: `m:chair:${h}`, ask: [inIt.includes(h) ? "keep it in the final budget" : "agree to it in the final budget", "leave it out of the final budget"], role: `Leads the ${HOUSE[h]}'s budget conferees.` });
-      rows.push({ who: "reps", k: "m:reps", ask: ["urge the budget conferees to keep it in the final budget", "urge the budget conferees to leave it out of the final budget"], role: "Represent you." });
+      rows.push({ who: "reps", k: "m:reps", ask: ["help keep it in the final budget", "help keep it out of the final budget"], role: "Represent you." });
     }
   }
   if (!lines.length && !out.length) return null;
@@ -4054,7 +4054,7 @@ function moneyRows(b, money, opp, P, mine) {
     if (g && r.who === "chair" && r.k) g.label = g.label.replace(/^The chair/, (!r.comm || r.budget) && STATE.fundCal?.chairLabel ? STATE.fundCal.chairLabel(r.house) : r.comm ? `The chair of the ${moneyName(r.house, r.comm)}` : `The ${HOUSE[r.house]} ${STATE.moneyCommittees?.[r.house] || ""} chair`.replace(/\s+chair$/, " chair"));
     // (One person: "Decides", "Represents".)
     const role = g && g.people.length === 1 ? r.role.replace(/^(Represent|Decide|Settle|Chair)\b/, "$1s") : r.role;
-    if (g) out.push({ ...g, desc: g.plainAsk || `${g.lead ? `${g.lead} ` : ""}Ask ${g.gov ? EXEC.the : r.who === "chair" ? "the chair" : r.who === "leaders" && g.people.length === 1 ? `the ${leaderTitle(Ls[g.people[0].house])}` : "them"} to ${ask.replace(/\byour house's\b/, "their house's")}.`, role, ask, kind: "ask" });
+    if (g) out.push({ ...g, desc: g.plainAsk || `${g.lead ? `${g.lead} ` : ""}Ask ${g.gov ? EXEC.the : r.who === "chair" ? "the chair" : r.who === "leaders" && g.people.length === 1 ? `the ${leaderTitle(Ls[g.people[0].house])}` : g.people.length === 1 ? nameRef(g.people[0].name, g.people[0].house) : "them"} to ${ask.replace(/\byour house's\b/, "their house's")}.`, role, ask, kind: "ask" });
   }
   return out;
 }
@@ -4071,8 +4071,15 @@ const moneyName = (h, c) => (STATE.moneyName ? STATE.moneyName(h, c) : commWord(
 // A committee that weighs bills' cost: the state's money committee, or (Florida) an appropriations or budget subcommittee
 // or Fiscal Policy (states/fl/convert.py's is_money_comm()).
 const isMoneyComm = (h, c) => !!c && (commKey(c) === commKey(STATE.moneyCommittees?.[h]) || (STATE.code === "fl" && /(?:^|\s)(?:Appropriations|Budget)$|^Fiscal Policy$/.test(c)));
-// "8 in 10", "nearly all".
-const tenths = (r) => { const n = Math.round(r * 10); return n >= 10 ? "nearly all" : n <= 0 ? "almost none" : `${n} in 10`; };
+// How bills like it did, as a person would say it (2026-12-05, the owner: the money step in plain words; 2026-12-06: the
+// site keeps percentages): "Since 2023, 30% of bills like it became law, most after the budget passed in April." r: the
+// share; a, z: the first and last years measured ("In 2025, ..." for one); o.did ("became law"), o.what ("bills like it"),
+// o.tail (said only from 20% up).
+function likeIt(r, a, z, o = {}) {
+  const pc = Math.round(r * 100), what = o.what || "bills like it", did = o.did || "became law";
+  const s = `${!a ? "" : z && z !== a ? `Since ${a}, ` : `In ${a}, `}${pc}% of ${what} ${did}${pc >= 20 && o.tail ? o.tail : ""}.`;
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 // "2017–24", "2023–25", "2023".
 const yearsSpan = (a, z) => (!a ? "" : z && z !== a ? `${a}–${String(z).slice(2)}` : `${a}`);
 const dollars = (n) => (n >= 1e6 ? `$${+(n / 1e6).toFixed(n >= 1e8 ? 0 : 1)} million` : `$${n.toLocaleString("en-US")}`);
@@ -4086,26 +4093,6 @@ function likeTip(sig) {
 }
 // What the record shows about the money step ahead, for a bill still before a policy committee (or already in the money
 // committee). {html (grey lines), likely (show the funding asks), has (Washington: the budgets that include it)} or null.
-// A bill one committee approved and sent to another (2026-12-03, the owner), said plainly first under "Next":
-// {text: "Approved by the Assembly Military and Veterans' Affairs Committee Oct 22; now in Appropriations", h, to}, from the
-// version's history: the report that sent it to the committee it's in now, and the referral before it. null otherwise.
-function movedOf(b, inComm) {
-  for (const v of inComm) {
-    const acts = v.actions, cur = commKey(v.committee), h = v.p[0];
-    const to = (t) => /^(?:REPORTED (?:REFERRED|AND COMMITTED)|(?:RE-?)?REFERRED|COMMITTED) TO (.+)$/i.exec(t || "")?.[1] || "";
-    let i = acts.length - 1;
-    while (i >= 0 && !(commKey(to(acts[i][1])) === cur && (/^REPORTED/i.test(acts[i][1]) || acts.some(([d, t]) => d === acts[i][0] && /^REPORTED\b/i.test(t))))) i--;
-    if (i < 0) continue;
-    let j = i - 1;
-    while (j >= 0 && !(to(acts[j][1]) && commKey(to(acts[j][1])) !== cur && !/^REPORTED/i.test(acts[j][1]))) j--;
-    if (j < 0) continue;
-    const named = (n) => DATA.contacts?.committees?.[`${h}:${commKey(n)}`]?.name || n.toLowerCase().replace(/\b[a-z]/g, (x) => x.toUpperCase()).replace(/ (And|Of|The|For|On)\b/g, (m, w) => ` ${w.toLowerCase()}`);
-    const was = commPlain(named(to(acts[j][1]))), now = commPlain(named(v.committee));
-    const house = UNI || new RegExp(`^${HOUSE[h]}\\b`, "i").test(was) ? "" : `${HOUSE[h]} `;
-    return { h, to: now, text: `Approved by the ${house}${was} Committee ${new Date(`${acts[i][0]}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}; now in ${now}` };
-  }
-  return null;
-}
 function moneyAhead(b, inComm) {
   const code = STATE.code, M = moneyOf(b) || {}, R = DATA.moneyRoute || {}, t = isoToday();
   const pol = inComm.find((v) => !isMoneyComm(v.p[0], v.committee) && commKey(v.committee) !== "rules");
@@ -4113,7 +4100,6 @@ function moneyAhead(b, inComm) {
   const lines = [];
   let likely = inMoney, has = null;
   const comms = {};  // (each house's money committee the referral names: Florida's subcommittees)
-  let moved = "";  // (New Jersey's: the line saying it moved on, which goes first under "Next")
   if (code === "ny" && R.avg && (pol || inMoney)) {
     // Two lines at most (2026-12-02, the owner: short, plain): the routing rate for a bill in its policy committee
     // (notes/ny-money-routing.md: the rate for the bill's committee and signal, from finished sessions, shown only 15 points
@@ -4124,21 +4110,22 @@ function moneyAhead(b, inComm) {
     if (pol) {
       const h = pol.p[0], c = R.comm?.[`${h}:${commKey(pol.committee)}`], avg = R.avg[h], mc = moneyComm(h);
       const sig = M.s?.[h] || "";
-      const say = (r) => (h !== "S" ? tenths(r) : r >= 0.45 && r < 0.55 ? "about half" : r >= 0.55 && commKey(pol.committee) !== "budgetrevenue" ? "6 in 10" : tenths(r));
+      // (Percentages, 2026-12-06; the Senate's rounded to tens, in words it can stand behind: "about 60%".)
+      const say = (r) => (h !== "S" ? `${Math.round(r * 100)}%` : `about ${Math.round(r * 10) * 10}%`), since = `since ${R.years[0]}`;
       const cw = `the ${HOUSE[h]} ${esc(commWord(commPlain(pol.committee)))}`;
       if (c && avg && !(h === "S" && t.slice(5, 7) > "05")) {
         const cell = sig && c[2] >= 40 ? [c[3], c[2], sig] : !sig && c[4] >= 40 ? [c[5], c[4], "none"] : [c[1], c[0], ""];
         const rate = cell[0] / cell[1], base = avg[1] / avg[0];
-        const like = cell[2] ? TERM("bills like this", likeTip(cell[2])) : "bills";
-        if (rate - base >= 0.15) lines.push(`Of ${like} that got out of ${cw} in ${yrs}, ${say(rate)} went to ${esc(mc)} next.`);
-        else if (base - rate >= 0.15) lines.push(`Most ${like} that get out of ${cw} don't go to ${esc(mc)}: ${say(rate)} did in ${yrs}.`);
+        const like = cell[2] ? TERM("bills like it", likeTip(cell[2])) : "bills";
+        if (rate - base >= 0.15) lines.push(`Since ${R.years[0]}, ${say(rate)} of ${like} that got out of ${cw} went on to ${esc(mc)}, which weighs what bills cost.`);
+        else if (base - rate >= 0.15) lines.push(`Most ${like} that get out of ${cw} don't go on to ${esc(mc)}: ${since}, ${say(rate)} did.`);
         if (h === "S" ? rate >= 0.5 : rate >= 0.6) likely = true;
       }
       // Its other house's version is already in that house's money committee: a line of its own only when nothing else
       // says where this one goes; else a sentence in the tip.
       const o = h === "S" ? LOW : "S", ov = b.vers.find((v) => v.p[0] === o && v.committee && isMoneyComm(o, v.committee)), cp = R.comp?.[h];
       if (ov && cp && cp[0] >= 40) {
-        const s = `Its ${HOUSE[o]} version is in the ${commWord(moneyComm(o))}; of ${HOUSE[h]} bills like that, ${say(cp[1] / cp[0])} went to ${mc} too (${yrs}).`;
+        const s = `Its ${HOUSE[o]} version is in the ${commWord(moneyComm(o))}. ${since.replace(/^s/, "S")}, ${say(cp[1] / cp[0])} of ${HOUSE[h]} bills like that went to ${mc} too.`;
         if (lines.length) tip.push(s); else lines.push(esc(s));
         if (cp[1] / cp[0] >= 0.6) likely = true;
       }
@@ -4150,7 +4137,7 @@ function moneyAhead(b, inComm) {
       const a = sum(R.after), j = sum(R.june), y = +t.slice(0, 4);
       const vc = Object.entries(DATA.moneyFacts?.vetoCost || {}).filter(([yy]) => +yy < y).pop();
       if (vc) tip.unshift(`One can pass on its own, but ${EXEC.the} often vetoes a bill whose cost isn't in the budget: ${vc[1][0]} of ${vc[1][1]} vetoes in ${vc[0]} gave that reason.`);
-      if (all >= 100 && a / all >= 0.5) lines.push(`Most bills like this ${TERM("pass after the budget", tip.join(" "))}${j / all >= 0.5 ? ", in June" : ""} (${Math.round((100 * a) / all)}% in ${yrs}).`);
+      if (all >= 100 && a / all >= 0.5) lines.push(`Most bills like it ${TERM("pass after the budget", tip.join(" "))}${j / all >= 0.5 ? ", in June" : ""} (${Math.round((100 * a) / all)}% since ${R.years[0]}).`);
     }
   } else if ((code === "fl" || code === "hi") && pol) {
     // The referral names the money committee behind the policy one (states/fl, states/hi convert.py's moneyRef): the route.
@@ -4158,20 +4145,20 @@ function moneyAhead(b, inComm) {
     if (ref) {
       likely = true;
       comms[ref[0]] = ref[1];
-      lines.push(`It's also referred to the ${esc(moneyName(ref[0], ref[1]))}, where bills that cost money are weighed.`);
+      lines.push(`This bill also has to go through the ${esc(moneyName(ref[0], ref[1]))}, which weighs what bills cost.`);
       const n = R.named;
-      if (n && n[0] >= 40) lines.push(`Of bills referred this way that got out of their first committee in ${yearsSpan(R.years[0], R.years[1])}, ${tenths(n[1] / n[0])} went on to it.`);
+      if (n && n[0] >= 40) lines.push(likeIt(n[1] / n[0], R.years[0], R.years[1], { what: "bills like it that got out of their first committee", did: "went on to it" }));
     }
   } else if (code === "nv") {
     // The fiscal note line and the Fiscal Analysis Division's notice (states/nv/money.py).
     const [note, elig] = M.f || [], both = `${moneyComm(LOW)} or ${moneyComm("S")}`;
-    if (/not included in Executive Budget/i.test(note || "")) { likely = true; lines.push(`Its fiscal note says it spends money that isn't in the governor's budget, so ${esc(both)} would have to add it.`); }
-    else if (/included in Executive Budget/i.test(note || "")) lines.push("Its fiscal note says the money it spends is in the governor's budget.");
-    else if (/^Yes$/i.test(note || "") && pol) lines.push("Its fiscal note says it would cost the state money.");
+    if (/not included in Executive Budget/i.test(note || "")) { likely = true; lines.push(`This bill would spend money that isn't in the governor's budget, so ${esc(both)} would have to add it.`); }
+    else if (/included in Executive Budget/i.test(note || "")) lines.push("This bill would spend money, and the governor's budget already has it.");
+    else if (/^Yes$/i.test(note || "") && pol) lines.push("This bill would cost the state money.");
     if (elig && pol) {
       likely = true;
       const n = R.notice, yrs = yearsSpan(R.years?.[0], R.years?.[1]);
-      lines.push(`The Legislature's fiscal staff flagged it on ${fmtDate(elig)} as one that ${TERM("may affect the budget", "A “notice of eligibility for exemption” (Joint Standing Rule 14.6): a bill that may affect the state’s budget can be exempted from the committee deadlines, usually so a money committee can take it up later.")}.${n && n[0] >= 40 ? ` Of bills flagged this way that got out of their first committee in ${yrs}, ${tenths(n[1] / n[0])} went on to ${esc(both)}.` : ""}`);
+      lines.push(`The Legislature's budget staff marked it on ${fmtDate(elig)} as one that ${TERM("may affect the budget", "A “notice of eligibility for exemption” (Joint Standing Rule 14.6): a bill that may affect the state’s budget can be exempted from the committee deadlines, usually so a money committee can take it up later.")}.${n && n[0] >= 40 ? ` ${likeIt(n[1] / n[0], R.years?.[0], R.years?.[1], { what: "bills like it that got out of their first committee", did: `went on to ${esc(both)}` })}` : ""}`);
     }
   } else if (code === "wa") {
     // Which of this year's budgets set money aside for it by number (states/wa/budget.py's provisos), each once it's out.
@@ -4197,18 +4184,17 @@ function moneyAhead(b, inComm) {
     // bill already there (and the subcommittee it was assigned to), with what happened to such bills in the finished
     // sessions of the same kind (long or short); one line, the referral share in its tip.
     const ref = pol && (M.r || []).find(([h, , , reached, still]) => h === pol.p[0] && still && !reached);
-    const yrs = yearsSpan(R.years?.[0], R.years?.[1]), wm = R.wm, sub = R.sub;
+    const wm = R.wm, sub = R.sub;
     if (inMoney && M.sub && sub?.[0] >= 40) {
       likely = true;
-      lines.push(`It was assigned to the Ways and Means ${TERM("Subcommittee", "Ways and Means’ subcommittees go through the bills it takes up; a subcommittee’s recommendation goes to the full committee for a vote.")} on ${esc(M.sub[0])} on ${fmtDate(M.sub[1]).replace(/, \d{4}$/, "")}. Of bills assigned to one in ${yrs}, ${tenths(sub[1] / sub[0])} became law.`);
+      lines.push(`This bill would cost money, so it's with the Ways and Means ${TERM("Subcommittee", "Ways and Means’ subcommittees go through the bills it takes up; a subcommittee’s recommendation goes to the full committee for a vote.")} on ${esc(M.sub[0])} (since ${fmtDate(M.sub[1]).replace(/, \d{4}$/, "")}). ${likeIt(sub[1] / sub[0], R.years?.[0], R.years?.[1])}`);
     } else if (ref || inMoney) {
       likely = true;
-      const tip = ref && R.named?.[0] >= 40 ? (`Of bills referred this way that got out of their first committee in ${yrs}, ${tenths(R.named[1] / R.named[0])} went on to it. The presiding officer can take the referral back at the committee’s request.`) : "";
+      const tip = ref && R.named?.[0] >= 40 ? (`${likeIt(R.named[1] / R.named[0], R.years?.[0], R.years?.[1], { what: "bills like it that got out of their first committee", did: "went on to it" })} The presiding officer can take the referral back at the committee’s request.`) : "";
       const late = R.years?.[0] % 2 && wm?.[3] >= 40 && wm[2] / wm[3] >= 0.6 ? ", most in the session's last month" : "";
-      const rate = wm?.[0] >= 40 ? `Of bills sent there in ${yrs}, ${tenths(wm[1] / wm[0])} became law${late}.` : "";
-      lines.push(ref ? `It's also ${TERM("referred to the Joint Committee on Ways and Means", tip)}, where bills that cost money are weighed.${rate ? ` ${rate}` : ""}`
-        : rate.replace(/^Of bills sent there/, "Of bills sent to Ways and Means"));
-      if (!lines[lines.length - 1]) lines.pop();
+      const rate = wm?.[0] >= 40 ? likeIt(wm[1] / wm[0], R.years?.[0], R.years?.[1], { tail: late }) : "";
+      lines.push(ref ? `This bill would cost money, so it also ${TERM("goes to the Joint Committee on Ways and Means", tip)}.` : "This bill would cost money, so it's in the Joint Committee on Ways and Means.");
+      if (rate) lines.push(rate);
     }
   } else if (code === "ne") {
     // Nebraska (states/ne/money.py, 2026-12-02): the A bill that carries this bill's money (Rule 5, Sec. 7), and what
@@ -4217,7 +4203,7 @@ function moneyAhead(b, inComm) {
     if (a) {
       likely = true;
       const after = af?.[0] >= 20 && af[1] / af[0] >= 0.6 ? ", most after the budget passed" : "";
-      lines.push(`Its ${TERM("A bill", "When a bill needs money to run a program, an “A bill” is drafted from its fiscal note at the Appropriations Committee chair’s direction. It goes with the bill through each round of debate; on Final Reading this bill is voted on first, then its A bill (Rule 5, Sec. 7). In a 90-day session, A bills that cost the General Fund money wait until the budget passes (Rule 8, Sec. 5).")}, ${esc(a[0])}, carries the money it needs.${ab?.[0] >= 40 ? ` Of bills with an A bill in ${yearsSpan(R.years[0], R.years[1])}, ${tenths(ab[1] / ab[0])} became law${after}.` : ""}`);
+      lines.push(`This bill would cost money, so it comes with ${TERM("a second bill", "An “A bill”: when a bill needs money to run a program, an A bill is drafted from its fiscal note at the Appropriations Committee chair’s direction. It goes with the bill through each round of debate; on Final Reading this bill is voted on first, then its A bill (Rule 5, Sec. 7). In a 90-day session, A bills that cost the General Fund money wait until the budget passes (Rule 8, Sec. 5).")}, ${esc(a[0])}, that pays for it.${ab?.[0] >= 40 ? ` ${likeIt(ab[1] / ab[0], R.years[0], R.years[1], { tail: after })}` : ""}`);
     }
   } else if (code === "tx") {
     // Texas (states/tx/money.py, 2026-12-02): a bill in House Appropriations or Senate Finance, and what became of such bills
@@ -4229,7 +4215,7 @@ function moneyAhead(b, inComm) {
     if (x?.[0] >= 40) {
       likely = true;
       const may = x[1] && x[2] / x[1] >= 0.9 ? ", nearly all in May, the session's last month" : x[1] && x[2] / x[1] >= 0.6 ? ", most in May, the session's last month" : "";
-      lines.push(`Of bills sent to the ${TERM(`${h === "S" ? "Senate Finance" : "House Appropriations"} Committee`, "These committees write each house’s version of the budget, the General Appropriations Act, and weigh bills that spend money; a conference committee of the two houses settles the final budget in the session’s last week.")} in ${yearsSpan(R.years[0], R.years[1])}, ${tenths(x[1] / x[0])} became law${may}.`);
+      lines.push(`This bill would cost money, so it's in the ${TERM(`${h === "S" ? "Senate Finance" : "House Appropriations"} Committee`, "These committees write each house’s version of the budget, the General Appropriations Act, and weigh bills that spend money; a conference committee of the two houses settles the final budget in the session’s last week.")}.`, likeIt(x[1] / x[0], R.years[0], R.years[1], { tail: may }));
     }
   } else if (code === "ut") {
     // Utah (states/ut/money.py, 2026-12-02): held in the other house as a "fiscal note bill" (Joint Rule JR4-4-101).
@@ -4237,12 +4223,12 @@ function moneyAhead(b, inComm) {
     if (M.h) {
       likely = true;
       const late = h?.[1] >= 40 && h[2] / h[1] >= 0.6 ? ", most in the session's last three days" : "";
-      lines.push(`It's held as a ${TERM("fiscal note bill", "Its fiscal note shows a cost of $20,000 or more to the state’s General Fund, Income Tax Fund or Uniform School Fund, so the other house holds it (the House in its Rules Committee, the Senate on a table) until the session’s last days, when legislators rank these bills and the budget’s final decisions are made. By noon on the 44th day each must be passed or defeated (Joint Rule 4-4-101).")}, waiting for the final budget decisions.${h?.[0] >= 40 ? ` Of bills held this way in ${yearsSpan(R.years[0], R.years[1])}, ${tenths(h[1] / h[0])} became law${late}.` : ""}`);
+      lines.push(`This bill would cost money, so it's ${TERM("on hold", "A “fiscal note bill”: its fiscal note shows a cost of $20,000 or more to the state’s General Fund, Income Tax Fund or Uniform School Fund, so the other house holds it (the House in its Rules Committee, the Senate on a table) until the session’s last days, when legislators rank these bills and the budget’s final decisions are made. By noon on the 44th day each must be passed or defeated (Joint Rule 4-4-101).")} until the session's last days, when lawmakers decide which bills to pay for.${h?.[0] >= 40 ? ` ${likeIt(h[1] / h[0], R.years[0], R.years[1], { tail: late })}` : ""}`);
     } else if (M.fn?.big && b.stage <= 2) {
       // Before it's held: its newest fiscal note shows a cost of $20,000 or more to those funds (states/ut/fiscal.py,
       // 2026-12-03). Not a prediction: in 2025 about 4 in 10 such bills were held (some passed
       // the other house "under suspension"), so the line says what the rule allows.
-      lines.push(`Its fiscal note shows a cost of $20,000 or more to the state’s general and education funds, so once it passes its own house, the other house can ${TERM("hold it until the session’s last days", "Joint Rule 4-4-101: the other house holds a “fiscal note bill” (the House in its Rules Committee, the Senate on a table) until legislators rank these bills and the budget’s final decisions are made. By noon on the 44th day each must be passed or defeated.")}, when the final budget decisions are made.`);
+      lines.push(`This bill would cost the state $20,000 or more, so once it passes its own house, the other house can ${TERM("hold it until the session’s last days", "Joint Rule 4-4-101: the other house holds a “fiscal note bill” (one whose fiscal note shows that cost to the General Fund, Income Tax Fund or Uniform School Fund: the House in its Rules Committee, the Senate on a table) until legislators rank these bills and the budget’s final decisions are made. By noon on the 44th day each must be passed or defeated.")}, when lawmakers decide which bills to pay for.`);
     }
   } else if (code === "wi") {
     // Wisconsin (states/wi/money.py, 2026-12-03): a bill in the Joint Committee on Finance (s. 13.093(1): bills that
@@ -4252,7 +4238,7 @@ function moneyAhead(b, inComm) {
     if (b.vers.some((v) => v.committee && commKey(v.committee) === "finance" && /committee/i.test(v.statusDesc || "")) && x?.[0] >= 40) {
       likely = true;
       const after = x[1] >= 20 && x[2] / x[1] >= 0.9 ? ", nearly all after the budget passed" : x[1] >= 20 && x[2] / x[1] >= 0.6 ? ", most after the budget passed" : "";
-      lines.push(`Of bills sent to the ${TERM("Joint Committee on Finance", "The Joint Committee on Finance, eight senators and eight representatives, writes the Legislature’s version of the two-year budget and weighs bills that spend money or change taxes. In a budget year, a bill that costs the state more than $10,000 a year can’t pass either house until the budget has passed both, unless the governor or the committee calls it an emergency (s. 16.47(2), Wis. Stats.).")} in ${yearsSpan(R.years[0], R.years[1])}, ${tenths(x[1] / x[0])} became law${after}.`);
+      lines.push(`This bill would cost money or change taxes, so it's in the ${TERM("Joint Committee on Finance", "The Joint Committee on Finance, eight senators and eight representatives, writes the Legislature’s version of the two-year budget and weighs bills that spend money or change taxes. In a budget year, a bill that costs the state more than $10,000 a year can’t pass either house until the budget has passed both, unless the governor or the committee calls it an emergency (s. 16.47(2), Wis. Stats.).")}.`, likeIt(x[1] / x[0], R.years[0], R.years[1], { tail: after }));
     }
   } else if (code === "oh") {
     // Ohio (states/oh/money.py, 2026-12-03): a bill in the House or Senate Finance Committee (the version's status says
@@ -4261,7 +4247,7 @@ function moneyAhead(b, inComm) {
     const h = v ? (/senate/i.test(v.statusDesc) ? "S" : "H") : null, x = h && R.sent?.[h];
     if (x?.[0] >= 40) {
       likely = true;
-      lines.push(`Of bills sent to the ${TERM(`${HOUSE[h]} Finance Committee`, "Each house’s Finance Committee writes its version of the two-year budget and weighs bills that spend money. The governor’s budget bill starts in the House in February (by March 15 in a new governor’s first year); the House passes its version in April, the Senate in June, and a conference committee settles it by June 30.")} in ${yearsSpan(R.years[0], R.years[1])}, ${tenths(x[1] / x[0])} became law.`);
+      lines.push(`It's in the ${TERM(`${HOUSE[h]} Finance Committee`, "Each house’s Finance Committee writes its version of the two-year budget and weighs bills that spend money. The governor’s budget bill starts in the House in February (by March 15 in a new governor’s first year); the House passes its version in April, the Senate in June, and a conference committee settles it by June 30.")}, which writes the budget and weighs bills that cost money.`, likeIt(x[1] / x[0], R.years[0], R.years[1]));
     }
   } else if (code === "pa") {
     // Pennsylvania (states/pa/money.py, 2026-12-03): before its final vote nearly every bill goes to the Appropriations
@@ -4282,12 +4268,12 @@ function moneyAhead(b, inComm) {
     likely = !!M.o;
     // (Two lines at most: the appropriation is said only when the committee line isn't.)
     if (M.o && !(x?.[0] >= 40)) {
-      lines.push(`It makes ${TERM("an appropriation of its own", "Its official title ends “and making an appropriation”: the bill itself would set aside state money. The governor proposes each year’s budget in February; it’s due by June 30, when the fiscal year starts.")}.`);
+      lines.push(`This bill would ${TERM("spend state money itself", "Its official title ends “and making an appropriation”: the bill itself would set aside state money. The governor proposes each year’s budget in February; it’s due by June 30, when the fiscal year starts.")}, so it also needs room in the budget.`);
     }
     if (x?.[0] >= 40) {
       const rule = h === "S" ? "Senate Rule 12(p)(1)(ii): a bill that may cost the state or local governments money, or lose revenue, can’t be taken up for its final vote until it has gone to the Appropriations Committee and has a fiscal note."
         : "House Rule 19(a): a bill that may cost the state or local governments money, or lose revenue, can’t get its final vote until the Appropriations Committee has written a fiscal note on it. After second consideration the committee may weigh only its cost, not its merits.";
-      lines.push(`It's in the ${HOUSE[h]} Appropriations Committee ${TERM("for a fiscal note before its final vote", rule)}. Of ${HOUSE[h]} bills sent there this way in ${yearsSpan(R.years[0], R.years[1])}, ${tenths(x[1] / x[0])} then passed the ${HOUSE[h]}.`);
+      lines.push(`It's in the ${HOUSE[h]} Appropriations Committee, which ${TERM("looks at what nearly every bill would cost", rule)} before its final vote.`, likeIt(x[1] / x[0], R.years[0], R.years[1], { did: `then passed the ${HOUSE[h]}` }));
     }
   } else if (code === "il") {
     // Illinois (states/il/money.py, 2026-12-03): an appropriation bill ("$" in its short title: moneyOf(b).ap; not .d, New
@@ -4299,10 +4285,10 @@ function moneyAhead(b, inComm) {
     const tip = "The General Assembly passes the state’s spending in a few large budget bills, usually by May 31: a bill passed after May 31 can’t take effect until the next June 1 unless three-fifths of each house vote for an earlier date (Ill. Const. art. IV, sec. 10).";
     if (M.ap && own?.[0] >= 40) {
       likely = true;
-      lines.push(`It's ${TERM("an appropriation bill", `Its short title starts with “$”: it only sets aside money. ${tip}`)}. Of appropriation bills in ${yrs}, ${tenths(own[1] / own[0])} became law on their own.`);
+      lines.push(`This bill ${TERM("only sets aside money", `An appropriation bill: its short title starts with “$”. ${tip}`)}, so it needs a spot in the budget.`, `${likeIt(own[1] / own[0], R.years?.[0], R.years?.[1])} The money is usually decided in the large budget bills instead.`);
     } else if (x?.[0] >= 40) {
       likely = true;
-      lines.push(`Of bills sent to the ${TERM(`${HOUSE[h]}'s appropriations committees`, tip)} in ${yrs}, ${tenths(x[1] / x[0])} became law.`);
+      lines.push(`It's in one of the ${TERM(`${HOUSE[h]}'s appropriations committees`, tip)}, which weigh what bills cost.`, likeIt(x[1] / x[0], R.years?.[0], R.years?.[1]));
     }
     // (Each house's appropriations committee the bill was last sent to: its chair is the one asked to fund it, fundStep();
     // a bill sent to none in the House asks the Speaker, STATE.fundCal.chairNamed.)
@@ -4314,9 +4300,9 @@ function moneyAhead(b, inComm) {
     // (The budget bills themselves, in Appropriations, get no asks.)
     likely = !!M.act;
     if (M.act) {
-      lines.push(`It's a retirement bill with a cost: the state auditor's actuarial investigation of it is among its documents. By law it ${TERM("takes effect only if its cost is funded at the same time", "A retirement bill that would cost a public retirement system money gets an actuarial investigation from the state auditor, printed with the bill (O.C.G.A. § 47-20-36). It takes effect only if it’s funded at the same time: for a system the state pays into, the first year’s budget must include the amount the investigation found; otherwise the law is void (§ 47-20-50).")}.`);
+      lines.push(`This retirement bill would cost money, so by law it ${TERM("takes effect only if the budget pays for it", "A retirement bill that would cost a public retirement system money gets an actuarial investigation from the state auditor, printed with the bill (O.C.G.A. § 47-20-36). It takes effect only if it’s funded at the same time: for a system the state pays into, the first year’s budget must include the amount the investigation found; otherwise the law is void (§ 47-20-50). The state auditor's study of its cost is among its documents.")}.`);
     }
-    if (M.n && !M.act) lines.push(`<a href="${esc(M.n)}" target="_blank" rel="noopener" data-out="fiscal-note">Its fiscal note</a>, from the state auditor and the Office of Planning and Budget, estimates ${TERM("what it would do to the state's revenue or spending", "A bill with a significant effect on the state’s revenue or spending gets a fiscal note, which must give a dollar estimate and not comment on the bill’s merits (O.C.G.A. § 28-5-42).")}.`);
+    if (M.n && !M.act) lines.push(`<a href="${esc(M.n)}" target="_blank" rel="noopener" data-out="fiscal-note">Its fiscal note</a>, from the state auditor and the Office of Planning and Budget, estimates ${TERM("what it would cost or save the state", "A bill with a significant effect on the state’s revenue or spending gets a fiscal note, which must give a dollar estimate and not comment on the bill’s merits (O.C.G.A. § 28-5-42).")}.`);
   } else if (code === "nc") {
     // North Carolina (states/nc/money.py, 2026-12-03): where the bill's chain of referrals puts it (moneyOf(b).nc: [house,
     // money committee, "first" | "named" | "in"]): sent straight to Appropriations (nearly all such bills ask for money for one
@@ -4329,9 +4315,9 @@ function moneyAhead(b, inComm) {
       const law = "By law the budget is due June 15 in odd years and June 30 in even years; without one, spending continues at the last year’s level (G.S. 143C-5-4).";
       const tip = fin ? `${h === "S" ? "Senate Rule 42(b)" : "House Rule 38(b)"}: a bill that raises or cuts revenue, levies or allows a tax, assessment or fee, or issues bonds goes to the Finance Committee before the ${HOUSE[h]} acts on it. Such bills don’t face the crossover deadline.`
         : `${h === "S" ? "Senate Rule 42(a): bills that make state appropriations go to the Appropriations/Base Budget Committee before the Senate considers them." : "House Rule 38(a): a bill that carries a state appropriation, or will need substantial state money to carry out, goes to the Appropriations Committee before the House acts on it."} ${law}`;
-      const where = fin ? "which weighs bills about taxes, fees and bonds" : "where bills that would spend state money are weighed";
-      const rate = x?.[0] >= 40 ? ` Of bills ${kind === "first" ? "sent there first" : "referred this way"} in ${yrs}, ${tenths(x[1] / x[0])} became law${kind === "first" && !fin ? " on their own" : ""}.` : "";
-      lines.push(`${kind === "named" ? `It's also referred to the ${name}` : kind === "first" ? `It was sent straight to the ${name}` : `It's in the ${name}`}, ${TERM(where, tip)}.${rate}`);
+      const where = fin ? "which weighs bills about taxes, fees and bonds" : "which weighs bills that would spend state money";
+      const rate = x?.[0] >= 40 ? ` ${likeIt(x[1] / x[0], R.years?.[0], R.years?.[1])}${kind === "first" && !fin && x[1] / x[0] < 0.15 ? " The money is usually decided in the budget instead." : ""}` : "";
+      lines.push(`${kind === "named" ? `This bill also has to go through the ${name}` : kind === "first" ? `It went straight to the ${name}` : `It's in the ${name}`}, ${TERM(where, tip)}.${rate}`);
       // (Finance isn't a sign of cost: no funding asks.)
       likely = !fin;
     } else likely = false;
@@ -4343,8 +4329,8 @@ function moneyAhead(b, inComm) {
     const h = v ? (/senate/i.test(v.statusDesc) ? "S" : "H") : null, x = h && R.sent?.[h];
     const tip = "Each house’s Appropriations Committee writes its own budget bills and weighs bills about state money. A bill that needs an appropriation to carry out its purpose counts as an appropriation bill, and neither house may pass one for items not in the budget until it has passed or rejected the budget bills (Mich. Const. art. IV, sec. 31). The budget is due to the governor by July 1 (MCL 18.1365); the fiscal year starts October 1.";
     likely = !!M.fu;
-    if (x?.[0] >= 40) lines.push(`Of bills sent to the ${TERM(`${HOUSE[h]} Appropriations Committee`, tip)} in ${yearsSpan(R.years[0], R.years[1])} (the budget bills aside), ${tenths(x[1] / x[0])} became law.`);
-    else if (M.fu) lines.push(`Its title says it ${TERM("provides funding for one purpose", tip)}.`);
+    if (x?.[0] >= 40) lines.push(`It's in the ${TERM(`${HOUSE[h]} Appropriations Committee`, tip)}, which writes the budget and weighs bills about state money.`, likeIt(x[1] / x[0], R.years[0], R.years[1], { what: "bills like it (the budget bills aside)" }));
+    else if (M.fu) lines.push(`This bill would ${TERM("pay for one purpose with state money", tip)}, so it also needs a spot in the budget.`);
   } else if (code === "nj") {
     // New Jersey (states/nj/money.py, 2026-12-03): a version in its house's money committee (moneyOf(b).nj: [house,
     // committee, "2nd" | "first"]); the second reference is for bills that would spend $100,000 or more (Senate Rule 12:11,
@@ -4357,11 +4343,8 @@ function moneyAhead(b, inComm) {
       const name = h === "S" ? "Senate Budget and Appropriations Committee" : c === "BUDGET" ? "Assembly Budget Committee" : "Assembly Appropriations Committee";
       const tip = `${h === "S" ? "Senate Rule 12:11: a bill that would spend $100,000 or more of state or other public money goes to the Budget and Appropriations Committee once its first committee reports it." : "General Assembly Rule 10:18a: a bill that would spend $100,000 or more of state or other public money goes to the Appropriations or Budget Committee once its first committee reports it, before second reading."} The governor proposes the budget in February; both houses pass it as one Appropriations Act by June 30, and any other law spending money must fit the revenue the governor certifies (N.J. Const. art. VIII, sec. II, para. 2).`;
       const june = x?.[1] >= 20 && x[2] / x[1] >= 0.5 ? ", most in late June, with the budget" : "";
-      const rate = x?.[0] >= 40 ? ` Of bills sent there ${kind === "2nd" ? "this way" : "first"} in ${yearsSpan(R.years[0], R.years[1])}, ${tenths(x[1] / x[0])} became law${june}.` : "";
-      // (Sent on by its first committee: said once, first under "Next", with where it was approved: movedOf().)
-      const mv = kind === "2nd" ? movedOf(b, inComm) : null;
-      if (mv) moved = `${mv.text} ${TERM("for a look at its cost", tip)}.${rate}`;
-      else lines.push(`${kind === "2nd" ? `It went on to the ${name} ${TERM("for a look at its cost", tip)}` : `It was sent straight to the ${name}, ${TERM("which weighs bills that spend state money", tip)}`}.${rate}`);
+      const rate = x?.[0] >= 40 ? ` ${likeIt(x[1] / x[0], R.years[0], R.years[1], { tail: june })}` : "";
+      lines.push(`${kind === "2nd" ? `This bill would cost money, so it also goes to the ${TERM(name, tip)}` : `It went straight to the ${name}, ${TERM("which weighs bills that spend state money", tip)}`}.${rate}`);
     }
   } else if (code === "ma") {
     // Massachusetts (states/ma/money.py, 2026-12-03): a bill in House or Senate Ways and Means (House Rule 33, Senate Rule
@@ -4371,15 +4354,26 @@ function moneyAhead(b, inComm) {
     likely = !!h;
     if (x?.[0] >= 40) {
       const rule = h === "S" ? "Senate Rule 27: bills involving public money or a grant of public property go to the Senate Committee on Ways and Means, which reviews what they’d do to the state’s finances." : "House Rule 33: bills that spend public money, grant public property or otherwise affect the state’s finances go to the House Committee on Ways and Means for a report on their cost.";
-      lines.push(`Of bills sent to ${TERM(`${HOUSE[h]} Ways and Means`, `${rule} The governor files the budget in January (by March in a new governor’s first year); the House passes its version in April, the Senate in May, and a conference committee settles it, usually in July. Until then no other bill spending money may be enacted unless the governor recommends it (Amendment art. 63).`)} in ${yearsSpan(R.years[0], R.years[1])}, ${tenths(x[1] / x[0])} became law.`);
+      lines.push(`It's in ${TERM(`${HOUSE[h]} Ways and Means`, `${rule} The governor files the budget in January (by March in a new governor’s first year); the House passes its version in April, the Senate in May, and a conference committee settles it, usually in July. Until then no other bill spending money may be enacted unless the governor recommends it (Amendment art. 63).`)}, which weighs what bills cost.`, likeIt(x[1] / x[0], R.years[0], R.years[1]));
     }
+  } else if (STATE.moneyLine) {
+    // A state whose line is written in its profile (2026-12-05: Arizona, Tennessee, Maryland, Minnesota, Colorado; each
+    // states/<st>/money.py and NOTES.md "The money step"): STATE.moneyLine(b, M, R, inComm) -> {lines (html), likely (the
+    // funding asks), comms ({house: the money committee the bill is in or named for})} or null. The words stay in the page.
+    const o = STATE.moneyLine(b, M, R, inComm) || {};
+    lines.push(...(o.lines || []));
+    if ("likely" in o) likely = !!o.likely;
+    Object.assign(comms, o.comms || {});
   }
-  if (!lines.length && !likely && !moved) return null;
-  return { html: lines.map((l) => `<p class="m">${l}</p>`).join(""), likely, has, comms, moved };
+  if (!lines.length && !likely) return null;
+  return { html: lines.map((l) => `<p class="m">${l}</p>`).join(""), likely, has, comms };
 }
 // The funding asks that fit the day, for a likely money bill: {season, note, rows (moneyRows()' specs)} or null. New York's
 // is budgetStep()'s; the others read their budget calendar: STATE.fundCal (when the governor's budget comes out, who
 // settles the final one) and DATA.moneyFacts.budget (each house's budget's day, the final one's, from the budget bills).
+// The asks are plain verbs (2026-12-05, the owner): "include it in the budget", "help get it into the budget"; a state's
+// own words for the chairs' ask in every season, STATE.fundCal.chairAsk (Maryland's "find room for it"), and your
+// legislators' once one budget bill has passed a house, .repsAsk.
 function fundStep(b, opp, ah) {
   if (STATE.budgetSeason) {
     const s = budgetStep(b, opp);
@@ -4401,7 +4395,7 @@ function fundStep(b, opp, ah) {
   const fin = typeof C.final === "function" ? C.final(by) : C.final;
   // (When the governor's budget comes out, in words: a state where it differs by year, Oregon's and Nebraska's, gives a
   // function; "" says nothing about it.)
-  const gw = typeof C.govWhen === "function" ? C.govWhen(by) : C.govWhen || "before the session";
+  const gw = typeof C.govWhen === "function" ? C.govWhen(by) : C.govWhen ?? "before the session";
   // (The committee the referral names in that house, Florida's subcommittees, else the state's money committee.)
   // (The committee that writes a house's budget, where it isn't the money committee bills go to: New Jersey's Assembly
   // Budget Committee, Massachusetts's Ways and Means by its contacts name: STATE.fundCal.budgetComms.)
@@ -4429,24 +4423,26 @@ function fundStep(b, opp, ah) {
   if (C.oneBill && done.length === 1 && C.oneBill !== "end") {
     const h = done[0], o = h === "S" ? LOW : "S";
     return { season: "final", note: `The ${HOUSE[h]} passed the budget bill ${fmtDate(f[h]).replace(/, \d{4}$/, "")}; the ${HOUSE[o]} takes it up next, in its ${moneyComm(o)} Committee.`, rows: [
-      ...chairs((x) => (has.includes(x) ? "keep the money for it in the budget" : "include money for it in the budget"), "leave it out of the budget", C.houses?.role || ((x) => `Chairs the ${HOUSE[x]} ${moneyComm(x)} Committee.`)).filter((r) => (r.house || r.houses?.[0]) === o),
-      { who: "reps", k: "f:reps", houses: [o], ask: ["urge the committee to include money for it", "urge the committee to leave it out"], role: "Represent you." },
+      ...chairs((x) => (has.includes(x) ? "keep it in the budget" : C.chairAsk?.[0] || "include it in the budget"), C.chairAsk?.[1] || "leave it out of the budget", C.houses?.role || ((x) => `Chairs the ${HOUSE[x]} ${moneyComm(x)} Committee.`)).filter((r) => (r.house || r.houses?.[0]) === o),
+      { who: "reps", k: "f:reps", houses: [o], ask: C.repsAsk || ["help get it into the budget", "help keep it out of the budget"], role: "Represent you." },
     ] };
   }
   // (Nevada's budget bills pass both houses in its last days: STATE.fundCal.oneBill "end", its own line.)
   if (done.length && C.oneBill === "end") return { season: "final", note: fin, rows: [
-    ...chairs("include money for it in the budget", "leave it out of the budget", (h) => `Chairs the ${HOUSE[h]} ${moneyComm(h)} Committee.`),
-    { who: "reps", k: "f:reps", ask: ["urge the money committees to include money for it", "urge the money committees to leave it out"], role: "Represent you." },
+    ...chairs("include it in the budget", "leave it out of the budget", (h) => `Chairs the ${HOUSE[h]} ${moneyComm(h)} Committee.`),
+    { who: "reps", k: "f:reps", ask: ["help get it into the budget", "help keep it out of the budget"], role: "Represent you." },
   ] };
   if (done.length) {
-    const said = done.map((h) => `the ${HOUSE[h]} on ${fmtDate(f[h]).replace(/, \d{4}$/, "")}`);
-    // (One budget bill from house to house, Ohio's and Hawaii's: "The House passed the budget bill on April 9 and the
-    // Senate on June 11.")
-    const one = C.oneBill && done.length > 1 ? `The ${HOUSE[done[0]]} passed the budget bill ${said[0].replace(/^the \S+ /, "")} and ${said[1]}.` : "";
-    const note = `${one || `${andList(said).replace(/^t/, "T")} passed ${done.length > 1 ? "their budgets" : "its budget"}.`} ${fin || "The two houses settle the final budget before the session ends."}`;
+    const day = (h) => fmtDate(f[h]).replace(/, \d{4}$/, "");
+    // ("The House passed its budget Apr 9 and the Senate Apr 30"; one budget bill from house to house, Ohio's and Hawaii's:
+    // "The House passed the budget bill Apr 9 and the Senate Jun 11"; Minnesota's omnibus bills: "The House passed most of
+    // its budget bills by May 4", STATE.fundCal.passedWords.)
+    const what = C.passedWords || (C.oneBill && done.length > 1 ? "passed the budget bill" : "passed its budget");
+    const said = done.map((h, i) => (i ? `the ${HOUSE[h]} ${/ by$/.test(what) ? "by " : ""}${day(h)}` : `the ${HOUSE[h]} ${what} ${day(h)}`));
+    const note = `${andList(said).replace(/^t/, "T")}. ${fin || "The two houses settle the final budget before the session ends."}`;
     return { season: "final", note, rows: [
-      ...chairs((h) => (has.includes(h) ? "keep the money for it in the final budget" : "include money for it in the final budget"), "leave it out of the final budget", C.finalRole || ((h) => `Leads the ${HOUSE[h]}'s side of the final budget.`)),
-      { who: "reps", k: "f:reps", ask: C.finalReps || ["urge the budget negotiators to include money for it", "urge the budget negotiators to leave it out"], role: "Represent you." },
+      ...chairs((h) => (has.includes(h) ? "keep it in the final budget" : C.chairAsk?.[0] || "include it in the final budget"), C.chairAsk?.[1] || "leave it out of the final budget", C.finalRole || ((h) => `Leads the ${HOUSE[h]}'s side of the final budget.`)),
+      { who: "reps", k: "f:reps", ask: C.finalReps || ["help get it into the final budget", "help keep it out of the final budget"], role: "Represent you." },
     ] };
   }
   const gov = C.govDue ? C.govDue(by) : null;
@@ -4457,8 +4453,8 @@ function fundStep(b, opp, ah) {
     // (Ohio: the House writes its version first; Hs.houses, the houses whose legislators and chair are asked.)
     const only = (r) => !Hs.houses || Hs.houses.includes(r.house || r.houses?.[0]);
     return { season: "houses", note: `${has.includes("gov") || !gw ? "" : `${C.govLabel || `${EXEC.The}'s budget`} came out ${gw}. `}${hn || "Each house writes its own budget in its money committee."}`, rows: [
-      { who: "reps", k: "f:reps", ...(Hs.houses ? { houses: Hs.houses } : {}), ask: Hs.reps || ["put money for it in your house's budget", "keep it out of your house's budget"], role: Hs.reps ? "Represent you." : "Represent you. Each house writes its own budget." },
-      ...chairs(Hs.chair?.[0] || "include money for it in the committee's budget", Hs.chair?.[1] || "keep it out of the committee's budget", (h) => (Hs.role ? Hs.role(h) : `Chairs the ${HOUSE[h]} ${moneyComm(h)} Committee${hn ? "" : `, which writes the ${HOUSE[h]}'s budget`}.`)).filter(only),
+      { who: "reps", k: "f:reps", ...(Hs.houses ? { houses: Hs.houses } : {}), ask: Hs.reps || ["include it in your house's budget", "keep it out of your house's budget"], role: Hs.reps ? "Represent you." : "Represent you. Each house writes its own budget." },
+      ...chairs(Hs.chair?.[0] || "include it in the committee's budget", Hs.chair?.[1] || "keep it out of the committee's budget", (h) => (Hs.role ? Hs.role(h) : `Chairs the ${HOUSE[h]} ${moneyComm(h)} Committee${hn ? "" : `, which writes the ${HOUSE[h]}'s budget`}.`)).filter(only),
     ] };
   }
   if (early || (gov && t < gov)) {
@@ -4563,7 +4559,7 @@ function confereesOf(b) {
 // in a state where the governor can veto items (STATE.itemVeto).
 function viaPlan(b, via, stance) {
   const opp = stance === "oppose", A = (y, n) => (opp ? n : y), T = via.to, tp = via.plan, n = b.nums[0], t = T.nums[0];
-  const keep = A(`keep ${n}'s provisions in ${t}`, `take ${n}'s provisions out of ${t}`);
+  const keep = A(`keep ${n} in ${t}`, `take ${n} out of ${t}`);
   const book = contactBook(T, true, opp);
   if (!T.rowIn) MISSING.add("rows");
   const conf = T.conf || (T.stage === 2 && T.differ && confereesOf(T).length) ? confereesOf(T) : [];
@@ -4571,13 +4567,13 @@ function viaPlan(b, via, stance) {
   if (conf.length) {
     for (const c of conf) for (const nm of c.names) {
       const L = LEGS.find((x) => x.house === c.house && lastName(x.name) === lastName(nm));
-      book.person(L ? L.name : nm, c.house, `on the conference committee for ${t}`, A(`keep ${n}'s provisions in the final version of ${t}`, `drop ${n}'s provisions from the final version of ${t}`), true);
+      book.person(L ? L.name : nm, c.house, `on the conference committee for ${t}`, A(`keep ${n} in the final version of ${t}`, `drop ${n} from the final version of ${t}`), true);
     }
   } else if (!tp.gov) {
     // (Its sponsors write it: they're asked too, whoever else decides the step. Once it's passed, only the governor's left.)
     for (const p of tp.book.entries()) {
       const floor = R.now?.step === "floor" && p.roles.some((r) => /^your /.test(r));
-      book.person(p.name, p.house, p.roles[0], floor && opp ? `back an amendment taking ${n}'s provisions out of ${t}` : keep, p.star);
+      book.person(p.name, p.house, p.roles[0], floor && opp ? `back an amendment taking ${n} out of ${t}` : keep, p.star);
     }
     T.vers.forEach((v) => book.sponsor(v, keep));
   }
@@ -4808,10 +4804,7 @@ function planFor(b, stance = "support") {
   let fund = null, ahead = "", noOdds = false;
   if (live && b.stage <= 2 && !b.partOf && !inBudget && !draft?.rows && !amend) {
     const ah = moneyAhead(b, inComm);
-    // (Sent on by one committee to another: said first, plainly; New Jersey's with its money line, moneyAhead().)
-    const mv = ah?.moved || (movedOf(b, inComm)?.text ? `${movedOf(b, inComm).text}.` : "");
-    // (After the step's own "Next: ..." line, which the panel lifts into its heading: nextSteps().)
-    if (mv) what = what.replace(/^(?:<p class="when">Next:.*?<\/p>)?/, (m) => `${m}<p class="when">${mv}</p>`);
+    // (No "Approved by the ... Committee Feb 17; now in Appropriations" line: 2026-12-06, the owner dropped it from the box.)
     if (ah) {
       ahead = ah.html;
       const fs = ah.likely && !money ? fundStep(b, opp, ah) : null;
@@ -4822,7 +4815,7 @@ function planFor(b, stance = "support") {
         // and why) nor the committee's odds (the routing line says where bills go from it).
         const season = fs?.season || money?.season;
         const after = money?.season === "after" ? notes.find((x) => /^The budget passed /.test(x)) : fs?.season === "after" ? fs.note : "";
-        if (season === "after") ahead = ahead.replace(/<p class="m">Most bills like this pass after the budget.*?<\/p>/, "") + (after ? `<p class="m">${esc(after)}</p>` : "");
+        if (season === "after") ahead = ahead.replace(/<p class="m">Most bills like it .*?pass after the budget.*?<\/p>/, "") + (after ? `<p class="m">${esc(after)}</p>` : "");
         if (money) notes.length = 0;
         noOdds = !!ahead;
       } else if (fs?.note) ahead += `<p class="m">${esc(fs.note)}</p>`;
@@ -5434,7 +5427,7 @@ function taGroupsOf(b, stance) {
   }
   // Its contents in an omnibus bill in conference: each house's conferees, one row and one message (viaPlan()).
   if (plan.via && plan.conf?.length) {
-    const T = plan.via, ask = opp ? `drop ${b.nums[0]}'s provisions from the final version of ${T.nums[0]}` : `keep ${b.nums[0]}'s provisions in the final version of ${T.nums[0]}`;
+    const T = plan.via, ask = opp ? `drop ${b.nums[0]} from the final version of ${T.nums[0]}` : `keep ${b.nums[0]} in the final version of ${T.nums[0]}`;
     for (const c of plan.conf) {
       const ps = c.names.map((nm) => LEGS.find((x) => x.house === c.house && lastName(x.name) === lastName(nm))?.name || nm).map((nm) => P(nm, c.house));
       out.push({ k: `conf:${c.house}`, label: `The ${HOUSE[c.house]}'s conferees on ${T.nums[0]}`, desc: `${titledList(ps)}. Ask them to ${ask}.`,
@@ -5486,6 +5479,25 @@ function taGroupsOf(b, stance) {
     const all = [...rows, ...fundG], season = plan.fund?.season || plan.money?.season;
     const fundFirst = season && season !== "after";
     if (all.some((g) => g.grp === "fund")) rows = fundFirst ? [...all.filter((g) => g.grp === "fund"), ...all.filter((g) => g.grp !== "fund")] : [...all.filter((g) => g.grp !== "fund"), ...all.filter((g) => g.grp === "fund")];
+    // The reader's legislators listed once (2026-12-06, the owner): a row of theirs in "To pass it" whose people are all in
+    // the "To fund it" row joins that row, its ask after the funding one ("Ask them to help get it funded and to sign on as
+    // a co-sponsor."), whichever group comes first.
+    const fr = rows.find((g) => g.grp === "fund" && g.k === "f:reps" && g.people.length);
+    if (fr) {
+      const key = (p) => `${p.house}:${lastName(p.name)}`, have = new Set(fr.people.map(key));
+      const join = rows.filter((g) => g.grp === "pass" && g.kind === "ask" && g.ask && g.people.length && g.people.every((p) => have.has(key(p))) && g.people.every((p) => mine.some((m) => m.house === p.house && m.last === lastName(p.name))));
+      if (join.length) {
+        const same = join.length === 1 && join[0].people.length === fr.people.length;
+        const first = rows.indexOf(fr) < rows.indexOf(join[0]) ? fr : join[0];
+        const asks = [fr.ask, ...join.map((g) => g.ask)];
+        Object.assign(first, {
+          ...(first === fr ? {} : { label: fr.label, people: fr.people, k: fr.k, grp: fr.grp }),
+          ask: `${asks.slice(0, -1).join(", ")} and ${asks[asks.length - 1]}`,
+          desc: same ? `Ask them to ${fr.ask} and to ${join[0].ask}.` : [fr.desc, ...join.map((g) => g.desc)].join(" "),
+        });
+        rows = rows.filter((g) => g === first || (g !== fr && !join.includes(g)));
+      }
+    }
   }
   // Your own legislators' votes on it so far, first in their row's grey line (2026-11-29, the owner); with no side, the row
   // says what the person decides instead of the ask.

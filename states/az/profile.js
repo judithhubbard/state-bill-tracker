@@ -157,6 +157,47 @@ const STATE = {
 
   commPairs: {},
   commNotes: {},
-  moneyCommittees: { S: "Appropriations", H: "Appropriations" },
+  // (The Senate's money committee is "Appropriations, Transportation and Technology" in 2025-26's second year; check the
+  // name each January: states/az/NOTES.md "The money step".)
+  moneyCommittees: { S: "Appropriations, Transportation and Technology", H: "Appropriations" },
   secondCommittee: "Bills that cost money may also go to an Appropriations Committee.",
+  // The money step (2026-12-05; states/az/money.py, NOTES.md "The money step"; tracker.html's moneyAhead() calls this), in
+  // the owner's plain pattern of 2026-12-05: what's going on, how bills like it did, then (fundStep()'s note) how the
+  // budget is made. A bill whose title says it makes an appropriation: it needs a spot in the budget, and what became of
+  // such bills; else a bill in an Appropriations Committee, and what became of such bills.
+  moneyLine: (b, M, R, inComm) => {
+    const v = inComm.find((x) => /^appropriations\b/i.test(x.committee || ""));
+    const h = v ? (/senate/i.test(v.statusDesc || "") ? "S" : "H") : null;
+    const tip = "The Speaker and the Senate President assign each bill to its committees when it’s introduced; a bill that spends money usually goes to Appropriations after its policy committee. The governor proposes the budget in January (A.R.S. 35-111); it must pass before the fiscal year starts July 1.";
+    const ap = R.ap, sent = h && R.sent?.[h], lines = [];
+    // (A tax bill in Appropriations, "TPT; exemption; utilities; repeal", gets the committee line but no funding asks.)
+    const tax = /\b(?:tax\w*|tpt|exemptions?|credits?|deductions?|fees?)\b/i.test(b.title || "");
+    if (M.ap && ap?.[0] >= 40) {
+      const on = ap[2] >= 20 ? ` ${likeIt(ap[3] / ap[2], R.sentYears[0], R.sentYears[1], { what: "bills like it that got out of their first committee", did: "went on to Appropriations" })}` : "";
+      lines.push(`This bill ${TERM("would spend state money", `Its short title says “appropriation”: the bill itself would set aside state money.${on} ${tip}`)}, so it also needs a spot in the budget.`, likeIt(ap[1] / ap[0], R.apYears[0], R.apYears[1]));
+    } else if (sent?.[0] >= 40) {
+      const comm = TERM(`${HOUSE[h]} Appropriations Committee`, tip);
+      lines.push(tax ? `It's in the ${comm}, which weighs what bills cost.` : `This bill would cost money, so it also goes to the ${comm}.`, likeIt(sent[1] / sent[0], R.sentYears[0], R.sentYears[1]));
+    }
+    return { lines, likely: !!(M.ap || (h && !tax)), comms: h ? { [h]: v.committee } : {} };
+  },
+  // The funding asks (tracker.html's fundStep()): the governor until the budget comes out, five days after the session
+  // opens (A.R.S. 35-111); then your legislators and each house's Appropriations chair (else its leader; the House chair
+  // from contacts.py's hand list while the web service names none) until the general appropriations act passes
+  // (DATA.moneyFacts.budget, from its history). Arizona's budget is worked out by the leaders and the governor and passed
+  // in a few days (Jun 15, 2024; Jun 27, 2025; Jun 11, 2026), so there are no separate House and Senate budget seasons.
+  fundCal: {
+    govDue: (y) => { const [a, m, d] = STATE.opens(y).split("-").map(Number), t = new Date(a, m - 1, d + 5); return `${y}-01-${String(t.getDate()).padStart(2, "0")}`; },
+    govWhen: "in January",
+    prep: (y) => ({ note: "The governor proposes a budget in January. Then legislative leaders and the governor work out the final one, which usually passes in a few days in June.", rows: [
+      { who: "gov", k: "f:gov", ask: ["include it in the budget", "keep it out of the budget"], role: "Proposes the budget the Legislature starts from." },
+    ] }),
+    houses: {
+      note: "Arizona's budget is worked out by legislative leaders and the governor, and usually passes in a few days in June.",
+      reps: ["help get it into the budget", "help keep it out of the budget"],
+      chair: ["include it in the budget", "leave it out of the budget"],
+      role: (h) => `Chairs the ${HOUSE[h]} ${STATE.moneyCommittees[h]} Committee.`,
+    },
+    leadRole: (h) => `Leads the ${HOUSE[h]}, and works out the budget with the other house's leaders and the governor.`,
+  },
 };

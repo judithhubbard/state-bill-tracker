@@ -141,6 +141,7 @@ leaders' detail is in notes/january-2027-leaders.md. Everything else is entered 
 | Jan 8 | Wisconsin's session-schedule joint resolution | states/wi/profile.js |
 | Jan 12 | Texas House Speaker (elected Jan 12; Thompson and Morales running); Alabama's organizational session (Gudger, Ledbetter renominated) | states/tx/profile.py `LEADERS_NEXT` |
 | Jan 12 | Georgia's adjournment resolution (sine die, Crossover Day) | states/ga/profile.js |
+| Jan 11 | Arizona's House Appropriations chair for the 58th Legislature (the web service names none; Livingston's entry ends Jan 11): from the committee's first agenda | states/az/profile.py `HAND_CHAIRS` |
 | Jan 13 | Illinois House Speaker (seven candidates; the caucus picks in January, 60 votes); NC Senate's floor vote for Todd Johnson | states/il, states/nc profile.py |
 | Jan 14 | Virginia's adjournment and crossover (dls.virginia.gov cal2027_2.pdf) | states/va/profile.js `dated` |
 | Jan 15 | Washington's cutoff calendar (a draft exists; no profile uses it), Vermont's crossover | NOTES.md only |

@@ -269,11 +269,11 @@ const STATE = {
     houses: {
       note: (y) => (y % 2 ? "The Appropriations Committee writes the budget bills; they're due to pass by the session's 80th day, usually in May."
         : "The Appropriations Committee adjusts the two-year budget; the bills are due to pass by the session's 50th day."),
-      reps: ["urge the Appropriations Committee to include money for it", "urge the Appropriations Committee to leave it out"],
-      chair: ["include money for it in the budget", "leave it out of the budget"],
+      reps: ["help get it into the budget", "help keep it out of the budget"],
+      chair: ["include it in the budget", "leave it out of the budget"],
       role: () => "Chairs the Appropriations Committee, which writes the budget.",
     },
     chairLabel: () => "The Appropriations Committee's chair",
-    afterNote: "Bills whose A bills cost the General Fund money can now come up for their final votes.",
+    afterNote: "Bills that cost money can now come up for their final votes.",
   },
 };

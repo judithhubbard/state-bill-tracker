@@ -191,4 +191,44 @@ const STATE = {
   commNotes: {},
   moneyCommittees: { S: "Budget and Taxation", H: "Appropriations" },
   secondCommittee: "Bills that cost money may also go to Budget and Taxation (Senate) or Appropriations (House of Delegates).",
+  // The money step (2026-12-05; states/md/money.py, states/md/NOTES.md "The money step"). Maryland's committees are by
+  // subject, so being in Budget and Taxation or Appropriations isn't a sign of cost; the synopsis is: a bill that requires
+  // the governor to put an amount in the budget (a mandated appropriation), changes one, or allows one (moneyOf(b).md).
+  // Funding asks for the first and last: the governor writes the budget, and the General Assembly can cut it and move money
+  // within it but not raise its total (Md. Const. art. III, sec. 52(6b)).
+  // (The owner's plain pattern of 2026-12-05: what the bill does to the budget, then fundStep()'s note on how Maryland's
+  // budget is made; no rate: states/md/NOTES.md says why.)
+  moneyLine: (b, M) => {
+    const k = M.md;
+    // (No such clause: no line and no funding asks, though the bill is in Budget and Taxation or Appropriations; SB 117 of
+    // 2026, a property tax credit.)
+    if (!k) return { likely: false };
+    const rule = "The governor writes Maryland’s budget. The General Assembly can cut it and, since 2023, move money within it, but can’t raise its total; the governor can add money in a supplemental budget before it passes, including for bills about to pass (Md. Const. art. III, sec. 52).";
+    if (k === "req") return { likely: true, lines: [`This bill would ${TERM("require the governor to fund it in the budget", `A “mandated appropriation”: once it’s law, the governor’s budget for the years it names must include that amount (Md. Const. art. III, sec. 52(11)–(12)). ${rule}`)}.`] };
+    if (k === "auth") return { likely: true, lines: [`This bill would let the governor fund it in the budget, ${TERM("but wouldn't require it", `Whether it gets the money is up to the governor’s budget. ${rule}`)}.`] };
+    return { likely: false, lines: [`This bill would change ${TERM("an amount the law already requires in the budget", `A “mandated appropriation”: an amount a law requires the governor’s budget to include (Md. Const. art. III, sec. 52(11)–(12)). ${rule}`)}.`] };
+  },
+  // The budget calendar (fundStep()): the governor's budget on the third Wednesday of January (a newly elected governor's
+  // within ten days of the session's start: by hand, next possible 2031), one Budget Bill passed by one house and then
+  // the other, a conference report by both (DATA.moneyFacts.budget, calendar days: money.py). The asks: the governor to
+  // include it, then the budget committees' chairs to find room for it (they can move money, not add it).
+  fundCal: {
+    oneBill: true,
+    govDue: (y) => DATA.moneyFacts?.budget?.[y]?.gov || (() => { const d = new Date(Date.UTC(y, 0, 1)); const w = (3 - d.getUTCDay() + 7) % 7; return `${y}-01-${String(1 + w + 14).padStart(2, "0")}`; })(),
+    // (The day is in the houses' note, not before it.)
+    govWhen: "",
+    prep: (y) => ({ note: "In Maryland the governor writes the budget, due the third Wednesday in January. Legislators can cut it or move money around, but can't add to it.", rows: [
+      { who: "gov", k: "f:gov", ask: ["include it in the budget", "keep it out of the budget"], role: "Writes the budget; legislators can't add to it." },
+    ] }),
+    houses: {
+      note: (y) => { const d = DATA.moneyFacts?.budget?.[y]?.gov; return `In Maryland the governor writes the budget${d ? `; this year's came out ${fmtDate(d).replace(/, \d{4}$/, "")}` : ""}. Legislators can cut it or move money around, but can't add to it.`; },
+      reps: ["help find room for it in the budget", "help keep it out of the budget"],
+      chair: ["find room for it", "leave it out of the budget"],
+      role: (h) => `Chairs the ${h === "S" ? "Senate Budget and Taxation" : "House Appropriations"} Committee, which goes through the budget.`,
+    },
+    chairAsk: ["find room for it", "leave it out of the budget"],
+    repsAsk: ["help find room for it in the budget", "help keep it out of the budget"],
+    final: "A conference committee settles the final budget, which must pass at least a week before the session ends in April.",
+    afterNote: "If this bill passes, the money for it would come in a later year's budget.",
+  },
 };

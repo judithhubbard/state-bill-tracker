@@ -565,6 +565,11 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   dated after today the day it names. North Dakota's fetch reads every measure's video page, so 51 of 2025's 1,071
   video lists were concurrent resolutions that aren't records (HCR3001 ...); states/nd/convert.py's videos() keeps only
   the records' numbers. All three were caught by existing checks (the video form, future dates, video strays).
+  - A re-referral written a second way (2026-12-05): Tennessee's House writes "Re-ref. Finance, Ways, and Means
+    Committee" (about 60 lines in 2023-26), which states/tn/convert.py didn't read as a referral, so HB 16 of 2025 showed
+    "now in Calendar and Rules" while it waited behind the budget in Finance, Ways and Means. Now read; 17 records
+    changed. Caught by reading bills for the money step; data_check's existing referral checks don't see it (a missed
+    line leaves a plausible step), so read a few bills that went back to committee when a state's wording is new.
 - **A change log read as a list (Arizona's web service, 2026-12-05).** The service's documents answers
   (DocumentsByDocType, DocumentsFromDate) are a log: a re-posted file is a "D" row then an "A" row, updates are "U" rows,
   and the same document appears several times (2026: 5,468 rows for 4,774 documents). Read as a list, a bill would show

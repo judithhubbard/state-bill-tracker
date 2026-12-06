@@ -182,8 +182,8 @@ const STATE = {
     houses: {
       note: "The House Finance Committee holds hearings on it and writes the House's version; the House passes it in April, then the Senate takes it up.",
       houses: ["H"],
-      reps: ["urge the House to include money for it in its budget", "urge the House to leave it out of its budget"],
-      chair: ["include money for it in the House's budget", "leave it out of the House's budget"],
+      reps: ["help get it into the House's budget", "help keep it out of the House's budget"],
+      chair: ["include it in the House's budget", "leave it out of the House's budget"],
       role: () => "Chairs the House Finance Committee, which writes the House's budget.",
     },
     final: "A conference committee of the two houses settles the final budget by June 30, when the fiscal year ends.",

@@ -208,6 +208,12 @@ def build(session):
         for h, cs in rolls(session, by_name).items():
             for k, c in cs.items():
                 comms[h].setdefault(k, c)
+    # Chairs the service doesn't name, by hand (the profile's HAND_CHAIRS: House Appropriations), while they're members
+    # and until the next Legislature convenes.
+    for (h, name), (chair, until) in getattr(P, "HAND_CHAIRS", {}).items():
+        c = comms[h].get(committee_key(name))
+        if c and not c.get("chair") and today < until and chair in (c.get("members") or []):
+            c["chair"] = chair
     leaders = {}
     for h, (name, role, _) in P.LEADERS.items():
         hit = next((p for sid, p in people.items() if sid[0] == h and p["key"] == name_key(name)), None)

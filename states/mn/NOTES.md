@@ -214,3 +214,33 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 ## Speaking up at a hearing (2026-12-03)
 
 House meetings only: fetch.py's testimony_address() reads the staff address(es) a meeting card's notice gives for testimony and handouts (not the amendments sentence; two in 2025-26's tied House) into the agenda entry's `{"email"}`, comma-joined; bills heard "invite only" (invite_only()) get none. The Senate's process wasn't determined.
+
+## The money step (2026-12-05)
+
+states/mn/money.py (its docstring has the rules and numbers), `moneyLine` and `fundCal` in profile.js (tracker.html's
+moneyAhead() through STATE.moneyLine, and fundStep()). Sources read: Minn. Stat. 16A.11, subd. 1 (revisor.mn.gov); House
+Research's "Making Laws: Making the Budget" (house.mn.gov/hrd/pubs/ML9_Budget.pdf); MMB's and the governor's dates for the
+supplemental budgets (March 18, 2024; March 17, 2026).
+- **Why a title, not a committee:** nearly every House committee is a "Finance and Policy" committee and the Senate's
+  committees each write their area's omnibus bill, so being sent to one says little about cost, and omniComm() already
+  gives a committee's own-passage and inside-an-omnibus shares. The Revisor's titles say what the bill does with money:
+  "... and money appropriated" (it spends state money itself) and "bonds issued" (a building project paid for by state
+  bonds, nearly always for one place). 2023-24 (the budget bills aside): 1,268 bills appropriate money, 17 became law on
+  their own (10 more known to have passed inside an omnibus law, an undercount: the summaries cite few sources); 591 ask
+  for bonds, 1 law on its own. 2025-26: 1,025 / 10 (+5); 445 / 1.
+- **The line:** "Its title says it appropriates money. Few bills like this pass on their own (17 of 1,268 in 2023–24): the
+  finance committees usually hold them for possible inclusion in their omnibus budget bills." (the calendar in the tip);
+  bonds: "It asks for state bonds for a building project. Few bills like this pass on their own (1 of 591 in 2023–24):
+  projects are decided together in the bonding bill." Both give the funding asks.
+- **Whom to ask:** in each house, the chair of the last committee the bill was referred to there that writes an omnibus bill
+  (from the version's referrals in order; not Rules, Ways and Means, Senate Finance, Taxes, or a policy-only committee such
+  as House Education Policy); for a bonding bill, Capital Investment; else the House Ways and Means / Senate Finance chair.
+- **Calendar (`fundCal`):** odd years, the governor's two-year budget, due the fourth Tuesday in January or, after a new
+  governor's election, the third Tuesday in February (`newGov`: 2019, 2027; add 2031 by hand if a new governor is elected
+  in 2030); even years, the supplemental budget, taken as March 17. Then the houses' finance committees (targets in March,
+  omnibus bills in April), then the conference committees (May; June 30 in odd years). Each house's day is the middle one
+  of its first passages of that year's omnibus budget bills, the final day the last one's final passage (money.py's
+  `budget()`: 2023 House Apr 20, Senate Apr 19, final May 22; 2024 May 1, May 6, May 19; 2025 Apr 29, Apr 30, June 9 in the
+  First Special Session; 2026 May 4, May 11, May 17). `sameSession`: the next Legislature's budget isn't asked about.
+- **Not done:** MMB's fiscal notes (not looked into; house.mn.gov's robots.txt bars /Fiscal2/); which bills' money went into an
+  omnibus bill beyond the summaries' citations; the 2027 session will be the first live check (January-May 2027).
