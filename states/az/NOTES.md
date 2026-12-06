@@ -616,9 +616,9 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   Appropriations, 2025: House 186, 10 laws (about 30 vetoed); Senate 149, 24 laws. A referral's house is the version's own
   until that house passes it.
 - **The line (moneyAhead() through `STATE.moneyLine`; plain words, the owner's pattern of 2026-12-05, docs/features.md):**
-  an appropriation bill: "This bill would spend state money, so it also needs a spot in the budget. Since 2024, almost no
+  an appropriation bill: "This bill would spend state money, so it also needs a spot in the budget. Since 2024, 2% of
   bills like it became law." (the routing share and the rule in the tip); else a bill in an Appropriations Committee:
-  "This bill would cost money, so it also goes to the House Appropriations Committee. In 2025, about 1 in 10 bills like it
+  "This bill would cost money, so it also goes to the House Appropriations Committee. In 2025, 5% of bills like it
   became law." The funding asks for either, except a bill in Appropriations whose title is about taxes, exemptions,
   credits or fees ("TPT; exemption; utilities; repeal": "It's in the House Appropriations Committee, which weighs what
   bills cost.", no asks).

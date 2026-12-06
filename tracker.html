@@ -4071,15 +4071,13 @@ const moneyName = (h, c) => (STATE.moneyName ? STATE.moneyName(h, c) : commWord(
 // A committee that weighs bills' cost: the state's money committee, or (Florida) an appropriations or budget subcommittee
 // or Fiscal Policy (states/fl/convert.py's is_money_comm()).
 const isMoneyComm = (h, c) => !!c && (commKey(c) === commKey(STATE.moneyCommittees?.[h]) || (STATE.code === "fl" && /(?:^|\s)(?:Appropriations|Budget)$|^Fiscal Policy$/.test(c)));
-// "8 in 10", "nearly all".
-const tenths = (r) => { const n = Math.round(r * 10); return n >= 10 ? "nearly all" : n <= 0 ? "almost none" : `${n} in 10`; };
-// How bills like it did, as a person would say it (2026-12-05, the owner: the money step in plain words): "Since 2023,
-// about 3 in 10 bills like it became law, most after the budget passed in April." r: the share; a, z: the first and last
-// years measured ("In 2025, ..." for one); o.did ("became law"), o.what ("bills like it"), o.tail (said only from 2 in 10 up).
+// How bills like it did, as a person would say it (2026-12-05, the owner: the money step in plain words; 2026-12-06: the
+// site keeps percentages): "Since 2023, 30% of bills like it became law, most after the budget passed in April." r: the
+// share; a, z: the first and last years measured ("In 2025, ..." for one); o.did ("became law"), o.what ("bills like it"),
+// o.tail (said only from 20% up).
 function likeIt(r, a, z, o = {}) {
-  const n = Math.round(r * 10), what = o.what || "bills like it", did = o.did || "became law";
-  const q = n <= 0 ? `almost no ${what}` : n >= 10 ? `nearly all ${what}` : n === 5 ? `about half the ${what}` : `about ${n} in 10 ${what}`;
-  const s = `${!a ? "" : z && z !== a ? `Since ${a}, ` : `In ${a}, `}${q} ${did}${n >= 2 && o.tail ? o.tail : ""}.`;
+  const pc = Math.round(r * 100), what = o.what || "bills like it", did = o.did || "became law";
+  const s = `${!a ? "" : z && z !== a ? `Since ${a}, ` : `In ${a}, `}${pc}% of ${what} ${did}${pc >= 20 && o.tail ? o.tail : ""}.`;
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 // "2017–24", "2023–25", "2023".
@@ -4112,14 +4110,14 @@ function moneyAhead(b, inComm) {
     if (pol) {
       const h = pol.p[0], c = R.comm?.[`${h}:${commKey(pol.committee)}`], avg = R.avg[h], mc = moneyComm(h);
       const sig = M.s?.[h] || "";
-      const say0 = (r) => (h !== "S" ? tenths(r) : r >= 0.45 && r < 0.55 ? "about half" : r >= 0.55 && commKey(pol.committee) !== "budgetrevenue" ? "6 in 10" : tenths(r));
-      const say = (r) => say0(r).replace(/^\d/, "about $&"), since = `since ${R.years[0]}`;
+      // (Percentages, 2026-12-06; the Senate's rounded to tens, in words it can stand behind: "about 60%".)
+      const say = (r) => (h !== "S" ? `${Math.round(r * 100)}%` : `about ${Math.round(r * 10) * 10}%`), since = `since ${R.years[0]}`;
       const cw = `the ${HOUSE[h]} ${esc(commWord(commPlain(pol.committee)))}`;
       if (c && avg && !(h === "S" && t.slice(5, 7) > "05")) {
         const cell = sig && c[2] >= 40 ? [c[3], c[2], sig] : !sig && c[4] >= 40 ? [c[5], c[4], "none"] : [c[1], c[0], ""];
         const rate = cell[0] / cell[1], base = avg[1] / avg[0];
         const like = cell[2] ? TERM("bills like it", likeTip(cell[2])) : "bills";
-        if (rate - base >= 0.15) lines.push(`Since ${R.years[0]}, ${say(rate)} ${like} that got out of ${cw} went on to ${esc(mc)}, which weighs what bills cost.`);
+        if (rate - base >= 0.15) lines.push(`Since ${R.years[0]}, ${say(rate)} of ${like} that got out of ${cw} went on to ${esc(mc)}, which weighs what bills cost.`);
         else if (base - rate >= 0.15) lines.push(`Most ${like} that get out of ${cw} don't go on to ${esc(mc)}: ${since}, ${say(rate)} did.`);
         if (h === "S" ? rate >= 0.5 : rate >= 0.6) likely = true;
       }
@@ -4127,7 +4125,7 @@ function moneyAhead(b, inComm) {
       // says where this one goes; else a sentence in the tip.
       const o = h === "S" ? LOW : "S", ov = b.vers.find((v) => v.p[0] === o && v.committee && isMoneyComm(o, v.committee)), cp = R.comp?.[h];
       if (ov && cp && cp[0] >= 40) {
-        const s = `Its ${HOUSE[o]} version is in the ${commWord(moneyComm(o))}. ${since.replace(/^s/, "S")}, ${say(cp[1] / cp[0])} ${HOUSE[h]} bills like that went to ${mc} too.`;
+        const s = `Its ${HOUSE[o]} version is in the ${commWord(moneyComm(o))}. ${since.replace(/^s/, "S")}, ${say(cp[1] / cp[0])} of ${HOUSE[h]} bills like that went to ${mc} too.`;
         if (lines.length) tip.push(s); else lines.push(esc(s));
         if (cp[1] / cp[0] >= 0.6) likely = true;
       }
@@ -4139,7 +4137,7 @@ function moneyAhead(b, inComm) {
       const a = sum(R.after), j = sum(R.june), y = +t.slice(0, 4);
       const vc = Object.entries(DATA.moneyFacts?.vetoCost || {}).filter(([yy]) => +yy < y).pop();
       if (vc) tip.unshift(`One can pass on its own, but ${EXEC.the} often vetoes a bill whose cost isn't in the budget: ${vc[1][0]} of ${vc[1][1]} vetoes in ${vc[0]} gave that reason.`);
-      if (all >= 100 && a / all >= 0.5) lines.push(`Most bills like it ${TERM("pass after the budget", tip.join(" "))}${j / all >= 0.5 ? ", in June" : ""} (${tenths(a / all).replace(/^\d/, "about $&")} since ${R.years[0]}).`);
+      if (all >= 100 && a / all >= 0.5) lines.push(`Most bills like it ${TERM("pass after the budget", tip.join(" "))}${j / all >= 0.5 ? ", in June" : ""} (${Math.round((100 * a) / all)}% since ${R.years[0]}).`);
     }
   } else if ((code === "fl" || code === "hi") && pol) {
     // The referral names the money committee behind the policy one (states/fl, states/hi convert.py's moneyRef): the route.

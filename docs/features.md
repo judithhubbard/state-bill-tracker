@@ -745,8 +745,8 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   pattern for every state):** (1) one plain sentence of what's going on ("This bill would spend state money, so it also needs
   a spot in the budget." / "This bill would cost money, so it also goes to the Appropriations Committee." / "This bill would
   require the governor to fund it in the budget." / "This bill is on hold until the budget passes (since Apr 2)."); (2) how
-  bills like it did, as a person says it, from `likeIt()` ("Since 2023, about 3 in 10 bills like it became law, most after
-  the budget passed in April"; "In 2025, ..." for one year; "almost no", "about half the", "nearly all"); (3) one or two
+  bills like it did, as a person says it, from `likeIt()` ("Since 2023, 30% of bills like it became law, most after the
+  budget passed in April"; "In 2025, ..." for one year; percentages, as everywhere on the site: the owner, 2026-12-06); (3) one or two
   sentences of how the state makes its budget (fundStep()'s note: Arizona's "worked out by legislative leaders and the
   governor, and usually passes in a few days in June", Maryland's "the governor writes the budget. Legislators can cut it
   or move money around, but can't add to it", Minnesota's "Bills like this rarely pass on their own. They're usually folded

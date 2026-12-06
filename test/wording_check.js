@@ -320,21 +320,23 @@ const future = bills.filter((b) => {
 }).map((b) => b.n[0]);
 say(future, bills.length, 0, "records with a step or vote dated after today (History would show it as done)");
 // 10. The money step in plain words (2026-12-05, the owner found it "weirdly robotic and unclear"): what's going on, how
-// bills like it did ("Since 2023, about 3 in 10 bills like it became law."), how the state makes its budget, and the asks
-// in plain verbs ("fund it", "include it in the budget"). None of the old phrases may come back, in the page's money step
-// (moneyAhead(), fundStep(), budgetStep(), moneyRows(), suspenseStep(), budgetAmendStep(), viaPlan()) or the state's
-// profile (moneyLine, fundCal); comments aside, tips included.
+// bills like it did ("Since 2023, 30% of bills like it became law."; percentages, as everywhere on the site: the owner,
+// 2026-12-06, so no "3 in 10"), how the state makes its budget, and the asks in plain verbs ("fund it", "include it in the
+// budget"). None of the old phrases may come back, in the page's money step (likeIt(), moneyAhead(), fundStep(),
+// budgetStep(), moneyRows(), suspenseStep(), budgetAmendStep(), viaPlan()) or the state's profile (moneyLine, fundCal);
+// comments aside, tips included. Percentages ("80% of bills like it") are what's wanted, never banned.
 {
   const BANNED = [/push (?:for|to keep)[^"`]*budget/i, /\burge (?:the|their|your) [^"`]*(?:Committee|committees|conferees|budget writers|Ways and Means|House|Joint)\b[^"`]*\b(?:to|not to) (?:fund|include|leave|keep|release|hold|move)/i,
-    /\bmakes an appropriation\b/i, /\bplaced behind the budget\b/i, /\bbecame law on their own\b/i, /\bOf (?:bills|such bills|appropriation bills|[A-Z][a-z]+ bills) (?:sent|placed|held|flagged|referred|assigned|with an?)\b[^\n]{0,500}?\$\{tenths\(/,
+    /\bmakes an appropriation\b/i, /\bplaced behind the budget\b/i, /\bbecame law on their own\b/i, /\bOf (?:bills|such bills|appropriation bills|[A-Z][a-z]+ bills) (?:sent|placed|held|flagged|referred|assigned|with an?)\b[^\n]{0,500}? in \$\{yearsSpan\(/,
+    /\btenths\(/, /\$\{[^}]*\} in 10\b/, /\b\d in 10 (?:bills|of|went|became|then)\b/,
     /\bmoney for it in\b/, /\bincludes? money for it\b/, /\bprovisions (?:in|out of|from)\b/];
   const code = (src) => src.split("\n").filter((l) => !/^\s*\/\//.test(l)).map((l) => l.replace(/\s\/\/ .*$/, "")).join("\n");
-  const where = ["moneyAhead", "fundStep", "budgetStep", "moneyRows", "suspenseStep", "budgetAmendStep", "viaPlan"].map((n) => [`tracker.html's ${n}()`, code(decl(n))]);
+  const where = ["likeIt", "moneyAhead", "fundStep", "budgetStep", "moneyRows", "suspenseStep", "budgetAmendStep", "viaPlan"].map((n) => [`tracker.html's ${n}()`, code(decl(n))]);
   const prof = code(input.profile || ""), i = prof.search(/\n {2}(?:moneyLine|fundCal|budgetSeason):/);
   if (i >= 0) where.push(["the profile's money step", prof.slice(i)]);
   for (const [name, src] of where) for (const re of BANNED) {
     const m = re.exec(src);
-    if (m) fails.push(`${s}: ${name} says "${m[0].slice(0, 60)}", money-step wording the owner replaced on 2026-12-05 (plain verbs: "fund it", "include it in the budget"; rates as "Since 2023, about 3 in 10 bills like it became law")`);
+    if (m) fails.push(`${s}: ${name} says "${m[0].slice(0, 60)}", money-step wording the owner replaced on 2026-12-05 (plain verbs: "fund it", "include it in the budget"; rates as "Since 2023, 30% of bills like it became law")`);
   }
 }
 console.log(JSON.stringify({ fails, looks }));
