@@ -158,7 +158,65 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 - **Bills about one place (2026-12-01, states/places.py):** a local bill whose title names no place takes the county whose legislative delegation it was sent to (the record's `placeField`): 17 of 2023-26, all read; not when the title names another county (Florence-Darlington Technical College, sent to Darlington's).
 - **Roll calls paused (2026-12-01):** robots.txt now also disallows /query, /votehistory and /pdfvotehistory.php (it barred only
   /images/, /jpeg/, /gif/, /dashboard/, /sys/ on 2026-11-22). fetch.py's `VOTES_PAUSED` skips the roll-call lists and PDFs;
-  what's saved is kept and built. Waiting on the owner (notes/todo.md).
+  what's saved is kept and built. The request to the Legislative Services Agency (2026-12-01) is still pending.
+- **Roll calls from the House and Senate Journals (2026-12-06, the owner's decision; states/sc/journals.py).** The
+  Journals print every roll call with the members named, and robots.txt (re-read 2026-12-06: `User-Agent:*` bars /images/,
+  /jpeg/, /gif/, /dashboard/, /sys/, /query, /votehistory, /pdfvotehistory.php; AhrefsBot and Riddler barred from
+  everything; no crawl delay) allows them. A page a chamber a day, /sess126_2025-2026/hj26/20260304 (House) and /sj26/
+  (Senate), ISO-8859-1 HTML, 100-500 KB, with Last-Modified (journals are corrected later: the Senate's of 2026-04-29 was
+  last changed 2026-07-24). Days: every page the bills' histories link ("journal" in bills.json) and every day a history
+  has a House or Senate line (the histories never linked the House's 2026-03-10, the budget's 62 roll calls, nor
+  2026-05-19, 08-11, 08-25); a day with no journal answers 404 (prefiling dates: 7 in 2023-26) and is asked again daily
+  for two weeks, then weekly for two months. Each page is read once and asked again with If-Modified-Since (304 costs
+  nothing) when the time since the last check is a third of its age (3 to 180 days); 5 s apart, fetch.py's User-Agent,
+  12 minutes a run for the newest General Assembly and 6 for the one before, on GitHub only (fetch.py's end). Raw pages
+  are kept gzipped (data/sc/<year>/journals/, about 8 MB a General Assembly); `build()` parses changed pages (all of
+  them when `VERSION` changes) into journal_votes.json. The first copy (2026-12-06, a branch run): 481 pages, 4,649 roll
+  calls, about 45 minutes; later runs read a few pages.
+  **Parsing (`parse()`).** The item is the last paragraph opening with the bill's link ("H. 3020 (Word version) --
+  Reps. ..."; an Act "(R. 38, S. 367 (Word version)) --"; a veto "(R112, H.4902 (Word version)) --"), the House's
+  heading over each item ("H. 4300--GENERAL APPROPRIATION BILL": the budget has no link), a Senate item without a link
+  ("H. &nbsp; 3309--Reps. ..."), a Senate amendment's document name ("amendment (5100R024.JG.SS.DOCX)", "(SR-3309.
+  CEM0012S)": the budget debate goes on after a concurrent resolution), or a veto taken up ("the veto of the Governor
+  regarding S. 238"); a link inside other text (a proviso's "(S. 367)", "I inadvertently voted on H. 4300") isn't one.
+  A roll call is "Yeas 105; Nays 0" (House) or "Ayes 42; Nays 1; Abstain 1" / "Present 1" (Senate), then each group's
+  names in a `<pre>` of three columns (split at two spaces) and "Total--N". Layout traps, each fixed: a `<center>`
+  holding two lines ("Ayes 44; Nays 0<br>AYES", "Total--17<br>NAYS", "NAYS<br>Total--0"), the printed page's anchors
+  (`<a name="p28"><p></a>`) splitting a bill's paragraph, a `<pre>` with a `<p>` in every row (the House's 2026-08-25),
+  names with no `<pre>` and no label ("Bright &nbsp; Fernandez" after the ayes' total: the nays), and the Senate's two
+  Johnsons of 2023-24 as "Johnson, Kevin". A Joint Assembly's elections (both houses voting, printed in each journal)
+  are marked `joint` and left out. What the vote was on (`motion()`): the question just before the names ("The question
+  being the second reading of the Bill.", "Rep. X moved to table the amendment.", not one already settled "which was
+  agreed to") and the sentence after them ("So, the Bill was read the second time ...", "The House refused to agree to
+  the Senate Amendments"); `own` marks second and third readings, passage, concurrence, conference reports, vetoes and
+  "the Bill was rejected". A sitting past midnight is the day before's journal (the House on S. 474, 2023-05-16).
+  **Members.** Surnames, with initials where two share one ("G. M. Smith", "J. L. Johnson", "B. Newton"), matched to the
+  session's member lists by surname and the initials of the given names or nickname (`journal_candidates()`); two who fit
+  ("Mitchell" before Dianne Mitchell sat) by who was sitting that day (`spans()`: first and last day each member is named
+  on a roll call, the saved PDFs' and the journals'). Every name of 2023-26 maps to one member. The Journals name only
+  yeas, nays and (Senate) abstentions: the converter gives the other members sitting that day "E" when the day's journal
+  grants them a leave of absence ("The SPEAKER granted Rep. B. J. COX a leave of absence for the day", "Senator
+  REICHENBACH was granted a leave of absence for the balance of the day"; not the mover), else "B", as floor_votes()
+  read the PDFs' NOT VOTING; a House member's letter "ABSTENTION FROM VOTING" (S.C. Code 8-13-700, signed with the
+  district) makes "B" on that bill.
+  **The converter.** A history roll-call line ("Roll call Yeas-105 Nays-0", "Veto overridden Ayes-36 Nays-6") with a saved
+  /votehistory roll call keeps it; else `journal_match()` takes the journal's roll call of that day and house (the linked
+  page, else the day's, else the day before's) on the same bill, the bill's own motion and the same tally.
+  `SC_JOURNALS_ONLY=1` builds every floor vote from the journals (a test).
+  **Checked against the saved /votehistory roll calls (2026-12-06, `python3 -m states.sc.journals compare 2025`):**
+  2023-24: 2,193 of 2,202 found in the journals (same day, house, tally and bill); 2025-26: 2,000 of 2,005: 4,193 of
+  4,207 (99.7%). The 14 not found (journals.UNMATCHED_OK) are the journal putting the vote under another bill (S. 408 of
+  2024-05-01 and H. 4559 of 2024-03-27 in the House, debated after another item with no new heading; Senate roll calls on
+  bills read together), another tally (S. 581 of 2023: 35-5, the PDF 36-5; H. 4624's cloture of 2024: 23-16, the PDF
+  26-13), or no such roll call (H. 4247 of 2025-05-07). Of the matched, every yea and nay is the same but in 19 roll
+  calls (journals.KNOWN): the House Journal of 2024-04-09, 04-10 and 04-16 prints a blank where Tiffany Spann-Wilder,
+  sworn in April 9, voted (its yeas one name short of the tally), and two Senate conference reports name different
+  senators as not voting (S. 399 of 2023, S. 688 of 2026). The rest differ only in who didn't vote and why (2,637 roll
+  calls identical member by member, 1,537 differing that way): the Senate's PDFs left out senators present who didn't vote
+  (Tom Fernandez, 86 roll calls) and marked as excused absences the journal never mentions (Larry Grooms on 2026-04-23,
+  114 roll calls), and a leave "for the balance of the day" granted after some roll calls makes "E" for the earlier ones
+  too. Motions: the journal's `own` and the PDF list's bill motions agree on 4,187 of 4,193. The site's floor votes built
+  from the journals alone: 868 of 871 of 2023-24's and 885 of 888 of 2025-26's (99.7%), the noes the same on all but one.
 - **House floor calendar (2026-12-02; fetch.py's `house_calendars()`, convert.py's `agendas()`).** The House posts a
   calendar page for each session day, /sess126_2025-2026/hcal26/20260304 (robots.txt bars only /images/, /dashboard/,
   /sys/, /query, /votehistory ...), titled "House Calendar for 3/4/2026", with sections ("SECOND READING STATEWIDE

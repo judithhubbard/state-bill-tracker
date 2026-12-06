@@ -591,3 +591,33 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   states/az/fetch_service.py's `reduce()` keeps the newest row (highest ID) of each bill, committee, referral and action
   time and drops one whose newest row is a deletion; data_check fails when a built record holds a roll call from a
   replaced or deleted row, or two floor roll calls of the same minute and votes.
+- **Roll calls read from a journal's printed page (South Carolina, 2026-12-06).** Once robots.txt barred /votehistory,
+  South Carolina's roll calls come from the House and Senate Journals (states/sc/journals.py). Traps there: (a) the day
+  list: the bills' histories don't link every day (the House's 2026-03-10, the budget's 62 roll calls, had no link), so
+  every day with a history line is asked for; (b) which bill a roll call is on: the last item taken up, but the budget
+  has only a heading, vetoes and Senate items come in other forms, and a bill's link inside other text (a proviso, a
+  member's statement) isn't an item; (c) layout: two lines in one `<center>` ("Ayes 44; Nays 0<br>AYES"), a `<pre>`
+  with a `<p>` in every row, names with no label, the printed page's anchors splitting a paragraph; (d) names: surnames
+  with initials only where two share one, the Senate's "Johnson, Kevin", a new member printed as a blank; (e) the
+  members who didn't vote aren't named: they're the members sitting that day, "E" only where the journal grants a leave;
+  (f) a sitting past midnight is the day before's journal; (g) a Joint Assembly's elections printed in both journals.
+  data_check (convert.py's `source_checks()`) fails when a roll call's names don't add up to its tally (apart from the
+  journal's own blanks, journals.SHORT_OK), when a name fits no member or two, when a journal roll call and the same one
+  saved from /votehistory disagree on a yea or nay (journals.KNOWN lists the 19 explained) or a saved one has no journal
+  match (journals.UNMATCHED_OK, 14 of 4,207), and when more than 8 linked days a month old aren't read; it LOOKs at the
+  counts.
+- **Roll calls read from a printed Journal (Utah, 2026-12-06).** states/ut/journals.py reads floor roll calls from the
+  daily House and Senate Journal PDFs (the vote pages are barred by robots.txt). Reading traps: page headers fall inside
+  name lists (four layouts); "Representatives" on its own line, "Senators" on the label line or before the first name
+  ("Senators Blouin N."); a short list after its label ("Absent was: Representative Mauga V."); columns one space apart
+  ("Brammer B. Buss E."); names as "Adams", "Adams J.", "Hayes, S." or "Acton, C.K."; U+2212 hyphens; the Senate's consent
+  to appointments, a roll call with no bill; members gone before the vote pages were read have no district there, so
+  seats also come from the first day's certification of membership. The Journals' own slips: a tally printed after the
+  lists before; a roll call not introduced; a member listed twice, or in two lists; an initial without its surname; the
+  nays labeled "Absent"; headers with the wrong month; a tally that isn't the API's or the vote page's (13 in 2026, 8 in
+  2025); two members swapped between lists with the tally right (1 in 2026, 14 in 2025, all in the Senate); and the last
+  day's House Journal of 2025 never posted. test/data_check.py (journals.py's `checks()`): FAIL when a used name has no
+  seat, when over 3% of a session's matched roll calls don't add up to their own tally (a reader gone wrong; fewer are the
+  Journals' slips, LOOK, names not used), when over 1% disagree with a saved vote page (fewer, LOOK), and when over 5% of
+  a session's recorded floor votes name no members though its Journals are read; LOOK for roll calls not matched to an
+  API vote and those whose tally isn't the API's.
