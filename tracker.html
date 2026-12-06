@@ -4944,20 +4944,63 @@ function rewriteNote(b) {
   const first = r.h === "S" ? LOW : "S", when = rewriteWhen(b);
   return `<p class="rwnote"><b>The ${esc(HOUSE[r.h])} replaced most of this bill's text</b> on ${fmtDate(r.day)}.${r.was ? ` The ${esc(HOUSE[first])} had passed it${when ? ` in ${esc(when)}` : ""} as ${esc(r.was)}.` : ""}</p>`;
 }
-// A joined pair (twins, same-as, companions) whose copies each passed only their own house (b.stalledPair: the owner,
-// 2026-12-05, counted as passed one house): its history lists both passages, so the line under the road says why.
-// "Its Senate copy, SB 5012, passed the Senate but not the House. Neither copy passed both houses." (the owner, 2026-12-06:
-// "Each house passed its own copy" read as contradicting the road, which shows only this copy.)
+// A joined pair (twins, same-as, companions) whose copies each passed only their own house (the owner, 2026-12-05:
+// counted as passed one house). b.stalledPair: each copy's own facts, the lead's first (build_data.py's stalledPairs,
+// states/roadfacts.py's copy_facts()): [number, "S" or "A" (its own house), the days it passed it, the day that
+// passage was reset ("" if never), its report out of the other house's committee ([day, line] or 0), its floor votes in
+// the other house ([day, yes, no, result]), its referral to a committee there ([day, line] or 0)]. Its history lists both copies' steps, so the line under the road tells each
+// copy's own passage with its day (the owner, 2026-12-06): "The House passed HB2120 on Jan 29, 2026. The Senate passed
+// its copy, SB5879 ↗, on Feb 13, 2026. Neither house voted on the other's copy." A passage reset since (New York's
+// January return, Washington's) says so: "..., but that vote stopped counting in January 2026."
+const pairFacts = (b) => (Array.isArray(b.stalledPair) && b.stalledPair.length === 2 ? b.stalledPair : null);
+const pairHouse = (h) => (h === "S" && !UNI ? "S" : LOW);
+// A copy's last passage in its own house, and whether it still counts (not on or before its reset).
+const pairCounts = (c) => { const last = c[2][c[2].length - 1] || ""; return { last, counts: !!last && !(c[3] && last <= c[3]) }; };
+const pairMonth = (d) => new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" });
 function stalledNote(b) {
-  if (!(b.stalledPair && b.stage < 3)) return "";
-  const own = b.vers[0]?.p[0], o = b.vers.find((v) => v.p[0] !== own), oh = o && HOUSE[o.p[0]];
-  if (!oh || !HOUSE[own]) return "";
-  // (Its number links to that copy's page on the legislature's site, the page the panel's own links use for it (NY's
-  // Assembly bills: the Assembly's site, textLinks()), else STATE.billUrl(); plain where there's none. The owner, 2026-12-06.)
-  let url = "";
-  try { url = officialLinks(b, o).main || STATE.billUrl?.(o.p) || ""; } catch { url = ""; }
-  const num = url ? `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-page">${esc(o.p)} ↗</a>` : esc(o.p);
-  return `<p class="rwnote">Its ${esc(oh)} copy, ${num}, passed the ${esc(oh)} but not the ${esc(HOUSE[own])}. Neither copy passed both houses.</p>`;
+  const F = pairFacts(b);
+  if (!F || b.stage >= 3) return "";
+  // (The other copy's number links to its page on the legislature's site, the page the panel's own links use for it
+  // (New York's Assembly bills: the Assembly's site, textLinks()), else STATE.billUrl(); plain where there's none.)
+  const link = (c) => {
+    const v = b.vers.find((x) => x.p === c[0]);
+    let url = "";
+    try { url = (v && officialLinks(b, v).main) || STATE.billUrl?.(c[0]) || ""; } catch { url = ""; }
+    return url ? `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-page">${esc(c[0])} ↗</a>` : esc(c[0]);
+  };
+  const said = (c, i) => {
+    const { last, counts } = pairCounts(c), H = esc(HOUSE[pairHouse(c[1])]);
+    if (!last) return "";
+    const who = i ? `its copy, ${link(c)},` : esc(c[0]);
+    return `The ${H} passed ${who} on ${fmtDate(last)}${counts ? "" : `, but that vote stopped counting in ${pairMonth(c[3])}`}.`;
+  };
+  // Floor votes on either copy in the other house: said as they were; else that there were none.
+  const votes = F.flatMap((c) => c[5].map((x) => `The ${esc(HOUSE[pairHouse(c[1] === "S" ? "A" : "S")])} voted on ${esc(c[0])} on ${fmtDate(x[0])}${x[1] != null ? ` (${x[1]}–${x[2]})` : ""} and didn't pass it.`));
+  const end = votes.length ? votes.join(" ") : "Neither house voted on the other's copy.";
+  return `<p class="rwnote">${[said(F[0], 0), said(F[1], 1), end].filter(Boolean).join(" ")}</p>`;
+}
+// The road's lanes for a stalled pair: the lead's own steps only (the owner, 2026-12-06). Its own house: Committee and
+// Floor ✓ while its passage counts. The other house: Committee ✓ only where that house's committee reported it out
+// (its facts' report), else waiting in committee where it was referred to one there (its facts' referral), else not
+// reached (Congress's bills held at the desk); Floor never.
+// (Sets lanes in place; returns R.now.)
+function stalledLanes(b, lanes) {
+  const F = pairFacts(b), L = F[0], own = pairHouse(L[1]), { last, counts } = pairCounts(L), v = b.vers[0];
+  let now = null;
+  for (const l of lanes) {
+    if (l.h === own) {
+      l.date = counts ? last : "";
+      l.comm = counts ? "done" : "now";
+      l.floor = counts ? "done" : "";
+      if (!counts) now = { h: l.h, step: "comm", v };
+    } else {
+      l.date = "";
+      if (!counts) { l.comm = l.floor = ""; continue; }
+      if (L[4]) { l.comm = "done"; l.floor = "now"; now = { h: l.h, step: "floor" }; }
+      else { l.comm = L[6] ? "now" : ""; l.floor = ""; now = { h: l.h, step: "comm", v }; }
+    }
+  }
+  return now;
 }
 // Taken out of house h's committee by a petition, with no committee report that house ("Senate Committee on X discharged,
 // by petition, pursuant to 5 U.S.C. 802(c).": Congress's Congressional Review Act resolutions).
@@ -4970,15 +5013,18 @@ function dischargedByPetition(b, h) {
 function roadOf(b, dead = false) {
   const D = b.dates, origin = b.vers[0]?.p[0];
   const houses = UNI ? [LOW] : origin === LOW ? [LOW, "S"] : ["S", LOW];
-  // (A joined pair each house passed only its own copy of, b.stalledPair: the lead's own passage, and the lead in the other
-  // house, as one bill; the other copy's passage is in its history, and stalledNote() says so. 2026-12-05.)
-  const passed = (h) => (b.stalledPair && !(h === "S" && !UNI ? b.passedS : b.passedA) ? "" : (h === "S" && !UNI ? D.passS : D.passA) || "");
-  const vIn = (h) => (STATE.oneNumber || b.stalledPair ? b.vers[0] : b.vers.find((v) => v.p[0] === h));
+  // (A passage counts only if the end-of-year reset didn't undo it (dates.died: New York's January return, Washington's):
+  // a first-year vote reset in January isn't "Floor ✓" in year two (2026-12-06; New York's S27 of 2025-26, passed in
+  // February 2025, back in committee since January 2026).)
+  const passed = (h) => { const ds = ((h === "S" && !UNI ? D.passSAll : D.passAAll) || []).filter((d) => !D.died || d > D.died); return ds[ds.length - 1] || ""; };
+  const vIn = (h) => (STATE.oneNumber ? b.vers[0] : b.vers.find((v) => v.p[0] === h));
   const inComm = (v) => !!(v && v.committee && /committee/i.test(v.statusDesc || ""));
   const lanes = houses.map((h) => ({ h, comm: passed(h) ? "done" : "", floor: passed(h) ? "done" : "", v: vIn(h), date: passed(h) }));
   let now = null;   // {h, step: "comm" | "floor"} or {step: "gov"}
   const lane = (h) => lanes.find((l) => l.h === h);
-  if (b.stage === 0) {
+  // (A stalled pair: the lead's own steps only, stalledLanes().)
+  if (pairFacts(b) && b.stage < 3) now = stalledLanes(b, lanes);
+  else if (b.stage === 0) {
     // Twins (each house's own version): every house where a version waits in committee; else the bill's own house.
     // (A joined record of two bills waiting in a committee in each house, where the state numbers a bill once: both lanes.)
     const twoV = bothComms(b, {});
@@ -5004,7 +5050,10 @@ function roadOf(b, dead = false) {
     const v = STATE.oneNumber ? b.vers[0] : l?.v;
     // (STATE.oneNumber: the one version, now in the other house: in committee if its status says so.)
     // (As planFor(): a version that names a committee is in it, unless its status puts it on the floor.)
-    if (l && v && (inComm(v) || (v.committee && !/floor|calendar|third reading/i.test(v.statusDesc || "")))) { l.comm = "now"; now = { h: l.h, step: "comm", v }; }
+    // (Reported out of a committee of that house since its passage, where its committee now reads as one that only
+    // schedules floor votes: Washington's Rules (b.secondReport: build_data.py's second_reports(), 2026-12-06).)
+    if (l && b.secondReport && l.h !== origin) { l.comm = "done"; l.floor = "now"; now = { h: l.h, step: "floor" }; }
+    else if (l && v && (inComm(v) || (v.committee && !/floor|calendar|third reading/i.test(v.statusDesc || "")))) { l.comm = "now"; now = { h: l.h, step: "comm", v }; }
     else if (l) { l.comm = "done"; l.floor = "now"; now = { h: l.h, step: "floor" }; }
   } else {
     lanes.forEach((l) => { l.comm = l.floor = "done"; });
@@ -11110,7 +11159,7 @@ function mergeShard(p, only) {
   const T = p.strings;
   // (Bills are found by index, or by number when the shard comes from a newer build than the list.)
   const find = (j, num) => (BILLS[j]?.nums[0] === num ? BILLS[j] : BILLS.find((x) => x.nums[0] === num));
-  for (const [j, num, title, acts, summary, hist, votes, similar, veto, cos, more, money, vdiff, lawSecs, iss, stall] of p.b) {
+  for (const [j, num, title, acts, summary, hist, votes, similar, veto, cos, more, money, vdiff, lawSecs, iss, stall, rep2] of p.b) {
     if (only && !only.has(baseNum(num))) continue;
     const b = find(j, num);
     if (!b || (only && b.full)) continue;
@@ -11126,7 +11175,8 @@ function mergeShard(p, only) {
     b.vdiff = vdiff || null;  // (what its amendments changed: vdOf())
     b.lawSecs = lawSecs || null;  // (the line of the law sections it changes: lawsFold())
     b.iss = iss || null;  // (the issues it's on, "~" through one part: topicLine())
-    b.stalledPair = !!stall;  // (each house passed only its own copy: stalledLine())
+    b.stalledPair = stall || null;  // (each house passed only its own copy: each copy's facts, stalledNote(), stalledLanes())
+    b.secondReport = rep2 || null;  // (reported out of the other house's committee: roadOf())
     b._hay = null; b.full = true;
   }
   // The similar bills they name: titles, and histories where the panel's word for how far one got reads it (endedOf()).
@@ -11319,7 +11369,8 @@ function decode(raw) {
   });
   // Joined records whose copies each passed only their own house (build_data.py's stalledPairs; on the public site each
   // one's shard says so: mergeShard()).
-  for (const i of raw.stalledPairs || []) if (raw.bills[i]) raw.bills[i].stalledPair = true;
+  for (const [i, f] of Object.entries(raw.stalledPairs || {})) if (raw.bills[+i]) raw.bills[+i].stalledPair = f;
+  for (const [i, r] of Object.entries(raw.secondReports || {})) if (raw.bills[+i]) raw.bills[+i].secondReport = r;
   delete raw.rows; delete raw.cols; delete raw.strings;
   return raw;
 }

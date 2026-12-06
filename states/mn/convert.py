@@ -1281,7 +1281,13 @@ def load_session(session):
             "votes": votes,
             "firstComms": [(first[0], first[1], left)] if first else [],
             "vers": vers,
-            **({"stalledPair": True} if {x for v in vers for x in v["passes"]} == {"S", "A"} and "SA" not in [v["passes"] for v in vers] else {}),
+            # (Each copy's own facts for the panel, states/roadfacts.py's copy_facts(): its passages in its own house, its
+            # report out of the other house's committee.)
+            **({"stalledPair": [[n, "S" if n[0] == "S" else "A", sorted({x["d"] for x in vsteps[n] if x["k"] == "pass" and x["h"] == n[0] and x["d"]}), "",
+                                 next(([x["d"], x["t"]] for x in vsteps[n] if x["k"] == "report" and x["h"] in HOUSE and x["h"] != n[0] and x["d"]
+                                       and x["d"] > max((y["d"] for y in vsteps[n] if y["k"] == "pass" and y["h"] == n[0] and y["d"]), default="9")), 0), [], 0]
+                                for n, v in zip(order, vers) if v["passes"]][:2]}
+               if {x for v in vers for x in v["passes"]} == {"S", "A"} and "SA" not in [v["passes"] for v in vers] else {}),
         }
         if amendment:
             rec["amendment"] = True

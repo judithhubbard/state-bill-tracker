@@ -1640,7 +1640,8 @@ def pair_identical(recs, texts):
             for v, p in zip(r["vers"], TW.passes(r)):
                 v["passes"] = p
         if TW.stalled(lead, {"vers": [v for r in rest for v in r["vers"]]}):
-            lead["stalledPair"] = True
+            from states import roadfacts as RF
+            lead["stalledPair"] = [RF.copy_facts(lead), RF.copy_facts(next(r for r in rest if any(TW.passes(r))))]
         for r in rest:
             p = r["nums"][0]
             for v in r["votes"]:

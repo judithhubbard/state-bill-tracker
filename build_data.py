@@ -3113,8 +3113,10 @@ def split_payload(data, current=True, hooks=None):
     lline = {}
     # The issues each bill is on (issue_ids()): its shard's 15th field; their names in the stats part.
     iids = lst.pop("issueIds", None) or {}
-    # Joined records each house passed only its own copy of (data["stalledPairs"]): 1 in the shard's 16th field.
-    stalled = set(lst.pop("stalledPairs", None) or [])
+    # Joined records each house passed only its own copy of (data["stalledPairs"]): each copy's facts in the shard's 16th
+    # field; a one-house bill's report out of the other house's committee (data["secondReports"]) in its 17th.
+    stalled = lst.pop("stalledPairs", None) or {}
+    reports = lst.pop("secondReports", None) or {}
     if "issueNames" in lst:
         names_ = lst.pop("issueNames")
         if iids:
@@ -3205,10 +3207,10 @@ def split_payload(data, current=True, hooks=None):
     num = lambda j: cols[17][j][0][0]
     vline = lambda j: {k: v for k, v in vdiffs[str(j)].items() if k != "d"}
     def tail(j):
-        # [its budget matches, what its amendments changed, the law sections it changes, the issues it's on, 1 for a pair each
-        # house passed only its own copy of], without empty
-        # ones at the end.
-        t = [money.get(str(j)), vline(j) if str(j) in vdiffs else None, lline.get(str(j)), iids.get(str(j)), 1 if j in stalled else None]
+        # [its budget matches, what its amendments changed, the law sections it changes, the issues it's on, a stalled
+        # pair's facts, its report out of the other house's committee], without empty ones at the end.
+        t = [money.get(str(j)), vline(j) if str(j) in vdiffs else None, lline.get(str(j)), iids.get(str(j)), stalled.get(str(j)),
+             reports.get(str(j))]
         while t and t[-1] is None:
             t.pop()
         return t
@@ -3255,6 +3257,23 @@ def split_payload(data, current=True, hooks=None):
         if again != count:
             shards = make(again)
     return lst, parts, shards
+
+
+def second_reports(recs):
+    """{index: [day, line]} for one-number bills one house passed (stage 2) that a committee of the other house reported
+    out since their last passage (states/roadfacts.py's second_report()). Not stalled pairs: theirs is in their facts."""
+    from states import roadfacts as RF
+    out = {}
+    for i, r in enumerate(recs):
+        if r["stage"] != 2 or r.get("stalledPair") or len(r["vers"]) != 1 or bool(r["passedS"]) == bool(r["passedA"]):
+            continue
+        kd = r["keyDates"]
+        died = str(kd[3] or "")[:10] if len(kd) > 3 else ""
+        days = [d[:10] for d in str(kd[1 if r["passedS"] else 2] or "").split(";") if d and d[:10] > died]
+        rep = RF.second_report(r["vers"][0]["actions"], max(days)) if days else None
+        if rep:
+            out[str(i)] = rep
+    return out
 
 
 def frame_tabs(page, kind):
@@ -3885,7 +3904,11 @@ def compute(prev=None):
             # Joined records (twins, same-as, companions) whose copies each passed only their own house, never both by one
             # bill (states/twins.py's stalled(), 2026-12-05): their indexes. Passed one house; the panel says why its
             # history shows both houses' passages. On the public site, in each one's shard (split_payload()).
-            **({"stalledPairs": sp} if (sp := [i for i, r in enumerate(recs) if r.get("stalledPair")]) else {}),
+            **({"stalledPairs": sp} if (sp := {str(i): r["stalledPair"] for i, r in enumerate(recs) if isinstance(r.get("stalledPair"), list)}) else {}),
+            # A bill one house passed, reported out of a committee of the other since (states/roadfacts.py's
+            # second_report()): the road's "Committee ✓" there, where its committee now reads as one that only schedules
+            # floor votes (Washington's Rules: HB 2120 of 2025-26). [day, line]; in the shards.
+            **({"secondReports": sr} if (sr := second_reports(recs)) else {}),
             "counties": P.COUNTIES,
             # The current governor, for telling whether an earlier veto was theirs.
             "governor": governors.in_office(P)[0],

@@ -328,6 +328,20 @@ def rank(stage):
     return {None: -1, 0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 6: 5, 5: 6}[stage]
 
 
+def pair_facts(n, steps):
+    """One copy of a stalled pair, for the panel (states/roadfacts.py's copy_facts(): [number, own house, days it passed
+    its own house, its reset (none here), its report out of the other house's committee, its floor votes there: the
+    other house's failed passages]), from the copy's own steps."""
+    h = "S" if n[0] == "S" else "H"
+    days = sorted({s["date"] for s in steps if s["kind"] == "pass" and s["house"] == h and s["date"]})
+    rep = next(([s["date"], s["text"]] for s in steps if s["kind"] == "report" and s["house"] in HOUSE and s["house"] != h
+                and days and s["date"] > days[-1]), 0)
+    votes = [[s["date"], None, None, "F"] for s in steps if s["kind"] == "fail" and s["house"] in HOUSE and s["house"] != h]
+    ref = next(([s["date"], s["text"]] for s in steps if s["kind"] == "refer" and s["house"] in HOUSE and s["house"] != h
+                and days and s["date"] > days[-1]), 0)
+    return [n, "S" if h == "S" else "A", days, "", rep, votes, ref]
+
+
 def work_out(steps, origin, kind, differs=None):
     """The stage and where it is from one record's steps (all versions, in date order). Returns a dict."""
     passed = {}   # house -> date of its standing passage (any version)
@@ -655,7 +669,7 @@ def load_session(R, session):
             "passedS": "S" in passed, "passedA": R.lower in passed, "program": None,
             "stage": stage,
             "passedIn": HOUSE[w["differ"] or max(passed, key=lambda h: dates(lambda s: s["kind"] == "pass" and s["house"] == h) or "")] if stage == 2 and passed else None,
-            "differ": w["differ"], "conf": w["conf"], **({"stalledPair": True} if halt else {}),
+            "differ": w["differ"], "conf": w["conf"], **({"stalledPair": [pair_facts(n, vers_steps[n]) for n in order if passes[n]][:2]} if halt else {}),
             "chapter": int(ch["num"]) if ch and stage == 5 and str(ch.get("num", "")).isdigit() else None,
             "veto": None, "memo": "", "vetoMemo": None,
             "simText": f"{title} {summary} {what[0][:600] if what else ''}",

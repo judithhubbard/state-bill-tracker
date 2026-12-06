@@ -651,7 +651,12 @@ def load_session(session):
             "votes": all_votes,
             "firstComms": first_comms,
             "vers": [{**{k: v for k, v in vers[p].items() if not k.startswith("_")}, "passes": passes[p]} for p in live],
-            **({"stalledPair": True} if halt else {}),
+            # (Each copy's own facts for the panel, states/roadfacts.py's copy_facts(): its passages in its own house, its
+            # committee report in the other ("REP" steps), no resets or other-house votes read here.)
+            **({"stalledPair": [[q, q[0], sorted({d for h, w, d in vers[q]["_steps"] if w == f"P{q[0]}" and d}), "",
+                                 next(([d, "REPORTED"] for h, w, d in vers[q]["_steps"] if h != q[0] and w.startswith("REP") and d
+                                       and d > max((d2 for h2, w2, d2 in vers[q]["_steps"] if w2 == f"P{q[0]}" and d2), default="9")), 0), [], 0]
+                                for q in live if passes[q]][:2]} if halt else {}),
         }
         for p in members:
             index[p] = len(recs)

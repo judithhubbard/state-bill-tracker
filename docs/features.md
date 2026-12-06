@@ -1064,11 +1064,24 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   pair (here, and New York's same-as bills, New Jersey's identical bills, LegiScan's companions, Congress's identical
   bills, Minnesota's companions) whose copies each passed only their own house stays at passed one house everywhere
   (stage, the passage flags, Statistics, /compare/, issue pages, odds, light totals): it keeps the lead's own passage, each
-  version its own (`passes`), and is marked `stalledPair` (twins.py's `stalled()`; build_data.py's `stalledPairs`, the
-  shard's 16th field). Its History still lists both passages (each copy's), so the line under the road says "Each house
-  passed its own copy; neither passed the other house." (`stalledNote()`, after rewriteNote()), and the road shows the
-  lead's own house passed, the lead waiting in the other (`roadOf()`). WA HB 1804 of 2021-22, SB 6166 of 2023-24, HB 2120
-  of 2025-26; light totals in docs/data-traps.md. "twinLaws" (a law
+  version its own (`passes`). `stalledPair` holds each copy's own facts, the lead's first (states/roadfacts.py's
+  `copy_facts()`, New York's `pair_facts()`, LegiScan's: its passages in its own house, their reset, its referral to and
+  report out of the other house's committee, its floor votes there; build_data.py's `stalledPairs`, the shard's 16th
+  field). Its History lists both copies' steps, so the line under the road (`stalledNote()`, after rewriteNote()) tells
+  each copy's own passage (2026-12-06, the owner): "The House passed HB2120 on Jan 29, 2026. The Senate passed its copy,
+  SB5879 ↗, on Feb 13, 2026. Neither house voted on the other's copy." (the other copy's number links to its page as the
+  panel's own links do; a floor vote on a copy in the other house is said instead of the last sentence; a passage the
+  end-of-year reset undid: "..., on Jun 13, 2025, but that vote stopped counting in January 2026", New York's same-as
+  pairs, 21 of 26 in 2017-26), and the state's resetNote() says nothing more. The road (`stalledLanes()`) shows the lead's
+  own steps only: its own house ✓ while its passage counts; in the other house Committee ✓ only where that house's
+  committee reported it out, waiting where it was referred there, else not reached (Congress's bills held at the desk);
+  Floor never. test/stalled_check.js runs both on every pair; data_check's `check_stalled_panels()` holds them against
+  the copies' histories. WA HB 1804 of 2021-22, SB 6166 of 2023-24, HB 2120 of 2025-26; light totals in
+  docs/data-traps.md. **Every bill's road (2026-12-06):** a passage the end-of-year reset (dates.died) undid isn't
+  "Floor ✓" (New York's S27 of 2025-26, passed in February 2025, back in committee since January 2026: `roadOf()`'s
+  `passed()`); and a one-number bill one house passed shows "Committee ✓" in the other where that house's committee
+  reported it out since (`b.secondReport`, build_data.py's `second_reports()`, the shard's 17th field), though its
+  committee now reads as Rules (Washington's HB 1347 of 2025-26 and others). "twinLaws" (a law
   that is two chapters), "twinVetoes", outcomes()' seventh count (pairs; the odds note says so where no pair both became
   law). Light history: MD and TX paired by title; FL by its Open States actions' substitution lines (states/fl/light.py,
   2026-11-29, checked against 2024-25's converter pairs) and AL by the converter's own field (both files rewritten

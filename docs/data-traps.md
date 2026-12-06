@@ -590,3 +590,18 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   Island, New Jersey, Florida 2016; a house with two passages left as it was: RI H 7099 of 2024 passed both in different
   versions). data_check's `check_stalled_pairs()`, on every state and light file, fails on such a record counted as
   passed both, or not marked, or marked when one bill did pass both.
+- **A stalled pair's panel telling the other copy's steps as the lead's (2026-12-06, the owner: NY A6448 / S4417).**
+  The road drew the record's passage dates, both copies' together, and the version's committee: NY A6448's Senate lane
+  read "✕ Committee ✓ Floor" (the Senate's passage was S4417's, in June 2025, reset in January 2026), WA HB 2120's Senate
+  committee "✕" though Ways & Means reported it on March 2, 2026; the line didn't say the other copy's vote had been
+  reset. Each copy's own facts now come from its own history (states/roadfacts.py), the line and road read only those,
+  and data_check's `check_stalled_panels()` runs tracker.html's stalledNote() and stalledLanes() on every pair
+  (test/stalled_check.js) and fails on a passage, reset, referral or report the copy's history doesn't show, Floor ✓
+  without the lead's counting passage there, or Committee ✓ in the other house without its report there. The same two
+  faults were in every bill's road: a first-year passage reset in January still "Floor ✓" (New York, about 150-700
+  bills a session; Washington, 40-80), and a one-number bill reported out of the second house's committee shown still in
+  it while its committee reads "Rules" or the like (2021-26: UT 148, WA 146, TX 76, WV 60, IL 52, NC 41, AK 33, KY 17,
+  LA 16, KS 10, MD 9, and a few in CA, GA, HI, MI, MO, MT, OH, PA, SC). A report counts only after a referral in that
+  house and before any later hearing or referral to another committee there (states/roadfacts.py's second_report():
+  Maryland's second-house "REPORTED" dates come before the hearing; Texas's "Reported engrossed" and New Hampshire's
+  "Committee Report: Rereferred" aren't reports out).

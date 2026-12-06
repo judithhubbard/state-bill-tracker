@@ -25,6 +25,7 @@ STATS[(state, session)] keeps what each converter found (pairs, links the other 
 companion of several, pairs left apart because their outcomes differ): test/data_check.py prints it.
 """
 import json, re
+from states import roadfacts as RF
 
 # How far a bill got, for choosing the lead: a law, then waiting on the governor, passed both houses, vetoed, passed one.
 RANK = {5: 6, 4: 5, 3: 4, 6: 3, 2: 2, 1: 1, 0: 0}
@@ -141,7 +142,9 @@ def merge_twins(a, b):
             "commFate": min(fate(a), fate(b), key=fates.index),
             "local": bool(a.get("local") or b.get("local")), "budget": bool(a.get("budget") or b.get("budget")),
             "passedS": bool(a["passedS"] or (b["passedS"] and not halt)), "passedA": bool(a["passedA"] or (b["passedA"] and not halt)),
-            **({"stalledPair": True} if halt else {}),
+            # (A stalled pair: each copy's own facts, the lead's first, for the panel; test/data_check.py checks them
+            # against the histories.)
+            **({"stalledPair": [RF.copy_facts(a), RF.copy_facts(b)]} if halt else {}),
             "chapter": a["chapter"] or (b["chapter"] if a["stage"] == 5 else None),
             # Both copies became law: each has its own chapter ("Chapters 715 and 716" on the page).
             **({"chapter2": b["chapter"]} if a["stage"] == 5 and b["stage"] == 5 and a["chapter"] and b["chapter"] and b["chapter"] != a["chapter"] else {}),
