@@ -578,3 +578,11 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   `govDeadline`). History now holds only what happened; the due date is in the Next block's head ("the governor decides ·
   by about Dec 16", its estimate a dotted word: `dueTip()`). test/wording_check.js (via data_check) fails when
   historyBlock() reads `b.due` or `dueLabel`, and when a record has a step, key date or vote dated after today.
+- **Roll calls and floor actions as change logs (Arizona's web service, 2026-12-05).** The vote answers
+  (StandingVote*, FloorVotes*) and FloorActionsByBill are logs too: each roll call is an "A" row, then a "U" row each time
+  it is rewritten (2026: 13,974 committee roll-call rows for about 2,700 roll calls; 1,720 floor rows, 47 repeats; HB 2949
+  of 2025's Senate third reading is in FloorActionsByBill six times), "D" then "A" when re-posted (SB 1763 of 2026), and
+  "FromDate" is the day a row was written, not the vote's. Read as lists, a bill would show the same passage several times.
+  states/az/fetch_service.py's `reduce()` keeps the newest row (highest ID) of each bill, committee, referral and action
+  time and drops one whose newest row is a deletion; data_check fails when a built record holds a roll call from a
+  replaced or deleted row, or two floor roll calls of the same minute and votes.
