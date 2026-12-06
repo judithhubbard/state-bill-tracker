@@ -1374,6 +1374,57 @@ def check(state):
                 say(state, "LOOK", f"{s}: documents index from the web service (log to {idx.get('log_until', '?')[:10]}): "
                                    f"{len(seen)} documents for {len(idx.get('bills') or {})} bills, {len(gone)} deleted")
 
+    # Arizona's bills and votes from the web service (2026-12-05; states/az/fetch_service.py, built beside apps.azleg.gov's
+    # copy): the vote answers are logs ("A" added, "U" updated, "D" deleted, a re-posted roll call D then A, each row its own
+    # ID), reduced to the newest row of each roll call. In the built records (legservice/<year>/bills/): no roll call kept
+    # from a row a later one replaced or deleted, and no bill with two floor roll calls of the same house, minute and
+    # votes (a repeat the reduction missed, e.g. a row whose time was corrected).
+    if state == "az" and loaded:
+        for s in sorted(loaded):
+            base = os.path.join(P.DATA, "legservice", str(s))
+            if not os.path.exists(os.path.join(base, "log.json")):
+                continue
+            try:
+                log = json.load(open(os.path.join(base, "log.json")))
+            except Exception as e:
+                say(state, "FAIL", f"{s}: legservice log.json unreadable: {e!r}")
+                continue
+            groups = {}
+            for part in ("fvotes", "svotes"):
+                for r in (log.get(part) or {}).values():
+                    k = (part, r.get("Bill"), r.get("CmteID"), r.get("Referral"), r.get("COW_Referral"), r.get("ActionDate"))
+                    groups.setdefault(k, []).append(r)
+            stale, dropped = set(), set()
+            for g in groups.values():
+                g.sort(key=lambda r: int(r.get("ID") or 0))
+                stale |= {r["ID"] for r in g[:-1]}
+                if g[-1].get("Type") == "D":
+                    dropped.add(g[-1]["ID"])
+            bad, twice = [], []
+            for f in glob.glob(os.path.join(base, "bills", "*.json")):
+                try:
+                    rec = json.load(open(f))
+                except ValueError:
+                    bad.append(f"{os.path.basename(f)} unreadable")
+                    continue
+                ids = set(rec.get("votes") or {}) | {c.get("ID") for c in rec.get("committee") or []}
+                bad += [f"{rec['detail']['Number']}: roll call {i} " + ("deleted" if i in dropped else "replaced")
+                        for i in sorted(ids & (stale | dropped))]
+                seen = {}
+                for i, rows in (rec.get("votes") or {}).items():
+                    # (No house in the key: the same minute and the same members' votes can only be one house's.)
+                    k = ((rows[0].get("ReportDate") or "")[:16],tuple(sorted((v.get("MemID"), v.get("Vote")) for v in rows[0].get("Votes") or [])))
+                    if k in seen:
+                        twice.append(f"{rec['detail']['Number']} {seen[k]}/{i}")
+                    seen[k] = i
+            if bad or twice:
+                say(state, "FAIL", f"{s}: web service bills: {len(bad)} roll calls from replaced or deleted log rows {bad[:5]}, "
+                                   f"{len(twice)} repeated roll calls {twice[:5]}")
+            else:
+                say(state, "LOOK", f"{s}: web service bills (beside apps.azleg.gov's): {len(log.get('fvotes') or {})} floor and "
+                                   f"{len(log.get('svotes') or {})} committee roll-call log rows; {len(stale)} replaced rows and "
+                                   f"{len(dropped)} deleted roll calls left out")
+
     # Recordings of past hearings (a converter's videos(), 2026-12-03: "Video" in a bill's history): every bill named a
     # record's number, each entry ["YYYY-MM-DD", "House Committee", "https://..."], none in the future (a committee may be
     # "Special Joint Committee on Initiative Petitions", MA). LOOK at the count.

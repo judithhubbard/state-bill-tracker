@@ -448,6 +448,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
      per changed bill (2 requests a bill instead of about 3.5 and one per roll call); apps.azleg.gov's bill list stays for
      final dispositions and substitutions. Build both, compare bill for bill (test/same.sh, data_check az) before
      switching, and add a data_check test for repeated or deleted log rows. 2027 from the service from its first bill.
+     (Built 2026-12-05 beside apps.azleg.gov's copy, not switched: "Bills and votes from the service", below.)
   6. If the webmaster hasn't answered the pace question, tell them which calls a run makes (about ten bulk calls and the changed bills, 10 s apart) when thanking
      them, and ask whether bulk calls (up to 30 s and 6 MB) are welcome during session hours.
 - **In use (2026-12-05): the client, agendas, members and committee chairs, the documents index.**
@@ -531,3 +532,61 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
     summaries, HB 2257 and SB 1172, listed beside the bill's own summary of the same day). No duplicate addresses and no
     document whose latest row is a deletion. Effect: 3 more summaries to read (the "As Vetoed" fact sheets), no saved one
     read again; `pick()` changes also for SB 1082 and HB 2076 of 2025, both in the Summary of Legislation, so unused.
+- **Bills and votes from the service (plan step 5; built 2026-12-05 beside apps.azleg.gov's copy, not switched).**
+  `states/az/fetch_service.py` builds each bill of 2025 on into data/az/legservice/<year>/bills/<HB2001>.json in
+  apps.azleg.gov's saved shape ("detail", "sponsors", "votes", "committee"), so azleg_source.py reads either; convert.py
+  reads this copy only with AZ_BILLS=service (and, until a session's copy is whole, AZ_SOURCE=azleg). The az job runs it
+  for 15 minutes a run (AZ_SERVICE_MINUTES), before fetch_azleg.py.
+  - *Bulk calls, kept whole in log.json:* StandingBySessionID once a day (a record: one row per bill, committee and
+    referral, with action, tally and dates; no house, so CommitteeByLegislature gives each committee id's house, weekly;
+    House Appropriations is committee 0), StandingFromDate between; committee roll calls StandingVoteFromDateToDate a
+    month at a time for the first copy (the whole session in one StandingVoteFromDate answered HTTP 504 twice), then
+    StandingVoteFromDate; floor roll calls FloorVotesFromDate (the whole session in one request, 6 MB, 45 s), then from the
+    day before the last read. MembersBySessionID weekly for sponsors' parties.
+  - *Per bill:* BillInfo (sponsors, readings, consent calendar, transmittals, governor's action as "S"/"V" and chapter)
+    and, for a bill a Rules committee reported or with a floor roll call, FloorActionsByBill (every floor action, the
+    unrecorded Committee of the Whole, concurrence, reconsideration and motion-to-return lines too). Read when never read,
+    or when BillsUpdated (from the day before the last read), apps.azleg.gov's list entry or a new log row shows the bill
+    changed. A first copy is about 5,700 requests for 2025-26 (some 16 hours at 10 s, about 60 runs of 15 minutes).
+    apps.azleg.gov's bill list stays for the final disposition, substitutions, BillId and PreFileDate (BillInfo's
+    Introduced_Date isn't the prefiling day: HB 2008 of 2025, 2024-12-18 against 2025-01-07); until a bill's BillInfo is
+    read its readings and governor's action come from that list (the record says "partial").
+  - *The logs (the trap in docs/data-traps.md):* every vote answer and FloorActionsByBill repeat rows: 2026's 13,974
+    committee roll-call rows are 2,705 roll calls (11,269 "U" repeats), 1,720 floor rows 1,673 (47); 2025's 12,175 are 2,544
+    and 1,786 are 1,619. 2025's roll calls were still being rewritten in November 2025. HB 2949 of 2025's Senate third
+    reading is in FloorActionsByBill six times. `reduce()` keeps the newest row of each bill, committee, referral and
+    action time, none whose newest row is "D". Only third readings, final votes, reconsiderations and overrides are the
+    bill's roll calls (as fetch_azleg.py's ROLL); the Committee of the Whole's recorded amendment motions ("MOTION",
+    "COW", "MISC", "RECON_3RD": 22 in 2026, never read from apps.azleg.gov) are kept apart as "other_votes", never shown
+    as passages. data_check (az) fails on a roll call from a replaced or deleted row, or two of the same minute and votes.
+  - *Not in the service:* conference committees (apps.azleg.gov's "CONF" rows, the conferees' and the report's days: 6
+    bills in 2025, 8 in 2026; FloorActionsByBill and StandingByBillNum leave them out, HB 2010 of 2026); they never
+    change a stage, but the three history lines go. SponsoredBills answered empty (member 27, 2026). 2027's
+    MembersBySessionID lists only the 60 representatives (no senators yet, 2026-12-05): a sponsor not on it takes the
+    party of the same name in the 57th Legislature's list; new senators have none until the service lists them.
+  - **Compared 2026-12-05 bill for bill with apps.azleg.gov's records (GitHub's copy that day), through azleg_source.py
+    and convert.py's records (stage, chapter, different versions, actions, votes by member, committee votes, sponsors):**
+    all bulk data for every bill, and the per-bill calls for a sample (158 bills of 2025, 164 of 2026: laws, vetoes,
+    bills with reconsiderations, conference committees or returns, floor failures, committee-only, never heard; 644
+    requests) and all 31 of 2027.
+    - Floor roll calls: every one the same, tallies and each member's vote, in both years (2025 1,619, 2026 1,673),
+      but SB 1763 of 2026, whose two roll calls apps.azleg.gov has without names (re-posted, D then A, while it was read);
+      the service has them. Names are written a little differently ("Betty J. Villegas" / "Betty J Villegas", "Steve B.
+      Montenegro" / "Steve Montenegro"): convert.py ties both to the same seats.
+    - Committee votes: every one the same but the Senate committee renamed in 2026, which apps.azleg.gov calls
+      "Federalism-Archived and Renamed Federalism and Family Law as of 03/10/2026" on every bill since 2025 (shown so
+      on the site) and the service build "Federalism" (`clean_name()`, as the agendas): 10 bills in 2025, 10 in 2026.
+    - Sample, whole records: 2026 163 of 164 the same (HB 2010: the conference committee's three lines missing); 2025 151
+      of 158 (5 the Federalism name; SB 1111 and SB 1223, Senate bills that never reached the House, where apps.azleg.gov
+      shows a House Rules referral the service doesn't have: SB 1111's stage there is "In House committee", the service
+      "On the Senate floor", as its final disposition "Held awaiting Committee of Whole" says). Before FloorActionsByBill
+      was reduced, bills with a third reading taken twice (HB 2052, HB 2325, HB 2724 of 2025) showed it repeated; now the
+      same as apps.azleg.gov's.
+    - Bills without BillInfo yet (1,632 of 2025, 1,942 of 2026): 98% the same already; the rest lack the unrecorded
+      floor lines and transmittals only the per-bill calls give (2026: 16 at another stage, e.g. HB 2048 without the
+      House's concurrence), which the first copy fills.
+    - 2027: the same 31 bills as apps.azleg.gov's copy; 26 identical, 5 with a new senator's party missing (above).
+    Recommendation (for the owner): switch 2025 on once the service's copy is whole (`complete`) and a second comparison
+    shows no new kinds of difference; keep apps.azleg.gov's bill list (final dispositions, substitutions, BillId) and,
+    while the service lacks them, read conference committees for the few bills whose FinalDisposition or documents
+    mention one (one apps.azleg.gov request each), or ask the webmaster where the service keeps them.
