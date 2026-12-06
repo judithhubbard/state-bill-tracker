@@ -8,6 +8,8 @@
   before that six at a time), the most recently changed first, until the run's time is used (12 minutes before FETCH_MINUTES):
   the rest come next run. Into data/il/<GA>/billstatus/, with listing dates in dates.json.
 - /Legislation/<GA>/HB|SB/<GA>00HB2682gms.htm: the governor's message on each vetoed bill (`veto_messages()`).
+- /Legislation/<GA>/HB|SB/: each amended bill's texts (introduced, engrossed, enrolled, amendments that replace the whole
+  bill), for "What changed since it was introduced" (states/il/version_diffs.py), at most VD_MINUTES (40) a run.
 - /Members/<GA>HouseMembers.xml, <GA>SenateMembers.xml and /Committees/<GA>...CommitteeMembers.xml, every run.
 
 The servers don't send the intermediate certificate their own certificate needs (Sectigo Public Server Authentication
@@ -240,6 +242,16 @@ def main():
                 veto_messages(ga)
             except Exception as e:  # never holds Illinois back
                 print(f"GA {ga}: veto messages failed ({type(e).__name__}: {e})", flush=True)
+            # What each amendment changed (2026-12-05; states/il/version_diffs.py): the texts of each amended bill's
+            # versions, read once, at most VD_MINUTES a run (one request every DELAY seconds, as everything here); what's
+            # left comes next run, and keeps the next runs asking until it's read (LEFT).
+            from states.il import version_diffs
+            if year >= version_diffs.FIRST:
+                try:
+                    LEFT[0] += version_diffs.run(year, float(os.environ.get("VD_MINUTES", "40")),
+                                                 lambda url: curl([url], check=False), listing, out_of_time)
+                except Exception as e:  # never holds Illinois back
+                    print(f"GA {ga}: version diffs failed ({type(e).__name__}: {e})", flush=True)
     people()
     if not LEFT[0]:
         open(DONE, "w").write(datetime.now(ZoneInfo("America/Chicago")).isoformat())

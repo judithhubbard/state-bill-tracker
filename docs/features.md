@@ -73,7 +73,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   H.R. 2317 of the 119th: "substantial", added the Truckee Meadows title, the Federal Land Commission, Washington County,
   Utah, water infrastructure, the Clark County and North Las Vegas conveyances ...; dropped Greenlink West, Incline Village
   fire protection, northern Nevada flood protection, the Sparks conveyances). States (states/differ_level.py, applied in
-  build_data.py's `compute()` and data_check): New York, California, Texas, Washington and New Jersey from their version
+  build_data.py's `compute()` and data_check): New York, California, Texas, Washington, New Jersey and Illinois from their version
   records (the amendments made between the two passages: one "largely rewritten" is "rewrote", under a tenth of the words
   and no section added or dropped "small"), with those amendments' lines; elsewhere "rewrote" when the history between
   the passages names "an amendment in the nature of a substitute", "strike everything" or a substitute; otherwise no
@@ -1333,6 +1333,13 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
     49.12.390 and 2017 c 303 s 3 are each amended to read as follows:") is left out of the passages (version_common's
     `trim()`); a section that amends existing law, added to or taken out of the bill, says "amends RCW 39.04.350" /
     "it amended ..." (`amending()`); a number whose only change is its paragraph's label isn't a line.
+  - **Illinois (2026-12-05; notes/version-diffs.md section 8, states/il/NOTES.md):** the same shared code; the texts
+    from the General Assembly's file repository (introduced, engrossed, enrolled, and an adopted amendment that replaces
+    the whole bill), only those a bill needs (its status file says which amendments were adopted), 10 seconds a request,
+    40 minutes a run. Each step is led by the Legislative Reference Bureau's synopses of the amendments it took in.
+    Versions: "As the House passed it", "As both houses passed it", "House Committee Amendment 1"; "Full text" links go to
+    the version's file in the repository. From 2025. data_check's `check_version_diffs()` checks every state built on
+    version_common.py.
 - **Laws it changes (New York, 2026-12-03, the owner; notes/statute-links.md):** a fold under "What changed", "Laws it
   changes · Insurance Law and 2 other laws" (or "· Education Law § 7209", "· Tax Law, 3 sections"). Inside: the sections
   grouped under each law, one line each, the number linked to the Senate's page for it

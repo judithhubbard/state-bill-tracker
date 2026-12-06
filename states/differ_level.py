@@ -1,8 +1,8 @@
 """How different the two houses' versions are, for a state's bill both houses passed in different versions (the shared
 "differ"; 2026-12-05, the owner). Congress compares the two texts itself (states/us/differ.py); a state gets:
 
-- where each version's text is read (New York, California, Texas, Washington, New Jersey: states/<st>/version_diffs.py's
-  records), the amendments made after the first house passed it, up to the other house's passage: "rewrote" when one of
+- where each version's text is read (New York, California, Texas, Washington, New Jersey, Illinois:
+  states/<st>/version_diffs.py's records), the amendments made after the first house passed it, up to the other house's passage: "rewrote" when one of
   them changed more than half the words (the records' "w", "Largely rewritten"), "small" when together they changed
   under a tenth (each record's "r", the share of words changed) and added or took out no section, else "substantial";
   with those amendments' own plain lines ("Now takes effect in 90 days instead of 30", "Section 4 added (the education
@@ -17,7 +17,7 @@ amendments' plain lines], "src": "text" | "label"}; build_data.py carries it to 
 """
 import gzip, importlib, json, os, re
 
-TEXT_STATES = ("ny", "ca", "tx", "wa", "nj")
+TEXT_STATES = ("ny", "ca", "tx", "wa", "nj", "il")
 LABEL = re.compile(r"amendments? in the nature of a substitute|strike[- ]everything|strike[- ]all\b|striking amendment|"
                    r"strik(?:e|ing) (?:out )?all after the enacting clause|\bsubstitute\b(?! bill for)|\bDPA?/SE\b|\bS/E\b", re.I)
 _SAVED = {}
