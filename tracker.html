@@ -4952,7 +4952,12 @@ function stalledNote(b) {
   if (!(b.stalledPair && b.stage < 3)) return "";
   const own = b.vers[0]?.p[0], o = b.vers.find((v) => v.p[0] !== own), oh = o && HOUSE[o.p[0]];
   if (!oh || !HOUSE[own]) return "";
-  return `<p class="rwnote">Its ${esc(oh)} copy, ${esc(o.p)}, passed the ${esc(oh)} but not the ${esc(HOUSE[own])}. Neither copy passed both houses.</p>`;
+  // (Its number links to that copy's page on the legislature's site, the page the panel's own links use for it (NY's
+  // Assembly bills: the Assembly's site, textLinks()), else STATE.billUrl(); plain where there's none. The owner, 2026-12-06.)
+  let url = "";
+  try { url = officialLinks(b, o).main || STATE.billUrl?.(o.p) || ""; } catch { url = ""; }
+  const num = url ? `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-page">${esc(o.p)} ↗</a>` : esc(o.p);
+  return `<p class="rwnote">Its ${esc(oh)} copy, ${num}, passed the ${esc(oh)} but not the ${esc(HOUSE[own])}. Neither copy passed both houses.</p>`;
 }
 // Taken out of house h's committee by a petition, with no committee report that house ("Senate Committee on X discharged,
 // by petition, pursuant to 5 U.S.C. 802(c).": Congress's Congressional Review Act resolutions).
