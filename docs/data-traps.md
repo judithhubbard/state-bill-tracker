@@ -616,3 +616,49 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   Journals' slips, LOOK, names not used), when over 1% disagree with a saved vote page (fewer, LOOK), and when over 5% of
   a session's recorded floor votes name no members though its Journals are read; LOOK for roll calls not matched to an
   API vote and those whose tally isn't the API's.
+- **A vote's yeas that weren't for the bill (2026-12-06).** A committee's roll call on a motion that held the bill reads
+  "Approved by the ... Committee · 15-0" unless the record of the vote says what it did: Virginia's "Continued to next
+  session in Education and Health (15-Y 0-N)" and "Passed by indefinitely" (506 bills), California's "Placed on suspense
+  file" (motion 147718, about 1,700 a session), Tennessee's "Def. to Summer Study", Montana's tabling, New Jersey's
+  "Not rep./Aca" (BillAction in the committee vote files), Oklahoma's "DO NOT PASS", North Dakota's and South Dakota's
+  "do not pass" and "without recommendation" reports, Utah's "Held"/"Tabled". Such a vote carries result "H" (the
+  motion carried; not an approval) and its words, vote[8] ("Continued to next year", "Placed on the suspense file",
+  "The {c} recommended it not pass"): tracker.html's `voteDid()`, "Continued to next year by the Senate Education and
+  Health Committee · 15–0". Its tally stays the record's: ND, SD and UT once turned such tallies round ("Voted down ·
+  0–5" for "do not pass 5 0 0"), which the record never says. A motion to recommend that failed while the bill went on
+  (Wisconsin's "Report concurrence ..., Ayes 2, Noes 3", then "Available for scheduling") says so: "The ... Committee
+  voted not to recommend it". data_check FAILs a committee vote that carried with no result on a day whose lines say the
+  committee held the bill and none says it approved it; wording_check.js's FAILED list has the same words.
+- **Voice votes recorded as 0-0 (Utah, 2026-12-06).** Utah's "House/ refuse to concur with Senate amendment 0-0-75" is a
+  voice vote (every member "absent"), shown as "House floor: 0–0". A voice vote's result is "VP"/"VF" (tracker.html's
+  `voteVoice()`: "by voice vote", never counted as a roll call anyone missed: build_data.py's profiles, `floorVote()`).
+  Virginia's committee votes with no one on the roll call ("Continued to 2025 in Rules", 211 in 2024) are voice votes
+  too ("VH": held, by voice vote). data_check FAILs votes of 0-0 not so marked.
+- **Committee report signatures counted as votes (Delaware, 2026-12-06).** "Reported Out of Committee (Judiciary) in
+  House with 9 On Its Merits" is nine members signing the report, not a 9-0 vote; "on its merits" is neither for nor
+  against. Reports are kind "R" (reportLine()), each group a count ("H#8 members (favorable)") where the record names no
+  one, with the state's explanation (`STATE.reportTip`). data_check FAILs a committee vote on a day with an "On Its
+  Merits" line, and counted signers that don't add up to the report.
+- **A result the record states, dropped (Wyoming, 2026-12-06).** "H Failed Introduction 41-21-0-0-0" (an introduction
+  needs two-thirds) read "House vote to introduce it: 41–21"; "S Concur:Failed 1-30"; and conference reports adopted as
+  "S Adopted SF0088JC001: 29-2-0-0-0" weren't read at all, so SF 88 seemed to go to the governor after the Senate refused
+  the House's changes. The same in other states, found by the check: Alaska's "Failed to pass the House, 22-18" (HJR 7 of
+  2024, two-thirds), Delaware's "Defeated By House. Votes: 22 YES 18 NO" (three-fifths bills, 10 in 2023-26), Idaho's
+  joint resolutions "46-23 (it needed two-thirds)" and failed veto overrides (S 1023 of 2025 read "Senate overrode the
+  veto · 20–14"), Nebraska's cloture ("Cloture failed ..., 31-18 (33 votes needed)") and final readings with the
+  emergency clause, Nevada's two-thirds bills, Wyoming's veto overrides, Congress's override votes (H.J.Res. 27 of the
+  118th, 227-196), North Dakota's sustained vetoes ("the override failed, 58-34"), Montana's, Tennessee's and Alabama's
+  "Failed ..." lines. states/vote_result.py's `mark()` gives such a vote "F" from the record's own line (Nebraska, Nevada,
+  Wyoming, Congress, North Dakota, Montana, Alabama and the LegiScan states call it; Alaska, Delaware and Idaho read it
+  from their own history). data_check FAILs a vote shown as
+  carried whose day has a line with its tally that says it failed (the same test, `says_failed()`).
+- **Two former members with one surname became one (Georgia 2023, 2026-12-06).** A roll call's member with no seat in the
+  session's contacts is "H?Jones"; on the GitHub runner 2023 had no contacts file (fetch.py made only the current
+  session's), so "JONES, 47TH" and "JONES, 60TH" were one name and a vote naming both lost one: 126 votes of 2023 named
+  one or two noes fewer than their tally. fetch.py now writes each earlier session's contacts once, and a surname two
+  members share keeps the district ("H?Jones (47th)"). Vacant seats, which Georgia's roll calls count as "NotVoting"
+  ("VACANT, 68TH"), are code "vacant": "(13 not voting, 3 seats empty)". data_check FAILs a vote naming one "?" name twice.
+- **A final roll call on a line read for its words only (Missouri, 2026-12-06).** HB 1696 of 2026: "House Adopts (H)" with
+  no tally, then "Truly Agreed To and Finally Passed" with the House's 139-3 roll call: the converter took the tally only
+  when no passage or concurrence was that day, so the House's final vote was nowhere. convert.py's `source_checks()`
+  FAILs a House roll call in the export on a bill's own question with no floor vote that day in the record.

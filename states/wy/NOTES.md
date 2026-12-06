@@ -76,3 +76,9 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   State's 2026 statewide ballot propositions list only an initiative (Proposition 1, property tax). The 2024 ballot's
   Amendment A (residential property class) came from the 2023 session, which the site doesn't show.
 **Hearing video (2026-12-03; notes/hearing-video-survey.md):** the calendar API's meetingMedias "Video Stream" (YouTube live, then the recording): upcoming meetings' "Livestream", past ones kept in videos.json.
+- **Failed votes and conference reports (2026-12-06).** A roll call's action states its result: "H Failed Introduction
+  41-21-0-0-0" (an introduction needs two-thirds; HB 110 of 2026 read "House vote to introduce it: 41–21"), "S
+  Concur:Failed 1-30", "Do Pass Failed": vote[7] "F" ("(failed)"). Conference reports adopted, "S Adopted SF0088JC001:
+  29-2-0-0-0", are read as "vote on the conference report" (they weren't, so SF 88 seemed to reach the governor after
+  the Senate refused the House's changes).
+  Veto overrides read their result from the record's line ("House failed to override the veto, 36-21": states/vote_result.py).

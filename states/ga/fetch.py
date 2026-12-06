@@ -306,6 +306,15 @@ def main():
         contacts.main(CURRENT)
     except (SystemExit, OSError) as e:
         print(e)
+    # An earlier session's own member list, once (2026-12-06): without it its roll calls name former members "H?Jones",
+    # and two Joneses or Taylors on one roll call became one (2023's HB 76, "128-31" naming 30 noes on the live site,
+    # 126 such votes).
+    for y in range(FIRST, CURRENT, 2):
+        if os.path.exists(os.path.join(DATA, str(y), "members.json")) and not os.path.exists(os.path.join(DATA, f"contacts_{y}.json")):
+            try:
+                contacts.main(y)
+            except (SystemExit, OSError, ValueError) as e:
+                print(f"contacts {y}: {e}")
     try:  # never holds the copy back
         veto_messages(FIRST)
     except Exception as e:  # noqa: BLE001

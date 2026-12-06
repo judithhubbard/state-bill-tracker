@@ -27,6 +27,9 @@ HOUSE = {"S": "Senate", "H": "House"}
 CURRENT = P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)
 _PARTIES = {}
 PASS = (20, 21, 191)
+# A committee's motions against the bill (its action ids), in the page's words (tracker.html's voteDid(): {c} the committee).
+AGAINST = {26: "Tabled", 28: "Deferred to the 41st day|The session has 40 legislative days: this ends the bill.",
+           29: "The {c} recommended it not pass", 30: "The {c} recommended it not pass"}
 REFER = (67, 68, 131, 69, 70, 102)
 SKIP_COMMITTEE = (167, 168, 185)
 
@@ -314,11 +317,13 @@ def load_session(session):
                 continue  # amendments, deferrals, recalls, taking from the table and other procedural motions aren't shown
             whole = bool(ac.get("FullBody"))
             # A committee's vote on a motion against the bill ("Deferred to the 41st legislative day", "Tabled", "Do Not
-            # Pass"): its yeas are against the bill, so the tally and names are turned round, as North Dakota's "do not
-            # pass" reports are (states/nd/convert.py's committee_vote()), and the page reads "Voted down in the ...
-            # Committee". Until 2026-11-23 the 7-2 vote that killed HB 1001 of 2024 in the Senate Appropriations
-            # Committee read "Approved by" (571 votes in 2024-26). One that failed decided nothing and isn't shown.
-            against = k in (26, 28, 29, 30) and not whole
+            # Pass"): its yeas are against the bill. Until 2026-11-23 the 7-2 vote that killed HB 1001 of 2024 in the
+            # Senate Appropriations Committee read "Approved by" (571 votes in 2024-26); then its tally was turned round to
+            # read "Voted down ... 2-7", which the record never says. Since 2026-12-06 the tally is the record's and the
+            # vote says what it did (vote[7] "H", vote[8] its words: AGAINST, tracker.html's voteDid()), as does a
+            # report without a recommendation (HB 1176 of 2026, 5-4, once "Approved by"). One that failed decided nothing
+            # and isn't shown.
+            against = k in AGAINST and not whole
             if against and won is False:
                 continue
             try:
@@ -329,19 +334,21 @@ def load_session(session):
             for rc in rolls:
                 how = (rc.get("Vote1") or "").lower()
                 yea, nay = how.startswith("yea"), how.startswith("nay")
-                if against:
-                    yea, nay = nay, yea
                 if yea:
                     continue
                 sid = seat_of.get(rc.get("SessionMemberId")) or f"{h}?{rc.get('UniqueName') or rc.get('LastName')}"
                 names_.append([sid, "N" if nay else "A"])
             yes, no = int(v.get("Yeas") or 0), int(v.get("Nays") or 0)
-            if against:
-                yes, no = no, yes
             vote = [h, "F" if whole else "C", None if whole else proper(comm_name(ac)), (a.get("ActionDate") or "")[:10], yes, no, names_]
             # The result where the tally alone says otherwise (vote[7], tracker.html's decodeVotes()): a "Do Pass" with more
             # yeas than nays fails short of a majority of the committee's members ("Do Pass (failed)"); "Reconsidered".
-            if k == 58 and won is not None:
+            if (against or k in (35, 36)) and not whole:
+                vote += ["H", AGAINST.get(k, "Sent on without a recommendation")]
+            elif k == 164 and won is not None:
+                vote += ["P" if won else "F", ("Pulled from committee onto the calendar" if won else "Motion to pull it from committee "
+                         "onto the calendar failed") + "|A third of the members can bring a bill out of a committee that "
+                         "hasn't acted on it (Joint Rule 6F-6)."]
+            elif k == 58 and won is not None:
                 vote.append("RP" if won else "RF")
             elif k in PASS and won is not None and won != (yes > no):
                 vote.append("P" if won else "F")

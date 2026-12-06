@@ -157,3 +157,5 @@ Zero Fiscal Impact"; 18 bills got the headline, each note's analysis saying zero
 anticipate a fiscal impact"), 4 were dropped by `UNSURE` (HB 324 rightly; SB 9's DPS note "future costs could arise").
 A branch run of the download (91 notes of 2025 read): 82 headlines of the 91 bills fully read, 12 more read by hand, all
 zero notes. 30 of 30 right. The headlines fill in over the first runs (about 280 notes of 2025-26 and 330 of 2023-24).
+- **Failed votes with more yeas than nays (2026-12-06).** A floor vote whose history line says it failed ("Failed to pass the
+  House, 22-18": HJR 7 of 2024, short of two-thirds) carries vote[7] "F" ("House floor (failed): 22–18").

@@ -11,7 +11,7 @@ house's amendment or substitute), HCA/SCRA (conference report adopted), HSG/SSG 
 (signed), a pseudo-step "Signed Gov" with "Act 73" or "Veto V7", STAB (tabled), HRECM/SR (recommitted). The referrals
 don't name the committee: it's the bill's committee in that house. Floor votes are member by member.
 """
-import glob, json, os, re
+import collections, glob, json, os, re
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
@@ -189,6 +189,10 @@ def load_session(session):
     seat_of = {str(p["id"]): sid for sid, p in people.items() if p.get("id")}
     members = {str(m.get("Id")): m for m in load(session, "members.json", [])}
     parties = _PARTIES.setdefault(session, {})
+    # Surnames two members of a house share (member(): their names keep the district).
+    same_last = collections.Counter(("S" if ((m.get("listing") or {}).get("District") or {}).get("Type") == "Senate" else "H",
+                                     text(((m.get("listing") or {}).get("Name") or {}).get("Last")).upper().title())
+                                    for m in load(session, "members.json", []))
 
     def person(a):
         """An author ({"MemberDescription": "Au, Michelle 50th", "MemberId": "4983"}) -> "Michelle Au"."""
@@ -206,11 +210,15 @@ def load_session(session):
         return name
 
     def member(m, h):
-        """A voter -> seat id, or "H?Hutchinson" for a member who has since left."""
+        """A voter -> seat id, or "H?Hutchinson" for a member who has since left ("H?Jones (47th)" where the roll call
+        names two of them: 2023's "JONES, 47TH" and "JONES, 60TH" were one name, and a vote naming both lost one)."""
         sid = seat_of.get(str((m.get("Member") or {}).get("Id")))
         if sid:
             return sid
-        last = re.sub(r",.*$", "", text((m.get("Member") or {}).get("Name"))).title()
+        name = text((m.get("Member") or {}).get("Name"))
+        last = re.sub(r",.*$", "", name).title()
+        if same_last.get((h, last), 0) > 1:
+            last += f" ({re.sub(r'^.*,\s*', '', name).lower()})"
         return f"{h}?{last}"
 
     files = glob.glob(os.path.join(folder(session), "bills", "*.json"))
@@ -329,9 +337,13 @@ def load_session(session):
             if (h, d) not in days or re.search(r"AMENDMENT|MOTION|TABLE|RECONSIDER|PREVIOUS QUESTION|AGENDA", cap, re.I):
                 continue
             full = load(session, os.path.join("votes", f"{v.get('VoteId')}.json"), {})
-            # Roll calls list vacant seats as "VACANT".
-            names_ = [[member(m, h), "N" if m.get("MemberVoted") == "Nay" else "A"] for m in full.get("Votes") or []
-                      if m.get("MemberVoted") != "Yea" and not text((m.get("Member") or {}).get("Name")).upper().startswith("VACANT")]
+            # Roll calls list vacant seats as "VACANT, 68TH", counted in their "NotVoting" (HB 946 of 2025: NotVoting 7,
+            # three of them empty seats): a seat, code "vacant" (tracker.html: "13 not voting, 3 seats empty").
+            vacant = lambda m: text((m.get("Member") or {}).get("Name")).upper().startswith("VACANT")
+            # (Each its own name: 2025's list them "VACANT" with no district, so they're numbered.)
+            others = [m for m in full.get("Votes") or [] if m.get("MemberVoted") != "Yea"]
+            names_ = [[f"{h}#vacant {i}" if vacant(m) else member(m, h), "vacant" if vacant(m) else "N" if m.get("MemberVoted") == "Nay" else "A"]
+                      for i, m in enumerate(others, 1)]
             votes.append([h, "F", None, d, int(v.get("Yeas") or 0), int(v.get("Nays") or 0), names_])
         vday = dates(lambda h, t: t == "VETOED")
         vtext = veto_messages(int(vday[:4])).get(p) if stage == 6 and vday else None

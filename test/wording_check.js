@@ -79,13 +79,13 @@ if (resets.length && S.resetLine) {
 // recommendation, or a committee vote that carried); otherwise the record should show how it got there.
 const floors = bills.filter((b) => b.dates.floor);
 const unbacked = floors.filter((b) => {
-  if (T.floorLine(b) !== "Approved by committee and sent to the floor") return false;
+  if (T.floorLine(b) !== (S.committeeSent || "Approved by committee and sent to the floor")) return false;
   if (b.votes.some((v) => v.kind !== "F" && v.kind !== "R" && v.date === b.dates.floor && T.voteCarried(v) && !T.voteReconsider(v))) return false;
   const day = dayLines(b, b.dates.floor);
   return day.length && !day.some((t) => T.APPROVED.test(t) || /placed on|calendar|reading|general file|order|floor|substitut|adopted|advanced|rules/i.test(t));
 }).map((b) => `${b.n[0]}@${b.dates.floor}`);
 say(unbacked, floors.length, 0.02, `"Approved by committee and sent to the floor" lines with nothing that day about a committee or the floor`);
-const noComm = floors.filter((b) => T.floorLine(b) === "Approved by committee and sent to the floor" && dayLines(b, b.dates.floor).some((t) => T.NO_COMMITTEE.test(t)))
+const noComm = floors.filter((b) => T.floorLine(b) === (S.committeeSent || "Approved by committee and sent to the floor") && dayLines(b, b.dates.floor).some((t) => T.NO_COMMITTEE.test(t)))
   .map((b) => `${b.n[0]}@${b.dates.floor}`);
 say(noComm, floors.length, 0, `"Approved by committee" lines on a day the record says the bill went to the calendar without a committee`);
 if (floors.length) {
@@ -96,8 +96,10 @@ if (floors.length) {
 
 // 3. Committee votes: "Approved by the ... Committee" when the vote carried, "Voted down in" when it didn't. A vote the
 // page reads as carried on a day the record says the bill failed there (and nothing says it passed) is read wrongly:
-// California's 8-0 with 11 not voting ("Failed passage in committee"), or a vote to reconsider.
-const FAILED = /failed passage|failed to (?:pass|be reported|report)|motion to (?:report|pass|recommend)[^.;]* failed|\bdo not pass\b|recommended it not pass|ought not to pass|inexpedient to legislate|reported (?:adversely|unfavorably)/i;
+// California's 8-0 with 11 not voting ("Failed passage in committee"), or a vote to reconsider. Or held: a vote that
+// continued the bill, passed it by, tabled it, sent it to summer study or the suspense file (its yeas are for that
+// motion: Virginia's 506 "Continued to next session (15-Y 0-N)", 2026-12-06; the converter marks it "H").
+const FAILED = /continued to (?:the )?next session|continued to 20\d\d|passed by indefinitely|\btabled\b|summer study|suspense file|\bnot reported\b|held in committee|failed passage|failed to (?:pass|be reported|report)|motion to (?:report|pass|recommend)[^.;]* failed|\bdo not pass\b|recommended it not pass|ought not to pass|inexpedient to legislate|reported (?:adversely|unfavorably)/i;
 const PASSED = /do pass\b|recommended it pass|ought to pass\b|reported (?:favorably|it)|\bapproved\b|\bpassed\b(?!.*failed)|\breported\b(?! (?:adversely|unfavorably))/i;
 const cvotes = bills.flatMap((b) => b.votes.filter((v) => v.kind !== "F" && v.kind !== "R").map((v) => [b, v]));
 const upside = cvotes.filter(([b, v]) => T.voteCarried(v) && !T.voteReconsider(v)).filter(([b, v]) => {

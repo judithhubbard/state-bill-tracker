@@ -246,6 +246,18 @@ def read_votes(session, members):
 
 
 VOTE_CODE = {"N": "N", "A": "B", "X": "A"}  # the page's codes: N no, B abstain, A absent or not voting
+def held_vote(text):
+    """A committee's vote that kept the bill rather than sending it on: the yeas are for continuing it or passing it by,
+    not for the bill (HB 11 of 2026, "Continued to next session in Education and Health (15-Y 0-N)", read as "Approved by"
+    on the page). [result, what it did] (build_data.py's enc_votes(): "H", a motion that carried and held the bill), else
+    []."""
+    if re.match(r"Continued to", text):
+        return ["H", "Continued to next year"]
+    if re.match(r"Passed by indefinitely", text):
+        return ["H", "Set aside (passed by indefinitely)"]
+    return []
+
+
 VOTES = re.compile(r"^(Reported from|Failed to report|Passed by indefinitely|Continued to|(?:Read third time and )?[Pp]assed (House|Senate)|"
                    r"(?:House|Senate) (?:concurred|rejected|agreed|sustained|overrode)|Passed (House|Senate)|(?:Read third time and )?[Aa]greed to by (House|Senate))")
 
@@ -422,7 +434,12 @@ def load_session(session):
                 vhouse = cm.group(1)[0] if cm else ("S" if ref.startswith("S") else "H")
                 votes.append([vhouse, "C" if cm else "F", comm, d,
                               sum(v == "Y" for _, v in roll), sum(v == "N" for _, v in roll),
-                              [[member(m), VOTE_CODE.get(v, v)] for m, v in roll if v != "Y"]])
+                              [[member(m), VOTE_CODE.get(v, v)] for m, v in roll if v != "Y"]] + held_vote(text))
+                # (A roll call with no one on it is a voice vote: 2024's "Continued to 2025 in Rules" read "0-0". "VH"
+                # held it, "VP" carried: tracker.html's voteVoice().)
+                if not votes[-1][4] and not votes[-1][5]:
+                    votes[-1][7:8] = ["V" + (votes[-1][7] if len(votes[-1]) > 7 else "P")]
+                    votes[-1][6] = []  # (its members are listed "V", voice: no roll call to show)
         # (BILLS.CSV's newer actions, when the history stops before them: newer_lines().)
         for d, house, text in newer_lines(b, max((a[0] for a in acts), default="")):
             acts.append((d, house, decode(text, comms), text))

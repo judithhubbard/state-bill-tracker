@@ -650,7 +650,11 @@ def load_session(session):
             listed = [[seats.get((r.get("MemberChamber"), r.get("Member"))) or
                        f"{r.get('MemberChamber')}?{text(r.get('MemberName'))}", text(r.get("Vote"))]
                       for r in rows if text(r.get("Vote")) in ("N", "E", "A")]
-            votes.append([h, "F", None, (rows[0].get("VoteDate") or "")[:10], yes, no, listed])
+            day = (rows[0].get("VoteDate") or "")[:10]
+            # (A vote the history says failed with more yeas than nays, short of the two-thirds a constitutional
+            # amendment needs: HJR 7 of 2024, "Failed to pass the House, 22-18", read as carried. vote[7].)
+            failed = yes > no and any(s[0] == day and s[1] == h and re.match(rf"Failed\b.*\b{yes}-{no}\b", s[2]) for s in steps)
+            votes.append([h, "F", None, day, yes, no, listed] + (["F"] if failed else []))
         votes += reports
         votes.sort(key=lambda v: v[3])
         action_dates = [s[0] for s in steps if s[0]]

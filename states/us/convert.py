@@ -1578,6 +1578,10 @@ def load_session(session):
               f"({st['house report votes named']} named; {st['house report votes matching no tally']} matching no tally, "
               f"{st['house report votes not adding up']} whose marks don't add up, "
               f"{st['house report names not matched']} with a name not matched)")
+    # (A vote the record says failed with more yeas than nays, short of what the question needs: states/vote_result.py.)
+    from states import vote_result
+    for r in recs:
+        vote_result.mark(r)
     out =(recs, index, fetched, {"SENATE": [], "ASSEMBLY": []})
     _CACHE[session] = out
     return out

@@ -439,8 +439,15 @@ def load_session(session):
             # Judiciary Committee on 2021-07-13) isn't a vote on the bill. vote[7]: "P"/"F" passed or failed, "RP"/"RF"
             # a motion to reconsider that passed or failed (tracker.html's decodeVotes(): `result`).
             won = {"(PASS)": True, "(FAIL)": False}.get((r[8] or "").strip())
-            recon = bool(re.search(r"reconsider", motions.get(r[4], ""), re.I))
-            if won is not None and (recon or won != (vote[4] > vote[5])):
+            motion = motions.get(r[4], "")
+            recon = bool(re.search(r"reconsider", motion, re.I))
+            # A vote to put the bill on the Appropriations suspense file holds it there (SB 1200 of 2026, 7-0, May 4, then
+            # "Do pass" May 14): its yeas aren't an approval. vote[8], what it did (tracker.html's voteDid()).
+            if kind == "C" and not recon and re.match(r"Placed on suspense file", motion, re.I):
+                vote += ["H", "Placed on the suspense file|Bills that would cost the state money wait here until the "
+                         "committee decides them all on one day."] if won is not False else \
+                    ["F", "Motion to place it on the suspense file failed in the {c}"]
+            elif won is not None and (recon or won != (vote[4] > vote[5])):
                 vote.append(("R" if recon else "") + ("P" if won else "F"))
             votes.append(vote)
 

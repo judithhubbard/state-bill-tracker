@@ -149,3 +149,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   "override Governor's veto" name no house, so its reader never counted two houses: HB 198 and SB 171 of 2018 (the veto
   override session of April 18, 2018) and HB 11 of 2022 (March 25, 2022) showed vetoed. 2018: 474 laws, 1 veto; 2022:
   478, 0.
+- **Held, tabled and voice votes (2026-12-06).** A committee's "Held" or "Tabled" vote keeps the record's tally and says
+  so, "Held by the House Judiciary Committee · 11–0" (vote[7] "H"; it was turned round to "Voted down · 0–11"). A floor
+  vote recorded 0-0-n is a voice vote ("House/ refuse to concur with Senate amendment 0-0-75", HB 123 of 2026: "House
+  floor: 0–0"): result "VP", "House floor: refused to agree to the Senate's changes · by voice vote". Concurrence and
+  conference votes name themselves ("passed the conference committee's version · 27–0"): convert.py's `vote_did()`.

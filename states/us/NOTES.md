@@ -282,3 +282,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   load prints "House committee roll calls in reports' tables: N (N named; ...)".
 
 **Hearing video (2026-12-03; notes/hearing-video-survey.md):** meetings.py keeps Congress.gov's `videos` for each meeting (YouTube for the House, senate.gov's player for the Senate); meetings with bills and a video are kept for the Congress, not dropped after 30 days. An upcoming meeting's listed video is its "Livestream".
+- **Failed override votes (2026-12-06).** An override's 227-196 (H.J.Res. 27 of the 118th) is short of two-thirds and failed;
+  states/vote_result.py marks such a vote "F" from the record's own line that day ("(failed)").

@@ -68,8 +68,11 @@ download.yml (GitHub, every 2 h)       publish.yml (after each quick-lane downlo
   `C.agendas(session)` and `C.parties()`.
 - A record is a dict with `nums`, `title`, `summary`, `stage` (0-6, `stages.py`), `comm`, `vers` (each version's
   actions), `keyDates`, `votes` (`[house, kind, committee, day, yes, no, [[member, code], ...]]`: kind "F" floor, "C"
-  committee; "R" a committee report's signatures, AK, WA and ME (divided reports), code the recommendation's wording: shown in History by
-  `reportLine()`, never counted as a vote), `topics`, `narrow`, `shell`, `budget`, `ballot`, `chapter`, `prev` ... The stage is
+  committee; "R" a committee report's signatures, AK, WA, ME (divided reports) and DE (counts: "H#8 members (favorable)"), code the
+  recommendation's wording: shown in History by `reportLine()`, never counted as a vote; then optionally the result where
+  the count alone misleads, "P"/"F", "RP"/"RF" a motion to reconsider, "H" a motion that carried but held the bill
+  (continued, tabled, suspense file, "do not pass"), "VP"/"VF" a voice vote, and what the vote did in the page's words,
+  "Continued to next year" or "The {c} recommended it not pass": `voteDid()`; docs/data-traps.md), `topics`, `narrow`, `shell`, `budget`, `ballot`, `chapter`, `prev` ... The stage is
   decided here, from the history: this is where most "wrong status" bugs live.
 - Shared converters: `states/legiscan_convert.py` (`Rules`, `load_session(Rules, session)`; each LegiScan state
   subclasses `Rules`), `states/openstates_bulk.py` (puts bulk records in the API's shape). New York's: `states/ny/convert.py`.

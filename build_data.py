@@ -1610,8 +1610,9 @@ def profiles(session, recs, legs, party_of, prev_recs=None, joined=None):
             seat = seat_of(v["p"][0], v)
             if seat in stats and v["actions"] and name_key(v["sponsor"] or "").split()[-1:] == [last_of[seat]]:
                 first_bill[seat] = min(first_bill.get(seat, "9999"), v["actions"][0][0])
-        for h, kind, comm, date, y, n, ny, *_ in r["votes"]:
-            if kind != "F":
+        for h, kind, comm, date, y, n, ny, *rest in r["votes"]:
+            # (A voice vote, "VP"/"VF", names no one and counts no one: not a roll call anyone missed.)
+            if kind != "F" or str(rest[0] if rest else "").startswith("V"):
                 continue
             absent, day = set(), str(date)[:10]
             for m, code in ny:
@@ -3777,9 +3778,10 @@ def compute(prev=None):
 
         # A vote's eighth field, when a converter gives one, is its result where the count alone says otherwise ("F": a
         # majority of those voting that still failed, "P", and "RP"/"RF" for a motion to reconsider: California's), read
-        # by tracker.html's decodeVotes() as `result`.
+        # by tracker.html's decodeVotes() as `result` ("H": a motion that held the bill, as continuing it; "VP"/"VF" a voice
+        # vote). Its ninth, what the vote did where "approved" would be wrong ("Continued to next year"), is `did`.
         def enc_votes(votes):
-            return [[h, kind, S(comm), date.replace("-", ""), y, n, [[S(member_id(m)), code] for m, code in ny]] + list(rest[:1])
+            return [[h, kind, S(comm), date.replace("-", ""), y, n, [[S(member_id(m)), code] for m, code in ny]] + list(rest[:2])
                     for h, kind, comm, date, y, n, ny, *rest in votes]
         def veto_note(i, r):
             """[year, governor, reasons, bill numbers, 1 if this bill's own veto, kind(, scanned letter's address)] or 0.

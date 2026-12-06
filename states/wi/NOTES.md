@@ -135,3 +135,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   Born, Sen. Marklein; also Audit, Employment Relations, Administrative Rules' Assembly co-chairs), then, once one house
   has passed it, the same people; after it passes, "Now bills that cost money can pass on their own." Not measured: the
   policy ideas of standalone bills put into the budget (the budget names no bills; LFB's budget papers itemize it).
+- **A committee's failed motion to recommend (2026-12-06).** "Report concurrence by Committee on Universities and Technical
+  Colleges, Ayes 2, Noes 3" then "Available for scheduling": the bill goes on, so the vote reads "The Senate Universities
+  and Technical Colleges Committee voted not to recommend it · 2–3" (vote[7] "F" and its words), not "Voted down in"
+  beside a road showing it through committee (AB 486 of 2025). A joint committee's motion carries or fails as a whole:
+  each house's part carries the whole's result.

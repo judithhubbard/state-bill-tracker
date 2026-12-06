@@ -414,9 +414,20 @@ def floor_votes(session, k):
 
 
 def committee_votes(session, k):
+    """The committees' votes on the bill: its motions to recommend it, each but one the committee voted on again that day
+    after amending it (HB 174 of 2025's "be concurred in", 8-0, then amended, 4-4, then tabled: the 8-0 read "Approved
+    by"), and a motion that tabled it (vote[7] "H", vote[8] "Tabled": tracker.html's voteDid())."""
     out = []
-    for a in per_bill(session, "committee", k):
-        if a.get("motion") not in COMM_MOTIONS:
+    acts = sorted(per_bill(session, "committee", k), key=lambda a: a.get("voteTime") or "")
+    for i, a in enumerate(acts):
+        tabled = a.get("motion") == "to_table" and not a.get("amendmentId")
+        if a.get("motion") not in COMM_MOTIONS and not tabled:
+            continue
+        day = (a.get("voteTime") or "")[:10]
+        # (The motion the bill's status records is the committee's action that day, where one is: HB 236 of 2025's "be
+        # concurred in", 8-0 with every vote "YES", then tabled 5-0, the tabling the status.)
+        if not a.get("billStatusId") and (any((x.get("voteTime") or "")[:10] == day and x.get("billStatusId") for x in acts)
+                                         or any((x.get("voteTime") or "")[:10] == day and x.get("motion") in COMM_MOTIONS for x in acts[i + 1:])):
             continue
         sc = (a.get("standingCommitteeMeeting") or {}).get("standingCommittee") or {}
         h = {"HOUSE": "H", "SENATE": "S"}.get(sc.get("chamber"))
@@ -425,7 +436,10 @@ def committee_votes(session, k):
             continue  # (a few records have no members' votes: HB 232 of 2025)
         y, n, listed = roll(session, h, [((lv.get("membership") or {}).get("legislatorId"), lv.get("committeeVote"))
                                          for lv in a.get("legislatorVotes") or []], COMM_CODES)
-        out.append({"status": a.get("billStatusId"), "vote": [h, "C", cname, (a.get("voteTime") or "")[:10], y, n, listed]})
+        if tabled and y <= n:
+            continue  # a motion to table that failed decided nothing
+        out.append({"status": None if tabled else a.get("billStatusId"),
+                    "vote": [h, "C", cname, day, y, n, listed] + (["H", "Tabled"] if tabled else [])})
     return out
 
 
@@ -968,6 +982,10 @@ def load_session(session):
             when = ""
     # "What it does" isn't read here: texts_<year>.json (states/mt/texts.py, the full title) is build_data.py's.
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
+    # (A vote the record says failed with more yeas than nays, short of what the question needs: states/vote_result.py.)
+    from states import vote_result
+    for r in recs:
+        vote_result.mark(r)
     return recs, index, when, {"SENATE": [], "ASSEMBLY": []}
 
 

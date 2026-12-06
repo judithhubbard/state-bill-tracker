@@ -5182,7 +5182,7 @@ function repVotes(b, p) {
   if (!L || !b.votes?.length) return [];
   const D = b.dates, days = new Set((p.house === "S" && !UNI ? D.passSAll : D.passAAll) || []);
   const first = b.differ ? (b.differ === "S" ? LOW : "S") : null;
-  const pick = (kind) => b.votes.filter((v) => v.kind === kind && v.house === L.house && (kind !== "F" || (days.has(v.date) && voteCarried(v)))).pop();
+  const pick = (kind) => b.votes.filter((v) => v.kind === kind && v.house === L.house && (kind !== "F" || (days.has(v.date) && voteCarried(v) && !voteVoice(v)))).pop();
   const out = [];
   for (const v of [pick("C"), pick("F")]) {
     const x = v && voteOf(v, L);
@@ -5573,7 +5573,7 @@ function overrideOdds(b) {
   const per = [];
   for (const h of Object.keys(STATE.houses)) {
     const days = new Set((h === "S" && !UNI ? b.dates.passSAll : b.dates.passAAll) || []);
-    const vs = (b.votes || []).filter((v) => v.kind === "F" && v.house === h && voteCarried(v));
+    const vs = (b.votes || []).filter((v) => v.kind === "F" && v.house === h && voteCarried(v) && !voteVoice(v));
     const v = vs.filter((x) => days.has(x.date)).pop() || vs.pop();
     if (!v) return { possible: false, unknown: true, fact: "", why: "" };
     const seats = base === "j" ? o.seats.J : o.seats[h];
@@ -5652,7 +5652,7 @@ function passVoteGap(b, p) {
   const h = p.house, HN = UNI ? BODY_CAP : `The ${HOUSE[h]}`;
   const days = new Set((h === "S" && !UNI ? b.dates.passSAll : b.dates.passAAll) || []);
   if (!days.size) return "";
-  const v = (b.votes || []).filter((x) => x.kind === "F" && x.house === h && days.has(x.date) && voteCarried(x)).pop();
+  const v = (b.votes || []).filter((x) => x.kind === "F" && x.house === h && days.has(x.date) && voteCarried(x) && !voteVoice(x)).pop();
   if (v) return `${HN}'s roll call doesn't list how ${nameRef(p.name, h)} voted.`;
   const voice = b.vers.some((x) => x.actions.some(([d, t]) => days.has(d) && /voice vote/i.test(t)));
   return voice ? `${HN} passed it by voice vote.` : `${HN}'s record of its passage gives no roll call.`;
@@ -6182,7 +6182,7 @@ function voteBody(v) {
 function othersYes(v) {
   if (v.kind === "R" || !v.yes) return "";
   if (!v.notYes.size) return v.kind === "C" && !v.no ? "all members present voted yes" : "";
-  const codes = [...v.notYes.values()];
+  const codes = [...v.notYes.values()].filter((c) => c !== "vacant");
   return codes.every((c) => c === "N") && codes.length === v.no && v.yes + v.no >= voteBody(v) ? "all others voted yes" : "";
 }
 // The legislators whose votes matter here: the page's legislator, else your senator and Assembly member.
@@ -6193,7 +6193,7 @@ function votePeople() {
 }
 // How someone voted on a bill's final floor vote in their house: "Yes", "No", "Excused", ... or null.
 function floorVote(b, L) {
-  const v = b.votes.filter((x) => x.kind === "F" && x.house === L.house).pop();
+  const v = b.votes.filter((x) => x.kind === "F" && x.house === L.house && !voteVoice(x)).pop();
   return v ? voteOf(v, L) : null;
 }
 const VOTED = { No: "voted no", Yes: "voted yes", miss: "didn't vote" };
@@ -7234,12 +7234,14 @@ function renderPersonStats(L) {
 }
 // A committee report's signatures (Alaska, Washington: vote kind "R"), in the legislature's own words: "House Finance
 // Committee report: do pass: Foster, Stapp; no recommendation: Galvin". Each signer is "H:12|Name" (their seat), or
-// "H|Name" / "H?Name" (no seat). Not a vote: no tally, and nothing counts it (voteOf() skips it).
+// "H|Name" / "H?Name" (no seat), or a count where the record names no one ("H#8 members": Delaware's "with 8 Favorable, 1
+// On Its Merits"). Not a vote: no tally, and nothing counts it (voteOf() skips it). The state's own explanation, else
+// REPORT_TIP (STATE.reportTip).
 const REPORT_TIP = "Committee members sign the report with their recommendation instead of voting. A majority signing “do pass” sends the bill on.";
 function reportLine(v, people) {
   const groups = new Map(), mine = [];
   for (const [who, words] of v.notYes) {
-    const [seat, name] = who.includes("|") ? who.split("|") : [null, who.replace(/^[A-Z]\?/, "")];
+    const [seat, name] = who.includes("|") ? who.split("|") : [null, /^[A-Z]#/.test(who) ? who.slice(2).replace(/ \(.*\)$/, "") : who.replace(/^[A-Z]\?/, "")];
     if (!groups.has(words)) groups.set(words, []);
     groups.get(words).push(name);
     const L = seat && people.find((x) => x.id === seat);
@@ -7247,7 +7249,7 @@ function reportLine(v, people) {
   }
   const what = `${HOUSE[v.house]} ${esc(v.committee || "")}${/ommittee$/.test(v.committee || "") ? "" : " Committee"} report`;
   const list = [...groups].map(([w, ns]) => `<b>${esc(w)}</b>: ${ns.map(esc).join(", ")}`).join("; ");
-  return `${TERM(what, REPORT_TIP)} <span class="tally">· ${list}${mine.length ? `<br><span class="theirs">${mine.join(" · ")}</span>` : ""}</span>`;
+  return `${TERM(what, STATE.reportTip || REPORT_TIP)} <span class="tally">· ${list}${mine.length ? `<br><span class="theirs">${mine.join(" · ")}</span>` : ""}</span>`;
 }
 // The History's line for the day a bill reached the floor (dates.floor). A committee's approval, unless that day's lines say
 // it was taken out of committee instead and none says a committee approved it (New York's Senate: "COMMITTEE DISCHARGED
@@ -7276,7 +7278,7 @@ function floorLine(b) {
   const recent = (d) => d >= since && d <= D.floor;
   if (acts.some(([d, t]) => recent(d) && APPROVED.test(t) && !NO_RECOMMENDATION.test(t) && !DISCHARGED.test(t))
     || (b.votes || []).some((v) => v.kind !== "F" && v.kind !== "R" && recent(v.date || "") && voteCarried(v) && !voteReconsider(v)))
-    return "Approved by committee and sent to the floor";
+    return STATE.committeeSent || "Approved by committee and sent to the floor";  // (Delaware's: "Released by committee ...")
   return day.some((t) => NO_COMMITTEE.test(t)) ? "Placed on the floor calendar without going to a committee" : "Sent to the floor";
 }
 // The lines for a house's passages: "Passed the Senate", then "Passed the Senate again" (New York's second-year votes).
@@ -7342,17 +7344,20 @@ function historyBlock(b) {
   ].filter(([d]) => d).map(([d, l, house, rank = 2], i) => ({ d, html: esc(l), house, rank, seq: 1000 + i }));
   b.votes.forEach((v, seq) => {
     if (v.kind === "R") { items.push({ d: v.date || "", html: reportLine(v, people), seq, rank: 1 }); return; }
-    const other = [...v.notYes.values()].filter((c) => c !== "N").length;
+    // (An empty seat the roll call lists, code "vacant": Georgia's "VACANT, 68TH".)
+    const other = [...v.notYes.values()].filter((c) => c !== "N" && c !== "vacant").length, empty = [...v.notYes.values()].filter((c) => c === "vacant").length;
     const theirs = people.map((L) => { const x = voteOf(v, L); return x ? `${L.title} ${esc(shortName(L.name))}: <b class="v${x.startsWith("Yes") ? "y" : x === "No" ? "n" : "o"}">${x}</b>` : ""; }).filter(Boolean).join(" · ");
     const rest = othersYes(v);
-    const tally = `<b>${v.yes}–${v.no}</b>${other ? ` <span class="muted">(${other} not voting)</span>` : ""}${rest ? `, ${rest}` : ""}${theirs ? `<br><span class="theirs">${theirs}</span>` : ""}`;
-    const step = v.kind === "F" && voteCarried(v) && !voteReconsider(v) && !STATE.voteWhat?.(v) && items.find((x) => x.house === v.house && x.d === v.date && !x.voted);
+    // (A voice vote has no count: Utah's "0-0-75".)
+    const tally = voteVoice(v) ? `by voice vote${theirs ? `<br><span class="theirs">${theirs}</span>` : ""}`
+      : `<b>${v.yes}–${v.no}</b>${other || empty ? ` <span class="muted">(${[other ? `${other} not voting` : "", empty ? `${empty} seat${empty > 1 ? "s" : ""} empty` : ""].filter(Boolean).join(", ")})</span>` : ""}${rest ? `, ${rest}` : ""}${theirs ? `<br><span class="theirs">${theirs}</span>` : ""}`;
+    const step = v.kind === "F" && voteCarried(v) && !voteReconsider(v) && !voteVoice(v) && !STATE.voteWhat?.(v) && items.find((x) => x.house === v.house && x.d === v.date && !x.voted);
     if (step) { step.voted = true; step.seq = seq; step.html += ` <span class="tally">· ${tally}</span>`; return; }
     // (A state can name the vote itself: Nebraska's floor rounds, STATE.voteWhat.)
     const what = STATE.voteWhat?.(v) || (v.kind === "F" ? `${HOUSE[v.house]} floor` : `${HOUSE[v.house]} ${esc(v.committee || "")}${/ommittee$/.test(v.committee || "") ? "" : " Committee"}`);  // (Tennessee's subcommittees)
     // The committee vote that sent the bill to the floor joins that line: "Approved by the Assembly Appropriations
     // Committee and sent to the floor · 11–3", not two lines for one step.
-    const sent = v.kind !== "F" && voteCarried(v) && !voteReconsider(v) && !STATE.voteWhat?.(v) && items.find((x) => x.house === "floor" && x.d === v.date && !x.voted);
+    const sent = v.kind !== "F" && voteCarried(v) && !voteReconsider(v) && !v.did && !STATE.voteWhat?.(v) && items.find((x) => x.house === "floor" && x.d === v.date && !x.voted);
     // (Without a recommendation: "Sent to the floor by the Revenue Committee without a recommendation · 5–2".)
     if (sent) {
       sent.voted = true; sent.rank = 1; sent.seq = seq;
@@ -7362,8 +7367,10 @@ function historyBlock(b) {
     // A committee vote says what happened: "Approved by the Senate Labor Committee · 3–1", "Voted down in the ...".
     // (Its result where the record gives one: a California committee's 8–0 with 11 not voting failed, short of a majority
     // of its members; a vote to reconsider isn't a vote on the bill.)
+    // (What the vote did, where the record says and "approved" would be wrong: voteDid().)
     const html = voteReconsider(v) ? `${v.kind === "F" ? `${what}, motion to reconsider` : `Motion to reconsider in the ${what}`}${voteCarried(v) ? " (granted)" : " (refused)"}: ${tally}`
-      : v.kind === "F" ? `${what}${v.result === "F" ? " (failed)" : ""}: ${tally}`
+      : v.did ? `${voteDid(v, what)} <span class="tally">· ${tally}</span>`
+      : v.kind === "F" ? `${what}${v.result.endsWith("F") ? " (failed)" : ""}: ${tally}`
       : `${voteCarried(v) ? "Approved by" : "Voted down in"} the ${what} <span class="tally">· ${tally}</span>`;
     items.push({ d: v.date || "", html, seq, rank: v.kind !== "F" ? 1 : after(v.date || "") ? 5 : 2 });
   });
@@ -10939,13 +10946,26 @@ const decodeSummary = (summary, title) => (summary && summary[0] === "\x01" ? ti
 const decodeSimilar = (similar) => (similar || []).map(([j, s]) => ({ j, s }));
 // result: what the record says happened where the count alone says otherwise (build_data.py's enc_votes(): "F" failed
 // with more ayes than noes, as a California committee needing a majority of its members; "P"; "RP"/"RF" a motion to
-// reconsider), else "".
-const decodeVotes = (votes, T = STRINGS) => (votes || []).map(([house, kind, cm, date, yes, no, ny, result]) => ({
+// reconsider; "H" a motion that carried and held or set the bill aside, as continuing it to next year; "VP"/"VF" a voice
+// vote, no count), else "". did: what the vote did, in the record's terms where "approved" or "voted down" would be wrong
+// ("Continued to next year", "Placed on the suspense file"; "The {c} recommended it not pass", {c} the committee; text after
+// a "|" is its explanation), else "".
+const decodeVotes = (votes, T = STRINGS) => (votes || []).map(([house, kind, cm, date, yes, no, ny, result, did]) => ({
   house, kind, committee: cm < 0 ? null : T[cm], date: dayOf(date), yes, no, notYes: new Map(ny.map(([m, code]) => [T[m], code])), result: result || "",
+  did: did || "",
 }));
-// Whether a vote carried, and whether it was on a motion to reconsider rather than on the bill.
+// Whether a vote carried, and whether it was on a motion to reconsider rather than on the bill. (A motion that held the
+// bill, "H", carried, but not for the bill: it isn't an approval.)
 const voteCarried = (v) => (v.result ? v.result.endsWith("P") : v.yes > v.no);
 const voteReconsider = (v) => (v.result || "").startsWith("R");
+const voteVoice = (v) => (v.result || "").startsWith("V");
+// What a vote did, as History words it: "Continued to next year by the Senate Finance Committee", "House floor: refused to
+// agree to the Senate's changes", "The Senate Judiciary Committee recommended it not pass".
+function voteDid(v, what) {
+  const [words, tip] = v.did.split("|");
+  if (words.includes("{c}")) return TERM(esc(words).replace("{c}", what), tip || "");
+  return v.kind === "F" ? `${what}: ${TERM(esc(words[0].toLowerCase() + words.slice(1)), tip || "")}` : `${TERM(esc(words), tip || "")} by the ${what}`;
+}
 // The governor's veto message: this bill's own, or an earlier version's.
 const decodeVeto = (vetoNote, T = STRINGS) => (vetoNote ? { year: vetoNote[0], governor: vetoNote[1], text: vetoNote[2] < 0 ? null : T[vetoNote[2]], nums: vetoNote[3], own: !!vetoNote[4], kind: vetoNote[5] || "absolute", scan: vetoNote[6] || "" } : null);
 // Its versions in other sessions: [session, numbers, stage, chapter, veto]. The net part carries only each one's

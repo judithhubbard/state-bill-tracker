@@ -249,6 +249,7 @@ def read_votes(session, comms, seats=None):
     """Every bill's floor and committee roll calls: bill -> [[house, "F"/"C", committee, date, yes, no,
     [[member, code], ...]], ...], listing only members who didn't vote yes. Members are "A?Name"."""
     calls = defaultdict(list)  # (bill, house, kind, committee, date, motion) -> [[name, vote], ...]
+    action = {}  # a committee roll call's key -> what the committee did ("r/favorably", "Not rep./Aca", "r w/o rec. ACS")
     for house in "AS":
         for year in (session, session + 1):
             path = os.path.join(P.DATA, f"{house}{year}.zip")
@@ -266,11 +267,18 @@ def read_votes(session, comms, seats=None):
             for name in z.namelist():
                 for r in _rows(z, name):
                     code = r["Committee_House"]
-                    calls[(r["Bill_Type"] + r["Bill_Number"], comms.get(code, (code[:1], ""))[0] or house, "C",
-                           comms.get(code, ("", code))[1], iso(r["Agenda_Date"]), r["Agenda_Date"] + r["Agenda_Sequence"])].append(
-                        [r["Name"], r["LegislatorVote"]])
+                    key = (r["Bill_Type"] + r["Bill_Number"], comms.get(code, (code[:1], ""))[0] or house, "C",
+                           comms.get(code, ("", code))[1], iso(r["Agenda_Date"]), r["Agenda_Date"] + r["Agenda_Sequence"])
+                    calls[key].append([r["Name"], r["LegislatorVote"]])
+                    action[key] = (r.get("BillAction") or "").strip()
     out = defaultdict(list)
-    for (bill, house, kind, comm, date, _), votes in calls.items():
+    for key, votes in calls.items():
+        bill, house, kind, comm, date, _ = key
+        # A committee that didn't report the bill ("Not rep./Aca": A 441 of 2024, 7-2, read "Approved by"), or reported it
+        # without a recommendation: its yeas weren't an approval (vote[7] "H", vote[8] what it did: tracker.html's
+        # voteDid()).
+        did = (["H", "Held (not reported)|The committee voted but didn't release the bill."] if action.get(key, "").startswith("Not rep")
+               else ["H", "Sent on without a recommendation"] if action.get(key, "").startswith("r w/o rec") else [])
         # The same motion twice in a day (a vote taken again) lists each member twice: split them.
         rolls = [[]]
         for name, vote in votes:
@@ -281,7 +289,7 @@ def read_votes(session, comms, seats=None):
             yes = sum(v in ("Y", "Yes") for _, v in roll)
             no = sum(v in ("N", "No") for _, v in roll)
             out[bill].append([house, kind, comm, date, yes, no,
-                              [[member_id(house, n, seats or {}), VOTE_CODE.get(v, v)] for n, v in roll if v not in ("Y", "Yes")]])
+                              [[member_id(house, n, seats or {}), VOTE_CODE.get(v, v)] for n, v in roll if v not in ("Y", "Yes")]] + did)
     return out
 
 
