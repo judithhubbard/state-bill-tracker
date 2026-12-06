@@ -71,7 +71,10 @@ minutes; the roll calls (about 4,300) take about 75 minutes more, over later run
   three weeks ahead (agendas(): /meetings?chamber=H&selecteddate=..., a week a request, and the agenda PDFs of meetings
   whose titles name no bills, with pdftotext; agendas_read.json keeps what each agenda named, by revision).
 
-Not downloaded: bill texts (/sess126_2025-2026/bills/3020.htm), fiscal impact statements, journals, committee
+- journals/ and journal_votes.json (the two newest sessions, a few minutes a run): the House and Senate Journals'
+  roll calls, member by member (states/sc/journals.py, 2026-12-06), since robots.txt bars /votehistory.
+
+Not downloaded: bill texts (/sess126_2025-2026/bills/3020.htm), fiscal impact statements, committee
 minutes, amendments, the ratification sheets (the history has the same numbers), the governor's veto messages (in
 the journals). The site's "LSA Bill Summary" search covers summaries of Acts only and isn't read.
 
@@ -427,7 +430,8 @@ def parse_vote_list(page):
 
 # (2026-12-01) scstatehouse.gov's robots.txt now also says "Disallow:/query", "Disallow:/votehistory" and
 # "Disallow:/pdfvotehistory.php" (it barred only /images/, /jpeg/, /gif/, /dashboard/, /sys/ on 2026-11-22). Until the owner
-# decides, the roll-call lists and PDFs aren't read; every vote already saved is kept and still built.
+# decides, the roll-call lists and PDFs aren't read; every vote already saved is kept and still built. Since 2026-12-06 the
+# House and Senate Journals give the rest (states/sc/journals.py, the owner's decision).
 VOTES_PAUSED = True
 
 
