@@ -231,8 +231,10 @@ const WatchRows = (() => {
     // in the order given, each bill in its group's order; a group with no name has no heading (bills before a list's first
     // heading).
     if (opt.groups) {
+      // (A group's subs, [{name, xs}]: small headings inside it, a list's states inside one of its sections.)
+      const ol = (xs) => `<ol class="wr-list">${xs.map((x) => rowHtml(x, opt)).join("")}</ol>`;
       html = opt.groups.filter((g) => g.xs.length).map((g) => `<section class="wr-grp wr-cus">${g.name ? `<h2 class="wr-sec">${h(g.name)} <span class="wr-n">· ${g.xs.length} bill${g.xs.length === 1 ? "" : "s"}</span></h2>` : ""}`
-        + `<ol class="wr-list">${g.xs.map((x) => rowHtml(x, opt)).join("")}</ol></section>`).join("");
+        + (g.subs ? g.subs.map((s) => `<h3 class="wr-sub">${h(s.name)}</h3>${ol(s.xs)}`).join("") : ol(g.xs)) + "</section>").join("");
     } else if (opt.groupBy === "side") {
       html = SIDE_GROUPS.map(([k, name]) => {
         const xs = ordered(list.filter((x) => sideGroupOf(x) === k), opt.stName);

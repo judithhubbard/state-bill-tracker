@@ -6,7 +6,7 @@
 // The lists are common.js's NAMED: localStorage "abt:lists" = {slug: {slug, editKey, title, group, intro, notes, bills
 // (codes "nj:2026:A1234", "-" in front to oppose, "+" to support, nothing for no side, in the list's order), sides (1: the
 // signs mean that; lists from before 2026-12-06 wrote support with no sign and are rewritten so when read: upgrade()),
-// sections ([{title, first}]: a heading before the bill `first`), saved (the signature last saved), savedAt, updated}}.
+// sections ([{title, first}]: a heading before the bill `first`), order ("author": arranged by hand), saved (the signature last saved), savedAt, updated}}.
 // A change is kept in this browser at once and sent to the lists Worker a few seconds later, at least 10 seconds after the
 // list's last save (the Worker refuses saves closer together); a save not sent yet goes out the next time a page with this
 // script opens.
@@ -45,9 +45,9 @@ window.NamedLists = (() => {
       const title = String(s?.title || "").trim().replace(/\s+/g, " ");
       if (title && keep.has(s.first) && !at.has(s.first)) { at.add(s.first); sections.push({ title, first: s.first }); }
     }
-    return { state: "all", sides: 1, title: (l.title || "").trim(), bills, intro: l.group ? (l.intro || "").trim() : "", notes, sections };
+    return { state: "all", sides: 1, title: (l.title || "").trim(), bills, intro: l.group ? (l.intro || "").trim() : "", notes, sections, order: l.order === "author" ? "author" : "" };
   }
-  const sig = (p) => JSON.stringify([p.title, p.bills, p.intro, p.notes, p.sections]);
+  const sig = (p) => JSON.stringify([p.title, p.bills, p.intro, p.notes, p.sections, p.order || ""]);
   // A bill's code: state, session, number without its version letter.
   const code = (st, session, num) => `${st}:${session}:${String(num).replace(/(\d)[A-Z]$/, "$1")}`;
   // A bill taken off a list (at index i, before it's spliced out): a heading on it moves to the next bill, unless that one

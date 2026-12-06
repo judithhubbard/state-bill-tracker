@@ -14,6 +14,7 @@
 //           sides: 1 (lists saved since 2026-12-06): "+" in front means support and no sign no side; without it (older
 //           lists) no sign meant support (the site reads them so: lists_pages/common.js's sideOf()).
 //           sections: [{title, first}] (2026-12-06): headings, each before the bill `first` (its code without sign).
+//           order: "author" (2026-12-06): the author arranged the bills by hand; else the site orders each section by progress.
 //           views:<slug>   -> { total, days: { "2026-10-23": n, ... last 30 days } }  (group lists only: KV allows few writes)
 //           rate:<ip>:<day> -> lists created from one address that day (expires after two days)
 //
@@ -112,6 +113,8 @@ function cleanList(body, group) {
   // Sides and headings only when sent (an older page sends neither: its list keeps its headings, publicPut()).
   const out = { title, bills, state, session, intro, notes, sides: body?.sides === 1 ? 1 : 0 };
   if (Array.isArray(body?.sections)) out.sections = cleanSections(body.sections, bills, group);
+  // (order: "author", the author arranged the bills by hand: the site keeps that order inside the sections. Kept when not sent.)
+  if (body && "order" in body) out.order = body.order === "author" ? "author" : "";
   return out;
 }
 // Headings: plain text, as long as a list's title, each before a bill on the list, one a bill, at most MAX_SECTIONS.
@@ -128,7 +131,7 @@ function slugify(title) {
   return title.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50) || "list";
 }
 const publicView = (l) => ({ slug: l.slug, state: l.state, session: l.session, title: l.title, group: l.group || "", bills: l.bills,
-  ...(l.sides ? { sides: 1 } : {}), sections: l.sections || [], intro: l.intro || "", notes: l.notes || {}, updated: l.updated });
+  ...(l.sides ? { sides: 1 } : {}), ...(l.order === "author" ? { order: "author" } : {}), sections: l.sections || [], intro: l.intro || "", notes: l.notes || {}, updated: l.updated });
 
 async function getJSON(env, key) { return JSON.parse((await env.LISTS.get(key)) || "null"); }
 // Counts one opening of a group's list. KV can drop a count when two land at once; close enough for a rough tally.

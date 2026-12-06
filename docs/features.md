@@ -1130,10 +1130,14 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   headings among the bills (rename, "Remove heading", "+ Heading" above a bill; ↑/↓ past a heading moves a bill into the
   next section). (3) **Sort by** on /list/: Sections (first when the list has any) · State · How far along · Due soon (the
   watchlist's groups, the only way before; the first choice for a list without sections), kept per list in
-  `abt:listsort` ({slug: way}, the last 200). State: Congress first, then states A to Z, full names, each state's bills
-  furthest along first. How far along: Became law, Sent to the governor (or President), Passed both houses, Passed one
-  house, In committee, Ended without becoming law (vetoed, died, out of time), the latest action first in each. Drawn by
-  watchrows.js's `opt.groups`. (4) Every row on /list/ names its state in full above the number ("New Jersey",
+  `abt:listsort` ({slug: way}, the last 200). **The order inside every group (the owner, after the mock):** bills still
+  moving first, the furthest along at the top (on the governor's or President's desk, passed both houses, passed one
+  house, in committee), then the laws, newest first, then those that didn't pass (died, then vetoed), newest first
+  (list.html's `progress`). Inside sections, an author who moved a bill by hand in the editor keeps their own order (the
+  list's `order: "author"`, set by ↑/↓, cleared by the editor's "Order by progress instead"; kept when a save doesn't send
+  it). State: Congress first, then states A to Z, full names; on a list with sections it keeps the sections, with a small
+  heading for each state inside each one (`subs`). How far along: Sent to the governor (or President), Passed both
+  houses, Passed one house, Not yet through either house (in committee or waiting for a floor vote), Became law, Didn't pass. Drawn by watchrows.js's `opt.groups`. (4) Every row on /list/ names its state in full above the number ("New Jersey",
   "Congress"; `opt.fullState`), not the grey "NJ" badge; Your bills and Watchlist tabs are unchanged.
 - **Shared lists' own addresses and previews (2026-12-05, the owner):** a list's link is /list/<slug> (common.js's
   `listPath()`/`listLink()`, tracker.html's `listUrl()`, the lists Worker's feed and admin links), not /list/#<slug>,
