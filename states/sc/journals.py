@@ -548,6 +548,10 @@ def compare(year):
                       if g in ("YEAS", "AYES", "NAYS") for n in names}
                 fit.sort(key=lambda xi: sum(1 for cd, g in C.journal_votes(year, days_[xi[0]], days_[xi[0]]["rc"][xi[1]])[0].items()
                                             if g in "YN" and yn.get(cd) != g))
+            if not fit and k not in days_:  # (its day not read yet: only the day before's was there to try)
+                res["no_page"] += 1
+                res["unmatched"].append((k, e["key"], e.get("bill"), e["motion"], "no journal page"))
+                continue
             if not fit:
                 res["unmatched"].append((k, e["key"], e.get("bill"), e["motion"], f"{c['yeas']}-{c['nays']}",
                                          [(rc["bill"], rc["tally"]["Y"], rc["tally"]["N"]) for i, rc
