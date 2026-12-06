@@ -393,7 +393,22 @@ def pair_twins(state, wanted=None):
         recs = [dict(r, keyDates=(list(r.get("keyDates") or []) + [""] * 7)[:7], topics=r.get("topics") or [],
                      vers=r.get("vers") or [], chapter=r.get("chapter"), first=r.get("first") or "", last=r.get("last") or "")
                 for r in body["bills"]]
-        paired = H.twins(session, recs)
+        # (A hook that reads its source's companion field, one request a bill (Washington's, 2026-12-05), takes a scratch
+        # folder: under LIGHT_KEEP in the workflow, so a stopped run resumes; None when not finished, the file unchanged.)
+        import inspect
+        if "scratch" in inspect.signature(H.twins).parameters:
+            keep = os.environ.get("LIGHT_KEEP")
+            scratch = os.path.join(keep, f"{state}-{session}-twins") if keep else tempfile.mkdtemp(prefix=f"light-twins-{state}-{session}-")
+            try:
+                paired = H.twins(session, recs, scratch=scratch)
+            finally:
+                if not keep:
+                    shutil.rmtree(scratch, ignore_errors=True)
+            if paired is None:
+                print(f"{state} {session}: the companions couldn't all be read; unchanged (the next run goes on)", flush=True)
+                continue
+        else:
+            paired = H.twins(session, recs)
         n = len(recs) - len(paired)
         if not n:
             print(f"{state} {session}: no pairs", flush=True)
