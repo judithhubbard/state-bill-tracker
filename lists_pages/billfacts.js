@@ -170,6 +170,10 @@ const BillFacts = (() => {
       // Its contents became law inside a larger bill (build_data.py's part_of(): "Passed as part of HF1830").
       x.partOf = b.stage <= 3 && b.partOf ? (Array.isArray(b.partOf) ? b.partOf[0] : b.partOf) : "";
       if (x.partOf) x.stops = true;
+      // Out of time while the session is still open on paper (2026-12-06, the owner: NY S9072A passed the Senate, then floor
+      // votes ended in June; it dies December 31): a bill that passed one house, still alive, in a state whose floor votes
+      // end before its session does (the profile's floorVotesEnd, and diesAfterFloor not yet "died"). words() says so.
+      x.floorOver = x.alive && !x.up && b.stage === 2 && !x.stops && !x.carried && S.floorVotesEnd !== false && tryIt(() => opt.WR.floorVotesOver(), false);
       return x;
     }
     // An action in plain words. The API's action log is in capitals with abbreviations: "ORDERED TO THIRD READING RULES
@@ -334,6 +338,8 @@ const BillFacts = (() => {
     const k = f.stage;
     const set = (f.up ? T.prefiled : null) || (k <= 2 ? (f.alive ? T.live : T.final) : f.current ? T.live : T.final) || T.live || {};
     const long = (i) => (set.long || [])[i] || ["In committee", "Awaiting a floor vote", "Passed one house", PB, "", "Became law", "Vetoed"][i];
+    // (Floor votes over, the bill still alive: its words, then "· floor votes over", or the profile's own S.floorOverWord.)
+    if (f.floorOver && k === 2 && !f.partOf && !f.ended) return `${f.passedIn && !f.differ ? `Passed the ${f.passedIn}` : words(S, { ...f, floorOver: false })} · ${S.floorOverWord || "floor votes over"}`;
     if (f.partOf && k <= 3) return `Passed as part of ${f.partOf}`;
     // (Ended comes before "Prefiled": Virginia's bills continued to the next session and then left in committee there.)
     if (k <= 2 && f.ended) return f.ended;

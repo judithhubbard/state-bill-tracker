@@ -35,6 +35,10 @@ h1#title { position: relative; }
 .nudge .go { appearance: none; border: 1px solid var(--navy); background: var(--navy); color: var(--sheet); border-radius: 5px; padding: 4px 11px; font: 600 13px var(--body); cursor: pointer; }
 .nudge-x { appearance: none; border: 0; background: none; padding: 2px 6px; margin-left: auto; font-size: 18px; line-height: 1; color: var(--ink-2); cursor: pointer; border-radius: 4px; }
 @media (max-width: 520px) { .nudge { display: grid; grid-template-columns: 1fr auto; gap: 6px 8px; } .nudge > .go { justify-self: start; } .nudge .nudge-t { grid-column: 1; grid-row: 2; } .nudge > .nudge-x { grid-column: 2; grid-row: 1; } }
+/* Sort by on a phone (2026-12-06): its words on their own line, the four choices on one line below, none left alone. */
+@media (max-width: 520px) { #sortbar .wr-gby { display: block; } #sortbar .sb-l { display: block; } #sortbar .wr-gby .linkish { padding: 6px 0; } #sortbar .wr-dot { margin: 0 5px; } }
+/* State on a list with sections: a small heading for each state inside a section. */
+.wrows h3.wr-sub { margin: 12px 0 6px; font: 700 14px/1.3 var(--body); color: var(--navy); }
 </style>
 </head>
 <body>
@@ -44,6 +48,7 @@ h1#title { position: relative; }
   <p class="sub lmeta" id="by">&nbsp;</p>
   <div class="intro" id="intro"></div>
   <div id="nudge"></div>
+  <div id="sortbar"></div>
   <div id="bills"></div>
   <footer><a href="/about/">About</a> &middot; <a href="SUPPORT_URL">Support this site</a></footer>
 </main>
@@ -108,8 +113,140 @@ async function load() {
   drawRows(ROWS);
   drawButtons();
 }
-const rowOpt = () => ({ tab: "l", oneState: LIST.state !== "all", stance: showStance(LIST), noteOf: (x) => noteOf(LIST, x), onOpen: () => countUse("list/opened a bill") });
-function drawRows(rows) { if (LIST) OneList.draw($("bills"), rows, rowOpt()); }
+// (A bill shows the list's side only where its author chose one: listBills() gives the others no side; "List supports",
+// sideWho. 2026-12-06, the owner.)
+const rowOpt = (way) => ({ tab: "l", oneState: LIST.state !== "all", fullState: true, stance: true, sideWho: "list", noteOf: (x) => noteOf(LIST, x),
+  onOpen: () => countUse("list/opened a bill"), ...(way === "due" ? {} : { groups: groupsOf(ROWS_NOW, way), byState: way === "state" }),
+  ...(way === "sections" || way === "state" ? { folded: foldedNow() } : {}) });
+let ROWS_NOW = [];
+// ---- Folded groups (2026-12-06, the owner): under Sections and State a group's heading folds it to its name and count.
+// Kept per list in this browser: abt:listfold {slug: [group names]} (the last 200 lists).
+const FOLD_KEY = "abt:listfold";
+function foldedNow() { try { return new Set((JSON.parse(localStorage.getItem(FOLD_KEY) || "{}") || {})[LIST.slug] || []); } catch (e) { return new Set(); } }
+function setFolded(set) {
+  try {
+    const o = JSON.parse(localStorage.getItem(FOLD_KEY) || "{}") || {};
+    delete o[LIST.slug];
+    if (set.size) o[LIST.slug] = [...set];
+    const ks = Object.keys(o);
+    for (const k of ks.slice(0, Math.max(0, ks.length - 200))) delete o[k];
+    localStorage.setItem(FOLD_KEY, JSON.stringify(o));
+  } catch (e) {}
+}
+// One heading's button: fold or open its group in place (no redraw: an open bill stays open).
+function foldOne(b, shut) {
+  b.setAttribute("aria-expanded", String(!shut));
+  const body = b.closest("section")?.querySelector(":scope > .wr-body");
+  if (body) body.hidden = shut;
+}
+$("bills").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-fold]");
+  if (!b) return;
+  const set = foldedNow(), shut = b.getAttribute("aria-expanded") === "true";
+  if (shut) set.add(b.dataset.fold); else set.delete(b.dataset.fold);
+  setFolded(set);
+  foldOne(b, shut);
+  drawFoldAll();
+});
+// "Collapse all" / "Expand all", at the right of Sort by, where two groups or more fold.
+function drawFoldAll() {
+  const bs = [...$("bills").querySelectorAll("button[data-fold]")], el = $("sortbar").querySelector(".wr-bar-top");
+  el?.querySelector("[data-foldall]")?.remove();
+  if (!el || bs.length < 2) return;
+  const anyOpen = bs.some((b) => b.getAttribute("aria-expanded") === "true");
+  el.insertAdjacentHTML("beforeend", `<button type="button" class="linkish sb-all" data-foldall="${anyOpen ? "shut" : "open"}">${anyOpen ? "Collapse all" : "Expand all"}</button>`);
+}
+function drawRows(rows) {
+  if (!LIST) return;
+  ROWS_NOW = rows;
+  const way = sortWay();
+  drawSortBar(way);
+  OneList.draw($("bills"), rows, rowOpt(way));
+  drawFoldAll();
+}
+// ---- Sort by (2026-12-06, the owner): Sections (the author's headings, the first choice when the list has them) · State
+// · How far along · Coming up (the watchlist's groups, as before). Kept per list in this browser: abt:listsort {slug: way}.
+const SORT_KEY = "abt:listsort";
+const hasSections = () => Array.isArray(LIST?.sections) && LIST.sections.length > 0;
+const sortWays = () => [...(hasSections() ? [["sections", "Sections"]] : []), ...(LIST.state === "all" ? [["state", "State"]] : []), ["stage", "How far along"], ["due", "Coming up"]];
+function sortWay() {
+  let v = "";
+  try { v = (JSON.parse(localStorage.getItem(SORT_KEY) || "{}") || {})[LIST.slug] || ""; } catch (e) {}
+  return sortWays().some(([k]) => k === v) ? v : hasSections() ? "sections" : "due";
+}
+function setSortWay(v) {
+  try {
+    const o = JSON.parse(localStorage.getItem(SORT_KEY) || "{}") || {};
+    delete o[LIST.slug];
+    o[LIST.slug] = v;
+    const ks = Object.keys(o);
+    for (const k of ks.slice(0, Math.max(0, ks.length - 200))) delete o[k];
+    localStorage.setItem(SORT_KEY, JSON.stringify(o));
+  } catch (e) {}
+}
+function drawSortBar(way) {
+  $("sortbar").innerHTML = ROWS_NOW.length > 1 ? `<div class="wr-bar-top"><span class="wr-gby" role="group" aria-label="Sort by"><span class="sb-l">Sort by: </span>${sortWays().map(([k, w]) => `<button type="button" class="linkish" data-sort="${k}" aria-pressed="${way === k}">${w}</button>`).join('<span class="wr-dot" aria-hidden="true">·</span>')}</span></div>` : "";
+}
+$("sortbar").addEventListener("click", (e) => {
+  const all = e.target.closest("button[data-foldall]");
+  if (all) {
+    const shut = all.dataset.foldall === "shut", bs = [...$("bills").querySelectorAll("button[data-fold]")], set = foldedNow();
+    for (const b of bs) { foldOne(b, shut); if (shut) set.add(b.dataset.fold); else set.delete(b.dataset.fold); }
+    setFolded(set);
+    countUse(`list/${shut ? "collapsed" : "expanded"} all`);
+    drawFoldAll();
+    $("sortbar").querySelector("[data-foldall]")?.focus();
+    return;
+  }
+  const b = e.target.closest("button[data-sort]");
+  if (!b || b.getAttribute("aria-pressed") === "true") return;
+  setSortWay(b.dataset.sort);
+  countUse(`list/sorted by ${b.dataset.sort}`);
+  drawRows(ROWS_NOW);
+  $("sortbar").querySelector(`[data-sort="${CSS.escape(b.dataset.sort)}"]`)?.focus();
+});
+// ---- The order inside every group (2026-12-06, the owner): bills still moving first, the furthest along at the top (on
+// the governor's or President's desk, passed both houses, passed one house, in committee); then the laws, newest first;
+// then those that didn't pass (died, then vetoed), newest first. A list its author arranged by hand in the editor
+// (order: "author") keeps the author's order inside its sections.
+const VETOED = (x) => x.stage >= 6 || /^Vetoed/i.test(x.label || "");
+const ENDED = (x) => !x.found || x.gone || x.lapsed || VETOED(x) || ((x.group === "done" || x.group === "idle" || x.out) && x.stage !== 5);
+function stepOf(x) {
+  if (x.found && x.stage === 5) return "law";
+  if (ENDED(x)) return VETOED(x) ? "vetoed" : "died";
+  return x.stage === 4 ? "desk" : x.stage === 3 ? "both" : x.stage === 2 ? "one" : "comm";
+}
+const STEPS = ["desk", "both", "one", "comm", "law", "died", "vetoed"];
+const newest = (a, b) => String(b.last || "").localeCompare(String(a.last || ""));
+const progress = (a, b) => STEPS.indexOf(stepOf(a)) - STEPS.indexOf(stepOf(b)) || newest(a, b);
+const byProgress = (xs) => (LIST.order === "author" ? xs : [...xs].sort(progress));
+const deskName = (xs) => `Sent to ${[...new Set(xs.map((x) => (x.st === "us" ? "the President" : x.st === "dc" ? "the Mayor" : "the governor")))].sort().reverse().join(" or ")}`;
+// How far along's groups: the moving steps, Became law, Didn't pass (died and vetoed together, died first).
+const STEP_GROUPS = [["desk", ["desk"], deskName], ["both", ["both"], () => "Passed both houses"], ["one", ["one"], () => "Passed one house"],
+  ["comm", ["comm"], () => "Not yet through either house"], ["law", ["law"], () => "Became law"], ["no", ["died", "vetoed"], () => "Didn't pass"]];
+// A group's bills by state: Congress first, then the states A to Z, each state's bills in progress order.
+function byStates(xs) {
+  const by = new Map();
+  for (const x of xs) (by.get(x.st) || by.set(x.st, []).get(x.st)).push(x);
+  return [...by.keys()].sort((a, b) => (a === "us" ? -1 : b === "us" ? 1 : stName(a).localeCompare(stName(b)))).map((st) => parted({ name: stName(st), xs: by.get(st).sort(progress) }));
+}
+// Small labels inside a group whose bills are of two kinds or more, in the order's three kinds (2026-12-06, the owner):
+// "Still moving · 3", "Became law · 2", "Didn't pass · 1" (died, ran out of time, vetoed or voted down: one honest name).
+const KINDS = [["Still moving", ["desk", "both", "one", "comm"]], ["Became law", ["law"]], ["Didn't pass", ["died", "vetoed"]]];
+function parted(g) {
+  const parts = KINDS.map(([label, steps]) => ({ label, xs: g.xs.filter((x) => steps.includes(stepOf(x))) })).filter((p) => p.xs.length);
+  return parts.length > 1 ? { ...g, parts } : g;
+}
+// The list's bills in the chosen way's groups: [{name, xs, subs?, parts?}]. State on a list with sections keeps the
+// sections, with each section's bills under a small heading for each state (subs). (Not on a list in its author's order.)
+function groupsOf(rows, way) {
+  if (way === "sections") return sectionsOf(LIST, rows).map((s) => (LIST.order === "author" ? { name: s.title, xs: s.xs } : parted({ name: s.title, xs: byProgress(s.xs) })));
+  if (way === "state") return hasSections() ? sectionsOf(LIST, rows).map((s) => ({ name: s.title, xs: s.xs, subs: byStates(s.xs) })) : byStates(rows);
+  return STEP_GROUPS.map(([k, steps, name]) => {
+    const xs = rows.filter((x) => steps.includes(stepOf(x))).sort(progress);
+    return { name: xs.length ? name(xs) : "", xs };
+  }).filter((g) => g.xs.length);
+}
 let OWN = false;
 // A list shared from a state's Watchlist tab, made in this browser (that page keeps its key).
 function madeHere(l) {
@@ -190,8 +327,8 @@ $("by").addEventListener("click", (e) => {
     for (const x of ROWS) {
       const w = readWatch(x.st), k = `${x.session}:${x.num}`;
       if (k in w) continue;
-      // (The list's own side comes along only where the list states sides: a group's list, or one with a bill opposed.)
-      w[k] = { seen: x.last || today(), stance: showStance(LIST) ? x.stance : null };
+      // (Only the side the list's author chose for the bill: none where it has none, 2026-12-06.)
+      w[k] = { seen: x.last || today(), stance: explicitSide(LIST, x) };
       writeWatch(x.st, w);
       n++;
     }
@@ -220,7 +357,7 @@ $("bills").addEventListener("click", (e) => {
   drawButtons();
 });
 // The list changed in this browser (stars, or the list itself in the editor): shown again.
-addEventListener("storage", (e) => { if (/^abt:([a-z]{2}):watch$/.test(e.key || "")) { drawRows(ROWS); drawButtons(); } if (e.key === NAMED && LIST && readNamed()[LIST.slug]) { const l = readNamed()[LIST.slug]; LIST = { ...LIST, bills: l.bills, title: l.title || LIST.title }; redraw(); } });
+addEventListener("storage", (e) => { if (/^abt:([a-z]{2}):watch$/.test(e.key || "")) { drawRows(ROWS); drawButtons(); } if (e.key === NAMED && LIST && readNamed()[LIST.slug]) { const l = readNamed()[LIST.slug]; LIST = { ...LIST, bills: l.bills, sides: l.sides, sections: l.sections || [], order: l.order || "", title: l.title || LIST.title }; redraw(); } });
 async function redraw() {
   ROWS = await OneList.items(listBills(LIST));
   drawRows(ROWS);

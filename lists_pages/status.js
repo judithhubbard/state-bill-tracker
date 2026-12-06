@@ -15,7 +15,8 @@ function readWatch(st) {
   try { const o = JSON.parse(localStorage.getItem(WKEY(st)) || "{}"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch (e) { return {}; }
 }
 function writeWatch(st, o) { try { localStorage.setItem(WKEY(st), JSON.stringify(o)); } catch (e) {} }
-const entryOf = (v) => (typeof v === "string" ? { seen: v, stance: "support" } : v || {});
+// (An entry that is just the day seen, from before sides were kept: no side, as any star; 2026-12-06, it read as support.)
+const entryOf = (v) => (typeof v === "string" ? { seen: v, stance: null } : v || {});
 // The pages read the status file in pieces (build_data.py's write_status_shards()): /status.json names each state's
 // sessions' pieces ({st: {session: {p: page, l: live, h: an 8-character hash per piece, f: the session's facts}}}), and a
 // bill is in piece BillFacts.hash(number) of data/v/<session>.<hash>.t<k>.json ({bills, alias}); an alias's record may be

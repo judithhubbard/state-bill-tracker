@@ -4,28 +4,60 @@
 // the states' pages (build_data.py puts it in each public page), the front page and the list editor (build_site.sh), so
 // the list format and the saving rules live in one place. One global name, NamedLists.
 // The lists are common.js's NAMED: localStorage "abt:lists" = {slug: {slug, editKey, title, group, intro, notes, bills
-// (codes "nj:2026:A1234", "-" in front to oppose, in the list's order), saved (the signature last saved), savedAt, updated}}.
+// (codes "nj:2026:A1234", "-" in front to oppose, "+" to support, nothing for no side, in the list's order), sides (1: the
+// signs mean that; lists from before 2026-12-06 wrote support with no sign and are rewritten so when read: upgrade()),
+// sections ([{title, first}]: a heading before the bill `first`), order ("author": arranged by hand), saved (the signature last saved), savedAt, updated}}.
 // A change is kept in this browser at once and sent to the lists Worker a few seconds later, at least 10 seconds after the
 // list's last save (the Worker refuses saves closer together); a save not sent yet goes out the next time a page with this
 // script opens.
 window.NamedLists = (() => {
   const KEY = "abt:lists", MAX = 500, GAP = 10500;
-  const CROSS = /^(-?)([a-z]{2}):(\d{4}):([A-Z]{1,7}\d{1,6})$/;
+  const CROSS = /^([-+]?)([a-z]{2}):(\d{4}):([A-Z]{1,7}\d{1,6})$/;
   let API = "";
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  function read() { try { const o = JSON.parse(localStorage.getItem(KEY) || "{}"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
+  // A list from before 2026-12-06 (no `sides`) wrote support with no sign: support where the list showed sides (a group's
+  // list, or one with a bill opposed), else no side (common.js's sideOf()). Rewritten here with "+" for support, so it is
+  // saved in the new form the next time it's sent.
+  function upgrade(l) {
+    if (!l || typeof l !== "object" || l.sides || !Array.isArray(l.bills)) return l;
+    const sup = !!l.group || l.bills.some((c) => String(c).startsWith("-"));
+    l.bills = l.bills.map((c) => (sup && /^[a-z]/.test(c) ? "+" + c : c));
+    l.sides = 1;
+    return l;
+  }
+  function read() {
+    try {
+      const o = JSON.parse(localStorage.getItem(KEY) || "{}");
+      if (!o || typeof o !== "object" || Array.isArray(o)) return {};
+      for (const l of Object.values(o)) upgrade(l);
+      return o;
+    } catch (e) { return {}; }
+  }
   function write(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
-  // What the Worker keeps, and its signature (the editor's too).
+  const bare = (c) => c.replace(/^[-+]/, "");
+  // What the Worker keeps, and its signature (the editor's too). Headings only before bills still on the list, one each.
   function payload(l) {
     const bills = (l.bills || []).filter((c) => CROSS.test(c)).slice(0, MAX);
-    const keep = new Set(bills.map((c) => c.replace(/^-/, ""))), notes = {};
+    const keep = new Set(bills.map(bare)), notes = {};
     if (l.group) for (const [k, v] of Object.entries(l.notes || {})) if (keep.has(k) && String(v).trim()) notes[k] = String(v).trim();
-    return { state: "all", title: (l.title || "").trim(), bills, intro: l.group ? (l.intro || "").trim() : "", notes };
+    const at = new Set(), sections = [];
+    for (const s of Array.isArray(l.sections) ? l.sections : []) {
+      const title = String(s?.title || "").trim().replace(/\s+/g, " ");
+      if (title && keep.has(s.first) && !at.has(s.first)) { at.add(s.first); sections.push({ title, first: s.first }); }
+    }
+    return { state: "all", sides: 1, title: (l.title || "").trim(), bills, intro: l.group ? (l.intro || "").trim() : "", notes, sections, order: l.order === "author" ? "author" : "" };
   }
-  const sig = (p) => JSON.stringify([p.title, p.bills, p.intro, p.notes]);
+  const sig = (p) => JSON.stringify([p.title, p.bills, p.intro, p.notes, p.sections, p.order || ""]);
   // A bill's code: state, session, number without its version letter.
   const code = (st, session, num) => `${st}:${session}:${String(num).replace(/(\d)[A-Z]$/, "$1")}`;
-  const bare = (c) => c.replace(/^-/, "");
+  // A bill taken off a list (at index i, before it's spliced out): a heading on it moves to the next bill, unless that one
+  // has its own heading or there is none (then the heading goes too).
+  function unhead(l, i) {
+    const c = bare(l.bills[i] || ""), next = l.bills[i + 1] && bare(l.bills[i + 1]);
+    const ss = Array.isArray(l.sections) ? l.sections : [], s = ss.find((x) => x.first === c);
+    if (!s) return;
+    if (next && !ss.some((x) => x.first === next)) s.first = next; else l.sections = ss.filter((x) => x !== s);
+  }
   // The order the person gave their lists (made here or followed) by dragging them on Your bills: localStorage
   // "abt:yourbills:order" = [slug, ...]. Everywhere lists are named (Your bills' column, this menu, a state's "Your lists
   // with ... bills" line) they come in this order; a list not placed yet comes after, in the order given.
@@ -87,7 +119,7 @@ window.NamedLists = (() => {
     const all = read(), l = all[slug];
     if (!l) return false;
     const i = l.bills.findIndex((x) => bare(x) === c);
-    if (i >= 0) l.bills.splice(i, 1);
+    if (i >= 0) { unhead(l, i); l.bills.splice(i, 1); }
     else if (l.bills.length >= MAX) return false;
     else l.bills.push(c);
     l.updated = new Date().toISOString();
@@ -96,13 +128,13 @@ window.NamedLists = (() => {
     return true;
   }
 
-  // A bill on a list (c: its code without "-"): its side ("support", "oppose"), or off the list (null); false if it isn't on it.
+  // A bill on a list (c: its code without its sign): its side ("support", "oppose", "none"), or off the list (null); false if it isn't on it.
   function edit(slug, c, stance) {
     const all = read(), l = all[slug];
     if (!l) return false;
     const i = l.bills.findIndex((x) => bare(x) === c);
     if (i < 0) return false;
-    if (stance) l.bills[i] = (stance === "oppose" ? "-" : "") + c; else l.bills.splice(i, 1);
+    if (stance) l.bills[i] = (stance === "oppose" ? "-" : stance === "support" ? "+" : "") + c; else { unhead(l, i); l.bills.splice(i, 1); }
     l.updated = new Date().toISOString();
     write(all);
     schedule(slug);
@@ -175,7 +207,7 @@ window.NamedLists = (() => {
     if (!title) return void f.querySelector("input").focus();
     if (!c || f.dataset.busy) return;
     f.dataset.busy = "1"; msg.textContent = "Making the list…";
-    const l = { title, group: "", intro: "", notes: {}, bills: [c] }, p = payload(l);
+    const l = { title, group: "", intro: "", notes: {}, bills: [c], sides: 1, sections: [] }, p = payload(l);
     try {
       const r = await fetch(`${API}/lists`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(p) });
       const body = await r.json().catch(() => ({}));
@@ -283,5 +315,5 @@ window.NamedLists = (() => {
     // Another tab changed the lists.
     addEventListener("storage", (e) => { if (e.key === KEY) refresh(); });
   }
-  return { setApi, wire, ready, button, refresh, code, payload, sig, read, write, lists, edit, insert, ORDER, order, setOrder, ordered };
+  return { setApi, wire, ready, button, refresh, code, payload, sig, upgrade, read, write, lists, edit, insert, ORDER, order, setOrder, ordered };
 })();
