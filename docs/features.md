@@ -1093,7 +1093,10 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   the Rules Committee; never got a floor vote" (billfacts.js's `heldOf()`; sent from Rules to another policy committee,
   it's back in committee); Maine's bills both houses passed to be engrossed show both floors ✓ and "Enactment" as the
   step not taken, "Engrossed by both houses; never enacted" (`STATE.engrossedBoth`), and a bill killed before the
-  session ended says when and how (`endedNote()`). Measured with test/panel_check.js (checks 4 and 6) on 18 states;
+  session ended says when and how (`endedNote()`). Every ✕ and ↷ step has a tip saying what stopped it ("Referred to
+  the Senate Social Services Committee; no vote", "Never voted on in the Senate", "Voted down in the House May 21,
+  2026, 204–216", "The House committee recommended against it"); a bill held at the other house's desk reads "Next: the
+  Senate sends it to a committee" ("... takes it up" once on its calendar). Measured with test/panel_check.js (checks 4 and 6) on 18 states;
   docs/data-traps.md. "twinLaws" (a law
   that is two chapters), "twinVetoes", outcomes()' seventh count (pairs; the odds note says so where no pair both became
   law). Light history: MD and TX paired by title; FL by its Open States actions' substitution lines (states/fl/light.py,

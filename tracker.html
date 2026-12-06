@@ -4999,13 +4999,19 @@ function stalledLanes(b, lanes) {
       if (!counts) { l.comm = l.floor = ""; continue; }
       // (Its report there: [day, line], or [.., "d"] discharged (skipped), [.., "x"] reported against it (stopped).)
       const kind = L[4] ? L[4][2] || "" : null;
-      if (kind === "" || kind === "d") { l.comm = kind === "d" ? "skip" : "done"; l.floor = "now"; now = { h: l.h, step: "floor" }; }
-      else if (kind === "x") { l.comm = "now"; l.floor = ""; now = { h: l.h, step: "comm", v }; }
-      else { l.comm = L[6] ? "now" : ""; l.floor = ""; now = { h: l.h, step: "comm", v }; }
+      // (Why each mark, for its tip in roadPic(): skipWhy, why "against", refTo the committee it was referred to there.)
+      if (kind === "" || kind === "d") { l.comm = kind === "d" ? "skip" : "done"; l.floor = "now"; now = { h: l.h, step: "floor" }; if (kind === "d") l.skipWhy = "d"; }
+      else if (kind === "x") { l.comm = "now"; l.floor = ""; l.why = "against"; now = { h: l.h, step: "comm", v }; }
+      else {
+        l.comm = L[6] ? "now" : ""; l.floor = ""; l.refTo = L[6] ? refName(L[6][1]) : "";
+        now = { h: l.h, step: "comm", v, desk: !L[6] };
+      }
     }
   }
   return now;
 }
+// The committee a referral line names: "REFERRED TO SOCIAL SERVICES" → "Social Services" (a stopped step's tip).
+const refName = (t) => { const m = /\b(?:re-?)?(?:referred|committed) to (?:the )?(?:committee on )?(.+?)(?: committee)?\.?$/i.exec(String(t || "")); return m ? commPlain(m[1].replace(/\b([A-Z])([A-Z]+)\b/g, (w, a, c) => a + c.toLowerCase())) : ""; };
 // Taken out of house h's committee by a petition, with no committee report that house ("Senate Committee on X discharged,
 // by petition, pursuant to 5 U.S.C. 802(c).": Congress's Congressional Review Act resolutions).
 function dischargedByPetition(b, h) {
@@ -5083,11 +5089,11 @@ function roadOf(b, dead = false) {
     // it, [, , "x"] (New Hampshire's "Inexpedient to Legislate"): stopped in committee; only referred there, [, , "r"]:
     // in that committee, unless its status puts it on the floor.)
     const kind = b.secondReport ? b.secondReport[2] || "" : null;
-    if (l && (kind === "" || kind === "d") && l.h !== origin) { l.comm = kind === "d" ? "skip" : "done"; l.floor = "now"; now = { h: l.h, step: "floor" }; }
-    else if (l && kind === "x" && l.h !== origin) { l.comm = "now"; l.floor = ""; now = { h: l.h, step: "comm", v }; }
+    if (l && (kind === "" || kind === "d") && l.h !== origin) { l.comm = kind === "d" ? "skip" : "done"; l.floor = "now"; now = { h: l.h, step: "floor" }; if (kind === "d") l.skipWhy = "d"; }
+    else if (l && kind === "x" && l.h !== origin) { l.comm = "now"; l.floor = ""; l.why = "against"; now = { h: l.h, step: "comm", v }; }
     else if (l && v && (inComm(v) || (v.committee && !/floor|calendar|third reading/i.test(v.statusDesc || "")))) { l.comm = "now"; now = { h: l.h, step: "comm", v }; }
     else if (l && kind === "r" && l.h !== origin && !/floor|calendar|third reading/i.test(v?.statusDesc || "")) { l.comm = "now"; now = { h: l.h, step: "comm", v }; }
-    else if (l && desk && l.h !== origin) { l.comm = ""; l.floor = b.secondReport[2] === "c" || /floor|calendar|third reading/i.test(v?.statusDesc || "") ? "now" : ""; now = { h: l.h, step: l.floor ? "floor" : "comm", v }; }
+    else if (l && desk && l.h !== origin) { l.comm = ""; l.floor = b.secondReport[2] === "c" || /floor|calendar|third reading/i.test(v?.statusDesc || "") ? "now" : ""; now = { h: l.h, step: l.floor ? "floor" : "comm", v, desk: true }; }
     else if (l) { l.comm = "done"; l.floor = "now"; now = { h: l.h, step: "floor" }; }
   } else {
     lanes.forEach((l) => { l.comm = l.floor = "done"; });
@@ -5135,11 +5141,18 @@ function roadPic(b, dead = false) {
     const row = i + 1, comm = l.v?.committee ? commWord(commPlain(l.v.committee)) : "Committee";
     const old = rw && l.h !== rw.h;
     const skipTip = l.skipWhy === "d" ? `Taken out of committee: the ${HOUSE[l.h]} committee didn't report it` : l.skipWhy ? `No committee: the ${HOUSE[l.h]} passed it without one` : `Discharged from committee by petition: the ${HOUSE[l.h]} ${comm} didn't vote on it`;
-    const commTip = old ? oldTip : l.comm === "now" ? `In the ${HOUSE[l.h]} ${comm}` : l.comm === "done" ? `Through committee in the ${HOUSE[l.h]}` : l.comm === "skip" ? skipTip : "";
+    // (A stopped step says what stopped it: no mark without an explanation, 2026-12-06.)
+    const named = l.refTo ? `the ${HOUSE[l.h]} ${commWord(l.refTo)}` : l.v?.committee ? `the ${HOUSE[l.h]} ${comm}` : "";
+    const commStop = l.why === "against" ? `The ${HOUSE[l.h]} committee recommended against it`
+      : named ? `Referred to ${named}; no vote` : `Never voted on in a ${HOUSE[l.h]} committee`;
+    const commTip = old ? oldTip : l.comm === "stop" ? commStop : l.comm === "now" ? (l.why === "against" ? commStop : `In the ${HOUSE[l.h]} ${comm}`) : l.comm === "done" ? `Through committee in the ${HOUSE[l.h]}` : l.comm === "skip" ? skipTip : "";
     const never = l.heldVoted ? "no floor vote since" : "never got a floor vote";
     const heldTip = l.held === "rules" ? (l.floor === "stop" ? `Held in the Rules Committee; ${never}.` : "In the Rules Committee, which decides whether it gets a floor vote")
       : l.held ? (l.floor === "stop" ? `Approved by committee; ${never}.` : `Waiting for a vote of the full ${HOUSE[l.h]}`) : "";
-    const floorTip = old ? oldTip : heldTip || (l.floor === "done" && l.date ? `Passed the ${HOUSE[l.h]} ${fmtDate(l.date.split(";")[0])}${rw ? ", with its new text" : ""}` : l.floor === "now" ? `Waiting for a vote of the full ${HOUSE[l.h]}` : "");
+    // (Stopped at the floor: voted down there, or never voted on.)
+    const down = l.floor === "stop" && (b.votes || []).filter((x) => x.kind === "F" && x.house === l.h && (x.result === "F" || (x.result !== "P" && x.yes <= x.no))).pop();
+    const floorStop = down ? `Voted down in the ${HOUSE[l.h]} ${fmtDate(down.date)}, ${down.yes}–${down.no}` : `Never voted on in the ${HOUSE[l.h]}`;
+    const floorTip = old ? oldTip : heldTip || (l.floor === "done" && l.date ? `Passed the ${HOUSE[l.h]} ${fmtDate(l.date.split(";")[0])}${rw ? ", with its new text" : ""}` : l.floor === "now" ? `Waiting for a vote of the full ${HOUSE[l.h]}` : l.floor === "stop" ? floorStop : "");
     const cap = rw ? `<small>${old ? "earlier text" : "new text"}</small>` : "";
     out.push(`<span class="rh${cap ? " cap" : ""}" style="grid-area:${row}/1"${old ? ` title="${esc(oldTip)}"` : ""}>${esc(UNI ? HOUSE[l.h] : short(l.h))}${cap}</span>`,
       pill(l.comm, "Committee", commTip, `${row}/2`, old && l.comm === "done" ? " old" : ""), `<span class="rl${l.comm === "done" || l.comm === "skip" ? " on" : ""}${old ? " old" : ""}" style="grid-area:${row}/3"></span>`,
@@ -6054,6 +6067,8 @@ function nextHead(b, now) {
     return now.conf ? "Next: a conference committee writes one version" : `Next: the ${HOUSE[now.h]} votes on the ${HOUSE[now.h === "S" ? LOW : "S"]}'s ${rewriteNew(b, now.h) ? "new text" : "changes"}${sure ? ` · ${fmtMeet(fl.when)}` : ""}`;
   }
   if (now.step === "gov") return b.stage === 4 ? `Next: ${EXEC.the} decides${b.due ? ` · ${TERM(`by about ${fmtDate(b.due)}`, dueTip(b.due))}` : ""}` : "";
+  // (Held at that house's desk, not referred yet: the road shows nothing there, b.secondReport's "n"/"c", 2026-12-06.)
+  if (now.desk) return now.step === "floor" ? `Next: the ${HOUSE[now.h]} takes it up` : `Next: the ${HOUSE[now.h]} sends it to a committee`;
   if (now.step === "floor") {
     const fl = nextFloor(b), sure = fl && floorSure(fl) && floorCode(fl) === now.h;
     return `Next: a vote of the full ${HOUSE[now.h]}${sure ? ` · ${fmtMeet(fl.when)}` : ""}`;
