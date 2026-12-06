@@ -1195,6 +1195,9 @@ def main():
             read_committees(state)
         save(state, STATE)
         read_rollcalls(have, state)
+        if not ONLY:  # the roll calls from the House and Senate Journals (states/sc/journals.py, 2026-12-06)
+            from states.sc import journals
+            journals.run(have, sys.modules[__name__])
         if not ONLY:
             try:
                 veto_letters(have, state)
