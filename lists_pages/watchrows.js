@@ -119,7 +119,7 @@ const WatchRows = (() => {
   // isNew(x), newText(x), noteOf(x), remove (a Remove button on bills from sessions no longer on the site), buttons(x) (the
   // star and the list button), card(x) (an open bill's card, drawn by the page itself; else the box is filled by someone
   // else: embed.js's Opener), onRow(id, x), why(x) (why the bill is in the list, a quiet line under the row: Your bills'
-  // followed issues, "On Earthquakes", linked to the issue page; HTML, escaped by the caller)}.
+  // followed issues, the passage that put it on the issue where its title doesn't say; HTML, escaped by the caller)}.
   function rowHtml(x, opt) {
     const id = idOf(opt, x), name = opt.stName || ((s) => s.toUpperCase());
     const st = opt.byState || opt.oneState ? "" : `<span class="wr-st" title="${h(name(x.st))}">${x.st === "us" ? "US" : x.st.toUpperCase()}</span>`;
@@ -169,7 +169,7 @@ const WatchRows = (() => {
       due ? `<span class="wr-dl">${h(due).replace(/\b([A-Z][a-z]{2}) (\d)/g, "$1 $2")}</span>` : x.out && (opt.byState || opt.groupBy === "side") ? '<span class="wr-dl">Out of time this session</span>' : ""].filter(Boolean).join("");
     const where = `<span class="wr-where bstat">${x.found ? BillFacts.pips(x.stage, uni, over.trim(), x.label, x.st) + `<span class="stg s${x.stage}${over}">${h(x.label)}</span>` : ""}`
       + `${when ? `<span class="stw">${when}</span>` : ""}</span>`;
-    // (Outside the row's button, as "Back in", so its link is a link of its own.)
+    // (Outside the row's button, as "Back in".)
     const why = opt.why ? opt.why(x) : "", whyLine = why ? `<p class="wr-why">${why}</p>` : "";
     const back = x.later && x.later[0] > x.session ? `<p class="wr-again">Back in ${h(x.later[2])} as <a href="${h(x.later[3])}#${h(x.later[1])}">${h(numText(x.st, x.later[1]))}</a>${x.laterStar || ""}</p>` : "";
     // A bill the session's data doesn't have: said plainly, with the legislature's own page for the number when it has
