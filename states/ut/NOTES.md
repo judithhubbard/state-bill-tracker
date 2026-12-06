@@ -140,6 +140,13 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   leaders (the site has no contacts for Executive Appropriations: Sen. Jerry Stevenson and Rep. Val Peterson chair it).
 
 **Hearing video (2026-12-03; notes/hearing-video-survey.md):** the API's agendaList[].markerID (committee, from the meeting's start) and floorDebateList[].markerID (floor, at the bill), the links le.utah.gov's bill page builds; rooms from mtgPlace.
+**Fixed 2026-12-06:** floorDebateList's sessionDate is month first in some bills' files and day first in others of the
+same year (2025: "2/27/2025" and "27/2/2025", both day 37; 2026: month first only; 2024's files have no floor list).
+Read month first, 819 of 2025's 2,171 floor-video lines (day over 12) became days like 2025-27-02, shown as "Mar 2, 2027"
+(HB 513, HB 478), and 844 more (day 12 or under) landed on a wrong past day ("Jul 3, 2025" for Mar 7): 1,663 lines in
+585 bills. `floor_days()` in convert.py dates each by its dayOfSession (each number's date from the entries only one
+reading fits, else the reading nearest the nearest numbered day's date): 2,163 of the 2,171 now fall on a day with one of
+the bill's actions (507 before); 2026 unchanged (2,205 of 2,208).
 - **Fiscal notes (2026-12-03, a mock behind ?fiscal=b):** states/ut/fiscal.py links each bill's newest fiscal note
   (billDocs "PubFN" on pf.utleg.gov) and reads its first table (General, Income Tax and Uniform School Funds) on GitHub
   (fetch.py, 5 minutes a year, 2 s apart; data/ut/<year>/fiscalnotes.json). A cost of $20,000 or more gives the money

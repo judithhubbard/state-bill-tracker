@@ -545,6 +545,51 @@ def agendas(session):
     return {k: sorted(v, key=lambda x: x[1]) for k, v in out.items() if v}
 
 
+def floor_days(bills):
+    """A reader of a floor debate's day (floorDebateList[]'s sessionDate and dayOfSession) -> "YYYY-MM-DD" or None.
+    The API writes sessionDate month first in some bills' files and day first in others, in the same session (2025:
+    "2/27/2025" and "27/2/2025" for the same day 37; 2026: month first only). Read month first, "27/2/2025" became
+    2025-27-02, which the page showed as Mar 2, 2027, and "7/3/2025" became Jul 3 (docs/data-traps.md, 2026-12-06). A
+    floor day's number (dayOfSession) names one date, so each number's date is taken from the entries only one reading
+    fits (a day over 12, or the same both ways); an entry either reading fits takes its number's date, else the reading
+    that fits the nearest numbered day's date (2026's day 15, "2/3/2026" in every file: day 14 was 2/2)."""
+    import collections, datetime as _dt
+    def readings(s):
+        m = re.match(r"(\d{1,2})/(\d{1,2})/(\d{4})$", s or "")
+        out = set()
+        for mo, dd in ((m.group(1), m.group(2)), (m.group(2), m.group(1))) if m else ():
+            try:
+                out.add(_dt.date(int(m.group(3)), int(mo), int(dd)).isoformat())
+            except ValueError:
+                pass
+        return out
+    seen = collections.defaultdict(collections.Counter)
+    for b in bills:
+        for a in b.get("floorDebateList") or []:
+            r = readings(a.get("sessionDate"))
+            if len(r) == 1:
+                seen[str(a.get("dayOfSession") or "")][r.pop()] += 1
+    known = {int(n): c.most_common(1)[0][0] for n, c in seen.items() if n.isdigit()}
+
+    def day(a):
+        r = readings(a.get("sessionDate"))
+        n = str(a.get("dayOfSession") or "")
+        k = known.get(int(n)) if n.isdigit() else None
+        if k in r:
+            return k
+        if len(r) == 1:
+            return r.pop()
+        if not n.isdigit() or not r or not known:
+            return None
+        # (Its nearest numbered day with a date, and the reading nearest that date plus the days between: the days are
+        # counted on the calendar, but for a holiday or two, and the two readings are a month or more apart.)
+        x = min(known, key=lambda x: abs(x - int(n)))
+        at = _dt.date.fromisoformat(known[x]) + _dt.timedelta(days=int(n) - x)
+        off = sorted((abs((_dt.date.fromisoformat(d) - at).days), d) for d in r)
+        return off[0][1] if off[0][0] <= 7 and (len(off) == 1 or off[1][0] > 14) else None
+    return day
+
+
 def videos(session):
     """Recordings of the bill's past committee meetings and floor debates, from the markers the API keeps with each bill
     (agendaList[].markerID, floorDebateList[].markerID: the links le.utah.gov's own bill page builds, js/rexBill.js):
@@ -553,11 +598,14 @@ def videos(session):
     starts at the meeting's start, a floor debate's at the bill. (2026: 1,414 of 1,545 agenda items have a marker.)"""
     today = datetime.now(ZoneInfo(P.TIMEZONE)).date().isoformat()
     out = {}
+    files = []
     for f in glob.glob(os.path.join(folder(session), "bills", "*.json")):
         try:
-            b = json.load(open(f))
+            files.append((f, json.load(open(f))))
         except (OSError, ValueError):
             continue
+    floor_day = floor_days(b for _, b in files)
+    for f, b in files:
         num = b.get("billNumber") or os.path.basename(f)[:-5]
         m = re.match(r"([A-Z]+)0*(\d+)", num)
         # (Bills and constitutional amendments only, as load_session() keeps.)
@@ -571,10 +619,9 @@ def videos(session):
                 name = name if re.match(r"(House|Senate) ", name) else f"Joint {name}"
                 got.append([t.group(0), name, f"https://www.utleg.gov/event-streaming/committee/timeline/{a['markerID']}"])
         for a in b.get("floorDebateList") or []:
-            d = re.match(r"(\d{1,2})/(\d{1,2})/(\d{4})$", a.get("sessionDate") or "")
             h = {"H": "House", "S": "Senate"}.get(a.get("house"))
-            if d and h and str(a.get("markerID") or "").isdigit():
-                day = f"{d.group(3)}-{int(d.group(1)):02d}-{int(d.group(2)):02d}"
+            day = floor_day(a)
+            if day and h and str(a.get("markerID") or "").isdigit():
                 if day < today:
                     got.append([day, f"{h} floor", f"https://www.utleg.gov/event-streaming/floor/marker/{a['markerID']}"])
         key = f"{m.group(1)}{int(m.group(2))}"
