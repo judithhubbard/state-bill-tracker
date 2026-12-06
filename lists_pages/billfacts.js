@@ -277,7 +277,7 @@ const BillFacts = (() => {
     function latestNews(b, routine = S.routine || ROUTINE) {
       const all = acts(b), day = newsDay(all, routine);
       if (!day) return "";
-      const top = all.filter(([d, t]) => d === day && !routine.test(t)).sort((x, y) => newsWeight(b, x) - newsWeight(b, y))[0];
+      const top = all.filter(([d, t]) => d === day && !routine.test(t) && !AUTHORS.test(t)).sort((x, y) => newsWeight(b, x) - newsWeight(b, y))[0];
       return top ? newsWhat(top[1], top[0], b) : "";
     }
     // A bill's latest real step, [day, the action] (2026-11-28, the clutter audit: the list's "Latest step" sort put
@@ -361,13 +361,30 @@ const BillFacts = (() => {
   // "New since you last looked": an action after the day last seen that isn't paperwork (a new print number, the "sent
   // to the other house" that comes with a pass; the state's own list, S.routine, else New York's).
   const ROUTINE = /^(PRINT NUMBER|INTRODUCED|DELIVERED TO (SENATE|ASSEMBLY)|RETURNED TO (SENATE|ASSEMBLY)|\d+(ST|ND) REPORT CAL|\d+RD READING CAL)/;
-  // Changes of sponsors (tracker.html's AUTHORSHIP), and amendments' paperwork and new prints, in the legislature's words
-  // or in plain ones: not a step in a bill's progress (realStep()).
-  const AUTHORS = /^(?:co-?)?authored by|^(?:co-?)?sponsored by|(?:co-?author|co-?sponsor|sponsor)s?\b.{0,40}\b(?:added|removed|withdrawn)|added as (?:a )?(?:co-?)?(?:author|sponsor)|^remove(?:d)? as (?:co-?|principal )?author|principal (?:house|senate) author/i;
+  // Changes of sponsors, in the legislature's words or in plain ones (tracker.html's AUTHORSHIP is this): not a step in a
+  // bill's progress (realStep()), not news (newsDay(), latestNews(): "New", and the latest action the status rows carry),
+  // so never a bill's latest action anywhere (2026-12-06: Congress's HR 1849 of 2025 showed "ASSUMING FIRST SPONSORSHIP -
+  // Mr. Murphy asked unanimous consent ..." on Your bills; Illinois's "Sponsor Removed Sen. ...", Michigan's "SENATE
+  // CO-SPONSOR(S) NAMED: ..." and "Rep. ... removed as cosponsor", Oklahoma's "Remove Senator ... as principal Senate
+  // author and substitute with ...", Tennessee's "Sponsor change.", Vermont's "Request to withdraw as cosponsor" were
+  // bills' latest news). The bill withdrawn by its sponsor, a hearing canceled or a bill deferred at the author's request,
+  // "Amended by the sponsor" are news and don't match. test/wording_check.js (7b) FAILs on a row or news line that does.
+  const AUTHORS = new RegExp([
+    "^(?:co-?)?authored by", "^(?:co-?)?sponsored by", "(?:co-?author|co-?sponsor|sponsor)s?\\b.{0,40}\\b(?:added|removed|withdrawn|named)",
+    "added as (?:a )?(?:co-?)?(?:author|sponsor)", "^(?:added|removed?) (?:as )?(?:a )?(?:(?:chief|alternate|principal|prime|house|senate) )*(?:co-?)?(?:author|sponsor)",
+    "\\bremoved? as (?:a |the )?(?:(?:chief|principal|prime|house|senate) )*(?:co-?)?(?:author|sponsor)",
+    "^remove\\b.{0,60}\\bas (?:co-?|principal )?(?:(?:house|senate) )?author", "principal (?:house|senate) author",
+    "\\b(?:(?:chief|prime|first) )?(?:co-?)?(?:author|sponsor)(?:s|\\(s\\))? change", "assuming first sponsorship",
+    // (Only a line that is the remarks alone: Congress appends "(Sponsor introductory remarks on measure: CR S1234)" to
+    // the referral or passage it was made at, a step.)
+    "^\\W*\\d*sponsor introductory remarks",
+    "\\bwithdrawn? as (?:a )?(?:co-?)?(?:author|sponsor)", "\\bname as co-?sponsor", "^(?:co-?)?(?:author|sponsor) authorized",
+  ].join("|"), "i");
   const PAPER = /^(?:amend(?:ed)?\b(?! (?:and )?(?:passed|adopted by|enacted|signed))|amend \(t\)|new version printed|print(?:ed)? number|(?:house|senate|floor|committee)? ?amendments? (?:no\.? ?)?[\w-]*\s*(?:filed|offered|printed|introduced|tabled|withdrawn|placed on|adopted)\b|fiscal (?:note|impact|statement)|sponsor(?:'s)? (?:statement|substitute|memo)\b)/i;
   // (A line that also reports, passes or decides is a step: "Amended, do pass as amended".)
   const paper = (t) => PAPER.test(t || "") && !/\b(?:pass(?:ed)?|do pass|report(?:ed|s)?|recommend(?:ed|s)?|approved|signed|enacted|vetoed)\b/i.test(t);
-  const newsDay = (actions, routine = ROUTINE) => (actions || []).reduce((m, [d, t]) => (d > m && !routine.test(t) ? d : m), "");
+  // (Nor a change of sponsors, AUTHORS: the day beside a latest-action line is the day of the news it names.)
+  const newsDay = (actions, routine = ROUTINE) => (actions || []).reduce((m, [d, t]) => (d > m && !routine.test(t) && !AUTHORS.test(t) ? d : m), "");
   const isNew = (seen, day) => !!day && day > (seen || "");
   // A state's profile run in its own scope, with the page helpers it uses (its STATE reads DATA.session for the session).
   // F: the session's facts ({c: current, u: upcoming}).
@@ -414,6 +431,6 @@ const BillFacts = (() => {
     const s = String(n || "").replace(/^([A-Z]+)(\d)/, "$1 $2");
     return st === "me" ? s.replace(/^[HS]LD /, "LD ") : st === "vt" ? s.replace(/^SPR /, "PR ") : s;
   };
-  return { make, words, nextStep, newsDay, isNew, ROUTINE, WEIGHT, weightOf, hash, runProfile, commPlain, commThe, pips, pipTip, oneHouse, numText };
+  return { make, words, nextStep, newsDay, isNew, ROUTINE, AUTHORS, WEIGHT, weightOf, hash, runProfile, commPlain, commThe, pips, pipTip, oneHouse, numText };
 })();
 if (typeof module !== "undefined") module.exports = BillFacts;

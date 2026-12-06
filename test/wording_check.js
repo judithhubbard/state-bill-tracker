@@ -251,15 +251,25 @@ const selfNamed = bills.filter((b) => {
 }).map((b) => b.n.join("/"));
 say(selfNamed, bills.length, 0, "records whose history says they were replaced by their own bill (\"Replaced by the other house's version, <its own number>\")");
 const PROCEDURAL = /^(?:ASSUMING FIRST SPONSOR|[A-Z][A-Z ]{4,} - .*\basked unanimous consent\b|Motion to reconsider laid on the table|Sponsor introductory remarks)/;
-const procStep = [], longNews = [];
+// (2026-12-06) A change of sponsors in any state's words, found by its words rather than billfacts.js's AUTHORS list (so
+// a new state's or a new year's wording is caught too): a sponsor or author word with an added, removed, named, changed,
+// withdrawn or substituted word ("Sponsor Removed Sen. ...", "SENATE CO-SPONSOR(S) NAMED: ...", "Remove Representative ...
+// as principal House author and substitute with ...", "Request to withdraw as cosponsor"), but not the bill itself
+// withdrawn, deferred or amended at its sponsor's request ("Withdrawn by the sponsor", "Amended by the sponsor").
+const SPONSOR_WORD = /(?:co-?)?(?:sponsor|author)(?:s|\(s\)|ship)?\b/i, SPONSOR_VERB = /\b(?:add|remov|name|chang|withdr|substitut|assum|authoriz|revis)\w*/i;
+const BILL_NEWS = /^withdrawn\b|\bwithdrawn (?:by|at)\b|at the [\w' ]*request|request of|amended by the sponsor|author's amendments|by (?:its|the) (?:prime )?(?:sponsor|author)|returned to its author|tabled by sponsor/i;
+const sponsorship = (t) => !!t && SPONSOR_WORD.test(t) && SPONSOR_VERB.test(t) && !BILL_NEWS.test(t);
+const procStep = [], longNews = [], sponsorNews = [];
 for (const b of bills) {
   let step = null, news = "";
   try { step = BF.realStep(b)[1]; } catch (e) {}
   try { news = BF.latestNews(b); } catch (e) {}
   if (PROCEDURAL.test(step || "") || PROCEDURAL.test(news || "")) procStep.push(b.n[0]);
+  if (sponsorship(step) || sponsorship(news)) sponsorNews.push(`${b.n[0]} ("${String(sponsorship(news) ? news : step).slice(0, 50)}")`);
   if ((news || "").length > 81) longNews.push(`${b.n[0]} (${news.length})`);
 }
 say(procStep, bills.length, 0, "rows whose latest step is a procedural note (a sponsorship request, a motion laid on the table: add it to the profile's routine)");
+say(sponsorNews, bills.length, 0, "rows or status lines whose latest action is a change of sponsors (add its wording to billfacts.js's AUTHORS)");
 say(longNews, bills.length, 0, "rows whose latest news is longer than a row's line");
 // 8. A bill the Senate voted not to take up (a motion to proceed rejected, nothing after it on the floor) shown as still
 // waiting for a floor vote (2026-12-05, the owner: Congress's S.J.Res. 204 of the 119th, "Awaiting a floor vote" with

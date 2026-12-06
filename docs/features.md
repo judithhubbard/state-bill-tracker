@@ -149,7 +149,12 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   itself), no sync between devices. Kept in localStorage `abt:issuefollows` ({id: {name, st, since, seen, known, laws}};
   not abt:follows, the followed shared lists). Data: /issues/<id>/recent.json (issues_site.py's `write_recent()`: {st:
   [[session, number, introduced, became law]]}, each state's current and next sessions; Firearms about 27 KB, 5 KB gzipped
-  with 20 states), never bills.json. Later the same follows drive phone notifications.
+  with 20 states), never bills.json. Later the same follows drive phone notifications. Each row of a followed issue's
+  list says why it's there, under the row in the status line's quiet grey: "On Earthquakes", the issue's short name
+  (issues_site.py's SHORT, kept in the follow as `short` from the issue page's #ifollow data-short; older follows get it
+  the next time the issue page opens, until then the name without its parenthesis), linked to the issue page at the
+  bill's state (watchrows.js's `why`, a <p class="wr-why"> outside the row's button, as "Back in ..."; 2026-12-06). Only
+  there: the person's own lists hold bills they chose.
   Each one's scope, the checks, the owner's answers
   and open questions are in notes/issues-check.md. `issues.py` holds each issue's rules (patterns that must appear within
   400 characters of each other, exclusions, filters such as AI's "Chatbots"); a match in the title or summary counts, one

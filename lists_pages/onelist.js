@@ -60,7 +60,8 @@ const OneList = (() => {
     const { full, title, stage, last, action, comm, kind, deliv, meets, flags, later, label, news, other, into } = rowOf(r);
     const page = `/${b.st}/${s.page && s.page !== "./" ? s.page : ""}`, up = !!(ix?.f?.u ?? +b.session > THIS_YEAR);
     // (The status words and the day of the latest news, as the state's page has them: the build wrote them.)
-    Object.assign(x, { found: true, full, other, title: cut(title), stage, last, action, page, href: `${page}#${full}`, label, news });
+    // (stepDay: the day of the news the row names, action, not a later line of paperwork or a change of sponsors.)
+    Object.assign(x, { found: true, full, other, title: cut(title), stage, last, action, stepDay: news || last, page, href: `${page}#${full}`, label, news });
     // (Its meetings still to come and its state's time zone, for the calendar file: yourbills.html's calLine().)
     Object.assign(x, { meets, tz: ix?.f?.z || "", current: !!ix?.f?.c });
     if (later) {

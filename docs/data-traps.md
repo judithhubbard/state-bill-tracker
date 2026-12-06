@@ -586,3 +586,22 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   states/az/fetch_service.py's `reduce()` keeps the newest row (highest ID) of each bill, committee, referral and action
   time and drops one whose newest row is a deletion; data_check fails when a built record holds a roll call from a
   replaced or deleted row, or two floor roll calls of the same minute and votes.
+- **A change of sponsors as a bill's latest action, dated by the last line (2026-12-06).** The status rows (Your bills,
+  the front page's Your bills, /list/), the issue pages and the bill pages took a bill's news from the state's `routine`
+  alone, and its day from the last action whatever it was. So a change of sponsors was the news ("Sponsor Removed Sen.
+  ..." on Illinois's HB3428 of 2025, a law since August 2025, dated 2026-02-18; Michigan's "SENATE CO-SPONSOR(S) NAMED:
+  ..." and "Rep. ... removed as cosponsor"; Oklahoma's "Remove Representative ... as principal House author and
+  substitute with ..."; Vermont's "Request to withdraw as cosponsor"), and a row named one step with another line's day
+  (Congress's HR 1849 of 2025: "Referred to the Ways and Means Committee · Feb 4, 2026", the day a new first sponsor was
+  named; the referral was March 5, 2025). billfacts.js's `AUTHORS` (the one list; tracker.html's AUTHORSHIP is it) now
+  has every state's sponsorship wording found in the published data (IL's "Added Co-Sponsor"/"Chief Sponsor Changed to",
+  MI's, OK's, TN's "Sponsor change.", TX's "Co-author authorized", WI's "withdrawn as a coauthor", Congress's ASSUMING
+  FIRST SPONSORSHIP and a line that is only "Sponsor introductory remarks", not a referral carrying them), and
+  `newsDay()` and `latestNews()` skip it as realStep() did. The day each view shows is the news's (the status row's
+  13th column; issue rows' day from bill_labels()), as the state's Bills list already did: 41,809 bills of 454,767 in
+  the published 2023-26 data changed day, 41,798 of them to the day their state's Bills list row showed. Not skipped:
+  the bill withdrawn, deferred or a hearing canceled at its sponsor's request, "Amended by the sponsor". Louisiana's
+  `routine` read "The House vote" as a prefix and hid "The House voted it down, 68-30" (77 bills): it is "vote:" now.
+  test/wording_check.js (via data_check) FAILs when a row's step or a status line is a change of sponsors, found by its
+  words (a sponsor or author word with added, removed, named, changed, withdrawn, substituted ...), not by AUTHORS, so
+  new wording is caught.

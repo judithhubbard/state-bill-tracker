@@ -1071,7 +1071,11 @@ async function drawIssueBills(id, li) {
   // (at: where in a long "What it does" in parts the bill matched the issue, from recent.json: its card puts that part first.)
   const ats = new Map(part.map((b) => [crossKey(b.st, b.session, b.num), b.at]));
   const flat = (xs) => xs.map((x, i) => ({ ...x, group: "flat", out: x.out || x.group === "done", date: String(i).padStart(5, "0"), at: ats.get(crossKey(x.st, x.session, x.num)) || "" }));
-  const opt = { tab: `i${id}`, oneState: !!IssueFollow.read()[id]?.st, isNew: s.isNew, mine: true, issue: { id, name: IssueFollow.read()[id]?.name || "" } };
+  // (Why each bill is here, under its row: "On Earthquakes", the issue's short name, linked to the issue page at the
+  // bill's state (2026-12-06). Only these lists: the person's own lists hold the bills they chose.)
+  const fo = IssueFollow.read()[id] || {}, short = fo.short || String(fo.name || id).replace(/\s*\(.*\)\s*$/, "");
+  const why = (x) => `On <a href="/issues/${esc(id)}/#${esc(x.st)}">${esc(short.charAt(0).toUpperCase() + short.slice(1))}</a>`;
+  const opt = { tab: `i${id}`, oneState: !!fo.st, isNew: s.isNew, mine: true, issue: { id, name: fo.name || "" }, why };
   if (byState) {
     box.innerHTML = sts.map((st) => {
       const left = each(st).length - (s.each[st] || FI_EACH);

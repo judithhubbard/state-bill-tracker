@@ -1656,7 +1656,7 @@ def issue_page(issue, states, year, years, default, upcoming, congress=None, thi
              f'href="{e(site_meta.root())}issues/{iid}/feed.xml">\n')
     body = HEAD.format(title=e(f"{page_title} · State Bill Tracker"), desc=e(page_desc), meta=meta, css=css() + FOLLOW_CSS) + f"""
 <p class="crumbs"><a href="{up}">State Bill Tracker</a> / <a href="../">Issues</a></p>
-<div class="titlerow"><h1>{e(issue['name'])}</h1><div id="ifollow" data-issue="{iid}" data-name="{e(issue['name'])}"></div></div>
+<div class="titlerow"><h1>{e(issue['name'])}</h1><div id="ifollow" data-issue="{iid}" data-name="{e(issue['name'])}" data-short="{e(SHORT.get(iid, issue['name']))}"></div></div>
 <div class="ihead"><p class="lede">{e(DESC.get(iid, ""))} <span class="facts">{e(facts)}</span>{related_line(iid)}</p><div class="ihr" id="ihr"></div></div>
 <div id="idata" hidden data-light="{LIGHT_MODE.get(iid, "")}" data-year="{year}" data-names="{e(json.dumps({**names, **({"us": "Congress"} if congress else {})}, separators=(",", ":")))}" data-spans="{e(json.dumps(current_spans(states, congress), separators=(",", ":"), ensure_ascii=False))}"></div>
 {ydata}

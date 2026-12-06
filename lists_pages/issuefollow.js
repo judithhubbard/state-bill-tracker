@@ -5,8 +5,9 @@
 // build_site.sh puts this file in Your bills; issues_site.py in each issue page (with lists_pages/issuefollow.css).
 // Kept in this browser, like the watchlist, under abt:issuefollows (abt:follows is the shared lists followed from /list/,
 // keyed by slug: a different thing):
-//   {<issue id>: {name, st ("" for every state, else a state's code or "us"), since (day followed), seen (day last
-//                 looked), known: [keys "st:session:num" on the issue then], laws: [those of them that were law]}}
+//   {<issue id>: {name, short (its short name, "Earthquakes", for Your bills' "On Earthquakes": issues_site.py's
+//                 SHORT; not in follows made before 2026-12-06 until the issue page is next opened), st ("" for every
+//                 state, else a state's code or "us"), since (day followed), seen (day last looked), known: [keys "st:session:num" on the issue then], laws: [those of them that were law]}}
 // "New" is newly on the issue: a key not in `known` (a bill introduced since, a bill amended into the issue, or one a
 // state's late download brought in), not a date, so nothing is missed when a download runs late.
 // Data: /issues/<id>/recent.json (issues_site.py's write_recent()): {st: [[session, number, introduced, became law, last
@@ -47,9 +48,9 @@ const IssueFollow = (() => {
     write(o);
   }
   // Follows it, or moves it to another place: what's there now is known.
-  async function follow(id, name, st) {
+  async function follow(id, name, st, short) {
     const o = read(), had = o[id];
-    o[id] = { name, st: st || "", since: had?.since || day(), seen: day(), known: null, laws: [] };
+    o[id] = { name, ...(short || had?.short ? { short: short || had.short } : {}), st: st || "", since: had?.since || day(), seen: day(), known: null, laws: [] };
     write(o);
     await see(id);
   }
@@ -61,7 +62,9 @@ const IssueFollow = (() => {
 (() => {
   const box = document.getElementById("ifollow");
   if (!box) return;
-  const id = box.dataset.issue, name = box.dataset.name;
+  const id = box.dataset.issue, name = box.dataset.name, short = box.dataset.short || "";
+  // (A follow made before the short name was kept gets it now.)
+  { const o = IssueFollow.read(); if (o[id] && short && o[id].short !== short) { o[id] = { ...o[id], short }; try { localStorage.setItem(IssueFollow.KEY, JSON.stringify(o)); } catch (e) {} } }
   const count = (what) => { try { countUse(what); } catch (e) {} };
   // The places on the issue's map (the tiles of states on the site), Congress when the issue has its bills.
   const places = [...document.querySelectorAll(".tiles a[data-st]")].map((a) => [a.dataset.st, a.dataset.name]).sort((a, b) => a[1].localeCompare(b[1]));
@@ -82,13 +85,13 @@ const IssueFollow = (() => {
     const b = e.target.closest("button.fb");
     if (!b) return;
     if (IssueFollow.read()[id]) { IssueFollow.unfollow(id); count("issue/unfollowed"); }
-    else { await IssueFollow.follow(id, name, box.querySelector("select").value); count(`issue/followed/${box.querySelector("select").value ? "one place" : "every state"}`); }
+    else { await IssueFollow.follow(id, name, box.querySelector("select").value, short); count(`issue/followed/${box.querySelector("select").value ? "one place" : "every state"}`); }
     draw();
     if (e.detail === 0) box.querySelector("button.fb").focus();   // (from the keyboard: the button is drawn anew)
   });
   box.addEventListener("change", async (e) => {
     if (!e.target.matches("select")) return;
-    if (IssueFollow.read()[id]) await IssueFollow.follow(id, name, e.target.value);   // (a new place: what's there now is known)
+    if (IssueFollow.read()[id]) await IssueFollow.follow(id, name, e.target.value, short);   // (a new place: what's there now is known)
   });
   // Picking a state on the map changes where it would be followed (not a follow already made).
   document.querySelector(".tiles")?.addEventListener("click", () => setTimeout(() => { if (!IssueFollow.read()[id]) draw(); }, 0));
