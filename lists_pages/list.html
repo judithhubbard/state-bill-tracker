@@ -179,12 +179,19 @@ const STEP_GROUPS = [["desk", ["desk"], deskName], ["both", ["both"], () => "Pas
 function byStates(xs) {
   const by = new Map();
   for (const x of xs) (by.get(x.st) || by.set(x.st, []).get(x.st)).push(x);
-  return [...by.keys()].sort((a, b) => (a === "us" ? -1 : b === "us" ? 1 : stName(a).localeCompare(stName(b)))).map((st) => ({ name: stName(st), xs: by.get(st).sort(progress) }));
+  return [...by.keys()].sort((a, b) => (a === "us" ? -1 : b === "us" ? 1 : stName(a).localeCompare(stName(b)))).map((st) => parted({ name: stName(st), xs: by.get(st).sort(progress) }));
 }
-// The list's bills in the chosen way's groups: [{name, xs, subs?}]. State on a list with sections keeps the sections, with
-// each section's bills under a small heading for each state (subs).
+// Small labels inside a group whose bills are of two kinds or more, in the order's three kinds (2026-12-06, the owner):
+// "Still moving · 3", "Became law · 2", "Didn't pass · 1" (died, ran out of time, vetoed or voted down: one honest name).
+const KINDS = [["Still moving", ["desk", "both", "one", "comm"]], ["Became law", ["law"]], ["Didn't pass", ["died", "vetoed"]]];
+function parted(g) {
+  const parts = KINDS.map(([label, steps]) => ({ label, xs: g.xs.filter((x) => steps.includes(stepOf(x))) })).filter((p) => p.xs.length);
+  return parts.length > 1 ? { ...g, parts } : g;
+}
+// The list's bills in the chosen way's groups: [{name, xs, subs?, parts?}]. State on a list with sections keeps the
+// sections, with each section's bills under a small heading for each state (subs). (Not on a list in its author's order.)
 function groupsOf(rows, way) {
-  if (way === "sections") return sectionsOf(LIST, rows).map((s) => ({ name: s.title, xs: byProgress(s.xs) }));
+  if (way === "sections") return sectionsOf(LIST, rows).map((s) => (LIST.order === "author" ? { name: s.title, xs: s.xs } : parted({ name: s.title, xs: byProgress(s.xs) })));
   if (way === "state") return hasSections() ? sectionsOf(LIST, rows).map((s) => ({ name: s.title, xs: s.xs, subs: byStates(s.xs) })) : byStates(rows);
   return STEP_GROUPS.map(([k, steps, name]) => {
     const xs = rows.filter((x) => steps.includes(stepOf(x))).sort(progress);

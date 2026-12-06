@@ -232,9 +232,11 @@ const WatchRows = (() => {
     // heading).
     if (opt.groups) {
       // (A group's subs, [{name, xs}]: small headings inside it, a list's states inside one of its sections.)
+      // (And parts, [{label, xs}]: small grey labels inside a group or sub, "Still moving · 3", 2026-12-06.)
       const ol = (xs) => `<ol class="wr-list">${xs.map((x) => rowHtml(x, opt)).join("")}</ol>`;
+      const body = (g) => (g.parts ? g.parts.map((p) => `<p class="wr-lab">${h(p.label)} · ${p.xs.length}</p>${ol(p.xs)}`).join("") : ol(g.xs));
       html = opt.groups.filter((g) => g.xs.length).map((g) => `<section class="wr-grp wr-cus">${g.name ? `<h2 class="wr-sec">${h(g.name)} <span class="wr-n">· ${g.xs.length} bill${g.xs.length === 1 ? "" : "s"}</span></h2>` : ""}`
-        + (g.subs ? g.subs.map((s) => `<h3 class="wr-sub">${h(s.name)}</h3>${ol(s.xs)}`).join("") : ol(g.xs)) + "</section>").join("");
+        + (g.subs ? g.subs.map((s) => `<h3 class="wr-sub">${h(s.name)}</h3>${body(s)}`).join("") : body(g)) + "</section>").join("");
     } else if (opt.groupBy === "side") {
       html = SIDE_GROUPS.map(([k, name]) => {
         const xs = ordered(list.filter((x) => sideGroupOf(x) === k), opt.stName);

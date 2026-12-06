@@ -1114,6 +1114,16 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   legislationDateVersion/dateModified (last action), sponsor (Person), abstract, and sameAs: the legislature's page for
   the bill (the profile's billUrl, run by lists_pages/billurls.js with "own" in write_status(), the .p record's sixth
   item; none where the profile only has an aggregator's). Google has no rich result for Legislation, so it stays plain.
+- **"Passed the Senate · floor votes over" (2026-12-06, the owner, from the shared-list mock):** a bill that passed one
+  house, in a session still open on paper whose floor votes are over (New York's S9072A: passed the Senate Feb 10, floor
+  votes ended in June, it dies December 31) says so in its status words, everywhere they're shown (billfacts.js's
+  `factsOf()` `floorOver` and `words()`: the state page's rows and panel, the bill's page, and through the build's status
+  rows Your bills, shared lists, search and issue pages). Decided by the profile: `floorVotesEnd !== false`, the floor
+  votes over (watchrules.js's `floorVotesOver()`), the bill still alive (not died by `diesAfterFloor`), not carried over
+  or ended; the words "floor votes over" are the profile's `floorOverWord` where a state sets one. Stage 2 only: bills
+  still in committee keep their words (the break is said once, in the notice and the "Out of time" heading). On
+  2026-12-06 the live status rows had 1,084 such bills in New York 2025, 135 in Washington 2025, 82 in Virginia 2026 (fewer
+  once bills carried over are left out), 72 in Tennessee 2025 and 41 in Vermont 2025; none elsewhere.
 - **Shared lists: no side by default, sections, Sort by, the state's name (2026-12-06, the owner's complaints about the
   Earth and environment list; built as a mock on a branch, not live):** (1) **No side unless the author chose one.**
   Lists saved since then carry `sides: 1` and write "+" for support, "-" for oppose, nothing for no side (the Worker's
@@ -1137,7 +1147,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   list's `order: "author"`, set by ↑/↓, cleared by the editor's "Order by progress instead"; kept when a save doesn't send
   it). State: Congress first, then states A to Z, full names; on a list with sections it keeps the sections, with a small
   heading for each state inside each one (`subs`). How far along: Sent to the governor (or President), Passed both
-  houses, Passed one house, Not yet through either house (in committee or waiting for a floor vote), Became law, Didn't pass. Drawn by watchrows.js's `opt.groups`. (4) Every row on /list/ names its state in full above the number ("New Jersey",
+  houses, Passed one house, Not yet through either house (in committee or waiting for a floor vote), Became law, Didn't pass. Under Sections (not in the author's own order) and inside each state, a group with bills of two kinds or more has small grey labels, "Still moving · 3", "Became law · 2", "Didn't pass · 1" (died, out of time, vetoed or voted down: one honest name; `parted()`). Drawn by watchrows.js's `opt.groups` (parts: `.wr-lab`). (4) Every row on /list/ names its state in full above the number ("New Jersey",
   "Congress"; `opt.fullState`), not the grey "NJ" badge; Your bills and Watchlist tabs are unchanged.
 - **Shared lists' own addresses and previews (2026-12-05, the owner):** a list's link is /list/<slug> (common.js's
   `listPath()`/`listLink()`, tracker.html's `listUrl()`, the lists Worker's feed and admin links), not /list/#<slug>,
