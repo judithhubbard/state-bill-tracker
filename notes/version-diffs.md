@@ -288,3 +288,24 @@ lines and "Show more"; the amending clause ("RCW 49.12.390 and 2017 c 303 s 3 ar
 left out of the passages; a section added to the bill that amends existing law says "Section 1 added (amends RCW
 39.04.350)" (Texas the same: "amends section 51.014(a) of the Civil Practice and Remedies Code"); a paragraph label
 renumbered beside a number ("one thousand dollars. (5)" -> "(6)") is no longer a line.
+
+## 8. Illinois (2026-12-05)
+
+Built as Texas's (states/il/version_diff.py, version_diffs.py; states/il/NOTES.md has the detail). Section 5 and 7 guessed
+right that the Legislative Reference Bureau's synopsis of each amendment is the best top line: it stays, one per amendment
+the step took in ("From the Legislative Reference Bureau's synopsis of House Committee Amendment No. 1."), its stock opening
+("Replaces everything after the enacting clause. Reinserts the provisions of the introduced bill with the following
+changes.") left out. The texts compared: introduced, engrossed (the first house's amendments), enrolled (the second
+house's), and, before a bill passes, the last adopted amendment when it replaces the whole bill (its quoted text is the
+new bill). Amendments of instructions aren't texts, so a bill amended only that way and not yet passed has no record. Only
+the files a bill needs are read (which amendments were adopted comes from the status files), at robots.txt's 10 seconds,
+at most 40 minutes a run, on GitHub: 2025-26 is about 980 bills and 2,170 files (307 MB), about 6 hours of requests, so
+about a day of runs; 12 budget-sized bills (over 3 MB a file) aren't compared. 2023-24 isn't read (it leaves the fold in
+January). Records are about 3 KB gzipped (Illinois's bills are long): about 35 diff pieces at 80 KB. data_check.py's
+check_version_diffs() (every state built on version_common.py) LOOKs "version diffs: N bills with records, M of K amended
+bills read" and FAILs records naming no bill, steps with no day or line, days going backwards and accounts with no label.
+
+After the coordinator's review (2026-12-05): Illinois's versions are compared as the law would read with each (struck
+current law left out, underlines not kept), so a word a version changes shows once, struck or added, and its passages
+carry no [brackets]; for every state on version_common.py, an amending clause the amendment changed is left out of the
+passage (`clause_changed()`), and a law section's name cut mid-sentence (no heading) is shortened to its number.

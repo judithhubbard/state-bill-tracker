@@ -3738,6 +3738,10 @@ def compute(prev=None):
             seen = []
             for v in r["vers"]:
                 for d, c, u, *audio in named(video_of, r, v["p"]):
+                    # (Never a day that isn't one, or is still to come: Utah's 2025 floor videos, "27/2/2025" read as
+                    # 2025-27-02, showed as "Mar 2, 2027". data_check fails on them; here they're left out.)
+                    if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])", d[:10]) or d[:10] > today_here():
+                        continue
                     x = [d.replace("-", ""), c, u] + (["audio"] if audio[:1] == ["audio"] else [])
                     if x not in seen:
                         seen.append(x)
