@@ -125,3 +125,5 @@ Each committee meeting's agenda entry carries the aide's address from COMMITTEE.
   did: "r/favorably", "r/Aca", "Not rep./Aca" (not reported: A 441 of 2024's 7-2 read "Approved by"), "r w/o rec.":
   the last two carry vote[7] "H" and their words, "Held (not reported) by the ..." and "Sent on without a recommendation
   by the ...".
+- **The other bill's votes (2026-12-06).** On a record of identical bills, the votes of the bill that isn't the lead name it
+  in History (vote[9], states/twins.py's `of_bill()`): "S 2471: Approved by ...".

@@ -86,6 +86,16 @@ def left_behind(a, b):
             "last": max((x[0] for v in vers for x in v["actions"] if x[0]), default=b["first"])}
 
 
+def of_bill(v, num):
+    """A vote of the record's other bill, saying whose it is: vote[9] (build_data.py's enc_votes(); tracker.html's History
+    line "SB 534: Continued to next year by ..."). Virginia's HB 11 of 2026 showed SB 534's committee vote as its own.
+    A vote already naming a bill keeps it (a record joined twice)."""
+    v = list(v)
+    if len(v) > 9 and v[9]:
+        return v
+    return v + [""] * (9 - len(v)) + [num] if len(v) <= 9 else v[:9] + [num]
+
+
 def merge_twins(a, b):
     """One record of two: a leads (its title, stage, committee and status); b's history, votes and sponsors are kept."""
     b = left_behind(a, b)
@@ -95,7 +105,7 @@ def merge_twins(a, b):
             return ""
         return ds[0] if mode == "first" else ";".join(ds)
     seen, votes = set(), []
-    for v in sorted((a.get("votes") or []) + (b.get("votes") or []), key=lambda v: v[3] or ""):
+    for v in sorted((a.get("votes") or []) + [of_bill(v, b["nums"][0]) for v in b.get("votes") or []], key=lambda v: v[3] or ""):
         k = json.dumps(v[:6])
         if k not in seen:
             seen.add(k)

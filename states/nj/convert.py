@@ -18,6 +18,7 @@ from zoneinfo import ZoneInfo
 from stages import rank
 from . import profile as P
 from states.undated import settle
+from states import twins as TW
 
 CURRENT = P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)
 
@@ -583,7 +584,8 @@ def load_session(session):
                 "amended" if any(t.startswith("AMENDED") for _, t in acts) else "none")
         # A committee often votes on both identical bills at one meeting: keep one of each.
         all_votes, seen = [], set()
-        for v in sorted((v for p in live for v in votes.get(p, [])), key=lambda v: v[3]):
+        # (Each vote of a bill other than the lead says whose it is: vote[9], states/twins.py's of_bill().)
+        for v in sorted((v if p == live[0] else TW.of_bill(v, p) for p in live for v in votes.get(p, [])), key=lambda v: v[3]):
             key = tuple(v[:6])
             if key not in seen:
                 seen.add(key)

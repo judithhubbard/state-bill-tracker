@@ -31,6 +31,7 @@ import glob, html, json, os, re
 from datetime import date
 from collections import defaultdict
 from states.undated import settle
+from states import twins as TW
 
 # The shared step vocabulary a state's decode() returns: (house, kind, text, extra).
 #   refer (extra: comm), report (a committee approved it; extra comm), subreport (a subcommittee did), held (set aside
@@ -453,8 +454,9 @@ class Session:
         name = text(p.get("name")) or str(pid)
         return self.R.seat(self.session, pid, house, name) or f"{house}?{name}"
 
-    def votes(self, bs, steps):
-        """Roll calls tied to the record's steps, as [house, "F"/"C", committee, date, yes, no, [[seat, code]]]."""
+    def votes(self, bs, steps, lead=None):
+        """Roll calls tied to the record's steps, as [house, "F"/"C", committee, date, yes, no, [[seat, code]]]; a roll call
+        of a bill other than the record's lead (its companion) says whose it is (vote[9], states/twins.py's of_bill())."""
         R = self.R
         floor_steps = [s for s in steps if s["house"] in HOUSE and s["kind"] in ("pass", "fail", "concur", "ccr", "override") + tuple(R.vote_kinds)]
         comm_days = {(s["house"], s["date"]) for s in steps if s["house"] in HOUSE and s["kind"] in
@@ -523,7 +525,8 @@ class Session:
                 vote.append("RP" if won else "RF")
             elif won is not None and won != (vote[4] > vote[5]):
                 vote.append("P" if won else "F")
-            out.append(vote)
+            own = src.get(r.get("roll_call_id")) or ""
+            out.append(TW.of_bill(vote, own) if lead and own and own != lead else vote)
         return out
 
 
@@ -687,7 +690,7 @@ def load_session(R, session):
                 dates(lambda s: s["kind"] in ("signed", "nosign")) or (dates(lambda s: s["kind"] == "chapter") if stage == 5 else ""),
                 dates(lambda s: s["kind"] == "veto"),
             ],
-            "votes": S.votes(bs, steps),
+            "votes": S.votes(bs, steps, order[0]),
             "firstComms": [(first[0], first[1], left)] if first else [],
             "vers": vers,
             "_key": R.earlier_key(lead, kind), "_kind": kind,

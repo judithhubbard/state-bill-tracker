@@ -103,3 +103,5 @@ Moved from CLAUDE.md (2026-11-19). Each state's own notes: states/tn, ok, me, ri
   Study in ..." and "Action Def. in s/c ... to 3/18/2026", Oklahoma's "DO NOT PASS" carried with their yeas, which aren't
   for the bill: vote[7] "H" and their words ("Sent to summer study by the ...", "Put off to a later meeting by the ...",
   "The ... Committee recommended it not pass"). "Failed in ..." is "F" whatever LegiScan's passed flag says.
+- **Companions' votes (2026-12-06).** A record's roll calls of its companion bill name it in History ("SB 26: Approved by
+  ..."; vote[9], `votes(bs, steps, lead)`): Tennessee's 640 to 1,760 a session, Rhode Island's 150 to 290.

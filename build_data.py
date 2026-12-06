@@ -3779,9 +3779,10 @@ def compute(prev=None):
         # A vote's eighth field, when a converter gives one, is its result where the count alone says otherwise ("F": a
         # majority of those voting that still failed, "P", and "RP"/"RF" for a motion to reconsider: California's), read
         # by tracker.html's decodeVotes() as `result` ("H": a motion that held the bill, as continuing it; "VP"/"VF" a voice
-        # vote). Its ninth, what the vote did where "approved" would be wrong ("Continued to next year"), is `did`.
+        # vote). Its ninth, what the vote did where "approved" would be wrong ("Continued to next year"), is `did`; its
+        # tenth, on a record joining two bills, the other bill's number when the vote was that bill's (`of`).
         def enc_votes(votes):
-            return [[h, kind, S(comm), date.replace("-", ""), y, n, [[S(member_id(m)), code] for m, code in ny]] + list(rest[:2])
+            return [[h, kind, S(comm), date.replace("-", ""), y, n, [[S(member_id(m)), code] for m, code in ny]] + list(rest[:3])
                     for h, kind, comm, date, y, n, ny, *rest in votes]
         def veto_note(i, r):
             """[year, governor, reasons, bill numbers, 1 if this bill's own veto, kind(, scanned letter's address)] or 0.

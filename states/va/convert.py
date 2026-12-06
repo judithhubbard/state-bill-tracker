@@ -258,6 +258,9 @@ def held_vote(text):
     return []
 
 
+VOICE_COMM = re.compile(r"(?:Reported from|Failed to report|Passed by indefinitely|Continued to)\b")
+
+
 VOTES = re.compile(r"^(Reported from|Failed to report|Passed by indefinitely|Continued to|(?:Read third time and )?[Pp]assed (House|Senate)|"
                    r"(?:House|Senate) (?:concurred|rejected|agreed|sustained|overrode)|Passed (House|Senate)|(?:Read third time and )?[Aa]greed to by (House|Senate))")
 
@@ -440,6 +443,15 @@ def load_session(session):
                 if not votes[-1][4] and not votes[-1][5]:
                     votes[-1][7:8] = ["V" + (votes[-1][7] if len(votes[-1]) > 7 else "P")]
                     votes[-1][6] = []  # (its members are listed "V", voice: no roll call to show)
+            elif house in ("H", "S") and "(Voice Vote)" in text and VOICE_COMM.match(text):
+                # A committee's action by voice vote, which has no roll call (HB 11 of 2026: "H Continued to next session
+                # in Health and Human Services (Voice Vote)", in no vote and so not in History): a voice vote ("VH" held
+                # it, "VP" reported it).
+                m = re.search(r" (?:in|from) (.+?)(?: with \S.*?| and rereferred\b.*?)?\s*\(Voice Vote\)", text)
+                if m:
+                    held = held_vote(text)
+                    votes.append([house, "C", re.sub(r"\s+", " ", m.group(1)).strip(), d, 0, 0, [],
+                                  "V" + (held[0] if held else "P")] + held[1:])
         # (BILLS.CSV's newer actions, when the history stops before them: newer_lines().)
         for d, house, text in newer_lines(b, max((a[0] for a in acts), default="")):
             acts.append((d, house, decode(text, comms), text))

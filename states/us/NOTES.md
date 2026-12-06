@@ -284,3 +284,6 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 **Hearing video (2026-12-03; notes/hearing-video-survey.md):** meetings.py keeps Congress.gov's `videos` for each meeting (YouTube for the House, senate.gov's player for the Senate); meetings with bills and a video are kept for the Congress, not dropped after 30 days. An upcoming meeting's listed video is its "Livestream".
 - **Failed override votes (2026-12-06).** An override's 227-196 (H.J.Res. 27 of the 118th) is short of two-thirds and failed;
   states/vote_result.py marks such a vote "F" from the record's own line that day ("(failed)").
+- **Companions' votes (2026-12-06).** A paired record's votes of the bill that isn't the lead carry its number (vote[9],
+  states/twins.py's `of_bill()`), committee votes too: "S 1872: Approved by the Senate Commerce ...". The floor votes said
+  it in their motion before ("on passage of S 1872").

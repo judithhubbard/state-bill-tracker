@@ -228,3 +228,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   the Senate Finance and Appropriations Committee · 10–5".
   A committee roll call with no one on it ("Continued to 2025 in Rules", 211 in 2024) is a voice vote: "VH"/"VP", "by voice
   vote" (it read "0–0").
+- **Voice votes and the other bill's votes (2026-12-06).** A committee line decided by voice vote ("Continued to next session
+  in Health and Human Services (Voice Vote)", "Reported from ... (Voice Vote)"), which has no roll call id, is a voice vote
+  of that committee (`VOICE_COMM`): HB 11 of 2026's House continuance was in no History line. On a joined record the
+  other bill's votes name it: "SB 534: Continued to next year by the Senate Education and Health Committee · 15–0".

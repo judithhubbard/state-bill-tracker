@@ -662,3 +662,17 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   no tally, then "Truly Agreed To and Finally Passed" with the House's 139-3 roll call: the converter took the tally only
   when no passage or concurrence was that day, so the House's final vote was nowhere. convert.py's `source_checks()`
   FAILs a House roll call in the export on a bill's own question with no floor vote that day in the record.
+- **A joined record's votes of its other bill (2026-12-06).** A record joining two bills (identical House and Senate bills,
+  states/twins.py; New Jersey's identical bills; Congress's companions) shows both bills' votes in one History: Virginia's
+  HB 11 of 2026 showed "Continued to next year by the Senate Education and Health Committee · 15–0", SB 534's vote, as its
+  own. A vote of the bill that isn't the lead carries its number (vote[9], twins.py's `of_bill()`) and History says so:
+  "SB 534: Continued to next year by ...", "SB 52 passed the Senate · 21–19". Congress's floor votes said it in their
+  motion ("on passage of S 123") and its committee votes not at all. data_check FAILs a vote on a day only the other
+  bill's history has a line for that doesn't name that bill.
+- **Committee actions by voice vote left out of History (Virginia, 2026-12-06).** A vote was read only from a line with a
+  roll call's id, so "H Continued to next session in Health and Human Services (Voice Vote)" (HB 11 of 2026; 400 to 800
+  lines a session) was in no vote and so not in History. Such a line is a voice vote of that committee ("VH" held it,
+  "VP" reported it): "Continued to next year by the House Health and Human Services Committee · by voice vote".
+  Congress's full-committee markups by voice ("Ordered to be Reported (Amended) by Voice Vote.", about 230 a Congress)
+  were left out the same way and are voice votes now. A scan of every other state's live History found no such lines
+  left out (subcommittees' "Forwarded ... by Voice Vote" stay history lines).

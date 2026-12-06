@@ -7351,8 +7351,12 @@ function historyBlock(b) {
     // (A voice vote has no count: Utah's "0-0-75".)
     const tally = voteVoice(v) ? `by voice vote${theirs ? `<br><span class="theirs">${theirs}</span>` : ""}`
       : `<b>${v.yes}–${v.no}</b>${other || empty ? ` <span class="muted">(${[other ? `${other} not voting` : "", empty ? `${empty} seat${empty > 1 ? "s" : ""} empty` : ""].filter(Boolean).join(", ")})</span>` : ""}${rest ? `, ${rest}` : ""}${theirs ? `<br><span class="theirs">${theirs}</span>` : ""}`;
+    // (The other bill's vote, on a record joining two, says whose it is, as its passages do: "SB 534: Continued to next
+    // year by the Senate Education and Health Committee".)
+    const whose = v.of && v.of !== b.vers[0]?.p ? `${esc(window.WatchRows ? WatchRows.numText(STATE.code, v.of) : v.of)}: ` : "";
     const step = v.kind === "F" && voteCarried(v) && !voteReconsider(v) && !voteVoice(v) && !STATE.voteWhat?.(v) && items.find((x) => x.house === v.house && x.d === v.date && !x.voted);
-    if (step) { step.voted = true; step.seq = seq; step.html += ` <span class="tally">· ${tally}</span>`; return; }
+    // (The other bill's passage, its line not naming it yet: "SB 52 passed the Senate · 21–19".)
+    if (step) { step.voted = true; step.seq = seq; if (whose) step.html = step.html.replace(/^Passed the /, `${whose.slice(0, -2)} passed the `); step.html += ` <span class="tally">· ${tally}</span>`; return; }
     // (A state can name the vote itself: Nebraska's floor rounds, STATE.voteWhat.)
     const what = STATE.voteWhat?.(v) || (v.kind === "F" ? `${HOUSE[v.house]} floor` : `${HOUSE[v.house]} ${esc(v.committee || "")}${/ommittee$/.test(v.committee || "") ? "" : " Committee"}`);  // (Tennessee's subcommittees)
     // The committee vote that sent the bill to the floor joins that line: "Approved by the Assembly Appropriations
@@ -7361,7 +7365,7 @@ function historyBlock(b) {
     // (Without a recommendation: "Sent to the floor by the Revenue Committee without a recommendation · 5–2".)
     if (sent) {
       sent.voted = true; sent.rank = 1; sent.seq = seq;
-      sent.html = `${/without a recommendation/.test(sent.html) ? `Sent to the floor by the ${what} without a recommendation` : `Approved by the ${what} and sent to the floor`} <span class="tally">· ${tally}</span>`;
+      sent.html = `${whose}${/without a recommendation/.test(sent.html) ? `Sent to the floor by the ${what} without a recommendation` : `Approved by the ${what} and sent to the floor`} <span class="tally">· ${tally}</span>`;
       return;
     }
     // A committee vote says what happened: "Approved by the Senate Labor Committee · 3–1", "Voted down in the ...".
@@ -7372,7 +7376,7 @@ function historyBlock(b) {
       : v.did ? `${voteDid(v, what)} <span class="tally">· ${tally}</span>`
       : v.kind === "F" ? `${what}${v.result.endsWith("F") ? " (failed)" : ""}: ${tally}`
       : `${voteCarried(v) ? "Approved by" : "Voted down in"} the ${what} <span class="tally">· ${tally}</span>`;
-    items.push({ d: v.date || "", html, seq, rank: v.kind !== "F" ? 1 : after(v.date || "") ? 5 : 2 });
+    items.push({ d: v.date || "", html: whose + html, seq, rank: v.kind !== "F" ? 1 : after(v.date || "") ? 5 : 2 });
   });
   // A passage with no roll call says how it passed when the record does (2026-11-30): "Passed the Senate · by unanimous
   // consent", "· by voice vote" (Congress's own lines), or the state's own reading (STATE.voicePass: Maine's "without a
@@ -10950,9 +10954,11 @@ const decodeSimilar = (similar) => (similar || []).map(([j, s]) => ({ j, s }));
 // vote, no count), else "". did: what the vote did, in the record's terms where "approved" or "voted down" would be wrong
 // ("Continued to next year", "Placed on the suspense file"; "The {c} recommended it not pass", {c} the committee; text after
 // a "|" is its explanation), else "".
-const decodeVotes = (votes, T = STRINGS) => (votes || []).map(([house, kind, cm, date, yes, no, ny, result, did]) => ({
+// of: on a record joining two bills, the number of the one the vote was on when it isn't the lead (states/twins.py's
+// of_bill()), else "".
+const decodeVotes = (votes, T = STRINGS) => (votes || []).map(([house, kind, cm, date, yes, no, ny, result, did, of]) => ({
   house, kind, committee: cm < 0 ? null : T[cm], date: dayOf(date), yes, no, notYes: new Map(ny.map(([m, code]) => [T[m], code])), result: result || "",
-  did: did || "",
+  did: did || "", of: of || "",
 }));
 // Whether a vote carried, and whether it was on a motion to reconsider rather than on the bill. (A motion that held the
 // bill, "H", carried, but not for the bill: it isn't an approval.)

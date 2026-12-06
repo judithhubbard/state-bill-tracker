@@ -72,7 +72,8 @@ download.yml (GitHub, every 2 h)       publish.yml (after each quick-lane downlo
   recommendation's wording: shown in History by `reportLine()`, never counted as a vote; then optionally the result where
   the count alone misleads, "P"/"F", "RP"/"RF" a motion to reconsider, "H" a motion that carried but held the bill
   (continued, tabled, suspense file, "do not pass"), "VP"/"VF" a voice vote, and what the vote did in the page's words,
-  "Continued to next year" or "The {c} recommended it not pass": `voteDid()`; docs/data-traps.md), `topics`, `narrow`, `shell`, `budget`, `ballot`, `chapter`, `prev` ... The stage is
+  "Continued to next year" or "The {c} recommended it not pass": `voteDid()`; then, on a record joining two bills, the
+  other bill's number for its votes, states/twins.py's `of_bill()`; docs/data-traps.md), `topics`, `narrow`, `shell`, `budget`, `ballot`, `chapter`, `prev` ... The stage is
   decided here, from the history: this is where most "wrong status" bugs live.
 - Shared converters: `states/legiscan_convert.py` (`Rules`, `load_session(Rules, session)`; each LegiScan state
   subclasses `Rules`), `states/openstates_bulk.py` (puts bulk records in the API's shape). New York's: `states/ny/convert.py`.

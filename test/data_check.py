@@ -870,6 +870,41 @@ def check(state):
         if unmarked:
             say(state, "FAIL" if len(unmarked) > 0.002 * max(1, nvotes) else "LOOK",
                 f"{s}: {len(unmarked)} votes the record says failed shown as carried, e.g. {unmarked[:4]}")
+        # A record joining two bills: a vote on a day only the other bill's history has a line for is that bill's, and says
+        # so (vote[9], states/twins.py's of_bill(); History's "SB 534: Continued to next year by ..."). Virginia's HB 11 of
+        # 2026 showed SB 534's committee vote as its own (2026-12-06). (Amended versions of one bill, "S123A", are one bill.)
+        base = lambda p: re.sub(r"(?<=\d)[A-Z]+$", "", p or "")
+        unnamed, njv = [], 0
+        for r in recs:
+            vs = r["vers"]
+            if len({base(x["p"]) for x in vs}) < 2:
+                continue
+            njv += len(r["votes"])
+            # (A day of the other bill's counts when its line there is a vote's: a report, a passage, a vote, not a referral
+            # alone; and not when another vote that day already names it, New Mexico's two Judiciary reports of one day.)
+            voted = re.compile(r"report|pass|vote|adopt|concur|recommend|approv|fail|tabled|continued|indefinitely", re.I)
+            on = [(x["p"], {str(a[0])[:10] for a in x["actions"] if a[0]},
+                   {str(a[0])[:10] for a in x["actions"] if a[0] and voted.search(a[1] or "")}) for x in vs]
+            # (A committee's vote is the other bill's when that bill's line that day doesn't name another committee:
+            # New Mexico's HB 236 of 2024, its House Labor Committee's vote the day SB 87's Finance Committee reported.)
+            text_on = {(base(x["p"]), str(a[0])[:10]): (a[1] or "") for x in vs for a in x["actions"] if a[0]}
+            def fits(v, other):
+                t = text_on.get((other, str(v[3])[:10]), "")
+                word = next((w for w in re.split(r"[\s,']+", v[2] or "") if len(w) > 3), "")
+                return v[1] != "C" or not re.search(r"\bCommittee\b", t) or not word or word.lower() in t.lower()
+            lead_days = {d for p, ds, _ in on if base(p) == base(vs[0]["p"]) for d in ds}
+            named = {(str(v[3])[:10], base(v[9])) for v in r["votes"] if len(v) > 9 and v[9]}
+            for v in r["votes"]:
+                day = str(v[3])[:10]
+                others = {base(p) for p, _, vd in on if day in vd and base(p) != base(vs[0]["p"])}
+                if day not in lead_days and len(others) == 1 and base(v[9] if len(v) > 9 else "") not in others \
+                        and (day, next(iter(others))) not in named and fits(v, next(iter(others))):
+                    unnamed.append(f"{r['nums'][0]} {day} ({next(iter(others))})")
+        if unnamed:
+            # (A FAIL over 2% of joined records' votes: a vote dated a day its own bill's history has no line for, New
+            # Mexico's committee reports, looks like the other bill's; a few are that, LOOK.)
+            say(state, "FAIL" if len(unnamed) > 0.02 * max(1, njv) else "LOOK",
+                f"{s}: {len(unnamed)} votes of a joined record's other bill that don't say whose they are, e.g. {unnamed[:4]}")
         # Committee report signatures counted as a vote: Delaware's "Reported Out of Committee (Judiciary) in House with 9
         # On Its Merits" read "9-0, all members present voted yes" (2026-12-06). Signatures are kind "R" (reportLine()).
         signed = [r["nums"][0] for r in recs for x in r["vers"] for d, t in x["actions"] if re.search(r"\bOn Its Merits\b", t)
