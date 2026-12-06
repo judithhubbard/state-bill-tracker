@@ -84,7 +84,9 @@ const STATE = {
   waitingLine: (live) => live ? "Once sent, the governor has 10 days (30 if the General Assembly has adjourned)" : "",
   passedBothGroup: ["By the end of the session", () => "Bills that pass both houses are ratified by the presiding officers; public bills then go to the governor, while local bills become law at once."],
   passedBothNext: () => ({
-    what: "the presiding officers ratify it, and a public bill goes to the governor, who can sign it or veto it. A bill the governor doesn't act on becomes law. A local bill becomes law when ratified.",
+    what: "the presiding officers sign it, and it goes to the governor, who can sign or veto it.",
+    term: "sign or veto it",
+    tip: "A bill the governor doesn't act on becomes law. A local bill doesn't go to the governor: it becomes law when the presiding officers sign it (ratify it).",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),

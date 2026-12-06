@@ -13,7 +13,7 @@ const STATE = {
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "relay",
-  unsigned: [{ law: "Not signed in 5 days: becomes law", tip: "Sundays and holidays excepted; 15 days if the session adjourns first." }],
+  unsigned: [{ law: "Not signed in 5 days: becomes law", tip: "Not counting Sundays and holidays; 15 days if the session adjourns first." }],
   override: "Two-thirds can override",
   titles: { S: "Sen.", H: "Rep." },
   memberWords: { S: "state senator", H: "state representative" },
@@ -101,7 +101,9 @@ const STATE = {
   waitingLine: (live) => live ? "Once sent, the governor has 5 days, not counting Sundays and holidays; 15 after adjournment" : "",
   passedBothGroup: ["Before the governor's deadline", () => "Bills that pass both houses get a Public Act number and go to the governor through the Secretary of the State."],
   passedBothNext: () => ({
-    what: "it gets a Public Act number and goes to the governor, who can sign it or veto it (or veto items in a budget bill). A bill the governor doesn't act on becomes law.",
+    what: "it gets a Public Act number and goes to the governor, who can sign or veto it.",
+    term: "sign or veto it",
+    tip: "The governor can veto items in a budget bill. A bill the governor doesn't act on becomes law.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
@@ -144,7 +146,7 @@ const STATE = {
         [adj, "down", LEG, MD(adj), "The session adjourns at midnight. Bills that didn't pass both houses die."],
         [`${Y}-10-01`, "down", LEG, "October 1", "Most new laws take effect."],
       ],
-      note: "The governor has 5 days (Sundays and holidays excepted) to act during the session, and 15 days if it adjourns before then.",
+      note: "The governor has 5 days (not counting Sundays and holidays) to act during the session, and 15 days if it adjourns before then.",
     };
   },
   waitingHead: "On the way to the governor",

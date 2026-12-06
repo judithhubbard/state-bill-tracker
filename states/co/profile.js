@@ -13,7 +13,7 @@ const STATE = {
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "relay",
-  unsigned: [{ law: "Not signed in 10 days: becomes law", tip: "Sundays excepted; 30 days after the session for bills that arrive at the end." }],
+  unsigned: [{ law: "Not signed in 10 days: becomes law", tip: "Not counting Sundays; 30 days after the session for bills that arrive at the end." }],
   override: "Two-thirds can override",
   titles: { S: "Sen.", H: "Rep." },
   memberWords: { S: "state senator", H: "state representative" },
@@ -57,7 +57,7 @@ const STATE = {
     return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
   },
   sessionEnds: (year) => STATE.dated[year] || STATE.plusDays(STATE.opens(year), 119),
-  // The governor has 10 days (Sundays excepted) during the session, and 30 days after it adjourns (Art. IV, sec. 11).
+  // The governor has 10 days (not counting Sundays) during the session, and 30 days after it adjourns (Art. IV, sec. 11).
   govDeadline(iso) {
     if (!iso) return null;
     const ymd = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
@@ -73,7 +73,7 @@ const STATE = {
   passedBothBy: (session) => STATE.govDeadline(STATE.sessionEnds(session)),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
   // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 10 days,
-  // Sundays excepted, or 30 days after the adjournment (Const. Art. IV, sec. 11); the session's 120 days are fixed by
+  // not counting Sundays, or 30 days after the adjournment (Const. Art. IV, sec. 11); the session's 120 days are fixed by
   // Art. V, sec. 7.
   waitingLine(live) {
     if (!live) return "";
@@ -83,7 +83,9 @@ const STATE = {
   },
   passedBothGroup: ["Before the governor's deadline", () => "Bills that pass both houses are signed by the Speaker and the Senate President, then go to the governor."],
   passedBothNext: () => ({
-    what: "the Speaker and the Senate President sign it, and it goes to the governor, who can sign it or veto it (or veto items in a budget bill). A bill the governor doesn't act on becomes law.",
+    what: "it goes to the governor, who can sign or veto it.",
+    term: "sign or veto it",
+    tip: "First the Speaker and the Senate President sign it. The governor can veto items in a budget bill. A bill the governor doesn't act on becomes law.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
@@ -132,7 +134,7 @@ const STATE = {
         [adj, "down", LEG, MD(adj), "The session adjourns. Bills that didn't pass both houses die."],
         [STATE.plusDays(adj, 91), "down", LEG, MD(STATE.plusDays(adj, 91)), "Most new laws take effect, 90 days after the session ends."],
       ],
-      note: "The governor has 10 days (Sundays excepted) to act during the session, and 30 days after it ends for bills passed at the end.",
+      note: "The governor has 10 days (not counting Sundays) to act during the session, and 30 days after it ends for bills passed at the end.",
     };
   },
   waitingHead: "On the way to the governor",
@@ -162,7 +164,7 @@ const STATE = {
     "A committee sent it to the floor. The full house debates and amends it on second reading, then votes on third reading.",
     "Passed the House or the Senate, but not both. Both houses have to pass the same text.",
     "Passed both houses. The Speaker and the Senate President sign it, then it goes to the governor.",
-    "Sent to the governor, who has 10 days (Sundays excepted) during the session or 30 days after it.",
+    "Sent to the governor, who has 10 days (not counting Sundays) during the session or 30 days after it.",
     "Signed into law (or became law without the governor's signature, or over a veto).",
     "Vetoed by the governor. Overriding a veto takes two-thirds of each house.",
   ],

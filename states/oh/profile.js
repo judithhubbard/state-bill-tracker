@@ -13,7 +13,7 @@ const STATE = {
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "relay",
-  unsigned: [{ law: "Not signed in 10 days: becomes law", tip: "Sundays excepted." }],
+  unsigned: [{ law: "Not signed in 10 days: becomes law", tip: "Not counting Sundays." }],
   override: "Three-fifths can override",
   titles: { S: "Sen.", H: "Rep." },
   memberWords: { S: "state senator", H: "state representative" },
@@ -59,7 +59,7 @@ const STATE = {
   sessionEnds: (session) => `${session + 1}-12-31`,
   // A full-time Legislature: it can vote until the General Assembly ends.
   floorVotesEnd: false,
-  // The governor has 10 days, Sundays excepted, after a bill is presented; a bill not returned becomes law (Ohio
+  // The governor has 10 days, not counting Sundays, after a bill is presented; a bill not returned becomes law (Ohio
   // Constitution, Art. II, sec. 16).
   govDeadline(iso) {
     if (!iso) return null;
@@ -68,16 +68,18 @@ const STATE = {
     while (n > 0) { t.setDate(t.getDate() + 1); if (t.getDay() !== 0) n--; }
     return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
   },
-  dueLabel: () => "Governor's decision due (10 days after it reached the governor, Sundays excepted)",
+  dueLabel: () => "Governor's decision due (10 days after it reached the governor, not counting Sundays)",
 
   passedBothBy: (session) => STATE.sessionEnds(session),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
   // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 10 days,
-  // Sundays excepted (Const. Art. II, sec. 16).
+  // not counting Sundays (Const. Art. II, sec. 16).
   waitingLine: (live) => live ? "Once sent, the governor has 10 days, not counting Sundays" : "",
   passedBothGroup: ["Before the General Assembly ends", () => "Bills that pass both houses are signed by the presiding officers, then sent to the governor."],
   passedBothNext: () => ({
-    what: "the Speaker and the Senate President sign it, and it goes to the governor, who has 10 days to sign or veto it (or veto items in a spending bill). A bill the governor doesn't act on becomes law.",
+    what: "it goes to the governor, who has 10 days to sign or veto it.",
+    term: "10 days",
+    tip: "First the Speaker and the Senate President sign it. The governor can veto items in a spending bill. A bill the governor doesn't act on becomes law.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
@@ -119,7 +121,7 @@ const STATE = {
         [`${Y + 1}-11-03`, "up", LEG, "November", "Election; the lame-duck session follows."],
         [close, "down", LEG, MD(close), "The General Assembly ends. Bills that didn't pass both houses die."],
       ],
-      note: "The governor has 10 days (Sundays excepted) to act on a bill.",
+      note: "The governor has 10 days (not counting Sundays) to act on a bill.",
     };
   },
   waitingHead: "On the way to the governor",
@@ -144,7 +146,7 @@ const STATE = {
     "A committee reported it, and it waits for the Rules and Reference Committee to schedule a vote of the full House or Senate.",
     "Passed the House or the Senate, but not both. Both houses have to pass the same text.",
     "Passed both houses. The presiding officers sign it, then it goes to the governor.",
-    "Sent to the governor, who has 10 days (Sundays excepted) to sign or veto it.",
+    "Sent to the governor, who has 10 days (not counting Sundays) to sign or veto it.",
     "Signed into law, or became law without the governor's signature.",
     "Vetoed by the governor. Overriding a veto takes three-fifths of each house.",
   ],

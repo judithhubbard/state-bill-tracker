@@ -89,7 +89,7 @@ const WatchRules = (() => {
     // (fmt: the page's way of writing a day.)
     function dueText(b, dl, fmt = shortDay) {
       if (!facts().current || !dl.d) return "";
-      if (b.stage === 4) return ` · due ${fmt(dl.d)}`;
+      if (b.stage === 4) return ` · Deadline: about ${fmt(dl.d).replace(`, ${today().slice(0, 4)}`, "")}`;
       const fl = dl.g === "soon" && hooks.nextMeeting?.(b);
       if (dl.g === "soon" && b.stage < 3) return ` · ${dl.origin ? S.originWord || "deadline to pass its house" : dl.d === sessionEnd().date ? "session ends"
         : fl?.kind === "floor" && fl.when.slice(0, 10) === dl.d ? (fl.note === "listed" ? "on the calendar" : fl.note === "likely" ? "likely floor vote" : "floor vote") : "meets"} ${fmt(dl.d)}`;

@@ -13,7 +13,7 @@ const STATE = {
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "relay",
-  unsigned: [{ law: "Not signed in 5 days: becomes law", tip: "Sundays excepted; 15 days after the session ends." }],
+  unsigned: [{ law: "Not signed in 5 days: becomes law", tip: "Not counting Sundays; 15 days after the session ends." }],
   override: { t: "A majority can override", tip: "A majority of each house's members (18 senators, 51 delegates); two-thirds for budget bills. A veto after the session ends stands." },
   titles: { S: "Sen.", H: "Del." },
   memberWords: { S: "state senator", H: "delegate" },
@@ -60,15 +60,15 @@ const STATE = {
     const [y, m, d] = iso.split("-").map(Number), t = new Date(y, m - 1, d + n);
     return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
   },
-  // Days counted with Sundays excepted.
+  // Days counted without Sundays.
   plusWeekdays(iso, n) {
     const [y, m, d] = iso.split("-").map(Number), t = new Date(y, m - 1, d);
     while (n > 0) { t.setDate(t.getDate() + 1); if (t.getDay() !== 0) n--; }
     return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
   },
   sessionEnds: (year) => STATE.dated[year] || STATE.plusDays(STATE.opens(year), 59),
-  // The governor has 5 days (Sundays excepted) to sign or veto a bill during the session; when the session ends first,
-  // 15 days (Sundays excepted) after it ends. A bill not returned in time becomes law without a signature (Constitution,
+  // The governor has 5 days (not counting Sundays) to sign or veto a bill during the session; when the session ends first,
+  // 15 days (not counting Sundays) after it ends. A bill not returned in time becomes law without a signature (Constitution,
   // Art. VII, sec. 14).
   govDeadline(iso) {
     if (!iso) return null;
@@ -79,12 +79,12 @@ const STATE = {
   // appropriation and expiring-funds bills (`budget`), which pass in the last days (checked against 2024-26's votes).
   originDeadline: (b) => b.budget || b.topics.includes("const") ? null : STATE.plusDays(STATE.opens(DATA.session), 49),
   originWord: "crossover day (the 50th day, the last for a bill to pass its own house)",
-  dueLabel: () => "Governor's decision due (5 days, Sundays excepted, during the session; 15 days after it ends; or it becomes law without a signature)",
+  dueLabel: () => "Governor's decision due (5 days, not counting Sundays, during the session; 15 days after it ends; or it becomes law without a signature)",
 
   passedBothBy: (session) => STATE.plusWeekdays(STATE.sessionEnds(session), 15),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
   // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 5 days,
-  // or 15 after the adjournment, Sundays excepted (Const. Art. VII, sec. 14). The date only once the year's last day is
+  // or 15 after the adjournment, not counting Sundays (Const. Art. VII, sec. 14). The date only once the year's last day is
   // recorded in `dated`.
   waitingLine(live) {
     if (!live) return "";
@@ -92,9 +92,11 @@ const STATE = {
     if (STATE.dated[y] && t > end) return t <= due ? `Once sent, the governor has until ${fmtDate(due)} to act` : "";
     return "Once sent, the governor has 5 days, or 15 after adjournment, not counting Sundays";
   },
-  passedBothGroup: ["Before the governor's deadline", () => "Bills that pass both houses are enrolled and presented to the governor, often days or weeks after the vote, especially at the end of the session."],
+  passedBothGroup: ["Before the governor's deadline", () => "Bills that pass both houses go to the governor, often days or weeks after the vote, especially at the end of the session."],
   passedBothNext: () => ({
-    what: "it's enrolled and presented to the governor, who has 5 days (Sundays excepted) to sign or veto it during the session, or 15 days after the session ends; a bill the governor doesn't act on becomes law. The governor can veto items in an appropriation bill. A veto during the session can be overridden by a majority of each house's members (18 senators, 51 delegates; two-thirds for the budget and supplementary appropriation bills), or met by amending the bill. A veto after the session ends stands.",
+    what: "it goes to the governor, who has 5 days to sign or veto it.",
+    term: "5 days",
+    tip: "Not counting Sundays; 15 days after the session ends. A bill the governor doesn't act on becomes law. The governor can veto items in a spending bill. A veto during the session can be overridden by a majority of each house's members (18 senators, 51 delegates; two-thirds for the budget and supplementary spending bills), or met by amending the bill. A veto after the session ends stands.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
@@ -106,8 +108,8 @@ const STATE = {
   outOfTimeLine: "Died when the session ended",
 
   heldLabel: "Held in committee",
-  heldTip: "The committee never reported it, which ends it for the session.",
-  heldNote: "the committee never reported it, which ends it for the session.",
+  heldTip: "The committee never voted it out, which ends it for the session.",
+  heldNote: "the committee never voted it out, which ends it for the session.",
   // Bills that ended before the session did: voted down on the floor, folded by a committee into another bill's
   // substitute, or withdrawn by the sponsor. What the page says about one, instead of what comes next.
   endedNote(b) {
@@ -160,7 +162,7 @@ const STATE = {
         [due, "up", LEG, MD(due), "The governor's last day on bills passed at the end. A veto now stands."],
         [`${Y}-07-01`, "down", LEG, "July 1", "The budget year starts. Most new laws take effect 90 days after they pass."],
       ],
-      note: "The governor has 5 days (Sundays excepted) to act during the session, and 15 days (Sundays excepted) after it ends.",
+      note: "The governor has 5 days (not counting Sundays) to act during the session, and 15 days (not counting Sundays) after it ends.",
     };
   },
   waitingHead: "On the way to the governor",
@@ -189,8 +191,8 @@ const STATE = {
     "In a committee, which decides whether to recommend it.",
     "Recommended by its committee; waiting to be read on three days and voted on.",
     "Passed the House of Delegates or the Senate, but not both. Both houses have to pass the same text.",
-    "Passed both houses. It's enrolled and presented to the governor.",
-    "Presented to the governor, who has 5 days (Sundays excepted) during the session, or 15 days after it ends, to sign or veto it; a bill not acted on becomes law.",
+    "Passed both houses. It goes to the governor.",
+    "Presented to the governor, who has 5 days (not counting Sundays) during the session, or 15 days after it ends, to sign or veto it; a bill not acted on becomes law.",
     "Became law, with a chapter number in that year's Acts: signed, or law without the governor's signature.",
     "Vetoed by the governor. A veto during the session can be overridden by a majority of each house's members; a veto after the session ends stands.",
   ],

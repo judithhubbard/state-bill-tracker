@@ -13,7 +13,7 @@ const STATE = {
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "relay",
-  unsigned: [{ law: "Not signed in 3 days: becomes law", tip: "Sundays excepted; 15 days after the session for bills that arrive at the end." }],
+  unsigned: [{ law: "Not signed in 3 days: becomes law", tip: "Not counting Sundays; 15 days after the session for bills that arrive at the end." }],
   override: "Two-thirds can override",
   // A floor vote that isn't a passage, named by the converter ("vote to introduce it": the budget session's two-thirds
   // vote to take up a bill; concurrence, conference reports, veto overrides): "House vote to introduce it".
@@ -61,7 +61,7 @@ const STATE = {
     const [y, m, d] = STATE.opens(year).split("-").map(Number), t = new Date(y, m - 1, d + (year % 2 ? 51 : 25));
     return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
   },
-  // The governor has 3 days (Sundays excepted) during the session; a bill the session's end keeps from being returned
+  // The governor has 3 days (not counting Sundays) during the session; a bill the session's end keeps from being returned
   // becomes law unless vetoed within 15 days after adjournment (Art. 4, sec. 8).
   govDeadline(iso) {
     if (!iso) return null;
@@ -78,7 +78,7 @@ const STATE = {
   passedBothBy: (session) => STATE.govDeadline(STATE.sessionEnds(session)),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
   // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 3 days,
-  // Sundays excepted, or 15 days after the adjournment (Const. Art. 4, sec. 8). The date only once the year's last day
+  // not counting Sundays, or 15 days after the adjournment (Const. Art. 4, sec. 8). The date only once the year's last day
   // is recorded in `dated`.
   waitingLine(live) {
     if (!live) return "";
@@ -88,7 +88,9 @@ const STATE = {
   },
   passedBothGroup: ["Before the governor's deadline", () => "Bills that pass both houses are signed by the Speaker and the Senate President, then go to the governor."],
   passedBothNext: () => ({
-    what: "the Speaker and the Senate President sign it, and it goes to the governor, who can sign it or veto it (or veto items in a budget bill). A bill the governor doesn't act on becomes law.",
+    what: "it goes to the governor, who can sign or veto it.",
+    term: "sign or veto it",
+    tip: "First the Speaker and the Senate President sign it. The governor can veto items in a budget bill. A bill the governor doesn't act on becomes law.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
@@ -128,7 +130,7 @@ const STATE = {
         [adj, "down", LEG, MD(adj), "The session adjourns. Bills that didn't pass both houses die."],
         [`${Y}-07-01`, "down", LEG, "July 1", "Many new laws take effect."],
       ],
-      note: "The governor has 3 days (Sundays excepted) to act during the session, and 15 days after it adjourns for bills that arrive at the end.",
+      note: "The governor has 3 days (not counting Sundays) to act during the session, and 15 days after it adjourns for bills that arrive at the end.",
     };
   },
   waitingHead: "On the way to the governor",

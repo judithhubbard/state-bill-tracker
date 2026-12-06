@@ -13,7 +13,7 @@ const STATE = {
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "relay",
-  unsigned: [{ law: "Not signed in 6 days: becomes law", tip: "Sundays excepted. Bills presented in the session's last 6 days or after it, as most are, get 30 days; they reach the governor within 20 days of its end." }],
+  unsigned: [{ law: "Not signed in 6 days: becomes law", tip: "Not counting Sundays. Bills presented in the session's last 6 days or after it, as most are, get 30 days; they reach the governor within 20 days of its end." }],
   override: { t: "Three-fifths can override", tip: "Three-fifths of each house's members." },
   titles: { S: "Sen.", H: "Del." },
   memberWords: { S: "state senator", H: "delegate" },
@@ -46,8 +46,8 @@ const STATE = {
     return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
   },
   // "If any Bill presented to the Governor while the General Assembly is in session is not returned by the Governor
-  // with objections within six days (Sundays excepted), the Bill shall be a law ..." and "Any Bill presented to the
-  // Governor within six days (Sundays excepted), prior to adjournment of any session of the General Assembly, or after
+  // with objections within six days (not counting Sundays), the Bill shall be a law ..." and "Any Bill presented to the
+  // Governor within six days (not counting Sundays), prior to adjournment of any session of the General Assembly, or after
   // such adjournment, shall become law without the Governor's signature unless it is vetoed by the Governor within 30
   // days after its presentment" (Art. II, sec. 17(b), (c)). Bills passed in a session are presented "no later than 20
   // days after adjournment" (Art. III, sec. 30), so the last possible day is 50 days after the session ends.
@@ -72,7 +72,7 @@ const STATE = {
   govLastDay: (session) => STATE.plusDays(STATE.sessionEnds(session), 50),
   passedBothNote: (live) => live ? "On the way to the governor" : "No action recorded",
   // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 6 days,
-  // Sundays excepted, during the session (Const. Art. II, sec. 17(b)); bills passed at its end are presented within 20
+  // not counting Sundays, during the session (Const. Art. II, sec. 17(b)); bills passed at its end are presented within 20
   // days after it (Art. III, sec. 30) and the governor has 30 days from presentment (Art. II, sec. 17(c)). The session's
   // 90 days are fixed (Art. III, sec. 14).
   waitingLine(live) {
@@ -83,7 +83,9 @@ const STATE = {
   },
   passedBothGroup: ["Before the governor's deadline", () => "Bills that pass both houses go to the governor, who signs most of them at bill signings in April and May."],
   passedBothNext: () => ({
-    what: "it goes to the governor, who can sign it or veto it (and veto items in the budget). A bill the governor doesn't veto becomes law. Vetoes of bills passed at the end of a session are taken up at the next session.",
+    what: "it goes to the governor, who can sign or veto it.",
+    term: "sign or veto it",
+    tip: "The governor can veto items in the budget. A bill the governor doesn't veto becomes law. Vetoes of bills passed at the end of a session are taken up at the next session.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
@@ -142,7 +144,7 @@ const STATE = {
         [due, "down", LEG, MD(due), "The governor's last vetoes; bills not vetoed become law."],
         [`${Y}-10-01`, "down", LEG, "October 1", "Most new laws take effect."],
       ],
-      note: "The governor has 6 days (Sundays excepted) to act during the session, and 30 days for bills presented in its last 6 days or after it ends.",
+      note: "The governor has 6 days (not counting Sundays) to act during the session, and 30 days for bills presented in its last 6 days or after it ends.",
     };
   },
   waitingHead: "On the way to the governor",

@@ -28,7 +28,7 @@ const STATE = {
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "twins",
-  unsigned: [{ law: "Not signed in 45 days: becomes law" }, { dies: "Passed in the session's last days, not signed a week after it ends: dies (pocket veto)", term: "pocket veto", tip: "Bills passed in the session's last days have until a week after it ends. One left unsigned dies, with no veto to override." }],
+  unsigned: [{ law: "Not signed in 45 days: becomes law" }, { dies: "Not signed a week after the session: dies (pocket veto)", term: "pocket veto", tip: "Bills passed in the session's last days have until a week after it ends. One left unsigned dies, with no veto to override." }],
   override: { t: "Two-thirds can override", tip: "27 senators and 54 Assembly members." },
   // How a session is written: 2026–27.
   sessionLabel: (s) => `${s}–${String(s + 1).slice(2)}`,
@@ -128,7 +128,9 @@ const STATE = {
     const acts = b.vers.flatMap((v) => v.actions).sort((x, y) => (x[0] < y[0] ? -1 : 1));
     const cv = acts.map(([, t]) => t).lastIndexOf("CONDITIONALLY VETOED");
     if (cv < 0) return {
-      what: "it goes to the governor, who then has 45 days to sign it, veto it, or send it back with changes.",
+      what: "it goes to the governor, who has 45 days to sign or veto it.",
+      term: "45 days",
+      tip: "The governor can also send it back with changes (a conditional veto).",
       gov: ["sign it", "veto it"],
       reps: ["urge the governor to sign it", "urge the governor to veto it"],
     };

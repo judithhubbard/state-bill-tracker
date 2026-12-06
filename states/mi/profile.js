@@ -13,7 +13,7 @@ const STATE = {
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "relay",
-  unsigned: [{ law: "Not signed in 14 days: becomes law", tip: "Counted from the hour it arrives, weekends included." }, { dies: "The Legislature adjourns for good before the 14 days are up, not signed: dies (pocket veto)", term: "pocket veto", tip: "If the Legislature adjourns for good before the 14 days are up, an unsigned bill dies, with no veto to override." }],
+  unsigned: [{ law: "Not signed in 14 days: becomes law", tip: "Counted from the hour it arrives, weekends included." }, { dies: "Not signed after the Legislature adjourns for good: dies (pocket veto)", term: "pocket veto", tip: "If the Legislature adjourns for good before the 14 days are up, an unsigned bill dies, with no veto to override." }],
   override: "Two-thirds can override",
   titles: { S: "Sen.", H: "Rep." },
   memberWords: { S: "state senator", H: "state representative" },
@@ -50,7 +50,7 @@ const STATE = {
   // A full-time Legislature: it can vote until the session ends.
   floorVotesEnd: false,
   // The governor has 14 days "measured in hours and minutes from the time of presentation" (Sundays count; the 1908
-  // constitution's "Sundays excepted" was dropped); a bill not returned becomes law, unless the Legislature has adjourned
+  // constitution's "Not counting Sundays" was dropped); a bill not returned becomes law, unless the Legislature has adjourned
   // for good (Michigan Constitution, Art. IV, sec. 33).
   govDeadline(iso) {
     if (!iso) return null;
@@ -67,7 +67,9 @@ const STATE = {
   waitingLine: (live) => live ? "Once sent, the governor has 14 days to sign or veto" : "",
   passedBothGroup: ["By the end of the session", () => "Bills that pass both houses are enrolled, then presented to the governor."],
   passedBothNext: () => ({
-    what: "it's enrolled and presented to the governor, who has 14 days to sign or veto it (or veto items in a spending bill). A bill the governor doesn't act on becomes law.",
+    what: "it goes to the governor, who has 14 days to sign or veto it.",
+    term: "14 days",
+    tip: "The governor can veto items in a spending bill. A bill the governor doesn't act on becomes law.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),

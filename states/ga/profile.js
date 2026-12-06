@@ -85,7 +85,9 @@ const STATE = {
   },
   passedBothGroup: ["Before the governor's deadline", () => "Bills that pass both houses go to the governor, who acts on most within 40 days of the session's end."],
   passedBothNext: () => ({
-    what: "it goes to the governor, who can sign it or veto it (or veto items in the budget). A bill the governor doesn't veto becomes law.",
+    what: "it goes to the governor, who can sign or veto it.",
+    term: "sign or veto it",
+    tip: "The governor can veto items in the budget. A bill the governor doesn't veto becomes law.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),

@@ -186,12 +186,11 @@ const IV = (() => {
     if (VIEW !== "session" && $("#isum")) $("#isum").hidden = true;
     if (VIEW === "session") {
       const lis = rows().filter((li) => li.dataset.g && passes(li)), k = (g) => lis.filter((li) => li.dataset.g === g).length;
-      const alive = k("m") + k("w"), law = k("l"), out = k("x");
       const one = $("#stsel").value;
       summary(lis, k);
-      facts.textContent = lis.length ? "" : !lis.length ? (one ? `This session: no bills from ${name(one)}${filtered() && (TOPIC || $("#outcome").value || $("#party").value) ? " that match" : ""}.` : `This session: no bills${filtered() ? " that match" : " on this issue"} yet.`)
-        : alive ? `This session: ${k("m").toLocaleString()} passed a committee, ${k("w").toLocaleString()} in committee, ${law.toLocaleString()} became law${out ? `, ${out.toLocaleString()} didn't pass` : ""}, ${where(lis)}.`
-        : `This session: ${pl(lis.length, "bill")} ${where(lis)}, none still alive${law ? `; ${law.toLocaleString()} became law` : ""}.`;
+      // (With bills, the summary box above says what they are; this line only says when there are none. Its sentence for
+      // bills, "This session: 12 passed a committee, 40 in committee, ...", could no longer show: removed 2026-12-06.)
+      facts.textContent = lis.length ? "" : one ? `This session: no bills from ${name(one)}${filtered() && (TOPIC || $("#outcome").value || $("#party").value) ? " that match" : ""}.` : `This session: no bills${filtered() ? " that match" : " on this issue"} yet.`;
     } else if (VIEW === "laws") {
       const lis = rows().filter((li) => li.dataset.stage === "5" && passes(li));
       facts.textContent = lis.length ? `Since ${$("#yearSel option[value]:last-child")?.textContent || "2015"}, ${pl(lis.length, "law")} ${where(lis)}, newest first.` : "No laws yet.";
