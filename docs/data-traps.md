@@ -601,3 +601,18 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   saved from /votehistory disagree on a yea or nay (journals.KNOWN lists the 19 explained) or a saved one has no journal
   match (journals.UNMATCHED_OK, 14 of 4,207), and when more than 8 linked days a month old aren't read; it LOOKs at the
   counts.
+- **Roll calls read from a printed Journal (Utah, 2026-12-06).** states/ut/journals.py reads floor roll calls from the
+  daily House and Senate Journal PDFs (the vote pages are barred by robots.txt). Reading traps: page headers fall inside
+  name lists (four layouts); "Representatives" on its own line, "Senators" on the label line or before the first name
+  ("Senators Blouin N."); a short list after its label ("Absent was: Representative Mauga V."); columns one space apart
+  ("Brammer B. Buss E."); names as "Adams", "Adams J.", "Hayes, S." or "Acton, C.K."; U+2212 hyphens; the Senate's consent
+  to appointments, a roll call with no bill; members gone before the vote pages were read have no district there, so
+  seats also come from the first day's certification of membership. The Journals' own slips: a tally printed after the
+  lists before; a roll call not introduced; a member listed twice, or in two lists; an initial without its surname; the
+  nays labeled "Absent"; headers with the wrong month; a tally that isn't the API's or the vote page's (13 in 2026, 8 in
+  2025); two members swapped between lists with the tally right (1 in 2026, 14 in 2025, all in the Senate); and the last
+  day's House Journal of 2025 never posted. test/data_check.py (journals.py's `checks()`): FAIL when a used name has no
+  seat, when over 3% of a session's matched roll calls don't add up to their own tally (a reader gone wrong; fewer are the
+  Journals' slips, LOOK, names not used), when over 1% disagree with a saved vote page (fewer, LOOK), and when over 5% of
+  a session's recorded floor votes name no members though its Journals are read; LOOK for roll calls not matched to an
+  API vote and those whose tally isn't the API's.
