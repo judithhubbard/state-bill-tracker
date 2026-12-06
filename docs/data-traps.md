@@ -616,3 +616,25 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   Journals' slips, LOOK, names not used), when over 1% disagree with a saved vote page (fewer, LOOK), and when over 5% of
   a session's recorded floor votes name no members though its Journals are read; LOOK for roll calls not matched to an
   API vote and those whose tally isn't the API's.
+- **A law dated by the day its line was written, or by its chapter (2026-12-06, the site check).** The law's date on
+  the page is the governor's action (signed, law without signature, or signed with items vetoed), or the last house's
+  override vote; never the day the line was entered, nor a later chapter, Act, filing or publication line. (a) Lines
+  that write the governor's day in their words and carry another: Wisconsin "Report approved by the Governor on
+  12-9-2025. 2025 Wisconsin Act 51" in a line of 12-10 (AB 271 of 2025-26; 148 records of 2025-26); Oklahoma "Approved
+  by Governor 05/07/2026" on 05-11, and after the session "Approved by Governor 06/14/2024" on the last day, 05-30
+  (HB 2035; 470 records of 2025-26); Michigan "APPROVED BY GOVERNOR 11/18/2025 1:32 PM" and "PRESENTED TO GOVERNOR
+  11/17/2025" dated by the journal, 2025-12-02, sometimes before the event (SB 596; HB 4006 of 2023 "approved ...
+  04/05/2023" on 03-23); Louisiana's "Sent to the Governor by the Secretary of the Senate on 6/5/2025." in the Journal of
+  June 8; New Hampshire's "... without the signature of the governor June 26 2025" entered June 27. The converters date
+  such a line by the day it names (`states/named_day.py` `named_day()`: a day from 120 before to 60 after the line's,
+  else the line's). (b) The law's day taken from a later line: Florida's "Chapter No. 2026-91" (May 26 for SB 296's May
+  22 approval: nearly every law), Oregon's "Chapter 65, (2026 Laws)" read as a second signing (every law) and its "Filed
+  without Governor's signature." read as neither, Alabama's "Enacted" (the Act number's line), Alaska's "ASSIGNED
+  CHAPTER 23 SLA 26" for a Jun 19 override (HB 314), North Dakota's filing and Kentucky's delivery to the Secretary of
+  State for an override or a line-item veto, New Hampshire's "Enacted in accordance with Article 44 ... Chapter 338"
+  entered the day after an override. (c) Oklahoma's laws over a veto (LegiScan) had no date at all. test/data_check.py
+  (`check_governor_days()`): FAIL when a law's day isn't a day one of its signing lines names (the lines of the versions
+  with a line that day: a record joining two laws, Virginia's HB 1595 and SB 882 of 2023, has two signings), when a
+  veto's isn't its veto line's, and for the bills read by hand (`LAW_DAYS`); LOOK when a law over a veto with no signing
+  line isn't dated on the last override vote. Its limit: a converter that rewrites the governor's line ("SIGNED") leaves
+  the check only the step's day, so a converter must read the line's own day where its words give one.

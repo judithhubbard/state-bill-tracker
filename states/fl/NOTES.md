@@ -152,3 +152,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   pages, which its robots.txt allows; only the Journal's loaddoc.aspx is barred). Where a committee's chair isn't known
   (a local copy without committees, or just after an election, when the new term's committees aren't named), the asks go
   to the Senate President and the Speaker instead, asked about their house's budget.
+
+**The law's date (2026-12-06).** A law's day is "Approved by Governor" (or the law-without-signature line, else the override), not the "Chapter No." line a day to a week later (SB 296 of 2026: approved May 22, chapter May 26); since 2026-12-06. Nearly every law changed: 257 of 2024, 246 of 2025, 222 of 2026 (docs/data-traps.md).

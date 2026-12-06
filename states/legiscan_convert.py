@@ -31,6 +31,7 @@ import glob, html, json, os, re
 from datetime import date
 from collections import defaultdict
 from states.undated import settle
+from states.named_day import named_day
 
 # The shared step vocabulary a state's decode() returns: (house, kind, text, extra).
 #   refer (extra: comm), report (a committee approved it; extra comm), subreport (a subcommittee did), held (set aside
@@ -556,7 +557,12 @@ def load_session(R, session):
                 for h, k, t, extra in R.decode_line(i, written, ch, b, kind):
                     if h not in HOUSE:
                         h = "G" if k in ("signed", "nosign", "veto", "chapter", "sent") else (ch or "G")
-                    st.append({"date": extra.get("date") or (a.get("date") or "")[:10], "house": h, "kind": k, "text": t, "written": written,
+                    day = extra.get("date") or (a.get("date") or "")[:10]
+                    # The governor's day the line names, not the day it was entered (2026-12-06): Oklahoma's "Approved by
+                    # Governor 05/07/2026" is a line dated 2026-05-11 (HB 2035 of 2026; 443 of 1,016 lines of 2025-26).
+                    if k in ("sent", "signed", "nosign", "veto") and not extra.get("date"):
+                        day = named_day(written, day)
+                    st.append({"date": day, "house": h, "kind": k, "text": t, "written": written,
                                "comm": R.comm_name(extra.get("comm")) if extra.get("comm") else None, "extra": extra,
                                "tally": extra.get("tally") or tally_of(written), "ver": n})
             vers_steps[n] = sort_steps(st)
@@ -664,7 +670,10 @@ def load_session(R, session):
                 dates(lambda s: s["kind"] == "pass" and s["house"] == R.lower, "all"),
                 "",
                 dates(lambda s: s["kind"] == "sent") if stage >= 4 and kind == "bill" else "",
-                dates(lambda s: s["kind"] in ("signed", "nosign")) or (dates(lambda s: s["kind"] == "chapter") if stage == 5 else ""),
+                # The governor's action, else the last override vote (Oklahoma's 51 laws over a veto in 2025-26 had
+                # no date at all: "Became law over the governor's veto · ", 2026-12-06), else the chapter.
+                dates(lambda s: s["kind"] in ("signed", "nosign")) or (
+                    (dates(lambda s: s["kind"] == "override") or dates(lambda s: s["kind"] == "chapter")) if stage == 5 else ""),
                 dates(lambda s: s["kind"] == "veto"),
             ],
             "votes": S.votes(bs, steps),

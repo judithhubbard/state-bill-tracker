@@ -963,7 +963,9 @@ def record(session, b, tx, hist, votes, find, parties, house_names):
             dates(lambda s: s[2] == "PASSED HOUSE", "all"),
             "",
             dates(lambda s: s[3] == "sent") if stage >= 4 else "",
-            dates(lambda s: s[3] in ("signed", "enacted")) if stage == 5 else "",
+            # The governor's signing, else "Enacted" (2026-12-06: SB 25 of 2025 showed Apr 9, its Act's line, for the
+            # Apr 1 "Signed by Governor").
+            (dates(lambda s: s[3] == "signed") or dates(lambda s: s[3] == "enacted")) if stage == 5 else "",
             dates(lambda s: s[3] == "vetoed"),
         ],
         "votes": fvotes, "firstComms": [(origin, first_ref, first_report == "pass" or bool(passed))] if first_ref else [],

@@ -191,3 +191,5 @@ read on GitHub, about half get a line. Hand-checked 2026-12-03 against 25 notes 
 stock robots.txt, no crawl delay): the first rule wrote 20 headlines, 16 right; the misses (HB 1575's fund, SB 2046's
 "See attached", SB 2155's unrelated remark and HB 1034's "minimal" read as "No cost") made the rules above, after which
 all 22 headlines among the 25 were right and the other 3 the link alone.
+
+**The law's date (2026-12-06).** A law over a veto is dated by the second house's override vote, not "Filed with Secretary of State" (HB 1416 of 2023: Apr 19, not Apr 20); since 2026-12-06.

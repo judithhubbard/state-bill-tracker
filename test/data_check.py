@@ -204,6 +204,61 @@ def check_journals(state, loaded):
             say(state, "FAIL", f"{s}: journals: checks() failed ({type(e).__name__}: {e})")
 
 
+# The governor's day (2026-12-06, docs/data-traps.md): a law's date is the day the governor signed it (or let it become law,
+# or the last house overrode the veto), not the day its line was entered, nor a later chapter, Act or filing line.
+# Wisconsin ("Report approved by the Governor on 12-9-2025" in a line of 12-10), Oklahoma ("Approved by Governor
+# 05/07/2026" on 05-11) and Michigan (the journal's day) write the governor's day in the line; Florida, Oregon, Alabama
+# and Alaska took the law's day from its chapter or Act line. The converters read a line's own day with states/named_day.py.
+# A signing line: the shared "SIGNED ..." (in capitals: Virginia's "Signed by President" is the Senate's), or wording
+# that names the governor (or the Mayor, or the President of the United States).
+SIGN_CAPS = re.compile(r"^SIGNED\b(?! BY (?:THE )?(?:SPEAKER|PRESIDENT OF|LIEUTENANT))|^SIGNED BY THE PRESIDENT$")
+SIGN_WORDS = re.compile(r"^(?:signed|approved|enacted)(?: into law)? by (?:the )?(?:governor|mayor)\b|^governor (?:signed|approved)|"
+                        r"governor approved bill|^(?:became|becomes|enacted|filed|law) (?:law )?(?:w/o|without) (?:the )?"
+                        r"(?:(?:governor|mayor)'?s? )?signature|^signed into law", re.I)
+VETO_LINE = re.compile(r"^(?:VETOED\b|vetoed by (?:the )?(?:governor|mayor)\b|pocket veto)", re.I)
+# Bills read by hand against the official record (the 2026-12-06 site check): (state, session, bill) -> law day.
+LAW_DAYS = {("wi", "2025", "AB271"): "2025-12-09", ("ok", "2025", "HB2035"): "2026-05-07", ("fl", "2026", "SB296"): "2026-05-22",
+            ("fl", "2026", "HB589"): "2026-05-06", ("or", "2026", "HB4137"): "2026-03-31", ("mi", "2025", "SB596"): "2025-11-18",
+            ("ak", "2025", "HB314"): "2026-06-19"}
+
+
+def check_governor_days(state, loaded):
+    named_day = importlib.import_module("states.named_day").named_day
+    for s, recs in loaded.items():
+        bad, vbad, ovr = [], [], []
+        for r in recs:
+            kd = r["keyDates"]
+            acts = [(d, t) for v in r["vers"] for d, t in v["actions"] if d]
+            law, veto = (kd[5] or "").split(";")[-1], (kd[6] or "").split(";")[-1]
+            want = LAW_DAYS.get((state, str(s), r["nums"][0]))
+            if want and law != want:
+                bad.append(f"{r['nums'][0]} {law or 'no date'} (read by hand: {want})")
+            elif r["stage"] == 5 and law:
+                # The versions with a line that day (a record joining two bills that each became law: Virginia's
+                # HB 1595 of 2023, re-enacted with the governor's changes on Apr 12, and its twin SB 882, signed Feb 27).
+                mine = [v for v in r["vers"] if any(d == law for d, _ in v["actions"])] or r["vers"]
+                days = {named_day(t, d) for v in mine for d, t in v["actions"] if d and (SIGN_CAPS.search(t) or SIGN_WORDS.search(t))}
+                if days and law not in days:
+                    bad.append(f"{r['nums'][0]} {law} (the governor's line: {', '.join(sorted(days))})")
+                elif not days:
+                    over = [d for d, t in acts if re.search(r"overrid|notwithstanding", t, re.I) and not re.search(
+                        r"fail|sustain|took up|taken up|refer|receiv|posted|motion|consideration|items?\b|reconsider", t, re.I)]
+                    # (Not a law the governor signed with items vetoed, dated by that; nor Montana's override by mail poll,
+                    # dated when the poll closed.)
+                    if over and law != max(over) and not any(re.search(r"line.item|items (?:in|of) it|by mail poll", t, re.I) for _, t in acts):
+                        ovr.append(f"{r['nums'][0]} {law} (last override {max(over)})")
+            if r["stage"] == 6 and veto:
+                days = {named_day(t, d) for d, t in acts if VETO_LINE.search(t)}
+                if days and veto not in days:
+                    vbad.append(f"{r['nums'][0]} {veto} (the veto's line: {', '.join(sorted(days))})")
+        if bad:
+            say(state, "FAIL", f"{s}: {len(bad)} laws dated other than the governor's day their record names, e.g. {bad[:3]}")
+        if vbad:
+            say(state, "FAIL", f"{s}: {len(vbad)} vetoes dated other than the day their record names, e.g. {vbad[:3]}")
+        if ovr:
+            say(state, "LOOK", f"{s}: {len(ovr)} laws over a veto not dated on the last override vote, e.g. {ovr[:3]}")
+
+
 def check(state):
     P = importlib.import_module(f"states.{state}.profile")
     C = importlib.import_module(f"states.{state}.convert")
@@ -233,6 +288,7 @@ def check(state):
         if tests:
             say(state, "FAIL", f"{s}: {len(tests)} test entries shown as bills, e.g. {tests[:4]}")
     check_twins(state, loaded)
+    check_governor_days(state, loaded)
     # A veto overridden later, still shown as a veto (states/overrides.py, docs/data-traps.md, 2026-12-03): Massachusetts
     # 2021-22's light H4005-H4018 (chapters of the session laws), Idaho 2023's H 292 ("Veto OVERRIDDEN by both House and
     # Senate", chapter 200), Kansas's SB 117 and Hawaii's SB 2077 of 2015-16. A vetoed record whose history, after its

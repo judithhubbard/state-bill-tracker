@@ -677,8 +677,11 @@ def load_session(session):
                 dates(lambda h, t, c: t == "PASSED HOUSE", "all"),
                 "",
                 dates(lambda h, t, c: t == "DELIVERED TO GOVERNOR") if stage >= 4 and not amendment else "",
-                dates(lambda h, t, c: t.startswith("SIGNED") or t.startswith("Became law") or c == "129" or c == "status" and t.startswith("Law"))
-                if stage == 5 else "",
+                # The signing (or law without signature), else the override, else the chapter (2026-12-06: HB 314 of
+                # 2025-26 showed Aug 18, "ASSIGNED CHAPTER 23 SLA 26", for the Jun 19 "GOVERNOR VETO OVERRIDDEN").
+                (dates(lambda h, t, c: t.startswith("SIGNED") or t.startswith("Became law"))
+                 or dates(lambda h, t, c: c == "040")
+                 or dates(lambda h, t, c: c == "129" or c == "status" and t.startswith("Law"))) if stage == 5 else "",
                 dates(lambda h, t, c: t == "VETOED"),
             ],
             "votes": votes, "firstComms": [(origin, cname(first_ref), left)] if first_ref else [],

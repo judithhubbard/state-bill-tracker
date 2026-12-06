@@ -550,9 +550,13 @@ def record(session, b, p, amendment, chapters, rolls, by_bill, seat, members):
     in_conf = bool(differ) and any(s[3] == "confcomm" for s in steps)
     ch_no = chapter.get("chapter") if stage == 5 and chapter.get("veto") != "Measure Vetoed" else None
     if stage == 5 and overridden and not any(s[3] == "lawnote" for s in steps):
-        steps.append((max(s[0] for s in steps), "G", "Became law over the governor's veto" + (f" (chapter {ch_no})" if ch_no else ""), "lawnote"))
+        # On the second house's override vote, not the later filing with the Secretary of State (2026-12-06: HB 1416 of
+        # 2023 showed Apr 20, its filing, for the Senate's Apr 19 override).
+        steps.append((max((s[0] for s in steps if s[3] == "override"), default=max(s[0] for s in steps)), "G",
+                      "Became law over the governor's veto" + (f" (chapter {ch_no})" if ch_no else ""), "lawnote"))
     elif stage == 5 and not law and not overridden:
         steps.append((max(s[0] for s in steps), "G", "Became law without the governor's signature" + (f" (chapter {ch_no})" if ch_no else ""), "lawnote"))
+    steps.sort(key=lambda s: s[0])  # (the override's note in its day's place)
 
     # Where it is now.
     comm_now = comm if place == "committee" and stage in (0, 2) and not withdrawn else None

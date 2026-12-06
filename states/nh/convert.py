@@ -36,6 +36,7 @@ from zoneinfo import ZoneInfo
 
 from states.nh import profile as P
 from states.undated import settle
+from states.named_day import named_day
 
 HOUSE = {"S": "Senate", "H": "House"}
 CURRENT = P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)
@@ -363,7 +364,11 @@ def load_session(session):
             h = d[4] if d[4] in HOUSE else origin
             # The line's own date, never the effective date it may also give ("...; Chapter 340;eff. 01/01/2027", or a
             # line that is only one: "I. Sections 1-4 Effective 01/01/2027"): those take the entry's day.
-            day = _real_day(iso(re.split(r"\beff(?:ective)?\b", a, flags=re.I)[0])) or iso(d[2])
+            # (Or a governor's line's written out: "... without the signature of the governor June 26 2025", HB 81 of 2025,
+            # entered June 27.)
+            own = re.split(r"\beff(?:ective)?\b", a, flags=re.I)[0]
+            day = _real_day(iso(own)) or (named_day(own, iso(d[2])) if re.match(r"(?:Signed by|Vetoed by|Law Without|Enacted in accordance)", a, re.I)
+                                          else iso(d[2]))
             if iso(d[2]) and abs((datetime.fromisoformat(iso(d[2])) - datetime.fromisoformat(day)).days) > 180:
                 day = iso(d[2])  # a slip in the line's date ("04/13/2022" in HB 49 of 2023, "03/06/2035" in HB 425 of 2025)
             if re.match(r"(?:Signed by|Vetoed by|Law Without|Enacted in accordance)", a, re.I):
@@ -577,7 +582,10 @@ def load_session(session):
                 "",
                 # Both houses adopting the enrolled bills report (the day it's presented to the governor isn't recorded).
                 dates(lambda h, t, k: k == "enroll") if stage >= 4 and not amendment else "",
-                dates(lambda h, t, k: k in ("sign", "nosign")) or (dates(lambda h, t, k: k == "override") if stage == 5 else ""),
+                # (A law over a veto: the override, not the "Enacted in accordance with Article 44 ... Chapter 338" line
+                # entered the next day, HB 1102 of 2026; 2026-12-06.)
+                (dates(lambda h, t, k: k == "override") if stage == 5 and dates(lambda h, t, k: k == "veto") else "")
+                or dates(lambda h, t, k: k in ("sign", "nosign")) or (dates(lambda h, t, k: k == "override") if stage == 5 else ""),
                 dates(lambda h, t, k: k == "veto"),
             ],
             "votes": votes, "firstComms": [(refs[0][0], refs[0][1], left)] if refs else [],

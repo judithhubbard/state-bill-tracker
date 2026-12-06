@@ -988,7 +988,10 @@ def record(session, b, parties):
             dates(lambda s: s[2] == "PASSED HOUSE", "all"),
             "",
             dates(lambda s: s[3] == "sent") if stage >= 4 else "",
-            dates(lambda s: s[3] in ("signed", "nosign", "chapter", "override")) if stage == 5 else "",
+            # The governor's day, else the override's, else the chapter's (2026-12-06): "Chapter No. 2026-91" comes days
+            # after "Approved by Governor" (SB 296 of 2026: May 26 for May 22), and was shown as the signing.
+            (dates(lambda s: s[3] in ("signed", "nosign")) or dates(lambda s: s[3] == "override")
+             or dates(lambda s: s[3] == "chapter")) if stage == 5 else "",
             dates(lambda s: s[3] == "vetoed"),
         ],
         "votes": fvotes, "firstComms": [(origin, first_ref, left_first)] if first_ref else [],
