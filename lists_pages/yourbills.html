@@ -757,7 +757,7 @@ function drawNotes(mine) {
 function adopt(l) {
   for (const b of listBills(l)) {
     const w = readWatch(b.st), k = `${b.session}:${b.num}`;
-    if (!(k in w)) { w[k] = { seen: today(), stance: b.stance }; writeWatch(b.st, w); }
+    if (!(k in w)) { w[k] = { seen: today(), stance: explicitSide(l, b) }; writeWatch(b.st, w); }
   }
 }
 $("share").addEventListener("click", async (e) => {
@@ -842,7 +842,7 @@ async function drawList(l) {
   LREM.set(l.slug, off); LPREV.set(l.slug, [...l.bills]);
   const all = [...bills, ...[...off.values()].map((r) => parseCross(r.c)).filter(Boolean).map((b) => ({ ...b, stance: sideOf(l, b.sign) }))];
   const g = () => groupFor(t?.items || all), isOff = (x) => off.has(x.key);
-  const opt = { tab: `l${domId(l.slug)}`, get byState() { return g() === "state"; }, get groupBy() { return g(); }, stance: showStance(l), noteOf: (x) => noteOf(l, x),
+  const opt = { tab: `l${domId(l.slug)}`, sideWho: "list", get byState() { return g() === "state"; }, get groupBy() { return g(); }, stance: showStance(l), noteOf: (x) => noteOf(l, x),
     isNew: (x) => !isOff(x) && WatchRows.news.isNew(x), noStar: true, ownList: l.slug, isOff,
     after: (x) => rmBit(isOff(x), rowName(x), `data-lrm="${esc(l.slug)}|${esc(x.key)}"`, `data-lundo="${esc(l.slug)}|${esc(x.key)}"`),
     onOpen: (oid, x) => seenIn(id, x) };
@@ -940,7 +940,7 @@ async function refreshLists() {
 // New on its tab: a bill added to the list, or with an action, since the tab was last viewed (before this page kept
 // that: a bill added since it was followed).
 const FOLLOWED = {};        // slug -> the followed list's rows as drawn
-const FOLLOWSIDES = {};     // slug -> whether the list states sides (showStance())
+const FOLLOWSIDES = {};     // slug -> the list (explicitSide() reads its sides)
 async function drawFollow(slug) {
   const id = `follow:${slug}`, p = panelOf(id);
   if (!p) return;
@@ -971,14 +971,14 @@ async function drawFollow(slug) {
   const known = new Set(was.known || []);
   const added = (x) => { const rec = readSeen()[id]; return rec ? !(x.key in rec) : !known.has(x.key); };
   const g = () => groupFor(t?.items || []);
-  const opt = { tab: `f${domId(slug)}`, get byState() { return g() === "state"; }, get groupBy() { return g(); }, stance: showStance(l), noteOf: (x) => noteOf(l, x),
+  const opt = { tab: `f${domId(slug)}`, sideWho: "list", get byState() { return g() === "state"; }, get groupBy() { return g(); }, stance: showStance(l), noteOf: (x) => noteOf(l, x),
     isNew: (x) => added(x) || WatchRows.news.isNew(x), onOpen: (oid, x) => seenIn(id, x) };
   const kept = OneList.cached(bills);
   if (kept.length === bills.length && !t?.items) OneList.draw(sb, kept, opt);
   const rows = await OneList.items(bills);
   if (t) Object.assign(t, { items: rows, opt });
   OneList.draw(sb, rows, opt);
-  FOLLOWED[slug] = rows; FOLLOWSIDES[slug] = showStance(l);
+  FOLLOWED[slug] = rows; FOLLOWSIDES[slug] = l;
   listNews(id);
   loaded(id, rows.map((x) => ({ key: x.key, last: x.last })), rows.filter(opt.isNew).map((x) => x.key));
   if (id === CUR) drawGbar();
@@ -1136,7 +1136,7 @@ $("panels").addEventListener("click", (e) => {
       const w = readWatch(x.st), k2 = `${x.session}:${x.num}`;
       if (k2 in w) continue;
       // (The list's own side only where the list states sides; otherwise no side yet, as any star.)
-      w[k2] = { seen: x.last || today(), stance: FOLLOWSIDES[a.dataset.addall] ? x.stance || null : null };
+      w[k2] = { seen: x.last || today(), stance: FOLLOWSIDES[a.dataset.addall] ? explicitSide(FOLLOWSIDES[a.dataset.addall], x) : null };
       writeWatch(x.st, w);
       n++;
     }

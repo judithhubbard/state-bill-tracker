@@ -68,7 +68,8 @@ a { color: var(--navy); }
   var parse = function (s) { try { return JSON.parse(s); } catch (e) { return undefined; } };
   var isObj = function (v) { return !!v && typeof v === "object" && !Array.isArray(v); };
   // A watchlist entry: { seen, stance }; older pages saved just the date.
-  var entry = function (v) { return typeof v === "string" ? { seen: v, stance: "support" } : v; };
+  // (No side for an entry that is just the date, as any star: 2026-12-06.)
+  var entry = function (v) { return typeof v === "string" ? { seen: v, stance: null } : v; };
 
   // The merged value for one name, or null to leave this browser's value alone.
   function merge(name, mine, theirs) {

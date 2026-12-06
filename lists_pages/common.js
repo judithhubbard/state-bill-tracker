@@ -73,6 +73,10 @@ function listBills(l) {
 // Support and oppose are shown when they tell something: on a list that states sides (every list saved since 2026-12-06,
 // where a bill without one shows none), an older group's list, or a list that opposes any bill.
 const showStance = (l) => !!l.sides || oldSupport(l);
+// The side a bill brings into this browser's watchlist from a list ("Add all to my watchlist", another device's list): only
+// one the list states, "-" oppose, or "+" support on a list with sides; an older list's support with no sign was its
+// editor's default, not a choice, so it brings none (2026-12-06).
+const explicitSide = (l, x) => (x.stance === "oppose" ? "oppose" : l.sides && x.stance === "support" ? "support" : null);
 // A list's section headings (2026-12-06): [{title, first}], each placed before the bill `first` (a key, no sign). The
 // list's bills (with .key) under their headings, in the list's order: [{title, xs}]; bills before the first heading come
 // first, with title "".

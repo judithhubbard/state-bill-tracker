@@ -6132,7 +6132,8 @@ function carryCandidates() {
     for (const e of b.earlier) {
       if (e[0] !== prev) continue;
       const hit = e[1].split(" / ").map(baseNum).find((n) => old.has(n) && !handled.has(n));
-      if (hit) { out.push({ b, was: hit, stance: old.get(hit).stance || "support" }); break; }
+      // (Its side as it was, none if none: a bill carried to its new number never gains one, 2026-12-06.)
+      if (hit) { out.push({ b, was: hit, stance: old.get(hit).stance || null }); break; }
     }
   }
   return out;
@@ -7973,7 +7974,8 @@ function loadWatch() {
   ["watch", "log", "stance"].forEach(adoptShared);
   try {
     const raw = JSON.parse(localStorage.getItem(WATCH_STORE) || "{}");
-    WATCH = new Map(Object.entries(raw).map(([k, v]) => [k, typeof v === "string" ? { seen: v, stance: "support" } : v]));
+    // (An entry from before sides were kept is just the day seen: no side, as any star, 2026-12-06; it read as support.)
+    WATCH = new Map(Object.entries(raw).map(([k, v]) => [k, typeof v === "string" ? { seen: v, stance: null } : v]));
   } catch (e) { WATCH = new Map(); }
 }
 function saveWatch() { try { localStorage.setItem(WATCH_STORE, JSON.stringify(Object.fromEntries(WATCH))); } catch (e) {} schedulePub(); }
@@ -8224,10 +8226,10 @@ function setMyPublished(v) { try { v ? localStorage.setItem(PUB_STORE(), JSON.st
 const PUBTEXT_STORE = () => `${STORE}pubtext:${DATA.session}`;
 function pubText() { try { return JSON.parse(localStorage.getItem(PUBTEXT_STORE()) || "null") || { intro: "", notes: {} }; } catch (e) { return { intro: "", notes: {} }; } }
 function setPubText(v) { try { localStorage.setItem(PUBTEXT_STORE(), JSON.stringify(v)); } catch (e) {} }
-// The watched bills as the list writes them ("A1234", "-S55" to oppose), in the order the Watchlist tab shows them
-// (watchrows.js's: what's due first).
+// The watched bills as the list writes them ("+A1234" support, "-S55" oppose, "A12" no side), in the order the Watchlist tab
+// shows them (watchrows.js's: what's due first).
 const watchCodes = () => WatchRows.ordered(BILLS.filter(isWatched).map((b) => watchRow(b)))
-  .map((r) => (r.stance === "oppose" ? "-" : "") + r.num).filter((c) => /^-?[A-Z]{1,7}\d{1,6}$/.test(c)).slice(0, 500);
+  .map((r) => (r.stance === "oppose" ? "-" : r.stance === "support" ? "+" : "") + r.num).filter((c) => /^[-+]?[A-Z]{1,7}\d{1,6}$/.test(c)).slice(0, 500);
 // The site's top (the folder above the state's), where /list/ and /your-bills/ are.
 const siteTop = () => (ROOT ? new URL("../", ROOT).href : "");
 // (/list/<slug>, whose link previews show the list: lists_pages/bill_worker.js's listPage(), 2026-12-05.)
@@ -8392,10 +8394,11 @@ async function loadPublishedList(slug) {
 // What my shared list should hold now.
 const PUB_DEFAULT = "Bills I'm following";
 function pubPayload(mine) {
-  const group = !!mine?.group, t = pubText(), bills = watchCodes(), keep = new Set(bills.map((c) => c.replace(/^-/, "")));
+  const group = !!mine?.group, t = pubText(), bills = watchCodes(), keep = new Set(bills.map((c) => c.replace(/^[-+]/, "")));
   const notes = {};
   if (group) for (const [k, v] of Object.entries(t.notes || {})) if (keep.has(k) && String(v).trim()) notes[k] = String(v).trim();
-  return { state: STATE.code, session: DATA.session, title: (mine?.title || "").trim() || PUB_DEFAULT, bills, intro: group ? (t.intro || "").trim() : "", notes };
+  // (sides: "+" support, no sign no side; lists_pages/common.js's sideOf(), 2026-12-06.)
+  return { state: STATE.code, session: DATA.session, sides: 1, title: (mine?.title || "").trim() || PUB_DEFAULT, bills, intro: group ? (t.intro || "").trim() : "", notes };
 }
 const pubSig = (p) => JSON.stringify([p.title, p.bills, p.intro, p.notes]);
 let PUB_TIMER = null;
@@ -8539,7 +8542,9 @@ async function publishAction(btn) {
       if (l.state === "all") return pubSay("That key is for a list shared from Your bills; use it there.", true);
       if (l.state !== STATE.code || l.session !== DATA.session) return pubSay("That key is for another state's or session's list.", true);
       // Its bills join this browser's watchlist.
-      const want = new Map(l.bills.map((n) => (n.startsWith("-") ? [n.slice(1), "oppose"] : [n, "support"])));
+      // (A side only where the list states it: "-" oppose, "+" support; no sign is no side, as older lists wrote both a
+      // support and none so. 2026-12-06.)
+      const want = new Map(l.bills.map((n) => (n.startsWith("-") ? [n.slice(1), "oppose"] : n.startsWith("+") ? [n.slice(1), "support"] : [n, null])));
       for (const b of BILLS.filter((b) => b.nums.some((n) => want.has(baseNum(n))))) {
         if (!isWatched(b)) WATCH.set(billKey(b), { seen: b.last || "", stance: want.get(b.nums.map(baseNum).find((n) => want.has(n))) });
       }
@@ -8789,15 +8794,9 @@ function renderWatchView() {
   const { active, idle, decided } = items, every = [...active, ...idle, ...decided];
   $("wlActions")._items = every;
 
-  // Grouped by deadline; each group offers one email per person covering several of its bills.
+  // (Grouped by deadline. No "2 of these need ..." lines, 2026-12-06: writeMine()'s one line instead.)
   const groups = Object.keys(W_GROUPS).map((g) => [g, active.filter((x) => deadlineOf(x.b).g === g)]).filter(([, xs]) => xs.length);
-  const multiAll = {};
-  const multiFor = (g, xs) => multiOf(g, xs).map(({ k, ys, who, label }) => {
-    multiAll[k] = ys;
-    return `<p class="multi">${num(ys.length)} of these need ${esc(who)}. <button class="act-btn" type="button" data-multi="${esc(k)}">${esc(label)}</button></p>`;
-  }).join("");
   $("wlActions").innerHTML = ""; $("wlActions").hidden = true;
-  $("wlList")._multi = multiAll;
   if (ONE_CARD()) return embedCard(every[0], (x) => watchCard(x, true));
   if (OWN_ROWS()) {
     // The rows (watchrows.js): every group with its note, each row opening its card below it (toggleRow()); one email for
@@ -8808,17 +8807,19 @@ function renderWatchView() {
     // "Group by: Deadline · Your side" (the same choice as on Your bills) and Edit, which shows Remove on each row; no
     // star on the rows (2026-12-05, the owner: every row here is starred). A bill removed stays, greyed, to undo.
     const gb = WatchRows.groupBy() === "side" ? "side" : "deadline";
-    $("wlList").innerHTML = !list.length ? "" : `${newsBox(rows.filter((r) => isWatched(r.b)))}${WatchRows.groupBar(gb, { states: false, edit: true, editing: W_EDIT })}<div class="wrows" id="wlRows"></div>${acts ? acts.html : actionRecord(here)}`;
+    $("wlList").innerHTML = !list.length ? "" : `${newsBox(rows.filter((r) => isWatched(r.b)))}${WatchRows.groupBar(gb, { states: false, edit: true, editing: W_EDIT })}${SHARED ? "" : WatchRows.writeHtml(writeMine(here))}<div class="wrows" id="wlRows"></div>${acts ? acts.html : actionRecord(here)}`;
     if (!list.length) { $("wlList")._rows = rowMap; return; }
     if (acts) { for (const [id, r] of acts.map) rowMap.set(id, r); $("wlList")._acts = acts.rows; }
-    WatchRows.draw($("wlRows"), rows, { tab: "w", oneState: true, stName: stateName,
+    // (A shared list shown here: its sides are the list's, "List supports"; else the reader's own, "You support".)
+    WatchRows.draw($("wlRows"), rows, { tab: "w", oneState: true, stName: stateName, sideWho: SHARED ? "list" : "you",
       isNew: (r) => isWatched(r.b) && hasNews(r.b),
       newText: (r) => { const [d, t] = newActions(r.b)[0]; return `${newsWhat(t, d, r.b)} · ${fmtDate(d)}`; },
       oddsOf: (r) => (r.b.stage >= 5 || BF.foldOf(r.b) || (r.b.stage <= 2 && endedOf(r.b)) ? "" :stepOdds(r.b, roadOf(r.b, false).now)), wroteOf: (r) => fuLine(r.b) || taWrote(r.b),
       buttons: (r) => listButton(r.b), groupBy: gb, isOff: (r) => !isWatched(r.b), after: (r) => removeBit(r.b),
       card: (r) => (W_OPEN.has(billKey(r.b)) && r.w ? watchCard(r.w, true) : null),
       onRow: (id, r) => rowMap.set(id, r),
-      groupExtra: (g, xs) => (g === "done" || g === "idle" ? "" : multiFor(g, xs.map((r) => r.w).filter((x) => x?.key))) });
+      // (No "2 of these need Sen. Thune" above a group, 2026-12-06: one line to the reader's own legislators instead, writeMine().)
+    });
     $("wlList")._rows = rowMap;
     for (const d of $("wlRows").querySelectorAll(".wr-emb .morebill")) fillDetail(d);
     return;
@@ -8830,7 +8831,7 @@ function renderWatchView() {
       <p class="wsub">Something you can do now on each of these, soonest deadline first.</p>
       ${groups.map(([g, xs], i) => `<details class="wgroup" data-wgroup="${g}"${W_GROUP_OPEN.get(g) ?? i === 0 ? " open" : ""}>
         <summary><span class="wgtitle">${W_GROUPS[g][0]} <span class="n">${num(xs.length)}</span></span><span class="wgsub">${esc(W_GROUPS[g][1]())}</span></summary>
-        ${multiFor(g, xs)}<div class="wcards needs">${xs.map(cardFor).join("")}</div></details>`).join("")}</section>` : ""}
+        <div class="wcards needs">${xs.map(cardFor).join("")}</div></details>`).join("")}</section>` : ""}
     ${idle.length ? `<details class="wsec idle" data-wsec="idle"${W_SEC_OPEN().idle === false ? "" : " open"}><summary><h2>Out of time this session <span class="n">${num(idle.length)}</span></h2>
       </summary><div class="wcards idle">${idle.map(cardFor).join("")}</div></details>` : ""}
     ${decided.length ? `<details class="wsec idle decided" data-wsec="decided"${W_SEC_OPEN().decided === false ? "" : " open"}><summary><h2>Decided <span class="n">${num(decided.length)}</span></h2>
@@ -8838,49 +8839,42 @@ function renderWatchView() {
     ${SHARED ? "" : actionRecord(list)}`;
   if (EMBED) embedSize();
 }
-// A group's bills (watchItems() entries with someone to ask) that need the same person, two or more: one email about all
-// of them. [{k, ys, who ("the governor's office"), label ("Copy one email about all 4")}]. The Watchlist tab's groups, and
-// the list pages' (/list/, /your-bills/: embedMulti()).
-function multiOf(g, xs) {
-  const byPerson = new Map();
-  for (const x of xs) { const k = `${g}|${x.key.gov ? "gov" : `${x.key.house}:${lastName(x.key.name)}`}`; (byPerson.get(k) || byPerson.set(k, []).get(k)).push(x); }
-  return [...byPerson.entries()].filter(([, ys]) => ys.length > 1).map(([k, ys]) => ({ k, ys,
-    who: ys[0].key.gov ? EXEC.office.replace(/^\w/, (c) => c.toLowerCase()).replace(/^(?!the )/, "the ") : titleOf(ys[0].key),
-    label: `${copyLabel(ys[0].key).replace("Copy", "Copy one")} about all ${num(ys.length)}` }));
+// One message to the reader's own legislators about the bills they took a side on (2026-12-06, the owner: in place of
+// "2 of these need Sen. Thune. Copy one message about all 2" above each group, which named leaders and chairs who aren't
+// the reader's, mixed sides and cluttered the list; leaders and chairs stay in each bill's card). bills: the list's bills
+// of this page's session; their sides are the reader's own (the star's, else the card's "Your side"). Null when the
+// reader hasn't set their legislators (myReps()) or took no side on any of them. Else watchrows.js's writeHtml()'s
+// {n, place, whom, who, to, subject, text}.
+function writeMine(bills) {
+  const reps = myReps();
+  const xs = bills.map((b) => ({ b, s: watchStance(b) || panelStances()[billKey(b)] || null })).filter((x) => x.s === "support" || x.s === "oppose");
+  if (!reps.length || !xs.length) return null;
+  const people = DATA.contacts?.people || {};
+  const info = (r) => people[r.name] || Object.entries(people).find(([nm]) => lastName(nm) === r.last && (LEGS.find((L) => L.name === nm)?.house || r.house) === r.house)?.[1] || {};
+  const greet = `Dear ${andList(reps.map((r) => `${GREET[r.house] || r.title} ${shortName(r.name)}`))},`;
+  const line = (x) => `- ${x.b.nums.join(" / ")}, ${x.b.title}`;
+  const body = [["support", "I support"], ["oppose", "I oppose"]].map(([k, w]) => [w, xs.filter((x) => x.s === k)]).filter(([, ys]) => ys.length)
+    .map(([w, ys]) => `${w} ${ys.length === 1 ? "this bill" : "these bills"}:\n\n${ys.map(line).join("\n")}`).join("\n\n");
+  const one = xs.length === 1 ? xs[0] : null;
+  return { n: xs.length, place: STATE.code === "us" ? "Congress" : STATE.name || "state",
+    whom: STATE.code === "us" ? "your senators and representative" : `your ${REPS_WORD}`,
+    who: reps.map((r) => `${r.title} ${r.name}`.trim()), to: reps.map((r) => info(r).email).filter(Boolean),
+    subject: one ? `${one.b.nums[0]}: I ${one.s} it` : "Bills I support or oppose",
+    text: `${greet}\n\nAs your constituent, I'm writing about ${one ? "a bill" : "bills"} now before you.\n\n${body}\n\nThank you,\n[Your name]\n[Your address]` };
 }
-// The list pages ask a state's frame for those lines ({sbtMulti: id, code: "2025.list.A1.-S2", mine}): it answers
-// {sbtMultiAns: id, lines: [{g (the group: watchrules.js's soon, session, year, later), n, who, label, text (the email),
-// nums}]}; the page copies the text itself when its button is pressed. mine: this browser's own stars (their sides).
-async function embedMulti(id, code, mine) {
+// The list pages ask a state's frame for that line ({sbtWrite: id, nums: [the list's bills of this session]}): it answers
+// {sbtWriteAns: id, w (writeMine()'s, or null)}.
+async function embedWrite(id, nums) {
   while (!DATA) await new Promise((r) => setTimeout(r, 200));
-  const e = embedOf(code);
-  const answer = (lines) => { try { parent.postMessage({ sbtMultiAns: id, lines }, location.origin); } catch (err) {} };
-  if (!e || !e.list || e.session !== DATA.session) return answer([]);
-  const bills = BILLS.filter((b) => b.nums.some((n) => e.shared.has(baseNum(n))));
+  const answer = (w) => { try { parent.postMessage({ sbtWriteAns: id, w }, location.origin); } catch (err) {} };
   try {
+    loadWatch();
+    const want = new Set(nums.map(baseNum));
+    // (Their titles are in the bills' own data, read first.)
+    const bills = BILLS.filter((b) => b.nums.some((nm) => want.has(baseNum(nm))));
     await needBills(bills);
-    await need("stats");
-    for (let pass = 0; pass < 3; pass++) {
-      if (mine) loadWatch();
-      const keep = SHARED;
-      SHARED = mine ? null : e.shared;
-      let lines = [];
-      try {
-        MISSING.clear();
-        const stanceOf = (b) => (mine ? watchStance(b) : sharedStance(b)) || "support";
-        const { active } = watchItems(bills, stanceOf);
-        if (!MISSING.size) {
-          const gs = new Map();
-          for (const x of active) { const g = deadlineOf(x.b).g; (gs.get(g) || gs.set(g, []).get(g)).push(x); }
-          lines = [...gs].flatMap(([g, xs]) => multiOf(g, xs).map(({ ys, who, label }) => ({ g, n: ys.length, who, label,
-            text: draftFor(ys[0].key, ys.map((x) => ({ b: x.b, ask: x.key.ask }))), nums: ys.map((x) => baseNum(x.b.nums[0])) })));
-        }
-      } finally { SHARED = keep; }
-      if (!MISSING.size) return answer(lines);
-      await Promise.all([...MISSING].map((k) => need(k)));
-    }
-  } catch (err) {}
-  answer([]);
+    answer(writeMine(bills));
+  } catch (err) { answer(null); }
 }
 // A bill's card: what it does, where it stands, the one thing to ask now and whom, your side and the actions you've logged,
 // and "More about this bill". bodyOnly: without its heading (number, star, status, title), for a card opened below its
@@ -10139,12 +10133,8 @@ function wire() {
       renderWatchView();
     }
   });
-  $("wlList").addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-multi]"); if (!btn) return;
-    const xs = $("wlList")._multi[btn.dataset.multi];
-    countUse("email-copied-several"); step("contacted");
-    copyText(btn, draftFor(xs[0].key, xs.map((x) => ({ b: x.b, ask: x.key.ask }))), true);
-  });
+  // The line to the reader's own legislators (writeMine(), watchrows.js's writeHtml()): opens its draft, copies it.
+  $("wlList").addEventListener("click", (e) => { if (WatchRows.writeClick(e)) countUse("wrote to my legislators about several"); });
   const toggleCard = (head) => {
     const card = head.closest(".wcard"), k = billKey(BILLS[+head.dataset.wtoggle]);
     const open = card.classList.toggle("open");
@@ -10248,13 +10238,13 @@ function wire() {
     if (btn.dataset.wl === "share") { W_SHARE_OPEN = !W_SHARE_OPEN; renderWatchView(); return; }
     if (btn.dataset.wl === "import") {
       countUse("shared-list-added");
-      // (The list's own side comes along only where it states sides: a group's list, or one with a bill opposed;
-      // otherwise "no side yet", as any star. 2026-12-05, the owner.)
-      // (A list saved since 2026-12-06 states each bill's side, none for some: SHARED_META.none.)
-      const sides = !!SHARED_META?.sides || !!SHARED_META?.group || [...SHARED.values()].includes("oppose");
+      // (The list's own side comes along only where the list states it, 2026-12-06: "-" oppose; "+" support on a list saved
+      // since then (SHARED_META.sides; SHARED_META.none, those without one). An older list wrote support with no sign, as its
+      // editor's default: never copied as a side.)
+      const sides = !!SHARED_META?.sides;
       for (const b of BILLS.filter(sharedStance)) {
         const st = sharedStance(b), none = b.nums.some((n) => SHARED_META?.none?.has(baseNum(n)));
-        if (!isWatched(b)) WATCH.set(billKey(b), { seen: b.last || "", stance: sides && !none ? st : null });
+        if (!isWatched(b)) WATCH.set(billKey(b), { seen: b.last || "", stance: st === "oppose" || (sides && !none) ? st : null });
       }
       saveWatch(); SHARED = null; SHARED_META = null; clearHash(location.pathname); render();
     } else if (btn.dataset.wl === "carry" || btn.dataset.wl === "nocarry") {
@@ -10381,7 +10371,7 @@ function wire() {
       if (e.origin !== location.origin || e.source !== parent) return;
       if (typeof e.data?.sbtShow === "string") embedShow(e.data.sbtShow, e.data);
       if (typeof e.data?.sbtWarm === "string") embedWarm(e.data.sbtWarm);
-      if (typeof e.data?.sbtMulti === "string") embedMulti(e.data.sbtMulti, e.data.code, !!e.data.mine);
+      if (typeof e.data?.sbtWrite === "string") embedWrite(e.data.sbtWrite, e.data.nums || []);
     });
     try { parent.postMessage({ sbtReady: true }, location.origin); } catch (e) {}
   }

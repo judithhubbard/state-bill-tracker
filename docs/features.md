@@ -1131,8 +1131,8 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   support on a group's list or one with a bill opposed, else no side; named.js's `upgrade()` rewrites a list this browser
   made in the new form when read, so it's saved so the next time it's sent (the editor's "Clear all sides" then clears
   them). A bill without a side shows no word on /list/, "Add all to my watchlist" gives it none, its card suggests none
-  (embed.js asks "2026.~A1234", tracker.html's `EMBED.noSide`), and "Copy one message about all N" counts only bills with
-  a side (onelist.js's `sidesOnly`). The editor's control is Support · Oppose · No side; a bill added starts with none.
+  (embed.js asks "2026.~A1234", tracker.html's `EMBED.noSide`). The editor's control is Support · Oppose · No side; a
+  bill added starts with none.
   Starred's shared list (yourbills.html) writes the same form. (2) **Sections:** `sections: [{title, first}]`, a heading
   before the bill `first` (its code without sign), at most 50, each as long as a list's title; kept apart from `bills`
   so every count and older reader is unchanged. A save from a page that doesn't send `sections` keeps the headings still
@@ -1180,9 +1180,24 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   every row where the bill is (Starred, the person's lists, followed lists, the state's Watchlist tab), each list in the
   column counts its own, and opening the bill (in any list, or on its state's page: `markSeen()`) or "Mark all as seen"
   clears it everywhere. Looking at a list's tab no longer clears its news (only a followed list's "added since" mark,
-  abt:tabseen, which was moved into abt:billseen once: abt:billseen:moved). The side's bar down a row's left edge is its
-  own element with a tip ("Support", "Oppose", "Supported, now law"), and a quiet key above the list names the colours
-  the list has. **No star on the person's own rows** (Starred, the state's Watchlist tab, lists made here; `noStar`):
+  abt:tabseen, which was moved into abt:billseen once: abt:billseen:moved). The side is in words under the number (2026-12-06,
+  the owner: the coloured strip down a row's edge and its key were unclear, both gone): "You support", "You oppose", "You
+  supported · now law" for the reader's own; "List supports", "List opposes" for a list's (watchrows.js's `sideWords()`,
+  `opt.sideWho`); nothing without a side. **One message to your own legislators** (same day, in place of "2 of these need
+  Sen. Thune. Copy one message about all 2" above each group, which named leaders and chairs who aren't the reader's and
+  mixed sides): one quiet line at the top of a list (the Watchlist tab, Your bills, /list/), per state where the reader
+  set their legislators and took a side on some of its bills, "Write to your senators and representative about the 3
+  Congress bills you support or oppose ›", opening one drafted message to them, bills grouped by the reader's side, with
+  "Email them" (where their emails are known) and "Copy" (tracker.html's `writeMine()`, `embedWrite()` for the list
+  pages through the state's frame, embed.js's `Opener.write()`, watchrows.js's `writeHtml()`). Nothing without
+  legislators set. Leaders and chairs stay in each bill's card.
+  **No side unless the reader chose one** (2026-12-06): a watchlist entry that is just a date (from before sides were
+  kept) reads as no side, not support (tracker.html's loadWatch(), status.js's entryOf(), welcome-ny.html); a bill carried
+  to its new number keeps its side or none; "Add all to my watchlist", a followed list's Add all, another device's list
+  and a state's shared list bring only a side the list states ("-", or "+" on a list with `sides`: common.js's
+  `explicitSide()`), never an older list's support with no sign (its editor's default). Stars made before 2026-11-17 on a
+  state's page, and before 2026-12-05 on /list/ and Your bills, saved "support" and still show it.
+  **No star on the person's own rows** (Starred, the state's Watchlist tab, lists made here; `noStar`):
   "Edit" beside "Group by" shows Remove under each row's number (40px on a phone); a removed bill stays greyed with
   "Removed · Undo" until the page is loaded again (Undo puts a list's bill back in its place: `NamedLists.insert()`); an
   opened bill's card has "Remove from your watchlist" (on Your bills "Remove from Starred", or for a bill of a list made

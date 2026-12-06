@@ -84,14 +84,15 @@ const WatchRows = (() => {
   // The bills in the order the list shows them (a shared list's bills are saved in it too).
   const ordered = (list, name) => { const o = orderOf(list); return [...list].sort((a, b) => o.indexOf(groupOf(a)) - o.indexOf(groupOf(b)) || sortIn(a, b, name)); };
   const idOf = (opt, x) => `${opt.tab}-${x.key.replace(/[^\w]/g, "_")}`;
-  // The side down a row's left edge: teal support, red oppose, green a law that was supported; none, no side picked. The
-  // bar has its words as a tip, and a quiet key above the list says what each colour means (only those the list has).
-  const SIDE_WORDS = { "wr-sup": "Support", "wr-opp": "Oppose", "wr-won": "Supported, now law" };
-  const sideClass = (x) => (!x.found || x.gone ? "" : x.stance === "oppose" ? " wr-opp" : x.stance === "support" ? (x.stage === 5 ? " wr-won" : " wr-sup") : "");
-  function sideKey(list) {
-    const on = new Set(list.map((x) => sideClass(x).trim()).filter(Boolean));
-    if (!on.size) return "";
-    return `<p class="wr-key" aria-hidden="true">${Object.keys(SIDE_WORDS).filter((k) => on.has(k)).map((k) => `<span class="wr-k ${k}">${SIDE_WORDS[k]}</span>`).join("")}</p>`;
+  // The side in words under the number (2026-12-06, the owner: the coloured strip down a row's edge and its key were
+  // unclear; both are gone): the reader's own, "You support", "You oppose", "You supported · now law", "You opposed · now
+  // law"; a list's (opt.sideWho "list": a shared list, a list on Your bills), "List supports", "List opposes", "List
+  // supported · now law". Nothing when there's no side.
+  function sideWords(x, who) {
+    if (x.stance !== "support" && x.stance !== "oppose") return "";
+    const sup = x.stance === "support", law = x.found && x.stage === 5;
+    if (who === "list") return law ? `List ${sup ? "supported" : "opposed"} · now law` : `List ${sup ? "supports" : "opposes"}`;
+    return law ? `You ${sup ? "supported" : "opposed"} · now law` : `You ${sup ? "support" : "oppose"}`;
   }
   // Grouped by the side taken: Support, Oppose, No side yet, each in the list's usual order (what's due first).
   const SIDE_GROUPS = [["support", "Support"], ["oppose", "Oppose"], ["", "No side yet"]];
@@ -134,9 +135,10 @@ const WatchRows = (() => {
     const two = x.other ? `<small class="wr-other">${h(numText(x.st, x.other))}</small>` : "";
     const shown = `<span class="wr-n1">${h(numText(x.st, x.full || x.num))}</span>${two}`, note = opt.noteOf?.(x);
     // The side, when one is chosen (stars start with none, so a missing tag means none chosen, not "support").
-    // (A shared or named list marks every bill with a side: Support shows there only when the list uses sides, opt.stance.)
-    // (One coloured word under the star and list button, 2026-12-05, the owner; the side is chosen in the opened card.)
-    const stance = x.stance === "oppose" || (x.stance === "support" && opt.stance !== false) ? `<span class="wr-stance ${x.stance}">${x.stance === "oppose" ? "Oppose" : "Support"}</span>` : "";
+    // (An older list's support with no sign shows only where the list uses sides, opt.stance.) In words, small and quiet
+    // under the star and list button (sideWords()); the side is chosen in the opened card.
+    const sw = x.stance === "oppose" || (x.stance === "support" && opt.stance !== false) ? sideWords(x, opt.sideWho) : "";
+    const stance = sw ? `<span class="wr-stance ${x.stance}${sw.length > 14 ? " wr-long" : ""}">${h(sw)}</span>` : "";
     const btns = `<span class="wr-btns"><span class="wr-icons">${opt.buttons ? opt.buttons(x) : ""}</span>${stance}${opt.after ? opt.after(x) : ""}</span>`;
     // What's new, inside the row (2026-11-24, the owner's design: no separate box above the list): what happened and its
     // day in bold (newText(x)), then the step's odds in grey (oddsOf(x), the state's page only). And what the person did
@@ -181,11 +183,8 @@ const WatchRows = (() => {
     }
     opt.onRow?.(id, x);
     const card = opt.card ? opt.card(x) : null;
-    // (The side down the row's left edge: red for a bill the person opposes, teal for one they support, green for a law
-    // they wanted.)
-    const side = sideClass(x), off = opt.isOff?.(x) ? " wr-off" : "";
-    const bar = side ? `<span class="wr-bar" title="${h(SIDE_WORDS[side.trim()])}"></span>` : "";
-    return `<li class="wr-row${yr ? " wr-yr" : ""}${two ? " wr-two" : ""}${side}${off}${fresh ? " wr-fresh" : ""}" data-key="${h(x.key)}">${bar}<button type="button" class="wr-btn rowbtn" data-open="${h(id)}" aria-controls="emb-${h(id)}" aria-expanded="${card != null}">`
+    const off = opt.isOff?.(x) ? " wr-off" : "";
+    return `<li class="wr-row${yr ? " wr-yr" : ""}${two ? " wr-two" : ""}${off}${fresh ? " wr-fresh" : ""}" data-key="${h(x.key)}"><button type="button" class="wr-btn rowbtn" data-open="${h(id)}" aria-controls="emb-${h(id)}" aria-expanded="${card != null}">`
       + `<span class="wr-num">${st}${shown}${yr}${fresh ? '<span class="wr-newmark">New</span>' : ""}</span><span class="wr-tt">${h(x.title)}</span>${note ? `<span class="wr-note">${h(note)}</span>` : ""}${news}${did}${where}</button>`
       + `${btns}${back}<div class="wr-emb" id="emb-${h(id)}"${card != null ? "" : " hidden"}>${card || ""}</div></li>`;
   }
@@ -264,7 +263,7 @@ const WatchRows = (() => {
         return xs.length ? `<section class="wr-grp" data-g="${g}">${groupHead(g, xs, opt)}<ol class="wr-list">${xs.map((x) => rowHtml(x, { ...opt, groupDay: gd })).join("")}</ol></section>` : "";
       }).join("");
     }
-    box.innerHTML = sideKey(list) + html;
+    box.innerHTML = html;
     for (const n of box.querySelectorAll(".wr-num")) { RO?.observe(n); placeBtns(n); }
   }
   // The star and list button sit under the number, however many lines it takes (a state's badge on its own line at phone
@@ -404,6 +403,34 @@ const WatchRows = (() => {
   const actionsText = (rows, opt = {}) => rows.filter((r) => !opt.only || r.st === opt.only)
     .map((r) => `${fullDay(r.d)} · ${didOf(r, 0)} ${r.who}${r.note ? ` (${r.note})` : ""} · ${opt.oneState ? "" : `${r.st.toUpperCase()} `}${r.num}, ${r.title}${r.now ? ` (now: ${lc(r.now)})` : ""}`
       + (opt.msgs && r.msg ? `\n\n${r.msg.replace(/^/gm, "    ")}\n` : "")).join("\n");
-  return { ORDER, NAMES, place, ordered, sortIn, rowHtml, draw, newsHtml, numText, day, fullDay, idOf, follow, seenOf, setSeen, actionsHtml, actionsText,
+  // ---- One message to your own legislators (2026-12-06, the owner, in place of "2 of these need Sen. Thune. Copy one
+  // message about all 2" above each group, which named leaders and chairs who aren't the reader's, mixed sides and
+  // cluttered the list; leaders and chairs stay in each bill's card) ----
+  // A quiet line at the top of a list, one per state (and Congress) where the reader has set their legislators and taken
+  // a side on some of its bills: "Write to your senators and representative about the 3 Congress bills you support or
+  // oppose ›", opening the drafted message below it: To, the text, "Email them" and "Copy". w: the state's page's
+  // answer (tracker.html's writeMine()): {n, place, whom, who: [names], to: [emails], subject, text}. The page's own click
+  // listener calls writeClick(e).
+  function writeHtml(w) {
+    if (!w || !w.n) return "";
+    const href = w.to?.length ? `mailto:${w.to.map(encodeURIComponent).join(",")}?subject=${encodeURIComponent(w.subject || "")}&body=${encodeURIComponent(w.text)}` : "";
+    return `<div class="wr-write"><button type="button" class="linkish wr-wbtn" data-wwrite aria-expanded="false">Write to ${h(w.whom)} about the ${w.n} ${h(w.place)} bill${w.n === 1 ? "" : "s"} you support or oppose ›</button>`
+      + `<div class="wr-wbox" hidden><p class="wr-wto">To ${h((w.who || []).join(", "))}</p><textarea class="draft" rows="9" readonly aria-label="The message">${h(w.text)}</textarea>`
+      + `<p class="wr-wgo">${href ? `<a class="btn small" href="${h(href)}">Email them</a>` : ""}<button type="button" class="btn small quiet" data-wcopy>Copy</button></p></div></div>`;
+  }
+  function writeClick(e) {
+    const b = e.target.closest?.("[data-wwrite], [data-wcopy]");
+    if (!b) return false;
+    const box = b.closest(".wr-write");
+    if (b.matches("[data-wwrite]")) {
+      const p = box.querySelector(".wr-wbox"), open = p.hidden;
+      p.hidden = !open; b.setAttribute("aria-expanded", String(open));
+      return true;
+    }
+    const t = box.querySelector("textarea").value;
+    (navigator.clipboard?.writeText(t) || Promise.reject()).then(() => { const w = b.textContent; b.textContent = "Copied"; setTimeout(() => { b.textContent = w; }, 2000); }, () => box.querySelector("textarea").select());
+    return true;
+  }
+  return { writeHtml, writeClick, ORDER, NAMES, place, ordered, sortIn, rowHtml, draw, newsHtml, numText, day, fullDay, idOf, follow, seenOf, setSeen, actionsHtml, actionsText,
     groupBy, setGroupBy, groupBar, news };
 })();
