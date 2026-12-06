@@ -221,6 +221,8 @@ html.onebill #active { margin-top: 4px; }
 .toplinks { margin: 0 0 6px; text-align: right; font-size: 13px; }
 .toplinks a { color: var(--navy); white-space: nowrap; }
 .toplinks .sep { margin: 0 6px; color: var(--ink-2); }
+/* (Its own line when both don't fit: no space between the links, so at 375px the row ran 5px past the screen.) */
+.toplinks .ownpage { display: inline-block; }
 html.solo .toplinks .ownpage { display: none; }
 .pinhead .ps .lbl, pinhead .ps .tag { font-size: 12.5px; }
 
