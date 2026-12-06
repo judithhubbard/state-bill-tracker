@@ -227,7 +227,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   items); "Sponsors" in the panel's party key is an explained word (iterm(), 2026-12-04; the menu's ⓘ is gone). The front page's panel has the same menu (`#pparty`, `PARTY`, `#...&party=R` in the
   address); the map follows it, counted from bills.json (rows carry the class and whether they count in the year's bills
   and laws), so summary.json stays small. Each bill in the panel and on the issue pages carries a small badge before its
-  stage, "D", "R" or "Both" (none for committee bills), in the map's muted party colors (`--ctl-d1`, `--ctl-r1`).
+  stage, "D", "R" or "D+R" (none for committee bills), in the map's muted party colors (`--ctl-d1`, `--ctl-r1`).
   **On the watchlist rows too** (2026-12-06, the owner): shared lists, each state's Watchlist tab and Your bills, the same
   badge beside the status words (watchrows.js's `partyTag()`, `.wr-pty`; the tokens are now in tracker.html and
   common.css too), from the status rows' 16th field (write_status(); older status files have none) and the state page's

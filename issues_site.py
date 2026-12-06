@@ -339,7 +339,7 @@ ul.bills .t, ul.bills .why { display: -webkit-box; -webkit-box-orient: vertical;
 .part { grid-column: 1 / -1; color: var(--ink-2); font-size: 12.5px; font-style: italic; }
 .panel .tt .part { display: block; color: var(--ink-2); }
 /* Where each bill is, as in every bill row (lists_pages/rows.css, added after these styles: css()): the pips and the
-   colored label, then the date. Before them, the sponsors' party: D, R or Both (none for committee bills). */
+   colored label, then the date. Before them, the sponsors' party: D, R or D+R (none for committee bills). */
 .tags { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 6px; align-items: center; align-self: start; justify-self: end; }
 .panel .stg { white-space: nowrap; }
 /* In the bill lists the right side is four fixed columns, so the badges, pips, labels and dates line up down the list
@@ -680,7 +680,7 @@ def party(b):
 
 
 PARTY_TAGS = {"D": ("D", "Sponsored by Democrats"), "R": ("R", "Sponsored by Republicans"),
-              "B": ("Both", "Sponsored by both parties")}
+              "B": ("D+R", "Sponsored by both parties")}
 
 
 def party_tag(c):

@@ -7854,13 +7854,13 @@ function otherYears() {
   return `${years ? ` Try ${years} ›` : ""}${issue ? `<br>${issue}` : ""}`;
 }
 
-// Party of the sponsors and co-sponsors: a "D", "R" or "Both" badge in the muted party colors, with the head counts.
+// Party of the sponsors and co-sponsors: a "D", "R" or "D+R" badge in the muted party colors, with the head counts.
 function partyTag(b, counts = true) {
   const [d, r] = b.partyCount || [0, 0];
   if (!d && !r) return "";
   const k = d && r ? "B" : d ? "D" : "R";
   const label = [d && `${d} Democrat${d === 1 ? "" : "s"}`, r && `${r} Republican${r === 1 ? "" : "s"}`].filter(Boolean).join(", ");
-  return `<span class="ptyline" title="${b.rewrite ? `Sponsors and co-sponsors of the ${esc(HOUSE[b.rewrite.h])}'s new text` : "Sponsors and co-sponsors, both versions"}"><span class="pty ${k}">${k === "B" ? "Both" : k}</span>${counts ? ` Sponsors: ${label}` : ""}</span>`;
+  return `<span class="ptyline" title="${b.rewrite ? `Sponsors and co-sponsors of the ${esc(HOUSE[b.rewrite.h])}'s new text` : "Sponsors and co-sponsors, both versions"}"><span class="pty ${k}">${k === "B" ? "D+R" : k}</span>${counts ? ` Sponsors: ${label}` : ""}</span>`;
 }
 const NARROW_TAG = { person: "For one person", org: "For one group", naming: "Road or place naming", place: STATE.placeTag || "For one city or county" };
 const chapTag = (b) => amendedBills(b) ? `<span class="tag chap">${TERM("Chapter amendment", CHAPTER_AMENDMENT)}</span>`
