@@ -6,6 +6,12 @@ const STATE = {
   abbr: "MD",
   // Steps that aren't news on a watchlist card.
   routine: /^(First reading|Second reading)/i,
+  // A hearing in a row's few words (short): "Hearing (Judicial Proceedings)" reads "Hearing in the Judicial Proceedings
+  // Committee" (2026-12-06: hearings are news, and the bare name in parentheses read as a place). History keeps the line.
+  actionWords(t, d, acts, short) {
+    const m = short && /^Hearing \((.+)\)$/.exec(t || "");
+    return m ? `Hearing in the ${m[1]} Committee` : "";
+  },
   publicSite: "https://statebilltracker.org/md/",
   listsApi: "https://state-lists.lists-worker.workers.dev",
   houses: { S: "Senate", H: "House of Delegates" },

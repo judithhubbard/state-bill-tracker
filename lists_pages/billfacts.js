@@ -261,14 +261,36 @@ const BillFacts = (() => {
     const newsWhat = (t, d, b) => (rewriteStep(b, d, t) ? `The ${(S.houses || {})[b.rewrite.h] || b.rewrite.h} replaced its text`
       : foldLine(b, d, t) ? `Now part of ${foldOf(b).num}`
       : b && b.stage >= 3 && /^(?:RE)?PASSED\b/.test(t) && d === [b.dates.passS, b.dates.passA].sort().pop() ? PB
-      : cutStep(plainAction(t, d, b ? acts(b) : [], true).replace(/; back to .*$/, "").replace(/ \((?:calendar|chapter|memo) \d+\)$/, "")));
+      : withCopy(b, d, t, plainAction(t, d, b ? acts(b) : [], true).replace(/; back to .*$/, "").replace(/ \((?:calendar|chapter|memo) \d+\)$/, "")));
+    // A record holding more than one bill (Maryland's cross-files, New York's same-as bills, Virginia's and Texas's
+    // identical bills, Congress's companions: the number shown first leads): a step of one of the others is named as
+    // its own, "SB 158 (Senate): Hearing in the ... Committee" (2026-12-06: MD HB 394's row said "Hearing (Education,
+    // Energy, and the Environment)", SB 158's Senate hearing, as if HB 394 had had it). copyOf(b, d, t): that bill's
+    // number without its version letter, or "" when the step is the lead's (an amended print of it, "S1234A", is the
+    // lead too). History's "Every action" lists each bill's own actions under its number.
+    const baseOf = (n) => String(n || "").replace(/(\d)[A-Z]$/, "$1");
+    function copyOf(b, d, t) {
+      const vs = (b && b.vers) || [];
+      if (vs.length < 2) return "";
+      const lead = baseOf(vs[0].p), has = (v) => (v.actions || []).some(([x, u]) => x === d && u === t);
+      if (vs.some((v) => baseOf(v.p) === lead && has(v))) return "";
+      const v = vs.find((v) => baseOf(v.p) !== lead && has(v));
+      return v ? baseOf(v.p) : "";
+    }
+    // The words cut to a row's line, named as that bill's when the step is another's (the name kept whole).
+    function withCopy(b, d, t, words) {
+      const c = copyOf(b, d, t), hs = S.houses || {};
+      if (!c) return cutStep(words);
+      const h = Object.keys(hs).length > 1 && hs[c[0]], pre = `${numText(S.code, c)}${h ? ` (${h})` : ""}: `;
+      return pre + cutStep(words, 80 - pre.length);
+    }
     // (A long line from the legislature keeps its first sentence, cut short, as a bill's row on its state's page does,
-    // tracker.html's shortStep(): Congress's "Referred to the Committee on X, and in addition to ... for a period to be
+    // tracker.html's rowStep(), through withCopy(): Congress's "Referred to the Committee on X, and in addition to ... for a period to be
     // subsequently determined ..." on /your-bills/. 2026-12-05.)
-    function cutStep(s) {
+    function cutStep(s, max = 80) {
       s = s.replace(/ \(Sponsor introductory remarks on measure[^)]*\)/, "");
-      if (s.length > 70) { const first = s.split(/(?<=[a-z0-9)])\. (?=[A-Z])/)[0]; if (first.length >= 12) s = first.replace(/\.$/, ""); }
-      if (s.length > 80) s = s.slice(0, 76).replace(/[\s,;:]+\S*$/, "") + "…";
+      if (s.length > max - 10) { const first = s.split(/(?<=[a-z0-9)])\. (?=[A-Z])/)[0]; if (first.length >= 12) s = first.replace(/\.$/, ""); }
+      if (s.length > max) s = s.slice(0, max - 4).replace(/[\s,;:]+\S*$/, "") + "…";
       return s;
     }
     // A bill's latest news in those words: of the actions on its latest day with news (newsDay()), the most important
@@ -304,7 +326,7 @@ const BillFacts = (() => {
       return [b.last || "", null, all];
     }
     return { factsOf, isAmendment, toVoters, secondPassage, lapsedOf, ballotLine, votersDone, resultWords, continuedTo, endedOf, billsDied, gateBack, commPlain,
-      plainAction, newsWhat, latestNews, realStep, rewriteStep, newsWeight, foldOf, foldLine };
+      plainAction, newsWhat, latestNews, realStep, rewriteStep, newsWeight, foldOf, foldLine, copyOf, withCopy };
   }
   // Which news matters most, so a "New: ..." names the step that matters.
   const WEIGHT = [/^SIGNED|^ENACTED CHAP/, /^VETOED/, /^DELIVERED TO GOVERNOR/, /^(RE)?PASSED/, /^SUBSTITUTED/, /ENACTING CLAUSE STRICKEN/, /^DIED/,

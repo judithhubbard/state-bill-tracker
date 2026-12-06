@@ -252,6 +252,15 @@ def load_session(session):
             if t == "ACT NUMBER":
                 act_no = r.get("qual1") or act_no
                 t = line
+            # A public hearing's line is dated the day it was posted; its own day is the next column, "0218" (2026-12-06:
+            # SB 192 of 2026's "PUBLIC HEARING" of Feb 13 is the hearing of Feb 18; 881 of 2026's 980 are a later day,
+            # 51 an earlier one). Hearings are news (the owner), so the line names the day: "Public hearing Feb 18".
+            m = re.fullmatch(r"(\d\d)(\d\d)", (r.get("qual1") or "").strip())
+            if line.strip().upper() == "PUBLIC HEARING" and m:
+                try:
+                    t = f"Public hearing {datetime(int(day[:4] or session), int(m.group(1)), int(m.group(2))):%b} {int(m.group(2))}"
+                except ValueError:
+                    pass
             if h in HOUSE:
                 house = h
             if t.startswith("PASSED"):

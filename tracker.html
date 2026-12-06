@@ -2742,13 +2742,10 @@ function latestStep(b) {
 // Transportation. Reported by Senator Cruz with an amendment ...") keeps its first sentence, cut short; the full text
 // is under "Every action".
 // (A bill's own row: the line saying its contents went into another bill reads "Now part of HB148", as its news.)
-const rowStep = (b, t, d, all) => (BF.foldLine(b, d, t) ? BF.newsWhat(t, d, b) : shortStep(t, d, all));
-function shortStep(t, d, all) {
-  let s = plainAction(t, d, all, true).replace(/; back to .*$/, "").replace(/ \((?:calendar|chapter|memo) \d+\)$/, "").replace(/ \(Sponsor introductory remarks on measure[^)]*\)/, "");
-  if (s.length > 70) { const first = s.split(/(?<=[a-z0-9)])\. (?=[A-Z])/)[0]; if (first.length >= 12) s = first.replace(/\.$/, ""); }
-  if (s.length > 80) s = s.slice(0, 76).replace(/[\s,;:]+\S*$/, "") + "…";
-  return s;
-}
+// (A step of the record's other bill is named as that bill's, "SB 158 (Senate): ...": billfacts.js's withCopy(), which
+// also cuts it to a row's line, as newsWhat() does.)
+const rowStep = (b, t, d, all) => (BF.foldLine(b, d, t) ? BF.newsWhat(t, d, b)
+  : BF.withCopy(b, d, t, plainAction(t, d, all, true).replace(/; back to .*$/, "").replace(/ \((?:calendar|chapter|memo) \d+\)$/, "")));
 // A bill's status: [the label, the line under it, " over" for a bill out of time]. The label is the one the bill has
 // everywhere on the site (its row, its watchlist card, lists of similar bills, the front page, issue pages, /your-bills/):
 // lists_pages/billfacts.js's words(); the line under it says when, and what the label leaves out.

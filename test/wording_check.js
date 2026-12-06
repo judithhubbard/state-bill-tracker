@@ -270,6 +270,20 @@ for (const b of bills) {
 }
 say(procStep, bills.length, 0, "rows whose latest step is a procedural note (a sponsorship request, a motion laid on the table: add it to the profile's routine)");
 say(sponsorNews, bills.length, 0, "rows or status lines whose latest action is a change of sponsors (add its wording to billfacts.js's AUTHORS)");
+// (2026-12-06) A record holding more than one bill whose latest step is another bill's must say whose (MD HB 394's row
+// showed "Hearing (Education, Energy, and the Environment)", its cross-file SB 158's Senate hearing): the row's words
+// (withCopy(), which newsWhat() uses for the status lines too) start with that bill's number.
+const unnamed = [];
+for (const b of bills) {
+  if ((b.vers || []).length < 2) continue;
+  let d = "", t = null, row = "";
+  try { [d, t] = BF.realStep(b); } catch (e) { continue; }
+  const c = t ? BF.copyOf(b, d, t) : "";
+  if (!c) continue;
+  try { row = BF.withCopy(b, d, t, BF.plainAction(t, d, b.vers.flatMap((v) => v.actions), true)); } catch (e) {}
+  if (!row.startsWith(BillFacts.numText(S.code, c))) unnamed.push(`${b.n[0]} ("${row.slice(0, 50)}", ${c}'s)`);
+}
+say(unnamed, bills.length, 0, "rows or status lines naming another bill's step of the record as the lead's (billfacts.js's withCopy())");
 say(longNews, bills.length, 0, "rows whose latest news is longer than a row's line");
 // 8. A bill the Senate voted not to take up (a motion to proceed rejected, nothing after it on the floor) shown as still
 // waiting for a floor vote (2026-12-05, the owner: Congress's S.J.Res. 204 of the 119th, "Awaiting a floor vote" with

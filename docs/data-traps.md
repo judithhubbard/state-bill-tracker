@@ -617,3 +617,14 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   first hearing. Hearing canceled at the request of author." was cut to its first sentence in a row; its profile's
   actionWords() words it "Hearing canceled at the request of author". About 10,400 rows changed (MD 3,278, TX 1,715,
   CT 917, MO 846, NE 296, IA 695, MA 638, TN 384, AK 375, CA 373, US 398 ...).
+- **A joined record's step shown as the lead's (2026-12-06).** A record holding more than one bill (Maryland's
+  cross-files, New York's same-as bills, Virginia's, Texas's and Tennessee's identical bills, Congress's companions)
+  shows the first number; its latest step can be another's. MD HB 394's row read "Hearing (Education, Energy, and the
+  Environment)", its cross-file SB 158's Senate hearing of Feb 18 (HB 0394's own, HearingDateTimePrimaryHouseOfOrigin,
+  was Feb 12 in Government, Labor, and Elections), as if HB 394 had had it. billfacts.js's `copyOf()` finds whose step it
+  is and `withCopy()` names it, "SB 158 (Senate): Hearing in the Education, Energy, and the Environment Committee", in
+  the rows, the Watchlist and the status lines (newsWhat()); History's "Every action" already lists each bill's actions
+  under its number. 18,908 rows in the published 2023-26 data (NJ 4,657, NY 4,491, MN 3,373, US 1,898, TN 1,349, RI 857,
+  TX 562, MD 384 ...). test/wording_check.js FAILs on a row whose step is another bill's and doesn't name it.
+  (Found with it: Connecticut's "PUBLIC HEARING" line is dated the day it was posted, its hearing day in the next column,
+  "0218": convert.py words it "Public hearing Feb 18".)
