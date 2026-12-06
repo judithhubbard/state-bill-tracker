@@ -188,6 +188,13 @@ def load_session(session):
         votes_seen = json.load(open(os.path.join(folder(session), "votes.json")))
     except (OSError, ValueError):
         votes_seen = {}
+    # Floor roll calls from the House and Senate Journals (states/ut/journals.py, since 2026-12-06: the vote pages fetch.py
+    # read them from are disallowed by robots.txt since 2026-11-23), in the same shape and under the same keys ("H875");
+    # a vote page saved before wins.
+    try:
+        votes_seen = {**json.load(open(os.path.join(folder(session), "journalvotes.json"))), **votes_seen}
+    except (OSError, ValueError):
+        pass
     parties = _PARTIES.setdefault(session, {})
     files = glob.glob(os.path.join(folder(session), "bills", "*.json"))
     fetched = datetime.fromtimestamp(max(os.path.getmtime(f) for f in files), ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M")

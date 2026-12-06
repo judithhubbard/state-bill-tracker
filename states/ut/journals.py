@@ -1,0 +1,510 @@
+#!/usr/bin/env python3
+"""Utah's floor roll calls, member by member, from the House and Senate Journals (the owner's decision of 2026-12-06).
+
+le.utah.gov's robots.txt disallows /DynaBill/svotes.jsp since 2026-11-23, the page floor roll calls were read from
+(states/ut/fetch.py). The daily Journals print every roll call with the members' names, and robots.txt allows both the
+list of a session's Journals (/asp/schedule/journal.asp?session=2026GS) and the files (/~2026/journal/h0037.pdf, House
+day 37; s0037.pdf, Senate), Crawl-delay 10. A day's Journal is posted the same night; the Legislature corrects some later,
+so each file is asked again now and then with its ETag and Last-Modified (a 304 costs nothing).
+
+Each roll call reads:
+    4th Sub H.B. 22, as substituted by the Senate, passed on the following roll call:
+    Yeas, 63; Nays, 1; Absent, 11.
+    Voting in the affirmative were:
+    Representatives
+    Abbott N.   Acton C.   ...
+    Voting in the negative was:  ...  Absent were:  ...
+(The Senate writes "Voting in the affirmative were: Senators" on one line; page headers, "Day 37  Thursday, February 26,
+2026  771", fall inside the lists; hyphens are U+2212 "−".) Names are "Last I." and are matched to seats by each year's
+roster (`roster()`: the names the saved vote pages gave with their districts, the API's legislators kept for the year as
+they were, and the contacts), so members who left mid-year still count.
+
+Each roll call is matched to the API's floor vote on the same bill, house and day with the same tally (in order; a lone
+pair left over on a bill and day is matched with "tallyDiffers"), so it gets that vote's key ("H875") and what the vote
+was (passage, concurrence, a motion) comes from the API's action, as with the vote pages. Roll calls on resolutions the
+site leaves out, and those with no bill (confirmations), are kept in journal.json but not matched.
+
+Written per year:
+- data/ut/<year>/journal.json: {"list": {checked}, "files": {"h0037": {"etag", "modified", "checked", "date", "rolls":
+  [{"bill": "HB22", "as": "4th Sub H.B. 22", "motion", "tally": [63, 1, 11], "yeas": ["Abbott N.", ...], "nays", "absent",
+  "ok"}]}}}, everything read (no PDFs are kept).
+- data/ut/<year>/journalvotes.json: {"H875": {"yeas": [["Abbott, N.", "26"], ...], "nays", "absent", "ok", "head",
+  "src": "journal"}}: the shape of votes.json (fetch.py's svotes copies), which convert.py reads with it; votes.json's own
+  floor votes win where both exist.
+- data/ut/<year>/journalroster.json: {"H": {"Abbott N.": "26"}, "S": {...}}, every member seen in the API that year.
+
+Usage: python3 states/ut/journals.py [--minutes N] [--years 2026,2025] [--compare]
+  --compare prints, for every roll call both the Journal and votes.json have, whether tallies and names agree.
+"""
+import html, json, os, re, subprocess, sys, tempfile, time, urllib.error, urllib.request
+from datetime import date, datetime, timezone
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+from states import window as W
+
+SITE = "https://le.utah.gov"
+DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "ut"))
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+PAUSE = 10  # le.utah.gov's robots.txt: Crawl-delay 10
+KEEP = ("HB", "SB", "HJR", "SJR")  # the bills the site keeps (and constitutional amendments, which are joint resolutions)
+MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
+
+_last = [0.0]
+
+
+def get(url, etag="", modified=""):
+    """(status, body, headers): 200 with the body, 304 when unchanged, 404, or (0, None, {}) after failures. Ten seconds
+    after the last request, whatever it was."""
+    for attempt in range(3):
+        time.sleep(max(0.0, PAUSE - (time.time() - _last[0])))
+        _last[0] = time.time()
+        headers = {"User-Agent": AGENT}
+        if etag:
+            headers["If-None-Match"] = etag
+        if modified:
+            headers["If-Modified-Since"] = modified
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=120) as r:
+                return r.status, r.read(), dict(r.headers)
+        except urllib.error.HTTPError as e:
+            if e.code in (304, 404):
+                return e.code, None, dict(e.headers or {})
+            if e.code in (401, 403):
+                print(f"journals: HTTP {e.code} for {url}; stopped", flush=True)
+                raise SystemExit(0)
+            print(f"journals: HTTP {e.code} for {url}, trying again", flush=True)
+        except Exception as e:  # noqa: BLE001
+            print(f"journals: {type(e).__name__} for {url}, trying again", flush=True)
+        time.sleep(10 * (attempt + 1))
+    return 0, None, {}
+
+
+def save(obj, path):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(obj, f, ensure_ascii=False)
+    os.replace(tmp, path)
+
+
+def load(path, default):
+    try:
+        return json.load(open(path))
+    except (OSError, ValueError):
+        return default
+
+
+# ---- reading one Journal ----------------------------------------------------------------------------------------
+
+# Page headers: "Day 37   Thursday, February 26, 2026   771" (odd pages) and "1926   HOUSE JOURNAL   Day 37" (even).
+HEADER = re.compile(r"^\s*(?:(?:\d+\s+)?Day \d+\s+(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,[^\n]*?\d{4}(?:\s+\d+)?"
+                    r"|\d+\s+(?:HOUSE|SENATE) JOURNAL\s+Day \d+)\s*$", re.M)
+TALLY = re.compile(r"Yeas,\s*(\d+);\s*Nays,\s*(\d+);\s*Absent(?: or not voting)?,\s*(\d+)\.")
+LABEL = re.compile(r"^\s*(Voting in the affirmative|Voting in the negative|Absent(?: or not voting)?)\s+(?:were|was)\s*:?\s*"
+                   r"(?:(?:Representatives?|Senators?)\s*)?$")
+# A name: "Miller G.", "Dailey-Provost J.", "Van Tassell E."; columns are sometimes one space apart ("Brammer B. Buss E.").
+NAME = re.compile(r"[A-Z][A-Za-z'’\-]+(?: [A-Z][A-Za-z'’\-]+)? [A-Z]\.")
+# A bill or resolution: "4th Sub H.B. 22", "S.J.R. 18", "H.C.R. 7", "S.R. 4".
+BILL = re.compile(r"(?:\d+(?:st|nd|rd|th) Sub\.? )?([HS])\. ?(B|R|J\. ?R|C\. ?R)\. ?(\d+)\b")
+
+
+def bill_key(m):
+    """A BILL match -> "HB22", "SJR18", "HCR7", "SR4"."""
+    return f"{m.group(1)}{m.group(2).replace('.', '').replace(' ', '')}{int(m.group(3))}"
+
+
+def text_of(pdf):
+    """The Journal's text (pdftotext -layout), its page headers taken out and its hyphens made plain."""
+    out = subprocess.run(["pdftotext", "-layout", pdf, "-"], capture_output=True, timeout=300)
+    t = out.stdout.decode("utf-8", "replace").replace("−", "-").replace("\f", "\n")
+    return HEADER.sub("", t)
+
+
+def journal_date(t):
+    """The day's date, from the opening ("February 26, 2026" under "THIRTY-SEVENTH DAY", or the Senate's first header)."""
+    m = re.search(rf"\b({MONTHS}) (\d{{1,2}}), (\d{{4}})", t[:3000])
+    if not m:
+        return ""
+    return f"{m.group(3)}-{MONTHS.split('|').index(m.group(1)) + 1:02d}-{int(m.group(2)):02d}"
+
+
+def parse(t):
+    """[{"bill", "as", "motion", "tally", "yeas", "nays", "absent", "ok"}] for every roll call in a Journal's text."""
+    rolls, last = [], None
+    tallies = list(TALLY.finditer(t))
+    for i, m in enumerate(tallies):
+        start = tallies[i - 1].end() if i else 0
+        before = re.sub(r"\s+", " ", t[max(start, m.start() - 5000):m.start()]).strip()
+        # The bill is the last one named since the last roll call ("3rd Sub H.B. 71, ... was read the third time. Senator
+        # Cullimore explained the bill. [amendments ...] The bill passed on the following roll call:"); when none is named,
+        # the last roll call's (a second vote on the same bill).
+        bills = list(BILL.finditer(before))
+        bill = bills[-1] if bills else last
+        last = bill
+        motion = re.split(r"(?<=[.:])\s(?=[A-Z0-9])", before[-600:])
+        motion = " ".join(motion[-2:])[-400:] if motion else ""
+        final = re.split(r"(?<=[.:])\s(?=[A-Z0-9])", before)[-1]
+        if re.search(r"appointment|confirm", final, re.I) and not BILL.search(final):
+            bill = last = None  # the Senate's consent to the governor's appointments: no bill (lists print "Adams, J. Stuart")
+        y, n, a = map(int, m.groups())
+        lists = {"yeas": [], "nays": [], "absent": []}
+        cur = None
+        end = tallies[i + 1].start() if i + 1 < len(tallies) else len(t)
+        for line in t[m.end():end].split("\n"):
+            lab = LABEL.match(line)
+            if lab:
+                cur = {"Voting in the affirmative": "yeas", "Voting in the negative": "nays"}.get(lab.group(1), "absent")
+                continue
+            s = line.strip()
+            if not s or re.match(r"^(Representatives?|Senators?)$", s):
+                continue
+            cells = NAME.findall(s)
+            if cur and cells and not NAME.sub("", s).strip():
+                lists[cur] += cells
+                continue
+            break  # the lists are over (or never came)
+        roll = {"bill": bill_key(bill) if bill else "", "as": bill.group(0) if bill else "", "motion": motion,
+                "tally": [y, n, a], **lists}
+        roll["ok"] = [len(lists["yeas"]), len(lists["nays"]), len(lists["absent"])] == [y, n, a]
+        rolls.append(roll)
+    return rolls
+
+
+# ---- downloading ------------------------------------------------------------------------------------------------
+
+def stale(info, day, today):
+    """Whether a file read before is due to be asked again: daily while its day is in the last 60 days, monthly after."""
+    if not info.get("checked"):
+        return True
+    age = (today - date.fromisoformat(info["checked"][:10])).days
+    recent = day and (today - date.fromisoformat(day)).days <= 60
+    return age >= (1 if recent else 30)
+
+
+def listing(year, j, today):
+    """The session's Journal files ("h0037", ...) from its list page, read again daily for this year and next, weekly
+    before; the last list read otherwise."""
+    lst = j.setdefault("list", {})
+    checked = lst.get("checked", "")
+    due = not checked or (today - date.fromisoformat(checked[:10])).days >= (1 if year >= today.year else 7)
+    if due:
+        status, body, _ = get(f"{SITE}/asp/schedule/journal.asp?session={year}GS")
+        if status == 200 and body:
+            page = body.decode("utf-8", "replace")
+            names = sorted(set(re.findall(rf"/~{year}/journal/([hs]\d{{4}})\.pdf", page, re.I)))
+            lst.update({"files": [n.lower() for n in names], "checked": datetime.now(timezone.utc).isoformat()[:19]})
+    return lst.get("files") or []
+
+
+def download(years, minutes):
+    """New and changed Journals, newest session first, within the time given. Returns {year: files read}."""
+    deadline = time.time() + minutes * 60
+    today = date.today()
+    read = {}
+    for year in years:
+        path = os.path.join(DATA, str(year), "journal.json")
+        if not os.path.isdir(os.path.join(DATA, str(year))):
+            continue
+        j = load(path, {})
+        files = j.setdefault("files", {})
+        if time.time() > deadline:
+            break
+        names = listing(year, j, today)
+        todo = [n for n in names if n not in files] + \
+               sorted((n for n in names if n in files and stale(files[n], files[n].get("date"), today)),
+                      key=lambda n: files[n].get("checked", ""))
+        got = same = 0
+        for name in todo:
+            if time.time() > deadline:
+                break
+            info = files.get(name, {})
+            status, body, hdr = get(f"{SITE}/~{year}/journal/{name}.pdf", info.get("etag", ""), info.get("modified", ""))
+            now = datetime.now(timezone.utc).isoformat()[:19]
+            if status == 304:
+                info["checked"] = now
+                same += 1
+                continue
+            if status != 200 or not body or not body.startswith(b"%PDF"):
+                continue
+            with tempfile.NamedTemporaryFile(suffix=".pdf") as f:
+                f.write(body)
+                f.flush()
+                t = text_of(f.name)
+            files[name] = {"etag": hdr.get("ETag") or hdr.get("Etag") or "", "modified": hdr.get("Last-Modified") or "",
+                           "checked": now, "date": journal_date(t), "rolls": parse(t),
+                           **({"changed": now} if name in files else {})}
+            got += 1
+            if got % 10 == 0:
+                save(j, path)
+        save(j, path)
+        rolls = sum(len(f.get("rolls") or []) for f in files.values())
+        print(f"{year} journals: {got} read, {same} unchanged, {len(todo) - got - same} left of {len(todo)} due "
+              f"({len(names)} listed, {len(files)} kept, {rolls} roll calls)", flush=True)
+        read[year] = got
+    return read
+
+
+# ---- members ----------------------------------------------------------------------------------------------------
+
+def journal_name(last, given):
+    """("Dailey-Provost", "Jennifer") -> "Dailey-Provost J."."""
+    return f"{last} {given[:1]}."
+
+
+def roster(year, _prev=False):
+    """{"H": {"Abbott N.": "26"}, "S": {...}}: every name a Journal can print for the year, with its district. From the
+    vote pages saved that year ("Abbott, N." with its district), journalroster.json (the API's members, kept as they were
+    each run of the year, so members who left still count) and the contacts. A name two members share is left out."""
+    seen = {"H": {}, "S": {}}
+
+    def add(h, name, dist):
+        if h in seen and dist:
+            seen[h].setdefault(name, set()).add(str(int(dist)))
+
+    for key, v in load(os.path.join(DATA, str(year), "votes.json"), {}).items():
+        if key[:1] in "HS" and isinstance(v, dict):
+            for k in ("yeas", "nays", "absent"):
+                for name, dist in v.get(k) or []:
+                    last, _, first = name.partition(", ")
+                    if str(dist).isdigit() and first:
+                        add(key[0], journal_name(last, first), dist)
+    kept = load(os.path.join(DATA, str(year), "journalroster.json"), {})
+    for h, names in kept.items():
+        for name, dist in names.items():
+            add(h, name, dist)
+    for sid, p in (load(os.path.join(DATA, f"contacts_{year}.json"), {}).get("people") or {}).items():
+        last, _, first = (p.get("dataName") or "").partition(", ")
+        for given in dict.fromkeys(w for w in first.split() if w[:1].isalpha()):
+            add(sid[0], journal_name(last, given), sid[2:])
+    out = {h: {n: next(iter(d)) for n, d in names.items() if len(d) == 1} for h, names in seen.items()}
+    if year > 2023 and os.path.isdir(os.path.join(DATA, str(year - 1))) and not _prev:
+        # A name not found this year: last year's seat (a member returning; districts last a decade).
+        for h, names in roster(year - 1, True).items():
+            for n, d in names.items():
+                if n not in seen[h]:
+                    out[h].setdefault(n, d)
+    return out
+
+
+def keep_roster(year):
+    """Adds the API's current members (data/ut/<year>/legislators.json, fetch.py's roster()) to journalroster.json, never
+    dropping anyone, so a member who leaves mid-session still has a seat for the roll calls before."""
+    if year != date.today().year:
+        return
+    path = os.path.join(DATA, str(year), "journalroster.json")
+    kept = load(path, {"H": {}, "S": {}})
+    d = load(os.path.join(DATA, str(year), "legislators.json"), {})
+    for m in (d.get("legislators") if isinstance(d, dict) else d) or []:
+        h, dist = m.get("house"), str(m.get("district") or "")
+        last, _, first = (m.get("fullName") or "").partition(", ")
+        if h in ("H", "S") and dist.isdigit() and last:
+            for given in dict.fromkeys(w for w in first.split() if w[:1].isalpha()):
+                kept.setdefault(h, {}).setdefault(journal_name(last, given), str(int(dist)))
+    save(kept, path)
+
+
+# ---- matching roll calls to the API's votes ----------------------------------------------------------------------
+
+def api_votes(year):
+    """[(house, day, bill, key, (y, n, a), time, code)] for every floor vote the API (or 2024's status pages) records."""
+    out = []
+    folder = os.path.join(DATA, str(year))
+    bills = os.path.join(folder, "bills")
+    for name in sorted(os.listdir(bills)) if os.path.isdir(bills) else []:
+        b = load(os.path.join(bills, name), {})
+        num = b.get("billNumber") or b.get("bill") or name[:-5]
+        kind = re.match(r"[A-Z]+", num)
+        if not kind:
+            continue
+        key_ = f"{kind.group(0)}{int(re.sub(r'\D', '', num) or 0)}"
+        if b.get("actionHistoryList") is not None:
+            for a in b["actionHistoryList"]:
+                vid, code = (a.get("voteID") or "").strip(), a.get("actionCode") or ""
+                if not vid or a.get("voiceVote") == "1" or code[1:3] == "CA" or a.get("voteHouse") not in ("H", "S"):
+                    continue
+                m = re.match(r"(\d+)-(\d+)-(\d+)$", a.get("voteStr") or "")
+                when = stamp(a.get("actionDate"))
+                out.append((a["voteHouse"], when[:10], key_, a["voteHouse"] + vid,
+                            tuple(map(int, m.groups())) if m else None, when, code))
+            continue
+        for r in load(os.path.join(folder, "status", f"{num}.json"), []):
+            m = re.search(r"voteid=(\d+)&house=([HS])", r.get("voteLink") or "")
+            if not m or "voice" in (r.get("vote") or "").lower():
+                continue
+            t = re.match(r"(\d+) (\d+) (\d+)$", r.get("vote") or "")
+            when = stamp(re.sub(r"[()]", "", r.get("date") or ""))
+            out.append((m.group(2), when[:10], key_, m.group(2) + m.group(1), tuple(map(int, t.groups())) if t else None,
+                        when, r.get("action") or ""))
+    return out
+
+
+def stamp(d):
+    """ "2026-01-19 11:07:38.010", "2/18/2025 3:38 PM" or "2/18/2024 3:38:00 PM" -> "YYYY-MM-DD HH:MM"."""
+    d = (d or "").strip()
+    m = re.match(r"(\d+)/(\d+)/(\d{4})(?:\s+(\d+):(\d+)(?::\d+)?\s*([AP]M)?)?", d)
+    if m:
+        hh = int(m.group(4) or 0)
+        if m.group(6):
+            hh = hh % 12 + (12 if m.group(6) == "PM" else 0)
+        return f"{m.group(3)}-{int(m.group(1)):02d}-{int(m.group(2)):02d} {hh:02d}:{m.group(5) or '00'}"
+    return d[:16]
+
+
+def match(year):
+    """Each Journal roll call on a bill -> the API's vote key. Returns ({key: (file, index, tallyDiffers)}, unmatched
+    [(file, index, why)])."""
+    j = load(os.path.join(DATA, str(year), "journal.json"), {})
+    groups = {}
+    for v in api_votes(year):
+        groups.setdefault((v[0], v[1], v[2]), []).append(v)
+    for g in groups.values():
+        g.sort(key=lambda v: v[5])
+    used, found, unmatched = set(), {}, []
+    left = {}
+    for name in sorted(j.get("files") or {}):
+        f = j["files"][name]
+        h = name[0].upper()
+        for i, r in enumerate(f.get("rolls") or []):
+            if not r.get("bill"):
+                unmatched.append((name, i, "no bill"))
+                continue
+            cands = [v for v in groups.get((h, f.get("date"), r["bill"]), []) if v[3] not in used]
+            hit = next((v for v in cands if v[4] and list(v[4]) == r["tally"]), None)
+            if not hit:  # a vote on another day (a journal dated by its legislative day): the same tally within a day
+                near = [v for (hh, day, bill), g in groups.items() if hh == h and bill == r["bill"] and day and f.get("date")
+                        and abs((date.fromisoformat(day) - date.fromisoformat(f["date"])).days) == 1 for v in g]
+                hit = next((v for v in near if v[3] not in used and v[4] and list(v[4]) == r["tally"]), None)
+            if hit:
+                used.add(hit[3])
+                found[hit[3]] = (name, i, False)
+            else:
+                left.setdefault((h, f.get("date"), r["bill"]), []).append((name, i))
+    for k, rest in left.items():
+        cands = [v for v in groups.get(k, []) if v[3] not in used]
+        if len(rest) == 1 and len(cands) == 1:  # one roll call and one vote left on the bill that day: the tallies differ
+            used.add(cands[0][3])
+            found[cands[0][3]] = (rest[0][0], rest[0][1], True)
+        else:
+            unmatched += [(n, i, "no API vote" if not cands else "tallies differ") for n, i in rest]
+    return found, unmatched
+
+
+def build(year):
+    """journalvotes.json for one year: each matched roll call on a bill the site keeps, in votes.json's shape."""
+    j = load(os.path.join(DATA, str(year), "journal.json"), {})
+    if not j.get("files"):
+        return {}
+    names = roster(year)
+    found, unmatched = match(year)
+    out, unmapped = {}, set()
+    for key, (fname, i, differs) in found.items():
+        r = j["files"][fname]["rolls"][i]
+        if not r["bill"].startswith(KEEP) or re.match(r"[HS]CR", r["bill"]):
+            continue
+        h = key[0]
+        v = {"src": "journal", "file": fname, "head": [r.get("as", ""), r.get("motion", ""), j["files"][fname].get("date", "")],
+             "ok": bool(r.get("ok")), **({"tallyDiffers": True} if differs else {})}
+        for k in ("yeas", "nays", "absent"):
+            v[k] = []
+            for nm in r.get(k) or []:
+                last, _, ini = nm.rpartition(" ")
+                dist = names.get(h, {}).get(nm, "")
+                if not dist:
+                    unmapped.add(f"{h} {nm}")
+                v[k].append([f"{last}, {ini}", dist])
+        out[key] = v
+    save(out, os.path.join(DATA, str(year), "journalvotes.json"))
+    rolls = sum(len(f.get("rolls") or []) for f in j["files"].values())
+    why = {}
+    for _, _, w in unmatched:
+        why[w] = why.get(w, 0) + 1
+    print(f"{year} journals: {rolls} roll calls, {len(found)} matched to the API's votes, {len(out)} on bills kept; "
+          f"unmatched {why or 0}; names without a seat: {sorted(unmapped) or 'none'}", flush=True)
+    return out
+
+
+# ---- checking against the saved vote pages ------------------------------------------------------------------------
+
+def compare(year, show=40):
+    """Every roll call journalvotes.json and votes.json (the svotes pages) both have: (same, [differences])."""
+    jv = load(os.path.join(DATA, str(year), "journalvotes.json"), {})
+    sv = load(os.path.join(DATA, str(year), "votes.json"), {})
+    same, diffs = 0, []
+    for key in sorted(k for k in jv if k in sv):
+        a, b = jv[key], sv[key]
+        problems = []
+        for k in ("yeas", "nays", "absent"):
+            ja = {(n, d) for n, d in a.get(k) or []}
+            sa = {(n, str(int(d)) if str(d).isdigit() else d) for n, d in b.get(k) or []}
+            if len(a.get(k) or []) != len(b.get(k) or []):
+                problems.append(f"{k} {len(a.get(k) or [])} vs {len(b.get(k) or [])}")
+            if ja != sa:
+                problems.append(f"{k}: journal only {sorted(ja - sa)[:4]}, pages only {sorted(sa - ja)[:4]}")
+        if problems:
+            diffs.append((key, a.get("head"), problems))
+        else:
+            same += 1
+    print(f"{year} compare: {same + len(diffs)} roll calls in both, {same} the same, {len(diffs)} differ", flush=True)
+    for key, head, problems in diffs[:show]:
+        print(f"  {key} {head[:1] + head[2:] if head else ''}: {'; '.join(problems)}", flush=True)
+    floor = [k for k in sv if k[:1] in "HS"]
+    print(f"{year} compare: {len(floor)} floor votes saved from the pages, {len([k for k in floor if k not in jv])} "
+          f"without a Journal roll call", flush=True)
+    return same, diffs
+
+
+def checks(year):
+    """For test/data_check.py: [(kind, message)]. FAIL: a roll call on a bill the site keeps whose names don't add up to
+    its tally; a name with no seat; a roll call the Journal and a saved vote page both have that disagree. LOOK: the
+    Journal roll calls not matched to the API's votes, and the API's floor votes on kept bills that name no members."""
+    out = []
+    j = load(os.path.join(DATA, str(year), "journal.json"), {})
+    if not j.get("files"):
+        return out
+    jv = load(os.path.join(DATA, str(year), "journalvotes.json"), {})
+    short = sorted(f"{k} {v['head'][0]} ({v['file']})" for k, v in jv.items() if not v.get("ok"))
+    if short:
+        out.append(("FAIL", f"{year}: {len(short)} Journal roll calls whose names don't add up to the tally, e.g. {short[:3]}"))
+    unseated = sorted({f"{k[0]} {n}" for k, v in jv.items() for x in ("yeas", "nays", "absent") for n, d in v.get(x) or [] if not d})
+    if unseated:
+        out.append(("FAIL", f"{year}: {len(unseated)} names in the Journals with no seat (journalroster.json?), e.g. {unseated[:4]}"))
+    _, diffs = compare(year, show=0)
+    if diffs:
+        out.append(("FAIL", f"{year}: {len(diffs)} roll calls where the Journal and the saved vote page disagree, e.g. "
+                            f"{[(k, h[0] if h else '', p[:1]) for k, h, p in diffs[:3]]}"))
+    found, unmatched = match(year)
+    kept = [(n, i, w) for n, i, w in unmatched if w != "no bill"
+            and (j["files"][n]["rolls"][i]["bill"] or "").startswith(KEEP)]
+    if kept:
+        out.append(("LOOK", f"{year}: {len(kept)} Journal roll calls on kept bills not matched to an API vote, e.g. "
+                            f"{[(n, j['files'][n]['rolls'][i]['as'], w) for n, i, w in kept[:3]]}"))
+    sv = load(os.path.join(DATA, str(year), "votes.json"), {})
+    api = [v for v in api_votes(year) if v[2].startswith(KEEP) and v[4]]
+    bare = [f"{v[2]} {v[3]} {v[1]}" for v in api if v[3] not in jv and v[3] not in sv]
+    out.append(("LOOK", f"{year}: {len(api) - len(bare)} of {len(api)} recorded floor votes on kept bills name the members "
+                        f"({len(jv)} from the Journals); without names: {bare[:4]}"))
+    if len(api) >= 100 and len(bare) > 0.05 * len(api) and len(j["files"]) >= 0.9 * len((j.get("list") or {}).get("files") or j["files"]):
+        out.append(("FAIL", f"{year}: {len(bare)} of {len(api)} recorded floor votes name no members though the Journals are read"))
+    return out
+
+
+def main():
+    args = sys.argv[1:]
+    minutes = float(args[args.index("--minutes") + 1]) if "--minutes" in args else 15
+    if "--years" in args:
+        years = [int(y) for y in args[args.index("--years") + 1].split(",")]
+    else:  # the shared window's sessions, the newest first (and next year's from November, once its folder exists)
+        years = sorted(set(W.years(ahead=1 if date.today().month >= 11 else 0)), reverse=True)
+    for y in years:
+        keep_roster(y)
+    if "--offline" not in args:
+        download(years, minutes)
+    for y in years:
+        if os.path.exists(os.path.join(DATA, str(y), "journal.json")):
+            build(y)
+            if "--compare" in args:
+                compare(y)
+
+
+if __name__ == "__main__":
+    main()

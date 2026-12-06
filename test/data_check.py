@@ -189,6 +189,21 @@ def check_fiscal(state, loaded):
             say(state, "FAIL", f"{last}: fiscal notes: none linked, though earlier sessions had them (a reader stopped finding them?)")
 
 
+def check_journals(state, loaded):
+    """Floor roll calls read from the House and Senate Journals (states/<st>/journals.py: Utah since 2026-12-06, when its
+    vote pages were barred by robots.txt): each session's checks() (names add up to the tally, every name has a seat, the
+    Journal agrees with every vote page saved before, how many recorded floor votes name members)."""
+    if not os.path.exists(os.path.join(HERE, "states", state, "journals.py")):
+        return
+    J = importlib.import_module(f"states.{state}.journals")
+    for s in sorted(loaded):
+        try:
+            for kind, msg in J.checks(s):
+                say(state, kind, msg)
+        except Exception as e:  # noqa: BLE001
+            say(state, "FAIL", f"{s}: journals: checks() failed ({type(e).__name__}: {e})")
+
+
 def check(state):
     P = importlib.import_module(f"states.{state}.profile")
     C = importlib.import_module(f"states.{state}.convert")
@@ -239,6 +254,7 @@ def check(state):
         for level, msg in importlib.import_module(f"states.{state}.law_refs").checks(loaded[s]):
             say(state, level, f"{s}: {msg}")
     check_fiscal(state, loaded)
+    check_journals(state, loaded)
     # A download that reads only what changed (the District's LIMS, states/dc/fetch_lims.py, 2026-12-03: a record's details
     # are read again only when its list entry changes) can fall behind with no error: a converter's freshness() names what's
     # behind (docs/data-traps.md).

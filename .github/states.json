@@ -198,8 +198,8 @@
     "data/ut"
    ],
    "minutes": 85,
-   "run": "(command -v tesseract >/dev/null && command -v pdftotext >/dev/null || sudo apt-get install -y -qq poppler-utils tesseract-ocr >/dev/null); python3 states/ut/fetch.py --votes-minutes 40 && python3 states/ut/contacts.py",
-   "note": "The developer API (UTAH_API_TOKEN), then members' votes from le.utah.gov at its 10-second crawl delay, 40 minutes a run."
+   "run": "(command -v tesseract >/dev/null && command -v pdftotext >/dev/null || sudo apt-get install -y -qq poppler-utils tesseract-ocr >/dev/null); python3 states/ut/fetch.py --votes-minutes 40 && python3 states/ut/contacts.py && (m=$(( (${FETCH_MINUTES:-85} * 60 - SECONDS) / 60 - 4 )); if [ $m -gt 2 ]; then python3 states/ut/journals.py --minutes $(( m < 20 ? m : 20 )) --compare || true; fi)",
+   "note": "The developer API (UTAH_API_TOKEN), then committee members' votes from le.utah.gov at its 10-second crawl delay, 40 minutes a run; then floor roll calls from the House and Senate Journals (states/ut/journals.py, since 2026-12-06: new and changed PDFs, 10 seconds apart, in the time left, at most 20 minutes)."
   },
   {
    "name": "Pennsylvania",
