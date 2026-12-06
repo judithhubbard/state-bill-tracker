@@ -111,8 +111,15 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   in committee. Bills 2,153 -> 1,951, 2,851 -> 2,350, 3,138 -> 2,560; laws 630 + 1 pair that both became law (HB 1196
   and SB 5325 of 2021, audio-only telemedicine, chapters 157 and 100: "twinLaws"), 846, 690; vetoes unchanged; left apart
   because the governor decided differently: HB 1648 (vetoed) and SB 5519 (law) of 2022. The share that became law rises
-  (2023-24: 29.7% -> 36.0%). The end-of-year return to Rules (keyDates[3]) is the lead's own. The light history (2017-20,
-  Open States) isn't paired: its long titles alike find the field's pairs at only 78-88% precision.
+  (2023-24: 29.7% -> 36.0%). The end-of-year return to Rules (keyDates[3]) is the lead's own. The light history (2015-20)
+  is paired too since 2026-12-05 (states/wa/light.py's `twins()`, light-history.yml with `twins=true`): its records
+  (LegiScan's, Open States') have no companion field, and long titles alike find the field's pairs at only 78-88%
+  precision, so the web services' GetLegislation is read again for each bill (about 3,700 requests a biennium, three at
+  a time, on GitHub only; about 6½ minutes a biennium) and paired by the same `pair_up()`. Pairs: 2015-16 690 (bills 3,716 ->
+  3,026; HB 1450 and SB 5649 both law, chapters 250 and 269), 2017-18 694 (3,666 -> 2,972), 2019-20 749 (3,704 -> 2,955;
+  HB 2576 and SB 6442 both law, chapters 284 and 318); no one-way or multiple links; 1, 3 and 0 left apart (outcomes
+  differ). A sample of 20 read: 20 of 20 the same title and proposal. As in the full sessions, a pair where each bill
+  passed its own house counts as passed by both (passedS and passedA), stage 2: light "passedBoth" 2017-18 686 -> 722.
 - **Initiatives in a bill's file (2026-11-30):** the web service answers a number with every measure that has it, so
   bills/HB2081.json of 2023-24 also held Initiative 2081 ("HI 2081", "SI 2081": parental rights, passed by the Legislature,
   Chapter 4 of 2024), and the record showed the initiative's title, history and law as HB 2081's (home equity sharing,

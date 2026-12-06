@@ -654,6 +654,10 @@ needs:
   Both hooks read the full record through the converter, which now pairs, so a redo (light-history.yml with `redo`) would
   pair them by the full rule; tried locally on 2015, both servers answered too slowly from here (KY about 5 pages a
   minute; IN 42 of the first 100 bills unreadable), so it's for GitHub's runners.
+- **Washington 2015-20: paired (2026-12-05)** from the Legislature's own Companions field, read again per bill by the
+  hook's `twins(session, recs, scratch)` on GitHub (`gh workflow run light-history.yml -f state=wa -f twins=true`; the
+  workflow's `twins` input runs `states/light.py --twins` and commits each file; a hook whose twins() takes `scratch`
+  keeps what it read under LIGHT_KEEP, so a stopped run resumes). 690, 694 and 749 pairs (states/wa/NOTES.md).
 - **West Virginia 2015-22: not paired.** The rule needs the pages' "SIMILAR TO" and the introduced versions' official
   titles; 2018-22's light records (the Legislature's pages, through the converter) keep neither (the hook skips the text
   versions, so even a redo couldn't), and 2015-17's are LegiScan's (its "Similar To" links exist, but not the official
