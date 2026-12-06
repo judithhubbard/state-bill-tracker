@@ -94,6 +94,46 @@ SLIDE = (r"(?<!, )(?<!, or )(?<!, and )(?<!such as )(?<!\bany )"
          r"(?!(?:, (?:or |and )?| or )(?:floods?|flooding|fires?|hurricanes?|tornado\w*|storms?|earthquakes?|wildfires?|droughts?|"
          r"(?:an)?other (?:natural |similar )?(?:disasters?|events?|hazards?|emergenc\w*)))")
 
+# Floods, but not one named in a list of disasters or causes of damage ("fire, flood, or other casualty", "destroyed by
+# flood, storm, or other act of God", "natural disasters such as floods": property tax relief, price gouging, insurance
+# and lease bills), as QUAKE; a pair with "and" still counts ("hurricane and flood protection", "flooding and erosion").
+# Python's look-behinds have a fixed width, so each disaster word gets its own. Not a metaphor ("a flood of lawsuits",
+# "flooding the zone", "flooded with calls").
+_FLOOD_DIS = ["fire", "fires", "wildfire", "wildfires", "storm", "storms", "windstorm", "windstorms", "wind", "hail", "hurricane",
+              "hurricanes", "tornado", "tornadoes", "earthquake", "earthquakes", "drought", "droughts", "explosion", "riot", "war",
+              "lightning", "ice", "snow", "blizzard", "landslide", "landslides", "mudslide", "epidemic", "pandemic", "tsunami",
+              "vandalism", "theft", "accident", "casualty", "disaster", "disasters", "freeze", "smoke", "heat"]
+FLOOD = (r"\b(?=flood)" + "".join(f"(?<!\\b{w}{s})" for w in _FLOOD_DIS for s in (", ", ", or ", ", and ", " or ", "/"))
+         + r"(?<!such as )(?<!such as a )(?<!sewage-)(?<!\bfield )"
+         r"\b(?:floods?|flooding|flooded|flood ?(?:plains?|ways?|waters?|walls?|gates?|zones?|insurance|control|risks?|hazards?|maps?|mitigation|protection|prevention|damage|warnings?|resilien\w*)|flood[- ]?proof\w*|flood-prone|flash floods?)\b"
+         r"(?!(?:,|/| or)(?: or| and)? (?:(?:wild)?fires?|storms?(?! ?water| surge| drain)|windstorms?|winds?\b|hail|hurricanes?|tornado\w*|earthquakes?|droughts?|explosions?|riots?|wars?|"
+         r"lightning|ice\b|snow|blizzards?|landslides?|mudslides?|epidemics?|pandemics?|tsunamis?|vandalism|theft|accidents?|casualty|acts? of God|"
+         r"(?:an)?other (?:natural |similar |weather |unforeseen )?(?:disasters?|catastroph\w*|calamit\w*|acts?|emergenc\w*|events?|causes?|casualt\w*|perils?)))"
+         r"(?! (?:of|with) (?:\w+ ){0,2}?(?:lawsuits?|litigation|claims|calls|applications|requests|complaints|immigrants|migrants|illegal|fentanyl|drugs|"
+         r"narcotics|cash|imports|information|ads|advertis\w*|spam|robocalls?|e-?mails|messages|comments|filings|new cases|people|refugees|bills|money|"
+         r"absentee|ballots|students|retirements|orders|dollars|capital|investment|products|goods|cheap)\b)"
+         r"(?! (?:the|our) (?:zone|market|streets|border|country|communit\w*|airwaves|inbox))(?! (?:into|across) )"
+         # (Nor a flood word in the name of one law in a list of laws a bill amends: "Amends the Civic Center Code, the Flood
+         # Prevention District Act, the Metro-East Park and Recreation District Act, ...", Illinois's SB 3469 of 2019.)
+         r"(?! (?:[\w-]+ ){0,4}?(?:Act|Law|Code),? (?:and )?the )")
+
+# Stormwater: managing runoff and drainage counts (the owner's "stormwater and green infrastructure"), but not stormwater
+# named in a list of water utilities ("drinking water, wastewater and stormwater infrastructure grants", "water, sewer,
+# and stormwater fees"); and see NOT_STORMWATER.
+STORMWATER = (r"\b(?=storm ?water)" + "".join(f"(?<!\\b{w}{s})" for w in ("water", "sewer", "sewage", "wastewater", "sanitary sewer", "drinking water", "gas", "electric")
+                      for s in (", ", ", and ", ", or ", " and ", " or ", "/"))
+              + r"\bstorm ?water\b(?!(?: (?:systems?|infrastructure|utilit\w*|facilit\w*|services?))?,? (?:and/or |and |or )?(?:sewer|sanitary|drinking water|wastewater|water\b))")
+# Stormwater bills that are about water pollution (permits for discharges from industry, construction sites and city
+# storm sewers, the Chesapeake Bay's limits, algae, septic systems, pipelines and solar sites' runoff) or only about who
+# pays a stormwater fee and how it's billed (waivers and exemptions for churches, farms, airports and the state, shutoffs
+# for not paying, liens, discounts, abatements, the fee's tax status), or stormwater listed with sewer and drinking water
+# infrastructure: left out unless they name flooding (the owner's "storm-water utility fee bills that are only tax
+# mechanics", decided 2026-12-06; notes/issues-check.md).
+NOT_STORMWATER = (r"!\b(?:permit\w*|MS4s?|NPDES|pollut\w*|pollutants?|water quality|TMDL|total maximum daily loads?|nutrients?|sediment|"
+                  r"discharg\w*|Chesapeake Bay|impaired waters?|phosphorus|nitrogen|trash|litter|tires?|"
+                  r"waiv\w*|exempt\w*|credits? against|shut ?offs?|nonpayment|non-payment|delinquen\w*|liens?|low-income|discounts?|churches|religious|"
+                  r"diversion of funds|surplus|abat\w* (?:the )?storm ?water (?:user'?s? )?(?:fees?|charges?)|farms?|contaminat\w*|construction sites?|construction activit\w*|tax characteri[sz]ation|algae|algal|septic|onsite sewage|taxiways?|runways?|pipelines?|solar|(?:sewer|wastewater|drinking water) infrastructure|subject to (?:the )?(?:\w+ )?(?:charges?|fees?)|clean energy|C-?PACE)\b")
+
 # Carbon kept in soil, forests, wetlands and farms (natural carbon sequestration): not carbon capture and storage.
 NOT_NATURE = (r"!\b(?:soils?|forests?|forestry|trees|timber\w*|vegetation|agricultur\w*|farm\w*|crops?|wetlands?|blue carbon|teal carbon|"
               r"natural (?:and|&) working lands|natural carbon|nature-based|grasslands?|rangelands?|biochar|regenerative|land management|"
@@ -529,6 +569,61 @@ ISSUES = [
      # Compost for slope stabilization (California's AB 2411 of 2017); atmospheric river forecasting, whose digests list
      # "flooding, post-wildfire debris flows" among the storms' impacts.
      "none": [r"\bcompost\b", r"\batmospheric rivers?\b"]},
+    {"id": "flooding", "group": "Natural hazards", "name": "Flooding and sea-level rise", "words": ["flood", "floods", "flood insurance", "nfip", "floodplain", "levee", "dam safety", "stormwater", "sea level rise", "storm surge", "coastal erosion", "buyout", "stream gauge", "hurricane"],
+     # "What it does" never counts alone, not even its opening: special districts, permits, trust funds, highway aid and
+     # budget bills name flood control, floodplains, levees or a resilience plan among a dozen things (of the bills only
+     # "What it does" put on the issue, about 3 in 10 were wrong with one or two mentions, and still 4 in 10 of those read
+     # with three or more; checked 2026-12-06). The title and summary are enough for nearly every flood bill.
+     "body": 0, "lead": False,
+     # (2026-12-06, the owner.) Floods and flood insurance (the NFIP, private flood insurance, telling buyers and renters
+     # about flood risk); floodplain maps and building in floodplains; levees, dams and dam safety; stormwater and green
+     # infrastructure; buyouts and relocation; flood warning and stream gauges; sea-level rise, coastal erosion and storm
+     # surge; hurricanes when the bill speaks of their flooding; resilience funds aimed at flooding. Not a flood named in a
+     # list of disasters or a metaphor (FLOOD above), stormwater as pollution or a fee's billing (STORMWATER,
+     # NOT_STORMWATER), "coastal" in fisheries, energy or tourism bills (only the coastal phrases below count), a dam that
+     # is only a name or a power company (the Grand River Dam Authority), drainage ditches and tiles on farms that don't
+     # name flooding.
+     "rules": [[FLOOD],
+               [r"\bsea[- ]levels? (?:rise|rising|change|increase)\w*|\b(?:rising|changes? in|changing) (?:the )?sea[- ]?levels?\b|\brising seas?\b"], [r"\bstorm ?surges?\b"], [r"\bking tides?\b"],
+               # (Not "coastal protection" from offshore drilling: the Florida Coastal Protection Act of 2023.)
+               [r"\bcoastal protection\b(?! and restoration)", r"!\b(?:oil|drilling|leas\w*|Outer Continental Shelf|offshore)\b"],
+               # (Nor the coastal authority's oil spill damages: Louisiana's HB 640 of 2016.)
+               [r"\bcoastal (?:erosion|resilien\w*|hazards?|protection and restoration|storms?|adaptation|(?:protection and )?restoration|land loss|inundation|defen[cs]es?|retreat)\b", r"!\boil spills?\b"],
+               [r"\b(?:shoreline|beach|dune|bluff|coastline) (?:erosion|nourishment|renourishment|replenishment|armou?ring|stabili[sz]ation|protection|restoration|retreat)\b"],
+               [r"\bliving shorelines?\b"], [r"\bmanaged retreat\b"], [r"\bBlue Acres\b"],
+               [r"\blevees?\b", r"!\b(?:Levee (?:Park|Street|Road|Avenue|Drive)|hunt\w*)\b"],
+               [r"\bdikes?\b", r"\b(?:flood\w*|rivers?|water|drain\w*|levees?|dams?)\b"],
+               [r"\bdam safety\b|\b(?:high|significant)[- ]hazard(?: potential)? dams?\b|\b(?:unsafe|deficient) dams?\b|\bdams?\b(?= (?:failures?|breach\w*|break\w*|collapse\w*|inspect\w*|rehabilitat\w*|emergency action plans?|inundation))"],
+               [STORMWATER, NOT_STORMWATER],
+               [r"\bgreen infrastructure\b", r"\b(?:runoff|rain ?water|rain ?gardens?|drainage)\b", NOT_STORMWATER],
+               [r"\binundat\w*", r"\b(?:sea|tidal|tides?|coastal|storms?|dams?|levees?|maps?|zones?|areas?|rivers?|rain\w*|hurricanes?)\b", r"!\binundated (?:with|by (?:calls|requests|applications))\b"],
+               [r"\b(?:stream|river|tide|tidal|water[- ]level) ?ga(?:u)?g(?:e|es|ing)\b|\bstreamgag\w*", r"!\bnavigab\w*"],
+               [r"\brepetitive(?:ly)? (?:loss|flooded)\b", r"\b(?:propert\w*|structures?|homes?|insurance)\b"]],
+     # Names: Flood as a surname (Nebraska's Speaker and Congressman Mike Flood; Floodwood, Minnesota, isn't matched), the
+     # Grand River Dam Authority (Oklahoma's power company), Illinois's "Water Supply, Drainage and Flood Control Division"
+     # of the Counties Code, California's Proposition 40 ("Clean Water, Clean Air, Safe Neighborhood Parks, and Coastal
+     # Protection Act"). Lists: what a new Texas utility or management district may build ("water supply and distribution
+     # facilities, wastewater collection and treatment facilities, drainage and flood control projects"), a state's capital
+     # budget (flood control projects among a dozen kinds), New Jersey's bill on challenges to court-ordered housing, filed
+     # every session since 2016 (flood-prone land left out of a town's "vacant land analysis"). Flooding fields for duck
+     # hunting, and a book named the state's official work on a flood. Bills that only extend the National Flood Insurance
+     # Program to a new date, as on Homeowners insurance (the owner, 2026-11-17).
+     "none": [r"(?-i)\b(?:Mike|Michael|Senator|Speaker|Mr\.|Rep\.|Representative|Congressman) Flood\b", r"\bGrand River Dam\b",
+              r"\bDrainage and Flood Control Division\b", r"\bSafe Neighborhood Parks,? and Coastal Protection\b",
+              r"\bwastewater collection and treatment facilities\b", r"\bcapital budget for (?:the )?fiscal year\b", r"\bvacant land analysis\b",
+              r"\b(?:flood\w* (?:of )?(?:fields?|crops?|rice)|waterfowl|official state (?:book|work))\b",
+              r"\b(?:NFIP (?:Automatic )?(?:Extension|Stopgap)|National Flood Insurance Program (?:Automatic )?Extension|(?:extend|reauthoriz)\w* (?:the (?:authorization|authority) (?:of|for) )?the National Flood Insurance Program (?:through|until|to)\b|To extend the National Flood Insurance Program\.)"],
+     "filters": {"Flood insurance and disclosure": [r"\bflood insurance\b", r"\binsurance (?:\w+ ){0,4}?floods?\b", r"\bNational Flood Insurance\b", r"\bNFIP\b", r"\bflood (?:\w+ ){0,3}?(?:disclos\w*|notices?)\b",
+                                                    r"\bdisclos\w* (?:\w+ ){0,6}?(?:flood\w*|sea[- ]level|inundation)", r"\b(?:seller|landlord|lessor)s?'? (?:\w+ ){0,4}?(?:flood\w*)", r"\bflood (?:damage )?claims?\b"],
+                 "Floodplains and maps": [r"\bflood ?plains?\b", r"\bflood ?ways?\b", r"\bflood (?:\w+ ){0,2}?maps?\b", r"\bflood (?:hazard|risk) (?:areas?|zones?)\b", r"\bflood ?zones?\b",
+                                          r"\b(?:special )?flood hazard areas?\b", r"\bbase flood elevation\b", r"\b(?:100|500|one hundred)-year (?:flood|storm)", r"\bflood maps?\b", r"\binundation (?:maps?|zones?|areas?)\b", r"\bFIRMs?\b"],
+                 "Levees, dams and stormwater": [r"\blevees?\b", r"\bdikes?\b", r"\bdams?\b", r"\bstorm ?water\b", r"\bgreen infrastructure\b", r"\bflood ?(?:control|walls?|gates?)\b", r"\bdrainage\b", r"\bArmy Corps\b|\bCorps of Engineers\b"],
+                 "Buyouts and relocation": [r"\bbuy-?outs?\b", r"\bBlue Acres\b", r"\b(?:voluntary )?acquisition of (?:\w+ ){0,4}?(?:flood\w*|propert\w*|homes?|structures?)", r"\brelocat\w*\b", r"\bmanaged retreat\b", r"\brepetitive(?:ly)? (?:loss|flooded)\b", r"\belevat\w* (?:of )?(?:homes?|houses?|structures?|buildings?|residences?)\b|\bhome elevation\b"],
+                 "Sea-level rise and coasts": [r"\bsea[- ]level", r"\brising seas?\b", r"\bstorm ?surges?\b", r"\bcoastal\b", r"\bshorelines?\b", r"\bbeach (?:erosion|nourishment|renourishment|replenishment|restoration)\b", r"\bdunes?\b", r"\bking tides?\b", r"\btidal flood"],
+                 "Projects, funds and relief": [r"\bflood\w* (?:\w+ ){0,2}?(?:mitigation|projects?|infrastructure|prevention|protection|risk (?:reduction|management)|damage reduction|resilien\w*|preparedness|recovery|relief|reimbursements?|victims|remediation|funds?|grants?|loans?|bonds?|assistance|repairs?)\b",
+                                                r"\b(?:relief|recovery|assistance|grants?|repairs?|rebuild\w*) (?:\w+ ){0,5}?(?:after|from|following|for) (?:\w+ ){0,3}?flood\w*", r"\bdamaged by (?:\w+ ){0,2}?flood\w*", r"\bresilien\w* (?:funds?|grants?|programs?|projects?|bonds?|plans?)\b"],
+                 "Warning and gauges": [r"\bflood (?:\w+ ){0,2}?(?:warnings?|alerts?|forecast\w*|watch\w*|notif\w*|sirens?)\b", r"\b(?:stream|river|tide|tidal|water[- ]level) ?ga(?:u)?g(?:e|es|ing)\b|\bstreamgag\w*",
+                                        r"\bearly warning\b", r"\bflood (?:monitoring|sensors?)\b", r"\bnotif\w* (?:\w+ ){0,6}?(?:releases? of water|dam releases?)\b"]}},
     {"id": "ccs", "group": "Environment and energy", "name": "Carbon capture and storage", "words": ["carbon capture", "ccs", "co2 pipeline", "carbon pipeline", "pore space", "class vi", "direct air capture", "summit carbon"],
      # (2026-12-03, the owner.) Capturing CO2 and storing it underground: capture projects and credits, CO2 pipelines
      # (Summit, Navigator) and eminent domain for them, Class VI injection wells and a state's primacy, who owns the pore
@@ -1128,7 +1223,7 @@ RELATED = {
     "ai": ["privacy", "kidsonline", "datacenters"], "kidsonline": ["privacy", "phones", "ai"], "phones": ["kidsonline"],
     "privacy": ["ai", "kidsonline"],
     "housing": ["tenants", "strentals", "homeless"], "tenants": ["housing", "homeless", "strentals"],
-    "strentals": ["housing", "tenants"], "homeless": ["housing", "tenants"], "homeinsurance": ["wildfire", "earthquakes"],
+    "strentals": ["housing", "tenants"], "homeless": ["housing", "tenants"], "homeinsurance": ["wildfire", "flooding", "earthquakes"],
     "minwage": ["paidleave", "unions", "childlabor"], "paidleave": ["childcare", "minwage"], "unions": ["minwage", "paidleave"],
     "childlabor": ["minwage"], "childcare": ["paidleave", "familycredits"],
     "drugcosts": ["coverage", "medicaldebt"], "coverage": ["drugcosts", "medicaidwork", "mentalhealth"],
@@ -1143,7 +1238,8 @@ RELATED = {
     "campaignfinance": ["voting", "initiatives"], "initiatives": ["voting", "rcv"], "rcv": ["voting", "initiatives"],
     "popularvote": ["voting"],
     "wildfire": ["earthquakes", "landslides", "homeinsurance"], "earthquakes": ["volcanoes", "landslides", "wildfire"],
-    "volcanoes": ["earthquakes", "landslides"], "landslides": ["earthquakes", "wildfire", "volcanoes"],
+    "volcanoes": ["earthquakes", "landslides"], "landslides": ["earthquakes", "wildfire", "volcanoes", "flooding"],
+    "flooding": ["homeinsurance", "climate", "landslides"],
     "nuclear": ["climate", "utilityrates"], "climate": ["utilityrates", "nuclear", "ccs"],
     "utilityrates": ["datacenters", "climate", "nuclear"], "ccs": ["oilgas", "climate"], "oilgas": ["ccs", "earthquakes", "climate"],
     "water": ["datacenters", "pfas"], "plastics": ["pfas"],

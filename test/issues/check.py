@@ -19,6 +19,7 @@ WIDE = {  # words in a title: bills with these that the issue missed are read ov
     "earthquakes": [r"\b(?:earthquake|seismic|tsunami|quake|fault|retrofit|liquefaction|volcan|landslide|geolog|injection well|disposal well)"],
     "volcanoes": [r"\b(?:volcan|lava|lahar|eruption|kilauea|vog\b|ash ?fall)"],
     "landslides": [r"\b(?:landslide|mud ?slide|mudflow|debris|rock ?fall|rock ?slide|slope)"],
+    "flooding": [r"\b(?:flood|levee|dam\b|dams\b|storm ?water|sea[- ]level|coastal|shoreline|beach|erosion|hurricane|storm surge|inundat|drainage|buyout|gauge|gage|tidal|resilien|army corps|watershed)"],
     "ccs": [r"\b(?:carbon|co2|pore space|class vi|sequestration)"],
     "oilgas": [r"\b(?:oil|gas well|drilling|frack|fractur|orphan|plugging|produced water|disposal well|injection well|flaring)"],
     "incometax": [r"\bincome tax", r"\b(?:rate|bracket|flat|surtax|surcharge|eliminat|repeal|reduc|cut)"],
