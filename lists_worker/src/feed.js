@@ -52,7 +52,7 @@ async function shortHash(s) {
 function billsOf(l) {
   const out = [];
   for (const b of l.bills || []) {
-    const oppose = b.startsWith("-"), s = b.replace(/^-/, "");
+    const oppose = b.startsWith("-"), s = b.replace(/^[-+]/, "");
     const m = /^([a-z]{2}):(\d{4}):(.+)$/.exec(s);
     if (m) out.push({ st: m[1], session: m[2], num: m[3], oppose, key: s });
     else if (l.state && l.state !== "all") out.push({ st: l.state, session: String(l.session), num: s, oppose, key: s });

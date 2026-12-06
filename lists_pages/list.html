@@ -44,6 +44,7 @@ h1#title { position: relative; }
   <p class="sub lmeta" id="by">&nbsp;</p>
   <div class="intro" id="intro"></div>
   <div id="nudge"></div>
+  <div id="sortbar"></div>
   <div id="bills"></div>
   <footer><a href="/about/">About</a> &middot; <a href="SUPPORT_URL">Support this site</a></footer>
 </main>
@@ -108,8 +109,74 @@ async function load() {
   drawRows(ROWS);
   drawButtons();
 }
-const rowOpt = () => ({ tab: "l", oneState: LIST.state !== "all", stance: showStance(LIST), noteOf: (x) => noteOf(LIST, x), onOpen: () => countUse("list/opened a bill") });
-function drawRows(rows) { if (LIST) OneList.draw($("bills"), rows, rowOpt()); }
+// (A bill shows Support or Oppose only where the list's author chose one: listBills() gives the others no side, and only
+// bills with a side count in "Copy one message about all 3", sidesOnly. 2026-12-06, the owner.)
+const rowOpt = (way) => ({ tab: "l", oneState: LIST.state !== "all", fullState: true, stance: true, sidesOnly: true, noteOf: (x) => noteOf(LIST, x),
+  onOpen: () => countUse("list/opened a bill"), ...(way === "due" ? {} : { groups: groupsOf(ROWS_NOW, way), byState: way === "state" }) });
+let ROWS_NOW = [];
+function drawRows(rows) {
+  if (!LIST) return;
+  ROWS_NOW = rows;
+  const way = sortWay();
+  drawSortBar(way);
+  OneList.draw($("bills"), rows, rowOpt(way));
+}
+// ---- Sort by (2026-12-06, the owner): Sections (the author's headings, the first choice when the list has them) · State
+// · How far along · Due soon (the watchlist's groups, as before). Kept per list in this browser: abt:listsort {slug: way}.
+const SORT_KEY = "abt:listsort";
+const hasSections = () => Array.isArray(LIST?.sections) && LIST.sections.length > 0;
+const sortWays = () => [...(hasSections() ? [["sections", "Sections"]] : []), ...(LIST.state === "all" ? [["state", "State"]] : []), ["stage", "How far along"], ["due", "Due soon"]];
+function sortWay() {
+  let v = "";
+  try { v = (JSON.parse(localStorage.getItem(SORT_KEY) || "{}") || {})[LIST.slug] || ""; } catch (e) {}
+  return sortWays().some(([k]) => k === v) ? v : hasSections() ? "sections" : "due";
+}
+function setSortWay(v) {
+  try {
+    const o = JSON.parse(localStorage.getItem(SORT_KEY) || "{}") || {};
+    delete o[LIST.slug];
+    o[LIST.slug] = v;
+    const ks = Object.keys(o);
+    for (const k of ks.slice(0, Math.max(0, ks.length - 200))) delete o[k];
+    localStorage.setItem(SORT_KEY, JSON.stringify(o));
+  } catch (e) {}
+}
+function drawSortBar(way) {
+  $("sortbar").innerHTML = ROWS_NOW.length > 1 ? `<div class="wr-bar-top"><span class="wr-gby" role="group" aria-label="Sort by">Sort by: ${sortWays().map(([k, w]) => `<button type="button" class="linkish" data-sort="${k}" aria-pressed="${way === k}">${w}</button>`).join('<span class="wr-dot" aria-hidden="true">·</span>')}</span></div>` : "";
+}
+$("sortbar").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-sort]");
+  if (!b || b.getAttribute("aria-pressed") === "true") return;
+  setSortWay(b.dataset.sort);
+  countUse(`list/sorted by ${b.dataset.sort}`);
+  drawRows(ROWS_NOW);
+  $("sortbar").querySelector(`[data-sort="${CSS.escape(b.dataset.sort)}"]`)?.focus();
+});
+// How far along: the furthest first, then the latest action; bills that can't move this session at the end, vetoed ones
+// (stage 6) among them.
+const ENDED = (x) => !x.found || x.gone || x.lapsed || x.stage >= 6 || ((x.group === "done" || x.group === "idle" || x.out) && x.stage !== 5);
+function stepOf(x) {
+  if (x.found && x.stage === 5) return "law";
+  if (ENDED(x)) return "ended";
+  return x.stage === 4 ? "desk" : x.stage === 3 ? "both" : x.stage === 2 ? "one" : "comm";
+}
+const deskName = (xs) => `Sent to ${[...new Set(xs.map((x) => (x.st === "us" ? "the President" : x.st === "dc" ? "the Mayor" : "the governor")))].sort().reverse().join(" or ")}`;
+const STEP_NAMES = { law: () => "Became law", desk: deskName, both: () => "Passed both houses", one: () => "Passed one house", comm: () => "In committee", ended: () => "Ended without becoming law" };
+// The list's bills in the chosen way's groups: [{name, xs}].
+const STEPS = ["law", "desk", "both", "one", "comm", "ended"];
+const further = (a, b) => STEPS.indexOf(stepOf(a)) - STEPS.indexOf(stepOf(b)) || (b.stage ?? -1) - (a.stage ?? -1) || String(b.last || "").localeCompare(String(a.last || ""));
+function groupsOf(rows, way) {
+  if (way === "sections") return sectionsOf(LIST, rows).map((s) => ({ name: s.title, xs: s.xs }));
+  if (way === "state") {
+    const by = new Map();
+    for (const x of rows) (by.get(x.st) || by.set(x.st, []).get(x.st)).push(x);
+    // (Congress first, then the states A to Z; each state's bills the furthest along first.)
+    return [...by.keys()].sort((a, b) => (a === "us" ? -1 : b === "us" ? 1 : stName(a).localeCompare(stName(b)))).map((st) => ({ name: stName(st), xs: by.get(st).sort(further) }));
+  }
+  const by = {};
+  for (const x of rows) (by[stepOf(x)] ||= []).push(x);
+  return STEPS.filter((k) => by[k]).map((k) => ({ name: STEP_NAMES[k](by[k]), xs: by[k].sort(further) }));
+}
 let OWN = false;
 // A list shared from a state's Watchlist tab, made in this browser (that page keeps its key).
 function madeHere(l) {
@@ -190,8 +257,8 @@ $("by").addEventListener("click", (e) => {
     for (const x of ROWS) {
       const w = readWatch(x.st), k = `${x.session}:${x.num}`;
       if (k in w) continue;
-      // (The list's own side comes along only where the list states sides: a group's list, or one with a bill opposed.)
-      w[k] = { seen: x.last || today(), stance: showStance(LIST) ? x.stance : null };
+      // (Only the side the list's author chose for the bill: none where it has none, 2026-12-06.)
+      w[k] = { seen: x.last || today(), stance: x.stance || null };
       writeWatch(x.st, w);
       n++;
     }
@@ -220,7 +287,7 @@ $("bills").addEventListener("click", (e) => {
   drawButtons();
 });
 // The list changed in this browser (stars, or the list itself in the editor): shown again.
-addEventListener("storage", (e) => { if (/^abt:([a-z]{2}):watch$/.test(e.key || "")) { drawRows(ROWS); drawButtons(); } if (e.key === NAMED && LIST && readNamed()[LIST.slug]) { const l = readNamed()[LIST.slug]; LIST = { ...LIST, bills: l.bills, title: l.title || LIST.title }; redraw(); } });
+addEventListener("storage", (e) => { if (/^abt:([a-z]{2}):watch$/.test(e.key || "")) { drawRows(ROWS); drawButtons(); } if (e.key === NAMED && LIST && readNamed()[LIST.slug]) { const l = readNamed()[LIST.slug]; LIST = { ...LIST, bills: l.bills, sides: l.sides, sections: l.sections || [], title: l.title || LIST.title }; redraw(); } });
 async function redraw() {
   ROWS = await OneList.items(listBills(LIST));
   drawRows(ROWS);

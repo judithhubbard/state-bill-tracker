@@ -49,23 +49,42 @@ function allStarred() {
   } catch (e) {}
   return out;
 }
-// A bill in a list across states: "nj:2026:A1234"; "-" in front means oppose.
-const CROSS_RE = /^(-?)([a-z]{2}):(\d{4}):([A-Z]{1,7}\d{1,6})$/;
+// A bill in a list across states: "nj:2026:A1234"; "-" in front means oppose, "+" support (lists with `sides`, below).
+const CROSS_RE = /^([-+]?)([a-z]{2}):(\d{4}):([A-Z]{1,7}\d{1,6})$/;
 const crossKey = (st, session, num) => `${st}:${session}:${baseNum(num)}`;
+// A bill's side on a list (2026-12-06, the owner: no side unless the list's author chose one). Lists saved since then
+// carry `sides: 1` and write "+" for support, "-" for oppose, nothing for no side. Older lists wrote support with no
+// sign; they read as they showed before: support on a group's list or one with a bill opposed, else no side.
+const oldSupport = (l) => !l.sides && (!!l.group || (l.bills || []).some((b) => String(b).startsWith("-")));
+const sideOf = (l, sign) => (sign === "-" ? "oppose" : sign === "+" || (!sign && oldSupport(l)) ? "support" : null);
+// One code's bill (its stance from its sign alone: listBills() reads it as its list says).
 function parseCross(code) {
   const m = CROSS_RE.exec(code);
-  return m ? { st: m[2], session: +m[3], num: m[4], stance: m[1] ? "oppose" : "support", key: `${m[2]}:${m[3]}:${m[4]}` } : null;
+  return m ? { st: m[2], session: +m[3], num: m[4], stance: m[1] === "-" ? "oppose" : m[1] === "+" ? "support" : null, sign: m[1], key: `${m[2]}:${m[3]}:${m[4]}` } : null;
 }
 // A list's bills in one shape, whether the list is one state's ({state, session, bills: ["A1234"]}) or across states.
 function listBills(l) {
-  if (l.state === "all") return l.bills.map(parseCross).filter(Boolean);
+  if (l.state === "all") return l.bills.map((c) => parseCross(c)).filter(Boolean).map((b) => ({ ...b, stance: sideOf(l, b.sign) }));
   return l.bills.map((b) => {
-    const m = /^(-?)(.+)$/.exec(b);
-    return { st: l.state, session: l.session, num: m[2], stance: m[1] ? "oppose" : "support", key: `${l.state}:${l.session}:${m[2]}` };
+    const m = /^([-+]?)(.+)$/.exec(b);
+    return { st: l.state, session: l.session, num: m[2], stance: sideOf(l, m[1]), key: `${l.state}:${l.session}:${m[2]}` };
   });
 }
-// Support and oppose are shown when they tell something: on a group's list, or when the list opposes any bill.
-const showStance = (l) => !!l.group || l.bills.some((b) => b.startsWith("-"));
+// Support and oppose are shown when they tell something: on a list that states sides (every list saved since 2026-12-06,
+// where a bill without one shows none), an older group's list, or a list that opposes any bill.
+const showStance = (l) => !!l.sides || oldSupport(l);
+// A list's section headings (2026-12-06): [{title, first}], each placed before the bill `first` (a key, no sign). The
+// list's bills (with .key) under their headings, in the list's order: [{title, xs}]; bills before the first heading come
+// first, with title "".
+function sectionsOf(l, xs) {
+  const heads = new Map((Array.isArray(l.sections) ? l.sections : []).filter((s) => s && s.first).map((s) => [s.first, String(s.title || "")]));
+  const out = [];
+  for (const x of xs) {
+    if (heads.has(x.key) || !out.length) out.push({ title: heads.get(x.key) || "", xs: [] });
+    out[out.length - 1].xs.push(x);
+  }
+  return out;
+}
 const noteOf = (l, b) => (l.notes || {})[l.state === "all" ? b.key : b.num] || "";
 
 // ---- Where each bill is (status.js) ----

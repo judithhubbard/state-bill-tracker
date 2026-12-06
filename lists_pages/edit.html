@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- The list editor (/lists/edit/#<slug>, "#new" for a new list): a named list of bills from any states and Congress, apart
      from the visitor's own stars ("Your bills"). Each list is a live shared list across states (lists_worker/: state "all",
-     bills "nj:2026:A1234", "-" in front to oppose), created in the Worker on its first save and saved a few seconds after
+     bills "nj:2026:A1234", "+" in front to support, "-" to oppose, nothing for no side; section headings), created in the Worker on its first save and saved a few seconds after
      each change (the Worker refuses saves of one list under 10 seconds apart). The browser keeps each list's slug and edit
      key (common.js's NAMED). Bills are added by searching the front page's "Find a bill" data (search/<st>.json,
      search_site.py: the live sessions only), loaded state by state as needed, or by pasting several numbers. Bills already
@@ -50,6 +50,11 @@ select { font: inherit; font-size: 15px; color: var(--ink); background: var(--sh
 .seg button + button { border-left: 1px solid var(--rule); }
 .seg button[aria-pressed="true"] { background: var(--navy); color: var(--sheet); }
 .seg button.op[aria-pressed="true"] { background: var(--veto-ink); color: var(--sheet); }
+.seg button.no[aria-pressed="true"] { background: var(--rule); color: var(--ink); }
+/* A section heading among the bills (2026-12-06): its words, and Remove heading. */
+.ed > li.hd { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; background: var(--paper); padding: 10px 12px; }
+.ed > li.hd input { flex: 1 1 220px; min-width: 0; font: 700 16px/1.3 var(--display); color: var(--ink); }
+#sidesLine:empty { display: none; }
 .ed textarea { margin-top: 6px; font-size: 14px; }
 /* Search results, each with its Add button. */
 .res { list-style: none; margin: 0 0 10px; padding: 0; background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; }
@@ -90,6 +95,7 @@ select { font: inherit; font-size: 15px; color: var(--ink); background: var(--sh
     </details>
 
     <h2 id="billsHead">Bills</h2>
+    <p class="muted" id="sidesLine"></p>
     <ol class="ed" id="bills"></ol>
     <p class="muted" id="noBills">No bills yet.</p>
 
@@ -194,7 +200,7 @@ async function openList() {
   HITS = []; PARSED = null; LIMIT = PAGE; drawResults();
   const fresh = /^new(?:&add=(.*))?$/.exec(slug);
   if (!slug || fresh) {
-    L = { slug: "", editKey: "", title: "", group: "", intro: "", notes: {}, bills: [], saved: "" };
+    L = { slug: "", editKey: "", title: "", group: "", intro: "", notes: {}, bills: [], sides: 1, sections: [], saved: "" };
     const add = parseCross(fresh?.[1] || "");
     if (add) { L.bills.push(add.key); history.replaceState(null, "", "#new"); countUse("list-editor/new list from a bill"); }
     start();
@@ -203,7 +209,8 @@ async function openList() {
   }
   const mine = readNamed()[slug];
   if (!mine) return gone("This browser can't edit that list. To edit it here, copy its key in the browser that made it, then paste it under “Using another device? Paste your list's key” in");
-  L = { notes: {}, intro: "", group: "", ...mine, bills: Array.isArray(mine.bills) ? mine.bills : [] };
+  // (A list from before 2026-12-06 is read in the new form: named.js's upgrade().)
+  L = NamedLists.upgrade({ notes: {}, intro: "", group: "", sections: [], ...mine, bills: Array.isArray(mine.bills) ? [...mine.bills] : [] });
   // (A save made from a bill's list button counts toward the Worker's 10 seconds between saves.)
   LAST_SAVE = L.savedAt || 0;
   start();
@@ -212,11 +219,14 @@ async function openList() {
   try {
     const l = await api(`/lists/${encodeURIComponent(slug)}`, { headers: { "X-Edit-Key": L.editKey } });
     if (l.state !== "all") return;
-    const p = { title: l.title || "", bills: l.bills, intro: l.intro || "", notes: l.notes || {} };
+    const p = { title: l.title || "", bills: l.bills, intro: l.intro || "", notes: l.notes || {}, sections: l.sections || [] };
     if (sig(p) !== L.saved && sig(payload(L)) === L.saved) {
-      Object.assign(L, p, { group: l.group || "", saved: sig(p) });
+      // (An older list's signs are rewritten, then saved so: named.js's upgrade().)
+      const up = NamedLists.upgrade({ bills: [...l.bills], group: l.group || "", sides: l.sides });
+      Object.assign(L, p, { bills: up.bills, sides: 1, group: l.group || "", saved: sig(p) });
       keep();
       start();
+      if (sig(payload(L)) !== L.saved) schedule();
     }
   } catch (e) {
     if (e.status === 404) { forget(slug); gone("This list isn't online any more."); }
@@ -245,23 +255,52 @@ function drawHead() {
   $("billsHead").textContent = n ? `Bills (${n})` : "Bills";
 }
 
-// ---- The list's bills ----
-const bills = () => L.bills.map(parseCross).filter(Boolean);
+// ---- The list's bills, under their headings ----
+// (Each bill's side: "+" support, "-" oppose, no sign no side, the first choice for a bill added; 2026-12-06, the owner.)
+const bare = (c) => c.replace(/^[-+]/, "");
+const bills = () => L.bills.map((c) => parseCross(c)).filter(Boolean);
+// The list as the editor shows it: headings and bills in one row ([{h: title} | {c: code}]), each heading before its first
+// bill (L.sections: [{title, first}]). A bill moved up past a heading joins the section above; moved down past one, the
+// section below. A heading with no bill under it goes.
+const MAX_HEADS = 50;
+function items() {
+  const at = new Map((L.sections || []).map((s) => [s.first, s.title]));
+  const out = [];
+  for (const c of L.bills) { if (at.has(bare(c))) out.push({ h: at.get(bare(c)) }); out.push({ c }); }
+  return out;
+}
+function fromItems(xs) {
+  L.bills = xs.filter((x) => x.c).map((x) => x.c);
+  L.sections = [];
+  xs.forEach((x, i) => { if ("h" in x && xs[i + 1]?.c && !L.sections.some((s) => s.first === bare(xs[i + 1].c))) L.sections.push({ title: x.h, first: bare(xs[i + 1].c) }); });
+}
+const SIDES = [["support", "+", "Support"], ["oppose", "-", "Oppose"], ["none", "", "No side"]];
 async function drawBills() {
   const bs = bills(), token = (drawBills.n = (drawBills.n || 0) + 1);
   $("noBills").hidden = bs.length > 0;
+  const sided = L.bills.filter((c) => /^[-+]/.test(c)).length;
+  $("sidesLine").innerHTML = sided ? `${sided === L.bills.length ? `Every bill has a side` : `${sided} of ${L.bills.length} bills ${sided === 1 ? "has" : "have"} a side`}. <button type="button" class="linkish" data-act="clearsides">Clear all sides</button>` : "";
   // Draw at once from what's known, then again when every bill's status has arrived.
   const paint = (xs) => {
-    $("bills").innerHTML = xs.map((x, i) => {
+    const by = new Map(xs.map((x) => [x.key, x])), its = items(), heads = (L.sections || []).length;
+    $("bills").innerHTML = its.map((it, i) => {
+      if ("h" in it) {
+        const first = bare(its[i + 1].c);
+        return `<li class="hd" data-first="${esc(first)}"><input type="text" value="${esc(it.h)}" maxlength="${L.group ? 120 : 60}" placeholder="Heading" aria-label="Heading" data-head="${esc(first)}">`
+          + `<button type="button" class="sm" data-act="unhead">Remove heading</button></li>`;
+      }
+      const x = by.get(bare(it.c));
+      if (!x) return "";
       const yr = x.session < THIS_YEAR - 1 || x.session > THIS_YEAR ? ` <small>(${x.session})</small>` : "", name = `${stName(x.st)} ${numText(x.st, x.full || x.num)}`;
+      const sign = /^[-+]/.test(it.c) ? it.c[0] : "", above = its[i - 1] && "h" in its[i - 1];
       return `<li data-key="${esc(x.key)}"><div class="head"><a class="num" href="${esc(x.href || `/${x.st}/`)}">${esc(numText(x.st, x.full || x.num))}${yr}</a>`
         + `<span class="tt"><span class="st">${esc(stName(x.st))}:</span> ${esc(x.title || "")}</span></div>`
         + (x.found ? `<div class="where">${BillFacts.pips(x.stage, BillFacts.oneHouse(x.st), "mini", x.label, x.st)}<span class="stg s${x.stage}">${esc(x.label)}</span>${x.last ? `<span>${fmtDay(x.last)}</span>` : ""}</div>` : "")
-        + `<div class="ctl"><span class="seg" role="group" aria-label="Your position on ${esc(name)}">`
-        + `<button type="button" data-act="support" aria-pressed="${x.stance !== "oppose"}">Support</button>`
-        + `<button type="button" class="op" data-act="oppose" aria-pressed="${x.stance === "oppose"}">Oppose</button></span>`
-        + `<span class="mv"><button type="button" class="sm sq" data-act="up" aria-label="Move ${esc(name)} up"${i ? "" : " disabled"}>&uarr;</button>`
-        + `<button type="button" class="sm sq" data-act="down" aria-label="Move ${esc(name)} down"${i < xs.length - 1 ? "" : " disabled"}>&darr;</button>`
+        + `<div class="ctl"><span class="seg" role="group" aria-label="The list's side on ${esc(name)}">`
+        + SIDES.map(([k, s, w]) => `<button type="button"${k === "oppose" ? ' class="op"' : k === "none" ? ' class="no"' : ""} data-act="${k}" aria-pressed="${sign === s}">${w}</button>`).join("") + "</span>"
+        + `<span class="mv">${above || heads >= MAX_HEADS ? "" : `<button type="button" class="sm" data-act="head" aria-label="Add a heading above ${esc(name)}">+ Heading</button>`}`
+        + `<button type="button" class="sm sq" data-act="up" aria-label="Move ${esc(name)} up"${i ? "" : " disabled"}>&uarr;</button>`
+        + `<button type="button" class="sm sq" data-act="down" aria-label="Move ${esc(name)} down"${i < its.length - 1 ? "" : " disabled"}>&darr;</button>`
         + `<button type="button" class="sm" data-act="remove" aria-label="Remove ${esc(name)}">Remove</button></span></div>`
         + (L.group ? `<textarea rows="2" maxlength="1000" data-note="${esc(x.key)}" placeholder="A note on this bill" aria-label="Note on ${esc(name)}">${esc((L.notes || {})[x.key] || "")}</textarea>` : "")
         + "</li>";
@@ -273,33 +312,55 @@ async function drawBills() {
   if (bs.every((b) => known[b.key])) return;
   const xs = await Promise.all(bs.map(async (b) => { const s = await info(b); INFO[b.key].done = s; return { ...b, ...s }; }));
   if (token !== drawBills.n) return;
-  // Keep a note being typed (and the focus) when the statuses arrive.
-  const f = document.activeElement, at = f?.dataset?.note, pos = at ? f.selectionStart : 0;
+  // Keep a note or heading being typed (and the focus) when the statuses arrive.
+  const f = document.activeElement, at = f?.dataset?.note, hd = f?.dataset?.head, pos = at || hd ? f.selectionStart : 0;
   paint(xs);
-  if (at) { const t = $("bills").querySelector(`textarea[data-note="${CSS.escape(at)}"]`); if (t) { t.focus(); t.selectionStart = t.selectionEnd = pos; } }
+  const t = at ? $("bills").querySelector(`textarea[data-note="${CSS.escape(at)}"]`) : hd ? $("bills").querySelector(`input[data-head="${CSS.escape(hd)}"]`) : null;
+  if (t) { t.focus(); t.selectionStart = t.selectionEnd = pos; }
 }
+$("sidesLine").addEventListener("click", (e) => {
+  if (!e.target.closest('[data-act="clearsides"]')) return;
+  L.bills = L.bills.map(bare);
+  countUse("list-editor/cleared sides");
+  changed(); drawBills();
+});
 $("bills").addEventListener("click", (e) => {
   const btn = e.target.closest("button[data-act]");
   if (!btn) return;
-  const key = btn.closest("li").dataset.key, i = L.bills.findIndex((c) => c.replace(/^-/, "") === key);
+  const li = btn.closest("li"), act = btn.dataset.act, its = items();
+  // A heading's own button.
+  if (act === "unhead") {
+    L.sections = (L.sections || []).filter((s) => s.first !== li.dataset.first);
+    changed(); drawBills();
+    return;
+  }
+  const key = li.dataset.key, i = its.findIndex((x) => x.c && bare(x.c) === key);
   if (i < 0) return;
-  const act = btn.dataset.act, c = L.bills[i];
-  if (act === "support") L.bills[i] = c.replace(/^-/, "");
-  else if (act === "oppose") L.bills[i] = "-" + c.replace(/^-/, "");
-  else if (act === "up" && i > 0) [L.bills[i - 1], L.bills[i]] = [L.bills[i], L.bills[i - 1]];
-  else if (act === "down" && i < L.bills.length - 1) [L.bills[i + 1], L.bills[i]] = [L.bills[i], L.bills[i + 1]];
-  else if (act === "remove") L.bills.splice(i, 1);
+  const s = SIDES.find(([k]) => k === act);
+  if (s) its[i] = { c: s[1] + key };
+  else if (act === "up" && i > 0) [its[i - 1], its[i]] = [its[i], its[i - 1]];
+  else if (act === "down" && i < its.length - 1) [its[i + 1], its[i]] = [its[i], its[i + 1]];
+  else if (act === "remove") its.splice(i, 1);
+  else if (act === "head") its.splice(i, 0, { h: "" });
   else return;
+  fromItems(its);
+  if (act === "head") countUse("list-editor/added a heading");
   changed();
   drawHead();
   drawBills().then(() => {
-    // Keep the focus on the moved bill's button.
+    // Keep the focus on the moved bill's button, or in the new heading.
     if (act === "up" || act === "down") $("bills").querySelector(`li[data-key="${CSS.escape(key)}"] button[data-act="${act}"]:not(:disabled)`)?.focus();
+    if (act === "head") $("bills").querySelector(`input[data-head="${CSS.escape(key)}"]`)?.focus();
   });
   if (act === "remove") drawResults();
 });
 $("bills").addEventListener("input", (e) => {
-  const k = e.target.dataset.note;
+  const k = e.target.dataset.note, hd = e.target.dataset.head;
+  if (hd) {
+    const s = (L.sections || []).find((x) => x.first === hd);
+    if (s) { s.title = e.target.value; changed(); }
+    return;
+  }
   if (!k) return;
   L.notes = { ...(L.notes || {}), [k]: e.target.value };
   changed();
@@ -309,12 +370,12 @@ $("intro").addEventListener("input", () => { L.intro = $("intro").value; changed
 // Adds a bill at the end of the list; false when it's already there or the list is full.
 function addBill(st, session, num) {
   const key = crossKey(st, session, num);
-  if (!CROSS_RE.test(key) || L.bills.some((c) => c.replace(/^-/, "") === key)) return false;
+  if (!CROSS_RE.test(key) || L.bills.some((c) => c.replace(/^[-+]/, "") === key)) return false;
   if (L.bills.length >= MAX) { say(`A list can have at most ${MAX} bills.`, true); return false; }
   L.bills.push(key);
   return true;
 }
-const onList = (st, session, num) => L.bills.some((c) => c.replace(/^-/, "") === crossKey(st, session, num));
+const onList = (st, session, num) => L.bills.some((c) => c.replace(/^[-+]/, "") === crossKey(st, session, num));
 
 // ---- Finding bills: the front page's search data (search/<st>.json), one state at a time as needed ----
 const SEARCH = {}, READY = {};

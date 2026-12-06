@@ -7939,7 +7939,8 @@ let SHARED = null;      // a watchlist opened from a share link: base number -> 
 // The page's height goes to the list page whenever it changes (embedSend()), so the frame fits.
 // {code (what), num (one bill), stance, list, mine}.
 let EMBED = null, EMBED_ASK = null;
-const EMBED_RE = /^(\d{4})(?:\.(-?)([A-Z]{1,7}\d{1,6}[A-Z]?)|\.list((?:\.-?[A-Z]{1,7}\d{1,6}[A-Z]?)*)|\.(mine))?$/;
+// ("2026.~A1234": a shared list's bill with no side, 2026-12-06: its card suggests none, noSide.)
+const EMBED_RE = /^(\d{4})(?:\.([-~]?)([A-Z]{1,7}\d{1,6}[A-Z]?)|\.list((?:\.-?[A-Z]{1,7}\d{1,6}[A-Z]?)*)|\.(mine))?$/;
 // What a #embed= code asks for, with SHARED (the bills and their stances) to match; null if it isn't one.
 function embedOf(code) {
   const m = EMBED_RE.exec(code);
@@ -7949,8 +7950,8 @@ function embedOf(code) {
     const bills = m[4].split(".").filter(Boolean).map((n) => (n.startsWith("-") ? [baseNum(n.slice(1)), "oppose"] : [baseNum(n), "support"]));
     return { session: +m[1], code, list: true, shared: new Map(bills) };
   }
-  const num = m[3] ? baseNum(m[3]) : null, stance = m[2] ? "oppose" : "support";
-  return { session: +m[1], code, num, stance, shared: new Map(num ? [[num, stance]] : []) };
+  const num = m[3] ? baseNum(m[3]) : null, stance = m[2] === "-" ? "oppose" : "support";
+  return { session: +m[1], code, num, stance, noSide: m[2] === "~", shared: new Map(num ? [[num, stance]] : []) };
 }
 const baseNum = (n) => n.replace(/(\d)[A-Z]$/, "$1");
 const billKey = (b) => `${DATA.session}:${baseNum(b.nums[0])}`;
@@ -8373,12 +8374,15 @@ async function loadPublishedList(slug) {
     let bills = l.bills, notes = l.notes || {}, other = l.session !== DATA.session ? l.session : null;
     if (l.state === "all") {
       const pre = `${STATE.code}:${DATA.session}:`;
-      bills = l.bills.filter((c) => c.replace(/^-/, "").startsWith(pre)).map((c) => (c.startsWith("-") ? "-" : "") + c.replace(/^-/, "").slice(pre.length));
+      bills = l.bills.filter((c) => c.replace(/^[-+]/, "").startsWith(pre)).map((c) => (/^[-+]/.test(c) ? c[0] : "") + c.replace(/^[-+]/, "").slice(pre.length));
       notes = Object.fromEntries(Object.entries(notes).filter(([k]) => k.startsWith(pre)).map(([k, v]) => [k.slice(pre.length), v]));
       other = null;
     }
-    SHARED = new Map(other ? [] : bills.map((n) => (n.startsWith("-") ? [n.slice(1), "oppose"] : [n, "support"])));
-    SHARED_META = { slug: l.slug, title: l.title, group: l.group, updated: l.updated, intro: l.intro || "", notes, other };
+    // (A list saved since 2026-12-06, l.sides: "+" support, no sign no side, kept in SHARED_META.none so "Add all" brings
+    // no side for those; lists_pages/common.js's sideOf().)
+    SHARED = new Map(other ? [] : bills.map((n) => (n.startsWith("-") ? [n.slice(1), "oppose"] : [n.replace(/^\+/, ""), "support"])));
+    const none = new Set(l.sides ? bills.filter((n) => !/^[-+]/.test(n)) : []);
+    SHARED_META = { slug: l.slug, title: l.title, group: l.group, updated: l.updated, intro: l.intro || "", notes, other, sides: !!l.sides, none };
   } catch (e) {
     // (The words the /list/ page uses.)
     SHARED = new Map(); SHARED_META = { error: e.status === 404 ? "This list isn't available. Its owner may have stopped sharing it." : "The list couldn't be loaded just now. Try again in a moment." };
@@ -8907,7 +8911,7 @@ function watchCard(x, bodyOnly) {
     const rmBtn = bodyOnly && rmWords ? `<button type="button" class="linkish wcardrm" data-cardrm="${b.idx}">${rmWords}</button>` : "";
     // Your side: the bill panel's own buttons (sideLine()), starred or not, so a draft never assumes support (2026-12-05).
     // On someone else's list its side is suggested until the visitor picks their own.
-    const ownSide = panelStance(b), seed = SHARED ? sharedStance(b) : null, side = ownSide || seed;
+    const ownSide = panelStance(b), seed = SHARED && !EMBED?.noSide && !b.nums.some((n) => SHARED_META?.none?.has(baseNum(n))) ? sharedStance(b) : null, side = ownSide || seed;
     const top = bodyOnly && rmBtn ? `<p class="wside">${rmBtn}</p>` : "";
     const odds = "";  // (the row and the next step carry the step's odds; the old whole-path line said a different number)
     const why = `${!x.key && x.plan?.reason ? `<p class="why">${esc(x.plan.reason)}</p>` : ""}${!x.key ? reintroAsk(b, x.stance) : ""}`;
@@ -10246,10 +10250,11 @@ function wire() {
       countUse("shared-list-added");
       // (The list's own side comes along only where it states sides: a group's list, or one with a bill opposed;
       // otherwise "no side yet", as any star. 2026-12-05, the owner.)
-      const sides = !!SHARED_META?.group || [...SHARED.values()].includes("oppose");
+      // (A list saved since 2026-12-06 states each bill's side, none for some: SHARED_META.none.)
+      const sides = !!SHARED_META?.sides || !!SHARED_META?.group || [...SHARED.values()].includes("oppose");
       for (const b of BILLS.filter(sharedStance)) {
-        const st = sharedStance(b);
-        if (!isWatched(b)) WATCH.set(billKey(b), { seen: b.last || "", stance: sides ? st : null });
+        const st = sharedStance(b), none = b.nums.some((n) => SHARED_META?.none?.has(baseNum(n)));
+        if (!isWatched(b)) WATCH.set(billKey(b), { seen: b.last || "", stance: sides && !none ? st : null });
       }
       saveWatch(); SHARED = null; SHARED_META = null; clearHash(location.pathname); render();
     } else if (btn.dataset.wl === "carry" || btn.dataset.wl === "nocarry") {

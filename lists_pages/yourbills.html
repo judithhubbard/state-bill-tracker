@@ -672,11 +672,12 @@ $("panels").addEventListener("click", (e) => { if (e.target.closest("li > a")) c
 // What the shared list should hold now.
 // (In the order the list shows them: what's due first, as each state's Watchlist tab orders its own.)
 function payload(mine) {
-  const bills = OneList.ordered(ITEMS.filter((x) => x.on)).map((x) => (x.stance === "oppose" ? "-" : "") + x.key).filter((c) => CROSS_RE.test(c)).slice(0, MAX);
-  const keep = new Set(bills.map((c) => c.replace(/^-/, "")));
+  const bills = OneList.ordered(ITEMS.filter((x) => x.on)).map((x) => (x.stance === "oppose" ? "-" : x.stance === "support" ? "+" : "") + x.key).filter((c) => CROSS_RE.test(c)).slice(0, MAX);
+  const keep = new Set(bills.map((c) => c.replace(/^[-+]/, "")));
   const notes = {};
   if (mine?.group) for (const [k, v] of Object.entries(mine.notes || {})) if (keep.has(k) && String(v).trim()) notes[k] = String(v).trim();
-  return { state: "all", title: (mine?.title || "").trim() || DEFAULT_TITLE, bills, intro: mine?.group ? (mine.intro || "").trim() : "", notes };
+  // (sides: "+" support, no sign no side; common.js's sideOf(), 2026-12-06.)
+  return { state: "all", sides: 1, title: (mine?.title || "").trim() || DEFAULT_TITLE, bills, intro: mine?.group ? (mine.intro || "").trim() : "", notes };
 }
 const sig = (p) => JSON.stringify([p.title, p.bills, p.intro, p.notes]);
 let TIMER = null;
@@ -825,7 +826,7 @@ async function drawList(l) {
     p.querySelector(".sbills").innerHTML = "";
     return loaded(id, [], []);
   }
-  const bills = (l.bills || []).map(parseCross).filter(Boolean);
+  const bills = listBills({ ...l, state: "all", bills: l.bills || [] });
   const meta = () => [l.group ? `<span class="grp">${esc(l.group)}</span>` : "", `<span>${billsText(bills.length)}</span>`,
     l.updated ? `<span>changed ${fmtDay(l.updated.slice(0, 10))}</span>` : "", `<a href="/lists/edit/#${esc(l.slug)}">Rename or add bills</a>`, sharePop(l.slug, title)].filter(Boolean).join("");
   const box = p.querySelector(".lmeta");
@@ -836,10 +837,10 @@ async function drawList(l) {
   if (!bills.length) { if (t) t.items = null; sb.innerHTML = NO_BILLS; return loaded(id, [], []); }
   // (A bill taken off the list while this page is open, here or in its card: still shown, greyed, to undo.)
   const off = LREM.get(l.slug) || new Map(), prev = LPREV.get(l.slug);
-  if (prev) prev.forEach((c, i) => { const k = c.replace(/^-/, ""); if (!l.bills.some((y) => y.replace(/^-/, "") === k) && !off.has(k)) off.set(k, { c, i }); });
-  for (const k of [...off.keys()]) if (l.bills.some((y) => y.replace(/^-/, "") === k)) off.delete(k);
+  if (prev) prev.forEach((c, i) => { const k = c.replace(/^[-+]/, ""); if (!l.bills.some((y) => y.replace(/^[-+]/, "") === k) && !off.has(k)) off.set(k, { c, i }); });
+  for (const k of [...off.keys()]) if (l.bills.some((y) => y.replace(/^[-+]/, "") === k)) off.delete(k);
   LREM.set(l.slug, off); LPREV.set(l.slug, [...l.bills]);
-  const all = [...bills, ...[...off.values()].map((r) => parseCross(r.c)).filter(Boolean)];
+  const all = [...bills, ...[...off.values()].map((r) => parseCross(r.c)).filter(Boolean).map((b) => ({ ...b, stance: sideOf(l, b.sign) }))];
   const g = () => groupFor(t?.items || all), isOff = (x) => off.has(x.key);
   const opt = { tab: `l${domId(l.slug)}`, get byState() { return g() === "state"; }, get groupBy() { return g(); }, stance: showStance(l), noteOf: (x) => noteOf(l, x),
     isNew: (x) => !isOff(x) && WatchRows.news.isNew(x), noStar: true, ownList: l.slug, isOff,
@@ -864,7 +865,7 @@ document.addEventListener("click", (e) => {
   if (!l) return;
   const off = LREM.get(slug) || new Map();
   if (b.dataset.lrm != null) {
-    const i = l.bills.findIndex((c) => c.replace(/^-/, "") === key);
+    const i = l.bills.findIndex((c) => c.replace(/^[-+]/, "") === key);
     if (i < 0) return;
     off.set(key, { c: l.bills[i], i });
     NamedLists.edit(slug, key, null);

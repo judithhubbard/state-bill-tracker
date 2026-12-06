@@ -121,7 +121,10 @@ const WatchRows = (() => {
   // else: embed.js's Opener), onRow(id, x)}.
   function rowHtml(x, opt) {
     const id = idOf(opt, x), name = opt.stName || ((s) => s.toUpperCase());
-    const st = opt.byState || opt.oneState ? "" : `<span class="wr-st" title="${h(name(x.st))}">${x.st === "us" ? "US" : x.st.toUpperCase()}</span>`;
+    // (opt.fullState, a shared list: the state's full name on its own line above the number, "New Jersey", "Congress";
+    // 2026-12-06, the owner found the grey "NJ" badge easy to miss.)
+    const st = opt.byState || opt.oneState ? "" : opt.fullState ? `<span class="wr-stn">${h(name(x.st))}</span>`
+      : `<span class="wr-st" title="${h(name(x.st))}">${x.st === "us" ? "US" : x.st.toUpperCase()}</span>`;
     const yr = x.old || x.upcoming ? ` <small>${h(x.sessionLabel || x.session)}</small>` : "";
     if (x.gone) {
       return `<li class="wr-row wr-gone" data-key="${h(x.key)}"><div class="wr-grow"><span class="wr-num">${st}${h(numText(x.st, x.num))}</span>`
@@ -224,7 +227,13 @@ const WatchRows = (() => {
       });
     }
     let html = "";
-    if (opt.groupBy === "side") {
+    // Groups the page made (a shared list's Sort by: its sections, states, how far along; 2026-12-06): [{name, xs}], drawn
+    // in the order given, each bill in its group's order; a group with no name has no heading (bills before a list's first
+    // heading).
+    if (opt.groups) {
+      html = opt.groups.filter((g) => g.xs.length).map((g) => `<section class="wr-grp wr-cus">${g.name ? `<h2 class="wr-sec">${h(g.name)} <span class="wr-n">· ${g.xs.length} bill${g.xs.length === 1 ? "" : "s"}</span></h2>` : ""}`
+        + `<ol class="wr-list">${g.xs.map((x) => rowHtml(x, opt)).join("")}</ol></section>`).join("");
+    } else if (opt.groupBy === "side") {
       html = SIDE_GROUPS.map(([k, name]) => {
         const xs = ordered(list.filter((x) => sideGroupOf(x) === k), opt.stName);
         return xs.length ? `<section class="wr-grp wr-side" data-side="${k || "none"}"><h2 class="wr-ghd">${name} <span class="wr-n">· ${xs.length} bill${xs.length === 1 ? "" : "s"}</span></h2><ol class="wr-list">${xs.map((x) => rowHtml(x, opt)).join("")}</ol></section>` : "";

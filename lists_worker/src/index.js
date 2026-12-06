@@ -6,10 +6,14 @@
 // introduction and notes on each bill; revoking the code hides the group's lists. The owner can hide or delete any list.
 //
 // KV keys:  code:<code>    -> { group, active, created }
-//           list:<slug>    -> { slug, state, session, title, bills, intro, notes, group, code, hidden, editHash, created, updated }
+//           list:<slug>    -> { slug, state, session, title, bills, sides, sections, intro, notes, group, code, hidden, editHash,
+//                             created, updated }
 //           A list holds one state's bills of one session ("A1234", "-S55" to oppose), or, with state "all" (session 0),
 //           bills from any states and sessions, each written "<state>:<session>:<number>": "nj:2026:A1234", "-ny:2025:S55",
-//           "us:2025:HR1" (Congress). Notes are keyed by the bill without its "-".
+//           "us:2025:HR1" (Congress). Notes are keyed by the bill without its sign.
+//           sides: 1 (lists saved since 2026-12-06): "+" in front means support and no sign no side; without it (older
+//           lists) no sign meant support (the site reads them so: lists_pages/common.js's sideOf()).
+//           sections: [{title, first}] (2026-12-06): headings, each before the bill `first` (its code without sign).
 //           views:<slug>   -> { total, days: { "2026-10-23": n, ... last 30 days } }  (group lists only: KV allows few writes)
 //           rate:<ip>:<day> -> lists created from one address that day (expires after two days)
 //
@@ -21,9 +25,9 @@ const ALLOWED_ORIGINS = ["https://statebilltracker.org", "https://www.statebillt
 const allowed = (o) => !!o && (ALLOWED_ORIGINS.includes(o) || /^https:\/\/[a-z0-9-]+\.statebilltracker\.pages\.dev$/.test(o) || /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(o));
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,60}$/;
 const STATE_RE = /^[a-z]{2}$/;
-const BILL_RE = /^-?[A-Z]{1,7}\d{1,6}$/; // a bill number without spaces or amendment letter; "-" in front means oppose
+const BILL_RE = /^[-+]?[A-Z]{1,7}\d{1,6}$/; // a bill number without spaces or amendment letter; "-" in front means oppose, "+" support
 // A bill in a list across states: state code, session (its first year), number; "-" in front means oppose.
-const CROSS_RE = /^(-?)([a-z]{2}):(\d{4}):([A-Z]{1,7}\d{1,6})$/;
+const CROSS_RE = /^([-+]?)([a-z]{2}):(\d{4}):([A-Z]{1,7}\d{1,6})$/;
 const ALL = "all";
 const STATES = new Set(("al ak az ar ca co ct de fl ga hi id il in ia ks ky la me md ma mi mn ms mo mt ne nv nh nj nm ny nc nd oh ok or pa "
   + "ri sc sd tn tx ut vt va wa wv wi wy us").split(" "));
@@ -32,6 +36,7 @@ const MAX_TITLE = 60;        // anyone's list
 const MAX_GROUP_TITLE = 120; // a group's
 const MAX_INTRO = 3000;
 const MAX_NOTE = 1000;
+const MAX_SECTIONS = 50;     // headings on one list
 const MAX_CREATES = 10;      // new lists a day from one address
 const MIN_UPDATE_GAP = 10e3; // milliseconds between saves of one list (the site saves a minute after the last change)
 
@@ -80,7 +85,7 @@ function cleanList(body, group) {
     // "NJ:2026:a1234" is written "nj:2026:A1234"; a state not on the site, or a session out of range, is refused.
     bills = [];
     for (const b of raw) {
-      const m = CROSS_RE.exec(b.replace(/^(-?)([^:]*):([^:]*):(.*)$/, (_, o, st, y, n) => `${o}${st.toLowerCase()}:${y}:${n.toUpperCase()}`));
+      const m = CROSS_RE.exec(b.replace(/^([-+]?)([^:]*):([^:]*):(.*)$/, (_, o, st, y, n) => `${o}${st.toLowerCase()}:${y}:${n.toUpperCase()}`));
       if (!m || !STATES.has(m[2]) || +m[3] < 2009 || +m[3] > 2099) return { error: "Bills must look like nj:2026:A1234." };
       bills.push(`${m[1]}${m[2]}:${m[3]}:${m[4]}`);
     }
@@ -90,27 +95,40 @@ function cleanList(body, group) {
   }
   // One entry per bill (the first, if a bill came both supported and opposed).
   const seen = new Set();
-  bills = bills.filter((b) => { const k = b.replace(/^-/, ""); if (seen.has(k)) return false; seen.add(k); return true; });
+  bills = bills.filter((b) => { const k = b.replace(/^[-+]/, ""); if (seen.has(k)) return false; seen.add(k); return true; });
   const session = cross ? 0 : Number(body?.session);
   if (!cross && (!Number.isInteger(session) || session < 2009 || session > 2099)) return { error: "Unknown session." };
   // Plain text only; the site escapes it when showing it.
   const intro = group ? String(body?.intro || "").trim().slice(0, MAX_INTRO) : "";
   const notes = {};
   if (group) {
-    const plain = new Set(bills.map((b) => b.replace(/^-/, "")));
+    const plain = new Set(bills.map((b) => b.replace(/^[-+]/, "")));
     for (const [k, v] of Object.entries(body?.notes && typeof body.notes === "object" ? body.notes : {})) {
       const key = cross ? String(k).replace(/^([^:]*):([^:]*):(.*)$/, (_, st, y, n) => `${st.toLowerCase()}:${y}:${n.toUpperCase()}`) : String(k).toUpperCase();
       const text = String(v || "").trim().slice(0, MAX_NOTE);
       if (plain.has(key) && text) notes[key] = text;
     }
   }
-  return { title, bills, state, session, intro, notes };
+  // Sides and headings only when sent (an older page sends neither: its list keeps its headings, publicPut()).
+  const out = { title, bills, state, session, intro, notes, sides: body?.sides === 1 ? 1 : 0 };
+  if (Array.isArray(body?.sections)) out.sections = cleanSections(body.sections, bills, group);
+  return out;
+}
+// Headings: plain text, as long as a list's title, each before a bill on the list, one a bill, at most MAX_SECTIONS.
+function cleanSections(raw, bills, group) {
+  const on = new Set(bills.map((b) => b.replace(/^[-+]/, ""))), at = new Set(), out = [];
+  for (const s of raw.slice(0, MAX_SECTIONS)) {
+    const title = String(s?.title || "").trim().replace(/\s+/g, " ").slice(0, group ? MAX_GROUP_TITLE : MAX_TITLE);
+    const first = String(s?.first || "").replace(/^([^:]*):([^:]*):(.*)$/, (_, st, y, n) => `${st.toLowerCase()}:${y}:${n.toUpperCase()}`);
+    if (title && on.has(first) && !at.has(first)) { at.add(first); out.push({ title, first }); }
+  }
+  return out;
 }
 function slugify(title) {
   return title.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50) || "list";
 }
 const publicView = (l) => ({ slug: l.slug, state: l.state, session: l.session, title: l.title, group: l.group || "", bills: l.bills,
-  intro: l.intro || "", notes: l.notes || {}, updated: l.updated });
+  ...(l.sides ? { sides: 1 } : {}), sections: l.sections || [], intro: l.intro || "", notes: l.notes || {}, updated: l.updated });
 
 async function getJSON(env, key) { return JSON.parse((await env.LISTS.get(key)) || "null"); }
 // Counts one opening of a group's list. KV can drop a count when two land at once; close enough for a rough tally.
@@ -182,7 +200,7 @@ export default {
             const page = await env.LISTS.list({ prefix: "list:", cursor });
             for (const k of page.keys) {
               const l = await getJSON(env, k.name);
-              if (l) out.push({ slug: l.slug, state: l.state, states: [...new Set(l.bills.map((b) => String(b).replace(/^-/, "").split(":")[0]).filter(Boolean))], title: l.title, group: l.group || "", bills: l.bills.length, hidden: !!l.hidden, updated: l.updated,
+              if (l) out.push({ slug: l.slug, state: l.state, states: [...new Set(l.bills.map((b) => String(b).replace(/^[-+]/, "").split(":")[0]).filter(Boolean))], title: l.title, group: l.group || "", bills: l.bills.length, hidden: !!l.hidden, updated: l.updated,
                 ...(l.code ? { views: viewSummary(await getJSON(env, `views:${l.slug}`)) } : {}) });
             }
             cursor = page.list_complete ? null : page.cursor;
@@ -278,7 +296,10 @@ export default {
         const fields = cleanList(await req.json().catch(() => null), !!l.code);
         if (fields.error) return fail(req, 400, fields.error);
         if (fields.state !== l.state) return fail(req, 400, "A list stays in its state.");
+        // (Sent without headings, by a page from before them: the list keeps those still before one of its bills.)
+        if (!fields.sections && l.sections) fields.sections = cleanSections(l.sections, fields.bills, !!l.code);
         Object.assign(l, fields, { updated: new Date().toISOString() });
+        if (!l.sides) delete l.sides;
         await env.LISTS.put(`list:${slug}`, JSON.stringify(l));
         return reply(req, publicView(l));
       }

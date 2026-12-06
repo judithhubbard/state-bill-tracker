@@ -37,7 +37,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   Your bills). `adoptShared()` takes a state's own bills, once, from the watchlist, log and stances saved under the plain
   names before this; New York's page moves its own once (`moveNewYork()`: odd-year A and S bills, odd-year sessions'
   settings). Every watchlist scan (`/^abt:([a-z]{2}):watch$/`) needs the state in the name. Site-wide names stay plain:
-  abt:follows, abt:lists, abt:all:published, abt:yourbills:*, abt:tabseen, abt:billseen, abt:groupby, abt:issueview, abt:supportnote, abt:laststate (the
+  abt:follows, abt:lists, abt:all:published, abt:yourbills:*, abt:tabseen, abt:billseen, abt:groupby, abt:listsort, abt:issueview, abt:supportnote, abt:laststate (the
   front page's "Your state" menu: the last state page visited, set by tracker.html and the front page's links),
   abt:signoff (Take action's "Your name and town", for every state), abt:nudge (the first-step prompts' state, below) and abt:sendwith (how its emails are sent: gmail,
   outlook, yahoo, app). Per state, STORE + "why": Take action's "Why it matters to you", one per bill; never published.
@@ -1114,6 +1114,27 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   legislationDateVersion/dateModified (last action), sponsor (Person), abstract, and sameAs: the legislature's page for
   the bill (the profile's billUrl, run by lists_pages/billurls.js with "own" in write_status(), the .p record's sixth
   item; none where the profile only has an aggregator's). Google has no rich result for Legislation, so it stays plain.
+- **Shared lists: no side by default, sections, Sort by, the state's name (2026-12-06, the owner's complaints about the
+  Earth and environment list; built as a mock on a branch, not live):** (1) **No side unless the author chose one.**
+  Lists saved since then carry `sides: 1` and write "+" for support, "-" for oppose, nothing for no side (the Worker's
+  cleanList(); common.js's `sideOf()`/`listBills()`). An older list (no `sides`) reads as it showed before: no sign is
+  support on a group's list or one with a bill opposed, else no side; named.js's `upgrade()` rewrites a list this browser
+  made in the new form when read, so it's saved so the next time it's sent (the editor's "Clear all sides" then clears
+  them). A bill without a side shows no word on /list/, "Add all to my watchlist" gives it none, its card suggests none
+  (embed.js asks "2026.~A1234", tracker.html's `EMBED.noSide`), and "Copy one message about all N" counts only bills with
+  a side (onelist.js's `sidesOnly`). The editor's control is Support · Oppose · No side; a bill added starts with none.
+  Starred's shared list (yourbills.html) writes the same form. (2) **Sections:** `sections: [{title, first}]`, a heading
+  before the bill `first` (its code without sign), at most 50, each as long as a list's title; kept apart from `bills`
+  so every count and older reader is unchanged. A save from a page that doesn't send `sections` keeps the headings still
+  before a bill on the list; a bill taken off moves its heading to the next bill (named.js's `unhead()`). The editor shows
+  headings among the bills (rename, "Remove heading", "+ Heading" above a bill; ↑/↓ past a heading moves a bill into the
+  next section). (3) **Sort by** on /list/: Sections (first when the list has any) · State · How far along · Due soon (the
+  watchlist's groups, the only way before; the first choice for a list without sections), kept per list in
+  `abt:listsort` ({slug: way}, the last 200). State: Congress first, then states A to Z, full names, each state's bills
+  furthest along first. How far along: Became law, Sent to the governor (or President), Passed both houses, Passed one
+  house, In committee, Ended without becoming law (vetoed, died, out of time), the latest action first in each. Drawn by
+  watchrows.js's `opt.groups`. (4) Every row on /list/ names its state in full above the number ("New Jersey",
+  "Congress"; `opt.fullState`), not the grey "NJ" badge; Your bills and Watchlist tabs are unchanged.
 - **Shared lists' own addresses and previews (2026-12-05, the owner):** a list's link is /list/<slug> (common.js's
   `listPath()`/`listLink()`, tracker.html's `listUrl()`, the lists Worker's feed and admin links), not /list/#<slug>,
   which previews can't read. The same Function (`_routes.json` includes /list/*; bill_worker.js's `listPage()`) reads the

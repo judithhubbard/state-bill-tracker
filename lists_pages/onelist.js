@@ -176,11 +176,12 @@ const OneList = (() => {
   const TEXTS = new Map();
   let M = 0;
   async function multi(box, list, opt) {
-    if (opt.byState) return;
+    if (opt.byState || opt.groups) return;
     const ask = ["soon", "session", "year", "later"];
     const by = new Map();
     for (const x of list) {
-      if (!x.found || !x.page || !ask.includes(x.group) || x.on === false) continue;
+      // (opt.sidesOnly, a shared list: only bills its author took a side on; 2026-12-06.)
+      if (!x.found || !x.page || !ask.includes(x.group) || x.on === false || (opt.sidesOnly && !x.stance)) continue;
       const k = `${x.st}|${x.session}`;
       (by.get(k) || by.set(k, []).get(k)).push(x);
     }
