@@ -7,7 +7,9 @@ The General Assembly's file repository keeps each bill's texts in /Legislation/<
 each amendment (House "ham001", Senate "sam002": the number is the amendment's, "House Committee Amendment No. 1",
 "Senate Floor Amendment No. 2"). Each is a table with one row per printed line (line number, then the line): new law
 underlined (<u>), current law the bill deletes struck (<strike>). Illinois doesn't mark what a version changed from the
-one before, so the versions are compared word by word (New York's diff()).
+one before, so the versions are compared word by word (New York's diff()), each as the law would read with it: the
+struck current law is left out and the underline isn't kept (2026-12-05, the coordinator's review: kept, a word the bill changes, "Maintains" to
+"maintains", read "Maintains maintains [Maintains]").
 
 read() keeps the bill's body from "Be it enacted by the People of the State of Illinois, represented in the General
 Assembly:" to its end (the page heads, "HB1697 Engrossed - 2 - LRB104 03541 RTM 13564 b", and the "INDEX / Statutes
@@ -76,7 +78,27 @@ def body_doc(title, lines):
     """{"title", "tokens", "sections"} from the body's lines [(cell, plain, indented)]."""
     toks, secs, last = [], [], ()
     for cell, plain, indented in lines:
-        ws = C.words_of(marked(cell))
+        # (Current law the bill deletes, struck in print, is left out: each version reads as the law would read with it,
+        # so a word the bill now changes shows once, struck or added, never also as a "[deleted]" copy beside it.)
+        # (And new law's underline isn't kept either: "justified." that a version now underlines is the same word, not a
+        # change.)
+        # (The struck letters go before the words are made, so "delinquent" + struck "..." + "." stays "delinquent.")
+        ws = [(w, "") for w, _ in C.words_of([(c, "") for c, m in marked(cell) if m != "-"])]
+        # (A line that starts with the punctuation after struck lines, "delinquent" + struck lines + "." on the next line:
+        # the punctuation goes back on its word.)
+        # (And within a line: "this Section" + " " + struck "incarcerated" + "." is "this Section.")
+        glued = []
+        for w in ws:
+            if glued and re.fullmatch(r"[.,;:)]+", w[0]):
+                glued[-1] = (glued[-1][0] + w[0], "")
+            else:
+                glued.append(w)
+        ws = glued
+        if ws and toks and re.fullmatch(r"[.,;:)]+", ws[0][0]):
+            toks[-1] = (toks[-1][0] + ws[0][0], "")
+            ws = ws[1:]
+        if not ws:
+            continue
         m = SECTION.match(plain)
         if m and indented and section_key(m.group(1)) > last:
             last = section_key(m.group(1))

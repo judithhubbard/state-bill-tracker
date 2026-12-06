@@ -181,7 +181,13 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   (`versionUrl()`). Read here on 8 bills (14 files fetched by hand, 10 seconds apart): HB 1697 (a 9-1-1 CPR bill rewritten in
   the Senate into the Prescription Drug Affordability Act: "Largely rewritten in the Senate, May 31, 2025"), HB 1611 (a
   committee amendment that replaced everything: adds the act's name, changes two definitions), HB 4242, HB 3663, HB 3300.
-  differ_level.py now reads Illinois's records too (how different the two houses' versions are).
+  differ_level.py now reads Illinois's records too (how different the two houses' versions are). After the coordinator's
+  review of the screenshots (2026-12-05): each version is compared as the law would read with it, the struck current law
+  left out and the underline not kept (before, a word a version changed read "Maintains maintains [Maintains]" and an
+  underlined period "justified. justified."), so Illinois's passages have no [brackets] and no bracket footer; an amending
+  clause the amendment itself changed ("... amended by changing Section 7 and by adding Section 9.45 as follows: (110 ILCS
+  205/7)") is left out of the passage (version_common's `clause_changed()`), and a law section with no heading is named by
+  its number ("In § 7."), not by its first words cut mid-name.
 
 
 ## Speaking up at a hearing (2026-12-03)

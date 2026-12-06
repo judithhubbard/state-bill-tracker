@@ -224,6 +224,35 @@ def trim(x):
                 t = CLAUSE.sub("", e[4][k], count=1)
                 if t != e[4][k]:
                     e[4][k] = t
+            clause_changed(e[4])
+            # (A law section's name cut off mid-sentence, "§ 7. The Board of Trustees of the University of Illinois, the
+            # Board of Trustees of Southern": a section with no heading, whose first words were taken for one. Its number
+            # alone.)
+            for p in e[4]:
+                if isinstance(p, dict) and p.get("w") and not p["w"].rstrip().endswith("."):
+                    p["w"] = " ".join(p["w"].split()[:2])
+
+
+def clause_changed(parts):
+    """The amending clause when the amendment changed it (Illinois's "The Board of Higher Education Act is amended by
+    changing Section 7" + added "and by adding Section 9.45" + "as follows: (110 ILCS 205/7) § 7. …"): the section's line
+    already says it ("section 7 of the Board of Higher Education Act; adds section 9.45"), so it's left out of the
+    passage, with what's left of its last piece when that's only the law section's number before its name."""
+    acc = ""
+    for k, p in enumerate(parts[:6]):
+        if isinstance(p, dict):
+            return
+        acc += " " + (p if isinstance(p, str) else p[1])
+        m = CLAUSE.match(acc.strip())
+        if not m:
+            continue
+        if not any(isinstance(q, list) for q in parts[:k + 1]):
+            return          # (unchanged: the plain case above)
+        rest = acc.strip()[m.end():] if isinstance(p, str) else ""
+        if re.fullmatch(r"(?:§ [\w.-]+\.?\s*)?…?\s*", rest) and k + 1 < len(parts) and isinstance(parts[k + 1], dict):
+            rest = ""
+        parts[:k + 1] = [rest] if rest else []
+        return
 
 
 # ---- Reading a version's HTML into words and marks -------------------------------------------------------------------

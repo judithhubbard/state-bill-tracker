@@ -304,3 +304,8 @@ about a day of runs; 12 budget-sized bills (over 3 MB a file) aren't compared. 2
 January). Records are about 3 KB gzipped (Illinois's bills are long): about 35 diff pieces at 80 KB. data_check.py's
 check_version_diffs() (every state built on version_common.py) LOOKs "version diffs: N bills with records, M of K amended
 bills read" and FAILs records naming no bill, steps with no day or line, days going backwards and accounts with no label.
+
+After the coordinator's review (2026-12-05): Illinois's versions are compared as the law would read with each (struck
+current law left out, underlines not kept), so a word a version changes shows once, struck or added, and its passages
+carry no [brackets]; for every state on version_common.py, an amending clause the amendment changed is left out of the
+passage (`clause_changed()`), and a law section's name cut mid-sentence (no heading) is shortened to its number.
