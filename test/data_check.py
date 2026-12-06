@@ -189,6 +189,111 @@ def check_fiscal(state, loaded):
             say(state, "FAIL", f"{last}: fiscal notes: none linked, though earlier sessions had them (a reader stopped finding them?)")
 
 
+def history_dates(r):
+    """Every day a record's History can show a line for (tracker.html's historyBlock()): its last action, key dates (each
+    ";"-joined list whole), its versions' steps and its votes, as (where, day)."""
+    out = [("last action", r.get("last"))]
+    out += [("key date", d) for x in r["keyDates"] for d in str(x or "").split(";")]
+    out += [("step", d) for v in r["vers"] for d, *_ in v["actions"]]
+    out += [("vote", v[3]) for v in (r.get("votes") or []) + (r.get("reports") or []) if len(v) > 3]
+    return [(k, str(d)[:10]) for k, d in out if d]
+
+
+def real_day(d):
+    if not re.fullmatch(r"\d{4}-\d\d-\d\d", d or ""):
+        return False
+    try:
+        date.fromisoformat(d)
+        return True
+    except ValueError:
+        return False
+
+
+def check_history_dates(state, C, loaded):
+    """No History line dated after the build day, and none that isn't a real day (2026-12-06: Utah's floor-debate videos of
+    2025, sessionDate written day first in some files, "27/2/2025" read as 2025-27-02, which the page showed as Mar 2, 2027;
+    the date check below compared strings and passed it). Its steps, key dates, votes and the recordings a converter's
+    videos() names, each read as a date. A day's grace for time zones."""
+    tomorrow = (date.today() + timedelta(days=1)).isoformat()
+    for s, recs in sorted(loaded.items()):
+        bad = collections.defaultdict(list)
+        for r in recs:
+            for where, d in history_dates(r):
+                if not real_day(d):
+                    bad[f"{where} not a date"].append((r["nums"][0], d))
+                elif d > tomorrow:
+                    bad[f"{where} after today"].append((r["nums"][0], d))
+        try:
+            vids = (C.videos(s) or {}) if hasattr(C, "videos") else {}
+        except Exception as e:  # noqa: BLE001
+            say(state, "LOOK", f"{s}: videos() failed ({type(e).__name__}: {e})")
+            vids = {}
+        # A floor debate's recording on a day with none of the bill's steps: a real day, but read wrong (Utah's "7/3/2025",
+        # day first, read as July 3 for the debate of March 7: 23% of its 2025 floor videos fell on a day of the bill's).
+        days = {}
+        for r in recs:
+            got = {d for _, d in history_dates(r)}
+            for n in r["nums"]:
+                days[re.sub(r"(?<=\d)[A-Z]$", "", n)] = days[n] = got
+        floor = [0, 0, []]
+        for k, es in vids.items():
+            for e in es:
+                d = str(e[0] or "")[:10]
+                if not real_day(d):
+                    bad["video not a date"].append((k, d))
+                elif d > tomorrow:
+                    bad["video after today"].append((k, d))
+                elif re.search(r" floor$", str(e[1])) and k in days:
+                    floor[0] += 1
+                    if d in days[k]:
+                        floor[1] += 1
+                    elif len(floor[2]) < 4:
+                        floor[2].append((k, d))
+        for what, xs in sorted(bad.items()):
+            say(state, "FAIL", f"{s}: {len(xs)} History lines ({what}) in {len({x[0] for x in xs})} bills, e.g. {xs[:4]}")
+        if floor[0] >= 20 and floor[1] < 0.8 * floor[0]:
+            say(state, "FAIL", f"{s}: only {floor[1]} of {floor[0]} floor debates' recordings are on a day with one of the "
+                               f"bill's steps (a date misread?), e.g. {floor[2]}")
+        elif floor[0]:
+            say(state, "LOOK", f"{s}: {floor[1]} of {floor[0]} floor debates' recordings on a day with one of the bill's steps")
+
+
+def committee_after_passage(r):
+    """A record's committee approvals dated after its every passage in that house: [(house, committee day, last passage)].
+    (Every passage, not the first, and in a record of several bills only a house every one of them passed: a record of two
+    cross-filed bills holds both bills' votes, and a committee takes up the other bill after the first one passed there.)
+    Not one after the other house passed it too (the bill came back: California's concurrence referrals, Pennsylvania's
+    Rules committee) or after the passage was reset (New York's second year: a bill passed in the first goes back to
+    committee)."""
+    kd = lambda i: [d[:10] for d in str(r["keyDates"][i] or "").split(";") if d] if len(r["keyDates"]) > i else []
+    passed, died = {"S": kd(1), "L": kd(2)}, kd(3)
+    out = []
+    for v in r.get("votes") or []:
+        if v[1] != "C" or not carried(v) or v[0] not in ("S", "H", "A"):
+            continue
+        p, other, day = passed["S" if v[0] == "S" else "L"], passed["L" if v[0] == "S" else "S"], str(v[3])[:10]
+        if p and len(p) >= len(r["vers"]) and day > max(p) and not (other and min(other) <= day) \
+                and not any(max(p) <= d <= day for d in died):
+            out.append((v[0], day, max(p)))
+    return out
+
+
+def check_committee_order(state, loaded):
+    """A committee approving a bill after the house it sits in passed it (2026-12-06: Maryland's HB 1296 of 2025 read
+    "passed the House of Delegates Mar 9" then "Approved by the ... Committee Mar 14": the bill list dates readings by
+    the legislative day, which ran eight days behind the calendar, and committee votes by the calendar). Counted for every
+    state; FAIL above 1% of the session's records with a committee vote and at least 5, else LOOK (committee_after_passage()
+    leaves out a bill that came back from the other house or whose passage was reset)."""
+    for s, recs in sorted(loaded.items()):
+        with_c = [r for r in recs if any(v[1] == "C" for v in r.get("votes") or [])]
+        bad = [(r["nums"][0],) + x[0] for r in with_c for x in [committee_after_passage(r)] if x]
+        if bad:
+            share = len(bad) / len(with_c)
+            say(state, "FAIL" if share > 0.01 and len(bad) >= 5 else "LOOK",
+                f"{s}: {len(bad)} of {len(with_c)} bills with committee votes have a committee approval dated after their "
+                f"passage in that house, e.g. {bad[:4]}")
+
+
 def check_journals(state, loaded):
     """Floor roll calls read from the House and Senate Journals (states/<st>/journals.py: Utah since 2026-12-06, when its
     vote pages were barred by robots.txt): each session's checks() (names add up to the tally, every name has a seat, the
@@ -258,6 +363,8 @@ def check(state):
             say(state, level, f"{s}: {msg}")
     check_fiscal(state, loaded)
     check_journals(state, loaded)
+    check_history_dates(state, C, loaded)
+    check_committee_order(state, loaded)
     # A download that reads only what changed (the District's LIMS, states/dc/fetch_lims.py, 2026-12-03: a record's details
     # are read again only when its list entry changes) can fall behind with no error: a converter's freshness() names what's
     # behind (docs/data-traps.md).

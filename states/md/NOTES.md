@@ -82,6 +82,14 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   sessions' bills (HB 2101 of 2026) have no roll calls here. Tested 2026-11-22 on 29 PDFs of 2023-26 (every group's names
   matched its count once "- COPY -" was dropped; the six third readings matched their bills, every name tied to a seat).
   Before: no votes at all. Shows once the first copy is in (GitHub Actions).
+  **Fixed 2026-12-06: History by the calendar.** Every reading date in the bill list (first, second and third, both
+  houses) is the legislative day; ReportDate, the hearing and the committees' Vote Date are calendar days. The bill's page
+  shows both ("Calendar Date 3/17/2025, Legislative Date 3/09/2025, Third Reading Passed (104-35)" for HB 1296 of 2025),
+  and History put committee approvals after the passages they led to (931 / 774 / 860 of the 990 / 847 / 896 records with votes in 2024 / 2025 / 2026).
+  `parse_roll()` now reads each roll call's "Calendar Date" too; a third reading and its vote take that day, and every
+  other reading the calendar day its legislative day was held on, from all the house's roll calls (`calendar_day()`: the
+  first such day on or after the bill's step before; a legislative day with no roll call falls between its neighbors'
+  days, and never before its own date). Without the roll calls (a first copy not complete) the dates stay legislative.
 - **Committee votes member by member (2026-11-22).** Each standing committee's voting record on a bill is a one-page
   text PDF linked from the bill's page, named for the bill and the committee: /<year>RS/votes_comm/sb0448_b&t.pdf,
   /votes_comm/hb0141_app.pdf (mgaleg.maryland.gov/robots.txt answered 404, an IIS "File or directory not found" page, on

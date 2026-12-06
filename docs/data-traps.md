@@ -616,3 +616,26 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   Journals' slips, LOOK, names not used), when over 1% disagree with a saved vote page (fewer, LOOK), and when over 5% of
   a session's recorded floor votes name no members though its Journals are read; LOOK for roll calls not matched to an
   API vote and those whose tally isn't the API's.
+- **A date written day first in some files and month first in others (Utah, 2026-12-06).** The API's
+  floorDebateList[].sessionDate of 2025 is "2/27/2025" in some bills' files and "27/2/2025" in others, for the same floor
+  day (dayOfSession 37). Read month first, a day over 12 made 2025-27-02, which the page rolled over to "Mar 2, 2027"
+  (HB 513; HB 478's "Jan 2, 2027"), and a day of 12 or under a wrong past day ("Jul 3, 2025" for Mar 7): 1,663 floor-video
+  lines in 585 bills. The earlier future-date checks compared strings, and "2025-27-02" sorts before today. Fixed in
+  states/ut/convert.py's `floor_days()` (each entry dated by its dayOfSession). test/data_check.py's
+  `check_history_dates()` fails, in every state, on any History date (steps, key dates, votes, committee reports and a
+  converter's `videos()`) that isn't a real day or is after the build day, and when under 80% of a session's floor-debate
+  recordings fall on a day with one of the bill's steps (LOOK with the share otherwise); build_data.py leaves such
+  videos out.
+- **Readings dated by the legislative day, reports and votes by the calendar (Maryland, 2026-12-06).** The bill list's
+  First/Second/ThirdReadingDate fields are each house's legislative day, which falls up to weeks behind the calendar late
+  in the session (HB 1296 of 2025: third reading on calendar day 3/17/2025 was legislative day 3/09; the Senate's first
+  reading 3/02 was also 3/17), while ReportDate, the hearing and the committee voting records are calendar days. History
+  read "passed the House of Delegates Mar 9" above "Approved by the ... Committee Mar 14". Live on 2026-12-06, of 990 / 847 / 896
+  records with votes in 2024 / 2025 / 2026, 931 / 774 / 860 showed a committee approval after a passage in the same house
+  (304 / 266 / 317 by the check's strict rule below); in 2025, 2,004 second readings came before their committee's report
+  and 673 second-house referrals before the first house's passage (2 and 0 after the fix, on sampled roll calls). states/md/convert.py now dates each reading by the calendar: a third reading by its own roll
+  call's "Calendar Date", other readings by the calendar days the house's roll calls show that legislative day was held
+  on (`calendar_day()`), never before the bill's step before. test/data_check.py's `check_committee_order()` counts, in
+  every state, records with a committee approval dated after their every passage in that house (in a record of
+  cross-filed bills, only a house each bill passed; not once the other house has passed it, a bill come back, nor after
+  a reset): FAIL above 1% of a session's records with committee votes and at least 5, else LOOK.
