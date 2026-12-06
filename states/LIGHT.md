@@ -48,7 +48,8 @@ names and meanings as the current sessions' records, so the build can treat them
 | topics, mainTopic | the state's own topic mapping (committees, subjects or words, as now) |
 | narrow, shell, budget, ballot, local, places | the converter's flags, where it has them |
 | chapter, cosp | the law's chapter; co-sponsor count |
-| vers | each version's number, sponsor, district, primes, cosp, statusDesc (no actions) |
+| vers | each version's number, sponsor, district, primes, cosp, statusDesc (no actions); in a joined record, its own passages (`passes`: "S", "A", "SA") |
+| stalledPair | a joined record each house passed only its own copy of: passed one house, the lead's own (2026-12-05; docs/data-traps.md, where the files written before were repaired) |
 
 Left out: actions, votes, texts, veto messages, similar-bill text. `parties` holds the converter's own party map
 (`C.parties()`) for the sponsors named in the file. `noTopic` counts bills with no topic, and `unmappedCommittees` lists

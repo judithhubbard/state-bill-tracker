@@ -4942,6 +4942,9 @@ function rewriteNote(b) {
   const first = r.h === "S" ? LOW : "S", when = rewriteWhen(b);
   return `<p class="rwnote"><b>The ${esc(HOUSE[r.h])} replaced most of this bill's text</b> on ${fmtDate(r.day)}.${r.was ? ` The ${esc(HOUSE[first])} had passed it${when ? ` in ${esc(when)}` : ""} as ${esc(r.was)}.` : ""}</p>`;
 }
+// A joined pair (twins, same-as, companions) whose copies each passed only their own house (b.stalledPair: the owner,
+// 2026-12-05, counted as passed one house): its history lists both passages, so the line under the road says why.
+const stalledNote = (b) => (b.stalledPair && b.stage < 3 ? `<p class="rwnote">Each house passed its own copy; neither passed the other house.</p>` : "");
 // Taken out of house h's committee by a petition, with no committee report that house ("Senate Committee on X discharged,
 // by petition, pursuant to 5 U.S.C. 802(c).": Congress's Congressional Review Act resolutions).
 function dischargedByPetition(b, h) {
@@ -4953,8 +4956,10 @@ function dischargedByPetition(b, h) {
 function roadOf(b, dead = false) {
   const D = b.dates, origin = b.vers[0]?.p[0];
   const houses = UNI ? [LOW] : origin === LOW ? [LOW, "S"] : ["S", LOW];
-  const passed = (h) => (h === "S" && !UNI ? D.passS : D.passA) || "";
-  const vIn = (h) => (STATE.oneNumber ? b.vers[0] : b.vers.find((v) => v.p[0] === h));
+  // (A joined pair each house passed only its own copy of, b.stalledPair: the lead's own passage, and the lead in the other
+  // house, as one bill; the other copy's passage is in its history, and stalledNote() says so. 2026-12-05.)
+  const passed = (h) => (b.stalledPair && !(h === "S" && !UNI ? b.passedS : b.passedA) ? "" : (h === "S" && !UNI ? D.passS : D.passA) || "");
+  const vIn = (h) => (STATE.oneNumber || b.stalledPair ? b.vers[0] : b.vers.find((v) => v.p[0] === h));
   const inComm = (v) => !!(v && v.committee && /committee/i.test(v.statusDesc || ""));
   const lanes = houses.map((h) => ({ h, comm: passed(h) ? "done" : "", floor: passed(h) ? "done" : "", v: vIn(h), date: passed(h) }));
   let now = null;   // {h, step: "comm" | "floor"} or {step: "gov"}
@@ -5071,7 +5076,7 @@ function roadPic(b, dead = false) {
   const agreeSaid = !R.agree ? "" : asym ? `; ${HOUSE[R.now.h]}: a vote on the ${HOUSE[R.now.h === "S" ? LOW : "S"]}'s ${rw ? "new text" : "version"}, next`
     : R.now?.conf ? "; a conference committee, then both houses vote on its version: next"
     : rw ? `; ${R.agree === "done" ? "the houses agreed on the new text" : "a vote on the new text: next"}` : "; final version: next";
-  return `<div class="road${rows === 1 ? " one" : ""}${R.agree ? " agree" : ""}${asym ? ` asym${R.lanes[0].h === R.now.h ? "" : " low"}` : ""}${rw ? " rw" : ""}${b.stage === 5 ? " law" : ""}" role="img" aria-label="${esc(`${rw ? `${HOUSE[rw.h === "S" ? LOW : "S"]}: passed an earlier text; ${HOUSE[rw.h]}: passed its new text` : said}${agreeSaid}; ${R.final}: ${R.gov === "done" ? "done" : R.gov === "veto" ? "vetoed" : R.gov === "now" ? "next" : "not yet"}.`)}">${out.join("")}</div>${rewriteNote(b)}`;
+  return `<div class="road${rows === 1 ? " one" : ""}${R.agree ? " agree" : ""}${asym ? ` asym${R.lanes[0].h === R.now.h ? "" : " low"}` : ""}${rw ? " rw" : ""}${b.stage === 5 ? " law" : ""}" role="img" aria-label="${esc(`${rw ? `${HOUSE[rw.h === "S" ? LOW : "S"]}: passed an earlier text; ${HOUSE[rw.h]}: passed its new text` : said}${agreeSaid}; ${R.final}: ${R.gov === "done" ? "done" : R.gov === "veto" ? "vetoed" : R.gov === "now" ? "next" : "not yet"}.`)}">${out.join("")}</div>${rewriteNote(b)}${stalledNote(b)}`;
 }
 // The share of past sessions' bills that got through the step the bill is on (build_data.py's insights.steps, and the
 // odds for the governor), as a sentence; "" when too few bills went through it to say.
@@ -11091,7 +11096,7 @@ function mergeShard(p, only) {
   const T = p.strings;
   // (Bills are found by index, or by number when the shard comes from a newer build than the list.)
   const find = (j, num) => (BILLS[j]?.nums[0] === num ? BILLS[j] : BILLS.find((x) => x.nums[0] === num));
-  for (const [j, num, title, acts, summary, hist, votes, similar, veto, cos, more, money, vdiff, lawSecs, iss] of p.b) {
+  for (const [j, num, title, acts, summary, hist, votes, similar, veto, cos, more, money, vdiff, lawSecs, iss, stall] of p.b) {
     if (only && !only.has(baseNum(num))) continue;
     const b = find(j, num);
     if (!b || (only && b.full)) continue;
@@ -11107,6 +11112,7 @@ function mergeShard(p, only) {
     b.vdiff = vdiff || null;  // (what its amendments changed: vdOf())
     b.lawSecs = lawSecs || null;  // (the line of the law sections it changes: lawsFold())
     b.iss = iss || null;  // (the issues it's on, "~" through one part: topicLine())
+    b.stalledPair = !!stall;  // (each house passed only its own copy: stalledLine())
     b._hay = null; b.full = true;
   }
   // The similar bills they name: titles, and histories where the panel's word for how far one got reads it (endedOf()).
@@ -11297,6 +11303,9 @@ function decode(raw) {
     b.histIn = !raw.split || topics.includes("const");
     return b;
   });
+  // Joined records whose copies each passed only their own house (build_data.py's stalledPairs; on the public site each
+  // one's shard says so: mergeShard()).
+  for (const i of raw.stalledPairs || []) if (raw.bills[i]) raw.bills[i].stalledPair = true;
   delete raw.rows; delete raw.cols; delete raw.strings;
   return raw;
 }

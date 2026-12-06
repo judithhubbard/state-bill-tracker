@@ -218,6 +218,7 @@ def check(state):
         if tests:
             say(state, "FAIL", f"{s}: {len(tests)} test entries shown as bills, e.g. {tests[:4]}")
     check_twins(state, loaded)
+    check_stalled_pairs(state, loaded)
     # A veto overridden later, still shown as a veto (states/overrides.py, docs/data-traps.md, 2026-12-03): Massachusetts
     # 2021-22's light H4005-H4018 (chapters of the session laws), Idaho 2023's H 292 ("Veto OVERRIDDEN by both House and
     # Senate", chapter 200), Kansas's SB 117 and Hawaii's SB 2077 of 2015-16. A vetoed record whose history, after its
@@ -1528,6 +1529,51 @@ def check_twins(state, loaded):
             say(state, "FAIL", f"{s}: {len(twice)} bill numbers in two records, e.g. {twice[:6]}")
 
 
+def check_stalled_pairs(state, loaded):
+    """A joined record (twins, same-as, companions: states/twins.py, New York's and New Jersey's groups, LegiScan's
+    companions, Congress's identical bills) counts as passed both houses only where one of its bills did (the owner,
+    2026-12-05; docs/data-traps.md). Each version's own passages are its "passes" ("S", "A", "SA"), written where records
+    are joined. FAIL: a record whose versions each passed only their own house with both passage flags or stage 3 and
+    over, or such a record not marked "stalledPair" (the panel's line), or one marked that a bill did pass both. LOOK:
+    how many such pairs, with examples, to read; and joined records with both flags but no versions' passages to say
+    which bill passed what (light files written before 2026-12-05)."""
+    for s, recs in loaded.items():
+        stalled, counted, unmarked, wrong, unknown = [], [], [], [], []
+        for r in recs:
+            vers = r.get("vers") or []
+            both = (r.get("stage") or 0) >= 3 or bool(r.get("passedS") and r.get("passedA"))
+            if len(vers) < 2:
+                continue
+            if not all("passes" in v for v in vers):
+                if both and (r.get("stage") or 0) < 3 and not r.get("differ") and len({v["p"][0] for v in vers}) > 1:
+                    unknown.append(r["nums"][0])
+                continue
+            ps = [v["passes"] or "" for v in vers]
+            split = set("".join(ps)) >= {"S", "A"} and "SA" not in ps
+            if split:
+                stalled.append(" / ".join(r["nums"][:2]))
+                if both:
+                    counted.append(r["nums"][0])
+                if not r.get("stalledPair"):
+                    unmarked.append(r["nums"][0])
+            elif r.get("stalledPair"):
+                wrong.append(r["nums"][0])
+        if stalled:
+            say(state, "LOOK", f"{s}: {len(stalled)} joined records each house passed only its own copy of (passed one house), "
+                               f"e.g. {stalled[:4]}")
+        if counted:
+            say(state, "FAIL", f"{s}: {len(counted)} joined records count as passed both houses though no one bill passed both, "
+                               f"e.g. {counted[:4]}")
+        if unmarked:
+            say(state, "FAIL", f"{s}: {len(unmarked)} joined records each house passed only its own copy of, not marked "
+                               f"stalledPair (the panel's line), e.g. {unmarked[:4]}")
+        if wrong:
+            say(state, "FAIL", f"{s}: {len(wrong)} records marked stalledPair though one bill passed both houses, e.g. {wrong[:4]}")
+        if unknown:
+            say(state, "LOOK", f"{s}: {len(unknown)} joined records with both passage flags short of both houses, no versions' "
+                               f"passages to tell one bill's (passed in different versions?), e.g. {unknown[:4]}")
+
+
 def check_light(state):
     """The state's light history (data/<st>/light_<session>.json.gz, states/LIGHT.md): its counts to compare with the
     official totals (LOOK), and what can't be right (FAIL): a date in the future, a law number on a bill that isn't a law,
@@ -1562,6 +1608,9 @@ def check_light(state):
         # (Pairs the file holds already: written by a converter that pairs, or by states/light.py --twins, 2026-12-01.)
         if any("twinLaws" in x for x in bills):
             check_twins(state, {f"light {s}": bills})
+        check_stalled_pairs(state, {f"light {s}": bills})
+        if C is not None and hasattr(C, "light_twins"):
+            check_stalled_pairs(state, {f"light {s} (paired by the build)": paired})
         # (What build_data.py's light_plausible() leaves off the site, said here so a held-back session is seen:
         # Open States' Virginia 2018 and Michigan 2019-20 stop short of the governor's actions, 2026-11-25.)
         laws = sum(1 for x in bills if x.get("stage") == 5)

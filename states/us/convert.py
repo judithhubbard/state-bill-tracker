@@ -1632,6 +1632,15 @@ def pair_identical(recs, texts):
             continue
         g.sort(key=lambda r: (RANK.get(r["stage"], r["stage"]), r["last"]), reverse=True)
         lead, rest = g[0], g[1:]
+        # Each bill's own passages, kept on its versions; passed both houses only where one bill did (the owner,
+        # 2026-12-05): the lead's own flags stay, and a House bill the House passed with a Senate one the Senate passed,
+        # neither taken up by the other chamber, is marked "stalledPair" (states/twins.py's stalled()).
+        from states import twins as TW
+        for r in g:
+            for v, p in zip(r["vers"], TW.passes(r)):
+                v["passes"] = p
+        if TW.stalled(lead, {"vers": [v for r in rest for v in r["vers"]]}):
+            lead["stalledPair"] = True
         for r in rest:
             p = r["nums"][0]
             for v in r["votes"]:

@@ -3113,6 +3113,8 @@ def split_payload(data, current=True, hooks=None):
     lline = {}
     # The issues each bill is on (issue_ids()): its shard's 15th field; their names in the stats part.
     iids = lst.pop("issueIds", None) or {}
+    # Joined records each house passed only its own copy of (data["stalledPairs"]): 1 in the shard's 16th field.
+    stalled = set(lst.pop("stalledPairs", None) or [])
     if "issueNames" in lst:
         names_ = lst.pop("issueNames")
         if iids:
@@ -3203,9 +3205,10 @@ def split_payload(data, current=True, hooks=None):
     num = lambda j: cols[17][j][0][0]
     vline = lambda j: {k: v for k, v in vdiffs[str(j)].items() if k != "d"}
     def tail(j):
-        # [its budget matches, what its amendments changed, the law sections it changes, the issues it's on], without empty
+        # [its budget matches, what its amendments changed, the law sections it changes, the issues it's on, 1 for a pair each
+        # house passed only its own copy of], without empty
         # ones at the end.
-        t = [money.get(str(j)), vline(j) if str(j) in vdiffs else None, lline.get(str(j)), iids.get(str(j))]
+        t = [money.get(str(j)), vline(j) if str(j) in vdiffs else None, lline.get(str(j)), iids.get(str(j)), 1 if j in stalled else None]
         while t and t[-1] is None:
             t.pop()
         return t
@@ -3879,6 +3882,10 @@ def compute(prev=None):
             # Stored column by column (all titles, then all summaries, ...), which compresses
             # about a fifth smaller than bill by bill; the page turns it back into rows.
             "cols": [list(c) for c in zip(*rows)] if rows else [],
+            # Joined records (twins, same-as, companions) whose copies each passed only their own house, never both by one
+            # bill (states/twins.py's stalled(), 2026-12-05): their indexes. Passed one house; the panel says why its
+            # history shows both houses' passages. On the public site, in each one's shard (split_payload()).
+            **({"stalledPairs": sp} if (sp := [i for i, r in enumerate(recs) if r.get("stalledPair")]) else {}),
             "counties": P.COUNTIES,
             # The current governor, for telling whether an earlier veto was theirs.
             "governor": governors.in_office(P)[0],

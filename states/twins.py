@@ -12,6 +12,10 @@ record:
   sponsors (the record's versions), both numbers (links, stars and search answer to either).
 - merged(): the session's records and index with each pair as one record.
 
+A pair counts as passed both houses only where one of its bills did (the owner, 2026-12-05): a pair whose copies each
+passed only their own house stays at passed one house, the lead's own passage, marked "stalledPair" (stalled(); each
+version's own passages kept as its "passes": test/data_check.py's check_stalled_pairs()).
+
 A pair that both became law is one law here and two in the state's own totals (each its own chapter or act):
 "twinLaws" counts the second, "chapter2" is its number ("Chapters 715 and 716"), and build_data.py's outcomes() and
 write_compare() carry the counts to the Statistics tab and /compare/. A pair both vetoed is one veto here: "twinVetoes"
@@ -86,9 +90,34 @@ def left_behind(a, b):
             "last": max((x[0] for v in vers for x in v["actions"] if x[0]), default=b["first"])}
 
 
+def passes(r):
+    """Each of a record's versions' own passages, as "S", "A" (the lower house), "SA" or "": the versions' "passes" where
+    a merge wrote them, else the record's own (one bill, its versions its own drafts)."""
+    vers = r.get("vers") or [{}]
+    if all("passes" in v for v in vers):
+        return [v["passes"] for v in vers]
+    both = (r.get("stage") or 0) >= 3 or bool(r.get("passedS") and r.get("passedA"))
+    own = "SA" if both else ("S" if r.get("passedS") else "") + ("A" if r.get("passedA") else "")
+    return [own] * len(vers)
+
+
+def stalled(a, b):
+    """Whether a pair (a leading) passed each house only as two copies: each house passed its own, neither bill passed
+    both (the owner, 2026-12-05: such a pair counts as passed one house, everywhere: Washington's HB 1804, SB 6166 and
+    HB 2120 of 2025-26, each with a companion the other house passed instead). A bill that passed both houses in different
+    versions ("differ") did pass both."""
+    ps = passes(a) + passes(b)
+    houses = set("".join(ps))
+    return houses >= {"S", "A"} and "SA" not in ps
+
+
 def merge_twins(a, b):
-    """One record of two: a leads (its title, stage, committee and status); b's history, votes and sponsors are kept."""
+    """One record of two: a leads (its title, stage, committee and status); b's history, votes and sponsors are kept.
+    Passed both houses only where one bill did (stalled()): a pair whose copies each passed only their own house keeps
+    the lead's own passage ("stalledPair", the panel's line "Each house passed its own copy; ...")."""
     b = left_behind(a, b)
+    halt = stalled(a, b)
+    vers = [{**v, "passes": p} for v, p in zip(a["vers"], passes(a))] + [{**v, "passes": p} for v, p in zip(b["vers"], passes(b))]
     def joined(i, mode):
         ds = sorted({d for r in (a, b) for d in (r["keyDates"][i] or "").split(";") if d})
         if not ds:
@@ -111,7 +140,8 @@ def merge_twins(a, b):
             "topics": a["topics"] + [t for t in b["topics"] if t not in a["topics"] and t != "const"],
             "commFate": min(fate(a), fate(b), key=fates.index),
             "local": bool(a.get("local") or b.get("local")), "budget": bool(a.get("budget") or b.get("budget")),
-            "passedS": bool(a["passedS"] or b["passedS"]), "passedA": bool(a["passedA"] or b["passedA"]),
+            "passedS": bool(a["passedS"] or (b["passedS"] and not halt)), "passedA": bool(a["passedA"] or (b["passedA"] and not halt)),
+            **({"stalledPair": True} if halt else {}),
             "chapter": a["chapter"] or (b["chapter"] if a["stage"] == 5 else None),
             # Both copies became law: each has its own chapter ("Chapters 715 and 716" on the page).
             **({"chapter2": b["chapter"]} if a["stage"] == 5 and b["stage"] == 5 and a["chapter"] and b["chapter"] and b["chapter"] != a["chapter"] else {}),
@@ -123,7 +153,7 @@ def merge_twins(a, b):
             "keyDates": [joined(0, "first"), joined(1, "all"), joined(2, "all"), a["keyDates"][3],
                          a["keyDates"][4] or b["keyDates"][4], a["keyDates"][5] or b["keyDates"][5], a["keyDates"][6]],
             "votes": votes, "firstComms": (a.get("firstComms") or []) + (b.get("firstComms") or []),
-            "vers": a["vers"] + b["vers"],
+            "vers": vers,
             # Laws counted once here that are two laws in the state's own totals.
             "twinLaws": (a.get("twinLaws") or 0) + (b.get("twinLaws") or 0) + (a["stage"] == 5 and b["stage"] == 5),
             **({"twinVetoes": 1} if a["stage"] == 6 and b["stage"] == 6 else {})}

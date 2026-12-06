@@ -578,3 +578,15 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   `govDeadline`). History now holds only what happened; the due date is in the Next block's head ("the governor decides ·
   by about Dec 16", its estimate a dotted word: `dueTip()`). test/wording_check.js (via data_check) fails when
   historyBlock() reads `b.due` or `dueLabel`, and when a record has a step, key date or vote dated after today.
+- **Two copies counted as one bill passed both houses (Washington, 2026-12-05).** A joined record (twins, same-as bills,
+  companions) took each house's passage from either bill: states/twins.py's merge_twins() OR'd the passage flags, New
+  York's and New Jersey's groups, LegiScan's companions (Tennessee, Rhode Island ...) the same, so a House bill the House
+  passed and its Senate twin the Senate passed, neither taken up by the other house, read as passed both houses (WA HB
+  2120 of 2025-26; light totals: Washington 2017-18 722 past both houses, 686 by one bill). The owner's rule: passed both
+  houses only where one bill did. Each version now keeps its own passages ("passes": "S", "A", "SA"), such a pair keeps
+  the lead's own and is marked `stalledPair` (twins.py's `stalled()`; the panel's line under the road: "Each house passed
+  its own copy; neither passed the other house."). The light files written before were repaired from each file's last
+  version before its pairs were made (Washington, Mississippi, Alabama), else from the versions' own status words (Rhode
+  Island, New Jersey, Florida 2016; a house with two passages left as it was: RI H 7099 of 2024 passed both in different
+  versions). data_check's `check_stalled_pairs()`, on every state and light file, fails on such a record counted as
+  passed both, or not marked, or marked when one bill did pass both.

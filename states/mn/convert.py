@@ -1192,6 +1192,9 @@ def load_session(session):
                          "cosponsors": names[1:], "primes": 1, "cosp": max(0, len(names) - 1), "statusDesc": desc,
                          "committee": a["comm"] if a["place"] == "committee" and vs in (0, 2) and not a["replaced"] else None,
                          "actions": [],
+                         # (Its own passages, "S", "A" or "SA": passed both houses only where one number did; the record
+                         # keeps the lead's own, and a pair each passed by its own house is a "stalledPair", 2026-12-05.)
+                         "passes": "SA" if vs in (3, 4, 5, 6) else "".join(x for h, x in (("S", "S"), ("H", "A")) if h in a["passed"]),
                          "link": f"https://www.revisor.mn.gov/bills/{P.legislature(session)}/{y}/{fold.split('-s')[1] if sp else 0}/{n[:2]}/{n[2:]}/"})
             # The vote count on a passage, as its own line (as other states show it).
             acts = []
@@ -1278,6 +1281,7 @@ def load_session(session):
             "votes": votes,
             "firstComms": [(first[0], first[1], left)] if first else [],
             "vers": vers,
+            **({"stalledPair": True} if {x for v in vers for x in v["passes"]} == {"S", "A"} and "SA" not in [v["passes"] for v in vers] else {}),
         }
         if amendment:
             rec["amendment"] = True

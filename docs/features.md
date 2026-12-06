@@ -1060,7 +1060,15 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   only carry-overs; 5-7 pairs), SD (4 real pairs in 2024-26 once leadership's placeholder bills are left out), LA (2 same
   texts in 2024-26) and NV (7 and 4 same titles) too few. Congress was already
   one record (states/us/convert.py's pair_identical(), the CRS's "Identical bill").
-  The further bill leads; both numbers answer. "twinLaws" (a law
+  The further bill leads; both numbers answer. **Passed both houses only where one bill did (the owner, 2026-12-05):** a
+  pair (here, and New York's same-as bills, New Jersey's identical bills, LegiScan's companions, Congress's identical
+  bills, Minnesota's companions) whose copies each passed only their own house stays at passed one house everywhere
+  (stage, the passage flags, Statistics, /compare/, issue pages, odds, light totals): it keeps the lead's own passage, each
+  version its own (`passes`), and is marked `stalledPair` (twins.py's `stalled()`; build_data.py's `stalledPairs`, the
+  shard's 16th field). Its History still lists both passages (each copy's), so the line under the road says "Each house
+  passed its own copy; neither passed the other house." (`stalledNote()`, after rewriteNote()), and the road shows the
+  lead's own house passed, the lead waiting in the other (`roadOf()`). WA HB 1804 of 2021-22, SB 6166 of 2023-24, HB 2120
+  of 2025-26; light totals in docs/data-traps.md. "twinLaws" (a law
   that is two chapters), "twinVetoes", outcomes()' seventh count (pairs; the odds note says so where no pair both became
   law). Light history: MD and TX paired by title; FL by its Open States actions' substitution lines (states/fl/light.py,
   2026-11-29, checked against 2024-25's converter pairs) and AL by the converter's own field (both files rewritten

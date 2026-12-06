@@ -301,11 +301,17 @@ def load_session(session):
 
         ms = {m["type"] for b in live for m in b["milestones"]}
         stage = max((b["_stage"] for b in live), key=rank)
-        if stage < 3 and {"PASSED_SENATE", "PASSED_ASSEMBLY"} <= ms:
-            stage = 3
+        # Each bill's own passages ("S", "A", "SA"): passed both houses only where one bill did (the owner, 2026-12-05). A
+        # same-as pair whose Senate bill passed the Senate and Assembly bill the Assembly, neither taken up by the other
+        # house, stays at passed one house, the lead's own ("stalledPair"; states/twins.py's stalled()). (The stage was
+        # once raised to 3 when the two bills' milestones together named both passages: never so in 2017-26.)
+        said = lambda b, h: any(a["text"] in (f"PASSED {h}", f"REPASSED {h}") for a in b["actions"])
+        own = {b["printNo"]: "SA" if rank(b["_stage"]) >= rank(3) else ("S" if said(b, "SENATE") else "") + ("A" if said(b, "ASSEMBLY") else "")
+               for b in live}
+        halt = set("".join(own.values())) >= {"S", "A"} and "SA" not in own.values()
         passed_in = None
         if stage == 2:
-            passed_in = "Senate" if "PASSED_SENATE" in ms else "Assembly"
+            passed_in = ("Senate" if "S" in own[lead["printNo"]] else "Assembly") if halt else "Senate" if "PASSED_SENATE" in ms else "Assembly"
 
         chapter = veto = None
         for b in live:
@@ -376,8 +382,9 @@ def load_session(session):
             "asmDeleg": any(b["chamber"] == "ASSEMBLY" and b["district"] in deleg.get("ASSEMBLY", ()) for b in live),
             "budget": any(b["budget"] for b in live),
             # Passed each house at any point in the session, even if later sent back to committee.
-            "passedS": any(a["text"] in ("PASSED SENATE", "REPASSED SENATE") for b in live for a in b["actions"]),
-            "passedA": any(a["text"] in ("PASSED ASSEMBLY", "REPASSED ASSEMBLY") for b in live for a in b["actions"]),
+            "passedS": "S" in own[lead["printNo"]] if halt else any(said(b, "SENATE") for b in live),
+            "passedA": "A" in own[lead["printNo"]] if halt else any(said(b, "ASSEMBLY") for b in live),
+            **({"stalledPair": True} if halt else {}),
             "program": f"Program bill: {prog}" if prog else None,
             "stage": stage,
             "passedIn": passed_in,
@@ -403,6 +410,7 @@ def load_session(session):
                 "statusDesc": b["status"]["statusDesc"],
                 "committee": b["status"]["committeeName"],
                 "actions": [[a["date"], a["text"]] for a in b["actions"]],
+                "passes": own[b["printNo"]],
             } for b in live],
         }
         for p in rec["base"]:
