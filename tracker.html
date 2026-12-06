@@ -4095,26 +4095,6 @@ function likeTip(sig) {
 }
 // What the record shows about the money step ahead, for a bill still before a policy committee (or already in the money
 // committee). {html (grey lines), likely (show the funding asks), has (Washington: the budgets that include it)} or null.
-// A bill one committee approved and sent to another (2026-12-03, the owner), said plainly first under "Next":
-// {text: "Approved by the Assembly Military and Veterans' Affairs Committee Oct 22; now in Appropriations", h, to}, from the
-// version's history: the report that sent it to the committee it's in now, and the referral before it. null otherwise.
-function movedOf(b, inComm) {
-  for (const v of inComm) {
-    const acts = v.actions, cur = commKey(v.committee), h = v.p[0];
-    const to = (t) => /^(?:REPORTED (?:REFERRED|AND COMMITTED)|(?:RE-?)?REFERRED|COMMITTED) TO (.+)$/i.exec(t || "")?.[1] || "";
-    let i = acts.length - 1;
-    while (i >= 0 && !(commKey(to(acts[i][1])) === cur && (/^REPORTED/i.test(acts[i][1]) || acts.some(([d, t]) => d === acts[i][0] && /^REPORTED\b/i.test(t))))) i--;
-    if (i < 0) continue;
-    let j = i - 1;
-    while (j >= 0 && !(to(acts[j][1]) && commKey(to(acts[j][1])) !== cur && !/^REPORTED/i.test(acts[j][1]))) j--;
-    if (j < 0) continue;
-    const named = (n) => DATA.contacts?.committees?.[`${h}:${commKey(n)}`]?.name || n.toLowerCase().replace(/\b[a-z]/g, (x) => x.toUpperCase()).replace(/ (And|Of|The|For|On)\b/g, (m, w) => ` ${w.toLowerCase()}`);
-    const was = commPlain(named(to(acts[j][1]))), now = commPlain(named(v.committee));
-    const house = UNI || new RegExp(`^${HOUSE[h]}\\b`, "i").test(was) ? "" : `${HOUSE[h]} `;
-    return { h, to: now, text: `Approved by the ${house}${was} Committee ${new Date(`${acts[i][0]}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}; now in ${now}` };
-  }
-  return null;
-}
 function moneyAhead(b, inComm) {
   const code = STATE.code, M = moneyOf(b) || {}, R = DATA.moneyRoute || {}, t = isoToday();
   const pol = inComm.find((v) => !isMoneyComm(v.p[0], v.committee) && commKey(v.committee) !== "rules");
@@ -4122,7 +4102,6 @@ function moneyAhead(b, inComm) {
   const lines = [];
   let likely = inMoney, has = null;
   const comms = {};  // (each house's money committee the referral names: Florida's subcommittees)
-  let moved = "";  // (New Jersey's: the line saying it moved on, which goes first under "Next")
   if (code === "ny" && R.avg && (pol || inMoney)) {
     // Two lines at most (2026-12-02, the owner: short, plain): the routing rate for a bill in its policy committee
     // (notes/ny-money-routing.md: the rate for the bill's committee and signal, from finished sessions, shown only 15 points
@@ -4367,10 +4346,7 @@ function moneyAhead(b, inComm) {
       const tip = `${h === "S" ? "Senate Rule 12:11: a bill that would spend $100,000 or more of state or other public money goes to the Budget and Appropriations Committee once its first committee reports it." : "General Assembly Rule 10:18a: a bill that would spend $100,000 or more of state or other public money goes to the Appropriations or Budget Committee once its first committee reports it, before second reading."} The governor proposes the budget in February; both houses pass it as one Appropriations Act by June 30, and any other law spending money must fit the revenue the governor certifies (N.J. Const. art. VIII, sec. II, para. 2).`;
       const june = x?.[1] >= 20 && x[2] / x[1] >= 0.5 ? ", most in late June, with the budget" : "";
       const rate = x?.[0] >= 40 ? ` ${likeIt(x[1] / x[0], R.years[0], R.years[1], { tail: june })}` : "";
-      // (Sent on by its first committee: said once, first under "Next", with where it was approved: movedOf().)
-      const mv = kind === "2nd" ? movedOf(b, inComm) : null;
-      if (mv) moved = `${mv.text}, ${TERM("because it would cost money", tip)}.${rate}`;
-      else lines.push(`${kind === "2nd" ? `This bill would cost money, so it also goes to the ${TERM(name, tip)}` : `It went straight to the ${name}, ${TERM("which weighs bills that spend state money", tip)}`}.${rate}`);
+      lines.push(`${kind === "2nd" ? `This bill would cost money, so it also goes to the ${TERM(name, tip)}` : `It went straight to the ${name}, ${TERM("which weighs bills that spend state money", tip)}`}.${rate}`);
     }
   } else if (code === "ma") {
     // Massachusetts (states/ma/money.py, 2026-12-03): a bill in House or Senate Ways and Means (House Rule 33, Senate Rule
@@ -4391,8 +4367,8 @@ function moneyAhead(b, inComm) {
     if ("likely" in o) likely = !!o.likely;
     Object.assign(comms, o.comms || {});
   }
-  if (!lines.length && !likely && !moved) return null;
-  return { html: lines.map((l) => `<p class="m">${l}</p>`).join(""), likely, has, comms, moved };
+  if (!lines.length && !likely) return null;
+  return { html: lines.map((l) => `<p class="m">${l}</p>`).join(""), likely, has, comms };
 }
 // The funding asks that fit the day, for a likely money bill: {season, note, rows (moneyRows()' specs)} or null. New York's
 // is budgetStep()'s; the others read their budget calendar: STATE.fundCal (when the governor's budget comes out, who
@@ -4830,10 +4806,7 @@ function planFor(b, stance = "support") {
   let fund = null, ahead = "", noOdds = false;
   if (live && b.stage <= 2 && !b.partOf && !inBudget && !draft?.rows && !amend) {
     const ah = moneyAhead(b, inComm);
-    // (Sent on by one committee to another: said first, plainly; New Jersey's with its money line, moneyAhead().)
-    const mv = ah?.moved || (movedOf(b, inComm)?.text ? `${movedOf(b, inComm).text}.` : "");
-    // (After the step's own "Next: ..." line, which the panel lifts into its heading: nextSteps().)
-    if (mv) what = what.replace(/^(?:<p class="when">Next:.*?<\/p>)?/, (m) => `${m}<p class="when">${mv}</p>`);
+    // (No "Approved by the ... Committee Feb 17; now in Appropriations" line: 2026-12-06, the owner dropped it from the box.)
     if (ah) {
       ahead = ah.html;
       const fs = ah.likely && !money ? fundStep(b, opp, ah) : null;
@@ -5508,6 +5481,25 @@ function taGroupsOf(b, stance) {
     const all = [...rows, ...fundG], season = plan.fund?.season || plan.money?.season;
     const fundFirst = season && season !== "after";
     if (all.some((g) => g.grp === "fund")) rows = fundFirst ? [...all.filter((g) => g.grp === "fund"), ...all.filter((g) => g.grp !== "fund")] : [...all.filter((g) => g.grp !== "fund"), ...all.filter((g) => g.grp === "fund")];
+    // The reader's legislators listed once (2026-12-06, the owner): a row of theirs in "To pass it" whose people are all in
+    // the "To fund it" row joins that row, its ask after the funding one ("Ask them to help get it funded and to sign on as
+    // a co-sponsor."), whichever group comes first.
+    const fr = rows.find((g) => g.grp === "fund" && g.k === "f:reps" && g.people.length);
+    if (fr) {
+      const key = (p) => `${p.house}:${lastName(p.name)}`, have = new Set(fr.people.map(key));
+      const join = rows.filter((g) => g.grp === "pass" && g.kind === "ask" && g.ask && g.people.length && g.people.every((p) => have.has(key(p))) && g.people.every((p) => mine.some((m) => m.house === p.house && m.last === lastName(p.name))));
+      if (join.length) {
+        const same = join.length === 1 && join[0].people.length === fr.people.length;
+        const first = rows.indexOf(fr) < rows.indexOf(join[0]) ? fr : join[0];
+        const asks = [fr.ask, ...join.map((g) => g.ask)];
+        Object.assign(first, {
+          ...(first === fr ? {} : { label: fr.label, people: fr.people, k: fr.k, grp: fr.grp }),
+          ask: `${asks.slice(0, -1).join(", ")} and ${asks[asks.length - 1]}`,
+          desc: same ? `Ask them to ${fr.ask} and to ${join[0].ask}.` : [fr.desc, ...join.map((g) => g.desc)].join(" "),
+        });
+        rows = rows.filter((g) => g === first || (g !== fr && !join.includes(g)));
+      }
+    }
   }
   // Your own legislators' votes on it so far, first in their row's grey line (2026-11-29, the owner); with no side, the row
   // says what the person decides instead of the ask.

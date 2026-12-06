@@ -761,7 +761,10 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   phrases ("push for money for it in the budget", "urge the Appropriations Committee to …", "makes an appropriation",
   "placed behind the budget", "became law on their own", "Of bills sent to the …, n in 10 became law", "include money for
   it"). Arizona's House Appropriations chair, which the web service doesn't name, is in profile.py's `HAND_CHAIRS` (from
-  the committee's agenda; until the next Legislature convenes), so the asks go to the chair, not the Speaker.
+  the committee's agenda; until the next Legislature convenes), so the asks go to the chair, not the Speaker. The owner approved it for publishing on 2026-12-06 with two changes: no
+  "Approved by the ... Committee Feb 17; now in Appropriations" line in the box, and the reader's legislators listed once:
+  a "To pass it" row of theirs whose people are all in the "To fund it" row joins it ("Ask them to help get it funded and
+  to sign on as a co-sponsor.", taGroupsOf()). Odds stay percentages.
 - **Acting on omnibus bills (2026-11-30, the owner):** where bills become law inside a committee's omnibus bill, the panel
   says so and asks for it, for both sides. Measured from laws only (build_data.py's `omnibus_comms()`, in the stats part as
   `insights.omnibus`): a committee counts when 5 or more bills waiting in it became law inside a law that went through it in
@@ -975,10 +978,10 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   flag):** a committee's rows say which: "Assembly Appropriations chair, Asm. Lisa Swain", "Senate Military and Veterans'
   Affairs members who don't sponsor it" (taGroupsOf()'s `cn`: the committee's short name, the house once). The members'
   rows fold under "More people to ask (N) ›" where the first of them would be (taList(); open while one's draft is), so
-  the chair, the sponsor and your own legislators show first; testimony and funding rows are as before. A bill one
-  committee approved and sent to another says so first under "Next" (`movedOf()`: "Approved by the Assembly Military and
-  Veterans' Affairs Committee Oct 22; now in Appropriations"), New Jersey's with its money line ("... for a look at its
-  cost", said once). A bill that died when its session ended gets no committee rows (nobody can put it on an agenda).
+  the chair, the sponsor and your own legislators show first; testimony and funding rows are as before. (The line "Approved by the
+  Assembly Military and Veterans' Affairs Committee Oct 22; now in Appropriations" first under "Next", `movedOf()`, was
+  dropped on 2026-12-06 by the owner; New Jersey's money line now says "This bill would cost money, so it also goes to
+  the ...".) A bill that died when its session ended gets no committee rows (nobody can put it on an agenda).
   In committee, the "Your Assembly member and state senator" row (whereRow()) says the lookup also shows "whether they
   sit on these committees" ("this committee" for one); once they're known and neither sits on it, one line says so
   ("Neither sits on these committees; you can still ask them to support it.").
