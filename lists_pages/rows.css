@@ -164,6 +164,8 @@
 .wrows .wr-news { display: grid; gap: 1px; margin-top: 2px; }
 .wrows .wr-what { font-weight: 700; font-size: 15px; color: var(--ink); }
 .wrows .wr-odds { color: var(--ink-2); font-size: 14px; }
+/* (The row opened, its card's "Next:" block says the odds: not twice, 2026-12-05.) */
+.wrows .wr-row:has(> .wr-emb:not([hidden])) .wr-odds { display: none; }
 .wrows .wr-wrote { font-size: 13.5px; font-weight: 600; color: var(--st-5-ink); }
 .wnews-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 14px; margin: 0 0 10px; font-size: 14.5px; color: var(--ink-2); }
 .wnews-line .linkish { font-size: 14px; }

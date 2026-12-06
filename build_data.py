@@ -2403,22 +2403,20 @@ def issue_inputs(session, recs, texts, party_of=None, long=False):
                      r.get("sections") or []] + ([True] if long else []))
     # (Each bill's first day, its introduction or prefiling: the issue feeds' order and dates, issues_site.py's feeds().)
     first = {row[0]: (recs[row[0]]["first"] or "")[:10] for row in rows}
-    return {"total": total, "active": active, "rows": rows, "first": first}
+    # (Each law's chapter or act number as the record has it: "412", "2023-16", "176 of 2023", "715 and 716" (Virginia's
+    # identical House and Senate bills). The issue pages' rows say "Became law · Chapter 412, 2025": issues_site.py's law_no().)
+    chapter = {}
+    for row in rows:
+        r = recs[row[0]]
+        if row[5] == 5 and r.get("chapter"):
+            chapter[row[0]] = f'{r["chapter"]} and {r["chapter2"]}' if r.get("chapter2") else str(r["chapter"])
+    return {"total": total, "active": active, "rows": rows, "first": first, "chapter": chapter}
 
 
-def write_issues(session, inputs, page, current, labels=None, light=None):
-    """A session's bills on each national issue (issues.py), into data/issues_<session>.json for issues_site.py, which
-    builds the issue pages from every state's files, by calendar year: {"state", "name", "session", "years" (P.YEARS),
-    "upcoming", "label", "page", "total" (bills counted, for scale), "active" ({year: bills introduced or acted on}), "bills": [[issue ids, {issue: [filters]}, number,
-    title, stage, last action's date, "const" or "", year introduced (the session's first year at the earliest, so a
-    bill prefiled in December counts in its session's year), date it became law or "", {issue: the sentence that
-    matched} for titles under eight words, the record's other numbers, the sponsors' party (sponsor_class(): "D", "R", "B"
-    or ""), the status words (bill_labels()), the issues it's on through one section of a larger bill (issues.part_issues():
-    the lists say "One part of a larger bill")], ...]}. Local bills for one
-    place and placeholder bills are left out, as in the statistics. labels may be a function of the matched records'
-    indices, giving {index: label}. With light (a light session's, write_light_issues()): a function of the same giving
-    {"urls": {index: the legislature's own page for the bill, or ""}, "titles": whether the file has titles only, "facts":
-    {index: light_facts()}}; each bill's link is then its 15th field, its facts the 16th, and the file says "light" (no page on this site) and "titles"."""
+def issue_matches(session, inputs):
+    """Each bill of inputs (issue_inputs()) on at least one issue: (record index, number, title, stage, last action's
+    date, "const" or "", year introduced, date it became law, short title?, other numbers, party, issue ids, filters,
+    excerpts, issues through one section, anchors), the overrides applied. For write_issues() and issue_ids()."""
     import issues
     # Matching is most of a state's build time, and a bill's matches depend only on its text and issues.py's rules: each
     # bill's are kept (cached_json(), keyed by its title, summary and "What it does"), so only new or changed texts
@@ -2446,7 +2444,7 @@ def write_issues(session, inputs, page, current, labels=None, light=None):
                        {i: x for i, x in at.items() if x}]
         seen[k] = memo[k]
         return memo[k]
-    bills, idx, ats = [], [], {}
+    out = []
     for i, head, body, num, title, stage, last, const, intro, law, short, others, party, *more in inputs["rows"]:
         found, filters, excerpts, parts, at = match(head, body, more[0] if more else [], len(more) > 1 and more[1])
         # A bill the rules miss, put on an issue by hand with its reason (issues.OVERRIDES; empty since 2026-11-25).
@@ -2462,6 +2460,41 @@ def write_issues(session, inputs, page, current, labels=None, light=None):
             found, parts = [k for k in found if k not in drop], [k for k in parts if k not in drop]
         if not found:
             continue
+        out.append((i, num, title, stage, last, const, intro, law, short, others, party, found, filters, excerpts, parts, at))
+    # Only this build's bills are kept, so the cache doesn't grow.
+    save_cached_json(f"issues_{session}", version, seen)
+    return out
+
+
+def issue_ids(session, inputs):
+    """Each bill's issues for its shard ({record index: ["ai", "~vouchers"]}, "~" where it's on the issue through one
+    section of a larger bill), for the "Issues:" line at the foot of an opened bill's "What it does" (tracker.html's
+    topicLine(); 2026-12-05, the owner). The same matches as the issue pages' (issue_matches()), from the same cache."""
+    return {str(m[0]): [("~" if k in m[14] else "") + k for k in m[11]] for m in issue_matches(session, inputs)}
+
+
+def issue_names():
+    """{issue id: its name}, for the "Issues:" line (in the stats part, which every opened bill waits for)."""
+    import issues
+    return {i["id"]: i["name"] for i in issues.ISSUES}
+
+
+def write_issues(session, inputs, page, current, labels=None, light=None):
+    """A session's bills on each national issue (issues.py), into data/issues_<session>.json for issues_site.py, which
+    builds the issue pages from every state's files, by calendar year: {"state", "name", "session", "years" (P.YEARS),
+    "upcoming", "label", "page", "total" (bills counted, for scale), "active" ({year: bills introduced or acted on}), "bills": [[issue ids, {issue: [filters]}, number,
+    title, stage, last action's date, "const" or "", year introduced (the session's first year at the earliest, so a
+    bill prefiled in December counts in its session's year), date it became law or "", {issue: the sentence that
+    matched} for titles under eight words, the record's other numbers, the sponsors' party (sponsor_class(): "D", "R", "B"
+    or ""), the status words (bill_labels()), the issues it's on through one section of a larger bill (issues.part_issues():
+    the lists say "One part of a larger bill")], ...]}. Local bills for one
+    place and placeholder bills are left out, as in the statistics. labels may be a function of the matched records'
+    indices, giving {index: label}. With light (a light session's, write_light_issues()): a function of the same giving
+    {"urls": {index: the legislature's own page for the bill, or ""}, "titles": whether the file has titles only, "facts":
+    {index: light_facts()}}; each bill's link is then its 15th field, its facts the 16th, and the file says "light" (no page on this site) and "titles"."""
+    import issues
+    bills, idx, ats = [], [], {}
+    for i, num, title, stage, last, const, intro, law, short, others, party, found, filters, excerpts, parts, at in issue_matches(session, inputs):
         bills.append([found, filters, num, title, stage, last, const, intro, law,
                       # Under a bare title ("Wages"), or a title that doesn't name the issue (a budget bill carrying
                       # an immigration package), the sentence that matched, so readers see why the bill is there.
@@ -2491,16 +2524,19 @@ def write_issues(session, inputs, page, current, labels=None, light=None):
     # has none: the feeds then use the last action's day.)
     first = inputs.get("first") or {}
     firsts = {b[2]: first[i] for b, i in zip(bills, idx) if first.get(i)} if not extra_ and (page == "./" or session > current) else {}
+    # ({number: its chapter or act number}, the laws': issue_inputs()'s "chapter"; none from a data bundle kept from before
+    # 2026-12-05.)
+    chapter = inputs.get("chapter") or {}
+    chs = {b[2]: chapter[i] for b, i in zip(bills, idx) if b[4] == 5 and chapter.get(i)}
     out = {"state": STATE, "name": P.STATE_NAME, "session": session, "years": getattr(P, "YEARS", 2),
            "upcoming": session > current,
            "label": P.session_label(session), "page": page, "total": inputs["total"], "active": inputs["active"], "bills": bills,
            **({"light": True, "titles": extra_["titles"]} if extra_ else {}), **({"first": firsts} if firsts else {}),
+           **({"ch": chs} if chs else {}),
            # ({number: {issue: "offset|words"}}: where in a long "What it does" in parts the bill matched, issues.anchor().)
            **({"at": ats} if ats and not extra_ else {})}
     with open(os.path.join(GITHUB, "data", f"issues_{session}.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, separators=(",", ":"), ensure_ascii=False)
-    # Only this build's bills are kept, so the cache doesn't grow.
-    save_cached_json(f"issues_{session}", version, seen)
 
 
 # The page's names for a record's key dates (tracker.html's KEY_DATES; keyDates has all but the first, intro).
@@ -3075,6 +3111,12 @@ def split_payload(data, current=True, hooks=None):
     # fetched when the fold opens; the laws' names in the stats part. Current session only.
     lrefs = lst.pop("lawRefs", None) or {}
     lline = {}
+    # The issues each bill is on (issue_ids()): its shard's 15th field; their names in the stats part.
+    iids = lst.pop("issueIds", None) or {}
+    if "issueNames" in lst:
+        names_ = lst.pop("issueNames")
+        if iids:
+            parts["stats"]["issueNames"] = {k: v for k, v in names_.items() if any(k in x or f"~{k}" in x for x in iids.values())}
     if "lawNames" in lst:
         names = lst.pop("lawNames")
         if lrefs and current:
@@ -3161,8 +3203,9 @@ def split_payload(data, current=True, hooks=None):
     num = lambda j: cols[17][j][0][0]
     vline = lambda j: {k: v for k, v in vdiffs[str(j)].items() if k != "d"}
     def tail(j):
-        # [its budget matches, what its amendments changed, the law sections it changes], without empty ones at the end.
-        t = [money.get(str(j)), vline(j) if str(j) in vdiffs else None, lline.get(str(j))]
+        # [its budget matches, what its amendments changed, the law sections it changes, the issues it's on], without empty
+        # ones at the end.
+        t = [money.get(str(j)), vline(j) if str(j) in vdiffs else None, lline.get(str(j)), iids.get(str(j))]
         while t and t[-1] is None:
             t.pop()
         return t
@@ -3960,6 +4003,11 @@ def compute(prev=None):
             # other hooks isn't used (data_bundle()).
             hooks = profile_hooks()
             core["hooks"] = hooks
+            # (The issues each bill is on, for its shard: issue_ids(); the same inputs write_issues() reads.)
+            core["issues"] = issue_inputs(session, recs, texts, {**other_party, **party_of})
+            data["issueIds"] = issue_ids(session, core["issues"])
+            if data["issueIds"]:
+                data["issueNames"] = issue_names()
             core["simIn"], core["sims"] = sim_in, sims
             # (The last build's files, when the data and hooks are the same: often so on a new day.)
             core["splitIn"] = hashlib.sha256(json.dumps([file_hash(__file__), data, hooks, session >= current], separators=(",", ":"),
@@ -3996,7 +4044,6 @@ def compute(prev=None):
             core["facts"] = {"c": session >= current, "u": session > current, "e": data.get("sessionEnd") or {}, "z": P.TIMEZONE,
                              "v": data.get("lastVote") or "", "m": data.get("lastComm") or "", "t": [t["lastVote"] for t in (data.get("insights") or {}).get("sessionTiming", (data.get("insights") or {}).get("timing")) or [] if t.get("lastVote")]}
             core["labels"] = label_inputs(session, recs, hist[session])
-            core["issues"] = issue_inputs(session, recs, texts, {**other_party, **party_of})
 
             def later_of(i):
                 newer = [e for e in hist[session][i].values() if e[0] > session and e[2] >= 0 and e[1]]

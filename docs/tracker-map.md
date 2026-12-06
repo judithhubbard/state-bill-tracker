@@ -40,7 +40,7 @@ Read README.md for what each script downloads. This file covers how to change th
       visitor reaches for the filters, the search box, the sort or "Show more", or when something needs it, else 4
       seconds after the list is drawn once no shard is downloading.
     - The **shards** (`.s<k>.json`) hold everything an opened bill shows: summary, history, co-sponsors, votes, its
-      versions in other sessions with their numbers, similar bills, the governor's veto message, and the titles of the
+      versions in other sessions with their numbers, similar bills, the governor's veto message, the national issues it's on (15th field, `issue_ids()`; names in the stats part), and the titles of the
       similar bills it names (with their histories where the state's `endedNote`/`heldAction` reads them: the build
       checks profile.js for those names). A bill's shard is FNV-1a of its first number without the version letter,
       modulo the number of shards (`shard_of()` = tracker.html's `shardOf()`), so a page can fetch it before the list
@@ -400,6 +400,15 @@ ARCHITECTURE.md (repo root) is the map of the whole site: the pipeline from down
      `test/same.sh [commit] [sessions]`. It records every tab, How section, 25 open bills and a
      watchlist (`test/snapshot.js`) from pages built here and at the commit (default HEAD), and
      compares them.
+   - Before a change to an opened bill (the panel, `nextSteps()`, `watchCard()`, `embedCard()`, the frames' pages
+     embed.js, onelist.js, watchrows.js, issueopen.js), run `test/card_parity.js` on a local public build of New York,
+     Congress and Washington:
+     `ONLY="ny us wa" SITE_BASE=http://localhost:8765/ ./build_site.sh /tmp/site`, then
+     `NODE_PATH=<node_modules with puppeteer-core> node test/card_parity.js /tmp/site` (no server needed: it answers the build's address from the folder).
+     It opens five bills in the Bills tab's panel, the share link's solo view, the Watchlist tab, Your bills, a /list/
+     and an issue page, and FAILs on any difference from the panel not in its `DELIBERATE` table
+     (notes/bill-views-review.md). Too slow for check.sh: the build takes 20 minutes the first time, the test about 12 (`--only ny:A7620 --views panel,watch`
+     for a quick look).
 3. To look at the result, append a small `<script>` to a copy of `site/<session>.html`. The script
    should star bills, switch tabs and so on, then screenshot it with
    `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --window-size=1100,1400 --virtual-time-budget=9000 --screenshot=out.png file://…`.

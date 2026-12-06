@@ -570,3 +570,24 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
     "now in Calendar and Rules" while it waited behind the budget in Finance, Ways and Means. Now read; 17 records
     changed. Caught by reading bills for the money step; data_check's existing referral checks don't see it (a missed
     line leaves a plausible step), so read a few bills that went back to committee when a state's wording is new.
+- **A change log read as a list (Arizona's web service, 2026-12-05).** The service's documents answers
+  (DocumentsByDocType, DocumentsFromDate) are a log: a re-posted file is a "D" row then an "A" row, updates are "U" rows,
+  and the same document appears several times (2026: 5,468 rows for 4,774 documents). Read as a list, a bill would show
+  each document twice and deleted ones would stay. states/az/summaries.py keeps the latest row per bill and address (by
+  Item) and drops deletions; data_check fails on an address twice in a bill or under two bills, a document whose latest
+  row is a deletion or that isn't in the log, an undated note or an address off /legtext/. The notes also vary ("2/24/2026"
+  with one digit, a few with no date): padded, or given the day posted.
+- **A scheduled date in History (New York, 2026-12-05).** History's last line, for a bill on the governor's desk, was
+  the estimated due date (`STATE.dueLabel`, in gold), and the fold counted it as a step: A563A, sent Dec 4, read "9 steps,
+  last Dec 16, 2026" on Dec 5, as did all 123 New York bills on the desk (and every current desk bill in states with a
+  `govDeadline`). History now holds only what happened; the due date is in the Next block's head ("the governor decides ·
+  by about Dec 16", its estimate a dotted word: `dueTip()`). test/wording_check.js (via data_check) fails when
+  historyBlock() reads `b.due` or `dueLabel`, and when a record has a step, key date or vote dated after today.
+- **Roll calls and floor actions as change logs (Arizona's web service, 2026-12-05).** The vote answers
+  (StandingVote*, FloorVotes*) and FloorActionsByBill are logs too: each roll call is an "A" row, then a "U" row each time
+  it is rewritten (2026: 13,974 committee roll-call rows for about 2,700 roll calls; 1,720 floor rows, 47 repeats; HB 2949
+  of 2025's Senate third reading is in FloorActionsByBill six times), "D" then "A" when re-posted (SB 1763 of 2026), and
+  "FromDate" is the day a row was written, not the vote's. Read as lists, a bill would show the same passage several times.
+  states/az/fetch_service.py's `reduce()` keeps the newest row (highest ID) of each bill, committee, referral and action
+  time and drops one whose newest row is a deletion; data_check fails when a built record holds a roll call from a
+  replaced or deleted row, or two floor roll calls of the same minute and votes.

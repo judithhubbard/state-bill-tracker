@@ -29,6 +29,12 @@
 h1#title { position: relative; }
 /* "Made this list?" sits in the heading but reads as a small note (2026-12-04, the owner: too big). */
 #title .maker { display: block; margin-top: 6px; font: 400 14px/1.4 var(--body); color: var(--ink-2); letter-spacing: 0; }
+/* First steps for visitors (2026-12-05): one line, one button, a quiet ×. */
+.nudge { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 18px; padding: 8px 8px 8px 10px; background: var(--st-3); border-radius: 8px; font-size: 14px; }
+.nudge .nudge-t { flex: 1 1 200px; min-width: 0; }
+.nudge .go { appearance: none; border: 1px solid var(--navy); background: var(--navy); color: var(--sheet); border-radius: 5px; padding: 4px 11px; font: 600 13px var(--body); cursor: pointer; }
+.nudge-x { appearance: none; border: 0; background: none; padding: 2px 6px; margin-left: auto; font-size: 18px; line-height: 1; color: var(--ink-2); cursor: pointer; border-radius: 4px; }
+@media (max-width: 520px) { .nudge { display: grid; grid-template-columns: 1fr auto; gap: 6px 8px; } .nudge > .go { justify-self: start; } .nudge .nudge-t { grid-column: 1; grid-row: 2; } .nudge > .nudge-x { grid-column: 2; grid-row: 1; } }
 </style>
 </head>
 <body>
@@ -37,6 +43,7 @@ h1#title { position: relative; }
   <h1 id="title">&nbsp;</h1>
   <p class="sub lmeta" id="by">&nbsp;</p>
   <div class="intro" id="intro"></div>
+  <div id="nudge"></div>
   <div id="bills"></div>
   <footer><a href="/about/">About</a> &middot; <a href="SUPPORT_URL">Support this site</a></footer>
 </main>
@@ -127,31 +134,55 @@ function makerTip(l) {
 }
 // The summary line: the group, how many bills, when it changed, and the list's links: Edit · Share ▾ for its maker,
 // Follow (Unfollow) · Add all to my watchlist for anyone else.
+// (c) First steps for visitors (2026-12-05, the owner): someone who landed on a list they didn't make and don't follow sees
+// one line above its bills, "Follow this list", until they follow it or close the line (abt:nudge's "list", site-wide, the
+// same name the state pages use for theirs).
+const nudgeGet = (k) => { try { return (JSON.parse(localStorage.getItem("abt:nudge") || "{}") || {})[k] || ""; } catch (e) { return "no"; } };
+const nudgeSet = (k, v) => { try { const o = JSON.parse(localStorage.getItem("abt:nudge") || "{}") || {}; o[k] = v; localStorage.setItem("abt:nudge", JSON.stringify(o)); } catch (e) {} };
+const listNudge = () => LIST && !OWN && ROWS.length > 1 && !(LIST.slug in readFollows()) && !nudgeGet("list");
+function drawNudge() {
+  if (!listNudge()) { $("nudge").innerHTML = ""; return; }
+  if (!$("nudge").innerHTML) countOnce("nudge/list/shown");
+  const n = ROWS.length;
+  $("nudge").innerHTML = `<p class="nudge"><button type="button" class="go" data-nudge="follow">Follow this list</button><span class="nudge-t">See when any of these ${n} bills move, in <a href="/your-bills/">Your bills</a>.</span><button type="button" class="nudge-x" data-nudge="no" aria-label="No thanks" title="No thanks">×</button></p>`;
+}
+$("nudge").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-nudge]");
+  if (!b) return;
+  if (b.dataset.nudge === "no") { nudgeSet("list", "no"); countUse("nudge/list/dismissed"); drawButtons(); return; }
+  nudgeSet("list", "done");
+  countUse("nudge/list/followed");
+  followList();
+});
+function followList() {
+  const f = readFollows();
+  let msg = "";
+  if (LIST.slug in f) { delete f[LIST.slug]; countUse("list/unfollowed"); }
+  else {
+    f[LIST.slug] = { title: LIST.title, group: LIST.group || "", known: ROWS.map((x) => x.key), since: today() };
+    msg = `It&rsquo;s in <a href="/your-bills/#tab=${esc(encodeURIComponent(LIST.slug))}">Your bills</a>.`;
+    countUse("list/followed");
+  }
+  writeFollows(f);
+  drawButtons();
+  $("msg").innerHTML = msg;
+}
 function drawButtons() {
   if (!LIST) return;
+  drawNudge();
   const n = ROWS.length, on = LIST.slug in readFollows(), missing = ROWS.filter((x) => !(`${x.session}:${x.num}` in readWatch(x.st))).length;
   if ($("by").querySelector('[aria-expanded="true"]')) return;
   const msg = $("msg")?.innerHTML || "";
   $("by").innerHTML = [LIST.group ? `<span class="grp">${esc(LIST.group)}</span>` : "", `<span>${n} bill${n === 1 ? "" : "s"}</span>`,
     LIST.updated ? `<span>updated ${fmtDay(LIST.updated.slice(0, 10))}</span>` : "",
     ...(OWN ? [`<a href="${readNamed()[LIST.slug] ? `/lists/edit/#${esc(encodeURIComponent(LIST.slug))}` : "/your-bills/#starred"}">Edit</a>`, sharePop(LIST.slug, LIST.title || "Shared list")]
-      : [`<button type="button" class="linkish" id="follow" aria-pressed="${on}">${on ? "Unfollow" : "Follow"}</button>`,
+      : [listNudge() ? "" : `<button type="button" class="linkish" id="follow" aria-pressed="${on}">${on ? "Unfollow" : "Follow"}</button>`,
         n ? `<button type="button" class="linkish" id="addAll"${missing ? "" : " disabled"}>${missing ? "Add all to my watchlist" : "All on your watchlist"}</button>` : ""]),
     `<span class="lmsg muted" id="msg">${msg}</span>`].filter(Boolean).join("");
 }
 $("by").addEventListener("click", (e) => {
   if (e.target.closest("#follow")) {
-    const f = readFollows();
-    let msg = "";
-    if (LIST.slug in f) { delete f[LIST.slug]; countUse("list/unfollowed"); }
-    else {
-      f[LIST.slug] = { title: LIST.title, group: LIST.group || "", known: ROWS.map((x) => x.key), since: today() };
-      msg = `It&rsquo;s in <a href="/your-bills/#tab=${esc(encodeURIComponent(LIST.slug))}">Your bills</a>.`;
-      countUse("list/followed");
-    }
-    writeFollows(f);
-    $("msg").innerHTML = msg;
-    drawButtons();
+    followList();
     $("follow")?.focus();
   }
   if (e.target.closest("#addAll")) {

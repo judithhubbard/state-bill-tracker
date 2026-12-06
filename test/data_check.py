@@ -90,7 +90,7 @@ def wording(state, loaded):
             k = lambda i: [x for x in (kd[i] or "").split(";") if x] if i < len(kd) and kd[i] else []
             last = lambda i: day(k(i)[-1]) if k(i) else None
             bills.append({"n": r["nums"], "stage": r["stage"],
-                          "dates": {"floor": last(1), "died": last(4), "passSAll": [day(x) for x in k(2)], "passAAll": [day(x) for x in k(3)],
+                          "dates": {"intro": day(kd[0]), "floor": last(1), "died": last(4), "passSAll": [day(x) for x in k(2)], "passAAll": [day(x) for x in k(3)],
                                     "deliv": last(5), "signed": last(6), "vetoed": last(7)},
                           "vers": [{"p": v["p"], "actions": [[day(a[0]), a[1]] for a in v["actions"]]} for v in r["vers"]],
                           "votes": [[v[0], v[1], v[2], day(v[3]), v[4], v[5], v[7] if len(v) > 7 else ""] for v in r.get("votes") or []],
@@ -1333,6 +1333,97 @@ def check(state):
         else:
             say(state, "LOOK", f"web service agendas (read {kept.get('read', '?')}): {len(ahead)} meetings ahead, "
                                f"{sum(1 for m in ahead if off(m))} cancelled; agendas.json matches")
+
+    # Arizona's documents index from the web service (2026-12-05; states/az/summaries.py's service_index()): the service
+    # answers with a log of changes (a re-posted file is a "D" row then an "A" row; rows repeat), reduced to the latest
+    # row per bill and address. In "bills": no address twice in a bill or under two bills, none whose latest row is a
+    # deletion, every note dated ("HOUSE SUMMARY: 02/04/2026 ...") and every address https://www.azleg.gov/legtext/.
+    if state == "az" and loaded:
+        dated = re.compile(r"(HOUSE SUMMARY|SENATE FACT SHEET):\s*\d\d/\d\d/\d{4}")
+        for s in sorted(loaded):
+            idx_path = os.path.join(P.DATA, str(s), "summary_docs.json")
+            if not os.path.exists(idx_path):
+                continue
+            try:
+                idx = json.load(open(idx_path))
+            except Exception as e:
+                say(state, "FAIL", f"{s}: summary_docs.json unreadable: {e!r}")
+                continue
+            if idx.get("source") != "service":
+                continue
+            log = idx.get("service") or {}
+            gone = {k for k, v in log.items() if v[2] == "D"}
+            seen, bad = {}, []
+            for b, docs in (idx.get("bills") or {}).items():
+                urls = [u for _, u in docs]
+                if len(urls) != len(set(urls)):
+                    bad.append(f"{b}: an address twice")
+                for note, u in docs:
+                    if u in seen and seen[u] != b:
+                        bad.append(f"{u} under {seen[u]} and {b}")
+                    seen[u] = b
+                    if f"{b} {u}" in gone:
+                        bad.append(f"{b}: deleted {u}")
+                    if f"{b} {u}" not in log:
+                        bad.append(f"{b}: {u} not in the log")
+                    if not dated.match(note) or not u.startswith("https://www.azleg.gov/legtext/"):
+                        bad.append(f"{b}: {note!r} {u}")
+            if bad:
+                say(state, "FAIL", f"{s}: documents index from the web service: {len(bad)} problems {bad[:5]}")
+            else:
+                say(state, "LOOK", f"{s}: documents index from the web service (log to {idx.get('log_until', '?')[:10]}): "
+                                   f"{len(seen)} documents for {len(idx.get('bills') or {})} bills, {len(gone)} deleted")
+
+    # Arizona's bills and votes from the web service (2026-12-05; states/az/fetch_service.py, built beside apps.azleg.gov's
+    # copy): the vote answers are logs ("A" added, "U" updated, "D" deleted, a re-posted roll call D then A, each row its own
+    # ID), reduced to the newest row of each roll call. In the built records (legservice/<year>/bills/): no roll call kept
+    # from a row a later one replaced or deleted, and no bill with two floor roll calls of the same house, minute and
+    # votes (a repeat the reduction missed, e.g. a row whose time was corrected).
+    if state == "az" and loaded:
+        for s in sorted(loaded):
+            base = os.path.join(P.DATA, "legservice", str(s))
+            if not os.path.exists(os.path.join(base, "log.json")):
+                continue
+            try:
+                log = json.load(open(os.path.join(base, "log.json")))
+            except Exception as e:
+                say(state, "FAIL", f"{s}: legservice log.json unreadable: {e!r}")
+                continue
+            groups = {}
+            for part in ("fvotes", "svotes"):
+                for r in (log.get(part) or {}).values():
+                    k = (part, r.get("Bill"), r.get("CmteID"), r.get("Referral"), r.get("COW_Referral"), r.get("ActionDate"))
+                    groups.setdefault(k, []).append(r)
+            stale, dropped = set(), set()
+            for g in groups.values():
+                g.sort(key=lambda r: int(r.get("ID") or 0))
+                stale |= {r["ID"] for r in g[:-1]}
+                if g[-1].get("Type") == "D":
+                    dropped.add(g[-1]["ID"])
+            bad, twice = [], []
+            for f in glob.glob(os.path.join(base, "bills", "*.json")):
+                try:
+                    rec = json.load(open(f))
+                except ValueError:
+                    bad.append(f"{os.path.basename(f)} unreadable")
+                    continue
+                ids = set(rec.get("votes") or {}) | {c.get("ID") for c in rec.get("committee") or []}
+                bad += [f"{rec['detail']['Number']}: roll call {i} " + ("deleted" if i in dropped else "replaced")
+                        for i in sorted(ids & (stale | dropped))]
+                seen = {}
+                for i, rows in (rec.get("votes") or {}).items():
+                    # (No house in the key: the same minute and the same members' votes can only be one house's.)
+                    k = ((rows[0].get("ReportDate") or "")[:16],tuple(sorted((v.get("MemID"), v.get("Vote")) for v in rows[0].get("Votes") or [])))
+                    if k in seen:
+                        twice.append(f"{rec['detail']['Number']} {seen[k]}/{i}")
+                    seen[k] = i
+            if bad or twice:
+                say(state, "FAIL", f"{s}: web service bills: {len(bad)} roll calls from replaced or deleted log rows {bad[:5]}, "
+                                   f"{len(twice)} repeated roll calls {twice[:5]}")
+            else:
+                say(state, "LOOK", f"{s}: web service bills (beside apps.azleg.gov's): {len(log.get('fvotes') or {})} floor and "
+                                   f"{len(log.get('svotes') or {})} committee roll-call log rows; {len(stale)} replaced rows and "
+                                   f"{len(dropped)} deleted roll calls left out")
 
     # Recordings of past hearings (a converter's videos(), 2026-12-03: "Video" in a bill's history): every bill named a
     # record's number, each entry ["YYYY-MM-DD", "House Committee", "https://..."], none in the future (a committee may be

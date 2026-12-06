@@ -196,6 +196,7 @@ Without `--github` it writes `site/<st>/<session>.html` with all data embedded (
 | `test/site_check.js` (site-check.yml, 11:30 UTC) | daily, against the live site | freshness (8 h quick lane, 30 h others), bill counts, script errors, phone-width overflow, axe-core, keyboard; ends "`N problems:`" |
 | `test/issues/get.py`, `check.py` | by hand, after an issue rule change | samples of matches to read |
 | `test/consistency.js` | by hand, against a local build (`ONLY="ne co va us tn nv nd de" SITE_BASE=http://localhost:8766/ ./build_site.sh DIR`, served) | FAIL when a bill's status words, watchlist group and deadline, or "New" differ between views; ends "`N problem(s)`" |
+| `test/card_parity.js SITE` | by hand, before changing an opened bill (docs/tracker-map.md "Making a change"), against a local build (`ONLY="ny us wa" SITE_BASE=http://localhost:8765/ ./build_site.sh SITE`; no server needed) | FAIL when an opened bill holds different parts (road, Next and odds, Your side, rows and Draft, links, log, actions, What it does with Issues/Topics, folds, copy link, star, list button) in the solo view, the Watchlist tab, Your bills, /list/ or an issue page than in the Bills tab's panel, unless its `DELIBERATE` table names the difference |
 | `test/ports_check.js SITE`, `test/profile_check.py`, `test/tokens_check.py` | in `test/check.sh` | FAIL when the build's Python copies of page logic, profile.py and profile.js, or the pages' shared color tokens disagree (notes/duplication.md) |
 | `test/hash_check.py SITE` | by hand, after touching `shard_of()` or `BillFacts.hash()` | FAIL on bill numbers the two place differently |
 | `node test/deadlines.js` | in check.sh; daily in publish.yml | FAIL when a state's `govDeadline()` gives another day than its constitution's rule for a case in its table; KNOWN for recorded differences not yet fixed |
@@ -226,7 +227,7 @@ opened (`later()`, `STALE`, `showView()`).
 - **The opened panel:** `fillDetail()`, indented under the title with a rule down its left, in this order: "What you can
   do" (`nextSteps()` / `planFor()` / `contactBook()` / `holdUp()`, `oddsLine()`; `draftFor()` writes the email), "What
   it does" (the summary, `whatItDoes()`/`loadBillText()`), "History" (`historyBlock()`: the main steps with each passing
-  floor vote's tally on its line, other votes on their own, committee reports' signatures (`reportLine()`), the governor's due date last), "Who sponsors it"
+  floor vote's tally on its line, other votes on their own, committee reports' signatures (`reportLine()`); only what happened: the governor's due date is in the Next block's head), "Who sponsors it"
   (`sponsorsBlock()`, `panelTags()`), `chapterAmendment()`, `signingMemo()`, `vetoMemo()`, `twinLine()`, `lineage()`,
   `similarBlock()`, `verBlock()` (each version's "Every action"), then the official links (`STATE.textLinks()`) and "Copy
   link to this bill". `vetoMemo()` shows a record's `vetoMemo` (build_data.py's `veto_note()`); a message read from a

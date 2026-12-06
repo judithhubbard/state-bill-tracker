@@ -39,8 +39,23 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   settings). Every watchlist scan (`/^abt:([a-z]{2}):watch$/`) needs the state in the name. Site-wide names stay plain:
   abt:follows, abt:lists, abt:all:published, abt:yourbills:*, abt:tabseen, abt:billseen, abt:groupby, abt:issueview, abt:supportnote, abt:laststate (the
   front page's "Your state" menu: the last state page visited, set by tracker.html and the front page's links),
-  abt:signoff (Take action's "Your name and town", for every state) and abt:sendwith (how its emails are sent: gmail,
+  abt:signoff (Take action's "Your name and town", for every state), abt:nudge (the first-step prompts' state, below) and abt:sendwith (how its emails are sent: gmail,
   outlook, yahoo, app). Per state, STORE + "why": Take action's "Why it matters to you", one per bill; never published.
+- **First steps for visitors (2026-12-05, the owner approved after a mock; engagement: ~135 visits and 27 bills opened a
+  week, but no stars, drafts or follows).** Three quiet prompts, each at the moment it fits, each with a ×, never again
+  once acted on or closed (abt:nudge, site-wide: { follow, near, list }: "done" or "no"). (a) `followNudge()`: on the first
+  3 bills opened (not in cards or frames) while nothing is starred in any state, a line under the row, "☆ Star this bill
+  · See it on your Watchlist when it moves", the row's star lit; any star ends it. (b) `nearOf()` in `taList()`: the
+  decider's own row lit (no extra button), "Write now ›" opening its draft: the governor's desk with a deadline within
+  30 days ("She could decide any day. Deadline: about Dec 16."; the owner: a date alone suggests there's time; the
+  pronoun is the profile's `govPronoun`, else "The governor could ..."), New York's bills waiting to be called for ("She
+  could call for it and decide any day."), a floor vote set within 7
+  days ("Vote set for Tue, Dec 9."), a committee agenda within 7 days ("Hearing …", "Committee vote set for …", else "On
+  the committee's agenda …"); not once the person has logged an action on the bill. (c) lists_pages/list.html: a
+  visitor who didn't make the list and doesn't follow it sees "Follow this list · See when any of these N bills move, in
+  Your bills" above its bills (the small Follow link hides meanwhile). GoatCounter: nudge/follow/shown|starred|dismissed,
+  nudge/near/shown/<gov|floor|comm>, nudge/near/clicked/<kind>, nudge/near/dismissed, nudge/list/shown|followed|dismissed;
+  compare acted ÷ shown, then act/sent and act/copied.
 - **Congress (/us/, built 2026-11-16; on the front page's list, not its map)**: see states/us/NOTES.md.
   Vehicle bills (2026-11-29, the owner): a record's `rewrite` ([house, day, the earlier version in words]; build_data.py's
   row column 31, tracker.html's `b.rewrite`) marks a bill whose text the second house replaced (H.R. 2347 of the 119th):
@@ -300,7 +315,15 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   beside the map scrolls to its row and opens it there. The rows' right side is four fixed columns (party, an empty slot
   for committee bills; pips; the label, wrapping in its slot; the date, right-aligned), so they line up down the list;
   on a phone the date joins the number's line and the rest go on the next. The counts say "Since 2015" on the All
-  years page, not "In 2015–2027" (its last year is next year's prefiled bills).
+  years page, not "In 2015–2027" (its last year is next year's prefiled bills). **A law's number (2026-12-05, the
+  owner):** a law's label says its chapter or act number in the state's own word (profile.js's `lawWord`, else
+  "Chapter"): "Became law · Chapter 412, 2025", "Act 45, 2025", "Session Law 2025-13" (North Carolina), "Chapter
+  2023-16" (Florida's carry the year), "Public Law 119-21" (Congress), "Act 176, 2023" (Hawaii's "176 of 2023");
+  Laws passed shows the number alone in the label. issues_site.py's `law_no()`, from the issues files' "ch"
+  ({number: chapter}, build_data.py's `issue_inputs()`/`write_issues()`; an older bill's from its light facts); "in
+  2024" after a law from another year is left off when the number says the year (issueyear.js too). No chapter in the
+  records (2026-12-05): DC, Missouri, Nebraska, Ohio, Oklahoma and Rhode Island; some laws in Maine, Minnesota and
+  Vermont.
 - **A long "What it does" in parts, as a list (2026-12-04, the owner: California's AB 130 of 2025, "Housing.", a
   33-part digest, was a wall of text):** tracker.html's `digestSplit()` finds the parts (paragraphs starting "(1)",
   "(2)" ... in order, each opening with a long sentence of its own, so a list's items "(1) requires ...;" stay as
@@ -1178,6 +1201,25 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   newest-change-first order; a list made or followed later goes at the end. The same order is used by the "Lists" menu
   beside a bill's star (`NamedLists.lists()`) and a state Watchlist's "Your lists with … bills" line (`followedHere()`).
   The row of tabs, its "More lists" menu and abt:yourbills:recent are gone.
+- **One opened bill in every view (2026-12-05, the owner approved steps 1 and 2 of notes/bill-views-review.md):** the
+  Bills tab's panel and the bill's own page (`fillDetail()` + `nextSteps(b)`) and the watchlist card in every frame
+  (`watchCard(x, true)`: the Watchlist tab, Your bills, /list/, issue pages) now offer the same things. **Your side** is
+  the panel's widget (`sideLine()`, `data-panelstance`) in every card, starred or not, so a draft never assumes support;
+  an unstarred bill's side is kept in `abt:<st>:stance` and choosing it doesn't star the bill; on someone else's list
+  the list's side is pressed as a suggestion ("from the list; pick one to keep it"). The card's "Next:" block keeps the
+  step's **odds** (the bare `nextSteps()`; the Watchlist row's own odds line hides while its card is open, rows.css). In a narrow card the road scales down a step at a time (`.next` is a container, `zoom`) so the governor's step fits at 375px. **"The bill on the Legislature's site ↗ · Open on its own page"** is one line
+  at the top right of every opened bill (`topLinks()`; the own-page link only on the public site, hidden on that page;
+  embed.js's footer "Open on this site's … page" is gone). **"+ Log an action"** is in the panel's footer too, and on
+  someone else's list the visitor's own "Your actions", log and legislators show (the log handlers are the document's).
+  A shared "I oppose" link keeps `?side=` when the address is rewritten (`soloAddress()`). The front page's star tips say
+  "Add to your watchlist" / "On your watchlist" like every other star. **Issues and Topics on the bill:** at the foot of
+  "What it does" (`topicLine()` in `whatBox()`), "Issues: Earthquakes · Data privacy" (each to /issues/<id>/#<st>; public
+  site only; "(one part)" for an issue it's on through one section; in an issue page's frame that issue first, "(this
+  page)", not a link; a large bill whose main parts name their issues lists only "Other issues") and "Topics: Labor ·
+  Housing" (each to the state's Bills list with that topic, `#v&topics=labor`, handled in place on the state's page). The
+  topic tags left the "Who sponsors it" fold. The ids are each bill's shard's 15th field (build_data.py's `issue_ids()`,
+  from the same cached matches as write_issues(): `issue_matches()`, run before the split), the names `issueNames` in
+  the stats part.
 - **Amendments' own steps, explainer and results (2026-11-28, the owner):** with "Only constitutional amendments" the
   sidebar shows amendment steps, not bill stages (tracker.html's amendStep()/renderAmendSteps(), the filter state.astep):
   In committee, Passed one house, Passed the first round (two-Legislature states: "Must pass again in 2027–28"), Going to the

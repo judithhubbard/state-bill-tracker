@@ -147,10 +147,20 @@ def main():
         INCOMPLETE.append("daily limit")
     # The bill summaries' file names (states/az/summaries.py): the bulk files' years once, then the API's, after the bills
     # and within their own daily share. Never holds Arizona back.
+    # 2025 on from the Legislature's web service first (states/az/legservice.py); Open States only for the years it
+    # couldn't bring up to date this run.
+    served = set()
+    try:
+        years = set(listed) | {int(n) for n in os.listdir(DATA) if n.isdigit() and os.path.isdir(os.path.join(DATA, n, "bills"))}
+        served = S.service_index(years, partial=served)
+    except S.LS.Stop as e:
+        print(f"az summaries: web service not used ({str(e)[:160]}); Open States' documents instead", flush=True)
+    except Exception as e:
+        print(f"az summaries: web service failed ({type(e).__name__}: {str(e)[:160]}); Open States' documents instead", flush=True)
     try:
         S.bulk_index(openstates_bulk.fetch)
         if "daily limit" not in INCOMPLETE:
-            S.api_index(get, listed)
+            S.api_index(get, listed, skip=served)
     except (QuotaUsed, S.Stop) as e:
         print(f"az summaries: stopped for today ({str(e)[:120]}); the next run continues", flush=True)
     except Exception as e:

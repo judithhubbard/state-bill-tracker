@@ -271,4 +271,16 @@ const notUp = bills.filter((b) => b.stage <= 1).filter((b) => {
   try { return !BF.endedOf(b); } catch (e) { return true; }
 }).map((b) => b.n[0]);
 say(notUp, bills.length, 0, "bills the Senate voted not to take up still shown as waiting for a floor vote (no endedNote)");
+// 9. History shows only what happened (2026-12-05: NY's A563A, sent to the governor Dec 4, read "9 steps, last Dec 16,
+// 2026" on Dec 5: the governor's estimated due date was History's last line and the fold counted it as a step, on every
+// bill on a desk). No date History reads may be after today, and historyBlock() may not add a scheduled one (the due
+// date, b.due, belongs in the Next block).
+if (/\bb\.due\b|\bdueLabel\b/.test(decl("historyBlock"))) fails.push(`${s}: tracker.html's historyBlock() adds the governor's due date (b.due), a date that hasn't happened, to History`);
+const future = bills.filter((b) => {
+  const D = b.dates || {};
+  const days = [D.intro, D.floor, D.died, D.deliv, D.signed, D.vetoed, ...(D.passSAll || []), ...(D.passAAll || []),
+    ...b.vers.flatMap((v) => v.actions.map(([d]) => d)), ...b.votes.map((v) => v.date)];
+  return days.some((d) => d && d > todayIso);
+}).map((b) => b.n[0]);
+say(future, bills.length, 0, "records with a step or vote dated after today (History would show it as done)");
 console.log(JSON.stringify({ fails, looks }));

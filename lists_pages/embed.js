@@ -208,8 +208,8 @@ const Opener = (() => {
     btn.setAttribute("aria-expanded", "true");
     box.hidden = false;
     if (!box.firstChild) {
-      box.innerHTML = `<p class="eload">Loading…</p><div class="slot"></div>`
-        + `<p class="efoot"><a href="${esc(x.href)}">Open on this site's ${x.st === "us" ? "Congress" : esc(stName(x.st))} page</a></p>`;
+      // (The bill's own page is linked at the card's top, "Open on its own page", as in every view: 2026-12-05.)
+      box.innerHTML = `<p class="eload">Loading…</p><div class="slot"></div>`;
     }
     box.querySelector(".eload").hidden = false;
     const slot = box.querySelector(".slot");
