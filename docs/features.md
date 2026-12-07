@@ -1140,7 +1140,57 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   only carry-overs; 5-7 pairs), SD (4 real pairs in 2024-26 once leadership's placeholder bills are left out), LA (2 same
   texts in 2024-26) and NV (7 and 4 same titles) too few. Congress was already
   one record (states/us/convert.py's pair_identical(), the CRS's "Identical bill").
-  The further bill leads; both numbers answer. "twinLaws" (a law
+  The further bill leads; both numbers answer. **Passed both houses only where one bill did (the owner, 2026-12-05):** a
+  pair (here, and New York's same-as bills, New Jersey's identical bills, LegiScan's companions, Congress's identical
+  bills, Minnesota's companions) whose copies each passed only their own house stays at passed one house everywhere
+  (stage, the passage flags, Statistics, /compare/, issue pages, odds, light totals): it keeps the lead's own passage, each
+  version its own (`passes`). `stalledPair` holds each copy's own facts, the lead's first (states/roadfacts.py's
+  `copy_facts()`, New York's `pair_facts()`, LegiScan's: its passages in its own house, their reset, its referral to and
+  report out of the other house's committee, its floor votes there; build_data.py's `stalledPairs`, the shard's 16th
+  field). Its History lists both copies' steps, so the line under the road (`stalledNote()`, after rewriteNote()) tells
+  each copy's own passage (2026-12-06, the owner): "The House passed HB2120 on Jan 29, 2026. The Senate passed its copy,
+  SB5879 ↗, on Feb 13, 2026. Neither house voted on the other's copy." (the other copy's number links to its page as the
+  panel's own links do; a floor vote on a copy in the other house is said instead of the last sentence; a passage the
+  end-of-year reset undid: "..., on Jun 13, 2025, but that vote stopped counting in January 2026", New York's same-as
+  pairs, 21 of 26 in 2017-26), and the state's resetNote() says nothing more. The road (`stalledLanes()`) shows the lead's
+  own steps only: its own house ✓ while its passage counts; in the other house Committee ✓ only where that house's
+  committee reported it out, waiting where it was referred there, else not reached (Congress's bills held at the desk);
+  Floor never. test/stalled_check.js runs both on every pair; data_check's `check_stalled_panels()` holds them against
+  the copies' histories. WA HB 1804 of 2021-22, SB 6166 of 2023-24, HB 2120 of 2025-26; light totals in
+  docs/data-traps.md. **Every bill's road (2026-12-06):** a passage the end-of-year reset (dates.died) undid isn't
+  "Floor ✓" (New York's S27 of 2025-26, passed in February 2025, back in committee since January 2026: `roadOf()`'s
+  `passed()`); and a one-number bill one house passed shows "Committee ✓" in the other where that house's committee
+  reported it out since (`b.secondReport`, build_data.py's `second_reports()`, the shard's 17th field), though its
+  committee now reads as Rules (Washington's HB 1347 of 2025-26 and others). That report's kind (the 17th field's third
+  item): "d" discharged ("Committee skipped"), "x" reported against it (stopped in committee: New Hampshire's
+  "Inexpedient to Legislate"), "r" only referred there (in committee), "c"/"n" placed on the calendar or never referred.
+  Congress's reports count ("Reported by Senator X", "Reported (Amended) by the Committee on ..."; "Ordered to be
+  reported" only with a later report). **Road and status from the record (2026-12-06, the owner):** a house that passed
+  the bill with no committee acting on it (discharged without a report, passed under suspension with no report, never
+  referred, or referred only for printing) shows its committee skipped, not ✓ (`commSkips`, roadfacts.py's
+  `committee_skips()`, the shard's 18th field); a bill its committee approved and sent toward the floor, then sent to or
+  held in a Rules committee and never voted on, shows Committee ✓, Floor ✕ with the tip, status and Next line "Held in
+  the Rules Committee; never got a floor vote" (billfacts.js's `heldOf()`; sent from Rules to another policy committee,
+  it's back in committee); Maine's bills both houses passed to be engrossed show both floors ✓ and "Enactment" as the
+  step not taken, "Engrossed by both houses; never enacted" (`STATE.engrossedBoth`), and a bill killed before the
+  session ended says when and how (`endedNote()`). Every ✕ and "skipped" step has a tip saying what stopped it ("Referred to
+  the Senate Social Services Committee; no vote", "Never voted on in the Senate", "Voted down in the House May 21,
+  2026, 204–216", "The House committee recommended against it"); a bill held at the other house's desk reads "Next: the
+  Senate sends it to a committee" ("... takes it up" once on its calendar). **In words, under the road (2026-12-07, the
+  owner):** a skipped committee is the words "Committee skipped" (dashed, grey; no ↷ icon), its tip in plain words ("Taken
+  out of committee without a committee vote", "Put straight on the Senate's calendar, without a committee": Congress's
+  Rule XIV, H.R. 755 of the 119th, secondReport "c"); and every bill short of a law or veto has a sentence right under the
+  road saying where it stands with dates (`standNote()`): "Passed the Senate on Mar 5, 2026, without a committee vote.",
+  "Passed the House on Jan 29, 2026, but the Senate never voted on it. The Senate passed its own copy, SB5879 ↗, on Feb
+  13, 2026, instead.", "Introduced in the Senate on Jan 5, 2026; it never got out of the Senate Judiciary Committee."
+  The Next block's "It passed the House but not the Senate." (planFor()'s `stopped`) isn't said again. The top links'
+  "·" ends the first line when they wrap at phone width. The road's lanes: the lower house always on top and the Senate
+  below, whichever the bill started in (the owner, 2026-12-07, for consistency; `roadOf()`'s houses). The handoff
+  arrow (approved by the owner 2026-12-07): a thin arrow for the handoff from the bill's own house's Floor ✓ to the other house's
+  first step (its Committee, or its Floor when that was skipped), down for a House bill and up for a Senate bill, the lanes
+  22px apart where it's drawn; none for one-house legislatures, bills that never left their house, or pairs whose copies
+  each passed only their own house. Measured with test/panel_check.js (checks 4 and 6) on 18 states;
+  docs/data-traps.md. "twinLaws" (a law
   that is two chapters), "twinVetoes", outcomes()' seventh count (pairs; the odds note says so where no pair both became
   law). Light history: MD and TX paired by title; FL by its Open States actions' substitution lines (states/fl/light.py,
   2026-11-29, checked against 2024-25's converter pairs) and AL by the converter's own field (both files rewritten

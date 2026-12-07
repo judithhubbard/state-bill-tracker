@@ -330,6 +330,20 @@ def rank(stage):
     return {None: -1, 0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 6: 5, 5: 6}[stage]
 
 
+def pair_facts(n, steps):
+    """One copy of a stalled pair, for the panel (states/roadfacts.py's copy_facts(): [number, own house, days it passed
+    its own house, its reset (none here), its report out of the other house's committee, its floor votes there: the
+    other house's failed passages]), from the copy's own steps."""
+    h = "S" if n[0] == "S" else "H"
+    days = sorted({s["date"] for s in steps if s["kind"] == "pass" and s["house"] == h and s["date"]})
+    rep = next(([s["date"], s["text"]] for s in steps if s["kind"] == "report" and s["house"] in HOUSE and s["house"] != h
+                and days and s["date"] > days[-1]), 0)
+    votes = [[s["date"], None, None, "F"] for s in steps if s["kind"] == "fail" and s["house"] in HOUSE and s["house"] != h]
+    ref = next(([s["date"], s["text"]] for s in steps if s["kind"] == "refer" and s["house"] in HOUSE and s["house"] != h
+                and days and s["date"] > days[-1]), 0)
+    return [n, "S" if h == "S" else "A", days, "", rep, votes, ref]
+
+
 def work_out(steps, origin, kind, differs=None):
     """The stage and where it is from one record's steps (all versions, in date order). Returns a dict."""
     passed = {}   # house -> date of its standing passage (any version)
@@ -427,6 +441,8 @@ def work_out(steps, origin, kind, differs=None):
                     differ = further[-1] if further else h2
                     conf = any(re.search(r"\bconference\b|\bconferees?\b", f"{s['text']} {s.get('written') or ''}", re.I) for s in after)
     return {"stage": stage, "passed": set(passed) | ({"S", "H"} if stage >= 3 else set()), "now": now, "place": where,
+            # (Each version's standing passages: passed both houses only where one version did, convert()'s stalledPair.)
+            "vpass": {v: set(p) for v, p in vpass.items()},
             "comm": comm, "overridden": overridden and vetoed, "differ": differ, "conf": conf,
             "chapter": next((c for c in chapters if not c.get("companion")), chapters[0] if chapters else None)}
 
@@ -598,6 +614,14 @@ def load_session(R, session):
         origin = lead_n[0]
         w = work_out(steps, origin, kind, R.differs)
         stage, passed = w["stage"], w["passed"]
+        # Each version's own passages ("S", "A", "SA"): passed both houses only where one version did (the owner,
+        # 2026-12-05). A House bill passed by the House and its Senate companion by the Senate, neither taken up by the
+        # other house, stays at passed one house, the lead's own ("stalledPair"; states/twins.py's stalled()).
+        passes = {n: "SA" if rank(alone[n]["stage"]) >= rank(3) else "".join(x for h, x in (("S", "S"), ("H", "A")) if h in alone[n]["passed"])
+                  for n in order}
+        halt = stage < 3 and "SA" not in passes.values() and {x for p in passes.values() for x in p} == {"S", "A"}
+        if halt:
+            passed = set(alone[lead_n]["passed"])
         other = "S" if origin == "H" else "H"
         # LegiScan's own status (1 introduced, 2 engrossed, 3 enrolled, 4 passed, 5 vetoed, 6 failed) for the check.
         st_max = max(int(b.get("status") or 0) for b in bs)
@@ -653,7 +677,7 @@ def load_session(R, session):
                          "statusDesc": desc,
                          "committee": a["comm"] if a["place"] == "committee" and vs in (0, 2) else None,
                          "actions": [[s["date"], s["text"]] for s in vers_steps[n]],
-                         "link": R.link(b)})
+                         "link": R.link(b), "passes": passes[n]})
         what = R.what(lead)
         if what:
             texts[lead_n] = {"statement": what[0], "label": what[1]}
@@ -674,7 +698,7 @@ def load_session(R, session):
             "passedS": "S" in passed, "passedA": R.lower in passed, "program": None,
             "stage": stage,
             "passedIn": HOUSE[w["differ"] or max(passed, key=lambda h: dates(lambda s: s["kind"] == "pass" and s["house"] == h) or "")] if stage == 2 and passed else None,
-            "differ": w["differ"], "conf": w["conf"],
+            "differ": w["differ"], "conf": w["conf"], **({"stalledPair": [pair_facts(n, vers_steps[n]) for n in order if passes[n]][:2]} if halt else {}),
             "chapter": int(ch["num"]) if ch and stage == 5 and str(ch.get("num", "")).isdigit() else None,
             "veto": None, "memo": "", "vetoMemo": None,
             "simText": f"{title} {summary} {what[0][:600] if what else ''}",

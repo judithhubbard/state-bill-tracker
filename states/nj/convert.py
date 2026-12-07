@@ -535,9 +535,18 @@ def load_session(session):
         steps = [(h, w, d) for p in live for h, w, d in vers[p]["_steps"]]
         stage = max((vers[p]["_stage"] for p in live), key=rank)
         passed = {w[1] for _, w, _ in steps if w in ("PA", "PS")}
+        # Each version's own passages ("S", "A", "SA"): passed both houses only where one version did (the owner,
+        # 2026-12-05). Identical bills whose Senate copy passed the Senate and Assembly copy the Assembly, neither
+        # substituted in the other house, stay at passed one house, the lead's own ("stalledPair"; states/twins.py's
+        # stalled()).
+        passes = {p: "SA" if rank(vers[p]["_stage"]) >= rank(3) else "".join(h for h in "SA" if any(w == f"P{h}" for _, w, _ in vers[p]["_steps"]))
+               for p in live}
+        halt = passed >= {"S", "A"} and "SA" not in passes.values()
+        if halt:
+            passed = set(passes[live[0]])
         passed_in = None
         if stage == 2:
-            last_pass = max((d, w) for _, w, d in steps if w in ("PA", "PS"))
+            last_pass = max((d, w) for _, w, d in steps if w in ("PA", "PS") and w[1] in passed)
             passed_in = HOUSE[last_pass[1][1]]
         # Passed both houses in different versions (2026-11-29, the shared "differ"): a version back on the first house's
         # floor to agree to the other house's changes (status 2RAC / 2RSC); "differ" is the house that changed it.
@@ -651,7 +660,13 @@ def load_session(session):
             ],
             "votes": all_votes,
             "firstComms": first_comms,
-            "vers": [{k: v for k, v in vers[p].items() if not k.startswith("_")} for p in live],
+            "vers": [{**{k: v for k, v in vers[p].items() if not k.startswith("_")}, "passes": passes[p]} for p in live],
+            # (Each copy's own facts for the panel, states/roadfacts.py's copy_facts(): its passages in its own house, its
+            # committee report in the other ("REP" steps), no resets or other-house votes read here.)
+            **({"stalledPair": [[q, q[0], sorted({d for h, w, d in vers[q]["_steps"] if w == f"P{q[0]}" and d}), "",
+                                 next(([d, "REPORTED"] for h, w, d in vers[q]["_steps"] if h != q[0] and w.startswith("REP") and d
+                                       and d > max((d2 for h2, w2, d2 in vers[q]["_steps"] if w2 == f"P{q[0]}" and d2), default="9")), 0), [], 0]
+                                for q in live if passes[q]][:2]} if halt else {}),
         }
         for p in members:
             index[p] = len(recs)

@@ -3144,6 +3144,11 @@ def split_payload(data, current=True, hooks=None):
     lline = {}
     # The issues each bill is on (issue_ids()): its shard's 15th field; their names in the stats part.
     iids = lst.pop("issueIds", None) or {}
+    # Joined records each house passed only its own copy of (data["stalledPairs"]): each copy's facts in the shard's 16th
+    # field; a one-house bill's report out of the other house's committee (data["secondReports"]) in its 17th.
+    stalled = lst.pop("stalledPairs", None) or {}
+    reports = lst.pop("secondReports", None) or {}
+    skips = lst.pop("commSkips", None) or {}
     if "issueNames" in lst:
         names_ = lst.pop("issueNames")
         if iids:
@@ -3237,9 +3242,10 @@ def split_payload(data, current=True, hooks=None):
     num = lambda j: cols[17][j][0][0]
     vline = lambda j: {k: v for k, v in vdiffs[str(j)].items() if k != "d"}
     def tail(j):
-        # [its budget matches, what its amendments changed, the law sections it changes, the issues it's on], without empty
-        # ones at the end.
-        t = [money.get(str(j)), vline(j) if str(j) in vdiffs else None, lline.get(str(j)), iids.get(str(j))]
+        # [its budget matches, what its amendments changed, the law sections it changes, the issues it's on, a stalled
+        # pair's facts, its report out of the other house's committee], without empty ones at the end.
+        t = [money.get(str(j)), vline(j) if str(j) in vdiffs else None, lline.get(str(j)), iids.get(str(j)), stalled.get(str(j)),
+             reports.get(str(j)), skips.get(str(j))]
         while t and t[-1] is None:
             t.pop()
         return t
@@ -3286,6 +3292,57 @@ def split_payload(data, current=True, hooks=None):
         if again != count:
             shards = make(again)
     return lst, parts, shards
+
+
+def commitee_skips(recs):
+    """{index: {house: why}}: states/roadfacts.py's committee_skips() for each record that passed a house. "Never
+    referred" counts only where the session's histories name referrals (most passed bills' own houses show one)."""
+    from states import roadfacts as RF
+    passed = [r for r in recs if r["stage"] >= 2 and r.get("vers")]
+    with_ref = sum(1 for r in passed if any(RF.REFERRED_ANY.search(str(a[1] or "")) for a in r["vers"][0].get("actions") or []))
+    recorded = bool(passed) and with_ref >= 0.8 * len(passed)
+    out = {}
+    for i, r in enumerate(recs):
+        if r["stage"] >= 2:
+            sk = RF.committee_skips(r, recorded)
+            if sk:
+                out[str(i)] = sk
+    return out
+
+
+def second_reports(recs):
+    """{index: [day, line]} for one-number bills one house passed (stage 2) that a committee of the other house reported
+    out since their last passage (states/roadfacts.py's second_report()); ["", "", "n"] for one never referred to a
+    committee there since (held at the desk: Congress's "Held at the desk."), whose lane shows nothing until it is, or
+    ["", "", "c"] for one placed on that house's calendar without a committee (2026-12-06). Not stalled pairs: theirs is in their facts."""
+    from states import roadfacts as RF
+    out = {}
+    for i, r in enumerate(recs):
+        if r["stage"] != 2 or r.get("stalledPair") or bool(r["passedS"]) == bool(r["passedA"]):
+            continue
+        kd = r["keyDates"]
+        died = str(kd[3] or "")[:10] if len(kd) > 3 else ""
+        days = [d[:10] for d in str(kd[1 if r["passedS"] else 2] or "").split(";") if d and d[:10] > died]
+        if not days:
+            continue
+        # (A record with a companion that stopped before the passage, Minnesota's "Replaced by HF 3131" of 2025-26: the
+        # passed bill's own history tells the other house's steps. A companion with steps since (New York's same-as
+        # bills) has its own: left out. 2026-12-06.)
+        if len(r["vers"]) != 1 and any(str(a[0] or "")[:10] > max(days) for v in r["vers"][1:] for a in v.get("actions") or []):
+            continue
+        acts = r["vers"][0]["actions"]
+        rep = RF.second_report(acts, max(days))
+        if rep:
+            out[str(i)] = rep
+        elif RF.second_referral(acts, max(days)):
+            # ("r": referred to a committee there, and no report since: in that committee.)
+            out[str(i)] = RF.second_referral(acts, max(days)) + ["r"]
+        else:
+            # ("c": placed on the other house's calendar without one, Congress's "Placed on Senate Legislative Calendar
+            # under General Orders": on the floor there.)
+            cal = any(re.search(r"\bcalendar\b", t or "", re.I) for _, t in RF.after_passage(acts, max(days)))
+            out[str(i)] = ["", "", "c" if cal else "n"]
+    return out
 
 
 def frame_tabs(page, kind):
@@ -3923,6 +3980,17 @@ def compute(prev=None):
             # Stored column by column (all titles, then all summaries, ...), which compresses
             # about a fifth smaller than bill by bill; the page turns it back into rows.
             "cols": [list(c) for c in zip(*rows)] if rows else [],
+            # Joined records (twins, same-as, companions) whose copies each passed only their own house, never both by one
+            # bill (states/twins.py's stalled(), 2026-12-05): their indexes. Passed one house; the panel says why its
+            # history shows both houses' passages. On the public site, in each one's shard (split_payload()).
+            **({"stalledPairs": sp} if (sp := {str(i): r["stalledPair"] for i, r in enumerate(recs) if isinstance(r.get("stalledPair"), list)}) else {}),
+            # A bill one house passed, reported out of a committee of the other since (states/roadfacts.py's
+            # second_report()): the road's "Committee ✓" there, where its committee now reads as one that only schedules
+            # floor votes (Washington's Rules: HB 2120 of 2025-26). [day, line]; in the shards.
+            **({"secondReports": sr} if (sr := second_reports(recs)) else {}),
+            # Houses that passed a bill with no committee of their own acting (states/roadfacts.py's committee_skips()):
+            # {index: {house: why}}; the road's committee there is skipped, not ✓. In the shards (18th field).
+            **({"commSkips": cs} if (cs := commitee_skips(recs)) else {}),
             "counties": P.COUNTIES,
             # The current governor, for telling whether an earlier veto was theirs.
             "governor": governors.in_office(P)[0],

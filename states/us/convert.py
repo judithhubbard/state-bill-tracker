@@ -1113,7 +1113,11 @@ def record(congress, p, b):
             add(d, h, f"Introduced in the {H}", "intro")
             continue
         if re.match(r"(?:Received in the (?:Senate|House)|Received in the Senate and)", t) and not re.search(r"referred", t, re.I):
-            add(d, h, f"Received in the {H}" + (" and read twice" if "read twice" in t.lower() else ""), "received")
+            # (Its place on the calendar kept in the line: build_data.py's second_reports() reads it, "c", so H.R. 755 of the
+            # 119th, "Received in the Senate. Read twice. Placed on Senate Legislative Calendar under General Orders.",
+            # isn't read as held at the desk, "Next: the Senate sends it to a committee"; 2026-12-07.)
+            add(d, h, f"Received in the {H}" + (" and read twice" if "read twice" in t.lower() else "")
+                + ("; placed on the calendar" if CAL.search(t) else ""), "received")
             if passed.get(OTHER[h]) is not None:
                 where_h = h
             if CAL.search(t):
@@ -1641,6 +1645,16 @@ def pair_identical(recs, texts):
             continue
         g.sort(key=lambda r: (RANK.get(r["stage"], r["stage"]), r["last"]), reverse=True)
         lead, rest = g[0], g[1:]
+        # Each bill's own passages, kept on its versions; passed both houses only where one bill did (the owner,
+        # 2026-12-05): the lead's own flags stay, and a House bill the House passed with a Senate one the Senate passed,
+        # neither taken up by the other chamber, is marked "stalledPair" (states/twins.py's stalled()).
+        from states import twins as TW
+        for r in g:
+            for v, p in zip(r["vers"], TW.passes(r)):
+                v["passes"] = p
+        if TW.stalled(lead, {"vers": [v for r in rest for v in r["vers"]]}):
+            from states import roadfacts as RF
+            lead["stalledPair"] = [RF.copy_facts(lead), RF.copy_facts(next(r for r in rest if any(TW.passes(r))))]
         for r in rest:
             p = r["nums"][0]
             # (Each of its votes says whose it is: vote[9], states/twins.py's of_bill(); the floor's once said it in its
