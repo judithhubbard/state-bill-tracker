@@ -12,8 +12,14 @@ Sources (both robots.txt-free or allowing all; read 2026-12-02):
   241+amd+HB46AG; robots.txt "User-agent: *" with nothing disallowed): the vetoes after the reconvened session, but only
   for sessions the legacy LIS still posts (2023 and 2024; 2025's answers "Posting in progress", and 2026 isn't there).
   Each read once, 2 seconds apart; a page that isn't there is asked again weekly.
-The vetoes of May 2025 and 2026 (6 and 14) have no allowed source: the governor's own site blocks automated readers, and
-the new LIS's documents are found only through its API, whose key is for personal use (states/va/NOTES.md).
+- The governor's news releases (www.governor.virginia.gov; robots.txt bars only /archive, /trash and the like; it
+  answered our User-Agent on 2026-12-07): the releases' list is the JSON feed /newsroom/news-releases/govnewsfeed.php/
+  (headline, datecode, link); a release whose headline says "Veto" prints each letter after "The Governor's official veto
+  statement for House Bill 246 and Senate Bill 335:", up to the next "—". Spanberger's releases of 2026 have them, the May
+  vetoes after the reconvened session too; the previous administration's (2025) are no longer on the site. Each veto
+  release is read once, from 2026 on, as a first source: the DLS publication or the legacy LIS replaces it.
+The vetoes of May 2025 (about 30 records) still have no allowed source: the new LIS's documents are found only through
+its API, whose key is for personal use (states/va/NOTES.md).
 
 Only the reasons are kept: the formal opening paragraph ("Pursuant to Article V, Section 6, of the Constitution of
 Virginia, I veto House Bill 46, which relates to ...") and the closing "Accordingly, I veto this bill." are left out
@@ -30,6 +36,8 @@ from states import window as W
 AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
 DLS = "https://dls.virginia.gov/pubs/vetoes/Vetoes{year}.pdf"
 LIS = "https://legacylis.virginia.gov/cgi-bin/legp604.exe?{yy}1+amd+{bill}AG"
+GOV = "https://www.governor.virginia.gov"
+FEED = GOV + "/newsroom/news-releases/govnewsfeed.php/"
 LEGACY_SESSIONS = (2023, 2024)  # the legacy LIS posts these; later ones are only on the new LIS
 WEEK = 7 * 86400
 
@@ -159,12 +167,67 @@ def read_lis(page):
     return reasons(paras)
 
 
+_STATEMENT = re.compile(r"official veto statement for ((?:(?:House|Senate) Bill \d+(?:,? and |, )?)+)\s*:", re.I)
+
+
+def read_release(page):
+    """{"HB246": reasons} from one of the governor's news releases: each "The Governor's official veto statement for
+    House Bill 246 and Senate Bill 335:" and the paragraphs after it, up to the next "—" (or the next bill's heading)."""
+    import html as H
+    t = page.decode("utf-8", "replace")
+    paras = [re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", p)).replace("\xa0", " ")).strip()
+             for p in re.findall(r"(?is)<p[^>]*>(.*?)</p>", t)]
+    out, i = {}, 0
+    while i < len(paras):
+        m = _STATEMENT.search(paras[i])
+        i += 1
+        if not m:
+            continue
+        body = []
+        while i < len(paras) and not re.fullmatch(r"[—–-]+|#+", paras[i]) \
+                and not re.match(r"The Governor(?:’|')?s? (?:is vetoing|official veto statement)", paras[i]):
+            if paras[i]:
+                body.append(paras[i])
+            i += 1
+        text_ = reasons(body)
+        if len(text_) > 40:
+            for h, n in re.findall(r"(House|Senate) Bill (\d+)", m.group(1)):
+                out.setdefault(f"{h[0]}B{int(n)}", text_)
+    return out
+
+
+def releases(session, days=()):
+    """The governor's news releases of `session`'s year whose headline says vetoes, and any release of a day in `days`
+    or the day before or after (a veto announced under "Governor Spanberger Acts on Legislation, ..."): [(link, day)]."""
+    from datetime import date as D, timedelta
+    near = set()
+    for d in days:
+        try:
+            x = D.fromisoformat(d)
+        except ValueError:
+            continue
+        near |= {(x + timedelta(days=k)).isoformat() for k in (-1, 0, 1)}
+    feed = get(FEED)
+    try:
+        items = json.loads(feed.decode("utf-8", "replace")) if feed else []
+    except ValueError:
+        return []
+    out = []
+    for x in items if isinstance(items, list) else []:
+        head, link, code = x.get("headline") or "", x.get("link") or "", str(x.get("datecode") or "")
+        day = f"{code[:4]}-{code[4:6]}-{code[6:8]}"
+        if code[:4] == str(session) and link.startswith("/newsroom/") and (re.search(r"\bveto", head, re.I) or day in near):
+            out.append((link, day))
+    return out
+
+
 # ---- Which bills were vetoed
 
 def vetoed(session):
-    """The session's vetoed bills, from HISTORY.CSV ("Vetoed by Governor"; 2023's legacy file "G Vetoed by Governor")."""
+    """The session's vetoed bills, from HISTORY.CSV ("Vetoed by Governor"; 2023's legacy file "G Vetoed by Governor"):
+    {"HB46": the day, "2026-05-14", or ""}."""
     f = os.path.join(P.DATA, f"{session}1", "HISTORY.CSV")
-    out = set()
+    out = {}
     try:
         raw = open(f, "rb").read()
     except OSError:
@@ -178,8 +241,9 @@ def vetoed(session):
     for row in csv.reader(text.splitlines()):
         if len(row) > 2 and re.search(r"\bVetoed by Governor\b", row[2], re.I):
             m = re.match(r"([HS]B)0*(\d+)$", row[0].strip())
+            d = re.match(r"(\d{1,2})/(\d{1,2})/(\d{4})", row[1].strip()) if len(row) > 1 else None
             if m:
-                out.add(m.group(1) + m.group(2))
+                out[m.group(1) + m.group(2)] = f"{d.group(3)}-{int(d.group(1)):02d}-{int(d.group(2)):02d}" if d else ""
     return out
 
 
@@ -207,7 +271,7 @@ def one(session, today=None, pages=200):
             print(f"{session}: the DLS publication has {len(got)} veto explanations")
     # The legacy LIS, once a bill: the vetoes the publication doesn't have.
     if session in LEGACY_SESSIONS:
-        for b in sorted(vetoed(session) - set(bills)):
+        for b in sorted(set(vetoed(session)) - set(bills)):
             if now - checked.get(b, 0) < WEEK:
                 continue
             if pages <= 0:
@@ -220,9 +284,25 @@ def one(session, today=None, pages=200):
             if len(text_) > 40:
                 bills[b] = {"text": text_, "source": "lis"}
                 print(f"{session} {b}: the legacy LIS's veto explanation")
+    # The governor's news releases (2026 on): each veto release once, for the bills neither source above has (yet).
+    if session >= 2026 and set(vetoed(session)) - set(bills) and now - checked.get("gov", 0) > WEEK:
+        checked["gov"] = now
+        changed = True
+        v = vetoed(session)
+        for link, day in releases(session, [v[b] for b in set(v) - set(bills) if v[b]]):
+            if link in checked.get("gov_read", []):
+                continue
+            page = get(GOV + link)
+            if not page:
+                continue
+            checked.setdefault("gov_read", []).append(link)
+            for b, t in read_release(page).items():
+                if b not in bills:
+                    bills[b] = {"text": t, "source": "gov", "url": GOV + link}
+                    print(f"{session} {b}: the governor's release of {day}")
     if changed:
         save(session, data)
-    miss = sorted(vetoed(session) - set(bills))
+    miss = sorted(set(vetoed(session)) - set(bills))
     print(f"{session}: {len(bills)} veto explanations; vetoed without one: {len(miss)}" + (f" ({' '.join(miss[:30])})" if miss else ""))
 
 

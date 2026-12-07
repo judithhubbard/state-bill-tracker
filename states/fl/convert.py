@@ -1198,6 +1198,11 @@ def load_session(session):
     fetched = datetime.fromtimestamp(max(times), ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M") if times else ""
     recs, index = twins(session, recs, index, links)
     veto_messages(session, recs)
+    # House bills' letters, copied by hand into states/fl/vetoes_by_hand.json (states/letters.py's by_hand()): the House
+    # Journal is robots-barred and flgov.com and dos.fl.gov answer with a bot challenge (notes/vetoes-by-hand.md).
+    from states import letters as _letters
+    _letters.by_hand(os.path.join(os.path.dirname(os.path.abspath(__file__)), "vetoes_by_hand.json"), session, recs,
+                     P.governor_on)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     _CACHE[k] = (recs, index, fetched, {"SENATE": [], "ASSEMBLY": []})
     return _CACHE[k]

@@ -209,6 +209,13 @@ def main():
                 J.fetch(DATA, f"{start}-{start + 1}", get_doc, out_of_time, same, say=lambda m: print(m, flush=True))
             except Exception as e:  # a journal that fails to save never stops the run
                 print(f"{start}-{start + 1} journals: failed ({type(e).__name__}: {e})", flush=True)
+            # The governor's veto letters as the Public and Local Acts file them (a second copy, and the only one for a
+            # veto no journal prints: states/mi/journals.py's fetch_letters()).
+            try:
+                if not out_of_time():
+                    J.fetch_letters(DATA, f"{start}-{start + 1}", get_doc, out_of_time, say=lambda m: print(m, flush=True))
+            except Exception as e:  # noqa: BLE001
+                print(f"{start}-{start + 1} veto letters: failed ({type(e).__name__}: {e})", flush=True)
     print(f"run: {round((time.time() - START) / 60)} min" + ("; stopped at the time limit" if out_of_time() else "")
           + (f"; request failures {dict(FAILS)}" if FAILS else "; no request failures"), flush=True)
 

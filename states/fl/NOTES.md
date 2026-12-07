@@ -154,3 +154,11 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   to the Senate President and the Speaker instead, asked about their house's budget.
 
 **The law's date (2026-12-06).** A law's day is "Approved by Governor" (or the law-without-signature line, else the override), not the "Chapter No." line a day to a week later (SB 296 of 2026: approved May 22, chapter May 26); since 2026-12-06. Nearly every law changed: 257 of 2024, 246 of 2025, 222 of 2026 (docs/data-traps.md).
+
+- **House bills' veto letters, checked again (2026-12-07): still no allowed source.** flsenate.gov's House bill page
+  (/Session/Bill/2025/11) shows only "Veto Message received (2026 Regular Session)" and "Veto Message transmitted to
+  Secretary of State" (2026-06-18), no letter; its Journals pages list Senate journals only. The Department of State:
+  dos.fl.gov and floridamemory.com (the State Archives) answer programs with a Cloudflare challenge; laws.flrules.org
+  (allowed, crawl delay 10) has the chapter laws only. flhouse.gov's journals are behind loaddoc.aspx (barred). The 27
+  House bills of 2023-26 are listed for copying by hand in notes/vetoes-by-hand.md; convert.py applies
+  states/fl/vetoes_by_hand.json after the Senate Journal's letters.

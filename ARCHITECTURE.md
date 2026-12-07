@@ -234,9 +234,17 @@ opened (`later()`, `STALE`, `showView()`).
   floor vote's tally on its line, other votes on their own, committee reports' signatures (`reportLine()`); only what happened: the governor's due date is in the Next block's head), "Who sponsors it"
   (`sponsorsBlock()`, `panelTags()`), `chapterAmendment()`, `signingMemo()`, `vetoMemo()`, `twinLine()`, `lineage()`,
   `similarBlock()`, `verBlock()` (each version's "Every action"), then the official links (`STATE.textLinks()`) and "Copy
-  link to this bill". `vetoMemo()` shows a record's `vetoMemo` (build_data.py's `veto_note()`); a message read from a
-  scanned letter by OCR (states/letters.py's `scanned()`/`ocr_letter()`: WY, MT, OR, SC, NC, AZ, KY, TX, a few WI) carries
-  the letter's address and ends with "Read from a scanned letter; a word may be off. Original letter ↗". A watchlist card opened below its row (`watchCard(x, true)`) is the same panel: its own "What you
+  link to this bill". The bill's own veto message (build_data.py's `veto_note()`) is right under its road, in every view
+  that draws the road (`nextSteps()`, so watchlist cards too): `vetoTop()` (2026-12-07, the owner), "Why the governor
+  vetoed it", then the letter as a quotation, "From Gov. Whitmer: “...”" (`.vb-quote`), its first lines and "Read more"
+  (whatBox()'s clamp), after `vetoDay()`'s "Vetoed on Jun 17, 2026." (where `standNote()` dates a moving bill's steps); "It became law over the veto." on a law passed over
+  it; a line-item veto's on the law. `vetoMemo()`, lower down, shows only an earlier version's message. A message read
+  from a scanned letter by OCR (states/letters.py's `scanned()`/`ocr_letter()`: WY, MT, OR, SC, NC, AZ, KY, TX, a few WI)
+  ends with "Read from a scanned letter; a word may be off. Original letter ↗". `pocketNote()`
+  (2026-12-07, in the same place): a vetoed bill with no message of its own whose history says "pocket veto" gets the profile's
+  `STATE.pocketVeto` line ("Pocket veto: the governor didn't sign it ..., so no message was issued.", "Pocket veto" a TERM
+  with the `unsigned` dies line's tip); set for AL, NM, NJ, ME, MI, OK. Letters copied by hand: `vetoes_by_hand.json`
+  (notes/vetoes-by-hand.md). A watchlist card opened below its row (`watchCard(x, true)`) is the same panel: its own "What you
   can do" (`.wcan`), then `fillDetail()` of a `details.morebill.inplace`. `historyTags()`.
 - **Where you live** (`#whereBox`): `renderMyReps()`, `myReps()`, `setCounty()`, `setTown()`, `setRegion()` (Congress),
   `renderTownReps()`, `renderTownRepsByHouse()`, `lookUpReps()` (Census geocoder's 2026 districts, `STATE.addressLookup`, public

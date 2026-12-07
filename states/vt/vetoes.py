@@ -16,6 +16,13 @@ fetch() reads each calendar a vetoed bill names, once, one request every 30 seco
 pages' text in data/vt/vetoes/<biennium>/<hc250613>.txt (a calendar that isn't posted yet, a 404, is asked again a week
 later). messages(biennium) reads them: {"H91": {"text", "day", "url"}}: the reasons only.
 
+Until a calendar prints it, the governor's own copy (governor.vermont.gov; robots.txt "User-agent: *" allows all but
+Drupal's paths, checked 2026-12-07): the press release of the veto's day, /press-release/action-taken-governor-phil-
+scott-legislation-june-17-2026 (the day from the API's "Vetoed by Governor on [June 17, 2026]"), and the year's list,
+/governor-scotts-blog/action-taken-governor-scott-bills-during-2026legislative-session (2025's has a hyphen before
+"legislative"), link "/sites/scott/files/documents/H.710 Veto Letter.pdf". The letter's text is kept as
+data/vt/vetoes/<biennium>/gov-H710.txt; a calendar's copy, once there, comes first.
+
 Usage: python3 states/vt/vetoes.py [--minutes 4] [biennium ...]
 """
 import glob, json, os, re, subprocess, sys, tempfile, time, urllib.error, urllib.request
@@ -81,8 +88,8 @@ def _save_state(biennium, st):
 _LAST = [0.0]
 
 
-def _get(url):
-    wait = _LAST[0] + GAP - time.time()
+def _get(url, gap=GAP):
+    wait = _LAST[0] + gap - time.time()
     if wait > 0:
         time.sleep(wait)
     _LAST[0] = time.time()
@@ -141,11 +148,125 @@ def fetch(bienniums, minutes=4, today=None):
                     if body == 404:
                         st[name] = today.isoformat()
                         _save_state(bien, st)
+            got += _governor(bien, today, stop)
     except TimeoutError:
         pass
     except RuntimeError as e:
         print(f"veto letters: {e}; stopping for this run", flush=True)
     print(f"veto letters: {got} calendars read", flush=True)
+
+
+GOV = "https://governor.vermont.gov"
+_MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november",
+           "december"]
+
+
+def veto_days(biennium):
+    """{"H710": "2026-06-17"}: the day each bill was vetoed, from the API's "Vetoed by Governor on [June 17, 2026]"."""
+    out = {}
+    for f in glob.glob(os.path.join(API, str(biennium), "bills", "*.json")):
+        try:
+            hist = (json.load(open(f, encoding="utf-8")).get("bill") or {}).get("StatusHistory") or []
+        except (OSError, ValueError):
+            continue
+        for h in hist:
+            m = re.search(r"(?:Vetoed by Governor|Governor vetoed bill)(?: on)? \[?([A-Z][a-z]+ \d{1,2}, \d{4})", h.get("FullStatus") or "")
+            if m:
+                try:
+                    out[os.path.basename(f)[:-5].replace(".", "")] = datetime.strptime(m.group(1), "%B %d, %Y").date().isoformat()
+                except ValueError:
+                    pass
+                break
+    return out
+
+
+def _letter_links(page):
+    """{"H710": url} for the veto letters a governor's page links ("/sites/scott/files/documents/H.710 Veto Letter.pdf",
+    sometimes inside an Outlook safelink)."""
+    import html as H
+    from urllib.parse import quote, unquote
+    out = {}
+    for h in re.findall(r'href="([^"]+)"', page.decode("utf-8", "replace")):
+        h = H.unescape(h)
+        m = re.search(r"[?&]url=([^&]+)", h)
+        if m and "safelinks" in h:
+            h = unquote(m.group(1))
+        h = unquote(h)
+        m = re.search(r"/sites/scott/files/documents/([^/]*?\b([HS])\.?\s?(\d+)[^/]*\.pdf)$", h, re.I)
+        if m and re.search(r"veto", m.group(1), re.I):
+            out.setdefault(f"{m.group(2).upper()}{int(m.group(3))}",
+                           GOV + "/sites/scott/files/documents/" + quote(m.group(1)))
+    return out
+
+
+def _governor(bien, today, stop):
+    """The governor's copies of the letters no calendar has printed yet: data/vt/vetoes/<biennium>/gov-H710.txt."""
+    have = messages(bien)
+    days = veto_days(bien)
+    todo = {b: d for b, d in days.items() if b not in have and b in vetoed(bien)
+            and not os.path.exists(_path(bien, f"gov-{b}"))}
+    if not todo:
+        return 0
+    st = _state(bien)
+    got, links, pages = 0, {}, []
+    for b, d in sorted(todo.items()):
+        if st.get(f"gov-{b}", "") > (today - timedelta(days=7)).isoformat():
+            continue
+        y, mo, dd = d.split("-")
+        pages.append(f"{GOV}/press-release/action-taken-governor-phil-scott-legislation-{_MONTHS[int(mo) - 1]}-{int(dd)}-{y}")
+        pages += [f"{GOV}/governor-scotts-blog/action-taken-governor-scott-bills-during-{y}{sep}legislative-session"
+                  for sep in ("-", "")]
+    for url in dict.fromkeys(pages):
+        if time.time() > stop:
+            raise TimeoutError
+        body = _get(url, gap=3)
+        if isinstance(body, bytes):
+            for b, u in _letter_links(body).items():
+                links.setdefault(b, u)
+    for b in sorted(todo):
+        if st.get(f"gov-{b}", "") > (today - timedelta(days=7)).isoformat():
+            continue
+        if b not in links:
+            st[f"gov-{b}"] = today.isoformat()
+            continue
+        if time.time() > stop:
+            raise TimeoutError
+        pdf = _get(links[b], gap=3)
+        txt = _text(pdf) if isinstance(pdf, bytes) and pdf[:5] == b"%PDF-" else ""
+        if txt and _gov_letter(txt):
+            os.makedirs(os.path.join(FOLDER, str(bien)), exist_ok=True)
+            with open(_path(bien, f"gov-{b}") + ".tmp", "w", encoding="utf-8") as f:
+                f.write(links[b] + "\n" + txt)
+            os.replace(_path(bien, f"gov-{b}") + ".tmp", _path(bien, f"gov-{b}"))
+            got += 1
+        else:
+            st[f"gov-{b}"] = today.isoformat()
+    _save_state(bien, st)
+    return got
+
+
+def _gov_letter(txt):
+    """(day, [paragraphs]) from the governor's PDF of a letter, or None: "Dear Ms. Wrask:" to "Sincerely,", less the
+    letterhead's foot ("109 STATE STREET ♦ ...") and the second page's head ("The Honorable ..." / the date / "Page Two")."""
+    flat = [ln.strip() for ln in txt.replace("\f", "\n").split("\n")]
+    flat = [t for t in flat if "♦" not in t and not re.fullmatch(r"Page (?:Two|Three|Four|\d+)|-\s*\d+\s*-", t)]
+    s = next((j for j, t in enumerate(flat) if re.match(r"Dear .{2,60}:$", t)), None)
+    if s is None:
+        return None
+    e = next((j for j in range(s, len(flat)) if re.match(r"Sincerely,?$", flat[j])), None)
+    if e is None:
+        return None
+    day = ""
+    for t in flat[:s]:
+        mm = re.fullmatch(r"([A-Z][a-z]+ \d{1,2}, \d{4})", t)
+        if mm:
+            day = datetime.strptime(mm.group(1), "%B %d, %Y").date().isoformat()
+            break
+    body = flat[s + 1:e]
+    # The second page's head: "The Honorable John Bloomer" and the letter's date, just before "Page Two" (dropped above).
+    body = [t for i, t in enumerate(body) if not (re.match(r"The Honorable ", t) or (day and t == datetime.fromisoformat(day).strftime("%B %-d, %Y")))]
+    paras = [re.sub(r"(\w)- (\w)", r"\1-\2", p) for p in L.wrapped(body)]
+    return (day, paras) if paras else None
 
 
 _BILL = re.compile(r"vetoed and returned unsigned\s+(?:(?:House|Senate) Bill No\.\s*)?([HS])\.\s*(\d+)", re.I)
@@ -224,14 +345,28 @@ def reasons(paras):
 def messages(biennium):
     out = {}
     folder = os.path.join(FOLDER, str(biennium))
-    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
-        if not name.endswith(".txt"):
+    names = sorted(os.listdir(folder)) if os.path.isdir(folder) else []
+    for name in names:
+        if not name.endswith(".txt") or name.startswith("gov-"):
             continue
         for bill, (day, paras) in _from_file(biennium, name[:-4]).items():
             text = L.cut(reasons(paras))
             if text and bill not in out:
                 out[bill] = {"text": text, "day": day,
                              "url": f"{SITE}/Documents/{biennium}/Docs/CALENDAR/{name[:-4]}.pdf"}
+    # The governor's own copies, for the letters no calendar has printed yet.
+    for name in names:
+        bill = name[4:-4]
+        if not (name.startswith("gov-") and name.endswith(".txt")) or bill in out:
+            continue
+        try:
+            url, txt = open(os.path.join(folder, name), encoding="utf-8").read().split("\n", 1)
+        except (OSError, ValueError):
+            continue
+        got = _gov_letter(txt)
+        text = L.cut(reasons(got[1])) if got else ""
+        if text:
+            out[bill] = {"text": text, "day": got[0], "url": url}
     return out
 
 

@@ -502,7 +502,9 @@ def load_session(session):
             "votes": votes, "firstComms": [(refs[0][0], refs[0][1], left)] if refs else [],
             "vers": [{"p": p, "sponsor": sponsor, "district": 0, "cosponsors": cos, "primes": 1, "cosp": len(cos),
                       "statusDesc": desc, "committee": committee if place == "committee" and stage in (0, 2) else None,
-                      "actions": [[s[0], s[2]] for s in steps],
+                      # (A pocket veto says so, as Alabama's does: the bill panel then says why there's no letter.)
+                      "actions": [[s[0], "VETOED (a pocket veto: not signed after the Legislature adjourned for good)"
+                                   if s[2] == "VETOED" and re.match(r"pocket veto", s[3], re.I) else s[2]] for s in steps],
                       "link": f"https://www.legislature.mi.gov/Bills/Bill?ObjectName={r.findtext('objectname')}"}],
         }
         index[p] = len(recs)

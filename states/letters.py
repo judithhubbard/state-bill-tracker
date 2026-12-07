@@ -369,6 +369,13 @@ def ocr_letter(raw, governor="", start=None, end=None):
 # "\n", "day": the letter's day, "url": the official copy, "source": where and when it was copied, "kind": "line-item"
 # for items of a law vetoed (else a whole veto)}}}.
 
+def by_hand_one(path, session, rec, governor_on):
+    """The hand-copied letter for one vetoed record (a LegiScan state's Rules.veto_memo(): RI, TN), or None."""
+    rec = dict(rec, vetoMemo=None)
+    by_hand(path, session, [rec], governor_on)
+    return rec["vetoMemo"]
+
+
 def by_hand(path, session, recs, governor_on):
     """Puts each hand-copied letter of `session` on its record: a whole veto's on a vetoed bill (a veto that stands, or a
     law passed over it), a line-item veto's on the law (kind "line-item")."""

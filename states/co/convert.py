@@ -359,6 +359,11 @@ def load_session(session):
         index[p] = len(recs)
         recs.append(rec)
     veto_messages(session, recs)
+    # A letter no journal prints (SB25-005, vetoed after the 2025 session), copied by hand into
+    # states/co/vetoes_by_hand.json (states/letters.py's by_hand(); notes/vetoes-by-hand.md).
+    from states import letters as _letters
+    _letters.by_hand(os.path.join(os.path.dirname(os.path.abspath(__file__)), "vetoes_by_hand.json"), session, recs,
+                     P.governor_on)
     json.dump(texts, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}

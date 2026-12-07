@@ -14,6 +14,9 @@ const STATE = {
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "relay",
   unsigned: [{ law: "During the session, not signed in 6 days: becomes law", tip: "Not counting Sundays." }, { dies: "Not signed 10 days after the session ends: dies (pocket veto)", term: "pocket veto", tip: "A bill delivered in the session's last days or after it has to be signed within 10 days after the session ends, or it dies, with no veto to override." }],
+  // A pocket veto's bill panel says why there's no veto message (tracker.html's pocketNote(); only where the
+  // bill's history says "pocket veto"; "Pocket veto" is explained by the unsigned line's tip above).
+  pocketVeto: "Pocket veto: the governor didn't sign it within 10 days after the session ended, so no message was issued.",
   override: { t: "A majority can override", tip: "A majority of each house's members (18 senators, 53 representatives)." },
   titles: { S: "Sen.", H: "Rep." },
   memberWords: { S: "state senator", H: "state representative" },
