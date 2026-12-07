@@ -23,6 +23,7 @@ from states.undated import settle
 
 HOUSE = {"S": "Senate", "H": "House"}
 CURRENT = datetime.now(ZoneInfo(P.TIMEZONE)).year
+TODAY = datetime.now(ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d")
 
 
 def folder(session):
@@ -254,11 +255,17 @@ def load_session(session):
                 t = line
             # A public hearing's line is dated the day it was posted; its own day is the next column, "0218" (2026-12-06:
             # SB 192 of 2026's "PUBLIC HEARING" of Feb 13 is the hearing of Feb 18; 881 of 2026's 980 are a later day,
-            # 51 an earlier one). Hearings are news (the owner), so the line names the day: "Public hearing Feb 18".
+            # 51 an earlier one). Hearings are news (the owner), shown with one day, the hearing's (the owner,
+            # 2026-12-07): a hearing held is dated its own day, "Public hearing · Mar 5, 2026"; one still to come keeps
+            # the day it was posted and names its day, "Public hearing set for Mar 5".
             m = re.fullmatch(r"(\d\d)(\d\d)", (r.get("qual1") or "").strip())
             if line.strip().upper() == "PUBLIC HEARING" and m:
                 try:
-                    t = f"Public hearing {datetime(int(day[:4] or session), int(m.group(1)), int(m.group(2))):%b} {int(m.group(2))}"
+                    held = datetime(int(day[:4] or session), int(m.group(1)), int(m.group(2)))
+                    if f"{held:%Y-%m-%d}" <= TODAY:
+                        day, t = f"{held:%Y-%m-%d}", "Public hearing"
+                    else:
+                        t = f"Public hearing set for {held:%b} {held.day}"
                 except ValueError:
                     pass
             if h in HOUSE:
@@ -266,6 +273,7 @@ def load_session(session):
             if t.startswith("PASSED"):
                 house = "S" if h == "H" else "H"  # it goes to the other house next
             steps.append((day, h, t, line))
+        steps.sort(key=lambda s: s[0])   # (a hearing dated its own day, above, can come after later lines; same-day order kept)
         texts = [t for _, _, t, _ in steps]
         # A passage the house then reconsidered (HB 5125 of 2026: "SEN. ADOPTED HO. AMEND. SCH. A", "SENATE PASSED", then
         # "SENATE RECONSIDERED" and "MATTER PASS RETAINED", never passed again) is undone until it passes again.

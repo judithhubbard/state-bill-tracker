@@ -2747,7 +2747,7 @@ function latestStep(b) {
 // Transportation. Reported by Senator Cruz with an amendment ...") keeps its first sentence, cut short; the full text
 // is under "Every action".
 // (A bill's own row: the line saying its contents went into another bill reads "Now part of HB148", as its news.)
-// (A step of the record's other bill is named as that bill's, "SB 158 (Senate): ...": billfacts.js's withCopy(), which
+// (A step of the record's other bill is named as that bill's, "SB 158: ...": billfacts.js's withCopy(), which
 // also cuts it to a row's line, as newsWhat() does.)
 const rowStep = (b, t, d, all) => (BF.foldLine(b, d, t) ? BF.newsWhat(t, d, b)
   : BF.withCopy(b, d, t, plainAction(t, d, all, true).replace(/; back to .*$/, "").replace(/ \((?:calendar|chapter|memo) \d+\)$/, "")));

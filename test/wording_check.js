@@ -318,8 +318,13 @@ for (const b of bills) {
   try { [d, t] = BF.realStep(b); } catch (e) { continue; }
   const c = t ? BF.copyOf(b, d, t) : "";
   if (!c) continue;
-  try { row = BF.withCopy(b, d, t, BF.plainAction(t, d, b.vers.flatMap((v) => v.actions), true)); } catch (e) {}
-  if (!row.startsWith(BillFacts.numText(S.code, c))) unnamed.push(`${b.n[0]} ("${row.slice(0, 50)}", ${c}'s)`);
+  let words = "";
+  try { words = BF.plainAction(t, d, b.vers.flatMap((v) => v.actions), true); row = BF.withCopy(b, d, t, words); } catch (e) {}
+  // (The governor's and the law's steps are the record's and take no number, 2026-12-07; a house after the number only
+  // where the number doesn't name it: "SB 158: ...", Maine's "LD 123 (Senate): ...".)
+  if (BF.lawStep(t, words)) { if (row.startsWith(BillFacts.numText(S.code, c))) unnamed.push(`${b.n[0]} ("${row.slice(0, 50)}": a law step named as ${c}'s)`); continue; }
+  if (/^[A-Z]+ ?\d+[A-Z]? \((?:Senate|House|Assembly)\):/.test(row) && /^[A-Z]/.test(c) && BillFacts.numText(S.code, c)[0] === c[0]) unnamed.push(`${b.n[0]} ("${row.slice(0, 50)}": the house after a number that names it)`);
+  else if (!row.startsWith(BillFacts.numText(S.code, c))) unnamed.push(`${b.n[0]} ("${row.slice(0, 50)}", ${c}'s)`);
 }
 say(unnamed, bills.length, 0, "rows or status lines naming another bill's step of the record as the lead's (billfacts.js's withCopy())");
 say(longNews, bills.length, 0, "rows whose latest news is longer than a row's line");

@@ -627,12 +627,19 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   shows the first number; its latest step can be another's. MD HB 394's row read "Hearing (Education, Energy, and the
   Environment)", its cross-file SB 158's Senate hearing of Feb 18 (HB 0394's own, HearingDateTimePrimaryHouseOfOrigin,
   was Feb 12 in Government, Labor, and Elections), as if HB 394 had had it. billfacts.js's `copyOf()` finds whose step it
-  is and `withCopy()` names it, "SB 158 (Senate): Hearing in the Education, Energy, and the Environment Committee", in
+  is and `withCopy()` names it, "SB 158: Hearing in the Education, Energy, and the Environment Committee", in
   the rows, the Watchlist and the status lines (newsWhat()); History's "Every action" already lists each bill's actions
   under its number. 18,908 rows in the published 2023-26 data (NJ 4,657, NY 4,491, MN 3,373, US 1,898, TN 1,349, RI 857,
   TX 562, MD 384 ...). test/wording_check.js FAILs on a row whose step is another bill's and doesn't name it.
-  (Found with it: Connecticut's "PUBLIC HEARING" line is dated the day it was posted, its hearing day in the next column,
-  "0218": convert.py words it "Public hearing Feb 18".)
+  The owner's rules (2026-12-07): the house follows the number only where the number doesn't name it (Maine's "LD");
+  the governor's and the law's steps (signed, vetoed, became law, chaptered) take no number, being the record's
+  (`lawStep()`; wording_check FAILs on either); of one day's steps, a house's passage, then a committee's report or vote,
+  then a hearing, then a referral, and of two alike the bill's own over its twin's (weightOf(), realStep(),
+  latestNews()). (Found with it: Connecticut's "PUBLIC HEARING" line is dated the day it was posted, its hearing day in
+  the next column, "0218": convert.py dates a hearing held on its own day, "Public hearing", and words one still to come
+  "Public hearing set for Feb 18", on the day it was posted. Nebraska's "Public hearing set for ...", Rhode Island's
+  "Scheduled for hearing and/or consideration (03/04/2025)" and DC's "Notice of Public Hearing Published" are notices
+  of the same kind, dated the day posted, with the hearing's day in their words.)
 - **Roll calls read from a journal's printed page (South Carolina, 2026-12-06).** Once robots.txt barred /votehistory,
   South Carolina's roll calls come from the House and Senate Journals (states/sc/journals.py). Traps there: (a) the day
   list: the bills' histories don't link every day (the House's 2026-03-10, the budget's 62 roll calls, had no link), so
