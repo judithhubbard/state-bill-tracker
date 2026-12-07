@@ -183,3 +183,4 @@ Committee Assistant as a PDF at least 24 hours ahead and "will be posted to the 
   H710.txt (its address on the first line); "Dear ...:" to "Sincerely," less the letterhead's foot and page two's head. A
   calendar's copy, once there, comes first. Read locally 2026-12-07: H.710, H.817, S.190, S.230, the four vetoed after the
   2026 adjournment: 2025-26 now 13 of 13. A bill found on neither page is asked again a week later.
+- **Decision (the owner, 2026-12-07):** use the governor's site, governor.vermont.gov, for veto letters as wired above.

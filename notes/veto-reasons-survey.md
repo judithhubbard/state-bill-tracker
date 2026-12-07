@@ -138,3 +138,4 @@ robots.txt was read with the User-Agent "statebilltracker.org (a free, nonpartis
   word with the profile's tip on unsigned bills). Michigan's HB 5190 now says "VETOED (a pocket veto: ...)".
 - **By hand:** notes/vetoes-by-hand.md lists the rest, 88 records (TN 2, RI 11, DE 5, FL 27, VA 42, CO 1), with the page
   to read each in a browser and the file to paste it into (`vetoes_by_hand.json`, now read by FL, RI, TN, VA and CO too).
+- **Vermont's source, decided (the owner, 2026-12-07):** the governor's site, governor.vermont.gov, as wired.
