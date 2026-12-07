@@ -204,6 +204,25 @@ const BillFacts = (() => {
       [/^Committee report sent to Calendars\.?$/i, "Sent to the Calendars Committee"],
       [/^Subcommittee on (.+?) Discharged\.?$/i, "Taken out of the $1 Subcommittee"],
       [/^Referred to the Committee on ([^,]+?),? and in addition to .*$/i, "Sent to the $1 Committee (and others)"],
+      // Hearings that took place (HEARD, 2026-12-07), shown as a bill's latest step and in History: Congress's Senate lines
+      // ("Committee on Energy and Natural Resources Subcommittee on National Parks. Hearings held. Hearings printed: ...")
+      // and California's results of a hearing ("In committee: Set, first hearing. Referred to Appropriations suspense file.").
+      [/^(?:Committee on ([^.]+?)(?: Subcommittee on ([^.]+))?|Subcommittee on ([^.]+))\. Hearings held\b.*$/i,
+        (m, c, sub, sub2) => (sub || sub2 ? `Hearing in the Subcommittee on ${sub || sub2}` : `Hearing in the Committee on ${c}`)],
+      [/^In committee: Set, \w+ hearing\. Referred to (?:the )?(.*?)suspense file\.?$/i, "Heard in committee; sent to the $1suspense file"],
+      [/^In committee: Set, \w+ hearing\. Failed passage\. Reconsideration granted\.?$/i, "Failed in committee; reconsideration granted"],
+      [/^In committee: Set, \w+ hearing\. Failed passage\.?$/i, "Failed in committee"],
+      [/^In committee: Set, \w+ hearing\. Held under submission\.?$/i, "Heard and held in committee"],
+      [/^In committee: Set, \w+ hearing\. Held without recommendation\.?$/i, "Heard and held in committee without a recommendation"],
+      [/^In committee: Set, \w+ hearing\. (?:Testimony taken\. )?Further hearing to be set\.?$/i, "Heard in committee; another hearing to be set"],
+      [/^In committee: Set, \w+ hearing\. Testimony taken\.?$/i, "Heard in committee"],
+      // (Maryland's "Hearing (Judicial Proceedings)", Rhode Island's "Committee heard", Oregon's "Public Hearing held.",
+      // Maine's and Oregon's work sessions with Maine's result: TABLED, ONTP ought not to pass, OTP-AM ought to pass as amended.)
+      [/^Hearing \(([^)]+)\)$/, "Hearing in the $1 Committee"],
+      [/^Committee heard$/i, "Heard in committee"],
+      [/^Public Hearing held\.$/i, "Public hearing held"],
+      [/^Work Session Held(?:: *(TABLED?|TAB|ONTP|OTP-AM|OTP))?\.?$/i, (m, r) => `Committee work session${!r ? ""
+        : /^TAB/i.test(r) ? "; tabled" : /^ONTP$/i.test(r) ? "; voted ought not to pass" : /^OTP-AM$/i.test(r) ? "; voted ought to pass as amended" : "; voted ought to pass"}`],
     ];
     function plainAction(t, d, acts, short) {
       const own = d && S.actionWords?.(t, d, acts || [], short);
@@ -307,11 +326,12 @@ const BillFacts = (() => {
     // lines (as for "New"), not a change of sponsors, not an amendment's paperwork or a new print. Of a day's actions, the
     // most important (WEIGHT). When every action is paperwork, the latest one not about sponsors or printing, as before.
     // The build sorts by its day (the list part's "news"); the row's grey line names it.
+    // (A committee hearing that took place is a step even where the state's routine leaves it out of "New": heard().)
     function realStep(b, routine = S.routine || ROUTINE) {
       const all = acts(b);
       let day = "", top = null;
       for (const [d, t] of all) {
-        if (!d || d < day || routine.test(t) || AUTHORS.test(t) || paper(t)) continue;
+        if (!d || d < day || (routine.test(t) && !heard(t, d)) || AUTHORS.test(t) || paper(t)) continue;
         let w = "";
         try { w = plainAction(t, d, all, true); } catch (e) {}
         if (paper(w) || AUTHORS.test(w)) continue;
@@ -325,8 +345,15 @@ const BillFacts = (() => {
       }
       return [b.last || "", null, all];
     }
+    // A line saying a committee heard the bill, on or before today (HEARD, or the state's own S.heard), and the bill's
+    // such lines, [[day, line], ...] by day: History's hearing lines (tracker.html's historyBlock()).
+    function heard(t, d) { return (S.heard || HEARD).test(t || "") && !!d && d <= today(); }
+    function heardLines(b) {
+      const seen = new Set();
+      return acts(b).filter(([d, t]) => heard(t, d) && !seen.has(`${d}|${t}`) && seen.add(`${d}|${t}`)).sort((x, y) => x[0].localeCompare(y[0]));
+    }
     return { factsOf, isAmendment, toVoters, secondPassage, lapsedOf, ballotLine, votersDone, resultWords, continuedTo, endedOf, billsDied, gateBack, commPlain,
-      plainAction, newsWhat, latestNews, realStep, rewriteStep, newsWeight, foldOf, foldLine };
+      plainAction, newsWhat, latestNews, realStep, rewriteStep, newsWeight, foldOf, foldLine, heard, heardLines };
   }
   // Which news matters most, so a "New: ..." names the step that matters.
   const WEIGHT = [/^SIGNED|^ENACTED CHAP/, /^VETOED/, /^DELIVERED TO GOVERNOR/, /^(RE)?PASSED/, /^SUBSTITUTED/, /ENACTING CLAUSE STRICKEN/, /^DIED/,
@@ -390,6 +417,18 @@ const BillFacts = (() => {
   // or in plain ones: not a step in a bill's progress (realStep()).
   const AUTHORS = /^(?:co-?)?authored by|^(?:co-?)?sponsored by|(?:co-?author|co-?sponsor|sponsor)s?\b.{0,40}\b(?:added|removed|withdrawn)|added as (?:a )?(?:co-?)?(?:author|sponsor)|^remove(?:d)? as (?:co-?|principal )?author|principal (?:house|senate) author/i;
   const PAPER = /^(?:amend(?:ed)?\b(?! (?:and )?(?:passed|adopted by|enacted|signed))|amend \(t\)|new version printed|print(?:ed)? number|(?:house|senate|floor|committee)? ?amendments? (?:no\.? ?)?[\w-]*\s*(?:filed|offered|printed|introduced|tabled|withdrawn|placed on|adopted)\b|fiscal (?:note|impact|statement)|sponsor(?:'s)? (?:statement|substitute|memo)\b)/i;
+  // A committee hearing that took place, as the record says it (not one scheduled, set, moved or cancelled): a step in the
+  // bill's progress, its latest step when nothing came after (realStep()) and a line in History, though most states count
+  // it as routine for "New" (2026-12-07: Alaska's SB 124 of 2025, "Heard and held in the Labor and Commerce Committee" on
+  // Mar 27, 2026, read "Referred to the Labor and Commerce Committee · Mar 10, 2025" with History "1 step, last Mar 10,
+  // 2025"). A state whose hearing lines say something else sets S.heard.
+  // Alaska's "Heard and held in the ... Committee", Connecticut's "Public hearing" (dated the hearing's day), Missouri's
+  // "Public hearing held by the General Laws Committee", Oregon's "Public Hearing held.", Maryland's "Hearing (Judiciary)"
+  // (the converter's line, dated the hearing's day), Rhode Island's "Committee heard", Maine's and Oregon's "Work Session
+  // Held" (a committee meeting on the bill), Congress's
+  // "Committee on Veterans' Affairs. Hearings held.", California's "In committee: Set, first hearing. Referred to
+  // Appropriations suspense file." (what the hearing did; not "Hearing canceled").
+  const HEARD = /^(?:Heard and held\b|Committee heard\b|Public hearing$|Public hearing held\b|Hearing \([^)]+\)$|Work session held\b|(?:Sub)?committee on [^.]+\. Hearings held\b|In committee: Set, \w+ hearing\. (?!Hearing canceled))/i;
   // (A line that also reports, passes or decides is a step: "Amended, do pass as amended".)
   const paper = (t) => PAPER.test(t || "") && !/\b(?:pass(?:ed)?|do pass|report(?:ed|s)?|recommend(?:ed|s)?|approved|signed|enacted|vetoed)\b/i.test(t);
   const newsDay = (actions, routine = ROUTINE) => (actions || []).reduce((m, [d, t]) => (d > m && !routine.test(t) ? d : m), "");

@@ -341,4 +341,27 @@ say(future, bills.length, 0, "records with a step or vote dated after today (His
     if (m) fails.push(`${s}: ${name} says "${m[0].slice(0, 60)}", money-step wording the owner replaced on 2026-12-05 (plain verbs: "fund it", "include it in the budget"; rates as "Since 2023, 30% of bills like it became law")`);
   }
 }
+// 11. The latest step a bill's row and status name is never older than a committee action in its own record (2026-12-07,
+// the owner: Alaska's SB 124 of 2025 read "Referred to the Labor and Commerce Committee · Mar 10, 2025", and History "1
+// step, last Mar 10, 2025", over "Heard and held in the Labor and Commerce Committee" on Mar 27, 2026: the profile's routine
+// skipped the hearing). (a) A hearing that took place (billfacts.js's heard()) after the step shown: FAIL. (b) Other lines
+// naming a committee, after the step shown (the routine skipped them): LOOK, by wording, so a hearing worded in a way
+// heard() doesn't know is seen. (c) History must show the hearings (historyBlock() reads heardLines()).
+{
+  const COMMITTEE_LINE = /\bcomm(?:ittee|\.)|\bcomte\b|\bsubcommittee\b/i;
+  const behind = [], skipped = {};
+  for (const b of bills) {
+    let day = "";
+    try { day = BF.realStep(b)[0] || ""; } catch (e) { continue; }
+    const later = b.vers.flatMap((v) => v.actions).filter(([d]) => d && d > day && d <= todayIso);
+    const h = later.find(([d, t]) => BF.heard(t, d));
+    if (h) { behind.push(`${b.n[0]} ("${h[1].slice(0, 50)}", ${h[0]}; shown: ${day || "none"})`); continue; }
+    for (const [, t] of later) if (COMMITTEE_LINE.test(t)) { const k = t.replace(/\d+/g, "#").slice(0, 50); (skipped[k] = skipped[k] || []).push(b.n[0]); }
+  }
+  say(behind, bills.length, 0, "bills whose latest step shown is older than a committee hearing in their record (billfacts.js's realStep() skipped it)");
+  const kinds = Object.entries(skipped).sort((x, y) => y[1].length - x[1].length);
+  if (kinds.length) looks.push(`${s}: committee lines newer than the latest step shown (the profile's routine skips them; a hearing that took place belongs in billfacts.js's HEARD or the profile's heard): `
+    + kinds.slice(0, 5).map(([k, v]) => `${v.length} "${k}" (${v[0]})`).join(", "));
+  if (!/\bheardLines\(/.test(decl("historyBlock"))) fails.push(`${s}: tracker.html's historyBlock() doesn't show the bill's committee hearings (BF.heardLines())`);
+}
 console.log(JSON.stringify({ fails, looks }));

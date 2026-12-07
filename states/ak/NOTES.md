@@ -140,6 +140,17 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 
 **Hearing video (2026-12-03; notes/hearing-video-survey.md):** AllMeetings' HasVideo with the meeting's BASIS page (Url), for meetings that took the bill up. Unverified: akleg.gov challenges our requests, so the owner should click one once live (notes/todo.md); rooms from Location.
 
+**"Heard and held" is a step (2026-12-07, the owner found it on SB 124 of 2025).** convert.py keeps each committee's
+"Heard & Held" (code T, the committee's own line, dated the hearing) as "Heard and held in the Labor and Commerce
+Committee", but profile.js's `routine` lists it (so a hearing isn't "New" in the Watchlist), and the latest step
+(billfacts.js's `realStep()`) skipped routine lines: SB 124 / HB 131, heard on Mar 27, 2026, read "Referred to the Labor
+and Commerce Committee · Mar 10, 2025", and History, built from key dates and votes, not the action lines, said "1 step,
+last Mar 10, 2025" with the hearing's Video on an uncounted line below. 211 bills of 2023-24 and 227 of 2025-26 showed a
+latest step older than their last hearing. Now `realStep()` counts a hearing that took place (billfacts.js's `HEARD`)
+even when it's routine, and History shows it as a line of its own (its video on it), counted in the fold's "N steps,
+last ...". It stays out of "New", and the status words ("Died in the Labor and Commerce Committee", "It never got out
+of committee") are unchanged.
+
 **Fiscal notes (2026-12-03).** `states/ak/fiscal.py` links each bill with notes to its BASIS page's Fiscal Notes tab
 (`https://www.akleg.gov/basis/Bill/Detail/34?Root=HB%20133#tab2_4`, the anchor read from a bill page on GitHub), "State
 agencies · Fiscal notes ›": 2023-24 402 of 684 bills, 2025-26 420 of 707. The records fetch.py keeps list every note
