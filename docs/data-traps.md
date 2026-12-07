@@ -802,10 +802,12 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   19-33 a session (a hearing's result, "In committee: Set, first hearing. Referred to Appropriations suspense file."),
   Rhode Island 22 ("Committee heard"), Maine 8 ("Work Session Held: TABLED"), West Virginia 81 and 75 (2025, 2026, "The
   Judiciary Committee discussed it", its markups). billfacts.js's `HEARD` (a state can set
-  `heard`) names these lines; `realStep()` counts them when dated on or before today, `WRITTEN` puts them in plain words
-  ("Hearing in the Judicial Proceedings Committee", "Heard in committee; sent to the Appropriations suspense file",
-  "Committee work session; tabled"), and History adds each as a line (`heardLines()`), with its video, unless that
-  committee's vote or report is already on that day. Scheduled, moved or cancelled hearings (Massachusetts, Hawaii,
+  `heard`) names these lines; `realStep()` counts them when dated on or before today, even if a profile lists them as
+  routine (the same day, "Hearings are news", 56abbf40, took them out of every routine list, so the counts above are
+  as of before both), `WRITTEN` puts Congress's, Rhode Island's, Oregon's and Maine's in plain words ("Committee work
+  session; tabled"; California's and Maryland's are the profiles' actionWords()), and History adds each as a line
+  (`heardLines()`, in a row's words, the other bill's named on a joined record: "HB 131: Heard and held ..."), with its
+  video, unless that committee's vote or report is already on that day. Scheduled, moved or cancelled hearings (Massachusetts, Hawaii,
   Texas, Nebraska, New Hampshire) stay routine. test/wording_check.js FAILs a bill whose latest step shown is older than
   such a hearing, or historyBlock() not showing them, and LOOKs at other committee lines newer than the step shown, by
   wording, so a new way of writing a hearing is seen.

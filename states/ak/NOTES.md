@@ -147,8 +147,8 @@ Committee", but profile.js's `routine` lists it (so a hearing isn't "New" in the
 and Commerce Committee · Mar 10, 2025", and History, built from key dates and votes, not the action lines, said "1 step,
 last Mar 10, 2025" with the hearing's Video on an uncounted line below. 211 bills of 2023-24 and 227 of 2025-26 showed a
 latest step older than their last hearing. Now `realStep()` counts a hearing that took place (billfacts.js's `HEARD`)
-even when it's routine, and History shows it as a line of its own (its video on it), counted in the fold's "N steps,
-last ...". It stays out of "New", and the status words ("Died in the Labor and Commerce Committee", "It never got out
+even when it's routine (main's "Hearings are news" of the same day also took it out of `routine`, so it is "New" too),
+and History shows it as a line of its own (its video on it), counted in the fold's "N steps, last ...". The status words ("Died in the Labor and Commerce Committee", "It never got out
 of committee") are unchanged.
 
 **Fiscal notes (2026-12-03).** `states/ak/fiscal.py` links each bill with notes to its BASIS page's Fiscal Notes tab

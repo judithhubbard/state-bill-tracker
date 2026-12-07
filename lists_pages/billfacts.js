@@ -205,20 +205,12 @@ const BillFacts = (() => {
       [/^Subcommittee on (.+?) Discharged\.?$/i, "Taken out of the $1 Subcommittee"],
       [/^Referred to the Committee on ([^,]+?),? and in addition to .*$/i, "Sent to the $1 Committee (and others)"],
       // Hearings that took place (HEARD, 2026-12-07), shown as a bill's latest step and in History: Congress's Senate lines
-      // ("Committee on Energy and Natural Resources Subcommittee on National Parks. Hearings held. Hearings printed: ...")
-      // and California's results of a hearing ("In committee: Set, first hearing. Referred to Appropriations suspense file.").
+      // ("Committee on Energy and Natural Resources Subcommittee on National Parks. Hearings held. Hearings printed: ...").
+      // (California's and Maryland's are worded by their profiles' actionWords().)
       [/^(?:Committee on ([^.]+?)(?: Subcommittee on ([^.]+))?|Subcommittee on ([^.]+))\. Hearings held\b.*$/i,
         (m, c, sub, sub2) => (sub || sub2 ? `Hearing in the Subcommittee on ${sub || sub2}` : `Hearing in the Committee on ${c}`)],
-      [/^In committee: Set, \w+ hearing\. Referred to (?:the )?(.*?)suspense file\.?$/i, "Heard in committee; sent to the $1suspense file"],
-      [/^In committee: Set, \w+ hearing\. Failed passage\. Reconsideration granted\.?$/i, "Failed in committee; reconsideration granted"],
-      [/^In committee: Set, \w+ hearing\. Failed passage\.?$/i, "Failed in committee"],
-      [/^In committee: Set, \w+ hearing\. Held under submission\.?$/i, "Heard and held in committee"],
-      [/^In committee: Set, \w+ hearing\. Held without recommendation\.?$/i, "Heard and held in committee without a recommendation"],
-      [/^In committee: Set, \w+ hearing\. (?:Testimony taken\. )?Further hearing to be set\.?$/i, "Heard in committee; another hearing to be set"],
-      [/^In committee: Set, \w+ hearing\. Testimony taken\.?$/i, "Heard in committee"],
-      // (Maryland's "Hearing (Judicial Proceedings)", Rhode Island's "Committee heard", Oregon's "Public Hearing held.",
+      // (Rhode Island's "Committee heard", Oregon's "Public Hearing held.",
       // Maine's and Oregon's work sessions with Maine's result: TABLED, ONTP ought not to pass, OTP-AM ought to pass as amended.)
-      [/^Hearing \(([^)]+)\)$/, "Hearing in the $1 Committee"],
       [/^Committee heard$/i, "Heard in committee"],
       [/^Public Hearing held\.$/i, "Public hearing held"],
       [/^Work Session Held(?:: *(TABLED?|TAB|ONTP|OTP-AM|OTP))?\.?$/i, (m, r) => `Committee work session${!r ? ""
