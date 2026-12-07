@@ -1214,8 +1214,10 @@ ul.impact { margin: 0; padding-left: 20px; display: grid; gap: 8px; max-width: 7
 .road .rl { height: 1.5px; background: var(--refer); }
 .road .rl.on { background: var(--navy); }
 /* (The ?road=arrow mock: the handoff between the houses, behind the pills, in the connectors' colour.) */
-.road .rarrow { width: 100%; height: 64px; align-self: start; display: block; overflow: visible; }
-.road .rarrow path { fill: none; stroke: var(--navy); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.road.arrow { row-gap: 22px; }
+.road.arrow .rj { height: 78px; }
+.road .rarrow { width: 100%; height: 78px; align-self: start; display: block; overflow: visible; }
+.road .rarrow path { fill: none; stroke: var(--navy); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .road .rarrow polygon { fill: var(--navy); }
 .road.law .rarrow path { stroke: #1fa652; } .road.law .rarrow polygon { fill: #1fa652; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .road.law .rarrow path { stroke: #34d36b; } :root:not([data-theme="light"]) .road.law .rarrow polygon { fill: #34d36b; } }
@@ -4999,7 +5001,7 @@ const standSays = (b) => b.stage <= 4 && !b.partOf && !b.rewrite && !b.differ &&
 function standNote(b, R) {
   if (!standSays(b)) return "";
   if (pairFacts(b) && b.stage < 3) return stalledNote(b);
-  const D = b.dates, origin = R.lanes[0]?.h, H = (h) => esc(HOUSE[h]);
+  const D = b.dates, origin = b.vers[0]?.p[0], H = (h) => esc(HOUSE[h]);
   const how = (l) => (l.comm === "skip" && l.skipWhy !== "c" ? ", without a committee vote" : "");
   // (A committee's name only where it's that house's: a one-number bill's version names the committee it's in now.)
   const cname = (l) => l.refTo ? `${H(l.h)} ${esc(commWord(l.refTo))}`
@@ -5008,14 +5010,14 @@ function standNote(b, R) {
     : l.floor === "stop" ? (l.held === "rules" ? `the ${H(l.h)} Rules Committee held it, and the full ${H(l.h)} never voted on it`
       : l.comm === "skip" ? `the full ${H(l.h)} never voted on it` : `${full ? `a ${H(l.h)} committee` : "a committee"} approved it, but the full ${H(l.h)} never voted on it`)
     : l.comm === "skip" && l.skipWhy === "c" ? `the ${H(l.h)} put it straight on its calendar, without a committee` : "";
-  const done = R.lanes.filter((l) => l.floor === "done" && l.date);
+  const done = R.lanes.filter((l) => l.floor === "done" && l.date).sort((x, y) => (x.date < y.date ? -1 : 1));
   let out = "";
   if (done.length >= 2) out = `Passed the ${H(done[0].h)} on ${fmtDate(done[0].date)}${how(done[0])} and the ${H(done[1].h)} on ${fmtDate(done[1].date)}${how(done[1])}.`;
   else if (done.length === 1) {
     const l = done[0], o = R.lanes.find((x) => x !== l), w = o ? where(o, true) : "";
     out = `Passed the ${H(l.h)} on ${fmtDate(l.date)}${how(l)}.${w ? ` ${w[0].toUpperCase()}${w.slice(1)}.` : ""}`;
   } else if (R.lanes[0]) {
-    const l = R.lanes[0], w = where(l, false);
+    const l = R.lanes.find((x) => x.h === origin) || R.lanes[0], w = where(l, false);
     const intro = `Introduced in the ${H(l.h)}${D.intro ? ` on ${fmtDate(D.intro)}` : ""}`;
     out = w ? `${intro}; ${w}.` : l.comm === "now" && l.v?.committee ? `${intro} and sent to the ${cname(l)}.` : `${intro}.`;
   }
@@ -5072,7 +5074,9 @@ const bothEngrossed = (b) => !!STATE.engrossedBoth && b.stage === 2 && !b.differ
   && ![b.dates.passS, b.dates.passA].some((d) => b.dates.died && d <= b.dates.died);
 function roadOf(b, dead = false) {
   const D = b.dates, origin = b.vers[0]?.p[0];
-  const houses = UNI ? [LOW] : origin === LOW ? [LOW, "S"] : ["S", LOW];
+  // (The lower house always on top, the Senate below, whichever the bill started in: the owner, 2026-12-07, for
+  // consistency. Until then the bill's own house led.)
+  const houses = UNI ? [LOW] : [LOW, "S"];
   // (A passage counts only if the end-of-year reset didn't undo it (dates.died: New York's January return, Washington's):
   // a first-year vote reset in January isn't "Floor ✓" in year two (2026-12-06; New York's S27 of 2025-26, passed in
   // February 2025, back in committee since January 2026).)
@@ -5224,9 +5228,15 @@ function roadPic(b, dead = false) {
   // Committee, or straight down to its Floor when the committee was skipped; in the columns' own places (Committee 116px,
   // its line 14px, Floor 80px: centers at 58 and 170). No arrow where nothing crossed: one house only, a bill that never
   // left the first house, a pair whose copies each passed only their own house.)
-  if (ROAD_ARROW && rows === 2 && !UNI && !asym && !rw && !(pairFacts(b) && b.stage < 3) && R.lanes[0].floor === "done") {
-    const to = R.lanes[1].comm === "skip" ? 170 : 58, d = to === 170 ? "M170 28V33" : "M170 28V32H58V33";
-    out.unshift(`<svg class="rarrow" style="grid-area:1/2/3/5" viewBox="0 0 210 64" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/><polygon points="${to - 3},32.6 ${to + 3},32.6 ${to},36.2"/></svg>`);
+  // (The lanes 22px apart instead of 8 where it's drawn, so the turn reads: the second lane's top at y 50.)
+  // (The lower house is on top, so a Senate bill's arrow goes up: from its Floor's top (y 50) to the House's steps' bottom (28).)
+  const fromI = R.lanes.findIndex((l) => l.h === b.vers[0]?.p[0]), fromL = R.lanes[fromI], toL = R.lanes[1 - fromI];
+  const arrowOn = ROAD_ARROW && rows === 2 && !UNI && !asym && !rw && !(pairFacts(b) && b.stage < 3) && !!fromL && fromL.floor === "done";
+  if (arrowOn) {
+    const to = toL.comm === "skip" ? 170 : 58, up = fromI === 1;
+    const d = up ? (to === 170 ? "M170 50V33" : "M170 50V39H58V33") : (to === 170 ? "M170 28V45" : "M170 28V39H58V45");
+    const head = up ? `${to - 4.5},34 ${to + 4.5},34 ${to},28` : `${to - 4.5},44 ${to + 4.5},44 ${to},50`;
+    out.unshift(`<svg class="rarrow" style="grid-area:1/2/3/5" viewBox="0 0 210 78" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/><polygon points="${head}"/></svg>`);
   }
   if (asym) {
     const wi = R.lanes.findIndex((l) => l.h === R.now.h), row = wi + 1, changer = R.now.h === "S" ? LOW : "S";
@@ -5242,7 +5252,8 @@ function roadPic(b, dead = false) {
     if (ci >= 0 && !rw) out[ci] = out[ci].replace('class="rh"', 'class="rh cap"').replace("</span>", `<small>${cap}</small></span>`);
   } else if (rows === 2) {
     const on = (l) => l.floor === "done";
-    out.push(`<svg class="rj" style="grid-area:1/5/3/6" viewBox="0 0 26 64" preserveAspectRatio="none" aria-hidden="true"><path class="${on(R.lanes[0]) ? "on" : ""}" d="M0 14C13 14 13 32 26 32"/><path class="${on(R.lanes[1]) ? "on" : ""}" d="M0 50C13 50 13 32 26 32"/></svg>`);
+    const [yB, yM, yH] = arrowOn ? [64, 39, 78] : [50, 32, 64];
+    out.push(`<svg class="rj" style="grid-area:1/5/3/6" viewBox="0 0 26 ${yH}" preserveAspectRatio="none" aria-hidden="true"><path class="${on(R.lanes[0]) ? "on" : ""}" d="M0 14C13 14 13 ${yM} 26 ${yM}"/><path class="${on(R.lanes[1]) ? "on" : ""}" d="M0 ${yB}C13 ${yB} 13 ${yM} 26 ${yM}"/></svg>`);
     if (R.agree) {
       // (Once the houses agreed, R.now is the governor's step: the vote was the first house's on the new text.)
       const h = R.now?.step === "agree" ? R.now.h : rw ? (rw.h === "S" ? LOW : "S") : "S", changer = h === "S" ? LOW : "S";
@@ -5270,7 +5281,7 @@ function roadPic(b, dead = false) {
     : R.now?.conf ? "; a conference committee, then both houses vote on its version: next"
     : rw ? `; ${R.agree === "done" ? "the houses agreed on the new text" : "a vote on the new text: next"}`
     : R.now?.step === "final" ? `; ${STATE.engrossedBoth.label.toLowerCase()}: ${R.agree === "stop" ? "never voted" : "next"}` : "; final version: next";
-  return `<div class="road${rows === 1 ? " one" : ""}${R.agree ? " agree" : ""}${asym ? ` asym${R.lanes[0].h === R.now.h ? "" : " low"}` : ""}${rw ? " rw" : ""}${b.stage === 5 ? " law" : ""}" role="img" aria-label="${esc(`${rw ? `${HOUSE[rw.h === "S" ? LOW : "S"]}: passed an earlier text; ${HOUSE[rw.h]}: passed its new text` : said}${agreeSaid}; ${R.final}: ${R.gov === "done" ? "done" : R.gov === "veto" ? "vetoed" : R.gov === "now" ? "next" : "not yet"}.`)}">${out.join("")}</div>${rewriteNote(b)}${standNote(b, R)}`;
+  return `<div class="road${rows === 1 ? " one" : ""}${R.agree ? " agree" : ""}${asym ? ` asym${R.lanes[0].h === R.now.h ? "" : " low"}` : ""}${rw ? " rw" : ""}${b.stage === 5 ? " law" : ""}${arrowOn ? " arrow" : ""}" role="img" aria-label="${esc(`${rw ? `${HOUSE[rw.h === "S" ? LOW : "S"]}: passed an earlier text; ${HOUSE[rw.h]}: passed its new text` : said}${agreeSaid}; ${R.final}: ${R.gov === "done" ? "done" : R.gov === "veto" ? "vetoed" : R.gov === "now" ? "next" : "not yet"}.`)}">${out.join("")}</div>${rewriteNote(b)}${standNote(b, R)}`;
 }
 // The share of past sessions' bills that got through the step the bill is on (build_data.py's insights.steps, and the
 // odds for the governor), as a sentence; "" when too few bills went through it to say.

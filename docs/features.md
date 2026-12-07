@@ -1180,7 +1180,12 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   "Passed the House on Jan 29, 2026, but the Senate never voted on it. The Senate passed its own copy, SB5879 ↗, on Feb
   13, 2026, instead.", "Introduced in the Senate on Jan 5, 2026; it never got out of the Senate Judiciary Committee."
   The Next block's "It passed the House but not the Senate." (planFor()'s `stopped`) isn't said again. The top links'
-  "·" ends the first line when they wrap at phone width. Measured with test/panel_check.js (checks 4 and 6) on 18 states;
+  "·" ends the first line when they wrap at phone width. The road's lanes: the lower house always on top and the Senate
+  below, whichever the bill started in (the owner, 2026-12-07, for consistency; `roadOf()`'s houses). A mock behind
+  `?road=arrow` (not yet approved): a thin arrow for the handoff from the bill's own house's Floor ✓ to the other house's
+  first step (its Committee, or its Floor when that was skipped), down for a House bill and up for a Senate bill, the lanes
+  22px apart where it's drawn; none for one-house legislatures, bills that never left their house, or pairs whose copies
+  each passed only their own house. Measured with test/panel_check.js (checks 4 and 6) on 18 states;
   docs/data-traps.md. "twinLaws" (a law
   that is two chapters), "twinVetoes", outcomes()' seventh count (pairs; the odds note says so where no pair both became
   law). Light history: MD and TX paired by title; FL by its Open States actions' substitution lines (states/fl/light.py,

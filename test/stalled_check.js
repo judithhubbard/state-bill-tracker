@@ -2,7 +2,7 @@
 // tracker.html's own stalledNote() and stalledLanes() (by name: decl(), as test/wording_check.js) on each such record,
 // so test/data_check.py's check_stalled_pairs() can hold the line and the road against the copies' histories.
 // stdin: {"profile": profile.js source, "session": 2025, "bills": [{n, stage, vers: [{p, actions}], stalledPair}]}
-// stdout: [{n, html, text, lanes: [{h, comm, floor, date}]}], the lanes in the road's order (the lead's own house first).
+// stdout: [{n, html, text, lanes: [{h, comm, floor, date}]}], the lanes in the road's order (the lower house first, 2026-12-07).
 "use strict";
 const fs = require("fs");
 const path = require("path");
@@ -32,8 +32,7 @@ const NAMES = ["esc", "commPlain", "refName", "pairFacts", "pairHouse", "pairCou
 vm.runInContext(NAMES.map(decl).join("\n") + `\nglobalThis.T = { ${NAMES.join(", ")} };`, ctx);
 const T = ctx.T;
 const out = input.bills.map((b) => {
-  const origin = b.vers[0].p[0] === "S" ? "S" : LOW;
-  const lanes = (origin === LOW ? [LOW, "S"] : ["S", LOW]).map((h) => ({ h, v: b.vers[0] }));
+  const lanes = [LOW, "S"].map((h) => ({ h, v: b.vers[0] }));
   const bill = { ...b, nums: b.n, dates: {} };
   const html = T.stalledNote(bill);
   T.stalledLanes(bill, lanes);
