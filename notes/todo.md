@@ -125,9 +125,8 @@ Each item says what's left, who it waits on, and when to look again. Detail live
 0. **In progress or waiting on the owner (updated 2026-12-06).**
    - **Waiting on the owner:** (a) money step for AZ, TN, MD, MN, CO in plain words: done and live 2026-12-06 (merge
      3525fdc4: 1a0422cb plain words for every state, 0282b4c4 no "Approved by ... now in Appropriations", 44521a9d
-     percentages). It shows only on live bills, so look at a few in January when sessions open. Still open: Maryland
-     bills whose money starts in a later year (today "the money for it would come in a later year's budget"; my
-     suggestion to say nothing until that year was never confirmed). (b) Dec 8 follow-up emails to legislatures (drafts:
+     percentages). It shows only on live bills, so look at a few in January when sessions open. Maryland bills whose
+     money starts in a later year keep "the money for it would come in a later year's budget" (the owner, 2026-12-07). (b) Dec 8 follow-up emails to legislatures (drafts:
      scratchpad followups-dec8.md: UT, AL, WV, TN, OK, ME, RI, VA optional; IL, GA, SC about Dec 15): log the ones sent.
    - **In progress:** a site-wide review of robotic generated wording (read only; worst examples to the owner first);
      paired bills count as "passed both houses" only when one bill passed both (the owner, 2026-12-05), in every state
