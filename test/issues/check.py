@@ -30,7 +30,8 @@ WIDE = {  # words in a title: bills with these that the issue missed are read ov
     "sintax": [r"\b(?:cigar|tobacco|vap|nicotine|alcohol|liquor|beer|wine|spirits)", r"\b(?:tax|excise)"],
     "popularvote": [r"\b(?:popular vote|electoral (?:college|votes?)|presidential electors?|elect\w* (?:the )?president)"]}
 def bills():
-    for path in sorted(glob.glob(os.path.join(HERE, "..", "..", ".issues-cache", "*.json"))):
+    # (Only the states' pages, <st>_<session>.json: light_recall.py keeps its own light_recall.json beside them.)
+    for path in sorted(glob.glob(os.path.join(HERE, "..", "..", ".issues-cache", "[a-z][a-z]_[0-9][0-9][0-9][0-9].json"))):
         st, s = os.path.basename(path)[:-5].split("_")
         d = json.load(open(path))
         c = d["cols"]
