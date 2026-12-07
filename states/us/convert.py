@@ -1113,7 +1113,11 @@ def record(congress, p, b):
             add(d, h, f"Introduced in the {H}", "intro")
             continue
         if re.match(r"(?:Received in the (?:Senate|House)|Received in the Senate and)", t) and not re.search(r"referred", t, re.I):
-            add(d, h, f"Received in the {H}" + (" and read twice" if "read twice" in t.lower() else ""), "received")
+            # (Its place on the calendar kept in the line: build_data.py's second_reports() reads it, "c", so H.R. 755 of the
+            # 119th, "Received in the Senate. Read twice. Placed on Senate Legislative Calendar under General Orders.",
+            # isn't read as held at the desk, "Next: the Senate sends it to a committee"; 2026-12-07.)
+            add(d, h, f"Received in the {H}" + (" and read twice" if "read twice" in t.lower() else "")
+                + ("; placed on the calendar" if CAL.search(t) else ""), "received")
             if passed.get(OTHER[h]) is not None:
                 where_h = h
             if CAL.search(t):
