@@ -7606,6 +7606,20 @@ function historyBlock(b) {
       : `${voteCarried(v) ? "Approved by" : "Voted down in"} the ${what} <span class="tally">· ${tally}</span>`;
     items.push({ d: v.date || "", html: whose + html, seq, rank: v.kind !== "F" ? 1 : after(v.date || "") ? 5 : 2 });
   });
+  // Its committee hearings, as the record says them (billfacts.js's heardLines(): "Heard and held in the Labor and
+  // Commerce Committee", Alaska's): a step, counted in the fold's hint, with the hearing's video on it; not on a day that
+  // already has that committee's vote or report. (2026-12-07: AK's SB 124 of 2025 read "1 step, last Mar 10, 2025" over
+  // its Mar 27, 2026 hearing.)
+  // (In a row's words, the profile's own: Maryland's "Hearing in the Judiciary Committee"; the other bill's on a joined
+  // record says so, as its votes do: "HB 131: Heard and held in the ..." (BF.copyOf()).)
+  const acts = b.vers.flatMap((v) => v.actions);
+  for (const [d, t] of BF.heardLines(b)) {
+    if (items.some((x) => x.d === d && x.rank === 1)) continue;
+    let w = t;
+    try { w = plainAction(t, d, acts, true); } catch (e) {}
+    const c = BF.copyOf(b, d, t), whose = c ? `${window.WatchRows ? WatchRows.numText(STATE.code, c) : c}: ` : "";
+    items.push({ d, html: esc(whose + w), rank: 1, seq: 950 });
+  }
   // A passage with no roll call says how it passed when the record does (2026-11-30): "Passed the Senate · by unanimous
   // consent", "· by voice vote" (Congress's own lines), or the state's own reading (STATE.voicePass: Maine's "without a
   // roll call" on a day whose lines name none).
