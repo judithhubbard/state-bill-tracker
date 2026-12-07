@@ -339,7 +339,7 @@ ul.bills .t, ul.bills .why { display: -webkit-box; -webkit-box-orient: vertical;
 .part { grid-column: 1 / -1; color: var(--ink-2); font-size: 12.5px; font-style: italic; }
 .panel .tt .part { display: block; color: var(--ink-2); }
 /* Where each bill is, as in every bill row (lists_pages/rows.css, added after these styles: css()): the pips and the
-   colored label, then the date. Before them, the sponsors' party: D, R or Both (none for committee bills). */
+   colored label, then the date. Before them, the sponsors' party: D, R or D+R (none for committee bills). */
 .tags { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 6px; align-items: center; align-self: start; justify-self: end; }
 .panel .stg { white-space: nowrap; }
 /* In the bill lists the right side is four fixed columns, so the badges, pips, labels and dates line up down the list
@@ -680,7 +680,7 @@ def party(b):
 
 
 PARTY_TAGS = {"D": ("D", "Sponsored by Democrats"), "R": ("R", "Sponsored by Republicans"),
-              "B": ("Both", "Sponsored by both parties")}
+              "B": ("D+R", "Sponsored by both parties")}
 
 
 def party_tag(c):
@@ -1369,7 +1369,7 @@ EMPTY_PARTY = '<span class="pty none" aria-hidden="true"></span>'
 
 
 # A status that says the bill is over (its session's "This session" groups leave it out): billfacts.js's words.
-OVER = re.compile(r"^(?:Passed both houses, never|Died|Vetoed|Failed|Passed one house only|Set aside|Sent to study|Voided|Withdrawn|Lost|Indefinitely|"
+OVER = re.compile(r"^(?:Passed both houses, never|Died|Vetoed|Failed|Passed one house only|Passed the [A-Z][A-Za-z ]* only\b|Set aside|Sent to study|Voided|Withdrawn|Lost|Indefinitely|"
                   r"Held|Deferred|Tabled|Not passed|Carried over|Out of time|Ended|Vote failed|Defeated|Rejected|Killed|"
                   r"Voted down|Missed|Left in|Passed as part|Now part)")
 
@@ -1478,9 +1478,9 @@ def light_note(iid, states, year):
     if not light_st:
         return ""
     n_data = sum(1 for d in states.values() if any(covers(f, year) for f in d["files"]))
-    return (f"For {year} we have only each bill&rsquo;s title and a short summary in "
-            f"{'most' if len(light_st) * 2 > n_data else len(light_st)} of the {n_data} states with data here, "
-            f"{missing(iid)}. Their bill numbers link to the legislature&rsquo;s own site, where it has a page for them.")
+    # (2026-12-06, the wording review: shorter, the subject first.)
+    who = "most states here have" if len(light_st) * 2 > n_data else f"{len(light_st)} of the {n_data} states here {'has' if len(light_st) == 1 else 'have'}"
+    return f"For {year}, {who} only each bill&rsquo;s title and a short summary, {missing(iid)}. Their bill numbers link to the legislature&rsquo;s site."
 
 
 def year_data(iid, issue, states, years, default, thin, table_states):
@@ -1645,7 +1645,7 @@ def issue_page(issue, states, year, years, default, upcoming, congress=None, thi
     # (No lists of the states with none, no session or no bills yet: the map shows them; the owner, 2026-12-04:
     # "unnecessary".)
     if gaps:
-        notes.append(f"No data on this site for {ytext}" + ("" if year in thin else " (the legislature met; this site&rsquo;s data for it begins later)") + f": {e(', '.join(gaps))}.")
+        notes.append(f"No {ytext} bills here{'' if year in thin else ' yet'} for {e(', '.join(gaps))}.")
     # Older years: what the light history has, and where its bills link (2026-11-29).
     ln = "" if year == "all" else light_note(iid, states, year)
     if ln:

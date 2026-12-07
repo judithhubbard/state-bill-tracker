@@ -88,7 +88,9 @@ const STATE = {
   },
   passedBothGroup: ["Before the governor's deadline", () => "Bills that pass both houses are signed by the Speaker and the Senate President, then go to the governor."],
   passedBothNext: () => ({
-    what: "the Speaker and the Senate President sign it, and it goes to the governor, who can sign it or veto it (or veto items in an appropriation bill). A bill the governor doesn't act on becomes law.",
+    what: "it goes to the governor, who can sign or veto it.",
+    term: "sign or veto it",
+    tip: "First the Speaker and the Senate President sign it. The governor can veto items in a spending bill. A bill the governor doesn't act on becomes law.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),

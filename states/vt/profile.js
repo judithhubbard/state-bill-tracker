@@ -16,7 +16,7 @@ const STATE = {
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "relay",
-  unsigned: [{ law: "Not signed in 5 days: becomes law", tip: "Sundays excepted." }, { dies: "The General Assembly adjourns within 3 days of sending it, not signed: dies (pocket veto)", term: "pocket veto", tip: "If the General Assembly adjourns within three days of delivering a bill, so it can't be returned, an unsigned bill dies, with no veto to override." }],
+  unsigned: [{ law: "Not signed in 5 days: becomes law", tip: "Not counting Sundays." }, { dies: "Not signed, and the General Assembly adjourns within 3 days: dies (pocket veto)", term: "pocket veto", tip: "If the General Assembly adjourns within three days of delivering a bill, so it can't be returned, an unsigned bill dies, with no veto to override." }],
   override: { t: "Two-thirds can override", tip: "Two-thirds of the members present in each house." },
   titles: { S: "Sen.", H: "Rep." },
   memberWords: { S: "state senator", H: "state representative" },
@@ -66,7 +66,7 @@ const STATE = {
     return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
   },
   sessionEnds: (session) => STATE.plusDays(STATE.opens(session + 2), -1),
-  // The governor has 5 days, Sundays excepted, after a bill is presented to sign or veto it; a bill the governor doesn't
+  // The governor has 5 days, not counting Sundays, after a bill is presented to sign or veto it; a bill the governor doesn't
   // return becomes law without a signature, unless the General Assembly adjourns within three days of presenting it and
   // so prevents its return (ch. II, sec. 11).
   govDeadline(iso) {
@@ -76,17 +76,19 @@ const STATE = {
     while (n > 0) { t.setDate(t.getDate() + 1); if (t.getDay() !== 0) n--; }
     return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
   },
-  dueLabel: () => "Governor's decision due (5 days, Sundays excepted, after it's delivered)",
+  dueLabel: () => "Governor's decision due (5 days, not counting Sundays, after it's delivered)",
 
   // Bills that pass in the last weeks are delivered to the governor in batches over the following month or so.
   passedBothBy: (session) => STATE.govDeadline(STATE.plusDays(STATE.adjourns(session + 1), 45)),
   passedBothNote: (live) => live ? "Not yet delivered to the governor" : "Never delivered to the governor",
   // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 5 days,
-  // Sundays excepted (Const. ch. II, sec. 11).
+  // not counting Sundays (Const. ch. II, sec. 11).
   waitingLine: (live) => live ? "Once sent, the governor has 5 days, not counting Sundays" : "",
   passedBothGroup: ["Before the governor's deadline", () => "Bills that pass both houses go to the governor, often a few weeks later, in batches."],
   passedBothNext: () => ({
-    what: "it's delivered to the governor, who has 5 days (Sundays excepted) to sign it or veto it. A bill the governor doesn't act on becomes law without a signature.",
+    what: "it goes to the governor, who has 5 days to sign or veto it.",
+    term: "5 days",
+    tip: "Not counting Sundays. A bill the governor doesn't act on becomes law without a signature.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
@@ -106,7 +108,7 @@ const STATE = {
   townWord: "Town or city",
   addressLookup: true,
   diesAfterFloor: (y2) => `Unless lawmakers return for a special session, it dies when the biennium ends in January ${y2 + 1}.`,
-  outOfTimeLine: "Died when the biennium ended",
+  outOfTimeLine: "Died when the two-year session ended",
 
   // Committees don't vote bills down: a bill a committee doesn't take up stays there until the biennium ends.
   heldLabel: "Held without a vote",
@@ -139,7 +141,7 @@ const STATE = {
         [a2, "down", LEG, MD(a2), "The second-year session ends. Bills that didn't pass both houses die."],
         [`${Y}-07-01`, "down", LEG, "Jul 1", "Most new laws take effect July 1."],
       ],
-      note: "Bills reach the governor in batches, often weeks after they pass; the governor then has 5 days (Sundays excepted) to act.",
+      note: "Bills reach the governor in batches, often weeks after they pass; the governor then has 5 days (not counting Sundays) to act.",
     };
   },
   waitingHead: "On the way to the governor",
@@ -169,12 +171,12 @@ const STATE = {
     "A committee reported it, and it's on the House or Senate notice or action calendar.",
     "Passed the House or the Senate, but not both. If the other house passes it with changes (a \"proposal of amendment\"), the first house has to agree.",
     "Passed both houses in the same form. It goes to the governor, often a few weeks later.",
-    "Delivered to the governor, who has 5 days (Sundays excepted) to sign or veto it; if the governor does neither, it becomes law.",
+    "Delivered to the governor, who has 5 days (not counting Sundays) to sign or veto it; if the governor does neither, it becomes law.",
     "Became law (signed, without the governor's signature, or over a veto), with an Act number.",
     "Vetoed by the governor. Overriding a veto takes two-thirds of the members present in each house.",
   ],
   pastStageTips: [
-    "Never got out of committee before the biennium ended.",
+    "Never got out of committee before the two-year session ended.",
     "A committee reported it, but it never got through the full house.",
     "Passed the House or the Senate, but not both.",
     "Passed both houses but was never sent to the governor.",

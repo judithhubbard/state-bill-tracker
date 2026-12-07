@@ -41,9 +41,11 @@ jobs:
             data/me
             data/ri
             data/vt
+            data/dc
           key: legiscan-data-v1-latest
           restore-keys: legiscan-data-v1-
-      # (Restored, never saved: this run changes no cache.)
+      # (Restored, never saved: this run changes no cache. The path list must match publish.yml's exactly, or nothing is
+      # restored: data/dc joined it 2026-11-30 and this check's Rhode Island build failed for want of its data until 2026-12-07.)
       - name: Restore the last build's pages
         uses: actions/cache/restore@v4
         with:

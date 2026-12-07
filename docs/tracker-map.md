@@ -203,7 +203,7 @@ ARCHITECTURE.md (repo root) is the map of the whole site: the pipeline from down
     that state's bills only (this session; other sessions' stars are the "3 more in 2023–24 ›" line), with the same rows,
     groups, order and deadlines: lists_pages/watchrows.js (`WatchRows`: `place()` a bill's group and deadline, `draw()`,
     `rowHtml()`, `newsHtml()`, `ordered()`, `where()`) and rows.css draw both (build_data.py puts them in each state page
-    beside watchrules.js; build_site.sh with common.js/common.css). Groups: Due soon, Before the session ends, the state's
+    beside watchrules.js; build_site.sh with common.js/common.css). Groups: Coming up, Before the session ends, the state's
     year-end group (`passedBothGroup`), Later, Out of time this session (current session, nothing to ask for:
     watchrules.js's `canAct` false), Decided or ended (laws, vetoes, past sessions); within a group the soonest deadline,
     then furthest along, then the latest action. No drag order any more (the old `abt:<st>:worder` values are left alone,
@@ -268,7 +268,7 @@ ARCHITECTURE.md (repo root) is the map of the whole site: the pipeline from down
     (slow 4G, 4x CPU, phone, cold cache): first bill 1.3-1.7 s after the list shows, another of the same state 0.1-0.8 s;
     the list itself shows after 6-7 s, almost all of it the states' whole status files (NY's is 517 KB).
   - Your bills as one list (2026-11-19): every tab of /your-bills/ draws its bills from all states and sessions as one
-    list (lists_pages/onelist.js, drawn by watchrows.js, as each state's Watchlist tab): Due soon, Before the session
+    list (lists_pages/onelist.js, drawn by watchrows.js, as each state's Watchlist tab): Coming up, Before the session
     ends, a later deadline (a state's `passedBothGroup` name when the group is one state's, else "Due later"), No
     deadline yet → Later, Out of time this session, then Decided or ended (laws, vetoes, past
     sessions), soonest deadline first; "Group by state" (abt:yourbills:bystate) instead. A starred bill is new until

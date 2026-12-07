@@ -20,6 +20,7 @@ from zoneinfo import ZoneInfo
 from states import letters as L
 from states.wi import profile as P
 from states.undated import settle
+from states.named_day import named_day
 from states.lead_first import lead_first, does
 
 # The LRB's sentences about the bill ("This bill ...", "Under the substitute amendment, ..."); "the act" in an analysis
@@ -300,9 +301,17 @@ def committee_votes(session, b, seat, comm_names):
                     k = f"{i.group(2).upper()}, {i.group(1)}" if i else n.upper()
                     sid = seat.get((h, k)) or seat.get((h, k[:14])) or f"{h}?{n}"
                     per.setdefault(h, []).append((sid, code))
+            # A motion to recommend it that failed: the committee didn't recommend it, and the bill goes on all the same
+            # ("Report concurrence by Committee on Universities ..., Ayes 2, Noes 3", then "Available for scheduling": AB 486
+            # of 2025, whose "Voted down in the ... Committee · 2-3" sat beside a road showing it through committee).
+            # (A joint committee's motion fails or carries as a whole, not house by house.)
+            allm = [c for marks in per.values() for _, c in marks]
+            failed = re.search(r"be recommended for (?:passage|concurrence)", mo.get("motion", ""), re.I) and allm.count("Y") <= allm.count("N")
             for h, marks in sorted(per.items()):
-                out.append([h, "C", name or None, day, sum(1 for _, c in marks if c == "Y"),
-                            sum(1 for _, c in marks if c == "N"), [[sid, c] for sid, c in marks if c != "Y"]])
+                y, n = sum(1 for _, c in marks if c == "Y"), sum(1 for _, c in marks if c == "N")
+                out.append([h, "C", name or None, day, y, n, [[sid, c] for sid, c in marks if c != "Y"]]
+                           + (["F", "The {c} voted not to recommend it"] if failed
+                              else ["P"] if y <= n and allm.count("Y") > allm.count("N") else []))
     return out
 
 
@@ -339,6 +348,10 @@ def load_session(session):
             continue
         origin = p[0]
         steps = [(h.get("date") or "",) + decode(h) + (text(h.get("action")), h) for h in b.get("history") or []]
+        # The governor's day, not the journal's (2026-12-06): "Report approved by the Governor on 12-9-2025" is a line
+        # dated 12-10-2025 (AB 271 of 2025-26; 148 of 343 governor lines of 2025-26 named another day).
+        steps = [(named_day(s[3], s[0]) if s[1] == "G" and s[2] in ("DELIVERED TO GOVERNOR", "SIGNED", "VETOED") else s[0],) + s[1:]
+                 for s in steps]
         # By day, the page's order kept within a day (2026-12-01): a few pages list a line a day or more after a later
         # one ("Public hearing held" 5-2-2023 after a coauthor added 6-8-2023, AB 11 of 2023-24; Senate lines
         # "Report without recommendation" 3-27-2025 before "Placed on calendar" 3-26, SB 46 of 2025-26).

@@ -530,6 +530,10 @@ def load_session(session):
         pass
     recs, index = twins(session, bills, lines, recs, index)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
+    # (A vote the record says failed with more yeas than nays, short of what the question needs: states/vote_result.py.)
+    from states import vote_result
+    for r in recs:
+        vote_result.mark(r)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
 
 
@@ -963,7 +967,9 @@ def record(session, b, tx, hist, votes, find, parties, house_names):
             dates(lambda s: s[2] == "PASSED HOUSE", "all"),
             "",
             dates(lambda s: s[3] == "sent") if stage >= 4 else "",
-            dates(lambda s: s[3] in ("signed", "enacted")) if stage == 5 else "",
+            # The governor's signing, else "Enacted" (2026-12-06: SB 25 of 2025 showed Apr 9, its Act's line, for the
+            # Apr 1 "Signed by Governor").
+            (dates(lambda s: s[3] == "signed") or dates(lambda s: s[3] == "enacted")) if stage == 5 else "",
             dates(lambda s: s[3] == "vetoed"),
         ],
         "votes": fvotes, "firstComms": [(origin, first_ref, first_report == "pass" or bool(passed))] if first_ref else [],

@@ -81,7 +81,10 @@ def withdrawals(session):
                     for x in st.get("Sections") or []]
             if str(session) not in acts:
                 continue
-            day = max((b.get(k) or "")[:10] for k in ("ThirdReadingDateHouseOfOrigin", "ThirdReadingDateOppositeHouse"))
+            # (Its passages' calendar days: the list dates readings by the legislative day, calendar_day().)
+            h = b["BillNumber"][0]
+            day = max(calendar_day(s2, h_, (b.get(k) or "")[:10]) for h_, k in (
+                (h, "ThirdReadingDateHouseOfOrigin"), ("S" if h == "H" else "H", "ThirdReadingDateOppositeHouse")))
             out[text(b.get("Title")).lower()] = [day, number(b["BillNumber"]), s2]
     return out
 
@@ -215,7 +218,9 @@ def parse_roll(t):
             continue
         if cur and ln.strip():
             names[cur] += [re.sub(r"\s*\*\s*$|^\*\s*", "", x).strip() for x in re.split(r"\s{2,}", ln.strip()) if x.strip("* ")]
-    return {"seq": int(m.group(1)), "day": f"{d.group(3)}-{MON[d.group(1)]:02d}-{int(d.group(2)):02d}",
+    c = re.search(r"Calendar Date:\s*([A-Z][a-z]{2})[a-z]*\.? (\d{1,2}), (\d{4})", t)
+    cal = f"{c.group(3)}-{MON[c.group(1)]:02d}-{int(c.group(2)):02d}" if c and c.group(1) in MON else ""
+    return {"seq": int(m.group(1)), "day": f"{d.group(3)}-{MON[d.group(1)]:02d}-{int(d.group(2)):02d}", "cal": cal,
             "bill": f"{b.group(1)}{b.group(2)}{int(b.group(3))}" if b else "", "motion": motion,
             "totals": dict(zip("YNABE", (int(x) for x in tot.groups()))), "names": names}
 
@@ -238,6 +243,7 @@ def rolls(session):
     Passage" and conference reports aren't kept: the bill list gives them no day, so they'd have no history line."""
     if session not in _ROLLS:
         out = defaultdict(list)
+        cal = _CAL.setdefault(session, defaultdict(set))
         # A session's roll calls are used once both houses' walks have reached their end (fetch.py's state.json), so a
         # first copy spread over several runs never shows a session with some of its votes (MD_VOTES_PARTIAL=1: for tests).
         if not floor_ready(session):
@@ -254,6 +260,8 @@ def rolls(session):
                 if not r:
                     VOTE_STATS[session]["unreadable"] += 1
                     continue
+                if r["cal"] >= r["day"]:  # (every roll call, of any motion: the house's legislative days on the calendar)
+                    cal[(h, r["day"])].add(r["cal"])
                 if not r["bill"] or not re.match(r"On Third Reading$", r["motion"]):
                     continue
                 VOTE_STATS[session]["third readings"] += 1
@@ -262,6 +270,32 @@ def rolls(session):
             v.sort(key=lambda r: r["seq"])
         _ROLLS[session] = out
     return _ROLLS[session]
+
+
+_CAL = {}
+
+
+def calendar_day(session, h, day, after=""):
+    """The calendar day of a reading the bill list dates by house h's legislative day (2026-12-06: HB 1296 of 2025 read
+    "passed the House of Delegates Mar 9" and then "Approved by the ... Committee Mar 14", the committee's vote dated by
+    the calendar; its page: third reading on calendar day 3/17/2025, legislative day 3/09/2025). Each roll call names both
+    days, so the house's roll calls say which calendar days each legislative day was held on: the first of them on or
+    after `after` (the bill's step before: its committee's report for a second reading, its passage in the first house
+    for a first reading in the second), else the last. A legislative day with no roll call falls between the calendar days
+    of the ones before and after it, and never before its own date (legislative days run behind the calendar, never ahead).
+    With no roll calls read (a first copy not complete), the legislative day as before."""
+    rolls(session)
+    cal = _CAL.get(session) or {}
+    if not day or not cal:
+        return day
+    held = sorted(cal.get((h, day), ()))
+    if held:
+        return next((c for c in held if c >= after), held[-1])
+    known = sorted(k[1] for k in cal if k[0] == h)
+    before = [cal[(h, k)] for k in known if k < day]
+    later = [cal[(h, k)] for k in known if k > day]
+    out = max([day] + ([max(before[-1])] if before else []))
+    return max(min(out, min(later[0])) if later else out, after)
 
 
 def fold(s):
@@ -298,12 +332,14 @@ def vote_seat(session, h, name, by_data, served):
 
 def floor_vote(session, h, p, day, by_data, served):
     """The bill's third-reading vote in house h on that legislative day (the day's last, if it was voted twice):
-    [h, "F", None, day, yeas, nays, [[seat, code], ...]] (yes votes left out), the names only when every group's count
-    matches the totals line; None when no roll call was read."""
+    [h, "F", None, calendar day, yeas, nays, [[seat, code], ...]] (yes votes left out), the names only when every group's
+    count matches the totals line; None when no roll call was read. (Dated by the roll call's calendar day: the
+    legislative day it's matched by ran up to weeks behind.)"""
     hits = rolls(session).get((h, p, day))
     if not hits:
         return None
     r = hits[-1]
+    day = r["cal"] or day
     T = r["totals"]
     whole = all(len(r["names"].get(c, [])) == T[c] for c in "YNABE")
     VOTE_STATS[session]["matched"] += 1
@@ -466,6 +502,18 @@ def load_session(session):
                 served["H" if m_.group(1) == "Delegate" else "S"].add(m_.group(2))
                 served["H" if m_.group(1) == "Delegate" else "S"].add(m_.group(2).split(",")[0])
     parties = _PARTIES.setdefault(session, {})
+    plain = lambda s: unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().lower()
+
+    def by_end(h, short):
+        """A member the bill list names otherwise than the member list's dataName (2026-12-06): a two-word surname
+        ("Delegate Palakovich Carr", "Delegate White Holland", "Senator Lewis Young": dataName "Carr", "Holland",
+        "Young"), an accent ("Pena-Melnyk": "Peña-Melnyk"), or an initial ("Delegate Lewis, R.": Robbyn Lewis). The one
+        member of the house whose name ends so (with that first initial), else None. 15% of the bills by members had
+        no party badge in 2025."""
+        last, _, init = plain(short).partition(", ")
+        found = [p for sid, p in people.items() if sid[0] == h and (plain(p["name"]).endswith(" " + last)
+                 or plain(p["dataName"]) == last) and (not init or plain(p["name"])[:1] == init[:1])]
+        return found[0] if len(found) == 1 else None
 
     def who(name):
         """"Delegate Ebersole" -> "Eric Ebersole"; committees, delegations and "Departmental" as written."""
@@ -473,7 +521,7 @@ def load_session(session):
         if not m:
             return text(name)
         h = "H" if m.group(1) == "Delegate" else "S"
-        p = by_data.get((h, m.group(2)))
+        p = by_data.get((h, m.group(2))) or by_end(h, m.group(2))
         full = p["name"] if p else m.group(2)
         if p and p.get("party"):
             parties[(h, full)] = p["party"][:1]
@@ -489,41 +537,52 @@ def load_session(session):
         origin, other = p[0], "S" if p[0] == "H" else "H"
         status = text(b["Status"])
         day = lambda k: (b.get(k) or "")[:10]
-        steps = []
+        steps, floor_votes = [], []
+        # The bill list dates its readings (first, second, third) by each house's legislative day, which runs behind the
+        # calendar, up to weeks late in the session, and its reports and hearings by the calendar (2026-12-06: HB 1296 of
+        # 2025, passed by the House on calendar day 3/17/2025, legislative day 3/09, read "passed Mar 9" above its
+        # committee's vote of Mar 14). Each reading is put on its calendar day (a third reading's own roll call, else
+        # calendar_day()), no earlier than the bill's step before it (`after`).
+        after = ""
         for h, side in ((origin, "HouseOfOrigin"), (other, "OppositeHouse")):
             comm = text(b.get(f"CommitteePrimary{'Origin' if side == 'HouseOfOrigin' else 'Opposite'}"))
             comm2 = text(b.get(f"CommitteeSecondary{'Origin' if side == 'HouseOfOrigin' else 'Opposite'}"))
             if day(f"FirstReadingDate{side}"):
-                steps.append((day(f"FirstReadingDate{side}"), h, f"REFERRED TO {comm.upper()}" if comm else "First reading"))
+                first = calendar_day(session, h, day(f"FirstReadingDate{side}"), after)
+                after = max(after, first)
+                steps.append((first, h, f"REFERRED TO {comm.upper()}" if comm else "First reading"))
                 if comm2:
-                    steps.append((day(f"FirstReadingDate{side}"), h, f"REFERRED TO {comm2.upper()}"))
+                    steps.append((first, h, f"REFERRED TO {comm2.upper()}"))
             if day(f"HearingDateTimePrimary{side}"):
                 steps.append((day(f"HearingDateTimePrimary{side}"), h, f"Hearing ({comm})" if comm else "Hearing"))
             rep = text(b.get(f"ReportAction{side}"))
             if day(f"ReportDate{side}") and rep:
+                after = max(after, day(f"ReportDate{side}"))
                 steps.append((day(f"ReportDate{side}"), h, "REPORTED" if rep.startswith("Favorable") else
                               f"{rep} report" if rep == "Unfavorable" else rep))
-            if day(f"SecondReadingDate{side}") and not (day(f"ReportDate{side}") and rep):
-                steps.append((day(f"SecondReadingDate{side}"), h, "REPORTED"))  # reported, though the list has no date for it
             if day(f"SecondReadingDate{side}"):
+                second = calendar_day(session, h, day(f"SecondReadingDate{side}"), after)
+                after = max(after, second)
+                if not (day(f"ReportDate{side}") and rep):
+                    steps.append((second, h, "REPORTED"))  # reported, though the list has no date for it
                 amended = "amend" in text(b.get(f"SecondReadingAction{side}")).lower()
-                steps.append((day(f"SecondReadingDate{side}"), h, "Second reading, amended" if amended else "Second reading"))
+                steps.append((second, h, "Second reading, amended" if amended else "Second reading"))
             third = text(b.get(f"ThirdReadingAction{side}"))
             if day(f"ThirdReadingDate{side}") and third:
-                steps.append((day(f"ThirdReadingDate{side}"), h, f"PASSED {HOUSE[h].upper()}" if third.startswith("Passed") else f"Third reading {third.lower()}"))
-        steps.sort(key=lambda s: s[0])
-        # Each third reading's roll call, matched by house, bill and legislative day.
-        # The committees' votes first (fetch.py's committee_votes()), named as this bill's committees are.
-        names_ = {origin: [text(b.get("CommitteePrimaryOrigin")), text(b.get("CommitteeSecondaryOrigin"))],
-                  other: [text(b.get("CommitteePrimaryOpposite")), text(b.get("CommitteeSecondaryOpposite"))]}
-        votes = committee_votes(session, p, names_, seat_of, served)
-        for d_, h_, t_ in steps:
-            if t_.startswith("PASSED") or t_.startswith("Third reading"):
-                v_ = floor_vote(session, h_, p, d_, seat_of, served)
+                # Its roll call, matched by house, bill and legislative day, and dated by its calendar day.
+                v_ = floor_vote(session, h, p, day(f"ThirdReadingDate{side}"), seat_of, served)
                 if v_:
-                    votes.append(v_)
+                    floor_votes.append(v_)
                 else:
                     VOTE_STATS[session]["no roll call"] += 1
+                on = v_[3] if v_ else calendar_day(session, h, day(f"ThirdReadingDate{side}"), after)
+                after = max(after, on)
+                steps.append((on, h, f"PASSED {HOUSE[h].upper()}" if third.startswith("Passed") else f"Third reading {third.lower()}"))
+        steps.sort(key=lambda s: s[0])
+        # The committees' votes first (fetch.py's committee_votes()), named as this bill's committees are, then the floor's.
+        names_ = {origin: [text(b.get("CommitteePrimaryOrigin")), text(b.get("CommitteeSecondaryOrigin"))],
+                  other: [text(b.get("CommitteePrimaryOpposite")), text(b.get("CommitteeSecondaryOpposite"))]}
+        votes = committee_votes(session, p, names_, seat_of, served) + floor_votes
         last_day = max((s[0] for s in steps), default=f"{session}-01-01")
         passed = {s[1] for s in steps if s[2].startswith("PASSED")}
         chapter = re.search(r"CH(\d+)", b.get("ChapterNumber") or "")

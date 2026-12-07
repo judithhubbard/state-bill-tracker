@@ -168,3 +168,6 @@ bundled. So states/omnibus.py marks none, on purpose, and no bill is marked as h
   now counts. 2023: 314 laws, 3 vetoes (was 313 / 4). The light years (2015-22) checked the same way from each vetoed
   bill's page (34 pages): every veto stood (S 1011 of 2015, S 1057 of 2017, H 135, H 214 and S 1136 of 2021, S 1381 of
   2022 failed in the Senate; H 501 of 2018 in the House).
+- **Failed votes with more yeas than nays (2026-12-06).** A joint resolution's "46-23 (it needed two-thirds)" and a failed
+  veto override carry vote[7] "F"; the override names itself, "Senate floor: failed to override the veto · 20–14" (S 1023
+  of 2025 read "Senate overrode the veto · 20–14").

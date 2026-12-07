@@ -628,13 +628,34 @@ def current_vers(r):
     return r["vers"]
 
 
+def party_in(party_of, house, name):
+    """A sponsor's party: the version's own house's member of that name, else a member of the other house with it, when
+    only one is (a version lists both houses' sponsors without saying which: South Dakota's House bills name their
+    Senate prime sponsor and co-sponsors, Colorado's and California's too, and party_of keys each member by their own
+    house; until 2026-12-06 they were missed, and 39% of South Dakota's bills had no party badge)."""
+    p = party_of.get((house, name))
+    if p or not name or not party_of:
+        return p
+    kept = _BY_NAME.get(id(party_of))
+    if not kept or kept[0] is not party_of or kept[1] != len(party_of):
+        index = defaultdict(dict)
+        for (h, n), q in party_of.items():
+            index[n][h] = q
+        kept = _BY_NAME[id(party_of)] = (party_of, len(party_of), index)
+    other = {q for h, q in kept[2].get(name, {}).items() if h != house}
+    return other.pop() if len(other) == 1 else None
+
+
+_BY_NAME = {}  # (party_in(): each party_of's members by name, made once)
+
+
 def bill_parties(r, party_of):
     """How many sponsors and co-sponsors of each party are on either version (a rewritten bill: the new text's,
     current_vers()): [D, R]."""
     found = {}
     for v in current_vers(r):
         for n in [v["sponsor"]] + v.get("cosponsors", []):
-            p = party_of.get((v["p"][0], n))
+            p = party_in(party_of, v["p"][0], n)
             if p:
                 found[(v["p"][0], n)] = p
     vals = list(found.values())
@@ -666,7 +687,7 @@ def sponsor_class(r, party_of):
         names = [v["sponsor"]] + v.get("cosponsors", [])
         k = max(1, v.get("primes") or 1)
         for i, n in enumerate(names):
-            p = party_of.get((house, n)) if n else None
+            p = party_in(party_of, house, n) if n else None
             if p not in ("D", "R"):
                 continue
             everyone[(house, n)] = p
@@ -1610,8 +1631,9 @@ def profiles(session, recs, legs, party_of, prev_recs=None, joined=None):
             seat = seat_of(v["p"][0], v)
             if seat in stats and v["actions"] and name_key(v["sponsor"] or "").split()[-1:] == [last_of[seat]]:
                 first_bill[seat] = min(first_bill.get(seat, "9999"), v["actions"][0][0])
-        for h, kind, comm, date, y, n, ny, *_ in r["votes"]:
-            if kind != "F":
+        for h, kind, comm, date, y, n, ny, *rest in r["votes"]:
+            # (A voice vote, "VP"/"VF", names no one and counts no one: not a roll call anyone missed.)
+            if kind != "F" or str(rest[0] if rest else "").startswith("V"):
                 continue
             absent, day = set(), str(date)[:10]
             for m, code in ny:
@@ -2729,11 +2751,12 @@ def follow_targets(session, recs):
     return out
 
 
-def status_inputs(session, recs, agenda_of=None, later_of=None, texts=None, into_of=None):
+def status_inputs(session, recs, agenda_of=None, later_of=None, texts=None, into_of=None, party_of=None):
     """What write_status() reads from a session's records: {"rows": [[record index, number, its row's first seven
     columns, the day it went to the governor, its committee meetings ([[when, committee]], all of them: write_status()
     keeps those still to come), "b"/"v" flags, its later version, its second number, the omnibus bill it's now part of
-    (into_of: follow_targets())]], "alias"}. Kept with the data (data_bundle())."""
+    (into_of: follow_targets()), how its versions differ (differ_words()), its sponsors' party (sponsor_class(), from
+    party_of: "D", "R", "B" or "")]], "alias"}. Kept with the data (data_bundle())."""
     base = lambda n: re.sub(r"(?<=\d)[A-Z]$", "", n)
     into_of = into_of or {}
     rows, alias, taken, seo = [], {}, {}, {}
@@ -2752,7 +2775,7 @@ def status_inputs(session, recs, agenda_of=None, later_of=None, texts=None, into
         later = later_of(i) if later_of else None
         rows.append([i, lead, [r["nums"][0], r["title"][:140], r["stage"], r["last"] or "", (acts[-1][1] if acts else "")[:120],
                                r["comm"] or "", "const" if "const" in (r["topics"] or []) else ""], deliv, meets, flags, later,
-                     r["nums"][1] if len(r["nums"]) > 1 else "", into_of.get(i, ""), differ_words(r)])
+                     r["nums"][1] if len(r["nums"]) > 1 else "", into_of.get(i, ""), differ_words(r), sponsor_class(r, party_of or {})])
         for n in r["nums"][1:]:
             alias[base(n)] = lead
         seo[lead] = seo_record(r, (texts or {}).get(lead))
@@ -2812,7 +2835,8 @@ def write_status(session, inputs, page, live, facts=None, labels=None, current=N
     later session ([session, number]), the status words (bill_labels(): as its state's page words them), the latest day
     with news (an action that isn't paperwork; left empty when it's the last action's day, "-" when there's none), its
     second number as the state's Bills list shows it under the first (New York's same-as bill: "S7547A"), the omnibus bill
-    its contents are now in (follow_targets(): /your-bills/ groups it as that bill, from that bill's own row)]}, "alias": {the record's other
+    its contents are now in (follow_targets(): /your-bills/ groups it as that bill, from that bill's own row), its
+    sponsors' party (sponsor_class(): "D", "R", "B"; the rows' badge)]}, "alias": {the record's other
     numbers: its first}}; the columns after the seventh are left off from the last one that's empty. The watchlist keys
     bills as "<session>:<number without the letter>". facts: the session's facts the rules read (write_status_shards())."""
     from datetime import date, timedelta
@@ -2823,7 +2847,9 @@ def write_status(session, inputs, page, live, facts=None, labels=None, current=N
         lab = labels[i] if labels else ["", "", ""]
         flags += lab[1]
         news = "" if lab[2] == row[3] else lab[2] or "-"  # ("-": nothing but paperwork)
-        extra = [deliv, meets, flags, later or "", lab[0], news, (other or [""])[0], other[1] if len(other) > 1 else ""]
+        # (The sponsors' party last, sponsor_class()'s: the rows' badge, 2026-12-06; inputs from before it have none.)
+        extra = [deliv, meets, flags, later or "", lab[0], news, (other or [""])[0], other[1] if len(other) > 1 else "",
+                 other[3] if len(other) > 3 else ""]
         while extra and not extra[-1]:
             extra.pop()
         # (The latest news in the state page's own words, bill_labels()'s: what "New:" says on the pages without it.)
@@ -2929,7 +2955,7 @@ def write_status_shards(session, bills, alias, page, live, facts=None, seo=None)
 # bills the list shows first: in the rows part and the shards (laws, committees, co-sponsors' count, program, law,
 # parties, the main topic, the governor's signing memo, the committee it's in; and each version's co-sponsors' count,
 # status and committee)...
-ROW_COLS = {2: [], 3: [], 10: -1, 12: 0, 15: -1, 16: -1, 21: "", 25: "", 27: "", 33: []}
+ROW_COLS = {2: [], 3: [], 10: -1, 12: 0, 15: -1, 16: -1, 21: "", 25: "", 27: "", 33: [], 35: ""}
 # ... and in the shards only:
 DETAIL_COLS = {1: "summary", 14: "lawCode", 22: "votes", 26: "similar", 28: "vetoNote"}
 DETAIL_EMPTY = {"summary": "", "lawCode": "", "votes": [], "similar": [], "vetoNote": 0}
@@ -3175,11 +3201,14 @@ def split_payload(data, current=True, hooks=None):
     acts = lambda j, f: [[[a[0], f(a[1])] for a in v[5]] for v in cols[17][j]]
     cos = lambda j, f: [[f(x) for x in v[6]] for v in cols[17][j]]
     # A bill's ROW_COLS: [laws, committees, co-sponsors, program, law, parties, main topic, [[co-sponsors, status,
-    # committee] for each version], signing memo, committee], and the recordings of its hearings where it has any.
+    # committee] for each version], signing memo, committee], the recordings of its hearings where it has any, and its
+    # sponsors' party where it has one (sponsor_class(), 2026-12-06: then the recordings' slot is kept, [] for none).
     g = _keep_none
+    vids = lambda j: cols[33][j] if len(cols) > 33 else []
+    pcls = lambda j: cols[35][j] if len(cols) > 35 else ""
     more = lambda j, f: [[g(f)(x) for x in cols[2][j]], [g(f)(x) for x in cols[3][j]], cols[12][j], g(f)(cols[15][j]),
                          g(f)(cols[16][j]), cols[21][j], cols[25][j], [[v[2], g(f)(v[3]), g(f)(v[4])] for v in cols[17][j]],
-                         cols[27][j], g(f)(cols[10][j])] + ([cols[33][j]] if len(cols) > 33 and cols[33][j] else [])
+                         cols[27][j], g(f)(cols[10][j])] + ([vids(j) or [], pcls(j)] if pcls(j) else [vids(j)] if vids(j) else [])
     # A chapter amendment's panel shows the memo of the law it changes (tracker.html's amendedBills(), chapterAmendment():
     # the first bill with either number): that bill comes with its shard too.
     first_with = {}
@@ -3713,6 +3742,8 @@ def compute(prev=None):
             return sidx[x]
 
         party_of = parties(session, recs)
+        # (The sponsors' party class, sponsor_class(), as the issue pages and status rows read it: other sessions' parties too.)
+        class_party = {**other_party, **party_of}
         resolve = assembly_resolver(session)
         # Senate committee agendas (current session only): when a committee takes up the bill.
         apath = os.path.join(P.DATA, f"agendas_{session}.json")
@@ -3743,6 +3774,10 @@ def compute(prev=None):
             seen = []
             for v in r["vers"]:
                 for d, c, u, *audio in named(video_of, r, v["p"]):
+                    # (Never a day that isn't one, or is still to come: Utah's 2025 floor videos, "27/2/2025" read as
+                    # 2025-27-02, showed as "Mar 2, 2027". data_check fails on them; here they're left out.)
+                    if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])", d[:10]) or d[:10] > today_here():
+                        continue
                     x = [d.replace("-", ""), c, u] + (["audio"] if audio[:1] == ["audio"] else [])
                     if x not in seen:
                         seen.append(x)
@@ -3782,9 +3817,11 @@ def compute(prev=None):
 
         # A vote's eighth field, when a converter gives one, is its result where the count alone says otherwise ("F": a
         # majority of those voting that still failed, "P", and "RP"/"RF" for a motion to reconsider: California's), read
-        # by tracker.html's decodeVotes() as `result`.
+        # by tracker.html's decodeVotes() as `result` ("H": a motion that held the bill, as continuing it; "VP"/"VF" a voice
+        # vote). Its ninth, what the vote did where "approved" would be wrong ("Continued to next year"), is `did`; its
+        # tenth, on a record joining two bills, the other bill's number when the vote was that bill's (`of`).
         def enc_votes(votes):
-            return [[h, kind, S(comm), date.replace("-", ""), y, n, [[S(member_id(m)), code] for m, code in ny]] + list(rest[:1])
+            return [[h, kind, S(comm), date.replace("-", ""), y, n, [[S(member_id(m)), code] for m, code in ny]] + list(rest[:3])
                     for h, kind, comm, date, y, n, ny, *rest in votes]
         def veto_note(i, r):
             """[year, governor, reasons, bill numbers, 1 if this bill's own veto, kind(, scanned letter's address)] or 0.
@@ -3849,7 +3886,9 @@ def compute(prev=None):
                          # Passed both houses in different versions, how different (states/differ_level.py, Congress's
                          # states/us/differ.py; 2026-12-05): [level, [parts added], [parts dropped], [more added, more
                          # dropped], [the amendments' own lines]]; in the list part, as the row says the level.
-                         differ_how(r)])
+                         differ_how(r),
+                         # Its sponsors' party, "D", "R", "B" or "" (sponsor_class(); a ROW_COLS column): the watchlist row's badge.
+                         sponsor_class(r, class_party)])
 
         data = {
             "session": session,
@@ -4056,7 +4095,8 @@ def compute(prev=None):
                     return None
                 e = max(newer, key=lambda e: e[0])
                 return [e[0], re.sub(r"(?<=\d)[A-Z]$", "", e[1].split(" / ")[0])]
-            core["status"] = status_inputs(session, recs, agenda_of, later_of, texts, follow_targets(session, recs) if session >= current else None)
+            core["status"] = status_inputs(session, recs, agenda_of, later_of, texts, follow_targets(session, recs) if session >= current else None,
+                                           class_party)
         else:
             # (The name each legislator goes by in the bill data, as on the public site: api_names(), the one copy.)
             if data.get("legislators"):

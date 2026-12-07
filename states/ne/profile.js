@@ -15,7 +15,7 @@ const STATE = {
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   trackVote: ["The senators vote", "three rounds"],
-  unsigned: [{ law: "Not signed in 5 days: becomes law", tip: "Sundays excepted." }],
+  unsigned: [{ law: "Not signed in 5 days: becomes law", tip: "Not counting Sundays." }],
   override: { t: "Three-fifths can override", tip: "30 of the 49 senators." },
   titles: { L: "Sen." },
   memberWords: { L: "state senator" },
@@ -83,7 +83,7 @@ const STATE = {
     const [y, m, d] = iso.split("-").map(Number), t = new Date(y, m - 1, d + n);
     return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
   },
-  // Days counted with Sundays excepted.
+  // Days counted without Sundays.
   plusWeekdays(iso, n) {
     const [y, m, d] = iso.split("-").map(Number), t = new Date(y, m - 1, d);
     while (n > 0) { t.setDate(t.getDate() + 1); if (t.getDay() !== 0) n--; }
@@ -92,7 +92,7 @@ const STATE = {
   // Bills die with the second session: every bill still pending is indefinitely postponed on its last day.
   sessionEnds: (session) => STATE.adjourns(session + 1),
   floorVotesEnd: false,
-  // The governor has 5 days (Sundays excepted) after a bill is presented to sign or veto it; a bill not returned becomes
+  // The governor has 5 days (not counting Sundays) after a bill is presented to sign or veto it; a bill not returned becomes
   // law. When the Legislature adjourns before then, a veto goes to the Secretary of State within 5 days after adjournment
   // (Constitution, Art. IV, sec. 15). The governor can veto items of appropriation.
   govDeadline(iso) {
@@ -100,16 +100,18 @@ const STATE = {
     const end = STATE.adjourns(+iso.slice(0, 4)), due = STATE.plusWeekdays(iso, 5);
     return iso <= end && due > end ? STATE.plusDays(end, 5) : due;
   },
-  dueLabel: () => "Governor's decision due (5 days, Sundays excepted; 5 days after the session ends for bills presented at its close)",
+  dueLabel: () => "Governor's decision due (5 days, not counting Sundays; 5 days after the session ends for bills presented at its close)",
 
   passedBothBy: (session) => STATE.plusDays(STATE.adjourns(session + 1), 5),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
   // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 5 days,
-  // Sundays excepted (Const. Art. IV, sec. 15).
+  // not counting Sundays (Const. Art. IV, sec. 15).
   waitingLine: (live) => live ? "Once sent, the governor has 5 days, not counting Sundays" : "",
   passedBothGroup: ["Before the governor's deadline", () => "Bills that pass on Final Reading are signed by the Speaker and the presiding officer and presented to the governor, usually the same day or a few days later."],
   passedBothNext: () => ({
-    what: "the Speaker and the presiding officer sign it and it goes to the governor, who has 5 days (Sundays excepted) to sign or veto it; a bill the governor doesn't act on becomes law. The governor can veto items in an appropriation bill. Overriding a veto takes three-fifths of the senators, 30 of 49.",
+    what: "it goes to the governor, who has 5 days to sign or veto it.",
+    term: "5 days",
+    tip: "Not counting Sundays. A bill the governor doesn't act on becomes law. The governor can veto items in a spending bill. Overriding a veto takes three-fifths of the senators, 30 of 49.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
@@ -193,7 +195,7 @@ const STATE = {
         [intro2, "down", LEG, `January ${Y + 1}`, "The 10-day limit on new bills again."],
         [a2, "down", LEG, MDY(a2), "The Legislature ends. Every bill still pending is indefinitely postponed."],
       ],
-      note: "The governor has 5 days (Sundays excepted) to act on a bill.",
+      note: "The governor has 5 days (not counting Sundays) to act on a bill.",
     };
   },
   waitingHead: "On the way to the governor",
@@ -224,7 +226,7 @@ const STATE = {
     "On the floor: General File (the first round of debate), Select File (the second) or Final Reading (the vote that passes it). The Speaker decides when bills come up; priority bills come first, and ending a filibuster takes 33 votes.",
     "",
     "Passed on Final Reading. The Speaker and the presiding officer sign it, then it goes to the governor (a constitutional amendment goes to the voters).",
-    "Presented to the governor, who has 5 days (Sundays excepted) to sign or veto it.",
+    "Presented to the governor, who has 5 days (not counting Sundays) to sign or veto it.",
     "Became law: signed, or not returned within 5 days, or passed over a veto.",
     "Vetoed by the governor. Overriding takes three-fifths of the senators (30 of 49).",
   ],
@@ -267,11 +269,11 @@ const STATE = {
     houses: {
       note: (y) => (y % 2 ? "The Appropriations Committee writes the budget bills; they're due to pass by the session's 80th day, usually in May."
         : "The Appropriations Committee adjusts the two-year budget; the bills are due to pass by the session's 50th day."),
-      reps: ["urge the Appropriations Committee to include money for it", "urge the Appropriations Committee to leave it out"],
-      chair: ["include money for it in the budget", "leave it out of the budget"],
+      reps: ["help get it into the budget", "help keep it out of the budget"],
+      chair: ["include it in the budget", "leave it out of the budget"],
       role: () => "Chairs the Appropriations Committee, which writes the budget.",
     },
     chairLabel: () => "The Appropriations Committee's chair",
-    afterNote: "Bills whose A bills cost the General Fund money can now come up for their final votes.",
+    afterNote: "Bills that cost money can now come up for their final votes.",
   },
 };

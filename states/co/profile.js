@@ -13,7 +13,7 @@ const STATE = {
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "relay",
-  unsigned: [{ law: "Not signed in 10 days: becomes law", tip: "Sundays excepted; 30 days after the session for bills that arrive at the end." }],
+  unsigned: [{ law: "Not signed in 10 days: becomes law", tip: "Not counting Sundays; 30 days after the session for bills that arrive at the end." }],
   override: "Two-thirds can override",
   titles: { S: "Sen.", H: "Rep." },
   memberWords: { S: "state senator", H: "state representative" },
@@ -57,7 +57,7 @@ const STATE = {
     return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
   },
   sessionEnds: (year) => STATE.dated[year] || STATE.plusDays(STATE.opens(year), 119),
-  // The governor has 10 days (Sundays excepted) during the session, and 30 days after it adjourns (Art. IV, sec. 11).
+  // The governor has 10 days (not counting Sundays) during the session, and 30 days after it adjourns (Art. IV, sec. 11).
   govDeadline(iso) {
     if (!iso) return null;
     const ymd = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
@@ -73,7 +73,7 @@ const STATE = {
   passedBothBy: (session) => STATE.govDeadline(STATE.sessionEnds(session)),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
   // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 10 days,
-  // Sundays excepted, or 30 days after the adjournment (Const. Art. IV, sec. 11); the session's 120 days are fixed by
+  // not counting Sundays, or 30 days after the adjournment (Const. Art. IV, sec. 11); the session's 120 days are fixed by
   // Art. V, sec. 7.
   waitingLine(live) {
     if (!live) return "";
@@ -83,7 +83,9 @@ const STATE = {
   },
   passedBothGroup: ["Before the governor's deadline", () => "Bills that pass both houses are signed by the Speaker and the Senate President, then go to the governor."],
   passedBothNext: () => ({
-    what: "the Speaker and the Senate President sign it, and it goes to the governor, who can sign it or veto it (or veto items in a budget bill). A bill the governor doesn't act on becomes law.",
+    what: "it goes to the governor, who can sign or veto it.",
+    term: "sign or veto it",
+    tip: "First the Speaker and the Senate President sign it. The governor can veto items in a budget bill. A bill the governor doesn't act on becomes law.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
@@ -132,7 +134,7 @@ const STATE = {
         [adj, "down", LEG, MD(adj), "The session adjourns. Bills that didn't pass both houses die."],
         [STATE.plusDays(adj, 91), "down", LEG, MD(STATE.plusDays(adj, 91)), "Most new laws take effect, 90 days after the session ends."],
       ],
-      note: "The governor has 10 days (Sundays excepted) to act during the session, and 30 days after it ends for bills passed at the end.",
+      note: "The governor has 10 days (not counting Sundays) to act during the session, and 30 days after it ends for bills passed at the end.",
     };
   },
   waitingHead: "On the way to the governor",
@@ -162,7 +164,7 @@ const STATE = {
     "A committee sent it to the floor. The full house debates and amends it on second reading, then votes on third reading.",
     "Passed the House or the Senate, but not both. Both houses have to pass the same text.",
     "Passed both houses. The Speaker and the Senate President sign it, then it goes to the governor.",
-    "Sent to the governor, who has 10 days (Sundays excepted) during the session or 30 days after it.",
+    "Sent to the governor, who has 10 days (not counting Sundays) during the session or 30 days after it.",
     "Signed into law (or became law without the governor's signature, or over a veto).",
     "Vetoed by the governor. Overriding a veto takes two-thirds of each house.",
   ],
@@ -179,4 +181,41 @@ const STATE = {
   commNotes: {},
   moneyCommittees: { S: "Appropriations", H: "Appropriations" },
   secondCommittee: "Bills that cost money go on to the Appropriations Committee.",
+  // The money step (2026-12-05; states/co/money.py, states/co/NOTES.md "The money step"; tracker.html's moneyAhead() calls
+  // this): a bill in a house's Appropriations Committee (the version's status says which house: "Passed the Senate" is the
+  // House's), with what became of such bills in the finished sessions (DATA.moneyRoute.sent: [sent, laws, laws reported
+  // after the Long Bill passed, held]). The Long Bill itself gets no line.
+  moneyLine: (b, M, R, inComm) => {
+    const v = b.vers.find((x) => x.committee && commKey(x.committee) === "appropriations");
+    if (!v || /\bLong Appropriations Bill\b/i.test(b.title || "")) return null;
+    const st = v.statusDesc || "", h = /^In Senate|Passed the House/i.test(st) ? "S" : /^In House|Passed the Senate/i.test(st) ? "H" : null;
+    const x = h && R.sent?.[h];
+    if (!h) return null;
+    // (The owner's plain pattern of 2026-12-05: what's going on, how bills like it did, then fundStep()'s note.)
+    const rule = h === "H" ? " (House Rule 25(e)(1)(E.3))" : "";
+    const tip = `A bill that costs the state money carries its own appropriation, so once a committee approves it on its merits it goes to the Appropriations Committee, which weighs its cost${rule}. The Joint Budget Committee writes the budget, the Long Bill, in February and March; it passes in April, and the Appropriations Committees take up many of these bills after that, from the money the budget leaves for new laws. The session ends in early May.`;
+    const what = `This bill would cost money, so it also goes to the ${TERM(`${HOUSE[h]} Appropriations Committee`, tip)}.`;
+    if (!(x?.[0] >= 40)) return { lines: [what], likely: true };
+    const r = x[1] >= 20 ? x[2] / x[1] : 0, after = r >= 0.6 ? ", most after the budget passed in April" : r >= 0.4 ? ", about half of them after the budget passed in April" : "";
+    return { lines: [what, likeIt(x[1] / x[0], R.years[0], R.years[1], { tail: after })], likely: true };
+  },
+  // The funding asks (fundStep(), 2026-12-05): one budget a year, the Long Bill, written by the Joint Budget Committee from
+  // the governor's request of early November and passed in April. Bills that cost money aren't funded in the Long Bill
+  // (it follows current law) but by their own appropriation clauses, so the asks are to the Appropriations Committees and
+  // your legislators until the budget passes (money.py gives no house days, so no "final budget" season), then
+  // afterNote: the committees take up most of these bills in the session's last weeks (the bill's own committee row asks
+  // the chair).
+  fundCal: {
+    govDue: (y) => `${y - 1}-11-01`,
+    govWhen: "in November",
+    govLabel: "The governor's budget request",
+    houses: {
+      note: "After the budget passes in April, the committee decides which bills to pay for from the money left over.",
+      reps: ["help get it funded", "help keep it from being funded"],
+      chair: ["fund it", "not fund it"],
+      role: (h) => `Chairs the ${HOUSE[h]} Appropriations Committee, which weighs what bills cost.`,
+    },
+    chairAsk: ["fund it", "not fund it"],
+    afterNote: "Now the committee decides which bills to pay for from the money left over, before the session ends in early May.",
+  },
 };

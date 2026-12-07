@@ -372,7 +372,7 @@ function places(sts) {
 function listTags(l, slug) {
   const codes = Array.isArray(l.bills) ? l.bills : [];
   const sts = l.state === "all"
-    ? [...new Set(codes.map((b) => String(b).replace(/^-/, "").split(":")[0]).filter((s) => /^[a-z]{2}$/.test(s)))].sort()
+    ? [...new Set(codes.map((b) => String(b).replace(/^[-+]/, "").split(":")[0]).filter((s) => /^[a-z]{2}$/.test(s)))].sort()
     : [l.state];
   const n = codes.length, title = String(l.title || "").trim() || "A shared list of bills";
   const where = sts.length ? ` in ${places(sts)}` : "";

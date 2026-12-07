@@ -17,7 +17,7 @@ const STATE = {
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "relay",
-  unsigned: [{ law: "Not signed in 10 days: becomes law", tip: "Sundays excepted." }, { dies: "The Legislature adjourns and doesn't meet again, not signed: dies (pocket veto)", term: "pocket veto", tip: "When the Legislature adjourns first, the governor can hold a bill until three days after it meets again. If it doesn't meet again, the bill dies, with no veto to override." }],
+  unsigned: [{ law: "Not signed in 10 days: becomes law", tip: "Not counting Sundays." }, { dies: "Not signed, and the Legislature doesn't meet again: dies (pocket veto)", term: "pocket veto", tip: "When the Legislature adjourns first, the governor can hold a bill until three days after it meets again. If it doesn't meet again, the bill dies, with no veto to override." }],
   override: { t: "Two-thirds can override", tip: "Two-thirds of the members present in each house." },
   titles: { S: "Sen.", H: "Rep." },
   memberWords: { S: "state senator", H: "state representative" },
@@ -66,7 +66,7 @@ const STATE = {
     return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
   },
   sessionEnds: (session) => STATE.plusDays(STATE.convenes(session + 1), -1),
-  // The governor has 10 days, Sundays excepted, to sign or veto a bill; one she doesn't act on becomes law. When the
+  // The governor has 10 days, not counting Sundays, to sign or veto a bill; one she doesn't act on becomes law. When the
   // Legislature adjourns first, she can hold it until three days after it meets again; if the Legislature doesn't meet
   // again, a held bill doesn't become law (Constitution of Maine, Art. IV, Part 3, sec. 2). Only a session's final
   // adjournment keeps a bill from being returned, not a break before veto day (Opinion of the Justices, 2015 ME 107): the
@@ -87,16 +87,18 @@ const STATE = {
   },
   // The last day the governor acts on the second session's bills (for Statistics' "so far").
   govLastDay: (session) => STATE.tenDays(STATE.vetoDays[session + 1] || STATE.adjourns(session + 1)),
-  dueLabel: () => "Governor's decision due (10 days, Sundays excepted, after it's enacted)",
+  dueLabel: () => "Governor's decision due (10 days, not counting Sundays, after it's enacted)",
 
   passedBothBy: (session) => STATE.govLastDay(session),
   passedBothNote: (live) => live ? "Waiting for the governor" : "No governor's action recorded",
   // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 10 days,
-  // Sundays excepted (Const. Art. IV, Pt. 3, sec. 2). Nothing after the governor's last day on the second session's bills.
+  // not counting Sundays (Const. Art. IV, Pt. 3, sec. 2). Nothing after the governor's last day on the second session's bills.
   waitingLine: (live) => live && isoToday() <= STATE.passedBothBy(DATA.session) ? "Once sent, the governor has 10 days, not counting Sundays" : "",
-  passedBothGroup: ["Before the governor's deadline", () => "Bills enacted by both houses go to the governor, who has 10 days (Sundays excepted) to act."],
+  passedBothGroup: ["Before the governor's deadline", () => "Bills enacted by both houses go to the governor, who has 10 days (not counting Sundays) to act."],
   passedBothNext: () => ({
-    what: "it goes to the governor, who has 10 days (Sundays excepted) to sign it or veto it. A bill the governor doesn't act on becomes law; one enacted as the Legislature adjourns can be held until it meets again.",
+    what: "it goes to the governor, who has 10 days to sign or veto it.",
+    term: "10 days",
+    tip: "Not counting Sundays. A bill the governor doesn't act on becomes law; one passed as the Legislature adjourns can be held until it meets again.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
@@ -149,7 +151,7 @@ const STATE = {
         [o2, "up", LEG, MD(o2), "The second session: budget changes, carried-over bills and emergency bills."],
         [a2, "down", LEG, MD(a2), "The second session ends; lawmakers return later for vetoes. Bills not enacted die."],
       ],
-      note: "The governor has 10 days (Sundays excepted) to act on a bill.",
+      note: "The governor has 10 days (not counting Sundays) to act on a bill.",
     };
   },
   waitingHead: "On the way to the governor",

@@ -590,3 +590,54 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
     shows no new kinds of difference; keep apps.azleg.gov's bill list (final dispositions, substitutions, BillId) and,
     while the service lacks them, read conference committees for the few bills whose FinalDisposition or documents
     mention one (one apps.azleg.gov request each), or ask the webmaster where the service keeps them.
+
+## The money step (2026-12-05; states/az/money.py, profile.js `moneyLine` and `fundCal`)
+
+- **Rules (azleg.gov, read 2026-12-05):** the governor submits the budget "not later than five days after the regular
+  session of the legislature convenes" (A.R.S. 35-111; the session opens the second Monday of January, so by about January
+  16-17); the fiscal year starts July 1; the general appropriation bill holds nothing but appropriations, every other
+  appropriation is a separate one-subject bill (Ariz. Const. art. IV, pt. 2, sec. 20). The Speaker and the President assign
+  a bill's committees at first reading; a bill that spends money is usually assigned to Appropriations behind its policy
+  committee. No rule holds such bills for the budget (as Utah's or Wisconsin's do); the House rules of the 57th Legislature
+  weren't read for an Appropriations referral rule (azhouse.gov's PDF). The budget (the general appropriations act, the
+  budget reconciliation bills, capital outlay) is worked out by the leaders and the governor and passed in a few days:
+  the act that became law passed both houses June 15, 2024 (HB 2897/SB 1735), June 27, 2025 (SB 1735, after the governor
+  vetoed HB 2947 on June 25) and June 11, 2026 (SB 1847, after HB 4138's veto May 5). Days from the records (`budget()`).
+- **Only apps.azleg.gov's records name the committees:** Open States' 2023-24 copies say "Referred to committee", and
+  apps.azleg.gov's azleg_source.py dates each later referral only when the committee before reports the bill, so a bill
+  still in its policy committee doesn't show that Appropriations is assigned behind it (the assignment is in the raw
+  BillStatusAction rows; a Florida-style "It's also referred to Appropriations" line would need convert.py to keep them:
+  not done, the raw copy is only in GitHub's cache). The measured rates use sessions whose records name the committees
+  (`named()`: 2025 so far).
+- **What the records show** (measured on the live site's 2024-26 records, 2026-12-05; budget bills left out): bills whose
+  short title says they make an appropriation ("Appropriation; Woolford Road extension", "DPS; ballistic shield fund;
+  appropriation"; `is_ap()`, not constitutional amendments): 2024-25, 285 bills, 5 laws ("almost none became law on their
+  own"); 2025: of the 41 that got out of a first committee other than Appropriations, 40 went on to it. Bills sent to
+  Appropriations, 2025: House 186, 10 laws (about 30 vetoed); Senate 149, 24 laws. A referral's house is the version's own
+  until that house passes it.
+- **The line (moneyAhead() through `STATE.moneyLine`; plain words, the owner's pattern of 2026-12-05, docs/features.md):**
+  an appropriation bill: "This bill would spend state money, so it also needs a spot in the budget. Since 2024, 2% of
+  bills like it became law." (the routing share and the rule in the tip); else a bill in an Appropriations Committee:
+  "This bill would cost money, so it also goes to the House Appropriations Committee. In 2025, 5% of bills like it
+  became law." The funding asks for either, except a bill in Appropriations whose title is about taxes, exemptions,
+  credits or fees ("TPT; exemption; utilities; repeal": "It's in the House Appropriations Committee, which weighs what
+  bills cost.", no asks).
+- **The asks (`fundCal`):** the governor ("include it in the budget") until five days after the session opens; then your
+  legislators ("help get it into the budget") and each house's Appropriations chair ("include it in the budget") until
+  the general appropriations act passes, with the note "Arizona's budget is worked out by legislative leaders and the
+  governor, and usually passes in a few days in June."; then fundStep()'s after-note. No separate House and Senate budget
+  seasons. The web service names no House Appropriations chair (its CommitteeMembers refuses the committee), so the asks
+  went to the Speaker: profile.py's `HAND_CHAIRS` now names David Livingston (the committee's agenda, "Representative
+  Livingston, Chairman", read 2026-12-05) until the next Legislature convenes on 2027-01-11; contacts.py fills him in
+  while he's a member and the service names nobody. Add the new chair each January.
+- **Checked (2026-12-05, the live 2026 page with this code injected, dates shifted):** HB 2893 and HB 2285 (appropriations
+  for Navajo Nation projects, in House Appropriations): the appropriation line; asks to the governor on Jan 13, legislators
+  and leaders in March, the after-note on Jun 12. HB 4054 (veterans' reinvestment fund; appropriation; still in
+  Federalism, Military Affairs & Elections): the appropriation line and asks, right. HB 2683 (SNAP funding, in House
+  Appropriations): the House rate and asks, right. SB 1716 (clozapine, in Senate Appropriations, Transportation and
+  Technology): "Senate Appropriations Committee" rate, right (the committee's 2025 name). HB 2269 (a tax exemption's repeal
+  in House Appropriations): line right, asks were wrong, now left out. HB 2001 (in its policy committee, no appropriation
+  in the title): nothing, right. Weak spot: "Appropriations; named claimants" (the yearly claims bill) is an appropriation
+  bill that usually passes; the line's rate is still right for the group.
+- **Each January:** the Senate's money committee's name (`moneyCommittees.S`, "Appropriations, Transportation and
+  Technology" in 2026, "Appropriations" in 2025); a new Legislature (2027) may rename it.

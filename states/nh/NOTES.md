@@ -153,3 +153,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   Christine Parshall; since 2026-12-03 merge() itself checks this, so NH's own workaround was removed); 211
   new members (203 House, 8 Senate) have a name, seat and party only; the leaders are LEADERS_NEXT's (Simpson, Perkins
   Kwoka). `next_court()` takes over by itself once the General Court's file lists the new members.
+
+**The law's date (2026-12-06).** Lines with their day written out ("Enacted in accordance with Article 44 ... without the signature of the governor June 26 2025", HB 81, entered June 27) take that day, for the governor's lines only; a law over a veto is dated by the override, not the "Enacted in accordance with Article 44 ... Chapter 338" line entered the next day (HB 1102 of 2026). Since 2026-12-06: 9 laws of 2024-26.

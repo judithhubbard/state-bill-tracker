@@ -13,7 +13,7 @@ const STATE = {
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "relay",
-  unsigned: [{ law: "Not signed in 5 days: becomes law", tip: "Sundays excepted; 20 days after the session for bills that arrive in its last 5 days." }],
+  unsigned: [{ law: "Not signed in 5 days: becomes law", tip: "Not counting Sundays; 20 days after the session for bills that arrive in its last 5 days." }],
   override: "Two-thirds can override",
   titles: { S: "Sen.", H: "Rep." },
   memberWords: { S: "state senator", H: "state representative" },
@@ -63,8 +63,8 @@ const STATE = {
     return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
   },
   // Floor votes end when the second year's session adjourns (the page's default rule: no floor votes for three weeks).
-  // The governor has 5 days, Sundays excepted, while the Legislature is in session; a bill delivered in the last five
-  // days or after it adjourns gets 20 days, Sundays excepted, after adjournment (Art. III, sec. 12).
+  // The governor has 5 days, not counting Sundays, while the Legislature is in session; a bill delivered in the last five
+  // days or after it adjourns gets 20 days, not counting Sundays, after adjournment (Art. III, sec. 12).
   govDeadline(iso) {
     if (!iso) return null;
     const y = +iso.slice(0, 4), end = STATE.adjourns(y);
@@ -76,12 +76,12 @@ const STATE = {
     const after = plus(end, 20);
     return five <= end || iso > after ? five : after;
   },
-  dueLabel: () => "Governor's decision due (5 days, Sundays excepted, during the session; 20 after it ends)",
+  dueLabel: () => "Governor's decision due (5 days, not counting Sundays, during the session; 20 after it ends)",
 
   passedBothBy: (session) => STATE.sessionEnds(session),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
   // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 5 days,
-  // or 20 after the adjournment, Sundays excepted (Const. Art. III, sec. 12); each year's session length is fixed (Art.
+  // or 20 after the adjournment, not counting Sundays (Const. Art. III, sec. 12); each year's session length is fixed (Art.
   // II, sec. 12).
   waitingLine(live) {
     if (!live) return "";
@@ -118,7 +118,9 @@ const STATE = {
     return short ? `back to ${where}` : `Returned to ${where} when the ${reset.slice(0, 4)} session ended (has to pass again)`;
   },
   passedBothNext: () => ({
-    what: "the Speaker and the Senate President sign it, and it goes to the governor, who can sign it, veto it, or veto parts of it. A bill the governor doesn't act on becomes law.",
+    what: "it goes to the governor, who can sign or veto it.",
+    term: "sign or veto it",
+    tip: "First the Speaker and the Senate President sign it. The governor can veto parts of it. A bill the governor doesn't act on becomes law.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
@@ -141,7 +143,7 @@ const STATE = {
   findReps: "https://app.leg.wa.gov/districtfinder",
   oneNumber: true,
   diesAfterFloor: (y2) => `Unless lawmakers return for a special session, it dies when the biennium ends in January ${y2 + 1}.`,
-  outOfTimeLine: "Died when the biennium ended",
+  outOfTimeLine: "Died when the two-year session ended",
 
   // Bills a committee approves go to the Rules Committee, which decides which reach the floor; bills it won't move go
   // in its "X file".
@@ -180,7 +182,7 @@ const STATE = {
         [o2, "up", LEG, MD(o2), "The second session starts where the first left off."],
         [a2, "down", LEG, MD(a2), "The 60-day session ends. Bills that didn't pass both houses die."],
       ],
-      note: "The governor has 5 days (Sundays excepted) to act during a session, and 20 days after it ends for bills that arrive at the end.",
+      note: "The governor has 5 days (not counting Sundays) to act during a session, and 20 days after it ends for bills that arrive at the end.",
     };
   },
   waitingHead: "On the way to the governor",
@@ -205,12 +207,12 @@ const STATE = {
     "The Rules Committee placed it on the calendar for a vote of the full House or Senate.",
     "Passed the House or the Senate, but not both. Both houses have to pass the same text.",
     "Passed both houses. The Speaker and the Senate President sign it, then it goes to the governor.",
-    "Delivered to the governor, who has five days (Sundays excepted) during a session, or 20 after it ends.",
+    "Delivered to the governor, who has five days (not counting Sundays) during a session, or 20 after it ends.",
     "Signed into law (or became law without the governor's signature), with a chapter number in the session laws.",
     "Vetoed by the governor. Overriding a veto takes two-thirds of each house.",
   ],
   pastStageTips: [
-    "Never got out of committee before the biennium ended.",
+    "Never got out of committee before the two-year session ended.",
     "A committee approved it, but it never got a vote of the full house.",
     "Passed the House or the Senate, but not both.",
     "Passed both houses but was never sent to the governor.",

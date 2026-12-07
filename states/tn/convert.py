@@ -101,7 +101,11 @@ def decode(a, h, b, kind):
     # Referrals.
     m = re.match(r"(?:P\dC|P2C|PNC)?,?\s*(?:held on desk[^,]*,\s*)?ref(?:\.|er)? to (.+?)(?:\s+-\s+.*)?$", a, re.I) \
         or re.match(r"Passed on Second Consideration, refer to (.+)$", a) \
-        or re.match(r"(?:Re-)?[Rr]efer(?:red)? to (?:the )?(.+?)(?:\s+(?:w/|with) negative recommendation)?$", a)
+        or re.match(r"(?:Re-?)?[Rr]efer(?:red)? to (?:the )?(.+?)(?:\s+(?:w/|with) negative recommendation)?$", a) \
+        or re.match(r"Re-ref\.? (?:to )?(?!.*Subcommittee)(.+)$", a)
+    # ("Re-ref. Finance, Ways, and Means Committee", the House's re-referral, 2026-12-05: was read as no step, so HB 16 of
+    # 2025 stayed "in Calendar and Rules" while it waited behind the budget. A re-referral to a subcommittee keeps the
+    # bill in its committee, as "Assigned to s/c" does.)
     if m and not re.search(r"\bfailed\b", low) and not re.search(r"desk|caption", m.group(1), re.I):
         return [R(m.group(1))]
     # A House subcommittee works for its committee: the bill stays "in the Judiciary Committee" (its votes name the

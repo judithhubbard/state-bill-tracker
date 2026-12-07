@@ -2,7 +2,7 @@
 :root {
   --star: #c07f00; /* a starred bill's star: deeper than --gold so it shows on white (3.4:1) */
   --paper: #f5f7f8; --sheet: #ffffff; --ink: #132a2e; --ink-2: #46575c; --rule: #dde4e7; --navy: #00777e; --hover: #c98500;
-  --law-mark: #f0a00c; --new-ink: #8a5300; --veto-ink: #a3302a;
+  --law-mark: #f0a00c; --new-ink: #8a5300; --veto-ink: #a3302a; --ctl-d1: #c4d4f1; --ctl-d1-ink: #1b3566; --ctl-r1: #f2c6c0; --ctl-r1-ink: #6e1f18; --tile-off: #e8edf0; --tile-off-ink: #55656b;
   --st-0: #e8edf0; --st-0-ink: #46575c; --st-1: #dcecee; --st-1-ink: #18464c; --st-3: #fbefd6; --st-3-ink: #7a4f06;
   --st-5: #dcf1e4; --st-5-ink: #14613a; --st-6: #fae1df; --st-6-ink: #9a2b24;
   --display: "Archivo", "Archivo Fallback", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
@@ -11,7 +11,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --paper: #0f1515; --sheet: #172021; --ink: #e4eded; --ink-2: #a2b3b5; --rule: #2b3739; --navy: #4cc3be; --hover: #f2b53e;
-    --law-mark: #f2b53e; --new-ink: #f0cd85; --veto-ink: #f08a80;
+    --law-mark: #f2b53e; --new-ink: #f0cd85; --veto-ink: #f08a80; --ctl-d1: #2f4670; --ctl-d1-ink: #e3eaf7; --ctl-r1: #5c3431; --ctl-r1-ink: #f8dfdb; --tile-off: #1b2425; --tile-off-ink: #8b9c9e;
     --st-0: #222c2d; --st-0-ink: #a9b8ba; --st-1: #1c3234; --st-1-ink: #9fd8d4; --st-3: #3a2f17; --st-3-ink: #f0cd85;
     --st-5: #183a29; --st-5-ink: #8fdcb0; --st-6: #3d1f1d; --st-6-ink: #f5aaa2;
     color-scheme: dark;
@@ -19,7 +19,7 @@
 }
 :root[data-theme="dark"] {
   --paper: #0f1515; --sheet: #172021; --ink: #e4eded; --ink-2: #a2b3b5; --rule: #2b3739; --navy: #4cc3be; --hover: #f2b53e;
-  --law-mark: #f2b53e; --new-ink: #f0cd85; --veto-ink: #f08a80;
+  --law-mark: #f2b53e; --new-ink: #f0cd85; --veto-ink: #f08a80; --ctl-d1: #2f4670; --ctl-d1-ink: #e3eaf7; --ctl-r1: #5c3431; --ctl-r1-ink: #f8dfdb; --tile-off: #1b2425; --tile-off-ink: #8b9c9e;
   --st-0: #222c2d; --st-0-ink: #a9b8ba; --st-1: #1c3234; --st-1-ink: #9fd8d4; --st-3: #3a2f17; --st-3-ink: #f0cd85;
   --st-5: #183a29; --st-5-ink: #8fdcb0; --st-6: #3d1f1d; --st-6-ink: #f5aaa2;
   color-scheme: dark;

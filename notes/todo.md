@@ -105,6 +105,13 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   worktree-agent-a46771ca073aca745 (deleting was refused to the agents).
 
 ### Can be done now (ranked by value: people affected, then how soon sessions need it)
+0. **Bill filed again (idea, the owner said yes to listing it 2026-12-06):** when a watched or listed bill dies with its
+   session, find its refiled version in the next (same title or sponsor, new number), show "Filed again as HR 123" with
+   a one-click swap on watchlists and shared lists. Matches need checking (titles change; Congress's and states' alike).
+0b. **Congress: joined records carry another bill's title (found 2026-12-06):** e.g. HR7250 (Energy and Water 2027)
+   holds Fort Peck's actions and law 119-113; HR8800's titles read "Army Quantum Readiness Act"; HR7008's include a
+   rule's. Find where records are joined (states/twins.py or the Congress converter) and add a data_check for titles
+   that don't belong.
 0a. **File count near Cloudflare's 20,000 (2026-12-04):** publish 47341430836 built 20,565 files and stopped
    (build_site.sh's 19,500 stop): the issue pages' per-state older-bill files (LIGHT_SPLIT 300 KB) added ~1,200; raised to
    2.5 MB. Headroom stays thin (18,933 before today): done 2026-12-05 (branch
@@ -292,8 +299,11 @@ Each item says what's left, who it waits on, and when to look again. Detail live
 19. **From the coverage chart's gaps (remeasured 2026-12-03, claude.ai/artifact/2zaBRMjgXLDch13k6ghsWR), not yet
     planned elsewhere:** (a) **Money step in more states** (WI and OH built 2026-12-03; Pennsylvania, Illinois and Georgia
     built 2026-12-03; North Carolina, Michigan, New Jersey and Massachusetts built 2026-12-03, each NOTES.md "The money
-    step"): next by population and how much a budget decides bills' fates: Arizona, Tennessee, Maryland, Minnesota,
-    Colorado; measure each state's money-committee routing first. Left for later: Michigan's fiscal agency analyses
+    step"); Arizona, Tennessee, Maryland, Minnesota and Colorado built 2026-12-05 (profile `moneyLine`). Left from them:
+    Arizona's "also referred to Appropriations" line needs convert.py to keep pending assignments (GitHub's cache only) and
+    the Senate money committee's name each January; Minnesota's `fundCal.newGov` (2031) and Maryland's new-governor rule
+    (2031) by hand; Maryland's 2027 budget days from the roll calls in March; Tennessee's and Arizona's chairs aren't in
+    the contacts (asks go to the leaders); a data_check check for Tennessee's "Re-ref." trap (docs/data-traps.md). Left for later: Michigan's fiscal agency analyses
     ("FISCAL IMPACT", MCL 4.1502/4.1602) would say which bills cost money (only "What it does" is kept); North Carolina's
     governor's release days (`fundCal.released`) and New Jersey's later budget message for a new governor
     (`fundCal.later`, next 2030) and Michigan's `fundCal.newGovernor` (2031 if one is elected in 2030) are by hand;
@@ -379,6 +389,10 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   `python3 tools/goatcounter.py --days 30` prints the counts.
 
 ### Waiting on a date
+- **About 2027-01-10: the owner's list's federal bills filed again** (the owner, 2026-12-06): the 119th Congress ends
+  2027-01-03 and its bills die. Look up which bills on her list (earth-and-environment-bills-i-m-watching) were filed
+  again in the 120th (HR1849, HR2211, HR4482, HR4791, HR6184, HR2881, S1958, and S320/S4822 if the House doesn't act) and
+  swap in the new numbers with her OK. By hand: the site doesn't link a bill to its refiled version.
 - **About 2026-12-05: Google Search Console** (the owner set it up; traffic strategy 2026-12-03): the sitemap
   (https://statebilltracker.org/sitemap.xml, 175 child sitemaps) showed "Couldn't fetch" since Nov 28; resubmitted
   2026-12-03 and Google's live test says "URL is available to Google". Ask the owner whether Sitemaps now shows
@@ -517,11 +531,10 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   (March-June; peaks near 2,000), of the shared 9,000; other states' minor changes then wait more often for Sunday's
   datasets. To switch off when access returns: `SOURCE = "alison"`, then a full run of 2027 from the API.
 - **South Carolina's roll calls:** robots.txt now bars /votehistory (found 2026-12-01; fetch.py's VOTES_PAUSED, every vote
-  already saved kept). The owner asked the LSA 2026-12-01 through its website form; follow up about **Dec 15**, settle
-  before January. **Workaround if no or no answer:** the House and Senate Journals (not barred) print each roll call
-  with names ("Those who voted in the affirmative are: ..."); read votes from them as Montana's and Michigan's are (check
-  first that every roll call lists every name). "Don't drop this: from January, South Carolina's votes would otherwise
-  show totals only."
+  already saved kept). The owner asked the LSA 2026-12-01 through its website form; follow up about **Dec 15**. Since
+  2026-12-06 (the owner's decision) the House and Senate Journals give the roll calls (states/sc/journals.py; 99.7% of
+  the saved roll calls found, states/sc/NOTES.md). Left for the LSA's answer: excused vs not voting, which the journals
+  don't say. In January: read data_check's SC journal lines after the first session days (new layouts?).
 - **West Virginia:** www.wvlegislature.gov answers the owner's computer but refuses GitHub's runners (since about
   2026-11-23; the last copies are kept). The owner emailed webmaster@wvlegislature.gov (cc the Director of Reference &
   Information) 2026-11-30; follow up around **2026-12-08**; if still down in mid-December, the owner emails the Office of

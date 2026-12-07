@@ -176,3 +176,5 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   the elected seats come from the file and the 23 holdover senators from build(), through seated.merge() (returning
   senators keep their LegiScan id, email, phone, page); the new senators have a name, seat and party only until Open
   States lists them, when its own list takes over again by itself. Result: Senate 40 R, 8 D; House 75 R, 26 D.
+
+**The law's date (2026-12-06).** LegiScan's governor lines are dated by entry and write the governor's day: "Approved by Governor 05/07/2026" on 2026-05-11 (HB 2035); after the session, "Approved by Governor 06/14/2024" on the last day, 2024-05-30. Since 2026-12-06 states/legiscan_convert.py dates sent, signed, without-signature and veto lines by the day their words name (states/named_day.py), and a law over a veto by the last override vote (the 51 of 2025-26 had no date): 245 records of 2023-24 and 470 of 2025-26 changed (docs/data-traps.md).

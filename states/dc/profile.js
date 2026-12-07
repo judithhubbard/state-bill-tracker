@@ -115,7 +115,7 @@ const STATE = {
     if ((y - 1) % 4 === 0) out.push(fixed(1, 20));
     return out;
   },
-  // Days counted with Saturdays, Sundays and holidays excepted.
+  // Days counted without Saturdays, Sundays and holidays.
   plusWorkdays(iso, n) {
     const [y, m, d] = iso.split("-").map(Number), t = new Date(y, m - 1, d);
     const day = () => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
@@ -135,7 +135,9 @@ const STATE = {
   waitingLine: (live) => live ? "Once sent, the Mayor has 10 working days to sign or veto" : "",
   passedBothGroup: ["Before the Mayor's deadline", () => "After its final reading an act goes to the Mayor, usually within a few weeks; the Mayor then has 10 working days to sign or veto it."],
   passedBothNext: () => ({
-    what: "it goes to the Mayor, who has 10 days (not counting Saturdays, Sundays and holidays) to sign or veto it; an act the Mayor doesn't return is enacted without the signature. Overriding a veto takes two-thirds of the Councilmembers present and voting. Then the act goes to Congress, and becomes law after 30 days of Congress's session (60 for criminal law) unless Congress blocks it.",
+    what: "it goes to the Mayor, who has 10 days to sign or veto it; then Congress has a chance to block it.",
+    term: "10 days",
+    tip: "Not counting weekends and holidays. An act the Mayor doesn't return is enacted without the signature. Overriding a veto takes two-thirds of the Councilmembers present and voting. The act becomes law after 30 days of Congress's session (60 for criminal law) unless Congress blocks it.",
     gov: ["sign it", "veto it"],
     reps: ["urge the Mayor to sign it", "urge the Mayor to veto it"],
   }),

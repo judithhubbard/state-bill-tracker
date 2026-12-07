@@ -121,3 +121,9 @@ Each committee meeting's agenda entry carries the aide's address from COMMITTEE.
   kept as text. 2024-25: 1,177 bills reprinted (1,595 reprints); 2026-27 so far 494; 20 read by hand, 14 with a
   statement's account (substitutes' statements describe the bill, not the change). The bill as introduced is dated by
   MAINBILL's IntroDate (a document's ModDate can be later than its substitute's).
+- **Committee votes on bills not reported (2026-12-06).** The committee vote files' BillAction says what the committee
+  did: "r/favorably", "r/Aca", "Not rep./Aca" (not reported: A 441 of 2024's 7-2 read "Approved by"), "r w/o rec.":
+  the last two carry vote[7] "H" and their words, "Held (not reported) by the ..." and "Sent on without a recommendation
+  by the ...".
+- **The other bill's votes (2026-12-06).** On a record of identical bills, the votes of the bill that isn't the lead name it
+  in History (vote[9], states/twins.py's `of_bill()`): "S 2471: Approved by ...".

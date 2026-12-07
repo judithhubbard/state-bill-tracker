@@ -84,7 +84,7 @@ const IY = (() => {
     if ($("#wPre")) $("#wPre").textContent = up ? " prefiled" : "";
     if ($("#wLaws")) $("#wLaws").hidden = up;
     const gapNames = gaps.map((st) => NAMES[st] || st).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
-    const notes = [up ? D.upn : "", gapNames.length ? `No data on this site for ${y}${D.thin.includes(Y) ? "" : " (the legislature met; this site&rsquo;s data for it begins later)"}: ${esc(gapNames.join(", "))}.` : "", d.ln || ""];
+    const notes = [up ? D.upn : "", gapNames.length ? `No ${y} bills here${D.thin.includes(Y) ? "" : " yet"} for ${esc(gapNames.join(", "))}.` : "", d.ln || ""];
     if ($("#ynotes")) $("#ynotes").innerHTML = notes.filter(Boolean).map((x) => `<p class="note">${x}</p>`).join("");
     // The table: that year's sessions and their bill totals; a state with only titles that year marked.
     if ($("#thB")) $("#thB").textContent = up ? "Prefiled" : "Bills";

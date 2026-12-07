@@ -227,3 +227,7 @@ summaries don't name what they match; about a third of laws), and bills only par
   reports can end "*The following ex officio member was present: Perkins", which was read into the last name ("Pouche
   *The following ex officio ...", 22 names not tied to a seat in 2024-26); the groups now stop there. Left: 2023's
   "Thompson Rehder Washington" (one column gap too narrow) and 2025's "Perkins Laubinger", "Lewis Laubinger" (one each).
+- **The House's final vote on a "Truly Agreed To and Finally Passed" line (2026-12-06).** HB 1696 of 2026: "House Adopts"
+  (no tally), then "Truly Agreed To and Finally Passed" with the House's 139-3 roll call; the tally was dropped because a
+  concurrence was that day. It's now that concurrence's vote ("The House passed it again, 139-3"). `source_checks()`
+  FAILs a House roll call in the export on a bill's own question with no floor vote that day.

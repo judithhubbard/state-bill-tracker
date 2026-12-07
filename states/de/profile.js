@@ -7,13 +7,18 @@ const STATE = {
   // Steps that aren't news on a watchlist card.
   routine: /^(Introduced$|Amendment [HS]A .* (filed|withdrawn)|An amendment (filed|withdrawn)|The (House|Senate) vote:|Released by the|Taken (from|off) the table|Laid on the table|Restored to the|CHAPTER \d+|The governor vetoed items)/,
   publicSite: "https://statebilltracker.org/de/",
+  // Committee reports are signatures, not votes ("Reported Out of Committee (Judiciary) in House with 9 On Its Merits"):
+  // tracker.html's reportLine().
+  // (Its committees release bills by signatures, "on its merits" too: not an approval.)
+  committeeSent: "Released by committee and sent to the floor",
+  reportTip: "Committee members sign the bill's report instead of voting: favorable, on its merits (neither for nor against) or unfavorable. A bill leaves committee once most of its members sign.",
   listsApi: "https://state-lists.lists-worker.workers.dev",
   houses: { S: "Senate", H: "House" },
   // The picture at the top of How (tracker.html's renderHowPic()): how bills move ("twins": the same bill filed in
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "relay",
-  unsigned: [{ law: "Not signed in 10 days: becomes law", tip: "Sundays excepted." }, { dies: "After the term's final adjournment, not signed in 30 days: dies (pocket veto)", term: "final adjournment", tip: "After the General Assembly's final adjournment, at the end of its two-year term, a bill not signed within 30 days dies, with no veto to override." }],
+  unsigned: [{ law: "Not signed in 10 days: becomes law", tip: "Not counting Sundays." }, { dies: "Not signed 30 days after the term's final adjournment: dies (pocket veto)", term: "final adjournment", tip: "After the General Assembly's final adjournment, at the end of its two-year term, a bill not signed within 30 days dies, with no veto to override." }],
   override: { t: "Three-fifths can override", tip: "Three-fifths of each house's members." },
   titles: { S: "Sen.", H: "Rep." },
   memberWords: { S: "state senator", H: "state representative" },
@@ -68,7 +73,7 @@ const STATE = {
   },
   sessionEnds: (session) => `${session + 1}-06-30`,
   floorVotesEnd: false,
-  // The governor has 10 days (Sundays excepted) after a bill is presented. When the 10 days run past the General
+  // The governor has 10 days (not counting Sundays) after a bill is presented. When the 10 days run past the General
   // Assembly's final adjournment (election day of its second year, when its term ends; the June 30 recess isn't one), or
   // the bill is presented after it, the governor has until 30 days after it, and a bill not signed by then doesn't become
   // law (a pocket veto). Constitution, Art. III, sec. 18. Bills are presented when the General Assembly sends them, often
@@ -83,12 +88,12 @@ const STATE = {
     // A presentation after those 30 days is the next General Assembly's.
     return ten <= final || iso > after ? ten : after;
   },
-  dueLabel: () => "Governor's decision due (10 days after it's presented, Sundays excepted; 30 days after the term ends)",
+  dueLabel: () => "Governor's decision due (10 days after it's presented, not counting Sundays; 30 days after the term ends)",
 
   passedBothBy: (session) => STATE.plusDays(STATE.election(session + 1), 30),
   passedBothNote: (live) => live ? "Not yet acted on by the governor" : "No action by the governor recorded",
   // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the General
-  // Assembly sends bills when it chooses; the governor then has 10 days, Sundays excepted. After its final adjournment
+  // Assembly sends bills when it chooses; the governor then has 10 days, not counting Sundays. After its final adjournment
   // (election day of the second year), a bill not signed within 30 days dies (Const. Art. III, sec. 18).
   waitingLine(live) {
     if (!live) return "";
@@ -96,9 +101,11 @@ const STATE = {
     if (t > final) return t <= due ? `The governor must sign these by ${fmtDate(due)}, or they die` : "";
     return "Sent when the General Assembly chooses; the governor then has 10 days, not counting Sundays";
   },
-  passedBothGroup: ["Waiting for the governor", () => "The General Assembly sends bills to the governor when it chooses, often weeks or months after they pass; the governor then has 10 days (Sundays excepted). After the General Assembly's term ends, a bill not signed within 30 days doesn't become law."],
+  passedBothGroup: ["Waiting for the governor", () => "The General Assembly sends bills to the governor when it chooses, often weeks or months after they pass; the governor then has 10 days (not counting Sundays). After the General Assembly's term ends, a bill not signed within 30 days doesn't become law."],
   passedBothNext: () => ({
-    what: "it goes to the governor, who has 10 days (Sundays excepted) once it's presented to sign it or veto it; the Legislature's records don't show when a bill is presented, often weeks or months after it passes. A bill the governor doesn't act on becomes law, except after the General Assembly's term ends, when it has to be signed within 30 days. The governor can veto items in an appropriation bill.",
+    what: "it goes to the governor (often weeks or months later), who then has 10 days to sign or veto it.",
+    term: "10 days",
+    tip: "Not counting Sundays. The Legislature's records don't show when a bill is presented. A bill the governor doesn't act on becomes law, except after the General Assembly's term ends, when it has to be signed within 30 days. The governor can veto items in a spending bill.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
@@ -170,7 +177,7 @@ const STATE = {
         [`${Y + 1}-06-30`, "down", LEG, "June 30", "The last session day. Bills that didn't pass both houses die."],
         [el, "down", LEG, MD(el), "Election day: the next General Assembly's members take office."],
       ],
-      note: "The governor has 10 days (Sundays excepted) to act once a bill is presented.",
+      note: "The governor has 10 days (not counting Sundays) to act once a bill is presented.",
     };
   },
   waitingHead: "Waiting for the governor",
@@ -199,7 +206,7 @@ const STATE = {
     "Released by its committee and on the ready list. The majority leader decides when it comes up for a vote of the full house.",
     "Passed the House or the Senate, but not both. If the second house amends it, the first has to pass it again.",
     "Passed both houses. It goes to the governor when the General Assembly sends it.",
-    "Sent to the governor, who has 10 days (Sundays excepted).",
+    "Sent to the governor, who has 10 days (not counting Sundays).",
     "Signed into law, or became law without the governor's signature or over a veto: a chapter of the Laws of Delaware.",
     "Vetoed by the governor. Overriding takes three-fifths of each house's members.",
   ],

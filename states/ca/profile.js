@@ -134,7 +134,9 @@ const STATE = {
   },
   passedBothGroup: ["On the way to the governor", () => "These passed both houses and go to the governor once they're printed, usually within days."],
   passedBothNext: () => ({
-    what: "it goes to the governor, who has 12 days to sign or veto it (until September 30 for bills passed at the end of the session).",
+    what: "it goes to the governor, who has 12 days to sign or veto it.",
+    term: "12 days",
+    tip: "Bills passed at the end of the session can be signed or vetoed until September 30.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),

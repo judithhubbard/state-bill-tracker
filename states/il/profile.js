@@ -49,6 +49,24 @@ const STATE = {
       return `${link(STATE.billUrl(v.p), `${esc(v.p)}: status and history`)} · ${link(`https://ftp.ilga.gov/Legislation/${ga}/${v.p.replace(/\d+$/, "")}/${ga}00${n}.htm`, "text as introduced")}`;
     }).join("<br>");
   },
+  // "What changed since it was introduced" (states/il/version_diffs.py): "E" the bill as the first house passed it
+  // (engrossed), "F" as both houses passed it (enrolled), "HC1" House Committee Amendment No. 1 ("SF2": Senate Floor
+  // Amendment No. 2), when it replaced the whole bill and no later text exists yet. Each is a file in the repository.
+  vdFile(n, v) {
+    const ga = (DATA.session - 1817) / 2, c = STATE.fileCode(n), m = /^([HS])([CF])(\d+)$/.exec(v);
+    const end = v === "E" ? "eng" : v === "F" ? "enr" : m ? `${m[1] === "H" ? "ham" : "sam"}${m[3].padStart(3, "0")}` : "";
+    return `https://ftp.ilga.gov/Legislation/${ga}/${c.slice(0, 2)}/${ga}00${c}${end}.htm`;
+  },
+  versionUrl: (n, v) => STATE.vdFile(n, v),
+  vdNames(n, v, d) {
+    const first = n[0] === "S" ? "Senate" : "House", second = first === "House" ? "Senate" : "House";
+    const m = /^([HS])([CF])(\d+)$/.exec(v);
+    const am = m ? `${m[1] === "H" ? "House" : "Senate"} ${m[2] === "C" ? "Committee" : "Floor"} Amendment ${m[3]}` : "";
+    const step = v === "E" ? `As the ${first} passed it` : v === "F" ? "As both houses passed it" : am || v;
+    const where = v === "E" ? `in the ${first}` : v === "F" ? `in the ${second}` : `by ${am}`;
+    return { hint: `Largely rewritten ${fmtDate(d)}`, big: `Largely rewritten ${where}, ${fmtDate(d)}`,
+      full: v === "E" || v === "F" ? `${n} ${step.toLowerCase()}` : `${am} (its text)`, step };
+  },
 
   // A General Assembly sits from the second Wednesday of January of an odd year until the next one is sworn in.
   opens(session) {
@@ -84,12 +102,16 @@ const STATE = {
   passedBothGroup: ["Before the General Assembly ends", () => "Bills go to the governor within 30 days of passing both houses. A bill sent back with the governor's changes needs both houses to accept them."],
   passedBothNext(b) {
     if (!STATE.amended(b)) return {
-      what: "it goes to the governor within 30 days, who then has 60 days to sign it, veto it, or send it back with changes (an amendatory veto). A bill the governor doesn't act on becomes law.",
+      what: "it goes to the governor within 30 days; the governor then has 60 days to sign or veto it.",
+      term: "60 days",
+      tip: "The governor can also send it back with changes (an amendatory veto). A bill the governor doesn't act on becomes law.",
       gov: ["sign it", "veto it"],
       reps: ["urge the governor to sign it", "urge the governor to veto it"],
     };
     return {
-      what: "both houses vote on whether to accept the governor's changes (usually in the fall veto session). If both accept them, the bill becomes law with the changes; otherwise it fails, unless both houses override the veto by three-fifths.",
+      what: "both houses vote on the governor's changes, usually in the fall veto session.",
+      term: "the governor's changes",
+      tip: "If both houses accept them, the bill becomes law with the changes; otherwise it fails, unless both houses override the veto by three-fifths.",
       leaders: ["H", "S"],
       leaderAsk: ["bring up the motion to accept the governor's changes", "keep the governor's changes from coming up"],
       reps: ["vote to accept the governor's changes", "vote against the governor's changes"],
@@ -257,9 +279,9 @@ const STATE = {
     houses: {
       note: (y) => {
         const past = Object.entries(DATA.moneyFacts?.budget || {}).filter(([k, f]) => +k < y && f.final).slice(-3).map(([, f]) => fmtDate(f.final));
-        return `The appropriations committees hold hearings on it in the spring; the General Assembly passes the budget bills by May 31, or later with three-fifths of each house.${past.length ? ` Recent budgets passed ${past.join("; ")}.` : ""}`;
+        return `The appropriations committees hold hearings on it in the spring, and the budget usually passes by May 31.${past.length ? ` Recent budgets passed ${past.join("; ")}.` : ""}`;
       },
-      chair: ["include money for it in the budget", "leave it out of the budget"],
+      chair: ["include it in the budget", "leave it out of the budget"],
       role: (h) => `Chairs the ${HOUSE[h]} Appropriations Committee, which handles the ${HOUSE[h]}'s side of the budget.`,
     },
     leadRole: (h) => `Leads the ${HOUSE[h]}, and with its budget negotiators decides what's in the budget.`,

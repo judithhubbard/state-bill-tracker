@@ -99,3 +99,9 @@ Moved from CLAUDE.md (2026-11-19). Each state's own notes: states/tn, ok, me, ri
   states whose own sources lack 2015-16 (and TX 2017, AR 2017-18, FL 2017, WV 2017, VA 2022): one getDataset a session
   through states/legiscan_light.py (kept zips, taken.json), no master lists or single bills; 53 queries in all, run once
   on the owner's computer (states/LIGHT.md, "2015-16 from LegiScan").
+- **Committee motions against the bill (2026-12-06; legiscan_convert.py's `committee_did()`).** Tennessee's "Def. to Summer
+  Study in ..." and "Action Def. in s/c ... to 3/18/2026", Oklahoma's "DO NOT PASS" carried with their yeas, which aren't
+  for the bill: vote[7] "H" and their words ("Sent to summer study by the ...", "Put off to a later meeting by the ...",
+  "The ... Committee recommended it not pass"). "Failed in ..." is "F" whatever LegiScan's passed flag says.
+- **Companions' votes (2026-12-06).** A record's roll calls of its companion bill name it in History ("SB 26: Approved by
+  ..."; vote[9], `votes(bs, steps, lead)`): Tennessee's 640 to 1,760 a session, Rhode Island's 150 to 290.

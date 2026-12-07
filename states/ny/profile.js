@@ -16,7 +16,7 @@ const STATE = {
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "twins",
-  unsigned: [{ law: "Not signed in 10 days: becomes law (rare)", tip: "Sundays excepted. The 10 days start when the bill reaches the governor, which in New York is when the governor's office asks for it. From 2017 to 2026 no bill became law this way." }, { dies: "Arrives after the Legislature formally adjourns, not signed in 30 days: dies (pocket veto, rare)", term: "formally adjourns", tip: "Going home in June is a recess, not an adjournment: the Legislature formally adjourns only at the end of its term. A bill it sends after that gets 30 days, and one left unsigned dies, with no veto to override. One to five bills a session end this way." }],
+  unsigned: [{ law: "Not signed in 10 days: becomes law (rare)", tip: "Not counting Sundays. The 10 days start when the bill reaches the governor, which in New York is when the governor's office asks for it. From 2017 to 2026 no bill became law this way." }, { dies: "Sent after the term ends, not signed in 30 days: dies (pocket veto, rare)", term: "after the term ends", tip: "Going home in June is a recess, not an adjournment: the Legislature formally adjourns only at the end of its term. A bill it sends after that gets 30 days, and one left unsigned dies, with no veto to override. One to five bills a session end this way." }],
   // The governor's step in How's picture: what happens in practice (2026-11-28, the owner).
   govNote: "The governor's office requests each bill when it's ready to act, any day through December. The governor then signs or vetoes it.",
   override: "Two-thirds can override",
@@ -55,7 +55,7 @@ const STATE = {
       a && link(STATE.asmUrl(a.p), `${esc(a.p)} on the Assembly's site: text and sponsor's memo`)].filter(Boolean).join("<br>");
   },
 
-  // The governor has 10 days, Sundays excepted, after delivery; after the Legislature's final
+  // The governor has 10 days, not counting Sundays, after delivery; after the Legislature's final
   // adjournment, 30 days (NY Constitution, Art. IV, sec. 7).
   govDeadline(iso) {
     if (!iso) return null;
@@ -79,7 +79,7 @@ const STATE = {
   amendmentNext: (s) => ({ sessions: [s + 2], ends: `${s + 3}-12-31`, label: `${s + 2}–${String(s + 3).slice(2)}` }),
   passedBothNote: (live) => `${live ? "Not yet requested" : "Never requested"} by the governor`,
   // The deadline under them while the session runs: the governor's office must request each and decide by December 31 of
-  // the second year, or it dies (Art. IV, sec. 7; the Legislature's practice); once delivered, 10 days (Sundays excepted).
+  // the second year, or it dies (Art. IV, sec. 7; the Legislature's practice); once delivered, 10 days (not counting Sundays).
   waitingLine: (live) => live ? `The governor must request and decide on these by ${fmtDate(STATE.passedBothBy(DATA.session))}` : "",
   passedBothGroup: ["By December 31", () => "The governor's office has to request these and decide on them by the end of the year, or they die."],
 
@@ -87,7 +87,7 @@ const STATE = {
   dueLabel: (due) => due.endsWith("-01-30") ? "Governor's decision due (estimated: 30 days after the Legislature's year ends)"
     : "Governor's decision due (estimated: 10 days after delivery, not counting Sundays)",
   // Wording on the Weigh in and Statistics tabs.
-  waitingHead: "Passed both houses, not yet requested by her",
+  waitingHead: "Passed both houses, not yet requested by the governor",
   govYearsNote: "2020: short COVID session. 2021: Cuomo resigned in August, before year-end vetoes.",
   partySource: "Party from Open States",
   openUntil: () => "Dec. 31",
@@ -140,7 +140,7 @@ const STATE = {
       else if (day.some((t) => t === `RETURNED TO ${h.toUpperCase()}`)) where.push(`the ${h}`);
     }
     if (!where.length) return short ? "its earlier vote was reset" : "";
-    return short ? `back to ${where.join(" and ")}` : `Returned to ${where.join(" and ")} for the new year (has to pass again)`;
+    return short ? `back to ${where.join(" and ")}` : `Back to ${where.join(" and ")} for the new year; it has to pass again`;
   },
   // The panel's one-line summary for a bill whose first-year passage was reset that way (dates.died).
   resetNote(b) {
@@ -151,13 +151,18 @@ const STATE = {
     if (!before.length) return "";
     const since = ["S", "A"].map((h) => [h, passes[h].filter((d) => d > reset)]).filter(([, ds]) => ds.length).sort((x, y) => (x[1][0] < y[1][0] ? -1 : 1));
     const y = +reset.slice(0, 4);
-    const was = `Passed the ${before.map((h) => H[h]).join(" and the ")} in ${y - 1}; ${before.length > 1 ? "those votes were" : "that vote was"} reset in January ${y}`;
-    if (!since.length) return `${was}, and it hasn't passed either house since.`;
-    return `${was}. Since then it has passed ${since.map(([h, ds]) => `the ${H[h]}${before.includes(h) ? " again" : ""} on ${fmtDate(ds[0])}`).join(" and ")}.`;
+    // (2026-12-06, the wording review: "that vote was reset in January" said what the rules do in their own words.)
+    const was = `The ${before.map((h) => H[h]).join(" and the ")} passed it in ${y - 1}`;
+    const lapsed = `${was}, but under the rules ${before.length > 1 ? "those votes" : "that vote"} stopped counting in January ${y}.`;
+    if (!since.length) return `${lapsed} It hasn't passed either house since.`;
+    if (since.length === 1 && before.length === 1 && since[0][0] === before[0]) return `${was} and, as the rules require in the second year, again on ${fmtDate(since[0][1][0])}.`;
+    return `${lapsed} Since then it has passed ${since.map(([h, ds]) => `the ${H[h]}${before.includes(h) ? " again" : ""} on ${fmtDate(ds[0])}`).join(" and ")}.`;
   },
   // What happens to a bill that passed both houses: the line under "Next:", and the asks (support, oppose).
   passedBothNext: () => ({
-    what: "the governor's office requests it (any day through December), then she has 10 days to act.",
+    what: "the governor asks for it (any day through December), then has 10 days to sign or veto it.",
+    term: "asks for it",
+    tip: "A bill that passes both houses waits until the governor's office asks for it, usually in batches. Then the governor has 10 days, not counting Sundays.",
     gov: ["request the bill and sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
@@ -272,7 +277,7 @@ const STATE = {
         [`${Y}-11-20`, "down", GOV, "November–December", "Most vetoes come now, though the governor acts on bills all year."],
         [`${Y + 1}-12-31`, "down", LEG, `December 31, ${Y + 1}`, "Bills not passed by both houses die."],
       ],
-      note: "The governor has 10 days (Sundays excepted) to act on a bill.",
+      note: "The governor has 10 days (not counting Sundays) to act on a bill.",
     };
   },
 };

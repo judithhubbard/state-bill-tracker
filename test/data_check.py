@@ -189,6 +189,229 @@ def check_fiscal(state, loaded):
             say(state, "FAIL", f"{last}: fiscal notes: none linked, though earlier sessions had them (a reader stopped finding them?)")
 
 
+def history_dates(r):
+    """Every day a record's History can show a line for (tracker.html's historyBlock()): its last action, key dates (each
+    ";"-joined list whole), its versions' steps and its votes, as (where, day)."""
+    out = [("last action", r.get("last"))]
+    out += [("key date", d) for x in r["keyDates"] for d in str(x or "").split(";")]
+    out += [("step", d) for v in r["vers"] for d, *_ in v["actions"]]
+    out += [("vote", v[3]) for v in (r.get("votes") or []) + (r.get("reports") or []) if len(v) > 3]
+    return [(k, str(d)[:10]) for k, d in out if d]
+
+
+def real_day(d):
+    if not re.fullmatch(r"\d{4}-\d\d-\d\d", d or ""):
+        return False
+    try:
+        date.fromisoformat(d)
+        return True
+    except ValueError:
+        return False
+
+
+def check_history_dates(state, C, loaded):
+    """No History line dated after the build day, and none that isn't a real day (2026-12-06: Utah's floor-debate videos of
+    2025, sessionDate written day first in some files, "27/2/2025" read as 2025-27-02, which the page showed as Mar 2, 2027;
+    the date check below compared strings and passed it). Its steps, key dates, votes and the recordings a converter's
+    videos() names, each read as a date. A day's grace for time zones."""
+    tomorrow = (date.today() + timedelta(days=1)).isoformat()
+    for s, recs in sorted(loaded.items()):
+        bad = collections.defaultdict(list)
+        for r in recs:
+            for where, d in history_dates(r):
+                if not real_day(d):
+                    bad[f"{where} not a date"].append((r["nums"][0], d))
+                elif d > tomorrow:
+                    bad[f"{where} after today"].append((r["nums"][0], d))
+        try:
+            vids = (C.videos(s) or {}) if hasattr(C, "videos") else {}
+        except Exception as e:  # noqa: BLE001
+            say(state, "LOOK", f"{s}: videos() failed ({type(e).__name__}: {e})")
+            vids = {}
+        # A floor debate's recording on a day with none of the bill's steps: a real day, but read wrong (Utah's "7/3/2025",
+        # day first, read as July 3 for the debate of March 7: 23% of its 2025 floor videos fell on a day of the bill's).
+        days = {}
+        for r in recs:
+            got = {d for _, d in history_dates(r)}
+            for n in r["nums"]:
+                days[re.sub(r"(?<=\d)[A-Z]$", "", n)] = days[n] = got
+        floor = [0, 0, []]
+        for k, es in vids.items():
+            for e in es:
+                d = str(e[0] or "")[:10]
+                if not real_day(d):
+                    bad["video not a date"].append((k, d))
+                elif d > tomorrow:
+                    bad["video after today"].append((k, d))
+                elif re.search(r" floor$", str(e[1])) and k in days:
+                    floor[0] += 1
+                    if d in days[k]:
+                        floor[1] += 1
+                    elif len(floor[2]) < 4:
+                        floor[2].append((k, d))
+        for what, xs in sorted(bad.items()):
+            say(state, "FAIL", f"{s}: {len(xs)} History lines ({what}) in {len({x[0] for x in xs})} bills, e.g. {xs[:4]}")
+        if floor[0] >= 20 and floor[1] < 0.8 * floor[0]:
+            say(state, "FAIL", f"{s}: only {floor[1]} of {floor[0]} floor debates' recordings are on a day with one of the "
+                               f"bill's steps (a date misread?), e.g. {floor[2]}")
+        elif floor[0]:
+            say(state, "LOOK", f"{s}: {floor[1]} of {floor[0]} floor debates' recordings on a day with one of the bill's steps")
+
+
+def committee_after_passage(r):
+    """A record's committee approvals dated after its every passage in that house: [(house, committee day, last passage)].
+    (Every passage, not the first, and in a record of several bills only a house every one of them passed: a record of two
+    cross-filed bills holds both bills' votes, and a committee takes up the other bill after the first one passed there.)
+    Not one after the other house passed it too (the bill came back: California's concurrence referrals, Pennsylvania's
+    Rules committee) or after the passage was reset (New York's second year: a bill passed in the first goes back to
+    committee)."""
+    kd = lambda i: [d[:10] for d in str(r["keyDates"][i] or "").split(";") if d] if len(r["keyDates"]) > i else []
+    passed, died = {"S": kd(1), "L": kd(2)}, kd(3)
+    out = []
+    for v in r.get("votes") or []:
+        if v[1] != "C" or not carried(v) or v[0] not in ("S", "H", "A"):
+            continue
+        p, other, day = passed["S" if v[0] == "S" else "L"], passed["L" if v[0] == "S" else "S"], str(v[3])[:10]
+        if p and len(p) >= len(r["vers"]) and day > max(p) and not (other and min(other) <= day) \
+                and not any(max(p) <= d <= day for d in died):
+            out.append((v[0], day, max(p)))
+    return out
+
+
+def check_committee_order(state, loaded):
+    """A committee approving a bill after the house it sits in passed it (2026-12-06: Maryland's HB 1296 of 2025 read
+    "passed the House of Delegates Mar 9" then "Approved by the ... Committee Mar 14": the bill list dates readings by
+    the legislative day, which ran eight days behind the calendar, and committee votes by the calendar). Counted for every
+    state; FAIL above 1% of the session's records with a committee vote and at least 5, else LOOK (committee_after_passage()
+    leaves out a bill that came back from the other house or whose passage was reset)."""
+    for s, recs in sorted(loaded.items()):
+        with_c = [r for r in recs if any(v[1] == "C" for v in r.get("votes") or [])]
+        bad = [(r["nums"][0],) + x[0] for r in with_c for x in [committee_after_passage(r)] if x]
+        if bad:
+            share = len(bad) / len(with_c)
+            say(state, "FAIL" if share > 0.01 and len(bad) >= 5 else "LOOK",
+                f"{s}: {len(bad)} of {len(with_c)} bills with committee votes have a committee approval dated after their "
+                f"passage in that house, e.g. {bad[:4]}")
+
+
+def check_journals(state, loaded):
+    """Floor roll calls read from the House and Senate Journals (states/<st>/journals.py: Utah since 2026-12-06, when its
+    vote pages were barred by robots.txt): each session's checks() (names add up to the tally, every name has a seat, the
+    Journal agrees with every vote page saved before, how many recorded floor votes name members)."""
+    if not os.path.exists(os.path.join(HERE, "states", state, "journals.py")):
+        return
+    J = importlib.import_module(f"states.{state}.journals")
+    # (Other states' journals.py, MI, MT, SC, TX, read journals their own way and check them elsewhere: no checks().)
+    if not hasattr(J, "checks"):
+        return
+    for s in sorted(loaded):
+        try:
+            for kind, msg in J.checks(s):
+                say(state, kind, msg)
+        except Exception as e:  # noqa: BLE001
+            say(state, "FAIL", f"{s}: journals: checks() failed ({type(e).__name__}: {e})")
+def check_version_diffs(state, loaded):
+    """"What changed since it was introduced" for the states compared word by word with states/version_common.py (Texas,
+    Washington, New Jersey and Illinois, 2026-12-03 to 12-05; notes/version-diffs.md section 7): LOOK, each session's
+    "version diffs: N bills with records, M of K amended bills read" (K: bills with a later version to compare; the first
+    copy is read over several runs); FAIL when a record names no bill of its session, a step has no day or no line, the
+    steps' days go backwards, or the legislature's account of an amendment has no label saying whose it is."""
+    path = os.path.join(HERE, "states", state, "version_diffs.py")
+    if not os.path.exists(path) or "version_common" not in open(path).read():
+        return
+    VD = importlib.import_module(f"states.{state}.version_diffs")
+    from states import version_common as VC
+    for s, recs in sorted(loaded.items()):
+        p = VD.diffs_path(s)
+        if not os.path.exists(p):
+            continue
+        saved = VC.load_gz(p, {})
+        bills = saved.get("bills") or {}
+        done, need = saved.get("read") or [len(saved.get("of") or {}), "?"]
+        src = collections.Counter(r["all"].get("src", "?") for r in bills.values())
+        say(state, "LOOK", f"{s}: version diffs: {len(bills)} bills with records, {done} of {need} amended bills read"
+                           + ("" if saved.get("complete") else " (still reading)")
+                           + (f"; top list from: {', '.join(f'{k} {v}' for k, v in sorted(src.items()))}" if src else ""))
+        nums = {n for r in recs for n in r["nums"]}
+        stray = sorted(b for b in bills if b not in nums)
+        if stray:
+            say(state, "FAIL", f"{s}: version diffs: {len(stray)} records name no bill of the session, e.g. {stray[:4]}")
+        bad, back, unlabeled = [], [], []
+        for b, r in bills.items():
+            steps = r.get("steps") or []
+            if not steps or any(not re.fullmatch(r"\d{4}-\d{2}-\d{2}", (x.get("d") or "")[:10]) or not x.get("l")
+                                or not (x.get("s") or x.get("memo")) for x in steps):
+                bad.append(b)
+            days = [(x.get("d") or "")[:10] for x in steps]
+            if days != sorted(days) or (r["all"].get("f") and days and days[0] < r["all"]["f"][:10]):
+                back.append(b)
+            if any(x.get("memo") and not x.get("mf") for x in steps):
+                unlabeled.append(b)
+        if bad:
+            say(state, "FAIL", f"{s}: version diffs: {len(bad)} records with a step lacking a day or a line, e.g. {bad[:4]}")
+        if back:
+            say(state, "FAIL", f"{s}: version diffs: {len(back)} records whose versions' days go backwards (a day read from "
+                               f"the wrong action?), e.g. {back[:4]}")
+        if unlabeled:
+            say(state, "FAIL", f"{s}: version diffs: {len(unlabeled)} records with an account of an amendment that doesn't "
+                               f"say whose it is, e.g. {unlabeled[:4]}")
+
+
+# The governor's day (2026-12-06, docs/data-traps.md): a law's date is the day the governor signed it (or let it become law,
+# or the last house overrode the veto), not the day its line was entered, nor a later chapter, Act or filing line.
+# Wisconsin ("Report approved by the Governor on 12-9-2025" in a line of 12-10), Oklahoma ("Approved by Governor
+# 05/07/2026" on 05-11) and Michigan (the journal's day) write the governor's day in the line; Florida, Oregon, Alabama
+# and Alaska took the law's day from its chapter or Act line. The converters read a line's own day with states/named_day.py.
+# A signing line: the shared "SIGNED ..." (in capitals: Virginia's "Signed by President" is the Senate's), or wording
+# that names the governor (or the Mayor, or the President of the United States).
+SIGN_CAPS = re.compile(r"^SIGNED\b(?! BY (?:THE )?(?:SPEAKER|PRESIDENT OF|LIEUTENANT))|^SIGNED BY THE PRESIDENT$")
+SIGN_WORDS = re.compile(r"^(?:signed|approved|enacted)(?: into law)? by (?:the )?(?:governor|mayor)\b|^governor (?:signed|approved)|"
+                        r"governor approved bill|^(?:became|becomes|enacted|filed|law) (?:law )?(?:w/o|without) (?:the )?"
+                        r"(?:(?:governor|mayor)'?s? )?signature|^signed into law", re.I)
+VETO_LINE = re.compile(r"^(?:VETOED\b|vetoed by (?:the )?(?:governor|mayor)\b|pocket veto)", re.I)
+# Bills read by hand against the official record (the 2026-12-06 site check): (state, session, bill) -> law day.
+LAW_DAYS = {("wi", "2025", "AB271"): "2025-12-09", ("ok", "2025", "HB2035"): "2026-05-07", ("fl", "2026", "SB296"): "2026-05-22",
+            ("fl", "2026", "HB589"): "2026-05-06", ("or", "2026", "HB4137"): "2026-03-31", ("mi", "2025", "SB596"): "2025-11-18",
+            ("ak", "2025", "HB314"): "2026-06-19"}
+
+
+def check_governor_days(state, loaded):
+    named_day = importlib.import_module("states.named_day").named_day
+    for s, recs in loaded.items():
+        bad, vbad, ovr = [], [], []
+        for r in recs:
+            kd = r["keyDates"]
+            acts = [(d, t) for v in r["vers"] for d, t in v["actions"] if d]
+            law, veto = (kd[5] or "").split(";")[-1], (kd[6] or "").split(";")[-1]
+            want = LAW_DAYS.get((state, str(s), r["nums"][0]))
+            if want and law != want:
+                bad.append(f"{r['nums'][0]} {law or 'no date'} (read by hand: {want})")
+            elif r["stage"] == 5 and law:
+                # The versions with a line that day (a record joining two bills that each became law: Virginia's
+                # HB 1595 of 2023, re-enacted with the governor's changes on Apr 12, and its twin SB 882, signed Feb 27).
+                mine = [v for v in r["vers"] if any(d == law for d, _ in v["actions"])] or r["vers"]
+                days = {named_day(t, d) for v in mine for d, t in v["actions"] if d and (SIGN_CAPS.search(t) or SIGN_WORDS.search(t))}
+                if days and law not in days:
+                    bad.append(f"{r['nums'][0]} {law} (the governor's line: {', '.join(sorted(days))})")
+                elif not days:
+                    over = [d for d, t in acts if re.search(r"overrid|notwithstanding", t, re.I) and not re.search(
+                        r"fail|sustain|took up|taken up|refer|receiv|posted|motion|consideration|items?\b|reconsider", t, re.I)]
+                    # (Not a law the governor signed with items vetoed, dated by that; nor Montana's override by mail poll,
+                    # dated when the poll closed.)
+                    if over and law != max(over) and not any(re.search(r"line.item|items (?:in|of) it|by mail poll", t, re.I) for _, t in acts):
+                        ovr.append(f"{r['nums'][0]} {law} (last override {max(over)})")
+            if r["stage"] == 6 and veto:
+                days = {named_day(t, d) for d, t in acts if VETO_LINE.search(t)}
+                if days and veto not in days:
+                    vbad.append(f"{r['nums'][0]} {veto} (the veto's line: {', '.join(sorted(days))})")
+        if bad:
+            say(state, "FAIL", f"{s}: {len(bad)} laws dated other than the governor's day their record names, e.g. {bad[:3]}")
+        if vbad:
+            say(state, "FAIL", f"{s}: {len(vbad)} vetoes dated other than the day their record names, e.g. {vbad[:3]}")
+        if ovr:
+            say(state, "LOOK", f"{s}: {len(ovr)} laws over a veto not dated on the last override vote, e.g. {ovr[:3]}")
+
+
 def check(state):
     P = importlib.import_module(f"states.{state}.profile")
     C = importlib.import_module(f"states.{state}.convert")
@@ -218,6 +441,8 @@ def check(state):
         if tests:
             say(state, "FAIL", f"{s}: {len(tests)} test entries shown as bills, e.g. {tests[:4]}")
     check_twins(state, loaded)
+    check_governor_days(state, loaded)
+    check_rereferrals(state, loaded)
     # A veto overridden later, still shown as a veto (states/overrides.py, docs/data-traps.md, 2026-12-03): Massachusetts
     # 2021-22's light H4005-H4018 (chapters of the session laws), Idaho 2023's H 292 ("Veto OVERRIDDEN by both House and
     # Senate", chapter 200), Kansas's SB 117 and Hawaii's SB 2077 of 2015-16. A vetoed record whose history, after its
@@ -239,6 +464,10 @@ def check(state):
         for level, msg in importlib.import_module(f"states.{state}.law_refs").checks(loaded[s]):
             say(state, level, f"{s}: {msg}")
     check_fiscal(state, loaded)
+    check_journals(state, loaded)
+    check_history_dates(state, C, loaded)
+    check_committee_order(state, loaded)
+    check_version_diffs(state, loaded)
     # A download that reads only what changed (the District's LIMS, states/dc/fetch_lims.py, 2026-12-03: a record's details
     # are read again only when its list entry changes) can fall behind with no error: a converter's freshness() names what's
     # behind (docs/data-traps.md).
@@ -264,6 +493,11 @@ def check(state):
                 f"not matched to a member of the house{f', e.g. {collections.Counter(m for _, m in loose).most_common(4)}' if loose else ''}")
             if bad:
                 say(state, "FAIL", f"{s}: {len(bad)} committee reports with no committee, day or signers, e.g. {bad[:4]}")
+            # (Signers counted, not named: Delaware's "H#8 members" favorable. The groups add up to the report's count.)
+            counts = sorted({n for n, v in reps if any(re.match(r"[A-Z]#\d", m) for m, _ in v[6])
+                             and sum(int(re.match(r"[A-Z]#(\d+)", m).group(1)) for m, _ in v[6]) != v[4] + v[5]})
+            if counts:
+                say(state, "FAIL", f"{s}: {len(counts)} committee reports whose counted signers don't add up, e.g. {counts[:4]}")
             # A signer named twice on one report (a list read twice, two members matched to one seat), and reports dated a
             # day the bill's history has no line on (ME's bill pages show only the latest report's division: LD 1343 of
             # 2025-26 was divided in May 2025 and again in February 2026, so a page's signers belong to its latest report).
@@ -754,6 +988,13 @@ def check(state):
         if dup:
             say(state, "FAIL" if len(dup) > 0.005 * sum(len(r["votes"]) for r in recs) else "LOOK",
                 f"{s}: {len(dup)} votes name one seat twice (a surname tied to the wrong member?), e.g. {dup[:4]}")
+        # Two members with no seat named alike in one roll call ("H?Jones" for "JONES, 47TH" and "JONES, 60TH": Georgia
+        # 2023 on the runner, without that session's contacts, 2026-12-06): the page keeps one, and its noes fall short.
+        dupq = [f"{r['nums'][0]} {v[3]}" for r in recs for v in r["votes"]
+                if (qs := [m for m, _ in v[6] if isinstance(m, str) and "?" in m]) and len(qs) != len(set(qs))]
+        if dupq:
+            say(state, "FAIL" if len(dupq) > 0.002 * sum(len(r["votes"]) for r in recs) else "LOOK",
+                f"{s}: {len(dupq)} votes name one unseated member twice (two members with one name?), e.g. {dupq[:4]}")
         # Committee votes counting more members than the committee has: NV's ayes are the members the minutes list as
         # present less those named (2026-11-22), so a members list read wrongly, or a motion tied to another committee's
         # minutes, gives a count above the committee's usual one. (Members away and not named only lower it; a committee
@@ -791,6 +1032,98 @@ def check(state):
         if flipped:
             say(state, "LOOK", f"{s}: {len(flipped)} bills with a committee vote that carried on a day the committee "
                                f"recommended against them (a vote on a motion against the bill?), e.g. {flipped[:4]}")
+        # A committee vote that held or set the bill aside read as an approval (2026-12-06, docs/data-traps.md): Virginia's
+        # "Continued to next session in Education and Health (15-Y 0-N)" and "Passed by indefinitely" (506 bills),
+        # California's "Placed on suspense file" 7-0, Tennessee's "Def. to Summer Study", Montana's tabling, New Jersey's
+        # "Not rep.", Oklahoma's "DO NOT PASS": the yeas are for the motion, and the page said "Approved by the ...
+        # Committee". Such a vote carries result "H" (and its words, vote[8]: tracker.html's voteDid()). One that carried,
+        # with no result, on a day whose lines say the committee held the bill and none says it approved it.
+        held = re.compile(r"continued to (?:the )?next session|continued to 20\d\d|passed by indefinitely|\btabled\b|laid on the table|"
+                          r"summer study|suspense file|\bnot reported\b|held in committee|held for further study|\bdo not pass\b", re.I)
+        approve = re.compile(r"\breported\b(?! (?:adversely|unfavorably))|do pass\b|ought to pass\b|recommended it pass|"
+                             r"recommend(?:ed|s)? (?:for )?pass|\bapproved\b|favorabl|released by|\br/favorably", re.I)
+        held_bad, nvotes = [], 0
+        for r in recs:
+            days = collections.defaultdict(list)
+            for x in r["vers"]:
+                for d, t in x["actions"]:
+                    days[str(d)[:10]].append(t)
+            for v in r["votes"]:
+                nvotes += 1
+                ts = days.get(str(v[3])[:10], [])
+                if v[1] == "C" and carried(v) and not (len(v) > 7 and v[7]) and any(held.search(t) for t in ts) \
+                        and not any(approve.search(t) and not held.search(t) for t in ts):
+                    held_bad.append(f"{r['nums'][0]} {v[3]}")
+        if held_bad:
+            say(state, "FAIL" if len(held_bad) > 0.002 * max(1, nvotes) else "LOOK",
+                f"{s}: {len(held_bad)} committee votes that carried on a day the committee held the bill, with no result "
+                f"saying so (read as approval?), e.g. {held_bad[:4]}")
+        # A floor vote of no ayes and no noes is a voice vote recorded "0-0-75" (Utah's, 2026-12-06: "House floor: 0-0"):
+        # its result says so ("VP"/"VF", tracker.html's voteVoice()).
+        zero = [r["nums"][0] for r in recs for v in r["votes"] if v[1] in ("F", "C") and v[4] == 0 and v[5] == 0
+                and not (len(v) > 7 and str(v[7]).startswith("V"))]
+        if zero:
+            say(state, "FAIL" if len(zero) > 0.002 * max(1, nvotes) else "LOOK",
+                f"{s}: {len(zero)} votes of 0-0 not marked as voice votes, e.g. {zero[:4]}")
+        # A vote's result the record states outright, missing: a line that day with the vote's tally that says it failed
+        # (Wyoming's "H Failed Introduction 41-21-0-0-0", an introduction needing two-thirds, read "House vote to introduce
+        # it: 41-21"; "S Concur:Failed 1-30"), while the vote has no result and more ayes than noes.
+        VR = importlib.import_module("states.vote_result")
+        unmarked = []
+        for r in recs:
+            lines = collections.defaultdict(list)
+            for x in r["vers"]:
+                for d, t in x["actions"]:
+                    lines[str(d)[:10]].append(t)
+            for v in r["votes"]:
+                if not carried(v) or (len(v) > 7 and v[7]):
+                    continue
+                if VR.says_failed(v, lines.get(str(v[3])[:10], [])):  # (states/vote_result.py)
+                    unmarked.append(f"{r['nums'][0]} {v[3]} {v[4]}-{v[5]}")
+        if unmarked:
+            say(state, "FAIL" if len(unmarked) > 0.002 * max(1, nvotes) else "LOOK",
+                f"{s}: {len(unmarked)} votes the record says failed shown as carried, e.g. {unmarked[:4]}")
+        # A record joining two bills: a vote on a day only the other bill's history has a line for is that bill's, and says
+        # so (vote[9], states/twins.py's of_bill(); History's "SB 534: Continued to next year by ..."). Virginia's HB 11 of
+        # 2026 showed SB 534's committee vote as its own (2026-12-06). (Amended versions of one bill, "S123A", are one bill.)
+        base = lambda p: re.sub(r"(?<=\d)[A-Z]+$", "", p or "")
+        unnamed, njv = [], 0
+        for r in recs:
+            vs = r["vers"]
+            if len({base(x["p"]) for x in vs}) < 2:
+                continue
+            njv += len(r["votes"])
+            # (A day of the other bill's counts when its line there is a vote's: a report, a passage, a vote, not a referral
+            # alone; and not when another vote that day already names it, New Mexico's two Judiciary reports of one day.)
+            voted = re.compile(r"report|pass|vote|adopt|concur|recommend|approv|fail|tabled|continued|indefinitely", re.I)
+            on = [(x["p"], {str(a[0])[:10] for a in x["actions"] if a[0]},
+                   {str(a[0])[:10] for a in x["actions"] if a[0] and voted.search(a[1] or "")}) for x in vs]
+            # (A committee's vote is the other bill's when that bill's line that day doesn't name another committee:
+            # New Mexico's HB 236 of 2024, its House Labor Committee's vote the day SB 87's Finance Committee reported.)
+            text_on = {(base(x["p"]), str(a[0])[:10]): (a[1] or "") for x in vs for a in x["actions"] if a[0]}
+            def fits(v, other):
+                t = text_on.get((other, str(v[3])[:10]), "")
+                word = next((w for w in re.split(r"[\s,']+", v[2] or "") if len(w) > 3), "")
+                return v[1] != "C" or not re.search(r"\bCommittee\b", t) or not word or word.lower() in t.lower()
+            lead_days = {d for p, ds, _ in on if base(p) == base(vs[0]["p"]) for d in ds}
+            named = {(str(v[3])[:10], base(v[9])) for v in r["votes"] if len(v) > 9 and v[9]}
+            for v in r["votes"]:
+                day = str(v[3])[:10]
+                others = {base(p) for p, _, vd in on if day in vd and base(p) != base(vs[0]["p"])}
+                if day not in lead_days and len(others) == 1 and base(v[9] if len(v) > 9 else "") not in others \
+                        and (day, next(iter(others))) not in named and fits(v, next(iter(others))):
+                    unnamed.append(f"{r['nums'][0]} {day} ({next(iter(others))})")
+        if unnamed:
+            # (A FAIL over 2% of joined records' votes: a vote dated a day its own bill's history has no line for, New
+            # Mexico's committee reports, looks like the other bill's; a few are that, LOOK.)
+            say(state, "FAIL" if len(unnamed) > 0.02 * max(1, njv) else "LOOK",
+                f"{s}: {len(unnamed)} votes of a joined record's other bill that don't say whose they are, e.g. {unnamed[:4]}")
+        # Committee report signatures counted as a vote: Delaware's "Reported Out of Committee (Judiciary) in House with 9
+        # On Its Merits" read "9-0, all members present voted yes" (2026-12-06). Signatures are kind "R" (reportLine()).
+        signed = [r["nums"][0] for r in recs for x in r["vers"] for d, t in x["actions"] if re.search(r"\bOn Its Merits\b", t)
+                  and any(v[1] == "C" and str(v[3])[:10] == str(d)[:10] for v in r["votes"])]
+        if signed:
+            say(state, "FAIL", f"{s}: {len(signed)} committee reports' signatures counted as votes, e.g. {sorted(set(signed))[:4]}")
         # Votes put in the wrong house: more ayes and noes than the house has seats (ID's history lines don't name the
         # house, so the converter follows the bill from house to house; WY's roll calls sometimes name the wrong one).
         seats = LEGISLATURES.get(state, {}).get("seats", {})
@@ -918,6 +1251,59 @@ def check(state):
         elif low:
             say(state, "LOOK", f"sessions whose sponsors mostly have no party (a member list that didn't match?): {low}, "
                                f"best {100 * max(share.values()):.0f}%")
+
+    # Bills by legislators whose sponsors' party badge would be empty (2026-12-06: South Dakota's House bills name their
+    # Senate prime sponsor first, keyed by the Senate in its parties(), and 39% of its bills had no badge). A prime sponsor
+    # counts when party_of has them under the version's house or, failing that, under one other house only, as
+    # build_data.py's party_in() and sponsor_class() read it (keep them alike). Bills whose prime sponsors are committees
+    # or the governor's requests are left out, and so are members who are neither D nor R in the contacts files (Alaska's
+    # and the District's independents). A LOOK above 10% of the bills by members, a FAIL above 25%: a name spelled one way
+    # on the bills and another in the member list, or a house key that doesn't match.
+    if hasattr(C, "parties"):
+        body = re.compile(r"Committee|Management|Council\b|Commission|Caucus|Efficiency|Rules|request|Governor|Mayor|"
+                          r"Chair|Delegation|Department|Board|Office|Task Force|Leadership|Interim", re.I)
+        others = set()
+        for f in glob.glob(os.path.join(P.DATA, "contacts_*.json")):
+            try:
+                ppl = json.load(open(f)).get("people", {})
+            except (OSError, ValueError):
+                continue
+            for x in ppl.values():
+                if x.get("name") and not re.match(r"(Democrat|Republican)", x.get("party") or "") and x.get("party"):
+                    others |= {x["name"], x["name"].split()[-1]}
+        for s in sorted(loaded)[-2:]:
+            recs = loaded[s]
+            party = {k: p for k, p in C.parties(s, recs).items() if p in ("D", "R")}
+            if not party:  # (Nebraska's nonpartisan Legislature)
+                continue
+            byname = collections.defaultdict(dict)
+            for (h, n), p in party.items():
+                byname[n][h] = p
+
+            def has_party(h, n):
+                if (h, n) in party:
+                    return True
+                return len({p for hh, p in byname.get(n, {}).items() if hh != h}) == 1
+            named, missing = 0, collections.Counter()
+            for r in recs:
+                primes = [(v["p"][0], n) for v in r["vers"]
+                          for n in ([v["sponsor"]] + v.get("cosponsors", []))[:max(1, v.get("primes") or 1)]]
+                people = [(h, n) for h, n in primes if n and n not in ("—", "?") and not body.search(n)]
+                if not people:
+                    continue
+                if any(has_party(h, n) for h, n in people):
+                    named += 1
+                elif all(n in others or n.split()[-1] in others for _, n in people):
+                    continue
+                else:
+                    named += 1
+                    missing[people[0][1]] += 1
+            share = sum(missing.values()) / named if named else 0
+            if named >= 50 and share > 0.10:  # (Idaho's 35 bills by members, the rest its committees': too few)
+                say(state, "FAIL" if share > 0.25 else "LOOK",
+                    f"{s}: {sum(missing.values())} of {named} bills by members ({100 * share:.0f}%) have no D or R prime "
+                    f"sponsor in parties() (the rows' party badge empty; a name or house that doesn't match?), e.g. "
+                    f"{missing.most_common(5)}")
 
     # Each session against the state's others (2026-11-26, after Virginia's 2025 laws lost their chapters: its bill list
     # stopped carrying the column, 0 of 721, while 2023, 2024 and 2026 had all): a share far below what another session
@@ -1577,6 +1963,54 @@ def check_twins(state, loaded):
         twice = sorted(n for n, c in count.items() if c > 1)
         if twice:
             say(state, "FAIL", f"{s}: {len(twice)} bill numbers in two records, e.g. {twice[:6]}")
+
+
+# A House re-referral line ("Re-ref. Finance, Ways, and Means Committee", "Re-ref. to Calendar & Rules Committee":
+# Tennessee's, 2026-12-05, docs/data-traps.md) read as no step: HB 16 of 2025, re-referred to Finance, Ways and Means and
+# placed behind the budget there, still showed "now in Calendar and Rules". A re-referral to a subcommittee keeps the bill
+# in its committee (as "Assigned to s/c" does), so only a committee's counts.
+# (Only the abbreviated "Re-ref." form: other states' "re-referred" lines mean other things, read by their own converters:
+# California's to Appropriations "pursuant to Joint Rule 10.5", Illinois's to Assignments, Virginia's "Rereferred from",
+# New Hampshire's Senate re-referrals to the same committee.)
+REREF = re.compile(r"Re-ref\.\s+(?:to\s+)?(?:the\s+)?(?!.*\b(?:Subcommittee|s/c)\b)(.+?)\.?$")
+
+
+def check_rereferrals(state, loaded):
+    """FAIL: a bill whose history re-refers it to a committee ("Re-ref. ...") that the record never names among its
+    committees, or that is shown in another committee while that re-referral is its latest referral."""
+    norm = lambda c: re.sub(r"\b(?:and|the|committee|of|on)\b|[^a-z]", "", (c or "").lower().replace("&", " and "))
+    for s, recs in loaded.items():
+        missed, wrong, lines = [], [], 0
+        for r in recs:
+            for v in r["vers"]:
+                # (The bill's own house's committees where the record names houses ("H · Finance, Ways and Means"): HB 16
+                # of 2025, joined to SB 141, which went to the Senate's committee of that name.)
+                # (After the bill passed its own house, the other's: SB 1023 of 2023 re-referred in the House.)
+                cs = r.get("comms") or []
+                houses = lambda h: {norm(c.split("·")[-1]) for c in cs if c.startswith(f"{h} ·") or not all("·" in x for x in cs)}
+                named, crossed = houses(v["p"][0]), False
+                last = None
+                for a in v.get("actions") or []:
+                    t = str(a[1] or "").strip()
+                    if not crossed and re.match(r"passed\b(?! on)", t, re.I):
+                        crossed, named = True, houses("S" if v["p"][0] == "H" else "H")
+                    m = REREF.match(t)
+                    if m:
+                        lines += 1
+                        last = norm(m.group(1))
+                        if last and last not in named:
+                            missed.append(f"{v['p']} ({m.group(1)})")
+                    elif re.match(r"(?:REFERRED TO|Ref\.? to|Refer(?:red)? to|Assigned to s/c|Recalled)\b", t, re.I):
+                        last = None
+                if last and v.get("committee") and norm(v["committee"]) != last:
+                    wrong.append(f"{v['p']} (shown in {v['committee']})")
+        if lines:
+            say(state, "LOOK", f"{s}: {lines} re-referral lines")
+        if missed:
+            say(state, "FAIL", f"{s}: {len(missed)} re-referrals to a committee the record doesn't name (read as no step?), "
+                               f"e.g. {missed[:4]}")
+        if wrong:
+            say(state, "FAIL", f"{s}: {len(wrong)} bills shown in another committee after a re-referral, e.g. {wrong[:4]}")
 
 
 def check_light(state):

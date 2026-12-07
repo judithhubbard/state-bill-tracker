@@ -48,7 +48,7 @@ const STATE = {
     const [y, m, d] = STATE.opens(year).split("-").map(Number), t = new Date(y, m - 1, d + (year % 2 ? 165 : 34));
     return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
   },
-  // The governor has 5 days (Saturdays and Sundays excepted) during the session; a bill that arrives after it adjourns,
+  // The governor has 5 days (not counting Saturdays and Sundays) during the session; a bill that arrives after it adjourns,
   // or too late, gets 30 business days after adjournment (Art. V, sec. 15b).
   govDeadline(iso) {
     if (!iso) return null;
@@ -65,12 +65,14 @@ const STATE = {
   passedBothBy: (session) => STATE.govDeadline(STATE.sessionEnds(session)),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
   // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 5 days,
-  // or 30 after the adjournment, Saturdays and Sundays excepted (Const. Art. V, sec. 15b). No date: the session can end
+  // or 30 after the adjournment, not counting Saturdays and Sundays (Const. Art. V, sec. 15b). No date: the session can end
   // before its limit, and the profile doesn't record the day.
   waitingLine: (live) => live ? "Once sent, the governor has 5 weekdays, or 30 weekdays after adjournment" : "",
   passedBothGroup: ["Before the governor's deadline", () => "Bills that pass both houses are signed by the Speaker and the Senate President, then go to the governor."],
   passedBothNext: () => ({
-    what: "the Speaker and the Senate President sign it, and it goes to the governor, who can sign it or veto it (or veto items in a budget bill). A bill the governor doesn't act on becomes law.",
+    what: "it goes to the governor, who can sign or veto it.",
+    term: "sign or veto it",
+    tip: "First the Speaker and the Senate President sign it. The governor can veto items in a budget bill. A bill the governor doesn't act on becomes law.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
@@ -115,7 +117,7 @@ const STATE = {
         [adj, "down", LEG, MD(adj), "The session adjourns. Bills that didn't pass both houses die."],
         [`${Y + 1}-01-01`, "down", LEG, "January 1", "Many new laws take effect; others on the 91st day after adjournment."],
       ],
-      note: "The governor has 5 days (Saturdays and Sundays excepted) to act during the session, and 30 business days after it adjourns for bills that arrive at the end.",
+      note: "The governor has 5 days (not counting Saturdays and Sundays) to act during the session, and 30 business days after it adjourns for bills that arrive at the end.",
     };
   },
   waitingHead: "On the way to the governor",
@@ -175,8 +177,8 @@ const STATE = {
     houses: {
       note: (y) => (y % 2 ? "Both houses write one budget together, in the Joint Committee on Ways and Means; it passes in the session's last days."
         : "In the short session the Joint Committee on Ways and Means adjusts the two-year budget; it passes in the session's last days."),
-      reps: ["urge Ways and Means to include money for it", "urge Ways and Means to leave it out"],
-      chair: ["include money for it in the budget", "leave it out of the budget"],
+      reps: ["help get it into the budget", "help keep it out of the budget"],
+      chair: ["include it in the budget", "leave it out of the budget"],
       role: (h) => `Co-chairs the Joint Committee on Ways and Means, which writes the budget.`,
     },
     chairLabel: (h) => `The ${h === "S" ? "Senate" : "House"} co-chair of Ways and Means`,

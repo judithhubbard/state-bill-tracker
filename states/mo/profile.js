@@ -91,7 +91,9 @@ const STATE = {
   },
   passedBothGroup: ["Before the governor's deadline", () => "Bills that are truly agreed to and finally passed are signed by the Speaker and the President Pro Tem and delivered to the governor, usually within a few weeks."],
   passedBothNext: () => ({
-    what: "it's signed by the Speaker and the President Pro Tem and delivered to the governor, who has 15 days to sign or veto it (45 days from May 30 for bills delivered at the end of the session); a bill the governor doesn't act on becomes law. The governor can veto items in an appropriation bill. A veto is overridden by two-thirds of each house's members (23 senators, 109 representatives), usually at the veto session in September.",
+    what: "it goes to the governor, who has 15 days to sign or veto it.",
+    term: "15 days",
+    tip: "45 days from May 30 for bills sent at the end of the session. First the Speaker and the President Pro Tem sign it. A bill the governor doesn't act on becomes law. The governor can veto items in a spending bill. Two-thirds of each house's members (23 senators, 109 representatives) can override a veto, usually at the veto session in September.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),

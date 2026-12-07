@@ -52,7 +52,7 @@ const STATE = {
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "relay",
-  unsigned: [{ law: "Not signed in 10 days: becomes law", tip: "Sundays excepted." }, { dies: "Congress adjourns before the 10 days are up, not signed: dies (pocket veto)", term: "Congress adjourns", tip: "If Congress adjourns before the 10 days are up, so the President can't send a veto back, the bill dies, with no veto to override. In practice that means the end of a session: during shorter breaks, Congress names someone to receive vetoes." }],
+  unsigned: [{ law: "Not signed in 10 days: becomes law", tip: "Not counting Sundays." }, { dies: "Not signed after Congress adjourns: dies (pocket veto)", term: "Congress adjourns", tip: "If Congress adjourns before the 10 days are up, so the President can't send a veto back, the bill dies, with no veto to override. In practice that means the end of a session: during shorter breaks, Congress names someone to receive vetoes." }],
   override: "Two-thirds can override",
   titles: { S: "Sen.", H: "Rep." },
   memberWords: { S: "senator", H: "representative" },
@@ -128,7 +128,7 @@ const STATE = {
     return `${year}-11-${String(t.getDate()).padStart(2, "0")}`;
   },
   floorVotesEnd: false,
-  // The President has 10 days, Sundays excepted, after a bill is presented (Article I, section 7). A bill not returned
+  // The President has 10 days, not counting Sundays, after a bill is presented (Article I, section 7). A bill not returned
   // becomes law without the signature, unless Congress has adjourned so that it can't be returned: a pocket veto.
   govDeadline(iso) {
     if (!iso) return null;
@@ -136,16 +136,20 @@ const STATE = {
     while (n < 10) { d = STATE.plusDays(d, 1); if (new Date(`${d}T12:00`).getDay() !== 0) n++; }
     return d;
   },
-  dueLabel: () => "President's decision due (10 days, Sundays excepted)",
+  dueLabel: () => "President's decision due (10 days, not counting Sundays)",
 
   passedBothBy: (session) => `${session + 2}-01-03`,
   passedBothNote: (live) => live ? "Waiting to be presented to the President" : "Never presented to the President",
   // Under "Not yet sent to the President" in the sidebar (tracker.html's renderPipeline()): the President
-  // has 10 days, Sundays excepted (Const. Art. I, sec. 7).
+  // has 10 days, not counting Sundays (Const. Art. I, sec. 7).
   waitingLine: (live) => live ? "Once sent, the President has 10 days, not counting Sundays" : "",
-  passedBothGroup: ["Waiting to be presented", () => "A bill that passed both houses is enrolled, signed by the Speaker and the President of the Senate, and presented to the President, usually within days or weeks; the President then has 10 days, Sundays excepted."],
+  // The Watchlist's heading for that group (lists_pages/watchrows.js): the end of the Congress isn't the President's deadline.
+  passedBothHead: "Passed both houses: the President has 10 days once it arrives",
+  passedBothGroup: ["Waiting to be presented", () => "A bill that passed both houses is enrolled, signed by the Speaker and the President of the Senate, and presented to the President, usually within days or weeks; the President then has 10 days, not counting Sundays."],
   passedBothNext: () => ({
-    what: "it's enrolled and presented to the President, who has 10 days (Sundays excepted) to sign it or veto it. A bill the President doesn't return becomes law without a signature, unless Congress has adjourned and can't receive a veto, which makes it a pocket veto. Overriding a veto takes two-thirds of each house.",
+    what: "it goes to the President, who has 10 days (not counting Sundays) to sign or veto it.",
+    term: "10 days",
+    tip: "A bill the President doesn't return becomes law without a signature, unless Congress has adjourned and can't receive a veto: then it's a pocket veto. Overriding a veto takes two-thirds of each house.",
     gov: ["sign it", "veto it"],
     reps: ["urge the President to sign it", "urge the President to veto it"],
   }),
@@ -187,7 +191,26 @@ const STATE = {
       tail: /suspend the rules/.test(texts[i]) ? "A bill that fails under suspension can come back under a rule, which needs only a majority." : "",
     };
   },
-  voteWhat: (v) => (v.kind === "F" && v.committee ? `${STATE.houses[v.house]} ${esc(v.committee[0].toLowerCase() + v.committee.slice(1))}` : ""),
+  // A floor vote's line in History, by convert.py's label (2026-12-06, the wording review: "House passage: 352–44" beside
+  // "Passed the House" read like a database row). A passage that carried joins its "Passed the House" line ("").
+  // The named votes that are the house's passage in the record (tracker.html's historyBlock() puts them on its line).
+  votePasses: (v) => v.committee === "Agreeing to the other house's changes" || v.committee === "Conference report",
+  voteWhat(v) {
+    if (v.kind !== "F" || !v.committee) return "";
+    const H = STATE.houses[v.house], other = STATE.houses[v.house === "S" ? "H" : "S"];
+    const ok = v.result ? v.result.endsWith("P") : v.yes > v.no;
+    return {
+      "Passage": ok ? "" : `${H} voted it down`,
+      "Passage (failed)": `${H} voted it down`,
+      "Conference report": `${H} ${ok ? "approved" : "rejected"} the compromise version`,
+      "Agreeing to the other house's changes": `${H} ${ok ? "accepted" : "rejected"} the ${other}'s changes`,
+      "Veto override": ok ? `${H} overrode the veto` : `${H} vote to override the veto failed (two-thirds needed)`,
+      "Veto override (failed)": `${H} vote to override the veto failed (two-thirds needed)`,
+      "Referring the veto": `${H} sent the veto to a committee`,
+      "Cloture (ending debate)": ok ? `${H} voted to end debate` : `${H} vote to end debate failed`,
+      "Motion to proceed": ok ? `${H} voted to take it up` : `${H} voted not to take it up`,
+    }[v.committee] ?? `${H} vote`;
+  },
 
   committeeNext: {},
   chairAsks: {},
@@ -219,7 +242,7 @@ const STATE = {
         [el, "up", LEG, MDt(el), "Election day: all 435 House seats and a third of the Senate."],
         [end, "down", LEG, MDt(end), "The Congress ends. Bills that haven't become law die."],
       ],
-      note: "The President has 10 days (Sundays excepted) to act once a bill is presented.",
+      note: "The President has 10 days (not counting Sundays) to act once a bill is presented.",
     };
   },
   waitingHead: "Waiting for the President",
@@ -247,8 +270,8 @@ const STATE = {
     "Waiting in a committee. Most bills never leave one.",
     "Reported by its committees (or discharged from them) and on a calendar, waiting for the leaders to bring it to the floor.",
     "Passed the House or the Senate, but not both. If the second house changes it, the first has to agree, or a conference committee works out one version.",
-    "Passed both houses in the same form. It's enrolled and presented to the President.",
-    "Presented to the President, who has 10 days (Sundays excepted) to sign or veto it.",
+    "Passed both houses in the same form. It goes to the President.",
+    "Presented to the President, who has 10 days (not counting Sundays) to sign or veto it.",
     "Signed by the President, became law without the signature, or became law over a veto.",
     "Vetoed by the President. Overriding takes two-thirds of each house.",
   ],

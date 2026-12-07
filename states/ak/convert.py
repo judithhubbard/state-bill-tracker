@@ -650,7 +650,11 @@ def load_session(session):
             listed = [[seats.get((r.get("MemberChamber"), r.get("Member"))) or
                        f"{r.get('MemberChamber')}?{text(r.get('MemberName'))}", text(r.get("Vote"))]
                       for r in rows if text(r.get("Vote")) in ("N", "E", "A")]
-            votes.append([h, "F", None, (rows[0].get("VoteDate") or "")[:10], yes, no, listed])
+            day = (rows[0].get("VoteDate") or "")[:10]
+            # (A vote the history says failed with more yeas than nays, short of the two-thirds a constitutional
+            # amendment needs: HJR 7 of 2024, "Failed to pass the House, 22-18", read as carried. vote[7].)
+            failed = yes > no and any(s[0] == day and s[1] == h and re.match(rf"Failed\b.*\b{yes}-{no}\b", s[2]) for s in steps)
+            votes.append([h, "F", None, day, yes, no, listed] + (["F"] if failed else []))
         votes += reports
         votes.sort(key=lambda v: v[3])
         action_dates = [s[0] for s in steps if s[0]]
@@ -677,8 +681,11 @@ def load_session(session):
                 dates(lambda h, t, c: t == "PASSED HOUSE", "all"),
                 "",
                 dates(lambda h, t, c: t == "DELIVERED TO GOVERNOR") if stage >= 4 and not amendment else "",
-                dates(lambda h, t, c: t.startswith("SIGNED") or t.startswith("Became law") or c == "129" or c == "status" and t.startswith("Law"))
-                if stage == 5 else "",
+                # The signing (or law without signature), else the override, else the chapter (2026-12-06: HB 314 of
+                # 2025-26 showed Aug 18, "ASSIGNED CHAPTER 23 SLA 26", for the Jun 19 "GOVERNOR VETO OVERRIDDEN").
+                (dates(lambda h, t, c: t.startswith("SIGNED") or t.startswith("Became law"))
+                 or dates(lambda h, t, c: c == "040")
+                 or dates(lambda h, t, c: c == "129" or c == "status" and t.startswith("Law"))) if stage == 5 else "",
                 dates(lambda h, t, c: t == "VETOED"),
             ],
             "votes": votes, "firstComms": [(origin, cname(first_ref), left)] if first_ref else [],

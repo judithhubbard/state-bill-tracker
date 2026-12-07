@@ -221,3 +221,14 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 
 - HJ 4 of 2026 (redistricting) went to the April 21, 2026 special election, and the Supreme Court of Virginia voided the
   result on May 8, 2026 (McDougle v. Scott): ballot_results.json's "removed" entry with its own words.
+- **Committee votes that kept the bill (2026-12-06).** "Continued to next session in Education and Health (15-Y 0-N)" and
+  "Passed by indefinitely in Finance and Appropriations (10-Y 5-N)" are votes for the motion, not the bill: they read
+  "Approved by the ... Committee" (506 bills in 2025-26). They carry vote[7] "H" and their words (`held_vote()`):
+  "Continued to next year by the Senate Education and Health Committee · 15–0", "Set aside (passed by indefinitely) by
+  the Senate Finance and Appropriations Committee · 10–5".
+  A committee roll call with no one on it ("Continued to 2025 in Rules", 211 in 2024) is a voice vote: "VH"/"VP", "by voice
+  vote" (it read "0–0").
+- **Voice votes and the other bill's votes (2026-12-06).** A committee line decided by voice vote ("Continued to next session
+  in Health and Human Services (Voice Vote)", "Reported from ... (Voice Vote)"), which has no roll call id, is a voice vote
+  of that committee (`VOICE_COMM`): HB 11 of 2026's House continuance was in no History line. On a joined record the
+  other bill's votes name it: "SB 534: Continued to next year by the Senate Education and Health Committee · 15–0".

@@ -162,3 +162,5 @@ have Fiscal Impact", AB 249 of 2025) and "Contains Appropriation ..." get the li
 with "No" (12 amended and reprinted, 2 enrolled without a reprint, 6 as introduced) against their newest printed texts
 (/Session/83rd2025/Bills/AB/AB434_R2.pdf, which redirects to archive.leg.state.nv.us): 20 of 20 print "Effect on the
 State: No." robots.txt (both hosts) bars only /AppCF/FiscalNote/29th2015Special and /79th2017, not these pages.
+- **Votes that failed with more yeas than nays (2026-12-06).** A bill needing two-thirds ("Failed in the Senate, 12-9", AB
+  386 of 2023) read as carried; states/vote_result.py marks it "F" from the record's line.

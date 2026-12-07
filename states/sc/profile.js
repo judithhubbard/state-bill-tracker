@@ -13,7 +13,7 @@ const STATE = {
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "relay",
-  unsigned: [{ law: "Not signed in 5 days: becomes law", tip: "Sundays excepted. After the General Assembly adjourns, the governor has until the second day it meets again." }],
+  unsigned: [{ law: "Not signed in 5 days: becomes law", tip: "Not counting Sundays. After the General Assembly adjourns, the governor has until the second day it meets again." }],
   override: { t: "Two-thirds can override", tip: "Two-thirds of the members present in each house." },
   titles: { S: "Sen.", H: "Rep." },
   memberWords: { S: "state senator", H: "state representative" },
@@ -79,7 +79,7 @@ const STATE = {
   },
   sessionEnds: (session) => STATE.sineDie(session + 1),
   floorVotesEnd: false,
-  // The governor has 5 days (Sundays excepted) after a bill is presented; a bill not returned becomes law, and when an
+  // The governor has 5 days (not counting Sundays) after a bill is presented; a bill not returned becomes law, and when an
   // adjournment prevents its return, the governor has until the second day of the next meeting (Constitution, Art. IV,
   // sec. 21). Bills are presented when they're ratified.
   govDeadline(iso) {
@@ -89,16 +89,18 @@ const STATE = {
     while (n > 0) { t.setDate(t.getDate() + 1); if (t.getDay() !== 0) n--; }
     return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
   },
-  dueLabel: () => "Governor's decision due (5 days after ratification, Sundays excepted)",
+  dueLabel: () => "Governor's decision due (5 days after ratification, not counting Sundays)",
 
   passedBothBy: (session) => STATE.plusDays(STATE.sineDie(session + 1), 120),
   passedBothNote: (live) => live ? "Waiting to be ratified" : "Never ratified",
   // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): once ratified,
-  // the governor has 5 days, Sundays excepted (Const. Art. IV, sec. 21).
+  // the governor has 5 days, not counting Sundays (Const. Art. IV, sec. 21).
   waitingLine: (live) => live ? "Once ratified and sent, the governor has 5 days, not counting Sundays" : "",
-  passedBothGroup: ["Waiting to be ratified", () => "A bill that passed both houses is ratified (signed by the President of the Senate and the Speaker), usually within days, and then goes to the governor, who has 5 days (Sundays excepted)."],
+  passedBothGroup: ["Waiting to be ratified", () => "A bill that passed both houses is ratified (signed by the President of the Senate and the Speaker), usually within days, and then goes to the governor, who has 5 days (not counting Sundays)."],
   passedBothNext: () => ({
-    what: "it's ratified (signed by the President of the Senate and the Speaker) and goes to the governor, who has 5 days (Sundays excepted) to sign it or veto it. A bill the governor doesn't return becomes law; after the General Assembly adjourns, the governor has until the second day it meets again. The governor can veto items in an appropriation bill. Overriding a veto takes two-thirds of the members present in each house.",
+    what: "it goes to the governor, who has 5 days to sign or veto it.",
+    term: "5 days",
+    tip: "Not counting Sundays. First the President of the Senate and the Speaker sign it (it's ratified). A bill the governor doesn't return becomes law; after the General Assembly adjourns, the governor has until the second day it meets again. The governor can veto items in a spending bill. Overriding a veto takes two-thirds of the members present in each house.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
@@ -153,7 +155,7 @@ const STATE = {
         [e2, "down", LEG, MDt(e2), "The last regular day. Bills that didn't pass both houses die."],
         [el, "up", LEG, MDt(el), "Election day: all 124 House seats (and, in presidential years, all 46 Senate seats)."],
       ],
-      note: "The governor has 5 days (Sundays excepted) to act once a bill is ratified.",
+      note: "The governor has 5 days (not counting Sundays) to act once a bill is ratified.",
     };
   },
   waitingHead: "Waiting for the governor",
@@ -182,7 +184,7 @@ const STATE = {
     "Reported by its committee (or recalled from it) and on the calendar. The house debates it on second reading and passes it on third.",
     "Passed the House or the Senate, but not both. If the second house amends it, the first has to agree.",
     "Passed both houses in the same form (enrolled). It's ratified, then goes to the governor.",
-    "Ratified and sent to the governor, who has 5 days (Sundays excepted).",
+    "Ratified and sent to the governor, who has 5 days (not counting Sundays).",
     "Signed into law, or became law over a veto: an Act.",
     "Vetoed by the governor. Overriding takes two-thirds of the members present in each house.",
   ],

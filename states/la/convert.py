@@ -55,6 +55,7 @@ from zoneinfo import ZoneInfo
 from states import letters as L
 from states.la import profile as P
 from states.undated import settle
+from states.named_day import named_day
 from states.lead_first import repeats
 
 HOUSE = {"S": "Senate", "H": "House"}
@@ -492,7 +493,9 @@ def record(session, b, parties):
         if re.match(r"Sent to the Governor", t, re.I):
             if not const:
                 sent = True
-                add(d, "G", "DELIVERED TO GOVERNOR", "sent")
+                # The day it names, not the journal's (2026-12-06): "Sent to the Governor by the Secretary of the Senate
+                # on 6/5/2025." is in the Senate Journal of June 8 (SB 82 of 2025).
+                add(named_day(t, d), "G", "DELIVERED TO GOVERNOR", "sent")
             continue
         ma = re.search(r"Becomes Act No\. ?(\d+)", t, re.I)
         if re.match(r"Signed by the Governor", t, re.I) or ma:

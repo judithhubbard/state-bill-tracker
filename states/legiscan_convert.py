@@ -31,6 +31,8 @@ import glob, html, json, os, re
 from datetime import date
 from collections import defaultdict
 from states.undated import settle
+from states.named_day import named_day
+from states import twins as TW
 
 # The shared step vocabulary a state's decode() returns: (house, kind, text, extra).
 #   refer (extra: comm), report (a committee approved it; extra comm), subreport (a subcommittee did), held (set aside
@@ -453,8 +455,9 @@ class Session:
         name = text(p.get("name")) or str(pid)
         return self.R.seat(self.session, pid, house, name) or f"{house}?{name}"
 
-    def votes(self, bs, steps):
-        """Roll calls tied to the record's steps, as [house, "F"/"C", committee, date, yes, no, [[seat, code]]]."""
+    def votes(self, bs, steps, lead=None):
+        """Roll calls tied to the record's steps, as [house, "F"/"C", committee, date, yes, no, [[seat, code]]]; a roll call
+        of a bill other than the record's lead (its companion) says whose it is (vote[9], states/twins.py's of_bill())."""
         R = self.R
         floor_steps = [s for s in steps if s["house"] in HOUSE and s["kind"] in ("pass", "fail", "concur", "ccr", "override") + tuple(R.vote_kinds)]
         comm_days = {(s["house"], s["date"]) for s in steps if s["house"] in HOUSE and s["kind"] in
@@ -516,12 +519,33 @@ class Session:
             # 2023 failed ("Failed in Senate Judiciary Committee") and read "Approved by"; a vote to reconsider isn't one
             # on the bill.
             won = {1: True, 0: False}.get(r.get("passed"))
-            if won is not None and re.search(r"reconsider", desc, re.I):
+            did = committee_did(desc) if kind == "C" else []
+            if did:
+                vote += did
+            elif won is not None and re.search(r"reconsider", desc, re.I):
                 vote.append("RP" if won else "RF")
             elif won is not None and won != (vote[4] > vote[5]):
                 vote.append("P" if won else "F")
-            out.append(vote)
+            own = src.get(r.get("roll_call_id")) or ""
+            out.append(TW.of_bill(vote, own) if lead and own and own != lead else vote)
         return out
+
+
+def committee_did(desc):
+    """A committee roll call whose yeas weren't for the bill, by its motion: [result, what it did] (build_data.py's
+    enc_votes(): "H" a motion that carried and held the bill; tracker.html's voteDid()), "F" for one the record says
+    failed whatever the count, else []. Tennessee's "Def. to Summer Study in Finance, Ways, and Means Subcommittee" (SB 2 of
+    2025, 10-3) and Oklahoma's "DO NOT PASS" (SB 675 of 2025, 7-0) read "Approved by" on the page."""
+    m = (desc or "").rsplit(":", 1)[-1].strip()  # ("House: Public Safety Committee: DO NOT PASS")
+    if re.search(r"summer study", m, re.I):
+        return ["H", "Sent to summer study|Set aside to be studied between sessions."]
+    if re.match(r"Action Def(?:\.|erred)\b", m, re.I):
+        return ["H", "Put off to a later meeting"]
+    if re.match(r"DO NOT PASS", m, re.I):
+        return ["H", "The {c} recommended it not pass"]
+    if re.match(r"Failed\b", m, re.I):
+        return ["F"]
+    return []
 
 
 def load_session(R, session):
@@ -556,7 +580,12 @@ def load_session(R, session):
                 for h, k, t, extra in R.decode_line(i, written, ch, b, kind):
                     if h not in HOUSE:
                         h = "G" if k in ("signed", "nosign", "veto", "chapter", "sent") else (ch or "G")
-                    st.append({"date": extra.get("date") or (a.get("date") or "")[:10], "house": h, "kind": k, "text": t, "written": written,
+                    day = extra.get("date") or (a.get("date") or "")[:10]
+                    # The governor's day the line names, not the day it was entered (2026-12-06): Oklahoma's "Approved by
+                    # Governor 05/07/2026" is a line dated 2026-05-11 (HB 2035 of 2026; 443 of 1,016 lines of 2025-26).
+                    if k in ("sent", "signed", "nosign", "veto") and not extra.get("date"):
+                        day = named_day(written, day)
+                    st.append({"date": day, "house": h, "kind": k, "text": t, "written": written,
                                "comm": R.comm_name(extra.get("comm")) if extra.get("comm") else None, "extra": extra,
                                "tally": extra.get("tally") or tally_of(written), "ver": n})
             vers_steps[n] = sort_steps(st)
@@ -664,10 +693,13 @@ def load_session(R, session):
                 dates(lambda s: s["kind"] == "pass" and s["house"] == R.lower, "all"),
                 "",
                 dates(lambda s: s["kind"] == "sent") if stage >= 4 and kind == "bill" else "",
-                dates(lambda s: s["kind"] in ("signed", "nosign")) or (dates(lambda s: s["kind"] == "chapter") if stage == 5 else ""),
+                # The governor's action, else the last override vote (Oklahoma's 51 laws over a veto in 2025-26 had
+                # no date at all: "Became law over the governor's veto · ", 2026-12-06), else the chapter.
+                dates(lambda s: s["kind"] in ("signed", "nosign")) or (
+                    (dates(lambda s: s["kind"] == "override") or dates(lambda s: s["kind"] == "chapter")) if stage == 5 else ""),
                 dates(lambda s: s["kind"] == "veto"),
             ],
-            "votes": S.votes(bs, steps),
+            "votes": S.votes(bs, steps, order[0]),
             "firstComms": [(first[0], first[1], left)] if first else [],
             "vers": vers,
             "_key": R.earlier_key(lead, kind), "_kind": kind,
@@ -683,6 +715,10 @@ def load_session(R, session):
     os.makedirs(R.data_dir, exist_ok=True)
     json.dump(texts, open(os.path.join(R.data_dir, f"texts_{session}.json"), "w"), ensure_ascii=False)
     settle(recs, S.folder)  # bills with no history yet: never dated in the future (states/undated.py)
+    # (A vote the record says failed with more yeas than nays, short of what the question needs: states/vote_result.py.)
+    from states import vote_result
+    for r in recs:
+        vote_result.mark(r)
     return recs, index, fetched(S.folder, R.timezone)
 
 

@@ -191,3 +191,10 @@ read on GitHub, about half get a line. Hand-checked 2026-12-03 against 25 notes 
 stock robots.txt, no crawl delay): the first rule wrote 20 headlines, 16 right; the misses (HB 1575's fund, SB 2046's
 "See attached", SB 2155's unrelated remark and HB 1034's "minimal" read as "No cost") made the rules above, after which
 all 22 headlines among the 25 were right and the other 3 the link alone.
+
+**The law's date (2026-12-06).** A law over a veto is dated by the second house's override vote, not "Filed with Secretary of State" (HB 1416 of 2023: Apr 19, not Apr 20); since 2026-12-06.
+- **Committee reports' votes say what they recommended (2026-12-06).** A "do not pass" report's roll call keeps the record's
+  tally and says so: "The Senate Industry and Business Committee recommended it not pass · 5–0" (HB 1395 of 2025's "do not
+  pass 5 0 0" read "Voted down ... 0–5", beside a road showing it through committee, which every report is); a report
+  without a recommendation, "Sent on without a recommendation by the ..." (vote[7] "H", vote[8]: tracker.html's
+  `voteDid()`). A floor vote whose line says "failed to pass" is marked failed (vote[7] "F": "Senate floor (failed)").

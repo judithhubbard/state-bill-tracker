@@ -37,7 +37,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   Your bills). `adoptShared()` takes a state's own bills, once, from the watchlist, log and stances saved under the plain
   names before this; New York's page moves its own once (`moveNewYork()`: odd-year A and S bills, odd-year sessions'
   settings). Every watchlist scan (`/^abt:([a-z]{2}):watch$/`) needs the state in the name. Site-wide names stay plain:
-  abt:follows, abt:lists, abt:all:published, abt:yourbills:*, abt:tabseen, abt:billseen, abt:groupby, abt:issueview, abt:supportnote, abt:laststate (the
+  abt:follows, abt:lists, abt:all:published, abt:yourbills:*, abt:tabseen, abt:billseen, abt:groupby, abt:listsort, abt:listfold, abt:issueview, abt:supportnote, abt:laststate (the
   front page's "Your state" menu: the last state page visited, set by tracker.html and the front page's links),
   abt:signoff (Take action's "Your name and town", for every state), abt:nudge (the first-step prompts' state, below) and abt:sendwith (how its emails are sent: gmail,
   outlook, yahoo, app). Per state, STORE + "why": Take action's "Why it matters to you", one per bill; never published.
@@ -73,7 +73,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   H.R. 2317 of the 119th: "substantial", added the Truckee Meadows title, the Federal Land Commission, Washington County,
   Utah, water infrastructure, the Clark County and North Las Vegas conveyances ...; dropped Greenlink West, Incline Village
   fire protection, northern Nevada flood protection, the Sparks conveyances). States (states/differ_level.py, applied in
-  build_data.py's `compute()` and data_check): New York, California, Texas, Washington and New Jersey from their version
+  build_data.py's `compute()` and data_check): New York, California, Texas, Washington, New Jersey and Illinois from their version
   records (the amendments made between the two passages: one "largely rewritten" is "rewrote", under a tenth of the words
   and no section added or dropped "small"), with those amendments' lines; elsewhere "rewrote" when the history between
   the passages names "an amendment in the nature of a substitute", "strike everything" or a substitute; otherwise no
@@ -231,7 +231,12 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   items); "Sponsors" in the panel's party key is an explained word (iterm(), 2026-12-04; the menu's ⓘ is gone). The front page's panel has the same menu (`#pparty`, `PARTY`, `#...&party=R` in the
   address); the map follows it, counted from bills.json (rows carry the class and whether they count in the year's bills
   and laws), so summary.json stays small. Each bill in the panel and on the issue pages carries a small badge before its
-  stage, "D", "R" or "Both" (none for committee bills), in the map's muted party colors (`--ctl-d1`, `--ctl-r1`). Past
+  stage, "D", "R" or "D+R" (none for committee bills), in the map's muted party colors (`--ctl-d1`, `--ctl-r1`).
+  **On the watchlist rows too** (2026-12-06, the owner): shared lists, each state's Watchlist tab and Your bills, the same
+  badge beside the status words (watchrows.js's `partyTag()`, `.wr-pty`; the tokens are now in tracker.html and
+  common.css too), from the status rows' 16th field (write_status(); older status files have none) and the state page's
+  ROW_COLS column 35 (`b.pclass`). Its words ("Sponsors' party: every main sponsor is a Democrat", "... sponsors from both
+  parties") are its tip and spoken name, dotted: it sits inside the row's button, so it can't be a tappable term. Past
   sessions with no parties of their own (Virginia's; California's now come from each session's LEGISLATOR table) borrow
   a name's party from the other sessions shown when they all agree (`other_party` in main()). In a build of CA, NE, NY,
   TX, VA and Congress (2026-11-17): transgender 65% D, 28% R, under 1% both, 7% none; abortion 57/28/2/13; firearms
@@ -717,6 +722,58 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   fundStep()'s new hook: `budgetComms` (the committee that writes a house's budget, by its contacts
   name, when it isn't STATE.moneyCommittees: New Jersey's Assembly Budget Committee, Massachusetts's "Ways and Means"; its
   row's label from `chairLabel`).
+  **Arizona, Tennessee, Maryland, Minnesota, Colorado (2026-12-05, notes/todo.md item 19(a); each NOTES.md "The money
+  step"):** the line is written in each profile, `STATE.moneyLine(b, M, R, inComm)` -> {lines, likely, comms}, through one
+  hook at the end of moneyAhead() (the words stay in the page). Arizona: a bill whose short title says it makes an
+  appropriation: "Of bills like that in 2024–25, almost none became law on their own" (5 of 285), else a bill in an
+  Appropriations Committee with what became of such bills (2025: House 10 of 186, Senate 24 of 149; only apps.azleg.gov's
+  records name committees, so 2025 on); no asks for tax bills; the governor until five days after the session opens (A.R.S.
+  35-111), then your legislators and each Appropriations chair (else the leader) until the general appropriations act
+  passes. Tennessee: a bill "placed behind the budget" and still waiting (moneyOf(b).bb): "Of bills placed there in
+  2023–24, 5 in 10 became law, nearly all in the session's last days, after the budget passed" (130 of 272), else a
+  version in Finance, Ways and Means with its rate; the calendar from the appropriations bill's own history; asks to the
+  governor, then your legislators and the leaders (no chairs in the contacts); no rule cited (capitol.tn.gov bars robots);
+  states/tn/convert.py now reads "Re-ref. Finance, Ways, and Means Committee" as a referral. Maryland: committees are by
+  subject (B&T and Appropriations bills became law at the state's usual rate), so the sign is the DLS synopsis's clause
+  naming the Governor and the budget bill (money.py's `kind()`): "It would require the governor to put money for it in the
+  budget." (mandated appropriation), "... let the governor ..., but wouldn't require it.", or "... change money the law
+  requires ..." (no asks); no rate; asks follow the executive budget (the governor until the third Wednesday of January;
+  the General Assembly may cut and move money but not raise the total, art. III sec. 52), then each budget chair and your
+  legislators, the other house once one has passed it (`oneBill`); the budget's days from the roll calls' calendar dates
+  (the bill list's are legislative days, weeks late), else money.py's `KNOWN`. Minnesota: nearly every committee is a
+  finance committee, so the sign is the Revisor's title: "and money appropriated" ("Few bills like this pass on their own
+  (17 of 1,268 in 2023–24): the finance committees usually hold them for possible inclusion in their omnibus budget
+  bills.") or "bonds issued" (the bonding bill, 1 of 591); asks to the chair of the committee writing the omnibus bill for
+  the bill's area in each house; the governor's budget due the fourth Tuesday in January, the third Tuesday in February
+  after a new governor's election (16A.11; `fundCal.newGov` by hand). Colorado: a bill in a house's Appropriations
+  Committee: "8 in 10 became law, about half of them after the budget passed" (Senate 9 in 10; House Rule 25(e)(1)(E.3) and
+  the Long Bill in the tip; Colorado passes about 3 in 4 of all bills); until the Long Bill passes, your legislators and
+  each Appropriations chair asked to "fund it from the money the budget leaves for new laws", then `afterNote` only
+  (money.py gives no house days: bills there carry their own appropriation, not money in the final budget).
+  **The money step in plain words (2026-12-05, the owner: the wording read "weirdly robotic and unclear"; she approved this
+  pattern for every state):** (1) one plain sentence of what's going on ("This bill would spend state money, so it also needs
+  a spot in the budget." / "This bill would cost money, so it also goes to the Appropriations Committee." / "This bill would
+  require the governor to fund it in the budget." / "This bill is on hold until the budget passes (since Apr 2)."); (2) how
+  bills like it did, as a person says it, from `likeIt()` ("Since 2023, 30% of bills like it became law, most after the
+  budget passed in April"; "In 2025, ..." for one year; percentages, as everywhere on the site: the owner, 2026-12-06); (3) one or two
+  sentences of how the state makes its budget (fundStep()'s note: Arizona's "worked out by legislative leaders and the
+  governor, and usually passes in a few days in June", Maryland's "the governor writes the budget. Legislators can cut it
+  or move money around, but can't add to it", Minnesota's "Bills like this rarely pass on their own. They're usually folded
+  into one of the large budget bills each committee writes in April" (the counts in its tip), Tennessee's "Bills that cost
+  money wait until the last days of the session, when lawmakers decide which ones to pay for", Colorado's "After the budget
+  passes in April, the committee decides which bills to pay for from the money left over"); (4) the asks in plain verbs
+  ("include it in the budget", "help get it into the budget", "fund it" / "not fund it", Maryland's chairs "find room for
+  it", Minnesota's chairs "include it in their budget bill"; a state's chair words for every season in `fundCal.chairAsk`,
+  your legislators' once one budget bill has passed a house in `fundCal.repsAsk`, Minnesota's "The House passed most of
+  its budget bills by May 4" from `fundCal.passedWords`). Legal detail and citations only in the dotted words' tips.
+  test/wording_check.js (via data_check) fails when the money step or a profile's moneyLine/fundCal says one of the old
+  phrases ("push for money for it in the budget", "urge the Appropriations Committee to …", "makes an appropriation",
+  "placed behind the budget", "became law on their own", "Of bills sent to the …, n in 10 became law", "include money for
+  it"). Arizona's House Appropriations chair, which the web service doesn't name, is in profile.py's `HAND_CHAIRS` (from
+  the committee's agenda; until the next Legislature convenes), so the asks go to the chair, not the Speaker. The owner approved it for publishing on 2026-12-06 with two changes: no
+  "Approved by the ... Committee Feb 17; now in Appropriations" line in the box, and the reader's legislators listed once:
+  a "To pass it" row of theirs whose people are all in the "To fund it" row joins it ("Ask them to help get it funded and
+  to sign on as a co-sponsor.", taGroupsOf()). Odds stay percentages.
 - **Acting on omnibus bills (2026-11-30, the owner):** where bills become law inside a committee's omnibus bill, the panel
   says so and asks for it, for both sides. Measured from laws only (build_data.py's `omnibus_comms()`, in the stats part as
   `insights.omnibus`): a committee counts when 5 or more bills waiting in it became law inside a law that went through it in
@@ -782,7 +839,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   **In the Watchlist and /your-bills/ (2026-11-30, the owner):** a bill now part of an omnibus bill (tracker.html's
   `followOf()`, which viaOf() uses; build_data.py's `follow_targets()`, the same rule, writes that bill's number as the
   status row's last column, `into`) is grouped and sorted as that bill (watchrows.js's `place()` on it, `sortIn()` by its
-  stage and day; onelist.js reads that bill's own status row), so it follows it: "In the legislature" or "Due soon" while
+  stage and day; onelist.js reads that bill's own status row), so it follows it: "In the legislature" or "Coming up" while
   it moves, "Out of time" if it stops, "Decided or ended" once it's a law (the bill then has partOf: a bill whose contents
   became law inside a larger bill is decided in every state, place()'s `law`, the status flag "l"). Its row says "Now part of
   SF1740", then "SF1740: Passed the House · <that bill's day>" (`via`: {num, label, stage, last}).
@@ -930,10 +987,10 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   flag):** a committee's rows say which: "Assembly Appropriations chair, Asm. Lisa Swain", "Senate Military and Veterans'
   Affairs members who don't sponsor it" (taGroupsOf()'s `cn`: the committee's short name, the house once). The members'
   rows fold under "More people to ask (N) ›" where the first of them would be (taList(); open while one's draft is), so
-  the chair, the sponsor and your own legislators show first; testimony and funding rows are as before. A bill one
-  committee approved and sent to another says so first under "Next" (`movedOf()`: "Approved by the Assembly Military and
-  Veterans' Affairs Committee Oct 22; now in Appropriations"), New Jersey's with its money line ("... for a look at its
-  cost", said once). A bill that died when its session ended gets no committee rows (nobody can put it on an agenda).
+  the chair, the sponsor and your own legislators show first; testimony and funding rows are as before. (The line "Approved by the
+  Assembly Military and Veterans' Affairs Committee Oct 22; now in Appropriations" first under "Next", `movedOf()`, was
+  dropped on 2026-12-06 by the owner; New Jersey's money line now says "This bill would cost money, so it also goes to
+  the ...".) A bill that died when its session ended gets no committee rows (nobody can put it on an agenda).
   In committee, the "Your Assembly member and state senator" row (whereRow()) says the lookup also shows "whether they
   sit on these committees" ("this committee" for one); once they're known and neither sits on it, one line says so
   ("Neither sits on these committees; you can still ask them to support it.").
@@ -1118,6 +1175,41 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   legislationDateVersion/dateModified (last action), sponsor (Person), abstract, and sameAs: the legislature's page for
   the bill (the profile's billUrl, run by lists_pages/billurls.js with "own" in write_status(), the .p record's sixth
   item; none where the profile only has an aggregator's). Google has no rich result for Legislation, so it stays plain.
+- **"Passed the Senate · floor votes over" (2026-12-06, the owner, from the shared-list mock):** a bill that passed one
+  house, in a session still open on paper whose floor votes are over (New York's S9072A: passed the Senate Feb 10, floor
+  votes ended in June, it dies December 31) says so in its status words, everywhere they're shown (billfacts.js's
+  `factsOf()` `floorOver` and `words()`: the state page's rows and panel, the bill's page, and through the build's status
+  rows Your bills, shared lists, search and issue pages). Decided by the profile: `floorVotesEnd !== false`, the floor
+  votes over (watchrules.js's `floorVotesOver()`), the bill still alive (not died by `diesAfterFloor`), not carried over
+  or ended; the words "floor votes over" are the profile's `floorOverWord` where a state sets one. Stage 2 only: bills
+  still in committee keep their words (the break is said once, in the notice and the "Out of time" heading). On
+  2026-12-06 the live status rows had 1,084 such bills in New York 2025, 135 in Washington 2025, 82 in Virginia 2026 (fewer
+  once bills carried over are left out), 72 in Tennessee 2025 and 41 in Vermont 2025; none elsewhere.
+- **Shared lists: no side by default, sections, Sort by, the state's name (2026-12-06, the owner's complaints about the
+  Earth and environment list; built as a mock on a branch, not live):** (1) **No side unless the author chose one.**
+  Lists saved since then carry `sides: 1` and write "+" for support, "-" for oppose, nothing for no side (the Worker's
+  cleanList(); common.js's `sideOf()`/`listBills()`). An older list (no `sides`) reads as it showed before: no sign is
+  support on a group's list or one with a bill opposed, else no side; named.js's `upgrade()` rewrites a list this browser
+  made in the new form when read, so it's saved so the next time it's sent (the editor's "Clear all sides" then clears
+  them). A bill without a side shows no word on /list/, "Add all to my watchlist" gives it none, its card suggests none
+  (embed.js asks "2026.~A1234", tracker.html's `EMBED.noSide`). The editor's control is Support · Oppose · No side; a
+  bill added starts with none.
+  Starred's shared list (yourbills.html) writes the same form. (2) **Sections:** `sections: [{title, first}]`, a heading
+  before the bill `first` (its code without sign), at most 50, each as long as a list's title; kept apart from `bills`
+  so every count and older reader is unchanged. A save from a page that doesn't send `sections` keeps the headings still
+  before a bill on the list; a bill taken off moves its heading to the next bill (named.js's `unhead()`). The editor shows
+  headings among the bills (rename, "Remove heading", "+ Heading" above a bill; ↑/↓ past a heading moves a bill into the
+  next section). (3) **Sort by** on /list/: Sections (first when the list has any) · State · How far along · Coming up (the
+  watchlist's groups, the only way before; the first choice for a list without sections), kept per list in
+  `abt:listsort` ({slug: way}, the last 200). **The order inside every group (the owner, after the mock):** bills still
+  moving first, the furthest along at the top (on the governor's or President's desk, passed both houses, passed one
+  house, in committee), then the laws, newest first, then those that didn't pass (died, then vetoed), newest first
+  (list.html's `progress`). Inside sections, an author who moved a bill by hand in the editor keeps their own order (the
+  list's `order: "author"`, set by ↑/↓, cleared by the editor's "Order by progress instead"; kept when a save doesn't send
+  it). State: Congress first, then states A to Z, full names, by state alone even on a list with sections (2026-12-06, the
+  owner: keeping the sections with states inside looked the same as Sections). How far along: Sent to the governor (or President), Passed both
+  houses, Passed one house, Not yet through either house (in committee or waiting for a floor vote), Became law, Didn't pass. Under Sections (not in the author's own order) and inside each state, a group with bills of two kinds or more has small grey labels, "Still moving · 3", "Became law · 2", "Didn't pass · 1" (died, out of time, vetoed or voted down: one honest name; `parted()`). Under Sections, State and How far along each heading is a button (a chevron, aria-expanded) that folds its group to its name and count, kept per list and sort in `abt:listfold` ({slug: [section names], "slug|state": [...], "slug|stage": [...]}, the last 200; [] once all are open); a sort this browser hasn't folded yet opens with every group closed when it has 3 or more, like a table of contents, and fewer stay open (2026-12-06, the owner; Coming up is one list by date); "Collapse all" / "Expand all" at the right of Sort by where two groups or more fold. Drawn by watchrows.js's `opt.groups` (parts: `.wr-lab`). (4) Every row on /list/ names its state in full above the number ("New Jersey",
+  "Congress"; `opt.fullState`), not the grey "NJ" badge; Your bills and Watchlist tabs are unchanged.
 - **Shared lists' own addresses and previews (2026-12-05, the owner):** a list's link is /list/<slug> (common.js's
   `listPath()`/`listLink()`, tracker.html's `listUrl()`, the lists Worker's feed and admin links), not /list/#<slug>,
   which previews can't read. The same Function (`_routes.json` includes /list/*; bill_worker.js's `listPage()`) reads the
@@ -1149,9 +1241,24 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   every row where the bill is (Starred, the person's lists, followed lists, the state's Watchlist tab), each list in the
   column counts its own, and opening the bill (in any list, or on its state's page: `markSeen()`) or "Mark all as seen"
   clears it everywhere. Looking at a list's tab no longer clears its news (only a followed list's "added since" mark,
-  abt:tabseen, which was moved into abt:billseen once: abt:billseen:moved). The side's bar down a row's left edge is its
-  own element with a tip ("Support", "Oppose", "Supported, now law"), and a quiet key above the list names the colours
-  the list has. **No star on the person's own rows** (Starred, the state's Watchlist tab, lists made here; `noStar`):
+  abt:tabseen, which was moved into abt:billseen once: abt:billseen:moved). The side is in words under the number (2026-12-06,
+  the owner: the coloured strip down a row's edge and its key were unclear, both gone): "You support", "You oppose", "You
+  supported · now law" for the reader's own; "List supports", "List opposes" for a list's (watchrows.js's `sideWords()`,
+  `opt.sideWho`); nothing without a side. **One message to your own legislators** (same day, in place of "2 of these need
+  Sen. Thune. Copy one message about all 2" above each group, which named leaders and chairs who aren't the reader's and
+  mixed sides): one quiet line at the top of a list (the Watchlist tab, Your bills, /list/), per state where the reader
+  set their legislators and took a side on some of its bills, "Write to your senators and representative about the 3
+  Congress bills you support or oppose ›" ("you support" or "you oppose" when all the reader's sides are the same, 2026-12-07, the owner), opening one drafted message to them, bills grouped by the reader's side, with
+  "Email them" (where their emails are known) and "Copy" (tracker.html's `writeMine()`, `embedWrite()` for the list
+  pages through the state's frame, embed.js's `Opener.write()`, watchrows.js's `writeHtml()`). Nothing without
+  legislators set. Leaders and chairs stay in each bill's card.
+  **No side unless the reader chose one** (2026-12-06): a watchlist entry that is just a date (from before sides were
+  kept) reads as no side, not support (tracker.html's loadWatch(), status.js's entryOf(), welcome-ny.html); a bill carried
+  to its new number keeps its side or none; "Add all to my watchlist", a followed list's Add all, another device's list
+  and a state's shared list bring only a side the list states ("-", or "+" on a list with `sides`: common.js's
+  `explicitSide()`), never an older list's support with no sign (its editor's default). Stars made before 2026-11-17 on a
+  state's page, and before 2026-12-05 on /list/ and Your bills, saved "support" and still show it.
+  **No star on the person's own rows** (Starred, the state's Watchlist tab, lists made here; `noStar`):
   "Edit" beside "Group by" shows Remove under each row's number (40px on a phone); a removed bill stays greyed with
   "Removed · Undo" until the page is loaded again (Undo puts a list's bill back in its place: `NamedLists.insert()`); an
   opened bill's card has "Remove from your watchlist" (on Your bills "Remove from Starred", or for a bill of a list made
@@ -1337,6 +1444,13 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
     49.12.390 and 2017 c 303 s 3 are each amended to read as follows:") is left out of the passages (version_common's
     `trim()`); a section that amends existing law, added to or taken out of the bill, says "amends RCW 39.04.350" /
     "it amended ..." (`amending()`); a number whose only change is its paragraph's label isn't a line.
+  - **Illinois (2026-12-05; notes/version-diffs.md section 8, states/il/NOTES.md):** the same shared code; the texts
+    from the General Assembly's file repository (introduced, engrossed, enrolled, and an adopted amendment that replaces
+    the whole bill), only those a bill needs (its status file says which amendments were adopted), 10 seconds a request,
+    40 minutes a run. Each step is led by the Legislative Reference Bureau's synopses of the amendments it took in.
+    Versions: "As the House passed it", "As both houses passed it", "House Committee Amendment 1"; "Full text" links go to
+    the version's file in the repository. From 2025. data_check's `check_version_diffs()` checks every state built on
+    version_common.py.
 - **Laws it changes (New York, 2026-12-03, the owner; notes/statute-links.md):** a fold under "What changed", "Laws it
   changes · Insurance Law and 2 other laws" (or "· Education Law § 7209", "· Tax Law, 3 sections"). Inside: the sections
   grouped under each law, one line each, the number linked to the Senate's page for it
@@ -1353,3 +1467,18 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   "law1" ... in data-parts (`law_pieces()`, LAW_GZ 40 KB, by the number's hash: `lawsPiece()`), fetched when the fold
   opens (`lawsFill()`, `lawsBody()`), and the laws' names in the stats part (`DATA.lawNames`). 2025-26: 12,451 of 13,845
   records have a section; the text in place was left out (about 9 MB a session, stale weekly).
+- **Generated sentences in plain words (2026-12-06, the owner's approval of a wording review):** odds stay percentages
+  (the owner: "keep the percentages"), in plainer sentences: "83% of bills that pass both houses become law", "In past
+  years, 62% of bills still waiting for the governor on December 5 became law"; bills about one place, person or group at
+  95% or more: "Nearly every bill like this one ... becomes law once both houses pass it." A committee's pass rate is said
+  one way, `commOdds()`: "23% of bills get out of this committee." (the panel, both-houses committees, How's committee
+  cards). The governor's deadline is said one way,
+  `dueWords()`: "Deadline: about Dec 16" (row, panel head, Next line, Your side, Watchlist; no "(est.)", no year when it's
+  this year's). Each profile's `passedBothNext()` is one short sentence ("it goes to the governor, who has 6 days to sign
+  or veto it.") with the legal detail as a TERM tip (`term`, `tip`). History: a tally that names every seat says "every
+  member voted", a unanimous committee vote is only its tally; a floor vote off a passage line says what it was
+  (`floorVoteWhat()`: "House vote", "Assembly accepted the Senate's changes"; Congress's labels in its `voteWhat()`, its
+  passage votes joining "Passed the House"); the first line names house and number when there are two versions
+  (`introLine()`); the committee's floor line names its house (`floorWords()`). Stage 2 reads "Passed the Senate" ("... only"
+  once over). The odds chart and Timing say "became law", not "signed". Congress's Watchlist groups read "In Congress: ends
+  ..." and the profile's `passedBothHead`. test/wording_check.js (6b) FAILs on the old phrases.
