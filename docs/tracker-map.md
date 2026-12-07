@@ -35,7 +35,7 @@ Read README.md for what each script downloads. This file covers how to change th
       from aren't published.
     - The **rows part** is every bill's title, history and `ROW_COLS` (laws, committees, co-sponsor count, program,
       law, parties, main topic; each version's co-sponsor count, status and committee): `b.rowIn`. Any other list of
-      bills reads it, and so do a search (titles), the committee, law and party filters and the sort by co-sponsors
+      bills reads it, and so do a search (titles), the committee and law filters and the sort by co-sponsors
       (`listNeeds()`), their counts (`fillStaleSelects()`) and How's committees. It's fetched (at low priority) when the
       visitor reaches for the filters, the search box, the sort or "Show more", or when something needs it, else 4
       seconds after the list is drawn once no shard is downloading.

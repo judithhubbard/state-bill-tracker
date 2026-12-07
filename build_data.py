@@ -1355,7 +1355,8 @@ def insights(loaded, hist, current):
                     c[1] += r["stage"] >= 3
                     c[2] += r["stage"] == 5
 
-    # The same by party of sponsors and co-sponsors: both parties, Democrats only, Republicans only.
+    # The same by the sponsors' party, as every party tag says it (sponsor_class(), the one-in-five rule: 2026-12-07, the
+    # owner; until then "both parties" was any sponsor or co-sponsor of each): both parties, Democrats, Republicans.
     party = {}
     for s in sorted(loaded):
         if s in LIGHT:
@@ -1363,8 +1364,7 @@ def insights(loaded, hist, current):
         party_of = party_map(s, loaded[s][0])
         key = "past" if s != current else "current"
         for r in loaded[s][0]:
-            d, rep = bill_parties(r, party_of)
-            k = "DR" if d and rep else "D" if d else "R" if rep else None
+            k = {"B": "DR", "D": "D", "R": "R"}.get(sponsor_class(r, party_of))
             if not k:
                 continue
             for t in topics:

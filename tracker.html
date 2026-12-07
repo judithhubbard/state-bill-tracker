@@ -1746,7 +1746,7 @@ html.embed #notice { display: none !important; }
             <select id="changed"><option value="">Any time</option></select>
           </div>
           <div class="field" id="partyField">
-            <label for="party"><span class="term" role="button" tabindex="0" data-tip="Counts the sponsors and co-sponsors of both versions of the bill. “Both parties” means at least one from each party." aria-description="Counts the sponsors and co-sponsors of both versions of the bill. “Both parties” means at least one from each party.">Party of sponsors and co-sponsors</span></label>
+            <label for="party"><span class="term" role="button" tabindex="0" data-tip="The party of the bill’s main sponsors. “Both parties” means main sponsors from both, or at least one in five of all its sponsors and co-sponsors from the other party." aria-description="The party of the bill’s main sponsors. “Both parties” means main sponsors from both, or at least one in five of all its sponsors and co-sponsors from the other party.">Sponsors’ party</span></label>
             <select id="party"><option value="">Any</option></select>
           </div>
           <div class="field">
@@ -1960,7 +1960,7 @@ html.embed #notice { display: none !important; }
       <p>A bill reintroduced in a later session gets a new number. The API links each bill to its earlier versions, and the history under each bill follows those links. Outcomes are shown for sessions back to 2017–18; older versions are listed without an outcome.</p>
       <p>Topics are assigned from the committees a bill was referred to and the laws it amends, so a bill can have more than one. Bills withdrawn by their sponsors (“stricken”) and resolutions are left out.</p>
       <p>“Where it is now” shows each bill's current stage. “Furthest it has gotten” also counts bills that passed a house in the first year and were sent back to committee in January of the second year, when they had to pass again. Governor's deadlines are estimates: 10 days after delivery, not counting Sundays, or about 30 days for bills delivered in the last days of the year.</p>
-      <p>Party filter: a bill counts as “both parties” if either version has at least one sponsor or co-sponsor from each party. Party is from Open States, including former members.</p>
+      <p>Party filter: a bill counts as “both parties” if its main sponsors include both parties, or if at least one in five of its sponsors and co-sponsors (both versions) is from the other party. Party is from Open States, including former members.</p>
     </div>
     </div>
   </section>
@@ -2263,7 +2263,11 @@ const PROGRESS = {
 };
 if (UNI) for (const k of ["passedS", "passedA", "onlyS", "onlyA"]) delete PROGRESS[k];
 const HOUSES = Object.fromEntries([["both", "Both houses"], ...Object.entries(STATE.houses).map(([h, n]) => [h, `${n} only`])]);
-const PARTIES = { D: "Democrats only", R: "Republicans only", DR: "Both parties" };
+// The Bills filter's choices: the sponsors' party, sponsor_class()'s, as every party tag on the site says it (2026-12-07,
+// the owner: the one-in-five rule everywhere; until then "Both parties" here meant any sponsor or co-sponsor of each).
+// (The keys are the old ones, kept for saved settings and links.)
+const PARTIES = { D: "Democrats", R: "Republicans", DR: "Both parties" };
+const partyKey = (b) => (b.pclass === "B" ? "DR" : b.pclass || "");
 
 // A legislator sponsored a bill if a version from their house names them as sponsor
 // (matched on the name the bill data uses for them); co-sponsors are matched the same way.
@@ -2510,7 +2514,7 @@ function matches(b, skip) {
   if (state.who && !sponsoredBy(b, LEG_BY_ID[state.who], state.whoCos)) return false;
   if (skip !== "hist" && state.hist && !HIST_FILTERS[state.hist].test(b)) return false;
   if (skip !== "intro" && state.intro && b.intro !== +state.intro) return false;
-  if (skip !== "party" && state.party && b.parties !== state.party) return false;
+  if (skip !== "party" && state.party && partyKey(b) !== state.party) return false;
   // (With no county chosen it does nothing: every bill about particular places would be "far away".)
   if (skip !== "nearby" && state.nearby && homes().length && farAway(b)) return false;
   if (skip !== "voted" && state.voted && !votedTest(state.voted)(b)) return false;
@@ -7258,7 +7262,8 @@ function renderStats() {
   // Co-sponsors and party
   const CB = ["None", "1–4", "5–9", "10–19", "20–39", "40 or more"];
   const cs = I.cosponsors?.[t] || [];
-  const PARTY = [["DR", "Both parties"], ["D", "Democrats only"], ["R", "Republicans only"]];
+  // (The sponsors' party as every party tag says it: build_data.py's sponsor_class(), 2026-12-07.)
+  const PARTY = [["DR", "Both parties"], ["D", "Democrats"], ["R", "Republicans"]];
   const pPast = I.party?.past?.[t] || {}, pNow = I.party?.current?.[t] || {};
   const mixMax = 100;
   // "Bills with more co-sponsors did better: 0% of bills with none became law, and 64% of bills with 20 or more." (said
@@ -7267,7 +7272,7 @@ function renderStats() {
   const csLine = n20 && cs[0][0] && law20 > law0 ? `<p class="takeaway">Bills with more co-sponsors did better: ${law0}% of bills with none became law, and ${law20}% of bills with 20 or more.</p>` : "";
   const pRow = (k) => { const known = PARTY.some(([x]) => (pPast[x] || [0])[0] > 0); return (known ? pPast[k] : pNow[k]) || [0, 0, 0]; };
   const [pb, pd, pr] = ["DR", "D", "R"].map(pRow);
-  const pLine = pb[0] && pd[0] && pr[0] ? `<p class="takeaway">${pctOf(pb[2], pb[0])}% of bills with sponsors from both parties became law, ${pctOf(pd[2], pd[0])}% of Democrats-only bills and ${pctOf(pr[2], pr[0])}% of Republicans-only bills.</p>` : "";
+  const pLine = pb[0] && pd[0] && pr[0] ? `<p class="takeaway">${pctOf(pb[2], pb[0])}% of bills with sponsors from both parties became law, ${pctOf(pd[2], pd[0])}% of Democrats' bills and ${pctOf(pr[2], pr[0])}% of Republicans' bills.</p>` : "";
   $("statCosp").innerHTML = `<h2>${NOPARTY ? "Co-sponsors" : "Co-sponsors and party"}${ofTopic}</h2>
     <p class="key"><span><i class="k-law"></i>Became law</span></p>
     <h3 class="sub">By number of co-sponsors</h3>
@@ -7275,7 +7280,7 @@ function renderStats() {
     <div class="vlist">${cs.map(([n, both, law], i) => vrow(CB[i], `${num(n)} bills`, [[pctOf(law, n), "l"]],
       `${pctOf(both, n)}% passed · <b class="big">${pctOf(law, n)}%</b> law`)).join("")}</div>
     <p class="note">${inState(topicName)}, ${pastSpan()}.${shellsOut()}</p>
-    ${NOPARTY ? "" : `<h3 class="sub">By party of sponsors and co-sponsors</h3>
+    ${NOPARTY ? "" : `<h3 class="sub">By ${TERM("sponsors’ party", "The party of the bill’s main sponsors. “Both parties”: main sponsors from both, or at least one in five of all its sponsors and co-sponsors from the other party.")}</h3>
     ${pLine}
     <div class="vlist">${PARTY.map(([k, l]) => { const pastKnown = PARTY.some(([x]) => (pPast[x] || [0])[0] > 0);
       // Without parties for past sessions' sponsors (Virginia's come only with today's legislators), this session's.
@@ -8112,13 +8117,17 @@ function otherYears() {
   return `${years ? ` Try ${years} ›` : ""}${issue ? `<br>${issue}` : ""}`;
 }
 
-// Party of the sponsors and co-sponsors: a "D", "R" or "D+R" badge in the muted party colors, with the head counts.
+// Party of the sponsors and co-sponsors: the sponsors' party badge, "D", "R" or "D+R" in the muted party colors, as the
+// lists and the line under the title say it (b.pclass, build_data.py's sponsor_class(): the one-in-five rule, the owner
+// 2026-12-07; until then any sponsor of each party made it "D+R" here), with the head counts. No badge where no main
+// sponsor's party is known (a committee's bill), only the counts.
 function partyTag(b, counts = true) {
   const [d, r] = b.partyCount || [0, 0];
   if (!d && !r) return "";
-  const k = d && r ? "B" : d ? "D" : "R";
+  const k = b.pclass || "";
+  if (!k && !counts) return "";
   const label = [d && `${d} Democrat${d === 1 ? "" : "s"}`, r && `${r} Republican${r === 1 ? "" : "s"}`].filter(Boolean).join(", ");
-  return `<span class="ptyline" title="${b.rewrite ? `Sponsors and co-sponsors of the ${esc(HOUSE[b.rewrite.h])}'s new text` : "Sponsors and co-sponsors, both versions"}"><span class="pty ${k}">${k === "B" ? "D+R" : k}</span>${counts ? ` Sponsors: ${label}` : ""}</span>`;
+  return `<span class="ptyline" title="${b.rewrite ? `Sponsors and co-sponsors of the ${esc(HOUSE[b.rewrite.h])}'s new text` : "Sponsors and co-sponsors, both versions"}">${k ? `<span class="pty ${k}">${k === "B" ? "D+R" : k}</span>` : ""}${counts ? `${k ? " " : ""}Sponsors: ${label}` : ""}</span>`;
 }
 // The line under a bill's title: each version's sponsor with their party letter where it's known, then the sponsors' party
 // as the lists' badge says it (b.pclass: "D", "R" or "D+R") where the letters don't already say it: "David Tikoian (D) /
@@ -9425,7 +9434,7 @@ function selectOptions() {
   const years = YEARS > 1 ? [DATA.session, DATA.session + 1] : [];
   return {
     progress: ["Any", Object.entries(PROGRESS).map(([k, p]) => [k, p.label, p.test])],
-    party: ["Any", Object.entries(PARTIES).map(([k, l]) => [k, l, (b) => b.parties === k])],
+    party: ["Any", Object.entries(PARTIES).map(([k, l]) => [k, l, (b) => partyKey(b) === k])],
     house: ["Either house", Object.entries(HOUSES).map(([k, l]) => [k, l, (b) => b.house === k])],
     comm: ["All committees", DATA.commList.map(([c]) => [c, (COMM_LABELS[c] || c).replace(/ And /g, " and "), (b) => b.comms.includes(c)])],
     voted: ["Any vote", DATA.current ? (() => {
@@ -9469,7 +9478,7 @@ function fillStaleSelects() {
     if (!SELECTS_STALE.has(id) || !(open || state[id])) continue;
     // (The vote filter's counts need the votes, the history filter's the other sessions: fetched when the filter can be
     // seen.)
-    const parts = { voted: ["votes", "stats"], hist: ["net"], comm: ["rows"], party: ["rows"] }[id];
+    const parts = { voted: ["votes", "stats"], hist: ["net"], comm: ["rows"] }[id];
     if (parts && !partsReady(parts)) { if (opts.length) Promise.all(parts.map((k) => need(k))).then(fillStaleSelects, () => {}); continue; }
     SELECTS_STALE.delete(id);
     const base = BILLS.filter((b) => matches(b, id));
@@ -11517,7 +11526,7 @@ const MISSING = new Set();
 // sessions: the net part).
 function listNeeds() {
   const n = [];
-  if (state.q || PRESET?.who || state.comm || state.law || state.party || state.sort === "cosp") n.push("rows");
+  if (state.q || PRESET?.who || state.comm || state.law || state.sort === "cosp") n.push("rows");
   if (state.voted) n.push("votes");
   if (state.voted || PRESET?.who) n.push("stats");
   if (state.hist || state.sort === "sessions") n.push("net");
