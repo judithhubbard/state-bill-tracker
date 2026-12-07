@@ -1244,7 +1244,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   Sen. Thune. Copy one message about all 2" above each group, which named leaders and chairs who aren't the reader's and
   mixed sides): one quiet line at the top of a list (the Watchlist tab, Your bills, /list/), per state where the reader
   set their legislators and took a side on some of its bills, "Write to your senators and representative about the 3
-  Congress bills you support or oppose ›", opening one drafted message to them, bills grouped by the reader's side, with
+  Congress bills you support or oppose ›" ("you support" or "you oppose" when all the reader's sides are the same, 2026-12-07, the owner), opening one drafted message to them, bills grouped by the reader's side, with
   "Email them" (where their emails are known) and "Copy" (tracker.html's `writeMine()`, `embedWrite()` for the list
   pages through the state's frame, embed.js's `Opener.write()`, watchrows.js's `writeHtml()`). Nothing without
   legislators set. Leaders and chairs stay in each bill's card.

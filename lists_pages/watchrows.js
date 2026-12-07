@@ -422,12 +422,13 @@ const WatchRows = (() => {
   // A quiet line at the top of a list, one per state (and Congress) where the reader has set their legislators and taken
   // a side on some of its bills: "Write to your senators and representative about the 3 Congress bills you support or
   // oppose ›", opening the drafted message below it: To, the text, "Email them" and "Copy". w: the state's page's
-  // answer (tracker.html's writeMine()): {n, place, whom, who: [names], to: [emails], subject, text}. The page's own click
+  // answer (tracker.html's writeMine()): {n, verb ("support", "oppose" or "support or oppose"), place, whom, who: [names],
+  // to: [emails], subject, text}. The page's own click
   // listener calls writeClick(e).
   function writeHtml(w) {
     if (!w || !w.n) return "";
     const href = w.to?.length ? `mailto:${w.to.map(encodeURIComponent).join(",")}?subject=${encodeURIComponent(w.subject || "")}&body=${encodeURIComponent(w.text)}` : "";
-    return `<div class="wr-write"><button type="button" class="linkish wr-wbtn" data-wwrite aria-expanded="false">Write to ${h(w.whom)} about the ${w.n === 1 ? "" : `${w.n} `}${h(w.place)} bill${w.n === 1 ? "" : "s"} you support or oppose ›</button>`
+    return `<div class="wr-write"><button type="button" class="linkish wr-wbtn" data-wwrite aria-expanded="false">Write to ${h(w.whom)} about the ${w.n === 1 ? "" : `${w.n} `}${h(w.place)} bill${w.n === 1 ? "" : "s"} you ${h(w.verb || "support or oppose")} ›</button>`
       + `<div class="wr-wbox" hidden><p class="wr-wto">To ${h((w.who || []).join(", "))}</p><textarea class="draft" rows="9" readonly aria-label="The message">${h(w.text)}</textarea>`
       + `<p class="wr-wgo">${href ? `<a class="btn small" href="${h(href)}">Email them</a>` : ""}<button type="button" class="btn small quiet" data-wcopy>Copy</button></p></div></div>`;
   }

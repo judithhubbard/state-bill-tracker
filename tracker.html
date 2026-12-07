@@ -8890,10 +8890,13 @@ function writeMine(bills) {
   const body = [["support", "I support"], ["oppose", "I oppose"]].map(([k, w]) => [w, xs.filter((x) => x.s === k)]).filter(([, ys]) => ys.length)
     .map(([w, ys]) => `${w} ${ys.length === 1 ? "this bill" : "these bills"}:\n\n${ys.map(line).join("\n")}`).join("\n\n");
   const one = xs.length === 1 ? xs[0] : null;
-  return { n: xs.length, place: STATE.code === "us" ? "Congress" : STATE.name || "state",
+  // (verb: "support", "oppose", or "support or oppose" when the reader's sides are mixed: "the 3 bills you support", not
+  // "you support or oppose" when all three are supported. 2026-12-07, the owner.)
+  const verb = xs.every((x) => x.s === xs[0].s) ? xs[0].s : "support or oppose";
+  return { n: xs.length, verb, place: STATE.code === "us" ? "Congress" : STATE.name || "state",
     whom: STATE.code === "us" ? "your senators and representative" : STATE.repsWord ? `your ${REPS_WORD}` : "your state legislators",
     who: reps.map((r) => `${r.title} ${r.name}`.trim()), to: reps.map((r) => info(r).email).filter(Boolean),
-    subject: one ? `${one.b.nums[0]}: I ${one.s} it` : "Bills I support or oppose",
+    subject: one ? `${one.b.nums[0]}: I ${one.s} it` : `Bills I ${verb}`,
     text: `${greet}\n\nAs your constituent, I'm writing about ${one ? "a bill" : "bills"} now before you.\n\n${body}\n\nThank you,\n[Your name]\n[Your address]` };
 }
 // The list pages ask a state's frame for that line ({sbtWrite: id, nums: [the list's bills of this session]}): it answers
