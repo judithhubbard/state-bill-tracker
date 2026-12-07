@@ -268,3 +268,5 @@ not turned on, and no LegiScan query has been made for Alabama (LegiScan runs on
   new members a name, district and party (ballot names: "Tim R. Wadsworth"). For the 2027 session's own contacts,
   `stale()` keeps using the results while the API's members are the last term's. The GitHub job now runs contacts.py
   even when fetch.py is refused (.github/states.json).
+
+**The law's date (2026-12-06).** A law's day is "Signed by Governor", not "Enacted" (the Act number's line, up to two weeks later: SB 25 of 2025, signed Apr 1, enacted Apr 9); "Enacted" only when there's no signing line. Since 2026-12-06 (8 laws of 2024-26).

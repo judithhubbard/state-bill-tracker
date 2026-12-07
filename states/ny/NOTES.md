@@ -266,3 +266,6 @@ bills add have a number an existing section already has (docs/data-traps.md): no
 bill is law. test/data_check.py prints the shares (law_refs.py's `checks()`).
 
 - **Laws referred to the voters (2026-12-03; states/referred.py, docs/features.md):** the 2022 Environmental Bond Act (Proposition 1, approved) was Part NN of the budget bill S 8008 of 2022: not marked, since the budget is law whatever the vote.
+- **Same-as bills' votes (2026-12-06).** A record's votes on its same-as bill (the Senate's committee votes on S 15 under
+  A 1365A) name it in History, "S15: Approved by the Senate Health Committee" (vote[9], `collect_votes()`); amended
+  versions are the bill's own.

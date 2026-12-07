@@ -72,8 +72,11 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   the converter leaves out).
 - **Committee votes against the bill (2026-11-23):** "Deferred to the 41st legislative day" (28), "Tabled" (26) and "Do
   Not Pass" (29, 30) carry with their yeas, which are against the bill: they read "Approved by the ... Committee" (HB 1001
-  of 2024, killed 7-2 in Senate Appropriations; 571 votes in 2024-26). Their tallies and names are turned round (as North
-  Dakota's); one that failed decided nothing and isn't shown, nor are recalls (306, 307) and taking from the table (77). A
+  of 2024, killed 7-2 in Senate Appropriations; 571 votes in 2024-26). Since 2026-12-06 they keep the record's tally and
+  say what they did (vote[7] "H", vote[8]: "Tabled by the ...", "Deferred to the 41st day by the ...", "The ... Committee
+  recommended it not pass · 7–2"; their tallies were turned round before, "Voted down · 2–7"), as does a report without
+  a recommendation (35, 36: "Sent on without a recommendation by the ...", HB 1176 of 2026, once "Approved by" beside the
+  failed do-pass); a smoke-out vote, "Placed on calendar pursuant to JR 6F-6" (164), names itself. One that failed decided nothing and isn't shown, nor are recalls (306, 307) and taking from the table (77). A
   "Do Pass" that failed with more yeas than nays (short of a majority of the members) and "Reconsidered" carry their result
   (vote[7]).
 - **Chapters (2026-11-28):** the API's SessionLaws/<sessionId> lists each session law's chapter and bill (its BillNumber is
@@ -110,3 +113,12 @@ results matched to the minute, 66 by that committee's only recording of the day,
 recording only on a day the house voted on the bill. Sound only: "Audio ↗". 2025: 1,428 for 468 bills; 2026: 1,584 for
 527 of 577. Not linked: upcoming meetings (SDPB's live streams are per room, not per meeting). 2024 and 2023 fill on the
 first GitHub run.
+- **Sponsors' party badge (2026-12-06).** A bill's detail lists its prime sponsors ("P") in both houses (HB 1052 of 2025:
+  Senator Lapka, then Representative Lems), about half the time the other house's first, and the converter keyed each
+  member's party by their own house (MemberType) and kept "primes" at 1: a House bill led by its Senate prime found
+  no party under ("H", name), and the badge (build_data.py's sponsor_class()) was empty for 39% of the bills (2025: 192
+  of 498; 2026: 228 of 577), half of them bills by members. Now the primes are listed the bill's own house first and all
+  count ("primes"), and build_data.py's `party_in()` finds a member under the other house when the version's has none
+  (every state). Committee bills ("Judiciary Committee", the Chair at someone's request) still have no party; "The Chair of
+  the House Committee on Appropriations" is now "House Appropriations Committee", not "House Committee on Appropriations
+  Committee".

@@ -17,6 +17,10 @@ import collections, json, os, re
 from states.az import profile as P
 
 ROOT = os.path.join(P.DATA, "azleg_api")
+# AZ_BILLS=service reads the same records as built from the Legislature's web service (states/az/fetch_service.py,
+# data/az/legservice/, 2026-12-05: built beside apps.azleg.gov's copy to compare, not switched).
+if os.environ.get("AZ_BILLS") == "service":
+    ROOT = os.path.join(P.DATA, "legservice")
 HOUSE = {"H": "House", "S": "Senate"}
 ORG = {"H": "lower", "S": "upper", "G": "executive"}
 # Action codes read only as their bare code (none of the cases below knew them), by kind: the data check lists them, so
@@ -258,7 +262,7 @@ def older_cvotes(year):
     none): fetch_azleg.py's older_committee_votes() keeps each bill's BillStatusStandingAction answer in
     azleg_api/<year>/committee/; each row is both the committee's action (code, tally, day) and its roll call."""
     out = {}
-    base = os.path.join(folder(year), "committee")
+    base = os.path.join(P.DATA, "azleg_api", str(year), "committee")  # (apps.azleg.gov's, whichever ROOT)
     for f in sorted(os.listdir(base)) if os.path.isdir(base) else []:
         try:
             with open(os.path.join(base, f), encoding="utf-8") as fh:

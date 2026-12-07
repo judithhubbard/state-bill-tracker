@@ -14,7 +14,7 @@ const STATE = {
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "relay",
-  unsigned: [{ law: "Not signed in 6 days: becomes law", tip: "Sundays excepted." }, { dies: "The Legislature's final adjournment keeps it from being returned, not signed: dies (pocket veto)", term: "final adjournment", tip: "If the Legislature's final adjournment keeps the governor from returning a bill, an unsigned bill dies, with no veto to override." }],
+  unsigned: [{ law: "Not signed in 6 days: becomes law", tip: "Not counting Sundays." }, { dies: "Not signed after the Legislature adjourns for good: dies (pocket veto)", term: "adjourns for good", tip: "If the Legislature's final adjournment keeps the governor from returning a bill, an unsigned bill dies, with no veto to override." }],
   override: "Two-thirds can override",
   titles: { S: "Sen.", A: "Rep." },
   memberWords: { S: "state senator", A: "state representative" },
@@ -58,7 +58,7 @@ const STATE = {
   },
   dated: { 2023: "2024-04-15" },
   sessionEnds: (session) => STATE.dated[session] || `${session + 1}-04-15`,
-  // The governor has 6 days, Sundays excepted, after a bill is presented (Wisconsin Constitution, Art. V, sec. 10); the
+  // The governor has 6 days, not counting Sundays, after a bill is presented (Wisconsin Constitution, Art. V, sec. 10); the
   // governor can veto parts of spending bills.
   govDeadline(iso) {
     if (!iso) return null;
@@ -67,16 +67,18 @@ const STATE = {
     while (n > 0) { t.setDate(t.getDate() + 1); if (t.getDay() !== 0) n--; }
     return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
   },
-  dueLabel: () => "Governor's decision due (6 days after it reached the governor, Sundays excepted)",
+  dueLabel: () => "Governor's decision due (6 days after it reached the governor, not counting Sundays)",
 
   passedBothBy: (session) => STATE.sessionEnds(session),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
   // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 6 days,
-  // Sundays excepted (Const. Art. V, sec. 10(3)).
+  // not counting Sundays (Const. Art. V, sec. 10(3)).
   waitingLine: (live) => live ? "Once sent, the governor has 6 days, not counting Sundays" : "",
   passedBothGroup: ["Before the session ends", () => "Bills that pass both houses are enrolled, then presented to the governor."],
   passedBothNext: () => ({
-    what: "it's enrolled and presented to the governor, who has 6 days to sign it, veto it, or veto parts of a spending bill. A bill the governor doesn't act on becomes law.",
+    what: "it goes to the governor, who has 6 days to sign or veto it.",
+    term: "6 days",
+    tip: "The governor can also veto parts of a spending bill. A bill the governor doesn't act on becomes law.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
@@ -86,7 +88,11 @@ const STATE = {
   addressLookup: true,
   findReps: "https://maps.legis.wisconsin.gov/",
   oneNumber: true,
-  diesAfterFloor: () => "The session's last floor period has passed, so it died.",
+  // (2026-12-06, the wording review: "floor period" is the Legislature's own word; the month says it plainly.)
+  diesAfterFloor: () => {
+    const lv = typeof DATA !== "undefined" && DATA.lastVote;
+    return lv ? `The session's last floor votes were in ${new Date(`${lv}T12:00`).toLocaleDateString("en-US", { month: "long" })}, so it died.` : "The session's last floor votes are over, so it died.";
+  },
   outOfTimeLine: "Died when the session ended",
 
   sessionNotice(raw) {
@@ -111,7 +117,7 @@ const STATE = {
         [`${Y}-06-30`, "down", LEG, "June 30", "The two-year budget is due before the fiscal year starts July 1."],
         [close, "down", LEG, MD(close), "The last general-business floor period ends; bills still pending fail."],
       ],
-      note: "The governor has 6 days (Sundays excepted) to act on a bill.",
+      note: "The governor has 6 days (not counting Sundays) to act on a bill.",
     };
   },
   waitingHead: "On the way to the governor",
@@ -150,7 +156,7 @@ const STATE = {
     "A committee recommended it, and it waits for the Rules Committee (Assembly) or Senate Organization to put it on the calendar.",
     "Passed the Assembly or the Senate, but not both. Both houses have to pass the same text.",
     "Passed both houses. The presiding officers sign it, then it goes to the governor.",
-    "Presented to the governor, who has 6 days (Sundays excepted) to sign or veto it.",
+    "Presented to the governor, who has 6 days (not counting Sundays) to sign or veto it.",
     "Signed into law (a Wisconsin Act), sometimes with parts vetoed, or became law without the governor's signature.",
     "Vetoed by the governor. Overriding a veto takes two-thirds of each house.",
   ],
@@ -188,14 +194,14 @@ const STATE = {
     },
     houses: {
       note: "The Joint Committee on Finance holds public hearings on it around the state in the spring, then votes on it item by item in May and June; both houses pass it by early July.",
-      reps: ["urge the Joint Committee on Finance to include money for it", "urge the Joint Committee on Finance to leave it out"],
-      chair: ["include money for it in the budget", "leave it out of the budget"],
+      reps: ["help get it into the budget", "help keep it out of the budget"],
+      chair: ["include it in the budget", "leave it out of the budget"],
       role: () => "Co-chairs the Joint Committee on Finance, which writes the Legislature's budget.",
     },
     chairLabel: (h) => `The ${h === "S" ? "Senate" : "Assembly"} co-chair of Joint Finance`,
     final: "The other house votes on the same bill within days; then the governor signs it and can veto parts of it.",
     finalRole: () => "Co-chairs the Joint Committee on Finance.",
-    finalReps: ["urge their house to keep money for it in the budget", "urge their house to leave it out of the budget"],
+    finalReps: ["help keep it in the budget", "help keep it out of the budget"],
     afterNote: "Now bills that cost money can pass on their own.",
   },
 };

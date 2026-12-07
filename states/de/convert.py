@@ -775,8 +775,13 @@ def record(session, row, p, sub_rows, seat):
         return {"first": ds[0], "last": ds[-1], "all": ";".join(ds)}[mode] if ds else ""
 
     votes = floor_votes(session, f, sub_files, steps, vote_steps, seat)
+    # A committee report's signatures are not a vote ("Reported Out of Committee (Judiciary) in House with 9 On Its Merits"
+    # read "9-0, all members present voted yes" on the page, 2026-12-06): kind "R", tracker.html's reportLine(), each
+    # group a count ("H#8 members"), as the record names no one.
     for d, h, c, n in reports:
-        votes.append([h, "C", c, d, n["fav"] + n["merits"], n["unfav"], []])
+        groups = [[f"{h}#{n[k]} member{'s' if n[k] != 1 else ''} ({w})", w] for k, w in
+                  (("fav", "favorable"), ("merits", "on its merits"), ("unfav", "unfavorable")) if n[k]]
+        votes.append([h, "R", c, d, n["fav"] + n["merits"], n["unfav"], groups])
     votes.sort(key=lambda v: v[3])
     action_dates = [s[0] for s in steps if s[0]]
     what = synopsis(cur_row, detail)
@@ -855,7 +860,9 @@ def floor_votes(session, f, sub_files, steps, vote_steps, seat):
                 listed.append([seat.get((h, s)) or f"{h}?{s.split('. ')[-1]}", code])
         elif r is None and not tl:
             continue
-        out.append([h, "F", None, d, yes, no, listed])
+        # (The result where the count alone says otherwise: "Defeated By House. Votes: 22 YES 18 NO" short of the
+        # three-fifths or two-thirds a tax or constitutional bill needs, HB 121 of 2023, read as carried. vote[7].)
+        out.append([h, "F", None, d, yes, no, listed] + (["F"] if ok is False and yes > no else ["P"] if ok and yes <= no else []))
     return out
 
 

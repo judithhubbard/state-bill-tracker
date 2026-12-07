@@ -388,7 +388,7 @@ def load_session(session):
             passage."""
             other = HOUSE["S" if h == "H" else "H"]
             for pat, what in ((r"Introduc", "vote to introduce it"), (r"Concur", f"vote to agree to the {other}'s changes"),
-                              (r"JCC", "vote on the conference report"), (r"Override", "vote to override the veto"),
+                              (r"JCC|JC\d", "vote on the conference report"), (r"Override", "vote to override the veto"),
                               (r"COW", "Committee of the Whole vote")):
                 if re.search(pat, act, re.I) and not re.search(r"3rd Reading", act, re.I):
                     return what
@@ -402,15 +402,22 @@ def load_session(session):
             if not h:
                 continue
             is_comm = r.get("voteType") == "C" or (r.get("voteID") or 0) < 0
-            if not is_comm and not re.search(r"3rd Reading|Concur|JCC|Override|Introduc|COW", act, re.I):
+            # (A conference report's adoption is "S Adopted SF0088JC001": SF 88 of 2026's two votes were left out, so the
+            # Senate seemed to refuse the House's changes, 1-30, and the bill then went to the governor.)
+            if not is_comm and not re.search(r"3rd Reading|Concur|JCC|JC\d|Override|Introduc|COW", act, re.I):
                 continue
             no = split_names(r.get("noVotes"), is_comm)  # committee lists are surnames in capitals
             nv = [x for k in ("excusedVotes", "absentVotes", "conflictVotes") for x in split_names(r.get(k), is_comm)]
             cname = committee(act) if is_comm else None
-            both = bool(re.search(r"JCC", act))
+            both = bool(re.search(r"JCC|JC\d", act))
             names_ = [[seat(h, x, is_comm, cname, both), "N"] for x in no] + [[seat(h, x, is_comm, cname, both), "A"] for x in nv]
+            y, n = int(r.get("yesVotesCount") or 0), int(r.get("noVotesCount") or len(no))
+            # The result the action states, where the count alone says otherwise or doesn't show it: an introduction needs
+            # two-thirds ("H Failed Introduction 41-21-0-0-0", HB 110 of 2026, read as "House vote to introduce it: 41-21");
+            # a committee's "Do Pass Failed" (vote[7], tracker.html's decodeVotes()).
+            failed, carried = re.search(r"\bFailed\b", act, re.I), re.search(r":Passed|\bAdopted\b|Recommend", act, re.I)
             votes.append([h, "C" if is_comm else "F", proper(cname) if cname else None if is_comm else motion(act, h), (r.get("voteDate") or "")[:10],
-                          int(r.get("yesVotesCount") or 0), int(r.get("noVotesCount") or len(no)), names_])
+                          y, n, names_] + (["F"] if failed else ["P"] if carried and y <= n else []))
         votes.sort(key=lambda v: v[3])
         action_dates = [s[0] for s in steps if s[0]]
         rec = {
@@ -449,6 +456,10 @@ def load_session(session):
     json.dump(texts, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     recs, index = twins(session, recs, index)
+    # (A vote the record says failed with more yeas than nays, short of what the question needs: states/vote_result.py.)
+    from states import vote_result
+    for r in recs:
+        vote_result.mark(r)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
 
 

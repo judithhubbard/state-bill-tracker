@@ -13,7 +13,7 @@ const STATE = {
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "relay",
-  unsigned: [{ law: "Not signed in 5 days: becomes law", tip: "Sundays excepted; 10 days after the session adjourns." }],
+  unsigned: [{ law: "Not signed in 5 days: becomes law", tip: "Not counting Sundays; 10 days after the session adjourns." }],
   override: "Two-thirds can override",
   titles: { S: "Sen.", H: "Rep." },
   memberWords: { S: "state senator", H: "state representative" },
@@ -50,7 +50,7 @@ const STATE = {
   },
   dated: { 2023: "2023-07-31", 2024: "2024-06-15", 2025: "2025-06-27", 2026: "2026-06-13" },
   sessionEnds: (year) => STATE.dated[year] || `${year}-06-30`,
-  // The governor has 5 days (Sundays excepted) during the session, and 10 days (Sundays excepted) after it adjourns
+  // The governor has 5 days (not counting Sundays) during the session, and 10 days (not counting Sundays) after it adjourns
   // (Arizona Constitution, Art. V, sec. 7).
   govDeadline(iso) {
     if (!iso) return null;
@@ -62,12 +62,12 @@ const STATE = {
     const after = plus(end, 10);
     return five <= end || iso > after ? five : after;
   },
-  dueLabel: () => "Governor's decision due (5 days during the session, 10 after it, Sundays excepted)",
+  dueLabel: () => "Governor's decision due (5 days during the session, 10 after it, not counting Sundays)",
 
   passedBothBy: (session) => STATE.govDeadline(STATE.sessionEnds(session)),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
   // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 5 days,
-  // or 10 after the final adjournment, Sundays excepted (Const. Art. V, sec. 7). The date only once the year's sine die
+  // or 10 after the final adjournment, not counting Sundays (Const. Art. V, sec. 7). The date only once the year's sine die
   // day is recorded in `dated`.
   waitingLine(live) {
     if (!live) return "";
@@ -77,7 +77,9 @@ const STATE = {
   },
   passedBothGroup: ["Before the governor's deadline", () => "Bills that pass both houses go to the governor."],
   passedBothNext: () => ({
-    what: "it goes to the governor, who can sign it or veto it (or veto items in a spending bill). A bill the governor doesn't act on becomes law.",
+    what: "it goes to the governor, who can sign or veto it.",
+    term: "sign or veto it",
+    tip: "The governor can also veto items in a spending bill. A bill the governor doesn't act on becomes law.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
@@ -110,7 +112,7 @@ const STATE = {
         [open, "up", LEG, MD(open), "The session opens."],
         [adj, "down", LEG, MD(adj), "Sine die: the session adjourns. Bills that didn't pass both houses die."],
       ],
-      note: "The governor has 5 days (Sundays excepted) to act during the session, and 10 days after it adjourns.",
+      note: "The governor has 5 days (not counting Sundays) to act during the session, and 10 days after it adjourns.",
     };
   },
   waitingHead: "On the way to the governor",
@@ -140,7 +142,7 @@ const STATE = {
     "A committee approved it, and it waits for the Rules Committee, the caucuses and the full house.",
     "Passed the Senate or the House, but not both. Both houses have to pass the same text.",
     "Passed both houses. It goes to the governor.",
-    "With the governor, who has 5 days (Sundays excepted) during the session or 10 after it.",
+    "With the governor, who has 5 days (not counting Sundays) during the session or 10 after it.",
     "Signed into law (or became law without the governor's signature), with a chapter number.",
     "Vetoed by the governor. Overriding a veto takes two-thirds of each house.",
   ],
@@ -155,6 +157,47 @@ const STATE = {
 
   commPairs: {},
   commNotes: {},
-  moneyCommittees: { S: "Appropriations", H: "Appropriations" },
+  // (The Senate's money committee is "Appropriations, Transportation and Technology" in 2025-26's second year; check the
+  // name each January: states/az/NOTES.md "The money step".)
+  moneyCommittees: { S: "Appropriations, Transportation and Technology", H: "Appropriations" },
   secondCommittee: "Bills that cost money may also go to an Appropriations Committee.",
+  // The money step (2026-12-05; states/az/money.py, NOTES.md "The money step"; tracker.html's moneyAhead() calls this), in
+  // the owner's plain pattern of 2026-12-05: what's going on, how bills like it did, then (fundStep()'s note) how the
+  // budget is made. A bill whose title says it makes an appropriation: it needs a spot in the budget, and what became of
+  // such bills; else a bill in an Appropriations Committee, and what became of such bills.
+  moneyLine: (b, M, R, inComm) => {
+    const v = inComm.find((x) => /^appropriations\b/i.test(x.committee || ""));
+    const h = v ? (/senate/i.test(v.statusDesc || "") ? "S" : "H") : null;
+    const tip = "The Speaker and the Senate President assign each bill to its committees when it’s introduced; a bill that spends money usually goes to Appropriations after its policy committee. The governor proposes the budget in January (A.R.S. 35-111); it must pass before the fiscal year starts July 1.";
+    const ap = R.ap, sent = h && R.sent?.[h], lines = [];
+    // (A tax bill in Appropriations, "TPT; exemption; utilities; repeal", gets the committee line but no funding asks.)
+    const tax = /\b(?:tax\w*|tpt|exemptions?|credits?|deductions?|fees?)\b/i.test(b.title || "");
+    if (M.ap && ap?.[0] >= 40) {
+      const on = ap[2] >= 20 ? ` ${likeIt(ap[3] / ap[2], R.sentYears[0], R.sentYears[1], { what: "bills like it that got out of their first committee", did: "went on to Appropriations" })}` : "";
+      lines.push(`This bill ${TERM("would spend state money", `Its short title says “appropriation”: the bill itself would set aside state money.${on} ${tip}`)}, so it also needs a spot in the budget.`, likeIt(ap[1] / ap[0], R.apYears[0], R.apYears[1]));
+    } else if (sent?.[0] >= 40) {
+      const comm = TERM(`${HOUSE[h]} Appropriations Committee`, tip);
+      lines.push(tax ? `It's in the ${comm}, which weighs what bills cost.` : `This bill would cost money, so it also goes to the ${comm}.`, likeIt(sent[1] / sent[0], R.sentYears[0], R.sentYears[1]));
+    }
+    return { lines, likely: !!(M.ap || (h && !tax)), comms: h ? { [h]: v.committee } : {} };
+  },
+  // The funding asks (tracker.html's fundStep()): the governor until the budget comes out, five days after the session
+  // opens (A.R.S. 35-111); then your legislators and each house's Appropriations chair (else its leader; the House chair
+  // from contacts.py's hand list while the web service names none) until the general appropriations act passes
+  // (DATA.moneyFacts.budget, from its history). Arizona's budget is worked out by the leaders and the governor and passed
+  // in a few days (Jun 15, 2024; Jun 27, 2025; Jun 11, 2026), so there are no separate House and Senate budget seasons.
+  fundCal: {
+    govDue: (y) => { const [a, m, d] = STATE.opens(y).split("-").map(Number), t = new Date(a, m - 1, d + 5); return `${y}-01-${String(t.getDate()).padStart(2, "0")}`; },
+    govWhen: "in January",
+    prep: (y) => ({ note: "The governor proposes a budget in January. Then legislative leaders and the governor work out the final one, which usually passes in a few days in June.", rows: [
+      { who: "gov", k: "f:gov", ask: ["include it in the budget", "keep it out of the budget"], role: "Proposes the budget the Legislature starts from." },
+    ] }),
+    houses: {
+      note: "Arizona's budget is worked out by legislative leaders and the governor, and usually passes in a few days in June.",
+      reps: ["help get it into the budget", "help keep it out of the budget"],
+      chair: ["include it in the budget", "leave it out of the budget"],
+      role: (h) => `Chairs the ${HOUSE[h]} ${STATE.moneyCommittees[h]} Committee.`,
+    },
+    leadRole: (h) => `Leads the ${HOUSE[h]}, and works out the budget with the other house's leaders and the governor.`,
+  },
 };

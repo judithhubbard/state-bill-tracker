@@ -178,7 +178,8 @@ const Opener = (() => {
   const boxOf = (id) => document.getElementById(`emb-${id}`);
   // (mine: one of this browser's own stars, shown as the person's own card, with their side and their action log.)
   // (issue: opened from an issue's lists, {id, name, at}: the part of a long "What it does" on it comes first.)
-  const ask = (x) => ({ sbtShow: `${x.session}.${x.stance === "oppose" ? "-" : ""}${baseNum(x.full)}`, ...(x.mine ? { mine: true } : {}), ...(x.issue ? { issue: x.issue } : {}), ...(x.own ? { ownList: x.own } : {}) });
+  // (A list's bill with no side, stance null: "~", so the card suggests none; 2026-12-06.)
+  const ask = (x) => ({ sbtShow: `${x.session}.${x.stance === "oppose" ? "-" : x.stance === null ? "~" : ""}${baseNum(x.full)}`, ...(x.mine ? { mine: true } : {}), ...(x.issue ? { issue: x.issue } : {}), ...(x.own ? { ownList: x.own } : {}) });
   function park(F) {
     F.row = null;
     F.f.classList.remove("over");
@@ -270,7 +271,7 @@ const Opener = (() => {
       if (again && F.row != null && ROWS.get(F.row)) tell(F, ask(ROWS.get(F.row)));
       return;
     }
-    if (typeof e.data?.sbtMultiAns === "string") { const done = ASKED.get(e.data.sbtMultiAns); ASKED.delete(e.data.sbtMultiAns); done?.(e.data.lines || []); return; }
+    if (typeof e.data?.sbtWriteAns === "string") { const done = ASKED.get(e.data.sbtWriteAns); ASKED.delete(e.data.sbtWriteAns); done?.(e.data.w || null); return; }
     if (typeof e.data?.sbtEmbed !== "number" || F.row == null || e.data.bill !== F.bill) return;
     F.h = Math.max(40, Math.min(e.data.sbtEmbed, 20000));
     F.f.style.height = `${F.h}px`;
@@ -301,21 +302,19 @@ const Opener = (() => {
     return ids;
   }
   function reopen(ids) { for (const id of ids) if (btnOf(id) && ROWS.get(id)) open(id); }
-  // Several bills of one state's session that need the same person: the state's page works out whom to ask and the email
-  // (tracker.html's embedMulti()). x: {st, session, page}; code: "2025.list.A1.-S2"; mine: this browser's own stars.
-  // Answers [{g, n, who, label, text, nums}] ([] after 60 seconds without an answer); each question is asked once a page.
-  const ASKED = new Map(), MULTI = new Map();
-  function multi(x, code, mine) {
-    const k = `${x.page}|${code}|${mine ? 1 : 0}`;
-    if (MULTI.has(k)) return MULTI.get(k);
-    const id = `m${N++}`;
+  // One message to the reader's own legislators about the bills of one state's session they took a side on: the state's
+  // page drafts it (tracker.html's embedWrite(), writeMine(); 2026-12-06, in place of the per-person lines). x: {st,
+  // session, page}; nums: the list's bills of that session. Answers writeMine()'s {n, place, whom, who, to, subject, text}
+  // or null (none after 60 seconds); asked again each time (the reader's sides and legislators can change).
+  const ASKED = new Map();
+  function write(x, nums) {
+    const id = `w${N++}`;
     const p = new Promise((done) => {
       ASKED.set(id, done);
-      setTimeout(() => { if (ASKED.has(id)) { ASKED.delete(id); MULTI.delete(k); done([]); } }, 60000);
+      setTimeout(() => { if (ASKED.has(id)) { ASKED.delete(id); done(null); } }, 60000);
     });
-    MULTI.set(k, p);
-    tell(frameFor(x), { sbtMulti: id, code, ...(mine ? { mine: true } : {}) });
+    tell(frameFor(x), { sbtWrite: id, nums });
     return p;
   }
-  return { wire, row, open, close, parkAll, reopen, place, multi, warm };
+  return { wire, row, open, close, parkAll, reopen, place, write, warm };
 })();

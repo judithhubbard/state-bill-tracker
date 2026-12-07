@@ -254,6 +254,10 @@ def load_session(session):
     # Council's Title Summaries of the bills passed; other bills have only the official title (the summary).
     veto_messages(session, recs)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
+    # (A vote the record says failed with more yeas than nays, short of what the question needs: states/vote_result.py.)
+    from states import vote_result
+    for r in recs:
+        vote_result.mark(r)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
 
 
@@ -550,9 +554,13 @@ def record(session, b, p, amendment, chapters, rolls, by_bill, seat, members):
     in_conf = bool(differ) and any(s[3] == "confcomm" for s in steps)
     ch_no = chapter.get("chapter") if stage == 5 and chapter.get("veto") != "Measure Vetoed" else None
     if stage == 5 and overridden and not any(s[3] == "lawnote" for s in steps):
-        steps.append((max(s[0] for s in steps), "G", "Became law over the governor's veto" + (f" (chapter {ch_no})" if ch_no else ""), "lawnote"))
+        # On the second house's override vote, not the later filing with the Secretary of State (2026-12-06: HB 1416 of
+        # 2023 showed Apr 20, its filing, for the Senate's Apr 19 override).
+        steps.append((max((s[0] for s in steps if s[3] == "override"), default=max(s[0] for s in steps)), "G",
+                      "Became law over the governor's veto" + (f" (chapter {ch_no})" if ch_no else ""), "lawnote"))
     elif stage == 5 and not law and not overridden:
         steps.append((max(s[0] for s in steps), "G", "Became law without the governor's signature" + (f" (chapter {ch_no})" if ch_no else ""), "lawnote"))
+    steps.sort(key=lambda s: s[0])  # (the override's note in its day's place)
 
     # Where it is now.
     comm_now = comm if place == "committee" and stage in (0, 2) and not withdrawn else None
@@ -655,7 +663,9 @@ def floor_votes(b, name, vote_actions, rolls, by_bill, seat, members):
             if not sid or sid[0] != h:
                 sid = f"{h}?{last_name(v.get('name'))}"
             listed.append([sid, code])
-        out.append([h, "F", None, (r.get("date") or d)[:10], int(r.get("total_yeas") or 0), int(r.get("total_nays") or 0), listed])
+        # ("Second reading, failed to pass, yeas 15 nays 31": marked failed, vote[7].)
+        out.append([h, "F", None, (r.get("date") or d)[:10], int(r.get("total_yeas") or 0), int(r.get("total_nays") or 0), listed]
+                   + (["F"] if re.search(r"\bfailed\b", text(a.get("description"))) else []))
     out.sort(key=lambda v: v[3])
     return out
 
@@ -801,9 +811,10 @@ def committee_vote(session, key, h, comm, d, tl, kind, used, seat):
     minutes' roll calls in that house and committee, on the report's day or the three weeks before, one whose names add
     up to the report's tally (yes, no, absent), the report's own motion first (do pass, do not pass, without
     recommendation), then the latest. -> [house, "C", committee, day, yes, no, [[seat, code], ...]] with the yes votes
-    left out, or the tally alone ([]) when no roll call fits. A "do not pass" report is the committee voting the bill
-    down: its yes votes (for the motion) are against the bill, so they are listed as "N" and the noes left out as yes;
-    "yes" and "no" are the votes for and against the bill."""
+    left out, or the tally alone ([]) when no roll call fits. The tally is the record's, for the report's motion: a "do
+    not pass" report's 5-0 is five for recommending it not pass, and the vote says so (vote[7] "H", vote[8] its words:
+    tracker.html's voteDid()), as does one without a recommendation; HB 1395 of 2025's "do not pass 5 0 0" once read
+    "Voted down ... 0-5", its tally turned round."""
     yes, no, absent = tl
     want = {"pass": r"\bdo pass", "fail": r"do not pass", "none": r"without"}[kind]
     best = None
@@ -830,14 +841,17 @@ def committee_vote(session, key, h, comm, d, tl, kind, used, seat):
                 listed = None  # a member named twice: the names can't be trusted
                 break
             seen.add(sid)
-            if kind == "fail":
-                code = {"Y": "N", "N": "Y"}.get(code, code)
             if code != "Y":
                 listed.append([sid, code])
         if listed is not None:
             used.add(best[1])
-            return [h, "C", comm, r["date"], no if kind == "fail" else yes, yes if kind == "fail" else no, listed]
-    return [h, "C", comm, d, no if kind == "fail" else yes, yes if kind == "fail" else no, []]
+            return [h, "C", comm, r["date"], yes, no, listed] + REPORT_DID[kind]
+    return [h, "C", comm, d, yes, no, []] + REPORT_DID[kind]
+
+
+# What a committee report's vote did, where "approved" would be wrong: [result, words] (tracker.html's voteDid()).
+REPORT_DID = {"pass": [], "fail": ["H", "The {c} recommended it not pass"],
+              "none": ["H", "Sent on without a recommendation"]}
 
 
 _KEYS = {}

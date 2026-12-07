@@ -79,13 +79,13 @@ if (resets.length && S.resetLine) {
 // recommendation, or a committee vote that carried); otherwise the record should show how it got there.
 const floors = bills.filter((b) => b.dates.floor);
 const unbacked = floors.filter((b) => {
-  if (T.floorLine(b) !== "Approved by committee and sent to the floor") return false;
+  if (T.floorLine(b) !== (S.committeeSent || "Approved by committee and sent to the floor")) return false;
   if (b.votes.some((v) => v.kind !== "F" && v.kind !== "R" && v.date === b.dates.floor && T.voteCarried(v) && !T.voteReconsider(v))) return false;
   const day = dayLines(b, b.dates.floor);
   return day.length && !day.some((t) => T.APPROVED.test(t) || /placed on|calendar|reading|general file|order|floor|substitut|adopted|advanced|rules/i.test(t));
 }).map((b) => `${b.n[0]}@${b.dates.floor}`);
 say(unbacked, floors.length, 0.02, `"Approved by committee and sent to the floor" lines with nothing that day about a committee or the floor`);
-const noComm = floors.filter((b) => T.floorLine(b) === "Approved by committee and sent to the floor" && dayLines(b, b.dates.floor).some((t) => T.NO_COMMITTEE.test(t)))
+const noComm = floors.filter((b) => T.floorLine(b) === (S.committeeSent || "Approved by committee and sent to the floor") && dayLines(b, b.dates.floor).some((t) => T.NO_COMMITTEE.test(t)))
   .map((b) => `${b.n[0]}@${b.dates.floor}`);
 say(noComm, floors.length, 0, `"Approved by committee" lines on a day the record says the bill went to the calendar without a committee`);
 if (floors.length) {
@@ -96,8 +96,10 @@ if (floors.length) {
 
 // 3. Committee votes: "Approved by the ... Committee" when the vote carried, "Voted down in" when it didn't. A vote the
 // page reads as carried on a day the record says the bill failed there (and nothing says it passed) is read wrongly:
-// California's 8-0 with 11 not voting ("Failed passage in committee"), or a vote to reconsider.
-const FAILED = /failed passage|failed to (?:pass|be reported|report)|motion to (?:report|pass|recommend)[^.;]* failed|\bdo not pass\b|recommended it not pass|ought not to pass|inexpedient to legislate|reported (?:adversely|unfavorably)/i;
+// California's 8-0 with 11 not voting ("Failed passage in committee"), or a vote to reconsider. Or held: a vote that
+// continued the bill, passed it by, tabled it, sent it to summer study or the suspense file (its yeas are for that
+// motion: Virginia's 506 "Continued to next session (15-Y 0-N)", 2026-12-06; the converter marks it "H").
+const FAILED = /continued to (?:the )?next session|continued to 20\d\d|passed by indefinitely|\btabled\b|summer study|suspense file|\bnot reported\b|held in committee|failed passage|failed to (?:pass|be reported|report)|motion to (?:report|pass|recommend)[^.;]* failed|\bdo not pass\b|recommended it not pass|ought not to pass|inexpedient to legislate|reported (?:adversely|unfavorably)/i;
 const PASSED = /do pass\b|recommended it pass|ought to pass\b|reported (?:favorably|it)|\bapproved\b|\bpassed\b(?!.*failed)|\breported\b(?! (?:adversely|unfavorably))/i;
 const cvotes = bills.flatMap((b) => b.votes.filter((v) => v.kind !== "F" && v.kind !== "R").map((v) => [b, v]));
 const upside = cvotes.filter(([b, v]) => T.voteCarried(v) && !T.voteReconsider(v)).filter(([b, v]) => {
@@ -155,6 +157,42 @@ say(undone, bills.length, 1, "bills worded as ended early whose last step sends 
 // tab's sessions table and charts said "Signed into law" until 2026-11-23). Checked in the page's source.
 const allLaws = [/<th>Signed/, /k-law"><\/i>Signed/, /\["s5", "Signed"\]/, /\["signed", "Signed", "l"\]/, /Signed into law or vetoed/];
 for (const re of allLaws) if (re.test(page)) fails.push(`tracker.html labels every law "Signed" (${re})`);
+
+// 6b. Wording the owner approved replacing (2026-12-06, the wording review: scratchpad wording-review.md), so it doesn't
+// come back: in the page, the shared list scripts, the issue pages' build and every profile. Each entry: [where, the old
+// phrase, what to say instead].
+{
+  const read = (f) => { try { return fs.readFileSync(path.join(REPO, f), "utf8"); } catch (e) { return ""; } };
+  const profiles = fs.readdirSync(path.join(REPO, "states")).map((st) => `states/${st}/profile.js`).filter((f) => fs.existsSync(path.join(REPO, f)));
+  const shared = ["tracker.html", "lists_pages/billfacts.js", "lists_pages/watchrows.js", "lists_pages/watchrules.js", "lists_pages/sankey.js", "lists_pages/issueviews.js", "lists_pages/issueyear.js", "issues_site.py"];
+  const OLD = [
+    [/all others voted yes|all members present voted yes/, `a tally's "all others voted yes" ("8–3, every member voted"; a unanimous committee vote is just "13–0")`],
+    [/Sundays excepted/, `"Sundays excepted" ("not counting Sundays")`],
+    [/make it out of (?:this committee|\$\{)/, `"N% of bills make it out of this committee" (commOdds(): "23% of bills get out of this committee.")`],
+    [/Approves about \$\{/, `How's committee cards' "Approves about 21%" (commOdds())`],
+    [/step came between sessions; it doesn't move the bill/, `interimNote()'s "Its Jul 29 step came between sessions" ("The Legislature wasn't meeting on July 29, so ...")`],
+    [/\(est\.\)|decision due \$\{fmtDate|by about \$\{fmtDate\(b\.due|\} by \$\{day\(dl\.d\)\}/, `a governor's deadline worded other than "Deadline: about Dec 16" (dueWords())`],
+    [/Of past \$\{like\}|% of past \$\{what\}/, `stepOdds()'s "Of past bills still waiting ..., 62% became law" ("In past years, 62% of bills still waiting ... became law")`],
+    [/\} signed`|\} signed<\/text>/, `the odds chart's "85% signed" for every law ("became law")`],
+    [/Laws signed in Oct/, `Timing's "Laws signed in Oct.–Dec." for every law ("Became law in October to December")`],
+    [/More co-sponsors, better odds|of the time; Democrats' alone/, `the co-sponsor and party takeaways' old wording`],
+    [/Passed one house\$\{/, `"Passed one house (Senate)" ("Passed the Senate")`],
+    [/enrolled and (?:presented|delivered|sent)|it's enrolled/, `passedBothNext()'s "it's enrolled and presented to" (short, the detail in its tip)`],
+    [/not yet requested by her/, `New York's waitingHead "not yet requested by her" ("by the governor")`],
+    [/No data on this site for/, `the issue pages' "No data on this site for 2023 (the legislature met; ...)" ("No 2023 bills here yet for ...")`],
+    [/<b>Next session<\/b> /, `"Next session Ask the sponsors" ("Next session: ask the sponsors")`],
+    [/for the new year \(has to pass again\)|that vote was" : "those votes were"\} reset/, `New York's reset lines' old wording`],
+    [/\$\{HOUSE\[v\.house\]\} floor`/, `History's "House floor: 78–57" (floorVoteWhat(): "House vote", "Assembly accepted the Senate's changes")`],
+    [/biennium ended|committee never reported it/, `"Died when the biennium ended", "the committee never reported it" ("two-year session", "never voted it out")`],
+    [/, not signed: dies \(pocket veto/,`How's pocket-veto labels "..., not signed: dies (pocket veto)" ("Not signed after ...: dies (pocket veto)")`],
+    [/\nfunction (?:oddsLine|requestLine)\(/, `oddsLine()/requestLine(), unused, deleted 2026-12-06`],
+  ];
+  for (const f of [...shared, ...profiles]) {
+    // (Comment lines left out: they may quote the old wording to say why it changed.)
+    const src = read(f).split("\n").filter((l) => !/^\s*(?:\/\/|#)/.test(l)).join("\n");
+    for (const [re, what] of OLD) if (re.test(src)) fails.push(`${f} has old wording: ${what}`);
+  }
+}
 
 // N. Constitutional amendments' first passages (2026-11-26: Nevada's AJR 6 of 2023 read "Passed the first of two rounds"
 // after the 2025 session let it die). In a state where an amendment passes two Legislatures, a first passage whose next
@@ -283,4 +321,24 @@ const future = bills.filter((b) => {
   return days.some((d) => d && d > todayIso);
 }).map((b) => b.n[0]);
 say(future, bills.length, 0, "records with a step or vote dated after today (History would show it as done)");
+// 10. The money step in plain words (2026-12-05, the owner found it "weirdly robotic and unclear"): what's going on, how
+// bills like it did ("Since 2023, 30% of bills like it became law."; percentages, as everywhere on the site: the owner,
+// 2026-12-06, so no "3 in 10"), how the state makes its budget, and the asks in plain verbs ("fund it", "include it in the
+// budget"). None of the old phrases may come back, in the page's money step (likeIt(), moneyAhead(), fundStep(),
+// budgetStep(), moneyRows(), suspenseStep(), budgetAmendStep(), viaPlan()) or the state's profile (moneyLine, fundCal);
+// comments aside, tips included. Percentages ("80% of bills like it") are what's wanted, never banned.
+{
+  const BANNED = [/push (?:for|to keep)[^"`]*budget/i, /\burge (?:the|their|your) [^"`]*(?:Committee|committees|conferees|budget writers|Ways and Means|House|Joint)\b[^"`]*\b(?:to|not to) (?:fund|include|leave|keep|release|hold|move)/i,
+    /\bmakes an appropriation\b/i, /\bplaced behind the budget\b/i, /\bbecame law on their own\b/i, /\bOf (?:bills|such bills|appropriation bills|[A-Z][a-z]+ bills) (?:sent|placed|held|flagged|referred|assigned|with an?)\b[^\n]{0,500}? in \$\{yearsSpan\(/,
+    /\btenths\(/, /\$\{[^}]*\} in 10\b/, /\b\d in 10 (?:bills|of|went|became|then)\b/,
+    /\bmoney for it in\b/, /\bincludes? money for it\b/, /\bprovisions (?:in|out of|from)\b/];
+  const code = (src) => src.split("\n").filter((l) => !/^\s*\/\//.test(l)).map((l) => l.replace(/\s\/\/ .*$/, "")).join("\n");
+  const where = ["likeIt", "moneyAhead", "fundStep", "budgetStep", "moneyRows", "suspenseStep", "budgetAmendStep", "viaPlan"].map((n) => [`tracker.html's ${n}()`, code(decl(n))]);
+  const prof = code(input.profile || ""), i = prof.search(/\n {2}(?:moneyLine|fundCal|budgetSeason):/);
+  if (i >= 0) where.push(["the profile's money step", prof.slice(i)]);
+  for (const [name, src] of where) for (const re of BANNED) {
+    const m = re.exec(src);
+    if (m) fails.push(`${s}: ${name} says "${m[0].slice(0, 60)}", money-step wording the owner replaced on 2026-12-05 (plain verbs: "fund it", "include it in the budget"; rates as "Since 2023, 30% of bills like it became law")`);
+  }
+}
 console.log(JSON.stringify({ fails, looks }));

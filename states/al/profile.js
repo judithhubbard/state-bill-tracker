@@ -13,7 +13,7 @@ const STATE = {
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "relay",
-  unsigned: [{ law: "During the session, not signed in 6 days: becomes law", tip: "Sundays excepted." }, { dies: "Arrives at the session's end, not signed 10 days after it: dies (pocket veto)", term: "pocket veto", tip: "A bill delivered in the session's last days or after it has to be signed within 10 days after the session ends, or it dies, with no veto to override." }],
+  unsigned: [{ law: "During the session, not signed in 6 days: becomes law", tip: "Not counting Sundays." }, { dies: "Not signed 10 days after the session ends: dies (pocket veto)", term: "pocket veto", tip: "A bill delivered in the session's last days or after it has to be signed within 10 days after the session ends, or it dies, with no veto to override." }],
   override: { t: "A majority can override", tip: "A majority of each house's members (18 senators, 53 representatives)." },
   titles: { S: "Sen.", H: "Rep." },
   memberWords: { S: "state senator", H: "state representative" },
@@ -66,14 +66,14 @@ const STATE = {
     const [y, m, d] = iso.split("-").map(Number), t = new Date(y, m - 1, d + n);
     return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
   },
-  // Days counted with Sundays excepted.
+  // Days counted without Sundays.
   plusWeekdays(iso, n) {
     const [y, m, d] = iso.split("-").map(Number), t = new Date(y, m - 1, d);
     while (n > 0) { t.setDate(t.getDate() + 1); if (t.getDay() !== 0) n--; }
     return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
   },
   sessionEnds: (year) => STATE.dated[year] || STATE.plusDays(STATE.opens(year), 98),
-  // The governor has 6 days (Sundays excepted) after a bill is delivered while the Legislature is in session; a bill not
+  // The governor has 6 days (not counting Sundays) after a bill is delivered while the Legislature is in session; a bill not
   // returned by then becomes law without a signature. A bill delivered within the session's last days, or after it ends,
   // has to be signed within 10 days after adjournment, or it dies: a pocket veto (Constitution, sec. 125).
   govDeadline(iso) {
@@ -83,12 +83,12 @@ const STATE = {
     const after = STATE.plusDays(end, 10);
     return six <= end || iso > after ? six : after;
   },
-  dueLabel: () => "Governor's decision due (6 days during the session, Sundays excepted; 10 days after it ends, or it dies)",
+  dueLabel: () => "Governor's decision due (6 days during the session, not counting Sundays; 10 days after it ends, or it dies)",
 
   passedBothBy: (session) => STATE.govDeadline(STATE.sessionEnds(session)),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
   // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 6 days,
-  // Sundays excepted; a bill delivered in the session's last 5 days or after it must be signed within 10 days after
+  // not counting Sundays; a bill delivered in the session's last 5 days or after it must be signed within 10 days after
   // adjournment, or it dies (Const. sec. 125). The date only once the year's last day is recorded in `dated`.
   waitingLine(live) {
     if (!live) return "";
@@ -98,7 +98,9 @@ const STATE = {
   },
   passedBothGroup: ["Before the governor's deadline", () => "Bills that pass both houses are enrolled, signed by the presiding officers and delivered to the governor, usually within a few days."],
   passedBothNext: () => ({
-    what: "it's enrolled and delivered to the governor, who has 6 days (Sundays excepted) to sign it, veto it or send it back with an amendment; after the session ends, 10 days to sign it, or it dies (a pocket veto). The governor can veto items in an appropriation bill. A veto is overridden by a majority of each house's members.",
+    what: "it goes to the governor, who has 6 days to sign or veto it.",
+    term: "6 days",
+    tip: "Not counting Sundays. The governor can also send it back with an amendment, or veto items in a spending bill. After the session ends, the governor has 10 days, and a bill not signed by then dies (a pocket veto). A majority of each house's members can override a veto.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
@@ -111,8 +113,8 @@ const STATE = {
 
   // Alabama's committees report bills favorably or not at all: a bill the committee doesn't take up dies there.
   heldLabel: "Held in committee",
-  heldTip: "The committee never reported it, which ends it for the session.",
-  heldNote: "the committee never reported it, which ends it for the session.",
+  heldTip: "The committee never voted it out, which ends it for the session.",
+  heldNote: "the committee never voted it out, which ends it for the session.",
   // A bill voted down or indefinitely postponed on the floor (often because its companion bill passed instead) is dead
   // for the session.
   endedNote(b) {
@@ -149,7 +151,7 @@ const STATE = {
         ...(adj < last ? [] : [[last, "down", LEG, MD(last), "The 105th calendar day: the latest the session can run."]]),
         [`${Y}-10-01`, "down", LEG, "October 1", "The state's budget year starts."],
       ],
-      note: "The governor has 6 days (Sundays excepted) to act during the session, and 10 days after it ends.",
+      note: "The governor has 6 days (not counting Sundays) to act during the session, and 10 days after it ends.",
     };
   },
   waitingHead: "On the way to the governor",
@@ -179,7 +181,7 @@ const STATE = {
     "Reported by its committee and on the calendar; the Rules Committee's special order calendars decide which bills come up for a vote.",
     "Passed the House or the Senate, but not both. Both houses have to pass the same text.",
     "Passed both houses. It's enrolled, signed by the presiding officers and delivered to the governor.",
-    "Delivered to the governor, who has 6 days (Sundays excepted) to sign it, veto it or propose an amendment; after the session ends, a bill not signed within 10 days dies.",
+    "Delivered to the governor, who has 6 days (not counting Sundays) to sign it, veto it or propose an amendment; after the session ends, a bill not signed within 10 days dies.",
     "Became law, with an Act number: signed, or law without the governor's signature or over a veto.",
     "Vetoed by the governor, or not signed within 10 days after the session ended (a pocket veto). Overriding a veto takes a majority of each house's members.",
   ],

@@ -38,6 +38,7 @@ from fetch_contacts import name_key
 from states.mi import journals as J
 from states.mi import profile as P
 from states.undated import settle
+from states.named_day import named_day
 
 HOUSE = {"S": "Senate", "H": "House"}
 # A house's own passage: only these two count. A line in one house's journal noting the other's passage ("PASSED BY
@@ -369,6 +370,11 @@ def load_session(session):
         origin = p[0]
         items = sorted(kids(r, "HistoryItem", "historyitems"), key=lambda h: ((h.findtext("historydate") or "")[:10], int(h.findtext("sequence") or 0)))
         steps = [(day_of(h, today),) + decode(h) + (text(h.findtext("historyaction")),) for h in items]
+        # The governor's day, not the journal's (2026-12-06): "APPROVED BY GOVERNOR 11/18/2025 11:40 AM" and "PRESENTED
+        # TO GOVERNOR 11/17/2025" are lines dated 2025-12-02 (SB 596 of 2025-26). Then by day, the file's order kept.
+        steps = [(named_day(s[3], s[0]) if s[1] == "G" and s[2] in ("DELIVERED TO GOVERNOR", "SIGNED", "VETOED") else s[0],) + s[1:]
+                 for s in steps]
+        steps = [s[1] for s in sorted(enumerate(steps), key=lambda x: (x[1][0], x[0]))]
         passed, asked = set(), None
         for i, (d, h, t, a) in enumerate(steps):
             if t in PASSAGES:

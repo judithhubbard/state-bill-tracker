@@ -13,7 +13,7 @@ const STATE = {
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "relay",
-  unsigned: [{ law: "While the Legislature meets, not signed in 5 days: becomes law", tip: "Sundays excepted." }, { dies: "Arrives in the session's last 5 days, not signed 15 days after it: dies (pocket veto)", term: "pocket veto", tip: "A bill that arrives in the session's last 5 days dies if not signed within 15 days after the session ends, with no veto to override." }],
+  unsigned: [{ law: "While the Legislature meets, not signed in 5 days: becomes law", tip: "Not counting Sundays." }, { dies: "Not signed 15 days after the session: dies (pocket veto)", term: "pocket veto", tip: "A bill that arrives in the session's last 5 days dies if not signed within 15 days after the session ends, with no veto to override." }],
   override: { t: "Two-thirds can override", tip: "Two-thirds of each house's members (68 representatives, 32 senators); three-fourths for a bill with an emergency clause." },
   titles: { S: "Sen.", H: "Rep." },
   memberWords: { S: "state senator", H: "state representative" },
@@ -69,7 +69,7 @@ const STATE = {
   },
   // A Legislature's bills die when its second session ends; the next one organizes in January.
   sessionEnds: (session) => STATE.adjourns(session + 1),
-  // The governor has 5 days, Sundays excepted, while the Legislature is in session; for a bill that arrives in the last
+  // The governor has 5 days, not counting Sundays, while the Legislature is in session; for a bill that arrives in the last
   // five days, 15 days after the session ends, and a bill not signed by then doesn't become law (a pocket veto). Art. VI,
   // sec. 11.
   govDeadline(iso) {
@@ -84,12 +84,12 @@ const STATE = {
     const after = STATE.plusDays(end, 15);
     return due <= end || iso > after ? due : after;
   },
-  dueLabel: () => "Governor's decision due (5 days, Sundays excepted; 15 days after the session ends)",
+  dueLabel: () => "Governor's decision due (5 days, not counting Sundays; 15 days after the session ends)",
 
   passedBothBy: (session) => STATE.plusDays(STATE.adjourns(session + 1), 15),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
   // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 5 days,
-  // Sundays excepted; after the year's sine die adjournment a bill must be signed within 15 days, or it dies (Const. Art.
+  // not counting Sundays; after the year's sine die adjournment a bill must be signed within 15 days, or it dies (Const. Art.
   // VI, sec. 11). The date only once that year's sine die day is recorded in `dated`.
   waitingLine(live) {
     if (!live) return "";
@@ -103,7 +103,9 @@ const STATE = {
   },
   passedBothGroup: ["Before the governor's deadline", () => "Bills that pass both houses are signed by the presiding officers of both houses, then sent to the governor."],
   passedBothNext: () => ({
-    what: "the Speaker and the President Pro Tempore sign it, and it goes to the governor, who has 5 days (Sundays excepted) to sign or veto it while the Legislature meets; if it doesn't, the bill becomes law. After the session ends, the governor has 15 days, and a bill not signed by then dies (a pocket veto).",
+    what: "it goes to the governor, who has 5 days to sign or veto it.",
+    term: "5 days",
+    tip: "Not counting Sundays, while the Legislature meets; if the governor doesn't act, the bill becomes law. After the session ends, the governor has 15 days, and a bill not signed by then dies (a pocket veto).",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
@@ -145,7 +147,7 @@ const STATE = {
         [a2, "down", LEG, MD(a2), "The second session ends. Bills that didn't pass both houses die."],
         [`${Y}-11-01`, "down", LEG, "Nov 1", "Most new laws take effect November 1."],
       ],
-      note: "The governor has 5 days (Sundays excepted) to act while the Legislature meets, and 15 days after the session ends.",
+      note: "The governor has 5 days (not counting Sundays) to act while the Legislature meets, and 15 days after the session ends.",
     };
   },
   waitingHead: "On the way to the governor",
@@ -175,7 +177,7 @@ const STATE = {
     "A committee approved it, and it's on the General Order calendar; the majority floor leader decides when it gets a vote.",
     "Passed the House or the Senate, but not both.",
     "Passed both houses. The presiding officers of both houses sign it, then it goes to the governor.",
-    "Sent to the governor, who has 5 days (Sundays excepted) while the Legislature meets, or 15 days after the session ends.",
+    "Sent to the governor, who has 5 days (not counting Sundays) while the Legislature meets, or 15 days after the session ends.",
     "Became law: signed, without the governor's signature, or over a veto.",
     "Vetoed by the governor (or not signed within 15 days after the session: a pocket veto). Overriding a veto takes two-thirds of each house.",
   ],

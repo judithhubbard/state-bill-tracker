@@ -19,7 +19,7 @@ const STATE = {
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "relay",
-  unsigned: [{ law: "Not signed in 10 days: becomes law" }, { dies: "The session ends before the 10 days are up, not signed: dies (pocket veto)", term: "pocket veto", tip: "If the two-year session ends before the 10 days are up, an unsigned bill dies, with no veto to override." }],
+  unsigned: [{ law: "Not signed in 10 days: becomes law" }, { dies: "Not signed when the session ends: dies (pocket veto)", term: "pocket veto", tip: "If the two-year session ends before the 10 days are up, an unsigned bill dies, with no veto to override." }],
   override: "Two-thirds can override",
   titles: { S: "Sen.", H: "Rep." },
   memberWords: { S: "state senator", H: "state representative" },
@@ -75,7 +75,9 @@ const STATE = {
   waitingLine: (live) => live ? `Once sent, the governor has 10 days; any left when the session ends ${fmtDate(STATE.sessionEnds(DATA.session))} die` : "",
   passedBothGroup: ["Before the General Court ends", () => "Bills that pass both houses are enacted by each, then laid before the governor."],
   passedBothNext: () => ({
-    what: "the House and then the Senate vote to enact it, and it goes to the governor, who can sign it, veto it, send it back with amendments, or veto items in a spending bill. A bill the governor doesn't act on within 10 days becomes law.",
+    what: "the House and then the Senate vote to enact it; then it goes to the governor, who has 10 days to sign or veto it.",
+    term: "10 days",
+    tip: "The governor can also send it back with amendments, or veto items in a spending bill. A bill the governor doesn't act on within 10 days becomes law.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
@@ -210,13 +212,13 @@ const STATE = {
     chairLabel: (h) => `The ${HOUSE[h]} Ways and Means chair`,
     houses: {
       note: "House Ways and Means writes the House's budget, which the House passes in late April; then Senate Ways and Means and the Senate, in May.",
-      chair: ["include money for it in the budget", "leave it out of the budget"],
+      chair: ["include it in the budget", "leave it out of the budget"],
       role: (h) => `Chairs the ${HOUSE[h]} Committee on Ways and Means, which writes the ${HOUSE[h]}'s budget.`,
     },
     finalRole: (h) => `Chairs the ${HOUSE[h]} Committee on Ways and Means, and leads the ${HOUSE[h]}'s side of the final budget.`,
     final: (y) => {
       const past = Object.entries(DATA.moneyFacts?.budget || {}).filter(([k, f]) => +k < y && f.final).slice(-3).map(([, f]) => fmtDate(f.final));
-      return `A conference committee settles the final budget, with interim budgets after July 1 if needed.${past.length ? ` The last three were enacted ${past.join("; ")}.` : ""}`;
+      return `A conference committee settles the final budget; when it's late, stopgap budgets keep the state running after July 1.${past.length ? ` The last three passed ${past.join("; ")}.` : ""}`;
     },
   },
 };

@@ -644,8 +644,9 @@ def record(session, key, p, pg, listed, enacted, vetoed_listed, find):
                     h = cur = "S"
                 H = HOUSE[h]
                 ok = tm.group(1) in ("PASSED", "ADOPTED")
-                vote_ctx = [h, d, y, n, []]
+                vote_ctx = [h, d, y, n, [], ok]
                 if pending_override:
+                    vote_ctx.append("override")
                     votes.append(vote_ctx)
                     if ok:
                         override.add(h)
@@ -973,7 +974,11 @@ def record(session, key, p, pg, listed, enacted, vetoed_listed, find):
         return {"first": ds[0], "last": ds[-1], "all": ";".join(ds)}[mode] if ds else ""
 
     action_dates = [s[0] for s in steps if s[0]]
-    fvotes = sorted(([v[0], "F", None, v[1], v[2], v[3], v[4]] for v in votes), key=lambda v: v[3])
+    # (The result where the count alone says otherwise, vote[7]: "Failed to pass the House, 46-23 (it needed two-thirds)",
+    # HJR 1 of 2025, and a failed override, read as carried.)
+    fvotes = sorted(([v[0], "F", None, v[1], v[2], v[3], v[4]] + (["F", "Failed to override the veto"] if v[6:] and not v[5]
+                                                                    else ["F"] if not v[5] and v[2] > v[3] else ["P"] if v[5] and v[2] <= v[3] else [])
+                     for v in votes), key=lambda v: v[3])
     return {
         "nums": [p], "base": [p], "prev": earlier(session, p, listed, pg),
         "title": title, "summary": desc, "act": "", "lawCode": "", "law": None, "laws": [],

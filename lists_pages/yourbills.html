@@ -672,11 +672,12 @@ $("panels").addEventListener("click", (e) => { if (e.target.closest("li > a")) c
 // What the shared list should hold now.
 // (In the order the list shows them: what's due first, as each state's Watchlist tab orders its own.)
 function payload(mine) {
-  const bills = OneList.ordered(ITEMS.filter((x) => x.on)).map((x) => (x.stance === "oppose" ? "-" : "") + x.key).filter((c) => CROSS_RE.test(c)).slice(0, MAX);
-  const keep = new Set(bills.map((c) => c.replace(/^-/, "")));
+  const bills = OneList.ordered(ITEMS.filter((x) => x.on)).map((x) => (x.stance === "oppose" ? "-" : x.stance === "support" ? "+" : "") + x.key).filter((c) => CROSS_RE.test(c)).slice(0, MAX);
+  const keep = new Set(bills.map((c) => c.replace(/^[-+]/, "")));
   const notes = {};
   if (mine?.group) for (const [k, v] of Object.entries(mine.notes || {})) if (keep.has(k) && String(v).trim()) notes[k] = String(v).trim();
-  return { state: "all", title: (mine?.title || "").trim() || DEFAULT_TITLE, bills, intro: mine?.group ? (mine.intro || "").trim() : "", notes };
+  // (sides: "+" support, no sign no side; common.js's sideOf(), 2026-12-06.)
+  return { state: "all", sides: 1, title: (mine?.title || "").trim() || DEFAULT_TITLE, bills, intro: mine?.group ? (mine.intro || "").trim() : "", notes };
 }
 const sig = (p) => JSON.stringify([p.title, p.bills, p.intro, p.notes]);
 let TIMER = null;
@@ -756,7 +757,7 @@ function drawNotes(mine) {
 function adopt(l) {
   for (const b of listBills(l)) {
     const w = readWatch(b.st), k = `${b.session}:${b.num}`;
-    if (!(k in w)) { w[k] = { seen: today(), stance: b.stance }; writeWatch(b.st, w); }
+    if (!(k in w)) { w[k] = { seen: today(), stance: explicitSide(l, b) }; writeWatch(b.st, w); }
   }
 }
 $("share").addEventListener("click", async (e) => {
@@ -825,7 +826,7 @@ async function drawList(l) {
     p.querySelector(".sbills").innerHTML = "";
     return loaded(id, [], []);
   }
-  const bills = (l.bills || []).map(parseCross).filter(Boolean);
+  const bills = listBills({ ...l, state: "all", bills: l.bills || [] });
   const meta = () => [l.group ? `<span class="grp">${esc(l.group)}</span>` : "", `<span>${billsText(bills.length)}</span>`,
     l.updated ? `<span>changed ${fmtDay(l.updated.slice(0, 10))}</span>` : "", `<a href="/lists/edit/#${esc(l.slug)}">Rename or add bills</a>`, sharePop(l.slug, title)].filter(Boolean).join("");
   const box = p.querySelector(".lmeta");
@@ -836,12 +837,12 @@ async function drawList(l) {
   if (!bills.length) { if (t) t.items = null; sb.innerHTML = NO_BILLS; return loaded(id, [], []); }
   // (A bill taken off the list while this page is open, here or in its card: still shown, greyed, to undo.)
   const off = LREM.get(l.slug) || new Map(), prev = LPREV.get(l.slug);
-  if (prev) prev.forEach((c, i) => { const k = c.replace(/^-/, ""); if (!l.bills.some((y) => y.replace(/^-/, "") === k) && !off.has(k)) off.set(k, { c, i }); });
-  for (const k of [...off.keys()]) if (l.bills.some((y) => y.replace(/^-/, "") === k)) off.delete(k);
+  if (prev) prev.forEach((c, i) => { const k = c.replace(/^[-+]/, ""); if (!l.bills.some((y) => y.replace(/^[-+]/, "") === k) && !off.has(k)) off.set(k, { c, i }); });
+  for (const k of [...off.keys()]) if (l.bills.some((y) => y.replace(/^[-+]/, "") === k)) off.delete(k);
   LREM.set(l.slug, off); LPREV.set(l.slug, [...l.bills]);
-  const all = [...bills, ...[...off.values()].map((r) => parseCross(r.c)).filter(Boolean)];
+  const all = [...bills, ...[...off.values()].map((r) => parseCross(r.c)).filter(Boolean).map((b) => ({ ...b, stance: sideOf(l, b.sign) }))];
   const g = () => groupFor(t?.items || all), isOff = (x) => off.has(x.key);
-  const opt = { tab: `l${domId(l.slug)}`, get byState() { return g() === "state"; }, get groupBy() { return g(); }, stance: showStance(l), noteOf: (x) => noteOf(l, x),
+  const opt = { tab: `l${domId(l.slug)}`, sideWho: "list", get byState() { return g() === "state"; }, get groupBy() { return g(); }, stance: showStance(l), noteOf: (x) => noteOf(l, x),
     isNew: (x) => !isOff(x) && WatchRows.news.isNew(x), noStar: true, ownList: l.slug, isOff,
     after: (x) => rmBit(isOff(x), rowName(x), `data-lrm="${esc(l.slug)}|${esc(x.key)}"`, `data-lundo="${esc(l.slug)}|${esc(x.key)}"`),
     onOpen: (oid, x) => seenIn(id, x) };
@@ -864,7 +865,7 @@ document.addEventListener("click", (e) => {
   if (!l) return;
   const off = LREM.get(slug) || new Map();
   if (b.dataset.lrm != null) {
-    const i = l.bills.findIndex((c) => c.replace(/^-/, "") === key);
+    const i = l.bills.findIndex((c) => c.replace(/^[-+]/, "") === key);
     if (i < 0) return;
     off.set(key, { c: l.bills[i], i });
     NamedLists.edit(slug, key, null);
@@ -939,7 +940,7 @@ async function refreshLists() {
 // New on its tab: a bill added to the list, or with an action, since the tab was last viewed (before this page kept
 // that: a bill added since it was followed).
 const FOLLOWED = {};        // slug -> the followed list's rows as drawn
-const FOLLOWSIDES = {};     // slug -> whether the list states sides (showStance())
+const FOLLOWSIDES = {};     // slug -> the list (explicitSide() reads its sides)
 async function drawFollow(slug) {
   const id = `follow:${slug}`, p = panelOf(id);
   if (!p) return;
@@ -970,14 +971,14 @@ async function drawFollow(slug) {
   const known = new Set(was.known || []);
   const added = (x) => { const rec = readSeen()[id]; return rec ? !(x.key in rec) : !known.has(x.key); };
   const g = () => groupFor(t?.items || []);
-  const opt = { tab: `f${domId(slug)}`, get byState() { return g() === "state"; }, get groupBy() { return g(); }, stance: showStance(l), noteOf: (x) => noteOf(l, x),
+  const opt = { tab: `f${domId(slug)}`, sideWho: "list", get byState() { return g() === "state"; }, get groupBy() { return g(); }, stance: showStance(l), noteOf: (x) => noteOf(l, x),
     isNew: (x) => added(x) || WatchRows.news.isNew(x), onOpen: (oid, x) => seenIn(id, x) };
   const kept = OneList.cached(bills);
   if (kept.length === bills.length && !t?.items) OneList.draw(sb, kept, opt);
   const rows = await OneList.items(bills);
   if (t) Object.assign(t, { items: rows, opt });
   OneList.draw(sb, rows, opt);
-  FOLLOWED[slug] = rows; FOLLOWSIDES[slug] = showStance(l);
+  FOLLOWED[slug] = rows; FOLLOWSIDES[slug] = l;
   listNews(id);
   loaded(id, rows.map((x) => ({ key: x.key, last: x.last })), rows.filter(opt.isNew).map((x) => x.key));
   if (id === CUR) drawGbar();
@@ -1135,7 +1136,7 @@ $("panels").addEventListener("click", (e) => {
       const w = readWatch(x.st), k2 = `${x.session}:${x.num}`;
       if (k2 in w) continue;
       // (The list's own side only where the list states sides; otherwise no side yet, as any star.)
-      w[k2] = { seen: x.last || today(), stance: FOLLOWSIDES[a.dataset.addall] ? x.stance || null : null };
+      w[k2] = { seen: x.last || today(), stance: FOLLOWSIDES[a.dataset.addall] ? explicitSide(FOLLOWSIDES[a.dataset.addall], x) : null };
       writeWatch(x.st, w);
       n++;
     }

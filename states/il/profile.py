@@ -14,6 +14,11 @@ TIMEZONE = "America/Chicago"
 PUBLIC_URL = "https://statebilltracker.org/il/"
 SITE_URL = os.environ.get("SITE_URL", PUBLIC_URL)
 
+# About how big (gzipped) a diff piece of "What changed since it was introduced" is (build_data.py's diff_pieces();
+# New York's 40 KB): about 970 of 2025-26's bills have a record, at about 3 KB of details each (Illinois's bills are
+# long), so its pieces are twice as big, as Texas's: about 35 files.
+DIFF_GZ = 80_000
+
 # Each General Assembly sits two years, from the second Wednesday of January of odd years (the 104th, 2025-26).
 # Bills keep their numbers through both houses.
 YEARS = 2

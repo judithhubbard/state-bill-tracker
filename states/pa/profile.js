@@ -77,7 +77,9 @@ const STATE = {
   },
   passedBothGroup: ["By the end of the session", () => "Bills that pass both houses are signed by the Speaker and the Senate's presiding officer, then presented to the governor."],
   passedBothNext: () => ({
-    what: "the Speaker and the Senate's presiding officer sign it, and it goes to the governor, who can sign it or veto it (or veto items in a spending bill). A bill the governor doesn't act on becomes law.",
+    what: "it goes to the governor, who can sign or veto it.",
+    term: "sign or veto it",
+    tip: "First the Speaker and the Senate's presiding officer sign it. The governor can veto items in a spending bill. A bill the governor doesn't act on becomes law.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
@@ -178,7 +180,7 @@ const STATE = {
     govWhen: (y) => fmtDate(STATE.fundCal.govDue(y)).replace(/, \d{4}$/, ""),
     houses: {
       note: "The House and Senate Appropriations Committees hold hearings on it from late February into March; the budget bills usually come in April or May.",
-      chair: ["include money for it in the budget", "leave it out of the budget"],
+      chair: ["include it in the budget", "leave it out of the budget"],
     },
     final: (y) => {
       const past = Object.entries(DATA.moneyFacts?.budget || {}).filter(([k, f]) => +k < y && f.final).slice(-3).map(([, f]) => fmtDate(f.final));

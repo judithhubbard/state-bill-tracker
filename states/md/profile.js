@@ -13,7 +13,7 @@ const STATE = {
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "relay",
-  unsigned: [{ law: "Not signed in 6 days: becomes law", tip: "Sundays excepted. Bills presented in the session's last 6 days or after it, as most are, get 30 days; they reach the governor within 20 days of its end." }],
+  unsigned: [{ law: "Not signed in 6 days: becomes law", tip: "Not counting Sundays. Bills presented in the session's last 6 days or after it, as most are, get 30 days; they reach the governor within 20 days of its end." }],
   override: { t: "Three-fifths can override", tip: "Three-fifths of each house's members." },
   titles: { S: "Sen.", H: "Del." },
   memberWords: { S: "state senator", H: "delegate" },
@@ -46,8 +46,8 @@ const STATE = {
     return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
   },
   // "If any Bill presented to the Governor while the General Assembly is in session is not returned by the Governor
-  // with objections within six days (Sundays excepted), the Bill shall be a law ..." and "Any Bill presented to the
-  // Governor within six days (Sundays excepted), prior to adjournment of any session of the General Assembly, or after
+  // with objections within six days (not counting Sundays), the Bill shall be a law ..." and "Any Bill presented to the
+  // Governor within six days (not counting Sundays), prior to adjournment of any session of the General Assembly, or after
   // such adjournment, shall become law without the Governor's signature unless it is vetoed by the Governor within 30
   // days after its presentment" (Art. II, sec. 17(b), (c)). Bills passed in a session are presented "no later than 20
   // days after adjournment" (Art. III, sec. 30), so the last possible day is 50 days after the session ends.
@@ -72,7 +72,7 @@ const STATE = {
   govLastDay: (session) => STATE.plusDays(STATE.sessionEnds(session), 50),
   passedBothNote: (live) => live ? "On the way to the governor" : "No action recorded",
   // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 6 days,
-  // Sundays excepted, during the session (Const. Art. II, sec. 17(b)); bills passed at its end are presented within 20
+  // not counting Sundays, during the session (Const. Art. II, sec. 17(b)); bills passed at its end are presented within 20
   // days after it (Art. III, sec. 30) and the governor has 30 days from presentment (Art. II, sec. 17(c)). The session's
   // 90 days are fixed (Art. III, sec. 14).
   waitingLine(live) {
@@ -83,7 +83,9 @@ const STATE = {
   },
   passedBothGroup: ["Before the governor's deadline", () => "Bills that pass both houses go to the governor, who signs most of them at bill signings in April and May."],
   passedBothNext: () => ({
-    what: "it goes to the governor, who can sign it or veto it (and veto items in the budget). A bill the governor doesn't veto becomes law. Vetoes of bills passed at the end of a session are taken up at the next session.",
+    what: "it goes to the governor, who can sign or veto it.",
+    term: "sign or veto it",
+    tip: "The governor can veto items in the budget. A bill the governor doesn't veto becomes law. Vetoes of bills passed at the end of a session are taken up at the next session.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
@@ -142,7 +144,7 @@ const STATE = {
         [due, "down", LEG, MD(due), "The governor's last vetoes; bills not vetoed become law."],
         [`${Y}-10-01`, "down", LEG, "October 1", "Most new laws take effect."],
       ],
-      note: "The governor has 6 days (Sundays excepted) to act during the session, and 30 days for bills presented in its last 6 days or after it ends.",
+      note: "The governor has 6 days (not counting Sundays) to act during the session, and 30 days for bills presented in its last 6 days or after it ends.",
     };
   },
   waitingHead: "On the way to the governor",
@@ -189,4 +191,44 @@ const STATE = {
   commNotes: {},
   moneyCommittees: { S: "Budget and Taxation", H: "Appropriations" },
   secondCommittee: "Bills that cost money may also go to Budget and Taxation (Senate) or Appropriations (House of Delegates).",
+  // The money step (2026-12-05; states/md/money.py, states/md/NOTES.md "The money step"). Maryland's committees are by
+  // subject, so being in Budget and Taxation or Appropriations isn't a sign of cost; the synopsis is: a bill that requires
+  // the governor to put an amount in the budget (a mandated appropriation), changes one, or allows one (moneyOf(b).md).
+  // Funding asks for the first and last: the governor writes the budget, and the General Assembly can cut it and move money
+  // within it but not raise its total (Md. Const. art. III, sec. 52(6b)).
+  // (The owner's plain pattern of 2026-12-05: what the bill does to the budget, then fundStep()'s note on how Maryland's
+  // budget is made; no rate: states/md/NOTES.md says why.)
+  moneyLine: (b, M) => {
+    const k = M.md;
+    // (No such clause: no line and no funding asks, though the bill is in Budget and Taxation or Appropriations; SB 117 of
+    // 2026, a property tax credit.)
+    if (!k) return { likely: false };
+    const rule = "The governor writes Maryland’s budget. The General Assembly can cut it and, since 2023, move money within it, but can’t raise its total; the governor can add money in a supplemental budget before it passes, including for bills about to pass (Md. Const. art. III, sec. 52).";
+    if (k === "req") return { likely: true, lines: [`This bill would ${TERM("require the governor to fund it in the budget", `A “mandated appropriation”: once it’s law, the governor’s budget for the years it names must include that amount (Md. Const. art. III, sec. 52(11)–(12)). ${rule}`)}.`] };
+    if (k === "auth") return { likely: true, lines: [`This bill would let the governor fund it in the budget, ${TERM("but wouldn't require it", `Whether it gets the money is up to the governor’s budget. ${rule}`)}.`] };
+    return { likely: false, lines: [`This bill would change ${TERM("an amount the law already requires in the budget", `A “mandated appropriation”: an amount a law requires the governor’s budget to include (Md. Const. art. III, sec. 52(11)–(12)). ${rule}`)}.`] };
+  },
+  // The budget calendar (fundStep()): the governor's budget on the third Wednesday of January (a newly elected governor's
+  // within ten days of the session's start: by hand, next possible 2031), one Budget Bill passed by one house and then
+  // the other, a conference report by both (DATA.moneyFacts.budget, calendar days: money.py). The asks: the governor to
+  // include it, then the budget committees' chairs to find room for it (they can move money, not add it).
+  fundCal: {
+    oneBill: true,
+    govDue: (y) => DATA.moneyFacts?.budget?.[y]?.gov || (() => { const d = new Date(Date.UTC(y, 0, 1)); const w = (3 - d.getUTCDay() + 7) % 7; return `${y}-01-${String(1 + w + 14).padStart(2, "0")}`; })(),
+    // (The day is in the houses' note, not before it.)
+    govWhen: "",
+    prep: (y) => ({ note: "In Maryland the governor writes the budget, due the third Wednesday in January. Legislators can cut it or move money around, but can't add to it.", rows: [
+      { who: "gov", k: "f:gov", ask: ["include it in the budget", "keep it out of the budget"], role: "Writes the budget; legislators can't add to it." },
+    ] }),
+    houses: {
+      note: (y) => { const d = DATA.moneyFacts?.budget?.[y]?.gov; return `In Maryland the governor writes the budget${d ? `; this year's came out ${fmtDate(d).replace(/, \d{4}$/, "")}` : ""}. Legislators can cut it or move money around, but can't add to it.`; },
+      reps: ["help find room for it in the budget", "help keep it out of the budget"],
+      chair: ["find room for it", "leave it out of the budget"],
+      role: (h) => `Chairs the ${h === "S" ? "Senate Budget and Taxation" : "House Appropriations"} Committee, which goes through the budget.`,
+    },
+    chairAsk: ["find room for it", "leave it out of the budget"],
+    repsAsk: ["help find room for it in the budget", "help keep it out of the budget"],
+    final: "A conference committee settles the final budget, which must pass at least a week before the session ends in April.",
+    afterNote: "If this bill passes, the money for it would come in a later year's budget.",
+  },
 };

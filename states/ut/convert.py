@@ -12,7 +12,8 @@ calendar recommendation reports it; "Held", "Tabled" and "Motion to Recommend Fa
 sent for enrolling" means both houses passed the same text; "to Governor"; "Governor Signed", "Became Law w/o Governor
 Signature", "Governor Vetoed", "Governor Line Item Veto". Joint resolutions go to the Lieutenant Governor for the ballot.
 "Filed" (bills not passed) and "strike enacting clause" end a bill. Members' votes are in votes.json (states/ut/fetch.py
-reads le.utah.gov's vote pages, so recent ones may still be missing; the tallies are always there).
+reads le.utah.gov's vote pages, so recent ones may still be missing; the tallies are always there), and floor votes since
+2026-12-06 in journalvotes.json (states/ut/journals.py, from the House and Senate Journals).
 """
 import glob, html, json, os, re
 from datetime import datetime
@@ -58,6 +59,22 @@ FINAL = {"HCOMFINALP": "H", "SCOMFINALP": "S"}  # passing the conference committ
 NOSIGN = "BECAME LAW WITHOUT THE GOVERNOR'S SIGNATURE"
 VOTED = REPORTED | COMMITTEE_NO | HELD | set(PASSED) | set(FINAL) | {"HFAIL", "SFAIL", "HCONCUR", "SCONCUR", "HCOMREPADP",
                                                                      "SCOMREPADP", "SPASS2", "HRECONCUR", "SRECONCUR"}
+
+
+def vote_did(code, h, tally):
+    """[result, what the vote did] where the count alone misleads (tracker.html's voteDid()), else []. A committee's vote
+    to hold or table the bill carried but didn't approve it ("H"). A floor vote recorded 0-0 (all members "absent") is a
+    voice vote: HB 123 of 2026's "House/ refuse to concur with Senate amendment 0-0-75" read "House floor: 0-0"."""
+    other = HOUSE["S" if h == "H" else "H"]
+    words = {"HELD": "Held", "TBL": "Tabled"}
+    if code in HELD and code[3:] in words:
+        return ["H", words[code[3:]]]
+    did = {"RECONCUR": f"Refused to agree to the {other}'s changes", "CONCUR": f"Agreed to the {other}'s changes",
+           "COMREPADP": "Adopted the conference committee's report",
+           "COMFINALP": "Passed the conference committee's version"}.get(code[1:], "")
+    if tuple(tally[:2]) == (0, 0) and code[1:3] != "CA":
+        return ["VP", did or "Voice vote"]
+    return ["", did] if did else []
 
 
 def folder(session):
@@ -188,6 +205,13 @@ def load_session(session):
         votes_seen = json.load(open(os.path.join(folder(session), "votes.json")))
     except (OSError, ValueError):
         votes_seen = {}
+    # Floor roll calls from the House and Senate Journals (states/ut/journals.py, since 2026-12-06: the vote pages fetch.py
+    # read them from are disallowed by robots.txt since 2026-11-23), in the same shape and under the same keys ("H875");
+    # a vote page saved before wins.
+    try:
+        votes_seen = {**json.load(open(os.path.join(folder(session), "journalvotes.json"))), **votes_seen}
+    except (OSError, ValueError):
+        pass
     parties = _PARTIES.setdefault(session, {})
     files = glob.glob(os.path.join(folder(session), "bills", "*.json"))
     fetched = datetime.fromtimestamp(max(os.path.getmtime(f) for f in files), ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M")
@@ -376,11 +400,10 @@ def load_session(session):
             vh = code[:1] if code[:1] in HOUSE else h
             roll = votes_seen.get(key) or {}
             names_v = []
-            # A committee's vote to hold or table the bill is against it: its tally and names are turned round, so the
-            # page reads "Voted down in the ... Committee", not "Approved by" (HB 79 of 2024, held 11-0; as South
-            # Dakota's and North Dakota's).
-            against = committee and code in HELD
-            for kind_, mark in ((("yeas" if against else "nays"), "N"), ("absent", "A")):
+            # A committee's vote to hold or table the bill is against it: the page says what it did, "Held by the ...
+            # Committee · 11-0" (HB 79 of 2024), from the vote's result "H" and its words (vote[8]); its tally was once
+            # turned round to read "Voted down ... 0-11", which the record never says.
+            for kind_, mark in (("nays", "N"), ("absent", "A")):
                 for name, district in roll.get(kind_) or []:
                     sid = f"{vh}:{int(district)}" if str(district).isdigit() else None
                     if not sid:
@@ -391,10 +414,8 @@ def load_session(session):
             yes, no = tally[0], tally[1]
             if roll.get("ok") and (roll.get("yeas") or roll.get("nays")):  # the vote page's own list wins (SB 141 of 2026: 6-0 vs 5-1)
                 yes, no = len(roll.get("yeas") or []), len(roll.get("nays") or [])
-            if against:
-                yes, no = no, yes
             votes.append([vh, "C" if committee else "F", proper(comm_name(owner_of_vote(steps, code, owner))) if committee else None,
-                          d, yes, no, names_v])
+                          d, yes, no, names_v] + vote_did(code, vh, tally))
         # A committee voting on a substitute, then amendments, then the bill, the same day: only the last vote shows.
         last_of = {(v[0], v[2], v[3]): i for i, v in enumerate(votes) if v[1] == "C"}
         votes = [v for i, v in enumerate(votes) if v[1] != "C" or last_of[(v[0], v[2], v[3])] == i]
@@ -537,6 +558,51 @@ def agendas(session):
     return {k: sorted(v, key=lambda x: x[1]) for k, v in out.items() if v}
 
 
+def floor_days(bills):
+    """A reader of a floor debate's day (floorDebateList[]'s sessionDate and dayOfSession) -> "YYYY-MM-DD" or None.
+    The API writes sessionDate month first in some bills' files and day first in others, in the same session (2025:
+    "2/27/2025" and "27/2/2025" for the same day 37; 2026: month first only). Read month first, "27/2/2025" became
+    2025-27-02, which the page showed as Mar 2, 2027, and "7/3/2025" became Jul 3 (docs/data-traps.md, 2026-12-06). A
+    floor day's number (dayOfSession) names one date, so each number's date is taken from the entries only one reading
+    fits (a day over 12, or the same both ways); an entry either reading fits takes its number's date, else the reading
+    that fits the nearest numbered day's date (2026's day 15, "2/3/2026" in every file: day 14 was 2/2)."""
+    import collections, datetime as _dt
+    def readings(s):
+        m = re.match(r"(\d{1,2})/(\d{1,2})/(\d{4})$", s or "")
+        out = set()
+        for mo, dd in ((m.group(1), m.group(2)), (m.group(2), m.group(1))) if m else ():
+            try:
+                out.add(_dt.date(int(m.group(3)), int(mo), int(dd)).isoformat())
+            except ValueError:
+                pass
+        return out
+    seen = collections.defaultdict(collections.Counter)
+    for b in bills:
+        for a in b.get("floorDebateList") or []:
+            r = readings(a.get("sessionDate"))
+            if len(r) == 1:
+                seen[str(a.get("dayOfSession") or "")][r.pop()] += 1
+    known = {int(n): c.most_common(1)[0][0] for n, c in seen.items() if n.isdigit()}
+
+    def day(a):
+        r = readings(a.get("sessionDate"))
+        n = str(a.get("dayOfSession") or "")
+        k = known.get(int(n)) if n.isdigit() else None
+        if k in r:
+            return k
+        if len(r) == 1:
+            return r.pop()
+        if not n.isdigit() or not r or not known:
+            return None
+        # (Its nearest numbered day with a date, and the reading nearest that date plus the days between: the days are
+        # counted on the calendar, but for a holiday or two, and the two readings are a month or more apart.)
+        x = min(known, key=lambda x: abs(x - int(n)))
+        at = _dt.date.fromisoformat(known[x]) + _dt.timedelta(days=int(n) - x)
+        off = sorted((abs((_dt.date.fromisoformat(d) - at).days), d) for d in r)
+        return off[0][1] if off[0][0] <= 7 and (len(off) == 1 or off[1][0] > 14) else None
+    return day
+
+
 def videos(session):
     """Recordings of the bill's past committee meetings and floor debates, from the markers the API keeps with each bill
     (agendaList[].markerID, floorDebateList[].markerID: the links le.utah.gov's own bill page builds, js/rexBill.js):
@@ -545,11 +611,14 @@ def videos(session):
     starts at the meeting's start, a floor debate's at the bill. (2026: 1,414 of 1,545 agenda items have a marker.)"""
     today = datetime.now(ZoneInfo(P.TIMEZONE)).date().isoformat()
     out = {}
+    files = []
     for f in glob.glob(os.path.join(folder(session), "bills", "*.json")):
         try:
-            b = json.load(open(f))
+            files.append((f, json.load(open(f))))
         except (OSError, ValueError):
             continue
+    floor_day = floor_days(b for _, b in files)
+    for f, b in files:
         num = b.get("billNumber") or os.path.basename(f)[:-5]
         m = re.match(r"([A-Z]+)0*(\d+)", num)
         # (Bills and constitutional amendments only, as load_session() keeps.)
@@ -563,10 +632,9 @@ def videos(session):
                 name = name if re.match(r"(House|Senate) ", name) else f"Joint {name}"
                 got.append([t.group(0), name, f"https://www.utleg.gov/event-streaming/committee/timeline/{a['markerID']}"])
         for a in b.get("floorDebateList") or []:
-            d = re.match(r"(\d{1,2})/(\d{1,2})/(\d{4})$", a.get("sessionDate") or "")
             h = {"H": "House", "S": "Senate"}.get(a.get("house"))
-            if d and h and str(a.get("markerID") or "").isdigit():
-                day = f"{d.group(3)}-{int(d.group(1)):02d}-{int(d.group(2)):02d}"
+            day = floor_day(a)
+            if day and h and str(a.get("markerID") or "").isdigit():
                 if day < today:
                     got.append([day, f"{h} floor", f"https://www.utleg.gov/event-streaming/floor/marker/{a['markerID']}"])
         key = f"{m.group(1)}{int(m.group(2))}"

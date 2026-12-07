@@ -132,3 +132,6 @@ when there's one note (/FloorDocs/109/PDF/FN/LB1_20250109-140408.pdf) and lists 
 ("Fiscal Note for LB50 submitted May 13, 2025 3:29pm"); that is the link. Checked 2026-12-03 on 11 bills (LB 1, 50, 120,
 300, 420, 650, 777, 900, 1010, 1100, 1250; 4 s apart, robots.txt's crawl delay is 3): every one opened a note or a list.
 No headline: 2026's notes are images; earlier ones are agency-by-agency tables beside the Fiscal Office's own estimate.
+- **Votes that failed with more yeas than nays (2026-12-06).** Cloture (33 votes), and a final reading with the emergency
+  clause (33): "Cloture failed: debate goes on, and the bill is set aside, 31-18 (33 votes needed)" read "Cloture: 31–18" as
+  if carried (25 votes in 2023-26). states/vote_result.py marks them "F" from the record's line: "(failed)".

@@ -161,3 +161,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   FISCAL IMPACT: YES / NO" are checkboxes pdftotext can't read; the rest is prose. Checked: HB 1 of 2026 (HCS1FN.pdf,
   "COMMONWEALTH OF KENTUCKY FISCAL NOTE STATEMENT, LEGISLATIVE RESEARCH COMMISSION"), SB 25, SB 179 and HB 2 of 2025 by
   their actions.
+
+**The law's date (2026-12-06).** A law over a veto is dated by the last override vote ("veto overridden passed 32-6", 03/27/25 for HB 4 of 2025), not the next day's delivery to the Secretary of State; a law the governor signed, by the signing, and one with items vetoed, by the line-item veto (HB 566 of 2025: Mar 25) (since 2026-12-06: 5 laws of 2024, 12 of 2025).

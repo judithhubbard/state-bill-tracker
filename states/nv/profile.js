@@ -13,7 +13,7 @@ const STATE = {
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "relay",
-  unsigned: [{ law: "Not signed in 5 days: becomes law", tip: "Sundays excepted; 10 days after the Legislature adjourns, Sundays excepted too." }],
+  unsigned: [{ law: "Not signed in 5 days: becomes law", tip: "Not counting Sundays; 10 days after the Legislature adjourns, not counting Sundays too." }],
   override: "Two-thirds can override",
   titles: { S: "Sen.", A: "Asm." },
   memberWords: { S: "state senator", A: "Assembly member" },
@@ -72,8 +72,8 @@ const STATE = {
   // exempt, and a waiver can lift a deadline.
   originDeadline: (b) => b.topics.includes("const") || b.vers.some((v) => v.actions.some(([, x]) => /^Exempt from the session's deadlines|^Granted a waiver/.test(x))) ? null : STATE.day(DATA.session, 79),
   originWord: "the deadline to pass its own house",
-  // The governor has 5 days (Sundays excepted) after a bill is delivered during the session; when the Legislature
-  // adjourns first, 10 days after it adjourns, Sundays excepted too (Art. 4, sec. 35). A bill not acted on becomes law.
+  // The governor has 5 days (not counting Sundays) after a bill is delivered during the session; when the Legislature
+  // adjourns first, 10 days after it adjourns, not counting Sundays too (Art. 4, sec. 35). A bill not acted on becomes law.
   plusSundays(iso, n) {
     const [a, b, c] = iso.split("-").map(Number), t = new Date(a, b - 1, c);
     while (n > 0) { t.setDate(t.getDate() + 1); if (t.getDay() !== 0) n--; }
@@ -87,12 +87,12 @@ const STATE = {
     // Past due with no decision recorded (convert.py says "The records show no decision by the governor"): no deadline.
     return last < isoToday() ? null : last;
   },
-  dueLabel: () => "Governor's decision due (5 days during the session, Sundays excepted; 10 days after it adjourns)",
+  dueLabel: () => "Governor's decision due (5 days during the session, not counting Sundays; 10 days after it adjourns)",
 
   passedBothBy: (session) => STATE.plusSundays(STATE.adjourns(session), 10),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
   // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 5 days,
-  // or 10 after the final adjournment, Sundays excepted (Const. Art. 4, sec. 35); the session's 120 days are fixed (Art.
+  // or 10 after the final adjournment, not counting Sundays (Const. Art. 4, sec. 35); the session's 120 days are fixed (Art.
   // 4, sec. 2).
   waitingLine(live) {
     if (!live) return "";
@@ -100,9 +100,11 @@ const STATE = {
     if (t > end) return t <= due ? `Once sent, the governor has until ${fmtDate(due)} to act` : "";
     return "Once sent, the governor has 5 days, or 10 after adjournment, not counting Sundays";
   },
-  passedBothGroup: ["Waiting to go to the governor", () => "Bills that pass both houses are enrolled and delivered to the governor, usually within a few days."],
+  passedBothGroup: ["Waiting to go to the governor", () => "Bills that pass both houses go to the governor, usually within a few days."],
   passedBothNext: () => ({
-    what: "it's enrolled and delivered to the governor, who has 5 days (Sundays excepted) to sign it or veto it, or 10 days after the session adjourns. A bill the governor doesn't act on becomes law.",
+    what: "it goes to the governor, who has 5 days to sign or veto it.",
+    term: "5 days",
+    tip: "Not counting Sundays; 10 days after the session adjourns. A bill the governor doesn't act on becomes law.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
@@ -187,7 +189,7 @@ const STATE = {
         [`${Y}-07-01`, "up", LEG, "July 1", "The two-year budget starts."],
         [`${Y}-10-01`, "down", LEG, "October 1", "Most new laws take effect."],
       ],
-      note: "The governor has 5 days (Sundays excepted) to act during the session, and 10 days after it adjourns.",
+      note: "The governor has 5 days (not counting Sundays) to act during the session, and 10 days after it adjourns.",
     };
   },
   waitingHead: "On the way to the governor",
@@ -222,8 +224,8 @@ const STATE = {
     "In a committee, which may hear it and recommend \"do pass\". A bill the committee doesn't approve by the deadline dies there.",
     "Approved by its committee and waiting for a vote of the full house.",
     "Passed the Assembly or the Senate, but not both. If the second house amends it, the first has to agree.",
-    "Passed both houses; it's enrolled and delivered to the governor.",
-    "Delivered to the governor, who has 5 days (Sundays excepted) during the session, or 10 days after it adjourns.",
+    "Passed both houses; it goes to the governor.",
+    "Delivered to the governor, who has 5 days (not counting Sundays) during the session, or 10 days after it adjourns.",
     "Signed into law, or became law without the governor's signature or over a veto: a chapter of the Statutes of Nevada.",
     "Vetoed by the governor. Overriding takes two-thirds of each house; a veto after the session goes to the next one.",
   ],
@@ -255,9 +257,9 @@ const STATE = {
     oddYears: true,
     govDue: (y) => STATE.plusDays(STATE.opens(y), -14),
     govWhen: "at least 14 days before the session",
-    houses: { note: "The Assembly Ways and Means and Senate Finance Committees go through the governor's budget together and close it in May.",
-      reps: ["urge the money committees to include money for it", "urge the money committees to leave it out"],
-      chair: ["include money for it in the budget", "leave it out of the budget"] },
+    houses: { note: "The Assembly Ways and Means and Senate Finance Committees go through the governor's budget together and finish it in May.",
+      reps: ["help get it into the budget", "help keep it out of the budget"],
+      chair: ["include it in the budget", "leave it out of the budget"] },
     oneBill: "end",  // (the Appropriations and Authorized Expenditures Acts, each passed by both houses in the last days)
     final: "Both houses pass the budget bills at the session's end.",
   },

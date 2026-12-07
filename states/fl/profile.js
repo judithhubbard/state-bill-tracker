@@ -92,7 +92,9 @@ const STATE = {
   waitingLine: (live) => live ? "Once sent, the governor has 7 days, or 15 if the session has ended" : "",
   passedBothGroup: ["Before the governor's deadline", () => "Bills that pass both houses are enrolled and signed by the Senate President and the Speaker, who present them to the governor in batches, often weeks or months after the session."],
   passedBothNext: () => ({
-    what: "it's enrolled and presented to the governor, whenever the Senate President and the Speaker send it (often weeks after the session). The governor then has 7 days to sign or veto it, or 15 days after the session ends; a bill the governor doesn't act on becomes law. The governor can veto items in an appropriation bill. A veto goes to the next regular session, where two-thirds of each house can override it.",
+    what: "it goes to the governor when the Senate President and the Speaker send it (often weeks after the session); the governor then has 7 days to sign or veto it.",
+    term: "7 days",
+    tip: "15 days for bills sent after the session ends. A bill the governor doesn't act on becomes law. The governor can veto items in a spending bill. A veto goes to the next regular session, where two-thirds of each house can override it.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),

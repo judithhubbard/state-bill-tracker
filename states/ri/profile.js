@@ -13,7 +13,7 @@ const STATE = {
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "twins",
-  unsigned: [{ law: "Not signed in 6 days: becomes law", tip: "Sundays excepted." }],
+  unsigned: [{ law: "Not signed in 6 days: becomes law", tip: "Not counting Sundays." }],
   override: { t: "Three-fifths can override", tip: "Three-fifths of the members present in each house." },
   titles: { S: "Sen.", H: "Rep." },
   memberWords: { S: "state senator", H: "state representative" },
@@ -63,7 +63,7 @@ const STATE = {
     const [y, m, d] = iso.split("-").map(Number), t = new Date(y, m - 1, d + n);
     return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
   },
-  // The governor has 6 days, Sundays excepted, after a bill is transmitted to sign or veto it; a bill the governor doesn't
+  // The governor has 6 days, not counting Sundays, after a bill is transmitted to sign or veto it; a bill the governor doesn't
   // act on becomes law without a signature (Art. IX, sec. 14). (If the General Assembly adjourns in the meantime, the
   // governor has 10 days after the adjournment; it recesses in June instead, so the 6 days apply.)
   govDeadline(iso) {
@@ -73,16 +73,18 @@ const STATE = {
     while (n > 0) { t.setDate(t.getDate() + 1); if (t.getDay() !== 0) n--; }
     return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
   },
-  dueLabel: () => "Governor's decision due (6 days, Sundays excepted, after it's sent)",
+  dueLabel: () => "Governor's decision due (6 days, not counting Sundays, after it's sent)",
 
   passedBothBy: (session) => STATE.govDeadline(STATE.plusDays(STATE.adjourns(session), 14)),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
   // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 6 days,
-  // Sundays excepted (Const. Art. IX, sec. 14); the General Assembly recesses rather than adjourns.
+  // not counting Sundays (Const. Art. IX, sec. 14); the General Assembly recesses rather than adjourns.
   waitingLine: (live) => live ? "Once sent, the governor has 6 days, not counting Sundays" : "",
   passedBothGroup: ["Before the governor's deadline", () => "Bills that pass both houses are transmitted to the governor, usually within a week or two."],
   passedBothNext: () => ({
-    what: "it's transmitted to the governor, who has 6 days (Sundays excepted) to sign it or veto it. A bill the governor doesn't act on becomes law without a signature.",
+    what: "it goes to the governor, who has 6 days to sign or veto it.",
+    term: "6 days",
+    tip: "Not counting Sundays. A bill the governor doesn't act on becomes law without a signature.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
@@ -130,7 +132,7 @@ const STATE = {
         [adj, "down", LEG, MD(adj), "The last floor votes, usually in June, after the budget. Bills that didn't pass both houses die."],
         [`${Y}-07-01`, "down", LEG, "Jul 1", "The state's budget year starts; many new laws take effect."],
       ],
-      note: "The governor has 6 days (Sundays excepted) to act once a bill is sent.",
+      note: "The governor has 6 days (not counting Sundays) to act once a bill is sent.",
     };
   },
   waitingHead: "On the way to the governor",
@@ -160,7 +162,7 @@ const STATE = {
     "A committee recommended passage, and it's on (or headed to) the House or Senate calendar.",
     "Passed the House or the Senate, but not both. The other house has to pass the same version (“in concurrence”).",
     "Passed both houses in the same version; it's transmitted to the governor.",
-    "Sent to the governor, who has 6 days (Sundays excepted) to sign or veto it; if the governor does neither, it becomes law.",
+    "Sent to the governor, who has 6 days (not counting Sundays) to sign or veto it; if the governor does neither, it becomes law.",
     "Became law (signed, without the governor's signature, or over a veto).",
     "Vetoed by the governor. Overriding a veto takes three-fifths of the members present in each house.",
   ],

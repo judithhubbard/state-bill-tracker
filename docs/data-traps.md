@@ -565,6 +565,11 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   dated after today the day it names. North Dakota's fetch reads every measure's video page, so 51 of 2025's 1,071
   video lists were concurrent resolutions that aren't records (HCR3001 ...); states/nd/convert.py's videos() keeps only
   the records' numbers. All three were caught by existing checks (the video form, future dates, video strays).
+  - A re-referral written a second way (2026-12-05): Tennessee's House writes "Re-ref. Finance, Ways, and Means
+    Committee" (about 60 lines in 2023-26), which states/tn/convert.py didn't read as a referral, so HB 16 of 2025 showed
+    "now in Calendar and Rules" while it waited behind the budget in Finance, Ways and Means. Now read; 17 records
+    changed. Caught by reading bills for the money step; data_check's existing referral checks don't see it (a missed
+    line leaves a plausible step), so read a few bills that went back to committee when a state's wording is new.
 - **A change log read as a list (Arizona's web service, 2026-12-05).** The service's documents answers
   (DocumentsByDocType, DocumentsFromDate) are a log: a re-posted file is a "D" row then an "A" row, updates are "U" rows,
   and the same document appears several times (2026: 5,468 rows for 4,774 documents). Read as a list, a bill would show
@@ -635,3 +640,161 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
     Transportation Committee, not reported). Wyoming's failed introductions read "Failed introduction" (HB110); Vermont's
     "relieved ... and committed to" names the new committee (S46); Massachusetts's refusal of the other branch's
     amendment ("NON-concurred") leads to a conference, not the refusing branch's vote.
+- **Roll calls and floor actions as change logs (Arizona's web service, 2026-12-05).** The vote answers
+  (StandingVote*, FloorVotes*) and FloorActionsByBill are logs too: each roll call is an "A" row, then a "U" row each time
+  it is rewritten (2026: 13,974 committee roll-call rows for about 2,700 roll calls; 1,720 floor rows, 47 repeats; HB 2949
+  of 2025's Senate third reading is in FloorActionsByBill six times), "D" then "A" when re-posted (SB 1763 of 2026), and
+  "FromDate" is the day a row was written, not the vote's. Read as lists, a bill would show the same passage several times.
+  states/az/fetch_service.py's `reduce()` keeps the newest row (highest ID) of each bill, committee, referral and action
+  time and drops one whose newest row is a deletion; data_check fails when a built record holds a roll call from a
+  replaced or deleted row, or two floor roll calls of the same minute and votes.
+- **Roll calls read from a journal's printed page (South Carolina, 2026-12-06).** Once robots.txt barred /votehistory,
+  South Carolina's roll calls come from the House and Senate Journals (states/sc/journals.py). Traps there: (a) the day
+  list: the bills' histories don't link every day (the House's 2026-03-10, the budget's 62 roll calls, had no link), so
+  every day with a history line is asked for; (b) which bill a roll call is on: the last item taken up, but the budget
+  has only a heading, vetoes and Senate items come in other forms, and a bill's link inside other text (a proviso, a
+  member's statement) isn't an item; (c) layout: two lines in one `<center>` ("Ayes 44; Nays 0<br>AYES"), a `<pre>`
+  with a `<p>` in every row, names with no label, the printed page's anchors splitting a paragraph; (d) names: surnames
+  with initials only where two share one, the Senate's "Johnson, Kevin", a new member printed as a blank; (e) the
+  members who didn't vote aren't named: they're the members sitting that day, "E" only where the journal grants a leave;
+  (f) a sitting past midnight is the day before's journal; (g) a Joint Assembly's elections printed in both journals.
+  data_check (convert.py's `source_checks()`) fails when a roll call's names don't add up to its tally (apart from the
+  journal's own blanks, journals.SHORT_OK), when a name fits no member or two, when a journal roll call and the same one
+  saved from /votehistory disagree on a yea or nay (journals.KNOWN lists the 19 explained) or a saved one has no journal
+  match (journals.UNMATCHED_OK, 14 of 4,207), and when more than 8 linked days a month old aren't read; it LOOKs at the
+  counts.
+- **Roll calls read from a printed Journal (Utah, 2026-12-06).** states/ut/journals.py reads floor roll calls from the
+  daily House and Senate Journal PDFs (the vote pages are barred by robots.txt). Reading traps: page headers fall inside
+  name lists (four layouts); "Representatives" on its own line, "Senators" on the label line or before the first name
+  ("Senators Blouin N."); a short list after its label ("Absent was: Representative Mauga V."); columns one space apart
+  ("Brammer B. Buss E."); names as "Adams", "Adams J.", "Hayes, S." or "Acton, C.K."; U+2212 hyphens; the Senate's consent
+  to appointments, a roll call with no bill; members gone before the vote pages were read have no district there, so
+  seats also come from the first day's certification of membership. The Journals' own slips: a tally printed after the
+  lists before; a roll call not introduced; a member listed twice, or in two lists; an initial without its surname; the
+  nays labeled "Absent"; headers with the wrong month; a tally that isn't the API's or the vote page's (13 in 2026, 8 in
+  2025); two members swapped between lists with the tally right (1 in 2026, 14 in 2025, all in the Senate); and the last
+  day's House Journal of 2025 never posted. test/data_check.py (journals.py's `checks()`): FAIL when a used name has no
+  seat, when over 3% of a session's matched roll calls don't add up to their own tally (a reader gone wrong; fewer are the
+  Journals' slips, LOOK, names not used), when over 1% disagree with a saved vote page (fewer, LOOK), and when over 5% of
+  a session's recorded floor votes name no members though its Journals are read; LOOK for roll calls not matched to an
+  API vote and those whose tally isn't the API's.
+- **A date written day first in some files and month first in others (Utah, 2026-12-06).** The API's
+  floorDebateList[].sessionDate of 2025 is "2/27/2025" in some bills' files and "27/2/2025" in others, for the same floor
+  day (dayOfSession 37). Read month first, a day over 12 made 2025-27-02, which the page rolled over to "Mar 2, 2027"
+  (HB 513; HB 478's "Jan 2, 2027"), and a day of 12 or under a wrong past day ("Jul 3, 2025" for Mar 7): 1,663 floor-video
+  lines in 585 bills. The earlier future-date checks compared strings, and "2025-27-02" sorts before today. Fixed in
+  states/ut/convert.py's `floor_days()` (each entry dated by its dayOfSession). test/data_check.py's
+  `check_history_dates()` fails, in every state, on any History date (steps, key dates, votes, committee reports and a
+  converter's `videos()`) that isn't a real day or is after the build day, and when under 80% of a session's floor-debate
+  recordings fall on a day with one of the bill's steps (LOOK with the share otherwise); build_data.py leaves such
+  videos out.
+- **Readings dated by the legislative day, reports and votes by the calendar (Maryland, 2026-12-06).** The bill list's
+  First/Second/ThirdReadingDate fields are each house's legislative day, which falls up to weeks behind the calendar late
+  in the session (HB 1296 of 2025: third reading on calendar day 3/17/2025 was legislative day 3/09; the Senate's first
+  reading 3/02 was also 3/17), while ReportDate, the hearing and the committee voting records are calendar days. History
+  read "passed the House of Delegates Mar 9" above "Approved by the ... Committee Mar 14". Live on 2026-12-06, of 990 / 847 / 896
+  records with votes in 2024 / 2025 / 2026, 931 / 774 / 860 showed a committee approval after a passage in the same house
+  (304 / 266 / 317 by the check's strict rule below); in 2025, 2,004 second readings came before their committee's report
+  and 673 second-house referrals before the first house's passage (2 and 0 after the fix, on sampled roll calls). states/md/convert.py now dates each reading by the calendar: a third reading by its own roll
+  call's "Calendar Date", other readings by the calendar days the house's roll calls show that legislative day was held
+  on (`calendar_day()`), never before the bill's step before. test/data_check.py's `check_committee_order()` counts, in
+  every state, records with a committee approval dated after their every passage in that house (in a record of
+  cross-filed bills, only a house each bill passed; not once the other house has passed it, a bill come back, nor after
+  a reset): FAIL above 1% of a session's records with committee votes and at least 5, else LOOK.
+- **A law dated by the day its line was written, or by its chapter (2026-12-06, the site check).** The law's date on
+  the page is the governor's action (signed, law without signature, or signed with items vetoed), or the last house's
+  override vote; never the day the line was entered, nor a later chapter, Act, filing or publication line. (a) Lines
+  that write the governor's day in their words and carry another: Wisconsin "Report approved by the Governor on
+  12-9-2025. 2025 Wisconsin Act 51" in a line of 12-10 (AB 271 of 2025-26; 148 records of 2025-26); Oklahoma "Approved
+  by Governor 05/07/2026" on 05-11, and after the session "Approved by Governor 06/14/2024" on the last day, 05-30
+  (HB 2035; 470 records of 2025-26); Michigan "APPROVED BY GOVERNOR 11/18/2025 1:32 PM" and "PRESENTED TO GOVERNOR
+  11/17/2025" dated by the journal, 2025-12-02, sometimes before the event (SB 596; HB 4006 of 2023 "approved ...
+  04/05/2023" on 03-23); Louisiana's "Sent to the Governor by the Secretary of the Senate on 6/5/2025." in the Journal of
+  June 8; New Hampshire's "... without the signature of the governor June 26 2025" entered June 27. The converters date
+  such a line by the day it names (`states/named_day.py` `named_day()`: a day from 120 before to 60 after the line's,
+  else the line's). (b) The law's day taken from a later line: Florida's "Chapter No. 2026-91" (May 26 for SB 296's May
+  22 approval: nearly every law), Oregon's "Chapter 65, (2026 Laws)" read as a second signing (every law) and its "Filed
+  without Governor's signature." read as neither, Alabama's "Enacted" (the Act number's line), Alaska's "ASSIGNED
+  CHAPTER 23 SLA 26" for a Jun 19 override (HB 314), North Dakota's filing and Kentucky's delivery to the Secretary of
+  State for an override or a line-item veto, New Hampshire's "Enacted in accordance with Article 44 ... Chapter 338"
+  entered the day after an override. (c) Oklahoma's laws over a veto (LegiScan) had no date at all. test/data_check.py
+  (`check_governor_days()`): FAIL when a law's day isn't a day one of its signing lines names (the lines of the versions
+  with a line that day: a record joining two laws, Virginia's HB 1595 and SB 882 of 2023, has two signings), when a
+  veto's isn't its veto line's, and for the bills read by hand (`LAW_DAYS`); LOOK when a law over a veto with no signing
+  line isn't dated on the last override vote. Its limit: a converter that rewrites the governor's line ("SIGNED") leaves
+  the check only the step's day, so a converter must read the line's own day where its words give one.
+- **A re-referral line read as no step (Tennessee's House, 2026-12-05).** The House's "Re-ref. Finance, Ways, and Means
+  Committee" / "Re-ref. to Calendar & Rules Committee" (about 50 lines in 2023-26) matched none of the referral patterns,
+  so HB 16 of 2025, re-referred to Finance, Ways and Means and placed behind the budget there, still showed "now in
+  Calendar and Rules" (states/tn/convert.py's fix is on the money-step branch, worktree-agent-a0c7732245791e0e3, until it
+  merges). data_check's `check_rereferrals()`, on every state (only the abbreviated "Re-ref."; other states' "re-referred" lines mean other things), fails on such a line to a committee (not a
+  subcommittee) that the record never names in that house, or a bill shown in another committee while that re-referral is
+  its latest referral: Tennessee 2023 HB 942, 1376, 1875, 520; 2025 HB 16, 62, 110, 562, 378 before the fix, none
+  after.
+- **A vote's yeas that weren't for the bill (2026-12-06).** A committee's roll call on a motion that held the bill reads
+  "Approved by the ... Committee · 15-0" unless the record of the vote says what it did: Virginia's "Continued to next
+  session in Education and Health (15-Y 0-N)" and "Passed by indefinitely" (506 bills), California's "Placed on suspense
+  file" (motion 147718, about 1,700 a session), Tennessee's "Def. to Summer Study", Montana's tabling, New Jersey's
+  "Not rep./Aca" (BillAction in the committee vote files), Oklahoma's "DO NOT PASS", North Dakota's and South Dakota's
+  "do not pass" and "without recommendation" reports, Utah's "Held"/"Tabled". Such a vote carries result "H" (the
+  motion carried; not an approval) and its words, vote[8] ("Continued to next year", "Placed on the suspense file",
+  "The {c} recommended it not pass"): tracker.html's `voteDid()`, "Continued to next year by the Senate Education and
+  Health Committee · 15–0". Its tally stays the record's: ND, SD and UT once turned such tallies round ("Voted down ·
+  0–5" for "do not pass 5 0 0"), which the record never says. A motion to recommend that failed while the bill went on
+  (Wisconsin's "Report concurrence ..., Ayes 2, Noes 3", then "Available for scheduling") says so: "The ... Committee
+  voted not to recommend it". data_check FAILs a committee vote that carried with no result on a day whose lines say the
+  committee held the bill and none says it approved it; wording_check.js's FAILED list has the same words.
+- **Voice votes recorded as 0-0 (Utah, 2026-12-06).** Utah's "House/ refuse to concur with Senate amendment 0-0-75" is a
+  voice vote (every member "absent"), shown as "House floor: 0–0". A voice vote's result is "VP"/"VF" (tracker.html's
+  `voteVoice()`: "by voice vote", never counted as a roll call anyone missed: build_data.py's profiles, `floorVote()`).
+  Virginia's committee votes with no one on the roll call ("Continued to 2025 in Rules", 211 in 2024) are voice votes
+  too ("VH": held, by voice vote). data_check FAILs votes of 0-0 not so marked.
+- **Committee report signatures counted as votes (Delaware, 2026-12-06).** "Reported Out of Committee (Judiciary) in
+  House with 9 On Its Merits" is nine members signing the report, not a 9-0 vote; "on its merits" is neither for nor
+  against. Reports are kind "R" (reportLine()), each group a count ("H#8 members (favorable)") where the record names no
+  one, with the state's explanation (`STATE.reportTip`). data_check FAILs a committee vote on a day with an "On Its
+  Merits" line, and counted signers that don't add up to the report.
+- **A result the record states, dropped (Wyoming, 2026-12-06).** "H Failed Introduction 41-21-0-0-0" (an introduction
+  needs two-thirds) read "House vote to introduce it: 41–21"; "S Concur:Failed 1-30"; and conference reports adopted as
+  "S Adopted SF0088JC001: 29-2-0-0-0" weren't read at all, so SF 88 seemed to go to the governor after the Senate refused
+  the House's changes. The same in other states, found by the check: Alaska's "Failed to pass the House, 22-18" (HJR 7 of
+  2024, two-thirds), Delaware's "Defeated By House. Votes: 22 YES 18 NO" (three-fifths bills, 10 in 2023-26), Idaho's
+  joint resolutions "46-23 (it needed two-thirds)" and failed veto overrides (S 1023 of 2025 read "Senate overrode the
+  veto · 20–14"), Nebraska's cloture ("Cloture failed ..., 31-18 (33 votes needed)") and final readings with the
+  emergency clause, Nevada's two-thirds bills, Wyoming's veto overrides, Congress's override votes (H.J.Res. 27 of the
+  118th, 227-196), North Dakota's sustained vetoes ("the override failed, 58-34"), Montana's, Tennessee's and Alabama's
+  "Failed ..." lines. states/vote_result.py's `mark()` gives such a vote "F" from the record's own line (Nebraska, Nevada,
+  Wyoming, Congress, North Dakota, Montana, Alabama and the LegiScan states call it; Alaska, Delaware and Idaho read it
+  from their own history). data_check FAILs a vote shown as
+  carried whose day has a line with its tally that says it failed (the same test, `says_failed()`).
+- **Two former members with one surname became one (Georgia 2023, 2026-12-06).** A roll call's member with no seat in the
+  session's contacts is "H?Jones"; on the GitHub runner 2023 had no contacts file (fetch.py made only the current
+  session's), so "JONES, 47TH" and "JONES, 60TH" were one name and a vote naming both lost one: 126 votes of 2023 named
+  one or two noes fewer than their tally. fetch.py now writes each earlier session's contacts once, and a surname two
+  members share keeps the district ("H?Jones (47th)"). Vacant seats, which Georgia's roll calls count as "NotVoting"
+  ("VACANT, 68TH"), are code "vacant": "(13 not voting, 3 seats empty)". data_check FAILs a vote naming one "?" name twice.
+- **A final roll call on a line read for its words only (Missouri, 2026-12-06).** HB 1696 of 2026: "House Adopts (H)" with
+  no tally, then "Truly Agreed To and Finally Passed" with the House's 139-3 roll call: the converter took the tally only
+  when no passage or concurrence was that day, so the House's final vote was nowhere. convert.py's `source_checks()`
+  FAILs a House roll call in the export on a bill's own question with no floor vote that day in the record.
+- **A joined record's votes of its other bill (2026-12-06).** A record joining two bills (identical House and Senate bills,
+  states/twins.py; New Jersey's identical bills; Congress's companions) shows both bills' votes in one History: Virginia's
+  HB 11 of 2026 showed "Continued to next year by the Senate Education and Health Committee · 15–0", SB 534's vote, as its
+  own. A vote of the bill that isn't the lead carries its number (vote[9], twins.py's `of_bill()`) and History says so:
+  "SB 534: Continued to next year by ...", "SB 52 passed the Senate · 21–19". Congress's floor votes said it in their
+  motion ("on passage of S 123") and its committee votes not at all. data_check FAILs a vote on a day only the other
+  bill's history has a line for that doesn't name that bill.
+- **Committee actions by voice vote left out of History (Virginia, 2026-12-06).** A vote was read only from a line with a
+  roll call's id, so "H Continued to next session in Health and Human Services (Voice Vote)" (HB 11 of 2026; 400 to 800
+  lines a session) was in no vote and so not in History. Such a line is a voice vote of that committee ("VH" held it,
+  "VP" reported it): "Continued to next year by the House Health and Human Services Committee · by voice vote".
+  Congress's full-committee markups by voice ("Ordered to be Reported (Amended) by Voice Vote.", about 230 a Congress)
+  were left out the same way and are voice votes now. A scan of every other state's live History found no such lines
+  left out (subcommittees' "Forwarded ... by Voice Vote" stay history lines).
+- **Sponsors listed from both houses, their party keyed by their own (South Dakota, 2026-12-06).** A version's sponsor
+  list can name members of the other house (South Dakota's prime sponsors in both houses, Colorado's and California's
+  joint authors), while each converter's parties() keys a member by their own house. The sponsors' party badge and the
+  [D, R] counts looked each name up under the version's house only, so 39% of South Dakota's bills had no badge.
+  build_data.py's `party_in()` now falls back to the one other house that has the name. data_check LOOKs when more than
+  10% of a recent session's bills by members (not committees, the governor's requests, or members who are neither D nor
+  R in the contacts files) have no D or R prime sponsor that way, and FAILs above 25%.

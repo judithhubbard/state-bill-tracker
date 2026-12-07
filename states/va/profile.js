@@ -103,12 +103,16 @@ const STATE = {
   passedBothGroup: ["Before the reconvened session", () => `The Legislature meets on ${monthDay(STATE.reconvenes(DATA.session))} to vote on the governor's amendments and vetoes.`],
   passedBothNext(b) {
     if (!STATE.amended(b)) return {
-      what: "it goes to the governor, who has 7 days to act during the session, or 30 days after it adjourns, to sign it, veto it or send it back with amendments.",
+      what: "it goes to the governor, who has 7 days to sign it, veto it or send it back with amendments.",
+      term: "7 days",
+      tip: "During the session; 30 days after the General Assembly adjourns.",
       gov: ["sign it", "veto it"],
       reps: ["urge the governor to sign it", "urge the governor to veto it"],
     };
     return {
-      what: `both houses vote on the governor's amendments at the reconvened session on ${fmtDate(STATE.reconvenes(DATA.session))}. If they accept them, the bill becomes law with the changes; if not, it goes back to the governor.`,
+      what: `both houses vote on the governor's amendments at the reconvened session on ${fmtDate(STATE.reconvenes(DATA.session))}.`,
+      term: "the governor's amendments",
+      tip: "If they accept them, the bill becomes law with the changes; if not, it goes back to the governor.",
       leaders: ["S", "H"],
       leaderAsk: ["bring up the governor's amendments", "keep the governor's amendments from passing"],
       reps: ["vote to accept the governor's amendments", "vote against the governor's amendments"],

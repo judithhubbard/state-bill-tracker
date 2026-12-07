@@ -15,7 +15,8 @@ function readWatch(st) {
   try { const o = JSON.parse(localStorage.getItem(WKEY(st)) || "{}"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch (e) { return {}; }
 }
 function writeWatch(st, o) { try { localStorage.setItem(WKEY(st), JSON.stringify(o)); } catch (e) {} }
-const entryOf = (v) => (typeof v === "string" ? { seen: v, stance: "support" } : v || {});
+// (An entry that is just the day seen, from before sides were kept: no side, as any star; 2026-12-06, it read as support.)
+const entryOf = (v) => (typeof v === "string" ? { seen: v, stance: null } : v || {});
 // The pages read the status file in pieces (build_data.py's write_status_shards()): /status.json names each state's
 // sessions' pieces ({st: {session: {p: page, l: live, h: an 8-character hash per piece, f: the session's facts}}}), and a
 // bill is in piece BillFacts.hash(number) of data/v/<session>.<hash>.t<k>.json ({bills, alias}); an alias's record may be
@@ -49,9 +50,10 @@ async function statusOf(st, session, num) {
 // contents are now in, whose own row places it on /your-bills/ (onelist.js).
 function rowOf(r) {
   // (action: the latest news in the state page's own words, billfacts.js's latestNews(), run by the build.)
-  const [full, title, stage, last, action, comm, kind, deliv, meets, flags, later, label, news, other, into] = r;
+  // (party: the sponsors' party, build_data.py's sponsor_class(), "D", "R", "B"; status files from before 2026-12-06 have none.)
+  const [full, title, stage, last, action, comm, kind, deliv, meets, flags, later, label, news, other, into, party] = r;
   return { full, title, stage, last, action, comm, kind, deliv, meets: meets || [], flags: flags || "", later: Array.isArray(later) ? later : null,
-    label: label || "", news: news === "-" ? "" : news || last || "", other: other || "", into: into || "" };
+    label: label || "", news: news === "-" ? "" : news || last || "", other: other || "", into: into || "", party: party || "" };
 }
 const fmtDay = (d) => (d ? new Date(`${d}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "");
 // Finding a bill by number or words, in search/<st>.json (search_site.py): the front page's "Find a bill" and the list

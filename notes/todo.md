@@ -105,6 +105,13 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   worktree-agent-a46771ca073aca745 (deleting was refused to the agents).
 
 ### Can be done now (ranked by value: people affected, then how soon sessions need it)
+0. **Bill filed again (idea, the owner said yes to listing it 2026-12-06):** when a watched or listed bill dies with its
+   session, find its refiled version in the next (same title or sponsor, new number), show "Filed again as HR 123" with
+   a one-click swap on watchlists and shared lists. Matches need checking (titles change; Congress's and states' alike).
+0b. **Congress: joined records carry another bill's title (found 2026-12-06):** e.g. HR7250 (Energy and Water 2027)
+   holds Fort Peck's actions and law 119-113; HR8800's titles read "Army Quantum Readiness Act"; HR7008's include a
+   rule's. Find where records are joined (states/twins.py or the Congress converter) and add a data_check for titles
+   that don't belong.
 0a. **File count near Cloudflare's 20,000 (2026-12-04):** publish 47341430836 built 20,565 files and stopped
    (build_site.sh's 19,500 stop): the issue pages' per-state older-bill files (LIGHT_SPLIT 300 KB) added ~1,200; raised to
    2.5 MB. Headroom stays thin (18,933 before today): done 2026-12-05 (branch
@@ -114,59 +121,36 @@ Each item says what's left, who it waits on, and when to look again. Detail live
    checks: hearing videos not in the expected form (one state, 2023-26: SB330, SB21, SB151 … "JBC" committee names),
    25 bills with dates in the future (2025: HB6493…), 51 video records on resolution numbers (HCR3001…): find the states
    and fix.
-0. **In progress or waiting on the owner (2026-12-05 evening).**
-   - Watchlist / Your bills (branch worktree-agent-af7a9be7f7ef04c8c; owner approved going live once "starring never
-     picks a side" is in): list icon beside the star on every row; no Support/Oppose buttons on rows (bar + word kept,
-     the owner: the stripe alone was confusing); "N with news" expandable; colour key; no stars on own lists, Edit →
-     Remove · Undo; "Group by: Deadline · State · Your side"; one "new" per bill across lists (abt:billseen).
-   - "Passed both houses in different versions" (branch worktree-agent-a2b51bff14fee9cea, Congress first): how
-     different (small / substantial / rewrote it), "What the Senate changed" (added/dropped parts; H.R. 2317 of the
-     119th is the test), asks that fit, and the road picture showing which house acts next. Then states (texts in
-     NY/CA/TX/WA/NJ; "substitute"/"strike everything" labels elsewhere).
-   - Done 2026-12-04/05 (live or publishing): issue pages (This session / Laws passed / All years, one control bar,
-     mini-map at top right with hover counts, short topic names, bills open in place, older bills' short panel, plain
-     first lines, "One part of a larger bill"), Earthquakes/Volcanoes/Landslides/CCS/oil and gas/8 tax issues/Income
-     tax rates, Natural hazards group, the /issues/ index tiles, all-caps titles, followed issues listed on Your bills,
-     long summaries as parts with the issue's part first, list link previews (/list/<slug>), bill pages' cache tied to
-     the page script, frames' GoatCounter events relayed, sponsor/co-sponsor wording, nearest district office, call
-     script, out-of-session bills (no committee asks; sponsors reintroduce, own legislators co-sponsor), Congress
-     "ordered reported" stage fix, Your bills sidebar with drag order, "Have a list's key?" in the sidebar, pasting a
-     key brings the list (no Starred choice), Share on followed lists, Copy link on list cards, front page Follow line,
-     Shelley Mayer as NY Senate leader from 2027-01-06.
-   - Done and published 2026-12-05 night: "different versions" (Congress texts compared; states from texts/labels;
-     road shows which house acts; "What the Senate changed"), Arizona web service steps 1–3 (agendas, members,
-     chairs; secrets set), issue year pages → one page (1,106 files freed), small bugs (not-found rows, A9349B
-     self-naming, History twins, Congress procedural lines, CRA resolutions S.J.Res. 204), publish-check FAILs (AR
-     hearing videos, MI future dates, ND videos on resolutions, ME Senate email list), bill-page search titles +
-     Legislation JSON-LD + canonical, new issues' recall estimates, wider AI issue + "Related" line.
-   - In progress (2026-12-06): bill-view drift fixes + Issues/Topics line on every bill (branch a514b31b, tidying the
-     doubled odds and the phone road clipping; then publish); "first steps for visitors" mocks (owner picks);
-     Arizona documents index from the service (plan step 4; step 5 bills/votes later, compared bill for bill).
-   - Congress "different versions": 10 differ bills had no level locally (texts download only on GitHub) — confirm
-     after the next us download that data_check us has no "no level" FAILs.
-   - Bug seen 2026-12-06: NY A563A's History reads "9 steps, last Dec 16, 2026" — a future date (the governor's
-     deadline counted as a step?). Find and fix; add a check (no history step after today).
-   - Maine contacts: 5 senators' home/cell numbers removed by the Legislature; accept with contacts_accept=me or
-     wait for the 7-day auto-accept (from 2026-12-03). District 29 empty in the new email list.
-   - Arizona: the service shows Rep. Stephanie Stahl Hamilton's seat (House 21) vacant since 2026-11-28; confirm and
-     add to VACANT if so.
-   - Engagement: tools/engagement.py (python3 tools/engagement.py OUT.html). First reading 2026-12-05: Facebook 52,
-     Bluesky 21, LinkedIn 18 visits a week; 27 bills opened, no drafts/stars/follows yet → "First steps for visitors"
-     matters. Add a countUse when a side is picked (not counted today).
-   - Left from the issue-page walk-through: older companion bills (WA SB 5088 / HB 1182 of 2019) as one row (light
-     records lack companions: a WA light redo reading the API's Companions); a long procedural latest-action line
-     (Congress HR 1849 "ASSUMING FIRST SPONSORSHIP…"): show the last meaningful action; the "why it's here" line on Your
-     bills' issue lists; test/issues/light_recall.py --write for the new issues; chapter/act numbers on laws in issue
-     rows (cheap, the data has them).
-   - Small bugs seen 2026-12-05: a list row for a bill not in the session's data ("Not in 2025–26's data · Open")
-     needs a plain message and no dead link; A9349B's row says "Replaced by the other house's version, A9349B" (names
-     itself); the site's AI issue misses AI-adjacent bills whose summaries don't say "AI" (surveillance pricing A9349,
-     stealth crawlers S9934 — consider words like "algorithm", "automated", "crawler", "surveillance pricing"); a
-     bill's folded History counts only one twin's steps (S10685: "1 step").
-   - About 2026-12-10: Google Search Console — Sitemaps "Last read" still blank? (sitemap valid, live test OK); the
-     Pages report's indexed count. If still blank, check Cloudflare's bot settings for Google's sitemap fetcher.
-   - Traffic: the owner posts on Bluesky/LinkedIn (NY AI list /list/muaby8j34g, issues/ai); GoatCounter now counts
-     drafts opened inside frames (from 2026-12-05) — read act/write, act/copied, act/sent after a week.
+0. **In progress or waiting on the owner (updated 2026-12-06).**
+   - **Waiting on the owner:** (a) money step for AZ, TN, MD, MN, CO (branch worktree-agent-a0c7732245791e0e3): the
+     owner found the wording robotic (2026-12-05) and approved a plainer pattern (what's going on; "Since 2023, about 3
+     in 10 bills like it became law"; how the state's budget works in a sentence; plain asks "fund it"); being rewritten
+     for every money-step state, screenshots to the owner before merging; Maryland bills whose money starts later: say
+     nothing until that year (my suggestion, not yet confirmed); AZ asks to the real Appropriations chairs; MN "The
+     House passed most of its budget bills by May 4". (b) Dec 8 follow-up emails to legislatures (drafts:
+     scratchpad followups-dec8.md: UT, AL, WV, TN, OK, ME, RI, VA optional; IL, GA, SC about Dec 15): log the ones sent.
+   - **In progress:** a site-wide review of robotic generated wording (read only; worst examples to the owner first);
+     paired bills count as "passed both houses" only when one bill passed both (the owner, 2026-12-05), in every state
+     and year, with a line on stalled pairs ("Each house passed its own copy; neither passed the other house"):
+     screenshot first; then Washington's older companions (2015-20, branch worktree-agent-a52c05b70a4831bc6) merge.
+     Tennessee's "Re-ref." data_check check (branch tn-reref-check) merges with the money step.
+   - **Arizona web service, bills and votes (merged 2026-12-05, owner's yes):** states/az/fetch_service.py copies the
+     service 15 minutes a run beside apps.azleg.gov (about 60 runs). When data/az/legservice/<year>/complete exists,
+     compare again and ask the owner before switching (AZ_BILLS=service). Conference committees aren't in the service:
+     ask the webmaster, or keep apps.azleg.gov for those few bills.
+   - Done and published 2026-12-05/06: chapter numbers on issue-page laws; first-steps prompts (star nudge, "She could
+     decide any day. Deadline: about Dec 16.", "Follow this list"); side picks counted; History shows no future dates
+     (the governor's estimated deadline moved to Next, with a check); cards show "Your legislators" by the panel's rule
+     (test/card_parity.js); bill-view drift fixes + Issues/Topics line; Arizona documents index, agendas, members,
+     chairs; Stahl Hamilton's vacancy; watchlist redesign; Your bills sidebar; "different versions"; issue year pages
+     folded; publish-check FAILs.
+   - Follow-ups: Congress differ levels after the next us download (data_check us no "no level" FAILs); Maine contacts
+     (contacts_accept=me or the auto-accept ~Dec 10); Search Console ~Dec 10 (Sitemaps "Last read"); engagement page
+     ~Dec 19 (did the first-steps prompts turn visits into stars, follows, drafts?); states/ny/profile.js govPronoun
+     "She" changes with the governor; Congress HR 1849's procedural latest-action line; the "why it's here" line on Your
+     bills' issue lists.
+   - Bill-view review step 3 (one shared renderer for every view): not approved yet; the parity test is built.
+
 1. **Congress: the Senate Democrats' leader.** Done 2026-12-02 (Schumer from 2027-01-03, LEADERS_NEXT).
 2. **Legislators now sitting:** checked live 2026-12-03 morning: ND (80-14 / 41-6), DE, IN, SC, FL, NV, PA, ID, HI, ME,
    TN (69-30 / 27-6), OK House all right. Alabama wasn't (its job stopped at fetch.py's refusal under bash -e: fixed
@@ -315,8 +299,11 @@ Each item says what's left, who it waits on, and when to look again. Detail live
 19. **From the coverage chart's gaps (remeasured 2026-12-03, claude.ai/artifact/2zaBRMjgXLDch13k6ghsWR), not yet
     planned elsewhere:** (a) **Money step in more states** (WI and OH built 2026-12-03; Pennsylvania, Illinois and Georgia
     built 2026-12-03; North Carolina, Michigan, New Jersey and Massachusetts built 2026-12-03, each NOTES.md "The money
-    step"): next by population and how much a budget decides bills' fates: Arizona, Tennessee, Maryland, Minnesota,
-    Colorado; measure each state's money-committee routing first. Left for later: Michigan's fiscal agency analyses
+    step"); Arizona, Tennessee, Maryland, Minnesota and Colorado built 2026-12-05 (profile `moneyLine`). Left from them:
+    Arizona's "also referred to Appropriations" line needs convert.py to keep pending assignments (GitHub's cache only) and
+    the Senate money committee's name each January; Minnesota's `fundCal.newGov` (2031) and Maryland's new-governor rule
+    (2031) by hand; Maryland's 2027 budget days from the roll calls in March; Tennessee's and Arizona's chairs aren't in
+    the contacts (asks go to the leaders); a data_check check for Tennessee's "Re-ref." trap (docs/data-traps.md). Left for later: Michigan's fiscal agency analyses
     ("FISCAL IMPACT", MCL 4.1502/4.1602) would say which bills cost money (only "What it does" is kept); North Carolina's
     governor's release days (`fundCal.released`) and New Jersey's later budget message for a new governor
     (`fundCal.later`, next 2030) and Michigan's `fundCal.newGovernor` (2031 if one is elected in 2030) are by hand;
@@ -402,6 +389,10 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   `python3 tools/goatcounter.py --days 30` prints the counts.
 
 ### Waiting on a date
+- **About 2027-01-10: the owner's list's federal bills filed again** (the owner, 2026-12-06): the 119th Congress ends
+  2027-01-03 and its bills die. Look up which bills on her list (earth-and-environment-bills-i-m-watching) were filed
+  again in the 120th (HR1849, HR2211, HR4482, HR4791, HR6184, HR2881, S1958, and S320/S4822 if the House doesn't act) and
+  swap in the new numbers with her OK. By hand: the site doesn't link a bill to its refiled version.
 - **About 2026-12-05: Google Search Console** (the owner set it up; traffic strategy 2026-12-03): the sitemap
   (https://statebilltracker.org/sitemap.xml, 175 child sitemaps) showed "Couldn't fetch" since Nov 28; resubmitted
   2026-12-03 and Google's live test says "URL is available to Google". Ask the owner whether Sitemaps now shows
@@ -540,11 +531,10 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   (March-June; peaks near 2,000), of the shared 9,000; other states' minor changes then wait more often for Sunday's
   datasets. To switch off when access returns: `SOURCE = "alison"`, then a full run of 2027 from the API.
 - **South Carolina's roll calls:** robots.txt now bars /votehistory (found 2026-12-01; fetch.py's VOTES_PAUSED, every vote
-  already saved kept). The owner asked the LSA 2026-12-01 through its website form; follow up about **Dec 15**, settle
-  before January. **Workaround if no or no answer:** the House and Senate Journals (not barred) print each roll call
-  with names ("Those who voted in the affirmative are: ..."); read votes from them as Montana's and Michigan's are (check
-  first that every roll call lists every name). "Don't drop this: from January, South Carolina's votes would otherwise
-  show totals only."
+  already saved kept). The owner asked the LSA 2026-12-01 through its website form; follow up about **Dec 15**. Since
+  2026-12-06 (the owner's decision) the House and Senate Journals give the roll calls (states/sc/journals.py; 99.7% of
+  the saved roll calls found, states/sc/NOTES.md). Left for the LSA's answer: excused vs not voting, which the journals
+  don't say. In January: read data_check's SC journal lines after the first session days (new layouts?).
 - **West Virginia:** www.wvlegislature.gov answers the owner's computer but refuses GitHub's runners (since about
   2026-11-23; the last copies are kept). The owner emailed webmaster@wvlegislature.gov (cc the Director of Reference &
   Information) 2026-11-30; follow up around **2026-12-08**; if still down in mid-December, the owner emails the Office of
@@ -553,6 +543,10 @@ Each item says what's left, who it waits on, and when to look again. Detail live
 - **Arizona's web service** (www.azleg.gov/xml/legservice.asmx: agendas, documents, BillsUpdated; a username and
   password in each request's SOAP header): the owner asked for credentials 2026-12-01. When they come, save them as a key
   file and GitHub secret and move agendas, summaries, texts and floor calendars to the service (states/az/NOTES.md).
+  Step 5 (bills and votes) built 2026-12-05 beside apps.azleg.gov's copy (states/az/fetch_service.py, 15 minutes a
+  run): once data/az/legservice/<year>/complete exists for 2025 and 2026 (about 60 runs), copy the data, rerun the
+  comparison (NOTES.md, "Bills and votes from the service") and ask the owner about switching; conference committees
+  aren't in the service (ask the webmaster, or keep apps.azleg.gov for those few bills).
 - **Veto letters** (notes/veto-reasons-survey.md, sent 2026-12-02): Florida's House bills (the House Clerk), Rhode
   Island (the Governor's Office, to post them on governor.ri.gov), Tennessee (the follow-up to OLIS), Virginia's 45 May
   vetoes of 2025-26 (the LIS API key, also for floor calendars; automatic acknowledgment only).

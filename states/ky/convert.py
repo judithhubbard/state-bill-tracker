@@ -703,7 +703,13 @@ def record(session, b, parties):
             dates(lambda s: s[2] == "PASSED HOUSE", "all"),
             "",
             dates(lambda s: s[3] == "sent") if stage >= 4 else "",
-            dates(lambda s: s[3] in ("signed", "nosign", "overridelaw", "sos")) if stage == 5 else "",
+            # The governor's action, else the last override vote, else the delivery to the Secretary of State (2026-12-06:
+            # HB 4 of 2025 showed Mar 28, the Secretary of State's, for its Mar 27 overrides).
+            # (A law with items vetoed: the governor's line-item veto, HB 566 of 2025, Mar 25.)
+            (dates(lambda s: s[3] in ("signed", "nosign")) or dates(lambda s: s[3] == "itemveto")
+             or (dates(lambda s: s[3] in ("override", "overridevote") and bool(re.search(r"overridden|voted to override", s[2], re.I))
+                       and not re.search(r"partially|in-part|sustained", s[2], re.I)) if overridden else "")
+             or dates(lambda s: s[3] in ("overridelaw", "sos"))) if stage == 5 else "",
             dates(lambda s: s[3] == "vetoed"),
         ],
         "votes": fvotes, "firstComms": [(origin, first_ref, first_comm_fate)] if first_ref else [],

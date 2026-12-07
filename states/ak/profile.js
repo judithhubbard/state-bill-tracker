@@ -13,7 +13,7 @@ const STATE = {
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "relay",
-  unsigned: [{ law: "Not signed in 15 days: becomes law", tip: "Sundays excepted; 20 days when the Legislature has adjourned." }],
+  unsigned: [{ law: "Not signed in 15 days: becomes law", tip: "Not counting Sundays; 20 days when the Legislature has adjourned." }],
   override: { t: "Two-thirds can override", tip: "Two-thirds of the Legislature's members, meeting together (40 of 60); three-fourths for a spending bill." },
   titles: { S: "Sen.", H: "Rep." },
   memberWords: { S: "state senator", H: "state representative" },
@@ -52,7 +52,7 @@ const STATE = {
   },
   adjourns: (year) => STATE.dated[year] || STATE.plusDays(STATE.opens(year), 120),
   sessionEnds: (session) => STATE.adjourns(session + 1),
-  // The governor has 15 days (Sundays excepted) after delivery while the Legislature is in session, and 20 days (Sundays
+  // The governor has 15 days (not counting Sundays) after delivery while the Legislature is in session, and 20 days (Sundays
   // excepted) when it isn't, between sessions too, January before the session opens included (Art. II, sec. 17). Bills
   // are often delivered weeks or months after they pass.
   govDeadline(iso) {
@@ -63,19 +63,21 @@ const STATE = {
     while (n > 0) { t.setDate(t.getDate() + 1); if (t.getDay() !== 0) n--; }
     return ymd(t);
   },
-  dueLabel: () => "Governor's decision due (15 days during a session, 20 after it, Sundays excepted)",
+  dueLabel: () => "Governor's decision due (15 days during a session, 20 after it, not counting Sundays)",
 
   // No set day for sending a passed bill to the governor: the Legislature transmits them through the summer and fall
   // (as New York's do), so the year's end stands in.
   passedBothBy: (session) => `${session + 1}-12-31`,
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
   // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the Legislature
-  // transmits bills when it chooses; the governor then has 15 days, or 20 if it has adjourned, Sundays excepted (Const.
+  // transmits bills when it chooses; the governor then has 15 days, or 20 if it has adjourned, not counting Sundays (Const.
   // Art. II, sec. 17).
   waitingLine: (live) => live ? "Once sent, the governor has 15 days (20 after adjournment), not counting Sundays" : "",
   passedBothGroup: ["Waiting to go to the governor", () => "Bills that pass both houses are sent to the governor when the Legislature transmits them, often weeks or months later. The governor's time starts then."],
   passedBothNext: () => ({
-    what: "it goes to the governor when the Legislature transmits it (often weeks later). The governor then has 15 days, or 20 if the Legislature has adjourned (Sundays excepted), to sign it or veto it, and can veto or reduce items in an appropriation bill. A bill the governor doesn't act on becomes law.",
+    what: "it goes to the governor when the Legislature sends it (often weeks later); the governor then has 15 days to sign or veto it.",
+    term: "15 days",
+    tip: "20 days if the Legislature has adjourned, not counting Sundays. The governor can veto or reduce items in a spending bill. A bill the governor doesn't act on becomes law.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
@@ -119,7 +121,7 @@ const STATE = {
         [a2, "down", LEG, MD(a2), "The session adjourns. Bills that didn't pass both houses die, unless a special session takes them up."],
         [`${Y}-07-01`, "down", LEG, "July 1", "The state's budget year starts."],
       ],
-      note: "Bills reach the governor when the Legislature sends them, often in the summer; the governor then has 15 days to act, or 20 after the Legislature adjourns (Sundays excepted).",
+      note: "Bills reach the governor when the Legislature sends them, often in the summer; the governor then has 15 days to act, or 20 after the Legislature adjourns (not counting Sundays).",
     };
   },
   waitingHead: "On the way to the governor",
@@ -149,7 +151,7 @@ const STATE = {
     "The Rules Committee put it on the calendar: second reading (amendments), then third reading (the vote).",
     "Passed the House or the Senate, but not both. Both houses have to pass the same text.",
     "Passed both houses. It goes to the governor when the Legislature transmits it, often weeks later.",
-    "Delivered to the governor, who has 15 days during a session, or 20 after it (Sundays excepted).",
+    "Delivered to the governor, who has 15 days during a session, or 20 after it (not counting Sundays).",
     "Signed into law, or became law without the governor's signature or over a veto: a chapter of the session laws.",
     "Vetoed by the governor. Overriding takes two-thirds of the 60 legislators meeting together (three-fourths for an appropriation bill).",
   ],

@@ -57,10 +57,10 @@ const OneList = (() => {
     // (Not in the session's bills: renumbered, withdrawn or mistyped. When the number has the shape of the session's
     // numbers, the row links the legislature's own page for it: ext.)
     if (!r) return { ...x, found: false, gone: !s, group: "done", full: x.num, title: "", href: `/${b.st}/`, ext: s ? extUrl(R, s, x.num, b.session) : "" };
-    const { full, title, stage, last, action, comm, kind, deliv, meets, flags, later, label, news, other, into } = rowOf(r);
+    const { full, title, stage, last, action, comm, kind, deliv, meets, flags, later, label, news, other, into, party } = rowOf(r);
     const page = `/${b.st}/${s.page && s.page !== "./" ? s.page : ""}`, up = !!(ix?.f?.u ?? +b.session > THIS_YEAR);
     // (The status words and the day of the latest news, as the state's page has them: the build wrote them.)
-    Object.assign(x, { found: true, full, other, title: cut(title), stage, last, action, page, href: `${page}#${full}`, label, news });
+    Object.assign(x, { found: true, full, other, title: cut(title), stage, last, action, page, href: `${page}#${full}`, label, news, party });
     // (Its meetings still to come and its state's time zone, for the calendar file: yourbills.html's calLine().)
     Object.assign(x, { meets, tz: ix?.f?.z || "", current: !!ix?.f?.c });
     if (later) {
@@ -109,7 +109,7 @@ const OneList = (() => {
     return out;
   }
   // ---- Kept in this browser, to show the rows at once next time ----
-  const FIELDS = ["key", "st", "session", "num", "found", "gone", "full", "title", "stage", "label", "last", "action", "group", "date", "due", "out", "later", "sessionLabel", "old", "upcoming", "href", "ext", "page", "yearGroup", "news", "other", "lapsed", "via"];
+  const FIELDS = ["key", "st", "session", "num", "found", "gone", "full", "title", "stage", "label", "last", "action", "group", "date", "due", "out", "later", "sessionLabel", "old", "upcoming", "href", "ext", "page", "yearGroup", "news", "other", "lapsed", "via", "party"];
   function keep(list) {
     try {
       const o = JSON.parse(localStorage.getItem(CACHE) || "{}");
@@ -168,51 +168,46 @@ const OneList = (() => {
         issue: opt.issue && x.at ? { ...opt.issue, at: x.at } : null }); } });
     box._rows = byId;
     Opener.reopen(open);
-    multi(box, list, opt);
+    writeLines(box, list);
   }
-  // Above a group, where several of its bills of one state need the same person (as on the state's Watchlist tab): "4 of
-  // these need the governor's office. Copy one message about all 4". Whom to ask and the email come from the state's page
-  // (Opener.multi(): a frame of the session's page), asked once per state's session with two or more bills in a group.
-  const TEXTS = new Map();
-  let M = 0;
-  async function multi(box, list, opt) {
-    if (opt.byState) return;
-    const ask = ["soon", "session", "year", "later"];
+  // At the top of the list, one quiet line per state (and Congress) where the reader has set their legislators and took a
+  // side on some of its bills: "Write to your senators and representative about the 3 Congress bills you support or oppose
+  // ›", opening one drafted message to them (watchrows.js's writeHtml(); the state's page drafts it in a frame:
+  // embed.js's Opener.write(), tracker.html's writeMine()). 2026-12-06, the owner: in place of "2 of these need Sen.
+  // Thune. Copy one message about all 2" above each group (leaders and chairs stay in each bill's card). Asked of each
+  // state's current session with bills on the list; nothing shows where the reader hasn't set their legislators.
+  function writeLines(box, list) {
     const by = new Map();
+    // (Asked only where it can answer: the reader set their legislators in that state (abt:<st>:reps, or its county) and
+    // took a side on the bill (its star's, abt:<st>:watch, or its card's, abt:<st>:stance), so no state's page loads for
+    // nothing.)
+    const readJ = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null") || {}; } catch (e) { return {}; } };
+    const hasReps = (st) => { try { return !!localStorage.getItem(`abt:${st}:reps`) || !!localStorage.getItem(`abt:${st}:county`); } catch (e) { return false; } };
+    const sided = (x) => { const k = `${x.session}:${baseNum(x.full || x.num)}`, w = readJ(`abt:${x.st}:watch`)[k]; return /^(support|oppose)$/.test((w && w.stance) || readJ(`abt:${x.st}:stance`)[k] || ""); };
     for (const x of list) {
-      if (!x.found || !x.page || !ask.includes(x.group) || x.on === false) continue;
+      if (!x.found || !x.page || !x.current || x.on === false || !hasReps(x.st) || !sided(x)) continue;
       const k = `${x.st}|${x.session}`;
       (by.get(k) || by.set(k, []).get(k)).push(x);
     }
-    const draw = box._drawn = {};
-    for (const xs of by.values()) {
-      const groups = new Set(xs.map((x) => x.group));
-      if (groups.size === xs.length) continue;   // (no group with two of its bills)
-      const code = `${xs[0].session}.list.${xs.map((x) => (x.stance === "oppose" ? "-" : "") + baseNum(x.full || x.num)).join(".")}`;
-      Opener.multi(xs[0], code, !!opt.mine).then((lines) => {
+    const draw = (box._drawn = {});
+    const order = [...by.keys()].sort((a, b) => (a.startsWith("us|") ? -1 : b.startsWith("us|") ? 1 : stName(a.slice(0, 2)).localeCompare(stName(b.slice(0, 2)))));
+    const got = new Map();
+    for (const k of order) {
+      const xs = by.get(k);
+      Opener.write(xs[0], xs.map((x) => baseNum(x.full || x.num))).then((w) => {
         if (box._drawn !== draw) return;   // (drawn again since)
-        for (const l of lines) {
-          const sec = box.querySelector(`section.wr-grp[data-g="${l.g}"]`), ol = sec?.querySelector("ol.wr-list");
-          if (!ol) continue;
-          // (In a group with several states, which state's.)
-          const many = new Set(list.filter((x) => x.group === l.g).map((x) => x.st)).size > 1;
-          const id = `mc${M++}`;
-          TEXTS.set(id, l.text);
-          ol.insertAdjacentHTML("beforebegin", `<p class="wr-multi">${many ? `${esc(xs[0].st === "us" ? "In Congress" : `In ${stName(xs[0].st)}`)}, ${esc(String(l.n))}` : esc(String(l.n))} of these need ${esc(l.who)}. `
-            + `<button type="button" class="btn small" data-multicopy="${id}">${esc(l.label)}</button></p>`);
-        }
+        got.set(k, w);
+        let el = box.querySelector(":scope > .wr-writes");
+        if (!el) { box.insertAdjacentHTML("afterbegin", '<div class="wr-writes"></div>'); el = box.querySelector(":scope > .wr-writes"); }
+        // (In the same order whichever frame answers first; an open draft stays open.)
+        const open = new Set([...el.querySelectorAll(".wr-write")].filter((d) => !d.querySelector(".wr-wbox").hidden).map((d) => d.dataset.k));
+        el.innerHTML = order.filter((o) => got.get(o)).map((o) => WatchRows.writeHtml(got.get(o)).replace('<div class="wr-write">', `<div class="wr-write" data-k="${esc(o)}">`)).join("");
+        for (const o of open) { const d = el.querySelector(`.wr-write[data-k="${CSS.escape(o)}"]`); if (d) { d.querySelector(".wr-wbox").hidden = false; d.querySelector("[data-wwrite]").setAttribute("aria-expanded", "true"); } }
       });
     }
-    if (!box._multiWired) {
-      box._multiWired = true;
-      box.addEventListener("click", async (e) => {
-        const b = e.target.closest("button[data-multicopy]");
-        if (!b) return;
-        const text = TEXTS.get(b.dataset.multicopy) || "";
-        countUse("list/email-copied-several");
-        try { await navigator.clipboard.writeText(text); (()=>{const w=b.textContent;b.textContent="Copied";setTimeout(()=>{b.textContent=w;},2000);})(); }
-        catch (err) { const t = document.createElement("textarea"); t.className = "draft"; t.rows = 9; t.readOnly = true; t.value = text; b.replaceWith(t); }
-      });
+    if (!box._writeWired) {
+      box._writeWired = true;
+      box.addEventListener("click", (e) => { if (WatchRows.writeClick(e)) countUse("list/wrote to my legislators about several"); });
     }
   }
   // The bills in the order the list shows them.

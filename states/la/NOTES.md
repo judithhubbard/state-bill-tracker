@@ -137,3 +137,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   it had gone once the session ended. ballot_results.json's "scheduled" entry gives the day until the Act texts are read.
 
 **Hearing video (2026-12-03; notes/hearing-video-survey.md):** fetch.py keeps each history row's video links (a fifth cell): a committee's hearing ("APP 4/13 Video", on the referral row) and the day's floor session (only for a roll call on the bill, one-part videos). Bills read before 2026-12-03 have none until read again.
+
+**The law's date (2026-12-06).** "Sent to the Governor by the Secretary of the Senate on 6/5/2025." is printed in a later Journal (June 8, SB 82 of 2025): since 2026-12-06 the line takes the day it names (states/named_day.py): 87, 49 and 17 Senate bills of 2024-26.

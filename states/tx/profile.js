@@ -13,7 +13,7 @@ const STATE = {
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "relay",
-  unsigned: [{ law: "Not signed in 10 days: becomes law", tip: "Sundays excepted; 20 days after the session for bills that arrive in its last 10 days." }],
+  unsigned: [{ law: "Not signed in 10 days: becomes law", tip: "Not counting Sundays; 20 days after the session for bills that arrive in its last 10 days." }],
   override: { t: "Two-thirds can override", tip: "A veto after the session ends can't be overridden, so most vetoes are final." },
   titles: { S: "Sen.", H: "Rep." },
   memberWords: { S: "state senator", H: "state representative" },
@@ -90,7 +90,7 @@ const STATE = {
   passedBothBy: (session) => STATE.sessionEnds(session),
   passedBothNote: (live) => (live ? "Not yet sent to the governor" : "Never sent to the governor"),
   // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 10 days,
-  // Sundays excepted, or 20 days after the adjournment (Const. Art. IV, sec. 14); the regular session's 140 days are
+  // not counting Sundays, or 20 days after the adjournment (Const. Art. IV, sec. 14); the regular session's 140 days are
   // fixed (Art. III, sec. 24).
   waitingLine(live) {
     if (!live) return "";
@@ -100,7 +100,9 @@ const STATE = {
   },
   passedBothGroup: ["On the way to the governor", () => "These passed both houses and go to the governor once they're signed by the presiding officers."],
   passedBothNext: () => ({
-    what: "it goes to the governor, who has 10 days (not counting Sundays) to sign or veto it, or 20 days after the session ends for bills passed in its last days. A bill the governor doesn't act on becomes law.",
+    what: "it goes to the governor, who has 10 days to sign or veto it.",
+    term: "10 days",
+    tip: "Not counting Sundays; 20 days after the session ends for bills passed in its last days. A bill the governor doesn't act on becomes law.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
@@ -155,7 +157,7 @@ const STATE = {
         [due, "down", GOV, MD(due), "Last day for the governor to act."],
         [`${Y + 1}-11-09`, "up", LEG, "November", "Bills for the next session can be filed."],
       ],
-      note: "The governor has 10 days (Sundays excepted) to act during the session, and 20 days after it ends for bills passed in its last days.",
+      note: "The governor has 10 days (not counting Sundays) to act during the session, and 20 days after it ends for bills passed in its last days.",
     };
   },
   waitingHead: "On the way to the governor",
@@ -245,11 +247,11 @@ const STATE = {
     govWhen: "in the session's first weeks",
     govLabel: "The Legislative Budget Board's budget bills",
     prep: (y) => ({ note: `The ${y} budget bills are filed in the session's first weeks; the Legislative Budget Board writes them.`, rows: [
-      { who: "reps", k: "f:reps", ask: ["urge the budget writers to include money for it", "urge the budget writers to leave it out"], role: "Represent you." },
+      { who: "reps", k: "f:reps", ask: ["help get it into the budget", "help keep it out of the budget"], role: "Represent you." },
     ] }),
     houses: {
       note: "House Appropriations and Senate Finance each write their house's budget; each house passes one in March or April.",
-      reps: ["put money for it in your house's budget", "keep it out of your house's budget"],
+      reps: ["include it in your house's budget", "keep it out of your house's budget"],
     },
     final: "A conference committee of the two houses settles the final budget in the session's last week.",
   },

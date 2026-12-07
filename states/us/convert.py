@@ -44,6 +44,7 @@ from zoneinfo import ZoneInfo
 from states.us import committee_reports as CR
 from states.us import profile as P
 from states.undated import settle
+from states import twins as TW
 
 # The 117th Congress (2021-22) onward, to the current one (the 120th from January 3, 2027). The 117th is older than the
 # shared window's 2023 (states/window.py) but was kept from the start, as California's and Illinois's 2021 are: it gives
@@ -1139,6 +1140,10 @@ def record(congress, p, b):
         m = re.search(r"Ordered to be Reported.*?(?:Yeas and Nays|recorded vote)[:.]?\s*:?\s*(\d+)\s*-\s*(\d+)", t, re.I)
         if m and a["comm"]:
             comm_votes.append([h, "C", committee_name(a["comm"][0]), d, int(m.group(1)), int(m.group(2)), []])
+        # (A full committee's markup by voice, "Ordered to be Reported (Amended) by Voice Vote.", about 230 a Congress, was in
+        # no vote and so not in History: a voice vote, "VP". Subcommittees' "Forwarded ... by Voice Vote" stay lines.)
+        elif re.match(r"Ordered to be Reported\b.*\bby Voice Vote\b", t, re.I) and a["comm"]:
+            comm_votes.append([h, "C", committee_name(a["comm"][0]), d, 0, 0, [], "VP"])
         # A committee that voted to report the bill ("Ordered to be Reported", the markup's last step) is done with it,
         # though its written report may come months later or never (2026-12-04, the owner: H.R. 3168 of the 119th read
         # "In committee" on the issue pages while its status said "Committee voted to approve it"; 163 such bills in the
@@ -1578,6 +1583,10 @@ def load_session(session):
               f"({st['house report votes named']} named; {st['house report votes matching no tally']} matching no tally, "
               f"{st['house report votes not adding up']} whose marks don't add up, "
               f"{st['house report names not matched']} with a name not matched)")
+    # (A vote the record says failed with more yeas than nays, short of what the question needs: states/vote_result.py.)
+    from states import vote_result
+    for r in recs:
+        vote_result.mark(r)
     out =(recs, index, fetched, {"SENATE": [], "ASSEMBLY": []})
     _CACHE[session] = out
     return out
@@ -1644,10 +1653,9 @@ def pair_identical(recs, texts):
             lead["stalledPair"] = [RF.copy_facts(lead), RF.copy_facts(next(r for r in rest if any(TW.passes(r))))]
         for r in rest:
             p = r["nums"][0]
-            for v in r["votes"]:
-                if v[1] == "F":
-                    v[2] = f"{v[2]} of {p}"
-            lead["votes"] += r["votes"]
+            # (Each of its votes says whose it is: vote[9], states/twins.py's of_bill(); the floor's once said it in its
+            # motion, "on passage of S 123", and committee votes not at all.)
+            lead["votes"] += [TW.of_bill(v, p) for v in r["votes"]]
             lead["vers"] += r["vers"]
             lead["nums"].append(p)
             lead["comms"] = sorted(set(lead["comms"]) | set(r["comms"]))

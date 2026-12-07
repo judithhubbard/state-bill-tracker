@@ -135,7 +135,9 @@ def decode(line, house, comms):
         return "FAILED", None
     if re.match(r"(?:Speaker|President) signed", t, re.I):
         return "ENROLLED", None
-    if re.match(r"Governor signed|Chapter \d+|Filed with Secretary of State without Governor's signature", t, re.I):
+    # (Not "Chapter 65, (2026 Laws): Effective date ...", the chapter's own line days later: it was read as a second
+    # signing and its day shown as the law's, HB 4137 of 2026, 2026-12-06. The stage reads ChapterNumber.)
+    if re.match(r"Governor signed|Filed (?:with Secretary of State )?without Governor's signature", t, re.I):
         return "SIGNED", None
     if re.match(r"Governor vetoed|Vetoed by Governor", t, re.I):
         return "VETOED", None
@@ -474,7 +476,7 @@ def load_session(session):
                 dates(lambda h, t, a: t == "PASSED HOUSE", "all"),
                 "",
                 "",
-                dates(lambda h, t, a: t == "SIGNED"),
+                dates(lambda h, t, a: t == "SIGNED") or (dates(lambda h, t, a: bool(re.match(r"Chapter \d+", a))) if stage == 5 else ""),
                 dates(lambda h, t, a: t == "VETOED"),
             ],
             "votes": out_votes, "firstComms": first_comms, "vers": [ver],

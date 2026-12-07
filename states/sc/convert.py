@@ -23,6 +23,7 @@ general election; if they approve, the next General Assembly passes "AN ACT TO R
 the governor). The proposals are tagged "const" and stop at stage 3; the ratifying acts are laws (Act numbers).
 """
 import json, os, re
+from collections import Counter
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
@@ -220,6 +221,190 @@ def roll_code(session, h, name):
     return None
 
 
+# ---- roll calls from the Journals (states/sc/journals.py, 2026-12-06) ----------------------------------------------------
+# The Journals name members by surname, with initials where two share it ("G. M. Smith", "J. L. Johnson", "B. Newton"),
+# and name only those who voted (yea, nay, abstain): who else sat that day comes from when each member was named on a
+# roll call (`spans()`).
+
+def journal(session):
+    """The session's parsed journal pages: {"hj25/20250212": {"date", "house", "leave", "rc": [...]}}."""
+    return (load(session, "journal_votes", {}) or {}).get("days") or {}
+
+
+def _inits(words):
+    """Initials as a journal writes them: "J. L." / "J.L." / "JA" (JA Moore) -> ["J", "L"] / ["J", "A"]."""
+    out = []
+    for w in words:
+        w = w.replace(".", " ").split()
+        for x in w:
+            out += list(x.upper()) if len(x) <= 2 and x.isupper() else [x[0].upper()]
+    return out
+
+
+def jname(name):
+    """"G. M. Smith" -> (["G", "M"], "smith"); "Bright Matthews" -> ([], "brightmatthews"); "B. J. COX" too."""
+    if "," in name:  # the Senate's two Johnsons of 2023-24: "Johnson, Kevin", "Johnson, Michael"
+        last, given = name.split(",", 1)
+        return _inits(given.split()[:1]), norm(last), norm(last.split()[-1]) if last.split() else ""
+    words = text(name).split()
+    i = 0
+    while i < len(words) - 1 and re.fullmatch(r"(?:[A-Za-z]\.)+|[A-Z]", words[i]):
+        i += 1
+    return _inits(words[:i]), norm(" ".join(words[i:])), norm(words[-1]) if words else ""
+
+
+def journal_candidates(session, h, name):
+    """Members of the house the name can be: the surname theirs, the initials fitting their given names (or nickname)."""
+    inits, sur, last_word = jname(name)
+    key = ("jcands", session, h, name)
+    if key in _CACHE:
+        return _CACHE[key]
+    out = []
+    for (hh, code), m in members(session).items():
+        if hh != h:
+            continue
+        if norm(m["last"]) != sur and not (sur.endswith(norm(m["last"])) and norm(m["last"]) == last_word
+                                          and sur in norm(m["full"])):
+            continue
+        given = _inits(parts(m["full"])[0].split())
+        firsts = {given[0]} if given else set()
+        if m["nick"]:
+            firsts.add(m["nick"][0].upper())
+        if inits and (inits[0] not in firsts or any(i < len(given) and given[i] != x for i, x in enumerate(inits) if i)):
+            continue
+        out.append(code)
+    _CACHE[key] = out
+    return out
+
+
+def spans(session):
+    """(house, code) -> [first day, last day] the member is named on a roll call: the saved /votehistory roll calls
+    (every member, absent ones too) and the journals' names that fit one member only."""
+    key = ("spans", session)
+    if key in _CACHE:
+        return _CACHE[key]
+    out = {}
+
+    def add(h, c, when):
+        if c and when:
+            s = out.setdefault((h, c), [when, when])
+            s[0], s[1] = min(s[0], when), max(s[1], when)
+    d = os.path.join(folder(session), "rollcalls")
+    for f in os.listdir(d) if os.path.isdir(d) else []:
+        r = roll(session, f[:-5])
+        if not r or not r.get("head"):
+            continue
+        h = "S" if r["head"][0].startswith("Senate") else "H"
+        when = day(next((x for x in r["head"] if re.match(r"\d\d/\d\d/\d{4}", x)), ""))
+        for _, _, names in r.get("groups") or []:
+            for n in names:
+                add(h, roll_code(session, h, n), when)
+    for pg in journal(session).values():
+        for rc in pg["rc"]:
+            for names in rc["names"].values():
+                for n in names:
+                    c = journal_candidates(session, pg["house"], n)
+                    if len(c) == 1:
+                        add(pg["house"], c[0], pg["date"])
+    _CACHE[key] = out
+    return out
+
+
+def journal_code(session, h, name, when):
+    """A journal's name on a day -> the member's code, or None. Two members who fit ("Mitchell" once Cody and Dianne
+    Mitchell had both sat, though never on the same day: the journal adds initials while both sit) are told apart by
+    who was sitting that day."""
+    c = journal_candidates(session, h, name)
+    if len(c) > 1:
+        sp = spans(session)
+        c = [x for x in c if (h, x) in sp and sp[(h, x)][0] <= when <= sp[(h, x)][1]]
+    return c[0] if len(c) == 1 else None
+
+
+def sitting(session, h, when):
+    """The members of the house sitting on a day: named on a roll call on or before it and on or after it."""
+    return {c for (hh, c), (a, b) in spans(session).items() if hh == h and a <= when <= b}
+
+
+def journal_rc(session, key):
+    """("J", "hj25/20250212", n) -> (page, roll call)."""
+    pg = journal(session).get(key[1])
+    return (pg, pg["rc"][key[2]]) if pg and key[2] < len(pg["rc"]) else (None, None)
+
+
+def journal_votes(session, pg, rc):
+    """A journal roll call's members: {code: "Y"/"N"/"B"/"E"/"A"} and the names that fit no member."""
+    h, when = pg["house"], pg["date"]
+    how, loose = {}, []
+    for g in ("Y", "N", "B"):
+        for n in rc["names"].get(g) or []:
+            c = journal_code(session, h, n, when)
+            if c:
+                how[c] = g
+            else:
+                loose.append(n)
+    away = {journal_code(session, h, n, when) for n in pg.get("leave") or []}
+    held = abstentions(session).get((h, rc["bill"])) or set()
+    for c in sitting(session, h, when) - set(how):
+        how[c] = "E" if c in away and c not in held else "B"  # (as floor_votes() reads the PDFs: not voting is "B")
+    return how, loose
+
+
+def abstentions(session):
+    """(house, bill) -> members who wrote the Speaker that they won't vote on it (a conflict of interest, S.C. Code
+    8-13-700: "ABSTENTION FROM VOTING", printed in the House Journal, signed with the member's district). The House's
+    roll calls don't name them; the /votehistory PDFs had them as ABSTAIN on that bill's roll calls."""
+    key = ("abst", session)
+    if key in _CACHE:
+        return _CACHE[key]
+    by_seat = {}
+    for (h, code), m in members(session).items():
+        by_seat.setdefault((h, m["district"]), []).append(code)
+    out = {}
+    for pg in journal(session).values():
+        for bill, dist, name in pg.get("abstain") or []:
+            cands = by_seat.get((pg["house"], str(dist))) or []
+            if len(cands) > 1:  # (a seat two members held: the signature's surname)
+                cands = [c for c in cands if norm(members(session)[(pg["house"], c)]["last"]) in norm(name)]
+            if bill and len(cands) == 1:
+                out.setdefault((pg["house"], bill), set()).add(cands[0])
+    _CACHE[key] = out
+    return out
+
+
+JOURNALS_ONLY = bool(os.environ.get("SC_JOURNALS_ONLY"))  # (a test: build every floor vote from the journals)
+JLINE = re.compile(r"(?:Roll call|Veto overridden(?: by originating body)?|Veto sustained) (?:Yeas|Ayes)-(\w+) Nays-(\w+)")
+
+
+def journal_match(session, p, h, x, used):
+    """The journal roll call behind a history line ("Roll call Yeas-105 Nays-0", "Veto overridden Ayes-36 Nays-6") of
+    bill p: that day's journal of the house, the same bill, the bill's own motion (journals.py's `motion()`), the same
+    tally (any, for "Yeas-xxx", when only one fits), not already used. ("J", page, n) or None."""
+    m = JLINE.match(text(x.get("action")))
+    d = day(x.get("date"))
+    if not m or not d or h not in ("H", "S"):
+        return None
+    from states.sc import journals as J
+    lk = J.LINK.match(x.get("journal") or "")
+    pages = [f"{lk.group(3)}/{lk.group(4)}"] if lk else []
+    k = f"{'h' if h == 'H' else 's'}j{d[2:4]}/{d.replace('-', '')}"
+    pages.append(k)
+    # (a sitting past midnight: the day before's journal; the House on S. 474, 2023-05-16 into 05-17)
+    pages += [x for x in sorted(journal(session)) if x[:4] == k[:4] and x < k][-1:]
+    yes, no = m.group(1), m.group(2)
+    for k in dict.fromkeys(pages):
+        pg = journal(session).get(k)
+        if not pg or pg["house"] != h:
+            continue
+        fit = [i for i, rc in enumerate(pg["rc"]) if rc["bill"] == p and rc["own"] and ("J", k, i) not in used]
+        exact = [i for i in fit if str(pg["rc"][i]["tally"]["Y"]) == yes and str(pg["rc"][i]["tally"]["N"]) == no]
+        if exact:
+            return ("J", k, exact[0])
+        if not yes.isdigit() and len(fit) == 1:
+            return ("J", k, fit[0])
+    return None
+
+
 def vote_list(session):
     """roll-call KEY -> (house, the vote list's entry)."""
     key = ("votelist", session)
@@ -252,6 +437,13 @@ def last_votes(session):
                 c = roll_code(session, h, n)
                 if c:
                     out[(h, c)] = max(out.get((h, c), ""), when)
+    for pg in journal(session).values():  # (and the journals' roll calls: everyone they name voted)
+        for rc in pg["rc"]:
+            for names in rc["names"].values():
+                for n in names:
+                    c = journal_candidates(session, pg["house"], n)
+                    if len(c) == 1:
+                        out[(pg["house"], c[0])] = max(out.get((pg["house"], c[0]), ""), pg["date"])
     _CACHE[key] = out
     return out
 
@@ -583,10 +775,16 @@ def record(session, p, b, seat, act_row):
         d, t = day(x.get("date")), text(x.get("action"))
         h = CH.get(x.get("chamber"), "")
         H = HOUSE.get(h, "")
-        if x.get("vote"):
-            lh, entry = votelist.get(x["vote"], (h, None))
-            if entry and BILL_MOTION.match(text(entry.get("motion"))):
+        lh, entry = votelist.get(x["vote"], (h, None)) if x.get("vote") else (h, None)
+        if entry and roll(session, x["vote"]) and not JOURNALS_ONLY:  # saved from /votehistory (until 2026-12-01)
+            if BILL_MOTION.match(text(entry.get("motion"))):
                 vote_steps.append((d, lh or h, x["vote"]))
+        elif JLINE.match(t):  # else the journal's (states/sc/journals.py)
+            jk = journal_match(session, p, h, x, {k for _, _, k in vote_steps})
+            if jk:
+                vote_steps.append((d, h, jk))
+            elif entry and BILL_MOTION.match(text(entry.get("motion"))) and not JOURNALS_ONLY:
+                vote_steps.append((d, lh or h, x["vote"]))  # (the tally alone)
         if t == "Prefiled":
             steps.append((d, h, "Prefiled", "intro"))
             intro_done = True
@@ -961,6 +1159,14 @@ def floor_votes(session, vote_steps, seat):
         if key in used:
             continue
         used.add(key)
+        if isinstance(key, tuple):  # a journal's roll call: "A" for members sitting that day who didn't vote
+            pg, rc = journal_rc(session, key)
+            how, loose = journal_votes(session, pg, rc)
+            listed = [[seat.get((h, c)) or f"{h}?{members(session)[(h, c)]['last']}", g] for c, g in how.items() if g != "Y"]
+            listed += [[f"{h}?{text(n).split()[-1]}", "B"] for n in loose if n in (rc["names"].get("B") or [])]
+            listed += [[f"{h}?{text(n).split()[-1]}", "N"] for n in loose if n in (rc["names"].get("N") or [])]
+            out.append([h, "F", None, d, rc["tally"]["Y"], rc["tally"]["N"], sorted(listed)])
+            continue
         r = roll(session, key)
         lh, entry = vote_list(session).get(key, (h, {}))
         h = lh or h
@@ -1152,3 +1358,54 @@ def videos(session):
             if e not in out.setdefault(b, []):
                 out[b].append(e)
     return {k: sorted(v) for k, v in out.items()}
+
+
+def source_checks(loaded):
+    """test/data_check.py: the journals' roll calls (states/sc/journals.py, docs/data-traps.md). FAIL when a roll call's
+    names don't add up to its tally (a list cut off or split wrongly), when a name fits no member (or two), or when a
+    journal roll call and the same one saved from /votehistory disagree on a member beyond the differences explained
+    in states/sc/NOTES.md (`journals.EXPLAINED`); LOOK: the counts, and journal days the histories link not read yet."""
+    from states.sc import journals as J
+    out = []
+    for s in sorted(loaded):
+        pages = journal(s)
+        if not pages:
+            continue
+        rcs = [(k, pg, rc) for k, pg in sorted(pages.items()) for rc in pg["rc"]]
+        short = [(k, rc["n"], rc["bill"]) for k, pg, rc in rcs if not rc.get("joint") and k not in J.SHORT_OK
+                 and (any(len(rc["names"].get(g) or []) != rc["tally"][g] for g in "YN")
+                 or (pg["house"] == "S" and len(rc["names"].get("B") or []) != rc["tally"]["B"]))]
+        if short:
+            out.append(("FAIL", f"{s}: {len(short)} of {len(rcs)} journal roll calls whose names don't add up to the tally, "
+                                f"e.g. {short[:3]}"))
+        loose = Counter(n for k, pg, rc in rcs if not rc.get("joint") for n in journal_votes(s, pg, rc)[1])
+        if loose:
+            out.append(("FAIL", f"{s}: journal names that fit no member (or two): {sum(loose.values())}, e.g. "
+                                f"{loose.most_common(4)}"))
+        jv = sum(1 for r in loaded[s] for v in r["votes"] if v[1] == "F" and v[3] >= "2026-12-01")
+        st = J.load(os.path.join(J.jdir(s), "state.json"), {}) or {}
+        want = J.days(s)
+        linked = [k for k, v in want.items() if v]
+        unread = [k for k in linked if not (st.get(k) or {}).get("read")]
+        # (a linked day can have no journal: a prefiling date, 2 to 4 a General Assembly; more is a reader falling behind)
+        old = [k for k in unread if (date.today() - J.day_of(k)).days > 30 and (st.get(k) or {}).get("checked")]
+        out.append(("LOOK", f"{s}: journals: {len(pages)} days read ({len(linked)} linked from the histories, "
+                            f"{len(want) - len(linked)} more days with a history line), {len(rcs)} roll calls "
+                            f"({sum(1 for _, _, rc in rcs if rc['own'])} on a bill's own motion); floor votes since "
+                            f"2026-12-01 (journals only): {jv}" + (f"; linked days not read: {unread[:5]}" if unread else "")))
+        if len(old) > 8:
+            out.append(("FAIL" if len(pages) > 20 else "LOOK",
+                        f"{s}: {len(old)} linked journal days over a month old not read (not posted? moved?), e.g. {old[:4]}"))
+        res = J.compare(s)
+        if res["matched"]:
+            odd = [x for x in res["differ"] if not J.explained(s, x)]
+            out.append(("LOOK", f"{s}: journals beside the saved /votehistory roll calls: {res['matched']} of "
+                                f"{res['saved']} matched ({res['no_page']} on days not read), {res['same']} the same "
+                                f"member by member, {len(res['differ']) - len(odd)} differing as explained"))
+            lost = [x[:5] for x in res["unmatched"] if x[1] not in J.UNMATCHED_OK.get(s, ())
+                    and x[4] != "no journal page"]
+            if odd or lost:
+                out.append(("FAIL", f"{s}: journals and saved roll calls disagree: {len(odd)} unexplained, e.g. "
+                                    f"{[x[:4] + (x[5][:3],) for x in odd[:2]]}; {len(lost)} saved roll calls with no "
+                                    f"journal match not explained (journals.UNMATCHED_OK), e.g. {lost[:3]}"))
+    return out

@@ -448,6 +448,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
      per changed bill (2 requests a bill instead of about 3.5 and one per roll call); apps.azleg.gov's bill list stays for
      final dispositions and substitutions. Build both, compare bill for bill (test/same.sh, data_check az) before
      switching, and add a data_check test for repeated or deleted log rows. 2027 from the service from its first bill.
+     (Built 2026-12-05 beside apps.azleg.gov's copy, not switched: "Bills and votes from the service", below.)
   6. If the webmaster hasn't answered the pace question, tell them which calls a run makes (about ten bulk calls and the changed bills, 10 s apart) when thanking
      them, and ask whether bulk calls (up to 30 s and 6 MB) are welcome during session hours.
 - **In use (2026-12-05): the client, agendas, members and committee chairs, the documents index.**
@@ -531,3 +532,112 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
     summaries, HB 2257 and SB 1172, listed beside the bill's own summary of the same day). No duplicate addresses and no
     document whose latest row is a deletion. Effect: 3 more summaries to read (the "As Vetoed" fact sheets), no saved one
     read again; `pick()` changes also for SB 1082 and HB 2076 of 2025, both in the Summary of Legislation, so unused.
+- **Bills and votes from the service (plan step 5; built 2026-12-05 beside apps.azleg.gov's copy, not switched).**
+  `states/az/fetch_service.py` builds each bill of 2025 on into data/az/legservice/<year>/bills/<HB2001>.json in
+  apps.azleg.gov's saved shape ("detail", "sponsors", "votes", "committee"), so azleg_source.py reads either; convert.py
+  reads this copy only with AZ_BILLS=service (and, until a session's copy is whole, AZ_SOURCE=azleg). The az job runs it
+  for 15 minutes a run (AZ_SERVICE_MINUTES), before fetch_azleg.py.
+  - *Bulk calls, kept whole in log.json:* StandingBySessionID once a day (a record: one row per bill, committee and
+    referral, with action, tally and dates; no house, so CommitteeByLegislature gives each committee id's house, weekly;
+    House Appropriations is committee 0), StandingFromDate between; committee roll calls StandingVoteFromDateToDate a
+    month at a time for the first copy (the whole session in one StandingVoteFromDate answered HTTP 504 twice), then
+    StandingVoteFromDate; floor roll calls FloorVotesFromDate (the whole session in one request, 6 MB, 45 s), then from the
+    day before the last read. MembersBySessionID weekly for sponsors' parties.
+  - *Per bill:* BillInfo (sponsors, readings, consent calendar, transmittals, governor's action as "S"/"V" and chapter)
+    and, for a bill a Rules committee reported or with a floor roll call, FloorActionsByBill (every floor action, the
+    unrecorded Committee of the Whole, concurrence, reconsideration and motion-to-return lines too). Read when never read,
+    or when BillsUpdated (from the day before the last read), apps.azleg.gov's list entry or a new log row shows the bill
+    changed. A first copy is about 5,700 requests for 2025-26 (some 16 hours at 10 s, about 60 runs of 15 minutes).
+    apps.azleg.gov's bill list stays for the final disposition, substitutions, BillId and PreFileDate (BillInfo's
+    Introduced_Date isn't the prefiling day: HB 2008 of 2025, 2024-12-18 against 2025-01-07); until a bill's BillInfo is
+    read its readings and governor's action come from that list (the record says "partial").
+  - *The logs (the trap in docs/data-traps.md):* every vote answer and FloorActionsByBill repeat rows: 2026's 13,974
+    committee roll-call rows are 2,705 roll calls (11,269 "U" repeats), 1,720 floor rows 1,673 (47); 2025's 12,175 are 2,544
+    and 1,786 are 1,619. 2025's roll calls were still being rewritten in November 2025. HB 2949 of 2025's Senate third
+    reading is in FloorActionsByBill six times. `reduce()` keeps the newest row of each bill, committee, referral and
+    action time, none whose newest row is "D". Only third readings, final votes, reconsiderations and overrides are the
+    bill's roll calls (as fetch_azleg.py's ROLL); the Committee of the Whole's recorded amendment motions ("MOTION",
+    "COW", "MISC", "RECON_3RD": 22 in 2026, never read from apps.azleg.gov) are kept apart as "other_votes", never shown
+    as passages. data_check (az) fails on a roll call from a replaced or deleted row, or two of the same minute and votes.
+  - *Not in the service:* conference committees (apps.azleg.gov's "CONF" rows, the conferees' and the report's days: 6
+    bills in 2025, 8 in 2026; FloorActionsByBill and StandingByBillNum leave them out, HB 2010 of 2026); they never
+    change a stage, but the three history lines go. SponsoredBills answered empty (member 27, 2026). 2027's
+    MembersBySessionID lists only the 60 representatives (no senators yet, 2026-12-05): a sponsor not on it takes the
+    party of the same name in the 57th Legislature's list; new senators have none until the service lists them.
+  - **Compared 2026-12-05 bill for bill with apps.azleg.gov's records (GitHub's copy that day), through azleg_source.py
+    and convert.py's records (stage, chapter, different versions, actions, votes by member, committee votes, sponsors):**
+    all bulk data for every bill, and the per-bill calls for a sample (158 bills of 2025, 164 of 2026: laws, vetoes,
+    bills with reconsiderations, conference committees or returns, floor failures, committee-only, never heard; 644
+    requests) and all 31 of 2027.
+    - Floor roll calls: every one the same, tallies and each member's vote, in both years (2025 1,619, 2026 1,673),
+      but SB 1763 of 2026, whose two roll calls apps.azleg.gov has without names (re-posted, D then A, while it was read);
+      the service has them. Names are written a little differently ("Betty J. Villegas" / "Betty J Villegas", "Steve B.
+      Montenegro" / "Steve Montenegro"): convert.py ties both to the same seats.
+    - Committee votes: every one the same but the Senate committee renamed in 2026, which apps.azleg.gov calls
+      "Federalism-Archived and Renamed Federalism and Family Law as of 03/10/2026" on every bill since 2025 (shown so
+      on the site) and the service build "Federalism" (`clean_name()`, as the agendas): 10 bills in 2025, 10 in 2026.
+    - Sample, whole records: 2026 163 of 164 the same (HB 2010: the conference committee's three lines missing); 2025 151
+      of 158 (5 the Federalism name; SB 1111 and SB 1223, Senate bills that never reached the House, where apps.azleg.gov
+      shows a House Rules referral the service doesn't have: SB 1111's stage there is "In House committee", the service
+      "On the Senate floor", as its final disposition "Held awaiting Committee of Whole" says). Before FloorActionsByBill
+      was reduced, bills with a third reading taken twice (HB 2052, HB 2325, HB 2724 of 2025) showed it repeated; now the
+      same as apps.azleg.gov's.
+    - Bills without BillInfo yet (1,632 of 2025, 1,942 of 2026): 98% the same already; the rest lack the unrecorded
+      floor lines and transmittals only the per-bill calls give (2026: 16 at another stage, e.g. HB 2048 without the
+      House's concurrence), which the first copy fills.
+    - 2027: the same 31 bills as apps.azleg.gov's copy; 26 identical, 5 with a new senator's party missing (above).
+    Recommendation (for the owner): switch 2025 on once the service's copy is whole (`complete`) and a second comparison
+    shows no new kinds of difference; keep apps.azleg.gov's bill list (final dispositions, substitutions, BillId) and,
+    while the service lacks them, read conference committees for the few bills whose FinalDisposition or documents
+    mention one (one apps.azleg.gov request each), or ask the webmaster where the service keeps them.
+
+## The money step (2026-12-05; states/az/money.py, profile.js `moneyLine` and `fundCal`)
+
+- **Rules (azleg.gov, read 2026-12-05):** the governor submits the budget "not later than five days after the regular
+  session of the legislature convenes" (A.R.S. 35-111; the session opens the second Monday of January, so by about January
+  16-17); the fiscal year starts July 1; the general appropriation bill holds nothing but appropriations, every other
+  appropriation is a separate one-subject bill (Ariz. Const. art. IV, pt. 2, sec. 20). The Speaker and the President assign
+  a bill's committees at first reading; a bill that spends money is usually assigned to Appropriations behind its policy
+  committee. No rule holds such bills for the budget (as Utah's or Wisconsin's do); the House rules of the 57th Legislature
+  weren't read for an Appropriations referral rule (azhouse.gov's PDF). The budget (the general appropriations act, the
+  budget reconciliation bills, capital outlay) is worked out by the leaders and the governor and passed in a few days:
+  the act that became law passed both houses June 15, 2024 (HB 2897/SB 1735), June 27, 2025 (SB 1735, after the governor
+  vetoed HB 2947 on June 25) and June 11, 2026 (SB 1847, after HB 4138's veto May 5). Days from the records (`budget()`).
+- **Only apps.azleg.gov's records name the committees:** Open States' 2023-24 copies say "Referred to committee", and
+  apps.azleg.gov's azleg_source.py dates each later referral only when the committee before reports the bill, so a bill
+  still in its policy committee doesn't show that Appropriations is assigned behind it (the assignment is in the raw
+  BillStatusAction rows; a Florida-style "It's also referred to Appropriations" line would need convert.py to keep them:
+  not done, the raw copy is only in GitHub's cache). The measured rates use sessions whose records name the committees
+  (`named()`: 2025 so far).
+- **What the records show** (measured on the live site's 2024-26 records, 2026-12-05; budget bills left out): bills whose
+  short title says they make an appropriation ("Appropriation; Woolford Road extension", "DPS; ballistic shield fund;
+  appropriation"; `is_ap()`, not constitutional amendments): 2024-25, 285 bills, 5 laws ("almost none became law on their
+  own"); 2025: of the 41 that got out of a first committee other than Appropriations, 40 went on to it. Bills sent to
+  Appropriations, 2025: House 186, 10 laws (about 30 vetoed); Senate 149, 24 laws. A referral's house is the version's own
+  until that house passes it.
+- **The line (moneyAhead() through `STATE.moneyLine`; plain words, the owner's pattern of 2026-12-05, docs/features.md):**
+  an appropriation bill: "This bill would spend state money, so it also needs a spot in the budget. Since 2024, 2% of
+  bills like it became law." (the routing share and the rule in the tip); else a bill in an Appropriations Committee:
+  "This bill would cost money, so it also goes to the House Appropriations Committee. In 2025, 5% of bills like it
+  became law." The funding asks for either, except a bill in Appropriations whose title is about taxes, exemptions,
+  credits or fees ("TPT; exemption; utilities; repeal": "It's in the House Appropriations Committee, which weighs what
+  bills cost.", no asks).
+- **The asks (`fundCal`):** the governor ("include it in the budget") until five days after the session opens; then your
+  legislators ("help get it into the budget") and each house's Appropriations chair ("include it in the budget") until
+  the general appropriations act passes, with the note "Arizona's budget is worked out by legislative leaders and the
+  governor, and usually passes in a few days in June."; then fundStep()'s after-note. No separate House and Senate budget
+  seasons. The web service names no House Appropriations chair (its CommitteeMembers refuses the committee), so the asks
+  went to the Speaker: profile.py's `HAND_CHAIRS` now names David Livingston (the committee's agenda, "Representative
+  Livingston, Chairman", read 2026-12-05) until the next Legislature convenes on 2027-01-11; contacts.py fills him in
+  while he's a member and the service names nobody. Add the new chair each January.
+- **Checked (2026-12-05, the live 2026 page with this code injected, dates shifted):** HB 2893 and HB 2285 (appropriations
+  for Navajo Nation projects, in House Appropriations): the appropriation line; asks to the governor on Jan 13, legislators
+  and leaders in March, the after-note on Jun 12. HB 4054 (veterans' reinvestment fund; appropriation; still in
+  Federalism, Military Affairs & Elections): the appropriation line and asks, right. HB 2683 (SNAP funding, in House
+  Appropriations): the House rate and asks, right. SB 1716 (clozapine, in Senate Appropriations, Transportation and
+  Technology): "Senate Appropriations Committee" rate, right (the committee's 2025 name). HB 2269 (a tax exemption's repeal
+  in House Appropriations): line right, asks were wrong, now left out. HB 2001 (in its policy committee, no appropriation
+  in the title): nothing, right. Weak spot: "Appropriations; named claimants" (the yearly claims bill) is an appropriation
+  bill that usually passes; the line's rate is still right for the group.
+- **Each January:** the Senate's money committee's name (`moneyCommittees.S`, "Appropriations, Transportation and
+  Technology" in 2026, "Appropriations" in 2025); a new Legislature (2027) may rename it.
