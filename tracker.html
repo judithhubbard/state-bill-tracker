@@ -222,7 +222,7 @@ html.onebill #active { margin-top: 4px; }
 .toplinks a { color: var(--navy); white-space: nowrap; }
 .toplinks .sep { margin: 0 6px; color: var(--ink-2); }
 .toplinks .ownpage { display: inline-block; }
-html.solo .toplinks .ownpage { display: none; }
+html.solo .toplinks .ownpage, html.solo .toplinks .ownsep { display: none; }
 .pinhead .ps .lbl, pinhead .ps .tag { font-size: 12.5px; }
 
 /* A shared bill on its own (soloOn()): the site's home link (a newcomer learns what site this is), the state's name, the bill,
@@ -1203,8 +1203,9 @@ ul.impact { margin: 0; padding-left: 20px; display: grid; gap: 8px; max-width: 7
 /* Steps not reached: a dashed border (no opacity: faded text failed contrast, 2.8:1). The step where a bill stopped
    stands out most (2026-11-26, the owner): a solid grey pill with "✕". */
 .road .rp.ahead { border-style: dashed; }
-/* (A committee discharged by petition: passed by, not approved.) */
-.road .rp.skip { border-style: dashed; color: var(--ink-2); }
+/* (A committee passed by, not approved: discharged, suspension, never referred. Words, not an icon: "Committee skipped",
+   dashed and grey; the owner, 2026-12-07, "↷" looked like a shower hook. A little smaller, to fit the step's 116px.) */
+.road .rp.skip { border-style: dashed; color: var(--ink-2); font-size: 12px; font-weight: 500; padding: 0 6px; }
 .road .rp.stop { background: color-mix(in srgb, var(--ink-2) 22%, transparent); border-color: transparent; color: var(--ink); }
 .road .rp.veto { background: var(--veto-soft); border-color: transparent; color: var(--veto-ink, var(--veto)); }
 .road .rp.mid { grid-row: 1 / 3; align-self: center; }
@@ -4641,7 +4642,8 @@ function planFor(b, stance = "support") {
   // still at stage 0-2 has no next step: say where it stopped instead.
   const other_ = b.passedIn === HOUSE.S ? HOUSE[LOW] : HOUSE.S;
   const dead = adjourned && (STATE.floorVotesEnd === false || STATE.diesAfterFloor || today > `${y2}-12-31`);
-  const stopped = dead && !ended && b.stage <= 2 && !b.partOf ? (b.stage === 2 && b.differ ? "It passed both houses, but they never agreed on one version."
+  // (Where it stopped is the line under the road now, standNote(): not said again here.)
+  const stopped = dead && !ended && b.stage <= 2 && !b.partOf && !standSays(b) ? (b.stage === 2 && b.differ ? "It passed both houses, but they never agreed on one version."
     : b.stage === 2 && bothEngrossed(b) ? STATE.engrossedBoth.ended
     : b.stage === 2 ? `It passed the ${b.passedIn} but not the ${other_}.`
     : b.stage === 1 ? `It never passed the ${HOUSE[b.vers[0].p[0]] || "full house"}.` : heldWords(b) || "It never got out of committee.") : "";
@@ -4968,16 +4970,45 @@ function stalledNote(b) {
     try { url = (v && officialLinks(b, v).main) || STATE.billUrl?.(c[0]) || ""; } catch { url = ""; }
     return url ? `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-page">${esc(c[0])} ↗</a>` : esc(c[0]);
   };
-  const said = (c, i) => {
-    const { last, counts } = pairCounts(c), H = esc(HOUSE[pairHouse(c[1])]);
-    if (!last) return "";
-    const who = i ? `its copy, ${link(c)},` : esc(c[0]);
-    return `The ${H} passed ${who} on ${fmtDate(last)}${counts ? "" : `, but that vote stopped counting in ${pairMonth(c[3])}`}.`;
-  };
-  // Floor votes on either copy in the other house: said as they were; else that there were none.
+  // (Said from the lead's side, as the panel's first sentence (standNote(), the owner, 2026-12-07): "Passed the House on
+  // Jan 29, 2026, but the Senate never voted on it. The Senate passed its own copy, SB5879 ↗, on Feb 13, 2026, instead.")
+  const reset = (c) => `, but that vote stopped counting in ${pairMonth(c[3])}`;
+  // Floor votes on either copy in the other house: said as they were; else that the other house never voted on it.
   const votes = F.flatMap((c) => c[5].map((x) => `The ${esc(HOUSE[pairHouse(c[1] === "S" ? "A" : "S")])} voted on ${esc(c[0])} on ${fmtDate(x[0])}${x[1] != null ? ` (${x[1]}–${x[2]})` : ""} and didn't pass it.`));
-  const end = votes.length ? votes.join(" ") : "Neither house voted on the other's copy.";
-  return `<p class="rwnote">${[said(F[0], 0), said(F[1], 1), end].filter(Boolean).join(" ")}</p>`;
+  const [L, O] = F, l = pairCounts(L), o = pairCounts(O), oH = esc(HOUSE[pairHouse(O[1])]);
+  const first = l.last ? `Passed the ${esc(HOUSE[pairHouse(L[1])])} on ${fmtDate(l.last)}${l.counts ? (votes.length ? "" : `, but the ${oH} never voted on it`) : reset(L)}.` : "";
+  const second = o.last ? `The ${oH} passed its own copy, ${link(O)}, on ${fmtDate(o.last)}${o.counts ? (l.last ? ", instead" : "") : reset(O)}.` : "";
+  return `<p class="rwnote stand">${[first, second, ...votes].filter(Boolean).join(" ")}</p>`;
+}
+// Where the bill stands, in plain words with dates, right under the road (the owner, 2026-12-07): what each house did
+// and how ("without a committee vote"), and where it stopped. The Next block after it says the next step; the block's
+// "It passed the House but not the Senate." (planFor()'s stopped) isn't said again. Laws and vetoes: their outcome
+// line under the road says it. A rewritten bill or one passed in different versions: their own lines.
+const standSays = (b) => b.stage <= 4 && !b.partOf && !b.rewrite && !b.differ && !bothEngrossed(b);
+function standNote(b, R) {
+  if (!standSays(b)) return "";
+  if (pairFacts(b) && b.stage < 3) return stalledNote(b);
+  const D = b.dates, origin = R.lanes[0]?.h, H = (h) => esc(HOUSE[h]);
+  const how = (l) => (l.comm === "skip" && l.skipWhy !== "c" ? ", without a committee vote" : "");
+  // (A committee's name only where it's that house's: a one-number bill's version names the committee it's in now.)
+  const cname = (l) => l.refTo ? `${H(l.h)} ${esc(commWord(l.refTo))}`
+    : (!STATE.oneNumber || l.h === origin) && l.v?.committee ? `${H(l.h)} ${esc(commWord(commPlain(l.v.committee)))}` : `${H(l.h)} committee`;
+  const where = (l, full) => l.comm === "stop" ? (l.why === "against" ? `the ${cname(l)} recommended against it` : `it never got out of the ${cname(l)}`)
+    : l.floor === "stop" ? (l.held === "rules" ? `the ${H(l.h)} Rules Committee held it, and the full ${H(l.h)} never voted on it`
+      : l.comm === "skip" ? `the full ${H(l.h)} never voted on it` : `${full ? `a ${H(l.h)} committee` : "a committee"} approved it, but the full ${H(l.h)} never voted on it`)
+    : l.comm === "skip" && l.skipWhy === "c" ? `the ${H(l.h)} put it straight on its calendar, without a committee` : "";
+  const done = R.lanes.filter((l) => l.floor === "done" && l.date);
+  let out = "";
+  if (done.length >= 2) out = `Passed the ${H(done[0].h)} on ${fmtDate(done[0].date)}${how(done[0])} and the ${H(done[1].h)} on ${fmtDate(done[1].date)}${how(done[1])}.`;
+  else if (done.length === 1) {
+    const l = done[0], o = R.lanes.find((x) => x !== l), w = o ? where(o, true) : "";
+    out = `Passed the ${H(l.h)} on ${fmtDate(l.date)}${how(l)}.${w ? ` ${w[0].toUpperCase()}${w.slice(1)}.` : ""}`;
+  } else if (R.lanes[0]) {
+    const l = R.lanes[0], w = where(l, false);
+    const intro = `Introduced in the ${H(l.h)}${D.intro ? ` on ${fmtDate(D.intro)}` : ""}`;
+    out = w ? `${intro}; ${w}.` : l.comm === "now" && l.v?.committee ? `${intro} and sent to the ${cname(l)}.` : `${intro}.`;
+  }
+  return out ? `<p class="rwnote stand">${out}</p>` : "";
 }
 // The road's lanes for a stalled pair: the lead's own steps only (the owner, 2026-12-06). Its own house: Committee and
 // Floor ✓ while its passage counts. The other house: Committee ✓ only where that house's committee reported it out
@@ -5094,9 +5125,12 @@ function roadOf(b, dead = false) {
     if (l && kind === "r" && l.h !== origin) l.refTo = refName(b.secondReport[1]);
     if (l && (kind === "" || kind === "d") && l.h !== origin) { l.comm = kind === "d" ? "skip" : "done"; l.floor = "now"; now = { h: l.h, step: "floor" }; if (kind === "d") l.skipWhy = "d"; }
     else if (l && kind === "x" && l.h !== origin) { l.comm = "now"; l.floor = ""; l.why = "against"; now = { h: l.h, step: "comm", v }; }
+    // (Put straight on that house's calendar, "c" (Congress's Rule XIV: H.R. 755 of the 119th): its committee skipped, the
+    // floor next; the owner, 2026-12-07.)
+    else if (l && kind === "c" && l.h !== origin) { l.comm = "skip"; l.skipWhy = "c"; l.floor = "now"; now = { h: l.h, step: "floor" }; }
     else if (l && v && (inComm(v) || (v.committee && !/floor|calendar|third reading/i.test(v.statusDesc || "")))) { l.comm = "now"; now = { h: l.h, step: "comm", v }; }
     else if (l && kind === "r" && l.h !== origin && !/floor|calendar|third reading/i.test(v?.statusDesc || "")) { l.comm = "now"; now = { h: l.h, step: "comm", v }; }
-    else if (l && desk && l.h !== origin) { l.comm = ""; l.floor = b.secondReport[2] === "c" || /floor|calendar|third reading/i.test(v?.statusDesc || "") ? "now" : ""; now = { h: l.h, step: l.floor ? "floor" : "comm", v, desk: true }; }
+    else if (l && desk && l.h !== origin) { l.comm = ""; l.floor = /floor|calendar|third reading/i.test(v?.statusDesc || "") ? "now" : ""; now = { h: l.h, step: l.floor ? "floor" : "comm", v, desk: true }; }
     else if (l) { l.comm = "done"; l.floor = "now"; now = { h: l.h, step: "floor" }; }
   } else {
     lanes.forEach((l) => { l.comm = l.floor = "done"; });
@@ -5134,7 +5168,7 @@ function roadOf(b, dead = false) {
 function roadPic(b, dead = false) {
   const R = roadOf(b, dead), D = b.dates;
   const short = (h) => { const n = HOUSE[h] || ""; return n.length > 10 ? n.split(" ")[0] : n; };
-  const pill = (state, label, tip, area, cls = "") => `<span class="rp ${state || "ahead"}${cls}" style="grid-area:${area}"${tip ? ` title="${esc(tip)}"` : ""}>${state === "done" ? "✓ " : state === "stop" ? "✕ " : state === "skip" ? "↷ " : ""}${esc(label)}</span>`;
+  const pill = (state, label, tip, area, cls = "") => `<span class="rp ${state || "ahead"}${cls}" style="grid-area:${area}"${tip ? ` title="${esc(tip)}"` : ""}>${state === "done" ? "✓ " : state === "stop" ? "✕ " : ""}${esc(label)}${state === "skip" ? " skipped" : ""}</span>`;
   const out = [];
   // Its text replaced by the second house (b.rewrite): the first house's steps were on the earlier text (faded, dashed),
   // the second house's on the new text.
@@ -5143,7 +5177,9 @@ function roadPic(b, dead = false) {
   R.lanes.forEach((l, i) => {
     const row = i + 1, comm = l.v?.committee ? commWord(commPlain(l.v.committee)) : "Committee";
     const old = rw && l.h !== rw.h;
-    const skipTip = l.skipWhy === "d" ? `Taken out of committee: the ${HOUSE[l.h]} committee didn't report it` : l.skipWhy ? `No committee: the ${HOUSE[l.h]} passed it without one` : `Discharged from committee by petition: the ${HOUSE[l.h]} ${comm} didn't vote on it`;
+    // (Plain words, no "report" or "discharged": the owner, 2026-12-07.)
+    const skipTip = l.skipWhy === "d" ? `Taken out of committee without a committee vote` : l.skipWhy === "c" ? `Put straight on the ${HOUSE[l.h]}'s calendar, without a committee`
+      : l.skipWhy ? `No committee: the ${HOUSE[l.h]} voted on it without one` : `Taken out of committee by a petition, without a committee vote`;
     // (A stopped step says what stopped it: no mark without an explanation, 2026-12-06.)
     const named = l.refTo ? `the ${HOUSE[l.h]} ${commWord(l.refTo)}` : l.v?.committee ? `the ${HOUSE[l.h]} ${comm}` : "";
     const commStop = l.why === "against" ? `The ${HOUSE[l.h]} committee recommended against it`
@@ -5212,7 +5248,7 @@ function roadPic(b, dead = false) {
     : R.now?.conf ? "; a conference committee, then both houses vote on its version: next"
     : rw ? `; ${R.agree === "done" ? "the houses agreed on the new text" : "a vote on the new text: next"}`
     : R.now?.step === "final" ? `; ${STATE.engrossedBoth.label.toLowerCase()}: ${R.agree === "stop" ? "never voted" : "next"}` : "; final version: next";
-  return `<div class="road${rows === 1 ? " one" : ""}${R.agree ? " agree" : ""}${asym ? ` asym${R.lanes[0].h === R.now.h ? "" : " low"}` : ""}${rw ? " rw" : ""}${b.stage === 5 ? " law" : ""}" role="img" aria-label="${esc(`${rw ? `${HOUSE[rw.h === "S" ? LOW : "S"]}: passed an earlier text; ${HOUSE[rw.h]}: passed its new text` : said}${agreeSaid}; ${R.final}: ${R.gov === "done" ? "done" : R.gov === "veto" ? "vetoed" : R.gov === "now" ? "next" : "not yet"}.`)}">${out.join("")}</div>${rewriteNote(b)}${stalledNote(b)}`;
+  return `<div class="road${rows === 1 ? " one" : ""}${R.agree ? " agree" : ""}${asym ? ` asym${R.lanes[0].h === R.now.h ? "" : " low"}` : ""}${rw ? " rw" : ""}${b.stage === 5 ? " law" : ""}" role="img" aria-label="${esc(`${rw ? `${HOUSE[rw.h === "S" ? LOW : "S"]}: passed an earlier text; ${HOUSE[rw.h]}: passed its new text` : said}${agreeSaid}; ${R.final}: ${R.gov === "done" ? "done" : R.gov === "veto" ? "vetoed" : R.gov === "now" ? "next" : "not yet"}.`)}">${out.join("")}</div>${rewriteNote(b)}${standNote(b, R)}`;
 }
 // The share of past sessions' bills that got through the step the bill is on (build_data.py's insights.steps, and the
 // odds for the governor), as a sentence; "" when too few bills went through it to say.
@@ -9638,7 +9674,9 @@ const simHint = (b) => { const k = b.similar.filter((x) => x.s >= 70).length; re
 // the legislature's site, and on the public site the bill's own page here (hidden on that page itself: html.solo).
 function topLinks(b) {
   const off = officialLinks(b, b.vers[0]).main || STATE.billUrl?.(b.nums[0]) || "";
-  const own = ROOT ? `<span class="ownpage">${off ? '<span class="sep" aria-hidden="true">·</span>' : ""}<a href="${esc(billLink(b))}">Open on its own page</a></span>` : "";
+  // (The "·" ends the first link's line, outside "Open on its own page", so at phone width, where the two wrap, it stays at
+  // the end of the first line instead of starting the second; the owner, 2026-12-07.)
+  const own = ROOT ? `${off ? '<span class="sep ownsep" aria-hidden="true">·</span>' : ""}<span class="ownpage"><a href="${esc(billLink(b))}">Open on its own page</a></span>` : "";
   return off || own ? `<p class="toplinks">${off ? `<a href="${esc(off)}" target="_blank" rel="noopener" data-out="bill-page">The bill on ${esc(BODY)}&rsquo;s site ↗</a>` : ""}${own}</p>` : "";
 }
 function fillDetail(el) {

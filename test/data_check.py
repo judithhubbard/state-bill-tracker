@@ -2082,7 +2082,8 @@ def stalled_rows(state, s, recs):
                 bad.append(f"the line doesn't give {c[0]}'s passage day ({c[2][-1]})")
         # "Neither house voted on the other's copy": no floor vote in the record on a day neither copy passed, in a
         # house that copy isn't from... checked as: no floor vote in a house on a day that house's copy didn't pass.
-        if "Neither house voted" in sh["text"]:
+        # (Since 2026-12-07 said from the lead's side: "..., but the Senate never voted on it.")
+        if "Neither house voted" in sh["text"] or "never voted on it" in sh["text"]:
             # (A vote in a house up to that house's copy's last passage is that copy's own: South Carolina's second
             # reading the day before third. One after it is on the other copy, or another vote on it: either way the line
             # mustn't say none.)

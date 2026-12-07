@@ -1158,7 +1158,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   `passed()`); and a one-number bill one house passed shows "Committee ✓" in the other where that house's committee
   reported it out since (`b.secondReport`, build_data.py's `second_reports()`, the shard's 17th field), though its
   committee now reads as Rules (Washington's HB 1347 of 2025-26 and others). That report's kind (the 17th field's third
-  item): "d" discharged (Committee skipped, ↷), "x" reported against it (stopped in committee: New Hampshire's
+  item): "d" discharged ("Committee skipped"), "x" reported against it (stopped in committee: New Hampshire's
   "Inexpedient to Legislate"), "r" only referred there (in committee), "c"/"n" placed on the calendar or never referred.
   Congress's reports count ("Reported by Senator X", "Reported (Amended) by the Committee on ..."; "Ordered to be
   reported" only with a later report). **Road and status from the record (2026-12-06, the owner):** a house that passed
@@ -1169,10 +1169,18 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   the Rules Committee; never got a floor vote" (billfacts.js's `heldOf()`; sent from Rules to another policy committee,
   it's back in committee); Maine's bills both houses passed to be engrossed show both floors ✓ and "Enactment" as the
   step not taken, "Engrossed by both houses; never enacted" (`STATE.engrossedBoth`), and a bill killed before the
-  session ended says when and how (`endedNote()`). Every ✕ and ↷ step has a tip saying what stopped it ("Referred to
+  session ended says when and how (`endedNote()`). Every ✕ and "skipped" step has a tip saying what stopped it ("Referred to
   the Senate Social Services Committee; no vote", "Never voted on in the Senate", "Voted down in the House May 21,
   2026, 204–216", "The House committee recommended against it"); a bill held at the other house's desk reads "Next: the
-  Senate sends it to a committee" ("... takes it up" once on its calendar). Measured with test/panel_check.js (checks 4 and 6) on 18 states;
+  Senate sends it to a committee" ("... takes it up" once on its calendar). **In words, under the road (2026-12-07, the
+  owner):** a skipped committee is the words "Committee skipped" (dashed, grey; no ↷ icon), its tip in plain words ("Taken
+  out of committee without a committee vote", "Put straight on the Senate's calendar, without a committee": Congress's
+  Rule XIV, H.R. 755 of the 119th, secondReport "c"); and every bill short of a law or veto has a sentence right under the
+  road saying where it stands with dates (`standNote()`): "Passed the Senate on Mar 5, 2026, without a committee vote.",
+  "Passed the House on Jan 29, 2026, but the Senate never voted on it. The Senate passed its own copy, SB5879 ↗, on Feb
+  13, 2026, instead.", "Introduced in the Senate on Jan 5, 2026; it never got out of the Senate Judiciary Committee."
+  The Next block's "It passed the House but not the Senate." (planFor()'s `stopped`) isn't said again. The top links'
+  "·" ends the first line when they wrap at phone width. Measured with test/panel_check.js (checks 4 and 6) on 18 states;
   docs/data-traps.md. "twinLaws" (a law
   that is two chapters), "twinVetoes", outcomes()' seventh count (pairs; the odds note says so where no pair both became
   law). Light history: MD and TX paired by title; FL by its Open States actions' substitution lines (states/fl/light.py,

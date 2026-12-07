@@ -548,7 +548,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   calendar, and the road showed "✓ Committee"; then "Motion to proceed to consideration of measure rejected in Senate by
   Yea-Nay Vote. 36 - 51" (Dec 3), and it still read "Awaiting a floor vote" with "63% of bills that reach the Senate
   floor pass it". Now the line reads "Discharged from the Senate ... Committee by petition", the road marks that
-  committee "↷ Committee" (skipped, tracker.html's dischargedByPetition()), and states/us/profile.js's endedNote() stops
+  committee "Committee skipped" ( tracker.html's dischargedByPetition()), and states/us/profile.js's endedNote() stops
   a bill whose motion to proceed was rejected with nothing after it on the floor: "The Senate voted not to take it up"
   ("The Senate voted 36–51 not to take it up, Dec 3, 2026."), no floor odds, with a line on the Review Act's fast track
   for those resolutions. test/wording_check.js FAILs on a bill at stage 0-1 whose last floor step is such a rejected
@@ -631,7 +631,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
     by both houses; never enacted" (`STATE.engrossedBoth`). A bill killed before the Legislature ended ("Placed in
     Legislative Files (DEAD)" on another day) says when and how (`endedNote()`: HLD532 of 2025-26, Jun 18, 2025).
   - **A committee that didn't act:** a house that passed the bill with its committee discharged, under suspension of the
-    rules with no report, never referred, or referred only for printing shows the committee skipped (↷), not ✓
+    rules with no report, never referred, or referred only for printing shows "Committee skipped", not ✓
     (states/roadfacts.py's `committee_skips()`: Congress's S195, HR1011, HR1721; Idaho's H931; Michigan's SB596).
   - **The second house:** referred and not reported, in committee; reported against it ("Inexpedient to Legislate":
     New Hampshire's SB211), stopped in committee; Kentucky's last-day "taken from the Orders of the Day; recommitted"
