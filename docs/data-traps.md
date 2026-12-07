@@ -858,3 +858,24 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   message. `read_pdf()` now takes the bill the letter itself names ("I veto House Bill 1736") and allows the missing space,
   and reads each year's publication once more (`DLS_READER`). data_check FAILs on an explanation kept for a bill that
   wasn't vetoed.
+- **A committee hearing hidden behind an older "latest step" (Alaska, 2026-12-07).** The owner found SB 124 of 2025
+  (joined with HB 131) "Heard and held in the Labor and Commerce Committee" on Mar 27, 2026 in "Every action", while its
+  row and status said "Referred to the Labor and Commerce Committee · Mar 10, 2025" and History "1 step, last Mar 10,
+  2025". Many profiles list hearings in `routine` (so they aren't "New" in the Watchlist), and billfacts.js's
+  `realStep()`, the latest step a row, the status and the "Latest step" sort name, skipped every routine line; History
+  showed no action lines at all, only key dates, votes and videos. On main's code, bills whose shown step was older than a
+  hearing that took place: Alaska 211 (2023-24) and 227 (2025-26), Maryland 779, 882 and 944 (2024-2026, "Hearing
+  (Judiciary)", dated the hearing's day), Connecticut 114-264 a year ("Public hearing"), Missouri 247, 190, 166 ("Public
+  hearing held by the ... Committee"), Congress 101, 43, 81 (the Senate's "Committee on ... Hearings held."), California
+  19-33 a session (a hearing's result, "In committee: Set, first hearing. Referred to Appropriations suspense file."),
+  Rhode Island 22 ("Committee heard"), Maine 8 ("Work Session Held: TABLED"), West Virginia 81 and 75 (2025, 2026, "The
+  Judiciary Committee discussed it", its markups). billfacts.js's `HEARD` (a state can set
+  `heard`) names these lines; `realStep()` counts them when dated on or before today, even if a profile lists them as
+  routine (the same day, "Hearings are news", 56abbf40, took them out of every routine list, so the counts above are
+  as of before both), `WRITTEN` puts Congress's, Rhode Island's, Oregon's and Maine's in plain words ("Committee work
+  session; tabled"; California's and Maryland's are the profiles' actionWords()), and History adds each as a line
+  (`heardLines()`, in a row's words, the other bill's named on a joined record: "HB 131: Heard and held ..."), with its
+  video, unless that committee's vote or report is already on that day. Scheduled, moved or cancelled hearings (Massachusetts, Hawaii,
+  Texas, Nebraska, New Hampshire) stay routine. test/wording_check.js FAILs a bill whose latest step shown is older than
+  such a hearing, or historyBlock() not showing them, and LOOKs at other committee lines newer than the step shown, by
+  wording, so a new way of writing a hearing is seen.
