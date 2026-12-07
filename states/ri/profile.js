@@ -5,7 +5,7 @@ const STATE = {
   name: "Rhode Island",
   abbr: "RI",
   // Steps that aren't news on a watchlist card.
-  routine: /^(Scheduled for|Meeting postponed|Committee postponed|Proposed Substitute|Substitute [A-Z]$|Committee heard|Committee continued|Committee voted to reconsider|Removed from|Senate held on desk|Scheduled to be heard)/i,
+  routine: /^(Proposed Substitute|Substitute [A-Z]$|Committee voted to reconsider|Removed from|Senate held on desk)/i,
   publicSite: "https://statebilltracker.org/ri/",
   listsApi: "https://state-lists.lists-worker.workers.dev",
   houses: { S: "Senate", H: "House" },

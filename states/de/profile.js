@@ -5,7 +5,7 @@ const STATE = {
   name: "Delaware",
   abbr: "DE",
   // Steps that aren't news on a watchlist card.
-  routine: /^(Introduced$|Amendment [HS]A .* (filed|withdrawn)|An amendment (filed|withdrawn)|The (House|Senate) vote:|Released by the|On the committee's agenda|Taken (from|off) the table|Laid on the table|Restored to the|CHAPTER \d+|The governor vetoed items)/,
+  routine: /^(Introduced$|Amendment [HS]A .* (filed|withdrawn)|An amendment (filed|withdrawn)|The (House|Senate) vote:|Released by the|Taken (from|off) the table|Laid on the table|Restored to the|CHAPTER \d+|The governor vetoed items)/,
   publicSite: "https://statebilltracker.org/de/",
   // Committee reports are signatures, not votes ("Reported Out of Committee (Judiciary) in House with 9 On Its Merits"):
   // tracker.html's reportLine().

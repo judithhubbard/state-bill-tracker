@@ -2505,8 +2505,8 @@ def write_issues(session, inputs, page, current, labels=None, light=None):
     """A session's bills on each national issue (issues.py), into data/issues_<session>.json for issues_site.py, which
     builds the issue pages from every state's files, by calendar year: {"state", "name", "session", "years" (P.YEARS),
     "upcoming", "label", "page", "total" (bills counted, for scale), "active" ({year: bills introduced or acted on}), "bills": [[issue ids, {issue: [filters]}, number,
-    title, stage, last action's date, "const" or "", year introduced (the session's first year at the earliest, so a
-    bill prefiled in December counts in its session's year), date it became law or "", {issue: the sentence that
+    title, stage, its latest news's day (not paperwork: bill_labels(); else the last action's), "const" or "", year
+    introduced (the session's first year at the earliest, so a bill prefiled in December counts in its session's year), date it became law or "", {issue: the sentence that
     matched} for titles under eight words, the record's other numbers, the sponsors' party (sponsor_class(): "D", "R", "B"
     or ""), the status words (bill_labels()), the issues it's on through one section of a larger bill (issues.part_issues():
     the lists say "One part of a larger bill")], ...]}. Local bills for one
@@ -2536,6 +2536,11 @@ def write_issues(session, inputs, page, current, labels=None, light=None):
     extra_ = light(idx) if light else None
     for b, i in zip(bills, idx):
         b[12] = labels[i][0] if labels else ""
+        # The day of its latest news (bill_labels()'s newsDay: not paperwork or a change of sponsors), the day the issue
+        # pages show and sort by, as the status rows' (2026-12-06: Congress's HR 1849 of 2025 showed Feb 4, 2026, the day
+        # a new first sponsor was named, for a bill last referred in March 2025). A light record has no history: its last.
+        if labels and len(labels[i]) > 2 and labels[i][2] and labels[i][2] < (b[5] or ""):
+            b[5] = labels[i][2]
         if extra_:
             b.append(extra_["urls"].get(i) or "")
             # (And what the issue pages' short panel shows for it: light_facts(), in issues/<id>/light.json.)

@@ -6,7 +6,7 @@ const STATE = {
   // What the Legislature is called in sentences ("the General Assembly isn't meeting until ...").
   bodyName: "the General Assembly",
   // Steps that aren't news on a watchlist card.
-  routine: /^(INTRODUCED|Prefiled|Placed on .*Agenda|Assigned .*sub|(Fiscal )?Impact [Ss]tatement|Bill text|Printed as|Committee substitute printed|Title replaced|Engrossed|Read (first|second) time|Constitutional reading|Enrolled$|Signed by (Speaker|President)|Governor's Action Deadline|Acts of Assembly Chapter text|Conference report released|Conference substitute printed|Taken up|Passed by for the day|Rules suspended|VOTE:)/,
+  routine: /^(INTRODUCED|Prefiled|Assigned .*sub|(Fiscal )?Impact [Ss]tatement|Bill text|Printed as|Committee substitute printed|Title replaced|Engrossed|Read (first|second) time|Constitutional reading|Enrolled$|Signed by (Speaker|President)|Governor's Action Deadline|Acts of Assembly Chapter text|Conference report released|Conference substitute printed|Taken up|Passed by for the day|Rules suspended|VOTE:)/,
   publicSite: "https://statebilltracker.org/va/",
   listsApi: "https://state-lists.lists-worker.workers.dev",
   // The House of Delegates ("H") is the lower house; its members are delegates.
@@ -241,7 +241,7 @@ const STATE = {
     "Passed the House or the Senate, but not both. Both houses have to pass the same text.",
     "Passed both houses. A bill the governor sent back with amendments waits here for the reconvened session.",
     "Passed both houses and sent to the governor, who can sign it, veto it, or send it back with amendments.",
-    "Signed by the governor.",
+    "Became law: signed by the governor, or enacted when the General Assembly accepted the governor's amendments.",
     "Vetoed by the governor. Overriding a veto takes two-thirds of each house.",
   ],
   pastStageTips: [

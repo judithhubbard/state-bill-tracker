@@ -14,7 +14,7 @@ const STATE = {
   repsWord: "Councilmembers",
   placeTag: "For one place",
   // Steps that aren't news on a watchlist card.
-  routine: /^(Introduced$|Notice of |Cancellation Notice|Act A[\d-]+ published|Returned from the Mayor|Committee Report Filed|Amendment|Oral Amendment|Mendelson \(|\(R\.? ?White\)|Agendized; not considered|NOT CONSIDERED|Not Considered|Postponed to)/,
+  routine: /^(Introduced$|Notice of (?!Public Hearing)|Act A[\d-]+ published|Returned from the Mayor|Committee Report Filed|Amendment|Oral Amendment|Mendelson \(|\(R\.? ?White\)|Agendized; not considered|NOT CONSIDERED|Not Considered|Postponed to)/,
   publicSite: "https://statebilltracker.org/dc/",
   listsApi: "https://state-lists.lists-worker.workers.dev",
   houses: { B: "Council" },
