@@ -1213,7 +1213,8 @@ ul.impact { margin: 0; padding-left: 20px; display: grid; gap: 8px; max-width: 7
 .road .rp.mid { grid-row: 1 / 3; align-self: center; }
 .road .rl { height: 1.5px; background: var(--refer); }
 .road .rl.on { background: var(--navy); }
-/* (The ?road=arrow mock: the handoff between the houses, behind the pills, in the connectors' colour.) */
+/* (The handoff arrow between the houses, behind the pills, in the connectors' colour; the lanes 22px apart only where
+   it's drawn: the owner, 2026-12-07.) */
 .road.arrow { row-gap: 22px; }
 .road.arrow .rj { height: 78px; }
 .road .rarrow { width: 100%; height: 78px; align-self: start; display: block; overflow: visible; }
@@ -5180,9 +5181,6 @@ function roadOf(b, dead = false) {
   const agree = now?.step === "agree" || now?.step === "final" ? (dead ? "stop" : "now") : b.rewrite && lanes.length === 2 && b.stage >= 3 ? "done" : "";
   return { lanes, now, gov, final, agree };
 }
-// A mock behind ?road=arrow (the owner, 2026-12-07, to decide): the road's handoff from the first house to the second as a
-// thin arrow (roadPic()). Visitors without the flag see the road as before.
-const ROAD_ARROW = (() => { try { return new URLSearchParams(location.search).get("road") === "arrow"; } catch (e) { return false; } })();
 function roadPic(b, dead = false) {
   const R = roadOf(b, dead), D = b.dates;
   const short = (h) => { const n = HOUSE[h] || ""; return n.length > 10 ? n.split(" ")[0] : n; };
@@ -5224,14 +5222,14 @@ function roadPic(b, dead = false) {
   // house's floor ("changed it", under its name) curves into it; then the governor in the same lane. Its lane is a little
   // taller, for the step's two lines (the curve's ends: y 19 and 60 of 74 when it's the top lane).
   const asym = rows === 2 && R.now?.step === "agree" && !R.now.conf && (R.agree === "now" || R.agree === "stop");
-  // (The mock: from the first house's Floor ✓ down through the gap between the lanes to the second house's first step, its
+  // (The handoff arrow, the owner, 2026-12-07: from the first house's Floor ✓ down through the gap between the lanes to the second house's first step, its
   // Committee, or straight down to its Floor when the committee was skipped; in the columns' own places (Committee 116px,
   // its line 14px, Floor 80px: centers at 58 and 170). No arrow where nothing crossed: one house only, a bill that never
   // left the first house, a pair whose copies each passed only their own house.)
   // (The lanes 22px apart instead of 8 where it's drawn, so the turn reads: the second lane's top at y 50.)
   // (The lower house is on top, so a Senate bill's arrow goes up: from its Floor's top (y 50) to the House's steps' bottom (28).)
   const fromI = R.lanes.findIndex((l) => l.h === b.vers[0]?.p[0]), fromL = R.lanes[fromI], toL = R.lanes[1 - fromI];
-  const arrowOn = ROAD_ARROW && rows === 2 && !UNI && !asym && !rw && !(pairFacts(b) && b.stage < 3) && !!fromL && fromL.floor === "done";
+  const arrowOn = rows === 2 && !UNI && !asym && !rw && !(pairFacts(b) && b.stage < 3) && !!fromL && fromL.floor === "done";
   if (arrowOn) {
     const to = toL.comm === "skip" ? 170 : 58, up = fromI === 1;
     const d = up ? (to === 170 ? "M170 50V33" : "M170 50V39H58V33") : (to === 170 ? "M170 28V45" : "M170 28V39H58V45");
