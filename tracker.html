@@ -2166,7 +2166,7 @@ function vetoMemo(b) {
   return `<div class="chapam"><b>${gov} ${what} (${esc(v.nums)})${v.kind === "conditional" ? " back with changes" : ""} in ${esc(v.year)}.</b>${memoText(v.text, `What ${EXEC.the} wrote`, v.scan)}</div>`;
 }
 // A pocket veto has no message: a short line where it would be, in the profile's words (STATE.pocketVeto: "Pocket veto:
-// the governor didn't sign it within 10 days after the session ended, so no message is issued."), only where the bill's
+// the governor didn't sign it within 10 days after the session ended, so no message was issued."), only where the bill's
 // own history says it was one; "Pocket veto" is explained by the profile's tip for a bill the governor doesn't sign.
 function pocketNote(b) {
   const p = STATE.pocketVeto;

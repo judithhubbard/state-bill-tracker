@@ -16,7 +16,7 @@ const STATE = {
   unsigned: [{ law: "While the Legislature meets, not signed in 5 days: becomes law", tip: "Not counting Sundays." }, { dies: "Not signed 15 days after the session: dies (pocket veto)", term: "pocket veto", tip: "A bill that arrives in the session's last 5 days dies if not signed within 15 days after the session ends, with no veto to override." }],
   // A pocket veto's bill panel says why there's no veto message (tracker.html's pocketNote(); only where the
   // bill's history says "pocket veto"; "Pocket veto" is explained by the unsigned line's tip above).
-  pocketVeto: "Pocket veto: the governor didn't sign it within 15 days after the session ended, so no message is issued.",
+  pocketVeto: "Pocket veto: the governor didn't sign it within 15 days after the session ended, so no message was issued.",
   override: { t: "Two-thirds can override", tip: "Two-thirds of each house's members (68 representatives, 32 senators); three-fourths for a bill with an emergency clause." },
   titles: { S: "Sen.", H: "Rep." },
   memberWords: { S: "state senator", H: "state representative" },

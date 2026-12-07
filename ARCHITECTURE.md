@@ -241,7 +241,7 @@ opened (`later()`, `STALE`, `showView()`).
   from a scanned letter by OCR (states/letters.py's `scanned()`/`ocr_letter()`: WY, MT, OR, SC, NC, AZ, KY, TX, a few WI)
   ends with "Read from a scanned letter; a word may be off. Original letter ↗". `pocketNote()`
   (2026-12-07, in the same place): a vetoed bill with no message of its own whose history says "pocket veto" gets the profile's
-  `STATE.pocketVeto` line ("Pocket veto: the governor didn't sign it ..., so no message is issued.", "Pocket veto" a TERM
+  `STATE.pocketVeto` line ("Pocket veto: the governor didn't sign it ..., so no message was issued.", "Pocket veto" a TERM
   with the `unsigned` dies line's tip); set for AL, NM, NJ, ME, MI, OK. Letters copied by hand: `vetoes_by_hand.json`
   (notes/vetoes-by-hand.md). A watchlist card opened below its row (`watchCard(x, true)`) is the same panel: its own "What you
   can do" (`.wcan`), then `fillDetail()` of a `details.morebill.inplace`. `historyTags()`.

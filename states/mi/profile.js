@@ -16,7 +16,7 @@ const STATE = {
   unsigned: [{ law: "Not signed in 14 days: becomes law", tip: "Counted from the hour it arrives, weekends included." }, { dies: "Not signed after the Legislature adjourns for good: dies (pocket veto)", term: "pocket veto", tip: "If the Legislature adjourns for good before the 14 days are up, an unsigned bill dies, with no veto to override." }],
   // A pocket veto's bill panel says why there's no veto message (tracker.html's pocketNote(); only where the
   // bill's history says "pocket veto"; "Pocket veto" is explained by the unsigned line's tip above).
-  pocketVeto: "Pocket veto: the Legislature had adjourned for good and the governor didn't sign it, so no message is issued.",
+  pocketVeto: "Pocket veto: the Legislature had adjourned for good and the governor didn't sign it, so no message was issued.",
   override: "Two-thirds can override",
   titles: { S: "Sen.", H: "Rep." },
   memberWords: { S: "state senator", H: "state representative" },

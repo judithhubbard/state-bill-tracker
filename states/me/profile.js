@@ -20,7 +20,7 @@ const STATE = {
   unsigned: [{ law: "Not signed in 10 days: becomes law", tip: "Not counting Sundays." }, { dies: "Not signed, and the Legislature doesn't meet again: dies (pocket veto)", term: "pocket veto", tip: "When the Legislature adjourns first, the governor can hold a bill until three days after it meets again. If it doesn't meet again, the bill dies, with no veto to override." }],
   // A pocket veto's bill panel says why there's no veto message (tracker.html's pocketNote(); only where the
   // bill's history says "pocket veto"; "Pocket veto" is explained by the unsigned line's tip above).
-  pocketVeto: "Pocket veto: the governor held it until the Legislature ended, so no message is issued.",
+  pocketVeto: "Pocket veto: the governor held it until the Legislature ended, so no message was issued.",
   override: { t: "Two-thirds can override", tip: "Two-thirds of the members present in each house." },
   titles: { S: "Sen.", H: "Rep." },
   memberWords: { S: "state senator", H: "state representative" },
