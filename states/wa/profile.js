@@ -99,7 +99,9 @@ const STATE = {
   // again: the panel's one-line summary.
   resetNote(b) {
     const D = b.dates, reset = D.died, H = { S: "Senate", A: "House" };
-    if (!reset) return "";
+    // (A joined pair each house passed only its own copy of, b.stalledPair: the line under the road tells each copy's
+    // passage and its reset, stalledNote(); one line, not two. 2026-12-06.)
+    if (!reset || b.stalledPair) return "";
     const passes = { S: D.passSAll || [], A: D.passAAll || [] };
     const before = ["S", "A"].filter((h) => passes[h].some((d) => d < reset));
     if (!before.length) return "";

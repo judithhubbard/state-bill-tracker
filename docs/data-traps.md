@@ -548,7 +548,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   calendar, and the road showed "✓ Committee"; then "Motion to proceed to consideration of measure rejected in Senate by
   Yea-Nay Vote. 36 - 51" (Dec 3), and it still read "Awaiting a floor vote" with "63% of bills that reach the Senate
   floor pass it". Now the line reads "Discharged from the Senate ... Committee by petition", the road marks that
-  committee "↷ Committee" (skipped, tracker.html's dischargedByPetition()), and states/us/profile.js's endedNote() stops
+  committee "Committee skipped" ( tracker.html's dischargedByPetition()), and states/us/profile.js's endedNote() stops
   a bill whose motion to proceed was rejected with nothing after it on the floor: "The Senate voted not to take it up"
   ("The Senate voted 36–51 not to take it up, Dec 3, 2026."), no floor odds, with a line on the Review Act's fast track
   for those resolutions. test/wording_check.js FAILs on a bill at stage 0-1 whose last floor step is such a rejected
@@ -583,6 +583,68 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   `govDeadline`). History now holds only what happened; the due date is in the Next block's head ("the governor decides ·
   by about Dec 16", its estimate a dotted word: `dueTip()`). test/wording_check.js (via data_check) fails when
   historyBlock() reads `b.due` or `dueLabel`, and when a record has a step, key date or vote dated after today.
+- **Two copies counted as one bill passed both houses (Washington, 2026-12-05).** A joined record (twins, same-as bills,
+  companions) took each house's passage from either bill: states/twins.py's merge_twins() OR'd the passage flags, New
+  York's and New Jersey's groups, LegiScan's companions (Tennessee, Rhode Island ...) the same, so a House bill the House
+  passed and its Senate twin the Senate passed, neither taken up by the other house, read as passed both houses (WA HB
+  2120 of 2025-26; light totals: Washington 2017-18 722 past both houses, 686 by one bill). The owner's rule: passed both
+  houses only where one bill did. Each version now keeps its own passages ("passes": "S", "A", "SA"), such a pair keeps
+  the lead's own and is marked `stalledPair` (twins.py's `stalled()`; the panel's line under the road: "Each house passed
+  its own copy; neither passed the other house."). The light files written before were repaired from each file's last
+  version before its pairs were made (Washington, Mississippi, Alabama), else from the versions' own status words (Rhode
+  Island, New Jersey, Florida 2016; a house with two passages left as it was: RI H 7099 of 2024 passed both in different
+  versions). data_check's `check_stalled_pairs()`, on every state and light file, fails on such a record counted as
+  passed both, or not marked, or marked when one bill did pass both.
+- **A stalled pair's panel telling the other copy's steps as the lead's (2026-12-06, the owner: NY A6448 / S4417).**
+  The road drew the record's passage dates, both copies' together, and the version's committee: NY A6448's Senate lane
+  read "✕ Committee ✓ Floor" (the Senate's passage was S4417's, in June 2025, reset in January 2026), WA HB 2120's Senate
+  committee "✕" though Ways & Means reported it on March 2, 2026; the line didn't say the other copy's vote had been
+  reset. Each copy's own facts now come from its own history (states/roadfacts.py), the line and road read only those,
+  and data_check's `check_stalled_panels()` runs tracker.html's stalledNote() and stalledLanes() on every pair
+  (test/stalled_check.js) and fails on a passage, reset, referral or report the copy's history doesn't show, Floor ✓
+  without the lead's counting passage there, or Committee ✓ in the other house without its report there. The same two
+  faults were in every bill's road: a first-year passage reset in January still "Floor ✓" (New York, about 150-700
+  bills a session; Washington, 40-80), and a one-number bill reported out of the second house's committee shown still in
+  it while its committee reads "Rules" or the like (2021-26: UT 148, WA 146, TX 76, IL 52, NC 41, AK 33, KY 17, MD 9,
+  CA 5, PA 4, OH 3, GA 2, MO 2, MI, MT and WV 1). A report counts only after a referral in that house and before any
+  later hearing or referral to another committee there (states/roadfacts.py's second_report(): Maryland's second-house
+  "REPORTED" dates come before the hearing; Texas's "Reported engrossed", New Hampshire's "Committee Report: Rereferred",
+  West Virginia's "... and sent it on to Judiciary" and Louisiana's "RECOMMITTED TO FINANCE" aren't reports out).
+  check_stalled_panels() on every pair (2026-12-06): 81 stalled pairs in 2017-26 (NY 38, US 10, TX 8,
+  MD 6, HI, RI, WA 3, IL, VA 2, AL, GA, MS, NM, SC, WY 1), none with a claim its history doesn't back.
+- **The road and status words against the bill's own record (2026-12-06, test/panel_check.js's checks 4 and 6, the
+  owner's decisions).** `roadOf()` drew a house's committee ✓ whenever that house passed the bill, a committee that
+  approved a bill as ✕ once it sat in Rules, and Maine's second house ✕ after both engrossed it. Now:
+  - **Held in Rules:** a bill its committee approved and sent toward the floor (`dates.floor`), then sent to or held in a
+    Rules committee (Illinois's Rule 19 re-referrals and Assignments, New York's end-of-session "COMMITTED TO RULES",
+    Washington's X file) or with nothing after it, shows Committee ✓, Floor ✕ ("Held in the Rules Committee; never got
+    a floor vote."), its status "Held in the Rules Committee; never got a floor vote" and its Next line the same
+    (BillFacts' `heldOf()`). Sent from Rules to another policy committee, it's back in committee; approved by Rules
+    since (Missouri's "The Rules - Legislative Committee voted do pass"), "Approved by committee; never got a floor
+    vote"; a policy committee named for rules too (Idaho's "Judiciary, Rules and Administration") isn't a Rules
+    committee. One that passed before the end-of-year reset, or whose passage was reconsidered (New York's S4408A of
+    2025-26), did get a vote: "Held in the Rules Committee", without "never got a floor vote". A passage that still
+    counts isn't held (Utah's HJR 25 of 2026, stage 0 though the House passed it). The other house's own copy of a
+    joined pair, reported and then held in Rules (Wisconsin's AB 229 beside SB 227 of 2025-26, New York's same-as
+    bills), shows the same in that house's lane (`heldVer()`).
+  - **Maine:** both houses' engrossment drawn as both floors ✓ and "Enactment" as the step not taken; status "Engrossed
+    by both houses; never enacted" (`STATE.engrossedBoth`). A bill killed before the Legislature ended ("Placed in
+    Legislative Files (DEAD)" on another day) says when and how (`endedNote()`: HLD532 of 2025-26, Jun 18, 2025).
+  - **A committee that didn't act:** a house that passed the bill with its committee discharged, under suspension of the
+    rules with no report, never referred, or referred only for printing shows "Committee skipped", not ✓
+    (states/roadfacts.py's `committee_skips()`: Congress's S195, HR1011, HR1721; Idaho's H931; Michigan's SB596).
+  - **The second house:** referred and not reported, in committee; reported against it ("Inexpedient to Legislate":
+    New Hampshire's SB211), stopped in committee; Kentucky's last-day "taken from the Orders of the Day; recommitted"
+    isn't a new referral (SB124). A record whose companion stopped before the passage (Minnesota's "Replaced by HF
+    3131") reads the other house's steps from the passed bill's own history (HF3131 of 2025-26: referred to the Senate
+    Transportation Committee, not reported). Wyoming's failed introductions read "Failed introduction" (HB110); Vermont's
+    "relieved ... and committed to" names the new committee (S46); Massachusetts's refusal of the other branch's
+    amendment ("NON-concurred") leads to a conference, not the refusing branch's vote. Congress's "Received in the
+    Senate. Read twice. Placed on Senate Legislative Calendar under General Orders." was shortened to "Received in the
+    Senate and read twice", so 29 bills of the 119th (H.R. 755) read as held at the desk ("Next: the Senate sends it to
+    a committee") instead of on the Senate's calendar; the line now keeps "; placed on the calendar" (2026-12-07). A
+    one-number bill only referred to the second house's committee names that committee in its ✕ tip, not the version's
+    own, which may be back in the first house's (Washington's SB 5081 of 2025-26 read "the House Rules Committee").
 - **Roll calls and floor actions as change logs (Arizona's web service, 2026-12-05).** The vote answers
   (StandingVote*, FloorVotes*) and FloorActionsByBill are logs too: each roll call is an "A" row, then a "U" row each time
   it is rewritten (2026: 13,974 committee roll-call rows for about 2,700 roll calls; 1,720 floor rows, 47 repeats; HB 2949
