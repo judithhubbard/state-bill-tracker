@@ -8120,6 +8120,20 @@ function partyTag(b, counts = true) {
   const label = [d && `${d} Democrat${d === 1 ? "" : "s"}`, r && `${r} Republican${r === 1 ? "" : "s"}`].filter(Boolean).join(", ");
   return `<span class="ptyline" title="${b.rewrite ? `Sponsors and co-sponsors of the ${esc(HOUSE[b.rewrite.h])}'s new text` : "Sponsors and co-sponsors, both versions"}"><span class="pty ${k}">${k === "B" ? "D+R" : k}</span>${counts ? ` Sponsors: ${label}` : ""}</span>`;
 }
+// The line under a bill's title: each version's sponsor with their party letter where it's known, then the sponsors' party
+// as the lists' badge says it (b.pclass: "D", "R" or "D+R") where the letters don't already say it: "David Tikoian (D) /
+// Gregory Costantino (D) · D+R" (2026-12-07, the owner). Plain and in the line's own muted color; a committee, or a member
+// whose party isn't known, has no letter (build_data.py's sponsor_letters()).
+function sponsorsLine(b) {
+  const shown = b.vers.map((v, i) => [v.sponsor, NOPARTY ? "" : (b.spParty || "")[i] || ""]).filter(([n]) => n)
+    .map(([n, p]) => [n, /^[A-Z]$/.test(p) ? p : ""]);
+  if (!shown.length) return "";
+  const names = shown.map(([n, p]) => `${esc(n)}${p ? `&nbsp;<span${PARTY_WORD[p] ? ` title="${PARTY_WORD[p]}"` : ""}>(${p})</span>` : ""}`).join(" / ");
+  const k = NOPARTY ? "" : b.pclass || "", want = k === "B" ? "DR" : k;
+  const have = ["D", "R"].filter((p) => shown.some((x) => x[1] === p)).join("");
+  const tag = want && want !== have ? ` · <span title="${esc(k === "B" ? "Sponsors' party: sponsors from both parties" : `Sponsors' party: every main sponsor is a ${PARTY_WORD[k]}`)}">${k === "B" ? "D+R" : k}</span>` : "";
+  return `<span class="spline">${names}${tag}</span>`;
+}
 const NARROW_TAG = { person: "For one person", org: "For one group", naming: "Road or place naming", place: STATE.placeTag || "For one city or county" };
 const chapTag = (b) => amendedBills(b) ? `<span class="tag chap">${TERM("Chapter amendment", CHAPTER_AMENDMENT)}</span>`
   : b.memo && changesAgreed(b) ? `<span class="tag chap">${TERM(changesMade(b) ? "Changed by a later bill" : "Changes to come", CHANGES_AGREED)}</span>` : "";
@@ -8151,7 +8165,7 @@ function billRow(b) {
           <div class="nums"><span>${esc(first)}</span>${second ? `<span class="other">${esc(second)}</span>` : ""}<span class="starspace" aria-hidden="true">${starSpace(b)}</span></div>
           <div class="main">
             <div class="title">${esc(b.title)}${newsTags(b)}</div>
-            <div class="meta">${pageRole(b)}${b.sponsors.map(esc).join(" / ")}</div>
+            <div class="meta">${pageRole(b)}${sponsorsLine(b)}</div>
             ${one ? `<div class="tags">${one}</div>` : ""}
           </div>
           <div class="status bstat">${track(b)}${statusText(b)}</div>
@@ -9240,7 +9254,7 @@ function watchCard(x, bodyOnly) {
             : `<span class="stance fixed ${x.stance}" title="The position of whoever shared this list">${x.stance === "oppose" ? "Oppose" : "Support"}</span>`}`
           : watchButton(b, true, true)}</div><span class="stg s${b.stage}${statusParts(b)[2]}">${esc(statusLabel(b))}${esc(due)}</span></div>
         <h3><button class="wtitle" type="button" data-wtitle aria-expanded="${open}">${esc(b.title)}</button>${SHARED ? "" : newsTags(b)}</h3>
-        ${b.sponsors.length ? `<p class="wspons">${b.sponsors.map(esc).join(" / ")}</p>` : ""}
+        ${b.sponsors.length ? `<p class="wspons">${sponsorsLine(b)}</p>` : ""}
         ${x.key ? `<div class="wask"><span><b>${esc(andList([x.key, ...(x.more || [])].map(titleOf)))}:</b> ${esc(x.key.ask)}</span>${x.more?.length ? "" : `<button class="act-btn small primary" type="button" data-email="${b.idx}">${copyLabel(x.key)}</button>`}</div>` : ""}
         ${SHARED_META?.notes?.[baseNum(b.nums[0])] ? `<div class="pubnote"><b>Note from ${esc(SHARED_META.group)}:</b> ${esc(SHARED_META.notes[baseNum(b.nums[0])])}</div>` : ""}
         ${logged ? `<p class="wlogged">${num(logged)} action${logged === 1 ? "" : "s"} logged</p>` : ""}
@@ -9740,14 +9754,21 @@ function histHint(html) {
   const last = times.length ? times[times.length - 1].replace(/<\/?time>/g, "") : "";
   return n ? `${n} step${n === 1 ? "" : "s"}${last ? `, last ${last}` : ""}` : "";
 }
-// "Robert Wittke and 29 others · 30 Republicans".
+// "Robert Wittke and 29 others · 30 Republicans". A joined record (identical House and Senate bills) names each bill's
+// sponsor and counts everyone on either, as the party count does: "David Tikoian, Gregory Costantino and 14 others · 14
+// Democrats, 2 Republicans" (2026-12-07, the owner: Rhode Island's S830 counted its own bill's "8 others" against both
+// bills' parties). The count is the build's (partyCount's third: build_data.py's sponsor_total()), the same people by
+// house and name; a page built before it counts the names here.
 function sponsHint(b) {
   const vs = nowVers(b);
-  const names = new Set(vs.flatMap((v) => [v.sponsor, ...v.cosponsors]).filter(Boolean).map(lastName));
-  const listed = Math.max(names.size, ...vs.map((v) => (v.cosp || 0) + (v.sponsor ? 1 : 0)));
-  const lead = vs[0]?.sponsor || "";
+  const names = new Set(vs.flatMap((v) => [v.sponsor, ...v.cosponsors].filter(Boolean).map((n) => `${v.p[0]}|${n}`)));
+  const total = b.partyCount?.[2];
+  const listed = total > 0 ? total : Math.max(names.size, ...vs.map((v) => (v.cosp || 0) + (v.sponsor ? 1 : 0)));
+  const leads = [...new Set(vs.map((v) => v.sponsor).filter(Boolean))].slice(0, 2);
+  const rest = listed - leads.length;
   const party = NOPARTY ? "" : partyTag(b).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").replace(/^.*?Sponsors?:\s*/i, "").trim();
-  return [lead ? `${lead}${listed > 1 ? ` and ${num(listed - 1)} other${listed === 2 ? "" : "s"}` : ""}` : "", party].filter(Boolean).join(" · ");
+  const who = !leads.length ? "" : rest > 0 ? `${leads.join(", ")} and ${num(rest)} other${rest === 1 ? "" : "s"}` : andList(leads);
+  return [who, party].filter(Boolean).join(" · ");
 }
 // A large bill's fold says what's in it: "Its main parts: school vouchers, firearms, …" (in place of its formal title).
 const mainHint = (b) => { const p = mainParts(b); return p && p.main.length ? clipText(`Its main parts: ${p.main.map((x) => x[2]).join(", ")}`, 90) : ""; };
@@ -11534,7 +11555,7 @@ function decode(raw) {
   // (On the public site, the bills whose titles and histories came in the list part; the rest come next.)
   const rowsIn = raw.rowsIn ? new Set(raw.rowsIn) : null;
   raw.bills = rows.map((r, i) => {
-    let [title, summary, laws, comms, topics, flags, stage, passedIn, chapter, veto, comm, last, cosp, act, lawCode, program, law, vers, intro, hist, kd, parties, votes, agenda, places, mainTopic, similar, memo, vetoNote, partOf, news, rewrite, into, videos, differHow, pclass] = r;
+    let [title, summary, laws, comms, topics, flags, stage, passedIn, chapter, veto, comm, last, cosp, act, lawCode, program, law, vers, intro, hist, kd, parties, votes, agenda, places, mainTopic, similar, memo, vetoNote, partOf, news, rewrite, into, videos, differHow, pclass, spParty] = r;
     summary = decodeSummary(summary, title);
     const dates = Object.fromEntries(KEY_DATES.map((k, i) => [k, kd[i] ? day(kd[i].split(";").pop()) : null]));
     // Every date each house passed it (a bill sent back in year two may pass twice).
@@ -11554,6 +11575,8 @@ function decode(raw) {
       partyCount: Array.isArray(parties) ? parties : [0, 0],
       // (Its sponsors' party, "D", "R", "B" or "": build_data.py's sponsor_class(), the watchlist row's badge.)
       pclass: pclass || "",
+      // (Each version's sponsor's party letter, "DD", "-" where it isn't known: build_data.py's sponsor_letters().)
+      spParty: typeof spParty === "string" ? spParty : "",
       parties: partiesOf(parties),
       // (An entry's last item may be its room and live video page: {room, live}, build_data.py's agenda_of(); and, where a
       // state's testimony form is addressed by the hearing, the hearing's id, or the committee's testimony address from
