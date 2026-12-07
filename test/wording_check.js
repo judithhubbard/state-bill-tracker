@@ -118,6 +118,13 @@ if (notSigned.length && signedNames.length) {
   fails.push(`${s}: stage 5 is named "${signedNames[0]}" (STATE.stageText) but ${notSigned.length} of ${laws.length} laws weren't signed by the record ` +
     `(${notSigned.slice(0, 4).map((b) => `${b.n[0]}: ${T.lawLine(b)}`).join("; ")})`);
 }
+// Stage 5's tip (STATE.stageTips[5]) saying only "Signed by the governor." when laws weren't signed (Virginia's laws enacted
+// with the governor's amendments said so until 2026-12-07).
+const tip5 = (S.stageTips || [])[5] || "";
+if (notSigned.length && /^Signed by [^,(]*\.$/.test(tip5)) {
+  fails.push(`${s}: stage 5's tip says "${tip5}" but ${notSigned.length} of ${laws.length} laws weren't signed by the record ` +
+    `(${notSigned.slice(0, 4).map((b) => `${b.n[0]}: ${T.lawLine(b)}`).join("; ")})`);
+}
 // Every law line's claim, against the record: over a veto needs a veto, without the signature a line saying so.
 const lawWrong = laws.filter((b) => {
   const l = T.lawLine(b);
@@ -157,6 +164,10 @@ say(undone, bills.length, 1, "bills worded as ended early whose last step sends 
 // tab's sessions table and charts said "Signed into law" until 2026-11-23). Checked in the page's source.
 const allLaws = [/<th>Signed/, /k-law"><\/i>Signed/, /\["s5", "Signed"\]/, /\["signed", "Signed", "l"\]/, /Signed into law or vetoed/];
 for (const re of allLaws) if (re.test(page)) fails.push(`tracker.html labels every law "Signed" (${re})`);
+// (The issue pages' older bills: their records don't say whether a law was signed, 2026-12-07.)
+try {
+  if (/\[signed, "Signed"\]/.test(fs.readFileSync(path.join(REPO, "lists_pages/issueopen.js"), "utf8"))) fails.push(`lists_pages/issueopen.js labels every older law "Signed"`);
+} catch (e) {}
 
 // 6b. Wording the owner approved replacing (2026-12-06, the wording review: scratchpad wording-review.md), so it doesn't
 // come back: in the page, the shared list scripts, the issue pages' build and every profile. Each entry: [where, the old
