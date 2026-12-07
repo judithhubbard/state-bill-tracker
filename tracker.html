@@ -4976,7 +4976,9 @@ function stalledNote(b) {
   // Floor votes on either copy in the other house: said as they were; else that the other house never voted on it.
   const votes = F.flatMap((c) => c[5].map((x) => `The ${esc(HOUSE[pairHouse(c[1] === "S" ? "A" : "S")])} voted on ${esc(c[0])} on ${fmtDate(x[0])}${x[1] != null ? ` (${x[1]}–${x[2]})` : ""} and didn't pass it.`));
   const [L, O] = F, l = pairCounts(L), o = pairCounts(O), oH = esc(HOUSE[pairHouse(O[1])]);
-  const first = l.last ? `Passed the ${esc(HOUSE[pairHouse(L[1])])} on ${fmtDate(l.last)}${l.counts ? (votes.length ? "" : `, but the ${oH} never voted on it`) : reset(L)}.` : "";
+  // (Its report out of the other house's committee, the road's Committee ✓ there: said, so the ✓ isn't read as a pass.)
+  const rep = Array.isArray(L[4]) && L[4][0] && !L[4][2] ? `; a ${oH} committee approved it on ${fmtDate(L[4][0])}, but the full ${oH} never voted on it` : "";
+  const first = l.last ? `Passed the ${esc(HOUSE[pairHouse(L[1])])} on ${fmtDate(l.last)}${l.counts ? (votes.length ? "" : rep || `, but the ${oH} never voted on it`) : reset(L)}.` : "";
   const second = o.last ? `The ${oH} passed its own copy, ${link(O)}, on ${fmtDate(o.last)}${o.counts ? (l.last ? ", instead" : "") : reset(O)}.` : "";
   return `<p class="rwnote stand">${[first, second, ...votes].filter(Boolean).join(" ")}</p>`;
 }
