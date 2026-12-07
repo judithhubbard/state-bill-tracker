@@ -229,3 +229,10 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   GitHub's copy), else `KNOWN` (read off the bills' pages: 2024 Jan 17, Senate Mar 14, House Mar 21, final Apr 5; 2025 Jan
   15, House Mar 26, Senate Apr 1, Apr 7; 2026 Jan 21, Senate Mar 18, House Mar 26, Mar 30), else the bill list (weeks
   early). Check in March 2027 that the roll calls give 2027's days.
+- **Sponsors the member list names otherwise (2026-12-06).** The bill list names a sponsor "Delegate Palakovich Carr",
+  "Delegate White Holland", "Senator Lewis Young", "Delegate Pena-Melnyk" or "Delegate Lewis, R.", and the member list's
+  dataName is "Carr", "Holland", "Young", "Peña-Melnyk", "Lewis": those bills kept the short name and had no party (the
+  sponsors' party badge empty for 297 of 2025's 1,797 bills, 249 of 2026's 1,881). convert.py's `by_end()` now takes the
+  one member of the house whose name ends so (accents dropped, with the initial's first letter): 281 and 236, the rest
+  committees, county delegations, the presiding officers' bills and members who left before the member list was read
+  (2025's Mangione, Senator Jackson, M.: the member list is only today's).

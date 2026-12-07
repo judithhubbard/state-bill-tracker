@@ -502,6 +502,18 @@ def load_session(session):
                 served["H" if m_.group(1) == "Delegate" else "S"].add(m_.group(2))
                 served["H" if m_.group(1) == "Delegate" else "S"].add(m_.group(2).split(",")[0])
     parties = _PARTIES.setdefault(session, {})
+    plain = lambda s: unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().lower()
+
+    def by_end(h, short):
+        """A member the bill list names otherwise than the member list's dataName (2026-12-06): a two-word surname
+        ("Delegate Palakovich Carr", "Delegate White Holland", "Senator Lewis Young": dataName "Carr", "Holland",
+        "Young"), an accent ("Pena-Melnyk": "Peña-Melnyk"), or an initial ("Delegate Lewis, R.": Robbyn Lewis). The one
+        member of the house whose name ends so (with that first initial), else None. 15% of the bills by members had
+        no party badge in 2025."""
+        last, _, init = plain(short).partition(", ")
+        found = [p for sid, p in people.items() if sid[0] == h and (plain(p["name"]).endswith(" " + last)
+                 or plain(p["dataName"]) == last) and (not init or plain(p["name"])[:1] == init[:1])]
+        return found[0] if len(found) == 1 else None
 
     def who(name):
         """"Delegate Ebersole" -> "Eric Ebersole"; committees, delegations and "Departmental" as written."""
@@ -509,7 +521,7 @@ def load_session(session):
         if not m:
             return text(name)
         h = "H" if m.group(1) == "Delegate" else "S"
-        p = by_data.get((h, m.group(2)))
+        p = by_data.get((h, m.group(2))) or by_end(h, m.group(2))
         full = p["name"] if p else m.group(2)
         if p and p.get("party"):
             parties[(h, full)] = p["party"][:1]

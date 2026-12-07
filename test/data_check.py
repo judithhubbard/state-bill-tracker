@@ -1252,6 +1252,59 @@ def check(state):
             say(state, "LOOK", f"sessions whose sponsors mostly have no party (a member list that didn't match?): {low}, "
                                f"best {100 * max(share.values()):.0f}%")
 
+    # Bills by legislators whose sponsors' party badge would be empty (2026-12-06: South Dakota's House bills name their
+    # Senate prime sponsor first, keyed by the Senate in its parties(), and 39% of its bills had no badge). A prime sponsor
+    # counts when party_of has them under the version's house or, failing that, under one other house only, as
+    # build_data.py's party_in() and sponsor_class() read it (keep them alike). Bills whose prime sponsors are committees
+    # or the governor's requests are left out, and so are members who are neither D nor R in the contacts files (Alaska's
+    # and the District's independents). A LOOK above 10% of the bills by members, a FAIL above 25%: a name spelled one way
+    # on the bills and another in the member list, or a house key that doesn't match.
+    if hasattr(C, "parties"):
+        body = re.compile(r"Committee|Management|Council\b|Commission|Caucus|Efficiency|Rules|request|Governor|Mayor|"
+                          r"Chair|Delegation|Department|Board|Office|Task Force|Leadership|Interim", re.I)
+        others = set()
+        for f in glob.glob(os.path.join(P.DATA, "contacts_*.json")):
+            try:
+                ppl = json.load(open(f)).get("people", {})
+            except (OSError, ValueError):
+                continue
+            for x in ppl.values():
+                if x.get("name") and not re.match(r"(Democrat|Republican)", x.get("party") or "") and x.get("party"):
+                    others |= {x["name"], x["name"].split()[-1]}
+        for s in sorted(loaded)[-2:]:
+            recs = loaded[s]
+            party = {k: p for k, p in C.parties(s, recs).items() if p in ("D", "R")}
+            if not party:  # (Nebraska's nonpartisan Legislature)
+                continue
+            byname = collections.defaultdict(dict)
+            for (h, n), p in party.items():
+                byname[n][h] = p
+
+            def has_party(h, n):
+                if (h, n) in party:
+                    return True
+                return len({p for hh, p in byname.get(n, {}).items() if hh != h}) == 1
+            named, missing = 0, collections.Counter()
+            for r in recs:
+                primes = [(v["p"][0], n) for v in r["vers"]
+                          for n in ([v["sponsor"]] + v.get("cosponsors", []))[:max(1, v.get("primes") or 1)]]
+                people = [(h, n) for h, n in primes if n and n not in ("—", "?") and not body.search(n)]
+                if not people:
+                    continue
+                if any(has_party(h, n) for h, n in people):
+                    named += 1
+                elif all(n in others or n.split()[-1] in others for _, n in people):
+                    continue
+                else:
+                    named += 1
+                    missing[people[0][1]] += 1
+            share = sum(missing.values()) / named if named else 0
+            if named >= 50 and share > 0.10:  # (Idaho's 35 bills by members, the rest its committees': too few)
+                say(state, "FAIL" if share > 0.25 else "LOOK",
+                    f"{s}: {sum(missing.values())} of {named} bills by members ({100 * share:.0f}%) have no D or R prime "
+                    f"sponsor in parties() (the rows' party badge empty; a name or house that doesn't match?), e.g. "
+                    f"{missing.most_common(5)}")
+
     # Each session against the state's others (2026-11-26, after Virginia's 2025 laws lost their chapters: its bill list
     # stopped carrying the column, 0 of 721, while 2023, 2024 and 2026 had all): a share far below what another session
     # shows means a reader stopped finding something. A FAIL for recent sessions, a LOOK for older ones (whose sources

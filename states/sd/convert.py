@@ -281,8 +281,11 @@ def load_session(session):
             left = False
         fate = ("passed" if left else "held" if "KILLED IN COMMITTEE" in texts_
                 else "defeated" if any(t.endswith("(failed)") for t in texts_) else "none")
-        names = []
-        for s in sorted(d.get("BillSponsor") or [], key=lambda s: s.get("SponsorType") != "P"):
+        # Prime sponsors ("P") first, the bill's own house's before the other's (the API lists a House bill's Senate prime
+        # first about half the time: HB 1052 of 2025, Senator Lapka before Representative Lems), then co-sponsors. Every
+        # prime counts as one ("primes"), so the sponsors' party badge (build_data.py's sponsor_class()) reads both houses'.
+        names, primes = [], 0
+        for s in sorted(d.get("BillSponsor") or [], key=lambda s: (s.get("SponsorType") != "P", s.get("MemberType") != origin)):
             m = member.get(s.get("SessionMemberId")) or {}
             mm = s.get("Member") or {}
             full = re.sub(r"\s+", " ", f"{mm.get('FirstName') or m.get('FirstName') or ''} {mm.get('LastName') or m.get('LastName') or ''}").strip()
@@ -290,10 +293,14 @@ def load_session(session):
                 parties[(s.get("MemberType"), full)] = s["Politics"]
             if full and full not in names:
                 names.append(full)
+                primes += s.get("SponsorType") == "P"
         if not names:  # a committee bill: "The Chair of the Committee on Judiciary at the request of the Chief Justice"
             c = text(d.get("BillCommitteeSponsor"))
             m = re.match(r"The Chair of the (?:Committee on )?(.+?)(?: at the request of (.+))?$", c)
-            names = [f"{m.group(1)} Committee" if m and not m.group(1).endswith("Committee") else m.group(1) if m else (c or "—")]
+            # ("The Chair of the House Committee on Appropriations": "House Appropriations Committee", not "House
+            # Committee on Appropriations Committee".)
+            g = re.sub(r"\bCommittee on ", "", m.group(1)) if m else ""
+            names = [f"{g} Committee" if m and not g.endswith("Committee") else g if m else (c or "—")]
         sponsor, cos = names[0], names[1:]
         if stage == 0:
             desc = f"In {HOUSE[where_h]} committee"
@@ -380,7 +387,7 @@ def load_session(session):
                 dates(lambda h, t: t == "VETOED"),
             ],
             "votes": votes, "firstComms": [(refs[0][0], refs[0][1], left)] if refs else [],
-            "vers": [{"p": p, "sponsor": sponsor, "district": 0, "cosponsors": cos, "primes": 1, "cosp": len(cos),
+            "vers": [{"p": p, "sponsor": sponsor, "district": 0, "cosponsors": cos, "primes": max(1, primes), "cosp": len(cos),
                       "statusDesc": desc, "committee": comm if place == "committee" and stage in (0, 2) else None,
                       "actions": [[s[0], s[2] if s[2].isupper() else s[3]] for s in steps],
                       "link": f"https://sdlegislature.gov/Session/Bill/{d.get('BillId') or listing.get('BillId')}"}],

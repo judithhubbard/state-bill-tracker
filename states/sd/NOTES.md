@@ -113,3 +113,12 @@ results matched to the minute, 66 by that committee's only recording of the day,
 recording only on a day the house voted on the bill. Sound only: "Audio ↗". 2025: 1,428 for 468 bills; 2026: 1,584 for
 527 of 577. Not linked: upcoming meetings (SDPB's live streams are per room, not per meeting). 2024 and 2023 fill on the
 first GitHub run.
+- **Sponsors' party badge (2026-12-06).** A bill's detail lists its prime sponsors ("P") in both houses (HB 1052 of 2025:
+  Senator Lapka, then Representative Lems), about half the time the other house's first, and the converter keyed each
+  member's party by their own house (MemberType) and kept "primes" at 1: a House bill led by its Senate prime found
+  no party under ("H", name), and the badge (build_data.py's sponsor_class()) was empty for 39% of the bills (2025: 192
+  of 498; 2026: 228 of 577), half of them bills by members. Now the primes are listed the bill's own house first and all
+  count ("primes"), and build_data.py's `party_in()` finds a member under the other house when the version's has none
+  (every state). Committee bills ("Judiciary Committee", the Chair at someone's request) still have no party; "The Chair of
+  the House Committee on Appropriations" is now "House Appropriations Committee", not "House Committee on Appropriations
+  Committee".

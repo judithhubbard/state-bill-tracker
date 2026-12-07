@@ -734,3 +734,10 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   Congress's full-committee markups by voice ("Ordered to be Reported (Amended) by Voice Vote.", about 230 a Congress)
   were left out the same way and are voice votes now. A scan of every other state's live History found no such lines
   left out (subcommittees' "Forwarded ... by Voice Vote" stay history lines).
+- **Sponsors listed from both houses, their party keyed by their own (South Dakota, 2026-12-06).** A version's sponsor
+  list can name members of the other house (South Dakota's prime sponsors in both houses, Colorado's and California's
+  joint authors), while each converter's parties() keys a member by their own house. The sponsors' party badge and the
+  [D, R] counts looked each name up under the version's house only, so 39% of South Dakota's bills had no badge.
+  build_data.py's `party_in()` now falls back to the one other house that has the name. data_check LOOKs when more than
+  10% of a recent session's bills by members (not committees, the governor's requests, or members who are neither D nor
+  R in the contacts files) have no D or R prime sponsor that way, and FAILs above 25%.

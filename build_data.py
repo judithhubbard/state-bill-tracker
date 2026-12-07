@@ -628,13 +628,34 @@ def current_vers(r):
     return r["vers"]
 
 
+def party_in(party_of, house, name):
+    """A sponsor's party: the version's own house's member of that name, else a member of the other house with it, when
+    only one is (a version lists both houses' sponsors without saying which: South Dakota's House bills name their
+    Senate prime sponsor and co-sponsors, Colorado's and California's too, and party_of keys each member by their own
+    house; until 2026-12-06 they were missed, and 39% of South Dakota's bills had no party badge)."""
+    p = party_of.get((house, name))
+    if p or not name or not party_of:
+        return p
+    kept = _BY_NAME.get(id(party_of))
+    if not kept or kept[0] is not party_of or kept[1] != len(party_of):
+        index = defaultdict(dict)
+        for (h, n), q in party_of.items():
+            index[n][h] = q
+        kept = _BY_NAME[id(party_of)] = (party_of, len(party_of), index)
+    other = {q for h, q in kept[2].get(name, {}).items() if h != house}
+    return other.pop() if len(other) == 1 else None
+
+
+_BY_NAME = {}  # (party_in(): each party_of's members by name, made once)
+
+
 def bill_parties(r, party_of):
     """How many sponsors and co-sponsors of each party are on either version (a rewritten bill: the new text's,
     current_vers()): [D, R]."""
     found = {}
     for v in current_vers(r):
         for n in [v["sponsor"]] + v.get("cosponsors", []):
-            p = party_of.get((v["p"][0], n))
+            p = party_in(party_of, v["p"][0], n)
             if p:
                 found[(v["p"][0], n)] = p
     vals = list(found.values())
@@ -666,7 +687,7 @@ def sponsor_class(r, party_of):
         names = [v["sponsor"]] + v.get("cosponsors", [])
         k = max(1, v.get("primes") or 1)
         for i, n in enumerate(names):
-            p = party_of.get((house, n)) if n else None
+            p = party_in(party_of, house, n) if n else None
             if p not in ("D", "R"):
                 continue
             everyone[(house, n)] = p
