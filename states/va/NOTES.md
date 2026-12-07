@@ -244,3 +244,6 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   Gov. Youngkin's 2025 releases are gone from the site, so 2025's 40 (38 of May 2, HB 1736 and SB 1348 of March 24) stay
   without: notes/vetoes-by-hand.md lists them for states/va/vetoes_by_hand.json (convert.py applies it after
   `veto_memos()`).
+- **HB 1736 and SB 1348 of 2025 (2026-12-07):** in the DLS publication all along, under "HB 1726." and "SB1348."; vetoes.py
+  now files a letter under the bill it names and allows the missing space, and reads each year's publication once more
+  (`DLS_READER`); data_check fails on an explanation kept for a bill that wasn't vetoed (docs/data-traps.md).

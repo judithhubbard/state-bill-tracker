@@ -1366,10 +1366,8 @@ textarea.ta-fld { resize: vertical; min-height: 4.6em; }
 .vetobox .vb-lead { margin: 0 0 6px; font-weight: 600; }
 .vetobox .vb-foot { margin: 6px 0 0; font-size: 0.85em; color: var(--ink-2); }
 .vb-pocket { margin: 2px 0 4px; }
-.vetobox .vb-who { margin: 0 0 4px; color: var(--ink-2); }
 .vetobox .vb-quote { margin: 0; padding: 1px 0 1px 12px; border-left: 3px solid var(--refer); }
 .vetobox .vb-quote p { margin: 0 0 8px; }
-.vetobox .wb-body.clamp { max-height: 9.4em; }
 /* "Issues: ... Topics: ..." at the foot of "What it does" (topicLine()). */
 .whatbox .wb-tags { margin-top: 10px; font-size: 14px; color: var(--ink-2); }
 .whatbox .wb-tags p { margin: 0 0 3px; }
@@ -2194,8 +2192,8 @@ function pocketNote(b) {
 // A vetoed bill's dated sentence under its road, where standNote() dates the steps of a bill still moving: "Vetoed on Jun
 // 17, 2026." (The decided bill's grey box below no longer says it.)
 const vetoDay = (b) => (b.stage === 6 && b.dates.vetoed ? `<p class="rwnote stand">Vetoed on ${fmtDate(b.dates.vetoed)}.</p>` : "");
-// The bill's own veto message, right under its road and its dated sentence (2026-12-07, the owner): plainly titled, its
-// first lines with "Read more" (whatBox()'s clamp and button); or the pocket-veto line where there's none. A law passed
+// The bill's own veto message, right under its road and its dated sentence (2026-12-07, the owner): plainly titled, a
+// closed row (pfold's style), the whole letter inside; or the pocket-veto line where there's none. A law passed
 // over the veto keeps the message and says so; a line-item veto's is on the law; New Jersey's conditional veto says what
 // became of the changes.
 function vetoTop(b) {
@@ -2212,12 +2210,15 @@ function vetoTop(b) {
   // Whitmer: "House Republicans spent ...', the closing quote after the whole text.
   const who = v.governor ? `${EXEC.title === "Governor" ? "Gov." : esc(EXEC.title)} ${esc(v.governor)}` : "";
   const paras = v.text.split("\n").filter((p) => p.trim());
-  const body = `<p class="vb-who">${who ? `From ${who}:` : `From ${esc(EXEC.the)}'s veto letter:`}</p><blockquote class="vb-quote">`
-    + paras.map((p, i) => `<p>${i ? "" : "“"}${esc(p)}${i === paras.length - 1 ? "”" : ""}</p>`).join("") + `</blockquote>`;
-  const long = v.text.replace(/\s+/g, " ").length > 330;
-  const foot = v.scan ? `<p class="vb-foot">Read from a scanned letter; a word may be off. <a href="${esc(v.scan)}" target="_blank" rel="noopener" data-out="veto-letter">Original letter ↗</a></p>` : "";
-  return `<section class="whatbox vetobox"><h4 class="wb-h">${title}</h4>${lead ? `<p class="vb-lead">${lead}</p>` : ""}<div class="wb-body${long ? " clamp" : ""}">${body}</div>`
-    + (long ? `<button type="button" class="linkish wb-more" aria-expanded="false">Read more</button>` : "") + foot + `</section>`;
+  const from = who ? `From ${who}` : `From ${esc(EXEC.the)}'s veto letter`;
+  const quote = `<blockquote class="vb-quote">` + paras.map((p, i) => `<p>${i ? "" : "“"}${esc(p)}${i === paras.length - 1 ? "”" : ""}</p>`).join("") + `</blockquote>`;
+  // (A letter copied from a published copy names it, linked: "From the copy published by Rhode Island Current, Jul 7, 2025 ↗".)
+  const foot = (v.scan ? `<p class="vb-foot">Read from a scanned letter; a word may be off. <a href="${esc(v.scan)}" target="_blank" rel="noopener" data-out="veto-letter">Original letter ↗</a></p>` : "")
+    + (v.credit ? `<p class="vb-foot">${v.creditUrl ? `<a href="${esc(v.creditUrl)}" target="_blank" rel="noopener" data-out="veto-copy">${esc(v.credit)} ↗</a>` : esc(v.credit)}</p>` : "");
+  // Closed by default, a row like "History" (2026-12-07, the owner): "▸ Why the governor vetoed it · From Gov. McKee";
+  // opened, the whole letter as the quote and its source under it.
+  return `<details class="pfold vetobox"><summary><span class="pfn">${title}</span><span class="pfh"> · ${from}</span></summary>`
+    + `<div class="pfb">${lead ? `<p class="vb-lead">${lead}</p>` : ""}${quote}${foot}</div></details>`;
 }
 function signingMemo(b) {
   if (!b.memo) return "";
@@ -11286,7 +11287,7 @@ function voteDid(v, what) {
   return v.kind === "F" ? `${what}: ${TERM(esc(words[0].toLowerCase() + words.slice(1)), tip || "")}` : `${TERM(esc(words), tip || "")} by the ${what}`;
 }
 // The governor's veto message: this bill's own, or an earlier version's.
-const decodeVeto = (vetoNote, T = STRINGS) => (vetoNote ? { year: vetoNote[0], governor: vetoNote[1], text: vetoNote[2] < 0 ? null : T[vetoNote[2]], nums: vetoNote[3], own: !!vetoNote[4], kind: vetoNote[5] || "absolute", scan: vetoNote[6] || "" } : null);
+const decodeVeto = (vetoNote, T = STRINGS) => (vetoNote ? { year: vetoNote[0], governor: vetoNote[1], text: vetoNote[2] < 0 ? null : T[vetoNote[2]], nums: vetoNote[3], own: !!vetoNote[4], kind: vetoNote[5] || "absolute", scan: vetoNote[6] || "", credit: vetoNote[7] || "", creditUrl: vetoNote[8] || "" } : null);
 // Its versions in other sessions: [session, numbers, stage, chapter, veto]. The net part carries only each one's
 // session and stage ([session, stage]); the numbers come with the bill's shard (or the hist part).
 function setHist(b, hist, session = DATA.session) {

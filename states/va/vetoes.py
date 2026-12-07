@@ -36,6 +36,7 @@ from states import window as W
 AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
 DLS = "https://dls.virginia.gov/pubs/vetoes/Vetoes{year}.pdf"
 LIS = "https://legacylis.virginia.gov/cgi-bin/legp604.exe?{yy}1+amd+{bill}AG"
+DLS_READER = 2  # read_pdf()'s version: a publication read by an older one is read again once
 GOV = "https://www.governor.virginia.gov"
 FEED = GOV + "/newsroom/news-releases/govnewsfeed.php/"
 LEGACY_SESSIONS = (2023, 2024)  # the legacy LIS posts these; later ones are only on the new LIS
@@ -126,7 +127,7 @@ def read_pdf(pdf):
     # line beginning with a bill named mid-sentence isn't one (an entry always summarizes "The enrolled bill").
     entries, cur = [], None
     for line in part.split("\n"):
-        m = re.match(r"(HB|SB) (\d+)\. (?!The Governor)", line)
+        m = re.match(r"(HB|SB) ?(\d+)\. (?!The Governor)", line)
         if m:
             cur = [m.group(1) + m.group(2), [line]]
             entries.append(cur)
@@ -141,6 +142,11 @@ def read_pdf(pdf):
         if not m:
             continue
         letter = re.split(r"\nContact:", m.group(1))[0].rstrip().rstrip("\"”")
+        # The letter's own number wins over the entry's heading: 2025's publication heads HB 1736's entry "HB 1726."
+        # ("I veto House Bill 1736", 2026-12-07; data_check fails on an explanation kept for a bill that wasn't vetoed.)
+        own = re.search(r"I\s+veto\s+(House|Senate)\s+Bill\s+(\d+)", letter)
+        if own:
+            bill = f"{own.group(1)[0]}B{int(own.group(2))}"
         text_ = reasons(pdf_paragraphs(letter))
         if len(text_) > 40 and bill not in out:
             out[bill] = text_
@@ -255,17 +261,22 @@ def one(session, today=None, pages=200):
     now = time.time()
     changed = False
     # The DLS publication: weekly through June of its year, then only while it's missing.
-    last = checked.get("dls", 0)
-    due = not checked.get("dls_final") and (today.year > session or today.month >= 2)
+    # (Read once more when the reader changes, DLS_READER: 2 reads an entry headed "SB1348." and files a letter under the
+    # bill it names, 2026-12-07; an explanation the new reading doesn't give is dropped.)
+    last = checked.get("dls", 0) if checked.get("dls_reader") == DLS_READER else 0
+    due = (not checked.get("dls_final") or checked.get("dls_reader") != DLS_READER) and (today.year > session or today.month >= 2)
     if due and now - last > WEEK:
         pdf = get(DLS.format(year=session))
         checked["dls"] = now
         changed = True
         if pdf and pdf[:4] == b"%PDF":
             got = read_pdf(pdf)
+            for b in [b for b, x in bills.items() if x.get("source") == "dls" and b not in got]:
+                del bills[b]
             for b, t in got.items():
                 if bills.get(b, {}).get("source") != "lis":
                     bills[b] = {"text": t, "source": "dls"}
+            checked["dls_reader"] = DLS_READER
             if today.year > session or today.month > 6:
                 checked["dls_final"] = True
             print(f"{session}: the DLS publication has {len(got)} veto explanations")

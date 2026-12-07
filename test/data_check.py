@@ -826,6 +826,18 @@ def check(state):
             say(state, "FAIL" if len(wrong) > 0.02 * len(msgs) else "LOOK",
                 f"{s}: {len(wrong)} of {len(msgs)} veto messages name other bills but never their own (filed under the "
                 f"wrong bill?), e.g. {wrong[:4]}")
+        # A veto explanation kept under a bill that wasn't vetoed: the DLS publication of 2025 headed HB 1736's "HB 1726."
+        # (2026-12-07), so HB 1736 had none and the text went nowhere. Virginia's explanations file (states/va/vetoes.py).
+        if state == "va":
+            try:
+                kept = json.load(open(os.path.join(HERE, "data", "va", f"vetoes_{s}.json"), encoding="utf-8")).get("bills", {})
+            except (OSError, ValueError):
+                kept = {}
+            vetoed_nums = {n for r in recs if r["keyDates"][6] for n in r["nums"]}
+            stray = sorted(set(kept) - vetoed_nums)
+            if stray and vetoed_nums:
+                say(state, "FAIL", f"{s}: {len(stray)} veto explanations kept for bills that weren't vetoed (a misnumbered "
+                    f"heading?), e.g. {stray[:4]}")
         # A veto that stood, whose last action reads as an override: NH's SB 434 of 2026, overridden by the Senate and
         # sustained by the House, showed "VETO OVERRIDDEN" (one house's override sorted after the other's sustaining vote).
         def last_line(r):

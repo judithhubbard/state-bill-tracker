@@ -162,3 +162,6 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   (allowed, crawl delay 10) has the chapter laws only. flhouse.gov's journals are behind loaddoc.aspx (barred). The 27
   House bills of 2023-26 are listed for copying by hand in notes/vetoes-by-hand.md; convert.py applies
   states/fl/vetoes_by_hand.json after the Senate Journal's letters.
+- **HB 6017 of 2025 by hand (2026-12-07):** the governor's press release of May 29, 2025 prints the whole letter; copied
+  from LobbyTools' copy of the release (static-s3.lobbytools.com; robots allows /docs/), shown with its credit line. No
+  full copy of the other 26 House bills' letters was found on an allowed site (notes/vetoes-by-hand.md).
