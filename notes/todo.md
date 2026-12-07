@@ -9,8 +9,9 @@ in docs/hosting.md's launch checklist.
 Each item says what's left, who it waits on, and when to look again. Detail lives in the notes each names.
 
 ### Calendar files and hearing video (2026-12-03, live; notes/hearing-video-survey.md)
-- **The owner:** once it's live, click one Alaska "Video ↗" link (a bill's History, e.g. SB124 of 2025-26) and say whether
-  the meeting page plays the video: akleg.gov answers our checks with a Cloudflare challenge, so only a person can tell.
+- **Alaska's "Video ↗" links work** (the owner, 2026-12-07: SB124's 2026-03-27 Senate L&C meeting page plays its
+  2h48m video; blocked on her VPN, which akleg.gov's challenge refuses, fine without it). Found with it: hearings didn't
+  count as the latest action (SB124 showed "Referred ... Mar 10, 2025"; fix in progress on a branch).
 - After the first GitHub runs: each new reader's LOOK count ("hearing videos for ... bills": Congress, Louisiana,
   Maryland, the Minnesota Senate, New Jersey, DC, Massachusetts, Wyoming, Nebraska, North Dakota), and Kansas's and
   Maryland's "Livestream" on upcoming meetings in January; Nevada's upcoming rows' "View" then too.
