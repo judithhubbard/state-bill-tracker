@@ -10,19 +10,20 @@
 // "New" is newly on the issue: a key not in `known` (a bill introduced since, a bill amended into the issue, or one a
 // state's late download brought in), not a date, so nothing is missed when a download runs late.
 // Data: /issues/<id>/recent.json (issues_site.py's write_recent()): {st: [[session, number, introduced, became law, last
-// action, stage, and where in a long "What it does" in parts it matched when known: "offset|words"]]}, the
+// action, stage, where in a long "What it does" in parts it matched when known: "offset|words", and the passage that
+// matched where the title doesn't name the issue]]}, the
 // bills of each state's current and next sessions; the rows Your bills draws come from the status pieces (onelist.js).
 const IssueFollow = (() => {
   const KEY = "abt:issuefollows";
   const read = () => { try { const o = JSON.parse(localStorage.getItem(KEY) || "{}"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } };
   const write = (o) => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} };
   const day = () => new Date().toISOString().slice(0, 10);
-  // The issue's bills in the follow's scope: [{st, session, num, key, first, law, lawDay, last, stage}].
+  // The issue's bills in the follow's scope: [{st, session, num, key, first, law, lawDay, last, stage, at, why}].
   function current(data, st) {
     const out = [];
     for (const [s, rows] of Object.entries(data || {})) {
       if (st && s !== st) continue;
-      for (const [session, num, first, law, last, stage, at] of rows) out.push({ st: s, session, num, key: `${s}:${session}:${num}`, first, law: !!law, lawDay: typeof law === "string" ? law : "", last: last || "", stage, at: at || "" });
+      for (const [session, num, first, law, last, stage, at, why] of rows) out.push({ st: s, session, num, key: `${s}:${session}:${num}`, first, law: !!law, lawDay: typeof law === "string" ? law : "", last: last || "", stage, at: at || "", why: why || "" });
     }
     return out;
   }

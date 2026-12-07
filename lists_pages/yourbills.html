@@ -1070,9 +1070,13 @@ async function drawIssueBills(id, li) {
   const rows = await OneList.items(part.map((b) => ({ st: b.st, session: b.session, num: b.num })));
   if (s.drawn !== draw) return;   // (the order changed meanwhile)
   // (at: where in a long "What it does" in parts the bill matched the issue, from recent.json: its card puts that part first.)
-  const ats = new Map(part.map((b) => [crossKey(b.st, b.session, b.num), b.at]));
-  const flat = (xs) => xs.map((x, i) => ({ ...x, group: "flat", out: x.out || x.group === "done", date: String(i).padStart(5, "0"), at: ats.get(crossKey(x.st, x.session, x.num)) || "" }));
-  const opt = { tab: `i${id}`, oneState: !!IssueFollow.read()[id]?.st, isNew: s.isNew, mine: true, issue: { id, name: IssueFollow.read()[id]?.name || "" } };
+  const by = new Map(part.map((b) => [crossKey(b.st, b.session, b.num), b]));
+  const flat = (xs) => xs.map((x, i) => ({ ...x, group: "flat", out: x.out || x.group === "done", date: String(i).padStart(5, "0"), at: by.get(crossKey(x.st, x.session, x.num))?.at || "" }));
+  // (Why each bill is on the issue, under its row, where its title doesn't say: the passage that matched, as the issue
+  // page's row shows it, recent.json's why (issues_site.py's why_shown(), 2026-12-06). Only these lists: the person's own
+  // lists hold the bills they chose.)
+  const why = (x) => esc(by.get(crossKey(x.st, x.session, x.num))?.why || "");
+  const opt = { tab: `i${id}`, oneState: !!IssueFollow.read()[id]?.st, isNew: s.isNew, mine: true, issue: { id, name: IssueFollow.read()[id]?.name || "" }, why };
   if (byState) {
     box.innerHTML = sts.map((st) => {
       const left = each(st).length - (s.each[st] || FI_EACH);

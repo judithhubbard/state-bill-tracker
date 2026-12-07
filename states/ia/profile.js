@@ -5,7 +5,7 @@ const STATE = {
   name: "Iowa",
   abbr: "IA",
   // Steps that aren't news on a watchlist card.
-  routine: /^(Introduced in the|On the (?:House|Senate) calendar|On file in the|Received in the (?:House|Senate)$|Back in the (?:House|Senate)$|The (?:House|Senate) vote:|Subcommittee meeting:|The subcommittee recommends|Took the place of its companion|Amendment.*(?:adopted|lost|withdrawn|filed|out of order|deferred)|Motion |Deferred|Tabled|Committee vote:|Filed with the Secretary of State)/i,
+  routine: /^(Introduced in the|On the (?:House|Senate) calendar|On file in the|Received in the (?:House|Senate)$|Back in the (?:House|Senate)$|The (?:House|Senate) vote:|Took the place of its companion|Amendment.*(?:adopted|lost|withdrawn|filed|out of order|deferred)|Motion |Deferred|Committee vote:|Filed with the Secretary of State)/i,
   publicSite: "https://statebilltracker.org/ia/",
   listsApi: "https://state-lists.lists-worker.workers.dev",
   houses: { S: "Senate", H: "House" },

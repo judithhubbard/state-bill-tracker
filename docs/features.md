@@ -160,7 +160,11 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   itself), no sync between devices. Kept in localStorage `abt:issuefollows` ({id: {name, st, since, seen, known, laws}};
   not abt:follows, the followed shared lists). Data: /issues/<id>/recent.json (issues_site.py's `write_recent()`: {st:
   [[session, number, introduced, became law]]}, each state's current and next sessions; Firearms about 27 KB, 5 KB gzipped
-  with 20 states), never bills.json. Later the same follows drive phone notifications.
+  with 20 states), never bills.json. Later the same follows drive phone notifications. A row whose title doesn't name the
+  issue says why it's there, under it in grey (three lines; on a phone all of it): the passage that matched, as the issue page's row
+  (issues_site.py's `why_shown()`, written into recent.json as each row's 8th item; watchrows.js's `why`, a <p
+  class="wr-why"> outside the row's button; 2026-12-06: HR 1849 "Disaster Mitigation and Tax Parity Act of 2025" shows
+  its passage, "Earthquake Resilience Act" nothing). Only there: the person's own lists hold bills they chose.
   Each one's scope, the checks, the owner's answers
   and open questions are in notes/issues-check.md. `issues.py` holds each issue's rules (patterns that must appear within
   400 characters of each other, exclusions, filters such as AI's "Chatbots"); a match in the title or summary counts, one
