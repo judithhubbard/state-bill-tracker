@@ -5088,6 +5088,10 @@ function roadOf(b, dead = false) {
     // it, [, , "x"] (New Hampshire's "Inexpedient to Legislate"): stopped in committee; only referred there, [, , "r"]:
     // in that committee, unless its status puts it on the floor.)
     const kind = b.secondReport ? b.secondReport[2] || "" : null;
+    // (Only referred there: the tip names that committee, not the one version's own, which may be back in the first
+    // house's: Washington's SB 5081 of 2025-26, returned to the Senate Rules Committee, read "Referred to the House Rules
+    // Committee" for its House Transportation referral.)
+    if (l && kind === "r" && l.h !== origin) l.refTo = refName(b.secondReport[1]);
     if (l && (kind === "" || kind === "d") && l.h !== origin) { l.comm = kind === "d" ? "skip" : "done"; l.floor = "now"; now = { h: l.h, step: "floor" }; if (kind === "d") l.skipWhy = "d"; }
     else if (l && kind === "x" && l.h !== origin) { l.comm = "now"; l.floor = ""; l.why = "against"; now = { h: l.h, step: "comm", v }; }
     else if (l && v && (inComm(v) || (v.committee && !/floor|calendar|third reading/i.test(v.statusDesc || "")))) { l.comm = "now"; now = { h: l.h, step: "comm", v }; }
