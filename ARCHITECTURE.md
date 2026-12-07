@@ -236,7 +236,8 @@ opened (`later()`, `STALE`, `showView()`).
   `similarBlock()`, `verBlock()` (each version's "Every action"), then the official links (`STATE.textLinks()`) and "Copy
   link to this bill". The bill's own veto message (build_data.py's `veto_note()`) is right under its road, in every view
   that draws the road (`nextSteps()`, so watchlist cards too): `vetoTop()` (2026-12-07, the owner), "Why the governor
-  vetoed it" with the first lines and "Read more" (whatBox()'s clamp); "It became law over the veto." on a law passed over
+  vetoed it", then the letter as a quotation, "From Gov. Whitmer: “...”" (`.vb-quote`), its first lines and "Read more"
+  (whatBox()'s clamp), after `vetoDay()`'s "Vetoed on Jun 17, 2026." (where `standNote()` dates a moving bill's steps); "It became law over the veto." on a law passed over
   it; a line-item veto's on the law. `vetoMemo()`, lower down, shows only an earlier version's message. A message read
   from a scanned letter by OCR (states/letters.py's `scanned()`/`ocr_letter()`: WY, MT, OR, SC, NC, AZ, KY, TX, a few WI)
   ends with "Read from a scanned letter; a word may be off. Original letter ↗". `pocketNote()`
