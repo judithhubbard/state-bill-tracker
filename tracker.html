@@ -2215,7 +2215,9 @@ function vetoTop(b) {
   const body = `<p class="vb-who">${who ? `From ${who}:` : `From ${esc(EXEC.the)}'s veto letter:`}</p><blockquote class="vb-quote">`
     + paras.map((p, i) => `<p>${i ? "" : "“"}${esc(p)}${i === paras.length - 1 ? "”" : ""}</p>`).join("") + `</blockquote>`;
   const long = v.text.replace(/\s+/g, " ").length > 330;
-  const foot = v.scan ? `<p class="vb-foot">Read from a scanned letter; a word may be off. <a href="${esc(v.scan)}" target="_blank" rel="noopener" data-out="veto-letter">Original letter ↗</a></p>` : "";
+  // (A letter copied from a published copy names it, linked: "From the copy published by Rhode Island Current, Jul 7, 2025 ↗".)
+  const foot = (v.scan ? `<p class="vb-foot">Read from a scanned letter; a word may be off. <a href="${esc(v.scan)}" target="_blank" rel="noopener" data-out="veto-letter">Original letter ↗</a></p>` : "")
+    + (v.credit ? `<p class="vb-foot">${v.creditUrl ? `<a href="${esc(v.creditUrl)}" target="_blank" rel="noopener" data-out="veto-copy">${esc(v.credit)} ↗</a>` : esc(v.credit)}</p>` : "");
   return `<section class="whatbox vetobox"><h4 class="wb-h">${title}</h4>${lead ? `<p class="vb-lead">${lead}</p>` : ""}<div class="wb-body${long ? " clamp" : ""}">${body}</div>`
     + (long ? `<button type="button" class="linkish wb-more" aria-expanded="false">Read more</button>` : "") + foot + `</section>`;
 }
@@ -11242,7 +11244,7 @@ function voteDid(v, what) {
   return v.kind === "F" ? `${what}: ${TERM(esc(words[0].toLowerCase() + words.slice(1)), tip || "")}` : `${TERM(esc(words), tip || "")} by the ${what}`;
 }
 // The governor's veto message: this bill's own, or an earlier version's.
-const decodeVeto = (vetoNote, T = STRINGS) => (vetoNote ? { year: vetoNote[0], governor: vetoNote[1], text: vetoNote[2] < 0 ? null : T[vetoNote[2]], nums: vetoNote[3], own: !!vetoNote[4], kind: vetoNote[5] || "absolute", scan: vetoNote[6] || "" } : null);
+const decodeVeto = (vetoNote, T = STRINGS) => (vetoNote ? { year: vetoNote[0], governor: vetoNote[1], text: vetoNote[2] < 0 ? null : T[vetoNote[2]], nums: vetoNote[3], own: !!vetoNote[4], kind: vetoNote[5] || "absolute", scan: vetoNote[6] || "", credit: vetoNote[7] || "", creditUrl: vetoNote[8] || "" } : null);
 // Its versions in other sessions: [session, numbers, stage, chapter, veto]. The net part carries only each one's
 // session and stage ([session, stage]); the numbers come with the bill's shard (or the hist part).
 function setHist(b, hist, session = DATA.session) {

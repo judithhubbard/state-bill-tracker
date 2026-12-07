@@ -146,3 +146,8 @@ stated.
   is taken up. That happened: the General Assembly overrode H 7183 / S 2260 of 2026 (reported 2026-12-01), so that day's
   journal should print the letter once posted (allowed: a reader could be wired then). The 11 are listed for copying by
   hand in notes/vetoes-by-hand.md; convert.py's `veto_memo()` reads states/ri/vetoes_by_hand.json.
+- **Veto letters from Rhode Island Current's copies (2026-12-07; the owner's decision of that day allows published copies
+  for the by-hand letters):** states/ri/vetoes_by_hand.json has S 830 and S 833 of 2025 (the PDF of McKee's letters
+  Rhode Island Current published Jul 7, 2025, read by OCR, each its own Senate letter) and H 7183 of 2026 (its PDF of the
+  letter, Jun 25, 2026; the House Journal of 2026-12-01 prints only page 1). Each shows "From the copy published by
+  Rhode Island Current, <date>" under it, linked. The 2023 and 2024 letters: no full copy found (notes/vetoes-by-hand.md).

@@ -367,7 +367,9 @@ def ocr_letter(raw, governor="", start=None, end=None):
 # Letters copied by hand: a state with only a few veto messages a session and no source worth a fetcher (MN, PA, DE, IN)
 # keeps them in states/<st>/vetoes_by_hand.json, {"<session>": {"HF2369": {"text": the reasons, paragraphs joined by
 # "\n", "day": the letter's day, "url": the official copy, "source": where and when it was copied, "kind": "line-item"
-# for items of a law vetoed (else a whole veto)}}}.
+# for items of a law vetoed (else a whole veto), "credit": for a letter copied from a published copy (a newspaper's, a
+# press release's; the owner's decision of 2026-12-07 for the by-hand letters), the line the page shows under it, "From
+# the copy published by Rhode Island Current, Jul 7, 2025", linked to "url"}}}.
 
 def by_hand_one(path, session, rec, governor_on):
     """The hand-copied letter for one vetoed record (a LegiScan state's Rules.veto_memo(): RI, TN), or None."""
@@ -389,9 +391,15 @@ def by_hand(path, session, recs, governor_on):
         if not m or not m.get("text"):
             continue
         if m.get("kind") == "line-item":
-            if r["stage"] == 5:
-                day = m.get("day") or r["keyDates"][5]
-                r["vetoMemo"] = {"year": int(day[:4]), "signer": governor_on(day), "text": m["text"], "kind": "line-item"}
+            if r["stage"] != 5:
+                continue
+            day = m.get("day") or r["keyDates"][5]
+            r["vetoMemo"] = {"year": int(day[:4]), "signer": governor_on(day), "text": m["text"], "kind": "line-item"}
         elif r["keyDates"][6]:
             day = r["keyDates"][6]
             r["vetoMemo"] = {"year": int(day[:4]), "signer": governor_on(day), "text": m["text"]}
+        else:
+            continue
+        if m.get("credit") and r.get("vetoMemo"):
+            r["vetoMemo"]["credit"] = m["credit"]
+            r["vetoMemo"]["creditUrl"] = m.get("url") or ""

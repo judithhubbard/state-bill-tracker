@@ -3886,7 +3886,10 @@ def compute(prev=None):
             m = r["vetoMemo"]
             # Its own message: vetoed, or (New Jersey) sent back with changes, whatever happened next.
             # (A message read from a scanned letter by OCR carries the letter's address, last: the page links it.)
-            scan = lambda m: [m["url"]] if m.get("ocr") and m.get("url") else []
+            # (A letter copied by hand from a published copy, states/letters.py's by_hand(), names that copy, last:
+            # [scanned letter's address or "", "From the copy published by ...", the copy's address].)
+            scan = lambda m: ([m["url"] if m.get("ocr") and m.get("url") else "", m["credit"], m.get("creditUrl") or ""]
+                              if m.get("credit") else [m["url"]] if m.get("ocr") and m.get("url") else [])
             if m and (r["stage"] == 6 or m.get("kind") in ("conditional", "line-item")):
                 return [m["year"], m["signer"], S(m["text"]), " / ".join(r["nums"]), 1, m.get("kind") or "absolute"] + scan(m)
             # A law passed over the veto keeps the governor's reasons (the owner's choice, 2026-11-22).
