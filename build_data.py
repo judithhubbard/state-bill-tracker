@@ -662,6 +662,31 @@ def bill_parties(r, party_of):
     return [vals.count("D"), vals.count("R")]
 
 
+def sponsor_total(r):
+    """How many people sponsor or co-sponsor the bill, on either version (a joined record's House and Senate bills
+    together; a rewritten bill: the new text's, current_vers()), each counted once by house and name as bill_parties()
+    counts them, so "Who sponsors it" counts the same people in "David Tikoian, Gregory Costantino and 14 others" as in
+    its "14 Democrats, 2 Republicans" (2026-12-07, the owner: Rhode Island's S830 said "8 others", its own bill's alone).
+    A version that gives a count without all the names adds the ones it doesn't name."""
+    seen, extra = set(), 0
+    for v in current_vers(r):
+        names = [n for n in [v["sponsor"]] + v.get("cosponsors", []) if n]
+        seen.update((v["p"][0], n) for n in names)
+        extra += max(0, (v.get("cosp") or 0) + (1 if v["sponsor"] else 0) - len(names))
+    return len(seen) + extra
+
+
+def sponsor_letters(r, party_of):
+    """Each version's sponsor's party letter, one character a version in the record's order ("DD"; "-" where the
+    sponsor's party isn't known: a committee, a member party_of doesn't have), "" when none is known: the letter after
+    each name on the line under a bill's title ("David Tikoian (D) / Gregory Costantino (D)", 2026-12-07, the owner)."""
+    out = ""
+    for v in r["vers"]:
+        p = party_in(party_of, v["p"][0], v["sponsor"]) if v["sponsor"] else None
+        out += p if isinstance(p, str) and len(p) == 1 and "A" <= p <= "Z" else "-"
+    return out if out.strip("-") else ""
+
+
 def sponsor_extra(v, S):
     """A version's sponsor details past its link, as strings (tracker.html's decode()): the committee the sponsor went
     through ("via": Idaho's committee bills, asked for by the member named in the Statement of Purpose), members in the
@@ -1330,7 +1355,8 @@ def insights(loaded, hist, current):
                     c[1] += r["stage"] >= 3
                     c[2] += r["stage"] == 5
 
-    # The same by party of sponsors and co-sponsors: both parties, Democrats only, Republicans only.
+    # The same by the sponsors' party, as every party tag says it (sponsor_class(), the one-in-five rule: 2026-12-07, the
+    # owner; until then "both parties" was any sponsor or co-sponsor of each): both parties, Democrats, Republicans.
     party = {}
     for s in sorted(loaded):
         if s in LIGHT:
@@ -1338,8 +1364,7 @@ def insights(loaded, hist, current):
         party_of = party_map(s, loaded[s][0])
         key = "past" if s != current else "current"
         for r in loaded[s][0]:
-            d, rep = bill_parties(r, party_of)
-            k = "DR" if d and rep else "D" if d else "R" if rep else None
+            k = {"B": "DR", "D": "D", "R": "R"}.get(sponsor_class(r, party_of))
             if not k:
                 continue
             for t in topics:
@@ -2955,7 +2980,9 @@ def write_status_shards(session, bills, alias, page, live, facts=None, seo=None)
 # bills the list shows first: in the rows part and the shards (laws, committees, co-sponsors' count, program, law,
 # parties, the main topic, the governor's signing memo, the committee it's in; and each version's co-sponsors' count,
 # status and committee)...
-ROW_COLS = {2: [], 3: [], 10: -1, 12: 0, 15: -1, 16: -1, 21: "", 25: "", 27: "", 33: [], 35: ""}
+ROW_COLS = {2: [], 3: [], 10: -1, 12: 0, 15: -1, 16: -1, 21: "", 25: "", 27: "", 33: []}
+# (The sponsors' party, 35, and each sponsor's party letter, 36, are in the list part since 2026-12-07: the line under every
+# bill's title shows them.)
 # ... and in the shards only:
 DETAIL_COLS = {1: "summary", 14: "lawCode", 22: "votes", 26: "similar", 28: "vetoNote"}
 DETAIL_EMPTY = {"summary": "", "lawCode": "", "votes": [], "similar": [], "vetoNote": 0}
@@ -3930,7 +3957,8 @@ def compute(prev=None):
                          S(r["comm"]), r["last"].replace("-", ""), r["cosp"], "", r["lawCode"],
                          S(r["program"]), S(r["law"]), vers, max(session, int((r["first"] or str(session))[:4])), h,
                          [d.replace("-", "") for d in [r["first"] or ""] + r["keyDates"]],
-                         bill_parties(r, party_of), enc_votes(r["votes"]),
+                         # (And third, how many people sponsor it on either version: sponsor_total().)
+                         bill_parties(r, party_of) + [sponsor_total(r)], enc_votes(r["votes"]),
                          [[S(a[0]), *a[1:]] for a in agenda_of(r)],
                          [(P.COUNTIES + ["?"]).index(c) for c in r["places"]], r["mainTopic"], sims[i], r["memo"], veto_note(i, r), pof.get(i, 0),
                          # The latest real step's day, when it isn't the last action's (the "Latest step" sort).
@@ -3948,7 +3976,9 @@ def compute(prev=None):
                          # dropped], [the amendments' own lines]]; in the list part, as the row says the level.
                          differ_how(r),
                          # Its sponsors' party, "D", "R", "B" or "" (sponsor_class(); a ROW_COLS column): the watchlist row's badge.
-                         sponsor_class(r, class_party)])
+                         sponsor_class(r, class_party),
+                         # Each version's sponsor's party letter, "DD" (sponsor_letters()): the line under the title.
+                         sponsor_letters(r, class_party)])
 
         data = {
             "session": session,

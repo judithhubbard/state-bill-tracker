@@ -25,7 +25,7 @@ Read README.md for what each script downloads. This file covers how to change th
     which build_site.sh's `_headers` lets browsers keep for a year. The page's data tag names them: `data-src` (the list
     part, preloaded), `data-parts` ("rows:<hash> stats:<hash> ..."), `data-shards` (one hash per shard) and `data-v`,
     `data-session` (tracker.html's `readParts()`, `partUrl()`); `data-texts` for the `data/<session>-text/` pieces.
-    - The **list part** is what the first view needs: every bill's numbers, stage, topics, sponsors, dates, places,
+    - The **list part** is what the first view needs: every bill's numbers, stage, topics, sponsors (with their party letters and the sponsors' party), dates, places,
       agendas, flags and current committee (the pipeline, the topic counts, the sort, stars, the notice), and
       everything else about the first 150 bills in the list's usual order (`FIRST_ROWS`, `rowsIn`): titles, histories
       and `ROW_COLS`. Constitutional amendments keep every field there (`STATE.amendmentFinal` can read a summary,
@@ -35,7 +35,7 @@ Read README.md for what each script downloads. This file covers how to change th
       from aren't published.
     - The **rows part** is every bill's title, history and `ROW_COLS` (laws, committees, co-sponsor count, program,
       law, parties, main topic; each version's co-sponsor count, status and committee): `b.rowIn`. Any other list of
-      bills reads it, and so do a search (titles), the committee, law and party filters and the sort by co-sponsors
+      bills reads it, and so do a search (titles), the committee and law filters and the sort by co-sponsors
       (`listNeeds()`), their counts (`fillStaleSelects()`) and How's committees. It's fetched (at low priority) when the
       visitor reaches for the filters, the search box, the sort or "Show more", or when something needs it, else 4
       seconds after the list is drawn once no shard is downloading.
