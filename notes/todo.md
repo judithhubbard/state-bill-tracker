@@ -565,8 +565,6 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   Texas Register on the Portal to Texas History (robots bars ClaudeBot by name) for future sessions. Texas's official
   2019 totals (lrl.texas.gov, gov.texas.gov, both barring ClaudeBot): ask if needed.
 - **West Virginia's relay**, after asking (above). **South Carolina** if the LSA says no (above).
-- **The stage name "Signed into law"** (stage 5's label in counts and filters) covers laws without a signature too; the
-  bill rows say which (2026-11-14). Consider "Became law" in states with many unsigned laws (OK, TX).
 - **The seven open questions on the second ten issues** (Owner's list item 1, below).
 - **Albany leftovers in Cloudflare** (2026-12-02): switch off `albany-cron`'s timer (Workers > albany-cron > Triggers; it
   calls a workflow that ignores it). Later, once she is sure, delete the `albany-lists` Worker and its KV `LISTS` (copied
