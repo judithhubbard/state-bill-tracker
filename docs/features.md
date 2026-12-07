@@ -160,7 +160,11 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   itself), no sync between devices. Kept in localStorage `abt:issuefollows` ({id: {name, st, since, seen, known, laws}};
   not abt:follows, the followed shared lists). Data: /issues/<id>/recent.json (issues_site.py's `write_recent()`: {st:
   [[session, number, introduced, became law]]}, each state's current and next sessions; Firearms about 27 KB, 5 KB gzipped
-  with 20 states), never bills.json. Later the same follows drive phone notifications.
+  with 20 states), never bills.json. Later the same follows drive phone notifications. A row whose title doesn't name the
+  issue says why it's there, under it in grey (three lines; on a phone all of it): the passage that matched, as the issue page's row
+  (issues_site.py's `why_shown()`, written into recent.json as each row's 8th item; watchrows.js's `why`, a <p
+  class="wr-why"> outside the row's button; 2026-12-06: HR 1849 "Disaster Mitigation and Tax Parity Act of 2025" shows
+  its passage, "Earthquake Resilience Act" nothing). Only there: the person's own lists hold bills they chose.
   Each one's scope, the checks, the owner's answers
   and open questions are in notes/issues-check.md. `issues.py` holds each issue's rules (patterns that must appear within
   400 characters of each other, exclusions, filters such as AI's "Chatbots"); a match in the title or summary counts, one
@@ -331,7 +335,15 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   beside the map scrolls to its row and opens it there. The rows' right side is four fixed columns (party, an empty slot
   for committee bills; pips; the label, wrapping in its slot; the date, right-aligned), so they line up down the list;
   on a phone the date joins the number's line and the rest go on the next. The counts say "Since 2015" on the All
-  years page, not "In 2015–2027" (its last year is next year's prefiled bills). **A law's number (2026-12-05, the
+  years page, not "In 2015–2027" (its last year is next year's prefiled bills). **Stage 5's name is "Became law" in
+  every state** (every profile's `stageText` since 2026-11-23; the owner asked for it again 2026-12-07 for states with
+  many unsigned laws). Measured 2026-12-07 on the two newest sessions, laws without a signature or over a veto run from 0%
+  (CA, NY, NJ, WA, Congress) to 47% (Oklahoma 2025; Alaska 75%, Rhode Island 29%, Kentucky 28%, Texas 12%), and several
+  states' records never show the signature at all, so one name for every state is kept, not a per-state switch; the
+  counts, filters, Statistics, menus, issue pages, /compare/ and shared lists all read it. Only a law's own line says
+  "Signed" (`signedLaw()`). Stage 5's tip (`stageTips[5]`) may say "Signed by the governor." only where every law is
+  signed (Virginia's laws enacted with the governor's amendments: changed 2026-12-07), and an older bill's steps on the
+  issue pages (issueopen.js) say "Became law", not "Signed"; test/wording_check.js fails on either. **A law's number (2026-12-05, the
   owner):** a law's label says its chapter or act number in the state's own word (profile.js's `lawWord`, else
   "Chapter"): "Became law · Chapter 412, 2025", "Act 45, 2025", "Session Law 2025-13" (North Carolina), "Chapter
   2023-16" (Florida's carry the year), "Public Law 119-21" (Congress), "Act 176, 2023" (Hawaii's "176 of 2023");

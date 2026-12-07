@@ -91,6 +91,9 @@ robots.txt was read with the User-Agent "statebilltracker.org (a free, nonpartis
 
 ## For the owner (blocked sources)
 
+- **News outlets' copies (decided 2026-12-07, the owner):** not used. Whether one is fit depends on the outlet, and it
+  would be hard to keep up by machine; official sources and letters copied by hand (notes/vetoes-by-hand.md) only.
+
 - **Colorado**: done 2026-12-02 (the owner approved the journals on content.leg.colorado.gov; states/co/NOTES.md).
 - **Florida, House bills**: House Journal robots-barred; flgov.com bot challenge; the Senate Journal prints Senate bills only
   (checked 2026-12-02). Ask the House Clerk (draft in notes/data-requests.md), or copy about ten a year by hand.

@@ -1084,7 +1084,8 @@ def feeds(site, issue, states, congress):
 def write_recent(site, issue, states, congress):
     """/issues/<id>/recent.json, for "Follow this issue" (lists_pages/issuefollow.js; 2026-12-01, the owner): the bills on
     the issue in each state's current and next sessions (as the feeds), {st: [[session, number, introduced, became law,
-    last action, stage, and, when known, where in a long "What it does" in parts it matched: "offset|words"], ...]} (days "" when the record has none; the last two order the list on Your bills). The page tells what's new by the keys (state, session, number) it hasn't
+    last action, stage, and, when known, where in a long "What it does" in parts it matched: "offset|words" ("" when
+    not), and the passage that matched where the title doesn't name the issue (why_shown())], ...]} (days "" when the record has none; the last two order the list on Your bills). The page tells what's new by the keys (state, session, number) it hasn't
     seen; the rows themselves come from the status pieces, as on the rest of Your bills. Much smaller than bills.json
     (every year, titles and all)."""
     iid, out = issue["id"], {}
@@ -1098,7 +1099,10 @@ def write_recent(site, issue, states, congress):
                 if iid in b[0]:
                     law = (b[8] if len(b) > 8 else "") if b[4] == 5 else ""
                     at = (f.get("at") or {}).get(b[2], {}).get(iid)
-                    rows.append([f["session"], b[2], (first.get(b[2]) or "")[:10], (law or "")[:10] or (1 if b[4] == 5 else ""), (b[5] or "")[:10], b[4]] + ([at] if at else []))
+                    # (Why it's on the issue, where its title doesn't say: the issue page's line, why_shown().)
+                    why = why_shown(iid, b)
+                    rows.append([f["session"], b[2], (first.get(b[2]) or "")[:10], (law or "")[:10] or (1 if b[4] == 5 else ""), (b[5] or "")[:10], b[4]]
+                                + ([at or ""] if at or why else []) + ([why] if why else []))
         if rows:
             out[st] = rows
     json.dump(out, open(os.path.join(site, "issues", iid, "recent.json"), "w"), separators=(",", ":"))
@@ -1396,6 +1400,15 @@ def is_omnibus(st, b):
     return bool(OMNIBUS.search(b[3]) or (st == "ca" and re.fullmatch(r"[A-Z][a-z]+(?: [a-z]+)?\.", b[3] or "")))
 
 
+def why_shown(iid, b):
+    """The passage that put a bill on the issue (write_issues()'s excerpts), as an issue page's row shows it: only where the
+    title doesn't already name the issue ("State government." needs it, "Hospitals: seismic safety." doesn't), else "".
+    bill_items() and write_recent() (Your bills' followed issues, 2026-12-06) both use it."""
+    why = (b[9].get(iid) if len(b) > 9 else "") or ""
+    named = issues.matches(issues.BY_ID[iid], b[3]) if iid in issues.BY_ID else False
+    return why if why and not named and why.lower() not in b[3].lower() else ""
+
+
 def bill_items(iid, st, mine):
     """A state's (or Congress's) bills on the issue, one line each: laws first, then the furthest along; within a stage,
     the latest action first. data-st: the state; data-g: its group in "This session" (now_group()); data-d: the last
@@ -1438,7 +1451,7 @@ def bill_items(iid, st, mine):
                      + f'<span class="stw">{day(b[5]) if b[5] else ""}</span></span>'
                      + (f'<span class="t lead" title="Official title: {e(b[3])}">{e(would.group(1)[:1].upper() + would.group(1)[1:])}</span>{part}' if would else
                         f'<span class="t">{e(b[3])}</span>' + part
-                        + (f'<span class="why">{e(why)}</span>' if why and not named and why.lower() not in b[3].lower() else ""))
+                        + (f'<span class="why">{e(why_shown(iid, b))}</span>' if why_shown(iid, b) else ""))
                      + '</li>')
     return "".join(items)
 

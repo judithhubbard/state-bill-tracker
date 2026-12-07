@@ -5,7 +5,7 @@ const STATE = {
   name: "Washington",
   abbr: "WA",
   // Steps that aren't news on a watchlist card.
-  routine: /^(Prefiled for introduction|First reading|INTRODUCED|.*Executive action taken|Minority;|Rules suspended|\d\w+ substitute bill substituted|Floor amendment|Committee amendment|Amendment ruled|Speaker signed|President signed|Effective date|By resolution, reintroduced|Public hearing|Scheduled for|Held on calendar|Placed on second reading consent|.*Majority; .*proposed by)/i,
+  routine: /^(Prefiled for introduction|First reading|INTRODUCED|.*Executive action taken|Minority;|Rules suspended|\d\w+ substitute bill substituted|Floor amendment|Committee amendment|Amendment ruled|Speaker signed|President signed|Effective date|By resolution, reintroduced|Held on calendar|Placed on second reading consent|.*Majority; .*proposed by)/i,
   publicSite: "https://statebilltracker.org/wa/",
   listsApi: "https://state-lists.lists-worker.workers.dev",
   houses: { S: "Senate", H: "House" },

@@ -71,9 +71,13 @@ const plainTitle = (t) => {
 const fitTitle = (t, head) => { const room = Math.max(55, 80 - head.length); return t.length <= room + 12 ? t : cut(t, room); };
 // The first sentence of "What it does", for the description.
 const firstSentence = (w) => { const s = String(w || "").replace(/^[\s•\-–]+/, "").trim(); const m = /^.{30,}?[.;](?=\s+[A-Z(]|$)/.exec(s); return m ? m[0].replace(/;$/, ".") : s; };
+// The day of a bill's latest action as the page says it: its latest news (the status row's 13th column, a day when it
+// isn't the last action's: billfacts.js's newsDay(), not paperwork or a change of sponsors), else its last action's day
+// (2026-12-06: Congress's HR 1849 of 2025 said "last action Feb 4, 2026", the day a new first sponsor was named).
+const actionDay = (row) => (row[12] && row[12] !== "-" ? row[12] : row[3]);
 // The bill's names, title and description for its page (bill page and fallback alike).
 function naming(st, name, bill, det) {
-  const [full, short, , last, news, , , , , , , label, , other] = bill.row;
+  const [full, short, , , news, , , , , , , label, , other] = bill.row, last = actionDay(bill.row);
   const title = (det && det[0]) || short;
   const lead = `${placeOf(st, name)} ${billName(st, full)}`;
   const head = `${lead} (${spanOf(st, bill)})`;
@@ -208,7 +212,7 @@ ${image ? `<meta property="og:image" content="${esc(image)}">
 
 // The bill's words: the block with where it is and its title, and the sections. Shared by the tracker page's frame.
 function billParts({ st, name, bill, det }) {
-  const [full, short, , last, news, , , , , , , label, , other] = bill.row;
+  const [full, short, , , news, , , , , , , label, , other] = bill.row, last = actionDay(bill.row);
   const title = (det && det[0]) || short;
   const what = det && det[1] ? det[1].split("\n").map((p) => `<p>${esc(p)}</p>`).join("") : "";
   const spons = det && det[2] && det[2].length ? det[2] : [];
