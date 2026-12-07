@@ -852,6 +852,12 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   build_data.py's `party_in()` now falls back to the one other house that has the name. data_check LOOKs when more than
   10% of a recent session's bills by members (not committees, the governor's requests, or members who are neither D nor
   R in the contacts files) have no D or R prime sponsor that way, and FAILs above 25%.
+- **A veto explanation under a misnumbered heading (Virginia, 2026-12-07).** The Division of Legislative Services'
+  "Governor's Amendments and Vetoes" of 2025 heads HB 1736's entry "HB 1726." and SB 1348's "SB1348." (no space), so
+  states/va/vetoes.py filed one letter under a bill that wasn't vetoed and missed the other: both vetoes showed no
+  message. `read_pdf()` now takes the bill the letter itself names ("I veto House Bill 1736") and allows the missing space,
+  and reads each year's publication once more (`DLS_READER`). data_check FAILs on an explanation kept for a bill that
+  wasn't vetoed.
 - **A committee hearing hidden behind an older "latest step" (Alaska, 2026-12-07).** The owner found SB 124 of 2025
   (joined with HB 131) "Heard and held in the Labor and Commerce Committee" on Mar 27, 2026 in "Every action", while its
   row and status said "Referred to the Labor and Commerce Committee · Mar 10, 2025" and History "1 step, last Mar 10,

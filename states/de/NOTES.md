@@ -145,3 +145,5 @@ note's table: 24 of 24 right.
 
 - **Veto letters by hand (2026-12-07):** the five vetoes still without a letter (HB 140 of 2023-24; HB 329, HB 393,
   SB 231, SB 279 of 2026-09-30) are listed in notes/vetoes-by-hand.md.
+- **HB 140 of 2023-24 (2026-12-07):** Gov. Carney's letter as printed on news.delaware.gov (Sep 20, 2024), in
+  states/de/vetoes_by_hand.json with its credit line.
