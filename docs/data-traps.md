@@ -639,7 +639,12 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
     3131") reads the other house's steps from the passed bill's own history (HF3131 of 2025-26: referred to the Senate
     Transportation Committee, not reported). Wyoming's failed introductions read "Failed introduction" (HB110); Vermont's
     "relieved ... and committed to" names the new committee (S46); Massachusetts's refusal of the other branch's
-    amendment ("NON-concurred") leads to a conference, not the refusing branch's vote.
+    amendment ("NON-concurred") leads to a conference, not the refusing branch's vote. Congress's "Received in the
+    Senate. Read twice. Placed on Senate Legislative Calendar under General Orders." was shortened to "Received in the
+    Senate and read twice", so 29 bills of the 119th (H.R. 755) read as held at the desk ("Next: the Senate sends it to
+    a committee") instead of on the Senate's calendar; the line now keeps "; placed on the calendar" (2026-12-07). A
+    one-number bill only referred to the second house's committee names that committee in its ✕ tip, not the version's
+    own, which may be back in the first house's (Washington's SB 5081 of 2025-26 read "the House Rules Committee").
 - **Roll calls and floor actions as change logs (Arizona's web service, 2026-12-05).** The vote answers
   (StandingVote*, FloorVotes*) and FloorActionsByBill are logs too: each roll call is an "A" row, then a "U" row each time
   it is rewritten (2026: 13,974 committee roll-call rows for about 2,700 roll calls; 1,720 floor rows, 47 repeats; HB 2949
