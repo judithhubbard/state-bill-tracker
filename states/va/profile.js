@@ -241,7 +241,7 @@ const STATE = {
     "Passed the House or the Senate, but not both. Both houses have to pass the same text.",
     "Passed both houses. A bill the governor sent back with amendments waits here for the reconvened session.",
     "Passed both houses and sent to the governor, who can sign it, veto it, or send it back with amendments.",
-    "Signed by the governor.",
+    "Became law: signed by the governor, or enacted when the General Assembly accepted the governor's amendments.",
     "Vetoed by the governor. Overriding a veto takes two-thirds of each house.",
   ],
   pastStageTips: [

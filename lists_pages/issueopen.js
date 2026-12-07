@@ -58,8 +58,10 @@ const stName = (st) => (document.getElementById(st)?.firstChild?.textContent || 
     }
     if (x.c?.length) facts.push([`Committee${x.c.length > 1 ? "s" : ""}`, x.c.map(([hs, n]) => `${esc(n)}${hs === "H" || hs === "A" ? ` (${lower})` : hs === "S" ? " (Senate)" : ""}`).join("; ")]);
     const [intro, passS, passA, deliv, signed, vetoed] = x.d || [];
+    // (The law's day is "Became law": the older records don't say whether the governor signed it, and in some states many
+    // laws aren't signed: Oklahoma's and Texas's without the signature, Kentucky's over a veto.)
     const steps = [[intro, "Introduced"], [passS, "Passed the Senate"], [passA, `Passed the ${lower}`], [deliv, "Sent to the governor"],
-      [signed, "Signed"], [vetoed, "Vetoed"]].filter(([d]) => d).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+      [signed, "Became law"], [vetoed, "Vetoed"]].filter(([d]) => d).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
     if (steps.length) facts.push(["Steps", steps.map(([d, w]) => `${w} ${day(d)}`).join(" · ")]);
     if (x.ch) facts.push(["Law", `Chapter ${esc(x.ch)}`]);
     if (facts.length) out.push(`<dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>`);
