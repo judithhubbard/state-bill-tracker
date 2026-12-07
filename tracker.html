@@ -1348,6 +1348,11 @@ textarea.ta-fld { resize: vertical; min-height: 4.6em; }
 .whatbox .wb-body p { margin: 0 0 8px; }
 .whatbox .wb-body.clamp { max-height: 7.8em; overflow: hidden; -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
 .whatbox .wb-more { font-size: 14px; }
+/* The bill's own veto message (or the pocket-veto line) right under its road: vetoTop(). */
+.next .vetobox { margin: 4px 0 6px; }
+.vetobox .vb-lead { margin: 0 0 6px; font-weight: 600; }
+.vetobox .vb-foot { margin: 6px 0 0; font-size: 0.85em; color: var(--ink-2); }
+.vb-pocket { margin: 2px 0 4px; }
 /* "Issues: ... Topics: ..." at the foot of "What it does" (topicLine()). */
 .whatbox .wb-tags { margin-top: 10px; font-size: 14px; color: var(--ink-2); }
 .whatbox .wb-tags p { margin: 0 0 3px; }
@@ -2152,19 +2157,11 @@ function followUpStatus(x) {
 // Why the governor vetoed this bill, or an earlier version of it.
 // The governor's message on a vetoed bill, or on its earlier version. New Jersey's governor can also send a
 // bill back with changes (a conditional veto) or veto some spending items and sign the rest (line-item).
+// (Only an earlier version's message here, in the panel's lower part; the bill's own message is under its road: vetoTop().)
 function vetoMemo(b) {
   const v = b.vetoNote;
-  if (!v) return "";
+  if (!v || v.own) return "";
   const gov = v.governor ? `${EXEC.title} ${esc(v.governor)}` : EXEC.The;
-  if (v.own && v.kind === "conditional") {
-    const head = b.stage === 5 ? `Signed after the Legislature accepted ${gov}'s changes.`
-      : b.stage === 6 ? `${gov} sent it back with changes in ${esc(v.year)}, and the Legislature didn't accept them in time.`
-      : `${gov} sent it back with changes in ${esc(v.year)}. Both houses have to accept them.`;
-    return `<div class="chapam"><b>${head}</b>${memoText(v.text, `What ${EXEC.the} wrote`, v.scan)}</div>`;
-  }
-  if (v.own && v.kind === "line-item") return `<div class="chapam"><b>${gov} signed it but vetoed some spending items.</b>${memoText(v.text, `What ${EXEC.the} wrote`, v.scan)}</div>`;
-  if (v.own && v.kind === "overridden") return `<div class="chapam"><b>Became law over ${gov}'s veto.</b>${memoText(v.text, `Why ${EXEC.the} vetoed it`, v.scan)}</div>`;
-  if (v.own) return `<div class="chapam">${memoText(v.text, `Why ${EXEC.the} vetoed it`, v.scan)}</div>`;
   const what = v.kind === "conditional" ? "sent an earlier version" : "vetoed an earlier version";
   return `<div class="chapam"><b>${gov} ${what} (${esc(v.nums)})${v.kind === "conditional" ? " back with changes" : ""} in ${esc(v.year)}.</b>${memoText(v.text, `What ${EXEC.the} wrote`, v.scan)}</div>`;
 }
@@ -2175,7 +2172,27 @@ function pocketNote(b) {
   const p = STATE.pocketVeto;
   if (!p || b.stage !== 6 || b.vetoNote?.own || !b.vers.some((v) => (v.actions || []).some(([, t]) => /pocket[ -]?veto/i.test(t || "")))) return "";
   const tip = (STATE.unsigned || []).find((u) => u.dies && /pocket veto/i.test(u.dies))?.tip;
-  return `<div class="chapam">${esc(p).replace(/^Pocket veto/, (m) => TERM(m, tip))}</div>`;
+  return `<p class="vb-pocket">${esc(p).replace(/^Pocket veto/, (m) => TERM(m, tip))}</p>`;
+}
+// The bill's own veto message, right under its road (2026-12-07, the owner): plainly titled, its first lines with "Read
+// more" (whatBox()'s clamp and button); or the pocket-veto line where there's none. The road's dated outcome line comes
+// before it, so this never says "Vetoed on ..." again. A law passed over the veto keeps the message and says so; a
+// line-item veto's is on the law; New Jersey's conditional veto says what became of the changes.
+function vetoTop(b) {
+  const v = b.vetoNote;
+  if (!v || !v.own) return pocketNote(b);
+  const gov = v.governor ? `${EXEC.title} ${esc(v.governor)}` : EXEC.The;
+  const title = v.kind === "line-item" ? `Why ${EXEC.the} vetoed some spending items`
+    : v.kind === "conditional" ? `What ${EXEC.the} asked to change` : `Why ${EXEC.the} vetoed it`;
+  const lead = v.kind === "overridden" ? "It became law over the veto."
+    : v.kind === "conditional" ? (b.stage === 5 ? `Signed after the Legislature accepted ${gov}'s changes.`
+      : b.stage === 6 ? `${gov} sent it back with changes in ${esc(v.year)}, and the Legislature didn't accept them in time.`
+      : `${gov} sent it back with changes in ${esc(v.year)}. Both houses have to accept them.`) : "";
+  const body = v.text.split("\n").filter((p) => p.trim()).map((p) => `<p>${esc(p)}</p>`).join("");
+  const long = v.text.replace(/\s+/g, " ").length > 330;
+  const foot = v.scan ? `<p class="vb-foot">Read from a scanned letter; a word may be off. <a href="${esc(v.scan)}" target="_blank" rel="noopener" data-out="veto-letter">Original letter ↗</a></p>` : "";
+  return `<section class="whatbox vetobox"><h4 class="wb-h">${title}</h4>${lead ? `<p class="vb-lead">${lead}</p>` : ""}<div class="wb-body${long ? " clamp" : ""}">${body}</div>`
+    + (long ? `<button type="button" class="linkish wb-more" aria-expanded="false">Read more</button>` : "") + foot + `</section>`;
 }
 function signingMemo(b) {
   if (!b.memo) return "";
@@ -5987,7 +6004,7 @@ function nextSteps(b, bare = false) {
   if (!plan) {
     const lap = lapsedAmend(b), ph = partHead(b);
     const om = omniStuckLine(b);
-    return `<div class="next nx done">${roadPic(b, (!DATA.current && b.stage <= 2) || !!lap)}${differNote(b)}${lap ? `<div class="nxb"><p class="t">${esc(lap)}</p></div>` : ph || om ? `<div class="nxb">${ph}${om}</div>` : ""}</div>`;
+    return `<div class="next nx done">${roadPic(b, (!DATA.current && b.stage <= 2) || !!lap)}${differNote(b)}${vetoTop(b)}${lap ? `<div class="nxb"><p class="t">${esc(lap)}</p></div>` : ph || om ? `<div class="nxb">${ph}${om}</div>` : ""}</div>`;
   }
   plan.book.ifSupport = !side;
   // (Its contents in an omnibus bill still moving, plan.via: its own road stopped; where it went, then that bill's step.)
@@ -6051,9 +6068,9 @@ function nextSteps(b, bare = false) {
     // (Its contents became law inside a larger bill: that, and a link to it, is the outcome.)
     const head = partHead(b) || (outcome ? `<p class="t">${esc(outcome)}</p>` : "");
     what += omniStuckLine(b);
-    if (bare) return `<div class="next nx done">${roadPic(b, b.stage <= 2)}${differNote(b)}${head || what ? `<div class="nxb">${head}${what}</div>` : ""}</div>`;
+    if (bare) return `<div class="next nx done">${roadPic(b, b.stage <= 2)}${differNote(b)}${vetoTop(b)}${head || what ? `<div class="nxb">${head}${what}</div>` : ""}</div>`;
     const thxSide = !tl && thankRows(b, "support", []).concat(thankRows(b, "oppose", [])).length;
-    return `<div class="next nx done">${roadPic(b, b.stage <= 2)}${differNote(b)}<div class="nxb">${head}${what}${tl ? "" : contacts}</div>${tl || thxSide ? sideLine(b, side, sug) + tl + billActs(b) : ""}</div>`;
+    return `<div class="next nx done">${roadPic(b, b.stage <= 2)}${differNote(b)}${vetoTop(b)}<div class="nxb">${head}${what}${tl ? "" : contacts}</div>${tl || thxSide ? sideLine(b, side, sug) + tl + billActs(b) : ""}</div>`;
   }
   // Inside the gold rule: the step (bold), its context in grey. Then "Your side" once, and one row per person to write to,
   // each with "Draft ›" (taList(): 2026-11-25, the owner's layout B); where nobody can be written to, the asks as lines.
@@ -6061,8 +6078,8 @@ function nextSteps(b, bare = false) {
   { const t = hearingTerm(what); HEARING_SAID.set(b.idx, t !== what); what = t; }
   const tl = taList(b, side), wrote = taWrote(b);
   // (A card keeps the step's odds too: frames' rows have none, 2026-12-05.)
-  if (bare) return `<div class="next nx">${roadPic(b, !!plan.via)}${differNote(b)}<div class="nxb">${viaHead}${head ? `<p class="t">${head}</p>` : ""}${what}${plan.noOdds && !why.length ? "" : odds}</div></div>`;
-  return `<div class="next nx">${roadPic(b, !!plan.via)}${differNote(b)}<div class="nxb">${viaHead}${head ? `<p class="t">${head}</p>` : ""}${what}${plan.noOdds && !why.length ? "" : odds}${plan.ahead || ""}${tl ? "" : lines.join("")}${wrote ? `<p class="ta-wrote">${esc(wrote)}</p>` : ""}</div>${tl ? sideLine(b, side, sug) : ""}${tl}${tl ? billActs(b) : contacts}</div>`;
+  if (bare) return `<div class="next nx">${roadPic(b, !!plan.via)}${differNote(b)}${vetoTop(b)}<div class="nxb">${viaHead}${head ? `<p class="t">${head}</p>` : ""}${what}${plan.noOdds && !why.length ? "" : odds}</div></div>`;
+  return `<div class="next nx">${roadPic(b, !!plan.via)}${differNote(b)}${vetoTop(b)}<div class="nxb">${viaHead}${head ? `<p class="t">${head}</p>` : ""}${what}${plan.noOdds && !why.length ? "" : odds}${plan.ahead || ""}${tl ? "" : lines.join("")}${wrote ? `<p class="ta-wrote">${esc(wrote)}</p>` : ""}</div>${tl ? sideLine(b, side, sug) : ""}${tl}${tl ? billActs(b) : contacts}</div>`;
 }
 // A bill whose contents became law inside a larger bill (b.partOf): "Became law as part of HF1830 · Chapter 62 · May 24,
 // 2023", the law's title under it.
@@ -9551,7 +9568,7 @@ function fillDetail(el) {
     ${lawsFold(b)}
     ${pfold("Who sponsors it", sponsHint(b), spons + panelTags(b, folded))}
     ${chapterAmendment(b)}
-    ${signingMemo(b)}${vetoMemo(b)}${pocketNote(b)}
+    ${signingMemo(b)}${vetoMemo(b)}${inCard && !el.closest(".wcard")?.querySelector(".next .vetobox, .next .vb-pocket") ? vetoTop(b) : ""}
     ${folded ? "" : twinLine(b)}
     ${pfold("This bill in other sessions", [...new Set(b.hist.map((e) => e[0]))].sort().map(span).join(", "), lineage(b))}
     ${pfold("Similar bills", simHint(b), sim)}
