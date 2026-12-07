@@ -425,10 +425,10 @@ const BillFacts = (() => {
   // Alaska's "Heard and held in the ... Committee", Connecticut's "Public hearing" (dated the hearing's day), Missouri's
   // "Public hearing held by the General Laws Committee", Oregon's "Public Hearing held.", Maryland's "Hearing (Judiciary)"
   // (the converter's line, dated the hearing's day), Rhode Island's "Committee heard", Maine's and Oregon's "Work Session
-  // Held" (a committee meeting on the bill), Congress's
+  // Held" (a committee meeting on the bill), West Virginia's "The Judiciary Committee discussed it" (a markup), Congress's
   // "Committee on Veterans' Affairs. Hearings held.", California's "In committee: Set, first hearing. Referred to
   // Appropriations suspense file." (what the hearing did; not "Hearing canceled").
-  const HEARD = /^(?:Heard and held\b|Committee heard\b|Public hearing$|Public hearing held\b|Hearing \([^)]+\)$|Work session held\b|(?:Sub)?committee on [^.]+\. Hearings held\b|In committee: Set, \w+ hearing\. (?!Hearing canceled))/i;
+  const HEARD = /^(?:Heard and held\b|Committee heard\b|Public hearing$|Public hearing held\b|Hearing \([^)]+\)$|Work session held\b|The (?:.+ )?Committee discussed it$|(?:Sub)?committee on [^.]+\. Hearings held\b|In committee: Set, \w+ hearing\. (?!Hearing canceled))/i;
   // (A line that also reports, passes or decides is a step: "Amended, do pass as amended".)
   const paper = (t) => PAPER.test(t || "") && !/\b(?:pass(?:ed)?|do pass|report(?:ed|s)?|recommend(?:ed|s)?|approved|signed|enacted|vetoed)\b/i.test(t);
   const newsDay = (actions, routine = ROUTINE) => (actions || []).reduce((m, [d, t]) => (d > m && !routine.test(t) ? d : m), "");

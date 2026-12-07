@@ -751,7 +751,8 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   (Judiciary)", dated the hearing's day), Connecticut 114-264 a year ("Public hearing"), Missouri 247, 190, 166 ("Public
   hearing held by the ... Committee"), Congress 101, 43, 81 (the Senate's "Committee on ... Hearings held."), California
   19-33 a session (a hearing's result, "In committee: Set, first hearing. Referred to Appropriations suspense file."),
-  Rhode Island 22 ("Committee heard"), Maine 8 ("Work Session Held: TABLED"). billfacts.js's `HEARD` (a state can set
+  Rhode Island 22 ("Committee heard"), Maine 8 ("Work Session Held: TABLED"), West Virginia 81 and 75 (2025, 2026, "The
+  Judiciary Committee discussed it", its markups). billfacts.js's `HEARD` (a state can set
   `heard`) names these lines; `realStep()` counts them when dated on or before today, `WRITTEN` puts them in plain words
   ("Hearing in the Judicial Proceedings Committee", "Heard in committee; sent to the Appropriations suspense file",
   "Committee work session; tabled"), and History adds each as a line (`heardLines()`), with its video, unless that
