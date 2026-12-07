@@ -164,3 +164,6 @@ The bill panel links leg.colorado.gov/testimony (sites.coleg.gov/public-testimon
   Committee to fund it") and each Appropriations chair ("fund it from the money the budget leaves for new laws"); after it
   passes, `afterNote` only ("Now the Appropriations Committees take up most bills that cost money ..."); the bill's own
   committee row already asks the chair. No JBC row: contacts.py doesn't list the Joint Budget Committee.
+
+- **SB25-005's letter by hand (2026-12-07):** convert.py applies states/co/vetoes_by_hand.json after the journals'
+  letters; governor.colorado.gov didn't answer from here (2026-12-07), so its copy is listed in notes/vetoes-by-hand.md.

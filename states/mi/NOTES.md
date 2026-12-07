@@ -275,3 +275,15 @@ the next session day: on December 4, 26 bills of 2025-26 had "bill electronicall
 day, as before).
 
 **The law's date (2026-12-06).** historydate is the journal's day, which can be weeks after or even before the governor's action the line names: "APPROVED BY GOVERNOR 11/18/2025 1:32 PM" dated 2025-12-02 (SB 596); "approved by the Governor 04/05/2023" dated 2023-03-23 (HB 4006 of 2023). Since 2026-12-06 presented, approved and vetoed lines take the day they name (states/named_day.py), then the history is re-sorted by day: 574 records of 2023-24 and 164 of 2025-26 changed.
+
+- **Veto letters from the Public and Local Acts (2026-12-07).** journals.py's `fetch_letters()`: the Legislature's yearly
+  "Public and Local Acts" page (www.legislature.mi.gov/Home/Publication?id=65 is 2024's; ids aren't in year order, so the
+  ids from 60 up are probed once a week for a year not yet found, and kept in data/mi/<session>/vetoes/state.json) lists
+  the governor's letters as PDFs, /documents/publications/PublicandLocalActs/2024/2024-mpla-4177_4665_..._6058-veto.pdf.
+  Each is read once (pdftotext, kept gzipped beside state.json); each year's page weekly, since an old year can gain one
+  (the nine bills of 2023-24 vetoed 2026-07-10 are filed under 2024). Left out: "-pocket veto.pdf" (the Clerk's notice,
+  no reasons) and "_appropriation-veto.pdf" (the act with the vetoed items marked: SB 747 of 2024 has no reasons there).
+  `veto_messages()` takes a journal's copy first, these for the rest. Read locally 2026-12-07: 2024's page has 6 letters
+  for 22 bills, among them the nine of 2026-07-10 (HB 4177, 4665-4667, 4900, 4901, 5817, 5818, 6058): 2023-24 is now 22
+  of 23 vetoes, the 23rd HB 5190, a pocket veto. Its action now reads "VETOED (a pocket veto: ...)" (convert.py), so the
+  bill panel says why there's no letter (profile.js `pocketVeto`).

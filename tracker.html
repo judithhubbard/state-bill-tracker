@@ -2168,6 +2168,15 @@ function vetoMemo(b) {
   const what = v.kind === "conditional" ? "sent an earlier version" : "vetoed an earlier version";
   return `<div class="chapam"><b>${gov} ${what} (${esc(v.nums)})${v.kind === "conditional" ? " back with changes" : ""} in ${esc(v.year)}.</b>${memoText(v.text, `What ${EXEC.the} wrote`, v.scan)}</div>`;
 }
+// A pocket veto has no message: a short line where it would be, in the profile's words (STATE.pocketVeto: "Pocket veto:
+// the governor didn't sign it within 10 days after the session ended, so no message is issued."), only where the bill's
+// own history says it was one; "Pocket veto" is explained by the profile's tip for a bill the governor doesn't sign.
+function pocketNote(b) {
+  const p = STATE.pocketVeto;
+  if (!p || b.stage !== 6 || b.vetoNote?.own || !b.vers.some((v) => (v.actions || []).some(([, t]) => /pocket[ -]?veto/i.test(t || "")))) return "";
+  const tip = (STATE.unsigned || []).find((u) => u.dies && /pocket veto/i.test(u.dies))?.tip;
+  return `<div class="chapam">${esc(p).replace(/^Pocket veto/, (m) => TERM(m, tip))}</div>`;
+}
 function signingMemo(b) {
   if (!b.memo) return "";
   if (!changesAgreed(b)) return `<div class="chapam">${memoText(b.memo, "What the governor wrote when signing")}</div>`;
@@ -9543,7 +9552,7 @@ function fillDetail(el) {
     ${lawsFold(b)}
     ${pfold("Who sponsors it", sponsHint(b), spons + panelTags(b, folded))}
     ${chapterAmendment(b)}
-    ${signingMemo(b)}${vetoMemo(b)}
+    ${signingMemo(b)}${vetoMemo(b)}${pocketNote(b)}
     ${folded ? "" : twinLine(b)}
     ${pfold("This bill in other sessions", [...new Set(b.hist.map((e) => e[0]))].sort().map(span).join(", "), lineage(b))}
     ${pfold("Similar bills", simHint(b), sim)}

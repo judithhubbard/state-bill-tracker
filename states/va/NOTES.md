@@ -232,3 +232,15 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   in Health and Human Services (Voice Vote)", "Reported from ... (Voice Vote)"), which has no roll call id, is a voice vote
   of that committee (`VOICE_COMM`): HB 11 of 2026's House continuance was in no History line. On a joined record the
   other bill's votes name it: "SB 534: Continued to next year by the Senate Education and Health Committee · 15–0".
+
+- **Veto letters from the governor's releases (2026-12-07).** states/va/vetoes.py's third source: www.governor.virginia.gov
+  (robots.txt bars /archive, /trash and similar only; it answered our User-Agent on 2026-12-07, though earlier notes said
+  it blocked readers). Its releases' list is a JSON feed, /newsroom/news-releases/govnewsfeed.php/ (headline, datecode,
+  link); a release whose headline says "Veto", or any release of a missing veto's day or the day before or after ("Acts
+  on Legislation, Responds to ... Immigration Enforcement", 2026-05-20), is read once; each "The Governor's official veto
+  statement for House Bill 246 and Senate Bill 335:" and the paragraphs after it to the next "—" is the letter (source
+  "gov"; the DLS publication or the legacy LIS replaces it). Read locally 2026-12-07: 2026 now 29 of 31 vetoed bills
+  (21 from the releases: the 19 of May 19, HB 650 and SB 351 of May 20); HB 1263 and SB 378 (May 14) are in no release.
+  Gov. Youngkin's 2025 releases are gone from the site, so 2025's 40 (38 of May 2, HB 1736 and SB 1348 of March 24) stay
+  without: notes/vetoes-by-hand.md lists them for states/va/vetoes_by_hand.json (convert.py applies it after
+  `veto_memos()`).

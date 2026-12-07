@@ -163,3 +163,6 @@ what the histories show, and the calendar is the general appropriations bill's o
 - **When it shows:** only while a session runs (fundStep() and the line need a live bill): nothing until January 2027.
   Check then that 2027's appropriations bill is found (a new governor may file it in March) and that the 115th's first
   bills placed behind the budget carry `bb`.
+
+- **Veto letters by hand (2026-12-07):** convert.py's `veto_memo()` reads states/tn/vetoes_by_hand.json (states/
+  letters.py's `by_hand_one()`); SB 455 of 2025 and HB 1882 of 2026 are listed in notes/vetoes-by-hand.md.

@@ -172,3 +172,14 @@ no Committee Assistant: no row for it. The bill panel's "Or email the committee"
 "Testimony on <bill>" to that address and closes 24 hours before the meeting. Source for the tip: the Legislature's
 "Information for Witnesses" sheet (House Judiciary's, September 2026): witnesses are invited; written comments go to the
 Committee Assistant as a PDF at least 24 hours ahead and "will be posted to the Committee's website".
+
+- **The governor's copies of veto letters (2026-12-07).** states/vt/vetoes.py's `_governor()`: for a vetoed bill no
+  calendar has printed, the press release of the veto's day (/press-release/action-taken-governor-phil-scott-legislation-
+  june-17-2026; the day from the API's "Vetoed by Governor on [June 17, 2026]" or the Senate's "Governor vetoed bill on
+  [...]") and the year's list (/governor-scotts-blog/action-taken-governor-scott-bills-during-2026legislative-session:
+  2026's has no hyphen before "legislative", 2025's has) on governor.vermont.gov (robots.txt: "User-agent: *" allows all
+  but Drupal's paths; it names AI crawlers like ClaudeBot, not our User-Agent), 3 s apart. The letter's PDF ("/sites/scott/
+  files/documents/H.710 Veto Letter.pdf", sometimes inside an Outlook safelink) is kept as text, data/vt/vetoes/2026/gov-
+  H710.txt (its address on the first line); "Dear ...:" to "Sincerely," less the letterhead's foot and page two's head. A
+  calendar's copy, once there, comes first. Read locally 2026-12-07: H.710, H.817, S.190, S.230, the four vetoed after the
+  2026 adjournment: 2025-26 now 13 of 13. A bill found on neither page is asked again a week later.

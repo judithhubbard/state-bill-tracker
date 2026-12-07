@@ -142,3 +142,6 @@ note's table: 24 of 24 right.
 - **Defeated with more yeas than nays (2026-12-06).** "Defeated By House. Votes: 22 YES 18 NO" (a bill needing three-fifths
   or two-thirds: HB 121 of 2023) carries vote[7] "F"; it read "House floor: 22–18" as if carried. Committee reports are
   "Released by committee and sent to the floor" (`STATE.committeeSent`), not "Approved".
+
+- **Veto letters by hand (2026-12-07):** the five vetoes still without a letter (HB 140 of 2023-24; HB 329, HB 393,
+  SB 231, SB 279 of 2026-09-30) are listed in notes/vetoes-by-hand.md.

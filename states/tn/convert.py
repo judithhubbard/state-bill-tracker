@@ -265,6 +265,13 @@ class Tennessee(L.Rules):
     lower = "H"
     gates = {"Calendar", "Calendar and Rules"}
 
+    def veto_memo(self, session, rec):
+        """The governor's letter, copied by hand into states/tn/vetoes_by_hand.json (states/letters.py's by_hand()): every
+        official host bars programs (notes/vetoes-by-hand.md)."""
+        from states import letters as _letters
+        return _letters.by_hand_one(os.path.join(os.path.dirname(os.path.abspath(__file__)), "vetoes_by_hand.json"),
+                                    session, rec, P.governor_on)
+
     def include(self, b):
         n = b.get("bill_number") or ""
         m = re.match(r"([A-Z]+)0*(\d+)$", n)

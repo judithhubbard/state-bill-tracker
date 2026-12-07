@@ -183,6 +183,13 @@ class RhodeIsland(L.Rules):
     gates = set()
     votes_by_version = True
 
+    def veto_memo(self, session, rec):
+        """The governor's letter, copied by hand into states/ri/vetoes_by_hand.json (states/letters.py's by_hand()): the
+        letters are only on files.constantcontact.com, which robots.txt bars (notes/vetoes-by-hand.md)."""
+        from states import letters as _letters
+        return _letters.by_hand_one(os.path.join(os.path.dirname(os.path.abspath(__file__)), "vetoes_by_hand.json"),
+                                    session, rec, P.governor_on)
+
     def include(self, b):
         n = b.get("bill_number") or ""
         if b.get("bill_type") == "B" and re.match(r"[HS]\d+$", n):

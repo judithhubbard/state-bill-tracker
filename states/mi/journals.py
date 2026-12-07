@@ -374,8 +374,119 @@ def _paras(lines):
     return [re.sub(r"\s+", " ", p) for p in out]
 
 
+# The Legislature's yearly "Public and Local Acts" pages (www.legislature.mi.gov/Home/Publication?id=65 is 2024's; the
+# ids aren't in year order: 62 is 2022, 63 2024's appropriations, 64 2023, 66 2025) list the governor's veto letters as
+# PDFs: /documents/publications/PublicandLocalActs/2024/2024-mpla-4177_4665_..._6058-veto.pdf. They're a second copy
+# of the letters the journals print, and the only one for a veto no journal has printed: the nine bills of 2023-24
+# vetoed 2026-07-10 are filed under 2024 (their journal, House Journal 57 of 2026, doesn't print the letter). Left out:
+# "-pocket veto.pdf" (the Clerk's notice that a bill wasn't signed in time: no reasons) and "_appropriation-veto.pdf"
+# (the act with its vetoed items marked, 5 MB). Each letter is read once, kept as text in data/mi/<session>/vetoes/; a
+# year's page is read weekly (an old year can gain one: 2024's got the letter of 2026-07-10).
+PUBLICATION = "https://www.legislature.mi.gov/Home/Publication?id={}"
+
+
+def letters_folder(data, session):
+    return os.path.join(data, session, "vetoes")
+
+
+def fetch_letters(data, session, get, out_of_time, say=print, today=None):
+    today = today or date.today()
+    out = letters_folder(data, session)
+    os.makedirs(out, exist_ok=True)
+    st_path = os.path.join(out, "state.json")
+    try:
+        st = json.load(open(st_path))
+    except (OSError, ValueError):
+        st = {}
+    ids = st.setdefault("ids", {})  # {"2024": 65}
+    years = [int(y) for y in session.split("-")]
+    week_ago = date.fromordinal(today.toordinal() - 7).isoformat()
+    got = 0
+    for y in years:
+        if out_of_time():
+            break
+        if st.get(f"read{y}", "") > week_ago:
+            continue
+        if str(y) not in ids:
+            if y > today.year or st.get(f"probe{y}", "") > week_ago:
+                continue
+            # Look for its page from the highest id known (60 at first) up, until two pages in a row don't exist.
+            k, misses = max([60] + [int(v) for v in ids.values()]) - 2, 0
+            while misses < 2 and k < 400 and not out_of_time():
+                k += 1
+                page = (get(PUBLICATION.format(k)) or b"").decode("utf-8", "replace")
+                title = re.search(r"<title>\s*Public and Local Acts (\d{4})\s*-", page)
+                misses = 0 if page and not re.search(r"<title>\s*Error", page) else misses + 1
+                if title:
+                    ids.setdefault(title.group(1), k)
+            st[f"probe{y}"] = today.isoformat()
+            if str(y) not in ids:
+                continue
+        page = (get(PUBLICATION.format(ids[str(y)])) or b"").decode("utf-8", "replace")
+        if not page:
+            continue
+        st[f"read{y}"] = today.isoformat()
+        for path in dict.fromkeys(re.findall(r'href="(/documents/publications/PublicandLocalActs/\d{4}/[^"]+-veto\.pdf)"', page, re.I)):
+            name = os.path.basename(path)[:-4]
+            if re.search(r"pocket|appropriation", name, re.I) or os.path.exists(os.path.join(out, name + ".txt.gz")):
+                continue
+            if out_of_time():
+                break
+            pdf = get("https://www.legislature.mi.gov" + path.replace(" ", "%20"))
+            txt = _pdf_text(pdf) if pdf and pdf[:5] == b"%PDF-" else ""
+            if txt:
+                with gzip.open(os.path.join(out, name + ".tmp"), "wt", encoding="utf-8") as f:
+                    f.write(txt)
+                os.replace(os.path.join(out, name + ".tmp"), os.path.join(out, name + ".txt.gz"))
+                got += 1
+    json.dump(st, open(st_path, "w"), indent=0, sort_keys=True)
+    say(f"{session} veto letters (Public and Local Acts): {got} read")
+
+
+def _pdf_text(pdf):
+    import subprocess, tempfile
+    with tempfile.NamedTemporaryFile(suffix=".pdf") as f:
+        f.write(pdf)
+        f.flush()
+        try:
+            return subprocess.run(["pdftotext", "-enc", "UTF-8", f.name, "-"], capture_output=True,
+                                  timeout=300).stdout.decode("utf-8", "replace")
+        except (OSError, subprocess.SubprocessError):
+            return ""
+
+
+def _pla_letters(data, session):
+    """{"HB4177": {"day", "kind", "paras", "journal"}} from the Public and Local Acts' letters fetch_letters() kept."""
+    from datetime import datetime
+    out = {}
+    for path in sorted(glob.glob(os.path.join(letters_folder(data, session), "*.txt.gz"))):
+        with gzip.open(path, "rt", encoding="utf-8", errors="replace") as f:
+            t = f.read().replace("\f", "\n")
+        first = re.search(r"(?i)\bToday,? I am vetoing\b", t)
+        if not first:
+            continue
+        body = t[first.start():]
+        end = _VETO_END.search(body)
+        body = body[:end.start()] if end else body[:8000]
+        # (pdftotext writes the lines without blank lines between paragraphs: _paras() finds them by width.)
+        paras = _paras(body.split("\n"))
+        bills = _VETO_BILLS.search(paras[0]) if paras else None
+        if not bills:
+            continue
+        letter = "HB" if bills.group(1).lower() == "house" else "SB"
+        if len(paras) > 1:
+            paras = paras[1:]  # the opening only names the bills and the rule
+        d = re.search(_MONTH, t[:first.start()])
+        when = datetime.strptime(d.group(0), "%B %d, %Y").date().isoformat() if d else ""
+        for n in re.findall(r"\d+", bills.group(2)):
+            out.setdefault(f"{letter}{int(n)}", {"day": when, "kind": "absolute", "paras": paras,
+                                                 "journal": os.path.basename(path)[:-7]})
+    return out
+
+
 def veto_messages(data, session):
-    """{"HB4191": {"day", "kind": "absolute" | "line-item", "paras": [...], "journal"}} from a session's journals."""
+    """{"HB4191": {"day", "kind": "absolute" | "line-item", "paras": [...], "journal"}} from a session's journals, and
+    from the Public and Local Acts' copies for a letter no journal prints."""
     from datetime import datetime
     out = {}
     for house, day, path in journal_files(data, session):
@@ -405,4 +516,7 @@ def veto_messages(data, session):
             for n in re.findall(r"\d+", bills.group(2)):
                 out.setdefault(f"{letter}{int(n)}", {"day": when, "kind": kind, "paras": paras,
                                                      "journal": os.path.basename(path)[:-7]})
+    for b, m in _pla_letters(data, session).items():
+        if m["day"]:
+            out.setdefault(b, m)
     return out

@@ -138,3 +138,11 @@ would bounce): left out until the page is fixed. The bill panel's "Or email the 
 WrittenTestimony.pdf): include your name or organization, the bill number and your viewpoint (for, against or neither);
 testimony "is posted to the General Assembly website", so leave out your email, home address and phone. No deadline
 stated.
+
+- **Veto letters, checked again (2026-12-07): still no allowed source.** governor.ri.gov's releases of 2023-26 link every
+  "transmittal with disapproval" on files.constantcontact.com (robots refuses); its Legislative Transmittal Messages page
+  (/newsroom/legislative-transmittal-messages) still has 2021 only and /newsroom/legislation 2016-19; the releases'
+  text names the bills only. status.rilegislature.gov is "Disallow: /"; the journals print a message only when an override
+  is taken up. That happened: the General Assembly overrode H 7183 / S 2260 of 2026 (reported 2026-12-01), so that day's
+  journal should print the letter once posted (allowed: a reader could be wired then). The 11 are listed for copying by
+  hand in notes/vetoes-by-hand.md; convert.py's `veto_memo()` reads states/ri/vetoes_by_hand.json.

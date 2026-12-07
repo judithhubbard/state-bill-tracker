@@ -110,3 +110,28 @@ robots.txt was read with the User-Agent "statebilltracker.org (a free, nonpartis
 - **MI:** 23 vetoes + 1 line-item; 13 with a letter + HB 4437's line-item letter, from the journals journals.py already reads. Missing: the 9 vetoed 2026-07-10 (no journal prints them yet) and HB 5190 (pocket veto).
 - **WA:** states/wa/vetoes.py (the governor's archive, from 2021); partial vetoes shown on the law. Counts arrive with GitHub's next run; the archive lists 14 whole vetoes for 2021-22 against the site's 8: look then.
 - **HI:** states/hi/vetoes.py (Gov. Msg. PDFs on data.capitol.hawaii.gov); all 36 messages of 2023-26 expected after GitHub's next run.
+
+## More sources, pocket vetoes, the by-hand list (2026-12-07; the owner's approval of that day)
+- **Florida, House bills: still blocked.** flsenate.gov's House bill pages show the action lines only ("Veto Message
+  transmitted to Secretary of State"), its journals are the Senate's; the Department of State's dos.fl.gov and the State
+  Archives' floridamemory.com answer with a Cloudflare challenge; laws.flrules.org (allowed) has chapter laws only. 27
+  House bills of 2023-26 go to the by-hand list.
+- **Rhode Island: still blocked.** governor.ri.gov (allowed) links every letter on files.constantcontact.com (refused);
+  its own pages host 2016-21 only; rilegislature.gov's journals print a letter only on an override, and one was taken up
+  (H 7183 / S 2260 of 2026, reported 2026-12-01): that journal, once posted, is an allowed copy. 11 to the by-hand list.
+- **Michigan: wired** (states/mi/journals.py `fetch_letters()`): the Legislature's "Public and Local Acts" pages list the
+  governor's veto letters as PDFs (www.legislature.mi.gov, no robots.txt), the nine of 2026-07-10 among them (filed under
+  2024). 2023-24: 22 of 23 (HB 5190 is a pocket veto).
+- **Vermont: wired** (states/vt/vetoes.py `_governor()`): governor.vermont.gov's press release of the veto day and year
+  page link the letters; the four vetoed after the 2026 adjournment (H.710, H.817, S.190, S.230) read locally: 13 of 13.
+- **Colorado: not reachable.** governor.colorado.gov didn't answer our User-Agent (timeout); 2026's 12 wait for the
+  journals (checked weekly); SB25-005 to the by-hand list.
+- **Virginia: wired for 2026** (states/va/vetoes.py's third source): governor.virginia.gov answers now, and its releases'
+  JSON feed leads to each "official veto statement"; 2026 now 29 of 31 (HB 1263, SB 378 in no release). Gov. Youngkin's
+  2025 releases are gone from the site: 2025's 40 without (38 of May 2) to the by-hand list.
+- **Pocket vetoes:** the bill panel says "Pocket veto: the governor didn't sign it within 10 days after the session ended,
+  so no message is issued." where the bill's own history says "pocket veto" and there's no message (tracker.html's
+  `pocketNote()`; the words are each profile's `pocketVeto`, set for AL, NM, NJ, ME, MI, OK; "Pocket veto" is a dotted
+  word with the profile's tip on unsigned bills). Michigan's HB 5190 now says "VETOED (a pocket veto: ...)".
+- **By hand:** notes/vetoes-by-hand.md lists the rest, 88 records (TN 2, RI 11, DE 5, FL 27, VA 42, CO 1), with the page
+  to read each in a browser and the file to paste it into (`vetoes_by_hand.json`, now read by FL, RI, TN, VA and CO too).

@@ -596,6 +596,11 @@ def load_session(session):
         recs.append(rec)
     recs, index = twins(session, bills, recs, index)
     veto_memos(session, recs)
+    # Letters with no allowed source (the May vetoes of 2025), copied by hand into states/va/vetoes_by_hand.json
+    # (states/letters.py's by_hand(); notes/vetoes-by-hand.md). A hand copy wins over the sources above.
+    from states import letters as _letters
+    _letters.by_hand(os.path.join(os.path.dirname(os.path.abspath(__file__)), "vetoes_by_hand.json"), session, recs,
+                     P.governor_on)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
 
