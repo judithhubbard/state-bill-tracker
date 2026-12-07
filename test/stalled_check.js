@@ -28,7 +28,7 @@ const ctx = vm.createContext({ STATE: S, HOUSE: S.houses, LOW, UNI: Object.keys(
   DATE_FMT: new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" }) });
 // (fmtDate() as tracker.html's: DATE_FMT, "Jan 29, 2026".)
 ctx.fmtDate = (d) => { if (!d) return ""; const [y, m, day] = d.split("-").map(Number); return ctx.DATE_FMT.format(new Date(y, m - 1, day)); };
-const NAMES = ["esc", "pairFacts", "pairHouse", "pairCounts", "pairMonth", "stalledNote", "stalledLanes"];
+const NAMES = ["esc", "commPlain", "refName", "pairFacts", "pairHouse", "pairCounts", "pairMonth", "stalledNote", "stalledLanes"];
 vm.runInContext(NAMES.map(decl).join("\n") + `\nglobalThis.T = { ${NAMES.join(", ")} };`, ctx);
 const T = ctx.T;
 const out = input.bills.map((b) => {
