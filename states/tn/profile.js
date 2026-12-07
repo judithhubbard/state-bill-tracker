@@ -7,7 +7,7 @@ const STATE = {
   name: "Tennessee",
   abbr: "TN",
   // Steps that aren't news on a watchlist card.
-  routine: /^(Filed for introduction|Intro\.,|Introduced, Passed on First Consideration|P\dC|PNC held|Sponsor\(s\)|Sponsor change|Placed on (?:s\/c )?cal\.? |Placed on Senate .*Committee calendar|Action def|Reset on|Meeting Canceled|No Action Taken|Engrossed|Received from House|Rcvd\. from S|Am\. withdrawn|Amendment withdrawn|H\. adopted am|Senate adopted Amendment|Signed by (?:Senate|H\.) Speaker|Effective date|Subst\. for comp|Senate substituted|Replaced by its companion|Rule #|Approved by Delayed Bills)/i,
+  routine: /^(Filed for introduction|Intro\.,|Introduced, Passed on First Consideration|P\dC|PNC held|Sponsor\(s\)|Sponsor change|No Action Taken|Engrossed|Received from House|Rcvd\. from S|Am\. withdrawn|Amendment withdrawn|H\. adopted am|Senate adopted Amendment|Signed by (?:Senate|H\.) Speaker|Effective date|Subst\. for comp|Senate substituted|Replaced by its companion|Rule #|Approved by Delayed Bills)/i,
   publicSite: "https://statebilltracker.org/tn/",
   listsApi: "https://state-lists.lists-worker.workers.dev",
   houses: { S: "Senate", H: "House" },

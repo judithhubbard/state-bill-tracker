@@ -2742,8 +2742,8 @@ const referredWord = (b, long) => !STATE.noSignatures && hasSignature(b) && !b.v
 const lawLine = (b) => STATE.lawLine?.(b) || (overriddenLaw(b) ? `Became law over ${EXEC.the}'s veto` : unsignedLaw(b) ? `Became law without ${EXEC.the}'s signature` : signedLaw(b) ? "Signed into law" : "Became law");
 const partlyVetoed = (b) => b.stage === 5 && b.vers.some((v) => v.actions.some(([, t]) => /partially vetoed|line-item veto|item veto/i.test(t)));
 // Lines that only name who wrote or signed on to a bill ("Coauthored by Representative George (principal House author)"):
-// never a bill's "latest action".
-const AUTHORSHIP = /^(?:co-?)?authored by|^(?:co-?)?sponsored by|(?:co-?author|co-?sponsor|sponsor)s?\b.{0,40}\b(?:added|removed|withdrawn)|added as (?:a )?(?:co-?)?(?:author|sponsor)|^remove(?:d)? as (?:co-?|principal )?author|principal (?:house|senate) author/i;
+// never a bill's "latest action" (billfacts.js's list, the one copy).
+const AUTHORSHIP = BillFacts.AUTHORS;
 // The latest real step and its day: paperwork (a new print number) and authorship lines are skipped.
 // The step a bill's row names, the one the "Latest step" sort goes by (billfacts.js's realStep(): not paperwork).
 function latestStep(b) {
@@ -2760,13 +2760,10 @@ function latestStep(b) {
 // Transportation. Reported by Senator Cruz with an amendment ...") keeps its first sentence, cut short; the full text
 // is under "Every action".
 // (A bill's own row: the line saying its contents went into another bill reads "Now part of HB148", as its news.)
-const rowStep = (b, t, d, all) => (BF.foldLine(b, d, t) ? BF.newsWhat(t, d, b) : shortStep(t, d, all));
-function shortStep(t, d, all) {
-  let s = plainAction(t, d, all, true).replace(/; back to .*$/, "").replace(/ \((?:calendar|chapter|memo) \d+\)$/, "").replace(/ \(Sponsor introductory remarks on measure[^)]*\)/, "");
-  if (s.length > 70) { const first = s.split(/(?<=[a-z0-9)])\. (?=[A-Z])/)[0]; if (first.length >= 12) s = first.replace(/\.$/, ""); }
-  if (s.length > 80) s = s.slice(0, 76).replace(/[\s,;:]+\S*$/, "") + "…";
-  return s;
-}
+// (A step of the record's other bill is named as that bill's, "SB 158: ...": billfacts.js's withCopy(), which
+// also cuts it to a row's line, as newsWhat() does.)
+const rowStep = (b, t, d, all) => (BF.foldLine(b, d, t) ? BF.newsWhat(t, d, b)
+  : BF.withCopy(b, d, t, plainAction(t, d, all, true).replace(/; back to .*$/, "").replace(/ \((?:calendar|chapter|memo) \d+\)$/, "")));
 // A bill's status: [the label, the line under it, " over" for a bill out of time]. The label is the one the bill has
 // everywhere on the site (its row, its watchlist card, lists of similar bills, the front page, issue pages, /your-bills/):
 // lists_pages/billfacts.js's words(); the line under it says when, and what the label leaves out.
@@ -8362,6 +8359,8 @@ function watchRow(b, x) {
     title: b.title, stage: b.stage, last: b.last || "", stance: watchStance(b) || "", party: b.pclass || "", rules: WROW_RULES, lapsed: !!lapsedAmend(b),
     // (Passed in different versions, how different: "Senate rewrote it", as the Bills list's line says it; differWords().)
     label: statusLabel(b), action: b.stage === 2 && b.differ && b.dh?.lv && !BF.factsOf(b).ended ? differWords(b) : (() => { const [d, t, all] = latestStep(b); return t ? rowStep(b, t, d, all) : ""; })(),
+    // (The day of the step it names, as the Bills list shows it: watchrows.js's stepDay.)
+    stepDay: (() => { const [d, t] = latestStep(b); return t ? d : ""; })(),
     ...(to ? { via: { num: to.nums[0], label: statusLabel(to), stage: to.stage, last: to.last || "" } } : {}),
     ...WatchRows.place(pb, { S: STATE, WR, current: !!DATA.current, upcoming: !!DATA.upcoming, act: !!DATA.current && !DATA.upcoming && canActNow(pb), exec: EXEC.title,
       session: DATA.session, law: !!BF.foldOf(b)?.law, next: (x) => BillFacts.nextStep(STATE, BF.factsOf(x)) }) };

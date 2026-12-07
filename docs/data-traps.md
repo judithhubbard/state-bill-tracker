@@ -653,6 +653,55 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   states/az/fetch_service.py's `reduce()` keeps the newest row (highest ID) of each bill, committee, referral and action
   time and drops one whose newest row is a deletion; data_check fails when a built record holds a roll call from a
   replaced or deleted row, or two floor roll calls of the same minute and votes.
+- **A change of sponsors as a bill's latest action, dated by the last line (2026-12-06).** The status rows (Your bills,
+  the front page's Your bills, /list/), the issue pages and the bill pages took a bill's news from the state's `routine`
+  alone, and its day from the last action whatever it was. So a change of sponsors was the news ("Sponsor Removed Sen.
+  ..." on Illinois's HB3428 of 2025, a law since August 2025, dated 2026-02-18; Michigan's "SENATE CO-SPONSOR(S) NAMED:
+  ..." and "Rep. ... removed as cosponsor"; Oklahoma's "Remove Representative ... as principal House author and
+  substitute with ..."; Vermont's "Request to withdraw as cosponsor"), and a row named one step with another line's day
+  (Congress's HR 1849 of 2025: "Referred to the Ways and Means Committee · Feb 4, 2026", the day a new first sponsor was
+  named; the referral was March 5, 2025). billfacts.js's `AUTHORS` (the one list; tracker.html's AUTHORSHIP is it) now
+  has every state's sponsorship wording found in the published data (IL's "Added Co-Sponsor"/"Chief Sponsor Changed to",
+  MI's, OK's, TN's "Sponsor change.", TX's "Co-author authorized", WI's "withdrawn as a coauthor", Congress's ASSUMING
+  FIRST SPONSORSHIP and a line that is only "Sponsor introductory remarks", not a referral carrying them), and
+  `newsDay()` and `latestNews()` skip it as realStep() did. The day each view shows is the news's (the status row's
+  13th column; issue rows' day from bill_labels()), as the state's Bills list already did: 41,809 bills of 454,767 in
+  the published 2023-26 data changed day, 41,798 of them to the day their state's Bills list row showed. Not skipped:
+  the bill withdrawn, deferred or a hearing canceled at its sponsor's request, "Amended by the sponsor". Louisiana's
+  `routine` read "The House vote" as a prefix and hid "The House voted it down, 68-30" (77 bills): it is "vote:" now.
+  test/wording_check.js (via data_check) FAILs when a row's step or a status line is a change of sponsors, found by its
+  words (a sponsor or author word with added, removed, named, changed, withdrawn, substituted ...), not by AUTHORS, so
+  new wording is caught.
+- **Hearings skipped as paperwork (2026-12-06, the owner's decision).** States' `routine` lists (the lines that aren't
+  news) held hearings and committee meetings: Alaska's "Heard and held", Maryland's "Hearing (...)", Connecticut's and
+  Missouri's public hearings, Iowa's subcommittee meetings, recommendations and "Tabled until future meeting",
+  California's hearings set, postponed and canceled, and the like in DC, DE, FL, HI, IL, LA, MA, ME, MT, ND, NE, NH, OR,
+  RI, SD, TN, TX, Congress (hearings, mark-ups), VA, WA and WV. So a bill heard and held read "Referred to the Finance
+  Committee" with the referral's day. The owner: hearings scheduled, held, postponed or canceled are news ("someone who
+  saw 'Hearing Feb 14' needs to know it moved"); only paperwork stays skipped (sponsor changes, reprints, clerical
+  corrections). They're out of every `routine` now; billfacts.js's weightOf() ranks a hearing below any other step of
+  the same day (Missouri's hearing and "voted do pass" of one day name the vote). California's "In committee: Set,
+  first hearing. Hearing canceled at the request of author." was cut to its first sentence in a row; its profile's
+  actionWords() words it "Hearing canceled at the request of author". About 10,400 rows changed (MD 3,278, TX 1,715,
+  CT 917, MO 846, NE 296, IA 695, MA 638, TN 384, AK 375, CA 373, US 398 ...).
+- **A joined record's step shown as the lead's (2026-12-06).** A record holding more than one bill (Maryland's
+  cross-files, New York's same-as bills, Virginia's, Texas's and Tennessee's identical bills, Congress's companions)
+  shows the first number; its latest step can be another's. MD HB 394's row read "Hearing (Education, Energy, and the
+  Environment)", its cross-file SB 158's Senate hearing of Feb 18 (HB 0394's own, HearingDateTimePrimaryHouseOfOrigin,
+  was Feb 12 in Government, Labor, and Elections), as if HB 394 had had it. billfacts.js's `copyOf()` finds whose step it
+  is and `withCopy()` names it, "SB 158: Hearing in the Education, Energy, and the Environment Committee", in
+  the rows, the Watchlist and the status lines (newsWhat()); History's "Every action" already lists each bill's actions
+  under its number. 18,908 rows in the published 2023-26 data (NJ 4,657, NY 4,491, MN 3,373, US 1,898, TN 1,349, RI 857,
+  TX 562, MD 384 ...). test/wording_check.js FAILs on a row whose step is another bill's and doesn't name it.
+  The owner's rules (2026-12-07): the house follows the number only where the number doesn't name it (Maine's "LD");
+  the governor's and the law's steps (signed, vetoed, became law, chaptered) take no number, being the record's
+  (`lawStep()`; wording_check FAILs on either); of one day's steps, a house's passage, then a committee's report or vote,
+  then a hearing, then a referral, and of two alike the bill's own over its twin's (weightOf(), realStep(),
+  latestNews()). (Found with it: Connecticut's "PUBLIC HEARING" line is dated the day it was posted, its hearing day in
+  the next column, "0218": convert.py dates a hearing held on its own day, "Public hearing", and words one still to come
+  "Public hearing set for Feb 18", on the day it was posted. Nebraska's "Public hearing set for ...", Rhode Island's
+  "Scheduled for hearing and/or consideration (03/04/2025)" and DC's "Notice of Public Hearing Published" are notices
+  of the same kind, dated the day posted, with the hearing's day in their words.)
 - **Roll calls read from a journal's printed page (South Carolina, 2026-12-06).** Once robots.txt barred /votehistory,
   South Carolina's roll calls come from the House and Senate Journals (states/sc/journals.py). Traps there: (a) the day
   list: the bills' histories don't link every day (the House's 2026-03-10, the budget's 62 roll calls, had no link), so

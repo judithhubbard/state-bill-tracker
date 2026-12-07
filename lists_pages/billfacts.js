@@ -331,14 +331,41 @@ const BillFacts = (() => {
     const newsWhat = (t, d, b) => (rewriteStep(b, d, t) ? `The ${(S.houses || {})[b.rewrite.h] || b.rewrite.h} replaced its text`
       : foldLine(b, d, t) ? `Now part of ${foldOf(b).num}`
       : b && b.stage >= 3 && /^(?:RE)?PASSED\b/.test(t) && d === [b.dates.passS, b.dates.passA].sort().pop() ? PB
-      : cutStep(plainAction(t, d, b ? acts(b) : [], true).replace(/; back to .*$/, "").replace(/ \((?:calendar|chapter|memo) \d+\)$/, "")));
+      : withCopy(b, d, t, plainAction(t, d, b ? acts(b) : [], true).replace(/; back to .*$/, "").replace(/ \((?:calendar|chapter|memo) \d+\)$/, "")));
+    // A record holding more than one bill (Maryland's cross-files, New York's same-as bills, Virginia's and Texas's
+    // identical bills, Congress's companions: the number shown first leads): a step of one of the others is named as
+    // its own, "SB 158: Hearing in the ... Committee" (2026-12-06: MD HB 394's row said "Hearing (Education, Energy, and
+    // the Environment)", SB 158's Senate hearing, as if HB 394 had had it). The house follows the number only where the
+    // number doesn't name it (Maine's "LD 123 (Senate): ..."); the governor's steps and the law's (signed, vetoed, became
+    // law, chaptered) are the record's, not one bill's, and take no number: "Signed" (the owner, 2026-12-07).
+    // copyOf(b, d, t): that bill's number without its version letter, or "" when the step is the lead's (an amended
+    // print of it, "S1234A", is the lead too). History's "Every action" lists each bill's own actions under its number.
+    const baseOf = (n) => String(n || "").replace(/(\d)[A-Z]$/, "$1");
+    function copyOf(b, d, t) {
+      const vs = (b && b.vers) || [];
+      if (vs.length < 2) return "";
+      const lead = baseOf(vs[0].p), has = (v) => (v.actions || []).some(([x, u]) => x === d && u === t);
+      if (vs.some((v) => baseOf(v.p) === lead && has(v))) return "";
+      const v = vs.find((v) => baseOf(v.p) !== lead && has(v));
+      return v ? baseOf(v.p) : "";
+    }
+    // The words cut to a row's line, named as that bill's when the step is another's (the name kept whole).
+    function withCopy(b, d, t, words) {
+      const c = copyOf(b, d, t), hs = S.houses || {};
+      if (!c || lawStep(t, words)) return cutStep(words);
+      const n = numText(S.code, c), h = Object.keys(hs).length > 1 && n[0] !== c[0] && hs[c[0]], pre = `${n}${h ? ` (${h})` : ""}: `;
+      return pre + cutStep(words, 80 - pre.length);
+    }
+    // The governor's step or the law's, in the legislature's words or plain ones (withCopy()).
+    const LAW_STEP = /^(?:signed|vetoed|veto\b|line[- ]item veto|partial(?:ly)? veto|pocket veto|became (?:law|public law|act)|enacted|chapter(?:ed)?\b|approved by (?:the )?governor|governor|delivered to (?:the )?governor|presented to (?:the )?governor|sent to (?:the )?governor|public (?:law|act)|session law|act no)/i;
+    const lawStep = (t, words) => WEIGHT.slice(0, 3).some((re) => re.test(t || "")) || LAW_STEP.test(t || "") || LAW_STEP.test(words || "");
     // (A long line from the legislature keeps its first sentence, cut short, as a bill's row on its state's page does,
-    // tracker.html's shortStep(): Congress's "Referred to the Committee on X, and in addition to ... for a period to be
+    // tracker.html's rowStep(), through withCopy(): Congress's "Referred to the Committee on X, and in addition to ... for a period to be
     // subsequently determined ..." on /your-bills/. 2026-12-05.)
-    function cutStep(s) {
+    function cutStep(s, max = 80) {
       s = s.replace(/ \(Sponsor introductory remarks on measure[^)]*\)/, "");
-      if (s.length > 70) { const first = s.split(/(?<=[a-z0-9)])\. (?=[A-Z])/)[0]; if (first.length >= 12) s = first.replace(/\.$/, ""); }
-      if (s.length > 80) s = s.slice(0, 76).replace(/[\s,;:]+\S*$/, "") + "…";
+      if (s.length > max - 10) { const first = s.split(/(?<=[a-z0-9)])\. (?=[A-Z])/)[0]; if (first.length >= 12) s = first.replace(/\.$/, ""); }
+      if (s.length > max) s = s.slice(0, max - 4).replace(/[\s,;:]+\S*$/, "") + "…";
       return s;
     }
     // A bill's latest news in those words: of the actions on its latest day with news (newsDay()), the most important
@@ -347,7 +374,7 @@ const BillFacts = (() => {
     function latestNews(b, routine = S.routine || ROUTINE) {
       const all = acts(b), day = newsDay(all, routine);
       if (!day) return "";
-      const top = all.filter(([d, t]) => d === day && !routine.test(t)).sort((x, y) => newsWeight(b, x) - newsWeight(b, y))[0];
+      const top = all.filter(([d, t]) => d === day && !routine.test(t) && !AUTHORS.test(t)).sort((x, y) => newsWeight(b, x) - newsWeight(b, y) || !!copyOf(b, ...x) - !!copyOf(b, ...y))[0];
       return top ? newsWhat(top[1], top[0], b) : "";
     }
     // A bill's latest real step, [day, the action] (2026-11-28, the clutter audit: the list's "Latest step" sort put
@@ -363,7 +390,8 @@ const BillFacts = (() => {
         let w = "";
         try { w = plainAction(t, d, all, true); } catch (e) {}
         if (paper(w) || AUTHORS.test(w)) continue;
-        if (d > day || !top || weightOf(t) < weightOf(top)) { day = d; top = t; }
+        // (Of a day's steps, the bigger; of two alike, the bill's own over its twin's, copyOf().)
+        if (d > day || !top || weightOf(t) < weightOf(top) || (weightOf(t) === weightOf(top) && copyOf(b, d, top) && !copyOf(b, d, t))) { day = d; top = t; }
       }
       if (top) return [day, top, all];
       const days = [...new Set(all.map(([d]) => d))].sort().reverse();
@@ -374,12 +402,26 @@ const BillFacts = (() => {
       return [b.last || "", null, all];
     }
     return { factsOf, isAmendment, toVoters, secondPassage, lapsedOf, ballotLine, votersDone, resultWords, continuedTo, endedOf, billsDied, gateBack, heldOf, heldVer, commPlain,
-      plainAction, newsWhat, latestNews, realStep, rewriteStep, newsWeight, foldOf, foldLine };
+      plainAction, newsWhat, latestNews, realStep, rewriteStep, newsWeight, foldOf, foldLine, copyOf, withCopy, lawStep };
   }
   // Which news matters most, so a "New: ..." names the step that matters.
   const WEIGHT = [/^SIGNED|^ENACTED CHAP/, /^VETOED/, /^DELIVERED TO GOVERNOR/, /^(RE)?PASSED/, /^SUBSTITUTED/, /ENACTING CLAUSE STRICKEN/, /^DIED/,
     /THIRD READING|^REPORTED|RULES REPORT|DISCHARGED/, /^AMEND/, /HELD/, /REFERRED|COMMITTED/];
-  const weightOf = (t) => { const i = WEIGHT.findIndex((re) => re.test(t)); return i < 0 ? WEIGHT.length : i; };
+  // (A hearing or committee meeting, scheduled, held, put off or canceled, is news (the owner, 2026-12-06: someone who
+  // saw "Hearing Feb 14" needs to know it moved), below a committee's vote: Missouri's "Public hearing held by the
+  // Education Committee" and "The Education Committee voted do pass" of the same day name the vote.)
+  const HEARING = /hearing|\bheard\b|subcommittee meeting|work session|executive session|mark-up|agenda|scheduled|postponed|cancell?ed|placed on (?:s\/c )?cal\b|action def|reset on|testimony|discussed it/i;
+  // (The owner, 2026-12-07: of one day's steps, a house's passage, then a committee's report or vote, then a hearing,
+  // then a referral. A committee's vote in plain words, "voted do pass", counts as a report; a hearing ranks just above
+  // a referral, and a line naming both, "Referred; hearing set", is the hearing.)
+  const COMM_VOTE = /\bdo pass\b|\bvoted (?:to )?(?:report|pass|recommend|approve)|\breported (?:favorabl|out|with|without)|\bfavorabl[ey] report|\bapproved by (?:the )?[\w ,&-]*committee|\bcommittee (?:vote|report)/i;
+  const weightOf = (t) => {
+    const i = WEIGHT.findIndex((re) => re.test(t)), ref = WEIGHT.length - 1;
+    if (i >= 0 && i < ref) return i;
+    if (COMM_VOTE.test(t)) return 7;
+    if (HEARING.test(t)) return ref - 0.5;
+    return i === ref ? ref : WEIGHT.length;
+  };
   // The status words. f: factsOf()'s, or the same fields from a status row.
   function words(S, f) {
     const T = S.stageText || {}, PB = S.passedBothText || "Passed both houses";
@@ -437,13 +479,30 @@ const BillFacts = (() => {
   // "New since you last looked": an action after the day last seen that isn't paperwork (a new print number, the "sent
   // to the other house" that comes with a pass; the state's own list, S.routine, else New York's).
   const ROUTINE = /^(PRINT NUMBER|INTRODUCED|DELIVERED TO (SENATE|ASSEMBLY)|RETURNED TO (SENATE|ASSEMBLY)|\d+(ST|ND) REPORT CAL|\d+RD READING CAL)/;
-  // Changes of sponsors (tracker.html's AUTHORSHIP), and amendments' paperwork and new prints, in the legislature's words
-  // or in plain ones: not a step in a bill's progress (realStep()).
-  const AUTHORS = /^(?:co-?)?authored by|^(?:co-?)?sponsored by|(?:co-?author|co-?sponsor|sponsor)s?\b.{0,40}\b(?:added|removed|withdrawn)|added as (?:a )?(?:co-?)?(?:author|sponsor)|^remove(?:d)? as (?:co-?|principal )?author|principal (?:house|senate) author/i;
+  // Changes of sponsors, in the legislature's words or in plain ones (tracker.html's AUTHORSHIP is this): not a step in a
+  // bill's progress (realStep()), not news (newsDay(), latestNews(): "New", and the latest action the status rows carry),
+  // so never a bill's latest action anywhere (2026-12-06: Congress's HR 1849 of 2025 showed "ASSUMING FIRST SPONSORSHIP -
+  // Mr. Murphy asked unanimous consent ..." on Your bills; Illinois's "Sponsor Removed Sen. ...", Michigan's "SENATE
+  // CO-SPONSOR(S) NAMED: ..." and "Rep. ... removed as cosponsor", Oklahoma's "Remove Senator ... as principal Senate
+  // author and substitute with ...", Tennessee's "Sponsor change.", Vermont's "Request to withdraw as cosponsor" were
+  // bills' latest news). The bill withdrawn by its sponsor, a hearing canceled or a bill deferred at the author's request,
+  // "Amended by the sponsor" are news and don't match. test/wording_check.js (7b) FAILs on a row or news line that does.
+  const AUTHORS = new RegExp([
+    "^(?:co-?)?authored by", "^(?:co-?)?sponsored by", "(?:co-?author|co-?sponsor|sponsor)s?\\b.{0,40}\\b(?:added|removed|withdrawn|named)",
+    "added as (?:a )?(?:co-?)?(?:author|sponsor)", "^(?:added|removed?) (?:as )?(?:a )?(?:(?:chief|alternate|principal|prime|house|senate) )*(?:co-?)?(?:author|sponsor)",
+    "\\bremoved? as (?:a |the )?(?:(?:chief|principal|prime|house|senate) )*(?:co-?)?(?:author|sponsor)",
+    "^remove\\b.{0,60}\\bas (?:co-?|principal )?(?:(?:house|senate) )?author", "principal (?:house|senate) author",
+    "\\b(?:(?:chief|prime|first) )?(?:co-?)?(?:author|sponsor)(?:s|\\(s\\))? change", "assuming first sponsorship",
+    // (Only a line that is the remarks alone: Congress appends "(Sponsor introductory remarks on measure: CR S1234)" to
+    // the referral or passage it was made at, a step.)
+    "^\\W*\\d*sponsor introductory remarks",
+    "\\bwithdrawn? as (?:a )?(?:co-?)?(?:author|sponsor)", "\\bname as co-?sponsor", "^(?:co-?)?(?:author|sponsor) authorized",
+  ].join("|"), "i");
   const PAPER = /^(?:amend(?:ed)?\b(?! (?:and )?(?:passed|adopted by|enacted|signed))|amend \(t\)|new version printed|print(?:ed)? number|(?:house|senate|floor|committee)? ?amendments? (?:no\.? ?)?[\w-]*\s*(?:filed|offered|printed|introduced|tabled|withdrawn|placed on|adopted)\b|fiscal (?:note|impact|statement)|sponsor(?:'s)? (?:statement|substitute|memo)\b)/i;
   // (A line that also reports, passes or decides is a step: "Amended, do pass as amended".)
   const paper = (t) => PAPER.test(t || "") && !/\b(?:pass(?:ed)?|do pass|report(?:ed|s)?|recommend(?:ed|s)?|approved|signed|enacted|vetoed)\b/i.test(t);
-  const newsDay = (actions, routine = ROUTINE) => (actions || []).reduce((m, [d, t]) => (d > m && !routine.test(t) ? d : m), "");
+  // (Nor a change of sponsors, AUTHORS: the day beside a latest-action line is the day of the news it names.)
+  const newsDay = (actions, routine = ROUTINE) => (actions || []).reduce((m, [d, t]) => (d > m && !routine.test(t) && !AUTHORS.test(t) ? d : m), "");
   const isNew = (seen, day) => !!day && day > (seen || "");
   // A state's profile run in its own scope, with the page helpers it uses (its STATE reads DATA.session for the session).
   // F: the session's facts ({c: current, u: upcoming}).
@@ -490,6 +549,6 @@ const BillFacts = (() => {
     const s = String(n || "").replace(/^([A-Z]+)(\d)/, "$1 $2");
     return st === "me" ? s.replace(/^[HS]LD /, "LD ") : st === "vt" ? s.replace(/^SPR /, "PR ") : s;
   };
-  return { make, words, nextStep, newsDay, isNew, ROUTINE, WEIGHT, weightOf, hash, runProfile, commPlain, commThe, pips, pipTip, oneHouse, numText };
+  return { make, words, nextStep, newsDay, isNew, ROUTINE, AUTHORS, WEIGHT, weightOf, hash, runProfile, commPlain, commThe, pips, pipTip, oneHouse, numText };
 })();
 if (typeof module !== "undefined") module.exports = BillFacts;

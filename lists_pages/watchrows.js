@@ -9,8 +9,8 @@
 //   became law inside a larger bill: decided)}). A bill now part of an omnibus bill still moving is placed as that bill
 //   (tracker.html's followOf(); onelist.js reads that bill's own status row), and its row carries via: {num, label, stage,
 //   last} of that bill: the row says "Now part of SF1740", then "SF1740: Passed the House" and its day, and sorts by it.
-// WatchRows.draw(box, items, opt): the rows (items: {key, st, session, num, full, title, stage, label, last, action, group,
-//   date, due, out, later, sessionLabel, old, found, gone, stance, rules, yearGroup, other (the second number, New York's
+// WatchRows.draw(box, items, opt): the rows (items: {key, st, session, num, full, title, stage, label, last, action,
+//   stepDay (that action's day, shown and sorted by: not a later line of paperwork or a change of sponsors), group, date, due, out, later, sessionLabel, old, found, gone, stance, rules, yearGroup, other (the second number, New York's
 //   same-as bill, shown under the first as on the state's Bills list)}; label: the status words, from
 //   billfacts.js: the state's page works them out, the other pages read them from the status rows).
 // WatchRows.newsHtml(entries): "3 with news since you last looked · Mark all as seen", above the list; the count folds open
@@ -69,7 +69,7 @@ const WatchRows = (() => {
   // Within a group: the soonest deadline, then furthest along, then the most recent action (decided bills: the most recent).
   // (A bill now part of a moving omnibus bill sorts as that bill: x.via.)
   function sortIn(a, b, name = (s) => s) {
-    const stg = (x) => (x.via ? x.via.stage : x.stage), lst = (x) => (x.via ? x.via.last : x.last);
+    const stg = (x) => (x.via ? x.via.stage : x.stage), lst = (x) => (x.via ? x.via.last : x.stepDay || x.last);
     const tail = () => name(a.st).localeCompare(name(b.st)) || String(a.full || a.num).localeCompare(String(b.full || b.num), "en", { numeric: true });
     if (a.group === "done" && b.group === "done") return String(lst(b) || "").localeCompare(String(lst(a) || "")) || tail();
     return (a.date || "9999").localeCompare(b.date || "9999") || (stg(b) ?? -1) - (stg(a) ?? -1) || String(lst(b) || "").localeCompare(String(lst(a) || "")) || tail();
@@ -126,7 +126,8 @@ const WatchRows = (() => {
   // One row. opt: {tab (an id for the rows' ids), byState, oneState (no state badge), stance (show Support too), stName,
   // isNew(x), newText(x), noteOf(x), remove (a Remove button on bills from sessions no longer on the site), buttons(x) (the
   // star and the list button), card(x) (an open bill's card, drawn by the page itself; else the box is filled by someone
-  // else: embed.js's Opener), onRow(id, x)}.
+  // else: embed.js's Opener), onRow(id, x), why(x) (why the bill is in the list, a quiet line under the row: Your bills'
+  // followed issues, the passage that put it on the issue where its title doesn't say; HTML, escaped by the caller)}.
   function rowHtml(x, opt) {
     const id = idOf(opt, x), name = opt.stName || ((s) => s.toUpperCase());
     // (opt.fullState, a shared list: the state's full name on its own line above the number, "New Jersey", "Congress";
@@ -165,7 +166,9 @@ const WatchRows = (() => {
     // (The last action's day is left out when it's the deadline's own day: "Oct 22, 2026 · Floor vote Oct 22" read twice.)
     // (A bill now part of a moving omnibus bill: that bill's status and its latest day, "SF1740: Passed the House · Apr
     // 20, 2026", as the state's Bills list says it under "Now part of SF1740".)
-    const lastDay = x.via ? x.via.last : x.last;
+    // (The day of the action the row names, x.stepDay, not a later line that isn't news: Congress's HR 1849 of 2025 read
+    // "Referred to the Ways and Means Committee · Feb 4, 2026", the day a new first sponsor was named, 2026-12-06.)
+    const lastDay = x.via ? x.via.last : x.stepDay || x.last;
     const sameDay = due && lastDay && x.date && String(lastDay).slice(0, 10) === String(x.date).slice(0, 10);
     // (With a deadline beside it, the last action's day says what it is: "Last action Oct 22, 2026 · Floor vote Oct 29".)
     // The latest action in the state's words, then its day, as the state's Bills list shows it ("Referred to the Health
@@ -181,6 +184,8 @@ const WatchRows = (() => {
     const pty = partyTag(x.party), stg = `<span class="stg s${x.stage}${over}">${h(x.label)}</span>`;
     const where = `<span class="wr-where bstat">${x.found ? BillFacts.pips(x.stage, uni, over.trim(), x.label, x.st) + (pty ? `<span class="wr-stl">${pty}${stg}</span>` : stg) : ""}`
       + `${when ? `<span class="stw">${when}</span>` : ""}</span>`;
+    // (Outside the row's button, as "Back in".)
+    const why = opt.why ? opt.why(x) : "", whyLine = why ? `<p class="wr-why">${why}</p>` : "";
     const back = x.later && x.later[0] > x.session ? `<p class="wr-again">Back in ${h(x.later[2])} as <a href="${h(x.later[3])}#${h(x.later[1])}">${h(numText(x.st, x.later[1]))}</a>${x.laterStar || ""}</p>` : "";
     // A bill the session's data doesn't have: said plainly, with the legislature's own page for the number when it has
     // the shape of the session's numbers (onelist.js's ext). Nothing on this site to open.
@@ -196,7 +201,7 @@ const WatchRows = (() => {
     const off = opt.isOff?.(x) ? " wr-off" : "";
     return `<li class="wr-row${yr ? " wr-yr" : ""}${two ? " wr-two" : ""}${off}${fresh ? " wr-fresh" : ""}" data-key="${h(x.key)}"><button type="button" class="wr-btn rowbtn" data-open="${h(id)}" aria-controls="emb-${h(id)}" aria-expanded="${card != null}">`
       + `<span class="wr-num">${st}${shown}${yr}${fresh ? '<span class="wr-newmark">New</span>' : ""}</span><span class="wr-tt">${h(x.title)}</span>${note ? `<span class="wr-note">${h(note)}</span>` : ""}${news}${did}${where}</button>`
-      + `${btns}${back}<div class="wr-emb" id="emb-${h(id)}"${card != null ? "" : " hidden"}>${card || ""}</div></li>`;
+      + `${btns}${whyLine}${back}<div class="wr-emb" id="emb-${h(id)}"${card != null ? "" : " hidden"}>${card || ""}</div></li>`;
   }
   // A group's heading: its name and note (when the group is one state's, that state's note on it), and anything the page
   // adds under it (opt.groupExtra(g, xs): the state's "Copy one email about all 3").
