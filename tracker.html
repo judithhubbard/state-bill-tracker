@@ -1213,6 +1213,13 @@ ul.impact { margin: 0; padding-left: 20px; display: grid; gap: 8px; max-width: 7
 .road .rp.mid { grid-row: 1 / 3; align-self: center; }
 .road .rl { height: 1.5px; background: var(--refer); }
 .road .rl.on { background: var(--navy); }
+/* (The ?road=arrow mock: the handoff between the houses, behind the pills, in the connectors' colour.) */
+.road .rarrow { width: 100%; height: 64px; align-self: start; display: block; overflow: visible; }
+.road .rarrow path { fill: none; stroke: var(--navy); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.road .rarrow polygon { fill: var(--navy); }
+.road.law .rarrow path { stroke: #1fa652; } .road.law .rarrow polygon { fill: #1fa652; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .road.law .rarrow path { stroke: #34d36b; } :root:not([data-theme="light"]) .road.law .rarrow polygon { fill: #34d36b; } }
+:root[data-theme="dark"] .road.law .rarrow path { stroke: #34d36b; } :root[data-theme="dark"] .road.law .rarrow polygon { fill: #34d36b; }
 .road .rj { width: 26px; height: 64px; display: block; }
 .road .rj path { fill: none; stroke: var(--refer); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .road .rj path.on { stroke: var(--navy); }
@@ -5169,6 +5176,9 @@ function roadOf(b, dead = false) {
   const agree = now?.step === "agree" || now?.step === "final" ? (dead ? "stop" : "now") : b.rewrite && lanes.length === 2 && b.stage >= 3 ? "done" : "";
   return { lanes, now, gov, final, agree };
 }
+// A mock behind ?road=arrow (the owner, 2026-12-07, to decide): the road's handoff from the first house to the second as a
+// thin arrow (roadPic()). Visitors without the flag see the road as before.
+const ROAD_ARROW = (() => { try { return new URLSearchParams(location.search).get("road") === "arrow"; } catch (e) { return false; } })();
 function roadPic(b, dead = false) {
   const R = roadOf(b, dead), D = b.dates;
   const short = (h) => { const n = HOUSE[h] || ""; return n.length > 10 ? n.split(" ")[0] : n; };
@@ -5210,6 +5220,14 @@ function roadPic(b, dead = false) {
   // house's floor ("changed it", under its name) curves into it; then the governor in the same lane. Its lane is a little
   // taller, for the step's two lines (the curve's ends: y 19 and 60 of 74 when it's the top lane).
   const asym = rows === 2 && R.now?.step === "agree" && !R.now.conf && (R.agree === "now" || R.agree === "stop");
+  // (The mock: from the first house's Floor ✓ down through the gap between the lanes to the second house's first step, its
+  // Committee, or straight down to its Floor when the committee was skipped; in the columns' own places (Committee 116px,
+  // its line 14px, Floor 80px: centers at 58 and 170). No arrow where nothing crossed: one house only, a bill that never
+  // left the first house, a pair whose copies each passed only their own house.)
+  if (ROAD_ARROW && rows === 2 && !UNI && !asym && !rw && !(pairFacts(b) && b.stage < 3) && R.lanes[0].floor === "done") {
+    const to = R.lanes[1].comm === "skip" ? 170 : 58, d = to === 170 ? "M170 28V33" : "M170 28V32H58V33";
+    out.unshift(`<svg class="rarrow" style="grid-area:1/2/3/5" viewBox="0 0 210 64" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/><polygon points="${to - 3},32.6 ${to + 3},32.6 ${to},36.2"/></svg>`);
+  }
   if (asym) {
     const wi = R.lanes.findIndex((l) => l.h === R.now.h), row = wi + 1, changer = R.now.h === "S" ? LOW : "S";
     const yW = wi === 0 ? 19 : 55, yO = wi === 0 ? 60 : 14;
