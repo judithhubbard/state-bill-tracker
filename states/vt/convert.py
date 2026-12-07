@@ -106,7 +106,8 @@ def decode(a, h, b, kind):
         return [(h, "report", "REPORTED", {}), (h, "refer", f"REFERRED TO {comm(m.group(1)).upper()}", {"comm": comm(m.group(1))})]
     m = re.match(r"(?:Committee bill )?[Rr]ead (?:first|1st) time (?:and|&) referred to (?:the )?Committee on (.+)$", a) or \
         re.match(r"(?:Rules suspended (?:&|and) (?:bill )?)?(?:Re-?)?(?:[Rr]eferred|[Cc]ommitted|Recommitted) to (?:the )?Committee on (.+)$", a) or \
-        re.match(r"(?:Rep|Sen)\.? .*?moved (?:to (?:re)?commit (?:the )?bill|that the bill be (?:re)?committed) to (?:the )?Committee on (.+?),? which was agreed to", a)
+        re.match(r"(?:Rep|Sen)\.? .*?moved (?:to (?:re)?commit (?:the )?bill|that the bill be (?:re)?committed) to (?:the )?Committee on (.+?),? which was agreed to", a) or \
+        re.match(r"(?:Rep|Sen)\.? .*?moved that the Committee on .+? be relieved of the bill and that the same be (?:re)?committed to (?:the )?Committee on (.+?),? which was agreed to", a)
     if m and not re.search(r"not agreed to|disagreed", a):
         c = comm(m.group(1))
         return [(h, "refer", f"REFERRED TO {c.upper()}", {"comm": c})]

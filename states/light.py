@@ -32,10 +32,14 @@ KEEP = ("nums", "title", "summary", "stage", "passedS", "passedA", "passedIn", "
         "what",
         # (Companions a hook or converter made one record, states/twins.py: the second law and its number, a pair vetoed.)
         "twinLaws", "chapter2", "twinVetoes",
+        # (A pair whose copies each passed only their own house, never both by one bill: counted as passed one house,
+        # states/twins.py's stalled(), 2026-12-05.)
+        "stalledPair",
         # (A bill whose contents became law inside a larger bill, states/part_of.py: [the law's number, its chapter, the
         # law's day YYYYMMDD, the day the bill's own history says so], as build_data.py's part_of() gives full sessions.)
         "partOf")
-VERS_KEEP = ("p", "sponsor", "district", "primes", "cosp", "statusDesc")
+# ("passes": each version's own passages, "S", "A" or "SA", where a pair was made: states/twins.py's passes().)
+VERS_KEEP = ("p", "sponsor", "district", "primes", "cosp", "statusDesc", "passes")
 SUMMARY_MAX = 600
 
 

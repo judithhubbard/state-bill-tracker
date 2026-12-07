@@ -334,7 +334,11 @@ def load_session(session):
             texts[p] = {"statement": "\n".join(what[:8]), "label": "From the Legislative Service Office's bill summary."}
         elif purpose(long_title):
             texts[p] = {"statement": purpose(long_title), "label": "From the bill's official title."}
-        if stage == 0:
+        if stage == 0 and "FAILED INTRODUCTION" in texts_ and not any(t.startswith("REFERRED TO") for _, _, t, _ in steps):
+            # (A budget session's bill the house didn't vote to introduce: never in a committee. HB110 of 2026, "H Failed
+            # Introduction 41-21-0-0-0", read "In House committee"; 2026-12-06.)
+            desc = "Failed introduction"
+        elif stage == 0:
             desc = f"In {HOUSE[where_h]} committee"
         elif stage == 1:
             desc = f"On the {HOUSE[where_h]} floor"

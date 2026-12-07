@@ -140,6 +140,47 @@ const BillFacts = (() => {
       && (/\bdied\b/.test(S.diesAfterFloor(opt.WR.lastYear(F().session))) || !S.sessionEnds || today() > S.sessionEnds(F().session))));
     // Illinois: back in Rules or Assignments after a committee approved it means it missed a deadline: {ok (the
     // approval), back (the referral back)}, or null.
+    // A bill its committee approved and sent toward the floor (dates.floor: History's "Approved by committee and sent to
+    // the floor") that then sat in, or was sent to, a Rules committee (Illinois's Rule 19 re-referrals and its Senate's
+    // Assignments, New York's end-of-session "COMMITTED TO RULES", Washington's "X file", a calendar committee), or where
+    // nothing followed, and never got a floor vote (2026-12-06, the owner): {v (the version), rules (a Rules-like
+    // committee holds it)}, or null. Sent from there to another policy committee, it's back in committee: null.
+    // (Not a policy committee named for rules too: Idaho's House "Judiciary, Rules and Administration", H489 of 2026.)
+    const GATE = /^(?!.*judiciary,? rules).*\b(?:rules|assignments|calendars?)\b/i;
+    function heldOf(b) {
+      const D = b.dates || {};
+      if (b.stage !== 0 || !D.floor) return null;
+      const v = (b.vers || []).find((x) => (x.actions || []).some(([d]) => d === D.floor));
+      if (!v) return null;
+      // (A passage that still counts, not reconsidered since: not held before its floor vote. Utah's HJR 25 of 2026
+      // passed the House and was held in the Senate's Rules; its stage reads 0. New York's S4408A of 2025-26, passed
+      // in February 2026 and then recalled, "VOTE RECONSIDERED", and committed to Rules, is held.)
+      const counted = [D.passS, D.passA].filter((d) => d && !(D.died && d <= D.died)).sort().pop();
+      if (counted && !(v.actions || []).some(([d, t]) => d >= counted && /\breconsider/i.test(t || ""))) return null;
+      const sent = (v.actions || []).filter(([d, t]) => d && d >= D.floor && /\b(?:re-?)?referred to\b|\b(?:re)?committed to\b/i.test(t || ""));
+      const last = sent[sent.length - 1];
+      if (last && (!GATE.test(last[1]) || /for printing/i.test(last[1]))) return null;
+      // (voted: it passed a house before the end-of-year reset sent it back, Washington's and New York's resets: it did get
+      // a floor vote, so the words don't say it never did.)
+      // (Rules approved it since, Missouri's "The Rules - Legislative Committee voted do pass": not held there; it waited
+      // for a floor vote.)
+      const acts = v.actions || [], at = last ? acts.lastIndexOf(last) : -1;
+      const passedOn = at >= 0 && acts.slice(at + 1).some(([, t]) => /\bdo pass\b|^reported\b/i.test(t || "") && !/\bnot\b|referred|committed/i.test(t || ""));
+      return { v, rules: !passedOn && (!!last || GATE.test(v.committee || b.comm || "")), voted: !!(D.passS || D.passA) };
+    }
+    // One house's own version (a twin's, New York's same-as or Wisconsin's companion bill) its committee reported and
+    // then sent to a Rules committee, its last referral, with no floor vote: true (roadOf()'s twin lanes, 2026-12-06).
+    function heldVer(v) {
+      const acts = (v && v.actions) || [];
+      const isRef = (t) => /\b(?:re-?)?referred to\b|\b(?:re)?committed to\b/i.test(t);
+      const i = acts.map(([, t]) => t || "").findLastIndex(isRef);
+      if (i < 0 || !GATE.test(acts[i][1]) || /for printing/i.test(acts[i][1])) return false;
+      if (acts.slice(i + 1).some(([, t]) => /\bpassed\b|\bdo pass\b|^reported\b/i.test(t || ""))) return false;
+      const j = acts.slice(0, i).map(([, t]) => t || "").findLastIndex(isRef);
+      if (acts.slice(j + 1, i).some(([, t]) => /\bpassed\b/i.test(t || ""))) return false;   // (sent to the other house's Rules)
+      // (New York's "1ST REPORT CAL.1248" and "ADVANCED TO THIRD READING" are its committee's report.)
+      return acts.slice(j + 1, i + 1).some(([, t]) => /^reported\b|\bdo pass\b|\breport cal\b|advanced to third reading/i.test(t || "") && !/\bnot\b|without recommendation/i.test(t || ""));
+    }
     function gateBack(b) {
       const gv = S.gates && (b.vers || []).find((v) => v.committee === b.comm && S.gates[v.p[0]] === b.comm);
       if (!gv) return null;
@@ -160,6 +201,13 @@ const BillFacts = (() => {
       x.ended = own ? own.status : ended && !(b.stage === 0 && x.carried && !x.alive) ? ended.status : "";
       x.stops = !!ended;  // (it can't move again this session: the watchlist's "Out of time")
       x.gate = b.stage === 0 && !x.ended && !!tryIt(() => gateBack(b), null);
+      // (Approved by its committee, then held in Rules or with nothing after: never got a floor vote. heldOf().)
+      const held = b.stage === 0 && !x.ended ? tryIt(() => heldOf(b), null) : null;
+      x.held = held ? (held.rules ? "rules" : "floor") : "";
+      x.heldVoted = !!held?.voted;
+      // (Maine: both houses passed it to be engrossed, not both enacted it: S.engrossedBoth, 2026-12-06.)
+      const D = b.dates || {};
+      x.engrossed = !!S.engrossedBoth && b.stage === 2 && !b.differ && !!D.passS && !!D.passA && ![D.passS, D.passA].some((d) => D.died && d <= D.died);
       x.amend = isAmendment(b);
       x.ballot = toVoters(b);
       x.second = x.amend && b.stage === 3 && tryIt(() => secondPassage(b), false);
@@ -353,7 +401,7 @@ const BillFacts = (() => {
       }
       return [b.last || "", null, all];
     }
-    return { factsOf, isAmendment, toVoters, secondPassage, lapsedOf, ballotLine, votersDone, resultWords, continuedTo, endedOf, billsDied, gateBack, commPlain,
+    return { factsOf, isAmendment, toVoters, secondPassage, lapsedOf, ballotLine, votersDone, resultWords, continuedTo, endedOf, billsDied, gateBack, heldOf, heldVer, commPlain,
       plainAction, newsWhat, latestNews, realStep, rewriteStep, newsWeight, foldOf, foldLine, copyOf, withCopy, lawStep };
   }
   // Which news matters most, so a "New: ..." names the step that matters.
@@ -389,10 +437,13 @@ const BillFacts = (() => {
     if (k === 0) {
       const c = f.comm ? ` in the ${commPlain(f.comm)} Committee` : "";
       if (!f.alive && f.carried) return `Carried over to ${f.carried}${c}`;
+      if (f.held === "rules") return f.alive || f.heldVoted ? "Held in the Rules Committee" : "Held in the Rules Committee; never got a floor vote";
+      if (f.held) return f.alive ? long(1) : f.heldVoted ? "Approved by committee; no floor vote since" : "Approved by committee; never got a floor vote";
       if (f.gate) return f.alive ? `Sent back to ${f.comm}` : `Died in the ${f.comm} Committee`;
       return `${f.alive ? "In" : "Died in"} ${f.comm ? commThe(f.comm) : "committee"}`;
     }
     if (k === 1) return long(1);
+    if (k === 2 && f.engrossed) return f.alive ? S.engrossedBoth.live : S.engrossedBoth.final;
     // Both houses passed it, in different versions (b.differ, 2026-11-29): one has to agree to the other's, or a
     // conference committee writes one both pass.
     // The second house replaced its text (f.rewrite, Congress's "vehicle" bills, 2026-11-29): "Rewritten by the Senate ·

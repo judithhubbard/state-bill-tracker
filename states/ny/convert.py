@@ -250,6 +250,29 @@ def title_overlap(a, b):
     return len(wa & wb) / max(1, min(len(wa), len(wb)))
 
 
+# A step that takes a bill out of the other house's committee: the committee's report, or its order to third reading
+# (the Senate's "ADVANCED TO THIRD READING"; a Rules report puts it on the floor calendar). "REPORTED REFERRED TO ..." and
+# "REPORTED AND COMMITTED TO ..." send it to another committee.
+OUT_OF_COMMITTEE = re.compile(r"^(?:REPORTED$|ADVANCED TO THIRD READING|ORDERED TO THIRD READING|COMMITTEE DISCHARGED|RULES REPORT)")
+
+
+def pair_facts(b, avotes):
+    """One copy of a stalled same-as pair, for the panel (states/roadfacts.py's copy_facts(): [number, own house, days
+    it passed its own house, its reset, its report out of the other house's committee, its floor votes there])."""
+    from states import roadfacts as RF
+    h = b["chamber"][0]
+    word = "SENATE" if h == "S" else "ASSEMBLY"
+    days = sorted({a["date"] for a in b["actions"] if a["chamber"] == b["chamber"] and a["text"] in (f"PASSED {word}", f"REPASSED {word}")})
+    reset = max((a["date"] for a in b["actions"] if a["text"].startswith("DIED IN") and (not days or a["date"] > days[0])), default="")
+    rep = next(([a["date"], a["text"]] for a in sorted(b["actions"], key=lambda a: a["date"])
+                if a["chamber"] != b["chamber"] and days and a["date"] >= days[-1] and OUT_OF_COMMITTEE.match(a["text"])), 0)
+    votes = [[str(v[3])[:10], v[4], v[5], (v[7] if len(v) > 7 else "") or ""] for v in collect_votes([b], avotes)
+             if v[1] == "F" and v[0] != h]
+    ref = next(([a["date"], a["text"]] for a in sorted(b["actions"], key=lambda a: a["date"])
+                if a["chamber"] != b["chamber"] and days and a["date"] >= days[-1] and a["text"].startswith("REFERRED TO")), 0)
+    return [b["printNo"] + (b["activeVersion"] or ""), "S" if h == "S" else "A", days, reset, rep, votes, ref]
+
+
 def load_session(session):
     """Read one session's bills and return (records, printNo -> record index, fetched time)."""
     raw = read_session(session)
@@ -309,11 +332,17 @@ def load_session(session):
 
         ms = {m["type"] for b in live for m in b["milestones"]}
         stage = max((b["_stage"] for b in live), key=rank)
-        if stage < 3 and {"PASSED_SENATE", "PASSED_ASSEMBLY"} <= ms:
-            stage = 3
+        # Each bill's own passages ("S", "A", "SA"): passed both houses only where one bill did (the owner, 2026-12-05). A
+        # same-as pair whose Senate bill passed the Senate and Assembly bill the Assembly, neither taken up by the other
+        # house, stays at passed one house, the lead's own ("stalledPair"; states/twins.py's stalled()). (The stage was
+        # once raised to 3 when the two bills' milestones together named both passages: never so in 2017-26.)
+        said = lambda b, h: any(a["text"] in (f"PASSED {h}", f"REPASSED {h}") for a in b["actions"])
+        own = {b["printNo"]: "SA" if rank(b["_stage"]) >= rank(3) else ("S" if said(b, "SENATE") else "") + ("A" if said(b, "ASSEMBLY") else "")
+               for b in live}
+        halt = set("".join(own.values())) >= {"S", "A"} and "SA" not in own.values()
         passed_in = None
         if stage == 2:
-            passed_in = "Senate" if "PASSED_SENATE" in ms else "Assembly"
+            passed_in = ("Senate" if "S" in own[lead["printNo"]] else "Assembly") if halt else "Senate" if "PASSED_SENATE" in ms else "Assembly"
 
         chapter = veto = None
         for b in live:
@@ -384,8 +413,9 @@ def load_session(session):
             "asmDeleg": any(b["chamber"] == "ASSEMBLY" and b["district"] in deleg.get("ASSEMBLY", ()) for b in live),
             "budget": any(b["budget"] for b in live),
             # Passed each house at any point in the session, even if later sent back to committee.
-            "passedS": any(a["text"] in ("PASSED SENATE", "REPASSED SENATE") for b in live for a in b["actions"]),
-            "passedA": any(a["text"] in ("PASSED ASSEMBLY", "REPASSED ASSEMBLY") for b in live for a in b["actions"]),
+            "passedS": "S" in own[lead["printNo"]] if halt else any(said(b, "SENATE") for b in live),
+            "passedA": "A" in own[lead["printNo"]] if halt else any(said(b, "ASSEMBLY") for b in live),
+            **({"stalledPair": [pair_facts(b, avotes) for b in live if own[b["printNo"]]][:2]} if halt else {}),
             "program": f"Program bill: {prog}" if prog else None,
             "stage": stage,
             "passedIn": passed_in,
@@ -411,6 +441,7 @@ def load_session(session):
                 "statusDesc": b["status"]["statusDesc"],
                 "committee": b["status"]["committeeName"],
                 "actions": [[a["date"], a["text"]] for a in b["actions"]],
+                "passes": own[b["printNo"]],
             } for b in live],
         }
         for p in rec["base"]:

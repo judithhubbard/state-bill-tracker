@@ -441,6 +441,8 @@ def check(state):
         if tests:
             say(state, "FAIL", f"{s}: {len(tests)} test entries shown as bills, e.g. {tests[:4]}")
     check_twins(state, loaded)
+    check_stalled_pairs(state, loaded)
+    check_stalled_panels(state, loaded)
     check_governor_days(state, loaded)
     check_rereferrals(state, loaded)
     # A veto overridden later, still shown as a veto (states/overrides.py, docs/data-traps.md, 2026-12-03): Massachusetts
@@ -1965,6 +1967,159 @@ def check_twins(state, loaded):
             say(state, "FAIL", f"{s}: {len(twice)} bill numbers in two records, e.g. {twice[:6]}")
 
 
+def check_stalled_pairs(state, loaded):
+    """A joined record (twins, same-as, companions: states/twins.py, New York's and New Jersey's groups, LegiScan's
+    companions, Congress's identical bills) counts as passed both houses only where one of its bills did (the owner,
+    2026-12-05; docs/data-traps.md). Each version's own passages are its "passes" ("S", "A", "SA"), written where records
+    are joined. FAIL: a record whose versions each passed only their own house with both passage flags or stage 3 and
+    over, or such a record not marked "stalledPair" (the panel's line), or one marked that a bill did pass both. LOOK:
+    how many such pairs, with examples, to read; and joined records with both flags but no versions' passages to say
+    which bill passed what (light files written before 2026-12-05)."""
+    for s, recs in loaded.items():
+        stalled, counted, unmarked, wrong, unknown = [], [], [], [], []
+        for r in recs:
+            vers = r.get("vers") or []
+            both = (r.get("stage") or 0) >= 3 or bool(r.get("passedS") and r.get("passedA"))
+            if len(vers) < 2:
+                continue
+            if not all("passes" in v for v in vers):
+                if both and (r.get("stage") or 0) < 3 and not r.get("differ") and len({v["p"][0] for v in vers}) > 1:
+                    unknown.append(r["nums"][0])
+                continue
+            ps = [v["passes"] or "" for v in vers]
+            split = set("".join(ps)) >= {"S", "A"} and "SA" not in ps
+            if split:
+                stalled.append(" / ".join(r["nums"][:2]))
+                if both:
+                    counted.append(r["nums"][0])
+                if not r.get("stalledPair"):
+                    unmarked.append(r["nums"][0])
+            elif r.get("stalledPair"):
+                wrong.append(r["nums"][0])
+        if stalled:
+            say(state, "LOOK", f"{s}: {len(stalled)} joined records each house passed only its own copy of (passed one house), "
+                               f"e.g. {stalled[:4]}")
+        if counted:
+            say(state, "FAIL", f"{s}: {len(counted)} joined records count as passed both houses though no one bill passed both, "
+                               f"e.g. {counted[:4]}")
+        if unmarked:
+            say(state, "FAIL", f"{s}: {len(unmarked)} joined records each house passed only its own copy of, not marked "
+                               f"stalledPair (the panel's line), e.g. {unmarked[:4]}")
+        if wrong:
+            say(state, "FAIL", f"{s}: {len(wrong)} records marked stalledPair though one bill passed both houses, e.g. {wrong[:4]}")
+        if unknown:
+            say(state, "LOOK", f"{s}: {len(unknown)} joined records with both passage flags short of both houses, no versions' "
+                               f"passages to tell one bill's (passed in different versions?), e.g. {unknown[:4]}")
+
+
+
+
+def stalled_rows(state, s, recs):
+    """Each stalled pair (a joined record each house passed only its own copy of) as its panel shows it: test/
+    stalled_check.js runs tracker.html's stalledNote() and stalledLanes() on it. Each row: {nums, facts, line, lanes,
+    lead/other: [[day, line], ...] (each copy's history), why: {mark: [[day, line], ...]}, bad: [problems]}: what the
+    line and the road claim, held against the copies' own histories (states/roadfacts.py's copy_facts())."""
+    import subprocess
+    from states import roadfacts as RF
+    pairs = [r for r in recs if r.get("stalledPair")]
+    if not pairs:
+        return []
+    profile = open(os.path.join(HERE, "states", state, "profile.js"), encoding="utf-8").read()
+    bills = [{"n": r["nums"], "stage": r["stage"], "stalledPair": r["stalledPair"],
+              "vers": [{"p": v["p"], "actions": [[str(a[0])[:10], a[1]] for a in v.get("actions") or []]} for v in r["vers"]]}
+             for r in pairs]
+    run = subprocess.run(["node", os.path.join(HERE, "test", "stalled_check.js")], capture_output=True, text=True,
+                         input=json.dumps({"profile": profile, "session": s, "bills": bills}))
+    shown = json.loads(run.stdout) if run.returncode == 0 and run.stdout.strip() else None
+    rows = []
+    for i, r in enumerate(pairs):
+        F, bad, why = r["stalledPair"], [], {}
+        row = {"nums": r["nums"], "facts": F, "why": why, "bad": bad}
+        if not isinstance(F, list) or len(F) != 2:
+            bad.append("no facts for the panel (stalledPair is not two copies' facts)")
+            rows.append(row)
+            continue
+        acts = {v["p"]: sorted(([str(a[0])[:10], a[1]] for a in v.get("actions") or []), key=lambda a: a[0]) for v in r["vers"]}
+        row["hist"] = acts
+        lead, other = F
+        if r["vers"][0]["p"] != lead[0]:
+            bad.append(f"the lead's facts are {lead[0]}'s, the record leads with {r['vers'][0]['p']}")
+        # Each copy's passages, its reset and its report, as its own history has them.
+        for c in F:
+            h = acts.get(c[0])
+            if h is None:
+                bad.append(f"{c[0]}: no such version in the record")
+                continue
+            last = c[2][-1] if c[2] else ""
+            lines = [a for a in h if a[0] == last and RF.PASSED.search(a[1] or "") and not RF.NOT_PASSED.search(a[1] or "")]
+            if not last or not lines:
+                bad.append(f"{c[0]}: its passage of {last or '(none)'} isn't in its history")
+            why[f"{c[0]} passed its own house"] = lines
+            if c[3]:
+                rl = [a for a in h if a[0] == c[3]]
+                if not rl:
+                    bad.append(f"{c[0]}: its reset of {c[3]} isn't in its history")
+                why[f"{c[0]} reset"] = rl
+            if c[4]:
+                if c[4][:2] not in [list(a) for a in h]:
+                    bad.append(f"{c[0]}: its committee report {c[4]} isn't in its history")
+                why[f"{c[0]} reported in the other house"] = [c[4]]
+            if len(c) > 6 and c[6]:
+                if c[6] not in [list(a) for a in h]:
+                    bad.append(f"{c[0]}: its referral {c[6]} isn't in its history")
+                why[f"{c[0]} referred in the other house"] = [c[6]]
+        # The line and the lanes the page draws.
+        sh = shown[i] if shown and i < len(shown) else None
+        if not sh:
+            bad.append(f"test/stalled_check.js failed: {run.stderr.strip()[-200:]}")
+            rows.append(row)
+            continue
+        row["line"], row["lanes"] = sh["text"], sh["lanes"]
+        from datetime import date as _d
+        fmt = lambda d: _d.fromisoformat(d).strftime("%b %-d, %Y")
+        for c in F:
+            if c[2] and fmt(c[2][-1]) not in sh["text"]:
+                bad.append(f"the line doesn't give {c[0]}'s passage day ({c[2][-1]})")
+        # "Neither house voted on the other's copy": no floor vote in the record on a day neither copy passed, in a
+        # house that copy isn't from... checked as: no floor vote in a house on a day that house's copy didn't pass.
+        # (Since 2026-12-07 said from the lead's side: "..., but the Senate never voted on it.")
+        if "Neither house voted" in sh["text"] or "never voted on it" in sh["text"]:
+            # (A vote in a house up to that house's copy's last passage is that copy's own: South Carolina's second
+            # reading the day before third. One after it is on the other copy, or another vote on it: either way the line
+            # mustn't say none.)
+            last = {("S" if c[1] == "S" else "A"): (c[2][-1] if c[2] else "") for c in F}
+            stray = [v for v in r.get("votes") or [] if v[1] == "F" and str(v[3])[:10] > last["S" if v[0] == "S" else "A"]]
+            if stray:
+                bad.append(f"says neither house voted on the other's copy, but floor votes on {[(v[0], str(v[3])[:10], v[4], v[5]) for v in stray[:3]]}")
+        own = "S" if lead[1] == "S" else None
+        for ln in sh["lanes"]:
+            mine = (ln["h"] == "S") == (lead[1] == "S")
+            last = lead[2][-1] if lead[2] else ""
+            counts = bool(last) and not (lead[3] and last <= lead[3])
+            if ln["floor"] == "done" and not (mine and counts):
+                bad.append(f"lane {ln['h']}: Floor ✓ without a counting passage of {lead[0]} there")
+            if ln["comm"] == "done" and not mine and not (lead[4] and not lead[4][2:]):
+                bad.append(f"lane {ln['h']}: Committee ✓ without a report of {lead[0]} there")
+            if ln["comm"] == "now" and not mine and not (len(lead) > 6 and lead[6]):
+                bad.append(f"lane {ln['h']}: in committee without a referral of {lead[0]} there")
+        rows.append(row)
+    return rows
+
+
+def check_stalled_panels(state, loaded):
+    """FAIL where a stalled pair's line under the road claims a passage, reset or report its copies' histories don't
+    show, or its road shows Floor ✓ without a counting passage of the lead in that house, or Committee ✓ in the other
+    house without the lead's report there (stalled_rows(), 2026-12-06; docs/data-traps.md). LOOK: how many."""
+    for s, recs in loaded.items():
+        rows = stalled_rows(state, s, recs)
+        if not rows:
+            continue
+        bad = [f"{' / '.join(r['nums'][:2])}: {b}" for r in rows for b in r["bad"]]
+        say(state, "LOOK", f"{s}: {len(rows)} stalled pairs' panels checked against their histories")
+        if bad:
+            say(state, "FAIL", f"{s}: {len(bad)} stalled pairs' panels say what their histories don't, e.g. {bad[:3]}")
+
+
 # A House re-referral line ("Re-ref. Finance, Ways, and Means Committee", "Re-ref. to Calendar & Rules Committee":
 # Tennessee's, 2026-12-05, docs/data-traps.md) read as no step: HB 16 of 2025, re-referred to Finance, Ways and Means and
 # placed behind the budget there, still showed "now in Calendar and Rules". A re-referral to a subcommittee keeps the bill
@@ -2047,6 +2202,9 @@ def check_light(state):
         # (Pairs the file holds already: written by a converter that pairs, or by states/light.py --twins, 2026-12-01.)
         if any("twinLaws" in x for x in bills):
             check_twins(state, {f"light {s}": bills})
+        check_stalled_pairs(state, {f"light {s}": bills})
+        if C is not None and hasattr(C, "light_twins"):
+            check_stalled_pairs(state, {f"light {s} (paired by the build)": paired})
         # (What build_data.py's light_plausible() leaves off the site, said here so a held-back session is seen:
         # Open States' Virginia 2018 and Michigan 2019-20 stop short of the governor's actions, 2026-11-25.)
         laws = sum(1 for x in bills if x.get("stage") == 5)

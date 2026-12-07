@@ -123,6 +123,22 @@ const STATE = {
   diesAfterFloor: (y2) => `Unless lawmakers return for a special session, it dies when the Legislature ends in December ${y2}.`,
   outOfTimeLine: "Died when the Legislature ended",
 
+  // Killed before the Legislature ended, "Placed in Legislative Files (DEAD)" on a day other than its end (2026-12-06, the
+  // owner: HLD532 of 2025-26 read "The session ended ..., so it died", though the Senate insisted on indefinite
+  // postponement, the motion to recede failed, and it went to the files on Jun 18, 2025). The day and what killed it:
+  // a unanimous Ought Not to Pass report (Joint Rule 310.3), the houses' disagreement, an indefinite postponement.
+  endedNote(b) {
+    if (b.stage > 2) return null;
+    const acts = b.vers[0]?.actions || [], texts = acts.map(([, t]) => t || "");
+    const i = texts.findLastIndex((t) => /Legislative Files\.?\s*\(DEAD/i.test(t));
+    if (i < 0 || /Sine Die|Conclusion of/i.test(texts[i]) || texts.some((t) => STATE.heldAction.test(t))) return null;
+    const before = texts.slice(0, i + 1);
+    const status = /Joint Rule 31\d/i.test(texts[i]) ? "Killed in committee (Ought Not to Pass)"
+      : before.some((t) => /\bINSISTED\b|NON-?CONCURRENCE/i.test(t)) && (b.passedS || b.passedA) ? "Died between the houses"
+      : before.some((t) => /INDEFINITE(?:LY)? POSTPONE/i.test(t)) ? "Indefinitely postponed"
+      : "Placed in the Legislative Files (dead)";
+    return { status, when: `${status}, ${fmtDate(acts[i][0])}.`, tail: "" };
+  },
   // Set aside without a floor vote: the committee reported "Leave to Withdraw" (the sponsor asked to withdraw it).
   heldAction: /^Committee report: Leave to Withdraw/i,
   heldLabel: "Withdrawn",
@@ -167,6 +183,17 @@ const STATE = {
     ["A unanimous \"Ought Not to Pass\" ends a bill.", "Unless a member asks to take it up, it goes to the Legislative Files (Joint Rule 310.3)."],
     ["Bills that cost money wait on the Appropriations Table.", "After the House enacts them, the Senate usually places them on the Special Appropriations Table; the Appropriations Committee decides which to fund at the end of the session, and the rest die there."],
   ],
+  // Both houses passed it to be engrossed, but not both enacted it (2026-12-06, the owner: the road drew the second house
+  // ✕ and the status said "Passed one house only" though History shows both houses' engrossment votes). Mostly the bills
+  // the House enacted and the Senate left on its Special Appropriations Table (SLD1017 of 2025-26). The road shows both
+  // floors ✓ and "Enactment" as the step that didn't happen (tracker.html's roadOf(), BillFacts' words()).
+  engrossedBoth: {
+    live: "Engrossed by both houses; awaiting enactment",
+    final: "Engrossed by both houses; never enacted",
+    label: "Enactment",
+    tip: "Both houses passed it to be engrossed; each must also vote to enact it before it goes to the governor.",
+    ended: "Both houses passed it to be engrossed, but it was never enacted.",
+  },
   stageText: {
     live: {
       pipe: ["In committee", "Awaiting a floor vote", "Passed one house", "Enacted by both houses", "On the governor's desk", "Became law", "Vetoed"],

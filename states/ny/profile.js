@@ -145,7 +145,9 @@ const STATE = {
   // The panel's one-line summary for a bill whose first-year passage was reset that way (dates.died).
   resetNote(b) {
     const D = b.dates, reset = D.died, H = { S: "Senate", A: "Assembly" };
-    if (!reset) return "";
+    // (A joined pair each house passed only its own copy of, b.stalledPair: the line under the road tells each copy's
+    // passage and its reset, stalledNote(); one line, not two. 2026-12-06.)
+    if (!reset || b.stalledPair) return "";
     const passes = { S: D.passSAll || [], A: D.passAAll || [] };
     const before = ["S", "A"].filter((h) => passes[h].some((d) => d < reset));
     if (!before.length) return "";
