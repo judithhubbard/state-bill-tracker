@@ -148,6 +148,13 @@ Each item says what's left, who it waits on, and when to look again. Detail live
      bills' issue lists.
    - Bill-view review step 3 (one shared renderer for every view): not approved yet; the parity test is built.
 
+0c. **"Why it matters" on bills site-wide (idea, the owner 2026-12-08):** a short written statement of why a bill
+   matters (what it would change, who it affects, whether it's a first or a model others copy), like the notes on her
+   lists (the Earth list; the all-states AI list being drafted 2026-12-08), but on bill pages everywhere. To work out:
+   which bills get one (all is too many to write: live bills on issues, landmark laws, bills with many watchers?), how
+   it's written and checked (the bill's own record and text; nonpartisan, no positions; marked as the site's own words,
+   unlike "What it does", which names an official source), how it's kept current, and where it shows in the panel.
+   Mock first.
 1. **Congress: the Senate Democrats' leader.** Done 2026-12-02 (Schumer from 2027-01-03, LEADERS_NEXT).
 2. **Legislators now sitting:** checked live 2026-12-03 morning: ND (80-14 / 41-6), DE, IN, SC, FL, NV, PA, ID, HI, ME,
    TN (69-30 / 27-6), OK House all right. Alabama wasn't (its job stopped at fetch.py's refusal under bash -e: fixed
