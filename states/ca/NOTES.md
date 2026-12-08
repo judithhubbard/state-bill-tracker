@@ -67,7 +67,10 @@ COMMITTEE_AGENDA and LEGISLATOR tables: no BILL_TBL, so fetch.py's save() failed
 (the job stays green, the Download step being continue-on-error) and /ca/'s "updated" mark stopped at 2026-12-01. A
 daily zip with no bill table now counts as the daily zip having moved on: the session's own pubinfo_2025.zip is read
 instead, unless it's older than the daily copy kept (pubinfo_2025.zip of 2026-11-30 05:26 GMT is older than the kept Monday daily of 2026-12-01
-05:23, so the daily copy stays). Once the new session's bills are filed (from 2026-12-07) the daily zip holds them and is read as before.
+05:23, so the daily copy stays). Once the new session's bills are filed (from 2026-12-07) the daily zip holds them and is read as before. The same trap came back
+2026-12-07 one step later: the new session's own pubinfo_2027.zip appeared, also without a bill table, and save()
+failed on it (the published site's check: CA 19.8 hours old). save() now skips any zip whose bill table has no rows
+and the next run looks again.
 - **Bills whose text became law inside another bill, measured (2026-12-02; states/ca/folded_text.py; wired the same day, below):** the
   tool compares each dead bill's own new language (existing law and earlier laws taken away) with every same-session law.
   2023-24: 2,569 bills that didn't reach the governor, 1,641 with enough language of their own, 79 matched: 63 budget

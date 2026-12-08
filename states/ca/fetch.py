@@ -43,6 +43,11 @@ def save(url, stamp, z=None):
     """Read the tables and veto messages out of one zip into the folder of the session it holds."""
     z = z or Zip(url)
     got = z.read([f"{t}_TBL.dat" for t in TABLES])
+    if not any(line.count(b"\t") for line in got.get("BILL_TBL.dat", b"").split(b"\n")):
+        # A new session's own zip before its first bills (pubinfo_2027.zip of 2026-12-07: only the motion, agenda and
+        # legislator tables): nothing to keep yet, as for the daily zip in main(); the next run looks again.
+        print(f"{url.rsplit('/', 1)[1]} ({stamp}): no bill table yet ({', '.join(sorted(got)) or 'empty'})")
+        return None
     # The session it holds: the newest one its bill table names (a daily zip around a new session's first day, in
     # December of an even year, may hold both; the converter keeps each session's own bills).
     years = {line.split(b"\t")[1].strip(b"`")[:4] for line in got["BILL_TBL.dat"].split(b"\n") if line.count(b"\t")}
