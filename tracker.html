@@ -5711,7 +5711,10 @@ function taGroupsOf(b, stance) {
   // Appropriations: left out, 2026-12-08, the owner. Your own legislator among them is still asked what isn't about that
   // committee. One of a committee where it waits is named with it: "Senate Rules chair, Sen. Bill Rabon".)
   const bareC = (n) => commKey(String(n || "").replace(/^(?:Senate|House|Assembly|Joint)\s+/i, "").replace(/^Committee on (?:the )?/i, "").replace(/\s+Committee$/i, ""));
-  const nowComms = new Set(allComms.map((st) => `${st.h}:${bareC(st.v.committee)}`));
+  // (Also the committee a version's record says it's in, in the house where it is now: North Carolina's H565, passed by the
+  // House and waiting in Senate Rules, whose step the road calls the floor's: "Senate Rules chair, Sen. Bill Rabon".)
+  const nowComms = new Set([...allComms.map((st) => `${st.h}:${bareC(st.v.committee)}`),
+    ...(now?.h && !plan.gov ? b.vers.filter((v) => v.committee).map((v) => `${now.h}:${bareC(v.committee)}`) : [])]);
   const isMineP = (p) => mine.some((m) => m.house === p.house && m.last === lastName(p.name));
   for (const p0 of plan.money?.season === "inBudget" ? [] : plan.book.entries().filter((e) => e.asks.length)) {
     if (have.has(`${p0.house}:${lastName(p0.name)}`)) continue;
