@@ -28,6 +28,7 @@ TODAY = date.fromisoformat(os.environ["CHECK_TODAY"]) if os.environ.get("CHECK_T
 NOW = datetime.combine(TODAY, datetime.now(timezone.utc).time(), timezone.utc) if os.environ.get("CHECK_TODAY") else datetime.now(timezone.utc)
 problems = []
 warnings = []
+known = []  # owner-acknowledged waits (states/<st>/waiting.json): reported, not failing the run
 STATES_JSON = json.load(open(os.path.join(HERE, ".github", "states.json")))["states"]
 
 
@@ -58,6 +59,35 @@ def short(d):
 
 def days_text(n):
     return "1 day" if n == 1 else f"{n} days"
+
+
+# A known wait (2026-12-08, the owner; Alabama's alaleg.gov): states/<st>/waiting.json {"since", "until", "notice"} says
+# the state's source moved or refuses programs while access is asked. Its stopped download is reported as known, not a
+# problem, only while both hold: today is no later than "until" (after it, it fails again, as a reminder), and the
+# state's download noted a refusal in the last 26 hours (data/<st>/refused.json {"since", "last", "why"}, written by its
+# fetch.py on each refused run and removed by the first run not refused). A download that stops another way (a crash,
+# the job not running) leaves that note old or absent, and fails as before. The page shows the notice instead of "the
+# daily update is behind" (tracker.html's staleNotice()). Delete the file when access returns.
+WAIT_NOTE_HOURS = 26
+
+
+def waiting(st):
+    """What to say of a state's known wait (see above), or None when it doesn't apply now."""
+    try:
+        w = json.load(open(os.path.join(HERE, "states", st, "waiting.json"), encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not (w.get("until") and TODAY.isoformat() <= w["until"]):
+        return None
+    try:
+        note = json.load(open(os.path.join(DATA, st, "refused.json"), encoding="utf-8"))
+        last = datetime.fromisoformat(note["last"].replace("Z", "+00:00"))
+    except (OSError, ValueError, KeyError, AttributeError):
+        return None
+    if (NOW - last).total_seconds() > WAIT_NOTE_HOURS * 3600:
+        return None
+    return (f"a known wait since {short(w.get('since') or note['since'])} (states/{st}/waiting.json, until "
+            f"{short(w['until'])}): the download is refused ({note.get('why') or '?'}; last {short(last.date())})")
 
 
 def built_states():
@@ -171,7 +201,11 @@ def freshness():
         hours = (NOW - last).total_seconds() / 3600
         when = f"{days_text(int(hours // 24))}" if hours >= 48 else f"{int(hours)} hours"
         line = f"{job['name']}: no successful download for {when} (the last was {short(last.date())})"
-        if hours > DOWNLOAD_FAIL_HOURS and not first:
+        wait = waiting(job["code"])
+        if hours > DOWNLOAD_WARN_HOURS and wait:
+            known.append(line + f": {wait}")
+            stale_jobs.add(job["name"])  # (its failing runs are the same wait)
+        elif hours > DOWNLOAD_FAIL_HOURS and not first:
             problems.append(line + ": see its job in the Download state data runs")
             stale_jobs.add(job["name"])
         elif hours > DOWNLOAD_WARN_HOURS:
@@ -536,6 +570,8 @@ if _ny.returncode:
 freshness()
 
 report = ("## Problems\n\n" + "\n".join(f"- {p}" for p in problems) + "\n") if problems else "## Data looks sound\n"
+if known:
+    report += "\n## Known waits (the owner knows; not failing the run)\n\n" + "\n".join(f"- {k}" for k in known) + "\n"
 if warnings:
     report += "\n## Worth a look (not failing the run)\n\n" + "\n".join(f"- {w}" for w in warnings) + "\n"
 print(report)

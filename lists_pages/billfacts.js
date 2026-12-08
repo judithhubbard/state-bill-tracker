@@ -360,9 +360,55 @@ const BillFacts = (() => {
       const v = vs.find((v) => baseOf(v.p) !== lead && has(v));
       return v ? baseOf(v.p) : "";
     }
-    // The words cut to a row's line, named as that bill's when the step is another's (the name kept whole).
+    // The house a step took place in, where the bill's status could make it read as the other's (2026-12-08, the owner:
+    // NC's H 565 of 2025 read "Passed the House" over "Approved by committee", a Senate committee's): a step after the
+    // first house passed the bill, and before the second house passed it, is the second house's. "" where there's one
+    // house, or no passage yet, or the day is a passage's own or after both (a concurrence can go to either house's
+    // committee).
+    function stepHouse(b, d) {
+      const hs = S.houses || {}, keys = Object.keys(hs), low = keys.find((k) => k !== "S");
+      if (keys.length < 2 || !low || !b || !b.dates || !d || !(b.stage >= 2)) return "";
+      const D = b.dates, first = (all, one) => ((all && all.length ? all : one ? [one] : []).slice().sort()[0] || "");
+      const s = first(D.passSAll, D.passS), a = first(D.passAAll, D.passA);
+      if (!s && !a) return "";
+      const [day1, other, day2] = !a || (s && s < a) ? [s, low, a] : [a, "S", s];
+      return d > day1 && (!day2 || d < day2) ? hs[other] || "" : "";
+    }
+    // A step's words naming that house where they say only "committee" or "the floor" ("Approved by committee" ->
+    // "Approved by a Senate committee", "Placed on floor" -> "Placed on the Senate floor"). Words that already name a
+    // house or a committee ("Referred to the Rules Committee", "Hearing in the Committee on ...", Virginia's "Left in
+    // Committee Rules", Idaho's "Failed in Committee - Education", "Sent back to committee: the Select Committee on ...")
+    // are kept as they are.
+    function inHouse(words, h) {
+      const names = Object.values(S.houses || {});
+      if (!h || !words || names.some((n) => new RegExp(`\\b${n}\\b`).test(words))) return words;
+      const bare = "[Cc]ommittee(?!\\s+(?:on|of|for)\\b|\\s+[A-Z]|\\s+-\\s|:\\s+the\\b|\\(s\\) on\\b)\\b";
+      const rules = [
+        [/^Committee Hearings Held\.?$/, `Hearing in a ${h} committee`],
+        [/^Committee (voted)\b/, `The ${h} committee $1`],
+        [/^Committee [Rr]eport\b/, `${h} committee report`],
+        [new RegExp(`^${bare}`), `${h} committee`],
+        [/^Approved (with changes|as a rewritten bill)$/, `Approved $1 by a ${h} committee`],
+        [new RegExp(`\\b([Bb]y|[Ii]n|[Ff]rom|[Oo]ut of|[Tt]o) (?:the )?${bare}`), `$1 a ${h} committee`],
+        // (Michigan's "Discharge committee approved", Pennsylvania's "Resolution to discharge committee ...", Delaware's
+        // "On the committee's agenda, but not taken up" and "Not released: too few committee members signed", Wyoming's
+        // "No committee report by the deadline".)
+        [/^Discharge committee approved$/, `Taken out of a ${h} committee`],
+        [/\bdischarge committee\b/, `discharge a ${h} committee`],
+        [/\bthe committee's\b/, `a ${h} committee's`],
+        [/\b(No|no|few) committee\b/, `$1 ${h} committee`],
+        [/^Public hearing held$/, `Public hearing held in the ${h}`],
+        [/^Considered in public hearing$/, `Considered in a ${h} public hearing`],
+        [/\b(on|to) (?:the )?floor\b/, `$1 the ${h} floor`],
+      ];
+      for (const [re, w] of rules) if (re.test(words)) return words.replace(re, w);
+      return words;
+    }
+    // The words cut to a row's line, named as that bill's when the step is another's (the name kept whole), or as the
+    // second house's step (stepHouse()).
     function withCopy(b, d, t, words) {
       const c = copyOf(b, d, t), hs = S.houses || {};
+      if (!c && !lawStep(t, words)) words = inHouse(words, stepHouse(b, d));
       if (!c || lawStep(t, words)) return cutStep(words);
       const n = numText(S.code, c), h = Object.keys(hs).length > 1 && n[0] !== c[0] && hs[c[0]], pre = `${n}${h ? ` (${h})` : ""}: `;
       return pre + cutStep(words, 80 - pre.length);
@@ -421,7 +467,7 @@ const BillFacts = (() => {
       return acts(b).filter(([d, t]) => heard(t, d) && !seen.has(`${d}|${t}`) && seen.add(`${d}|${t}`)).sort((x, y) => x[0].localeCompare(y[0]));
     }
     return { factsOf, isAmendment, toVoters, secondPassage, lapsedOf, ballotLine, votersDone, resultWords, continuedTo, endedOf, billsDied, gateBack, heldOf, heldVer, commPlain,
-      plainAction, newsWhat, latestNews, realStep, rewriteStep, newsWeight, foldOf, foldLine, copyOf, withCopy, lawStep, heard, heardLines };
+      plainAction, newsWhat, latestNews, realStep, rewriteStep, newsWeight, foldOf, foldLine, copyOf, withCopy, stepHouse, inHouse, lawStep, heard, heardLines };
   }
   // Which news matters most, so a "New: ..." names the step that matters.
   const WEIGHT = [/^SIGNED|^ENACTED CHAP/, /^VETOED/, /^DELIVERED TO GOVERNOR/, /^(RE)?PASSED/, /^SUBSTITUTED/, /ENACTING CLAUSE STRICKEN/, /^DIED/,

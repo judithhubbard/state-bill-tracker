@@ -1,0 +1,6 @@
+{
+ "about": "A known wait the owner acknowledged (2026-12-08): alaleg.gov's GraphQL endpoint answers 403 to programs since 2026-12-02, and access was asked the same day (states/al/NOTES.md). While this file is here and today is no later than 'until', the page shows 'notice' instead of 'the daily update is behind', and check_site.py reports the stopped download as a known wait, not a problem, but only while fetch.py's refusal note (data/al/refused.json) is recent. Delete this file when access returns.",
+ "since": "2026-12-02",
+ "until": "2027-01-15",
+ "notice": "Alabama's Legislature moved to a new website on Dec 2; updates resume once it gives us access."
+}

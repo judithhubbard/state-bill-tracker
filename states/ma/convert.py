@@ -25,6 +25,7 @@ from zoneinfo import ZoneInfo
 from states.ma import profile as P
 from states.ma import house_votes as HV
 from states.undated import settle
+from states.twins import of_bill
 
 HOUSE = {"S": "Senate", "H": "House"}
 CURRENT = P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)
@@ -358,7 +359,13 @@ def load_session(session):
             for a in hist.get(b, []):
                 for h, t in decode(a.get("Action"), a.get("Branch")):
                     when = (a.get("Date") or "")[:10]
-                    if when > read_day.get(b, when):
+                    if t in ("SIGNED", "Signed with item vetoes") and b in laws:
+                        # The governor's line on the session laws' day, the Act's own "Approved ... March 25, 2026": the
+                        # history's line is the clerk's entry, a day or more off (H2258 of 2025-26, chapter 47, says
+                        # March 16 at 15:17 where chapters 44-46 say March 25 at 15:17; H1024's chapter 62 of November
+                        # 18 says the 19th; S23's chapter 63 is dated before its enactment). 2026-12-08, docs/data-traps.md.
+                        when = laws[b][1]
+                    elif when > read_day.get(b, when):
                         # A date after the history was read: "Signed by the Governor, Chapter 264 of the Acts of 2026"
                         # on 2026-11-30 for H4716 (and H4721, H5685, S3097), read in November; the session laws say
                         # October 30. The law's date for a signing, else the day the history was read.
@@ -489,10 +496,13 @@ def load_session(session):
                     names = [[member(c, "H") if c else f"H?{n}", code[x]] for n, x in r["votes"] if x in code
                              for c in [house_member(n)]]
             votes.append([h, "F", None, dd, v[0], v[1], names])
-        # The committees' votes on this bill and its earlier drafts (a vote is filed under the bill it was taken on).
+        # The committees' votes on this bill and its earlier drafts (a vote is filed under the bill it was taken on); an
+        # earlier draft's says whose it is (vote[9], states/twins.py's of_bill(): "H4010: Approved by the Senate Committee
+        # on Ways and Means", H4227 of 2025-26's new draft; 2026-12-08).
         for b in nums:
             for dd, h, name, yes, no, names in cvotes.get(b, []):
-                votes.append([h, "C", name, dd, yes, no, [[member(c, h), x] for c, x in names]])
+                v = [h, "C", name, dd, yes, no, [[member(c, h), x] for c, x in names]]
+                votes.append(v if b == p else of_bill(v, b))
         chap = law[0] if law else next((re.search(r"Chapter (\d+)", s[3]).group(1) for s in own if s[2] == "SIGNED" and re.search(r"Chapter (\d+)", s[3])), None)
         action_dates = [s[0] for s in steps if s[0]]
         vers = [{"p": b, "sponsor": text((docs[b].get("PrimarySponsor") or {}).get("Name")) or "—", "district": 0,

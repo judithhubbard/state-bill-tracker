@@ -37,10 +37,18 @@ const PAUSE = +arg("pause", 3000);            // between states, to be polite
 const DEADLINE = Date.now() + +arg("minutes", 70) * 60000;  // stop starting new states after this
 const AXE_UNTIL = Date.now() + +arg("axe-minutes", 40) * 60000; // and stop running axe after this, so every state is still checked
 const QUICK_HOURS = 8, ALL_HOURS = 30, DROP = 0.10;
-// States whose source refuses us while a request for access is pending: stale is a LOOK, not a FAIL, until the day given
-// (then it fails again, so it can't be forgotten). Alabama: alaleg.gov's API answers 403 since 2026-12-02; request sent
-// 2026-12-02 (notes/data-requests.md); follow up 2026-12-08 (the owner: "December 16 is a long ways away").
-const KNOWN_OUT = { al: { until: "2026-12-09", why: "alaleg.gov refuses the download; access request pending" } };
+// States whose source refuses us while a request for access is pending: stale is a LOOK, not a FAIL, through the day
+// given (then it fails again, so it can't be forgotten). Read from states/<st>/waiting.json, the owner's known waits, which
+// check_site.py and the page's notice also read (Alabama: alaleg.gov's API answers 403 since 2026-12-02; request sent
+// 2026-12-02, notes/data-requests.md). This check sees only the live pages; check_site.py also asks that the download's
+// refusal note be recent.
+const KNOWN_OUT = {};
+for (const st of fs.readdirSync(path.join(__dirname, "..", "states"))) {
+  try {
+    const w = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "states", st, "waiting.json"), "utf8"));
+    if (w.until) KNOWN_OUT[st] = { until: `${w.until}T23:59:59`, why: w.notice || "a known wait" };
+  } catch (e) {}
+}
 // A quiet state's "updated" mark is saved only every 12 hours (download.yml), so its page may lag that much behind its
 // last successful download; CHECKED (from download.yml's runs) holds those times.
 const MARK_HOURS = 12, CHECKED = {};

@@ -338,6 +338,22 @@ for (const b of bills) {
   else if (!row.startsWith(BillFacts.numText(S.code, c))) unnamed.push(`${b.n[0]} ("${row.slice(0, 50)}", ${c}'s)`);
 }
 say(unnamed, bills.length, 0, "rows or status lines naming another bill's step of the record as the lead's (billfacts.js's withCopy())");
+// (2026-12-08, the owner) A step in the second house, after the first house passed the bill, shown under "Passed the
+// House" as "Approved by committee" (NC's H 565 of 2025: a Senate committee's) reads as the first house's: the row names
+// the house (billfacts.js's stepHouse(), inHouse(): "Approved by a Senate committee"). FAILs on a row of such a step that
+// still says only "committee" or "the floor", naming no house and no committee (a new wording inHouse() doesn't know).
+const HOUSE_NAMES = Object.values(S.houses || {});
+const houseless = [];
+for (const b of bills) {
+  let d = "", t = null;
+  try { [d, t] = BF.realStep(b); } catch (e) { continue; }
+  if (!t || BF.copyOf(b, d, t) || !BF.stepHouse(b, d)) continue;
+  let words = "", row = "";
+  try { words = BF.plainAction(t, d, b.vers.flatMap((v) => v.actions), true); row = BF.withCopy(b, d, t, words); } catch (e) { continue; }
+  if (BF.lawStep(t, words) || HOUSE_NAMES.some((n) => new RegExp(`\\b${n}\\b`).test(row))) continue;
+  if (/\b[Cc]ommittee\b(?!\s+(?:on|of|for)\b|\s+[A-Z]|\s+-\s|:\s+the\b|\(s\) on\b)|\bthe floor\b|^Placed on floor\b/.test(row) && !/\b[A-Z0-9][\w&,.'-]* Committee\b/.test(row.replace(/^Committee\b/, ""))) houseless.push(`${b.n[0]} ("${row.slice(0, 60)}")`);
+}
+say(houseless, bills.length, 0.002, "rows whose latest step, in the second house, says \"committee\" or \"the floor\" without naming the house (billfacts.js's inHouse())");
 say(longNews, bills.length, 0, "rows whose latest news is longer than a row's line");
 // 8. A bill the Senate voted not to take up (a motion to proceed rejected, nothing after it on the floor) shown as still
 // waiting for a floor vote (2026-12-05, the owner: Congress's S.J.Res. 204 of the 119th, "Awaiting a floor vote" with
