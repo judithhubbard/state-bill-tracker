@@ -109,10 +109,10 @@ Each item says what's left, who it waits on, and when to look again. Detail live
 0. **Bill filed again (idea, the owner said yes to listing it 2026-12-06):** when a watched or listed bill dies with its
    session, find its refiled version in the next (same title or sponsor, new number), show "Filed again as HR 123" with
    a one-click swap on watchlists and shared lists. Matches need checking (titles change; Congress's and states' alike).
-0b. **Congress: joined records carry another bill's title (found 2026-12-06):** e.g. HR7250 (Energy and Water 2027)
-   holds Fort Peck's actions and law 119-113; HR8800's titles read "Army Quantum Readiness Act"; HR7008's include a
-   rule's. Find where records are joined (states/twins.py or the Congress converter) and add a data_check for titles
-   that don't belong.
+0b. **Congress titles: not a bug (checked 2026-12-07).** The 2026-12-06 note came from reading every <title> in the
+   BILLSTATUS files, which also holds related bills' and amendments' titles. Each bill's own titles/item (what
+   states/us/convert.py reads) are right; HR7250, HR8800, HR7008 show their own titles live. HR8800's "Army Quantum
+   Readiness Act" etc. are short titles for portions of the NDAA, as Congress lists them.
 0a. **File count near Cloudflare's 20,000 (2026-12-04):** publish 47341430836 built 20,565 files and stopped
    (build_site.sh's 19,500 stop): the issue pages' per-state older-bill files (LIGHT_SPLIT 300 KB) added ~1,200; raised to
    2.5 MB. Headroom stays thin (18,933 before today): done 2026-12-05 (branch
