@@ -6413,7 +6413,7 @@ function carryCandidates() {
     const mine = new Set(b.nums.map(baseNum));
     for (const e of b.earlier) {
       const nums = e[1].split(" / ").map(baseNum);
-      const again = e[5] === 1, kept = e[0] === DATA.session - 1 && nums.some((n) => mine.has(n));
+      const again = !!e[5], kept = e[0] === DATA.session - 1 && nums.some((n) => mine.has(n));
       if (!again && !kept) continue;
       const k = nums.map((n) => `${e[0]}:${n}`).find((x) => old.has(x) && !done(x));
       if (k) { out.push({ b, was: k, again, entry: old.get(k) }); break; }
@@ -8058,20 +8058,22 @@ function similarBlock(b) {
   }).join("")}</ol></div>`;
 }
 // Filed again (2026-12-07, the owner's; build_data.py's refiled_links()): the version of a bill that died with its
-// session introduced again in the next one under a new number (its entry in b.later marked 1), or null.
-const refiledTo = (b) => (b.later || []).find((e) => e[5] === 1) || null;
+// session introduced again in the next one under a new number (its entry in b.later marked 1, or, when another member
+// filed it, their name: "Rep. McClain", 2026-12-08), or null.
+const refiledTo = (b) => (b.later || []).find((e) => !!e[5]) || null;
 // Another session's page, for a link to one of its bills (null on a copy without it).
 function sessionPage(s) {
   const url = DATA.sessions.find((x) => x.session === s)?.url;
   return url ? (/^https?:/.test(url) ? url : BASE + url) : null;
 }
-// "Filed again as HB 123 in 2027–28 ›", to the new bill, at the top of a dead bill's panel.
+// "Filed again as HB 123 in 2027–28 ›" ("Filed again by Rep. McClain as ..." when another member filed it), to the new
+// bill, at the top of a dead bill's panel.
 function refiledLine(b) {
   const e = refiledTo(b);
   if (!e) return "";
   const first = e[1].split(" / ")[0], page = sessionPage(e[0]), what = `${BillFacts.numText(STATE.code, first)} in ${span(e[0])}`;
   const tip = "Bills that don't pass by the end of a session die. This one was introduced again in a later session, under a new number.";
-  return `<p class="again">${TERM("Filed again", tip)} as ${page ? `<a href="${esc(`${page}#${baseNum(first)}`)}">${esc(what)} ›</a>` : esc(what)}</p>`;
+  return `<p class="again">${TERM("Filed again", tip)}${typeof e[5] === "string" ? ` by ${esc(e[5])}` : ""} as ${page ? `<a href="${esc(`${page}#${baseNum(first)}`)}">${esc(what)} ›</a>` : esc(what)}</p>`;
 }
 function lineage(b) {
   if (!b.hist.length) return "";

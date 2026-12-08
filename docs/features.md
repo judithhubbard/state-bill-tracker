@@ -1392,8 +1392,11 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   new one" (onelist.js, yourbills.html's data-again), nothing more once the new one is starred. A shared list's visitors
   see the line with the new bill's star; its editor (lists/edit/) "Switch to the new bill", which puts the new number in
   the old one's place with the list's side ("+"/"-"), its note (notes are keyed by bill) and its heading (a section's
-  `first`), and offers nothing when the new bill is on the list already. Open for the owner: whether doubtful matches (a
-  generic title by another member) should be left out too, and the wording.
+  `first`), and offers nothing when the new bill is on the list already. **Another member (the owner, 2026-12-08, approving
+  the feature):** when the new bill's lead sponsor isn't the old one's, every one of these lines names them, "Filed again
+  by Rep. McClain as HB 395 in 2025–26 ›" (refiled.py's `by_whom()`: the profile's `TITLES` for the new bill's house and
+  the last name; none for a committee): the old bill's history entry carries the name in place of the 1, and its status
+  row's later version a third item ([session, number, "Rep. McClain"]). The same sponsor: the wording as before.
 - **Your bills' lists as a column, in the person's order (2026-12-05, the owner chose it over three rows of tabs after
   mocks):** on /your-bills/ the lists are a column beside the bills, like email folders (lists_pages/yourbills.html,
   900px and wider; the page widens to 1010px so the bills keep 760): Starred and Issues, a thin line, then every list

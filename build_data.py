@@ -303,6 +303,7 @@ def light_topics(r):
 
 
 REFILED = {}  # (session, record index) -> (session, record index): its newest version filed again (refiled_links())
+REFILED_BY = {}  # the same keys -> who filed it again when not the old bill's lead sponsor ("Rep. McClain"), else ""
 
 
 def refiled_links(loaded, hist, entry):
@@ -316,12 +317,16 @@ def refiled_links(loaded, hist, entry):
     recs = {s: loaded[s][0] for s in SESSIONS}
     links = {s: {i: {k for k in hist[s][i] if isinstance(k[1], int) and k[0] > s} for i in list(hist[s])} for s in SESSIONS}
     hops, why = RF.one_hop(recs, links)
+    # (On the old bill's entry, who filed it again when that's another member: "Rep. McClain", in place of the 1; the
+    # owner, 2026-12-08.)
     for (s, i), (t, j) in hops.items():
         for (a, x), (b, y) in (((s, i), (t, j)), ((t, j), (s, i))):
             e = hist[a][x].setdefault((b, y), entry(b, y))
-            e[5:] = [1]
+            e[5:] = [(b > a and RF.by_whom(recs[a][x], recs[b][y], TITLES)) or 1]
     REFILED.clear()
     REFILED.update(RF.chain(hops, recs))
+    REFILED_BY.clear()
+    REFILED_BY.update({k: RF.by_whom(recs[k[0]][k[1]], recs[v[0]][v[1]], TITLES) for k, v in REFILED.items()})
     by = Counter(s for s, _ in hops)
     if hops:
         print(f"   filed again: {', '.join(f'{s}: {n}' for s, n in sorted(by.items()))} (left out: {why['law']} laws, "
@@ -4224,7 +4229,8 @@ def compute(prev=None):
                 k = REFILED.get((session, i))
                 if not k:
                     return None
-                return [k[0], re.sub(r"(?<=\d)[A-Z]$", "", loaded[k[0]][0][k[1]]["nums"][0])]
+                who = REFILED_BY.get((session, i))
+                return [k[0], re.sub(r"(?<=\d)[A-Z]$", "", loaded[k[0]][0][k[1]]["nums"][0])] + ([who] if who else [])
             core["status"] = status_inputs(session, recs, agenda_of, later_of, texts, follow_targets(session, recs) if session >= current else None,
                                            class_party)
         else:

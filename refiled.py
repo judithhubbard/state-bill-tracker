@@ -48,6 +48,22 @@ def last_names(r):
     return out
 
 
+def by_whom(old, new, titles):
+    """Who filed it again, when the new bill's lead sponsor isn't the old one's: "Rep. McClain" (the house's member title,
+    the profile's TITLES, and the last name as written); "" when they share a lead sponsor or the new one's is a committee
+    (2026-12-08, the owner: "Filed again by Rep. McClain as HB 395")."""
+    if last_names(old) & last_names(new) or not last_names(new):
+        return ""
+    v = (new.get("vers") or [{}])[0]
+    s = re.sub(r"\(.*?\)|\b(?:Sen|Rep|Del|Assemblymember|Senator|Representative|Delegate)\b\.?", "", v.get("sponsor") or "")
+    s = re.sub(r"[, ]+(?:Jr|Sr|II|III|IV)\.?$", "", s.strip(" ,"))
+    name = (s.split(",")[0] if "," in s else (s.split() or [""])[-1]).strip()
+    if not name or re.search(r"committee|commission|council", s, re.I):
+        return ""
+    title = titles.get((v.get("p") or " ")[0], "")
+    return f"{title} {name}".strip()
+
+
 def alike(a, b):
     """How much two titles share: the share of the shorter one's words found in the other."""
     x, y = words(a), words(b)

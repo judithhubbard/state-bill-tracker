@@ -107,7 +107,7 @@ async function lookUp(st, session, num) {
   let again = null;
   if (later && +later[0] > +session) {
     const ix = (await statusIndex())?.[st]?.[later[0]], lp = ix?.p;
-    again = [+later[0], later[1], ix?.y || String(later[0]), `/${st}/${lp && lp !== "./" ? lp : ""}`];
+    again = [+later[0], later[1], ix?.y || String(later[0]), `/${st}/${lp && lp !== "./" ? lp : ""}`, later[2] || ""];
   }
   return { found: true, full, title: cut(title), stage, last, action, label, later: again, href: `/${st}/${page}#${full}`, page: `/${st}/${page}` };
 }

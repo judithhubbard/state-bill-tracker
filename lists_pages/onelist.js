@@ -66,7 +66,7 @@ const OneList = (() => {
     Object.assign(x, { meets, tz: ix?.f?.z || "", current: !!ix?.f?.c });
     if (later) {
       const lp = named?.[later[0]]?.p;
-      x.later = [later[0], later[1], sessionText(R, later[0]), `/${b.st}/${lp && lp !== "./" ? lp : ""}`];
+      x.later = [later[0], later[1], sessionText(R, later[0]), `/${b.st}/${lp && lp !== "./" ? lp : ""}`, later[2] || ""];
     }
     x.upcoming = up;
     // (Its contents became law inside a larger bill, "l": decided.)

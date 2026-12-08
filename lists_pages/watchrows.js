@@ -187,9 +187,10 @@ const WatchRows = (() => {
     // (Outside the row's button, as "Filed again".)
     const why = opt.why ? opt.why(x) : "", whyLine = why ? `<p class="wr-why">${why}</p>` : "";
     // (Filed again, 2026-12-07, the owner's: a bill that died with its session, introduced again in a later one; x.later is
-    // the status row's, build_data.py's refiled_links(). "Back in 2025–26 as A 1234" before. x.laterStar: what the page
+    // the status row's, build_data.py's refiled_links(); its fifth item, who filed it when another member did: "Filed
+    // again by Rep. McClain as HB 395", 2026-12-08. "Back in 2025–26 as A 1234" before. x.laterStar: what the page
     // offers beside it, Your bills' "Watch the new one" or the new bill's star.)
-    const back = x.later && x.later[0] > x.session ? `<p class="wr-again">Filed again as <a href="${h(x.later[3])}#${h(x.later[1])}">${h(numText(x.st, x.later[1]))} (${h(x.later[2])}) ›</a>${x.laterStar || ""}</p>` : "";
+    const back = x.later && x.later[0] > x.session ? `<p class="wr-again">Filed again${x.later[4] ? ` by ${h(x.later[4])}` : ""} as <a href="${h(x.later[3])}#${h(x.later[1])}">${h(numText(x.st, x.later[1]))} (${h(x.later[2])}) ›</a>${x.laterStar || ""}</p>` : "";
     // A bill the session's data doesn't have: said plainly, with the legislature's own page for the number when it has
     // the shape of the session's numbers (onelist.js's ext). Nothing on this site to open.
     if (!x.found) {

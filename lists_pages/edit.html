@@ -285,7 +285,7 @@ const SIDES = [["support", "+", "Support"], ["oppose", "-", "Oppose"], ["none", 
 const laterKey = (x) => crossKey(x.st, x.later[0], x.later[1]);
 function againLine(x) {
   const there = L.bills.some((c) => bare(c) === laterKey(x));
-  return `<p class="again">Filed again as <a href="${esc(`${x.later[3]}#${x.later[1]}`)}">${esc(numText(x.st, x.later[1]))} (${esc(x.later[2])}) ›</a>`
+  return `<p class="again">Filed again${x.later[4] ? ` by ${esc(x.later[4])}` : ""} as <a href="${esc(`${x.later[3]}#${x.later[1]}`)}">${esc(numText(x.st, x.later[1]))} (${esc(x.later[2])}) ›</a>`
     + (there ? ` <span class="muted">Also on this list</span>` : ` <button type="button" class="sm" data-act="switch">Switch to the new bill</button>`) + "</p>";
 }
 async function drawBills() {
