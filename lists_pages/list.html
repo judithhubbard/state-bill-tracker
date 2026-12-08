@@ -24,35 +24,42 @@
 <style>
 /*common.css*/
 .grp { font-weight: 600; color: var(--ink); }
-/* "A list by <group>" under a group's list's title, its name linking to the group's lists (/by/<group>; 2026-12-08, a mock). */
-.byline { margin: -4px 0 6px; font: 400 16px/1.4 var(--body); color: var(--ink-2); }
-.byline a { color: var(--navy); font-weight: 600; text-decoration: none; }
-.byline a:hover { text-decoration: underline; }
-.intro { margin: 0 0 16px; overflow-wrap: anywhere; }
-.intro p { margin: 0 0 10px; }
-/* "Made this list?": a small note under the title, below "A list by <group>" (2026-12-04, the owner: too big in the
-   heading; 2026-12-08, the owner: below the group's line). */
-.makerline { position: relative; margin: -2px 0 8px; }
+/* The top of the page (2026-12-08, the owner): the title, what the list is about, one quiet line ("A list by Judith Hubbard
+   · 107 bills · updated Dec 8"), then one row of actions (Follow, a real button, and "Add all to my watchlist"; on a list
+   made here, Edit and Share), anything they say on its own line under them. "Made this list?" is at the bottom. */
+.intro { margin: -2px 0 10px; overflow-wrap: anywhere; font-size: 16.5px; }
+.intro p { margin: 0 0 8px; }
+.lfacts { margin: 0 0 14px; font-size: 14.5px; color: var(--ink-2); }
+.lfacts a { color: var(--navy); font-weight: 600; text-decoration: none; }
+.lfacts a:hover { text-decoration: underline; }
+.lactbox { margin: 0 0 22px; }
+.lacts { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; font-size: 14.5px; }
+.lacts .btn { padding: 6px 16px; }
+.lacts .btn[aria-pressed="true"] { border-color: var(--rule); color: var(--ink); font-weight: 600; }
+.lacts .linkish, .lacts .spop > .linkish { font-size: 14.5px; }
+.lacts .lall { color: var(--ink-2); }
+.lacts .lall .linkish { margin-left: 10px; }
+.lmsg2 { margin: 10px 0 0; font-size: 14px; color: var(--ink-2); }
+.lmsg2 .linkish { margin-left: 5px; font-size: 14px; }
+.makerline { position: relative; margin: 34px 0 0; }
 .makerline:empty { display: none; }
-.makerline .maker { display: block; font: 400 14px/1.4 var(--body); color: var(--ink-2); letter-spacing: 0; }
-/* First steps for visitors (2026-12-05): one line, one button, a quiet ×. */
-.nudge { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 18px; padding: 8px 8px 8px 10px; background: var(--st-3); border-radius: 8px; font-size: 14px; }
-.nudge .nudge-t { flex: 1 1 200px; min-width: 0; }
-.nudge .go { appearance: none; border: 1px solid var(--navy); background: var(--navy); color: var(--sheet); border-radius: 5px; padding: 4px 11px; font: 600 13px var(--body); cursor: pointer; }
-.nudge-x { appearance: none; border: 0; background: none; padding: 2px 6px; margin-left: auto; font-size: 18px; line-height: 1; color: var(--ink-2); cursor: pointer; border-radius: 4px; }
-@media (max-width: 520px) { .nudge { display: grid; grid-template-columns: 1fr auto; gap: 6px 8px; } .nudge > .go { justify-self: start; } .nudge .nudge-t { grid-column: 1; grid-row: 2; } .nudge > .nudge-x { grid-column: 2; grid-row: 1; } }
-/* Sort by on a phone (2026-12-06): its words on their own line, the four choices on one line below, none left alone. */
-@media (max-width: 520px) { #sortbar .wr-gby { display: block; } #sortbar .sb-l { display: block; } #sortbar .wr-gby .linkish { padding: 6px 0; } #sortbar .wr-dot { margin: 0 5px; } }
+.makerline .maker { font: 400 14px/1.4 var(--body); color: var(--ink-2); letter-spacing: 0; }
+/* The column's heading: what it lists, as Sort by shows the bills. */
+.ycol .ycol-h { margin: 4px 0 6px 10px; font: 700 12px/1.3 var(--body); letter-spacing: .07em; text-transform: uppercase; color: var(--ink-2); }
+.ycol .ycol-h + .yl-secs { margin-left: 10px; }
+/* Sort by on a phone (2026-12-06): its words on their own line, the four choices on one line below, none left alone;
+   "Collapse all" at the right of the words' line (2026-12-08). */
+@media (max-width: 520px) { #sortbar .wr-bar-top { position: relative; } #sortbar .wr-gby { display: block; } #sortbar .sb-l { display: block; } #sortbar .wr-gby .linkish { padding: 6px 0; } #sortbar .wr-dot { margin: 0 5px; }
+  #sortbar .sb-all { position: absolute; right: 0; top: 0; } }
 /* State on a list with sections: a small heading for each state inside a section. */
 .wrows h3.wr-sub { margin: 12px 0 6px; font: 700 14px/1.3 var(--body); color: var(--navy); }
-/* A column beside the bills, as on Your bills (2026-12-08, the owner): the list's name and count, then its groups as Sort by
+/* A column beside the bills, as on Your bills (2026-12-08, the owner): a heading naming what it lists, then the groups as Sort by
    shows them, each a link, the one in view marked (common.css's .yl-secs, common.js's SecNav), where there are two groups
    or more. Narrower than 900px, "Jump to …" above the bills instead. */
 @media (min-width: 900px) {
   body.secs main { max-width: 1010px; }
   body.secs .ylay { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 30px; align-items: start; }
   body.secs .ycol { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; overscroll-behavior: contain; font-size: 14.5px; }
-  .ycol .yl { text-decoration: none; background: color-mix(in srgb, var(--navy) 15%, transparent); font-weight: 700; }
 }
 @media (max-width: 899.98px) { .ycol { display: none; } }
 </style>
@@ -61,11 +68,12 @@
 <main>
   <p class="back"><a href="/">&larr; State Bill Tracker</a><span id="stLink"></span></p>
   <h1 id="title">&nbsp;</h1>
-  <p class="byline" id="byline" hidden></p>
-  <p class="makerline" id="maker"></p>
-  <p class="sub lmeta" id="by">&nbsp;</p>
   <div class="intro" id="intro"></div>
-  <div id="nudge"></div>
+  <p class="sub lmeta lfacts" id="by">&nbsp;</p>
+  <div class="lactbox" id="actbox">
+    <div class="lacts" id="acts"></div>
+    <p class="lmsg2" id="msg" aria-live="polite" hidden></p>
+  </div>
   <div class="ylay">
     <nav class="ycol" id="ycol" aria-label="Sections" hidden></nav>
     <div class="ymain">
@@ -74,6 +82,7 @@
       <div id="bills"></div>
     </div>
   </div>
+  <p class="makerline" id="maker"></p>
   <footer><a href="/about/">About</a> &middot; <a href="SUPPORT_URL">Support this site</a></footer>
 </main>
 <script>
@@ -107,7 +116,7 @@ function gone(text) {
   document.title = "Shared list · State Bill Tracker";
   $("title").textContent = "List not found";
   $("by").textContent = text;
-  $("intro").innerHTML = ""; $("bills").innerHTML = ""; $("stLink").innerHTML = ""; $("byline").hidden = true; $("maker").innerHTML = "";
+  $("intro").innerHTML = ""; $("bills").innerHTML = ""; $("stLink").innerHTML = ""; $("acts").innerHTML = ""; $("msg").hidden = true; $("maker").innerHTML = "";
   $("ycol").hidden = true; $("secSel").hidden = true; document.body.classList.remove("secs");
 }
 // The list's bills in the same rows as Your bills (onelist.js, watchrows.js): the same groups and order, each row opening
@@ -128,9 +137,6 @@ async function load() {
   if (!key) countOnce(`list/opened/${LIST.slug}`);
   // A group's list opened at an older address (/list/<slug>, /list/#<slug>, an earlier short name): its own address shown.
   if (LIST.by && LIST_PATHS && location.pathname !== `/${LIST.by}`) try { history.replaceState(null, "", `/${LIST.by}`); } catch (e) {}
-  // "A list by <group>", linking to the group's lists.
-  $("byline").hidden = !LIST.group;
-  $("byline").innerHTML = LIST.group ? `A list by ${LIST.gslug ? `<a href="/by/${esc(LIST.gslug)}">${esc(LIST.group)}</a>` : `<b>${esc(LIST.group)}</b>`}` : "";
   const one = LIST.state !== "all";
   document.title = `${LIST.title || "Shared list"} · State Bill Tracker`;
   $("title").textContent = LIST.title || "Shared list";
@@ -218,7 +224,7 @@ function drawRows(rows) {
   drawFoldAll();
   drawSecs();
 }
-// ---- The groups' column (2026-12-08, the owner), as on Your bills (common.js's SecNav): the list's name and count, then its
+// ---- The groups' column (2026-12-08, the owner), as on Your bills (common.js's SecNav): a heading naming what it lists, then its
 // groups as Sort by shows them (sections, states, how far along, coming up), each with its count and a link to it, the one
 // in view marked; narrower than 900px, "Jump to …" above the bills. Only where there are two groups or more. ----
 let NAV = [];
@@ -229,7 +235,9 @@ function drawSecs() {
   document.body.classList.toggle("secs", on);
   $("ycol").hidden = !on;
   $("ycol").setAttribute("aria-label", `The list's ${what}s`);
-  $("ycol").innerHTML = on ? `<a class="yl" href="#" data-top="1" aria-current="page"><span class="yl-nm">${esc(LIST.title || "Shared list")}</span><span class="yl-n">${ROWS_NOW.length}</span></a>${SecNav.links(NAV)}` : "";
+  // (Its heading names what it lists, as Sort by shows the bills: Sections, States, Stages, Coming up. 2026-12-08, the owner.)
+  const head = { sections: "Sections", state: "States", stage: "Stages", due: "Coming up" }[sortWay()] || "";
+  $("ycol").innerHTML = on ? `<p class="ycol-h">${head}</p>${SecNav.links(NAV)}` : "";
   $("secSel").hidden = !on;
   $("secSel").setAttribute("aria-label", `Jump to a ${what}`);
   $("secSel").innerHTML = SecNav.options(NAV, what);
@@ -246,7 +254,6 @@ function jumpTo(i) {
   secSpy();
 }
 $("ycol").addEventListener("click", (e) => {
-  if (e.target.closest("[data-top]")) { e.preventDefault(); scrollTo({ top: 0 }); return; }
   const b = e.target.closest("[data-jump]");
   if (b) jumpTo(+b.dataset.jump);
 });
@@ -347,28 +354,18 @@ function makerTip(l) {
   }
   return makerTerm(`On that browser, open <a href="/your-bills/">Your bills</a> and copy the list&rsquo;s key from &ldquo;Use this list on another device&rdquo;. Then paste it into Your bills here, under &ldquo;Using another device? Paste your list&rsquo;s key&rdquo;.`);
 }
-// The summary line: the group, how many bills, when it changed, and the list's links: Edit · Share ▾ for its maker,
-// Follow (Unfollow) · Add all to my watchlist for anyone else.
-// (c) First steps for visitors (2026-12-05, the owner): someone who landed on a list they didn't make and don't follow sees
-// one line above its bills, "Follow this list", until they follow it or close the line (abt:nudge's "list", site-wide, the
-// same name the state pages use for theirs).
-const nudgeGet = (k) => { try { return (JSON.parse(localStorage.getItem("abt:nudge") || "{}") || {})[k] || ""; } catch (e) { return "no"; } };
-const nudgeSet = (k, v) => { try { const o = JSON.parse(localStorage.getItem("abt:nudge") || "{}") || {}; o[k] = v; localStorage.setItem("abt:nudge", JSON.stringify(o)); } catch (e) {} };
-const listNudge = () => LIST && !OWN && ROWS.length > 1 && !(LIST.slug in readFollows()) && !nudgeGet("list");
-function drawNudge() {
-  if (!listNudge()) { $("nudge").innerHTML = ""; return; }
-  if (!$("nudge").innerHTML) countOnce("nudge/list/shown");
+// ---- The top of the page (2026-12-08, the owner): under the title and what the list is about, one quiet line, "A list by
+// Judith Hubbard · 107 bills · updated Dec 8"; then one row of actions: Follow, a real button ("Following ✓" once followed,
+// pressed again to unfollow), and "Add all to my watchlist" beside it; on a list made in this browser, Edit and Share ▾.
+// What they say ("It's in Your bills.", Add all's Undo) goes on its own line under the row. (Follow is the first step
+// for a visitor now: the "Follow this list" prompt above the bills, 2026-12-05, is gone from this page.) ----
+const shortDay = (d) => { const t = new Date(`${d}T12:00`); return t.toLocaleDateString("en-US", { month: "short", day: "numeric", ...(t.getFullYear() !== THIS_YEAR ? { year: "numeric" } : {}) }); };
+function drawFacts() {
   const n = ROWS.length;
-  $("nudge").innerHTML = `<p class="nudge"><button type="button" class="go" data-nudge="follow">Follow this list</button><span class="nudge-t">See when any of these ${n} bills move, in <a href="/your-bills/">Your bills</a>.</span><button type="button" class="nudge-x" data-nudge="no" aria-label="No thanks" title="No thanks">×</button></p>`;
+  $("by").innerHTML = [LIST.group ? `<span>A list by ${LIST.gslug ? `<a href="/by/${esc(LIST.gslug)}">${esc(LIST.group)}</a>` : esc(LIST.group)}</span>` : "",
+    `<span>${n} bill${n === 1 ? "" : "s"}</span>`, LIST.updated ? `<span>updated ${shortDay(LIST.updated.slice(0, 10))}</span>` : ""].filter(Boolean).join("");
 }
-$("nudge").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-nudge]");
-  if (!b) return;
-  if (b.dataset.nudge === "no") { nudgeSet("list", "no"); countUse("nudge/list/dismissed"); drawButtons(); return; }
-  nudgeSet("list", "done");
-  countUse("nudge/list/followed");
-  followList();
-});
+function setMsg(html) { $("msg").innerHTML = html || ""; $("msg").hidden = !html; }
 function followList() {
   const f = readFollows();
   let msg = "";
@@ -379,31 +376,32 @@ function followList() {
     countUse("list/followed");
   }
   writeFollows(f);
+  ASK = null; JUST = false;
+  setMsg(msg);
   drawButtons();
-  $("msg").innerHTML = msg;
 }
 // (Add all's Undo, and taking a list's bills off again: common.js's BulkWatch. ASK: the take-off waiting for its confirm;
 // JUST: the step taken in this visit, said as "Added 98 bills", not "You added ... on Dec 8".)
 let ASK = null, JUST = false;
 function drawButtons() {
   if (!LIST) return;
-  drawNudge();
+  drawFacts();
   const n = ROWS.length, on = LIST.slug in readFollows(), missing = ROWS.filter((x) => !(`${x.session}:${x.num}` in readWatch(x.st))).length;
-  if ($("by").querySelector('[aria-expanded="true"]')) return;
-  const bulk = BulkWatch.line(LIST, ROWS, ASK, JUST), was = $("msg")?.innerHTML || "", msg = bulk || (was.includes("data-bulk") ? "" : was);
+  if ($("acts").querySelector('[aria-expanded="true"]')) return;
+  const bulk = BulkWatch.line(LIST, ROWS, ASK, JUST), was = $("msg").innerHTML, msg = bulk || (was.includes("data-bulk") ? "" : was);
   // (Every bill on the watchlist and nothing to undo: "Take them off", for an Add all made before its Undo was kept.)
   const off = !missing && !bulk && BulkWatch.offerOff(ROWS) ? '<button type="button" class="linkish" data-bulk="ask">Take them off</button>' : "";
-  $("by").innerHTML = [`<span>${n} bill${n === 1 ? "" : "s"}</span>`,
-    LIST.updated ? `<span>updated ${fmtDay(LIST.updated.slice(0, 10))}</span>` : "",
-    ...(OWN ? [`<a href="${readNamed()[LIST.slug] ? `/lists/edit/#${esc(encodeURIComponent(LIST.slug))}` : "/your-bills/#starred"}">Edit</a>`, sharePop(LIST.slug, LIST.title || "Shared list", LIST.by)]
-      : [listNudge() ? "" : `<button type="button" class="linkish" id="follow" aria-pressed="${on}">${on ? "Unfollow" : "Follow"}</button>`,
-        n && missing ? '<button type="button" class="linkish" id="addAll">Add all to my watchlist</button>' : n && (off || ASK) ? "<span>All on your watchlist</span>" : n ? '<button type="button" class="linkish" id="addAll" disabled>All on your watchlist</button>' : ""]),
-    off, `<span class="lmsg muted" id="msg">${msg}</span>`].filter(Boolean).join("");
+  const add = !n ? "" : missing ? '<button type="button" class="linkish" id="addAll">Add all to my watchlist</button>' : `<span class="lall">All on your watchlist${off}</span>`;
+  $("acts").innerHTML = OWN
+    ? `<a class="btn" href="${readNamed()[LIST.slug] ? `/lists/edit/#${esc(encodeURIComponent(LIST.slug))}` : "/your-bills/#starred"}">Edit</a>${sharePop(LIST.slug, LIST.title || "Shared list", LIST.by)}`
+    : `<button type="button" class="btn${on ? "" : " primary"}" id="follow" aria-pressed="${on}"${on ? ' title="Unfollow"' : ""}>${on ? "Following ✓" : "Follow"}</button>${add}`;
+  setMsg(msg);
 }
-$("by").addEventListener("click", (e) => {
+$("actbox").addEventListener("click", (e) => {
   if (e.target.closest("#follow")) {
     followList();
     $("follow")?.focus();
+    return;
   }
   if (e.target.closest("#addAll")) {
     // (Only the side the list's author chose for the bill: none where it has none, 2026-12-06. Kept for its Undo.)
@@ -412,7 +410,7 @@ $("by").addEventListener("click", (e) => {
     countUse("list/added all");
     drawRows(ROWS_NOW);
     drawButtons();
-    $("by").querySelector('[data-bulk="undo"]')?.focus();
+    $("msg").querySelector('[data-bulk="undo"]')?.focus();
     return;
   }
   const b = e.target.closest("button[data-bulk]");
@@ -435,7 +433,7 @@ $("by").addEventListener("click", (e) => {
   if (how === "undo" || how === "off") drawRows(ROWS_NOW);
   $("msg").innerHTML = msg;
   drawButtons();
-  $("by").querySelector(how === "ask" ? '[data-bulk="off"], [data-bulk="cancel"]' : '[data-bulk], #addAll:not([disabled]), #follow')?.focus();
+  $("actbox").querySelector(how === "ask" ? '[data-bulk="off"], [data-bulk="cancel"]' : '[data-bulk], #addAll, #follow')?.focus();
 });
 // A row's star: the bill on this browser's watchlist, or off it.
 $("bills").addEventListener("click", (e) => {

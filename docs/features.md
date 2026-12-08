@@ -62,7 +62,8 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   days ("Vote set for Tue, Dec 9."), a committee agenda within 7 days ("Hearing …", "Committee vote set for …", else "On
   the committee's agenda …"); not once the person has logged an action on the bill. (c) lists_pages/list.html: a
   visitor who didn't make the list and doesn't follow it sees "Follow this list · See when any of these N bills move, in
-  Your bills" above its bills (the small Follow link hides meanwhile). GoatCounter: nudge/follow/shown|starred|dismissed,
+  Your bills" above its bills (the small Follow link hides meanwhile); gone since 2026-12-08, when the page's top got a real
+  Follow button (below). GoatCounter: nudge/follow/shown|starred|dismissed,
   nudge/near/shown/<gov|floor|comm>, nudge/near/clicked/<kind>, nudge/near/dismissed, nudge/list/shown|followed|dismissed;
   compare acted ÷ shown, then act/sent and act/copied.
 - **Congress (/us/, built 2026-11-16; on the front page's list, not its map)**: see states/us/NOTES.md.
@@ -1369,11 +1370,20 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   State, Your side), for every tab, Starred too. A link goes to its group (opened if folded on /list/) and never changes
   the sort; the group in view is marked as you scroll, whatever the sort; narrower than 900px the menu above the bills
   follows the same way ("Jump to a section…", "a state…", "a group…"). Shown where there are two groups or more, so a
-  list with no sections gets it under State or How far along. /list/ has the column at 900px and wider (its name and
-  count first, a link to the top), the page widening to 1010px like Your bills. One copy, common.js's `SecNav`, reading
+  list with no sections gets it under State or How far along. /list/ has the column at 900px and wider, headed by
+  what it lists (Sections, States, Stages, Coming up), the page widening to 1010px like Your bills. One copy, common.js's `SecNav`, reading
   the groups from the bills as drawn (each group a `<section>` with its heading: `SecNav.groups()`); its styles in
   common.css (moved from yourbills.html). Your bills redraws the links when the selected tab's bills are drawn again (a
   MutationObserver on the rows' boxes, `navAgain()`, only when the groups or counts changed).
+- **The shared list's top, reorganized (2026-12-08, the owner asked for it):** the title, then what the list is about
+  (its introduction), then one quiet line, "A list by Judith Hubbard · 107 bills · updated Dec 8" (the year only when it
+  isn't this year); then one row of actions: Follow as a real button ("Following ✓" once followed; pressed again, it
+  unfollows) with "Add all to my watchlist" as a link beside it ("All on your watchlist", with "Take them off" when
+  that applies); on a list made in this browser, Edit and Share ▾ instead. What they say ("It's in Your bills.", Add
+  all's Undo, the take-off's question) is on its own line under the row (`#msg`). "Made this list?" is at the bottom
+  of the page, above the footer. The "Follow this list" prompt above the bills is gone from this page. Sort by and
+  Collapse all share one line above the bills (on a phone, Collapse all at the right of "Sort by:"), with "Write to
+  your legislators…" under them.
 - **The list's name over a stuck heading, on a phone (2026-12-08, the owner chose this of two mocks):** narrower than 900px,
   where no column names the list, a section heading stuck at the top of the window (`wr-stuck`) has a small grey line
   above its name, "AI bills that I'm watching ›" (watchrows.js's `opt.listName`, `.wr-secof`), on /list/ and Your bills'
