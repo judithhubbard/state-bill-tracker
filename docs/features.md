@@ -1483,6 +1483,20 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   page) has "no side yet" until the person picks one in its card. "Add all to my watchlist" (/list/, a followed list on
   Your bills, a shared watchlist link) copies the list's own side only where the list states sides (a group's list, or
   one with a bill opposed: `showStance()`); otherwise no side yet.
+- **The news box grouped, Sort by and Latest action (2026-12-08, the owner; a mock for her yes):** opened, "N with news
+  since you last looked" lists the news grouped by what happened and when, "Sent to the governor · Dec 4" once, then
+  each bill it happened to by its title, cut at a word before about 90 letters (watchrows.js's `cutTitle()`), the number
+  small after it (she doesn't know bills by number; one line per bill had repeated "S 4574B Sent to the governor · Dec
+  8, 2026" nine times). On a wide screen the heading is on the left and the titles in one column on the right (a grid);
+  on a phone, the titles under the heading. A title opens its bill's row, as before; "Mark all as seen" stays. A row
+  with news no longer has its bold "Sent to the governor · Dec 4, 2026" line (the status column beside it and the box
+  above both say it): the "New" badge stays, and on the state's tab the step's odds in grey. "Group by" is now **"Sort
+  by"**, as /list/ says it, on the right of the list's count ("40 bills in 2 states" on Your bills, "12 bills" on the
+  state's Watchlist tab), with Edit; the news box and "Write to ..." come under it. On a phone the sort goes under the
+  count. **"Latest action"** is a new choice (the owner asked for it on 2026-12-08, beside the news box; until then the
+  watchlist offered the deadline order and Your side only): the newest action first, under Today, This week (the last
+  seven days) and Earlier. Kept with the other choices in abt:groupby, site-wide, so Your bills and every state's
+  Watchlist tab stay in step.
 - **Add all's Undo (2026-12-08, the owner clicked Add all by accident: 98 bills, no way back).** On /list/ and on a
   followed list's tab in Your bills, "Add all to my watchlist" says "Added 98 bills to Your bills. Undo" (on Your bills,
   "to Starred"), and the Undo stays after a reload for 30 days, as "You added 98 bills from this list to your watchlist

@@ -29,6 +29,13 @@
 /*common.css*/
 .grp { font-weight: 600; color: var(--ink); }
 .bystate:empty { display: none; }
+/* The tab's count on the left and "Sort by: ..." and Edit on the right of one line (2026-12-08, the owner: not stacked
+   over the "Write to ..." lines); on a phone the sort goes under the count. drawGbar() moves #gbar into the tab's .ytop. */
+.ytop { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 18px; margin: 0 0 14px; }
+.ytop > .sub { margin: 0; }
+.ytop > .bystate { margin-left: auto; }
+.ytop > .bystate .wr-bar-top { margin: 0; }
+@media (max-width: 640px) { .ytop > .bystate { margin-left: 0; flex: 1 1 100%; } }
 /* The Issues tab (issues followed, lists_pages/issuefollow.js): one row per issue followed, opening in place to its new bills (the same rows as Starred). */
 .fi-list { list-style: none; margin: 0; padding: 0; background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; }
 .fi { border-bottom: 1px solid var(--rule); }
@@ -145,7 +152,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
       <div class="bystate" id="gbar"></div>
       <div id="panels">
         <section role="tabpanel" id="p-starred" data-tab="starred" aria-labelledby="t-starred">
-          <p class="sub" id="sum">&nbsp;</p>
+          <div class="ytop"><p class="sub" id="sum">&nbsp;</p></div>
           <p class="sub wcal" id="cal" hidden></p>
           <div id="news"></div>
           <div id="bills"></div>
@@ -209,7 +216,7 @@ function tabOrder() {
 }
 // A list tab's panel: its summary line, its introduction, its bills (each state's card, drawn by the state's page:
 // embed.js) and, for a list made here, the key for another device.
-const LIST_PANEL = '<p class="sub lmeta">Loading…</p><div class="lintro"></div><div class="lnews"></div><div class="sbills"></div><div class="lfoot"></div>';
+const LIST_PANEL = '<div class="ytop"><p class="sub lmeta">Loading…</p></div><div class="lintro"></div><div class="lnews"></div><div class="sbills"></div><div class="lfoot"></div>';
 // Makes a tab and an empty panel for each list, and drops those no longer kept.
 function syncTabs() {
   dropOwnFollows();
@@ -228,7 +235,8 @@ function syncTabs() {
       $("panels").append(p);
     }
   }
-  for (const id of [...TABS.keys()]) if (!ids.includes(id)) { TABS.delete(id); panelOf(id)?.remove(); }
+  // (The sort line lives in the tab in view, drawGbar(): out of a panel before the panel goes.)
+  for (const id of [...TABS.keys()]) if (!ids.includes(id)) { TABS.delete(id); if (panelOf(id)?.contains($("gbar"))) $("panels").before($("gbar")); panelOf(id)?.remove(); }
   // In the column's order. (The panels stay where they are: moving one loads its frames again.)
   const kept = new Map(TABS);
   TABS.clear();
@@ -438,7 +446,8 @@ addEventListener("hashchange", () => { const id = tabFromHash(); if (id && id !=
 const NO_BILLS = '<p class="muted">No bills on it yet.</p>';
 
 // ---- Starred bills: one list across states, what's due first (onelist.js) ----
-// "Group by: Deadline · State · Your side" (2026-12-05, the owner; it was a "Group by state" box), kept in this browser
+// "Sort by: Deadline · State · Your side · Latest action" (2026-12-05, the owner; it was a "Group by state" box; "Sort by"
+// and Latest action 2026-12-08), on the tab's count line at the right, kept in this browser
 // and the same on every state's Watchlist tab (watchrows.js's groupBy()). Edit (the person's own: Starred and the lists
 // made here) shows Remove on each row; a bill removed stays, greyed, with Undo, until the page is loaded again.
 let GROUP = WatchRows.groupBy(), BY_STATE = GROUP === "state", EDIT = false;
@@ -447,7 +456,10 @@ const canEdit = (id) => id === "starred" || id.startsWith("list:");
 function drawGbar() {
   const t = TABS.get(CUR), xs = CUR === "starred" ? ITEMS : t?.items || [];
   const many = new Set(xs.map((x) => x.st)).size > 1;
-  $("gbar").innerHTML = CUR === "issues" || !xs.length ? "" : WatchRows.groupBar(secOn(CUR) ? "sections" : GROUP, { states: many, edit: canEdit(CUR), editing: EDIT, sections: !!secList(CUR) });
+  // (On the tab's count line, at the right: in the tab's .ytop; the Issues tab has none, and no sort.)
+  const g = $("gbar"), row = panelOf(CUR)?.querySelector(".ytop");
+  if (row) { if (g.parentNode !== row) row.append(g); } else if (g.parentNode !== $("panels").parentNode) $("panels").before(g);
+  g.innerHTML = CUR === "issues" || !xs.length ? "" : WatchRows.groupBar(secOn(CUR) ? "sections" : GROUP, { states: many, edit: canEdit(CUR), editing: EDIT, sections: !!secList(CUR) });
 }
 $("gbar").addEventListener("click", (e) => {
   const g = e.target.closest("[data-groupby]");
@@ -520,11 +532,15 @@ function recount() {
   drawStrip();
 }
 // One line of "N with news since you last looked", opened: the bill (its state too), what happened, the day.
-const newsEntry = (x) => ({ key: x.key, kind: x.stage === 5 ? "ok" : x.stage === 6 ? "no" : "", what: x.action || "", num: rowName(x), title: x.title, date: fmtDay(x.news || x.last) });
+// (The state's name before the number only when the tab's bills are from more than one state: all, the tab's bills.)
+const newsEntries = (fresh, all) => {
+  const one = new Set(all.map((x) => x.st)).size <= 1;
+  return fresh.map((x) => ({ key: x.key, kind: x.stage === 5 ? "ok" : x.stage === 6 ? "no" : "", what: x.action || "", num: one ? WatchRows.numText(x.st, x.full || x.num) : rowName(x), title: x.title, date: fmtDay(x.news || x.last) }));
+};
 // "New since you last looked", at the top (watchrows.js's box, as on each state's Watchlist tab).
 function drawNews() {
   const fresh = ITEMS.filter(freshStar).sort((a, b) => String(b.last).localeCompare(String(a.last)));
-  $("news").innerHTML = WatchRows.newsHtml(fresh.map(newsEntry), $("news"));
+  $("news").innerHTML = WatchRows.newsHtml(newsEntries(fresh, ITEMS.filter((x) => x.on)), $("news"));
   const t = TABS.get("starred");
   if (t) { t.fresh = fresh.length; drawStrip(); }
 }
@@ -984,7 +1000,7 @@ function listNews(id) {
   const t = TABS.get(id), box = panelOf(id)?.querySelector(".lnews");
   if (!t || !box) return;
   const fresh = (t.items || []).filter((x) => t.opt.isNew(x)).sort((a, b) => String(b.last).localeCompare(String(a.last)));
-  box.innerHTML = WatchRows.newsHtml(fresh.map(newsEntry), box);
+  box.innerHTML = WatchRows.newsHtml(newsEntries(fresh, t.items || []), box);
 }
 $("panels").addEventListener("click", (e) => {
   const box = e.target.closest(".lnews");

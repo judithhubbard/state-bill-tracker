@@ -15,7 +15,8 @@
 //   billfacts.js: the state's page works them out, the other pages read them from the status rows).
 // WatchRows.newsHtml(entries): "3 with news since you last looked · Mark all as seen", above the list; the count folds open
 //   to one line per bill (2026-12-05).
-// opt.groupBy: "deadline" (the groups above), "state" (opt.byState too) or "side" (Support, Oppose, No side yet; 2026-12-05);
+// opt.groupBy: "deadline" (the groups above), "state" (opt.byState too), "side" (Support, Oppose, No side yet; 2026-12-05)
+//   or "latest" (newest action first, under Today, This week, Earlier; 2026-12-08);
 //   WatchRows.groupBy()/setGroupBy() keep the person's choice, the same on Your bills and every state's Watchlist tab.
 // opt.isOff(x): a bill taken off the list this visit (Edit's Remove, or the card's): greyed; the page's buttons(x) says
 //   "Removed · Undo".
@@ -103,19 +104,32 @@ const WatchRows = (() => {
   function groupBy() {
     try {
       const v = localStorage.getItem(GROUP_KEY);
-      if (v === "deadline" || v === "state" || v === "side") return v;
+      if (v === "deadline" || v === "state" || v === "side" || v === "latest") return v;
       return localStorage.getItem("abt:yourbills:bystate") === "1" ? "state" : "deadline";
     } catch (e) { return "deadline"; }
   }
   function setGroupBy(v) { try { localStorage.setItem(GROUP_KEY, v); } catch (e) {} }
-  // "Group by: Deadline · State · Your side", and Edit (which shows Remove on each row) on the right. states: whether
-  // State is offered (not on one state's page, nor a list of one state's bills); edit: whether the list can be edited.
-  // (sections: the list in view has its author's sections, Your bills' "Sections", first; 2026-12-08.)
-  function groupBar(cur, { states = true, edit = false, editing = false, sections = false } = {}) {
-    const opts = [...(sections ? [["sections", "Sections"]] : []), ["deadline", "Deadline"], ...(states ? [["state", "State"]] : []), ["side", "Your side"]];
+  // "Sort by: Deadline · State · Your side · Latest action", and Edit (which shows Remove on each row), on the right, with
+  // the list's count on the left (count: "40 bills in 2 states"). states: whether State is offered (not on one state's
+  // page, nor a list of one state's bills); edit: whether the list can be edited. (sections: the list in view has its
+  // author's sections, Your bills' "Sections", first; 2026-12-08.)
+  // (2026-12-08, the owner: "Sort by", as the shared /list/ page says it, not "Group by"; on the count's line, at the
+  // right, not stacked over the "Write to ..." lines; and "Latest action", newest first, beside the news box.)
+  function groupBar(cur, { states = true, edit = false, editing = false, sections = false, count = "" } = {}) {
+    const opts = [...(sections ? [["sections", "Sections"]] : []), ["deadline", "Deadline"], ...(states ? [["state", "State"]] : []), ["side", "Your side"], ["latest", "Latest action"]];
     const now = !states && cur === "state" ? "deadline" : cur;
-    return `<div class="wr-bar-top"><span class="wr-gby" role="group" aria-label="Group by">Group by: ${opts.map(([k, w]) => `<button type="button" class="linkish" data-groupby="${k}" aria-pressed="${now === k}">${w}</button>`).join('<span class="wr-dot" aria-hidden="true">·</span>')}</span>`
-      + (edit ? `<button type="button" class="wr-edit" data-wedit aria-pressed="${editing}">${editing ? "Done" : "Edit"}</button>` : "") + "</div>";
+    return `<div class="wr-bar-top">${count ? `<span class="wr-cnt">${count}</span>` : ""}<span class="wr-sortr"><span class="wr-gby" role="group" aria-label="Sort by"><span class="wr-sbl">Sort by: </span>${opts.map(([k, w], i) => `<span class="wr-opt">${i ? '<span class="wr-dot" aria-hidden="true">·</span>' : ""}<button type="button" class="linkish" data-groupby="${k}" aria-pressed="${now === k}">${w}</button></span>`).join(" ")}</span>`
+      + (edit ? `<button type="button" class="wr-edit" data-wedit aria-pressed="${editing}">${editing ? "Done" : "Edit"}</button>` : "") + "</span></div>";
+  }
+  // "Latest action": the newest first, under Today, This week and Earlier (the day of the step the row names, as sortIn()).
+  const LATEST_GROUPS = [["today", "Today"], ["week", "This week"], ["earlier", "Earlier"]];
+  const lastOf = (x) => String((x.via ? x.via.last : x.stepDay || x.last) || "").slice(0, 10);
+  function latestGroupOf(x) {
+    const d = lastOf(x), t = today();
+    if (!d) return "earlier";
+    if (d >= t) return "today";
+    const wk = new Date(`${t}T12:00`); wk.setDate(wk.getDate() - 6);
+    return d >= `${wk.getFullYear()}-${String(wk.getMonth() + 1).padStart(2, "0")}-${String(wk.getDate()).padStart(2, "0")}` ? "week" : "earlier";
   }
   // The sponsors' party badge (2026-12-06, the owner): "D", "R" or "D+R", in the issue pages' muted party colours, its
   // meaning in its tip and spoken name, dotted as an explained word. It sits inside the row's button, so it can't be a
@@ -175,13 +189,14 @@ const WatchRows = (() => {
     const sw = x.stance === "oppose" || (x.stance === "support" && opt.stance !== false) ? sideWords(x, opt.sideWho) : "";
     const stance = sw ? `<span class="wr-stance ${x.stance}${sw.length > 14 ? " wr-long" : ""}">${h(sw)}</span>` : "";
     const btns = `<span class="wr-btns"><span class="wr-icons">${opt.buttons ? opt.buttons(x) : ""}</span>${stance}${opt.after ? opt.after(x) : ""}</span>`;
-    // What's new, inside the row (2026-11-24, the owner's design: no separate box above the list): what happened and its
-    // day in bold (newText(x)), then the step's odds in grey (oddsOf(x), the state's page only). And what the person did
+    // What's new, inside the row (2026-11-24, the owner's design): the "New" badge under the number, then the step's odds in
+    // grey under the title (oddsOf(x), the state's page only). (Not what happened and its day in bold, newText(x), since
+    // 2026-12-08: the status column beside it says the same, and the news box above names it.) And what the person did
     // about it ("✓ You wrote to Sens. Amato and Schepisi · Nov 26": wroteOf(x)).
     // (A follow-up: wroteOf(x) answers {text, fu: true}, "You wrote to Sen. Diegnan Nov 26; it was approved by
     // committee Dec 10. Say thank you?", in the news color.)
     const fresh = !!opt.isNew?.(x), odds = fresh ? opt.oddsOf?.(x) || "" : "", wr = opt.wroteOf?.(x) || "", wrote = typeof wr === "string" ? wr : wr.text;
-    const news = fresh ? `<span class="wr-news"><b class="wr-what">${h(opt.newText ? opt.newText(x) : `${x.action || ""}${x.last ? ` · ${fullDay(x.last)}` : ""}`)}</b>${odds ? `<span class="wr-odds">${h(odds)}</span>` : ""}</span>` : "";
+    const news = fresh && odds ? `<span class="wr-news"><span class="wr-odds">${h(odds)}</span></span>` : "";
     const did = wrote ? `<span class="wr-wrote${wr.fu ? " wr-fu" : ""}">${h(wrote)}</span>` : "";
     // (opt.rowOdds, a shared list's rows on /list/ and Your bills: the step's odds in grey under the title and note, as the
     // opened bill's "Next:" block says them (x.odds: the status row's, billfacts.js's oddsLine(); 2026-12-08, the owner);
@@ -212,7 +227,7 @@ const WatchRows = (() => {
     const told = plain(x.action) && plain(x.label).includes(plain(x.action));
     const act = x.via ? `${h(x.via.num)}: ${h(x.via.label)} · ` : x.action && !told && !fresh ? `${h(x.action)} · ` : "";
     const when = [x.found && lastDay && !sameDay ? `<span>${act}${fullDay(lastDay).replace(/ /g, "\u00a0")}</span>` : "",
-      due ? `<span class="wr-dl">${h(due).replace(/\b([A-Z][a-z]{2}) (\d)/g, "$1 $2")}</span>` : x.out && (opt.byState || opt.groupBy === "side") && !/ · floor votes over$/.test(x.label || "") ? '<span class="wr-dl">Out of time this session</span>' : ""].filter(Boolean).join("");
+      due ? `<span class="wr-dl">${h(due).replace(/\b([A-Z][a-z]{2}) (\d)/g, "$1 $2")}</span>` : x.out && (opt.byState || opt.groupBy === "side" || opt.groupBy === "latest") && !/ · floor votes over$/.test(x.label || "") ? '<span class="wr-dl">Out of time this session</span>' : ""].filter(Boolean).join("");
     // The sponsors' party before the status words, "D", "R" or "D+R" (x.party: build_data.py's sponsor_class(), as on the
     // issue pages; none for committee bills; 2026-12-06), its meaning on the dotted word itself (partyTag()).
     const pty = partyTag(x.party), stg = `<span class="stg s${x.stage}${over}">${h(x.label)}</span>`;
@@ -323,6 +338,12 @@ const WatchRows = (() => {
         return `<section class="wr-grp wr-cus">${head}<div class="wr-body"${shut ? " hidden" : ""}>`
           + (g.subs ? g.subs.map((s) => `<h3 class="wr-sub">${h(s.name)}</h3>${body(s)}`).join("") : body(g)) + "</div></section>";
       }).join("");
+    } else if (opt.groupBy === "latest") {
+      const byDay = (a, b) => lastOf(b).localeCompare(lastOf(a)) || sortIn(a, b, opt.stName);
+      html = LATEST_GROUPS.map(([k, name]) => {
+        const xs = list.filter((x) => latestGroupOf(x) === k).sort(byDay);
+        return xs.length ? `<section class="wr-grp wr-latest" data-latest="${k}"><h2 class="wr-ghd">${name} <span class="wr-n">· ${xs.length} bill${xs.length === 1 ? "" : "s"}</span></h2><ol class="wr-list">${xs.map((x) => rowHtml(x, opt)).join("")}</ol></section>` : "";
+      }).join("");
     } else if (opt.groupBy === "side") {
       html = SIDE_GROUPS.map(([k, name]) => {
         const xs = ordered(list.filter((x) => sideGroupOf(x) === k), opt.stName);
@@ -383,14 +404,36 @@ const WatchRows = (() => {
   const RO = typeof ResizeObserver === "function" ? new ResizeObserver((es) => { for (const e of es) placeBtns(e.target); }) : null;
   // Above the list, one line: "3 with news since you last looked · Mark all as seen" (the news itself is in the rows,
   // 2026-11-24; this was a box listing it). entries: the bills with news. "Mark all as seen" is data-wseenall.
-  // The count folds open (closed at first, 2026-12-05, the owner) to one line per bill: its number (with its state on Your
-  // bills), what happened, the day; a line (data-wnews, its row's key) opens the bill's row and goes to it (the page's own
-  // listener). It stays open or closed as it was when drawn again (box: where it goes).
+  // The count folds open (closed at first, 2026-12-05, the owner) to the news grouped by what happened and when, "Sent to
+  // the governor · Dec 4" once, then the bills it happened to by their titles, the number small after each (2026-12-08,
+  // the owner: one line per bill repeated "S 4574B Sent to the governor · Dec 8, 2026" nine times, and she doesn't know
+  // bills by number). On a wide screen the heading sits on the left and the titles in one column on the right; on a phone,
+  // the titles under it. A title (data-wnews, its row's key) opens the bill's row and goes to it (the page's own listener).
+  // It stays open or closed as it was when drawn again (box: where it goes). entries: [{key, what, date, num, title}], in
+  // the order the groups should come (each group where its first bill is).
+  // A title cut cleanly for a line or two: at a word, before about 90 letters, without a dangling "and" or "of".
+  function cutTitle(t, n = 90) {
+    t = String(t || "").trim();
+    if (t.length <= n) return t;
+    let s = t.slice(0, n).replace(/\s+\S*$/, "");
+    for (let i = 0; i < 3; i++) s = s.replace(/[\s,;:(-]+$/, "").replace(/\s+(?:and|or|of|the|to|for|in|on|at|by|with|from|a|an|re|relating|certain|its|their)$/i, "");
+    return `${s}…`;
+  }
   function newsHtml(entries, box) {
     if (!entries.length) return "";
     const open = !!box?.querySelector?.("details.wnews-d")?.open;
-    const items = entries.map((e) => `<li><button type="button" class="wnews-it" data-wnews="${h(e.key)}"><b>${h(e.num)}</b> ${h(e.what)}${e.date ? ` · ${h(e.date).replace(/ /g, "\u00a0")}` : ""}</button></li>`).join("");
-    return `<div class="wnews-line"><details class="wnews-d"${open ? " open" : ""}><summary>${entries.length} with news since you last looked</summary><ul class="wnews-list">${items}</ul></details>`
+    const yr = `, ${today().slice(0, 4)}`, groups = new Map();
+    for (const e of entries) {
+      const when = String(e.date || "").replace(yr, "");
+      const k = `${e.what}\n${when}`;
+      if (!groups.has(k)) groups.set(k, { what: e.what, when, xs: [] });
+      groups.get(k).xs.push(e);
+    }
+    const item = (e) => `<li><button type="button" class="wnews-it" data-wnews="${h(e.key)}"${e.title && cutTitle(e.title) !== e.title ? ` title="${h(e.title)}"` : ""}>`
+      + `<span class="wnews-tt">${h(cutTitle(e.title || e.num))}</span>${e.title ? ` <small class="wnews-n">${h(e.num).replace(/ /g, " ")}</small>` : ""}</button></li>`;
+    const list = [...groups.values()].map((g) => `<div class="wnews-g"><p class="wnews-h">${h(g.what)}${g.when ? ` <span class="wnews-day">· ${h(g.when).replace(/ /g, " ")}</span>` : ""}</p>`
+      + `<ul class="wnews-bills">${g.xs.map(item).join("")}</ul></div>`).join("");
+    return `<div class="wnews-line"><details class="wnews-d"${open ? " open" : ""}><summary>${entries.length} with news since you last looked</summary><div class="wnews-list">${list}</div></details>`
       + `<button type="button" class="linkish" data-wseenall>Mark all as seen</button></div>`;
   }
   // ---- What's new, one record per bill (2026-12-05, the owner: a bill new on Starred was not new on her own list) ----
