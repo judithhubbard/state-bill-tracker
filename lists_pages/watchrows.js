@@ -169,6 +169,10 @@ const WatchRows = (() => {
     const fresh = !!opt.isNew?.(x), odds = fresh ? opt.oddsOf?.(x) || "" : "", wr = opt.wroteOf?.(x) || "", wrote = typeof wr === "string" ? wr : wr.text;
     const news = fresh ? `<span class="wr-news"><b class="wr-what">${h(opt.newText ? opt.newText(x) : `${x.action || ""}${x.last ? ` · ${fullDay(x.last)}` : ""}`)}</b>${odds ? `<span class="wr-odds">${h(odds)}</span>` : ""}</span>` : "";
     const did = wrote ? `<span class="wr-wrote${wr.fu ? " wr-fu" : ""}">${h(wrote)}</span>` : "";
+    // (opt.rowOdds, a shared list's rows on /list/ and Your bills: the step's odds in grey under the title and note, as the
+    // opened bill's "Next:" block says them (x.odds: the status row's, billfacts.js's oddsLine(); 2026-12-08, the owner);
+    // not when the "New" line above already gives them, nor once the bill is open, rows.css.)
+    const rodds = opt.rowOdds && x.odds && !odds ? `<span class="wr-odds wr-rodds">${h(x.odds)}</span>` : "";
     // (No "Take action ›" on the row, 2026-11-26, the owner: the row itself opens its card, whose rows each have Draft ›.)
     // The status column, as on the state's Bills list: the pips, the status label, then the date of the latest action
     // and the deadline (lists_pages/rows.css). A bill out of time this session is greyed, as there.
@@ -222,7 +226,7 @@ const WatchRows = (() => {
     const pinName = `${opt.byState || opt.oneState || x.st === "us" ? "" : `${name(x.st)} `}${numText(x.st, x.full || x.num)}`;
     const pin = `<div class="wr-pin" aria-hidden="true"><div class="wr-pin-in" data-pin="${h(id)}" title="Close this bill"><span class="wr-pn">${h(pinName)}</span><span class="wr-pt">${h(x.title)}</span><span class="wr-ps">${h(x.label)}</span><span class="wr-pc">Close ▴</span></div></div>`;
     return `<li class="wr-row${yr ? " wr-yr" : ""}${two ? " wr-two" : ""}${off}${fresh ? " wr-fresh" : ""}" data-key="${h(x.key)}"><button type="button" class="wr-btn rowbtn" data-open="${h(id)}" aria-controls="emb-${h(id)}" aria-expanded="${card != null}">`
-      + `<span class="wr-num">${st}${shown}${yr}${fresh ? '<span class="wr-newmark">New</span>' : ""}</span><span class="wr-tt">${h(x.title)}</span>${note ? `<span class="wr-note">${h(note)}</span>` : ""}${news}${did}${where}</button>`
+      + `<span class="wr-num">${st}${shown}${yr}${fresh ? '<span class="wr-newmark">New</span>' : ""}</span><span class="wr-tt">${h(x.title)}</span>${note ? `<span class="wr-note">${h(note)}</span>` : ""}${rodds}${news}${did}${where}</button>`
       + `${stLink}${btns}${whyLine}${back}<div class="wr-emb" id="emb-${h(id)}"${card != null ? "" : " hidden"}>${pin}${card || ""}</div></li>`;
   }
   // A group's heading: its name and note (when the group is one state's, that state's note on it), and anything the page

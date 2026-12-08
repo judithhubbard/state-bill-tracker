@@ -117,7 +117,7 @@ async function load() {
 }
 // (A bill shows the list's side only where its author chose one: listBills() gives the others no side; "List supports",
 // sideWho. 2026-12-06, the owner.)
-const rowOpt = (way) => ({ tab: "l", oneState: LIST.state !== "all", fullState: true, stance: true, sideWho: "list", noteOf: (x) => noteOf(LIST, x),
+const rowOpt = (way) => ({ tab: "l", oneState: LIST.state !== "all", fullState: true, stance: true, rowOdds: true, sideWho: "list", noteOf: (x) => noteOf(LIST, x),
   onOpen: () => countUse("list/opened a bill"), ...(way === "due" ? {} : { groups: groupsOf(ROWS_NOW, way), byState: way === "state" }),
   ...(way !== "due" ? { folded: foldedNow(groupsOf(ROWS_NOW, way), way) } : {}) });
 let ROWS_NOW = [];

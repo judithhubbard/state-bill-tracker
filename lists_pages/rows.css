@@ -229,6 +229,8 @@
 .wrows .wr-news { display: grid; gap: 1px; margin-top: 2px; }
 .wrows .wr-what { font-weight: 700; font-size: 15px; color: var(--ink); }
 .wrows .wr-odds { color: var(--ink-2); font-size: 14px; }
+/* A shared list's closed row: the step's odds on their own line under the title and note (watchrows.js's opt.rowOdds). */
+.wrows .wr-rodds { grid-column: 2; font-size: 13.5px; line-height: 1.4; }
 /* (The row opened, its card's "Next:" block says the odds: not twice, 2026-12-05.) */
 .wrows .wr-row:has(> .wr-emb:not([hidden])) .wr-odds { display: none; }
 .wrows .wr-wrote { font-size: 13.5px; font-weight: 600; color: var(--st-5-ink); }

@@ -1333,9 +1333,19 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   same "Next:" block and odds line as its state's panel (checked on the live site 2026-12-08: HR 9734 "6% of bills get out
   of this committee.", MI SB 760, MA H 4832, OH HB 469); laws, vetoed and dead bills have none, as on the state's page, and
   where a leader decides (NC H 565, IL HB 35) the panel gives that reason instead. 43 of the AI list's 70 bills are
-  decided. Odds on the closed rows too is a mock only (the owner to choose); it would need the step's sentence in the
-  build's status rows.
-- **A list's sections on Your bills (2026-12-08, the owner; mock on a branch, the sticky headings approved):** a list
+  decided. (5) **Odds on the closed rows (the owner chose it, 2026-12-08):** a shared list's rows, on /list/ and on Your
+  bills' list tabs (not Starred, which stays the state's Watchlist tab's rows), say the step's odds in grey under the title
+  and note, in the opened bill's own words ("6% of bills get out of this committee."), hidden once it's open. The
+  sentence is in one copy, billfacts.js's `oddsLine()`, which tracker.html's `stepOdds()` now calls (its omnibus lines,
+  `omniComm()`/`omniStuck()`, stay the page's); the build writes it into the status row's last column (bill_labels()'s
+  fifth, run by lists_pages/billlabels.js with the current session's `insights` steps, odds and waiting: core["oddsIn"]),
+  for a live bill that can still move (the "p" flag), where `BillFacts.stepNow()`, the plain cases of the page's
+  `roadOf()`, can tell the step; it says nothing where it can't (in committee in both houses, a stalled pair, passed in
+  different versions, reported out of or held at the other house, approved and held in Rules) or where the committee's
+  bills go into omnibus bills (insights.omnibus), and the opened bill says it. A bill whose panel gives a reason instead
+  (a leader decides) still shows the step's odds on its row. test/row_odds.js compares every current bill's row with the
+  page's own sentence on a local build.
+- **A list's sections on Your bills (2026-12-08, the owner chose it; the sticky headings approved):** a list
   (one's own or followed) whose author divided it into sections is drawn by them on Your bills too: "Sections" first in
   Group by (watchrows.js's `groupBar(…, {sections})`), the same groups and order as /list/'s Sections (common.js's
   `sectionGroups()`, with `stepOf()`, `progress()` and `parted()` moved there from list.html; onelist.js's
@@ -1343,7 +1353,8 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   selected list's name in the column, its sections with their counts, smaller and indented, each going to its section
   (`jumpTo()`: the section's top at the top of the window, its sticky heading not covering its first bill); the one at the
   top of the window is marked as you scroll (`secSpy()`). Narrower than 900px, where the column is a menu: a "Jump to a
-  section…" select above the list (`#secSel`). On /list/ a "Sections:" row of links under the intro was mocked, not built.
+  section…" select above the list (`#secSel`, not sticky: the owner turned down a sticky one). A "Sections:" row of links on
+  /list/ was mocked and turned down (2026-12-08).
 - **Shared lists' own addresses and previews (2026-12-05, the owner):** a list's link is /list/<slug> (common.js's
   `listPath()`/`listLink()`, tracker.html's `listUrl()`, the lists Worker's feed and admin links), not /list/#<slug>,
   which previews can't read. The same Function (`_routes.json` includes /list/*; bill_worker.js's `listPage()`) reads the

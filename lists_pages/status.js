@@ -51,9 +51,10 @@ async function statusOf(st, session, num) {
 function rowOf(r) {
   // (action: the latest news in the state page's own words, billfacts.js's latestNews(), run by the build.)
   // (party: the sponsors' party, build_data.py's sponsor_class(), "D", "R", "B"; status files from before 2026-12-06 have none.)
-  const [full, title, stage, last, action, comm, kind, deliv, meets, flags, later, label, news, other, into, party] = r;
+  // (odds: the step's odds as the opened bill says them, billfacts.js's oddsLine() run by the build; 2026-12-08.)
+  const [full, title, stage, last, action, comm, kind, deliv, meets, flags, later, label, news, other, into, party, odds] = r;
   return { full, title, stage, last, action, comm, kind, deliv, meets: meets || [], flags: flags || "", later: Array.isArray(later) ? later : null,
-    label: label || "", news: news === "-" ? "" : news || last || "", other: other || "", into: into || "", party: party || "" };
+    label: label || "", news: news === "-" ? "" : news || last || "", other: other || "", into: into || "", party: party || "", odds: odds || "" };
 }
 const fmtDay = (d) => (d ? new Date(`${d}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "");
 // Finding a bill by number or words, in search/<st>.json (search_site.py): the front page's "Find a bill" and the list
