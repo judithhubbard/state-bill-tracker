@@ -108,20 +108,15 @@
 .wrows h2.wr-sec { position: sticky; top: 0; z-index: 6; background: var(--paper); padding: 4px 0; margin-bottom: 4px; }
 .wrows h2.wr-sec.wr-stuck { box-shadow: 0 1px 0 var(--rule), 0 4px 8px -6px rgba(0, 0, 0, .25); }
 .wrows .wr-cus:first-child h2.wr-sec { margin-top: 6px; }
-/* MOCK (2026-12-08, not approved): the list's name in a stuck heading (watchrows.js's opt.listName). Two ways:
-   "above" (the default), a small grey line over the section's name, "AI bills that I'm watching ›";
-   "inline" (html[data-secname="inline"]), one line, "AI bills that I'm watching · Jobs, housing, lend…", cut with "…". */
+/* The list's name over a stuck section heading, a small grey line, "AI bills that I'm watching ›" (watchrows.js's
+   opt.listName; 2026-12-08, the owner): narrower than 900px only, where no column beside the bills names the list. */
 .wrows .wr-secof { display: none; }
-.wrows h2.wr-sec.wr-stuck .wr-secof { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 12.5px/1.35 var(--body); color: var(--ink-2); }
-.wrows h2.wr-sec.wr-stuck .wr-secof::after { content: " ›"; }
-/* (The chevron stays beside the section's name, under the small line.) */
-.wrows h2.wr-sec.wr-stuck .wr-chev { margin-top: calc(.3em + 17px); }
-html[data-secname="inline"] .wrows h2.wr-sec.wr-stuck .wr-chev { margin-top: .3em; }
-/* (Inline: the list's name at most 45% of the line, each part cut with "…" on its own.) */
-html[data-secname="inline"] .wrows h2.wr-sec.wr-stuck .wr-sect { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-html[data-secname="inline"] .wrows h2.wr-sec.wr-stuck .wr-secof { display: inline-flex; max-width: 45%; vertical-align: bottom; font: inherit; color: var(--ink-2); }
-html[data-secname="inline"] .wrows h2.wr-sec.wr-stuck .wr-secof > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-html[data-secname="inline"] .wrows h2.wr-sec.wr-stuck .wr-secof::after { content: "·"; flex: none; margin: 0 .35em; }
+@media (max-width: 899.98px) {
+  .wrows h2.wr-sec.wr-stuck .wr-secof { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 12.5px/1.35 var(--body); color: var(--ink-2); }
+  .wrows h2.wr-sec.wr-stuck .wr-secof::after { content: " ›"; }
+  /* (The chevron stays beside the section's name, under the small line.) */
+  .wrows h2.wr-sec.wr-stuck .wr-chev { margin-top: calc(.3em + 17px); }
+}
 /* Inside a shared list's group, where its bills are of two kinds or more: "STILL MOVING · 3", small grey capitals (2026-12-06). */
 .wrows .wr-lab { margin: 12px 0 5px; font: 700 11.5px/1.3 var(--body); letter-spacing: .07em; text-transform: uppercase; color: var(--ink-2); }
 /* A group that folds to its heading (opt.folded): the whole heading is the button, a chevron before it (2026-12-06). */

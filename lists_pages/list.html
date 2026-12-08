@@ -45,9 +45,9 @@
 @media (max-width: 520px) { #sortbar .wr-gby { display: block; } #sortbar .sb-l { display: block; } #sortbar .wr-gby .linkish { padding: 6px 0; } #sortbar .wr-dot { margin: 0 5px; } }
 /* State on a list with sections: a small heading for each state inside a section. */
 .wrows h3.wr-sub { margin: 12px 0 6px; font: 700 14px/1.3 var(--body); color: var(--navy); }
-/* MOCK (2026-12-08, not approved): a list with sections has a column beside its bills, as on Your bills: the list's name
-   and count, then its sections with theirs, each a link, the one in view marked (common.css's .yl-secs, common.js's
-   SecNav). Narrower than 900px, "Jump to a section…" above the bills instead. */
+/* A column beside the bills, as on Your bills (2026-12-08, the owner): the list's name and count, then its groups as Sort by
+   shows them, each a link, the one in view marked (common.css's .yl-secs, common.js's SecNav), where there are two groups
+   or more. Narrower than 900px, "Jump to …" above the bills instead. */
 @media (min-width: 900px) {
   body.secs main { max-width: 1010px; }
   body.secs .ylay { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 30px; align-items: start; }
@@ -218,27 +218,31 @@ function drawRows(rows) {
   drawFoldAll();
   drawSecs();
 }
-// ---- MOCK (2026-12-08, not approved): the sections' column, as on Your bills (common.js's SecNav). Sections with bills
-// only, so each link has its heading. ----
-const secItems = () => (hasSections() ? sectionsOf(LIST, ROWS_NOW).filter((s) => s.title && s.xs.length).map((s) => ({ title: s.title, n: s.xs.length })) : []);
+// ---- The groups' column (2026-12-08, the owner), as on Your bills (common.js's SecNav): the list's name and count, then its
+// groups as Sort by shows them (sections, states, how far along, coming up), each with its count and a link to it, the one
+// in view marked; narrower than 900px, "Jump to …" above the bills. Only where there are two groups or more. ----
+let NAV = [];
+const navWhat = () => ({ sections: "section", state: "state" }[sortWay()] || "group");
 function drawSecs() {
-  const xs = secItems(), n = ROWS_NOW.length;
-  document.body.classList.toggle("secs", xs.length > 0);
-  $("ycol").hidden = !xs.length;
-  $("ycol").innerHTML = xs.length ? `<a class="yl" href="#" data-top="1" aria-current="page"><span class="yl-nm">${esc(LIST.title || "Shared list")}</span><span class="yl-n">${n}</span></a>${SecNav.links(xs)}` : "";
-  $("secSel").hidden = !xs.length;
-  $("secSel").innerHTML = SecNav.options(xs);
+  NAV = SecNav.groups($("bills"));
+  const on = NAV.length > 0, what = navWhat();
+  document.body.classList.toggle("secs", on);
+  $("ycol").hidden = !on;
+  $("ycol").setAttribute("aria-label", `The list's ${what}s`);
+  $("ycol").innerHTML = on ? `<a class="yl" href="#" data-top="1" aria-current="page"><span class="yl-nm">${esc(LIST.title || "Shared list")}</span><span class="yl-n">${ROWS_NOW.length}</span></a>${SecNav.links(NAV)}` : "";
+  $("secSel").hidden = !on;
+  $("secSel").setAttribute("aria-label", `Jump to a ${what}`);
+  $("secSel").innerHTML = SecNav.options(NAV, what);
   secSpy();
 }
-// Goes to a section: shown by sections first (when the reader sorted another way), and opened if folded.
+// Goes to a group, opened if it's folded, its heading at the top of the window (the sort stays as it is).
 function jumpTo(i) {
-  if (sortWay() !== "sections") { setSortWay("sections"); drawRows(ROWS_NOW); }
-  const h = $("bills").querySelectorAll("h2.wr-sec")[i];
-  if (!h) return;
+  const h = NAV[i]?.head;
+  if (!h || !h.isConnected) return;
   const b = h.querySelector("button[data-fold]");
   if (b && b.getAttribute("aria-expanded") === "false") { const set = foldedShown(); set.delete(b.dataset.fold); setFolded(set); foldOne(b, false); drawFoldAll(); }
   SecNav.go(h);
-  countUse("list/jumped to a section");
+  countUse(`list/jumped to a ${navWhat()}`);
   secSpy();
 }
 $("ycol").addEventListener("click", (e) => {
@@ -247,11 +251,11 @@ $("ycol").addEventListener("click", (e) => {
   if (b) jumpTo(+b.dataset.jump);
 });
 $("secSel").addEventListener("change", (e) => { if (e.target.value !== "") { const i = +e.target.value; e.target.value = ""; jumpTo(i); } });
-// The section at the top of the window, marked in the column (when the bills are shown by sections).
+// The group at the top of the window, marked in the column.
 let SPY = 0;
 function secSpy() {
   SPY = 0;
-  SecNav.mark(LIST && sortWay() === "sections" ? [...$("bills").querySelectorAll("h2.wr-sec")] : [], $("ycol").querySelectorAll(".yl-sec"));
+  SecNav.mark(NAV.map((x) => x.head), $("ycol").querySelectorAll(".yl-sec"));
 }
 addEventListener("scroll", () => { if (!SPY) SPY = requestAnimationFrame(secSpy); }, { passive: true });
 // ---- Sort by (2026-12-06, the owner): Sections (the author's headings, the first choice when the list has them) · State

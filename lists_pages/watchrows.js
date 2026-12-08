@@ -295,8 +295,8 @@ const WatchRows = (() => {
       const n = (g) => `<span class="wr-n">· ${g.xs.length} bill${g.xs.length === 1 ? "" : "s"}</span>`;
       html = opt.groups.filter((g) => g.xs.length).map((g) => {
         const shut = !!opt.folded && !!g.name && opt.folded.has(g.name);
-        // (MOCK, 2026-12-08, not approved: the list's name in the heading, shown while it's stuck at the top of the window,
-        // so a reader scrolled deep into a list knows which list it is: opt.listName; rows.css's .wr-secof.)
+        // (The list's name in the heading, shown while it's stuck at the top of the window on a phone, so a reader scrolled deep
+        // into a list knows which list it is: opt.listName; rows.css's .wr-secof. 2026-12-08, the owner.)
         const of = opt.listName ? `<span class="wr-secof" aria-hidden="true"><span>${h(opt.listName)}</span></span>` : "";
         const head = !g.name ? "" : opt.folded ? `<h2 class="wr-sec" data-sec="${h(g.name)}"><button type="button" class="wr-fold" data-fold="${h(g.name)}" aria-expanded="${!shut}"><span class="wr-chev" aria-hidden="true"></span><span class="wr-sect">${of}${h(g.name)} ${n(g)}</span></button></h2>`
           : `<h2 class="wr-sec" data-sec="${h(g.name)}"><span class="wr-sect">${of}${h(g.name)} ${n(g)}</span></h2>`;

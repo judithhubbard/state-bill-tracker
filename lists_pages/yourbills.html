@@ -625,30 +625,50 @@ function secList(id) {
 const secOn = (id) => !!secList(id) && !SECOFF.has(id);
 // The groups for a list tab's rows (OneList.draw()'s groupsOf), or null for the usual ones.
 const secGroups = (id, rows) => (secOn(id) ? sectionGroups(secList(id), rows) : null);
-// The selected list's sections, with how many bills each has once its bills are in: [{title, n}] (titled ones only).
+// (2026-12-08, the owner: the column follows Group by. Under the selected tab's name, its groups as they're shown, by
+// sections, deadline, state or side, each with its count and a link to it: common.js's SecNav, shared with the list page,
+// which reads them from the bills as drawn. Before a list's bills are in, its sections' names alone.)
+const rowsBox = (id) => (id === "starred" ? $("bills") : panelOf(id)?.querySelector(".sbills"));
 function secNames(id) {
-  const l = secList(id), rows = TABS.get(id)?.items;
-  if (!l) return [];
-  if (rows) return sectionsOf(l, rows).filter((x) => x.title).map((x) => ({ title: x.title, n: x.xs.length }));
-  return l.sections.filter((x) => x && x.title).map((x) => ({ title: String(x.title), n: null }));
+  const xs = SecNav.groups(rowsBox(id));
+  if (xs.length || TABS.get(id)?.items || id === "starred") return xs;
+  const l = secOn(id) ? secList(id) : null;
+  return l ? l.sections.filter((x) => x && x.title).map((x) => ({ title: String(x.title), n: null })) : [];
 }
-// (The links, the phone's menu and the marking: common.js's SecNav, shared with the list page.)
-function secLinks(id) { return SecNav.links(secNames(id)); }
+// What the groups are, for "Jump to a …": sections, states or groups.
+const navWhat = (id) => (secOn(id) ? "section" : groupFor(id === "starred" ? ITEMS : TABS.get(id)?.items || []) === "state" ? "state" : "group");
+let NAV = [], NAV_SIG = "";
+function secLinks(id) {
+  NAV = secNames(id); NAV_SIG = SecNav.sig(NAV);
+  return SecNav.links(NAV);
+}
 function drawSecSel() {
-  const xs = secNames(CUR), el = $("secSel");
+  const el = $("secSel");
   if (!el) return;
-  el.hidden = !xs.length;
-  el.innerHTML = SecNav.options(xs);
+  el.hidden = !NAV.length;
+  el.setAttribute("aria-label", `Jump to a ${navWhat(CUR)}`);
+  el.innerHTML = SecNav.options(NAV, navWhat(CUR));
   secSpy();
 }
-// Goes to a section (shown by sections first, when the reader chose another way), its heading at the top of the window.
+// The bills drawn again (a star, Group by, the bills coming in): the column's links, when the groups changed.
+function navAgain() {
+  NAV_RAF = 0;
+  const xs = secNames(CUR);
+  if (SecNav.sig(xs) === NAV_SIG && xs.every((x, i) => x.head === NAV[i]?.head)) return;
+  const old = $("tablist").querySelector(".yl-secs"), html = secLinks(CUR);
+  if (old) { if (html) old.outerHTML = html; else old.remove(); } else if (html) $(`t-${domId(CUR)}`)?.insertAdjacentHTML("afterend", html);
+  drawSecSel();
+}
+let NAV_RAF = 0;
+new MutationObserver((ms) => { if (!NAV_RAF && ms.some((m) => m.target.matches?.("#bills, .sbills"))) NAV_RAF = requestAnimationFrame(navAgain); })
+  .observe($("panels"), { childList: true, subtree: true });
+// Goes to a group, its heading at the top of the window (Group by stays as it is).
 function jumpTo(i) {
-  if (!secOn(CUR)) { secOff(CUR, false); redrawAll(); drawGbar(); }
-  const h = panelOf(CUR)?.querySelectorAll("h2.wr-sec")[i];
-  if (!h) return;
+  const h = NAV[i]?.head;
+  if (!h || !h.isConnected) return;
   openPick(false);
   SecNav.go(h);
-  countUse("your-bills/jumped to a section");
+  countUse(`your-bills/jumped to a ${navWhat(CUR)}`);
   secSpy();
 }
 $("tablist").addEventListener("click", (e) => { const b = e.target.closest("[data-jump]"); if (b) { e.stopPropagation(); jumpTo(+b.dataset.jump); } }, true);
@@ -657,7 +677,7 @@ document.addEventListener("change", (e) => { if (e.target.id === "secSel" && e.t
 let SPY = 0;
 function secSpy() {
   SPY = 0;
-  SecNav.mark([...(panelOf(CUR)?.querySelectorAll("h2.wr-sec") || [])], document.querySelectorAll("#tablist .yl-sec"));
+  SecNav.mark(NAV.map((x) => x.head).filter(Boolean), document.querySelectorAll("#tablist .yl-sec"));
 }
 addEventListener("scroll", () => { if (!SPY) SPY = requestAnimationFrame(secSpy); }, { passive: true });
 // Every tab drawn again (the switch, or a star changed).
