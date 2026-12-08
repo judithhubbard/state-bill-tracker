@@ -907,3 +907,25 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   agree; the build passes each house's passage days to lists_pages/billlabels.js for it (label_inputs()). History's
   "Every action" is unchanged (it lists the passages in order). test/wording_check.js FAILs on such a row whose words
   still say "committee" or "the floor" naming neither.
+- **Traps from the 2026-12-08 checked publish, second set (each caught by an existing check).** (a) Iowa: a renumbering
+  chain (a study bill or member's bill a committee reported under a new number, one record under the newest) showed the
+  committee vote taken on the old number as the new one's: HF 189 of 2025's "Approved by the House Education Committee
+  · 15–8" was HF 1's (renumbered as HF 189 the next day); 109 votes of 2023-24 (study bills, HF 2101's SSB 1097) and
+  940 of 2025-26. states/ia/convert.py's record() keeps the number each vote's line is under and names it (vote[9],
+  twins.py's `of_bill()`): "HF 1: Approved by ...". Massachusetts's committee votes filed under an earlier draft (H4010,
+  whose new draft is H4227) likewise. (b) Massachusetts: the history's "Signed by the Governor, Chapter N" line is the
+  clerk's entry, sometimes a day or more off the session laws' "Approved by the Governor, <day>": H2258 of 2025-26
+  (chapter 47) says March 16 at 15:17 where chapters 44-46 say March 25 at 15:17; H1024 (chapter 62) the 19th for the
+  18th; S23 (chapter 63) a day before its enactment; 17 of 2023-24, 14 of 2025-26. The law's date already came from the
+  session laws; the signing line in History now does too (states/ma/convert.py). (c) New Jersey's history file words
+  some substitutions wrong: both sides "SUB BY" (A4046 of 2024 "SUB BY S3303", then passed the Senate and became chapter
+  40; A4860 / S2160), the other bill's number mistyped (S466 of 2018 "SUB FOR S2430" for A2430, A4882 "SUB FOR A3474"
+  for S3474, S3581 of 2022 "SUB BY A5156" for A5165: the bill named, an unrelated one, was joined into the record), or
+  the bill that took the other's place silent (A6123 of 2018, S4347 "SUB BY A6123"). History read "Replaced by the other
+  house's version, A4046" on A4046's own record. states/nj/convert.py reads a "SUB BY" followed by that bill's own
+  passage in that house as "SUB FOR", takes a number whose substitution doesn't name the bill back as the one bill whose
+  substitution that day does, and adds the silent side's "SUBSTITUTED FOR" (test/wording_check.js's "replaced by their
+  own bill"). (d) New Jersey's document list mistypes a reprint's year: S2438 of 2024's "SJU 5/16/20 1R" (its statement
+  "SJU 5/16/24") dated the first reprint 2020, before the bill's introduction ("versions' days go backwards"):
+  states/nj/version_diffs.py's `year_fixed()` reads a Comment's day before the introduction in the first year from it
+  that fits.

@@ -127,3 +127,13 @@ Each committee meeting's agenda entry carries the aide's address from COMMITTEE.
   by the ...".
 - **The other bill's votes (2026-12-06).** On a record of identical bills, the votes of the bill that isn't the lead name it
   in History (vote[9], states/twins.py's `of_bill()`): "S 2471: Approved by ...".
+- **Substitutions the file words wrong (2026-12-08).** BILLHIST's "SUB BY" (the bill replaced) and "SUB FOR" (the one that
+  took its place) each name the other in the Comment, but: both sides can say "SUB BY" (A4046 of 2024, which then passed
+  the Senate and became chapter 40, and S3303; A4860 / S2160), a number can be mistyped (S466 of 2018 "SUB FOR S2430" for
+  A2430; A4882 "SUB FOR A3474" for S3474; S3581 of 2022 "SUB BY A5156" for A5165: the unrelated bill named was joined
+  into the record), and the side that took the place can be silent (A6123 of 2018). load_session() reads a "SUB BY"
+  followed by the bill's own passage in that house as "SUB FOR"; a number whose substitution doesn't name the bill back
+  becomes the one bill whose substitution that day does; and the silent side gets "SUBSTITUTED FOR" before that day's
+  passage, so History never says a record was "Replaced by" its own bill. The document list's Comments can mistype a
+  year too (S2438 of 2024's "SJU 5/16/20 1R"): version_diffs.py's `year_fixed()` reads a day before the introduction in
+  the first year from it that fits.
