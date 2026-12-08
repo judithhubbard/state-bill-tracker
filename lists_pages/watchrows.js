@@ -110,8 +110,9 @@ const WatchRows = (() => {
   function setGroupBy(v) { try { localStorage.setItem(GROUP_KEY, v); } catch (e) {} }
   // "Group by: Deadline · State · Your side", and Edit (which shows Remove on each row) on the right. states: whether
   // State is offered (not on one state's page, nor a list of one state's bills); edit: whether the list can be edited.
-  function groupBar(cur, { states = true, edit = false, editing = false } = {}) {
-    const opts = [["deadline", "Deadline"], ...(states ? [["state", "State"]] : []), ["side", "Your side"]];
+  // (sections: the list in view has its author's sections, Your bills' "Sections", first; 2026-12-08.)
+  function groupBar(cur, { states = true, edit = false, editing = false, sections = false } = {}) {
+    const opts = [...(sections ? [["sections", "Sections"]] : []), ["deadline", "Deadline"], ...(states ? [["state", "State"]] : []), ["side", "Your side"]];
     const now = !states && cur === "state" ? "deadline" : cur;
     return `<div class="wr-bar-top"><span class="wr-gby" role="group" aria-label="Group by">Group by: ${opts.map(([k, w]) => `<button type="button" class="linkish" data-groupby="${k}" aria-pressed="${now === k}">${w}</button>`).join('<span class="wr-dot" aria-hidden="true">·</span>')}</span>`
       + (edit ? `<button type="button" class="wr-edit" data-wedit aria-pressed="${editing}">${editing ? "Done" : "Edit"}</button>` : "") + "</div>";
@@ -290,8 +291,8 @@ const WatchRows = (() => {
       const n = (g) => `<span class="wr-n">· ${g.xs.length} bill${g.xs.length === 1 ? "" : "s"}</span>`;
       html = opt.groups.filter((g) => g.xs.length).map((g) => {
         const shut = !!opt.folded && !!g.name && opt.folded.has(g.name);
-        const head = !g.name ? "" : opt.folded ? `<h2 class="wr-sec"><button type="button" class="wr-fold" data-fold="${h(g.name)}" aria-expanded="${!shut}"><span class="wr-chev" aria-hidden="true"></span><span>${h(g.name)} ${n(g)}</span></button></h2>`
-          : `<h2 class="wr-sec">${h(g.name)} ${n(g)}</h2>`;
+        const head = !g.name ? "" : opt.folded ? `<h2 class="wr-sec" data-sec="${h(g.name)}"><button type="button" class="wr-fold" data-fold="${h(g.name)}" aria-expanded="${!shut}"><span class="wr-chev" aria-hidden="true"></span><span>${h(g.name)} ${n(g)}</span></button></h2>`
+          : `<h2 class="wr-sec" data-sec="${h(g.name)}">${h(g.name)} ${n(g)}</h2>`;
         return `<section class="wr-grp wr-cus">${head}<div class="wr-body"${shut ? " hidden" : ""}>`
           + (g.subs ? g.subs.map((s) => `<h3 class="wr-sub">${h(s.name)}</h3>${body(s)}`).join("") : body(g)) + "</div></section>";
       }).join("");

@@ -89,6 +89,29 @@ function sectionsOf(l, xs) {
   }
   return out;
 }
+// ---- The order inside a shared list's groups (list.html's, since 2026-12-08 here too: Your bills draws a list's
+// sections the same way). Bills still moving first, the furthest along at the top; then the laws, newest first; then those
+// that didn't pass (died, then vetoed), newest first. ----
+const VETOED = (x) => x.stage >= 6 || /^Vetoed/i.test(x.label || "");
+const ENDED = (x) => !x.found || x.gone || x.lapsed || VETOED(x) || ((x.group === "done" || x.group === "idle" || x.out) && x.stage !== 5);
+function stepOf(x) {
+  if (x.found && x.stage === 5) return "law";
+  if (ENDED(x)) return VETOED(x) ? "vetoed" : "died";
+  return x.stage === 4 ? "desk" : x.stage === 3 ? "both" : x.stage === 2 ? "one" : "comm";
+}
+const STEPS = ["desk", "both", "one", "comm", "law", "died", "vetoed"];
+const newest = (a, b) => String(b.last || "").localeCompare(String(a.last || ""));
+const progress = (a, b) => STEPS.indexOf(stepOf(a)) - STEPS.indexOf(stepOf(b)) || newest(a, b);
+// Small labels inside a group whose bills are of two kinds or more, in the order's three kinds (2026-12-06, the owner):
+// "Still moving · 3", "Became law · 2", "Didn't pass · 1" (died, ran out of time, vetoed or voted down: one honest name).
+const KINDS = [["Still moving", ["desk", "both", "one", "comm"]], ["Became law", ["law"]], ["Didn't pass", ["died", "vetoed"]]];
+function parted(g) {
+  const parts = KINDS.map(([label, steps]) => ({ label, xs: g.xs.filter((x) => steps.includes(stepOf(x))) })).filter((p) => p.xs.length);
+  return parts.length > 1 ? { ...g, parts } : g;
+}
+// A list's sections as Sort by's groups draw them ([{name, xs, parts?}]): the author's order where they arranged the
+// bills by hand (order: "author"), else the order above, with the small grey labels.
+const sectionGroups = (l, rows) => sectionsOf(l, rows).map((s) => (l.order === "author" ? { name: s.title, xs: s.xs } : parted({ name: s.title, xs: [...s.xs].sort(progress) })));
 const noteOf = (l, b) => (l.notes || {})[l.state === "all" ? b.key : b.num] || "";
 
 // ---- Where each bill is (status.js) ----

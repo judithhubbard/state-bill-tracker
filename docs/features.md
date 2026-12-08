@@ -1315,6 +1315,15 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   where a leader decides (NC H 565, IL HB 35) the panel gives that reason instead. 43 of the AI list's 70 bills are
   decided. Odds on the closed rows too is a mock only (the owner to choose); it would need the step's sentence in the
   build's status rows.
+- **A list's sections on Your bills (2026-12-08, the owner; mock on a branch, the sticky headings approved):** a list
+  (one's own or followed) whose author divided it into sections is drawn by them on Your bills too: "Sections" first in
+  Group by (watchrows.js's `groupBar(…, {sections})`), the same groups and order as /list/'s Sections (common.js's
+  `sectionGroups()`, with `stepOf()`, `progress()` and `parted()` moved there from list.html; onelist.js's
+  `opt.groupsOf(rows)`); another choice is kept per list (`abt:yb:secoff`, the lists read by another way). Under the
+  selected list's name in the column, its sections with their counts, smaller and indented, each going to its section
+  (`jumpTo()`: the section's top at the top of the window, its sticky heading not covering its first bill); the one at the
+  top of the window is marked as you scroll (`secSpy()`). Narrower than 900px, where the column is a menu: a "Jump to a
+  section…" select above the list (`#secSel`). On /list/ a "Sections:" row of links under the intro was mocked, not built.
 - **Shared lists' own addresses and previews (2026-12-05, the owner):** a list's link is /list/<slug> (common.js's
   `listPath()`/`listLink()`, tracker.html's `listUrl()`, the lists Worker's feed and admin links), not /list/#<slug>,
   which previews can't read. The same Function (`_routes.json` includes /list/*; bill_worker.js's `listPage()`) reads the

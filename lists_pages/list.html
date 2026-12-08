@@ -224,18 +224,8 @@ $("sortbar").addEventListener("click", (e) => {
 // ---- The order inside every group (2026-12-06, the owner): bills still moving first, the furthest along at the top (on
 // the governor's or President's desk, passed both houses, passed one house, in committee); then the laws, newest first;
 // then those that didn't pass (died, then vetoed), newest first. A list its author arranged by hand in the editor
-// (order: "author") keeps the author's order inside its sections.
-const VETOED = (x) => x.stage >= 6 || /^Vetoed/i.test(x.label || "");
-const ENDED = (x) => !x.found || x.gone || x.lapsed || VETOED(x) || ((x.group === "done" || x.group === "idle" || x.out) && x.stage !== 5);
-function stepOf(x) {
-  if (x.found && x.stage === 5) return "law";
-  if (ENDED(x)) return VETOED(x) ? "vetoed" : "died";
-  return x.stage === 4 ? "desk" : x.stage === 3 ? "both" : x.stage === 2 ? "one" : "comm";
-}
-const STEPS = ["desk", "both", "one", "comm", "law", "died", "vetoed"];
-const newest = (a, b) => String(b.last || "").localeCompare(String(a.last || ""));
-const progress = (a, b) => STEPS.indexOf(stepOf(a)) - STEPS.indexOf(stepOf(b)) || newest(a, b);
-const byProgress = (xs) => (LIST.order === "author" ? xs : [...xs].sort(progress));
+// (order: "author") keeps the author's order inside its sections. (stepOf(), progress() and parted(): common.js, shared with
+// Your bills' sections since 2026-12-08.)
 const deskName = (xs) => `Sent to ${[...new Set(xs.map((x) => (x.st === "us" ? "the President" : x.st === "dc" ? "the Mayor" : "the governor")))].sort().reverse().join(" or ")}`;
 // How far along's groups: the moving steps, Became law, Didn't pass (died and vetoed together, died first).
 const STEP_GROUPS = [["desk", ["desk"], deskName], ["both", ["both"], () => "Passed both houses"], ["one", ["one"], () => "Passed one house"],
@@ -246,17 +236,10 @@ function byStates(xs) {
   for (const x of xs) (by.get(x.st) || by.set(x.st, []).get(x.st)).push(x);
   return [...by.keys()].sort((a, b) => (a === "us" ? -1 : b === "us" ? 1 : stName(a).localeCompare(stName(b)))).map((st) => parted({ name: stName(st), xs: by.get(st).sort(progress) }));
 }
-// Small labels inside a group whose bills are of two kinds or more, in the order's three kinds (2026-12-06, the owner):
-// "Still moving · 3", "Became law · 2", "Didn't pass · 1" (died, ran out of time, vetoed or voted down: one honest name).
-const KINDS = [["Still moving", ["desk", "both", "one", "comm"]], ["Became law", ["law"]], ["Didn't pass", ["died", "vetoed"]]];
-function parted(g) {
-  const parts = KINDS.map(([label, steps]) => ({ label, xs: g.xs.filter((x) => steps.includes(stepOf(x))) })).filter((p) => p.xs.length);
-  return parts.length > 1 ? { ...g, parts } : g;
-}
 // The list's bills in the chosen way's groups: [{name, xs, parts?}]. State groups by state alone, even on a list with
 // sections. (Not on a list in its author's order.)
 function groupsOf(rows, way) {
-  if (way === "sections") return sectionsOf(LIST, rows).map((s) => (LIST.order === "author" ? { name: s.title, xs: s.xs } : parted({ name: s.title, xs: byProgress(s.xs) })));
+  if (way === "sections") return sectionGroups(LIST, rows);
   // (State groups by state alone, sections or not: under a list's sections it looked the same as Sections. 2026-12-06, the owner.)
   if (way === "state") return byStates(rows);
   return STEP_GROUPS.map(([k, steps, name]) => {

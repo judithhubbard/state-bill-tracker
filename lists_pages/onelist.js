@@ -168,7 +168,9 @@ const OneList = (() => {
       return `<button type="button" class="wr-mv" data-again="${esc(`${x.st}|${x.session}|${x.num}|${x.later[0]}|${baseNum(x.later[1])}`)}" aria-label="${esc(`Watch ${name} instead`)}">Watch the new one</button>`;
     };
     const rows = list.map((x) => (x.later && x.later[0] > x.session ? { ...x, laterStar: again(x) } : x));
-    WatchRows.draw(box, rows, { ...opt, stName, newText: (x) => `${x.action || ""}${x.news ? ` · ${fmtDay(x.news)}` : ""}`, wroteOf: opt.mine ? wrote : undefined,
+    // (opt.groupsOf(rows): the page's own groups for these rows, Your bills' list sections; none: the usual groups.)
+    const groups = opt.groupsOf?.(rows);
+    WatchRows.draw(box, rows, { ...opt, ...(groups ? { groups } : {}), stName, newText: (x) => `${x.action || ""}${x.news ? ` · ${fmtDay(x.news)}` : ""}`, wroteOf: opt.mine ? wrote : undefined,
       // The star, then the list button (named.js, where the page has it: Your bills, shared lists).
       // (No star where every bill is the person's own, opt.noStar: Starred and their own lists, 2026-12-05, the owner.)
       buttons: (x) => (opt.noStar ? "" : star(x.st, x.session, x.full || x.num, nameOf(x)))
