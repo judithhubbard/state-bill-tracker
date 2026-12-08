@@ -1022,7 +1022,16 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   rows fold under "More people to ask (N) ›" (taList(); open while one's draft is), so the chair, the sponsor and your
   own legislators show first; testimony and funding rows are as before. Since 2026-12-08 (the owner: it sat between
   rows) the button comes after every row it doesn't fold ("Find yours ›", your legislators, a second house's chair, a
-  leader), at the end of its "To pass it" group, with the folded rows right under it when open. (The line "Approved by the
+  leader), at the end of its "To pass it" group, with the folded rows right under it when open.
+  **Mock of three rows (2026-12-08, the owner: NJ A4799's ten rows were "wildly overwhelming"; approved to mock, not to
+  ship):** taGroupsOf() marks at most three rows `lead` 1-3: who decides the next step now (the chair of the committee
+  holding it in the house where it is; the money step's chair or leaders while it's under way; the leader at a floor vote;
+  the executive on the desk), that house's sponsor who can press them (on the desk: the sponsor, "press the governor"),
+  and your own legislators as one row ("Find yours ›" when unknown). Your legislator who chairs or sponsors it is asked in
+  that row, "(your Assembly member)", not again. taList() folds every other row under "More people to ask (N) ›"; the
+  "To fund it"/"To pass it" headings show only when a funding row is among the three. Plan rows naming a chair or member
+  of a committee the bill isn't in now (another version's, A4799's "The chair, Asm. Joe Danielsen" of Public Safety) are
+  dropped; one of a committee it is in is named with it. (The line "Approved by the
   Assembly Military and Veterans' Affairs Committee Oct 22; now in Appropriations" first under "Next", `movedOf()`, was
   dropped on 2026-12-06 by the owner; New Jersey's money line now says "This bill would cost money, so it also goes to
   the ...".) A bill that died when its session ended gets no committee rows (nobody can put it on an agenda).
