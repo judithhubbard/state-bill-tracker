@@ -626,6 +626,100 @@ const BillFacts = (() => {
     const s = String(n || "").replace(/^([A-Z]+)(\d)/, "$1 $2");
     return st === "me" ? s.replace(/^[HS]LD /, "LD ") : st === "vt" ? s.replace(/^SPR /, "PR ") : s;
   };
-  return { make, words, nextStep, newsDay, isNew, ROUTINE, AUTHORS, WEIGHT, weightOf, hash, runProfile, commPlain, commThe, pips, pipTip, oneHouse, numText };
+  // ---- The step's odds as a sentence, in one copy (2026-12-08, the owner: the open bill's "Next:" block and the closed
+  // rows of /list/ and Your bills say the same). From the session's statistics (build_data.py's insights(): I = {steps,
+  // odds, waiting}) and where the bill is now (now: {step: "comm" | "floor" | "gov", h, v}: tracker.html's roadOf();
+  // the build's plain stand-in, stepNow()). o: {narrow (about one place, person or group), amend (an amendment that
+  // doesn't go to the governor), voters (sent to the voters), om (the committee's omnibus line, tracker.html's
+  // omniComm()), st (omniStuck()'s)}. "" when too few bills went through the step to say. ----
+  const pct = (n, d) => (d ? Math.round((n / d) * 100) : 0);
+  function oddsLine(S, I, b, now, o = {}) {
+    if (!now || now.step === "agree" || !I) return "";
+    const HOUSE = S.houses || {}, UNI = Object.keys(HOUSE).length === 1, LOW = Object.keys(HOUSE).find((h) => h !== "S");
+    if (now.step === "gov") {
+      // A bill about one place, person or group is compared with its own kind ("all|n"), others with "all|g".
+      if (o.amend || o.voters) return "";
+      const kind = o.narrow ? "n" : "g", like = kind === "n" ? "bills about one place, person or group" : "bills";
+      // New York's governor calls bills in through December: compared with past bills still waiting on this date.
+      const w = I.waiting, x = S.requestsBills && b.stage === 3 && w?.date && w.kinds?.[kind];
+      if (x && x[0] >= 30) {
+        const [mm, dd] = w.date.split("-").map(Number);
+        const day = new Date(2000, mm - 1, dd).toLocaleDateString("en-US", { month: "long", day: "numeric" });
+        return `In past years, ${pct(x[1], x[0])}% of ${like} still waiting for ${S.executive?.the || "the governor"} on ${day} became law.`;
+      }
+      const both = I.odds?.[`all|${kind}`]?.both;
+      if (!both || both[0] < 40) return "";
+      if (kind === "n" && both[1] / both[0] >= 0.95) return `Nearly every bill like this one (about one place, person or group) becomes law once ${UNI ? `the ${HOUSE[LOW]} passes` : "both houses pass"} it.`;
+      return `${pct(both[1], both[0])}% of ${like} that pass ${UNI ? `the ${HOUSE[LOW]}` : "both houses"} become law.`;
+    }
+    const St = I.steps;
+    if (!St) return "";
+    const h = now.h, other = UNI ? "" : h === "S" ? LOW : "S";
+    if (now.step === "floor") {
+      const f = St.floor?.[h];
+      return f && f[0] >= 40 ? `${pct(f[1], f[0])}% of bills that reach the ${UNI ? "floor" : `${HOUSE[h]} floor`} pass it.` : "";
+    }
+    const { om, st } = o;
+    if (om?.line && !st) return om.line;
+    const after = !!other && !!(other === "S" ? b.dates?.passS : b.dates?.passA);
+    const c = St.comm?.[`${h} · ${now.v?.committee || ""}`], all = St.house?.[h];
+    const pick = (x, min) => (x && x[after ? 2 : 0] >= min ? [x[after ? 3 : 1], x[after ? 2 : 0]] : null);
+    const passedOther = after ? ` that passed the ${HOUSE[other]}` : "";
+    const one = pick(c, 20);
+    if (!one && om?.line) return om.line;
+    if (one) return `${pct(one[0], one[1])}% of bills${passedOther} get out of this committee.${st ? ` ${st.rest}${om?.when ? ` ${om.when}` : ""}` : ""}`;
+    const house = pick(all, 40);
+    return house ? `${pct(house[0], house[1])}% of bills${passedOther} get out of ${UNI ? "" : `${HOUSE[h]} `}committees.` : "";
+  }
+  // Where a bill is now, for the closed rows' odds (the build, lists_pages/billlabels.js): tracker.html's roadOf() in its
+  // plain cases only, null where the page's road takes more than the row knows (a bill in committee in both houses, a
+  // stalled pair, passed in different versions, reported out of the other house's committee or held at its desk: the
+  // row then says nothing, and the opened bill says it). test/row_odds.js compares the two on the built pages. BF: make()'s.
+  function stepNow(S, BF, b, upcoming) {
+    const HOUSE = S.houses || {}, UNI = Object.keys(HOUSE).length === 1, LOW = Object.keys(HOUSE).find((h) => h !== "S");
+    const houses = UNI ? [LOW] : [LOW, "S"], origin = b.vers?.[0]?.p?.[0];
+    if (!origin || b.stalledPair) return null;
+    const vIn = (h) => (S.oneNumber ? b.vers[0] : b.vers.find((v) => v.p[0] === h));
+    const inComm = (v) => !!(v && v.committee && /committee/i.test(v.statusDesc || ""));
+    const D = b.dates || {};
+    const passed = (h) => { const ds = ((h === "S" && !UNI ? D.passSAll : D.passAAll) || []).filter((d) => !D.died || d > D.died); return ds[ds.length - 1] || ""; };
+    if (b.stage === 0) {
+      if (new Set(b.vers.filter(inComm).map((v) => v.p[0])).size > 1) return null;
+      let held = null;
+      try { held = BF.heldOf(b); } catch (e) { return null; }
+      if (held) return null;
+      const l = houses.find((h) => !passed(h) && inComm(S.oneNumber ? (h === origin ? vIn(h) : null) : vIn(h)));
+      if (l) return BF.heldVer(vIn(l)) ? null : { h: l, step: "comm", v: vIn(l) };
+      if (upcoming) return null;
+      const h = houses.includes(origin) ? origin : houses[0];
+      return { h, step: "comm", v: vIn(h) };
+    }
+    if (b.stage === 1) {
+      let hs = b.vers.filter((v) => /floor/i.test(v.statusDesc || "")).map((v) => v.p[0]);
+      if (!hs.length) hs = b.vers.filter((v) => !inComm(v)).map((v) => v.p[0]).slice(0, 1);
+      if (!hs.length) hs = [origin];
+      return houses.includes(hs[0]) ? { h: hs[0], step: "floor" } : null;
+    }
+    if (b.stage === 2) {
+      if (b.differ || houses.length < 2 || (S.engrossedBoth && houses.every(passed))) return null;
+      const l = houses.find((h) => !passed(h)) || houses[1], v = S.oneNumber ? b.vers[0] : vIn(l);
+      // (In the page's order: reported out of that house's committee ("" or "d") or put on its calendar ("c"): the floor;
+      // reported against it ("x"): that committee; in a committee there; only referred ("r"); held at the desk ("n").)
+      const kind = Array.isArray(b.secondReport) ? b.secondReport[2] || "" : null, away = l !== origin;
+      const floorish = /floor|calendar|third reading/i.test(v?.statusDesc || "");
+      // (That house's own version approved and held in Rules: the page puts it on the floor, its twins' rule; the row
+      // leaves it to the page.)
+      const ov = S.oneNumber ? b.vers.find((x, i) => i > 0 && x.p[0] === l) : vIn(l);
+      try { if (ov && BF.heldVer(ov)) return null; } catch (e) { return null; }
+      if (away && (kind === "" || kind === "d" || kind === "c")) return { h: l, step: "floor" };
+      if (away && kind === "x") return { h: l, step: "comm", v };
+      if (v && (inComm(v) || (v.committee && !floorish))) return { h: l, step: "comm", v };
+      if (away && kind === "r" && !floorish) return { h: l, step: "comm", v };
+      if (away && kind === "n") return null;
+      return { h: l, step: "floor" };
+    }
+    return b.stage === 3 || b.stage === 4 ? { step: "gov" } : null;
+  }
+  return { make, words, nextStep, newsDay, isNew, ROUTINE, AUTHORS, WEIGHT, weightOf, hash, runProfile, commPlain, commThe, pips, pipTip, oneHouse, numText, oddsLine, stepNow };
 })();
 if (typeof module !== "undefined") module.exports = BillFacts;

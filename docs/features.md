@@ -1313,6 +1313,48 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   owner: keeping the sections with states inside looked the same as Sections). How far along: Sent to the governor (or President), Passed both
   houses, Passed one house, Not yet through either house (in committee or waiting for a floor vote), Became law, Didn't pass. Under Sections (not in the author's own order) and inside each state, a group with bills of two kinds or more has small grey labels, "Still moving · 3", "Became law · 2", "Didn't pass · 1" (died, out of time, vetoed or voted down: one honest name; `parted()`). Under Sections, State and How far along each heading is a button (a chevron, aria-expanded) that folds its group to its name and count, kept per list and sort in `abt:listfold` ({slug: [section names], "slug|state": [...], "slug|stage": [...]}, the last 200; [] once all are open); a sort this browser hasn't folded yet opens with every group closed when it has 3 or more, like a table of contents, and fewer stay open (2026-12-06, the owner; Coming up is one list by date); "Collapse all" / "Expand all" at the right of Sort by where two groups or more fold. Drawn by watchrows.js's `opt.groups` (parts: `.wr-lab`). (4) Every row on /list/ names its state in full above the number ("New Jersey",
   "Congress"; `opt.fullState`), not the grey "NJ" badge; Your bills and Watchlist tabs are unchanged.
+- **Shared lists: headings and the open bill kept in sight, each state's "How" (2026-12-08, the owner; a mock on a
+  branch first):** (1) Under Sort by's groups (Sections, State, How far along) each group's heading (`h2.wr-sec`) is
+  `position: sticky` at the top of the window while its bills scroll by, until the next one takes its place, with a rule
+  under it while stuck (watchrows.js's `pinNow()`: `wr-stuck`). (2) **The pinned bar on lists.** The state page's bar
+  (tracker.html's `pinBill()`, `.pinhead`) is drawn only on the Bills list and a bill's own page: a list's card is drawn
+  by the state's page inside a frame sized to the whole card (embed.js's Opener), so nothing in it ever scrolls and a
+  sticky bar there can't stick, and a card (`inCard`) never draws one anyway. So the row draws its own: watchrows.js puts
+  `.wr-pin` (number with the state's name, title, status, "Close ▴") first in each row's `.wr-emb`, sticky under its
+  section's heading, taking no room, shown (`wr-pin-on`) once the row has scrolled under the heading and until the end of
+  the card; clicking it closes the bill (the row's own button) and goes back to the row. The same rows, so the same bar
+  on Your bills and each state's Watchlist tab (tracker.html's `toggleRow()` keeps it when it redraws the card; embed.js's
+  `open()` adds its slot after it). Heading z-index 6, bar 5: above the frames laid over rows in browsers without
+  `moveBefore` (`#frames`). (3) **Each state's "How a bill becomes law".** On a list of several states the state's name
+  above each number is a quiet grey link to that state's How tab (`/<st>/#how`, Congress `/us/#how`) in a new tab, with
+  "↗" (watchrows.js's `howLink()`); a link can't be inside the row's button, so the name in the button keeps its place
+  unseen (`.wr-ghost`, its words for screen readers in `.wr-vh`) and the link is laid over it. A list of one state says it
+  once at the top, after the state's name: "How a bill becomes law there ↗". (4) **Odds:** a list's open bill shows the
+  same "Next:" block and odds line as its state's panel (checked on the live site 2026-12-08: HR 9734 "6% of bills get out
+  of this committee.", MI SB 760, MA H 4832, OH HB 469); laws, vetoed and dead bills have none, as on the state's page, and
+  where a leader decides (NC H 565, IL HB 35) the panel gives that reason instead. 43 of the AI list's 70 bills are
+  decided. (5) **Odds on the closed rows (the owner chose it, 2026-12-08):** a shared list's rows, on /list/ and on Your
+  bills' list tabs (not Starred, which stays the state's Watchlist tab's rows), say the step's odds in grey under the title
+  and note, in the opened bill's own words ("6% of bills get out of this committee."), hidden once it's open. The
+  sentence is in one copy, billfacts.js's `oddsLine()`, which tracker.html's `stepOdds()` now calls (its omnibus lines,
+  `omniComm()`/`omniStuck()`, stay the page's); the build writes it into the status row's last column (bill_labels()'s
+  fifth, run by lists_pages/billlabels.js with the current session's `insights` steps, odds and waiting: core["oddsIn"]),
+  for a live bill that can still move (the "p" flag), where `BillFacts.stepNow()`, the plain cases of the page's
+  `roadOf()`, can tell the step; it says nothing where it can't (in committee in both houses, a stalled pair, passed in
+  different versions, reported out of or held at the other house, approved and held in Rules) or where the committee's
+  bills go into omnibus bills (insights.omnibus), and the opened bill says it. A bill whose panel gives a reason instead
+  (a leader decides) still shows the step's odds on its row. test/row_odds.js compares every current bill's row with the
+  page's own sentence on a local build.
+- **A list's sections on Your bills (2026-12-08, the owner chose it; the sticky headings approved):** a list
+  (one's own or followed) whose author divided it into sections is drawn by them on Your bills too: "Sections" first in
+  Group by (watchrows.js's `groupBar(…, {sections})`), the same groups and order as /list/'s Sections (common.js's
+  `sectionGroups()`, with `stepOf()`, `progress()` and `parted()` moved there from list.html; onelist.js's
+  `opt.groupsOf(rows)`); another choice is kept per list (`abt:yb:secoff`, the lists read by another way). Under the
+  selected list's name in the column, its sections with their counts, smaller and indented, each going to its section
+  (`jumpTo()`: the section's top at the top of the window, its sticky heading not covering its first bill); the one at the
+  top of the window is marked as you scroll (`secSpy()`). Narrower than 900px, where the column is a menu: a "Jump to a
+  section…" select above the list (`#secSel`, not sticky: the owner turned down a sticky one). A "Sections:" row of links on
+  /list/ was mocked and turned down (2026-12-08).
 - **Shared lists' own addresses and previews (2026-12-05, the owner):** a list's link is /list/<slug> (common.js's
   `listPath()`/`listLink()`, tracker.html's `listUrl()`, the lists Worker's feed and admin links), not /list/#<slug>,
   which previews can't read. The same Function (`_routes.json` includes /list/*; bill_worker.js's `listPage()`) reads the

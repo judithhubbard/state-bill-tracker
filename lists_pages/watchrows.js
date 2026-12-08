@@ -110,8 +110,9 @@ const WatchRows = (() => {
   function setGroupBy(v) { try { localStorage.setItem(GROUP_KEY, v); } catch (e) {} }
   // "Group by: Deadline · State · Your side", and Edit (which shows Remove on each row) on the right. states: whether
   // State is offered (not on one state's page, nor a list of one state's bills); edit: whether the list can be edited.
-  function groupBar(cur, { states = true, edit = false, editing = false } = {}) {
-    const opts = [["deadline", "Deadline"], ...(states ? [["state", "State"]] : []), ["side", "Your side"]];
+  // (sections: the list in view has its author's sections, Your bills' "Sections", first; 2026-12-08.)
+  function groupBar(cur, { states = true, edit = false, editing = false, sections = false } = {}) {
+    const opts = [...(sections ? [["sections", "Sections"]] : []), ["deadline", "Deadline"], ...(states ? [["state", "State"]] : []), ["side", "Your side"]];
     const now = !states && cur === "state" ? "deadline" : cur;
     return `<div class="wr-bar-top"><span class="wr-gby" role="group" aria-label="Group by">Group by: ${opts.map(([k, w]) => `<button type="button" class="linkish" data-groupby="${k}" aria-pressed="${now === k}">${w}</button>`).join('<span class="wr-dot" aria-hidden="true">·</span>')}</span>`
       + (edit ? `<button type="button" class="wr-edit" data-wedit aria-pressed="${editing}">${editing ? "Done" : "Edit"}</button>` : "") + "</div>";
@@ -128,15 +129,27 @@ const WatchRows = (() => {
   // star and the list button), card(x) (an open bill's card, drawn by the page itself; else the box is filled by someone
   // else: embed.js's Opener), onRow(id, x), why(x) (why the bill is in the list, a quiet line under the row: Your bills'
   // followed issues, the passage that put it on the issue where its title doesn't say; HTML, escaped by the caller)}.
+  // A state's "How a bill becomes law" (its page's How tab, /<st>/#how; Congress's /us/#how), in a new tab: the state's name
+  // on a shared list's rows, and once at the top of a one-state list (list.html). 2026-12-08, the owner.
+  function howLink(st, name) {
+    const what = `How a bill becomes law ${st === "us" ? "in Congress" : `in ${name}`}`;
+    return `<a class="wr-stn wr-stlink" href="/${h(st)}/#how" target="_blank" rel="noopener" title="${h(what)} (opens in a new tab)">${h(name)}<span aria-hidden="true">\u00a0↗</span><span class="wr-vh">: ${h(what.replace(/^How/, "how"))} (opens in a new tab)</span></a>`;
+  }
   function rowHtml(x, opt) {
     const id = idOf(opt, x), name = opt.stName || ((s) => s.toUpperCase());
     // (opt.fullState, a shared list: the state's full name on its own line above the number, "New Jersey", "Congress";
     // 2026-12-06, the owner found the grey "NJ" badge easy to miss.)
-    const st = opt.byState || opt.oneState ? "" : opt.fullState ? `<span class="wr-stn">${h(name(x.st))}</span>`
+    // (2026-12-08, the owner: the name is a quiet link to that state's "How a bill becomes law", in a new tab. A link can't
+    // sit inside the row's button: the name in the button keeps its place, unseen (wr-ghost, its words for screen readers in
+    // wr-vh), and the link is laid over it from outside the button, stLink.)
+    const stLink = opt.fullState && !opt.byState && !opt.oneState ? howLink(x.st, name(x.st)) : "";
+    const st = opt.byState || opt.oneState ? "" : opt.fullState ? `<span class="wr-stn wr-ghost" aria-hidden="true">${h(name(x.st))}\u00a0↗</span><span class="wr-vh">${h(name(x.st))} </span>`
       : `<span class="wr-st" title="${h(name(x.st))}">${x.st === "us" ? "US" : x.st.toUpperCase()}</span>`;
+    // (Where the row isn't a button, the link itself.)
+    const stPlain = stLink ? stLink.replace('class="wr-stn wr-stlink"', 'class="wr-stn wr-stlink wr-inl"') : st;
     const yr = x.old || x.upcoming ? ` <small>${h(x.sessionLabel || x.session)}</small>` : "";
     if (x.gone) {
-      return `<li class="wr-row wr-gone" data-key="${h(x.key)}"><div class="wr-grow"><span class="wr-num">${st}${h(numText(x.st, x.num))}</span>`
+      return `<li class="wr-row wr-gone" data-key="${h(x.key)}"><div class="wr-grow"><span class="wr-num">${stPlain}${h(numText(x.st, x.num))}</span>`
         + `<span class="wr-tt">${h(x.sessionLabel || x.session)}: no longer on this site</span>`
         + (opt.remove ? `<button type="button" class="btn quiet small" data-remove="${h(`${x.st}|${x.session}|${x.num}`)}">Remove</button>` : "") + "</div></li>";
     }
@@ -156,6 +169,10 @@ const WatchRows = (() => {
     const fresh = !!opt.isNew?.(x), odds = fresh ? opt.oddsOf?.(x) || "" : "", wr = opt.wroteOf?.(x) || "", wrote = typeof wr === "string" ? wr : wr.text;
     const news = fresh ? `<span class="wr-news"><b class="wr-what">${h(opt.newText ? opt.newText(x) : `${x.action || ""}${x.last ? ` · ${fullDay(x.last)}` : ""}`)}</b>${odds ? `<span class="wr-odds">${h(odds)}</span>` : ""}</span>` : "";
     const did = wrote ? `<span class="wr-wrote${wr.fu ? " wr-fu" : ""}">${h(wrote)}</span>` : "";
+    // (opt.rowOdds, a shared list's rows on /list/ and Your bills: the step's odds in grey under the title and note, as the
+    // opened bill's "Next:" block says them (x.odds: the status row's, billfacts.js's oddsLine(); 2026-12-08, the owner);
+    // not when the "New" line above already gives them, nor once the bill is open, rows.css.)
+    const rodds = opt.rowOdds && x.odds && !odds ? `<span class="wr-odds wr-rodds">${h(x.odds)}</span>` : "";
     // (No "Take action ›" on the row, 2026-11-26, the owner: the row itself opens its card, whose rows each have Draft ›.)
     // The status column, as on the state's Bills list: the pips, the status label, then the date of the latest action
     // and the deadline (lists_pages/rows.css). A bill out of time this session is greyed, as there.
@@ -196,16 +213,21 @@ const WatchRows = (() => {
     if (!x.found) {
       let ext = "";
       try { ext = x.ext ? `<a href="${h(x.ext)}" target="_blank" rel="noopener">${h(numText(x.st, x.num))} on ${h(new URL(x.ext).hostname.replace(/^www\./, ""))} ↗</a>` : ""; } catch (e) { ext = ""; }
-      return `<li class="wr-row${yr ? " wr-yr" : ""}${two ? " wr-two" : ""}" data-key="${h(x.key)}"><div class="wr-btn wr-miss"><span class="wr-num">${st}${shown}${yr}</span>`
+      return `<li class="wr-row${yr ? " wr-yr" : ""}${two ? " wr-two" : ""}" data-key="${h(x.key)}"><div class="wr-btn wr-miss"><span class="wr-num">${stPlain}${shown}${yr}</span>`
         + `<span class="wr-tt">Not found in ${h(name(x.st))}'s ${h(x.sessionLabel || x.session)} bills. It may have been renumbered or withdrawn.</span>`
         + `<span class="wr-where bstat">${ext}</span></div>${btns}</li>`;
     }
     opt.onRow?.(id, x);
     const card = opt.card ? opt.card(x) : null;
     const off = opt.isOff?.(x) ? " wr-off" : "";
+    // The open bill's number, title and status, pinned at the top of the window (under its section's heading, which stays
+    // there too) once the row has scrolled away, as on the state's Bills list (tracker.html's pinBill(); 2026-12-08, the
+    // owner missed it on shared lists): clicking it closes the bill (pinScroll(), draw()'s listener). Shown by pinScroll().
+    const pinName = `${opt.byState || opt.oneState || x.st === "us" ? "" : `${name(x.st)} `}${numText(x.st, x.full || x.num)}`;
+    const pin = `<div class="wr-pin" aria-hidden="true"><div class="wr-pin-in" data-pin="${h(id)}" title="Close this bill"><span class="wr-pn">${h(pinName)}</span><span class="wr-pt">${h(x.title)}</span><span class="wr-ps">${h(x.label)}</span><span class="wr-pc">Close ▴</span></div></div>`;
     return `<li class="wr-row${yr ? " wr-yr" : ""}${two ? " wr-two" : ""}${off}${fresh ? " wr-fresh" : ""}" data-key="${h(x.key)}"><button type="button" class="wr-btn rowbtn" data-open="${h(id)}" aria-controls="emb-${h(id)}" aria-expanded="${card != null}">`
-      + `<span class="wr-num">${st}${shown}${yr}${fresh ? '<span class="wr-newmark">New</span>' : ""}</span><span class="wr-tt">${h(x.title)}</span>${note ? `<span class="wr-note">${h(note)}</span>` : ""}${news}${did}${where}</button>`
-      + `${btns}${whyLine}${back}<div class="wr-emb" id="emb-${h(id)}"${card != null ? "" : " hidden"}>${card || ""}</div></li>`;
+      + `<span class="wr-num">${st}${shown}${yr}${fresh ? '<span class="wr-newmark">New</span>' : ""}</span><span class="wr-tt">${h(x.title)}</span>${note ? `<span class="wr-note">${h(note)}</span>` : ""}${rodds}${news}${did}${where}</button>`
+      + `${stLink}${btns}${whyLine}${back}<div class="wr-emb" id="emb-${h(id)}"${card != null ? "" : " hidden"}>${pin}${card || ""}</div></li>`;
   }
   // A group's heading: its name and note (when the group is one state's, that state's note on it), and anything the page
   // adds under it (opt.groupExtra(g, xs): the state's "Copy one email about all 3").
@@ -246,6 +268,18 @@ const WatchRows = (() => {
         const p = b.closest("h2")?.nextElementSibling;
         if (p?.classList.contains("wr-gsub")) { p.hidden = !p.hidden; b.setAttribute("aria-expanded", String(!p.hidden)); }
       });
+      // The pinned bar: closes its bill (the row's own button, so the page closes it its own way) and goes back to its row.
+      box.addEventListener("click", (e) => {
+        const p = e.target.closest?.("[data-pin]");
+        if (!p) return;
+        const li = p.closest(".wr-row"), btn = li?.querySelector(":scope > button.rowbtn");
+        if (!btn) return;
+        const top = pinTop(li);
+        btn.click();
+        if (li.getBoundingClientRect().top < top) scrollTo({ top: li.getBoundingClientRect().top + scrollY - top - 8 });
+        btn.focus({ preventScroll: true });
+        pinScroll();
+      });
     }
     let html = "";
     // Groups the page made (a shared list's Sort by: its sections, states, how far along; 2026-12-06): [{name, xs}], drawn
@@ -261,8 +295,8 @@ const WatchRows = (() => {
       const n = (g) => `<span class="wr-n">· ${g.xs.length} bill${g.xs.length === 1 ? "" : "s"}</span>`;
       html = opt.groups.filter((g) => g.xs.length).map((g) => {
         const shut = !!opt.folded && !!g.name && opt.folded.has(g.name);
-        const head = !g.name ? "" : opt.folded ? `<h2 class="wr-sec"><button type="button" class="wr-fold" data-fold="${h(g.name)}" aria-expanded="${!shut}"><span class="wr-chev" aria-hidden="true"></span><span>${h(g.name)} ${n(g)}</span></button></h2>`
-          : `<h2 class="wr-sec">${h(g.name)} ${n(g)}</h2>`;
+        const head = !g.name ? "" : opt.folded ? `<h2 class="wr-sec" data-sec="${h(g.name)}"><button type="button" class="wr-fold" data-fold="${h(g.name)}" aria-expanded="${!shut}"><span class="wr-chev" aria-hidden="true"></span><span>${h(g.name)} ${n(g)}</span></button></h2>`
+          : `<h2 class="wr-sec" data-sec="${h(g.name)}">${h(g.name)} ${n(g)}</h2>`;
         return `<section class="wr-grp wr-cus">${head}<div class="wr-body"${shut ? " hidden" : ""}>`
           + (g.subs ? g.subs.map((s) => `<h3 class="wr-sub">${h(s.name)}</h3>${body(s)}`).join("") : body(g)) + "</div></section>";
       }).join("");
@@ -287,7 +321,34 @@ const WatchRows = (() => {
     }
     box.innerHTML = html;
     for (const n of box.querySelectorAll(".wr-num")) { RO?.observe(n); placeBtns(n); }
+    pinScroll();
   }
+  // ---- Kept in sight while scrolling (2026-12-08, the owner): a shared list's section heading (h2.wr-sec, position:
+  // sticky in rows.css) until the next one takes its place, and under it the open bill's pinned bar (.wr-pin). ----
+  // Where a row's pinned bar sticks: under its section's heading (its height), else at the top of the window.
+  function pinTop(li) {
+    const hd = li?.closest(".wr-cus")?.querySelector(":scope > h2.wr-sec");
+    return hd && getComputedStyle(hd).position === "sticky" ? hd.offsetHeight : 0;
+  }
+  // Each open bill's bar, shown once its row has scrolled up under the heading, and until the end of its card; each heading
+  // marked while it's stuck (a rule under it).
+  let PIN_RAF = 0;
+  function pinNow() {
+    PIN_RAF = 0;
+    for (const hd of document.querySelectorAll(".wrows h2.wr-sec")) {
+      const sec = hd.parentElement, r = sec.getBoundingClientRect();
+      hd.classList.toggle("wr-stuck", r.top < 0 && r.bottom > hd.offsetHeight + 4 && !sec.querySelector(":scope > .wr-body[hidden]"));
+    }
+    for (const box of document.querySelectorAll(".wrows .wr-emb:not([hidden]) > .wr-pin")) {
+      const li = box.closest(".wr-row"), btn = li.querySelector(":scope > .rowbtn"), emb = box.parentElement;
+      const top = pinTop(li), inner = box.firstElementChild;
+      box.style.top = `${top}px`;
+      const on = !!btn && btn.getBoundingClientRect().bottom < top + 2 && emb.getBoundingClientRect().bottom > top + inner.offsetHeight + 24;
+      emb.classList.toggle("wr-pin-on", on);
+    }
+  }
+  function pinScroll() { if (!PIN_RAF && typeof requestAnimationFrame === "function") PIN_RAF = requestAnimationFrame(pinNow); }
+  if (typeof addEventListener === "function") { addEventListener("scroll", pinScroll, { passive: true }); addEventListener("resize", pinScroll); }
   // The star and list button sit under the number, however many lines it takes (a state's badge on its own line at phone
   // width, a second number, a session): placed when the number's column is drawn or changes size.
   function placeBtns(num) {
@@ -454,6 +515,6 @@ const WatchRows = (() => {
     (navigator.clipboard?.writeText(t) || Promise.reject()).then(() => { const w = b.textContent; b.textContent = "Copied"; setTimeout(() => { b.textContent = w; }, 2000); }, () => box.querySelector("textarea").select());
     return true;
   }
-  return { writeHtml, writeClick, ORDER, NAMES, place, ordered, sortIn, rowHtml, draw, newsHtml, numText, day, fullDay, idOf, follow, seenOf, setSeen, actionsHtml, actionsText,
+  return { writeHtml, writeClick, ORDER, NAMES, place, ordered, sortIn, rowHtml, draw, howLink, pinScroll, newsHtml, numText, day, fullDay, idOf, follow, seenOf, setSeen, actionsHtml, actionsText,
     groupBy, setGroupBy, groupBar, news };
 })();

@@ -52,7 +52,7 @@ const VIEWS = (arg("views") || "panel,solo,watch,yours,list,issue").split(",");
 // view (or "*" for every view but the panel) is expected; anything else FAILs. Keep each line's reason. ----
 const DELIBERATE = [
   ["solo", "ownpage", "the bill's own page doesn't link to itself (html.solo hides .ownpage)"],
-  ["*", "pinbar", "the pinned number · title · status bar only where a long list scrolls (panel, solo)"],
+  ["*", "pinbar", "the pinned number · title · status bar is the panel's own on the Bills list and solo; on the Watchlist tab, Your bills and lists the row draws it (watchrows.js's .wr-pin, outside the card's frame); issue pages have none"],
   ["*", "row.sponsors", "only the Bills list's rows name the sponsors; the others lead with the status and the latest action"],
   ["*", "row.status", "each list's row words its status line its own way (the row isn't the opened bill)"],
   ["watch", "row.star", "the Watchlist tab's rows have no star (every bill there is starred): Edit → Remove, and the card's Remove"],

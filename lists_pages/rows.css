@@ -90,10 +90,23 @@
 .wrows .wr-stance { display: inline-block; font: 600 12px/1.5 var(--body); padding: 0 7px; border-radius: 999px; border: 1px solid var(--rule); color: var(--ink-2); }
 .wrows .wr-stance.oppose { border-color: var(--veto-ink); color: var(--veto-ink); }
 .wrows .wr-st { display: inline-block; margin-right: 6px; padding: 0 5px; border-radius: 4px; background: var(--paper); border: 1px solid var(--rule); color: var(--ink-2); font: 700 11.5px/1.5 var(--body); vertical-align: 1px; }
-/* A shared list's row: the state's full name above the number (watchrows.js's opt.fullState, 2026-12-06). */
-.wrows .wr-stn { display: block; font: 700 12.5px/1.3 var(--body); color: var(--navy); letter-spacing: .01em; margin-bottom: 1px; overflow-wrap: normal; }
+/* A shared list's row: the state's full name above the number (watchrows.js's opt.fullState, 2026-12-06), a quiet link to
+   that state's "How a bill becomes law" in a new tab (2026-12-08): grey, underlined only when pointed at, laid over the
+   name's place in the row's button (.wr-ghost keeps the place; a link can't be inside a button). */
+.wrows .wr-stn { display: block; font: 600 12.5px/1.3 var(--body); color: var(--ink-2); letter-spacing: .01em; margin-bottom: 1px; overflow-wrap: normal; }
+.wrows .wr-ghost { visibility: hidden; }
+.wrows .wr-stlink { position: absolute; z-index: 1; top: 12px; left: 12px; max-width: 96px; text-decoration: none; }
+.wrows .wr-stlink.wr-inl { position: static; max-width: none; }
+.wrows .wr-stlink:hover { color: var(--navy); text-decoration: underline; }
+.wrows .wr-stlink span[aria-hidden] { font-size: 11px; }
+.wrows .wr-vh, .wr-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* A shared list's own headings (its sections, states, steps: opt.groups): the names as written, not capitals. */
 .wrows h2.wr-sec { margin: 30px 0 8px; font: 700 19px/1.3 var(--display); color: var(--ink); text-transform: none; letter-spacing: 0; }
+/* Each section's heading stays at the top of the window while its bills scroll by, until the next one takes its place
+   (2026-12-08, the owner lost track of which section she was in); a rule under it while it's stuck (watchrows.js's
+   pinNow(): wr-stuck). Above the frames laid over open bills where a browser can't move them (embed.js's #frames). */
+.wrows h2.wr-sec { position: sticky; top: 0; z-index: 6; background: var(--paper); padding: 4px 0; margin-bottom: 4px; }
+.wrows h2.wr-sec.wr-stuck { box-shadow: 0 1px 0 var(--rule), 0 4px 8px -6px rgba(0, 0, 0, .25); }
 .wrows .wr-cus:first-child h2.wr-sec { margin-top: 6px; }
 /* Inside a shared list's group, where its bills are of two kinds or more: "STILL MOVING · 3", small grey capitals (2026-12-06). */
 .wrows .wr-lab { margin: 12px 0 5px; font: 700 11.5px/1.3 var(--body); letter-spacing: .07em; text-transform: uppercase; color: var(--ink-2); }
@@ -157,6 +170,18 @@
 .wrows .wr-miss .wr-tt { font-weight: 400; color: var(--ink-2); }
 .wrows .wr-emb { margin: 0 12px 16px 122px; padding: 4px 0 2px 18px; border-left: 3px solid var(--navy); }
 .wrows .wr-emb .eload { margin: 0; padding: 10px 0; color: var(--ink-2); font-size: 14px; }
+/* The open bill's pinned bar (watchrows.js's .wr-pin, 2026-12-08), as on the state's Bills list (tracker.html's .pinhead):
+   number, title, status and "Close ▴", stuck under the section's heading once the row has scrolled away (wr-pin-on). It
+   takes no room: laid over the card's top as the card scrolls under it, the width of the card and its rule. */
+.wrows .wr-pin { position: sticky; top: 0; z-index: 5; height: 0; }
+.wrows .wr-pin-in { position: absolute; top: 0; left: -21px; right: 0; display: flex; align-items: baseline; gap: 10px; padding: 8px 12px; visibility: hidden;
+  background: var(--sheet); border: 1px solid var(--rule); border-left: 3px solid var(--navy); box-shadow: 0 3px 8px rgba(0, 0, 0, .08); font-size: 14px; line-height: 1.35; cursor: pointer; }
+.wrows .wr-pin-on > .wr-pin > .wr-pin-in { visibility: visible; }
+.wrows .wr-pin-in:hover .wr-pc { color: var(--hover); }
+.wrows .wr-pn { font: 700 13px/1.35 var(--mono, var(--body)); flex: none; }
+.wrows .wr-pt { font-weight: 600; min-width: 0; flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.wrows .wr-ps { flex: none; font-size: 12.5px; color: var(--ink-2); }
+.wrows .wr-pc { flex: none; font-size: 12.5px; font-weight: 600; color: var(--navy); }
 .wrows .wr-emb .efoot { margin: 0; padding: 4px 0 10px; font-size: 13.5px; }
 .wr-muted { color: var(--ink-2); }
 /* (On a phone the status goes under the title, and an opened card keeps its width: a small indent.) */
@@ -166,6 +191,12 @@
   .wrows .wr-again { padding-left: 98px; }
   .wrows .wr-why { margin-left: 98px; display: block; }
   .wrows .wr-emb { margin-left: 20px; padding-left: 14px; }
+  .wrows .wr-stlink { max-width: 76px; }
+  /* (On a phone the bar is two lines: the number and "Close ▴", then the title; the status is in the row above.) */
+  .wrows .wr-pin-in { left: -17px; flex-wrap: wrap; gap: 0 10px; padding: 7px 10px; }
+  .wrows .wr-pin-in .wr-pn { flex: 1; }
+  .wrows .wr-pin-in .wr-pt { order: 3; flex-basis: 100%; }
+  .wrows .wr-pin-in .wr-ps { display: none; }
 }
 /* What's new, inside its row (2026-11-24): "New" by the number; what happened in bold, the step's odds in grey; what you
    did about it; "Take action" (the row opens its card, with whom to write to). The side is in words under the star
@@ -198,6 +229,8 @@
 .wrows .wr-news { display: grid; gap: 1px; margin-top: 2px; }
 .wrows .wr-what { font-weight: 700; font-size: 15px; color: var(--ink); }
 .wrows .wr-odds { color: var(--ink-2); font-size: 14px; }
+/* A shared list's closed row: the step's odds on their own line under the title and note (watchrows.js's opt.rowOdds). */
+.wrows .wr-rodds { grid-column: 2; font-size: 13.5px; line-height: 1.4; }
 /* (The row opened, its card's "Next:" block says the odds: not twice, 2026-12-05.) */
 .wrows .wr-row:has(> .wr-emb:not([hidden])) .wr-odds { display: none; }
 .wrows .wr-wrote { font-size: 13.5px; font-weight: 600; color: var(--st-5-ink); }

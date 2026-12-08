@@ -94,6 +94,19 @@ body.on-issues .bystate { display: none; }
 body.dragging, body.dragging * { cursor: grabbing !important; }
 .yl-drop { position: absolute; left: 6px; right: 6px; height: 3px; margin-top: -1px; border-radius: 2px; background: var(--navy); pointer-events: none; z-index: 2; }
 .yl-drop::before { content: ""; position: absolute; left: -4px; top: -3px; width: 9px; height: 9px; box-sizing: border-box; border: 2px solid var(--navy); border-radius: 50%; background: var(--paper); }
+/* The selected list's sections under its name (2026-12-08): smaller, indented on a thin rule, each a link to its section;
+   the one at the top of the window marked (secSpy()). Narrower than 900px: "Jump to a section" above the list instead. */
+.yl-secs { display: flex; flex-direction: column; margin: 2px 0 8px 18px; border-left: 1px solid var(--rule); }
+.yl-sec { display: flex; align-items: baseline; gap: 8px; width: 100%; margin: 0 0 0 -1px; padding: 4px 8px 4px 11px; border: 0; border-left: 2px solid transparent; background: none;
+  font: 400 13px/1.3 var(--body); color: var(--ink-2); text-align: left; cursor: pointer; border-radius: 0 6px 6px 0; }
+.yl-sec:hover { color: var(--navy); background: color-mix(in srgb, var(--navy) 6%, transparent); }
+.yl-sec.on { color: var(--ink); font-weight: 600; border-left-color: var(--navy); }
+.yl-sec:focus-visible { outline: 2px solid var(--navy); outline-offset: -2px; }
+.yl-st { flex: 1 1 auto; min-width: 0; }
+.yl-sn { flex: 0 0 auto; font-size: 12px; color: var(--ink-2); font-weight: 400; font-variant-numeric: tabular-nums; }
+.secsel { display: block; width: 100%; margin: 0 0 12px; padding: 9px 10px; font: 600 15px/1.3 var(--body); color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; }
+@media (min-width: 900px) { .secsel { display: none !important; } }
+@media (max-width: 899.98px) { .yl-secs { display: none; } }
 .pick { display: none; }
 @media (min-width: 900px) {
   main { max-width: 1010px; }
@@ -147,6 +160,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
       </nav>
     </div>
     <div class="ymain">
+      <select id="secSel" class="secsel" hidden aria-label="Jump to a section"></select>
       <div class="bystate" id="gbar"></div>
       <div id="panels">
         <section role="tabpanel" id="p-starred" data-tab="starred" aria-labelledby="t-starred">
@@ -256,7 +270,8 @@ let REDRAW = false;  // (a change while a list is being dragged: drawn when it's
 function drawStrip() {
   if (DRAG?.on) { REDRAW = true; return; }
   const ids = [...TABS.keys()], had = document.activeElement?.closest?.('[role="tab"]')?.dataset.tab;
-  $("tablist").innerHTML = ids.map((id, i) => (i && isList(id) && !isList(ids[i - 1]) ? '<div class="yl-hr" role="none"></div>' : "") + tabHtml(id)).join("");
+  $("tablist").innerHTML = ids.map((id, i) => (i && isList(id) && !isList(ids[i - 1]) ? '<div class="yl-hr" role="none"></div>' : "") + tabHtml(id) + (id === CUR ? secLinks(id) : "")).join("");
+  drawSecSel();
   for (const p of $("panels").children) p.hidden = p.dataset.tab !== CUR;
   document.body.classList.toggle("on-issues", CUR === "issues");
   drawPick();
@@ -451,11 +466,14 @@ const canEdit = (id) => id === "starred" || id.startsWith("list:");
 function drawGbar() {
   const t = TABS.get(CUR), xs = CUR === "starred" ? ITEMS : t?.items || [];
   const many = new Set(xs.map((x) => x.st)).size > 1;
-  $("gbar").innerHTML = CUR === "issues" || !xs.length ? "" : WatchRows.groupBar(GROUP, { states: many, edit: canEdit(CUR), editing: EDIT });
+  $("gbar").innerHTML = CUR === "issues" || !xs.length ? "" : WatchRows.groupBar(secOn(CUR) ? "sections" : GROUP, { states: many, edit: canEdit(CUR), editing: EDIT, sections: !!secList(CUR) });
 }
 $("gbar").addEventListener("click", (e) => {
   const g = e.target.closest("[data-groupby]");
   if (g) {
+    // ("Sections", a list with its author's sections: kept per list; any other choice is every tab's, as before.)
+    if (g.dataset.groupby === "sections") { secOff(CUR, false); countUse("your-bills/group by sections"); redrawAll(); drawGbar(); drawStrip(); $("gbar").querySelector('[data-groupby="sections"]')?.focus(); return; }
+    if (secList(CUR)) secOff(CUR, true);
     GROUP = g.dataset.groupby; BY_STATE = GROUP === "state";
     WatchRows.setGroupBy(GROUP);
     countUse(`your-bills/group by ${GROUP}`);
@@ -608,6 +626,68 @@ $("cal").addEventListener("click", (e) => {
   });
   if (events.length) CalFile.download("your-bills-meetings.ics", events);
 });
+// ---- A list's sections (2026-12-08, the owner): a list its author divided into sections is drawn by them ("Sections", first
+// in Group by; the reader's other choice is kept per list, abt:yb:secoff), and the selected list's sections are listed under
+// its name in the column, each a link to its section, the one at the top of the window marked as you scroll. Narrower than
+// 900px, where the column is a menu: "Jump to a section" above the list. ----
+const SECOFF_KEY = "abt:yb:secoff";
+const SECOFF = new Set((() => { try { return JSON.parse(localStorage.getItem(SECOFF_KEY) || "[]"); } catch (e) { return []; } })());
+function secOff(id, off) {
+  if (off) SECOFF.add(id); else SECOFF.delete(id);
+  try { localStorage.setItem(SECOFF_KEY, JSON.stringify([...SECOFF].slice(-200))); } catch (e) {}
+}
+// The list behind a tab, when it has sections.
+function secList(id) {
+  const l = id?.startsWith("list:") ? readNamed()[id.slice(5)] : id?.startsWith("follow:") ? FOLLOWSIDES[id.slice(7)] : null;
+  return l && Array.isArray(l.sections) && l.sections.some((x) => x && x.title) ? l : null;
+}
+const secOn = (id) => !!secList(id) && !SECOFF.has(id);
+// The groups for a list tab's rows (OneList.draw()'s groupsOf), or null for the usual ones.
+const secGroups = (id, rows) => (secOn(id) ? sectionGroups(secList(id), rows) : null);
+// The selected list's sections, with how many bills each has once its bills are in: [{title, n}] (titled ones only).
+function secNames(id) {
+  const l = secList(id), rows = TABS.get(id)?.items;
+  if (!l) return [];
+  if (rows) return sectionsOf(l, rows).filter((x) => x.title).map((x) => ({ title: x.title, n: x.xs.length }));
+  return l.sections.filter((x) => x && x.title).map((x) => ({ title: String(x.title), n: null }));
+}
+function secLinks(id) {
+  const xs = secNames(id);
+  return xs.length ? `<div class="yl-secs" role="none">${xs.map((x, i) => `<button type="button" class="yl-sec" data-jump="${i}"><span class="yl-st">${esc(x.title)}</span>${x.n != null ? `<span class="yl-sn">${x.n}</span>` : ""}</button>`).join("")}</div>` : "";
+}
+function drawSecSel() {
+  const xs = secNames(CUR), el = $("secSel");
+  if (!el) return;
+  el.hidden = !xs.length;
+  el.innerHTML = xs.length ? `<option value="">Jump to a section…</option>${xs.map((x, i) => `<option value="${i}">${esc(x.title)}${x.n != null ? ` (${x.n})` : ""}</option>`).join("")}` : "";
+  secSpy();
+}
+// Goes to a section (shown by sections first, when the reader chose another way), its heading at the top of the window.
+function jumpTo(i) {
+  if (!secOn(CUR)) { secOff(CUR, false); redrawAll(); drawGbar(); }
+  const h = panelOf(CUR)?.querySelectorAll("h2.wr-sec")[i];
+  if (!h) return;
+  openPick(false);
+  scrollTo({ top: h.parentElement.getBoundingClientRect().top + scrollY - 4 });
+  countUse("your-bills/jumped to a section");
+  secSpy();
+}
+$("tablist").addEventListener("click", (e) => { const b = e.target.closest("[data-jump]"); if (b) { e.stopPropagation(); jumpTo(+b.dataset.jump); } }, true);
+document.addEventListener("change", (e) => { if (e.target.id === "secSel" && e.target.value !== "") { const i = +e.target.value; e.target.value = ""; jumpTo(i); } });
+// The section at the top of the window, marked in the column (scroll-spy): the last whose heading has reached the top.
+let SPY = 0;
+function secSpy() {
+  SPY = 0;
+  const hs = [...(panelOf(CUR)?.querySelectorAll("h2.wr-sec") || [])];
+  let at = -1;
+  hs.forEach((h, i) => { if (h.parentElement.getBoundingClientRect().top <= 24) at = i; });
+  for (const b of document.querySelectorAll("#tablist .yl-sec")) {
+    const on = +b.dataset.jump === at;
+    b.classList.toggle("on", on);
+    if (on) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
+  }
+}
+addEventListener("scroll", () => { if (!SPY) SPY = requestAnimationFrame(secSpy); }, { passive: true });
 // Every tab drawn again (the switch, or a star changed).
 function redrawAll() {
   if (ITEMS.length) drawStarred(ITEMS);
@@ -861,7 +941,7 @@ async function drawList(l) {
   const all = [...bills, ...[...off.values()].map((r) => parseCross(r.c)).filter(Boolean).map((b) => ({ ...b, stance: sideOf(l, b.sign) }))];
   const g = () => groupFor(t?.items || all), isOff = (x) => off.has(x.key);
   const opt = { tab: `l${domId(l.slug)}`, sideWho: "list", get byState() { return g() === "state"; }, get groupBy() { return g(); }, stance: showStance(l), noteOf: (x) => noteOf(l, x),
-    isNew: (x) => !isOff(x) && WatchRows.news.isNew(x), noStar: true, ownList: l.slug, isOff,
+    isNew: (x) => !isOff(x) && WatchRows.news.isNew(x), noStar: true, ownList: l.slug, isOff, groupsOf: (rows) => secGroups(id, rows), rowOdds: true,
     after: (x) => rmBit(isOff(x), rowName(x), `data-lrm="${esc(l.slug)}|${esc(x.key)}"`, `data-lundo="${esc(l.slug)}|${esc(x.key)}"`),
     onOpen: (oid, x) => seenIn(id, x) };
   const kept = OneList.cached(all);
@@ -871,7 +951,7 @@ async function drawList(l) {
   OneList.draw(sb, rows, opt);
   listNews(id);
   loaded(id, rows.map((x) => ({ key: x.key, last: x.last })), rows.filter(opt.isNew).map((x) => x.key));
-  if (id === CUR) drawGbar();
+  if (id === CUR) { drawGbar(); if (secList(id)) drawStrip(); }
 }
 const LREM = new Map(), LPREV = new Map();   // slug -> bills taken off this visit {key: {c (as kept), i (its place)}}; its bills as last drawn
 // Remove (Edit) and Undo on a row of a list made here.
@@ -990,13 +1070,15 @@ async function drawFollow(slug) {
   const added = (x) => { const rec = readSeen()[id]; return rec ? !(x.key in rec) : !known.has(x.key); };
   const g = () => groupFor(t?.items || []);
   const opt = { tab: `f${domId(slug)}`, sideWho: "list", get byState() { return g() === "state"; }, get groupBy() { return g(); }, stance: showStance(l), noteOf: (x) => noteOf(l, x),
-    isNew: (x) => added(x) || WatchRows.news.isNew(x), onOpen: (oid, x) => seenIn(id, x) };
+    isNew: (x) => added(x) || WatchRows.news.isNew(x), onOpen: (oid, x) => seenIn(id, x), groupsOf: (rows) => secGroups(id, rows), rowOdds: true };
   const kept = OneList.cached(bills);
   if (kept.length === bills.length && !t?.items) OneList.draw(sb, kept, opt);
   const rows = await OneList.items(bills);
   if (t) Object.assign(t, { items: rows, opt });
-  OneList.draw(sb, rows, opt);
   FOLLOWED[slug] = rows; FOLLOWSIDES[slug] = l;
+  OneList.draw(sb, rows, opt);
+  // (Its sections, with their counts, under its name in the column.)
+  if (id === CUR && secList(id)) { drawStrip(); drawGbar(); }
   listNews(id);
   loaded(id, rows.map((x) => ({ key: x.key, last: x.last })), rows.filter(opt.isNew).map((x) => x.key));
   if (id === CUR) drawGbar();

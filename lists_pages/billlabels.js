@@ -4,7 +4,9 @@
 // build_data.py's bill_labels() runs it: stdin {profile (profile.js's text), session, facts ({c, u, e, v, t}: the facts
 // /status.json carries), bills: [the page's shape: stage, comm, passedIn, topics, ballot, title, summary, nums,
 // vers [{p, committee, statusDesc, actions}], dates {passS, passA, ...}, earlier [[session, numbers, stage]]]};
-// stdout [[words, flags, newsDay, news], ...] in the same order (news: that day's news in plain words, as the state's
+// stdin may also carry odds ({steps, odds, waiting}: the session's statistics, a live session's) and omni (the committees,
+// "H · Name", whose bills go into omnibus bills); stdout [[words, flags, newsDay, news, odds], ...] in the same order (odds:
+// the step's odds as the opened bill says them, or "") (news: that day's news in plain words, as the state's
 // Watchlist tab says it after "New:", BillFacts.make().latestNews()). flags: "e" ended before the session did, "a" a constitutional
 // amendment that doesn't go to the governor, "2" its second (or only) passage, "d" the voters have decided it, "r" a
 // veto the Legislature can still override, "x" a first passage the next Legislature let die (billfacts.js's lapsedOf()),
@@ -45,6 +47,19 @@ const out = input.bills.map((b) => {
   const flags = (x.stops ? "e" : "") + (x.amend ? "a" : "") + (x.second ? "2" : "") + (x.voted ? "d" : "") + (veto ? "r" : "") + (x.lapsed ? "x" : "") + (play ? "p" : "") + (x.partOf ? "l" : "");
   let news = "";
   try { news = BF.latestNews(b, routine); } catch (e) {}
-  return [BillFacts.words(S, x), flags, BillFacts.newsDay((b.vers || []).flatMap((v) => v.actions || []), routine), news];
+  // The step's odds, as the opened bill's "Next:" block says them (BillFacts.oddsLine()), for a bill of a live session
+  // that can still move, where the row can tell the step (BillFacts.stepNow(); "" where it can't, or the step's
+  // committee puts bills into an omnibus bill: only the page says that). 2026-12-08, the owner.
+  let odds = "";
+  try {
+    let fold = false;
+    try { fold = !!BF.foldOf(b); } catch (e) {}
+    if (play && !x.up && b.stage <= 4 && !fold && input.odds) {
+      const now = BillFacts.stepNow(S, BF, b, false);
+      const omni = now?.step === "comm" && input.omni?.includes(`${now.h} · ${now.v?.committee || ""}`);
+      if (now && !omni) odds = BillFacts.oddsLine(S, input.odds, b, now, { narrow: !!b.narrow, amend: BF.isAmendment(b), voters: BF.toVoters(b) });
+    }
+  } catch (e) { odds = ""; }
+  return [BillFacts.words(S, x), flags, BillFacts.newsDay((b.vers || []).flatMap((v) => v.actions || []), routine), news, odds];
 });
 process.stdout.write(JSON.stringify(out));

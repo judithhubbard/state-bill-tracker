@@ -5325,46 +5325,14 @@ function roadPic(b, dead = false) {
   return `<div class="road${rows === 1 ? " one" : ""}${R.agree ? " agree" : ""}${asym ? ` asym${R.lanes[0].h === R.now.h ? "" : " low"}` : ""}${rw ? " rw" : ""}${b.stage === 5 ? " law" : ""}${arrowOn ? " arrow" : ""}" role="img" aria-label="${esc(`${rw ? `${HOUSE[rw.h === "S" ? LOW : "S"]}: passed an earlier text; ${HOUSE[rw.h]}: passed its new text` : said}${agreeSaid}; ${R.final}: ${R.gov === "done" ? "done" : R.gov === "veto" ? "vetoed" : R.gov === "now" ? "next" : "not yet"}.`)}">${out.join("")}</div>${rewriteNote(b)}${standNote(b, R)}`;
 }
 // The share of past sessions' bills that got through the step the bill is on (build_data.py's insights.steps, and the
-// odds for the governor), as a sentence; "" when too few bills went through it to say.
+// odds for the governor), as a sentence; "" when too few bills went through it to say. The sentence is billfacts.js's
+// oddsLine(), the one copy the build also writes into the status rows for the closed rows of /list/ and Your bills
+// (2026-12-08); the omnibus lines are this page's (omniComm(), omniStuck()).
 function stepOdds(b, now) {
-  const S = DATA.insights?.steps;
   if (!now || now.step === "agree") return "";
-  if (now.step === "gov") {
-    // A bill about one place, person or group is compared with its own kind ("all|n"), others with "all|g" (2026-12-04).
-    if (isAmendment(b) || toVoters(b)) return "";
-    const kind = isNarrow(b) ? "n" : "g", like = kind === "n" ? "bills about one place, person or group" : "bills";
-    // New York's governor calls bills in through December: compared with past bills still waiting on this date.
-    const w = DATA.insights?.waiting, x = STATE.requestsBills && b.stage === 3 && w?.date && w.kinds?.[kind];
-    if (x && x[0] >= 30) {
-      const [mm, dd] = w.date.split("-").map(Number);
-      const day = new Date(2000, mm - 1, dd).toLocaleDateString("en-US", { month: "long", day: "numeric" });
-      return `In past years, ${pctOf(x[1], x[0])}% of ${like} still waiting for ${EXEC.the} on ${day} became law.`;
-    }
-    const both = DATA.insights?.odds?.[`all|${kind}`]?.both;
-    if (!both || both[0] < 40) return "";
-    if (kind === "n" && both[1] / both[0] >= 0.95) return `Nearly every bill like this one (about one place, person or group) becomes law once ${UNI ? `the ${HOUSE[LOW]} passes` : "both houses pass"} it.`;
-    return `${pctOf(both[1], both[0])}% of ${like} that pass ${UNI ? `the ${HOUSE[LOW]}` : "both houses"} become law.`;
-  }
-  if (!S) return "";
-  const h = now.h, other = UNI ? "" : h === "S" ? LOW : "S";
-  if (now.step === "floor") {
-    const f = S.floor?.[h];
-    return f && f[0] >= 40 ? `${pctOf(f[1], f[0])}% of bills that reach the ${UNI ? "floor" : `${HOUSE[h]} floor`} pass it.` : "";
-  }
-  // (Where the committee's omnibus bill takes in bills: approved on their own, and inside it: omniComm().)
-  // (Or, where bills that stop in this committee often became law inside a larger bill last session, the plain odds and
-  // then that: omniStuck(), 2026-12-03, the owner.)
-  const om = omniComm(now.v), st = omniStuck(now.v, false);
-  if (om?.line && !st) return om.line;
-  const after = !!other && !!(other === "S" ? b.dates.passS : b.dates.passA);
-  const c = S.comm?.[`${h} · ${now.v?.committee || ""}`], all = S.house?.[h];
-  const pick = (x, min) => (x && x[after ? 2 : 0] >= min ? [x[after ? 3 : 1], x[after ? 2 : 0]] : null);
-  const passedOther = after ? ` that passed the ${HOUSE[other]}` : "";
-  const one = pick(c, 20);
-  if (!one && om?.line) return om.line;
-  if (one) return `${commOdds(...one, passedOther)}${st ?` ${st.rest}${om?.when ? ` ${om.when}` : ""}` : ""}`;
-  const house = pick(all, 40);
-  return house ? `${pctOf(...house)}% of bills${passedOther} get out of ${UNI ? "" : `${HOUSE[h]} `}committees.` : "";
+  const comm = now.step === "comm";
+  return BillFacts.oddsLine(STATE, DATA.insights, b, now, { narrow: isNarrow(b), amend: isAmendment(b), voters: toVoters(b),
+    om: comm ? omniComm(now.v) : null, st: comm ? omniStuck(now.v, false) : null });
 }
 // The people who decide the next step, a line each: "Ask the chair, Sen. Patrick Diegnan (a co-sponsor), to put it on the
 // committee agenda. [Copy email]". The governor's ask (gov) first when it's theirs. Returns the lines and everyone else.
@@ -10613,9 +10581,11 @@ function wire() {
     open ??= btn.getAttribute("aria-expanded") !== "true";
     btn.setAttribute("aria-expanded", String(open));
     // (A line of "Your actions", r.act, opens the card under it only: the bill's own row stays as it is.)
-    if (!open) { if (!r.act) W_OPEN.delete(billKey(r.b)); box.hidden = true; box.innerHTML = ""; return; }
+    // (The row's pinned bar, watchrows.js's .wr-pin, stays: 2026-12-08.)
+    const pin = box.querySelector(":scope > .wr-pin")?.outerHTML || "";
+    if (!open) { if (!r.act) W_OPEN.delete(billKey(r.b)); box.hidden = true; box.innerHTML = pin; return; }
     if (!r.act) W_OPEN.add(billKey(r.b));
-    box.innerHTML = watchCard(r.w, true);
+    box.innerHTML = pin + watchCard(r.w, true);
     box.hidden = false;
     const d = box.querySelector(".morebill");
     if (d) fillDetail(d);

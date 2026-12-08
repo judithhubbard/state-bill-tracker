@@ -2706,6 +2706,9 @@ def write_light_issues(light, current):
 def label_inputs(session, recs, hist_s):
     """Each record as the page sees it, for bill_labels()."""
     bills, (pof, pin), votes_ = [], part_of(recs, session), ballot_results(session)
+    # (What the closed rows' odds read, billfacts.js's stepNow() and oddsLine(): a bill about one place, person or group;
+    # a stalled pair; a one-house bill reported out of, or held at the desk of, the other house. 2026-12-08.)
+    sr = second_reports(recs)
     for i, r in enumerate(recs):
         kd = [r["first"] or ""] + list(r["keyDates"] or [])
         dates = {k: ((kd[j] if j < len(kd) else "") or "").split(";")[-1] or None for j, k in enumerate(KEY_DATES)}
@@ -2722,11 +2725,14 @@ def label_inputs(session, recs, hist_s):
                       "dates": dates, "earlier": sorted((e for e in hist_s[i].values() if e[0] < session), key=lambda e: (e[0], str(e[1]))),
                       "later": sorted((e for e in hist_s[i].values() if e[0] > session), key=lambda e: (e[0], str(e[1]))),
                       **({"partOf": pof[i]} if i in pof else {}), **({"into": pin[i]} if i in pin else {}),
+                      **({"narrow": True} if (r.get("narrow") or r.get("places")) else {}),
+                      **({"stalledPair": True} if isinstance(r.get("stalledPair"), list) else {}),
+                      **({"secondReport": sr[str(i)]} if str(i) in sr else {}),
                       **({"ballotResult": ballot_of(r, votes_)} if ballot_of(r, votes_) else {})})
     return bills
 
 
-def bill_labels(session, bills, profile_js, facts):
+def bill_labels(session, bills, profile_js, facts, odds=None):
     """Each record's [status words, flags, latest day with news, that news in plain words], worked out by the code the state's page runs
     (lists_pages/billlabels.js: billfacts.js, watchrules.js and the profile, in Node) from the bill as the page sees it
     (label_inputs()). The answers are kept (cached_json()), keyed by all it reads, today's date included (the rules read
@@ -2737,7 +2743,7 @@ def bill_labels(session, bills, profile_js, facts):
     # through Node again. test/cache_same.sh's next-day check compares with a build that works everything out. Its year
     # stays in: a first passage the next Legislature didn't pass reads as died from the year after that Legislature ends,
     # billfacts.js's lapsedOf(), whose ends are each a December 31.)
-    key = hashlib.sha256(json.dumps([profile_js, session, facts, bills, today_here() if facts.get("c") or os.environ.get("KEEP_SESSIONS") == "off" else today_here()[:4]],
+    key = hashlib.sha256(json.dumps([profile_js, session, facts, bills, odds, today_here() if facts.get("c") or os.environ.get("KEEP_SESSIONS") == "off" else today_here()[:4]],
                                     ensure_ascii=False).encode("utf-8")).hexdigest()[:20]
     version = file_hash(*js)
     saved = cached_json(f"labels_{session}", version)
@@ -2748,7 +2754,7 @@ def bill_labels(session, bills, profile_js, facts):
     # on the publish runners, 2026-11-19 and -20, failing that state's build.
     out = []
     for start in range(0, len(bills), 2000):
-        batch = json.dumps({"profile": profile_js, "session": session, "facts": facts, "bills": bills[start:start + 2000]}, ensure_ascii=False)
+        batch = json.dumps({"profile": profile_js, "session": session, "facts": facts, "bills": bills[start:start + 2000], **(odds or {})}, ensure_ascii=False)
         for attempt in (1, 2):
             run = subprocess.run(["node", os.path.join(HERE, "lists_pages", "billlabels.js")], capture_output=True, text=True, input=batch)
             if not run.returncode:
@@ -2896,7 +2902,9 @@ def write_status(session, inputs, page, live, facts=None, labels=None, current=N
     with news (an action that isn't paperwork; left empty when it's the last action's day, "-" when there's none), its
     second number as the state's Bills list shows it under the first (New York's same-as bill: "S7547A"), the omnibus bill
     its contents are now in (follow_targets(): /your-bills/ groups it as that bill, from that bill's own row), its
-    sponsors' party (sponsor_class(): "D", "R", "B"; the rows' badge)]}, "alias": {the record's other
+    sponsors' party (sponsor_class(): "D", "R", "B"; the rows' badge), the step's odds as the opened bill says them (a live
+    session's bill that can still move: bill_labels()'s fifth, billfacts.js's oddsLine(); the closed rows' grey line on
+    /list/ and Your bills, 2026-12-08)]}, "alias": {the record's other
     numbers: its first}}; the columns after the seventh are left off from the last one that's empty. The watchlist keys
     bills as "<session>:<number without the letter>". facts: the session's facts the rules read (write_status_shards())."""
     from datetime import date, timedelta
@@ -2909,7 +2917,7 @@ def write_status(session, inputs, page, live, facts=None, labels=None, current=N
         news = "" if lab[2] == row[3] else lab[2] or "-"  # ("-": nothing but paperwork)
         # (The sponsors' party last, sponsor_class()'s: the rows' badge, 2026-12-06; inputs from before it have none.)
         extra = [deliv, meets, flags, later or "", lab[0], news, (other or [""])[0], other[1] if len(other) > 1 else "",
-                 other[3] if len(other) > 3 else ""]
+                 other[3] if len(other) > 3 else "", lab[4] if len(lab) > 4 else ""]
         while extra and not extra[-1]:
             extra.pop()
         # (The latest news in the state page's own words, bill_labels()'s: what "New:" says on the pages without it.)
@@ -4234,6 +4242,14 @@ def compute(prev=None):
             core["facts"] = {"c": session >= current, "u": session > current, "e": data.get("sessionEnd") or {}, "z": P.TIMEZONE,
                              "v": data.get("lastVote") or "", "m": data.get("lastComm") or "", "t": [t["lastVote"] for t in (data.get("insights") or {}).get("sessionTiming", (data.get("insights") or {}).get("timing")) or [] if t.get("lastVote")]}
             core["labels"] = label_inputs(session, recs, hist[session])
+            # (The closed rows' odds, the current session's: the statistics its page's "Next:" block reads, and the
+            # committees whose bills go into omnibus bills, where only the page can say it; lists_pages/billlabels.js.)
+            ins = data.get("insights") or {}
+            omni_ = (ins.get("omnibus") or {})
+            core["oddsIn"] = {"odds": {"steps": ins.get("steps"), "odds": {k: v for k, v in (ins.get("odds") or {}).items() if k in ("all|g", "all|n")},
+                                       "waiting": ins.get("waiting")},
+                              "omni": sorted(set(omni_.get("comms") or {}) | set(omni_.get("stuck") or {}))} \
+                if session == current and ins.get("steps") else None
 
             # (Its newest version filed again, refiled_links(): Your bills' and the shared lists' "Filed again as ...".
             # Until 2026-12-07 any later version, "Back in"; a law or a bill carried over has none now.)
@@ -4411,7 +4427,7 @@ def finish(session, core, current, urls):
         facts = {"s": prof_hash, **core["facts"]}
         # Each bill's status words, as its state's page words them (lists_pages/billfacts.js, run in Node), for the
         # views that show it without the page.
-        labels = bill_labels(session, core["labels"], prof_js, facts)
+        labels = bill_labels(session, core["labels"], prof_js, facts, core.get("oddsIn"))
         write_issues(session, core["issues"], urls.get(str(session)) or "./", current, labels)
         write_status(session, core["status"], urls.get(str(session)) or "./", session >= current, facts, labels, current)
     # The template is written with New York's names (title, header and the script that updates them).

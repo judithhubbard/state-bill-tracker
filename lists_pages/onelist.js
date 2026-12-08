@@ -57,11 +57,11 @@ const OneList = (() => {
     // (Not in the session's bills: renumbered, withdrawn or mistyped. When the number has the shape of the session's
     // numbers, the row links the legislature's own page for it: ext.)
     if (!r) return { ...x, found: false, gone: !s, group: "done", full: x.num, title: "", href: `/${b.st}/`, ext: s ? extUrl(R, s, x.num, b.session) : "" };
-    const { full, title, stage, last, action, comm, kind, deliv, meets, flags, later, label, news, other, into, party } = rowOf(r);
+    const { full, title, stage, last, action, comm, kind, deliv, meets, flags, later, label, news, other, into, party, odds } = rowOf(r);
     const page = `/${b.st}/${s.page && s.page !== "./" ? s.page : ""}`, up = !!(ix?.f?.u ?? +b.session > THIS_YEAR);
     // (The status words and the day of the latest news, as the state's page has them: the build wrote them.)
     // (stepDay: the day of the news the row names, action, not a later line of paperwork or a change of sponsors.)
-    Object.assign(x, { found: true, full, other, title: cut(title), stage, last, action, stepDay: news || last, page, href: `${page}#${full}`, label, news, party });
+    Object.assign(x, { found: true, full, other, title: cut(title), stage, last, action, stepDay: news || last, page, href: `${page}#${full}`, label, news, party, odds });
     // (Its meetings still to come and its state's time zone, for the calendar file: yourbills.html's calLine().)
     Object.assign(x, { meets, tz: ix?.f?.z || "", current: !!ix?.f?.c });
     if (later) {
@@ -110,7 +110,7 @@ const OneList = (() => {
     return out;
   }
   // ---- Kept in this browser, to show the rows at once next time ----
-  const FIELDS = ["key", "st", "session", "num", "found", "gone", "full", "title", "stage", "label", "last", "action", "group", "date", "due", "out", "later", "sessionLabel", "old", "upcoming", "href", "ext", "page", "yearGroup", "news", "other", "lapsed", "via", "party"];
+  const FIELDS = ["key", "st", "session", "num", "found", "gone", "full", "title", "stage", "label", "last", "action", "group", "date", "due", "out", "later", "sessionLabel", "old", "upcoming", "href", "ext", "page", "yearGroup", "news", "other", "lapsed", "via", "party", "odds"];
   function keep(list) {
     try {
       const o = JSON.parse(localStorage.getItem(CACHE) || "{}");
@@ -168,7 +168,9 @@ const OneList = (() => {
       return `<button type="button" class="wr-mv" data-again="${esc(`${x.st}|${x.session}|${x.num}|${x.later[0]}|${baseNum(x.later[1])}`)}" aria-label="${esc(`Watch ${name} instead`)}">Watch the new one</button>`;
     };
     const rows = list.map((x) => (x.later && x.later[0] > x.session ? { ...x, laterStar: again(x) } : x));
-    WatchRows.draw(box, rows, { ...opt, stName, newText: (x) => `${x.action || ""}${x.news ? ` · ${fmtDay(x.news)}` : ""}`, wroteOf: opt.mine ? wrote : undefined,
+    // (opt.groupsOf(rows): the page's own groups for these rows, Your bills' list sections; none: the usual groups.)
+    const groups = opt.groupsOf?.(rows);
+    WatchRows.draw(box, rows, { ...opt, ...(groups ? { groups } : {}), stName, newText: (x) => `${x.action || ""}${x.news ? ` · ${fmtDay(x.news)}` : ""}`, wroteOf: opt.mine ? wrote : undefined,
       // The star, then the list button (named.js, where the page has it: Your bills, shared lists).
       // (No star where every bill is the person's own, opt.noStar: Starred and their own lists, 2026-12-05, the owner.)
       buttons: (x) => (opt.noStar ? "" : star(x.st, x.session, x.full || x.num, nameOf(x)))
