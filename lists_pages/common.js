@@ -258,6 +258,26 @@ function writeNamed(o) { try { localStorage.setItem(NAMED, JSON.stringify(o)); }
 // The edit key this browser holds for a list, if any.
 const editKeyFor = (slug) => (myList()?.slug === slug ? myList().editKey : readNamed()[slug]?.editKey || "");
 
+// ---- A list's sections beside its bills (Your bills' column, 2026-12-08; the shared list's page, 2026-12-08, a mock):
+// links under the list's name (common.css's .yl-secs), "Jump to a section…" narrower than 900px, and the section at the
+// top of the window marked. xs: [{title, n}] (n null until the bills are in). ----
+const SecNav = {
+  links: (xs) => (xs.length ? `<div class="yl-secs" role="none">${xs.map((x, i) => `<button type="button" class="yl-sec" data-jump="${i}"><span class="yl-st">${esc(x.title)}</span>${x.n != null ? `<span class="yl-sn">${x.n}</span>` : ""}</button>`).join("")}</div>` : ""),
+  options: (xs) => (xs.length ? `<option value="">Jump to a section…</option>${xs.map((x, i) => `<option value="${i}">${esc(x.title)}${x.n != null ? ` (${x.n})` : ""}</option>`).join("")}` : ""),
+  // A section's heading at the top of the window.
+  go(h) { if (h) scrollTo({ top: h.parentElement.getBoundingClientRect().top + scrollY - 4 }); },
+  // The last section whose heading has reached the top of the window, marked among the links.
+  mark(heads, links) {
+    let at = -1;
+    heads.forEach((h, i) => { if (h.parentElement.getBoundingClientRect().top <= 24) at = i; });
+    for (const b of links) {
+      const on = +b.dataset.jump === at;
+      b.classList.toggle("on", on);
+      if (on) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
+    }
+  },
+};
+
 // MOCK (2026-12-08, not approved): which way a stuck section heading names its list, for comparing: ?secname=inline
 // (rows.css's .wr-secof; "above" without it).
 try { const v = new URLSearchParams(location.search).get("secname"); if (v) document.documentElement.dataset.secname = v; } catch (e) {}

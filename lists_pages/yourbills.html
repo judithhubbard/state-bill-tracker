@@ -66,15 +66,9 @@ body.on-issues .bystate { display: none; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .side { font-size: 14.5px; }
 [role="tablist"] { position: relative; display: flex; flex-direction: column; gap: 1px; }
-.yl { display: flex; align-items: flex-start; gap: 8px; width: 100%; padding: 7px 8px 7px 10px; margin: 0; border: 0; border-radius: 7px; background: none;
-  font: 400 14.5px/1.3 var(--body); color: var(--ink); text-align: left; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.yl:hover { background: color-mix(in srgb, var(--navy) 7%, transparent); }
-.yl[aria-selected="true"] { background: color-mix(in srgb, var(--navy) 15%, transparent); font-weight: 700; }
-.yl:focus-visible { outline: 2px solid var(--navy); outline-offset: -2px; }
-.yl-nm { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* (A list's row in the column, its sections under it and the phone's "Jump to a section": common.css, shared with the list page.) */
 .yl-dot { flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: var(--law-mark); margin-top: 6px; }
 .yl-dot[hidden] { display: block; visibility: hidden; }
-.yl-n { flex: 0 0 auto; min-width: 2em; text-align: right; color: var(--ink-2); font-weight: 400; font-size: 13px; font-variant-numeric: tabular-nums; padding-top: 1px; }
 /* (The handle sits in the row's left margin, so the names and counts line up with or without one.) */
 .yl { position: relative; }
 .yl-hd { position: absolute; left: 0; top: 0; bottom: 0; width: 12px; display: flex; align-items: center; justify-content: center; color: var(--ink-2); font-size: 12px; letter-spacing: -2px; opacity: 0; cursor: grab; touch-action: none; }
@@ -94,19 +88,6 @@ body.on-issues .bystate { display: none; }
 body.dragging, body.dragging * { cursor: grabbing !important; }
 .yl-drop { position: absolute; left: 6px; right: 6px; height: 3px; margin-top: -1px; border-radius: 2px; background: var(--navy); pointer-events: none; z-index: 2; }
 .yl-drop::before { content: ""; position: absolute; left: -4px; top: -3px; width: 9px; height: 9px; box-sizing: border-box; border: 2px solid var(--navy); border-radius: 50%; background: var(--paper); }
-/* The selected list's sections under its name (2026-12-08): smaller, indented on a thin rule, each a link to its section;
-   the one at the top of the window marked (secSpy()). Narrower than 900px: "Jump to a section" above the list instead. */
-.yl-secs { display: flex; flex-direction: column; margin: 2px 0 8px 18px; border-left: 1px solid var(--rule); }
-.yl-sec { display: flex; align-items: baseline; gap: 8px; width: 100%; margin: 0 0 0 -1px; padding: 4px 8px 4px 11px; border: 0; border-left: 2px solid transparent; background: none;
-  font: 400 13px/1.3 var(--body); color: var(--ink-2); text-align: left; cursor: pointer; border-radius: 0 6px 6px 0; }
-.yl-sec:hover { color: var(--navy); background: color-mix(in srgb, var(--navy) 6%, transparent); }
-.yl-sec.on { color: var(--ink); font-weight: 600; border-left-color: var(--navy); }
-.yl-sec:focus-visible { outline: 2px solid var(--navy); outline-offset: -2px; }
-.yl-st { flex: 1 1 auto; min-width: 0; }
-.yl-sn { flex: 0 0 auto; font-size: 12px; color: var(--ink-2); font-weight: 400; font-variant-numeric: tabular-nums; }
-.secsel { display: block; width: 100%; margin: 0 0 12px; padding: 9px 10px; font: 600 15px/1.3 var(--body); color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; }
-@media (min-width: 900px) { .secsel { display: none !important; } }
-@media (max-width: 899.98px) { .yl-secs { display: none; } }
 .pick { display: none; }
 @media (min-width: 900px) {
   main { max-width: 1010px; }
@@ -651,15 +632,13 @@ function secNames(id) {
   if (rows) return sectionsOf(l, rows).filter((x) => x.title).map((x) => ({ title: x.title, n: x.xs.length }));
   return l.sections.filter((x) => x && x.title).map((x) => ({ title: String(x.title), n: null }));
 }
-function secLinks(id) {
-  const xs = secNames(id);
-  return xs.length ? `<div class="yl-secs" role="none">${xs.map((x, i) => `<button type="button" class="yl-sec" data-jump="${i}"><span class="yl-st">${esc(x.title)}</span>${x.n != null ? `<span class="yl-sn">${x.n}</span>` : ""}</button>`).join("")}</div>` : "";
-}
+// (The links, the phone's menu and the marking: common.js's SecNav, shared with the list page.)
+function secLinks(id) { return SecNav.links(secNames(id)); }
 function drawSecSel() {
   const xs = secNames(CUR), el = $("secSel");
   if (!el) return;
   el.hidden = !xs.length;
-  el.innerHTML = xs.length ? `<option value="">Jump to a section…</option>${xs.map((x, i) => `<option value="${i}">${esc(x.title)}${x.n != null ? ` (${x.n})` : ""}</option>`).join("")}` : "";
+  el.innerHTML = SecNav.options(xs);
   secSpy();
 }
 // Goes to a section (shown by sections first, when the reader chose another way), its heading at the top of the window.
@@ -668,7 +647,7 @@ function jumpTo(i) {
   const h = panelOf(CUR)?.querySelectorAll("h2.wr-sec")[i];
   if (!h) return;
   openPick(false);
-  scrollTo({ top: h.parentElement.getBoundingClientRect().top + scrollY - 4 });
+  SecNav.go(h);
   countUse("your-bills/jumped to a section");
   secSpy();
 }
@@ -678,14 +657,7 @@ document.addEventListener("change", (e) => { if (e.target.id === "secSel" && e.t
 let SPY = 0;
 function secSpy() {
   SPY = 0;
-  const hs = [...(panelOf(CUR)?.querySelectorAll("h2.wr-sec") || [])];
-  let at = -1;
-  hs.forEach((h, i) => { if (h.parentElement.getBoundingClientRect().top <= 24) at = i; });
-  for (const b of document.querySelectorAll("#tablist .yl-sec")) {
-    const on = +b.dataset.jump === at;
-    b.classList.toggle("on", on);
-    if (on) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
-  }
+  SecNav.mark([...(panelOf(CUR)?.querySelectorAll("h2.wr-sec") || [])], document.querySelectorAll("#tablist .yl-sec"));
 }
 addEventListener("scroll", () => { if (!SPY) SPY = requestAnimationFrame(secSpy); }, { passive: true });
 // Every tab drawn again (the switch, or a star changed).

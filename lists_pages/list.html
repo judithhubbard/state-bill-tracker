@@ -45,6 +45,16 @@
 @media (max-width: 520px) { #sortbar .wr-gby { display: block; } #sortbar .sb-l { display: block; } #sortbar .wr-gby .linkish { padding: 6px 0; } #sortbar .wr-dot { margin: 0 5px; } }
 /* State on a list with sections: a small heading for each state inside a section. */
 .wrows h3.wr-sub { margin: 12px 0 6px; font: 700 14px/1.3 var(--body); color: var(--navy); }
+/* MOCK (2026-12-08, not approved): a list with sections has a column beside its bills, as on Your bills: the list's name
+   and count, then its sections with theirs, each a link, the one in view marked (common.css's .yl-secs, common.js's
+   SecNav). Narrower than 900px, "Jump to a section…" above the bills instead. */
+@media (min-width: 900px) {
+  body.secs main { max-width: 1010px; }
+  body.secs .ylay { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 30px; align-items: start; }
+  body.secs .ycol { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; overscroll-behavior: contain; font-size: 14.5px; }
+  .ycol .yl { text-decoration: none; background: color-mix(in srgb, var(--navy) 15%, transparent); font-weight: 700; }
+}
+@media (max-width: 899.98px) { .ycol { display: none; } }
 </style>
 </head>
 <body>
@@ -56,8 +66,14 @@
   <p class="sub lmeta" id="by">&nbsp;</p>
   <div class="intro" id="intro"></div>
   <div id="nudge"></div>
-  <div id="sortbar"></div>
-  <div id="bills"></div>
+  <div class="ylay">
+    <nav class="ycol" id="ycol" aria-label="Sections" hidden></nav>
+    <div class="ymain">
+      <select id="secSel" class="secsel" hidden aria-label="Jump to a section"></select>
+      <div id="sortbar"></div>
+      <div id="bills"></div>
+    </div>
+  </div>
   <footer><a href="/about/">About</a> &middot; <a href="SUPPORT_URL">Support this site</a></footer>
 </main>
 <script>
@@ -92,6 +108,7 @@ function gone(text) {
   $("title").textContent = "List not found";
   $("by").textContent = text;
   $("intro").innerHTML = ""; $("bills").innerHTML = ""; $("stLink").innerHTML = ""; $("byline").hidden = true; $("maker").innerHTML = "";
+  $("ycol").hidden = true; $("secSel").hidden = true; document.body.classList.remove("secs");
 }
 // The list's bills in the same rows as Your bills (onelist.js, watchrows.js): the same groups and order, each row opening
 // its bill's card in place, drawn by its state's page in a frame (embed.js's Opener).
@@ -199,7 +216,44 @@ function drawRows(rows) {
   drawSortBar(way);
   OneList.draw($("bills"), rows, rowOpt(way));
   drawFoldAll();
+  drawSecs();
 }
+// ---- MOCK (2026-12-08, not approved): the sections' column, as on Your bills (common.js's SecNav). Sections with bills
+// only, so each link has its heading. ----
+const secItems = () => (hasSections() ? sectionsOf(LIST, ROWS_NOW).filter((s) => s.title && s.xs.length).map((s) => ({ title: s.title, n: s.xs.length })) : []);
+function drawSecs() {
+  const xs = secItems(), n = ROWS_NOW.length;
+  document.body.classList.toggle("secs", xs.length > 0);
+  $("ycol").hidden = !xs.length;
+  $("ycol").innerHTML = xs.length ? `<a class="yl" href="#" data-top="1" aria-current="page"><span class="yl-nm">${esc(LIST.title || "Shared list")}</span><span class="yl-n">${n}</span></a>${SecNav.links(xs)}` : "";
+  $("secSel").hidden = !xs.length;
+  $("secSel").innerHTML = SecNav.options(xs);
+  secSpy();
+}
+// Goes to a section: shown by sections first (when the reader sorted another way), and opened if folded.
+function jumpTo(i) {
+  if (sortWay() !== "sections") { setSortWay("sections"); drawRows(ROWS_NOW); }
+  const h = $("bills").querySelectorAll("h2.wr-sec")[i];
+  if (!h) return;
+  const b = h.querySelector("button[data-fold]");
+  if (b && b.getAttribute("aria-expanded") === "false") { const set = foldedShown(); set.delete(b.dataset.fold); setFolded(set); foldOne(b, false); drawFoldAll(); }
+  SecNav.go(h);
+  countUse("list/jumped to a section");
+  secSpy();
+}
+$("ycol").addEventListener("click", (e) => {
+  if (e.target.closest("[data-top]")) { e.preventDefault(); scrollTo({ top: 0 }); return; }
+  const b = e.target.closest("[data-jump]");
+  if (b) jumpTo(+b.dataset.jump);
+});
+$("secSel").addEventListener("change", (e) => { if (e.target.value !== "") { const i = +e.target.value; e.target.value = ""; jumpTo(i); } });
+// The section at the top of the window, marked in the column (when the bills are shown by sections).
+let SPY = 0;
+function secSpy() {
+  SPY = 0;
+  SecNav.mark(LIST && sortWay() === "sections" ? [...$("bills").querySelectorAll("h2.wr-sec")] : [], $("ycol").querySelectorAll(".yl-sec"));
+}
+addEventListener("scroll", () => { if (!SPY) SPY = requestAnimationFrame(secSpy); }, { passive: true });
 // ---- Sort by (2026-12-06, the owner): Sections (the author's headings, the first choice when the list has them) · State
 // · How far along · Coming up (the watchlist's groups, as before). Kept per list in this browser: abt:listsort {slug: way}.
 const SORT_KEY = "abt:listsort";
