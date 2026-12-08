@@ -46,7 +46,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   Your bills). `adoptShared()` takes a state's own bills, once, from the watchlist, log and stances saved under the plain
   names before this; New York's page moves its own once (`moveNewYork()`: odd-year A and S bills, odd-year sessions'
   settings). Every watchlist scan (`/^abt:([a-z]{2}):watch$/`) needs the state in the name. Site-wide names stay plain:
-  abt:follows, abt:lists, abt:all:published, abt:yourbills:*, abt:tabseen, abt:billseen, abt:groupby, abt:listsort, abt:listfold, abt:issueview, abt:supportnote, abt:laststate (the
+  abt:follows, abt:lists, abt:all:published, abt:yourbills:*, abt:tabseen, abt:billseen, abt:groupby, abt:listsort, abt:listfold, abt:bulkwatch (Add all's Undo, below), abt:issueview, abt:supportnote, abt:laststate (the
   front page's "Your state" menu: the last state page visited, set by tracker.html and the front page's links),
   abt:signoff (Take action's "Your name and town", for every state), abt:nudge (the first-step prompts' state, below) and abt:sendwith (how its emails are sent: gmail,
   outlook, yahoo, app). Per state, STORE + "why": Take action's "Why it matters to you", one per bill; never published.
@@ -1447,6 +1447,18 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   page) has "no side yet" until the person picks one in its card. "Add all to my watchlist" (/list/, a followed list on
   Your bills, a shared watchlist link) copies the list's own side only where the list states sides (a group's list, or
   one with a bill opposed: `showStance()`); otherwise no side yet.
+- **Add all's Undo (2026-12-08, the owner clicked Add all by accident: 98 bills, no way back).** On /list/ and on a
+  followed list's tab in Your bills, "Add all to my watchlist" says "Added 98 bills to Your bills. Undo" (on Your bills,
+  "to Starred"), and the Undo stays after a reload for 30 days, as "You added 98 bills from this list to your watchlist
+  on Dec 8. Undo", until it's used or none of those bills is still on the watchlist. Undo takes off exactly the bills Add
+  all put on that are still there. Kept in abt:bulkwatch (site-wide; common.js's `BulkWatch`): per list, the last step
+  ("add" or "off"), its time and the watch entries it added or took off. **Taking a list's bills off again** (for an Add
+  all made before this was kept): when every bill of a list (two or more) is on the watchlist and there is nothing to
+  undo, the line says "All on your watchlist · Take them off"; that asks first, "Take 98 bills off your watchlist? 9 stay:
+  2 you wrote about, 7 on your other lists. Take them off · Cancel", and is undone the same way. A bill stays when the
+  person wrote about it (abt:<st>:log), noted why it matters (abt:<st>:why, or a note on the list shared from that state,
+  abt:<st>:pubtext:<session>), picked a side other than the list's, starred it before sides were kept (an entry that is
+  only a date), or it's on another list made in this browser (abt:lists) or followed here (abt:follows' `known`).
 - **Filed again (2026-12-07, the owner approved it 2026-12-06 and asked for it 2026-12-07; notes/todo.md item 0):** a bill
   that dies with its session is often introduced again in the next under a new number, and stars and shared lists keyed
   "session:number" would point at the dead one. **Matching** (refiled.py, called by build_data.py's `refiled_links()` after

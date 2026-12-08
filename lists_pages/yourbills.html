@@ -1054,14 +1054,8 @@ async function drawFollow(slug) {
   if (f[slug] && (f[slug].title !== l.title || f[slug].group !== (l.group || ""))) { f[slug] = { ...f[slug], title: l.title, group: l.group || "" }; writeFollows(f); }
   const t = TABS.get(id);
   if (t) { t.label = l.title || "A shared list"; t.maker = l.group || ""; t.count = bills.length; drawStrip(); }
-  const meta = (missing) => [l.group ? `<span class="grp">${esc(l.group)}</span>` : "", `<span>${billsText(bills.length)}</span>`,
-    l.updated ? `<span>updated ${fmtDay(l.updated.slice(0, 10))}</span>` : "", `<button type="button" class="linkish" data-unfollow="${esc(slug)}">Unfollow</button>`,
-    // (A list followed can be passed on too: the same Share menu as one's own, 2026-12-05, the owner.)
-    sharePop(slug, l.title || "A shared list"),
-    bills.length ? `<button type="button" class="linkish" data-addall="${esc(slug)}"${missing ? "" : " disabled"}>${missing ? "Add all to my watchlist" : "All on your watchlist"}</button>` : "",
-    `<span class="lmsg muted" data-msg="${esc(slug)}"></span>`].filter(Boolean).join("");
-  const missing = () => bills.filter((x) => !(`${x.session}:${x.num}` in readWatch(x.st))).length;
-  p.querySelector(".lmeta").innerHTML = meta(missing());
+  FOLLOWSIDES[slug] = l;
+  followMeta(slug);
   p.querySelector(".lintro").innerHTML = l.intro ? `<details class="quietbox intro"><summary>About this list</summary>${paras(l.intro)}</details>` : "";
   const sb = p.querySelector(".sbills");
   if (!bills.length) { if (t) t.items = null; sb.innerHTML = NO_BILLS; return; }
@@ -1076,12 +1070,41 @@ async function drawFollow(slug) {
   const rows = await OneList.items(bills);
   if (t) Object.assign(t, { items: rows, opt });
   FOLLOWED[slug] = rows; FOLLOWSIDES[slug] = l;
+  followMeta(slug);
   OneList.draw(sb, rows, opt);
   // (Its sections, with their counts, under its name in the column.)
   if (id === CUR && secList(id)) { drawStrip(); drawGbar(); }
   listNews(id);
   loaded(id, rows.map((x) => ({ key: x.key, last: x.last })), rows.filter(opt.isNew).map((x) => x.key));
   if (id === CUR) drawGbar();
+}
+// A followed list's line under its name: who made it, how many bills, Unfollow, Share, Add all to my watchlist, and Add
+// all's Undo or taking its bills off again (common.js's BulkWatch; FMETA[slug]: {ask: the take-off waiting for its confirm,
+// just: the step was taken in this visit, msg: what was said after an Undo}).
+const FMETA = {};
+function followMeta(slug) {
+  const l = FOLLOWSIDES[slug], p = panelOf(`follow:${slug}`);
+  if (!l || !p) return;
+  const bills = FOLLOWED[slug] || listBills(l), s = FMETA[slug] || {};
+  const missing = bills.filter((x) => !(`${x.session}:${x.num}` in readWatch(x.st))).length;
+  const bulk = BulkWatch.line(l, bills, s.ask || null, !!s.just, "Starred");
+  const off = !missing && !bulk && BulkWatch.offerOff(bills) ? `<button type="button" class="linkish" data-bulk="ask" data-slug="${esc(slug)}">Take them off</button>` : "";
+  p.querySelector(".lmeta").innerHTML = [l.group ? `<span class="grp">${esc(l.group)}</span>` : "", `<span>${billsText(bills.length)}</span>`,
+    l.updated ? `<span>updated ${fmtDay(l.updated.slice(0, 10))}</span>` : "", `<button type="button" class="linkish" data-unfollow="${esc(slug)}">Unfollow</button>`,
+    // (A list followed can be passed on too: the same Share menu as one's own, 2026-12-05, the owner.)
+    sharePop(slug, l.title || "A shared list"),
+    !bills.length ? "" : missing ? `<button type="button" class="linkish" data-addall="${esc(slug)}">Add all to my watchlist</button>`
+      : off || s.ask ? "<span>All on your watchlist</span>" : '<button type="button" class="linkish" disabled>All on your watchlist</button>',
+    off, `<span class="lmsg muted" data-msg="${esc(slug)}">${bulk.replace(/data-bulk="/g, `data-slug="${esc(slug)}" data-bulk="`) || s.msg || ""}</span>`].filter(Boolean).join("");
+}
+// After a list's bills went on or off the watchlist at once: its tab's stars, and Starred. (Bills taken off at once leave
+// Starred at once, not greyed in place to undo one by one: the line's Undo puts them back.)
+function bulkDrawn(slug) {
+  const id = `follow:${slug}`, t = TABS.get(id);
+  if (t?.items && panelOf(id)) OneList.draw(panelOf(id).querySelector(".sbills"), t.items, t.opt);
+  const on = new Set(allStarred().map((b) => crossKey(b.st, b.session, b.num)));
+  ITEMS = ITEMS.filter((x) => on.has(x.key));
+  draw(); schedule();
 }
 function drawFollows() { return Promise.all(Object.keys(readFollows()).filter((s) => !editKeyFor(s)).map(drawFollow)); }
 
@@ -1235,20 +1258,37 @@ $("panels").addEventListener("click", (e) => {
   }
   const a = e.target.closest("button[data-addall]");
   if (a) {
-    let n = 0;
-    for (const x of FOLLOWED[a.dataset.addall] || []) {
-      const w = readWatch(x.st), k2 = `${x.session}:${x.num}`;
-      if (k2 in w) continue;
-      // (The list's own side only where the list states sides; otherwise no side yet, as any star.)
-      w[k2] = { seen: x.last || today(), stance: FOLLOWSIDES[a.dataset.addall] ? explicitSide(FOLLOWSIDES[a.dataset.addall], x) : null };
-      writeWatch(x.st, w);
-      n++;
-    }
-    a.disabled = true; a.textContent = "All on your watchlist";
-    const m = a.parentElement.querySelector("[data-msg]");
-    if (m) m.textContent = `Added ${n} bill${n === 1 ? "" : "s"} to Starred.`;
+    const slug = a.dataset.addall, l = FOLLOWSIDES[slug];
+    if (!l) return;
+    // (The list's own side only where the list states sides; otherwise no side yet, as any star. Kept for its Undo.)
+    BulkWatch.addAll(l, FOLLOWED[slug] || listBills(l), today());
+    FMETA[slug] = { just: true };
     countUse("your-bills/added all");
-    draw(); schedule();
+    followMeta(slug);
+    panelOf(`follow:${slug}`)?.querySelector('[data-bulk="undo"]')?.focus();
+    bulkDrawn(slug);
+    return;
+  }
+  // Add all's Undo, and taking a followed list's bills off again (with its confirm step).
+  const bk = e.target.closest("button[data-bulk]");
+  if (bk) {
+    const slug = bk.dataset.slug, l = FOLLOWSIDES[slug], how = bk.dataset.bulk;
+    if (!l) return;
+    const rows = FOLLOWED[slug] || listBills(l), s = (FMETA[slug] ||= {});
+    s.msg = "";
+    if (how === "undo") {
+      const p = BulkWatch.pending(slug), n = BulkWatch.undo(slug);
+      s.msg = p?.kind === "off" ? `Put ${n} bill${n === 1 ? "" : "s"} back on your watchlist.` : `Took ${n} bill${n === 1 ? "" : "s"} back off your watchlist.`;
+      s.just = false;
+      countUse(`your-bills/undid ${p?.kind === "off" ? "take off" : "add all"}`);
+    }
+    if (how === "ask") s.ask = BulkWatch.plan(l, rows);
+    if (how === "cancel") s.ask = null;
+    if (how === "off") { BulkWatch.takeOff(l, s.ask ? s.ask.go : []); s.ask = null; s.just = true; countUse("your-bills/took all off"); }
+    followMeta(slug);
+    const box = panelOf(`follow:${slug}`)?.querySelector(".lmeta");
+    box?.querySelector(how === "ask" ? '[data-bulk="off"], [data-bulk="cancel"]' : "[data-bulk], [data-addall], [data-unfollow]")?.focus();
+    if (how === "undo" || how === "off") bulkDrawn(slug);
     return;
   }
   const sh = e.target.closest("a[data-share]");
