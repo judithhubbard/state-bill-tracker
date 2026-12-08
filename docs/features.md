@@ -1019,8 +1019,10 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
 - **Action rows name the committee, fewer at once, and "approved, now in" (2026-12-03, the owner; live, not behind a
   flag):** a committee's rows say which: "Assembly Appropriations chair, Asm. Lisa Swain", "Senate Military and Veterans'
   Affairs members who don't sponsor it" (taGroupsOf()'s `cn`: the committee's short name, the house once). The members'
-  rows fold under "More people to ask (N) ›" where the first of them would be (taList(); open while one's draft is), so
-  the chair, the sponsor and your own legislators show first; testimony and funding rows are as before. (The line "Approved by the
+  rows fold under "More people to ask (N) ›" (taList(); open while one's draft is), so the chair, the sponsor and your
+  own legislators show first; testimony and funding rows are as before. Since 2026-12-08 (the owner: it sat between
+  rows) the button comes after every row it doesn't fold ("Find yours ›", your legislators, a second house's chair, a
+  leader), at the end of its "To pass it" group, with the folded rows right under it when open. (The line "Approved by the
   Assembly Military and Veterans' Affairs Committee Oct 22; now in Appropriations" first under "Next", `movedOf()`, was
   dropped on 2026-12-06 by the owner; New Jersey's money line now says "This bill would cost money, so it also goes to
   the ...".) A bill that died when its session ended gets no committee rows (nobody can put it on an agenda).

@@ -6157,16 +6157,24 @@ function taList(b, stance) {
   const fu = groups.filter((g) => g.fu), asks = groups.filter((g) => !g.fu && g.kind !== "thanks"), thx = groups.filter((g) => !g.fu && g.kind === "thanks");
   // ("To pass it" and "To fund it", a small heading before each group when both have rows.)
   const two = asks.some((g) => g.grp === "fund") && asks.some((g) => g.grp === "pass");
-  const head = (g, i) => (two && g.grp && g.grp !== asks[i - 1]?.grp && g.kind !== "where" && g.kind !== "note" ? `<li class="ta2-grp">${g.grp === "fund" ? "To fund it" : "To pass it"}</li>` : "");
-  // Fewer rows at once (2026-12-03, the owner): the committee members' rows fold under "More people to ask (N) ›", where the last
-  // of them would be; the chair, the sponsor and your own legislators stay in view. (Open while one's draft is.)
+  // Fewer rows at once (2026-12-03, the owner): the committee members' rows fold under "More people to ask (N) ›"; the chair,
+  // the sponsor and your own legislators stay in view. (Open while one's draft is.) The button comes after every row it
+  // doesn't fold, the folded rows right under it when open (2026-12-08, the owner: it sat where the members' rows had been,
+  // so "Your representative and senators", a chair voting at a posted meeting, a leader or a hearing's row came after it).
+  // With two groups the button ends its own, "To pass it": a "To fund it" group after it stays after it.
   const folds = asks.filter((g) => /^members\b/.test(g.k)), more = st.more || folds.some((g) => st.m === g.k || st.did === g.k || st.noted?.k === g.k);
   const nMore = folds.reduce((n, g) => n + g.people.length, 0);
-  const askHtml = asks.map((g, i) => {
-    if (!folds.includes(g)) return head(g, i) + row(g);
-    if (g !== folds[folds.length - 1]) return "";
-    return `${head(g, i)}<li class="ta2-more"><button type="button" class="linkish" data-ta-more="${b.idx}" aria-expanded="${more}">${more ? "Fewer people" : `More people to ask (${num(nMore)}) ›`}</button></li>${more ? folds.map(row).join("") : ""}`;
-  }).join("");
+  const MORE = { k: "", grp: folds[0]?.grp };
+  let seq = asks;
+  if (folds.length) {
+    const end = asks.map((g) => g.grp === MORE.grp).lastIndexOf(true), nx = asks.findIndex((g, i) => i > end && g.grp && g.grp !== MORE.grp);
+    const cut = nx < 0 ? asks.length : nx, keep = (gs) => gs.filter((g) => !folds.includes(g));
+    seq = [...keep(asks.slice(0, cut)), MORE, ...(more ? folds : []), ...keep(asks.slice(cut))];
+  }
+  const head = (g, i) => (two && g.grp && g.grp !== seq[i - 1]?.grp && g.kind !== "where" && g.kind !== "note" ? `<li class="ta2-grp">${g.grp === "fund" ? "To fund it" : "To pass it"}</li>` : "");
+  const askHtml = seq.map((g, i) => head(g, i) + (g === MORE
+    ? `<li class="ta2-more"><button type="button" class="linkish" data-ta-more="${b.idx}" aria-expanded="${more}">${more ? "Fewer people" : `More people to ask (${num(nMore)}) ›`}</button></li>`
+    : row(g))).join("");
   return `<div class="ta ta2" data-ta="${b.idx}" data-tastance="${stance === "oppose" ? "oppose" : stance ? "support" : ""}">${fu.length ? `<ul class="ta2-who ta2-fu">${fu.map(row).join("")}</ul>` : ""}${asks.length ? `<ul class="ta2-who">${askHtml}</ul>` : ""}${thx.length ? `<ul class="ta2-who ta2-thx">${thx.map((g) => row(g).replace('class="ta2-row', 'class="ta2-row thx')).join("")}</ul>` : ""}</div>`;
 }
 // The panel redrawn in place wherever it shows (the bill's panel, its watchlist card).
