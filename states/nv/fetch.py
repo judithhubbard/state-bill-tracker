@@ -64,9 +64,10 @@ data/nv/<year>/:
   phone, Las Vegas office, committees serving); members.json: [{"house", "district", "name" ("Monroe-Moreno,
   Daniele"), "post", "party", "county", "status" ("Currently Serving", or "Served in the Nevada Assembly 2023-2025.
   Resigned October 6, 2025."), "page" ("" for a member who left: the list links only a biography PDF, "bio"), "full"
-  ("Daniele Monroe-Moreno"), "carson_office", "carson_phone", "las_vegas_office", "committees"}]. The pages' email
-  addresses are hidden by Cloudflare's email obfuscation (a script decodes them in the browser): not decoded, and left
-  out of the saved pages. A district's page shows its member at the end of the session. Read once for a past session,
+  ("Daniele Monroe-Moreno"), "carson_office", "carson_phone", "las_vegas_office", "committees", "email",
+  "page_email"}]. The pages' email addresses are hidden by Cloudflare's email obfuscation (a script decodes them in the
+  browser); on members' lists and pages only, they are decoded (the owner's decision, 2026-12-07: `cf_email()`, kept
+  only when the address is at asm.state.nv.us or sen.state.nv.us; elsewhere left out of the saved pages). A district's page shows its member at the end of the session. Read once for a past session,
   weekly for the newest one with members. The next session's list (members-elect, from November) has the rooms,
   Carson City phone and term in its second line ("term_ends", read into the same fields), and its new members' pages
   answer 500 until the session is set up: those are tried once a run and kept when they fail.
@@ -87,7 +88,7 @@ plus the votes of bills that had one.
 
 Not downloaded: bill texts, amendments, fiscal notes, exhibits, agendas and the minutes of meetings that reported no
 bill (PDFs or other pages);
-the veto messages (under /Reports/, which robots.txt bars); the Histories (PDFs); members' email addresses (above).
+the veto messages (under /Reports/, which robots.txt bars); the Histories (PDFs).
 
 data/nv/incomplete says "running" during the first copy, then lists what was never downloaded (a session's bill list,
 a listed bill's Overview, a session's members); it is removed when nothing is missing. Votes and committees fill in on
@@ -189,10 +190,29 @@ def curl(url):
         os.remove(part)
 
 
-def strip_scripts(page):
+# A legislator's address at the Legislature's own domains, the only thing kept from Cloudflare's obfuscation.
+LEG_EMAIL = re.compile(r"[A-Za-z0-9][A-Za-z0-9._'-]*@(?:asm|sen)\.state\.nv\.us")
+CF_LINK = re.compile(r'<(a|span)\b[^>]*?(?:href="/cdn-cgi/l/email-protection#([0-9a-fA-F]+)"|data-cfemail="([0-9a-fA-F]+)")'
+                     r'[^>]*>.*?</\1>|<a\b[^>]*href="/cdn-cgi/l/email-protection"[^>]*>.*?</a>', re.S)
+
+
+def cf_email(code):
+    """An address hidden by Cloudflare's email obfuscation (the owner's decision, 2026-12-07, for members' pages only):
+    the hex's first byte is the key, each byte after it XOR the key one character. "" unless it is a legislator's
+    address at asm.state.nv.us or sen.state.nv.us."""
+    try:
+        b = bytes.fromhex(code or "")
+        addr = "".join(chr(x ^ b[0]) for x in b[1:]).strip()
+    except (ValueError, IndexError):
+        return ""
+    return addr.lower() if LEG_EMAIL.fullmatch(addr) else ""
+
+
+def strip_scripts(page, emails=False):
+    """The page without scripts and styles. Cloudflare's obfuscated email addresses are left out, or, on members' pages
+    (emails=True), replaced by the decoded address when it is a legislator's."""
     page = re.sub(r"<script\b.*?</script>|<style\b.*?</style>", "", page, flags=re.S)
-    # Cloudflare's obfuscated email addresses: left out, not decoded.
-    page = re.sub(r'<a href="/cdn-cgi/l/email-protection[^"]*">.*?</a>', "", page, flags=re.S)
+    page = CF_LINK.sub(lambda x: cf_email(x.group(2) or x.group(3)) if emails else "", page)
     return re.sub(r"\n\s*\n+", "\n", page)
 
 
@@ -842,6 +862,7 @@ def parse_member_list(page, house, sess):
         link = re.search(rf'href="(/App/Legislator/A/{house}/{sess}/\d+)"', row[0])
         bio = re.search(r'href="(/Session/Legislator/[^"]+\.pdf)"', row[0])
         who = text(cells[1]).split("\n")
+        hidden = re.search(r'(?:email-protection#|data-cfemail=")([0-9a-fA-F]+)', row[1] or "")
         m = {"house": house, "district": int(district.group(1)), "name": who[0].strip(),
              "post": " ".join(x.strip() for x in who[1:] if x.strip()), "party": flat(cells[2]),
              "county": flat(cells[4]), "status": flat(row[1] or ""),
@@ -856,6 +877,11 @@ def parse_member_list(page, house, sess):
                      "Carson City Phone": "carson_phone", "Las Vegas Phone": "las_vegas_phone"}
             m.update({names[k]: v.strip() for k, v in fields})
             m["status"] = ""
+        # The second line's email: Cloudflare-obfuscated on the site, decoded (or already decoded in a saved copy).
+        addr = cf_email(hidden.group(1)) if hidden else ""
+        plain = LEG_EMAIL.search(flat(row[1] or "")) if not addr else None
+        if addr or plain:
+            m["email"] = addr or plain.group(0).lower()
         out.append(m)
     return out
 
@@ -877,6 +903,9 @@ def parse_member_page(page):
                 label, value = (x.strip() for x in line.split(":", 1))
                 key = {"Office": "office", "Phone": "phone", "Fax": "fax", "Cell": "cell"}.get(label, label.lower())
                 info[f"{place}_{key}"] = value
+        addr = LEG_EMAIL.search(text(contact.group(0)))  # decoded when the page was saved (strip_scripts)
+        if addr:
+            info["page_email"] = addr.group(0).lower()
     comms = re.search(r"<h2>Committees Serving</h2>.*?<ul[^>]*>(.*?)</ul>", page, re.S)
     if comms:
         info["committees"] = [flat(x) for x in re.findall(r"<li>(.*?)</li>", comms.group(1), re.S)]
@@ -888,14 +917,44 @@ def vacant(m):
     return (m.get("name") or "").strip().lower() == "vacant"
 
 
+def emails_from_saved(out_dir, path, sess):
+    """Members' emails from the lists saved by the last refresh, with no request: a members.json written before the
+    emails were decoded (2026-12-07) gets them without waiting a week for the next refresh."""
+    try:
+        saved = json.load(open(path, encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    if any("email" in m for m in saved.get("members", [])):
+        return
+    got = {}
+    for house in ("Assembly", "Senate"):
+        try:
+            with open(os.path.join(out_dir, f"{house.lower()}.html"), encoding="utf-8") as f:
+                rows = parse_member_list(f.read(), house, sess)
+        except OSError:
+            continue
+        got.update({(m["house"], m["district"], m["name"]): m["email"] for m in rows if m.get("email")})
+    n = 0
+    for m in saved.get("members", []):
+        e = got.get((m["house"], m["district"], m["name"]))
+        if e:
+            m["email"] = e
+            n += 1
+    if n:
+        save(saved, path)
+        print(f"{sess} members: {n} emails from the saved lists", flush=True)
+
+
 def members(year, folder, state, newest):
     """Each house's member list and every member's page: weekly for the newest session with members, else once."""
     last = state.get("members") or ""
-    if last and (not newest or last >= ago(WEEKLY)):
-        return True
     sess = session_name(year)
     out_dir = os.path.join(folder, "members")
     path = os.path.join(out_dir, "members.json")
+    if last and (not newest or last >= ago(WEEKLY)):
+        if newest:
+            emails_from_saved(out_dir, path, sess)
+        return True
     found, ok = [], True
     for house in ("Assembly", "Senate"):
         page = request(f"/App/Legislator/A/{house}/{sess}", f"{year} {house} members", "<table")
@@ -904,7 +963,7 @@ def members(year, folder, state, newest):
             ok = False
             continue
         os.makedirs(out_dir, exist_ok=True)
-        save_text(strip_scripts(page), os.path.join(out_dir, f"{house.lower()}.html"))
+        save_text(strip_scripts(page, emails=True), os.path.join(out_dir, f"{house.lower()}.html"))
         found += rows
     if not found:
         return os.path.exists(path)
@@ -920,7 +979,7 @@ def members(year, folder, state, newest):
         page = request(page_path, f"{year} {name}", "contactInfo", tries=1)
         if page is None:
             continue
-        page = strip_scripts(page)
+        page = strip_scripts(page, emails=True)
         save_text(page, os.path.join(out_dir, f"{name}.html"))
         got += 1
     for m in found:
