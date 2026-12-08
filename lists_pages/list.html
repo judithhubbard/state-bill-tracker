@@ -356,7 +356,8 @@ function makerTip(l) {
 }
 // ---- The top of the page (2026-12-08, the owner): under the title and what the list is about, one quiet line, "A list by
 // Judith Hubbard · 107 bills · updated Dec 8"; then one row of actions: Follow, a real button ("Following ✓" once followed,
-// pressed again to unfollow), and "Add all to my watchlist" beside it; on a list made in this browser, Edit and Share ▾.
+// pressed again to unfollow), "Add all to my watchlist" and Share ▾ beside it (the same menu as the maker's: copy the list's
+// link, its /by/ address when it has one, or send it; 2026-12-08, the owner); on a list made in this browser, Edit and Share ▾.
 // What they say ("It's in Your bills.", Add all's Undo) goes on its own line under the row. (Follow is the first step
 // for a visitor now: the "Follow this list" prompt above the bills, 2026-12-05, is gone from this page.) ----
 const shortDay = (d) => { const t = new Date(`${d}T12:00`); return t.toLocaleDateString("en-US", { month: "short", day: "numeric", ...(t.getFullYear() !== THIS_YEAR ? { year: "numeric" } : {}) }); };
@@ -394,7 +395,7 @@ function drawButtons() {
   const add = !n ? "" : missing ? '<button type="button" class="linkish" id="addAll">Add all to my watchlist</button>' : `<span class="lall">All on your watchlist${off}</span>`;
   $("acts").innerHTML = OWN
     ? `<a class="btn" href="${readNamed()[LIST.slug] ? `/lists/edit/#${esc(encodeURIComponent(LIST.slug))}` : "/your-bills/#starred"}">Edit</a>${sharePop(LIST.slug, LIST.title || "Shared list", LIST.by)}`
-    : `<button type="button" class="btn${on ? "" : " primary"}" id="follow" aria-pressed="${on}"${on ? ' title="Unfollow"' : ""}>${on ? "Following ✓" : "Follow"}</button>${add}`;
+    : `<button type="button" class="btn${on ? "" : " primary"}" id="follow" aria-pressed="${on}"${on ? ' title="Unfollow"' : ""}>${on ? "Following ✓" : "Follow"}</button>${add}${sharePop(LIST.slug, LIST.title || "Shared list", LIST.by)}`;
   setMsg(msg);
 }
 $("actbox").addEventListener("click", (e) => {

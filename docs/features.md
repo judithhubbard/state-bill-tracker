@@ -1379,7 +1379,10 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   (its introduction), then one quiet line, "A list by Judith Hubbard · 107 bills · updated Dec 8" (the year only when it
   isn't this year); then one row of actions: Follow as a real button ("Following ✓" once followed; pressed again, it
   unfollows) with "Add all to my watchlist" as a link beside it ("All on your watchlist", with "Take them off" when
-  that applies); on a list made in this browser, Edit and Share ▾ instead. What they say ("It's in Your bills.", Add
+  that applies), then Share ▾ (the owner, 2026-12-08: visitors pass lists on too), the same menu as the maker's (common.js's
+  `sharePop()`: Copy link, Preview, email and social links, for the list's /by/ address when it has one, else
+  /list/<slug>; nothing in it is the maker's alone, the key and "Use this list on another device" are on Your bills); on a
+  list made in this browser, Edit and Share ▾ instead. What they say ("It's in Your bills.", Add
   all's Undo, the take-off's question) is on its own line under the row (`#msg`). "Made this list?" is at the bottom
   of the page, above the footer. The "Follow this list" prompt above the bills is gone from this page. Sort by and
   Collapse all share one line above the bills (on a phone, Collapse all at the right of "Sort by:"), with "Write to
