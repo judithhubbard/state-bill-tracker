@@ -254,6 +254,31 @@ export default {
           for (const k of page.keys) if (!k.name.startsWith("rate:")) out[k.name] = await getJSON(env, k.name);
           return reply(req, { exported: new Date().toISOString(), keys: out, cursor: page.list_complete ? null : page.cursor });
         }
+        // The group pages' index for lists made before it (2026-12-08): POST /admin/by-backfill[?cursor=...][&dry=1], a page
+        // of 200 stored keys at a time (the free plan's 1,000 KV calls a request), until "cursor" is null
+        // (lists_admin.py by-backfill). Each group list joins its group's by:<gslug> ("lists"; its short name, if it has
+        // one, in "names") and keeps its gslug. Safe to run again: it only adds what's missing. dry=1 changes nothing.
+        if (parts[1] === "by-backfill" && req.method === "POST") {
+          const dry = url.searchParams.get("dry") === "1";
+          const page = await env.LISTS.list({ prefix: "list:", cursor: url.searchParams.get("cursor") || undefined, limit: 200 });
+          const codes = new Map(), groups = new Map(), touched = new Set(), added = [];
+          for (const k of page.keys) {
+            const l = await getJSON(env, k.name);
+            if (!l || !l.code) continue;
+            if (!codes.has(l.code)) codes.set(l.code, await getJSON(env, `code:${l.code}`));
+            const c = codes.get(l.code);
+            const g = l.gslug || (c ? c.slug || slugify(c.group) : "");
+            if (!g) continue;
+            if (!groups.has(g)) groups.set(g, await groupIndex(env, g));
+            const ix = groups.get(g);
+            if (!ix.group) { ix.group = l.group || (c && c.group) || ""; touched.add(g); }
+            if (!ix.lists.includes(l.slug)) { ix.lists.push(l.slug); touched.add(g); added.push({ slug: l.slug, gslug: g }); }
+            if (l.short && !ix.names[l.short]) { ix.names[l.short] = l.slug; touched.add(g); }
+            if (!l.gslug) { l.gslug = g; if (!dry) await env.LISTS.put(k.name, JSON.stringify(l)); }
+          }
+          if (!dry) for (const g of touched) await env.LISTS.put(`by:${g}`, JSON.stringify(groups.get(g)));
+          return reply(req, { dry, added, groups: [...touched], cursor: page.list_complete ? null : page.cursor });
+        }
         if (parts[1] === "codes" && req.method === "POST") {
           const body = await req.json().catch(() => ({}));
           const group = String(body.group || "").trim().slice(0, 100);

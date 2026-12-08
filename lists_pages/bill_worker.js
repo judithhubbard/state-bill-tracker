@@ -389,8 +389,10 @@ function listTags(l, slug) {
   return { title, desc, url: l.by ? `${ROOT}${l.by}` : `${ROOT}list/${slug}`, image: one ? `${ROOT}cards/${one}.png` : "", alt: `${one ? NAMES[one] : "Shared list"} · State Bill Tracker` };
 }
 // (A group's list with a short name, asked for at /list/<slug> or at an earlier short name: forwarded to its address,
-// /by/<group>/<short>, for good: 301, with the query kept. The page reads the list's slug from <meta name="list-slug">.)
-const forward = (url, by) => new Response(null, { status: 301, headers: { location: `/${by}${url.search}`, "cache-control": LIST_CACHE } });
+// /by/<group>/<short>, with the query kept. A temporary 302 for now (2026-12-08, the owner): a browser keeps a 301 for
+// good, and a list's short name can still change or be cleared. The page reads the list's slug from
+// <meta name="list-slug">.)
+const forward = (url, by) => new Response(null, { status: 302, headers: { location: `/${by}${url.search}`, "cache-control": LIST_CACHE } });
 async function listPage(env, url, slug, by = null) {
   const l = by ? await listData("", `/by/${by[0]}/${by[1]}`) : await listData(slug);
   if (l.by && (!by || l.by !== `by/${by[0]}/${by[1]}`)) return forward(url, l.by);

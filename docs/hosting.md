@@ -121,7 +121,14 @@ Moved from CLAUDE.md (2026-12-02), word for word.
   introduction and notes, and view counts (KV's free tier allows 1,000 writes a day, so other lists aren't counted);
   saves at least 10 seconds apart. **`lists_admin.py`** now talks to `state-lists` (token in ~/.state_lists_admin, also
   the Worker secret ADMIN_TOKEN): `lists`, `list-hide`/`list-show SLUG`, `list-delete SLUG`, codes as before. Every
-  state's `listsApi`, New York's included, points at state-lists.
+  state's `listsApi`, New York's included, points at state-lists. `lists-short SLUG SHORT` and `by-backfill [--dry]`
+  (2026-12-08) set a group list's short address and put lists made before it on their group's page (docs/features.md).
+- **The Pages Function's routes** (tools/bill_worker.py writes `_routes.json`; everything else is plain files and costs no
+  Function request): `/*/bill/*` (bill pages), `/issues/*.xml` but not `/issues/*/feed.xml` (an issue's feed for one
+  state), `/list/*` (a shared list's page with its preview; a group list with a short name is forwarded, 302, to its
+  /by/ address) and `/by/*` (2026-12-08: /by/<group>, a group's lists, and /by/<group>/<short>, a group's list). The
+  Function reads the lists from the lists Worker's workers.dev address (`LISTS`), not from a route on the site: the
+  Worker's own routes on statebilltracker.org stay /manage and /admin/* only.
 - **`artifact_urls.json` is empty.** Never publish to the NY Claude copies from here.
 
 The notes below are ny-bill-tracker's, copied as they were. They describe the code as it stands.

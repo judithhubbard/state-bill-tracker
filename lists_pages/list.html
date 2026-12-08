@@ -30,9 +30,11 @@
 .byline a:hover { text-decoration: underline; }
 .intro { margin: 0 0 16px; overflow-wrap: anywhere; }
 .intro p { margin: 0 0 10px; }
-h1#title { position: relative; }
-/* "Made this list?" sits in the heading but reads as a small note (2026-12-04, the owner: too big). */
-#title .maker { display: block; margin-top: 6px; font: 400 14px/1.4 var(--body); color: var(--ink-2); letter-spacing: 0; }
+/* "Made this list?": a small note under the title, below "A list by <group>" (2026-12-04, the owner: too big in the
+   heading; 2026-12-08, the owner: below the group's line). */
+.makerline { position: relative; margin: -2px 0 8px; }
+.makerline:empty { display: none; }
+.makerline .maker { display: block; font: 400 14px/1.4 var(--body); color: var(--ink-2); letter-spacing: 0; }
 /* First steps for visitors (2026-12-05): one line, one button, a quiet ×. */
 .nudge { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 18px; padding: 8px 8px 8px 10px; background: var(--st-3); border-radius: 8px; font-size: 14px; }
 .nudge .nudge-t { flex: 1 1 200px; min-width: 0; }
@@ -50,6 +52,7 @@ h1#title { position: relative; }
   <p class="back"><a href="/">&larr; State Bill Tracker</a><span id="stLink"></span></p>
   <h1 id="title">&nbsp;</h1>
   <p class="byline" id="byline" hidden></p>
+  <p class="makerline" id="maker"></p>
   <p class="sub lmeta" id="by">&nbsp;</p>
   <div class="intro" id="intro"></div>
   <div id="nudge"></div>
@@ -88,7 +91,7 @@ function gone(text) {
   document.title = "Shared list · State Bill Tracker";
   $("title").textContent = "List not found";
   $("by").textContent = text;
-  $("intro").innerHTML = ""; $("bills").innerHTML = ""; $("stLink").innerHTML = ""; $("byline").hidden = true;
+  $("intro").innerHTML = ""; $("bills").innerHTML = ""; $("stLink").innerHTML = ""; $("byline").hidden = true; $("maker").innerHTML = "";
 }
 // The list's bills in the same rows as Your bills (onelist.js, watchrows.js): the same groups and order, each row opening
 // its bill's card in place, drawn by its state's page in a frame (embed.js's Opener).
@@ -114,7 +117,7 @@ async function load() {
   const one = LIST.state !== "all";
   document.title = `${LIST.title || "Shared list"} · State Bill Tracker`;
   $("title").textContent = LIST.title || "Shared list";
-  if (!editKeyFor(LIST.slug) && !madeHere(LIST)) $("title").insertAdjacentHTML("beforeend", makerTip(LIST));
+  $("maker").innerHTML = !editKeyFor(LIST.slug) && !madeHere(LIST) ? makerTip(LIST) : "";
   $("stLink").innerHTML = one ? ` &middot; <a href="/${esc(LIST.state)}/">${esc(stName(LIST.state))}</a>` : "";
   const bills = listBills(LIST);
   // A list made in this browser (it holds the list's key): Edit and Share instead of Follow, and never in the lists it follows.
