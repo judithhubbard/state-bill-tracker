@@ -5822,7 +5822,10 @@ function taGroupsOf(b, stance) {
       const first = mineRows[0];
       Object.assign(first, { k: "yours", label: `${ps.length > 1 ? "Your legislators" : `Your ${MEMBER[ps[0].house]}`}, ${titledList(ps)}`, people: ps,
         kind: "ask", ask: askText, desc: `${onLine}${askLine}`.trim() || `Ask ${them} to ${askText}.`, role: on.length ? `${titledList(on)} ${on.length > 1 ? "sit" : "sits"} on the committee.` : `${ps.length > 1 ? "Represent" : "Represents"} you.`,
-        grp: fundNow ? first.grp : "pass", onComm: on.length > 0, what: undefined, cw: first.cw, meet: first.meet, extra: undefined });
+        grp: fundNow ? first.grp : "pass", onComm: on.length > 0, what: undefined, cw: first.cw, meet: first.meet, extra: undefined,
+        // (Its draft asks each what's theirs, 2026-12-08, the owner: the committee vote only of those on the committee, the
+        // rest of everyone: taDraft()'s g.split.)
+        split: on.length ? { on, cw: mineRows.find((g) => /^mine/.test(g.k))?.cw || "the committee", asks } : null });
       rows = rows.filter((g) => g === first || !mineRows.includes(g));
     }
     const mineG = rows.find((g) => g !== decide && g !== press && asking(g) && !g.gov && g.people?.length && g.people.every(isMineP));
@@ -6096,6 +6099,15 @@ function taDraft(b, g, stance, all) {
       line = `I know you voted ${x.how === "yes" ? "for" : "against"} ${what}${when}, but if ${EXEC.the} vetoes it, please ${opp ? "don't vote to override" : "vote to override"}.`;
     } else { subject = `${n}: if ${EXEC.the} vetoes it`; line = `I'm writing ${opp ? "in opposition to" : "in support of"} ${what}. ${g.please}`; }
   }
+  // Your legislators in one letter, each asked what's theirs (taGroupsOf()'s merged row, 2026-12-08, the owner):
+  // "Assemblywoman Reynolds-Jackson, as a member of the Assembly Appropriations Committee, please vote yes when it comes up.
+  // All of you, please sign on as co-sponsors."
+  else if (g.split) {
+    const S = g.split, one = (p) => `${GREET[p.house]} ${shortName(p.name)}`;
+    const asks = S.asks.map((a) => a.replace(/sign on as a co-sponsor/, ps.length > 1 ? "sign on as co-sponsors" : "$&"));
+    subject = `${n}: I ${opp ? "oppose" : "support"} it`;
+    line = `I'm writing ${opp ? "in opposition to" : "in support of"} ${what}. ${andList(S.on.map(one))}, as ${S.on.length > 1 ? "members" : "a member"} of ${S.cw}, please vote ${opp ? "no" : "yes"} when it comes up.${asks.length ? ` ${ps.length > 1 ? "All of you" : "And"}, please ${andList(asks)}.` : ""}`;
+  }
   // (The sponsor of a bill waiting for the committee's agenda: thanks, and the ask to press the chair, named.)
   else if (g.sponsorAsk) { subject = `Thank you for sponsoring ${n}`; line = `Thank you for sponsoring ${what}. Please press ${g.sponsorAsk.chair}, who chairs ${g.cw || "the committee"}, to ${g.sponsorAsk.agenda}.`; }
   else if (g.kind === "tell") { subject = `${n}: I ${opp ? "oppose" : "support"} it`; line = `I'm writing ${opp ? "in opposition to" : "in support of"} ${what}${g.meet ? `, which is on the committee's agenda for ${long(g.meet.when)}` : ""}.`; }
@@ -6122,7 +6134,9 @@ function phoneScript(b, g, stance, d, phone, sign) {
     : g.kind === "vote" ? `vote ${opp ? "no" : "yes"} on ${g.what || "it"}${md || (g.cw ? " when it comes up in committee" : "")}`
     : g.kind === "tell" ? "" : (g.ask || "").replace(/\s*\(.*?\)\s*$/, "");
   const me = sign.trim() ? `Hi, I'm ${sign.trim()}.` : "Hi, I'm [your name], from [your town].";
-  const asking = !ask ? "" : many ? ` I'm asking ${esc(who)}${spons ? ", its sponsors," : ""} to ${esc(ask)}.` : ` Please ask ${esc(who)}${spons ? ", its sponsor," : ""} to ${esc(ask)}.`;
+  const S = g.split, sAsks = S ? S.asks.map((a) => a.replace(/sign on as a co-sponsor/, many ? "sign on as co-sponsors" : "$&")) : [];
+  const asking = S ? ` I'm asking ${esc(andList(S.on.map(one)))} to vote ${opp ? "no" : "yes"} when it comes up in committee${sAsks.length ? `, and ${many ? "all of them" : "them"} to ${esc(andList(sAsks))}` : ""}.`
+    : !ask ? "" : many ? ` I'm asking ${esc(who)}${spons ? ", its sponsors," : ""} to ${esc(ask)}.` : ` Please ask ${esc(who)}${spons ? ", its sponsor," : ""} to ${esc(ask)}.`;
   return `<p class="ta2-call"><b>If you call:</b> “${esc(me)} I'm calling about ${esc(n)}, which I ${opp ? "oppose" : "support"}.${asking}”</p>`;
 }
 // The email as sent: greeting, ask, the person's reason, sign-off.
