@@ -2725,6 +2725,10 @@ def label_inputs(session, recs, hist_s):
                       "dates": dates, "earlier": sorted((e for e in hist_s[i].values() if e[0] < session), key=lambda e: (e[0], str(e[1]))),
                       "later": sorted((e for e in hist_s[i].values() if e[0] > session), key=lambda e: (e[0], str(e[1]))),
                       **({"partOf": pof[i]} if i in pof else {}), **({"into": pin[i]} if i in pin else {}),
+                      # (A vetoed bill's floor votes from its veto on: "Override failed, 30–40", billfacts.js's overrideWords().)
+                      **({"votes": [{"house": v[0], "kind": v[1], "date": str(v[3] or "")[:10], "yes": v[4], "no": v[5]}
+                                    for v in r.get("votes") or [] if v[1] == "F" and str(v[3] or "")[:10] >= (dates.get("vetoed") or "")[:10]]}
+                         if r["stage"] == 6 and dates.get("vetoed") else {}),
                       **({"narrow": True} if (r.get("narrow") or r.get("places")) else {}),
                       **({"stalledPair": True} if isinstance(r.get("stalledPair"), list) else {}),
                       **({"secondReport": sr[str(i)]} if str(i) in sr else {}),

@@ -420,4 +420,36 @@ say(future, bills.length, 0, "records with a step or vote dated after today (His
     + kinds.slice(0, 5).map(([k, v]) => `${v.length} "${k}" (${v[0]})`).join(", "));
   if (!/\bheardLines\(/.test(decl("historyBlock"))) fails.push(`${s}: tracker.html's historyBlock() doesn't show the bill's committee hearings (BF.heardLines())`);
 }
+// 12. A vetoed bill's latest action (2026-12-08, the owner): the veto, or a later attempt to override it, never the
+// housekeeping after it (California's AB 1064 of 2025, vetoed Oct 13, 2025, read "Consideration of Governor's veto stricken
+// from file. · Jan 22, 2026"). (a) The step its row names (realStep()) or its news day (newsDay(), the status rows') after
+// the veto day with no line about an override (or the governor's changes, New Jersey's conditional vetoes) and no floor
+// vote that day: FAIL. Found by its own words, not billfacts.js's lists, so a new state's wording is caught too.
+// (b) An override vote that fell short reads "Override failed" (with the vote where the record has it): FAIL otherwise.
+{
+  const TRY = /overr+(?:id|od)|sustain|notwithstanding|\bpoll\b|enrolled form|governor'?s (?:changes|recommendation)|over (?:the )?veto/i;
+  const routine = S.routine || BillFacts.ROUTINE;
+  const housekeeping = [], unworded = [];
+  for (const b of bills) {
+    const v = b.stage === 6 && b.dates.vetoed;
+    if (!v) continue;
+    const all = b.vers.flatMap((x) => x.actions);
+    const tried = (d) => b.votes.some((x) => x.kind === "F" && x.date === d) || all.some(([x, t]) => x === d && TRY.test(t || ""));
+    let d = "", t = null, nd = "";
+    try { [d, t] = BF.realStep(b); } catch (e) { continue; }
+    try { nd = BillFacts.newsDay(all, routine, b); } catch (e) {}
+    for (const [day, line] of [[d, t], [nd, all.filter(([x]) => x === nd).map(([, u]) => u).join(" / ")]]) {
+      // (Not a step of another bill in the record: New York's A7492 of 2019 holds its 2020 successor S7569.)
+      if (day && day > v && !tried(day) && !(day === d && t && BF.copyOf(b, d, t))) { housekeeping.push(`${b.n[0]} ("${String(line || "").slice(0, 60)}", ${day}; vetoed ${v})`); break; }
+    }
+    if (t && BillFacts.overrideFailed(t)) {
+      let row = "";
+      try { row = BF.withCopy(b, d, t, BF.plainAction(t, d, all, true)); } catch (e) {}
+      // (A twin's vote is named as that bill's, "HB 1174: Override failed": billfacts.js's withCopy().)
+      if (!/^(?:[^:]{2,20}: )?Override failed\b/.test(row) &&!/stricken from file/i.test(dayLines(b, d).join(" "))) unworded.push(`${b.n[0]} ("${t.slice(0, 40)}" -> "${row.slice(0, 40)}")`);
+    }
+  }
+  say(housekeeping, bills.length, 0, "vetoed bills whose latest action is housekeeping after the veto, not an override vote (add its wording to billfacts.js's VETO_PAPER or AFTER_VETO)");
+  say(unworded, bills.length, 0, "vetoed bills whose failed override doesn't read \"Override failed\" (billfacts.js's OVERRIDE_FAILED)");
+}
 console.log(JSON.stringify({ fails, looks }));
