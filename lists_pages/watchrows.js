@@ -135,15 +135,18 @@ const WatchRows = (() => {
     const what = `How a bill becomes law ${st === "us" ? "in Congress" : `in ${name}`}`;
     return `<a class="wr-stn wr-stlink" href="/${h(st)}/#how" target="_blank" rel="noopener" title="${h(what)} (opens in a new tab)">${h(name)}<span aria-hidden="true">\u00a0↗</span><span class="wr-vh">: ${h(what.replace(/^How/, "how"))} (opens in a new tab)</span></a>`;
   }
-  // (MOCK: the odds in a few words for the status column, "5% get out of committee"; the whole sentence where no shorter
-  // form is known.)
+  // The step's odds in a few words for the status column (billfacts.js's oddsLine() sentences): "5% get out of committee",
+  // "51% get out of Senate committee", "69% pass the floor vote", "60% become law" (on the governor's desk, or still
+  // waiting for the governor), "Nearly all become law". Any other sentence (an omnibus bill's line, a committee's odds
+  // with more after them) is kept whole.
   function shortOdds(s) {
+    if (/^Nearly every bill like this one .* becomes law once/.test(s || "")) return "Nearly all become law";
     const m = /(\d+%) of bills (.+?)\.?$/.exec(s || "");
     if (!m) return s || "";
-    const r = m[2].replace(/^get out of this committee$/, "get out of committee")
-      .replace(/^(?:that passed the \w+ )?get out of (\w+) committees$/, "get out of $1 committee")
-      .replace(/^that reach the \w+ floor pass it$/, "pass the floor vote")
-      .replace(/^still waiting for the governor .* became law$/, "become law");
+    const r = m[2].replace(/^(?:that passed the .+? )?get out of this committee$/, "get out of committee")
+      .replace(/^(?:that passed the .+? )?get out of (?:(.+?) )?committees$/, (a, h) => `get out of ${h ? `${h} ` : ""}committee`)
+      .replace(/^that reach the (?:.+? )?floor pass it$/, "pass the floor vote")
+      .replace(/^(?:about one place, person or group )?(?:that pass .+? become law|still waiting for .+? became law)$/, "become law");
     return r === m[2] ? s : `${m[1]} ${r}`;
   }
   function rowHtml(x, opt) {
@@ -183,12 +186,10 @@ const WatchRows = (() => {
     // (opt.rowOdds, a shared list's rows on /list/ and Your bills: the step's odds in grey under the title and note, as the
     // opened bill's "Next:" block says them (x.odds: the status row's, billfacts.js's oddsLine(); 2026-12-08, the owner);
     // not when the "New" line above already gives them, nor once the bill is open, rows.css.)
-    // (MOCK, 2026-12-08, not approved: three calmer ways for these odds, compared on /list/ with ?rows=a|b|c (list.html's
-    // styles). The number in <b> (bold only in "b"); the odds again in the status column, hidden but in "a" (short words,
-    // "5% get out of committee") and "c" (a small meter and the number, the sentence as its title).)
-    const pct = /(\d+)%/.exec(x.odds || "")?.[1];
-    const rodds = opt.rowOdds && x.odds && !odds ? `<span class="wr-odds wr-rodds">${pct ? h(x.odds).replace(`${pct}%`, `<b>${pct}%</b>`) : h(x.odds)}</span>` : "";
-    const oddsSide = rodds && pct ? `<span class="wr-oddsr" title="${h(x.odds)}"><span class="wr-meter" style="--p:${pct}%"></span><span class="wr-pct">${pct}%</span><span class="wr-short">${h(shortOdds(x.odds))}</span></span>` : "";
+    // (In the status column under the stage, in a few words, "5% get out of committee", the whole sentence as its title; the
+    // middle column keeps the title and note alone. 2026-12-08, the owner chose this of three mocks: the row felt crammed.
+    // rows.css's .wr-rodds.)
+    const rodds = opt.rowOdds && x.odds && !odds ? `<span class="wr-odds wr-rodds" title="${h(x.odds)}">${h(shortOdds(x.odds))}</span>` : "";
     // (No "Take action ›" on the row, 2026-11-26, the owner: the row itself opens its card, whose rows each have Draft ›.)
     // The status column, as on the state's Bills list: the pips, the status label, then the date of the latest action
     // and the deadline (lists_pages/rows.css). A bill out of time this session is greyed, as there.
@@ -215,7 +216,7 @@ const WatchRows = (() => {
     // The sponsors' party before the status words, "D", "R" or "D+R" (x.party: build_data.py's sponsor_class(), as on the
     // issue pages; none for committee bills; 2026-12-06), its meaning on the dotted word itself (partyTag()).
     const pty = partyTag(x.party), stg = `<span class="stg s${x.stage}${over}">${h(x.label)}</span>`;
-    const where = `<span class="wr-where bstat">${x.found ? BillFacts.pips(x.stage, uni, over.trim(), x.label, x.st) + (pty ? `<span class="wr-stl">${pty}${stg}</span>` : stg) + oddsSide : ""}`
+    const where = `<span class="wr-where bstat">${x.found ? BillFacts.pips(x.stage, uni, over.trim(), x.label, x.st) + (pty ? `<span class="wr-stl">${pty}${stg}</span>` : stg) + rodds : ""}`
       + `${when ? `<span class="stw">${when}</span>` : ""}</span>`;
     // (Outside the row's button, as "Filed again".)
     const why = opt.why ? opt.why(x) : "", whyLine = why ? `<p class="wr-why">${why}</p>` : "";
@@ -242,7 +243,7 @@ const WatchRows = (() => {
     const pinName = `${opt.byState || opt.oneState || x.st === "us" ? "" : `${name(x.st)} `}${numText(x.st, x.full || x.num)}`;
     const pin = `<div class="wr-pin" aria-hidden="true"><div class="wr-pin-in" data-pin="${h(id)}" title="Close this bill"><span class="wr-pn">${h(pinName)}</span><span class="wr-pt">${h(x.title)}</span><span class="wr-ps">${h(x.label)}</span><span class="wr-pc">Close ▴</span></div></div>`;
     return `<li class="wr-row${yr ? " wr-yr" : ""}${two ? " wr-two" : ""}${off}${fresh ? " wr-fresh" : ""}" data-key="${h(x.key)}"><button type="button" class="wr-btn rowbtn" data-open="${h(id)}" aria-controls="emb-${h(id)}" aria-expanded="${card != null}">`
-      + `<span class="wr-num">${st}${shown}${yr}${fresh ? '<span class="wr-newmark">New</span>' : ""}</span><span class="wr-tt">${h(x.title)}</span>${note ? `<span class="wr-note">${h(note)}</span>` : ""}${rodds}${news}${did}${where}</button>`
+      + `<span class="wr-num">${st}${shown}${yr}${fresh ? '<span class="wr-newmark">New</span>' : ""}</span><span class="wr-tt">${h(x.title)}</span>${note ? `<span class="wr-note">${h(note)}</span>` : ""}${news}${did}${where}</button>`
       + `${stLink}${btns}${whyLine}${back}<div class="wr-emb" id="emb-${h(id)}"${card != null ? "" : " hidden"}>${pin}${card || ""}</div></li>`;
   }
   // A group's heading: its name and note (when the group is one state's, that state's note on it), and anything the page
@@ -274,6 +275,9 @@ const WatchRows = (() => {
   const groupDay = (g, xs) => { const ds = new Set(xs.map((x) => x.date || "")); return ds.size === 1 && (g === "session" || g === "year") ? [...ds][0] : ""; };
   function draw(box, list, opt) {
     box.classList.add("wrows");
+    // (A shared list's rows, with their odds (opt.rowOdds): a little more room between the lines and calmer dates, rows.css's
+    // .wr-roomy; 2026-12-08, the owner.)
+    box.classList.toggle("wr-roomy", !!opt.rowOdds);
     // A group heading's ⓘ shows its note (once per box).
     if (!box.dataset.wrTips) {
       box.dataset.wrTips = "1";

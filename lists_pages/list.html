@@ -55,30 +55,7 @@
   .ycol .yl { text-decoration: none; background: color-mix(in srgb, var(--navy) 15%, transparent); font-weight: 700; }
 }
 @media (max-width: 899.98px) { .ycol { display: none; } }
-/* MOCK (2026-12-08, not approved): calmer closed rows, compared with ?rows=a|b|c and &dates=calm (set on <html> below).
-   All three: a little more room between the row's lines. */
-html[data-rows] .wrows .wr-btn { row-gap: 6px; }
-/* (a) The odds under the status, in a few words: "5% get out of committee". */
-html[data-rows="a"] .wrows .wr-rodds { display: none; }
-html[data-rows="a"] .wrows .wr-oddsr { display: block; margin-top: 5px; font-size: 12.5px; line-height: 1.35; color: var(--ink-2); }
-html[data-rows="a"] .wrows .wr-oddsr .wr-meter, html[data-rows="a"] .wrows .wr-oddsr .wr-pct { display: none; }
-/* (b) In the middle, smaller and set apart, the number standing out. */
-html[data-rows="b"] .wrows .wr-rodds { margin-top: 4px; font-size: 12.5px; color: var(--ink-2); }
-html[data-rows="b"] .wrows .wr-rodds b { font-weight: 700; font-size: 13.5px; color: var(--ink); }
-/* (c) A small meter and the number beside the status, the sentence as its title. */
-html[data-rows="c"] .wrows .wr-rodds { display: none; }
-html[data-rows="c"] .wrows .wr-oddsr { display: flex; align-items: center; gap: 7px; margin-top: 6px; font: 600 12.5px/1 var(--body); color: var(--ink-2); }
-html[data-rows="c"] .wrows .wr-meter { width: 46px; height: 6px; border-radius: 3px; background: linear-gradient(var(--navy), var(--navy)) 0 0 / var(--p) 100% no-repeat, var(--rule); }
-html[data-rows="c"] .wrows .wr-short { display: none; }
-/* Calmer dates: the last action's day and the deadline on their own lines, neither bold. */
-html[data-dates="calm"] .wrows .wr-where .stw > * { display: block; }
-html[data-dates="calm"] .wrows .wr-where .stw > * + *::before { content: none; }
-html[data-dates="calm"] .wrows .wr-dl { font-weight: 400; color: var(--ink-2); }
 </style>
-<script>
-// MOCK (2026-12-08, not approved): the row styles above, from the address.
-try { const q = new URLSearchParams(location.search); for (const k of ["rows", "dates"]) if (q.get(k)) document.documentElement.dataset[k] = q.get(k); } catch (e) {}
-</script>
 </head>
 <body>
 <main>

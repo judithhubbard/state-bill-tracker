@@ -1344,7 +1344,15 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   different versions, reported out of or held at the other house, approved and held in Rules) or where the committee's
   bills go into omnibus bills (insights.omnibus), and the opened bill says it. A bill whose panel gives a reason instead
   (a leader decides) still shows the step's odds on its row. test/row_odds.js compares every current bill's row with the
-  page's own sentence on a local build.
+  page's own sentence on a local build. **More air (2026-12-08, the owner chose this of three mocks: the row felt
+  crammed):** the odds moved to the status column, under the stage, in a few words (watchrows.js's `shortOdds()`: "5% get
+  out of committee", "69% pass the floor vote", "51% get out of Senate committee", "60% become law" for bills still
+  waiting for the governor; any other sentence whole), the full sentence as the line's title; the middle column holds
+  the title and note alone. These rows (`wr-roomy`, set with `opt.rowOdds`) have a little more room between their lines,
+  and the status column's last action and deadline each on its own line, neither bold ("Approved with changes · Dec 7,
+  2026" / "Session ends Jan 11, 2028"). "Session ends" stays. Turned down: the sentence kept in the middle, smaller with
+  its number in bold, and a small meter beside the stage (it looked like the stage bar). Starred and each state's
+  Watchlist tab are unchanged.
 - **A list's sections on Your bills (2026-12-08, the owner chose it; the sticky headings approved):** a list
   (one's own or followed) whose author divided it into sections is drawn by them on Your bills too: "Sections" first in
   Group by (watchrows.js's `groupBar(…, {sections})`), the same groups and order as /list/'s Sections (common.js's
