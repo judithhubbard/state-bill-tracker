@@ -916,7 +916,12 @@ def record(session, key, p, pg, listed, enacted, vetoed_listed, find):
         steps.append((when, "G", f"SIGNED CHAPTER {ch_no}" if ch_no else "Became law", "signed"))
         steps.sort(key=lambda s: s[0])
     if stage == 5 and overridden:
-        steps.append((max(s[0] for s in steps), "G", "Became law over the governor's veto" + (f" (chapter {ch_no})" if ch_no else ""), "lawnote"))
+        # Dated by the last override vote, the day it became law (2026-12-08: H 292 of 2023's later lines, the Certificate
+        # of Passage on 3/30 and the President's signature on 3/31, dated it two days after the Senate's override of 3/29).
+        over = [s[0] for s in steps if s[3] == "override" and "voted to override" in s[2]]
+        steps.append((max(over) if over else max(s[0] for s in steps), "G",
+                      "Became law over the governor's veto" + (f" (chapter {ch_no})" if ch_no else ""), "lawnote"))
+        steps.sort(key=lambda s: s[0])
 
     # Where it is now.
     comm_now = comm if place == "committee" and stage in (0, 2) else None
