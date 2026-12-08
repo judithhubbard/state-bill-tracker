@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # The page's code: what build_data.py reads only to write the pages, the issues file and the status words (bill_labels()).
 PAGE_CODE = ["tracker.html"] + [os.path.join("lists_pages", f) for f in (
     "named.js", "watchrules.js", "sankey.js", "watchrows.js", "rows.css", "sankey.css", "billfacts.js", "billlabels.js", "profilefacts.js")]
-PAGE_IN_STATE = ("profile.js", "how.html", "weighin.html")
+PAGE_IN_STATE = ("profile.js", "how.html", "weighin.html", "waiting.json")
 
 
 def _all(state):
@@ -44,7 +44,9 @@ def _all(state):
                 # file's last read (file_times.json, Connecticut's), which no build reads.
                 # (Nor the saved version texts and folder listings behind "What changed", states/<st>/version_diffs.py:
                 # the build reads only the records, version_diffs_<session>.json.gz.)
-                if n not in ("last_checked", "file_times.json", "version_texts.json.gz", "version_listing.json"):
+                # (Nor a refused download's note, refused.json, which only check_site.py reads.)
+                if n not in ("last_checked", "file_times.json", "version_texts.json.gz", "version_listing.json",
+                             "refused.json"):
                     yield os.path.join(d, n), False
         # A state's LegiScan fallback kept in the LegiScan job's folder (Alabama's data/legiscan/al/, read only while its
         # switch is on: states/al/legiscan_source.py; absent otherwise).

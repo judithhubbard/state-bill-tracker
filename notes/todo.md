@@ -149,6 +149,11 @@ Each item says what's left, who it waits on, and when to look again. Detail live
      bills' issue lists.
    - Bill-view review step 3 (one shared renderer for every view): not approved yet; the parity test is built.
 
+0d. **Alabama: switch 2027 to the LegiScan backup on Dec 22 if alaleg.gov hasn't answered (the owner, 2026-12-08).**
+   The access request (2026-12-02, follow-up 2026-12-08) is open; prefiled bills start about January. If no answer by
+   2026-12-22: set states/al/profile.py `SOURCE = "legiscan"` (states/al/NOTES.md "LegiScan as a fallback"), run the
+   LegiScan job on GitHub, and check the 2026 comparison. Members/committees from alaleg.gov's pages and a calm notice:
+   in progress 2026-12-08.
 0c. **"Why it matters" on bills site-wide (idea, the owner 2026-12-08):** a short written statement of why a bill
    matters (what it would change, who it affects, whether it's a first or a model others copy), like the notes on her
    lists (the Earth list; the all-states AI list being drafted 2026-12-08), but on bill pages everywhere. To work out:

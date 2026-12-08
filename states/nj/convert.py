@@ -442,6 +442,40 @@ def load_session(session):
     # voted; earlier sessions' seats were held by others, so their voters keep their names.
     votes = read_votes(session, comms, seat_ids(z) if session == CURRENT else None)
 
+    # A substitution as the file words it, by the bill that was replaced ("SUB BY A4046") and the one that took its
+    # place ("SUB FOR S3303"), each naming the other in its Comment. Read again where the file slips (2026-12-08,
+    # docs/data-traps.md):
+    # - Both sides "SUB BY": A4046 of 2024 "SUB BY S3303 (2R)", then passed the Senate and became chapter 40, and S3303
+    #   "SUB BY A4046"; also A4860 / S2160. A bill that passes that house after its "SUB BY" took the other's place.
+    # - The other bill's number mistyped: S466 of 2018 "SUB FOR S2430" for A2430 (which says "SUB BY S466" that day),
+    #   A4882 "SUB FOR A3474" for S3474. The bill named, an unrelated one, was joined to the record (S2430, with its
+    #   identical A3311, to S466's). A number whose own substitution doesn't name the bill back, where exactly one
+    #   bill's substitution that day does, is that bill's.
+    def sub_rows(p):
+        return [(i, h) for i, h in enumerate(hist.get(p, [])) if h["Action"].startswith(("SUB FOR", "SUB BY"))]
+    day_of = lambda h: (h["DateAction"] or "").split()[0]
+    named = defaultdict(set)  # (bill named, day) -> the bills whose substitution names it that day
+    for p in main:
+        for _, h in sub_rows(p):
+            for q in bill_refs(h["Comment"])[:1]:
+                named[(q, day_of(h))].add(p)
+    fixed = {}
+    for p in main:
+        for i, h in sub_rows(p):
+            h = dict(h)
+            q = (bill_refs(h["Comment"]) or [""])[0]
+            if q and p not in {b for _, x in sub_rows(q) for b in bill_refs(x["Comment"])[:1]}:
+                back = named.get((p, day_of(h)), set()) - {p}
+                if len(back) == 1:
+                    h["Comment"] = re.sub(rf"\b{q}\b", next(iter(back)), h["Comment"], count=1)
+            if h["Action"].startswith("SUB BY"):
+                word = {"A": "PA", "S": "PS"}.get(h["House"])
+                if any(word in x["Action"].split() for x in hist[p][i + 1:] if x["House"] == h["House"]):
+                    h["Action"] = "SUB FOR" + h["Action"][6:]
+            fixed[(p, i)] = h
+    for (p, i), h in fixed.items():
+        hist[p][i] = h
+
     # Union-find over identical bills and substitutions.
     parent = {p: p for p in main}
 
@@ -511,6 +545,18 @@ def load_session(session):
             "_stage": version_stage([(h, w) for h, w, _ in steps], session >= CURRENT, len(p) > 1 and p[1:3] == "CR"),
             "_sub": status == "SUB",
         }
+    # The bill that took another's place, when its own history doesn't say so: S4347 of 2018 "SUB BY A6123" on 2020-01-13,
+    # A6123's history silent (it passed the Senate that day, chapter 352). Its "SUBSTITUTED FOR S4347" goes before that
+    # day's passage in the house of the substitution, so History words S4347's line from the lead's side ("Took the place
+    # of the other house's version") instead of naming the record's own bill (2026-12-08, test/wording_check.js).
+    for p, h in [(p, h) for p in main for h in hist[p] if h["Action"].startswith("SUB BY")]:
+        for q in bill_refs(h["Comment"])[:1]:
+            acts = vers.get(q, {}).get("actions")
+            if acts is None or any(re.fullmatch(rf"SUBSTITUTED (?:FOR|BY) {p}", t) for _, t in acts):
+                continue
+            d, house = iso(h["DateAction"]), HOUSE.get(h["House"], "").upper()
+            at = next((i for i, (x, t) in enumerate(acts) if x > d or (x == d and re.fullmatch(rf"(?:RE)?PASSED {house}", t))), len(acts))
+            acts.insert(at, [d, f"SUBSTITUTED FOR {p}"])
 
     _PARTIES[session] = {(p[0], person(r["Sponsor"])): seat(p[0], r["Sponsor"])[1]
                          for p in main for r in spons[p] if seat(p[0], r["Sponsor"])[1] in ("D", "R")}

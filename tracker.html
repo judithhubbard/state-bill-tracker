@@ -5531,7 +5531,7 @@ function taGroups(b, stance) {
   const asking = (g) => (g.people?.length || g.gov) && !["thanks", "note", "where", "testify"].includes(g.kind);
   const reintro = f.ended && !f.glad ? out.find((g) => asking(g) && /reintroduce/i.test(g.desc || "")) : null;
   if (reintro) return [{ ...base, kind: "fu", desc: `Next: ${reintro.desc.charAt(0).toLowerCase() + reintro.desc.slice(1)}`, next: reintro.k }, ...out];
-  const next = f.glad ? null : out.find(asking);
+  const next = f.glad ? null : out.find((g) => g.lead === 1 && asking(g)) || out.find(asking);
   // (A bill the person wanted that died, with nobody asked anything now: its sponsor, still a member, asked to bring it back
   // next session, drafted here.)
   const sp = !f.glad && !next && f.ended && stance !== "oppose" && b.sponsors[0] ? LEGS.find((L) => lastName(L.name) === lastName(b.sponsors[0]) && (L.name === b.sponsors[0] || b.vers[0]?.p?.[0] === L.house)) : null;
@@ -5591,6 +5591,16 @@ function taGroupsOf(b, stance) {
   const R = plan.via ? { now: null } : roadOf(b, false), now = R.now, out = [], mine = myReps(), yes = opp ? "vote no" : "vote yes";
   const sponsorsIn = (h) => new Set(b.vers.filter((v) => v.p[0] === h).flatMap((v) => [v.sponsor, ...v.cosponsors]).map(lastName));
   if (plan.gov) out.push({ k: "gov", gov: true, label: EXEC.office, desc: `${EXEC.The} decides. Ask ${EXEC.the} to ${plan.gov}.`, role: `${EXEC.The} decides whether it becomes law.`, people: [], ask: plan.gov, kind: "ask" });
+  // On the executive's desk, its sponsor, who can press for it (2026-12-08, the owner's three rows: who decides, the sponsor
+  // who can press them, your legislators). Not for someone against it.
+  if (plan.gov && !opp && plan.actionable) {
+    const v = b.vers.find((x) => x.sponsor && !isBody(x.sponsor) && !/\b(?:Committee|Board)\b/.test(x.sponsor) && sittingMember(x.sponsor, x.p[0]));
+    if (v) {
+      const sp = P(v.sponsor, v.p[0]), mineT = mine.some((m) => m.house === sp.house && m.last === lastName(sp.name)) ? ` (your ${MEMBER[sp.house]})` : "";
+      out.push({ k: "sponsor", pr: "sponsor", label: `The sponsor, ${titledList([sp])}${mineT}`, desc: `Ask ${nameRef(sp.name, sp.house)} to press ${EXEC.the} to ${plan.gov}.`,
+        role: `Sponsored it, and can press ${EXEC.the}.`, people: [sp], kind: "ask", ask: `press ${EXEC.the} to ${plan.gov}` });
+    }
+  }
   // The money step's own rows first (New York's budget calendar, California's suspense file: moneyRows()); they take the
   // money committee's place, in each house where the bill waits in one.
   const mon = plan.money && plan.actionable ? moneyRows(b, plan.money, opp, P, mine) : [];
@@ -5623,19 +5633,23 @@ function taGroupsOf(b, stance) {
     const cn = UNI || new RegExp(`^${HOUSE[h]}\\b`, "i").test(cshort) ? cshort : `${HOUSE[h]} ${cshort}`;
     if (c && (c.members || []).length) {
       const spons = sponsorsIn(h), chairLast = lastName(c.chair || "");
-      const myOn = mine.filter((r) => r.house === h && c.members.some((m) => lastName(m) === r.last)).map((r) => P(r.name, h));
-      const mineLast = new Set(myOn.map((p) => lastName(p.name)));
+      const myOnAll = mine.filter((r) => r.house === h && c.members.some((m) => lastName(m) === r.last)).map((r) => P(r.name, h));
+      const mineLast = new Set(myOnAll.map((p) => lastName(p.name)));
       // The sponsor, while the bill waits to be put on the committee's agenda (2026-12-03, the owner): asked to press the
       // chair, in the row after the chair's. Not for someone against it; not when the sponsor chairs the committee, is your
       // own member on it (that row asks them), is a committee (its own bill) or has left; not on a posted agenda.
       const spName = st.v.sponsor || "", spLast = lastName(spName);
       const spP = !opp && !here && plan.actionable && DATA.current && c.chair && spName && !isBody(spName) && !/\b(?:Committee|Board)\b/.test(spName)
-        && spLast !== chairLast && !mineLast.has(spLast) && sittingMember(spName, h) ? P(spName, h) : null;
+        && spLast !== chairLast && sittingMember(spName, h) ? P(spName, h) : null;
+      // (Your own legislator who chairs it or sponsors it: asked in that row, as the chair or the sponsor, and said to be
+      // yours there, not asked again in your legislators' row; 2026-12-08, the owner's three rows.)
+      const yourT = (p) => (mineLast.has(lastName(p.name)) ? ` (your ${MEMBER[h]})` : "");
+      const myOn = myOnAll.filter((p) => lastName(p.name) !== chairLast && !(spP && lastName(p.name) === spLast));
       const others = c.members.filter((m) => lastName(m) !== chairLast && !mineLast.has(lastName(m)) && !(spP && lastName(m) === spLast));
       const rest = others.filter((m) => !spons.has(lastName(m))).map((m) => P(m, h)), backers = others.filter((m) => spons.has(lastName(m))).map((m) => P(m, h));
-      const chair = c.chair && !mineLast.has(chairLast) ? P(c.chair, h) : null, chairBacks = !!chair && spons.has(chairLast);
+      const chair = c.chair ? P(c.chair, h) : null, chairBacks = !!chair && spons.has(chairLast);
       const ask = chairAsk(st.v, opp);
-      const cl = `${cn} chair, ${chair ? titledList([chair]) : ""}`, ck = `chair${ci ? `:${h}` : ""}`;
+      const cl = `${cn} chair, ${chair ? `${titledList([chair])}${yourT(chair)}` : ""}`, ck = `chair${ci ? `:${h}` : ""}`;
       // (A chair who sponsors it and hasn't scheduled it yet: a supporter asks for the agenda, as the next-step block does.)
       const chairG = !chair ? null : chairBacks && !here && !opp
         ? { k: ck, label: cl, desc: `A sponsor, who decides when it comes up. Ask the chair to ${ask}.`, role: "A sponsor, who decides when it comes up.", people: [chair], kind: "ask", ask }
@@ -5644,10 +5658,11 @@ function taGroupsOf(b, stance) {
         : here ? { k: ck, label: cl, desc: `Ask the chair to ${yes}.`, role: "Votes on it at the meeting.", people: [chair], kind: "vote" }
         : { k: ck, label: cl, desc: `The chair decides when it comes up. Ask the chair to ${ask}.`, role: "Decides whether it comes up for a vote.", people: [chair], kind: "ask", ask };
       // (Not on the agenda yet and the chair doesn't sponsor it: whether it comes up at all is the chair's call, so first.)
+      if (chairG) chairG.pr = "chair";
       if (chairG && !inMon(chair) && chairG.kind === "ask") out.push(chairG);
       if (spP && !inMon(spP)) {
         const a = agendaAsk(cname)[0];
-        out.push({ k: `sponsor${ci ? `:${h}` : ""}`, label: `${hp ? `${hp}sponsor` : "The sponsor"}, ${titledList([spP])}`, desc: `Ask ${nameRef(spP.name, h)} to press the chair to ${a}.`,
+        out.push({ k: `sponsor${ci ? `:${h}` : ""}`, pr: "sponsor", label: `${hp ? `${hp}sponsor` : "The sponsor"}, ${titledList([spP])}${yourT(spP)}`, desc: `Ask ${nameRef(spP.name, h)} to press the chair to ${a}.`,
           role: `Sponsored it, and can press the chair to ${a}.`, people: [spP], kind: "ask", ask: `press the chair to ${a}`, sponsorAsk: { chair: nameRef(c.chair, h), agenda: a } });
       }
       if (myOn.length) out.push({ k: ci ? "mine2" : "mine", label: `Your ${MEMBER[h]}${myOn.length > 1 ? "s" : ""}, ${titledList(myOn)}`, desc: `On this committee. As a constituent, ask for a ${opp ? "no" : "yes"} vote${here ? "" : " when it comes up"}.`, role: `On this committee: votes on it${here ? " at the meeting" : " if it comes up"}.`, people: myOn, kind: "vote" });
@@ -5691,18 +5706,38 @@ function taGroupsOf(b, stance) {
   // (Before the budget passes, the money committees' chairs aren't asked to schedule it: the budget decides.)
   if (mon.length && !["inBudgetSupport", "amend"].includes(plan.money.season)) for (const h of BOTH) { const c = DATA.contacts?.committees?.[`${h}:${commKey(STATE.moneyCommittees?.[h])}`]?.chair; if (c) have.add(`${h}:${lastName(c)}`); }
   // (Its idea already law in the budget: only the new bill to change it is asked for.)
-  for (const p of plan.money?.season === "inBudget" ? [] : plan.book.entries().filter((e) => e.asks.length)) {
-    if (have.has(`${p.house}:${lastName(p.name)}`)) continue;
+  // (A chair or member of a committee that isn't where the bill waits now, another version's committee, a later or an
+  // earlier one, NJ A4799's "The chair, Asm. Joe Danielsen" of Public Safety and Preparedness while it waits in
+  // Appropriations: left out, 2026-12-08, the owner. Your own legislator among them is still asked what isn't about that
+  // committee. One of a committee where it waits is named with it: "Senate Rules chair, Sen. Bill Rabon".)
+  const bareC = (n) => commKey(String(n || "").replace(/^(?:Senate|House|Assembly|Joint)\s+/i, "").replace(/^Committee on (?:the )?/i, "").replace(/\s+Committee$/i, ""));
+  // (Also the committee a version's record says it's in, in the house where it is now: North Carolina's H565, passed by the
+  // House and waiting in Senate Rules, whose step the road calls the floor's: "Senate Rules chair, Sen. Bill Rabon".)
+  const nowComms = new Set([...allComms.map((st) => `${st.h}:${bareC(st.v.committee)}`),
+    ...(now?.h && !plan.gov ? b.vers.filter((v) => v.committee).map((v) => `${now.h}:${bareC(v.committee)}`) : [])]);
+  const isMineP = (p) => mine.some((m) => m.house === p.house && m.last === lastName(p.name));
+  for (const p0 of plan.money?.season === "inBudget" ? [] : plan.book.entries().filter((e) => e.asks.length)) {
+    if (have.has(`${p0.house}:${lastName(p0.name)}`)) continue;
+    let p = p0;
+    const cm = plan.via ? null : /^(chair|member) of (?:the )?(.+?)(?: \(.*\))?$/.exec(p.roles[0] || "");
+    const here = cm && nowComms.has(`${p.house}:${bareC(cm[2])}`);
+    if (cm && !here) {
+      if (!isMineP(p)) continue;
+      const asks = p.asks.filter((a) => !/\bcommittee\b|hearing/i.test(a)), roles = p.roles.filter((x) => /^your /.test(x));
+      if (!asks.length || !roles.length) continue;
+      p = { ...p, asks, roles };
+    }
     const r = p.roles[0] || "", ask = p.asks.join("; ").replace(/ \(you sponsor it\)/g, "").replace(/your committee's agenda/g, "the committee agenda");
     const L = DATA.contacts?.leaders?.[p.house];
     const role = /decides which bills/.test(r) ? (L ? `The ${leaderTitle(L)}` : "The leader")
-      : /^chair of/.test(r) ? (plan.via ? `Chair of ${r.slice(9).replace(/ \(.*\)$/, "")}` : "The chair") : /^your /.test(r) ? `Your ${r.slice(5)}` : /^member of/.test(r) ? "A committee member"
+      : /^chair of/.test(r) ? (plan.via ? `Chair of ${r.slice(9).replace(/ \(.*\)$/, "")}` : cm ? `${cm[2].replace(/^Committee on (?:the )?/i, "").replace(/\s+Committee$/i, "")} chair` : "The chair") : /^your /.test(r) ? `Your ${r.slice(5)}` : /^member of/.test(r) ? (cm ? `${cm[2].replace(/^Committee on (?:the )?/i, "").replace(/\s+Committee$/i, "")} member` : "A committee member")
       : /^sponsor/i.test(r) ? (plan.via ? `Sponsor of ${r.slice(11)}` : "The sponsor") : /^on the conference committee/.test(r) ? "On the conference committee" : "";
     // (Neutrally: what they decide. A leader schedules floor votes; a chair, committee votes; your legislators vote.)
     const role2 = /decides which bills/.test(r) ? "Decides when it comes to a floor vote." : /^chair of/.test(r) ? "Decides whether it comes up in committee."
       : /^sponsor/i.test(r) ? (plan.via ? "Carries it through the Legislature." : "Sponsored it.") : /^on the conference committee/.test(r) ? "Decides with the other members what stays in the final version."
       : /^your /.test(r) ? (/\bvote\b/.test(ask) ? "Represents you, and votes on it." : "Represents you.") : "";
-    out.push({ k: `p:${p.house}:${lastName(p.name)}`, label: `${role ? `${role}, ` : ""}${titledList([P(p.name, p.house)])}`, desc: `Ask ${nameRef(p.name, p.house)} to ${ask}.`, role: role2, people: [P(p.name, p.house)], kind: "ask", ask });
+    const pr = /decides which bills/.test(r) ? "leader" : /^chair of/.test(r) ? "chair" : /^sponsor/i.test(r) ? "sponsor" : "";
+    out.push({ k: `p:${p.house}:${lastName(p.name)}`, pr, label: `${role ? `${role}, ` : ""}${titledList([P(p.name, p.house)])}`, desc: `Ask ${nameRef(p.name, p.house)} to ${ask}.`, role: role2, people: [P(p.name, p.house)], kind: "ask", ask });
     have.add(`${p.house}:${lastName(p.name)}`);
   }
   // Your legislators asked the same thing make one row and one message (2026-11-26, the owner).
@@ -5750,6 +5785,54 @@ function taGroupsOf(b, stance) {
       }
     }
   }
+  // At most three rows first (2026-12-08, the owner: ten rows were "wildly overwhelming"; a mock): (1) whoever decides the
+  // next step now, the chair of the committee holding it in the house where it is (a money step under way: its own chair or
+  // the leaders), the leader at a floor vote, the executive on the desk; (2) that house's sponsor, who can press them; (3)
+  // your own legislators as one row (taList(): "Find yours ›" when they aren't known). Marked g.lead 1, 2, 3; taList()
+  // folds every other row under "More people to ask (N) ›".
+  {
+    const hOf = (g) => g.people?.[0]?.house;
+    const asking = (g) => !["note", "where", "testify", "thanks"].includes(g.kind);
+    const fundNow = mon.length > 0, nowH = now?.h;
+    const chairIn = (h) => rows.find((g) => g.pr === "chair" && asking(g) && (!h || hOf(g) === h));
+    let decide = plan.gov ? rows.find((g) => g.gov && !mon.includes(g)) || rows.find((g) => g.gov)
+      : fundNow ? rows.find((g) => mon.includes(g) && g.k === "m:chair" && hOf(g) === nowH) || rows.find((g) => mon.includes(g) && /^m:(?:chair|leaders)$/.test(g.k)) || rows.find((g) => mon.includes(g) && g.gov)
+      : now?.step === "comm" ? chairIn(nowH) || chairIn()
+      : now?.step === "floor" || now?.step === "agree" ? rows.find((g) => g.pr === "leader" && hOf(g) === nowH) || rows.find((g) => g.pr === "leader")
+      : null;
+    decide ||= rows.find((g) => asking(g) && (g.gov || (g.people?.length && !g.people.every(isMineP))));
+    const dh = decide && !decide.gov ? hOf(decide) : null;
+    const press = rows.find((g) => g !== decide && g.pr === "sponsor" && (!dh || hOf(g) === dh));
+    // Your legislators' rows as one (unless the executive's step gives each their own words): who sits on the committee
+    // said first, then every ask once. ("Ask them to vote yes when it comes up and sign on as a co-sponsor.")
+    const mineRows = rows.filter((g) => g !== decide && g !== press && asking(g) && !g.gov && g.people?.length && g.people.every(isMineP) && !execAsk(g)?.desc);
+    if (mineRows.length > 1) {
+      const ps = [...new Map(mineRows.flatMap((g) => g.people).map((p) => [`${p.house}:${lastName(p.name)}`, p])).values()];
+      const yn = opp ? "no" : "yes";
+      const askOf = (g) => g.ask || (g.kind === "vote" ? `vote ${yn}${g.what ? ` on ${g.what}` : ""}${g.cw ? " when it comes up in committee" : ""}` : "");
+      const on = [...new Map(mineRows.filter((g) => /^mine/.test(g.k)).flatMap((g) => g.people).map((p) => [p.name, p])).values()];
+      // (Those on the committee are asked for their vote in its own sentence; the rest of the asks go to everyone.)
+      const voteAsk = /^vote (?:yes|no)\b/;
+      const asks = [...new Set(mineRows.map(askOf).filter(Boolean).flatMap((a) => a.split("; ")))].filter((a) => !(on.length && voteAsk.test(a)));
+      const onLine = on.length ? `${titledList(on)} ${on.length > 1 ? "sit" : "sits"} on the committee: ask for a ${yn} vote when it comes up. ` : "";
+      const them = ps.length > 1 ? "them" : nameRef(ps[0].name, ps[0].house);
+      const and = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}` : xs[0]);
+      const askText = and([...(on.length ? [`vote ${yn} when it comes up in committee`] : []), ...asks]) || `${opp ? "oppose" : "support"} it`;
+      const askLine = asks.length ? `Ask ${them} to ${and(asks)}.`.replace(/sign on as a co-sponsor/, ps.length > 1 ? "sign on as co-sponsors" : "$&") : "";
+      const first = mineRows[0];
+      Object.assign(first, { k: "yours", label: `${ps.length > 1 ? "Your legislators" : `Your ${MEMBER[ps[0].house]}`}, ${titledList(ps)}`, people: ps,
+        kind: "ask", ask: askText, desc: `${onLine}${askLine}`.trim() || `Ask ${them} to ${askText}.`, role: on.length ? `${titledList(on)} ${on.length > 1 ? "sit" : "sits"} on the committee.` : `${ps.length > 1 ? "Represent" : "Represents"} you.`,
+        grp: fundNow ? first.grp : "pass", onComm: on.length > 0, what: undefined, cw: first.cw, meet: first.meet, extra: undefined,
+        // (Its draft asks each what's theirs, 2026-12-08, the owner: the committee vote only of those on the committee, the
+        // rest of everyone: taDraft()'s g.split.)
+        split: on.length ? { on, cw: mineRows.find((g) => /^mine/.test(g.k))?.cw || "the committee", asks } : null });
+      rows = rows.filter((g) => g === first || !mineRows.includes(g));
+    }
+    const mineG = rows.find((g) => g !== decide && g !== press && asking(g) && !g.gov && g.people?.length && g.people.every(isMineP));
+    if (decide) decide.lead = 1;
+    if (press) press.lead = 2;
+    if (mineG) mineG.lead = 3;
+  }
   // Your own legislators' votes on it so far, first in their row's grey line (2026-11-29, the owner); with no side, the row
   // says what the person decides instead of the ask.
   // (The override's numbers once, on the first row that has them: 2026-12-02, the owner. Drafts keep their own words.)
@@ -5791,7 +5874,7 @@ function taGroupsOf(b, stance) {
   // In committee, with the visitor's legislators known and none of them on the committee (2026-12-03, the owner: "it would
   // also help to know if they are on this committee"): one short line saying so.
   const myAll = myReps();
-  if (plan.actionable && commSteps.length && myAll.length && !rows.some((g) => /^mine/.test(g.k))) {
+  if (plan.actionable && commSteps.length && myAll.length && !rows.some((g) => /^mine/.test(g.k) || g.onComm || (g.pr === "chair" && g.people.some(isMineP)))) {
     const these = commSteps.length > 1 ? "these committees" : "this committee", side = stance === "oppose" ? "oppose" : "support";
     rows.push({ k: "note:mine", kind: "note", label: "", people: [], desc: myAll.length > 1 ? `Neither sits on ${these}; you can still ask them to ${side} it.` : `Yours doesn't sit on ${these}; you can still ask for a vote to ${side} it.` });
   }
@@ -6016,6 +6099,15 @@ function taDraft(b, g, stance, all) {
       line = `I know you voted ${x.how === "yes" ? "for" : "against"} ${what}${when}, but if ${EXEC.the} vetoes it, please ${opp ? "don't vote to override" : "vote to override"}.`;
     } else { subject = `${n}: if ${EXEC.the} vetoes it`; line = `I'm writing ${opp ? "in opposition to" : "in support of"} ${what}. ${g.please}`; }
   }
+  // Your legislators in one letter, each asked what's theirs (taGroupsOf()'s merged row, 2026-12-08, the owner):
+  // "Assemblywoman Reynolds-Jackson, as a member of the Assembly Appropriations Committee, please vote yes when it comes up.
+  // All of you, please sign on as co-sponsors."
+  else if (g.split) {
+    const S = g.split, one = (p) => `${GREET[p.house]} ${shortName(p.name)}`;
+    const asks = S.asks.map((a) => a.replace(/sign on as a co-sponsor/, ps.length > 1 ? "sign on as co-sponsors" : "$&"));
+    subject = `${n}: I ${opp ? "oppose" : "support"} it`;
+    line = `I'm writing ${opp ? "in opposition to" : "in support of"} ${what}. ${andList(S.on.map(one))}, as ${S.on.length > 1 ? "members" : "a member"} of ${S.cw}, please vote ${opp ? "no" : "yes"} when it comes up.${asks.length ? ` ${ps.length > 1 ? "All of you" : "And"}, please ${andList(asks)}.` : ""}`;
+  }
   // (The sponsor of a bill waiting for the committee's agenda: thanks, and the ask to press the chair, named.)
   else if (g.sponsorAsk) { subject = `Thank you for sponsoring ${n}`; line = `Thank you for sponsoring ${what}. Please press ${g.sponsorAsk.chair}, who chairs ${g.cw || "the committee"}, to ${g.sponsorAsk.agenda}.`; }
   else if (g.kind === "tell") { subject = `${n}: I ${opp ? "oppose" : "support"} it`; line = `I'm writing ${opp ? "in opposition to" : "in support of"} ${what}${g.meet ? `, which is on the committee's agenda for ${long(g.meet.when)}` : ""}.`; }
@@ -6042,7 +6134,9 @@ function phoneScript(b, g, stance, d, phone, sign) {
     : g.kind === "vote" ? `vote ${opp ? "no" : "yes"} on ${g.what || "it"}${md || (g.cw ? " when it comes up in committee" : "")}`
     : g.kind === "tell" ? "" : (g.ask || "").replace(/\s*\(.*?\)\s*$/, "");
   const me = sign.trim() ? `Hi, I'm ${sign.trim()}.` : "Hi, I'm [your name], from [your town].";
-  const asking = !ask ? "" : many ? ` I'm asking ${esc(who)}${spons ? ", its sponsors," : ""} to ${esc(ask)}.` : ` Please ask ${esc(who)}${spons ? ", its sponsor," : ""} to ${esc(ask)}.`;
+  const S = g.split, sAsks = S ? S.asks.map((a) => a.replace(/sign on as a co-sponsor/, many ? "sign on as co-sponsors" : "$&")) : [];
+  const asking = S ? ` I'm asking ${esc(andList(S.on.map(one)))} to vote ${opp ? "no" : "yes"} when it comes up in committee${sAsks.length ? `, and ${many ? "all of them" : "them"} to ${esc(andList(sAsks))}` : ""}.`
+    : !ask ? "" : many ? ` I'm asking ${esc(who)}${spons ? ", its sponsors," : ""} to ${esc(ask)}.` : ` Please ask ${esc(who)}${spons ? ", its sponsor," : ""} to ${esc(ask)}.`;
   return `<p class="ta2-call"><b>If you call:</b> “${esc(me)} I'm calling about ${esc(n)}, which I ${opp ? "oppose" : "support"}.${asking}”</p>`;
 }
 // The email as sent: greeting, ask, the person's reason, sign-off.
@@ -6092,7 +6186,7 @@ function taList(b, stance) {
   const why = TA_WHY()[k] || "", name = (SEND_WITH.find(([v]) => v === how) || [])[1];
   // (b) A decision close at hand (nearOf()): the decider's row lit, what's near first, "Write now ›".
   const near = !st.m && !groups.some((g) => g.fu) ? nearOf(b) : null;
-  const nearG = near && groups.find((g) => (near.kind === "gov" ? g.gov : g.kind === "ask" && g.people?.length));
+  const nearG = near && [...groups.filter((g) => g.lead).sort((x, y) => x.lead - y.lead), ...groups].find((g) => (near.kind === "gov" ? g.gov : g.kind === "ask" && g.people?.length));
   if (nearG) countOnce(`nudge/near/shown/${near.kind}`);
   const row = (g) => {
     // "Your representative and senators": where the visitor lives, asked in place (the header's lookup, #whereBox, moves
@@ -6155,18 +6249,24 @@ function taList(b, stance) {
   // (Thank-yous after the asks, apart and quieter, so they never crowd them.)
   // (The follow-up first, on its own.)
   const fu = groups.filter((g) => g.fu), asks = groups.filter((g) => !g.fu && g.kind !== "thanks"), thx = groups.filter((g) => !g.fu && g.kind === "thanks");
-  // ("To pass it" and "To fund it", a small heading before each group when both have rows.)
-  const two = asks.some((g) => g.grp === "fund") && asks.some((g) => g.grp === "pass");
-  const head = (g, i) => (two && g.grp && g.grp !== asks[i - 1]?.grp && g.kind !== "where" && g.kind !== "note" ? `<li class="ta2-grp">${g.grp === "fund" ? "To fund it" : "To pass it"}</li>` : "");
-  // Fewer rows at once (2026-12-03, the owner): the committee members' rows fold under "More people to ask (N) ›", where the last
-  // of them would be; the chair, the sponsor and your own legislators stay in view. (Open while one's draft is.)
-  const folds = asks.filter((g) => /^members\b/.test(g.k)), more = st.more || folds.some((g) => st.m === g.k || st.did === g.k || st.noted?.k === g.k);
-  const nMore = folds.reduce((n, g) => n + g.people.length, 0);
-  const askHtml = asks.map((g, i) => {
-    if (!folds.includes(g)) return head(g, i) + row(g);
-    if (g !== folds[folds.length - 1]) return "";
-    return `${head(g, i)}<li class="ta2-more"><button type="button" class="linkish" data-ta-more="${b.idx}" aria-expanded="${more}">${more ? "Fewer people" : `More people to ask (${num(nMore)}) ›`}</button></li>${more ? folds.map(row).join("") : ""}`;
-  }).join("");
+  // At most three rows (2026-12-08, the owner, a mock: ten rows were "wildly overwhelming"): taGroupsOf()'s g.lead 1-3, who
+  // decides the next step, the sponsor who can press them, your own legislators in one row ("Find yours ›" when they aren't
+  // known); then a quiet note, if any; then "More people to ask (N) ›" with every other row folded under it (the other
+  // house's chair and sponsor, committee members, leaders, the funding rows ...), after every row it doesn't fold, the
+  // folded rows right under it when open. (Open while one of their drafts is.) A list with none marked shows as it is.
+  const top = asks.filter((g) => g.lead).sort((x, y) => x.lead - y.lead);
+  if (top.length && !top.some((g) => g.lead === 3)) { const w = asks.find((g) => g.kind === "where"); if (w) top.push(w); }
+  const notes = top.length ? asks.filter((g) => g.kind === "note" && !(g.k === "note:mine" && top.some((t) => t.lead === 3))) : [];
+  const folds = top.length ? asks.filter((g) => !top.includes(g) && g.kind !== "note") : [];
+  const shown = top.length ? [...top, ...notes] : asks;
+  const more = st.more || folds.some((g) => st.m === g.k || st.did === g.k || st.noted?.k === g.k);
+  const nMore = new Set(folds.flatMap((g) => (g.gov ? ["gov"] : (g.people || []).map((p) => `${p.house}:${lastName(p.name)}`)))).size;
+  // ("To pass it" and "To fund it" headings only when a funding row is among the rows shown first: the money step is next.)
+  const two = shown.some((g) => g.grp === "fund") && shown.some((g) => g.grp === "pass");
+  const head = (g, i, seq) => (two && g.grp && g.grp !== seq[i - 1]?.grp && g.kind !== "where" && g.kind !== "note" ? `<li class="ta2-grp">${g.grp === "fund" ? "To fund it" : "To pass it"}</li>` : "");
+  const askHtml = shown.map((g, i) => head(g, i, shown) + row(g)).join("") + (folds.length
+    ? `<li class="ta2-more"><button type="button" class="linkish" data-ta-more="${b.idx}" data-ta-folds="${esc(folds.map((g) => g.k).join("|"))}" aria-expanded="${more}">${more ? "Fewer people" : `More people to ask${nMore ? ` (${num(nMore)})` : ""} ›`}</button></li>${more ? folds.map(row).join("") : ""}`
+    : "");
   return `<div class="ta ta2" data-ta="${b.idx}" data-tastance="${stance === "oppose" ? "oppose" : stance ? "support" : ""}">${fu.length ? `<ul class="ta2-who ta2-fu">${fu.map(row).join("")}</ul>` : ""}${asks.length ? `<ul class="ta2-who">${askHtml}</ul>` : ""}${thx.length ? `<ul class="ta2-who ta2-thx">${thx.map((g) => row(g).replace('class="ta2-row', 'class="ta2-row thx')).join("")}</ul>` : ""}</div>`;
 }
 // The panel redrawn in place wherever it shows (the bill's panel, its watchlist card).
@@ -8580,12 +8680,17 @@ const siteTop = () => (ROOT ? new URL("../", ROOT).href : "");
 const listUrl = (slug) => `${siteTop()}list/${ROOT ? "" : "#"}${slug}`;
 // Counts a use of a feature ("copied an email", "starred S1234") on the public site, when its
 // counter is loaded. Only totals are kept; nothing identifies who did it.
-// On the public site, a warning when the daily update has fallen behind.
+// On the public site, a warning when the daily update has fallen behind. A known wait the owner acknowledged
+// (states/<st>/waiting.json, as STATE.waiting: a source that moved or refuses programs while access is asked) shows its
+// own calm line instead, until its "until" day; after that the usual warning returns.
 function staleNotice(raw) {
   const day = /^\d{4}-\d\d-\d\d/.exec(raw.fetched || "")?.[0];
   if (!ROOT || !raw.current || !day) return "";
   const days = Math.floor((Date.parse(isoToday()) - Date.parse(day)) / 864e5);
-  return days >= 2 ? `Last updated ${fmtDate(day)}, ${days} days ago. The daily update is behind, so recent actions may be missing.` : "";
+  if (days < 2) return "";
+  const w = STATE.waiting;
+  if (w?.notice && isoToday() <= (w.until || "")) return esc(w.notice);
+  return `Last updated ${fmtDate(day)}, ${days} days ago. The daily update is behind, so recent actions may be missing.`;
 }
 function countUse(name, tries = 0) {
   // In a frame (a card on Your bills, a list or an issue page), the page around it counts it: GoatCounter skips frames.
@@ -10296,11 +10401,12 @@ function wire() {
       else box?.querySelector(`[data-ta-write="${CSS.escape(g)}"]`)?.focus({ preventScroll: true });
       return;
     }
-    // "More people to ask (N) ›": the committee members' rows, shown or folded again.
+    // "More people to ask (N) ›": the rows taList() folds, shown or folded again.
     const tm = e.target.closest("[data-ta-more]");
     if (tm) {
       const b = BILLS[+tm.dataset.taMore], k = billKey(b), st = TA_STATE.get(k) || {}, open = tm.getAttribute("aria-expanded") !== "true";
-      TA_STATE.set(k, { ...st, more: open, ...(open ? {} : { m: /^members\b/.test(st.m || "") ? null : st.m }) });
+      const folded = (tm.dataset.taFolds || "").split("|");
+      TA_STATE.set(k, { ...st, more: open, ...(open ? {} : { m: folded.includes(st.m) ? null : st.m }) });
       taRedraw(b);
       document.querySelector(`.ta[data-ta="${b.idx}"] [data-ta-more]`)?.focus({ preventScroll: true });
       return;

@@ -644,12 +644,13 @@ def _days_apart(a, b):
         return 99
 
 
-def committee_names(session, chain, reports, fvotes):
+def committee_names(session, chain, reports, fvotes, whose=None):
     """Committee votes by member from the journals: each "Committee report" line of the chain gets the journal's entry for
     one of its numbers, in that house, reported within three days (the House's recommendation date, the Senate's journal
     day), from the same committee. A line with the history's "Committee vote" tally (the House's, since 2025) takes the
     entry's names only when the tallies agree; one without (the Senate's histories give none) becomes a vote with the
-    journal's counts. Names are tied to the house's members as floor votes' are; yeas are left out, as there."""
+    journal's counts. Names are tied to the house's members as floor votes' are; yeas are left out, as there. `whose`,
+    when given, gets the number each added vote's report line is under (parallel to fvotes)."""
     jv = journal_votes(session)
     if not jv["H"] and not jv["S"]:
         return fvotes
@@ -683,6 +684,8 @@ def committee_names(session, chain, reports, fvotes):
         else:
             fvotes.append([h, "C", c or comm_name(e["committee"]) or None, e["day"] if inferred else d, e["counts"].get("Y", 0),
                            e["counts"].get("N", 0), listed])
+            if whose is not None:
+                whose.append(k)
     return fvotes
 
 
@@ -705,6 +708,7 @@ def record(session, chain, secs, parties):
     enrolled = sent = law = vetoed = items = to_sos = False
     replaced_by, withdrawn, failed = None, False, None
     fvotes = []
+    vote_of = []  # the chain's number each vote in fvotes is under (its line's section)
     pool, used = [], set()
     chapter = None
     for k in chain:
@@ -823,6 +827,7 @@ def record(session, chain, secs, parties):
                 if ty:
                     hc = last_vote_step.get("C") or (hh, comm or committee_sponsor or "", d)
                     fvotes.append([hc[0], "C", hc[1] or None, d, ty[0], ty[1], []])
+                    vote_of.append(k)
                     if reports and reports[-1][4] is None and reports[-1][0] == hc[0]:
                         reports[-1][4] = len(fvotes) - 1
                         reports[-1].append(t)
@@ -844,6 +849,7 @@ def record(session, chain, secs, parties):
                 v = take(hv, d, y, n)
                 fvotes.append([hv, "F", None, d, (v or {}).get("y", y) if v else y, (v or {}).get("n", n) if v else n,
                                v["members"] if v else []])
+                vote_of.append(k)
                 if m.group(1).startswith("Failed"):
                     failed = (d, hv)
                     add(f"The {HOUSE[hv]} voted it down, {y}-{n}", "fail", hv)
@@ -1079,6 +1085,11 @@ def record(session, chain, secs, parties):
     if stage == 5 and chap:
         steps.append((signed_on or steps[-1][0], "G", f"Chapter {chapter[0]}, {chapter[1]} Iowa Acts" + (", Extraordinary Session" if extra else ""), "chapter", lead))
     order = list(reversed(chain))
+    # A vote under an earlier number of the chain is that number's, and says so (vote[9], states/twins.py's of_bill()):
+    # History's "HF 1: Approved by the House Education Committee", the committee that renumbered HF 1 as HF 189 of 2025
+    # (2026-12-08, docs/data-traps.md). The record's lead, its newest number, is vers[0].
+    fvotes = committee_names(session, chain, reports, fvotes, vote_of)
+    fvotes = [TW.of_bill(v, k) if k != lead else v for v, k in zip(fvotes, vote_of)]
     vers = []
     for k in order:
         own = [[x[0], x[2]] for x in sorted(steps, key=lambda x: x[0]) if x[4] == k and x[3] != "routine"]
@@ -1116,7 +1127,7 @@ def record(session, chain, secs, parties):
             dates(lambda x: x[3] == "signed") if stage == 5 else "",
             dates(lambda x: x[3] == "vetoed"),
         ],
-        "votes": sorted(committee_names(session, chain, reports, fvotes), key=lambda v: v[3]), "firstComms": [(origin, first_ref, left_first)] if first_ref else [],
+        "votes": sorted(fvotes, key=lambda v: v[3]), "firstComms": [(origin, first_ref, left_first)] if first_ref else [],
         "vers": vers,
         "source": lead_sec["source"],
         "_official": official, "_sponsor": (first_member or by_num[lead])[0], "_lead": lead,

@@ -153,11 +153,27 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
     2027; prefiled bills from about January) would get nothing. Until 2026-12-02 fetch.py retried a 308 as a passing
     failure and the job stayed green; now a redirect stops the run as "refused, moved to <address>" and a refused run exits
     1, so the Download step fails, last_checked isn't renewed, and check_site.py's freshness() reports Alabama after two
-    days (the page's "the daily update is behind" notice shows too, from then).
+    days (the page's "the daily update is behind" notice shows too, from then; since 2026-12-08 the known wait below
+    replaces both).
   - Asked: websupport@al-legislature.gov (the site's Support page: "For technical support please contact ...") for
     permission and the endpoint's address for programs, or another feed: sent 2026-12-02 (notes/data-requests.md).
     When an answer allows it: change ENDPOINT in fetch.py (and tools/accuracy/al.py), and check the queries' field names
     still answer (the new site may have renamed some), then a full run of 2026 to compare with the saved copy.
+  - **Members and committees from the ordinary pages? No (checked 2026-12-08, the owner's question; 9 page requests,
+    2 s apart, fetch.py's User-Agent, no /graphql, no browser headers or cookies).** /house/leaders-and-members/members,
+    /members-list and /leaders, and /senate/leaders-and-members/members serve only the site's frame and menus: no names,
+    districts, parties, emails or phones in the HTML or in its Next.js payload (self.__next_f; no __NEXT_DATA__), which
+    carries only the menus and the page config (the GraphQL address). The browser fills the lists in from the endpoint.
+    /committees/house and /committees/senate do serve a table in the HTML, but only each committee's name, clerk, clerk's
+    email and phone and room (the first 15 of 33 House committees; the rest page in from the endpoint), and no members,
+    chairs or links to committee pages. So nothing to read instead: members and committees stay frozen at their
+    2026-12-01 copies (with the 2026 winners from states/al/elected_2026.json: contacts.py's `sitting()`).
+  - **Known wait (2026-12-08, the owner):** states/al/waiting.json (until 2027-01-15) makes the page say "Alabama's
+    Legislature moved to a new website on Dec 2; updates resume once it gives us access." instead of "the daily update is
+    behind", and check_site.py list the stopped download under "Known waits" instead of failing, but only while fetch.py's
+    refusal note, data/al/refused.json (written on every refused run, removed by the first run not refused), is under 26
+    hours old; test/site_check.js makes the stale page a LOOK until then. After 2027-01-15 all fail again, as a reminder.
+    **Delete states/al/waiting.json when access returns** (docs/features.md, "Known waits").
 - **House floor calendar (2026-12-02; fetch.py's `special_order()`, convert.py's `agendas()`).** alaleg.gov (no
   robots.txt; its pages say robots "all") links one fixed PDF, overwritten each legislative day the afternoon before:
   the House's proposed Special Order Calendar, alaleg.gov/files/pdf/house/ALHouse_SOC.pdf ("PROPOSED / SPECIAL ORDER

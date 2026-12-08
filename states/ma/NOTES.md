@@ -29,6 +29,12 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   2026) say "Signed by the Governor" on 2026-11-30; the session laws, first also "Nov 30 2026", now say October 30. A
   history line dated after its bill's file was read takes the law's date for a signing, else the read day (`read_day` in
   `load_session()`); the session laws' own future dates were already capped the same way.
+- **The signing line on the session laws' day (2026-12-08):** a history's "Signed by the Governor, Chapter N" is the
+  clerk's entry, sometimes a day or more off the Act's "Approved by the Governor, <day>" (H2258 of 2025-26, chapter 47:
+  March 16 at 15:17 where chapters 44-46 say March 25 at 15:17; H1024's chapter 62 the 19th for the 18th; S23's chapter
+  63 before its enactment; 17 laws of 2023-24, 14 of 2025-26). The law's date was already the session laws'; the signing
+  step in History now is too, for the bill whose chapter it is. A committee vote filed under an earlier draft names it
+  (vote[9], twins.py's `of_bill()`: H4227's "H4010: Approved by the Senate Committee on Ways and Means").
 - **Committee hearings (2026-11-22):** `hearings()` in states/ma/fetch.py, run last, writes data/ma/<session>/agendas.json
   ({"H892": [["Joint Environment and Natural Resources", "2025-10-21T13:00:00"]]}), which convert.py's `agendas()`
   returns as it is. The API's /api/Hearings lists every hearing's id only (about 4,300, no dates); /api/Hearings/<id>

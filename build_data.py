@@ -2709,6 +2709,9 @@ def label_inputs(session, recs, hist_s):
     for i, r in enumerate(recs):
         kd = [r["first"] or ""] + list(r["keyDates"] or [])
         dates = {k: ((kd[j] if j < len(kd) else "") or "").split(";")[-1] or None for j, k in enumerate(KEY_DATES)}
+        # (Every day each house passed it, as the page has them: billfacts.js's stepHouse() names a step's house by them.)
+        for j, k in ((2, "passSAll"), (3, "passAAll")):
+            dates[k] = [x for x in ((kd[j] if j < len(kd) else "") or "").split(";") if x]
         bills.append({"stage": r["stage"], "comm": r["comm"] or "", "passedIn": r["passedIn"] or "", "topics": r["topics"] or [],
                       "ballot": bool(r.get("ballot")), "budget": bool(r.get("budget")), "title": r["title"], "summary": r["summary"] or "",
                       "lapsed": bool(r.get("lapsed")), "passedAgain": bool(r.get("passedAgain")),
@@ -3447,6 +3450,15 @@ def state_profile_js(P):
     # in build_site.sh.
     if os.environ.get("LISTS_API"):
         state_js = re.sub(r'listsApi: "[^"]*"', f'listsApi: "{os.environ["LISTS_API"]}"', state_js)
+    # A known wait the owner acknowledged (states/<code>/waiting.json: the source moved or refuses programs while access
+    # is asked): the page's "update is behind" warning says its notice instead, until its "until" day (tracker.html's
+    # staleNotice(); check_site.py's freshness() reads the same file).
+    try:
+        w = json.load(open(os.path.join(os.path.dirname(P.__file__), "waiting.json"), encoding="utf-8"))
+        w = {k: w[k] for k in ("notice", "since", "until") if w.get(k)}
+        state_js += "\nSTATE.waiting = " + json.dumps(w, ensure_ascii=False).replace("</", "<\\/") + ";\n"
+    except OSError:
+        pass
     return state_js
 
 
