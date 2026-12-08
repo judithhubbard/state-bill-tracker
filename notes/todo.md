@@ -109,6 +109,8 @@ Each item says what's left, who it waits on, and when to look again. Detail live
 0. **Bill filed again (idea, the owner said yes to listing it 2026-12-06):** when a watched or listed bill dies with its
    session, find its refiled version in the next (same title or sponsor, new number), show "Filed again as HR 123" with
    a one-click swap on watchlists and shared lists. Matches need checking (titles change; Congress's and states' alike).
+   Built 2026-12-07 on a branch (refiled.py; docs/features.md "Filed again"), waiting for the owner's look: wording, and
+   whether doubtful matches (a generic title by another member) should be left out too.
 0b. **Congress titles: not a bug (checked 2026-12-07).** The 2026-12-06 note came from reading every <title> in the
    BILLSTATUS files, which also holds related bills' and amendments' titles. Each bill's own titles/item (what
    states/us/convert.py reads) are right; HR7250, HR8800, HR7008 show their own titles live. HR8800's "Army Quantum

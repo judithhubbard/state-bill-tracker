@@ -224,8 +224,15 @@ ARCHITECTURE.md (repo root) is the map of the whole site: the pipeline from down
     `newActions()` (actions since the bill was last opened, skipping `ROUTINE` paperwork,
     most important first by `WEIGHT`), `newsTags()` (the "New: …" and "Coming up: …" tags),
     `nextMeeting()` (from committee agendas) and `updateWatchTab()` (the "N new" badge on the tab).
-  - New session: `carryCandidates()` / `carryBox()` offer bills from last session's watchlist that
-    are back under new numbers (handled ones are kept in `abt:carried:<session>`).
+  - New session: `carryCandidates()` / `carryBox()` offer bills from an earlier session's watchlist that were filed again
+    this session (the new bill's `b.earlier` entry marked 1, build_data.py's `refiled_links()`), or continued under their
+    own numbers from the session before; "Watch the new one" moves the star, its side and the day last seen (handled ones
+    are kept in `abt:<st>:carried:<session>`, as "session:number").
+  - Filed again (2026-12-07; docs/features.md): `refiledTo(b)` (its `b.later` entry marked 1), `refiledLine(b)` (the
+    panel's "Filed again as HB 123 in 2027–28 ›", before the next step; planFor() then asks nobody to reintroduce it),
+    `sessionPage(s)`. A history entry is [session, numbers, stage, chapter, veto, filed again (1)]; lineage()'s own entry
+    puts "this page" seventh. Your bills' and shared lists' rows read the status row's later version (onelist.js, watchrows.js,
+    yourbills.html's data-again, the list editor's "Switch to the new bill": lists_pages/edit.html).
 - **Committee agendas:** `state.agenda` ("On an upcoming committee agenda", a sub-row under In
   committee, turned on by `setAgenda()`, which also sorts by `meeting`), the "On the agenda" tag on
   bill rows, and `comingUp()` (a legislator's "Open for comment" tab: the next two weeks' meetings, each folding open to its bills).
@@ -283,7 +290,8 @@ ARCHITECTURE.md (repo root) is the map of the whole site: the pipeline from down
     the session's facts in /status.json (`f`: c current, u upcoming, e scheduled last days, v last floor vote, t past
     sessions' last votes) and the bill's status row, whose columns after the seventh are what the rules read: the day it
     went to the governor (stage 4), upcoming committee meetings, flags ("b" budget, "v" sent to the voters), and its
-    version in the newest later session ([session, number]: "Back in 2025–26 as A 1234" with its own star); trailing empty
+    version filed again, the newest ([session, number], refiled.py's matches: "Filed again as A 1234 (2027–28) ›", with
+    "Watch the new one" on Your bills, the new bill's star on a shared list; until 2026-12-07 any later version, "Back in"); trailing empty
     columns are left off (about +50 B a current session, +4-8% on past sessions' pieces). Bills from a session /status.json
     doesn't name say "<session>: no longer on this site" with Remove. What the rows can't know (a bill a floor vote or
     withdrawal ended early, Nevada's exempt bills, whether the state's card has someone to ask) differs from the state's

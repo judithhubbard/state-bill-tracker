@@ -302,6 +302,33 @@ def light_topics(r):
     return [k for k, rx in words.items() if k != "const" and rx.search(text)][:2]
 
 
+REFILED = {}  # (session, record index) -> (session, record index): its newest version filed again (refiled_links())
+
+
+def refiled_links(loaded, hist, entry):
+    """Filed again (2026-12-07, the owner's; refiled.py): each bill that died with its session and was introduced again in
+    the next under a new number, from the links above (and the same sponsor's same title the converter didn't link:
+    refiled.found(), added to the links both ways). Each such link is marked on both bills' entries with a sixth item, 1
+    (the panel's "Filed again as HB 123 in 2027–28", the watchlist's "back this session" box), and REFILED keeps each
+    old bill's newest version (a version that died and was filed again in turn is followed), the status rows' later
+    version: Your bills' and the shared lists' "Filed again as ..." line."""
+    import refiled as RF
+    recs = {s: loaded[s][0] for s in SESSIONS}
+    links = {s: {i: {k for k in hist[s][i] if isinstance(k[1], int) and k[0] > s} for i in list(hist[s])} for s in SESSIONS}
+    hops, why = RF.one_hop(recs, links)
+    for (s, i), (t, j) in hops.items():
+        for (a, x), (b, y) in (((s, i), (t, j)), ((t, j), (s, i))):
+            e = hist[a][x].setdefault((b, y), entry(b, y))
+            e[5:] = [1]
+    REFILED.clear()
+    REFILED.update(RF.chain(hops, recs))
+    by = Counter(s for s, _ in hops)
+    if hops:
+        print(f"   filed again: {', '.join(f'{s}: {n}' for s, n in sorted(by.items()))} (left out: {why['law']} laws, "
+              f"{why['carried']} carried over, {why['several']} with several new versions, {why['unsure']} unsure; "
+              f"{why['found']} found by sponsor and title)")
+
+
 def link_light(loaded, hist, light):
     """Earlier versions in the light session just before the first full one, where the converter names none there (its
     links reach only sessions it reads): the bill by a prime sponsor of the same surname whose title shares the most words
@@ -3704,6 +3731,7 @@ def compute(prev=None):
                             flags |= c & 3
                         e[2] = 3 if rank(st) < rank(3) and flags == 3 else st
     link_light(loaded, hist, light)
+    refiled_links(loaded, hist, entry)
     # The issue pages' older years (2026-11-29): each light session's bills, matched on their titles and summaries (the
     # file's, cut at 600 characters; no "What it does"), their sponsors' parties from the file's header, else from the
     # sessions shown (other_party); their status words and links are worked out in write_light_issues().
@@ -4190,12 +4218,13 @@ def compute(prev=None):
                              "v": data.get("lastVote") or "", "m": data.get("lastComm") or "", "t": [t["lastVote"] for t in (data.get("insights") or {}).get("sessionTiming", (data.get("insights") or {}).get("timing")) or [] if t.get("lastVote")]}
             core["labels"] = label_inputs(session, recs, hist[session])
 
+            # (Its newest version filed again, refiled_links(): Your bills' and the shared lists' "Filed again as ...".
+            # Until 2026-12-07 any later version, "Back in"; a law or a bill carried over has none now.)
             def later_of(i):
-                newer = [e for e in hist[session][i].values() if e[0] > session and e[2] >= 0 and e[1]]
-                if not newer:
+                k = REFILED.get((session, i))
+                if not k:
                     return None
-                e = max(newer, key=lambda e: e[0])
-                return [e[0], re.sub(r"(?<=\d)[A-Z]$", "", e[1].split(" / ")[0])]
+                return [k[0], re.sub(r"(?<=\d)[A-Z]$", "", loaded[k[0]][0][k[1]]["nums"][0])]
             core["status"] = status_inputs(session, recs, agenda_of, later_of, texts, follow_targets(session, recs) if session >= current else None,
                                            class_party)
         else:

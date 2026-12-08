@@ -62,7 +62,9 @@ def _all(state):
               "balance.py", "site_meta.py", "state_hash.py", "photos.py", "override_rates.py",
               # (A large bill's main parts in its text, build_data.py's bill_parts(): the issues' rules and short names,
               # worked out with the data since 2026-11-25.)
-              "issues.py", "issues_site.py"):
+              "issues.py", "issues_site.py",
+              # (Filed again, build_data.py's refiled_links(), 2026-12-07.)
+              "refiled.py"):
         yield os.path.join(HERE, f), False
     for f in PAGE_CODE:
         yield os.path.join(HERE, f), True

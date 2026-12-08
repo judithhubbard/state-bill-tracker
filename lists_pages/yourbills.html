@@ -634,6 +634,24 @@ document.addEventListener("click", (e) => {
   const [st, session, num] = b.dataset.star.split("|");
   toggleStar(st, session, num);
 });
+// "Watch the new one" on a bill filed again (onelist.js's data-again: "st|session|number|new session|new number"): the star
+// moves to the new bill, with its side and the day last seen; the old one leaves the list (2026-12-07, the owner).
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-again]");
+  if (!b || !$("panels").contains(b)) return;
+  e.preventDefault();
+  const [st, session, num, s2, n2] = b.dataset.again.split("|"), w = readWatch(st), k = `${session}:${num}`, k2 = `${s2}:${n2}`;
+  const was = entryOf(w[k]);
+  delete w[k];
+  if (!(k2 in w)) w[k2] = { ...was, seen: was.seen || "", stance: was.stance ?? null };
+  writeWatch(st, w);
+  countUse("your-bills/watch the new one");
+  const old = crossKey(st, +session, num);
+  ITEMS = ITEMS.filter((x) => x.key !== old);
+  REMOVED.delete(old);
+  draw();
+  schedule();
+});
 function toggleStar(st, session, num) {
   const key = crossKey(st, +session, num), star = `${st}|${session}|${num}`;
   const x = ITEMS.find((i) => i.key === key), w = readWatch(st), k = `${session}:${num}`;
