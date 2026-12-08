@@ -532,11 +532,15 @@ function recount() {
   drawStrip();
 }
 // One line of "N with news since you last looked", opened: the bill (its state too), what happened, the day.
-const newsEntry = (x) => ({ key: x.key, kind: x.stage === 5 ? "ok" : x.stage === 6 ? "no" : "", what: x.action || "", num: rowName(x), title: x.title, date: fmtDay(x.news || x.last) });
+// (The state's name before the number only when the tab's bills are from more than one state: all, the tab's bills.)
+const newsEntries = (fresh, all) => {
+  const one = new Set(all.map((x) => x.st)).size <= 1;
+  return fresh.map((x) => ({ key: x.key, kind: x.stage === 5 ? "ok" : x.stage === 6 ? "no" : "", what: x.action || "", num: one ? WatchRows.numText(x.st, x.full || x.num) : rowName(x), title: x.title, date: fmtDay(x.news || x.last) }));
+};
 // "New since you last looked", at the top (watchrows.js's box, as on each state's Watchlist tab).
 function drawNews() {
   const fresh = ITEMS.filter(freshStar).sort((a, b) => String(b.last).localeCompare(String(a.last)));
-  $("news").innerHTML = WatchRows.newsHtml(fresh.map(newsEntry), $("news"));
+  $("news").innerHTML = WatchRows.newsHtml(newsEntries(fresh, ITEMS.filter((x) => x.on)), $("news"));
   const t = TABS.get("starred");
   if (t) { t.fresh = fresh.length; drawStrip(); }
 }
@@ -996,7 +1000,7 @@ function listNews(id) {
   const t = TABS.get(id), box = panelOf(id)?.querySelector(".lnews");
   if (!t || !box) return;
   const fresh = (t.items || []).filter((x) => t.opt.isNew(x)).sort((a, b) => String(b.last).localeCompare(String(a.last)));
-  box.innerHTML = WatchRows.newsHtml(fresh.map(newsEntry), box);
+  box.innerHTML = WatchRows.newsHtml(newsEntries(fresh, t.items || []), box);
 }
 $("panels").addEventListener("click", (e) => {
   const box = e.target.closest(".lnews");

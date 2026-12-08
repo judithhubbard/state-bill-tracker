@@ -118,7 +118,7 @@ const WatchRows = (() => {
   function groupBar(cur, { states = true, edit = false, editing = false, sections = false, count = "" } = {}) {
     const opts = [...(sections ? [["sections", "Sections"]] : []), ["deadline", "Deadline"], ...(states ? [["state", "State"]] : []), ["side", "Your side"], ["latest", "Latest action"]];
     const now = !states && cur === "state" ? "deadline" : cur;
-    return `<div class="wr-bar-top">${count ? `<span class="wr-cnt">${count}</span>` : ""}<span class="wr-sortr"><span class="wr-gby" role="group" aria-label="Sort by"><span class="wr-sbl">Sort by: </span>${opts.map(([k, w]) => `<button type="button" class="linkish" data-groupby="${k}" aria-pressed="${now === k}">${w}</button>`).join('<span class="wr-dot" aria-hidden="true">·</span>')}</span>`
+    return `<div class="wr-bar-top">${count ? `<span class="wr-cnt">${count}</span>` : ""}<span class="wr-sortr"><span class="wr-gby" role="group" aria-label="Sort by"><span class="wr-sbl">Sort by: </span>${opts.map(([k, w], i) => `<span class="wr-opt">${i ? '<span class="wr-dot" aria-hidden="true">·</span>' : ""}<button type="button" class="linkish" data-groupby="${k}" aria-pressed="${now === k}">${w}</button></span>`).join(" ")}</span>`
       + (edit ? `<button type="button" class="wr-edit" data-wedit aria-pressed="${editing}">${editing ? "Done" : "Edit"}</button>` : "") + "</span></div>";
   }
   // "Latest action": the newest first, under Today, This week and Earlier (the day of the step the row names, as sortIn()).

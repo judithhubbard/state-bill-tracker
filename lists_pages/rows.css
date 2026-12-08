@@ -231,6 +231,9 @@
 .wr-bar-top .wr-gby .linkish { font-size: 14px; color: var(--navy); }
 .wr-bar-top .wr-gby .linkish[aria-pressed="true"] { color: var(--ink); font-weight: 700; text-decoration: none; cursor: default; }
 .wr-bar-top .wr-dot { margin: 0 6px; }
+/* (Each choice keeps its "·" before it, so a line never ends with a lone dot; 2026-12-08.) */
+.wr-bar-top .wr-opt { white-space: nowrap; }
+.wr-bar-top .wr-opt + .wr-opt .wr-dot { margin-left: 2px; }
 .wr-bar-top .wr-cnt { font-size: 14.5px; color: var(--ink-2); }
 .wr-bar-top .wr-sortr { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 16px; margin-left: auto; }
 .wr-bar-top .wr-edit { font: 600 13.5px/1.3 var(--body); color: var(--navy); background: var(--sheet); border: 1px solid var(--navy); border-radius: 8px; padding: 4px 14px; cursor: pointer; }
