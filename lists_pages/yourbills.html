@@ -941,7 +941,7 @@ async function drawList(l) {
   const all = [...bills, ...[...off.values()].map((r) => parseCross(r.c)).filter(Boolean).map((b) => ({ ...b, stance: sideOf(l, b.sign) }))];
   const g = () => groupFor(t?.items || all), isOff = (x) => off.has(x.key);
   const opt = { tab: `l${domId(l.slug)}`, sideWho: "list", get byState() { return g() === "state"; }, get groupBy() { return g(); }, stance: showStance(l), noteOf: (x) => noteOf(l, x),
-    isNew: (x) => !isOff(x) && WatchRows.news.isNew(x), noStar: true, ownList: l.slug, isOff, groupsOf: (rows) => secGroups(id, rows), rowOdds: true,
+    isNew: (x) => !isOff(x) && WatchRows.news.isNew(x), noStar: true, ownList: l.slug, isOff, groupsOf: (rows) => secGroups(id, rows), rowOdds: true, listName: l.title || "",
     after: (x) => rmBit(isOff(x), rowName(x), `data-lrm="${esc(l.slug)}|${esc(x.key)}"`, `data-lundo="${esc(l.slug)}|${esc(x.key)}"`),
     onOpen: (oid, x) => seenIn(id, x) };
   const kept = OneList.cached(all);
@@ -1064,7 +1064,7 @@ async function drawFollow(slug) {
   const added = (x) => { const rec = readSeen()[id]; return rec ? !(x.key in rec) : !known.has(x.key); };
   const g = () => groupFor(t?.items || []);
   const opt = { tab: `f${domId(slug)}`, sideWho: "list", get byState() { return g() === "state"; }, get groupBy() { return g(); }, stance: showStance(l), noteOf: (x) => noteOf(l, x),
-    isNew: (x) => added(x) || WatchRows.news.isNew(x), onOpen: (oid, x) => seenIn(id, x), groupsOf: (rows) => secGroups(id, rows), rowOdds: true };
+    isNew: (x) => added(x) || WatchRows.news.isNew(x), onOpen: (oid, x) => seenIn(id, x), groupsOf: (rows) => secGroups(id, rows), rowOdds: true, listName: l.title || "" };
   const kept = OneList.cached(bills);
   if (kept.length === bills.length && !t?.items) OneList.draw(sb, kept, opt);
   const rows = await OneList.items(bills);

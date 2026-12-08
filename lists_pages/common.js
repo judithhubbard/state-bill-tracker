@@ -258,6 +258,10 @@ function writeNamed(o) { try { localStorage.setItem(NAMED, JSON.stringify(o)); }
 // The edit key this browser holds for a list, if any.
 const editKeyFor = (slug) => (myList()?.slug === slug ? myList().editKey : readNamed()[slug]?.editKey || "");
 
+// MOCK (2026-12-08, not approved): which way a stuck section heading names its list, for comparing: ?secname=inline
+// (rows.css's .wr-secof; "above" without it).
+try { const v = new URLSearchParams(location.search).get("secname"); if (v) document.documentElement.dataset.secname = v; } catch (e) {}
+
 // ---- "Add all to my watchlist", and taking a list's bills off again (2026-12-08, the owner: an accidental Add all put 98
 // bills on her watchlist, with no way back). What the last such step did for a list is kept in this browser for 30 days,
 // so its Undo is offered on the list's page and on its tab in Your bills, after a reload too: abt:bulkwatch (site-wide)
