@@ -894,3 +894,16 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   them by the day the words name (states/named_day.py), 231 stale FAILs: tools/accuracy/__init__.py's newest() now takes
   the named day for a governor's line; and the Open States cross-check counted a missing prefiled bill from our newest
   day (Florida's 2027 SB 76, filed that day, "122 days later"): now no more than the days since its first action.
+- **A second house's committee step read as the first house's (2026-12-08, the owner).** North Carolina's H 565 of
+  2025 showed "Passed the House" over "Approved by committee · Jun 23, 2026": the Senate's committee, but beside "Passed
+  the House" it read as a House committee. billfacts.js's `stepHouse()` takes a step dated after the first house's
+  passage and before the second's as the second house's (not on a passage's own day, not after both, one-house
+  legislatures never), and `inHouse()` names it where the words say only "committee" or "the floor": "Approved by a
+  Senate committee", "Died in a Senate committee", "Senate committee report: Ought Not to Pass", "Placed on the Senate
+  floor", and the states' own lines found by the check below: Michigan's "Discharge committee approved" ("Taken out of a
+  Senate committee"), Pennsylvania's discharge resolutions, Delaware's "On a Senate committee's agenda, but not taken
+  up", Wyoming's "No Senate committee report by the deadline". Words that already name a house or a committee are kept ("Referred to the Rules Committee", Virginia's "Left in
+  Committee Rules"). Through `withCopy()`, so the state's rows, the Watchlist, /your-bills/, shared lists and "New:" all
+  agree; the build passes each house's passage days to lists_pages/billlabels.js for it (label_inputs()). History's
+  "Every action" is unchanged (it lists the passages in order). test/wording_check.js FAILs on such a row whose words
+  still say "committee" or "the floor" naming neither.

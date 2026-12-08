@@ -2709,6 +2709,9 @@ def label_inputs(session, recs, hist_s):
     for i, r in enumerate(recs):
         kd = [r["first"] or ""] + list(r["keyDates"] or [])
         dates = {k: ((kd[j] if j < len(kd) else "") or "").split(";")[-1] or None for j, k in enumerate(KEY_DATES)}
+        # (Every day each house passed it, as the page has them: billfacts.js's stepHouse() names a step's house by them.)
+        for j, k in ((2, "passSAll"), (3, "passAAll")):
+            dates[k] = [x for x in ((kd[j] if j < len(kd) else "") or "").split(";") if x]
         bills.append({"stage": r["stage"], "comm": r["comm"] or "", "passedIn": r["passedIn"] or "", "topics": r["topics"] or [],
                       "ballot": bool(r.get("ballot")), "budget": bool(r.get("budget")), "title": r["title"], "summary": r["summary"] or "",
                       "lapsed": bool(r.get("lapsed")), "passedAgain": bool(r.get("passedAgain")),
