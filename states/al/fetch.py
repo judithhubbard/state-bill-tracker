@@ -830,7 +830,7 @@ def main():
             session(year)
     except Refused as e:
         print(f"Stopped: the server refused a request ({e})", flush=True)
-        refused = True
+        refused = str(e) or "refused"  # (what it said, for data/al/refused.json)
     missing = never_downloaded(years)
     print(f"run: {STATS['requests']} requests ({STATS['votes']} roll calls, {STATS['texts']} texts), "
           f"{round((time.time() - START) / 60)} min"
@@ -861,9 +861,17 @@ def main():
     elif os.path.exists(MARKER):
         os.remove(MARKER)
     # A refusal fails the Download step (everything read is saved first), so the copy isn't marked checked and
-    # check_site.py's freshness() reports it, instead of a refused server looking like a quiet run.
+    # check_site.py's freshness() reports it, instead of a refused server looking like a quiet run. The refusal is also
+    # noted in data/al/refused.json ({"since", "last", "why"}), removed by the first run not refused: while
+    # states/al/waiting.json (the owner's known wait) is in force, check_site.py treats a stopped download as that wait
+    # only if this note is recent, so a failure of another kind (the job not running, a crash) still fails the check.
+    note = os.path.join(DATA, "refused.json")
     if refused:
+        now = datetime.now(ZoneInfo("UTC")).strftime("%Y-%m-%dT%H:%M:%SZ")
+        save({"since": (load(note, {}) or {}).get("since") or now, "last": now, "why": refused}, note)
         sys.exit(1)
+    if os.path.exists(note):
+        os.remove(note)
 
 
 if __name__ == "__main__":

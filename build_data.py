@@ -3447,6 +3447,15 @@ def state_profile_js(P):
     # in build_site.sh.
     if os.environ.get("LISTS_API"):
         state_js = re.sub(r'listsApi: "[^"]*"', f'listsApi: "{os.environ["LISTS_API"]}"', state_js)
+    # A known wait the owner acknowledged (states/<code>/waiting.json: the source moved or refuses programs while access
+    # is asked): the page's "update is behind" warning says its notice instead, until its "until" day (tracker.html's
+    # staleNotice(); check_site.py's freshness() reads the same file).
+    try:
+        w = json.load(open(os.path.join(os.path.dirname(P.__file__), "waiting.json"), encoding="utf-8"))
+        w = {k: w[k] for k in ("notice", "since", "until") if w.get(k)}
+        state_js += "\nSTATE.waiting = " + json.dumps(w, ensure_ascii=False).replace("</", "<\\/") + ";\n"
+    except OSError:
+        pass
     return state_js
 
 

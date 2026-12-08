@@ -8580,12 +8580,17 @@ const siteTop = () => (ROOT ? new URL("../", ROOT).href : "");
 const listUrl = (slug) => `${siteTop()}list/${ROOT ? "" : "#"}${slug}`;
 // Counts a use of a feature ("copied an email", "starred S1234") on the public site, when its
 // counter is loaded. Only totals are kept; nothing identifies who did it.
-// On the public site, a warning when the daily update has fallen behind.
+// On the public site, a warning when the daily update has fallen behind. A known wait the owner acknowledged
+// (states/<st>/waiting.json, as STATE.waiting: a source that moved or refuses programs while access is asked) shows its
+// own calm line instead, until its "until" day; after that the usual warning returns.
 function staleNotice(raw) {
   const day = /^\d{4}-\d\d-\d\d/.exec(raw.fetched || "")?.[0];
   if (!ROOT || !raw.current || !day) return "";
   const days = Math.floor((Date.parse(isoToday()) - Date.parse(day)) / 864e5);
-  return days >= 2 ? `Last updated ${fmtDate(day)}, ${days} days ago. The daily update is behind, so recent actions may be missing.` : "";
+  if (days < 2) return "";
+  const w = STATE.waiting;
+  if (w?.notice && isoToday() <= (w.until || "")) return esc(w.notice);
+  return `Last updated ${fmtDate(day)}, ${days} days ago. The daily update is behind, so recent actions may be missing.`;
 }
 function countUse(name, tries = 0) {
   // In a frame (a card on Your bills, a list or an issue page), the page around it counts it: GoatCounter skips frames.
