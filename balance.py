@@ -127,6 +127,12 @@ def current(state):
 
 
 PARTY_NAME = {"D": "Democrats", "R": "Republicans", "I": "independents", "O": "others", "N": "senators elected without party labels"}
+PARTY_ONE = {"D": "Democrat", "R": "Republican", "I": "independent", "O": "other", "N": "senator elected without a party label"}
+
+
+def party_count(party, n):
+    """"29 Republicans", "1 independent" (not "1 independents")."""
+    return f"{n} {(PARTY_ONE if n == 1 else PARTY_NAME).get(party, party)}"
 
 
 def badge(party):
@@ -152,8 +158,8 @@ def chamber_html(name, ch, key=None):
     lead, n = parties[0]
     rest = parties[1][1] if len(parties) > 1 else 0
     if ch["majority"] == "C":
-        return f'<span class="bp-ch" title="{name}: {", ".join(f"{v} {PARTY_NAME.get(k, k)}" for k, v in parties)}; run by a bipartisan coalition">{opener(name, key)} {badge("C")} coalition</span>'
-    tip = ", ".join(f"{v} {PARTY_NAME.get(k, k)}" for k, v in parties) + (f", {ch['vacant']} vacant" if ch["vacant"] else "")
+        return f'<span class="bp-ch" title="{name}: {", ".join(party_count(k, v) for k, v in parties)}; run by a bipartisan coalition">{opener(name, key)} {badge("C")} coalition</span>'
+    tip = ", ".join(party_count(k, v) for k, v in parties) + (f", {ch['vacant']} vacant" if ch["vacant"] else "")
     # Where a majority overrides (Indiana), every majority is "veto-proof": the sentence below says so instead.
     tag = (' <span class="bp-vp" title="Enough seats to override a veto (' + ch["override"].replace("2/3", "two-thirds").replace("3/5", "three-fifths")
            + ')">veto-proof</span>') if ch["canOverride"] and ch["override"] != "majority" else ""

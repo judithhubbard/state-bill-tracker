@@ -216,6 +216,15 @@ and the next run looks again.
   never rewritten after the switch (it keeps 2025-26's members). fetch.py's `legislators()` counts either file fetched
   today as fresh, except one written from the results (then each run reads the two lists again, and switches to the
   sites the day they update). From January 1 (CURRENT = 2027) the usual path writes contacts_2027.json.
+  **A seat a list still shows vacant (2026-12-08):** the live 2027 Assembly read 68–11 with "1 vacant": the Assembly's
+  member API and its /assemblymembers/32 page still had District 32 as "Vacant, Member" (party "Vacant") the day after
+  the new members took office. Not a real vacancy: David Couch (R, Kern County supervisor) ran unopposed for the open
+  seat (Stan Ellis didn't run; Kern's final count 84,044 votes, 100%), the December 7 swearing-in lists name him among
+  the 20 new Assemblymembers, and no recount, resignation or delay was reported (ad32.asmrc.org is behind a Cloudflare
+  challenge, not read). The list simply lags. Since >90% of each house matched, `stale()` passed and `build(2027)` ran
+  with no one in A:32. Now `fill_unlisted()` (called after `build(nxt)` in main()) adds any seat in elected(nxt) the
+  lists leave out, as `sitting()` does (seated.merge(): name, seat, party, the seat's id and contact form; a returning
+  member keeps the last file's details), and the seat drops out of it once the list names a member.
   **The results:** `states/ca/elected.py` (run once by hand) reads Wikipedia's 2026 Assembly and Senate election pages
   ("Summary by district") and Brownstein Hyatt Farber Schreck's "2026 CA Election Results" client alert (a law firm's
   PDF naming the leader or winner of all 100 races), writes `elected_2026.json`. The Secretary of State's results site
