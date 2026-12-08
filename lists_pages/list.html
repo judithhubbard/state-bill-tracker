@@ -98,7 +98,9 @@ async function load() {
   document.title = `${LIST.title || "Shared list"} · State Bill Tracker`;
   $("title").textContent = LIST.title || "Shared list";
   if (!editKeyFor(LIST.slug) && !madeHere(LIST)) $("title").insertAdjacentHTML("beforeend", makerTip(LIST));
-  $("stLink").innerHTML = one ? ` &middot; <a href="/${esc(LIST.state)}/">${esc(stName(LIST.state))}</a>` : "";
+  // (A list of one state's bills: how that state's bills become law, once here, as each row on a list of several states
+  // links its own; 2026-12-08, the owner.)
+  $("stLink").innerHTML = one ? ` &middot; <a href="/${esc(LIST.state)}/">${esc(stName(LIST.state))}</a> &middot; <a href="/${esc(LIST.state)}/#how" target="_blank" rel="noopener" title="How a bill becomes law ${LIST.state === "us" ? "in Congress" : `in ${esc(stName(LIST.state))}`} (opens in a new tab)">How a bill becomes law there<span aria-hidden="true"> ↗</span><span class="wr-vh"> (opens in a new tab)</span></a>` : "";
   const bills = listBills(LIST);
   // A list made in this browser (it holds the list's key): Edit and Share instead of Follow, and never in the lists it follows.
   OWN = !!editKeyFor(LIST.slug);

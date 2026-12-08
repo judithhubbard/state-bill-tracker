@@ -1293,6 +1293,28 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   owner: keeping the sections with states inside looked the same as Sections). How far along: Sent to the governor (or President), Passed both
   houses, Passed one house, Not yet through either house (in committee or waiting for a floor vote), Became law, Didn't pass. Under Sections (not in the author's own order) and inside each state, a group with bills of two kinds or more has small grey labels, "Still moving · 3", "Became law · 2", "Didn't pass · 1" (died, out of time, vetoed or voted down: one honest name; `parted()`). Under Sections, State and How far along each heading is a button (a chevron, aria-expanded) that folds its group to its name and count, kept per list and sort in `abt:listfold` ({slug: [section names], "slug|state": [...], "slug|stage": [...]}, the last 200; [] once all are open); a sort this browser hasn't folded yet opens with every group closed when it has 3 or more, like a table of contents, and fewer stay open (2026-12-06, the owner; Coming up is one list by date); "Collapse all" / "Expand all" at the right of Sort by where two groups or more fold. Drawn by watchrows.js's `opt.groups` (parts: `.wr-lab`). (4) Every row on /list/ names its state in full above the number ("New Jersey",
   "Congress"; `opt.fullState`), not the grey "NJ" badge; Your bills and Watchlist tabs are unchanged.
+- **Shared lists: headings and the open bill kept in sight, each state's "How" (2026-12-08, the owner; a mock on a
+  branch first):** (1) Under Sort by's groups (Sections, State, How far along) each group's heading (`h2.wr-sec`) is
+  `position: sticky` at the top of the window while its bills scroll by, until the next one takes its place, with a rule
+  under it while stuck (watchrows.js's `pinNow()`: `wr-stuck`). (2) **The pinned bar on lists.** The state page's bar
+  (tracker.html's `pinBill()`, `.pinhead`) is drawn only on the Bills list and a bill's own page: a list's card is drawn
+  by the state's page inside a frame sized to the whole card (embed.js's Opener), so nothing in it ever scrolls and a
+  sticky bar there can't stick, and a card (`inCard`) never draws one anyway. So the row draws its own: watchrows.js puts
+  `.wr-pin` (number with the state's name, title, status, "Close ▴") first in each row's `.wr-emb`, sticky under its
+  section's heading, taking no room, shown (`wr-pin-on`) once the row has scrolled under the heading and until the end of
+  the card; clicking it closes the bill (the row's own button) and goes back to the row. The same rows, so the same bar
+  on Your bills and each state's Watchlist tab (tracker.html's `toggleRow()` keeps it when it redraws the card; embed.js's
+  `open()` adds its slot after it). Heading z-index 6, bar 5: above the frames laid over rows in browsers without
+  `moveBefore` (`#frames`). (3) **Each state's "How a bill becomes law".** On a list of several states the state's name
+  above each number is a quiet grey link to that state's How tab (`/<st>/#how`, Congress `/us/#how`) in a new tab, with
+  "↗" (watchrows.js's `howLink()`); a link can't be inside the row's button, so the name in the button keeps its place
+  unseen (`.wr-ghost`, its words for screen readers in `.wr-vh`) and the link is laid over it. A list of one state says it
+  once at the top, after the state's name: "How a bill becomes law there ↗". (4) **Odds:** a list's open bill shows the
+  same "Next:" block and odds line as its state's panel (checked on the live site 2026-12-08: HR 9734 "6% of bills get out
+  of this committee.", MI SB 760, MA H 4832, OH HB 469); laws, vetoed and dead bills have none, as on the state's page, and
+  where a leader decides (NC H 565, IL HB 35) the panel gives that reason instead. 43 of the AI list's 70 bills are
+  decided. Odds on the closed rows too is a mock only (the owner to choose); it would need the step's sentence in the
+  build's status rows.
 - **Shared lists' own addresses and previews (2026-12-05, the owner):** a list's link is /list/<slug> (common.js's
   `listPath()`/`listLink()`, tracker.html's `listUrl()`, the lists Worker's feed and admin links), not /list/#<slug>,
   which previews can't read. The same Function (`_routes.json` includes /list/*; bill_worker.js's `listPage()`) reads the

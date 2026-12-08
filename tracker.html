@@ -10507,9 +10507,11 @@ function wire() {
     open ??= btn.getAttribute("aria-expanded") !== "true";
     btn.setAttribute("aria-expanded", String(open));
     // (A line of "Your actions", r.act, opens the card under it only: the bill's own row stays as it is.)
-    if (!open) { if (!r.act) W_OPEN.delete(billKey(r.b)); box.hidden = true; box.innerHTML = ""; return; }
+    // (The row's pinned bar, watchrows.js's .wr-pin, stays: 2026-12-08.)
+    const pin = box.querySelector(":scope > .wr-pin")?.outerHTML || "";
+    if (!open) { if (!r.act) W_OPEN.delete(billKey(r.b)); box.hidden = true; box.innerHTML = pin; return; }
     if (!r.act) W_OPEN.add(billKey(r.b));
-    box.innerHTML = watchCard(r.w, true);
+    box.innerHTML = pin + watchCard(r.w, true);
     box.hidden = false;
     const d = box.querySelector(".morebill");
     if (d) fillDetail(d);
