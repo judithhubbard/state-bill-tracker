@@ -13,7 +13,8 @@ day among them):
   real step newer than our own record of that bill, or isn't in our data at all. A real step is a classified action dated
   no later than today that isn't paperwork (effective dates, often in the future; fiscal notes; filing with the Secretary of
   State; printer and enrollment lines); resolutions Open States classifies as bills (Nevada's "SR 9") are skipped. 3 days
-  or more is a LOOK, 7 or more a FAIL. (Until 2026-11-25 it compared Open States' newest action of any kind with our newest
+  or more is a LOOK, 7 or more a FAIL. A bill missing from our data counts from our newest day to its step, but no more
+  than the days since its first action (a prefile filed today isn't a week behind because our newest bills are older). (Until 2026-11-25 it compared Open States' newest action of any kind with our newest
   day: the first run's six FAILs, GA, IA, MN, ND, NM and NV, were all paperwork, future effective dates or a resolution.)
 - Bills: the two counts never match exactly (ours keeps bills and constitutional amendments and merges some companion bills,
   New York's same-as bills, Rhode Island's twins; Open States' "bill" classification counts each house's bills, and some
@@ -194,6 +195,13 @@ def behind(ours_stage, theirs):
     return ours_stage < theirs
 
 
+def first_day(bill):
+    """The day of a bill's first action in Open States (any kind, dated no later than today), or ""."""
+    today = date.today().isoformat()
+    days = [(a.get("date") or "")[:10] for a in bill.get("actions") or []]
+    return min((d for d in days if d[:4].isdigit() and d <= today), default="")
+
+
 def newest_step(bill):
     """The day of a bill's newest real step in Open States (classified, dated no later than today, not paperwork)."""
     today = date.today().isoformat()
@@ -275,7 +283,14 @@ def main():
                 rec = last.get(num) or last.get(re.sub(r"^([HS])B(?=\d)", r"\1", num))
                 mine, mine_stage = rec if rec else (None, 0)
                 if rec is None:
+                    # How long we've had to pick it up: from our newest day to its step, but never more than the days
+                    # since its first action (Florida's SB 76 of 2027, filed 2026-12-07 and checked that night: our
+                    # newest was the August prefiles, 122 days earlier, but the Senate's list is read once a day, so a
+                    # bill filed that day is in the next day's copy; 2026-12-08).
                     gap = (date.fromisoformat(step) - date.fromisoformat(newest)).days if newest else 0
+                    first = first_day(b)
+                    if first:
+                        gap = min(gap, (date.today() - date.fromisoformat(first)).days)
                     if gap >= LAG_LOOK:
                         worst = max(worst or (0, ""), (gap, f"{b.get('identifier')} isn't in our data (Open States: a step on {step})"))
                     continue

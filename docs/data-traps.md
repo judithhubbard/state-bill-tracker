@@ -879,3 +879,18 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   Texas, Nebraska, New Hampshire) stay routine. test/wording_check.js FAILs a bill whose latest step shown is older than
   such a hearing, or historyBlock() not showing them, and LOOKs at other committee lines newer than the step shown, by
   wording, so a new way of writing a hearing is seen.
+- **Traps from the 2026-12-08 checked publish (each caught by an existing check).** North Carolina's bill pages now say
+  "Became Law Without Signature" (bills read since late November: H926 of 2025, S177), not "Became Law W/o Signature":
+  the converter matched only the old words, so those laws were dated by their ratification (states/nc/convert.py takes
+  both; data_check's governor-days check). Idaho's H 292 of 2023, a law over the veto, was dated by its last history line
+  (the President's signature two days after the Senate's override): states/id/convert.py dates it by the last override
+  vote. Wyoming's 2023 API lists some roll calls' names three times, not twice (HB 1's conference report in the Senate,
+  20-10 with 30 noes listed): roll_calls() reads a list repeated two to four times once ("votes list more noes than their
+  tally"). South Carolina's Senate named a meeting for its bill, "S. 933 Special Subcommittee", which stripping the bill
+  numbers left as "Senate" (convert.py's videos(): "Senate Special Subcommittee on S. 933"). Arizona's Senate fact sheets
+  for one-point bills repeat the Purpose as the first provision (13 of 2026's): states/az/summaries.py's what() says it
+  once, as the page already did ("say a paragraph twice"). Two checks, not data: the accuracy check compared LegiScan's
+  Oklahoma lines by the day they were entered ("Approved by Governor 05/03/2025" on 2025-05-05) while the site dates
+  them by the day the words name (states/named_day.py), 231 stale FAILs: tools/accuracy/__init__.py's newest() now takes
+  the named day for a governor's line; and the Open States cross-check counted a missing prefiled bill from our newest
+  day (Florida's 2027 SB 76, filed that day, "122 days later"): now no more than the days since its first action.

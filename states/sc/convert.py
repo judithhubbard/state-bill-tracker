@@ -1352,7 +1352,11 @@ def videos(session):
     for when, name, bills, url in data.values():
         if not url or not when[:10] < today:
             continue
-        name = re.sub(r"\s+(?:on\s+)?[HS]\.\s?\d.*$", "", name).strip(" ,")  # "... Subcommittee H.3020, H.3432"
+        short = re.sub(r"\s+(?:on\s+)?[HS]\.\s?\d.*$", "", name).strip(" ,")  # "... Subcommittee H.3020, H.3432"
+        # (A meeting named for its bill, the Senate's "S. 933 Special Subcommittee" of 2026-03-31, kept as "Senate S. 933
+        # Special Subcommittee", would be left as just "Senate": "Senate Special Subcommittee on S. 933".)
+        name = short if short not in ("House", "Senate", "Joint") else \
+            re.sub(r"^(\w+) ([HS]\.\s?\d+)\s+(.+)$", r"\1 \3 on \2", name)
         for b in bills:
             e = [when[:10], name, url]
             if e not in out.setdefault(b, []):

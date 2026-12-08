@@ -38,6 +38,7 @@ from datetime import date, datetime, timedelta, timezone
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 sys.path.insert(0, ROOT)
+from states import lead_first as LF  # noqa: E402
 from states.az import legservice as LS
 DATA = os.path.join(ROOT, "data", "az")
 SAVED = os.path.join(DATA, "azleg", "summaries")
@@ -354,7 +355,10 @@ def what(lines):
     head = tidy(" ".join(lead))
     if not head and not items:
         return ""
-    return "\n".join(([head] if head else []) + [f"• {x}" for x in items])
+    # (A provision that only says the Purpose again, the Senate fact sheets' usual form for a one-point bill, is said once:
+    # 13 of 2026's, HB 2043 among them; the published page already dropped them, build_data.py's drop_repeats(),
+    # 2026-12-08.)
+    return "\n".join(LF.drop_repeats(([head] if head else []) + [f"• {x}" for x in items]))
 
 
 def label(rec):

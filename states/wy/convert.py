@@ -172,10 +172,14 @@ def roll_calls(b):
             continue
         r = dict(r)
         for k in ("yesVotes", "noVotes", "excusedVotes", "absentVotes", "conflictVotes"):
+            # (Or three times: HB 1 of 2023's conference report in the Senate, 20-10, listed its 10 noes three times, 30;
+            # 2026-12-08.)
             xs = [x.strip() for x in (r.get(k) or "").split(",")]
-            h = len(xs) // 2
-            if len(xs) >= 2 and len(xs) % 2 == 0 and xs[:h] == xs[h:]:
-                r[k] = ", ".join(xs[:h])
+            for times in (4, 3, 2):
+                h = len(xs) // times
+                if h and len(xs) % times == 0 and xs == xs[:h] * times:
+                    r[k] = ", ".join(xs[:h])
+                    break
         rcs.append(r)
     return rcs
 

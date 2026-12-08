@@ -54,7 +54,7 @@ def is_amendment(b):
     shown as an amendment going to the voters; amendments are never presented to the governor)."""
     if re.match(r"(?:Const(?:itutional)?\.? ?Amend|Constitutional Amendment|An Act to Amend the (?:North Carolina )?Constitution)", text(b.get("title")), re.I):
         return True
-    to_gov = any(re.match(r"pres\. to gov|signed by gov|became law w/o signature|vetoed", text(h.get("action")), re.I) for h in b.get("history") or [])
+    to_gov = any(re.match(r"pres\. to gov|signed by gov|became law (?:w/o|without) signature|vetoed", text(h.get("action")), re.I) for h in b.get("history") or [])
     return bool(re.search(r"\bCONSTITUTIONAL AMENDMENTS?\b", b.get("keywords") or "")) and not to_gov
 
 
@@ -85,9 +85,10 @@ def decode(h, amendment):
         return "G", "DELIVERED TO GOVERNOR"
     if re.match(r"signed by gov", low):
         return "G", "SIGNED"
-    # Kept as written, so the page says how it became law: "Became Law W/o Signature", and "Veto Overridden" in each
-    # house (a law once both have, with its Session Law number).
-    if re.match(r"became law w/o signature", low):
+    # Kept as written, so the page says how it became law: "Became Law W/o Signature" ("Became Law Without Signature" in
+    # bills read since late November 2026: H926 of 2025, S177; dated by the ratification until 2026-12-08), and "Veto
+    # Overridden" in each house (a law once both have, with its Session Law number).
+    if re.match(r"became law (?:w/o|without) signature", low):
         return "G", a
     if re.match(r"veto overridden", low):
         return house or "G", a
@@ -315,7 +316,7 @@ def load_session(session):
                 dates(lambda h, t: t == "PASSED HOUSE", "all"),
                 "",
                 dates(lambda h, t: t == "DELIVERED TO GOVERNOR"),
-                dates(lambda h, t: t == "SIGNED" or bool(re.match(r"Became Law W/o Signature|Veto Overridden", t, re.I)))
+                dates(lambda h, t: t == "SIGNED" or bool(re.match(r"Became Law (?:W/o|Without) Signature|Veto Overridden", t, re.I)))
                 or (dates(lambda h, t: t == "ENROLLED") if stage == 5 else ""),
                 dates(lambda h, t: t == "VETOED"),
             ],
