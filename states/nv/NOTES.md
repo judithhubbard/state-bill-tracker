@@ -66,9 +66,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   title (one bill each), or the same member with 60% of the title's words and 40% of the summary's (`earlier()`; 26 from
   2025 to 2023, read over by hand), never laws or appropriations. Bill links: NELIS's overview by bill key. Hearings:
   `agendas()` reads each bill's Upcoming Hearings. Contacts: the member list (party, district, Carson City room and
-  phone, Las Vegas office room, post), committees with chairs and vice chairs; emails from Open States' public-domain
-  file (data/nv/openstates_people.csv; the Legislature's pages hide them behind Cloudflare's script), matched by seat
-  and last name (2027's new members have none yet). Toby Yurek (Assembly 19) resigned in October 2025: left out of 2025's
+  phone, Las Vegas office room, post), committees with chairs and vice chairs; emails the Legislature's own (decoded,
+  below), else Open States' public-domain file (data/nv/openstates_people.csv), matched by seat and last name. Toby Yurek (Assembly 19) resigned in October 2025: left out of 2025's
   contacts. The 2027 list (members-elect, from November 2026) still shows 2025's leadership posts, so no posts are taken
   from it; Assembly members and senators take office the day after the election. Leaders: Speaker Steve Yeager, Senate
   Majority Leader Nicole Cannizzaro (the Lieutenant Governor presides over the Senate); the 84th session chooses its own:
@@ -82,6 +81,19 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   2026 election, so 16 members of the 2025 Legislature who sit until February lost their emails (46 of 62). contacts.py's
   `keep_emails()` keeps a seat's email from the last contacts file, else from states/nv/emails_2025.json (60 members'
   emails as Open States gave them on 2026-11-09), when the seat's member has the same name. 2 members had none even then.
+- **Official emails, decoded (the owner, 2026-12-07):** leg.state.nv.us shows members' addresses behind Cloudflare's
+  email-address obfuscation (`data-cfemail="<hex>"` or `/cdn-cgi/l/email-protection#<hex>`; the first byte is the key,
+  each byte after it XOR the key is one character). The owner approved decoding them, as an exception to the
+  blocked-sites rule for this obfuscation only: nothing else is gotten around (a challenge page or a 403 still stops
+  the run). fetch.py's `cf_email()` decodes them on the member lists (the members-elect list's second line, "Email:")
+  and member pages only, pages it already read with its own User-Agent and 1-second spacing (robots.txt allows
+  /App/Legislator/), and keeps an address only when it is at asm.state.nv.us or sen.state.nv.us (members.json "email"
+  from the list, "page_email" from the page; the saved pages carry the decoded address, everything else obfuscated is
+  left out). contacts.py prefers them to Open States'. `emails_from_saved()` fills a members.json written before this
+  from the saved lists, with no request. Checked 2026-12-07 against the live 84th (2027) lists: 60 of the 61 members
+  listed have an address (Senator-elect Danielle Gallant, Senate 20, has none listed), 13 of the 14 members-elect
+  without one in the last local contacts file, e.g. Alexis Esparza (alexis.esparza@asm.state.nv.us), Ryan Hampton
+  (ryan.hampton@asm.state.nv.us), Shelly Cruz-Crawford (shelly.cruzcrawford@sen.state.nv.us).
 - **Committee votes from the minutes (2026-11-22):** NELIS has no committee roll calls, but the committees' minutes do
   record each work-session vote. fetch.py reads each standing committee's Meetings tab (meetings.json: every meeting's
   date, its final minutes' link and each bill's result, "SB20: Amend, and do pass as amended") and downloads, once each,

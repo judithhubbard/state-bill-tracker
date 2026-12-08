@@ -181,8 +181,10 @@ Each item says what's left, who it waits on, and when to look again. Detail live
    phone 10 -> 0, no email 9 -> 0); Mississippi's 19 and Utah's 6 with no number of their own get the official shared
    line (Capitol switchboard; House main line); Illinois's offices from the member files (177 -> 0); Congress's Mark
    Tedford (sworn in 2026-11-28) a page and form. **Left:** North Dakota's 20 list no phone anywhere official (states/nd/
-   NOTES.md); Nevada's 15 members-elect have no email in Open States yet and leg.state.nv.us hides them behind
-   Cloudflare's email protection (decoding it is the owner's call; else wait for Open States); Hawaii's 2027 file (in
+   NOTES.md); Nevada's 15 members-elect without an email: the owner approved decoding leg.state.nv.us's
+   Cloudflare-obfuscated addresses (2026-12-07; states/nv/NOTES.md), done in fetch.py; the live lists gave 60 of 61
+   members one (Danielle Gallant, Senate 20, lists none): check the live "Find your legislators" after the next GitHub
+   run; Hawaii's 2027 file (in
    since 2026-12-02 evening) gives all 76 a phone, 8 new members no page until January; "No office" in WY, ND, HI, TX
    and others is what their sources don't have. Not looked at here: MO (155 lost on its 2027 file) and PA (29).
 8. **D.C.'s and Vermont's "Where the data comes from":** done 2026-12-03 (e89c7d0).

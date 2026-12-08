@@ -9,10 +9,10 @@ From what states/nv/fetch.py downloads:
 - committees.json: each house's standing committees with chair, vice chair and members, tied to the members by house
   and district. The Committees of the Whole are left out. The next session's committees are listed only once it
   organizes.
-- Emails: Open States' public-domain file (data.openstates.org/people/current/nv.csv, saved as
-  data/nv/openstates_people.csv), since the Legislature's pages hide members' addresses behind Cloudflare's script (as
-  for North Carolina); matched by house and district when the last name agrees, so a seat Open States hasn't updated
-  after an election gets none.
+- Emails: the Legislature's own, from the member list or page (members.json "email", "page_email"; hidden there by
+  Cloudflare's email obfuscation, which fetch.py decodes by the owner's decision of 2026-12-07); else Open States'
+  public-domain file (data.openstates.org/people/current/nv.csv, saved as data/nv/openstates_people.csv), matched by
+  house and district when the last name agrees, so a seat Open States hasn't updated after an election gets none.
 Leaders (P.LEADERS) are named for the current session only.
 Usage: python3 states/nv/contacts.py [session]   (default: every session downloaded)
 """
@@ -91,7 +91,7 @@ def build(session):
                                        f"Las Vegas office, Room {m['las_vegas_office']}" if m.get("las_vegas_office") else "") if x)
         people[sid] = {
             "name": name, "key": name_key(name), "id": sid, "party": m.get("party") or "",
-            "email": (o or {}).get("email") or None, "form": None,
+            "email": m.get("email") or m.get("page_email") or (o or {}).get("email") or None, "form": None,
             "phone": ph, "phones": [["Carson City", ph]] if ph else [],
             "url": SITE + m["page"] if m.get("page") else None,
             "image": None, "office": office or None,
