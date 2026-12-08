@@ -151,8 +151,12 @@ function writeFollows(o) { try { localStorage.setItem(FOLLOWS, JSON.stringify(o)
 // A list's address: /list/<slug>, whose link previews show the list (the site's Function, lists_pages/bill_worker.js's
 // listPage(), 2026-12-05); /list/#<slug> (still read) on a copy served without the Function (a local server).
 const LIST_PATHS = !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && location.protocol === "https:";
-const listPath = (slug) => `/list/${LIST_PATHS ? "" : "#"}${slug}`;
-const listLink = (slug) => `${location.origin}${listPath(slug)}`;
+// (by: a group's list's own address, "by/<group>/<short>" (the lists Worker's "by"; 2026-12-08, a mock), where the public
+// site forwards /list/<slug> anyway.)
+const listPath = (slug, by) => (LIST_PATHS && by ? `/${by}` : `/list/${LIST_PATHS ? "" : "#"}${slug}`);
+const listLink = (slug, by) => `${location.origin}${listPath(slug, by)}`;
+// The public address shown for a group's short name, even on a local copy.
+const siteOrigin = () => (LIST_PATHS ? location.origin : "https://statebilltracker.org");
 // Paragraphs from plain text (a group's introduction).
 const paras = (t) => String(t || "").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean).map((p) => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
 
@@ -186,10 +190,10 @@ function thanksOnce() {
 }
 // "Share ▾" in a list's summary line: a small menu with Copy link, Preview and the share icons (sharePop()); one open at a
 // time, closed by Escape or a click outside it.
-function sharePop(slug, title) {
-  const url = listLink(slug);
+function sharePop(slug, title, by) {
+  const url = listLink(slug, by);
   return `<span class="spop"><button type="button" class="linkish" data-sharepop aria-expanded="false" aria-haspopup="true">Share ▾</button>`
-    + `<span class="spopbox" hidden><span class="row"><button type="button" class="btn" data-copylink="${esc(slug)}">Copy link</button><a href="${esc(listPath(slug))}">Preview</a></span>`
+    + `<span class="spopbox" hidden><span class="row"><button type="button" class="btn" data-copylink="${esc(slug)}"${by ? ` data-by="${esc(by)}"` : ""}>Copy link</button><a href="${esc(listPath(slug, by))}">Preview</a></span>`
     + `${shareIcons(url, title)}</span></span>`;
 }
 // A shared list's feed (RSS: lists_worker/src/feed.js), for a group's newsletter or Slack (2026-11-25, the owner): one
@@ -209,7 +213,7 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest?.("[data-sharepop]");
   if (b) { const on = b.getAttribute("aria-expanded") !== "true"; closePops(b); b.setAttribute("aria-expanded", String(on)); b.nextElementSibling.hidden = !on; return; }
   const c = e.target.closest?.("[data-copylink]");
-  if (c) { countUse("list/link copied"); return copy(c, listLink(c.dataset.copylink)); }
+  if (c) { countUse("list/link copied"); return copy(c, listLink(c.dataset.copylink, c.dataset.by)); }
   const f = e.target.closest?.("[data-copyfeed]");
   if (f) { countUse("list/feed copied"); return copy(f, feedLink(f.dataset.copyfeed)); }
   if (!e.target.closest?.(".spopbox")) closePops();

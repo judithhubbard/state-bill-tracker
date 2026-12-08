@@ -15,7 +15,13 @@
 //           lists) no sign meant support (the site reads them so: lists_pages/common.js's sideOf()).
 //           sections: [{title, first}] (2026-12-06): headings, each before the bill `first` (its code without sign).
 //           order: "author" (2026-12-06): the author arranged the bills by hand; else the site orders each section by progress.
+//           short, gslug (2026-12-08, a mock): a group's list's own short name and its group's slug; its address is then
+//           /by/<gslug>/<short> (the site's Function, lists_pages/bill_worker.js), and /list/<slug> forwards there.
 //           views:<slug>   -> { total, days: { "2026-10-23": n, ... last 30 days } }  (group lists only: KV allows few writes)
+//           by:<gslug>     -> { group, lists: [slug, ...], names: { <short>: slug } }: a group's lists (its /by/<gslug> page) and
+//                             every short name its lists have had; a list's old short names keep pointing at it, so their
+//                             addresses forward to its current one. A name another of the group's lists still holds is taken.
+//           code:<code> may also hold slug (the group's slug, from its name: slugify(group), unless the owner gave one).
 //           rate:<ip>:<day> -> lists created from one address that day (expires after two days)
 //
 // GET /lists/<slug>/feed is the list's RSS feed (src/feed.js), read from the site's own status files.
@@ -25,6 +31,9 @@ import { feed } from "./feed.js";
 const ALLOWED_ORIGINS = ["https://statebilltracker.org", "https://www.statebilltracker.org", "https://statebilltracker.pages.dev"];
 const allowed = (o) => !!o && (ALLOWED_ORIGINS.includes(o) || /^https:\/\/[a-z0-9-]+\.statebilltracker\.pages\.dev$/.test(o) || /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(o));
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,60}$/;
+// A group list's short name (/by/<group>/<short>): lowercase letters, digits and hyphens, 1 to 40, no hyphen at either end.
+const SHORT_RE = /^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/;
+const GROUP_RE = /^[a-z0-9][a-z0-9-]{0,59}$/;
 const STATE_RE = /^[a-z]{2}$/;
 const BILL_RE = /^[-+]?[A-Z]{1,7}\d{1,6}$/; // a bill number without spaces or amendment letter; "-" in front means oppose, "+" support
 // A bill in a list across states: state code, session (its first year), number; "-" in front means oppose.
@@ -130,7 +139,9 @@ function cleanSections(raw, bills, group) {
 function slugify(title) {
   return title.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50) || "list";
 }
+// (by: the list's own address under its group, "by/<gslug>/<short>", when it has a short name; gslug: its group's slug.)
 const publicView = (l) => ({ slug: l.slug, state: l.state, session: l.session, title: l.title, group: l.group || "", bills: l.bills,
+  ...(l.gslug ? { gslug: l.gslug } : {}), ...(l.short && l.gslug ? { short: l.short, by: `by/${l.gslug}/${l.short}` } : {}),
   ...(l.sides ? { sides: 1 } : {}), ...(l.order === "author" ? { order: "author" } : {}), sections: l.sections || [], intro: l.intro || "", notes: l.notes || {}, updated: l.updated });
 
 async function getJSON(env, key) { return JSON.parse((await env.LISTS.get(key)) || "null"); }
@@ -147,6 +158,73 @@ function viewSummary(v) {
   const days = v?.days || {}, cut = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
   return { total: v?.total || 0, week: Object.entries(days).filter(([d]) => d > cut).reduce((s, [, n]) => s + n, 0) };
 }
+// ---- Group addresses: /by/<gslug> and /by/<gslug>/<short> ----
+// The group's slug for a list made with a code: kept on the list once known, else the code's (its slug, or its name's).
+async function groupSlug(env, l) {
+  if (!l?.code) return "";
+  if (l.gslug) return l.gslug;
+  const c = await getJSON(env, `code:${l.code}`);
+  return c ? c.slug || slugify(c.group) : "";
+}
+const groupIndex = async (env, g) => (await getJSON(env, `by:${g}`)) || { group: "", lists: [], names: {} };
+// A list joins its group's index (made with a code, or when it first gets a short name).
+async function joinGroup(env, l) {
+  const g = await groupSlug(env, l);
+  if (!g) return "";
+  const ix = await groupIndex(env, g);
+  if (!ix.group) ix.group = l.group || "";
+  if (!ix.lists.includes(l.slug)) { ix.lists.push(l.slug); await env.LISTS.put(`by:${g}`, JSON.stringify(ix)); }
+  return g;
+}
+// Sets (or clears, with "") a group list's short name: unique in its group; the list's earlier names keep forwarding.
+// Returns {short, gslug, by} or {error, status}.
+async function setShort(env, l, raw) {
+  if (!l.code) return { error: "Only a group's list has a short address.", status: 400 };
+  const short = String(raw ?? "").trim().toLowerCase();
+  if (short && !SHORT_RE.test(short)) return { error: "Use lowercase letters, numbers and hyphens (up to 40), starting and ending with a letter or number.", status: 400 };
+  const g = await groupSlug(env, l);
+  if (!g) return { error: "This list's group code isn't on file.", status: 400 };
+  const ix = await groupIndex(env, g);
+  if (short) {
+    const holder = ix.names[short];
+    if (holder && holder !== l.slug) {
+      const other = await getJSON(env, `list:${holder}`);
+      // (Taken while the other list is still stored: its old links lead to it. A deleted list's names are free.)
+      if (other) return { error: `Another of your group's lists uses “${short}”. Pick another name.`, status: 409 };
+    }
+    ix.names[short] = l.slug;
+  }
+  if (!ix.group) ix.group = l.group || "";
+  if (!ix.lists.includes(l.slug)) ix.lists.push(l.slug);
+  await env.LISTS.put(`by:${g}`, JSON.stringify(ix));
+  l.gslug = g;
+  if (short) l.short = short; else delete l.short;
+  await env.LISTS.put(`list:${l.slug}`, JSON.stringify(l));
+  return { short: l.short || "", gslug: g, by: l.short ? `by/${g}/${l.short}` : "" };
+}
+// A deleted list leaves its group's index, and its short names are free again.
+async function leaveGroup(env, l) {
+  const g = l && (await groupSlug(env, l));
+  if (!g) return;
+  const ix = await getJSON(env, `by:${g}`);
+  if (!ix) return;
+  ix.lists = ix.lists.filter((s) => s !== l.slug);
+  for (const [k, v] of Object.entries(ix.names)) if (v === l.slug) delete ix.names[k];
+  await env.LISTS.put(`by:${g}`, JSON.stringify(ix));
+}
+// A group's slug for a new code: its name's, or the one the owner gave, made unique against another group's.
+async function newGroupSlug(env, group, want) {
+  const base = (want && GROUP_RE.test(want) ? want : slugify(group)).slice(0, 50);
+  let s = base;
+  for (let n = 2; ; n++) {
+    const ix = await getJSON(env, `by:${s}`);
+    if (!ix || !ix.group || ix.group === group) return s;
+    s = `${base}-${n}`;
+  }
+}
+// The first line of an introduction, for the group's page.
+const firstLine = (t) => String(t || "").trim().split(/\n/)[0].trim();
+
 async function codeActive(env, code) { const c = await getJSON(env, `code:${code}`); return c && c.active ? c : null; }
 // A list is shown unless the owner hid it or its group's code was revoked.
 async function visible(env, l) { return !!l && !l.hidden && (!l.code || !!(await codeActive(env, l.code))); }
@@ -181,8 +259,10 @@ export default {
           const group = String(body.group || "").trim().slice(0, 100);
           if (!group) return fail(req, 400, "Give the group's name.");
           const code = randomToken(10);
-          await env.LISTS.put(`code:${code}`, JSON.stringify({ group, active: true, created: new Date().toISOString() }));
-          return reply(req, { code, group });
+          // (slug: the group's address, /by/<slug>: its name's unless given; a group given a second code keeps its slug.)
+          const slug = await newGroupSlug(env, group, String(body.slug || "").trim().toLowerCase());
+          await env.LISTS.put(`code:${code}`, JSON.stringify({ group, slug, active: true, created: new Date().toISOString() }));
+          return reply(req, { code, group, slug });
         }
         if (parts[1] === "codes" && req.method === "GET") {
           const out = [];
@@ -203,22 +283,31 @@ export default {
             const page = await env.LISTS.list({ prefix: "list:", cursor });
             for (const k of page.keys) {
               const l = await getJSON(env, k.name);
-              if (l) out.push({ slug: l.slug, state: l.state, states: [...new Set(l.bills.map((b) => String(b).replace(/^[-+]/, "").split(":")[0]).filter(Boolean))], title: l.title, group: l.group || "", bills: l.bills.length, hidden: !!l.hidden, updated: l.updated,
+              if (l) out.push({ slug: l.slug, ...(l.short && l.gslug ? { by: `by/${l.gslug}/${l.short}` } : {}), state: l.state, states: [...new Set(l.bills.map((b) => String(b).replace(/^[-+]/, "").split(":")[0]).filter(Boolean))], title: l.title, group: l.group || "", bills: l.bills.length, hidden: !!l.hidden, updated: l.updated,
                 ...(l.code ? { views: viewSummary(await getJSON(env, `views:${l.slug}`)) } : {}) });
             }
             cursor = page.list_complete ? null : page.cursor;
           } while (cursor);
           return reply(req, out);
         }
-        // Hide a list (it stays stored, and can be shown again): PUT /admin/lists/<slug> {"hidden": true}.
+        // Hide a list (it stays stored, and can be shown again): PUT /admin/lists/<slug> {"hidden": true}; a group list's
+        // short name: {"short": "earth"} ("" clears it; its earlier names keep forwarding).
         if (parts[1] === "lists" && parts[2] && req.method === "PUT") {
           const l = await getJSON(env, `list:${parts[2]}`);
           if (!l) return fail(req, 404, "No such list.");
-          l.hidden = !!(await req.json().catch(() => ({}))).hidden;
-          await env.LISTS.put(`list:${parts[2]}`, JSON.stringify(l));
-          return reply(req, { slug: l.slug, hidden: l.hidden });
+          const body = await req.json().catch(() => ({}));
+          if ("short" in body) {
+            const r = await setShort(env, l, body.short);
+            if (r.error) return fail(req, r.status, r.error);
+          }
+          if ("hidden" in body || !("short" in body)) {
+            l.hidden = !!body.hidden;
+            await env.LISTS.put(`list:${parts[2]}`, JSON.stringify(l));
+          }
+          return reply(req, { slug: l.slug, hidden: !!l.hidden, short: l.short || "" });
         }
         if (parts[1] === "lists" && parts[2] && req.method === "DELETE") {
+          await leaveGroup(env, await getJSON(env, `list:${parts[2]}`)).catch(() => {});
           await env.LISTS.delete(`list:${parts[2]}`);
           await env.LISTS.delete(`views:${parts[2]}`);
           return reply(req, { deleted: parts[2] });
@@ -230,6 +319,33 @@ export default {
       if (parts[0] === "health" && req.method === "GET") {
         await env.LISTS.get("health");
         return reply(req, { ok: true });
+      }
+      // ---- A group's lists, /by/<gslug> (its page: the site's Function): the visible ones, newest change first. ----
+      if (parts[0] === "by" && parts[1] && !parts[2] && req.method === "GET") {
+        const g = parts[1];
+        const ix = GROUP_RE.test(g) && (await getJSON(env, `by:${g}`));
+        if (!ix) return fail(req, 404, "No such group.");
+        const lists = [];
+        for (const s of ix.lists) {
+          const l = await getJSON(env, `list:${s}`);
+          if (!(await visible(env, l))) continue;
+          lists.push({ slug: l.slug, title: l.title, intro: firstLine(l.intro), bills: l.bills.length, updated: l.updated,
+            ...(l.short && l.gslug === g ? { short: l.short, by: `by/${g}/${l.short}` } : {}) });
+        }
+        if (!lists.length) return fail(req, 404, "This group has no lists to show.");
+        lists.sort((a, b) => String(b.updated || "").localeCompare(String(a.updated || "")));
+        return reply(req, { group: ix.group, gslug: g, lists });
+      }
+      // ---- A group's list by its short name, /by/<gslug>/<short>: as GET /lists/<slug>. An earlier name answers the
+      // list too; its "by" is the current address, where the site forwards. ----
+      if (parts[0] === "by" && parts[1] && parts[2] && !parts[3] && req.method === "GET") {
+        const ix = GROUP_RE.test(parts[1]) && SHORT_RE.test(parts[2]) && (await getJSON(env, `by:${parts[1]}`));
+        const slug = ix && ix.names[parts[2]];
+        const l = slug && (await getJSON(env, `list:${slug}`));
+        if (!(await visible(env, l))) return fail(req, 404, "This list isn't available.");
+        const editor = same(await sha256(req.headers.get("X-Edit-Key") || ""), l.editHash);
+        if (l.code && !editor && !req.headers.get("X-Link-Preview")) ctx.waitUntil(countView(env, slug).catch(() => {}));
+        return reply(req, { ...publicView(l), gslug: await groupSlug(env, l) });
       }
       if (parts[0] !== "lists") return fail(req, 404, "Not found.");
       const slug = parts[1];
@@ -256,7 +372,18 @@ export default {
         const editor = same(await sha256(req.headers.get("X-Edit-Key") || ""), l.editHash);
         // (The site's link previews read it too, for /list/<slug>'s preview tags (lists_pages/bill_worker.js): not an opening.)
         if (l.code && !editor && !req.headers.get("X-Link-Preview")) ctx.waitUntil(countView(env, slug).catch(() => {}));
-        return reply(req, publicView(l));
+        // (A group's list names its group's slug, for "A list by <group>"'s link to /by/<gslug>.)
+        return reply(req, l.code ? { ...publicView(l), gslug: await groupSlug(env, l) } : publicView(l));
+      }
+
+      // ---- A group list's short name: its editors (PUT /lists/<slug>/short {"short": "earth"}; "" clears it). ----
+      if (slug && parts[2] === "short" && !parts[3] && req.method === "PUT") {
+        const l = SLUG_RE.test(slug) && (await getJSON(env, `list:${slug}`));
+        if (!l) return fail(req, 404, "No such list.");
+        if (!same(await sha256(req.headers.get("X-Edit-Key") || ""), l.editHash)) return fail(req, 403, "That edit key doesn't match this list.");
+        if (l.code && !(await codeActive(env, l.code))) return fail(req, 403, "This group's invite code has been revoked.");
+        const r = await setShort(env, l, (await req.json().catch(() => ({}))).short);
+        return r.error ? fail(req, r.status, r.error) : reply(req, r);
       }
 
       // ---- Create a list: anyone (a few a day from one address), or a group with an active invite code. ----
@@ -283,9 +410,12 @@ export default {
           do s = randomToken(10); while (await env.LISTS.get(`list:${s}`));
         }
         const editKey = randomToken(24), now = new Date().toISOString();
-        await env.LISTS.put(`list:${s}`, JSON.stringify({ slug: s, ...fields, group: c ? c.group : "", code: c ? code : "", hidden: false,
-          editHash: await sha256(editKey), created: now, updated: now }));
-        return reply(req, { slug: s, editKey, group: c ? c.group : "" }, 201);
+        const made = { slug: s, ...fields, group: c ? c.group : "", code: c ? code : "", hidden: false,
+          editHash: await sha256(editKey), created: now, updated: now };
+        await env.LISTS.put(`list:${s}`, JSON.stringify(made));
+        // (A group's list goes on its group's page, /by/<gslug>.)
+        const gslug = c ? await joinGroup(env, made) : "";
+        return reply(req, { slug: s, editKey, group: c ? c.group : "", ...(gslug ? { gslug } : {}) }, 201);
       }
 
       // ---- Update or delete a list: needs its edit key (and a group's code still active). ----
@@ -294,7 +424,7 @@ export default {
         if (!l) return fail(req, 404, "No such list.");
         if (!same(await sha256(req.headers.get("X-Edit-Key") || ""), l.editHash)) return fail(req, 403, "That edit key doesn't match this list.");
         if (l.code && !(await codeActive(env, l.code))) return fail(req, 403, "This group's invite code has been revoked.");
-        if (req.method === "DELETE") { await env.LISTS.delete(`list:${slug}`); await env.LISTS.delete(`views:${slug}`); return reply(req, { deleted: slug }); }
+        if (req.method === "DELETE") { await leaveGroup(env, l).catch(() => {}); await env.LISTS.delete(`list:${slug}`); await env.LISTS.delete(`views:${slug}`); return reply(req, { deleted: slug }); }
         if (Date.now() - Date.parse(l.updated) < MIN_UPDATE_GAP) return fail(req, 429, "Saved a moment ago; try again shortly.");
         const fields = cleanList(await req.json().catch(() => null), !!l.code);
         if (fields.error) return fail(req, 400, fields.error);
@@ -370,7 +500,7 @@ async function load() {
   document.getElementById("rows").innerHTML = lists.length ? lists.map((l) => '<tr class="' + (l.hidden ? "hid" : "") + '"><td><b>' + esc(l.title || "(no title)") + "</b>"
     + (l.group ? '<br><span class="muted">' + esc(l.group) + "</span>" : "") + (l.views ? '<br><span class="muted">opened ' + l.views.total + " times, " + l.views.week + " this week</span>" : "")
     + (l.hidden ? '<br><span class="muted">Hidden</span>' : "") + "</td><td>" + (l.state === "all" ? ((l.states || []).length === 1 ? esc(l.states[0].toUpperCase()) : (l.states || []).length ? esc(l.states.map((x) => x.toUpperCase()).join(", ")) : "Several") : esc((l.state || "").toUpperCase())) + "</td><td>" + l.bills + "</td><td>" + esc((l.updated || "").slice(0, 10)) + '</td><td class="acts">'
-    + '<a href="' + SITE + "list/" + esc(l.slug) + '" target="_blank" rel="noopener">View</a> '
+    + '<a href="' + SITE + (l.by ? esc(l.by) : "list/" + esc(l.slug)) + '" target="_blank" rel="noopener">View</a> '
     + '<button type="button" data-hide="' + esc(l.slug) + '" data-to="' + (l.hidden ? "0" : "1") + '">' + (l.hidden ? "Show" : "Hide") + "</button>"
     + '<button type="button" class="del" data-del="' + esc(l.slug) + '" data-title="' + esc(l.title) + '">Delete</button></td></tr>').join("")
     : '<tr><td colspan="5" class="muted">No shared lists yet.</td></tr>';

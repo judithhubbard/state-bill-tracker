@@ -1303,6 +1303,15 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   says "List not found"); the Worker unreachable: the plain page, 200, not cached. list.html reads the slug from the path
   or, for older links, after "#" (on the public site it then shows /list/<slug> in the address bar). Local copies
   (http/localhost, no Function) keep making /list/#<slug> links.
+- **Group lists' named addresses (MOCK on a branch, 2026-12-08, not shipped):** a group's list can have a short name,
+  statebilltracker.org/by/<group>/<short> (the group's slug from its invite code's name: the code's `slug`, else
+  slugify(group); the short name the list's editor picks: lowercase letters, digits, hyphens, unique in the group);
+  /by/<group> lists the group's visible lists. The lists Worker keeps `short`/`gslug` on the list and `by:<group>` =
+  {group, lists, names: {short: slug}} (every name a list has had, so a renamed list's old address forwards; a deleted
+  list's names are freed); PUT /lists/<slug>/short (edit key) and the admin PUT /admin/lists/<slug> {"short"} set it;
+  GET /by/<group> and /by/<group>/<short> read. The Pages Function (bill_worker.js; `_routes.json` adds /by/*) serves
+  both, 301s /list/<slug> and an old short name to the current address, and puts og:url/canonical on it. list.html
+  says "A list by <group>" (a link to /by/<group>); edit.html has "Short address". Feeds stay at /lists/<slug>/feed.
 - **The star and the list button on every bill row (2026-12-05, the owner, after a mock):** every row (a state's Bills
   and Watchlist, Your bills, shared lists, issue pages' lists and map panel, the front page) has the star (the
   watchlist) and beside it, for everyone, the list button (lists_pages/named.js), side by side in the same place whatever
