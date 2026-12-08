@@ -258,6 +258,43 @@ function writeNamed(o) { try { localStorage.setItem(NAMED, JSON.stringify(o)); }
 // The edit key this browser holds for a list, if any.
 const editKeyFor = (slug) => (myList()?.slug === slug ? myList().editKey : readNamed()[slug]?.editKey || "");
 
+// ---- A list's groups beside its bills (Your bills' column, 2026-12-08; the shared list's page, 2026-12-08): under the
+// list's name, its groups as the bills are shown now (its sections, its states, how far along, coming up ...), each with
+// its count and a link to it (common.css's .yl-secs); "Jump to …" above the bills narrower than 900px; the group at the
+// top of the window marked as the page scrolls. Read from the bills as drawn (watchrows.js: each group a section with its
+// heading), so every way of showing them works alike. ----
+const SecNav = {
+  // The groups drawn in a box of rows: [{title, n, head}], when there are two or more ([] otherwise).
+  groups(box) {
+    const out = [];
+    for (const sec of box ? box.querySelectorAll(":scope > section") : []) {
+      const head = sec.querySelector(":scope > h2, :scope > h3");
+      if (!head) continue;
+      const c = head.cloneNode(true);
+      for (const x of c.querySelectorAll(".wr-n, .wr-wl, .wr-secof, .vh, .wr-vh")) x.remove();
+      const title = c.textContent.replace(/\s+/g, " ").trim(), count = /(\d+)/.exec(head.querySelector(".wr-n")?.textContent || "");
+      if (title) out.push({ title, n: count ? +count[1] : sec.querySelectorAll(".wr-row").length, head });
+    }
+    return out.length > 1 ? out : [];
+  },
+  // Same groups, same counts: nothing to draw again.
+  sig: (xs) => xs.map((x) => `${x.title}|${x.n}`).join("\n"),
+  links: (xs) => (xs.length ? `<div class="yl-secs" role="none">${xs.map((x, i) => `<button type="button" class="yl-sec" data-jump="${i}"><span class="yl-st">${esc(x.title)}</span>${x.n != null ? `<span class="yl-sn">${x.n}</span>` : ""}</button>`).join("")}</div>` : ""),
+  // The phone's menu, named for what the groups are: "section", "state" or "group".
+  options: (xs, what = "section") => (xs.length ? `<option value="">Jump to a ${what}…</option>${xs.map((x, i) => `<option value="${i}">${esc(x.title)}${x.n != null ? ` (${x.n})` : ""}</option>`).join("")}` : ""),
+  // A group's heading at the top of the window.
+  go(h) { if (h) scrollTo({ top: h.parentElement.getBoundingClientRect().top + scrollY - 4 }); },
+  // The last group whose heading has reached the top of the window, marked among the links.
+  mark(heads, links) {
+    let at = -1;
+    heads.forEach((h, i) => { if (h.parentElement.getBoundingClientRect().top <= 24) at = i; });
+    for (const b of links) {
+      const on = +b.dataset.jump === at;
+      b.classList.toggle("on", on);
+      if (on) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
+    }
+  },
+};
 // ---- "Add all to my watchlist", and taking a list's bills off again (2026-12-08, the owner: an accidental Add all put 98
 // bills on her watchlist, with no way back). What the last such step did for a list is kept in this browser for 30 days,
 // so its Undo is offered on the list's page and on its tab in Your bills, after a reload too: abt:bulkwatch (site-wide)

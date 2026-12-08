@@ -66,15 +66,9 @@ body.on-issues .bystate { display: none; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .side { font-size: 14.5px; }
 [role="tablist"] { position: relative; display: flex; flex-direction: column; gap: 1px; }
-.yl { display: flex; align-items: flex-start; gap: 8px; width: 100%; padding: 7px 8px 7px 10px; margin: 0; border: 0; border-radius: 7px; background: none;
-  font: 400 14.5px/1.3 var(--body); color: var(--ink); text-align: left; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.yl:hover { background: color-mix(in srgb, var(--navy) 7%, transparent); }
-.yl[aria-selected="true"] { background: color-mix(in srgb, var(--navy) 15%, transparent); font-weight: 700; }
-.yl:focus-visible { outline: 2px solid var(--navy); outline-offset: -2px; }
-.yl-nm { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* (A list's row in the column, its sections under it and the phone's "Jump to a section": common.css, shared with the list page.) */
 .yl-dot { flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: var(--law-mark); margin-top: 6px; }
 .yl-dot[hidden] { display: block; visibility: hidden; }
-.yl-n { flex: 0 0 auto; min-width: 2em; text-align: right; color: var(--ink-2); font-weight: 400; font-size: 13px; font-variant-numeric: tabular-nums; padding-top: 1px; }
 /* (The handle sits in the row's left margin, so the names and counts line up with or without one.) */
 .yl { position: relative; }
 .yl-hd { position: absolute; left: 0; top: 0; bottom: 0; width: 12px; display: flex; align-items: center; justify-content: center; color: var(--ink-2); font-size: 12px; letter-spacing: -2px; opacity: 0; cursor: grab; touch-action: none; }
@@ -94,19 +88,6 @@ body.on-issues .bystate { display: none; }
 body.dragging, body.dragging * { cursor: grabbing !important; }
 .yl-drop { position: absolute; left: 6px; right: 6px; height: 3px; margin-top: -1px; border-radius: 2px; background: var(--navy); pointer-events: none; z-index: 2; }
 .yl-drop::before { content: ""; position: absolute; left: -4px; top: -3px; width: 9px; height: 9px; box-sizing: border-box; border: 2px solid var(--navy); border-radius: 50%; background: var(--paper); }
-/* The selected list's sections under its name (2026-12-08): smaller, indented on a thin rule, each a link to its section;
-   the one at the top of the window marked (secSpy()). Narrower than 900px: "Jump to a section" above the list instead. */
-.yl-secs { display: flex; flex-direction: column; margin: 2px 0 8px 18px; border-left: 1px solid var(--rule); }
-.yl-sec { display: flex; align-items: baseline; gap: 8px; width: 100%; margin: 0 0 0 -1px; padding: 4px 8px 4px 11px; border: 0; border-left: 2px solid transparent; background: none;
-  font: 400 13px/1.3 var(--body); color: var(--ink-2); text-align: left; cursor: pointer; border-radius: 0 6px 6px 0; }
-.yl-sec:hover { color: var(--navy); background: color-mix(in srgb, var(--navy) 6%, transparent); }
-.yl-sec.on { color: var(--ink); font-weight: 600; border-left-color: var(--navy); }
-.yl-sec:focus-visible { outline: 2px solid var(--navy); outline-offset: -2px; }
-.yl-st { flex: 1 1 auto; min-width: 0; }
-.yl-sn { flex: 0 0 auto; font-size: 12px; color: var(--ink-2); font-weight: 400; font-variant-numeric: tabular-nums; }
-.secsel { display: block; width: 100%; margin: 0 0 12px; padding: 9px 10px; font: 600 15px/1.3 var(--body); color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; }
-@media (min-width: 900px) { .secsel { display: none !important; } }
-@media (max-width: 899.98px) { .yl-secs { display: none; } }
 .pick { display: none; }
 @media (min-width: 900px) {
   main { max-width: 1010px; }
@@ -644,32 +625,50 @@ function secList(id) {
 const secOn = (id) => !!secList(id) && !SECOFF.has(id);
 // The groups for a list tab's rows (OneList.draw()'s groupsOf), or null for the usual ones.
 const secGroups = (id, rows) => (secOn(id) ? sectionGroups(secList(id), rows) : null);
-// The selected list's sections, with how many bills each has once its bills are in: [{title, n}] (titled ones only).
+// (2026-12-08, the owner: the column follows Group by. Under the selected tab's name, its groups as they're shown, by
+// sections, deadline, state or side, each with its count and a link to it: common.js's SecNav, shared with the list page,
+// which reads them from the bills as drawn. Before a list's bills are in, its sections' names alone.)
+const rowsBox = (id) => (id === "starred" ? $("bills") : panelOf(id)?.querySelector(".sbills"));
 function secNames(id) {
-  const l = secList(id), rows = TABS.get(id)?.items;
-  if (!l) return [];
-  if (rows) return sectionsOf(l, rows).filter((x) => x.title).map((x) => ({ title: x.title, n: x.xs.length }));
-  return l.sections.filter((x) => x && x.title).map((x) => ({ title: String(x.title), n: null }));
+  const xs = SecNav.groups(rowsBox(id));
+  if (xs.length || TABS.get(id)?.items || id === "starred") return xs;
+  const l = secOn(id) ? secList(id) : null;
+  return l ? l.sections.filter((x) => x && x.title).map((x) => ({ title: String(x.title), n: null })) : [];
 }
+// What the groups are, for "Jump to a …": sections, states or groups.
+const navWhat = (id) => (secOn(id) ? "section" : groupFor(id === "starred" ? ITEMS : TABS.get(id)?.items || []) === "state" ? "state" : "group");
+let NAV = [], NAV_SIG = "";
 function secLinks(id) {
-  const xs = secNames(id);
-  return xs.length ? `<div class="yl-secs" role="none">${xs.map((x, i) => `<button type="button" class="yl-sec" data-jump="${i}"><span class="yl-st">${esc(x.title)}</span>${x.n != null ? `<span class="yl-sn">${x.n}</span>` : ""}</button>`).join("")}</div>` : "";
+  NAV = secNames(id); NAV_SIG = SecNav.sig(NAV);
+  return SecNav.links(NAV);
 }
 function drawSecSel() {
-  const xs = secNames(CUR), el = $("secSel");
+  const el = $("secSel");
   if (!el) return;
-  el.hidden = !xs.length;
-  el.innerHTML = xs.length ? `<option value="">Jump to a section…</option>${xs.map((x, i) => `<option value="${i}">${esc(x.title)}${x.n != null ? ` (${x.n})` : ""}</option>`).join("")}` : "";
+  el.hidden = !NAV.length;
+  el.setAttribute("aria-label", `Jump to a ${navWhat(CUR)}`);
+  el.innerHTML = SecNav.options(NAV, navWhat(CUR));
   secSpy();
 }
-// Goes to a section (shown by sections first, when the reader chose another way), its heading at the top of the window.
+// The bills drawn again (a star, Group by, the bills coming in): the column's links, when the groups changed.
+function navAgain() {
+  NAV_RAF = 0;
+  const xs = secNames(CUR);
+  if (SecNav.sig(xs) === NAV_SIG && xs.every((x, i) => x.head === NAV[i]?.head)) return;
+  const old = $("tablist").querySelector(".yl-secs"), html = secLinks(CUR);
+  if (old) { if (html) old.outerHTML = html; else old.remove(); } else if (html) $(`t-${domId(CUR)}`)?.insertAdjacentHTML("afterend", html);
+  drawSecSel();
+}
+let NAV_RAF = 0;
+new MutationObserver((ms) => { if (!NAV_RAF && ms.some((m) => m.target.matches?.("#bills, .sbills"))) NAV_RAF = requestAnimationFrame(navAgain); })
+  .observe($("panels"), { childList: true, subtree: true });
+// Goes to a group, its heading at the top of the window (Group by stays as it is).
 function jumpTo(i) {
-  if (!secOn(CUR)) { secOff(CUR, false); redrawAll(); drawGbar(); }
-  const h = panelOf(CUR)?.querySelectorAll("h2.wr-sec")[i];
-  if (!h) return;
+  const h = NAV[i]?.head;
+  if (!h || !h.isConnected) return;
   openPick(false);
-  scrollTo({ top: h.parentElement.getBoundingClientRect().top + scrollY - 4 });
-  countUse("your-bills/jumped to a section");
+  SecNav.go(h);
+  countUse(`your-bills/jumped to a ${navWhat(CUR)}`);
   secSpy();
 }
 $("tablist").addEventListener("click", (e) => { const b = e.target.closest("[data-jump]"); if (b) { e.stopPropagation(); jumpTo(+b.dataset.jump); } }, true);
@@ -678,14 +677,7 @@ document.addEventListener("change", (e) => { if (e.target.id === "secSel" && e.t
 let SPY = 0;
 function secSpy() {
   SPY = 0;
-  const hs = [...(panelOf(CUR)?.querySelectorAll("h2.wr-sec") || [])];
-  let at = -1;
-  hs.forEach((h, i) => { if (h.parentElement.getBoundingClientRect().top <= 24) at = i; });
-  for (const b of document.querySelectorAll("#tablist .yl-sec")) {
-    const on = +b.dataset.jump === at;
-    b.classList.toggle("on", on);
-    if (on) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
-  }
+  SecNav.mark(NAV.map((x) => x.head).filter(Boolean), document.querySelectorAll("#tablist .yl-sec"));
 }
 addEventListener("scroll", () => { if (!SPY) SPY = requestAnimationFrame(secSpy); }, { passive: true });
 // Every tab drawn again (the switch, or a star changed).
@@ -941,7 +933,7 @@ async function drawList(l) {
   const all = [...bills, ...[...off.values()].map((r) => parseCross(r.c)).filter(Boolean).map((b) => ({ ...b, stance: sideOf(l, b.sign) }))];
   const g = () => groupFor(t?.items || all), isOff = (x) => off.has(x.key);
   const opt = { tab: `l${domId(l.slug)}`, sideWho: "list", get byState() { return g() === "state"; }, get groupBy() { return g(); }, stance: showStance(l), noteOf: (x) => noteOf(l, x),
-    isNew: (x) => !isOff(x) && WatchRows.news.isNew(x), noStar: true, ownList: l.slug, isOff, groupsOf: (rows) => secGroups(id, rows), rowOdds: true,
+    isNew: (x) => !isOff(x) && WatchRows.news.isNew(x), noStar: true, ownList: l.slug, isOff, groupsOf: (rows) => secGroups(id, rows), rowOdds: true, listName: l.title || "",
     after: (x) => rmBit(isOff(x), rowName(x), `data-lrm="${esc(l.slug)}|${esc(x.key)}"`, `data-lundo="${esc(l.slug)}|${esc(x.key)}"`),
     onOpen: (oid, x) => seenIn(id, x) };
   const kept = OneList.cached(all);
@@ -1064,7 +1056,7 @@ async function drawFollow(slug) {
   const added = (x) => { const rec = readSeen()[id]; return rec ? !(x.key in rec) : !known.has(x.key); };
   const g = () => groupFor(t?.items || []);
   const opt = { tab: `f${domId(slug)}`, sideWho: "list", get byState() { return g() === "state"; }, get groupBy() { return g(); }, stance: showStance(l), noteOf: (x) => noteOf(l, x),
-    isNew: (x) => added(x) || WatchRows.news.isNew(x), onOpen: (oid, x) => seenIn(id, x), groupsOf: (rows) => secGroups(id, rows), rowOdds: true };
+    isNew: (x) => added(x) || WatchRows.news.isNew(x), onOpen: (oid, x) => seenIn(id, x), groupsOf: (rows) => secGroups(id, rows), rowOdds: true, listName: l.title || "" };
   const kept = OneList.cached(bills);
   if (kept.length === bills.length && !t?.items) OneList.draw(sb, kept, opt);
   const rows = await OneList.items(bills);

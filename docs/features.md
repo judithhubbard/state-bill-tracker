@@ -1355,6 +1355,21 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   top of the window is marked as you scroll (`secSpy()`). Narrower than 900px, where the column is a menu: a "Jump to a
   section…" select above the list (`#secSel`, not sticky: the owner turned down a sticky one). A "Sections:" row of links on
   /list/ was mocked and turned down (2026-12-08).
+- **The column follows the grouping, on /list/ too (2026-12-08, the owner approved a mock with this change):** the links
+  under the list's name are its groups as the bills are shown now, not only its sections: on /list/ by Sort by (Sections;
+  State, "California 14"; How far along and Coming up, "Became law 7"), on Your bills by Group by (Sections, Deadline,
+  State, Your side), for every tab, Starred too. A link goes to its group (opened if folded on /list/) and never changes
+  the sort; the group in view is marked as you scroll, whatever the sort; narrower than 900px the menu above the bills
+  follows the same way ("Jump to a section…", "a state…", "a group…"). Shown where there are two groups or more, so a
+  list with no sections gets it under State or How far along. /list/ has the column at 900px and wider (its name and
+  count first, a link to the top), the page widening to 1010px like Your bills. One copy, common.js's `SecNav`, reading
+  the groups from the bills as drawn (each group a `<section>` with its heading: `SecNav.groups()`); its styles in
+  common.css (moved from yourbills.html). Your bills redraws the links when the selected tab's bills are drawn again (a
+  MutationObserver on the rows' boxes, `navAgain()`, only when the groups or counts changed).
+- **The list's name over a stuck heading, on a phone (2026-12-08, the owner chose this of two mocks):** narrower than 900px,
+  where no column names the list, a section heading stuck at the top of the window (`wr-stuck`) has a small grey line
+  above its name, "AI bills that I'm watching ›" (watchrows.js's `opt.listName`, `.wr-secof`), on /list/ and Your bills'
+  list tabs. An inline version ("AI bills · Jobs, housing, lend…") was turned down.
 - **Shared lists' own addresses and previews (2026-12-05, the owner):** a list's link is /list/<slug> (common.js's
   `listPath()`/`listLink()`, tracker.html's `listUrl()`, the lists Worker's feed and admin links), not /list/#<slug>,
   which previews can't read. The same Function (`_routes.json` includes /list/*; bill_worker.js's `listPage()`) reads the

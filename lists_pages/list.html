@@ -45,6 +45,16 @@
 @media (max-width: 520px) { #sortbar .wr-gby { display: block; } #sortbar .sb-l { display: block; } #sortbar .wr-gby .linkish { padding: 6px 0; } #sortbar .wr-dot { margin: 0 5px; } }
 /* State on a list with sections: a small heading for each state inside a section. */
 .wrows h3.wr-sub { margin: 12px 0 6px; font: 700 14px/1.3 var(--body); color: var(--navy); }
+/* A column beside the bills, as on Your bills (2026-12-08, the owner): the list's name and count, then its groups as Sort by
+   shows them, each a link, the one in view marked (common.css's .yl-secs, common.js's SecNav), where there are two groups
+   or more. Narrower than 900px, "Jump to …" above the bills instead. */
+@media (min-width: 900px) {
+  body.secs main { max-width: 1010px; }
+  body.secs .ylay { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 30px; align-items: start; }
+  body.secs .ycol { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; overscroll-behavior: contain; font-size: 14.5px; }
+  .ycol .yl { text-decoration: none; background: color-mix(in srgb, var(--navy) 15%, transparent); font-weight: 700; }
+}
+@media (max-width: 899.98px) { .ycol { display: none; } }
 </style>
 </head>
 <body>
@@ -56,8 +66,14 @@
   <p class="sub lmeta" id="by">&nbsp;</p>
   <div class="intro" id="intro"></div>
   <div id="nudge"></div>
-  <div id="sortbar"></div>
-  <div id="bills"></div>
+  <div class="ylay">
+    <nav class="ycol" id="ycol" aria-label="Sections" hidden></nav>
+    <div class="ymain">
+      <select id="secSel" class="secsel" hidden aria-label="Jump to a section"></select>
+      <div id="sortbar"></div>
+      <div id="bills"></div>
+    </div>
+  </div>
   <footer><a href="/about/">About</a> &middot; <a href="SUPPORT_URL">Support this site</a></footer>
 </main>
 <script>
@@ -92,6 +108,7 @@ function gone(text) {
   $("title").textContent = "List not found";
   $("by").textContent = text;
   $("intro").innerHTML = ""; $("bills").innerHTML = ""; $("stLink").innerHTML = ""; $("byline").hidden = true; $("maker").innerHTML = "";
+  $("ycol").hidden = true; $("secSel").hidden = true; document.body.classList.remove("secs");
 }
 // The list's bills in the same rows as Your bills (onelist.js, watchrows.js): the same groups and order, each row opening
 // its bill's card in place, drawn by its state's page in a frame (embed.js's Opener).
@@ -137,7 +154,7 @@ async function load() {
 }
 // (A bill shows the list's side only where its author chose one: listBills() gives the others no side; "List supports",
 // sideWho. 2026-12-06, the owner.)
-const rowOpt = (way) => ({ tab: "l", oneState: LIST.state !== "all", fullState: true, stance: true, rowOdds: true, sideWho: "list", noteOf: (x) => noteOf(LIST, x),
+const rowOpt = (way) => ({ listName: LIST.title || "", tab: "l", oneState: LIST.state !== "all", fullState: true, stance: true, rowOdds: true, sideWho: "list", noteOf: (x) => noteOf(LIST, x),
   onOpen: () => countUse("list/opened a bill"), ...(way === "due" ? {} : { groups: groupsOf(ROWS_NOW, way), byState: way === "state" }),
   ...(way !== "due" ? { folded: foldedNow(groupsOf(ROWS_NOW, way), way) } : {}) });
 let ROWS_NOW = [];
@@ -199,7 +216,48 @@ function drawRows(rows) {
   drawSortBar(way);
   OneList.draw($("bills"), rows, rowOpt(way));
   drawFoldAll();
+  drawSecs();
 }
+// ---- The groups' column (2026-12-08, the owner), as on Your bills (common.js's SecNav): the list's name and count, then its
+// groups as Sort by shows them (sections, states, how far along, coming up), each with its count and a link to it, the one
+// in view marked; narrower than 900px, "Jump to …" above the bills. Only where there are two groups or more. ----
+let NAV = [];
+const navWhat = () => ({ sections: "section", state: "state" }[sortWay()] || "group");
+function drawSecs() {
+  NAV = SecNav.groups($("bills"));
+  const on = NAV.length > 0, what = navWhat();
+  document.body.classList.toggle("secs", on);
+  $("ycol").hidden = !on;
+  $("ycol").setAttribute("aria-label", `The list's ${what}s`);
+  $("ycol").innerHTML = on ? `<a class="yl" href="#" data-top="1" aria-current="page"><span class="yl-nm">${esc(LIST.title || "Shared list")}</span><span class="yl-n">${ROWS_NOW.length}</span></a>${SecNav.links(NAV)}` : "";
+  $("secSel").hidden = !on;
+  $("secSel").setAttribute("aria-label", `Jump to a ${what}`);
+  $("secSel").innerHTML = SecNav.options(NAV, what);
+  secSpy();
+}
+// Goes to a group, opened if it's folded, its heading at the top of the window (the sort stays as it is).
+function jumpTo(i) {
+  const h = NAV[i]?.head;
+  if (!h || !h.isConnected) return;
+  const b = h.querySelector("button[data-fold]");
+  if (b && b.getAttribute("aria-expanded") === "false") { const set = foldedShown(); set.delete(b.dataset.fold); setFolded(set); foldOne(b, false); drawFoldAll(); }
+  SecNav.go(h);
+  countUse(`list/jumped to a ${navWhat()}`);
+  secSpy();
+}
+$("ycol").addEventListener("click", (e) => {
+  if (e.target.closest("[data-top]")) { e.preventDefault(); scrollTo({ top: 0 }); return; }
+  const b = e.target.closest("[data-jump]");
+  if (b) jumpTo(+b.dataset.jump);
+});
+$("secSel").addEventListener("change", (e) => { if (e.target.value !== "") { const i = +e.target.value; e.target.value = ""; jumpTo(i); } });
+// The group at the top of the window, marked in the column.
+let SPY = 0;
+function secSpy() {
+  SPY = 0;
+  SecNav.mark(NAV.map((x) => x.head), $("ycol").querySelectorAll(".yl-sec"));
+}
+addEventListener("scroll", () => { if (!SPY) SPY = requestAnimationFrame(secSpy); }, { passive: true });
 // ---- Sort by (2026-12-06, the owner): Sections (the author's headings, the first choice when the list has them) · State
 // · How far along · Coming up (the watchlist's groups, as before). Kept per list in this browser: abt:listsort {slug: way}.
 const SORT_KEY = "abt:listsort";

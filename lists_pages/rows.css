@@ -108,6 +108,15 @@
 .wrows h2.wr-sec { position: sticky; top: 0; z-index: 6; background: var(--paper); padding: 4px 0; margin-bottom: 4px; }
 .wrows h2.wr-sec.wr-stuck { box-shadow: 0 1px 0 var(--rule), 0 4px 8px -6px rgba(0, 0, 0, .25); }
 .wrows .wr-cus:first-child h2.wr-sec { margin-top: 6px; }
+/* The list's name over a stuck section heading, a small grey line, "AI bills that I'm watching ›" (watchrows.js's
+   opt.listName; 2026-12-08, the owner): narrower than 900px only, where no column beside the bills names the list. */
+.wrows .wr-secof { display: none; }
+@media (max-width: 899.98px) {
+  .wrows h2.wr-sec.wr-stuck .wr-secof { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 12.5px/1.35 var(--body); color: var(--ink-2); }
+  .wrows h2.wr-sec.wr-stuck .wr-secof::after { content: " ›"; }
+  /* (The chevron stays beside the section's name, under the small line.) */
+  .wrows h2.wr-sec.wr-stuck .wr-chev { margin-top: calc(.3em + 17px); }
+}
 /* Inside a shared list's group, where its bills are of two kinds or more: "STILL MOVING · 3", small grey capitals (2026-12-06). */
 .wrows .wr-lab { margin: 12px 0 5px; font: 700 11.5px/1.3 var(--body); letter-spacing: .07em; text-transform: uppercase; color: var(--ink-2); }
 /* A group that folds to its heading (opt.folded): the whole heading is the button, a chevron before it (2026-12-06). */
