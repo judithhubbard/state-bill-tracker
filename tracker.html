@@ -5520,7 +5520,7 @@ function fuOf(b) {
   if (SHARED) return null;
   const e = logOf(b)[0];
   if (!e) return null;
-  const ev = BillFacts.newsDay(b.vers.flatMap((v) => v.actions), ROUTINE);
+  const ev = BillFacts.newsDay(b.vers.flatMap((v) => v.actions), ROUTINE, b);
   return WatchRows.follow(e, ev, ev ? BF.latestNews(b, ROUTINE) : "", chosenStance(b) || "support", WatchRows.seenOf(STATE.code)[billKey(b)], statusLabel(b));
 }
 // The people a log entry names: as saved with it (ps: [[house, name]], since 2026-12-03), else the members whose title and
@@ -8411,7 +8411,7 @@ function newActions(b) {
     .sort((x, y) => BF.newsWeight(b, x) - BF.newsWeight(b, y) || y[0].localeCompare(x[0]));
 }
 // ("New" is decided the same way on every page: BillFacts.isNew(), from the latest day with news.)
-const hasNews = (b) => isWatched(b) && BillFacts.isNew(watchEntry(b).seen, BillFacts.newsDay(b.vers.flatMap((v) => v.actions), ROUTINE));
+const hasNews = (b) => isWatched(b) && BillFacts.isNew(watchEntry(b).seen, BillFacts.newsDay(b.vers.flatMap((v) => v.actions), ROUTINE, b));
 // A meeting's day, and its time when known (Virginia's dockets give only the day, written as midnight).
 const fmtMeet = (when, time) => { const d = new Date(when); return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) + (time && !/T00:00(:00)?$/.test(when) ? `, ${d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}${STATE.meetZone ? ` ${STATE.meetZone}` : ""}` : ""); };
 // A meeting's kind, where the data says (Congress's): a markup is where the committee votes on the bill.

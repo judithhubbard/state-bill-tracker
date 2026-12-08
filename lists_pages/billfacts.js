@@ -240,7 +240,8 @@ const BillFacts = (() => {
     // (2026-12-06, the wording review: California's, Texas's, Wisconsin's and Congress's most common ones). Whole lines,
     // matched on the record's own text.
     const WRITTEN = [
-      [/^Failed to pass notwithstanding the objections of the Governor\b.*$/i, "Veto override failed"],
+      // (Wisconsin's: no vote, the veto stood at the deadline. A vote that failed is "Override failed": overrideWords().)
+      [/^Failed to pass notwithstanding the objections of the Governor pursuant to Joint Rule (\d+)\.?$/i, "The veto stands: no override vote by the deadline (Joint Rule $1)"],
       [/^Died at Desk\.?$/i, "Died when the session ended"],
       [/^From committee without further action\.?$/i, "Died in committee"],
       [/^From committee: Filed with the Chief Clerk pursuant to Joint Rule 56\.?$/i, "Died in committee"],
@@ -265,6 +266,10 @@ const BillFacts = (() => {
         : /^TAB/i.test(r) ? "; tabled" : /^ONTP$/i.test(r) ? "; voted ought not to pass" : /^OTP-AM$/i.test(r) ? "; voted ought to pass as amended" : "; voted ought to pass"}`],
     ];
     function plainAction(t, d, acts, short) {
+      // (An override vote that fell short, in any state's words: "Override failed, 23–37". Not California's "Veto
+      // sustained." entered with "Stricken from file." when no one moved to override: vetoPaper().)
+      if (overrideFailed(t) && !(/^veto sustained\.?$/i.test(t) && (acts || []).some(([x, u]) => x === d && /stricken from file/i.test(u || ""))))
+        return overrideWords(t, d, null, !short);
       const own = d && S.actionWords?.(t, d, acts || [], short);
       if (own) return own;
       // A committee report without a recommendation isn't an approval (Nevada's "recommended: without recommendation", New
@@ -407,6 +412,8 @@ const BillFacts = (() => {
     // The words cut to a row's line, named as that bill's when the step is another's (the name kept whole), or as the
     // second house's step (stepHouse()).
     function withCopy(b, d, t, words) {
+      // (An override that fell short, its vote from the bill's roll calls when the line gives none: overrideWords().)
+      if (/^Override failed$/.test(words) && overrideFailed(t)) words = overrideWords(t, d, b, false);
       const c = copyOf(b, d, t), hs = S.houses || {};
       if (!c && !lawStep(t, words)) words = inHouse(words, stepHouse(b, d));
       if (!c || lawStep(t, words)) return cutStep(words);
@@ -429,9 +436,9 @@ const BillFacts = (() => {
     // (WEIGHT), as the state's Watchlist tab names a bill's news; "" when there's none. (What the views without the
     // page show after "New:": the build writes it into the status row.)
     function latestNews(b, routine = S.routine || ROUTINE) {
-      const all = acts(b), day = newsDay(all, routine);
+      const all = acts(b), day = newsDay(all, routine, b);
       if (!day) return "";
-      const top = all.filter(([d, t]) => d === day && !routine.test(t) && !AUTHORS.test(t)).sort((x, y) => newsWeight(b, x) - newsWeight(b, y) || !!copyOf(b, ...x) - !!copyOf(b, ...y))[0];
+      const top = all.filter(([d, t]) => d === day && !routine.test(t) && !AUTHORS.test(t) && !vetoPaper(t, d, b, all)).sort((x, y) => newsWeight(b, x) - newsWeight(b, y) || !!copyOf(b, ...x) - !!copyOf(b, ...y))[0];
       return top ? newsWhat(top[1], top[0], b) : "";
     }
     // A bill's latest real step, [day, the action] (2026-11-28, the clutter audit: the list's "Latest step" sort put
@@ -444,7 +451,7 @@ const BillFacts = (() => {
       const all = acts(b);
       let day = "", top = null;
       for (const [d, t] of all) {
-        if (!d || d < day || (routine.test(t) && !heard(t, d)) || AUTHORS.test(t) || paper(t)) continue;
+        if (!d || d < day || (routine.test(t) && !heard(t, d)) || AUTHORS.test(t) || paper(t) || vetoPaper(t, d, b, all)) continue;
         let w = "";
         try { w = plainAction(t, d, all, true); } catch (e) {}
         if (paper(w) || AUTHORS.test(w)) continue;
@@ -454,7 +461,7 @@ const BillFacts = (() => {
       if (top) return [day, top, all];
       const days = [...new Set(all.map(([d]) => d))].sort().reverse();
       for (const d of days) {
-        const t = all.filter(([x]) => x === d).map(([, x]) => x).find((x) => !/^PRINT NUMBER/.test(x) && !AUTHORS.test(x));
+        const t = all.filter(([x]) => x === d).map(([, x]) => x).find((x) => !/^PRINT NUMBER/.test(x) && !AUTHORS.test(x) && !vetoPaper(x, d, b, all));
         if (t) return [d, t, all];
       }
       return [b.last || "", null, all];
@@ -482,6 +489,15 @@ const BillFacts = (() => {
   const COMM_VOTE = /\bdo pass\b|\bvoted (?:to )?(?:report|pass|recommend|approve)|\breported (?:favorabl|out|with|without)|\bfavorabl[ey] report|\bapproved by (?:the )?[\w ,&-]*committee|\bcommittee (?:vote|report)/i;
   const weightOf = (t) => {
     const i = WEIGHT.findIndex((re) => re.test(t)), ref = WEIGHT.length - 1;
+    // (An override vote that fell short ranks with the veto: Virginia's "House sustained Governor's veto" over the same
+    // day's "Passed by for the day".)
+    // (So does any override vote, Wisconsin's Senate's "Passed notwithstanding the objections of the Governor, Ayes 22,
+    // Noes 9" over the same day's "Messaged", and a veto in any case, "Vetoed by the governor" over its paperwork.)
+    // (Of a day's override vote and veto, the vote, the later step: South Dakota's HB 1169 of 2025, all on March 31. Not
+    // Louisiana's "... no vote to override is recorded" nor a line saying the veto stood without a vote, VETO_AUTO.)
+    if (i !== 0 && overrideFailed(t)) return 0.8;
+    if (i < 0 && OVERRIDE_TRY.test(t) && !/\bno (?:vote to )?override\b/i.test(t) && !VETO_AUTO.test(t)) return 0.9;
+    if (i < 0 && /^vetoed\b/i.test(t)) return 1;
     if (i >= 0 && i < ref) return i;
     if (COMM_VOTE.test(t)) return 7;
     if (HEARING.test(t)) return ref - 0.5;
@@ -579,7 +595,86 @@ const BillFacts = (() => {
   // (A line that also reports, passes or decides is a step: "Amended, do pass as amended".)
   const paper = (t) => PAPER.test(t || "") && !/\b(?:pass(?:ed)?|do pass|report(?:ed|s)?|recommend(?:ed|s)?|approved|signed|enacted|vetoed)\b/i.test(t);
   // (Nor a change of sponsors, AUTHORS: the day beside a latest-action line is the day of the news it names.)
-  const newsDay = (actions, routine = ROUTINE) => (actions || []).reduce((m, [d, t]) => (d > m && !routine.test(t) && !AUTHORS.test(t) ? d : m), "");
+  // After a veto (2026-12-08, the owner): when lawmakers didn't try to override it, a vetoed bill's latest action is the
+  // veto, not the housekeeping that follows (California's AB 1064 of 2025, vetoed Oct 13, 2025, read "Consideration of
+  // Governor's veto stricken from file. · Jan 22, 2026"). An override vote that failed stays its latest action, worded
+  // "Override failed, 30–40" (overrideWords()); one that carried makes it a law. These lines stay in History.
+  // OVERRIDE_FAILED: a vote to override that fell short, in each state's words: Alaska's "The override failed in joint
+  // session; the veto stands, 23-37", Idaho's, Kansas's, South Carolina's, Wyoming's and Congress's "The Senate failed to
+  // override the veto, 15-20", North Dakota's "The Senate sustained the veto (the override failed, 25-21)", Nebraska's
+  // "The motion to override the governor's veto failed", New Hampshire's "VETO SUSTAINED", Oklahoma's "Veto overrride
+  // failed: Ayes: 20 Nays: 25", Virginia's "House sustained Governor's veto (23-Y 70-N)" and "Passed in enrolled form
+  // rejected", Vermont's "Veto of the Governor sustained on a roll call Yeas = 10, Nays = 20", Montana's poll of the
+  // legislators after the session ("The veto stood: the legislators' poll fell short of two-thirds of each house").
+  // VETO_AUTO: lines that say the veto stood with no vote: Wisconsin's "Failed to pass notwithstanding the objections of
+  // the Governor pursuant to Joint Rule 82" (vetoes not taken up by a deadline), Oregon's "Veto sustained in accordance
+  // with Art. V, sec. 15b" (after a motion to table), South Dakota's "Delivered veto sustained to the Secretary of State".
+  const OVERRIDE_FAILED = /\bfail(?:ed|s)? to override\b|\boverr+ide(?: vote| motion)? failed\b|\bmotion to override (?:the )?(?:governor'?s |president'?s )?veto failed\b|\bveto (?:was |of the governor )?sustained\b|\bsustain(?:ed|s)? (?:the )?(?:governor'?s? )?veto\b|\bfailed of passage\b.*\bover (?:the )?veto\b|\bpoll fell short\b|^(?:motion to )?pass(?:ed)? in enrolled form rejected\b|^failed to pass notwithstanding\b/i;
+  const VETO_AUTO = /pursuant to joint rule|in accordance with art|^delivered veto sustained/i;
+  // Any override vote, carried or not (one house's override the other didn't follow leaves the veto standing).
+  const OVERRIDE_TRY = /\boverr+(?:id|od)|notwithstanding the objections|veto (?:was |of the governor )?sustained|sustain(?:ed|s)? (?:the )?(?:governor'?s? )?veto/i;
+  // Veto paperwork, whatever the bill's stage: California's "Consideration of Governor's veto pending." and "...
+  // stricken from file." and "Last day to consider Governor's veto pursuant to Joint Rule 58.5.", Louisiana's "The House
+  // received the governor's veto message", Oklahoma's "Veto override message received", North Carolina's "Veto Received
+  // from House", Congress's "Veto message received in Senate. Ordered held at the desk." and "Motion to refer the bill and
+  // accompanying veto message to the Committee on ...", Mississippi's "The veto was referred to the ... Committee",
+  // Kansas's "No override vote in the House: the veto stands", Kentucky's "The veto stands: the bill and the veto message
+  // went to the Secretary of State", South Carolina's "The House tabled the veto (no override vote)", Oregon's "Motion to
+  // lay bill, together with Governor's message, on the table", Vermont's "Notice Calendar: Governor's Veto", Virginia's
+  // "Requires 67 affirmative votes to override Governor's veto", Idaho's "The Senate voted on overriding the veto" (the
+  // vote's own line names the result), Nevada's "The governor's veto message was read in the Assembly" and the VETO_AUTO
+  // lines. (Never on the veto's own day, vetoPaper(): there the veto outranks them, WEIGHT.)
+  const VETO_PAPER = new RegExp([
+    "veto message was read\\b", "consideration of (?:the )?governor'?s veto (?:pending|stricken)", "last day to consider (?:the )?governor'?s veto",
+    "veto(?: override)? messages? (?:received|read|considered|entered|printed|laid)", "received the (?:governor'?s |president'?s )?veto message",
+    "^veto received\\b", "governor'?s veto message entered", "veto message (?:was )?(?:referred|sent) to", "sent the veto message to committee",
+    "motion to refer the bill and (?:the )?accompanying veto message", "^the veto was referred to", "^no override vote\\b",
+    "veto stands: the bill and the veto message", "tabled the veto", "together with (?:the )?governor'?s message, on the table",
+    "^(?:notice|action) calendar: governor.s veto", "^requires [\\d/]+ (?:affirmative votes|members present)",
+    "voted on overriding the veto", "took up the governor'?s veto", "^total veto stands\\b",
+    VETO_AUTO.source,
+  ].join("|"), "i");
+  // Steps after the veto day that are housekeeping on a vetoed bill (the same lines are steps on any other): put on or
+  // taken off a calendar or the floor, referred to a committee, passed by for the day, died or left at the desk when the
+  // session ended, filed with the Secretary of State, sent between the houses, motions to reconsider (North Carolina's,
+  // Virginia's, Nevada's "No further action taken", Arkansas's, North Dakota's, Vermont's, New Hampshire's, Oklahoma's
+  // "Measure sent to House", New York's "TABLED" (the veto message), Oregon's "Motion to table carried." and "Governor's
+  // message read in the House.", Wisconsin's "Messaged", Arkansas's "Returned to House from Governor Having Been Vetoed"
+  // (on the veto's day it is the veto), Kentucky's "Received in the House for a vote on the governor's veto"). Not the
+  // governor's changes (New Jersey's conditional vetoes) or a motion to override.
+  const AFTER_VETO = /^(?:stricken from file|tabled\.?$|motion to table carried|governor'?s (?:veto )?message read\b|messaged$|returned to (?:the )?(?:house|senate|assembly) from (?:the )?governor having been vetoed|received in the (?:house|senate|assembly) for a vote on the governor'?s veto|placed on (?:the )?(?:floor|calendar|desk)|withdrawn from cal|(?:re-?)?referred to|sent back to|passed by (?:for the day|temporarily)|debate adjourned|at desk upon adjournment|no further action|(?:filed|delivered) (?:with|in the office of|to) (?:the )?secretary of|died\b|to (?:senate|house|assembly)$|measure sent to|received from|delivered to (?:senate|assembly|house)$|action calendar|unfinished business|rules suspended|without objection\b|exempted from the deadlines|(?:a )?motion to reconsider\b|reconsider\b|\w+ roll call: reconsider|the veto stands\b)/i;
+  // An override vote that fell short (not a line saying the veto stood without one).
+  const overrideFailed = (t) => OVERRIDE_FAILED.test(t || "") && !VETO_AUTO.test(t || "");
+  // A line after a bill's veto that isn't news: veto paperwork anywhere; on a vetoed bill, AFTER_VETO's steps after the
+  // veto day, and California's "Veto sustained." beside "Stricken from file." (entered without a vote when the
+  // Legislature lets a veto go: SB 50 of 2021). all: the bill's actions. b may be missing (then only the paperwork).
+  function vetoPaper(t, d, b, all) {
+    if (!t) return false;
+    // (On the veto's own day, nothing: a state whose only veto line is paperwork's wording keeps it, Arkansas's.)
+    if (b && b.dates && b.dates.vetoed && d === b.dates.vetoed) return false;
+    if (VETO_PAPER.test(t)) return true;
+    const v = b && b.stage === 6 && b.dates && b.dates.vetoed;
+    if (!v || !d || d <= v) return false;
+    if (/^stricken from file\b/i.test(t) || AFTER_VETO.test(t) && !/overrid|governor'?s (?:changes|recommendation)/i.test(t)) return true;
+    return /^veto sustained\.?$/i.test(t) && (all || []).some(([x, u]) => x === d && /stricken from file/i.test(u || ""));
+  }
+  // "Override failed, 30–40": the vote from the line ("23-37", "Ayes: 20 Nays: 25", "(23-Y 70-N)", "Yeas = 10, Nays =
+  // 20"), else from the bill's floor votes that day (b.votes: {kind, date, yes, no}); house: the one the line names, for
+  // History ("Override failed in the Senate, 15–20"); need: what it needed, where the line says.
+  function overrideWords(t, d, b, long) {
+    const m = /(\d+)-Y\s+(\d+)-N/.exec(t) || /\bAyes:?\s*(\d+),?\s*Nays:?\s*(\d+)/i.exec(t) || /\bYeas\s*=\s*(\d+),\s*Nays\s*=\s*(\d+)/i.exec(t)
+      || /\b(\d+)\s*-\s*(\d+)\b/.exec(t);
+    let n = m ? [+m[1], +m[2]] : null;
+    if (!n && b && d) {
+      const v = (b.votes || []).filter((x) => x && x.kind === "F" && x.date === d && typeof x.yes === "number").pop();
+      if (v) n = [v.yes, v.no];
+    }
+    const hs = long ? [...new Set((t.match(/\b(?:Senate|House|Assembly|SENATE|HOUSE|ASSEMBLY)\b/g) || []).map((h) => h[0].toUpperCase() + h.slice(1).toLowerCase()))] : [];
+    const need = long ? /\((?:it )?needed [^)]+\)|\(\d+ votes needed\)/i.exec(t) : null;
+    return `Override failed${hs.length === 1 ? ` in the ${hs[0]}` : ""}${n ? `, ${n[0]}–${n[1]}` : ""}${need ? ` ${need[0]}` : ""}`;
+  }
+  // (b: the bill, for the steps after a veto that aren't news, vetoPaper().)
+  const newsDay = (actions, routine = ROUTINE, b) => (actions || []).reduce((m, [d, t]) => (d > m && !routine.test(t) && !AUTHORS.test(t) && !vetoPaper(t, d, b, actions) ? d : m), "");
   const isNew = (seen, day) => !!day && day > (seen || "");
   // A state's profile run in its own scope, with the page helpers it uses (its STATE reads DATA.session for the session).
   // F: the session's facts ({c: current, u: upcoming}).
@@ -720,6 +815,6 @@ const BillFacts = (() => {
     }
     return b.stage === 3 || b.stage === 4 ? { step: "gov" } : null;
   }
-  return { make, words, nextStep, newsDay, isNew, ROUTINE, AUTHORS, WEIGHT, weightOf, hash, runProfile, commPlain, commThe, pips, pipTip, oneHouse, numText, oddsLine, stepNow };
+  return { make, words, nextStep, newsDay, isNew, ROUTINE, AUTHORS, WEIGHT, weightOf, vetoPaper, overrideFailed, overrideWords, hash, runProfile, commPlain, commThe, pips, pipTip, oneHouse, numText, oddsLine, stepNow };
 })();
 if (typeof module !== "undefined") module.exports = BillFacts;

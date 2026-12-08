@@ -60,6 +60,6 @@ const out = input.bills.map((b) => {
       if (now && !omni) odds = BillFacts.oddsLine(S, input.odds, b, now, { narrow: !!b.narrow, amend: BF.isAmendment(b), voters: BF.toVoters(b) });
     }
   } catch (e) { odds = ""; }
-  return [BillFacts.words(S, x), flags, BillFacts.newsDay((b.vers || []).flatMap((v) => v.actions || []), routine), news, odds];
+  return [BillFacts.words(S, x), flags, BillFacts.newsDay((b.vers || []).flatMap((v) => v.actions || []), routine, b), news, odds];
 });
 process.stdout.write(JSON.stringify(out));

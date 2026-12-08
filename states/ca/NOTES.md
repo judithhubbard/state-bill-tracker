@@ -9,7 +9,10 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   bill texts (the Legislative Counsel's Digest, `states/ca/texts.py`, cached by version in digests.json) and veto
   messages (vetoes.json) are read from the same zip as the tables. `states/ca/convert.py` decodes the plain-English
   history (each line also says where the bill went: house, Committee/Floor/Desk, committee code) and spells out the
-  committee abbreviations; "From committee chair, with author's amendments" is not a committee vote. Only regular-session
+  committee abbreviations; "From committee chair, with author's amendments" is not a committee vote. After a veto the
+  history adds "Consideration of Governor's veto pending.", then, months later, "... stricken from file." (or "Stricken
+  from file." with "Veto sustained." the same day): no vote was taken (no override vote since 1979), so the row says the
+  veto (billfacts.js's `vetoPaper()`, 2026-12-08; docs/data-traps.md). Only regular-session
   AB and SB bills are shown. Joint authors are all primes. Deadlines (`originBy()`, `lastDay()` in states/ca/profile.js)
   were fitted to the 2021-26 floor votes; the governor has 12 days (a 12th day on a weekend or
   holiday moves to the next working day, Art. IV, sec. 10(b)(5)), or 30 days after the first year's last day, or

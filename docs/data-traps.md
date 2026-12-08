@@ -929,3 +929,25 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   "SJU 5/16/24") dated the first reprint 2020, before the bill's introduction ("versions' days go backwards"):
   states/nj/version_diffs.py's `year_fixed()` reads a Comment's day before the introduction in the first year from it
   that fits.
+- **Housekeeping after a veto as a vetoed bill's latest action (2026-12-08, the owner).** California's AB 1064 of 2025,
+  vetoed Oct 13, 2025, read "Consideration of Governor's veto stricken from file. · Jan 22, 2026": the Legislature
+  dropping the veto from its file without a vote. The owner: when lawmakers didn't try to override, the row says the veto;
+  an override vote that fell short stays the latest action, "Override failed, 30–40" (the vote where the line or the
+  roll call has it); one that carried makes a law. Found in the local data of every state (2023-26 and older kept years):
+  CA 347 of 823 vetoes ("... stricken from file.", and "Stricken from file." with "Veto sustained." the same day, no
+  vote), NV 64 ("No further action taken", "The governor's veto message was read"), WI 168 ("Failed to pass
+  notwithstanding the objections of the Governor pursuant to Joint Rule 82": no vote, the deadline passed; it read "Veto
+  override failed"), OR 9 ("Veto sustained in accordance with Art. V, sec. 15b" after a motion to table), NC 6, KS 13 ("No
+  override vote in the House: the veto stands"), MS 6 (the veto referred to a committee, "Died in House committee"), VT 6
+  (referred to a committee), AR, ID, KY, LA, NY ("TABLED"), SC, SD, US (the veto message referred to a committee) a few
+  each. Failed override votes worded a dozen ways (AK, ID, KS, ME, MT's poll, ND, NE, NH "VETO SUSTAINED", OK, SC, SD,
+  US, VA "House sustained Governor's veto (23-Y 70-N)", VT, WY) now all read "Override failed[, yes–no]"; History says
+  the house ("Override failed in the Senate, 15–20 (it needed two-thirds)"). lists_pages/billfacts.js: `vetoPaper()`
+  (VETO_PAPER, AFTER_VETO: skipped by `realStep()`, `newsDay()` and `latestNews()`, never on the veto's own day),
+  `overrideFailed()`/`overrideWords()`; an override vote outranks the veto and other lines of its day (`weightOf()`);
+  build_data.py's `label_inputs()` gives vetoed bills their floor votes for the status rows' count. test/wording_check.js
+  (via data_check, check 12) FAILs on a vetoed bill whose row step or news day comes after the veto with no override line
+  or floor vote that day (found by its own words, so new wording is caught), and on a failed override not worded
+  "Override failed". Left as they are: New Jersey's conditional-veto steps (the governor's changes), one-house overrides
+  the other house didn't follow (MS HB 1648 of 2026 "The House overrode the veto", NC, NM, KS), and NJ A4296 of 2024's
+  "Motion: to override veto" (the motion was then tabled, 44-21).
