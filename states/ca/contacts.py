@@ -304,6 +304,25 @@ def sitting(session):
                         FROM_RESULTS)
 
 
+def fill_unlisted(people, session):
+    """A seat the November results fill that a house's list still shows as vacant (the Assembly's list had District 32
+    "Vacant" on 2026-12-08 though David Couch, elected unopposed, took office on December 7): the winner from
+    elected_<year>.json with a name, seat and party, as sitting() writes a new member, until the list names someone."""
+    from states import seated
+    before = last_people(session)
+    for sid, r in elected(session).items():
+        if sid in people:
+            continue
+        seat = f"{'SD' if sid[0] == 'S' else 'AD'}{int(sid[2:]):02d}"
+        p = seated.merge({sid: {"name": r["name"], "party": r["party"]}}, before)[sid]
+        if p.get("id") and p["id"] != seat:
+            p.update(phone=None, phones=[], url=None, office=None, image=None)
+        p["id"], p["form"] = seat, FORM.format(seat)
+        people[sid] = p
+        print(f"  {sid}: not on the house's list yet; {r['name']} ({r['party']}) from the election results",
+              file=sys.stderr)
+
+
 def main(session):
     nxt = session + 2
     if elected(nxt):
@@ -315,6 +334,7 @@ def main(session):
         names = listed()
         if not stale(nxt, names):
             out = build(nxt)
+            fill_unlisted(out["people"], nxt)
             tie_names(out["people"], nxt, last_people(nxt))
             session = nxt
         elif balance.in_office_from("ca", nxt) <= today:

@@ -34,7 +34,7 @@ from datetime import date, timedelta
 from collections import Counter
 from fractions import Fraction
 
-from balance import party_letter, table
+from balance import party_count, party_letter, table
 from front_page import ADJ, WORD
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -348,8 +348,7 @@ def dots_of(state, facts, counts, gov, year, lower_name):
         tally = "–".join(str(v) for _, v in parties[:2]) if majority != "C" else ""
         if ruled and ruled != top:
             # Run by a party with fewer seats (New York's Senate in 2017): say whose seats the tally counts.
-            plural = {"D": "Democrats", "R": "Republicans", "I": "others"}
-            tally = f"coalition ({', '.join(f'{v} {plural.get(p, p)}' for p, v in parties[:2])})"
+            tally = f"coalition ({', '.join(party_count('O' if p == 'I' else p, v) for p, v in parties[:2])})"
         words.append(f"{name}: {WORD.get(majority, 'split') if majority else 'split'}{' ' + tally if tally else ''}"
                      + (" (supermajority)" if sm else "") + (f" ({seats - filled} seats vacant)" if ruled and seats > filled else ""))
     dots.append([gov, False])
