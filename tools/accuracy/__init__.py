@@ -27,6 +27,8 @@ Each state's reader is tools/accuracy/<st>.py (or a module named in READERS belo
 import json, os, re, ssl, subprocess, threading, time, urllib.error, urllib.parse, urllib.request
 from datetime import date, timedelta
 
+from states.named_day import governor_day
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
 
@@ -197,6 +199,11 @@ def newest(lines, routine=None, today=None):
         decisive = SIGNED.search(w or "") or VETOED.search(w or "") or TO_GOV.search(w or "")
         if not decisive and (PAPERWORK.search(w or "") or (routine and routine.search(w or ""))):
             continue
+        if decisive:
+            # The governor's day the line's words name, as the converters date it (states/named_day.py, 2026-12-06):
+            # Oklahoma's "Approved by Governor 05/03/2025" is LegiScan's line of 2025-05-05, the day it was entered,
+            # and was a stale FAIL against our 2025-05-03 (the 2026-12-08 checked publish: 231 of 5,809 bills).
+            d = governor_day(w or "", d)
         if d >= best[0]:
             best = (d, w)
     return best

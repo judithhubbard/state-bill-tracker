@@ -1,7 +1,8 @@
 """California: the Legislature's own database (downloads.leginfo.legislature.ca.gov's pubinfo_daily_<Day>.zip, the file
 the download reads), with states/ca/pubinfo.py's range reads: the zip's directory, then only BILL_TBL.dat and
 BILL_HISTORY_TBL.dat (about 3 MB zipped), once a check, kept in memory; about 10 requests a day in all (7 HEADs to find
-the newest daily zip, as fetch.py does). leginfo.legislature.ca.gov's bill pages are behind a Cloudflare challenge, so
+the newest daily zip, as fetch.py does). A session the daily zips have moved on from is read from its own zip
+(pubinfo_2025.zip). leginfo.legislature.ca.gov's bill pages are behind a Cloudflare challenge, so
 there's no per-bill page to read. The history gives the lines; BILL_TBL's measure state and status the stage where
 they say it plainly (chaptered, vetoed, enrolled, which house it's in)."""
 import os, re, sys, threading
@@ -22,7 +23,27 @@ def cols(line):
     return [None if x == "NULL" else x.strip("`") for x in line.split("\t")]
 
 
+def _read(url, session, ctx):
+    """(bills, history, url) of one session from one zip's two tables; no bills when the zip doesn't hold it."""
+    got = Zip(url).read(["BILL_TBL.dat", "BILL_HISTORY_TBL.dat"])
+    ctx.tick(5)
+    bills, hist = {}, {}
+    for line in got.get("BILL_TBL.dat", b"").decode("utf-8", "replace").splitlines():
+        r = cols(line)
+        if len(r) > 17 and r[2] == "0" and (r[1] or "").startswith(str(session)):
+            bills[f"{r[3]}{r[4]}"] = r
+    ids = {r[0]: k for k, r in bills.items()}
+    for line in got.get("BILL_HISTORY_TBL.dat", b"").decode("utf-8", "replace").splitlines():
+        r = cols(line)
+        if len(r) > 3 and r[0] in ids and r[2]:
+            hist.setdefault(ids[r[0]], []).append([r[2][:10], r[3] or "", int(r[6] or 0) if (r[6] or "").isdigit() else 0])
+    return bills, hist, url
+
+
 def tables(session, ctx):
+    """The newest daily zip that holds the session's bills, else the session's own zip (pubinfo_2025.zip): from
+    December of an even year the daily zips move on to the new Legislature (2026-12-07: 1.3 MB, no bill table yet, and
+    the 2025 bills were "unreachable: no daily zip"), and the session before is in its own zip, as fetch.py reads it."""
     with _LOCK:
         if session in _CACHE:
             return _CACHE[session]
@@ -32,24 +53,18 @@ def tables(session, ctx):
             h = head(f"{BASE}/pubinfo_daily_{d}.zip")
             if h and h[0] > 100_000_000:  # (a day's zip being rewritten is small)
                 days.append((parsedate_to_datetime(h[1]), d))
-        if not days:
-            raise RuntimeError("no daily zip")
-        url = f"{BASE}/pubinfo_daily_{max(days)[1]}.zip"
-        z = Zip(url)
-        got = z.read(["BILL_TBL.dat", "BILL_HISTORY_TBL.dat"])
-        ctx.tick(5)
-        bills, hist = {}, {}
-        for line in got["BILL_TBL.dat"].decode("utf-8", "replace").splitlines():
-            r = cols(line)
-            if len(r) > 17 and r[2] == "0" and (r[1] or "").startswith(str(session)):
-                bills[f"{r[3]}{r[4]}"] = r
-        ids = {r[0]: k for k, r in bills.items()}
-        for line in got["BILL_HISTORY_TBL.dat"].decode("utf-8", "replace").splitlines():
-            r = cols(line)
-            if len(r) > 3 and r[0] in ids and r[2]:
-                hist.setdefault(ids[r[0]], []).append([r[2][:10], r[3] or "", int(r[6] or 0) if (r[6] or "").isdigit() else 0])
-        _CACHE[session] = (bills, hist, url)
-        return _CACHE[session]
+        urls = [f"{BASE}/pubinfo_daily_{max(days)[1]}.zip"] if days else []
+        ctx.tick()
+        if head(f"{BASE}/pubinfo_{session}.zip"):
+            urls.append(f"{BASE}/pubinfo_{session}.zip")
+        if not urls:
+            raise RuntimeError("no daily zip and no session zip")
+        for url in urls:
+            found = _read(url, session, ctx)
+            if found[0]:
+                _CACHE[session] = found
+                return found
+        raise RuntimeError(f"no {session} bills in {', '.join(u.rsplit('/', 1)[1] for u in urls)}")
 
 
 def official(session, num, ctx):
