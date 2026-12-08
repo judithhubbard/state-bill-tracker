@@ -351,14 +351,18 @@ async function stateFeed(env, url, id, st) {
 // change. A list that isn't there (or is hidden): the same page, which says so, with status 404 and the site's own tags.
 // (_routes.json sends /list/* here; /list/ itself, the old /list/#<slug> links, is passed on to the file.)
 const LIST = /^\/list\/([a-z0-9][a-z0-9-]{0,60})\/?$/;
+// A group's list by its short name, /by/<group>/<short>, and the group's own page, /by/<group> (2026-12-08, a mock).
+const BY_LIST = /^\/by\/([a-z0-9][a-z0-9-]{0,59})\/([a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?)\/?$/;
+const BY_GROUP = /^\/by\/([a-z0-9][a-z0-9-]{0,59})\/?$/;
 const LIST_CACHE = "public, max-age=300";
-async function listData(slug) {
+// (path: the Worker's address for it, /lists/<slug>, /by/<group>/<short> or /by/<group>.)
+async function listData(slug, path = `/lists/${encodeURIComponent(slug)}`) {
   const cache = caches.default;
-  const key = new Request(`https://list-preview.invalid/${slug}`);
+  const key = new Request(`https://list-preview.invalid${path}`);
   const hit = await cache.match(key).catch(() => null);
   if (hit) return hit.json();
   let r;
-  try { r = await fetch(`${LISTS}/lists/${encodeURIComponent(slug)}`, { headers: { "X-Link-Preview": "1" } }); } catch (e) { return { error: true }; }
+  try { r = await fetch(`${LISTS}${path}`, { headers: { "X-Link-Preview": "1" } }); } catch (e) { return { error: true }; }
   const out = r.ok ? await r.json().catch(() => ({ error: true })) : r.status === 404 ? { missing: true } : { error: true };
   if (!out.error) await cache.put(key, new Response(JSON.stringify(out), { headers: { "content-type": "application/json", "cache-control": LIST_CACHE } })).catch(() => {});
   return out;
@@ -381,17 +385,25 @@ function listTags(l, slug) {
   const desc = `${commas(n)} bill${n === 1 ? "" : "s"}${where}${group ? `, from ${group}` : ""}. `
     + (intro ? cut(intro, 180) : "See where each one is and what's next.");
   const one = sts.length === 1 && NAMES[sts[0]] ? sts[0] : "";
-  return { title, desc, url: `${ROOT}list/${slug}`, image: one ? `${ROOT}cards/${one}.png` : "", alt: `${one ? NAMES[one] : "Shared list"} · State Bill Tracker` };
+  // (A group's list with a short name: its own address, /by/<group>/<short>, in the preview and as the canonical one.)
+  return { title, desc, url: l.by ? `${ROOT}${l.by}` : `${ROOT}list/${slug}`, image: one ? `${ROOT}cards/${one}.png` : "", alt: `${one ? NAMES[one] : "Shared list"} · State Bill Tracker` };
 }
-async function listPage(env, url, slug) {
+// (A group's list with a short name, asked for at /list/<slug> or at an earlier short name: forwarded to its address,
+// /by/<group>/<short>, with the query kept. A temporary 302 for now (2026-12-08, the owner): a browser keeps a 301 for
+// good, and a list's short name can still change or be cleared. The page reads the list's slug from
+// <meta name="list-slug">.)
+const forward = (url, by) => new Response(null, { status: 302, headers: { location: `/${by}${url.search}`, "cache-control": LIST_CACHE } });
+async function listPage(env, url, slug, by = null) {
+  const l = by ? await listData("", `/by/${by[0]}/${by[1]}`) : await listData(slug);
+  if (l.by && (!by || l.by !== `by/${by[0]}/${by[1]}`)) return forward(url, l.by);
   const page = await env.ASSETS.fetch(new Request(`${url.origin}/list/`));
   if (!page.ok) return page;
-  const l = await listData(slug);
   const headers = { "content-type": "text/html; charset=utf-8", "cache-control": l.error ? "no-store" : LIST_CACHE };
   if (l.missing || l.error) return new Response(page.body, { status: l.missing ? 404 : 200, headers });
-  const t = listTags(l, slug);
+  const t = listTags(l, l.slug || slug);
   const set = (v) => ({ element(e) { e.setAttribute("content", v); } });
   let rw = new HTMLRewriter()
+    .on("head", { element(e) { e.append(`<meta name="list-slug" content="${esc(l.slug || slug)}">${l.by ? `<link rel="canonical" href="${esc(t.url)}">` : ""}`, { html: true }); } })
     .on("title", { element(e) { e.setInnerContent(`${t.title} · State Bill Tracker`); } })
     .on('meta[name="description"]', set(t.desc))
     .on('meta[property="og:title"]', set(t.title))
@@ -403,6 +415,45 @@ async function listPage(env, url, slug) {
   return rw.transform(new Response(page.body, { status: 200, headers }));
 }
 
+// A group's page, /by/<group>: its lists (title, the introduction's first line, how many bills, when it changed), newest
+// change first, each linking to its address. From the lists Worker's /by/<group> (its visible lists), kept a few minutes.
+async function groupPage(env, url, g) {
+  const d = await listData("", `/by/${g}`);
+  if (d.error) return new Response("The lists couldn't be loaded just now. Try again in a moment.\n", { status: 503, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
+  if (d.missing || !Array.isArray(d.lists)) return env.ASSETS.fetch(new Request(`${url.origin}/404.html`)).then((r) => new Response(r.body, { status: 404, headers: { "content-type": "text/html; charset=utf-8" } }));
+  const n = d.lists.length, group = String(d.group || g);
+  const title = `Lists by ${group}`;
+  const desc = `${n} list${n === 1 ? "" : "s"} of bills from ${group}, on State Bill Tracker.`;
+  const rows = d.lists.map((l) => {
+    const href = l.by ? `/${l.by}` : `/list/${l.slug}`;
+    return `<li><a class="lt" href="${esc(href)}">${esc(l.title || "Untitled list")}</a>`
+      + (l.intro ? `<p>${esc(cut(l.intro, 160))}</p>` : "")
+      + `<p class="meta">${commas(l.bills)} bill${l.bills === 1 ? "" : "s"}${l.updated ? ` · updated ${esc(fmtDay(l.updated))}` : ""}</p></li>`;
+  }).join("\n");
+  const html = `${head({ title: `${title} · State Bill Tracker`, desc, url: `${ROOT}by/${g}`, image: "", name: group })
+    .replace("</style>", `${GROUP_STYLE}</style>`)}
+<p class="where">Shared lists</p>
+<h1>${esc(title)}</h1>
+<ul class="lists">
+${rows}
+</ul>
+<footer>Each list's bills show where they are and what's next. <a href="/your-bills/">Your bills</a> · <a href="/about/">About</a></footer>
+</div>
+</body>
+</html>
+`;
+  return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": LIST_CACHE } });
+}
+const GROUP_STYLE = `
+.lists { list-style: none; margin: 6px 0 0; padding: 0; }
+.lists li { padding: 14px 0; border-top: 1px solid var(--rule); }
+.lists li:last-child { border-bottom: 1px solid var(--rule); }
+.lists .lt { font-size: 19px; font-weight: 700; text-decoration: none; }
+.lists .lt:hover { text-decoration: underline; }
+.lists p { margin: 4px 0 0; }
+.lists .meta { font-size: 14.5px; color: var(--ink2); }
+:root[data-theme="dark"] { --ink: #e4eded; --ink2: #a2b3b5; --bg: #0f1515; --sheet: #172020; --rule: #2a3637; --navy: #4cc3be; --on: #0f1515; }`;
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -410,6 +461,10 @@ export default {
     if (fm) return NAMES[fm[2]] ? stateFeed(env, url, fm[1], fm[2]) : env.ASSETS.fetch(request);
     const lm = LIST.exec(url.pathname);
     if (lm && LISTS) return listPage(env, url, lm[1]);
+    const bl = BY_LIST.exec(url.pathname);
+    if (bl && LISTS) return listPage(env, url, "", [bl[1], bl[2]]);
+    const bg = BY_GROUP.exec(url.pathname);
+    if (bg && LISTS) return groupPage(env, url, bg[1]);
     const m = NUM.exec(url.pathname);
     if (!m || !NAMES[m[1]]) return env.ASSETS.fetch(request);
     // (?side=oppose, a link shared with the sharer's side (tracker.html's billLink(b, side)): left out of the cache key, the

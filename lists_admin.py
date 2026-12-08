@@ -8,12 +8,15 @@ Usage:
   python3 lists_admin.py lists                                   # list published lists
   python3 lists_admin.py list-hide <slug>                        # hide a list (list-show <slug> shows it again)
   python3 lists_admin.py list-delete <slug>                      # take a list down
+  python3 lists_admin.py list-short <slug> <short>               # a group list's short name, /by/<group>/<short> ("" clears it)
+  python3 lists_admin.py by-backfill [--dry]                     # put lists made before the /by/ pages on their group's page
 
 For statebilltracker.org's state-lists Worker (not the live NY site's albany-lists). The admin token is read from
-LISTS_ADMIN_TOKEN, or else ~/.state_lists_admin. It is never printed."""
-import json, os, sys, urllib.request
+LISTS_ADMIN_TOKEN, or else ~/.state_lists_admin. It is never printed. LISTS_API names another Worker (a local
+`wrangler dev`, for a test)."""
+import json, os, sys, urllib.parse, urllib.request
 
-API = "https://state-lists.lists-worker.workers.dev"
+API = os.environ.get("LISTS_API", "https://state-lists.lists-worker.workers.dev").rstrip("/")
 
 
 def token():
@@ -50,10 +53,26 @@ def main():
         for l in sorted(call("GET", "/admin/lists"), key=lambda l: l["updated"], reverse=True):
             v = l.get("views") or {}
             seen = f"  opened {v.get('total', 0)} times ({v.get('week', 0)} this week)" if v else ""
-            print(f"{l['slug']}  {l['state']}  “{l['title']}”  {l['group']}  {l['bills']} bills  updated {l['updated'][:10]}{'  HIDDEN' if l['hidden'] else ''}{seen}")
+            print(f"{l['slug']}{'  /' + l['by'] if l.get('by') else ''}  {l['state']}  “{l['title']}”  {l['group']}  {l['bills']} bills  updated {l['updated'][:10]}{'  HIDDEN' if l['hidden'] else ''}{seen}")
     elif cmd in ("list-hide", "list-show") and len(args) == 2:
         r = call("PUT", f"/admin/lists/{args[1]}", {"hidden": cmd == "list-hide"})
         print(f"{r['slug']} is now {'hidden' if r['hidden'] else 'shown'}.")
+    elif cmd == "list-short" and len(args) == 3:
+        r = call("PUT", f"/admin/lists/{args[1]}", {"short": args[2]})
+        print(f"{r['slug']}: short name {r['short'] or '(none)'}.")
+    elif cmd == "by-backfill" and args[1:] in ([], ["--dry"]):
+        # A page of the stored keys at a time (the Worker's limit), until the last.
+        dry, cursor, added, groups, pages = len(args) == 2, "", [], set(), 0
+        while True:
+            q = "&".join(x for x in (f"cursor={urllib.parse.quote(cursor)}" if cursor else "", "dry=1" if dry else "") if x)
+            r = call("POST", "/admin/by-backfill" + (f"?{q}" if q else ""))
+            added += r["added"]; groups |= set(r["groups"]); pages += 1
+            cursor = r["cursor"]
+            if not cursor:
+                break
+        for a in added:
+            print(f"{'would add' if dry else 'added'} {a['slug']} to /by/{a['gslug']}")
+        print(f"{len(added)} list(s) {'would be ' if dry else ''}added; groups changed: {', '.join(sorted(groups)) or 'none'} ({pages} page(s)).")
     elif cmd == "list-delete" and len(args) == 2:
         print(f"Deleted {call('DELETE', f'/admin/lists/{args[1]}')['deleted']}.")
     else:

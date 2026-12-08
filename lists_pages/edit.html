@@ -71,6 +71,19 @@ select { font: inherit; font-size: 15px; color: var(--ink); background: var(--sh
 .res .btn[disabled] { opacity: 1; border-color: var(--rule); color: var(--ink-2); font-weight: 400; }
 .res .more { grid-column: 1 / -1; justify-self: start; }
 #cnt { margin: 0 0 8px; }
+/* A group's list's short address (2026-12-08, a mock): the site and group in grey, then the name the group picks. */
+.shortbox { margin: 0 0 10px; }
+.shortbox .sl { display: block; font-size: 14px; color: var(--ink-2); margin: 0 0 3px; }
+.shortrow { display: flex; align-items: stretch; flex-wrap: wrap; gap: 8px; }
+.shortfield { display: flex; align-items: stretch; flex: 1 1 260px; min-width: 0; border: 1px solid var(--rule); border-radius: 8px; background: var(--sheet); overflow: hidden; }
+.shortfield:focus-within { border-color: var(--navy); }
+.shortfield .pre { display: flex; align-items: center; padding: 0 2px 0 10px; color: var(--ink-2); font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; direction: rtl; }
+.shortfield .pre bdi { direction: ltr; }
+/* (On a phone the field shows /by/<group>/ alone; the full address is on the line below.) */
+@media (max-width: 520px) { .shortfield .pre .dom { display: none; } }
+.panel .shortfield input[type="text"] { flex: 1 1 90px; min-width: 70px; border: 0; border-radius: 0; margin: 0; padding-left: 0; outline: none; background: transparent; }
+#shortMsg { margin: 6px 0 0; overflow-wrap: anywhere; }
+#shortMsg a { font-weight: 600; }
 </style>
 </head>
 <body>
@@ -81,6 +94,9 @@ select { font: inherit; font-size: 15px; color: var(--ink); background: var(--sh
   <div id="app" hidden>
     <div class="panel">
       <label>Name<input type="text" id="title" maxlength="60" placeholder="Name this list" autocomplete="off"></label>
+      <div id="shortBox" class="shortbox" hidden><label class="sl" for="short">Short address</label>
+        <div class="shortrow"><span class="shortfield"><span class="pre" id="shortPre"></span><input type="text" id="short" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. earth"></span><button type="button" class="btn" id="shortGo" disabled>Save address</button></div>
+        <p class="muted" id="shortMsg" aria-live="polite"></p></div>
       <div id="groupBox" hidden><label>Introduction<textarea id="intro" rows="3" maxlength="3000" placeholder="Why these bills matter"></textarea></label></div>
       <p class="muted" id="saved"></p>
     </div>
@@ -223,6 +239,8 @@ async function openList() {
   try {
     const l = await api(`/lists/${encodeURIComponent(slug)}`, { headers: { "X-Edit-Key": L.editKey } });
     if (l.state !== "all") return;
+    // (A group's list's short address, kept by the Worker alone: PUT /lists/<slug>/short.)
+    if ((l.short || "") !== (L.short || "") || (l.gslug || "") !== (L.gslug || "")) { Object.assign(L, { short: l.short || "", gslug: l.gslug || "" }); keep(); drawShort(); drawShare(); }
     const p = { title: l.title || "", bills: l.bills, intro: l.intro || "", notes: l.notes || {}, sections: l.sections || [], order: l.order || "" };
     if (sig(p) !== L.saved && sig(payload(L)) === L.saved) {
       // (An older list's signs are rewritten, then saved so: named.js's upgrade().)
@@ -242,6 +260,7 @@ function start() {
   $("title").maxLength = L.group ? 120 : 60;
   $("intro").value = L.intro || "";
   $("groupBox").hidden = !L.group;
+  drawShort();
   drawHead();
   drawBills();
   drawShare();
@@ -555,6 +574,59 @@ $("pasteGo").addEventListener("click", async () => {
   if (added && !missing.length && !unknown.length) $("paste").value = "";
 });
 
+// ---- A group's list's short address (2026-12-08, a mock): statebilltracker.org/by/<group>/<short>. The group's part
+// comes from its invite code's name; the list's part is the group's to pick (lowercase letters, numbers, hyphens; one
+// list each in the group). Saved by its own button, since it changes the list's link: the old address keeps forwarding.
+// The Worker keeps it (PUT /lists/<slug>/short), not the list's payload. ----
+const byOf = (l) => (l.short && l.gslug ? `by/${l.gslug}/${l.short}` : "");
+const shortClean = (v) => v.toLowerCase().replace(/[\s_]+/g, "-").replace(/[^a-z0-9-]/g, "").replace(/-{2,}/g, "-").slice(0, 40);
+function drawShort(msg) {
+  const on = !!(L.group && L.slug && L.gslug);
+  $("shortBox").hidden = !on;
+  if (!on) return;
+  $("shortPre").innerHTML = `<bdi><span class="dom">${esc(siteOrigin().replace(/^https?:\/\//, ""))}</span>/by/${esc(L.gslug)}/</bdi>`;
+  if (document.activeElement !== $("short")) $("short").value = L.short || "";
+  shortLine(msg);
+}
+// The address the name makes, as it's typed; Save when it differs from the saved one.
+function shortLine(msg) {
+  const v = $("short").value.replace(/^-+|-+$/g, ""), saved = L.short || "";
+  $("shortGo").disabled = v === saved || SHORT_SAVING;
+  const url = v ? `${siteOrigin()}/by/${L.gslug}/${v}` : "";
+  if (msg) { $("shortMsg").innerHTML = msg; return; }
+  $("shortMsg").classList.remove("err");
+  $("shortMsg").innerHTML = !v ? (saved ? "Leave it empty to use the list's longer address." : "Give the list a short name for an address that's easy to say and type.")
+    : v === saved ? `The list's address: <a href="${esc(url)}">${esc(url)}</a>`
+    : `The list's address will be <b>${esc(url)}</b>${saved ? `. Links to ${esc(`/by/${L.gslug}/${saved}`)} will still work.` : "."}`;
+}
+let SHORT_SAVING = false;
+$("short").addEventListener("input", () => {
+  const el = $("short"), at = el.selectionStart, before = el.value, v = shortClean(before);
+  if (v !== before) { el.value = v; try { el.setSelectionRange(at - (before.length - v.length), at - (before.length - v.length)); } catch (e) {} }
+  shortLine();
+});
+$("short").addEventListener("keydown", (e) => { if (e.key === "Enter" && !$("shortGo").disabled) { e.preventDefault(); saveShort(); } });
+$("shortGo").addEventListener("click", saveShort);
+async function saveShort() {
+  const v = $("short").value.replace(/^-+|-+$/g, "");
+  SHORT_SAVING = true; $("shortGo").disabled = true;
+  try {
+    const r = await api(`/lists/${encodeURIComponent(L.slug)}/short`, { method: "PUT", headers: { "X-Edit-Key": L.editKey }, body: JSON.stringify({ short: v }) });
+    Object.assign(L, { short: r.short || "", gslug: r.gslug || L.gslug });
+    keep();
+    countUse("list-editor/short address saved");
+    SHORT_SAVING = false;
+    $("short").value = L.short;
+    drawShort();
+    drawShare();
+  } catch (err) {
+    SHORT_SAVING = false;
+    drawShort();
+    $("shortMsg").classList.add("err");
+    $("shortMsg").textContent = err.message;
+  }
+}
+
 // ---- Sharing: the link, the group code, another device, stopping ----
 let THANKS = "";
 const CODE_LINE = `<p class="muted">Sharing for an organization? <a href="mailto:statebilltracker@gmail.com?subject=${encodeURIComponent("Group code for State Bill Tracker")}">Ask for a group code</a>`
@@ -564,9 +636,9 @@ const CODE_LINE = `<p class="muted">Sharing for an organization? <a href="mailto
 function drawShare() {
   $("shareSec").hidden = !L.slug;
   if (!L.slug) return;
-  const url = listLink(L.slug), title = L.title.trim() || "A list of bills";
+  const url = listLink(L.slug, byOf(L)), title = L.title.trim() || "A list of bills";
   $("share").innerHTML = `<div class="row"><input type="text" readonly value="${esc(url)}" aria-label="Link to the list" id="link"><button type="button" class="btn" data-act="copy">Copy link</button></div>`
-    + `<div class="row">${shareIcons(url, title)}<a class="muted" href="${esc(listPath(L.slug))}">Preview</a></div>`
+    + `<div class="row">${shareIcons(url, title)}<a class="muted" href="${esc(listPath(L.slug, byOf(L)))}">Preview</a></div>`
     + (THANKS ? `<p class="thanks">${THANKS}</p>` : "")
     + ""  // (no group-code line: the owner, 2026-11-19)
     + `<details><summary>Use this list on another device</summary><p class="muted">Paste this key into Your bills on the other device. Anyone with it can change the list.</p>`
@@ -587,7 +659,7 @@ $("share").addEventListener("click", async (e) => {
   if (!b) return;
   const act = b.dataset.act;
   try {
-    if (act === "copy") { thank(); countUse("list-editor/link copied"); return copy(b, listLink(L.slug)); }
+    if (act === "copy") { thank(); countUse("list-editor/link copied"); return copy(b, listLink(L.slug, byOf(L))); }
     if (act === "copykey") return copy(b, `${L.slug} ${L.editKey}`);
     if (act === "havecode") { $("codeRow").hidden = false; $("code").focus(); return; }
     if (act === "code") {
@@ -601,7 +673,7 @@ $("share").addEventListener("click", async (e) => {
       const old = L.slug, oldKey = L.editKey;
       await api(`/lists/${encodeURIComponent(old)}`, { method: "DELETE", headers: { "X-Edit-Key": oldKey } }).catch(() => {});
       forget(old);
-      Object.assign(L, { slug: r.slug, editKey: r.editKey, group: r.group, saved: sig(p) });
+      Object.assign(L, { slug: r.slug, editKey: r.editKey, group: r.group, gslug: r.gslug || "", short: "", saved: sig(p) });
       LAST_SAVE = Date.now();
       keep();
       history.replaceState(null, "", `#${r.slug}`);

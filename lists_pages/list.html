@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- A shared list (/list/<slug>, or the older /list/#<slug>): the page share links lead to, for lists from one state's watchlist and lists across
+<!-- A shared list (/list/<slug>, a group's list at /by/<group>/<short>, or the older /list/#<slug>): the page share links lead to, for lists from one state's watchlist and lists across
      states (lists_worker/). Shows each bill's status, the group's introduction and notes, and lets a visitor follow the list
      (it then shows in Your bills) or add its bills to their own watchlists. Its bills are drawn as on Your bills (onelist.js,
      watchrows.js), each opening its card in place. build_site.sh writes it to list/index.html, as
@@ -24,11 +24,17 @@
 <style>
 /*common.css*/
 .grp { font-weight: 600; color: var(--ink); }
+/* "A list by <group>" under a group's list's title, its name linking to the group's lists (/by/<group>; 2026-12-08, a mock). */
+.byline { margin: -4px 0 6px; font: 400 16px/1.4 var(--body); color: var(--ink-2); }
+.byline a { color: var(--navy); font-weight: 600; text-decoration: none; }
+.byline a:hover { text-decoration: underline; }
 .intro { margin: 0 0 16px; overflow-wrap: anywhere; }
 .intro p { margin: 0 0 10px; }
-h1#title { position: relative; }
-/* "Made this list?" sits in the heading but reads as a small note (2026-12-04, the owner: too big). */
-#title .maker { display: block; margin-top: 6px; font: 400 14px/1.4 var(--body); color: var(--ink-2); letter-spacing: 0; }
+/* "Made this list?": a small note under the title, below "A list by <group>" (2026-12-04, the owner: too big in the
+   heading; 2026-12-08, the owner: below the group's line). */
+.makerline { position: relative; margin: -2px 0 8px; }
+.makerline:empty { display: none; }
+.makerline .maker { display: block; font: 400 14px/1.4 var(--body); color: var(--ink-2); letter-spacing: 0; }
 /* First steps for visitors (2026-12-05): one line, one button, a quiet ×. */
 .nudge { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 18px; padding: 8px 8px 8px 10px; background: var(--st-3); border-radius: 8px; font-size: 14px; }
 .nudge .nudge-t { flex: 1 1 200px; min-width: 0; }
@@ -45,6 +51,8 @@ h1#title { position: relative; }
 <main>
   <p class="back"><a href="/">&larr; State Bill Tracker</a><span id="stLink"></span></p>
   <h1 id="title">&nbsp;</h1>
+  <p class="byline" id="byline" hidden></p>
+  <p class="makerline" id="maker"></p>
   <p class="sub lmeta" id="by">&nbsp;</p>
   <div class="intro" id="intro"></div>
   <div id="nudge"></div>
@@ -65,7 +73,13 @@ let LIST = null, ROWS = [];   // ROWS: the list's bills, as OneList.items() answ
 // The list's name: /list/<slug> (served by the site's Function with the list's preview tags, 2026-12-05), or after "#"
 // (/list/#<slug>, the older links; #list=<slug>). An older link opened on the public site shows the newer address, so a
 // link copied from the address bar has the preview too.
+// (A group's list at its own address, /by/<group>/<short> (2026-12-08, a mock): the site's Function names the list's slug in
+// <meta name="list-slug">; without it the page asks the lists Worker for the short name, BY_PATH.)
+const BY_PATH = /^\/by\/([a-z0-9][a-z0-9-]{0,59})\/([a-z0-9][a-z0-9-]{0,39})\/?$/.exec(location.pathname);
 const slugNow = () => {
+  const meta = document.querySelector('meta[name="list-slug"]')?.content || "";
+  if (meta && !location.hash) return meta;
+  if (BY_PATH && !location.hash) return "";
   const h = decodeURIComponent(location.hash.replace(/^#(?:list=)?/, "")).trim();
   if (h) {
     if (LIST_PATHS && location.pathname === "/list/" && /^[a-z0-9][a-z0-9-]{0,60}$/.test(h)) try { history.replaceState(null, "", `/list/${h}`); } catch (e) {}
@@ -77,27 +91,33 @@ function gone(text) {
   document.title = "Shared list · State Bill Tracker";
   $("title").textContent = "List not found";
   $("by").textContent = text;
-  $("intro").innerHTML = ""; $("bills").innerHTML = ""; $("stLink").innerHTML = "";
+  $("intro").innerHTML = ""; $("bills").innerHTML = ""; $("stLink").innerHTML = ""; $("byline").hidden = true; $("maker").innerHTML = "";
 }
 // The list's bills in the same rows as Your bills (onelist.js, watchrows.js): the same groups and order, each row opening
 // its bill's card in place, drawn by its state's page in a frame (embed.js's Opener).
 async function load() {
   const slug = slugNow();
-  if (!slug) return gone("This link is missing the list's name.");
+  if (!slug && !BY_PATH) return gone("This link is missing the list's name.");
   // This browser's own lists are read with their edit key, so its openings aren't counted as views.
-  const key = editKeyFor(slug);
+  const key = slug ? editKeyFor(slug) : "";
   try {
-    LIST = await api(`/lists/${encodeURIComponent(slug)}`, key ? { headers: { "X-Edit-Key": key } } : {});
+    LIST = slug ? await api(`/lists/${encodeURIComponent(slug)}`, key ? { headers: { "X-Edit-Key": key } } : {})
+      : await api(`/by/${BY_PATH[1]}/${BY_PATH[2]}`);
   } catch (e) {
     return gone(e.status === 404 ? "This list isn't available. Its owner may have stopped sharing it." : "The list couldn't be loaded just now. Try again in a moment.");
   }
   countOnce("list/opened");
   // Each list's views apart (its random code, never its title); not the list's own maker (who reads it with its key).
-  if (!key) countOnce(`list/opened/${slug}`);
+  if (!key) countOnce(`list/opened/${LIST.slug}`);
+  // A group's list opened at an older address (/list/<slug>, /list/#<slug>, an earlier short name): its own address shown.
+  if (LIST.by && LIST_PATHS && location.pathname !== `/${LIST.by}`) try { history.replaceState(null, "", `/${LIST.by}`); } catch (e) {}
+  // "A list by <group>", linking to the group's lists.
+  $("byline").hidden = !LIST.group;
+  $("byline").innerHTML = LIST.group ? `A list by ${LIST.gslug ? `<a href="/by/${esc(LIST.gslug)}">${esc(LIST.group)}</a>` : `<b>${esc(LIST.group)}</b>`}` : "";
   const one = LIST.state !== "all";
   document.title = `${LIST.title || "Shared list"} · State Bill Tracker`;
   $("title").textContent = LIST.title || "Shared list";
-  if (!editKeyFor(LIST.slug) && !madeHere(LIST)) $("title").insertAdjacentHTML("beforeend", makerTip(LIST));
+  $("maker").innerHTML = !editKeyFor(LIST.slug) && !madeHere(LIST) ? makerTip(LIST) : "";
   $("stLink").innerHTML = one ? ` &middot; <a href="/${esc(LIST.state)}/">${esc(stName(LIST.state))}</a>` : "";
   const bills = listBills(LIST);
   // A list made in this browser (it holds the list's key): Edit and Share instead of Follow, and never in the lists it follows.
@@ -325,9 +345,9 @@ function drawButtons() {
   const n = ROWS.length, on = LIST.slug in readFollows(), missing = ROWS.filter((x) => !(`${x.session}:${x.num}` in readWatch(x.st))).length;
   if ($("by").querySelector('[aria-expanded="true"]')) return;
   const msg = $("msg")?.innerHTML || "";
-  $("by").innerHTML = [LIST.group ? `<span class="grp">${esc(LIST.group)}</span>` : "", `<span>${n} bill${n === 1 ? "" : "s"}</span>`,
+  $("by").innerHTML = [`<span>${n} bill${n === 1 ? "" : "s"}</span>`,
     LIST.updated ? `<span>updated ${fmtDay(LIST.updated.slice(0, 10))}</span>` : "",
-    ...(OWN ? [`<a href="${readNamed()[LIST.slug] ? `/lists/edit/#${esc(encodeURIComponent(LIST.slug))}` : "/your-bills/#starred"}">Edit</a>`, sharePop(LIST.slug, LIST.title || "Shared list")]
+    ...(OWN ? [`<a href="${readNamed()[LIST.slug] ? `/lists/edit/#${esc(encodeURIComponent(LIST.slug))}` : "/your-bills/#starred"}">Edit</a>`, sharePop(LIST.slug, LIST.title || "Shared list", LIST.by)]
       : [listNudge() ? "" : `<button type="button" class="linkish" id="follow" aria-pressed="${on}">${on ? "Unfollow" : "Follow"}</button>`,
         n ? `<button type="button" class="linkish" id="addAll"${missing ? "" : " disabled"}>${missing ? "Add all to my watchlist" : "All on your watchlist"}</button>` : ""]),
     `<span class="lmsg muted" id="msg">${msg}</span>`].filter(Boolean).join("");

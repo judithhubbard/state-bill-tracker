@@ -1323,6 +1323,38 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   says "List not found"); the Worker unreachable: the plain page, 200, not cached. list.html reads the slug from the path
   or, for older links, after "#" (on the public site it then shows /list/<slug> in the address bar). Local copies
   (http/localhost, no Function) keep making /list/#<slug> links.
+- **Group lists' named addresses (2026-12-08, the owner approved them after a mock):** a list made with a group's invite
+  code can have a short address, statebilltracker.org/by/<group>/<short> (/by/judith-hubbard/earth,
+  /by/judith-hubbard/ai), and the group a page of its lists, /by/<group>: each visible list's title, its introduction's
+  first line, how many bills and when it changed, newest change first. Quick anonymous lists keep /list/<random>.
+  - **Names.** The group's part is its slug: the invite code's `slug` (codes made since this feature store one, from the
+    group's name, or one given with `POST /admin/codes {"slug"}`, `-2` added if another group has it), else the group's
+    name slugified (codes made before). The list's part is the short name its editor picks in the list editor's
+    "Short address" field (edit.html: the site and group in grey, the full address below it, saved by its own "Save
+    address" button since it changes the link; on a phone the field shows /by/<group>/ alone): lowercase letters,
+    digits and hyphens, 1 to 40, not starting or ending with a hyphen, unique within the group (another group may use the
+    same name). Empty clears it (the list goes back to /list/<slug>). A group list gets none by itself.
+  - **Storage (the lists Worker).** The list keeps `short` and `gslug`; the key `by:<gslug>` holds `{group, lists:
+    [slugs], names: {short: slug}}`. `names` keeps every name a list has had, so a renamed list's old address still
+    reaches it and forwards to the new one; a name is taken while the list holding it is stored; deleting a list takes it
+    off `lists` and frees its names. A group list joins `lists` when it's made; lists made before 2026-12-08 joined
+    through the one-time backfill (`python3 lists_admin.py by-backfill [--dry]`, `POST /admin/by-backfill`, 200 keys a
+    request, safe to run again).
+  - **Requests.** `PUT /lists/<slug>/short {"short"}` with the list's `X-Edit-Key` (the editor), `PUT /admin/lists/<slug>
+    {"short"}` (`lists_admin.py list-short SLUG SHORT`), `GET /by/<group>` and `GET /by/<group>/<short>` (a group list's
+    opening counted as a view, as `GET /lists/<slug>`). The short name is apart from the list's saved payload (named.js's
+    `payload()`), so saves and the 10 seconds between them are unchanged. `publicView` adds `gslug`, `short` and `by`
+    ("by/<group>/<short>").
+  - **Pages.** The site's Function (bill_worker.js's `listPage()` and `groupPage()`; routes in docs/hosting.md) serves
+    /by/<group>/<short> as the list page with og:url and a canonical link at that address and the list's slug in
+    `<meta name="list-slug">`, and forwards /list/<slug> of a list with a short name, and an earlier short name, to its
+    address with a **302** (temporary for now, the owner: browsers keep a 301 for good while names can still change),
+    the query kept. list.html shows "A list by <group>" under the title, the group's name a link to /by/<group>, then
+    "Made this list?" below it, and on the public site puts the list's own address in the address bar when it was
+    opened at an older one (/list/#<slug> too). Copy link, Preview and the share icons (common.js's `listPath(slug,
+    by)`, `sharePop()`) use the short address in the editor and on the list page; Your bills' and the state pages'
+    share boxes still give /list/<slug>, which forwards. Feeds stay at /lists/<slug>/feed; a feed's channel link and the
+    admin page's View use the short address.
 - **The star and the list button on every bill row (2026-12-05, the owner, after a mock):** every row (a state's Bills
   and Watchlist, Your bills, shared lists, issue pages' lists and map panel, the front page) has the star (the
   watchlist) and beside it, for everyone, the list button (lists_pages/named.js), side by side in the same place whatever
