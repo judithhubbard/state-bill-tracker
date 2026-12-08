@@ -2619,6 +2619,7 @@ function renderPipeline() {
   // Constitutional amendments (and bills sent to the voters) that passed both houses never go to the governor, on a
   // first passage (New York's go to the next Legislature) or a second (to the voters).
   let nextDue = null, amend = 0, voters = 0, voted = 0;
+  const desk = [];
   for (const b of BILLS) {
     if (!matches(b, "stage")) continue;
     counts[b.stage]++;
@@ -2628,7 +2629,10 @@ function renderPipeline() {
     if (b.stage === 2 && b.differ) oneHouse.differ = (oneHouse.differ || 0) + 1;
     else if (b.stage === 2 && b.passedIn) oneHouse[b.passedIn]++;
     if (b.stage === 4 && b.due && b.due >= today && (!nextDue || b.due < nextDue)) nextDue = b.due;
+    if (b.stage === 4) desk.push(b.due || "");
   }
+  // (Every bill on the desk due the same day: "All due", not "Next deadline", 2026-12-08, the owner.)
+  const allDue = !!nextDue && desk.every((d) => d === nextDue);
   // Under the bills not yet sent to the governor: the state's own deadline where its profile gives one (STATE.waitingLine:
   // New York's "by Dec 31", 2026-11-30, the owner: "this should give some dates about deadline for the governor"), else
   // its note ("Not yet requested by the governor").
@@ -2639,7 +2643,7 @@ function renderPipeline() {
     3: !amend ? waitSub()
       : amend === counts[3] ? (voters < amend || STATE.amendmentDone ? "Constitutional amendments" : voted === voters ? "Went to the voters" : "Going to the voters")
       : (([c = "", ...r]) => `${num(counts[3] - amend)} bill${counts[3] - amend === 1 ? "" : "s"}${c ? ` ${c.toLowerCase()}${r.join("")}` : ""}`)(STATE.passedBothNote(DATA.current)),
-    4: DATA.current ? (nextDue ? `Next deadline: about ${dueDay(nextDue)}` : counts[4] ? "Past the deadline, no decision recorded yet" : "Nothing waiting") : "No decision in the records",
+    4: DATA.current ? (nextDue ? `${allDue ? "All due" : "Next deadline:"} about ${dueDay(nextDue)}` : counts[4] ? "Past the deadline, no decision recorded yet" : "Nothing waiting") : "No decision in the records",
   };
   // Constitutional amendments that passed both houses (and bills sent to the voters): a line of their own under
   // "Passed both houses", since they never go to the governor.
