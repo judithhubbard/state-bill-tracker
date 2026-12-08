@@ -9227,10 +9227,12 @@ function renderWatchView() {
     const byIdx = new Map(every.map((x) => [x.b.idx, x])), rows = list.map((b) => watchRow(b, byIdx.get(b.idx))), rowMap = new Map();
     // ("Your actions", one line per action: actionList().)
     const acts = actionList(byIdx);
-    // "Group by: Deadline · Your side" (the same choice as on Your bills) and Edit, which shows Remove on each row; no
-    // star on the rows (2026-12-05, the owner: every row here is starred). A bill removed stays, greyed, to undo.
-    const gb = WatchRows.groupBy() === "side" ? "side" : "deadline";
-    $("wlList").innerHTML = !list.length ? "" : `${newsBox(rows.filter((r) => isWatched(r.b)))}${WatchRows.groupBar(gb, { states: false, edit: true, editing: W_EDIT })}${SHARED ? "" : WatchRows.writeHtml(writeMine(here))}<div class="wrows" id="wlRows"></div>${acts ? acts.html : actionRecord(here)}`;
+    // "Sort by: Deadline · Your side · Latest action" (the same choice as on Your bills) and Edit, which shows Remove on each
+    // row, on the right of the count's line, then the news, then "Write to ..." (2026-12-08, the owner); no star on the rows
+    // (2026-12-05, the owner: every row here is starred). A bill removed stays, greyed, to undo.
+    const gb = ["side", "latest"].includes(WatchRows.groupBy()) ? WatchRows.groupBy() : "deadline";
+    const nOn = rows.filter((r) => isWatched(r.b)).length;
+    $("wlList").innerHTML = !list.length ? "" : `${WatchRows.groupBar(gb, { states: false, edit: true, editing: W_EDIT, count: `${num(nOn)} bill${nOn === 1 ? "" : "s"}` })}${newsBox(rows.filter((r) => isWatched(r.b)))}${SHARED ? "" : WatchRows.writeHtml(writeMine(here))}<div class="wrows" id="wlRows"></div>${acts ? acts.html : actionRecord(here)}`;
     if (!list.length) { $("wlList")._rows = rowMap; return; }
     if (acts) { for (const [id, r] of acts.map) rowMap.set(id, r); $("wlList")._acts = acts.rows; }
     // (A shared list shown here: its sides are the list's, "List supports"; else the reader's own, "You support".)

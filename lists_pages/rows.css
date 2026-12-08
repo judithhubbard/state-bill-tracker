@@ -225,14 +225,22 @@
   .wrows .wr-row:has(.wr-btns .wr-rmbtn, .wr-btns .wr-rm) .wr-num { padding-bottom: 92px; }
   .wrows .wr-row:has(.wr-btns .wr-stance):has(.wr-btns .wr-rmbtn, .wr-btns .wr-rm) .wr-num { padding-bottom: 110px; }
 }
-/* "Group by: Deadline · State · Your side", and Edit, above the list (WatchRows.groupBar()). */
+/* "Sort by: Deadline · State · Your side · Latest action", and Edit, on the right of the list's count (WatchRows.groupBar();
+   2026-12-08). On a phone the sort and Edit go under the count, Edit at the right. */
 .wr-bar-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; margin: 0 0 10px; font-size: 14px; color: var(--ink-2); }
 .wr-bar-top .wr-gby .linkish { font-size: 14px; color: var(--navy); }
 .wr-bar-top .wr-gby .linkish[aria-pressed="true"] { color: var(--ink); font-weight: 700; text-decoration: none; cursor: default; }
 .wr-bar-top .wr-dot { margin: 0 6px; }
-.wr-bar-top .wr-edit { margin-left: auto; font: 600 13.5px/1.3 var(--body); color: var(--navy); background: var(--sheet); border: 1px solid var(--navy); border-radius: 8px; padding: 4px 14px; cursor: pointer; }
+.wr-bar-top .wr-cnt { font-size: 14.5px; color: var(--ink-2); }
+.wr-bar-top .wr-sortr { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 16px; margin-left: auto; }
+.wr-bar-top .wr-edit { font: 600 13.5px/1.3 var(--body); color: var(--navy); background: var(--sheet); border: 1px solid var(--navy); border-radius: 8px; padding: 4px 14px; cursor: pointer; }
 .wr-bar-top .wr-edit[aria-pressed="true"] { background: var(--navy); color: var(--sheet); border-color: var(--navy); }
-@media (max-width: 640px) { .wr-bar-top .wr-gby .linkish { padding: 8px 0; } .wr-bar-top .wr-edit { min-height: 40px; } }
+@media (max-width: 640px) {
+  .wr-bar-top .wr-gby .linkish { padding: 8px 0; } .wr-bar-top .wr-edit { min-height: 40px; }
+  .wr-bar-top .wr-sortr { flex: 1 1 100%; justify-content: space-between; flex-wrap: nowrap; align-items: flex-start; margin-left: 0; }
+  .wr-bar-top .wr-gby { min-width: 0; }
+  .wr-bar-top .wr-gby { padding-top: 2px; line-height: 1.2; }
+}
 .wrows .wr-newmark { display: table; margin-top: 4px; font: 700 11.5px/1.5 var(--body); color: #fff; background: var(--new-ink); border-radius: 9px; padding: 0 7px; }
 .wrows .wr-news, .wrows .wr-wrote { grid-column: 2; }
 .wrows .wr-news { display: grid; gap: 1px; margin-top: 2px; }
@@ -252,18 +260,33 @@
 .wrows .wr-wrote { font-size: 13.5px; font-weight: 600; color: var(--st-5-ink); }
 .wnews-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 14px; margin: 0 0 10px; font-size: 14.5px; color: var(--ink-2); }
 .wnews-line .linkish { font-size: 14px; }
-/* (The count folds open to one line per bill with news: 2026-12-05.) */
+/* (The count folds open, 2026-12-05, to the news grouped by what happened and when, 2026-12-08: the heading on the left,
+   the bills' titles in one column on the right, the number small after each; on a phone, the titles under the heading.) */
 .wnews-line .wnews-d { flex: 1 1 240px; min-width: 0; }
 .wnews-line .wnews-d > summary { cursor: pointer; color: var(--new-ink); font-weight: 600; list-style: none; }
 .wnews-line .wnews-d > summary::-webkit-details-marker { display: none; }
 .wnews-line .wnews-d > summary::after { content: " ▸"; }
 .wnews-line .wnews-d[open] > summary::after { content: " ▾"; }
-.wnews-line .wnews-list { list-style: none; margin: 6px 0 2px; padding: 4px 0; background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; }
-.wnews-line .wnews-it { display: block; width: 100%; margin: 0; padding: 6px 12px; border: 0; background: none; text-align: left; font: inherit; font-size: 14px; line-height: 1.4; color: var(--ink); cursor: pointer; overflow-wrap: anywhere; }
-.wnews-line .wnews-it b { margin-right: 4px; color: var(--navy); white-space: nowrap; }
+.wnews-line .wnews-list { display: grid; grid-template-columns: minmax(9em, 15em) minmax(0, 1fr); column-gap: 20px; margin: 8px 0 2px; padding: 2px 0; background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; }
+.wnews-line .wnews-g { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; padding: 8px 0; }
+.wnews-line .wnews-g + .wnews-g { border-top: 1px solid var(--rule); }
+.wnews-line .wnews-h { margin: 0; padding: 4px 0 4px 14px; font-size: 14px; line-height: 1.4; font-weight: 600; color: var(--ink); }
+.wnews-line .wnews-day { font-weight: 400; color: var(--ink-2); }
+.wnews-line .wnews-bills { list-style: none; margin: 0; padding: 0 8px 0 0; min-width: 0; }
+.wnews-line .wnews-it { display: block; width: 100%; margin: 0; padding: 4px 8px; border: 0; border-radius: 6px; background: none; text-align: left; font: inherit; font-size: 14px; line-height: 1.4; color: var(--navy); cursor: pointer; overflow-wrap: anywhere; }
+.wnews-line .wnews-tt { text-underline-offset: 3px; }
+.wnews-line .wnews-n { font-size: 12px; color: var(--ink-2); white-space: nowrap; }
 .wnews-line .wnews-it:hover { background: var(--paper); }
+.wnews-line .wnews-it:hover .wnews-tt { text-decoration: underline; }
 .wnews-line .wnews-it:focus-visible { outline: 3px solid var(--hover); outline-offset: -3px; }
-.wnews-line .wnews-it.read { color: var(--ink-2); }
+.wnews-line .wnews-it.read, .wnews-line .wnews-it.read .wnews-tt { color: var(--ink-2); text-decoration: none; }
+@media (max-width: 640px) {
+  .wnews-line .wnews-list { display: block; }
+  .wnews-line .wnews-g { display: block; padding: 8px 0 6px; }
+  .wnews-line .wnews-h { padding: 2px 12px 2px; }
+  .wnews-line .wnews-bills { padding: 0 4px; }
+  .wnews-line .wnews-it { padding: 6px 8px; }
+}
 
 
 /* Your actions (watchrows.js's actionsHtml(), the owner, 2026-12-03): one line per action logged, newest
