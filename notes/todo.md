@@ -116,10 +116,11 @@ Each item says what's left, who it waits on, and when to look again. Detail live
    states/us/convert.py reads) are right; HR7250, HR8800, HR7008 show their own titles live. HR8800's "Army Quantum
    Readiness Act" etc. are short titles for portions of the NDAA, as Congress lists them.
 0a. **File count near Cloudflare's 20,000:** the issue-year-pages fix (c95c3150) is merged and live; publish of
-   2026-12-07 23:59 uploaded 18,227 files (about 1,800 under the limit). Watch it as sessions add bills in January. Also from that run's
-   checks: hearing videos not in the expected form (one state, 2023-26: SB330, SB21, SB151 … "JBC" committee names),
-   25 bills with dates in the future (2025: HB6493…), 51 video records on resolution numbers (HCR3001…): find the states
-   and fix.
+   2026-12-07 23:59 uploaded 18,227 files (about 1,800 under the limit). Watch it as sessions add bills in January. The three data FAILs
+   once listed here (Arkansas's "JBC" meeting names failing the video form, Michigan's 2025-26 lines dated by a journal
+   still to come, HB6493 ..., North Dakota's videos for resolutions that aren't records, HCR3001 ...) were from the
+   2026-12-04 checked publish and were fixed 2026-12-05 (2dbf04b3, docs/data-traps.md); the 2026-12-08 00:05 checked
+   publish (run 47950477542) shows none of them.
 0. **In progress or waiting on the owner (updated 2026-12-06).**
    - **Waiting on the owner:** (a) money step for AZ, TN, MD, MN, CO in plain words: done and live 2026-12-06 (merge
      3525fdc4: 1a0422cb plain words for every state, 0282b4c4 no "Approved by ... now in Appropriations", 44521a9d
