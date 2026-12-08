@@ -21,7 +21,9 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   filed the first is the first sponsor for linking). Study bills never introduced aren't shown (drafts, not bills; about
   1,000 a General Assembly); a study bill's history joins its bill's record when read (2023-24 from Open States; 2025-26's
   only from pages, so most 2025-26 committee bills start "On the House calendar" with the committee as sponsor and its
-  approval inferred). Companions are one record since 2026-11-30 (below): "Substituted for HF 163." / "SF 583 substituted."
+  approval inferred). A vote under an earlier number of the chain names it (vote[9], twins.py's `of_bill()`, 2026-12-08):
+  History's "HF 1: Approved by the House Education Committee · 15–8" on HF 189 of 2025, not as HF 189's own (1,049
+  votes of both General Assemblies). Companions are one record since 2026-11-30 (below): "Substituted for HF 163." / "SF 583 substituted."
   then "Withdrawn." (`STATE.endedNote()`: "Replaced by SF 583", read from the record's own first version only, so never
   on a pair; also "Withdrawn" and floor defeats). The history: "Introduced, referred to X"
   (a member's bill), "Introduced, placed on [Appropriations | Ways and Means] calendar" (a committee's bill: on the floor),

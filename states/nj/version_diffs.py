@@ -61,6 +61,18 @@ def day_of(comment, mod):
     return day(mod)
 
 
+def year_fixed(comment, lo):
+    """A Comment whose day ("SJU 5/16/20 1R") falls before `lo` (the introduction's day), with the year written as the
+    first from lo's year on that puts it on or after lo; else the Comment as it is."""
+    m = re.search(r"\b(\d{1,2})/(\d{1,2})/(\d{2})\b", comment or "")
+    if not m or not lo or day_of(comment, "") >= lo:
+        return comment
+    for y in range(int(lo[:4]), int(lo[:4]) + 3):
+        if f"{y}-{int(m.group(1)):02d}-{int(m.group(2)):02d}" >= lo:
+            return comment[:m.start(3)] + f"{y % 100:02d}" + comment[m.end(3):]
+    return comment
+
+
 def needed(session):
     """({bill: [(code, day, file url)] in order}, {bill: {code: statement url}}) for the bills with a reprint or a
     substitute."""
@@ -86,6 +98,11 @@ def needed(session):
         if not u0:
             continue
         vs = [("I", intro_day.get(b) or day_of("", intro[0]["ModDate"]), u0, 0)]
+        # A Comment's day before the bill was introduced is a mistyped year: S2438 of 2024's first reprint "SJU 5/16/20
+        # 1R" for the Judiciary Committee's amendments of May 16, 2024 (its statement "SJU 5/16/24"). Read as the first
+        # year from the introduction's on (2026-12-08, docs/data-traps.md).
+        rs = [{**r, "Comment": year_fixed(r["Comment"], vs[0][1])} for r in rs]
+        later = [r for r in rs if r["DocType"] in ("R", "RS", "ACS", "SCS")]
         for r in later:
             u = doc_url(r["Document"])
             stem = re.search(r"_([A-Z]\d+)\.\w+$", r["Document"])
