@@ -120,6 +120,8 @@ a.btn { display: inline-block; text-decoration: none; }
 .lmeta > * { white-space: nowrap; }
 .lmeta .linkish, .lmeta a { font-size: inherit; }
 .lmeta .lmsg { margin-left: 8px; white-space: normal; }
+/* (Add all's Undo, and the take-off's two buttons: apart from the words before them.) */
+.lmeta .lmsg .linkish { margin-left: 5px; }
 .spop { position: relative; }
 .spopbox { position: absolute; z-index: 5; left: 0; top: calc(100% + 6px); display: grid; gap: 8px; width: max-content; max-width: calc(100vw - 32px);
   background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 10px; box-shadow: 0 6px 20px rgba(0, 0, 0, .15); color: var(--ink); }

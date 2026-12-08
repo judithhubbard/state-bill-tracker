@@ -257,3 +257,133 @@ function readNamed() { try { const o = JSON.parse(localStorage.getItem(NAMED) ||
 function writeNamed(o) { try { localStorage.setItem(NAMED, JSON.stringify(o)); } catch (e) {} }
 // The edit key this browser holds for a list, if any.
 const editKeyFor = (slug) => (myList()?.slug === slug ? myList().editKey : readNamed()[slug]?.editKey || "");
+
+// ---- "Add all to my watchlist", and taking a list's bills off again (2026-12-08, the owner: an accidental Add all put 98
+// bills on her watchlist, with no way back). What the last such step did for a list is kept in this browser for 30 days,
+// so its Undo is offered on the list's page and on its tab in Your bills, after a reload too: abt:bulkwatch (site-wide)
+// {slug: {kind: "add" | "off", at: ISO time, entries: {st: {"2025:SB12": the watch entry}}}}. Undo takes off only the
+// bills still on the watchlist ("add"), or puts back only those not on it again ("off").
+const BulkWatch = (() => {
+  const KEY = "abt:bulkwatch", DAYS = 30;
+  const wkey = (x) => `${x.session}:${baseNum(x.full || x.num)}`;
+  function read() {
+    let o = {};
+    try { o = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; }
+    const old = Date.now() - DAYS * 864e5;
+    for (const k of Object.keys(o)) if (!o[k] || !(Date.parse(o[k].at) > old)) delete o[k];
+    return o;
+  }
+  function write(o) { try { Object.keys(o).length ? localStorage.setItem(KEY, JSON.stringify(o)) : localStorage.removeItem(KEY); } catch (e) {} }
+  const count = (entries) => Object.values(entries).reduce((n, es) => n + Object.keys(es).length, 0);
+  function remember(slug, kind, entries) {
+    const o = read();
+    if (count(entries)) o[slug] = { kind, at: new Date().toISOString(), entries }; else delete o[slug];
+    write(o);
+  }
+  // Every bill of the list not on the watchlist yet, with the list's own side where it states one (as before: only the
+  // side its author chose, 2026-12-06). Answers how many.
+  function addAll(l, rows, day) {
+    const entries = {};
+    for (const x of rows) {
+      const w = readWatch(x.st), k = `${x.session}:${x.num}`;
+      if (k in w) continue;
+      w[k] = { seen: x.last || day, stance: explicitSide(l, x) };
+      writeWatch(x.st, w);
+      (entries[x.st] ||= {})[k] = w[k];
+    }
+    remember(l.slug, "add", entries);
+    return count(entries);
+  }
+  // The Undo still open for a list: {kind, at, n} (n: the bills an Undo would still change), or null.
+  function pending(slug) {
+    const o = read(), rec = o[slug];
+    if (!rec) return null;
+    let n = 0;
+    for (const [st, es] of Object.entries(rec.entries || {})) { const w = readWatch(st); for (const k of Object.keys(es)) if ((k in w) === (rec.kind === "add")) n++; }
+    if (!n) { delete o[slug]; write(o); return null; }
+    return { kind: rec.kind, at: rec.at, n };
+  }
+  function undo(slug) {
+    const o = read(), rec = o[slug];
+    if (!rec) return 0;
+    let n = 0;
+    for (const [st, es] of Object.entries(rec.entries || {})) {
+      const w = readWatch(st);
+      for (const [k, v] of Object.entries(es)) {
+        if (rec.kind === "add" && k in w) { delete w[k]; n++; }
+        if (rec.kind === "off" && !(k in w)) { w[k] = v; n++; }
+      }
+      writeWatch(st, w);
+    }
+    delete o[slug];
+    write(o);
+    return n;
+  }
+  // For an Add all made before it was kept: which of the list's bills on the watchlist could go, and which stay because the
+  // reader did something with them. A bill stays when they wrote about it (abt:<st>:log), noted why it matters to them
+  // (abt:<st>:why, or a note on the list they shared from that state, abt:<st>:pubtext:<session>), picked a side other
+  // than this list's, starred it before sides were kept (an entry that is only a day), or it's on another list they made
+  // or follow. Answers {go: [rows], stay: {wrote, noted, side, old, lists}}, each bill counted once, under its first reason.
+  function plan(l, rows) {
+    const readJ = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null") || {}; } catch (e) { return {}; } };
+    const others = new Set(), add = (st, session, num) => others.add(`${st}:${session}:${baseNum(num)}`);
+    for (const [slug, n] of Object.entries(readNamed())) {
+      if (slug === l.slug || !n) continue;
+      for (const c of n.bills || []) { const b = parseCross(String(c).replace(/^~/, "")); if (b) add(b.st, b.session, b.num); }
+    }
+    for (const [slug, f] of Object.entries(readFollows())) {
+      if (slug === l.slug || !f) continue;
+      for (const key of f.known || []) { const m = /^([a-z]{2}):(\d{4}):([A-Z]{1,7}\d{1,6}[A-Z]?)$/.exec(key); if (m) add(m[1], m[2], m[3]); }
+    }
+    const go = [], stay = { wrote: 0, noted: 0, side: 0, old: 0, lists: 0 };
+    for (const x of rows) {
+      const k = wkey(x), v = readWatch(x.st)[k], num = baseNum(x.full || x.num);
+      if (v === undefined) continue;
+      const pub = readJ(`abt:${x.st}:pubtext:${x.session}`).notes || {};
+      const noted = String(readJ(`abt:${x.st}:why`)[k] || pub[num] || "").trim();
+      const reason = (readJ(`abt:${x.st}:log`)[k] || []).length ? "wrote" : noted ? "noted" : typeof v === "string" ? "old"
+        : ((v && v.stance) || null) !== explicitSide(l, x) ? "side" : others.has(`${x.st}:${x.session}:${num}`) ? "lists" : "";
+      if (reason) stay[reason]++; else go.push(x);
+    }
+    return { go, stay };
+  }
+  // Takes those bills off, kept so it can be undone. Answers how many.
+  function takeOff(l, rows) {
+    const entries = {};
+    for (const x of rows) {
+      const w = readWatch(x.st), k = wkey(x);
+      if (!(k in w)) continue;
+      (entries[x.st] ||= {})[k] = w[k];
+      delete w[k];
+      writeWatch(x.st, w);
+    }
+    remember(l.slug, "off", entries);
+    return count(entries);
+  }
+  // Why the others stay, in words: "2 you wrote about, 7 on your other lists".
+  const WHY = { wrote: "you wrote about", noted: "you noted", side: "with your own side", old: "starred long ago", lists: "on your other lists" };
+  const stayWords = (stay) => Object.entries(stay).filter(([, n]) => n).map(([k, n]) => `${n} ${WHY[k]}`).join(", ");
+  const bills = (n) => `${n} bill${n === 1 ? "" : "s"}`;
+  // The line under the list's name: the Undo of what this browser did last, the one-off take-off for an Add all made before
+  // this was kept (every bill of the list on the watchlist, nothing to undo), or its confirm step.
+  // ask: the plan being confirmed (from plan()), or null; just: the step was taken just now.
+  function line(l, rows, ask, just, to = '<a href="/your-bills/">Your bills</a>') {
+    if (ask) {
+      const stays = Object.values(ask.stay).reduce((a, b) => a + b, 0);
+      if (!ask.go.length) return `<span>Nothing to take off: ${stays === 1 ? "the 1 bill here stays" : `all ${stays} stay`} (${esc(stayWords(ask.stay))}).</span> <button type="button" class="linkish" data-bulk="cancel">OK</button>`;
+      return `<span>Take ${bills(ask.go.length)} off your watchlist?${stays ? ` ${stays} stay${stays === 1 ? "s" : ""}: ${esc(stayWords(ask.stay))}.` : ""}</span> `
+        + `<button type="button" class="linkish" data-bulk="off">Take ${ask.go.length === 1 ? "it" : "them"} off</button> <button type="button" class="linkish" data-bulk="cancel">Cancel</button>`;
+    }
+    const p = pending(l.slug);
+    if (p) {
+      const what = p.kind === "add" ? (just ? `Added ${bills(p.n)} to ${to}.` : `You added ${bills(p.n)} from this list to your watchlist on ${day(p.at)}.`)
+        : just ? `Took ${bills(p.n)} off your watchlist.` : `You took ${bills(p.n)} from this list off your watchlist on ${day(p.at)}.`;
+      return `<span>${what}</span> <button type="button" class="linkish" data-bulk="undo">Undo</button>`;
+    }
+    return "";
+  }
+  // Every bill of the list on the watchlist and nothing to undo: the take-off is offered.
+  const offerOff = (rows) => rows.length > 1 && rows.every((x) => wkey(x) in readWatch(x.st));
+  const day = (at) => new Date(at).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  return { addAll, pending, undo, plan, takeOff, line, offerOff };
+})();
