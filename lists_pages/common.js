@@ -101,8 +101,15 @@ async function lookUp(st, session, num) {
   const s = await statusOf(st, session, num);
   const lead = s ? (s.bills[num] ? num : s.alias?.[num]) : null, b = lead && s.bills[lead];
   if (!b) return { found: false, full: num, title: `${session} session`, href: `/${st}/` };
-  const { full, title, stage, last, action, label } = rowOf(b), page = s.page && s.page !== "./" ? s.page : "";
-  return { found: true, full, title: cut(title), stage, last, action, label, href: `/${st}/${page}#${full}`, page: `/${st}/${page}` };
+  const { full, title, stage, last, action, label, later } = rowOf(b), page = s.page && s.page !== "./" ? s.page : "";
+  // (Filed again, the status row's later version: [session, number, its session's label ("2027–28"), its page], as
+  // onelist.js's x.later; the list editor's "Switch to the new bill".)
+  let again = null;
+  if (later && +later[0] > +session) {
+    const ix = (await statusIndex())?.[st]?.[later[0]], lp = ix?.p;
+    again = [+later[0], later[1], ix?.y || String(later[0]), `/${st}/${lp && lp !== "./" ? lp : ""}`, later[2] || ""];
+  }
+  return { found: true, full, title: cut(title), stage, last, action, label, later: again, href: `/${st}/${page}#${full}`, page: `/${st}/${page}` };
 }
 const THIS_YEAR = new Date().getFullYear();
 // A bill its state's data doesn't have (the state's page shows the rest, embed.js): number, title, where it is, a link to

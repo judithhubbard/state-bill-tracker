@@ -66,7 +66,7 @@ const OneList = (() => {
     Object.assign(x, { meets, tz: ix?.f?.z || "", current: !!ix?.f?.c });
     if (later) {
       const lp = named?.[later[0]]?.p;
-      x.later = [later[0], later[1], sessionText(R, later[0]), `/${b.st}/${lp && lp !== "./" ? lp : ""}`];
+      x.later = [later[0], later[1], sessionText(R, later[0]), `/${b.st}/${lp && lp !== "./" ? lp : ""}`, later[2] || ""];
     }
     x.upcoming = up;
     // (Its contents became law inside a larger bill, "l": decided.)
@@ -158,8 +158,16 @@ const OneList = (() => {
     const byId = new Map();
     box._onOpen = opt.onOpen;
     Opener.wire(box, (id) => box._onOpen?.(id, box._rows?.get(id)));
-    const rows = list.map((x) => (x.later && x.later[0] > x.session
-      ? { ...x, laterStar: star(x.st, x.later[0], x.later[1], `${nameOf({ ...x, full: x.later[1] })} (${x.later[2]})`).replace('class="star"', 'class="star inline"') } : x));
+    // A bill filed again (x.later): on the person's own stars, "Watch the new one", which moves the star with its side and
+    // the day last seen (yourbills.html's data-again; 2026-12-07, the owner), or nothing once the new one is starred too;
+    // on a list, the new bill's own star.
+    const again = (x) => {
+      const name = `${nameOf({ ...x, full: x.later[1] })} (${x.later[2]})`;
+      if (!opt.mine) return star(x.st, x.later[0], x.later[1], name).replace('class="star"', 'class="star inline"');
+      if (`${x.later[0]}:${baseNum(x.later[1])}` in readWatch(x.st)) return "";
+      return `<button type="button" class="wr-mv" data-again="${esc(`${x.st}|${x.session}|${x.num}|${x.later[0]}|${baseNum(x.later[1])}`)}" aria-label="${esc(`Watch ${name} instead`)}">Watch the new one</button>`;
+    };
+    const rows = list.map((x) => (x.later && x.later[0] > x.session ? { ...x, laterStar: again(x) } : x));
     WatchRows.draw(box, rows, { ...opt, stName, newText: (x) => `${x.action || ""}${x.news ? ` · ${fmtDay(x.news)}` : ""}`, wroteOf: opt.mine ? wrote : undefined,
       // The star, then the list button (named.js, where the page has it: Your bills, shared lists).
       // (No star where every bill is the person's own, opt.noStar: Starred and their own lists, 2026-12-05, the owner.)

@@ -142,7 +142,10 @@
 .wrows .wr-num small.wr-other { font: 500 12.5px/1.4 var(--mono, var(--body)); color: var(--ink-2); }
 /* (A number isn't broken inside: the state's badge goes to its own line instead.) */
 .wrows .wr-num .wr-n1 { white-space: nowrap; }
-.wrows .wr-again { margin: -6px 0 0; padding: 0 12px 10px 122px; font-size: 13.5px; color: var(--ink-2); display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; }
+.wrows .wr-again { margin: -6px 0 0; padding: 0 12px 10px 122px; font-size: 13.5px; color: var(--ink-2); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+/* (Your bills' "Watch the new one" beside it: moves the star to the bill filed again.) */
+.wrows .wr-again .wr-mv { font: 600 13px/1.2 var(--body); color: var(--navy); background: var(--sheet); border: 1px solid var(--navy); border-radius: 999px; padding: 4px 11px; cursor: pointer; }
+.wrows .wr-again .wr-mv:hover { background: var(--navy); color: var(--sheet); }
 /* (Why a bill is in the list, under its row, in grey: on Your bills' followed issues, the passage that put it on the
    issue where its title doesn't say. Three lines; on a phone all of it (one sentence): the matched word is often near its end.) */
 .wrows .wr-why { margin: -6px 12px 10px 122px; font-size: 13.5px; line-height: 1.4; color: var(--ink-2); overflow-wrap: anywhere;

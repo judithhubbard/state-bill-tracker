@@ -919,6 +919,7 @@ table.st col.c-m { width: 80px; }
 .wcard.open .wask { display: none; }
 .wcard .wask { margin: 0; font-size: 14px; background: var(--gold-soft); border-radius: 6px; padding: 6px 10px; justify-self: start; max-width: 100%; }
 .wcard .wwhen { margin: 0; font-size: 12.5px; color: var(--ink-2); }
+.again { margin: 0; font-size: 14px; font-weight: 600; }
 .wtwin { margin: 0; font-size: 13.5px; background: var(--chip); border-radius: 6px; padding: 6px 10px; justify-self: start; }
 .wcard .wlogged { margin: 0; font-size: 12.5px; color: var(--signed); font-weight: 600; }
 .wcard .wlogged::before { content: "✓ "; }
@@ -4702,7 +4703,9 @@ function planFor(b, stance = "support") {
   const book = contactBook(b, live || b.stage >= 3, opp);
   // The same proposal (a "nearly the same" bill) became law: nothing to reintroduce.
   const twinLaw = b.stage <= 2 ? lawTwin(b) || foldTarget(b) : null;  // (or its contents went into another bill)
-  const again = (v) => { if (!twinLaw && sittingMember(v.sponsor, v.p[0])) book.sponsor(v, A("reintroduce it next session", "")); };
+  // (Filed again already, refiledTo(): nobody is asked to reintroduce it; its panel's first line names the new bill.)
+  const refiled = !!refiledTo(b);
+  const again = (v) => { if (!twinLaw && !refiled && sittingMember(v.sponsor, v.p[0])) book.sponsor(v, A("reintroduce it next session", "")); };
   const inComm = b.vers.filter((v) => v.committee && /committee/i.test(v.statusDesc || ""));
   let what = "", gov = null, due = null, govAlso = null, money = null;
   const L = (x) => (live ? x : "");
@@ -4889,7 +4892,7 @@ function planFor(b, stance = "support") {
   // Out of time this session (floor votes over, not carried over): besides the sponsors' "reintroduce it next session",
   // your own legislators asked to co-sponsor it then (2026-12-05, the owner); not one who sponsors a version (their
   // sponsor's row asks), and in other words to one already co-sponsoring it.
-  if (!opp && !live && !twinLaw && b.stage <= 2 && !continuedTo(b) && floorVotesOver()) {
+  if (!opp && !live && !twinLaw && !refiled && b.stage <= 2 && !continuedTo(b) && floorVotesOver()) {
     const when = reintroWhen();
     for (const r of myReps()) {
       if (b.vers.some((v) => v.p[0] === r.house && lastName(v.sponsor) === r.last) || !sittingMember(r.name, r.house)) continue;
@@ -6392,37 +6395,44 @@ function comingUp(mine) {
     }).join("")}</div>`;
 }
 
-// Bills from the last session's watchlist that are back this session under new numbers.
+// Bills on this watchlist from an earlier session that are back this session: filed again under a new number (the new
+// bill's b.earlier entry marked 1, build_data.py's refiled_links()), or continued under its own number from the session
+// just before (Virginia's continued bills, New Hampshire's retained ones). "Watch the new ones" moves each star, with its
+// side (none if none) and the day last seen, to the bill this session (2026-12-07, the owner: one click, not a copy).
 const CARRY_STORE = () => `${STORE}carried:${DATA.session}`;
-const carryWanted = () => DATA.current && !SHARED && !PRESET && [...WATCH.keys()].some((k) => k.startsWith(`${DATA.session - YEARS}:`));
+const carryWanted = () => DATA.current && !SHARED && !PRESET && [...WATCH.keys()].some((k) => +k.split(":")[0] < DATA.session);
 function carryCandidates() {
   if (!DATA.current || SHARED || PRESET) return [];
-  const prev = DATA.session - YEARS, handled = new Set(recallCarry());
-  const old = new Map([...WATCH.entries()].filter(([k]) => k.startsWith(`${prev}:`)).map(([k, v]) => [k.slice(5), v]));
+  // (Handled ones: "session:number" since 2026-12-07; the number alone before, the last session's.)
+  const handled = new Set(recallCarry()), done = (k) => handled.has(k) || handled.has(k.split(":")[1]);
+  const old = new Map([...WATCH.entries()].filter(([k]) => +k.split(":")[0] < DATA.session));
   if (!old.size) return [];
   const out = [];
   for (const b of BILLS) {
     if (isWatched(b)) continue;
+    const mine = new Set(b.nums.map(baseNum));
     for (const e of b.earlier) {
-      if (e[0] !== prev) continue;
-      const hit = e[1].split(" / ").map(baseNum).find((n) => old.has(n) && !handled.has(n));
-      // (Its side as it was, none if none: a bill carried to its new number never gains one, 2026-12-06.)
-      if (hit) { out.push({ b, was: hit, stance: old.get(hit).stance || null }); break; }
+      const nums = e[1].split(" / ").map(baseNum);
+      const again = !!e[5], kept = e[0] === DATA.session - 1 && nums.some((n) => mine.has(n));
+      if (!again && !kept) continue;
+      const k = nums.map((n) => `${e[0]}:${n}`).find((x) => old.has(x) && !done(x));
+      if (k) { out.push({ b, was: k, again, entry: old.get(k) }); break; }
     }
   }
   return out;
 }
 function recallCarry() { try { return JSON.parse(localStorage.getItem(CARRY_STORE()) || "[]"); } catch (e) { return []; } }
-function markCarried(nums) { try { localStorage.setItem(CARRY_STORE(), JSON.stringify([...new Set([...recallCarry(), ...nums])])); } catch (e) {} }
+function markCarried(keys) { try { localStorage.setItem(CARRY_STORE(), JSON.stringify([...new Set([...recallCarry(), ...keys])])); } catch (e) {} }
 function carryBox() {
   const c = carryCandidates();
   if (!c.length) return "";
-  const prev = span(DATA.session - YEARS);
-  // Virginia's continued bills keep their numbers; reintroduced bills elsewhere get new ones.
-  const renumbered = c.some((x) => x.was !== baseNum(x.b.nums[0]));
-  return `<div class="carry"><p><b>${num(c.length)} bill${c.length === 1 ? "" : "s"} from your ${prev} watchlist ${c.length === 1 ? "is" : "are"} back this session</b>${renumbered ? " with new numbers" : ""}.</p>
-    <details><summary>Which ones</summary><ul>${c.map((x) => `<li>${esc(x.b.nums.join(" / "))} (was ${esc(x.was)}): ${esc(x.b.title)}</li>`).join("")}</ul></details>
-    <p><button class="act-btn primary" type="button" data-wl="carry">Add ${c.length === 1 ? "it" : `all ${num(c.length)}`}</button> <button class="act-btn" type="button" data-wl="nocarry">No thanks</button></p></div>`;
+  const one = c.length === 1, olds = [...new Set(c.map((x) => +x.was.split(":")[0]))].sort().map(span).join(" and ");
+  const head = c.every((x) => x.again) ? `${one ? "A bill" : `${num(c.length)} bills`} you watch from ${olds} ${one ? "was" : "were"} filed again this session, with ${one ? "a new number" : "new numbers"}.`
+    : `${one ? "A bill" : `${num(c.length)} bills`} you watch from ${olds} ${one ? "is" : "are"} back this session.`;
+  const was = (x) => { const [s, n] = x.was.split(":"); return `was ${BillFacts.numText(STATE.code, n)} in ${span(+s)}`; };
+  return `<div class="carry"><p><b>${esc(head)}</b></p>
+    <details><summary>Which ${one ? "one" : "ones"}</summary><ul>${c.map((x) => `<li>${esc(x.b.nums.map((n) => BillFacts.numText(STATE.code, n)).join(" / "))} (${esc(was(x))}): ${esc(x.b.title)}</li>`).join("")}</ul></details>
+    <p><button class="act-btn primary" type="button" data-wl="carry">${one ? "Watch the new one" : "Watch the new ones"}</button> <button class="act-btn" type="button" data-wl="nocarry">No thanks</button></p></div>`;
 }
 
 // ---- Votes ----
@@ -8047,12 +8057,30 @@ function similarBlock(b) {
       <span class="oc"><span class="stg s${o.stage}${statusParts(o)[2]}">${esc(statusLabel(o))}</span></span></li>`;
   }).join("")}</ol></div>`;
 }
+// Filed again (2026-12-07, the owner's; build_data.py's refiled_links()): the version of a bill that died with its
+// session introduced again in the next one under a new number (its entry in b.later marked 1, or, when another member
+// filed it, their name: "Rep. McClain", 2026-12-08), or null.
+const refiledTo = (b) => (b.later || []).find((e) => !!e[5]) || null;
+// Another session's page, for a link to one of its bills (null on a copy without it).
+function sessionPage(s) {
+  const url = DATA.sessions.find((x) => x.session === s)?.url;
+  return url ? (/^https?:/.test(url) ? url : BASE + url) : null;
+}
+// "Filed again as HB 123 in 2027–28 ›" ("Filed again by Rep. McClain as ..." when another member filed it), to the new
+// bill, at the top of a dead bill's panel.
+function refiledLine(b) {
+  const e = refiledTo(b);
+  if (!e) return "";
+  const first = e[1].split(" / ")[0], page = sessionPage(e[0]), what = `${BillFacts.numText(STATE.code, first)} in ${span(e[0])}`;
+  const tip = "Bills that don't pass by the end of a session die. This one was introduced again in a later session, under a new number.";
+  return `<p class="again">${TERM("Filed again", tip)}${typeof e[5] === "string" ? ` by ${esc(e[5])}` : ""} as ${page ? `<a href="${esc(`${page}#${baseNum(first)}`)}">${esc(what)} ›</a>` : esc(what)}</p>`;
+}
 function lineage(b) {
   if (!b.hist.length) return "";
-  const self = [DATA.session, b.nums.join(" / "), b.stage, b.chapter || 0, b.veto || 0, true];
+  const self = [DATA.session, b.nums.join(" / "), b.stage, b.chapter || 0, b.veto || 0, 0, true];
   const all = [...b.hist, self].sort((x, y) => x[0] - y[0]);
   return `<div class="lineage"><h4>This bill in other sessions</h4><ol>${all.map((e) => {
-    const [s, nums, st, ch, vt, isSelf] = e;
+    const [s, nums, st, ch, vt, , isSelf] = e;
     const first = nums.split(" / ")[0];
     const numHtml = isSelf ? esc(nums) : `<a href="${STATE.billUrl(first, s)}" target="_blank" rel="noopener">${esc(nums)}</a>`;
     return `<li class="s${st}${isSelf ? " this" : ""}"><span class="yr">${span(s)}</span><span class="bn">${numHtml}</span><span class="oc oc${st}">${esc(isSelf && st < 5 ? statusLabel(b) : outcomeLabel(st, s, ch, vt))}${isSelf ? " (this page)" : ""}</span></li>`;
@@ -9062,7 +9090,7 @@ function renderWatchView() {
     : BILLS.filter((b) => isWatched(b) || W_GONE.has(b.idx)));
   // (Its bills' shards; the statistics, for deadlines and odds; the other sessions' numbers, for bills from last
   // session's watchlist that are back.)
-  if (later("watch", "watch", renderWatchView, "wlList", () => ({ bills: pick(), parts: ["stats", ...(carryWanted() ? ["hist"] : [])] }))) return;
+  if (later("watch", "watch", renderWatchView, "wlList", () => ({ bills: pick(), parts: ["stats", ...(carryWanted() ? ["hist", "rows"] : [])] }))) return;
   const list = pick(), here = list.filter(isWatched);
   const stanceOf = (b) => (SHARED ? sharedStance(b) : watchStance(b) || (one ? EMBED.stance : null)) || "support";
   // (Who decides can depend on every bill's history, meetings(): then it's drawn again once the rows part is in.)
@@ -9827,7 +9855,7 @@ function fillDetail(el) {
   const ns = inCard ? "" : nextSteps(b);
   // (The footer: "+ Log an action", as on every card (2026-12-05); "Your actions" here when the block above has none.)
   const foot = inCard ? "" : logBlock({ b, ...keyAction(b, panelStance(b) || "support") }, myReps().length || !taGroups(b, panelStance(b)).some((g) => g.kind === "where") ? repsLine() : "", !ns.includes('class="billacts"'), false);
-  const html = `${inCard || EMBED ? "" : followNudge(b)}${own}${inCard ? "" : issueBox(b)}${inCard ? "" : linkSideLine(b)}${ns}
+  const html = `${inCard || EMBED ? "" : followNudge(b)}${own}${inCard ? "" : issueBox(b)}${inCard ? "" : linkSideLine(b)}${refiledLine(b)}${ns}
     ${STATE.resetNote?.(b) ? `<p class="reset">${esc(STATE.resetNote(b))}</p>` : ""}
     ${whatBox(what, topicLine(b))}${fiscalNote(b)}
     ${fin ? pfold(b.stage === 5 ? "Bills that became law inside it" : "Bills now part of it", fin.hint, fin.html) : ""}
@@ -10581,7 +10609,11 @@ function wire() {
       const c = carryCandidates();
       if (btn.dataset.wl === "carry") {
         countUse("carried-forward");
-        for (const x of c) WATCH.set(billKey(x.b), { seen: x.b.last || "", stance: x.stance });
+        // (Moved: the old star goes, its side and the day last seen come along; 2026-12-07, the owner.)
+        for (const x of c) {
+          WATCH.delete(x.was);
+          WATCH.set(billKey(x.b), { ...x.entry, seen: x.entry?.seen || "", stance: x.entry?.stance || null });
+        }
         saveWatch();
       }
       markCarried(c.map((x) => x.was)); render();

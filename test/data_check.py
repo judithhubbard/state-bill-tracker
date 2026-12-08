@@ -123,6 +123,37 @@ def wording(state, loaded):
 TEST_TITLE = re.compile(r"\s*(?:just a )?test(?:\s+(?:test|bill|[A-Z]{1,4} ?\d+|\d+))*\s*", re.I)
 
 
+def check_refiled(state, loaded):
+    """Filed again (refiled.py, 2026-12-07): each session's bills that died and were introduced again in the next under a
+    new number, as build_data.py's refiled_links() finds them from the converter's links. LOOK: the counts, with what was
+    left out; FAIL: a bill filed again as itself (the same number in the next year's session: a carry-over taken as a new
+    bill) or as a law of an earlier session."""
+    import refiled as RF
+    index = {s: {} for s in loaded}
+    for s, recs in loaded.items():
+        for i, r in enumerate(recs):
+            for n in r["nums"]:
+                index[s].setdefault(n, i)
+                index[s].setdefault(RF.base(n), i)
+    links = {s: collections.defaultdict(set) for s in loaded}
+    for s, recs in loaded.items():
+        for i, r in enumerate(recs):
+            for ps, pp in r.get("prev") or ():
+                if ps in loaded and pp in index[ps]:
+                    links[ps][index[ps][pp]].add((s, i))
+    hops, why = RF.one_hop(loaded, links)
+    if not hops:
+        say(state, "LOOK", "filed again: none (no session with a later one on the site yet)")
+        return
+    by = collections.Counter(s for s, _ in hops)
+    say(state, "LOOK", f"filed again: {', '.join(f'{s}: {n} of {sum(1 for r in loaded[s] if r['stage'] != 5)}' for s, n in sorted(by.items()))} "
+        f"(left out: {why['carried']} carried over, {why['several']} with several new versions, {why['unsure']} unsure; {why['found']} found by sponsor and title)")
+    bad = [(s, loaded[s][i]["nums"][0]) for (s, i), (t, j) in hops.items()
+           if (t - s == 1 and {RF.base(n) for n in loaded[s][i]["nums"]} & {RF.base(n) for n in loaded[t][j]["nums"]}) or loaded[s][i]["stage"] == 5]
+    if bad:
+        say(state, "FAIL", f"{len(bad)} bills 'filed again' as themselves or after becoming law, e.g. {bad[:3]}")
+
+
 def check_places(state, P, loaded):
     """The places bills are only about ("Hide bills about other places"), filled as build_data.py fills them
     (states/places.py, from titles, where the converter gave none). FAIL: a place that isn't one of the state's counties;
@@ -421,6 +452,7 @@ def check(state):
         say(state, "FAIL", "no session's data to check (download missing?)")
         return
     check_places(state, P, loaded)
+    check_refiled(state, loaded)
     # Laws the Legislature referred to the voters (states/referred.py, 2026-12-03), marked as build_data.py marks them:
     # each entry must name a record that passed both houses; wording_check.js's P then LOOKs at those whose election is
     # over 60 days past with no result entered.

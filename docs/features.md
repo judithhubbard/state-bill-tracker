@@ -1353,6 +1353,50 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   page) has "no side yet" until the person picks one in its card. "Add all to my watchlist" (/list/, a followed list on
   Your bills, a shared watchlist link) copies the list's own side only where the list states sides (a group's list, or
   one with a bill opposed: `showStance()`); otherwise no side yet.
+- **Filed again (2026-12-07, the owner approved it 2026-12-06 and asked for it 2026-12-07; notes/todo.md item 0):** a bill
+  that dies with its session is often introduced again in the next under a new number, and stars and shared lists keyed
+  "session:number" would point at the dead one. **Matching** (refiled.py, called by build_data.py's `refiled_links()` after
+  the cross-session links): each state's converter already links a bill to its earlier versions (`prev`: the
+  legislature's own "previous version" fields in New York, New Jersey and Pennsylvania's "Former HB"; text alike in
+  California, Texas, Virginia, Washington, Illinois, Ohio, Oregon, Connecticut; the same title with the same lead sponsor
+  elsewhere, LegiScan's states and Congress too). A link is offered as "filed again" only when: the old bill didn't become
+  law and isn't a placeholder (`shell`); the new one is in the first later session that has a version of it and is the
+  only one there (or the only one by the old bill's lead sponsor); it isn't the same number a year on (a bill carried
+  over: Virginia's continued, New Hampshire's retained); and `sure()`: the same lead sponsor with titles sharing half their
+  words (or one bill's title the other's summary, Pennsylvania's memo titles), or another sponsor with the same title word
+  for word, five words or more, three for a named act ("BENES 2.0 Act", Casey's, then Ruiz's). `found()` adds what the
+  converter missed: the same lead sponsor's title in the next session, 80% of its words the same, one such bill (Congress's
+  "Arctic Refuge Protection Act of 2023" → "... of 2025"; never budget or placeholder bills). A bill filed again whose new
+  version died and was filed again goes to the newest (`chain()`). **Measured by hand (2026-12-07)** on 2023→2025 (annual
+  states 2025→2026), 30 random matches per family: the legislature's own links (NY, NJ, PA) 29 right, 1 doubtful (PA's
+  Safe2Say amendment → "Anti-Hate Crimes Package"); same title and sponsor (GA, MD, WI, KY, FL, CO, NH) 28 right, 2
+  doubtful (generic titles by another member: Georgia's cigarette tax); text alike (CA, TX, VA, WA) 28 right, 2 doubtful
+  (California's "Insurance: the California FAIR Plan Association." by another author); LegiScan (TN, OK) 28 right, 2
+  doubtful (Oklahoma's "Crimes and punishments; increasing penalties for certain unlawful act" by another member);
+  Congress 30 right. None plainly wrong in the samples; Kentucky's 363, checked against the LRC's summaries, about 5 wrong.
+  What `sure()` drops was mostly wrong (a different bill by the same member: TN's "Fundamental Right to Reproductive Health
+  Care Act" → "Maternal Health Care Protection Act"; a stock heading by another: CA's "... credits: educator housing" →
+  "... credit: childcare"). Recall, against the dead bills with a same-sponsor bill of nearly the same title next session
+  left unmatched, about half of which are real refiles: about 98% (official links), 93% (Congress), 89% (text), 80%
+  (titles), 65% (LegiScan; Oklahoma's titles change); refiles by another member under a new title aren't found. The build's
+  log says per session how many ("filed again: 2023: 196 (left out: ...)"); test/data_check.py LOOKs at the counts and
+  FAILs on a bill "filed again" as itself or after becoming law. **Data:** the link is marked on both bills' entries in
+  their histories (a sixth item, 1: `b.earlier`/`b.later`, the shards and the hist part), and the old bill's status row's
+  later version is the newest filed-again version ([session, number]; before this, any later version, "Back in"): no new
+  files. **Pages:** a dead bill's panel (and so its bill page) opens with "Filed again as HB 123 in 2027–28 ›" ("Filed
+  again" dotted: `refiledLine()`), and its sponsors and your legislators aren't asked to reintroduce it. The state's
+  Watchlist tab: `carryBox()` says "A bill you watch from 2025–26 was filed again this session, with a new number" with
+  "Watch the new one" (or "... ones") and "No thanks"; it moves each star, with its side (none if none) and the day last
+  seen, to the new bill, and does the same for Virginia's continued bills (until 2026-12-07 it added the new ones beside
+  the old). Your bills (watchrows.js's `wr-again` line under the row): "Filed again as HB 123 (2027–28) ›" and "Watch the
+  new one" (onelist.js, yourbills.html's data-again), nothing more once the new one is starred. A shared list's visitors
+  see the line with the new bill's star; its editor (lists/edit/) "Switch to the new bill", which puts the new number in
+  the old one's place with the list's side ("+"/"-"), its note (notes are keyed by bill) and its heading (a section's
+  `first`), and offers nothing when the new bill is on the list already. **Another member (the owner, 2026-12-08, approving
+  the feature):** when the new bill's lead sponsor isn't the old one's, every one of these lines names them, "Filed again
+  by Rep. McClain as HB 395 in 2025–26 ›" (refiled.py's `by_whom()`: the profile's `TITLES` for the new bill's house and
+  the last name; none for a committee): the old bill's history entry carries the name in place of the 1, and its status
+  row's later version a third item ([session, number, "Rep. McClain"]). The same sponsor: the wording as before.
 - **Your bills' lists as a column, in the person's order (2026-12-05, the owner chose it over three rows of tabs after
   mocks):** on /your-bills/ the lists are a column beside the bills, like email folders (lists_pages/yourbills.html,
   900px and wider; the page widens to 1010px so the bills keep 760): Starred and Issues, a thin line, then every list
