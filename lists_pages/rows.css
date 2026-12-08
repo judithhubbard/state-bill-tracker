@@ -75,12 +75,12 @@
 .wrows .wr-where { grid-column: 3; grid-row: 1 / span 4; margin: 0; }
 .wrows .wr-where .stw > * + *::before { content: " · "; font-weight: 400; color: var(--ink-2); }
 /* The status words with the sponsors' party before them (watchrows.js's partyTag(), 2026-12-06): "D", "R", "D+R" in the
-   issue pages' muted party colours, dotted underneath as an explained word; its meaning in its tip. */
+   issue pages' muted party colours; its meaning in its tip. No dotted underline: on one or two letters it showed as two
+   stray dots (2026-12-08, the owner). */
 .wrows .wr-stl { display: flex; align-items: flex-start; gap: 6px; min-width: 0; }
 .wrows .wr-stl > .stg { min-width: 0; }
 .wrows .wr-stl > .wr-pty { flex: none; margin-top: 1px; }
-.wrows .wr-pty { display: inline-block; font: 700 11px/1.6 var(--body); padding: 0 5px; border-radius: 4px; white-space: nowrap; cursor: help;
-  text-decoration: underline dotted 1.5px; text-underline-offset: 2px; text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); }
+.wrows .wr-pty { display: inline-block; font: 700 11px/1.6 var(--body); padding: 0 5px; border-radius: 4px; white-space: nowrap; cursor: help; }
 .wrows .wr-pty.D { background: var(--ctl-d1); color: var(--ctl-d1-ink); }
 .wrows .wr-pty.R { background: var(--ctl-r1); color: var(--ctl-r1-ink); }
 .wrows .wr-pty.B { background: var(--tile-off); color: var(--tile-off-ink); }
