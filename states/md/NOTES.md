@@ -236,3 +236,10 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   one member of the house whose name ends so (accents dropped, with the initial's first letter): 281 and 236, the rest
   committees, county delegations, the presiding officers' bills and members who left before the member list was read
   (2025's Mangione, Senator Jackson, M.: the member list is only today's).
+- **After a veto, and future dates (2026-12-08).** A veto not overridden can carry a motion in the next session: "Motion
+  Special Order vote on veto until next session (Delegate Moon) Adopted" (a delay) or "Motion to Postpone Indefinitely
+  (Senator King) Adopted" (the veto stands, no vote). They stay in History; the row's latest action is the veto
+  (billfacts.js's AFTER_VETO). The bill list dates a prefiled bill's first reading by the opening day and a hearing by
+  its scheduled day: convert.py drops steps dated after today, keeping the committee. 2027's first listed bill, HB 2000
+  (and SB 2000), "ITO Testing for 2027 Legislative Session Bill 1", is the IT office's test record: left out (TEST_BILL),
+  and fetch.py doesn't count it as a prefiled bill.

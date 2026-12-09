@@ -951,3 +951,25 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   "Override failed". Left as they are: New Jersey's conditional-veto steps (the governor's changes), one-house overrides
   the other house didn't follow (MS HB 1648 of 2026 "The House overrode the veto", NC, NM, KS), and NJ A4296 of 2024's
   "Motion: to override veto" (the motion was then tabled, 44-21).
+  Added the same day: Maryland's motions on a veto in the next session, "Motion Special Order vote on veto until next
+  session (Delegate Moon) Adopted" (a delay) and "Motion to Postpone Indefinitely (Senator King) Adopted" (the veto left
+  to stand without a vote): MD 2023 SB 217, 2024 SB 60, 2025 HB 481 and 9 others, 2026 HB 1151, SB 448, SB 459 (AFTER_VETO).
+- **Georgia's "Date Signed by Governor" on a veto (2026-12-08).** GA's status history gives every bill the governor acted
+  on an HDSG/SDSG line ("House Date Signed by Governor"), vetoes too, beside "Signed Gov" "Veto V6" the same day (all 45
+  vetoes of 2023-26). states/ga/convert.py read it as "SIGNED", so every vetoed bill's History read "Signed" then
+  "Vetoed" and its latest action "Signed"; tools/accuracy/ga.py read it as a law (HB 1192 of 2025-26, "theirs 5, ours
+  6"). Now the line is left out on a veto's day, and the accuracy reader looks for the veto first.
+- **Sent to the governor without one house's passage (2026-12-08).** New York's A8392 of 2025 was "DELIVERED TO GOVERNOR"
+  on 2026-12-08 while both the Senate's API and the Assembly's page show it last referred to the Senate's Mental Health
+  committee (no Senate passage; its Senate twin S10421 in committee). The milestone made it stage 4 with no Senate
+  passage (data_check's "past both houses without both houses' passage" FAIL). states/ny/convert.py's `bill_stage()`
+  now counts the delivery only with both passages (every other bill delivered in 2017-25 has them); data_check LOOKs at
+  any record with a delivery date below stage 3.
+- **Future-dated steps in a prefiled bill (2026-12-08).** Maryland's bill list dates a prefiled bill's first reading
+  by the opening day (2027's HB 2000, listed on 2026-12-08: 2027-01-13) and a hearing by its scheduled day; History
+  showed them as done. states/md/convert.py drops steps dated after today (the committee is kept). That HB 2000 was the
+  IT office's test record ("ITO Testing for 2027 Legislative Session Bill 1"): convert.py's TEST_BILL leaves such
+  records out, and fetch.py doesn't count them as a prefiled bill.
+- **Congress's amendment texts lag the vote (2026-12-08).** HR 4931 of the 119th passed the Senate with an amendment on
+  2026-12-07; GovInfo hadn't posted the engrossed amendment the next day, so it had no level of difference. data_check
+  LOOKs (not FAILs) at such a bill for 30 days after its last passage.

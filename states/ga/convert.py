@@ -245,6 +245,11 @@ def load_session(session):
         steps = [(d, h, f"REFERRED TO {comms[HOUSE[h]].upper()}" if t == "REFERRED" and comms.get(HOUSE.get(h)) else t, a)
                  for d, h, t, a in steps if not (t == "REFERRED" and not comms.get(HOUSE.get(h)) and a == "House Second Readers")]
         steps = [s for s in steps if s[2] != "REFERRED"]
+        # "House Date Signed by Governor" (HDSG/SDSG) is the day the governor acted, a veto too: HB 1192 of 2025-26 has it
+        # on 2026-05-12 beside "Signed Gov" "Veto V6" (2026-12-08: every veto of 2026 read "Signed" then "Vetoed", and the
+        # row's latest action said "Signed"). On a veto's day it isn't a signature: left out.
+        vetoed_days = {d for d, h, t, a in steps if t == "VETOED"}
+        steps = [s for s in steps if not (s[2] == "SIGNED" and s[0] in vetoed_days)]
         if amend:
             # The governor's part is a formality for an amendment: keep the lines as written, not as the steps of a bill.
             steps = [(d, h, (f"Numbered {t}" if re.match(r"Act \d+", t) else f"{a} (the governor can't veto an amendment)"

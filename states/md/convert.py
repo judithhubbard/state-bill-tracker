@@ -55,7 +55,13 @@ def source_checks(loaded):
 
 
 def load(session):
-    return [b for b in json.load(open(os.path.join(P.DATA, f"legislation_{session}RS.json"))) if b["BillNumber"][:2] in ("HB", "SB")]
+    return [b for b in json.load(open(os.path.join(P.DATA, f"legislation_{session}RS.json")))
+            if b["BillNumber"][:2] in ("HB", "SB") and not TEST_BILL.search(b.get("Title") or "")]
+
+
+# The General Assembly's IT office's test records in a bill list (2026-12-08: 2027's first entry, HB 2000 / SB 2000,
+# "ITO Testing for 2027 Legislative Session Bill 1", prefiled by "Delegate Allen"): not bills.
+TEST_BILL = re.compile(r"^ITO Test", re.I)
 
 
 # A later bill that withdraws an amendment the General Assembly sent to the voters (2026-12-02: SB 933 of 2026, Chapter
@@ -532,6 +538,7 @@ def load_session(session):
     texts, recs, index = {}, [], {}
     gov = governor(session)
     withdrawn = withdrawals(session)
+    today = datetime.now(ZoneInfo(P.TIMEZONE)).date().isoformat()
     for b in sorted(load(session), key=lambda b: (b["BillNumber"][0], int(b["BillNumber"][2:]))):
         p = number(b["BillNumber"])
         origin, other = p[0], "S" if p[0] == "H" else "H"
@@ -579,6 +586,12 @@ def load_session(session):
                 after = max(after, on)
                 steps.append((on, h, f"PASSED {HOUSE[h].upper()}" if third.startswith("Passed") else f"Third reading {third.lower()}"))
         steps.sort(key=lambda s: s[0])
+        # Nothing dated after today is a step (2026-12-08): the bill list dates a prefiled bill's first reading by the
+        # session's opening day (HB 2000 of 2027, listed 2026-12-08: "FirstReadingDateHouseOfOrigin": "2027-01-13"), and a
+        # hearing by the day it's scheduled. History would show them as done. The committee it's referred to is kept
+        # (`ahead`, for its committees list); scheduled hearings show from the agendas (agendas()).
+        ahead = [s for s in steps if s[0] > today]
+        steps = [s for s in steps if not s[0] > today]
         # The committees' votes first (fetch.py's committee_votes()), named as this bill's committees are, then the floor's.
         names_ = {origin: [text(b.get("CommitteePrimaryOrigin")), text(b.get("CommitteeSecondaryOrigin"))],
                   other: [text(b.get("CommitteePrimaryOpposite")), text(b.get("CommitteeSecondaryOpposite"))]}
@@ -668,7 +681,7 @@ def load_session(session):
             differ = other
             in_conf = "Conference" in text(b.get("InteractionBetweenChambers")) or "Conference" in status
         committee = comm if not on_floor and comm else None
-        refs = [(s[1], s[2][len("REFERRED TO "):].title().replace(" And ", " and ").replace(" Of ", " of ").replace(" The ", " the ")) for s in steps if s[2].startswith("REFERRED TO")]
+        refs = [(s[1], s[2][len("REFERRED TO "):].title().replace(" And ", " and ").replace(" Of ", " of ").replace(" The ", " the ")) for s in steps + ahead if s[2].startswith("REFERRED TO")]
         refs = [(h, next((x for x in (b.get("CommitteePrimaryOrigin"), b.get("CommitteeSecondaryOrigin"), b.get("CommitteePrimaryOpposite"),
                                      b.get("CommitteeSecondaryOpposite")) if x and x.lower() == c.lower()), c)) for h, c in refs]
         comm_list = sorted({f"{h} · {c}" for h, c in refs})
