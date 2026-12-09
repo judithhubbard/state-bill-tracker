@@ -18,7 +18,14 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   set a side without her yes. Swap in refiled versions of the 13 Congress bills on the AI list when the 119th Congress
   ends on Jan 3, 2027. Update notes when a bill's story changes, without current-status phrases. Check the New York bills
   on Hochul's desk (S6954, A6578, S8451, S9934, A9581; A9349 and A11560 not yet delivered).
-- The AI list's side review was finished 2026-12-09 (90 bills, 11 sections).
+- The AI list's side review was finished 2026-12-09 (90 bills, 11 sections). The Earth list's was done the same day
+  (her decisions: HR11015 stays oppose with a shortened-PhD note; MI SB394/SB396 now oppose with notes naming the House
+  Democrats' alternative; MI HB5669 added with support). January: when Michigan's 2027-28 session opens, swap HB5669 for
+  its refiled number if it comes back (Reps. Price, Glanville, Foreman, Grant; package HB5664-5669) and fix the two
+  Senate bills' notes. Still to take to her from that review: MO HB41 (weather-modification ban, now no side), cutting
+  HR5577 and HR2211 (moot), her own HR471 sentence (S.1462 as reported doesn't keep review or court challenges), and the
+  sourced note corrections listed in the scratchpad's earth_evidence.md (reasons for HR4776, HR4018, FL SB56, NJ A5246,
+  MI HB5103; facts for HR1849, HR8845, HR2385, HR664, NY S9072, NY S2129, NJ A320, NY A11560, NY A7594, VA SB852).
 
 ### Added 2026-12-09 (list review and the publish after the veto endings)
 - **Gut-and-amend bills (the owner likes the approach, 2026-12-09):** a vote taken before a committee replaced the
