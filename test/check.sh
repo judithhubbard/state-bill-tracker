@@ -39,6 +39,9 @@ tail -1 "$TMP/deadlines.txt"
 # headings when its key was pasted on Your bills).
 node test/lists_save_check.mjs > "$TMP/lists_save.txt" || { cat "$TMP/lists_save.txt"; exit 1; }
 tail -1 "$TMP/lists_save.txt"
+# Suggestions to a list's author: private to its editors, and the spam checks hold (the lists Worker; 2026-12-09).
+node test/lists_suggest_check.mjs > "$TMP/lists_suggest.txt" || { cat "$TMP/lists_suggest.txt"; exit 1; }
+tail -1 "$TMP/lists_suggest.txt"
 
 # Every file the build reads is in the build cache's key (state_hash.py), so the cache can't go stale (about 30 s).
 python3 test/cache_key_check.py wy

@@ -1,0 +1,39 @@
+/* Suggestions to a list's author (suggest.js, 2026-12-09): a quiet link under the list's actions that opens a short form;
+   for the author, "3 new suggestions" opening them. */
+.lactbox + .sg { margin: -12px 0 22px; }
+.sg[hidden] { display: none; }
+.sg .sg-open { font-size: 14px; color: var(--ink-2); text-decoration: none; }
+.sg .sg-open:hover, .sg .sg-open[aria-expanded="true"] { color: var(--navy); text-decoration: underline; }
+.sg .sg-open.sg-has { color: var(--new-ink); font-weight: 600; }
+.sg-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--law-mark); margin-right: 7px; vertical-align: 1px; }
+.sg-form { max-width: 560px; margin: 12px 0 0; padding: 16px 16px 14px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; }
+.sg-form label { display: block; margin: 0 0 4px; font: 600 14px/1.3 var(--body); color: var(--ink); }
+.sg-form .sg-opt { font-weight: 400; color: var(--ink-2); }
+.sg-form textarea, .sg-form input[type="text"], .sg-form input[type="email"], .sg-form select {
+  display: block; width: 100%; box-sizing: border-box; margin: 0 0 14px; font: 400 15px/1.4 var(--body); color: var(--ink);
+  background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: 7px 10px; }
+.sg-form textarea { min-height: 96px; }
+.sg-form :is(textarea, input, select):focus-visible { outline: 2px solid var(--navy); outline-offset: 0; border-color: var(--navy); }
+.sg-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+@media (max-width: 480px) { .sg-two { grid-template-columns: 1fr; } }
+.sg-form input[type="email"] { margin-bottom: 4px; }
+.sg-note { margin: 0 0 14px; font-size: 13px; color: var(--ink-2); }
+.sg-hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.sg-err { margin: 0 0 10px; font-size: 14px; }
+.sg-go { display: flex; align-items: center; gap: 18px; }
+.sg-go .btn { padding: 6px 20px; }
+.sg-sent { margin: 0; font-size: 14px; color: var(--ink-2); }
+.sg-sent:focus { outline: none; }
+/* The author's suggestions: each one's date, state, bill, name and email on one quiet line, then what they wrote. */
+.sg-items { list-style: none; margin: 10px 0 0; padding: 0; max-width: 680px; }
+.sg-item { position: relative; padding: 10px 0 10px 16px; border-top: 1px solid var(--rule); }
+.sg-item:last-child { border-bottom: 1px solid var(--rule); }
+.sg-item .sg-dot { position: absolute; left: 0; top: 16px; margin: 0; }
+.sg-facts { margin: 0 0 4px; font-size: 13.5px; color: var(--ink-2); overflow-wrap: anywhere; }
+.sg-facts a { color: var(--navy); }
+.sg-text { margin: 0 0 6px; font-size: 15px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sg-new .sg-text { font-weight: 600; }
+.sg-acts { display: flex; gap: 16px; margin: 0; font-size: 13.5px; }
+.sg-acts .linkish { font-size: 13.5px; }
+.sg-acts .sg-del { color: var(--ink-2); }
+.sg > .sg-acts { margin-top: 8px; }
