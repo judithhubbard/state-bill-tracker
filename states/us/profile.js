@@ -11,8 +11,10 @@ const STATE = {
   // general knowledge (whitehouse.gov wasn't read by program); not checked by the owner.
   executive: { the: "the President", The: "The President", office: "The White House", title: "President", dear: "Dear Mr. President," },
   // Steps that aren't news on a watchlist card, nor a row's latest step (billfacts.js's realStep(), latestNews()): with
-  // the House floor's procedural notes ("ASSUMING FIRST SPONSORSHIP - Mr. Murphy asked unanimous consent ...", HR 1849 of 2025).
-  routine: /^(Introduced in the|Received in the|Referred to the Subcommittee|Read the (first|second) time|Read twice|Held at the desk|Placed on|Forwarded by Subcommittee|The Clerk was authorized|Rule H\. Res\. \d+ passed|See also|Senate ordered measure printed|By Senator .* filed written report|The Speaker named|Conference held|Conferees agreed|Presented to the President$|Became (Public|Private) Law \d+-\d+$|ASSUMING FIRST SPONS|UNANIMOUS CONSENT REQUEST|POSTPONED PROCE|ORDER OF PROCEDURE|CORRECTION TO ENGROSSMENT|CHAIR ANNOUNCEMENT|Motion to reconsider laid on the table|The title of the measure was amended)/,
+  // the House floor's procedural notes ("ASSUMING FIRST SPONSORSHIP - Mr. Murphy asked unanimous consent ...", HR 1849 of 2025),
+  // and the paperwork around the Senate's cloture votes (motions withdrawn or filed, motions to hold a vote again, motions
+  // that fell when debate ended: HR 9340's "Motion to proceed ... withdrawn" after its failed vote, 2026-12-08).
+  routine: /^(Introduced in the|Received in the|Referred to the Subcommittee|Read the (first|second) time|Read twice|Held at the desk|Placed on|Forwarded by Subcommittee|The Clerk was authorized|Rule H\. Res\. \d+ passed|See also|Senate ordered measure printed|By Senator .* filed written report|The Speaker named|Conference held|Conferees agreed|Presented to the President$|Became (Public|Private) Law \d+-\d+$|ASSUMING FIRST SPONS|UNANIMOUS CONSENT REQUEST|POSTPONED PROCE|ORDER OF PROCEDURE|CORRECTION TO ENGROSSMENT|CHAIR ANNOUNCEMENT|Motion to reconsider laid on the table|The title of the measure was amended|Motion to proceed to consideration of measure (?:withdrawn|in Senate)|Motion to proceed to consideration of the motion to reconsider|Motion (?:by Senator .+? )?to reconsider\b.*\bcloture\b|(?:\w+ )?[Cc]loture motion\b.* (?:presented|rendered moot|withdrawn)\b|.*\bfell when cloture\b)/,
   // The converter writes the steps the shared code reads in capitals ("PASSED HOUSE: On motion to suspend the rules
   // ...", "FAILED IN THE SENATE: ...", "SIGNED BY THE PRESIDENT"); the page says them plainly.
   actionWords(t, d, acts, short) {
@@ -26,10 +28,79 @@ const STATE = {
     // Review Act allows. S.J.Res. 204 of the 119th, 2026-12-05.)
     m = t.match(/^(Senate|House) Committee on (.+?) discharged,? by petition(?:,? pursuant to (.+?))?\.?$/);
     if (m) return `Discharged from the ${m[1]} ${m[2]} Committee by petition` + (short || !m[3] ? "" : ` (${m[3]})`);
-    // (The Senate voting not to take a bill up: "Motion to proceed to consideration of measure rejected in Senate by
-    // Yea-Nay Vote. 36 - 51.")
-    m = t.match(/^Motion to proceed to (?:consideration of )?(?:the )?measure (?:rejected|not agreed to) in Senate by Yea-Nay Vote\. (\d+) - (\d+)/);
-    if (m) return `The Senate voted ${m[1]}–${m[2]} not to take it up`;
+    // The Senate's cloture votes and motions to proceed, in plain words (2026-12-08, the owner: HR 7008's row read
+    // "Cloture on the motion to proceed to the measure not invoked in Senate by..."). Cloture ends debate; on the motion
+    // to proceed it's the vote to take a bill up. It takes three-fifths of the Senate (60), "(60 needed)" on a failed
+    // vote, except on suspending a Senate rule (where it may differ), and where the yeas reached 60 (two-thirds needed:
+    // a rules change). A conference report is "the compromise version" (as voteWhat() says); the House's amendment, "the
+    // House's changes".
+    // Every wording found in the 117th-119th Congresses' records (docs/data-traps.md).
+    {
+      const ORD = "second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth";
+      const sa = (x) => (x.match(/\bSA ?(\d+)/) || [])[1];
+      // What a cloture vote or motion was on, in a few words.
+      const on = (x) => {
+        x = x || "";
+        if (!x || /^the (?:measure|bill)\b/i.test(x)) return ["end debate", true];
+        if (/^the motion to proceed\b/i.test(x)) return ["take it up", true];
+        if (/conference report/i.test(x)) return ["end debate on the compromise version", true];
+        if (/to concur in the House amendment/i.test(x)) return ["end debate on the House's changes", true];
+        if (/^(?:amendment )?SA ?\d+/i.test(x)) return [`end debate on amendment SA ${sa(x)}`, true];
+        if (/request for conference|conferees/i.test(x)) return ["end debate on going to a House–Senate conference", true];
+        if (/suspend (?:the rules|the operation of Rule)/i.test(x)) return ["end debate on setting aside a Senate rule", false];
+        return ["end debate on a motion", true];
+      };
+      // A cloture vote: "Cloture on the motion to proceed to the measure not invoked in Senate by Yea-Nay Vote. 52 - 47.",
+      // "Upon reconsideration, the third cloture motion on ... invoked ...", "Cloture on the bill, as amended invoked ...",
+      // "Cloture on the motion by Senator X to concur ..., cloture not invoked ...", "Cloture invoked in Senate ...".
+      m = t.match(new RegExp(`^(?:Roll call votes on amendments in Senate: )?(Upon reconsideration, )?(?:the )?(?:(${ORD}) )?cloture(?: motion)?(?: on (.+?))?,?(?: cloture)? (not )?invoked in Senate by Yea-Nay Vote\\. (\\d+) - (\\d+)`, "i"));
+      if (m) {
+        const [what, std] = on(m[3]), [y, n] = [+m[5], +m[6]];
+        if (!m[4]) return `Senate voted to ${what}, ${y}–${n}`;
+        // (Kept to a row's 80 characters: without the threshold when it wouldn't fit.)
+        const failed = `Senate vote to ${what} failed${m[1] || m[2] ? " again" : ""}, ${y}–${n}`, need = std && y < 60 ? " (60 needed)" : "";
+        return (failed + need).length <= 80 ? failed + need : failed;
+      }
+      // A motion to proceed decided: "Motion to proceed to consideration of measure agreed to in Senate by Yea-Nay Vote.
+      // 51 - 49.", "... rejected in Senate by Voice Vote.", "... of the House message to accompany S. 1318 rejected ...".
+      m = t.match(/^Motion to proceed to (?:consideration of )?(the House message to accompany .+?|the conference report to accompany .+?|(?:the )?measure),? (agreed to|rejected|not agreed to) in Senate by (?:Yea-Nay Vote\. (\d+) - (\d+)|(Voice Vote|Unanimous Consent))/);
+      if (m) {
+        const what = /House message/.test(m[1]) ? "take up the House's changes" : /conference report/.test(m[1]) ? "take up the compromise version" : "take it up";
+        if (m[2] === "agreed to") return m[3] ? `Senate voted to ${what}, ${m[3]}–${m[4]}` : `Senate agreed to ${what}`;
+        return m[3] ? `Senate vote to ${what} failed, ${m[3]}–${m[4]}` : `Senate voted not to ${what}`;
+      }
+      // Tabled (set aside for good): "Motion to table the motion to proceed to the measure agreed to in Senate by
+      // Yea-Nay Vote. 51 - 48." (the yeas are for not taking it up).
+      m = t.match(/^Motion to table the motion to proceed to (?:the )?measure agreed to in Senate by (?:Yea-Nay Vote\. (\d+) - (\d+))?/);
+      if (m) return `Senate voted not to take it up${m[1] ? `, ${m[1]}–${m[2]}` : ""}`;
+      // The paperwork around those votes (the profile's routine, never a row's latest step; History says them plainly).
+      if (/^Motion to proceed to consideration of measure withdrawn\b/.test(t)) return "Motion to take it up withdrawn";
+      if (/^Motion to proceed to consideration of measure in Senate\b/.test(t)) return "Senate moved to take it up";
+      m = t.match(new RegExp(`^(?:(${ORD}) )?cloture motion(?: on (.+?))? (presented|rendered moot|withdrawn)\\b`, "i"));
+      if (m) {
+        const what = on(m[2])[0].replace(/^take it up$/, "end debate on taking it up");
+        return m[3] === "presented" ? `Motion filed to ${what}` : `Motion to ${what} ${m[3] === "withdrawn" ? "withdrawn" : "dropped (no longer needed)"}`;
+      }
+      // A senator's motion to hold a failed cloture vote again ("Motion by Senator Thune to reconsider the vote by which
+      // cloture on the motion to proceed to S. 2882 was not invoked (Record Vote No. 546) entered in Senate."), and the
+      // Senate's taking it up.
+      if (/^Motion (?:by Senator .+? )?to reconsider\b.*\bcloture\b|^Motion to proceed to consideration of the motion to reconsider\b/.test(t)) {
+        const who = (t.match(/^Motion by Senator (\S+?) /) || [])[1];
+        if (/\bentered\b/.test(t)) return `${who ? `Senator ${who}` : "A senator"} moved to hold the vote again later`;
+        if (/\brendered moot\b/.test(t)) return "Motion to hold the vote again dropped (no longer needed)";
+        if (/\bwithdrawn\b/.test(t)) return "Motion to hold the vote again withdrawn";
+        if (/\bmade\b/.test(t)) return "Senate moved to hold the vote again";
+        return "Senate agreed to hold the vote again";
+      }
+      // Amendments and motions that fell when cloture was invoked: "SA 3946 fell when cloture invoked on the motion to
+      // concur ...", "Motion by Senator Schumer to commit to Senate Committee on Finance with instructions ... fell when
+      // cloture was invoked on amendment SA 2360 in Senate."
+      if (/\bfell when cloture\b/.test(t)) {
+        const who = (t.match(/^Motion by Senator (\S+?) to (?:re)?(?:commit|refer|recommit)\b/) || [])[1];
+        const what = who ? `Senator ${who}'s motion to send it to committee` : /^SA ?\d+/.test(t) ? `Amendment SA ${sa(t)}` : "A motion";
+        return `${what} dropped when the Senate voted to end debate`;
+      }
+    }
     // In a bill's row, a committee's report in a few words ("Approved by the Commerce Committee, with changes"); the
     // full line ("... Reported by Senator Cruz with an amendment in the nature of a substitute. With written report No.
     // 119-161.") is under "Every action".
