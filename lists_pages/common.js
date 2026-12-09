@@ -423,8 +423,11 @@ const BulkWatch = (() => {
   }
   // The line's ×: the step forgotten, its Undo no longer offered (the bills stay as they are).
   function forget(slug) { const o = read(); delete o[slug]; write(o); }
+  // Add all asks first (2026-12-09, the owner: every bulk add, so the Undo matters less), in the line's place:
+  // "Add 61 bills to your watchlist? Add · Cancel" (data-bulk "add" and "cancel").
+  const askAdd = (n) => `<span>Add ${bills(n)} to your watchlist?</span> <button type="button" class="linkish" data-bulk="add">Add</button> <button type="button" class="linkish" data-bulk="cancel">Cancel</button>`;
   // Every bill of the list on the watchlist and nothing to undo: the take-off is offered.
   const offerOff = (rows) => rows.length > 1 && rows.every((x) => wkey(x) in readWatch(x.st));
   const day = (at) => new Date(at).toLocaleDateString("en-US", { month: "short", day: "numeric" });
-  return { addAll, pending, undo, plan, takeOff, line, offerOff, forget };
+  return { addAll, pending, undo, plan, takeOff, line, offerOff, forget, askAdd };
 })();

@@ -1446,7 +1446,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   (`factsHtml()`), then a row of actions: on a followed list "Following ✓" (pressed, it unfollows and leaves Your bills),
   the add link ("Add the 27 still moving to my watchlist", above) and Share ▾, their messages on their own line (`.lmsg2`); on a list made here "Rename or add
   bills" and Share ▾. Sort by is the list's (Sections · State · How far along, for the visit, above),
-  "Only bills still moving" beside it, with the groups folding and "Collapse all" (`abt:listfold`), and Edit (Remove on each row) on a
+  "Only bills still moving" beside it, with the groups folding and "Collapse all" (`abt:listfold`), and Remove on each row of a
   list made here; the rows name their state in full (`fullState`). What stays Your bills' own: the column of lists with
   each list's groups under its name, the news box ("61 with news since you last looked", Mark all as seen), New on rows,
   "Write to your legislators", the key for another device. Starred keeps its Sort by (Deadline · State · Your side ·
@@ -1545,7 +1545,8 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   `explicitSide()`), never an older list's support with no sign (its editor's default). Stars made before 2026-11-17 on a
   state's page, and before 2026-12-05 on /list/ and Your bills, saved "support" and still show it.
   **No star on the person's own rows** (Starred, the state's Watchlist tab, lists made here; `noStar`):
-  "Edit" beside "Group by" shows Remove under each row's number (40px on a phone); a removed bill stays greyed with
+  a quiet "Remove" is always under each row's number (since 2026-12-09, the owner: "Why should I have to click Edit to
+  edit my own watchlist?"; it was behind an "Edit" beside "Group by"); a removed bill stays greyed with
   "Removed · Undo" until the page is loaded again (Undo puts a list's bill back in its place: `NamedLists.insert()`); an
   opened bill's card has "Remove from your watchlist" (on Your bills "Remove from Starred", or for a bill of a list made
   here "Remove from this list": embed.js passes `ownList`). Stars stay on the Bills tab, search results, other people's
@@ -1582,6 +1583,16 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   person wrote about it (abt:<st>:log), noted why it matters (abt:<st>:why, or a note on the list shared from that state,
   abt:<st>:pubtext:<session>), picked a side other than the list's, starred it before sides were kept (an entry that is
   only a date), or it's on another list made in this browser (abt:lists) or followed here (abt:follows' `known`).
+- **Every bulk add asks first (2026-12-09, the owner: "Add 258 more to watchlist" from a filtered list, and its Undo
+  vanished when the filter changed).** "☆ Add N to watchlist" on a state's Bills list, "Add the 27 still moving to my
+  watchlist" (or "Add all 90") on /list/ and a followed list on Your bills, and a shared state list's "Add all to my
+  watchlist" each turn into "Add 258 bills to your watchlist? Add · Cancel" in place (no browser dialog; focus moves to
+  Add; common.js's `BulkWatch.askAdd()` on the list pages). The Undo right after an add stays. (A lasting "Take them off"
+  line for a state page's add, abt:<st>:bulkadd and a `bulk` time on each entry, was built and dropped the same day: with
+  the question first it wasn't needed. Both pages delete what it kept on load.) **Other ways back the same day:**
+  unfollowing a list on Your bills says "Stopped following “…” Undo" above Starred until the page is loaded again; a log
+  entry deleted with its × shows "Deleted · Undo" in its place until the page is loaded again (`LOG_GONE`); the list
+  editor's "Clear all sides" says "Cleared 12 sides. Undo" until the next change.
 - **Filed again (2026-12-07, the owner approved it 2026-12-06 and asked for it 2026-12-07; notes/todo.md item 0):** a bill
   that dies with its session is often introduced again in the next under a new number, and stars and shared lists keyed
   "session:number" would point at the dead one. **Matching** (refiled.py, called by build_data.py's `refiled_links()` after

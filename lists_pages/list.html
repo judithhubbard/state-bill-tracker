@@ -241,23 +241,24 @@ function followList() {
     countUse("list/followed");
   }
   writeFollows(f);
-  ASK = null; JUST = false;
+  ASK = null; JUST = false; ADDING = false;
   setMsg(msg);
   drawButtons();
 }
 // (Add all's Undo, and taking a list's bills off again: common.js's BulkWatch. ASK: the take-off waiting for its confirm;
-// JUST: the step taken in this visit, said as "Added 98 bills", not "You added ... on Dec 8".)
-let ASK = null, JUST = false;
+// JUST: the step taken in this visit, said as "Added 98 bills", not "You added ... on Dec 8"; ADDING: Add all asking
+// first, "Add 61 bills to your watchlist? Add · Cancel", 2026-12-09.)
+let ASK = null, JUST = false, ADDING = false;
 function drawButtons() {
   if (!LIST) return;
   drawFacts();
   const n = ROWS.length, on = LIST.slug in readFollows(), missing = ROWS.filter((x) => !(`${x.session}:${x.num}` in readWatch(x.st))).length;
   if ($("acts").querySelector('[aria-expanded="true"]')) return;
-  const bulk = BulkWatch.line(LIST, ROWS, ASK, JUST), was = $("msg").innerHTML, msg = bulk || (was.includes("data-bulk") ? "" : was);
+  // (Only the bills still moving go on: listview.js's addMoving(); 2026-12-09, mock. Asked first: ADDING.)
+  const am = ListView.addMoving(ROWS);
+  const bulk = ADDING && am ? BulkWatch.askAdd(am.xs.length) : BulkWatch.line(LIST, ROWS, ASK, JUST), was = $("msg").innerHTML, msg = bulk || (was.includes("data-bulk") ? "" : was);
   // (Every bill on the watchlist and nothing to undo: "Take them off", for an Add all made before its Undo was kept.)
   const off = !missing && !bulk && BulkWatch.offerOff(ROWS) ? '<button type="button" class="linkish" data-bulk="ask">Take them off</button>' : "";
-  // (Only the bills still moving go on: listview.js's addMoving(); 2026-12-09, mock.)
-  const am = ListView.addMoving(ROWS);
   const add = !n ? "" : missing ? (am ? `<button type="button" class="linkish" id="addAll">${am.label}</button>` : "") : `<span class="lall">All on your watchlist${off}</span>`;
   $("acts").innerHTML = OWN
     ? `<a class="btn" href="${readNamed()[LIST.slug] ? `/lists/edit/#${esc(encodeURIComponent(LIST.slug))}` : "/your-bills/#starred"}">Edit</a>${sharePop(LIST.slug, LIST.title || "Shared list", LIST.by)}`
@@ -271,18 +272,26 @@ $("actbox").addEventListener("click", (e) => {
     return;
   }
   if (e.target.closest("#addAll")) {
+    ADDING = true; ASK = null;
+    drawButtons();
+    $("msg").querySelector('[data-bulk="add"]')?.focus();
+    return;
+  }
+  const b = e.target.closest("button[data-bulk]");
+  if (!b) return;
+  const how = b.dataset.bulk;
+  if (how === "add") {
     // (Only the side the list's author chose for the bill: none where it has none, 2026-12-06. Kept for its Undo.)
     BulkWatch.addAll(LIST, ListView.addMoving(ROWS)?.xs || [], today());
-    ASK = null; JUST = true;
+    ASK = null; JUST = true; ADDING = false;
     countUse("list/added all");
     drawRows(ROWS_NOW);
     drawButtons();
     $("msg").querySelector('[data-bulk="undo"]')?.focus();
     return;
   }
-  const b = e.target.closest("button[data-bulk]");
-  if (!b) return;
-  const how = b.dataset.bulk;
+  const wasAdding = ADDING;
+  ADDING = false;
   let msg = "";
   if (how === "undo") {
     const p = BulkWatch.pending(LIST.slug), n = BulkWatch.undo(LIST.slug);
@@ -301,7 +310,7 @@ $("actbox").addEventListener("click", (e) => {
   if (how === "undo" || how === "off") drawRows(ROWS_NOW);
   $("msg").innerHTML = msg;
   drawButtons();
-  $("actbox").querySelector(how === "ask" ? '[data-bulk="off"], [data-bulk="cancel"]' : '[data-bulk], #addAll, #follow')?.focus();
+  $("actbox").querySelector(how === "ask" ? '[data-bulk="off"], [data-bulk="cancel"]' : wasAdding ? "#addAll" : '[data-bulk], #addAll, #follow')?.focus();
 });
 // A row's star: the bill on this browser's watchlist, or off it.
 $("bills").addEventListener("click", (e) => {

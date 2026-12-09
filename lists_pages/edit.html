@@ -150,7 +150,10 @@ function keep() {
   all[L.slug] = { ...L, updated: new Date().toISOString() };
   writeNamed(all);
 }
+// (SIDES_UNDO: the bills as they were before "Clear all sides", for its Undo until the next change; 2026-12-09.)
+let SIDES_UNDO = null;
 function changed() {
+  SIDES_UNDO = null;
   keep();
   schedule();
 }
@@ -314,7 +317,9 @@ async function drawBills() {
   const bs = bills(), token = (drawBills.n = (drawBills.n || 0) + 1);
   $("noBills").hidden = bs.length > 0;
   const sided = L.bills.filter((c) => /^[-+]/.test(c)).length;
-  $("sidesLine").innerHTML = sided ? `${sided === L.bills.length ? `Every bill has a side` : `${sided} of ${L.bills.length} bills ${sided === 1 ? "has" : "have"} a side`}. <button type="button" class="linkish" data-act="clearsides">Clear all sides</button>` : "";
+  const cleared = SIDES_UNDO ? SIDES_UNDO.filter((c) => /^[-+]/.test(c)).length : 0;
+  $("sidesLine").innerHTML = cleared ? `Cleared ${cleared} side${cleared === 1 ? "" : "s"}. <button type="button" class="linkish" data-act="unclearsides">Undo</button>`
+    : sided ? `${sided === L.bills.length ? `Every bill has a side` : `${sided} of ${L.bills.length} bills ${sided === 1 ? "has" : "have"} a side`}. <button type="button" class="linkish" data-act="clearsides">Clear all sides</button>` : "";
   // (The order the list shows: by progress inside each section, unless the author moved a bill: order "author".)
   $("orderLine").innerHTML = L.bills.length < 2 || !(L.sections || []).length ? "" : L.order === "author" ? `The list shows the bills in the order you set. <button type="button" class="linkish" data-act="autoorder">Order by progress instead</button>`
     : "Under each heading, the list shows bills still moving first, then laws, then those that didn't pass. Moving a bill keeps your order instead.";
@@ -364,10 +369,15 @@ $("orderLine").addEventListener("click", (e) => {
   changed(); drawBills();
 });
 $("sidesLine").addEventListener("click", (e) => {
-  if (!e.target.closest('[data-act="clearsides"]')) return;
-  L.bills = L.bills.map(bare);
-  countUse("list-editor/cleared sides");
-  changed(); drawBills();
+  const undo = !!e.target.closest('[data-act="unclearsides"]');
+  if (!undo && !e.target.closest('[data-act="clearsides"]')) return;
+  // (Undo: the sides back on the bills still on the list.)
+  const was = L.bills, back = new Map((SIDES_UNDO || []).map((c) => [bare(c), c]));
+  L.bills = undo ? L.bills.map((c) => back.get(bare(c)) || c) : L.bills.map(bare);
+  countUse(undo ? "list-editor/undid clear sides" : "list-editor/cleared sides");
+  changed();
+  if (!undo) SIDES_UNDO = was;
+  drawBills().then(() => $("sidesLine").querySelector("button")?.focus());
 });
 $("bills").addEventListener("click", (e) => {
   const btn = e.target.closest("button[data-act]");

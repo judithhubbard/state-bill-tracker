@@ -18,7 +18,7 @@
 // opt.groupBy: "deadline" (the groups above), "state" (opt.byState too), "side" (Support, Oppose, No side yet; 2026-12-05)
 //   or "latest" (newest action first, under Today, This week, Earlier; 2026-12-08);
 //   WatchRows.groupBy()/setGroupBy() keep the person's choice, the same on Your bills and every state's Watchlist tab.
-// opt.isOff(x): a bill taken off the list this visit (Edit's Remove, or the card's): greyed; the page's buttons(x) says
+// opt.isOff(x): a bill taken off the list this visit (the row's Remove, opt.rm, or the card's): greyed; the page's buttons(x) says
 //   "Removed · Undo".
 // WatchRows.news: one record of what's new, per bill, whichever list it's seen in (2026-12-05, the owner): news.isNew(x),
 //   news.see(x); see below.
@@ -109,17 +109,17 @@ const WatchRows = (() => {
     } catch (e) { return "deadline"; }
   }
   function setGroupBy(v) { try { localStorage.setItem(GROUP_KEY, v); } catch (e) {} }
-  // "Sort by: Deadline · State · Your side · Latest action", and Edit (which shows Remove on each row), on the right, with
-  // the list's count on the left (count: "40 bills in 2 states"). states: whether State is offered (not on one state's
-  // page, nor a list of one state's bills); edit: whether the list can be edited. (sections: the list in view has its
-  // author's sections, Your bills' "Sections", first; 2026-12-08.)
+  // "Sort by: Deadline · State · Your side · Latest action" on the right, with the list's count on the left (count: "40
+  // bills in 2 states"). states: whether State is offered (not on one state's page, nor a list of one state's bills).
+  // (sections: the list in view has its author's sections, Your bills' "Sections", first; 2026-12-08.) (No Edit since
+  // 2026-12-09: the person's own rows always have Remove, opt.rm.)
   // (2026-12-08, the owner: "Sort by", as the shared /list/ page says it, not "Group by"; on the count's line, at the
   // right, not stacked over the "Write to ..." lines; and "Latest action", newest first, beside the news box.)
-  function groupBar(cur, { states = true, edit = false, editing = false, sections = false, count = "" } = {}) {
+  function groupBar(cur, { states = true, sections = false, count = "" } = {}) {
     const opts = [...(sections ? [["sections", "Sections"]] : []), ["deadline", "Deadline"], ...(states ? [["state", "State"]] : []), ["side", "Your side"], ["latest", "Latest action"]];
     const now = !states && cur === "state" ? "deadline" : cur;
     return `<div class="wr-bar-top">${count ? `<span class="wr-cnt">${count}</span>` : ""}<span class="wr-sortr"><span class="wr-gby" role="group" aria-label="Sort by"><span class="wr-sbl">Sort by: </span>${opts.map(([k, w], i) => `<span class="wr-opt">${i ? '<span class="wr-dot" aria-hidden="true">·</span>' : ""}<button type="button" class="linkish" data-groupby="${k}" aria-pressed="${now === k}">${w}</button></span>`).join(" ")}</span>`
-      + (edit ? `<button type="button" class="wr-edit" data-wedit aria-pressed="${editing}">${editing ? "Done" : "Edit"}</button>` : "") + "</span></div>";
+      + "</span></div>";
   }
   // "Latest action": the newest first, under Today, This week and Earlier (the day of the step the row names, as sortIn()).
   const LATEST_GROUPS = [["today", "Today"], ["week", "This week"], ["earlier", "Earlier"]];
@@ -188,7 +188,9 @@ const WatchRows = (() => {
     // under the star and list button (sideWords()); the side is chosen in the opened card.
     const sw = x.stance === "oppose" || (x.stance === "support" && opt.stance !== false) ? sideWords(x, opt.sideWho) : "";
     const stance = sw ? `<span class="wr-stance ${x.stance}${sw.length > 14 ? " wr-long" : ""}">${h(sw)}</span>` : "";
-    const btns = `<span class="wr-btns"><span class="wr-icons">${opt.buttons ? opt.buttons(x) : ""}</span>${stance}${opt.after ? opt.after(x) : ""}</span>`;
+    // (opt.rm(x): the person's own rows' "Remove", always there under the list button, 2026-12-09, the owner: "Why should I
+    // have to click Edit to edit my own watchlist?"; no star on those rows, the owner's 2026-12-05 choice.)
+    const btns = `<span class="wr-btns"><span class="wr-icons">${opt.buttons ? opt.buttons(x) : ""}</span>${opt.rm ? opt.rm(x) : ""}${stance}${opt.after ? opt.after(x) : ""}</span>`;
     // What's new, inside the row (2026-11-24, the owner's design): the "New" badge under the number, then the step's odds in
     // grey under the title (oddsOf(x), the state's page only). (Not what happened and its day in bold, newText(x), since
     // 2026-12-08: the status column beside it says the same, and the news box above names it.) And what the person did

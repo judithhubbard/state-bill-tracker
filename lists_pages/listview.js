@@ -149,8 +149,7 @@ const ListView = (() => {
     if (!el || bs.length < 2) return;
     const anyOpen = bs.some((b) => b.getAttribute("aria-expanded") === "true");
     const html = `<button type="button" class="linkish sb-all" data-foldall="${anyOpen ? "shut" : "open"}">${anyOpen ? "Collapse all" : "Expand all"}</button>`;
-    const before = el.querySelector(":scope > .wr-edit");
-    if (before) before.insertAdjacentHTML("beforebegin", html); else el.insertAdjacentHTML("beforeend", html);
+    el.insertAdjacentHTML("beforeend", html);
   }
   // A folded group opened (going to it from the column).
   function unfold(l, head, box, bar) {
