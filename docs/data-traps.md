@@ -963,7 +963,15 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   not the current one, or `floorVotesOver()`) through `withCopy()`; `overrideWords()` names both houses' totals when the
   line has two. test/wording_check.js check 12 (c) FAILs, by the lines' own words, on a tabled override motion or a past
   session's one-house override whose row doesn't read "Override failed", and (d) on a Montana poll with its tally whose
-  row doesn't show it.
+  row doesn't show it, and (e) on a law whose row or news reads "Override failed" (before: VT H 72 of 2023-24, the
+  Senate's 19-10 then 20-9 the same day; KS HB 2184 of 2023 and HB 2513 of 2025, line-item override votes; OK HB 1543
+  and HB 1819 of 2025; MT HB 5 of 2023's line-item poll): on a law a failed override vote ranks last among its day's
+  lines (`lawWeight()`), and `withCopy()` never says "Override failed" on one. Oklahoma's 24 checked against its
+  journals (oklegislature.gov's robots.txt bars all agents, not read; the House's journals at former.okhouse.gov, no
+  robots.txt, and the Senate's at accessible.oksenate.gov/sites/default/files/, allowed): in each the second house
+  received the bill with the veto message and never voted before sine die (2023: House Journal May 25-26 and from April;
+  2024: House Journal April 24-May 30; 2025: House Journal May 29-30, Senate Journal May 29; 2026: Senate Journal May 6
+  and 14, its last day). The governor's veto index marks none of them "(overridden)".
   Added the same day: Maryland's motions on a veto in the next session, "Motion Special Order vote on veto until next
   session (Delegate Moon) Adopted" (a delay) and "Motion to Postpone Indefinitely (Senator King) Adopted" (the veto left
   to stand without a vote): MD 2023 SB 217, 2024 SB 60, 2025 HB 481 and 9 others, 2026 HB 1151, SB 448, SB 459 (AFTER_VETO).

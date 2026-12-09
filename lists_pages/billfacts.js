@@ -235,7 +235,10 @@ const BillFacts = (() => {
     // above any other step but a decision, worded "The Senate replaced its text".
     const rewriteStep = (b, d, t) => !!(b && b.rewrite && d === b.rewrite.day && /^PASSED\b/.test(t || ""));
     // (The line saying its contents went into another bill is news as big as a decision: foldLine().)
-    const newsWeight = (b, [d, t]) => (rewriteStep(b, d, t) ? -1 : foldLine(b, d, t) ? 0 : weightOf(t));
+    // (On a law, a failed override vote ranks last among its day's lines: Vermont's H 72 of 2024, the Senate's 19-10
+    // then 20-9 the same day, read "Override failed, 19–10"; Kansas's and Oklahoma's line-item override votes.)
+    const lawWeight = (b, t) => (b && b.stage === 5 && overrideFailed(t) ? WEIGHT.length + 1 : weightOf(t));
+    const newsWeight = (b, [d, t]) => (rewriteStep(b, d, t) ? -1 : foldLine(b, d, t) ? 0 : lawWeight(b, t));
     // Lines already in English but in the legislature's own terms, as rows, watchlist cards and /your-bills/ showed them
     // (2026-12-06, the wording review: California's, Texas's, Wisconsin's and Congress's most common ones). Whole lines,
     // matched on the record's own text.
@@ -431,6 +434,8 @@ const BillFacts = (() => {
       if (/^Override failed$/.test(words) && overrideFailed(t)) words = overrideWords(t, d, b, false);
       // (A try at an override that ended without one: a tabled motion, one house's override: overrideStopped().)
       else if (overrideStopped(b, d, t)) words = "Override failed";
+      // (Never on a law: a failed vote the record shows as its latest step reads as the record words it.)
+      if (b && b.stage === 5 && /^Override failed\b/.test(words)) words = t;
       const c = copyOf(b, d, t), hs = S.houses || {};
       if (!c && !lawStep(t, words)) words = inHouse(words, stepHouse(b, d));
       if (!c || lawStep(t, words)) return cutStep(words);
@@ -473,7 +478,7 @@ const BillFacts = (() => {
         try { w = plainAction(t, d, all, true); } catch (e) {}
         if (paper(w) || AUTHORS.test(w)) continue;
         // (Of a day's steps, the bigger; of two alike, the bill's own over its twin's, copyOf().)
-        if (d > day || !top || weightOf(t) < weightOf(top) || (weightOf(t) === weightOf(top) && copyOf(b, d, top) && !copyOf(b, d, t))) { day = d; top = t; }
+        if (d > day || !top || lawWeight(b, t) < lawWeight(b, top) || (lawWeight(b, t) === lawWeight(b, top) && copyOf(b, d, top) && !copyOf(b, d, t))) { day = d; top = t; }
       }
       if (top) return [day, top, all];
       const days = [...new Set(all.map(([d]) => d))].sort().reverse();
