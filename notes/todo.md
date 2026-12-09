@@ -17,13 +17,11 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   2026-12-09). Needs: find what keeps asking for an unchanged dataset (legiscan.py / legiscan_light.py on GitHub), fix it,
   then the owner may need to write to LegiScan before January's 2027 datasets matter; rerun the one-off afterwards, then
   delete .github/workflows/once-legiscan-what.yml (still there).
-- **Speakers chosen in December, not entered:** Idaho's caucuses (Dec 4), Vermont's Speaker (Dec 5; Lori Houghton
-  expected, from 2027-01-06: states/vt/profile.py has only the Senate's LEADERS_NEXT), Kansas's Speaker (Dec 7;
-  states/ks/profile.py still names Hawkins). Needs: a look at the news (notes/january-2027-leaders.md), then LEADERS_NEXT.
-- **Ballot results certified in early December:** Maryland's Questions 1-3 ("2026:HB604", "2026:SB933", "2026:HB2100";
-  no states/md/ballot_results.json yet) and Tennessee's three ("2025:SJR1", "2025:SJR9", "2025:SJR25"; sos.tn.gov refuses
-  programs: read by hand or find another official copy); Virginia's HJ1, HJ2, SJ2, SJ3 of 2026 (not in
-  states/va/ballot_results.json). Needs: someone to read the certified results (MD's results page is drawn by script).
+- **Ballot results still to enter:** Tennessee's three amendments ("2025:SJR1", "2025:SJR9", "2025:SJR25"): no
+  certification found by 2026-12-09, and sos.tn.gov, elections.tn.gov and tnelectionresults.com all answer 403 to
+  programs. Needs the owner: read https://sos.tn.gov/elections/results by hand (certified yes/no and the votes for
+  governor; states/tn/NOTES.md). Virginia's Question 1 (HJ 1) carries "the result challenged in court" while the Tazewell
+  suit over its ballot wording goes on: drop it when the case ends (states/va/NOTES.md).
   California's SB 417 and SB 42 (Propositions 1 and 4) and SCA 1: after the Statement of Vote, due Dec 11; look again
   Dec 15.
 - **Follow-up emails of Dec 8** (drafts: scratchpad followups-dec8.md: UT, AL, WV, TN, OK, ME, RI, VA optional; IL, GA, SC
@@ -379,9 +377,9 @@ Built from the coverage chart but "weighted by how many people a gap affects (po
 session, when it matters, and whether it can be done well; not every chart cell is equal." Visitor counts were too thin
 to use (launched 2026-11-21): redo the weighting with real visits in February.
 - December, before sessions open: (1) session readiness and accuracy: schedules on, opening day done, the daily accuracy
-  check built 2026-12-02; left: leaders, governors and 2027 calendars on their days (Waiting on a date; three Speakers
-  overdue). (2) Twin bills: in progress. (3) Constitutional amendments: done. (4) November's certified ballot results:
-  Maryland, Tennessee, Virginia overdue; California after Dec 11.
+  check built 2026-12-02; left: leaders, governors and 2027 calendars on their days (Waiting on a date; December's three
+  Speakers done 2026-12-09). (2) Twin bills: in progress. (3) Constitutional amendments: done. (4) November's certified
+  ballot results: Maryland and Virginia done 2026-12-09; Tennessee waits on the owner (blocked site); California after Dec 11.
 - During sessions (January-May): (5) floor calendars: built, January checks left; (6) committee votes: in progress;
   (7) "What it does": Arkansas and Oklahoma done, Mississippi measured and left out.
 - "Not deferred to summer (the owner, 2026-12-02: do these now, ranked by value)": (8) veto reasons: done in 25 states,
@@ -456,6 +454,8 @@ to use (launched 2026-11-21): redo the weighting with real visits in February.
   notes/statute-links.md section 5 (the "also changed by N other bills" line was dropped by the owner 2026-12-03).
 
 ## Done recently (moved out of "Open now"; details in the notes each names)
+
+- 2026-12-09: December's Speakers entered as LEADERS_NEXT: Lori Houghton (VT, House Democrats' nominee Dec 5, 81-19; from Jan 6) and Blake Carpenter (KS, House Republicans' nominee Dec 7, 37-29; from Jan 11); Idaho re-elected Moyle and Anthon (Dec 3), nothing to enter. Certified ballot results: Maryland's Questions 1-3 (76%, 69%, 62% yes) and Virginia's Questions 1-3 (HJ 1 63% with a court challenge noted, SJ 3 58%, HJ 2 and SJ 2 57%) (fcae8e98). Tennessee's still open (blocked site).
 
 - 2026-12-09: bills rewritten onto another subject ("gut and amend") marked in NC, CA and IL, with IL titles from the new Act and the same-day history order (merge 8e255779); live with the 19:25 UTC publish.
 - 2026-12-09: private suggestions to a list's author (merge 2bfa9612; the Worker deployed) and watchlist bulk actions: every bulk add asks first, no Edit mode, Undo for unfollow, a deleted log entry and Clear all sides (merge 16dc72f2); both live 2026-12-09.
